@@ -39,7 +39,7 @@ import {
   kindIcon,
 } from "../components";
 import { formatConfiguredLimit, presentAccountedSpend, presentAllowanceWindows, presentPolicyBudget, presentProviderBudget } from "../cost-presentation";
-import { dollarInputFromMicros, policyBudgetMicros } from "../request-price-input";
+import { dollarInputFromMicros, parsePolicyBudget } from "../request-price-input";
 import { ProviderUsageChart, TrafficAreaChart, UsageFreshness } from "../analytics-charts";
 import {
   catalogPlaygroundTarget,
@@ -469,10 +469,17 @@ export function CatalogScreen({ services, allServices, selected, models, service
 
 type SaveProviderBudget = (providerId: string, monthlyBudgetMicros: number | null, text: string) => boolean;
 
+// Focus can reach the amount while the new correction is still below the viewport.
+function revealBudgetError(message: HTMLElement | null) {
+  message?.scrollIntoView({ block: "nearest", inline: "nearest" });
+}
+
 function ProviderBudgetEditor({ connection, pending, attempt, onEdit, onSave }: { connection: ProviderConnection; pending: boolean; attempt?: string; onEdit: () => void; onSave: SaveProviderBudget }) {
   const [draft, setDraft] = useState<string | null>(null);
   const [error, setError] = useState("");
+  const input = React.useRef<HTMLInputElement>(null);
   const noteId = React.useId();
+  const errorId = noteId + "-error";
   const reported = dollarInputFromMicros(connection.monthlyBudgetMicros);
   const value = draft ?? attempt ?? reported;
   const editing = draft !== null || attempt !== undefined;
@@ -482,23 +489,32 @@ function ProviderBudgetEditor({ connection, pending, attempt, onEdit, onSave }: 
     <form className="providerBudgetEditor" onSubmit={(event) => {
       event.preventDefault();
       if (pending) return;
-      try {
-        if (onSave(connection.providerId, policyBudgetMicros(value, "Monthly"), value)) {
-          setDraft(null);
-          setError("");
-        }
-      } catch (caught) { setError(caught instanceof Error ? caught.message : "invalid monthly budget"); }
-    }}>
-      <label><span>monthly provider budget ($)</span><input disabled={pending} aria-describedby={editing ? noteId : undefined} inputMode="decimal" value={value} onChange={(event) => {
-        onEdit();
-        setDraft(event.target.value === reported ? null : event.target.value);
+      const result = parsePolicyBudget(value, "Monthly");
+      if ("error" in result) {
+        setError(result.error);
+        input.current?.focus();
+        return;
+      }
+      if (onSave(connection.providerId, result.micros, value)) {
+        setDraft(null);
         setError("");
-      }} placeholder="no provider cap" /></label>
+      }
+    }}>
+      <label><span>monthly provider budget ($)</span>
+        <input ref={input} disabled={pending} inputMode="decimal" value={value} placeholder="no provider cap"
+          aria-invalid={error ? true : undefined}
+          aria-describedby={[error && errorId, editing && noteId].filter(Boolean).join(" ") || undefined}
+          onChange={(event) => {
+            onEdit();
+            setDraft(event.target.value === reported ? null : event.target.value);
+            setError("");
+          }} />
+      </label>
       <button type="submit" className="buttonSecondary" disabled={pending} aria-busy={pending}>{pending ? "Saving connection…" : "Save budget"}</button>
+      {error ? <small ref={revealBudgetError} className="providerBudgetError" id={errorId} role="alert">{error}</small> : null}
       {editing ? <small id={noteId}>Draft amount{connection.monthlyBudgetMicros !== undefined ? ` · Last reported cap: ${reported ? `$${reported}` : "none"}` : ""}</small> : null}
       <small>{budget.used} · {budget.remaining}</small>
       <small>{budget.note}</small>
-      {error ? <small className="providerBudgetError">{error}</small> : null}
     </form>
   );
 }

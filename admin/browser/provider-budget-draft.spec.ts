@@ -67,6 +67,29 @@ test('provider caps preserve exact microdollars and reject inexact amounts befor
   }
 });
 
+test('a local provider cap error returns keyboard focus and correction guidance to the amount', async ({ page }) => {
+  const { budget, writes } = await openCatalog(page);
+  const save = page.getByRole('button', { name: 'Save budget' });
+  const message = 'Monthly budget: use increments of $0.000001 (up to six decimal places).';
+  await budget.fill('0.0000009');
+  await budget.press('Tab');
+  await expect(save).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(budget).toBeFocused();
+  await expect(budget).toBeInViewport({ ratio: 1 });
+  await expect(budget).toHaveValue('0.0000009');
+  await expect(budget).toHaveAttribute('aria-invalid', 'true');
+  await expect(budget).toHaveAccessibleDescription(message + ' Draft amount · Last reported cap: $10');
+  await expect(page.getByRole('alert').filter({ hasText: message })).toBeInViewport({ ratio: 1 });
+  await page.keyboard.press('ControlOrMeta+a');
+  await page.keyboard.type('12');
+  await expect(budget).toHaveValue('12');
+  await expect(budget).not.toHaveAttribute('aria-invalid', 'true');
+  await expect(budget).toHaveAccessibleDescription('Draft amount · Last reported cap: $10');
+  await expect(page.getByText(message)).toHaveCount(0);
+  expect(writes).toEqual([]);
+});
+
 test('untouched caps follow refresh; a dirty provider budget survives refresh until explicitly saved', async ({ page }) => {
   const { budget, refresh, writes } = await openCatalog(page);
   await refresh(18);
