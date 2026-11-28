@@ -283,6 +283,8 @@ export interface AssignmentRule {
 export type AccessRole = "admin" | "user";
 export interface ContentRetention { enabled: boolean; retentionDays: number; policyEnabled: boolean; userExempt: boolean; defaultEnabled?: boolean }
 export interface SessionResponse {
+  /** Access-only projection; effective retention and catalog arrive with the full session. */
+  accessView?: { defaultRetentionEnabled: boolean };
   authenticated: boolean;
   auth: string;
   role: AccessRole;

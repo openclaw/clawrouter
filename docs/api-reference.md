@@ -581,6 +581,7 @@ See the upstream [Responses WebSocket contract](https://developers.openai.com/ap
 | Method | Path | Purpose |
 | --- | --- | --- |
 | `GET` | `/v1/session` | Verified Access identity, entitlements, and readiness |
+| `GET` | `/v1/session?view=access` | Same verified browser identity and configured new-policy retention default, without effective retention, catalog, grant readiness or budget discovery |
 | `GET` | `/v1/session/avatar` | Proxied user avatar |
 | `GET` | `/v1/session/usage` | Session quota and legacy shared-policy usage summary; `?budgets_only=true` skips usage ledger reads |
 | `GET` | `/v1/session/usage/report` | Bounded personal-only tokens, price coverage, daily trend and model/provider/key groups |

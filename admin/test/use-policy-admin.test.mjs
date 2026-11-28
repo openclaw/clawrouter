@@ -901,7 +901,12 @@ function change(fixture, value) { fixture.render().policies.setForm(value); }
 function hydrate(fixture, rows) { const hook = fixture.render(); hook.hydrate(rows, session, hook.captureHydration()); }
 function ready() { const fixture = mount(); hydrate(fixture, [policy("policy_a"), policy("policy_b")]); return fixture; }
 
-function mount(demoMode = false) {
+test("an access-only session initializes unsaved policy retention from the configured default", () => {
+  const fixture = mount(false, { ...session, accessView: { defaultRetentionEnabled: false } });
+  assert.equal(fixture.render().policies.form.retainRequestContent, false);
+});
+
+function mount(demoMode = false, currentSession = session) {
   const slots = [], requests = [], statuses = [];
   let cursor = 0;
   const useState = (initial) => {
@@ -916,7 +921,7 @@ function mount(demoMode = false) {
   const usePolicyAdmin = new Function("useState", "useRef", "window", "demo", "defaultPolicy", "rolePresets", "policyFormFromPolicy", "errorMessage", "knownPolicyProviders", "policyBudgetMicros", "optionalNumber", "parseEligibleGrants", "unique", "normalizeRequestCosts", "optionalRequestPriceMicros", "dollarInputFromMicros", "requestPricesMicros", `${hookSource}\nreturn usePolicyAdmin;`)(useState, useRef, window, { keys: [policy("policy_a")] }, defaultPolicy, rolePresets, policyFormFromPolicy, errorMessage, knownPolicyProviders, policyBudgetMicros, optionalNumber, parseEligibleGrants, unique, normalizeRequestCosts, optionalRequestPriceMicros, dollarInputFromMicros, requestPricesMicros);
   fixture.render = () => {
     cursor = 0;
-    return usePolicyAdmin({ request, allowDemo: demoMode, gatewayOrigin: "https://console.example", session, demoMode, providers: fixture.providers, credentials: [], routes: {}, setStatus: (status) => statuses.push(status), refresh: () => { fixture.refreshes += 1; return new Promise(() => {}); }, syncDemoAdmin: (rows) => { fixture.demoRows = rows; } });
+    return usePolicyAdmin({ request, allowDemo: demoMode, gatewayOrigin: "https://console.example", session: currentSession, demoMode, providers: fixture.providers, credentials: [], routes: {}, setStatus: (status) => statuses.push(status), refresh: () => { fixture.refreshes += 1; return new Promise(() => {}); }, syncDemoAdmin: (rows) => { fixture.demoRows = rows; } });
   };
   return fixture;
 }

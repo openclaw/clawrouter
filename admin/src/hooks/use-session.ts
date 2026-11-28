@@ -102,7 +102,7 @@ export function useSession() {
   }
 
   function enforceRoleView() {
-    if (!refreshing && value.role !== "admin" && adminViews.has(view)) navigateTo("catalog", true);
+    if (value.authenticated && value.role !== "admin" && adminViews.has(view)) navigateTo("catalog", true);
   }
 
   function syncViewFromPath() {
