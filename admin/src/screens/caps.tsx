@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useConsole } from "../console-controller-context";
 import { InlineError, InlineNote } from "../components";
 import { formatConfiguredLimit, formatMicros, parseBudgetUsd } from "../cost-presentation";
@@ -6,7 +6,8 @@ import { dollarInputFromMicros } from "../request-price-input";
 import type { AccessPolicy, AccessUser, BudgetStatus } from "../ui-types";
 
 type WindowName = "daily" | "weekly" | "monthly";
-type CapDraft = { mode: "number"; amount: string } | { mode: "unlimited" | "inherit" };
+type CapMode = "number" | "unlimited" | "inherit";
+type CapValue = number | null | undefined;
 const windows: WindowName[] = ["daily", "weekly", "monthly"];
 type Caps = { rows: Array<{ policy: AccessPolicy; members: Array<{ email: string; budget: BudgetStatus }> }>; users: AccessUser[] };
 const field = (window: WindowName) => `${window}BudgetMicros` as const;
@@ -28,11 +29,9 @@ export function CapsView({ onBack }: { onBack: () => void }) {
   }, []);
   if (session.value.role !== "admin") return null;
   const row = data?.rows.find(item => item.policy.policyId === selected) ?? data?.rows[0];
-  async function save(window: WindowName, draft: CapDraft, email?: string) {
+  async function save(window: WindowName, amount: CapValue, email?: string) {
     if (!row || !data || pending.current) return;
     const key = field(window);
-    const amount = draft.mode === "number" ? parseBudgetUsd(draft.amount) : draft.mode === "unlimited" ? null : undefined;
-    if (typeof amount === "number" && !Number.isSafeInteger(amount)) { setError("Enter non-negative USD with at most six decimal places."); return; }
     const user = data.users.find(item => item.email === email);
     const { updatedBy: _by, updatedAt: _at, ...current } = user?.budgetOverrides?.[row.policy.policyId] ?? {};
     const values = email ? { ...current, [key]: amount } : { [key]: amount };
@@ -73,8 +72,32 @@ export function CapsView({ onBack }: { onBack: () => void }) {
   </section>;
 }
 
-function CapEditor({ label, value, inherit, disabled, onSave }: { label: string; value?: number | null; inherit?: boolean; disabled: boolean; onSave: (draft: CapDraft) => Promise<void> }) {
-  const [mode, setMode] = useState<CapDraft["mode"]>(value === undefined && inherit ? "inherit" : value == null ? "unlimited" : "number");
+// Focusing the amount alone can leave the newly inserted message below the mobile viewport.
+function revealCapError(error: HTMLElement | null) {
+  error?.scrollIntoView({ block: "nearest", inline: "nearest" });
+}
+
+function CapEditor({ label, value, inherit, disabled, onSave }: { label: string; value?: number | null; inherit?: boolean; disabled: boolean; onSave: (value: CapValue) => Promise<void> }) {
+  const [mode, setMode] = useState<CapMode>(value === undefined && inherit ? "inherit" : value == null ? "unlimited" : "number");
   const [amount, setAmount] = useState(() => dollarInputFromMicros(value));
-  return <form className="capEditor" onSubmit={event => { event.preventDefault(); void onSave(mode === "number" ? { mode, amount } : { mode }); }}><label><span className={inherit ? "srOnly" : undefined}>{label}</span><select aria-label={`${label} mode`} value={mode} disabled={disabled} onChange={event => setMode(event.target.value as CapDraft["mode"])}>{inherit && <option value="inherit">Inherit</option>}<option value="unlimited">Unlimited</option><option value="number">Amount (USD)</option></select></label>{mode === "number" && <input aria-label={`${label} USD`} inputMode="decimal" value={amount} disabled={disabled} onChange={event => setAmount(event.target.value)} />}<button disabled={disabled} type="submit" aria-label={`Save ${label}`}>Save</button></form>;
+  const [invalid, setInvalid] = useState(false);
+  const input = useRef<HTMLInputElement>(null);
+  const errorId = useId();
+  return <form className="capEditor" onSubmit={event => {
+    event.preventDefault();
+    const micros = mode === "number" ? parseBudgetUsd(amount) : mode === "unlimited" ? null : undefined;
+    if (typeof micros === "number" && !Number.isSafeInteger(micros)) {
+      setInvalid(true);
+      input.current?.focus();
+      return;
+    }
+    void onSave(micros);
+  }}>
+    <label><span className={inherit ? "srOnly" : undefined}>{label}</span><select aria-label={`${label} mode`} value={mode} disabled={disabled} onChange={event => { setInvalid(false); setMode(event.target.value as CapMode); }}>
+      {inherit && <option value="inherit">Inherit</option>}<option value="unlimited">Unlimited</option><option value="number">Amount (USD)</option>
+    </select></label>
+    {mode === "number" && <input ref={input} aria-label={`${label} USD`} aria-invalid={invalid || undefined} aria-describedby={invalid ? errorId : undefined} inputMode="decimal" value={amount} disabled={disabled} onChange={event => { setInvalid(false); setAmount(event.target.value); }} />}
+    <button disabled={disabled} type="submit" aria-label={`Save ${label}`}>Save</button>
+    {invalid && <small ref={revealCapError} id={errorId} className="inlineError" role="alert">Enter non-negative USD with at most six decimal places.</small>}
+  </form>;
 }
