@@ -113,6 +113,7 @@ for (const staleState of ["deny", "allow"]) test("subscription cards explain exc
 function scopedGrant(scopeId: string, tokenRef: string, fields: Record<string, unknown> = {}) {
   return { ...grant, scopeId, tokenRef, key: "oauth/" + scopeId + "/" + tokenRef, label: tokenRef, ...fields };
 }
+
 const retired = scopedGrant(policy.policyId, "Retired Max", { enabled: false, usable: false, hasRefreshToken: false, revokedAt: "2026-10-01T00:00:00Z" });
 
 async function inventoryFixture(page: Page, inventory: { policies: Record<string, unknown>[]; grants: Record<string, unknown>[]; usageError?: boolean }) {
@@ -135,6 +136,19 @@ async function inventoryFixture(page: Page, inventory: { policies: Record<string
   });
   return requests;
 }
+
+test("long subscription names and status badges fit inside their card", async ({ page, isMobile }) => {
+  await page.setViewportSize(isMobile ? { width: 360, height: 780 } : { width: 1280, height: 800 });
+  const name = "research_platform_claude_subscription_production_us_east_secondary";
+  await inventoryFixture(page, { policies: [policy], grants: [scopedGrant(policy.policyId, "secondary", { label: name }), grant] });
+  await page.goto("/dashboard/subscriptions");
+  const heading = page.getByRole("heading", { name, exact: true });
+  const header = page.locator(".subscriptionCard header").filter({ has: heading });
+  await expect(header.getByText("active", { exact: true })).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  expect(await heading.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+  expect(await header.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+});
 
 test("live inventory hides revoked tombstones; local history labels them without changing headroom", async ({ page }) => {
   const requests = await inventoryFixture(page, { policies: [policy, retiredPolicy], grants: [grant, retired, { ...retired, key: "oauth/claude_pool/retired-pro", label: "Retired Pro" }] });
