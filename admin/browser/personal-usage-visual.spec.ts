@@ -49,6 +49,27 @@ test('metric switches remain client-only, preserve selection across periods and 
  await info.attach('client-metric-responsiveness',{body:JSON.stringify({timings,scope:'synthetic browser action-to-render, two animation frames; not INP/backend/WAN latency',noExtraQueriesForMetricSwitch:true}),contentType:'application/json'});
 });
 
+test('clicking or tapping a date label inspects that bucket and anchors keyboard navigation', async ({ page, isMobile }) => {
+  await story(page);
+  if (isMobile) await page.setViewportSize({ width: 320, height: 740 });
+  await page.goto('/dashboard/my-usage');
+  await page.getByRole('button', { name: 'Last 30 days', exact: true }).click();
+  await metric(page).getByRole('button', { name: 'API cost', exact: true }).click();
+  const trend = page.getByRole('region', { name: 'Usage trend', exact: true });
+  const chart = trend.getByRole('group', { name: /^API cost by bucket/ });
+  const readout = trend.getByRole('status');
+  const label = chart.getByText('10/13', { exact: true });
+  await expect(label).toBeVisible();
+  await chart.focus();
+  await page.keyboard.press('End');
+  await expect(readout).toContainText('2026-11-02');
+  if (isMobile) await label.tap(); else await label.click();
+  await expect(readout).toContainText('2026-10-13');
+  await expect(readout.locator('strong')).toHaveText('$2.7029');
+  await page.keyboard.press('ArrowRight');
+  await expect(readout).toContainText('2026-10-14');
+});
+
 test('Activity and Details progressively disclose paging, metadata and exports with keyboard tabs',async({page})=>{
  const q=await story(page);await page.goto('/dashboard/my-usage');await expect(page.getByRole('heading',{name:'Tokens over time',exact:true})).toBeVisible();
  const tabs=page.getByRole('tablist',{name:'Personal usage views',exact:true});await tabs.getByRole('tab',{name:'Overview',exact:true}).focus();await page.keyboard.press('ArrowRight');await expect(tabs.getByRole('tab',{name:'Activity',exact:true})).toBeFocused();await expect(tabs.getByRole('tab',{name:'Overview',exact:true})).toHaveAttribute('aria-selected','true');expect(eventReads(q)).toBe(0);await page.keyboard.press('Enter');await expect(rows(page)).toHaveCount(25);expect(eventReads(q)).toBe(1);
