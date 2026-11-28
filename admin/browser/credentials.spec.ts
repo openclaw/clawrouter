@@ -919,6 +919,32 @@ for (const moveFocus of [false, true]) {
   });
 }
 
+test("canceling a member key rename returns the keyboard to the same key", async ({ page }) => {
+  const state = await fixture(page);
+  state.role = "user";
+  state.credentials[0].name = "Work laptop";
+  state.credentials.push({ ...state.credentials[0], credentialId: "studio_key", name: "Studio" });
+  await page.goto("/");
+  await connected(page);
+  const card = page.locator(".myKeysPanel");
+  const row = card.getByRole("article").filter({ hasText: "studio_key" });
+  const rename = row.getByRole("button", { name: "Rename", exact: true });
+  const name = row.getByRole("textbox", { name: "Key name", exact: true });
+  await rename.press("Enter");
+  await name.fill("Discard this draft");
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Tab");
+  await expect(row.getByRole("button", { name: "Cancel", exact: true })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(name).toHaveCount(0);
+  await expect(rename).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(row.locator("strong")).toHaveText("Studio");
+  await expect(name).toBeFocused();
+  await expect(name).toHaveValue("Studio");
+  expect(state.writes).toEqual([]);
+});
+
 test("rename cancel makes no request, rejection retains the draft, and pending renames share admission", async ({ page }) => {
   const state = await fixture(page);
   await page.goto("/");

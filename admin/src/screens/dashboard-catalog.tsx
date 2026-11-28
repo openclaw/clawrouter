@@ -260,6 +260,7 @@ export function MyKeysCard({ policies, credentials, policyIds, feedback, onDraft
   const [policyId, setPolicyId] = useState<string | null>(null);
   const [name, setName] = useState("");
   const [editing, setEditing] = useState<{ credentialId: string; name: string } | null>(null);
+  const canceledRename = React.useRef<string | null>(null);
   const [days, setDays] = useState(180), [fast, setFast] = useState(true), [ultrafast, setUltrafast] = useState(false);
   const keys = feedback.inventory?.keys ?? "ready", held = feedback.inventory?.policies ?? "ready";
   const inventoryReady = keys === "ready" && held === "ready";
@@ -303,8 +304,19 @@ export function MyKeysCard({ policies, credentials, policyIds, feedback, onDraft
           }}>
             <label><span>Key name</span><input autoFocus value={editing.name} maxLength={80} readOnly={busy} placeholder="Leave blank to use key ID" onChange={(event) => { onDraftChange(); setEditing({ credentialId: credential.credentialId, name: event.target.value }); }} /></label>
             <button type="submit" disabled={busy || keys !== "ready"}>Save name</button>
-            <button type="button" className="buttonSecondary" disabled={busy} onClick={() => { onDraftChange(); setEditing(null); }}>Cancel</button>
-          </form> : <span className="myKeyActions"><button type="button" className="buttonSecondary" disabled={busy || keys !== "ready"} onClick={() => { onDraftChange(); setEditing({ credentialId: credential.credentialId, name: credential.name ?? "" }); }}>Rename</button><button type="button" className="buttonSecondary" disabled={busy || !inventoryReady || (!credential.active && !(credential.enabled && credential.expired)) || !policyIds.includes(credential.policyId)} title={held === "ready" && !policyIds.includes(credential.policyId) ? "Policy no longer held; rotation unavailable. Existing active keys remain usable and can be revoked." : !credential.active ? "Only active keys can be rotated" : undefined} onClick={() => void onIssue(credential.policyId, credential.credentialId)}>Renew</button><button type="button" className="buttonDanger" disabled={busy || !credential.enabled} onClick={() => void onRevoke(credential.credentialId)}>Revoke</button></span>}
+            <button type="button" className="buttonSecondary" disabled={busy} onClick={() => {
+              canceledRename.current = credential.credentialId;
+              onDraftChange();
+              setEditing(null);
+            }}>Cancel</button>
+          </form> : <span className="myKeyActions">
+            <button type="button" className="buttonSecondary" disabled={busy || keys !== "ready"} ref={button => {
+              if (button && canceledRename.current === credential.credentialId) {
+                canceledRename.current = null;
+                button.focus();
+              }
+            }} onClick={() => { onDraftChange(); setEditing({ credentialId: credential.credentialId, name: credential.name ?? "" }); }}>Rename</button>
+            <button type="button" className="buttonSecondary" disabled={busy || !inventoryReady || (!credential.active && !(credential.enabled && credential.expired)) || !policyIds.includes(credential.policyId)} title={held === "ready" && !policyIds.includes(credential.policyId) ? "Policy no longer held; rotation unavailable. Existing active keys remain usable and can be revoked." : !credential.active ? "Only active keys can be rotated" : undefined} onClick={() => void onIssue(credential.policyId, credential.credentialId)}>Renew</button><button type="button" className="buttonDanger" disabled={busy || !credential.enabled} onClick={() => void onRevoke(credential.credentialId)}>Revoke</button></span>}
         </article>)}
         {keys === "ready" && !credentials.length ? <div className="dashboardEmpty"><KeyRound aria-hidden="true" /><strong>No personal keys</strong>{!noPolicy && held === "ready" ? <p>Create one to use your policy from OpenClaw or another API client.</p> : null}</div> : null}
       </div>
