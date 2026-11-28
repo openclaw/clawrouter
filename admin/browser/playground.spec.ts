@@ -95,6 +95,30 @@ for (const blocked of ["denied", "not ready"] as const) {
   });
 }
 
+test("Enter confirms an IME composition without sending the Playground draft", async ({ page, context }) => {
+  const message = page.getByRole("textbox", { name: "Message", exact: true });
+  await message.fill("Translate: ");
+  const ime = await context.newCDPSession(page);
+  const candidate = "旅の計画";
+  await ime.send("Input.imeSetComposition", { text: candidate, selectionStart: candidate.length, selectionEnd: candidate.length });
+  // An IME consumes the Enter character; deliver its key event, then commit the candidate.
+  const enter = { key: "Enter", code: "Enter", windowsVirtualKeyCode: 13 };
+  await ime.send("Input.dispatchKeyEvent", { type: "rawKeyDown", ...enter });
+  expect(await requestCount(page)).toBe(0);
+  await ime.send("Input.insertText", { text: candidate });
+  await ime.send("Input.dispatchKeyEvent", { type: "keyUp", ...enter });
+  await expect(message).toHaveValue("Translate: " + candidate);
+
+  // Some IMEs mark the confirmation key as Process (229) after compositionend.
+  await message.dispatchEvent("keydown", { key: "Enter", keyCode: 229, isComposing: false });
+  expect(await requestCount(page)).toBe(0);
+  await message.press("Shift+Enter");
+  await expect(message).toHaveValue("Translate: " + candidate + "\n");
+  await message.press("Enter");
+  await expect.poll(() => requestCount(page)).toBe(1);
+  expect((await sentBody(page, 0)).messages.at(-1)).toEqual({ role: "user", content: "Translate: " + candidate + "\n" });
+});
+
 test("playground admits one request and preserves the next draft", async ({ page }) => {
   const message = page.getByRole("textbox", { name: "Message", exact: true });
   await message.fill("First message");

@@ -183,6 +183,8 @@ export function PlaygroundScreen({ form, setForm, models, selected, serviceRoute
               onChange={(event) => setForm(form.mode === "model" ? { ...form, prompt: event.target.value } : { ...form, servicePayload: event.target.value })}
               onKeyDown={(event) => {
                 if (event.key === "Enter" && !event.shiftKey) {
+                  // Enter can confirm an IME candidate, including a final Process (229) keydown.
+                  if (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return;
                   event.preventDefault();
                   if (busy || blocker) return;
                   event.currentTarget.form?.requestSubmit();
