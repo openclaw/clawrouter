@@ -377,10 +377,11 @@ function UsageRanking({ value, query, setQuery, canRefine, onKey, metric }: { va
 const activityColumns = { time: 'Time', model: 'Model / key', outcome: 'Outcome', tokens: 'Input / output', price: 'Reporting cost' } as const;
 
 function UsageActivity({ data, timezone }: { data: PersonalUsageData; timezone: string }) {
-  const { events } = data, page = events.value;
+  const { events, firstEventPage } = data, page = events.value;
+  const heading = useRef<HTMLHeadingElement>(null);
   const time = (at: number) => new Date(at).toLocaleString('en-US', { timeZone: timezone, month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
   return <section className="dashboardPanel personalSection" aria-label="Recent model calls">
-    <header className="personalSectionHeader"><div><h2>Recent model calls</h2><p>100 per page · metadata only · {timezone}</p></div></header>
+    <header className="personalSectionHeader"><div><h2 ref={heading} tabIndex={-1}>Recent model calls</h2><p>100 per page · metadata only · {timezone}</p></div></header>
     {!page && data.report.error ? <p className="personalNote">Retry the report above to load recent calls.</p>
       : events.loading ? <p role="status">Loading recent model calls…</p> : null}
     {events.error ? <div role="alert"><p>{events.error}</p><p>Old displayed report; Refresh required before continuing.</p><button type="button" onClick={data.retryEvents}>Retry recent calls</button></div> : null}
@@ -406,7 +407,10 @@ function UsageActivity({ data, timezone }: { data: PersonalUsageData; timezone: 
         </table>
       </div>}
       <div className="personalActions personalPagination">
-        <button type="button" className="buttonSecondary" disabled={!data.canPrevious} onClick={data.previousPage}>Previous page</button>
+        {firstEventPage ? <button type="button" className="buttonSecondary" onClick={() => {
+          heading.current?.focus();
+          firstEventPage();
+        }}>First page</button> : <button type="button" className="buttonSecondary" disabled={!data.canPrevious} onClick={data.previousPage}>Previous page</button>}
         <span>Page {data.page}</span>
         <button type="button" className="buttonSecondary" disabled={!page.nextCursor} onClick={data.nextPage}>Next page</button>
       </div>
