@@ -4,6 +4,31 @@ import { fixtureNow, fixtureResponses } from "./fixtures/personal-usage";
 const nav = (page: Page) => page.getByRole("navigation", { name: "console" });
 const item = (page: Page, name: string) => nav(page).getByRole("button", { name, exact: true });
 
+test("the navigation rail reveals the current destination reached outside the rail", async ({ page }) => {
+  await page.goto("/dashboard/home?demo=1");
+  await expect(item(page, "Dashboard")).toHaveAttribute("aria-current", "page");
+  await page.evaluate(() => document.fonts.ready);
+  await page.getByRole("button", { name: "Open usage", exact: true }).focus();
+  const sourceScroll = await page.evaluate(() => window.scrollY);
+  await page.keyboard.press("Enter");
+  await expect(item(page, "Usage")).toHaveAttribute("aria-current", "page");
+  await expect(item(page, "Usage")).toBeInViewport({ ratio: 1 });
+  await expect(item(page, "Usage")).not.toBeFocused();
+
+  await page.goBack();
+  await expect(item(page, "Dashboard")).toHaveAttribute("aria-current", "page");
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(sourceScroll);
+  await page.keyboard.press("Control+Home");
+  await expect(item(page, "Dashboard")).toBeInViewport({ ratio: 1 });
+  // A keyboard user can explore the rail without activating another destination.
+  await item(page, "Dashboard").press("Tab");
+  await expect(item(page, "Catalog")).toBeFocused();
+  await page.goForward();
+  await expect(item(page, "Usage")).toHaveAttribute("aria-current", "page");
+  await expect(item(page, "Catalog")).toBeFocused();
+  await expect(item(page, "Catalog")).toBeInViewport({ ratio: 1 });
+});
+
 for (const role of ["user", "admin"] as const) {
   test(role + " navigation keeps the current page and keyboard focus together through history", async ({ page }) => {
     const demo = role === "user" ? "?demo=user" : "?demo=1";

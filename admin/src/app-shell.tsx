@@ -23,6 +23,19 @@ export function AppShell() {
   React.useEffect(() => { applyTheme(theme); }, [theme]);
   const { session: shell, catalog, access, usage, personalUsage, adminUsage, request, subscriptions, selfServiceKeys, credentialOwner, playground: playgroundDomain } = useConsole();
   const { view, value: session, status, lastUpdatedAt, demoMode, busy, navigateTo } = shell;
+  const navRef = React.useRef<HTMLElement>(null);
+  React.useLayoutEffect(() => {
+    const nav = navRef.current;
+    if (!nav || nav.scrollWidth <= nav.clientWidth) return;
+    const current = nav.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!current || (nav.contains(document.activeElement) && document.activeElement !== current)) return;
+    const rail = nav.getBoundingClientRect();
+    const item = current.getBoundingClientRect();
+    if (item.left < rail.left || item.right > rail.right) {
+      // Reveal the destination without scrolling the page or taking keyboard focus.
+      nav.scrollLeft += item.left - rail.left + (item.width - rail.width) / 2;
+    }
+  }, [view, session.role]);
   const refreshError = [shell.refreshError, usage.error].filter(Boolean).join("; ");
   const usageLabel = session.role === "admin" ? "Usage" : "Quota";
   const statusPresentation = consoleStatusPresentation(status, demoMode, Boolean(refreshError), shell.refreshing);
@@ -56,7 +69,7 @@ export function AppShell() {
             <span>access gateway</span>
           </div>
         </div>
-        <nav className="navTabs" aria-label="console">
+        <nav className="navTabs" aria-label="console" ref={navRef}>
           <div className="navGroup">
             <span className="navGroupLabel">Workspace</span>
             {navItems.filter((item) => item.section === "workspace" && (item.id !== "my-usage" || session.role !== "admin")).map(({ id, label, icon: Icon }) => (
