@@ -7,6 +7,44 @@ const { catalogResponse, modelsResponse, sessionResponse, entitlementResponse } 
 const { sha256Hex } = await import("../utils.ts");
 const { default: worker } = await import("../index.ts");
 const { listHealth } = await import("../providers.ts"); const { snapshot } = await import("../provider-catalog.ts");
+
+test("access projection checks the current browser session without discovery reads", async t => {
+  const f = await fusionDiscoveryFixture(t);
+  f.env.CLAWROUTER_CONTENT_RETENTION_DEFAULT = "off";
+  const url = "https://router.example/v1/session?view=access";
+  const probe = (mode = "session") => worker.fetch(new Request(url, f.request(mode)), f.env, {});
+  for (const role of ["admin", "user"]) {
+    f.userRecord.role = role;
+    f.calls.length = 0;
+    const response = await probe();
+    assert.equal(response.headers.get("cache-control"), "no-store");
+    assert.deepEqual(await response.json(), { authenticated: true, auth: "local", role, email: "fixture@example.com",
+      subject: null, tenantId: "default", groups: [], accessView: { defaultRetentionEnabled: false } });
+    assert.deepEqual(f.calls.map(c => c.path), ["/users/resolve"]);
+  }
+  f.userRecord.enabled = false;
+  assert.equal((await probe()).status, 401);
+  assert.equal((await probe("key")).status, 401, "a proxy key is not a browser session");
+});
+
+test("full session shares policy and balance observations within one response, never across requests", async t => {
+  const f = await fusionDiscoveryFixture(t);
+  const balances = t.mock.method(f.env.BUDGET_LEDGER, "get");
+  const full = () => worker.fetch(new Request("https://router.example/v1/session", f.request("session")), f.env, {});
+  const body = await (await full()).json();
+  assert.equal(body.accessView, undefined);
+  assert.equal(body.entitlements.policies[0].policyId, "fixture");
+  assert.equal(body.entitlements.policies[0].budget.remainingMicros, 100);
+  assert.equal(body.contentRetention.enabled, false);
+  assert.equal(f.calls.filter(c => c.path === "/resolve").length, 1);
+  assert.equal(f.calls.filter(c => c.path === "/policies/resolve").length, 1);
+  assert.equal(balances.mock.callCount(), 1);
+  f.policy.enabled = false;
+  const next = await (await full()).json();
+  assert.deepEqual(next.entitlements.policies, []);
+  assert.deepEqual(next.entitlements.catalog.providers, []);
+  assert.equal(balances.mock.callCount(), 1);
+});
 test("Worker catalog reads known health in one bulk request without a KV listing", async (t) => {
   const fixture = await fusionDiscoveryFixture(t);
   const keys = snapshot.providers.map(({ id }) => `health/providers/${id}`);

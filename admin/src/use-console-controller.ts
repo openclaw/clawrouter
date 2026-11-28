@@ -53,7 +53,9 @@ export function useConsoleController({ session, credentialOwner, request, scope,
   const manualRetry = useRef<ManualRetry | null>(null);
   const [retryPending, setRetryPending] = useState(false);
   const catalogLoadedRef = useRef(false);
-  const initialSession = useRef<SessionResponse | null>(session.value);
+  // Older Workers ignore the access projection and already supplied the full
+  // response. Otherwise reverify scope as we load details alongside static data.
+  const initialSession = useRef<SessionResponse | null>(session.value.accessView ? null : session.value);
   const refreshRef = useRef<(options?: RefreshOptions) => Promise<void>>(async () => undefined);
   const refreshCurrent = useCallback(() => refreshRef.current(), []);
   const refreshMetadataAfterMutation = useCallback(async (ownsScope: () => boolean) => {
@@ -131,7 +133,7 @@ export function useConsoleController({ session, credentialOwner, request, scope,
 
   useEffect(() => {
     session.enforceRoleView();
-  }, [session.value.role, session.refreshing, session.view]);
+  }, [session.value.authenticated, session.value.role, session.view]);
 
   useEffect(() => {
     if ((session.view === "home" || session.view === "usage") && session.value.role === "admin" && access.loaded && !session.demoMode && (!usage.loaded || usage.stale) && !usage.error) {

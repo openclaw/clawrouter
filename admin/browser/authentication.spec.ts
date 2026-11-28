@@ -419,6 +419,62 @@ test("verified member return still replaces an admin-only route with Catalog", a
   expect(state.requests.filter(r => r.path.startsWith("/v1/admin/"))).toEqual([]);
 });
 
+for (const role of ["admin", "user"] as const) {
+  test(`verified ${role} can navigate before full session discovery`, async ({ page }) => {
+    const state = await fixture(page, role);
+    const access = deferred(), details = deferred();
+    const accessUrl = (url: URL) => url.pathname === "/v1/session" && url.searchParams.get("view") === "access";
+    state.waits.set("/v1/session", details.promise);
+    await page.route(accessUrl, async route => {
+      await access.promise;
+      await route.fulfill({ json: { authenticated: true, role, auth: "cloudflare_access", email: state.email,
+        subject: state.subject, tenantId: "default", accessView: { defaultRetentionEnabled: false } } });
+    });
+    const fullRead = page.waitForRequest(r => new URL(r.url()).pathname === "/v1/session" && !new URL(r.url()).search);
+    try {
+      await page.goto(role === "user" ? "/dashboard/users" : "/dashboard/home");
+      await expect(page.getByRole("heading", { name: "Checking access" })).toBeVisible();
+      await expect(page.locator(".appShell")).toHaveCount(0);
+      expect(state.requests).toEqual([]);
+      access.release();
+      await fullRead;
+      const nav = page.getByRole("navigation", { name: "console" });
+      await expect(nav.getByRole("button", { name: "Users", exact: true })).toHaveCount(role === "admin" ? 1 : 0);
+      await expect(page.locator(".tenantSwitch")).toContainText("retention pending");
+      if (role === "user") await expect(page).toHaveURL(url => url.pathname === "/dashboard/catalog");
+      await nav.getByRole("button", { name: "Playground" }).click();
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText("Playground");
+    } finally { access.release(); details.release(); }
+    await connected(page);
+    expect(state.requests.filter(r => r.path === "/v1/session")).toHaveLength(1);
+    expect(state.writes).toEqual([]);
+  });
+}
+
+for (const failure of [authError("access_session_required"), { status: 403, body: "denied" }, { status: 200, json: {} }]) {
+  test(`unverified details (${failure.status}): clear the shell and retry with the new role`, async ({ page }) => {
+    const state = await fixture(page, "user");
+    const held = deferred();
+    state.waits.set("/v1/session", held.promise);
+    state.replies.set("/v1/session", failure);
+    await page.route(url => url.pathname === "/v1/session" && url.searchParams.has("view"), route => route.fulfill({ json: {
+      authenticated: true, auth: "cloudflare_access", role: "admin", email: "previous@example.test", accessView: { defaultRetentionEnabled: false },
+    } }), { times: 1 });
+    try {
+      await page.goto("/dashboard/home");
+      await expect(page.locator(".tenantSwitch")).toContainText("previous@example.test");
+    } finally { held.release(); }
+    await signedOut(page);
+    await expect(page.locator("body")).not.toContainText("previous@example.test");
+    expect(state.requests.some(r => r.path === "/v1/admin/bootstrap")).toBe(false);
+    state.replies.delete("/v1/session");
+    await page.getByRole("button", { name: "Retry access" }).click();
+    await connected(page);
+    await expect(page.locator(".tenantSwitch")).toContainText(state.email);
+    await expect(page.getByRole("button", { name: "Users", exact: true })).toHaveCount(0);
+  });
+}
+
 test("member return stays gated on denied, expired and unknown session verdicts", async ({ page }) => {
   const state = await fixture(page, "user");
   state.replies.set("/v1/session", authError("access_session_required"));

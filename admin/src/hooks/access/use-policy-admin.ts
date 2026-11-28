@@ -255,6 +255,6 @@ function newPolicyForm(session: SessionResponse): PolicyForm {
     tenantId: session.tenantId ?? "default",
     providers: [...defaultPolicy.providers],
     retainRequestContent:
-      session.contentRetention?.defaultEnabled ?? defaultPolicy.retainRequestContent,
+      session.contentRetention?.defaultEnabled ?? session.accessView?.defaultRetentionEnabled ?? defaultPolicy.retainRequestContent,
   };
 }

@@ -30,7 +30,7 @@ import { loadFusionConfig } from "./fusion-config";
 import { FUSION_MODEL_ID } from "./fusion";
 import { authenticateProxyKey, hasProxyKeyIntent, proxyAdmission } from "./proxy-auth";
 import { assertProviderAccess, listHealth, providerReadinessForState, type Readiness } from "./providers"; import { modelRoute, snapshot, unifiedPathForEndpoint } from "./provider-catalog"; import { modelSupportsEndpoint } from "../shared/route-catalog.ts";
-import type { AccessSession, AuthorizedIdentity, CompiledModel, CompiledProvider, Env, UpstreamGrant } from "./types";
+import type { AccessPolicyEntry, AccessSession, AuthorizedIdentity, CompiledModel, CompiledProvider, Env, UpstreamGrant } from "./types";
 import { errorResponse, privateJson, sha256Hex } from "./utils";
 import { HttpError } from "./http-error";
 import { responsesControl } from "./responses-lifecycle.ts";
@@ -62,21 +62,30 @@ function compiledProjection(provider: CompiledProvider) {
 export async function sessionResponse(request: Request, env: Env): Promise<Response> {
   const session = await verifiedAccessSession(request, env);
   if (!session) return errorResponse("access_session_required", "a verified Cloudflare Access session is required", 401);
+  if (new URL(request.url).searchParams.get("view") === "access") {
+    // New policy drafts need the configured default, not an invented effective
+    // retention verdict. No catalog, policy or balance reads on the gate.
+    return privateJson({ ...publicSession(session), accessView: { defaultRetentionEnabled: contentRetentionDefault(env) } } satisfies SessionResponse);
+  }
   let entitlements: SessionResponse["entitlements"];
   let entitlementsError: string | undefined;
+  let entries: AccessPolicyEntry[] | undefined;
   try {
-    const resolved = await sessionEntitlements(session, env);
-    entitlements = { providers: resolved.rows, catalog: catalogProjection(resolved), policies: await sessionPolicyLimits(session, env) };
+    entries = await sessionPolicies(session, env);
+    entitlements = await sessionDetails(session, env, entries);
   }
   catch (error) { entitlementsError = error instanceof Error ? error.message : "entitlements unavailable"; }
-  return privateJson({ ...publicSession(session), entitlements, entitlementsError, contentRetention: await retentionView(session, env) } satisfies SessionResponse);
+  // A discovery failure can degrade the catalog, never guess retention. If the
+  // policy read itself failed, retain the independent retry for that field.
+  const contentRetention = retentionView(session, env, entries ?? await sessionPolicies(session, env));
+  return privateJson({ ...publicSession(session), entitlements, entitlementsError, contentRetention } satisfies SessionResponse);
 }
 
 export async function entitlementResponse(request: Request, env: Env): Promise<Response> {
   const session = await verifiedAccessSession(request, env);
   if (!session) return errorResponse("access_session_required", "entitlements require a verified Cloudflare Access session", 401);
-  const resolved = await sessionEntitlements(session, env);
-  return privateJson({ session: publicSession(session), providers: resolved.rows, catalog: catalogProjection(resolved), policies: await sessionPolicyLimits(session, env), contentRetention: await retentionView(session, env) } satisfies EntitlementsResponse);
+  const entries = await sessionPolicies(session, env);
+  return privateJson({ session: publicSession(session), ...await sessionDetails(session, env, entries), contentRetention: retentionView(session, env, entries) } satisfies EntitlementsResponse);
 }
 
 export async function avatarResponse(request: Request, env: Env): Promise<Response> {
@@ -326,14 +335,28 @@ interface EntitlementRow {
   readiness: Readiness;
 }
 
-async function sessionEntitlements(session: AccessSession, env: Env): Promise<ClientEntitlements> {
-  const identities = (await sessionPolicies(session, env)).map((entry) => sessionPolicyIdentity(session, entry));
-  return entitlementRowsForEntries(identities, env, { authType: "access", credentialId: null, principalId: session.email });
+function sessionEntitlements(session: AccessSession, env: Env, entries: AccessPolicyEntry[], balances?: PolicyBalances): Promise<ClientEntitlements> {
+  const identities = entries.map((entry) => sessionPolicyIdentity(session, entry));
+  return entitlementRowsForEntries(identities, env, { authType: "access", credentialId: null, principalId: session.email }, balances);
 }
 
-async function entitlementRowsForEntries(identities: AuthorizedIdentity[], env: Env, scope: ClientEntitlements["scope"]): Promise<ClientEntitlements> {
+// One verified principal, one ordered policy snapshot and one observation per
+// selected policy for this response only. Nothing here authorizes a later call.
+type PolicyBalances = Map<string, ReturnType<typeof budgetStatus>>;
+async function sessionDetails(session: AccessSession, env: Env, entries: AccessPolicyEntry[]) {
+  const balances: PolicyBalances = new Map();
+  const resolved = await sessionEntitlements(session, env, entries, balances);
+  const policies = await Promise.all(entries.map(async ({ policyId, policy }) => ({
+    policyId, models: policy.models ?? null, serviceTiers: policy.serviceTiers ?? null, limitHint: policy.limitHint ?? null,
+    dailyBudgetMicros: policy.dailyBudgetMicros ?? null, weeklyBudgetMicros: policy.weeklyBudgetMicros ?? null,
+    budget: await (balances.get(policyId) ?? budgetStatus(env, policyId, policy, policy.budgetScope === "principal" ? session.email : null)),
+  })));
+  return { providers: resolved.rows, catalog: catalogProjection(resolved), policies };
+}
+
+async function entitlementRowsForEntries(identities: AuthorizedIdentity[], env: Env, scope: ClientEntitlements["scope"], balances?: PolicyBalances): Promise<ClientEntitlements> {
   const observedAt = new Date().toISOString();
-  const [inventory, fusionConfig] = await Promise.all([clientInventory(identities, env), loadFusionConfig(env)]);
+  const [inventory, fusionConfig] = await Promise.all([clientInventory(identities, env, balances), loadFusionConfig(env)]);
   const rows = snapshot.providers.map((provider) => {
     const policies = identities.filter((entry) => entry.policy.enabled && (!entry.policy.providers.length || entry.policy.providers.includes(provider.id))).map((entry) => entry.policyId);
     return { provider: provider.id, displayName: provider.display_name, serviceKind: provider.service_kind, allowed: policies.length > 0, policies, readiness: inventory.get(provider.id)!.readiness };
@@ -421,7 +444,7 @@ async function discoveryResponse(request: Request, env: Env, variant: string, re
   if (!hasKey) {
     const session = await verifiedAccessSession(request, env);
     if (!session) return errorResponse("client_auth_required", "a valid ClawRouter proxy key or Cloudflare Access session is required", 401);
-    return privateJson(render(await sessionEntitlements(session, env), publicOrigin));
+    return privateJson(render(await sessionEntitlements(session, env, await sessionPolicies(session, env)), publicOrigin));
   }
   const auth = await authenticateProxyKey(request.headers, env, snapshot.providers.map(provider => ({ id: provider.id, tokenRef: provider.auth.schemes.find(scheme => scheme.type === "oauth")?.tokenRef ?? provider.id })), true);
   if (auth instanceof Response) return auth;
@@ -454,7 +477,7 @@ async function discoveryResponse(request: Request, env: Env, variant: string, re
   return privateJson(body);
 }
 
-async function clientInventory(identities: AuthorizedIdentity[], env: Env) {
+async function clientInventory(identities: AuthorizedIdentity[], env: Env, policyBalances: PolicyBalances = new Map()) {
   // Authentication and policy resolution have finished. These independent,
   // request-local observations must not serialize behind advisory KV health.
   const admission = identities.length === 1 ? proxyAdmission(identities[0]) : undefined;
@@ -467,7 +490,6 @@ async function clientInventory(identities: AuthorizedIdentity[], env: Env) {
       return Promise.all(entries.map((entry) => policyGrantCandidates(entry, provider.id, env, provider.auth.schemes.find((scheme) => scheme.type === "oauth")?.tokenRef ?? provider.id, undefined, proxyAdmission(entry)?.pools[provider.id])));
     })),
   ]);
-  const policyBalances = new Map<string, ReturnType<typeof budgetStatus>>();
   const views = await Promise.all(snapshot.providers.map(async (provider, index) => {
     const pools = providerPools[index];
     const savedConnection = connections.find((connection) => connection.providerId === provider.id);
@@ -656,8 +678,8 @@ async function clientInventory(identities: AuthorizedIdentity[], env: Env) {
 }
 
 
-async function retentionView(session: AccessSession, env: Env) {
-  const enabledByPolicy = (await sessionPolicies(session, env)).some((entry) => entry.policy.retainRequestContent !== false);
+function retentionView(session: AccessSession, env: Env, entries: AccessPolicyEntry[]) {
+  const enabledByPolicy = entries.some((entry) => entry.policy.retainRequestContent !== false);
   return { enabled: enabledByPolicy && !session.contentRetentionDisabled, retentionDays: 30, policyEnabled: enabledByPolicy, userExempt: session.contentRetentionDisabled, defaultEnabled: contentRetentionDefault(env) };
 }
 
@@ -670,8 +692,4 @@ function connectionTypes(provider: CompiledProvider): string[] {
     else types.add("cloudflare_binding");
   }
   return [...types].sort();
-}
-
-async function sessionPolicyLimits(session: AccessSession, env: Env) {
-  return Promise.all((await sessionPolicies(session, env)).map(async ({ policyId, policy }) => ({ policyId, models: policy.models ?? null, serviceTiers: policy.serviceTiers ?? null, limitHint: policy.limitHint ?? null, dailyBudgetMicros: policy.dailyBudgetMicros ?? null, weeklyBudgetMicros: policy.weeklyBudgetMicros ?? null, budget: await budgetStatus(env, policyId, policy, policy.budgetScope === "principal" ? session.email : null) })));
 }

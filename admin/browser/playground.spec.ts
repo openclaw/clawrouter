@@ -81,7 +81,7 @@ test("Catalog does not substitute a chat model for an exact unavailable model", 
 
 for (const blocked of ["denied", "not ready"] as const) {
   test(`Catalog keeps an exact match blocked when the service is ${blocked}`, async ({ page }) => {
-    await page.route("**/v1/session", (route) => route.fulfill({ json: {
+    await page.route(url => url.pathname === "/v1/session", (route) => route.fulfill({ json: {
       authenticated: true, auth: "cloudflare_access", role: "user", email: "user@example.com",
       entitlements: { providers: entitlements.map((entry) => entry.provider !== "test-model" ? entry : {
         ...entry, allowed: blocked !== "denied", readiness: { ...entry.readiness, executable: blocked !== "not ready", reasons: ["Unavailable in this fixture."] },
@@ -176,7 +176,7 @@ test("model suggestions edit the selected model draft, not a service request", a
 });
 
 test("a denied service keeps its JSON draft and its access explanation", async ({ page }) => {
-  await page.route("**/v1/session", (route) => route.fulfill({ json: {
+  await page.route(url => url.pathname === "/v1/session", (route) => route.fulfill({ json: {
     authenticated: true, auth: "cloudflare_access", role: "user", email: "user@example.com",
     entitlements: { providers: entitlements.map((entry) => entry.provider === "test-service" ? { ...entry, allowed: false } : entry) },
   } }));

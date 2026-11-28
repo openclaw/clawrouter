@@ -1,6 +1,6 @@
 import { createContext, type ReactNode, useContext, useEffect, useRef, useState } from "react";
 import { ConsoleRetryContext } from "./console-retry-button";
-import { authenticationRequired, request, type ConsoleRequest } from "./dashboard-fetch";
+import { authenticationRequired, DashboardRequestError, request, type ConsoleRequest } from "./dashboard-fetch";
 import { errorMessage } from "./domain";
 import { useCredentialOperations, type CredentialOperations } from "./hooks/use-credential-operations";
 import { useSession } from "./hooks/use-session";
@@ -69,25 +69,31 @@ export function ConsoleControllerProvider({ children }: { children: ReactNode })
     };
   }
 
-  function probe(scope: CapturedSessionScope, fresh = false): Promise<SessionResponse | null> {
+  function probe(scope: CapturedSessionScope, accessOnly = false): Promise<SessionResponse | null> {
     if (!scope.isCurrent()) return Promise.resolve(null);
-    if (!fresh && pendingProbe.current) return pendingProbe.current;
+    if (!accessOnly && pendingProbe.current) return pendingProbe.current;
     const generation = ++probeGeneration.current;
     const current = () => generation === probeGeneration.current && scope.isCurrent();
-    const operation = request<unknown>(session.gatewayOrigin, "/v1/session").then((value) => {
+    const hydratingAccess = !accessOnly && Boolean(session.captureScope().session.accessView);
+    const operation = request<unknown>(session.gatewayOrigin, accessOnly ? "/v1/session?view=access" : "/v1/session").then((value) => {
       if (!current()) return null;
-      if (!browserSession(value)) throw new Error("The gateway did not return a verified browser session.");
+      if (!browserSession(value)) {
+        if (hydratingAccess) { invalidate(scope); return null; }
+        throw new Error("The gateway did not return a verified browser session.");
+      }
       accept(value);
       return value;
     }).catch((error) => {
       if (!current()) return null;
-      if (authenticationRequired(error, "/v1/session")) {
+      if (authenticationRequired(error, "/v1/session") || (hydratingAccess && error instanceof DashboardRequestError && [401, 403].includes(error.status))) {
         invalidate(scope);
         return null;
       }
       throw error;
     }).finally(() => { if (pendingProbe.current === operation) pendingProbe.current = null; });
-    pendingProbe.current = operation;
+    // Recovery always starts a fresh access probe. Only full probes may join a
+    // full read: hydration cannot reuse the access-only response on remount.
+    pendingProbe.current = accessOnly ? null : operation;
     return operation;
   }
 
