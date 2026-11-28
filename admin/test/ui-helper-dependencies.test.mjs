@@ -129,7 +129,7 @@ test("Catalog finds declared manifest model IDs without making them unified mode
     { matchedModel: undefined, preset: { mode: "model", model: "mixed/chat" } });
 });
 
-test("service search matches published routes but not the route-less display fallback", async () => {
+test("service search matches only published route paths", async () => {
   const { serviceItems, matchesServiceQuery } = await loadHeadlessModule("ui-helpers");
   const providers = ["first", "second", "unrouted"].map((id) => ({ id, display_name: id, capabilities: [] }));
   const services = serviceItems(providers, {
@@ -137,6 +137,7 @@ test("service search matches published routes but not the route-less display fal
     manifestProxy: ["first", "second"].map((id) => ({ provider: id, route: `/v1/proxy/${id}/extract`, methods: ["POST"] })),
   });
   const matches = (query) => services.filter((service) => matchesServiceQuery(service, query)).map((service) => service.provider);
+  assert.equal(services.find((service) => service.provider === "unrouted").route, "");
   assert.deepEqual(matches("  /V1/PROXY/SECOND/EXTRACT  "), ["second"]);
   assert.deepEqual(matches("/v1/embeddings"), ["first"]);
   assert.deepEqual(matches("/v1/proxy"), ["first", "second"]);
