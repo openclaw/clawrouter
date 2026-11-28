@@ -2,6 +2,41 @@ import { openLegacyUsage } from "./fixtures/legacy-usage";
 import { expect, test, type Page, type Route } from "@playwright/test";
 import type { AccessPolicy, AdminBootstrapResponse, AdminUsageRow, PolicyBinding, UsageSnapshot } from "../src/ui-types";
 
+for (const valid of [true, false]) {
+  test(`Enter in the service filter leaves a ${valid ? "valid" : "budget-invalid"} policy draft alone`, async ({ page }) => {
+    const state = await fixture(page);
+    await open(page);
+    await tenant(page).fill("draft-tenant");
+    const monthly = page.getByRole("textbox", { name: "monthly budget ($)", exact: true });
+    if (!valid) await monthly.fill("0.0000004");
+    const filter = page.getByPlaceholder("filter services");
+    await filter.fill("test");
+    await filter.press("Enter");
+    await expect(filter).toBeFocused();
+    await expect(page.getByRole("checkbox", { name: /^Test provider/ })).toBeVisible();
+    await expect(save(page)).toBeEnabled();
+    await expect(page.getByRole("alert").filter({ hasText: /Monthly budget/ })).toHaveCount(0);
+    expect(state.writes).toHaveLength(0);
+
+    if (!valid) {
+      await save(page).press("Enter");
+      await expect(monthly).toBeFocused();
+      await expect(monthly).toHaveAccessibleDescription(/Monthly budget/);
+    }
+    await page.getByRole("button", { name: "Discard changes" }).press("Enter");
+    await expect(tenant(page)).toHaveValue("default");
+    await expect(monthly).toHaveValue("");
+    expect(state.writes).toHaveLength(0);
+
+    await tenant(page).fill("ready-to-save");
+    await tenant(page).press("Enter");
+    await expect.poll(() => state.writes.length).toBe(1);
+    expect(state.writes[0].request().postDataJSON()).toMatchObject({ policyId: "policy_a", tenantId: "ready-to-save" });
+    await state.commit(0);
+    await expect(row(page, "policy_a").locator('[data-label="tenant"]')).toHaveText("ready-to-save");
+  });
+}
+
 for (const theme of ["light", "dark"] as const) {
   test(`policy budgets reject inexact dollars before a keyboard save (${theme})`, async ({ page }) => {
     const state = await fixture(page);

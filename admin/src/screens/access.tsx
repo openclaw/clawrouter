@@ -538,6 +538,7 @@ export function PolicyPanel({ keys, selected, providers, form, setForm, error, d
   onSetProviderGroup: (ids: string[], checked: boolean) => void;
   busy: boolean;
 }) {
+  const policyFormId = useId();
   const [providerQuery, setProviderQuery] = useState("");
   const providerGroups = groupedProviders(providers, providerQuery);
   const visibleProviderCount = providerGroups.reduce((total, group) => total + group.providers.length, 0);
@@ -563,8 +564,8 @@ export function PolicyPanel({ keys, selected, providers, form, setForm, error, d
           rows={keys.map((key) => ({ id: key.policyId, active: selected?.policyId === key.policyId, onClick: () => onEdit(key), cells: [<EntityName icon={KeyRound} title={key.policyId} subtitle={key.tokenRole ?? "custom"} />, key.tenantId ?? "default", key.providers.length ? `${key.providers.length} services` : "all services", <Status label={key.retainRequestContent ? "30 days" : "off"} tone={key.retainRequestContent ? "active" : "neutral"} />, <Status label={key.enabled ? "active" : "revoked"} tone={key.enabled ? "active" : "revoked"} />] }))}
         />
       </section>
-      <aside className="inspector wideInspector grantEditor">
-        <form onSubmit={onSave} aria-busy={busy}>
+      <aside className="inspector wideInspector grantEditor" aria-busy={busy}>
+        <form id={policyFormId} onSubmit={onSave}>
           <fieldset className="grantEditorFields">
           <div className="grantEditorHeader">
             <InspectorHeader icon={KeyRound} title={form.policyId || "New access policy"} subtitle={`${form.tenantId || "default"} · ${form.tokenRole || "custom"}`} />
@@ -616,28 +617,28 @@ export function PolicyPanel({ keys, selected, providers, form, setForm, error, d
             <label className="full"><span>eligible grants · optional JSON map</span><textarea value={form.eligibleGrants} onChange={(event) => setForm({ eligibleGrants: event.target.value })} placeholder={'{"openai":["team-a","team,b"],"anthropic":["production"]}'} /></label>
           </div>
           <InlineNote>Priority always defines fallback tiers; the selection mode applies within the lowest available tier. An empty provider allowlist denies every grant for that provider. Fail-closed stale state requires a fresh response-header or provider-probe observation.</InlineNote>
-          <div className="editorSectionHeader serviceAccessHeader"><div><strong>Service access</strong><span>{formSelectionLabel}</span></div>{form.allProviders ? <span className="wildcardScope">Wildcard scope · all current and future services</span> : null}</div>
-          <div className="inputWithIcon providerFilter"><Search aria-hidden="true" /><input value={providerQuery} onChange={(event) => setProviderQuery(event.target.value)} placeholder="filter services" /></div>
-          <div className="serviceGroups">
-            {providerGroups.length ? providerGroups.map((group) => {
-              const groupIds = group.providers.map((provider) => provider.id);
-              const selectedCount = form.allProviders ? group.providers.length : groupIds.filter((id) => form.providers.includes(id)).length;
-              return (
-                <section className="serviceGroup" key={group.kind}>
-                  <div className="serviceGroupHeader">
-                    <strong>{kindLabel(group.kind)}</strong>
-                    <span>{selectedCount}/{group.providers.length}</span>
-                    <button type="button" className="buttonSecondary" onClick={() => onSetProviderGroup(groupIds, true)}>All</button>
-                    <button type="button" className="buttonSecondary" onClick={() => onSetProviderGroup(groupIds, false)}>None</button>
-                  </div>
-                  <div className="serviceMatrix">{group.providers.map((provider) => <label key={provider.id} title={provider.id}><input type="checkbox" checked={form.allProviders || form.providers.includes(provider.id)} onChange={() => onToggleProvider(provider.id)} /><span>{provider.display_name}</span><small>{provider.id}</small></label>)}</div>
-                </section>
-              );
-            }) : <p>No services match this filter.</p>}
-          </div>
-          <div className="inspectorActions">{dirty ? <button type="button" className="buttonSecondary" disabled={missing} onClick={onDiscard}>Discard changes</button> : null}<button type="submit" disabled={!ready || busy || missing || (!form.allProviders && !form.providers.length)}><ShieldCheck className="buttonIcon" aria-hidden="true" /><span>Save policy</span></button>{selected ? <button type="button" className="buttonDanger" disabled={!ready || !selected.enabled || busy} onClick={() => onRevoke(selected.policyId)}><CircleSlash2 className="buttonIcon" aria-hidden="true" /><span>Disable policy</span></button> : null}</div>
           </fieldset>
         </form>
+        <div className="editorSectionHeader serviceAccessHeader"><div><strong>Service access</strong><span>{formSelectionLabel}</span></div>{form.allProviders ? <span className="wildcardScope">Wildcard scope · all current and future services</span> : null}</div>
+        <div className="inputWithIcon providerFilter"><Search aria-hidden="true" /><input value={providerQuery} onChange={(event) => setProviderQuery(event.target.value)} placeholder="filter services" /></div>
+        <div className="serviceGroups">
+          {providerGroups.length ? providerGroups.map((group) => {
+            const groupIds = group.providers.map((provider) => provider.id);
+            const selectedCount = form.allProviders ? group.providers.length : groupIds.filter((id) => form.providers.includes(id)).length;
+            return (
+              <section className="serviceGroup" key={group.kind}>
+                <div className="serviceGroupHeader">
+                  <strong>{kindLabel(group.kind)}</strong>
+                  <span>{selectedCount}/{group.providers.length}</span>
+                  <button type="button" className="buttonSecondary" onClick={() => onSetProviderGroup(groupIds, true)}>All</button>
+                  <button type="button" className="buttonSecondary" onClick={() => onSetProviderGroup(groupIds, false)}>None</button>
+                </div>
+                <div className="serviceMatrix">{group.providers.map((provider) => <label key={provider.id} title={provider.id}><input type="checkbox" form={policyFormId} checked={form.allProviders || form.providers.includes(provider.id)} onChange={() => onToggleProvider(provider.id)} /><span>{provider.display_name}</span><small>{provider.id}</small></label>)}</div>
+              </section>
+            );
+          }) : <p>No services match this filter.</p>}
+        </div>
+        <div className="inspectorActions">{dirty ? <button type="button" className="buttonSecondary" disabled={missing} onClick={onDiscard}>Discard changes</button> : null}<button type="submit" form={policyFormId} disabled={!ready || busy || missing || (!form.allProviders && !form.providers.length)}><ShieldCheck className="buttonIcon" aria-hidden="true" /><span>Save policy</span></button>{selected ? <button type="button" className="buttonDanger" disabled={!ready || !selected.enabled || busy} onClick={() => onRevoke(selected.policyId)}><CircleSlash2 className="buttonIcon" aria-hidden="true" /><span>Disable policy</span></button> : null}</div>
       </aside>
     </div>
   );
