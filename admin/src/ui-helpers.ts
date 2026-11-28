@@ -404,7 +404,7 @@ export function serviceItems(providers: ProviderRow[], routes: RouteCatalog, rea
       category: provider?.class || (modelRoutes.length ? "model route" : "manifest proxy"),
       capabilities: unique([...(provider?.capabilities.map((capability) => capability.id) ?? []), ...models.flatMap((model) => model.capabilities)]),
       surfaces: unique([...publicRoutes, ...modelEndpoints, ...providerRoutes.flatMap((route) => route.methods)]),
-      route: routePaths.join(", ") || "/v1/proxy",
+      route: routePaths.join(", "),
       routeCount: routePaths.length,
       models: models.length,
       modelIds: models.map((model) => model.id),
@@ -447,8 +447,7 @@ export function catalogPlaygroundTarget(service: ServiceItem, query: string, mod
 export function matchesServiceQuery(item: CatalogSearchItem, query: string) {
   const needle = query.trim().toLowerCase();
   if (!needle) return true;
-  // A service with no published routes uses a display-only /v1/proxy fallback.
-  if (item.routeCount > 0 && item.route.toLowerCase().includes(needle)) return true;
+  if (item.route.toLowerCase().includes(needle)) return true;
   if (item.manifestSearchModelIds?.some((id) => id.toLowerCase().includes(needle))) return true;
   return [item.id, item.name, item.provider, item.kind, item.category, item.capabilities.join(" "), item.modelIds.join(" ")]
     .join(" ")

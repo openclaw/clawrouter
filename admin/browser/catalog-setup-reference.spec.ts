@@ -44,14 +44,20 @@ test("a member opens the public API reference without disclosing the console URL
   await expect(inspector.getByRole("button", { name: "Try in playground" })).toBeEnabled();
 });
 
-test("a provider without published routes has no route reference", async ({ page }) => {
+test("a member inspecting an unrouted provider sees no invented route or API reference", async ({ page }) => {
   await page.route("**/v1/**", route => {
     const path = new URL(route.request().url()).pathname;
     const body = path === "/v1/providers" ? { providers: [{ id: "unrouted", display_name: "Unrouted provider", class: "test", service_kind: "tool", capabilities: [] }] } : fixtureResponses[path];
     return route.fulfill({ status: body ? 200 : 404, json: body ?? {} });
   });
   await page.goto("/dashboard/catalog");
+  const search = page.getByRole("textbox", { name: "search catalog" });
+  await search.fill("unrouted");
+  await page.getByRole("button", { name: /Unrouted provider/ }).press("Enter");
   const inspector = page.locator(".inspector");
   await expect(inspector.getByRole("heading", { name: "Unrouted provider" })).toBeVisible();
+  const fact = (label: string) => inspector.locator("dt").filter({ hasText: new RegExp(`^${label}$`) }).locator("+ dd");
+  await expect(fact("routes")).toHaveText("None listed");
+  await expect(fact("surfaces")).toHaveText("None listed");
   await expect(inspector.getByRole("link", { name: /Proxy route API reference/ })).toHaveCount(0);
 });
