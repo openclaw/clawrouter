@@ -27,6 +27,43 @@ async function custom(page:Page,from:string,to:string,timezone='UTC'){
  await page.getByLabel('Start',{exact:true}).fill(from);await page.getByLabel('End (exclusive)',{exact:true}).fill(to);await page.getByLabel('Timezone',{exact:true}).fill(timezone);await page.getByRole('button',{name:'Apply filters',exact:true}).click();
 }
 
+test('member can return to the first filtered activity page after exhausting cursor history', async ({ page }) => {
+ test.setTimeout(90_000);
+ const f = await cursorUsage(page, { rows: 801 });
+ try {
+  await page.goto('/dashboard/my-usage');
+  await page.getByRole('region', { name: 'Usage breakdown' }).getByRole('button', { name: 'cursor-model', exact: true }).click();
+  await expect(page.getByRole('region', { name: 'Your personal usage' })).toContainText('model = cursor-model');
+  await activity(page);
+  const recent = page.getByRole('region', { name: 'Recent model calls', exact: true });
+  const at = (n: number) => expect(recent.getByText('Page ' + n, { exact: true })).toBeVisible();
+  const button = (name: string) => recent.getByRole('button', { name, exact: true });
+  await at(1);
+  const first = reads(f, 'events').at(-1)!;
+  expect(first.searchParams.has('cursor')).toBe(false);
+  expect(first.searchParams.get('model')).toBe('cursor-model');
+  expect(first.searchParams.get('cut')).toBeTruthy();
+  const reports = reads(f, 'report').length;
+  const ids = rows(page).getByText('Event ID', { exact: true }).locator('+ dd');
+  const original = await ids.allTextContents();
+  expect(original).toHaveLength(100);
+  for (let n = 2; n <= 9; n++) { await button('Next page').press('Enter'); await at(n); }
+  await expect(button('Next page')).toBeDisabled();
+  for (let n = 8; n >= 2; n--) { await button('Previous page').press('Enter'); await at(n); }
+  const count = reads(f, 'events').length;
+  await expect(button('First page')).toBeEnabled();
+  await button('First page').press('Space');
+  await at(1);
+  await expect(recent.getByRole('heading', { name: 'Recent model calls' })).toBeFocused();
+  await expect(button('Previous page')).toBeDisabled();
+  expect(await ids.allTextContents()).toEqual(original);
+  expect(reads(f, 'events')).toHaveLength(count + 1);
+  expect(reads(f, 'events').at(-1)!.href).toBe(first.href);
+  expect(reads(f, 'report')).toHaveLength(reports);
+  expect(f.invalid).toEqual([]);
+ } finally { await page.unrouteAll({ behavior: 'wait' }); f.close(); }
+});
+
 test('partial recorded accounting is visible before expanding the member summary', async ({ page }) => {
  const f = await cursorUsage(page, { rows: 0 });
  try {

@@ -121,7 +121,7 @@ export function useUsageReport({request,scope,active,full}:UsageHookOptions,audi
   }
   return {audience,report:visible,events:shownEvents,query:visible.value?.query,requestedQuery:selection.query,queryTemplate:selection.presetQuery,rangeInput:selection.rangeInput,selectedQuery,customRange,refine,reload,showEvents,eventsShown,page:page.number,
     // Only the cursor trail is exhausted. Page one needs the same cut and query, not a new report.
-    firstEventPage: audience === 'admin' && page.number > 1 && !page.previous.length && shownEvents.value && !visible.error
+    firstEventPage: page.number > 1 && !page.previous.length && shownEvents.value && !visible.error
       ? () => {
         pages.current.delete(firstEventKey);
         setPage({cursor: null, previous: [], number: 1});
