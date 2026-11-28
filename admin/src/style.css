@@ -39,6 +39,7 @@
 .capEditor { display: grid; gap: 8px; min-width: 150px; }
 .capEditor label { display: grid; gap: 4px; }
 .capEditor label span { font-size: 12px; }
+.capEditor .inlineError { grid-column: 1 / -1; scroll-margin: 8px; }
 .capsDefaults { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .capsDefaults .capEditor { align-content: start; }
 .capsTable .capEditor { grid-template-columns: minmax(100px, 1fr) auto; align-items: end; }

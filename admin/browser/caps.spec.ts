@@ -178,8 +178,17 @@ for (const scope of ['default', 'member'] as const) {
     page.on('request', request => { if (new URL(request.url()).pathname.startsWith('/v1/')) requests.push(request); });
     for (const invalid of ['unlimited', 'inherit', '', '-1', '0.0000001']) {
       await input.fill(invalid);
-      await save.click();
-      await expect(page.getByRole('alert')).toHaveText('Enter non-negative USD with at most six decimal places.');
+      await input.press('Tab');
+      await expect(save).toBeFocused();
+      await page.keyboard.press('Enter');
+      const message = 'Enter non-negative USD with at most six decimal places.';
+      const error = page.getByRole('alert');
+      await expect(error).toHaveText(message);
+      await expect(input).toBeFocused();
+      await expect(input).toHaveAttribute('aria-invalid', 'true');
+      await expect(input).toHaveAccessibleDescription(message);
+      await expect(error).toBeInViewport({ ratio: 1 });
+      await expect(page.getByRole('button', { name: 'Refresh caps' })).toHaveCount(0);
       await expect(mode).toHaveValue('number');
       await expect(input).toHaveValue(invalid);
       expect(requests).toHaveLength(0);
@@ -201,6 +210,8 @@ for (const scope of ['default', 'member'] as const) {
       expect(write.postDataJSON()).toStrictEqual({ ...(member ? { weeklyBudgetMicros: 9_000_000 } : {}), ...(monthlyBudgetMicros === undefined ? {} : { monthlyBudgetMicros }) });
     }
     await input.fill('0');
+    await expect(page.getByRole('alert')).toHaveCount(0);
+    await expect(input).not.toHaveAttribute('aria-invalid', 'true');
     await expectSave(0);
     await input.fill('0.000001');
     await expectSave(1);
