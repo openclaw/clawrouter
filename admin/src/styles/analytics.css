@@ -256,6 +256,11 @@
   padding: 12px 14px;
 }
 
+/* Leave room for the period and UTC reset before wrapping the balance details. */
+.memberBudgetWindow {
+  grid-template-columns: minmax(12ch, 1fr) auto 44px;
+}
+
 .quotaIdentity {
   grid-column: 1;
   grid-row: 1;

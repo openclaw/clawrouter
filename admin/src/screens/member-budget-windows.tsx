@@ -33,7 +33,7 @@ export function MemberBudgetWindows({ row, serviceCount }: { row: AdminUsageRow;
       const rounded = percent === null ? null : Math.round(percent);
       const percentLabel = rounded === 100 && percent !== 100 ? ">99%" : rounded === 0 && percent !== 0 ? "<1%" : rounded + "%";
       const reset = window.resetsAt ? Date.parse(window.resetsAt) : NaN;
-      return <div className="quotaRow" role="group" aria-label={period} key={period}>
+      return <div className="quotaRow memberBudgetWindow" role="group" aria-label={period} key={period}>
         <span className="quotaIdentity"><strong>{period}</strong><small>{Number.isFinite(reset) ? <>Resets <time dateTime={window.resetsAt}>{resetTime.format(reset)}</time></> : "Reset not reported"}</small></span>
         <span className="quotaNumbers"><strong>{balance}</strong><small>{limitLabel} · {used}{memberOverride ? " · member override" : ""}</small></span>
         {percent !== null && <><span className={percent >= 90 ? "quotaTrack warning" : "quotaTrack"} aria-hidden="true"><span style={{ width: percent + "%" }} /></span><strong className="quotaPercent">{percentLabel}</strong></>}
