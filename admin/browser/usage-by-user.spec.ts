@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
 import {cursorUsageFixture} from '../test/helpers/personal-usage-cursor.mjs';
 import {fixtureResponses} from './fixtures/personal-usage';
@@ -67,6 +68,40 @@ test('member Details exports its activity page without offering an inline events
   await expect(page.getByRole('region', {name: 'Recent calls table'}).locator('tbody tr')).toHaveCount(6);
  } finally { release.resolve(); await page.unrouteAll({behavior: 'wait'}); f.close(); }
 });
+
+for (const role of ['user', 'admin'] as const) {
+ test(role + ' can identify successive rank CSVs by grouping and rank metric', async ({page}, testInfo) => {
+  const f = await serve(page, role);
+  try {
+   const member = role === 'user';
+   await page.goto(member ? '/dashboard/my-usage' : '/dashboard/usage');
+   if (member) await page.getByRole('tab', {name: 'Details'}).click();
+   async function exportRanking(groupBy: string, rankBy: string, identity: string) {
+    await expect(page.getByRole('heading', {name: 'Exact ranking by ' + groupBy, exact: true})).toBeVisible();
+    await expect(page.getByRole('combobox', {name: 'Rank by', exact: true})).toHaveValue(rankBy);
+    const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', {name: 'Export current rank page CSV'}).click()]);
+    const csv = await readFile(await file.path(), 'utf8');
+    await testInfo.attach(groupBy + '-' + rankBy + '-' + file.suggestedFilename(), {body: csv, contentType: 'text/csv'});
+    const [first, headers, ...rows] = csv.trimEnd().split('\r\n');
+    const meta = first.match(/^"metadata","(.*)"$/);
+    expect(meta).not.toBeNull();
+    const metadata = JSON.parse(meta![1].replaceAll('""', '"'));
+    expect(metadata).toMatchObject({kind: 'current rank page', range: {from: f.now - 7 * 86400000, to: f.now, timezone: 'UTC'},
+     coverage: {scope: member ? 'personal_current_access' : 'admin_current_plus_tracked_retired'}});
+    expect(headers).toMatch(/^"owner","identity",/);
+    expect(rows.some(row => row.split(',')[1] === '"' + identity + '"')).toBe(true);
+    expect.soft(metadata.rank).toMatchObject({groupBy, rankBy});
+    expect.soft(file.suggestedFilename()).toBe('usage-current-rank-page-' + groupBy + '-by-' + rankBy + '.csv');
+   }
+   await exportRanking(member ? 'model' : 'user', 'calls', member ? 'cursor-model' : 'bob@example.test');
+   if (member) await page.getByRole('combobox', {name: 'Group by', exact: true}).selectOption('provider');
+   else await page.getByRole('button', {name: 'By provider', exact: true}).click();
+   await exportRanking('provider', 'calls', 'openai');
+   await page.getByRole('combobox', {name: 'Rank by', exact: true}).selectOption('tokens');
+   await exportRanking('provider', 'tokens', 'openai');
+  } finally { await page.unrouteAll({behavior: 'wait'}); f.close(); }
+ });
+}
 
 test('admin ranking toggles its inline events table from the keyboard', async ({page, isMobile}) => {
  const f = await serve(page, 'admin');
