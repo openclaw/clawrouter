@@ -23,11 +23,17 @@ export function AppShell() {
   React.useEffect(() => { applyTheme(theme); }, [theme]);
   const { session: shell, catalog, access, usage, personalUsage, adminUsage, request, subscriptions, selfServiceKeys, credentialOwner, playground: playgroundDomain } = useConsole();
   const { view, value: session, status, lastUpdatedAt, demoMode, busy, navigateTo } = shell;
+  const pageTitle = viewTitle(view);
+  React.useLayoutEffect(() => {
+    const consoleTitle = document.title;
+    document.title = `${pageTitle} · ${consoleTitle}`;
+    return () => { document.title = consoleTitle; };
+  }, [pageTitle]);
   const navRef = React.useRef<HTMLElement>(null);
   React.useLayoutEffect(() => {
     const nav = navRef.current;
     if (!nav || nav.scrollWidth <= nav.clientWidth) return;
-    const current = nav.querySelector<HTMLElement>('[aria-current="page"]');
+    const current = nav.querySelector<HTMLElement>("[aria-current]");
     if (!current || (nav.contains(document.activeElement) && document.activeElement !== current)) return;
     const rail = nav.getBoundingClientRect();
     const item = current.getBoundingClientRect();
@@ -59,6 +65,17 @@ export function AppShell() {
     setAccessTab("policies");
     navigateTo("policies");
   }
+  function navButton({ id, label, icon: Icon }: (typeof navItems)[number]) {
+    // Administrators reach personal usage inside Usage, not from a second sidebar item.
+    const inUsageSection = session.role === "admin" && view === "my-usage" && id === "usage";
+    const current = view === id ? "page" : inUsageSection ? "location" : undefined;
+    return (
+      <button key={id} data-console-view={id} aria-current={current} className={current ? "active" : ""} type="button" onClick={() => navigateTo(id)}>
+        <Icon className="navIcon" aria-hidden="true" />
+        <span>{label}</span>
+      </button>
+    );
+  }
   return (
     <main className="appShell">
       <aside className="sidebar">
@@ -72,22 +89,12 @@ export function AppShell() {
         <nav className="navTabs" aria-label="console" ref={navRef}>
           <div className="navGroup">
             <span className="navGroupLabel">Workspace</span>
-            {navItems.filter((item) => item.section === "workspace" && (item.id !== "my-usage" || session.role !== "admin")).map(({ id, label, icon: Icon }) => (
-              <button key={id} data-console-view={id} aria-current={view === id ? "page" : undefined} className={view === id ? "active" : ""} type="button" onClick={() => navigateTo(id)}>
-                <Icon className="navIcon" aria-hidden="true" />
-                <span>{label}</span>
-              </button>
-            ))}
+            {navItems.filter((item) => item.section === "workspace" && (item.id !== "my-usage" || session.role !== "admin")).map(navButton)}
           </div>
           {session.role === "admin" ? (
             <div className="navGroup">
               <span className="navGroupLabel">Administration</span>
-              {navItems.filter((item) => item.section === "admin").map(({ id, label, icon: Icon }) => (
-                <button key={id} data-console-view={id} aria-current={view === id ? "page" : undefined} className={view === id ? "active" : ""} type="button" onClick={() => navigateTo(id)}>
-                  <Icon className="navIcon" aria-hidden="true" />
-                  <span>{label}</span>
-                </button>
-              ))}
+              {navItems.filter((item) => item.section === "admin").map(navButton)}
             </div>
           ) : null}
         </nav>
@@ -105,7 +112,7 @@ export function AppShell() {
           <div className="pageTitle">
             <span className="pageIcon">{React.createElement(viewIcon(view), { className: "pageIconSvg" })}</span>
             <div>
-              <h1>{viewTitle(view)}</h1>
+              <h1>{pageTitle}</h1>
               <p>{viewSubtitle(view)}</p>
             </div>
           </div>

@@ -37,9 +37,11 @@ for (const role of ["user", "admin"] as const) {
     async function expectPage(name: string, path: string) {
       await expect(page).toHaveURL(url => url.pathname === "/dashboard/" + path && url.search === demo);
       await expect(page.getByRole("heading", { name, level: 1, exact: true })).toBeVisible();
+      await expect(page).toHaveTitle(`${name} · ClawRouter Console`);
       await expect(nav(page).locator('[aria-current="page"]')).toHaveText(name);
     }
     await page.goto("/dashboard/home" + demo);
+    await expectPage("Dashboard", "home");
     await item(page, "Catalog").click(); // Ordinary pointer navigation is unchanged.
     await expectPage("Catalog", "catalog");
     await item(page, "Playground").focus();
