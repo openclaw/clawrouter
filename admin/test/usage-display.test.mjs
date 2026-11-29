@@ -171,6 +171,20 @@ test('ordinary usage periods retain their compact and member labels without redu
   assert.doesNotMatch(member + admin, /(?:UTC|GMT)[+-]/);
 });
 
+for (const [start, end, startLabel, endLabel] of [
+  ['10:15:12Z', '10:15:48Z', '4:00:12', '4:00:48'],
+  ['10:15:12.125Z', '10:15:12.875Z', '4:00:12.125', '4:00:12.875'],
+]) test('a positive range within one minute shows both local endpoints: '+start, () => {
+  const d = completeData({}, 'admin');
+  Object.assign(d.query, { from: Date.parse('2026-11-02T'+start), to: Date.parse('2026-11-02T'+end), timezone: 'Asia/Kathmandu', filters: {key: {kind: 'credential', id: 'laptop'}} });
+  d.exportState.report = d.report.value;
+  const member = summary(d.report.value), admin = renderToStaticMarkup(createElement(CompleteUsageScreen, {data: d}));
+  for (const label of [startLabel, endLabel]) {
+    assert.ok(member.includes(label), 'member selection: '+label);
+    assert.equal(admin.split(label).length - 1, 2, 'displayed report and export receipt: '+label);
+  }
+});
+
 test('admin selected controls are distinct from disclosed effective retention bounds',()=>{
  const d=completeData({},'admin');d.selectedQuery={...d.query,from:500};d.report.value.coverage.clippedFrom=500;
  const html=renderToStaticMarkup(createElement(CompleteUsageScreen,{data:d}));
