@@ -24,8 +24,8 @@ export function useSession() {
   const [demoMode, setDemoMode] = useState(false);
   const [scopeEpoch, setScopeEpoch] = useState(0);
   const scopeRef = useRef<SessionScope>({ origin: gatewayOrigin, demo: false, session: emptySession, epoch: 0 });
-  // History gets opaque keys, not service or account details. One key per launched service per scope.
-  const catalogFocus = useRef({ epoch: -1, byService: new Map<string, string>() });
+  // History gets opaque keys, not service or account details. One key per launcher per scope.
+  const launchFocus = useRef({ epoch: -1, byTarget: new Map<string, string>() });
   const statusPresentation = useMemo(() => consoleStatusPresentation(status, demoMode, false, refreshing), [demoMode, status, refreshing]);
   const busy = statusPresentation.tone === "pending";
 
@@ -76,22 +76,23 @@ export function useSession() {
     setView(nextView);
     const nextPath = viewPaths[nextView];
     if (window.location.pathname === nextPath) return;
-    if (view === "catalog" && !replace) {
+    if ((view === "home" || view === "catalog") && !replace) {
       const state = window.history.state ?? {};
       const button = document.activeElement;
-      const service = nextView === "playground" && button instanceof HTMLButtonElement && button.matches(":focus-visible")
-        ? button.dataset.catalogPlayService : undefined;
-      if (service) {
+      const launch = (view === "home" && nextView === "catalog") || (view === "catalog" && nextView === "playground");
+      const target = launch && button instanceof HTMLButtonElement && button.matches(":focus-visible")
+        ? button.dataset.returnFocus : undefined;
+      if (target) {
         const epoch = scopeRef.current.epoch;
-        if (catalogFocus.current.epoch !== epoch) catalogFocus.current = { epoch, byService: new Map() };
-        const keys = catalogFocus.current.byService;
-        const key = keys.get(service) ?? crypto.getRandomValues(new Uint32Array(4)).join("-");
-        keys.set(service, key);
-        window.history.replaceState({ ...state, catalogLaunchFocus: key }, "");
-      } else if (state.catalogLaunchFocus) {
+        if (launchFocus.current.epoch !== epoch) launchFocus.current = { epoch, byTarget: new Map() };
+        const keys = launchFocus.current.byTarget;
+        const key = keys.get(target) ?? crypto.getRandomValues(new Uint32Array(4)).join("-");
+        keys.set(target, key);
+        window.history.replaceState({ ...state, launchFocusKey: key }, "");
+      } else if (state.launchFocusKey) {
         // Leaving the same history entry a different way must not resurrect an earlier launch.
         const updated = { ...state };
-        delete updated.catalogLaunchFocus;
+        delete updated.launchFocusKey;
         window.history.replaceState(updated, "");
       }
     }
@@ -110,14 +111,14 @@ export function useSession() {
     const focused = document.activeElement;
     // Follow Back/Forward only if focus was tracking the departing page in the nav.
     const nav = focused?.matches('button[data-console-view][aria-current="page"]') ? focused.closest("nav") : null;
-    const key = window.history.state?.catalogLaunchFocus;
-    if (next === "catalog" && key && !nav && catalogFocus.current.epoch === scopeRef.current.epoch) {
-      // This popstate listener runs outside React. Remount Catalog before looking up the action.
+    const key = window.history.state?.launchFocusKey;
+    if ((next === "home" || next === "catalog") && key && !nav && launchFocus.current.epoch === scopeRef.current.epoch) {
+      // This popstate listener runs outside React. Remount the destination before finding the exact launcher.
       flushSync(() => setView(next));
-      const launch = document.querySelector<HTMLButtonElement>("button[data-catalog-play-service]:enabled");
-      const service = launch?.dataset.catalogPlayService;
-      if (document.activeElement === document.body && launch && service && catalogFocus.current.byService.get(service) === key) {
-        launch.focus({ preventScroll: true });
+      if (document.activeElement === document.body) {
+        const buttons = document.querySelectorAll<HTMLButtonElement>("button[data-return-focus]:enabled");
+        const launch = Array.from(buttons).find(button => launchFocus.current.byTarget.get(button.dataset.returnFocus!) === key);
+        launch?.focus({ preventScroll: true });
       }
       return;
     }
