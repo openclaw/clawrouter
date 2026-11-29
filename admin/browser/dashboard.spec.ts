@@ -92,7 +92,7 @@ test("catalog readiness does not grant the administrator a usable service", asyn
   const denied = panel.locator("article").filter({ has: page.getByText("Perplexity", { exact: true }) });
   await expect(denied.locator(".status")).toHaveText("denied");
   await expect(page.locator(".operationsDiagram > div").filter({ hasText: "Not executable" }).locator("strong")).toHaveText("3");
-  await page.getByRole("switch", { name: "Light mode" }).click();
+  await page.getByRole("switch", { name: "Dark mode", checked: false }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   const a11y = await new AxeBuilder({ page }).include(".servicePanel").withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
   expect(a11y.violations).toEqual([]);

@@ -43,7 +43,7 @@ export function InlineNote({ children }: { children: React.ReactNode }) {
 
 export function ThemeToggle({ value, onChange }: { value: Theme; onChange: (theme: Theme) => void }) {
   const dark = value === "dark", next = dark ? "light" : "dark";
-  return <button className={`themeToggle${dark ? " active" : ""}`} type="button" role="switch" aria-checked={dark} aria-label={`${dark ? "Dark" : "Light"} mode`} title={`Switch to ${next} mode`} onClick={() => onChange(next)}><span>{dark ? <Moon aria-hidden="true" /> : <Sun aria-hidden="true" />}</span></button>;
+  return <button className={`themeToggle${dark ? " active" : ""}`} type="button" role="switch" aria-checked={dark} aria-label="Dark mode" title={`Switch to ${next} mode`} onClick={() => onChange(next)}><span>{dark ? <Moon aria-hidden="true" /> : <Sun aria-hidden="true" />}</span></button>;
 }
 
 export function Status({ label, tone }: { label: string; tone: OutcomeTone }) {

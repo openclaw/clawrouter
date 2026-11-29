@@ -235,7 +235,7 @@ test("same-identity group refresh preserves drafts while a changed public subjec
   const state = await fixture(page);
   await open(page);
   await page.getByRole("textbox", { name: "tenant", exact: true }).fill("subject-owned-draft");
-  await page.getByRole("switch", { name: "Light mode", exact: true }).click();
+  await page.getByRole("switch", { name: "Dark mode", checked: false, exact: true }).click();
   const previousRefresh = await page.locator(".connectionMeta time").getAttribute("datetime");
   state.groups = ["new-group"];
   await focus(page);

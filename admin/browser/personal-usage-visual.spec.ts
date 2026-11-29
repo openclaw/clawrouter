@@ -88,7 +88,7 @@ for(const prices of ['unknown','free'] as const)test('cost chart distinguishes '
 
 test('dark narrow overview keeps contextual help accessible and contained',async({page})=>{
  await story(page);await page.goto('/dashboard/my-usage');await expect(page.getByRole('heading',{name:'Tokens over time',exact:true})).toBeVisible();
- await page.getByRole('switch',{name:'Light mode',exact:true}).click();await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
+ await page.getByRole('switch',{name:'Dark mode',checked:false,exact:true}).click();await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
  await page.setViewportSize({width:320,height:800});await afterPaint(page);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  const help=summary(page).locator('.personalGlance > div').filter({hasText:'Known API cost'}).locator('details');

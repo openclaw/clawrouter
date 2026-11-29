@@ -51,7 +51,7 @@ async function refresh(page: Page) { await page.evaluate(() => window.dispatchEv
 test("member key inventory: unknown is not empty; keyboard retry recovers confirmed access", async ({ page }, info) => {
   const state = await member(page); state.keyGate = gate(); state.failKeys = true;
   await page.goto("/dashboard/home");
-  if (info.project.name === "mobile") await page.getByRole("switch", { name: "Light mode" }).click();
+  if (info.project.name === "mobile") await page.getByRole("switch", { name: "Dark mode", checked: false }).click();
   const card = page.locator(".myKeysPanel");
   await expect(card).toContainText("Loading your keys");
   await expect(card).not.toContainText(/0\/0 enabled|No personal keys|No policy assigned/);
