@@ -38,6 +38,62 @@ async function member(page: Page) {
 }
 const panel = (page: Page) => page.locator('.servicePanel');
 
+const catalogAction = (page: Page, source: 'overview' | 'services') =>
+  (source === 'overview' ? page.locator('.dashboardOverviewHeader') : panel(page)).getByRole('button', {name: 'View catalog'});
+
+test('Back restores the exact dashboard Catalog launcher for each history entry', async ({page}) => {
+  await member(page);
+  await page.goto('/dashboard/home');
+  await expect(panel(page).getByRole('article').first()).toBeVisible();
+  const overview = catalogAction(page, 'overview'), services = catalogAction(page, 'services');
+  await services.press('Enter');
+  await expect(page.locator('.catalogPane')).toBeVisible();
+  await page.getByRole('navigation', {name: 'console'}).getByRole('button', {name: 'Dashboard'}).press('Enter');
+  await overview.press('Enter');
+  await expect(page.locator('.catalogPane')).toBeVisible();
+  await page.goBack(); await expect(overview).toBeFocused();
+  await page.goForward(); await expect(page.locator('.catalogPane')).toBeVisible();
+  await page.goBack(); await expect(overview).toBeFocused();
+  await page.goBack(); await expect(page.locator('.catalogPane')).toBeVisible();
+  await page.goBack(); await expect(services).toBeFocused();
+});
+
+test('direct entry, unrelated departure and pointer navigation do not claim launcher focus', async ({page}) => {
+  await member(page);
+  await page.goto('/dashboard/home');
+  await expect(panel(page).getByRole('article').first()).toBeVisible();
+  const launch = catalogAction(page, 'services');
+  await expect(page.locator('body')).toBeFocused();
+  await launch.press('Enter'); await expect(page.locator('.catalogPane')).toBeVisible();
+  await page.goBack(); await expect(launch).toBeFocused();
+  await page.getByRole('button', {name: 'Open playground'}).press('Enter');
+  await expect(page.getByRole('heading', {name: 'Playground', level: 1})).toBeVisible();
+  await page.goBack(); await expect(launch).toBeVisible(); await expect(page.locator('body')).toBeFocused();
+  await launch.click(); await expect(page.locator('.catalogPane')).toBeVisible();
+  await page.goBack(); await expect(launch).toBeVisible(); await expect(page.locator('body')).toBeFocused();
+});
+
+test('a vanished Show more launcher never focuses a substitute', async ({page}) => {
+  const {grants, providers} = await member(page);
+  for (let i = 0; i < 4; i++) {
+    const id = 'extra-' + i;
+    providers.push({...providers[0], id, display_name: id});
+    grants.push({...grants[0], provider: id, displayName: id, readiness: {...grants[0].readiness, id, displayName: id}});
+  }
+  await page.goto('/dashboard/home');
+  const more = panel(page).getByRole('button', {name: /Show .* more services/});
+  await more.press('Enter'); await expect(page.locator('.catalogPane')).toBeVisible();
+  await page.goBack(); await expect(more).toBeFocused();
+  await page.goForward(); await expect(page.locator('.catalogPane')).toBeVisible();
+  for (const grant of grants.slice(-4)) grant.allowed = false;
+  await Promise.all([
+    page.waitForResponse(response => new URL(response.url()).pathname === '/v1/session/usage'),
+    page.evaluate(() => window.dispatchEvent(new Event('focus'))),
+  ]);
+  await page.goBack(); await expect(panel(page).getByRole('article')).toHaveCount(5);
+  await expect(more).toHaveCount(0); await expect(page.locator('body')).toBeFocused();
+});
+
 for (const theme of ['light', 'dark']) test('granted services separate callability from provider verification in ' + theme, async ({page}) => {
   await member(page);
   await page.addInitScript(theme => localStorage.setItem('clawrouter-theme', theme), theme);
