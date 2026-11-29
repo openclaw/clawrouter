@@ -29,6 +29,31 @@ test("the navigation rail reveals the current destination reached outside the ra
   await expect(item(page, "Catalog")).toBeInViewport({ ratio: 1 });
 });
 
+for (const scrollAway of [false, true]) {
+  test(`font swap keeps ${scrollAway ? "the user's scroll position" : "the current section visible"} in narrow navigation`, async ({ page, isMobile }) => {
+    test.skip(!isMobile, "Only narrow navigation scrolls horizontally");
+    const font = Promise.withResolvers<void>();
+    await page.route("**/archivo-*.woff2", async route => { await font.promise; await route.continue(); });
+    const current = item(page, "Usage");
+    try {
+      await page.goto("/dashboard/my-usage?demo=1", { waitUntil: "domcontentloaded" });
+      await expect(current).toHaveAttribute("aria-current", "location");
+      await expect(current).toBeInViewport({ ratio: 1 });
+      await expect.poll(() => page.evaluate(() => document.fonts.status)).toBe("loading");
+      if (scrollAway) {
+        await current.hover();
+        await page.mouse.wheel(-800, 0);
+        await expect(item(page, "Dashboard")).toBeInViewport({ ratio: 1 });
+      }
+    } finally {
+      font.resolve();
+    }
+    await page.evaluate(() => document.fonts.ready);
+    await expect(scrollAway ? item(page, "Dashboard") : current).toBeInViewport({ ratio: 1 });
+    if (scrollAway) await expect(current).not.toBeInViewport();
+  });
+}
+
 for (const role of ["user", "admin"] as const) {
   test(role + " navigation keeps the current page and keyboard focus together through history", async ({ page }) => {
     const demo = role === "user" ? "?demo=user" : "?demo=1";
