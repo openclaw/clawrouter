@@ -455,6 +455,21 @@
   color: var(--accent);
 }
 
+@media (forced-colors: active) {
+  .catalogPane input:focus-visible,
+  .kindTabs button:focus-visible,
+  .catalogPane .tableRow:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+
+  .kindTabs button[aria-pressed="true"],
+  .catalogPane .selected .entityTitle {
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+}
+
 .overviewStrip {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));

@@ -191,6 +191,38 @@ test("explicit service selection reveals stacked details and returns to the filt
   expect(writes).toEqual([]);
 });
 
+test("forced colors distinguish the Catalog selection from keyboard focus", async ({ page }) => {
+  await page.emulateMedia({ forcedColors: "active" });
+  const writes = await openCatalog(page, "user");
+  const search = page.getByRole("textbox", { name: "search catalog" });
+  const kinds = page.getByRole("group", { name: "service kind" });
+  const all = kinds.getByRole("button", { name: /^all/ });
+  const models = kinds.getByRole("button", { name: /^model/ });
+  const alpha = page.getByRole("button", { name: /Alpha models/ });
+  const beta = page.getByRole("button", { name: /Beta models/ });
+
+  await all.press("Shift+Tab");
+  await expect(search).toBeFocused();
+  await expect(search).toHaveCSS("outline-style", "solid");
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Tab");
+  await expect(models).toBeFocused();
+  await expect(models).toHaveCSS("outline-offset", "-2px"); // Inside the scrolling filter strip.
+  await page.keyboard.press("Enter");
+  await expect(models).toHaveAttribute("aria-pressed", "true");
+  await page.keyboard.press("Tab"); // The Search kind, then the two matching services.
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Tab");
+  await expect(beta).toBeFocused();
+  await expect(beta).toHaveCSS("outline-style", "solid");
+  await expect(beta).toHaveCSS("outline-width", "2px");
+  await expect(beta.locator(".entityTitle")).toHaveCSS("text-decoration-line", "none");
+  await expect(alpha.locator(".entityTitle")).toHaveCSS("text-decoration-line", "underline");
+  await expect(models).toHaveCSS("text-decoration-line", "underline");
+  await expect(all).toHaveCSS("text-decoration-line", "none");
+  expect(writes).toEqual([]);
+});
+
 test("an edited provider budget stays with its service when Catalog filters change", async ({ page }) => {
   const writes = await openCatalog(page, "admin");
   const search = page.getByRole("textbox", { name: "search catalog", exact: true });
