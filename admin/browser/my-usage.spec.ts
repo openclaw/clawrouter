@@ -24,6 +24,55 @@ async function mockUsage(page: Page, override?: (route: Route, url: URL) => Prom
   return queries;
 }
 const summary = (page: Page) => page.getByRole('region', { name: 'Your personal usage', exact: true });
+
+test('refresh keeps call details with the matching activity, not its old row or a matching ID', async ({ page }) => {
+  const [first, other, newest] = fixtureEvents().events;
+  // IDs are shard-local; even the timestamp can tie across shards.
+  const inspected = { ...first, id: 'shared-id', inputTokens: null, outputTokens: 0 };
+  const sibling = { ...other, id: inspected.id, occurredAt: inspected.occurredAt };
+  let calls = [inspected, sibling];
+  await mockUsage(page, async (route, url) => {
+    if (!url.pathname.endsWith('/events')) return false;
+    await route.fulfill({ json: { ...fixtureEvents(), events: calls, nextCursor: null } });
+    return true;
+  });
+  await page.goto('/dashboard/my-usage');
+  await page.getByRole('tab', { name: 'Activity' }).press('Enter');
+  const table = page.getByRole('region', { name: 'Recent calls table' });
+  const rows = table.locator('tbody tr'), open = table.locator('details[open]');
+  const refresh = page.getByRole('button', { name: 'Refresh report' });
+  await rows.first().locator('summary').press('Enter');
+  await expect(open).toHaveCount(1);
+
+  calls = [{ ...newest, occurredAt: inspected.occurredAt + 1 }, inspected, sibling];
+  await refresh.press('Enter');
+  await expect(rows).toHaveCount(3);
+  const details = rows.nth(1).locator('details[open]');
+  await expect(open).toHaveCount(1);
+  for (const [label, value] of [['Event ID', 'shared-id'], ['Input tokens', 'Not reported'], ['Output tokens', '0']]) {
+    await expect(details.getByText(label, {exact: true}).locator('+ dd')).toHaveText(value);
+  }
+  await details.locator('summary').press('Space');
+  await expect(open).toHaveCount(0);
+  await rows.nth(1).locator('summary').press('Enter');
+
+  // Indistinguishable metadata must not open both rows. Each remains operable.
+  calls = [inspected, { ...inspected }];
+  await refresh.press('Enter');
+  await expect(rows).toHaveCount(2);
+  await expect(open).toHaveCount(0);
+  await rows.last().locator('summary').press('Space');
+  await expect(open).toHaveCount(1);
+
+  calls = [];
+  await refresh.press('Enter');
+  await expect(page.getByText('No recent model calls for these filters.')).toBeVisible();
+  calls = [inspected];
+  await refresh.press('Enter');
+  await expect(rows).toHaveCount(1);
+  await expect(open).toHaveCount(0);
+});
+
 async function activity(page: Page) { await page.getByRole('tab', { name: /^Activity/ }).click(); }
 async function details(page: Page) { await page.getByRole('tab', { name: 'Details', exact: true }).click(); }
 async function advanced(page: Page) {
