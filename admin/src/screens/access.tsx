@@ -539,6 +539,19 @@ export function PolicyPanel({ keys, selected, providers, form, setForm, error, d
   busy: boolean;
 }) {
   const policyFormId = useId();
+  const firstEditable = useRef<HTMLInputElement>(null);
+  const returnAfterDiscard = useRef(false);
+  function discardChanges(event: React.MouseEvent<HTMLButtonElement>) {
+    // The button disappears on reset. Don't scroll pointer users away from the actions.
+    returnAfterDiscard.current = event.detail === 0;
+    onDiscard();
+  }
+  React.useLayoutEffect(() => {
+    if (!dirty && returnAfterDiscard.current) {
+      returnAfterDiscard.current = false;
+      firstEditable.current?.focus();
+    }
+  }, [dirty]);
   const [providerQuery, setProviderQuery] = useState("");
   const providerGroups = groupedProviders(providers, providerQuery);
   const visibleProviderCount = providerGroups.reduce((total, group) => total + group.providers.length, 0);
@@ -583,8 +596,8 @@ export function PolicyPanel({ keys, selected, providers, form, setForm, error, d
           <div className="presetRow" aria-label="policy templates">{Object.keys(rolePresets).map((role) => <button key={role} type="button" className="buttonSecondary" onClick={() => onPreset(role as keyof typeof rolePresets)}>{role}</button>)}</div>
           <div className="editorSectionHeader"><strong>Policy details</strong><span>Tenant, role, and limits</span></div>
           <div className="formGrid compact" style={{ alignItems: "start" }}>
-            <label><span>policy id</span><input value={form.policyId} readOnly={Boolean(selected) || missing} onChange={(event) => setForm({ policyId: event.target.value })} /></label>
-            <label><span>tenant</span><input value={form.tenantId} onChange={(event) => setForm({ tenantId: event.target.value })} /></label>
+            <label><span>policy id</span><input ref={selected ? undefined : firstEditable} value={form.policyId} readOnly={Boolean(selected) || missing} onChange={(event) => setForm({ policyId: event.target.value })} /></label>
+            <label><span>tenant</span><input ref={selected ? firstEditable : undefined} value={form.tenantId} onChange={(event) => setForm({ tenantId: event.target.value })} /></label>
             <label><span>role</span><input value={form.tokenRole} onChange={(event) => setForm({ tokenRole: event.target.value })} /></label>
             <label><span>status</span><select value={form.enabled ? "active" : "disabled"} onChange={(event) => setForm({ enabled: event.target.value === "active" })}><option value="active">active</option><option value="disabled">disabled</option></select></label>
             <PolicyBudgetField period="Daily" label="daily budget ($, UTC)" value={form.dailyBudgetMicros} onChange={value => setForm({ dailyBudgetMicros: value })} />
@@ -638,7 +651,7 @@ export function PolicyPanel({ keys, selected, providers, form, setForm, error, d
             );
           }) : <p>No services match this filter.</p>}
         </div>
-        <div className="inspectorActions">{dirty ? <button type="button" className="buttonSecondary" disabled={missing} onClick={onDiscard}>Discard changes</button> : null}<button type="submit" form={policyFormId} disabled={!ready || busy || missing || (!form.allProviders && !form.providers.length)}><ShieldCheck className="buttonIcon" aria-hidden="true" /><span>Save policy</span></button>{selected ? <button type="button" className="buttonDanger" disabled={!ready || !selected.enabled || busy} onClick={() => onRevoke(selected.policyId)}><CircleSlash2 className="buttonIcon" aria-hidden="true" /><span>Disable policy</span></button> : null}</div>
+        <div className="inspectorActions">{dirty ? <button type="button" className="buttonSecondary" disabled={missing} onClick={discardChanges}>Discard changes</button> : null}<button type="submit" form={policyFormId} disabled={!ready || busy || missing || (!form.allProviders && !form.providers.length)}><ShieldCheck className="buttonIcon" aria-hidden="true" /><span>Save policy</span></button>{selected ? <button type="button" className="buttonDanger" disabled={!ready || !selected.enabled || busy} onClick={() => onRevoke(selected.policyId)}><CircleSlash2 className="buttonIcon" aria-hidden="true" /><span>Disable policy</span></button> : null}</div>
       </aside>
     </div>
   );

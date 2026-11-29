@@ -2,6 +2,35 @@ import { openLegacyUsage } from "./fixtures/legacy-usage";
 import { expect, test, type Page, type Route } from "@playwright/test";
 import type { AccessPolicy, AdminBootstrapResponse, AdminUsageRow, PolicyBinding, UsageSnapshot } from "../src/ui-types";
 
+for (const existing of [true, false]) {
+  test(`keyboard discard returns to the ${existing ? "selected" : "new"} policy editor`, async ({ page }) => {
+    const state = await fixture(page);
+    await open(page);
+    if (!existing) await page.getByRole("button", { name: "New policy", exact: true }).press("Enter");
+    const field = existing ? tenant(page) : policyId(page);
+    const discard = page.getByRole("button", { name: "Discard changes", exact: true });
+    await field.fill("unsaved");
+
+    await discard.press("Enter");
+    await expect(field).toHaveValue(existing ? "default" : "");
+    await expect(discard).toHaveCount(0);
+    expect(state.writes).toHaveLength(0);
+    await expect(field).toBeFocused();
+    await expect(field).toBeInViewport();
+  });
+}
+
+test("pointer discard stays at the policy actions", async ({ page }) => {
+  const state = await fixture(page);
+  await open(page);
+  await tenant(page).fill("unsaved");
+  await page.getByRole("button", { name: "Discard changes", exact: true }).click();
+  await expect(tenant(page)).toHaveValue("default");
+  await expect(tenant(page)).not.toBeFocused();
+  await expect(save(page)).toBeInViewport();
+  expect(state.writes).toHaveLength(0);
+});
+
 for (const valid of [true, false]) {
   test(`Enter in the service filter leaves a ${valid ? "valid" : "budget-invalid"} policy draft alone`, async ({ page }) => {
     const state = await fixture(page);
