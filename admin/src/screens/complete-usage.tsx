@@ -59,7 +59,11 @@ function Controls({data,keys}:{data:PersonalUsageData;keys:readonly UsageKeyName
   const selection = data.report.error ? data.requestedQuery ?? data.queryTemplate ?? q : q ?? data.queryTemplate;
   const [draft,setDraft]=useState(()=>selection??usageQueryTemplate(data.audience)),[from,setFrom]=useState(selectedFrom),[to,setTo]=useState(selectedTo);
   useEffect(()=>{setDraft(selection??usageQueryTemplate(data.audience));setFrom(selectedFrom);setTo(selectedTo);},[selection,data.audience,selectedFrom,selectedTo]);
-  function refine(next:typeof draft){setDraft(next);if(data.query&&!data.report.error)data.refine({...data.query,...next});}
+  function editSelection(next: typeof draft) {
+    setDraft(next);
+    // The admin form applies grouping, ranking, filters and dates together on submit.
+    if (data.audience === 'personal' && data.query && !data.report.error) data.refine({...data.query, ...next});
+  }
   function apply(event: FormEvent, openNew = false) {
     event.preventDefault();
     if (!openNew && data.report.error && data.report.value && draft === selection && from === selectedFrom && to === selectedTo) {
@@ -92,9 +96,9 @@ function Controls({data,keys}:{data:PersonalUsageData;keys:readonly UsageKeyName
     </div>
     {data.report.value ? <ReportScope report={data.report.value} stale={Boolean(data.report.error)} onClearKey={data.report.error ? undefined : clearKey}/> : null}
     {draft?<details className="personalAdvanced"><summary>Custom interval and exact filters</summary><p>Calendar dates in the chosen IANA timezone or RFC3339 instants; end exclusive. Widening opens a new base. Maximum 30 days; minute grain requires at most 24 hours.</p><div className="personalFilterGrid">
-    <label>Group by<select value={draft.groupBy} onChange={e=>refine({...draft,groupBy:e.target.value as CompleteUsageQuery['groupBy'],rankOffset:0})}>{groups.map(k=><option key={k}>{k}</option>)}</select></label>
-    <label>Rank by<select value={draft.rankBy} onChange={e=>refine({...draft,rankBy:e.target.value as CompleteUsageQuery['rankBy'],rankOffset:0})}><option value="calls">Calls</option><option value="tokens">Reported input + output tokens</option><option value="recordedAmount">Recorded accounting amount</option></select></label>
-    {data.audience==='personal'?<label>Current own-key selector<select value={draft.filters.key?.kind==='session'?'session':draft.filters.key?.kind==='credential'?'key:'+draft.filters.key.id:''} onChange={e=>{const filters={...draft.filters};delete filters.key;if(e.target.value==='session')filters.key={kind:'session'};else if(e.target.value)filters.key={kind:'credential',id:e.target.value.slice(4)};refine({...draft,filters,rankOffset:0});}}><option value="">All keys in this base</option><option value="session">Dashboard session</option>{keys.map(k=><option key={k.credentialId} value={'key:'+k.credentialId}>{k.name? 'Current name: '+k.name+' — ':''}{k.credentialId}</option>)}</select></label>:null}
+    <label>Group by<select value={draft.groupBy} onChange={e=>editSelection({...draft,groupBy:e.target.value as CompleteUsageQuery['groupBy'],rankOffset:0})}>{groups.map(k=><option key={k}>{k}</option>)}</select></label>
+    <label>Rank by<select value={draft.rankBy} onChange={e=>editSelection({...draft,rankBy:e.target.value as CompleteUsageQuery['rankBy'],rankOffset:0})}><option value="calls">Calls</option><option value="tokens">Reported input + output tokens</option><option value="recordedAmount">Recorded accounting amount</option></select></label>
+    {data.audience==='personal'?<label>Current own-key selector<select value={draft.filters.key?.kind==='session'?'session':draft.filters.key?.kind==='credential'?'key:'+draft.filters.key.id:''} onChange={e=>{const filters={...draft.filters};delete filters.key;if(e.target.value==='session')filters.key={kind:'session'};else if(e.target.value)filters.key={kind:'credential',id:e.target.value.slice(4)};editSelection({...draft,filters,rankOffset:0});}}><option value="">All keys in this base</option><option value="session">Dashboard session</option>{keys.map(k=><option key={k.credentialId} value={'key:'+k.credentialId}>{k.name? 'Current name: '+k.name+' — ':''}{k.credentialId}</option>)}</select></label>:null}
     <label>Start<input required value={from} onChange={e=>setFrom(e.target.value)}/></label><label>End<input required value={to} onChange={e=>setTo(e.target.value)}/></label>
     <label>Timezone<input required value={draft.timezone} onChange={e=>setDraft({...draft,timezone:e.target.value})}/></label><label>Grain<select value={draft.grain} onChange={e=>setDraft({...draft,grain:e.target.value as 'day'|'minute'})}><option>day</option><option>minute</option></select></label>
     {(data.audience==='admin'?['user','model','provider','status','lane','costClass'] as const:['model','provider','status','lane','costClass'] as const).map(k=><label key={k}>{k} (exact)<input maxLength={512} value={draft.filters[k]??''} onChange={e=>{const filters={...draft.filters};if(e.target.value)filters[k]=e.target.value;else delete filters[k];setDraft({...draft,filters});}}/></label>)}

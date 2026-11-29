@@ -271,7 +271,7 @@ for(const audience of ['personal','admin'])for(const recovery of ['custom','pres
 
 test('healthy admin controls keep same-cut grouping and send preset drafts on a fresh base',async()=>{
  const f=mount({audience:'admin',controls:true});try{let h=await opened(f,report({query:{...report().query,groupBy:'user',filters:{}}}));
-  labelControl(f.tree,'Group by').props.onChange({target:{value:'key'}});f.render();f.tick();let p=new URL(f.reads().at(-1).path,'https://console.example').searchParams;
+  nodes(f.tree).find(n => n.type === 'button' && [].concat(n.props.children).join('') === 'By key').props.onClick();f.render();f.tick();let p=new URL(f.reads().at(-1).path,'https://console.example').searchParams;
   assert.equal(p.get('cut'),'a'.repeat(43));assert.equal(p.get('groupBy'),'key');assert.equal(p.get('from'),new Date(now-3600000).toISOString());
   f.reads().at(-1).resolve(outcome(report({query:{...report().query,groupBy:'key',filters:{}}})));await flush();h=f.render();f.render();
   for(const [label,value]of [['Timezone','America/New_York'],['user (exact)','retired@example.com'],['model (exact)','draft']]){labelControl(f.tree,label).props.onChange({target:{value}});h=f.render();}
