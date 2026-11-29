@@ -244,6 +244,34 @@ test('member home uses only personal report; a slow legacy pool ledger does not 
   release();
 });
 
+test('Home keeps the inspected usage period open while its rolling summary refreshes', async ({ page }) => {
+  await page.clock.install({ time: new Date(fixtureNow) });
+  let release!: () => void, reads = 0;
+  const refresh = new Promise<void>(resolve => release = resolve);
+  const queries = await mockUsage(page, async (route, url) => {
+    if (!url.pathname.endsWith('/report')) return false;
+    if (++reads === 2) await refresh;
+    await route.fulfill({ json: fixtureReport(url.searchParams, reads === 1 ? fixtureNow : fixtureNow + 30_000) });
+    return true;
+  });
+  await page.goto('/dashboard/home');
+  const scope = summary(page).getByText('Report scope and capture dates', { exact: true });
+  await scope.press('Enter');
+  const period = summary(page).getByText(/^Reported interval:/);
+  await expect(period).toBeVisible();
+  await page.clock.fastForward(30_000);
+  await expect.poll(() => reads).toBe(2);
+  try {
+    await expect(period).toBeVisible();
+    await expect(period).toContainText(new Date(fixtureNow).toISOString());
+    await expect(scope).toBeFocused();
+  } finally { release(); }
+  await expect(period).toContainText(new Date(fixtureNow + 30_000).toISOString());
+  await expect(period).toBeVisible();
+  await expect(scope).toBeFocused();
+  expect(queries.filter(url => url.pathname.endsWith('/report')).map(url => url.searchParams.get('intent'))).toEqual(['summary', 'summary']);
+});
+
 test('event errors retry independently without removing the report or its export', async ({ page }) => {
   let reads = 0;
   const queries = await mockUsage(page, async (route, url) => {

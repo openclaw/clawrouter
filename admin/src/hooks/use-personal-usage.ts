@@ -12,6 +12,7 @@ export interface UsageHookOptions {request:ConsoleRequest;scope:CapturedSessionS
 export function useUsageReport({request,scope,active,full}:UsageHookOptions,audience:UsageAudience) {
   const [selection,setSelection]=useState<{query?:CompleteUsageQuery;days:7|30;cut?:string;presetQuery?:UsageQueryTemplate;rangeInput?:UsageRangeInput}>({days:7});
   const [rangeError,setRangeError]=useState('');
+  const [summaryPoll,setSummaryPoll]=useState(0);
   const [revision,setRevision]=useState(0),[eventsRevision,setEventsRevision]=useState(0),[eventsShown,showEvents]=useState(false);
   const [report,setReport]=useState<ReadState<CompleteUsageReport>>({key:'',loading:false,error:''});
   const [events,setEvents]=useState<ReadState<CompleteUsageEvents>>({key:'',loading:false,error:''});
@@ -37,7 +38,12 @@ export function useUsageReport({request,scope,active,full}:UsageHookOptions,audi
     if(scope.demo){setReport({key:queryKey,loading:false,error:'Usage reporting is not connected in demo mode. No live usage is shown.'});return;}
     const cached=cache.current.get(queryKey);
     if(cached){setReport({key:queryKey,value:cached,loading:false,error:''});return;}
-    setReport(old=>({key:queryKey,loading:true,error:'',...(old.key===queryKey?{value:old.value}:{})}));
+    // A Home poll updates the same selection. Leave its confirmed period and any stale warning
+    // visible until the new read settles. Explicit retries, scope or report changes have a new key.
+    setReport(old => {
+      if (!full && old.key === queryKey && old.value) return old;
+      return {key: queryKey, loading: true, error: '', ...(old.key === queryKey ? {value: old.value} : {})};
+    });
     // Coalesce rapid preset/filter changes before allocating a retained root.
     const timer=setTimeout(()=>{void request<CompleteUsageOutcome<CompleteUsageReport>>(scope.origin,endpoint+'/report?'+params,{signal:controller.signal}).then(outcome=>{
       if(outcome.kind==='complete'&&outcome.value.cut&&!publish()){void releaseUsage(request,scope.origin,audience,outcome.value.cut);return;}
@@ -49,7 +55,7 @@ export function useUsageReport({request,scope,active,full}:UsageHookOptions,audi
       pages.current.clear();setPage({cursor:null,previous:[],number:1});setReport({key:queryKey,value,loading:false,error:''});
     }).catch(error=>{if(publish())setReport(old=>({key:queryKey,value:old.key===queryKey&&old.value?old.value:lastReport.current,loading:false,error:error instanceof Error?error.message:String(error)}));});},150);
     return ()=>{current=false;clearTimeout(timer);controller.abort();};
-  },[active,queryKey,rangeError]);
+  },[active,queryKey,rangeError,summaryPoll]);
   const firstEventKey=queryKey+':'+(visible.value?.cut??'')+':';
   const eventKey=firstEventKey+(page.cursor??'');
   useEffect(()=>{
@@ -63,7 +69,16 @@ export function useUsageReport({request,scope,active,full}:UsageHookOptions,audi
     return ()=>{current=false;controller.abort();};
   },[active,full,eventsShown,eventKey,visible.value,visible.error,eventsRevision]);
   function reload(){if(rangeError)return;cache.current.clear();pages.current.clear();setPage({cursor:null,previous:[],number:1});setSelection(s=>({...s,query:s.query&&s.rangeInput?{...s.query,...parseUsageRangeInput(s.rangeInput)}:s.query,cut:undefined}));setRevision(r=>r+1);}
-  useEffect(()=>{if(!active||full||scope.demo)return;const timer=setInterval(()=>{if(scope.isCurrent()&&(typeof document==='undefined'||document.visibilityState==='visible')){setSelection(s=>({days:s.days,presetQuery:s.presetQuery}));setRevision(r=>r+1);}},30000);return ()=>clearInterval(timer);},[active,full,scopeKey]);
+  useEffect(() => {
+    if (!active || full || scope.demo) return;
+    const timer = setInterval(() => {
+      if (!scope.isCurrent() || (typeof document !== 'undefined' && document.visibilityState !== 'visible')) return;
+      cache.current.clear();
+      setSelection(s => ({days: s.days, presetQuery: s.presetQuery}));
+      setSummaryPoll(poll => poll + 1);
+    }, 30000);
+    return () => clearInterval(timer);
+  }, [active, full, scopeKey]);
   function refine(query:CompleteUsageQuery,rangeInput?:UsageRangeInput){
     if(visible.error||!visible.value?.cut)return;
     const root=base.current;
