@@ -15,7 +15,8 @@
 }
 
 .skipNavigation:not(:focus) {
-  transform: translateY(calc(-100% - 12px));
+  clip-path: inset(50%);
+  pointer-events: none;
 }
 
 .consoleContent:focus-visible {

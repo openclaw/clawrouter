@@ -12,10 +12,16 @@ for (const role of ["user", "admin"] as const) {
     await page.keyboard.press("Tab");
     await expect(skip).toBeFocused();
     await expect(skip).toBeInViewport({ ratio: 1 });
+    // At its visible location the shortcut itself receives pointer hits only while focused.
+    const hitsShortcut = () => skip.evaluate(el => {
+      const box = el.getBoundingClientRect();
+      return document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2) === el;
+    });
+    expect(await hitsShortcut()).toBe(true);
     // Ignore the shortcut to take the ordinary navigation path, or go back and use it.
     await page.keyboard.press("Tab");
     await expect(dashboard).toBeFocused();
-    await expect(skip).not.toBeInViewport();
+    expect(await hitsShortcut()).toBe(false);
     await page.keyboard.press("Shift+Tab");
     await expect(skip).toBeFocused();
     const url = page.url();
@@ -24,7 +30,7 @@ for (const role of ["user", "admin"] as const) {
     const main = page.getByRole("main", { name: "Catalog" });
     await expect(main).toBeFocused();
     await expect(main.getByRole("navigation")).toHaveCount(0);
-    await expect(skip).not.toBeInViewport();
+    expect(await hitsShortcut()).toBe(false);
     await page.keyboard.press("Tab");
     const search = main.getByRole("textbox", { name: "search catalog" });
     await expect(search).toBeFocused();
