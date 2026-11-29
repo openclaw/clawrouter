@@ -7,6 +7,7 @@ import { parseUsageRangeInput } from '../usage-range';
 import { usageCaveats, prepareUsageFile, downloadUsageFile } from '../complete-usage';
 import type { CompleteUsageQuery, CompleteUsageReport } from '../../../shared/usage-report';
 import type { PersonalUsageData } from '../hooks/use-personal-usage';
+import type { CredentialOperations } from '../hooks/use-credential-operations';
 import { PersonalUsageTimeSeries } from '../analytics-charts';
 import { formatCount } from '../ui-helpers';
 import { knownLaneCost, personalHistoryComplete, personalGlanceMoney, personalSuccessCaption, personalMetricLabels, personalPeak, personalRankedGroups, personalTrendRows, safeUsageSum, tokenTotal, type PersonalUsageMetric } from '../personal-usage-view';
@@ -496,6 +497,10 @@ const panels = ['overview', 'activity', 'details'] as const;
 type Panel = typeof panels[number];
 
 type CurrentKey = UsageKeyName & { enabled?: boolean };
+type KeyRead = CredentialOperations['rows']['keyRead'];
+const keyListNote: Record<KeyRead, string> = {
+  ready: '', loading: 'Loading key list…', unavailable: 'Key list unavailable.', stale: 'Key list could not be refreshed.',
+};
 
 // Keep a distinguishing cue at the *start* of same-name options so a closed,
 // narrow native select doesn't clip it. Ordinals are display-only and based on
@@ -519,16 +524,21 @@ function sameNameCues(keys: readonly CurrentKey[]) {
   return cues;
 }
 
-function OwnKeySelector({keys, selected, locked, onSelect}: {
-  keys: readonly CurrentKey[]; selected: CompleteUsageQuery['filters']['key']; locked: boolean;
+function OwnKeySelector({keys, keyRead, selected, locked, onSelect}: {
+  keys: readonly CurrentKey[]; keyRead: KeyRead; selected: CompleteUsageQuery['filters']['key']; locked: boolean;
   onSelect: (key: CompleteUsageQuery['filters']['key']) => void;
 }) {
   const description = useId();
   const cues = useMemo(() => sameNameCues(keys), [keys]);
   const id = selected?.kind === 'credential' ? selected.id : undefined;
-  const current = id === undefined ? undefined : keys.find(key => key.credentialId === id);
+  const listed = id === undefined ? undefined : keys.find(key => key.credentialId === id);
+  const confirmed = keyRead === 'ready';
+  const scopeLabel = !confirmed ? 'Selected key' : !listed ? 'Retained key' : listed.enabled === false ? 'Revoked key' : 'Current key';
+  const namePrefix = confirmed ? 'Current name: ' : 'Last known name: ';
+  const note = keyListNote[keyRead];
+  const describe = id !== undefined || Boolean(note);
   return <>
-    <label>Current own-key selector<select aria-disabled={locked || undefined} aria-describedby={id === undefined ? undefined : description}
+    <label>Current own-key selector<select aria-disabled={locked || undefined} aria-describedby={describe ? description : undefined}
       value={selected?.kind === 'session' ? 'session' : id === undefined ? '' : 'key:' + id}
       onChange={event => {
         if (locked) return;
@@ -536,18 +546,20 @@ function OwnKeySelector({keys, selected, locked, onSelect}: {
         onSelect(choice === 'session' ? {kind: 'session'} : choice ? {kind: 'credential', id: choice.slice(4)} : undefined);
       }}>
       <option disabled={locked} value="">All keys</option><option disabled={locked} value="session">Dashboard session</option>
-      {id !== undefined && !current ? <option disabled={locked} value={'key:' + id}>Retained key: {id}</option> : null}
+      {id !== undefined && !listed ? <option disabled={locked} value={'key:' + id}>{scopeLabel}: {id}</option> : null}
       {keys.map(key => {
         const cue = cues.get(key.credentialId);
-        const label = (key.name ? 'Current name: ' + key.name + ' — ' : '') + key.credentialId;
+        const label = (key.name ? namePrefix + key.name + ' — ' : '') + key.credentialId;
+        const revoked = key.enabled === false ? (confirmed ? 'Revoked' : 'Last known: revoked') : '';
         return <option key={key.credentialId} disabled={locked} value={'key:' + key.credentialId}>
-          {cue ? cue + (key.enabled === false ? ' · Revoked · ' : ' · ') + label : label + (key.enabled === false ? ' (revoked)' : '')}
+          {cue ? [cue, revoked, label].filter(Boolean).join(' · ') : label + (revoked ? ' (' + revoked.toLowerCase() + ')' : '')}
         </option>;
       })}
     </select></label>
-    {id !== undefined && <p id={description} className="personalNote" style={{flexBasis: '100%', margin: 0}}>
-      <strong>{!current ? 'Retained key' : current.enabled === false ? 'Revoked key' : 'Current key'}</strong>{' · '}<code>{id}</code>
-      {current?.name ? ' · Current name: ' + current.name : !current ? ' · Not in current key list' : ' · No current name'}
+    {describe && <p id={description} className="personalNote" style={{flexBasis: '100%', margin: 0}}>
+      {id !== undefined && <><strong>{scopeLabel}</strong>{' · '}<code>{id}</code>
+        {listed?.name ? ' · ' + namePrefix + listed.name : confirmed && (listed ? ' · No current name' : ' · Not in current key list')}
+        {note && ' · '}</>}{note}
     </p>}
   </>;
 }
@@ -575,7 +587,7 @@ function revealComparison(trigger: HTMLButtonElement, result?: HTMLElement) {
   if (delta) window.scrollBy({top: delta, behavior: 'instant'});
 }
 
-export function MyUsageScreen({ data, keys: currentKeys = [] }: { data: PersonalUsageData; keys?: readonly CurrentKey[] }) {
+export function MyUsageScreen({ data, keys: currentKeys = [], keyRead = 'ready' }: { data: PersonalUsageData; keys?: readonly CurrentKey[]; keyRead?: KeyRead }) {
   const { report, controls: query, setControls: setQuery, showEvents } = data, value = report.value;
   const [panel, setPanel] = useState<Panel>('overview');
   const [metric, setMetric] = useState<PersonalUsageMetric>('tokens');
@@ -656,7 +668,7 @@ export function MyUsageScreen({ data, keys: currentKeys = [] }: { data: Personal
       {q ? <label>Grain<select disabled={Boolean(report.error)} value={q.grain} onChange={event => data.refine({ ...q, grain: event.target.value as 'day' | 'minute', rankOffset: 0 })}>
         <option value="day">Day</option><option value="minute">Minute (up to 24 hours)</option>
       </select></label> : null}
-      {pickerQuery ? <OwnKeySelector keys={currentKeys} selected={pickerKey} locked={pickerLocked} onSelect={selectKey} /> : null}
+      {pickerQuery ? <OwnKeySelector keys={currentKeys} keyRead={keyRead} selected={pickerKey} locked={pickerLocked} onSelect={selectKey} /> : null}
     </UsageControls>
     {!comparisonFirst && <PersonalUsageSummary data={data} />}
     <div className="personalTabList" role="tablist" aria-label="Personal usage views" onKeyDown={moveFocus}>

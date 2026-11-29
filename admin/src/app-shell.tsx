@@ -181,7 +181,7 @@ export function AppShell() {
           />
         ) : null}
 
-        {view === "my-usage" ? <MyUsageScreen data={personalUsage} keys={selfServiceKeys.items} /> : null}
+        {view === "my-usage" ? <MyUsageScreen data={personalUsage} keys={selfServiceKeys.items} keyRead={credentialOwner.forSurface("personal").inventory?.keys} /> : null}
 
         {view === "catalog" ? (
           <CatalogScreen
