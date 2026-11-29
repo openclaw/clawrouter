@@ -110,7 +110,7 @@ export function AppShell() {
             </div>
           </div>
           <div className="topActions">
-            <span className={`connectionMeta connectionMeta-${statusTone}`} title="Last successful access-data refresh. Automatically refreshes every 30 seconds and when this tab regains focus.">
+            <span className={`connectionMeta connectionMeta-${statusTone}`} title="Last successful access-data refresh. While visible, this tab refreshes every 30 seconds, on focus, and when the browser comes back online.">
               <span className="connectionDot" aria-hidden="true" />
               <strong>{statusPresentation.label}</strong>
               <span className="connectionSeparator" aria-hidden="true">·</span>

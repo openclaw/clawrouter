@@ -202,6 +202,30 @@ for (const principal of ["initial", "changed"] as const) {
   });
 }
 
+test("a visible dashboard recovers on reconnect without waiting for the next poll", async ({ page, context }) => {
+  await page.clock.install({ time: new Date("2026-07-06T11:59:00Z") });
+  await page.clock.pauseAt(new Date("2026-07-06T12:00:00Z"));
+  const state = await fixture(page);
+  await page.goto("/dashboard/home");
+  const connection = page.locator(".connectionMeta strong");
+  await expect(connection).toHaveText("Connected");
+
+  // Let this read meet Chromium's offline network instead of fulfilling it from the fixture.
+  await page.route("**/v1/session", (route) => route.continue(), { times: 1 });
+  await context.setOffline(true);
+  await page.clock.fastForward(30_000);
+  await expect(connection).toHaveText("Needs attention");
+  await expect(page.getByRole("button", { name: "Retry refresh" })).toBeVisible();
+  const reads = state.bootstrapReads;
+  await page.clock.setFixedTime(new Date("2026-07-06T12:00:30Z"));
+
+  await context.setOffline(false);
+  await expect(connection).toHaveText("Connected");
+  await expect(page.locator(".statusBar")).toHaveCount(0);
+  await expect(page.locator(".connectionMeta time")).toHaveAttribute("datetime", "2026-07-06T12:00:30.000Z");
+  expect(state.bootstrapReads).toBe(reads + 1);
+});
+
 for (const failure of ["failUsage", "failBootstrap"] as const) {
   test(`background ${failure} retains the actual snapshot time and recovers on focus`, async ({ page }) => {
     const state = await fixture(page);
