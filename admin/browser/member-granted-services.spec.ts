@@ -148,9 +148,51 @@ test('known denials are not missing access, and missing access never becomes a g
   const services = panel(page);
   await expect(services.getByText('No services assigned')).toBeVisible();
   await expect(services.getByRole('article')).toHaveCount(0);
-  grants.length = 0;
+  grants.pop(); // The other denials cannot speak for a missing provider.
   await page.reload();
   await expect(services.getByText('Service access unavailable')).toBeVisible();
   await expect(services).not.toContainText('No services assigned');
   await expect(services.getByRole('article')).toHaveCount(0);
 });
+
+for (const read of ['/v1/providers', '/v1/entitlements']) {
+  test(`member Home waits for ${read} before giving empty-catalog guidance`, async ({page}) => {
+    const { grants, providers } = await member(page);
+    grants.length = providers.length = 0;
+    if (read === '/v1/entitlements') {
+      // Older sessions fetch personal access separately instead of embedding it.
+      await page.route(url => url.pathname === '/v1/session', route => {
+        expect(route.request().method()).toBe('GET');
+        return route.fulfill({ json: { ...fixtureResponses['/v1/session'] as object, entitlements: undefined } });
+      });
+    }
+    let fail = true;
+    const held = Promise.withResolvers<void>();
+    await page.route('**' + read, async route => {
+      expect(route.request().method()).toBe('GET');
+      await held.promise;
+      await route.fulfill(fail ? { status: 503, json: { error: { message: 'Read unavailable' } } } : { json: { providers: [] } });
+    });
+    const services = panel(page);
+    try {
+      await page.goto('/dashboard/home');
+      await expect(services).toContainText('Access unknown');
+      await expect(services).not.toContainText(/0 of 0 usable|No services assigned|No services in the catalog|bind a service policy/);
+    } finally { held.resolve(); }
+    const retry = page.getByRole('button', {name: 'Retry refresh'});
+    await expect(retry).toBeEnabled();
+    await expect(services).toContainText('Service access unavailable');
+    await expect(services).not.toContainText(/0 of 0 usable|No services assigned|No services in the catalog|bind a service policy/);
+
+    fail = false;
+    await retry.press('Enter');
+    await expect(services).toContainText('No services in the catalog');
+    await expect(services).not.toContainText('bind a service policy');
+    await expect(page.locator('.myKeysPanel')).toContainText('No personal keys');
+    const catalog = catalogAction(page, 'services');
+    await catalog.press('Enter');
+    await expect(page.locator('.catalogPane')).toBeVisible();
+    await page.goBack();
+    await expect(catalog).toBeFocused();
+  });
+}

@@ -85,7 +85,7 @@ export function UserAvatar({ email }: { email?: string | null }) {
   );
 }
 
-export function DashboardScreen({ personalUsageSummary, grants, grantsReady, grantsError, onOpenGrant, session, services, gatewayReadiness, policies, credentials, users, tenants, overview, usageRows, usage, usageLoaded, usageStale, usageError, usageUpdatedAt, myCredentials, myPolicyLimits, myPolicyIds, myKeyFeedback, myKeyScope, myKeysBusy, onMyKeyDraftChange, onIssueMyKey, onRevokeMyKey, onRenameMyKey, onOpenCatalog, onOpenPlayground, onOpenUsage, onOpenAccess }: {
+export function DashboardScreen({ personalUsageSummary, grants, grantsReady, grantsError, onOpenGrant, session, services, hasEntitlements, gatewayReadiness, policies, credentials, users, tenants, overview, usageRows, usage, usageLoaded, usageStale, usageError, usageUpdatedAt, myCredentials, myPolicyLimits, myPolicyIds, myKeyFeedback, myKeyScope, myKeysBusy, onMyKeyDraftChange, onIssueMyKey, onRevokeMyKey, onRenameMyKey, onOpenCatalog, onOpenPlayground, onOpenUsage, onOpenAccess }: {
   personalUsageSummary?: React.ReactNode;
   grants: UpstreamGrant[];
   grantsReady: boolean;
@@ -93,6 +93,7 @@ export function DashboardScreen({ personalUsageSummary, grants, grantsReady, gra
   onOpenGrant: (grant: UpstreamGrant) => void;
   session: SessionResponse;
   services: ServiceItem[];
+  hasEntitlements: boolean;
   gatewayReadiness: Readonly<Record<string, ProviderReadiness>>;
   policies: AccessPolicy[];
   credentials: ProxyCredential[];
@@ -126,7 +127,7 @@ export function DashboardScreen({ personalUsageSummary, grants, grantsReady, gra
   const grantedServices = serviceAccess.filter(({ service }) => service.access?.allowed);
   const visibleServices = isAdmin ? serviceAccess : grantedServices;
   const usableCount = grantedServices.filter(({ outcome }) => outcome.playable).length;
-  const accessIncomplete = services.some((service) => !service.access);
+  const accessIncomplete = (!isAdmin && !hasEntitlements) || services.some((service) => !service.access);
   const unknownAccess = accessIncomplete && grantedServices.length === 0;
   const executableCount = services.filter((service) => gatewayReadiness[service.provider]?.executable).length;
   const blockedCount = services.filter((service) => gatewayReadiness[service.provider]?.executable === false).length;
@@ -199,8 +200,8 @@ export function DashboardScreen({ personalUsageSummary, grants, grantsReady, gra
             ) : <MemberGrantedService key={service.id} service={service} />)}
             {!visibleServices.length ? <div className="dashboardEmpty">
               <CircleSlash2 aria-hidden="true" />
-              <strong>{isAdmin ? "No services in the catalog" : unknownAccess ? "Service access unavailable" : "No services assigned"}</strong>
-              {!isAdmin && !unknownAccess ? <p>Ask an administrator to bind a service policy to your identity or group.</p> : null}
+              <strong>{unknownAccess ? "Service access unavailable" : !services.length ? "No services in the catalog" : "No services assigned"}</strong>
+              {!isAdmin && !unknownAccess ? <p>{services.length ? "Ask an administrator to bind a service policy to your identity or group." : "Check with your administrator if you expected a service here."}</p> : null}
             </div> : null}
           </div>
           {visibleServices.length > (isAdmin ? 10 : 8) ? <button className="dashboardTextAction" type="button" data-return-focus={isAdmin ? undefined : "more-granted-services"} onClick={onOpenCatalog}>Show {visibleServices.length - (isAdmin ? 10 : 8)} more services <ChevronRight aria-hidden="true" /></button> : null}

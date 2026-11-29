@@ -152,6 +152,7 @@ export function AppShell() {
             grantsError={shell.refreshError}
             onOpenGrant={(grant) => { editUpstreamGrant(grant); setAccessTab("upstream"); navigateTo("policies"); }}
             services={services}
+            hasEntitlements={catalog.entitlements !== null}
             gatewayReadiness={catalog.gatewayReadiness}
             policies={keys}
             credentials={credentials}
