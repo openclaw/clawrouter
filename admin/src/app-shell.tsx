@@ -13,7 +13,7 @@ import { UsageScreen } from "./screens/users-usage";
 import { UsersScreen } from "./screens/users";
 import { CompleteUsageScreen } from "./screens/complete-usage";
 import { applyTheme, readTheme } from "./theme";
-import { formatTimestamp } from "./ui-helpers";
+import { applyCatalogPlaygroundPreset, formatTimestamp } from "./ui-helpers";
 import { useConsole } from "./console-controller-context";
 import { consoleStatusPresentation } from "./status-display";
 import type { AccessPolicy } from "./ui-types";
@@ -217,7 +217,7 @@ export function AppShell() {
             onSetConnection={setProviderConnection}
             onSetProviderBudget={setProviderBudget}
             onPlay={(preset) => {
-              setPlayground((current) => ({ ...current, ...preset }));
+              setPlayground((current) => applyCatalogPlaygroundPreset(current, preset, selectedServiceRoute));
               navigateTo("playground");
             }}
             onAdd={(service) => {

@@ -450,6 +450,18 @@ export function catalogPlaygroundTarget(service: ServiceItem, query: string, mod
   return { matchedModel, preset: null };
 }
 
+export function applyCatalogPlaygroundPreset(current: PlaygroundForm, preset: Partial<PlaygroundForm>, savedRoute?: RouteCatalog["manifestProxy"][number]): PlaygroundForm {
+  const next = { ...current, ...preset };
+  // The session form keeps one service body, even while a model is open.
+  // A Catalog sample seeds a new target; it must not overwrite that target's own edits.
+  if (preset.mode === "service" && savedRoute && routeKey(savedRoute) === next.serviceRoute && current.serviceRoute === next.serviceRoute
+    && current.serviceMethod === next.serviceMethod && current.servicePath === next.servicePath
+    && serviceModelFromForm(current, savedRoute) === serviceModelFromForm(next, savedRoute)) {
+    return { ...next, servicePayload: current.servicePayload };
+  }
+  return next;
+}
+
 export function matchesServiceQuery(item: CatalogSearchItem, query: string) {
   const needle = query.trim().toLowerCase();
   if (!needle) return true;
