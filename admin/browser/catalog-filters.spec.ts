@@ -159,6 +159,7 @@ test("explicit service selection reveals stacked details and returns to the filt
   await model.click();
   await search.fill("models");
   await expect(search).toBeFocused();
+  await expect(back).toHaveCount(0);
   if (isMobile) await row.tap();
   else await row.press("Enter");
   await expect(title).toBeInViewport();

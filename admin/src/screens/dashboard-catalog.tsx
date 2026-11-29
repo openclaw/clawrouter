@@ -333,10 +333,11 @@ export function DashboardStat({ label, value, note }: { label: string; value: st
   return <div><span>{label}</span><strong>{value}</strong><small>{note}</small></div>;
 }
 
-export function CatalogScreen({ services, allServices, selected, models, serviceRoutes, policies, connections, pendingProviderIds, budgetAttempts, discardBudgetAttempt, query, setQuery, kind, setKind, kinds, canAdminister, onOpenPolicy, onSelect, onSetConnection, onSetProviderBudget, onPlay, onAdd }: {
+export function CatalogScreen({ services, allServices, selected, explicitlySelected, models, serviceRoutes, policies, connections, pendingProviderIds, budgetAttempts, discardBudgetAttempt, query, setQuery, kind, setKind, kinds, canAdminister, onOpenPolicy, onSelect, onSetConnection, onSetProviderBudget, onPlay, onAdd }: {
   services: ServiceItem[];
   allServices: ServiceItem[];
   selected?: ServiceItem;
+  explicitlySelected: boolean;
   models: CatalogModel[];
   serviceRoutes: RouteCatalog["manifestProxy"];
   policies: AccessPolicy[];
@@ -393,10 +394,10 @@ export function CatalogScreen({ services, allServices, selected, models, service
               id: service.id,
               active: selected?.id === service.id,
               onClick: () => {
-                const back = returnToResults.current;
-                if (!back?.offsetWidth) return onSelect(service);
-                // Commit the tapped service before moving focus into its stacked details.
+                // Commit the explicit selection before focusing its stacked-layout return action.
                 flushSync(() => onSelect(service));
+                const back = returnToResults.current;
+                if (!back?.offsetWidth) return;
                 back.focus({ preventScroll: true });
                 back.scrollIntoView({ block: "start" });
               },
@@ -444,9 +445,9 @@ export function CatalogScreen({ services, allServices, selected, models, service
               const connectionPending = pendingProviderIds.has(selected.provider);
               return (
                 <>
-            <button ref={returnToResults} type="button" className="catalogReturn buttonSecondary" aria-description={selected.name} onClick={() => {
+            {explicitlySelected ? <button ref={returnToResults} type="button" className="catalogReturn buttonSecondary" aria-description={selected.name} onClick={() => {
               (resultsPane.current?.querySelector<HTMLButtonElement>(".tableRow.selected") ?? searchInput.current)?.focus();
-            }}>Back to results</button>
+            }}>Back to results</button> : null}
             <InspectorHeader brandIcon={selected.brandIcon} icon={kindIcon(selected.kind)} title={selected.name} subtitle={`${kindLabel(selected.kind)} · ${selected.category}${selectedOutsideFilters ? " · outside current filters" : ""}`} />
             <div className={`outcomeCallout ${outcome.tone}`}>
               <OutcomeStatus outcome={outcome} />
