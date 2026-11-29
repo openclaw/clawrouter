@@ -51,6 +51,24 @@ test('Home forty refresh ticks use summary without any retained cut; detail open
  const f=mount({full:false});await opened(f,report({cut:null}));for(let i=0;i<40;i++){f.interval();f.render();f.tick();const r=f.reads().at(-1),p=new URL(r.path,'https://console.example').searchParams;assert.equal(p.get('intent'),'summary');assert.equal(p.has('cut'),false);assert.equal(p.get('days'),'7');r.resolve(outcome(report({cut:null})));await flush();f.render();}
  f.props.full=true;f.render();f.render();f.tick();assert.equal(new URL(f.reads().at(-1).path,'https://console.example').searchParams.get('intent'),'browse');f.retire();
 });
+test('Home polls keep a failed read labelled and remove the summary on confirmed loss of access', async () => {
+  const f = mount({full: false}), value = report({cut: null});
+  await opened(f, value);
+  const poll = () => { f.interval(); f.render(); f.tick(); return f.reads().at(-1); };
+  poll().reject(Error('Temporary failure'));
+  await flush();
+  const stale = f.render().report;
+  assert.equal(stale.value, value);
+  assert.equal(stale.error, 'Temporary failure');
+  const pending = poll();
+  assert.equal(f.render().report, stale);
+  pending.resolve({kind: 'no_access'});
+  await flush();
+  const denied = f.render().report;
+  assert.equal(denied.state, 'no_access');
+  assert.equal(denied.value, undefined);
+  f.retire();
+});
 test('presets coalesce and superseded responses cannot publish; late roots released',async()=>{
  const f=mount();let h=await opened(f);h.preset(30);f.render();h.preset(7);f.render();f.tick();const read=f.reads().at(-1);assert.equal(f.reads().length,2);assert.equal(new URL(read.path,'https://console.example').searchParams.get('days'),'7');h=f.render();h.preset(30);f.render();f.tick();assert.equal(read.init.signal.aborted,true);read.resolve(outcome(report({cut:'b'.repeat(43)})));await flush();assert.equal(f.render().report.value,undefined);assert.ok(f.requests.some(r=>r.init.method==='DELETE'&&r.path.includes('b'.repeat(43))));f.retire();
 });
