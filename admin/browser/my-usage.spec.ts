@@ -144,7 +144,7 @@ test('personal report is accessible, price-safe and responsive with independent 
   await expect(page.getByRole('button', { name: 'Export activity page 2 CSV', exact: true })).toBeEnabled();
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Export current rank page CSV' }).click();
-  expect((await download).suggestedFilename()).toBe('usage-current-rank-page.csv');
+  expect((await download).suggestedFilename()).toBe('usage-current-rank-page-model-by-calls.csv');
 });
 
 test('filters, grouping and 30d range use exact bounded query parameters', async ({ page }) => {
