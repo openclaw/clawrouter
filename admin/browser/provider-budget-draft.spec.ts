@@ -30,12 +30,13 @@ async function openCatalog(page: Page, capMicros = 10_000_000) {
   await page.getByRole('button', { name: 'Configure providers', exact: true }).click();
   const budget = page.getByRole('textbox', { name: 'monthly provider budget ($)' });
   await expect(budget).toBeVisible();
-  async function refresh(cap: number) {
+  async function refresh(cap: number, identityChanged = false) {
     model.capMicros = cap * 1e6;
     model.used++;
     const response = page.waitForResponse(r => new URL(r.url()).pathname === '/v1/admin/bootstrap');
     await page.evaluate(() => window.dispatchEvent(new Event('focus')));
     await response;
+    if (identityChanged) await page.getByRole('button', { name: 'Configure providers', exact: true }).click();
     await expect(page.locator('.providerBudgetEditor')).toContainText('$' + model.used.toFixed(2) + ' used');
   }
   return { budget, model, refresh, writes };
@@ -123,7 +124,7 @@ test('provider and verified identity changes never carry the previous budget dra
   await expect(budget).toHaveValue('10');
   await budget.fill('81');
   model.email = 'next@example.test';
-  await refresh(10);
+  await refresh(10, true);
   await expect(page.locator('.tenantSwitch strong')).toHaveText(model.email);
   await expect(budget).toHaveValue('10');
   expect(writes).toEqual([]);

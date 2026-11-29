@@ -66,6 +66,48 @@ test("Catalog Try sends the exact chosen operation and model", async ({ page }) 
   await complete(page, 0, "Exact reply");
 });
 
+test("a generic service opens its first eligible request and an exact denied route stays disabled", async ({ page }) => {
+  const provider = state.catalog!.providers[1];
+  const search = provider.offers[0];
+  const lookup = { ...search, endpoint: "lookup", route: "/v1/playground/proxy/test-service/lookup" };
+  provider.offers = [{ ...search, eligible: false, affordability: "exact-blocked" }, lookup];
+  await refreshCatalog(page);
+  await page.getByRole("button", { name: "Catalog", exact: true }).click();
+  const query = page.getByRole("textbox", { name: "search catalog" });
+  const launch = page.getByRole("button", { name: "Try in playground" });
+  await query.fill("/v1/proxy/test-service/search");
+  await expect(launch).toBeDisabled();
+  await query.fill("test-service");
+  await expect(launch).toBeEnabled();
+  await launch.click();
+  await expect(page.getByRole("combobox", { name: "Operation", exact: true }).locator("option:checked")).toHaveText("lookup · JSON");
+  const path = page.getByRole("textbox", { name: "id", exact: true });
+  await path.fill("selected-id");
+  expect(await requestCount(page)).toBe(0);
+  await page.getByRole("button", { name: "Send", exact: true }).click();
+  await expect.poll(() => requestCount(page)).toBe(1);
+  expect(await page.evaluate(() => {
+    const { url, body } = (window as TestWindow).playgroundRequests[0];
+    return { url, pathParams: body.pathParams };
+  })).toEqual({ url: lookup.route, pathParams: { id: "selected-id" } });
+  await complete(page, 0, "lookup reply");
+});
+
+test("a generic service with two grants for the same request waits for a policy choice", async ({ page }) => {
+  const provider = state.catalog!.providers[1];
+  const lookup = { ...provider.offers[0], endpoint: "lookup", route: "/v1/playground/proxy/test-service/lookup" };
+  provider.policies.push("second_policy");
+  provider.offers = [lookup, { ...lookup, policyId: "second_policy" }];
+  await refreshCatalog(page);
+  await page.getByRole("button", { name: "Catalog", exact: true }).click();
+  await page.getByRole("textbox", { name: "search catalog" }).fill("test-service");
+  await expect(page.getByRole("button", { name: "Try in playground" })).toBeDisabled();
+  await page.getByRole("combobox", { name: "Operation", exact: true }).selectOption({ label: "lookup · JSON" });
+  await page.getByRole("combobox", { name: "Model or request", exact: true }).selectOption({ label: "Custom JSON request · second_policy" });
+  await expect(page.getByRole("button", { name: "Try in playground" })).toBeEnabled();
+  expect(await requestCount(page)).toBe(0);
+});
+
 test("the next-turn preview and dispatch use the same conversation after an explicit operation change", async ({ page }) => {
   await page.getByRole("textbox", { name: "Message", exact: true }).fill("First message");
   await page.getByRole("button", { name: "Send", exact: true }).click();

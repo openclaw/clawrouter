@@ -44,7 +44,7 @@ import { formatConfiguredLimit, presentAccountedSpend, presentAllowanceWindows, 
 import { dollarInputFromMicros, parsePolicyBudget } from "../request-price-input";
 import { ProviderUsageChart, TrafficAreaChart, UsageFreshness } from "../analytics-charts";
 import {
-  catalogPlaygroundTarget, exactPresetOffer,
+  catalogLaunchOffer, catalogPlaygroundTarget,
   type CatalogModel,
   effectiveProviderCount,
   formatCount,
@@ -403,10 +403,10 @@ export function CatalogScreen({ services, allServices, targets, notice, inventor
     <div className="entityLayout">
       <section ref={resultsPane} className="mainPane catalogPane">
         <div className="catalogControls">
-          {canAdminister && <button type="button" className="buttonSecondary" onClick={() => { setInventoryMode(!inventoryMode); setPick(null); }}>{inventoryMode ? "Show my catalog" : "Configure providers"}</button>}
           {!inventoryMode && notice && <InlineNote>{notice}</InlineNote>}
           <div className="catalogMeta"><strong>{services.length} {services.length === 1 ? "service" : "services"}</strong><span>{usableCount} usable · {grantedCount} granted · {blockedCount} blocked</span></div>
           <label><span>search catalog</span><div className="inputWithIcon"><Search aria-hidden="true" /><input ref={searchInput} name="catalog-search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="service, provider, model, route" /></div></label>
+          {canAdminister && <button type="button" className="buttonSecondary" onClick={() => { setInventoryMode(!inventoryMode); setPick(null); }}>{inventoryMode ? "Show my catalog" : "Configure providers"}</button>}
           <div className="kindTabs" role="group" aria-label="service kind">
             {kinds.map((item) => <button key={item} ref={item === "all" ? allKindsButton : undefined} type="button" aria-pressed={kind === item} className={kind === item ? "active" : ""} onClick={() => setKind(item)}>{kindLabel(item)}<span>{kindCounts.get(item) ?? 0}</span></button>)}
           </div>
@@ -460,7 +460,7 @@ export function CatalogScreen({ services, allServices, targets, notice, inventor
               const outcome = serviceOutcome(selected);
               const target = catalogPlaygroundTarget(selected, query, models, serviceRoutes);
               const explicit = pick?.provider === selected.provider && pick.query === query;
-              const offered = explicit ? pick.offer : target.preset ? exactPresetOffer(targets, selected.provider, target.preset) : null;
+              const offered = explicit ? pick.offer : catalogLaunchOffer(targets, selected, query, target.preset);
               const current = resolveCatalogTarget(targets, offered);
               const playBlocker = inventoryMode || selected.publicListing ? "Choose an operation from your catalog" : !current ? "Choose an available operation" : current.blocker;
               // Only name the fallback when a published proxy model brought this service into the results.
@@ -507,12 +507,12 @@ export function CatalogScreen({ services, allServices, targets, notice, inventor
                 return <MiniListItem key={policyId} onClick={canAdminister && policy ? () => onOpenPolicy(policy) : undefined}>{policyId}<span>{policy?.tenantId ?? "identity policy"}</span></MiniListItem>;
               }) : <p>No active policy includes this service yet.</p>}
             </div>
-            {!inventoryMode && !selected.publicListing && <OfferPicker key={JSON.stringify(["offer", selected.provider, query])} provider={selected.provider} targets={targets} selected={offered} onSelect={offer => setPick({ provider: selected.provider, query, offer })} />}
             <div className="inspectorActions">
               <button type="button" data-return-focus={`catalog-play:${selected.id}`} disabled={playBlocker !== null} onClick={() => { if (current && !playBlocker) onPlay(current); }} title={playBlocker ?? undefined}><Play className="buttonIcon" aria-hidden="true" /><span style={fallbackModel ? { overflowWrap: "anywhere" } : undefined}>{fallbackModel ? `Open ${fallbackModel} in Playground` : "Try in playground"}</span></button>
               {canAdminister ? <button type="button" disabled={connectionPending} aria-busy={connectionPending} className={connectionEnabled === false ? "buttonSecondary" : "buttonDanger"} onClick={() => onSetConnection(selected.provider, connectionEnabled === false)}><ServerCog className="buttonIcon" aria-hidden="true" /><span>{connectionEnabled === false ? "Enable connection" : "Disable connection"}</span></button> : null}
               {canAdminister ? <button type="button" className="buttonSecondary" onClick={() => onAdd(selected)}><Plus className="buttonIcon" aria-hidden="true" /><span>Add to selected policy</span></button> : null}
             </div>
+            {!inventoryMode && !selected.publicListing && <OfferPicker key={JSON.stringify(["offer", selected.provider, query])} provider={selected.provider} targets={targets} selected={offered} onSelect={offer => setPick({ provider: selected.provider, query, offer })} />}
                 </>
               );
             })()}

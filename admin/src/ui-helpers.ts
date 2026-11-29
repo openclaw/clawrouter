@@ -1,4 +1,4 @@
-import type { CatalogTarget } from "./catalog-offers";
+import { operationKey, type CatalogTarget } from "./catalog-offers";
 import providerIconManifest from "./provider-icons.json";
 import { dollarInputFromMicros, requestPricesInput } from "./request-price-input";
 import {
@@ -419,8 +419,8 @@ export function serviceItems(providers: ProviderRow[], routes: RouteCatalog, rea
 
 /** A convenience preset can select one concrete policy offer. Multiple matching
  * grants remain distinct choices for the picker. */
-export function exactPresetOffer(targets: CatalogTarget[], provider: string, preset: Partial<PlaygroundForm>) {
-  const matches = targets.filter(target => {
+function presetOffers(targets: CatalogTarget[], provider: string, preset: Partial<PlaygroundForm>) {
+  return targets.filter(target => {
     if (target.provider !== provider || target.blocker || target.mode !== preset.mode) return false;
     if (target.mode === "model") return target.offer.modelId === preset.model
       && (!preset.endpoint || target.offer.route === `/v1/playground${preset.endpoint}`);
@@ -428,7 +428,27 @@ export function exactPresetOffer(targets: CatalogTarget[], provider: string, pre
     const model = serviceModelFromForm({ servicePath: preset.servicePath ?? "", servicePayload: preset.servicePayload ?? "" }, target.descriptor);
     return model ? target.offer.modelId === model || target.model?.upstream === model : target.offer.modelId === null;
   });
+}
+
+export function exactPresetOffer(targets: CatalogTarget[], provider: string, preset: Partial<PlaygroundForm>) {
+  const matches = presetOffers(targets, provider, preset);
   return matches.length === 1 ? matches[0] : null;
+}
+
+export function catalogLaunchOffer(targets: CatalogTarget[], service: ServiceItem, query: string, preset: Partial<PlaygroundForm> | null) {
+  const matches = preset ? presetOffers(targets, service.provider, preset) : [];
+  const needle = query.trim().toLowerCase();
+  if (needle && needle !== service.provider.toLowerCase() && needle !== service.name.toLowerCase()) {
+    return matches.length === 1 ? matches[0] : null;
+  }
+
+  // Prefer the existing preset, including chat when a model offers both
+  // conversation endpoints. Only a generic service can offer another request.
+  const eligible = matches.length ? matches : targets.filter(target => target.provider === service.provider && !target.blocker);
+  const first = eligible.find(target => target.mode === "model" && target.offer.route === "/v1/playground/v1/chat/completions") ?? eligible[0];
+  if (!first) return null;
+  return eligible.some(target => target !== first && operationKey(target) === operationKey(first)
+    && target.offer.modelId === first.offer.modelId) ? null : first;
 }
 
 export function catalogPlaygroundTarget(service: ServiceItem, query: string, models: CatalogModel[], routes: RouteCatalog["manifestProxy"]) {
