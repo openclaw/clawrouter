@@ -27,6 +27,32 @@ async function custom(page:Page,from:string,to:string,timezone='UTC'){
  await page.getByLabel('Start',{exact:true}).fill(from);await page.getByLabel('End (exclusive)',{exact:true}).fill(to);await page.getByLabel('Timezone',{exact:true}).fill(timezone);await page.getByRole('button',{name:'Apply filters',exact:true}).click();
 }
 
+test('ranked token counts distinguish nearby totals without turning missing fields into zero', async ({ page }) => {
+ const f = await cursorUsage(page, { rows: 0 });
+ try {
+  const calls = [
+   { model: 'Cedar', input_tokens: 104_000, output_tokens: 41 },
+   { model: 'Maple', input_tokens: 104_009, output_tokens: null },
+   { model: 'Birch', input_tokens: 0, output_tokens: 0 },
+   { model: 'Alder', input_tokens: null, output_tokens: null },
+  ];
+  for (const call of calls) await f.ingest(call.model, { ...call, total_tokens: null });
+  await page.goto('/dashboard/my-usage');
+  const ranking = page.getByRole('region', { name: 'Usage breakdown' });
+  const ranks = ranking.getByRole('listitem');
+  await expect(ranks.getByRole('button')).toHaveText(['Cedar', 'Maple', 'Birch', 'Alder']);
+  await expect(ranks.nth(0).getByText('104,041', { exact: true })).toBeVisible();
+  await expect(ranks.nth(1)).toMatchAriaSnapshot(`
+   - listitem:
+     - button "Maple"
+     - text: 104,009 partial
+  `);
+  await expect(ranks.nth(1).getByText('partial', { exact: true })).toBeVisible();
+  await expect(ranks.nth(2).getByText('0', { exact: true })).toBeVisible();
+  await expect(ranks.nth(3).getByText('Not reported', { exact: true })).toBeVisible();
+ } finally { await page.unrouteAll({ behavior: 'wait' }); f.close(); }
+});
+
 test('member can return to the first filtered activity page after exhausting cursor history', async ({ page }) => {
  test.setTimeout(90_000);
  const f = await cursorUsage(page, { rows: 801 });

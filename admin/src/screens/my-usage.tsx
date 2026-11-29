@@ -365,7 +365,7 @@ function UsageRanking({ value, query, setQuery, canRefine, onKey, metric }: { va
           {!hasDrilldown || (group.identity.value === null && groupBy !== 'key')
             ? <strong>{usageGroupLabel(groupBy, group.identity.value)}</strong>
             : <button type="button" className="personalGroupButton" onClick={() => filterGroup(group.identity.value)}>{usageGroupLabel(groupBy, group.identity.value)}</button>}
-          <span>{amount === null ? 'Not reported' : metric === 'apiCost' ? usageMoney(amount) : formatCount(amount)}{partial && amount !== null ? <small>partial</small> : null}</span>
+          <span>{amount === null ? 'Not reported' : metric === 'apiCost' ? usageMoney(amount) : count(amount)}{partial && amount !== null ? <small>partial</small> : null}</span>
         </div>
         <div className={'personalRankTrack' + (amount === null ? ' missing' : '')} aria-hidden="true">{amount !== null ? <span style={{ width: (amount / maximum * 100) + '%' }} /> : null}</div>
       </li>)}
