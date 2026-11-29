@@ -126,7 +126,8 @@ export function useSession() {
     if (!nav || !focused) return;
     const rail = nav.getBoundingClientRect();
     const source = focused.getBoundingClientRect();
-    if (source.right <= rail.left || source.left >= rail.right || source.bottom <= rail.top || source.top >= rail.bottom) return;
+    // A clipped source is no longer tracking the keyboard: preserve the independently scrolled rail.
+    if (source.left < rail.left || source.right > rail.right || source.top < rail.top || source.bottom > rail.bottom) return;
     const target = nav.querySelector<HTMLButtonElement>(`button[data-console-view="${next}"]`)
       // Administrators reach personal usage through Usage; members have a direct item.
       ?? (next === "my-usage" ? nav.querySelector<HTMLButtonElement>('button[data-console-view="usage"]') : null);

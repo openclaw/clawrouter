@@ -137,16 +137,23 @@ test("Back does not move pointer focus or undo independent rail scrolling", asyn
   await expect(item(page, "Usage")).toHaveAttribute("aria-current", "location");
   await expect(dashboard).toBeFocused();
 
-  await dashboard.press("Enter");
-  await expect(dashboard).toHaveAttribute("aria-current", "page");
-  await dashboard.hover();
-  await page.mouse.wheel(800, 0);
-  await expect(dashboard).not.toBeInViewport();
-  const offset = await nav(page).evaluate(el => el.scrollLeft);
-  await page.goBack();
-  await expect(item(page, "Usage")).toHaveAttribute("aria-current", "location");
-  await expect(dashboard).toBeFocused();
-  expect(await nav(page).evaluate(el => el.scrollLeft)).toBe(offset);
+  for (const delta of [50, 800]) {
+    await dashboard.press("Enter");
+    await expect(dashboard).toHaveAttribute("aria-current", "page");
+    await dashboard.hover();
+    await page.mouse.wheel(delta, 0);
+    if (delta === 50) {
+      await expect(dashboard).not.toBeInViewport({ ratio: 1 });
+      await expect(dashboard).toBeInViewport();
+    } else {
+      await expect(dashboard).not.toBeInViewport();
+    }
+    const offset = await nav(page).evaluate(el => el.scrollLeft);
+    await page.goBack();
+    await expect(item(page, "Usage")).toHaveAttribute("aria-current", "location");
+    await expect(dashboard).toBeFocused();
+    expect(await nav(page).evaluate(el => el.scrollLeft)).toBe(offset);
+  }
 });
 
 test("background refresh leaves a focused catalog editor and its draft alone", async ({ page }) => {
