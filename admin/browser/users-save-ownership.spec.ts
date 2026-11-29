@@ -8,8 +8,8 @@ const grant = (page: Page) => page.getByRole('checkbox', { name: /team_policy/ }
 const row = (page: Page, owner: string) => page.locator('.tableRow').filter({ hasText: owner });
 const save = (page: Page) => page.getByRole('button', { name: 'Save user', exact: true });
 
-async function openUsers(page: Page) {
-  const users: AccessUser[] = [ada, bea].map((owner, i) => ({ email: owner, role: 'user', tenantId: i ? 'beta' : 'alpha', enabled: true, groups: [i ? 'ops' : 'design'], contentRetentionDisabled: false }));
+async function openUsers(page: Page, owners = [ada, bea]) {
+  const users: AccessUser[] = owners.map((owner, i) => ({ email: owner, role: 'user', tenantId: i ? 'beta' : 'alpha', enabled: true, groups: [i ? 'ops' : 'design'], contentRetentionDisabled: false }));
   const state = {
     users, bindings: [] as PolicyBinding[], writes: [] as {email:string; policyIds:string[]; groups:string[]}[],
     bootstrapReads: 0, admin: 'admin@example.test', reject: false, offline: false,
@@ -44,10 +44,40 @@ async function openUsers(page: Page) {
     };
     await route.fulfill({status:path in responses ? 200 : 404,json:responses[path] ?? {}});
   });
-  await page.goto('/dashboard/users'); await expect(email(page)).toHaveValue(ada);
+  await page.goto('/dashboard/users'); await expect(email(page)).toHaveValue(owners[0]);
   await expect(page.locator('.connectionMeta strong')).toHaveText('Connected');
   return state;
 }
+
+test('filtered identities show their full email before keyboard selection', async ({page}) => {
+  const local = 'platform.observability.oncall.rotation';
+  const north = local + '@ops.north.example.test', south = local + '@ops.south.example.test';
+  const state = await openUsers(page, [ada, north, south]);
+  await page.getByPlaceholder('search identities or groups').fill('ops');
+  const titles = page.locator('.tableRow .entityTitle');
+  await expect(titles).toHaveText([north, south]);
+  await page.evaluate(() => document.fonts.ready);
+  for (const title of await titles.all()) {
+    const clipped = await title.evaluate(el => el.scrollWidth > el.clientWidth || el.scrollHeight > el.clientHeight);
+    expect(clipped, 'the complete email should fit in its row').toBe(false);
+  }
+
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', {name: 'New identity'})).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', {name: north})).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', {name: south})).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(email(page)).toHaveValue(south);
+  state.users.reverse();
+  state.refresh.resolve();
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+  await expect(titles).toHaveText([south, north]);
+  await expect(row(page, south)).toHaveClass(/selected/);
+  await expect(email(page)).toHaveValue(south);
+  expect(state.writes).toHaveLength(0);
+});
 
 for (const phase of ['sending','refreshing'] as const) {
   test('a newer user draft survives the previous save while ' + phase, async ({page}) => {
