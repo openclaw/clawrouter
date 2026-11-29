@@ -1,6 +1,7 @@
 import { GrantRefreshHealth } from "../grant-health";
 import { isBindingDisableOnly } from "../hooks/access/use-principal-admin";
-import { fusionAdviserModels, fusionStrategy } from "../../../shared/fusion-strategy";
+import { parseFusionAdviserDraft } from "../fusion-adviser-input";
+import { fusionStrategy } from "../../../shared/fusion-strategy";
 import { GrantExpiry } from "../grant-expiry";
 import { credentialExpiryLabel, KeyTierControls } from "../member-key-controls";
 import React, { type FormEvent, useEffect, useId, useRef, useState } from "react";
@@ -178,7 +179,9 @@ export function FusionPanel({ config, readiness, policies, policyId, onSelectPol
 }) {
   const choices = models.filter((model) => model.id !== config.modelId);
   const strategy = fusionStrategy(config);
-  const advisers = fusionAdviserModels(config);
+  const { models: panelModels, error: adviserError } = parseFusionAdviserDraft(config.adviserModels);
+  const advisers = strategy === "single" ? [] : panelModels;
+  const canCheck = !busy && Boolean(policyId && config.aggregatorModel.trim()) && !adviserError;
   return (
     <div className="entityLayout fusionWorkspace">
       <section className="mainPane">
@@ -193,7 +196,7 @@ export function FusionPanel({ config, readiness, policies, policyId, onSelectPol
             <strong>Single</strong><span>One model, one answer.</span><small>1 call · no adviser overhead</small>
           </button>
           <button type="button" aria-pressed={strategy === "ensemble"} onClick={() => setConfig((current) => ({ ...current, strategy: "ensemble" }))}>
-            <strong>Panel</strong><span>Independent proposals, one final answer.</span><small>Up to {config.adviserModels.length + 1} calls · added time and cost</small>
+            <strong>Panel</strong><span>Independent proposals, one final answer.</span><small>Up to {panelModels.length + 1} calls · added time and cost</small>
           </button>
         </div>
         <div className={`fusionTopology${strategy === "single" ? " fusionTopology-single" : ""}`} aria-label="Fusion request flow">
@@ -223,7 +226,15 @@ export function FusionPanel({ config, readiness, policies, policyId, onSelectPol
             <label className="full"><span>readiness policy</span><select value={policyId} onChange={(event) => onSelectPolicy(event.target.value)}>{policies.map((policy) => <option key={policy.policyId} value={policy.policyId}>{policy.policyId}{policy.enabled ? "" : " · disabled"}</option>)}</select></label>
             <label className="full"><span>state</span><select value={config.enabled ? "enabled" : "disabled"} onChange={(event) => setConfig((current) => ({ ...current, enabled: event.target.value === "enabled" }))}><option value="enabled">enabled · advertise model</option><option value="disabled">disabled</option></select></label>
             <label className="full"><span>final synthesizer</span><input list="fusion-model-options" value={config.aggregatorModel} onChange={(event) => setConfig((current) => ({ ...current, aggregatorModel: event.target.value }))} placeholder="openai/gpt-4.1-mini" /></label>
-            <label className="full"><span>adviser models · one per line, maximum four</span><textarea value={config.adviserModels.join("\n")} onChange={(event) => setConfig((current) => ({ ...current, adviserModels: event.target.value.split(/[\n,]+/).map((model) => model.trim()).filter(Boolean).slice(0, 4) }))} placeholder={"local/qwen3:8b\nopenai/gpt-4.1-mini"} /></label>
+            <label className="full">
+              <span id="fusion-adviser-label">adviser models · one per line, maximum four</span>
+              <textarea aria-labelledby="fusion-adviser-label" aria-invalid={adviserError ? true : undefined} aria-describedby={adviserError ? "fusion-adviser-error" : undefined}
+                value={config.adviserModels.join("\n")} onChange={(event) => {
+                  const adviserModels = event.currentTarget.value.split("\n");
+                  setConfig((current) => ({ ...current, adviserModels }));
+                }} placeholder={"local/qwen3:8b\nopenai/gpt-4.1-mini"} />
+              {adviserError ? <small className="inlineError" id="fusion-adviser-error" role="alert">{adviserError}</small> : null}
+            </label>
             <datalist id="fusion-model-options">{choices.map((model) => <option key={model.id} value={model.id}>{model.provider}</option>)}</datalist>
             <label><span>adviser timeout (ms)</span><input type="number" min="1000" max="120000" value={config.adviserTimeoutMs} onChange={(event) => setConfig((current) => ({ ...current, adviserTimeoutMs: Number(event.target.value) }))} /></label>
             <label><span>proposal tokens</span><input type="number" min="64" max="4096" value={config.maxOutputTokens} onChange={(event) => setConfig((current) => ({ ...current, maxOutputTokens: Number(event.target.value) }))} /></label>
@@ -232,7 +243,7 @@ export function FusionPanel({ config, readiness, policies, policyId, onSelectPol
             <label className="full"><span>adviser temperature</span><input type="number" min="0" max="2" step="0.1" value={config.temperature} onChange={(event) => setConfig((current) => ({ ...current, temperature: Number(event.target.value) }))} /></label>
           </div>
           <InlineNote><code>local/*</code> targets the Local OpenAI-compatible provider. A hosted Cloudflare Worker cannot reach your laptop&apos;s loopback address; configure a network-reachable endpoint, or run ClawRouter locally with Ollama/LM Studio.</InlineNote>
-          <div className="inspectorActions"><button type="button" className="buttonSecondary" disabled={busy || !policyId || !config.aggregatorModel.trim()} onClick={onCheck}><RefreshCw className="buttonIcon" aria-hidden="true" /><span>Check readiness</span></button><button type="submit" disabled={busy || !policyId || !config.aggregatorModel.trim() || (strategy === "ensemble" && !advisers.length)}><ShieldCheck className="buttonIcon" aria-hidden="true" /><span>Save fusion model</span></button></div>
+          <div className="inspectorActions"><button type="button" className="buttonSecondary" disabled={!canCheck} onClick={onCheck}><RefreshCw className="buttonIcon" aria-hidden="true" /><span>Check readiness</span></button><button type="submit" disabled={!canCheck || (strategy === "ensemble" && !advisers.length)}><ShieldCheck className="buttonIcon" aria-hidden="true" /><span>Save fusion model</span></button></div>
         </form>
       </aside>
     </div>

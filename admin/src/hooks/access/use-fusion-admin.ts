@@ -2,6 +2,7 @@ import { policyRequestCost } from "../../../../shared/request-pricing";
 import { fusionAdviserModels } from "../../../../shared/fusion-strategy";
 import { type FormEvent, type SetStateAction, useRef, useState } from "react";
 import { errorMessage, policyCoversProvider } from "../../domain";
+import { parseFusionAdviserDraft } from "../../fusion-adviser-input";
 import { defaultFusion, demo } from "../../ui-config";
 import type { ConsoleRequest } from "../../dashboard-fetch";
 import type { AccessPolicy, FusionConfig, FusionReadiness } from "../../ui-types";
@@ -51,7 +52,7 @@ export function useFusionAdmin({ request, allowDemo, gatewayOrigin, demoMode, po
     try {
       setError("");
       setStatus("saving fusion model");
-      const next = { ...config, adviserModels: cleanModels(config.adviserModels) };
+      const next = configForRequest(config);
       const preview = await checkConfig(next, policyId, generation);
       if (next.enabled && !preview.executable) throw new Error("selected policy cannot execute the Fusion synthesizer");
       const saved = demoMode ? next : await request<FusionConfig>(gatewayOrigin, "/v1/admin/fusion", {
@@ -82,7 +83,7 @@ export function useFusionAdmin({ request, allowDemo, gatewayOrigin, demoMode, po
     try {
       setError("");
       setStatus("checking fusion readiness");
-      await checkConfig({ ...config, adviserModels: cleanModels(config.adviserModels) }, policyId, generation);
+      await checkConfig(configForRequest(config), policyId, generation);
       setStatus("checked fusion readiness");
     } catch (caught) {
       const message = errorMessage(caught);
@@ -170,6 +171,8 @@ function demoReadiness(config: FusionConfig, policy?: AccessPolicy): FusionReadi
   };
 }
 
-function cleanModels(models: string[]) {
-  return Array.from(new Set(models.map((model) => model.trim()).filter(Boolean))).slice(0, 4);
+function configForRequest(config: FusionConfig): FusionConfig {
+  const { models, error } = parseFusionAdviserDraft(config.adviserModels);
+  if (error) throw new Error(error);
+  return { ...config, adviserModels: models };
 }

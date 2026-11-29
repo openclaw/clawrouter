@@ -360,6 +360,53 @@ test("Fusion presets preserve the panel and single readiness accounts for one ca
   await expectA11yClean(page);
 });
 
+test("Fusion keeps adviser lines while typing and submits only the reviewed models", async ({ page }) => {
+  const first = "local/qwen3:8b", second = "openai/gpt-4.1-mini";
+  const { fusion, policy, responses } = fusionFixture([first]);
+  const previews: string[][] = [], saves: string[][] = [];
+  await page.route("**/v1/**", async route => {
+    const request = route.request(), path = new URL(request.url()).pathname;
+    if (path === "/v1/admin/fusion/preview") previews.push(request.postDataJSON().config.adviserModels);
+    if (path === "/v1/admin/fusion" && request.method() === "PUT") {
+      fusion.adviserModels = request.postDataJSON().adviserModels;
+      saves.push(fusion.adviserModels);
+      return route.fulfill({ json: fusion });
+    }
+    const body = responses[path];
+    await route.fulfill({ status: body ? 200 : 404, json: body ?? {} });
+  });
+  await page.goto("/dashboard/access?resource=fusion");
+  await expect(page.getByRole("combobox", { name: "readiness policy" })).toHaveValue(policy.policyId);
+  const field = page.getByRole("textbox", { name: /^adviser models/ });
+  const save = page.getByRole("button", { name: "Save fusion model" });
+  const check = page.getByRole("button", { name: "Check readiness" });
+  await field.press("End");
+  await field.press("Enter");
+  await expect(field).toHaveValue(first + "\n");
+  await expect(page.locator(".fusionAdvisers strong")).toHaveText([first]);
+  await field.pressSequentially(second);
+  await expect(page.locator(".fusionAdvisers strong")).toHaveText([first, second]);
+
+  const overLimit = [first, second, "fixture/three", "fixture/four", "fixture/five"].join("\n");
+  await field.fill(overLimit);
+  await expect(field).toHaveValue(overLimit);
+  await expect(field).toHaveAccessibleDescription(/Remove adviser models/);
+  await expect(check).toBeDisabled();
+  await expect(save).toBeDisabled();
+  expect(previews).toEqual([]);
+
+  // Legacy comma-separated pastes, blank lines, and duplicates stay editable.
+  const draft = " " + first + ", " + second + "\n\n" + first + "\n";
+  await field.fill(draft);
+  await check.press("Enter");
+  await expect(page.getByRole("region", { name: "Fusion readiness" })).toBeVisible();
+  await expect(field).toHaveValue(draft);
+  await save.press("Enter");
+  await expect(field).toHaveValue([first, second].join("\n"));
+  expect(previews).toEqual([[first, second], [first, second]]);
+  expect(saves).toEqual([[first, second]]);
+});
+
 test("Fusion preflight is WCAG AA clean and visually stable", async ({ page }) => {
   await openDemo(page);
   await page.getByRole("button", { name: "Access", exact: true }).click();
