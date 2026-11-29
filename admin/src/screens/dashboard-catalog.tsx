@@ -406,10 +406,10 @@ export function CatalogScreen({ services, allServices, targets, notice, inventor
           {!inventoryMode && notice && <InlineNote>{notice}</InlineNote>}
           <div className="catalogMeta"><strong>{services.length} {services.length === 1 ? "service" : "services"}</strong><span>{usableCount} usable · {grantedCount} granted · {blockedCount} blocked</span></div>
           <label><span>search catalog</span><div className="inputWithIcon"><Search aria-hidden="true" /><input ref={searchInput} name="catalog-search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="service, provider, model, route" /></div></label>
-          {canAdminister && <button type="button" className="buttonSecondary" onClick={() => { setInventoryMode(!inventoryMode); setPick(null); }}>{inventoryMode ? "Show my catalog" : "Configure providers"}</button>}
           <div className="kindTabs" role="group" aria-label="service kind">
             {kinds.map((item) => <button key={item} ref={item === "all" ? allKindsButton : undefined} type="button" aria-pressed={kind === item} className={kind === item ? "active" : ""} onClick={() => setKind(item)}>{kindLabel(item)}<span>{kindCounts.get(item) ?? 0}</span></button>)}
           </div>
+          {canAdminister && <button type="button" className="buttonSecondary" onClick={() => { setInventoryMode(!inventoryMode); setPick(null); }}>{inventoryMode ? "Show my catalog" : "Configure providers"}</button>}
         </div>
         <EntityTable
           columns={["service", "your access", "connection", "policies", "kind"]}
