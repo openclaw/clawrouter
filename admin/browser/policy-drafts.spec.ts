@@ -565,6 +565,50 @@ test("typing the original tenant after a server refresh stays unsaved through an
   await expect(page.getByText("Unsaved policy changes.", { exact: true })).toHaveCount(0);
 });
 
+test("a missing binding stays an edit until its exact row returns or the operator chooses a new draft", async ({ page }) => {
+  const state = await fixture(page);
+  const original = state.bindings[0];
+  state.bindings.push({ ...original, policyId: "policy_a" }); // Same principal, different binding.
+  await open(page);
+  await page.getByRole("tab", { name: /^Bindings/ }).press("Enter");
+  await row(page, "policy_b").press("Enter");
+  const priority = page.getByRole("textbox", { name: "priority", exact: true });
+  const principal = page.getByRole("textbox", { name: "principal", exact: true });
+  const target = page.getByRole("combobox", { name: "policy", exact: true });
+  const submit = page.getByRole("button", { name: "Save binding", exact: true });
+  const note = page.getByText("This binding is no longer listed.", { exact: false });
+  await priority.fill("7");
+  state.bindings.shift();
+  await focus(page, state);
+  await expect(note).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Edit binding" })).toBeVisible();
+  await expect(page.locator(".tableRow.selected")).toHaveCount(0);
+  await expect(principal).toHaveValue(original.principalId);
+  await expect(principal).toHaveAttribute("readonly", "");
+  await expect(page.getByRole("combobox", { name: "principal type", exact: true })).toBeDisabled();
+  await expect(target).toHaveValue(original.policyId);
+  await expect(target).toBeDisabled();
+  await expect(submit).toBeDisabled();
+  await priority.press("Enter");
+
+  state.bindings.push(original);
+  await focus(page, state);
+  await expect(note).toHaveCount(0);
+  await expect(row(page, "policy_b")).toHaveClass(/selected/);
+  await expect(priority).toHaveValue("7");
+  await expect(submit).toBeEnabled();
+
+  state.bindings.pop();
+  await focus(page, state);
+  await expect(note).toBeVisible();
+  await page.getByRole("button", { name: "New binding", exact: true }).press("Enter");
+  await expect(page.getByRole("heading", { name: "New binding" })).toBeVisible();
+  await expect(principal).toHaveValue("");
+  await expect(target).toBeEnabled();
+  await expect(note).toHaveCount(0);
+  expect(state.bindingWrites).toEqual([]);
+});
+
 test("a new binding keeps its draft when its target disappears and only saves a chosen replacement", async ({ page }) => {
   const state = await fixture(page);
   await open(page);

@@ -32,7 +32,7 @@ import type {
   UpstreamGrantForm,
 } from "../ui-types";
 
-export function PoliciesScreen({ tab, setTab, keys, selected, credentials, selectedCredential, bindings, selectedBinding, upstreamGrants, selectedUpstreamGrant, upstreamBusy, upstreamReady, upstreamError, assignmentRules, selectedAssignmentRule, fusionConfig, fusionReadiness, fusionPolicyId, onSelectFusionPolicy, setFusionConfig, fusionModels, providers, form, setForm, credentialForm, setCredentialForm, bindingForm, setBindingForm, upstreamGrantForm, setUpstreamGrantForm, assignmentRuleForm, setAssignmentRuleForm, credentialFeedback, error, policyError, policyDirty, policyMissing, policyReady, policyBusy, onDiscardPolicy, fusionError, onSave, onSetCredentialExpiry, onIssueCredential, onRevokeCredential, onRotateCredential, onNewCredential, onSaveBinding, onSaveUpstreamGrant, onRevokeUpstreamGrant, onRefreshUpstreamGrant, onRefreshUpstreamGrantQuota, onAuthorizeUpstreamGrant, onSaveAssignmentRule, onReconcileAssignments, onSaveFusion, onCheckFusion, onNew, onEdit, onEditCredential, onEditBinding, onNewBinding, onEditUpstreamGrant, onNewUpstreamGrant, onEditAssignmentRule, onNewAssignmentRule, onRevoke, onPreset, onToggleProvider, onSetProviderGroup, busy }: {
+export function PoliciesScreen({ tab, setTab, keys, selected, credentials, selectedCredential, bindings, selectedBinding, bindingMissing, upstreamGrants, selectedUpstreamGrant, upstreamBusy, upstreamReady, upstreamError, assignmentRules, selectedAssignmentRule, fusionConfig, fusionReadiness, fusionPolicyId, onSelectFusionPolicy, setFusionConfig, fusionModels, providers, form, setForm, credentialForm, setCredentialForm, bindingForm, setBindingForm, upstreamGrantForm, setUpstreamGrantForm, assignmentRuleForm, setAssignmentRuleForm, credentialFeedback, error, policyError, policyDirty, policyMissing, policyReady, policyBusy, onDiscardPolicy, fusionError, onSave, onSetCredentialExpiry, onIssueCredential, onRevokeCredential, onRotateCredential, onNewCredential, onSaveBinding, onSaveUpstreamGrant, onRevokeUpstreamGrant, onRefreshUpstreamGrant, onRefreshUpstreamGrantQuota, onAuthorizeUpstreamGrant, onSaveAssignmentRule, onReconcileAssignments, onSaveFusion, onCheckFusion, onNew, onEdit, onEditCredential, onEditBinding, onNewBinding, onEditUpstreamGrant, onNewUpstreamGrant, onEditAssignmentRule, onNewAssignmentRule, onRevoke, onPreset, onToggleProvider, onSetProviderGroup, busy }: {
   tab: AccessTab;
   setTab: (tab: AccessTab) => void;
   keys: AccessPolicy[];
@@ -41,6 +41,7 @@ export function PoliciesScreen({ tab, setTab, keys, selected, credentials, selec
   selectedCredential?: ProxyCredential;
   bindings: PolicyBinding[];
   selectedBinding?: PolicyBinding;
+  bindingMissing: boolean;
   upstreamGrants: UpstreamGrant[];
   selectedUpstreamGrant?: UpstreamGrant;
   upstreamBusy: boolean;
@@ -146,7 +147,7 @@ export function PoliciesScreen({ tab, setTab, keys, selected, credentials, selec
         {tab === id ? <>
           {id === "policies" ? <PolicyPanel keys={keys} selected={selected} providers={providers} form={form} setForm={setForm} error={policyError} dirty={policyDirty} missing={policyMissing} ready={policyReady} onDiscard={onDiscardPolicy} onSave={onSave} onNew={onNew} onEdit={onEdit} onRevoke={onRevoke} onPreset={onPreset} onToggleProvider={onToggleProvider} onSetProviderGroup={onSetProviderGroup} busy={policyBusy} /> : null}
           {id === "credentials" ? <CredentialPanel policies={keys} credentials={credentials} selected={selectedCredential} form={credentialForm} setForm={setCredentialForm} feedback={credentialFeedback} onSetExpiry={onSetCredentialExpiry} onIssue={onIssueCredential} onEdit={onEditCredential} onRevoke={onRevokeCredential} onRotate={onRotateCredential} onNew={onNewCredential} busy={busy || credentialFeedback.busy} /> : null}
-          {id === "bindings" ? <BindingPanel policies={keys} bindings={bindings} selected={selectedBinding} form={bindingForm} setForm={setBindingForm} error={error} onSave={onSaveBinding} onEdit={onEditBinding} onNew={onNewBinding} busy={busy} /> : null}
+          {id === "bindings" ? <BindingPanel policies={keys} bindings={bindings} selected={selectedBinding} missing={bindingMissing} form={bindingForm} setForm={setBindingForm} error={error} onSave={onSaveBinding} onEdit={onEditBinding} onNew={onNewBinding} busy={busy} /> : null}
           {id === "upstream" ? <UpstreamGrantPanel policies={keys} providers={providers} grants={upstreamGrants} selected={selectedUpstreamGrant} form={upstreamGrantForm} setForm={setUpstreamGrantForm} error={upstreamError} onSave={onSaveUpstreamGrant} onEdit={onEditUpstreamGrant} onNew={onNewUpstreamGrant} onRefresh={onRefreshUpstreamGrant} onRefreshQuota={onRefreshUpstreamGrantQuota} onAuthorize={onAuthorizeUpstreamGrant} onRevoke={onRevokeUpstreamGrant} ready={upstreamReady} busy={upstreamBusy} authorizationBusy={busy} /> : null}
           {id === "assignments" ? <AssignmentRulePanel policies={keys} rules={assignmentRules} selected={selectedAssignmentRule} form={assignmentRuleForm} setForm={setAssignmentRuleForm} error={error} onSave={onSaveAssignmentRule} onEdit={onEditAssignmentRule} onNew={onNewAssignmentRule} onReconcile={onReconcileAssignments} busy={busy} /> : null}
           {id === "fusion" ? <FusionPanel config={fusionConfig} readiness={fusionReadiness} policies={keys} policyId={fusionPolicyId} onSelectPolicy={onSelectFusionPolicy} setConfig={setFusionConfig} models={fusionModels} error={fusionError} onSave={onSaveFusion} onCheck={onCheckFusion} busy={busy} /> : null}
@@ -484,10 +485,11 @@ export function CredentialPanel({ policies, credentials, selected, form, setForm
   );
 }
 
-export function BindingPanel({ policies, bindings, selected, form, setForm, error, onSave, onEdit, onNew, busy }: {
+export function BindingPanel({ policies, bindings, selected, missing, form, setForm, error, onSave, onEdit, onNew, busy }: {
   policies: AccessPolicy[];
   bindings: PolicyBinding[];
   selected?: PolicyBinding;
+  missing: boolean;
   form: BindingForm;
   setForm: (form: BindingForm) => void;
   error: string;
@@ -498,7 +500,8 @@ export function BindingPanel({ policies, bindings, selected, form, setForm, erro
 }) {
   const policiesById = new Map(policies.map((policy) => [policy.policyId, policy]));
   const target = policiesById.get(form.policyId);
-  const canSave = Boolean(target) || isBindingDisableOnly(form, selected);
+  const editing = Boolean(selected) || missing;
+  const canSave = !missing && (Boolean(target) || isBindingDisableOnly(form, selected));
   return (
     <div className="entityLayout">
       <section className="mainPane">
@@ -516,19 +519,20 @@ export function BindingPanel({ policies, bindings, selected, form, setForm, erro
       </section>
       <aside className="inspector">
         <form onSubmit={onSave}>
-          <InspectorHeader icon={Users} title={selected ? "Edit binding" : "New binding"} subtitle="assign one policy to one principal" />
+          <InspectorHeader icon={Users} title={editing ? "Edit binding" : "New binding"} subtitle="assign one policy to one principal" />
           {error ? <InlineError message={error} /> : null}
+          {missing ? <InlineNote>This binding is no longer listed. Select another binding or start a new one.</InlineNote> : null}
           <div className="formGrid compact">
-            <label><span>principal type</span><select value={form.principalType} disabled={Boolean(selected)} onChange={(event) => setForm({ ...form, principalType: event.target.value as BindingForm["principalType"] })}><option value="group">group</option><option value="user">user</option></select></label>
+            <label><span>principal type</span><select value={form.principalType} disabled={editing} onChange={(event) => setForm({ ...form, principalType: event.target.value as BindingForm["principalType"] })}><option value="group">group</option><option value="user">user</option></select></label>
             <label><span>priority</span><input inputMode="numeric" value={form.priority} onChange={(event) => setForm({ ...form, priority: event.target.value })} /></label>
-            <label className="full"><span>principal</span><input value={form.principalId} readOnly={Boolean(selected)} onChange={(event) => setForm({ ...form, principalId: event.target.value })} placeholder={form.principalType === "group" ? "maintainers" : "user@example.com"} /></label>
-            <label className="full"><span>policy</span><select value={form.policyId} disabled={Boolean(selected)} onChange={(event) => setForm({ ...form, policyId: event.target.value })}>
+            <label className="full"><span>principal</span><input value={form.principalId} readOnly={editing} onChange={(event) => setForm({ ...form, principalId: event.target.value })} placeholder={form.principalType === "group" ? "maintainers" : "user@example.com"} /></label>
+            <label className="full"><span>policy</span><select value={form.policyId} disabled={editing} onChange={(event) => setForm({ ...form, policyId: event.target.value })}>
               {!target ? <option value={form.policyId} disabled>{form.policyId ? `${form.policyId} · unavailable` : policies.length ? "Select a policy" : "No policies available"}</option> : null}
               {policies.map((policy) => <option key={policy.policyId} value={policy.policyId}>{policy.policyId}{policy.enabled ? "" : " · disabled"}</option>)}
             </select></label>
             <label className="full"><span>state</span><select value={form.enabled ? "enabled" : "disabled"} onChange={(event) => setForm({ ...form, enabled: event.target.value === "enabled" })}><option value="enabled">enabled</option><option value="disabled">disabled</option></select></label>
           </div>
-          {form.policyId && !target ? <InlineNote>{!selected ? "Choose an available policy to save this binding." : selected.enabled ? `This policy isn’t listed. To ask the server to disable the binding, keep priority at ${selected.priority}.` : "This binding is disabled. Its policy must be available before you can change it."}</InlineNote> : null}
+          {!missing && form.policyId && !target ? <InlineNote>{!selected ? "Choose an available policy to save this binding." : selected.enabled ? `This policy isn’t listed. To ask the server to disable the binding, keep priority at ${selected.priority}.` : "This binding is disabled. Its policy must be available before you can change it."}</InlineNote> : null}
           <div className="inspectorActions"><button type="submit" disabled={busy || !canSave || !form.principalId.trim()}><ShieldCheck className="buttonIcon" aria-hidden="true" /><span>Save binding</span></button></div>
         </form>
       </aside>

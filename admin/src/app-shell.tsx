@@ -261,6 +261,7 @@ export function AppShell() {
             selectedCredential={selectedCredential}
             bindings={bindings}
             selectedBinding={selectedBinding}
+            bindingMissing={bindingState.missing}
             upstreamGrants={upstreamGrants}
             selectedUpstreamGrant={selectedUpstreamGrant}
             upstreamBusy={upstream.busy}

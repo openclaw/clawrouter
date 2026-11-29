@@ -46,6 +46,7 @@ export function usePrincipalAdmin({ request, allowDemo, gatewayOrigin, session, 
   const bindingPending = useRef(false);
   const selectedUser = selectedUserEmail ? users.find((user) => user.email === selectedUserEmail) : undefined;
   const selectedBinding = bindings.find((binding) => bindingKey(binding) === selectedBindingKey);
+  const bindingMissing = Boolean(selectedBindingKey && !selectedBinding);
   const editor = useRef({ email: selectedUserEmail, revision: 0, form: accessForm, baseline: accessForm });
   const bindingEditor = useRef({ key: selectedBindingKey || null, revision: 0, form: bindingForm, baseline: bindingForm });
   const pendingUser = useRef(false);
@@ -86,8 +87,10 @@ export function usePrincipalAdmin({ request, allowDemo, gatewayOrigin, session, 
     if (background) return;
     const currentBinding = bindingEditor.current;
     if (!bindingPending.current && currentBinding.key !== "" && sameBindingForm(currentBinding.form, currentBinding.baseline)) {
-      const refreshedBinding = nextBindings.find((binding) => bindingKey(binding) === currentBinding.key) ?? nextBindings[0];
-      showBinding(refreshedBinding ? bindingKey(refreshedBinding) : null, refreshedBinding ? bindingFormFromBinding(refreshedBinding) : { ...defaultBinding, policyId });
+      // Only an uninitialized editor may adopt the first row. A missing edit is not a new binding.
+      const refreshedBinding = currentBinding.key === null ? nextBindings[0] : nextBindings.find((binding) => bindingKey(binding) === currentBinding.key);
+      if (refreshedBinding) showBinding(bindingKey(refreshedBinding), bindingFormFromBinding(refreshedBinding));
+      else if (currentBinding.key === null) showBinding(null, { ...defaultBinding, policyId });
     }
     // Hydrate the list, not a draft owned by a save, a newly selected identity or unsaved edits.
     const current = editor.current;
@@ -106,7 +109,7 @@ export function usePrincipalAdmin({ request, allowDemo, gatewayOrigin, session, 
 
   async function saveBinding(event: FormEvent) {
     event.preventDefault();
-    if (bindingPending.current) return;
+    if (bindingPending.current || bindingMissing) return;
     const { form, revision } = bindingEditor.current;
     const ownsDraft = () => bindingEditor.current.revision === revision;
     bindingPending.current = true;
@@ -197,7 +200,7 @@ export function usePrincipalAdmin({ request, allowDemo, gatewayOrigin, session, 
   }
 
   return {
-    bindings: { items: bindings, setItems: setBindings, selected: selectedBinding, selectedKey: selectedBindingKey, form: bindingForm, setForm: editBindingForm, save: saveBinding, edit: editBinding, startNew: startNewBinding },
+    bindings: { items: bindings, setItems: setBindings, selected: selectedBinding, selectedKey: selectedBindingKey, missing: bindingMissing, form: bindingForm, setForm: editBindingForm, save: saveBinding, edit: editBinding, startNew: startNewBinding },
     users: { items: users, setItems: setUsers, selected: selectedUser, selectedEmail: selectedUserEmail, setSelectedEmail: selectUser, form: accessForm, setForm: editUserForm, error: userError, setError: setUserError, save: saveUser, startNew: startNewUser },
     hydrate,
     hydrateUser,
