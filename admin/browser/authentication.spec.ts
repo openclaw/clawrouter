@@ -290,11 +290,14 @@ test("login success does not expose protected data until a fresh browser session
   state.waits.set("/v1/session", session.promise);
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Checking access" })).toBeVisible();
-  await expect(token).toHaveValue("");
+  await expect(token).toHaveCount(0);
   await expect(page.locator(".appShell")).toHaveCount(0);
   session.release();
   await expect(page.locator(".loginShell")).toContainText("did not return a verified browser session");
   expect((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze()).violations).toEqual([]);
+  state.replies.set("/v1/session", authError("access_session_required"));
+  await page.getByRole("button", { name: "Retry access" }).press("Enter");
+  await expect(token).toHaveValue("");
   state.replies.delete("/v1/session"); state.waits.delete("/v1/session");
   await page.getByRole("button", { name: "Retry access" }).focus();
   await page.keyboard.press("Enter");
@@ -314,6 +317,50 @@ test("managed sign-in offers reload and invalid successful responses never open 
     await expect(page.locator(".loginShell")).toContainText("did not return a verified browser session");
     await expect(page.locator(".appShell")).toHaveCount(0);
   }
+});
+
+test("an interrupted access check offers a keyboard retry, not sign-in", async ({ page }) => {
+  const state = await fixture(page, "user");
+  const held = deferred();
+  await page.route(url => url.pathname === "/v1/session", async route => {
+    await held.promise;
+    await route.abort("internetdisconnected");
+  }, { times: 1 });
+  const card = page.locator(".loginCard");
+  const retry = card.getByRole("button", { name: "Retry access" });
+  try {
+    await page.goto("/dashboard/catalog");
+    await expect(card.getByRole("heading")).toHaveText("Checking access");
+    await expect(card.getByRole("button")).toHaveCount(0);
+  } finally { held.release(); }
+  await expect(card.getByRole("heading")).toHaveText("Access check unavailable");
+  await expect(page.locator(".appShell")).toHaveCount(0);
+  await page.keyboard.press("Tab");
+  await expect(retry).toBeFocused();
+  await page.keyboard.press("Enter");
+  await connected(page);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Catalog");
+  expect(state.writes).toEqual([]);
+});
+
+test("sign-in discovery never advertises managed reload before the method is known", async ({ page }) => {
+  const state = await fixture(page);
+  state.replies.set("/v1/session", authError("access_session_required"));
+  state.replies.set("/v1", { status: 503, body: "temporarily unavailable" });
+  const held = deferred();
+  state.waits.set("/v1", held.promise);
+  const reload = page.getByRole("button", { name: "Reload to sign in" });
+  try {
+    await page.goto("/dashboard/access");
+    await expect(page.locator(".loginShell")).toContainText("Loading sign-in options");
+    await expect(reload).toHaveCount(0);
+  } finally { held.release(); }
+  await expect(page.locator(".loginShell")).toContainText("Sign-in options could not be loaded");
+  await expect(reload).toHaveCount(0);
+  state.replies.delete("/v1");
+  await page.getByRole("button", { name: "Retry access" }).press("Enter");
+  await expect(reload).toBeVisible();
+  expect(state.writes).toEqual([]);
 });
 
 // History entries remain navigable while the protected console is unmounted.
@@ -492,6 +539,11 @@ test("member return stays gated on denied, expired and unknown session verdicts"
     await page.getByRole("button", { name: "Retry access" }).press("Enter");
     expect((await response).status()).toBe(verdict.status);
     await expect(page.locator(".loginShell")).toContainText(message);
+    if (verdict.status === 403) {
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText("Access denied");
+      await expect(page.locator(".loginShell")).toContainText("contact your console administrator");
+      await expect(page.getByRole("button", { name: "Reload to sign in" })).toHaveCount(0);
+    }
     await expect(page).toHaveURL(url);
     await expect(page.locator(".appShell")).toHaveCount(0);
     await expect(page.getByRole("navigation", { name: "console" })).toHaveCount(0);
