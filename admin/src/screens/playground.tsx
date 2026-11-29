@@ -66,6 +66,11 @@ export function PlaygroundScreen({ form, setForm, models, selected, serviceRoute
   }
   const fieldError = error && <div id="playground-draft-error"><InlineError message={error.message} /></div>;
 
+  function keepEditingControls() {
+    // A pending turn must not replace the field receiving the next keystroke.
+    if (busy) setSelectedTurnId("setup");
+  }
+
   const providerIds = Array.from(new Set([
     ...models.map((model) => model.provider),
     ...serviceRoutes.map((route) => route.provider),
@@ -235,7 +240,7 @@ export function PlaygroundScreen({ form, setForm, models, selected, serviceRoute
         ) : (
           <>
             <PanelTitle icon={SlidersHorizontal} title="Conversation controls" meta={form.mode === "model" ? "model invocation" : "service proxy"} />
-            <div className="playgroundToolbar">
+            <div className="playgroundToolbar" onFocus={keepEditingControls} onChange={keepEditingControls}>
               {form.mode === "model" ? (
                 <>
                   <label><span>Endpoint</span><select value={form.endpoint} onChange={(event) => setForm({ ...form, endpoint: event.target.value as PlaygroundForm["endpoint"] })}>{selected?.capabilities.includes("llm.chat") ? <option value="/v1/chat/completions">chat completions</option> : null}{selected?.capabilities.includes("llm.responses") ? <option value="/v1/responses">responses</option> : null}</select></label>

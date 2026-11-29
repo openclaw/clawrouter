@@ -324,6 +324,34 @@ test("editing the message keeps validation on the unchanged model setting", asyn
   expect(await requestCount(page)).toBe(0);
 });
 
+test("a late gateway error does not interrupt editing the next request's settings", async ({ page }) => {
+  const message = page.getByRole("textbox", { name: "Message", exact: true });
+  const instructions = page.getByRole("textbox", { name: "System instructions" });
+  await message.fill("Compare the walking routes.");
+  await message.press("Enter");
+  await expect.poll(() => requestCount(page)).toBe(1);
+  await message.fill("Which route is shorter?");
+  await page.getByRole("combobox", { name: "Endpoint" }).press("Tab");
+  await expect(instructions).toBeFocused();
+  await page.keyboard.press("ControlOrMeta+a");
+  await page.keyboard.type("Give distances in ");
+  await page.evaluate(() => (window as TestWindow).playgroundRequests[0].resolve(new Response("Route temporarily unavailable", { status: 503 })));
+  await expect(page.locator(".chatMessageAssistant")).toContainText("Route temporarily unavailable");
+  await page.keyboard.type("kilometres.");
+  await expect(instructions).toBeFocused();
+  await expect(instructions).toHaveValue("Give distances in kilometres.");
+  await expect(message).toHaveValue("Which route is shorter?");
+  expect(await requestCount(page)).toBe(1);
+  await message.press("Enter");
+  await expect.poll(() => requestCount(page)).toBe(2);
+  expect((await sentBody(page, 1)).messages).toEqual([
+    { role: "system", content: "Give distances in kilometres." },
+    { role: "user", content: "Which route is shorter?" },
+  ]);
+  await complete(page, 1, "The riverside route.");
+  await expect(page.locator(".debugPayload")).toContainText("Which route is shorter?");
+});
+
 test("a sent request with a gateway error remains inspectable", async ({ page }) => {
   const message = page.getByRole("textbox", { name: "Message", exact: true });
   await message.fill("Check route availability.");
