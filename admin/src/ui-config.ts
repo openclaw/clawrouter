@@ -56,6 +56,7 @@ export function initialViewFromPath(): View {
 }
 
 export function initialAccessTab(): AccessTab {
+  if (initialViewFromPath() !== "policies") return "policies";
   const resource = new URLSearchParams(window.location.search).get("resource");
   return resource === "credentials" || resource === "bindings" || resource === "upstream" || resource === "assignments" || resource === "fusion" ? resource : "policies";
 }

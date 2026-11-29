@@ -5,7 +5,7 @@ import { fusionStrategy } from "../../../shared/fusion-strategy";
 import { normalizeRequestCosts } from "../../../shared/request-pricing";
 import { GrantExpiry } from "../grant-expiry";
 import { credentialExpiryLabel, KeyTierControls } from "../member-key-controls";
-import React, { type FormEvent, useEffect, useId, useRef, useState } from "react";
+import React, { type FormEvent, useLayoutEffect, useId, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { CircleSlash2, KeyRound, LogIn, Plus, RefreshCw, Search, ServerCog, ShieldCheck, Users } from "lucide-react";
 import { bindingKey, errorMessage, kindLabel, type CatalogModel } from "../domain";
@@ -118,9 +118,21 @@ export function PoliciesScreen({ tab, setTab, keys, selected, credentials, selec
     { id: "assignments", label: "Assignments", count: assignmentRules.filter((rule) => rule.enabled).length },
     { id: "fusion", label: "Fusion", count: fusionConfig.enabled ? "on" : "off" },
   ];
-  useEffect(() => {
+  const previousTab = useRef<HTMLElement | null>(null);
+  useLayoutEffect(() => {
     const tabs = resourceTabsRef.current;
-    revealResourceTab(tabs, tabs?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]') ?? null);
+    if (!tabs) return;
+    const active = tabs.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]');
+    // Follow history if focus tracked the old selection, not if the user was exploring other tabs.
+    if (document.activeElement === previousTab.current && active !== previousTab.current) active?.focus({ preventScroll: true });
+    const reveal = () => revealResourceTab(tabs, tabs.querySelector<HTMLElement>('[role="tab"]:focus') ?? active);
+    reveal();
+    previousTab.current = active;
+    // Loading fonts or resizing can move the tab after its first layout.
+    const observer = new ResizeObserver(reveal);
+    observer.observe(tabs);
+    for (const button of tabs.children) observer.observe(button);
+    return () => observer.disconnect();
   }, [tab]);
 
   function moveTabFocus(event: React.KeyboardEvent<HTMLDivElement>) {
@@ -163,8 +175,8 @@ function revealResourceTab(tabs: HTMLDivElement | null, active: HTMLElement | nu
   // Scroll only the tablist horizontally; scrollIntoView also moves ancestors.
   const left = tabs.getBoundingClientRect().left + tabs.clientLeft;
   const right = left + tabs.clientWidth, bounds = active.getBoundingClientRect();
-  if (bounds.left < left) tabs.scrollLeft -= left - bounds.left;
-  else if (bounds.right > right) tabs.scrollLeft += bounds.right - right;
+  if (bounds.left < left) tabs.scrollLeft -= Math.ceil(left - bounds.left);
+  else if (bounds.right > right) tabs.scrollLeft += Math.ceil(bounds.right - right);
 }
 
 export function FusionPanel({ config, readiness, policies, policyId, onSelectPolicy, setConfig, models, error, onSave, onCheck, busy }: {

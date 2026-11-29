@@ -1,15 +1,16 @@
 import { type Dispatch, type SetStateAction, useCallback, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { consoleStatusPresentation } from "../status-display";
-import { adminViews, emptySession, initialViewFromPath, viewPaths } from "../ui-config";
+import { adminViews, emptySession, initialAccessTab, initialViewFromPath, viewPaths } from "../ui-config";
 import { isLocalDemoAllowed } from "../ui-helpers";
 import { sessionScopeKey, type CapturedSessionScope, type SessionScope } from "../session-scope";
-import type { SessionResponse, View } from "../ui-types";
+import type { AccessTab, SessionResponse, View } from "../ui-types";
 
 export function useSession() {
   const gatewayOrigin = window.location.origin;
   const allowDemo = isLocalDemoAllowed();
   const [view, setView] = useState<View>(initialViewFromPath);
+  const [accessTab, setAccessTab] = useState<AccessTab>(initialAccessTab);
   const [value, setValue] = useState<SessionResponse>(emptySession);
   const [status, setStatusValue] = useState("connecting");
   const statusRevision = useRef(0);
@@ -49,6 +50,7 @@ export function useSession() {
     setValue(next);
     setDemoMode(demo);
     if (changed) {
+      setAccessTab(initialAccessTab());
       setScopeEpoch(scopeRef.current.epoch);
       setRefreshing(!demo);
       setStatus(demo ? "local demo data loaded" : "connected");
@@ -72,10 +74,15 @@ export function useSession() {
     return true;
   }
 
-  function navigateTo(nextView: View, replace = false) {
+  function navigateTo(nextView: View, { replace = false, resource = accessTab }: { replace?: boolean; resource?: AccessTab } = {}) {
     setView(nextView);
-    const nextPath = viewPaths[nextView];
-    if (window.location.pathname === nextPath) return;
+    const sameAccessPage = nextView === "policies" && initialViewFromPath() === "policies";
+    if (nextView === "policies") setAccessTab(resource);
+    if (sameAccessPage ? resource === initialAccessTab() : window.location.pathname === viewPaths[nextView]) return;
+    const nextUrl = new URL(window.location.href);
+    if (!sameAccessPage) nextUrl.pathname = viewPaths[nextView];
+    if (nextView === "policies" && resource !== "policies") nextUrl.searchParams.set("resource", resource);
+    else if (nextUrl.searchParams.has("resource")) nextUrl.searchParams.delete("resource");
     if ((view === "home" || view === "catalog") && !replace) {
       const state = window.history.state ?? {};
       const button = document.activeElement;
@@ -96,18 +103,18 @@ export function useSession() {
         window.history.replaceState(updated, "");
       }
     }
-    const nextUrl = `${nextPath}${window.location.search}${window.location.hash}`;
     if (replace) window.history.replaceState(null, "", nextUrl);
     else window.history.pushState(null, "", nextUrl);
-    window.scrollTo(0, 0);
+    if (!sameAccessPage) window.scrollTo(0, 0);
   }
 
   function enforceRoleView() {
-    if (value.authenticated && value.role !== "admin" && adminViews.has(view)) navigateTo("catalog", true);
+    if (value.authenticated && value.role !== "admin" && adminViews.has(view)) navigateTo("catalog", { replace: true });
   }
 
   function syncViewFromPath() {
     const next = initialViewFromPath();
+    if (next === "policies") setAccessTab(initialAccessTab());
     const focused = document.activeElement;
     // Follow Back/Forward only if focus was tracking the departing page in the nav.
     const nav = focused?.matches('button[data-console-view][aria-current="page"]') ? focused.closest("nav") : null;
@@ -131,6 +138,7 @@ export function useSession() {
     gatewayOrigin,
     allowDemo,
     view,
+    accessTab,
     setView,
     value,
     accept,

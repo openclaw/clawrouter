@@ -153,6 +153,8 @@ for (const replacement of ["same", "other"] as const) {
       await page.getByRole("button", { name: "Retry access" }).click();
       await expect(page.locator(".tenantSwitch strong")).toHaveText(state.email);
       await expect(page.locator(".statusBar")).toContainText("reporting unavailable");
+      await expect(page.getByRole("tab", { name: /^Upstream/ })).toHaveAttribute("aria-selected", "true");
+      await page.getByRole("tab", { name: /^Policies/ }).click();
       await expect(page.getByRole("textbox", { name: "tenant", exact: true })).not.toHaveValue("private-policy-draft");
       await page.getByRole("tab", { name: /^Upstream/ }).click();
       await page.getByRole("combobox", { name: "kind", exact: true }).selectOption(kind);
