@@ -337,7 +337,7 @@ test('By key compares retained keys; selecting and clearing one preserves the re
   await page.getByText('Custom interval and exact filters', {exact:true}).click();
   await page.getByLabel('model (exact)', {exact:true}).fill('unused-model');
   await page.getByRole('button', {name:'Apply refinement', exact:true}).click();
-  await expect(page.getByText('No calls in discovered locations for this range.', {exact:true})).toBeVisible();
+  await expect(page.getByText('No calls matched the selected filters in this range.', {exact:true})).toBeVisible();
   await expect(scope).toContainText('Key: Dashboard session');
   await clear.click();
   await expect(scope).toContainText('All keys');

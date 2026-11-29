@@ -49,7 +49,10 @@ export function PersonalUsageSummary({data,onOpen}:{data:PersonalUsageData;onOpe
       <div><dt>Model calls</dt><dd>{count(value.metrics.calls)}</dd><dd className="personalGlanceMeta">{count(value.metrics.generationCalls)} generation · {count(value.metrics.utilityCalls)} utility</dd><dd className="personalGlanceMeta">{count(value.metrics.errorCalls)} errors · {count(value.metrics.deniedCalls)} denied</dd></div>
       <div><dt>Input / output tokens</dt><dd>{value.metrics.inputReportedCalls?count(value.metrics.inputTokens):'Not reported'} / {value.metrics.outputReportedCalls?count(value.metrics.outputTokens):'Not reported'}</dd><dd className="personalGlanceMeta">{count(value.metrics.inputReportedCalls)} / {count(value.metrics.outputReportedCalls)} calls with each field</dd></div>
       <div><dt>Recorded accounting amount</dt><dd><Recorded value={value}/></dd></div>
-    </dl><p>{usageCaveats.accounting}</p>{value.metrics.calls===0?<p>No calls in discovered locations for this range{data.audience==='personal'?' for your current access':''}.</p>:null}</>:null}
+    </dl><p>{usageCaveats.accounting}</p>
+    {value.metrics.calls === 0 && <p>{data.audience === 'admin' && Object.keys(value.query.filters).length > 0
+      ? 'No calls matched the selected filters in this range.'
+      : <>No calls in discovered locations for this range{data.audience === 'personal' ? ' for your current access' : ''}.</>}</p>}</>:null}
   </section>;
 }
 function Controls({data,keys}:{data:PersonalUsageData;keys:readonly UsageKeyName[]}) {
