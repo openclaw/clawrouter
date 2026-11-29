@@ -1,3 +1,4 @@
+import { addFixtureSessionCatalog } from "./catalog-fixture";
 import { expect, test, type Page } from "@playwright/test";
 import { fixtureResponses } from "./fixtures/personal-usage";
 
@@ -20,6 +21,8 @@ async function openMixedCatalog(page: Page, allowed = true, executable = true) {
     ], manifestProxy: [{ provider: "mixed", endpoint: "speak", route: "/v1/proxy/mixed/speak", methods: ["POST"], models: [{ id: voice, capabilities: ["audio.speech"] }] }] },
     "/v1/session": { ...fixtureResponses["/v1/session"] as object, entitlements: { policies: [], providers: access } },
   };
+
+  addFixtureSessionCatalog(responses);
   await page.route("**/v1/**", async route => {
     const path = new URL(route.request().url()).pathname;
     expect(route.request().method()).toBe("GET");
@@ -44,11 +47,11 @@ test("an exact manifest-only match names the different chat target before launch
   await expect(page.locator(".inspector").getByText(voice, {exact:true})).toHaveCount(0);
   expect(await launch.evaluate(el => el.getBoundingClientRect().right <= innerWidth)).toBe(true);
   await launch.focus(); await page.keyboard.press("Enter");
-  await expect(page.getByRole("combobox", { name: "Model or route" })).toHaveValue("model:" + firstChat);
+  await expect(page.getByRole("combobox", { name: "Model or request" }).locator("option:checked")).toHaveText(firstChat);
   await expect(page.locator(".chatExchange")).toHaveCount(0);
   await page.getByRole("navigation", {name:"console"}).getByRole("button", {name:"Catalog",exact:true}).press("Enter");
   await search.fill(secondChat);
-  await expect(page.locator(".inspector").getByText(secondChat, {exact:true})).toBeVisible();
+  await expect(page.locator(".inspector .facts").getByText(secondChat, {exact:true})).toBeVisible();
   await expect(normal).toBeEnabled();
   await search.fill("mixed/embed"); await expect(normal).toBeDisabled();
   await search.fill("Other Studio"); await page.locator(".tableRow").press("Enter"); await search.fill(voice);
@@ -60,6 +63,10 @@ test("an exact manifest-only match names the different chat target before launch
 for (const blocked of ["denied", "not ready"]) test("the exact proxy-only match does not advertise a fallback when " + blocked, async ({page}) => {
   const search = await openMixedCatalog(page, blocked !== "denied", blocked !== "not ready");
   await search.fill(voice);
-  await expect(page.getByRole("button", {name:"Try in playground",exact:true})).toBeDisabled();
+  const play = page.getByRole("button", { name: "Try in playground", exact: true });
+  if (blocked === "denied") {
+    await expect(page.locator(".tableRow")).toHaveCount(0);
+    await expect(play).toHaveCount(0);
+  } else await expect(play).toBeDisabled();
   await expect(page.getByRole("button", {name:fallbackLabel,exact:true})).toHaveCount(0);
 });

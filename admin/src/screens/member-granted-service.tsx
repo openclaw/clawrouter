@@ -25,7 +25,7 @@ function healthNote(readiness?: ProviderReadiness) {
 export function MemberGrantedService({ service }: { service: ServiceItem }) {
   const access = service.access;
   const readiness = access?.readiness;
-  const callable = readiness?.executable;
+  const callable = !readiness?.executable ? readiness?.executable : service.offers?.some(target => !target.blocker);
   return <article className="dashboardService memberGrantedService" aria-label={service.name}>
     <span className="dashboardServiceMark" aria-hidden="true"><BrandMark brandIcon={service.brandIcon} fallback={kindIcon(service.kind)} /></span>
     <strong className="memberServiceName">{service.name}</strong>

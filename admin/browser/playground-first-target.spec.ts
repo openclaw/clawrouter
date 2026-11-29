@@ -1,3 +1,4 @@
+import { chooseFixtureOffer, personalFixtureCatalog } from "./catalog-fixture";
 import { expect, test, type Page } from "@playwright/test";
 import { fixtureResponses } from "./fixtures/personal-usage";
 import { demoCatalog } from "../src/demo-catalog";
@@ -34,7 +35,7 @@ async function fixture(page: Page) {
     if (path === "/v1/session") return route.fulfill({ json: session });
     if (path === "/v1/entitlements") {
       await state.hold;
-      return route.fulfill(state.fail ? { status: 503, json: { error: "Entitlements temporarily unavailable" } } : { json: { session, providers: state.members, policies: [] } });
+      return route.fulfill(state.fail ? { status: 503, json: { error: "Entitlements temporarily unavailable" } } : { json: { session, providers: state.members, policies: [], catalog: personalFixtureCatalog(session.email, state.members, routes) } });
     }
     return route.fulfill({ status: fixtureResponses[path] ? 200 : 404, json: fixtureResponses[path] ?? {} });
   });
@@ -103,7 +104,7 @@ for (const typed of [false, true]) {
 }
 
 for (const allowed of [true, false]) {
-  test(`an early edit can explicitly select the sole model before a late ${allowed ? "grant" : "denial"}`, async ({ page }) => {
+  test(`an early edit waits for a scoped offer before selecting a model after a late ${allowed ? "grant" : "denial"}`, async ({ page }) => {
     const { state, routes } = await fixture(page);
     routes.openaiCompatible = routes.openaiCompatible.filter(route => route.provider === "openai");
     routes.manifestProxy = [];
@@ -113,7 +114,7 @@ for (const allowed of [true, false]) {
     state.hold = entitlement.promise;
     await page.route("**/v1/routes", async route => { await inventory.promise; await route.fallback(); });
     const pending = page.waitForRequest("**/v1/routes");
-    const picker = page.getByRole("combobox", { name: "Model or route" });
+    const picker = page.getByRole("combobox", { name: "Model or request" });
     const message = page.getByRole("textbox", { name: "Message", exact: true });
     const heading = page.locator(".chatHeader strong");
     try {
@@ -122,28 +123,28 @@ for (const allowed of [true, false]) {
       await message.fill("Keep this draft");
       await message.press("Enter"); // No dispatch, and nothing queued to replay.
       inventory.resolve();
-      await expect(picker.getByRole("option", { name: "chat", exact: true })).toHaveCount(1);
+      await expect(picker).toBeDisabled();
       await expect(heading).toHaveText("Select a model");
-      await expect(picker.locator("option:checked")).toHaveText("Select a model or route");
       await expect(send(page)).toBeDisabled();
-
-      await picker.press("ArrowDown");
-      await expect(heading).toHaveText("openai/chat");
-      await expect(picker).toHaveValue("model:openai/chat");
-      await expect(picker).toBeFocused();
-      await expect(send(page)).toBeDisabled(); // Selecting a model doesn't grant access.
       entitlement.resolve();
       await expect(page.locator(".connectionMeta strong")).toHaveText("Connected");
       await expect(message).toHaveValue("Keep this draft");
-      if (allowed) await expect(send(page)).toBeEnabled();
-      else await expect(send(page)).toBeDisabled();
+      await expect(send(page)).toBeDisabled();
+      if (allowed) {
+        await chooseFixtureOffer(page, "openai", "chat completions", "openai/chat");
+        await expect(heading).toHaveText("openai/chat");
+        await expect(send(page)).toBeEnabled();
+      } else {
+        await expect(picker).toBeDisabled();
+        await expect(page.locator(".composerDock")).toContainText("not granted");
+      }
       await expect(page.getByRole("button", { name: "Inspect assistant response" })).toHaveCount(0);
       expect(state.unexpected).toEqual([]);
     } finally { inventory.resolve(); entitlement.resolve(); }
   });
 }
 
-test("an edited fallback model sends to its displayed endpoint when access is granted", async ({ page }) => {
+test("a draft started before its grant sends on the explicitly selected offered endpoint", async ({ page }) => {
   const { state, routes } = await fixture(page);
   routes.openaiCompatible = [{ provider: "studio", endpoints: ["/v1/responses", "/v1/chat/completions"], models: [
     { id: "studio/atlas", capabilities: ["llm.responses"], endpoints: ["/v1/responses"] },
@@ -157,17 +158,19 @@ test("an edited fallback model sends to its displayed endpoint when access is gr
     return route.fulfill({ json: { output_text: "Fixture reply" } });
   });
   await page.goto("/dashboard/playground");
-  const model = page.getByRole("combobox", { name: "Model or route" });
+  const model = page.getByRole("combobox", { name: "Model or request" });
   const endpoint = page.getByRole("combobox", { name: "Endpoint", exact: true });
   const message = page.getByRole("textbox", { name: "Message", exact: true });
   await expect(page.locator(".connectionMeta strong")).toHaveText("Connected");
-  await expect(model).toHaveValue("model:studio/atlas");
-  await expect(endpoint).toHaveValue("/v1/responses");
+  await expect(model).toBeDisabled();
+  await expect(endpoint).toHaveValue("");
   await message.fill("Describe the atlas.");
   await expect(send(page)).toBeDisabled();
 
   state.members = [access("studio", true, true)];
   await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+  await chooseFixtureOffer(page, "studio", "responses", "studio/atlas");
+  await expect(endpoint).toHaveValue("/v1/responses");
   await expect(send(page)).toBeEnabled();
   expect(sent).toEqual([]);
   await send(page).press("Enter");
@@ -177,8 +180,8 @@ test("an edited fallback model sends to its displayed endpoint when access is gr
   } });
   await expect(page.getByRole("button", { name: "Inspect assistant response" })).toContainText("Fixture reply");
 
-  await model.press("ArrowDown");
-  await expect(model).toHaveValue("model:studio/atlas-mini");
+  await chooseFixtureOffer(page, "studio", "chat completions", "studio/atlas-mini");
+  await expect(model.locator("option:checked")).toHaveText("studio/atlas-mini");
   await message.fill("Describe the mini.");
   await send(page).press("Enter");
   await expect.poll(() => sent.length).toBe(2);
@@ -193,7 +196,7 @@ test("service-only inventory initializes a model-bearing proxy preset using its 
   routes.manifestProxy = [{ provider: "cohere", endpoint: "embed", route: "/v1/proxy/cohere/embed", methods: ["POST"],
     requestFormat: "cohere.embed", models: [{ id: "cohere/embed-english", capabilities: ["llm.embeddings"] }] }];
   await page.goto("/dashboard/playground"); await expect(pick(page)).toHaveValue("cohere");
-  await expect(page.locator(".modelPicker option:checked")).toHaveText("embed-english");
+  await expect(page.getByRole("combobox", { name: "Model or request", exact: true }).locator("option:checked")).toHaveText("cohere/embed-english");
   expect(JSON.parse(await body(page).inputValue()).model).toBe("cohere/embed-english"); await expect(send(page)).toBeEnabled(); expect(state.unexpected).toEqual([]);
 });
 
@@ -225,13 +228,13 @@ test("the bundled Tavily routes open a model-free request when the member has no
   state.members = [access("tavily", true, true)];
   await page.goto("/dashboard/playground");
   await expect(pick(page)).toHaveValue("tavily");
-  const endpoint = await page.locator(".chatFacts dd").last().innerText();
+  const endpoint = await page.locator('.chatFacts dt:text-is("endpoint") + dd').innerText();
   const active = bundled.manifestProxy.find(route => route.route.replace("/v1/proxy/", "/v1/playground/proxy/") === endpoint);
   expect(active?.provider).toBe("tavily");
   await expect(page.locator(".chatHeader strong")).toHaveText("tavily / " + active!.endpoint);
-  const selected = page.locator(".modelPicker option:checked");
-  await expect(selected).toHaveAttribute("value", `service:${active!.provider}:${active!.endpoint}:${active!.route}`);
-  await expect(selected).toHaveText(active!.endpoint + " (route)");
+  const selected = page.getByRole("combobox", { name: "Model or request", exact: true }).locator("option:checked");
+  expect(JSON.parse((await selected.getAttribute("value"))!).slice(1, 7)).toEqual([active!.provider, active!.endpoint, null, "http", "playground", endpoint]);
+  await expect(selected).toHaveText("Custom JSON request");
   expect(JSON.parse(await body(page).inputValue())).not.toHaveProperty("model");
   await expect(send(page)).toBeEnabled();
   expect(state.unexpected).toEqual([]);

@@ -1,3 +1,4 @@
+import { addFixtureSessionCatalog } from "./catalog-fixture";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import type { AccessRole, AdminBootstrapResponse, ProviderReadiness, ProviderRow, UsageSnapshot } from "../src/ui-types";
@@ -55,7 +56,7 @@ for (const role of ["admin", "user"] as const) {
     const writes = await openCatalog(page, role);
     const search = page.getByRole("textbox", { name: "search catalog", exact: true });
     const play = page.getByRole("button", { name: "Try in playground", exact: true });
-    await expect(page.locator(".outcomeCallout")).toContainText("denied");
+    await expect(page.locator(".outcomeCallout")).toContainText("operation_denied");
     await expect(play).toBeDisabled();
 
     await search.fill("Gamma");
@@ -125,7 +126,7 @@ test("member recovers from a kind miss or a text miss without losing the other f
   await expect(all).toHaveAttribute("aria-pressed", "true");
   await expect(search).toHaveValue("Alpha");
   await expect(rows).toHaveText(["Alpha models"]);
-  await expect(page.locator(".catalogMeta span")).toHaveText("0 usable · 0 granted · 1 blocked");
+  await expect(page.locator(".catalogMeta span")).toHaveText("0 usable · 1 granted · 1 blocked");
   await expect(inspector).toContainText("Beta models");
   await expect(inspector).toContainText("outside current filters");
 
@@ -225,6 +226,7 @@ test("forced colors distinguish the Catalog selection from keyboard focus", asyn
 
 test("an edited provider budget stays with its service when Catalog filters change", async ({ page }) => {
   const writes = await openCatalog(page, "admin");
+  await page.getByRole("button", { name: "Configure providers", exact: true }).click();
   const search = page.getByRole("textbox", { name: "search catalog", exact: true });
   const budget = page.getByRole("textbox", { name: "monthly provider budget ($)", exact: true });
   await search.fill("Gamma");
@@ -280,14 +282,17 @@ async function openCatalog(page: Page, role: AccessRole) {
     "/v1/session": {
       authenticated: true, auth: "cloudflare_access", role, email: "operator@example.com", tenantId: "default",
       entitlements: { providers: readiness.map((item) => ({
-        provider: item.id, displayName: item.displayName, serviceKind: item.serviceKind, allowed: item.id !== "alpha-model",
-        policies: item.id === "alpha-model" ? [] : [item.id === "gamma-search" ? "search_policy" : "model_policy"], readiness: item,
+        provider: item.id, displayName: item.displayName, serviceKind: item.serviceKind, allowed: true,
+        policies: [item.id === "gamma-search" ? "search_policy" : "model_policy"], readiness: item,
       })) },
     },
     "/v1/session/credentials": { credentials: [] },
     "/v1/session/usage": { policies: [], usage },
     "/v1/admin/bootstrap": bootstrap,
   };
+  const catalog = addFixtureSessionCatalog(responses);
+  const alpha = catalog.providers.find(provider => provider.id === "alpha-model")!;
+  alpha.offers = alpha.offers.map(offer => ({ ...offer, eligible: false, affordability: "exact-blocked", reasonCode: "operation_denied" }));
   await page.route("**/v1/**", async (route) => {
     if (route.request().method() !== "GET") {
       writes.push(`${route.request().method()} ${new URL(route.request().url()).pathname}`);

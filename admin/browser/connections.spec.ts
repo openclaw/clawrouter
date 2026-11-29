@@ -154,6 +154,8 @@ for (const phase of ["pending", "rejected"] as const) {
     if (phase === "rejected") { await reject(); await expect(budget).toBeEnabled(); }
     replace();
     await expect(page.locator(".tenantSwitch strong")).toHaveText("another@example.test");
+    await page.getByRole("button", { name: "Configure providers", exact: true }).click();
+    await page.locator(".tableRow").filter({ hasText: "test-a" }).click();
     await expect(budget).toHaveValue("1");
     if (phase === "pending") {
       const settled = page.waitForResponse("**/v1/admin/connections/test-a");
@@ -194,6 +196,8 @@ async function openCatalog(page: Page) {
   });
   await page.goto("/dashboard/catalog");
   await expect(page.locator(".connectionMeta strong")).toHaveText("Connected");
+  await page.getByRole("button", { name: "Configure providers", exact: true }).click();
+  await page.locator(".tableRow").filter({ hasText: "test-a" }).click();
   await expect(page.getByLabel("monthly provider budget ($)")).toHaveValue("1");
   return pending;
 }

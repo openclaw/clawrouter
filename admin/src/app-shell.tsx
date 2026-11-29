@@ -13,7 +13,7 @@ import { UsageScreen } from "./screens/users-usage";
 import { UsersScreen } from "./screens/users";
 import { CompleteUsageScreen } from "./screens/complete-usage";
 import { applyTheme, readTheme } from "./theme";
-import { applyCatalogPlaygroundPreset, formatTimestamp } from "./ui-helpers";
+import { formatTimestamp } from "./ui-helpers";
 import { useConsole } from "./console-controller-context";
 import { consoleStatusPresentation } from "./status-display";
 import type { AccessPolicy, AccessTab } from "./ui-types";
@@ -69,7 +69,7 @@ export function AppShell() {
   const { items: users, selected: selectedUser, setSelectedEmail: setSelectedUserEmail, form: accessForm, setForm: setAccessForm, error: userError, save: saveUser, startNew: startNewUser } = userState;
   const openAccessTab = (resource: AccessTab) => navigateTo("policies", { resource });
   const { adminOverview, tenantSummaries, rows: usageRows, snapshot: usageSnapshot, loaded: usageLoaded } = usage;
-  const { form: playground, setForm: setPlayground, turns: playgroundTurns, selectedTurnId: selectedPlaygroundTurnId, setSelectedTurnId: setSelectedPlaygroundTurnId, requestMode, setRequestMode, error: playgroundError, selectedModel, selectedServiceRoute, running: playgroundRunning, run: runPlayground, resetConversation } = playgroundDomain;
+  const { form: playground, setForm: setPlayground, turns: playgroundTurns, selectedTurnId: selectedPlaygroundTurnId, setSelectedTurnId: setSelectedPlaygroundTurnId, requestMode, setRequestMode, error: playgroundError, selectedServiceRoute, running: playgroundRunning, run: runPlayground, resetConversation } = playgroundDomain;
   const retentionLabel = session.contentRetention ? session.contentRetention.enabled ? `${session.contentRetention.retentionDays}d` : "off" : "pending";
   function openPolicy(policy: AccessPolicy) {
     if (!editPolicy(policy)) return;
@@ -170,7 +170,10 @@ export function AppShell() {
             grantsError={shell.refreshError}
             onOpenGrant={(grant) => { editUpstreamGrant(grant); openAccessTab("upstream"); }}
             services={services}
-            hasEntitlements={catalog.entitlements !== null}
+            catalogNotice={catalog.catalogNotice}
+            inventory={catalog.inventory}
+            catalogAvailable={catalog.catalogAvailable}
+            entitlementsAvailable={catalog.entitlementsAvailable}
             gatewayReadiness={catalog.gatewayReadiness}
             policies={keys}
             credentials={credentials}
@@ -205,7 +208,11 @@ export function AppShell() {
         {view === "catalog" ? (
           <CatalogScreen
             services={filteredServices}
-            allServices={services}
+            allServices={catalog.displayedServices}
+            targets={catalog.targets}
+            notice={catalog.catalogNotice}
+            inventoryMode={catalog.inventoryMode}
+            setInventoryMode={catalog.setInventoryMode}
             selected={selectedService}
             explicitlySelected={selectedService?.id === catalog.selectedServiceId}
             models={models}
@@ -225,8 +232,8 @@ export function AppShell() {
             onSelect={(service) => setSelectedServiceId(service.id)}
             onSetConnection={setProviderConnection}
             onSetProviderBudget={setProviderBudget}
-            onPlay={(preset) => {
-              setPlayground((current) => applyCatalogPlaygroundPreset(current, preset, selectedServiceRoute));
+            onPlay={(offer) => {
+              playgroundDomain.selectTarget(offer);
               navigateTo("playground");
             }}
             onAdd={(service) => {
@@ -243,9 +250,13 @@ export function AppShell() {
           <PlaygroundScreen
             form={playground}
             setForm={setPlayground}
-            models={models}
-            selected={selectedModel}
-            serviceRoutes={serviceRoutes}
+            targets={catalog.targets}
+            selection={playgroundDomain.selection}
+            onSelect={playgroundDomain.selectTarget}
+            assess={playgroundDomain.assess}
+            advisory={playgroundDomain.advisory}
+            catalogNotice={catalog.catalogNotice}
+            blocker={playgroundDomain.blocker}
             selectedServiceRoute={selectedServiceRoute}
             accessByProvider={accessByProvider}
             readinessByProvider={providerReadiness}
@@ -344,7 +355,7 @@ export function AppShell() {
             selected={selectedUser}
             policies={keys}
             bindings={bindings}
-            services={services}
+            services={catalog.inventory}
             form={accessForm}
             setForm={setAccessForm}
             error={userError}
@@ -361,7 +372,7 @@ export function AppShell() {
 
         {view === "subscriptions" && session.role === "admin" ? <SubscriptionsScreen data={subscriptions} policies={keys} grants={upstreamGrants} providers={providers} refreshQuota={refreshUpstreamGrantQuota} busy={upstream.busy} actionError={upstream.error} /> : null}
 
-        {view === "usage" && session.role === "admin" ? <><div className="personalActions"><button type="button" className="buttonSecondary" onClick={() => navigateTo("my-usage")}>My usage</button></div><CompleteUsageScreen data={adminUsage}/><details><summary>Authoritative allowances and legacy diagnostics</summary><UsageScreen request={request} keys={keys} credentials={credentials} services={services} overview={adminOverview} tenants={tenantSummaries} usageRows={usageRows} usage={usageSnapshot} usageLoaded={usageLoaded} usageStale={usage.stale} usageError={usage.error} usageUpdatedAt={usage.updatedAt} /></details></> : null}
+        {view === "usage" && session.role === "admin" ? <><div className="personalActions"><button type="button" className="buttonSecondary" onClick={() => navigateTo("my-usage")}>My usage</button></div><CompleteUsageScreen data={adminUsage}/><details><summary>Authoritative allowances and legacy diagnostics</summary><UsageScreen request={request} keys={keys} credentials={credentials} services={catalog.inventory} overview={adminOverview} tenants={tenantSummaries} usageRows={usageRows} usage={usageSnapshot} usageLoaded={usageLoaded} usageStale={usage.stale} usageError={usage.error} usageUpdatedAt={usage.updatedAt} /></details></> : null}
       </main>
     </div>
   </div>;

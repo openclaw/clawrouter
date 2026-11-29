@@ -240,6 +240,8 @@ for (const draft of ["selected policy", "New policy"] as const) {
       await page.getByRole("tab", { name: new RegExp(`^${resource}`) }).click();
       await expect(page.getByRole("tab", { name: new RegExp(`^${resource}`) })).toHaveAttribute("aria-selected", "true");
       await page.getByRole("button", { name: "Catalog", exact: true }).click();
+      const configure = page.getByRole("button", { name: "Configure providers", exact: true });
+      if (await configure.count()) await configure.click();
       await row(page, "Test provider").click();
       const add = page.getByRole("button", { name: "Add to selected policy", exact: true });
       await add.focus();

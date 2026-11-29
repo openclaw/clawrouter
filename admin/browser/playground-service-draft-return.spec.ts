@@ -1,3 +1,4 @@
+import { chooseFixtureOffer } from "./catalog-fixture";
 import { expect, test, type Page } from "@playwright/test";
 
 const provider = (page: Page) => page.getByRole("combobox", { name: "Provider", exact: true });
@@ -11,7 +12,7 @@ for (const corrected of [false, true]) {
     await page.goto("/dashboard/playground?demo=user");
     const message = page.getByRole("textbox", { name: "Message", exact: true });
     await message.fill("Model draft");
-    await provider(page).selectOption("tavily");
+    await chooseFixtureOffer(page, "tavily", "extract · JSON");
     // Complete one synthetic turn, then start a different, unsent request.
     await body(page).fill('{"urls":["https://example.com/first-guide"]}');
     await body(page).press("Enter");
@@ -21,11 +22,13 @@ for (const corrected of [false, true]) {
     await expect(body(page)).toHaveAccessibleDescription(/Not sent/);
     if (corrected) await body(page).fill(draft);
 
-    await provider(page).selectOption("openai");
+    await chooseFixtureOffer(page, "openai", "responses", "openai/gpt-6-astra");
     await expect(message).toHaveValue("Model draft");
     await message.press("Tab");
     await expect(provider(page)).toBeFocused();
     await provider(page).press("t"); // Native select type-ahead: Tavily.
+    await page.getByRole("combobox", { name: "Operation", exact: true }).selectOption({ label: "extract · JSON" });
+    await page.getByRole("combobox", { name: "Model or request", exact: true }).selectOption({ label: "Custom JSON request" });
     await expect(page.locator(".chatHeader strong")).toHaveText("tavily / extract");
     await expect(body(page)).toHaveValue(corrected ? draft : invalid);
     await expect(exchanges(page)).toHaveCount(1);
@@ -48,19 +51,19 @@ test("return to an edited Catalog route; a different service gets its own preset
   await page.getByRole("button", { name: "Try in playground" }).press("Enter");
   const search = '{ "query": "Field guide", "max_results": 7 }';
   await body(page).fill(search);
-  await provider(page).selectOption("openai");
-  await provider(page).selectOption("tavily");
+  await chooseFixtureOffer(page, "openai", "responses", "openai/gpt-6-astra");
+  await chooseFixtureOffer(page, "tavily", "search · JSON");
   await expect(page.locator(".chatHeader strong")).toHaveText("tavily / search");
   await expect(body(page)).toHaveValue(search);
 
-  const picker = page.getByRole("combobox", { name: "Model or route" });
-  await picker.selectOption({ label: "extract" });
+  await chooseFixtureOffer(page, "tavily", "extract · JSON");
   expect(JSON.parse(await body(page).inputValue())).toEqual({ urls: ["https://example.com"] });
   await body(page).fill(draft);
-  await provider(page).selectOption("openai");
-  await provider(page).selectOption("firecrawl");
+  await chooseFixtureOffer(page, "openai", "responses", "openai/gpt-6-astra");
+  await expect(provider(page).getByRole("option", { name: "Firecrawl" })).toHaveCount(0);
+  await chooseFixtureOffer(page, "tavily", "search · JSON");
   await expect(body(page)).not.toHaveValue(draft);
-  await expect(page.getByRole("button", { name: "Send", exact: true })).toBeDisabled();
+  expect(JSON.parse(await body(page).inputValue())).toEqual({ query: "OpenClaw", max_results: 1 });
   await expect(exchanges(page)).toHaveCount(0);
 });
 

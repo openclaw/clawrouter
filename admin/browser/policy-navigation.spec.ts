@@ -1,3 +1,4 @@
+import { personalFixtureCatalog } from "./catalog-fixture";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page, type Route } from "@playwright/test";
 import type { AccessPolicy, AccessRole, AdminBootstrapResponse, ProviderReadiness, UsageSnapshot } from "../src/ui-types";
@@ -7,7 +8,7 @@ for (const surface of ["Catalog", "Users"] as const) {
     const state = await open(page);
     await tenant(page).fill("keep-a");
     await page.getByRole("tab", { name: /^Bindings/ }).click();
-    await page.getByRole("button", { name: surface, exact: true }).click();
+    await openSurface(page, surface);
     page.once("dialog", (dialog) => dialog.dismiss());
     await policyLink(page, "policy_b").click();
     await expect(page.getByRole("heading", { name: surface, exact: true })).toBeVisible();
@@ -19,7 +20,7 @@ for (const surface of ["Catalog", "Users"] as const) {
     await expect(policyId(page)).toHaveValue("policy_a");
     await expect(tenant(page)).toHaveValue("keep-a");
     await page.getByRole("tab", { name: /^Bindings/ }).click();
-    await page.getByRole("button", { name: surface, exact: true }).click();
+    await openSurface(page, surface);
     page.once("dialog", (dialog) => dialog.accept());
     await policyLink(page, "policy_b").focus();
     await page.keyboard.press("Enter");
@@ -32,7 +33,7 @@ for (const surface of ["Catalog", "Users"] as const) {
     await expect(tenant(page)).toHaveValue("default");
 
     await tenant(page).fill("keep-b");
-    await page.getByRole("button", { name: surface, exact: true }).click();
+    await openSurface(page, surface);
     let prompts = 0;
     page.on("dialog", async (dialog) => { prompts += 1; await dialog.dismiss(); });
     await policyLink(page, "policy_b").focus();
@@ -50,7 +51,7 @@ for (const surface of ["Catalog", "Users"] as const) {
     await page.getByRole("button", { name: "Save policy", exact: true }).click();
     await expect.poll(() => state.writes.length).toBe(1);
     expect(state.writes[0].request().postDataJSON()).toMatchObject({ policyId: "policy_a", tenantId: "submitted-a" });
-    await page.getByRole("button", { name: surface, exact: true }).click();
+    await openSurface(page, surface);
     page.once("dialog", (dialog) => dialog.accept());
     await policyLink(page, "policy_b").click();
     await expect(policyId(page)).toHaveValue("policy_b");
@@ -90,7 +91,7 @@ test("a binding to an unavailable policy shows its own target and cannot save an
 
 test("missing policy references and effective services are static while loaded policies remain keyboard actions", async ({ page }) => {
   const state = await open(page);
-  await page.getByRole("button", { name: "Catalog", exact: true }).click();
+  await openSurface(page, "Catalog");
   const missing = page.locator(".miniListItem").filter({ hasText: "missing_policy" });
   await expect(missing).toHaveCount(1);
   expect(await missing.evaluate((element) => (element as HTMLElement).tabIndex)).toBe(-1);
@@ -113,6 +114,31 @@ test("missing policy references and effective services are static while loaded p
   await expect(page.getByRole("button", { name: "Save user", exact: true })).toBeFocused();
   expect(state.writes).toEqual([]);
 });
+
+for (const theme of ["light", "dark"] as const) {
+  test(`selected Catalog row keeps its ${theme} colors when hovered while a different action has keyboard focus`, async ({ page }) => {
+    await open(page);
+    await openSurface(page, "Catalog");
+    if (theme === "dark") await page.getByRole("switch", { name: "Dark mode", checked: false }).click();
+    const row = page.locator(".tableRow.selected").filter({ hasText: "Test provider" });
+    await page.getByRole("textbox", { name: "search catalog" }).hover();
+    const selected = await row.evaluate(element => {
+      const style = getComputedStyle(element);
+      return { background: style.backgroundColor, accent: style.borderLeftColor };
+    });
+    await policyLink(page, "policy_b").focus();
+    await page.keyboard.press("Tab");
+    const action = page.getByRole("button", { name: "Disable connection", exact: true });
+    await expect(action).toBeFocused();
+    await row.hover();
+    expect(await row.evaluate(element => element.matches(":hover"))).toBe(true);
+    await expect(action).toBeFocused();
+    await expect(row).toHaveCSS("background-color", selected.background);
+    await expect(row).toHaveCSS("border-left-color", selected.accent);
+    const audit = await new AxeBuilder({ page }).include(".tableRow.selected").withRules(["color-contrast"]).analyze();
+    expect(audit.violations).toEqual([]);
+  });
+}
 
 test("member Catalog policy references remain informational without editor access", async ({ page }) => {
   const state = await open(page, "user");
@@ -137,6 +163,14 @@ test("demo Catalog opens its selected policy without discarding its dirty draft"
   await expect(policyId(page)).toHaveValue("maintainer_models");
   await expect(tenant(page)).toHaveValue("demo-draft");
 });
+
+async function openSurface(page: Page, surface: "Catalog" | "Users") {
+  await page.getByRole("button", { name: surface, exact: true }).click();
+  if (surface === "Catalog") {
+    const configure = page.getByRole("button", { name: "Configure providers", exact: true });
+    if (await configure.count()) await configure.click();
+  }
+}
 
 function tenant(page: Page) { return page.getByRole("textbox", { name: "tenant", exact: true }); }
 function policyId(page: Page) { return page.getByRole("textbox", { name: "policy id", exact: true }); }
@@ -176,7 +210,7 @@ async function open(page: Page, role: AccessRole = "admin") {
     if (path === "/v1/admin/bootstrap") state.bootstrapReads += 1;
     const responses: Record<string, unknown> = {
       "/v1/providers": { providers: [provider] }, "/v1/routes": { openaiCompatible: [], manifestProxy: [] },
-      "/v1/session": { authenticated: true, auth: "cloudflare_access", role, email: "operator@example.com", tenantId: "default", entitlements: { providers: [{ provider: provider.id, displayName: provider.display_name, serviceKind: provider.service_kind, allowed: true, policies: ["policy_a", "policy_b", "missing_policy"], readiness }] } },
+      "/v1/session": { authenticated: true, auth: "cloudflare_access", role, email: "operator@example.com", tenantId: "default", entitlements: { catalog: personalFixtureCatalog("operator@example.com", [], { openaiCompatible: [], manifestProxy: [] }), providers: [{ provider: provider.id, displayName: provider.display_name, serviceKind: provider.service_kind, allowed: true, policies: ["policy_a", "policy_b", "missing_policy"], readiness }] } },
       "/v1/session/credentials": { credentials: [] }, "/v1/session/usage": { policies: [], usage }, "/v1/admin/bootstrap": bootstrap,
       "/v1/admin/usage": { policies: state.policies.map((policy) => ({ ...policy, kid: policy.policyId, tenantId: "default", budget: { configured: false, ledger: "ready", limitMicros: null, spentMicros: 0, remainingMicros: null } })), usage },
     };
@@ -185,6 +219,10 @@ async function open(page: Page, role: AccessRole = "admin") {
   await page.goto(role === "admin" ? "/dashboard/access" : "/dashboard/catalog");
   await expect(page.locator(".connectionMeta strong")).toHaveText("Connected");
   if (role === "admin") await expect(policyId(page)).toHaveValue("policy_a");
-  else await expect(page.locator(".tableRow .entityTitle")).toHaveText(["Test provider"]);
+  else {
+    // The signed grant report includes this unconfigured service; its personal catalog has no operation.
+    await page.getByRole("textbox", { name: "search catalog" }).fill(provider.display_name);
+    await expect(page.locator(".tableRow .entityTitle")).toHaveText(["Test provider"]);
+  }
   return state;
 }

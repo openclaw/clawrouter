@@ -1,8 +1,12 @@
 import snapshot from "../../worker/generated/provider-snapshot.json" with { type: "json" };
 import { createRouteCatalog, type CatalogProvider } from "../../shared/route-catalog";
-import type { ProviderRow, RouteCatalog } from "./ui-types";
+import type { ClientCatalogModel, ProviderRow, RouteCatalog } from "./ui-types";
 
-const catalogSnapshot = snapshot as unknown as { providers: Array<CatalogProvider & ProviderRow & { auth: NonNullable<ProviderRow["auth"]> }> };
+const catalogSnapshot = snapshot as unknown as { providers: Array<Omit<CatalogProvider, "models"> & ProviderRow & { auth: NonNullable<ProviderRow["auth"]>; models: ClientCatalogModel[] }> };
+
+export function demoModel(providerId: string, modelId: string) {
+  return catalogSnapshot.providers.find((provider) => provider.id === providerId)?.models.find((model) => model.id === modelId);
+}
 
 export function demoCatalog(): { providers: ProviderRow[]; routes: RouteCatalog } {
   const providers: ProviderRow[] = catalogSnapshot.providers.map((provider) => ({

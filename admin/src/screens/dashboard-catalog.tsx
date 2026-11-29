@@ -1,3 +1,5 @@
+import { OfferPicker } from "../offer-picker";
+import { resolveCatalogTarget, targetBlocker, type CatalogTarget } from "../catalog-offers";
 import { GrantPoolIncidents } from "../grant-health";
 import { ConsoleRetryButton } from "../console-retry-button";
 import { MemberGrantedService } from "./member-granted-service";
@@ -21,7 +23,6 @@ import {
 import {
   grantNamesForService,
   kindLabel,
-  playgroundBlockedForService,
   policyCoversProvider,
   policyUsageFallback,
   readinessLabel,
@@ -43,7 +44,7 @@ import { formatConfiguredLimit, presentAccountedSpend, presentAllowanceWindows, 
 import { dollarInputFromMicros, parsePolicyBudget } from "../request-price-input";
 import { ProviderUsageChart, TrafficAreaChart, UsageFreshness } from "../analytics-charts";
 import {
-  catalogPlaygroundTarget,
+  catalogLaunchOffer, catalogPlaygroundTarget,
   type CatalogModel,
   effectiveProviderCount,
   formatCount,
@@ -63,7 +64,6 @@ import type {
   ProviderConnection,
   ProviderReadiness,
   ProxyCredential,
-  PlaygroundForm,
   RouteCatalog,
   ServiceItem,
   SessionResponse,
@@ -85,7 +85,7 @@ export function UserAvatar({ email }: { email?: string | null }) {
   );
 }
 
-export function DashboardScreen({ personalUsageSummary, grants, grantsReady, grantsError, onOpenGrant, session, services, hasEntitlements, gatewayReadiness, policies, credentials, users, tenants, overview, usageRows, usage, usageLoaded, usageStale, usageError, usageUpdatedAt, myCredentials, myPolicyLimits, myPolicyIds, myKeyFeedback, myKeyScope, myKeysBusy, onMyKeyDraftChange, onIssueMyKey, onRevokeMyKey, onRenameMyKey, onOpenCatalog, onOpenPlayground, onOpenUsage, onOpenAccess }: {
+export function DashboardScreen({ personalUsageSummary, grants, grantsReady, grantsError, onOpenGrant, session, services, catalogNotice, inventory, catalogAvailable, entitlementsAvailable, gatewayReadiness, policies, credentials, users, tenants, overview, usageRows, usage, usageLoaded, usageStale, usageError, usageUpdatedAt, myCredentials, myPolicyLimits, myPolicyIds, myKeyFeedback, myKeyScope, myKeysBusy, onMyKeyDraftChange, onIssueMyKey, onRevokeMyKey, onRenameMyKey, onOpenCatalog, onOpenPlayground, onOpenUsage, onOpenAccess }: {
   personalUsageSummary?: React.ReactNode;
   grants: UpstreamGrant[];
   grantsReady: boolean;
@@ -93,7 +93,10 @@ export function DashboardScreen({ personalUsageSummary, grants, grantsReady, gra
   onOpenGrant: (grant: UpstreamGrant) => void;
   session: SessionResponse;
   services: ServiceItem[];
-  hasEntitlements: boolean;
+  catalogNotice: string;
+  inventory: ServiceItem[];
+  catalogAvailable: boolean;
+  entitlementsAvailable: boolean;
   gatewayReadiness: Readonly<Record<string, ProviderReadiness>>;
   policies: AccessPolicy[];
   credentials: ProxyCredential[];
@@ -123,16 +126,29 @@ export function DashboardScreen({ personalUsageSummary, grants, grantsReady, gra
 }) {
   const isAdmin = session.role === "admin";
   // Admin bootstrap can replace catalog readiness, but not this identity's eligible routes.
-  const serviceAccess = services.map((service) => ({ service, outcome: serviceOutcome({ ...service, readiness: service.access?.readiness }) }));
+  // The authenticated grant report also includes unavailable services that
+  // the Worker omits from the configured operation catalog.
+  const reportRows = isAdmin ? services : [
+    ...inventory.map(item => {
+      const personal = services.find(service => service.provider === item.provider);
+      return { ...item, access: item.access ?? personal?.access, offers: catalogAvailable ? personal?.offers ?? [] : undefined };
+    }),
+    ...services.filter(service => !inventory.some(item => item.provider === service.provider)),
+  ];
+  const serviceAccess = reportRows.map((service) => ({ service, outcome: serviceOutcome({ ...service, readiness: service.access?.readiness }) }));
   const grantedServices = serviceAccess.filter(({ service }) => service.access?.allowed);
   const visibleServices = isAdmin ? serviceAccess : grantedServices;
   const usableCount = grantedServices.filter(({ outcome }) => outcome.playable).length;
-  const accessIncomplete = (!isAdmin && !hasEntitlements) || services.some((service) => !service.access);
-  const unknownAccess = accessIncomplete && grantedServices.length === 0;
-  const executableCount = services.filter((service) => gatewayReadiness[service.provider]?.executable).length;
-  const blockedCount = services.filter((service) => gatewayReadiness[service.provider]?.executable === false).length;
+  const accessAvailable = isAdmin ? catalogAvailable : entitlementsAvailable;
+  const missingGrant = reportRows.some(service => !service.access);
+  const knownEmpty = catalogAvailable && services.length === 0 && reportRows.every(service => !service.access);
+  const accessIncomplete = !accessAvailable || (missingGrant && !knownEmpty);
+  const unknownAccess = !accessAvailable || (grantedServices.length === 0
+    && (accessIncomplete || (!catalogAvailable && inventory.length > 0)));
+  const executableCount = inventory.filter((service) => gatewayReadiness[service.provider]?.executable).length;
+  const blockedCount = inventory.filter((service) => gatewayReadiness[service.provider]?.executable === false).length;
   const catalogReadinessKnown = executableCount + blockedCount > 0;
-  const unknownReadinessCount = services.length - executableCount - blockedCount;
+  const unknownReadinessCount = inventory.length - executableCount - blockedCount;
   const scopeNote = accessIncomplete ? " · partial" : "";
   const accessMeta = isAdmin ? `${services.length} in catalog` : unknownAccess ? "Access unknown" : `${usableCount} of ${grantedServices.length} usable${scopeNote}`;
   const rows = (usageRows.length ? usageRows : isAdmin ? policies.map(policyUsageFallback) : []).filter((row) => row.enabled);
@@ -162,7 +178,7 @@ export function DashboardScreen({ personalUsageSummary, grants, grantsReady, gra
       {isAdmin ? <>
       <UsageFreshness loaded={usageLoaded} stale={usageStale} error={usageError} updatedAt={usageUpdatedAt} />
       <section className="dashboardStats" aria-label="access overview">
-        <DashboardStat label="Catalog readiness" value={catalogReadinessKnown ? `${executableCount}/${services.length}` : "—"} note={!catalogReadinessKnown ? "Readiness unavailable" : unknownReadinessCount ? `Executable services · ${unknownReadinessCount} unknown` : "Executable services in the catalog"} />
+        <DashboardStat label="Catalog readiness" value={catalogReadinessKnown ? `${executableCount}/${inventory.length}` : "—"} note={!catalogReadinessKnown ? "Readiness unavailable" : unknownReadinessCount ? `Executable services · ${unknownReadinessCount} unknown` : "Executable services in the catalog"} />
         <DashboardStat label="requests" value={usageLoaded ? formatCount(usage.summary.requestCount) : "—"} note={usageLoaded ? `${formatCount(usage.summary.totalTokens)} tokens in 30 days` : "Usage unavailable"} />
         <DashboardStat label="success rate" value={successRate === null ? "—" : `${successRate}%`} note={!usageLoaded ? "Usage unavailable" : successRate === null ? "No requests in this period" : `${formatCount(usage.summary.successCount)} successful`} />
         <DashboardStat label="active policies" value={String(overview?.policiesActive ?? activePolicies)} note={`${overview?.tenantsTotal ?? tenants.length} tenants`} />
@@ -185,8 +201,9 @@ export function DashboardScreen({ personalUsageSummary, grants, grantsReady, gra
       <div className="dashboardGrid">
         <MyKeysCard policies={myPolicyLimits ?? session.entitlements?.policies} key={myKeyScope} credentials={myCredentials} policyIds={myPolicyIds} feedback={myKeyFeedback} onDraftChange={onMyKeyDraftChange} busy={myKeysBusy} onIssue={onIssueMyKey} onRevoke={onRevokeMyKey} onRename={onRenameMyKey} />
         <section className="dashboardPanel servicePanel">
+          {!catalogAvailable && <InlineNote>{catalogNotice}</InlineNote>}
           <DashboardPanelHeader eyebrow={isAdmin ? "Gateway catalog" : "Your access"} title={isAdmin ? "Service access" : "Granted services"} meta={accessMeta} action="View catalog" returnFocus={isAdmin ? undefined : "granted-catalog"} onAction={onOpenCatalog} />
-          {isAdmin && services.length > 0 ? <dl className="dashboardAccessSummary">
+          {isAdmin && inventory.length > 0 ? <dl className="dashboardAccessSummary">
             <div><dt>Catalog readiness</dt><dd>{catalogReadinessKnown ? `${executableCount} executable` : "Unknown"}</dd></div>
             <div><dt>Your policy access</dt><dd>{unknownAccess ? "Unknown" : <><strong>{usableCount} usable</strong> <small>of {grantedServices.length} granted{scopeNote}</small></>}</dd></div>
           </dl> : null}
@@ -200,8 +217,8 @@ export function DashboardScreen({ personalUsageSummary, grants, grantsReady, gra
             ) : <MemberGrantedService key={service.id} service={service} />)}
             {!visibleServices.length ? <div className="dashboardEmpty">
               <CircleSlash2 aria-hidden="true" />
-              <strong>{unknownAccess ? "Service access unavailable" : !services.length ? "No services in the catalog" : "No services assigned"}</strong>
-              {!isAdmin && !unknownAccess ? <p>{services.length ? "Ask an administrator to bind a service policy to your identity or group." : "Check with your administrator if you expected a service here."}</p> : null}
+              <strong>{unknownAccess ? "Service access unavailable" : !inventory.length && !services.length ? "No services in the catalog" : "No services assigned"}</strong>
+              {!isAdmin && !unknownAccess ? <p>{inventory.length ? "Ask an administrator to bind a service policy to your identity or group." : "Check with your administrator if you expected a service here."}</p> : null}
             </div> : null}
           </div>
           {visibleServices.length > (isAdmin ? 10 : 8) ? <button className="dashboardTextAction" type="button" data-return-focus={isAdmin ? undefined : "more-granted-services"} onClick={onOpenCatalog}>Show {visibleServices.length - (isAdmin ? 10 : 8)} more services <ChevronRight aria-hidden="true" /></button> : null}
@@ -334,7 +351,7 @@ export function DashboardStat({ label, value, note }: { label: string; value: st
   return <div><span>{label}</span><strong>{value}</strong><small>{note}</small></div>;
 }
 
-export function CatalogScreen({ services, allServices, selected, explicitlySelected, models, serviceRoutes, policies, connections, pendingProviderIds, budgetAttempts, discardBudgetAttempt, query, setQuery, kind, setKind, kinds, canAdminister, onOpenPolicy, onSelect, onSetConnection, onSetProviderBudget, onPlay, onAdd }: {
+export function CatalogScreen({ services, allServices, targets, notice, inventoryMode, setInventoryMode, selected, explicitlySelected, models, serviceRoutes, policies, connections, pendingProviderIds, budgetAttempts, discardBudgetAttempt, query, setQuery, kind, setKind, kinds, canAdminister, onOpenPolicy, onSelect, onSetConnection, onSetProviderBudget, onPlay, onAdd }: {
   services: ServiceItem[];
   allServices: ServiceItem[];
   selected?: ServiceItem;
@@ -356,9 +373,14 @@ export function CatalogScreen({ services, allServices, selected, explicitlySelec
   onSelect: (service: ServiceItem) => void;
   onSetConnection: (providerId: string, enabled: boolean) => void;
   onSetProviderBudget: SaveProviderBudget;
-  onPlay: (preset: Partial<PlaygroundForm>) => void;
+  targets: CatalogTarget[];
+  notice: string;
+  inventoryMode: boolean;
+  setInventoryMode: (mode: boolean) => void;
+  onPlay: (offer: CatalogTarget) => void;
   onAdd: (service: ServiceItem) => void;
 }) {
+  const [pick, setPick] = useState<{ provider: string; query: string; offer: CatalogTarget | null } | null>(null);
   const activePolicies = policies.filter((policy) => policy.enabled);
   const searchInput = React.useRef<HTMLInputElement>(null);
   const allKindsButton = React.useRef<HTMLButtonElement>(null);
@@ -369,9 +391,10 @@ export function CatalogScreen({ services, allServices, selected, explicitlySelec
   const connectionByProvider = new Map(connections.map((connection) => [connection.providerId, connection]));
   const kindCounts = new Map(kinds.map((item) => [item, item === "all" ? queryMatchedServices.length : queryMatchedServices.filter((service) => service.kind === item).length]));
   const servicePolicies = (service: ServiceItem) => activePolicies.filter((policy) => policyCoversProvider(policy, service.provider));
-  const outcomes = services.map((service) => serviceOutcome(service));
+  const personalMatches = services.filter(service => !service.publicListing);
+  const outcomes = personalMatches.map((service) => serviceOutcome(service));
   const usableCount = outcomes.filter((outcome) => outcome.playable).length;
-  const grantedCount = services.filter((service) => service.access?.allowed).length;
+  const grantedCount = personalMatches.filter((service) => service.access?.allowed).length;
   const noMatches = allServices.length > 0 && services.length === 0;
   const selectedOutsideFilters = selected && !services.some((service) => service.id === selected.id);
   const blockedCount = outcomes.filter((outcome) => outcome.blocked).length;
@@ -380,11 +403,13 @@ export function CatalogScreen({ services, allServices, selected, explicitlySelec
     <div className="entityLayout">
       <section ref={resultsPane} className="mainPane catalogPane">
         <div className="catalogControls">
+          {!inventoryMode && notice && <InlineNote>{notice}</InlineNote>}
           <div className="catalogMeta"><strong>{services.length} {services.length === 1 ? "service" : "services"}</strong><span>{usableCount} usable · {grantedCount} granted · {blockedCount} blocked</span></div>
           <label><span>search catalog</span><div className="inputWithIcon"><Search aria-hidden="true" /><input ref={searchInput} name="catalog-search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="service, provider, model, route" /></div></label>
           <div className="kindTabs" role="group" aria-label="service kind">
             {kinds.map((item) => <button key={item} ref={item === "all" ? allKindsButton : undefined} type="button" aria-pressed={kind === item} className={kind === item ? "active" : ""} onClick={() => setKind(item)}>{kindLabel(item)}<span>{kindCounts.get(item) ?? 0}</span></button>)}
           </div>
+          {canAdminister && <button type="button" className="buttonSecondary" onClick={() => { setInventoryMode(!inventoryMode); setPick(null); }}>{inventoryMode ? "Show my catalog" : "Configure providers"}</button>}
         </div>
         <EntityTable
           columns={["service", "your access", "connection", "policies", "kind"]}
@@ -404,7 +429,7 @@ export function CatalogScreen({ services, allServices, selected, explicitlySelec
               },
               cells: [
                 <EntityName brandIcon={service.brandIcon} icon={kindIcon(service.kind)} title={service.name} subtitle={`${service.provider} · ${kindLabel(service.kind)}`} />,
-                <Status label={service.access?.allowed ? "granted" : service.access ? "not granted" : "unknown"} tone={service.access?.allowed ? "active" : service.access ? "revoked" : "neutral"} />,
+                <Status label={service.publicListing ? "public listing" : service.access?.allowed ? "granted" : service.access ? "not granted" : "unknown"} tone={service.publicListing ? "neutral" : service.access?.allowed ? "active" : service.access ? "revoked" : "neutral"} />,
                 <ReadinessStatus readiness={service.readiness} />,
                 <GrantChips names={grantNamesForService(service, policiesForService)} />,
                 kindLabel(service.kind),
@@ -428,13 +453,16 @@ export function CatalogScreen({ services, allServices, selected, explicitlySelec
           </>}
         </div> : null}
       </section>
-      {selected || !noMatches ? <aside className="inspector">
+      {selected || pick?.offer || !noMatches ? <aside className="inspector">
         {selected ? (
           <>
             {(() => {
               const outcome = serviceOutcome(selected);
               const target = catalogPlaygroundTarget(selected, query, models, serviceRoutes);
-              const playBlocker = playgroundBlockedForService(selected) ?? (!target.preset ? "No Playground target available" : null);
+              const explicit = pick?.provider === selected.provider && pick.query === query;
+              const offered = explicit ? pick.offer : catalogLaunchOffer(targets, selected, query, target.preset);
+              const current = resolveCatalogTarget(targets, offered);
+              const playBlocker = inventoryMode || selected.publicListing ? "Choose an operation from your catalog" : !current ? "Choose an available operation" : current.blocker;
               // Only name the fallback when a published proxy model brought this service into the results.
               const needle = query.trim().toLowerCase();
               const fallbackModel = playBlocker === null && target.preset?.mode === "model" && !target.matchedModel && needle
@@ -480,15 +508,21 @@ export function CatalogScreen({ services, allServices, selected, explicitlySelec
               }) : <p>No active policy includes this service yet.</p>}
             </div>
             <div className="inspectorActions">
-              <button type="button" data-return-focus={`catalog-play:${selected.id}`} disabled={playBlocker !== null} onClick={() => { if (target.preset) onPlay(target.preset); }} title={playBlocker ?? undefined}><Play className="buttonIcon" aria-hidden="true" /><span style={fallbackModel ? { overflowWrap: "anywhere" } : undefined}>{fallbackModel ? `Open ${fallbackModel} in Playground` : "Try in playground"}</span></button>
+              <button type="button" data-return-focus={`catalog-play:${selected.id}`} disabled={playBlocker !== null} onClick={() => { if (current && !playBlocker) onPlay(current); }} title={playBlocker ?? undefined}><Play className="buttonIcon" aria-hidden="true" /><span style={fallbackModel ? { overflowWrap: "anywhere" } : undefined}>{fallbackModel ? `Open ${fallbackModel} in Playground` : "Try in playground"}</span></button>
               {canAdminister ? <button type="button" disabled={connectionPending} aria-busy={connectionPending} className={connectionEnabled === false ? "buttonSecondary" : "buttonDanger"} onClick={() => onSetConnection(selected.provider, connectionEnabled === false)}><ServerCog className="buttonIcon" aria-hidden="true" /><span>{connectionEnabled === false ? "Enable connection" : "Disable connection"}</span></button> : null}
               {canAdminister ? <button type="button" className="buttonSecondary" onClick={() => onAdd(selected)}><Plus className="buttonIcon" aria-hidden="true" /><span>Add to selected policy</span></button> : null}
             </div>
+            {!inventoryMode && !selected.publicListing && <OfferPicker key={JSON.stringify(["offer", selected.provider, query])} provider={selected.provider} targets={targets} selected={offered} onSelect={offer => setPick({ provider: selected.provider, query, offer })} />}
                 </>
               );
             })()}
           </>
-        ) : <p>Select a service.</p>}
+        ) : !inventoryMode && pick?.offer ? <>
+          <InspectorHeader title={pick.offer.providerName} subtitle="Selected provider unavailable" />
+          <InlineNote>{targetBlocker([], pick.offer)}</InlineNote>
+          <OfferPicker provider={pick.provider} targets={[]} selected={pick.offer} onSelect={() => {}} />
+          <button type="button" disabled>Try in playground</button>
+        </> : <p>Select a service.</p>}
       </aside> : null}
     </div>
   );

@@ -92,6 +92,18 @@ export function grantNamesForService(service: ServiceItem, policies: AccessPolic
 }
 
 export function serviceOutcome(service: ServiceItem): ServiceOutcome {
+  if (service.publicListing) return {
+    label: "public listing", detail: "Published provider information. No personal browser operation is available for this listing.",
+    tone: "neutral", playable: false, blocked: false,
+  };
+  if ("offers" in service) {
+    if (!service.offers) return { label: "unknown", detail: "Current operation availability is unknown. Refresh the catalog before testing a request.", tone: "neutral", playable: false, blocked: false };
+    const playable = service.offers.some(target => !target.blocker);
+    if (playable || !service.readiness || service.readiness.executable) return { label: playable ? "usable" : "unavailable", detail: playable
+      ? "Choose an available operation and model. The gateway checks the final request and budget at dispatch."
+      : service.offers[0]?.blocker ?? "No browser operations are available for this identity.",
+      tone: playable ? "active" : "revoked", playable, blocked: !playable };
+  }
   if (service.access && !service.access.allowed) {
     return {
       label: "denied",
@@ -321,16 +333,12 @@ export function playgroundPayload(form: PlaygroundForm, route?: RouteCatalog["ma
     };
   }
   const maxTokens = optionalNumber(form.maxTokens);
-  const temperature = playgroundSupportsTemperature(form.model) ? optionalDecimal(form.temperature) : undefined;
+  const temperature = optionalDecimal(form.temperature);
   const messages = [...conversation, { role: "user" as const, content: form.prompt }];
   if (form.endpoint === "/v1/responses") {
-    return { model: form.model, input: messages, instructions: form.system || undefined, max_output_tokens: maxTokens, temperature };
+    return { model: form.model, input: messages, instructions: form.system || undefined, max_output_tokens: maxTokens, ...(temperature === undefined ? {} : { temperature }) };
   }
-  return { model: form.model, messages: [...(form.system ? [{ role: "system", content: form.system }] : []), ...messages], max_tokens: maxTokens, temperature };
-}
-
-export function playgroundSupportsTemperature(model: string) {
-  return model !== "clawrouter/fusion" && !/^openai\/gpt-5\.(?:4|5)(?:$|-)/.test(model);
+  return { model: form.model, messages: [...(form.system ? [{ role: "system", content: form.system }] : []), ...messages], max_tokens: maxTokens, ...(temperature === undefined ? {} : { temperature }) };
 }
 
 export function playgroundResponseText(raw: string) {
