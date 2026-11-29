@@ -154,6 +154,9 @@ test("Access history follows activation, not focus, and restores the binding dra
   await expect(page.getByRole("tabpanel", { name: /^Fusion/ })).toBeVisible();
   await page.reload();
   await expect(page.getByRole("tabpanel", { name: /^Fusion/ })).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  await expect(fusion).toBeInViewport({ ratio: 1 });
+  await page.setViewportSize({ width: 320, height: 700 });
   await expect(fusion).toBeInViewport({ ratio: 1 });
   await expect(page).toHaveTitle("Access · ClawRouter Console");
   expect(writes).toEqual([]);

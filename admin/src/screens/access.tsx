@@ -121,11 +121,18 @@ export function PoliciesScreen({ tab, setTab, keys, selected, credentials, selec
   const previousTab = useRef<HTMLElement | null>(null);
   useLayoutEffect(() => {
     const tabs = resourceTabsRef.current;
-    const active = tabs?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]') ?? null;
+    if (!tabs) return;
+    const active = tabs.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]');
     // Follow history if focus tracked the old selection, not if the user was exploring other tabs.
     if (document.activeElement === previousTab.current && active !== previousTab.current) active?.focus({ preventScroll: true });
-    revealResourceTab(tabs, tabs?.querySelector<HTMLElement>('[role="tab"]:focus') ?? active);
+    const reveal = () => revealResourceTab(tabs, tabs.querySelector<HTMLElement>('[role="tab"]:focus') ?? active);
+    reveal();
     previousTab.current = active;
+    // Loading fonts or resizing can move the tab after its first layout.
+    const observer = new ResizeObserver(reveal);
+    observer.observe(tabs);
+    for (const button of tabs.children) observer.observe(button);
+    return () => observer.disconnect();
   }, [tab]);
 
   function moveTabFocus(event: React.KeyboardEvent<HTMLDivElement>) {
@@ -168,8 +175,8 @@ function revealResourceTab(tabs: HTMLDivElement | null, active: HTMLElement | nu
   // Scroll only the tablist horizontally; scrollIntoView also moves ancestors.
   const left = tabs.getBoundingClientRect().left + tabs.clientLeft;
   const right = left + tabs.clientWidth, bounds = active.getBoundingClientRect();
-  if (bounds.left < left) tabs.scrollLeft -= left - bounds.left;
-  else if (bounds.right > right) tabs.scrollLeft += bounds.right - right;
+  if (bounds.left < left) tabs.scrollLeft -= Math.ceil(left - bounds.left);
+  else if (bounds.right > right) tabs.scrollLeft += Math.ceil(bounds.right - right);
 }
 
 export function FusionPanel({ config, readiness, policies, policyId, onSelectPolicy, setConfig, models, error, onSave, onCheck, busy }: {
