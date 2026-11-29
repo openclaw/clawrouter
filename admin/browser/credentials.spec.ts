@@ -828,6 +828,42 @@ test("personal validity, performance controls, allowance and expired renewal", a
 });
 
 
+test("a member's Fast choice follows the selected policy without clearing the key draft", async ({ page }) => {
+  const state = await fixture(page);
+  state.role = "user";
+  state.email = "member@example.com";
+  await page.goto("/");
+  await connected(page);
+  const card = page.locator(".myKeysPanel");
+  const fast = card.getByLabel("Fast (priority)");
+  const name = card.getByLabel("Name (optional)");
+  const validity = card.getByLabel("Validity");
+  await name.fill("Studio laptop");
+  await validity.press("Home");
+  await expect(fast).toBeChecked();
+
+  state.policy.serviceTiers = { allowed: ["default", "flex"] };
+  await focusRefresh(page);
+  await expect(fast).toBeDisabled();
+  await expect(fast).not.toBeChecked();
+  await expect(name).toHaveValue("Studio laptop");
+  await expect(validity).toHaveValue("30");
+
+  state.policy.serviceTiers = { allowed: ["default", "flex", "priority"] };
+  await focusRefresh(page);
+  await expect(fast).toBeEnabled();
+  await expect(fast).toBeChecked();
+  state.policy.serviceTiers = { allowed: ["default", "flex"] };
+  await focusRefresh(page);
+  await expect(fast).toBeDisabled();
+  await expect(fast).not.toBeChecked();
+  await card.getByRole("button", { name: "Create key", exact: true }).press("Enter");
+  await expect(card.locator(".issuedKey")).toBeVisible();
+  expect(state.writes).toHaveLength(1);
+  expect(state.writes[0]).toMatchObject({ method: "POST", path: "/v1/session/credentials",
+    body: { name: "Studio laptop", policyId: state.policy.policyId, serviceTiers: ["default", "flex"] } });
+});
+
 test("members see their weekly allowance without an unconfigured daily or monthly cap", async ({ page }) => {
   const state = await fixture(page);
   state.role = "user";
