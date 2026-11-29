@@ -5,6 +5,7 @@ import {
   playgroundResponseText,
   playgroundServicePreset,
   playgroundSupportsTemperature,
+  preferredPlaygroundEndpoint,
   optionalNumber,
   routeKey,
   errorMessage,
@@ -57,7 +58,7 @@ function payloadError(form: PlaygroundForm, cause: unknown): PlaygroundDraftErro
 export function usePlayground({ gatewayOrigin, demoMode, setStatus, models, serviceRoutes, accessByProvider, providerReadiness }: PlaygroundDependencies) {
   const operationRef = useRef<{ controller: AbortController; followResult: boolean } | null>(null);
   const [running, setRunning] = useState(false);
-  const [{ form, error, fresh }, setDraft] = useState<{ form: PlaygroundForm; error: PlaygroundDraftError | null; fresh: boolean }>(() => ({
+  const [{ form: draft, error, fresh }, setDraft] = useState<{ form: PlaygroundForm; error: PlaygroundDraftError | null; fresh: boolean }>(() => ({
     fresh: true,
     form: {
       mode: "model",
@@ -83,7 +84,12 @@ export function usePlayground({ gatewayOrigin, demoMode, setStatus, models, serv
   const [turns, setTurns] = useState<PlaygroundTurn[]>([]);
   const [selectedTurnId, setSelectedTurnId] = useState("");
   const [requestMode, setRequestMode] = useState<"json" | "curl">("json");
-  const selectedModel = models.find((model) => model.id === form.model);
+  const selectedModel = models.find((model) => model.id === draft.model);
+  // A fallback or Catalog handoff can change just the model. Keep a supported
+  // endpoint preference, but give the controls, preview and sender the same target.
+  const capability = draft.endpoint === "/v1/responses" ? "llm.responses" : "llm.chat";
+  const form = draft.mode === "model" && selectedModel && !selectedModel.capabilities.includes(capability)
+    ? { ...draft, endpoint: preferredPlaygroundEndpoint(selectedModel) } : draft;
   const selectedServiceRoute = serviceRoutes.find((route) => routeKey(route) === form.serviceRoute);
 
   useEffect(() => () => {

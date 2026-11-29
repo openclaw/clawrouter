@@ -143,6 +143,49 @@ for (const allowed of [true, false]) {
   });
 }
 
+test("an edited fallback model sends to its displayed endpoint when access is granted", async ({ page }) => {
+  const { state, routes } = await fixture(page);
+  routes.openaiCompatible = [{ provider: "studio", endpoints: ["/v1/responses", "/v1/chat/completions"], models: [
+    { id: "studio/atlas", capabilities: ["llm.responses"], endpoints: ["/v1/responses"] },
+    { id: "studio/atlas-mini", capabilities: ["llm.chat"], endpoints: ["/v1/chat/completions"] },
+  ] }];
+  routes.manifestProxy = [];
+  state.members = [access("studio", false, true)];
+  const sent: { path: string; body: Record<string, unknown> }[] = [];
+  await page.route("**/v1/playground/**", route => {
+    sent.push({ path: new URL(route.request().url()).pathname, body: route.request().postDataJSON() });
+    return route.fulfill({ json: { output_text: "Fixture reply" } });
+  });
+  await page.goto("/dashboard/playground");
+  const model = page.getByRole("combobox", { name: "Model or route" });
+  const endpoint = page.getByRole("combobox", { name: "Endpoint", exact: true });
+  const message = page.getByRole("textbox", { name: "Message", exact: true });
+  await expect(page.locator(".connectionMeta strong")).toHaveText("Connected");
+  await expect(model).toHaveValue("model:studio/atlas");
+  await expect(endpoint).toHaveValue("/v1/responses");
+  await message.fill("Describe the atlas.");
+  await expect(send(page)).toBeDisabled();
+
+  state.members = [access("studio", true, true)];
+  await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+  await expect(send(page)).toBeEnabled();
+  expect(sent).toEqual([]);
+  await send(page).press("Enter");
+  await expect.poll(() => sent.length).toBe(1);
+  expect(sent[0]).toMatchObject({ path: "/v1/playground/v1/responses", body: {
+    model: "studio/atlas", input: [{ role: "user", content: "Describe the atlas." }],
+  } });
+  await expect(page.getByRole("button", { name: "Inspect assistant response" })).toContainText("Fixture reply");
+
+  await model.press("ArrowDown");
+  await expect(model).toHaveValue("model:studio/atlas-mini");
+  await message.fill("Describe the mini.");
+  await send(page).press("Enter");
+  await expect.poll(() => sent.length).toBe(2);
+  expect(sent[1]).toMatchObject({ path: "/v1/playground/v1/chat/completions", body: { model: "studio/atlas-mini" } });
+  expect(state.unexpected).toEqual([]);
+});
+
 test("service-only inventory initializes a model-bearing proxy preset using its real body field", async ({ page }) => {
   const { state, routes } = await fixture(page);
   routes.openaiCompatible = [];

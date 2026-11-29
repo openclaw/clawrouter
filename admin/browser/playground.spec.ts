@@ -56,9 +56,12 @@ test("Catalog opens the exact selected model with its supported endpoint, withou
 });
 
 test("Catalog does not turn an ambiguous model fragment into a model choice", async ({ page }) => {
+  await page.getByRole("combobox", { name: "Model or route" }).selectOption("model:test-model/reply-pro");
+  await expect(page.getByRole("combobox", { name: "Endpoint", exact: true })).toHaveValue("/v1/responses");
   const { play } = await catalogSelection(page, "reply", "test-model");
   await play.press("Enter");
   await expect(page.getByRole("combobox", { name: "Model or route" })).toHaveValue("model:test-model/example");
+  await expect(page.locator(".chatFacts dd").last()).toHaveText("/v1/playground/v1/chat/completions");
   expect(await requestCount(page)).toBe(0);
 });
 
