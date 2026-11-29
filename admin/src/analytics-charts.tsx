@@ -180,7 +180,11 @@ export function PersonalUsageTimeSeries({ points, label, formatValue, formatAxis
     <div className="personalChartViewport" tabIndex={points.length ? 0 : undefined} role="group" aria-label={label + '. Use Left and Right arrows, Home or End to inspect daily values. Tap a day to inspect on touch screens.'} onKeyDown={inspect} onFocus={() => setActiveIndex(points.length ? points.length - 1 : null)}>
       <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} role="img" aria-label={label + '. Gaps mean no reported value; outlined points have partial coverage.'}>
         {[0, 1, 2].map(tick => <g key={tick}><line className="chartGridLine" x1={inset.left} x2={width - inset.right} y1={y(maximum / 2 * tick)} y2={y(maximum / 2 * tick)} /><text className="chartAxisLabel" x={inset.left - 8} y={y(maximum / 2 * tick) + 4} textAnchor="end">{formatAxis(maximum / 2 * tick)}</text></g>)}
-        {ticks.map(index => <text key={index} className="chartAxisLabel" x={x(index)} y={height - 9} textAnchor={index === 0 ? 'start' : index === points.length - 1 ? 'end' : 'middle'}>{points[index].label.replace(/^\d{4}-/, '').replace('-', '/')}</text>)}
+        {ticks.map(index => <text key={index} className="chartAxisLabel" x={x(index)} y={height - 9}
+          textAnchor={index === 0 ? 'start' : index === points.length - 1 ? 'end' : 'middle'}
+          cursor="pointer" pointerEvents="all" onMouseEnter={() => setActiveIndex(index)} onClick={() => setActiveIndex(index)}>
+          {points[index].label.replace(/^\d{4}-/, '').replace('-', '/')}
+        </text>)}
         <path className="chartLine" d={path} />
         {points.map((point, index) => point.value !== null ? <circle className={point.partial ? 'personalChartPoint partial' : 'personalChartPoint'} key={point.start} cx={x(index)} cy={y(point.value)} r={point.partial ? 3.5 : 2.5} /> : null)}
         {selected ? <g className="chartFocus" pointerEvents="none"><line x1={x(activeIndex!)} x2={x(activeIndex!)} y1={inset.top} y2={inset.top + plotHeight} />{selected.value !== null ? <circle cx={x(activeIndex!)} cy={y(selected.value)} r="4" /> : null}</g> : null}
