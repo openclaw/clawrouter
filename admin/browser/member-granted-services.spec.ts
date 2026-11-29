@@ -1,6 +1,8 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import type { ProviderAccess, ProviderRow } from '../src/ui-types';
+import { demoCatalog } from '../src/demo-catalog';
+import { personalFixtureCatalog } from './catalog-fixture';
 import { completeDisplayOutcome } from './fixtures/complete-usage';
 import { fixtureNow, fixtureReport, fixtureResponses } from './fixtures/personal-usage';
 
@@ -10,6 +12,15 @@ const inventory = [
   ['azure-openai', 'Azure OpenAI', 'missing_config'], ['google-gemini', 'Google Gemini', 'unverified'],
   ['openai', 'OpenAI', 'verified'], ['tavily', 'Tavily', 'denied'],
 ] as const;
+const published = demoCatalog().routes;
+const routes = {
+  openaiCompatible: published.openaiCompatible.filter(route => route.provider === 'openai')
+    .map(route => ({ ...route, models: route.models.filter(model => model.endpoints.includes('/v1/chat/completions')).slice(0, 1) })),
+  manifestProxy: published.manifestProxy.filter(route =>
+    (route.provider === 'anthropic' && route.endpoint === 'messages')
+    || (route.provider === 'google-gemini' && route.endpoint === 'generate_content'))
+    .map(route => ({ ...route, models: route.models?.slice(0, 1) })),
+};
 const privateDiagnostic = 'synthetic diagnostic not for this row';
 async function member(page: Page) {
   const providers: ProviderRow[] = inventory.map(([id, display_name]) => ({ id, display_name, service_kind: 'llm', class: 'api_key', capabilities: [] }));
@@ -29,7 +40,18 @@ async function member(page: Page) {
     expect(route.request().method()).toBe('GET');
     expect(url.pathname.startsWith('/v1/admin/')).toBe(false);
     let body = fixtureResponses[url.pathname];
-    if (url.pathname === '/v1/session') body = { ...body as object, entitlements: { providers: grants, policies: [] } };
+    if (url.pathname === '/v1/session') {
+      const session = body as { email: string };
+      const configured = grants.filter(grant => grant.readiness.executable);
+      body = { ...session, entitlements: { providers: grants, policies: [], catalog: personalFixtureCatalog(session.email, configured, routes) } };
+    }
+    else if (url.pathname === '/v1/routes') {
+      const registered = new Set(providers.map(provider => provider.id));
+      body = {
+        openaiCompatible: routes.openaiCompatible.filter(route => registered.has(route.provider)),
+        manifestProxy: routes.manifestProxy.filter(route => registered.has(route.provider)),
+      };
+    }
     else if (url.pathname === '/v1/providers') body = { providers };
     else if (url.pathname.endsWith('/usage/report')) body = completeDisplayOutcome(fixtureReport(url.searchParams), url);
     await route.fulfill({ status: body ? 200 : 404, json: body ?? {} });

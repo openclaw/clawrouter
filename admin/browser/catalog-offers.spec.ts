@@ -36,8 +36,12 @@ test.beforeEach(async ({ page }) => {
       if (state.failSession) { await route.fulfill({ status: 503, body: "session reporting unavailable" }); return; }
     }
     if (path === "/v1/entitlements") state.entitlementReads += 1;
-    const session = { authenticated: true, auth: "cloudflare_access", role: "user", email: "user@example.com", ...(state.fallback ? {} : { entitlements: { providers: entitlements, catalog: state.catalog } }) };
-    const body = path === "/v1/session" ? session : path === "/v1/entitlements" ? { session, providers: entitlements, catalog: state.catalog } : bootstrap[path];
+    const grants = entitlements.map(row => {
+      const provider = state.catalog?.providers.find(item => item.id === row.provider);
+      return { ...row, allowed: Boolean(provider), policies: provider?.policies ?? [] };
+    });
+    const session = { authenticated: true, auth: "cloudflare_access", role: "user", email: "user@example.com", ...(state.fallback ? {} : { entitlements: { providers: grants, catalog: state.catalog } }) };
+    const body = path === "/v1/session" ? session : path === "/v1/entitlements" ? { session, providers: grants, catalog: state.catalog } : bootstrap[path];
     await route.fulfill({ status: body ? 200 : 404, json: body ?? {} });
   });
   await page.goto("/dashboard/playground");
@@ -348,7 +352,7 @@ async function complete(page: Page, index: number, text: string) {
   }, { index, text });
 }
 
-const providers = ["test-model", "test-service"].map((id) => ({
+const providers = ["test-model", "test-service", "openai", "azure-openai"].map((id) => ({
   id, display_name: id, class: "test", service_kind: "model_provider", capabilities: [{ id: "llm.chat" }],
 }));
 const entitlements = providers.map((provider) => ({

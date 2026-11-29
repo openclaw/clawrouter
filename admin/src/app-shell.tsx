@@ -173,6 +173,7 @@ export function AppShell() {
             catalogNotice={catalog.catalogNotice}
             inventory={catalog.inventory}
             catalogAvailable={catalog.catalogAvailable}
+            entitlementsAvailable={catalog.entitlementsAvailable}
             gatewayReadiness={catalog.gatewayReadiness}
             policies={keys}
             credentials={credentials}

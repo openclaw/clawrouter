@@ -85,7 +85,7 @@ export function UserAvatar({ email }: { email?: string | null }) {
   );
 }
 
-export function DashboardScreen({ personalUsageSummary, grants, grantsReady, grantsError, onOpenGrant, session, services, catalogNotice, inventory, catalogAvailable, gatewayReadiness, policies, credentials, users, tenants, overview, usageRows, usage, usageLoaded, usageStale, usageError, usageUpdatedAt, myCredentials, myPolicyLimits, myPolicyIds, myKeyFeedback, myKeyScope, myKeysBusy, onMyKeyDraftChange, onIssueMyKey, onRevokeMyKey, onRenameMyKey, onOpenCatalog, onOpenPlayground, onOpenUsage, onOpenAccess }: {
+export function DashboardScreen({ personalUsageSummary, grants, grantsReady, grantsError, onOpenGrant, session, services, catalogNotice, inventory, catalogAvailable, entitlementsAvailable, gatewayReadiness, policies, credentials, users, tenants, overview, usageRows, usage, usageLoaded, usageStale, usageError, usageUpdatedAt, myCredentials, myPolicyLimits, myPolicyIds, myKeyFeedback, myKeyScope, myKeysBusy, onMyKeyDraftChange, onIssueMyKey, onRevokeMyKey, onRenameMyKey, onOpenCatalog, onOpenPlayground, onOpenUsage, onOpenAccess }: {
   personalUsageSummary?: React.ReactNode;
   grants: UpstreamGrant[];
   grantsReady: boolean;
@@ -96,6 +96,7 @@ export function DashboardScreen({ personalUsageSummary, grants, grantsReady, gra
   catalogNotice: string;
   inventory: ServiceItem[];
   catalogAvailable: boolean;
+  entitlementsAvailable: boolean;
   gatewayReadiness: Readonly<Record<string, ProviderReadiness>>;
   policies: AccessPolicy[];
   credentials: ProxyCredential[];
@@ -125,12 +126,25 @@ export function DashboardScreen({ personalUsageSummary, grants, grantsReady, gra
 }) {
   const isAdmin = session.role === "admin";
   // Admin bootstrap can replace catalog readiness, but not this identity's eligible routes.
-  const serviceAccess = services.map((service) => ({ service, outcome: serviceOutcome({ ...service, readiness: service.access?.readiness }) }));
+  // The authenticated grant report also includes unavailable services that
+  // the Worker omits from the configured operation catalog.
+  const reportRows = isAdmin ? services : [
+    ...inventory.map(item => {
+      const personal = services.find(service => service.provider === item.provider);
+      return { ...item, access: item.access ?? personal?.access, offers: catalogAvailable ? personal?.offers ?? [] : undefined };
+    }),
+    ...services.filter(service => !inventory.some(item => item.provider === service.provider)),
+  ];
+  const serviceAccess = reportRows.map((service) => ({ service, outcome: serviceOutcome({ ...service, readiness: service.access?.readiness }) }));
   const grantedServices = serviceAccess.filter(({ service }) => service.access?.allowed);
   const visibleServices = isAdmin ? serviceAccess : grantedServices;
   const usableCount = grantedServices.filter(({ outcome }) => outcome.playable).length;
-  const accessIncomplete = !catalogAvailable || services.some((service) => !service.access);
-  const unknownAccess = !catalogAvailable || (accessIncomplete && grantedServices.length === 0);
+  const accessAvailable = isAdmin ? catalogAvailable : entitlementsAvailable;
+  const missingGrant = reportRows.some(service => !service.access);
+  const knownEmpty = catalogAvailable && services.length === 0 && reportRows.every(service => !service.access);
+  const accessIncomplete = !accessAvailable || (missingGrant && !knownEmpty);
+  const unknownAccess = !accessAvailable || (grantedServices.length === 0
+    && (accessIncomplete || (!catalogAvailable && inventory.length > 0)));
   const executableCount = inventory.filter((service) => gatewayReadiness[service.provider]?.executable).length;
   const blockedCount = inventory.filter((service) => gatewayReadiness[service.provider]?.executable === false).length;
   const catalogReadinessKnown = executableCount + blockedCount > 0;
@@ -203,8 +217,8 @@ export function DashboardScreen({ personalUsageSummary, grants, grantsReady, gra
             ) : <MemberGrantedService key={service.id} service={service} />)}
             {!visibleServices.length ? <div className="dashboardEmpty">
               <CircleSlash2 aria-hidden="true" />
-              <strong>{unknownAccess ? "Service access unavailable" : "No services assigned"}</strong>
-              {!isAdmin && !unknownAccess ? <p>{services.length ? "Ask an administrator to bind a service policy to your identity or group." : "Check with your administrator if you expected a service here."}</p> : null}
+              <strong>{unknownAccess ? "Service access unavailable" : !inventory.length && !services.length ? "No services in the catalog" : "No services assigned"}</strong>
+              {!isAdmin && !unknownAccess ? <p>{inventory.length ? "Ask an administrator to bind a service policy to your identity or group." : "Check with your administrator if you expected a service here."}</p> : null}
             </div> : null}
           </div>
           {visibleServices.length > (isAdmin ? 10 : 8) ? <button className="dashboardTextAction" type="button" data-return-focus={isAdmin ? undefined : "more-granted-services"} onClick={onOpenCatalog}>Show {visibleServices.length - (isAdmin ? 10 : 8)} more services <ChevronRight aria-hidden="true" /></button> : null}
@@ -377,9 +391,10 @@ export function CatalogScreen({ services, allServices, targets, notice, inventor
   const connectionByProvider = new Map(connections.map((connection) => [connection.providerId, connection]));
   const kindCounts = new Map(kinds.map((item) => [item, item === "all" ? queryMatchedServices.length : queryMatchedServices.filter((service) => service.kind === item).length]));
   const servicePolicies = (service: ServiceItem) => activePolicies.filter((policy) => policyCoversProvider(policy, service.provider));
-  const outcomes = services.map((service) => serviceOutcome(service));
+  const personalMatches = services.filter(service => !service.publicListing);
+  const outcomes = personalMatches.map((service) => serviceOutcome(service));
   const usableCount = outcomes.filter((outcome) => outcome.playable).length;
-  const grantedCount = services.filter((service) => service.access?.allowed).length;
+  const grantedCount = personalMatches.filter((service) => service.access?.allowed).length;
   const noMatches = allServices.length > 0 && services.length === 0;
   const selectedOutsideFilters = selected && !services.some((service) => service.id === selected.id);
   const blockedCount = outcomes.filter((outcome) => outcome.blocked).length;
@@ -414,7 +429,7 @@ export function CatalogScreen({ services, allServices, targets, notice, inventor
               },
               cells: [
                 <EntityName brandIcon={service.brandIcon} icon={kindIcon(service.kind)} title={service.name} subtitle={`${service.provider} · ${kindLabel(service.kind)}`} />,
-                <Status label={service.access?.allowed ? "granted" : service.access ? "not granted" : "unknown"} tone={service.access?.allowed ? "active" : service.access ? "revoked" : "neutral"} />,
+                <Status label={service.publicListing ? "public listing" : service.access?.allowed ? "granted" : service.access ? "not granted" : "unknown"} tone={service.publicListing ? "neutral" : service.access?.allowed ? "active" : service.access ? "revoked" : "neutral"} />,
                 <ReadinessStatus readiness={service.readiness} />,
                 <GrantChips names={grantNamesForService(service, policiesForService)} />,
                 kindLabel(service.kind),
@@ -447,7 +462,7 @@ export function CatalogScreen({ services, allServices, targets, notice, inventor
               const explicit = pick?.provider === selected.provider && pick.query === query;
               const offered = explicit ? pick.offer : target.preset ? exactPresetOffer(targets, selected.provider, target.preset) : null;
               const current = resolveCatalogTarget(targets, offered);
-              const playBlocker = inventoryMode ? "Choose an operation from your catalog" : !current ? "Choose an available operation" : current.blocker;
+              const playBlocker = inventoryMode || selected.publicListing ? "Choose an operation from your catalog" : !current ? "Choose an available operation" : current.blocker;
               // Only name the fallback when a published proxy model brought this service into the results.
               const needle = query.trim().toLowerCase();
               const fallbackModel = playBlocker === null && target.preset?.mode === "model" && !target.matchedModel && needle
@@ -492,7 +507,7 @@ export function CatalogScreen({ services, allServices, targets, notice, inventor
                 return <MiniListItem key={policyId} onClick={canAdminister && policy ? () => onOpenPolicy(policy) : undefined}>{policyId}<span>{policy?.tenantId ?? "identity policy"}</span></MiniListItem>;
               }) : <p>No active policy includes this service yet.</p>}
             </div>
-            {!inventoryMode && <OfferPicker key={JSON.stringify(["offer", selected.provider, query])} provider={selected.provider} targets={targets} selected={offered} onSelect={offer => setPick({ provider: selected.provider, query, offer })} />}
+            {!inventoryMode && !selected.publicListing && <OfferPicker key={JSON.stringify(["offer", selected.provider, query])} provider={selected.provider} targets={targets} selected={offered} onSelect={offer => setPick({ provider: selected.provider, query, offer })} />}
             <div className="inspectorActions">
               <button type="button" data-return-focus={`catalog-play:${selected.id}`} disabled={playBlocker !== null} onClick={() => { if (current && !playBlocker) onPlay(current); }} title={playBlocker ?? undefined}><Play className="buttonIcon" aria-hidden="true" /><span style={fallbackModel ? { overflowWrap: "anywhere" } : undefined}>{fallbackModel ? `Open ${fallbackModel} in Playground` : "Try in playground"}</span></button>
               {canAdminister ? <button type="button" disabled={connectionPending} aria-busy={connectionPending} className={connectionEnabled === false ? "buttonSecondary" : "buttonDanger"} onClick={() => onSetConnection(selected.provider, connectionEnabled === false)}><ServerCog className="buttonIcon" aria-hidden="true" /><span>{connectionEnabled === false ? "Enable connection" : "Disable connection"}</span></button> : null}

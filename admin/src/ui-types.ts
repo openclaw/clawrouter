@@ -56,6 +56,7 @@ export interface ServiceItem {
   models: number;
   modelIds: string[];
   offers?: import("./catalog-offers").CatalogTarget[];
+  publicListing?: boolean;
   access?: ProviderAccess;
   readiness?: ProviderReadiness;
   brandIcon?: BrandIcon;

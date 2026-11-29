@@ -92,6 +92,10 @@ export function grantNamesForService(service: ServiceItem, policies: AccessPolic
 }
 
 export function serviceOutcome(service: ServiceItem): ServiceOutcome {
+  if (service.publicListing) return {
+    label: "public listing", detail: "Published provider information. No personal browser operation is available for this listing.",
+    tone: "neutral", playable: false, blocked: false,
+  };
   if ("offers" in service) {
     if (!service.offers) return { label: "unknown", detail: "Current operation availability is unknown. Refresh the catalog before testing a request.", tone: "neutral", playable: false, blocked: false };
     const playable = service.offers.some(target => !target.blocker);

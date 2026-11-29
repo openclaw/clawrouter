@@ -49,7 +49,10 @@ export function useCatalog(allowDemo: boolean, principalId: string | null | unde
     const inventoryItem = inventory.find(item => item.provider === provider.id);
     const offers = targets.filter((target) => target.provider === provider.id);
     const modelIds = [...new Set(provider.offers.flatMap(offer => offer.routeKind === "unified" && offer.modelId ? [offer.modelId] : []))];
-    const manifestSearchModelIds = [...new Set(provider.offers.flatMap(offer => offer.routeKind === "playground" && offer.modelId ? [offer.modelId] : []))];
+    const manifestSearchModelIds = [...new Set([
+      ...(inventoryItem?.manifestSearchModelIds ?? []),
+      ...provider.offers.flatMap(offer => offer.routeKind === "playground" && offer.modelId ? [offer.modelId] : []),
+    ])];
     const paths = [...new Set(provider.offers.map((offer) => offer.route))];
     const publishedRoutes = [...new Set(provider.offers.map(offer => offer.route.replace(/^\/v1\/playground/, offer.routeKind === "playground" ? "/v1" : "")))];
     return {
@@ -62,7 +65,15 @@ export function useCatalog(allowDemo: boolean, principalId: string | null | unde
       offers: available ? offers : undefined, brandIcon: inventoryItem?.brandIcon,
     };
   });
-  const displayedServices = inventoryMode ? inventory : services;
+  const personalProviders = new Set(services.map(service => service.provider));
+  // Named public listings can be inspected without granting an operation or
+  // populating the personal catalog on an ordinary visit.
+  const needle = query.trim().toLowerCase();
+  const publicMatches = needle && !inventoryMode ? inventory
+    .filter(item => !personalProviders.has(item.provider)
+      && (item.provider.toLowerCase() === needle || item.name.toLowerCase() === needle))
+    .map(item => ({ ...item, publicListing: true })) : [];
+  const displayedServices = inventoryMode ? inventory : [...services, ...publicMatches];
   const catalogNotice = !available || !currentCatalog ? "Catalog unavailable. Refresh to check current operation availability; previous service details may be out of date."
     : !services.length ? "No configured services are assigned to this identity. Ask an administrator to connect a provider and assign a policy."
     : !targets.some((target) => !target.blocker) ? "No browser operations are available. Inspect a service for its current reason." : "";
@@ -76,7 +87,7 @@ export function useCatalog(allowDemo: boolean, principalId: string | null | unde
 
   function setEntitlementsWithReadiness(next: EntitlementsResponse | null) {
     setEntitlements(next);
-    setAvailable(Boolean(next?.catalog));
+    setAvailable(next !== null);
     if (next) setProviderReadiness(readinessMap(next.providers.map((item) => item.readiness)));
   }
 
@@ -96,6 +107,7 @@ export function useCatalog(allowDemo: boolean, principalId: string | null | unde
     mergeReadiness,
     accessByProvider,
     services, inventory, displayedServices, inventoryMode, setInventoryMode, targets, catalogNotice,
+    entitlementsAvailable: available && entitlements !== null,
     catalogAvailable: available && currentCatalog !== null, markUnavailable: () => setAvailable(false),
     models,
     serviceRoutes,

@@ -60,4 +60,6 @@ test("a member inspecting an unrouted provider sees no invented route or API ref
   await expect(fact("routes")).toHaveText("None listed");
   await expect(fact("surfaces")).toHaveText("None listed");
   await expect(inspector.getByRole("link", { name: /Proxy route API reference/ })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /Unrouted provider/ })).toContainText("public listing");
+  await expect(inspector.getByRole("button", { name: "Try in playground" })).toBeDisabled();
 });
