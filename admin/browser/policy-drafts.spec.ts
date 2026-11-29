@@ -170,6 +170,47 @@ test("request prices display dollars and save existing and edited values as micr
   expect(state.writes).toHaveLength(2);
 });
 
+test("keyboard save brings invalid request prices back into view without changing the draft", async ({ page }) => {
+  const state = await fixture(page);
+  Object.assign(state.policies[0], { requestCostMicros: Number.MAX_SAFE_INTEGER, requestCostsMicros: { "search.web": 1 } });
+  await open(page);
+  const fixed = page.getByRole("textbox", { name: "Fixed request cost ($)", exact: true });
+  const capabilities = page.getByRole("textbox", { name: /^Price per request by capability/ });
+  const alerts = page.locator(".grantEditor").getByRole("alert");
+
+  await fixed.fill("0.0000001");
+  await capabilities.fill('{"search.web":');
+  await expect(alerts).toHaveCount(0);
+  await save(page).press("Enter");
+  await expect(fixed).toBeFocused();
+  await expect(fixed).toBeInViewport();
+  await expect(fixed).toHaveAccessibleDescription(/six decimal places/);
+  await expect(capabilities).toHaveAccessibleDescription(/JSON object/);
+  await expect(fixed).toHaveValue("0.0000001");
+  await expect(capabilities).toHaveValue('{"search.web":');
+
+  await fixed.fill(".00000100");
+  await capabilities.fill('{"search":0}');
+  await expect(alerts).toHaveCount(0);
+  await save(page).press("Enter");
+  await expect(capabilities).toBeFocused();
+  await expect(capabilities).toBeInViewport();
+  await expect(capabilities).toHaveAccessibleDescription(/capability IDs.*search.web/);
+  await expect(fixed).toHaveValue(".00000100");
+  await page.getByRole("button", { name: "Discard changes" }).press("Enter");
+  await expect(fixed).toHaveValue("9007199254.740991");
+  await expect(capabilities).toHaveValue('{\n  "search.web": 0.000001\n}');
+  await expect(alerts).toHaveCount(0);
+  expect(state.writes).toHaveLength(0);
+
+  await fixed.fill("0");
+  await capabilities.fill("");
+  await fixed.press("Enter");
+  await expect.poll(() => state.writes.length).toBe(1);
+  expect(state.writes[0].request().postDataJSON()).toMatchObject({ requestCostMicros: 0, requestCostsMicros: null });
+  await state.commit(0);
+});
+
 for (const draft of ["selected policy", "New policy"] as const) {
   test(`Catalog Add opens Policies from Bindings and Upstream while preserving the ${draft} draft`, async ({ page }) => {
     const state = await fixture(page);
