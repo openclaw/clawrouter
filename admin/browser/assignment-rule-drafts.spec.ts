@@ -13,9 +13,9 @@ function rule(ruleId: string, subject: string, enabled = true): AssignmentRule {
     revokeOnLoss: true, provenance: "cloudflare_access", updatedAt: "2026-11-25T12:00:00Z", generatedGroup: `assignment.${ruleId}` };
 }
 
-async function fixture(page: Page) {
+async function fixture(page: Page, additionalRules: AssignmentRule[] = []) {
   const state = {
-    email: "operator@example.test", rules: [rule(alpha, "alpha.example.test"), rule(beta, "beta.example.test", false)],
+    email: "operator@example.test", rules: [rule(alpha, "alpha.example.test"), rule(beta, "beta.example.test", false), ...additionalRules],
     holdRead: false, reads: [] as Route[], writes: [] as Route[],
     bootstrap() { return { rules: this.rules, policies: [], bindings: [], users: [], credentials: [], connections: [], grants: [],
       providers: [], tenants: [], overview: null, fusion: { enabled: false, adviserModels: [], aggregatorModel: "" } }; },
@@ -38,6 +38,20 @@ async function fixture(page: Page) {
   await expect(id(page)).toHaveValue(alpha);
   return state;
 }
+
+test("New rule opens the editable ID rather than leaving focus in the inventory", async ({ page, isMobile }) => {
+  const state = await fixture(page, Array.from({ length: 12 }, (_, i) => rule(
+    `support_team_${i}`, `support-${i}.example.test`)));
+  const create = page.getByRole("button", { name: "New rule" });
+  if (isMobile) await create.tap();
+  else await create.press("Enter");
+  await expect(id(page)).toBeEditable();
+  await expect(id(page)).toBeFocused();
+  await expect(id(page)).toBeInViewport();
+  await page.keyboard.type("support_team_new");
+  await expect(id(page)).toHaveValue("support_team_new");
+  expect(state.writes).toHaveLength(0);
+});
 
 type Fixture = Awaited<ReturnType<typeof fixture>>;
 async function submit(page: Page, state: Fixture, ruleId = alpha) {
