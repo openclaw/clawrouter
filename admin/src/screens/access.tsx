@@ -2,16 +2,17 @@ import { GrantRefreshHealth } from "../grant-health";
 import { isBindingDisableOnly } from "../hooks/access/use-principal-admin";
 import { parseFusionAdviserDraft } from "../fusion-adviser-input";
 import { fusionStrategy } from "../../../shared/fusion-strategy";
+import { normalizeRequestCosts } from "../../../shared/request-pricing";
 import { GrantExpiry } from "../grant-expiry";
 import { credentialExpiryLabel, KeyTierControls } from "../member-key-controls";
 import React, { type FormEvent, useEffect, useId, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { CircleSlash2, KeyRound, LogIn, Plus, RefreshCw, Search, ServerCog, ShieldCheck, Users } from "lucide-react";
-import { bindingKey, kindLabel, type CatalogModel } from "../domain";
+import { bindingKey, errorMessage, kindLabel, type CatalogModel } from "../domain";
 import { EntityTable, Metric, EntityName, InlineError, InlineNote, InspectorHeader, Status } from "../components";
 import { CredentialNotice, type CredentialFeedback } from "../credential-notice";
 import { rolePresets } from "../ui-config";
-import { parsePolicyBudget, type PolicyBudgetPeriod } from "../request-price-input";
+import { optionalRequestPriceMicros, parsePolicyBudget, requestPricesMicros, type PolicyBudgetPeriod } from "../request-price-input";
 import { credentialOutcome, groupedProviders } from "../ui-helpers";
 import { formatMicros, presentCost } from "../cost-presentation";
 import type {
@@ -618,14 +619,14 @@ export function PolicyPanel({ keys, selected, providers, form, setForm, error, d
             <label><span>tenant</span><input ref={selected ? firstEditable : undefined} value={form.tenantId} onChange={(event) => setForm({ tenantId: event.target.value })} /></label>
             <label><span>role</span><input value={form.tokenRole} onChange={(event) => setForm({ tokenRole: event.target.value })} /></label>
             <label><span>status</span><select value={form.enabled ? "active" : "disabled"} onChange={(event) => setForm({ enabled: event.target.value === "active" })}><option value="active">active</option><option value="disabled">disabled</option></select></label>
-            <PolicyBudgetField period="Daily" label="daily budget ($, UTC)" value={form.dailyBudgetMicros} onChange={value => setForm({ dailyBudgetMicros: value })} />
-            <PolicyBudgetField period="Weekly" label="weekly budget ($, Monday UTC)" value={form.weeklyBudgetMicros} onChange={value => setForm({ weeklyBudgetMicros: value })} />
+            <PolicyAmountField kind="Daily" label="daily budget ($, UTC)" value={form.dailyBudgetMicros} onChange={value => setForm({ dailyBudgetMicros: value })} />
+            <PolicyAmountField kind="Weekly" label="weekly budget ($, Monday UTC)" value={form.weeklyBudgetMicros} onChange={value => setForm({ weeklyBudgetMicros: value })} />
             <label className="full"><span>Allowed service tiers · comma separated</span><input value={form.serviceTierAllowed} onChange={event => setForm({ serviceTierAllowed: event.target.value })} /></label>
             <label className="full"><span>Per-model service tiers · JSON object</span><textarea value={form.serviceTierModels} onChange={event => setForm({ serviceTierModels: event.target.value })} placeholder='{"openai/gpt-6.1-sol":["default","flex","priority","ultrafast"]}' /></label>
             <label className="full"><span>Limit hint</span><textarea maxLength={300} value={form.limitHint} onChange={event => setForm({ limitHint: event.target.value })} /></label>
-            <PolicyBudgetField period="Monthly" label="monthly budget ($)" value={form.monthlyBudgetMicros} onChange={value => setForm({ monthlyBudgetMicros: value })} />
-            <label><span>Fixed request cost ($)</span><input inputMode="decimal" value={form.requestCostDollars} onChange={(event) => setForm({ requestCostDollars: event.target.value })} placeholder="blank = manifest-priced routes only" title="Price in US dollars, using up to six decimal places. Required for any budgeted route without manifest pricing; blank uses versioned list pricing where available." /></label>
-            <label className="full"><span>Price per request by capability ($) · JSON object</span><textarea value={form.requestCostsDollars} onChange={(event) => setForm({ requestCostsDollars: event.target.value })} placeholder={'{"search.web":0.001}'} title="Enter a JSON object with prices in US dollars, using up to six decimal places. Overrides the fixed request cost for each listed capability. Blank uses the policy-wide cost or manifest pricing." /></label>
+            <PolicyAmountField kind="Monthly" label="monthly budget ($)" value={form.monthlyBudgetMicros} onChange={value => setForm({ monthlyBudgetMicros: value })} />
+            <PolicyAmountField kind="fixed" label="Fixed request cost ($)" value={form.requestCostDollars} onChange={value => setForm({ requestCostDollars: value })} placeholder="blank = manifest-priced routes only" title="Price in US dollars, using up to six decimal places. Required for any budgeted route without manifest pricing; blank uses versioned list pricing where available." />
+            <PolicyAmountField kind="capabilities" label="Price per request by capability ($) · JSON object" value={form.requestCostsDollars} onChange={value => setForm({ requestCostsDollars: value })} placeholder={'{"search.web":0.001}'} title="Enter a JSON object with prices in US dollars, using up to six decimal places. Overrides the fixed request cost for each listed capability. Blank uses the policy-wide cost or manifest pricing." />
             <label className="full"><span>model access</span><select value={form.allModels ? "all" : "selected"} onChange={event => setForm({ allModels: event.target.value === "all" })}><option value="all">all models of allowed services</option><option value="selected">selected catalog models only</option></select></label>
             {!form.allModels ? <label className="full"><span>allowed model ids · comma separated</span><textarea value={form.models} onChange={event => setForm({ models: event.target.value })} placeholder="anthropic/claude-opus-5-5" /><small>Empty denies every model. Use full catalog IDs.</small></label> : null}
             <label className="full"><span>pool status for policy holders</span><select value={form.poolStatus} onChange={event => setForm({ poolStatus: event.target.value as PolicyForm["poolStatus"] })}><option value="hidden">hidden</option><option value="visible">visible · includes pool account emails</option></select></label>
@@ -675,25 +676,44 @@ export function PolicyPanel({ keys, selected, providers, form, setForm, error, d
   );
 }
 
-function PolicyBudgetField({ period, label, value, onChange }: {
-  period: PolicyBudgetPeriod; label: string; value: string; onChange: (value: string) => void;
+function PolicyAmountField({ kind, label, value, onChange, placeholder = "unlimited", title }: {
+  kind: PolicyBudgetPeriod | "fixed" | "capabilities"; label: string; value: string; onChange: (value: string) => void;
+  placeholder?: string; title?: string;
 }) {
   const id = useId();
   const [reported, setReported] = useState(false);
-  const result = parsePolicyBudget(value, period);
-  const message = "error" in result ? result.error : "";
+  const message = React.useMemo(() => {
+    try {
+      if (kind === "fixed") optionalRequestPriceMicros(value);
+      else if (kind === "capabilities") {
+        const prices = requestPricesMicros(value);
+        // Amounts and count are already valid; the shared check also verifies the capability IDs.
+        try { normalizeRequestCosts(prices); }
+        catch { return "Use dotted capability IDs such as search.web (up to 128 characters)."; }
+      } else {
+        const result = parsePolicyBudget(value, kind);
+        return "error" in result ? result.error : "";
+      }
+      return "";
+    }
+    catch (error) { return errorMessage(error); }
+  }, [kind, value]);
   const showError = reported && Boolean(message);
-  return <label>
+  type Control = HTMLInputElement | HTMLTextAreaElement;
+  const control = {
+    value, title, placeholder, "aria-labelledby": id,
+    "aria-invalid": showError || undefined, "aria-describedby": showError ? id + "-error" : undefined,
+    ref: (input: Control | null) => { input?.setCustomValidity(message); },
+    onInvalid: (event: React.InvalidEvent<Control>) => {
+      event.preventDefault(); // Explain the error next to the field instead of showing a transient popup.
+      setReported(true);
+      if (event.currentTarget === event.currentTarget.form?.querySelector("input:invalid, select:invalid, textarea:invalid")) event.currentTarget.focus();
+    },
+    onChange: (event: React.ChangeEvent<Control>) => { setReported(false); onChange(event.target.value); },
+  };
+  return <label className={kind === "capabilities" ? "full" : undefined}>
     <span id={id}>{label}</span>
-    <input inputMode="decimal" value={value} placeholder="unlimited" aria-labelledby={id}
-      aria-invalid={showError || undefined} aria-describedby={showError ? id + "-error" : undefined}
-      ref={input => { input?.setCustomValidity(message); }}
-      onInvalid={event => {
-        event.preventDefault(); // Explain the error next to the field instead of showing a transient popup.
-        setReported(true);
-        if (event.currentTarget === event.currentTarget.form?.querySelector("input:invalid, select:invalid, textarea:invalid")) event.currentTarget.focus();
-      }}
-      onChange={event => { setReported(false); onChange(event.target.value); }} />
+    {kind === "capabilities" ? <textarea {...control} /> : <input inputMode="decimal" {...control} />}
     {showError ? <small className="inlineError" id={id + "-error"} role="alert">{message}</small> : null}
   </label>;
 }
