@@ -164,6 +164,7 @@ test("explicit service selection reveals stacked details and returns to the filt
   await expect(title).toBeInViewport();
   if (isMobile) {
     await expect(back).toBeFocused();
+    await expect(page.locator(".tableRow").last()).not.toBeInViewport();
     await back.tap();
     await expect(row).toBeFocused();
     await expect(row).toBeInViewport();

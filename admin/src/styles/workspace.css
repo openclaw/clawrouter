@@ -891,13 +891,18 @@
   .catalogReturn {
     display: inline-flex;
     justify-self: start;
-    scroll-margin-block-start: calc(var(--header-height) + 8px);
+    scroll-margin-block-start: 12px;
   }
 
   .grantListPane,
   .grantEditor {
     min-height: 0;
   }
+}
+
+/* Above the phone layout the page title remains pinned over the stacked inspector. */
+@media (min-width: 721px) and (max-width: 1180px) {
+  .catalogReturn { scroll-margin-block-start: calc(var(--header-height) + 8px); }
 }
 
 @media (max-width: 760px) {
