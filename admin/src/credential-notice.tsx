@@ -18,8 +18,10 @@ export function CredentialNotice({ state }: { state: CredentialFeedback }) {
 
 function IssuedCredential({ reveal, onDismiss }: { reveal: NonNullable<CredentialFeedback["reveal"]>; onDismiss: () => void }) {
   const statusId = useId();
-  const [copyState, setCopyState] = useState<"idle" | "copied" | "manual" | "focus-manual">("idle");
+  const [copyState, setCopyState] = useState<"idle" | "copying" | "copied" | "manual" | "focus-manual">("idle");
   async function copy(button: HTMLButtonElement) {
+    if (copyState === "copying") return;
+    setCopyState("copying");
     try {
       if (!navigator.clipboard) throw new Error("clipboard unavailable");
       await navigator.clipboard.writeText(reveal.key);
@@ -30,14 +32,16 @@ function IssuedCredential({ reveal, onDismiss }: { reveal: NonNullable<Credentia
     }
   }
   const manual = copyState === "manual" || copyState === "focus-manual";
+  const status = manual ? "Automatic copy unavailable. Use your device’s Copy command before dismissing the key."
+    : copyState === "copying" ? "Copying…" : "Copied";
   return <div className="issuedKey"><div>
     <span>copy now · shown once · stored nowhere else</span><span>{reveal.credentialId} · {reveal.policyId}</span>
     {manual
       ? <input aria-label="One-time key" aria-describedby={statusId} readOnly autoFocus={copyState === "focus-manual"} value={reveal.key} onFocus={(event) => event.currentTarget.select()} />
       : <code>{reveal.key}</code>}
-    {copyState !== "idle" ? <span id={statusId} role="status">{manual ? "Automatic copy unavailable. Use your device’s Copy command before dismissing the key." : "Copied"}</span> : null}
+    {copyState !== "idle" ? <span id={statusId} role="status">{status}</span> : null}
   </div><div>
-    {!manual ? <button type="button" className="buttonSecondary" onClick={(event) => void copy(event.currentTarget)}>Copy</button> : null}
+    {!manual ? <button type="button" className="buttonSecondary" aria-disabled={copyState === "copying"} onClick={(event) => void copy(event.currentTarget)}>Copy</button> : null}
     <button type="button" className="buttonSecondary" onClick={onDismiss}>Dismiss</button>
   </div></div>;
 }
