@@ -94,6 +94,68 @@ for (const role of ["user", "admin"] as const) {
   });
 }
 
+for (const role of ["user", "admin"] as const) {
+  test(role + " personal usage restores its page or section when keyboard focus follows history", async ({ page }) => {
+    const demo = role === "user" ? "?demo=user" : "?demo=1";
+    const personal = item(page, role === "user" ? "My usage" : "Usage");
+    const dashboard = item(page, "Dashboard");
+    await page.goto("/dashboard/my-usage" + demo);
+    await expect(personal).toHaveAttribute("aria-current", role === "user" ? "page" : "location");
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("button", { name: "Skip to main content" })).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(dashboard).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(dashboard).toHaveAttribute("aria-current", "page");
+
+    for (let visit = 0; visit < 2; visit++) {
+      await page.goBack();
+      await expect(page).toHaveTitle("My usage · ClawRouter Console");
+      await expect(personal).toHaveAttribute("aria-current", role === "user" ? "page" : "location");
+      await expect(personal).toBeFocused();
+      await expect(personal).toBeInViewport({ ratio: 1 });
+      if (visit === 0) {
+        await page.goForward();
+        await expect(dashboard).toBeFocused();
+        await expect(dashboard).toHaveAttribute("aria-current", "page");
+      }
+    }
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(url => url.pathname === (role === "user" ? "/dashboard/my-usage" : "/dashboard/usage"));
+    await expect(personal).toHaveAttribute("aria-current", "page");
+  });
+}
+
+test("Back does not move pointer focus or undo independent rail scrolling", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "Only the narrow rail scrolls horizontally");
+  const dashboard = item(page, "Dashboard");
+  await page.goto("/dashboard/my-usage?demo=1");
+  await page.evaluate(() => document.fonts.ready);
+  await dashboard.tap();
+  await expect(dashboard).toBeFocused();
+  await page.goBack();
+  await expect(item(page, "Usage")).toHaveAttribute("aria-current", "location");
+  await expect(dashboard).toBeFocused();
+
+  for (const delta of [50, 800]) {
+    await dashboard.press("Enter");
+    await expect(dashboard).toHaveAttribute("aria-current", "page");
+    await dashboard.hover();
+    await page.mouse.wheel(delta, 0);
+    if (delta === 50) {
+      await expect(dashboard).not.toBeInViewport({ ratio: 1 });
+      await expect(dashboard).toBeInViewport();
+    } else {
+      await expect(dashboard).not.toBeInViewport();
+    }
+    const offset = await nav(page).evaluate(el => el.scrollLeft);
+    await page.goBack();
+    await expect(item(page, "Usage")).toHaveAttribute("aria-current", "location");
+    await expect(dashboard).toBeFocused();
+    expect(await nav(page).evaluate(el => el.scrollLeft)).toBe(offset);
+  }
+});
+
 test("background refresh leaves a focused catalog editor and its draft alone", async ({ page }) => {
   await page.clock.setFixedTime(fixtureNow);
   await page.route("**/v1/**", route => {

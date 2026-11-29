@@ -116,8 +116,8 @@ export function useSession() {
     const next = initialViewFromPath();
     if (next === "policies") setAccessTab(initialAccessTab());
     const focused = document.activeElement;
-    // Follow Back/Forward only if focus was tracking the departing page in the nav.
-    const nav = focused?.matches('button[data-console-view][aria-current="page"]') ? focused.closest("nav") : null;
+    // Only follow keyboard focus tracking the departing page (or its parent section).
+    const nav = focused?.matches("button[data-console-view][aria-current]:focus-visible") ? focused.closest("nav") : null;
     const key = window.history.state?.launchFocusKey;
     if ((next === "home" || next === "catalog") && key && !nav && launchFocus.current.epoch === scopeRef.current.epoch) {
       // This popstate listener runs outside React. Remount the destination before finding the exact launcher.
@@ -130,8 +130,16 @@ export function useSession() {
       return;
     }
     setView(next);
-    const target = nav?.querySelector<HTMLButtonElement>(`button[data-console-view="${next}"]`);
-    if (target && target !== focused) target.focus();
+    if (!nav || !focused) return;
+    const rail = nav.getBoundingClientRect();
+    const source = focused.getBoundingClientRect();
+    // A clipped source is no longer tracking the keyboard: preserve the independently scrolled rail.
+    if (source.left < rail.left || source.right > rail.right || source.top < rail.top || source.bottom > rail.bottom) return;
+    const target = nav.querySelector<HTMLButtonElement>(`button[data-console-view="${next}"]`)
+      // Administrators reach personal usage through Usage; members have a direct item.
+      ?? (next === "my-usage" ? nav.querySelector<HTMLButtonElement>('button[data-console-view="usage"]') : null);
+    // The shell reveals the current item in a horizontal rail without moving the document.
+    if (target && target !== focused) target.focus({ preventScroll: nav.scrollWidth > nav.clientWidth });
   }
 
   return {
