@@ -655,6 +655,42 @@ test("a late clipboard denial does not steal focus from Dismiss in My keys", asy
   expect(state.writes).toHaveLength(1);
 });
 
+test("repeated Copy reports the current clipboard write and preserves manual recovery", async ({ page, isMobile }) => {
+  const state = await fixture(page);
+  type Probe = Window & { clipboardProbe: { writes: number; text: string; deny?: () => void } };
+  await page.addInitScript(() => {
+    const probe: Probe["clipboardProbe"] = { writes: 0, text: "" };
+    (window as Probe).clipboardProbe = probe;
+    Object.defineProperty(navigator, "clipboard", { value: { writeText: async (text: string) => {
+      if (++probe.writes > 1) await new Promise<void>((_, reject) => { probe.deny = () => reject(new Error("denied")); });
+      probe.text = text;
+    } } });
+  });
+  await openAdmin(page);
+  await revealAdminKey(page, "example_only");
+  const issued = page.locator(".issuedKey");
+  const shown = await issued.locator("code").innerText();
+  const copy = issued.getByRole("button", { name: "Copy", exact: true });
+  const activate = () => isMobile ? copy.tap() : copy.press("Enter");
+  await activate();
+  await expect(issued.getByRole("status")).toHaveText("Copied");
+  expect(await page.evaluate(() => (window as Probe).clipboardProbe.text)).toBe(shown);
+
+  // Simulate copying unrelated text elsewhere before returning to this key.
+  await page.evaluate(() => { (window as Probe).clipboardProbe.text = "other text"; });
+  await activate();
+  await expect(issued.getByRole("status")).toHaveText("Copying…");
+  await expect(copy).toBeDisabled();
+  await copy.press("Space");
+  expect(await page.evaluate(() => (window as Probe).clipboardProbe.writes)).toBe(2);
+  await page.evaluate(() => (window as Probe).clipboardProbe.deny!());
+  const field = issued.getByRole("textbox", { name: "One-time key" });
+  await expect(field).toHaveValue(shown);
+  await expect(field).toHaveAccessibleDescription(/Automatic copy unavailable/);
+  expect(await page.evaluate(() => (window as Probe).clipboardProbe.text)).toBe("other text");
+  expect(state.writes).toHaveLength(1);
+});
+
 type HashWindow = Window & { releaseHash?: () => void };
 async function delayHash(page: Page) {
   await page.addInitScript(() => {

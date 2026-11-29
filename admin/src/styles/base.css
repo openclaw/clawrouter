@@ -112,7 +112,8 @@ button:hover:not(:disabled) {
 }
 
 button:disabled,
-button.consoleRetry[aria-disabled="true"] {
+button.consoleRetry[aria-disabled="true"],
+.issuedKey button[aria-disabled="true"] {
   cursor: not-allowed;
   opacity: 0.45;
 }
