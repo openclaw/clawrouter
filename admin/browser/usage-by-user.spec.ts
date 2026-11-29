@@ -199,6 +199,53 @@ for (const action of ['Refresh report', 'Apply refinement'] as const) {
  });
 }
 
+for (const field of ['Group by', 'Rank by'] as const) {
+ test('admin ' + field + ' refines and exports the whole edited interval', async ({page, isMobile}) => {
+  const f = await serve(page, 'admin');
+  const day = 86400000, end = Math.floor((f.now - day / 2) / day) * day;
+  const date = (offset: number) => new Date(end + offset * day).toISOString().slice(0, 10);
+  const owner = 'support@example.test';
+  try {
+   for (const [id, user, at] of [['in-range',owner,-3], ['outside-edited-range',owner,-1], ['different-owner','build@example.test',-3]] as const)
+    await f.ingest(id, {principal_id: user, credential_id: 'nightly', occurred_at_ms: end + at * day});
+   await page.emulateMedia({colorScheme: isMobile ? 'dark' : 'light'});
+   await page.goto('/dashboard/usage');
+   const form = page.getByRole('form', {name: 'Usage filters'});
+   await expect(form.getByRole('group', {name: 'Displayed report scope'})).toBeVisible();
+   await form.getByText('Custom interval and exact filters').press('Enter');
+   const start = form.getByLabel('Start', {exact: true}), stop = form.getByLabel('End', {exact: true});
+   await start.fill(date(-6)); await stop.fill(date(0));
+   await form.getByRole('button', {name: 'Apply refinement'}).press('Enter');
+   const calls = page.locator('.personalUsageSummary').getByText('Model calls', {exact: true}).locator('+ dd');
+   await expect(calls).toHaveText('3');
+
+   const matching = field === 'Group by';
+   const from = date(matching ? -4 : -5), to = date(matching ? -2 : -4);
+   const expectedIds = matching ? ['in-range'] : [];
+   await start.fill(from); await stop.fill(to); await form.getByLabel('user (exact)').fill(owner);
+   await form.getByRole('combobox', {name: field, exact: true}).press('ArrowDown');
+   // The displayed report stays on the applied scope while all four fields are drafted.
+   await expect(calls).toHaveText('3');
+   await expect(form.getByRole('group', {name: 'Displayed report scope'})).not.toContainText(owner);
+   await form.getByRole('button', {name: 'Apply refinement'}).press('Enter');
+   await expect(form.getByRole('group', {name: 'Displayed report scope'})).toContainText(owner);
+   const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', {name: 'Export refreshed snapshot JSON'}).press('Enter')]);
+   const stream = await download.createReadStream(); if (!stream) throw Error('No usage export');
+   const chunks: Buffer[] = []; for await (const chunk of stream) chunks.push(chunk);
+   const file = JSON.parse(Buffer.concat(chunks).toString());
+   const receipt = page.getByRole('group', {name:'Export snapshot scope'});
+   await expect(receipt).toContainText(owner);
+   expect(file.events.map((e: {id:string}) => e.id)).toEqual(expectedIds);
+   expect(file.metadata.range).toEqual({from: Date.parse(from), to: Date.parse(to), timezone:'UTC'});
+   expect(file.metadata.filters).toEqual({user: owner});
+   const exported = f.queries.findLast((url: URL) => url.searchParams.get('intent') === 'export')!.searchParams;
+   expect(exported.get(field === 'Group by' ? 'groupBy' : 'rankBy')).toBe(field === 'Group by' ? 'key' : 'tokens');
+   await expect(start).toHaveValue(from); await expect(stop).toHaveValue(to);
+   await expect(calls).toHaveText(String(expectedIds.length));
+  } finally { await page.unrouteAll({behavior:'wait'}); f.close(); }
+ });
+}
+
 test('unbound retained owners stay unavailable and service keys cannot imply an owner',async({page})=>{
  const f=await serve(page,'admin');try{
   await page.goto('/dashboard/usage');
