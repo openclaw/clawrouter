@@ -30,6 +30,7 @@ export function AppShell() {
     return () => { document.title = consoleTitle; };
   }, [pageTitle]);
   const navRef = React.useRef<HTMLElement>(null);
+  const contentRef = React.useRef<HTMLElement>(null);
   React.useLayoutEffect(() => {
     const nav = navRef.current;
     if (!nav || nav.scrollWidth <= nav.clientWidth) return;
@@ -76,58 +77,59 @@ export function AppShell() {
       </button>
     );
   }
-  return (
-    <main className="appShell">
-      <aside className="sidebar">
-        <div className="brandBlock">
-          <span className="brandMark"><Route aria-hidden="true" /></span>
-          <div>
-            <strong>ClawRouter</strong>
-            <span>access gateway</span>
-          </div>
+  return <div className="appShell">
+    <button className="skipNavigation" type="button" onClick={() => contentRef.current?.focus()}>Skip to main content</button>
+    <aside className="sidebar">
+      <div className="brandBlock">
+        <span className="brandMark"><Route aria-hidden="true" /></span>
+        <div>
+          <strong>ClawRouter</strong>
+          <span>access gateway</span>
         </div>
-        <nav className="navTabs" aria-label="console" ref={navRef}>
+      </div>
+      <nav className="navTabs" aria-label="console" ref={navRef}>
+        <div className="navGroup">
+          <span className="navGroupLabel">Workspace</span>
+          {navItems.filter((item) => item.section === "workspace" && (item.id !== "my-usage" || session.role !== "admin")).map(navButton)}
+        </div>
+        {session.role === "admin" ? (
           <div className="navGroup">
-            <span className="navGroupLabel">Workspace</span>
-            {navItems.filter((item) => item.section === "workspace" && (item.id !== "my-usage" || session.role !== "admin")).map(navButton)}
+            <span className="navGroupLabel">Administration</span>
+            {navItems.filter((item) => item.section === "admin").map(navButton)}
           </div>
-          {session.role === "admin" ? (
-            <div className="navGroup">
-              <span className="navGroupLabel">Administration</span>
-              {navItems.filter((item) => item.section === "admin").map(navButton)}
-            </div>
-          ) : null}
-        </nav>
-        <div className="tenantSwitch" title={`${session.tenantId ?? "default"} tenant · ${session.role} · retention ${retentionLabel}`}>
-          <UserAvatar email={session.email} />
+        ) : null}
+      </nav>
+      <div className="tenantSwitch" title={`${session.tenantId ?? "default"} tenant · ${session.role} · retention ${retentionLabel}`}>
+        <UserAvatar email={session.email} />
+        <div>
+          <strong>{session.email ?? "not signed in"}</strong>
+          <span>{session.tenantId ?? "default"} · {session.role} · retention {retentionLabel}</span>
+        </div>
+      </div>
+    </aside>
+
+    <div className="workspace">
+      <header className="topbar">
+        <div className="pageTitle">
+          <span className="pageIcon">{React.createElement(viewIcon(view), { className: "pageIconSvg" })}</span>
           <div>
-            <strong>{session.email ?? "not signed in"}</strong>
-            <span>{session.tenantId ?? "default"} · {session.role} · retention {retentionLabel}</span>
+            <h1 id="console-page-title">{pageTitle}</h1>
+            <p>{viewSubtitle(view)}</p>
           </div>
         </div>
-      </aside>
+        <div className="topActions">
+          <span className={`connectionMeta connectionMeta-${statusTone}`} title="Last successful access-data refresh. While visible, this tab refreshes every 30 seconds, on focus, and when the browser comes back online.">
+            <span className="connectionDot" aria-hidden="true" />
+            <strong>{statusPresentation.label}</strong>
+            <span className="connectionSeparator" aria-hidden="true">·</span>
+            <span>Updated</span>
+            {lastUpdatedAt ? <time dateTime={new Date(lastUpdatedAt).toISOString()}>{formatTimestamp(lastUpdatedAt)}</time> : <span>pending</span>}
+          </span>
+          <ThemeToggle value={theme} onChange={setTheme} />
+        </div>
+      </header>
 
-      <section className="workspace">
-        <header className="topbar">
-          <div className="pageTitle">
-            <span className="pageIcon">{React.createElement(viewIcon(view), { className: "pageIconSvg" })}</span>
-            <div>
-              <h1>{pageTitle}</h1>
-              <p>{viewSubtitle(view)}</p>
-            </div>
-          </div>
-          <div className="topActions">
-            <span className={`connectionMeta connectionMeta-${statusTone}`} title="Last successful access-data refresh. While visible, this tab refreshes every 30 seconds, on focus, and when the browser comes back online.">
-              <span className="connectionDot" aria-hidden="true" />
-              <strong>{statusPresentation.label}</strong>
-              <span className="connectionSeparator" aria-hidden="true">·</span>
-              <span>Updated</span>
-              {lastUpdatedAt ? <time dateTime={new Date(lastUpdatedAt).toISOString()}>{formatTimestamp(lastUpdatedAt)}</time> : <span>pending</span>}
-            </span>
-            <ThemeToggle value={theme} onChange={setTheme} />
-          </div>
-        </header>
-
+      <main className="consoleContent" ref={contentRef} tabIndex={-1} aria-labelledby="console-page-title">
         {statusPresentation.showBar ? (
           <div className={`statusBar statusBar-${statusTone}${refreshError ? " refreshNotice" : ""}`} role="status" aria-live="polite">
             {refreshError ? <>
@@ -351,7 +353,7 @@ export function AppShell() {
         {view === "subscriptions" && session.role === "admin" ? <SubscriptionsScreen data={subscriptions} policies={keys} grants={upstreamGrants} providers={providers} refreshQuota={refreshUpstreamGrantQuota} busy={upstream.busy} actionError={upstream.error} /> : null}
 
         {view === "usage" && session.role === "admin" ? <><div className="personalActions"><button type="button" className="buttonSecondary" onClick={() => navigateTo("my-usage")}>My usage</button></div><CompleteUsageScreen data={adminUsage}/><details><summary>Authoritative allowances and legacy diagnostics</summary><UsageScreen request={request} keys={keys} credentials={credentials} services={services} overview={adminOverview} tenants={tenantSummaries} usageRows={usageRows} usage={usageSnapshot} usageLoaded={usageLoaded} usageStale={usage.stale} usageError={usage.error} usageUpdatedAt={usage.updatedAt} /></details></> : null}
-      </section>
-    </main>
-  );
+      </main>
+    </div>
+  </div>;
 }
