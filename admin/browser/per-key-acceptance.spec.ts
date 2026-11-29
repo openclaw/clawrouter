@@ -188,7 +188,9 @@ for (const role of ['user', 'admin'] as const) {
       await expect(calls(page)).toHaveText('4');
       await expect(events.locator('tbody tr')).toHaveCount(4);
       await setInterval(page, new Date(Date.parse(from) - day).toISOString(), from);
-      await expect(summary(page).getByText(/^No calls in discovered locations for this range/)).toBeVisible();
+      await expect(summary(page).getByText(role === 'admin'
+        ? 'No calls matched the selected filters in this range.'
+        : 'No calls in discovered locations for this range for your current access.', { exact: true })).toBeVisible();
       await expect(calls(page)).toHaveText('0');
     });
   });
