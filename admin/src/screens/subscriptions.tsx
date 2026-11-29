@@ -27,7 +27,8 @@ export function SubscriptionsScreen({ data, policies, grants, providers, refresh
       <div className="subscriptionToolbar">
         <label>Policy<select disabled={!data.visiblePolicies.length} value={data.policyId} onChange={event => data.setPolicyId(event.target.value)} aria-label="Subscription policy">{data.visiblePolicies.map(policy => <option key={policy.policyId} value={policy.policyId}>{policy.policyId}{!policy.enabled ? " (disabled)" : ""}</option>)}</select></label>
         <label>Usage range<select value={data.days} onChange={event => data.setDays(Number(event.target.value))}><option value={1}>24 hours</option><option value={7}>7 days</option><option value={14}>14 days</option><option value={30}>30 days</option><option value={31}>31 days</option></select></label>
-        <button type="button" className="buttonSecondary" disabled={data.loading || !policy} onClick={data.refresh}>Refresh usage</button>
+        <button type="button" className="buttonSecondary consoleRetry" disabled={!policy} aria-disabled={data.loading || !policy} aria-busy={data.loading}
+          onClick={() => { if (!data.loading) data.refresh(); }}>Refresh usage</button>
       </div>
       <label className="checkLabel"><input type="checkbox" checked={data.showRetired} onChange={event => data.setShowRetired(event.target.checked)} /><span>Show retired / disabled history</span></label>
       <h2>Claude included quota first</h2>

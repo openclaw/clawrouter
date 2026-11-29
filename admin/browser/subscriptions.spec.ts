@@ -1,5 +1,5 @@
 import snapshot from "../../worker/generated/provider-snapshot.json" with { type: "json" };
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page, type Route } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
 const routing = { strategy: "most_remaining", stickiness: "none", failover: true, staleState: "allow", staleAfterSeconds: 300, eligibleGrants: {}, includedQuotaReservePercent: 5, environmentFallback: true };
@@ -136,6 +136,61 @@ async function inventoryFixture(page: Page, inventory: { policies: Record<string
   });
   return requests;
 }
+
+test("keyboard refresh stays on the selected policy and range through a failed read and retry", async ({ page }) => {
+  const other = { ...policy, policyId: "research_pool" };
+  const account = scopedGrant(other.policyId, "Research account");
+  const requests = await inventoryFixture(page, { policies: [policy, other], grants: [grant, account] });
+  const reads: Route[] = [];
+  await page.route("**/v1/admin/upstream-grants/usage?**", route => { reads.push(route); });
+  const reply = async (index: number, policyId: string, days: number, count: number | null) => {
+    await expect.poll(() => reads.length).toBeGreaterThan(index);
+    const route = reads[index], request = route.request(), params = new URL(request.url()).searchParams;
+    expect([request.method(), params.get("scope"), params.get("scopeId"), params.get("days")]).toEqual(["GET", "policies", policyId, String(days)]);
+    if (count === null) return route.fulfill({ status: 503, json: { error: { message: "Synthetic usage offline" } } });
+    const totals = { provider: "anthropic", grantLane: "subscription", requests: count, inputTokens: count * 10, outputTokens: 0, cacheReadTokens: 0, cacheWriteTokens: 0, costMicros: 0 };
+    const until = Date.UTC(2030, 0, 1);
+    return route.fulfill({ json: { days, since: until - days * 86400000, until, retentionDays: 30, daily: [],
+      grants: count ? [{ ...totals, grantKey: policyId === other.policyId ? account.key : grant.key }] : [], lanes: count ? [totals] : [] } });
+  };
+  const policySelect = page.getByLabel("Subscription policy"), range = page.getByLabel("Usage range");
+  const refresh = page.getByRole("button", { name: "Refresh usage", exact: true });
+  const metrics = page.locator(".subscriptionCard .subscriptionMetrics strong"), summary = page.locator(".subscriptionSummary");
+  await page.goto("/dashboard/subscriptions");
+  await expect.poll(() => reads.length).toBe(1);
+  await policySelect.press("End");
+  await expect(page.locator(".subscriptionCard h2")).toHaveText("Research account");
+  await reply(1, other.policyId, 7, null);
+  await expect(summary.getByRole("alert")).toContainText("Synthetic usage offline");
+  await reply(0, policy.policyId, 7, 42); // The earlier policy resolves last.
+  await expect(metrics).toHaveText(["—", "—", "—"]);
+  await range.press("ArrowDown");
+  await expect(range).toHaveValue("14");
+  await reply(2, other.policyId, 14, 0);
+  await expect(metrics).toHaveText(["0", "0", "$0.00"]);
+  await expect(summary.getByRole("alert")).toHaveCount(0);
+
+  await page.keyboard.press("Tab");
+  await expect(refresh).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(summary.getByRole("status")).toHaveText("Loading usage…");
+  await expect(refresh).toBeDisabled();
+  await expect(refresh).toBeFocused();
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Space");
+  await reply(3, other.policyId, 14, null);
+  await expect(summary.getByRole("alert")).toContainText("Displayed usage may be stale.");
+  await expect(refresh).toBeEnabled();
+  await expect(refresh).toBeFocused();
+  await page.keyboard.press("Enter");
+  await reply(4, other.policyId, 14, 9);
+  await expect(metrics).toHaveText(["9", "90", "$0.00"]);
+  await expect(summary.locator(".subscriptionMetrics strong")).toHaveText(["9", "0", "$0.00"]);
+  await expect(summary.getByRole("alert")).toHaveCount(0);
+  await expect(refresh).toBeFocused();
+  expect(reads).toHaveLength(5);
+  expect(requests.filter(row => row.method !== "GET")).toEqual([]);
+});
 
 test("long subscription names and status badges fit inside their card", async ({ page, isMobile }) => {
   await page.setViewportSize(isMobile ? { width: 360, height: 780 } : { width: 1280, height: 800 });
