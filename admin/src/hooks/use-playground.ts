@@ -163,16 +163,13 @@ export function usePlayground({ gatewayOrigin, demoMode, setStatus, models, serv
       if (operationRef.current !== operation) return;
       const responseError = result.ok ? undefined : playgroundResponseText(result.raw) || `Request failed with HTTP ${result.status}`;
       appendTurn({ prompt, raw: result.raw, requestPreview, provider, model, endpoint, status: result.status, startedAt, retention: result.retention, error: responseError });
-      if (responseError) {
-        setStatus(responseError);
-        return;
-      }
-      setStatus("playground ready");
+      // The turn owns the full diagnostic; the console-wide status only needs the outcome.
+      setStatus(result.ok ? "playground ready" : `Playground request failed (HTTP ${result.status}).`);
     } catch (caught) {
       if (operationRef.current !== operation) return;
       const message = errorMessage(caught);
       appendTurn({ prompt, raw: message, requestPreview, provider, model, endpoint, status: null, startedAt, retention: "unknown", error: message });
-      setStatus(message);
+      setStatus("Playground request failed.");
     } finally {
       if (operationRef.current === operation) {
         operationRef.current = null;

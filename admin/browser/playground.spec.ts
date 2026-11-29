@@ -355,17 +355,38 @@ test("a late gateway error does not interrupt editing the next request's setting
   await expect(page.locator(".debugPayload")).toContainText("Which route is shorter?");
 });
 
-test("a sent request with a gateway error remains inspectable", async ({ page }) => {
-  const message = page.getByRole("textbox", { name: "Message", exact: true });
-  await message.fill("Check route availability.");
-  await message.press("Enter");
-  await expect.poll(() => requestCount(page)).toBe(1);
-  await page.evaluate(() => (window as TestWindow).playgroundRequests[0].resolve(new Response("Temporarily unavailable", { status: 503 })));
-  await expect(page.locator(".chatMessageAssistant")).toContainText("Gateway error");
-  await expect(page.locator(".chatMessageAssistant")).toContainText("Temporarily unavailable");
-  await expect(page.locator(".inspectorTopline")).toContainText("503");
-  await expect(page.locator(".composerDock [role=alert]")).toHaveCount(0);
-});
+for (const failure of ["HTTP", "transport"] as const) {
+  test(`a verbose ${failure} error stays in its inspectable turn, not the console status`, async ({ page }) => {
+    const detail = "Inventory validation failed.\n\n" + Array.from({ length: 24 }, (_, i) =>
+      `items[${i}].sha256: expected ${"ab43c719".repeat(8)} for this archive.`).join("\n");
+    const message = page.getByRole("textbox", { name: "Message", exact: true });
+    await message.fill("Validate the archive manifest.");
+    await message.press("Enter");
+    await expect.poll(() => requestCount(page)).toBe(1);
+    await page.evaluate(({ detail, failure }) => {
+      const request = (window as TestWindow).playgroundRequests[0];
+      if (failure === "HTTP") request.resolve(new Response(detail, { status: 422 }));
+      else request.reject(new Error(detail));
+    }, { detail, failure });
+
+    const summary = failure === "HTTP" ? "Playground request failed (HTTP 422)." : "Playground request failed.";
+    await expect(page.locator(".statusBar span")).toHaveText(summary);
+    const reply = page.getByRole("button", { name: "Inspect assistant response" });
+    await expect(reply).toContainText("Gateway error");
+    await expect(reply.locator(".messageBody")).toHaveJSProperty("textContent", detail);
+    await expect(page.locator(".composerDock [role=alert]")).toHaveCount(0);
+    await page.getByRole("button", { name: "Close turn inspector" }).press("Enter");
+    await page.getByRole("button", { name: "New chat" }).focus();
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("button", { name: "Inspect user message" })).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(reply).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(page.locator(".inspectorTopline")).toContainText(failure === "HTTP" ? "422" : "failed");
+    await page.getByRole("button", { name: "Response", exact: true }).press("Space");
+    await expect(page.locator(".debugPayload")).toHaveJSProperty("textContent", detail);
+  });
+}
 
 for (const action of ["earlier turn", "same turn", "Request", "Response", "select text", "close", "none"] as const) {
   test(`completion after inspector action: ${action}`, async ({ page }) => {
