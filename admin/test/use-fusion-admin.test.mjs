@@ -4,6 +4,7 @@ import { stripTypeScriptTypes } from "node:module";
 import test from "node:test";
 import { policyRequestCost } from "../../shared/request-pricing.ts";
 import { fusionAdviserModels } from "../../shared/fusion-strategy.ts";
+import { parseFusionAdviserDraft } from "../src/fusion-adviser-input.ts";
 import { errorMessage, policyCoversProvider } from "../src/domain.ts";
 
 // Execute the hook owner; browser coverage supplies React and the real panel.
@@ -25,8 +26,8 @@ function mount(initialize = true) {
     const slot = index++;
     return cells[slot] ??= { current: initial };
   };
-  const hook = new Function("useState", "useRef", "errorMessage", "policyCoversProvider", "policyRequestCost", "fusionAdviserModels", "defaultFusion", "demo", `${source}\nreturn useFusionAdmin;`)
-    (useState, useRef, errorMessage, policyCoversProvider, policyRequestCost, fusionAdviserModels, config, { fusion: config });
+  const hook = new Function("useState", "useRef", "parseFusionAdviserDraft", "errorMessage", "policyCoversProvider", "policyRequestCost", "fusionAdviserModels", "defaultFusion", "demo", `${source}\nreturn useFusionAdmin;`)
+    (useState, useRef, parseFusionAdviserDraft, errorMessage, policyCoversProvider, policyRequestCost, fusionAdviserModels, config, { fusion: config });
   const dependencies = {
     allowDemo: false, demoMode: false, gatewayOrigin: "https://router.example", policies: [], selectedPolicyId: "policy_a",
     setStatus: value => statuses.push(value),
@@ -112,6 +113,17 @@ test("reset retires an in-flight Fusion receipt", async () => {
   assert.equal(f.render().fusion.config.aggregatorModel, "");
   assert.equal(f.render().fusion.policyId, "");
   assert.equal(f.render().fusion.readiness, null);
+});
+
+test("an over-limit adviser draft cannot be silently truncated by check or save", async () => {
+  const f = mount();
+  const adviserModels = ["fixture/a", "fixture/b", "fixture/c", "fixture/d", "fixture/e"];
+  f.render().fusion.setConfig(current => ({ ...current, adviserModels }));
+  await f.render().fusion.check();
+  await f.render().fusion.save(event);
+  assert.equal(f.requests.length, 0);
+  assert.match(f.render().fusion.error, /four or fewer/);
+  assert.deepEqual(f.render().fusion.config.adviserModels, adviserModels);
 });
 
 test("Fusion admits one operation while preserving a failed save for retry", async () => {
