@@ -40,18 +40,19 @@ test("Usage renders recorded cost bases and partial Fusion without reclassifying
   });
   state.usage.usage.events = [
     ...cases.map(([basis, amount]) => event(basis, basis, amount)),
-    { ...event("synth", "policy_fixed", 1_000_000), compound_request_id: "fusion", compound_request_stage: "fusion_synthesizer", compound_request_size: 3 },
+    { ...event("synth", "policy_fixed", 7), compound_request_id: "fusion", compound_request_stage: "fusion_synthesizer", compound_request_size: 3 },
     { ...event("adviser", "unpriced_usage", 0), compound_request_id: "fusion", compound_request_stage: "fusion_adviser", compound_request_index: 1, compound_request_size: 3 },
   ];
   Object.assign(state.usage.usage.summary, { requestCount: 1_000, actualCostMicros: 2_000_000, unpricedRequestCount: 2 });
   await page.goto("/dashboard/usage");
   await openLegacyUsage(page);
-  await expect(page.locator(".auditCost strong")).toHaveText([...cases.map(([, , value]) => value), "≥$1.00 accounted; 1 unpriced"]);
+  await expect(page.locator(".auditCost strong")).toHaveText([...cases.map(([, , value]) => value), "≥$0.000007 accounted; 1 unpriced"]);
   await expect(page.locator(".auditCost small")).toHaveText([...cases.map(([, , , label]) => label), "accounted spend"]);
   const spend = page.locator(".usageSummaryGrid .metric").filter({ has: page.getByText("accounted spend", { exact: true }) });
   await expect(spend.locator("strong")).toHaveText("$2.00 accounted; 2 unpriced");
   await expect(spend.locator("small")).toContainText("Last 30 days · May include estimates");
   await page.locator(".compoundRequestToggle").click();
+  await expect(page.locator(".compoundRequestHeader")).toContainText("accounted spend: ≥$0.000007 accounted; 1 unpriced");
   await expect(page.locator(".compoundRequest")).toContainText("Partial model call detail");
   await expect(page.locator(".compoundRequest")).toContainText("partial call history");
   await expect(page.locator(".compoundRequest")).toContainText("2 of 3 calls");

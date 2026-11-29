@@ -15,12 +15,16 @@ export function formatMicros(value: number | null | undefined): string {
   return `$${(value / 1_000_000).toFixed(2)}`;
 }
 
-/** Configured caps are exact microdollars, not rounded observations of spend. */
-export function formatConfiguredLimit(micros: number): string {
+function formatExactMicros(micros: number, prefix: "$" | "≥$"): string {
   if (!Number.isSafeInteger(micros) || micros < 0) return "Unknown";
   const digits = String(micros).padStart(7, "0");
   const fraction = digits.slice(-6).replace(/0+$/, "").padEnd(2, "0");
-  return "$" + digits.slice(0, -6) + "." + fraction;
+  return prefix + digits.slice(0, -6) + "." + fraction;
+}
+
+/** Configured caps are exact microdollars, not rounded observations of spend. */
+export function formatConfiguredLimit(micros: number): string {
+  return formatExactMicros(micros, "$");
 }
 
 type LimitFormatter = (micros: number) => string;
@@ -50,7 +54,9 @@ export function presentCost(micros: number, basis: string | null | undefined, re
 export function presentAccountedSpend(summary: Pick<UsageSummary, "requestCount" | "actualCostMicros" | "unpricedRequestCount">, complete = true) {
   const { requestCount, actualCostMicros, unpricedRequestCount } = summary;
   const allUnpriced = actualCostMicros === 0 && requestCount > 0 && unpricedRequestCount === requestCount;
-  const value = allUnpriced ? "Price unavailable" : `${complete ? "" : "≥"}${formatMicros(actualCostMicros)}${unpricedRequestCount ? ` accounted; ${unpricedRequestCount} unpriced` : ""}`;
+  // A lower bound cannot round above the visible subtotal or qualify another inequality.
+  const amount = complete ? formatMicros(actualCostMicros) : formatExactMicros(actualCostMicros, "≥$");
+  const value = allUnpriced ? "Price unavailable" : `${amount}${unpricedRequestCount ? ` accounted; ${unpricedRequestCount} unpriced` : ""}`;
   // Aggregates have no basis breakdown. The bounded event sample cannot supply one.
   const note = ["May include estimates", unpricedRequestCount == null ? "price coverage unavailable" : unpricedRequestCount ? `${unpricedRequestCount} unpriced calls excluded` : "", complete ? "" : "partial call history"].filter(Boolean).join(" · ");
   return { label: "accounted spend", value, note };

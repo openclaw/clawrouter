@@ -73,6 +73,11 @@ test("partial Fusion totals remain lower bounds, including mixed unavailable cal
   const partial = presentAccountedSpend({ requestCount: 2, actualCostMicros: 2_000_000, unpricedRequestCount: 1 }, false);
   assert.equal(partial.value, "≥$2.00 accounted; 1 unpriced");
   assert.match(partial.note, /partial call history/);
+  for (const [micros, bound] of [[0, "$0.00"], [1, "$0.000001"], [9_999, "$0.009999"], [10_000, "$0.01"], [15_001, "$0.015001"], [Number.MAX_SAFE_INTEGER, "$9007199254.740991"]]) {
+    const summary = { requestCount: 2, actualCostMicros: micros, unpricedRequestCount: 1 };
+    assert.equal(presentAccountedSpend(summary, false).value, "≥" + bound + " accounted; 1 unpriced");
+  }
+  assert.equal(presentAccountedSpend({ requestCount: 2, actualCostMicros: Number.MAX_SAFE_INTEGER + 1, unpricedRequestCount: 0 }, false).value, "Unknown");
   const unavailable = presentAccountedSpend({ requestCount: 2, actualCostMicros: 0, unpricedRequestCount: 2 }, false);
   assert.equal(unavailable.value, "Price unavailable");
   assert.match(unavailable.note, /partial call history/);
