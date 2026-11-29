@@ -188,6 +188,7 @@ export function AppShell() {
             services={filteredServices}
             allServices={services}
             selected={selectedService}
+            explicitlySelected={selectedService?.id === catalog.selectedServiceId}
             models={models}
             serviceRoutes={serviceRoutes}
             policies={keys}
