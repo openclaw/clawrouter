@@ -263,7 +263,7 @@ function UsageControls({ query, appliedRange, onChange, onRefresh, onClear, onPr
   </form>;
 }
 
-function EventDetails({ event, peers, page, index }: { event: PersonalUsageEvent; peers: PersonalUsageEvent[]; page: number; index: number }) {
+function EventDetails({ event, peers, page, index, open, onToggle }: { event: PersonalUsageEvent; peers: PersonalUsageEvent[]; page: number; index: number; open?: boolean; onToggle?: () => void }) {
   const fields = {
     'Event ID': event.id,
     Capability: event.capability,
@@ -285,8 +285,8 @@ function EventDetails({ event, peers, page, index }: { event: PersonalUsageEvent
     'Fusion stage': event.compoundStage,
   };
   const related = peers.map((peer, peerIndex) => ({ peer, peerIndex })).filter(({ peer, peerIndex }) => peer.compoundRequestId === event.compoundRequestId && peerIndex !== index);
-  return <details>
-    <summary>Call details</summary>
+  return <details open={open}>
+    <summary onClick={onToggle && (e => { e.preventDefault(); onToggle(); })}>Call details</summary>
     <dl className="personalEventDetails">{Object.entries(fields).map(([key, value]) => <div key={key}><dt>{key}</dt><dd>{value ?? 'Not reported'}</dd></div>)}</dl>
     <p>Value retained in the usage ledger; not proof of upstream price or completed budget settlement.</p>
     {event.estimateReason?.includes('max_declared_rate') ? <p className="personalWarning">Maximum declared rate used as a reporting-only estimate; not a guaranteed upper bound.</p> : null}
@@ -374,11 +374,45 @@ function UsageRanking({ value, query, setQuery, canRefine, onKey, metric }: { va
   </section>;
 }
 
+function ReportPlaceholder({ loading }: { loading: boolean }) {
+  return <p className="personalNote">{loading ? 'Loading report…' : 'A usage report is needed for this view. Use Retry report above if the read failed.'}</p>;
+}
+
 const activityColumns = { time: 'Time', model: 'Model / key', outcome: 'Outcome', tokens: 'Input / output', price: 'Reporting cost' } as const;
 
-function UsageActivity({ data, timezone }: { data: PersonalUsageData; timezone: string }) {
+function UsageActivity({ data }: { data: PersonalUsageData }) {
   const { events, firstEventPage } = data, page = events.value;
   const heading = useRef<HTMLHeadingElement>(null);
+  const [expanded, setExpanded] = useState(() => new Set<string>());
+  const keys = useMemo(() => {
+    // An ID and timestamp can repeat across shards. Only restore unambiguous,
+    // identical metadata; indistinguishable calls still toggle natively.
+    const seen = new Set<string>(), repeated = new Set<string>();
+    const all = (page?.events ?? []).map(event => {
+      const key = JSON.stringify(event, Object.keys(event).sort());
+      if (seen.has(key)) repeated.add(key);
+      seen.add(key);
+      return key;
+    });
+    return all.map(key => repeated.has(key) ? undefined : key);
+  }, [page]);
+  useEffect(() => {
+    if (!page) return; // A pending read isn't an empty result.
+    const visible = new Set(keys);
+    setExpanded(current => {
+      const kept = new Set([...current].filter(key => visible.has(key)));
+      return kept.size === current.size ? current : kept;
+    });
+  }, [page, keys]);
+  function toggle(key: string) {
+    setExpanded(current => {
+      const next = new Set(current);
+      if (next.has(key)) next.delete(key); else next.add(key);
+      return next;
+    });
+  }
+  if (!data.report.value) return <ReportPlaceholder loading={data.report.loading} />;
+  const timezone = data.report.value.query.timezone;
   const time = (at: number) => new Date(at).toLocaleString('en-US', { timeZone: timezone, month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
   return <section className="dashboardPanel personalSection" aria-label="Recent model calls">
     <header className="personalSectionHeader"><div><h2 ref={heading} tabIndex={-1}>Recent model calls</h2><p>100 per page · metadata only · {timezone}</p></div></header>
@@ -391,18 +425,21 @@ function UsageActivity({ data, timezone }: { data: PersonalUsageData; timezone: 
         <table className="personalTable personalActivityTable" role="table">
           <thead role="rowgroup"><tr role="row">{Object.values(activityColumns).map(label => <th key={label} scope="col" role="columnheader">{label}</th>)}</tr></thead>
           <tbody role="rowgroup">
-            {page.events.map((event, index) => <tr role="row" id={usageEventAnchor(data.page, index)} key={usageEventAnchor(data.page, index) + ':' + event.id}>
-              <td role="cell" className="personalCallTime"><time dateTime={iso(event.occurredAt)}>{time(event.occurredAt)}</time></td>
-              <th scope="row" role="rowheader">
-                <strong>{event.model ?? 'Unattributed model'}</strong>
-                <small>{event.keyId === null ? 'Dashboard session' : 'Key: ' + event.keyId}</small>
-                <small>{event.provider} · {event.callKind}</small>
-                <EventDetails event={event} peers={page.events} page={data.page} index={index} />
-              </th>
-              <td role="cell" data-label={activityColumns.outcome}>{event.status}</td>
-              <td role="cell" data-label={activityColumns.tokens}>{count(event.inputTokens)} / {count(event.outputTokens)}</td>
-              <td role="cell" data-label={activityColumns.price}><strong>{priceText(event.costClass, event.reportingCostMicros)}</strong><small>{laneLabel[event.lane]} · {costClassLabel[event.costClass]}</small></td>
-            </tr>)}
+            {page.events.map((event, index) => {
+              const key = keys[index];
+              return <tr role="row" id={usageEventAnchor(data.page, index)} key={key ?? usageEventAnchor(data.page, index)}>
+                <td role="cell" className="personalCallTime"><time dateTime={iso(event.occurredAt)}>{time(event.occurredAt)}</time></td>
+                <th scope="row" role="rowheader">
+                  <strong>{event.model ?? 'Unattributed model'}</strong>
+                  <small>{event.keyId === null ? 'Dashboard session' : 'Key: ' + event.keyId}</small>
+                  <small>{event.provider} · {event.callKind}</small>
+                  <EventDetails event={event} peers={page.events} page={data.page} index={index} open={key ? expanded.has(key) : undefined} onToggle={key ? () => toggle(key) : undefined} />
+                </th>
+                <td role="cell" data-label={activityColumns.outcome}>{event.status}</td>
+                <td role="cell" data-label={activityColumns.tokens}>{count(event.inputTokens)} / {count(event.outputTokens)}</td>
+                <td role="cell" data-label={activityColumns.price}><strong>{priceText(event.costClass, event.reportingCostMicros)}</strong><small>{laneLabel[event.lane]} · {costClassLabel[event.costClass]}</small></td>
+              </tr>;
+            })}
           </tbody>
         </table>
       </div>}
@@ -583,8 +620,8 @@ export function MyUsageScreen({ data, keys: currentKeys = [] }: { data: Personal
     data.refine({ ...q, filters, rankOffset: 0 });
   }
   function panelContent(name: Panel) {
-    if (name === 'activity' && value) return <UsageActivity data={data} timezone={value.query.timezone} />;
-    if (!value) return <p className="personalNote">{report.loading ? 'Loading report…' : 'A usage report is needed for this view. Use Retry report above if the read failed.'}</p>;
+    if (name === 'activity') return <UsageActivity data={data} />;
+    if (!value) return <ReportPlaceholder loading={report.loading} />;
     if (name === 'overview') {
       const metrics = <div className="personalOverviewToolbar"><MetricSwitch metric={metric} onChange={setMetric} /></div>;
       const ranking = <UsageRanking value={value} query={query} setQuery={setQuery} canRefine={!report.error} onKey={selectKey} metric={metric} />;
