@@ -856,6 +856,11 @@
   text-transform: none;
 }
 
+.userDirectory .entityTitle {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
 .userListHeader {
   display: grid;
   grid-template-columns: minmax(220px, 360px) auto;
