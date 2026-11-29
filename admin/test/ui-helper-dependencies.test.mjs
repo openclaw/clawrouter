@@ -42,6 +42,17 @@ test("Catalog only hands off an exact proxy model the Playground preset can repr
   assert.equal(catalogPlaygroundTarget(service, id, [], [route]).preset, null);
 });
 
+test("Catalog never resumes a service body for a different model on the same route", async () => {
+  const { applyCatalogPlaygroundPreset, catalogPlaygroundTarget } = await loadHeadlessModule("ui-helpers");
+  const models = [{ id: "fixture/a" }, { id: "fixture/b" }];
+  const route = { provider: "fixture", route: "/v1/proxy/fixture/embed", endpoint: "embed", methods: ["POST"], requestFormat: "openai.embeddings", models };
+  const target = id => catalogPlaygroundTarget({ provider: "fixture", modelIds: [] }, id, [], [route]).preset;
+  const a = target(models[0].id), b = target(models[1].id);
+  const edited = { ...a, servicePayload: JSON.stringify({ model: models[0].id, input: "Field notes" }) };
+  assert.deepEqual(applyCatalogPlaygroundPreset(edited, a, route), edited);
+  assert.deepEqual(applyCatalogPlaygroundPreset(edited, b, route), b);
+});
+
 test("Catalog conversation paths select a capable model from the inspected provider only", async () => {
   const { catalogPlaygroundTarget } = await loadHeadlessModule("ui-helpers");
   const chat = "/v1/chat/completions", responses = "/v1/responses";

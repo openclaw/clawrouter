@@ -83,13 +83,16 @@ export function prepareUsageFile(report: CompleteUsageReport,events: CompleteUsa
 }
 /** Current rank page only, explicitly distinct from the refreshed full event export. */
 export function prepareUsageGroupsFile(report:CompleteUsageReport,audience:UsageAudience) {
-  const metadata={...exportMetadata(report,audience,'current rank page'),rank:{offset:report.rank.offset,distinctGroups:report.rank.distinctGroups,hasMore:report.rank.hasMore}};
+  const {groupBy, rankBy} = report.query;
+  const metadata = {...exportMetadata(report, audience, 'current rank page'), rank: {
+    groupBy, rankBy, offset: report.rank.offset, distinctGroups: report.rank.distinctGroups, hasMore: report.rank.hasMore,
+  }};
   const headers=['owner','identity',...metricKeys,'recordedChargeMicros','chargeReportedCalls',...lanes.flatMap(l=>classes.flatMap(c=>[l+'_'+c+'_calls',l+'_'+c+'_amountMicros']))];
   const rows=report.groups.map(g=>[g.identity.owner,g.identity.value,...metricKeys.map(k=>g.metrics[k]),g.recordedChargeMicros,g.chargeReportedCalls,...lanes.flatMap(l=>classes.flatMap(c=>{const v=g.costs.find(v=>v.lane===l&&v.costClass===c);return [v?.calls??0,c==='unknown'?null:v?.amountMicros??null];}))]);
   const newline=String.fromCharCode(13,10);
   const content=[['metadata',JSON.stringify(metadata)],headers,...rows].map(row=>row.map(csvCell).join(',')).join(newline)+newline;
   if(bytes(content)>bound)fail('Export exceeds 16 MiB; narrow the range or filters');
-  return {content,type:'text/csv;charset=utf-8',filename:'usage-current-rank-page.csv',metadata};
+  return {content, type: 'text/csv;charset=utf-8', filename: `usage-current-rank-page-${groupBy}-by-${rankBy}.csv`, metadata};
 }
 export async function exportRefreshedUsage({request,origin,audience,query,rangeInput,signal,isCurrent,onReport}:{request:ConsoleRequest;origin:string;audience:UsageAudience;query:CompleteUsageQuery;rangeInput?:UsageRangeInput;signal:AbortSignal;isCurrent:()=>boolean;onReport?:(report:CompleteUsageReport)=>void},format:'csv'|'json') {
   const frozen=structuredClone(query),frozenInput=rangeInput&&structuredClone(rangeInput),endpoint=usageEndpoint(audience);let report:CompleteUsageReport|undefined;

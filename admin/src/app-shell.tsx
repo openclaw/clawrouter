@@ -13,7 +13,7 @@ import { UsageScreen } from "./screens/users-usage";
 import { UsersScreen } from "./screens/users";
 import { CompleteUsageScreen } from "./screens/complete-usage";
 import { applyTheme, readTheme } from "./theme";
-import { formatTimestamp } from "./ui-helpers";
+import { applyCatalogPlaygroundPreset, formatTimestamp } from "./ui-helpers";
 import { useConsole } from "./console-controller-context";
 import { consoleStatusPresentation } from "./status-display";
 import type { AccessPolicy } from "./ui-types";
@@ -33,15 +33,25 @@ export function AppShell() {
   const contentRef = React.useRef<HTMLElement>(null);
   React.useLayoutEffect(() => {
     const nav = navRef.current;
-    if (!nav || nav.scrollWidth <= nav.clientWidth) return;
+    if (!nav) return;
     const current = nav.querySelector<HTMLElement>("[aria-current]");
-    if (!current || (nav.contains(document.activeElement) && document.activeElement !== current)) return;
-    const rail = nav.getBoundingClientRect();
-    const item = current.getBoundingClientRect();
-    if (item.left < rail.left || item.right > rail.right) {
-      // Reveal the destination without scrolling the page or taking keyboard focus.
-      nav.scrollLeft += item.left - rail.left + (item.width - rail.width) / 2;
-    }
+    if (!current) return;
+    const reveal = () => {
+      if (nav.scrollWidth <= nav.clientWidth || (nav.contains(document.activeElement) && document.activeElement !== current)) return;
+      const rail = nav.getBoundingClientRect();
+      const item = current.getBoundingClientRect();
+      if (item.left < rail.left || item.right > rail.right) {
+        // Reveal the destination without scrolling the page or taking keyboard focus.
+        nav.scrollLeft += item.left - rail.left + (item.width - rail.width) / 2;
+      }
+    };
+    reveal();
+    if (document.fonts.status !== "loading") return;
+    // The fallback font may have a shorter rail. Respect any scrolling since the first reveal.
+    const initialScroll = nav.scrollLeft;
+    const afterFonts = () => { if (nav.scrollLeft === initialScroll) reveal(); };
+    document.fonts.addEventListener("loadingdone", afterFonts, { once: true });
+    return () => document.fonts.removeEventListener("loadingdone", afterFonts);
   }, [view, session.role]);
   const refreshError = [shell.refreshError, usage.error].filter(Boolean).join("; ");
   const usageLabel = session.role === "admin" ? "Usage" : "Quota";
@@ -217,7 +227,7 @@ export function AppShell() {
             onSetConnection={setProviderConnection}
             onSetProviderBudget={setProviderBudget}
             onPlay={(preset) => {
-              setPlayground((current) => ({ ...current, ...preset }));
+              setPlayground((current) => applyCatalogPlaygroundPreset(current, preset, selectedServiceRoute));
               navigateTo("playground");
             }}
             onAdd={(service) => {
