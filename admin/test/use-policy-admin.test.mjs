@@ -18,7 +18,7 @@ const policyFormFromPolicy = new Function("dollarInputFromMicros", "requestPrice
 
 const shell = await readFile(new URL("../src/app-shell.tsx", import.meta.url), "utf8");
 const addStart = shell.indexOf("onAdd={(service) => {") + "onAdd={(service) => {".length;
-const catalogAdd = new Function("setPolicyForm", "setAccessTab", "navigateTo", "service", shell.slice(addStart, shell.indexOf("\n            }}", addStart)));
+const catalogAdd = new Function("setPolicyForm", "openAccessTab", "service", shell.slice(addStart, shell.indexOf("\n            }}", addStart)));
 
 test("policy budgets reject values that would round, overflow or turn a malformed amount into zero", async () => {
   const fixture = ready();
@@ -534,7 +534,6 @@ for (const action of ["toggle", "group", "catalog"]) {
         if (action === "catalog") catalogAdd(
           (patch) => { navigated.push("draft"); owner.setForm(patch); },
           (tab) => navigated.push(`tab:${tab}`),
-          (view) => navigated.push(`view:${view}`),
           { provider: "provider_b" },
         );
       }
@@ -547,7 +546,7 @@ for (const action of ["toggle", "group", "catalog"]) {
       assert.equal(form.allProviders, expectedWildcard);
       assert.equal(form.enabled, false);
       assert.equal(form.monthlyBudgetMicros, "25");
-      if (action === "catalog") assert.deepEqual(navigated, ["draft", "tab:policies", "view:policies", "draft", "tab:policies", "view:policies"]);
+      if (action === "catalog") assert.deepEqual(navigated, ["draft", "tab:policies", "draft", "tab:policies"]);
       const nextSave = fixture.render().policies.save(event);
       const payload = JSON.parse(fixture.requests[1].init.body);
       assert.deepEqual(payload, { ...submitted, providers: expectedProviders, allProviders: expectedWildcard });

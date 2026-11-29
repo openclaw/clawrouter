@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { initialAccessTab, demo } from "../ui-config";
-import type { AccessPolicy, AccessTab, AccessUser, AssignmentRule, FusionConfig, PolicyBinding, ProviderConnection, ProviderReadiness, ProviderRow, ProxyCredential, RouteCatalog, SessionResponse, UpstreamGrant } from "../ui-types";
+import { demo } from "../ui-config";
+import type { AccessPolicy, AccessUser, AssignmentRule, FusionConfig, PolicyBinding, ProviderConnection, ProviderReadiness, ProviderRow, ProxyCredential, RouteCatalog, SessionResponse, UpstreamGrant } from "../ui-types";
 import { useAssignmentAdmin } from "./access/use-assignment-admin";
 import { useConnectionAdmin } from "./access/use-connection-admin";
 import { useCredentialAdmin } from "./access/use-credential-admin";
@@ -43,7 +43,6 @@ interface AdminRecords {
 export function useAccessAdmin(dependencies: Dependencies) {
   const { allowDemo, credentialOwner, request, isCurrent, gatewayOrigin, session, demoMode, providers, routes, setStatus, setProviderReadiness, refresh, refreshPolicyMetadata, refreshUpstreamMetadata, syncDemoAdmin } = dependencies;
   const [loaded, setLoaded] = useState(allowDemo);
-  const [tab, setTab] = useState<AccessTab>(initialAccessTab);
   const [error, setError] = useState("");
   const policy = usePolicyAdmin({ request, allowDemo, gatewayOrigin, session, demoMode, providers, credentials: credentialOwner.rows.admin, routes, setStatus, refresh: refreshPolicyMetadata, syncDemoAdmin });
   const credentials = useCredentialAdmin(credentialOwner, policy.policies.items);
@@ -82,7 +81,6 @@ export function useAccessAdmin(dependencies: Dependencies) {
   return {
     loaded,
     setLoaded,
-    tab: { value: tab, set: (next: AccessTab) => { if (next !== tab) credentialOwner.invalidatePresentation(); setTab(next); } },
     policies: policy.policies,
     error,
     capturePolicyHydration: policy.captureHydration,

@@ -16,13 +16,13 @@ import { applyTheme, readTheme } from "./theme";
 import { formatTimestamp } from "./ui-helpers";
 import { useConsole } from "./console-controller-context";
 import { consoleStatusPresentation } from "./status-display";
-import type { AccessPolicy } from "./ui-types";
+import type { AccessPolicy, AccessTab } from "./ui-types";
 
 export function AppShell() {
   const [theme, setTheme] = React.useState(readTheme);
   React.useEffect(() => { applyTheme(theme); }, [theme]);
   const { session: shell, catalog, access, usage, personalUsage, adminUsage, request, subscriptions, selfServiceKeys, credentialOwner, playground: playgroundDomain } = useConsole();
-  const { view, value: session, status, lastUpdatedAt, demoMode, busy, navigateTo } = shell;
+  const { view, accessTab, value: session, status, lastUpdatedAt, demoMode, busy, navigateTo } = shell;
   const pageTitle = viewTitle(view);
   React.useLayoutEffect(() => {
     const consoleTitle = document.title;
@@ -48,7 +48,7 @@ export function AppShell() {
   const statusPresentation = consoleStatusPresentation(status, demoMode, Boolean(refreshError), shell.refreshing);
   const statusTone = statusPresentation.tone;
   const { providers, providerReadiness, accessByProvider, services, models, serviceRoutes, query, setQuery, kind, setKind, kinds, filteredServices, selectedService, setSelectedServiceId } = catalog;
-  const { policies, credentials: credentialState, connections: connectionState, bindings: bindingState, upstream, assignments, fusion, users: userState, tab } = access;
+  const { policies, credentials: credentialState, connections: connectionState, bindings: bindingState, upstream, assignments, fusion, users: userState } = access;
   const { items: keys, selected: selectedPolicy, form: policyForm, setForm: setPolicyForm, error: policyError, save: savePolicy, revoke, edit: editPolicy, startNew: startNewPolicy, applyPreset, toggleProvider: togglePolicyProvider, setProviderGroup: setPolicyProviderGroup } = policies;
   const { items: credentials, selected: selectedCredential, form: credentialForm, setForm: setCredentialForm, issue: issueCredential, rotate: rotateCredential, revoke: revokeCredential, edit: editCredential, startNew: startNewCredential, setExpiry: setCredentialExpiry } = credentialState;
   const { items: connections, pendingProviderIds, budgetAttempts, discardBudgetAttempt, setEnabled: setProviderConnection, setBudget: setProviderBudget } = connectionState;
@@ -57,14 +57,13 @@ export function AppShell() {
   const { items: assignmentRules, selected: selectedAssignmentRule, form: assignmentRuleForm, setForm: setAssignmentRuleForm, save: saveAssignmentRule, reconcile: reconcileAssignments, edit: editAssignmentRule, startNew: startNewAssignmentRule } = assignments;
   const { config: fusionConfig, setConfig: setFusionConfig, policyId: fusionPolicyId, setPolicyId: setFusionPolicyId, readiness: fusionReadiness, error: fusionError, save: saveFusion, check: checkFusion } = fusion;
   const { items: users, selected: selectedUser, setSelectedEmail: setSelectedUserEmail, form: accessForm, setForm: setAccessForm, error: userError, save: saveUser, startNew: startNewUser } = userState;
-  const { value: accessTab, set: setAccessTab } = tab;
+  const openAccessTab = (resource: AccessTab) => navigateTo("policies", { resource });
   const { adminOverview, tenantSummaries, rows: usageRows, snapshot: usageSnapshot, loaded: usageLoaded } = usage;
   const { form: playground, setForm: setPlayground, turns: playgroundTurns, selectedTurnId: selectedPlaygroundTurnId, setSelectedTurnId: setSelectedPlaygroundTurnId, requestMode, setRequestMode, error: playgroundError, selectedModel, selectedServiceRoute, running: playgroundRunning, run: runPlayground, resetConversation } = playgroundDomain;
   const retentionLabel = session.contentRetention ? session.contentRetention.enabled ? `${session.contentRetention.retentionDays}d` : "off" : "pending";
   function openPolicy(policy: AccessPolicy) {
     if (!editPolicy(policy)) return;
-    setAccessTab("policies");
-    navigateTo("policies");
+    openAccessTab("policies");
   }
   function navButton({ id, label, icon: Icon }: (typeof navItems)[number]) {
     // Administrators reach personal usage inside Usage, not from a second sidebar item.
@@ -151,7 +150,7 @@ export function AppShell() {
           </div>
         ) : null}
 
-        {view === "home" && session.role === "admin" ? <GrantExpiryPools policies={keys} grants={upstreamGrants} ready={upstream.ready} error={shell.refreshError} onOpenGrant={grant => { editUpstreamGrant(grant); setAccessTab("upstream"); navigateTo("policies"); }} /> : null}
+        {view === "home" && session.role === "admin" ? <GrantExpiryPools policies={keys} grants={upstreamGrants} ready={upstream.ready} error={shell.refreshError} onOpenGrant={grant => { editUpstreamGrant(grant); openAccessTab("upstream"); }} /> : null}
         {view === "home" ? (
           <DashboardScreen
             personalUsageSummary={session.role !== "admin" ? <PersonalUsageSummary data={personalUsage} keys={selfServiceKeys.items} onOpen={() => navigateTo("my-usage")} /> : undefined}
@@ -159,7 +158,7 @@ export function AppShell() {
             grants={upstreamGrants}
             grantsReady={upstream.ready}
             grantsError={shell.refreshError}
-            onOpenGrant={(grant) => { editUpstreamGrant(grant); setAccessTab("upstream"); navigateTo("policies"); }}
+            onOpenGrant={(grant) => { editUpstreamGrant(grant); openAccessTab("upstream"); }}
             services={services}
             hasEntitlements={catalog.entitlements !== null}
             gatewayReadiness={catalog.gatewayReadiness}
@@ -225,8 +224,7 @@ export function AppShell() {
                 allProviders: current.allProviders,
                 providers: current.allProviders || current.providers.includes(service.provider) ? current.providers : [...current.providers, service.provider].sort(),
               }));
-              setAccessTab("policies");
-              navigateTo("policies");
+              openAccessTab("policies");
             }}
           />
         ) : null}
@@ -256,7 +254,7 @@ export function AppShell() {
         {view === "policies" && session.role === "admin" ? (
           <PoliciesScreen
             tab={accessTab}
-            setTab={setAccessTab}
+            setTab={openAccessTab}
             keys={keys}
             selected={selectedPolicy}
             credentials={credentials}

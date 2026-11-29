@@ -5,7 +5,7 @@ import { fusionStrategy } from "../../../shared/fusion-strategy";
 import { normalizeRequestCosts } from "../../../shared/request-pricing";
 import { GrantExpiry } from "../grant-expiry";
 import { credentialExpiryLabel, KeyTierControls } from "../member-key-controls";
-import React, { type FormEvent, useEffect, useId, useRef, useState } from "react";
+import React, { type FormEvent, useLayoutEffect, useId, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { CircleSlash2, KeyRound, LogIn, Plus, RefreshCw, Search, ServerCog, ShieldCheck, Users } from "lucide-react";
 import { bindingKey, errorMessage, kindLabel, type CatalogModel } from "../domain";
@@ -118,9 +118,14 @@ export function PoliciesScreen({ tab, setTab, keys, selected, credentials, selec
     { id: "assignments", label: "Assignments", count: assignmentRules.filter((rule) => rule.enabled).length },
     { id: "fusion", label: "Fusion", count: fusionConfig.enabled ? "on" : "off" },
   ];
-  useEffect(() => {
+  const previousTab = useRef<HTMLElement | null>(null);
+  useLayoutEffect(() => {
     const tabs = resourceTabsRef.current;
-    revealResourceTab(tabs, tabs?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]') ?? null);
+    const active = tabs?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]') ?? null;
+    // Follow history if focus tracked the old selection, not if the user was exploring other tabs.
+    if (document.activeElement === previousTab.current && active !== previousTab.current) active?.focus({ preventScroll: true });
+    revealResourceTab(tabs, tabs?.querySelector<HTMLElement>('[role="tab"]:focus') ?? active);
+    previousTab.current = active;
   }, [tab]);
 
   function moveTabFocus(event: React.KeyboardEvent<HTMLDivElement>) {

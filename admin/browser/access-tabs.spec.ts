@@ -118,6 +118,47 @@ test("keyboard resource activation preserves an upstream draft without sending i
   expect(writes).toEqual([]);
 });
 
+test("Access history follows activation, not focus, and restores the binding draft", async ({ page }) => {
+  const writes: string[] = [];
+  await page.route("**/v1/**", route => {
+    if (route.request().method() !== "GET") writes.push(route.request().method());
+    return route.fulfill({ status: 503, body: "Demo fixture" });
+  });
+  const path = "/access?demo=1&resource=";
+  await page.goto(path + "bindings#console");
+  const bindings = tab(page, "Bindings"), fusion = tab(page, "Fusion");
+  const principal = page.getByRole("textbox", { name: "principal", exact: true });
+  await page.getByRole("button", { name: "New binding" }).click();
+  await principal.fill("unsaved-group");
+  await bindings.press("End");
+  await expect(fusion).toBeFocused();
+  await expect(page).toHaveURL(url => url.pathname + url.search + url.hash === path + "bindings#console");
+  await expect(bindings).toHaveAttribute("aria-selected", "true");
+  await fusion.press("Enter");
+  await expect(page).toHaveURL(url => url.pathname + url.search + url.hash === path + "fusion#console");
+  await expect(principal).toHaveCount(0);
+  await fusion.press("Space"); // Same selection must not add another stop.
+  await page.goBack();
+  await expect(bindings).toBeFocused();
+  await expect(bindings).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole("tabpanel", { name: /^Bindings/ })).toBeVisible();
+  await expect(principal).toHaveValue("unsaved-group");
+  await bindings.press("ArrowRight"); // Do not take focus from another tab under exploration.
+  await page.goForward();
+  await expect(tab(page, "Upstream")).toBeFocused();
+  await expect(fusion).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByRole("tabpanel", { name: /^Fusion/ })).toBeVisible();
+  await page.getByRole("button", { name: "Catalog", exact: true }).click();
+  await expect(page).toHaveURL(url => url.pathname + url.search + url.hash === "/dashboard/catalog?demo=1#console");
+  await page.goBack();
+  await expect(page.getByRole("tabpanel", { name: /^Fusion/ })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("tabpanel", { name: /^Fusion/ })).toBeVisible();
+  await expect(fusion).toBeInViewport({ ratio: 1 });
+  await expect(page).toHaveTitle("Access · ClawRouter Console");
+  expect(writes).toEqual([]);
+});
+
 function tab(page: Page, name: string) { return page.getByRole("tab", { name: new RegExp(`^${name}`) }); }
 async function openDemo(page: Page, resource = "policies") {
   await page.route("**/v1/**", (route) => route.fulfill({ status: 503, body: "Demo fixture" }));

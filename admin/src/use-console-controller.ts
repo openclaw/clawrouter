@@ -92,7 +92,7 @@ export function useConsoleController({ session, credentialOwner, request, scope,
   const subscriptions = useSubscriptions({ request, isCurrent: scope.isCurrent, gatewayOrigin: session.gatewayOrigin,
     active: session.view === "subscriptions" && session.value.role === "admin", demoMode: session.demoMode,
     policies: access.policies.items, grants: access.upstream.items });
-  credentialOwner.observePresentation(session.view === "home" ? "personal" : session.view === "policies" && access.tab.value === "credentials" && session.value.role === "admin" ? "admin" : null);
+  credentialOwner.observePresentation(session.view === "home" ? "personal" : session.view === "policies" && session.accessTab === "credentials" && session.value.role === "admin" ? "admin" : null);
   const playground = usePlayground({
     gatewayOrigin: session.gatewayOrigin,
     demoMode: session.demoMode,
@@ -346,7 +346,7 @@ export function useConsoleController({ session, credentialOwner, request, scope,
   }
 
   function navigateTo(...args: Parameters<typeof session.navigateTo>) {
-    if (args[0] !== session.view) credentialOwner.invalidatePresentation();
+    if (args[0] !== session.view || (args[0] === "policies" && args[1]?.resource && args[1].resource !== session.accessTab)) credentialOwner.invalidatePresentation();
     session.navigateTo(...args);
   }
 
