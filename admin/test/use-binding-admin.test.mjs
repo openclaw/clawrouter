@@ -14,7 +14,7 @@ const binding = (principalId, priority = 100) => ({ policyId: "team", principalT
 const a = binding("team-a"), b = binding("team-b");
 const event = { preventDefault() {} };
 
-function mount() {
+function mount(initialBindings = [a, b]) {
   const cells = [], requests = [], errors = [], statuses = [];
   let index = 0;
   const useState = initial => {
@@ -33,7 +33,7 @@ function mount() {
     refresh: async () => render().hydrate([], [a, b], false, "team"),
   };
   function render() { index = 0; return hook(dependencies); }
-  render().hydrate([], [a, b], false, "team");
+  render().hydrate([], initialBindings, false, "team");
   return { render, requests, errors, statuses, dependencies };
 }
 
@@ -112,14 +112,26 @@ test("new unsaved bindings survive foreground and background hydration", () => {
 });
 
 test("an empty inventory stays refreshable until an explicit new binding is started", () => {
-  const f = mount();
-  f.render().hydrate([], [], false, "team");
+  const f = mount([]);
   f.render().hydrate([], [b], false, "team");
   assert.equal(f.render().bindings.form.principalId, b.principalId);
   f.render().bindings.startNew();
   f.render().hydrate([], [a, b], false, "team");
   assert.equal(f.render().bindings.selectedKey, "");
   assert.equal(f.render().bindings.form.principalId, "");
+});
+
+test("a clean selected binding cannot fall through to another row or an upsert when missing", async () => {
+  const f = mount();
+  f.render().bindings.edit(b);
+  f.render().hydrate([], [a], false, "team");
+  assert.equal(f.render().bindings.missing, true);
+  assert.equal(f.render().bindings.form.principalId, b.principalId);
+  await f.render().bindings.save(event);
+  assert.equal(f.requests.length, 0);
+  f.render().hydrate([], [a, { ...b, priority: 10 }], false, "team");
+  assert.equal(f.render().bindings.missing, false);
+  assert.equal(f.render().bindings.form.priority, "10");
 });
 
 test("clean bindings still reconcile and existing disable-only validation stays authoritative", async () => {
