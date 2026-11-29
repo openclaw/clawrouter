@@ -305,7 +305,10 @@ async function barriers() {
     if (match[2] === "hold") {
       if (row.response) { response.writeHead(409); response.end(); return; }
       row.response = response; response.once("close", () => row.closed.resolve()); row.seen.resolve();
-    } else { await row[match[2]].promise; response.end(match[2]); }
+    } else {
+      await row[match[2]].promise;
+      response.end();
+    }
   });
   await new Promise((resolve, reject) => { server.once("error", reject); server.listen(0, "127.0.0.1", resolve); });
   return { origin: `http://127.0.0.1:${server.address().port}`, async close() {
