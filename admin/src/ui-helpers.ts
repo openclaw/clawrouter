@@ -420,10 +420,16 @@ export function catalogPlaygroundTarget(service: ServiceItem, query: string, mod
   const needle = query.trim();
   const providerModels = models.filter((model) => model.provider === service.provider);
   const providerRoutes = routes.filter((route) => route.provider === service.provider);
+  const folded = needle.toLowerCase();
+  // Opening a published conversation endpoint needs both that operation and a model that supports it.
+  if ((folded === "/v1/chat/completions" || folded === "/v1/responses") && service.surfaces.includes(folded)) {
+    const capability = folded === "/v1/responses" ? "llm.responses" : "llm.chat";
+    const model = providerModels.find(candidate => candidate.capabilities.includes(capability));
+    return { matchedModel: undefined, preset: model ? { mode: "model", model: model.id, endpoint: folded } as const : null };
+  }
   // The Playground picker offers proxy models only when there are no conversation models.
   const proxyModels = needle && !providerModels.length ? serviceModelOptions(providerRoutes) : [];
   const ids = new Set([...service.modelIds, ...proxyModels.map((item) => item.model)]);
-  const folded = needle.toLowerCase();
   const matches = needle ? [...ids].filter((id) => id.toLowerCase() === folded) : [];
   const matchedModel = ids.has(needle) ? needle : matches.length === 1 ? matches[0] : undefined;
   const model = matchedModel ? providerModels.find((item) => item.id === matchedModel) : providerModels[0];

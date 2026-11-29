@@ -42,6 +42,25 @@ test("Catalog only hands off an exact proxy model the Playground preset can repr
   assert.equal(catalogPlaygroundTarget(service, id, [], [route]).preset, null);
 });
 
+test("Catalog conversation paths select a capable model from the inspected provider only", async () => {
+  const { catalogPlaygroundTarget } = await loadHeadlessModule("ui-helpers");
+  const chat = "/v1/chat/completions", responses = "/v1/responses";
+  const service = { provider: "studio", modelIds: [], surfaces: [chat, responses] };
+  const models = [
+    { id: "other/respond", provider: "other", capabilities: ["llm.responses"] },
+    { id: "studio/chat", provider: "studio", capabilities: ["llm.chat"] },
+    { id: "studio/respond", provider: "studio", capabilities: ["llm.responses"] },
+  ];
+  const preset = (query, inventory = models, inspected = service) => catalogPlaygroundTarget(inspected, query, inventory, []).preset;
+  assert.deepEqual(preset(responses), { mode: "model", model: "studio/respond", endpoint: responses });
+  assert.deepEqual(preset(chat), { mode: "model", model: "studio/chat", endpoint: chat });
+  assert.equal(preset(responses, models.slice(0, 2)), null);
+  // A fragment or a path belonging only to another service does not override the normal handoff.
+  const normal = { mode: "model", model: "studio/chat" };
+  assert.deepEqual(preset("/v1/resp"), normal);
+  assert.deepEqual(preset(responses, models.slice(0, 2), { ...service, surfaces: [chat] }), normal);
+});
+
 test("demo data owns its configuration without importing browser initialization", async () => {
   const { demoData } = await loadHeadlessModule("demo-data");
   const data = demoData();
