@@ -682,7 +682,21 @@ test("administrators open personal usage from Usage without changing the overvie
   await openDemo(page);
   await expect(page.getByRole("navigation", { name: "console" }).getByRole("button", { name: "My usage", exact: true })).toHaveCount(0);
   await page.getByRole("button", { name: "Usage", exact: true }).click();
-  await page.getByRole("button", { name: "My usage", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "My usage", exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "My usage", exact: true }).press("Enter");
+  const current = page.getByRole("navigation", { name: "console" }).locator("[aria-current]");
+  const expectPersonalPage = async () => {
+    await expect(page.getByRole("heading", { name: "My usage", exact: true, level: 1 })).toBeVisible();
+    await expect(page).toHaveTitle("My usage · ClawRouter Console");
+    await expect(current).toHaveText("Usage");
+    await expect(current).toHaveAttribute("aria-current", "location");
+    await expect(current).toBeInViewport({ ratio: 1 });
+  };
+  await expectPersonalPage();
   await expect(page.getByText("Usage reporting is not connected in demo mode. No live usage is shown.")).toBeVisible();
+  await page.reload();
+  await expectPersonalPage();
+  await page.goBack();
+  await expect(page).toHaveTitle("Usage · ClawRouter Console");
+  await expect(current).toHaveText("Usage");
+  await expect(current).toHaveAttribute("aria-current", "page");
 });
