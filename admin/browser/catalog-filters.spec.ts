@@ -148,6 +148,47 @@ test("member recovers from a kind miss or a text miss without losing the other f
   expect(writes).toEqual([]);
 });
 
+test("explicit service selection reveals stacked details and returns to the filtered row", async ({ page, isMobile }) => {
+  if (isMobile) await page.setViewportSize({ width: 320, height: 640 });
+  const writes = await openCatalog(page, "user");
+  const search = page.getByRole("textbox", { name: "search catalog" });
+  const model = page.getByRole("group", { name: "service kind" }).getByRole("button", { name: /^model/ });
+  const row = page.getByRole("button", { name: /Beta models/ });
+  const title = page.getByRole("heading", { name: "Beta models" });
+  const back = page.getByRole("button", { name: "Back to results", exact: true });
+  await model.click();
+  await search.fill("models");
+  await expect(search).toBeFocused();
+  if (isMobile) await row.tap();
+  else await row.press("Enter");
+  await expect(title).toBeInViewport();
+  if (isMobile) {
+    await expect(back).toBeFocused();
+    await back.tap();
+    await expect(row).toBeFocused();
+    await expect(row).toBeInViewport();
+    await page.keyboard.press("Enter");
+    await expect(back).toBeFocused();
+    await expect(title).toBeInViewport();
+    await page.keyboard.press("Enter");
+    await expect(row).toBeFocused();
+  } else {
+    await expect(back).toHaveCount(0);
+    await expect(row).toBeFocused();
+  }
+  await expect(search).toHaveValue("models");
+  await expect(model).toHaveAttribute("aria-pressed", "true");
+  await search.fill("Alpha");
+  await expect(search).toBeFocused();
+  await expect(page.locator(".inspectorHeader")).toContainText("outside current filters");
+  if (isMobile) {
+    await back.tap();
+    await expect(search).toBeFocused();
+    await expect(search).toHaveValue("Alpha");
+  }
+  expect(writes).toEqual([]);
+});
+
 test("an edited provider budget stays with its service when Catalog filters change", async ({ page }) => {
   const writes = await openCatalog(page, "admin");
   const search = page.getByRole("textbox", { name: "search catalog", exact: true });

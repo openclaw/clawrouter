@@ -5,6 +5,7 @@ import { hasShortBudgetWindow, MemberBudgetWindows } from "./member-budget-windo
 import { credentialExpiryLabel, KeyTierControls, keyTierChoices } from "../member-key-controls";
 import type { SessionPolicyLimits } from "../../../shared/contracts";
 import React, { useEffect, useState } from "react";
+import { flushSync } from "react-dom";
 import {
   Activity,
   ArrowUpRight,
@@ -359,6 +360,8 @@ export function CatalogScreen({ services, allServices, selected, models, service
   const activePolicies = policies.filter((policy) => policy.enabled);
   const searchInput = React.useRef<HTMLInputElement>(null);
   const allKindsButton = React.useRef<HTMLButtonElement>(null);
+  const resultsPane = React.useRef<HTMLElement>(null);
+  const returnToResults = React.useRef<HTMLButtonElement>(null);
   const queryMatchedServices = allServices.filter((service) => matchesServiceQuery(service, query));
   const selectedPolicies = selected ? activePolicies.filter((policy) => policyCoversProvider(policy, selected.provider)) : [];
   const connectionByProvider = new Map(connections.map((connection) => [connection.providerId, connection]));
@@ -373,7 +376,7 @@ export function CatalogScreen({ services, allServices, selected, models, service
 
   return (
     <div className="entityLayout">
-      <section className="mainPane catalogPane">
+      <section ref={resultsPane} className="mainPane catalogPane">
         <div className="catalogControls">
           <div className="catalogMeta"><strong>{services.length} {services.length === 1 ? "service" : "services"}</strong><span>{usableCount} usable · {grantedCount} granted · {blockedCount} blocked</span></div>
           <label><span>search catalog</span><div className="inputWithIcon"><Search aria-hidden="true" /><input ref={searchInput} name="catalog-search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="service, provider, model, route" /></div></label>
@@ -389,7 +392,14 @@ export function CatalogScreen({ services, allServices, selected, models, service
             return {
               id: service.id,
               active: selected?.id === service.id,
-              onClick: () => onSelect(service),
+              onClick: () => {
+                const back = returnToResults.current;
+                if (!back?.offsetWidth) return onSelect(service);
+                // Commit the tapped service before moving focus into its stacked details.
+                flushSync(() => onSelect(service));
+                back.focus({ preventScroll: true });
+                back.scrollIntoView({ block: "start" });
+              },
               cells: [
                 <EntityName brandIcon={service.brandIcon} icon={kindIcon(service.kind)} title={service.name} subtitle={`${service.provider} · ${kindLabel(service.kind)}`} />,
                 <Status label={service.access?.allowed ? "granted" : service.access ? "not granted" : "unknown"} tone={service.access?.allowed ? "active" : service.access ? "revoked" : "neutral"} />,
@@ -434,6 +444,9 @@ export function CatalogScreen({ services, allServices, selected, models, service
               const connectionPending = pendingProviderIds.has(selected.provider);
               return (
                 <>
+            <button ref={returnToResults} type="button" className="catalogReturn buttonSecondary" aria-description={selected.name} onClick={() => {
+              (resultsPane.current?.querySelector<HTMLButtonElement>(".tableRow.selected") ?? searchInput.current)?.focus();
+            }}>Back to results</button>
             <InspectorHeader brandIcon={selected.brandIcon} icon={kindIcon(selected.kind)} title={selected.name} subtitle={`${kindLabel(selected.kind)} · ${selected.category}${selectedOutsideFilters ? " · outside current filters" : ""}`} />
             <div className={`outcomeCallout ${outcome.tone}`}>
               <OutcomeStatus outcome={outcome} />

@@ -371,6 +371,10 @@
   color: var(--text);
 }
 
+.catalogReturn {
+  display: none;
+}
+
 .catalogMeta {
   display: grid;
   align-content: end;
@@ -882,6 +886,12 @@
     min-height: 0;
     border-left: 0;
     border-top: 1px solid var(--line);
+  }
+
+  .catalogReturn {
+    display: inline-flex;
+    justify-self: start;
+    scroll-margin-block-start: calc(var(--header-height) + 8px);
   }
 
   .grantListPane,
