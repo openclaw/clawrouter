@@ -41,9 +41,19 @@ test("pool counts blocked local recovery separately from permanent reauthorizati
   assert.match(html, /1 refresh-blocked/);
   assert.match(html, /0 require reauthorization/);
 });
-test("healthy refresh, setup-token and unavailable states remain distinct", () => {
-  assert.match(render(grant), /Refresh healthy/);
+test("routing usability alone is not a refresh observation", () => {
+  for (const refreshDiagnosis of [null, { lastSuccessfulRefreshAt: null, failure: null }]) {
+    const html = render({ ...grant, refreshDiagnosis });
+    assert.match(html, /No successful refresh recorded/);
+    assert.doesNotMatch(html, /Refresh healthy|Refresh unavailable|Reauth required/);
+  }
+  const at = "2026-10-20T10:00:00Z";
+  const html = render({ ...grant, refreshDiagnosis: { lastSuccessfulRefreshAt: at, failure: null } });
+  assert.ok(html.includes(`Last good refresh: <time dateTime="${at}">`));
+  assert.doesNotMatch(html, /Refresh healthy|No successful refresh recorded/);
+});
+test("setup-token and unavailable states remain distinct", () => {
   assert.equal(render({ ...grant, hasRefreshToken: false }), "");
-  assert.doesNotMatch(render({ ...grant, usable: false }), /Refresh healthy/);
+  assert.match(render({ ...grant, usable: false }), /Refresh unavailable/);
   assert.match(render({ ...grant, credentialStatus: "reauth_required", usable: false }), /Reauth required/);
 });

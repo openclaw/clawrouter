@@ -25,12 +25,18 @@ export function GrantRefreshHealth({ grant }: { grant: UpstreamGrant }) {
   if (!diagnosis && grant.credentialStatus !== "reauth_required" && !grant.hasRefreshToken) return null;
   const failure = diagnosis?.failure;
   const settling = localSettlementPending(grant);
+  const status = grant.credentialStatus === "reauth_required" ? "Reauth required"
+    : settling ? "Local settlement pending — provider refresh will not be replayed"
+    : refreshAtRisk(grant) ? "Refresh at risk — automatic replay stopped"
+    : !grant.usable ? "Refresh unavailable" : failure ? "Refresh delayed" : null;
+  const lastGood = diagnosis?.lastSuccessfulRefreshAt;
   return <div aria-label="Refresh ownership and health">
     {grant.hasRefreshToken ? <p>Login provenance: {grant.credentialProvenance === "clawrouter_oauth" ? "Minted by ClawRouter OAuth" : "Imported"}.
       {grant.credentialProvenance !== "clawrouter_oauth" ? " Imported refreshable tokens may also be refreshed by another program. Use a fresh dedicated login; never copy an active Claude Code login." : " ClawRouter owns refresh for this dedicated login."}</p> : null}
-    <p>{grant.credentialStatus === "reauth_required" ? "Reauth required" : settling ? "Local settlement pending — provider refresh will not be replayed" : refreshAtRisk(grant) ? "Refresh at risk — automatic replay stopped" : !grant.usable ? "Refresh unavailable" : failure ? "Refresh delayed" : "Refresh healthy"}
+    <p>{status}
     {failure ? <> — {failure.oauthError} at <time dateTime={failure.lastFailureAt}>{new Date(failure.lastFailureAt).toLocaleString()}</time> · {failure.failureClass}{failure.httpStatus ? ` (HTTP ${failure.httpStatus})` : ""} · {failure.attemptCount} attempt(s)</> : null}
-    {" · Last good refresh: "}{diagnosis?.lastSuccessfulRefreshAt ? <time dateTime={diagnosis.lastSuccessfulRefreshAt}>{new Date(diagnosis.lastSuccessfulRefreshAt).toLocaleString()}</time> : "Unknown"}
+    {status ? " · " : null}{lastGood ? <>Last good refresh: <time dateTime={lastGood}>{new Date(lastGood).toLocaleString()}</time></>
+      : status ? "Last good refresh: Unknown" : "No successful refresh recorded."}
     {failure?.settlement ? <> · Local stage: {failure.settlement.stage} · {failure.settlement.code} · Reference: {failure.settlement.correlationId}</> : null}
     {failure?.nextRetryAt ? <> · {settling ? "Next local retry" : "Next retry"}: <time dateTime={failure.nextRetryAt}>{new Date(failure.nextRetryAt).toLocaleString()}</time></> : null}
     {requiresReauthorization(grant) ? " · Replace with credentials from a fresh dedicated login in Access. Renaming or enabling this grant does not reauthorize it." : null}
