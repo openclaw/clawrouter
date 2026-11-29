@@ -115,6 +115,31 @@ test("missing policy references and effective services are static while loaded p
   expect(state.writes).toEqual([]);
 });
 
+for (const theme of ["light", "dark"] as const) {
+  test(`selected Catalog row keeps its ${theme} colors when hovered while a different action has keyboard focus`, async ({ page }) => {
+    await open(page);
+    await openSurface(page, "Catalog");
+    if (theme === "dark") await page.getByRole("switch", { name: "Dark mode", checked: false }).click();
+    const row = page.locator(".tableRow.selected").filter({ hasText: "Test provider" });
+    await page.getByRole("textbox", { name: "search catalog" }).hover();
+    const selected = await row.evaluate(element => {
+      const style = getComputedStyle(element);
+      return { background: style.backgroundColor, accent: style.borderLeftColor };
+    });
+    await policyLink(page, "policy_b").focus();
+    await page.keyboard.press("Tab");
+    const action = page.getByRole("button", { name: "Disable connection", exact: true });
+    await expect(action).toBeFocused();
+    await row.hover();
+    expect(await row.evaluate(element => element.matches(":hover"))).toBe(true);
+    await expect(action).toBeFocused();
+    await expect(row).toHaveCSS("background-color", selected.background);
+    await expect(row).toHaveCSS("border-left-color", selected.accent);
+    const audit = await new AxeBuilder({ page }).include(".tableRow.selected").withRules(["color-contrast"]).analyze();
+    expect(audit.violations).toEqual([]);
+  });
+}
+
 test("member Catalog policy references remain informational without editor access", async ({ page }) => {
   const state = await open(page, "user");
   const references = page.locator(".miniListItem");
