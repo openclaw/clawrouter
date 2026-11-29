@@ -185,7 +185,7 @@ export function useUpstreamAdmin({ request, isCurrent, allowDemo, gatewayOrigin,
   async function authorize() {
     const op = beginWrite();
     if (!op) return;
-    const form = currentDraft.current.value;
+    const form = currentDraft.current.value, submittedIncarnation = incarnation.current;
     try {
       const { scopeId, tokenRef, provider, priority, weight } = routingFields(form);
       if (!providers.find((item) => item.id === provider)?.auth?.authorization) throw new Error("selected provider does not support browser OAuth");
@@ -196,7 +196,15 @@ export function useUpstreamAdmin({ request, isCurrent, allowDemo, gatewayOrigin,
       // assign() returns before unloading. Keep admission until navigation so a new
       // write cannot lose its acknowledgement when this redirect takes effect.
       window.location.assign(result.authorizationUrl);
-    } catch (caught) { release(op); if (isCurrent()) { const message = errorMessage(caught); setError(message); setStatus(message); } }
+    } catch (caught) {
+      release(op);
+      if (!isCurrent()) return;
+      const message = errorMessage(caught);
+      if (incarnation.current === submittedIncarnation) setError(message);
+      const scopeId = form.scopeId.trim(), tokenRef = form.tokenRef.trim();
+      const target = scopeId && tokenRef ? ` for ${tokenRef} (${form.scope === "tenants" ? "tenant" : "policy"}: ${scopeId})` : "";
+      setStatus(`Connection failed${target}: ${message}`);
+    }
   }
 
   function updateRows(next: UpstreamGrant[]) { rows.current = next; setGrants(next); }

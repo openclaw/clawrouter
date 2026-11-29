@@ -242,6 +242,17 @@ for (const failure of [new DashboardRequestError("authorization unavailable", 50
   });
 }
 
+test("returning to the same grant does not attach an old connection error to the fresh editor", async () => {
+  const fixture = ready(true), owner = fixture.render().upstream;
+  const pending = owner.authorize();
+  owner.startNew();
+  owner.edit(owner.selected);
+  fixture.requests[0].reject(new Error("provider declined"));
+  await pending;
+  assert.equal(fixture.render().upstream.error, "");
+  assert.equal(fixture.statuses.at(-1), "Connection failed for account_a (policy: team_policy): provider declined");
+});
+
 test("synchronous navigation failure releases admission and reports the outcome", async () => {
   const fixture = ready(true);
   fixture.navigationError = new Error("navigation denied");
