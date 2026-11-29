@@ -625,7 +625,7 @@ test("a denied clipboard write selects the one-time key for keyboard copy withou
   expect(state.writes).toHaveLength(1);
   expect((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze()).violations).toEqual([]);
   for (const theme of ["light", "dark"] as const) {
-    if (theme === "dark") await page.getByRole("switch", { name: "Light mode", exact: true }).click();
+    if (theme === "dark") await page.getByRole("switch", { name: "Dark mode", checked: false, exact: true }).click();
     await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
     const button = page.getByRole("button", { name: "New credential", exact: true });
     await expect.poll(() => button.evaluate((element) => getComputedStyle(element.querySelector("span")!).color === getComputedStyle(element).color)).toBe(true);

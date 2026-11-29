@@ -77,7 +77,7 @@ for (const [amount, monthlyBudgetMicros] of [["3", 3_000_000], ["", null]] as co
     const budget = page.getByLabel("monthly provider budget ($)");
     const save = page.getByRole("button", { name: "Save budget", exact: true });
     const select = (id: string) => page.locator(".tableRow").filter({ hasText: id }).click();
-    if (info.project.name === "mobile") await page.getByRole("switch", { name: "Light mode" }).click();
+    if (info.project.name === "mobile") await page.getByRole("switch", { name: "Dark mode", checked: false }).click();
     await budget.fill(amount);
     await save.click();
     await expect.poll(() => pending.length).toBe(1);
