@@ -38,7 +38,7 @@ export function useConsoleController({ session, credentialOwner, request, scope,
   scope: CapturedSessionScope;
   verifySession: () => Promise<SessionResponse | null>;
 }) {
-  const catalog = useCatalog(session.demoMode);
+  const catalog = useCatalog(session.demoMode, session.value.email);
   // Gateway coverage has one live authority: /v1/admin/bootstrap, not session entitlements.
   const [gatewayReadiness, setGatewayReadiness] = useState<Record<string, ProviderReadiness>>(() =>
     session.demoMode && session.value.role === "admin" ? readinessMap(demo.providers.map((provider) => demoReadiness(provider, demo.routes))) : {},
@@ -97,6 +97,9 @@ export function useConsoleController({ session, credentialOwner, request, scope,
     gatewayOrigin: session.gatewayOrigin,
     demoMode: session.demoMode,
     setStatus: session.setStatus,
+    targets: catalog.targets,
+    catalogAvailable: catalog.catalogAvailable,
+    catalogNotice: catalog.catalogNotice,
     models: catalog.models,
     serviceRoutes: catalog.serviceRoutes,
     accessByProvider: catalog.accessByProvider,
@@ -186,6 +189,7 @@ export function useConsoleController({ session, credentialOwner, request, scope,
     const policySnapshot = access.capturePolicyHydration();
     const upstreamSnapshot = access.captureUpstreamHydration();
     const fusionSnapshot = access.captureFusionHydration();
+    let catalogVerified = false;
     try {
       const staticCatalog = catalogLoadedRef.current
         ? Promise.resolve({ providerData: { providers: catalog.providers }, routeData: catalog.routes })
@@ -216,12 +220,14 @@ export function useConsoleController({ session, credentialOwner, request, scope,
       if (sessionEntitlements) catalog.setEntitlements(sessionEntitlements);
       else {
         const entitlementResult = await settled(() => request<EntitlementsResponse>(session.gatewayOrigin, "/v1/entitlements"));
+        if (!scope.isCurrent()) return;
         if (entitlementResult.ok) catalog.setEntitlements(entitlementResult.value);
         else {
           catalog.setEntitlements(null);
           warnings = [...warnings, `entitlements unavailable: ${entitlementResult.error}`];
         }
       }
+      catalogVerified = true;
       // Entitlement waits cannot adopt a credential scope invalidated by another read.
       if (!scope.isCurrent()) return;
       const result = sessionData.role === "admin"
@@ -233,6 +239,7 @@ export function useConsoleController({ session, credentialOwner, request, scope,
       publishStatus?.(oauthCallbackStatus() ?? "connected");
     } catch (caught) {
       if (!scope.isCurrent()) return;
+      if (!catalogVerified) catalog.markUnavailable();
       const message = errorMessage(caught);
       if (session.value.role === "user") credentialOwner.reportPersonal(keySnapshot, null, null);
       // Refresh health is separate from the mutation result that the caller reports.

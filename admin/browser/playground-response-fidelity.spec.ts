@@ -1,3 +1,4 @@
+import { addFixtureSessionCatalog } from "./catalog-fixture";
 import { expect, test } from "@playwright/test";
 import { fixtureResponses } from "./fixtures/personal-usage";
 
@@ -10,9 +11,10 @@ const bootstrap: Record<string, unknown> = {
   "/v1/routes": { openaiCompatible: [{ provider: provider.id, endpoints: ["/v1/chat/completions"], models: [{ id: model, capabilities: ["llm.chat"], endpoints: ["/v1/chat/completions"] }] }], manifestProxy: [] },
   "/v1/session": { authenticated: true, auth: "cloudflare_access", role: "user", email: "member@example.com", entitlements: { providers: [{
     provider: provider.id, displayName: provider.display_name, serviceKind: provider.service_kind, allowed: true, policies: ["inventory"],
-    readiness: { id: provider.id, executable: true, verified: true, status: "verified", reasons: [] },
+    readiness: { id: provider.id, displayName: provider.display_name, serviceKind: "model_provider", class: "test", executable: true, verified: true, openaiCompatible: true, status: "verified", reasons: [], missingConfig: [] },
   }] } },
 };
+addFixtureSessionCatalog(bootstrap);
 
 // Literal response strings: converting these fixtures to Number would lose the distinction before transport.
 const inventory = '{"item_ids":[9007199254740992,9007199254740993],"details":{"rate":0.123456789012345678901,"scale":1.00e+32},"output_text":"Two distinct inventory IDs."}';

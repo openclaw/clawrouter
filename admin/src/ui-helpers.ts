@@ -1,3 +1,4 @@
+import type { CatalogTarget } from "./catalog-offers";
 import providerIconManifest from "./provider-icons.json";
 import { dollarInputFromMicros, requestPricesInput } from "./request-price-input";
 import {
@@ -416,6 +417,20 @@ export function serviceItems(providers: ProviderRow[], routes: RouteCatalog, rea
   });
 }
 
+/** A convenience preset can select one concrete policy offer. Multiple matching
+ * grants remain distinct choices for the picker. */
+export function exactPresetOffer(targets: CatalogTarget[], provider: string, preset: Partial<PlaygroundForm>) {
+  const matches = targets.filter(target => {
+    if (target.provider !== provider || target.blocker || target.mode !== preset.mode) return false;
+    if (target.mode === "model") return target.offer.modelId === preset.model
+      && (!preset.endpoint || target.offer.route === `/v1/playground${preset.endpoint}`);
+    if (!target.descriptor || routeKey(target.descriptor) !== preset.serviceRoute) return false;
+    const model = serviceModelFromForm({ servicePath: preset.servicePath ?? "", servicePayload: preset.servicePayload ?? "" }, target.descriptor);
+    return model ? target.offer.modelId === model || target.model?.upstream === model : target.offer.modelId === null;
+  });
+  return matches.length === 1 ? matches[0] : null;
+}
+
 export function catalogPlaygroundTarget(service: ServiceItem, query: string, models: CatalogModel[], routes: RouteCatalog["manifestProxy"]) {
   const needle = query.trim();
   const providerModels = models.filter((model) => model.provider === service.provider);
@@ -483,9 +498,9 @@ export interface CatalogModel {
   capabilities: string[];
 }
 
-export function playgroundCurl(form: PlaygroundForm, payload: unknown, route?: RouteCatalog["manifestProxy"][number]) {
+export function playgroundCurl(form: PlaygroundForm, payload: unknown, route?: RouteCatalog["manifestProxy"][number], offerPath?: string) {
   const method = "POST";
-  const endpoint = playgroundAccessEndpoint(form, route);
+  const endpoint = offerPath ?? playgroundAccessEndpoint(form, route);
   const lines = [`curl -X ${method} '${window.location.origin}${endpoint}' \\`, `  -b '$CLOUDFLARE_ACCESS_COOKIE' \\`, `  -H 'content-type: application/json' \\`, `  -d '${JSON.stringify(payload ?? {}, null, 2).replace(/'/g, `'\\''`)}'`];
   return lines.join("\n");
 }

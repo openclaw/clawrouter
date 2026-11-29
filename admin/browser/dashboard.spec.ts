@@ -1,3 +1,4 @@
+import { personalFixtureCatalog } from "./catalog-fixture";
 import AxeBuilder from "@axe-core/playwright";
 import { fixtureResponses as memberResponses } from "./fixtures/personal-usage";
 import { expect, test, type Page } from "@playwright/test";
@@ -26,8 +27,8 @@ test("dashboard is WCAG AA clean and visually stable", async ({ page }) => {
   await expect(page.locator(".connectionMeta strong")).toHaveText("Connected");
   expect(selectFontLoaded).toBe(true);
   await expect(page.locator(".dashboardStats > div").first().locator("strong")).toHaveText(`8/${providers.length}`);
-  await expect(page.locator(".dashboardServiceGrid article strong")).toHaveText(providers.slice(0, 10).map((provider) => provider.display_name));
-  await expect(page.getByRole("button", { name: "Show 1 more services" })).toBeVisible();
+  await expect(page.locator(".dashboardServiceGrid article strong")).toHaveText(providers.filter(provider => provider.id !== "perplexity").map(provider => provider.display_name));
+  await expect(page.locator(".servicePanel").getByText("Perplexity", { exact: true })).toHaveCount(0);
   await page.evaluate(() => document.fonts.ready);
   await expect(page).toHaveScreenshot("dashboard.png", { animations: "disabled", fullPage: true });
   await expectA11yClean(page);
@@ -39,6 +40,7 @@ test("real demo shows the bundled provider inventory and remains WCAG AA clean",
   await expect(page.locator(".dashboardStats > div").first().locator("strong")).toHaveText(new RegExp(`^\\d+/${count}$`));
   await expectA11yClean(page);
   await page.getByRole("button", { name: "Catalog", exact: true }).click();
+  await page.getByRole("button", { name: "Configure providers", exact: true }).click();
   await expect(page.locator(".catalogMeta strong")).toHaveText(`${count} services`);
   await expect.poll(async () => (await page.locator(".mainPane .entityTitle").allTextContents()).sort())
     .toEqual(snapshot.providers.map((provider) => provider.display_name).sort());
@@ -55,17 +57,21 @@ for (const [name, granted] of [["Anthropic", true], ["Abliteration", false]] as 
     const gatewayCount = Number.parseInt(await gateway.innerText(), 10);
     const usableCount = Number.parseInt(await personal.locator("strong").innerText(), 10);
     const grants = await personal.locator("small").innerText();
-    await expect(row.locator(".status")).toHaveText(granted ? "usable" : "denied");
+    if (granted) await expect(row.locator(".status")).toHaveText("usable");
+    else await expect(row).toHaveCount(0);
 
     for (const enabled of [false, true]) {
       await nav.getByRole("button", { name: "Catalog", exact: true }).click();
+      const configure = page.getByRole("button", { name: "Configure providers", exact: true });
+      if (await configure.count()) await configure.click();
       await page.getByRole("textbox", { name: "search catalog" }).fill(name);
       await page.locator(".tableRow").filter({ has: page.getByText(name, { exact: true }) }).click();
       await page.getByRole("button", { name: enabled ? "Enable connection" : "Disable connection", exact: true }).click();
       await expect(page.getByRole("button", { name: enabled ? "Disable connection" : "Enable connection", exact: true })).toBeEnabled();
       await nav.getByRole("button", { name: "Dashboard", exact: true }).click();
       await expect(gateway).toHaveText(`${gatewayCount - Number(!enabled)} executable`);
-      await expect(row.locator(".status")).toHaveText(!granted ? "denied" : enabled ? "usable" : "disabled");
+      if (granted) await expect(row.locator(".status")).toHaveText(enabled ? "usable" : "disabled");
+      else await expect(row).toHaveCount(0);
       if (granted && !enabled) await expect(row).toContainText("Provider connection is disabled by an administrator.");
       await expect(personal.locator("strong")).toHaveText(`${usableCount - Number(granted && !enabled)} usable`);
       await expect(personal.locator("small")).toHaveText(grants);
@@ -90,7 +96,7 @@ test("catalog readiness does not grant the administrator a usable service", asyn
   await expect(panel.getByText("6 usable", { exact: true })).toBeVisible();
   await expect(panel.getByText("of 10 granted", { exact: true })).toBeVisible();
   const denied = panel.locator("article").filter({ has: page.getByText("Perplexity", { exact: true }) });
-  await expect(denied.locator(".status")).toHaveText("denied");
+  await expect(denied).toHaveCount(0);
   await expect(page.locator(".operationsDiagram > div").filter({ hasText: "Not executable" }).locator("strong")).toHaveText("3");
   await page.getByRole("switch", { name: "Dark mode", checked: false }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
@@ -171,6 +177,9 @@ test("members see only their granted services, not gateway coverage", async ({ p
   await expect(panel.getByText("Catalog readiness", { exact: true })).toHaveCount(0);
 
   session.entitlements.providers = [];
+  await page.reload();
+  await expect(panel.getByText("No services assigned", { exact: true })).toBeVisible();
+  responses["/v1/session"] = { ...session, entitlements: { providers: [] } };
   await page.reload();
   await expect(panel.getByText("Service access unavailable", { exact: true })).toBeVisible();
   await expect(panel.getByText("No services assigned", { exact: true })).toHaveCount(0);
@@ -330,6 +339,7 @@ test("a pending provider distribution does not show an empty result before the l
 test("a provider without a cap still explains the other budget scopes", async ({ page }) => {
   await openDemo(page);
   await page.getByRole("button", { name: "Catalog", exact: true }).click();
+  await page.locator(".tableRow").filter({ has: page.getByText("OpenAI", { exact: true }) }).click();
   const budget = page.locator(".providerBudgetEditor");
   await expect(budget).toContainText("No cap at this scope");
   await expect(budget).toContainText("Provider-wide · UTC calendar month · Used includes reservations");
@@ -630,16 +640,17 @@ function dashboardFixture() {
     })),
   };
   const credentials = [{ credentialId: "fixture_cli", policyId: "shared_models", enabled: true, active: true, principalId: "member@example.com" }];
+  const routes = { openaiCompatible: [], manifestProxy: providers.map((provider) => ({ provider: provider.id, endpoint: "fixture", route: `/v1/proxy/${provider.id}/fixture`, methods: ["POST"] })) };
   const session = {
     authenticated: true, auth: "cloudflare_access", role: "admin", email: "admin@example.com", tenantId: "example",
     entitlements: {
       providers: readiness.map((provider) => ({ provider: provider.id, displayName: provider.displayName, serviceKind: provider.serviceKind, allowed: provider.id !== "perplexity", policies: policies.filter((policy) => policy.providers.includes(provider.id)).map((policy) => policy.policyId), readiness: provider })),
-      catalog: { version: "clawrouter.client-catalog.v1", observedAt: "2026-07-06T12:00:00.000Z", scope: { authType: "access", credentialId: null, principalId: "admin@example.com" }, providers: [] },
+      get catalog() { return personalFixtureCatalog("admin@example.com", this.providers, routes); },
     },
   };
   const responses: Record<string, unknown> = {
     "/v1/providers": { providers },
-    "/v1/routes": { openaiCompatible: [], manifestProxy: providers.map((provider) => ({ provider: provider.id, endpoint: "fixture", route: `/v1/proxy/${provider.id}/fixture`, methods: ["POST"] })) },
+    "/v1/routes": routes,
     "/v1/session": session, "/v1/session/credentials": { credentials: [] }, "/v1/session/usage": { policies: rows },
     "/v1/admin/usage": { policies: rows, usage },
     "/v1/admin/bootstrap": {

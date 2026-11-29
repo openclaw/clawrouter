@@ -1,18 +1,15 @@
 import { type FormEvent, type SetStateAction, useCallback, useEffect, useRef, useState } from "react";
 import {
-  playgroundAccessEndpoint,
-  playgroundBlocker,
   playgroundResponseText,
   playgroundServicePreset,
-  playgroundSupportsTemperature,
-  preferredPlaygroundEndpoint,
   optionalNumber,
   routeKey,
   errorMessage,
 } from "../domain";
 import { initialPlaygroundTarget } from "../playground-initial-target";
-import { playgroundDraftPayload } from "../playground-draft";
-import { createPlaygroundTurn } from "../ui-helpers";
+import { playgroundConversation } from "../playground-draft";
+import { resolveCatalogTarget, targetBlocker, targetForm, targetRequest, type CatalogTarget } from "../catalog-offers";
+import { applyCatalogPlaygroundPreset, createPlaygroundTurn, exactPresetOffer } from "../ui-helpers";
 import { playgroundRequest } from "../dashboard-fetch";
 import type { CatalogModel } from "../domain";
 import type { PlaygroundForm, PlaygroundTurn, ProviderAccess, ProviderReadiness, RouteCatalog } from "../ui-types";
@@ -21,6 +18,9 @@ interface PlaygroundDependencies {
   gatewayOrigin: string;
   demoMode: boolean;
   setStatus: (status: string) => void;
+  targets: CatalogTarget[];
+  catalogAvailable: boolean;
+  catalogNotice: string;
   models: CatalogModel[];
   serviceRoutes: RouteCatalog["manifestProxy"];
   accessByProvider: Map<string, ProviderAccess>;
@@ -34,7 +34,6 @@ export interface PlaygroundDraftError {
 
 function keepDraftError(error: PlaygroundDraftError | null, previous: PlaygroundForm, next: PlaygroundForm) {
   if (!error || next.mode !== previous.mode) return null;
-  if (error.field === "temperature" && !playgroundSupportsTemperature(next.model)) return null;
   const field = error.field === "composer" ? (next.mode === "model" ? "prompt" : "servicePayload") : error.field;
   return previous[field] === next[field] ? error : null;
 }
@@ -55,10 +54,11 @@ function payloadError(form: PlaygroundForm, cause: unknown): PlaygroundDraftErro
   return { field: "temperature", message: "Not sent. Enter a number for Temperature." };
 }
 
-export function usePlayground({ gatewayOrigin, demoMode, setStatus, models, serviceRoutes, accessByProvider, providerReadiness }: PlaygroundDependencies) {
+export function usePlayground({ gatewayOrigin, demoMode, setStatus, targets, catalogAvailable, catalogNotice, models, serviceRoutes, accessByProvider, providerReadiness }: PlaygroundDependencies) {
   const operationRef = useRef<{ controller: AbortController; followResult: boolean } | null>(null);
   const [running, setRunning] = useState(false);
-  const [{ form: draft, error, fresh }, setDraft] = useState<{ form: PlaygroundForm; error: PlaygroundDraftError | null; fresh: boolean }>(() => ({
+  const [{ form, error, fresh, selection }, setDraft] = useState<{ form: PlaygroundForm; error: PlaygroundDraftError | null; fresh: boolean; selection: CatalogTarget | null }>(() => ({
+    selection: null,
     fresh: true,
     form: {
       mode: "model",
@@ -68,14 +68,14 @@ export function usePlayground({ gatewayOrigin, demoMode, setStatus, models, serv
       system: "You are concise and useful.",
       prompt: "Say hello from ClawRouter in one short sentence.",
       maxTokens: "128",
-      temperature: "0.7",
+      temperature: "",
     },
     error: null,
   }));
   const setForm = useCallback((update: SetStateAction<PlaygroundForm>) => {
     setDraft((current) => {
       const next = typeof update === "function" ? update(current.form) : update;
-      return { form: next, error: keepDraftError(current.error, current.form, next), fresh: false };
+      return { ...current, form: next, error: keepDraftError(current.error, current.form, next), fresh: false };
     });
   }, []);
   function setError(error: PlaygroundDraftError | null) {
@@ -84,13 +84,38 @@ export function usePlayground({ gatewayOrigin, demoMode, setStatus, models, serv
   const [turns, setTurns] = useState<PlaygroundTurn[]>([]);
   const [selectedTurnId, setSelectedTurnId] = useState("");
   const [requestMode, setRequestMode] = useState<"json" | "curl">("json");
-  const selectedModel = models.find((model) => model.id === draft.model);
-  // A fallback or Catalog handoff can change just the model. Keep a supported
-  // endpoint preference, but give the controls, preview and sender the same target.
-  const capability = draft.endpoint === "/v1/responses" ? "llm.responses" : "llm.chat";
-  const form = draft.mode === "model" && selectedModel && !selectedModel.capabilities.includes(capability)
-    ? { ...draft, endpoint: preferredPlaygroundEndpoint(selectedModel) } : draft;
-  const selectedServiceRoute = serviceRoutes.find((route) => routeKey(route) === form.serviceRoute);
+  const selected = resolveCatalogTarget(targets, selection);
+  const selectedServiceRoute = (selected ?? selection)?.descriptor;
+  const access = selection ? accessByProvider.get(selection.provider) : accessByProvider.size === 1 ? accessByProvider.values().next().value : undefined;
+  const accessMessage = !catalogAvailable && !selection ? "Your access to this provider couldn’t be verified. You can keep editing your draft." :
+    catalogAvailable && access && !access.allowed && (selection || (!fresh && !targets.length)) ? "Cloudflare Access identity is not granted this provider" : "";
+  const availabilityBlocker = accessMessage || (!catalogAvailable ? catalogNotice : null)
+    || (selection ? targetBlocker(targets, selection) : catalogNotice || targetBlocker(targets, null));
+  const assess = () => selected ? targetRequest(selected, form, playgroundConversation(form, turns)) : null;
+  let parameterBlocker: string | null = null;
+  let advisory = selected?.offer.affordability === "request-dependent" ? "Availability depends on the final request and budget reservation." : "";
+  if (selected && !availabilityBlocker) {
+    try {
+      // Prior turns do not affect editable parameter fields.
+      const { assessment } = targetRequest(selected, form);
+      parameterBlocker = assessment.conflicts.map(issue => issue.message).join(" ") || null;
+      advisory = [advisory, ...assessment.unknown.map(issue => issue.message)].filter(Boolean).join(" ");
+    } catch (cause) {
+      if (cause instanceof Error && cause.message.includes("differs from the selected offer")) parameterBlocker = cause.message;
+      // The submit path owns recovery and focus for an unfinished JSON or numeric draft.
+    }
+  }
+  const blocker = availabilityBlocker || parameterBlocker;
+  function selectTarget(target: CatalogTarget | null) {
+    setDraft(current => {
+      let form = current.form;
+      if (target && target.key !== current.selection?.key) {
+        const preset = targetForm(current.form, target);
+        form = applyCatalogPlaygroundPreset(current.form, preset, target.descriptor);
+      }
+      return { ...current, fresh: false, selection: target, error: null, form };
+    });
+  }
 
   useEffect(() => () => {
     const operation = operationRef.current;
@@ -101,34 +126,34 @@ export function usePlayground({ gatewayOrigin, demoMode, setStatus, models, serv
   useEffect(() => {
     if (!fresh) return;
     const target = initialPlaygroundTarget(models, serviceRoutes, accessByProvider, providerReadiness);
-    // While access is unavailable or denied, keep the catalog's blocked model visible.
-    // Only a usable default or a deliberate form change takes ownership of the draft.
-    const fallback = models[0];
-    setDraft(current => {
-      if (!current.fresh) return current;
-      if (target) return { ...current, form: { ...current.form, ...target }, fresh: false };
-      if (!fallback || current.form.model === fallback.id) return current;
-      return { ...current, form: { ...current.form, model: fallback.id } };
-    });
-  }, [fresh, accessByProvider, models, providerReadiness, serviceRoutes]);
+    if (!target) return;
+    const provider = target.mode === "model" ? models.find(model => model.id === target.model)?.provider
+      : serviceRoutes.find(route => routeKey(route) === target.serviceRoute)?.provider;
+    const offer = provider ? exactPresetOffer(targets, provider, target) : null;
+    if (offer) setDraft(current => current.fresh ? {
+      ...current, fresh: false, selection: offer, form: targetForm(current.form, offer),
+    } : current);
+  }, [fresh, targets, accessByProvider, models, providerReadiness, serviceRoutes]);
 
   async function run(event: FormEvent) {
     event.preventDefault();
     if (operationRef.current) return;
     // The composer already shows the current access/readiness blocker.
-    if (playgroundBlocker(form, selectedModel, selectedServiceRoute, accessByProvider, providerReadiness)) return;
+    if (blocker || !selected) return;
     const prompt = form.mode === "model" ? form.prompt.trim() : form.servicePayload.trim();
     if (!prompt) {
       setError({ field: "composer", message: form.mode === "model" ? "Not sent. Enter a message." : "Not sent. Enter a JSON request body." });
       return;
     }
-    const provider = form.mode === "model" ? selectedModel?.provider ?? "unknown" : selectedServiceRoute?.provider ?? "unknown";
-    const model = form.mode === "model" ? selectedModel?.id ?? form.model : selectedServiceRoute?.endpoint ?? form.serviceRoute;
-    const endpoint = playgroundAccessEndpoint(form, selectedServiceRoute);
-    let payload: ReturnType<typeof playgroundDraftPayload>;
+    const provider = selected.provider;
+    const model = selected.offer.modelId ?? selected.offer.endpoint;
+    const endpoint = selected.offer.route;
+    let payload: unknown;
     let requestPreview: string;
     try {
-      payload = playgroundDraftPayload(form, selectedServiceRoute, turns);
+      const request = assess();
+      if (!request || request.assessment.conflicts.length) return;
+      payload = request.payload;
       requestPreview = JSON.stringify(payload, null, 2);
     } catch (cause) {
       const issue = payloadError(form, cause);
@@ -148,8 +173,8 @@ export function usePlayground({ gatewayOrigin, demoMode, setStatus, models, serv
       if (form.mode === "model") setForm((current) => ({ ...current, prompt: "" }));
       if (demoMode) {
         const raw = JSON.stringify(form.mode === "model"
-          ? { provider: selectedModel?.provider, model: selectedModel?.id, output: "Hello from ClawRouter demo mode." }
-          : { provider: selectedServiceRoute?.provider, route: selectedServiceRoute?.route, output: "Service proxy demo response." }, null, 2);
+          ? { provider, model, output: "Hello from ClawRouter demo mode." }
+          : { provider, route: endpoint, output: "Service proxy demo response." }, null, 2);
         appendTurn({ prompt, raw, requestPreview, provider, model, endpoint, status: 200, startedAt, retention: "demo" });
         setStatus("playground ready");
         return;
@@ -235,7 +260,7 @@ export function usePlayground({ gatewayOrigin, demoMode, setStatus, models, serv
     requestMode,
     setRequestMode: (mode: typeof requestMode) => { holdInspector(); setRequestMode(mode); },
     error,
-    selectedModel,
+    selection, selectTarget, blocker, advisory, assess,
     selectedServiceRoute,
     running,
     run,

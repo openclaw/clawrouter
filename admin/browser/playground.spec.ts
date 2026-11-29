@@ -1,3 +1,5 @@
+import type { ProviderAccess } from "../src/ui-types";
+import { chooseFixtureOffer, addFixtureSessionCatalog } from "./catalog-fixture";
 import { expect, test, type Page } from "@playwright/test";
 
 interface PendingRequest {
@@ -45,23 +47,23 @@ async function catalogSelection(page: Page, query: string, provider: string) {
 
 test("Catalog opens the exact selected model with its supported endpoint, without sending", async ({ page }) => {
   const { play } = await catalogSelection(page, "  TEST-MODEL/REPLY-PRO  ", "test-model");
-  await expect(page.locator(".inspector").getByText("test-model/reply-pro", { exact: true })).toBeVisible();
+  await expect(page.locator(".inspector .facts").getByText("test-model/reply-pro", { exact: true })).toBeVisible();
   await play.press("Enter");
-  await expect(page.getByRole("combobox", { name: "Model or route" })).toHaveValue("model:test-model/reply-pro");
+  await expect(page.getByRole("combobox", { name: "Model or request" }).locator("option:checked")).toHaveText("test-model/reply-pro");
   await expect(page.locator(".chatHeader strong")).toHaveText("test-model/reply-pro");
   await expect(page.getByText("/v1/playground/v1/responses", { exact: true })).toBeVisible();
-  await page.getByRole("combobox", { name: "Model or route" }).selectOption("model:test-model/reply-lite");
+  await chooseFixtureOffer(page, "test-model", "chat completions", "test-model/reply-lite");
   await expect(page.locator(".chatHeader strong")).toHaveText("test-model/reply-lite");
   expect(await requestCount(page)).toBe(0);
 });
 
 test("Catalog does not turn an ambiguous model fragment into a model choice", async ({ page }) => {
-  await page.getByRole("combobox", { name: "Model or route" }).selectOption("model:test-model/reply-pro");
+  await chooseFixtureOffer(page, "test-model", "responses", "test-model/reply-pro");
   await expect(page.getByRole("combobox", { name: "Endpoint", exact: true })).toHaveValue("/v1/responses");
   const { play } = await catalogSelection(page, "reply", "test-model");
   await play.press("Enter");
-  await expect(page.getByRole("combobox", { name: "Model or route" })).toHaveValue("model:test-model/example");
-  await expect(page.locator(".chatFacts dd").last()).toHaveText("/v1/playground/v1/chat/completions");
+  await expect(page.getByRole("combobox", { name: "Model or request" }).locator("option:checked")).toHaveText("test-model/example");
+  await expect(page.locator(".chatFacts dt").filter({ hasText: /^endpoint$/ }).locator("+ dd")).toHaveText("/v1/playground/v1/chat/completions");
   expect(await requestCount(page)).toBe(0);
 });
 
@@ -82,18 +84,28 @@ test("Catalog does not substitute a chat model for an exact unavailable model", 
   expect(await requestCount(page)).toBe(0);
 });
 
+async function replaceFixtureAccess(page: Page, providers: ProviderAccess[]) {
+  const session = { authenticated: true, auth: "cloudflare_access", role: "user", email: "user@example.com", entitlements: { providers } };
+  addFixtureSessionCatalog({ ...bootstrap, "/v1/session": session });
+  await page.route(url => url.pathname === "/v1/session", route => route.fulfill({ json: session }));
+}
+
 for (const blocked of ["denied", "not ready"] as const) {
   test(`Catalog keeps an exact match blocked when the service is ${blocked}`, async ({ page }) => {
-    await page.route(url => url.pathname === "/v1/session", (route) => route.fulfill({ json: {
-      authenticated: true, auth: "cloudflare_access", role: "user", email: "user@example.com",
-      entitlements: { providers: entitlements.map((entry) => entry.provider !== "test-model" ? entry : {
-        ...entry, allowed: blocked !== "denied", readiness: { ...entry.readiness, executable: blocked !== "not ready", reasons: ["Unavailable in this fixture."] },
-      }) },
-    } }));
+    await replaceFixtureAccess(page, entitlements.map(entry => entry.provider !== "test-model" ? entry : {
+      ...entry, allowed: blocked !== "denied", readiness: { ...entry.readiness, executable: blocked !== "not ready", reasons: ["Unavailable in this fixture."] },
+    }));
     await page.reload();
     await expect(page.locator(".connectionMeta strong")).toHaveText("Connected");
-    const { play } = await catalogSelection(page, "test-model/reply-pro", "test-model");
-    await expect(play).toBeDisabled();
+    if (blocked === "denied") {
+      await page.getByRole("navigation", { name: "console" }).getByRole("button", { name: "Catalog", exact: true }).click();
+      await page.getByRole("textbox", { name: "search catalog" }).fill("test-model/reply-pro");
+      await expect(page.locator(".tableRow")).toHaveCount(0);
+      await expect(page.getByRole("button", { name: "Try in playground" })).toHaveCount(0);
+    } else {
+      const { play } = await catalogSelection(page, "test-model/reply-pro", "test-model");
+      await expect(play).toBeDisabled();
+    }
     expect(await requestCount(page)).toBe(0);
   });
 }
@@ -172,16 +184,16 @@ for (const outcome of ["response", "error"] as const) {
 
 test("model suggestions edit the selected model draft, not a service request", async ({ page }) => {
   const provider = page.getByRole("combobox", { name: "Provider", exact: true });
-  const target = page.getByRole("combobox", { name: "Model or route" });
+  const target = page.getByRole("combobox", { name: "Model or request" });
   const suggestion = page.getByRole("button", { name: "Return a concise JSON example." });
-  await target.selectOption("model:test-model/reply-pro");
+  await chooseFixtureOffer(page, "test-model", "responses", "test-model/reply-pro");
   await suggestion.press("Space");
   await expect(page.getByRole("textbox", { name: "Message", exact: true })).toHaveValue("Return a concise JSON example.");
-  await expect(target).toHaveValue("model:test-model/reply-pro");
+  await expect(target.locator("option:checked")).toHaveText("test-model/reply-pro");
   await expect(page.locator(".playgroundInspector")).toContainText("/v1/playground/v1/responses");
   expect(await requestCount(page)).toBe(0);
 
-  await provider.selectOption("test-service");
+  await chooseFixtureOffer(page, "test-service", "search · JSON");
   const body = page.getByRole("textbox", { name: "JSON request body" });
   await body.fill('{"query":"field guide"}');
   await expect(suggestion).toHaveCount(0);
@@ -198,20 +210,19 @@ test("model suggestions edit the selected model draft, not a service request", a
   await expect(body).toHaveValue('{"query":"field guide"}');
   await page.getByRole("button", { name: "New chat" }).press("Enter");
   await expect(suggestion).toHaveCount(0);
-  await provider.selectOption("test-model");
+  await chooseFixtureOffer(page, "test-model", "chat completions", "test-model/example");
   await expect(suggestion).toBeVisible();
 });
 
 test("a denied service keeps its JSON draft and its access explanation", async ({ page }) => {
-  await page.route(url => url.pathname === "/v1/session", (route) => route.fulfill({ json: {
-    authenticated: true, auth: "cloudflare_access", role: "user", email: "user@example.com",
-    entitlements: { providers: entitlements.map((entry) => entry.provider === "test-service" ? { ...entry, allowed: false } : entry) },
-  } }));
-  await page.reload();
   const provider = page.getByRole("combobox", { name: "Provider", exact: true });
-  await provider.selectOption("test-service");
+  await chooseFixtureOffer(page, "test-service", "search · JSON");
   const body = page.getByRole("textbox", { name: "JSON request body" });
   await body.fill('{"query":"keep this draft"}');
+  await replaceFixtureAccess(page, entitlements.map(entry => entry.provider === "test-service" ? { ...entry, allowed: false, policies: [] } : entry));
+  const refresh = page.waitForResponse("**/v1/session");
+  await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+  await refresh;
   await expect(page.getByRole("button", { name: "Return a concise JSON example." })).toHaveCount(0);
   await expect(page.locator(".composerDock")).toContainText("not granted");
   await expect(page.getByRole("button", { name: "Send", exact: true })).toBeDisabled();
@@ -223,7 +234,7 @@ test("a denied service keeps its JSON draft and its access explanation", async (
 });
 
 test("service requests share admission without clearing their editable payload", async ({ page }) => {
-  await page.getByRole("combobox", { name: "Provider", exact: true }).selectOption("test-service");
+  await chooseFixtureOffer(page, "test-service", "search · JSON");
   const payload = page.getByRole("textbox", { name: "JSON request body", exact: true });
   await payload.fill('{"query":"first"}');
   await payload.press("Enter");
@@ -241,7 +252,7 @@ test("malformed service JSON stays in the composer instead of becoming a gateway
   await page.getByRole("textbox", { name: "Message", exact: true }).press("Enter");
   await expect.poll(() => requestCount(page)).toBe(1);
   await complete(page, 0, "First reply");
-  await page.getByRole("combobox", { name: "Provider", exact: true }).selectOption("test-service");
+  await chooseFixtureOffer(page, "test-service", "search · JSON");
   const body = page.getByRole("textbox", { name: "JSON request body" });
   await body.fill('{"query": "trail conditions",}');
   await page.getByRole("button", { name: "Send", exact: true }).click();
@@ -318,9 +329,9 @@ test("editing the message keeps validation on the unchanged model setting", asyn
   await maxTokens.fill("-1");
   await message.press("Enter");
   await expect(maxTokens).toHaveAttribute("aria-invalid", "true");
-  await provider.selectOption("test-service");
+  await chooseFixtureOffer(page, "test-service", "search · JSON");
   await expect(page.getByRole("alert")).toHaveCount(0);
-  await provider.selectOption("test-model");
+  await chooseFixtureOffer(page, "test-model", "chat completions", "test-model/example");
   await expect(maxTokens).toHaveValue("-1");
   await expect(maxTokens).not.toHaveAttribute("aria-invalid", "true");
   await expect(page.locator(".chatExchange")).toHaveCount(0);
@@ -334,7 +345,7 @@ test("a late gateway error does not interrupt editing the next request's setting
   await message.press("Enter");
   await expect.poll(() => requestCount(page)).toBe(1);
   await message.fill("Which route is shorter?");
-  await page.getByRole("combobox", { name: "Endpoint" }).press("Tab");
+  await instructions.click();
   await expect(instructions).toBeFocused();
   await page.keyboard.press("ControlOrMeta+a");
   await page.keyboard.type("Give distances in ");
@@ -399,7 +410,7 @@ for (const action of ["earlier turn", "same turn", "Request", "Response", "selec
     await message.press("Enter");
     await expect.poll(() => requestCount(page)).toBe(1);
     await complete(page, 0, "First model answer");
-    await provider.selectOption("test-service");
+    await chooseFixtureOffer(page, "test-service", "search · JSON");
     const body = page.getByRole("textbox", { name: "JSON request body" });
     await body.fill('{"query":"garden inventory"}');
     await body.press("Enter");
@@ -407,7 +418,7 @@ for (const action of ["earlier turn", "same turn", "Request", "Response", "selec
     await complete(page, 1, serviceReply);
     await expect(inspector.locator(".debugPayload")).toContainText("garden inventory");
 
-    await provider.selectOption("test-model");
+    await chooseFixtureOffer(page, "test-model", "chat completions", "test-model/example");
     await message.fill("Pending model question");
     await message.press("Enter");
     await expect.poll(() => requestCount(page)).toBe(3);
@@ -492,7 +503,7 @@ for (const [target, previewFormat] of [["example", "json"], ["reply-pro", "curl"
     await expect.poll(() => requestCount(page)).toBe(1);
     await complete(page, 0, "Three sample items.");
 
-    await provider.selectOption("test-service");
+    await chooseFixtureOffer(page, "test-service", "search · JSON");
     const body = page.getByRole("textbox", { name: "JSON request body" });
     await body.fill('{"query":"service only"}');
     await closeInspector.press("Enter");
@@ -504,14 +515,14 @@ for (const [target, previewFormat] of [["example", "json"], ["reply-pro", "curl"
     expect(servicePreview).toEqual(await sentBody(page, 1));
     await complete(page, 1, "A service result.");
 
-    await provider.selectOption("test-model");
+    await chooseFixtureOffer(page, "test-model", "chat completions", "test-model/example");
     await message.fill("Failed model turn.");
     await message.press("Enter");
     await expect.poll(() => requestCount(page)).toBe(3);
     await page.evaluate(() => (window as TestWindow).playgroundRequests[2].resolve(new Response("Unavailable", { status: 503 })));
     await expect(page.locator(".inspectorTopline")).toContainText("503");
 
-    await page.getByRole("combobox", { name: "Model or route" }).selectOption(`model:test-model/${target}`);
+    await chooseFixtureOffer(page, "test-model", target === "reply-pro" ? "responses" : "chat completions", `test-model/${target}`);
     if (previewFormat === "curl") await page.getByRole("button", { name: "Response", exact: true }).press("Enter");
     await page.getByRole("button", { name: "Conversation controls" }).press("Enter");
     await message.fill("What was the total?");
@@ -554,7 +565,7 @@ async function complete(page: Page, index: number, text: string) {
 const providers = ["test-model", "test-service"].map((id) => ({
   id, display_name: id, class: "test", service_kind: "model_provider", capabilities: [{ id: "llm.chat" }],
 }));
-const entitlements = providers.map((provider) => ({
+const entitlements: ProviderAccess[] = providers.map((provider) => ({
   provider: provider.id, displayName: provider.id, serviceKind: provider.service_kind, allowed: true, policies: ["test_policy"],
   readiness: {
     id: provider.id, displayName: provider.id, class: "test", serviceKind: provider.service_kind,
@@ -589,3 +600,5 @@ const bootstrap: Record<string, unknown> = {
     },
   },
 };
+
+addFixtureSessionCatalog(bootstrap);

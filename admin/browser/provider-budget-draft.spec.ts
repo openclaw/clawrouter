@@ -27,6 +27,7 @@ async function openCatalog(page: Page, capMicros = 10_000_000) {
     else await route.fulfill({ status: path in responses ? 200 : 404, json: responses[path] ?? {} });
   });
   await page.goto('/dashboard/catalog');
+  await page.getByRole('button', { name: 'Configure providers', exact: true }).click();
   const budget = page.getByRole('textbox', { name: 'monthly provider budget ($)' });
   await expect(budget).toBeVisible();
   async function refresh(cap: number) {

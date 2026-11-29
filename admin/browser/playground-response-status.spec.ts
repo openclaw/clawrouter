@@ -1,3 +1,4 @@
+import { addFixtureSessionCatalog } from "./catalog-fixture";
 import { expect, test } from "@playwright/test";
 import { fixtureResponses } from "./fixtures/personal-usage";
 
@@ -8,9 +9,10 @@ const bootstrap: Record<string, unknown> = {
   "/v1/providers": { providers: [provider] },
   "/v1/routes": { openaiCompatible: [{ provider: provider.id, endpoints: model.endpoints, models: [model] }], manifestProxy: [] },
   "/v1/session": { authenticated: true, role: "user", auth: "cloudflare_access", email: "member@example.com", entitlements: { providers: [{
-    provider: provider.id, allowed: true, policies: ["fixture"], readiness: { id: provider.id, executable: true, verified: true, status: "verified", reasons: [] },
+    provider: provider.id, displayName: provider.display_name, serviceKind: "model_provider", allowed: true, policies: ["fixture"], readiness: { id: provider.id, displayName: provider.display_name, serviceKind: "model_provider", class: "test", executable: true, verified: true, openaiCompatible: true, status: "verified", reasons: [], missingConfig: [] },
   }] } },
 };
+addFixtureSessionCatalog(bootstrap);
 
 const bytes = [0, 255, 48];
 const type = "application/octet-stream";
