@@ -66,6 +66,26 @@ async function openMemberBudgets(page: Page, rows: AdminUsageRow[]) {
   await page.goto('/dashboard/home');
 }
 
+test('member budget periods and reset dates fit alongside override and unavailable balances', async ({page, isMobile}) => {
+  const row: AdminUsageRow = {
+    kid: 'research_tools', policyId: 'research_tools', enabled: true, tenantId: 'synthetic', providers: ['openai'], budgetScope: 'principal',
+    budget: { configured: true, ledger: 'unavailable', limitMicros: 50_000_000, spentMicros: null, remainingMicros: null, resetsAt: '2026-12-01T00:00:00Z',
+      daily: { configured: true, ledger: 'blocked', limitMicros: 0, spentMicros: 0, remainingMicros: 0, resetsAt: '2026-11-29T00:00:00Z' },
+      weekly: { configured: true, override: true, ledger: 'durable_object', limitMicros: 25_000_000, spentMicros: 5_000_000, remainingMicros: 20_000_000, resetsAt: '2026-11-30T00:00:00Z' },
+    },
+  };
+  await page.setViewportSize({width: isMobile ? 320 : 1440, height: 820});
+  await openMemberBudgets(page, [row]);
+  const groups = page.getByRole('article', {name: 'research_tools'}).getByRole('group');
+  await expect(groups.locator('.quotaNumbers strong')).toHaveText(['$0.00 remaining', '$20.00 remaining', 'Remaining unavailable']);
+  await expect(groups.locator('time')).toHaveText(['Nov 29, 2026, 00:00 UTC', 'Nov 30, 2026, 00:00 UTC', 'Dec 1, 2026, 00:00 UTC']);
+  await page.evaluate(() => document.fonts.ready);
+  // Accessible names still exist when the visible period is ellipsized or the reset spills into the balance.
+  const clipped = await groups.locator('.quotaIdentity, .quotaIdentity strong, .quotaNumbers, .quotaNumbers strong').evaluateAll(labels =>
+    labels.filter(label => label.scrollWidth > label.clientWidth + 1).map(label => label.textContent));
+  expect(clipped).toEqual([]);
+});
+
 test('members see every held policy budget, including an exhausted seventh policy', async ({page}) => {
   const policyIds = ['batch_jobs', 'build_tools', 'demo_models', 'docs_search', 'image_render', 'research', 'support_chat'];
   const rows: AdminUsageRow[] = policyIds.map((policyId, index) => {
