@@ -54,7 +54,7 @@ export async function runMentoredWorkflow({ models, artifact, initialCostMicros 
     if (!result || !Number.isSafeInteger(result.costMicros) || result.costMicros < 0
       || !Number.isSafeInteger(costMicros + result.costMicros)) throw new Error('invalid_generation_receipt');
     costMicros += result.costMicros;
-    return { result, before };
+    return { result, cost: result.costMicros, before };
   }
   async function record(stage, model, cost, before, extra) {
     const step = { stage, model, costMicros: cost, elapsedMs: performance.now() - before, ...extra };
@@ -74,7 +74,7 @@ export async function runMentoredWorkflow({ models, artifact, initialCostMicros 
   }
   const findings = structuredClone(review.result.findings);
   reviewStatus = findings === null ? 'rejected' : findings.length ? 'findings' : 'empty';
-  await record('mentor-review', mentor, review.result.costMicros, review.before, { reviewStatus });
+  await record('mentor-review', mentor, review.cost, review.before, { reviewStatus });
   if (!findings?.length) return finish(current);
   for (let attempt = 0; attempt <= maxRepairAttempts; attempt++) {
     const stage = attempt === 0 ? 'worker-revision' : 'worker-repair';
@@ -84,7 +84,7 @@ export async function runMentoredWorkflow({ models, artifact, initialCostMicros 
     }
     const next = structuredClone(generated.result.artifact);
     current = { artifact: next, verification: await check(next, stage, worker) };
-    await record(stage, worker, generated.result.costMicros, generated.before, {
+    await record(stage, worker, generated.cost, generated.before, {
       runtimePassed: current.verification.runtimePassed, compilerPassed: current.verification.compilerPassed });
     if (current.artifact === null || isPassed(current)) break;
   }

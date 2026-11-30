@@ -116,6 +116,16 @@ test('invalid options fail before callbacks', async () => {
   }
 });
 
+test('verification cannot change a previously accounted provider cost', async () => {
+  const f = fixture(), invoke = f.invoke;
+  let receipt;
+  f.invoke = async request => { receipt = await invoke(request); return receipt; };
+  f.verify = async () => { if (receipt) receipt.costMicros = 999; return good; };
+  const result = await runMentoredWorkflow(f);
+  assert.equal(result.costMicros, 15);
+  assert.deepEqual(result.steps.map(step => step.costMicros), [7, 3]);
+});
+
 test('malformed or overflowing receipts stop without another model call', async () => {
   for (const receipt of [{ costMicros: 1 }, { findings: {}, costMicros: 1 },
     { findings: Array(5).fill({}), costMicros: 1 }, { findings: [], costMicros: -1 },
