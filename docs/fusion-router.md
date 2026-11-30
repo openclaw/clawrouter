@@ -478,6 +478,14 @@ most 12,000 UTF-8 bytes. The adapter does not copy other receipt fields or test
 diagnostics into the fallback request. Include only feedback the model may see,
 and keep held-out evaluation results separate. A missing artifact remains `null`.
 The repair still uses the same native verification gate and two-call limit.
+Callers can use `compactNativeRepairFeedback` from
+`scripts/fusion-failure-feedback.mjs` with `previousFiles` and `publicFeedback`
+to build this bounded string. Fitting payloads keep both fields. Oversized
+payloads omit the previous files first and set `previousFilesOmitted: true`,
+retaining the complete diagnostics when possible. If diagnostics alone exceed
+the limit, the result contains an explicitly truncated string excerpt. Missing
+files or feedback may be `null`. Supply only public diagnostics; this helper
+does not determine test acceptance or authorize another call.
 Existing callers keep fresh fallback behavior and their original request shape.
 Set `fallbackAttempts: 2` to allow one repair of a failed strong fallback. The
 third request has `phase: 'fallback-repair'` and receives an isolated copy of the

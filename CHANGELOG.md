@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Add an opt-in native Fusion feedback compactor that preserves public diagnostics when previous source files exceed the feedback budget.
+
 - Record a combined-sandbox Fusion verifier replay with all paired timing and control outcomes, preserving rejected artifacts and the incomplete first-run limitation.
 
 - Record complete two-draw artifact-aware Fusion confirmation, including per-repeat gates, all paired outcomes and group variation.

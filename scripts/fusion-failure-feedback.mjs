@@ -1,24 +1,36 @@
 // Repair context only. This text parser must never determine test acceptance.
 export function compactRepairFeedback({ previousEdits = null, publicFeedback }) {
-  if (previousEdits !== null && !Array.isArray(previousEdits)
-    || publicFeedback === null || !['string', 'object'].includes(typeof publicFeedback)) {
+  return compactContext(previousEdits, 'previousEdits', publicFeedback,
+    'Repair the previous edits against the public diagnostics. Return edits against the original numbered source, not the previous attempt.');
+}
+
+export function compactNativeRepairFeedback({ previousFiles = null, publicFeedback }) {
+  return compactContext(previousFiles, 'previousFiles', publicFeedback,
+    'Repair your previous attempt against the public test feedback. Return edits against the original source above.', 'previousFilesOmitted');
+}
+
+function compactContext(previous, field, publicFeedback, instruction, omissionField) {
+  if (previous !== null && !Array.isArray(previous)
+    || publicFeedback === null && !omissionField || !['string', 'object'].includes(typeof publicFeedback)) {
     throw new TypeError('invalid repair feedback');
   }
   const feedbackJson = JSON.stringify(publicFeedback);
   if (feedbackJson === undefined) throw new TypeError('invalid repair feedback');
   const payload = {
-    instruction: 'Repair the previous edits against the public diagnostics. Return edits against the original numbered source, not the previous attempt.',
-    previousEdits,
+    instruction,
+    [field]: previous,
     publicFeedback: JSON.parse(feedbackJson),
   };
   let text = JSON.stringify(payload);
   if (Buffer.byteLength(text) <= 12000) return text;
-  delete payload.previousEdits;
+  delete payload[field];
+  if (omissionField) payload[omissionField] = true;
   text = JSON.stringify(payload);
   if (Buffer.byteLength(text) <= 12000) return text;
   // JSON.stringify escapes lone surrogates, but slicing can split a valid pair.
   const feedbackExcerpt = feedbackJson.slice(0, 2000).replace(/[\uD800-\uDBFF]$/u, '');
-  return JSON.stringify({ instruction: payload.instruction, feedbackExcerpt, diagnosticsTruncated: true });
+  return JSON.stringify({ instruction: payload.instruction, feedbackExcerpt, diagnosticsTruncated: true,
+    ...(omissionField ? { [omissionField]: true } : {}) });
 }
 
 export function firstTestFailureFeedback(feedback) {
