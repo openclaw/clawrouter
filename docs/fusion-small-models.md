@@ -1,5 +1,10 @@
 # Low-cost Fusion research and screening
 
+The [fixed cheap-repair control](fusion-fixed-repair-study.md) found that artifact-aware
+routing cost 17.39% more than cheap → cheap → strong, with all policies passing
+60/60 runs. Both repeats failed the adaptive cost-gain gate. This narrows the
+earlier saving against cheap → strong → strong; production remains unqualified.
+
 The [native verifier replay](fusion-native-verifier-study.md) reduced measured
 verification time by 35.24% across all 113 saved attempts, with matching
 verdict/count/admission outcomes and 120 matching controls. It used no model
