@@ -1,13 +1,7 @@
 {
   "schemaVersion": 1,
   "productionQualified": false,
-  "scope": "One exposed Gitcrawl task, three cached failed anchors. Repeated model calls are not independent tasks.",
-  "task": {
-    "repository": "https://github.com/openclaw/gitcrawl",
-    "commit": "7fab961833229bf3ac932d849f0c165e5b93252e",
-    "publicTest": "TestAppAcquisitionRefreshesExpiredCoreQuota",
-    "heldOutTest": "TestAppAcquisitionRefreshesCoreQuotaAfterRepositoryRead"
-  },
+  "scope": "Two exposed tasks, three cached anchors each. Repeated model calls are not independent tasks.",
   "models": {
     "tiny": "openai/gpt-6-luna",
     "strong": "openai/gpt-6.1-terra",
@@ -122,7 +116,8 @@
           "normalizedMicros": 41092,
           "additiveWorkflowMs": 36564.036500999995
         }
-      ]
+      ],
+      "taskId": "gitcrawl-quota"
     },
     {
       "id": "mentor-public-retry",
@@ -231,7 +226,8 @@
           "normalizedMicros": 41092,
           "additiveWorkflowMs": 36564.036500999995
         }
-      ]
+      ],
+      "taskId": "gitcrawl-quota"
     },
     {
       "id": "fresh-mentor-repeat",
@@ -340,7 +336,8 @@
           "normalizedMicros": 41964,
           "additiveWorkflowMs": 36390.55354199998
         }
-      ]
+      ],
+      "taskId": "gitcrawl-quota"
     },
     {
       "id": "no-diagnosis-control",
@@ -449,7 +446,132 @@
           "normalizedMicros": 21737,
           "additiveWorkflowMs": 23200.213875999994
         }
+      ],
+      "taskId": "gitcrawl-quota"
+    },
+    {
+      "id": "markdown-transfer",
+      "taskId": "clawdex-markdown",
+      "protocolSha256": "4c29e4b6e975ec5250144b20e36a6e200e081e866549c220292cf3045d24a3d3",
+      "resultSha256": "a5698ba4ec02715c6fcfc8f0631c98d4d239c538e83431fa87a902a66a8eaf5a",
+      "auditSha256": "09442681bf88069f3bac774be517a3583a06e0c9b55805486411f0c140de2eac",
+      "newCalls": 14,
+      "newCostMicros": 131142,
+      "summary": {
+        "anchor": {
+          "successes": 1,
+          "rescues": 0,
+          "harms": 0,
+          "costMicros": 10401,
+          "normalizedMicros": 10401,
+          "additiveWorkflowMs": 115972.17470800002
+        },
+        "self": {
+          "successes": 3,
+          "rescues": 2,
+          "harms": 0,
+          "costMicros": 107865,
+          "normalizedMicros": 103801,
+          "additiveWorkflowMs": 229540.828959
+        },
+        "peer": {
+          "successes": 3,
+          "rescues": 2,
+          "harms": 0,
+          "costMicros": 44079,
+          "normalizedMicros": 61026,
+          "additiveWorkflowMs": 200913.480959
+        },
+        "developmentLead": true
+      },
+      "rows": [
+        {
+          "unit": "repeat-1/task-1",
+          "mode": "anchor",
+          "fullPassed": true,
+          "costMicros": 5117,
+          "normalizedMicros": 5117,
+          "additiveWorkflowMs": 53770.095625
+        },
+        {
+          "unit": "repeat-1/task-1",
+          "mode": "self",
+          "fullPassed": true,
+          "costMicros": 39713,
+          "normalizedMicros": 34152,
+          "additiveWorkflowMs": 94616.3515
+        },
+        {
+          "unit": "repeat-1/task-1",
+          "mode": "peer",
+          "fullPassed": true,
+          "costMicros": 14676,
+          "normalizedMicros": 24533,
+          "additiveWorkflowMs": 93032.91445799998
+        },
+        {
+          "unit": "repeat-2/task-1",
+          "mode": "anchor",
+          "fullPassed": false,
+          "costMicros": 1335,
+          "normalizedMicros": 1335,
+          "additiveWorkflowMs": 14319.474665999995
+        },
+        {
+          "unit": "repeat-2/task-1",
+          "mode": "peer",
+          "fullPassed": true,
+          "costMicros": 18221,
+          "normalizedMicros": 15373,
+          "additiveWorkflowMs": 30363.077249999988
+        },
+        {
+          "unit": "repeat-2/task-1",
+          "mode": "self",
+          "fullPassed": true,
+          "costMicros": 21327,
+          "normalizedMicros": 28472,
+          "additiveWorkflowMs": 40068.753290999986
+        },
+        {
+          "unit": "repeat-3/task-1",
+          "mode": "anchor",
+          "fullPassed": false,
+          "costMicros": 3949,
+          "normalizedMicros": 3949,
+          "additiveWorkflowMs": 47882.604417000024
+        },
+        {
+          "unit": "repeat-3/task-1",
+          "mode": "self",
+          "fullPassed": true,
+          "costMicros": 46825,
+          "normalizedMicros": 41177,
+          "additiveWorkflowMs": 94855.72416800003
+        },
+        {
+          "unit": "repeat-3/task-1",
+          "mode": "peer",
+          "fullPassed": true,
+          "costMicros": 11182,
+          "normalizedMicros": 21120,
+          "additiveWorkflowMs": 77517.48925100002
+        }
       ]
+    }
+  ],
+  "tasks": [
+    {
+      "repository": "https://github.com/openclaw/gitcrawl",
+      "commit": "7fab961833229bf3ac932d849f0c165e5b93252e",
+      "publicTest": "TestAppAcquisitionRefreshesExpiredCoreQuota",
+      "heldOutTest": "TestAppAcquisitionRefreshesCoreQuotaAfterRepositoryRead",
+      "id": "gitcrawl-quota"
+    },
+    {
+      "id": "clawdex-markdown",
+      "repository": "https://github.com/openclaw/clawdex",
+      "commit": "e689659e161ef32c966b364fe0811e376d5302a9"
     }
   ]
 }
