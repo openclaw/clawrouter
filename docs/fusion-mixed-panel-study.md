@@ -1,5 +1,12 @@
 # Mixed-panel fusion development result
 
+Two further fresh draws confirmed the development gain: fusion and full strong
+both passed 20/20, direct strong 18/20, and tiny 15/20. These are repeated trials
+on the same ten tasks, not twenty new tasks. The first draw and confirmation are
+reported separately below.
+
+## Initial mixed-panel draw
+
 The unchanged [targeted-review policy](fusion-partial-revision-study.md) passed all
 10 tasks in a fresh mixed-panel draw, matching the full strong workflow. Tiny-only
 passed seven; strong before review passed nine. Fusion used 50.1% less billed
@@ -75,5 +82,52 @@ and receipt validation, not live scheduling, worker authentication or automatic
 promotion.
 
 Keep fusion opt-in. One draw cannot establish reliability or generalization;
-the original 30 unseen tasks × 3 trials production gate remains unmet. The next
-confirmation keeps the full panel and reverses workflow order across fresh trials.
+the original 30 unseen tasks × 3 trials production gate remains unmet. Two further fresh draws are recorded below; they keep the full panel and reverse
+workflow order between trials.
+
+## Two-trial confirmation
+
+The policy, ten task identities, source/test partitions, models, request limits,
+and acceptance gates stayed fixed. All 80 candidates were selected before any
+full grading. Strong ran before fusion in the first trial; fusion ran first in
+the second. Both trials passed all ten tasks for fusion and full strong; each
+had one direct-strong failure. Tiny passed eight then seven.
+
+| Policy | Full passes | Model cost | Normalized cost | Summed workflow time |
+| --- | ---: | ---: | ---: | ---: |
+| tiny | 15/20 | $0.012210 | $0.030310 | 146.977 s |
+| strong before review | 18/20 | $0.059802 | $0.257838 | 181.636 s |
+| full strong workflow | 20/20 | $0.532455 | $0.687953 | 487.486 s |
+| targeted fusion | 20/20 | $0.346367 | $0.326411 | 341.397 s |
+
+Fusion used 34.9% less billed cost and 52.6% less normalized cost than the
+full strong workflow. Summed workflow time was 30.0% lower. Alternating order reduces
+one source of timing bias but does not turn this small development panel into
+a production latency benchmark. Strong before review remained much cheaper and
+faster, but missed the Gitcrawl consistency task in each trial. Choose the extra
+review only where those additional successes justify its cost.
+
+All frozen gates passed in the aggregate. The two trials each passed every
+fusion task and preserved every strong success; the data retains their separate
+costs, timings and all four per-origin-study groups. Across the initial draw and
+confirmation, fusion and full strong passed 30/30 observations on ten distinct
+tasks. Repeated exposure still cannot establish unseen-task generalization.
+
+The confirmation used 98 unique calls costing $0.878822, within the unchanged
+$20 hard run cap. Local Swarm ledger replay settled all charges with zero reserved
+or uncertain balance. Receipt validation accepted 79 complete native projections
+and rejected 395 corrupted variants. One tiny candidate failed compilation and
+remains counted as a failure; its incomplete observation was not admitted as a
+valid Swarm evaluation. No row was dropped from the comparison.
+
+Offline replay matched 40 reviewed workflows and 56 review stages. Separately,
+the public direct-review helper reproduced all 20 fusion workflows and 22 direct
+review stages, including exact request bodies, selected artifacts, public verdicts
+and cost. The initial draw also matched that public helper for all ten workflows
+and eleven stages. These replay checks made no new model calls.
+
+The only runner change raised its summary limit from 12 to 20 units. Historical
+source hashes were checked, allowing only that exact replacement; the final
+launcher then pinned all current sources. Native fixture qualification was
+reused without changing tests, model inputs or selection logic. Fusion remains
+opt-in; the 30 unseen tasks × 3 trials production gate is still unmet.

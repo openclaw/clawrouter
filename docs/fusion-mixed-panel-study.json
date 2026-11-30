@@ -1556,5 +1556,2910 @@
         }
       ]
     }
-  ]
+  ],
+  "publicHelperReplay": {
+    "sha256": "2676eacd68a858a3ab1db37cdd319d587321180a0039d55c00f7ced93d57e13c",
+    "policies": 10,
+    "reviewStages": 11,
+    "newModelCalls": 0,
+    "requestBodiesArtifactsCostsAndPublicVerdictsMatch": true
+  },
+  "confirmation": {
+    "scope": "Two fresh draws on every one of the ten v149 tasks, in its fixed order; no substitutions or outcome-selected subsets. Same v144 partial-review policy and four reported policies (tiny, initial strong, full strong, fusion). All 80 selections precede all full grading. Keep per-task and per-origin-study outcomes. All original acceptance gates apply to the whole panel, including every full pass, preservation, cost, normalized cost, time and improvement over tiny. The full-call conservative bound exceeds the unchanged 20 USD run cap; the ledger stops before an unaffordable call. A capped partial run is incomplete, never a confirmation pass. Identical 96000-byte serialized request ceiling for every arm; oversize stops execution without truncation or retry. Repeat 1 runs strong before fusion after the shared tiny draft; repeat 2 reverses that order. Both include every fixed task. Timing is descriptive for this small development panel. All tasks are development exposures or unresolved, never unseen qualification. No deployment or production promotion.",
+    "productionQualified": false,
+    "exposureStatus": "exposed-or-unresolved-development-only",
+    "repetitions": 2,
+    "units": 20,
+    "distinctTasks": 10,
+    "protocolSha256": "dae0431890c6b41bad4e0311512337da3d84a4604ed4df3c3939e39be41f2ab0",
+    "qualificationSha256": "96baa3acbb177afcc7deadd3298f5eebdb543b070eb1d346f8ae65feecdc088a",
+    "resultSha256": "bd57760d6dfa57256a3c88d8ce6ebd8c13353ecf3fdc77477d679ee22c4d8ad5",
+    "auditSha256": "fc584a9f9c9fead60d612c4edb777083b32827684958b096ee55c8282927ecba",
+    "swarmValidationSha256": "194cd8636997ff0eb967df1b73791cad277fabe308b5b2fe0c6d7c73bed58b8f",
+    "swarmEvaluationValidationSha256": "6ca45abb9d137a4c3c7bacc2c8dc6d986d034c2ce5611b070719f943fdbaf39b",
+    "newCalls": 98,
+    "newCostMicros": 878822,
+    "hardRunCapMicros": 20000000,
+    "acceptanceThresholds": {
+      "allTrialsPass": true,
+      "preserveStrongSuccesses": true,
+      "pooledCostFraction": 0.9,
+      "pooledNormalizedCostFraction": 0.9,
+      "pooledWorkflowTimeFactor": 1.2
+    },
+    "acceptance": {
+      "allPass": true,
+      "preserved": true,
+      "cost": true,
+      "normalized": true,
+      "time": true,
+      "improvesTiny": true,
+      "initialStrongPreserved": true,
+      "accepted": true
+    },
+    "summary": {
+      "anchor": {
+        "successes": 15,
+        "rescues": 0,
+        "harms": 0,
+        "costMicros": 12210,
+        "normalizedMicros": 30310,
+        "additiveWorkflowMs": 146977.11191600014
+      },
+      "self": {
+        "successes": 20,
+        "rescues": 5,
+        "harms": 0,
+        "costMicros": 532455,
+        "normalizedMicros": 687953,
+        "additiveWorkflowMs": 487486.18408899964
+      },
+      "peer": {
+        "successes": 20,
+        "rescues": 5,
+        "harms": 0,
+        "costMicros": 346367,
+        "normalizedMicros": 326411,
+        "additiveWorkflowMs": 341396.616497
+      },
+      "developmentLead": true
+    },
+    "initialStrongSummary": {
+      "successes": 18,
+      "costMicros": 59802,
+      "normalizedMicros": 257838,
+      "additiveWorkflowMs": 181635.7936259998
+    },
+    "economicInterpretation": {
+      "initialStrongCoversEveryFusionSuccess": false,
+      "initialStrongDominates": false
+    },
+    "byPriorStudy": {
+      "go-partial-revision-review-v144": {
+        "anchor": {
+          "units": 6,
+          "successes": 1,
+          "costMicros": 4885,
+          "normalizedMicros": 10019,
+          "additiveWorkflowMs": 60701.473790000084
+        },
+        "strong-initial": {
+          "units": 6,
+          "successes": 4,
+          "costMicros": 20030,
+          "normalizedMicros": 77014,
+          "additiveWorkflowMs": 59997.551665999876
+        },
+        "self": {
+          "units": 6,
+          "successes": 6,
+          "costMicros": 187726,
+          "normalizedMicros": 214831,
+          "additiveWorkflowMs": 147998.29816699988
+        },
+        "peer": {
+          "units": 6,
+          "successes": 6,
+          "costMicros": 153208,
+          "normalizedMicros": 133867,
+          "additiveWorkflowMs": 160353.03149700005
+        }
+      },
+      "go-partial-review-transfer-v145": {
+        "anchor": {
+          "units": 8,
+          "successes": 8,
+          "costMicros": 2777,
+          "normalizedMicros": 10283,
+          "additiveWorkflowMs": 45073.02204100002
+        },
+        "strong-initial": {
+          "units": 8,
+          "successes": 8,
+          "costMicros": 19268,
+          "normalizedMicros": 98494,
+          "additiveWorkflowMs": 60847.10195999997
+        },
+        "self": {
+          "units": 8,
+          "successes": 8,
+          "costMicros": 171712,
+          "normalizedMicros": 265382,
+          "additiveWorkflowMs": 190444.7010039999
+        },
+        "peer": {
+          "units": 8,
+          "successes": 8,
+          "costMicros": 95469,
+          "normalizedMicros": 106367,
+          "additiveWorkflowMs": 99114.01970799998
+        }
+      },
+      "go-partial-review-transfer-v146": {
+        "anchor": {
+          "units": 4,
+          "successes": 4,
+          "costMicros": 4117,
+          "normalizedMicros": 7475,
+          "additiveWorkflowMs": 33676.328750999994
+        },
+        "strong-initial": {
+          "units": 4,
+          "successes": 4,
+          "costMicros": 16870,
+          "normalizedMicros": 56506,
+          "additiveWorkflowMs": 49488.25483400002
+        },
+        "self": {
+          "units": 4,
+          "successes": 4,
+          "costMicros": 118234,
+          "normalizedMicros": 139818,
+          "additiveWorkflowMs": 109178.48575200001
+        },
+        "peer": {
+          "units": 4,
+          "successes": 4,
+          "costMicros": 65872,
+          "normalizedMicros": 58253,
+          "additiveWorkflowMs": 66259.57124999998
+        }
+      },
+      "go-pull-development-v148": {
+        "anchor": {
+          "units": 2,
+          "successes": 2,
+          "costMicros": 431,
+          "normalizedMicros": 2533,
+          "additiveWorkflowMs": 7526.2873340000515
+        },
+        "strong-initial": {
+          "units": 2,
+          "successes": 2,
+          "costMicros": 3634,
+          "normalizedMicros": 25824,
+          "additiveWorkflowMs": 11302.885165999935
+        },
+        "self": {
+          "units": 2,
+          "successes": 2,
+          "costMicros": 54783,
+          "normalizedMicros": 67922,
+          "additiveWorkflowMs": 39864.69916599989
+        },
+        "peer": {
+          "units": 2,
+          "successes": 2,
+          "costMicros": 31818,
+          "normalizedMicros": 27924,
+          "additiveWorkflowMs": 15669.994041999977
+        }
+      }
+    },
+    "byRepeat": {
+      "1": {
+        "anchor": {
+          "units": 10,
+          "successes": 8,
+          "costMicros": 6594,
+          "normalizedMicros": 15577,
+          "additiveWorkflowMs": 78025.19816699997
+        },
+        "strong-initial": {
+          "units": 10,
+          "successes": 9,
+          "costMicros": 28906,
+          "normalizedMicros": 127924,
+          "additiveWorkflowMs": 88415.04212700008
+        },
+        "self": {
+          "units": 10,
+          "successes": 10,
+          "costMicros": 283658,
+          "normalizedMicros": 357934,
+          "additiveWorkflowMs": 245793.20471300007
+        },
+        "peer": {
+          "units": 10,
+          "successes": 10,
+          "costMicros": 180102,
+          "normalizedMicros": 163491,
+          "additiveWorkflowMs": 172673.652665
+        }
+      },
+      "2": {
+        "anchor": {
+          "units": 10,
+          "successes": 7,
+          "costMicros": 5616,
+          "normalizedMicros": 14733,
+          "additiveWorkflowMs": 68951.91374900017
+        },
+        "strong-initial": {
+          "units": 10,
+          "successes": 9,
+          "costMicros": 30896,
+          "normalizedMicros": 129914,
+          "additiveWorkflowMs": 93220.75149899971
+        },
+        "self": {
+          "units": 10,
+          "successes": 10,
+          "costMicros": 248797,
+          "normalizedMicros": 330019,
+          "additiveWorkflowMs": 241692.9793759996
+        },
+        "peer": {
+          "units": 10,
+          "successes": 10,
+          "costMicros": 166265,
+          "normalizedMicros": 162920,
+          "additiveWorkflowMs": 168722.96383199998
+        }
+      }
+    },
+    "replay": {
+      "policies": 40,
+      "reviewStages": 56,
+      "newModelCalls": 0,
+      "requestBodiesArtifactsAndCostsMatch": true
+    },
+    "publicHelperReplay": {
+      "sha256": "2676eacd68a858a3ab1db37cdd319d587321180a0039d55c00f7ced93d57e13c",
+      "policies": 20,
+      "reviewStages": 22,
+      "newModelCalls": 0,
+      "requestBodiesArtifactsCostsAndPublicVerdictsMatch": true
+    },
+    "swarmScope": "Local native BudgetLedger replay of every audited v151 provider call. Not live scheduling, worker authentication, promotion, or full Swarm execution.",
+    "swarmEvaluationScope": "Offline self-reported schema projection of audited native receipts. Seed 0 is the deterministic evaluator contract sentinel, not a model seed. Local principal is not worker authentication. No scheduling or scientific promotion. Failed candidates with complete native observations remain valid evaluations; missing or invalid observations are ineligible.",
+    "swarmValidEvaluations": 79,
+    "swarmIneligibleRows": [
+      "repeat-2/task-2/anchor"
+    ],
+    "swarmRejectedMutations": 395,
+    "rows": [
+      {
+        "unit": "repeat-1/task-1",
+        "mode": "anchor",
+        "entryIndex": 0,
+        "fullPassed": false,
+        "fullValid": true,
+        "costMicros": 562,
+        "normalizedMicros": 2087,
+        "additiveWorkflowMs": 12112.546167,
+        "selectedArtifact": {
+          "id": "repeat-1/task-1/anchor/draft",
+          "publicValid": true,
+          "publicPassed": true
+        },
+        "steps": [
+          {
+            "id": "repeat-1/task-1/anchor/draft",
+            "model": "openai/gpt-6-luna",
+            "costMicros": 562,
+            "normalizedMicros": 2087,
+            "durationMs": 12112.546167,
+            "publicValid": true,
+            "publicPassed": true
+          }
+        ]
+      },
+      {
+        "unit": "repeat-1/task-1",
+        "mode": "self",
+        "entryIndex": 0,
+        "fullPassed": true,
+        "fullValid": true,
+        "costMicros": 51613,
+        "normalizedMicros": 58961,
+        "additiveWorkflowMs": 31125.162333999986,
+        "selectedArtifact": {
+          "id": "repeat-1/task-1/self/mentor/revision",
+          "publicValid": true,
+          "publicPassed": true
+        },
+        "steps": [
+          {
+            "id": "repeat-1/task-1/self/draft",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 3526,
+            "normalizedMicros": 19629,
+            "durationMs": 11230.081249999996,
+            "publicValid": true,
+            "publicPassed": true
+          },
+          {
+            "id": "repeat-1/task-1/self/mentor/critique",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 23315,
+            "normalizedMicros": 18947,
+            "durationMs": 8299.482959,
+            "publicValid": false,
+            "publicPassed": false
+          },
+          {
+            "id": "repeat-1/task-1/self/mentor/revision",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 24772,
+            "normalizedMicros": 20385,
+            "durationMs": 11595.59812499999,
+            "publicValid": true,
+            "publicPassed": true
+          }
+        ]
+      },
+      {
+        "unit": "repeat-1/task-1",
+        "mode": "peer",
+        "entryIndex": 0,
+        "fullPassed": true,
+        "fullValid": true,
+        "costMicros": 51544,
+        "normalizedMicros": 44341,
+        "additiveWorkflowMs": 39783.62158299999,
+        "selectedArtifact": {
+          "id": "repeat-1/task-1/peer/coverage/revision",
+          "publicValid": true,
+          "publicPassed": true
+        },
+        "steps": [
+          {
+            "id": "repeat-1/task-1/anchor/draft",
+            "model": "openai/gpt-6-luna",
+            "costMicros": 562,
+            "normalizedMicros": 2087,
+            "durationMs": 12112.546167,
+            "publicValid": true,
+            "publicPassed": true
+          },
+          {
+            "id": "repeat-1/task-1/peer/direct/revision",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 23781,
+            "normalizedMicros": 19437,
+            "durationMs": 8829.901832999996,
+            "publicValid": true,
+            "publicPassed": true
+          },
+          {
+            "id": "repeat-1/task-1/peer/coverage/revision",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 27201,
+            "normalizedMicros": 22817,
+            "durationMs": 18841.173582999996,
+            "publicValid": true,
+            "publicPassed": true
+          }
+        ]
+      },
+      {
+        "unit": "repeat-1/task-2",
+        "mode": "anchor",
+        "entryIndex": 1,
+        "fullPassed": false,
+        "fullValid": true,
+        "costMicros": 789,
+        "normalizedMicros": 1693,
+        "additiveWorkflowMs": 12353.533624999982,
+        "selectedArtifact": {
+          "id": "repeat-1/task-2/anchor/draft",
+          "publicValid": true,
+          "publicPassed": true
+        },
+        "steps": [
+          {
+            "id": "repeat-1/task-2/anchor/draft",
+            "model": "openai/gpt-6-luna",
+            "costMicros": 789,
+            "normalizedMicros": 1693,
+            "durationMs": 12353.533624999982,
+            "publicValid": true,
+            "publicPassed": true
+          }
+        ]
+      },
+      {
+        "unit": "repeat-1/task-2",
+        "mode": "self",
+        "entryIndex": 1,
+        "fullPassed": true,
+        "fullValid": true,
+        "costMicros": 35454,
+        "normalizedMicros": 39625,
+        "additiveWorkflowMs": 30704.81020899999,
+        "selectedArtifact": {
+          "id": "repeat-1/task-2/self/mentor/revision",
+          "publicValid": true,
+          "publicPassed": true
+        },
+        "steps": [
+          {
+            "id": "repeat-1/task-2/self/draft",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 4321,
+            "normalizedMicros": 13866,
+            "durationMs": 11814.604416999995,
+            "publicValid": true,
+            "publicPassed": true
+          },
+          {
+            "id": "repeat-1/task-2/self/mentor/critique",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 15530,
+            "normalizedMicros": 12851,
+            "durationMs": 11211.952250000002,
+            "publicValid": false,
+            "publicPassed": false
+          },
+          {
+            "id": "repeat-1/task-2/self/mentor/revision",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 15603,
+            "normalizedMicros": 12908,
+            "durationMs": 7678.253541999991,
+            "publicValid": true,
+            "publicPassed": true
+          }
+        ]
+      },
+      {
+        "unit": "repeat-1/task-2",
+        "mode": "peer",
+        "entryIndex": 1,
+        "fullPassed": true,
+        "fullValid": true,
+        "costMicros": 18547,
+        "normalizedMicros": 16737,
+        "additiveWorkflowMs": 25104.374458000006,
+        "selectedArtifact": {
+          "id": "repeat-1/task-2/peer/direct/revision",
+          "publicValid": true,
+          "publicPassed": true
+        },
+        "steps": [
+          {
+            "id": "repeat-1/task-2/anchor/draft",
+            "model": "openai/gpt-6-luna",
+            "costMicros": 789,
+            "normalizedMicros": 1693,
+            "durationMs": 12353.533624999982,
+            "publicValid": true,
+            "publicPassed": true
+          },
+          {
+            "id": "repeat-1/task-2/peer/direct/revision",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 17758,
+            "normalizedMicros": 15044,
+            "durationMs": 12750.840833000024,
+            "publicValid": true,
+            "publicPassed": true
+          }
+        ]
+      },
+      {
+        "unit": "repeat-1/task-3",
+        "mode": "anchor",
+        "entryIndex": 2,
+        "fullPassed": true,
+        "fullValid": true,
+        "costMicros": 479,
+        "normalizedMicros": 749,
+        "additiveWorkflowMs": 7878.041915999987,
+        "selectedArtifact": {
+          "id": "repeat-1/task-3/anchor/draft",
+          "publicValid": true,
+          "publicPassed": true
+        },
+        "steps": [
+          {
+            "id": "repeat-1/task-3/anchor/draft",
+            "model": "openai/gpt-6-luna",
+            "costMicros": 479,
+            "normalizedMicros": 749,
+            "durationMs": 7878.041915999987,
+            "publicValid": true,
+            "publicPassed": true
+          }
+        ]
+      },
+      {
+        "unit": "repeat-1/task-3",
+        "mode": "self",
+        "entryIndex": 2,
+        "fullPassed": true,
+        "fullValid": true,
+        "costMicros": 6606,
+        "normalizedMicros": 8619,
+        "additiveWorkflowMs": 11257.60029100001,
+        "selectedArtifact": {
+          "id": "repeat-1/task-3/self/draft",
+          "publicValid": true,
+          "publicPassed": true
+        },
+        "steps": [
+          {
+            "id": "repeat-1/task-3/self/draft",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 1828,
+            "normalizedMicros": 4672,
+            "durationMs": 6398.912041000003,
+            "publicValid": true,
+            "publicPassed": true
+          },
+          {
+            "id": "repeat-1/task-3/self/mentor/critique",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 4778,
+            "normalizedMicros": 3947,
+            "durationMs": 4858.6882500000065,
+            "publicValid": false,
+            "publicPassed": false
+          }
+        ]
+      },
+      {
+        "unit": "repeat-1/task-3",
+        "mode": "peer",
+        "entryIndex": 2,
+        "fullPassed": true,
+        "fullValid": true,
+        "costMicros": 5497,
+        "normalizedMicros": 4875,
+        "additiveWorkflowMs": 12685.569748999987,
+        "selectedArtifact": {
+          "id": "repeat-1/task-3/peer/direct/revision",
+          "publicValid": true,
+          "publicPassed": true
+        },
+        "steps": [
+          {
+            "id": "repeat-1/task-3/anchor/draft",
+            "model": "openai/gpt-6-luna",
+            "costMicros": 479,
+            "normalizedMicros": 749,
+            "durationMs": 7878.041915999987,
+            "publicValid": true,
+            "publicPassed": true
+          },
+          {
+            "id": "repeat-1/task-3/peer/direct/revision",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 5018,
+            "normalizedMicros": 4126,
+            "durationMs": 4807.527833,
+            "publicValid": true,
+            "publicPassed": true
+          }
+        ]
+      },
+      {
+        "unit": "repeat-1/task-4",
+        "mode": "anchor",
+        "entryIndex": 3,
+        "fullPassed": true,
+        "fullValid": true,
+        "costMicros": 498,
+        "normalizedMicros": 1977,
+        "additiveWorkflowMs": 7893.740875000018,
+        "selectedArtifact": {
+          "id": "repeat-1/task-4/anchor/draft",
+          "publicValid": true,
+          "publicPassed": true
+        },
+        "steps": [
+          {
+            "id": "repeat-1/task-4/anchor/draft",
+            "model": "openai/gpt-6-luna",
+            "costMicros": 498,
+            "normalizedMicros": 1977,
+            "durationMs": 7893.740875000018,
+            "publicValid": true,
+            "publicPassed": true
+          }
+        ]
+      },
+      {
+        "unit": "repeat-1/task-4",
+        "mode": "self",
+        "entryIndex": 3,
+        "fullPassed": true,
+        "fullValid": true,
+        "costMicros": 49772,
+        "normalizedMicros": 56935,
+        "additiveWorkflowMs": 30611.706292999967,
+        "selectedArtifact": {
+          "id": "repeat-1/task-4/self/mentor/revision",
+          "publicValid": true,
+          "publicPassed": true
+        },
+        "steps": [
+          {
+            "id": "repeat-1/task-4/self/draft",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 3050,
+            "normalizedMicros": 18667,
+            "durationMs": 8079.281041999988,
+            "publicValid": true,
+            "publicPassed": true
+          },
+          {
+            "id": "repeat-1/task-4/self/mentor/critique",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 23830,
+            "normalizedMicros": 19612,
+            "durationMs": 13278.443916999997,
+            "publicValid": false,
+            "publicPassed": false
+          },
+          {
+            "id": "repeat-1/task-4/self/mentor/revision",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 22892,
+            "normalizedMicros": 18656,
+            "durationMs": 9253.981333999982,
+            "publicValid": true,
+            "publicPassed": true
+          }
+        ]
+      },
+      {
+        "unit": "repeat-1/task-4",
+        "mode": "peer",
+        "entryIndex": 3,
+        "fullPassed": true,
+        "fullValid": true,
+        "costMicros": 22255,
+        "normalizedMicros": 19545,
+        "additiveWorkflowMs": 13583.678125000006,
+        "selectedArtifact": {
+          "id": "repeat-1/task-4/peer/direct/revision",
+          "publicValid": true,
+          "publicPassed": true
+        },
+        "steps": [
+          {
+            "id": "repeat-1/task-4/anchor/draft",
+            "model": "openai/gpt-6-luna",
+            "costMicros": 498,
+            "normalizedMicros": 1977,
+            "durationMs": 7893.740875000018,
+            "publicValid": true,
+            "publicPassed": true
+          },
+          {
+            "id": "repeat-1/task-4/peer/direct/revision",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 21757,
+            "normalizedMicros": 17568,
+            "durationMs": 5689.937249999988,
+            "publicValid": true,
+            "publicPassed": true
+          }
+        ]
+      },
+      {
+        "unit": "repeat-1/task-5",
+        "mode": "anchor",
+        "entryIndex": 4,
+        "fullPassed": true,
+        "fullValid": true,
+        "costMicros": 234,
+        "normalizedMicros": 664,
+        "additiveWorkflowMs": 4884.439083000005,
+        "selectedArtifact": {
+          "id": "repeat-1/task-5/anchor/draft",
+          "publicValid": true,
+          "publicPassed": true
+        },
+        "steps": [
+          {
+            "id": "repeat-1/task-5/anchor/draft",
+            "model": "openai/gpt-6-luna",
+            "costMicros": 234,
+            "normalizedMicros": 664,
+            "durationMs": 4884.439083000005,
+            "publicValid": true,
+            "publicPassed": true
+          }
+        ]
+      },
+      {
+        "unit": "repeat-1/task-5",
+        "mode": "self",
+        "entryIndex": 4,
+        "fullPassed": true,
+        "fullValid": true,
+        "costMicros": 11068,
+        "normalizedMicros": 19099,
+        "additiveWorkflowMs": 21883.815375999984,
+        "selectedArtifact": {
+          "id": "repeat-1/task-5/self/mentor/revision",
+          "publicValid": true,
+          "publicPassed": true
+        },
+        "steps": [
+          {
+            "id": "repeat-1/task-5/self/draft",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 883,
+            "normalizedMicros": 5425,
+            "durationMs": 4685.225834000012,
+            "publicValid": true,
+            "publicPassed": true
+          },
+          {
+            "id": "repeat-1/task-5/self/mentor/critique",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 1504,
+            "normalizedMicros": 6260,
+            "durationMs": 7090.331416999979,
+            "publicValid": false,
+            "publicPassed": false
+          },
+          {
+            "id": "repeat-1/task-5/self/mentor/revision",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 8681,
+            "normalizedMicros": 7414,
+            "durationMs": 10108.258124999993,
+            "publicValid": true,
+            "publicPassed": true
+          }
+        ]
+      },
+      {
+        "unit": "repeat-1/task-5",
+        "mode": "peer",
+        "entryIndex": 4,
+        "fullPassed": true,
+        "fullValid": true,
+        "costMicros": 1622,
+        "normalizedMicros": 6799,
+        "additiveWorkflowMs": 10894.445749000006,
+        "selectedArtifact": {
+          "id": "repeat-1/task-5/peer/direct/revision",
+          "publicValid": true,
+          "publicPassed": true
+        },
+        "steps": [
+          {
+            "id": "repeat-1/task-5/anchor/draft",
+            "model": "openai/gpt-6-luna",
+            "costMicros": 234,
+            "normalizedMicros": 664,
+            "durationMs": 4884.439083000005,
+            "publicValid": true,
+            "publicPassed": true
+          },
+          {
+            "id": "repeat-1/task-5/peer/direct/revision",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 1388,
+            "normalizedMicros": 6135,
+            "durationMs": 6010.006666000001,
+            "publicValid": true,
+            "publicPassed": true
+          }
+        ]
+      },
+      {
+        "unit": "repeat-1/task-6",
+        "mode": "anchor",
+        "entryIndex": 5,
+        "fullPassed": true,
+        "fullValid": true,
+        "costMicros": 322,
+        "normalizedMicros": 1707,
+        "additiveWorkflowMs": 4397.071583000012,
+        "selectedArtifact": {
+          "id": "repeat-1/task-6/anchor/draft",
+          "publicValid": true,
+          "publicPassed": true
+        },
+        "steps": [
+          {
+            "id": "repeat-1/task-6/anchor/draft",
+            "model": "openai/gpt-6-luna",
+            "costMicros": 322,
+            "normalizedMicros": 1707,
+            "durationMs": 4397.071583000012,
+            "publicValid": true,
+            "publicPassed": true
+          }
+        ]
+      },
+      {
+        "unit": "repeat-1/task-6",
+        "mode": "self",
+        "entryIndex": 5,
+        "fullPassed": true,
+        "fullValid": true,
+        "costMicros": 3806,
+        "normalizedMicros": 33431,
+        "additiveWorkflowMs": 11427.304042000032,
+        "selectedArtifact": {
+          "id": "repeat-1/task-6/self/draft",
+          "publicValid": true,
+          "publicPassed": true
+        },
+        "steps": [
+          {
+            "id": "repeat-1/task-6/self/draft",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 2423,
+            "normalizedMicros": 17042,
+            "durationMs": 6926.189292000025,
+            "publicValid": true,
+            "publicPassed": true
+          },
+          {
+            "id": "repeat-1/task-6/self/mentor/critique",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 1383,
+            "normalizedMicros": 16389,
+            "durationMs": 4501.114750000008,
+            "publicValid": false,
+            "publicPassed": false
+          }
+        ]
+      },
+      {
+        "unit": "repeat-1/task-6",
+        "mode": "peer",
+        "entryIndex": 5,
+        "fullPassed": true,
+        "fullValid": true,
+        "costMicros": 20567,
+        "normalizedMicros": 18007,
+        "additiveWorkflowMs": 9787.21770800004,
+        "selectedArtifact": {
+          "id": "repeat-1/task-6/peer/direct/revision",
+          "publicValid": true,
+          "publicPassed": true
+        },
+        "steps": [
+          {
+            "id": "repeat-1/task-6/anchor/draft",
+            "model": "openai/gpt-6-luna",
+            "costMicros": 322,
+            "normalizedMicros": 1707,
+            "durationMs": 4397.071583000012,
+            "publicValid": true,
+            "publicPassed": true
+          },
+          {
+            "id": "repeat-1/task-6/peer/direct/revision",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 20245,
+            "normalizedMicros": 16300,
+            "durationMs": 5390.146125000028,
+            "publicValid": true,
+            "publicPassed": true
+          }
+        ]
+      },
+      {
+        "unit": "repeat-1/task-7",
+        "mode": "anchor",
+        "entryIndex": 6,
+        "fullPassed": true,
+        "fullValid": true,
+        "costMicros": 467,
+        "normalizedMicros": 925,
+        "additiveWorkflowMs": 7229.976374999969,
+        "selectedArtifact": {
+          "id": "repeat-1/task-7/anchor/draft",
+          "publicValid": true,
+          "publicPassed": true
+        },
+        "steps": [
+          {
+            "id": "repeat-1/task-7/anchor/draft",
+            "model": "openai/gpt-6-luna",
+            "costMicros": 467,
+            "normalizedMicros": 925,
+            "durationMs": 7229.976374999969,
+            "publicValid": true,
+            "publicPassed": true
+          }
+        ]
+      },
+      {
+        "unit": "repeat-1/task-7",
+        "mode": "self",
+        "entryIndex": 6,
+        "fullPassed": true,
+        "fullValid": true,
+        "costMicros": 19907,
+        "normalizedMicros": 21955,
+        "additiveWorkflowMs": 24690.390709000058,
+        "selectedArtifact": {
+          "id": "repeat-1/task-7/self/mentor/revision",
+          "publicValid": true,
+          "publicPassed": true
+        },
+        "steps": [
+          {
+            "id": "repeat-1/task-7/self/draft",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 3113,
+            "normalizedMicros": 7948,
+            "durationMs": 9442.39416700002,
+            "publicValid": true,
+            "publicPassed": true
+          },
+          {
+            "id": "repeat-1/task-7/self/mentor/critique",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 8206,
+            "normalizedMicros": 6821,
+            "durationMs": 7306.537583000027,
+            "publicValid": false,
+            "publicPassed": false
+          },
+          {
+            "id": "repeat-1/task-7/self/mentor/revision",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 8588,
+            "normalizedMicros": 7186,
+            "durationMs": 7941.4589590000105,
+            "publicValid": true,
+            "publicPassed": true
+          }
+        ]
+      },
+      {
+        "unit": "repeat-1/task-7",
+        "mode": "peer",
+        "entryIndex": 6,
+        "fullPassed": true,
+        "fullValid": true,
+        "costMicros": 10622,
+        "normalizedMicros": 9682,
+        "additiveWorkflowMs": 19293.561583999952,
+        "selectedArtifact": {
+          "id": "repeat-1/task-7/peer/direct/revision",
+          "publicValid": true,
+          "publicPassed": true
+        },
+        "steps": [
+          {
+            "id": "repeat-1/task-7/anchor/draft",
+            "model": "openai/gpt-6-luna",
+            "costMicros": 467,
+            "normalizedMicros": 925,
+            "durationMs": 7229.976374999969,
+            "publicValid": true,
+            "publicPassed": true
+          },
+          {
+            "id": "repeat-1/task-7/peer/direct/revision",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 10155,
+            "normalizedMicros": 8757,
+            "durationMs": 12063.585208999983,
+            "publicValid": true,
+            "publicPassed": true
+          }
+        ]
+      },
+      {
+        "unit": "repeat-1/task-8",
+        "mode": "anchor",
+        "entryIndex": 7,
+        "fullPassed": true,
+        "fullValid": true,
+        "costMicros": 2813,
+        "normalizedMicros": 3779,
+        "additiveWorkflowMs": 13544.83595899993,
+        "selectedArtifact": {
+          "id": "repeat-1/task-8/anchor/repair-1",
+          "publicValid": true,
+          "publicPassed": true
+        },
+        "steps": [
+          {
+            "id": "repeat-1/task-8/anchor/draft",
+            "model": "openai/gpt-6-luna",
+            "costMicros": 714,
+            "normalizedMicros": 2076,
+            "durationMs": 8027.891749999952,
+            "publicValid": false,
+            "publicPassed": false
+          },
+          {
+            "id": "repeat-1/task-8/anchor/repair-1",
+            "model": "openai/gpt-6-luna",
+            "costMicros": 2099,
+            "normalizedMicros": 1703,
+            "durationMs": 5516.944208999979,
+            "publicValid": true,
+            "publicPassed": true
+          }
+        ]
+      },
+      {
+        "unit": "repeat-1/task-8",
+        "mode": "self",
+        "entryIndex": 7,
+        "fullPassed": true,
+        "fullValid": true,
+        "costMicros": 49518,
+        "normalizedMicros": 55944,
+        "additiveWorkflowMs": 36721.48450000002,
+        "selectedArtifact": {
+          "id": "repeat-1/task-8/self/mentor/revision",
+          "publicValid": true,
+          "publicPassed": true
+        },
+        "steps": [
+          {
+            "id": "repeat-1/task-8/self/draft",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 6090,
+            "normalizedMicros": 20471,
+            "durationMs": 16220.96762499999,
+            "publicValid": true,
+            "publicPassed": true
+          },
+          {
+            "id": "repeat-1/task-8/self/mentor/critique",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 22980,
+            "normalizedMicros": 19014,
+            "durationMs": 14934.849791000015,
+            "publicValid": false,
+            "publicPassed": false
+          },
+          {
+            "id": "repeat-1/task-8/self/mentor/revision",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 20448,
+            "normalizedMicros": 16459,
+            "durationMs": 5565.667084000015,
+            "publicValid": true,
+            "publicPassed": true
+          }
+        ]
+      },
+      {
+        "unit": "repeat-1/task-8",
+        "mode": "peer",
+        "entryIndex": 7,
+        "fullPassed": true,
+        "fullValid": true,
+        "costMicros": 24685,
+        "normalizedMicros": 21682,
+        "additiveWorkflowMs": 22654.02570899995,
+        "selectedArtifact": {
+          "id": "repeat-1/task-8/peer/direct/revision",
+          "publicValid": true,
+          "publicPassed": true
+        },
+        "steps": [
+          {
+            "id": "repeat-1/task-8/anchor/draft",
+            "model": "openai/gpt-6-luna",
+            "costMicros": 714,
+            "normalizedMicros": 2076,
+            "durationMs": 8027.891749999952,
+            "publicValid": false,
+            "publicPassed": false
+          },
+          {
+            "id": "repeat-1/task-8/anchor/repair-1",
+            "model": "openai/gpt-6-luna",
+            "costMicros": 2099,
+            "normalizedMicros": 1703,
+            "durationMs": 5516.944208999979,
+            "publicValid": true,
+            "publicPassed": true
+          },
+          {
+            "id": "repeat-1/task-8/peer/direct/revision",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 21872,
+            "normalizedMicros": 17903,
+            "durationMs": 9109.18975000002,
+            "publicValid": true,
+            "publicPassed": true
+          }
+        ]
+      },
+      {
+        "unit": "repeat-1/task-9",
+        "mode": "anchor",
+        "entryIndex": 8,
+        "fullPassed": true,
+        "fullValid": true,
+        "costMicros": 197,
+        "normalizedMicros": 712,
+        "additiveWorkflowMs": 4123.731000000029,
+        "selectedArtifact": {
+          "id": "repeat-1/task-9/anchor/draft",
+          "publicValid": true,
+          "publicPassed": true
+        },
+        "steps": [
+          {
+            "id": "repeat-1/task-9/anchor/draft",
+            "model": "openai/gpt-6-luna",
+            "costMicros": 197,
+            "normalizedMicros": 712,
+            "durationMs": 4123.731000000029,
+            "publicValid": true,
+            "publicPassed": true
+          }
+        ]
+      },
+      {
+        "unit": "repeat-1/task-9",
+        "mode": "self",
+        "entryIndex": 8,
+        "fullPassed": true,
+        "fullValid": true,
+        "costMicros": 19873,
+        "normalizedMicros": 22265,
+        "additiveWorkflowMs": 22752.86966800003,
+        "selectedArtifact": {
+          "id": "repeat-1/task-9/self/mentor/revision",
+          "publicValid": true,
+          "publicPassed": true
+        },
+        "steps": [
+          {
+            "id": "repeat-1/task-9/self/draft",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 1900,
+            "normalizedMicros": 7337,
+            "durationMs": 8299.67995900003,
+            "publicValid": true,
+            "publicPassed": true
+          },
+          {
+            "id": "repeat-1/task-9/self/mentor/critique",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 9381,
+            "normalizedMicros": 7866,
+            "durationMs": 8228.31616700004,
+            "publicValid": false,
+            "publicPassed": false
+          },
+          {
+            "id": "repeat-1/task-9/self/mentor/revision",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 8592,
+            "normalizedMicros": 7062,
+            "durationMs": 6224.8735419999575,
+            "publicValid": true,
+            "publicPassed": true
+          }
+        ]
+      },
+      {
+        "unit": "repeat-1/task-9",
+        "mode": "peer",
+        "entryIndex": 8,
+        "fullPassed": true,
+        "fullValid": true,
+        "costMicros": 8880,
+        "normalizedMicros": 7887,
+        "additiveWorkflowMs": 11212.68658300006,
+        "selectedArtifact": {
+          "id": "repeat-1/task-9/peer/direct/revision",
+          "publicValid": true,
+          "publicPassed": true
+        },
+        "steps": [
+          {
+            "id": "repeat-1/task-9/anchor/draft",
+            "model": "openai/gpt-6-luna",
+            "costMicros": 197,
+            "normalizedMicros": 712,
+            "durationMs": 4123.731000000029,
+            "publicValid": true,
+            "publicPassed": true
+          },
+          {
+            "id": "repeat-1/task-9/peer/direct/revision",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 8683,
+            "normalizedMicros": 7175,
+            "durationMs": 7088.955583000032,
+            "publicValid": true,
+            "publicPassed": true
+          }
+        ]
+      },
+      {
+        "unit": "repeat-1/task-10",
+        "mode": "anchor",
+        "entryIndex": 9,
+        "fullPassed": true,
+        "fullValid": true,
+        "costMicros": 233,
+        "normalizedMicros": 1284,
+        "additiveWorkflowMs": 3607.2815840000403,
+        "selectedArtifact": {
+          "id": "repeat-1/task-10/anchor/draft",
+          "publicValid": true,
+          "publicPassed": true
+        },
+        "steps": [
+          {
+            "id": "repeat-1/task-10/anchor/draft",
+            "model": "openai/gpt-6-luna",
+            "costMicros": 233,
+            "normalizedMicros": 1284,
+            "durationMs": 3607.2815840000403,
+            "publicValid": true,
+            "publicPassed": true
+          }
+        ]
+      },
+      {
+        "unit": "repeat-1/task-10",
+        "mode": "self",
+        "entryIndex": 9,
+        "fullPassed": true,
+        "fullValid": true,
+        "costMicros": 36041,
+        "normalizedMicros": 41100,
+        "additiveWorkflowMs": 24618.06129099999,
+        "selectedArtifact": {
+          "id": "repeat-1/task-10/self/mentor/revision",
+          "publicValid": true,
+          "publicPassed": true
+        },
+        "steps": [
+          {
+            "id": "repeat-1/task-10/self/draft",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 1772,
+            "normalizedMicros": 12867,
+            "durationMs": 5317.706500000029,
+            "publicValid": true,
+            "publicPassed": true
+          },
+          {
+            "id": "repeat-1/task-10/self/mentor/critique",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 18196,
+            "normalizedMicros": 15187,
+            "durationMs": 14408.548458000005,
+            "publicValid": false,
+            "publicPassed": false
+          },
+          {
+            "id": "repeat-1/task-10/self/mentor/revision",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 16073,
+            "normalizedMicros": 13046,
+            "durationMs": 4891.806332999957,
+            "publicValid": true,
+            "publicPassed": true
+          }
+        ]
+      },
+      {
+        "unit": "repeat-1/task-10",
+        "mode": "peer",
+        "entryIndex": 9,
+        "fullPassed": true,
+        "fullValid": true,
+        "costMicros": 15883,
+        "normalizedMicros": 13936,
+        "additiveWorkflowMs": 7674.471416999993,
+        "selectedArtifact": {
+          "id": "repeat-1/task-10/peer/direct/revision",
+          "publicValid": true,
+          "publicPassed": true
+        },
+        "steps": [
+          {
+            "id": "repeat-1/task-10/anchor/draft",
+            "model": "openai/gpt-6-luna",
+            "costMicros": 233,
+            "normalizedMicros": 1284,
+            "durationMs": 3607.2815840000403,
+            "publicValid": true,
+            "publicPassed": true
+          },
+          {
+            "id": "repeat-1/task-10/peer/direct/revision",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 15650,
+            "normalizedMicros": 12652,
+            "durationMs": 4067.189832999953,
+            "publicValid": true,
+            "publicPassed": true
+          }
+        ]
+      },
+      {
+        "unit": "repeat-2/task-1",
+        "mode": "anchor",
+        "entryIndex": 0,
+        "fullPassed": false,
+        "fullValid": true,
+        "costMicros": 440,
+        "normalizedMicros": 1965,
+        "additiveWorkflowMs": 8052.382916999981,
+        "selectedArtifact": {
+          "id": "repeat-2/task-1/anchor/draft",
+          "publicValid": true,
+          "publicPassed": true
+        },
+        "steps": [
+          {
+            "id": "repeat-2/task-1/anchor/draft",
+            "model": "openai/gpt-6-luna",
+            "costMicros": 440,
+            "normalizedMicros": 1965,
+            "durationMs": 8052.382916999981,
+            "publicValid": true,
+            "publicPassed": true
+          }
+        ]
+      },
+      {
+        "unit": "repeat-2/task-1",
+        "mode": "peer",
+        "entryIndex": 0,
+        "fullPassed": true,
+        "fullValid": true,
+        "costMicros": 48542,
+        "normalizedMicros": 41406,
+        "additiveWorkflowMs": 29763.062166999967,
+        "selectedArtifact": {
+          "id": "repeat-2/task-1/peer/coverage/revision",
+          "publicValid": true,
+          "publicPassed": true
+        },
+        "steps": [
+          {
+            "id": "repeat-2/task-1/anchor/draft",
+            "model": "openai/gpt-6-luna",
+            "costMicros": 440,
+            "normalizedMicros": 1965,
+            "durationMs": 8052.382916999981,
+            "publicValid": true,
+            "publicPassed": true
+          },
+          {
+            "id": "repeat-2/task-1/peer/direct/revision",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 23767,
+            "normalizedMicros": 19476,
+            "durationMs": 10027.739540999988,
+            "publicValid": true,
+            "publicPassed": true
+          },
+          {
+            "id": "repeat-2/task-1/peer/coverage/revision",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 24335,
+            "normalizedMicros": 19965,
+            "durationMs": 11682.939708999998,
+            "publicValid": true,
+            "publicPassed": true
+          }
+        ]
+      },
+      {
+        "unit": "repeat-2/task-1",
+        "mode": "self",
+        "entryIndex": 0,
+        "fullPassed": true,
+        "fullValid": true,
+        "costMicros": 51196,
+        "normalizedMicros": 58581,
+        "additiveWorkflowMs": 29393.631375000055,
+        "selectedArtifact": {
+          "id": "repeat-2/task-1/self/mentor/revision",
+          "publicValid": true,
+          "publicPassed": true
+        },
+        "steps": [
+          {
+            "id": "repeat-2/task-1/self/draft",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 3636,
+            "normalizedMicros": 19739,
+            "durationMs": 10332.940624999988,
+            "publicValid": true,
+            "publicPassed": true
+          },
+          {
+            "id": "repeat-2/task-1/self/mentor/critique",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 23523,
+            "normalizedMicros": 19174,
+            "durationMs": 9273.903667000006,
+            "publicValid": false,
+            "publicPassed": false
+          },
+          {
+            "id": "repeat-2/task-1/self/mentor/revision",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 24037,
+            "normalizedMicros": 19668,
+            "durationMs": 9786.787083000061,
+            "publicValid": true,
+            "publicPassed": true
+          }
+        ]
+      },
+      {
+        "unit": "repeat-2/task-2",
+        "mode": "anchor",
+        "entryIndex": 1,
+        "fullPassed": false,
+        "fullValid": false,
+        "fullFailure": "compile-failed",
+        "costMicros": 2239,
+        "normalizedMicros": 2880,
+        "additiveWorkflowMs": 14397.528207000112,
+        "selectedArtifact": {
+          "id": "repeat-2/task-2/anchor/repair-1",
+          "publicValid": false,
+          "publicPassed": false
+        },
+        "steps": [
+          {
+            "id": "repeat-2/task-2/anchor/draft",
+            "model": "openai/gpt-6-luna",
+            "costMicros": 534,
+            "normalizedMicros": 1438,
+            "durationMs": 7638.841791000101,
+            "publicValid": false,
+            "publicPassed": false
+          },
+          {
+            "id": "repeat-2/task-2/anchor/repair-1",
+            "model": "openai/gpt-6-luna",
+            "costMicros": 1705,
+            "normalizedMicros": 1442,
+            "durationMs": 6758.686416000011,
+            "publicValid": false,
+            "publicPassed": false
+          }
+        ]
+      },
+      {
+        "unit": "repeat-2/task-2",
+        "mode": "peer",
+        "entryIndex": 1,
+        "fullPassed": true,
+        "fullValid": true,
+        "costMicros": 23204,
+        "normalizedMicros": 21212,
+        "additiveWorkflowMs": 40234.597374000004,
+        "selectedArtifact": {
+          "id": "repeat-2/task-2/peer/direct/revision",
+          "publicValid": true,
+          "publicPassed": true
+        },
+        "steps": [
+          {
+            "id": "repeat-2/task-2/anchor/draft",
+            "model": "openai/gpt-6-luna",
+            "costMicros": 534,
+            "normalizedMicros": 1438,
+            "durationMs": 7638.841791000101,
+            "publicValid": false,
+            "publicPassed": false
+          },
+          {
+            "id": "repeat-2/task-2/anchor/repair-1",
+            "model": "openai/gpt-6-luna",
+            "costMicros": 1705,
+            "normalizedMicros": 1442,
+            "durationMs": 6758.686416000011,
+            "publicValid": false,
+            "publicPassed": false
+          },
+          {
+            "id": "repeat-2/task-2/peer/direct/revision",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 20965,
+            "normalizedMicros": 18332,
+            "durationMs": 25837.069166999892,
+            "publicValid": true,
+            "publicPassed": true
+          }
+        ]
+      },
+      {
+        "unit": "repeat-2/task-2",
+        "mode": "self",
+        "entryIndex": 1,
+        "fullPassed": true,
+        "fullValid": true,
+        "costMicros": 35019,
+        "normalizedMicros": 39199,
+        "additiveWorkflowMs": 30975.102832999895,
+        "selectedArtifact": {
+          "id": "repeat-2/task-2/self/mentor/revision",
+          "publicValid": true,
+          "publicPassed": true
+        },
+        "steps": [
+          {
+            "id": "repeat-2/task-2/self/draft",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 3721,
+            "normalizedMicros": 13266,
+            "durationMs": 10904.048582999967,
+            "publicValid": true,
+            "publicPassed": true
+          },
+          {
+            "id": "repeat-2/task-2/self/mentor/critique",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 15618,
+            "normalizedMicros": 12945,
+            "durationMs": 11198.011249999981,
+            "publicValid": false,
+            "publicPassed": false
+          },
+          {
+            "id": "repeat-2/task-2/self/mentor/revision",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 15680,
+            "normalizedMicros": 12988,
+            "durationMs": 8873.042999999947,
+            "publicValid": true,
+            "publicPassed": true
+          }
+        ]
+      },
+      {
+        "unit": "repeat-2/task-3",
+        "mode": "anchor",
+        "entryIndex": 2,
+        "fullPassed": false,
+        "fullValid": true,
+        "costMicros": 376,
+        "normalizedMicros": 645,
+        "additiveWorkflowMs": 5907.440958000021,
+        "selectedArtifact": {
+          "id": "repeat-2/task-3/anchor/draft",
+          "publicValid": true,
+          "publicPassed": true
+        },
+        "steps": [
+          {
+            "id": "repeat-2/task-3/anchor/draft",
+            "model": "openai/gpt-6-luna",
+            "costMicros": 376,
+            "normalizedMicros": 645,
+            "durationMs": 5907.440958000021,
+            "publicValid": true,
+            "publicPassed": true
+          }
+        ]
+      },
+      {
+        "unit": "repeat-2/task-3",
+        "mode": "peer",
+        "entryIndex": 2,
+        "fullPassed": true,
+        "fullValid": true,
+        "costMicros": 5874,
+        "normalizedMicros": 5296,
+        "additiveWorkflowMs": 12781.806166000082,
+        "selectedArtifact": {
+          "id": "repeat-2/task-3/peer/direct/revision",
+          "publicValid": true,
+          "publicPassed": true
+        },
+        "steps": [
+          {
+            "id": "repeat-2/task-3/anchor/draft",
+            "model": "openai/gpt-6-luna",
+            "costMicros": 376,
+            "normalizedMicros": 645,
+            "durationMs": 5907.440958000021,
+            "publicValid": true,
+            "publicPassed": true
+          },
+          {
+            "id": "repeat-2/task-3/peer/direct/revision",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 5498,
+            "normalizedMicros": 4651,
+            "durationMs": 6874.365208000061,
+            "publicValid": true,
+            "publicPassed": true
+          }
+        ]
+      },
+      {
+        "unit": "repeat-2/task-3",
+        "mode": "self",
+        "entryIndex": 2,
+        "fullPassed": true,
+        "fullValid": true,
+        "costMicros": 7838,
+        "normalizedMicros": 9846,
+        "additiveWorkflowMs": 14541.991124999942,
+        "selectedArtifact": {
+          "id": "repeat-2/task-3/self/draft",
+          "publicValid": true,
+          "publicPassed": true
+        },
+        "steps": [
+          {
+            "id": "repeat-2/task-3/self/draft",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 2998,
+            "normalizedMicros": 5842,
+            "durationMs": 9316.964749999926,
+            "publicValid": true,
+            "publicPassed": true
+          },
+          {
+            "id": "repeat-2/task-3/self/mentor/critique",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 4840,
+            "normalizedMicros": 4004,
+            "durationMs": 5225.026375000016,
+            "publicValid": false,
+            "publicPassed": false
+          }
+        ]
+      },
+      {
+        "unit": "repeat-2/task-4",
+        "mode": "anchor",
+        "entryIndex": 3,
+        "fullPassed": true,
+        "fullValid": true,
+        "costMicros": 411,
+        "normalizedMicros": 1891,
+        "additiveWorkflowMs": 6268.902374999947,
+        "selectedArtifact": {
+          "id": "repeat-2/task-4/anchor/draft",
+          "publicValid": true,
+          "publicPassed": true
+        },
+        "steps": [
+          {
+            "id": "repeat-2/task-4/anchor/draft",
+            "model": "openai/gpt-6-luna",
+            "costMicros": 411,
+            "normalizedMicros": 1891,
+            "durationMs": 6268.902374999947,
+            "publicValid": true,
+            "publicPassed": true
+          }
+        ]
+      },
+      {
+        "unit": "repeat-2/task-4",
+        "mode": "peer",
+        "entryIndex": 3,
+        "fullPassed": true,
+        "fullValid": true,
+        "costMicros": 22208,
+        "normalizedMicros": 19497,
+        "additiveWorkflowMs": 13150.394083999912,
+        "selectedArtifact": {
+          "id": "repeat-2/task-4/peer/direct/revision",
+          "publicValid": true,
+          "publicPassed": true
+        },
+        "steps": [
+          {
+            "id": "repeat-2/task-4/anchor/draft",
+            "model": "openai/gpt-6-luna",
+            "costMicros": 411,
+            "normalizedMicros": 1891,
+            "durationMs": 6268.902374999947,
+            "publicValid": true,
+            "publicPassed": true
+          },
+          {
+            "id": "repeat-2/task-4/peer/direct/revision",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 21797,
+            "normalizedMicros": 17606,
+            "durationMs": 6881.491708999965,
+            "publicValid": true,
+            "publicPassed": true
+          }
+        ]
+      },
+      {
+        "unit": "repeat-2/task-4",
+        "mode": "self",
+        "entryIndex": 3,
+        "fullPassed": true,
+        "fullValid": true,
+        "costMicros": 51193,
+        "normalizedMicros": 58297,
+        "additiveWorkflowMs": 35696.2844169999,
+        "selectedArtifact": {
+          "id": "repeat-2/task-4/self/mentor/revision",
+          "publicValid": true,
+          "publicPassed": true
+        },
+        "steps": [
+          {
+            "id": "repeat-2/task-4/self/draft",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 3300,
+            "normalizedMicros": 18917,
+            "durationMs": 8757.187999999966,
+            "publicValid": true,
+            "publicPassed": true
+          },
+          {
+            "id": "repeat-2/task-4/self/mentor/critique",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 24543,
+            "normalizedMicros": 20308,
+            "durationMs": 16148.85695799999,
+            "publicValid": false,
+            "publicPassed": false
+          },
+          {
+            "id": "repeat-2/task-4/self/mentor/revision",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 23350,
+            "normalizedMicros": 19072,
+            "durationMs": 10790.239458999946,
+            "publicValid": true,
+            "publicPassed": true
+          }
+        ]
+      },
+      {
+        "unit": "repeat-2/task-5",
+        "mode": "anchor",
+        "entryIndex": 4,
+        "fullPassed": true,
+        "fullValid": true,
+        "costMicros": 157,
+        "normalizedMicros": 588,
+        "additiveWorkflowMs": 3990.036084000021,
+        "selectedArtifact": {
+          "id": "repeat-2/task-5/anchor/draft",
+          "publicValid": true,
+          "publicPassed": true
+        },
+        "steps": [
+          {
+            "id": "repeat-2/task-5/anchor/draft",
+            "model": "openai/gpt-6-luna",
+            "costMicros": 157,
+            "normalizedMicros": 588,
+            "durationMs": 3990.036084000021,
+            "publicValid": true,
+            "publicPassed": true
+          }
+        ]
+      },
+      {
+        "unit": "repeat-2/task-5",
+        "mode": "peer",
+        "entryIndex": 4,
+        "fullPassed": true,
+        "fullValid": true,
+        "costMicros": 7290,
+        "normalizedMicros": 6474,
+        "additiveWorkflowMs": 9614.948167999974,
+        "selectedArtifact": {
+          "id": "repeat-2/task-5/peer/direct/revision",
+          "publicValid": true,
+          "publicPassed": true
+        },
+        "steps": [
+          {
+            "id": "repeat-2/task-5/anchor/draft",
+            "model": "openai/gpt-6-luna",
+            "costMicros": 157,
+            "normalizedMicros": 588,
+            "durationMs": 3990.036084000021,
+            "publicValid": true,
+            "publicPassed": true
+          },
+          {
+            "id": "repeat-2/task-5/peer/direct/revision",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 7133,
+            "normalizedMicros": 5886,
+            "durationMs": 5624.912083999952,
+            "publicValid": true,
+            "publicPassed": true
+          }
+        ]
+      },
+      {
+        "unit": "repeat-2/task-5",
+        "mode": "self",
+        "entryIndex": 4,
+        "fullPassed": true,
+        "fullValid": true,
+        "costMicros": 11054,
+        "normalizedMicros": 19085,
+        "additiveWorkflowMs": 25066.966333999997,
+        "selectedArtifact": {
+          "id": "repeat-2/task-5/self/mentor/revision",
+          "publicValid": true,
+          "publicPassed": true
+        },
+        "steps": [
+          {
+            "id": "repeat-2/task-5/self/draft",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 923,
+            "normalizedMicros": 5465,
+            "durationMs": 6207.1708749999525,
+            "publicValid": true,
+            "publicPassed": true
+          },
+          {
+            "id": "repeat-2/task-5/self/mentor/critique",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 1359,
+            "normalizedMicros": 6115,
+            "durationMs": 6200.932833999977,
+            "publicValid": false,
+            "publicPassed": false
+          },
+          {
+            "id": "repeat-2/task-5/self/mentor/revision",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 8772,
+            "normalizedMicros": 7505,
+            "durationMs": 12658.862625000067,
+            "publicValid": true,
+            "publicPassed": true
+          }
+        ]
+      },
+      {
+        "unit": "repeat-2/task-6",
+        "mode": "anchor",
+        "entryIndex": 5,
+        "fullPassed": true,
+        "fullValid": true,
+        "costMicros": 312,
+        "normalizedMicros": 1697,
+        "additiveWorkflowMs": 4050.45641600003,
+        "selectedArtifact": {
+          "id": "repeat-2/task-6/anchor/draft",
+          "publicValid": true,
+          "publicPassed": true
+        },
+        "steps": [
+          {
+            "id": "repeat-2/task-6/anchor/draft",
+            "model": "openai/gpt-6-luna",
+            "costMicros": 312,
+            "normalizedMicros": 1697,
+            "durationMs": 4050.45641600003,
+            "publicValid": true,
+            "publicPassed": true
+          }
+        ]
+      },
+      {
+        "unit": "repeat-2/task-6",
+        "mode": "peer",
+        "entryIndex": 5,
+        "fullPassed": true,
+        "fullValid": true,
+        "costMicros": 1699,
+        "normalizedMicros": 18072,
+        "additiveWorkflowMs": 9024.725624000072,
+        "selectedArtifact": {
+          "id": "repeat-2/task-6/peer/direct/revision",
+          "publicValid": true,
+          "publicPassed": true
+        },
+        "steps": [
+          {
+            "id": "repeat-2/task-6/anchor/draft",
+            "model": "openai/gpt-6-luna",
+            "costMicros": 312,
+            "normalizedMicros": 1697,
+            "durationMs": 4050.45641600003,
+            "publicValid": true,
+            "publicPassed": true
+          },
+          {
+            "id": "repeat-2/task-6/peer/direct/revision",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 1387,
+            "normalizedMicros": 16375,
+            "durationMs": 4974.2692080000415,
+            "publicValid": true,
+            "publicPassed": true
+          }
+        ]
+      },
+      {
+        "unit": "repeat-2/task-6",
+        "mode": "self",
+        "entryIndex": 5,
+        "fullPassed": true,
+        "fullValid": true,
+        "costMicros": 5221,
+        "normalizedMicros": 34846,
+        "additiveWorkflowMs": 15959.249708999996,
+        "selectedArtifact": {
+          "id": "repeat-2/task-6/self/draft",
+          "publicValid": true,
+          "publicPassed": true
+        },
+        "steps": [
+          {
+            "id": "repeat-2/task-6/self/draft",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 2423,
+            "normalizedMicros": 17042,
+            "durationMs": 7132.4853750000475,
+            "publicValid": true,
+            "publicPassed": true
+          },
+          {
+            "id": "repeat-2/task-6/self/mentor/critique",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 2798,
+            "normalizedMicros": 17804,
+            "durationMs": 8826.764333999949,
+            "publicValid": false,
+            "publicPassed": false
+          }
+        ]
+      },
+      {
+        "unit": "repeat-2/task-7",
+        "mode": "anchor",
+        "entryIndex": 6,
+        "fullPassed": true,
+        "fullValid": true,
+        "costMicros": 376,
+        "normalizedMicros": 834,
+        "additiveWorkflowMs": 6358.399250000017,
+        "selectedArtifact": {
+          "id": "repeat-2/task-7/anchor/draft",
+          "publicValid": true,
+          "publicPassed": true
+        },
+        "steps": [
+          {
+            "id": "repeat-2/task-7/anchor/draft",
+            "model": "openai/gpt-6-luna",
+            "costMicros": 376,
+            "normalizedMicros": 834,
+            "durationMs": 6358.399250000017,
+            "publicValid": true,
+            "publicPassed": true
+          }
+        ]
+      },
+      {
+        "unit": "repeat-2/task-7",
+        "mode": "peer",
+        "entryIndex": 6,
+        "fullPassed": true,
+        "fullValid": true,
+        "costMicros": 9206,
+        "normalizedMicros": 8291,
+        "additiveWorkflowMs": 13765.048666000017,
+        "selectedArtifact": {
+          "id": "repeat-2/task-7/peer/direct/revision",
+          "publicValid": true,
+          "publicPassed": true
+        },
+        "steps": [
+          {
+            "id": "repeat-2/task-7/anchor/draft",
+            "model": "openai/gpt-6-luna",
+            "costMicros": 376,
+            "normalizedMicros": 834,
+            "durationMs": 6358.399250000017,
+            "publicValid": true,
+            "publicPassed": true
+          },
+          {
+            "id": "repeat-2/task-7/peer/direct/revision",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 8830,
+            "normalizedMicros": 7457,
+            "durationMs": 7406.649416,
+            "publicValid": true,
+            "publicPassed": true
+          }
+        ]
+      },
+      {
+        "unit": "repeat-2/task-7",
+        "mode": "self",
+        "entryIndex": 6,
+        "fullPassed": true,
+        "fullValid": true,
+        "costMicros": 19691,
+        "normalizedMicros": 21734,
+        "additiveWorkflowMs": 25108.98412399995,
+        "selectedArtifact": {
+          "id": "repeat-2/task-7/self/mentor/revision",
+          "publicValid": true,
+          "publicPassed": true
+        },
+        "steps": [
+          {
+            "id": "repeat-2/task-7/self/draft",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 3153,
+            "normalizedMicros": 7988,
+            "durationMs": 9617.16737499996,
+            "publicValid": true,
+            "publicPassed": true
+          },
+          {
+            "id": "repeat-2/task-7/self/mentor/critique",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 8233,
+            "normalizedMicros": 6846,
+            "durationMs": 7992.270916000009,
+            "publicValid": false,
+            "publicPassed": false
+          },
+          {
+            "id": "repeat-2/task-7/self/mentor/revision",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 8305,
+            "normalizedMicros": 6900,
+            "durationMs": 7499.545832999982,
+            "publicValid": true,
+            "publicPassed": true
+          }
+        ]
+      },
+      {
+        "unit": "repeat-2/task-8",
+        "mode": "anchor",
+        "entryIndex": 7,
+        "fullPassed": true,
+        "fullValid": true,
+        "costMicros": 890,
+        "normalizedMicros": 2252,
+        "additiveWorkflowMs": 11222.80479199998,
+        "selectedArtifact": {
+          "id": "repeat-2/task-8/anchor/draft",
+          "publicValid": true,
+          "publicPassed": true
+        },
+        "steps": [
+          {
+            "id": "repeat-2/task-8/anchor/draft",
+            "model": "openai/gpt-6-luna",
+            "costMicros": 890,
+            "normalizedMicros": 2252,
+            "durationMs": 11222.80479199998,
+            "publicValid": true,
+            "publicPassed": true
+          }
+        ]
+      },
+      {
+        "unit": "repeat-2/task-8",
+        "mode": "peer",
+        "entryIndex": 7,
+        "fullPassed": true,
+        "fullValid": true,
+        "costMicros": 23503,
+        "normalizedMicros": 20879,
+        "additiveWorkflowMs": 20982.692082999973,
+        "selectedArtifact": {
+          "id": "repeat-2/task-8/peer/direct/revision",
+          "publicValid": true,
+          "publicPassed": true
+        },
+        "steps": [
+          {
+            "id": "repeat-2/task-8/anchor/draft",
+            "model": "openai/gpt-6-luna",
+            "costMicros": 890,
+            "normalizedMicros": 2252,
+            "durationMs": 11222.80479199998,
+            "publicValid": true,
+            "publicPassed": true
+          },
+          {
+            "id": "repeat-2/task-8/peer/direct/revision",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 22613,
+            "normalizedMicros": 18627,
+            "durationMs": 9759.887290999992,
+            "publicValid": true,
+            "publicPassed": true
+          }
+        ]
+      },
+      {
+        "unit": "repeat-2/task-8",
+        "mode": "self",
+        "entryIndex": 7,
+        "fullPassed": true,
+        "fullValid": true,
+        "costMicros": 26732,
+        "normalizedMicros": 37156,
+        "additiveWorkflowMs": 22623.429125000024,
+        "selectedArtifact": {
+          "id": "repeat-2/task-8/self/draft",
+          "publicValid": true,
+          "publicPassed": true
+        },
+        "steps": [
+          {
+            "id": "repeat-2/task-8/self/draft",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 5855,
+            "normalizedMicros": 20236,
+            "durationMs": 15606.177957999986,
+            "publicValid": true,
+            "publicPassed": true
+          },
+          {
+            "id": "repeat-2/task-8/self/mentor/critique",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 20877,
+            "normalizedMicros": 16920,
+            "durationMs": 7017.251167000039,
+            "publicValid": false,
+            "publicPassed": false
+          }
+        ]
+      },
+      {
+        "unit": "repeat-2/task-9",
+        "mode": "anchor",
+        "entryIndex": 8,
+        "fullPassed": true,
+        "fullValid": true,
+        "costMicros": 217,
+        "normalizedMicros": 732,
+        "additiveWorkflowMs": 4784.957000000053,
+        "selectedArtifact": {
+          "id": "repeat-2/task-9/anchor/draft",
+          "publicValid": true,
+          "publicPassed": true
+        },
+        "steps": [
+          {
+            "id": "repeat-2/task-9/anchor/draft",
+            "model": "openai/gpt-6-luna",
+            "costMicros": 217,
+            "normalizedMicros": 732,
+            "durationMs": 4784.957000000053,
+            "publicValid": true,
+            "publicPassed": true
+          }
+        ]
+      },
+      {
+        "unit": "repeat-2/task-9",
+        "mode": "peer",
+        "entryIndex": 8,
+        "fullPassed": true,
+        "fullValid": true,
+        "costMicros": 8804,
+        "normalizedMicros": 7805,
+        "additiveWorkflowMs": 11410.166874999995,
+        "selectedArtifact": {
+          "id": "repeat-2/task-9/peer/direct/revision",
+          "publicValid": true,
+          "publicPassed": true
+        },
+        "steps": [
+          {
+            "id": "repeat-2/task-9/anchor/draft",
+            "model": "openai/gpt-6-luna",
+            "costMicros": 217,
+            "normalizedMicros": 732,
+            "durationMs": 4784.957000000053,
+            "publicValid": true,
+            "publicPassed": true
+          },
+          {
+            "id": "repeat-2/task-9/peer/direct/revision",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 8587,
+            "normalizedMicros": 7073,
+            "durationMs": 6625.209874999942,
+            "publicValid": true,
+            "publicPassed": true
+          }
+        ]
+      },
+      {
+        "unit": "repeat-2/task-9",
+        "mode": "self",
+        "entryIndex": 8,
+        "fullPassed": true,
+        "fullValid": true,
+        "costMicros": 22111,
+        "normalizedMicros": 24453,
+        "additiveWorkflowMs": 27080.702458999935,
+        "selectedArtifact": {
+          "id": "repeat-2/task-9/self/mentor/revision",
+          "publicValid": true,
+          "publicPassed": true
+        },
+        "steps": [
+          {
+            "id": "repeat-2/task-9/self/draft",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 3025,
+            "normalizedMicros": 8462,
+            "durationMs": 9361.429292000015,
+            "publicValid": true,
+            "publicPassed": true
+          },
+          {
+            "id": "repeat-2/task-9/self/mentor/critique",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 9138,
+            "normalizedMicros": 7600,
+            "durationMs": 7794.947124999948,
+            "publicValid": false,
+            "publicPassed": false
+          },
+          {
+            "id": "repeat-2/task-9/self/mentor/revision",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 9948,
+            "normalizedMicros": 8391,
+            "durationMs": 9924.326041999971,
+            "publicValid": true,
+            "publicPassed": true
+          }
+        ]
+      },
+      {
+        "unit": "repeat-2/task-10",
+        "mode": "anchor",
+        "entryIndex": 9,
+        "fullPassed": true,
+        "fullValid": true,
+        "costMicros": 198,
+        "normalizedMicros": 1249,
+        "additiveWorkflowMs": 3919.005750000011,
+        "selectedArtifact": {
+          "id": "repeat-2/task-10/anchor/draft",
+          "publicValid": true,
+          "publicPassed": true
+        },
+        "steps": [
+          {
+            "id": "repeat-2/task-10/anchor/draft",
+            "model": "openai/gpt-6-luna",
+            "costMicros": 198,
+            "normalizedMicros": 1249,
+            "durationMs": 3919.005750000011,
+            "publicValid": true,
+            "publicPassed": true
+          }
+        ]
+      },
+      {
+        "unit": "repeat-2/task-10",
+        "mode": "peer",
+        "entryIndex": 9,
+        "fullPassed": true,
+        "fullValid": true,
+        "costMicros": 15935,
+        "normalizedMicros": 13988,
+        "additiveWorkflowMs": 7995.522624999983,
+        "selectedArtifact": {
+          "id": "repeat-2/task-10/peer/direct/revision",
+          "publicValid": true,
+          "publicPassed": true
+        },
+        "steps": [
+          {
+            "id": "repeat-2/task-10/anchor/draft",
+            "model": "openai/gpt-6-luna",
+            "costMicros": 198,
+            "normalizedMicros": 1249,
+            "durationMs": 3919.005750000011,
+            "publicValid": true,
+            "publicPassed": true
+          },
+          {
+            "id": "repeat-2/task-10/peer/direct/revision",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 15737,
+            "normalizedMicros": 12739,
+            "durationMs": 4076.516874999972,
+            "publicValid": true,
+            "publicPassed": true
+          }
+        ]
+      },
+      {
+        "unit": "repeat-2/task-10",
+        "mode": "self",
+        "entryIndex": 9,
+        "fullPassed": true,
+        "fullValid": true,
+        "costMicros": 18742,
+        "normalizedMicros": 26822,
+        "additiveWorkflowMs": 15246.637874999898,
+        "selectedArtifact": {
+          "id": "repeat-2/task-10/self/draft",
+          "publicValid": true,
+          "publicPassed": true
+        },
+        "steps": [
+          {
+            "id": "repeat-2/task-10/self/draft",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 1862,
+            "normalizedMicros": 12957,
+            "durationMs": 5985.178665999905,
+            "publicValid": true,
+            "publicPassed": true
+          },
+          {
+            "id": "repeat-2/task-10/self/mentor/critique",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 16880,
+            "normalizedMicros": 13865,
+            "durationMs": 9261.459208999993,
+            "publicValid": false,
+            "publicPassed": false
+          }
+        ]
+      },
+      {
+        "unit": "repeat-1/task-1",
+        "mode": "strong-initial",
+        "entryIndex": 0,
+        "fullPassed": false,
+        "fullValid": true,
+        "costMicros": 3526,
+        "normalizedMicros": 19629,
+        "additiveWorkflowMs": 11230.081249999996,
+        "selectedArtifact": {
+          "id": "repeat-1/task-1/self/draft",
+          "publicValid": true,
+          "publicPassed": true
+        },
+        "steps": [
+          {
+            "id": "repeat-1/task-1/self/draft",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 3526,
+            "normalizedMicros": 19629,
+            "durationMs": 11230.081249999996,
+            "publicValid": true,
+            "publicPassed": true
+          }
+        ]
+      },
+      {
+        "unit": "repeat-1/task-2",
+        "mode": "strong-initial",
+        "entryIndex": 1,
+        "fullPassed": true,
+        "fullValid": true,
+        "costMicros": 4321,
+        "normalizedMicros": 13866,
+        "additiveWorkflowMs": 11814.604416999995,
+        "selectedArtifact": {
+          "id": "repeat-1/task-2/self/draft",
+          "publicValid": true,
+          "publicPassed": true
+        },
+        "steps": [
+          {
+            "id": "repeat-1/task-2/self/draft",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 4321,
+            "normalizedMicros": 13866,
+            "durationMs": 11814.604416999995,
+            "publicValid": true,
+            "publicPassed": true
+          }
+        ]
+      },
+      {
+        "unit": "repeat-1/task-3",
+        "mode": "strong-initial",
+        "entryIndex": 2,
+        "fullPassed": true,
+        "fullValid": true,
+        "costMicros": 1828,
+        "normalizedMicros": 4672,
+        "additiveWorkflowMs": 6398.912041000003,
+        "selectedArtifact": {
+          "id": "repeat-1/task-3/self/draft",
+          "publicValid": true,
+          "publicPassed": true
+        },
+        "steps": [
+          {
+            "id": "repeat-1/task-3/self/draft",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 1828,
+            "normalizedMicros": 4672,
+            "durationMs": 6398.912041000003,
+            "publicValid": true,
+            "publicPassed": true
+          }
+        ]
+      },
+      {
+        "unit": "repeat-1/task-4",
+        "mode": "strong-initial",
+        "entryIndex": 3,
+        "fullPassed": true,
+        "fullValid": true,
+        "costMicros": 3050,
+        "normalizedMicros": 18667,
+        "additiveWorkflowMs": 8079.281041999988,
+        "selectedArtifact": {
+          "id": "repeat-1/task-4/self/draft",
+          "publicValid": true,
+          "publicPassed": true
+        },
+        "steps": [
+          {
+            "id": "repeat-1/task-4/self/draft",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 3050,
+            "normalizedMicros": 18667,
+            "durationMs": 8079.281041999988,
+            "publicValid": true,
+            "publicPassed": true
+          }
+        ]
+      },
+      {
+        "unit": "repeat-1/task-5",
+        "mode": "strong-initial",
+        "entryIndex": 4,
+        "fullPassed": true,
+        "fullValid": true,
+        "costMicros": 883,
+        "normalizedMicros": 5425,
+        "additiveWorkflowMs": 4685.225834000012,
+        "selectedArtifact": {
+          "id": "repeat-1/task-5/self/draft",
+          "publicValid": true,
+          "publicPassed": true
+        },
+        "steps": [
+          {
+            "id": "repeat-1/task-5/self/draft",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 883,
+            "normalizedMicros": 5425,
+            "durationMs": 4685.225834000012,
+            "publicValid": true,
+            "publicPassed": true
+          }
+        ]
+      },
+      {
+        "unit": "repeat-1/task-6",
+        "mode": "strong-initial",
+        "entryIndex": 5,
+        "fullPassed": true,
+        "fullValid": true,
+        "costMicros": 2423,
+        "normalizedMicros": 17042,
+        "additiveWorkflowMs": 6926.189292000025,
+        "selectedArtifact": {
+          "id": "repeat-1/task-6/self/draft",
+          "publicValid": true,
+          "publicPassed": true
+        },
+        "steps": [
+          {
+            "id": "repeat-1/task-6/self/draft",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 2423,
+            "normalizedMicros": 17042,
+            "durationMs": 6926.189292000025,
+            "publicValid": true,
+            "publicPassed": true
+          }
+        ]
+      },
+      {
+        "unit": "repeat-1/task-7",
+        "mode": "strong-initial",
+        "entryIndex": 6,
+        "fullPassed": true,
+        "fullValid": true,
+        "costMicros": 3113,
+        "normalizedMicros": 7948,
+        "additiveWorkflowMs": 9442.39416700002,
+        "selectedArtifact": {
+          "id": "repeat-1/task-7/self/draft",
+          "publicValid": true,
+          "publicPassed": true
+        },
+        "steps": [
+          {
+            "id": "repeat-1/task-7/self/draft",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 3113,
+            "normalizedMicros": 7948,
+            "durationMs": 9442.39416700002,
+            "publicValid": true,
+            "publicPassed": true
+          }
+        ]
+      },
+      {
+        "unit": "repeat-1/task-8",
+        "mode": "strong-initial",
+        "entryIndex": 7,
+        "fullPassed": true,
+        "fullValid": true,
+        "costMicros": 6090,
+        "normalizedMicros": 20471,
+        "additiveWorkflowMs": 16220.96762499999,
+        "selectedArtifact": {
+          "id": "repeat-1/task-8/self/draft",
+          "publicValid": true,
+          "publicPassed": true
+        },
+        "steps": [
+          {
+            "id": "repeat-1/task-8/self/draft",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 6090,
+            "normalizedMicros": 20471,
+            "durationMs": 16220.96762499999,
+            "publicValid": true,
+            "publicPassed": true
+          }
+        ]
+      },
+      {
+        "unit": "repeat-1/task-9",
+        "mode": "strong-initial",
+        "entryIndex": 8,
+        "fullPassed": true,
+        "fullValid": true,
+        "costMicros": 1900,
+        "normalizedMicros": 7337,
+        "additiveWorkflowMs": 8299.67995900003,
+        "selectedArtifact": {
+          "id": "repeat-1/task-9/self/draft",
+          "publicValid": true,
+          "publicPassed": true
+        },
+        "steps": [
+          {
+            "id": "repeat-1/task-9/self/draft",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 1900,
+            "normalizedMicros": 7337,
+            "durationMs": 8299.67995900003,
+            "publicValid": true,
+            "publicPassed": true
+          }
+        ]
+      },
+      {
+        "unit": "repeat-1/task-10",
+        "mode": "strong-initial",
+        "entryIndex": 9,
+        "fullPassed": true,
+        "fullValid": true,
+        "costMicros": 1772,
+        "normalizedMicros": 12867,
+        "additiveWorkflowMs": 5317.706500000029,
+        "selectedArtifact": {
+          "id": "repeat-1/task-10/self/draft",
+          "publicValid": true,
+          "publicPassed": true
+        },
+        "steps": [
+          {
+            "id": "repeat-1/task-10/self/draft",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 1772,
+            "normalizedMicros": 12867,
+            "durationMs": 5317.706500000029,
+            "publicValid": true,
+            "publicPassed": true
+          }
+        ]
+      },
+      {
+        "unit": "repeat-2/task-1",
+        "mode": "strong-initial",
+        "entryIndex": 0,
+        "fullPassed": false,
+        "fullValid": true,
+        "costMicros": 3636,
+        "normalizedMicros": 19739,
+        "additiveWorkflowMs": 10332.940624999988,
+        "selectedArtifact": {
+          "id": "repeat-2/task-1/self/draft",
+          "publicValid": true,
+          "publicPassed": true
+        },
+        "steps": [
+          {
+            "id": "repeat-2/task-1/self/draft",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 3636,
+            "normalizedMicros": 19739,
+            "durationMs": 10332.940624999988,
+            "publicValid": true,
+            "publicPassed": true
+          }
+        ]
+      },
+      {
+        "unit": "repeat-2/task-2",
+        "mode": "strong-initial",
+        "entryIndex": 1,
+        "fullPassed": true,
+        "fullValid": true,
+        "costMicros": 3721,
+        "normalizedMicros": 13266,
+        "additiveWorkflowMs": 10904.048582999967,
+        "selectedArtifact": {
+          "id": "repeat-2/task-2/self/draft",
+          "publicValid": true,
+          "publicPassed": true
+        },
+        "steps": [
+          {
+            "id": "repeat-2/task-2/self/draft",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 3721,
+            "normalizedMicros": 13266,
+            "durationMs": 10904.048582999967,
+            "publicValid": true,
+            "publicPassed": true
+          }
+        ]
+      },
+      {
+        "unit": "repeat-2/task-3",
+        "mode": "strong-initial",
+        "entryIndex": 2,
+        "fullPassed": true,
+        "fullValid": true,
+        "costMicros": 2998,
+        "normalizedMicros": 5842,
+        "additiveWorkflowMs": 9316.964749999926,
+        "selectedArtifact": {
+          "id": "repeat-2/task-3/self/draft",
+          "publicValid": true,
+          "publicPassed": true
+        },
+        "steps": [
+          {
+            "id": "repeat-2/task-3/self/draft",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 2998,
+            "normalizedMicros": 5842,
+            "durationMs": 9316.964749999926,
+            "publicValid": true,
+            "publicPassed": true
+          }
+        ]
+      },
+      {
+        "unit": "repeat-2/task-4",
+        "mode": "strong-initial",
+        "entryIndex": 3,
+        "fullPassed": true,
+        "fullValid": true,
+        "costMicros": 3300,
+        "normalizedMicros": 18917,
+        "additiveWorkflowMs": 8757.187999999966,
+        "selectedArtifact": {
+          "id": "repeat-2/task-4/self/draft",
+          "publicValid": true,
+          "publicPassed": true
+        },
+        "steps": [
+          {
+            "id": "repeat-2/task-4/self/draft",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 3300,
+            "normalizedMicros": 18917,
+            "durationMs": 8757.187999999966,
+            "publicValid": true,
+            "publicPassed": true
+          }
+        ]
+      },
+      {
+        "unit": "repeat-2/task-5",
+        "mode": "strong-initial",
+        "entryIndex": 4,
+        "fullPassed": true,
+        "fullValid": true,
+        "costMicros": 923,
+        "normalizedMicros": 5465,
+        "additiveWorkflowMs": 6207.1708749999525,
+        "selectedArtifact": {
+          "id": "repeat-2/task-5/self/draft",
+          "publicValid": true,
+          "publicPassed": true
+        },
+        "steps": [
+          {
+            "id": "repeat-2/task-5/self/draft",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 923,
+            "normalizedMicros": 5465,
+            "durationMs": 6207.1708749999525,
+            "publicValid": true,
+            "publicPassed": true
+          }
+        ]
+      },
+      {
+        "unit": "repeat-2/task-6",
+        "mode": "strong-initial",
+        "entryIndex": 5,
+        "fullPassed": true,
+        "fullValid": true,
+        "costMicros": 2423,
+        "normalizedMicros": 17042,
+        "additiveWorkflowMs": 7132.4853750000475,
+        "selectedArtifact": {
+          "id": "repeat-2/task-6/self/draft",
+          "publicValid": true,
+          "publicPassed": true
+        },
+        "steps": [
+          {
+            "id": "repeat-2/task-6/self/draft",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 2423,
+            "normalizedMicros": 17042,
+            "durationMs": 7132.4853750000475,
+            "publicValid": true,
+            "publicPassed": true
+          }
+        ]
+      },
+      {
+        "unit": "repeat-2/task-7",
+        "mode": "strong-initial",
+        "entryIndex": 6,
+        "fullPassed": true,
+        "fullValid": true,
+        "costMicros": 3153,
+        "normalizedMicros": 7988,
+        "additiveWorkflowMs": 9617.16737499996,
+        "selectedArtifact": {
+          "id": "repeat-2/task-7/self/draft",
+          "publicValid": true,
+          "publicPassed": true
+        },
+        "steps": [
+          {
+            "id": "repeat-2/task-7/self/draft",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 3153,
+            "normalizedMicros": 7988,
+            "durationMs": 9617.16737499996,
+            "publicValid": true,
+            "publicPassed": true
+          }
+        ]
+      },
+      {
+        "unit": "repeat-2/task-8",
+        "mode": "strong-initial",
+        "entryIndex": 7,
+        "fullPassed": true,
+        "fullValid": true,
+        "costMicros": 5855,
+        "normalizedMicros": 20236,
+        "additiveWorkflowMs": 15606.177957999986,
+        "selectedArtifact": {
+          "id": "repeat-2/task-8/self/draft",
+          "publicValid": true,
+          "publicPassed": true
+        },
+        "steps": [
+          {
+            "id": "repeat-2/task-8/self/draft",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 5855,
+            "normalizedMicros": 20236,
+            "durationMs": 15606.177957999986,
+            "publicValid": true,
+            "publicPassed": true
+          }
+        ]
+      },
+      {
+        "unit": "repeat-2/task-9",
+        "mode": "strong-initial",
+        "entryIndex": 8,
+        "fullPassed": true,
+        "fullValid": true,
+        "costMicros": 3025,
+        "normalizedMicros": 8462,
+        "additiveWorkflowMs": 9361.429292000015,
+        "selectedArtifact": {
+          "id": "repeat-2/task-9/self/draft",
+          "publicValid": true,
+          "publicPassed": true
+        },
+        "steps": [
+          {
+            "id": "repeat-2/task-9/self/draft",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 3025,
+            "normalizedMicros": 8462,
+            "durationMs": 9361.429292000015,
+            "publicValid": true,
+            "publicPassed": true
+          }
+        ]
+      },
+      {
+        "unit": "repeat-2/task-10",
+        "mode": "strong-initial",
+        "entryIndex": 9,
+        "fullPassed": true,
+        "fullValid": true,
+        "costMicros": 1862,
+        "normalizedMicros": 12957,
+        "additiveWorkflowMs": 5985.178665999905,
+        "selectedArtifact": {
+          "id": "repeat-2/task-10/self/draft",
+          "publicValid": true,
+          "publicPassed": true
+        },
+        "steps": [
+          {
+            "id": "repeat-2/task-10/self/draft",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 1862,
+            "normalizedMicros": 12957,
+            "durationMs": 5985.178665999905,
+            "publicValid": true,
+            "publicPassed": true
+          }
+        ]
+      }
+    ]
+  }
 }
