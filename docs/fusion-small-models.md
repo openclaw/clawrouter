@@ -1,5 +1,9 @@
 # Low-cost Fusion research and screening
 
+The [Go empty-page pilot](fusion-go-empty-page-study.md) records one selected
+repair where all policies passed; cascade used 89.29% less model cost than
+strong-only, with no fallback or demonstrated collaboration benefit.
+
 The [Go literal-row pilot](fusion-go-row-study.md) adds one small historical
 repair: all three policies passed; cheap-first cost less but took longer than
 direct strong. Its two literal inputs remain one test and one task.
