@@ -1,11 +1,11 @@
 # Low-cost Fusion research and screening
 
-The [artifact-aware repair study](fusion-artifact-aware-study.md) matched both
-controls at 30/30 historical tasks with 39.45% lower model cost and 14.02%
-higher mean workflow time than cheap → strong → strong. The overall development
-gate passed; one group failed latency, and only one candidate used the missing-
-draft branch. It is not production qualification or causal proof over fixed
-cheap-repair routing.
+The [artifact-aware repair study](fusion-artifact-aware-study.md) passed its
+complete two-draw confirmation: 60/60 task runs per policy, 47.71% lower model
+cost and 5.93% higher mean workflow time than cheap → strong → strong. Both
+repeats independently passed the frozen gate. Group variation remains large;
+these are repeats of 30 exposed historical tasks, not production qualification
+or causal proof over fixed cheap-repair routing.
 
 The [Go API-extension study](fusion-go-api-extension-study.md) records one small
 warnings-field extension. All policies passed the initial trial and three
