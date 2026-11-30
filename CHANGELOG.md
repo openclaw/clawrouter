@@ -37,6 +37,7 @@
 
 - Record the native Go numeric-ID fusion comparison with call costs and validation phase timings; production defaults remain unchanged.
 - Record a negative native Go mirror Fusion comparison with failed source-aware reviews, original-suite checks, and generated-test controls; no verifier strategy recovered the withheld regression.
+- Retain a twelve-call, matched control-flow review of the Fusion mirror failure, with no recovered drafts and complete model-cost accounting.
 
 - Record a two-task native Go Fusion pilot with matched strong-only acceptance, 38.13% lower model cost and 3.52% more warm workflow time, retaining failed cheap attempts and the harder task's cost regression.
 - Record a native Go upload compatibility study, including its initial withheld regression, exposed-task requirements reviews, and one repaired versus one rejected saved draft.
