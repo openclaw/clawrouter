@@ -6,6 +6,7 @@
 
 - Record a native Go API-extension Fusion comparison and rotated repeats with complete original-test qualification, call accounting, cheap-only controls, and explicit generalization limits.
 
+
 - Record a fourth native Go Fusion pilot with complete pagination regression checks, lower observed cost and time than strong-only, and explicit cheap-only and sampling limits.
 
 - Record a fresh native Go review-cursor Fusion pilot and three rotated repeats with complete held-out grading and explicit cost, timing and generalization limits.
@@ -17,6 +18,7 @@
 - Record a native Go literal-row Fusion pilot with isolated public feedback, complete original-test grading, and explicit cost and timing limits.
 
 - Record the native Go numeric-ID fusion comparison with call costs and validation phase timings; production defaults remain unchanged.
+- Record a negative native Go mirror Fusion comparison with failed source-aware reviews, original-suite checks, and generated-test controls; no verifier strategy recovered the withheld regression.
 
 - Record a two-task native Go Fusion pilot with matched strong-only acceptance, 38.13% lower model cost and 3.52% more warm workflow time, retaining failed cheap attempts and the harder task's cost regression.
 - Record a native Go upload compatibility study, including its initial withheld regression, exposed-task requirements reviews, and one repaired versus one rejected saved draft.

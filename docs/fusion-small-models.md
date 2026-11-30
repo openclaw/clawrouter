@@ -6,6 +6,12 @@ rotated repeats. Cheap-only also passed and was faster overall; no fallback
 ran. This is exposed development evidence, not added collaboration quality or
 production qualification.
 
+The [Go mirror compatibility study](fusion-go-mirror-study.md) records a harder
+API-extension task where every policy failed a withheld error-handling case.
+Generic and original-source reviews, the original test suite, and generated
+test controls added no demonstrated recovery. Lower cost did not satisfy the
+correctness gate.
+
 The [Go pagination pilot](fusion-go-pagination-study.md) adds a fourth small
 historical repair. All policies passed; cascade used 89.82% less model cost and
 33.57% less warm workflow time than direct strong. Cheap-only also passed and
