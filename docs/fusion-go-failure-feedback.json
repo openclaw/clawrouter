@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 1,
+  "modelCalls": 0,
+  "helperSha256": "2cb1b9ea3dc09de3ad8ab671cec98d338739924a118fdc0ad808e49f22f44cc0",
+  "studies": [
+    {
+      "study": "v91",
+      "resultSha256": "95cbeafc9d08e96e5057a53d0193591926611af9a9db83a87afca838fc38a882",
+      "validReceipts": 16,
+      "failedReceipts": 7,
+      "oldBytes": 17903,
+      "newBytes": 3171
+    },
+    {
+      "study": "v92",
+      "resultSha256": "fd78885d153229b6b3094fef38c6a9a0a98ed99a3c6ab1eb2562245e9a7462a5",
+      "validReceipts": 10,
+      "failedReceipts": 1,
+      "oldBytes": 4270,
+      "newBytes": 1338
+    }
+  ],
+  "rows": [
+    {
+      "study": "v91",
+      "mode": "r1-cheap",
+      "attempt": 1,
+      "oldBytes": 2578,
+      "newBytes": 572,
+      "outputTruncated": false,
+      "failedTests": 3
+    },
+    {
+      "study": "v91",
+      "mode": "r1-cascade",
+      "attempt": 1,
+      "oldBytes": 2522,
+      "newBytes": 362,
+      "outputTruncated": false,
+      "failedTests": 2
+    },
+    {
+      "study": "v91",
+      "mode": "r1-cascade",
+      "attempt": 2,
+      "oldBytes": 2547,
+      "newBytes": 159,
+      "outputTruncated": false,
+      "failedTests": 1
+    },
+    {
+      "study": "v91",
+      "mode": "r2-cascade",
+      "attempt": 1,
+      "oldBytes": 2522,
+      "newBytes": 362,
+      "outputTruncated": false,
+      "failedTests": 2
+    },
+    {
+      "study": "v91",
+      "mode": "r2-cheap",
+      "attempt": 1,
+      "oldBytes": 2578,
+      "newBytes": 572,
+      "outputTruncated": false,
+      "failedTests": 3
+    },
+    {
+      "study": "v91",
+      "mode": "r3-cascade",
+      "attempt": 1,
+      "oldBytes": 2578,
+      "newBytes": 572,
+      "outputTruncated": false,
+      "failedTests": 3
+    },
+    {
+      "study": "v91",
+      "mode": "r3-cheap",
+      "attempt": 1,
+      "oldBytes": 2578,
+      "newBytes": 572,
+      "outputTruncated": false,
+      "failedTests": 3
+    },
+    {
+      "study": "v92",
+      "mode": "r1-cascade",
+      "attempt": 2,
+      "oldBytes": 4270,
+      "newBytes": 1338,
+      "outputTruncated": false,
+      "failedTests": 2
+    }
+  ],
+  "scope": "Post-hoc byte-count replay only; no inference, quality or latency result."
+}

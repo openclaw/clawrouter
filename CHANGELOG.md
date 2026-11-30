@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Add validated compact Go failure feedback so passing logs cannot displace failed-test diagnostics from retry prompts.
+
 - Record a contact-import comparison with complete original-test preservation, twelve audited calls, and an exercised strong fallback.
 
 - Add an offline Fetch/MIME diagnostic separating payload equality, MIME parameters, and broken fragment handling in the Fusion study.
