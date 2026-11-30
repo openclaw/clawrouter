@@ -1,0 +1,200 @@
+{
+  "schemaVersion": 1,
+  "study": "native-go-upload-compatibility",
+  "recordedDate": "2026-11-30",
+  "productionQualified": false,
+  "developmentLead": false,
+  "configuration": {
+    "attemptLimit": 2,
+    "outputTokenLimitPerCall": 8192,
+    "reasoningEffort": "low",
+    "models": {
+      "cheap": "gpt-6-luna",
+      "strong": "gpt-6.1-terra"
+    },
+    "frozenPerTokenUsd": {
+      "openai/gpt-6-luna": {
+        "input": 1.0000000000000001e-07,
+        "cached": 1e-08,
+        "write": 1.25e-07,
+        "output": 5e-07,
+        "request": 0,
+        "tiers": []
+      },
+      "openai/gpt-6.1-terra": {
+        "input": 1e-06,
+        "cached": 5e-08,
+        "write": 1.25e-06,
+        "output": 5e-06,
+        "request": 0,
+        "tiers": []
+      }
+    },
+    "policies": {
+      "cheap": [
+        "cheap",
+        "cheap"
+      ],
+      "strong": [
+        "strong",
+        "strong"
+      ],
+      "cascade": [
+        "cheap",
+        "strong"
+      ]
+    },
+    "order": [
+      "strong",
+      "cascade",
+      "cheap"
+    ],
+    "gainGate": {
+      "costFraction": 0.9,
+      "latencyFactor": 1.2
+    },
+    "costMicros": "Frozen usage tariffs rounded up per call; not invoice reconciliation or current pricing.",
+    "workflowMs": "Model calls and public validation, excluding shared warmup and later combined grading."
+  },
+  "case": {
+    "id": "openclaw/crawlkit@eff687079b22663b7ca2cf8a0b0d62d0f2017259",
+    "sourceUrl": "https://github.com/openclaw/crawlkit/commit/eff687079b22663b7ca2cf8a0b0d62d0f2017259",
+    "scope": "Mutable HTTP bundle file uploads; one historical repository repair.",
+    "protocolSha256": "7f4cc1186ef0f87eeffbbb5615ae272c1d6cbbcae92a48fcef45d337f971bde5",
+    "resultSha256": "a34f58e6968f1c3f0df4878fa53f2244a6954b4f1fe1092674827603ae5d2c60",
+    "qualificationProtocolSha256": "2776bf5e80af8ec6b357d9eb0237bf3d66d05b5934d5d8cc4f9eca0ca729c91f",
+    "qualificationResultSha256": "e3472547fd92cee80f1a4af7b1068882da1e42a13314296afba11d66093d05bf",
+    "publicTestNames": [
+      "TestClientAllowsMutableBundleFileWithoutSHA256"
+    ],
+    "withheldTestNames": [
+      "TestClientPreservesUnknownLengthMutableBundleFileTransport"
+    ],
+    "publicNativeTests": 1,
+    "fullNativeTests": 2,
+    "runs": [
+      {
+        "policy": "strong",
+        "accepted": true,
+        "publicPassed": true,
+        "fullTestsPassed": 2,
+        "fullTests": 2,
+        "failedTests": [],
+        "costMicros": 33788,
+        "normalizedMicros": 33788,
+        "workflowMs": 24706.272334,
+        "calls": [
+          {
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 33788,
+            "normalizedMicros": 33788,
+            "usage": {
+              "uncachedInputTokens": 26838,
+              "cacheReadInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "cacheWrite1hInputTokens": 0,
+              "outputTokens": 1390
+            },
+            "elapsedMs": 18963.227333
+          }
+        ]
+      },
+      {
+        "policy": "cascade",
+        "accepted": false,
+        "publicPassed": true,
+        "fullTestsPassed": 1,
+        "fullTests": 2,
+        "failedTests": [
+          "TestClientPreservesUnknownLengthMutableBundleFileTransport"
+        ],
+        "costMicros": 3135,
+        "normalizedMicros": 3135,
+        "workflowMs": 10226.382540999999,
+        "calls": [
+          {
+            "model": "openai/gpt-6-luna",
+            "costMicros": 3135,
+            "normalizedMicros": 3135,
+            "usage": {
+              "uncachedInputTokens": 26838,
+              "cacheReadInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "cacheWrite1hInputTokens": 0,
+              "outputTokens": 902
+            },
+            "elapsedMs": 6211.591999999997
+          }
+        ]
+      },
+      {
+        "policy": "cheap",
+        "accepted": false,
+        "publicPassed": true,
+        "fullTestsPassed": 1,
+        "fullTests": 2,
+        "failedTests": [
+          "TestClientPreservesUnknownLengthMutableBundleFileTransport"
+        ],
+        "costMicros": 3345,
+        "normalizedMicros": 3345,
+        "workflowMs": 14095.555375000004,
+        "calls": [
+          {
+            "model": "openai/gpt-6-luna",
+            "costMicros": 3345,
+            "normalizedMicros": 3345,
+            "usage": {
+              "uncachedInputTokens": 26838,
+              "cacheReadInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "cacheWrite1hInputTokens": 0,
+              "outputTokens": 1322
+            },
+            "elapsedMs": 8553.447
+          }
+        ]
+      }
+    ]
+  },
+  "qualification": {
+    "referencePassedAndParentFailed": [
+      "public",
+      "hidden",
+      "full"
+    ],
+    "sharedWarmupMs": 19463.986916,
+    "authorBriefProvenance": {
+      "revision": "local-history-revised-paragraph-v1",
+      "commit": "eff687079b22663b7ca2cf8a0b0d62d0f2017259",
+      "source": "CHANGELOG.md",
+      "paragraphIndex": 3,
+      "titleSha256": "2c39d1abc269c836df550ad46031ed9405ec1191697ae27e1c099999533a25d4",
+      "beforeSha256": "318b3c719831a4ced75b5cccb802ce21995a5e4294a0ce21eba4e94953e357ab",
+      "afterSha256": "fb87686c0f710ca5237ebd346be67307165175a7c0b1293ea3b9428ff7157ae0",
+      "previousNarrativeSha256": "98d7a7a2ea4daa87c00c31686674ae70af1ca550d3e867f26bc56f87b7452db6",
+      "narrativeSha256": "91e8c77a6044279c3e07ee495d59e005a535753a28d66073344348820bb00e09",
+      "instructionSha256": "ec2111a9430c5be2f6147ed212d69548f30db328cc97dd72c2d343fb4116272b"
+    },
+    "runtime": "Pinned Go compiler; immutable non-root Linux sandbox, no network, standard library and local imports only.",
+    "preInferenceExclusions": [
+      {
+        "cohort": "v56",
+        "reason": "Author rewrote a release-note paragraph rather than inserting one.",
+        "modelCalls": 0
+      },
+      {
+        "cohort": "v57",
+        "reason": "Adjacent release-note bullets required separate paragraph extraction.",
+        "modelCalls": 0
+      }
+    ]
+  },
+  "limits": [
+    "One historical task and one draw per policy; unknown training exposure.",
+    "All policies passed the public test; cheap-only and cascade failed the withheld unknown-length transport regression.",
+    "No fallback ran because the public test passed. Public acceptance did not establish complete task behavior.",
+    "Private traces and harness are not published. Hashes bind observations but do not independently reproduce calls.",
+    "No production default or deployment changes."
+  ]
+}
