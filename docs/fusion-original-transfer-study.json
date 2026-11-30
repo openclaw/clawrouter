@@ -313,5 +313,187 @@
         }
       ]
     }
-  ]
+  ],
+  "additionalDevelopment": {
+    "scope": "One native-qualified original Git pull-history regression. Development comparison only: historical inference exposure remains unresolved; no unseen-task, holdout, production or deployment claim. Unchanged v144 partial-review policy, fresh tiny and strong generations, same original package/dependency context and public partition for every arm. Grade only after all selections. Original complete grader retained. No author implementation or prior model answer in requests. Exactly one trial; include every failed-call cost. Preserve original acceptance gates and separately report initial strong. No retries or new tasks after seeing results.",
+    "productionQualified": false,
+    "exposureStatus": "unresolved-development-only",
+    "exposureSha256": "0246c898b46702314208e50493ee53d0215b1ff61b678febf7c217bc9b4e9cfd",
+    "task": "openclaw/clawdex@9212baf1a062a789a6b522a5a12b21ec53f8f2af",
+    "protocolSha256": "eeb442c3ab9fb62cb90e793d4c196a30c71bd4510467a122856f213e7bcdfc89",
+    "qualificationSha256": "68da67d0fc3048a2f98500a90929215991423dcaf70062daa057c966999f0e13",
+    "resultSha256": "6334b17031fafa01b86eee6ffda70f0a963f80de89f37ffeae18e0c423d27550",
+    "auditSha256": "6b61d153d4e33c2a20792e47031982a3c3bbef61ed79bab100ca72710ee924ab",
+    "swarmValidationSha256": "97d6daeeb419e14590b0a8b045edd3ad1c658284b82a0f4eeee63452dbcd3f81",
+    "swarmEvaluationValidationSha256": "dafcc285c52f8a593b2dae4f95f8d7108f606a671162676a82f4ab65f962ec21",
+    "newCalls": 4,
+    "newCostMicros": 53348,
+    "acceptance": {
+      "allPass": true,
+      "preserved": true,
+      "cost": true,
+      "normalized": true,
+      "time": true,
+      "improvesTiny": false,
+      "initialStrongPreserved": true,
+      "accepted": false
+    },
+    "summary": {
+      "anchor": {
+        "successes": 1,
+        "rescues": 0,
+        "harms": 0,
+        "costMicros": 1521,
+        "normalizedMicros": 1229,
+        "additiveWorkflowMs": 4224.633750000001
+      },
+      "self": {
+        "successes": 1,
+        "rescues": 0,
+        "harms": 0,
+        "costMicros": 35842,
+        "normalizedMicros": 29912,
+        "additiveWorkflowMs": 23361.499165999998
+      },
+      "peer": {
+        "successes": 1,
+        "rescues": 0,
+        "harms": 0,
+        "costMicros": 17506,
+        "normalizedMicros": 14226,
+        "additiveWorkflowMs": 10500.680374999996
+      },
+      "developmentLead": false
+    },
+    "initialStrongSummary": {
+      "successes": 1,
+      "costMicros": 15797,
+      "normalizedMicros": 12877,
+      "additiveWorkflowMs": 5588.716165999998
+    },
+    "rows": [
+      {
+        "unit": "repeat-1/task-1",
+        "mode": "anchor",
+        "entryIndex": 0,
+        "fullPassed": true,
+        "costMicros": 1521,
+        "normalizedMicros": 1229,
+        "additiveWorkflowMs": 4224.633750000001,
+        "publicPassed": true,
+        "steps": [
+          {
+            "id": "repeat-1/task-1/anchor/draft",
+            "costMicros": 1521,
+            "normalizedMicros": 1229,
+            "durationMs": 4224.633750000001,
+            "publicValid": true,
+            "publicPassed": true
+          }
+        ]
+      },
+      {
+        "unit": "repeat-1/task-1",
+        "mode": "self",
+        "entryIndex": 0,
+        "fullPassed": true,
+        "costMicros": 35842,
+        "normalizedMicros": 29912,
+        "additiveWorkflowMs": 23361.499165999998,
+        "publicPassed": false,
+        "steps": [
+          {
+            "id": "repeat-1/task-1/self/draft",
+            "costMicros": 15797,
+            "normalizedMicros": 12877,
+            "durationMs": 5588.716165999998,
+            "publicValid": true,
+            "publicPassed": true
+          },
+          {
+            "id": "repeat-1/task-1/self/mentor/critique",
+            "costMicros": 20045,
+            "normalizedMicros": 17035,
+            "durationMs": 17772.783,
+            "publicValid": false,
+            "publicPassed": false
+          }
+        ]
+      },
+      {
+        "unit": "repeat-1/task-1",
+        "mode": "peer",
+        "entryIndex": 0,
+        "fullPassed": true,
+        "costMicros": 17506,
+        "normalizedMicros": 14226,
+        "additiveWorkflowMs": 10500.680374999996,
+        "publicPassed": true,
+        "steps": [
+          {
+            "id": "repeat-1/task-1/anchor/draft",
+            "costMicros": 1521,
+            "normalizedMicros": 1229,
+            "durationMs": 4224.633750000001,
+            "publicValid": true,
+            "publicPassed": true
+          },
+          {
+            "id": "repeat-1/task-1/peer/direct/revision",
+            "costMicros": 15985,
+            "normalizedMicros": 12997,
+            "durationMs": 6276.046624999995,
+            "publicValid": true,
+            "publicPassed": true
+          }
+        ]
+      },
+      {
+        "unit": "repeat-1/task-1",
+        "mode": "strong-initial",
+        "entryIndex": 0,
+        "fullPassed": true,
+        "costMicros": 15797,
+        "normalizedMicros": 12877,
+        "additiveWorkflowMs": 5588.716165999998,
+        "publicPassed": true,
+        "steps": [
+          {
+            "id": "repeat-1/task-1/self/draft",
+            "costMicros": 15797,
+            "normalizedMicros": 12877,
+            "durationMs": 5588.716165999998,
+            "publicValid": true,
+            "publicPassed": true
+          }
+        ]
+      }
+    ],
+    "context": {
+      "requestBytes": [
+        41619,
+        42694,
+        42368
+      ],
+      "editableFiles": 1,
+      "readonlyFiles": 4,
+      "nativeOriginalFiles": 82,
+      "dependencySha256": "810df8177022bd3ad39ca9a217e1a81aa3a1221b6ebfe3d5a0019efa0ee285e1"
+    },
+    "qualification": {
+      "stages": 6,
+      "publicObservations": 3,
+      "hiddenObservations": 5,
+      "fullObservations": 7,
+      "parentFails": true,
+      "referencePasses": true
+    },
+    "validation": {
+      "replayedPolicies": 2,
+      "replayedStages": 2,
+      "swarmEvaluations": 4,
+      "rejectedCorruptions": 20,
+      "newValidationModelCalls": 0
+    }
+  }
 }
