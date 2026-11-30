@@ -5,6 +5,10 @@ historical repair. All policies passed; cascade used 89.82% less model cost and
 33.57% less warm workflow time than direct strong. Cheap-only also passed and
 was cheaper and faster; this is not an added collaboration or production claim.
 
+The [Go review-cursor pilot](fusion-go-cursor-study.md) adds one fresh task: all
+policies pass, with lower cheap-first cost and observed time in the initial
+draw and three rotated repeats. Cheap-only also passes; this is limited development evidence, not production qualification.
+
 The [Go empty-page pilot](fusion-go-empty-page-study.md) records one selected
 repair where all policies passed; three rotated repeats preserved model-cost
 savings but failed the latency gate, with no demonstrated collaboration benefit.
