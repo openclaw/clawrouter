@@ -14,6 +14,8 @@
 
 - Record a native Go literal-row Fusion pilot with isolated public feedback, complete original-test grading, and explicit cost and timing limits.
 
+- Record the native Go numeric-ID fusion comparison with call costs and validation phase timings; production defaults remain unchanged.
+
 - Record a two-task native Go Fusion pilot with matched strong-only acceptance, 38.13% lower model cost and 3.52% more warm workflow time, retaining failed cheap attempts and the harder task's cost regression.
 - Add an opt-in research helper for bounded, read-only source investigation with observed-line citations and a reserved final report call.
 
