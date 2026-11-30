@@ -332,5 +332,130 @@
         }
       ]
     }
-  ]
+  ],
+  "directClientDiagnostic": {
+    "scope": "Post-hoc direct-client coverage diagnostic after observing v135 mentor findings. Original eight rows/assertions retained, cloned into a direct HTTP fixture. All nine final artifacts plus original parent and author reference. No model calls; not a new holdout or revised v135 score.",
+    "protocolSha256": "1c0207c9e0ee47f8b9481ea5a20848d5652d9b48e09261b5bb884da576fdbc60",
+    "resultSha256": "defd1614bd429a37cdc0a48c44137d768010fdd54c0ebd59c52b18c4b0f0398d",
+    "auditSha256": "d44f2c82b70326a295adf97e79ecd89d5498a4fae80622fc3daa7905a9db8566",
+    "modelCalls": 0,
+    "productionQualified": false,
+    "observationsPerVariant": 18,
+    "originalFullGradesUnchanged": true,
+    "successes": {
+      "anchor": 0,
+      "self": 1,
+      "peer": 2
+    },
+    "excludedAttempt": {
+      "protocolSha256": "27a747e3762376ab009980987307b3537ef94cad7f21bfcf8e7dfcf0ebfae75f",
+      "reason": "Direct fixture retained the relay pagination origin and failed cursor validation before the target behavior.",
+      "variants": 11,
+      "modelCalls": 0
+    },
+    "rows": [
+      {
+        "id": "parent",
+        "valid": true,
+        "passed": false,
+        "tests": 18,
+        "failed": [
+          "TestOctopoolReviewCommentPublication/mixed",
+          "TestOctopoolReviewCommentPublication/null_REST_row",
+          "TestOctopoolReviewCommentPublication",
+          "TestFusionDirectReviewCommentPublicationDiagnostic/mixed",
+          "TestFusionDirectReviewCommentPublicationDiagnostic/null_REST_row",
+          "TestFusionDirectReviewCommentPublicationDiagnostic"
+        ]
+      },
+      {
+        "id": "author-reference",
+        "valid": true,
+        "passed": true,
+        "tests": 18,
+        "failed": []
+      },
+      {
+        "id": "repeat-1/task-1/anchor",
+        "valid": true,
+        "passed": false,
+        "tests": 18,
+        "failed": [
+          "TestFusionDirectReviewCommentPublicationDiagnostic/mixed",
+          "TestFusionDirectReviewCommentPublicationDiagnostic"
+        ]
+      },
+      {
+        "id": "repeat-1/task-1/self",
+        "valid": true,
+        "passed": false,
+        "tests": 18,
+        "failed": [
+          "TestFusionDirectReviewCommentPublicationDiagnostic/mixed",
+          "TestFusionDirectReviewCommentPublicationDiagnostic"
+        ]
+      },
+      {
+        "id": "repeat-1/task-1/peer",
+        "valid": true,
+        "passed": true,
+        "tests": 18,
+        "failed": []
+      },
+      {
+        "id": "repeat-2/task-1/anchor",
+        "valid": true,
+        "passed": false,
+        "tests": 18,
+        "failed": [
+          "TestFusionDirectReviewCommentPublicationDiagnostic/mixed",
+          "TestFusionDirectReviewCommentPublicationDiagnostic"
+        ]
+      },
+      {
+        "id": "repeat-2/task-1/peer",
+        "valid": true,
+        "passed": true,
+        "tests": 18,
+        "failed": []
+      },
+      {
+        "id": "repeat-2/task-1/self",
+        "valid": true,
+        "passed": true,
+        "tests": 18,
+        "failed": []
+      },
+      {
+        "id": "repeat-3/task-1/anchor",
+        "valid": true,
+        "passed": false,
+        "tests": 18,
+        "failed": [
+          "TestFusionDirectReviewCommentPublicationDiagnostic/mixed",
+          "TestFusionDirectReviewCommentPublicationDiagnostic"
+        ]
+      },
+      {
+        "id": "repeat-3/task-1/self",
+        "valid": true,
+        "passed": false,
+        "tests": 18,
+        "failed": [
+          "TestFusionDirectReviewCommentPublicationDiagnostic/mixed",
+          "TestFusionDirectReviewCommentPublicationDiagnostic"
+        ]
+      },
+      {
+        "id": "repeat-3/task-1/peer",
+        "valid": true,
+        "passed": false,
+        "tests": 18,
+        "failed": [
+          "TestFusionDirectReviewCommentPublicationDiagnostic/mixed",
+          "TestFusionDirectReviewCommentPublicationDiagnostic"
+        ]
+      }
+    ]
+  }
 }

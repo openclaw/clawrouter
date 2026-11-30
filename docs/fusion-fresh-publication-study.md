@@ -69,6 +69,38 @@ These results argue against unconditional mentoring. They do not justify
 skipping review solely because public tests pass: earlier exposed tasks had
 public passes followed by full-test failures.
 
+## Post-hoc direct-client coverage
+
+After the original result, the three mentor diagnoses prompted a separate
+direct-client diagnostic. It retained the original test unchanged and cloned
+all eight rows and assertions into a direct HTTP transport fixture. All nine
+saved final artifacts, the original parent, and the author's reference were
+tested. There were no new model calls or selected replacements.
+
+The first diagnostic used the relay fixture's GitHub pagination URL. That
+caused the direct client's cursor validation to reject the fixture before the
+behavior under investigation. Those eleven failed outcomes were retained and
+excluded from quality conclusions. A separately frozen correction used the
+local test server's origin; it changed neither the assertions nor model outputs.
+
+| Saved policy | Original full suite | Original suite plus direct-client cases |
+| --- | ---: | ---: |
+| Tiny | 3/3 | 0/3 |
+| Independent strong | 3/3 | 1/3 |
+| Mentor fusion | 3/3 | 2/3 |
+
+The original parent failed and the author's reference passed the corrected
+diagnostic. All eleven variants produced the exact eighteen expected test
+observations without skips. Original-suite outcomes remained unchanged.
+Mentoring repaired the newly exercised behavior in two saved trials, including
+one where the independent strong output also failed. One mentor output still
+failed, so this does not establish reliable coverage or production readiness.
+
+This is a post-hoc diagnostic selected after reading mentor findings. It is
+not a fresh held-out result and does not replace the frozen 3/3 scores or
+reverse the original cost and time comparison. The next comparison must freeze
+its coverage before generating outputs.
+
 The existing `autoresearch-swarm` native BudgetLedger replay validated every
 reservation and settlement, rejected changed idempotent settlements and
 overspending, and ended with no reserved or uncertain charges. This was local
