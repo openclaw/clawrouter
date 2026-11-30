@@ -1,0 +1,412 @@
+{
+  "schema": "fusion-go-archive-study.v1",
+  "scope": "One originally unexposed archive repair, three rotated policy draws; compact feedback in every arm, not an ablation or population estimate.",
+  "task": "https://github.com/openclaw/clawdex/commit/e689659e161ef32c966b364fe0811e376d5302a9",
+  "protocolSha256": "1690140134e33d1aa29d1bf37375c42e6d7edd094f35a5d00f4f50c14f1e8422",
+  "resultSha256": "1622cb45db8f9fee4678058a66da931f7dd287ce3680536ca961959d25982c8a",
+  "auditSha256": "da0f46edc8b804150b2881a0bbae8a7c8d7716f3ee311436350021cb30f9d5fe",
+  "qualificationProtocolSha256": "6996bb3a64e578804640123ae9c87b5d3b31a061a97f711d467f18c4832ad952",
+  "qualificationResultSha256": "7f6f8e6c2de62f4532c31af0a853520a3bd60ceacfc7783b0fd0e548f5620f41",
+  "publicObservations": 15,
+  "fullObservations": 16,
+  "preservedOriginalFunctions": 11,
+  "modelCalls": 16,
+  "newCostMicros": 74039,
+  "roundingDifferences": [],
+  "developmentLead": false,
+  "productionQualified": false,
+  "rows": [
+    {
+      "mode": "r1-cheap",
+      "steps": [
+        {
+          "id": "r1-cheap/attempt-1",
+          "role": "cheap",
+          "model": "openai/gpt-6-luna",
+          "costMicros": 1657,
+          "normalizedMicros": 1657,
+          "publicValid": false,
+          "publicPassed": false,
+          "rejectionKind": "compile-failed",
+          "publicTests": null,
+          "publicFailed": null,
+          "inputTokens": 10051,
+          "outputTokens": 1303,
+          "elapsedMs": 15610.922958000003
+        },
+        {
+          "id": "r1-cheap/attempt-2",
+          "role": "cheap",
+          "model": "openai/gpt-6-luna",
+          "costMicros": 1691,
+          "normalizedMicros": 1691,
+          "publicValid": true,
+          "publicPassed": false,
+          "rejectionKind": null,
+          "publicTests": 15,
+          "publicFailed": [
+            "TestPreserveUnknownFrontmatter/person",
+            "TestPreserveUnknownFrontmatter/note",
+            "TestPreserveUnknownFrontmatter"
+          ],
+          "inputTokens": 10910,
+          "outputTokens": 1199,
+          "elapsedMs": 15484.990666000012
+        },
+        {
+          "id": "r1-cheap/attempt-3",
+          "role": "cheap",
+          "model": "openai/gpt-6-luna",
+          "costMicros": 1769,
+          "normalizedMicros": 1769,
+          "publicValid": true,
+          "publicPassed": true,
+          "rejectionKind": null,
+          "publicTests": 15,
+          "publicFailed": [],
+          "inputTokens": 11536,
+          "outputTokens": 1229,
+          "elapsedMs": 12677.167249999999
+        }
+      ],
+      "newCostMicros": 5117,
+      "workflowMs": 53770.095625,
+      "fullPassed": true,
+      "fullValid": true,
+      "fullTests": 16,
+      "fullFailed": []
+    },
+    {
+      "mode": "r1-strong",
+      "steps": [
+        {
+          "id": "r1-strong/attempt-1",
+          "role": "strong",
+          "model": "openai/gpt-6.1-terra",
+          "costMicros": 13396,
+          "normalizedMicros": 13396,
+          "publicValid": true,
+          "publicPassed": true,
+          "rejectionKind": null,
+          "publicTests": 15,
+          "publicFailed": [],
+          "inputTokens": 10051,
+          "outputTokens": 669,
+          "elapsedMs": 14239.062541000007
+        }
+      ],
+      "newCostMicros": 13396,
+      "workflowMs": 16475.64145899999,
+      "fullPassed": true,
+      "fullValid": true,
+      "fullTests": 16,
+      "fullFailed": []
+    },
+    {
+      "mode": "r1-cascade",
+      "steps": [
+        {
+          "id": "r1-cascade/attempt-1",
+          "role": "cheap",
+          "model": "openai/gpt-6-luna",
+          "costMicros": 1647,
+          "normalizedMicros": 1647,
+          "publicValid": false,
+          "publicPassed": false,
+          "rejectionKind": "compile-failed",
+          "publicTests": null,
+          "publicFailed": null,
+          "inputTokens": 10051,
+          "outputTokens": 1283,
+          "elapsedMs": 15125.35783400001
+        },
+        {
+          "id": "r1-cascade/attempt-2",
+          "role": "cheap",
+          "model": "openai/gpt-6-luna",
+          "costMicros": 1568,
+          "normalizedMicros": 1568,
+          "publicValid": false,
+          "publicPassed": false,
+          "rejectionKind": "compile-failed",
+          "publicTests": null,
+          "publicFailed": null,
+          "inputTokens": 10866,
+          "outputTokens": 962,
+          "elapsedMs": 12907.112250000006
+        },
+        {
+          "id": "r1-cascade/attempt-3",
+          "role": "strong",
+          "model": "openai/gpt-6.1-terra",
+          "costMicros": 14076,
+          "normalizedMicros": 14076,
+          "publicValid": true,
+          "publicPassed": true,
+          "rejectionKind": null,
+          "publicTests": 15,
+          "publicFailed": [],
+          "inputTokens": 10916,
+          "outputTokens": 632,
+          "elapsedMs": 10855.985333999997
+        }
+      ],
+      "newCostMicros": 17291,
+      "workflowMs": 43253.132417,
+      "fullPassed": true,
+      "fullValid": true,
+      "fullTests": 16,
+      "fullFailed": []
+    },
+    {
+      "mode": "r2-strong",
+      "steps": [
+        {
+          "id": "r2-strong/attempt-1",
+          "role": "strong",
+          "model": "openai/gpt-6.1-terra",
+          "costMicros": 13221,
+          "normalizedMicros": 13221,
+          "publicValid": true,
+          "publicPassed": true,
+          "rejectionKind": null,
+          "publicTests": 15,
+          "publicFailed": [],
+          "inputTokens": 10051,
+          "outputTokens": 634,
+          "elapsedMs": 9601.493791999994
+        }
+      ],
+      "newCostMicros": 13221,
+      "workflowMs": 11185.126292,
+      "fullPassed": true,
+      "fullValid": true,
+      "fullTests": 16,
+      "fullFailed": []
+    },
+    {
+      "mode": "r2-cascade",
+      "steps": [
+        {
+          "id": "r2-cascade/attempt-1",
+          "role": "cheap",
+          "model": "openai/gpt-6-luna",
+          "costMicros": 1720,
+          "normalizedMicros": 1720,
+          "publicValid": false,
+          "publicPassed": false,
+          "rejectionKind": "compile-failed",
+          "publicTests": null,
+          "publicFailed": null,
+          "inputTokens": 10051,
+          "outputTokens": 1429,
+          "elapsedMs": 17808.268625000026
+        },
+        {
+          "id": "r2-cascade/attempt-2",
+          "role": "cheap",
+          "model": "openai/gpt-6-luna",
+          "costMicros": 1983,
+          "normalizedMicros": 1983,
+          "publicValid": true,
+          "publicPassed": true,
+          "rejectionKind": null,
+          "publicTests": 15,
+          "publicFailed": [],
+          "inputTokens": 11185,
+          "outputTokens": 1729,
+          "elapsedMs": 19439.848582999985
+        }
+      ],
+      "newCostMicros": 3703,
+      "workflowMs": 40026.784125000006,
+      "fullPassed": false,
+      "fullValid": true,
+      "fullTests": 16,
+      "fullFailed": [
+        "TestValidYAMLWithMissingIdentityNeedsRepair"
+      ]
+    },
+    {
+      "mode": "r2-cheap",
+      "steps": [
+        {
+          "id": "r2-cheap/attempt-1",
+          "role": "cheap",
+          "model": "openai/gpt-6-luna",
+          "costMicros": 1335,
+          "normalizedMicros": 1335,
+          "publicValid": true,
+          "publicPassed": true,
+          "rejectionKind": null,
+          "publicTests": 15,
+          "publicFailed": [],
+          "inputTokens": 10051,
+          "outputTokens": 659,
+          "elapsedMs": 12685.901957999973
+        }
+      ],
+      "newCostMicros": 1335,
+      "workflowMs": 14319.474665999995,
+      "fullPassed": false,
+      "fullValid": true,
+      "fullTests": 16,
+      "fullFailed": [
+        "TestValidYAMLWithMissingIdentityNeedsRepair"
+      ]
+    },
+    {
+      "mode": "r3-cascade",
+      "steps": [
+        {
+          "id": "r3-cascade/attempt-1",
+          "role": "cheap",
+          "model": "openai/gpt-6-luna",
+          "costMicros": 1490,
+          "normalizedMicros": 1490,
+          "publicValid": false,
+          "publicPassed": false,
+          "rejectionKind": "invalid_edits",
+          "publicTests": null,
+          "publicFailed": null,
+          "inputTokens": 10051,
+          "outputTokens": 968,
+          "elapsedMs": 15317.349625000003
+        },
+        {
+          "id": "r3-cascade/attempt-2",
+          "role": "cheap",
+          "model": "openai/gpt-6-luna",
+          "costMicros": 1426,
+          "normalizedMicros": 1426,
+          "publicValid": true,
+          "publicPassed": true,
+          "rejectionKind": null,
+          "publicTests": 15,
+          "publicFailed": [],
+          "inputTokens": 10497,
+          "outputTokens": 751,
+          "elapsedMs": 11996.45874999999
+        }
+      ],
+      "newCostMicros": 2916,
+      "workflowMs": 29956.040833000006,
+      "fullPassed": false,
+      "fullValid": true,
+      "fullTests": 16,
+      "fullFailed": [
+        "TestValidYAMLWithMissingIdentityNeedsRepair"
+      ]
+    },
+    {
+      "mode": "r3-cheap",
+      "steps": [
+        {
+          "id": "r3-cheap/attempt-1",
+          "role": "cheap",
+          "model": "openai/gpt-6-luna",
+          "costMicros": 2017,
+          "normalizedMicros": 2017,
+          "publicValid": true,
+          "publicPassed": false,
+          "rejectionKind": null,
+          "publicTests": 15,
+          "publicFailed": [
+            "TestPreserveUnknownFrontmatter/person",
+            "TestPreserveUnknownFrontmatter"
+          ],
+          "inputTokens": 10051,
+          "outputTokens": 2023,
+          "elapsedMs": 22805.394332999975
+        },
+        {
+          "id": "r3-cheap/attempt-2",
+          "role": "cheap",
+          "model": "openai/gpt-6-luna",
+          "costMicros": 1932,
+          "normalizedMicros": 1932,
+          "publicValid": true,
+          "publicPassed": true,
+          "rejectionKind": null,
+          "publicTests": 15,
+          "publicFailed": [],
+          "inputTokens": 11618,
+          "outputTokens": 1539,
+          "elapsedMs": 18792.470500000054
+        }
+      ],
+      "newCostMicros": 3949,
+      "workflowMs": 47882.604417000024,
+      "fullPassed": false,
+      "fullValid": true,
+      "fullTests": 16,
+      "fullFailed": [
+        "TestValidYAMLWithMissingIdentityNeedsRepair"
+      ]
+    },
+    {
+      "mode": "r3-strong",
+      "steps": [
+        {
+          "id": "r3-strong/attempt-1",
+          "role": "strong",
+          "model": "openai/gpt-6.1-terra",
+          "costMicros": 13111,
+          "normalizedMicros": 13111,
+          "publicValid": true,
+          "publicPassed": true,
+          "rejectionKind": null,
+          "publicTests": 15,
+          "publicFailed": [],
+          "inputTokens": 10051,
+          "outputTokens": 612,
+          "elapsedMs": 9501.684874999977
+        }
+      ],
+      "newCostMicros": 13111,
+      "workflowMs": 11473.232125000039,
+      "fullPassed": true,
+      "fullValid": true,
+      "fullTests": 16,
+      "fullFailed": []
+    }
+  ],
+  "summary": {
+    "totals": {
+      "cheap": {
+        "passed": 1,
+        "costMicros": 10401,
+        "normalizedMicros": 10401,
+        "workflowMs": 115972.17470800002
+      },
+      "strong": {
+        "passed": 3,
+        "costMicros": 39728,
+        "normalizedMicros": 39728,
+        "workflowMs": 39133.99987600003
+      },
+      "cascade": {
+        "passed": 1,
+        "costMicros": 23910,
+        "normalizedMicros": 23910,
+        "workflowMs": 113235.95737500001
+      }
+    },
+    "rounds": [
+      {
+        "round": 1,
+        "qualityAndCostPassed": false
+      },
+      {
+        "round": 2,
+        "qualityAndCostPassed": false
+      },
+      {
+        "round": 3,
+        "qualityAndCostPassed": false
+      }
+    ],
+    "developmentLead": false,
+    "productionQualified": false
+  }
+}

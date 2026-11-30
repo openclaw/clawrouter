@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Record an archive-repair Fusion comparison with all sixteen call charges and four public-pass false acceptances.
+
 - Document a six-call compact-feedback repair smoke test, including its selected-task limits, token savings and complete cost accounting.
 
 - Add validated compact Go failure feedback so passing logs cannot displace failed-test diagnostics from retry prompts.
