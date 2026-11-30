@@ -21,6 +21,7 @@
 - Record a two-task native Go Fusion pilot with matched strong-only acceptance, 38.13% lower model cost and 3.52% more warm workflow time, retaining failed cheap attempts and the harder task's cost regression.
 - Record a native Go upload compatibility study, including its initial withheld regression, exposed-task requirements reviews, and one repaired versus one rejected saved draft.
 - Retain later upload review draws and the successful targeted retry of an invalid edit, with inherited costs and sampling limits explicit.
+- Record a recovered native Go quota-refresh comparison and original-test diagnostic, retaining failed correctness outcomes and explicit qualification limits.
 - Add an opt-in research helper for bounded, read-only source investigation with observed-line citations and a reserved final report call.
 
 - Add an opt-in Go redeclaration candidate repair for fusion research, with bounded compiler locations and provenance hashes; callers still compile and validate every proposal.
