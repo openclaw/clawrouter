@@ -1,18 +1,18 @@
 # Strong mentor, tiny implementer
 
 A strong diagnosis followed by a tiny implementation matched the strong-only
-repair control in fresh three-trial repeats on two exposed tasks. Removing the
+repair control in fresh three-trial repeats on three exposed tasks. Removing the
 diagnosis on the Gitcrawl task produced no successful repairs. This supports a
 local collaboration effect; it does not qualify a general routing policy.
 The [recorded data](fusion-mentor-worker-study.json) includes the failed first
-attempt, retry replay, fresh repeat, diagnosis-removal control, and transfer to
-a different task.
+attempt, retry replay, fresh repeat, diagnosis-removal control, and transfers to
+two different tasks.
 
 ## Results
 
 Each row represents three trials. The first four rows reuse the same three
-failed Gitcrawl anchors; the last row uses three Clawdex anchors, one of which
-already passed. All three strong controls passed in every phase.
+failed Gitcrawl anchors; the last two rows use distinct Clawdex tasks. One
+Markdown anchor and two vCard anchors already passed. All three strong controls passed in every phase.
 
 | Phase | Candidate full passes | Candidate cost | Strong-control cost | Candidate normalized cost | Strong normalized cost |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -21,6 +21,7 @@ already passed. All three strong controls passed in every phase.
 | Fresh mentor and independent fresh strong control | 3/3 | $0.047428 | $0.113584 | $0.123594 | $0.177899 |
 | No diagnosis, tiny implementation | 0/3 | $0.037318 | $0.113584 | $0.063979 | $0.177899 |
 | Markdown transfer, fresh controls | 3/3 | $0.044079 | $0.107865 | $0.061026 | $0.103801 |
+| vCard transfer, fresh controls | 3/3 | $0.011559 | $0.020296 | $0.017279 | $0.020945 |
 
 The Gitcrawl fresh repeat reduced recorded model cost by 58.2% and normalized cost by
 30.5%. Its summed workflow duration was 107.391 seconds versus 133.293 seconds
@@ -28,7 +29,7 @@ for the strong control, 19.4% lower. These are descriptive totals, not latency
 service guarantees. The first successful retry replay was 4.8% slower than its
 strong control; the cheaper policy was not faster in every phase.
 
-The five phases made 33 new provider calls costing $0.248272 in total.
+The six phases made 41 new provider calls costing $0.275983 in total.
 Policy totals in the table also charge cached anchors and diagnoses. Reusing a
 receipt avoids a second provider charge; it does not make that policy step free.
 Normalized cost uses recorded tokens without cache discounts. Workflow duration
@@ -85,14 +86,36 @@ retry. Its model cost was 59.1% lower, normalized cost was 41.2% lower, and summ
 workflow time was 200.913 seconds versus 229.541 seconds, 12.5% lower. This phase
 made 14 new calls; it did not repeat the diagnosis-removal control on this task.
 
+## Transfer to vCard parsing
+
+The sixth phase used Clawdex commit
+[`b34f23a`](https://github.com/openclaw/clawdex/commit/b34f23aa37f44f78e8de653955e41459878bc876).
+Its initial public slice failed compilation because removing unselected tests
+left six unused imports. A separate, model-free correction removed only imports
+identified by matching compiler diagnostics. The full author tests and their
+recorded results remained unchanged. The corrected public parent failed and
+reference passed before the task was admitted.
+
+All three cached tiny-model drafts were retained; two already passed the full
+check. Fresh mentor/tiny-worker and strong-control workflows both passed 3/3,
+preserving two successes and repairing one failure. No public retry was needed.
+The mentor policy cost 43.0% less, or 17.5% less without cache discounts. Summed
+workflow time was 56.324 seconds versus 55.852 seconds, about 0.8% slower. This
+phase made eight new calls and did not repeat the diagnosis-removal control.
+
+Across the three fresh comparisons, both policies passed all nine trials, and
+the mentor policy cost less on each task. These are three tasks across two
+repositories, not nine independent problems or a statistical noninferiority
+result.
+
 ## Limits and next gate
 
-There are two tasks, not six independent tasks. Their held-out tests were already
+There are three tasks, not nine independent tasks. Their held-out tests were already
 exposed during earlier research. No task was substituted, and failed or invalid
 outputs remain in the results, but repeated experiments on these tasks cannot
 establish general reliability or an unseen-task success rate.
 
-The tiny-only control here repairs an existing strong draft. It is not a
+The Gitcrawl tiny-only control repairs an existing strong draft. It is not a
 from-scratch tiny-model baseline. The cached diagnosis phases also reuse the
 same strong controls; their rows must not be pooled as independent evidence.
 All experiments use OpenAI models, so they do not establish cross-provider gains.

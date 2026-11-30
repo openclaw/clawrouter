@@ -4,7 +4,7 @@
 
 ## Unreleased
 
-- Record a two-task mentor/tiny-worker experiment with a fresh repeat, compiler retry, and diagnosis-removal control.
+- Record a three-task mentor/tiny-worker experiment with a fresh repeat, compiler retry, and diagnosis-removal control.
 
 - Record a fresh Fusion comparison where generated verifiers vetoed correct repairs, with an offline advisory-escalation replay and complete inference costs.
 
