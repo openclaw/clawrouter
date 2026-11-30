@@ -1,0 +1,67 @@
+# Opt-in mentor workflow
+
+`runMentoredWorkflow` in `scripts/fusion-verified-workflow.mjs` reviews an
+existing candidate with a mentor, then asks a worker to implement supported
+findings. It makes at most three model calls: review, revision, and one repair
+if the revision fails public checks. It does not change router defaults or
+make network calls itself.
+
+```js
+import { runMentoredWorkflow } from './scripts/fusion-verified-workflow.mjs';
+
+const result = await runMentoredWorkflow({
+  models: { mentor: mentorModel, worker: smallModel },
+  artifact: candidate,
+  initialCostMicros: candidateCostMicros,
+  invoke: modelAdapter,
+  verify: publicVerifier,
+  signal,
+});
+```
+
+The adapter receives `{ stage, model, artifact, feedback, findings, signal }`.
+Stages are `mentor-review`, `worker-revision`, and `worker-repair`. Review
+receives `findings: null`; worker calls receive the mentor findings and the
+latest candidate's public verification result.
+
+- Review returns `{ findings, costMicros }`. Validate the provider's schema and
+  ground each finding in the current candidate before returning at most four
+  structured-cloneable findings. Treat them as untrusted suggestions. Return
+  `null` for an unusable review; `[]` means a valid review found no defects.
+- Worker calls return `{ artifact, costMicros }`. A null artifact is an explicit
+  unusable revision. Failed and null revisions remain selected; the helper does
+  not hide them by restoring the original candidate.
+- `verify` receives `{ artifact, stage, model, signal }` and returns booleans
+  `compilerPassed` and `runtimePassed`, plus optional cloneable feedback. It
+  checks the initial candidate (`stage: 'initial', model: null`) and every
+  non-null revision. Use only public checks here. Hidden evaluation results
+  must not influence selection or repair. Optional `advisoryPassed` does not
+  request another repair in this workflow.
+- `onStep` receives content-free metadata after each model call. Raw artifacts,
+  findings and feedback are excluded. Store sensitive evidence separately.
+
+The result contains `artifact`, `verification`, `publicPassed`, `reviewStatus`,
+`steps`, `costMicros`, and `elapsedMs`. `reviewStatus` distinguishes `not-run`,
+`rejected`, `empty`, and `findings`. A public pass is not proof of correctness
+or a valid mentor review. Null initial artifacts stop without model calls.
+
+`initialCostMicros` accounts for the full existing candidate attempt chain;
+it is not charged again. Each adapter response reports its actual nonnegative
+integer cost in microUSD. The caller must reserve a conservative budget before
+each dispatch and retain provider accounting if a call errors or is aborted:
+the helper throws in those cases and does not produce a settlement receipt.
+
+`maxRepairAttempts: 0` disables the final repair; the default is `1`.
+`deadlineMs` defaults to 900000 and cannot exceed 1800000. Callbacks must honor
+the supplied signal and cancel their provider work. The helper stops waiting
+on cancellation even when a callback ignores it; this cannot cancel an upstream
+request by itself. Errors never authorize retries or a model fallback.
+
+The [mentor study](fusion-mentor-worker-study.md) measured a strong mentor with
+a small worker on three exposed tasks. It supports testing this opt-in path,
+not enabling it globally or claiming equivalent quality on unseen tasks.
+
+An offline replay of the nine workflows in that study matched their recorded
+provider request bodies, decoded findings, selected artifacts, public results,
+and total costs. It used the existing receipts and made no model calls. This
+checks extraction fidelity; it is not a new quality measurement.

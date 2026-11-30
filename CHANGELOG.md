@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Add an opt-in caller-side mentor review and small-worker revision workflow with public-check repair, bounded calls, and complete reported costs.
+
 - Record a three-task mentor/tiny-worker experiment with a fresh repeat, compiler retry, and diagnosis-removal control.
 
 - Record a fresh Fusion comparison where generated verifiers vetoed correct repairs, with an offline advisory-escalation replay and complete inference costs.
