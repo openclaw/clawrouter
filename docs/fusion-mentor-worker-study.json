@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "productionQualified": false,
-  "scope": "Three exposed tasks across two repositories, three cached anchors each. Repeated model calls are not independent tasks.",
+  "scope": "Seven exposed tasks across two repositories, three cached anchors each. Repeated model calls are not independent tasks.",
   "models": {
     "tiny": "openai/gpt-6-luna",
     "strong": "openai/gpt-6.1-terra",
@@ -668,6 +668,404 @@
           "additiveWorkflowMs": 16793.511542999986
         }
       ]
+    },
+    {
+      "id": "index-transfer",
+      "taskId": "clawdex-index",
+      "protocolSha256": "4e1e6fd189d31cc8c03057287172856cb90dcc42fb30d5984d39a2b95d3a70c4",
+      "resultSha256": "af3e106dcbc6f04c386718dae0977c8d26e87bfd9e62ce1cb28d0fb071d6abd5",
+      "auditSha256": "a0c946c9eb62ee33a1d19a331f33a46b80368df81887263410054e917825c90b",
+      "workflowSha256": "50db542e4a8d785295951400014a9477cfff44c6c684ef33c6bc27e5a73b5a47",
+      "newCalls": 12,
+      "newCostMicros": 161306,
+      "summary": {
+        "anchor": {
+          "successes": 3,
+          "rescues": 0,
+          "harms": 0,
+          "costMicros": 5874,
+          "normalizedMicros": 5874,
+          "additiveWorkflowMs": 40841.96962599998
+        },
+        "self": {
+          "successes": 3,
+          "rescues": 0,
+          "harms": 0,
+          "costMicros": 126831,
+          "normalizedMicros": 121673,
+          "additiveWorkflowMs": 115767.66000199999
+        },
+        "peer": {
+          "successes": 3,
+          "rescues": 0,
+          "harms": 0,
+          "costMicros": 46223,
+          "normalizedMicros": 72558,
+          "additiveWorkflowMs": 102653.20258199997
+        },
+        "developmentLead": false
+      },
+      "rows": [
+        {
+          "unit": "repeat-1/task-1",
+          "mode": "anchor",
+          "fullPassed": true,
+          "costMicros": 1932,
+          "normalizedMicros": 1932,
+          "additiveWorkflowMs": 19114.451583999995
+        },
+        {
+          "unit": "repeat-1/task-1",
+          "mode": "self",
+          "fullPassed": true,
+          "costMicros": 46916,
+          "normalizedMicros": 38513,
+          "additiveWorkflowMs": 45739.548125999994
+        },
+        {
+          "unit": "repeat-1/task-1",
+          "mode": "peer",
+          "fullPassed": true,
+          "costMicros": 8895,
+          "normalizedMicros": 24330,
+          "additiveWorkflowMs": 41739.922957999996
+        },
+        {
+          "unit": "repeat-2/task-1",
+          "mode": "anchor",
+          "fullPassed": true,
+          "costMicros": 1961,
+          "normalizedMicros": 1961,
+          "additiveWorkflowMs": 11286.713041999988
+        },
+        {
+          "unit": "repeat-2/task-1",
+          "mode": "peer",
+          "fullPassed": true,
+          "costMicros": 28818,
+          "normalizedMicros": 24176,
+          "additiveWorkflowMs": 33187.88033299999
+        },
+        {
+          "unit": "repeat-2/task-1",
+          "mode": "self",
+          "fullPassed": true,
+          "costMicros": 28804,
+          "normalizedMicros": 40528,
+          "additiveWorkflowMs": 33845.582209
+        },
+        {
+          "unit": "repeat-3/task-1",
+          "mode": "anchor",
+          "fullPassed": true,
+          "costMicros": 1981,
+          "normalizedMicros": 1981,
+          "additiveWorkflowMs": 10440.804999999993
+        },
+        {
+          "unit": "repeat-3/task-1",
+          "mode": "self",
+          "fullPassed": true,
+          "costMicros": 51111,
+          "normalizedMicros": 42632,
+          "additiveWorkflowMs": 36182.529666999995
+        },
+        {
+          "unit": "repeat-3/task-1",
+          "mode": "peer",
+          "fullPassed": true,
+          "costMicros": 8510,
+          "normalizedMicros": 24052,
+          "additiveWorkflowMs": 27725.39929099998
+        }
+      ],
+      "strongRetainedAnchorAfterUnusableRevision": 1
+    },
+    {
+      "id": "breadth-transfer",
+      "taskIds": [
+        "clawdex-empty-pages",
+        "gitcrawl-numeric-ids",
+        "gitcrawl-review-pagination"
+      ],
+      "protocolSha256": "61d9a7723021229185b195fbb9e9f9c0baf7231125d36862989bd24cf181d351",
+      "resultSha256": "bd99e1effec195d179e0a63cc5cd25136283df0bfebabe92bb65cde2fcfa5a75",
+      "auditSha256": "9c786724e4e2d1f8a1b8a5c55017c53d2209349515a9739fdea206a765e27018",
+      "workflowSha256": "50db542e4a8d785295951400014a9477cfff44c6c684ef33c6bc27e5a73b5a47",
+      "newCalls": 30,
+      "newCostMicros": 143734,
+      "summary": {
+        "anchor": {
+          "successes": 9,
+          "rescues": 0,
+          "harms": 0,
+          "costMicros": 13429,
+          "normalizedMicros": 13430,
+          "additiveWorkflowMs": 81402.26858300001
+        },
+        "self": {
+          "successes": 9,
+          "rescues": 0,
+          "harms": 0,
+          "costMicros": 128850,
+          "normalizedMicros": 151262,
+          "additiveWorkflowMs": 213108.31737700006
+        },
+        "peer": {
+          "successes": 9,
+          "rescues": 0,
+          "harms": 0,
+          "costMicros": 41742,
+          "normalizedMicros": 108939,
+          "additiveWorkflowMs": 185800.842871
+        },
+        "developmentLead": false
+      },
+      "rows": [
+        {
+          "unit": "repeat-1/task-1",
+          "taskId": "clawdex-empty-pages",
+          "mode": "anchor",
+          "fullPassed": true,
+          "costMicros": 587,
+          "normalizedMicros": 587,
+          "additiveWorkflowMs": 5629.717124999999
+        },
+        {
+          "unit": "repeat-1/task-1",
+          "taskId": "clawdex-empty-pages",
+          "mode": "self",
+          "fullPassed": true,
+          "costMicros": 16775,
+          "normalizedMicros": 14276,
+          "additiveWorkflowMs": 33846.434876
+        },
+        {
+          "unit": "repeat-1/task-1",
+          "taskId": "clawdex-empty-pages",
+          "mode": "peer",
+          "fullPassed": true,
+          "costMicros": 3034,
+          "normalizedMicros": 7591,
+          "additiveWorkflowMs": 20625.570665999992
+        },
+        {
+          "unit": "repeat-1/task-2",
+          "taskId": "gitcrawl-numeric-ids",
+          "mode": "anchor",
+          "fullPassed": true,
+          "costMicros": 1805,
+          "normalizedMicros": 1805,
+          "additiveWorkflowMs": 6794.106
+        },
+        {
+          "unit": "repeat-1/task-2",
+          "taskId": "gitcrawl-numeric-ids",
+          "mode": "self",
+          "fullPassed": true,
+          "costMicros": 21807,
+          "normalizedMicros": 17877,
+          "additiveWorkflowMs": 9668.972583000002
+        },
+        {
+          "unit": "repeat-1/task-2",
+          "taskId": "gitcrawl-numeric-ids",
+          "mode": "peer",
+          "fullPassed": true,
+          "costMicros": 2884,
+          "normalizedMicros": 17817,
+          "additiveWorkflowMs": 9282.555083
+        },
+        {
+          "unit": "repeat-1/task-3",
+          "taskId": "gitcrawl-review-pagination",
+          "mode": "anchor",
+          "fullPassed": true,
+          "costMicros": 811,
+          "normalizedMicros": 811,
+          "additiveWorkflowMs": 7955.504625
+        },
+        {
+          "unit": "repeat-1/task-3",
+          "taskId": "gitcrawl-review-pagination",
+          "mode": "self",
+          "fullPassed": true,
+          "costMicros": 20244,
+          "normalizedMicros": 17470,
+          "additiveWorkflowMs": 28313.998750000006
+        },
+        {
+          "unit": "repeat-1/task-3",
+          "taskId": "gitcrawl-review-pagination",
+          "mode": "peer",
+          "fullPassed": true,
+          "costMicros": 4311,
+          "normalizedMicros": 9326,
+          "additiveWorkflowMs": 26210.054124999995
+        },
+        {
+          "unit": "repeat-2/task-1",
+          "taskId": "clawdex-empty-pages",
+          "mode": "anchor",
+          "fullPassed": true,
+          "costMicros": 654,
+          "normalizedMicros": 655,
+          "additiveWorkflowMs": 13054.601625000003
+        },
+        {
+          "unit": "repeat-2/task-1",
+          "taskId": "clawdex-empty-pages",
+          "mode": "peer",
+          "fullPassed": true,
+          "costMicros": 3051,
+          "normalizedMicros": 7608,
+          "additiveWorkflowMs": 25950.612124
+        },
+        {
+          "unit": "repeat-2/task-1",
+          "taskId": "clawdex-empty-pages",
+          "mode": "self",
+          "fullPassed": true,
+          "costMicros": 11157,
+          "normalizedMicros": 14574,
+          "additiveWorkflowMs": 32038.964834000006
+        },
+        {
+          "unit": "repeat-2/task-2",
+          "taskId": "gitcrawl-numeric-ids",
+          "mode": "anchor",
+          "fullPassed": true,
+          "costMicros": 3608,
+          "normalizedMicros": 3608,
+          "additiveWorkflowMs": 13027.474833000007
+        },
+        {
+          "unit": "repeat-2/task-2",
+          "taskId": "gitcrawl-numeric-ids",
+          "mode": "peer",
+          "fullPassed": true,
+          "costMicros": 4742,
+          "normalizedMicros": 19676,
+          "additiveWorkflowMs": 15963.702666000005
+        },
+        {
+          "unit": "repeat-2/task-2",
+          "taskId": "gitcrawl-numeric-ids",
+          "mode": "self",
+          "fullPassed": true,
+          "costMicros": 4737,
+          "normalizedMicros": 19670,
+          "additiveWorkflowMs": 18159.963041000003
+        },
+        {
+          "unit": "repeat-2/task-3",
+          "taskId": "gitcrawl-review-pagination",
+          "mode": "anchor",
+          "fullPassed": true,
+          "costMicros": 794,
+          "normalizedMicros": 794,
+          "additiveWorkflowMs": 6520.558541999999
+        },
+        {
+          "unit": "repeat-2/task-3",
+          "taskId": "gitcrawl-review-pagination",
+          "mode": "peer",
+          "fullPassed": true,
+          "costMicros": 10614,
+          "normalizedMicros": 9117,
+          "additiveWorkflowMs": 21353.776541999992
+        },
+        {
+          "unit": "repeat-2/task-3",
+          "taskId": "gitcrawl-review-pagination",
+          "mode": "self",
+          "fullPassed": true,
+          "costMicros": 13014,
+          "normalizedMicros": 16744,
+          "additiveWorkflowMs": 24548.37366800003
+        },
+        {
+          "unit": "repeat-3/task-1",
+          "taskId": "clawdex-empty-pages",
+          "mode": "anchor",
+          "fullPassed": true,
+          "costMicros": 771,
+          "normalizedMicros": 771,
+          "additiveWorkflowMs": 9059.292750000008
+        },
+        {
+          "unit": "repeat-3/task-1",
+          "taskId": "clawdex-empty-pages",
+          "mode": "self",
+          "fullPassed": true,
+          "costMicros": 16834,
+          "normalizedMicros": 14211,
+          "additiveWorkflowMs": 23702.669375000012
+        },
+        {
+          "unit": "repeat-3/task-1",
+          "taskId": "clawdex-empty-pages",
+          "mode": "peer",
+          "fullPassed": true,
+          "costMicros": 3569,
+          "normalizedMicros": 8317,
+          "additiveWorkflowMs": 22519.826956999997
+        },
+        {
+          "unit": "repeat-3/task-2",
+          "taskId": "gitcrawl-numeric-ids",
+          "mode": "anchor",
+          "fullPassed": true,
+          "costMicros": 3586,
+          "normalizedMicros": 3586,
+          "additiveWorkflowMs": 11450.944499999998
+        },
+        {
+          "unit": "repeat-3/task-2",
+          "taskId": "gitcrawl-numeric-ids",
+          "mode": "self",
+          "fullPassed": true,
+          "costMicros": 5000,
+          "normalizedMicros": 19933,
+          "additiveWorkflowMs": 15919.491292000006
+        },
+        {
+          "unit": "repeat-3/task-2",
+          "taskId": "gitcrawl-numeric-ids",
+          "mode": "peer",
+          "fullPassed": true,
+          "costMicros": 5390,
+          "normalizedMicros": 20323,
+          "additiveWorkflowMs": 17151.74175
+        },
+        {
+          "unit": "repeat-3/task-3",
+          "taskId": "gitcrawl-review-pagination",
+          "mode": "anchor",
+          "fullPassed": true,
+          "costMicros": 813,
+          "normalizedMicros": 813,
+          "additiveWorkflowMs": 7910.068583
+        },
+        {
+          "unit": "repeat-3/task-3",
+          "taskId": "gitcrawl-review-pagination",
+          "mode": "self",
+          "fullPassed": true,
+          "costMicros": 19282,
+          "normalizedMicros": 16507,
+          "additiveWorkflowMs": 26909.44895799998
+        },
+        {
+          "unit": "repeat-3/task-3",
+          "taskId": "gitcrawl-review-pagination",
+          "mode": "peer",
+          "fullPassed": true,
+          "costMicros": 4147,
+          "normalizedMicros": 9164,
+          "additiveWorkflowMs": 26743.002958000012
+        }
+      ]
     }
   ],
   "tasks": [
@@ -687,6 +1085,48 @@
       "id": "clawdex-vcard",
       "repository": "https://github.com/openclaw/clawdex",
       "commit": "b34f23aa37f44f78e8de653955e41459878bc876"
+    },
+    {
+      "id": "clawdex-index",
+      "repository": "https://github.com/openclaw/clawdex",
+      "commit": "d2b9bfeb7df6392a25c5045995bc163c15b7f967"
+    },
+    {
+      "id": "clawdex-empty-pages",
+      "repository": "https://github.com/openclaw/clawdex",
+      "commit": "968fad24fe4384012bb8dee3465bf59ae4d20713",
+      "publicTests": [
+        "TestGogAdapterContinuesPastEmptyPage"
+      ],
+      "heldOutTests": [
+        "TestParseGogContactsEmptyEnvelopes"
+      ]
+    },
+    {
+      "id": "gitcrawl-numeric-ids",
+      "repository": "https://github.com/openclaw/gitcrawl",
+      "commit": "dab4d849f9562306da41267cda2b2fd6868a41a8",
+      "publicTests": [
+        "TestProviderIDsDecodeBehavior",
+        "TestProviderIDsPaginatedCollections",
+        "TestProviderIDsSingleResources"
+      ],
+      "heldOutTests": [
+        "TestProviderIDsGraphQLPagination"
+      ]
+    },
+    {
+      "id": "gitcrawl-review-pagination",
+      "repository": "https://github.com/openclaw/gitcrawl",
+      "commit": "3c9e6d58548fa2655189b268a04e25f0ff586c0e",
+      "publicTests": [
+        "TestListPullReviewThreadsPaginatesReviewThreads",
+        "TestListPullReviewThreadsRejectsRepeatedCommentEndCursor",
+        "TestListPullReviewThreadsRejectsRepeatedEndCursor"
+      ],
+      "heldOutTests": [
+        "TestListPullReviewThreadsRejectsEmptyEndCursor"
+      ]
     }
   ]
 }
