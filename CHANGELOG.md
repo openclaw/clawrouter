@@ -6,6 +6,8 @@
 
 - Record the native Go numeric-ID fusion comparison with call costs and validation phase timings; production defaults remain unchanged.
 
+- Record a fourth native Go Fusion pilot with complete pagination regression checks, lower observed cost and time than strong-only, and explicit cheap-only and sampling limits.
+
 - Record a native Go empty-page Fusion pilot and rotated repeats that preserve cost savings but fail the workflow latency gate.
 
 - Use scoped operation offers for normal Catalog and Playground choices. Preserve the exact provider, operation, model, and policy selection across refreshes, block unavailable targets without replacing drafts, and assess explicit request parameters from endpoint metadata. Keep the full provider inventory in administrator configuration.
