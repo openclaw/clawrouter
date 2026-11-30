@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Record a 30-task artifact-aware Fusion retry comparison, retaining paired outcomes, call accounting, batch latency regression and historical-task limits.
+
 - Support opt-in revised author release-note paragraphs for offline Fusion task briefs, preserving the default additive-only rule and complete Markdown paragraph checks.
 - Record a native Go API-extension Fusion comparison and rotated repeats with complete original-test qualification, call accounting, cheap-only controls, and explicit generalization limits.
 
