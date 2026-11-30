@@ -431,5 +431,113 @@
       "Workflow times cover review and public validation, excluding inherited generation and later combined grading.",
       "A rejected review is a failure even though the original public-passing draft remains available."
     ]
-  }
+  },
+  "conditionalReviewFollowups": [
+    {
+      "kind": "second-review-draw",
+      "exposedTask": true,
+      "protocolSha256": "186f73f1a36cef1375c3ecf447db3eaf757c1bd9161a3146772b0b57c456f3f9",
+      "resultSha256": "590b309a90f1c5799e259b37913cb8f510305b307777128eaae829de018529a0",
+      "developmentGatePassed": false,
+      "productionQualified": false,
+      "newCostMicros": 6167,
+      "runs": [
+        {
+          "policy": "cheap",
+          "inheritedCostMicros": 3345,
+          "costMicros": 6370,
+          "normalizedMicros": 6370,
+          "reviewWorkflowMs": 9485.966542000002,
+          "fullTestsPassed": 2,
+          "fullTests": 2,
+          "calls": [
+            {
+              "model": "openai/gpt-6-luna",
+              "costMicros": 3025,
+              "normalizedMicros": 3025,
+              "usage": {
+                "uncachedInputTokens": 27276,
+                "cacheReadInputTokens": 0,
+                "cacheWriteInputTokens": 0,
+                "cacheWrite1hInputTokens": 0,
+                "outputTokens": 594
+              },
+              "elapsedMs": 5363.888458000001,
+              "role": "cheap"
+            }
+          ]
+        },
+        {
+          "policy": "cascade",
+          "inheritedCostMicros": 3135,
+          "costMicros": 6277,
+          "normalizedMicros": 6277,
+          "reviewWorkflowMs": 9756.539083000003,
+          "fullTestsPassed": 2,
+          "fullTests": 2,
+          "calls": [
+            {
+              "model": "openai/gpt-6-luna",
+              "costMicros": 3142,
+              "normalizedMicros": 3142,
+              "usage": {
+                "uncachedInputTokens": 27036,
+                "cacheReadInputTokens": 0,
+                "cacheWriteInputTokens": 0,
+                "cacheWrite1hInputTokens": 0,
+                "outputTokens": 875
+              },
+              "elapsedMs": 7514.599332999998,
+              "role": "cheap"
+            }
+          ]
+        }
+      ],
+      "limits": [
+        "Two new reviews of the same original seeds; both passed on the first call, so the bounded retry was not exercised.",
+        "No new strong control, fresh task, production promotion or end-to-end latency claim."
+      ]
+    },
+    {
+      "kind": "exact-rejected-review-retry",
+      "exposedTask": true,
+      "protocolSha256": "28b0baf76f0536731eb3f0b67bd4b92b975775aafd84b2b31f4757fad85b126a",
+      "resultSha256": "6124978ec43216d917ef49d777380c77f56e50661c4be274b441e80f6ea2d59c",
+      "developmentGatePassed": false,
+      "productionQualified": false,
+      "newCostMicros": 3185,
+      "runs": [
+        {
+          "policy": "cascade",
+          "inheritedCostMicros": 6604,
+          "costMicros": 9789,
+          "normalizedMicros": 9789,
+          "reviewWorkflowMs": 10437.40425,
+          "fullTestsPassed": 2,
+          "fullTests": 2,
+          "calls": [
+            {
+              "model": "openai/gpt-6-luna",
+              "costMicros": 3185,
+              "normalizedMicros": 3185,
+              "usage": {
+                "uncachedInputTokens": 28341,
+                "cacheReadInputTokens": 0,
+                "cacheWriteInputTokens": 0,
+                "cacheWrite1hInputTokens": 0,
+                "outputTokens": 700
+              },
+              "elapsedMs": 5307.953875000003,
+              "role": "cheap"
+            }
+          ]
+        }
+      ],
+      "limits": [
+        "Selected after the prior invalid-anchor failure; one retry of that exact rejected review, not an unbiased policy comparison.",
+        "Inherited cost includes the original draft and failed first review; they are not charged again.",
+        "No new strong control, fresh task, production promotion or end-to-end latency claim."
+      ]
+    }
+  ]
 }
