@@ -1,0 +1,6543 @@
+{
+  "schemaVersion": 1,
+  "study": "native-syntax-verification-replay",
+  "recordedDate": "2026-11-30",
+  "productionQualified": false,
+  "noPaidCalls": true,
+  "taskCount": 30,
+  "repositoryCount": 14,
+  "measurementScope": "Native verification wall time only; excludes model inference, deferred hidden grading and initial qualification.",
+  "gate": "All 113 paired attempt verdict/count/admission results and 120 parent/reference controls match; at least 15% lower summed paired verification wall time.",
+  "summary": {
+    "attempts": 113,
+    "controlChecks": 120,
+    "syntaxRejections": 1,
+    "sourceExceptions": 3,
+    "separateMs": 198482.51270300004,
+    "inlineMs": 128547.09237300011,
+    "savingFraction": 0.3523505389850038,
+    "parityPassed": true,
+    "gatePassed": true,
+    "noPaidCalls": true,
+    "productionQualified": false
+  },
+  "medianPairSavingFraction": 0.2581831527719678,
+  "inlineFasterPairs": 108,
+  "orderGroups": [
+    {
+      "first": "separate",
+      "pairs": 57,
+      "separateMs": 84672.92695900005,
+      "inlineMs": 65719.68983299998,
+      "savingFraction": 0.22384058053381717
+    },
+    {
+      "first": "inline",
+      "pairs": 56,
+      "separateMs": 113809.585744,
+      "inlineMs": 62827.40254000013,
+      "savingFraction": 0.44796036178075305
+    }
+  ],
+  "firstAttempt": {
+    "completed": false,
+    "reason": "bounded syntax-check command timeout",
+    "acceptedTimingResult": false,
+    "followup": "Per-control receipts and failure-stage checkpoints; timeouts unchanged."
+  },
+  "pins": {
+    "protocol": "f78d0ec30093cb73352977a8b41dbcb1270f61a55eaff2a462c23c64743ba9c4",
+    "result": "0605e1d3dc3fde2ce66fed53604d67de949225fabe2674ca465594056d6a97be",
+    "parent/protocol": "fee881e7e60bae97144907c19893f2b74de4bb61f90042506900382799270dac",
+    "parent/qualification": "68c70159f89b804b7fed7ea8e04bb8aa9c55cf8e9834b0c5d21e5ccb397719a0",
+    "parent/aggregate": "0472aacbe12982bd1c3daba8610fa9aa0679512b09ec867c40d08c35ad9e3582"
+  },
+  "privateHarnessCommit": "dfa4bf05307d9106f958ffa1aff00f8b0a1b2d29",
+  "controls": [
+    {
+      "taskId": "lukeed/mri@5437ea5cd9afcfcfe50c1c316aff990cac21231b",
+      "publicOnly": false,
+      "reference": true,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": true,
+        "assertions": 84,
+        "passedAssertions": 84,
+        "failedAssertions": 0,
+        "exitCode": 0,
+        "expectedPendingCount": null,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "lukeed/mri@5437ea5cd9afcfcfe50c1c316aff990cac21231b",
+      "publicOnly": true,
+      "reference": true,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": true,
+        "assertions": 83,
+        "passedAssertions": 83,
+        "failedAssertions": 0,
+        "exitCode": 0,
+        "expectedPendingCount": null,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "lukeed/mri@5437ea5cd9afcfcfe50c1c316aff990cac21231b",
+      "publicOnly": false,
+      "reference": false,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": false,
+        "assertions": 84,
+        "passedAssertions": 81,
+        "failedAssertions": 3,
+        "exitCode": 1,
+        "expectedPendingCount": null,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "lukeed/mri@5437ea5cd9afcfcfe50c1c316aff990cac21231b",
+      "publicOnly": true,
+      "reference": false,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": false,
+        "assertions": 83,
+        "passedAssertions": 80,
+        "failedAssertions": 3,
+        "exitCode": 1,
+        "expectedPendingCount": null,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "lukeed/mri@94f8c0941088716be3c86b850a40dedbe0a2e520",
+      "publicOnly": false,
+      "reference": true,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": true,
+        "assertions": 79,
+        "passedAssertions": 79,
+        "failedAssertions": 0,
+        "exitCode": 0,
+        "expectedPendingCount": null,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "lukeed/mri@94f8c0941088716be3c86b850a40dedbe0a2e520",
+      "publicOnly": true,
+      "reference": true,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": true,
+        "assertions": 78,
+        "passedAssertions": 78,
+        "failedAssertions": 0,
+        "exitCode": 0,
+        "expectedPendingCount": null,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "lukeed/mri@94f8c0941088716be3c86b850a40dedbe0a2e520",
+      "publicOnly": false,
+      "reference": false,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": false,
+        "assertions": 79,
+        "passedAssertions": 75,
+        "failedAssertions": 4,
+        "exitCode": 1,
+        "expectedPendingCount": null,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "lukeed/mri@94f8c0941088716be3c86b850a40dedbe0a2e520",
+      "publicOnly": true,
+      "reference": false,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": false,
+        "assertions": 78,
+        "passedAssertions": 74,
+        "failedAssertions": 4,
+        "exitCode": 1,
+        "expectedPendingCount": null,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "lukeed/mri@e0a95a8d4a11dbb61bba112b57604482cddb6706",
+      "publicOnly": false,
+      "reference": true,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": true,
+        "assertions": 60,
+        "passedAssertions": 60,
+        "failedAssertions": 0,
+        "exitCode": 0,
+        "expectedPendingCount": null,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "lukeed/mri@e0a95a8d4a11dbb61bba112b57604482cddb6706",
+      "publicOnly": true,
+      "reference": true,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": true,
+        "assertions": 59,
+        "passedAssertions": 59,
+        "failedAssertions": 0,
+        "exitCode": 0,
+        "expectedPendingCount": null,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "lukeed/mri@e0a95a8d4a11dbb61bba112b57604482cddb6706",
+      "publicOnly": false,
+      "reference": false,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": false,
+        "assertions": 60,
+        "passedAssertions": 58,
+        "failedAssertions": 2,
+        "exitCode": 1,
+        "expectedPendingCount": null,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "lukeed/mri@e0a95a8d4a11dbb61bba112b57604482cddb6706",
+      "publicOnly": true,
+      "reference": false,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": false,
+        "assertions": 59,
+        "passedAssertions": 57,
+        "failedAssertions": 2,
+        "exitCode": 1,
+        "expectedPendingCount": null,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "lukeed/mri@e3f239d423fb27850e1249f31756eb25bfa40157",
+      "publicOnly": false,
+      "reference": true,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": true,
+        "assertions": 49,
+        "passedAssertions": 49,
+        "failedAssertions": 0,
+        "exitCode": 0,
+        "expectedPendingCount": null,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "lukeed/mri@e3f239d423fb27850e1249f31756eb25bfa40157",
+      "publicOnly": true,
+      "reference": true,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": true,
+        "assertions": 48,
+        "passedAssertions": 48,
+        "failedAssertions": 0,
+        "exitCode": 0,
+        "expectedPendingCount": null,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "lukeed/mri@e3f239d423fb27850e1249f31756eb25bfa40157",
+      "publicOnly": false,
+      "reference": false,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": false,
+        "assertions": 49,
+        "passedAssertions": 48,
+        "failedAssertions": 1,
+        "exitCode": 1,
+        "expectedPendingCount": null,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "lukeed/mri@e3f239d423fb27850e1249f31756eb25bfa40157",
+      "publicOnly": true,
+      "reference": false,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": false,
+        "assertions": 48,
+        "passedAssertions": 47,
+        "failedAssertions": 1,
+        "exitCode": 1,
+        "expectedPendingCount": null,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "lukeed/mri@be937744240f3a3e4a5fd2ab9003a7954e9789f7",
+      "publicOnly": false,
+      "reference": true,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": true,
+        "assertions": 46,
+        "passedAssertions": 46,
+        "failedAssertions": 0,
+        "exitCode": 0,
+        "expectedPendingCount": null,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "lukeed/mri@be937744240f3a3e4a5fd2ab9003a7954e9789f7",
+      "publicOnly": true,
+      "reference": true,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": true,
+        "assertions": 45,
+        "passedAssertions": 45,
+        "failedAssertions": 0,
+        "exitCode": 0,
+        "expectedPendingCount": null,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "lukeed/mri@be937744240f3a3e4a5fd2ab9003a7954e9789f7",
+      "publicOnly": false,
+      "reference": false,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": false,
+        "assertions": 46,
+        "passedAssertions": 41,
+        "failedAssertions": 5,
+        "exitCode": 1,
+        "expectedPendingCount": null,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "lukeed/mri@be937744240f3a3e4a5fd2ab9003a7954e9789f7",
+      "publicOnly": true,
+      "reference": false,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": false,
+        "assertions": 45,
+        "passedAssertions": 40,
+        "failedAssertions": 5,
+        "exitCode": 1,
+        "expectedPendingCount": null,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "alexei/sprintf.js@5ef67b8066bc82349c84559cae130eebad02708e",
+      "publicOnly": false,
+      "reference": true,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": true,
+        "assertions": 3,
+        "passedAssertions": 3,
+        "failedAssertions": 0,
+        "exitCode": 0,
+        "expectedPendingCount": 0,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "alexei/sprintf.js@5ef67b8066bc82349c84559cae130eebad02708e",
+      "publicOnly": true,
+      "reference": true,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": true,
+        "assertions": 2,
+        "passedAssertions": 2,
+        "failedAssertions": 0,
+        "exitCode": 0,
+        "expectedPendingCount": 0,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "alexei/sprintf.js@5ef67b8066bc82349c84559cae130eebad02708e",
+      "publicOnly": false,
+      "reference": false,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": false,
+        "assertions": 3,
+        "passedAssertions": 2,
+        "failedAssertions": 1,
+        "exitCode": 1,
+        "expectedPendingCount": 0,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "alexei/sprintf.js@5ef67b8066bc82349c84559cae130eebad02708e",
+      "publicOnly": true,
+      "reference": false,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": false,
+        "assertions": 2,
+        "passedAssertions": 1,
+        "failedAssertions": 1,
+        "exitCode": 1,
+        "expectedPendingCount": 0,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "alexei/sprintf.js@087d8ad332cc549f5b671f08b03884549bd9cc9a",
+      "publicOnly": false,
+      "reference": true,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": true,
+        "assertions": 3,
+        "passedAssertions": 3,
+        "failedAssertions": 0,
+        "exitCode": 0,
+        "expectedPendingCount": 0,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "alexei/sprintf.js@087d8ad332cc549f5b671f08b03884549bd9cc9a",
+      "publicOnly": true,
+      "reference": true,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": true,
+        "assertions": 2,
+        "passedAssertions": 2,
+        "failedAssertions": 0,
+        "exitCode": 0,
+        "expectedPendingCount": 0,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "alexei/sprintf.js@087d8ad332cc549f5b671f08b03884549bd9cc9a",
+      "publicOnly": false,
+      "reference": false,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": false,
+        "assertions": 3,
+        "passedAssertions": 2,
+        "failedAssertions": 1,
+        "exitCode": 1,
+        "expectedPendingCount": 0,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "alexei/sprintf.js@087d8ad332cc549f5b671f08b03884549bd9cc9a",
+      "publicOnly": true,
+      "reference": false,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": false,
+        "assertions": 2,
+        "passedAssertions": 1,
+        "failedAssertions": 1,
+        "exitCode": 1,
+        "expectedPendingCount": 0,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "juliangruber/balanced-match@a508f2cb510d0848684caba628355852384d85be",
+      "publicOnly": false,
+      "reference": true,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": true,
+        "assertions": 19,
+        "passedAssertions": 19,
+        "failedAssertions": 0,
+        "exitCode": 0,
+        "expectedPendingCount": null,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "juliangruber/balanced-match@a508f2cb510d0848684caba628355852384d85be",
+      "publicOnly": true,
+      "reference": true,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": true,
+        "assertions": 18,
+        "passedAssertions": 18,
+        "failedAssertions": 0,
+        "exitCode": 0,
+        "expectedPendingCount": null,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "juliangruber/balanced-match@a508f2cb510d0848684caba628355852384d85be",
+      "publicOnly": false,
+      "reference": false,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": false,
+        "assertions": 19,
+        "passedAssertions": 18,
+        "failedAssertions": 1,
+        "exitCode": 1,
+        "expectedPendingCount": null,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "juliangruber/balanced-match@a508f2cb510d0848684caba628355852384d85be",
+      "publicOnly": true,
+      "reference": false,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": false,
+        "assertions": 18,
+        "passedAssertions": 17,
+        "failedAssertions": 1,
+        "exitCode": 1,
+        "expectedPendingCount": null,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "juliangruber/balanced-match@81722b1a5e3dc1672ea9df0a19dfdcec74dc6afb",
+      "publicOnly": false,
+      "reference": true,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": true,
+        "assertions": 12,
+        "passedAssertions": 12,
+        "failedAssertions": 0,
+        "exitCode": 0,
+        "expectedPendingCount": null,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "juliangruber/balanced-match@81722b1a5e3dc1672ea9df0a19dfdcec74dc6afb",
+      "publicOnly": true,
+      "reference": true,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": true,
+        "assertions": 11,
+        "passedAssertions": 11,
+        "failedAssertions": 0,
+        "exitCode": 0,
+        "expectedPendingCount": null,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "juliangruber/balanced-match@81722b1a5e3dc1672ea9df0a19dfdcec74dc6afb",
+      "publicOnly": false,
+      "reference": false,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": false,
+        "assertions": 12,
+        "passedAssertions": 11,
+        "failedAssertions": 1,
+        "exitCode": 1,
+        "expectedPendingCount": null,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "juliangruber/balanced-match@81722b1a5e3dc1672ea9df0a19dfdcec74dc6afb",
+      "publicOnly": true,
+      "reference": false,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": false,
+        "assertions": 11,
+        "passedAssertions": 10,
+        "failedAssertions": 1,
+        "exitCode": 1,
+        "expectedPendingCount": null,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "juliangruber/balanced-match@0524c263371a9fab58accd1596fa711892e6ef71",
+      "publicOnly": false,
+      "reference": true,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": true,
+        "assertions": 11,
+        "passedAssertions": 11,
+        "failedAssertions": 0,
+        "exitCode": 0,
+        "expectedPendingCount": null,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "juliangruber/balanced-match@0524c263371a9fab58accd1596fa711892e6ef71",
+      "publicOnly": true,
+      "reference": true,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": true,
+        "assertions": 10,
+        "passedAssertions": 10,
+        "failedAssertions": 0,
+        "exitCode": 0,
+        "expectedPendingCount": null,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "juliangruber/balanced-match@0524c263371a9fab58accd1596fa711892e6ef71",
+      "publicOnly": false,
+      "reference": false,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": false,
+        "assertions": 11,
+        "passedAssertions": 10,
+        "failedAssertions": 1,
+        "exitCode": 1,
+        "expectedPendingCount": null,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "juliangruber/balanced-match@0524c263371a9fab58accd1596fa711892e6ef71",
+      "publicOnly": true,
+      "reference": false,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": false,
+        "assertions": 10,
+        "passedAssertions": 9,
+        "failedAssertions": 1,
+        "exitCode": 1,
+        "expectedPendingCount": null,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "juliangruber/balanced-match@594428c86d25e5f74547d4d574a0303273a9d60b",
+      "publicOnly": false,
+      "reference": true,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": true,
+        "assertions": 9,
+        "passedAssertions": 9,
+        "failedAssertions": 0,
+        "exitCode": 0,
+        "expectedPendingCount": null,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "juliangruber/balanced-match@594428c86d25e5f74547d4d574a0303273a9d60b",
+      "publicOnly": true,
+      "reference": true,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": true,
+        "assertions": 8,
+        "passedAssertions": 8,
+        "failedAssertions": 0,
+        "exitCode": 0,
+        "expectedPendingCount": null,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "juliangruber/balanced-match@594428c86d25e5f74547d4d574a0303273a9d60b",
+      "publicOnly": false,
+      "reference": false,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": false,
+        "assertions": 9,
+        "passedAssertions": 8,
+        "failedAssertions": 1,
+        "exitCode": 1,
+        "expectedPendingCount": null,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "juliangruber/balanced-match@594428c86d25e5f74547d4d574a0303273a9d60b",
+      "publicOnly": true,
+      "reference": false,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": false,
+        "assertions": 8,
+        "passedAssertions": 7,
+        "failedAssertions": 1,
+        "exitCode": 1,
+        "expectedPendingCount": null,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "juliangruber/balanced-match@c67679cc5470deb8af372bada118af9e84eed7ad",
+      "publicOnly": false,
+      "reference": true,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": true,
+        "assertions": 8,
+        "passedAssertions": 8,
+        "failedAssertions": 0,
+        "exitCode": 0,
+        "expectedPendingCount": null,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "juliangruber/balanced-match@c67679cc5470deb8af372bada118af9e84eed7ad",
+      "publicOnly": true,
+      "reference": true,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": true,
+        "assertions": 7,
+        "passedAssertions": 7,
+        "failedAssertions": 0,
+        "exitCode": 0,
+        "expectedPendingCount": null,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "juliangruber/balanced-match@c67679cc5470deb8af372bada118af9e84eed7ad",
+      "publicOnly": false,
+      "reference": false,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": false,
+        "assertions": 8,
+        "passedAssertions": 6,
+        "failedAssertions": 2,
+        "exitCode": 1,
+        "expectedPendingCount": null,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "juliangruber/balanced-match@c67679cc5470deb8af372bada118af9e84eed7ad",
+      "publicOnly": true,
+      "reference": false,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": false,
+        "assertions": 7,
+        "passedAssertions": 5,
+        "failedAssertions": 2,
+        "exitCode": 1,
+        "expectedPendingCount": null,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "juliangruber/balanced-match@13509f74307761e5db684b324de33e4a02360afe",
+      "publicOnly": false,
+      "reference": true,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": true,
+        "assertions": 4,
+        "passedAssertions": 4,
+        "failedAssertions": 0,
+        "exitCode": 0,
+        "expectedPendingCount": null,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "juliangruber/balanced-match@13509f74307761e5db684b324de33e4a02360afe",
+      "publicOnly": true,
+      "reference": true,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": true,
+        "assertions": 3,
+        "passedAssertions": 3,
+        "failedAssertions": 0,
+        "exitCode": 0,
+        "expectedPendingCount": null,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "juliangruber/balanced-match@13509f74307761e5db684b324de33e4a02360afe",
+      "publicOnly": false,
+      "reference": false,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": false,
+        "assertions": 4,
+        "passedAssertions": 3,
+        "failedAssertions": 1,
+        "exitCode": 1,
+        "expectedPendingCount": null,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "juliangruber/balanced-match@13509f74307761e5db684b324de33e4a02360afe",
+      "publicOnly": true,
+      "reference": false,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": false,
+        "assertions": 3,
+        "passedAssertions": 2,
+        "failedAssertions": 1,
+        "exitCode": 1,
+        "expectedPendingCount": null,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "inspect-js/object-inspect@512a0414e9b2453a62c08c39c76e2f722ce5a2bc",
+      "publicOnly": false,
+      "reference": true,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": true,
+        "assertions": 21,
+        "passedAssertions": 21,
+        "failedAssertions": 0,
+        "exitCode": 0,
+        "expectedPendingCount": null,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "inspect-js/object-inspect@512a0414e9b2453a62c08c39c76e2f722ce5a2bc",
+      "publicOnly": true,
+      "reference": true,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": true,
+        "assertions": 20,
+        "passedAssertions": 20,
+        "failedAssertions": 0,
+        "exitCode": 0,
+        "expectedPendingCount": null,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "inspect-js/object-inspect@512a0414e9b2453a62c08c39c76e2f722ce5a2bc",
+      "publicOnly": false,
+      "reference": false,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": false,
+        "assertions": 21,
+        "passedAssertions": 20,
+        "failedAssertions": 1,
+        "exitCode": 1,
+        "expectedPendingCount": null,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "inspect-js/object-inspect@512a0414e9b2453a62c08c39c76e2f722ce5a2bc",
+      "publicOnly": true,
+      "reference": false,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": false,
+        "assertions": 20,
+        "passedAssertions": 19,
+        "failedAssertions": 1,
+        "exitCode": 1,
+        "expectedPendingCount": null,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "pillarjs/encodeurl@a82c78dfc275e14c0cfe711933d62a42e5c6117f",
+      "publicOnly": false,
+      "reference": true,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": true,
+        "assertions": 16,
+        "passedAssertions": 16,
+        "failedAssertions": 0,
+        "exitCode": 0,
+        "expectedPendingCount": 0,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "pillarjs/encodeurl@a82c78dfc275e14c0cfe711933d62a42e5c6117f",
+      "publicOnly": true,
+      "reference": true,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": true,
+        "assertions": 15,
+        "passedAssertions": 15,
+        "failedAssertions": 0,
+        "exitCode": 0,
+        "expectedPendingCount": 0,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "pillarjs/encodeurl@a82c78dfc275e14c0cfe711933d62a42e5c6117f",
+      "publicOnly": false,
+      "reference": false,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": false,
+        "assertions": 16,
+        "passedAssertions": 15,
+        "failedAssertions": 1,
+        "exitCode": 1,
+        "expectedPendingCount": 0,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "pillarjs/encodeurl@a82c78dfc275e14c0cfe711933d62a42e5c6117f",
+      "publicOnly": true,
+      "reference": false,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": false,
+        "assertions": 15,
+        "passedAssertions": 14,
+        "failedAssertions": 1,
+        "exitCode": 1,
+        "expectedPendingCount": 0,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "pillarjs/encodeurl@38684843403bdfecf073ae1a33c617502d3e048d",
+      "publicOnly": false,
+      "reference": true,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": true,
+        "assertions": 16,
+        "passedAssertions": 16,
+        "failedAssertions": 0,
+        "exitCode": 0,
+        "expectedPendingCount": 0,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "pillarjs/encodeurl@38684843403bdfecf073ae1a33c617502d3e048d",
+      "publicOnly": true,
+      "reference": true,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": true,
+        "assertions": 15,
+        "passedAssertions": 15,
+        "failedAssertions": 0,
+        "exitCode": 0,
+        "expectedPendingCount": 0,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "pillarjs/encodeurl@38684843403bdfecf073ae1a33c617502d3e048d",
+      "publicOnly": false,
+      "reference": false,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": false,
+        "assertions": 16,
+        "passedAssertions": 14,
+        "failedAssertions": 2,
+        "exitCode": 1,
+        "expectedPendingCount": 0,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "pillarjs/encodeurl@38684843403bdfecf073ae1a33c617502d3e048d",
+      "publicOnly": true,
+      "reference": false,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": false,
+        "assertions": 15,
+        "passedAssertions": 13,
+        "failedAssertions": 2,
+        "exitCode": 1,
+        "expectedPendingCount": 0,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "indutny/bn.js@dc3429f0868bed70f781c176959328bafbaf79d9",
+      "publicOnly": false,
+      "reference": true,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": true,
+        "assertions": 21,
+        "passedAssertions": 21,
+        "failedAssertions": 0,
+        "exitCode": 0,
+        "expectedPendingCount": 0,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "indutny/bn.js@dc3429f0868bed70f781c176959328bafbaf79d9",
+      "publicOnly": true,
+      "reference": true,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": true,
+        "assertions": 20,
+        "passedAssertions": 20,
+        "failedAssertions": 0,
+        "exitCode": 0,
+        "expectedPendingCount": 0,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "indutny/bn.js@dc3429f0868bed70f781c176959328bafbaf79d9",
+      "publicOnly": false,
+      "reference": false,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": false,
+        "assertions": 21,
+        "passedAssertions": 20,
+        "failedAssertions": 1,
+        "exitCode": 1,
+        "expectedPendingCount": 0,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "indutny/bn.js@dc3429f0868bed70f781c176959328bafbaf79d9",
+      "publicOnly": true,
+      "reference": false,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": false,
+        "assertions": 20,
+        "passedAssertions": 19,
+        "failedAssertions": 1,
+        "exitCode": 1,
+        "expectedPendingCount": 0,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "visionmedia/bytes.js@581b2b5b96d10fe75bda7ae03ee6afab64b6abcb",
+      "publicOnly": false,
+      "reference": true,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": true,
+        "assertions": 30,
+        "passedAssertions": 30,
+        "failedAssertions": 0,
+        "exitCode": 0,
+        "expectedPendingCount": 0,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "visionmedia/bytes.js@581b2b5b96d10fe75bda7ae03ee6afab64b6abcb",
+      "publicOnly": true,
+      "reference": true,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": true,
+        "assertions": 29,
+        "passedAssertions": 29,
+        "failedAssertions": 0,
+        "exitCode": 0,
+        "expectedPendingCount": 0,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "visionmedia/bytes.js@581b2b5b96d10fe75bda7ae03ee6afab64b6abcb",
+      "publicOnly": false,
+      "reference": false,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": false,
+        "assertions": 30,
+        "passedAssertions": 28,
+        "failedAssertions": 2,
+        "exitCode": 1,
+        "expectedPendingCount": 0,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "visionmedia/bytes.js@581b2b5b96d10fe75bda7ae03ee6afab64b6abcb",
+      "publicOnly": true,
+      "reference": false,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": false,
+        "assertions": 29,
+        "passedAssertions": 27,
+        "failedAssertions": 2,
+        "exitCode": 1,
+        "expectedPendingCount": 0,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "visionmedia/bytes.js@db70acb42f59ef8b1407d9efeac1ee3b4394e3ef",
+      "publicOnly": false,
+      "reference": true,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": true,
+        "assertions": 30,
+        "passedAssertions": 30,
+        "failedAssertions": 0,
+        "exitCode": 0,
+        "expectedPendingCount": 0,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "visionmedia/bytes.js@db70acb42f59ef8b1407d9efeac1ee3b4394e3ef",
+      "publicOnly": true,
+      "reference": true,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": true,
+        "assertions": 29,
+        "passedAssertions": 29,
+        "failedAssertions": 0,
+        "exitCode": 0,
+        "expectedPendingCount": 0,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "visionmedia/bytes.js@db70acb42f59ef8b1407d9efeac1ee3b4394e3ef",
+      "publicOnly": false,
+      "reference": false,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": false,
+        "assertions": 30,
+        "passedAssertions": 29,
+        "failedAssertions": 1,
+        "exitCode": 1,
+        "expectedPendingCount": 0,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "visionmedia/bytes.js@db70acb42f59ef8b1407d9efeac1ee3b4394e3ef",
+      "publicOnly": true,
+      "reference": false,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": false,
+        "assertions": 29,
+        "passedAssertions": 28,
+        "failedAssertions": 1,
+        "exitCode": 1,
+        "expectedPendingCount": 0,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "jshttp/fresh@ee7367318cf86a77e8259c63ee014ff0f8853437",
+      "publicOnly": false,
+      "reference": true,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": true,
+        "assertions": 24,
+        "passedAssertions": 24,
+        "failedAssertions": 0,
+        "exitCode": 0,
+        "expectedPendingCount": null,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "jshttp/fresh@ee7367318cf86a77e8259c63ee014ff0f8853437",
+      "publicOnly": true,
+      "reference": true,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": true,
+        "assertions": 23,
+        "passedAssertions": 23,
+        "failedAssertions": 0,
+        "exitCode": 0,
+        "expectedPendingCount": null,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "jshttp/fresh@ee7367318cf86a77e8259c63ee014ff0f8853437",
+      "publicOnly": false,
+      "reference": false,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": false,
+        "assertions": 24,
+        "passedAssertions": 23,
+        "failedAssertions": 1,
+        "exitCode": 1,
+        "expectedPendingCount": null,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "jshttp/fresh@ee7367318cf86a77e8259c63ee014ff0f8853437",
+      "publicOnly": true,
+      "reference": false,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": false,
+        "assertions": 23,
+        "passedAssertions": 22,
+        "failedAssertions": 1,
+        "exitCode": 1,
+        "expectedPendingCount": null,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "jshttp/forwarded@63a16a6e3f0f587dbc5f9eb5a584b19524af3c11",
+      "publicOnly": false,
+      "reference": true,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": true,
+        "assertions": 9,
+        "passedAssertions": 9,
+        "failedAssertions": 0,
+        "exitCode": 0,
+        "expectedPendingCount": null,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "jshttp/forwarded@63a16a6e3f0f587dbc5f9eb5a584b19524af3c11",
+      "publicOnly": true,
+      "reference": true,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": true,
+        "assertions": 8,
+        "passedAssertions": 8,
+        "failedAssertions": 0,
+        "exitCode": 0,
+        "expectedPendingCount": null,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "jshttp/forwarded@63a16a6e3f0f587dbc5f9eb5a584b19524af3c11",
+      "publicOnly": false,
+      "reference": false,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": false,
+        "assertions": 9,
+        "passedAssertions": 2,
+        "failedAssertions": 7,
+        "exitCode": 1,
+        "expectedPendingCount": null,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "jshttp/forwarded@63a16a6e3f0f587dbc5f9eb5a584b19524af3c11",
+      "publicOnly": true,
+      "reference": false,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": false,
+        "assertions": 8,
+        "passedAssertions": 1,
+        "failedAssertions": 7,
+        "exitCode": 1,
+        "expectedPendingCount": null,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "jshttp/forwarded@0c489a12de97f110f8f3775dba1d4af2eadb9f9c",
+      "publicOnly": false,
+      "reference": true,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": true,
+        "assertions": 5,
+        "passedAssertions": 5,
+        "failedAssertions": 0,
+        "exitCode": 0,
+        "expectedPendingCount": null,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "jshttp/forwarded@0c489a12de97f110f8f3775dba1d4af2eadb9f9c",
+      "publicOnly": true,
+      "reference": true,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": true,
+        "assertions": 4,
+        "passedAssertions": 4,
+        "failedAssertions": 0,
+        "exitCode": 0,
+        "expectedPendingCount": null,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "jshttp/forwarded@0c489a12de97f110f8f3775dba1d4af2eadb9f9c",
+      "publicOnly": false,
+      "reference": false,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": false,
+        "assertions": 5,
+        "passedAssertions": 4,
+        "failedAssertions": 1,
+        "exitCode": 1,
+        "expectedPendingCount": null,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "jshttp/forwarded@0c489a12de97f110f8f3775dba1d4af2eadb9f9c",
+      "publicOnly": true,
+      "reference": false,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": false,
+        "assertions": 4,
+        "passedAssertions": 3,
+        "failedAssertions": 1,
+        "exitCode": 1,
+        "expectedPendingCount": null,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "epoberezkin/fast-deep-equal@787ba533350fd0620e14845b35f013253cc48e44",
+      "publicOnly": false,
+      "reference": true,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": true,
+        "assertions": 53,
+        "passedAssertions": 53,
+        "failedAssertions": 0,
+        "exitCode": 0,
+        "expectedPendingCount": 0,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "epoberezkin/fast-deep-equal@787ba533350fd0620e14845b35f013253cc48e44",
+      "publicOnly": true,
+      "reference": true,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": true,
+        "assertions": 52,
+        "passedAssertions": 52,
+        "failedAssertions": 0,
+        "exitCode": 0,
+        "expectedPendingCount": 0,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "epoberezkin/fast-deep-equal@787ba533350fd0620e14845b35f013253cc48e44",
+      "publicOnly": false,
+      "reference": false,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": false,
+        "assertions": 53,
+        "passedAssertions": 52,
+        "failedAssertions": 1,
+        "exitCode": 1,
+        "expectedPendingCount": 0,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "epoberezkin/fast-deep-equal@787ba533350fd0620e14845b35f013253cc48e44",
+      "publicOnly": true,
+      "reference": false,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": false,
+        "assertions": 52,
+        "passedAssertions": 51,
+        "failedAssertions": 1,
+        "exitCode": 1,
+        "expectedPendingCount": 0,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "jshttp/range-parser@f4bf1736f28a3e574430408c18779cf7fbaf3770",
+      "publicOnly": false,
+      "reference": true,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": true,
+        "assertions": 36,
+        "passedAssertions": 36,
+        "failedAssertions": 0,
+        "exitCode": 0,
+        "expectedPendingCount": null,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "jshttp/range-parser@f4bf1736f28a3e574430408c18779cf7fbaf3770",
+      "publicOnly": true,
+      "reference": true,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": true,
+        "assertions": 35,
+        "passedAssertions": 35,
+        "failedAssertions": 0,
+        "exitCode": 0,
+        "expectedPendingCount": null,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "jshttp/range-parser@f4bf1736f28a3e574430408c18779cf7fbaf3770",
+      "publicOnly": false,
+      "reference": false,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": false,
+        "assertions": 36,
+        "passedAssertions": 35,
+        "failedAssertions": 1,
+        "exitCode": 1,
+        "expectedPendingCount": null,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "jshttp/range-parser@f4bf1736f28a3e574430408c18779cf7fbaf3770",
+      "publicOnly": true,
+      "reference": false,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": false,
+        "assertions": 35,
+        "passedAssertions": 34,
+        "failedAssertions": 1,
+        "exitCode": 1,
+        "expectedPendingCount": null,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "jshttp/range-parser@b49e00f6d3c51f3a417fe8da5ed63c0af7621450",
+      "publicOnly": false,
+      "reference": true,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": true,
+        "assertions": 34,
+        "passedAssertions": 34,
+        "failedAssertions": 0,
+        "exitCode": 0,
+        "expectedPendingCount": null,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "jshttp/range-parser@b49e00f6d3c51f3a417fe8da5ed63c0af7621450",
+      "publicOnly": true,
+      "reference": true,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": true,
+        "assertions": 33,
+        "passedAssertions": 33,
+        "failedAssertions": 0,
+        "exitCode": 0,
+        "expectedPendingCount": null,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "jshttp/range-parser@b49e00f6d3c51f3a417fe8da5ed63c0af7621450",
+      "publicOnly": false,
+      "reference": false,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": false,
+        "assertions": 34,
+        "passedAssertions": 29,
+        "failedAssertions": 5,
+        "exitCode": 1,
+        "expectedPendingCount": null,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "jshttp/range-parser@b49e00f6d3c51f3a417fe8da5ed63c0af7621450",
+      "publicOnly": true,
+      "reference": false,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": false,
+        "assertions": 33,
+        "passedAssertions": 28,
+        "failedAssertions": 5,
+        "exitCode": 1,
+        "expectedPendingCount": null,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "jshttp/range-parser@eba9c7a9cb0fa60d299b392d459fa56d6a21ce80",
+      "publicOnly": false,
+      "reference": true,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": true,
+        "assertions": 25,
+        "passedAssertions": 25,
+        "failedAssertions": 0,
+        "exitCode": 0,
+        "expectedPendingCount": null,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "jshttp/range-parser@eba9c7a9cb0fa60d299b392d459fa56d6a21ce80",
+      "publicOnly": true,
+      "reference": true,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": true,
+        "assertions": 24,
+        "passedAssertions": 24,
+        "failedAssertions": 0,
+        "exitCode": 0,
+        "expectedPendingCount": null,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "jshttp/range-parser@eba9c7a9cb0fa60d299b392d459fa56d6a21ce80",
+      "publicOnly": false,
+      "reference": false,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": false,
+        "assertions": 25,
+        "passedAssertions": 20,
+        "failedAssertions": 5,
+        "exitCode": 1,
+        "expectedPendingCount": null,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "jshttp/range-parser@eba9c7a9cb0fa60d299b392d459fa56d6a21ce80",
+      "publicOnly": true,
+      "reference": false,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": false,
+        "assertions": 24,
+        "passedAssertions": 19,
+        "failedAssertions": 5,
+        "exitCode": 1,
+        "expectedPendingCount": null,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "jshttp/range-parser@269cb4eafa9101a89fbb52d5b6d7af637ad8b684",
+      "publicOnly": false,
+      "reference": true,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": true,
+        "assertions": 18,
+        "passedAssertions": 18,
+        "failedAssertions": 0,
+        "exitCode": 0,
+        "expectedPendingCount": null,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "jshttp/range-parser@269cb4eafa9101a89fbb52d5b6d7af637ad8b684",
+      "publicOnly": true,
+      "reference": true,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": true,
+        "assertions": 17,
+        "passedAssertions": 17,
+        "failedAssertions": 0,
+        "exitCode": 0,
+        "expectedPendingCount": null,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "jshttp/range-parser@269cb4eafa9101a89fbb52d5b6d7af637ad8b684",
+      "publicOnly": false,
+      "reference": false,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": false,
+        "assertions": 18,
+        "passedAssertions": 16,
+        "failedAssertions": 2,
+        "exitCode": 1,
+        "expectedPendingCount": null,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "jshttp/range-parser@269cb4eafa9101a89fbb52d5b6d7af637ad8b684",
+      "publicOnly": true,
+      "reference": false,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": false,
+        "assertions": 17,
+        "passedAssertions": 15,
+        "failedAssertions": 2,
+        "exitCode": 1,
+        "expectedPendingCount": null,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "content-type-3bd7cfe2bf1e",
+      "publicOnly": false,
+      "reference": true,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": true,
+        "assertions": 96,
+        "passedAssertions": 96,
+        "failedAssertions": 0,
+        "exitCode": 0,
+        "expectedPendingCount": null,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "content-type-3bd7cfe2bf1e",
+      "publicOnly": true,
+      "reference": true,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": true,
+        "assertions": 48,
+        "passedAssertions": 48,
+        "failedAssertions": 0,
+        "exitCode": 0,
+        "expectedPendingCount": null,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "content-type-3bd7cfe2bf1e",
+      "publicOnly": false,
+      "reference": false,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": false,
+        "assertions": 96,
+        "passedAssertions": 58,
+        "failedAssertions": 38,
+        "exitCode": 1,
+        "expectedPendingCount": null,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "content-type-3bd7cfe2bf1e",
+      "publicOnly": true,
+      "reference": false,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": false,
+        "assertions": 48,
+        "passedAssertions": 29,
+        "failedAssertions": 19,
+        "exitCode": 1,
+        "expectedPendingCount": null,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "pino-error-a8f47a7dbf5e",
+      "publicOnly": false,
+      "reference": true,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": true,
+        "assertions": 20,
+        "passedAssertions": 20,
+        "failedAssertions": 0,
+        "exitCode": 0,
+        "expectedPendingCount": null,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "pino-error-a8f47a7dbf5e",
+      "publicOnly": true,
+      "reference": true,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": true,
+        "assertions": 19,
+        "passedAssertions": 19,
+        "failedAssertions": 0,
+        "exitCode": 0,
+        "expectedPendingCount": null,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "pino-error-a8f47a7dbf5e",
+      "publicOnly": false,
+      "reference": false,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": false,
+        "assertions": 20,
+        "passedAssertions": 19,
+        "failedAssertions": 1,
+        "exitCode": 1,
+        "expectedPendingCount": null,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "pino-error-a8f47a7dbf5e",
+      "publicOnly": true,
+      "reference": false,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": false,
+        "assertions": 19,
+        "passedAssertions": 18,
+        "failedAssertions": 1,
+        "exitCode": 1,
+        "expectedPendingCount": null,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "process-warning-11c73b622aa2",
+      "publicOnly": false,
+      "reference": true,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": true,
+        "assertions": 6,
+        "passedAssertions": 6,
+        "failedAssertions": 0,
+        "exitCode": 0,
+        "expectedPendingCount": null,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "process-warning-11c73b622aa2",
+      "publicOnly": true,
+      "reference": true,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": true,
+        "assertions": 5,
+        "passedAssertions": 5,
+        "failedAssertions": 0,
+        "exitCode": 0,
+        "expectedPendingCount": null,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "process-warning-11c73b622aa2",
+      "publicOnly": false,
+      "reference": false,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": false,
+        "assertions": 6,
+        "passedAssertions": 0,
+        "failedAssertions": 6,
+        "exitCode": 1,
+        "expectedPendingCount": null,
+        "problems": [],
+        "candidateFailure": null
+      }
+    },
+    {
+      "taskId": "process-warning-11c73b622aa2",
+      "publicOnly": true,
+      "reference": false,
+      "matched": true,
+      "result": {
+        "valid": true,
+        "passed": false,
+        "assertions": 5,
+        "passedAssertions": 0,
+        "failedAssertions": 5,
+        "exitCode": 1,
+        "expectedPendingCount": null,
+        "problems": [],
+        "candidateFailure": null
+      }
+    }
+  ],
+  "rows": [
+    {
+      "id": "lukeed/mri@be937744240f3a3e4a5fd2ab9003a7954e9789f7/cascade/0",
+      "taskId": "lukeed/mri@be937744240f3a3e4a5fd2ab9003a7954e9789f7",
+      "order": [
+        "separate",
+        "inline"
+      ],
+      "artifactAvailable": true,
+      "separate": {
+        "wallMs": 1698.1420409999992,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 45,
+          "passedAssertions": 45,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "inline": {
+        "wallMs": 1259.710374999995,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 45,
+          "passedAssertions": 45,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "lukeed/mri@be937744240f3a3e4a5fd2ab9003a7954e9789f7/strong/0",
+      "taskId": "lukeed/mri@be937744240f3a3e4a5fd2ab9003a7954e9789f7",
+      "order": [
+        "inline",
+        "separate"
+      ],
+      "artifactAvailable": true,
+      "inline": {
+        "wallMs": 1134.5881660000014,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 45,
+          "passedAssertions": 45,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "separate": {
+        "wallMs": 1464.3069169999944,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 45,
+          "passedAssertions": 45,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "lukeed/mri@be937744240f3a3e4a5fd2ab9003a7954e9789f7/baseline/0",
+      "taskId": "lukeed/mri@be937744240f3a3e4a5fd2ab9003a7954e9789f7",
+      "order": [
+        "separate",
+        "inline"
+      ],
+      "artifactAvailable": true,
+      "separate": {
+        "wallMs": 1565.9218330000003,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 45,
+          "passedAssertions": 45,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "inline": {
+        "wallMs": 1886.0479589999886,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 45,
+          "passedAssertions": 45,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "alexei/sprintf.js@087d8ad332cc549f5b671f08b03884549bd9cc9a/cascade/0",
+      "taskId": "alexei/sprintf.js@087d8ad332cc549f5b671f08b03884549bd9cc9a",
+      "order": [
+        "inline",
+        "separate"
+      ],
+      "artifactAvailable": true,
+      "inline": {
+        "wallMs": 1361.2633330000099,
+        "result": {
+          "valid": true,
+          "passed": false,
+          "assertions": 2,
+          "passedAssertions": 1,
+          "failedAssertions": 1,
+          "exitCode": 1,
+          "expectedPendingCount": 0,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "separate": {
+        "wallMs": 1835.5089580000204,
+        "result": {
+          "valid": true,
+          "passed": false,
+          "assertions": 2,
+          "passedAssertions": 1,
+          "failedAssertions": 1,
+          "exitCode": 1,
+          "expectedPendingCount": 0,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "alexei/sprintf.js@087d8ad332cc549f5b671f08b03884549bd9cc9a/cascade/1",
+      "taskId": "alexei/sprintf.js@087d8ad332cc549f5b671f08b03884549bd9cc9a",
+      "order": [
+        "separate",
+        "inline"
+      ],
+      "artifactAvailable": true,
+      "separate": {
+        "wallMs": 1596.6062499999825,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 2,
+          "passedAssertions": 2,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": 0,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "inline": {
+        "wallMs": 1160.0990000000165,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 2,
+          "passedAssertions": 2,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": 0,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "alexei/sprintf.js@087d8ad332cc549f5b671f08b03884549bd9cc9a/strong/0",
+      "taskId": "alexei/sprintf.js@087d8ad332cc549f5b671f08b03884549bd9cc9a",
+      "order": [
+        "inline",
+        "separate"
+      ],
+      "artifactAvailable": true,
+      "inline": {
+        "wallMs": 1147.896207999991,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 2,
+          "passedAssertions": 2,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": 0,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "separate": {
+        "wallMs": 1276.5517079999845,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 2,
+          "passedAssertions": 2,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": 0,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "alexei/sprintf.js@087d8ad332cc549f5b671f08b03884549bd9cc9a/baseline/0",
+      "taskId": "alexei/sprintf.js@087d8ad332cc549f5b671f08b03884549bd9cc9a",
+      "order": [
+        "separate",
+        "inline"
+      ],
+      "artifactAvailable": true,
+      "separate": {
+        "wallMs": 1297.291750000004,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 2,
+          "passedAssertions": 2,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": 0,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "inline": {
+        "wallMs": 900.9601669999829,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 2,
+          "passedAssertions": 2,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": 0,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "juliangruber/balanced-match@594428c86d25e5f74547d4d574a0303273a9d60b/cascade/0",
+      "taskId": "juliangruber/balanced-match@594428c86d25e5f74547d4d574a0303273a9d60b",
+      "order": [
+        "inline",
+        "separate"
+      ],
+      "artifactAvailable": true,
+      "inline": {
+        "wallMs": 1148.3932920000225,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 8,
+          "passedAssertions": 8,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "separate": {
+        "wallMs": 1581.8807080000115,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 8,
+          "passedAssertions": 8,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "juliangruber/balanced-match@594428c86d25e5f74547d4d574a0303273a9d60b/strong/0",
+      "taskId": "juliangruber/balanced-match@594428c86d25e5f74547d4d574a0303273a9d60b",
+      "order": [
+        "separate",
+        "inline"
+      ],
+      "artifactAvailable": true,
+      "separate": {
+        "wallMs": 1627.9232910000137,
+        "result": {
+          "valid": true,
+          "passed": false,
+          "assertions": 8,
+          "passedAssertions": 7,
+          "failedAssertions": 1,
+          "exitCode": 1,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "inline": {
+        "wallMs": 1415.9353330000013,
+        "result": {
+          "valid": true,
+          "passed": false,
+          "assertions": 8,
+          "passedAssertions": 7,
+          "failedAssertions": 1,
+          "exitCode": 1,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "juliangruber/balanced-match@594428c86d25e5f74547d4d574a0303273a9d60b/strong/1",
+      "taskId": "juliangruber/balanced-match@594428c86d25e5f74547d4d574a0303273a9d60b",
+      "order": [
+        "inline",
+        "separate"
+      ],
+      "artifactAvailable": true,
+      "inline": {
+        "wallMs": 1269.0076659999904,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 8,
+          "passedAssertions": 8,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "separate": {
+        "wallMs": 1803.9048330000078,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 8,
+          "passedAssertions": 8,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "juliangruber/balanced-match@594428c86d25e5f74547d4d574a0303273a9d60b/baseline/0",
+      "taskId": "juliangruber/balanced-match@594428c86d25e5f74547d4d574a0303273a9d60b",
+      "order": [
+        "separate",
+        "inline"
+      ],
+      "artifactAvailable": true,
+      "separate": {
+        "wallMs": 1830.2029999999795,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 8,
+          "passedAssertions": 8,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "inline": {
+        "wallMs": 1310.7417919999862,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 8,
+          "passedAssertions": 8,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "juliangruber/balanced-match@c67679cc5470deb8af372bada118af9e84eed7ad/cascade/0",
+      "taskId": "juliangruber/balanced-match@c67679cc5470deb8af372bada118af9e84eed7ad",
+      "order": [
+        "inline",
+        "separate"
+      ],
+      "artifactAvailable": true,
+      "inline": {
+        "wallMs": 1174.3096249999944,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 7,
+          "passedAssertions": 7,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "separate": {
+        "wallMs": 1400.0934579999885,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 7,
+          "passedAssertions": 7,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "juliangruber/balanced-match@c67679cc5470deb8af372bada118af9e84eed7ad/strong/0",
+      "taskId": "juliangruber/balanced-match@c67679cc5470deb8af372bada118af9e84eed7ad",
+      "order": [
+        "separate",
+        "inline"
+      ],
+      "artifactAvailable": true,
+      "separate": {
+        "wallMs": 1409.3167919999978,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 7,
+          "passedAssertions": 7,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "inline": {
+        "wallMs": 1203.4531669999997,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 7,
+          "passedAssertions": 7,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "juliangruber/balanced-match@c67679cc5470deb8af372bada118af9e84eed7ad/baseline/0",
+      "taskId": "juliangruber/balanced-match@c67679cc5470deb8af372bada118af9e84eed7ad",
+      "order": [
+        "inline",
+        "separate"
+      ],
+      "artifactAvailable": true,
+      "inline": {
+        "wallMs": 1186.0055410000205,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 7,
+          "passedAssertions": 7,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "separate": {
+        "wallMs": 2125.161666,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 7,
+          "passedAssertions": 7,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "pillarjs/encodeurl@38684843403bdfecf073ae1a33c617502d3e048d/cascade/0",
+      "taskId": "pillarjs/encodeurl@38684843403bdfecf073ae1a33c617502d3e048d",
+      "order": [
+        "separate",
+        "inline"
+      ],
+      "artifactAvailable": true,
+      "separate": {
+        "wallMs": 1740.520790999988,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 15,
+          "passedAssertions": 15,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": 0,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "inline": {
+        "wallMs": 934.8516250000102,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 15,
+          "passedAssertions": 15,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": 0,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "pillarjs/encodeurl@38684843403bdfecf073ae1a33c617502d3e048d/strong/0",
+      "taskId": "pillarjs/encodeurl@38684843403bdfecf073ae1a33c617502d3e048d",
+      "order": [
+        "inline",
+        "separate"
+      ],
+      "artifactAvailable": true,
+      "inline": {
+        "wallMs": 857.1881660000072,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 15,
+          "passedAssertions": 15,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": 0,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "separate": {
+        "wallMs": 1219.4547080000048,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 15,
+          "passedAssertions": 15,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": 0,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "pillarjs/encodeurl@38684843403bdfecf073ae1a33c617502d3e048d/baseline/0",
+      "taskId": "pillarjs/encodeurl@38684843403bdfecf073ae1a33c617502d3e048d",
+      "order": [
+        "separate",
+        "inline"
+      ],
+      "artifactAvailable": true,
+      "separate": {
+        "wallMs": 1379.8348750000005,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 15,
+          "passedAssertions": 15,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": 0,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "inline": {
+        "wallMs": 1060.0368339999986,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 15,
+          "passedAssertions": 15,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": 0,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "jshttp/forwarded@0c489a12de97f110f8f3775dba1d4af2eadb9f9c/cascade/0",
+      "taskId": "jshttp/forwarded@0c489a12de97f110f8f3775dba1d4af2eadb9f9c",
+      "order": [
+        "inline",
+        "separate"
+      ],
+      "artifactAvailable": true,
+      "inline": {
+        "wallMs": 828.5403329999826,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 4,
+          "passedAssertions": 4,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "separate": {
+        "wallMs": 1238.118416000012,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 4,
+          "passedAssertions": 4,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "jshttp/forwarded@0c489a12de97f110f8f3775dba1d4af2eadb9f9c/strong/0",
+      "taskId": "jshttp/forwarded@0c489a12de97f110f8f3775dba1d4af2eadb9f9c",
+      "order": [
+        "separate",
+        "inline"
+      ],
+      "artifactAvailable": true,
+      "separate": {
+        "wallMs": 1306.0928330000024,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 4,
+          "passedAssertions": 4,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "inline": {
+        "wallMs": 1303.4966249999998,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 4,
+          "passedAssertions": 4,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "jshttp/forwarded@0c489a12de97f110f8f3775dba1d4af2eadb9f9c/baseline/0",
+      "taskId": "jshttp/forwarded@0c489a12de97f110f8f3775dba1d4af2eadb9f9c",
+      "order": [
+        "inline",
+        "separate"
+      ],
+      "artifactAvailable": true,
+      "inline": {
+        "wallMs": 1027.775249999977,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 4,
+          "passedAssertions": 4,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "separate": {
+        "wallMs": 1298.9399170000106,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 4,
+          "passedAssertions": 4,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "epoberezkin/fast-deep-equal@787ba533350fd0620e14845b35f013253cc48e44/cascade/0",
+      "taskId": "epoberezkin/fast-deep-equal@787ba533350fd0620e14845b35f013253cc48e44",
+      "order": [
+        "separate",
+        "inline"
+      ],
+      "artifactAvailable": true,
+      "separate": {
+        "wallMs": 1493.5536250000005,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 52,
+          "passedAssertions": 52,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": 0,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "inline": {
+        "wallMs": 1132.0538749999832,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 52,
+          "passedAssertions": 52,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": 0,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "epoberezkin/fast-deep-equal@787ba533350fd0620e14845b35f013253cc48e44/strong/0",
+      "taskId": "epoberezkin/fast-deep-equal@787ba533350fd0620e14845b35f013253cc48e44",
+      "order": [
+        "inline",
+        "separate"
+      ],
+      "artifactAvailable": true,
+      "inline": {
+        "wallMs": 1004.1422500000044,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 52,
+          "passedAssertions": 52,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": 0,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "separate": {
+        "wallMs": 31055.177250000008,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 52,
+          "passedAssertions": 52,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": 0,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "epoberezkin/fast-deep-equal@787ba533350fd0620e14845b35f013253cc48e44/baseline/0",
+      "taskId": "epoberezkin/fast-deep-equal@787ba533350fd0620e14845b35f013253cc48e44",
+      "order": [
+        "separate",
+        "inline"
+      ],
+      "artifactAvailable": true,
+      "separate": {
+        "wallMs": 1437.5039999999863,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 52,
+          "passedAssertions": 52,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": 0,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "inline": {
+        "wallMs": 1058.5936660000007,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 52,
+          "passedAssertions": 52,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": 0,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "jshttp/range-parser@f4bf1736f28a3e574430408c18779cf7fbaf3770/cascade/0",
+      "taskId": "jshttp/range-parser@f4bf1736f28a3e574430408c18779cf7fbaf3770",
+      "order": [
+        "inline",
+        "separate"
+      ],
+      "artifactAvailable": true,
+      "inline": {
+        "wallMs": 794.4566249999916,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 35,
+          "passedAssertions": 35,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "separate": {
+        "wallMs": 1176.2012080000131,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 35,
+          "passedAssertions": 35,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "jshttp/range-parser@f4bf1736f28a3e574430408c18779cf7fbaf3770/strong/0",
+      "taskId": "jshttp/range-parser@f4bf1736f28a3e574430408c18779cf7fbaf3770",
+      "order": [
+        "separate",
+        "inline"
+      ],
+      "artifactAvailable": true,
+      "separate": {
+        "wallMs": 1087.9690000000119,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 35,
+          "passedAssertions": 35,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "inline": {
+        "wallMs": 944.0664580000157,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 35,
+          "passedAssertions": 35,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "jshttp/range-parser@f4bf1736f28a3e574430408c18779cf7fbaf3770/baseline/0",
+      "taskId": "jshttp/range-parser@f4bf1736f28a3e574430408c18779cf7fbaf3770",
+      "order": [
+        "inline",
+        "separate"
+      ],
+      "artifactAvailable": true,
+      "inline": {
+        "wallMs": 903.5513749999809,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 35,
+          "passedAssertions": 35,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "separate": {
+        "wallMs": 1187.2209579999908,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 35,
+          "passedAssertions": 35,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "jshttp/range-parser@269cb4eafa9101a89fbb52d5b6d7af637ad8b684/cascade/0",
+      "taskId": "jshttp/range-parser@269cb4eafa9101a89fbb52d5b6d7af637ad8b684",
+      "order": [
+        "separate",
+        "inline"
+      ],
+      "artifactAvailable": true,
+      "separate": {
+        "wallMs": 1075.0936670000083,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 17,
+          "passedAssertions": 17,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "inline": {
+        "wallMs": 822.6910830000124,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 17,
+          "passedAssertions": 17,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "jshttp/range-parser@269cb4eafa9101a89fbb52d5b6d7af637ad8b684/strong/0",
+      "taskId": "jshttp/range-parser@269cb4eafa9101a89fbb52d5b6d7af637ad8b684",
+      "order": [
+        "inline",
+        "separate"
+      ],
+      "artifactAvailable": true,
+      "inline": {
+        "wallMs": 805.6030420000025,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 17,
+          "passedAssertions": 17,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "separate": {
+        "wallMs": 1125.5552920000046,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 17,
+          "passedAssertions": 17,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "jshttp/range-parser@269cb4eafa9101a89fbb52d5b6d7af637ad8b684/baseline/0",
+      "taskId": "jshttp/range-parser@269cb4eafa9101a89fbb52d5b6d7af637ad8b684",
+      "order": [
+        "separate",
+        "inline"
+      ],
+      "artifactAvailable": true,
+      "separate": {
+        "wallMs": 1067.0405829999945,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 17,
+          "passedAssertions": 17,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "inline": {
+        "wallMs": 728.6383340000175,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 17,
+          "passedAssertions": 17,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "process-warning-11c73b622aa2/cascade/0",
+      "taskId": "process-warning-11c73b622aa2",
+      "order": [
+        "inline",
+        "separate"
+      ],
+      "artifactAvailable": true,
+      "inline": {
+        "wallMs": 753.9604589999944,
+        "result": {
+          "valid": true,
+          "passed": false,
+          "assertions": 5,
+          "passedAssertions": 3,
+          "failedAssertions": 2,
+          "exitCode": 1,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "separate": {
+        "wallMs": 1180.4152920000197,
+        "result": {
+          "valid": true,
+          "passed": false,
+          "assertions": 5,
+          "passedAssertions": 3,
+          "failedAssertions": 2,
+          "exitCode": 1,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "process-warning-11c73b622aa2/cascade/1",
+      "taskId": "process-warning-11c73b622aa2",
+      "order": [
+        "separate",
+        "inline"
+      ],
+      "artifactAvailable": true,
+      "separate": {
+        "wallMs": 1167.4838750000054,
+        "result": {
+          "valid": true,
+          "passed": false,
+          "assertions": 5,
+          "passedAssertions": 0,
+          "failedAssertions": 5,
+          "exitCode": 1,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "inline": {
+        "wallMs": 772.0412079999805,
+        "result": {
+          "valid": true,
+          "passed": false,
+          "assertions": 5,
+          "passedAssertions": 0,
+          "failedAssertions": 5,
+          "exitCode": 1,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "process-warning-11c73b622aa2/cascade/2",
+      "taskId": "process-warning-11c73b622aa2",
+      "order": [
+        "inline",
+        "separate"
+      ],
+      "artifactAvailable": true,
+      "inline": {
+        "wallMs": 807.1127919999999,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 5,
+          "passedAssertions": 5,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "separate": {
+        "wallMs": 1190.7729590000235,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 5,
+          "passedAssertions": 5,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "process-warning-11c73b622aa2/strong/0",
+      "taskId": "process-warning-11c73b622aa2",
+      "order": [
+        "separate",
+        "inline"
+      ],
+      "artifactAvailable": true,
+      "separate": {
+        "wallMs": 1165.566125000012,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 5,
+          "passedAssertions": 5,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "inline": {
+        "wallMs": 1122.6707500000193,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 5,
+          "passedAssertions": 5,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "process-warning-11c73b622aa2/baseline/0",
+      "taskId": "process-warning-11c73b622aa2",
+      "order": [
+        "inline",
+        "separate"
+      ],
+      "artifactAvailable": true,
+      "inline": {
+        "wallMs": 768.7932089999958,
+        "result": {
+          "valid": true,
+          "passed": false,
+          "assertions": 5,
+          "passedAssertions": 3,
+          "failedAssertions": 2,
+          "exitCode": 1,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "separate": {
+        "wallMs": 1182.5142909999995,
+        "result": {
+          "valid": true,
+          "passed": false,
+          "assertions": 5,
+          "passedAssertions": 3,
+          "failedAssertions": 2,
+          "exitCode": 1,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "process-warning-11c73b622aa2/baseline/1",
+      "taskId": "process-warning-11c73b622aa2",
+      "order": [
+        "separate",
+        "inline"
+      ],
+      "artifactAvailable": false,
+      "separate": {
+        "wallMs": 708.6937500000058,
+        "result": {
+          "valid": false,
+          "passed": false,
+          "assertions": 0,
+          "passedAssertions": null,
+          "failedAssertions": null,
+          "exitCode": null,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": false
+      },
+      "inline": {
+        "wallMs": 2861.786417000025,
+        "result": {
+          "valid": false,
+          "passed": false,
+          "assertions": 0,
+          "passedAssertions": null,
+          "failedAssertions": null,
+          "exitCode": null,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": false
+      }
+    },
+    {
+      "id": "process-warning-11c73b622aa2/baseline/2",
+      "taskId": "process-warning-11c73b622aa2",
+      "order": [
+        "inline",
+        "separate"
+      ],
+      "artifactAvailable": true,
+      "inline": {
+        "wallMs": 1650.8845000000147,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 5,
+          "passedAssertions": 5,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "separate": {
+        "wallMs": 1625.2194169999857,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 5,
+          "passedAssertions": 5,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "lukeed/mri@5437ea5cd9afcfcfe50c1c316aff990cac21231b/strong/0",
+      "taskId": "lukeed/mri@5437ea5cd9afcfcfe50c1c316aff990cac21231b",
+      "order": [
+        "separate",
+        "inline"
+      ],
+      "artifactAvailable": true,
+      "separate": {
+        "wallMs": 2272.1851669999887,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 83,
+          "passedAssertions": 83,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "inline": {
+        "wallMs": 1413.7661669999943,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 83,
+          "passedAssertions": 83,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "lukeed/mri@5437ea5cd9afcfcfe50c1c316aff990cac21231b/baseline/0",
+      "taskId": "lukeed/mri@5437ea5cd9afcfcfe50c1c316aff990cac21231b",
+      "order": [
+        "inline",
+        "separate"
+      ],
+      "artifactAvailable": false,
+      "inline": {
+        "wallMs": 1510.524792000011,
+        "result": {
+          "valid": false,
+          "passed": false,
+          "assertions": 64,
+          "passedAssertions": 64,
+          "failedAssertions": 0,
+          "exitCode": 1,
+          "expectedPendingCount": null,
+          "problems": [
+            "invalid_plan",
+            "protocol_error"
+          ],
+          "candidateFailure": {
+            "policy": "uncaught-source-v1",
+            "kind": "source_exception"
+          }
+        },
+        "syntaxPassed": true
+      },
+      "separate": {
+        "wallMs": 1621.4382920000062,
+        "result": {
+          "valid": false,
+          "passed": false,
+          "assertions": 64,
+          "passedAssertions": 64,
+          "failedAssertions": 0,
+          "exitCode": 1,
+          "expectedPendingCount": null,
+          "problems": [
+            "invalid_plan",
+            "protocol_error"
+          ],
+          "candidateFailure": {
+            "policy": "uncaught-source-v1",
+            "kind": "source_exception"
+          }
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "lukeed/mri@5437ea5cd9afcfcfe50c1c316aff990cac21231b/baseline/1",
+      "taskId": "lukeed/mri@5437ea5cd9afcfcfe50c1c316aff990cac21231b",
+      "order": [
+        "separate",
+        "inline"
+      ],
+      "artifactAvailable": true,
+      "separate": {
+        "wallMs": 2136.1224999999977,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 83,
+          "passedAssertions": 83,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "inline": {
+        "wallMs": 1331.19954099998,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 83,
+          "passedAssertions": 83,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "lukeed/mri@5437ea5cd9afcfcfe50c1c316aff990cac21231b/cascade/0",
+      "taskId": "lukeed/mri@5437ea5cd9afcfcfe50c1c316aff990cac21231b",
+      "order": [
+        "inline",
+        "separate"
+      ],
+      "artifactAvailable": true,
+      "inline": {
+        "wallMs": 1445.9050419999985,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 83,
+          "passedAssertions": 83,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "separate": {
+        "wallMs": 1614.2073749999981,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 83,
+          "passedAssertions": 83,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "lukeed/mri@e0a95a8d4a11dbb61bba112b57604482cddb6706/strong/0",
+      "taskId": "lukeed/mri@e0a95a8d4a11dbb61bba112b57604482cddb6706",
+      "order": [
+        "separate",
+        "inline"
+      ],
+      "artifactAvailable": true,
+      "separate": {
+        "wallMs": 1586.7660000000033,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 59,
+          "passedAssertions": 59,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "inline": {
+        "wallMs": 1287.2913340000086,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 59,
+          "passedAssertions": 59,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "lukeed/mri@e0a95a8d4a11dbb61bba112b57604482cddb6706/baseline/0",
+      "taskId": "lukeed/mri@e0a95a8d4a11dbb61bba112b57604482cddb6706",
+      "order": [
+        "inline",
+        "separate"
+      ],
+      "artifactAvailable": true,
+      "inline": {
+        "wallMs": 1541.3832500000135,
+        "result": {
+          "valid": true,
+          "passed": false,
+          "assertions": 59,
+          "passedAssertions": 57,
+          "failedAssertions": 2,
+          "exitCode": 1,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "separate": {
+        "wallMs": 1539.2695420000236,
+        "result": {
+          "valid": true,
+          "passed": false,
+          "assertions": 59,
+          "passedAssertions": 57,
+          "failedAssertions": 2,
+          "exitCode": 1,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "lukeed/mri@e0a95a8d4a11dbb61bba112b57604482cddb6706/baseline/1",
+      "taskId": "lukeed/mri@e0a95a8d4a11dbb61bba112b57604482cddb6706",
+      "order": [
+        "separate",
+        "inline"
+      ],
+      "artifactAvailable": true,
+      "separate": {
+        "wallMs": 1590.3632080000243,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 59,
+          "passedAssertions": 59,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "inline": {
+        "wallMs": 1234.4098329999833,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 59,
+          "passedAssertions": 59,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "lukeed/mri@e0a95a8d4a11dbb61bba112b57604482cddb6706/cascade/0",
+      "taskId": "lukeed/mri@e0a95a8d4a11dbb61bba112b57604482cddb6706",
+      "order": [
+        "inline",
+        "separate"
+      ],
+      "artifactAvailable": true,
+      "inline": {
+        "wallMs": 1378.3561249999912,
+        "result": {
+          "valid": true,
+          "passed": false,
+          "assertions": 59,
+          "passedAssertions": 57,
+          "failedAssertions": 2,
+          "exitCode": 1,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "separate": {
+        "wallMs": 1808.352332999988,
+        "result": {
+          "valid": true,
+          "passed": false,
+          "assertions": 59,
+          "passedAssertions": 57,
+          "failedAssertions": 2,
+          "exitCode": 1,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "lukeed/mri@e0a95a8d4a11dbb61bba112b57604482cddb6706/cascade/1",
+      "taskId": "lukeed/mri@e0a95a8d4a11dbb61bba112b57604482cddb6706",
+      "order": [
+        "separate",
+        "inline"
+      ],
+      "artifactAvailable": true,
+      "separate": {
+        "wallMs": 1482.269249999954,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 59,
+          "passedAssertions": 59,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "inline": {
+        "wallMs": 1256.9952079999493,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 59,
+          "passedAssertions": 59,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "alexei/sprintf.js@5ef67b8066bc82349c84559cae130eebad02708e/strong/0",
+      "taskId": "alexei/sprintf.js@5ef67b8066bc82349c84559cae130eebad02708e",
+      "order": [
+        "inline",
+        "separate"
+      ],
+      "artifactAvailable": true,
+      "inline": {
+        "wallMs": 1026.9868750000023,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 2,
+          "passedAssertions": 2,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": 0,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "separate": {
+        "wallMs": 1380.0138329999754,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 2,
+          "passedAssertions": 2,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": 0,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "alexei/sprintf.js@5ef67b8066bc82349c84559cae130eebad02708e/baseline/0",
+      "taskId": "alexei/sprintf.js@5ef67b8066bc82349c84559cae130eebad02708e",
+      "order": [
+        "separate",
+        "inline"
+      ],
+      "artifactAvailable": true,
+      "separate": {
+        "wallMs": 1347.9091669999762,
+        "result": {
+          "valid": true,
+          "passed": false,
+          "assertions": 2,
+          "passedAssertions": 1,
+          "failedAssertions": 1,
+          "exitCode": 1,
+          "expectedPendingCount": 0,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "inline": {
+        "wallMs": 994.4324170000036,
+        "result": {
+          "valid": true,
+          "passed": false,
+          "assertions": 2,
+          "passedAssertions": 1,
+          "failedAssertions": 1,
+          "exitCode": 1,
+          "expectedPendingCount": 0,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "alexei/sprintf.js@5ef67b8066bc82349c84559cae130eebad02708e/baseline/1",
+      "taskId": "alexei/sprintf.js@5ef67b8066bc82349c84559cae130eebad02708e",
+      "order": [
+        "inline",
+        "separate"
+      ],
+      "artifactAvailable": true,
+      "inline": {
+        "wallMs": 935.922292000032,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 2,
+          "passedAssertions": 2,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": 0,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "separate": {
+        "wallMs": 1579.8950830000103,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 2,
+          "passedAssertions": 2,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": 0,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "alexei/sprintf.js@5ef67b8066bc82349c84559cae130eebad02708e/cascade/0",
+      "taskId": "alexei/sprintf.js@5ef67b8066bc82349c84559cae130eebad02708e",
+      "order": [
+        "separate",
+        "inline"
+      ],
+      "artifactAvailable": true,
+      "separate": {
+        "wallMs": 1575.5422499999986,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 2,
+          "passedAssertions": 2,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": 0,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "inline": {
+        "wallMs": 971.6487920000218,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 2,
+          "passedAssertions": 2,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": 0,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "juliangruber/balanced-match@81722b1a5e3dc1672ea9df0a19dfdcec74dc6afb/strong/0",
+      "taskId": "juliangruber/balanced-match@81722b1a5e3dc1672ea9df0a19dfdcec74dc6afb",
+      "order": [
+        "inline",
+        "separate"
+      ],
+      "artifactAvailable": true,
+      "inline": {
+        "wallMs": 1238.8706249999814,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 11,
+          "passedAssertions": 11,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "separate": {
+        "wallMs": 1690.317584000004,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 11,
+          "passedAssertions": 11,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "juliangruber/balanced-match@81722b1a5e3dc1672ea9df0a19dfdcec74dc6afb/baseline/0",
+      "taskId": "juliangruber/balanced-match@81722b1a5e3dc1672ea9df0a19dfdcec74dc6afb",
+      "order": [
+        "separate",
+        "inline"
+      ],
+      "artifactAvailable": true,
+      "separate": {
+        "wallMs": 1733.3210419999668,
+        "result": {
+          "valid": true,
+          "passed": false,
+          "assertions": 11,
+          "passedAssertions": 10,
+          "failedAssertions": 1,
+          "exitCode": 1,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "inline": {
+        "wallMs": 1186.9928339999751,
+        "result": {
+          "valid": true,
+          "passed": false,
+          "assertions": 11,
+          "passedAssertions": 10,
+          "failedAssertions": 1,
+          "exitCode": 1,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "juliangruber/balanced-match@81722b1a5e3dc1672ea9df0a19dfdcec74dc6afb/baseline/1",
+      "taskId": "juliangruber/balanced-match@81722b1a5e3dc1672ea9df0a19dfdcec74dc6afb",
+      "order": [
+        "inline",
+        "separate"
+      ],
+      "artifactAvailable": true,
+      "inline": {
+        "wallMs": 1368.5796249999548,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 11,
+          "passedAssertions": 11,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "separate": {
+        "wallMs": 1787.8094589999528,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 11,
+          "passedAssertions": 11,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "juliangruber/balanced-match@81722b1a5e3dc1672ea9df0a19dfdcec74dc6afb/cascade/0",
+      "taskId": "juliangruber/balanced-match@81722b1a5e3dc1672ea9df0a19dfdcec74dc6afb",
+      "order": [
+        "separate",
+        "inline"
+      ],
+      "artifactAvailable": true,
+      "separate": {
+        "wallMs": 1588.7982920000213,
+        "result": {
+          "valid": true,
+          "passed": false,
+          "assertions": 11,
+          "passedAssertions": 9,
+          "failedAssertions": 2,
+          "exitCode": 1,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "inline": {
+        "wallMs": 1163.2699589999975,
+        "result": {
+          "valid": true,
+          "passed": false,
+          "assertions": 11,
+          "passedAssertions": 9,
+          "failedAssertions": 2,
+          "exitCode": 1,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "juliangruber/balanced-match@81722b1a5e3dc1672ea9df0a19dfdcec74dc6afb/cascade/1",
+      "taskId": "juliangruber/balanced-match@81722b1a5e3dc1672ea9df0a19dfdcec74dc6afb",
+      "order": [
+        "inline",
+        "separate"
+      ],
+      "artifactAvailable": true,
+      "inline": {
+        "wallMs": 1307.0113750000019,
+        "result": {
+          "valid": true,
+          "passed": false,
+          "assertions": 11,
+          "passedAssertions": 10,
+          "failedAssertions": 1,
+          "exitCode": 1,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "separate": {
+        "wallMs": 1655.9177500000224,
+        "result": {
+          "valid": true,
+          "passed": false,
+          "assertions": 11,
+          "passedAssertions": 10,
+          "failedAssertions": 1,
+          "exitCode": 1,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "juliangruber/balanced-match@81722b1a5e3dc1672ea9df0a19dfdcec74dc6afb/cascade/2",
+      "taskId": "juliangruber/balanced-match@81722b1a5e3dc1672ea9df0a19dfdcec74dc6afb",
+      "order": [
+        "separate",
+        "inline"
+      ],
+      "artifactAvailable": true,
+      "separate": {
+        "wallMs": 1770.3822500000242,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 11,
+          "passedAssertions": 11,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "inline": {
+        "wallMs": 1572.7623749999912,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 11,
+          "passedAssertions": 11,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "juliangruber/balanced-match@0524c263371a9fab58accd1596fa711892e6ef71/strong/0",
+      "taskId": "juliangruber/balanced-match@0524c263371a9fab58accd1596fa711892e6ef71",
+      "order": [
+        "inline",
+        "separate"
+      ],
+      "artifactAvailable": true,
+      "inline": {
+        "wallMs": 1620.2395829999587,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 10,
+          "passedAssertions": 10,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "separate": {
+        "wallMs": 1571.4602909999667,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 10,
+          "passedAssertions": 10,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "juliangruber/balanced-match@0524c263371a9fab58accd1596fa711892e6ef71/baseline/0",
+      "taskId": "juliangruber/balanced-match@0524c263371a9fab58accd1596fa711892e6ef71",
+      "order": [
+        "separate",
+        "inline"
+      ],
+      "artifactAvailable": true,
+      "separate": {
+        "wallMs": 1979.3928750000196,
+        "result": {
+          "valid": true,
+          "passed": false,
+          "assertions": 10,
+          "passedAssertions": 9,
+          "failedAssertions": 1,
+          "exitCode": 1,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "inline": {
+        "wallMs": 1606.3100829999894,
+        "result": {
+          "valid": true,
+          "passed": false,
+          "assertions": 10,
+          "passedAssertions": 9,
+          "failedAssertions": 1,
+          "exitCode": 1,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "juliangruber/balanced-match@0524c263371a9fab58accd1596fa711892e6ef71/baseline/1",
+      "taskId": "juliangruber/balanced-match@0524c263371a9fab58accd1596fa711892e6ef71",
+      "order": [
+        "inline",
+        "separate"
+      ],
+      "artifactAvailable": true,
+      "inline": {
+        "wallMs": 1243.5826670000097,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 10,
+          "passedAssertions": 10,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "separate": {
+        "wallMs": 2120.257249999966,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 10,
+          "passedAssertions": 10,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "juliangruber/balanced-match@0524c263371a9fab58accd1596fa711892e6ef71/cascade/0",
+      "taskId": "juliangruber/balanced-match@0524c263371a9fab58accd1596fa711892e6ef71",
+      "order": [
+        "separate",
+        "inline"
+      ],
+      "artifactAvailable": true,
+      "separate": {
+        "wallMs": 1624.7546250000014,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 10,
+          "passedAssertions": 10,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "inline": {
+        "wallMs": 1409.4891669999924,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 10,
+          "passedAssertions": 10,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "pillarjs/encodeurl@a82c78dfc275e14c0cfe711933d62a42e5c6117f/strong/0",
+      "taskId": "pillarjs/encodeurl@a82c78dfc275e14c0cfe711933d62a42e5c6117f",
+      "order": [
+        "inline",
+        "separate"
+      ],
+      "artifactAvailable": true,
+      "inline": {
+        "wallMs": 1183.3625839999877,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 15,
+          "passedAssertions": 15,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": 0,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "separate": {
+        "wallMs": 1498.4709579999908,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 15,
+          "passedAssertions": 15,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": 0,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "pillarjs/encodeurl@a82c78dfc275e14c0cfe711933d62a42e5c6117f/baseline/0",
+      "taskId": "pillarjs/encodeurl@a82c78dfc275e14c0cfe711933d62a42e5c6117f",
+      "order": [
+        "separate",
+        "inline"
+      ],
+      "artifactAvailable": true,
+      "separate": {
+        "wallMs": 2110.426708999963,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 15,
+          "passedAssertions": 15,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": 0,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "inline": {
+        "wallMs": 1279.910333000007,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 15,
+          "passedAssertions": 15,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": 0,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "pillarjs/encodeurl@a82c78dfc275e14c0cfe711933d62a42e5c6117f/cascade/0",
+      "taskId": "pillarjs/encodeurl@a82c78dfc275e14c0cfe711933d62a42e5c6117f",
+      "order": [
+        "inline",
+        "separate"
+      ],
+      "artifactAvailable": true,
+      "inline": {
+        "wallMs": 1104.893041000003,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 15,
+          "passedAssertions": 15,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": 0,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "separate": {
+        "wallMs": 1395.492917000025,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 15,
+          "passedAssertions": 15,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": 0,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "indutny/bn.js@dc3429f0868bed70f781c176959328bafbaf79d9/strong/0",
+      "taskId": "indutny/bn.js@dc3429f0868bed70f781c176959328bafbaf79d9",
+      "order": [
+        "separate",
+        "inline"
+      ],
+      "artifactAvailable": true,
+      "separate": {
+        "wallMs": 1379.000166999991,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 20,
+          "passedAssertions": 20,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": 0,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "inline": {
+        "wallMs": 1093.3020000000251,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 20,
+          "passedAssertions": 20,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": 0,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "indutny/bn.js@dc3429f0868bed70f781c176959328bafbaf79d9/baseline/0",
+      "taskId": "indutny/bn.js@dc3429f0868bed70f781c176959328bafbaf79d9",
+      "order": [
+        "inline",
+        "separate"
+      ],
+      "artifactAvailable": true,
+      "inline": {
+        "wallMs": 1039.8490000000456,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 20,
+          "passedAssertions": 20,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": 0,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "separate": {
+        "wallMs": 1356.4927090000128,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 20,
+          "passedAssertions": 20,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": 0,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "indutny/bn.js@dc3429f0868bed70f781c176959328bafbaf79d9/cascade/0",
+      "taskId": "indutny/bn.js@dc3429f0868bed70f781c176959328bafbaf79d9",
+      "order": [
+        "separate",
+        "inline"
+      ],
+      "artifactAvailable": true,
+      "separate": {
+        "wallMs": 1310.855542000034,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 20,
+          "passedAssertions": 20,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": 0,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "inline": {
+        "wallMs": 1046.272917000053,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 20,
+          "passedAssertions": 20,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": 0,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "visionmedia/bytes.js@581b2b5b96d10fe75bda7ae03ee6afab64b6abcb/strong/0",
+      "taskId": "visionmedia/bytes.js@581b2b5b96d10fe75bda7ae03ee6afab64b6abcb",
+      "order": [
+        "inline",
+        "separate"
+      ],
+      "artifactAvailable": true,
+      "inline": {
+        "wallMs": 1171.201250000042,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 29,
+          "passedAssertions": 29,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": 0,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "separate": {
+        "wallMs": 1527.8301249999786,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 29,
+          "passedAssertions": 29,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": 0,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "visionmedia/bytes.js@581b2b5b96d10fe75bda7ae03ee6afab64b6abcb/baseline/0",
+      "taskId": "visionmedia/bytes.js@581b2b5b96d10fe75bda7ae03ee6afab64b6abcb",
+      "order": [
+        "separate",
+        "inline"
+      ],
+      "artifactAvailable": true,
+      "separate": {
+        "wallMs": 1756.386999999988,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 29,
+          "passedAssertions": 29,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": 0,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "inline": {
+        "wallMs": 1127.2374580000178,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 29,
+          "passedAssertions": 29,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": 0,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "visionmedia/bytes.js@581b2b5b96d10fe75bda7ae03ee6afab64b6abcb/cascade/0",
+      "taskId": "visionmedia/bytes.js@581b2b5b96d10fe75bda7ae03ee6afab64b6abcb",
+      "order": [
+        "inline",
+        "separate"
+      ],
+      "artifactAvailable": true,
+      "inline": {
+        "wallMs": 1092.0431250000256,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 29,
+          "passedAssertions": 29,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": 0,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "separate": {
+        "wallMs": 1431.3800829999964,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 29,
+          "passedAssertions": 29,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": 0,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "jshttp/forwarded@63a16a6e3f0f587dbc5f9eb5a584b19524af3c11/strong/0",
+      "taskId": "jshttp/forwarded@63a16a6e3f0f587dbc5f9eb5a584b19524af3c11",
+      "order": [
+        "separate",
+        "inline"
+      ],
+      "artifactAvailable": true,
+      "separate": {
+        "wallMs": 1219.8210840000538,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 8,
+          "passedAssertions": 8,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "inline": {
+        "wallMs": 774.5317909999867,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 8,
+          "passedAssertions": 8,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "jshttp/forwarded@63a16a6e3f0f587dbc5f9eb5a584b19524af3c11/baseline/0",
+      "taskId": "jshttp/forwarded@63a16a6e3f0f587dbc5f9eb5a584b19524af3c11",
+      "order": [
+        "inline",
+        "separate"
+      ],
+      "artifactAvailable": true,
+      "inline": {
+        "wallMs": 750.7850830000243,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 8,
+          "passedAssertions": 8,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "separate": {
+        "wallMs": 1136.293458,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 8,
+          "passedAssertions": 8,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "jshttp/forwarded@63a16a6e3f0f587dbc5f9eb5a584b19524af3c11/cascade/0",
+      "taskId": "jshttp/forwarded@63a16a6e3f0f587dbc5f9eb5a584b19524af3c11",
+      "order": [
+        "separate",
+        "inline"
+      ],
+      "artifactAvailable": true,
+      "separate": {
+        "wallMs": 1206.5870420000283,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 8,
+          "passedAssertions": 8,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "inline": {
+        "wallMs": 792.7487500000279,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 8,
+          "passedAssertions": 8,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "jshttp/range-parser@b49e00f6d3c51f3a417fe8da5ed63c0af7621450/strong/0",
+      "taskId": "jshttp/range-parser@b49e00f6d3c51f3a417fe8da5ed63c0af7621450",
+      "order": [
+        "inline",
+        "separate"
+      ],
+      "artifactAvailable": true,
+      "inline": {
+        "wallMs": 788.0826660000021,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 33,
+          "passedAssertions": 33,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "separate": {
+        "wallMs": 1125.6880409999867,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 33,
+          "passedAssertions": 33,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "jshttp/range-parser@b49e00f6d3c51f3a417fe8da5ed63c0af7621450/baseline/0",
+      "taskId": "jshttp/range-parser@b49e00f6d3c51f3a417fe8da5ed63c0af7621450",
+      "order": [
+        "separate",
+        "inline"
+      ],
+      "artifactAvailable": true,
+      "separate": {
+        "wallMs": 1094.859208000009,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 33,
+          "passedAssertions": 33,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "inline": {
+        "wallMs": 774.6376659999951,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 33,
+          "passedAssertions": 33,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "jshttp/range-parser@b49e00f6d3c51f3a417fe8da5ed63c0af7621450/cascade/0",
+      "taskId": "jshttp/range-parser@b49e00f6d3c51f3a417fe8da5ed63c0af7621450",
+      "order": [
+        "inline",
+        "separate"
+      ],
+      "artifactAvailable": true,
+      "inline": {
+        "wallMs": 760.8935409999685,
+        "result": {
+          "valid": true,
+          "passed": false,
+          "assertions": 33,
+          "passedAssertions": 25,
+          "failedAssertions": 8,
+          "exitCode": 1,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "separate": {
+        "wallMs": 1189.3821250000037,
+        "result": {
+          "valid": true,
+          "passed": false,
+          "assertions": 33,
+          "passedAssertions": 25,
+          "failedAssertions": 8,
+          "exitCode": 1,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "jshttp/range-parser@b49e00f6d3c51f3a417fe8da5ed63c0af7621450/cascade/1",
+      "taskId": "jshttp/range-parser@b49e00f6d3c51f3a417fe8da5ed63c0af7621450",
+      "order": [
+        "separate",
+        "inline"
+      ],
+      "artifactAvailable": true,
+      "separate": {
+        "wallMs": 1160.5138750000042,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 33,
+          "passedAssertions": 33,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "inline": {
+        "wallMs": 842.4523339999723,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 33,
+          "passedAssertions": 33,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "lukeed/mri@94f8c0941088716be3c86b850a40dedbe0a2e520/baseline/0",
+      "taskId": "lukeed/mri@94f8c0941088716be3c86b850a40dedbe0a2e520",
+      "order": [
+        "inline",
+        "separate"
+      ],
+      "artifactAvailable": true,
+      "inline": {
+        "wallMs": 1323.8657919999678,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 78,
+          "passedAssertions": 78,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "separate": {
+        "wallMs": 1598.5168330000015,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 78,
+          "passedAssertions": 78,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "lukeed/mri@94f8c0941088716be3c86b850a40dedbe0a2e520/cascade/0",
+      "taskId": "lukeed/mri@94f8c0941088716be3c86b850a40dedbe0a2e520",
+      "order": [
+        "separate",
+        "inline"
+      ],
+      "artifactAvailable": true,
+      "separate": {
+        "wallMs": 1616.9720419999794,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 78,
+          "passedAssertions": 78,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "inline": {
+        "wallMs": 1272.2914579999633,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 78,
+          "passedAssertions": 78,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "lukeed/mri@94f8c0941088716be3c86b850a40dedbe0a2e520/strong/0",
+      "taskId": "lukeed/mri@94f8c0941088716be3c86b850a40dedbe0a2e520",
+      "order": [
+        "inline",
+        "separate"
+      ],
+      "artifactAvailable": true,
+      "inline": {
+        "wallMs": 2175.302708000003,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 78,
+          "passedAssertions": 78,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "separate": {
+        "wallMs": 3960.853375000006,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 78,
+          "passedAssertions": 78,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "lukeed/mri@e3f239d423fb27850e1249f31756eb25bfa40157/baseline/0",
+      "taskId": "lukeed/mri@e3f239d423fb27850e1249f31756eb25bfa40157",
+      "order": [
+        "separate",
+        "inline"
+      ],
+      "artifactAvailable": true,
+      "separate": {
+        "wallMs": 2081.949208999984,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 48,
+          "passedAssertions": 48,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "inline": {
+        "wallMs": 1394.5699160000077,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 48,
+          "passedAssertions": 48,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "lukeed/mri@e3f239d423fb27850e1249f31756eb25bfa40157/cascade/0",
+      "taskId": "lukeed/mri@e3f239d423fb27850e1249f31756eb25bfa40157",
+      "order": [
+        "inline",
+        "separate"
+      ],
+      "artifactAvailable": true,
+      "inline": {
+        "wallMs": 1244.6498750000028,
+        "result": {
+          "valid": true,
+          "passed": false,
+          "assertions": 48,
+          "passedAssertions": 47,
+          "failedAssertions": 1,
+          "exitCode": 1,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "separate": {
+        "wallMs": 1940.4554159999825,
+        "result": {
+          "valid": true,
+          "passed": false,
+          "assertions": 48,
+          "passedAssertions": 47,
+          "failedAssertions": 1,
+          "exitCode": 1,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "lukeed/mri@e3f239d423fb27850e1249f31756eb25bfa40157/cascade/1",
+      "taskId": "lukeed/mri@e3f239d423fb27850e1249f31756eb25bfa40157",
+      "order": [
+        "separate",
+        "inline"
+      ],
+      "artifactAvailable": true,
+      "separate": {
+        "wallMs": 1615.0543339999858,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 48,
+          "passedAssertions": 48,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "inline": {
+        "wallMs": 1283.2252089999965,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 48,
+          "passedAssertions": 48,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "lukeed/mri@e3f239d423fb27850e1249f31756eb25bfa40157/strong/0",
+      "taskId": "lukeed/mri@e3f239d423fb27850e1249f31756eb25bfa40157",
+      "order": [
+        "inline",
+        "separate"
+      ],
+      "artifactAvailable": true,
+      "inline": {
+        "wallMs": 1160.3409580000443,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 48,
+          "passedAssertions": 48,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "separate": {
+        "wallMs": 1548.4184159999713,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 48,
+          "passedAssertions": 48,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "juliangruber/balanced-match@a508f2cb510d0848684caba628355852384d85be/baseline/0",
+      "taskId": "juliangruber/balanced-match@a508f2cb510d0848684caba628355852384d85be",
+      "order": [
+        "separate",
+        "inline"
+      ],
+      "artifactAvailable": false,
+      "separate": {
+        "wallMs": 1599.5708749999758,
+        "result": {
+          "valid": false,
+          "passed": false,
+          "assertions": 13,
+          "passedAssertions": 11,
+          "failedAssertions": 2,
+          "exitCode": 1,
+          "expectedPendingCount": null,
+          "problems": [
+            "invalid_plan",
+            "protocol_error"
+          ],
+          "candidateFailure": {
+            "policy": "uncaught-source-v1",
+            "kind": "source_exception"
+          }
+        },
+        "syntaxPassed": true
+      },
+      "inline": {
+        "wallMs": 1268.0299159999704,
+        "result": {
+          "valid": false,
+          "passed": false,
+          "assertions": 13,
+          "passedAssertions": 11,
+          "failedAssertions": 2,
+          "exitCode": 1,
+          "expectedPendingCount": null,
+          "problems": [
+            "invalid_plan",
+            "protocol_error"
+          ],
+          "candidateFailure": {
+            "policy": "uncaught-source-v1",
+            "kind": "source_exception"
+          }
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "juliangruber/balanced-match@a508f2cb510d0848684caba628355852384d85be/baseline/1",
+      "taskId": "juliangruber/balanced-match@a508f2cb510d0848684caba628355852384d85be",
+      "order": [
+        "inline",
+        "separate"
+      ],
+      "artifactAvailable": true,
+      "inline": {
+        "wallMs": 1377.8935829999973,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 18,
+          "passedAssertions": 18,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "separate": {
+        "wallMs": 1502.4274580000201,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 18,
+          "passedAssertions": 18,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "juliangruber/balanced-match@a508f2cb510d0848684caba628355852384d85be/cascade/0",
+      "taskId": "juliangruber/balanced-match@a508f2cb510d0848684caba628355852384d85be",
+      "order": [
+        "separate",
+        "inline"
+      ],
+      "artifactAvailable": false,
+      "separate": {
+        "wallMs": 1680.9548749999958,
+        "result": {
+          "valid": false,
+          "passed": false,
+          "assertions": 13,
+          "passedAssertions": 11,
+          "failedAssertions": 2,
+          "exitCode": 1,
+          "expectedPendingCount": null,
+          "problems": [
+            "invalid_plan",
+            "protocol_error"
+          ],
+          "candidateFailure": {
+            "policy": "uncaught-source-v1",
+            "kind": "source_exception"
+          }
+        },
+        "syntaxPassed": true
+      },
+      "inline": {
+        "wallMs": 1594.979541000037,
+        "result": {
+          "valid": false,
+          "passed": false,
+          "assertions": 13,
+          "passedAssertions": 11,
+          "failedAssertions": 2,
+          "exitCode": 1,
+          "expectedPendingCount": null,
+          "problems": [
+            "invalid_plan",
+            "protocol_error"
+          ],
+          "candidateFailure": {
+            "policy": "uncaught-source-v1",
+            "kind": "source_exception"
+          }
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "juliangruber/balanced-match@a508f2cb510d0848684caba628355852384d85be/cascade/1",
+      "taskId": "juliangruber/balanced-match@a508f2cb510d0848684caba628355852384d85be",
+      "order": [
+        "inline",
+        "separate"
+      ],
+      "artifactAvailable": true,
+      "inline": {
+        "wallMs": 1474.3828750000102,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 18,
+          "passedAssertions": 18,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "separate": {
+        "wallMs": 1572.0241249999963,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 18,
+          "passedAssertions": 18,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "juliangruber/balanced-match@a508f2cb510d0848684caba628355852384d85be/strong/0",
+      "taskId": "juliangruber/balanced-match@a508f2cb510d0848684caba628355852384d85be",
+      "order": [
+        "separate",
+        "inline"
+      ],
+      "artifactAvailable": true,
+      "separate": {
+        "wallMs": 1772.2258750000037,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 18,
+          "passedAssertions": 18,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "inline": {
+        "wallMs": 1258.5337500000023,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 18,
+          "passedAssertions": 18,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "juliangruber/balanced-match@13509f74307761e5db684b324de33e4a02360afe/baseline/0",
+      "taskId": "juliangruber/balanced-match@13509f74307761e5db684b324de33e4a02360afe",
+      "order": [
+        "inline",
+        "separate"
+      ],
+      "artifactAvailable": true,
+      "inline": {
+        "wallMs": 1162.513042000006,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 3,
+          "passedAssertions": 3,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "separate": {
+        "wallMs": 1775.980333000014,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 3,
+          "passedAssertions": 3,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "juliangruber/balanced-match@13509f74307761e5db684b324de33e4a02360afe/cascade/0",
+      "taskId": "juliangruber/balanced-match@13509f74307761e5db684b324de33e4a02360afe",
+      "order": [
+        "separate",
+        "inline"
+      ],
+      "artifactAvailable": true,
+      "separate": {
+        "wallMs": 1825.2392080000136,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 3,
+          "passedAssertions": 3,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "inline": {
+        "wallMs": 1388.7435830000322,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 3,
+          "passedAssertions": 3,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "juliangruber/balanced-match@13509f74307761e5db684b324de33e4a02360afe/strong/0",
+      "taskId": "juliangruber/balanced-match@13509f74307761e5db684b324de33e4a02360afe",
+      "order": [
+        "inline",
+        "separate"
+      ],
+      "artifactAvailable": true,
+      "inline": {
+        "wallMs": 1192.6775420000195,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 3,
+          "passedAssertions": 3,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "separate": {
+        "wallMs": 1751.5413749999716,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 3,
+          "passedAssertions": 3,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "inspect-js/object-inspect@512a0414e9b2453a62c08c39c76e2f722ce5a2bc/baseline/0",
+      "taskId": "inspect-js/object-inspect@512a0414e9b2453a62c08c39c76e2f722ce5a2bc",
+      "order": [
+        "separate",
+        "inline"
+      ],
+      "artifactAvailable": true,
+      "separate": {
+        "wallMs": 1562.2561250000144,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 20,
+          "passedAssertions": 20,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "inline": {
+        "wallMs": 1154.860708000022,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 20,
+          "passedAssertions": 20,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "inspect-js/object-inspect@512a0414e9b2453a62c08c39c76e2f722ce5a2bc/cascade/0",
+      "taskId": "inspect-js/object-inspect@512a0414e9b2453a62c08c39c76e2f722ce5a2bc",
+      "order": [
+        "inline",
+        "separate"
+      ],
+      "artifactAvailable": true,
+      "inline": {
+        "wallMs": 1184.6985420000274,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 20,
+          "passedAssertions": 20,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "separate": {
+        "wallMs": 1479.0008329999982,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 20,
+          "passedAssertions": 20,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "inspect-js/object-inspect@512a0414e9b2453a62c08c39c76e2f722ce5a2bc/strong/0",
+      "taskId": "inspect-js/object-inspect@512a0414e9b2453a62c08c39c76e2f722ce5a2bc",
+      "order": [
+        "separate",
+        "inline"
+      ],
+      "artifactAvailable": true,
+      "separate": {
+        "wallMs": 1427.2582500000135,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 20,
+          "passedAssertions": 20,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "inline": {
+        "wallMs": 1096.349291999999,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 20,
+          "passedAssertions": 20,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "visionmedia/bytes.js@db70acb42f59ef8b1407d9efeac1ee3b4394e3ef/baseline/0",
+      "taskId": "visionmedia/bytes.js@db70acb42f59ef8b1407d9efeac1ee3b4394e3ef",
+      "order": [
+        "inline",
+        "separate"
+      ],
+      "artifactAvailable": true,
+      "inline": {
+        "wallMs": 963.3585830000229,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 29,
+          "passedAssertions": 29,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": 0,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "separate": {
+        "wallMs": 1317.6534170000232,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 29,
+          "passedAssertions": 29,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": 0,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "visionmedia/bytes.js@db70acb42f59ef8b1407d9efeac1ee3b4394e3ef/cascade/0",
+      "taskId": "visionmedia/bytes.js@db70acb42f59ef8b1407d9efeac1ee3b4394e3ef",
+      "order": [
+        "separate",
+        "inline"
+      ],
+      "artifactAvailable": true,
+      "separate": {
+        "wallMs": 1512.4301249999553,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 29,
+          "passedAssertions": 29,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": 0,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "inline": {
+        "wallMs": 957.9289160000044,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 29,
+          "passedAssertions": 29,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": 0,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "visionmedia/bytes.js@db70acb42f59ef8b1407d9efeac1ee3b4394e3ef/strong/0",
+      "taskId": "visionmedia/bytes.js@db70acb42f59ef8b1407d9efeac1ee3b4394e3ef",
+      "order": [
+        "inline",
+        "separate"
+      ],
+      "artifactAvailable": true,
+      "inline": {
+        "wallMs": 1035.3720840000315,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 29,
+          "passedAssertions": 29,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": 0,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "separate": {
+        "wallMs": 1286.2592920000316,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 29,
+          "passedAssertions": 29,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": 0,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "jshttp/fresh@ee7367318cf86a77e8259c63ee014ff0f8853437/baseline/0",
+      "taskId": "jshttp/fresh@ee7367318cf86a77e8259c63ee014ff0f8853437",
+      "order": [
+        "separate",
+        "inline"
+      ],
+      "artifactAvailable": true,
+      "separate": {
+        "wallMs": 1743.0825419999892,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 23,
+          "passedAssertions": 23,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "inline": {
+        "wallMs": 967.4784999999683,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 23,
+          "passedAssertions": 23,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "jshttp/fresh@ee7367318cf86a77e8259c63ee014ff0f8853437/cascade/0",
+      "taskId": "jshttp/fresh@ee7367318cf86a77e8259c63ee014ff0f8853437",
+      "order": [
+        "inline",
+        "separate"
+      ],
+      "artifactAvailable": true,
+      "inline": {
+        "wallMs": 1086.2686669999966,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 23,
+          "passedAssertions": 23,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "separate": {
+        "wallMs": 1351.1934170000022,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 23,
+          "passedAssertions": 23,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "jshttp/fresh@ee7367318cf86a77e8259c63ee014ff0f8853437/strong/0",
+      "taskId": "jshttp/fresh@ee7367318cf86a77e8259c63ee014ff0f8853437",
+      "order": [
+        "separate",
+        "inline"
+      ],
+      "artifactAvailable": true,
+      "separate": {
+        "wallMs": 1224.4694160000072,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 23,
+          "passedAssertions": 23,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "inline": {
+        "wallMs": 950.6313329999684,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 23,
+          "passedAssertions": 23,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "jshttp/range-parser@eba9c7a9cb0fa60d299b392d459fa56d6a21ce80/baseline/0",
+      "taskId": "jshttp/range-parser@eba9c7a9cb0fa60d299b392d459fa56d6a21ce80",
+      "order": [
+        "inline",
+        "separate"
+      ],
+      "artifactAvailable": true,
+      "inline": {
+        "wallMs": 740.5350420000032,
+        "result": {
+          "valid": true,
+          "passed": false,
+          "assertions": 24,
+          "passedAssertions": 22,
+          "failedAssertions": 2,
+          "exitCode": 1,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "separate": {
+        "wallMs": 1097.7159160000156,
+        "result": {
+          "valid": true,
+          "passed": false,
+          "assertions": 24,
+          "passedAssertions": 22,
+          "failedAssertions": 2,
+          "exitCode": 1,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "jshttp/range-parser@eba9c7a9cb0fa60d299b392d459fa56d6a21ce80/baseline/1",
+      "taskId": "jshttp/range-parser@eba9c7a9cb0fa60d299b392d459fa56d6a21ce80",
+      "order": [
+        "separate",
+        "inline"
+      ],
+      "artifactAvailable": true,
+      "separate": {
+        "wallMs": 1111.1925410000258,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 24,
+          "passedAssertions": 24,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "inline": {
+        "wallMs": 942.5546249999898,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 24,
+          "passedAssertions": 24,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "jshttp/range-parser@eba9c7a9cb0fa60d299b392d459fa56d6a21ce80/cascade/0",
+      "taskId": "jshttp/range-parser@eba9c7a9cb0fa60d299b392d459fa56d6a21ce80",
+      "order": [
+        "inline",
+        "separate"
+      ],
+      "artifactAvailable": true,
+      "inline": {
+        "wallMs": 1026.3372499999823,
+        "result": {
+          "valid": true,
+          "passed": false,
+          "assertions": 24,
+          "passedAssertions": 21,
+          "failedAssertions": 3,
+          "exitCode": 1,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "separate": {
+        "wallMs": 1257.4171250000363,
+        "result": {
+          "valid": true,
+          "passed": false,
+          "assertions": 24,
+          "passedAssertions": 21,
+          "failedAssertions": 3,
+          "exitCode": 1,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "jshttp/range-parser@eba9c7a9cb0fa60d299b392d459fa56d6a21ce80/cascade/1",
+      "taskId": "jshttp/range-parser@eba9c7a9cb0fa60d299b392d459fa56d6a21ce80",
+      "order": [
+        "separate",
+        "inline"
+      ],
+      "artifactAvailable": true,
+      "separate": {
+        "wallMs": 1106.391958000022,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 24,
+          "passedAssertions": 24,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "inline": {
+        "wallMs": 877.0410419999971,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 24,
+          "passedAssertions": 24,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "jshttp/range-parser@eba9c7a9cb0fa60d299b392d459fa56d6a21ce80/strong/0",
+      "taskId": "jshttp/range-parser@eba9c7a9cb0fa60d299b392d459fa56d6a21ce80",
+      "order": [
+        "inline",
+        "separate"
+      ],
+      "artifactAvailable": true,
+      "inline": {
+        "wallMs": 958.9994580000057,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 24,
+          "passedAssertions": 24,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "separate": {
+        "wallMs": 1270.0207079999964,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 24,
+          "passedAssertions": 24,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "content-type-3bd7cfe2bf1e/baseline/0",
+      "taskId": "content-type-3bd7cfe2bf1e",
+      "order": [
+        "separate",
+        "inline"
+      ],
+      "artifactAvailable": true,
+      "separate": {
+        "wallMs": 1182.173084000009,
+        "result": {
+          "valid": true,
+          "passed": false,
+          "assertions": 48,
+          "passedAssertions": 46,
+          "failedAssertions": 2,
+          "exitCode": 1,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "inline": {
+        "wallMs": 896.9231249999721,
+        "result": {
+          "valid": true,
+          "passed": false,
+          "assertions": 48,
+          "passedAssertions": 46,
+          "failedAssertions": 2,
+          "exitCode": 1,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "content-type-3bd7cfe2bf1e/baseline/1",
+      "taskId": "content-type-3bd7cfe2bf1e",
+      "order": [
+        "inline",
+        "separate"
+      ],
+      "artifactAvailable": true,
+      "inline": {
+        "wallMs": 955.850832999975,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 48,
+          "passedAssertions": 48,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "separate": {
+        "wallMs": 1375.2579999999725,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 48,
+          "passedAssertions": 48,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "content-type-3bd7cfe2bf1e/cascade/0",
+      "taskId": "content-type-3bd7cfe2bf1e",
+      "order": [
+        "separate",
+        "inline"
+      ],
+      "artifactAvailable": true,
+      "separate": {
+        "wallMs": 1150.9221670000115,
+        "result": {
+          "valid": true,
+          "passed": false,
+          "assertions": 48,
+          "passedAssertions": 44,
+          "failedAssertions": 4,
+          "exitCode": 1,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "inline": {
+        "wallMs": 784.2203750000335,
+        "result": {
+          "valid": true,
+          "passed": false,
+          "assertions": 48,
+          "passedAssertions": 44,
+          "failedAssertions": 4,
+          "exitCode": 1,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "content-type-3bd7cfe2bf1e/cascade/1",
+      "taskId": "content-type-3bd7cfe2bf1e",
+      "order": [
+        "inline",
+        "separate"
+      ],
+      "artifactAvailable": true,
+      "inline": {
+        "wallMs": 931.6965830000117,
+        "result": {
+          "valid": true,
+          "passed": false,
+          "assertions": 48,
+          "passedAssertions": 45,
+          "failedAssertions": 3,
+          "exitCode": 1,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "separate": {
+        "wallMs": 1256.769042,
+        "result": {
+          "valid": true,
+          "passed": false,
+          "assertions": 48,
+          "passedAssertions": 45,
+          "failedAssertions": 3,
+          "exitCode": 1,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "content-type-3bd7cfe2bf1e/cascade/2",
+      "taskId": "content-type-3bd7cfe2bf1e",
+      "order": [
+        "separate",
+        "inline"
+      ],
+      "artifactAvailable": true,
+      "separate": {
+        "wallMs": 1302.1259580000187,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 48,
+          "passedAssertions": 48,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "inline": {
+        "wallMs": 851.0299999999697,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 48,
+          "passedAssertions": 48,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "content-type-3bd7cfe2bf1e/strong/0",
+      "taskId": "content-type-3bd7cfe2bf1e",
+      "order": [
+        "inline",
+        "separate"
+      ],
+      "artifactAvailable": true,
+      "inline": {
+        "wallMs": 863.0524999999907,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 48,
+          "passedAssertions": 48,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "separate": {
+        "wallMs": 1338.2520409999997,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 48,
+          "passedAssertions": 48,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "pino-error-a8f47a7dbf5e/baseline/0",
+      "taskId": "pino-error-a8f47a7dbf5e",
+      "order": [
+        "separate",
+        "inline"
+      ],
+      "artifactAvailable": true,
+      "separate": {
+        "wallMs": 1314.851958000043,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 19,
+          "passedAssertions": 19,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "inline": {
+        "wallMs": 865.9358750000247,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 19,
+          "passedAssertions": 19,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "pino-error-a8f47a7dbf5e/cascade/0",
+      "taskId": "pino-error-a8f47a7dbf5e",
+      "order": [
+        "inline",
+        "separate"
+      ],
+      "artifactAvailable": true,
+      "inline": {
+        "wallMs": 837.662249999994,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 19,
+          "passedAssertions": 19,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "separate": {
+        "wallMs": 1132.8614579999703,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 19,
+          "passedAssertions": 19,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    },
+    {
+      "id": "pino-error-a8f47a7dbf5e/strong/0",
+      "taskId": "pino-error-a8f47a7dbf5e",
+      "order": [
+        "separate",
+        "inline"
+      ],
+      "artifactAvailable": true,
+      "separate": {
+        "wallMs": 1262.79108299996,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 19,
+          "passedAssertions": 19,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      },
+      "inline": {
+        "wallMs": 876.827042000019,
+        "result": {
+          "valid": true,
+          "passed": true,
+          "assertions": 19,
+          "passedAssertions": 19,
+          "failedAssertions": 0,
+          "exitCode": 0,
+          "expectedPendingCount": null,
+          "problems": [],
+          "candidateFailure": null
+        },
+        "syntaxPassed": true
+      }
+    }
+  ]
+}

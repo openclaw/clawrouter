@@ -1,5 +1,10 @@
 # Low-cost Fusion research and screening
 
+The [native verifier replay](fusion-native-verifier-study.md) reduced measured
+verification time by 35.24% across all 113 saved attempts, with matching
+verdict/count/admission outcomes and 120 matching controls. It used no model
+calls and does not establish end-to-end workflow or production latency.
+
 The [artifact-aware repair study](fusion-artifact-aware-study.md) passed its
 complete two-draw confirmation: 60/60 task runs per policy, 47.71% lower model
 cost and 5.93% higher mean workflow time than cheap → strong → strong. Both
