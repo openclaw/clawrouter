@@ -118,6 +118,71 @@ export async function runMentoredWorkflow({ models, artifact, initialCostMicros 
 }
 
 /**
+ * Review and edit an existing artifact in one call, with at most one repair.
+ * A caller-supplied predicate may request one more review/repair pair. Callers
+ * own public-only verification, request construction, admission and budgets.
+ */
+export async function runDirectReviewWorkflow({ model, artifact, initialCostMicros = 0,
+  invoke, verify, shouldReview = () => false, onStep = () => {}, maxRepairAttempts = 1,
+  deadlineMs = 900000, signal: callerSignal }) {
+  if (!validModel(model) || artifact === undefined || !Number.isSafeInteger(initialCostMicros)
+    || initialCostMicros < 0 || ![0, 1].includes(maxRepairAttempts)
+    || !Number.isSafeInteger(deadlineMs) || deadlineMs < 1 || deadlineMs > 1800000
+    || [invoke, verify, shouldReview, onStep].some(value => typeof value !== 'function')) {
+    throw new Error('invalid_direct_review_workflow');
+  }
+  const deadline = AbortSignal.timeout(deadlineMs);
+  const signal = callerSignal ? AbortSignal.any([callerSignal, deadline]) : deadline;
+  const inputArtifact = structuredClone(artifact), steps = [], started = performance.now();
+  let costMicros = initialCostMicros, followupRequested = false;
+  async function check(value, stage, feedback) {
+    if (value === null) return { runtimePassed: false, compilerPassed: false,
+      feedback: structuredClone(feedback ?? 'No usable revision.') };
+    const result = await bounded(signal, () => verify({ artifact: structuredClone(value), stage, model, signal }));
+    if (!result || typeof result.runtimePassed !== 'boolean' || typeof result.compilerPassed !== 'boolean'
+      || (result.advisoryPassed !== undefined && typeof result.advisoryPassed !== 'boolean')) {
+      throw new Error('invalid_verification_receipt');
+    }
+    return structuredClone(result);
+  }
+  let current = { artifact: structuredClone(inputArtifact), verification: null };
+  current.verification = await check(current.artifact, 'initial');
+  async function pass(prefix) {
+    let usable = current.artifact;
+    for (let attempt = 0; attempt <= maxRepairAttempts; attempt++) {
+      const stage = prefix + (attempt === 0 ? '-review' : '-repair'), before = performance.now();
+      const generated = await bounded(signal, () => invoke({ stage, model, signal,
+        artifact: structuredClone(usable), feedback: structuredClone(current.verification) }));
+      if (!generated || !Object.hasOwn(generated, 'artifact') || generated.artifact === undefined
+        || !Number.isSafeInteger(generated.costMicros) || generated.costMicros < 0
+        || !Number.isSafeInteger(costMicros + generated.costMicros)) throw new Error('invalid_generation_receipt');
+      costMicros += generated.costMicros;
+      const next = structuredClone(generated.artifact);
+      current = { artifact: next, verification: await check(next, stage, generated.feedback) };
+      const step = { stage, model, costMicros: generated.costMicros, elapsedMs: performance.now() - before,
+        runtimePassed: current.verification.runtimePassed, compilerPassed: current.verification.compilerPassed };
+      steps.push(step);
+      await bounded(signal, () => onStep({ ...step }));
+      if (isPassed(current)) break;
+      if (next !== null) usable = next;
+    }
+  }
+  const finish = () => ({ ...current, publicPassed: isPassed(current), followupRequested,
+    steps, costMicros, elapsedMs: performance.now() - started });
+  signal.throwIfAborted();
+  if (current.artifact === null) return finish();
+  await pass('direct');
+  if (current.artifact !== null) {
+    const decision = await bounded(signal, () => shouldReview({ artifact: structuredClone(current.artifact),
+      inputArtifact: structuredClone(inputArtifact), verification: structuredClone(current.verification), signal }));
+    if (typeof decision !== 'boolean') throw new Error('invalid_followup_decision');
+    followupRequested = decision;
+    if (decision) await pass('followup');
+  }
+  return finish();
+}
+
+/**
  * Execute a fixed, at-most-six-call repair workflow. Artifacts and verification
  * feedback must be structured-cloneable. invoke must reserve a conservative
  * budget before dispatch, report the actual cost, and honor signal. Errors stop

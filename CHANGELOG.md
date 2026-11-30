@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Add an opt-in caller-side direct review/edit helper with one conditional follow-up, a four-call ceiling, and complete cost accounting.
+
 - Record a targeted fusion follow-up that matches strong-workflow quality with lower cost on six exposed development trials.
 
 - Record a direct review-and-edit comparison against both initial and full strong baselines, including its repeated quota-refresh failures.
