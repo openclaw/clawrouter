@@ -51,3 +51,17 @@ test('passing receipts return no diagnostic text', () => {
   value.events = value.events.map(e => ({ ...e, Action: e.Action === 'fail' ? 'pass' : e.Action }));
   assert.equal(goFailureFeedback(value, names).output, '');
 });
+
+test('literal slash labels do not require nonexistent intermediate test events', () => {
+  for (const label of ['path/to/file', 'https://example.test/path', '/absolute/path', 'trailing/']) {
+    const name = 'TestSuite/' + label;
+    const value = { valid: true, passed: false, tests: 2, topLevelTests: 1,
+      failed: [name, 'TestSuite'], events: [
+        { Test: name, Action: 'output', Output: 'literal path failure\n' },
+        { Test: name, Action: 'fail' }, { Test: 'TestSuite', Action: 'fail' },
+      ] };
+    assert.equal(goFailureFeedback(value, ['TestSuite', name]).output, 'literal path failure\n');
+    assert.throws(() => goFailureFeedback(value, [name]), /missing_public_parent/);
+    assert.throws(() => goFailureFeedback(value, ['TestSuite', 'TestSuite/unrelated']));
+  }
+});

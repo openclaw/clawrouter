@@ -5,13 +5,13 @@ import assert from 'node:assert/strict';
 export function goFailureFeedback(result, expectedNames, { maxOutputBytes = 8000 } = {}) {
   assert.equal(result?.valid, true, 'invalid_public_receipt');
   assert.ok(Array.isArray(expectedNames) && expectedNames.length > 0, 'invalid_public_roster');
-  assert.ok(expectedNames.every(name => typeof name === 'string' && name.length > 0
-    && name.split('/').every(part => part.length > 0)), 'invalid_public_roster');
+  assert.ok(expectedNames.every(name => typeof name === 'string' && name.length > 0), 'invalid_public_roster');
   const roster = new Set(expectedNames);
   assert.equal(roster.size, expectedNames.length, 'duplicate_public_test');
   for (const name of roster) {
-    const parent = name.lastIndexOf('/');
-    if (parent !== -1) assert.ok(roster.has(name.slice(0, parent)), 'missing_public_parent');
+    // A t.Run label can contain slashes without emitting intermediate tests.
+    const separator = name.indexOf('/');
+    if (separator !== -1) assert.ok(roster.has(name.slice(0, separator)), 'missing_public_parent');
   }
   assert.equal(result.tests, expectedNames.length, 'incomplete_public_receipt');
   assert.equal(result.topLevelTests, expectedNames.filter(name => !name.includes('/')).length, 'incomplete_public_receipt');

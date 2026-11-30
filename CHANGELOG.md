@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Accept literal slash-containing Go subtest labels in Fusion failure feedback while preserving exact public test identity checks.
+
 - Record independent requirement-probe experiments, including failed generators, a recovered unused-import failure, and limits on the observed verifier gain.
 
 - Add a bounded compiler-diagnostic helper for removing unused Go imports from explicitly allowed benchmark files. It preserves import examples in comments and strings. Callers must recompile and test each correction.
