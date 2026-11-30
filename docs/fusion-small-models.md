@@ -1,8 +1,9 @@
 # Low-cost Fusion research and screening
 
 The [Go numeric-ID pilot](fusion-go-numeric-id-study.md) records an original
-Gitcrawl repair with native phase timings: all final candidates pass, but one
-fallback round violates the repeated cost gate despite aggregate savings.
+Gitcrawl repair with native phase timings. An initial fallback policy fails
+its repeated cost gate; a later three-call cheap-repair policy passes its small
+development screen. Both results and their limits are retained.
 
 The [Go literal-row pilot](fusion-go-row-study.md) adds one small historical
 repair: all three policies passed; cheap-first cost less but took longer than

@@ -1,10 +1,14 @@
 # Native Go numeric-ID pilot
 
-All policies passed the initial Gitcrawl repair and three rotated repeats.
-The repeats used 54.77% less model cost for cascade than strong-only, with
-8.38% more pooled workflow time. However, one fallback round cost more than
-strong-only, so the predeclared per-round cost gate failed. Cheap-only also
-passed every final run; no collaborative-quality gain was demonstrated.
+A revised cheap-repair policy passed three rotated rounds on the same exposed
+Gitcrawl task, saving 86.32% in model cost and 14.52% in pooled workflow time
+versus strong-only. It recovered one rejected draft with a second cheap call.
+Cheap-only also passed every final run: no superior final quality is shown.
+
+The original two-call repeat failed its per-round cost gate despite aggregate
+savings. That result remains below. The later policy adds a third-call ceiling
+for every arm and targeted compiler feedback; its success does not isolate
+either change or establish generalization.
 
 The [recorded observations](fusion-go-numeric-id-study.json) include all calls,
 frozen usage tariffs, native validation timings and protocol/result hashes.
@@ -88,3 +92,33 @@ policy has better quality. Native phase timings help locate local validation
 overhead; they do not remove model variance or shared-cache effects. A useful
 next development question is whether compile errors should receive a cheap,
 diagnostic-guided repair before spending a strong-model call.
+
+## Cheap repair before strong escalation
+
+The next development trial kept the same task, tests, models and rotated order,
+but gave every policy up to three calls. Cheap-only used up to three cheap
+calls, strong-only up to three strong calls, and cascade up to two cheap calls
+then one strong call. Per-call output limits remained 8,192 tokens.
+
+All policies also received bounded compiler diagnostics for editable production
+files, with locations explicitly referring to the rejected candidate. Headers,
+test-file errors, foreign paths and control characters were excluded. This
+changes both feedback and the attempt policy; the experiment is not an ablation
+that identifies which change caused the result.
+
+| Policy | Successful repeats | Calls | Total model cost USD | Pooled workflow seconds |
+| --- | --- | ---: | ---: | ---: |
+| Cheap-only | 3/3 | 5 | 0.008896 | 37.011 |
+| Strong-only | 3/3 | 3 | 0.051046 | 31.532 |
+| Cascade | 3/3 | 4 | 0.006982 | 26.953 |
+
+Every final candidate passed 26 native events. One cheap-only run used all
+three calls; one cascade run used two cheap calls. No strong fallback executed.
+All three cascade rounds met the unchanged correctness and cost gate, and pooled
+time met the 120% ceiling. The development screen passed. The twelve calls cost
+$0.066924; warmup remains separate.
+
+This is evidence for a cheaper repair policy on one exposed task, with sampled
+quality equal to the baselines. Independent draws, shared caches, unknown
+training exposure and the small sample remain material limits. Production
+qualification and defaults are unchanged.
