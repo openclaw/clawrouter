@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Record a failed focused-verification experiment and a zero-call audit of earlier workflow prefixes.
+
 - Record a bounded worker-verification study that recovers quality but fails billed-cost and latency gates.
 
 - Record a requirements-first fusion comparison and distinguish missing initial artifacts from incorrectly implemented mentor findings.
