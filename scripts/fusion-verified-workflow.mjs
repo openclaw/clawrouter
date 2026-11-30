@@ -19,15 +19,18 @@ async function bounded(signal, operation) {
 
 /**
  * Opt-in mentor review of an existing artifact, followed by one worker revision
- * and at most one public-check repair. The adapter must validate and ground
+ * and at most one public-check repair, with an optional artifact-admission retry.
+ * The adapter must validate and ground
  * findings before returning them; null explicitly means an unusable review.
  * Callers own budget reservation, public-only verification and cancellation of
  * provider work. Errors stop execution without authorizing another call.
  */
 export async function runMentoredWorkflow({ models, artifact, initialCostMicros = 0,
-  invoke, verify, onStep = () => {}, maxRepairAttempts = 1, deadlineMs = 900000, signal: callerSignal }) {
+  invoke, verify, onStep = () => {}, maxRepairAttempts = 1, repairRejectedArtifact = false,
+  deadlineMs = 900000, signal: callerSignal }) {
   if (!models || !validModel(models.mentor) || !validModel(models.worker) || artifact === undefined
     || !Number.isSafeInteger(initialCostMicros) || initialCostMicros < 0 || ![0, 1].includes(maxRepairAttempts)
+    || typeof repairRejectedArtifact !== 'boolean'
     || !Number.isSafeInteger(deadlineMs) || deadlineMs < 1 || deadlineMs > 1800000
     || typeof invoke !== 'function' || typeof verify !== 'function' || typeof onStep !== 'function') {
     throw new Error('invalid_mentored_workflow');
@@ -76,9 +79,33 @@ export async function runMentoredWorkflow({ models, artifact, initialCostMicros 
   reviewStatus = findings === null ? 'rejected' : findings.length ? 'findings' : 'empty';
   await record('mentor-review', mentor, review.cost, review.before, { reviewStatus });
   if (!findings?.length) return finish(current);
+  let rejectedInput = null;
   for (let attempt = 0; attempt <= maxRepairAttempts; attempt++) {
     const stage = attempt === 0 ? 'worker-revision' : 'worker-repair';
+    const input = current;
     const generated = await call(stage, worker, current, findings);
+    if (!Object.hasOwn(generated.result, 'artifact') || generated.result.artifact === undefined) {
+      throw new Error('invalid_generation_receipt');
+    }
+    const next = structuredClone(generated.result.artifact);
+    if (repairRejectedArtifact && next === null && generated.result.rejection?.kind === 'artifact-validation') {
+      if (!Object.hasOwn(generated.result.rejection, 'feedback') || generated.result.rejection.feedback === undefined) {
+        throw new Error('invalid_generation_receipt');
+      }
+      rejectedInput = { artifact: structuredClone(input.artifact), verification: {
+        runtimePassed: false, compilerPassed: false,
+        feedback: { rejected: 'artifact-validation', diagnostics: structuredClone(generated.result.rejection.feedback),
+          previousVerification: structuredClone(input.verification) },
+      } };
+    }
+    current = { artifact: next, verification: await check(next, stage, worker) };
+    await record(stage, worker, generated.cost, generated.before, {
+      runtimePassed: current.verification.runtimePassed, compilerPassed: current.verification.compilerPassed });
+    if (current.artifact === null || isPassed(current)) break;
+  }
+  if (rejectedInput) {
+    const stage = 'worker-admission-repair';
+    const generated = await call(stage, worker, rejectedInput, findings);
     if (!Object.hasOwn(generated.result, 'artifact') || generated.result.artifact === undefined) {
       throw new Error('invalid_generation_receipt');
     }
@@ -86,7 +113,6 @@ export async function runMentoredWorkflow({ models, artifact, initialCostMicros 
     current = { artifact: next, verification: await check(next, stage, worker) };
     await record(stage, worker, generated.cost, generated.before, {
       runtimePassed: current.verification.runtimePassed, compilerPassed: current.verification.compilerPassed });
-    if (current.artifact === null || isPassed(current)) break;
   }
   return finish(current);
 }
