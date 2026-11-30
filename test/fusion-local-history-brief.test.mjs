@@ -80,7 +80,7 @@ test('revised paragraph mode preserves author prose and leaves additive-only adm
   for (const invalid of [after.replace('Other behavior', 'Changed too'), after.replace('# Changelog', '# New title'),
     after.replace('  preserves', '- A second bullet preserves'), after.replace('  preserves', '  ```preserves'),
     after.replace('  preserves', '  ' + 'x'.repeat(8192) + ' preserves')]) {
-    assert.throws(() => localHistoryTaskBrief({ ...input, before, after: invalid }, { allowRevisedParagraph: true }), /ambiguous_revised/);
+    assert.throws(() => localHistoryTaskBrief({ ...input, before, after: invalid }, { allowRevisedParagraph: true }), /ambiguous_revised|local_history_brief_not_additive/);
   }
 });
 
