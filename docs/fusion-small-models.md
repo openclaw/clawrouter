@@ -58,6 +58,11 @@ The [Go review-cursor pilot](fusion-go-cursor-study.md) adds one fresh task: all
 policies pass, with lower cheap-first cost and observed time in the initial
 draw and three rotated repeats. Cheap-only also passes; this is limited development evidence, not production qualification.
 
+The [MIME repair study](fusion-vcard-mime-study.md) records 1/3 original-test
+passes for the cascade versus 0/3 for either control. A separate URL check
+shows that the strong-only failures may be equivalent URI spellings, so these
+scores do not establish a functional Fusion gain.
+
 The [vCard regression study](fusion-vcard-regression-study.md) passed 2/3
 complete runs for cheap-only and the cascade versus 3/3 for strong-only.
 All initial public checks passed, so no strong fallback ran. The two false
