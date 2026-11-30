@@ -1,0 +1,233 @@
+{
+  "schemaVersion": 1,
+  "task": {
+    "repository": "openclaw/gitcrawl",
+    "commit": "f4619fd824b201e8df4c70ee11af8130229214fb",
+    "base": "eded4c745d6fe7dcf129f35740659aa640307fe2",
+    "freshBeforeOriginalRun": true
+  },
+  "originalRun": {
+    "completed": false,
+    "order": [
+      "strong",
+      "cascade",
+      "cheap"
+    ],
+    "maximumCalls": 9,
+    "actualCalls": 3,
+    "failure": "cheap candidate timed out in public test after 30 seconds; incomplete top-level receipts aborted the original runner",
+    "cheapPolicyCompleted": false,
+    "strongFallbackUsed": false
+  },
+  "calls": [
+    {
+      "policy": "strong",
+      "model": "openai/gpt-6.1-terra",
+      "usage": {
+        "uncachedInputTokens": 18872,
+        "cacheReadInputTokens": 0,
+        "cacheWriteInputTokens": 0,
+        "cacheWrite1hInputTokens": 0,
+        "outputTokens": 1292
+      },
+      "tariffUSDPerMillionTokens": {
+        "input": 1.0,
+        "cached": 0.049999999999999996,
+        "write": 1.25,
+        "output": 5.0
+      },
+      "requestUSD": 0,
+      "costMicros": 25332,
+      "inferenceMs": 16905.127082999992,
+      "protocolSha256": "fefb74b42304f81d0f81afdc8b010d7fddf8526a1ead889885467114782d7f40",
+      "journalSha256": "ceeb1ac057c7f6fe22c3fec209eb73b51261fae5c0a660c74afed38c4c65f01c",
+      "stateSha256": "d805a71999adef5b12bdf419fc303caf3bb7224d410e54305388c1d72f2ede3b"
+    },
+    {
+      "policy": "cascade",
+      "model": "openai/gpt-6-luna",
+      "usage": {
+        "uncachedInputTokens": 18872,
+        "cacheReadInputTokens": 0,
+        "cacheWriteInputTokens": 0,
+        "cacheWrite1hInputTokens": 0,
+        "outputTokens": 921
+      },
+      "tariffUSDPerMillionTokens": {
+        "input": 0.1,
+        "cached": 0.01,
+        "write": 0.125,
+        "output": 0.5
+      },
+      "requestUSD": 0,
+      "costMicros": 2348,
+      "inferenceMs": 8029.612500000003,
+      "protocolSha256": "566ffa1cbc9495135a9c0b7637f8e00527777bcef2acdeccc7fd6789ae070d01",
+      "journalSha256": "2624ec741973100e01ccd91533b3f9ab214674e290c21dff9b3cc556ad48f719",
+      "stateSha256": "a25f898e070d8000bf3a296aa0d37699fd496adb95cac88428048517e1e8c2e0"
+    },
+    {
+      "policy": "cheap",
+      "model": "openai/gpt-6-luna",
+      "usage": {
+        "uncachedInputTokens": 18872,
+        "cacheReadInputTokens": 0,
+        "cacheWriteInputTokens": 0,
+        "cacheWrite1hInputTokens": 0,
+        "outputTokens": 1926
+      },
+      "tariffUSDPerMillionTokens": {
+        "input": 0.1,
+        "cached": 0.01,
+        "write": 0.125,
+        "output": 0.5
+      },
+      "requestUSD": 0,
+      "costMicros": 2851,
+      "inferenceMs": 13195.205208999992,
+      "protocolSha256": "137af4fd718f463e181c1baf561ddb06cf27121a36533fcd8e0f90bcae19a464",
+      "journalSha256": "f9e9c107c1833b7420c7c3b8af254e64b32cacf3531496d4e63b00a024ce89a3",
+      "stateSha256": "c1329aa92ee6dffe05393e1bbdb0b29f01373b059445ff861201e29da2c12f20"
+    }
+  ],
+  "qualification": [
+    {
+      "split": "public",
+      "reference": true,
+      "valid": true,
+      "passed": true,
+      "testEntries": 8,
+      "topLevelTests": 2,
+      "skips": 0
+    },
+    {
+      "split": "public",
+      "reference": false,
+      "valid": true,
+      "passed": false,
+      "testEntries": 8,
+      "topLevelTests": 2,
+      "skips": 0
+    },
+    {
+      "split": "hidden",
+      "reference": true,
+      "valid": true,
+      "passed": true,
+      "testEntries": 1,
+      "topLevelTests": 1,
+      "skips": 0
+    },
+    {
+      "split": "hidden",
+      "reference": false,
+      "valid": true,
+      "passed": false,
+      "testEntries": 1,
+      "topLevelTests": 1,
+      "skips": 0
+    },
+    {
+      "split": "full",
+      "reference": true,
+      "valid": true,
+      "passed": true,
+      "testEntries": 9,
+      "topLevelTests": 3,
+      "skips": 0
+    },
+    {
+      "split": "full",
+      "reference": false,
+      "valid": true,
+      "passed": false,
+      "testEntries": 9,
+      "topLevelTests": 3,
+      "skips": 0
+    }
+  ],
+  "recovery": {
+    "modelCalls": 0,
+    "originalRunCompleted": false,
+    "rows": [
+      {
+        "mode": "strong",
+        "stage": "full-bug",
+        "passed": true,
+        "topLevelTests": 3,
+        "testEntries": 9,
+        "skips": 0
+      },
+      {
+        "mode": "cascade",
+        "stage": "full-bug",
+        "passed": true,
+        "topLevelTests": 3,
+        "testEntries": 9,
+        "skips": 0
+      },
+      {
+        "mode": "parent",
+        "stage": "original-package",
+        "passed": true,
+        "topLevelTests": 124,
+        "testEntries": 305,
+        "skips": 0
+      },
+      {
+        "mode": "reference",
+        "stage": "original-package",
+        "passed": true,
+        "topLevelTests": 124,
+        "testEntries": 305,
+        "skips": 0
+      },
+      {
+        "mode": "strong",
+        "stage": "original-package",
+        "passed": true,
+        "topLevelTests": 124,
+        "testEntries": 305,
+        "skips": 0
+      },
+      {
+        "mode": "cascade",
+        "stage": "original-package",
+        "passed": true,
+        "topLevelTests": 124,
+        "testEntries": 305,
+        "skips": 0
+      }
+    ],
+    "cheapCandidate": {
+      "accepted": false,
+      "kind": "test-timeout",
+      "timeoutMs": 30000
+    }
+  },
+  "accounting": {
+    "budgetMicros": 400000000,
+    "priorMicros": 338050507,
+    "newCostMicros": 30531,
+    "spentMicros": 338081038,
+    "remainingMicros": 61918962,
+    "reservedMicros": 0,
+    "basis": "returned token usage and frozen tariffs; upward rounding per call, not provider invoices"
+  },
+  "provenance": {
+    "originalProtocolSha256": "9fefe3a3fdbce81dff60534781542605f879130a929199ffc8d91e74da35aa0d",
+    "originalFailureSha256": "3240ec5f2bebfd18a1e5d2d493ff6fddb6a8642ca634b38cdeb9f23f4be14c55",
+    "originalAuditSha256": "d65a9a9b5f91fe4ad152870f9ec7c03d01b121867fc63f5be940ed445091304e",
+    "recoveryProtocolSha256": "3d3929a79d571a80ef0fe30b901f8a1554b4bce855bdebeeaa3a46e32a9ce4c7",
+    "recoveryResultSha256": "b9bc69c8a33564c677d029caec9e2ff120c336cc159f8465c7dddacc5024b048"
+  },
+  "limits": {
+    "productionQualified": false,
+    "fusionGainEstablished": false,
+    "completedPolicyComparison": false,
+    "workflowLatencyComparisonAvailable": false,
+    "independentHistoricalTasks": 1,
+    "independentDrawsPerPolicy": 1,
+    "promptsAndCompletionsPublished": false
+  }
+}

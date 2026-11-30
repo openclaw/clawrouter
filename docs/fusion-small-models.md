@@ -1,5 +1,10 @@
 # Low-cost Fusion research and screening
 
+The [pagination recovery smoke](fusion-pagination-recovery.md) retains an interrupted
+three-call comparison and a zero-inference recovery. Two saved patches pass all
+original bug and package tests; the third candidate timed out. The cascade used
+only one cheap call, so this establishes no gain from mixing models.
+
 The [fresh Go smoke test](fusion-fresh-go-smoke.md) passed one new historical
 task in all three policies. The cascade cost 46.07% less than strong-only, but
 fixed cheap repair cost 83.21% less and ran 42.80% faster than the cascade.
