@@ -23,12 +23,14 @@ async function bounded(signal, operation) {
  * the workflow; they never authorize another provider call or a model fallback.
  */
 export async function runVerifiedWorkflow({ models, invoke, verify, onStep = () => {}, strategy = 'fusion',
-  fallbackMode = 'fresh', fallbackAttempts = 1, draftAttempts = 1, repairMissingDraft = true,
+  fallbackMode = 'fresh', fallbackAttempts = 1, draftAttempts = 1, repairMissingDraft = true, maxAttempts,
   deadlineMs = 900000, signal: callerSignal }) {
   const requiredModels = strategy === 'cascade' ? ['draft', 'repair'] : ['draft', 'repair', 'compiler'];
   if (!['fusion', 'strong', 'cascade'].includes(strategy) || !Number.isSafeInteger(deadlineMs) || deadlineMs < 1 || deadlineMs > 1800000
     || !['fresh', 'repair'].includes(fallbackMode) || (fallbackMode === 'repair' && strategy !== 'cascade')
     || ![1, 2].includes(draftAttempts) || (draftAttempts !== 1 && strategy !== 'cascade')
+    || (maxAttempts !== undefined && (strategy !== 'cascade' || !Number.isSafeInteger(maxAttempts)
+      || maxAttempts < 1 || maxAttempts > draftAttempts + fallbackAttempts))
     || typeof repairMissingDraft !== 'boolean' || (!repairMissingDraft && strategy !== 'cascade')
     || ![1, 2].includes(fallbackAttempts) || (fallbackAttempts !== 1 && strategy !== 'cascade')
     || typeof invoke !== 'function' || typeof verify !== 'function' || typeof onStep !== 'function'
@@ -41,7 +43,7 @@ export async function runVerifiedWorkflow({ models, invoke, verify, onStep = () 
   const deadline = AbortSignal.timeout(deadlineMs);
   const signal = callerSignal ? AbortSignal.any([callerSignal, deadline]) : deadline;
   const started = performance.now(), steps = []; let totalCostMicros = 0;
-  const callLimit = strategy === 'fusion' ? 6 : strategy === 'cascade' ? draftAttempts + fallbackAttempts : 2;
+  const callLimit = strategy === 'fusion' ? 6 : strategy === 'cascade' ? (maxAttempts ?? draftAttempts + fallbackAttempts) : 2;
   async function attempt(stage, model, previous = null) {
     if (steps.length >= callLimit) throw new Error('verified_workflow_call_limit');
     const before = performance.now();
@@ -70,13 +72,13 @@ export async function runVerifiedWorkflow({ models, invoke, verify, onStep = () 
     steps, costMicros: totalCostMicros, elapsedMs: performance.now() - started });
   if (strategy === 'cascade') {
     let first = await attempt('draft', models.draft);
-    if (isPassed(first)) return finish(first);
+    if (isPassed(first) || steps.length === callLimit) return finish(first);
     if (draftAttempts === 2 && (repairMissingDraft || first.artifact !== null)) {
       first = await attempt('draft-repair', models.draft, first);
-      if (isPassed(first)) return finish(first);
+      if (isPassed(first) || steps.length === callLimit) return finish(first);
     }
     const fallback = await attempt('strong-fallback', models.repair, fallbackMode === 'repair' ? first : null);
-    return finish(isPassed(fallback) || fallbackAttempts === 1 ? fallback
+    return finish(isPassed(fallback) || fallbackAttempts === 1 || steps.length === callLimit ? fallback
       : await attempt('strong-fallback-repair', models.repair, fallback));
   }
   if (strategy === 'strong') {

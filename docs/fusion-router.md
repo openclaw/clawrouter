@@ -508,6 +508,20 @@ feedback bounds, cancellation and error handling apply to the cheap repair too.
 This caller-side option changes no Worker route or production default and does
 not establish a workload quality or cost gain.
 
+Set `maxAttempts` to impose a total call cap on the native cascade. It must be
+an integer from 1 through `draftAttempts + fallbackAttempts`. Reaching the cap
+returns the latest verified result, including a failed result; it does not
+throw or start another model call. Without this option, existing limits remain.
+
+For an artifact-aware three-call policy, use `draftAttempts: 2`,
+`repairMissingDraft: false`, `fallbackAttempts: 2`, `fallbackMode: 'repair'`,
+and `maxAttempts: 3`. A usable failed draft can use cheap → cheap → strong;
+a missing draft can use cheap → strong → strong. Stop on the first public pass.
+Reserve for the more expensive permitted sequence. This bounds helper dispatches,
+not calls a caller makes inside its adapter, and does not itself qualify a
+policy for production. The option is also available on `runVerifiedWorkflow`
+with `strategy: 'cascade'`.
+
 For evaluations that need hidden bug regressions, use the opt-in
 `splitRegressionSuiteTest(id, { path, content, before }, parse)` from
 `scripts/fusion-regression-holdout.mjs`. Supply the fixed test source as
