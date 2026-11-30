@@ -1,10 +1,10 @@
 # Native Go empty-page pilot
 
-A selected historical Go repair passed under cheap-only, strong-only and
-cheap-first cascade policies. Cascade used 89.29% less model cost and 52.22%
-less warm workflow time than strong-only in this run. Cheap-only also passed
-and cost less than cascade. No strong fallback ran, so this is evidence for
-cheap routing on this case, not a collaborative-quality gain.
+The initial selected Go repair passed all three policies with large cost and
+timing savings. Three rotated repeats retained an 88.01% model-cost reduction
+for cascade versus strong-only, but took 45.19% more pooled workflow time.
+The repeat therefore failed its prespecified latency gate. Cheap-only also
+passed every run; no strong fallback or collaborative-quality gain was shown.
 
 The [recorded observations](fusion-go-empty-page-study.json) include every
 call's usage, frozen tariffs and protocol/result hashes. The private harness
@@ -44,7 +44,8 @@ output-token limit and low reasoning effort. Recorded model IDs were
 | Strong-only | 5/5 | 1 | 0.005490 | 9.198 |
 | Cascade | 5/5 | 1 | 0.000588 | 4.394 |
 
-Costs use observed usage and frozen tariffs, rounded upward per call; they are
+Costs use observed usage and frozen tariffs rounded to integer nanodollars
+per token, then upward to microUSD per call; they are
 not invoice reconciliation or current price quotations. All calls cost
 $0.006652. Workflow time includes model calls and public validation, excluding
 12.162 seconds of shared compiler warmup and later combined grading.
@@ -59,3 +60,30 @@ pagination repair. It is correlated evidence, with unknown training exposure,
 and selected tests do not represent the full project suite. It does not erase
 the [earlier fallback cost regression](fusion-go-cascade-study.md) or satisfy
 broader production qualification.
+
+## Three-round stability check
+
+A follow-up fixed three policy orders before making new calls: cheap / strong /
+cascade, strong / cascade / cheap, and cascade / cheap / strong. It reused the
+same source, tests, model configurations and two-call ceilings. These are
+repeated measurements of one exposed task, not three new tasks. Combined
+grading again waited until all nine policies finished.
+
+| Policy | Successful repeats | Calls | Total model cost USD | Pooled workflow seconds |
+| --- | --- | ---: | ---: | ---: |
+| Cheap-only | 3/3 | 3 | 0.002012 | 27.744 |
+| Strong-only | 3/3 | 3 | 0.016385 | 17.688 |
+| Cascade | 3/3 | 3 | 0.001964 | 25.681 |
+
+Every repeat passed the five selected native events. Each round's cascade cost
+was below 90% of strong-only cost, including normalized cost. But pooled cascade
+time exceeded 120% of strong-only time, so the combined development gate failed.
+The repeats cost $0.020361, excluding a separate shared warmup. The normalized
+cost check uses uncached-equivalent floating-point tariffs; its one-microUSD
+rounding differences are retained in the observations.
+
+The third cascade run took 14.185 seconds, including 3.171 seconds of recorded
+model HTTP time. The difference includes local orchestration and validation;
+these measurements do not identify a specific cause of the delay. This is a
+reason to retain full workflow timing rather than report model time alone.
+The initial single-run latency win is not a stable result.
