@@ -492,6 +492,22 @@ repair call. This option does not establish a workload quality or cost gain.
 This is an in-memory helper; it has no stored state, pending callbacks or native
 deployment transition. Callers continue to own provider admission and accounting.
 
+Set `draftAttempts: 2` on `runNativeCascade` to allow one cheap repair before
+strong fallback. The repair request uses `phase: 'initial-repair'`, the draft
+model, an isolated copy of the rejected artifact, and only its explicit
+`publicFeedback` (at most 12,000 UTF-8 bytes). A missing artifact stays `null`.
+A public pass stops the workflow; this option does not add a review after success.
+If the repair fails, a repair-mode strong fallback receives that latest artifact
+and its feedback, without substituting feedback from the original draft.
+
+Set `repairMissingDraft: false` to skip the cheap repair when the first artifact
+is missing. Usable failed drafts still receive the configured repair. Defaults
+remain one draft and one fallback. Combining two draft attempts with two fallback
+attempts permits four calls; reserve for each allowed attempt. Verification,
+feedback bounds, cancellation and error handling apply to the cheap repair too.
+This caller-side option changes no Worker route or production default and does
+not establish a workload quality or cost gain.
+
 For evaluations that need hidden bug regressions, use the opt-in
 `splitRegressionSuiteTest(id, { path, content, before }, parse)` from
 `scripts/fusion-regression-holdout.mjs`. Supply the fixed test source as
