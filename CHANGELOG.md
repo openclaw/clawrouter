@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Record a fourth native Go Fusion pilot with complete pagination regression checks, lower observed cost and time than strong-only, and explicit cheap-only and sampling limits.
+
 - Record a fresh native Go review-cursor Fusion pilot and three rotated repeats with complete held-out grading and explicit cost, timing and generalization limits.
 
 - Record a native Go empty-page Fusion pilot and rotated repeats that preserve cost savings but fail the workflow latency gate.
