@@ -54,6 +54,11 @@ The [Go review-cursor pilot](fusion-go-cursor-study.md) adds one fresh task: all
 policies pass, with lower cheap-first cost and observed time in the initial
 draw and three rotated repeats. Cheap-only also passes; this is limited development evidence, not production qualification.
 
+The [vCard regression study](fusion-vcard-regression-study.md) passed 2/3
+complete runs for cheap-only and the cascade versus 3/3 for strong-only.
+All initial public checks passed, so no strong fallback ran. The two false
+accepts broke unchanged invalid-UTF-8 behavior; this is not a Fusion gain.
+
 The [Go empty-page pilot](fusion-go-empty-page-study.md) records one selected
 repair where all policies passed; three rotated repeats preserved model-cost
 savings but failed the latency gate, with no demonstrated collaboration benefit.
