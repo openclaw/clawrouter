@@ -5,6 +5,10 @@ Gitcrawl repair with native phase timings. An initial fallback policy fails
 its repeated cost gate; a later three-call cheap-repair policy passes its small
 development screen. Both results and their limits are retained.
 
+The [Go empty-page pilot](fusion-go-empty-page-study.md) records one selected
+repair where all policies passed; three rotated repeats preserved model-cost
+savings but failed the latency gate, with no demonstrated collaboration benefit.
+
 The [Go literal-row pilot](fusion-go-row-study.md) adds one small historical
 repair: all three policies passed; cheap-first cost less but took longer than
 direct strong. Its two literal inputs remain one test and one task.
