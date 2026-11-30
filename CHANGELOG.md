@@ -6,6 +6,8 @@
 
 - Add an opt-in Go redeclaration candidate repair for fusion research, with bounded compiler locations and provenance hashes; callers still compile and validate every proposal.
 
+- Record a native Go empty-page Fusion pilot and rotated repeats that preserve cost savings but fail the workflow latency gate.
+
 - Use scoped operation offers for normal Catalog and Playground choices. Preserve the exact provider, operation, model, and policy selection across refreshes, block unavailable targets without replacing drafts, and assess explicit request parameters from endpoint metadata. Keep the full provider inventory in administrator configuration.
 
 - Record a native Go literal-row Fusion pilot with isolated public feedback, complete original-test grading, and explicit cost and timing limits.
