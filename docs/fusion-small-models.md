@@ -62,6 +62,10 @@ The [vCard regression study](fusion-vcard-regression-study.md) passed 2/3
 complete runs for cheap-only and the cascade versus 3/3 for strong-only.
 All initial public checks passed, so no strong fallback ran. The two false
 accepts broke unchanged invalid-UTF-8 behavior; this is not a Fusion gain.
+An exposed follow-up made the existing tests public: both cheap repairs and
+both strong repairs then passed all twelve tests. Cheap repairs cost $0.002029
+in total versus $0.017249 for strong repairs. This supports testing the better
+acceptance gate on fresh tasks; it does not establish a strong-fallback benefit.
 
 The [Go empty-page pilot](fusion-go-empty-page-study.md) records one selected
 repair where all policies passed; three rotated repeats preserved model-cost
