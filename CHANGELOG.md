@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Record a bounded worker-verification study that recovers quality but fails billed-cost and latency gates.
+
 - Record a requirements-first fusion comparison and distinguish missing initial artifacts from incorrectly implemented mentor findings.
 
 - Record a matched-workflow comparison where fusion saves cost but loses one success to a strong-only review workflow.
