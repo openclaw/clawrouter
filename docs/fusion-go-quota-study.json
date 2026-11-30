@@ -1,0 +1,284 @@
+{
+  "schemaVersion": 1,
+  "study": "native-go-quota-refresh",
+  "recordedDate": "2026-11-30",
+  "productionQualified": false,
+  "developmentGatePassed": false,
+  "addedCollaborationQualityDemonstrated": false,
+  "independentTaskCount": 1,
+  "task": {
+    "repository": "openclaw/gitcrawl",
+    "commit": "7fab961833229bf3ac932d849f0c165e5b93252e",
+    "base": "f2e033c1ca73b98924ea66c802f8b230ec8c9ae5",
+    "previouslyExcluded": true,
+    "newIndependentTaskClaim": false
+  },
+  "configuration": {
+    "models": {
+      "openai/gpt-6-luna": {
+        "provider": "openai",
+        "upstream": "gpt-6-luna",
+        "price": {
+          "input": 1.0000000000000001e-07,
+          "cached": 1e-08,
+          "write": 1.25e-07,
+          "output": 5e-07,
+          "request": 0,
+          "tiers": []
+        },
+        "source": "https://developers.openai.com/api/docs/models/gpt-6-luna"
+      },
+      "openai/gpt-6.1-terra": {
+        "provider": "openai",
+        "upstream": "gpt-6.1-terra",
+        "price": {
+          "input": 1e-06,
+          "cached": 5e-08,
+          "write": 1.25e-06,
+          "output": 5e-06,
+          "request": 0,
+          "tiers": []
+        },
+        "source": "https://developers.openai.com/api/docs/models/gpt-6.1-terra"
+      }
+    },
+    "order": [
+      "cheap",
+      "strong",
+      "cascade"
+    ],
+    "roles": {
+      "cheap": [
+        "cheap",
+        "cheap",
+        "cheap"
+      ],
+      "strong": [
+        "strong",
+        "strong",
+        "strong"
+      ],
+      "cascade": [
+        "cheap",
+        "cheap",
+        "strong"
+      ]
+    },
+    "maxOutputTokens": 8192,
+    "reasoning": "low",
+    "costFraction": 0.9,
+    "latencyFactor": 1.2,
+    "stopping": "first public pass",
+    "fullGrading": "after all workflows"
+  },
+  "runtime": {
+    "image": "sha256:ca8be5ea0879c003d435a1e1b3dbad973a3b4c82fc863445b60060401374ac70",
+    "toolchain": {
+      "version": "go version go1.27.3 darwin/arm64",
+      "goSha256": "60fa7fbaac037e24462915e8c19a1c73b02f548df0098b323823d6fbcdd0c764",
+      "inspectorSha256": "f816452991ed9411485474b7577f241448a702f5876eba7bc8a7d33b22d4cd7b"
+    },
+    "moduleBundleReceiptSha256": "76cd050fe8192ac718002bfc876b3760cde73284569708f8bdfed94272c99566",
+    "offline": true
+  },
+  "pins": {
+    "gitcrawl-go-cohort-v77/protocol.json": "c081f9220c1460d667b6976d48c48f7299fec0d915d0208b4cd42672374a24dd",
+    "gitcrawl-go-cohort-v77/result.json": "de0a4c3558b7b60c7827ff03829b587c66e46533946c5a432e57eec966e66dcf",
+    "gitcrawl-go-comparison-v78/protocol.json": "e202714cddf5a6da9be09be2af08d62669c98ebd70ea352afdfa7e229a6bd01f",
+    "gitcrawl-go-comparison-v78/result.json": "676e4552e9225b45db3fec3421332c6fb0f4bbaacd832e2436c9005afa223b0a",
+    "gitcrawl-go-baseline-audit-v79/protocol.json": "1e49d74fd317f7bfc851af4b56e2025e95acdf082d3d533d9712f07426e05868",
+    "gitcrawl-go-baseline-audit-v80/protocol.json": "d51742bb62a8ee570ad65afb67d7122580c20d3e8dc29ec3a7fe893240f96680",
+    "gitcrawl-go-baseline-audit-v80/result.json": "03db5ce99043202c44b57b93cc9c5622ea827b5959bee3efa1e7783fdbeeb9f9"
+  },
+  "qualificationStages": [
+    {
+      "split": "public",
+      "reference": true,
+      "valid": true,
+      "passed": true,
+      "tests": 4,
+      "topLevelTests": 1
+    },
+    {
+      "split": "public",
+      "reference": false,
+      "valid": true,
+      "passed": false,
+      "tests": 4,
+      "topLevelTests": 1
+    },
+    {
+      "split": "hidden",
+      "reference": true,
+      "valid": true,
+      "passed": true,
+      "tests": 1,
+      "topLevelTests": 1
+    },
+    {
+      "split": "hidden",
+      "reference": false,
+      "valid": true,
+      "passed": false,
+      "tests": 1,
+      "topLevelTests": 1
+    },
+    {
+      "split": "full",
+      "reference": true,
+      "valid": true,
+      "passed": true,
+      "tests": 5,
+      "topLevelTests": 2
+    },
+    {
+      "split": "full",
+      "reference": false,
+      "valid": true,
+      "passed": false,
+      "tests": 5,
+      "topLevelTests": 2
+    }
+  ],
+  "observations": [
+    {
+      "policy": "cheap",
+      "calls": 1,
+      "model": "openai/gpt-6-luna",
+      "usage": {
+        "uncachedInputTokens": 17023,
+        "cacheReadInputTokens": 0,
+        "cacheWriteInputTokens": 0,
+        "cacheWrite1hInputTokens": 0,
+        "outputTokens": 876
+      },
+      "costMicros": 2141,
+      "normalizedMicros": 2141,
+      "warmWorkflowMs": 11698.898958000002,
+      "providerElapsedMs": 7522.494124999997,
+      "public": {
+        "passed": true,
+        "tests": 4
+      },
+      "full": {
+        "passed": false,
+        "tests": 5,
+        "failed": [
+          "TestAppAcquisitionRefreshesCoreQuotaAfterRepositoryRead"
+        ]
+      }
+    },
+    {
+      "policy": "strong",
+      "calls": 1,
+      "model": "openai/gpt-6.1-terra",
+      "usage": {
+        "uncachedInputTokens": 17023,
+        "cacheReadInputTokens": 0,
+        "cacheWriteInputTokens": 0,
+        "cacheWrite1hInputTokens": 0,
+        "outputTokens": 630
+      },
+      "costMicros": 20173,
+      "normalizedMicros": 20173,
+      "warmWorkflowMs": 12947.285457999998,
+      "providerElapsedMs": 9662.073957999997,
+      "public": {
+        "passed": true,
+        "tests": 4
+      },
+      "full": {
+        "passed": false,
+        "tests": 5,
+        "failed": [
+          "TestAppAcquisitionRefreshesCoreQuotaAfterRepositoryRead"
+        ]
+      }
+    },
+    {
+      "policy": "cascade",
+      "calls": 1,
+      "model": "openai/gpt-6-luna",
+      "usage": {
+        "uncachedInputTokens": 17023,
+        "cacheReadInputTokens": 0,
+        "cacheWriteInputTokens": 0,
+        "cacheWrite1hInputTokens": 0,
+        "outputTokens": 752
+      },
+      "costMicros": 2079,
+      "normalizedMicros": 2079,
+      "warmWorkflowMs": 9177.953333000005,
+      "providerElapsedMs": 6006.165374999997,
+      "public": {
+        "passed": true,
+        "tests": 4
+      },
+      "full": {
+        "passed": false,
+        "tests": 5,
+        "failed": [
+          "TestAppAcquisitionRefreshesCoreQuotaAfterRepositoryRead"
+        ]
+      }
+    }
+  ],
+  "totalNewCostMicros": 24393,
+  "strongFallbackExercised": false,
+  "compilerRepairExercised": false,
+  "originalAcquisitionAudit": {
+    "modelCalls": 0,
+    "topLevelTestCount": 7,
+    "nativeEventCount": 28,
+    "rows": [
+      {
+        "labels": [
+          "parent"
+        ],
+        "passed": true,
+        "tests": 28,
+        "topLevelTests": 7
+      },
+      {
+        "labels": [
+          "reference"
+        ],
+        "passed": true,
+        "tests": 28,
+        "topLevelTests": 7
+      },
+      {
+        "labels": [
+          "v78/cheap"
+        ],
+        "passed": true,
+        "tests": 28,
+        "topLevelTests": 7
+      },
+      {
+        "labels": [
+          "v78/strong"
+        ],
+        "passed": true,
+        "tests": 28,
+        "topLevelTests": 7
+      },
+      {
+        "labels": [
+          "v78/cascade"
+        ],
+        "passed": true,
+        "tests": 28,
+        "topLevelTests": 7
+      }
+    ]
+  },
+  "fullPackageAudit": {
+    "status": "incomplete",
+    "plannedTopLevelTestCount": 159,
+    "modelCalls": 0,
+    "parentAccepted": false,
+    "candidateEvidenceAvailable": false,
+    "reason": "Parent exceeded the unchanged 30-second native test timeout in unrelated Octopool retry tests; complete-count validation rejected the run."
+  }
+}

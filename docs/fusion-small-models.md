@@ -56,6 +56,11 @@ a development lead with no production promotion. Later review draws repaired
 both saved failures; a targeted retry recovered the exact rejected review.
 These reuse the same task and do not establish a general policy gain.
 
+The [Go quota-refresh study](fusion-go-quota-study.md) recovers one previously
+excluded task through an existing offline module bundle. All three policies
+passed the public test but failed the withheld test. Original acquisition tests
+also missed the defect; lower cost did not establish a gain.
+
 Research baseline reviewed on 2026-11-05; routing follow-up on 2026-11-24.
 Keep production Fusion opt-in. This plan tests
 the mechanism before paying for another frontier-model comparison.
