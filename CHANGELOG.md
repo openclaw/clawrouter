@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Record a combined-sandbox Fusion verifier replay with all paired timing and control outcomes, preserving rejected artifacts and the incomplete first-run limitation.
+
 - Record complete two-draw artifact-aware Fusion confirmation, including per-repeat gates, all paired outcomes and group variation.
 
 - Record a 30-task artifact-aware Fusion retry comparison, retaining paired outcomes, call accounting, batch latency regression and historical-task limits.
