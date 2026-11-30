@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Record a matched-workflow comparison where fusion saves cost but loses one success to a strong-only review workflow.
+
 - Record fresh mentor-recovery confirmation with a quality gain, one recovered rejected edit, and failed cost and latency gates.
 
 - Add an opt-in, single admission repair to the mentor workflow for explicitly rejected artifacts, preserving rejection feedback and complete costs.
