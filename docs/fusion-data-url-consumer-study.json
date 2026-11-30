@@ -1,0 +1,289 @@
+{
+  "schemaVersion": 1,
+  "node": "v26.13.0",
+  "modelCalls": 0,
+  "resultSha256": "95cbeafc9d08e96e5057a53d0193591926611af9a9db83a87afca838fc38a882",
+  "encodingReviewSha256": "147b786478053acf312d2c91fbf1495becbe852d00ad039052902b31ebc93811",
+  "method": "Native Node Fetch of a fixed one-byte data URL; compare returned payload and MIMEType-parsed Content-Type. No full vCard client, original scores unchanged.",
+  "rows": [
+    {
+      "mode": "r1-cheap",
+      "test": "TestPhotoMediaTypeEncodesURIComponents/image/x#custom",
+      "headerActual": "image/x#custom",
+      "headerExpected": "image/x%23custom",
+      "actual": {
+        "loaded": false,
+        "fragment": "#custom;base64,AA=="
+      },
+      "expected": {
+        "loaded": true,
+        "fragment": "",
+        "contentType": "image/x%23custom",
+        "essence": "image/x%23custom",
+        "parameters": [],
+        "bytes": [
+          0
+        ]
+      },
+      "payloadEqual": false,
+      "mimeEqual": false,
+      "fragmentFree": false
+    },
+    {
+      "mode": "r1-strong",
+      "test": "TestPhotoMediaTypeEncodesURIComponents/image/png;_name=\"a=b:@+_foo.png\"",
+      "headerActual": "image/png;name=a%3Db%3A%40+%20foo.png",
+      "headerExpected": "image/png;name=a%3Db%3A%40%2B%20foo.png",
+      "actual": {
+        "loaded": true,
+        "fragment": "",
+        "contentType": "image/png;name=a%3Db%3A%40+%20foo.png",
+        "essence": "image/png",
+        "parameters": [
+          [
+            "name",
+            "a%3Db%3A%40+%20foo.png"
+          ]
+        ],
+        "bytes": [
+          0
+        ]
+      },
+      "expected": {
+        "loaded": true,
+        "fragment": "",
+        "contentType": "image/png;name=a%3Db%3A%40%2B%20foo.png",
+        "essence": "image/png",
+        "parameters": [
+          [
+            "name",
+            "a%3Db%3A%40%2B%20foo.png"
+          ]
+        ],
+        "bytes": [
+          0
+        ]
+      },
+      "payloadEqual": true,
+      "mimeEqual": false,
+      "fragmentFree": true
+    },
+    {
+      "mode": "r2-strong",
+      "test": "TestPhotoMediaTypeEncodesURIComponents/image/png;_name=\"a=b:@+_foo.png\"",
+      "headerActual": "image/png;name=a%3Db%3A%40+%20foo.png",
+      "headerExpected": "image/png;name=a%3Db%3A%40%2B%20foo.png",
+      "actual": {
+        "loaded": true,
+        "fragment": "",
+        "contentType": "image/png;name=a%3Db%3A%40+%20foo.png",
+        "essence": "image/png",
+        "parameters": [
+          [
+            "name",
+            "a%3Db%3A%40+%20foo.png"
+          ]
+        ],
+        "bytes": [
+          0
+        ]
+      },
+      "expected": {
+        "loaded": true,
+        "fragment": "",
+        "contentType": "image/png;name=a%3Db%3A%40%2B%20foo.png",
+        "essence": "image/png",
+        "parameters": [
+          [
+            "name",
+            "a%3Db%3A%40%2B%20foo.png"
+          ]
+        ],
+        "bytes": [
+          0
+        ]
+      },
+      "payloadEqual": true,
+      "mimeEqual": false,
+      "fragmentFree": true
+    },
+    {
+      "mode": "r2-cascade",
+      "test": "TestPhotoMediaTypeEncodesURIComponents/image/x#custom",
+      "headerActual": "image/x#custom",
+      "headerExpected": "image/x%23custom",
+      "actual": {
+        "loaded": false,
+        "fragment": "#custom;base64,AA=="
+      },
+      "expected": {
+        "loaded": true,
+        "fragment": "",
+        "contentType": "image/x%23custom",
+        "essence": "image/x%23custom",
+        "parameters": [],
+        "bytes": [
+          0
+        ]
+      },
+      "payloadEqual": false,
+      "mimeEqual": false,
+      "fragmentFree": false
+    },
+    {
+      "mode": "r2-cheap",
+      "test": "TestPhotoMediaTypeEncodesURIComponents/image/png;_name=\"a,b;#%\\\".png\";_charset=UTF-8",
+      "headerActual": "image/png;name=a%2Cb%3B%23%25%22.png;charset=UTF-8",
+      "headerExpected": "image/png;charset=UTF-8;name=a%2Cb%3B%23%25%22.png",
+      "actual": {
+        "loaded": true,
+        "fragment": "",
+        "contentType": "image/png;name=a%2Cb%3B%23%25%22.png;charset=UTF-8",
+        "essence": "image/png",
+        "parameters": [
+          [
+            "charset",
+            "UTF-8"
+          ],
+          [
+            "name",
+            "a%2Cb%3B%23%25%22.png"
+          ]
+        ],
+        "bytes": [
+          0
+        ]
+      },
+      "expected": {
+        "loaded": true,
+        "fragment": "",
+        "contentType": "image/png;charset=UTF-8;name=a%2Cb%3B%23%25%22.png",
+        "essence": "image/png",
+        "parameters": [
+          [
+            "charset",
+            "UTF-8"
+          ],
+          [
+            "name",
+            "a%2Cb%3B%23%25%22.png"
+          ]
+        ],
+        "bytes": [
+          0
+        ]
+      },
+      "payloadEqual": true,
+      "mimeEqual": true,
+      "fragmentFree": true
+    },
+    {
+      "mode": "r2-cheap",
+      "test": "TestPhotoMediaTypeEncodesURIComponents/image/x#custom",
+      "headerActual": "image/x#custom",
+      "headerExpected": "image/x%23custom",
+      "actual": {
+        "loaded": false,
+        "fragment": "#custom;base64,AA=="
+      },
+      "expected": {
+        "loaded": true,
+        "fragment": "",
+        "contentType": "image/x%23custom",
+        "essence": "image/x%23custom",
+        "parameters": [],
+        "bytes": [
+          0
+        ]
+      },
+      "payloadEqual": false,
+      "mimeEqual": false,
+      "fragmentFree": false
+    },
+    {
+      "mode": "r3-cascade",
+      "test": "TestPhotoMediaTypeEncodesURIComponents/image/x#custom",
+      "headerActual": "image/x#custom",
+      "headerExpected": "image/x%23custom",
+      "actual": {
+        "loaded": false,
+        "fragment": "#custom;base64,AA=="
+      },
+      "expected": {
+        "loaded": true,
+        "fragment": "",
+        "contentType": "image/x%23custom",
+        "essence": "image/x%23custom",
+        "parameters": [],
+        "bytes": [
+          0
+        ]
+      },
+      "payloadEqual": false,
+      "mimeEqual": false,
+      "fragmentFree": false
+    },
+    {
+      "mode": "r3-cheap",
+      "test": "TestPhotoMediaTypeEncodesURIComponents/image/x#custom",
+      "headerActual": "image/x#custom",
+      "headerExpected": "image/x%23custom",
+      "actual": {
+        "loaded": false,
+        "fragment": "#custom;base64,AA=="
+      },
+      "expected": {
+        "loaded": true,
+        "fragment": "",
+        "contentType": "image/x%23custom",
+        "essence": "image/x%23custom",
+        "parameters": [],
+        "bytes": [
+          0
+        ]
+      },
+      "payloadEqual": false,
+      "mimeEqual": false,
+      "fragmentFree": false
+    },
+    {
+      "mode": "r3-strong",
+      "test": "TestPhotoMediaTypeEncodesURIComponents/image/png;_name=\"a=b:@+_foo.png\"",
+      "headerActual": "image/png;name=a%3Db%3A%40+%20foo.png",
+      "headerExpected": "image/png;name=a%3Db%3A%40%2B%20foo.png",
+      "actual": {
+        "loaded": true,
+        "fragment": "",
+        "contentType": "image/png;name=a%3Db%3A%40+%20foo.png",
+        "essence": "image/png",
+        "parameters": [
+          [
+            "name",
+            "a%3Db%3A%40+%20foo.png"
+          ]
+        ],
+        "bytes": [
+          0
+        ]
+      },
+      "expected": {
+        "loaded": true,
+        "fragment": "",
+        "contentType": "image/png;name=a%3Db%3A%40%2B%20foo.png",
+        "essence": "image/png",
+        "parameters": [
+          [
+            "name",
+            "a%3Db%3A%40%2B%20foo.png"
+          ]
+        ],
+        "bytes": [
+          0
+        ]
+      },
+      "payloadEqual": true,
+      "mimeEqual": false,
+      "fragmentFree": true
+    }
+  ]
+}
