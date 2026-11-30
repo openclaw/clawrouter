@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Document the complete ten-task fusion development comparison, direct-strong baseline, and audited cost savings.
+
 - Record a separately scoped pull-history development comparison where tiny-only matched fusion quality at lower cost and latency.
 
 - Record a two-task review transfer where tiny-only matched fusion quality at lower cost and latency.
