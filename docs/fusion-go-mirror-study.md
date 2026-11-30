@@ -6,9 +6,9 @@ succeeded when a tracked remote branch had been deleted. A later generic
 requirements review of every policy's draft left the same failure intact.
 Neither experiment satisfies the correctness gate.
 
-The [observations](fusion-go-mirror-study.json) retain all 15 model calls,
+The [observations](fusion-go-mirror-study.json) retain all 27 model calls,
 usage, frozen tariffs, initial failures, inherited costs, timings and source
-pins. The comparison and all follow-ups together cost $0.088504. This is one historical task;
+pins. The comparison and all follow-ups together cost $0.194613. This is one historical task;
 the review follow-up is exposed development evidence. Production routing is
 unchanged.
 
@@ -123,6 +123,45 @@ All generator calls cost $0.036377. Together with the initial comparison,
 generic review and original-source review, the 15 calls cost $0.088504. The
 original-suite audit made no model calls. These unsuccessful verifier probes
 remain recorded; none changes production defaults.
+
+## Matched control-flow reviews
+
+A further twelve-call comparison used the same saved initial cheap draft in
+all cells. It crossed Luna and Terra with generic original-aware review or an
+explicit path-by-path check of success returns, errors and early exits. Three
+fixed rotated draws gave each cell three one-call reviews. Original source,
+current draft, author request, public tests and output limits were identical;
+only the added review instruction differed within each model pair. No withheld
+feedback or reference implementation entered the prompts. Full grading began
+after all twelve calls completed.
+
+| Reviewer | Review instruction | Public passes | Full passes | New model cost USD |
+| --- | --- | ---: | ---: | ---: |
+| Luna | Generic requirements | 3/3 | 0/3 | 0.004742 |
+| Luna | Control flow | 3/3 | 0/3 | 0.004828 |
+| Terra | Generic requirements | 3/3 | 0/3 | 0.048485 |
+| Terra | Control flow | 3/3 | 0/3 | 0.048054 |
+
+Every draft still returned success when its tracked remote branch had been
+deleted. The control-flow instruction added no observed recovery for either
+model. Repeated draws on this selected failure do not add independent tasks or
+establish a general failure rate. This result does not justify more retries
+with the same instruction.
+
+The Go inspector had changed since the original study. Before any new paid
+call, a zero-model requalification preserved the fixture bytes and checked the
+original parent behavior, the declared missing-API rejection, and the reference
+public, hidden and full passes at their original counts. The initial comparison
+protocol was retained unexecuted; its replacement pins the current inspector.
+The original compiler and container image were reused. No new model download,
+data download or compute allocation was made.
+
+The twelve new calls cost **$0.106109**. The saved seed's $0.002963 cost is
+included in each conditional workflow total in the JSON, but was not charged
+again to campaign spending. Cumulative campaign spend is **$338.219694 of
+$400**, leaving **$61.780306**, with zero outstanding reservations. The
+$1.928778 reservation was a maximum, not the charge. Figures use the frozen
+usage tariffs; they are not invoice reconciliation.
 
 ## Limits and decision
 
