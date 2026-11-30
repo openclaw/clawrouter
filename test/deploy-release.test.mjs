@@ -6,6 +6,7 @@ import { promisify } from 'node:util';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { parse } from 'yaml';
+import { runInNewContext } from 'node:vm';
 import { assertDeploymentAction } from '../scripts/deploy-authorization.mjs';
 import { executeRelease } from '../scripts/deploy-release-plan.mjs';
 import { qualificationIdentity, createIsolatedResources, loadQueueCustody } from '../scripts/deploy-release-resources.mjs';
@@ -33,6 +34,16 @@ test('one input-free canonical Action retains concurrency, recovery and independ
   assert(cleanup.steps.some(step=>step.run?.includes('production-train-$RELEASE_RUN-$RELEASE_ATTEMPT')));
   assert.equal(JSON.parse(await readFile('package.json','utf8')).scripts['cf:deploy'],'node scripts/deploy-action.mjs');
   assert.doesNotMatch(await readFile('scripts/deploy-action.mjs','utf8'),/wrangler|CLOUDFLARE_API_TOKEN/);
+});
+test('deployment readback requires rendered configuration, including after a later failure',async()=>{
+  const workflow=parse(await readFile('.github/workflows/deploy-cloudflare.yml','utf8'));
+  const steps=workflow.jobs.deploy.steps,config=steps.find(step=>step.run==='pnpm cf:config');
+  const readback=steps.find(step=>step.name==='Read back deployed version distribution');
+  assert.equal(config.id,'config');assert(steps.indexOf(config)<steps.indexOf(readback));
+  for(const status of ['success','failure','cancelled'])for(const outcome of [undefined,'skipped','failure','cancelled','success'])for(const noop of ['true','false']){
+    const eligible=runInNewContext(readback.if,{always:()=>true,success:()=>status==='success',job:{status},steps:{select:{outputs:{noop}},config:{outcome}}});
+    assert.equal(eligible,outcome==='success'&&noop==='false',JSON.stringify({status,outcome,noop}));
+  }
 });
 test('canonical identity rejects alternate workflows, sources and branches before credentials',async t=>{
   assert.doesNotThrow(()=>assertDeploymentAction(actionEnv));

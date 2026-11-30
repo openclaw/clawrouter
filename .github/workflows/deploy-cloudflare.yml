@@ -134,6 +134,7 @@ jobs:
       - if: steps.select.outputs.noop == 'false'
         run: pnpm cf:content:provision
       - if: steps.select.outputs.noop == 'false'
+        id: config
         run: pnpm cf:config
       - name: Install pinned synthetic qualification client
         if: steps.select.outputs.noop == 'false'
@@ -147,7 +148,7 @@ jobs:
           CLAWROUTER_CLOUDFLARE_AI_GATEWAY_OPENAI_API_KEY: ${{ secrets.CLAWROUTER_CLOUDFLARE_AI_GATEWAY_OPENAI_API_KEY }}
         run: node ../control/scripts/deploy-train.mjs
       - name: Read back deployed version distribution
-        if: always() && steps.select.outputs.noop == 'false'
+        if: always() && steps.select.outputs.noop == 'false' && steps.config.outcome == 'success'
         run: pnpm exec wrangler deployments list --config .wrangler.generated.toml
       - name: Keep non-secret rollout receipt
         if: always() && steps.select.outputs.noop == 'false'
