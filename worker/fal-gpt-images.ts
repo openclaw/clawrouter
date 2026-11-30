@@ -1,6 +1,6 @@
 import { assertFalRunDispatch } from "./fal-dispatch.ts";
-import { canonicalMediaBase64, mediaObject } from "./media-wire.ts";
-import { observeFalImage, readFalImage, type FalImageRequest } from "./fal-images.ts";
+import { mediaObject } from "./media-wire.ts";
+import { measureFalImageReferences, observeFalImage, readFalImage, type FalImageRequest } from "./fal-images.ts";
 
 export const falGptImageModels = ["openai/gpt-image-2.5/flare/text-to-image", "openai/gpt-image-2.5/flare/edit",
   "openai/gpt-image-2.5/sunburst/text-to-image", "openai/gpt-image-2.5/sunburst/edit"] as const;
@@ -32,14 +32,7 @@ export function prepareFalGptImage(model: string, value: unknown): FalImageReque
   let inputImages = 0, inputBytes = 0;
   if (edit) {
     if (!Array.isArray(value.image_urls) || !value.image_urls.length || value.image_urls.length > 16) fail("references");
-    for (const url of value.image_urls) {
-      if (typeof url !== "string") fail("inline_image");
-      const match = /^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/=_-]+)$/.exec(url);
-      if (!match) fail("inline_image");
-      inputBytes += canonicalMediaBase64(match[2], 8 * 1024 * 1024, () => fail("image_base64")).decodedBytes;
-      if (inputBytes > 16 * 1024 * 1024) fail("input_limit");
-      inputImages++;
-    }
+    ({ inputImages, inputBytes } = measureFalImageReferences(value.image_urls, fail));
   }
   return { model, path: "/" + model, body: structuredClone(value), count, inputImages, inputBytes,
     headers: new Headers({ "content-type": "application/json", accept: "application/json" }) };
