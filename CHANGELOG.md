@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Record a nine-call vCard Fusion comparison where public acceptance misses existing regressions and prevents strong fallback.
+
 - Add an offline Fusion complementarity audit that preserves paired outcomes and distinguishes false accepts from failed recovery after escalation.
 
 - Record an interrupted Go pagination comparison and offline recovery, preserving the cheap timeout, all charges, original regression checks and incomplete-policy limits.
