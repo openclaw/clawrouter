@@ -780,5 +780,59 @@
         }
       ]
     }
-  ]
+  ],
+  "posthocRecovery": {
+    "scope": "Post-hoc recovery of all v136 mentor selections with a final rejected edit batch and a concrete edit-validation error. Full grades removed before eligibility; one additional tiny call per eligible row, all others unchanged. No automatic retry, no restored selected artifact, no hidden feedback. Reuse unchanged final grades only after selections. Not fresh or unseen validation.",
+    "protocolSha256": "fce8399a44bc90752143a767db0a8665196a97d770ba98e9cb2ee1807f8501c2",
+    "resultSha256": "305b693c5b92fcf71ea7ea8ae9f2ff97c5e7a19da0edd136337f7f53c02f9b57",
+    "auditSha256": "01c60a2f80b75e20cd33e1b2cf68e883ed3f6796aad2606d6ad7c383809ca201",
+    "swarmValidationSha256": "9e5693a167b34b638743873b842d4152a49677b80d4ea46e0d47b162204b2726",
+    "newCalls": 1,
+    "newCostMicros": 1771,
+    "summary": {
+      "anchor": {
+        "successes": 3,
+        "rescues": 0,
+        "harms": 0,
+        "costMicros": 13895,
+        "normalizedMicros": 17726,
+        "additiveWorkflowMs": 117056.14412699998
+      },
+      "self": {
+        "successes": 6,
+        "rescues": 3,
+        "harms": 0,
+        "costMicros": 68481,
+        "normalizedMicros": 117966,
+        "additiveWorkflowMs": 118548.31512600006
+      },
+      "peer": {
+        "successes": 9,
+        "rescues": 6,
+        "harms": 0,
+        "costMicros": 167675,
+        "normalizedMicros": 144975,
+        "additiveWorkflowMs": 272264.22229099995
+      },
+      "developmentLead": false
+    },
+    "productionQualified": false,
+    "changedSelections": [
+      {
+        "unit": "repeat-3/task-2",
+        "mode": "peer",
+        "fullPassed": true,
+        "publicPassed": true,
+        "costMicros": 25455,
+        "normalizedMicros": 22441,
+        "additiveWorkflowMs": 64997.04070799996,
+        "addedStep": {
+          "id": "repeat-3/task-2/peer/admission-recovery",
+          "costMicros": 1771,
+          "normalizedMicros": 1473,
+          "durationMs": 13320.513416000002
+        }
+      }
+    ]
+  }
 }

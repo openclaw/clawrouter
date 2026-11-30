@@ -80,3 +80,26 @@ scheduling, worker authentication, or promotion.
 The result supports further work on bounded failure recovery and evaluating
 quality-versus-cost tradeoffs. It does not justify default activation or a
 claim that fusion is both stronger and cheaper than fresh strong generation.
+
+## Post-hoc rejected-edit recovery
+
+A separate follow-up removed full grades before scanning all saved outputs.
+It admitted one extra tiny-model call only for a mentor output whose entire
+edit batch was rejected with a concrete edit-validation error. One of nine
+mentor outputs qualified: the final Markdown repair. The decoder's ambiguous
+anchor explanation, rejected batch, and preceding candidate's public compiler
+feedback became the new request. Prior source was input context, not a restored
+selected answer. The edit validator and full suite remained unchanged.
+
+That one call cost $0.001771 and produced an artifact that passed public and
+full tests. The other 26 selected outputs and their recorded grades were reused
+unchanged. Counting the complete original chains, the recovered mentor policy
+passed 9/9 at $0.167675, normalized cost $0.144975, and summed workflow time
+272.264 seconds. The same recorded strong baseline remains 6/9 at $0.068481.
+
+This is a post-hoc replay with one new call, not nine fresh confirmation trials.
+It preserves the original 8/9 result above and does not satisfy the original
+cost and time gates. Its rule used publicly observable edit rejection, but its
+design followed the original failure. A new comparison must freeze that rule
+before generating candidates to test whether it generalizes. All original
+failed calls remain charged; no output was replaced without a new model call.
