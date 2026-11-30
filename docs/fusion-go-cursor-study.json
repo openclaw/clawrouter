@@ -1,0 +1,412 @@
+{
+  "schemaVersion": 1,
+  "study": "native-go-review-cursor-pilot",
+  "recordedDate": "2026-11-30",
+  "productionQualified": false,
+  "configuration": {
+    "attemptLimit": 2,
+    "outputTokenLimitPerCall": 8192,
+    "reasoningEffort": "low",
+    "models": {
+      "cheap": "openai/gpt-6-luna",
+      "strong": "openai/gpt-6.1-terra"
+    },
+    "frozenPerTokenUsd": {
+      "openai/gpt-6-luna": {
+        "input": 1.0000000000000001e-07,
+        "cached": 1e-08,
+        "write": 1.25e-07,
+        "output": 5e-07,
+        "request": 0,
+        "tiers": []
+      },
+      "openai/gpt-6.1-terra": {
+        "input": 1e-06,
+        "cached": 5e-08,
+        "write": 1.25e-06,
+        "output": 5e-06,
+        "request": 0,
+        "tiers": []
+      }
+    },
+    "policies": {
+      "cheap": [
+        "cheap",
+        "cheap"
+      ],
+      "strong": [
+        "strong",
+        "strong"
+      ],
+      "cascade": [
+        "cheap",
+        "strong"
+      ]
+    },
+    "compilerFeedback": true,
+    "deterministicCompilerRepair": true,
+    "workflowMs": "Includes model calls and public validation; excludes compiler warmup and later full grading.",
+    "costMicros": "Frozen integer-nanodollar tariffs, rounded upward to microUSD per call. Not invoice reconciliation or current prices."
+  },
+  "case": {
+    "id": "openclaw/gitcrawl@3c9e6d58548fa2655189b268a04e25f0ff586c0e",
+    "sourceUrl": "https://github.com/openclaw/gitcrawl/commit/3c9e6d58548fa2655189b268a04e25f0ff586c0e",
+    "protocolSha256": "fcdbd93c24bf9e381b8e469ac01811fa395e17f3e41c6f75029953686cd30a83",
+    "resultSha256": "6601ca5f56ccd1751a72aa2e8af5e25bbe3c91b7eb6f5924d6cdb83ac5cc0e32",
+    "qualificationProtocolSha256": "c26940794c62045530d40e35307a87d9275b5d42ac743cf882f576f13cf3fcb6",
+    "qualificationResultSha256": "386095cb9744a4e0cb579f8cc27761d0d5bddfc02703f38c06fd16b1bf4ecb7b",
+    "publicTestNames": [
+      "TestListPullReviewThreadsPaginatesReviewThreads",
+      "TestListPullReviewThreadsRejectsRepeatedCommentEndCursor",
+      "TestListPullReviewThreadsRejectsRepeatedEndCursor"
+    ],
+    "withheldTestNames": [
+      "TestListPullReviewThreadsRejectsEmptyEndCursor"
+    ],
+    "publicNativeEvents": 3,
+    "fullNativeEvents": 4,
+    "testFunctions": 4,
+    "warmupMs": 8287.55975,
+    "runs": [
+      {
+        "policy": "strong",
+        "accepted": true,
+        "fullNativeEvents": 4,
+        "costMicros": 7577,
+        "normalizedMicros": 7577,
+        "workflowMs": 9773.913375,
+        "calls": [
+          {
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 7577,
+            "normalizedMicros": 7577,
+            "usage": {
+              "uncachedInputTokens": 5112,
+              "cacheReadInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "cacheWrite1hInputTokens": 0,
+              "outputTokens": 493
+            },
+            "elapsedMs": 7457.198082999999
+          }
+        ]
+      },
+      {
+        "policy": "cascade",
+        "accepted": true,
+        "fullNativeEvents": 4,
+        "costMicros": 837,
+        "normalizedMicros": 837,
+        "workflowMs": 6713.750584000001,
+        "calls": [
+          {
+            "model": "openai/gpt-6-luna",
+            "costMicros": 837,
+            "normalizedMicros": 837,
+            "usage": {
+              "uncachedInputTokens": 5112,
+              "cacheReadInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "cacheWrite1hInputTokens": 0,
+              "outputTokens": 651
+            },
+            "elapsedMs": 5049.562708000001
+          }
+        ]
+      },
+      {
+        "policy": "cheap",
+        "accepted": true,
+        "fullNativeEvents": 4,
+        "costMicros": 881,
+        "normalizedMicros": 881,
+        "workflowMs": 7855.166125,
+        "calls": [
+          {
+            "model": "openai/gpt-6-luna",
+            "costMicros": 881,
+            "normalizedMicros": 881,
+            "usage": {
+              "uncachedInputTokens": 5112,
+              "cacheReadInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "cacheWrite1hInputTokens": 0,
+              "outputTokens": 738
+            },
+            "elapsedMs": 6062.818041000002
+          }
+        ]
+      }
+    ]
+  },
+  "limits": [
+    "One selected historical task, unknown training exposure, one draw per policy.",
+    "Cheap-only also passes; no demonstrated collaboration-quality gain.",
+    "Raw private harness and traces are not published; hashes alone do not reproduce calls.",
+    "No production policy, deployment or default changed."
+  ],
+  "stability": {
+    "protocolSha256": "388e9ef8602f7d2f5589a81da24091973d4df4459eab70ee3011c4fc238ba4ba",
+    "resultSha256": "a227014c5943667dbee060f3ff517d33094fb8c6ffd323125bf449120c021989",
+    "order": [
+      "r1-cheap",
+      "r1-strong",
+      "r1-cascade",
+      "r2-strong",
+      "r2-cascade",
+      "r2-cheap",
+      "r3-cascade",
+      "r3-cheap",
+      "r3-strong"
+    ],
+    "warmupMs": 10170.543,
+    "scope": "Three rotated repeats of the same exposed task, not new independent tasks. Policies and test split unchanged.",
+    "runs": [
+      {
+        "policy": "r1-cheap",
+        "accepted": true,
+        "fullNativeEvents": 4,
+        "costMicros": 811,
+        "normalizedMicros": 811,
+        "workflowMs": 7955.504625,
+        "calls": [
+          {
+            "model": "openai/gpt-6-luna",
+            "costMicros": 811,
+            "normalizedMicros": 811,
+            "usage": {
+              "uncachedInputTokens": 5112,
+              "cacheReadInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "cacheWrite1hInputTokens": 0,
+              "outputTokens": 598
+            },
+            "elapsedMs": 4695.801542000001
+          }
+        ]
+      },
+      {
+        "policy": "r1-strong",
+        "accepted": true,
+        "fullNativeEvents": 4,
+        "costMicros": 7697,
+        "normalizedMicros": 7697,
+        "workflowMs": 10236.0225,
+        "calls": [
+          {
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 7697,
+            "normalizedMicros": 7697,
+            "usage": {
+              "uncachedInputTokens": 5112,
+              "cacheReadInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "cacheWrite1hInputTokens": 0,
+              "outputTokens": 517
+            },
+            "elapsedMs": 8001.598666999998
+          }
+        ]
+      },
+      {
+        "policy": "r1-cascade",
+        "accepted": true,
+        "fullNativeEvents": 4,
+        "costMicros": 851,
+        "normalizedMicros": 851,
+        "workflowMs": 7160.380707999997,
+        "calls": [
+          {
+            "model": "openai/gpt-6-luna",
+            "costMicros": 851,
+            "normalizedMicros": 851,
+            "usage": {
+              "uncachedInputTokens": 5112,
+              "cacheReadInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "cacheWrite1hInputTokens": 0,
+              "outputTokens": 678
+            },
+            "elapsedMs": 5248.880624999998
+          }
+        ]
+      },
+      {
+        "policy": "r2-strong",
+        "accepted": true,
+        "fullNativeEvents": 4,
+        "costMicros": 7742,
+        "normalizedMicros": 7742,
+        "workflowMs": 9906.665917000006,
+        "calls": [
+          {
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 7742,
+            "normalizedMicros": 7742,
+            "usage": {
+              "uncachedInputTokens": 5112,
+              "cacheReadInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "cacheWrite1hInputTokens": 0,
+              "outputTokens": 526
+            },
+            "elapsedMs": 7843.713583000004
+          }
+        ]
+      },
+      {
+        "policy": "r2-cascade",
+        "accepted": true,
+        "fullNativeEvents": 4,
+        "costMicros": 787,
+        "normalizedMicros": 787,
+        "workflowMs": 6389.216500000002,
+        "calls": [
+          {
+            "model": "openai/gpt-6-luna",
+            "costMicros": 787,
+            "normalizedMicros": 787,
+            "usage": {
+              "uncachedInputTokens": 5112,
+              "cacheReadInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "cacheWrite1hInputTokens": 0,
+              "outputTokens": 550
+            },
+            "elapsedMs": 4006.4298750000016
+          }
+        ]
+      },
+      {
+        "policy": "r2-cheap",
+        "accepted": true,
+        "fullNativeEvents": 4,
+        "costMicros": 794,
+        "normalizedMicros": 794,
+        "workflowMs": 6520.558541999999,
+        "calls": [
+          {
+            "model": "openai/gpt-6-luna",
+            "costMicros": 794,
+            "normalizedMicros": 794,
+            "usage": {
+              "uncachedInputTokens": 5112,
+              "cacheReadInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "cacheWrite1hInputTokens": 0,
+              "outputTokens": 564
+            },
+            "elapsedMs": 4349.393791999995
+          }
+        ]
+      },
+      {
+        "policy": "r3-cascade",
+        "accepted": true,
+        "fullNativeEvents": 4,
+        "costMicros": 860,
+        "normalizedMicros": 860,
+        "workflowMs": 9561.450582999998,
+        "calls": [
+          {
+            "model": "openai/gpt-6-luna",
+            "costMicros": 860,
+            "normalizedMicros": 860,
+            "usage": {
+              "uncachedInputTokens": 5112,
+              "cacheReadInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "cacheWrite1hInputTokens": 0,
+              "outputTokens": 697
+            },
+            "elapsedMs": 5436.074709
+          }
+        ]
+      },
+      {
+        "policy": "r3-cheap",
+        "accepted": true,
+        "fullNativeEvents": 4,
+        "costMicros": 813,
+        "normalizedMicros": 813,
+        "workflowMs": 7910.068583,
+        "calls": [
+          {
+            "model": "openai/gpt-6-luna",
+            "costMicros": 813,
+            "normalizedMicros": 813,
+            "usage": {
+              "uncachedInputTokens": 5112,
+              "cacheReadInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "cacheWrite1hInputTokens": 0,
+              "outputTokens": 603
+            },
+            "elapsedMs": 4911.705958000006
+          }
+        ]
+      },
+      {
+        "policy": "r3-strong",
+        "accepted": true,
+        "fullNativeEvents": 4,
+        "costMicros": 7642,
+        "normalizedMicros": 7642,
+        "workflowMs": 11528.652541999996,
+        "calls": [
+          {
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 7642,
+            "normalizedMicros": 7642,
+            "usage": {
+              "uncachedInputTokens": 5112,
+              "cacheReadInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "cacheWrite1hInputTokens": 0,
+              "outputTokens": 506
+            },
+            "elapsedMs": 7989.096208999996
+          }
+        ]
+      }
+    ],
+    "summary": {
+      "totals": {
+        "cheap": {
+          "passed": 3,
+          "costMicros": 2418,
+          "normalizedMicros": 2418,
+          "workflowMs": 22386.13175
+        },
+        "strong": {
+          "passed": 3,
+          "costMicros": 23081,
+          "normalizedMicros": 23081,
+          "workflowMs": 31671.340959
+        },
+        "cascade": {
+          "passed": 3,
+          "costMicros": 2498,
+          "normalizedMicros": 2498,
+          "workflowMs": 23111.047790999997
+        }
+      },
+      "rounds": [
+        {
+          "round": 1,
+          "qualityAndCostPassed": true
+        },
+        {
+          "round": 2,
+          "qualityAndCostPassed": true
+        },
+        {
+          "round": 3,
+          "qualityAndCostPassed": true
+        }
+      ],
+      "developmentLead": true,
+      "productionQualified": false
+    }
+  }
+}
