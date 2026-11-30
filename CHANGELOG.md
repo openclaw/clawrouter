@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Record an interrupted Go pagination comparison and offline recovery, preserving the cheap timeout, all charges, original regression checks and incomplete-policy limits.
+
 - Record a fresh Go Fusion smoke test with all seven call charges, original-row qualification, and the cheap control outperforming the cascade.
 
 - Record paired Fusion feedback repairs with both repeats, all call charges, the single-transition recovery, higher cost and time, and a separate diagnostic screen with no gain.
