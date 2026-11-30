@@ -40,8 +40,8 @@ export function localHistoryTaskBrief({ title, commit, before, after }, { allowR
     const changed = oldParagraphs.map((p, i) => p !== newParagraphs[i] ? i : -1).filter(i => i >= 0);
     if (oldParagraphs.length !== newParagraphs.length || changed.length !== 1) throw new Error('ambiguous_revised_history_paragraph');
     const oldBlock = oldParagraphs[changed[0]], newBlock = newParagraphs[changed[0]];
-    const previous = oldBlock.split(/\r\n\r\n|\r\r|\n\n/)[0].replace(/(?:\r\n|\r|\n)+$/, '');
-    const revised = newBlock.split(/\r\n\r\n|\r\r|\n\n/)[0].replace(/(?:\r\n|\r|\n)+$/, '');
+    const previous = oldBlock.split(/\r\n\r\n|\r\r|\n\n/)[0].replace(/[\r\n]+$/, '');
+    const revised = newBlock.split(/\r\n\r\n|\r\r|\n\n/)[0].replace(/[\r\n]+$/, '');
     if (oldBlock.slice(previous.length) !== newBlock.slice(revised.length)) throw new Error('ambiguous_revised_history_paragraph');
     for (const paragraph of [previous, revised]) {
       if (!/^- \S/.test(paragraph) || Buffer.byteLength(paragraph) > 8192
