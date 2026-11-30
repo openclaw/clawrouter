@@ -241,3 +241,75 @@ test('explicit zero native counters preserve parser prototypes', async () => {
   const result = await runNativeCascade({ ...config, invokeAndVerify: async () => saved });
   assert.equal(result.passed, true); assert.equal(result.checks[0], saved);
 });
+
+
+test('cheap native retry preserves explicit edit feedback and stops before fallback on success', async () => {
+  const calls = [];
+  const initial = { artifact: null, tests: null, costMicros: 5, publicFeedback: 'source_anchor_not_unique', privateFinal: 'withheld' };
+  const result = await runNativeCascade({ ...config, draftAttempts: 2, invokeAndVerify: async request => {
+    calls.push(request);
+    if (request.phase === 'initial') return initial;
+    assert.equal(request.phase, 'initial-repair'); assert.equal(request.model, config.draftModel);
+    assert.equal(request.draft, null); assert.equal(request.feedback, initial.publicFeedback);
+    assert.ok(!JSON.stringify(request).includes('withheld'));
+    return receipt(true);
+  } });
+  assert.equal(result.passed, true); assert.equal(calls.length, 2); assert.equal(result.costMicros, 12);
+  assert.deepEqual(result.steps.map(s => s.stage), ['draft', 'draft-repair']);
+});
+
+test('native retry and strong repair use the latest isolated artifacts and feedback', async () => {
+  const calls = [], saved = [];
+  const result = await runNativeCascade({ ...config, draftAttempts: 2, fallbackAttempts: 2, fallbackMode: 'repair',
+    invokeAndVerify: async request => {
+      calls.push(request);
+      const index = calls.length - 1;
+      if (index) {
+        assert.deepEqual(request.draft, saved[index - 1].artifact);
+        assert.notEqual(request.draft, saved[index - 1].artifact);
+        assert.equal(request.feedback, saved[index - 1].publicFeedback ?? null);
+        request.draft.patch = 'mutated';
+      }
+      const row = { ...receipt(index === 3), artifact: { patch: 'draft-' + index } };
+      if (index !== 1) row.publicFeedback = 'feedback-' + index;
+      saved.push(row); return row;
+    } });
+  assert.deepEqual(calls.map(c => [c.phase, c.model]), [['initial', config.draftModel],
+    ['initial-repair', config.draftModel], ['fallback', config.fallbackModel], ['fallback-repair', config.fallbackModel]]);
+  assert.deepEqual(saved.map(s => s.artifact.patch), ['draft-0', 'draft-1', 'draft-2', 'draft-3']);
+  assert.equal(result.costMicros, 28); assert.equal(result.passed, true);
+});
+
+test('native retry opt-out skips missing artifacts but still repairs usable failures', async () => {
+  for (const missing of [false, true]) {
+    const phases = [];
+    const result = await runNativeCascade({ ...config, draftAttempts: 2, repairMissingDraft: false,
+      invokeAndVerify: async request => {
+        phases.push(request.phase);
+        if (phases.length === 1) return missing ? { artifact: null, tests: null, costMicros: 5 } : receipt(false);
+        if (missing) assert.equal(Object.hasOwn(request, 'feedback'), false);
+        return receipt(true);
+      } });
+    assert.deepEqual(phases, ['initial', missing ? 'fallback' : 'initial-repair']);
+    assert.equal(result.passed, true);
+  }
+});
+
+test('native retry keeps admission, feedback, verification and cancellation gates', async () => {
+  let calls = 0;
+  const invokeAndVerify = async () => { calls++; return receipt(false); };
+  for (const draftAttempts of [0, 3, 1.5, '2']) await assert.rejects(runNativeCascade({ ...config, draftAttempts, invokeAndVerify }), /invalid_verified_workflow/);
+  await assert.rejects(runNativeCascade({ ...config, repairMissingDraft: 'false', invokeAndVerify }), /invalid_verified_workflow/);
+  assert.equal(calls, 0);
+  for (const defect of ['feedback', 'count', 'cancel']) {
+    const controller = new AbortController(); calls = 0;
+    await assert.rejects(runNativeCascade({ ...config, draftAttempts: 2, signal: controller.signal, invokeAndVerify: async () => {
+      calls++; const row = receipt(false);
+      if (defect === 'feedback') row.publicFeedback = 'é'.repeat(6001);
+      if (defect === 'count') row.tests.assertions = 2;
+      if (defect === 'cancel') controller.abort(Error('cancelled'));
+      return row;
+    } }));
+    assert.equal(calls, 1);
+  }
+});
