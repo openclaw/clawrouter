@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Document a six-call compact-feedback repair smoke test, including its selected-task limits, token savings and complete cost accounting.
+
 - Add validated compact Go failure feedback so passing logs cannot displace failed-test diagnostics from retry prompts.
 
 - Record a contact-import comparison with complete original-test preservation, twelve audited calls, and an exercised strong fallback.
