@@ -400,7 +400,7 @@
         "costMicros": 35842,
         "normalizedMicros": 29912,
         "additiveWorkflowMs": 23361.499165999998,
-        "publicPassed": false,
+        "publicPassed": true,
         "steps": [
           {
             "id": "repeat-1/task-1/self/draft",
