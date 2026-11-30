@@ -3,13 +3,13 @@ import { runVerifiedWorkflow } from './fusion-verified-workflow.mjs';
 
 // The caller owns model admission, accounting and isolated native execution.
 export async function runNativeCascade({ draftModel, fallbackModel, expectedTests, invokeAndVerify,
-  signal, deadlineMs, onStep, fallbackMode = 'fresh', fallbackAttempts = 1, draftAttempts = 1, repairMissingDraft = true }) {
+  signal, deadlineMs, onStep, fallbackMode = 'fresh', fallbackAttempts = 1, draftAttempts = 1, repairMissingDraft = true, maxAttempts }) {
   assert.ok(Number.isSafeInteger(expectedTests) && expectedTests > 0, 'invalid_expected_tests');
   assert.equal(typeof invokeAndVerify, 'function', 'invalid_native_adapter');
   assert.ok(['fresh', 'repair'].includes(fallbackMode), 'invalid_native_fallback_mode');
   const checks = [];
   let publicFeedback = null;
-  const result = await runVerifiedWorkflow({ strategy: 'cascade', fallbackMode, fallbackAttempts, draftAttempts, repairMissingDraft,
+  const result = await runVerifiedWorkflow({ strategy: 'cascade', fallbackMode, fallbackAttempts, draftAttempts, repairMissingDraft, maxAttempts,
     models: { draft: draftModel, repair: fallbackModel }, signal, deadlineMs, onStep,
     invoke: async ({ stage, model, signal: callSignal, draft }) => {
       const phase = stage === 'draft' ? 'initial' : stage === 'draft-repair' ? 'initial-repair'
@@ -28,10 +28,10 @@ export async function runNativeCascade({ draftModel, fallbackModel, expectedTest
           assert.ok(!(counter in receipt.tests) || receipt.tests[counter] === 0, 'incomplete_native_verification');
         }
       }
-      const needsFeedback = phase === 'initial' && (fallbackMode === 'repair'
+      const needsFeedback = (maxAttempts === undefined || checks.length + 1 < maxAttempts) && (phase === 'initial' && (fallbackMode === 'repair'
         || draftAttempts === 2 && (repairMissingDraft || receipt.artifact !== null))
         || phase === 'initial-repair' && fallbackMode === 'repair'
-        || phase === 'fallback' && fallbackAttempts === 2;
+        || phase === 'fallback' && fallbackAttempts === 2);
       if (needsFeedback && receipt.tests?.passed !== true) {
         const feedback = receipt.publicFeedback;
         assert.ok(feedback === undefined || typeof feedback === 'string'

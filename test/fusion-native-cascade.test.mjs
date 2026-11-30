@@ -315,3 +315,47 @@ test('native retry keeps admission, feedback, verification and cancellation gate
     assert.equal(calls, 1);
   }
 });
+
+test('native total attempt cap preserves artifact-aware recovery without unused feedback reads', async () => {
+  for (const missing of [false, true]) for (const maxAttempts of [1, 2, 3, 4]) {
+    const calls = [];
+    const sequence = missing ? ['initial', 'fallback', 'fallback-repair']
+      : ['initial', 'initial-repair', 'fallback', 'fallback-repair'];
+    const count = Math.min(maxAttempts, sequence.length);
+    const result = await runNativeCascade({ ...config, draftAttempts: 2, fallbackAttempts: 2,
+      repairMissingDraft: false, fallbackMode: 'repair', maxAttempts,
+      invokeAndVerify: async request => {
+        calls.push(request);
+        const row = missing && calls.length === 1 ? { artifact: null, tests: null, costMicros: 7 } : receipt(false);
+        Object.defineProperty(row, 'publicFeedback', { get() {
+          assert.ok(calls.length < count, 'unused final feedback');
+          return 'latest public failure';
+        } });
+        return row;
+      } });
+    assert.deepEqual(calls.map(r => r.phase), sequence.slice(0, count));
+    assert.equal(result.checks.length, count);
+    assert.equal(result.steps.length, count);
+    assert.equal(result.costMicros, count * 7);
+    assert.equal(result.passed, false);
+  }
+});
+
+test('native total cap rejects invalid values before dispatch and retains successful early stop', async () => {
+  for (const maxAttempts of [null, 0, -1, 2.5, '2', 5]) {
+    await assert.rejects(runNativeCascade({ ...config, draftAttempts: 2, fallbackAttempts: 2, maxAttempts,
+      invokeAndVerify: async () => assert.fail('invalid cap dispatched') }), /invalid_verified_workflow/);
+  }
+  let calls = 0;
+  const result = await runNativeCascade({ ...config, draftAttempts: 2, fallbackAttempts: 2, maxAttempts: 3,
+    invokeAndVerify: async () => { calls++; return receipt(true); } });
+  assert.equal(calls, 1); assert.equal(result.passed, true);
+});
+
+test('reaching the cap does not turn invalid native verification into a failed result', async () => {
+  let calls = 0;
+  await assert.rejects(runNativeCascade({ ...config, maxAttempts: 1, invokeAndVerify: async () => {
+    calls++; return { ...receipt(false), tests: { valid: false, assertions: 3, passed: false } };
+  } }), /incomplete_native_verification/);
+  assert.equal(calls, 1);
+});

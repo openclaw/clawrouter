@@ -430,3 +430,12 @@ test('invalid draft attempt limits and other strategies reject before dispatch',
     assert.equal(f.requests.length, 0);
   }
 });
+
+test('total attempt cap is cascade-only and cannot exceed the configured attempt slots', async () => {
+  for (const options of [{ strategy: 'fusion', maxAttempts: 1 }, { strategy: 'strong', maxAttempts: 1 },
+    { strategy: 'cascade', maxAttempts: 3 }, { strategy: 'cascade', maxAttempts: 0 }]) {
+    await assert.rejects(runVerifiedWorkflow({ models: { draft: 'cheap', repair: 'strong', compiler: 'compiler' },
+      ...options, invoke: async () => assert.fail('invalid cap dispatched'), verify: async () => assert.fail('invalid cap verified') }),
+    /invalid_verified_workflow/);
+  }
+});
