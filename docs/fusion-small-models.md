@@ -1,5 +1,11 @@
 # Low-cost Fusion research and screening
 
+The [same-name import comparison](fusion-go-import-study.md) passed all three
+draws for every policy and exercised a strong fallback. The cascade cost 47.6%
+less than strong-only but took 13.0% longer; cheap-only was cheaper and faster
+than both. The first cascade draw failed the predefined per-round cost gate.
+This is one historical task, with no added-quality or production claim.
+
 The [pagination recovery smoke](fusion-pagination-recovery.md) retains an interrupted
 three-call comparison and a zero-inference recovery. Two saved patches pass all
 original bug and package tests; the third candidate timed out. The cascade used
