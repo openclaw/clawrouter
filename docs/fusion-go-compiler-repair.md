@@ -46,3 +46,31 @@ not make the replay independently reproducible.
 
 - Source outcome SHA-256: `5caa16bb7f12ec659dbd1eb9f8df48bfef25fbf45eac77d2d321ac3c7460bdd8`
 - Replay receipt SHA-256: `48d65eff5196d7adc86d506b81fc492264a012ec438307e3ab78de1ef88db224`
+
+## Later three-round measurements
+
+A further development trial generated new model outputs on the same exposed
+Gitcrawl task. Every arm used the same optional deterministic correction,
+public validation, two-call ceiling and 8,192-token per-call output limit. The
+[observations](fusion-go-compiler-repair-study.json) retain all nine calls.
+
+| Policy | Successful repeats | Model calls | Model cost USD | Pooled workflow seconds |
+| --- | --- | ---: | ---: | ---: |
+| Cheap-only | 3/3 | 3 | 0.005206 | 15.871 |
+| Strong-only | 3/3 | 3 | 0.050956 | 25.491 |
+| Cascade | 3/3 | 3 | 0.005263 | 16.876 |
+
+Four cheap drafts needed the compiler correction, including one cascade draft.
+Each correction passed public validation before adoption; every final candidate
+passed 26 native events. No strong fallback ran. All three rounds passed the
+prespecified correctness and cost gate, and pooled time passed the 120% ceiling.
+Cascade used 89.67% less model cost and 33.80% less pooled workflow time than
+strong-only, including proposal and public-validation time.
+
+The nine calls cost $0.061425 using frozen usage tariffs. Shared warmup and later
+full grading are excluded from workflow time and reported separately. Cheap-only
+also passed and was cheaper and faster than cascade. This is a useful development
+result for tool-assisted cheap inference, not evidence of superior collaboration
+quality. Earlier outcomes, including failed gates, remain unchanged. Independent
+draws, shared caches and this already-exposed task prevent causal or population
+claims. No production behavior changes.
