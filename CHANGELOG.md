@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Record a negative native Go mirror Fusion comparison where cheap repair and generic review passed public tests but all policies missed the same withheld compatibility regression.
+
 - Record a fourth native Go Fusion pilot with complete pagination regression checks, lower observed cost and time than strong-only, and explicit cheap-only and sampling limits.
 
 - Record a fresh native Go review-cursor Fusion pilot and three rotated repeats with complete held-out grading and explicit cost, timing and generalization limits.

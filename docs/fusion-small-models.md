@@ -1,5 +1,10 @@
 # Low-cost Fusion research and screening
 
+The [Go mirror compatibility study](fusion-go-mirror-study.md) records a harder
+API-extension task where every policy failed a withheld error-handling case.
+Cheap retries fixed public failures; a generic review of all three final drafts
+still missed the regression. Lower cost did not satisfy the correctness gate.
+
 The [Go pagination pilot](fusion-go-pagination-study.md) adds a fourth small
 historical repair. All policies passed; cascade used 89.82% less model cost and
 33.57% less warm workflow time than direct strong. Cheap-only also passed and
