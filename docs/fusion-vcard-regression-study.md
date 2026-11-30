@@ -54,17 +54,58 @@ verification receipts. All other complete runs passed all twelve tests.
 
 The [complete nine-row data](fusion-vcard-regression-study.json) retains every
 call's usage, cost, outcome, failed test names and qualification hashes. The
-new calls cost **$0.018665**. The reconciled campaign total is **$338.248388**
+new calls cost **$0.018665**. At the end of this initial study, the campaign total was **$338.248388**
 of **$400**, with **$61.751612** remaining and no outstanding reservations.
 
-## Interpretation and next test
+## Interpretation
 
 Public acceptance prevented escalation even when a draft broke existing
 behavior. The cascade therefore behaved as cheap-only in this study. Its
 small cost and timing differences are not evidence of model collaboration.
 
-Running unchanged repository tests before accepting a draft is the next
-acceptance-policy test. Those tests were withheld here; no policy using them
-has been executed or credited with a recovery in these results. Any follow-up
-on this task is exposed development evidence and requires new task evaluation
-before a general claim. Fusion defaults and deployment are unchanged.
+The follow-up below tests whether existing repository tests can expose useful
+repair feedback. It is separate from the original three-policy comparison.
+
+## Preservation-gated recovery
+
+The follow-up moved the nine byte-identical pre-existing tests into the public
+acceptance set, alongside the two category tests. Only the new physical-line
+regression remained withheld. The reference passed all eleven public tests;
+the parent failed. Qualification executed only the new public partition and
+reused hash-pinned hidden and full control receipts with matching source,
+test identities, dependencies and runtime.
+
+Projecting the nine original full receipts onto this public set rejected both
+regressive drafts and accepted the seven passing drafts. No model calls or
+duplicate test executions were needed for that projection. The reusable
+[`goPublicFeedbackFromFull`](../scripts/fusion-public-test-feedback.mjs)
+helper rejects incomplete, skipped or inconsistent flat Go test receipts and
+exposes output only from explicitly selected public tests. It does not execute
+tests or establish the provenance of its caller's receipt.
+
+Each rejected draft received one cheap repair and one strong repair, with the
+order reversed for the second draft. Within each pair, both models received
+identical current source, author requirements, public tests and failure
+feedback. All four calls passed the eleven public tests, then all twelve
+original tests after inference finished.
+
+| Saved draft | Repair model | Complete task | New call cost (USD) | Draft + repair cost (USD) |
+| --- | --- | ---: | ---: | ---: |
+| Second cheap-only draw | Cheap | Pass | $0.000937 | $0.001582 |
+| Second cheap-only draw | Strong | Pass | $0.008819 | $0.009464 |
+| Third cascade draw | Strong | Pass | $0.008430 | $0.009077 |
+| Third cascade draw | Cheap | Pass | $0.001092 | $0.001739 |
+
+The two cheap repairs cost **$0.002029** in new calls; the two strong repairs
+cost **$0.017249**. All four new calls cost **$0.019278**. Draft costs in the
+last column are historical context and were not charged again. The current
+campaign total is **$338.267666** of **$400**, with **$61.732334** remaining
+and no outstanding reservations.
+
+This is a demonstrated recovery on two known failures. Both models recovered
+both drafts, so the result does not establish a benefit from strong fallback.
+It supports further testing of existing-test acceptance and cheap repair on
+fresh tasks. It does not turn the earlier runs into successful executions of
+that policy, establish population accuracy, or qualify production routing.
+The JSON retains the initial study and the complete four-row follow-up
+separately. Fusion defaults and deployment are unchanged.

@@ -353,5 +353,218 @@
   "campaignCostMicros": 338248388,
   "remainingMicros": 61751612,
   "reservedMicros": 0,
-  "productionQualified": false
+  "productionQualified": false,
+  "preservationRecovery": {
+    "scope": "Four conditional repairs on two already-exposed v89 failures. Not a fresh-task comparison or general Fusion gain.",
+    "protocolSha256": "e492104e998710125cf9aaebc26a11a89479d1ff824e3a3f08baee10a859aa41",
+    "resultSha256": "2ad9123aae6d721d1c30352dab000157dbf62d1129b151b5e881cb7781f8b534",
+    "auditSha256": "e755ce007414c882db2d396ef8127f2ba9a31b57875d637f94561665f65ef591",
+    "qualification": {
+      "protocolSha256": "a523d53af2c06e02ead3dd18083f6a11b7319607b75ef04f2cc6e5980df43157",
+      "resultSha256": "66adf701c75a3383bcd406b56913285dca4363c71e8f4408041a3fc5996fb40f",
+      "publicNames": [
+        "TestWriteSkipsEmptyValuesAndEmptyList",
+        "TestCategoriesEscapeEachValue",
+        "TestWriteVCard",
+        "TestWriteVCardWithAvatar",
+        "TestWriteWithAvatarRejectsSymlinkEscapes",
+        "TestWriteFileIsPrivateAtomicAndAnchorsSymlinkedParent",
+        "TestWriteFileStreamsAtomicallyAndRejectsDirectoryForm",
+        "TestVCardHelpers",
+        "TestFoldedInvalidUTF8DoesNotHang",
+        "TestFoldedUTF8KeepsRuneBoundaries",
+        "TestWriteLongInvalidUTF8Name"
+      ],
+      "withheldNames": [
+        "TestFoldedPhysicalLinesFitOctetLimit"
+      ],
+      "publicCount": 11,
+      "fullCount": 12,
+      "newNativeChecks": 2,
+      "reusedNativeChecks": 4
+    },
+    "acceptance": [
+      {
+        "mode": "r1-cheap",
+        "passed": true,
+        "failed": []
+      },
+      {
+        "mode": "r1-strong",
+        "passed": true,
+        "failed": []
+      },
+      {
+        "mode": "r1-cascade",
+        "passed": true,
+        "failed": []
+      },
+      {
+        "mode": "r2-strong",
+        "passed": true,
+        "failed": []
+      },
+      {
+        "mode": "r2-cascade",
+        "passed": true,
+        "failed": []
+      },
+      {
+        "mode": "r2-cheap",
+        "passed": false,
+        "failed": [
+          "TestFoldedInvalidUTF8DoesNotHang",
+          "TestWriteLongInvalidUTF8Name"
+        ]
+      },
+      {
+        "mode": "r3-cascade",
+        "passed": false,
+        "failed": [
+          "TestFoldedInvalidUTF8DoesNotHang"
+        ]
+      },
+      {
+        "mode": "r3-cheap",
+        "passed": true,
+        "failed": []
+      },
+      {
+        "mode": "r3-strong",
+        "passed": true,
+        "failed": []
+      }
+    ],
+    "rows": [
+      {
+        "mode": "r2-cheap-cheap-repair",
+        "inheritedCostMicros": 645,
+        "newCostMicros": 937,
+        "costMicros": 1582,
+        "workflowMs": 11140.630916999999,
+        "fullPassed": true,
+        "steps": [
+          {
+            "role": "cheap",
+            "model": "openai/gpt-6-luna",
+            "costMicros": 937,
+            "usage": {
+              "uncachedInputTokens": 7419,
+              "cacheReadInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "cacheWrite1hInputTokens": 0,
+              "outputTokens": 389
+            },
+            "publicPassed": true
+          }
+        ],
+        "full": {
+          "valid": true,
+          "passed": true,
+          "topLevelTests": 12,
+          "tests": 12,
+          "failed": [],
+          "exitCode": 0
+        }
+      },
+      {
+        "mode": "r2-cheap-strong-repair",
+        "inheritedCostMicros": 645,
+        "newCostMicros": 8819,
+        "costMicros": 9464,
+        "workflowMs": 13312.888374999999,
+        "fullPassed": true,
+        "steps": [
+          {
+            "role": "strong",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 8819,
+            "usage": {
+              "uncachedInputTokens": 7419,
+              "cacheReadInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "cacheWrite1hInputTokens": 0,
+              "outputTokens": 280
+            },
+            "publicPassed": true
+          }
+        ],
+        "full": {
+          "valid": true,
+          "passed": true,
+          "topLevelTests": 12,
+          "tests": 12,
+          "failed": [],
+          "exitCode": 0
+        }
+      },
+      {
+        "mode": "r3-cascade-strong-repair",
+        "inheritedCostMicros": 647,
+        "newCostMicros": 8430,
+        "costMicros": 9077,
+        "workflowMs": 10751.142249999997,
+        "fullPassed": true,
+        "steps": [
+          {
+            "role": "strong",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 8430,
+            "usage": {
+              "uncachedInputTokens": 7260,
+              "cacheReadInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "cacheWrite1hInputTokens": 0,
+              "outputTokens": 234
+            },
+            "publicPassed": true
+          }
+        ],
+        "full": {
+          "valid": true,
+          "passed": true,
+          "topLevelTests": 12,
+          "tests": 12,
+          "failed": [],
+          "exitCode": 0
+        }
+      },
+      {
+        "mode": "r3-cascade-cheap-repair",
+        "inheritedCostMicros": 647,
+        "newCostMicros": 1092,
+        "costMicros": 1739,
+        "workflowMs": 10354.206584,
+        "fullPassed": true,
+        "steps": [
+          {
+            "role": "cheap",
+            "model": "openai/gpt-6-luna",
+            "costMicros": 1092,
+            "usage": {
+              "uncachedInputTokens": 7260,
+              "cacheReadInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "cacheWrite1hInputTokens": 0,
+              "outputTokens": 731
+            },
+            "publicPassed": true
+          }
+        ],
+        "full": {
+          "valid": true,
+          "passed": true,
+          "topLevelTests": 12,
+          "tests": 12,
+          "failed": [],
+          "exitCode": 0
+        }
+      }
+    ],
+    "newCostMicros": 19278,
+    "campaignCostMicros": 338267666,
+    "remainingMicros": 61732334,
+    "reservedMicros": 0,
+    "productionQualified": false
+  }
 }

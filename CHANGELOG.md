@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Extract public-test feedback from complete flat Go receipts and reject events from undeclared tests. Record four successful conditional vCard repairs after exposing existing regression tests.
+
 - Record a nine-call vCard Fusion comparison where public acceptance misses existing regressions and prevents strong fallback.
 
 - Add an offline Fusion complementarity audit that preserves paired outcomes and distinguishes false accepts from failed recovery after escalation.
