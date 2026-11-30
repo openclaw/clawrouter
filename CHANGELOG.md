@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Record a fresh-generation comparison where mentor fusion matched tiny and strong correctness but cost more and took longer.
+
 - Record a three-task mentor-workflow comparison with full cost accounting and no quality gain over already-correct tiny drafts.
 
 - Record a fourth mentor-workflow task where tiny drafts were already correct and extra review added cost without measured quality gain.
