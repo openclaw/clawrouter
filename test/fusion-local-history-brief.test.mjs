@@ -63,3 +63,36 @@ test('local brief requires the whole inserted paragraph in its changelog context
   const after = '- First.\r\n- ' + narrative + '\r\n- Last.\r\n';
   assert.equal(localHistoryTaskBrief({ ...input, before, after }).instruction, input.title + '\n\n' + narrative);
 });
+
+test('revised paragraph mode preserves author prose and leaves additive-only admission unchanged', () => {
+  const before = '# Changelog\n\n- Existing transport behavior\n  preserves legacy requests.\n\n- Other behavior.\n';
+  const after = before.replace('preserves legacy requests.', 'preserves unknown-length requests and optional digests.');
+  assert.throws(() => localHistoryTaskBrief({ ...input, before, after }), /not_additive/);
+  const result = localHistoryTaskBrief({ ...input, before, after }, { allowRevisedParagraph: true });
+  assert.equal(result.instruction, input.title + '\n\nExisting transport behavior\n  preserves unknown-length requests and optional digests.');
+  assert.equal(result.provenance.revision, 'local-history-revised-paragraph-v1');
+  assert.equal(result.provenance.beforeSha256, createHash('sha256').update(before).digest('hex'));
+  assert.notEqual(result.provenance.previousNarrativeSha256, result.provenance.narrativeSha256);
+  const adjacentBefore = before.replace('\n\n- Other', '\n- Other');
+  const adjacentAfter = after.replace('\n\n- Other', '\n- Other');
+  assert.equal(localHistoryTaskBrief({ ...input, before: adjacentBefore, after: adjacentAfter },
+    { allowRevisedParagraph: true }).instruction, result.instruction);
+  for (const invalid of [after.replace('Other behavior', 'Changed too'), after.replace('# Changelog', '# New title'),
+    after.replace('  preserves', '- A second bullet preserves'), after.replace('  preserves', '  ```preserves'),
+    after.replace('  preserves', '  ' + 'x'.repeat(8192) + ' preserves')]) {
+    assert.throws(() => localHistoryTaskBrief({ ...input, before, after: invalid }, { allowRevisedParagraph: true }), /ambiguous_revised/);
+  }
+});
+
+
+test('revised paragraphs admit added detail and preserve CRLF source hashes', () => {
+  for (const newline of ['\n', '\r\n']) {
+    const before = ['# Changes', '', '- Existing behavior.', '', '- Other behavior.', ''].join(newline);
+    const after = before.replace('- Existing behavior.', '- Existing behavior.' + newline + '  Additional detail.');
+    const result = localHistoryTaskBrief({ ...input, before, after }, { allowRevisedParagraph: true });
+    assert.equal(result.instruction, input.title + '\n\nExisting behavior.' + newline + '  Additional detail.');
+    assert.equal(result.provenance.afterSha256, createHash('sha256').update(after).digest('hex'));
+    assert.throws(() => localHistoryTaskBrief({ ...input, before, after }));
+  }
+  assert.equal(localHistoryTaskBrief(input, { allowRevisedParagraph: true }).instruction, localHistoryTaskBrief(input).instruction);
+});
