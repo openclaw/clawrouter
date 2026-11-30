@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Record a three-task mentor-workflow comparison with full cost accounting and no quality gain over already-correct tiny drafts.
+
 - Record a fourth mentor-workflow task where tiny drafts were already correct and extra review added cost without measured quality gain.
 
 - Add an opt-in caller-side mentor review and small-worker revision workflow with public-check repair, bounded calls, and complete reported costs.
