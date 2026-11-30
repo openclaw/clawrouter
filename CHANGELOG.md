@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Add a bounded compiler-diagnostic helper for removing unused Go imports from explicitly allowed benchmark files. It preserves import examples in comments and strings. Callers must recompile and test each correction.
+
 - Record an archive-repair Fusion comparison with all sixteen call charges and four public-pass false acceptances.
 
 - Document a six-call compact-feedback repair smoke test, including its selected-task limits, token savings and complete cost accounting.
