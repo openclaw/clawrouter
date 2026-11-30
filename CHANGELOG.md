@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Record a native Go API-extension Fusion comparison and rotated repeats with complete original-test qualification, call accounting, cheap-only controls, and explicit generalization limits.
+
 - Record a fourth native Go Fusion pilot with complete pagination regression checks, lower observed cost and time than strong-only, and explicit cheap-only and sampling limits.
 
 - Record a fresh native Go review-cursor Fusion pilot and three rotated repeats with complete held-out grading and explicit cost, timing and generalization limits.
