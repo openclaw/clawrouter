@@ -42,3 +42,15 @@ test('acceptance projection rejects incomplete or inconsistent receipt identitie
   assert.throws(() => goPublicFeedbackFromFull(fixture(), ['TestOld', 'TestOld'], names));
 });
 
+test('a flat receipt rejects events from undeclared tests', () => {
+  for (const event of [
+    { Test: 'TestOld/format', Action: 'pass' },
+    { Test: 'TestOld/format', Action: 'output', Output: 'child diagnostic' },
+    { Test: 'TestExtra', Action: 'output', Output: 'unlisted diagnostic' },
+  ]) {
+    const value = fixture();
+    value.events.push(event);
+    assert.throws(() => goPublicFeedbackFromFull(value, ['TestOld'], names), /unexpected_test_event/);
+  }
+});
+
