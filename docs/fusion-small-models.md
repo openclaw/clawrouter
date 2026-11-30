@@ -1,5 +1,11 @@
 # Low-cost Fusion research and screening
 
+The [paired feedback study](fusion-feedback-pair-study.md) recovered one saved
+repair in both repeats: compact feedback passed 22/26 versus 20/26, with no
+paired regressions or false accepts. It cost 19.33% more and took 3.81% longer.
+A separate eight-call decoder-diagnostic screen showed no gain. Both results
+remain exposed-task evidence; production defaults stay unchanged.
+
 The [fixed cheap-repair control](fusion-fixed-repair-study.md) found that artifact-aware
 routing cost 17.39% more than cheap → cheap → strong, with all policies passing
 60/60 runs. Both repeats failed the adaptive cost-gain gate. This narrows the
