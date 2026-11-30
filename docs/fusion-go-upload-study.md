@@ -105,6 +105,32 @@ combined grading. There is no new strong control or end-to-end speed claim.
 An original public-passing artifact remains available when review fails, but
 that does not turn the rejected repair into a success.
 
+## Later review draws and exact retry
+
+A second draw reviewed both original failed drafts again. Each received a
+maximum of two cheap calls, with a retry carrying the rejected edits and precise
+public feedback. Both passed the public and combined tests on the first call,
+so this draw did not exercise that retry path.
+
+A separate diagnostic then retried the **exact rejected review** from the
+first conditional replay. It supplied that rejected edit batch and the
+`source_anchor_not_unique` error against the same saved source. The new cheap
+response produced valid edits and passed both tests. It was selected because of
+the observed failure; this is a targeted recovery check, not an unbiased comparison.
+
+| Follow-up | Original draft | Combined tests | New model cost USD | Inherited plus new cost USD | Review workflow seconds |
+| --- | --- | --- | ---: | ---: | ---: |
+| Second review draw | Cheap-only | 2/2 | 0.003025 | 0.006370 | 9.486 |
+| Second review draw | Cascade | 2/2 | 0.003142 | 0.006277 | 9.757 |
+| Exact rejected-review retry | Cascade | 2/2 | 0.003185 | 0.009789 | 10.437 |
+
+These three new calls cost $0.009352. The last row includes the original draft
+and its failed review once; those charges were not incurred again. The second
+draw starts from the original drafts, independently of the earlier reviews.
+Timing covers only each new review and public validation. It excludes inherited
+generation, inherited reviews and later combined grading. None of these rows
+has a new strong control or establishes an end-to-end cost or latency gain.
+
 ## Limits and implication
 
 One historical task and one draw per policy cannot establish population accuracy
@@ -114,7 +140,7 @@ published, so hashes bind the observations without independently reproducing
 the model calls.
 
 This result exposes a stopping-policy weakness: a partial public test can accept
-an incomplete repair and suppress fallback. Requirements review repaired one saved failed draft, but the
-second review could not produce valid edits. It remains an exposed-task
-development lead requiring fresh repeated validation, not a qualified routing
-policy. All follow-ups here reuse the same task.
+an incomplete repair and suppress fallback. Requirements review initially repaired one saved failed draft and
+rejected the other. Later draws and an exact retry repaired both seeds. This
+remains an exposed-task development lead requiring fresh repeated validation,
+not a qualified routing policy. All follow-ups here reuse the same task.

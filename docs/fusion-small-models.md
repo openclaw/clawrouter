@@ -46,7 +46,9 @@ withheld transport regression. The cascade stopped before fallback. Lower cost
 did not satisfy the correctness gate. Exposed-task requirements reviews then
 repaired one saved failed draft and rejected the other; a separate full run
 passed, but its cheap drafts were already correct before review. This remains
-a development lead with no production promotion.
+a development lead with no production promotion. Later review draws repaired
+both saved failures; a targeted retry recovered the exact rejected review.
+These reuse the same task and do not establish a general policy gain.
 
 Research baseline reviewed on 2026-11-05; routing follow-up on 2026-11-24.
 Keep production Fusion opt-in. This plan tests
