@@ -2,7 +2,7 @@
 
 `runMentoredWorkflow` in `scripts/fusion-verified-workflow.mjs` reviews an
 existing candidate with a mentor, then asks a worker to implement supported
-findings. It makes at most three model calls: review, revision, and one repair
+findings. By default it makes at most three model calls: review, revision, and one repair
 if the revision fails public checks. It does not change router defaults or
 make network calls itself.
 
@@ -52,6 +52,20 @@ each dispatch and retain provider accounting if a call errors or is aborted:
 the helper throws in those cases and does not produce a settlement receipt.
 
 `maxRepairAttempts: 0` disables the final repair; the default is `1`.
+`repairRejectedArtifact: true` separately permits one extra worker call after
+an explicitly rejected artifact. It defaults to `false`. The adapter must return
+`{ artifact: null, rejection: { kind: 'artifact-validation', feedback }, costMicros }`.
+Use this only for a concrete artifact validation failure, such as an ambiguous
+edit anchor. Provider errors and refusals are not artifact validation failures.
+An unclassified null result does not request recovery.
+
+This opt-in adds the `worker-admission-repair` stage and raises the maximum to
+four model calls. The callback receives the source artifact used by the rejected
+attempt and a verification receipt whose `feedback` contains `rejected`,
+`diagnostics`, and `previousVerification`. That artifact is input context only: the new response
+becomes the result, even when it is null or fails verification. There is no
+second admission retry. Include the extra call in the caller's budget reserve.
+
 `deadlineMs` defaults to 900000 and cannot exceed 1800000. Callbacks must honor
 the supplied signal and cancel their provider work. The helper stops waiting
 on cancellation even when a callback ignores it; this cannot cancel an upstream

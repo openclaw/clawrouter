@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Add an opt-in, single admission repair to the mentor workflow for explicitly rejected artifacts, preserving rejection feedback and complete costs.
+
 - Record a fresh three-task comparison where mentor fusion improves aggregate quality but fails cost, latency, and strong-success preservation gates.
 
 - Record a fresh-generation comparison where mentor fusion matched tiny and strong correctness but cost more and took longer.
