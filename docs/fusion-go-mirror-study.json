@@ -166,6 +166,36 @@
       "protocolSha256": "da7bf2559ef6b008b5eee5bef5f42715af62ce7ee6073b0843ea0360c4148c9d",
       "resultSha256": "8241fe42e3b1f60a05978efed05b0c3d6848040fb218f7eb833f1c457963003d",
       "sourceSha": "d882dd74533688866a2ade744e22e985664dc4d1"
+    },
+    "v70": {
+      "protocolSha256": "27020ea5a8e6e16b61964a225d79d7eaf0977a4ec1cd8b8cb1030c85f5b49fc4",
+      "resultSha256": "35c142ea8d9f2aaef3f0a6bafe182c5224737b29ea2185330d91748d17a87f6b",
+      "sourceSha": "f29508fedb1d373757f80f8384b250e5a1081581"
+    },
+    "v71": {
+      "protocolSha256": "da469487185ea846d2010aaff8a0f63d58db5d132ad7f8a6c997275b22bff208",
+      "resultSha256": "1cf3e0718befb5f8ef4228f0280cbde7f5b4e7be2457f52f253cc3eb0df1616c",
+      "sourceSha": "47c3c1ae14a50336ef8b6bc154261db0dc7e01c0"
+    },
+    "v72": {
+      "protocolSha256": "078952ea6ec609cd49f3dac1ad7b2bdee16f2cf078b17b08133d3cd1d6b3e0a3",
+      "resultSha256": "4df38c7e2dfb6c031e444dd071af8fd0ed40a738ebf3884e5c35b67b61e3a870",
+      "sourceSha": "5997fa900bcb403df7e252602cee29a3961b04cd"
+    },
+    "v73": {
+      "protocolSha256": "102554fa934d89dbf151c2947629b7b5013046336074e83424f30575df560ee2",
+      "resultSha256": "2973ef2382a481107de513214455ba1c896fb8dbcbb72471358698029178e157",
+      "sourceSha": "46f41b448f8ea5f062bee19d4d862e452d1eea9c"
+    },
+    "v74": {
+      "protocolSha256": "120d6acacac8ef96f823a48d8d77437b6d685bb3916b531dbfad1dc6aad437a1",
+      "resultSha256": "b34fd5680c1fcb31daf57446cb4d14d5ec786be030769a009c51ec975daf7bbd",
+      "sourceSha": "0bdc6f58565191f37ac3503baa1c265671933798"
+    },
+    "v75": {
+      "protocolSha256": "cccf1e966a9c0fc5c8a6dce6d8eff8ba5ee97aaa6257d01601fa0593c7cbcead",
+      "resultSha256": "28e240ae82e4c0acf2ec25c8b506a9a777a93d49845c10ddda440225ce8ba468",
+      "sourceSha": "9c97f40c4c5a66bae5bb7e73d9905e20956ff682"
     }
   },
   "observations": [
@@ -434,7 +464,605 @@
       ],
       "fullPassed": false,
       "failure": "PullCurrent error = <nil>"
+    },
+    {
+      "version": "v70",
+      "mode": "strong",
+      "calls": [
+        {
+          "attempt": 1,
+          "model": "openai/gpt-6.1-terra",
+          "role": "strong",
+          "usage": {
+            "uncachedInputTokens": 12086,
+            "cacheReadInputTokens": 0,
+            "cacheWriteInputTokens": 0,
+            "cacheWrite1hInputTokens": 0,
+            "outputTokens": 700
+          },
+          "costMicros": 15586,
+          "normalizedMicros": 15586,
+          "elapsedMs": 13030.848458,
+          "publicValid": true,
+          "publicPassed": true,
+          "publicTests": 3,
+          "failedPublicTests": []
+        }
+      ],
+      "inheritedCostMicros": 14208,
+      "newCostMicros": 15586,
+      "totalCostMicros": 29794,
+      "normalizedMicros": 29795,
+      "workflowMs": 16804.018624999997,
+      "combinedTests": 4,
+      "combinedPassed": 3,
+      "failedTests": [
+        "TestPullCurrentRejectsDeletedTrackedBranch"
+      ],
+      "fullPassed": false,
+      "failure": "PullCurrent error = <nil>"
+    },
+    {
+      "version": "v70",
+      "mode": "cascade",
+      "calls": [
+        {
+          "attempt": 1,
+          "model": "openai/gpt-6-luna",
+          "role": "cheap",
+          "usage": {
+            "uncachedInputTokens": 12184,
+            "cacheReadInputTokens": 0,
+            "cacheWriteInputTokens": 0,
+            "cacheWrite1hInputTokens": 0,
+            "outputTokens": 634
+          },
+          "costMicros": 1536,
+          "normalizedMicros": 1536,
+          "elapsedMs": 4998.230583999997,
+          "publicValid": true,
+          "publicPassed": true,
+          "publicTests": 3,
+          "failedPublicTests": []
+        }
+      ],
+      "inheritedCostMicros": 3043,
+      "newCostMicros": 1536,
+      "totalCostMicros": 4579,
+      "normalizedMicros": 4579,
+      "workflowMs": 7434.047416999998,
+      "combinedTests": 4,
+      "combinedPassed": 3,
+      "failedTests": [
+        "TestPullCurrentRejectsDeletedTrackedBranch"
+      ],
+      "fullPassed": false,
+      "failure": "PullCurrent error = <nil>"
+    },
+    {
+      "version": "v70",
+      "mode": "cheap",
+      "calls": [
+        {
+          "attempt": 1,
+          "model": "openai/gpt-6-luna",
+          "role": "cheap",
+          "usage": {
+            "uncachedInputTokens": 12140,
+            "cacheReadInputTokens": 0,
+            "cacheWriteInputTokens": 0,
+            "cacheWrite1hInputTokens": 0,
+            "outputTokens": 952
+          },
+          "costMicros": 1690,
+          "normalizedMicros": 1690,
+          "elapsedMs": 5894.189750000005,
+          "publicValid": true,
+          "publicPassed": true,
+          "publicTests": 3,
+          "failedPublicTests": []
+        }
+      ],
+      "inheritedCostMicros": 2963,
+      "newCostMicros": 1690,
+      "totalCostMicros": 4653,
+      "normalizedMicros": 4653,
+      "workflowMs": 8054.311209000007,
+      "combinedTests": 4,
+      "combinedPassed": 3,
+      "failedTests": [
+        "TestPullCurrentRejectsDeletedTrackedBranch"
+      ],
+      "fullPassed": false,
+      "failure": "PullCurrent error = <nil>"
     }
   ],
-  "totalNewCostMicros": 33315
+  "totalNewCostMicros": 88504,
+  "originalTestAudit": {
+    "version": "v71",
+    "modelCalls": 0,
+    "originalTestNames": [
+      "TestEnsureRepoCommitDirty",
+      "TestEnsureRepoUpdatesExistingOrigin",
+      "TestPushWritesCurrentBranchToOrigin",
+      "TestCommitPathsDoesNotStageUnrelatedFiles",
+      "TestCommitPathsDoesNotCommitPrestagedUnrelatedFiles",
+      "TestPullCurrentUsesExistingOrigin",
+      "TestSyncForWriteRebasesUnpushedCommit",
+      "TestSyncCurrentForWritePreservesLegacyBranch",
+      "TestCleanSQLiteSidecars",
+      "TestHistoryReadsAndTagsWithoutChangingCheckout",
+      "TestHistoryValidationAndLocalFetch"
+    ],
+    "uniqueContents": 10,
+    "savedDrafts": 9,
+    "allPassed": true,
+    "rows": [
+      {
+        "labels": [
+          "parent"
+        ],
+        "tests": 11,
+        "passed": true
+      },
+      {
+        "labels": [
+          "reference"
+        ],
+        "tests": 11,
+        "passed": true
+      },
+      {
+        "labels": [
+          "v68/strong"
+        ],
+        "tests": 11,
+        "passed": true
+      },
+      {
+        "labels": [
+          "v68/cascade"
+        ],
+        "tests": 11,
+        "passed": true
+      },
+      {
+        "labels": [
+          "v68/cheap"
+        ],
+        "tests": 11,
+        "passed": true
+      },
+      {
+        "labels": [
+          "v69/strong",
+          "v70/strong"
+        ],
+        "tests": 11,
+        "passed": true
+      },
+      {
+        "labels": [
+          "v69/cascade"
+        ],
+        "tests": 11,
+        "passed": true
+      },
+      {
+        "labels": [
+          "v69/cheap"
+        ],
+        "tests": 11,
+        "passed": true
+      },
+      {
+        "labels": [
+          "v70/cascade"
+        ],
+        "tests": 11,
+        "passed": true
+      },
+      {
+        "labels": [
+          "v70/cheap"
+        ],
+        "tests": 11,
+        "passed": true
+      }
+    ]
+  },
+  "generatedTestCells": [
+    {
+      "version": "v72",
+      "model": "openai/gpt-6-luna",
+      "context": "original-only",
+      "qualified": true,
+      "testNames": [
+        "TestFusionContractPullUpdatesRequestedBranchAndKeepsPrivateBranch",
+        "TestFusionContractEnsureRepoAndTagValidationErrors"
+      ],
+      "sourceSha256": "db036f9916bbec7e7ce5cbf67b3cf61f5a49524bb43c7ae710fe00eaa16453f2",
+      "costMicros": 1421,
+      "usage": {
+        "uncachedInputTokens": 6850,
+        "cacheReadInputTokens": 0,
+        "cacheWriteInputTokens": 0,
+        "cacheWrite1hInputTokens": 0,
+        "outputTokens": 1471
+      },
+      "controls": [
+        {
+          "labels": [
+            "parent"
+          ],
+          "complete": true,
+          "passed": true,
+          "tests": 2,
+          "failedTests": []
+        },
+        {
+          "labels": [
+            "reference"
+          ],
+          "complete": true,
+          "passed": true,
+          "tests": 2,
+          "failedTests": []
+        }
+      ],
+      "drafts": [
+        {
+          "labels": [
+            "v68/strong"
+          ],
+          "complete": true,
+          "passed": true,
+          "tests": 2,
+          "failedTests": []
+        },
+        {
+          "labels": [
+            "v68/cascade"
+          ],
+          "complete": true,
+          "passed": true,
+          "tests": 2,
+          "failedTests": []
+        },
+        {
+          "labels": [
+            "v68/cheap"
+          ],
+          "complete": true,
+          "passed": true,
+          "tests": 2,
+          "failedTests": []
+        },
+        {
+          "labels": [
+            "v69/strong",
+            "v70/strong"
+          ],
+          "complete": true,
+          "passed": true,
+          "tests": 2,
+          "failedTests": []
+        },
+        {
+          "labels": [
+            "v69/cascade"
+          ],
+          "complete": true,
+          "passed": true,
+          "tests": 2,
+          "failedTests": []
+        },
+        {
+          "labels": [
+            "v69/cheap"
+          ],
+          "complete": true,
+          "passed": true,
+          "tests": 2,
+          "failedTests": []
+        },
+        {
+          "labels": [
+            "v70/cascade"
+          ],
+          "complete": true,
+          "passed": true,
+          "tests": 2,
+          "failedTests": []
+        },
+        {
+          "labels": [
+            "v70/cheap"
+          ],
+          "complete": true,
+          "passed": true,
+          "tests": 2,
+          "failedTests": []
+        }
+      ],
+      "savedDraftsEvaluated": 9,
+      "savedDraftsRejected": 0
+    },
+    {
+      "version": "v73",
+      "model": "openai/gpt-6.1-terra",
+      "context": "original-only",
+      "qualified": true,
+      "testNames": [
+        "TestFusionContractSyncForWriteRebasesLocalTag",
+        "TestFusionContractLocalHistoryAndErrors"
+      ],
+      "sourceSha256": "6e5e0194ae039a592c41c9bc501505a43a12d1f98f7dda4f65b28278c991bcb9",
+      "costMicros": 14755,
+      "usage": {
+        "uncachedInputTokens": 6850,
+        "cacheReadInputTokens": 0,
+        "cacheWriteInputTokens": 0,
+        "cacheWrite1hInputTokens": 0,
+        "outputTokens": 1581
+      },
+      "controls": [
+        {
+          "labels": [
+            "parent"
+          ],
+          "complete": true,
+          "passed": true,
+          "tests": 2,
+          "failedTests": []
+        },
+        {
+          "labels": [
+            "reference"
+          ],
+          "complete": true,
+          "passed": true,
+          "tests": 2,
+          "failedTests": []
+        }
+      ],
+      "drafts": [
+        {
+          "labels": [
+            "v68/strong"
+          ],
+          "complete": true,
+          "passed": true,
+          "tests": 2,
+          "failedTests": []
+        },
+        {
+          "labels": [
+            "v68/cascade"
+          ],
+          "complete": true,
+          "passed": true,
+          "tests": 2,
+          "failedTests": []
+        },
+        {
+          "labels": [
+            "v68/cheap"
+          ],
+          "complete": true,
+          "passed": true,
+          "tests": 2,
+          "failedTests": []
+        },
+        {
+          "labels": [
+            "v69/strong",
+            "v70/strong"
+          ],
+          "complete": true,
+          "passed": true,
+          "tests": 2,
+          "failedTests": []
+        },
+        {
+          "labels": [
+            "v69/cascade"
+          ],
+          "complete": true,
+          "passed": true,
+          "tests": 2,
+          "failedTests": []
+        },
+        {
+          "labels": [
+            "v69/cheap"
+          ],
+          "complete": true,
+          "passed": true,
+          "tests": 2,
+          "failedTests": []
+        },
+        {
+          "labels": [
+            "v70/cascade"
+          ],
+          "complete": true,
+          "passed": true,
+          "tests": 2,
+          "failedTests": []
+        },
+        {
+          "labels": [
+            "v70/cheap"
+          ],
+          "complete": true,
+          "passed": true,
+          "tests": 2,
+          "failedTests": []
+        }
+      ],
+      "savedDraftsEvaluated": 9,
+      "savedDraftsRejected": 0
+    },
+    {
+      "version": "v74",
+      "model": "openai/gpt-6-luna",
+      "context": "original-and-patch",
+      "qualified": false,
+      "testNames": [
+        "TestFusionContractPullCurrentMissingRemoteBranchReturnsError"
+      ],
+      "sourceSha256": "41e8f451ea2271832044e63dd75cc437eac5ebfc5cdd0dfa929d0d0625ca0a0f",
+      "costMicros": 1804,
+      "usage": {
+        "uncachedInputTokens": 11792,
+        "cacheReadInputTokens": 0,
+        "cacheWriteInputTokens": 0,
+        "cacheWrite1hInputTokens": 0,
+        "outputTokens": 1248
+      },
+      "controls": [
+        {
+          "labels": [
+            "parent"
+          ],
+          "complete": true,
+          "passed": true,
+          "tests": 1,
+          "failedTests": []
+        },
+        {
+          "labels": [
+            "reference"
+          ],
+          "complete": true,
+          "passed": false,
+          "tests": 1,
+          "failedTests": [
+            "TestFusionContractPullCurrentMissingRemoteBranchReturnsError"
+          ]
+        }
+      ],
+      "drafts": [],
+      "savedDraftsEvaluated": 0,
+      "savedDraftsRejected": 0
+    },
+    {
+      "version": "v75",
+      "model": "openai/gpt-6.1-terra",
+      "context": "original-and-patch",
+      "qualified": true,
+      "testNames": [
+        "TestFusionContractPullCurrentFastForwardAndDivergence",
+        "TestFusionContractEnsureRepoAndRemote"
+      ],
+      "sourceSha256": "8b5e20762de8758926d77876a8372278a702cb84d09d0bda8b6f9d701275f4c4",
+      "costMicros": 18397,
+      "usage": {
+        "uncachedInputTokens": 11792,
+        "cacheReadInputTokens": 0,
+        "cacheWriteInputTokens": 0,
+        "cacheWrite1hInputTokens": 0,
+        "outputTokens": 1321
+      },
+      "controls": [
+        {
+          "labels": [
+            "parent"
+          ],
+          "complete": true,
+          "passed": true,
+          "tests": 2,
+          "failedTests": []
+        },
+        {
+          "labels": [
+            "reference"
+          ],
+          "complete": true,
+          "passed": true,
+          "tests": 2,
+          "failedTests": []
+        }
+      ],
+      "drafts": [
+        {
+          "labels": [
+            "v68/strong"
+          ],
+          "complete": true,
+          "passed": true,
+          "tests": 2,
+          "failedTests": []
+        },
+        {
+          "labels": [
+            "v68/cascade"
+          ],
+          "complete": true,
+          "passed": true,
+          "tests": 2,
+          "failedTests": []
+        },
+        {
+          "labels": [
+            "v68/cheap"
+          ],
+          "complete": true,
+          "passed": true,
+          "tests": 2,
+          "failedTests": []
+        },
+        {
+          "labels": [
+            "v69/strong",
+            "v70/strong"
+          ],
+          "complete": true,
+          "passed": true,
+          "tests": 2,
+          "failedTests": []
+        },
+        {
+          "labels": [
+            "v69/cascade"
+          ],
+          "complete": true,
+          "passed": true,
+          "tests": 2,
+          "failedTests": []
+        },
+        {
+          "labels": [
+            "v69/cheap"
+          ],
+          "complete": true,
+          "passed": true,
+          "tests": 2,
+          "failedTests": []
+        },
+        {
+          "labels": [
+            "v70/cascade"
+          ],
+          "complete": true,
+          "passed": true,
+          "tests": 2,
+          "failedTests": []
+        },
+        {
+          "labels": [
+            "v70/cheap"
+          ],
+          "complete": true,
+          "passed": true,
+          "tests": 2,
+          "failedTests": []
+        }
+      ],
+      "savedDraftsEvaluated": 9,
+      "savedDraftsRejected": 0
+    }
+  ],
+  "modelCallCount": 15
 }

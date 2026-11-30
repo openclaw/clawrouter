@@ -6,9 +6,9 @@ succeeded when a tracked remote branch had been deleted. A later generic
 requirements review of every policy's draft left the same failure intact.
 Neither experiment satisfies the correctness gate.
 
-The [observations](fusion-go-mirror-study.json) retain all eight model calls,
+The [observations](fusion-go-mirror-study.json) retain all 15 model calls,
 usage, frozen tariffs, initial failures, inherited costs, timings and source
-pins. Both experiments together cost $0.033315. This is one historical task;
+pins. The comparison and all follow-ups together cost $0.088504. This is one historical task;
 the review follow-up is exposed development evidence. Production routing is
 unchanged.
 
@@ -81,6 +81,48 @@ Generic review did not recover this regression. Initial calls cost $0.020214;
 review calls added $0.013101. Each chain total includes its original draft and
 failed attempts once. Review times exclude inherited work and are not complete
 end-to-end policy timings.
+
+## Additional verifier diagnostics
+
+Giving the reviewer the original implementation alongside the current draft
+also failed to recover any of the three saved policies. This used one new
+same-model review per seed, with the same author request and no withheld
+feedback; it added $0.018812. It is another exposed conditional probe, not
+three new tasks or an end-to-end policy comparison.
+
+An offline audit then ran all 11 unchanged original package tests against the
+parent, reference and all nine saved drafts from the initial and two review
+experiments. All passed. Identical contents were tested once: ten unique
+versions including the two controls. Thus simply running more of the existing
+test suite did not catch the missing compatibility behavior either.
+
+Finally, a fixed four-cell experiment compared small and strong test writers
+with original-only or original-plus-patch context. Every cell got one call,
+low reasoning and the same output cap. Each entire generated test group had
+to pass both the original and reference implementations before it could
+assess saved drafts. No reference code, withheld tests or withheld failure
+feedback entered the test-writer prompts. The patch context was the initial
+cheap policy's accepted source, selected by policy identity.
+
+| Context | Test writer | Generated tests | Both controls pass | Saved bad drafts rejected | New model cost USD |
+| --- | --- | ---: | --- | --- | ---: |
+| Original only | Luna | 2 | Yes | 0/9 | 0.001421 |
+| Original only | Terra | 2 | Yes | 0/9 | 0.014755 |
+| Original and patch | Luna | 1 | No | Not evaluated | 0.001804 |
+| Original and patch | Terra | 2 | Yes | 0/9 | 0.018397 |
+
+The rejected Luna test expected an absent unpublished branch to error, which
+contradicted the intended reference behavior. It was not repaired or replaced
+to obtain an admissible result. The other groups were valid but missed every
+known-bad draft. Generated checks therefore added no demonstrated fault
+detection in this four-call, single-task probe. The strong controls received
+exactly the corresponding Luna request apart from model identifiers; new
+stochastic draws and the exposed task prevent a causal or population claim.
+
+All generator calls cost $0.036377. Together with the initial comparison,
+generic review and original-source review, the 15 calls cost $0.088504. The
+original-suite audit made no model calls. These unsuccessful verifier probes
+remain recorded; none changes production defaults.
 
 ## Limits and decision
 
