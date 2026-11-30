@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Record complete two-draw artifact-aware Fusion confirmation, including per-repeat gates, all paired outcomes and group variation.
+
 - Record a 30-task artifact-aware Fusion retry comparison, retaining paired outcomes, call accounting, batch latency regression and historical-task limits.
 - Add an opt-in total attempt cap to caller-side Fusion cascades, preserving the latest result at the cap and strong recovery slots when a draft is missing.
 

@@ -1,16 +1,27 @@
 # Native Fusion: artifact-aware repair study
 
-An artifact-aware retry policy passed all 30 historical tasks, matching both
-controls, with **39.45% lower model cost and 14.02% higher mean workflow
-time** than cheap → strong → strong. Zero public passes failed final grading.
-The result passes the frozen overall development gate. It does not qualify
-production or establish that adaptive routing caused the gain.
+Two fresh confirmation draws passed all **60/60 task runs per policy**, with
+**47.71% lower model cost and 5.93% higher mean workflow time** than
+cheap → strong → strong. Both repeats separately and the pooled result passed
+the predeclared confirmation gate, with zero false accepts or paired task
+regressions. This confirms a development result on 30 exposed historical
+tasks; it does not qualify production or establish a causal advantage over
+fixed cheap-repair routing.
 
-| Policy, up to three calls | Final passes | False accepts | Model cost USD | Mean workflow seconds |
+| Confirmation policy, up to three calls | Final passes | False accepts | Model cost USD | Mean workflow seconds |
 | --- | ---: | ---: | ---: | ---: |
-| Artifact-aware | 30/30 | 0 | 0.061367 | 13.203 |
-| Cheap → strong → strong | 30/30 | 0 | 0.101357 | 11.579 |
-| Strong → strong → strong | 30/30 | 0 | 0.211889 | 8.428 |
+| Artifact-aware | 60/60 | 0 | 0.110967 | 12.390 |
+| Cheap → strong → strong | 60/60 | 0 | 0.212198 | 11.696 |
+| Strong → strong → strong | 60/60 | 0 | 0.420062 | 8.765 |
+
+## Initial development draw
+
+The preceding single draw passed 30/30 in every arm. The candidate cost
+$0.061367 versus $0.101357 for the baseline and $0.211889 for strong-only.
+Mean workflow times were 13.203, 11.579 and 8.428 seconds, respectively:
+39.45% lower cost and 14.02% higher time versus the baseline. The initial
+point gate passed. Sections below describe that initial draw unless labeled
+confirmation.
 
 ## Policy and motivation
 
@@ -82,13 +93,57 @@ end-to-end reproduction. Prior exposure and failure-informed policy selection
 remain material limitations. This campaign's allocated source pool is exhausted; repeats must not be
 presented as independent tasks.
 
+## Confirmation: two fresh draws on the complete cohort
+
+The confirmation retained all 30 tasks, models, public verifiers and policy
+rules. Six fixed five-task groups rotated arm order, each with two repeats:
+180 workflows and 218 model calls. Every inference completed before hidden
+grading. Exact source hashes and fixture bytes matched the preceding
+120-check qualification, so it was reused. All six receipt audits passed.
+
+| Confirmation repeat | Candidate / baseline passes | Candidate / baseline cost USD | Cost saving | Mean time change | Gate |
+| --- | ---: | ---: | ---: | ---: | --- |
+| 1 | 30/30 / 30/30 | 0.071793 / 0.095338 | 24.70% | +13.91% | Pass |
+| 2 | 30/30 / 30/30 | 0.039174 / 0.116860 | 66.48% | −2.26% | Pass |
+| Pooled | 60/60 / 60/60 | 0.110967 / 0.212198 | 47.71% | +5.93% | Pass |
+
+Strong-only also passed every task in both repeats. The frozen gate requires
+both repeats independently **and** their pooled result to have zero candidate
+false accepts, no paired task regression against either control, at least
+20% lower cost and no more than 20% higher mean workflow time than baseline.
+Every condition passed. Repeats reuse the same tasks; they do not expand the
+independent task count. No fixed cheap-repair arm or new holdout was added.
+
+| Fixed confirmation group | Candidate / baseline cost USD | Candidate / baseline mean seconds |
+| --- | ---: | ---: |
+| 1 | 0.010418 / 0.005096 | 10.403 / 9.013 |
+| 2 | 0.012112 / 0.014045 | 13.114 / 11.160 |
+| 3 | 0.030937 / 0.029368 | 13.126 / 10.735 |
+| 4 | 0.025692 / 0.025191 | 12.429 / 11.518 |
+| 5 | 0.016205 / 0.088152 | 11.118 / 14.268 |
+| 6 | 0.015603 / 0.050346 | 14.148 / 13.484 |
+
+All groups are retained. Groups 1, 3 and 4 cost more than their baseline;
+group 3 also exceeds the 20% latency threshold. The gate was defined for each
+complete repeat and the pooled cohort, not individual five-task groups.
+The large variation rules out treating the pooled saving as a universal rate.
+
+The JSON retains the initial draw at the top level and adds a separately
+labeled `confirmation` object with all 180 paired outcomes, both repeats,
+six group summaries, 218 call charges and private receipt digests. It omits
+raw prompts, outputs and private harness sources; arithmetic can be checked,
+but it is not an independent end-to-end reproduction bundle.
+
 ## Accounting and decision
 
-The new run cost **$0.374613**, bringing settled campaign model spending to
-**$336.084950 of $400**, with **$63.915050** remaining and zero outstanding
-reservations. The $30.096814 maximum reservation was a bound, not a charge.
+The initial run cost $0.374613. Confirmation cost **$0.743227**, bringing
+settled campaign model spending to **$336.828177 of $400**, with
+**$63.171823** remaining and zero outstanding reservations. The confirmation
+$60.193628 maximum reservation was a bound, not a charge. Costs remain frozen-
+rate usage estimates rather than invoices.
 
-Retain this as a development candidate for further confirmation. Do not
-change production routing or claim a learned orchestrator, general benchmark
-win, or proven advantage over fixed cheap-repair routing. This report changes
-no serving default, deployment or provider configuration.
+Retain the artifact-aware policy as a confirmed development candidate.
+Production routing stays unchanged. The observed gain is against the
+cheap → strong → strong control on this historical cohort; causal superiority
+over fixed cheap-repair routing and generalization remain untested. This
+report changes no serving default, deployment or provider configuration.
