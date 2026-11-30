@@ -1,18 +1,21 @@
 # Strong mentor, tiny implementer
 
 A strong diagnosis followed by a tiny implementation matched the strong-only
-repair control in fresh three-trial repeats on three exposed tasks. Removing the
+repair control in fresh three-trial repeats on four exposed tasks. The fourth
+task's tiny drafts were already correct, so reviewing them added cost without
+improving the measured result. Removing the
 diagnosis on the Gitcrawl task produced no successful repairs. This supports a
 local collaboration effect; it does not qualify a general routing policy.
 The [recorded data](fusion-mentor-worker-study.json) includes the failed first
 attempt, retry replay, fresh repeat, diagnosis-removal control, and transfers to
-two different tasks.
+three different tasks.
 
 ## Results
 
 Each row represents three trials. The first four rows reuse the same three
-failed Gitcrawl anchors; the last two rows use distinct Clawdex tasks. One
-Markdown anchor and two vCard anchors already passed. All three strong controls passed in every phase.
+failed Gitcrawl anchors; the last three rows use distinct Clawdex tasks. One
+Markdown anchor, two vCard anchors, and all three index anchors already passed.
+All three strong-control selections passed in every phase.
 
 | Phase | Candidate full passes | Candidate cost | Strong-control cost | Candidate normalized cost | Strong normalized cost |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -22,6 +25,7 @@ Markdown anchor and two vCard anchors already passed. All three strong controls 
 | No diagnosis, tiny implementation | 0/3 | $0.037318 | $0.113584 | $0.063979 | $0.177899 |
 | Markdown transfer, fresh controls | 3/3 | $0.044079 | $0.107865 | $0.061026 | $0.103801 |
 | vCard transfer, fresh controls | 3/3 | $0.011559 | $0.020296 | $0.017279 | $0.020945 |
+| Index transfer, all tiny drafts already correct | 3/3 | $0.046223 | $0.126831 | $0.072558 | $0.121673 |
 
 The Gitcrawl fresh repeat reduced recorded model cost by 58.2% and normalized cost by
 30.5%. Its summed workflow duration was 107.391 seconds versus 133.293 seconds
@@ -29,7 +33,7 @@ for the strong control, 19.4% lower. These are descriptive totals, not latency
 service guarantees. The first successful retry replay was 4.8% slower than its
 strong control; the cheaper policy was not faster in every phase.
 
-The six phases made 41 new provider calls costing $0.275983 in total.
+The seven phases made 53 new provider calls costing $0.437289 in total.
 Policy totals in the table also charge cached anchors and diagnoses. Reusing a
 receipt avoids a second provider charge; it does not make that policy step free.
 Normalized cost uses recorded tokens without cache discounts. Workflow duration
@@ -103,14 +107,42 @@ The mentor policy cost 43.0% less, or 17.5% less without cache discounts. Summed
 workflow time was 56.324 seconds versus 55.852 seconds, about 0.8% slower. This
 phase made eight new calls and did not repeat the diagnosis-removal control.
 
-Across the three fresh comparisons, both policies passed all nine trials, and
+Across the first three fresh comparisons, both policies passed all nine trials, and
 the mentor policy cost less on each task. These are three tasks across two
 repositories, not nine independent problems or a statistical noninferiority
 result.
 
+## Transfer to contact indexing
+
+The seventh phase used Clawdex commit
+[`d2b9bfe`](https://github.com/openclaw/clawdex/commit/d2b9bfeb7df6392a25c5045995bc163c15b7f967).
+The public slice retained the apple and discord cases of the author's
+same-name contact test; the full suite also included google and x. All 27
+original test functions and the full table source were preserved. Before
+inference, the parent failed and the reference passed both public and full
+checks, with exact row identities and no skips.
+
+This phase ran the opt-in [mentor workflow](fusion-mentored-workflow.md), pinned
+to the exact reviewed module bytes, through the native benchmark adapter.
+All three cached tiny drafts, mentor selections, and strong-control selections
+passed. There were no rescues, harms, or public retries. One unusable strong
+revision retained its already-correct anchor under the existing control policy;
+its failed attempt remained charged.
+
+The tiny-only baseline cost $0.005874 and took 40.842 seconds. The mentor policy
+cost $0.046223 and took 102.653 seconds, versus $0.126831 and 115.768 seconds for
+the strong control. Although mentoring cost 63.6% less than strong review, it
+cost about 7.9 times the tiny-only baseline without improving this task's
+measured quality. The 12 new calls cost $0.161306. Grounded source quotes did
+not establish that a proposed revision was necessary.
+
+Across all four fresh comparisons, both policies passed twelve trials. The
+fourth task supports workflow integration and successful preservation, not an
+additional quality gain. It argues against unconditional mentor calls.
+
 ## Limits and next gate
 
-There are three tasks, not nine independent tasks. Their held-out tests were already
+There are four tasks, not twelve independent tasks. Their held-out tests were already
 exposed during earlier research. No task was substituted, and failed or invalid
 outputs remain in the results, but repeated experiments on these tasks cannot
 establish general reliability or an unseen-task success rate.
