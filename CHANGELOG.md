@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Record a fresh Fusion comparison where generated verifiers vetoed correct repairs, with an offline advisory-escalation replay and complete inference costs.
+
 - Let advisory verification request cascade escalation while preserving mandatory compiler and runtime checks for the strong fallback.
 
 - Accept literal slash-containing Go subtest labels in Fusion failure feedback while preserving exact public test identity checks.
