@@ -7,8 +7,8 @@ before its strong fallback, so lower model charges did not satisfy the quality
 gate.
 
 The [observations](fusion-go-upload-study.json) retain all three calls, usage,
-frozen tariffs, timings and protocol hashes. This is a negative development
-result, with no production routing or deployment change.
+frozen tariffs, timings and protocol hashes. The initial result is negative. Exposed-task follow-ups below show one repaired
+draft and one rejected review, with no production routing or deployment change.
 
 ## Task and qualification
 
@@ -61,6 +61,50 @@ frozen usage tariffs; this is not invoice reconciliation or current pricing.
 Workflow time includes generation and public validation, and excludes the
 separate 19.464-second compiler warmup and later combined grading.
 
+## Exposed-task requirements review
+
+A follow-up reused the same task with a three-call ceiling for every policy.
+After the first public pass, cheap-only and cascade performed one cheap review
+against the author requirements and effective current source. Strong-only still
+stopped on its first public pass. The cascade reserved a strong third call if
+needed. Reviewers received no withheld-test feedback. Order was cheap-only,
+strong-only, then cascade.
+
+| Policy | Combined tests | Calls | Model cost USD | Warm workflow seconds |
+| --- | --- | ---: | ---: | ---: |
+| Cheap-only | 2/2 | 2 | 0.006685 | 24.094 |
+| Strong-only | 2/2 | 1 | 0.033408 | 24.841 |
+| Cascade | 2/2 | 2 cheap | 0.006676 | 28.681 |
+
+This draw passed the development gate: cascade used 80.02% less model cost and
+15.46% more workflow time than strong-only. The five calls cost $0.046769.
+However, a later zero-call replay showed that both initial cheap drafts already
+passed both tests before review. One review changed source; the other did not.
+The result does **not** establish that review caused the quality result. The
+policy and call ceiling also changed together, so this is not an isolated
+ablation or fresh held-out evidence.
+
+## Conditional replay of the original drafts
+
+A separate replay selected both initial-study cheap drafts by policy identity
+and their public pass. Each received one new cheap requirements review using
+its saved source and public feedback. Selection did not filter for favorable
+withheld outcomes; neither reviewer received withheld feedback. Both seeds had
+failed the original withheld transport test.
+
+| Original draft | Review outcome | New model cost USD | Draft plus review cost USD | Review workflow seconds |
+| --- | --- | ---: | ---: | ---: |
+| Cheap-only | Both tests passed | 0.003212 | 0.006557 | 11.809 |
+| Cascade | Invalid anchored edits; no native validation | 0.003469 | 0.006604 | 9.817 |
+
+One failed draft was repaired; the other review was rejected before compilation.
+The replay therefore failed its all-drafts-recovered gate. Its two calls cost
+$0.006681; inherited generation costs are shown once for comparison and were
+not charged again. These timings exclude inherited generation and later
+combined grading. There is no new strong control or end-to-end speed claim.
+An original public-passing artifact remains available when review fails, but
+that does not turn the rejected repair into a success.
+
 ## Limits and implication
 
 One historical task and one draw per policy cannot establish population accuracy
@@ -70,7 +114,7 @@ published, so hashes bind the observations without independently reproducing
 the model calls.
 
 This result exposes a stopping-policy weakness: a partial public test can accept
-an incomplete repair and suppress fallback. A requirements review after a public
-pass is a candidate follow-up, but this study does not test or validate it. Any
-follow-up on this task must be labelled exposed-task development rather than new
-held-out evidence.
+an incomplete repair and suppress fallback. Requirements review repaired one saved failed draft, but the
+second review could not produce valid edits. It remains an exposed-task
+development lead requiring fresh repeated validation, not a qualified routing
+policy. All follow-ups here reuse the same task.

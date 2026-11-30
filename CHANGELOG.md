@@ -13,7 +13,7 @@
 - Record a native Go literal-row Fusion pilot with isolated public feedback, complete original-test grading, and explicit cost and timing limits.
 
 - Record a two-task native Go Fusion pilot with matched strong-only acceptance, 38.13% lower model cost and 3.52% more warm workflow time, retaining failed cheap attempts and the harder task's cost regression.
-- Record a native Go upload compatibility study where a public-test pass suppresses fallback and cheap-first routing fails the withheld regression.
+- Record a native Go upload compatibility study, including its initial withheld regression, exposed-task requirements reviews, and one repaired versus one rejected saved draft.
 - Add an opt-in research helper for bounded, read-only source investigation with observed-line citations and a reserved final report call.
 
 - Reject supplied skipped, cancelled or todo test counts in caller-side Fusion native and agreement cascades before accepting an artifact or dispatching another model call.

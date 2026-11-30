@@ -196,5 +196,240 @@
     "No fallback ran because the public test passed. Public acceptance did not establish complete task behavior.",
     "Private traces and harness are not published. Hashes bind observations but do not independently reproduce calls.",
     "No production default or deployment changes."
-  ]
+  ],
+  "reviewFollowup": {
+    "exposedTask": true,
+    "protocolSha256": "716d2ca121002295c37cbc8a3b1e4c5676a82eba3ea6c7a7fad12fa9ddf60576",
+    "resultSha256": "03dcde7887dcc210d8442807fbb3fe7af3c29d8027b79e96ea60d7e51b47edc6",
+    "attemptLimit": 3,
+    "policies": {
+      "cheap": [
+        "cheap",
+        "cheap",
+        "cheap"
+      ],
+      "strong": [
+        "strong",
+        "strong",
+        "strong"
+      ],
+      "cascade": [
+        "cheap",
+        "cheap",
+        "strong"
+      ]
+    },
+    "order": [
+      "cheap",
+      "strong",
+      "cascade"
+    ],
+    "developmentGatePassed": true,
+    "productionQualified": false,
+    "newCostMicros": 46769,
+    "runs": [
+      {
+        "policy": "cheap",
+        "accepted": true,
+        "fullTestsPassed": 2,
+        "fullTests": 2,
+        "costMicros": 6685,
+        "normalizedMicros": 6685,
+        "workflowMs": 24093.822208,
+        "calls": [
+          {
+            "model": "openai/gpt-6-luna",
+            "costMicros": 3398,
+            "normalizedMicros": 3398,
+            "usage": {
+              "uncachedInputTokens": 26838,
+              "cacheReadInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "cacheWrite1hInputTokens": 0,
+              "outputTokens": 1427
+            },
+            "elapsedMs": 9675.532499999998,
+            "role": "cheap"
+          },
+          {
+            "model": "openai/gpt-6-luna",
+            "costMicros": 3287,
+            "normalizedMicros": 3287,
+            "usage": {
+              "uncachedInputTokens": 27557,
+              "cacheReadInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "cacheWrite1hInputTokens": 0,
+              "outputTokens": 1061
+            },
+            "elapsedMs": 8658.425292,
+            "role": "cheap"
+          }
+        ]
+      },
+      {
+        "policy": "strong",
+        "accepted": true,
+        "fullTestsPassed": 2,
+        "fullTests": 2,
+        "costMicros": 33408,
+        "normalizedMicros": 33408,
+        "workflowMs": 24841.422416999994,
+        "calls": [
+          {
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 33408,
+            "normalizedMicros": 33408,
+            "usage": {
+              "uncachedInputTokens": 26838,
+              "cacheReadInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "cacheWrite1hInputTokens": 0,
+              "outputTokens": 1314
+            },
+            "elapsedMs": 21278.212166999998,
+            "role": "strong"
+          }
+        ]
+      },
+      {
+        "policy": "cascade",
+        "accepted": true,
+        "fullTestsPassed": 2,
+        "fullTests": 2,
+        "costMicros": 6676,
+        "normalizedMicros": 6676,
+        "workflowMs": 28681.08462499999,
+        "calls": [
+          {
+            "model": "openai/gpt-6-luna",
+            "costMicros": 3453,
+            "normalizedMicros": 3453,
+            "usage": {
+              "uncachedInputTokens": 26838,
+              "cacheReadInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "cacheWrite1hInputTokens": 0,
+              "outputTokens": 1537
+            },
+            "elapsedMs": 12728.139582999996,
+            "role": "cheap"
+          },
+          {
+            "model": "openai/gpt-6-luna",
+            "costMicros": 3223,
+            "normalizedMicros": 3223,
+            "usage": {
+              "uncachedInputTokens": 27076,
+              "cacheReadInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "cacheWrite1hInputTokens": 0,
+              "outputTokens": 1030
+            },
+            "elapsedMs": 9233.428,
+            "role": "cheap"
+          }
+        ]
+      }
+    ],
+    "firstDraftReplay": {
+      "resultSha256": "1b3afe38ba39ec9940556235f4efd262c5004bcd1a8d0a914e5118f98de0e53e",
+      "retrospective": true,
+      "modelCalls": 0,
+      "rows": [
+        {
+          "policy": "cheap",
+          "initialDraftPassedFullTests": true,
+          "initialDraftSha256": "b51a9832df28e415a20cc7980206346b2c376fb38cffeeeacc6114f8720e783b",
+          "changedDuringReview": true
+        },
+        {
+          "policy": "cascade",
+          "initialDraftPassedFullTests": true,
+          "initialDraftSha256": "43cd9f38705e7262e225291309e4bbf04da0ada065ad63790441b7cd1f8b56af",
+          "changedDuringReview": false
+        }
+      ]
+    },
+    "limits": [
+      "Same exposed task as the initial study; not new held-out evidence.",
+      "Three-call ceilings and review policy change together; this is not an isolated ablation.",
+      "Both fresh cheap first drafts already passed the full tests before review; the result does not establish that review caused correctness."
+    ]
+  },
+  "conditionalReviewReplay": {
+    "exposedTask": true,
+    "protocolSha256": "5f197553cacd06b63eda8603d24d62eb468ec39e9d97765effd5c3f18a6e9cea",
+    "resultSha256": "c40c69e8f43fbdc130a33df08b87ae5e17502a9b729573dceedb48ba6c01422c",
+    "selection": "Both first-call public-passing cheap drafts from the initial study, selected by policy identity; no withheld feedback provided.",
+    "newCostMicros": 6681,
+    "allDraftsRecovered": false,
+    "developmentGatePassed": false,
+    "productionQualified": false,
+    "runs": [
+      {
+        "policy": "cheap",
+        "inheritedCostMicros": 3345,
+        "costMicros": 6557,
+        "normalizedMicros": 6557,
+        "reviewWorkflowMs": 11809.172667,
+        "accepted": true,
+        "fullTestsPassed": 2,
+        "fullTests": 2,
+        "calls": [
+          {
+            "model": "openai/gpt-6-luna",
+            "costMicros": 3212,
+            "normalizedMicros": 3212,
+            "usage": {
+              "uncachedInputTokens": 27276,
+              "cacheReadInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "cacheWrite1hInputTokens": 0,
+              "outputTokens": 968
+            },
+            "elapsedMs": 8202.538417,
+            "role": "cheap",
+            "publicPassed": true,
+            "rejection": null
+          }
+        ]
+      },
+      {
+        "policy": "cascade",
+        "inheritedCostMicros": 3135,
+        "costMicros": 6604,
+        "normalizedMicros": 6604,
+        "reviewWorkflowMs": 9817.190583,
+        "accepted": false,
+        "fullTestsPassed": null,
+        "fullTests": 2,
+        "calls": [
+          {
+            "model": "openai/gpt-6-luna",
+            "costMicros": 3469,
+            "normalizedMicros": 3469,
+            "usage": {
+              "uncachedInputTokens": 27036,
+              "cacheReadInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "cacheWrite1hInputTokens": 0,
+              "outputTokens": 1529
+            },
+            "elapsedMs": 8949.659416000002,
+            "role": "cheap",
+            "publicPassed": false,
+            "rejection": "invalid_anchored_edits"
+          }
+        ],
+        "outcome": "Review patch rejected as invalid_anchored_edits before native validation; no new combined test result."
+      }
+    ],
+    "limits": [
+      "Conditional replay of two saved drafts from one exposed task, not a fresh end-to-end comparison.",
+      "Costs include each inherited draft once; new spending counts only review calls.",
+      "Workflow times cover review and public validation, excluding inherited generation and later combined grading.",
+      "A rejected review is a failure even though the original public-passing draft remains available."
+    ]
+  }
 }
