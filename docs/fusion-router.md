@@ -619,6 +619,20 @@ from them. With `fallbackMode: 'repair'`, the strong model receives the latest
 rejected draft and its feedback. The existing deadline covers every attempt;
 provider and verifier errors stop the workflow instead of triggering fallback.
 
+For a cascade, the caller's verifier can return optional `advisoryPassed: false`
+when an independent review or generated test disagrees with an otherwise verified
+draft. Both compiler and runtime checks remain mandatory. An advisory failure
+requests a cheap repair or strong fallback within the existing attempt budget.
+If the cap prevents escalation, the draft is returned with `passed: false`.
+
+The strong fallback is accepted only when its compiler and runtime checks pass;
+an advisory failure cannot veto it. Keep trusted regression tests in those
+mandatory checks, not in the advisory field. This distinction prevents an
+incorrect generated test from rejecting every otherwise valid fallback.
+`advisoryPassed` must be a boolean when supplied. Omit it to preserve the current
+behavior. It affects draft acceptance only in the cascade strategy, appears in
+step verdicts, and adds no model calls outside the configured attempt cap.
+
 Set `repairMissingDraft: false` to skip the extra draft attempt when the initial
 artifact is `null`. The strong fallback runs immediately and still requires
 verification. With `fallbackMode: 'repair'`, it receives the null artifact and

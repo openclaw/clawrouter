@@ -1,6 +1,7 @@
 // Caller-side workflow. The caller owns model adapters, budget reservations,
 // isolated verification and artifact storage; this module makes no network calls.
 const isPassed = result => result.verification.runtimePassed && result.verification.compilerPassed;
+const acceptsDraft = result => isPassed(result) && result.verification.advisoryPassed !== false;
 const compilerOnly = result => result.verification.runtimePassed && !result.verification.compilerPassed;
 const validModel = id => typeof id === 'string' && Boolean(id.trim()) && id.length <= 256;
 
@@ -59,23 +60,25 @@ export async function runVerifiedWorkflow({ models, invoke, verify, onStep = () 
     const artifact = structuredClone(generated.artifact);
     const verification = artifact === null ? { runtimePassed: false, compilerPassed: false, feedback: generated.feedback ?? 'No usable draft.' }
       : await bounded(signal, () => verify({ artifact: structuredClone(artifact), stage, model, signal }));
-    if (!verification || typeof verification.runtimePassed !== 'boolean' || typeof verification.compilerPassed !== 'boolean') {
+    if (!verification || typeof verification.runtimePassed !== 'boolean' || typeof verification.compilerPassed !== 'boolean'
+      || (verification.advisoryPassed !== undefined && typeof verification.advisoryPassed !== 'boolean')) {
       throw new Error('invalid_verification_receipt');
     }
     const step = { stage, model, costMicros: generated.costMicros, runtimePassed: verification.runtimePassed,
-      compilerPassed: verification.compilerPassed, elapsedMs: performance.now() - before };
+      compilerPassed: verification.compilerPassed,
+      ...(verification.advisoryPassed === undefined ? {} : { advisoryPassed: verification.advisoryPassed }), elapsedMs: performance.now() - before };
     steps.push(step);
     await bounded(signal, () => onStep({ ...step }));
     return { artifact, verification: structuredClone(verification) };
   }
-  const finish = result => ({ passed: isPassed(result), artifact: result.artifact, verification: result.verification,
+  const finish = (result, passed = isPassed(result)) => ({ passed, artifact: result.artifact, verification: result.verification,
     steps, costMicros: totalCostMicros, elapsedMs: performance.now() - started });
   if (strategy === 'cascade') {
     let first = await attempt('draft', models.draft);
-    if (isPassed(first) || steps.length === callLimit) return finish(first);
+    if (acceptsDraft(first) || steps.length === callLimit) return finish(first, acceptsDraft(first));
     if (draftAttempts === 2 && (repairMissingDraft || first.artifact !== null)) {
       first = await attempt('draft-repair', models.draft, first);
-      if (isPassed(first) || steps.length === callLimit) return finish(first);
+      if (acceptsDraft(first) || steps.length === callLimit) return finish(first, acceptsDraft(first));
     }
     const fallback = await attempt('strong-fallback', models.repair, fallbackMode === 'repair' ? first : null);
     return finish(isPassed(fallback) || fallbackAttempts === 1 || steps.length === callLimit ? fallback
