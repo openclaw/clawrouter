@@ -28,7 +28,8 @@ export async function runNativeCascade({ draftModel, fallbackModel, expectedTest
           assert.ok(!(counter in receipt.tests) || receipt.tests[counter] === 0, 'incomplete_native_verification');
         }
       }
-      const needsFeedback = phase === 'initial' && (draftAttempts === 2 || fallbackMode === 'repair')
+      const needsFeedback = phase === 'initial' && (fallbackMode === 'repair'
+        || draftAttempts === 2 && (repairMissingDraft || receipt.artifact !== null))
         || phase === 'initial-repair' && fallbackMode === 'repair'
         || phase === 'fallback' && fallbackAttempts === 2;
       if (needsFeedback && receipt.tests?.passed !== true) {

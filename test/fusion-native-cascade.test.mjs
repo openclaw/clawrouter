@@ -281,12 +281,14 @@ test('native retry and strong repair use the latest isolated artifacts and feedb
 });
 
 test('native retry opt-out skips missing artifacts but still repairs usable failures', async () => {
+  const missingReceipt = { artifact: null, tests: null, costMicros: 5,
+    get publicFeedback() { assert.fail('skipped repair read unused feedback'); } };
   for (const missing of [false, true]) {
     const phases = [];
     const result = await runNativeCascade({ ...config, draftAttempts: 2, repairMissingDraft: false,
       invokeAndVerify: async request => {
         phases.push(request.phase);
-        if (phases.length === 1) return missing ? { artifact: null, tests: null, costMicros: 5 } : receipt(false);
+        if (phases.length === 1) return missing ? missingReceipt : receipt(false);
         if (missing) assert.equal(Object.hasOwn(request, 'feedback'), false);
         return receipt(true);
       } });
