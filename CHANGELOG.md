@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Record fresh mentor-recovery confirmation with a quality gain, one recovered rejected edit, and failed cost and latency gates.
+
 - Add an opt-in, single admission repair to the mentor workflow for explicitly rejected artifacts, preserving rejection feedback and complete costs.
 
 - Record a fresh three-task comparison where mentor fusion improves aggregate quality but fails cost, latency, and strong-success preservation gates.
