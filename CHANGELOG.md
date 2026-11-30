@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Record a one-task mentor/tiny-worker experiment with a fresh repeat, compiler retry, and diagnosis-removal control.
+
 - Record a fresh Fusion comparison where generated verifiers vetoed correct repairs, with an offline advisory-escalation replay and complete inference costs.
 
 - Let advisory verification request cascade escalation while preserving mandatory compiler and runtime checks for the strong fallback.
