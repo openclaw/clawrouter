@@ -156,10 +156,11 @@ export async function runDirectReviewWorkflow({ model, artifact, initialCostMicr
       if (!generated || !Object.hasOwn(generated, 'artifact') || generated.artifact === undefined
         || !Number.isSafeInteger(generated.costMicros) || generated.costMicros < 0
         || !Number.isSafeInteger(costMicros + generated.costMicros)) throw new Error('invalid_generation_receipt');
-      costMicros += generated.costMicros;
+      const cost = generated.costMicros;
+      costMicros += cost;
       const next = structuredClone(generated.artifact);
       current = { artifact: next, verification: await check(next, stage, generated.feedback) };
-      const step = { stage, model, costMicros: generated.costMicros, elapsedMs: performance.now() - before,
+      const step = { stage, model, costMicros: cost, elapsedMs: performance.now() - before,
         runtimePassed: current.verification.runtimePassed, compilerPassed: current.verification.compilerPassed };
       steps.push(step);
       await bounded(signal, () => onStep({ ...step }));

@@ -95,6 +95,16 @@ test('invalid receipts, decisions and observer failures stop without another cal
   assert.equal(f.requests.length, 1);
 });
 
+test('verification cannot rewrite an already accounted provider cost', async () => {
+  const generated = { artifact: { files: ['fixed'] }, costMicros: 7 };
+  const f = fixture([generated]);
+  const result = await runDirectReviewWorkflow({ ...f, initialCostMicros: 3,
+    verify: ({ stage }) => { if (stage !== 'initial') generated.costMicros = 999; return good; } });
+  assert.equal(result.costMicros, 10);
+  assert.equal(result.steps[0].costMicros, 7);
+  assert.equal(f.receipts[0].costMicros, 7);
+});
+
 test('invalid options, cost overflow and verification failures fail closed', async () => {
   for (const options of [{ model: '' }, { maxRepairAttempts: 2 }, { initialCostMicros: -1 }, { deadlineMs: 0 }]) {
     const f = fixture();
