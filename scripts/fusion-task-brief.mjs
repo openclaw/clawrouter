@@ -20,7 +20,8 @@ function isWholeChangelogBullet(markdown, firstLine, pastLastLine) {
 
 // Local history has no PR body. Admit one inserted changelog paragraph and
 // record its actual origin instead of presenting it as an external task brief.
-export function localHistoryTaskBrief({ title, commit, before, after }) {
+export function localHistoryTaskBrief({ title, commit, before, after }, { allowRevisedParagraph = false } = {}) {
+  if (typeof allowRevisedParagraph !== 'boolean') throw new Error('invalid_local_history_brief_mode');
   if (typeof title !== 'string' || !title.trim() || Buffer.byteLength(title) > 1024
     || typeof commit !== 'string' || !/^[a-f0-9]{40}$/.test(commit)
     || typeof before !== 'string' || typeof after !== 'string'
@@ -33,6 +34,32 @@ export function localHistoryTaskBrief({ title, commit, before, after }) {
   while (start < oldLines.length && oldLines[start] === newLines[start]) start++;
   while (end < oldLines.length - start
     && oldLines[oldLines.length - 1 - end] === newLines[newLines.length - 1 - end]) end++;
+  const oldParagraphs = allowRevisedParagraph ? before.split(/(?=^- )/m) : [];
+  const newParagraphs = allowRevisedParagraph ? after.split(/(?=^- )/m) : [];
+  if (allowRevisedParagraph && oldParagraphs.length === newParagraphs.length) {
+    const changed = oldParagraphs.map((p, i) => p !== newParagraphs[i] ? i : -1).filter(i => i >= 0);
+    if (oldParagraphs.length !== newParagraphs.length || changed.length !== 1) throw new Error('ambiguous_revised_history_paragraph');
+    const oldBlock = oldParagraphs[changed[0]], newBlock = newParagraphs[changed[0]];
+    const previous = oldBlock.split(/\r\n\r\n|\r\r|\n\n/)[0].replace(/[\r\n]+$/, '');
+    const revised = newBlock.split(/\r\n\r\n|\r\r|\n\n/)[0].replace(/[\r\n]+$/, '');
+    if (oldBlock.slice(previous.length) !== newBlock.slice(revised.length)) throw new Error('ambiguous_revised_history_paragraph');
+    for (const paragraph of [previous, revised]) {
+      if (!/^- \S/.test(paragraph) || Buffer.byteLength(paragraph) > 8192
+        || paragraph.split(/\r\n?|\n/).slice(1).some(line => !/^ {2}\S/.test(line)
+          || /^\s*(?:[-*+]\s|\d+[.)]\s|#|`{3}|~{3})/.test(line))) throw new Error('ambiguous_revised_history_paragraph');
+    }
+    for (const [markdown, blocks, paragraph] of [[before, oldParagraphs, previous], [after, newParagraphs, revised]]) {
+      const offset = blocks.slice(0, changed[0]).join('').length;
+      const firstLine = markdown.slice(0, offset).split(/\r\n?|\n/).length - 1;
+      const pastLastLine = firstLine + paragraph.split(/\r\n?|\n/).length;
+      if (!isWholeChangelogBullet(markdown, firstLine, pastLastLine)) throw new Error('ambiguous_revised_history_paragraph');
+    }
+    const narrative = revised.slice(2).trim(), instruction = title.trim() + '\n\n' + narrative;
+    return { instruction, provenance: { revision: 'local-history-revised-paragraph-v1', commit,
+      source: 'CHANGELOG.md', paragraphIndex: changed[0], titleSha256: sha256(title),
+      beforeSha256: sha256(before), afterSha256: sha256(after), previousNarrativeSha256: sha256(previous.slice(2).trim()),
+      narrativeSha256: sha256(narrative), instructionSha256: sha256(instruction) } };
+  }
   if (start + end !== oldLines.length) throw new Error('local_history_brief_not_additive');
   const insertion = newLines.slice(start, newLines.length - end).join('\n');
   const added = insertion.trim();
