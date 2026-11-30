@@ -1,0 +1,715 @@
+{
+  "schemaVersion": 1,
+  "scope": "Nine policy draws on one first-model-use MIME task with a disclosed internal helper interface. Original test scores and a separate post-hoc representation screen; no functional or production gain claim.",
+  "task": {
+    "id": "openclaw/clawdex@ec2086ec23e0bcf0f6412f5c1e9f79aac7c6f1ad",
+    "base": "520760ededf0ac40eb7262d4bd3a337d6412c73e",
+    "oracle": "ec2086ec23e0bcf0f6412f5c1e9f79aac7c6f1ad",
+    "url": "https://github.com/openclaw/clawdex/commit/ec2086ec23e0bcf0f6412f5c1e9f79aac7c6f1ad",
+    "disclosedHelper": "func photoMediaType(value string) (string, error)"
+  },
+  "qualification": {
+    "protocolSha256": "7948252f98304154976103ae77fa45bb199e11e069654bf1c08f2346bf091fbd",
+    "resultSha256": "4c262f71d51a5bb1e04ff3c6f800c3bbc8042f01f95b7398704cbb73b2df753a",
+    "publicNames": [
+      "TestWriteVCard",
+      "TestWriteVCardWithAvatar",
+      "TestWriteWithAvatarRejectsSymlinkEscapes",
+      "TestWriteFileIsPrivateAtomicAndAnchorsSymlinkedParent",
+      "TestWriteFileStreamsAtomicallyAndRejectsDirectoryForm",
+      "TestVCardHelpers",
+      "TestFoldedInvalidUTF8DoesNotHang",
+      "TestFoldedUTF8KeepsRuneBoundaries",
+      "TestWriteLongInvalidUTF8Name",
+      "TestWriteSkipsEmptyValuesAndEmptyList",
+      "TestCategoriesEscapeEachValue",
+      "TestFoldedPhysicalLinesFitOctetLimit",
+      "TestAvatarMIMERejectsPropertyInjectionAndPreservesOutput"
+    ],
+    "withheldNames": [
+      "TestPhotoMediaTypeEncodesURIComponents"
+    ],
+    "publicObservations": 19,
+    "fullObservations": 27,
+    "originalParentPasses": 12,
+    "fullParentFailure": "undefined: photoMediaType; only exact test-file diagnostics accepted"
+  },
+  "protocolSha256": "073d2154e3682bd48611cf620e9522529e6c57de963760597eede9e71ef01e27",
+  "resultSha256": "95cbeafc9d08e96e5057a53d0193591926611af9a9db83a87afca838fc38a882",
+  "auditSha256": "1d014b49646b1fe211841b744d77b5ba744b33022cd246e381948924f380134a",
+  "models": {
+    "openai/gpt-6-luna": {
+      "provider": "openai",
+      "upstream": "gpt-6-luna",
+      "price": {
+        "input": 1.0000000000000001e-07,
+        "cached": 1e-08,
+        "write": 1.25e-07,
+        "output": 5e-07,
+        "request": 0,
+        "tiers": []
+      },
+      "source": "https://developers.openai.com/api/docs/models/gpt-6-luna"
+    },
+    "openai/gpt-6.1-terra": {
+      "provider": "openai",
+      "upstream": "gpt-6.1-terra",
+      "price": {
+        "input": 1e-06,
+        "cached": 5e-08,
+        "write": 1.25e-06,
+        "output": 5e-06,
+        "request": 0,
+        "tiers": []
+      },
+      "source": "https://developers.openai.com/api/docs/models/gpt-6.1-terra"
+    }
+  },
+  "rows": [
+    {
+      "mode": "r1-cheap",
+      "fullPassed": false,
+      "costMicros": 2612,
+      "normalizedMicros": 2612,
+      "workflowMs": 30941.433458,
+      "steps": [
+        {
+          "role": "cheap",
+          "model": "openai/gpt-6-luna",
+          "costMicros": 1208,
+          "usage": {
+            "uncachedInputTokens": 7577,
+            "cacheReadInputTokens": 0,
+            "cacheWriteInputTokens": 0,
+            "cacheWrite1hInputTokens": 0,
+            "outputTokens": 899
+          },
+          "publicPassed": false,
+          "publicValid": true,
+          "publicFailed": [
+            "TestAvatarMIMERejectsPropertyInjectionAndPreservesOutput/image/png_",
+            "TestAvatarMIMERejectsPropertyInjectionAndPreservesOutput/image",
+            "TestAvatarMIMERejectsPropertyInjectionAndPreservesOutput"
+          ],
+          "publicKind": null
+        },
+        {
+          "role": "cheap",
+          "model": "openai/gpt-6-luna",
+          "costMicros": 1404,
+          "usage": {
+            "uncachedInputTokens": 8937,
+            "cacheReadInputTokens": 0,
+            "cacheWriteInputTokens": 0,
+            "cacheWrite1hInputTokens": 0,
+            "outputTokens": 1020
+          },
+          "publicPassed": true,
+          "publicValid": true,
+          "publicFailed": [],
+          "publicKind": null
+        }
+      ],
+      "full": {
+        "valid": true,
+        "passed": false,
+        "topLevelTests": 14,
+        "tests": 27,
+        "failed": [
+          "TestPhotoMediaTypeEncodesURIComponents/image/x#custom",
+          "TestPhotoMediaTypeEncodesURIComponents"
+        ],
+        "exitCode": 1
+      }
+    },
+    {
+      "mode": "r1-strong",
+      "fullPassed": false,
+      "costMicros": 13512,
+      "normalizedMicros": 13512,
+      "workflowMs": 29253.31962499999,
+      "steps": [
+        {
+          "role": "strong",
+          "model": "openai/gpt-6.1-terra",
+          "costMicros": 13512,
+          "usage": {
+            "uncachedInputTokens": 7577,
+            "cacheReadInputTokens": 0,
+            "cacheWriteInputTokens": 0,
+            "cacheWrite1hInputTokens": 0,
+            "outputTokens": 1187
+          },
+          "publicPassed": true,
+          "publicValid": true,
+          "publicFailed": [],
+          "publicKind": null
+        }
+      ],
+      "full": {
+        "valid": true,
+        "passed": false,
+        "topLevelTests": 14,
+        "tests": 27,
+        "failed": [
+          "TestPhotoMediaTypeEncodesURIComponents/image/png;_name=\"a=b:@+_foo.png\"",
+          "TestPhotoMediaTypeEncodesURIComponents"
+        ],
+        "exitCode": 1
+      }
+    },
+    {
+      "mode": "r1-cascade",
+      "fullPassed": true,
+      "costMicros": 17110,
+      "normalizedMicros": 17110,
+      "workflowMs": 47154.72499999999,
+      "steps": [
+        {
+          "role": "cheap",
+          "model": "openai/gpt-6-luna",
+          "costMicros": 1202,
+          "usage": {
+            "uncachedInputTokens": 7577,
+            "cacheReadInputTokens": 0,
+            "cacheWriteInputTokens": 0,
+            "cacheWrite1hInputTokens": 0,
+            "outputTokens": 887
+          },
+          "publicPassed": false,
+          "publicValid": true,
+          "publicFailed": [
+            "TestAvatarMIMERejectsPropertyInjectionAndPreservesOutput/image/png_",
+            "TestAvatarMIMERejectsPropertyInjectionAndPreservesOutput"
+          ],
+          "publicKind": null
+        },
+        {
+          "role": "cheap",
+          "model": "openai/gpt-6-luna",
+          "costMicros": 1321,
+          "usage": {
+            "uncachedInputTokens": 8986,
+            "cacheReadInputTokens": 0,
+            "cacheWriteInputTokens": 0,
+            "cacheWrite1hInputTokens": 0,
+            "outputTokens": 843
+          },
+          "publicPassed": false,
+          "publicValid": true,
+          "publicFailed": [
+            "TestWriteVCardWithAvatar"
+          ],
+          "publicKind": null
+        },
+        {
+          "role": "strong",
+          "model": "openai/gpt-6.1-terra",
+          "costMicros": 14587,
+          "usage": {
+            "uncachedInputTokens": 9037,
+            "cacheReadInputTokens": 0,
+            "cacheWriteInputTokens": 0,
+            "cacheWrite1hInputTokens": 0,
+            "outputTokens": 1110
+          },
+          "publicPassed": true,
+          "publicValid": true,
+          "publicFailed": [],
+          "publicKind": null
+        }
+      ],
+      "full": {
+        "valid": true,
+        "passed": true,
+        "topLevelTests": 14,
+        "tests": 27,
+        "failed": [],
+        "exitCode": 0
+      }
+    },
+    {
+      "mode": "r2-strong",
+      "fullPassed": false,
+      "costMicros": 13212,
+      "normalizedMicros": 13212,
+      "workflowMs": 26894.340750000003,
+      "steps": [
+        {
+          "role": "strong",
+          "model": "openai/gpt-6.1-terra",
+          "costMicros": 13212,
+          "usage": {
+            "uncachedInputTokens": 7577,
+            "cacheReadInputTokens": 0,
+            "cacheWriteInputTokens": 0,
+            "cacheWrite1hInputTokens": 0,
+            "outputTokens": 1127
+          },
+          "publicPassed": true,
+          "publicValid": true,
+          "publicFailed": [],
+          "publicKind": null
+        }
+      ],
+      "full": {
+        "valid": true,
+        "passed": false,
+        "topLevelTests": 14,
+        "tests": 27,
+        "failed": [
+          "TestPhotoMediaTypeEncodesURIComponents/image/png;_name=\"a=b:@+_foo.png\"",
+          "TestPhotoMediaTypeEncodesURIComponents"
+        ],
+        "exitCode": 1
+      }
+    },
+    {
+      "mode": "r2-cascade",
+      "fullPassed": false,
+      "costMicros": 2461,
+      "normalizedMicros": 2461,
+      "workflowMs": 19865.959499999997,
+      "steps": [
+        {
+          "role": "cheap",
+          "model": "openai/gpt-6-luna",
+          "costMicros": 1153,
+          "usage": {
+            "uncachedInputTokens": 7577,
+            "cacheReadInputTokens": 0,
+            "cacheWriteInputTokens": 0,
+            "cacheWrite1hInputTokens": 0,
+            "outputTokens": 790
+          },
+          "publicPassed": false,
+          "publicValid": true,
+          "publicFailed": [
+            "TestAvatarMIMERejectsPropertyInjectionAndPreservesOutput/image/png_",
+            "TestAvatarMIMERejectsPropertyInjectionAndPreservesOutput"
+          ],
+          "publicKind": null
+        },
+        {
+          "role": "cheap",
+          "model": "openai/gpt-6-luna",
+          "costMicros": 1308,
+          "usage": {
+            "uncachedInputTokens": 8878,
+            "cacheReadInputTokens": 0,
+            "cacheWriteInputTokens": 0,
+            "cacheWrite1hInputTokens": 0,
+            "outputTokens": 839
+          },
+          "publicPassed": true,
+          "publicValid": true,
+          "publicFailed": [],
+          "publicKind": null
+        }
+      ],
+      "full": {
+        "valid": true,
+        "passed": false,
+        "topLevelTests": 14,
+        "tests": 27,
+        "failed": [
+          "TestPhotoMediaTypeEncodesURIComponents/image/x#custom",
+          "TestPhotoMediaTypeEncodesURIComponents"
+        ],
+        "exitCode": 1
+      }
+    },
+    {
+      "mode": "r2-cheap",
+      "fullPassed": false,
+      "costMicros": 2432,
+      "normalizedMicros": 2432,
+      "workflowMs": 18884.14954100002,
+      "steps": [
+        {
+          "role": "cheap",
+          "model": "openai/gpt-6-luna",
+          "costMicros": 1135,
+          "usage": {
+            "uncachedInputTokens": 7577,
+            "cacheReadInputTokens": 0,
+            "cacheWriteInputTokens": 0,
+            "cacheWrite1hInputTokens": 0,
+            "outputTokens": 754
+          },
+          "publicPassed": false,
+          "publicValid": true,
+          "publicFailed": [
+            "TestAvatarMIMERejectsPropertyInjectionAndPreservesOutput/image/png_",
+            "TestAvatarMIMERejectsPropertyInjectionAndPreservesOutput/image",
+            "TestAvatarMIMERejectsPropertyInjectionAndPreservesOutput"
+          ],
+          "publicKind": null
+        },
+        {
+          "role": "cheap",
+          "model": "openai/gpt-6-luna",
+          "costMicros": 1297,
+          "usage": {
+            "uncachedInputTokens": 8885,
+            "cacheReadInputTokens": 0,
+            "cacheWriteInputTokens": 0,
+            "cacheWrite1hInputTokens": 0,
+            "outputTokens": 816
+          },
+          "publicPassed": true,
+          "publicValid": true,
+          "publicFailed": [],
+          "publicKind": null
+        }
+      ],
+      "full": {
+        "valid": true,
+        "passed": false,
+        "topLevelTests": 14,
+        "tests": 27,
+        "failed": [
+          "TestPhotoMediaTypeEncodesURIComponents/image/png;_name=\"a,b;#%\\\".png\";_charset=UTF-8",
+          "TestPhotoMediaTypeEncodesURIComponents/image/x#custom",
+          "TestPhotoMediaTypeEncodesURIComponents"
+        ],
+        "exitCode": 1
+      }
+    },
+    {
+      "mode": "r3-cascade",
+      "fullPassed": false,
+      "costMicros": 2459,
+      "normalizedMicros": 2459,
+      "workflowMs": 20501.937124999997,
+      "steps": [
+        {
+          "role": "cheap",
+          "model": "openai/gpt-6-luna",
+          "costMicros": 1161,
+          "usage": {
+            "uncachedInputTokens": 7577,
+            "cacheReadInputTokens": 0,
+            "cacheWriteInputTokens": 0,
+            "cacheWrite1hInputTokens": 0,
+            "outputTokens": 805
+          },
+          "publicPassed": false,
+          "publicValid": true,
+          "publicFailed": [
+            "TestAvatarMIMERejectsPropertyInjectionAndPreservesOutput/image/png_",
+            "TestAvatarMIMERejectsPropertyInjectionAndPreservesOutput/image",
+            "TestAvatarMIMERejectsPropertyInjectionAndPreservesOutput"
+          ],
+          "publicKind": null
+        },
+        {
+          "role": "cheap",
+          "model": "openai/gpt-6-luna",
+          "costMicros": 1298,
+          "usage": {
+            "uncachedInputTokens": 8889,
+            "cacheReadInputTokens": 0,
+            "cacheWriteInputTokens": 0,
+            "cacheWrite1hInputTokens": 0,
+            "outputTokens": 818
+          },
+          "publicPassed": true,
+          "publicValid": true,
+          "publicFailed": [],
+          "publicKind": null
+        }
+      ],
+      "full": {
+        "valid": true,
+        "passed": false,
+        "topLevelTests": 14,
+        "tests": 27,
+        "failed": [
+          "TestPhotoMediaTypeEncodesURIComponents/image/x#custom",
+          "TestPhotoMediaTypeEncodesURIComponents"
+        ],
+        "exitCode": 1
+      }
+    },
+    {
+      "mode": "r3-cheap",
+      "fullPassed": false,
+      "costMicros": 2399,
+      "normalizedMicros": 2399,
+      "workflowMs": 21349.431500000006,
+      "steps": [
+        {
+          "role": "cheap",
+          "model": "openai/gpt-6-luna",
+          "costMicros": 1167,
+          "usage": {
+            "uncachedInputTokens": 7577,
+            "cacheReadInputTokens": 0,
+            "cacheWriteInputTokens": 0,
+            "cacheWrite1hInputTokens": 0,
+            "outputTokens": 818
+          },
+          "publicPassed": false,
+          "publicValid": true,
+          "publicFailed": [
+            "TestAvatarMIMERejectsPropertyInjectionAndPreservesOutput/image/png_",
+            "TestAvatarMIMERejectsPropertyInjectionAndPreservesOutput/image",
+            "TestAvatarMIMERejectsPropertyInjectionAndPreservesOutput"
+          ],
+          "publicKind": null
+        },
+        {
+          "role": "cheap",
+          "model": "openai/gpt-6-luna",
+          "costMicros": 1232,
+          "usage": {
+            "uncachedInputTokens": 8874,
+            "cacheReadInputTokens": 0,
+            "cacheWriteInputTokens": 0,
+            "cacheWrite1hInputTokens": 0,
+            "outputTokens": 689
+          },
+          "publicPassed": true,
+          "publicValid": true,
+          "publicFailed": [],
+          "publicKind": null
+        }
+      ],
+      "full": {
+        "valid": true,
+        "passed": false,
+        "topLevelTests": 14,
+        "tests": 27,
+        "failed": [
+          "TestPhotoMediaTypeEncodesURIComponents/image/x#custom",
+          "TestPhotoMediaTypeEncodesURIComponents"
+        ],
+        "exitCode": 1
+      }
+    },
+    {
+      "mode": "r3-strong",
+      "fullPassed": false,
+      "costMicros": 13437,
+      "normalizedMicros": 13438,
+      "workflowMs": 29845.849999999977,
+      "steps": [
+        {
+          "role": "strong",
+          "model": "openai/gpt-6.1-terra",
+          "costMicros": 13437,
+          "usage": {
+            "uncachedInputTokens": 7577,
+            "cacheReadInputTokens": 0,
+            "cacheWriteInputTokens": 0,
+            "cacheWrite1hInputTokens": 0,
+            "outputTokens": 1172
+          },
+          "publicPassed": true,
+          "publicValid": true,
+          "publicFailed": [],
+          "publicKind": null
+        }
+      ],
+      "full": {
+        "valid": true,
+        "passed": false,
+        "topLevelTests": 14,
+        "tests": 27,
+        "failed": [
+          "TestPhotoMediaTypeEncodesURIComponents/image/png;_name=\"a=b:@+_foo.png\"",
+          "TestPhotoMediaTypeEncodesURIComponents"
+        ],
+        "exitCode": 1
+      }
+    }
+  ],
+  "totals": {
+    "cheap": {
+      "passed": 0,
+      "costMicros": 7443,
+      "normalizedMicros": 7443,
+      "workflowMs": 71175.01449900003
+    },
+    "strong": {
+      "passed": 0,
+      "costMicros": 40161,
+      "normalizedMicros": 40162,
+      "workflowMs": 85993.51037499997
+    },
+    "cascade": {
+      "passed": 1,
+      "costMicros": 22030,
+      "normalizedMicros": 22030,
+      "workflowMs": 87522.62162499999
+    }
+  },
+  "providerResponses": 16,
+  "newCostMicros": 69634,
+  "campaignCostMicros": 338337300,
+  "remainingMicros": 61662700,
+  "reservedMicros": 0,
+  "encodingReview": {
+    "sha256": "147b786478053acf312d2c91fbf1495becbe852d00ad039052902b31ebc93811",
+    "schemaVersion": 1,
+    "resultSha256": "95cbeafc9d08e96e5057a53d0193591926611af9a9db83a87afca838fc38a882",
+    "node": "v26.13.0",
+    "modelCalls": 0,
+    "method": "Parse data URL with Node URL; compare fragment and percent-decoded media-type header for each exact failed author assertion. This is a limited representation screen, not a consumer MIME-parser or full task evaluation.",
+    "sources": [
+      "https://www.rfc-editor.org/rfc/rfc2397.html#section-3",
+      "https://www.rfc-editor.org/rfc/rfc2045.html#section-5.1",
+      "https://fetch.spec.whatwg.org/#data-urls"
+    ],
+    "rows": [
+      {
+        "mode": "r1-cheap",
+        "test": "TestPhotoMediaTypeEncodesURIComponents/image/x#custom",
+        "actual": "image/x#custom",
+        "expected": "image/x%23custom",
+        "actualObservation": {
+          "fragment": "#custom;base64,AA==",
+          "decodedHeader": "image/x"
+        },
+        "expectedObservation": {
+          "fragment": "",
+          "decodedHeader": "image/x#custom"
+        },
+        "decodedHeaderEqual": false,
+        "fragmentFree": false
+      },
+      {
+        "mode": "r1-strong",
+        "test": "TestPhotoMediaTypeEncodesURIComponents/image/png;_name=\"a=b:@+_foo.png\"",
+        "actual": "image/png;name=a%3Db%3A%40+%20foo.png",
+        "expected": "image/png;name=a%3Db%3A%40%2B%20foo.png",
+        "actualObservation": {
+          "fragment": "",
+          "decodedHeader": "image/png;name=a=b:@+ foo.png"
+        },
+        "expectedObservation": {
+          "fragment": "",
+          "decodedHeader": "image/png;name=a=b:@+ foo.png"
+        },
+        "decodedHeaderEqual": true,
+        "fragmentFree": true
+      },
+      {
+        "mode": "r2-strong",
+        "test": "TestPhotoMediaTypeEncodesURIComponents/image/png;_name=\"a=b:@+_foo.png\"",
+        "actual": "image/png;name=a%3Db%3A%40+%20foo.png",
+        "expected": "image/png;name=a%3Db%3A%40%2B%20foo.png",
+        "actualObservation": {
+          "fragment": "",
+          "decodedHeader": "image/png;name=a=b:@+ foo.png"
+        },
+        "expectedObservation": {
+          "fragment": "",
+          "decodedHeader": "image/png;name=a=b:@+ foo.png"
+        },
+        "decodedHeaderEqual": true,
+        "fragmentFree": true
+      },
+      {
+        "mode": "r2-cascade",
+        "test": "TestPhotoMediaTypeEncodesURIComponents/image/x#custom",
+        "actual": "image/x#custom",
+        "expected": "image/x%23custom",
+        "actualObservation": {
+          "fragment": "#custom;base64,AA==",
+          "decodedHeader": "image/x"
+        },
+        "expectedObservation": {
+          "fragment": "",
+          "decodedHeader": "image/x#custom"
+        },
+        "decodedHeaderEqual": false,
+        "fragmentFree": false
+      },
+      {
+        "mode": "r2-cheap",
+        "test": "TestPhotoMediaTypeEncodesURIComponents/image/png;_name=\"a,b;#%\\\".png\";_charset=UTF-8",
+        "actual": "image/png;name=a%2Cb%3B%23%25%22.png;charset=UTF-8",
+        "expected": "image/png;charset=UTF-8;name=a%2Cb%3B%23%25%22.png",
+        "actualObservation": {
+          "fragment": "",
+          "decodedHeader": "image/png;name=a,b;#%\".png;charset=UTF-8"
+        },
+        "expectedObservation": {
+          "fragment": "",
+          "decodedHeader": "image/png;charset=UTF-8;name=a,b;#%\".png"
+        },
+        "decodedHeaderEqual": false,
+        "fragmentFree": true
+      },
+      {
+        "mode": "r2-cheap",
+        "test": "TestPhotoMediaTypeEncodesURIComponents/image/x#custom",
+        "actual": "image/x#custom",
+        "expected": "image/x%23custom",
+        "actualObservation": {
+          "fragment": "#custom;base64,AA==",
+          "decodedHeader": "image/x"
+        },
+        "expectedObservation": {
+          "fragment": "",
+          "decodedHeader": "image/x#custom"
+        },
+        "decodedHeaderEqual": false,
+        "fragmentFree": false
+      },
+      {
+        "mode": "r3-cascade",
+        "test": "TestPhotoMediaTypeEncodesURIComponents/image/x#custom",
+        "actual": "image/x#custom",
+        "expected": "image/x%23custom",
+        "actualObservation": {
+          "fragment": "#custom;base64,AA==",
+          "decodedHeader": "image/x"
+        },
+        "expectedObservation": {
+          "fragment": "",
+          "decodedHeader": "image/x#custom"
+        },
+        "decodedHeaderEqual": false,
+        "fragmentFree": false
+      },
+      {
+        "mode": "r3-cheap",
+        "test": "TestPhotoMediaTypeEncodesURIComponents/image/x#custom",
+        "actual": "image/x#custom",
+        "expected": "image/x%23custom",
+        "actualObservation": {
+          "fragment": "#custom;base64,AA==",
+          "decodedHeader": "image/x"
+        },
+        "expectedObservation": {
+          "fragment": "",
+          "decodedHeader": "image/x#custom"
+        },
+        "decodedHeaderEqual": false,
+        "fragmentFree": false
+      },
+      {
+        "mode": "r3-strong",
+        "test": "TestPhotoMediaTypeEncodesURIComponents/image/png;_name=\"a=b:@+_foo.png\"",
+        "actual": "image/png;name=a%3Db%3A%40+%20foo.png",
+        "expected": "image/png;name=a%3Db%3A%40%2B%20foo.png",
+        "actualObservation": {
+          "fragment": "",
+          "decodedHeader": "image/png;name=a=b:@+ foo.png"
+        },
+        "expectedObservation": {
+          "fragment": "",
+          "decodedHeader": "image/png;name=a=b:@+ foo.png"
+        },
+        "decodedHeaderEqual": true,
+        "fragmentFree": true
+      }
+    ],
+    "conclusion": "All three strong-only failures preserve the same percent-decoded header without a fragment. Five hash-character failures create a fragment. Retain author scores; no demonstrated functional cascade gain from this screen."
+  },
+  "developmentLead": false,
+  "productionQualified": false
+}
