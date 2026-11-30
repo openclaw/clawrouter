@@ -5,8 +5,11 @@
 ## Unreleased
 
 - Support opt-in revised author release-note paragraphs for offline Fusion task briefs, preserving the default additive-only rule and complete Markdown paragraph checks.
+- Record a native Go API-extension Fusion comparison and rotated repeats with complete original-test qualification, call accounting, cheap-only controls, and explicit generalization limits.
 
 - Record a fourth native Go Fusion pilot with complete pagination regression checks, lower observed cost and time than strong-only, and explicit cheap-only and sampling limits.
+
+- Record a fresh native Go review-cursor Fusion pilot and three rotated repeats with complete held-out grading and explicit cost, timing and generalization limits.
 
 - Record a native Go empty-page Fusion pilot and rotated repeats that preserve cost savings but fail the workflow latency gate.
 
@@ -14,8 +17,13 @@
 
 - Record a native Go literal-row Fusion pilot with isolated public feedback, complete original-test grading, and explicit cost and timing limits.
 
+- Record the native Go numeric-ID fusion comparison with call costs and validation phase timings; production defaults remain unchanged.
+
 - Record a two-task native Go Fusion pilot with matched strong-only acceptance, 38.13% lower model cost and 3.52% more warm workflow time, retaining failed cheap attempts and the harder task's cost regression.
+- Record a native Go upload compatibility study, including its initial withheld regression, exposed-task requirements reviews, and one repaired versus one rejected saved draft.
 - Add an opt-in research helper for bounded, read-only source investigation with observed-line citations and a reserved final report call.
+
+- Add an opt-in Go redeclaration candidate repair for fusion research, with bounded compiler locations and provenance hashes; callers still compile and validate every proposal.
 
 - Reject supplied skipped, cancelled or todo test counts in caller-side Fusion native and agreement cascades before accepting an artifact or dispatching another model call.
 - Record a fresh-control Fusion repair comparison where all arms pass but the cascade costs more and takes longer than strong-only.

@@ -1,9 +1,19 @@
 # Low-cost Fusion research and screening
 
+The [Go API-extension study](fusion-go-api-extension-study.md) records one small
+warnings-field extension. All policies passed the initial trial and three
+rotated repeats. Cheap-only also passed and was faster overall; no fallback
+ran. This is exposed development evidence, not added collaboration quality or
+production qualification.
+
 The [Go pagination pilot](fusion-go-pagination-study.md) adds a fourth small
 historical repair. All policies passed; cascade used 89.82% less model cost and
 33.57% less warm workflow time than direct strong. Cheap-only also passed and
 was cheaper and faster; this is not an added collaboration or production claim.
+
+The [Go review-cursor pilot](fusion-go-cursor-study.md) adds one fresh task: all
+policies pass, with lower cheap-first cost and observed time in the initial
+draw and three rotated repeats. Cheap-only also passes; this is limited development evidence, not production qualification.
 
 The [Go empty-page pilot](fusion-go-empty-page-study.md) records one selected
 repair where all policies passed; three rotated repeats preserved model-cost
@@ -19,11 +29,24 @@ used 38.13% less usage-priced model cost and 3.52% more warm workflow time.
 The report retains the harder task's cost regression and distinguishes repeated
 development checks from independent tasks. It does not qualify production.
 
+The [Go numeric-ID pilot](fusion-go-numeric-id-study.md) records an original
+Gitcrawl repair with native phase timings. An initial fallback policy fails
+its repeated cost gate; a later three-call cheap-repair policy passes its small
+development screen. Both results and their limits are retained.
+
 The [live Undici transfer pilot](fusion-undici-live-transfer.md) matched
 strong-only at 3/3 tasks with 58.85% lower model cost and 17.68% less measured
 workflow time, including public verification. One cheap draft required a
 successful strong fallback. This small, single-draw study on an exposed
 repository passes its development screen; production routing stays unchanged.
+
+The [Go upload compatibility study](fusion-go-upload-study.md) records a quality
+failure: all policies passed the public test, but only strong-only passed the
+withheld transport regression. The cascade stopped before fallback. Lower cost
+did not satisfy the correctness gate. Exposed-task requirements reviews then
+repaired one saved failed draft and rejected the other; a separate full run
+passed, but its cheap drafts were already correct before review. This remains
+a development lead with no production promotion.
 
 Research baseline reviewed on 2026-11-05; routing follow-up on 2026-11-24.
 Keep production Fusion opt-in. This plan tests
