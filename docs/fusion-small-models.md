@@ -34,6 +34,14 @@ workflow time, including public verification. One cheap draft required a
 successful strong fallback. This small, single-draw study on an exposed
 repository passes its development screen; production routing stays unchanged.
 
+The [Go upload compatibility study](fusion-go-upload-study.md) records a quality
+failure: all policies passed the public test, but only strong-only passed the
+withheld transport regression. The cascade stopped before fallback. Lower cost
+did not satisfy the correctness gate. Exposed-task requirements reviews then
+repaired one saved failed draft and rejected the other; a separate full run
+passed, but its cheap drafts were already correct before review. This remains
+a development lead with no production promotion.
+
 Research baseline reviewed on 2026-11-05; routing follow-up on 2026-11-24.
 Keep production Fusion opt-in. This plan tests
 the mechanism before paying for another frontier-model comparison.
