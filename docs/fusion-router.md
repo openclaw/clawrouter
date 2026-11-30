@@ -1082,5 +1082,5 @@ Fusion cost 50.1% less than the full strong workflow. This one exposed-panel dra
 does not satisfy unseen-task qualification; keep fusion opt-in.
 
 Two fresh confirmation trials on that same panel reached fusion/full strong
-20/20, direct strong 18/20, and tiny 15/20. Fusion saved 35.0% billed cost versus
+20/20, direct strong 18/20, and tiny 15/20. Fusion saved 34.9% billed cost versus
 full strong. These remain ten distinct development tasks, not unseen qualification.
