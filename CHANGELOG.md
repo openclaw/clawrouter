@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Add an offline Fusion complementarity audit that preserves paired outcomes and distinguishes false accepts from failed recovery after escalation.
+
 - Record an interrupted Go pagination comparison and offline recovery, preserving the cheap timeout, all charges, original regression checks and incomplete-policy limits.
 
 - Record a fresh Go Fusion smoke test with all seven call charges, original-row qualification, and the cheap control outperforming the cascade.
