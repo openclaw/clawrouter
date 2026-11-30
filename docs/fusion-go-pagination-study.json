@@ -1,0 +1,166 @@
+{
+  "schemaVersion": 1,
+  "study": "native-go-pagination-pilot",
+  "recordedDate": "2026-11-30",
+  "productionQualified": false,
+  "configuration": {
+    "attemptLimit": 2,
+    "outputTokenLimitPerCall": 8192,
+    "reasoningEffort": "low",
+    "serviceTier": "default",
+    "models": {
+      "cheap": "openai/gpt-6-luna",
+      "strong": "openai/gpt-6.1-terra"
+    },
+    "frozenPerTokenUsd": {
+      "openai/gpt-6-luna": {
+        "input": 1.0000000000000001e-07,
+        "cached": 1e-08,
+        "write": 1.25e-07,
+        "output": 5e-07,
+        "request": 0,
+        "tiers": []
+      },
+      "openai/gpt-6.1-terra": {
+        "input": 1e-06,
+        "cached": 5e-08,
+        "write": 1.25e-06,
+        "output": 5e-06,
+        "request": 0,
+        "tiers": []
+      }
+    },
+    "policies": {
+      "cheap": [
+        "cheap",
+        "cheap"
+      ],
+      "strong": [
+        "strong",
+        "strong"
+      ],
+      "cascade": [
+        "cheap",
+        "strong"
+      ]
+    },
+    "workflowMs": "Warm policy workflow, including model calls and public validation; excludes shared compiler warmup and later full grading.",
+    "costMicros": "Usage priced with the frozen study tariffs, rounded per call; includes rejected drafts. Not invoice reconciliation or current pricing."
+  },
+  "case": {
+    "id": "openclaw/clawdex@f166adaa64c584af6fae8d6264bb855f7a29e473",
+    "sourceUrl": "https://github.com/openclaw/clawdex/commit/f166adaa64c584af6fae8d6264bb855f7a29e473",
+    "scope": "Google contacts adapter pagination; one historical repository repair.",
+    "protocolSha256": "0a2829cec964e6be92e6597edfc58ada86360158a29f7fab7e7380a6384d2ac9",
+    "resultSha256": "6f3a8507ce9f94d5e7aac6196af9420159077947714f80a2646e07652d2a68c6",
+    "qualificationProtocolSha256": "9122b92ea7b9b9aa42c773dea6d528d2728317ea25ec9c8b1b461e894c5c6d15",
+    "qualificationResultSha256": "23893648b2ae0707697ae905feb1c5fc3563797987bd84762a925b6c44d95e02",
+    "publicTestNames": [
+      "TestGogAdapterListContactsRejectsAlternatingPageTokens",
+      "TestGogAdapterListContactsCapsIncrementingPageTokens",
+      "TestGogAdapterListContactsCompletesAfterFiftyPages"
+    ],
+    "withheldTestNames": [
+      "TestGogAdapterListContactsRejectsRepeatedPageToken"
+    ],
+    "publicNativeTests": 3,
+    "fullNativeTests": 4,
+    "runs": [
+      {
+        "policy": "cheap",
+        "accepted": true,
+        "fullTestsPassed": 4,
+        "costMicros": 686,
+        "normalizedMicros": 686,
+        "workflowMs": 8165.284375000003,
+        "calls": [
+          {
+            "model": "openai/gpt-6-luna",
+            "costMicros": 686,
+            "normalizedMicros": 686,
+            "usage": {
+              "uncachedInputTokens": 5762,
+              "cacheReadInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "cacheWrite1hInputTokens": 0,
+              "outputTokens": 219
+            },
+            "elapsedMs": 2686.3367919999946
+          }
+        ]
+      },
+      {
+        "policy": "strong",
+        "accepted": true,
+        "fullTestsPassed": 4,
+        "costMicros": 7632,
+        "normalizedMicros": 7632,
+        "workflowMs": 14017.866457999997,
+        "calls": [
+          {
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 7632,
+            "normalizedMicros": 7632,
+            "usage": {
+              "uncachedInputTokens": 5762,
+              "cacheReadInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "cacheWrite1hInputTokens": 0,
+              "outputTokens": 374
+            },
+            "elapsedMs": 5299.055042
+          }
+        ]
+      },
+      {
+        "policy": "cascade",
+        "accepted": true,
+        "fullTestsPassed": 4,
+        "costMicros": 777,
+        "normalizedMicros": 777,
+        "workflowMs": 9312.136541999993,
+        "calls": [
+          {
+            "model": "openai/gpt-6-luna",
+            "costMicros": 777,
+            "normalizedMicros": 777,
+            "usage": {
+              "uncachedInputTokens": 5762,
+              "cacheReadInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "cacheWrite1hInputTokens": 0,
+              "outputTokens": 400
+            },
+            "elapsedMs": 3087.894583000001
+          }
+        ]
+      }
+    ]
+  },
+  "limits": [
+    "One selected historical task; unknown training exposure; no population accuracy or production qualification.",
+    "All arms passed after one call; no strong fallback was exercised. Cheap-only also passed and was cheaper and faster than cascade.",
+    "Independent cheap-model draws differ; their cost and timing differences do not establish a causal cascade advantage.",
+    "Full original test file compiled, but only selected native test names executed. Public prompts and feedback excluded the withheld test.",
+    "Private raw traces and harness are not published; hashes bind observations but do not independently reproduce model calls.",
+    "Frozen tariffs and warm workflow time exclude local compute billing and later full grading."
+  ],
+  "qualification": {
+    "screenedCandidates": 10,
+    "qualifiedCandidates": 1,
+    "excludedExternalImports": 7,
+    "excludedInsufficientGroups": 2,
+    "referencePassedAndParentFailed": [
+      "public",
+      "hidden",
+      "full"
+    ],
+    "runtime": "Immutable Linux arm64 image with Git; no network or privileged execution. Pinned Go compiler; standard library and local imports only.",
+    "sharedWarmupMs": 42713.566625,
+    "preInferenceFailure": {
+      "protocolSha256": "c3d52293f4c00e8d51c64f207faa5be19952fbedc63b5d70a332abe7f072b3ca",
+      "modelCalls": 0,
+      "reason": "Trimming unchanged tests left unused imports; corrected runner compiles the original test file and executes only selected names."
+    }
+  }
+}

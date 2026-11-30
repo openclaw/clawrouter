@@ -1,5 +1,10 @@
 # Low-cost Fusion research and screening
 
+The [Go pagination pilot](fusion-go-pagination-study.md) adds a fourth small
+historical repair. All policies passed; cascade used 89.82% less model cost and
+33.57% less warm workflow time than direct strong. Cheap-only also passed and
+was cheaper and faster; this is not an added collaboration or production claim.
+
 The [Go literal-row pilot](fusion-go-row-study.md) adds one small historical
 repair: all three policies passed; cheap-first cost less but took longer than
 direct strong. Its two literal inputs remain one test and one task.
