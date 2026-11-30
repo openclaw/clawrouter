@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Record a fresh three-task comparison where mentor fusion improves aggregate quality but fails cost, latency, and strong-success preservation gates.
+
 - Record a fresh-generation comparison where mentor fusion matched tiny and strong correctness but cost more and took longer.
 
 - Record a three-task mentor-workflow comparison with full cost accounting and no quality gain over already-correct tiny drafts.
