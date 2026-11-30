@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Add an offline Fetch/MIME diagnostic separating payload equality, MIME parameters, and broken fragment handling in the Fusion study.
+
 - Record a MIME Fusion comparison with all sixteen call charges and separate exact-test scores from potentially equivalent URI spellings.
 
 - Extract public-test feedback from complete flat Go receipts and reject events from undeclared tests. Record four successful conditional vCard repairs after exposing existing regression tests.

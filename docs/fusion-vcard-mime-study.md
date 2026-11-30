@@ -81,3 +81,9 @@ representation check, not a MIME-consumer test or a revised benchmark result.
 Further paid repeats should wait for consumer-level semantics and prospective
 grading criteria that accept equivalent representations. Production routing
 and Fusion defaults remain unchanged.
+
+A subsequent [Fetch consumer diagnostic](fusion-data-url-consumer-study.md)
+replayed every failed assertion. It confirms that the plus variants preserve
+the payload but produce different parsed MIME parameter values; parameter
+order is equivalent, and literal fragments prevent loading. The earlier
+decoded-header equality is not a consumer-equivalence verdict.
