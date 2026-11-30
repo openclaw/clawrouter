@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "productionQualified": false,
-  "scope": "Three exposed tasks across two repositories, three cached anchors each. Repeated model calls are not independent tasks.",
+  "scope": "Four exposed tasks across two repositories, three cached anchors each. Repeated model calls are not independent tasks.",
   "models": {
     "tiny": "openai/gpt-6-luna",
     "strong": "openai/gpt-6.1-terra",
@@ -668,6 +668,118 @@
           "additiveWorkflowMs": 16793.511542999986
         }
       ]
+    },
+    {
+      "id": "index-transfer",
+      "taskId": "clawdex-index",
+      "protocolSha256": "4e1e6fd189d31cc8c03057287172856cb90dcc42fb30d5984d39a2b95d3a70c4",
+      "resultSha256": "af3e106dcbc6f04c386718dae0977c8d26e87bfd9e62ce1cb28d0fb071d6abd5",
+      "auditSha256": "a0c946c9eb62ee33a1d19a331f33a46b80368df81887263410054e917825c90b",
+      "workflowSha256": "50db542e4a8d785295951400014a9477cfff44c6c684ef33c6bc27e5a73b5a47",
+      "newCalls": 12,
+      "newCostMicros": 161306,
+      "summary": {
+        "anchor": {
+          "successes": 3,
+          "rescues": 0,
+          "harms": 0,
+          "costMicros": 5874,
+          "normalizedMicros": 5874,
+          "additiveWorkflowMs": 40841.96962599998
+        },
+        "self": {
+          "successes": 3,
+          "rescues": 0,
+          "harms": 0,
+          "costMicros": 126831,
+          "normalizedMicros": 121673,
+          "additiveWorkflowMs": 115767.66000199999
+        },
+        "peer": {
+          "successes": 3,
+          "rescues": 0,
+          "harms": 0,
+          "costMicros": 46223,
+          "normalizedMicros": 72558,
+          "additiveWorkflowMs": 102653.20258199997
+        },
+        "developmentLead": false
+      },
+      "rows": [
+        {
+          "unit": "repeat-1/task-1",
+          "mode": "anchor",
+          "fullPassed": true,
+          "costMicros": 1932,
+          "normalizedMicros": 1932,
+          "additiveWorkflowMs": 19114.451583999995
+        },
+        {
+          "unit": "repeat-1/task-1",
+          "mode": "self",
+          "fullPassed": true,
+          "costMicros": 46916,
+          "normalizedMicros": 38513,
+          "additiveWorkflowMs": 45739.548125999994
+        },
+        {
+          "unit": "repeat-1/task-1",
+          "mode": "peer",
+          "fullPassed": true,
+          "costMicros": 8895,
+          "normalizedMicros": 24330,
+          "additiveWorkflowMs": 41739.922957999996
+        },
+        {
+          "unit": "repeat-2/task-1",
+          "mode": "anchor",
+          "fullPassed": true,
+          "costMicros": 1961,
+          "normalizedMicros": 1961,
+          "additiveWorkflowMs": 11286.713041999988
+        },
+        {
+          "unit": "repeat-2/task-1",
+          "mode": "peer",
+          "fullPassed": true,
+          "costMicros": 28818,
+          "normalizedMicros": 24176,
+          "additiveWorkflowMs": 33187.88033299999
+        },
+        {
+          "unit": "repeat-2/task-1",
+          "mode": "self",
+          "fullPassed": true,
+          "costMicros": 28804,
+          "normalizedMicros": 40528,
+          "additiveWorkflowMs": 33845.582209
+        },
+        {
+          "unit": "repeat-3/task-1",
+          "mode": "anchor",
+          "fullPassed": true,
+          "costMicros": 1981,
+          "normalizedMicros": 1981,
+          "additiveWorkflowMs": 10440.804999999993
+        },
+        {
+          "unit": "repeat-3/task-1",
+          "mode": "self",
+          "fullPassed": true,
+          "costMicros": 51111,
+          "normalizedMicros": 42632,
+          "additiveWorkflowMs": 36182.529666999995
+        },
+        {
+          "unit": "repeat-3/task-1",
+          "mode": "peer",
+          "fullPassed": true,
+          "costMicros": 8510,
+          "normalizedMicros": 24052,
+          "additiveWorkflowMs": 27725.39929099998
+        }
+      ],
+      "strongRetainedAnchorAfterUnusableRevision": 1
     }
   ],
   "tasks": [
@@ -687,6 +799,11 @@
       "id": "clawdex-vcard",
       "repository": "https://github.com/openclaw/clawdex",
       "commit": "b34f23aa37f44f78e8de653955e41459878bc876"
+    },
+    {
+      "id": "clawdex-index",
+      "repository": "https://github.com/openclaw/clawdex",
+      "commit": "d2b9bfeb7df6392a25c5045995bc163c15b7f967"
     }
   ]
 }
