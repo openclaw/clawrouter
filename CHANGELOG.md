@@ -4,7 +4,7 @@
 
 ## Unreleased
 
-- Add a bounded compiler-diagnostic helper for removing unused Go imports from explicitly allowed benchmark files; callers must recompile and test corrections.
+- Add a bounded compiler-diagnostic helper for removing unused Go imports from explicitly allowed benchmark files. It preserves import examples in comments and strings. Callers must recompile and test each correction.
 
 - Record an archive-repair Fusion comparison with all sixteen call charges and four public-pass false acceptances.
 

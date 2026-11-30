@@ -38,3 +38,25 @@ test('does not remove string constants, aliased imports or imports with comments
     assert.equal(repair(diagnostic, [{ ...file, content }]), null);
   }
 });
+
+for (const [name, open, close] of [
+  ['raw string', 'const sample = `', '`'],
+  ['block comment', '/* Package example documents an import.', '*/'],
+]) {
+  test(`keeps import examples inside a ${name} when a diagnostic is stale`, () => {
+    for (const declaration of [['import "time"'], ['import (', '\t"time"', ')']]) {
+      const lines = ['package example', open, ...declaration, close, ''];
+      const line = lines.findIndex(value => value.includes('"time"'));
+      const column = lines[line].indexOf('"time"') + 1;
+      const stale = `${file.path}:${line + 1}:${column}: "time" imported and not used`;
+      assert.equal(repair(stale, [{ ...file, content: lines.join('\n') }]), null);
+    }
+  });
+}
+
+test('accepts a real import after documentation containing Go delimiters', () => {
+  const doc = '/* example: `import "time"` — documentation */\n// delimiters: /* and `\n';
+  const documented = { ...file, content: doc + file.content };
+  const result = repair(diagnostic.replace(':4:2:', ':6:2:'), [documented]);
+  assert.equal(result.files[0].content, doc + file.content.replace('\t"time"\n', ''));
+});

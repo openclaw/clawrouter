@@ -5,9 +5,21 @@ const safePath = path => typeof path === 'string'
   && /^(?:[A-Za-z0-9_.-]+\/)*[A-Za-z0-9_.-]+\.go$/.test(path)
   && !path.split('/').some(part => part === '.' || part === '..');
 
-function importLine(lines, index, path, column) {
+// Go comments and literals can contain lines that look exactly like imports.
+const goCommentsAndLiterals = /\/\/[^\n]*|\/\*[\s\S]*?(?:\*\/|$)|`[^`]*(?:`|$)|"(?:\\[^\n]|[^"\\\n])*"|'(?:\\[^\n]|[^'\\\n])*'/g;
+
+function isQuotedToken(source, offset, quoted) {
+  for (const token of source.matchAll(goCommentsAndLiterals)) {
+    if (token.index >= offset) return token.index === offset && token[0] === quoted;
+  }
+  return false;
+}
+
+function importLine(source, lines, index, path, column) {
   const text = lines[index], quoted = JSON.stringify(path);
   if (Buffer.from(text).indexOf(quoted) + 1 !== column) return false;
+  const offset = lines.slice(0, index).reduce((start, line) => start + line.length + 1, text.indexOf(quoted));
+  if (!isQuotedToken(source, offset, quoted)) return false;
   if (text.trim() === 'import ' + quoted) return true;
   if (text.trim() !== quoted) return false;
   for (let before = index - 1; before >= 0; before--) {
@@ -35,8 +47,9 @@ export function repairGoUnusedImports({ files, editPaths, diagnostics }) {
     const path = match[1].replace(/^\.\//, ''), line = Number(match[2]), column = Number(match[3]), importPath = match[4];
     if (!allowed.has(path) || !sources.has(path) || !Number.isSafeInteger(line)
       || !Number.isSafeInteger(column) || edits.length >= 8) return null;
-    const lines = sources.get(path).content.split('\n');
-    if (line > lines.length || !importLine(lines, line - 1, importPath, column)) return null;
+    const source = sources.get(path).content;
+    const lines = source.split('\n');
+    if (line > lines.length || !importLine(source, lines, line - 1, importPath, column)) return null;
     if (!removals.has(path)) removals.set(path, new Set());
     if (removals.get(path).has(line)) return null;
     removals.get(path).add(line); edits.push({ path, line, column, importPath });
