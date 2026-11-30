@@ -4,8 +4,10 @@ import { repairGoRedeclaration } from '../scripts/fusion-go-compiler-repair.mjs'
 
 const path = 'internal/example/client.go';
 const content = 'package example\nfunc f() {\n\tx := 1\n\tx := 2\n}\n';
-const input = () => ({ files: [{ path, content }], editPaths: [path],
-  diagnostics: `# example\n${path}:4:4: no new variables on left side of :=\n` });
+const input = (filePath = path, diagnosticPath = filePath) => ({
+  files: [{ path: filePath, content }], editPaths: [filePath],
+  diagnostics: `# example\n${diagnosticPath}:4:4: no new variables on left side of :=\n`,
+});
 
 test('proposes only the compiler-marked assignment and keeps input immutable', () => {
   const original = input(), before = structuredClone(original), result = repairGoRedeclaration(original);
@@ -16,12 +18,18 @@ test('proposes only the compiler-marked assignment and keeps input immutable', (
   assert.notEqual(result.provenance[0].beforeSha256, result.provenance[0].afterSha256);
 });
 
+test('matches root-package diagnostics from go build', () => {
+  const result = repairGoRedeclaration(input('client.go', './client.go'));
+  assert.deepEqual(result?.edits, [{ path: 'client.go', line: 4, column: 4 }]);
+});
+
 test('refuses unrelated diagnostics, withheld files, ambiguous locations and stale source', () => {
   for (const diagnostics of [
     `${path}:4:4: undefined: missing`,
     `${path}:4:4: no new variables on left side of :=\n${path}:5:1: other error`,
     'internal/example/client_test.go:4:4: no new variables on left side of :=',
     `/build/${path}:4:4: no new variables on left side of :=`,
+    `./../${path}:4:4: no new variables on left side of :=`,
     `${path}:4:3: no new variables on left side of :=`,
     `${path}:40:4: no new variables on left side of :=`,
     input().diagnostics.repeat(2),

@@ -20,7 +20,9 @@ export function repairGoRedeclaration({ files, editPaths, diagnostics }) {
     if (message === '' || message.startsWith('# ')) continue;
     const match = message.match(/^([^:\r\n]+):([1-9]\d*):([1-9]\d*): no new variables on left side of :=$/);
     if (!match) return null;
-    const [, path, lineText, columnText] = match, line = Number(lineText), column = Number(columnText);
+    const [, diagnosticPath, lineText, columnText] = match;
+    const path = diagnosticPath.replace(/^\.\//, '');
+    const line = Number(lineText), column = Number(columnText);
     if (!allowed.has(path) || !byPath.has(path) || !Number.isSafeInteger(line)
       || !Number.isSafeInteger(column) || seen.has(`${path}:${line}`) || changes.length === 8) return null;
     if (!lines.has(path)) lines.set(path, byPath.get(path).content.split('\n'));
