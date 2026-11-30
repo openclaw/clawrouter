@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Record the native Go numeric-ID fusion comparison with call costs and validation phase timings; production defaults remain unchanged.
+
 - Use scoped operation offers for normal Catalog and Playground choices. Preserve the exact provider, operation, model, and policy selection across refreshes, block unavailable targets without replacing drafts, and assess explicit request parameters from endpoint metadata. Keep the full provider inventory in administrator configuration.
 
 - Record a native Go literal-row Fusion pilot with isolated public feedback, complete original-test grading, and explicit cost and timing limits.
