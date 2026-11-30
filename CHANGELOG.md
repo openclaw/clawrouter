@@ -39,6 +39,7 @@
 
 - Record the native Go numeric-ID fusion comparison with call costs and validation phase timings; production defaults remain unchanged.
 - Add an offline Fusion state-consensus audit and retain the eight-state mirror diagnostic, including all rejected drafts and intentional control disagreements.
+- Record paired small-model state-probe feedback with all charges, one behavioral recovery, and zero complete-task passes.
 - Record a negative native Go mirror Fusion comparison with failed source-aware reviews, original-suite checks, and generated-test controls; no verifier strategy recovered the withheld regression.
 - Retain a twelve-call, matched control-flow review of the Fusion mirror failure, with no recovered drafts and complete model-cost accounting.
 

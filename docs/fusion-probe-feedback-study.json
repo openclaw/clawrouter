@@ -1,0 +1,462 @@
+{
+  "schemaVersion": 1,
+  "scope": "Three rotated paired cheap-model draws: requirements review versus executable state-probe feedback on the same already-exposed v87 draft. Same current/original source, author request and public tests; only probe arm receives original/reference outcome consensus and intentional differences. One call per cell. Full four-test grading after all inference. No blind evaluation or production gain; inherited seed costs are not charged again.",
+  "task": "openclaw/crawlkit@82bf1826da3f4ef61a5f9df17a044cce0dc3ffe9",
+  "sourceSha": "515d29a9d0185455e7014f03080eaa15ffb9c5f5",
+  "protocolSha256": "70c439331949c53cd1eafcaf3d553652304567fe0fe84aa36ed11dbccd1ca57b",
+  "resultSha256": "000a917afd8fad352ec5d9bbf790255421077694798cea11542c082ba1f324bf",
+  "auditSha256": "62bbd4bf3c37ef336ec68e223dfc2e0fb20e8577283d33fdd56dcfcd09939580",
+  "stateReplay": {
+    "sourceSha": "91d8efe8e50c6b9e692a951f66b4b06224ff265b",
+    "protocolSha256": "590e73530ec69dcc237e30d2cd66fecc3735d9985d95c5b4563efeae9d46bfbb",
+    "resultSha256": "0a425332b41ed8096f5e40f247c2ea8a8229c0556a0960b85f29b10bfa2110fe",
+    "newNativeExecutions": 5,
+    "newStateObservations": 40,
+    "reusedControls": 2,
+    "preservationCases": [
+      {
+        "case": "present=true,tracked=true,ahead=true",
+        "error": false,
+        "headPreserved": true
+      },
+      {
+        "case": "present=true,tracked=true,ahead=false",
+        "error": false,
+        "headPreserved": true
+      },
+      {
+        "case": "present=true,tracked=false,ahead=true",
+        "error": false,
+        "headPreserved": true
+      },
+      {
+        "case": "present=true,tracked=false,ahead=false",
+        "error": false,
+        "headPreserved": true
+      },
+      {
+        "case": "present=false,tracked=true,ahead=true",
+        "error": true,
+        "headPreserved": true
+      },
+      {
+        "case": "present=false,tracked=true,ahead=false",
+        "error": true,
+        "headPreserved": true
+      }
+    ],
+    "intentionalControlDifferences": [
+      {
+        "original": {
+          "case": "present=false,tracked=false,ahead=true",
+          "error": true,
+          "headPreserved": true
+        },
+        "reference": {
+          "case": "present=false,tracked=false,ahead=true",
+          "error": false,
+          "headPreserved": true
+        }
+      },
+      {
+        "original": {
+          "case": "present=false,tracked=false,ahead=false",
+          "error": true,
+          "headPreserved": true
+        },
+        "reference": {
+          "case": "present=false,tracked=false,ahead=false",
+          "error": false,
+          "headPreserved": true
+        }
+      }
+    ]
+  },
+  "model": "openai/gpt-6-luna",
+  "tariff": {
+    "provider": "openai",
+    "upstream": "gpt-6-luna",
+    "price": {
+      "input": 1.0000000000000001e-07,
+      "cached": 1e-08,
+      "write": 1.25e-07,
+      "output": 5e-07,
+      "request": 0,
+      "tiers": []
+    },
+    "source": "https://developers.openai.com/api/docs/models/gpt-6-luna"
+  },
+  "priorCampaignCostMicros": 338219694,
+  "newCostMicros": 10029,
+  "campaignCostMicros": 338229723,
+  "remainingMicros": 61770277,
+  "reservedMicros": 0,
+  "rows": [
+    {
+      "mode": "r1-requirements",
+      "newCostMicros": 1688,
+      "inheritedCostMicros": 4507,
+      "workflowCostMicros": 6195,
+      "usage": {
+        "uncachedInputTokens": 12246,
+        "cacheReadInputTokens": 0,
+        "cacheWriteInputTokens": 0,
+        "cacheWrite1hInputTokens": 0,
+        "outputTokens": 925
+      },
+      "workflowMs": 10068.860750000002,
+      "artifactAvailable": true,
+      "publicValid": true,
+      "publicPassed": true,
+      "rejection": null,
+      "fullPassed": false,
+      "fullFailed": [
+        "TestPullCurrentRejectsDeletedTrackedBranch"
+      ],
+      "statePreservationPassed": false,
+      "stateMismatches": [
+        "present=false,tracked=true,ahead=true",
+        "present=false,tracked=true,ahead=false"
+      ],
+      "stateObservations": [
+        {
+          "case": "present=true,tracked=true,ahead=true",
+          "error": false,
+          "headPreserved": true
+        },
+        {
+          "case": "present=true,tracked=true,ahead=false",
+          "error": false,
+          "headPreserved": true
+        },
+        {
+          "case": "present=true,tracked=false,ahead=true",
+          "error": false,
+          "headPreserved": true
+        },
+        {
+          "case": "present=true,tracked=false,ahead=false",
+          "error": false,
+          "headPreserved": true
+        },
+        {
+          "case": "present=false,tracked=true,ahead=true",
+          "error": false,
+          "headPreserved": true
+        },
+        {
+          "case": "present=false,tracked=true,ahead=false",
+          "error": false,
+          "headPreserved": true
+        },
+        {
+          "case": "present=false,tracked=false,ahead=true",
+          "error": false,
+          "headPreserved": true
+        },
+        {
+          "case": "present=false,tracked=false,ahead=false",
+          "error": false,
+          "headPreserved": true
+        }
+      ]
+    },
+    {
+      "mode": "r1-state-probes",
+      "newCostMicros": 1602,
+      "inheritedCostMicros": 4507,
+      "workflowCostMicros": 6109,
+      "usage": {
+        "uncachedInputTokens": 12753,
+        "cacheReadInputTokens": 0,
+        "cacheWriteInputTokens": 0,
+        "cacheWrite1hInputTokens": 0,
+        "outputTokens": 652
+      },
+      "workflowMs": 7116.733082999999,
+      "artifactAvailable": true,
+      "publicValid": true,
+      "publicPassed": true,
+      "rejection": null,
+      "fullPassed": false,
+      "fullFailed": [
+        "TestPullCurrentRejectsDeletedTrackedBranch"
+      ],
+      "statePreservationPassed": false,
+      "stateMismatches": [
+        "present=false,tracked=true,ahead=true",
+        "present=false,tracked=true,ahead=false"
+      ],
+      "stateObservations": [
+        {
+          "case": "present=true,tracked=true,ahead=true",
+          "error": false,
+          "headPreserved": true
+        },
+        {
+          "case": "present=true,tracked=true,ahead=false",
+          "error": false,
+          "headPreserved": true
+        },
+        {
+          "case": "present=true,tracked=false,ahead=true",
+          "error": false,
+          "headPreserved": true
+        },
+        {
+          "case": "present=true,tracked=false,ahead=false",
+          "error": false,
+          "headPreserved": true
+        },
+        {
+          "case": "present=false,tracked=true,ahead=true",
+          "error": false,
+          "headPreserved": true
+        },
+        {
+          "case": "present=false,tracked=true,ahead=false",
+          "error": false,
+          "headPreserved": true
+        },
+        {
+          "case": "present=false,tracked=false,ahead=true",
+          "error": false,
+          "headPreserved": true
+        },
+        {
+          "case": "present=false,tracked=false,ahead=false",
+          "error": false,
+          "headPreserved": true
+        }
+      ]
+    },
+    {
+      "mode": "r2-state-probes",
+      "newCostMicros": 1711,
+      "inheritedCostMicros": 4507,
+      "workflowCostMicros": 6218,
+      "usage": {
+        "uncachedInputTokens": 12753,
+        "cacheReadInputTokens": 0,
+        "cacheWriteInputTokens": 0,
+        "cacheWrite1hInputTokens": 0,
+        "outputTokens": 871
+      },
+      "workflowMs": 8233.900541000003,
+      "artifactAvailable": true,
+      "publicValid": true,
+      "publicPassed": true,
+      "rejection": null,
+      "fullPassed": false,
+      "fullFailed": [
+        "TestPullCurrentRejectsDeletedTrackedBranch"
+      ],
+      "statePreservationPassed": true,
+      "stateMismatches": [],
+      "stateObservations": [
+        {
+          "case": "present=true,tracked=true,ahead=true",
+          "error": false,
+          "headPreserved": true
+        },
+        {
+          "case": "present=true,tracked=true,ahead=false",
+          "error": false,
+          "headPreserved": true
+        },
+        {
+          "case": "present=true,tracked=false,ahead=true",
+          "error": false,
+          "headPreserved": true
+        },
+        {
+          "case": "present=true,tracked=false,ahead=false",
+          "error": false,
+          "headPreserved": true
+        },
+        {
+          "case": "present=false,tracked=true,ahead=true",
+          "error": true,
+          "headPreserved": true
+        },
+        {
+          "case": "present=false,tracked=true,ahead=false",
+          "error": true,
+          "headPreserved": true
+        },
+        {
+          "case": "present=false,tracked=false,ahead=true",
+          "error": false,
+          "headPreserved": true
+        },
+        {
+          "case": "present=false,tracked=false,ahead=false",
+          "error": false,
+          "headPreserved": true
+        }
+      ]
+    },
+    {
+      "mode": "r2-requirements",
+      "newCostMicros": 1656,
+      "inheritedCostMicros": 4507,
+      "workflowCostMicros": 6163,
+      "usage": {
+        "uncachedInputTokens": 12246,
+        "cacheReadInputTokens": 0,
+        "cacheWriteInputTokens": 0,
+        "cacheWrite1hInputTokens": 0,
+        "outputTokens": 862
+      },
+      "workflowMs": 11165.671458000004,
+      "artifactAvailable": true,
+      "publicValid": true,
+      "publicPassed": true,
+      "rejection": null,
+      "fullPassed": false,
+      "fullFailed": [
+        "TestPullCurrentRejectsDeletedTrackedBranch"
+      ],
+      "statePreservationPassed": false,
+      "stateMismatches": [
+        "present=false,tracked=true,ahead=true",
+        "present=false,tracked=true,ahead=false"
+      ],
+      "stateObservations": [
+        {
+          "case": "present=true,tracked=true,ahead=true",
+          "error": false,
+          "headPreserved": true
+        },
+        {
+          "case": "present=true,tracked=true,ahead=false",
+          "error": false,
+          "headPreserved": true
+        },
+        {
+          "case": "present=true,tracked=false,ahead=true",
+          "error": false,
+          "headPreserved": true
+        },
+        {
+          "case": "present=true,tracked=false,ahead=false",
+          "error": false,
+          "headPreserved": true
+        },
+        {
+          "case": "present=false,tracked=true,ahead=true",
+          "error": false,
+          "headPreserved": true
+        },
+        {
+          "case": "present=false,tracked=true,ahead=false",
+          "error": false,
+          "headPreserved": true
+        },
+        {
+          "case": "present=false,tracked=false,ahead=true",
+          "error": false,
+          "headPreserved": true
+        },
+        {
+          "case": "present=false,tracked=false,ahead=false",
+          "error": false,
+          "headPreserved": true
+        }
+      ]
+    },
+    {
+      "mode": "r3-requirements",
+      "newCostMicros": 1643,
+      "inheritedCostMicros": 4507,
+      "workflowCostMicros": 6150,
+      "usage": {
+        "uncachedInputTokens": 12246,
+        "cacheReadInputTokens": 0,
+        "cacheWriteInputTokens": 0,
+        "cacheWrite1hInputTokens": 0,
+        "outputTokens": 835
+      },
+      "workflowMs": 8956.387166999993,
+      "artifactAvailable": false,
+      "publicValid": null,
+      "publicPassed": null,
+      "rejection": "invalid_anchored_edits",
+      "fullPassed": false,
+      "fullFailed": null,
+      "statePreservationPassed": null,
+      "stateMismatches": null,
+      "stateObservations": null
+    },
+    {
+      "mode": "r3-state-probes",
+      "newCostMicros": 1729,
+      "inheritedCostMicros": 4507,
+      "workflowCostMicros": 6236,
+      "usage": {
+        "uncachedInputTokens": 12753,
+        "cacheReadInputTokens": 0,
+        "cacheWriteInputTokens": 0,
+        "cacheWrite1hInputTokens": 0,
+        "outputTokens": 906
+      },
+      "workflowMs": 7897.330499999996,
+      "artifactAvailable": true,
+      "publicValid": true,
+      "publicPassed": true,
+      "rejection": null,
+      "fullPassed": false,
+      "fullFailed": [
+        "TestPullCurrentRejectsDeletedTrackedBranch"
+      ],
+      "statePreservationPassed": false,
+      "stateMismatches": [
+        "present=false,tracked=true,ahead=true",
+        "present=false,tracked=true,ahead=false"
+      ],
+      "stateObservations": [
+        {
+          "case": "present=true,tracked=true,ahead=true",
+          "error": false,
+          "headPreserved": true
+        },
+        {
+          "case": "present=true,tracked=true,ahead=false",
+          "error": false,
+          "headPreserved": true
+        },
+        {
+          "case": "present=true,tracked=false,ahead=true",
+          "error": false,
+          "headPreserved": true
+        },
+        {
+          "case": "present=true,tracked=false,ahead=false",
+          "error": false,
+          "headPreserved": true
+        },
+        {
+          "case": "present=false,tracked=true,ahead=true",
+          "error": false,
+          "headPreserved": true
+        },
+        {
+          "case": "present=false,tracked=true,ahead=false",
+          "error": false,
+          "headPreserved": true
+        },
+        {
+          "case": "present=false,tracked=false,ahead=true",
+          "error": false,
+          "headPreserved": true
+        },
+        {
+          "case": "present=false,tracked=false,ahead=false",
+          "error": false,
+          "headPreserved": true
+        }
+      ]
+    }
+  ],
+  "productionQualified": false
+}

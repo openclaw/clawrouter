@@ -45,6 +45,10 @@ Generic and original-source reviews, the original test suite, and generated
 test controls added no demonstrated recovery. Lower cost did not satisfy the
 correctness gate.
 
+A later [state-probe feedback study](fusion-probe-feedback-study.md) recovered
+measured error behavior in one of three small-model draws, versus none for the
+matched control. All six still failed the complete task contract.
+
 The [Go pagination pilot](fusion-go-pagination-study.md) adds a fourth small
 historical repair. All policies passed; cascade used 89.82% less model cost and
 33.57% less warm workflow time than direct strong. Cheap-only also passed and
