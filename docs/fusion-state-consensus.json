@@ -1,0 +1,1252 @@
+{
+  "schemaVersion": 1,
+  "scope": "Post-hoc diagnostic on one exposed historical task; saved drafts, no new model calls. Control agreement identifies preservation behavior, not general correctness.",
+  "task": "openclaw/crawlkit@82bf1826da3f4ef61a5f9df17a044cce0dc3ffe9",
+  "sourceSha": "e00c3674f0b7b16702eb0432bf08830cbb4a75d1",
+  "protocolSha256": "4c74f014d6580c0a27e7e84936e9f9269ec52cf87a635c17713335a62c6a2ba5",
+  "resultSha256": "85311add9b785c00c4ce43a931b8691eb4c7a1aa4c55487c4904037ffde4eda4",
+  "priorComparisonResultSha256": "ed0cbcffd39c54d913af1070343d05192804ace18a91895bb106e9f155e38b09",
+  "fixtureSha256": "4d5dd7c98859760801f2678883bd5cb7319c8519a36816dfc398406671018ab3",
+  "modelCalls": 0,
+  "additionalModelCostMicros": 0,
+  "nativeVersions": 13,
+  "nativeStateExecutions": 104,
+  "uniqueCandidateSources": 11,
+  "input": {
+    "cases": [
+      "present=true,tracked=true,ahead=true",
+      "present=true,tracked=true,ahead=false",
+      "present=true,tracked=false,ahead=true",
+      "present=true,tracked=false,ahead=false",
+      "present=false,tracked=true,ahead=true",
+      "present=false,tracked=true,ahead=false",
+      "present=false,tracked=false,ahead=true",
+      "present=false,tracked=false,ahead=false"
+    ],
+    "original": [
+      {
+        "case": "present=true,tracked=true,ahead=true",
+        "outcome": {
+          "error": false,
+          "headPreserved": true
+        }
+      },
+      {
+        "case": "present=true,tracked=true,ahead=false",
+        "outcome": {
+          "error": false,
+          "headPreserved": true
+        }
+      },
+      {
+        "case": "present=true,tracked=false,ahead=true",
+        "outcome": {
+          "error": false,
+          "headPreserved": true
+        }
+      },
+      {
+        "case": "present=true,tracked=false,ahead=false",
+        "outcome": {
+          "error": false,
+          "headPreserved": true
+        }
+      },
+      {
+        "case": "present=false,tracked=true,ahead=true",
+        "outcome": {
+          "error": true,
+          "headPreserved": true
+        }
+      },
+      {
+        "case": "present=false,tracked=true,ahead=false",
+        "outcome": {
+          "error": true,
+          "headPreserved": true
+        }
+      },
+      {
+        "case": "present=false,tracked=false,ahead=true",
+        "outcome": {
+          "error": true,
+          "headPreserved": true
+        }
+      },
+      {
+        "case": "present=false,tracked=false,ahead=false",
+        "outcome": {
+          "error": true,
+          "headPreserved": true
+        }
+      }
+    ],
+    "reference": [
+      {
+        "case": "present=true,tracked=true,ahead=true",
+        "outcome": {
+          "error": false,
+          "headPreserved": true
+        }
+      },
+      {
+        "case": "present=true,tracked=true,ahead=false",
+        "outcome": {
+          "error": false,
+          "headPreserved": true
+        }
+      },
+      {
+        "case": "present=true,tracked=false,ahead=true",
+        "outcome": {
+          "error": false,
+          "headPreserved": true
+        }
+      },
+      {
+        "case": "present=true,tracked=false,ahead=false",
+        "outcome": {
+          "error": false,
+          "headPreserved": true
+        }
+      },
+      {
+        "case": "present=false,tracked=true,ahead=true",
+        "outcome": {
+          "error": true,
+          "headPreserved": true
+        }
+      },
+      {
+        "case": "present=false,tracked=true,ahead=false",
+        "outcome": {
+          "error": true,
+          "headPreserved": true
+        }
+      },
+      {
+        "case": "present=false,tracked=false,ahead=true",
+        "outcome": {
+          "error": false,
+          "headPreserved": true
+        }
+      },
+      {
+        "case": "present=false,tracked=false,ahead=false",
+        "outcome": {
+          "error": false,
+          "headPreserved": true
+        }
+      }
+    ],
+    "candidates": [
+      {
+        "id": "r1-cheap-requirements",
+        "observations": [
+          {
+            "case": "present=true,tracked=true,ahead=true",
+            "outcome": {
+              "error": false,
+              "headPreserved": true
+            }
+          },
+          {
+            "case": "present=true,tracked=true,ahead=false",
+            "outcome": {
+              "error": false,
+              "headPreserved": true
+            }
+          },
+          {
+            "case": "present=true,tracked=false,ahead=true",
+            "outcome": {
+              "error": false,
+              "headPreserved": true
+            }
+          },
+          {
+            "case": "present=true,tracked=false,ahead=false",
+            "outcome": {
+              "error": false,
+              "headPreserved": true
+            }
+          },
+          {
+            "case": "present=false,tracked=true,ahead=true",
+            "outcome": {
+              "error": false,
+              "headPreserved": true
+            }
+          },
+          {
+            "case": "present=false,tracked=true,ahead=false",
+            "outcome": {
+              "error": false,
+              "headPreserved": true
+            }
+          },
+          {
+            "case": "present=false,tracked=false,ahead=true",
+            "outcome": {
+              "error": false,
+              "headPreserved": true
+            }
+          },
+          {
+            "case": "present=false,tracked=false,ahead=false",
+            "outcome": {
+              "error": false,
+              "headPreserved": true
+            }
+          }
+        ]
+      },
+      {
+        "id": "r2-cheap-control-flow",
+        "observations": [
+          {
+            "case": "present=true,tracked=true,ahead=true",
+            "outcome": {
+              "error": false,
+              "headPreserved": true
+            }
+          },
+          {
+            "case": "present=true,tracked=true,ahead=false",
+            "outcome": {
+              "error": false,
+              "headPreserved": true
+            }
+          },
+          {
+            "case": "present=true,tracked=false,ahead=true",
+            "outcome": {
+              "error": false,
+              "headPreserved": true
+            }
+          },
+          {
+            "case": "present=true,tracked=false,ahead=false",
+            "outcome": {
+              "error": false,
+              "headPreserved": true
+            }
+          },
+          {
+            "case": "present=false,tracked=true,ahead=true",
+            "outcome": {
+              "error": false,
+              "headPreserved": true
+            }
+          },
+          {
+            "case": "present=false,tracked=true,ahead=false",
+            "outcome": {
+              "error": false,
+              "headPreserved": true
+            }
+          },
+          {
+            "case": "present=false,tracked=false,ahead=true",
+            "outcome": {
+              "error": false,
+              "headPreserved": true
+            }
+          },
+          {
+            "case": "present=false,tracked=false,ahead=false",
+            "outcome": {
+              "error": false,
+              "headPreserved": true
+            }
+          }
+        ]
+      },
+      {
+        "id": "r1-cheap-control-flow",
+        "observations": [
+          {
+            "case": "present=true,tracked=true,ahead=true",
+            "outcome": {
+              "error": false,
+              "headPreserved": true
+            }
+          },
+          {
+            "case": "present=true,tracked=true,ahead=false",
+            "outcome": {
+              "error": false,
+              "headPreserved": true
+            }
+          },
+          {
+            "case": "present=true,tracked=false,ahead=true",
+            "outcome": {
+              "error": false,
+              "headPreserved": true
+            }
+          },
+          {
+            "case": "present=true,tracked=false,ahead=false",
+            "outcome": {
+              "error": false,
+              "headPreserved": true
+            }
+          },
+          {
+            "case": "present=false,tracked=true,ahead=true",
+            "outcome": {
+              "error": false,
+              "headPreserved": true
+            }
+          },
+          {
+            "case": "present=false,tracked=true,ahead=false",
+            "outcome": {
+              "error": false,
+              "headPreserved": true
+            }
+          },
+          {
+            "case": "present=false,tracked=false,ahead=true",
+            "outcome": {
+              "error": false,
+              "headPreserved": true
+            }
+          },
+          {
+            "case": "present=false,tracked=false,ahead=false",
+            "outcome": {
+              "error": false,
+              "headPreserved": true
+            }
+          }
+        ]
+      },
+      {
+        "id": "r1-strong-requirements",
+        "observations": [
+          {
+            "case": "present=true,tracked=true,ahead=true",
+            "outcome": {
+              "error": false,
+              "headPreserved": true
+            }
+          },
+          {
+            "case": "present=true,tracked=true,ahead=false",
+            "outcome": {
+              "error": false,
+              "headPreserved": true
+            }
+          },
+          {
+            "case": "present=true,tracked=false,ahead=true",
+            "outcome": {
+              "error": false,
+              "headPreserved": true
+            }
+          },
+          {
+            "case": "present=true,tracked=false,ahead=false",
+            "outcome": {
+              "error": false,
+              "headPreserved": true
+            }
+          },
+          {
+            "case": "present=false,tracked=true,ahead=true",
+            "outcome": {
+              "error": false,
+              "headPreserved": true
+            }
+          },
+          {
+            "case": "present=false,tracked=true,ahead=false",
+            "outcome": {
+              "error": false,
+              "headPreserved": true
+            }
+          },
+          {
+            "case": "present=false,tracked=false,ahead=true",
+            "outcome": {
+              "error": false,
+              "headPreserved": true
+            }
+          },
+          {
+            "case": "present=false,tracked=false,ahead=false",
+            "outcome": {
+              "error": false,
+              "headPreserved": true
+            }
+          }
+        ]
+      },
+      {
+        "id": "r1-strong-control-flow",
+        "observations": [
+          {
+            "case": "present=true,tracked=true,ahead=true",
+            "outcome": {
+              "error": false,
+              "headPreserved": true
+            }
+          },
+          {
+            "case": "present=true,tracked=true,ahead=false",
+            "outcome": {
+              "error": false,
+              "headPreserved": true
+            }
+          },
+          {
+            "case": "present=true,tracked=false,ahead=true",
+            "outcome": {
+              "error": false,
+              "headPreserved": true
+            }
+          },
+          {
+            "case": "present=true,tracked=false,ahead=false",
+            "outcome": {
+              "error": false,
+              "headPreserved": true
+            }
+          },
+          {
+            "case": "present=false,tracked=true,ahead=true",
+            "outcome": {
+              "error": false,
+              "headPreserved": true
+            }
+          },
+          {
+            "case": "present=false,tracked=true,ahead=false",
+            "outcome": {
+              "error": false,
+              "headPreserved": true
+            }
+          },
+          {
+            "case": "present=false,tracked=false,ahead=true",
+            "outcome": {
+              "error": false,
+              "headPreserved": true
+            }
+          },
+          {
+            "case": "present=false,tracked=false,ahead=false",
+            "outcome": {
+              "error": false,
+              "headPreserved": true
+            }
+          }
+        ]
+      },
+      {
+        "id": "r2-strong-requirements",
+        "observations": [
+          {
+            "case": "present=true,tracked=true,ahead=true",
+            "outcome": {
+              "error": false,
+              "headPreserved": true
+            }
+          },
+          {
+            "case": "present=true,tracked=true,ahead=false",
+            "outcome": {
+              "error": false,
+              "headPreserved": true
+            }
+          },
+          {
+            "case": "present=true,tracked=false,ahead=true",
+            "outcome": {
+              "error": false,
+              "headPreserved": true
+            }
+          },
+          {
+            "case": "present=true,tracked=false,ahead=false",
+            "outcome": {
+              "error": false,
+              "headPreserved": true
+            }
+          },
+          {
+            "case": "present=false,tracked=true,ahead=true",
+            "outcome": {
+              "error": false,
+              "headPreserved": true
+            }
+          },
+          {
+            "case": "present=false,tracked=true,ahead=false",
+            "outcome": {
+              "error": false,
+              "headPreserved": true
+            }
+          },
+          {
+            "case": "present=false,tracked=false,ahead=true",
+            "outcome": {
+              "error": false,
+              "headPreserved": true
+            }
+          },
+          {
+            "case": "present=false,tracked=false,ahead=false",
+            "outcome": {
+              "error": false,
+              "headPreserved": true
+            }
+          }
+        ]
+      },
+      {
+        "id": "r2-strong-control-flow",
+        "observations": [
+          {
+            "case": "present=true,tracked=true,ahead=true",
+            "outcome": {
+              "error": false,
+              "headPreserved": true
+            }
+          },
+          {
+            "case": "present=true,tracked=true,ahead=false",
+            "outcome": {
+              "error": false,
+              "headPreserved": true
+            }
+          },
+          {
+            "case": "present=true,tracked=false,ahead=true",
+            "outcome": {
+              "error": false,
+              "headPreserved": true
+            }
+          },
+          {
+            "case": "present=true,tracked=false,ahead=false",
+            "outcome": {
+              "error": false,
+              "headPreserved": true
+            }
+          },
+          {
+            "case": "present=false,tracked=true,ahead=true",
+            "outcome": {
+              "error": false,
+              "headPreserved": true
+            }
+          },
+          {
+            "case": "present=false,tracked=true,ahead=false",
+            "outcome": {
+              "error": false,
+              "headPreserved": true
+            }
+          },
+          {
+            "case": "present=false,tracked=false,ahead=true",
+            "outcome": {
+              "error": false,
+              "headPreserved": true
+            }
+          },
+          {
+            "case": "present=false,tracked=false,ahead=false",
+            "outcome": {
+              "error": false,
+              "headPreserved": true
+            }
+          }
+        ]
+      },
+      {
+        "id": "r2-cheap-requirements",
+        "observations": [
+          {
+            "case": "present=true,tracked=true,ahead=true",
+            "outcome": {
+              "error": false,
+              "headPreserved": true
+            }
+          },
+          {
+            "case": "present=true,tracked=true,ahead=false",
+            "outcome": {
+              "error": false,
+              "headPreserved": true
+            }
+          },
+          {
+            "case": "present=true,tracked=false,ahead=true",
+            "outcome": {
+              "error": false,
+              "headPreserved": true
+            }
+          },
+          {
+            "case": "present=true,tracked=false,ahead=false",
+            "outcome": {
+              "error": false,
+              "headPreserved": true
+            }
+          },
+          {
+            "case": "present=false,tracked=true,ahead=true",
+            "outcome": {
+              "error": false,
+              "headPreserved": true
+            }
+          },
+          {
+            "case": "present=false,tracked=true,ahead=false",
+            "outcome": {
+              "error": false,
+              "headPreserved": true
+            }
+          },
+          {
+            "case": "present=false,tracked=false,ahead=true",
+            "outcome": {
+              "error": false,
+              "headPreserved": true
+            }
+          },
+          {
+            "case": "present=false,tracked=false,ahead=false",
+            "outcome": {
+              "error": false,
+              "headPreserved": true
+            }
+          }
+        ]
+      },
+      {
+        "id": "r3-strong-requirements",
+        "observations": [
+          {
+            "case": "present=true,tracked=true,ahead=true",
+            "outcome": {
+              "error": false,
+              "headPreserved": true
+            }
+          },
+          {
+            "case": "present=true,tracked=true,ahead=false",
+            "outcome": {
+              "error": false,
+              "headPreserved": true
+            }
+          },
+          {
+            "case": "present=true,tracked=false,ahead=true",
+            "outcome": {
+              "error": false,
+              "headPreserved": true
+            }
+          },
+          {
+            "case": "present=true,tracked=false,ahead=false",
+            "outcome": {
+              "error": false,
+              "headPreserved": true
+            }
+          },
+          {
+            "case": "present=false,tracked=true,ahead=true",
+            "outcome": {
+              "error": false,
+              "headPreserved": true
+            }
+          },
+          {
+            "case": "present=false,tracked=true,ahead=false",
+            "outcome": {
+              "error": false,
+              "headPreserved": true
+            }
+          },
+          {
+            "case": "present=false,tracked=false,ahead=true",
+            "outcome": {
+              "error": false,
+              "headPreserved": true
+            }
+          },
+          {
+            "case": "present=false,tracked=false,ahead=false",
+            "outcome": {
+              "error": false,
+              "headPreserved": true
+            }
+          }
+        ]
+      },
+      {
+        "id": "r3-strong-control-flow",
+        "observations": [
+          {
+            "case": "present=true,tracked=true,ahead=true",
+            "outcome": {
+              "error": false,
+              "headPreserved": true
+            }
+          },
+          {
+            "case": "present=true,tracked=true,ahead=false",
+            "outcome": {
+              "error": false,
+              "headPreserved": true
+            }
+          },
+          {
+            "case": "present=true,tracked=false,ahead=true",
+            "outcome": {
+              "error": false,
+              "headPreserved": true
+            }
+          },
+          {
+            "case": "present=true,tracked=false,ahead=false",
+            "outcome": {
+              "error": false,
+              "headPreserved": true
+            }
+          },
+          {
+            "case": "present=false,tracked=true,ahead=true",
+            "outcome": {
+              "error": false,
+              "headPreserved": true
+            }
+          },
+          {
+            "case": "present=false,tracked=true,ahead=false",
+            "outcome": {
+              "error": false,
+              "headPreserved": true
+            }
+          },
+          {
+            "case": "present=false,tracked=false,ahead=true",
+            "outcome": {
+              "error": false,
+              "headPreserved": true
+            }
+          },
+          {
+            "case": "present=false,tracked=false,ahead=false",
+            "outcome": {
+              "error": false,
+              "headPreserved": true
+            }
+          }
+        ]
+      },
+      {
+        "id": "r3-cheap-requirements",
+        "observations": [
+          {
+            "case": "present=true,tracked=true,ahead=true",
+            "outcome": {
+              "error": false,
+              "headPreserved": true
+            }
+          },
+          {
+            "case": "present=true,tracked=true,ahead=false",
+            "outcome": {
+              "error": false,
+              "headPreserved": true
+            }
+          },
+          {
+            "case": "present=true,tracked=false,ahead=true",
+            "outcome": {
+              "error": false,
+              "headPreserved": true
+            }
+          },
+          {
+            "case": "present=true,tracked=false,ahead=false",
+            "outcome": {
+              "error": false,
+              "headPreserved": true
+            }
+          },
+          {
+            "case": "present=false,tracked=true,ahead=true",
+            "outcome": {
+              "error": false,
+              "headPreserved": true
+            }
+          },
+          {
+            "case": "present=false,tracked=true,ahead=false",
+            "outcome": {
+              "error": false,
+              "headPreserved": true
+            }
+          },
+          {
+            "case": "present=false,tracked=false,ahead=true",
+            "outcome": {
+              "error": false,
+              "headPreserved": true
+            }
+          },
+          {
+            "case": "present=false,tracked=false,ahead=false",
+            "outcome": {
+              "error": false,
+              "headPreserved": true
+            }
+          }
+        ]
+      },
+      {
+        "id": "r3-cheap-control-flow",
+        "observations": [
+          {
+            "case": "present=true,tracked=true,ahead=true",
+            "outcome": {
+              "error": false,
+              "headPreserved": true
+            }
+          },
+          {
+            "case": "present=true,tracked=true,ahead=false",
+            "outcome": {
+              "error": false,
+              "headPreserved": true
+            }
+          },
+          {
+            "case": "present=true,tracked=false,ahead=true",
+            "outcome": {
+              "error": false,
+              "headPreserved": true
+            }
+          },
+          {
+            "case": "present=true,tracked=false,ahead=false",
+            "outcome": {
+              "error": false,
+              "headPreserved": true
+            }
+          },
+          {
+            "case": "present=false,tracked=true,ahead=true",
+            "outcome": {
+              "error": false,
+              "headPreserved": true
+            }
+          },
+          {
+            "case": "present=false,tracked=true,ahead=false",
+            "outcome": {
+              "error": false,
+              "headPreserved": true
+            }
+          },
+          {
+            "case": "present=false,tracked=false,ahead=true",
+            "outcome": {
+              "error": false,
+              "headPreserved": true
+            }
+          },
+          {
+            "case": "present=false,tracked=false,ahead=false",
+            "outcome": {
+              "error": false,
+              "headPreserved": true
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "result": {
+    "caseCount": 8,
+    "preservationCases": [
+      "present=true,tracked=true,ahead=true",
+      "present=true,tracked=true,ahead=false",
+      "present=true,tracked=false,ahead=true",
+      "present=true,tracked=false,ahead=false",
+      "present=false,tracked=true,ahead=true",
+      "present=false,tracked=true,ahead=false"
+    ],
+    "disagreements": [
+      {
+        "case": "present=false,tracked=false,ahead=true",
+        "original": {
+          "error": true,
+          "headPreserved": true
+        },
+        "reference": {
+          "error": false,
+          "headPreserved": true
+        }
+      },
+      {
+        "case": "present=false,tracked=false,ahead=false",
+        "original": {
+          "error": true,
+          "headPreserved": true
+        },
+        "reference": {
+          "error": false,
+          "headPreserved": true
+        }
+      }
+    ],
+    "candidates": [
+      {
+        "id": "r1-cheap-requirements",
+        "preservesConsensus": false,
+        "mismatches": [
+          {
+            "case": "present=false,tracked=true,ahead=true",
+            "expected": {
+              "error": true,
+              "headPreserved": true
+            },
+            "actual": {
+              "error": false,
+              "headPreserved": true
+            }
+          },
+          {
+            "case": "present=false,tracked=true,ahead=false",
+            "expected": {
+              "error": true,
+              "headPreserved": true
+            },
+            "actual": {
+              "error": false,
+              "headPreserved": true
+            }
+          }
+        ]
+      },
+      {
+        "id": "r2-cheap-control-flow",
+        "preservesConsensus": false,
+        "mismatches": [
+          {
+            "case": "present=false,tracked=true,ahead=true",
+            "expected": {
+              "error": true,
+              "headPreserved": true
+            },
+            "actual": {
+              "error": false,
+              "headPreserved": true
+            }
+          },
+          {
+            "case": "present=false,tracked=true,ahead=false",
+            "expected": {
+              "error": true,
+              "headPreserved": true
+            },
+            "actual": {
+              "error": false,
+              "headPreserved": true
+            }
+          }
+        ]
+      },
+      {
+        "id": "r1-cheap-control-flow",
+        "preservesConsensus": false,
+        "mismatches": [
+          {
+            "case": "present=false,tracked=true,ahead=true",
+            "expected": {
+              "error": true,
+              "headPreserved": true
+            },
+            "actual": {
+              "error": false,
+              "headPreserved": true
+            }
+          },
+          {
+            "case": "present=false,tracked=true,ahead=false",
+            "expected": {
+              "error": true,
+              "headPreserved": true
+            },
+            "actual": {
+              "error": false,
+              "headPreserved": true
+            }
+          }
+        ]
+      },
+      {
+        "id": "r1-strong-requirements",
+        "preservesConsensus": false,
+        "mismatches": [
+          {
+            "case": "present=false,tracked=true,ahead=true",
+            "expected": {
+              "error": true,
+              "headPreserved": true
+            },
+            "actual": {
+              "error": false,
+              "headPreserved": true
+            }
+          },
+          {
+            "case": "present=false,tracked=true,ahead=false",
+            "expected": {
+              "error": true,
+              "headPreserved": true
+            },
+            "actual": {
+              "error": false,
+              "headPreserved": true
+            }
+          }
+        ]
+      },
+      {
+        "id": "r1-strong-control-flow",
+        "preservesConsensus": false,
+        "mismatches": [
+          {
+            "case": "present=false,tracked=true,ahead=true",
+            "expected": {
+              "error": true,
+              "headPreserved": true
+            },
+            "actual": {
+              "error": false,
+              "headPreserved": true
+            }
+          },
+          {
+            "case": "present=false,tracked=true,ahead=false",
+            "expected": {
+              "error": true,
+              "headPreserved": true
+            },
+            "actual": {
+              "error": false,
+              "headPreserved": true
+            }
+          }
+        ]
+      },
+      {
+        "id": "r2-strong-requirements",
+        "preservesConsensus": false,
+        "mismatches": [
+          {
+            "case": "present=false,tracked=true,ahead=true",
+            "expected": {
+              "error": true,
+              "headPreserved": true
+            },
+            "actual": {
+              "error": false,
+              "headPreserved": true
+            }
+          },
+          {
+            "case": "present=false,tracked=true,ahead=false",
+            "expected": {
+              "error": true,
+              "headPreserved": true
+            },
+            "actual": {
+              "error": false,
+              "headPreserved": true
+            }
+          }
+        ]
+      },
+      {
+        "id": "r2-strong-control-flow",
+        "preservesConsensus": false,
+        "mismatches": [
+          {
+            "case": "present=false,tracked=true,ahead=true",
+            "expected": {
+              "error": true,
+              "headPreserved": true
+            },
+            "actual": {
+              "error": false,
+              "headPreserved": true
+            }
+          },
+          {
+            "case": "present=false,tracked=true,ahead=false",
+            "expected": {
+              "error": true,
+              "headPreserved": true
+            },
+            "actual": {
+              "error": false,
+              "headPreserved": true
+            }
+          }
+        ]
+      },
+      {
+        "id": "r2-cheap-requirements",
+        "preservesConsensus": false,
+        "mismatches": [
+          {
+            "case": "present=false,tracked=true,ahead=true",
+            "expected": {
+              "error": true,
+              "headPreserved": true
+            },
+            "actual": {
+              "error": false,
+              "headPreserved": true
+            }
+          },
+          {
+            "case": "present=false,tracked=true,ahead=false",
+            "expected": {
+              "error": true,
+              "headPreserved": true
+            },
+            "actual": {
+              "error": false,
+              "headPreserved": true
+            }
+          }
+        ]
+      },
+      {
+        "id": "r3-strong-requirements",
+        "preservesConsensus": false,
+        "mismatches": [
+          {
+            "case": "present=false,tracked=true,ahead=true",
+            "expected": {
+              "error": true,
+              "headPreserved": true
+            },
+            "actual": {
+              "error": false,
+              "headPreserved": true
+            }
+          },
+          {
+            "case": "present=false,tracked=true,ahead=false",
+            "expected": {
+              "error": true,
+              "headPreserved": true
+            },
+            "actual": {
+              "error": false,
+              "headPreserved": true
+            }
+          }
+        ]
+      },
+      {
+        "id": "r3-strong-control-flow",
+        "preservesConsensus": false,
+        "mismatches": [
+          {
+            "case": "present=false,tracked=true,ahead=true",
+            "expected": {
+              "error": true,
+              "headPreserved": true
+            },
+            "actual": {
+              "error": false,
+              "headPreserved": true
+            }
+          },
+          {
+            "case": "present=false,tracked=true,ahead=false",
+            "expected": {
+              "error": true,
+              "headPreserved": true
+            },
+            "actual": {
+              "error": false,
+              "headPreserved": true
+            }
+          }
+        ]
+      },
+      {
+        "id": "r3-cheap-requirements",
+        "preservesConsensus": false,
+        "mismatches": [
+          {
+            "case": "present=false,tracked=true,ahead=true",
+            "expected": {
+              "error": true,
+              "headPreserved": true
+            },
+            "actual": {
+              "error": false,
+              "headPreserved": true
+            }
+          },
+          {
+            "case": "present=false,tracked=true,ahead=false",
+            "expected": {
+              "error": true,
+              "headPreserved": true
+            },
+            "actual": {
+              "error": false,
+              "headPreserved": true
+            }
+          }
+        ]
+      },
+      {
+        "id": "r3-cheap-control-flow",
+        "preservesConsensus": false,
+        "mismatches": [
+          {
+            "case": "present=false,tracked=true,ahead=true",
+            "expected": {
+              "error": true,
+              "headPreserved": true
+            },
+            "actual": {
+              "error": false,
+              "headPreserved": true
+            }
+          },
+          {
+            "case": "present=false,tracked=true,ahead=false",
+            "expected": {
+              "error": true,
+              "headPreserved": true
+            },
+            "actual": {
+              "error": false,
+              "headPreserved": true
+            }
+          }
+        ]
+      }
+    ],
+    "rejectedCandidates": 12,
+    "qualifiedProductionGain": false
+  }
+}
