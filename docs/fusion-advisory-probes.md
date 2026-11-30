@@ -63,6 +63,38 @@ charges were $0.009554; adding $0.006798 for generators preserves the original
 $0.016352 trial charge. There were no new model calls or charges. Replay wall
 time measures local control flow and must not be reported as inference latency.
 
+## Fresh advisory-rule validation
+
+A subsequent frozen comparison used a fresh [Crawlkit log-output repair](https://github.com/openclaw/crawlkit/commit/0cf5f8466495a43869378e1f59785985da3cd547).
+It preserved all 22 original package tests and the author's output-failure
+assertions. Public execution used a writer failing immediately; held-out
+execution used a writer failing after eight bytes. Again, the assertion body
+was visible. The original passed its old suite and failed both new cases;
+the reference passed all cases. No platform exclusions or skips were needed.
+
+Three rotated trials used the same worker models and generator count. The
+revised acceptance rule let probe failures escalate cheap drafts but could
+not veto a strong candidate passing the public runtime. The research harness
+implemented this rule; this was not execution through the public controller.
+
+| Arm | Full successes | Actual cost | Normalized cost | Total workflow time |
+| --- | ---: | ---: | ---: | ---: |
+| Cheap-only | 3/3 | $0.002757 | $0.005278 | 16.65 s |
+| Strong-only | 3/3 | $0.024459 | $0.051294 | 18.20 s |
+| Fusion | 3/3 | $0.016926 | $0.082296 | 215.54 s |
+
+All 24 new calls cost **$0.044142**. Each accepted strong fallback failed at
+least one generated probe but passed the full author suite. The advisory rule
+therefore preserved three correct fallbacks that the recorded hard-veto rule
+would have rejected. This counterfactual uses the saved outputs; it is not a
+separate randomized comparison of policies.
+
+The development gain gate still failed. Cheap-only tied quality at lower cost,
+and Fusion was about 12 times slower than strong-only with higher normalized
+cost. This validates fallback protection on a fresh task, not the economics of
+generating three verifiers for every repair. Native Swarm ledger replay also
+reconciled all 24 calls with no uncertain or reserved balance.
+
 ## Limits and disposition
 
 The [machine-readable summary](fusion-advisory-probes.json) includes all call
