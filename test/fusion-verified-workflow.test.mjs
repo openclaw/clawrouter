@@ -439,3 +439,44 @@ test('total attempt cap is cascade-only and cannot exceed the configured attempt
     /invalid_verified_workflow/);
   }
 });
+
+test('advisory draft failures request escalation without vetoing a verified strong fallback', async () => {
+  const advisory = { ...good, advisoryPassed: false, feedback: 'generated probe disagreement' };
+  const f = fixture({ draft: advisory, 'strong-fallback': advisory });
+  const result = await runVerifiedWorkflow({ ...f, strategy: 'cascade', fallbackMode: 'repair' });
+  assert.equal(result.passed, true);
+  assert.equal(result.costMicros, 14);
+  assert.deepEqual(f.requests.map(r => r.stage), ['draft', 'strong-fallback']);
+  assert.deepEqual(f.requests[1].feedback, advisory);
+  assert.deepEqual(f.receipts.map(r => r.advisoryPassed), [false, false]);
+});
+test('advisory approval never bypasses compiler or runtime failures', async () => {
+  for (const failed of [typeError, runtimeError]) {
+    const f = fixture({ draft: { ...good, advisoryPassed: false }, 'strong-fallback': { ...failed, advisoryPassed: true } });
+    const result = await runVerifiedWorkflow({ ...f, strategy: 'cascade' });
+    assert.equal(result.passed, false);
+    assert.equal(f.requests.length, 2);
+  }
+});
+test('an advisory rejection at the call cap does not accept the cheap draft', async () => {
+  for (const maxAttempts of [1, 2]) {
+    const f = fixture({ draft: { ...good, advisoryPassed: false }, 'draft-repair': { ...good, advisoryPassed: false } });
+    const result = await runVerifiedWorkflow({ ...f, strategy: 'cascade', draftAttempts: 2, maxAttempts });
+    assert.equal(result.passed, false);
+    assert.equal(f.requests.length, maxAttempts);
+    assert.equal(result.costMicros, 7 * maxAttempts);
+  }
+});
+test('a repaired advisory pass can still accept the cheap draft', async () => {
+  const f = fixture({ draft: { ...good, advisoryPassed: false }, 'draft-repair': { ...good, advisoryPassed: true } });
+  const result = await runVerifiedWorkflow({ ...f, strategy: 'cascade', draftAttempts: 2 });
+  assert.equal(result.passed, true);
+  assert.deepEqual(f.requests.map(r => r.stage), ['draft', 'draft-repair']);
+});
+test('malformed advisory receipts stop rather than authorizing another call', async () => {
+  for (const advisoryPassed of [null, 'false', 0, {}]) {
+    const f = fixture({ draft: { ...good, advisoryPassed } });
+    await assert.rejects(runVerifiedWorkflow({ ...f, strategy: 'cascade' }), /invalid_verification_receipt/);
+    assert.equal(f.requests.length, 1);
+  }
+});

@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Let advisory verification request cascade escalation while preserving mandatory compiler and runtime checks for the strong fallback.
+
 - Accept literal slash-containing Go subtest labels in Fusion failure feedback while preserving exact public test identity checks.
 
 - Record independent requirement-probe experiments, including failed generators, a recovered unused-import failure, and limits on the observed verifier gain.
