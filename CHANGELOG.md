@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Record a requirements-first fusion comparison and distinguish missing initial artifacts from incorrectly implemented mentor findings.
+
 - Record a matched-workflow comparison where fusion saves cost but loses one success to a strong-only review workflow.
 
 - Record fresh mentor-recovery confirmation with a quality gain, one recovered rejected edit, and failed cost and latency gates.
