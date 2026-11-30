@@ -1,5 +1,10 @@
 # Low-cost Fusion research and screening
 
+The [fresh Go smoke test](fusion-fresh-go-smoke.md) passed one new historical
+task in all three policies. The cascade cost 46.07% less than strong-only, but
+fixed cheap repair cost 83.21% less and ran 42.80% faster than the cascade.
+This single draw does not justify more complex routing or production promotion.
+
 The [paired feedback study](fusion-feedback-pair-study.md) recovered one saved
 repair in both repeats: compact feedback passed 22/26 versus 20/26, with no
 paired regressions or false accepts. It cost 19.33% more and took 3.81% longer.
