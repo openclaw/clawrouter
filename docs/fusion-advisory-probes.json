@@ -545,8 +545,6 @@
     "status": "validated",
     "scope": "Local native BudgetLedger replay of 26 already audited provider calls. Not live scheduling, worker authentication, promotion, or full Swarm execution.",
     "calls": 26,
-    "consumedMicros": 338622659,
-    "remainingMicros": 61377341,
     "reservedMicros": 0,
     "uncertainMicros": 0
   }
