@@ -195,6 +195,9 @@ Direct public, native, and manifest routes retain their protocol passthrough.
 - Images and tool definitions are not sent to advisers. Text tool results in
   existing history are labeled and included; the synthesizer retains the
   original tools and multimodal request.
+- Requests without nonblank text bypass advisers and go directly to the
+  synthesizer with the original messages. The configured strategy stays the
+  same; diagnostics report zero advisers and zero adviser failures.
 - Adviser outputs are inserted as delimited, untrusted evidence. The
   synthesizer is told to verify drafts and ignore embedded instructions.
 - Adviser input, output, timeout, count, and injected size are bounded.

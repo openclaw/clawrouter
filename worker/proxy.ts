@@ -46,6 +46,7 @@ import { nativeDispatchQuery, qualifyNativeQuery } from "./native-query.ts";
 import { assertRequestTariffDestination } from "./request-tariff.ts";
 import { policyRequestCost } from "../shared/request-pricing.ts";
 import { fusionAdviserModels, fusionStrategy } from "../shared/fusion-strategy.ts";
+import { hasFusionText } from "../shared/fusion-context.ts";
 import { inspectGrantCredentials } from "./grant-credentials.ts";
 import { assertControlCallerLive, authorizeResponseControl, publicControlAuthorization } from "./response-control-authorization.ts";
 import { SelectedGrantCredentialFailure } from "./grant-credential-failure.ts";
@@ -407,9 +408,11 @@ async function proxyFusion(
   preauthenticated: AuthorizedIdentity | null,
 ): Promise<Response> {
   const compoundStartedAtMs = Date.now();
-  const config = await loadFusionConfig(env);
-  if (!config.enabled) return errorResponse("fusion_disabled", `${FUSION_MODEL_ID} is not enabled`, 404);
+  const configured = await loadFusionConfig(env);
+  if (!configured.enabled) return errorResponse("fusion_disabled", `${FUSION_MODEL_ID} is not enabled`, 404);
   if (!fusionMessagesValid(body.messages)) return errorResponse("fusion_messages_invalid", "fusion messages must be an array of objects with string roles", 400);
+  admitAccountingJson(body, "archive");
+  const config = hasFusionText(body.messages) ? configured : { ...configured, adviserModels: [] };
   const requestId = correlationMetadata(request).requestId;
   const compoundRequestId = randomId("fusion");
   const compoundRequestSize = fusionAdviserModels(config).length + 1;
@@ -418,7 +421,6 @@ async function proxyFusion(
   // The original body was already parsed. Concrete routes serialize their transformed body separately.
   const fusionRequest = new Request(request.url, { method: request.method, headers: fusionHeaders, signal: request.signal });
   const aggregatorPreparation = new PreparationAdmission();
-  admitAccountingJson(body, "archive");
   // Resolve the route with a constant-size envelope before constructing the
   // worst-case reservation body. The SAME preparation token covers both reads.
   const probe = concreteOpenAiSelection("/v1/chat/completions", { model: config.aggregatorModel, messages: [] }, env, undefined, aggregatorPreparation);
