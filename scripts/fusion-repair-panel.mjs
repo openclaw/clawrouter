@@ -60,16 +60,18 @@ export function repairPanelSchedule(tasks) {
 }
 
 // The callbacks own provider/native execution. Full grading cannot influence selection.
-export async function runRepairPanel(tasks, { generate, measure, save, warm, now = () => performance.now() }) {
+export async function runRepairPanel(tasks, { generate, measure, save, warm, matchedRepair = false, now = () => performance.now() }) {
+  assert.equal(typeof matchedRepair, 'boolean', 'invalid_matched_repair');
   const schedule = repairPanelSchedule(tasks), selected = [];
   for (const [i, task] of tasks.entries()) {
     await warm(task, i);
     const { modes, sourceOccurrence } = schedule[i];
     for (const mode of modes) {
       const started = now(), calls = [];
-      async function leg(role, suffix) {
+      async function leg(role, suffix, previous) {
         const id = `task-${i + 1}/${mode}/${suffix}`;
-        const generated = await generate(i, role, id);
+        const generated = previous === undefined ? await generate(i, role, id)
+          : await generate(i, role, id, structuredClone(previous));
         assert.equal(generated.record.id, id);
         for (const key of ['costMicros', 'normalizedMicros']) assert.ok(Number.isSafeInteger(generated.record[key]) && generated.record[key] >= 0);
         assert.ok(generated.files === null || Array.isArray(generated.files), 'invalid_candidate_files');
@@ -81,8 +83,11 @@ export async function runRepairPanel(tasks, { generate, measure, save, warm, now
         return value;
       }
       let chosen = await leg(mode === 'strong' ? 'strong' : 'cheap', 'first');
-      if (mode === 'fusion' && (chosen.public === null || !passed(chosen.public))) chosen = await leg('strong', 'fallback');
+      if ((mode === 'fusion' || matchedRepair && mode === 'strong') && (chosen.public === null || !passed(chosen.public))) {
+        chosen = await leg('strong', mode === 'strong' ? 'repair' : 'fallback', matchedRepair ? chosen : undefined);
+      }
       const row = { id: task.id, taskIndex: i, mode, modeOrder: [...modes], sourceOccurrence, files: chosen.files, public: chosen.public,
+        ...(matchedRepair ? { matchedRepair: true } : {}),
         calls: calls.map(call => call.id), costMicros: calls.reduce((n, call) => n + call.costMicros, 0),
         normalizedMicros: calls.reduce((n, call) => n + call.normalizedMicros, 0), workflowMs: now() - started };
       await save(`selection-${i + 1}-${mode}`, row); selected.push(row);

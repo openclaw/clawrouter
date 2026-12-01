@@ -138,3 +138,59 @@ test('the entire source schedule is validated before any callback runs', async (
     assert.equal(calls, 0);
   }
 });
+
+test('matched repair gives both adaptive arms one own-public-feedback retry', async () => {
+  const saved = new Map(), calls = [];
+  const result = await runRepairPanel([{ id: 'a' }], {
+    matchedRepair: true, warm: async () => {}, now: () => 0,
+    save: async (name, value) => { saved.set(name, value); },
+    generate: async (...args) => {
+      const [, role, id, previous] = args;
+      calls.push({ role, id, arity: args.length, previous: structuredClone(previous) });
+      if (previous) { assert.equal(previous.public.passed, false); previous.public.passed = true; }
+      return { files: [{ path: 'a', content: previous ? 'fixed' : 'bad' }],
+        record: { id, costMicros: 1, normalizedMicros: 2 } };
+    },
+    measure: async (_task, files, full) => {
+      if (full) assert.equal([...saved.keys()].filter(name => name.startsWith('selection-')).length, 3);
+      return { valid: true, passed: files[0].content === 'fixed' };
+    },
+  });
+  assert.equal(calls.length, 5);
+  const repairs = calls.filter(call => call.previous);
+  assert.deepEqual(repairs.map(call => call.id), ['task-1/strong/repair', 'task-1/fusion/fallback']);
+  for (const call of repairs) {
+    assert.equal(call.role, 'strong'); assert.equal(call.arity, 4);
+    assert.equal(call.previous.call, call.id.replace(/\/(repair|fallback)$/, '/first'));
+  }
+  assert.ok(calls.filter(call => !call.previous).every(call => call.arity === 3));
+  assert.equal(saved.get('leg-1-strong-first').public.passed, false, 'callback cannot mutate the saved receipt');
+  assert.equal(saved.get('leg-1-fusion-first').public.passed, false);
+  assert.deepEqual(result.rows.map(row => row.calls.length), [1, 2, 2]);
+  assert.ok(result.rows.every(row => row.matchedRepair));
+  assert.equal(result.summary.strong.costMicros, 2); assert.equal(result.summary.fusion.costMicros, 2);
+});
+
+test('matched repair stops on public success and repairs missing artifacts only once', async () => {
+  for (const missing of [false, true]) {
+    const calls = [];
+    const result = await runRepairPanel([{ id: 'a' }], {
+      matchedRepair: true, warm: async () => {}, now: () => 0, save: async () => {},
+      generate: async (_i, role, id, previous) => {
+        calls.push(id);
+        return { files: missing && !previous ? null : [], record: { id, costMicros: 1, normalizedMicros: 1 } };
+      },
+      measure: async () => ({ valid: true, passed: true }),
+    });
+    assert.equal(calls.length, missing ? 5 : 3);
+    assert.deepEqual(result.rows.map(row => row.fullPassed), missing ? [false, true, true] : [true, true, true]);
+  }
+});
+
+test('matched repair settings are validated before callbacks', async () => {
+  let calls = 0;
+  await assert.rejects(runRepairPanel([{ id: 'a' }], {
+    matchedRepair: 'true', warm: async () => { calls++; }, generate: async () => { calls++; },
+  }), /invalid_matched_repair/);
+  assert.equal(calls, 0);
+});
