@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Add an offline optimistic cost bound to reject Fusion policy experiments that cannot preserve baseline successes and meet both cost targets on existing paired observations.
+
 - Document the file-count Fusion cost-gate miss and two unsuccessful component follow-ups with scrubbed per-task measurements.
 
 - Record small-model reasoning-effort and matched Fusion measurements, including lower cost and the failed workflow latency gate.
