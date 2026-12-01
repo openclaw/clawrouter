@@ -1,6 +1,17 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { boundedFusionText } from "../../shared/fusion-context.ts";
+import { boundedFusionText, hasFusionText } from "../../shared/fusion-context.ts";
+
+test("adviser context needs nonblank text rather than media or tools alone", () => {
+  for (const messages of [[], [{ content: null }], [{ content: " \n\t" }], [{ content: [null, 1,
+    { type: "image_url", image_url: { url: "https://images.example/fixture.png" } },
+    { type: "text", text: " " }, { type: "text", text: 1 },
+  ] }]]) assert.equal(hasFusionText(messages), false);
+  for (const messages of [[{ content: "solve" }], [{ content: [{ type: "text", text: "describe this" }] }],
+    [{ role: "tool", content: "tool result" }], [{ role: "system", content: "instructions" }, { content: null }]]) {
+    assert.equal(hasFusionText(messages), true);
+  }
+});
 
 test("oversized adviser messages keep task instructions and the source tail", () => {
   const content = "TASK: preserve the public API.\n" + "x".repeat(3000) + "\nEND OF SOURCE";

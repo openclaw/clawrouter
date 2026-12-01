@@ -20,6 +20,8 @@
 
 - Preserve intermediate public receipts and defer full grading in independent fusion repair-policy comparisons.
 
+- Skip text-only Fusion advisers for requests without nonblank text, preserving the original synthesizer request and one-call accounting.
+
 - Compare offline fusion fallback policies against independent tiny-only and strong-only controls, including failed drafts and routing costs.
 
 - Account for semantic review-judge attempts and retries in offline routing replay, rejecting cost savings that lose successful reviewed outcomes.

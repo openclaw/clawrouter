@@ -1,5 +1,13 @@
 const OMISSION = "\n[... middle of message omitted ...]\n";
 
+/** Advisers receive only text, so a media-only conversation gives them no task. */
+export function hasFusionText(messages: ReadonlyArray<{ content?: unknown }>): boolean {
+  return messages.some(({ content }) => typeof content === "string"
+    ? /\S/.test(content)
+    : Array.isArray(content) && content.some(part => part && typeof part === "object"
+      && typeof part.text === "string" && /\S/.test(part.text)));
+}
+
 /** Keep task instructions and recent source within the same UTF-16 budget. */
 export function boundedFusionText(content: string, maxChars: number): string {
   if (content.length <= maxChars) return content;

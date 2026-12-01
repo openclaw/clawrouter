@@ -55,6 +55,33 @@ test("single Fusion dispatches only the final model with one-call accounting", a
   assert.equal(f.events[0].compound_request_stage, "fusion_synthesizer");
 });
 
+test("Fusion skips text advisers when the conversation has no nonblank text", async (t) => {
+  const f = await fixture("openai/gpt-4.1-mini", ["local/fixture"]);
+  const sent = [];
+  t.mock.method(globalThis, "fetch", async (_url, init) => {
+    sent.push(JSON.parse(init.body));
+    return Response.json({ choices: [{ finish_reason: "stop", message: { content: "fixture answer" } }],
+      usage: { prompt_tokens: 1, completion_tokens: 1 } });
+  });
+  for (const messages of [[], [{ role: "user", content: " \n\t" }], [{ role: "user", content: [
+    { type: "text", text: " " }, { type: "image_url", image_url: { url: "https://images.example/fixture.png" } },
+  ] }]]) {
+    const before = sent.length;
+    const response = await f.call({ messages });
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get("x-clawrouter-fusion"), "aggregator-only");
+    assert.equal(response.headers.get("x-clawrouter-fusion-strategy"), "ensemble");
+    assert.equal(response.headers.get("x-clawrouter-fusion-adviser-count"), "0");
+    assert.equal(response.headers.get("x-clawrouter-fusion-failed-count"), "0");
+    await response.text(); await f.drain();
+    assert.equal(sent.length, before + 1);
+    assert.deepEqual(sent.at(-1).messages, messages);
+  }
+  assert.equal(f.events.length, 3);
+  assert.ok(f.events.every(event => event.compound_request_size === 1
+    && event.compound_request_stage === "fusion_synthesizer"));
+});
+
 test("Fusion rejects a nonstandard access program before reserving or dispatching", async (t) => {
   const f = await fixture("openai/gpt-4.1-mini", ["local/fixture"]);
   const upstream = t.mock.method(globalThis, "fetch", async () => { throw new Error("must not dispatch"); });
