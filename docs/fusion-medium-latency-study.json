@@ -1,0 +1,419 @@
+{
+  "schema": "fusion-medium-latency-study.v1",
+  "exposure": "exploratory; five previously exposed repair sources",
+  "productionQualified": false,
+  "runs": {
+    "reasoning-effort-v224": {
+      "protocolSha256": "9e9336d5bc3c2d8fcfb1a620ee7d074037e618867e6f0423160d01152b59b8bc",
+      "resultSha256": "1f2c702485701414d0beeb47ca630ca52ac4f95937285f4ecd2953f9ec7ac694",
+      "summary": {
+        "low": {
+          "passes": 2,
+          "costMicros": 12775,
+          "normalizedMicros": 10669,
+          "callLatencyMs": 34287.28883400001
+        },
+        "high": {
+          "passes": 3,
+          "costMicros": 19158,
+          "normalizedMicros": 17054,
+          "callLatencyMs": 119793.05633300002
+        }
+      },
+      "newCostMicros": 31933,
+      "productionQualified": false,
+      "rows": [
+        {
+          "id": "task-1/low",
+          "sourceId": "openclaw/imsgcrawl@1bde235fbae6262f64a36631d3109cb8022063c5",
+          "effort": "low",
+          "fullPassed": false,
+          "costMicros": 1221,
+          "normalizedMicros": 1074,
+          "callLatencyMs": 7367.928750000001
+        },
+        {
+          "id": "task-1/high",
+          "sourceId": "openclaw/imsgcrawl@1bde235fbae6262f64a36631d3109cb8022063c5",
+          "effort": "high",
+          "fullPassed": true,
+          "costMicros": 1993,
+          "normalizedMicros": 1846,
+          "callLatencyMs": 17375.877125
+        },
+        {
+          "id": "task-2/high",
+          "sourceId": "openclaw/photoscrawl@68e4aaaebf4b117906d09272a093ecdf29f91b4b",
+          "effort": "high",
+          "fullPassed": false,
+          "costMicros": 4533,
+          "normalizedMicros": 4145,
+          "callLatencyMs": 39758.455416
+        },
+        {
+          "id": "task-2/low",
+          "sourceId": "openclaw/photoscrawl@68e4aaaebf4b117906d09272a093ecdf29f91b4b",
+          "effort": "low",
+          "fullPassed": false,
+          "costMicros": 2510,
+          "normalizedMicros": 2122,
+          "callLatencyMs": 9548.65525000001
+        },
+        {
+          "id": "task-3/low",
+          "sourceId": "openclaw/imsgcrawl@c6e8c2b371bffb0fc0b0a1667f960b988c225447",
+          "effort": "low",
+          "fullPassed": false,
+          "costMicros": 1509,
+          "normalizedMicros": 1336,
+          "callLatencyMs": 8043.093416999996
+        },
+        {
+          "id": "task-3/high",
+          "sourceId": "openclaw/imsgcrawl@c6e8c2b371bffb0fc0b0a1667f960b988c225447",
+          "effort": "high",
+          "fullPassed": false,
+          "costMicros": 4404,
+          "normalizedMicros": 4232,
+          "callLatencyMs": 42734.52504200001
+        },
+        {
+          "id": "task-4/high",
+          "sourceId": "tidwall/gjson@f4220de6b5bd8e60fb9e96caa1153877c64d0299",
+          "effort": "high",
+          "fullPassed": true,
+          "costMicros": 6359,
+          "normalizedMicros": 5200,
+          "callLatencyMs": 9404.457374999998
+        },
+        {
+          "id": "task-4/low",
+          "sourceId": "tidwall/gjson@f4220de6b5bd8e60fb9e96caa1153877c64d0299",
+          "effort": "low",
+          "fullPassed": true,
+          "costMicros": 6036,
+          "normalizedMicros": 4877,
+          "callLatencyMs": 4151.8293330000015
+        },
+        {
+          "id": "task-5/low",
+          "sourceId": "bmatcuk/doublestar@dbb13b8500008bbb356ea1b5c797cfff9976ff41",
+          "effort": "low",
+          "fullPassed": true,
+          "costMicros": 1499,
+          "normalizedMicros": 1260,
+          "callLatencyMs": 5175.782084000006
+        },
+        {
+          "id": "task-5/high",
+          "sourceId": "bmatcuk/doublestar@dbb13b8500008bbb356ea1b5c797cfff9976ff41",
+          "effort": "high",
+          "fullPassed": true,
+          "costMicros": 1869,
+          "normalizedMicros": 1631,
+          "callLatencyMs": 10519.741375000012
+        }
+      ]
+    },
+    "medium-effort-v225": {
+      "protocolSha256": "5f634e0cd882a810d4a21078f0ab6ddc67bd10fb470f3b24a1cc49130302af6b",
+      "resultSha256": "06e994934f46f67e57e09131bd55faf427b82c7ded57d783a9521fc173fd899e",
+      "summary": {
+        "medium": {
+          "passes": 3,
+          "costMicros": 14966,
+          "normalizedMicros": 12862,
+          "callLatencyMs": 62669.49079100001
+        }
+      },
+      "newCostMicros": 14966,
+      "productionQualified": false,
+      "rows": [
+        {
+          "id": "task-1/medium",
+          "sourceId": "openclaw/imsgcrawl@1bde235fbae6262f64a36631d3109cb8022063c5",
+          "effort": "medium",
+          "fullPassed": true,
+          "costMicros": 1796,
+          "normalizedMicros": 1649,
+          "callLatencyMs": 15055.553583
+        },
+        {
+          "id": "task-2/medium",
+          "sourceId": "openclaw/photoscrawl@68e4aaaebf4b117906d09272a093ecdf29f91b4b",
+          "effort": "medium",
+          "fullPassed": false,
+          "costMicros": 3128,
+          "normalizedMicros": 2740,
+          "callLatencyMs": 17658.263083
+        },
+        {
+          "id": "task-3/medium",
+          "sourceId": "openclaw/imsgcrawl@c6e8c2b371bffb0fc0b0a1667f960b988c225447",
+          "effort": "medium",
+          "fullPassed": false,
+          "costMicros": 2175,
+          "normalizedMicros": 2003,
+          "callLatencyMs": 16832.165583
+        },
+        {
+          "id": "task-4/medium",
+          "sourceId": "tidwall/gjson@f4220de6b5bd8e60fb9e96caa1153877c64d0299",
+          "effort": "medium",
+          "fullPassed": true,
+          "costMicros": 6084,
+          "normalizedMicros": 4925,
+          "callLatencyMs": 5363.391292
+        },
+        {
+          "id": "task-5/medium",
+          "sourceId": "bmatcuk/doublestar@dbb13b8500008bbb356ea1b5c797cfff9976ff41",
+          "effort": "medium",
+          "fullPassed": true,
+          "costMicros": 1783,
+          "normalizedMicros": 1545,
+          "callLatencyMs": 7760.117250000003
+        }
+      ]
+    },
+    "medium-cascade-v226": {
+      "protocolSha256": "687bbf9a54797b3dd1e410a9c639e3bf6765d1ed324ff696b5be42c1f6ac2b7e",
+      "resultSha256": "1f89afa6c93ffc952a1f720a380a30d2e60f9b63b9031c8f4195061b31e9474d",
+      "summary": {
+        "cheap": {
+          "successes": 3,
+          "costMicros": 5143,
+          "normalizedMicros": 12725,
+          "workflowMs": 100155.40795900006
+        },
+        "strong": {
+          "successes": 5,
+          "costMicros": 125719,
+          "normalizedMicros": 104660,
+          "workflowMs": 104830.21979199997
+        },
+        "fusion": {
+          "successes": 5,
+          "costMicros": 30516,
+          "normalizedMicros": 50856,
+          "workflowMs": 143729.18433499994
+        }
+      },
+      "newCostMicros": 161378,
+      "productionQualified": false,
+      "rows": [
+        {
+          "id": "openclaw/imsgcrawl@1bde235fbae6262f64a36631d3109cb8022063c5/owner-consumer-1",
+          "mode": "cheap",
+          "calls": [
+            "task-1/cheap/first"
+          ],
+          "costMicros": 1267,
+          "normalizedMicros": 1798,
+          "workflowMs": 28698.823999999993,
+          "fullPassed": true
+        },
+        {
+          "id": "openclaw/imsgcrawl@1bde235fbae6262f64a36631d3109cb8022063c5/owner-consumer-1",
+          "mode": "strong",
+          "calls": [
+            "task-1/strong/first"
+          ],
+          "costMicros": 10350,
+          "normalizedMicros": 8874,
+          "workflowMs": 22231.98925,
+          "fullPassed": true
+        },
+        {
+          "id": "openclaw/imsgcrawl@1bde235fbae6262f64a36631d3109cb8022063c5/owner-consumer-1",
+          "mode": "fusion",
+          "calls": [
+            "task-1/fusion/first"
+          ],
+          "costMicros": 1238,
+          "normalizedMicros": 1769,
+          "workflowMs": 27981.625916999983,
+          "fullPassed": true
+        },
+        {
+          "id": "openclaw/photoscrawl@68e4aaaebf4b117906d09272a093ecdf29f91b4b/owner-consumer-1",
+          "mode": "strong",
+          "calls": [
+            "task-2/strong/first"
+          ],
+          "costMicros": 23671,
+          "normalizedMicros": 19793,
+          "workflowMs": 24518.45658300002,
+          "fullPassed": true
+        },
+        {
+          "id": "openclaw/photoscrawl@68e4aaaebf4b117906d09272a093ecdf29f91b4b/owner-consumer-1",
+          "mode": "fusion",
+          "calls": [
+            "task-2/fusion/first",
+            "task-2/fusion/repair"
+          ],
+          "costMicros": 8101,
+          "normalizedMicros": 24001,
+          "workflowMs": 44325.25266699999,
+          "fullPassed": true
+        },
+        {
+          "id": "openclaw/photoscrawl@68e4aaaebf4b117906d09272a093ecdf29f91b4b/owner-consumer-1",
+          "mode": "cheap",
+          "calls": [
+            "task-2/cheap/first"
+          ],
+          "costMicros": 1427,
+          "normalizedMicros": 2823,
+          "workflowMs": 27674.652375000005,
+          "fullPassed": false
+        },
+        {
+          "id": "openclaw/imsgcrawl@c6e8c2b371bffb0fc0b0a1667f960b988c225447/owner-consumer-1",
+          "mode": "fusion",
+          "calls": [
+            "task-3/fusion/first",
+            "task-3/fusion/repair"
+          ],
+          "costMicros": 19681,
+          "normalizedMicros": 18558,
+          "workflowMs": 43414.517458999966,
+          "fullPassed": true
+        },
+        {
+          "id": "openclaw/imsgcrawl@c6e8c2b371bffb0fc0b0a1667f960b988c225447/owner-consumer-1",
+          "mode": "cheap",
+          "calls": [
+            "task-3/cheap/first"
+          ],
+          "costMicros": 1185,
+          "normalizedMicros": 1806,
+          "workflowMs": 17971.55462499999,
+          "fullPassed": false
+        },
+        {
+          "id": "openclaw/imsgcrawl@c6e8c2b371bffb0fc0b0a1667f960b988c225447/owner-consumer-1",
+          "mode": "strong",
+          "calls": [
+            "task-3/strong/first"
+          ],
+          "costMicros": 18831,
+          "normalizedMicros": 17107,
+          "workflowMs": 30451.307416999945,
+          "fullPassed": true
+        },
+        {
+          "id": "tidwall/gjson@f4220de6b5bd8e60fb9e96caa1153877c64d0299/owner-consumer-1",
+          "mode": "cheap",
+          "calls": [
+            "task-4/cheap/first"
+          ],
+          "costMicros": 744,
+          "normalizedMicros": 4920,
+          "workflowMs": 17023.627834000043,
+          "fullPassed": true
+        },
+        {
+          "id": "tidwall/gjson@f4220de6b5bd8e60fb9e96caa1153877c64d0299/owner-consumer-1",
+          "mode": "strong",
+          "calls": [
+            "task-4/strong/first"
+          ],
+          "costMicros": 59475,
+          "normalizedMicros": 47876,
+          "workflowMs": 18711.73462500004,
+          "fullPassed": true
+        },
+        {
+          "id": "tidwall/gjson@f4220de6b5bd8e60fb9e96caa1153877c64d0299/owner-consumer-1",
+          "mode": "fusion",
+          "calls": [
+            "task-4/fusion/first"
+          ],
+          "costMicros": 784,
+          "normalizedMicros": 4959,
+          "workflowMs": 17893.318499999994,
+          "fullPassed": true
+        },
+        {
+          "id": "bmatcuk/doublestar@dbb13b8500008bbb356ea1b5c797cfff9976ff41/owner-consumer-1",
+          "mode": "strong",
+          "calls": [
+            "task-5/strong/first"
+          ],
+          "costMicros": 13392,
+          "normalizedMicros": 11010,
+          "workflowMs": 8916.731916999968,
+          "fullPassed": true
+        },
+        {
+          "id": "bmatcuk/doublestar@dbb13b8500008bbb356ea1b5c797cfff9976ff41/owner-consumer-1",
+          "mode": "fusion",
+          "calls": [
+            "task-5/fusion/first"
+          ],
+          "costMicros": 712,
+          "normalizedMicros": 1569,
+          "workflowMs": 10114.469792000018,
+          "fullPassed": true
+        },
+        {
+          "id": "bmatcuk/doublestar@dbb13b8500008bbb356ea1b5c797cfff9976ff41/owner-consumer-1",
+          "mode": "cheap",
+          "calls": [
+            "task-5/cheap/first"
+          ],
+          "costMicros": 520,
+          "normalizedMicros": 1378,
+          "workflowMs": 8786.749125000031,
+          "fullPassed": true
+        }
+      ],
+      "developmentLead": false
+    }
+  },
+  "sources": [
+    {
+      "id": "openclaw/imsgcrawl@1bde235fbae6262f64a36631d3109cb8022063c5",
+      "url": "https://github.com/openclaw/imsgcrawl/commit/1bde235fbae6262f64a36631d3109cb8022063c5",
+      "editableFileCount": 2
+    },
+    {
+      "id": "openclaw/photoscrawl@68e4aaaebf4b117906d09272a093ecdf29f91b4b",
+      "url": "https://github.com/openclaw/photoscrawl/commit/68e4aaaebf4b117906d09272a093ecdf29f91b4b",
+      "editableFileCount": 1
+    },
+    {
+      "id": "openclaw/imsgcrawl@c6e8c2b371bffb0fc0b0a1667f960b988c225447",
+      "url": "https://github.com/openclaw/imsgcrawl/commit/c6e8c2b371bffb0fc0b0a1667f960b988c225447",
+      "editableFileCount": 2
+    },
+    {
+      "id": "tidwall/gjson@f4220de6b5bd8e60fb9e96caa1153877c64d0299",
+      "url": "https://github.com/tidwall/gjson/commit/f4220de6b5bd8e60fb9e96caa1153877c64d0299",
+      "editableFileCount": 1
+    },
+    {
+      "id": "bmatcuk/doublestar@dbb13b8500008bbb356ea1b5c797cfff9976ff41",
+      "url": "https://github.com/bmatcuk/doublestar/commit/dbb13b8500008bbb356ea1b5c797cfff9976ff41",
+      "editableFileCount": 2
+    }
+  ],
+  "models": {
+    "cheap": {
+      "model": "openai/gpt-6-luna",
+      "efforts": [
+        "low",
+        "medium",
+        "high"
+      ]
+    },
+    "strong": {
+      "model": "openai/gpt-6.1-terra",
+      "effort": "low"
+    },
+    "maxOutputTokens": 8192
+  },
+  "totalNewCostMicros": 208277
+}

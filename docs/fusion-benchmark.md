@@ -1,5 +1,10 @@
 # Live Fusion pilot
 
+The [small-model effort and latency study](fusion-medium-latency-study.md)
+records a five-source development comparison with medium-first Fusion:
+strong-model quality was preserved at lower cost, but workflow latency failed
+the promotion gate. It does not change production routing.
+
 Manually dispatch `Benchmark Fusion` on the reviewed named branch and supply its
 full commit SHA as `expected_sha`. The workflow rejects a different checkout.
 Select `native` for the existing OpenAI and Anthropic repository test keys, or
