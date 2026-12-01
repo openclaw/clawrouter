@@ -193,9 +193,16 @@ export function predictionResponse(prediction: ManagedObservation, provider: Com
   pathParams: Record<string, string>, status: number, wan?: WanManagedOperation | MiniMaxVideoOperation, caller?: AbortSignal): Response {
   const headers = { "cache-control": "no-store", "x-clawrouter-upstream-provider": provider.id, "x-clawrouter-content-retention": "off" };
   if (prediction.observationUnavailable) {
-    // A qualified native cancel/delete ACK stays bodyless. It still supplies
-    // no execution or refund evidence; future polls use the frozen loss marker.
-    if (status === 204 && prediction.observationUnavailable === "canceled_or_deleted") return new Response(null, { status, headers });
+    // A qualified native cancel/delete ACK stays bodyless for 204 or returns its
+    // bounded JSON ACK for protocols whose DELETE responds with HTTP 200. It
+    // still supplies no execution or refund evidence; future polls use the frozen loss marker.
+    if (prediction.observationUnavailable === "canceled_or_deleted") {
+      if (status === 204) return new Response(null, { status, headers });
+      if (status === 200 && create.lifecycle?.protocol === "minimax.h3_video") {
+        const responseHeaders = { ...headers, "content-type": "application/json" };
+        return wan ? wan.publish(prediction.body, status, responseHeaders, caller) : json(prediction.body, status, responseHeaders);
+      }
+    }
     return managedObservationUnavailable(wan, caller);
   }
   const { adapter } = managedRoute(provider, create);

@@ -105,9 +105,9 @@ export const currentInputInventory = Object.freeze(
   },
   {
     "path": "packages/provider-plugin-contract/src/endpoints.ts",
-    "blob": "2102a8a85714c7bcbfc8005dfb9be09dd29ed193",
-    "sha256": "d95280cd067bdc30bd5bedb738c50ec87bd83639361c7ea035a30e7a500c3825",
-    "bytes": 1761
+    "blob": "7d341b9acfbaa1693d54f2a3be657d2309e27e94",
+    "sha256": "45ea2ecc643a14e1e6f5a96f116fce6edcf1abf39dff47d34ba09b6aac908b1d",
+    "bytes": 1782
   },
   {
     "path": "packages/provider-plugin-contract/src/index.ts",
@@ -207,9 +207,9 @@ export const currentInputInventory = Object.freeze(
   },
   {
     "path": "providers/_schema/service-provider.schema.json",
-    "blob": "b6f7a26a40a1275e357df33f2afbda8faa5b347c",
-    "sha256": "1d48a0e210dce57c0a43fbea6c0cccb39fa99d65a77e2afc8a6f8684667ec993",
-    "bytes": 117620
+    "blob": "64507e4eb310db75d9653bc3127633fbb002e95d",
+    "sha256": "317459e5cc8230e4613f73d0b0cfd2e6039fcc8ea086c9550ca2388ae8cbd85a",
+    "bytes": 118058
   }
 ]
 );

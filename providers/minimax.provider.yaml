@@ -28,6 +28,9 @@ capabilities:
   - id: llm.chat
     endpoint: chat_completions
     methods: [POST]
+  - id: media.predict
+    endpoint: h3_video_create
+    methods: [POST]
 endpoints:
   chat_completions:
     modelPassthrough: {}
@@ -36,6 +39,30 @@ endpoints:
     responseFormat: openai.chat_completions
     streaming: sse
     timeoutMs: 600000
+  h3_video_create:
+    method: POST
+    path: /v2/video_generation
+    requestFormat: minimax.h3_video_create
+    responseFormat: minimax.h3_video
+    lifecycle:
+      protocol: minimax.h3_video
+      retrieve: h3_video_get
+      cancel: h3_video_cancel
+    timeoutMs: 120000
+  h3_video_get:
+    method: GET
+    path: /v2/query/video_generation/${task_id}
+    pathParams: [task_id]
+    requestFormat: minimax.h3_video_get
+    responseFormat: minimax.h3_video
+    timeoutMs: 120000
+  h3_video_cancel:
+    method: DELETE
+    path: /v2/video_generation/${task_id}
+    pathParams: [task_id]
+    requestFormat: minimax.h3_video_cancel
+    responseFormat: minimax.h3_video_cancel
+    timeoutMs: 120000
 models:
   entries:
     - id: minimax/MiniMax-M2.7
@@ -120,6 +147,22 @@ models:
         # default output limit. Explicit max_completion_tokens includes thinking.
         defaultMaxOutputTokens: 1000000
         # M3.1-Flash does not support service_tier; do not inherit M3's tiers.
+    - id: minimax/MiniMax-H3
+      displayName: "MiniMax H3"
+      upstream: MiniMax-H3
+      capabilities: [media.predict]
+    - id: minimax/MiniMax-H3-Highspeed
+      displayName: "MiniMax H3 Highspeed"
+      upstream: MiniMax-H3-Highspeed
+      capabilities: [media.predict]
+    - id: minimax/MiniMax-H3-Lite
+      displayName: "MiniMax H3 Lite"
+      upstream: MiniMax-H3-Lite
+      capabilities: [media.predict]
+    - id: minimax/MiniMax-H3-Max
+      displayName: "MiniMax H3 Max"
+      upstream: MiniMax-H3-Max
+      capabilities: [media.predict]
 billing:
   meter: clawrouter.tokens
   dimensions: [provider, model, key, service, subject]

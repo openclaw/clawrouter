@@ -1013,6 +1013,16 @@
             },
             {
               "type": "object",
+              "required": ["protocol", "retrieve", "cancel"],
+              "additionalProperties": false,
+              "properties": {
+                "protocol": { "const": "minimax.h3_video" },
+                "retrieve": { "type": "string", "minLength": 1, "maxLength": 64 },
+                "cancel": { "type": "string", "minLength": 1, "maxLength": 64 }
+              }
+            },
+            {
+              "type": "object",
               "required": ["protocol", "retrieve"],
               "additionalProperties": false,
               "properties": {

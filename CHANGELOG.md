@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Add MiniMax H3 (Hailuo 3.0) V2 video generation (`minimax/MiniMax-H3`, `minimax/MiniMax-H3-Highspeed`, `minimax/MiniMax-H3-Lite`, `minimax/MiniMax-H3-Max`) via the `minimax.h3_video` managed lifecycle protocol (`/v2/video_generation`, `/v2/query/video_generation/${task_id}`, and `DELETE /v2/video_generation/${task_id}`).
+
 - Skip text-only Fusion advisers for media-only or blank conversation messages even when system or developer instructions contain text.
 
 - Add an offline optimistic cost bound to reject Fusion policy experiments that cannot preserve baseline successes and meet both cost targets on existing paired observations.
