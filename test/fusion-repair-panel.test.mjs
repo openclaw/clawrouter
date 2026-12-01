@@ -50,6 +50,19 @@ test('the summary rejects invalid metrics and mismatched task panels', () => {
   assert.throws(() => comparisonSummary(overflow, ['a', 'b']), /cost_total_overflow/);
 });
 
+test('both costs must meet the ten-percent savings threshold at safe-integer precision', () => {
+  const strong = { id: 'a', mode: 'strong', fullPassed: true, workflowMs: 1,
+    costMicros: Number.MAX_SAFE_INTEGER, normalizedMicros: Number.MAX_SAFE_INTEGER };
+  const cheap = { ...strong, mode: 'cheap', fullPassed: false };
+  const qualifies = (costMicros, normalizedMicros) => comparisonSummary([
+    cheap, strong, { ...strong, mode: 'fusion', costMicros, normalizedMicros },
+  ], ['a']).developmentLead;
+  const limit = 8_106_479_329_266_891; // floor(90% of Number.MAX_SAFE_INTEGER)
+  assert.equal(qualifies(limit, limit), true);
+  assert.equal(qualifies(limit + 1, limit), false);
+  assert.equal(qualifies(limit, limit + 1), false);
+});
+
 test('a callback failure aborts without retrying or grading uncertain execution', async () => {
   let calls = 0;
   await assert.rejects(runRepairPanel([{ id: 'a' }], {

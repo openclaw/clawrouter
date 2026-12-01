@@ -33,8 +33,8 @@ export function comparisonSummary(rows, expectedIds) {
     .every(row => rows.some(other => other.id === row.id && other.mode === 'fusion' && other.fullPassed));
   const developmentLead = preserved && summary.strong.successes === expectedIds.length
     && summary.fusion.successes === expectedIds.length && summary.fusion.successes > summary.cheap.successes
-    && summary.fusion.costMicros <= .9 * summary.strong.costMicros
-    && summary.fusion.normalizedMicros <= .9 * summary.strong.normalizedMicros
+    && 10n * BigInt(summary.fusion.costMicros) <= 9n * BigInt(summary.strong.costMicros)
+    && 10n * BigInt(summary.fusion.normalizedMicros) <= 9n * BigInt(summary.strong.normalizedMicros)
     && summary.fusion.workflowMs <= 1.2 * summary.strong.workflowMs;
   return { summary, preserved, developmentLead, productionQualified: false };
 }
