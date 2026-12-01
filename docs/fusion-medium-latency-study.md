@@ -3,8 +3,10 @@
 Medium reasoning effort recovered one small-model failure without the full
 latency cost of high effort. In a subsequent fresh three-arm comparison,
 medium-first Fusion preserved all five strong-model successes at lower cost,
-but missed the workflow latency gate. This is development evidence on five
-previously exposed sources, not production qualification.
+but missed the workflow latency gate. Routing multi-file tasks directly to the
+strong model then cleared latency but missed the cost gate. Two targeted
+follow-ups added no gain. This is development evidence on five previously
+exposed sources, not production qualification.
 
 The [scrubbed measurements](fusion-medium-latency-study.json) include immutable
 protocol/result digests, public source references, per-arm totals, and per-task
@@ -56,11 +58,62 @@ came from model calls. Compiler optimization does not address this measured
 gap. These summed timings come from one draw per arm and are sensitive to
 provider latency and sample variation.
 
-The next development hypothesis is to skip the cheap first attempt on
-multi-file tasks. It must be evaluated prospectively: retrospectively selecting
-arms from this result would not establish a usable policy. The earlier
-low-effort file-count rule failed confirmation; better small-model effort does
-not erase that failure.
+## File-count routing and follow-ups
+
+The next prospective draw used the cheap model at medium effort only for
+single-file tasks; multi-file tasks started with the strong model. Both
+strong-only and Fusion retained one strong repair after a public failure.
+Each arm received a fresh attempt on every source, with cyclic arm order and
+all fifteen selections saved before full grading. The ten native reference
+preflights again ran before inference and outside workflow timers.
+
+| Strategy | Full passes | Usage-tariff cost | Normalized cost | Workflow time |
+| --- | --- | --- | --- | --- |
+| Cheap-only | 3/5 | $0.005282 | $0.012863 | 101.392s |
+| Strong-only | 5/5 | $0.026487 | $0.150527 | 111.523s |
+| Fusion | 5/5 | $0.024080 | $0.065372 | 130.582s |
+
+Fusion preserved all strong successes and recovered two cheap failures. Its
+17.1% workflow overhead cleared the 20% limit, and normalized savings reached
+56.6%. But tariff savings were only **9.09%**, below the frozen **10%** minimum.
+The development-lead verdict remains **false**. Seventeen calls cost $0.055849.
+This is a fresh draw on exposed tasks, not independent confirmation; cache
+state and provider variation also prevent treating cross-run cost differences
+as a causal effect of the routing rule. The earlier low-effort file-count rule
+also failed confirmation.
+
+Two component experiments then targeted the remaining failures. Neither is a
+complete Fusion workflow measurement:
+
+| Component | Full passes | Usage-tariff cost | Normalized cost | Model-call time |
+| --- | --- | --- | --- | --- |
+| Small model, baseline prompt | 3/5 | $0.005055 | $0.012635 | 67.071s |
+| Small model, assertion-tracing instruction | 3/5 | $0.015141 | $0.013027 | 73.275s |
+| Strong repair, low effort | 2/2 | $0.016107 | $0.037214 | 39.011s |
+| Strong repair, no reasoning effort | 2/2 | $0.048325 | $0.042449 | 45.205s |
+
+The prompt comparison made ten fresh medium-effort calls with identical source,
+public assertions and output caps, alternating arm order. The instruction asked
+the model to trace the supplied assertions internally; it added no tests or
+repair calls. Both arms solved the same three tasks. Higher cost and time with
+no additional success reject the change on this sample.
+
+The repair comparison included both cheap public-failure states from the
+file-count draw: the archive parser and terminal-output artifact. Four fresh
+strong-model repairs used identical original inputs and saved public feedback,
+alternating low and no reasoning effort. All four outputs were selected before
+public/full grading. Both settings repaired both cases, but no reasoning effort
+increased total normalized cost and model time as well as tariff cost. Cache
+misses contributed to its tariff cost; they do not explain away the normalized
+cost and time result. Keep low effort for now.
+
+The component experiments reused current-runner reference receipts after hash
+verification. They exclude previously incurred draft costs and public-check
+time; those costs must be included in any future whole-policy comparison.
+Neither component passed its predeclared acceptance rule. Do not repeat these
+unchanged configurations or lower a gate to promote the near miss. The six runs
+reported here incurred $0.348754 in usage-tariff cost, including every measured
+arm; that is not the wider research campaign spend.
 
 ## Research and framework use
 
