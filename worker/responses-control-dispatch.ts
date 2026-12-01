@@ -246,7 +246,7 @@ export async function dispatchResponseControl(env: Env, input: ResponseControlDi
   const preparation = new HttpOperation(signal, 10_000);
   try {
     const request = await preparation.wait(prepareResponseControl(env, input, null, wan));
-    await preparation.wait(authorizeResponseControl(env, input.authorization, input.owner, preparation.signal, responseControlRetentionProtocol(input), wan));
+    await preparation.wait(authorizeResponseControl(env, input.authorization, input.owner, preparation.signal, responseControlRetentionProtocol(input), wan, undefined, undefined, false, undefined, input.protocol === "minimax.h3_video"));
     preparation.signal.throwIfAborted();
     assertControlDeadline(input);
     assertControlCallerLive(input.authorization);

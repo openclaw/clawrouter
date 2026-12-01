@@ -8,7 +8,8 @@ const { miniMaxH3VideoManagedAdapter: adapter, miniMaxH3VideoModels, validateMin
 const { managedCreateAdapter, managedLifecycleAdapter } = await import("../managed-lifecycle-adapters.ts");
 const { putGrantCredentials } = await import("../grant-credentials.ts");
 const { concreteOpenAiSelection, isSelectionFailure, prepareManifestRequest } = await import("../proxy-selection.ts");
-const { predictionResponse } = await import("../managed-predictions.ts");
+const { predictionResponse, collectManagedPrediction } = await import("../managed-predictions.ts");
+const { authorizeResponseControl } = await import("../response-control-authorization.ts");
 
 const manifest = parse(readFileSync(new URL("../../providers/minimax.provider.yaml", import.meta.url), "utf8"));
 const compiled = compileProviderSnapshot([manifest]);
@@ -193,12 +194,14 @@ test("MiniMax H3 prepare validates all 4 models, resolutions, durations, ratios 
     assert.notEqual(prepared.body.content[0].text, "mutated");
   }
 
-  // Model-specific resolution and duration rejections
+  // Model-specific resolution, duration, and mandatory field rejections
   for (const bad of [
     textBody({ model: "MiniMax-H3", resolution: "480P" }),
     textBody({ model: "MiniMax-H3-Highspeed", resolution: "2K" }),
     textBody({ model: "MiniMax-H3-Lite", resolution: "2K" }),
     textBody({ model: "MiniMax-H3-Max", resolution: "2K" }),
+    textBody({ resolution: undefined }),
+    textBody({ duration: undefined }),
     textBody({ model: "MiniMax-H3", duration: 3 }),
     textBody({ model: "MiniMax-H3", duration: 16 }),
     textBody({ model: "MiniMax-H3", duration: 5.5 }),
@@ -209,6 +212,33 @@ test("MiniMax H3 prepare validates all 4 models, resolutions, durations, ratios 
     textBody({ ratio: "adaptive" }),
     textBody({ ratio: undefined }),
     textBody({ ratio: "3:2" }),
+    // Image-only / missing text prompt rejected before durable admission
+    {
+      model: "MiniMax-H3",
+      content: [{ type: "image_url", image_url: { url: "https://media.example/first.png" }, role: "first_frame" }],
+      resolution: "768P",
+      duration: 6,
+    },
+    // MiniMax-H3-Lite reference mode requires a concrete ratio (rejects omitted and adaptive)
+    {
+      model: "MiniMax-H3-Lite",
+      content: [
+        { type: "text", text: "Animate character" },
+        { type: "image_url", image_url: { url: "https://media.example/char.png" }, role: "reference_image" },
+      ],
+      resolution: "768P",
+      duration: 6,
+    },
+    {
+      model: "MiniMax-H3-Lite",
+      content: [
+        { type: "text", text: "Animate character" },
+        { type: "image_url", image_url: { url: "https://media.example/char.png" }, role: "reference_image" },
+      ],
+      resolution: "768P",
+      duration: 6,
+      ratio: "adaptive",
+    },
   ]) {
     assert.throws(() => adapter.prepare(bad, new Headers(), {}, new URLSearchParams()), /invalid_minimax_h3_video_/);
   }
@@ -226,7 +256,7 @@ test("MiniMax H3 prepare validates all 4 models, resolutions, durations, ratios 
     assert.throws(() => adapter.prepare(textBody({ content: badContent }), new Headers(), {}, new URLSearchParams()), /invalid_minimax_h3_video_/);
   }
 
-  // First/last frame mode (explicit and omitted default role, adaptive/omitted ratio allowed)
+  // First/last frame mode (explicit, omitted default role, lone last_frame, adaptive/omitted ratio allowed)
   adapter.prepare({
     model: "MiniMax-H3",
     content: [
@@ -234,12 +264,42 @@ test("MiniMax H3 prepare validates all 4 models, resolutions, durations, ratios 
       { type: "image_url", image_url: { url: "https://media.example/first.png" } },
       { type: "image_url", image_url: { url: tinyPngDataUri }, role: "last_frame" },
     ],
+    resolution: "768P",
+    duration: 6,
     ratio: "adaptive",
   }, new Headers(), {}, new URLSearchParams());
 
   adapter.prepare({
     model: "MiniMax-H3-Lite",
-    content: [{ type: "image_url", image_url: { url: "https://media.example/first.png" }, role: "first_frame" }],
+    content: [
+      { type: "text", text: "Start from this frame" },
+      { type: "image_url", image_url: { url: "https://media.example/first.png" }, role: "first_frame" },
+    ],
+    resolution: "768P",
+    duration: 6,
+  }, new Headers(), {}, new URLSearchParams());
+
+  // Lone last_frame with text prompt is supported by V2 contract
+  adapter.prepare({
+    model: "MiniMax-H3",
+    content: [
+      { type: "text", text: "Lead into the ending frame" },
+      { type: "image_url", image_url: { url: "https://media.example/last.png" }, role: "last_frame" },
+    ],
+    resolution: "768P",
+    duration: 6,
+  }, new Headers(), {}, new URLSearchParams());
+
+  // MiniMax-H3-Lite reference mode with explicit concrete ratio succeeds
+  adapter.prepare({
+    model: "MiniMax-H3-Lite",
+    content: [
+      { type: "text", text: "Animate character" },
+      { type: "image_url", image_url: { url: "https://media.example/char.png" }, role: "reference_image" },
+    ],
+    resolution: "768P",
+    duration: 6,
+    ratio: "16:9",
   }, new Headers(), {}, new URLSearchParams());
 
   // Multimodal reference mode up to limits (9 images + 3 videos = 12, or 6+3+3 = 12)
@@ -252,51 +312,60 @@ test("MiniMax H3 prepare validates all 4 models, resolutions, durations, ratios 
   adapter.prepare({ model: "MiniMax-H3-Max", content: twelveRefs, resolution: "768P", duration: 8, ratio: "adaptive" }, new Headers(), {}, new URLSearchParams());
 
   // Role mixing, frame limits, reference limits, and unsafe URLs rejected
+  const promptItem = { type: "text", text: "Prompt" };
   for (const badContent of [
-    // last_frame without first_frame
-    [{ type: "image_url", image_url: { url: "https://media.example/last.png" }, role: "last_frame" }],
     // Duplicate first_frame
     [
+      promptItem,
       { type: "image_url", image_url: { url: "https://media.example/a.png" }, role: "first_frame" },
       { type: "image_url", image_url: { url: "https://media.example/b.png" }, role: "first_frame" },
     ],
+    // Duplicate last_frame
+    [
+      promptItem,
+      { type: "image_url", image_url: { url: "https://media.example/a.png" }, role: "last_frame" },
+      { type: "image_url", image_url: { url: "https://media.example/b.png" }, role: "last_frame" },
+    ],
     // Mixing first_frame and reference_image
     [
+      promptItem,
       { type: "image_url", image_url: { url: "https://media.example/a.png" }, role: "first_frame" },
       { type: "image_url", image_url: { url: "https://media.example/b.png" }, role: "reference_image" },
     ],
     // Mixing omitted-role first_frame and reference_video
     [
+      promptItem,
       { type: "image_url", image_url: { url: "https://media.example/a.png" } },
       { type: "video_url", video_url: { url: "https://media.example/v.mp4" }, role: "reference_video" },
     ],
     // > 9 reference images
-    Array.from({ length: 10 }, (_, i) => ({ type: "image_url", image_url: { url: `https://media.example/i${i}.png` }, role: "reference_image" })),
+    [promptItem, ...Array.from({ length: 10 }, (_, i) => ({ type: "image_url", image_url: { url: `https://media.example/i${i}.png` }, role: "reference_image" }))],
     // > 3 reference videos
-    Array.from({ length: 4 }, (_, i) => ({ type: "video_url", video_url: { url: `https://media.example/v${i}.mp4` }, role: "reference_video" })),
+    [promptItem, ...Array.from({ length: 4 }, (_, i) => ({ type: "video_url", video_url: { url: `https://media.example/v${i}.mp4` }, role: "reference_video" }))],
     // > 3 reference audios
-    Array.from({ length: 4 }, (_, i) => ({ type: "audio_url", audio_url: { url: `https://media.example/a${i}.mp3` }, role: "reference_audio" })),
+    [promptItem, ...Array.from({ length: 4 }, (_, i) => ({ type: "audio_url", audio_url: { url: `https://media.example/a${i}.mp3` }, role: "reference_audio" }))],
     // > 12 total references (9 images + 2 videos + 2 audios = 13)
     [
+      promptItem,
       ...Array.from({ length: 9 }, (_, i) => ({ type: "image_url", image_url: { url: `https://media.example/i${i}.png` }, role: "reference_image" })),
       ...Array.from({ length: 2 }, (_, i) => ({ type: "video_url", video_url: { url: `https://media.example/v${i}.mp4` }, role: "reference_video" })),
       ...Array.from({ length: 2 }, (_, i) => ({ type: "audio_url", audio_url: { url: `https://media.example/a${i}.mp3` }, role: "reference_audio" })),
     ],
     // Disallowed URL schemes / malformed data URIs / wrong MIME kinds
-    [{ type: "image_url", image_url: { url: "mm_file://12345" }, role: "first_frame" }],
-    [{ type: "image_url", image_url: { url: "http://media.example/a.png" }, role: "first_frame" }],
-    [{ type: "image_url", image_url: { url: "file:///etc/passwd" }, role: "first_frame" }],
-    [{ type: "image_url", image_url: { url: Object.assign(new URL("https://media.example/a.png"), { username: "user", password: "pass" }).href }, role: "first_frame" }],
-    [{ type: "image_url", image_url: { url: "https://media.example/a.png#frag" }, role: "first_frame" }],
-    [{ type: "image_url", image_url: { url: "https://media.example/" + "a".repeat(8200) }, role: "first_frame" }],
-    [{ type: "image_url", image_url: { url: tinyMp4DataUri }, role: "first_frame" }],
-    [{ type: "video_url", video_url: { url: tinyPngDataUri }, role: "reference_video" }],
-    [{ type: "audio_url", audio_url: { url: tinyPngDataUri }, role: "reference_audio" }],
-    [{ type: "image_url", image_url: { url: "data:image/png;base64,AAA" }, role: "first_frame" }],
-    [{ type: "image_url", image_url: { url: "data:image/png;base64,AB==" }, role: "first_frame" }], // non-zero unused pad bits
-    [{ type: "image_url", image_url: { url: "data:image/png;base64," + "A".repeat(Math.ceil((5 * 1024 * 1024 + 3) / 3) * 4) }, role: "first_frame" }],
+    [promptItem, { type: "image_url", image_url: { url: "mm_file://12345" }, role: "first_frame" }],
+    [promptItem, { type: "image_url", image_url: { url: "http://media.example/a.png" }, role: "first_frame" }],
+    [promptItem, { type: "image_url", image_url: { url: "file:///etc/passwd" }, role: "first_frame" }],
+    [promptItem, { type: "image_url", image_url: { url: Object.assign(new URL("https://media.example/a.png"), { username: "user", password: "pass" }).href }, role: "first_frame" }],
+    [promptItem, { type: "image_url", image_url: { url: "https://media.example/a.png#frag" }, role: "first_frame" }],
+    [promptItem, { type: "image_url", image_url: { url: "https://media.example/" + "a".repeat(8200) }, role: "first_frame" }],
+    [promptItem, { type: "image_url", image_url: { url: tinyMp4DataUri }, role: "first_frame" }],
+    [promptItem, { type: "video_url", video_url: { url: tinyPngDataUri }, role: "reference_video" }],
+    [promptItem, { type: "audio_url", audio_url: { url: tinyPngDataUri }, role: "reference_audio" }],
+    [promptItem, { type: "image_url", image_url: { url: "data:image/png;base64,AAA" }, role: "first_frame" }],
+    [promptItem, { type: "image_url", image_url: { url: "data:image/png;base64,AB==" }, role: "first_frame" }], // non-zero unused pad bits
+    [promptItem, { type: "image_url", image_url: { url: "data:image/png;base64," + "A".repeat(Math.ceil((5 * 1024 * 1024 + 3) / 3) * 4) }, role: "first_frame" }],
   ]) {
-    assert.throws(() => adapter.prepare({ model: "MiniMax-H3", content: badContent, ratio: "16:9" }, new Headers(), {}, new URLSearchParams()), /invalid_minimax_h3_video_/);
+    assert.throws(() => adapter.prepare({ model: "MiniMax-H3", content: badContent, resolution: "768P", duration: 6, ratio: "16:9" }, new Headers(), {}, new URLSearchParams()), /invalid_minimax_h3_video_/);
   }
 
   // Rejects query params and path params on create
@@ -386,20 +455,43 @@ test("MiniMax H3 assertDispatch, identify, control, read and rewrite enforce str
     await assert.rejects(() => adapter.read(Response.json(bad), ctx));
   }
 
-  // read: cancel accepts 200 JSON (base_resp.status_code === 0) and 204
+  // read: cancel accepts 200 JSON (preserving task_id/action/status while stripping control URLs) and bodyless 204
   const cancelCtx = { action: "cancel", expectedId: taskId, requestedVersion: "MiniMax-H3", pathParams: {} };
-  const ack200 = await adapter.read(Response.json({ base_resp: { status_code: 0, status_msg: "success" } }), cancelCtx);
+  const ack200 = await adapter.read(Response.json({
+    task_id: taskId,
+    action: "cancel",
+    status: "canceled",
+    base_resp: { status_code: 0, status_msg: "success" },
+    urls: { cancel: "https://untrusted.example/cancel" },
+  }), cancelCtx);
   assert.equal(ack200.id, taskId);
   assert.equal(ack200.terminal, null);
   assert.equal(ack200.observationUnavailable, "canceled_or_deleted");
+  assert.deepEqual(ack200.body, {
+    task_id: taskId,
+    action: "cancel",
+    status: "canceled",
+    base_resp: { status_code: 0, status_msg: "success" },
+  });
   const ack204 = await adapter.read(new Response(null, { status: 204 }), cancelCtx);
   assert.equal(ack204.observationUnavailable, "canceled_or_deleted");
   const createEp = provider.endpoints.find(ep => ep.id === "h3_video_create");
-  assert.equal(predictionResponse(ack200, provider, createEp, {}, 200).status, 200);
-  assert.equal(predictionResponse(ack204, provider, createEp, {}, 204).status, 204);
+  const resp200 = predictionResponse(ack200, provider, createEp, {}, 200);
+  assert.equal(resp200.status, 200);
+  assert.deepEqual(await resp200.json(), {
+    task_id: taskId,
+    action: "cancel",
+    status: "canceled",
+    base_resp: { status_code: 0, status_msg: "success" },
+  });
+  const resp204 = predictionResponse(ack204, provider, createEp, {}, 204);
+  assert.equal(resp204.status, 204);
+  assert.equal(resp204.body, null);
 
   for (const badCancel of [
     Response.json({ base_resp: { status_code: 1004 } }, { status: 200 }),
+    Response.json({ task_id: "different_task", action: "cancel", status: "canceled" }, { status: 200 }),
+    Response.json({ task_id: taskId, action: 123, status: "canceled" }, { status: 200 }),
     new Response(null, { status: 404 }),
     new Response(null, { status: 500 }),
     new Response("not-json", { status: 200, headers: { "content-type": "text/plain" } }),
@@ -476,41 +568,93 @@ test("compiled MiniMax H3: unknown dollar tariff fails closed with zero egress",
   assert.deepEqual(await f.events(), []);
 });
 
-for (const cancelStatus of [200, 204]) {
-  test(`compiled MiniMax H3: DELETE ${cancelStatus} freezes observation loss without refund or polling`, { timeout: 10_000 }, async t => {
-    const f = await setup(t, { pooled: true });
-    f.upstream = request => {
-      if (request.method === "DELETE") {
-        return cancelStatus === 204
-          ? new Response(null, { status: 204 })
-          : Response.json({ base_resp: { status_code: 0, status_msg: "success" } });
+for (const useManifest of [false, true]) {
+  for (const cancelStatus of [200, 204]) {
+    test(`compiled MiniMax H3 ${useManifest ? "manifest" : "native"}: DELETE ${cancelStatus} freezes observation loss without refund or polling`, { timeout: 10_000 }, async t => {
+      const f = await setup(t, { pooled: true });
+      const cancelAck = { task_id: taskId, action: "cancel", status: "canceled", base_resp: { status_code: 0, status_msg: "success" } };
+      f.upstream = request => {
+        if (request.method === "DELETE") {
+          return cancelStatus === 204
+            ? new Response(null, { status: 204 })
+            : Response.json(cancelAck);
+        }
+        if (request.method === "POST") return Response.json(createdPayload());
+        return Response.json(taskPayload("processing"));
+      };
+      const created = await f.create(useManifest);
+      await readJson(created);
+      const state = f.state(created);
+
+      const canceled = await f.cancel(useManifest);
+      assert.equal(canceled.status, cancelStatus);
+      if (cancelStatus === 200) {
+        assert.deepEqual(await canceled.json(), cancelAck);
+      } else {
+        assert.equal(await canceled.text(), "");
       }
-      if (request.method === "POST") return Response.json(createdPayload());
-      return Response.json(taskPayload("processing"));
-    };
+      assert.deepEqual(f.sent.map(req => req.method), ["POST", "GET", "DELETE"]);
+      assert.equal(f.sent[1].url, `https://api.minimax.io${getPath}`);
+      assert.equal(f.sent[2].url, `https://api.minimax.io${deletePath}`);
+      assert.equal(state.job().managed.terminal, null);
+      assert.equal(state.job().managed.observationUnavailable, "canceled_or_deleted");
+      assert.equal(state.job().amount, 700);
+
+      await state.alarm();
+      await f.drain();
+      assert.equal((await f.events()).length, 1);
+      assert.equal((await f.read(useManifest)).status, 410);
+      assert.equal((await f.create(useManifest)).status, 410);
+      f.advance(60 * 60_000);
+      await state.alarm();
+      assert.equal(f.sent.length, 3);
+    });
+  }
+}
+
+test("compiled MiniMax H3: collector reauthorizes original caller and blocks polls after revocation or principal disablement", { timeout: 10_000 }, async t => {
+  for (const revocation of ["credential_revoked", "principal_disabled"]) {
+    const f = await setup(t, { pooled: true });
+    const principalEmail = "h3-caller@example.com";
+    await f.authority("/users/put", { email: principalEmail, record: { enabled: true, role: "user", tenantId: "default", groups: [] } });
+    f.env.ACCESS_CONTROL.objects.get("policy-bindings").db.prepare("UPDATE proxy_credentials SET credential_json=? WHERE credential_id=?")
+      .run(JSON.stringify({ ...f.credential, principalId: principalEmail }), "fixture");
+
     const created = await f.create(false);
     await readJson(created);
     const state = f.state(created);
+    const originalJob = state.job();
+    assert.equal(f.sent.length, 1);
 
-    const canceled = await f.cancel(false);
-    assert.equal(canceled.status, cancelStatus);
-    assert.deepEqual(f.sent.map(req => req.method), ["POST", "GET", "DELETE"]);
-    assert.equal(f.sent[1].url, `https://api.minimax.io${getPath}`);
-    assert.equal(f.sent[2].url, `https://api.minimax.io${deletePath}`);
-    assert.equal(state.job().managed.terminal, null);
-    assert.equal(state.job().managed.observationUnavailable, "canceled_or_deleted");
-    assert.equal(state.job().amount, 700);
+    // Active caller: collector poll succeeds and advances job state
+    let observed = 0;
+    await collectManagedPrediction(f.env, originalJob, async () => { observed++; });
+    assert.equal(observed, 1);
+    assert.equal(f.sent.length, 2);
 
-    await state.alarm();
-    await f.drain();
-    assert.equal((await f.events()).length, 1);
-    assert.equal((await f.read()).status, 410);
-    assert.equal((await f.create()).status, 410);
-    f.advance(60 * 60_000);
-    await state.alarm();
-    assert.equal(f.sent.length, 3);
-  });
-}
+    // Bare collection authorization without h3Video context is rejected for minimax.h3_video
+    await assert.rejects(
+      authorizeResponseControl(f.env, { kind: "collection" }, originalJob.owner, new AbortController().signal, undefined, undefined, undefined, undefined, false, undefined, true),
+    );
+
+    // Revoke caller credential or disable principal, then verify collector poll is denied with zero upstream GET
+    if (revocation === "credential_revoked") {
+      await f.authority("/credentials/mutate", {
+        scope: "admin",
+        actor: { auth: "admin_token", email: "admin@example.com", role: "admin" },
+        operation: "revoke",
+        credentialId: "fixture",
+      });
+    } else {
+      await f.authority("/users/put", { email: principalEmail, record: { enabled: false, role: "user", tenantId: "default", groups: [] } });
+    }
+
+    let deniedObserved = 0;
+    await assert.rejects(collectManagedPrediction(f.env, originalJob, async () => { deniedObserved++; }));
+    assert.equal(deniedObserved, 0);
+    assert.equal(f.sent.length, 2, `${revocation} must prevent upstream collector GET`);
+  }
+});
 
 test("compiled MiniMax H3: raw IDs, foreign callers and rotated credentials cannot access a job", { timeout: 10_000 }, async t => {
   const f = await setup(t, { pooled: true });

@@ -27,16 +27,17 @@ Because these models only declare `media.predict`, sending them to `/v1/chat/com
 
 ## Request and lifecycle rules
 
-- Allowed create body keys: `model`, `content`, `resolution`, `duration`, `ratio`.
+- Allowed create body keys: `model`, `content`, `resolution`, `duration`, `ratio` (`model`, `content`, `resolution`, and `duration` are required before admission).
 - `content` must be a non-empty array of typed items:
-  - At most one `{ type: "text", text }` item (non-empty trimmed, well-formed UTF-16, at most 2000 Unicode code points).
-  - Frame mode: `{ type: "image_url", image_url: { url }, role?: "first_frame" | "last_frame" }` (at most one `first_frame` and one `last_frame`; `last_frame` requires `first_frame`).
+  - Exactly one `{ type: "text", text }` item (non-empty trimmed, well-formed UTF-16, at most 2000 Unicode code points).
+  - Frame mode: `{ type: "image_url", image_url: { url }, role?: "first_frame" | "last_frame" }` (at most one `first_frame` and one `last_frame`; lone `first_frame`, lone `last_frame`, and `first_frame` + `last_frame` are all supported).
   - Reference mode: `image_url` (`role: "reference_image"`, max 9), `video_url` (`role: "reference_video"`, max 3), and `audio_url` (`role: "reference_audio"`, max 3), up to 12 reference items total.
   - Frame roles (`first_frame` / `last_frame`) and reference roles (`reference_*`) are mutually exclusive.
   - Media URLs must be either canonical `https://` URLs (≤ 8192 characters, no credentials or hash) or canonical base64 `data:` URIs (`image/png|jpeg|webp`, `video/mp4|webm`, `audio/mpeg|mp3|wav`, ≤ 5 MiB decoded). `mm_file://`, `http://`, and `file://` URIs are rejected.
-- `ratio` accepts `16:9`, `9:16`, `1:1`, `4:3`, `3:4`, `21:9`, or `adaptive` (text-only requests without media items reject `adaptive` and require a concrete ratio).
+- `ratio` accepts `16:9`, `9:16`, `1:1`, `4:3`, `3:4`, `21:9`, or `adaptive`; text-only requests and `MiniMax-H3-Lite` reference-mode requests require a concrete ratio (rejecting omitted or `adaptive`).
 - Create returns `task_id` and schedules retrieval; retrieve reads `body.task`, verifies `task.id`, and maps `succeeded`, `failed`, `canceled`/`cancelled`, and pending states (`queued`, `preparing`, `processing`, `running`, `pending`).
-- Cancel (`DELETE /v2/video_generation/${task_id}`) accepts HTTP `200` (with `base_resp.status_code === 0` when JSON is returned) or HTTP `204` and records `observationUnavailable: "canceled_or_deleted"` conservatively without inferring a refund or polling further.
+- Background collector polls (`collectManagedPrediction`) reauthorize the original caller credential/principal against `/authorization/snapshot` before issuing upstream `GET` requests, honoring credential revocation, principal disablement, and policy revocation.
+- Cancel (`DELETE /v2/video_generation/${task_id}`) accepts HTTP `200` (validating and preserving the bounded JSON acknowledgement such as `task_id`, `action`, and `status`) or HTTP `204` (bodyless) and records `observationUnavailable: "canceled_or_deleted"` conservatively without inferring a refund or polling further.
 
 ## Primary documentation
 

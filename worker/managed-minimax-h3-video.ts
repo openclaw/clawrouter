@@ -81,7 +81,7 @@ function validateMediaUrl(value: unknown, kind: keyof typeof inlineDataPatterns)
   if (url.protocol !== "https:" || url.username || url.password || url.hash) fail("media_url");
 }
 
-function validateContent(content: unknown): { hasMedia: boolean } {
+function validateContent(content: unknown): { mode: "text" | "frame" | "reference" } {
   if (!Array.isArray(content) || content.length === 0 || content.length > 16) fail("content");
   let textCount = 0;
   let firstFrames = 0;
@@ -122,14 +122,14 @@ function validateContent(content: unknown): { hasMedia: boolean } {
     }
   }
 
+  if (textCount !== 1) fail("text_required");
   const hasFrame = firstFrames > 0 || lastFrames > 0;
   const referenceTotal = referenceImages + referenceVideos + referenceAudios;
   const hasReference = referenceTotal > 0;
   if (hasFrame && hasReference) fail("role_conflict");
-  if (lastFrames > 0 && firstFrames === 0) fail("last_frame_requires_first");
   if (firstFrames > 1 || lastFrames > 1) fail("frame_limit");
   if (referenceImages > 9 || referenceVideos > 3 || referenceAudios > 3 || referenceTotal > 12) fail("reference_limit");
-  return { hasMedia: hasFrame || hasReference };
+  return { mode: hasReference ? "reference" : hasFrame ? "frame" : "text" };
 }
 
 function assertBaseRespOk(body: Record<string, unknown>): void {
@@ -175,18 +175,14 @@ export const miniMaxH3VideoManagedAdapter: ManagedLifecycleAdapter = {
     if (!mediaObject(body)) fail("body");
     if (Object.keys(body).some(key => !allowedBodyKeys.has(key))) fail("field");
     if (typeof body.model !== "string" || !miniMaxH3ModelSet.has(body.model)) fail("model");
-    if (body.resolution !== undefined) {
-      if (typeof body.resolution !== "string" || !resolutionsByModel[body.model].has(body.resolution)) fail("resolution");
-    }
-    if (body.duration !== undefined) {
-      const minDuration = body.model === "MiniMax-H3-Max" ? 5 : 4;
-      if (typeof body.duration !== "number" || !Number.isInteger(body.duration) || body.duration < minDuration || body.duration > 15) fail("duration");
-    }
-    const { hasMedia } = validateContent(body.content);
-    if (hasMedia) {
-      if (body.ratio !== undefined && body.ratio !== "adaptive" && (typeof body.ratio !== "string" || !concreteRatios.has(body.ratio))) fail("ratio");
-    } else {
+    if (typeof body.resolution !== "string" || !resolutionsByModel[body.model].has(body.resolution)) fail("resolution");
+    const minDuration = body.model === "MiniMax-H3-Max" ? 5 : 4;
+    if (typeof body.duration !== "number" || !Number.isInteger(body.duration) || body.duration < minDuration || body.duration > 15) fail("duration");
+    const { mode } = validateContent(body.content);
+    if (mode === "text" || (mode === "reference" && body.model === "MiniMax-H3-Lite")) {
       if (typeof body.ratio !== "string" || !concreteRatios.has(body.ratio)) fail("ratio");
+    } else {
+      if (body.ratio !== undefined && body.ratio !== "adaptive" && (typeof body.ratio !== "string" || !concreteRatios.has(body.ratio))) fail("ratio");
     }
     return {
       body: structuredClone(body),
@@ -237,16 +233,21 @@ export const miniMaxH3VideoManagedAdapter: ManagedLifecycleAdapter = {
         return { id, nativeStatus: null, terminal: null, body: {}, observationUnavailable: "canceled_or_deleted" };
       }
       const mime = response.headers.get("content-type")?.split(";", 1)[0].trim().toLowerCase();
+      let ackBody: Record<string, unknown> = {};
       if (mime === "application/json") {
         const { body } = await readMediaJson(response, status => status === 200);
         assertBaseRespOk(body);
+        if (body.task_id !== undefined && validateMiniMaxH3TaskId(body.task_id) !== id) fail("identity_mismatch");
+        if (body.action !== undefined && typeof body.action !== "string") fail("cancel_ack");
+        if (body.status !== undefined && typeof body.status !== "string") fail("cancel_ack");
+        ackBody = dropMediaControlUrls(body);
       } else if (!response.body || response.headers.get("content-length") === "0") {
         await response.body?.cancel().catch(() => undefined);
       } else {
         await response.body?.cancel().catch(() => undefined);
         fail("cancel_ack");
       }
-      return { id, nativeStatus: null, terminal: null, body: {}, observationUnavailable: "canceled_or_deleted" };
+      return { id, nativeStatus: null, terminal: null, body: ackBody, observationUnavailable: "canceled_or_deleted" };
     }
     if (context.action !== "create" && context.action !== "retrieve") {
       await response.body?.cancel().catch(() => undefined);

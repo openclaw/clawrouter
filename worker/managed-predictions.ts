@@ -1,7 +1,7 @@
 import { miniMaxInlineDigest, miniMaxVideoUpload, hasMiniMaxVideoInline, readMiniMaxInlineResponse } from "./minimax-video-inline.ts";
 import { observeMiniMaxVideo } from "./minimax-video.ts";
 import { MiniMaxVideoOperation, videoJsonBytes, assertVideoHeaders } from "./minimax-video-operation.ts";
-import { videoCollectionAuthorization } from "./response-control-authorization.ts";
+import { h3VideoCollectionAuthorization, videoCollectionAuthorization } from "./response-control-authorization.ts";
 import { requireManagedCreateAdmission } from "./upstream-retention-admission.ts";
 import { policyRequestCost } from "../shared/request-pricing.ts";
 import type { BackgroundJob, BackgroundRecord, ManagedAdmission } from "./background-record.ts";
@@ -280,9 +280,14 @@ export async function collectManagedPrediction(env: Env, job: BackgroundJob, acc
   const wan = job.managed.protocol === "dashscope.video" ? new WanManagedOperation("collector") : undefined;
   if (wan) { wan.controlSignal = operation.signal; wan.requireOrdinary(job.owner.grantKey ? 1 : 2); }
   try {
+    const authorization = video
+      ? videoCollectionAuthorization(job)
+      : job.managed.protocol === "minimax.h3_video"
+        ? h3VideoCollectionAuthorization(job)
+        : { kind: "collection" as const };
     const { evidence } = await readManagedControl(env, { owner: job.owner, route: job.route, responseId: job.responseId,
       action: "retrieve", query: "", stream: false, protocol: job.managed.protocol, requestedVersion: job.managed.requestedVersion,
-      deadline: Math.min(job.observeUntil, video?.deadline ?? job.observeUntil), authorization: video ? videoCollectionAuthorization(job) : { kind: "collection" } }, operation, job.managed.fileBaseUrl, wan, video);
+      deadline: Math.min(job.observeUntil, video?.deadline ?? job.observeUntil), authorization }, operation, job.managed.fileBaseUrl, wan, video);
     await accept(evidence.prediction.id, evidence.prediction.terminal ?? "processing", evidence.status, evidence.prediction.observationUnavailable, evidence.prediction.files);
   } finally { operation.stop("complete"); await wan?.finish(); await video?.finish(); }
 }

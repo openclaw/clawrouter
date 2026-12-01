@@ -41,7 +41,7 @@ async function invokeNative(t, origin, invoke = runOpenClawConsumer, bind = with
   for (const model of ["v6", "c1"]) assert.equal(lines.filter(line => line === "PIXVERSE_IMAGE_RETIRED " + model).length, 1, "exact original SDK completion receipt");
 }
 async function json(response, status = 200) { const text = await response.text(); assert.equal(response.status, status, text); return JSON.parse(text); }
-const collectionSourceSHA = "37fecd828160404fdd8fc0041c8291cff67c9d5b07001395ce98e035cecf3c1e";
+const collectionSourceSHA = "c627873cb1122320fb1a8259d19a964ca1ae5cc36df643104d0434ace48ab445";
 function collectionPrelude() {
   return `const pixverseCollectionRows = [], pixverseCollectionFaults = [];
 function pixverseCollectInvoke(fn, ...args) {
