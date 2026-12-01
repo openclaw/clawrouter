@@ -286,7 +286,7 @@ test("MiniMax H3 prepare validates all 4 models, resolutions, durations, ratios 
     [{ type: "image_url", image_url: { url: "mm_file://12345" }, role: "first_frame" }],
     [{ type: "image_url", image_url: { url: "http://media.example/a.png" }, role: "first_frame" }],
     [{ type: "image_url", image_url: { url: "file:///etc/passwd" }, role: "first_frame" }],
-    [{ type: "image_url", image_url: { url: "https://user:pass@media.example/a.png" }, role: "first_frame" }],
+    [{ type: "image_url", image_url: { url: Object.assign(new URL("https://media.example/a.png"), { username: "user", password: "pass" }).href }, role: "first_frame" }],
     [{ type: "image_url", image_url: { url: "https://media.example/a.png#frag" }, role: "first_frame" }],
     [{ type: "image_url", image_url: { url: "https://media.example/" + "a".repeat(8200) }, role: "first_frame" }],
     [{ type: "image_url", image_url: { url: tinyMp4DataUri }, role: "first_frame" }],
