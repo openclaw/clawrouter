@@ -92,7 +92,7 @@ test("instrumental/lyrics options and missing cover audio fail before egress", (
   for (const candidate of [{ ...body }, { ...wire.request, is_instrumental: true },
     { ...body, is_instrumental: true, lyrics: "Synthetic lyrics" }, { ...wire.request, model: "music-cover" },
     { ...wire.cover, lyrics_optimizer: true }, { ...wire.cover, cover_feature_id: "foreign" },
-    { ...wire.cover, audio_base64: "AQID" }, { ...wire.cover, audio_url: "https://user:synthetic@media.example/a.mp3" }]) assert.throws(() => prepare(candidate));
+    { ...wire.cover, audio_base64: "AQID" }, { ...wire.cover, audio_url: Object.assign(new URL("https://media.example/a.mp3"), { username: "user", password: "synthetic" }).href }]) assert.throws(() => prepare(candidate));
   const { audio_url, ...cover } = wire.cover;
   assert.equal(prepare({ ...cover, audio_base64: "AQID" }).body.audio_base64, "AQID");
 });
