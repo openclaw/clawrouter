@@ -371,6 +371,374 @@
         }
       ],
       "developmentLead": false
+    },
+    "structural-medium-v227": {
+      "protocolSha256": "778ddd75f2c465084575924f369312661e3d2cc635126e48944e8d1205954147",
+      "resultSha256": "1597183377803a5808b251d01a641a18d4ecfb1ea92a403324311ed15d3d5e26",
+      "summary": {
+        "cheap": {
+          "successes": 3,
+          "costMicros": 5282,
+          "normalizedMicros": 12863,
+          "workflowMs": 101392.49720800002
+        },
+        "strong": {
+          "successes": 5,
+          "costMicros": 26487,
+          "normalizedMicros": 150527,
+          "workflowMs": 111523.26104199997
+        },
+        "fusion": {
+          "successes": 5,
+          "costMicros": 24080,
+          "normalizedMicros": 65372,
+          "workflowMs": 130581.69929400002
+        }
+      },
+      "newCostMicros": 55849,
+      "productionQualified": false,
+      "rows": [
+        {
+          "id": "openclaw/imsgcrawl@1bde235fbae6262f64a36631d3109cb8022063c5/owner-consumer-1",
+          "mode": "cheap",
+          "calls": [
+            "task-1/cheap/first"
+          ],
+          "costMicros": 739,
+          "normalizedMicros": 1270,
+          "workflowMs": 20395.990625000006,
+          "fullPassed": true
+        },
+        {
+          "id": "openclaw/imsgcrawl@1bde235fbae6262f64a36631d3109cb8022063c5/owner-consumer-1",
+          "mode": "strong",
+          "calls": [
+            "task-1/strong/first"
+          ],
+          "costMicros": 3129,
+          "normalizedMicros": 8734,
+          "workflowMs": 20794.251334,
+          "fullPassed": true
+        },
+        {
+          "id": "openclaw/imsgcrawl@1bde235fbae6262f64a36631d3109cb8022063c5/owner-consumer-1",
+          "mode": "fusion",
+          "calls": [
+            "task-1/fusion/first"
+          ],
+          "costMicros": 3294,
+          "normalizedMicros": 8899,
+          "workflowMs": 22464.45874999999,
+          "fullPassed": true
+        },
+        {
+          "id": "openclaw/photoscrawl@68e4aaaebf4b117906d09272a093ecdf29f91b4b/owner-consumer-1",
+          "mode": "strong",
+          "calls": [
+            "task-2/strong/first"
+          ],
+          "costMicros": 5269,
+          "normalizedMicros": 20003,
+          "workflowMs": 28086.426833000005,
+          "fullPassed": true
+        },
+        {
+          "id": "openclaw/photoscrawl@68e4aaaebf4b117906d09272a093ecdf29f91b4b/owner-consumer-1",
+          "mode": "fusion",
+          "calls": [
+            "task-2/fusion/first",
+            "task-2/fusion/repair"
+          ],
+          "costMicros": 8401,
+          "normalizedMicros": 24313,
+          "workflowMs": 51799.24770900002,
+          "fullPassed": true
+        },
+        {
+          "id": "openclaw/photoscrawl@68e4aaaebf4b117906d09272a093ecdf29f91b4b/owner-consumer-1",
+          "mode": "cheap",
+          "calls": [
+            "task-2/cheap/first"
+          ],
+          "costMicros": 1295,
+          "normalizedMicros": 2691,
+          "workflowMs": 27338.449083000014,
+          "fullPassed": false
+        },
+        {
+          "id": "openclaw/imsgcrawl@c6e8c2b371bffb0fc0b0a1667f960b988c225447/owner-consumer-1",
+          "mode": "fusion",
+          "calls": [
+            "task-3/fusion/first"
+          ],
+          "costMicros": 9478,
+          "normalizedMicros": 16027,
+          "workflowMs": 27853.37270899999,
+          "fullPassed": true
+        },
+        {
+          "id": "openclaw/imsgcrawl@c6e8c2b371bffb0fc0b0a1667f960b988c225447/owner-consumer-1",
+          "mode": "cheap",
+          "calls": [
+            "task-3/cheap/first"
+          ],
+          "costMicros": 1528,
+          "normalizedMicros": 2149,
+          "workflowMs": 19144.46549999999,
+          "fullPassed": false
+        },
+        {
+          "id": "openclaw/imsgcrawl@c6e8c2b371bffb0fc0b0a1667f960b988c225447/owner-consumer-1",
+          "mode": "strong",
+          "calls": [
+            "task-3/strong/first"
+          ],
+          "costMicros": 9438,
+          "normalizedMicros": 15988,
+          "workflowMs": 29842.59375,
+          "fullPassed": true
+        },
+        {
+          "id": "tidwall/gjson@f4220de6b5bd8e60fb9e96caa1153877c64d0299/owner-consumer-1",
+          "mode": "cheap",
+          "calls": [
+            "task-4/cheap/first"
+          ],
+          "costMicros": 837,
+          "normalizedMicros": 5013,
+          "workflowMs": 20202.93849999999,
+          "fullPassed": true
+        },
+        {
+          "id": "tidwall/gjson@f4220de6b5bd8e60fb9e96caa1153877c64d0299/owner-consumer-1",
+          "mode": "strong",
+          "calls": [
+            "task-4/strong/first",
+            "task-4/strong/repair"
+          ],
+          "costMicros": 6681,
+          "normalizedMicros": 94782,
+          "workflowMs": 25364.00308299996,
+          "fullPassed": true
+        },
+        {
+          "id": "tidwall/gjson@f4220de6b5bd8e60fb9e96caa1153877c64d0299/owner-consumer-1",
+          "mode": "fusion",
+          "calls": [
+            "task-4/fusion/first"
+          ],
+          "costMicros": 797,
+          "normalizedMicros": 4973,
+          "workflowMs": 17857.673708999995,
+          "fullPassed": true
+        },
+        {
+          "id": "bmatcuk/doublestar@dbb13b8500008bbb356ea1b5c797cfff9976ff41/owner-consumer-1",
+          "mode": "strong",
+          "calls": [
+            "task-5/strong/first"
+          ],
+          "costMicros": 1970,
+          "normalizedMicros": 11020,
+          "workflowMs": 7435.986042000004,
+          "fullPassed": true
+        },
+        {
+          "id": "bmatcuk/doublestar@dbb13b8500008bbb356ea1b5c797cfff9976ff41/owner-consumer-1",
+          "mode": "fusion",
+          "calls": [
+            "task-5/fusion/first"
+          ],
+          "costMicros": 2110,
+          "normalizedMicros": 11160,
+          "workflowMs": 10606.946417000028,
+          "fullPassed": true
+        },
+        {
+          "id": "bmatcuk/doublestar@dbb13b8500008bbb356ea1b5c797cfff9976ff41/owner-consumer-1",
+          "mode": "cheap",
+          "calls": [
+            "task-5/cheap/first"
+          ],
+          "costMicros": 883,
+          "normalizedMicros": 1740,
+          "workflowMs": 14310.653500000015,
+          "fullPassed": true
+        }
+      ],
+      "developmentLead": false
+    },
+    "assertion-prompt-v228": {
+      "protocolSha256": "54c1786ee1e0021b651596ce337411f31bf7adb34f1337b1e27f77262ab435f5",
+      "resultSha256": "d1bdd2af455ebc6eccd627af1af53f47ee1351d0885c19f9c5be53172d757e73",
+      "summary": {
+        "baseline": {
+          "passes": 3,
+          "costMicros": 5055,
+          "normalizedMicros": 12635,
+          "callLatencyMs": 67070.96991700001
+        },
+        "assertions": {
+          "passes": 3,
+          "costMicros": 15141,
+          "normalizedMicros": 13027,
+          "callLatencyMs": 73275.24029400002
+        }
+      },
+      "newCostMicros": 20196,
+      "productionQualified": false,
+      "rows": [
+        {
+          "id": "task-1/baseline",
+          "sourceId": "openclaw/imsgcrawl@1bde235fbae6262f64a36631d3109cb8022063c5",
+          "arm": "baseline",
+          "fullPassed": true,
+          "costMicros": 1000,
+          "normalizedMicros": 1531,
+          "callLatencyMs": 15750.664959000002
+        },
+        {
+          "id": "task-1/assertions",
+          "sourceId": "openclaw/imsgcrawl@1bde235fbae6262f64a36631d3109cb8022063c5",
+          "arm": "assertions",
+          "fullPassed": true,
+          "costMicros": 1706,
+          "normalizedMicros": 1557,
+          "callLatencyMs": 14072.0645
+        },
+        {
+          "id": "task-2/assertions",
+          "sourceId": "openclaw/photoscrawl@68e4aaaebf4b117906d09272a093ecdf29f91b4b",
+          "arm": "assertions",
+          "fullPassed": false,
+          "costMicros": 3219,
+          "normalizedMicros": 2829,
+          "callLatencyMs": 21402.294458999997
+        },
+        {
+          "id": "task-2/baseline",
+          "sourceId": "openclaw/photoscrawl@68e4aaaebf4b117906d09272a093ecdf29f91b4b",
+          "arm": "baseline",
+          "fullPassed": false,
+          "costMicros": 1565,
+          "normalizedMicros": 2961,
+          "callLatencyMs": 22413.607249999994
+        },
+        {
+          "id": "task-3/baseline",
+          "sourceId": "openclaw/imsgcrawl@c6e8c2b371bffb0fc0b0a1667f960b988c225447",
+          "arm": "baseline",
+          "fullPassed": false,
+          "costMicros": 1157,
+          "normalizedMicros": 1778,
+          "callLatencyMs": 15086.398874999999
+        },
+        {
+          "id": "task-3/assertions",
+          "sourceId": "openclaw/imsgcrawl@c6e8c2b371bffb0fc0b0a1667f960b988c225447",
+          "arm": "assertions",
+          "fullPassed": false,
+          "costMicros": 2251,
+          "normalizedMicros": 2077,
+          "callLatencyMs": 21375.61608400001
+        },
+        {
+          "id": "task-4/assertions",
+          "sourceId": "tidwall/gjson@f4220de6b5bd8e60fb9e96caa1153877c64d0299",
+          "arm": "assertions",
+          "fullPassed": true,
+          "costMicros": 6076,
+          "normalizedMicros": 4915,
+          "callLatencyMs": 4757.111084000004
+        },
+        {
+          "id": "task-4/baseline",
+          "sourceId": "tidwall/gjson@f4220de6b5bd8e60fb9e96caa1153877c64d0299",
+          "arm": "baseline",
+          "fullPassed": true,
+          "costMicros": 704,
+          "normalizedMicros": 4879,
+          "callLatencyMs": 5048.088458000013
+        },
+        {
+          "id": "task-5/baseline",
+          "sourceId": "bmatcuk/doublestar@dbb13b8500008bbb356ea1b5c797cfff9976ff41",
+          "arm": "baseline",
+          "fullPassed": true,
+          "costMicros": 629,
+          "normalizedMicros": 1486,
+          "callLatencyMs": 8772.210374999995
+        },
+        {
+          "id": "task-5/assertions",
+          "sourceId": "bmatcuk/doublestar@dbb13b8500008bbb356ea1b5c797cfff9976ff41",
+          "arm": "assertions",
+          "fullPassed": true,
+          "costMicros": 1889,
+          "normalizedMicros": 1649,
+          "callLatencyMs": 11668.154167
+        }
+      ],
+      "componentLead": false
+    },
+    "repair-effort-v229": {
+      "protocolSha256": "88f1e2cb81e09b7a5d55692499e9764236490a9fc540a3ebbec8917dc20f313d",
+      "resultSha256": "0a4203b60308f0d2b8ee7147814faaf2f8f677fa43add5f5313250ae86897382",
+      "summary": {
+        "low": {
+          "passes": 2,
+          "costMicros": 16107,
+          "normalizedMicros": 37214,
+          "callLatencyMs": 39011.472208
+        },
+        "none": {
+          "passes": 2,
+          "costMicros": 48325,
+          "normalizedMicros": 42449,
+          "callLatencyMs": 45205.48683400001
+        }
+      },
+      "newCostMicros": 64432,
+      "productionQualified": false,
+      "rows": [
+        {
+          "id": "task-2/low",
+          "sourceId": "openclaw/photoscrawl@68e4aaaebf4b117906d09272a093ecdf29f91b4b",
+          "arm": "low",
+          "fullPassed": true,
+          "costMicros": 6330,
+          "normalizedMicros": 20809,
+          "callLatencyMs": 15162.915916
+        },
+        {
+          "id": "task-2/none",
+          "sourceId": "openclaw/photoscrawl@68e4aaaebf4b117906d09272a093ecdf29f91b4b",
+          "arm": "none",
+          "fullPassed": true,
+          "costMicros": 24737,
+          "normalizedMicros": 20604,
+          "callLatencyMs": 11189.714334
+        },
+        {
+          "id": "task-3/none",
+          "sourceId": "openclaw/imsgcrawl@c6e8c2b371bffb0fc0b0a1667f960b988c225447",
+          "arm": "none",
+          "fullPassed": true,
+          "costMicros": 23588,
+          "normalizedMicros": 21845,
+          "callLatencyMs": 34015.77250000001
+        },
+        {
+          "id": "task-3/low",
+          "sourceId": "openclaw/imsgcrawl@c6e8c2b371bffb0fc0b0a1667f960b988c225447",
+          "arm": "low",
+          "fullPassed": true,
+          "costMicros": 9777,
+          "normalizedMicros": 16405,
+          "callLatencyMs": 23848.556292
+        }
+      ],
+      "componentLead": false
     }
   },
   "sources": [
@@ -415,5 +783,5 @@
     },
     "maxOutputTokens": 8192
   },
-  "totalNewCostMicros": 208277
+  "totalNewCostMicros": 348754
 }
