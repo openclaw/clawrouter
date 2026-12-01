@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Rotate offline fusion comparison order within each repeated source case and retain the executed order in receipts.
+
 - Export repeated fusion repair panels to paired evaluation with original source identities, complete costs, and failed attempts preserved.
 
 - Preserve intermediate public receipts and defer full grading in independent fusion repair-policy comparisons.

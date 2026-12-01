@@ -39,13 +39,32 @@ export function comparisonSummary(rows, expectedIds) {
   return { summary, preserved, developmentLead, productionQualified: false };
 }
 
+// Rotate repeated source cases as well as distinct tasks. A multiple-of-three
+// panel must not give the same source the same first arm on every repeat.
+export function repairPanelSchedule(tasks) {
+  assert.ok(Array.isArray(tasks) && tasks.length > 0, 'invalid_panel_tasks');
+  const ids = new Set(), sources = new Map();
+  return Array.from(tasks, task => {
+    assert.ok(task && typeof task.id === 'string' && task.id.length > 0, 'invalid_task_id');
+    assert.ok(!ids.has(task.id), 'duplicate_task_id'); ids.add(task.id);
+    const explicitSource = Object.hasOwn(task, 'sourceId');
+    if (explicitSource) assert.ok(typeof task.sourceId === 'string' && task.sourceId.length > 0, 'invalid_source_id');
+    const key = JSON.stringify([explicitSource, explicitSource ? task.sourceId : task.id]);
+    if (!sources.has(key)) sources.set(key, { offset: sources.size % 3, count: 0 });
+    const source = sources.get(key), sourceOccurrence = ++source.count;
+    const rotation = (source.offset + sourceOccurrence - 1) % 3;
+    const modes = ['cheap', 'strong', 'fusion'];
+    modes.push(...modes.splice(0, rotation));
+    return { id: task.id, sourceOccurrence, modes };
+  });
+}
+
 // The callbacks own provider/native execution. Full grading cannot influence selection.
 export async function runRepairPanel(tasks, { generate, measure, save, warm, now = () => performance.now() }) {
-  const selected = [];
-  assert.ok(tasks.length > 0 && new Set(tasks.map(f => f.id)).size === tasks.length);
+  const schedule = repairPanelSchedule(tasks), selected = [];
   for (const [i, task] of tasks.entries()) {
     await warm(task, i);
-    const modes = ['cheap', 'strong', 'fusion']; modes.push(...modes.splice(0, i % 3));
+    const { modes, sourceOccurrence } = schedule[i];
     for (const mode of modes) {
       const started = now(), calls = [];
       async function leg(role, suffix) {
@@ -63,7 +82,7 @@ export async function runRepairPanel(tasks, { generate, measure, save, warm, now
       }
       let chosen = await leg(mode === 'strong' ? 'strong' : 'cheap', 'first');
       if (mode === 'fusion' && (chosen.public === null || !passed(chosen.public))) chosen = await leg('strong', 'fallback');
-      const row = { id: task.id, taskIndex: i, mode, files: chosen.files, public: chosen.public,
+      const row = { id: task.id, taskIndex: i, mode, modeOrder: [...modes], sourceOccurrence, files: chosen.files, public: chosen.public,
         calls: calls.map(call => call.id), costMicros: calls.reduce((n, call) => n + call.costMicros, 0),
         normalizedMicros: calls.reduce((n, call) => n + call.normalizedMicros, 0), workflowMs: now() - started };
       await save(`selection-${i + 1}-${mode}`, row); selected.push(row);
