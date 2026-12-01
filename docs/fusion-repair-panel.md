@@ -38,6 +38,23 @@ Callback errors propagate without automatic retry. The caller must preserve
 uncertain provider accounting before deciding whether another run is safe.
 This helper does not authenticate callback receipts or enforce their isolation.
 
+## Matched public repair
+
+Set `matchedRepair: true` in the callback options to compare fusion with a
+strong control that can also repair a failed public check. Both adaptive arms
+have at most two calls; cheap-only still has one. A public pass stops either
+adaptive arm. Missing artifacts can use the same single repair allowance.
+
+For a repair, `generate(taskIndex, role, callId, previous)` receives a copy of
+that arm's prior `{ files, public, call }` receipt. The strong control uses a
+`/repair` call ID; fusion retains `/fallback`. Initial calls have no fourth
+argument. Apply the same public-feedback prompt policy to both repair calls;
+the helper does not construct prompts. Full evaluation remains unavailable
+until all selections finish. Enabled rows include `matchedRepair: true`.
+
+The default remains a single strong attempt and a fresh fusion fallback with
+the original three-argument generation callback.
+
 ## Scoring
 
 `comparisonSummary(rows, expectedIds)` rejects mismatched panels and invalid or
