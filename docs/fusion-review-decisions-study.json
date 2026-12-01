@@ -1,0 +1,400 @@
+{
+  "version": 1,
+  "scope": "Exposed development decisions for the existing 32-row study. Frozen decisions were scored after collection. The retry policy includes all original judge costs and one retry for each truncated response. Normalized cost uses the same fixed tariff as the baseline, not incremental campaign spending. No source, prompts, model outputs, provider identifiers or deployment qualification.",
+  "policies": [
+    {
+      "name": "initial-judge",
+      "decisions": [
+        {
+          "id": "trial-01",
+          "decision": "review",
+          "valid": false,
+          "judgeNormalizedMicros": 2001
+        },
+        {
+          "id": "trial-02",
+          "decision": "review",
+          "valid": true,
+          "judgeNormalizedMicros": 0
+        },
+        {
+          "id": "trial-03",
+          "decision": "stop",
+          "valid": true,
+          "judgeNormalizedMicros": 655
+        },
+        {
+          "id": "trial-04",
+          "decision": "review",
+          "valid": true,
+          "judgeNormalizedMicros": 914
+        },
+        {
+          "id": "trial-05",
+          "decision": "stop",
+          "valid": true,
+          "judgeNormalizedMicros": 797
+        },
+        {
+          "id": "trial-06",
+          "decision": "review",
+          "valid": true,
+          "judgeNormalizedMicros": 1429
+        },
+        {
+          "id": "trial-07",
+          "decision": "review",
+          "valid": true,
+          "judgeNormalizedMicros": 636
+        },
+        {
+          "id": "trial-08",
+          "decision": "review",
+          "valid": true,
+          "judgeNormalizedMicros": 0
+        },
+        {
+          "id": "trial-09",
+          "decision": "stop",
+          "valid": true,
+          "judgeNormalizedMicros": 709
+        },
+        {
+          "id": "trial-10",
+          "decision": "review",
+          "valid": true,
+          "judgeNormalizedMicros": 1068
+        },
+        {
+          "id": "trial-11",
+          "decision": "review",
+          "valid": false,
+          "judgeNormalizedMicros": 2003
+        },
+        {
+          "id": "trial-12",
+          "decision": "review",
+          "valid": true,
+          "judgeNormalizedMicros": 935
+        },
+        {
+          "id": "trial-13",
+          "decision": "stop",
+          "valid": true,
+          "judgeNormalizedMicros": 604
+        },
+        {
+          "id": "trial-14",
+          "decision": "stop",
+          "valid": true,
+          "judgeNormalizedMicros": 893
+        },
+        {
+          "id": "trial-15",
+          "decision": "stop",
+          "valid": true,
+          "judgeNormalizedMicros": 759
+        },
+        {
+          "id": "trial-16",
+          "decision": "stop",
+          "valid": true,
+          "judgeNormalizedMicros": 1426
+        },
+        {
+          "id": "trial-17",
+          "decision": "review",
+          "valid": true,
+          "judgeNormalizedMicros": 567
+        },
+        {
+          "id": "trial-18",
+          "decision": "review",
+          "valid": false,
+          "judgeNormalizedMicros": 1816
+        },
+        {
+          "id": "trial-19",
+          "decision": "review",
+          "valid": false,
+          "judgeNormalizedMicros": 847
+        },
+        {
+          "id": "trial-20",
+          "decision": "review",
+          "valid": true,
+          "judgeNormalizedMicros": 996
+        },
+        {
+          "id": "trial-21",
+          "decision": "review",
+          "valid": false,
+          "judgeNormalizedMicros": 1981
+        },
+        {
+          "id": "trial-22",
+          "decision": "review",
+          "valid": true,
+          "judgeNormalizedMicros": 0
+        },
+        {
+          "id": "trial-23",
+          "decision": "review",
+          "valid": true,
+          "judgeNormalizedMicros": 534
+        },
+        {
+          "id": "trial-24",
+          "decision": "review",
+          "valid": false,
+          "judgeNormalizedMicros": 953
+        },
+        {
+          "id": "trial-25",
+          "decision": "stop",
+          "valid": true,
+          "judgeNormalizedMicros": 556
+        },
+        {
+          "id": "trial-26",
+          "decision": "review",
+          "valid": true,
+          "judgeNormalizedMicros": 1443
+        },
+        {
+          "id": "trial-27",
+          "decision": "review",
+          "valid": true,
+          "judgeNormalizedMicros": 683
+        },
+        {
+          "id": "trial-28",
+          "decision": "review",
+          "valid": false,
+          "judgeNormalizedMicros": 1823
+        },
+        {
+          "id": "trial-29",
+          "decision": "stop",
+          "valid": true,
+          "judgeNormalizedMicros": 721
+        },
+        {
+          "id": "trial-30",
+          "decision": "review",
+          "valid": true,
+          "judgeNormalizedMicros": 1111
+        },
+        {
+          "id": "trial-31",
+          "decision": "review",
+          "valid": true,
+          "judgeNormalizedMicros": 1870
+        },
+        {
+          "id": "trial-32",
+          "decision": "review",
+          "valid": true,
+          "judgeNormalizedMicros": 805
+        }
+      ]
+    },
+    {
+      "name": "one-truncation-retry",
+      "decisions": [
+        {
+          "id": "trial-01",
+          "decision": "stop",
+          "valid": true,
+          "judgeNormalizedMicros": 3971
+        },
+        {
+          "id": "trial-02",
+          "decision": "review",
+          "valid": true,
+          "judgeNormalizedMicros": 0
+        },
+        {
+          "id": "trial-03",
+          "decision": "stop",
+          "valid": true,
+          "judgeNormalizedMicros": 655
+        },
+        {
+          "id": "trial-04",
+          "decision": "review",
+          "valid": true,
+          "judgeNormalizedMicros": 914
+        },
+        {
+          "id": "trial-05",
+          "decision": "stop",
+          "valid": true,
+          "judgeNormalizedMicros": 797
+        },
+        {
+          "id": "trial-06",
+          "decision": "review",
+          "valid": true,
+          "judgeNormalizedMicros": 1429
+        },
+        {
+          "id": "trial-07",
+          "decision": "review",
+          "valid": true,
+          "judgeNormalizedMicros": 636
+        },
+        {
+          "id": "trial-08",
+          "decision": "review",
+          "valid": true,
+          "judgeNormalizedMicros": 0
+        },
+        {
+          "id": "trial-09",
+          "decision": "stop",
+          "valid": true,
+          "judgeNormalizedMicros": 709
+        },
+        {
+          "id": "trial-10",
+          "decision": "review",
+          "valid": true,
+          "judgeNormalizedMicros": 1068
+        },
+        {
+          "id": "trial-11",
+          "decision": "stop",
+          "valid": true,
+          "judgeNormalizedMicros": 4033
+        },
+        {
+          "id": "trial-12",
+          "decision": "review",
+          "valid": true,
+          "judgeNormalizedMicros": 935
+        },
+        {
+          "id": "trial-13",
+          "decision": "stop",
+          "valid": true,
+          "judgeNormalizedMicros": 604
+        },
+        {
+          "id": "trial-14",
+          "decision": "stop",
+          "valid": true,
+          "judgeNormalizedMicros": 893
+        },
+        {
+          "id": "trial-15",
+          "decision": "stop",
+          "valid": true,
+          "judgeNormalizedMicros": 759
+        },
+        {
+          "id": "trial-16",
+          "decision": "stop",
+          "valid": true,
+          "judgeNormalizedMicros": 1426
+        },
+        {
+          "id": "trial-17",
+          "decision": "review",
+          "valid": true,
+          "judgeNormalizedMicros": 567
+        },
+        {
+          "id": "trial-18",
+          "decision": "review",
+          "valid": true,
+          "judgeNormalizedMicros": 3589
+        },
+        {
+          "id": "trial-19",
+          "decision": "stop",
+          "valid": true,
+          "judgeNormalizedMicros": 1566
+        },
+        {
+          "id": "trial-20",
+          "decision": "review",
+          "valid": true,
+          "judgeNormalizedMicros": 996
+        },
+        {
+          "id": "trial-21",
+          "decision": "stop",
+          "valid": true,
+          "judgeNormalizedMicros": 3969
+        },
+        {
+          "id": "trial-22",
+          "decision": "review",
+          "valid": true,
+          "judgeNormalizedMicros": 0
+        },
+        {
+          "id": "trial-23",
+          "decision": "review",
+          "valid": true,
+          "judgeNormalizedMicros": 534
+        },
+        {
+          "id": "trial-24",
+          "decision": "stop",
+          "valid": true,
+          "judgeNormalizedMicros": 1906
+        },
+        {
+          "id": "trial-25",
+          "decision": "stop",
+          "valid": true,
+          "judgeNormalizedMicros": 556
+        },
+        {
+          "id": "trial-26",
+          "decision": "review",
+          "valid": true,
+          "judgeNormalizedMicros": 1443
+        },
+        {
+          "id": "trial-27",
+          "decision": "review",
+          "valid": true,
+          "judgeNormalizedMicros": 683
+        },
+        {
+          "id": "trial-28",
+          "decision": "stop",
+          "valid": true,
+          "judgeNormalizedMicros": 3705
+        },
+        {
+          "id": "trial-29",
+          "decision": "stop",
+          "valid": true,
+          "judgeNormalizedMicros": 721
+        },
+        {
+          "id": "trial-30",
+          "decision": "review",
+          "valid": true,
+          "judgeNormalizedMicros": 1111
+        },
+        {
+          "id": "trial-31",
+          "decision": "review",
+          "valid": true,
+          "judgeNormalizedMicros": 1870
+        },
+        {
+          "id": "trial-32",
+          "decision": "review",
+          "valid": true,
+          "judgeNormalizedMicros": 805
+        }
+      ]
+    }
+  ]
+}

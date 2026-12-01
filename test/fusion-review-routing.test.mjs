@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFile } from 'node:fs/promises';
-import { reviewRouteFeatures, fitReviewRoute, stopReview, groupedReviewValidation } from '../scripts/fusion-review-routing.mjs';
+import { reviewRouteFeatures, fitReviewRoute, stopReview, groupedReviewValidation, scoreReviewDecisions } from '../scripts/fusion-review-routing.mjs';
 
 const row = (id, group, size, draftPassed = true) => ({ id, group, publicPassed: true, draftPassed, reviewPassed: true,
   draftNormalizedMicros: 10, reviewNormalizedMicros: 100,
@@ -58,6 +58,57 @@ test('saved development pairs expose training-only savings that do not transfer'
   for (const result of [tasks, repositories]) {
     assert.equal(result.total.lostSuccesses, 5);
     assert.equal(result.total.reviewSuccesses, 32);
+    assert.equal(result.developmentLead, false);
+    assert.equal(result.productionQualified, false);
+  }
+});
+
+const decision = (id, choice = 'stop', cost = 0, valid = true) =>
+  ({ id, decision: choice, valid, judgeNormalizedMicros: cost });
+
+test('measured decisions retain every judge cost and fail closed on invalid or public rejection', () => {
+  const rows = [row('a', 'a', 1), row('b', 'b', 1), { ...row('c', 'c', 1), publicPassed: false }];
+  const result = scoreReviewDecisions(rows, [decision('a', 'stop', 15),
+    decision('b', 'stop', 25, false), decision('c', 'stop', 35)]);
+  assert.equal(result.total.stopped, 1);
+  assert.equal(result.total.invalid, 1);
+  assert.equal(result.total.judgeNormalizedMicros, 75);
+  assert.equal(result.total.normalizedMicros, 285);
+  assert.equal(result.total.reviewNormalizedMicros, 300);
+  assert.equal(result.developmentLead, false);
+  assert.equal(result.productionQualified, false);
+});
+
+test('cost savings never override lost successful reviews', () => {
+  const result = scoreReviewDecisions([row('a', 'a', 1, false)], [decision('a', 'stop', 5)]);
+  assert.equal(result.total.normalizedMicros, 15);
+  assert.equal(result.total.lostSuccesses, 1);
+  assert.equal(result.developmentLead, false);
+});
+
+test('measured decisions require an exact panel and nonnegative integer costs', () => {
+  const rows = [row('a', 'a', 1), row('b', 'b', 1)];
+  for (const decisions of [[decision('a')], [decision('a'), decision('a')],
+    [decision('a'), decision('c')], [decision('a'), decision('b', 'stop', -1)],
+    [decision('a'), decision('b', 'stop', NaN)], [decision('a'), decision('b', 'stop', 0.5)],
+    [decision('a'), { ...decision('b'), valid: 'true' }],
+    [decision('a'), decision('b', 'unknown')]]) {
+    assert.throws(() => scoreReviewDecisions(rows, decisions));
+  }
+});
+
+test('measured development replay rejects overhead-only and lossy savings', async () => {
+  const { rows } = JSON.parse(await readFile(new URL('../docs/fusion-review-routing-study.json', import.meta.url)));
+  const { policies } = JSON.parse(await readFile(new URL('../docs/fusion-review-decisions-study.json', import.meta.url)));
+  const expected = [
+    { stopped: 9, successes: 32, lostSuccesses: 0, normalizedMicros: 515609, invalid: 7, judgeNormalizedMicros: 31535 },
+    { stopped: 15, successes: 29, lostSuccesses: 3, normalizedMicros: 357860, invalid: 0, judgeNormalizedMicros: 42850 },
+  ];
+  assert.equal(policies.length, expected.length);
+  for (const [index, policy] of policies.entries()) {
+    const result = scoreReviewDecisions(rows, policy.decisions);
+    for (const [key, value] of Object.entries(expected[index])) assert.equal(result.total[key], value);
+    assert.equal(result.total.reviewNormalizedMicros, 558071);
     assert.equal(result.developmentLead, false);
     assert.equal(result.productionQualified, false);
   }

@@ -34,6 +34,40 @@ applies that policy to the omitted group. The full-data fit chooses
 The development gate requires no lost review successes, at least one stopped
 review, and at least 20% normalized cost savings in grouped validation.
 
+
+## Measured semantic decisions
+
+The same 32 examples also test a tiny semantic judge that sees the task, current
+source, original source and public diagnostics. Test bodies and prior reviewer
+answers are withheld. A stop requires exact source quotes. Invalid or truncated
+answers continue to review.
+
+| Policy | Stopped reviews | Successes | Lost review successes | Normalized cost, microUSD |
+| --- | ---: | ---: | ---: | ---: |
+| Always review | 0 | 32/32 | 0 | 558,071 |
+| Initial judge, 768 output-token limit | 9 | 32/32 | 0 | 515,609 |
+| One 1,536-token retry for each truncated answer | 15 | 29/32 | 3 | 357,860 |
+
+Both policies fail the same development gate. The initial judge saves only 7.6%.
+Retrying seven truncated responses increases nominal savings to 35.9%, but
+incorrectly skips three reviews that would have fixed failing drafts. Those
+three cases are repetitions of one task. Exact quotations establish source
+grounding; they do not establish that the implementation is correct.
+
+`scoreReviewDecisions(rows, decisions)` replays externally collected decisions.
+It requires exactly one decision per trial, forces invalid decisions and failed
+public checks to review, and charges the supplied judge cost on every route.
+`judgeNormalizedMicros` must include all initial and retry calls for that trial,
+including unsuccessful attempts. Draft and review costs come from the paired
+baseline rows. The scorer rejects losses before recognizing a cost gain and
+always reports `productionQualified: false`.
+
+The second policy is a development amendment after observing truncation,
+not an independent confirmation. Decisions were frozen before each scoring
+step. The public decision fixture retains only opaque trial IDs, decisions,
+validity flags and total normalized judge costs. It is not a production policy
+or evidence for changing the default review behavior.
+
 ## Limits and replay
 
 These are exposed development tasks and previously observed outcomes, with
