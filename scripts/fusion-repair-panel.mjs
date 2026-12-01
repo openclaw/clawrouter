@@ -1,0 +1,80 @@
+import assert from 'node:assert/strict';
+
+function passed(result) {
+  assert.ok(result && typeof result === 'object', 'invalid_evaluation_receipt');
+  assert.equal(typeof result.valid, 'boolean', 'invalid_evaluation_validity');
+  assert.equal(typeof result.passed, 'boolean', 'invalid_evaluation_outcome');
+  assert.ok(result.valid || !result.passed, 'invalid_evaluation_outcome');
+  return result.valid && result.passed;
+}
+
+export function comparisonSummary(rows, expectedIds) {
+  assert.ok(expectedIds.length > 0 && new Set(expectedIds).size === expectedIds.length);
+  assert.equal(rows.length, expectedIds.length * 3);
+  const summary = {};
+  for (const mode of ['cheap', 'strong', 'fusion']) {
+    const selected = rows.filter(row => row.mode === mode);
+    assert.deepEqual(selected.map(row => row.id).sort(), [...expectedIds].sort(), 'unmatched_panel');
+    for (const row of selected) {
+      assert.equal(typeof row.fullPassed, 'boolean');
+      for (const key of ['costMicros', 'normalizedMicros']) assert.ok(Number.isSafeInteger(row[key]) && row[key] >= 0);
+      assert.ok(Number.isFinite(row.workflowMs) && row.workflowMs >= 0);
+    }
+    summary[mode] = {
+      successes: selected.filter(row => row.fullPassed).length,
+      costMicros: selected.reduce((n, row) => n + row.costMicros, 0),
+      normalizedMicros: selected.reduce((n, row) => n + row.normalizedMicros, 0),
+      workflowMs: selected.reduce((n, row) => n + row.workflowMs, 0),
+    };
+    for (const key of ['costMicros', 'normalizedMicros']) assert.ok(Number.isSafeInteger(summary[mode][key]), 'cost_total_overflow');
+    assert.ok(Number.isFinite(summary[mode].workflowMs), 'workflow_total_overflow');
+  }
+  const preserved = rows.filter(row => row.mode === 'strong' && row.fullPassed)
+    .every(row => rows.some(other => other.id === row.id && other.mode === 'fusion' && other.fullPassed));
+  const developmentLead = preserved && summary.strong.successes === expectedIds.length
+    && summary.fusion.successes === expectedIds.length && summary.fusion.successes > summary.cheap.successes
+    && summary.fusion.costMicros <= .9 * summary.strong.costMicros
+    && summary.fusion.normalizedMicros <= .9 * summary.strong.normalizedMicros
+    && summary.fusion.workflowMs <= 1.2 * summary.strong.workflowMs;
+  return { summary, preserved, developmentLead, productionQualified: false };
+}
+
+// The callbacks own provider/native execution. Full grading cannot influence selection.
+export async function runRepairPanel(tasks, { generate, measure, save, warm, now = () => performance.now() }) {
+  const selected = [];
+  assert.ok(tasks.length > 0 && new Set(tasks.map(f => f.id)).size === tasks.length);
+  for (const [i, task] of tasks.entries()) {
+    await warm(task, i);
+    const modes = ['cheap', 'strong', 'fusion']; modes.push(...modes.splice(0, i % 3));
+    for (const mode of modes) {
+      const started = now(), calls = [];
+      async function leg(role, suffix) {
+        const id = `task-${i + 1}/${mode}/${suffix}`;
+        const generated = await generate(i, role, id);
+        assert.equal(generated.record.id, id);
+        for (const key of ['costMicros', 'normalizedMicros']) assert.ok(Number.isSafeInteger(generated.record[key]) && generated.record[key] >= 0);
+        assert.ok(generated.files === null || Array.isArray(generated.files), 'invalid_candidate_files');
+        calls.push(generated.record);
+        const publicResult = generated.files ? await measure(task, generated.files, false) : null;
+        if (generated.files !== null) passed(publicResult);
+        const value = { files: generated.files, public: publicResult, call: id };
+        await save(`leg-${i + 1}-${mode}-${suffix}`, value);
+        return value;
+      }
+      let chosen = await leg(mode === 'strong' ? 'strong' : 'cheap', 'first');
+      if (mode === 'fusion' && (chosen.public === null || !passed(chosen.public))) chosen = await leg('strong', 'fallback');
+      const row = { id: task.id, taskIndex: i, mode, files: chosen.files, public: chosen.public,
+        calls: calls.map(call => call.id), costMicros: calls.reduce((n, call) => n + call.costMicros, 0),
+        normalizedMicros: calls.reduce((n, call) => n + call.normalizedMicros, 0), workflowMs: now() - started };
+      await save(`selection-${i + 1}-${mode}`, row); selected.push(row);
+    }
+  }
+  const rows = [], graded = new Map();
+  for (const row of selected) {
+    const key = JSON.stringify([row.taskIndex, row.files]);
+    if (!graded.has(key)) graded.set(key, row.files ? await measure(tasks[row.taskIndex], row.files, true) : null);
+    const full = graded.get(key), value = { ...row, full, fullPassed: row.files === null ? false : passed(full) };
+    rows.push(value); await save(`grade-${row.taskIndex + 1}-${row.mode}`, value);
+  }
+  return { rows, ...comparisonSummary(rows, tasks.map(f => f.id)) };
+}

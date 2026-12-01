@@ -1,0 +1,71 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { comparisonSummary, runRepairPanel } from '../scripts/fusion-repair-panel.mjs';
+
+test('fallback is independent, traces precede selection, and all selections precede full grading', async () => {
+  const fixtures = ['a', 'b'].map(id => ({ id }));
+  const saved = new Set(), requests = [], fullCalls = [];
+  const result = await runRepairPanel(fixtures, {
+    warm: async () => {}, now: () => 1,
+    generate: async (i, role, id) => {
+      requests.push({ i, role, id });
+      return { files: [{ path: 'source', content: role }], record: { id, costMicros: role === 'cheap' ? 1 : 10, normalizedMicros: role === 'cheap' ? 1 : 10 } };
+    },
+    measure: async (fixture, files, full) => {
+      if (full) { assert.equal([...saved].filter(name => name.startsWith('selection-')).length, 6); fullCalls.push(fixture.id); }
+      return { valid: true, passed: files[0].content === 'strong' };
+    },
+    save: async name => {
+      if (name.startsWith('selection-')) assert.ok(saved.has(name.replace('selection-', 'leg-') + '-first'));
+      saved.add(name);
+    },
+  });
+  assert.equal(requests.length, 8);
+  assert.equal(new Set(requests.map(row => row.id)).size, 8);
+  assert.equal(requests.filter(row => row.id.endsWith('/fallback') && row.role === 'strong').length, 2);
+  assert.equal(result.summary.fusion.successes, 2);
+  assert.equal(result.summary.fusion.costMicros, 22);
+  assert.equal(result.developmentLead, false);
+  assert.equal(fullCalls.length, 4, 'identical selected candidates share full receipts');
+});
+
+test('a public pass stops fusion even when full grading later fails', async () => {
+  const requests = [];
+  const result = await runRepairPanel([{ id: 'a' }], {
+    warm: async () => {}, now: () => 0, save: async () => {},
+    generate: async (i, role, id) => { requests.push(id); return { files: [{ path: 'a', content: id }], record: { id, costMicros: 1, normalizedMicros: 1 } }; },
+    measure: async (f, files, full) => ({ valid: true, passed: !full }),
+  });
+  assert.equal(requests.length, 3);
+  assert.equal(result.summary.fusion.successes, 0);
+  assert.equal(result.preserved, true);
+});
+
+test('the summary rejects invalid metrics and mismatched task panels', () => {
+  const rows = ['cheap', 'strong', 'fusion'].map(mode => ({ id: 'a', mode, costMicros: 1, normalizedMicros: 1, workflowMs: 0, fullPassed: true }));
+  assert.equal(comparisonSummary(rows, ['a']).developmentLead, false);
+  assert.throws(() => comparisonSummary(rows, ['b']), /unmatched_panel/);
+  assert.throws(() => comparisonSummary(rows.map(row => ({ ...row, costMicros: -1 })), ['a']));
+  const overflow = rows.flatMap(row => ['a', 'b'].map(id => ({ ...row, id, costMicros: Number.MAX_SAFE_INTEGER })));
+  assert.throws(() => comparisonSummary(overflow, ['a', 'b']), /cost_total_overflow/);
+});
+
+test('a callback failure aborts without retrying or grading uncertain execution', async () => {
+  let calls = 0;
+  await assert.rejects(runRepairPanel([{ id: 'a' }], {
+    warm: async () => {}, save: async () => {},
+    generate: async () => { calls++; throw new Error('provider outcome unknown'); },
+    measure: async () => assert.fail('must not grade after failed generation'),
+  }), /provider outcome unknown/);
+  assert.equal(calls, 1);
+});
+
+test('invalid evaluation booleans cannot be treated as successful outcomes', async () => {
+  for (const receipt of [null, { valid: false }, { valid: 'false', passed: true }, { valid: true, passed: 'false' }, { valid: false, passed: true }]) {
+    await assert.rejects(runRepairPanel([{ id: 'a' }], {
+      warm: async () => {}, save: async () => {},
+      generate: async (i, role, id) => ({ files: [], record: { id, costMicros: 1, normalizedMicros: 1 } }),
+      measure: async () => receipt,
+    }), /invalid_evaluation/);
+  }
+});
