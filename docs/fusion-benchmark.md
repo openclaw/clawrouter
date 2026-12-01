@@ -619,3 +619,41 @@ the replay procedure's source hash and every substitution, and rerun public
 verification and final grading. The helper does not authorize another model
 call or alter the original experiment. It must not normalize feedback sent in
 new inference requests or relax a grading outcome.
+
+
+## Fresh native repair smoke (December 2026)
+
+A [three-task native smoke](fusion-fresh-native-study.json) compared cheap-only,
+strong-only, and cheap-first Fusion on Markdown numeric precision, Retry-After
+bounds, and atomic schema rollback. These are three repairs in two public
+repositories, with one fresh generation per strategy. Their source was excluded
+from recorded campaign inputs before inference; pretraining exposure is unknown.
+Source references: [numeric precision](https://github.com/openclaw/notcrawl/commit/89eaeef880ff2dd2cff29ea50f25418a69aa52f2),
+[retry bounds](https://github.com/openclaw/slacrawl/commit/41a28ebcc58bcfabfb675cc138b0f81ca2b204c4), and
+[schema rollback](https://github.com/openclaw/slacrawl/commit/5b1fc3c06c01251191bfa0fc3ea8204219a13bea).
+
+The original package tests and fixtures were retained. Each original baseline
+passed; independent public and hidden regression partitions failed on the parent
+and passed on the reference. Six reference preflights also passed in the final
+runner. All strategy selections completed before full grading. Strong-only and
+Fusion had the same allowance for one strong repair after a public failure.
+
+| Strategy | Solved | Usage-tariff cost | Normalized cost | Workflow time |
+| --- | --- | --- | --- | --- |
+| Cheap-only | 3/3 | $0.003951 | $0.012624 | 27.220s |
+| Strong-only | 3/3 | $0.152056 | $0.122662 | 37.357s |
+| Fusion | 3/3 | $0.013587 | $0.012555 | 25.197s |
+
+Fusion used 91.1% less tariff cost, 89.8% less normalized cost, and 32.5% less
+workflow time than strong-only in this run. However, no repair was invoked: all
+nine public checks passed initially. Fusion therefore behaved as another
+cheap-only sample. Cheap-only solved every task and cost less. The run supports
+cheap-first routing on these cases; it does not demonstrate a collaboration gain
+or qualify production routing. The development-lead gate remained false.
+
+Tariff costs use recorded token usage and fixed native prices, not invoices.
+Normalization prices all input tokens at the ordinary input rate; differing
+cache usage explains part of the tariff-cost spread. Workflow time includes
+model calls and public verification, excluding shared reference warmup and final
+grading. Three cases and one draw per strategy cannot establish a stable latency
+or quality difference. The complete run cost $0.169594 in inference.

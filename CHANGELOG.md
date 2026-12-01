@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Record a three-task native repair smoke where cheap-only, strong-only and Fusion all pass; distinguish lower routing cost from an unproven collaboration gain.
+
 - Add opt-in matched public repair to offline fusion comparisons, with the same one-repair allowance for strong and fusion arms.
 
 - Rotate offline fusion comparison order within each repeated source case and retain the executed order in receipts.
