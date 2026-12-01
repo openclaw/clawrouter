@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Record a two-task review transfer where tiny-only matched fusion quality at lower cost and latency.
+
 - Add an opt-in caller-side direct review/edit helper with one conditional follow-up, a four-call ceiling, and complete cost accounting.
 
 - Record a targeted fusion follow-up that matches strong-workflow quality with lower cost on six exposed development trials.

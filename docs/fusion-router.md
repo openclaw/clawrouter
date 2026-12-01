@@ -370,6 +370,9 @@ the task's original source. Keep immutable task originals separately when a
 policy compares source coverage. The [targeted-review study](fusion-partial-revision-study.md)
 uses unchanged allowed files as a risk signal; it does not require editing them
 or establish a general-purpose quality guarantee.
+The [four-task](fusion-partial-review-transfer-study.md) and
+[two-task](fusion-original-transfer-study.md) transfers found no quality gain
+over tiny-only. Keep this policy opt-in pending unseen-task qualification.
 
 `maxRepairAttempts` accepts 0 or 1 and defaults to 1. `deadlineMs` defaults to
 900000 and accepts integers from 1 through 1800000. The result includes
