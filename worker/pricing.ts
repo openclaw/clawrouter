@@ -2,6 +2,7 @@ import { hostedToolPricingGap, claudeSearchTypes } from "./hosted-tool-pricing.t
 import type { DeepSeekSearchRequestPricing, ImageRequestPricing, OutcomeRequestPricing } from "../shared/request-pricing.ts";
 import type { ValidatedNativeUsage } from "./native-response.ts";
 import { actualImageCost, estimateImageCost } from "./image-generation.ts";
+import { isMiniMaxH3ImageFormat } from "./minimax-h3-images.ts";
 import { googleImageRequest } from "./google-image-classification.ts";
 import { googleAudioRequest } from "./google-audio-classification.ts";
 import { jsonBodyBytes } from "./json-body.ts";
@@ -202,7 +203,7 @@ const unpricedNativeAudioFormats = new Set(["groq.transcription", "mistral.trans
 export function requestPricingGap(pricing: ModelPricing | null | undefined, body: Record<string, unknown>, requestFormat: string, parentTools?: ToolKnowledge, selectedUpstreamModel?: string | null): PricingGap | null {
   // GPT Image 2.5 publishes modality rates, not a whole-request reference-input
   // token ceiling. Byte caps and GPT Image 1/vision formulas do not prove one.
-  if (requestFormat === "openai.images_edits") return "opaque_input_bound";
+  if (requestFormat === "openai.images_edits" || isMiniMaxH3ImageFormat(requestFormat)) return "opaque_input_bound";
   // These native uploads have neither a qualified duration bound nor a token tariff.
   // Keep OpenAI's separately qualified soft-token settlement exception separate.
   if (unpricedNativeAudioFormats.has(requestFormat)) return "opaque_input_bound";
@@ -275,7 +276,7 @@ export type PricingEndpoint = Pick<CompiledEndpoint, "request_format" | "outputT
 };
 
 export function estimateModelCost(pricing: ModelPricing, body: Record<string, unknown>, endpoint?: PricingEndpoint, requestPricing?: OutcomeRequestPricing): CostEstimate {
-  if (unpricedGoogleRequestFormats.has(endpoint?.request_format ?? "") || unpricedNativeAudioFormats.has(endpoint?.request_format ?? ""))
+  if (unpricedGoogleRequestFormats.has(endpoint?.request_format ?? "") || unpricedNativeAudioFormats.has(endpoint?.request_format ?? "") || isMiniMaxH3ImageFormat(endpoint?.request_format))
     return { reserveMicros: 0, inputTokens: null, outputTokens: null, pricingAvailable: false };
   if (googleAudioRequest(endpoint?.selectedUpstreamModel, body, endpoint?.request_format ?? "")
     || googleImageRequest(endpoint?.selectedUpstreamModel, body, endpoint?.request_format ?? ""))
@@ -346,7 +347,7 @@ export function modelReservationBounds(pricing: ModelPricing): { minimumMicros: 
 }
 
 export function actualModelCost(pricing: ModelPricing, tokens: PricedTokens, requestFormat?: string): number | null {
-  if (unpricedGoogleRequestFormats.has(requestFormat ?? "") || unpricedNativeAudioFormats.has(requestFormat ?? "")) return null;
+  if (unpricedGoogleRequestFormats.has(requestFormat ?? "") || unpricedNativeAudioFormats.has(requestFormat ?? "") || isMiniMaxH3ImageFormat(requestFormat)) return null;
   if (requestFormat === "google.image_generate" || requestFormat === "google.music_generate"
     || requestFormat === "google.speech_generate_content" || requestFormat === "google.speech_interactions") return null;
   if (pricing.unit === "image_token") return requestFormat === "openai.images_generations" || requestFormat === "openai.images_edits" ? actualImageCost(pricing, tokens) : null;
