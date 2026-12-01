@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Skip text-only Fusion advisers for media-only or blank conversation messages even when system or developer instructions contain text.
+
 - Add an offline optimistic cost bound to reject Fusion policy experiments that cannot preserve baseline successes and meet both cost targets on existing paired observations.
 
 - Document the file-count Fusion cost-gate miss and two unsuccessful component follow-ups with scrubbed per-task measurements.

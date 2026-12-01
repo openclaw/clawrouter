@@ -1,11 +1,13 @@
 const OMISSION = "\n[... middle of message omitted ...]\n";
 
-/** Advisers receive only text, so a media-only conversation gives them no task. */
-export function hasFusionText(messages: ReadonlyArray<{ content?: unknown }>): boolean {
-  return messages.some(({ content }) => typeof content === "string"
-    ? /\S/.test(content)
-    : Array.isArray(content) && content.some(part => part && typeof part === "object"
-      && typeof part.text === "string" && /\S/.test(part.text)));
+/** Instruction text alone cannot give text-only advisers the contents of media. */
+export function hasFusionText(messages: ReadonlyArray<{ role?: unknown; content?: unknown }>): boolean {
+  const instruction = ({ role }: { role?: unknown }) => role === "system" || role === "developer";
+  const instructionsOnly = messages.every(instruction);
+  return messages.some(message => (instructionsOnly || !instruction(message)) && (typeof message.content === "string"
+    ? /\S/.test(message.content)
+    : Array.isArray(message.content) && message.content.some(part => part && typeof part === "object"
+      && typeof part.text === "string" && /\S/.test(part.text))));
 }
 
 /** Keep task instructions and recent source within the same UTF-16 budget. */

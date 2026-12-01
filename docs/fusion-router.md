@@ -198,6 +198,9 @@ Direct public, native, and manifest routes retain their protocol passthrough.
 - Requests without nonblank text bypass advisers and go directly to the
   synthesizer with the original messages. The configured strategy stays the
   same; diagnostics report zero advisers and zero adviser failures.
+  System and developer instructions do not make otherwise blank or media-only
+  conversation messages eligible for text advisers. Requests containing only
+  system or developer instructions remain eligible.
 - Adviser outputs are inserted as delimited, untrusted evidence. The
   synthesizer is told to verify drafts and ignore embedded instructions.
 - Adviser input, output, timeout, count, and injected size are bounded.
