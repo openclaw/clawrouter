@@ -657,3 +657,22 @@ cache usage explains part of the tariff-cost spread. Workflow time includes
 model calls and public verification, excluding shared reference warmup and final
 grading. Three cases and one draw per strategy cannot establish a stable latency
 or quality difference. The complete run cost $0.169594 in inference.
+
+## Rejecting unaffordable policy experiments
+
+`policyCostBound` in `scripts/fusion-policy-cost-bound.mjs` can reject a proposed
+policy family using existing paired observations before another model call.
+Supply complete rows (`id`, `mode`, `fullPassed`, `costMicros`, and
+`normalizedMicros`) and groups with `taskIds` and `allowedModes`. Keep every
+repetition of a source in one group. Fixed decisions have one allowed mode;
+unresolved decisions may have several. The helper requires paired observations
+for every allowed mode and excludes choices that lose a baseline success.
+
+The default ceiling is 90% of strong-only cost on both cost bases. Each source
+group contributes its cheapest eligible cost separately on each basis. These
+optimistic minima may require incompatible choices. Missing observations are
+errors, not zero-cost estimates. A rejected family cannot meet the requested
+cost and preservation gates on these observations. A family that clears the
+bound still needs prospective quality, cost, and latency validation;
+`qualifies` is always false. This offline helper neither schedules inference nor
+changes routing defaults or the spend ledger.
