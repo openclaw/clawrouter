@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Preserve intermediate public receipts and defer full grading in independent fusion repair-policy comparisons.
+
 - Compare offline fusion fallback policies against independent tiny-only and strong-only controls, including failed drafts and routing costs.
 
 - Account for semantic review-judge attempts and retries in offline routing replay, rejecting cost savings that lose successful reviewed outcomes.
