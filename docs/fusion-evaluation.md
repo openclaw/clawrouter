@@ -176,3 +176,19 @@ not increase the independent sample size. The bound assumes independent tasks
 sampled from the target population and a fixed trial protocol. Correlated source
 families, selected tasks, or adaptive tuning invalidate that population claim.
 See [NIST's exact binomial limits](https://www.itl.nist.gov/div898/software/dataplot/refman2/auxillar/exacbici.htm).
+
+
+### Repeated repair-panel execution order
+
+For `runRepairPanel`, give repeated tasks a shared nonempty `sourceId` and a
+unique `id` for each draw. The helper rotates cheap, strong, and fusion order
+for each occurrence of that source, even when the panel size is divisible by
+three. Three occurrences cover each cyclic order; incomplete groups do not
+have that balance. Tasks without `sourceId` keep the existing distinct-task
+rotation. Declare source identity before execution, not from model outcomes.
+
+`repairPanelSchedule(tasks)` exposes the deterministic schedule before execution.
+Each saved selection and grade includes `modeOrder` and `sourceOccurrence`.
+These fields describe cyclic order only: they do not establish independent
+samples, randomized execution, cold caches, or comparable provider load. All
+selections still precede full grading.

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { comparisonSummary, runRepairPanel } from '../scripts/fusion-repair-panel.mjs';
+import { comparisonSummary, repairPanelSchedule, runRepairPanel } from '../scripts/fusion-repair-panel.mjs';
 
 test('fallback is independent, traces precede selection, and all selections precede full grading', async () => {
   const fixtures = ['a', 'b'].map(id => ({ id }));
@@ -80,5 +80,54 @@ test('invalid evaluation booleans cannot be treated as successful outcomes', asy
       generate: async (i, role, id) => ({ files: [], record: { id, costMicros: 1, normalizedMicros: 1 } }),
       measure: async () => receipt,
     }), /invalid_evaluation/);
+  }
+});
+
+
+test('six repeated source cases cycle all three arm orders within each source', async () => {
+  const tasks = Array.from({ length: 3 }, (_, repeat) => Array.from({ length: 6 }, (_, source) => ({
+    id: `${source}/${repeat}`, sourceId: `source-${source}`,
+  }))).flat();
+  const schedule = repairPanelSchedule(tasks);
+  for (let source = 0; source < 6; source++) {
+    const repeats = [schedule[source], schedule[source + 6], schedule[source + 12]];
+    assert.deepEqual(repeats.map(row => row.sourceOccurrence), [1, 2, 3]);
+    assert.equal(new Set(repeats.map(row => row.modes.join(','))).size, 3);
+    for (let position = 0; position < 3; position++) {
+      assert.deepEqual(repeats.map(row => row.modes[position]).sort(), ['cheap', 'fusion', 'strong']);
+    }
+  }
+  const observed = [];
+  const result = await runRepairPanel(tasks, {
+    warm: async () => {}, now: () => 0, save: async () => {},
+    generate: async (i, role, id) => {
+      observed.push(id.split('/')[1]);
+      return { files: [], record: { id, costMicros: 1, normalizedMicros: 1 } };
+    },
+    measure: async () => ({ valid: true, passed: true }),
+  });
+  assert.deepEqual(observed, schedule.flatMap(row => row.modes));
+  for (const row of result.rows) {
+    assert.deepEqual(row.modeOrder, schedule[row.taskIndex].modes);
+    assert.equal(row.sourceOccurrence, schedule[row.taskIndex].sourceOccurrence);
+  }
+});
+
+test('unique tasks keep their prior rotation and explicit sources do not alias task IDs', () => {
+  assert.deepEqual(repairPanelSchedule(['a', 'b', 'c'].map(id => ({ id }))).map(row => row.modes), [
+    ['cheap', 'strong', 'fusion'], ['strong', 'fusion', 'cheap'], ['fusion', 'cheap', 'strong'],
+  ]);
+  assert.deepEqual(repairPanelSchedule([{ id: 'shared' }, { id: 'other', sourceId: 'shared' }])
+    .map(row => row.sourceOccurrence), [1, 1]);
+});
+
+test('the entire source schedule is validated before any callback runs', async () => {
+  for (const tasks of [[{ id: 'a' }, { id: 'a' }], [{ id: 'a' }, { id: 'b', sourceId: '' }], [{ id: 'a', sourceId: null }]]) {
+    let calls = 0;
+    await assert.rejects(runRepairPanel(tasks, {
+      warm: async () => { calls++; }, generate: async () => { calls++; },
+      measure: async () => { calls++; }, save: async () => { calls++; },
+    }));
+    assert.equal(calls, 0);
   }
 });
