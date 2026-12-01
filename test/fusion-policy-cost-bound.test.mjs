@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { policyCostBound } from './fusion-policy-cost-bound.mjs';
+import { policyCostBound } from '../scripts/fusion-policy-cost-bound.mjs';
 
 const row = (id, mode, cost, normalized = cost, fullPassed = true) =>
   ({ id, mode, costMicros: cost, normalizedMicros: normalized, fullPassed });
