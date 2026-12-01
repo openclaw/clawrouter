@@ -18,6 +18,8 @@
 
 - Add `minimax/MiniMax-H3-Image` and `minimax/MiniMax-H3-Image-Highspeed` native and manifest image generation and multi-image edit routes with strict pre-dispatch validation, unpriced accounting guards, and streaming base64 pass-through.
 
+- Extend MiniMax native music codec, transport, credential requirement, selection, and discovery to support `music-3.0` and `music-3.0-free` alongside `music-2.6` and `music-2.6-free` under the existing `minimax-global-music` authorization contract.
+
 - Skip text-only Fusion advisers for media-only or blank conversation messages even when system or developer instructions contain text.
 
 - Add an offline optimistic cost bound to reject Fusion policy experiments that cannot preserve baseline successes and meet both cost targets on existing paired observations.

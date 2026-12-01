@@ -2,7 +2,8 @@ import { mediaObject } from "./media-wire.ts";
 import { createJsonTokenizer } from "./json-tokens.ts";
 import { inputRetirement } from "./input-retirement.ts";
 
-export const miniMaxMusicModels = ["music-2.6", "music-2.6-free", "music-cover", "music-cover-free"] as const;
+export const miniMaxRegularMusicModels = ["music-3.0", "music-3.0-free", "music-2.6", "music-2.6-free"] as const;
+export const miniMaxMusicModels = [...miniMaxRegularMusicModels, "music-cover", "music-cover-free"] as const;
 // Regional documentation observations, not account entitlement, prices or routing authority.
 export const miniMaxMusicAvailability = {
   checkedAt: "2026-11-05",
@@ -30,7 +31,7 @@ export function prepareMiniMaxMusic(region: keyof typeof origins, value: unknown
   const body = object(value); keys(body, ["model", "prompt", "lyrics", "lyrics_optimizer", "is_instrumental", "stream", "output_format", "audio_setting", "audio_url", "audio_base64"]);
   if (typeof body.model !== "string" || !(miniMaxMusicModels as readonly string[]).includes(body.model)
     || body.stream !== true && body.stream !== false || body.output_format !== "hex") fail("request");
-  if (body.stream === false && (region !== "global" || !["music-2.6", "music-2.6-free"].includes(body.model)
+  if (body.stream === false && (region !== "global" || !(miniMaxRegularMusicModels as readonly string[]).includes(body.model)
     || Object.hasOwn(body, "audio_url") || Object.hasOwn(body, "audio_base64"))) fail("unary_request");
   const settings = object(body.audio_setting); keys(settings, ["sample_rate", "bitrate", "format"]);
   if (settings.sample_rate !== 44100 || settings.bitrate !== 256000 || settings.format !== "mp3") fail("audio_settings");
@@ -206,7 +207,7 @@ export async function readMiniMaxMusicStream(response: Response, model: string, 
   catch { regular = response.body.getReader(); }
   const reader = byob ?? regular!, input = inputRetirement(reader);
   const mime = response.headers.get("content-type"), encoding = response.headers.get("content-encoding"), length = response.headers.get("content-length");
-  if (!["music-2.6", "music-2.6-free"].includes(model) || response.status !== 200 || response.redirected || !response.body
+  if (!(miniMaxRegularMusicModels as readonly string[]).includes(model) || response.status !== 200 || response.redirected || !response.body
     || response.headers.has("content-range") || !mime || !/^text\/event-stream(?:\s*;\s*charset\s*=\s*(?:utf-8|"utf-8"))?$/i.test(mime.trim())
     || encoding !== null && encoding.trim().toLowerCase() !== "identity"
     || length !== null && (!/^(0|[1-9][0-9]*)$/.test(length) || Number(length) > maxEnvelope)) {
