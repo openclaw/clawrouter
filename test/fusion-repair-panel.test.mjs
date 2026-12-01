@@ -122,7 +122,14 @@ test('unique tasks keep their prior rotation and explicit sources do not alias t
 });
 
 test('the entire source schedule is validated before any callback runs', async () => {
-  for (const tasks of [[{ id: 'a' }, { id: 'a' }], [{ id: 'a' }, { id: 'b', sourceId: '' }], [{ id: 'a', sourceId: null }]]) {
+  const missingTask = [{ id: 'a' }];
+  missingTask.length = 2;
+  for (const tasks of [
+    missingTask,
+    [{ id: 'a' }, { id: 'a' }],
+    [{ id: 'a' }, { id: 'b', sourceId: '' }],
+    [{ id: 'a', sourceId: null }],
+  ]) {
     let calls = 0;
     await assert.rejects(runRepairPanel(tasks, {
       warm: async () => { calls++; }, generate: async () => { calls++; },

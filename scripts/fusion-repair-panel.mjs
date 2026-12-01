@@ -44,7 +44,7 @@ export function comparisonSummary(rows, expectedIds) {
 export function repairPanelSchedule(tasks) {
   assert.ok(Array.isArray(tasks) && tasks.length > 0, 'invalid_panel_tasks');
   const ids = new Set(), sources = new Map();
-  return tasks.map(task => {
+  return Array.from(tasks, task => {
     assert.ok(task && typeof task.id === 'string' && task.id.length > 0, 'invalid_task_id');
     assert.ok(!ids.has(task.id), 'duplicate_task_id'); ids.add(task.id);
     const explicitSource = Object.hasOwn(task, 'sourceId');
