@@ -8,8 +8,21 @@ test("adviser context needs nonblank text rather than media or tools alone", () 
     { type: "text", text: " " }, { type: "text", text: 1 },
   ] }]]) assert.equal(hasFusionText(messages), false);
   for (const messages of [[{ content: "solve" }], [{ content: [{ type: "text", text: "describe this" }] }],
-    [{ role: "tool", content: "tool result" }], [{ role: "system", content: "instructions" }, { content: null }]]) {
+    [{ role: "tool", content: "tool result" }], [{ role: "system", content: "instructions" }],
+    [{ role: "developer", content: "instructions" }]]) {
     assert.equal(hasFusionText(messages), true);
+  }
+});
+
+test("system and developer instructions do not turn media-only messages into text context", () => {
+  for (const role of ["system", "developer"]) {
+    const instructions = { role, content: "Describe the supplied image." };
+    const media = { role: "user", content: [{ type: "image_url", image_url: { url: "https://images.example/fixture.png" } }] };
+    assert.equal(hasFusionText([instructions, media]), false);
+    assert.equal(hasFusionText([instructions, { role: "user", content: " \n" }]), false);
+    assert.equal(hasFusionText([instructions, { role: "user", content: null }]), false);
+    assert.equal(hasFusionText([instructions, media, { role: "user", content: "Compare its colors." }]), true);
+    assert.equal(hasFusionText([instructions, { role: "tool", content: "Extracted image text." }]), true);
   }
 });
 

@@ -63,9 +63,13 @@ test("Fusion skips text advisers when the conversation has no nonblank text", as
     return Response.json({ choices: [{ finish_reason: "stop", message: { content: "fixture answer" } }],
       usage: { prompt_tokens: 1, completion_tokens: 1 } });
   });
-  for (const messages of [[], [{ role: "user", content: " \n\t" }], [{ role: "user", content: [
+  const cases = [[], [{ role: "user", content: " \n\t" }], [{ role: "user", content: [
     { type: "text", text: " " }, { type: "image_url", image_url: { url: "https://images.example/fixture.png" } },
-  ] }]]) {
+  ] }], ...["system", "developer"].map(role => [
+    { role, content: "Describe the supplied image." },
+    { role: "user", content: [{ type: "image_url", image_url: { url: "https://images.example/fixture.png" } }] },
+  ])];
+  for (const messages of cases) {
     const before = sent.length;
     const response = await f.call({ messages });
     assert.equal(response.status, 200);
@@ -77,7 +81,7 @@ test("Fusion skips text advisers when the conversation has no nonblank text", as
     assert.equal(sent.length, before + 1);
     assert.deepEqual(sent.at(-1).messages, messages);
   }
-  assert.equal(f.events.length, 3);
+  assert.equal(f.events.length, cases.length);
   assert.ok(f.events.every(event => event.compound_request_size === 1
     && event.compound_request_stage === "fusion_synthesizer"));
 });
