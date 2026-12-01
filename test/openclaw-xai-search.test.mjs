@@ -12,7 +12,7 @@ import { runOpenClawConsumer, consumerTypecheckPlan } from "./helpers/openclaw-c
 import { startBundledWorkerdFixture } from "./helpers/workerd.mjs";
 
 const source = process.env.CLAWROUTER_OPENCLAW_CHECKOUT;
-const sourceHead = "3206356e0fff73751495ca6a5c8cd4f3e97caf04";
+const sourceHead = "ab262385555ba20f44afe9f35e44432bea3eef9e";
 const successes = ["success", "rotated", "count_ignored"];
 const failures = ["malformed", "model_mismatch", "incomplete", "error", "oversized", "redirect"];
 const charged = [...successes, ...failures, "cancel"];
