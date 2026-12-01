@@ -6,6 +6,8 @@
 
 - Add an offline optimistic cost bound to reject Fusion policy experiments that cannot preserve baseline successes and meet both cost targets on existing paired observations.
 
+- Record small-model reasoning-effort and matched Fusion measurements, including lower cost and the failed workflow latency gate.
+
 - Record a three-task native repair smoke where cheap-only, strong-only and Fusion all pass; distinguish lower routing cost from an unproven collaboration gain.
 
 - Add opt-in matched public repair to offline fusion comparisons, with the same one-repair allowance for strong and fusion arms.
