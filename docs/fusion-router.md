@@ -1075,3 +1075,12 @@ Compare the reported mean costs and calls. Both commands verify the full-panel
 answer for every case. The optional policy file has the same 4 MiB limit and
 panel binding as live execution. Live pricing, cache behavior,
 model changes, and latency require their own evaluation.
+
+A [ten-task mixed development panel](fusion-mixed-panel-study.md) found fusion
+and the full strong workflow at 10/10, direct strong at 9/10, and tiny at 7/10.
+Fusion cost 50.1% less than the full strong workflow. This one exposed-panel draw
+does not satisfy unseen-task qualification; keep fusion opt-in.
+
+Two fresh confirmation trials on that same panel reached fusion/full strong
+20/20, direct strong 18/20, and tiny 15/20. Fusion saved 34.9% billed cost versus
+full strong. These remain ten distinct development tasks, not unseen qualification.
