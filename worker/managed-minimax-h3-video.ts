@@ -1,3 +1,4 @@
+import { HttpError } from "./http-error.ts";
 import type { ManagedLifecycleAdapter } from "./managed-lifecycle-types.ts";
 import { readMediaJson } from "./managed-media-json.ts";
 import { dropMediaControlUrls, exactMediaParams, mediaObject, noMediaQuery } from "./media-wire.ts";
@@ -226,6 +227,9 @@ export const miniMaxH3VideoManagedAdapter: ManagedLifecycleAdapter = {
       const id = validateMiniMaxH3TaskId(context.expectedId);
       if (response.redirected || (response.status !== 200 && response.status !== 204)) {
         await response.body?.cancel().catch(() => undefined);
+        if (!response.redirected && response.status === 400) {
+          throw new HttpError(409, "minimax_h3_video_cancel_rejected", "MiniMax did not accept cancellation; continue polling the original task");
+        }
         fail("cancel_ack");
       }
       if (response.status === 204) {

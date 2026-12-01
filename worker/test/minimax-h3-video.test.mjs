@@ -616,6 +616,32 @@ for (const useManifest of [false, true]) {
   }
 }
 
+for (const manifest of [false, true]) {
+  test(`compiled MiniMax H3 ${manifest ? "manifest" : "native"}: rejected DELETE keeps the running task observable`, async t => {
+    const f = await setup(t, { pooled: true });
+    f.upstream = request => {
+      if (request.method === "POST") return Response.json(createdPayload());
+      if (request.method === "DELETE") return Response.json({ error: { code: 2013 } }, { status: 400 });
+      return Response.json(taskPayload("running"));
+    };
+    const created = await f.create(manifest);
+    await readJson(created);
+    const state = f.state(created);
+
+    const rejected = await readJson(await f.cancel(manifest), 409);
+    assert.equal(rejected.error.code, "minimax_h3_video_cancel_rejected");
+    assert.equal(state.job().managed.observationUnavailable, undefined);
+    assert.equal((await readJson(await f.read(manifest))).task.status, "running");
+    assert.deepEqual(f.sent.map(request => request.method), ["POST", "GET", "DELETE", "GET"]);
+    assert.equal(state.job().event, null);
+    f.upstream = () => Response.json(taskPayload("succeeded"));
+    assert.equal((await readJson(await f.read(manifest))).task.status, "succeeded");
+    await state.alarm();
+    await f.drain();
+    assert.deepEqual((await f.events()).map(event => event.actual_cost_micros), [700]);
+  });
+}
+
 test("compiled MiniMax H3: collector reauthorizes original caller and blocks polls after revocation or principal disablement", { timeout: 10_000 }, async t => {
   for (const revocation of ["credential_revoked", "principal_disabled"]) {
     const f = await setup(t, { pooled: true });

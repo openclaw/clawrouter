@@ -37,7 +37,7 @@ Because these models only declare `media.predict`, sending them to `/v1/chat/com
 - `ratio` accepts `16:9`, `9:16`, `1:1`, `4:3`, `3:4`, `21:9`, or `adaptive`; text-only requests and `MiniMax-H3-Lite` reference-mode requests require a concrete ratio (rejecting omitted or `adaptive`).
 - Create returns `task_id` and schedules retrieval; retrieve reads `body.task`, verifies `task.id`, and maps `succeeded`, `failed`, `canceled`/`cancelled`, and pending states (`queued`, `preparing`, `processing`, `running`, `pending`).
 - Background collector polls (`collectManagedPrediction`) reauthorize the original caller credential/principal against `/authorization/snapshot` before issuing upstream `GET` requests, honoring credential revocation, principal disablement, and policy revocation.
-- Cancel (`DELETE /v2/video_generation/${task_id}`) accepts HTTP `200` (validating and preserving the bounded JSON acknowledgement such as `task_id`, `action`, and `status`) or HTTP `204` (bodyless) and records `observationUnavailable: "canceled_or_deleted"` conservatively without inferring a refund or polling further.
+- Cancel (`DELETE /v2/video_generation/${task_id}`) accepts HTTP `200` (validating and preserving the bounded JSON acknowledgement such as `task_id`, `action`, and `status`) or HTTP `204` (bodyless) and records `observationUnavailable: "canceled_or_deleted"` conservatively without inferring a refund or polling further. If MiniMax rejects DELETE with HTTP `400`, ClawRouter returns `409 minimax_h3_video_cancel_rejected`; keep polling the original task.
 
 ## Primary documentation
 
