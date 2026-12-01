@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Record a candidate-specific input-screened repair where tiny-only matched fusion quality at lower cost and latency; retain its strict-holdout exclusion.
+
 - Document the ten-task fusion development comparison and two-trial confirmation, including the direct-strong baseline and audited cost savings.
 
 - Record a separately scoped pull-history development comparison where tiny-only matched fusion quality at lower cost and latency.
