@@ -43,3 +43,41 @@ remote scheduling or automatic promotion.
 The [data](fusion-original-transfer-study.json) includes every redacted row,
 acceptance gate, and provenance hash. This two-task smoke test is not unseen-task
 qualification; the original production gate remains unmet.
+
+## Additional pull-history development comparison
+
+The same policy was tested once on the original regression for
+[preserving unpublished contact commits](https://github.com/openclaw/clawdex/pull/23).
+Tiny, initial strong, full strong, and fusion all passed. This is a separate
+development observation: historical inference exposure could not be fully
+resolved, so it is not an unseen-task result and is not pooled with the transfer
+measurements above.
+
+| Policy | Full passes | Model cost | Normalized cost | Summed workflow time |
+| --- | ---: | ---: | ---: | ---: |
+| tiny | 1/1 | $0.001521 | $0.001229 | 4.225 s |
+| strong before review | 1/1 | $0.015797 | $0.012877 | 5.589 s |
+| full strong workflow | 1/1 | $0.035842 | $0.029912 | 23.361 s |
+| targeted fusion | 1/1 | $0.017506 | $0.014226 | 10.501 s |
+
+Six native qualification stages confirmed parent failure and reference success
+on the public, hidden, and full partitions. Every partition retained both
+configured and origin-only remotes; the complete author test file was unchanged.
+The grader retained all 82 original files. Every model received the same editable
+file, four read-only package/dependency files, and public tests, without the
+author implementation or hidden tests. The exact dependency came from existing
+local Git objects and matched the original module checksums. No downloads or
+new compute resources were needed.
+
+Four unique calls cost $0.053348. Offline replay matched both complete review
+policies and their two review stages. The local Swarm ledger reconciled all four
+calls; receipt validation accepted four projections and rejected 20 corruptions.
+These checks cover accounting and recorded execution, not production fitness.
+
+Fusion again failed the required improvement over tiny. Together with the six
+transfer tasks above and in the linked four-task study, this identifies a seventh
+task where additional review bought no observed quality. Cheap public success
+alone is still insufficient for routing: in the separate targeted-review study,
+a vCard candidate passed public tests after modifying every allowed file, then
+failed the full suite. Public success and modified-file coverage are not a safe
+general substitute for review. Keep the policy opt-in.

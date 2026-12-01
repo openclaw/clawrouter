@@ -373,6 +373,9 @@ or establish a general-purpose quality guarantee.
 The [four-task](fusion-partial-review-transfer-study.md) and
 [two-task](fusion-original-transfer-study.md) transfers found no quality gain
 over tiny-only. Keep this policy opt-in pending unseen-task qualification.
+An [additional pull-history development comparison](fusion-original-transfer-study.md#additional-pull-history-development-comparison)
+also found equal quality at substantially lower tiny-only cost. Its historical
+exposure remains unresolved; it does not advance the unseen-task gate.
 
 `maxRepairAttempts` accepts 0 or 1 and defaults to 1. `deadlineMs` defaults to
 900000 and accepts integers from 1 through 1800000. The result includes
