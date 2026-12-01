@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Compare offline fusion fallback policies against independent tiny-only and strong-only controls, including failed drafts and routing costs.
+
 - Account for semantic review-judge attempts and retries in offline routing replay, rejecting cost savings that lose successful reviewed outcomes.
 
 - Add offline review-routing validation that keeps repeated tasks together and rejects training-only cost savings that lose held-out successes.
