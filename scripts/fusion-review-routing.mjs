@@ -92,3 +92,27 @@ export function groupedReviewValidation(rows) {
   return { folds, total, developmentLead: total.lostSuccesses === 0 && total.stopped > 0
     && total.normalizedMicros <= .8 * total.reviewNormalizedMicros, productionQualified: false };
 }
+
+export function scoreReviewDecisions(rows, decisions) {
+  validateRows(rows);
+  assert.ok(Array.isArray(decisions));
+  assert.equal(decisions.length, rows.length, 'review_decisions_require_exact_panel');
+  const indexed = new Map(decisions.map(decision => [decision.id, decision]));
+  assert.equal(indexed.size, decisions.length, 'duplicate_review_decision');
+  const total = { ...scoreReviewRoute([], { kind: 'review' }), invalid: 0, judgeNormalizedMicros: 0 };
+  for (const row of rows) {
+    const decision = indexed.get(row.id);
+    assert.ok(decision, 'missing_review_decision');
+    assert.ok(['review', 'stop'].includes(decision.decision));
+    assert.equal(typeof decision.valid, 'boolean');
+    assert.ok(Number.isSafeInteger(decision.judgeNormalizedMicros) && decision.judgeNormalizedMicros >= 0);
+    const policy = { kind: decision.valid ? decision.decision : 'review' };
+    const score = scoreReviewRoute([row], policy);
+    for (const key of Object.keys(score)) total[key] += score[key];
+    total.invalid += Number(!decision.valid);
+    total.judgeNormalizedMicros += decision.judgeNormalizedMicros;
+    total.normalizedMicros += decision.judgeNormalizedMicros;
+  }
+  return { total, developmentLead: total.lostSuccesses === 0 && total.stopped > 0
+    && total.normalizedMicros <= .8 * total.reviewNormalizedMicros, productionQualified: false };
+}
