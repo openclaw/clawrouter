@@ -1,4 +1,4 @@
-import { mediaObject } from "./media-wire.ts";
+import { mediaHttpsUrl, mediaObject } from "./media-wire.ts";
 
 export const kieKlingModels = ["kling-2.6/text-to-video", "kling-2.6/image-to-video"] as const;
 // Wire qualification only. In particular, a valid image URL grants no asset,
@@ -19,12 +19,7 @@ export function prepareKieKlingWire(value: unknown): {
   if (input.aspect_ratio !== undefined && (typeof input.aspect_ratio !== "string" || !["16:9", "1:1", "9:16"].includes(input.aspect_ratio))) fail("aspect_ratio");
   if (image) {
     if (!Array.isArray(input.image_urls) || input.image_urls.length !== 1) fail("image");
-    const value = input.image_urls[0];
-    if (typeof value !== "string" || !value || value.length > 2048 || /[\s\\]/.test(value)) fail("image_url");
-    let url: URL; try { url = new URL(value); } catch { fail("image_url"); }
-    if (url.protocol !== "https:" || url.username || url.password || url.hash || url.port && url.port !== "443"
-      || !/^[a-z0-9-]+(?:\.[a-z0-9-]+)+$/.test(url.hostname) || /^[\d.]+$/.test(url.hostname)
-      || /(?:^|\.)(?:localhost|local|internal|test|invalid)$/.test(url.hostname)) fail("image_url");
+    if (!mediaHttpsUrl(input.image_urls[0])) fail("image_url");
   }
   return { body: structuredClone(value), model: value.model, mode: image ? "image" : "text",
     requestedDurationSeconds: input.duration === undefined ? null : Number(input.duration),

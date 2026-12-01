@@ -1,4 +1,4 @@
-import { mediaObject } from "./media-wire.ts";
+import { mediaHttpsUrl, mediaObject } from "./media-wire.ts";
 
 export const KIE_SEEDANCE_FROZEN_MODEL = "bytedance/seedance-1.5-pro";
 
@@ -23,12 +23,7 @@ export function prepareKieSeedanceFrozenWire(value: unknown): {
   if (typeof input.generate_audio !== "boolean") fail("generate_audio");
   if (image) {
     if (!Array.isArray(input.input_urls) || input.input_urls.length !== 1) fail("image");
-    const value = input.input_urls[0];
-    if (typeof value !== "string" || !value || value.length > 2048 || /[\s\\]/.test(value)) fail("image_url");
-    let url: URL; try { url = new URL(value); } catch { fail("image_url"); }
-    if (url.protocol !== "https:" || url.username || url.password || url.hash || url.port && url.port !== "443"
-      || !/^[a-z0-9-]+(?:\.[a-z0-9-]+)+$/.test(url.hostname) || /^[\d.]+$/.test(url.hostname)
-      || /(?:^|\.)(?:localhost|local|internal|test|invalid)$/.test(url.hostname)) fail("image_url");
+    if (!mediaHttpsUrl(input.input_urls[0])) fail("image_url");
   }
   return { body: structuredClone(value), model: KIE_SEEDANCE_FROZEN_MODEL, mode: image ? "image" : "text",
     requestedDurationSeconds: input.duration, upstreamCostMicros: null };
