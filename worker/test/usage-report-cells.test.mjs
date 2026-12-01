@@ -32,7 +32,7 @@ const recent=(f,c)=>({query:{...f.query,from:f.now-2*hour,to:c.now}});
 
 test('cells reproduce raw reports exactly across zones, groupings, filters and unaligned edges',{timeout:120000},async t=>{
  const c=clock(t),f=await completeFixture(t,2),shards=[...f.shards.values()];let seed=7;const rand=n=>(seed=(seed*1103515245+12345)%2147483648)%n;
- const start=c.now-5*86400000,classes=[{cost_basis:'manifest_pricing'},{cost_basis:'policy_fixed'},{cost_basis:'unpriced_usage',actual_cost_micros:9},{cost_basis:'unpriced_usage',actual_cost_micros:0,reporting_estimated_cost_micros:4,reporting_estimate_reason:'est'},{cost_basis:'none',actual_cost_micros:0}];
+ const start=c.now-5*86400000,classes=[{cost_basis:'manifest_pricing'},{cost_basis:'policy_fixed'},{cost_basis:'unpriced_usage',actual_cost_micros:9},{cost_basis:'unpriced_usage',actual_cost_micros:0,reporting_estimated_cost_micros:4,reporting_estimate_reason:'est'},{cost_basis:'none',actual_cost_micros:0},{cost_basis:'policy_fixed',actual_cost_micros:1,reporting_estimated_cost_micros:2220000,reporting_estimate_reason:'upstream_manifest_rate'}];
  for(let i=0;i<600;i++){
   // Some rows sit exactly on quarter-hour and local-midnight boundaries.
   const at=i%50===0?Math.floor((start+rand(5*86400000))/900000)*900000:start+rand(5*86400000);
@@ -42,7 +42,7 @@ test('cells reproduce raw reports exactly across zones, groupings, filters and u
  const queries=[];
  for(const timezone of ['UTC','Asia/Kathmandu','Pacific/Chatham','America/New_York'])for(const groupBy of ['user','key','model','provider'])
   queries.push({...f.query,timezone,groupBy,from:start+4321,to:c.now-777});
- for(const filters of [{user:'u1@example.com'},{key:{kind:'credential',id:'k1'}},{key:{kind:'session'}},{model:'m2'},{provider:'anthropic'},{status:'denied'},{lane:'subscription'},{costClass:'estimated'}])
+ for(const filters of [{user:'u1@example.com'},{key:{kind:'credential',id:'k1'}},{key:{kind:'session'}},{model:'m2'},{provider:'anthropic'},{status:'denied'},{lane:'subscription'},{costClass:'estimated'},{costClass:'fixed'}])
   queries.push({...f.query,timezone:'Asia/Kathmandu',groupBy:'key',from:start+4321,to:c.now-777,filters});
  queries.push({...f.query,from:start+86400000,to:start+86400000+7*900000}); // exact quarter-hour endpoints
  queries.push({...f.query,from:start+86400000+60000,to:start+86400000+600000}); // no full slot: raw only

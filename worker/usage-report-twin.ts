@@ -20,17 +20,18 @@ const validated = "*, " + basisCase + " AS basis_class, " +
   "CASE WHEN cached_input_tokens <= input_tokens THEN cached_input_tokens END AS cache_read, " +
   "CASE WHEN cache_write_input_tokens <= input_tokens THEN cache_write_input_tokens END AS cache_write, " +
   "CASE WHEN reasoning_output_tokens <= output_tokens THEN reasoning_output_tokens END AS reasoning";
+const estimate = "reporting_estimated_cost_micros IS NOT NULL AND reporting_estimate_reason != ''";
 const classified = "*, CASE WHEN actual_cost_micros IS NULL OR (basis_class = 'no_charge' AND actual_cost_micros != 0) THEN 'unknown' " +
-  "WHEN basis_class != 'unknown' THEN basis_class " +
+  "WHEN basis_class = 'fixed' AND " + estimate + " THEN 'estimated' WHEN basis_class != 'unknown' THEN basis_class " +
   "WHEN substr(cost_basis, 1, 9) = 'unpriced_' AND reporting_known_cost_micros > 0 AND reporting_known_cost_micros <= actual_cost_micros THEN 'partial' " +
-  "WHEN actual_cost_micros = 0 AND reporting_estimated_cost_micros IS NOT NULL AND reporting_estimate_reason != '' THEN 'estimated' ELSE 'unknown' END AS cost_class";
+  "WHEN actual_cost_micros = 0 AND " + estimate + " THEN 'estimated' ELSE 'unknown' END AS cost_class";
 const source = "actual_cost_micros AS recorded_charge_micros, id, occurred_at_ms, tenant_id, policy_id, principal_key, provider, status, model, credential_id AS key_id, input_tokens, output_tokens, " +
   "CASE WHEN cache_read > input_tokens - cache_write THEN NULL ELSE cache_read END AS cached_input_tokens, " +
   "CASE WHEN cache_read > input_tokens - cache_write THEN NULL ELSE cache_write END AS cache_write_input_tokens, reasoning AS reasoning_output_tokens, " +
   "CASE WHEN request_format IN (" + [...utilityFormats].map(format => "'" + format + "'").join(", ") + ") OR (request_format = 'anthropic.messages' AND capability = 'llm.count_tokens') THEN 'utility' ELSE 'generation' END AS call_kind, " +
   "CASE grant_lane WHEN 'subscription' THEN 'subscription' WHEN 'api_key' THEN 'api' WHEN 'environment' THEN 'api' ELSE 'unattributed' END AS lane, cost_class, " +
   "CASE WHEN cost_class = 'unknown' THEN NULL WHEN basis_class = 'unknown' AND cost_class = 'partial' THEN reporting_known_cost_micros " +
-  "WHEN basis_class = 'unknown' AND cost_class = 'estimated' THEN reporting_estimated_cost_micros ELSE actual_cost_micros END AS reporting_cost_micros";
+  "WHEN cost_class = 'estimated' AND basis_class IN ('unknown', 'fixed') THEN reporting_estimated_cost_micros ELSE actual_cost_micros END AS reporting_cost_micros";
 /** Scalar-only SQL twin of projectUsageEvent as CTEs ending in `source`; `owned` selects twinOwnedColumns(). */
 export function twinCte(owned: string): string {
   return "owned AS MATERIALIZED (" + owned + "), validated AS (SELECT " + validated + " FROM owned), classified AS (SELECT " + classified + " FROM validated), source AS (SELECT " + source + " FROM classified)";

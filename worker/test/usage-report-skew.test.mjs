@@ -132,8 +132,8 @@ test('history that predates the projection: upgrade stops extending its unread p
   if(c.h&&c.f===c.g&&c.g>=s.sql.exec('SELECT MAX(rowid) AS n FROM usage_events')[0].n)return;at+=ttl+1;}assert.fail('alarm steps did not settle');};
  const query=()=>({...f.query,from:start-2*3600000,to:at,groupBy:'model'});
  const byModel=r=>Object.fromEntries(r.groups.map(g=>[g.identity.value,g.metrics.calls]));
- const read=async source=>{f.calls.length=0;const r=complete(await f.read({query:query()})),groups=f.calls.filter(c=>c.body.action==='groups');
-  assert.ok(groups.length&&groups.every(c=>c.body.allowance.plan==='cells'&&c.body.cut.source===source));assert.deepEqual(byModel(r),truth());return r;};
+ const read=async(source,plan='cells')=>{f.calls.length=0;const r=complete(await f.read({query:query()})),groups=f.calls.filter(c=>c.body.action==='groups');
+  assert.ok(groups.length&&groups.every(c=>c.body.allowance.plan===plan&&c.body.cut.source===source));assert.deepEqual(byModel(r),truth());return r;};
  // The deployed writer projects every new row, but coverage never verified the older history: no reader uses the copy.
  for(let i=0;i<2300;i++)await f.ingest(0,f.event('deployed'+i,{occurred_at_ms:at-1800000+i*700,model:'m'+i%3,principal_id:'u'+i%4+'@example.com'}));
  await settle();assert.equal(count('usage_report_events'),2300);
@@ -150,7 +150,10 @@ test('history that predates the projection: upgrade stops extending its unread p
  await settle();assert.equal((await read('retained_ledger')).metrics.calls,2601);
  // Rollback: the deployed writer extends the unread projection again and reports stay exact. Roll-forward reclaims it.
  s.ledger=new old.Ledger(durable);for(let i=0;i<3;i++)await f.ingest(0,f.event('rollback'+i,{occurred_at_ms:at-500+i,model:'m1'}));
- assert.equal(count('usage_report_events'),3);assert.equal((await read('retained_ledger')).metrics.calls,2604);
+ // Cells derive from each release's classifier SQL. The rolled-back release drops cells with another definition:
+ // its read stays exact on the raw plan, then its own alarm refolds and cells serve again.
+ assert.equal(count('usage_report_events'),3);assert.equal((await read('retained_ledger','raw')).metrics.calls,2604);
+ await settle();assert.equal((await read('retained_ledger')).metrics.calls,2604);
  s.ledger=new UsageLedgerObject(durable);await s.ledger.alarm();assert.equal(count('usage_report_events'),0);
  // The explicit migration still rebuilds the projection: rows ingested during its round are projected, the alarm never
  // reclaims a projection in a current round, and once complete its cuts serve the same exact report through cells.
