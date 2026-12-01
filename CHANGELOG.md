@@ -4,8 +4,6 @@
 
 ## Unreleased
 
-- Skip text-only Fusion advisers for requests without nonblank text, preserving the original synthesizer request and one-call accounting.
-
 - Document the file-count Fusion cost-gate miss and two unsuccessful component follow-ups with scrubbed per-task measurements.
 
 - Record small-model reasoning-effort and matched Fusion measurements, including lower cost and the failed workflow latency gate.
@@ -19,6 +17,8 @@
 - Export repeated fusion repair panels to paired evaluation with original source identities, complete costs, and failed attempts preserved.
 
 - Preserve intermediate public receipts and defer full grading in independent fusion repair-policy comparisons.
+
+- Skip text-only Fusion advisers for requests without nonblank text, preserving the original synthesizer request and one-call accounting.
 
 - Compare offline fusion fallback policies against independent tiny-only and strong-only controls, including failed drafts and routing costs.
 
