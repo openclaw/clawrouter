@@ -49,6 +49,39 @@ evidence that a strategy is better.
   If cost or grading is unknown, finish that measurement before comparing:
   do not encode unknown as zero or silently drop the run.
 
+## Repair-panel repeats
+
+`evaluateRepairPanel` from `scripts/fusion-repair-evaluation.mjs` converts graded
+`runRepairPanel` rows into this evaluator's input and report. Declare the source
+mapping before inference. Repeated draw IDs map to the same `caseId` with distinct
+`trial` values; use `domain` for their shared source family.
+
+```js
+const { input, report } = evaluateRepairPanel(rows, {
+  evaluationId: 'repair-development-v1', datasetRevision: 'tasks-v1',
+  graderRevision: 'native-v1', split: 'development', baseline: 'strong',
+  configurationIds: { cheap: 'small-v1', strong: 'large-v1', fusion: 'cascade-v1' },
+  assignments: [
+    { id: 'task-a/repeat-1', caseId: 'task-a', domain: 'library-a', trial: 1 },
+    { id: 'task-a/repeat-2', caseId: 'task-a', domain: 'library-a', trial: 2 },
+  ],
+});
+```
+
+Every draw needs all three arms. The adapter rejects incomplete or conflicting
+mappings and contradictory grades. Failed artifacts retain their calls, cost and
+latency with zero score. The exported input contains metrics and declared IDs;
+it omits source files, model outputs and test diagnostics. Source tasks receive
+equal weight even when their repeat counts differ. The adapter cannot establish
+that the supplied mapping was frozen or that tasks are independent.
+
+Actual `costMicros` is the default. For a separate normalized-cost report, set
+`costMetric: 'normalizedMicros'` and use a distinct `evaluationId`. This exports
+the selected cost basis into the evaluator's `costMicros` field. Preserve the
+original panel and both report identities; normalized cost is not billed spend.
+Use the exported `input` with `evaluateFusion(input, 'cheap', 'development')` for
+the cheap baseline and with `clusteredFusionIntervals` for source-family intervals.
+
 ## Read the report
 
 Quality, average cost, average latency and average calls give each case equal
