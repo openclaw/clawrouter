@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Export repeated fusion repair panels to paired evaluation with original source identities, complete costs, and failed attempts preserved.
+
 - Preserve intermediate public receipts and defer full grading in independent fusion repair-policy comparisons.
 
 - Compare offline fusion fallback policies against independent tiny-only and strong-only controls, including failed drafts and routing costs.
