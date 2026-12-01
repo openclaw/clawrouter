@@ -14,7 +14,7 @@ import { startBundledWorkerdFixture } from "./helpers/workerd.mjs";
 import { createWorkerOutcomeFixture } from "./helpers/worker-outcome-fixture.mjs";
 
 const source = process.env.CLAWROUTER_OPENCLAW_CHECKOUT;
-const sourceHead = "322cfc608526dca6bf60cfef05210b231461c1db";
+const sourceHead = "2d3452abb5cabc2e49c160a6cd96c7575f372bad";
 const sha = value => createHash("sha256").update(value).digest("hex");
 const donor = readFileSync(new URL("./fixtures/openclaw-qianfan-contract.test.ts", import.meta.url), "utf8");
 assert.equal(sha(donor), "ab514fc2ea8ff572684381413230590e118f7b49826dc1a282736d2e885f6075");
