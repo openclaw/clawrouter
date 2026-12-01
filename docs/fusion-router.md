@@ -327,6 +327,58 @@ original candidate, diagnosis, failed attempts, correction, and re-review in
 cost and latency totals. Smaller corrective models are a configuration option,
 not a guarantee of equivalent quality or lower total cost.
 
+## Caller-side direct review
+
+`runDirectReviewWorkflow` from `scripts/fusion-verified-workflow.mjs` lets a caller
+combine review and editing of an existing artifact in one model call. It can
+repair a failed public check once. An optional `shouldReview` callback can request
+one further review/repair pair, for a maximum of four calls. This is an opt-in
+caller helper; it does not change gateway strategies or select models for you.
+
+```js
+import { runDirectReviewWorkflow } from './scripts/fusion-verified-workflow.mjs';
+
+const result = await runDirectReviewWorkflow({
+  model: editorModel,
+  artifact: draft,
+  initialCostMicros: draftCostMicros,
+  invoke: editAdapter,
+  verify: isolatedPublicChecks,
+  shouldReview: ({ artifact }) => needsAnotherReview(artifact, taskOriginals),
+  signal,
+});
+```
+
+`invoke` receives `stage`, `model`, `artifact`, `feedback`, and `signal`. It must
+reserve budget before dispatch and return a structured-cloneable `artifact`
+(including explicit `null` on rejection), non-negative integer `costMicros`, and
+optional `feedback`. Stages are `direct-review`, `direct-repair`,
+`followup-review`, and `followup-repair`. Failed admission can repair against the
+last usable input with rejection feedback, but a rejected final artifact stays
+null; it never silently selects an earlier passing artifact.
+
+`verify` receives `artifact`, `stage`, `model`, and `signal`, and must return
+boolean `compilerPassed` and `runtimePassed`. It runs on the input and each
+usable revision. Only public checks may influence selection; reserve final
+evaluation for after the workflow. A passing public result ends the current
+pair, but does not prove full correctness.
+
+`shouldReview` runs at most once, after the first pair, and never for a null
+artifact. It receives cloned `artifact`, `verification`, and `inputArtifact`, plus
+`signal`, and must return a boolean. `inputArtifact` is the supplied draft, not
+the task's original source. Keep immutable task originals separately when a
+policy compares source coverage. The [targeted-review study](fusion-partial-revision-study.md)
+uses unchanged allowed files as a risk signal; it does not require editing them
+or establish a general-purpose quality guarantee.
+
+`maxRepairAttempts` accepts 0 or 1 and defaults to 1. `deadlineMs` defaults to
+900000 and accepts integers from 1 through 1800000. The result includes
+`artifact`, `verification`, `publicPassed`, `followupRequested`, `steps`, total
+`costMicros` including the supplied initial cost, and total `elapsedMs`.
+`onStep` receives only stage, model, cost, elapsed time, and public pass flags.
+The caller owns provider cancellation and settlement. Adapter, verification,
+observer, and decision errors stop the workflow without another call.
+
 ## Caller-side verified repair
 
 `scripts/fusion-verified-workflow.mjs` exports `runVerifiedWorkflow`. Use it in
