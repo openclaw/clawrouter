@@ -6,6 +6,8 @@
 
 - Skip text-only Fusion advisers for requests without nonblank text, preserving the original synthesizer request and one-call accounting.
 
+- Document the file-count Fusion cost-gate miss and two unsuccessful component follow-ups with scrubbed per-task measurements.
+
 - Record small-model reasoning-effort and matched Fusion measurements, including lower cost and the failed workflow latency gate.
 
 - Record a three-task native repair smoke where cheap-only, strong-only and Fusion all pass; distinguish lower routing cost from an unproven collaboration gain.
