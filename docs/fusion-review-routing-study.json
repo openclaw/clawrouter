@@ -1,0 +1,550 @@
+{
+  "version": 1,
+  "scope": "Exposed development examples with repeated tasks; not independent or prospective benchmark evidence. Costs use the frozen normalized tariff, not additional campaign spending. Group labels and trial IDs are opaque. No task text, code, model output or provider identifiers.",
+  "rows": [
+    {
+      "id": "trial-01",
+      "group": "task-09",
+      "repository": "repository-3",
+      "publicPassed": true,
+      "features": {
+        "sourceBytes": 41253,
+        "changedBytes": 1075,
+        "changedPermille": 26,
+        "editPaths": 2,
+        "attempts": 1
+      },
+      "draftPassed": false,
+      "reviewPassed": true,
+      "draftNormalizedMicros": 2130,
+      "reviewNormalizedMicros": 46091
+    },
+    {
+      "id": "trial-02",
+      "group": "task-05",
+      "repository": "repository-1",
+      "publicPassed": false,
+      "features": {
+        "sourceBytes": 13402,
+        "changedBytes": 17687,
+        "changedPermille": 1319,
+        "editPaths": 2,
+        "attempts": 2
+      },
+      "draftPassed": false,
+      "reviewPassed": true,
+      "draftNormalizedMicros": 3285,
+      "reviewNormalizedMicros": 18715
+    },
+    {
+      "id": "trial-03",
+      "group": "task-03",
+      "repository": "repository-1",
+      "publicPassed": true,
+      "features": {
+        "sourceBytes": 4826,
+        "changedBytes": 5556,
+        "changedPermille": 1151,
+        "editPaths": 1,
+        "attempts": 1
+      },
+      "draftPassed": true,
+      "reviewPassed": true,
+      "draftNormalizedMicros": 700,
+      "reviewNormalizedMicros": 4569
+    },
+    {
+      "id": "trial-04",
+      "group": "task-04",
+      "repository": "repository-1",
+      "publicPassed": true,
+      "features": {
+        "sourceBytes": 12891,
+        "changedBytes": 649,
+        "changedPermille": 50,
+        "editPaths": 1,
+        "attempts": 1
+      },
+      "draftPassed": true,
+      "reviewPassed": true,
+      "draftNormalizedMicros": 1984,
+      "reviewNormalizedMicros": 20776
+    },
+    {
+      "id": "trial-05",
+      "group": "task-02",
+      "repository": "repository-1",
+      "publicPassed": true,
+      "features": {
+        "sourceBytes": 9836,
+        "changedBytes": 93,
+        "changedPermille": 9,
+        "editPaths": 1,
+        "attempts": 1
+      },
+      "draftPassed": true,
+      "reviewPassed": true,
+      "draftNormalizedMicros": 542,
+      "reviewNormalizedMicros": 6677
+    },
+    {
+      "id": "trial-06",
+      "group": "task-10",
+      "repository": "repository-3",
+      "publicPassed": true,
+      "features": {
+        "sourceBytes": 32740,
+        "changedBytes": 38419,
+        "changedPermille": 1173,
+        "editPaths": 2,
+        "attempts": 1
+      },
+      "draftPassed": true,
+      "reviewPassed": true,
+      "draftNormalizedMicros": 1811,
+      "reviewNormalizedMicros": 18332
+    },
+    {
+      "id": "trial-07",
+      "group": "task-08",
+      "repository": "repository-3",
+      "publicPassed": true,
+      "features": {
+        "sourceBytes": 6380,
+        "changedBytes": 4198,
+        "changedPermille": 657,
+        "editPaths": 1,
+        "attempts": 2
+      },
+      "draftPassed": true,
+      "reviewPassed": true,
+      "draftNormalizedMicros": 1632,
+      "reviewNormalizedMicros": 9604
+    },
+    {
+      "id": "trial-08",
+      "group": "task-11",
+      "repository": "repository-4",
+      "publicPassed": false,
+      "features": {
+        "sourceBytes": 28855,
+        "changedBytes": 10698,
+        "changedPermille": 370,
+        "editPaths": 3,
+        "attempts": 2
+      },
+      "draftPassed": false,
+      "reviewPassed": true,
+      "draftNormalizedMicros": 4133,
+      "reviewNormalizedMicros": 23887
+    },
+    {
+      "id": "trial-09",
+      "group": "task-06",
+      "repository": "repository-1",
+      "publicPassed": true,
+      "features": {
+        "sourceBytes": 9371,
+        "changedBytes": 3423,
+        "changedPermille": 365,
+        "editPaths": 1,
+        "attempts": 1
+      },
+      "draftPassed": true,
+      "reviewPassed": true,
+      "draftNormalizedMicros": 855,
+      "reviewNormalizedMicros": 7760
+    },
+    {
+      "id": "trial-10",
+      "group": "task-01",
+      "repository": "repository-1",
+      "publicPassed": true,
+      "features": {
+        "sourceBytes": 1840,
+        "changedBytes": 250,
+        "changedPermille": 135,
+        "editPaths": 1,
+        "attempts": 1
+      },
+      "draftPassed": true,
+      "reviewPassed": true,
+      "draftNormalizedMicros": 1266,
+      "reviewNormalizedMicros": 13883
+    },
+    {
+      "id": "trial-11",
+      "group": "task-09",
+      "repository": "repository-3",
+      "publicPassed": true,
+      "features": {
+        "sourceBytes": 41253,
+        "changedBytes": 1095,
+        "changedPermille": 26,
+        "editPaths": 2,
+        "attempts": 1
+      },
+      "draftPassed": false,
+      "reviewPassed": true,
+      "draftNormalizedMicros": 2087,
+      "reviewNormalizedMicros": 44341
+    },
+    {
+      "id": "trial-12",
+      "group": "task-05",
+      "repository": "repository-1",
+      "publicPassed": true,
+      "features": {
+        "sourceBytes": 13402,
+        "changedBytes": 12757,
+        "changedPermille": 951,
+        "editPaths": 2,
+        "attempts": 1
+      },
+      "draftPassed": false,
+      "reviewPassed": true,
+      "draftNormalizedMicros": 1693,
+      "reviewNormalizedMicros": 16737
+    },
+    {
+      "id": "trial-13",
+      "group": "task-03",
+      "repository": "repository-1",
+      "publicPassed": true,
+      "features": {
+        "sourceBytes": 4826,
+        "changedBytes": 5732,
+        "changedPermille": 1187,
+        "editPaths": 1,
+        "attempts": 1
+      },
+      "draftPassed": true,
+      "reviewPassed": true,
+      "draftNormalizedMicros": 749,
+      "reviewNormalizedMicros": 4875
+    },
+    {
+      "id": "trial-14",
+      "group": "task-04",
+      "repository": "repository-1",
+      "publicPassed": true,
+      "features": {
+        "sourceBytes": 12891,
+        "changedBytes": 324,
+        "changedPermille": 25,
+        "editPaths": 1,
+        "attempts": 1
+      },
+      "draftPassed": true,
+      "reviewPassed": true,
+      "draftNormalizedMicros": 1977,
+      "reviewNormalizedMicros": 19545
+    },
+    {
+      "id": "trial-15",
+      "group": "task-02",
+      "repository": "repository-1",
+      "publicPassed": true,
+      "features": {
+        "sourceBytes": 9836,
+        "changedBytes": 93,
+        "changedPermille": 9,
+        "editPaths": 1,
+        "attempts": 1
+      },
+      "draftPassed": true,
+      "reviewPassed": true,
+      "draftNormalizedMicros": 664,
+      "reviewNormalizedMicros": 6799
+    },
+    {
+      "id": "trial-16",
+      "group": "task-10",
+      "repository": "repository-3",
+      "publicPassed": true,
+      "features": {
+        "sourceBytes": 32740,
+        "changedBytes": 5468,
+        "changedPermille": 167,
+        "editPaths": 2,
+        "attempts": 1
+      },
+      "draftPassed": true,
+      "reviewPassed": true,
+      "draftNormalizedMicros": 1707,
+      "reviewNormalizedMicros": 18007
+    },
+    {
+      "id": "trial-17",
+      "group": "task-08",
+      "repository": "repository-3",
+      "publicPassed": true,
+      "features": {
+        "sourceBytes": 6380,
+        "changedBytes": 4016,
+        "changedPermille": 629,
+        "editPaths": 1,
+        "attempts": 1
+      },
+      "draftPassed": true,
+      "reviewPassed": true,
+      "draftNormalizedMicros": 925,
+      "reviewNormalizedMicros": 9682
+    },
+    {
+      "id": "trial-18",
+      "group": "task-11",
+      "repository": "repository-4",
+      "publicPassed": true,
+      "features": {
+        "sourceBytes": 28855,
+        "changedBytes": 10597,
+        "changedPermille": 367,
+        "editPaths": 3,
+        "attempts": 2
+      },
+      "draftPassed": true,
+      "reviewPassed": true,
+      "draftNormalizedMicros": 3779,
+      "reviewNormalizedMicros": 21682
+    },
+    {
+      "id": "trial-19",
+      "group": "task-06",
+      "repository": "repository-1",
+      "publicPassed": true,
+      "features": {
+        "sourceBytes": 9371,
+        "changedBytes": 2096,
+        "changedPermille": 223,
+        "editPaths": 1,
+        "attempts": 1
+      },
+      "draftPassed": true,
+      "reviewPassed": true,
+      "draftNormalizedMicros": 712,
+      "reviewNormalizedMicros": 7887
+    },
+    {
+      "id": "trial-20",
+      "group": "task-01",
+      "repository": "repository-1",
+      "publicPassed": true,
+      "features": {
+        "sourceBytes": 1840,
+        "changedBytes": 396,
+        "changedPermille": 215,
+        "editPaths": 1,
+        "attempts": 1
+      },
+      "draftPassed": true,
+      "reviewPassed": true,
+      "draftNormalizedMicros": 1284,
+      "reviewNormalizedMicros": 13936
+    },
+    {
+      "id": "trial-21",
+      "group": "task-09",
+      "repository": "repository-3",
+      "publicPassed": true,
+      "features": {
+        "sourceBytes": 41253,
+        "changedBytes": 26,
+        "changedPermille": 0,
+        "editPaths": 2,
+        "attempts": 1
+      },
+      "draftPassed": false,
+      "reviewPassed": true,
+      "draftNormalizedMicros": 1965,
+      "reviewNormalizedMicros": 41406
+    },
+    {
+      "id": "trial-22",
+      "group": "task-05",
+      "repository": "repository-1",
+      "publicPassed": false,
+      "features": {
+        "sourceBytes": 13402,
+        "changedBytes": 11176,
+        "changedPermille": 833,
+        "editPaths": 2,
+        "attempts": 2
+      },
+      "draftPassed": false,
+      "reviewPassed": true,
+      "draftNormalizedMicros": 2880,
+      "reviewNormalizedMicros": 21212
+    },
+    {
+      "id": "trial-23",
+      "group": "task-03",
+      "repository": "repository-1",
+      "publicPassed": true,
+      "features": {
+        "sourceBytes": 4826,
+        "changedBytes": 5520,
+        "changedPermille": 1143,
+        "editPaths": 1,
+        "attempts": 1
+      },
+      "draftPassed": false,
+      "reviewPassed": true,
+      "draftNormalizedMicros": 645,
+      "reviewNormalizedMicros": 5296
+    },
+    {
+      "id": "trial-24",
+      "group": "task-04",
+      "repository": "repository-1",
+      "publicPassed": true,
+      "features": {
+        "sourceBytes": 12891,
+        "changedBytes": 287,
+        "changedPermille": 22,
+        "editPaths": 1,
+        "attempts": 1
+      },
+      "draftPassed": true,
+      "reviewPassed": true,
+      "draftNormalizedMicros": 1891,
+      "reviewNormalizedMicros": 19497
+    },
+    {
+      "id": "trial-25",
+      "group": "task-02",
+      "repository": "repository-1",
+      "publicPassed": true,
+      "features": {
+        "sourceBytes": 9836,
+        "changedBytes": 66,
+        "changedPermille": 6,
+        "editPaths": 1,
+        "attempts": 1
+      },
+      "draftPassed": true,
+      "reviewPassed": true,
+      "draftNormalizedMicros": 588,
+      "reviewNormalizedMicros": 6474
+    },
+    {
+      "id": "trial-26",
+      "group": "task-10",
+      "repository": "repository-3",
+      "publicPassed": true,
+      "features": {
+        "sourceBytes": 32740,
+        "changedBytes": 5468,
+        "changedPermille": 167,
+        "editPaths": 2,
+        "attempts": 1
+      },
+      "draftPassed": true,
+      "reviewPassed": true,
+      "draftNormalizedMicros": 1697,
+      "reviewNormalizedMicros": 18072
+    },
+    {
+      "id": "trial-27",
+      "group": "task-08",
+      "repository": "repository-3",
+      "publicPassed": true,
+      "features": {
+        "sourceBytes": 6380,
+        "changedBytes": 3127,
+        "changedPermille": 490,
+        "editPaths": 1,
+        "attempts": 1
+      },
+      "draftPassed": true,
+      "reviewPassed": true,
+      "draftNormalizedMicros": 834,
+      "reviewNormalizedMicros": 8291
+    },
+    {
+      "id": "trial-28",
+      "group": "task-11",
+      "repository": "repository-4",
+      "publicPassed": true,
+      "features": {
+        "sourceBytes": 28855,
+        "changedBytes": 4965,
+        "changedPermille": 172,
+        "editPaths": 3,
+        "attempts": 1
+      },
+      "draftPassed": true,
+      "reviewPassed": true,
+      "draftNormalizedMicros": 2252,
+      "reviewNormalizedMicros": 20879
+    },
+    {
+      "id": "trial-29",
+      "group": "task-06",
+      "repository": "repository-1",
+      "publicPassed": true,
+      "features": {
+        "sourceBytes": 9371,
+        "changedBytes": 3718,
+        "changedPermille": 396,
+        "editPaths": 1,
+        "attempts": 1
+      },
+      "draftPassed": true,
+      "reviewPassed": true,
+      "draftNormalizedMicros": 732,
+      "reviewNormalizedMicros": 7805
+    },
+    {
+      "id": "trial-30",
+      "group": "task-01",
+      "repository": "repository-1",
+      "publicPassed": true,
+      "features": {
+        "sourceBytes": 1840,
+        "changedBytes": 432,
+        "changedPermille": 234,
+        "editPaths": 1,
+        "attempts": 1
+      },
+      "draftPassed": true,
+      "reviewPassed": true,
+      "draftNormalizedMicros": 1249,
+      "reviewNormalizedMicros": 13988
+    },
+    {
+      "id": "trial-31",
+      "group": "task-12",
+      "repository": "repository-5",
+      "publicPassed": true,
+      "features": {
+        "sourceBytes": 40548,
+        "changedBytes": 2647,
+        "changedPermille": 65,
+        "editPaths": 1,
+        "attempts": 1
+      },
+      "draftPassed": true,
+      "reviewPassed": true,
+      "draftNormalizedMicros": 2031,
+      "reviewNormalizedMicros": 50875
+    },
+    {
+      "id": "trial-32",
+      "group": "task-07",
+      "repository": "repository-2",
+      "publicPassed": true,
+      "features": {
+        "sourceBytes": 8685,
+        "changedBytes": 15287,
+        "changedPermille": 1760,
+        "editPaths": 1,
+        "attempts": 2
+      },
+      "draftPassed": true,
+      "reviewPassed": true,
+      "draftNormalizedMicros": 2102,
+      "reviewNormalizedMicros": 10491
+    }
+  ]
+}
