@@ -10,6 +10,10 @@ const { putGrantCredentials } = await import("../grant-credentials.ts");
 const { concreteOpenAiSelection, isSelectionFailure, prepareManifestRequest } = await import("../proxy-selection.ts");
 const { predictionResponse, collectManagedPrediction } = await import("../managed-predictions.ts");
 const { authorizeResponseControl } = await import("../response-control-authorization.ts");
+const { BackgroundStore } = await import("../background-store.ts");
+const { backgroundObservationMs, backgroundReplayMs } = await import("../background-record.ts");
+const { continuationScope } = await import("../http-continuation.ts");
+const { sha256Hex } = await import("../utils.ts");
 
 const manifest = parse(readFileSync(new URL("../../providers/minimax.provider.yaml", import.meta.url), "utf8"));
 const compiled = compileProviderSnapshot([manifest]);
@@ -673,4 +677,304 @@ test("compiled MiniMax H3: raw IDs, foreign callers and rotated credentials cann
   await putGrantCredentials(f.env, grantKey, { provider: "minimax", kind: "api_key", enabled: true, credential: "synthetic-replacement" });
   assert.equal((await readJson(await f.read(), 503)).error.code, "response_owner_unavailable");
   assert.equal(f.sent.length, 1);
+});
+
+test("upgrade and rollback compatibility: pre-change SQLite rows settle and coexist with minimax.h3_video", { timeout: 10_000 }, async t => {
+  const f = await setup(t, { pooled: true });
+  const now = Date.now();
+  const scope = await continuationScope({
+    authType: "proxy_key",
+    policyId: "fixture",
+    credentialId: "fixture",
+    principalId: null,
+    policy: f.policy,
+  });
+  const scopeObj = f.env.ACCESS_CONTROL.get(scope);
+  const scopeFixture = f.env.ACCESS_CONTROL.objects.get(scope);
+  // Seed pre-change responses_background table schema and persisted rows from
+  // origin/main (cae337c1c47f) BEFORE candidate code opens the scope DO.
+  scopeFixture.db.exec(`
+    CREATE TABLE IF NOT EXISTS responses_background (
+      job_id TEXT PRIMARY KEY,
+      phase TEXT NOT NULL,
+      admitted_at_ms INTEGER NOT NULL,
+      next_action_ms INTEGER,
+      job_json TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS responses_background_due ON responses_background(next_action_ms);
+  `);
+
+  const preOutboxId = "bg_11111111111111111111111111111111";
+  const preTombstoneId = "bg_22222222222222222222222222222222";
+  const preReplicateId = "bg_33333333333333333333333333333333";
+  const preTombstoneKey = await sha256Hex("pre-change-v1-idempotency");
+  const preTombstoneDigest = await sha256Hex("pre-change-v1-request");
+  const preOutboxEventId = "usage_pre_change_v1_outbox";
+
+  const preOutboxRow = {
+    id: preOutboxId,
+    phase: "outbox",
+    admittedAt: now - 5_000,
+    observeUntil: now + backgroundObservationMs,
+    autoRetryUntil: now + backgroundReplayMs,
+    replayUntil: now + backgroundReplayMs,
+    eventId: preOutboxEventId,
+    requestId: "req_pre_change_v1_outbox",
+    amount: 700,
+    basis: "policy_fixed",
+    usage: "pending",
+    settlements: [],
+    lastError: null,
+    managed: {
+      protocol: "minimax.video",
+      providerId: "minimax",
+      requestedVersion: "MiniMax-Hailuo-2.3",
+      idempotencyKey: await sha256Hex("pre-change-v1-outbox"),
+      requestDigest: await sha256Hex("pre-change-v1-outbox-req"),
+      route: { pathParams: {}, organization: null, project: null },
+      policyGeneration: "g1",
+      submission: "bound",
+      upstreamId: "v1_task_pre_upgrade",
+      terminal: "succeeded",
+    },
+    owner: {
+      providerId: "minimax",
+      endpointId: "video_create",
+      grantKey,
+      lineage: "pre-upgrade-lineage",
+      routeSha256: "a".repeat(64),
+      policyGeneration: "g1",
+    },
+    facts: null,
+    legs: [],
+    reservedMicros: 700,
+    route: { pathParams: {}, organization: null, project: null },
+    stream: false,
+    responseId: "v1_task_pre_upgrade",
+    egress: true,
+    dispatchClaimed: true,
+    event: {
+      id: preOutboxEventId,
+      type: "clawrouter.usage.v1",
+      occurred_at_ms: now - 2_000,
+      tenant_id: "tenant",
+      grant_key: grantKey,
+      grant_lane: "api_key",
+      policy_id: "fixture",
+      credential_id: "fixture",
+      principal_id: null,
+      auth_type: "proxy_key",
+      session_id: null,
+      agent_id: null,
+      parent_agent_id: null,
+      project_id: null,
+      client: null,
+      key_id: "fixture",
+      request_id: "req_pre_change_v1_outbox",
+      trace_id: null,
+      span_id: null,
+      compound_request_id: null,
+      compound_request_stage: null,
+      compound_request_index: null,
+      compound_request_size: null,
+      compound_request_started_at_ms: null,
+      provider: "minimax",
+      capability: "media.predict",
+      request_format: "minimax.video_create",
+      model: "minimax/MiniMax-Hailuo-2.3",
+      input_tokens: null,
+      output_tokens: null,
+      total_tokens: null,
+      cached_input_tokens: null,
+      cache_write_input_tokens: null,
+      reserved_cost_micros: 700,
+      actual_cost_micros: 700,
+      reserved_input_tokens: null,
+      reserved_output_tokens: null,
+      pricing_ref: null,
+      pricing_effective_at: null,
+      cost_basis: "policy_fixed",
+      status_code: 200,
+      requested_service_tier: null,
+      served_service_tier: null,
+      duration_ms: 3_000,
+      content_retained: false,
+      content_ref: null,
+      status: "success",
+    },
+    nextAttemptAt: now - 1_000,
+    attempts: 1,
+    contentRef: null,
+  };
+
+  const preTombstoneRow = {
+    id: preTombstoneId,
+    phase: "complete",
+    admittedAt: now - 10_000,
+    observeUntil: now + backgroundObservationMs,
+    autoRetryUntil: now + backgroundReplayMs,
+    replayUntil: now + backgroundReplayMs,
+    eventId: "usage_pre_change_v1_done",
+    requestId: "req_pre_change_v1_done",
+    amount: 700,
+    basis: "policy_fixed",
+    usage: "stored",
+    settlements: ["settled"],
+    lastError: null,
+    managed: {
+      protocol: "minimax.video",
+      providerId: "minimax",
+      requestedVersion: "MiniMax-Hailuo-2.3",
+      idempotencyKey: preTombstoneKey,
+      requestDigest: preTombstoneDigest,
+      route: { pathParams: {}, organization: null, project: null },
+      policyGeneration: "g1",
+      submission: "bound",
+      upstreamId: "v1_task_done",
+      terminal: "succeeded",
+    },
+  };
+
+  const preReplicateRow = {
+    id: preReplicateId,
+    phase: "complete",
+    admittedAt: now - 4_000,
+    observeUntil: now + backgroundObservationMs,
+    autoRetryUntil: now + backgroundReplayMs,
+    replayUntil: now + backgroundReplayMs,
+    eventId: "usage_pre_change_replicate",
+    requestId: "req_pre_change_replicate",
+    amount: 700,
+    basis: "policy_fixed",
+    usage: "stored",
+    settlements: ["settled"],
+    lastError: null,
+    managed: {
+      protocol: "replicate.predictions",
+      requestedVersion: "d".repeat(64),
+      idempotencyKey: await sha256Hex("pre-change-rep-key"),
+      requestDigest: await sha256Hex("pre-change-rep-req"),
+      route: { pathParams: {}, organization: null, project: null },
+      policyGeneration: "g1",
+      submission: "bound",
+      upstreamId: "pred_pre_upgrade",
+      terminal: "succeeded",
+    },
+  };
+
+  const insert = scopeFixture.db.prepare(
+    "INSERT INTO responses_background (job_id, phase, admitted_at_ms, next_action_ms, job_json) VALUES (?, ?, ?, ?, ?)",
+  );
+  insert.run(preOutboxRow.id, preOutboxRow.phase, preOutboxRow.admittedAt, preOutboxRow.nextAttemptAt, JSON.stringify(preOutboxRow));
+  insert.run(preTombstoneRow.id, preTombstoneRow.phase, preTombstoneRow.admittedAt, null, JSON.stringify(preTombstoneRow));
+  insert.run(preReplicateRow.id, preReplicateRow.phase, preReplicateRow.admittedAt, null, JSON.stringify(preReplicateRow));
+
+  // Upgrade transition: candidate DO opens pre-change SQLite state cleanly.
+  f.restart();
+  const store = new BackgroundStore({
+    exec(query, ...bindings) {
+      const stmt = scopeFixture.db.prepare(query);
+      if (stmt.columns().length) return stmt.all(...bindings);
+      stmt.run(...bindings);
+      return [];
+    },
+  });
+  assert.equal(store.get(preOutboxId)?.managed?.protocol, "minimax.video");
+  assert.equal(store.get(preTombstoneId)?.phase, "complete");
+  assert.equal(store.get(preReplicateId)?.managed?.protocol, "replicate.predictions");
+  assert.equal(store.get(preReplicateId)?.managed?.providerId, undefined);
+
+  // Pre-change tombstone replay guard stays enforced after upgrade.
+  const replayed = store.managedRetry({
+    protocol: "minimax.video",
+    providerId: "minimax",
+    requestedVersion: "MiniMax-Hailuo-2.3",
+    idempotencyKey: preTombstoneKey,
+    requestDigest: preTombstoneDigest,
+  }, "g1");
+  assert.equal(replayed?.id, preTombstoneId);
+  assert.throws(() => store.managedRetry({
+    protocol: "minimax.video",
+    providerId: "minimax",
+    requestedVersion: "MiniMax-Hailuo-2.3",
+    idempotencyKey: preTombstoneKey,
+    requestDigest: "f".repeat(64),
+  }, "g1"), error => error.code === "idempotency_conflict");
+
+  // Candidate alarm settles the pre-change outbox job once at its original tariff.
+  await scopeFixture.object.alarm();
+  await f.drain();
+  const afterUpgradeEvents = await f.events();
+  assert.equal(afterUpgradeEvents.length, 1);
+  assert.equal(afterUpgradeEvents[0].id, preOutboxEventId);
+  assert.equal(afterUpgradeEvents[0].actual_cost_micros, 700);
+  assert.equal(afterUpgradeEvents[0].cost_basis, "policy_fixed");
+  assert.equal(store.get(preOutboxId)?.phase, "complete");
+
+  // Follow-up session in the upgraded DB admits, polls, and settles a new minimax.h3_video job.
+  const created = await f.create(false, textBody({ model: "MiniMax-H3", resolution: "768P", duration: 6, ratio: "16:9" }));
+  await readJson(created);
+  const h3State = f.state(created);
+  assert.equal(h3State.job().managed.protocol, "minimax.h3_video");
+  f.upstream = () => Response.json(taskPayload("succeeded", { content: { url: "https://cdn.minimax.example/upgraded.mp4" } }));
+  await readJson(await f.read(false));
+  await h3State.alarm();
+  await f.drain();
+  const afterH3Events = await f.events();
+  assert.equal(afterH3Events.length, 2);
+  assert.equal(afterH3Events[1].actual_cost_micros, 700);
+  assert.equal(h3State.job().phase, "complete");
+
+  // Rollback compatibility: simulate rolling back the provider catalog so
+  // h3_video_create is no longer declared while an observing minimax.h3_video
+  // job remains in SQLite. Existing rows stay readable, collection fails closed
+  // without replaying POST or corrupting sibling jobs, and expiry settles once.
+  f.upstream = request => request.method === "POST"
+    ? Response.json(createdPayload("h3_rollback_task"))
+    : Response.json(taskPayload("processing"));
+  const rollbackCreated = await f.create(
+    false,
+    textBody({ model: "MiniMax-H3", resolution: "768P", duration: 8, ratio: "16:9" }),
+    { headers: { "Idempotency-Key": "h3-rollback-job" } },
+  );
+  await readJson(rollbackCreated);
+  const rollbackState = f.state(rollbackCreated);
+  const postCountBeforeRollback = f.sent.filter(req => req.method === "POST").length;
+
+  const savedEndpoints = f.provider.endpoints.slice();
+  f.provider.endpoints = f.provider.endpoints.filter(ep => !ep.id.startsWith("h3_video_"));
+  try {
+    f.restart();
+    // Row remains readable via BackgroundStore and scope lookup without crash.
+    assert.equal(store.get(rollbackState.id)?.managed?.protocol, "minimax.h3_video");
+    const statusResp = await scopeObj.fetch("https://scope/responses-background", {
+      method: "POST",
+      body: JSON.stringify({ action: "get", id: rollbackState.id }),
+    });
+    assert.equal(statusResp.status, 200);
+    assert.equal((await statusResp.json()).managed.protocol, "minimax.h3_video");
+
+    // Pre-change tombstone replay still succeeds alongside persisted H3 rows.
+    assert.equal(store.managedRetry({
+      protocol: "minimax.video",
+      providerId: "minimax",
+      requestedVersion: "MiniMax-Hailuo-2.3",
+      idempotencyKey: preTombstoneKey,
+      requestDigest: preTombstoneDigest,
+    }, "g1")?.id, preTombstoneId);
+
+    // Rolled-back alarm cannot dispatch a new POST and settles once on expiry.
+    await rollbackState.alarm();
+    await f.drain();
+    assert.equal(f.sent.filter(req => req.method === "POST").length, postCountBeforeRollback);
+    f.advance(backgroundObservationMs + 1_000);
+    await rollbackState.alarm();
+    await f.drain();
+    const afterRollbackEvents = await f.events();
+    assert.equal(afterRollbackEvents.length, 3);
+    assert.equal(afterRollbackEvents[2].actual_cost_micros, 700);
+    assert.equal(rollbackState.job().phase, "complete");
+  } finally {
+    f.provider.endpoints = savedEndpoints;
+  }
 });
