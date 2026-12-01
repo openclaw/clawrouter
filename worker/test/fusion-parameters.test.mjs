@@ -56,7 +56,7 @@ test("single Fusion dispatches only the final model with one-call accounting", a
 });
 
 test("Fusion skips text advisers when the conversation has no nonblank text", async (t) => {
-  const f = await fixture("openai/gpt-4.1-mini", ["retired/unregistered"]);
+  const f = await fixture("openai/gpt-4.1-mini", ["local/fixture"]);
   const sent = [];
   t.mock.method(globalThis, "fetch", async (_url, init) => {
     sent.push(JSON.parse(init.body));
