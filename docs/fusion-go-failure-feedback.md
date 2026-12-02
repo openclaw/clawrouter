@@ -6,9 +6,12 @@ tests after validating the complete, explicitly supplied public roster.
 Passing tests and package-level output do not consume the diagnostic budget.
 
 The helper supports nested Go tests. Supply every expected terminal identity,
-including parents, from the qualified public fixture. A missing, duplicate,
-skipped, or unexpected test is rejected before output selection. Pass/fail
-flags and failed-test identities must match the event stream.
+including parents, from the qualified public fixture. A missing, duplicate, or
+unexpected test is rejected before output selection. Skips are rejected by
+default. Pass intentional skips in `expectedSkippedTests`. Their names must
+match both the terminal events and the receipt's `skipped` list in any order.
+At least one test must pass or fail. Pass/fail flags and failed-test identities
+must match the event stream.
 
 ```js
 import { goFailureFeedback } from '../scripts/fusion-go-failure-feedback.mjs';

@@ -66,6 +66,16 @@ test('only exact declared skips can enter review feedback', () => {
   assert.throws(() => goFailureFeedback(all, ['TestOnly'], { expectedSkippedTests: ['TestOnly'] }), /all_public_tests_skipped/);
 });
 
+test('accepts declared skip identities reported in Go event order', () => {
+  const value = fixture();
+  for (const event of value.events) {
+    if (event.Action === 'pass') event.Action = 'skip';
+  }
+  value.skipped = Object.freeze(['TestSuite/ok', 'TestOther']);
+  const expectedSkippedTests = ['TestOther', 'TestSuite/ok'];
+  assert.deepEqual(goFailureFeedback(value, names, { expectedSkippedTests }).skipped, expectedSkippedTests);
+});
+
 test('literal slash labels do not require nonexistent intermediate test events', () => {
   for (const label of ['path/to/file', 'https://example.test/path', '/absolute/path', 'trailing/']) {
     const name = 'TestSuite/' + label;
