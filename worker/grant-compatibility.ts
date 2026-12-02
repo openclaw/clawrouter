@@ -8,7 +8,7 @@ import { vertexAnthropicProjection } from "./vertex-anthropic-binding.ts";
 import { isQualifiedVertexModelLocation } from "./vertex-model-eligibility.ts";
 import { miniMaxAnthropicProjection } from "./minimax-anthropic-binding.ts";
 import { miniMaxMediaProjection, miniMaxMusicRequirement } from "./native-media-credential.ts";
-import { isModelDiscovery, publicCatalogProvider } from "./model-discovery-formats.ts";
+import { isKeylessLocalModelDiscovery, isModelDiscovery, publicCatalogProvider } from "./model-discovery-formats.ts";
 import type { CompiledProvider, UpstreamGrant } from "./types.ts";
 
 export interface GrantRequirement extends ProviderBindingRequirement { model?: string | null }
@@ -74,7 +74,9 @@ export function grantSupports(requirement: GrantRequirement, grant: UpstreamGran
     || requirement.provider.id !== "pixverse" || requirement.mode !== "http" || !grant || grant.kind !== "api_key"
     || grant.credentialStore !== "durable_object" || !grant.credentialLineage || !Number.isSafeInteger(grant.credentialGeneration))) return false;
   if (requirement.endpoint.request_format === "minimax.speech" && grant && !miniMaxMediaProjection(grant)) return false;
-  if (isModelDiscovery(requirement.endpoint) && grant?.kind !== "api_key") return false;
+  if (isModelDiscovery(requirement.endpoint) && grant?.kind !== "api_key"
+    && !(grant === null && requirement.mode === "http" && requirement.model == null
+      && isKeylessLocalModelDiscovery(requirement.provider, requirement.endpoint))) return false;
   if (requirement.endpoint.request_format === "openai.standalone_search" && grant && grant.kind !== "api_key") return false;
   if (requirement.endpoint.request_format === "openai.moderations" && grant && grant.kind !== "api_key") return false;
   if (requirement.endpoint.request_format === "openai.responses_input_tokens" && grant && grant.kind !== "api_key") return false;

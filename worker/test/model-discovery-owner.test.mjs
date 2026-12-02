@@ -218,6 +218,25 @@ for (const cleanupRejects of [false, true]) test("generic catalog aborted physic
   } finally { responseGate.resolve(new Response(null)); cleanup.resolve(); }
 });
 
+test("keyless catalog compatibility admits only fixed local metadata declarations", async () => {
+  const { grantSupports } = await import("../grant-compatibility.ts");
+  for (const id of ["llama-cpp", "lmstudio", "omlx", "sglang", "vllm"]) {
+    const provider = structuredClone(snapshot.providers.find(provider => provider.id === id));
+    const endpoint = provider.endpoints.find(endpoint => endpoint.id === "models_list");
+    const requirement = { provider, endpoint, mode: "http", model: null };
+    assert.equal(grantSupports(requirement, null), true, id);
+    assert.equal(grantSupports(requirement, { kind: "oauth" }), false, id);
+    for (const changed of [
+      { mode: "websocket" }, { model: "inference-model" },
+      { provider: { ...provider, id: "openai" } },
+      { provider: { ...provider, auth: { ...provider.auth, schemes: [{ ...provider.auth.schemes[0], required: true }] } } },
+      ...[{ id: "other" }, { path: "/other" }, { method: "POST", methods: ["POST"] },
+        { methods: ["GET", "POST"] }, { request_format: "anthropic.models" }, { response_format: "anthropic.models" }]
+        .map(change => ({ endpoint: { ...endpoint, ...change } })),
+    ]) assert.equal(grantSupports({ ...requirement, ...changed }, null), false, id);
+  }
+});
+
 async function setupKeyless(t) {
   const f = await fixture(t, { providerId: "omlx", compiledProvider: true, configure(provider) {
     provider.base_urls.default = "https://catalog.example/v1";

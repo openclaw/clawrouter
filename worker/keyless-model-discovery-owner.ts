@@ -11,8 +11,8 @@ import { assertControlCallerLive, authorizeResponseControl, publicControlAuthori
 import type { AccessPolicy, AuthorizedIdentity, Env, ProviderConnection } from "./types.ts";
 import { sha256Hex } from "./utils.ts";
 import { HttpError } from "./http-error.ts";
+import { isKeylessLocalModelDiscovery } from "./model-discovery-formats.ts";
 
-const localProviders = new Set(["llama-cpp", "lmstudio", "omlx", "sglang", "vllm"]);
 
 // No grant is an admitted result, not permission to fall back from an owner.
 // This separate metadata owner never selects a grant or authorizes inference.
@@ -29,7 +29,7 @@ export async function prepareKeylessModelDiscoveryOwner(request: Request, env: E
   const originalModels = auth.policy.models == null ? null : [...auth.policy.models];
   const destination = () => {
     const scheme = provider.auth.schemes[0];
-    if (provider.id !== providerId || !localProviders.has(providerId) || provider.auth.schemes.length !== 1
+    if (provider.id !== providerId || !isKeylessLocalModelDiscovery(provider, endpoint) || provider.auth.schemes.length !== 1
       || scheme?.type !== "bearer" || scheme.required !== false || scheme.secretKind !== "api_key"
       || scheme.header.toLowerCase() !== "authorization" || scheme.format !== "Bearer ${secret}"
       || endpoint.id !== "models_list" || endpoint.path !== "/models" || endpoint.upstreamPath !== undefined
