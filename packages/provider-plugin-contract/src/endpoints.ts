@@ -1,7 +1,7 @@
 import type { ModelPricing, RequestPricing } from "./pricing.ts";
 
 // Compiled endpoint declarations. Execution and admission remain host-owned.
-export type ManagedProtocol = "replicate.predictions" | "fal.queue" | "kie.jobs" | "vydra.jobs" | "dashscope.video" | "pixverse.video" | "runway.tasks" | "together.video" | "google.omni_video" | "openrouter.video" | "minimax.video";
+export type ManagedProtocol = "replicate.predictions" | "fal.queue" | "kie.jobs" | "vydra.jobs" | "dashscope.video" | "pixverse.video" | "runway.tasks" | "together.video" | "google.omni_video" | "openrouter.video" | "minimax.video" | "minimax.h3_video";
 export type ManagedFileLinks = { mode?: "metadata"; metadata: string; download: string }
   | { mode: "download_only"; metadata?: never; download: string };
 

@@ -1,7 +1,7 @@
 import { miniMaxInlineDigest, miniMaxVideoUpload, hasMiniMaxVideoInline, readMiniMaxInlineResponse } from "./minimax-video-inline.ts";
 import { observeMiniMaxVideo } from "./minimax-video.ts";
 import { MiniMaxVideoOperation, videoJsonBytes, assertVideoHeaders } from "./minimax-video-operation.ts";
-import { videoCollectionAuthorization } from "./response-control-authorization.ts";
+import { h3VideoCollectionAuthorization, videoCollectionAuthorization } from "./response-control-authorization.ts";
 import { requireManagedCreateAdmission } from "./upstream-retention-admission.ts";
 import { policyRequestCost } from "../shared/request-pricing.ts";
 import type { BackgroundJob, BackgroundRecord, ManagedAdmission } from "./background-record.ts";
@@ -193,9 +193,16 @@ export function predictionResponse(prediction: ManagedObservation, provider: Com
   pathParams: Record<string, string>, status: number, wan?: WanManagedOperation | MiniMaxVideoOperation, caller?: AbortSignal): Response {
   const headers = { "cache-control": "no-store", "x-clawrouter-upstream-provider": provider.id, "x-clawrouter-content-retention": "off" };
   if (prediction.observationUnavailable) {
-    // A qualified native cancel/delete ACK stays bodyless. It still supplies
-    // no execution or refund evidence; future polls use the frozen loss marker.
-    if (status === 204 && prediction.observationUnavailable === "canceled_or_deleted") return new Response(null, { status, headers });
+    // A qualified native cancel/delete ACK stays bodyless for 204 or returns its
+    // bounded JSON ACK for protocols whose DELETE responds with HTTP 200. It
+    // still supplies no execution or refund evidence; future polls use the frozen loss marker.
+    if (prediction.observationUnavailable === "canceled_or_deleted") {
+      if (status === 204) return new Response(null, { status, headers });
+      if (status === 200 && create.lifecycle?.protocol === "minimax.h3_video") {
+        const responseHeaders = { ...headers, "content-type": "application/json" };
+        return wan ? wan.publish(prediction.body, status, responseHeaders, caller) : json(prediction.body, status, responseHeaders);
+      }
+    }
     return managedObservationUnavailable(wan, caller);
   }
   const { adapter } = managedRoute(provider, create);
@@ -273,9 +280,14 @@ export async function collectManagedPrediction(env: Env, job: BackgroundJob, acc
   const wan = job.managed.protocol === "dashscope.video" ? new WanManagedOperation("collector") : undefined;
   if (wan) { wan.controlSignal = operation.signal; wan.requireOrdinary(job.owner.grantKey ? 1 : 2); }
   try {
+    const authorization = video
+      ? videoCollectionAuthorization(job)
+      : job.managed.protocol === "minimax.h3_video"
+        ? h3VideoCollectionAuthorization(job)
+        : { kind: "collection" as const };
     const { evidence } = await readManagedControl(env, { owner: job.owner, route: job.route, responseId: job.responseId,
       action: "retrieve", query: "", stream: false, protocol: job.managed.protocol, requestedVersion: job.managed.requestedVersion,
-      deadline: Math.min(job.observeUntil, video?.deadline ?? job.observeUntil), authorization: video ? videoCollectionAuthorization(job) : { kind: "collection" } }, operation, job.managed.fileBaseUrl, wan, video);
+      deadline: Math.min(job.observeUntil, video?.deadline ?? job.observeUntil), authorization }, operation, job.managed.fileBaseUrl, wan, video);
     await accept(evidence.prediction.id, evidence.prediction.terminal ?? "processing", evidence.status, evidence.prediction.observationUnavailable, evidence.prediction.files);
   } finally { operation.stop("complete"); await wan?.finish(); await video?.finish(); }
 }
