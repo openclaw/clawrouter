@@ -36,6 +36,14 @@ No model limits, modalities, tool support or free tariff are fabricated from
 the alias. Hard budgets require an explicit fixed policy price until a tariff
 is qualified; unmetered requests remain available.
 
+LM Studio also exposes native inventory at `GET /v1/native/lmstudio/api/v1/models`
+and the `models_native` manifest endpoint. Its native `{models: [...]}` response
+retains server metadata and filters by the trimmed, case-sensitive `key` field.
+Variants and loaded-instance IDs are descriptive; they do not grant inference or
+model-control access. The configured server URL follows the client's normalization:
+remove trailing slashes, then terminal `/api/v1` and `/v1`, before appending the
+native inventory path. OpenAI-compatible `models_list` remains available separately.
+
 `GET /v1/native/<provider>/models` (Ollama: `/v1/models`) and the `models_list` endpoint use
 the existing scoped discovery machinery: scoped owners, policy-filtered model
 IDs, bounded metadata responses and zero inference charge. Discovery reports

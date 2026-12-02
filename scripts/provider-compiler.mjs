@@ -5,7 +5,7 @@ import { compileProviderOffers } from "./provider-offers.mjs";
 import { compileProviderModels, validateProviderModels } from "./provider-models.mjs";
 import { authSchemeId, compileProviderAuth, validateGrantTransports } from "./provider-auth.mjs";
 import { normalizeQuota, validateQuota } from "./provider-quota.mjs";
-import { validatePublicCatalog, validateNativeModels, validateSyntheticModels } from "./provider-catalogs.mjs";
+import { validatePublicCatalog, validateNativeModels, validateSyntheticModels, validateLmStudioNativeModels } from "./provider-catalogs.mjs";
 import { validateManagedLifecycles } from "./provider-lifecycles.mjs";
 import { compileProviderEndpoints, validateEndpoints } from "./provider-endpoints.mjs";
 import { validateGoogleUnaryMedia, validateGoogleSpeech, validateGoogleGroundedSearch, validateGoogleUnderstanding, validateGoogleEmbeddings } from "./provider-validation/google.mjs";
@@ -161,6 +161,7 @@ function validateManifest(manifest) {
   validateNativeModels(manifest, "novita", "https://api.novita.ai/openai/v1");
   validateNativeModels(manifest, "requesty", "https://router.requesty.ai/v1", { format: "requesty.models_managed", path: "/models/managed", id: "models_managed" });
   validatePublicCatalog(manifest);
+  validateLmStudioNativeModels(manifest);
   validateSyntheticModels(manifest);
   const configKeys = new Set(manifest.service?.configKeys ?? []);
   for (const key of manifest.service?.optionalConfigKeys ?? []) if (!configKeys.has(key)) throw new Error(`provider ${manifest.id} optional config key ${key} is not declared in configKeys`);

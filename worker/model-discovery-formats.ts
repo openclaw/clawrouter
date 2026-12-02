@@ -1,4 +1,5 @@
 import type { CompiledEndpoint, CompiledProvider } from "./types.ts";
+import { isLmStudioNativeModels, LMSTUDIO_NATIVE_MODELS_FORMAT } from "./lmstudio-native-models.ts";
 
 const providers = {
   "cerebras.public_catalog": "cerebras",
@@ -30,7 +31,7 @@ export function isKeyedModelDiscovery(format: string): format is keyof typeof ke
 
 // These formats are metadata, not inference or a permission to delete models.
 export function isModelDiscovery(endpoint: Pick<CompiledEndpoint, "request_format">): boolean {
-  return endpoint.request_format === REQUESTY_MODELS_FORMAT || endpoint.request_format === "featherless.catalog" || publicCatalogProvider(endpoint.request_format) !== null || isKeyedModelDiscovery(endpoint.request_format) || ["radius.config", "openai.models", "anthropic.models", "ollama.models", "synthetic.models"].includes(endpoint.request_format);
+  return endpoint.request_format === LMSTUDIO_NATIVE_MODELS_FORMAT || endpoint.request_format === REQUESTY_MODELS_FORMAT || endpoint.request_format === "featherless.catalog" || publicCatalogProvider(endpoint.request_format) !== null || isKeyedModelDiscovery(endpoint.request_format) || ["radius.config", "openai.models", "anthropic.models", "ollama.models", "synthetic.models"].includes(endpoint.request_format);
 }
 
 const keylessLocalProviders = new Set(["llama-cpp", "lmstudio", "omlx", "sglang", "vllm"]);
@@ -40,7 +41,7 @@ export function isKeylessLocalModelDiscovery(provider: CompiledProvider, endpoin
   const scheme = provider.auth.schemes[0];
   return keylessLocalProviders.has(provider.id) && provider.auth.schemes.length === 1
     && scheme?.type === "bearer" && scheme.required === false
-    && endpoint.id === "models_list" && endpoint.path === "/models"
+    && (isLmStudioNativeModels(provider, endpoint) || endpoint.id === "models_list" && endpoint.path === "/models"
     && endpoint.method === "GET" && endpoint.methods.length === 1 && endpoint.methods[0] === "GET"
-    && endpoint.request_format === "openai.models" && endpoint.response_format === "openai.models";
+    && endpoint.request_format === "openai.models" && endpoint.response_format === "openai.models");
 }

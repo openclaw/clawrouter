@@ -33,6 +33,91 @@ async function setup(t) {
 }
 async function consume(f, response) { const body = await response.json(); await f.drain(); assert.equal(bodyBudgetCharged(), 0); return body; }
 
+const lmstudioInventory = { models: [
+  { key: " Keep ", type: "llm", max_context_length: 32768, variants: ["hidden-alias"], loaded_instances: [{ id: "hidden-instance" }] },
+  { key: "hidden", variants: ["Keep"] },
+] };
+async function setupLmstudio(t, keyed, base = "https://catalog.example/prefix/v1") {
+  const f = await fixture(t, { providerId: "lmstudio", compiledProvider: true, pooled: keyed, configure(provider) {
+    provider.base_urls.default = base;
+  } });
+  f.policy.models = ["lmstudio/Keep"];
+  await f.authority("/policies/put", { policyId: "fixture", policy: f.policy });
+  f.upstream = () => Response.json(lmstudioInventory);
+  f.request = (route = "native", extra = {}) => f.call(route === "native" ? "/v1/native/lmstudio/api/v1/models"
+    : "/v1/proxy/lmstudio/models_native", route === "post" ? {} : null, extra);
+  return f;
+}
+
+for (const keyed of [false, true]) {
+  for (const route of ["native", "manifest", "post"]) test(`LM Studio ${keyed ? "keyed" : "keyless"} ${route} native inventory keeps canonical scope`, async t => {
+    const f = await setupLmstudio(t, keyed);
+    const response = await f.request(route);
+    assert.equal(response.status, 200, await response.clone().text());
+    assert.deepEqual(await consume(f, response), { models: [{ ...lmstudioInventory.models[0], key: "Keep" }] });
+    assert.equal(f.sent.length, 1);
+    assert.equal(f.sent[0].url, "https://catalog.example/prefix/api/v1/models");
+    assert.equal(f.sent[0].method, "GET"); assert.equal(f.sent[0].body, null);
+    assert.equal(f.sent[0].headers.get("authorization"), keyed ? "Bearer synthetic-original-key" : null);
+    assert.ok((await f.events()).every(event => event.actual_cost_micros === 0 && event.cost_basis === "none"));
+  });
+
+  for (const mutation of ["destination", "endpoint", "format", "query", "policy", "credential"]) test(`LM Studio ${keyed ? "keyed" : "keyless"} rejects ${mutation} during original read`, async t => {
+    const f = await setupLmstudio(t, keyed);
+    f.upstream = () => new Response(new ReadableStream({ async pull(controller) {
+      const endpoint = f.provider.endpoints.find(endpoint => endpoint.id === "models_native");
+      if (mutation === "destination") f.provider.base_urls.default = "https://other.example/v1";
+      if (mutation === "endpoint") endpoint.id = "other";
+      if (mutation === "format") endpoint.response_format = "openai.models";
+      if (mutation === "query") endpoint.query.extra = "1";
+      if (mutation === "policy") await f.authority("/policies/put", { policyId: "fixture", policy: { ...f.policy, enabled: false } });
+      if (mutation === "credential") {
+        if (keyed) await revokeGrantCredentials(f.env, grantKey);
+        else await putGrantCredentials(f.env, "oauth/fixture/lmstudio", { provider: "lmstudio", kind: "api_key", enabled: true, credential: "replacement" });
+      }
+      controller.enqueue(new TextEncoder().encode(JSON.stringify(lmstudioInventory))); controller.close();
+    } }, { highWaterMark: 0 }), { headers: { "content-type": "application/json" } });
+    const response = await f.request(); assert.ok(response.status >= 400);
+    assert.doesNotMatch(JSON.stringify(await consume(f, response)), /hidden-instance|hidden-alias|"Keep"/);
+    assert.equal(f.sent.length, 1);
+  });
+
+  for (const body of [{ data: [] }, { models: [{ key: "hidden" }, { key: " hidden " }] }, { models: [null] }])
+    test(`LM Studio ${keyed ? "keyed" : "keyless"} rejects malformed hidden inventory ${JSON.stringify(body)}`, async t => {
+      const f = await setupLmstudio(t, keyed); f.upstream = () => Response.json(body);
+      const response = await f.request(); assert.equal(response.status, 502); await consume(f, response);
+    });
+
+  test(`LM Studio ${keyed ? "keyed" : "keyless"} aliases and instances confer no visibility`, async t => {
+    const f = await setupLmstudio(t, keyed);
+    await f.authority("/policies/put", { policyId: "fixture", policy: { ...f.policy, models: ["lmstudio/hidden-alias", "lmstudio/hidden-instance"] } });
+    const response = await f.request(); assert.equal(response.status, 200);
+    assert.deepEqual(await consume(f, response), { models: [] });
+  });
+
+  for (const status of [201, 401, 503]) test(`LM Studio ${keyed ? "keyed" : "keyless"} rejects upstream status ${status}`, async t => {
+    const f = await setupLmstudio(t, keyed); f.upstream = () => Response.json({ models: [{ key: "private-error" }] }, { status });
+    const response = await f.request(); assert.equal(response.status, status >= 400 ? status : 502);
+    assert.doesNotMatch(JSON.stringify(await consume(f, response)), /private-error/);
+  });
+
+  test(`LM Studio ${keyed ? "keyed" : "keyless"} caller abort joins original reader cancellation`, async t => {
+    const f = await setupLmstudio(t, keyed), caller = new AbortController();
+    const reading = Promise.withResolvers(), cleanup = Promise.withResolvers(), canceling = Promise.withResolvers();
+    let physical, canceled = 0;
+    f.upstream = () => new Response(physical = new ReadableStream({ pull() { reading.resolve(); }, async cancel() {
+      canceled++; canceling.resolve(); await cleanup.promise;
+    } }, { highWaterMark: 0 }), { headers: { "content-type": "application/json" } });
+    const pending = f.request("native", { signal: caller.signal });
+    try {
+      await waitForCheckpoint(t, reading.promise, pending); caller.abort(); await waitForCheckpoint(t, canceling.promise, pending);
+      assert.equal(bodyBudgetCharged(), capacity);
+      cleanup.resolve(); const response = await pending; assert.ok(response.status >= 400); await response.text(); await f.drain();
+      assert.equal(canceled, 1); assert.equal(physical.locked, false); assert.equal(bodyBudgetCharged(), 0);
+    } finally { caller.abort(); cleanup.resolve(); await pending; await f.drain(); }
+  });
+}
+
 for (const manifest of [false, true]) {
   test(`generic ${manifest ? "manifest" : "native"} catalog pins original key, destination, bodyless request and unknown facts`, async t => {
     const f = await setup(t);
