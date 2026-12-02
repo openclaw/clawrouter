@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Allow explicitly declared skipped tests in Fusion benchmark feedback while rejecting unexpected or all-skipped runs.
+
 - Add scoped LM Studio native model inventory through `/api/v1/models`, preserving native metadata while filtering canonical keys and revalidating the original caller and destination.
 
 - Accept Llama.cpp and oMLX data-only model catalogs with managed or keyless connections while retaining model filtering and zero discovery charge.
