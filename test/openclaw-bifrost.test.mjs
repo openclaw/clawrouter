@@ -2714,7 +2714,7 @@ catch{process.exitCode=1;}finally{await r.drain();r.finish();}`;
       await finishBifrostRow(()=>report.observe(index,"worker_retirement",f.join,f,[row.id]),()=>f.joinEvidence(row.id),async proof=>{
       report.mark(index,"assertions","enter");
       try{assertBifrostRetired(proof);
-      assert.equal(proof.source.calls.filter(c=>c.chat).length,['eof','provider_error','partial','account_a','account_b','profile','rotation','progress'].includes(row.mode)?1:0);
+      assert.equal(proof.source.calls.filter(c=>c.chat).length,['eof','provider_error','partial','account_a','account_b','profile','rotation','progress','loose'].includes(row.mode)?1:0);
       assert.equal(proof.source.calls.filter(c=>!c.chat).length,['missing_owner','invalid_owner'].includes(row.mode)?0:1);
       if(row.mode==='partial'||row.mode==='progress'){assert.equal(proof.source.canceled,1);assert.equal(proof.source.settled,1);}
       if(row.mode==='progress'){assert.equal(proof.inboundChatAborted,true);assert.equal(proof.source.progressCalls,1);assert.equal(proof.source.progressTerminal,false);assert.equal(proof.source.completed,0);}
