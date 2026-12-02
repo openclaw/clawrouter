@@ -81,6 +81,7 @@ export function consumerTypecheckPlan(sourceHead, testPath) {
   const fixtures = [
     ["b6072e63fdf09422ea70ef4bbdc818536d871047", "extensions/clawrouter/worker-google-continuation-contract.test.ts"],
     ["3206356e0fff73751495ca6a5c8cd4f3e97caf04", "extensions/clawrouter/worker-xai-search-contract.test.ts"],
+    ["ab262385555ba20f44afe9f35e44432bea3eef9e", "extensions/clawrouter/worker-xai-search-contract.test.ts"],
     ["d173f1ae09324d1fb94e445fa4235a87fc175373", "extensions/clawrouter/worker-google-images-contract.test.ts"],
     ["3ea9ca6e79c1c9a1a7fb1629f9cb88bb6046c291", "extensions/clawrouter/worker-contract.test.ts"],
   ];

@@ -207,9 +207,9 @@ export const currentInputInventory = Object.freeze(
   },
   {
     "path": "providers/_schema/service-provider.schema.json",
-    "blob": "64507e4eb310db75d9653bc3127633fbb002e95d",
-    "sha256": "317459e5cc8230e4613f73d0b0cfd2e6039fcc8ea086c9550ca2388ae8cbd85a",
-    "bytes": 118058
+    "blob": "8536f4fed9aa2e8a0fe6f9236004f475d0874242",
+    "sha256": "24389bea9398296be37f7201846b998564dedbb8a2c7035a62a68f340fc390d5",
+    "bytes": 119619
   }
 ]
 );

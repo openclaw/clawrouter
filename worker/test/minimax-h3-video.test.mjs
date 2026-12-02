@@ -146,8 +146,16 @@ test("MiniMax H3 lifecycle compiler rejects malformed links, raw controls, prici
       m => { m.endpoints[id].modelPassthrough = {}; },
     );
   }
+  // Isolate the video validator: shared provider/auth mutations also fail image qualification.
+  const videoManifest = structuredClone(manifest);
+  for (const capability of videoManifest.capabilities) {
+    if (capability.id === "image.generate") delete videoManifest.endpoints[capability.endpoint];
+  }
+  videoManifest.capabilities = videoManifest.capabilities.filter(capability => capability.id !== "image.generate");
+  videoManifest.models.entries = videoManifest.models.entries.filter(model => !model.capabilities.includes("image.generate"));
+  assert.doesNotThrow(() => compileProviderSnapshot([videoManifest]));
   for (const mutate of mutations) {
-    const candidate = structuredClone(manifest);
+    const candidate = structuredClone(videoManifest);
     mutate(candidate);
     assert.throws(() => compileProviderSnapshot([candidate]), /lifecycle|invalid manifest/, String(mutate));
   }

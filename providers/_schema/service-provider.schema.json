@@ -866,6 +866,14 @@
       }, {
         "if": {
           "anyOf": [
+            { "properties": { "requestFormat": { "enum": ["minimax.h3_images_generations", "minimax.h3_images_edits"] } }, "required": ["requestFormat"] },
+            { "properties": { "responseFormat": { "const": "minimax.h3_images" } }, "required": ["responseFormat"] }
+          ]
+        },
+        "then": { "$ref": "#/$defs/minimaxH3ImagesEndpoint" }
+      }, {
+        "if": {
+          "anyOf": [
             { "properties": { "requestFormat": { "pattern": "^synthetic\\." } }, "required": ["requestFormat"] },
             { "properties": { "responseFormat": { "pattern": "^synthetic\\." } }, "required": ["responseFormat"] }
           ]
@@ -2825,6 +2833,28 @@
           { "required": ["auth"] }, { "required": ["streaming"] }, { "required": ["websocket"] },
           { "required": ["lifecycle"] }, { "required": ["responsesLifecycle"] },
           { "required": ["modelPassthrough"] }, { "required": ["outputTokenLimit"] }, { "required": ["toolPricing"] }
+        ]
+      }
+    },
+    "minimaxH3ImagesEndpoint": {
+      "type": "object",
+      "properties": {
+        "method": { "const": "POST" }, "nativeProxy": { "const": true },
+        "responseFormat": { "const": "minimax.h3_images" },
+        "query": { "maxProperties": 0 }, "requestHeaders": { "maxItems": 0 },
+        "pathParams": { "maxItems": 0 }, "pathParamStyles": { "maxProperties": 0 }
+      },
+      "oneOf": [
+        { "properties": { "path": { "const": "/v1/images/generations" }, "requestFormat": { "const": "minimax.h3_images_generations" } } },
+        { "properties": { "path": { "const": "/v1/images/edits" }, "requestFormat": { "const": "minimax.h3_images_edits" } } }
+      ],
+      "not": {
+        "anyOf": [
+          { "required": ["auth"] }, { "required": ["streaming"] }, { "required": ["websocket"] },
+          { "required": ["lifecycle"] }, { "required": ["responsesLifecycle"] },
+          { "required": ["modelPassthrough"] }, { "required": ["inputProfile"] },
+          { "required": ["outputTokenLimit"] }, { "required": ["requestPricing"] },
+          { "required": ["toolPricing"] }, { "required": ["upstreamPath"] }
         ]
       }
     },
