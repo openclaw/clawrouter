@@ -1,4 +1,5 @@
 import { miniMaxVideoManagedAdapter } from "./managed-minimax-video.ts";
+import { miniMaxH3VideoManagedAdapter } from "./managed-minimax-h3-video.ts";
 import type { ManagedLifecycleAdapter } from "./managed-lifecycle-types.ts";
 import { falManagedAdapter } from "./managed-fal.ts";
 import { googleOmniManagedAdapter } from "./managed-google-omni-wrapper.ts";
@@ -18,7 +19,7 @@ const pixVerseImageControlAdapter = createPixVerseManagedAdapter("image");
 
 const adapters: readonly ManagedLifecycleAdapter[] = [
   replicateManagedAdapter, falManagedAdapter, kieManagedAdapter, vydraManagedAdapter, vydraModelVideoAdapter, togetherManagedAdapter, googleOmniManagedAdapter,
-  openRouterVideoManagedAdapter, wanManagedAdapter, miniMaxVideoManagedAdapter, createPixVerseManagedAdapter("text"), createRunwayManagedAdapter("text"),
+  openRouterVideoManagedAdapter, wanManagedAdapter, miniMaxVideoManagedAdapter, miniMaxH3VideoManagedAdapter, createPixVerseManagedAdapter("text"), createRunwayManagedAdapter("text"),
 ];
 
 // A lifecycle declaration alone never activates an unknown protocol or format.

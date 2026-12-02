@@ -291,7 +291,7 @@ test(phase + " MiniMax native assembly uses the exact owned observer and a uniqu
   assert.deepEqual(rows.filter(row => row.consumer === "minimax-m3"), [{ consumer: "minimax-m3", ref: sourceHead, test: "test/openclaw-minimax-m3.test.mjs" }]);
   assert.equal(workflow.jobs.consumer.strategy["max-parallel"], 4);
   const provider = snapshot.providers.find(row => row.id === "minimax");
-  assert.deepEqual(provider.models.map(row => row.upstream), ["MiniMax-M2.7", "MiniMax-M3", "MiniMax-M2.7-highspeed", "MiniMax-M3.1-Flash", "MiniMax-H3-Image", "MiniMax-H3-Image-Highspeed"]);
+  assert.deepEqual(provider.models.filter(row => row.capabilities.includes("llm.chat")).map(row => row.upstream), ["MiniMax-M2.7", "MiniMax-M3", "MiniMax-M2.7-highspeed", "MiniMax-M3.1-Flash"]);
   assert.equal(cases.length, flash ? 17 : 11);
 });
 
