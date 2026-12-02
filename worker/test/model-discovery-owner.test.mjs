@@ -325,3 +325,36 @@ test("keyless null upstream without an original no-grant admission is rejected",
   await assert.rejects(prepareModelDiscoveryOwner(request, f.env, auth, selection, upstream, new URL("https://catalog.example/v1/models"), new Headers()), { code: "model_discovery_owner_unavailable" });
   assert.equal(f.sent.length, 0);
 });
+
+for (const path of ["/grant-pools/resolve", "/connections/resolve"]) for (const lateReject of [false, true]) {
+  test(`keyless abort joins blocked post-EOF ${path} (${lateReject ? "rejected" : "fulfilled"}) before releasing capacity`, { timeout: 5000 }, async t => {
+    const f = await setupKeyless(t), abort = new AbortController(), namespace = f.env.ACCESS_CONTROL;
+    let entered, release, reads = 0, refreshSettled = false, retired = false, source;
+    const reached = new Promise(resolve => { entered = resolve; });
+    const held = new Promise(resolve => { release = resolve; });
+    f.upstream = () => { source = Response.json(catalog); return source; };
+    f.env.ACCESS_CONTROL = { ...namespace, get(name) { const owner = namespace.get(name); return { async fetch(url, init) {
+      if (new URL(url).pathname !== path || ++reads !== 2) return owner.fetch(url, init);
+      entered();
+      try { await held; if (lateReject) throw undefined; return await owner.fetch(url, init); }
+      finally { refreshSettled = true; }
+    } }; } };
+    const pending = f.request(false, { signal: abort.signal });
+    await reached;
+    // Metadata reached EOF and released its original lock; the remaining owner
+    // is the original refresh, not another upstream request or response read.
+    assert.equal(source.bodyUsed, true); assert.equal(source.body.locked, false);
+    assert.equal(bodyBudgetCharged(), capacity);
+    abort.abort(new Error("synthetic caller stop"));
+    const response = await pending; assert.ok(response.status >= 400);
+    assert.doesNotMatch(await response.text(), /"allowed"|"hidden"/);
+    const retirement = f.drain().then(() => { retired = true; });
+    try {
+      await new Promise(resolve => setImmediate(resolve));
+      assert.equal(refreshSettled, false); assert.equal(retired, false);
+      assert.equal(bodyBudgetCharged(), capacity); assert.equal(f.sent.length, 1);
+    } finally { release(); await retirement; }
+    assert.equal(refreshSettled, true); assert.equal(retired, true); assert.equal(bodyBudgetCharged(), 0);
+    assert.equal(f.sent.length, 1); assert.ok((await f.events()).every(event => event.actual_cost_micros === 0));
+  });
+}

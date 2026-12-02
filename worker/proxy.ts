@@ -1295,9 +1295,9 @@ async function proxySelectedOwned(request: Request, env: Env, context: Execution
         if (catalogInputs) registerCatalogFetch(pending);
         const page = await operation.wait(pending, "upstream", discard);
         return page;
-      }, prepared.revalidateDiscovery ? isKeyedModelDiscovery(selection.endpoint.request_format)
-        // Keyed publication owns the original task through settlement, including
-        // cancellation; no detached abort race can hide its independent failure.
+      }, prepared.revalidateDiscovery ? isKeyedModelDiscovery(selection.endpoint.request_format) || prepared.acquireDiscovery
+        // Owned catalog publication retains the original refresh through settlement.
+        // catalogWork must not retire its capacity from a detached abort race.
         ? () => prepared.revalidateDiscovery!(signal)
         : () => operation.wait(prepared.revalidateDiscovery!(signal)) : undefined,
       catalogInputs ? registerCatalogInput : undefined, prepared.url.origin);

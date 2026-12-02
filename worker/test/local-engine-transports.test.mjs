@@ -208,14 +208,17 @@ test("configured local servers accept optional upstream auth without a placehold
   assert.ok(events.every(event => event.credential_id === "fixture" && event.actual_cost_micros === 17));
 });
 
-for (const manifest of [false, true]) for (const restricted of [false, true]) test(`keyless local ${manifest ? "manifest" : "native"} discovery (${restricted ? "restricted" : "unrestricted"}) uses the real Worker`, async t => {
+for (const route of ["native", "manifest-get", "manifest-post-empty", "manifest-post-body"]) for (const restricted of [false, true]) test(`keyless local ${route} discovery (${restricted ? "restricted" : "unrestricted"}) uses the real Worker`, async t => {
   const f = await fixture(t, { grants: false });
   const keyless = ids.filter(id => id !== "ollama");
   if (restricted) await f.update({ models: keyless.map(id => `${id}/tenant/model`) });
   const catalog = { object: "list", data: [{ id: "tenant/model", object: "model" }, { id: "hidden", object: "model" }] };
   for (const id of keyless) {
     await f.state([{ body: catalog }]);
-    const response = await f.call(manifest ? `/v1/proxy/${id}/models_list` : `/v1/native/${id}/models`, { headers: { "x-api-key": "unselected-caller-key" } });
+    const response = await f.call(route === "native" ? `/v1/native/${id}/models` : `/v1/proxy/${id}/models_list`, {
+      headers: { "x-api-key": "unselected-caller-key" },
+      ...(route.startsWith("manifest-post") ? { method: "POST", body: JSON.stringify(route === "manifest-post-empty" ? {} : { body: {} }) } : {}),
+    });
     assert.equal(response.status, 200, await response.clone().text());
     assert.deepEqual(await response.json(), { object: "list", data: restricted ? [catalog.data[0]] : catalog.data });
     const sent = (await f.state()).calls.at(-1);
@@ -230,6 +233,11 @@ for (const manifest of [false, true]) for (const restricted of [false, true]) te
   const denied = await f.call("/v1/native/ollama/v1/models");
   assert.equal(denied.status, 503); await denied.text();
   assert.equal((await f.state()).calls.length, keyless.length);
+  for (const body of [{ body: { unexpected: true } }, { body: { model: "tenant/model" } }]) {
+    const nonempty = await f.call("/v1/proxy/omlx/models_list", { method: "POST", body: JSON.stringify(body) });
+    assert.equal(nonempty.status, 400); await nonempty.text();
+    assert.equal((await f.state()).calls.length, keyless.length);
+  }
 });
 
 for (const streaming of [false, true]) for (const manifest of [false, true]) test(`LM Studio Messages ${manifest ? "manifest" : "native"} ${streaming ? "SSE" : "JSON"} preserves native tools and usage`, async t => {

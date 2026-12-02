@@ -35,7 +35,7 @@ export async function prepareKeylessModelDiscoveryOwner(request: Request, env: E
       || endpoint.id !== "models_list" || endpoint.path !== "/models" || endpoint.upstreamPath !== undefined
       || endpoint.request_format !== "openai.models" || endpoint.response_format !== "openai.models"
       || selection.capability !== "models.list" || selection.model !== null || selection.method !== "GET" || endpoint.method !== "GET"
-      || endpoint.methods.length !== 1 || endpoint.methods[0] !== "GET" || request.body !== null || new URL(request.url).search
+      || endpoint.methods.length !== 1 || endpoint.methods[0] !== "GET" || new URL(request.url).search
       || endpoint.path_params.length || Object.keys(selection.pathParams).length || Object.keys(selection.body).length
       || endpoint.auth || endpoint.streaming || endpoint.websocket || endpoint.lifecycle || endpoint.responsesLifecycle
       || endpoint.modelPassthrough || endpoint.inputProfile || endpoint.requestPricing || endpoint.toolPricing
