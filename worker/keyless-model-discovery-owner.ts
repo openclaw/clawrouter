@@ -12,6 +12,7 @@ import type { AccessPolicy, AuthorizedIdentity, Env, ProviderConnection } from "
 import { sha256Hex } from "./utils.ts";
 import { HttpError } from "./http-error.ts";
 import { isKeylessLocalModelDiscovery } from "./model-discovery-formats.ts";
+import { lmStudioNativeModelsUrl } from "./lmstudio-native-models.ts";
 
 
 // No grant is an admitted result, not permission to fall back from an owner.
@@ -32,8 +33,7 @@ export async function prepareKeylessModelDiscoveryOwner(request: Request, env: E
     if (provider.id !== providerId || !isKeylessLocalModelDiscovery(provider, endpoint) || provider.auth.schemes.length !== 1
       || scheme?.type !== "bearer" || scheme.required !== false || scheme.secretKind !== "api_key"
       || scheme.header.toLowerCase() !== "authorization" || scheme.format !== "Bearer ${secret}"
-      || endpoint.id !== "models_list" || endpoint.path !== "/models" || endpoint.upstreamPath !== undefined
-      || endpoint.request_format !== "openai.models" || endpoint.response_format !== "openai.models"
+      || endpoint.upstreamPath !== undefined
       || selection.capability !== "models.list" || selection.model !== null || selection.method !== "GET" || endpoint.method !== "GET"
       || endpoint.methods.length !== 1 || endpoint.methods[0] !== "GET" || new URL(request.url).search
       || endpoint.path_params.length || Object.keys(selection.pathParams).length || Object.keys(selection.body).length
@@ -50,7 +50,8 @@ export async function prepareKeylessModelDiscoveryOwner(request: Request, env: E
     const base = resolveTemplate(provider, provider.base_urls.default, env), parsed = new URL(base);
     if (base !== upstream.baseUrl || !["http:", "https:"].includes(parsed.protocol)
       || parsed.username || parsed.password || parsed.search || parsed.hash) unavailable();
-    return new URL(base.replace(/\/$/, "") + configuredEndpointPath(endpoint, undefined, base)).href;
+    return (lmStudioNativeModelsUrl(provider, endpoint, base)
+      ?? new URL(base.replace(/\/$/, "") + configuredEndpointPath(endpoint, undefined, base))).href;
   };
   if (url.href !== destination()) unavailable();
   const owner = { providerId, endpointId: endpoint.id, grantKey: null, lineage: null,

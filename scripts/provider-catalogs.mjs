@@ -6,6 +6,7 @@ const catalogContracts = [
   ["openai.models", "openai.models", true],
   ["anthropic.models", "anthropic.models", true],
   ["ollama.models", "ollama.models", false],
+  ["lmstudio.models_native", "lmstudio.models_native", false],
   ["synthetic.models", "synthetic.models", false],
   ["baseten.models", "baseten.models", false],
   ["arcee.models", "arcee.models", false],
@@ -36,6 +37,30 @@ export function validateCatalogEndpoint(manifest, id, endpoint) {
   if (!capabilities.length || capabilities.some(capability => capability.id !== expected)) fail(`requires canonical ${expected}`);
   if (capabilities.some(capability => (capability.methods?.length ? capability.methods : [endpoint.method]).some(method => method !== "GET")))
     fail("requires GET-only capability methods");
+}
+
+export function validateLmStudioNativeModels(manifest) {
+  const format = "lmstudio.models_native";
+  const endpoints = Object.entries(manifest.endpoints).filter(([id, endpoint]) =>
+    [endpoint.requestFormat, endpoint.responseFormat].some(value => value.startsWith(format))
+    || manifest.id === "lmstudio" && (id === "models_native" || endpoint.path === "/api/v1/models"));
+  if (!endpoints.length) return;
+  const fail = () => { throw new Error("lmstudio.models_native requires its exact GET inventory selector and original optional Bearer binding"); };
+  const scheme = manifest.auth.schemes[0];
+  if (manifest.id !== "lmstudio" || endpoints.length !== 1 || manifest.auth.schemes.length !== 1
+    || scheme.type !== "bearer" || scheme.header?.toLowerCase() !== "authorization"
+    || scheme.format !== "Bearer ${secret}" || scheme.secretKind !== "api_key" || scheme.required !== false) fail();
+  const [id, endpoint] = endpoints[0];
+  if (id !== "models_native" || endpoint.method !== "GET" || endpoint.path !== "/api/v1/models"
+    || endpoint.requestFormat !== format || endpoint.responseFormat !== format
+    || ["upstreamPath", "auth", "streaming", "websocket", "lifecycle", "responsesLifecycle", "modelPassthrough",
+      "inputProfile", "requestPricing", "toolPricing", "outputTokenLimit"].some(name => Object.hasOwn(endpoint, name))
+    || endpoint.pathParams?.length || endpoint.requestHeaders?.length
+    || Object.keys(endpoint.query ?? {}).length || Object.keys(endpoint.headers ?? {}).length) fail();
+  const capabilities = manifest.capabilities.filter(capability => capability.endpoint === id);
+  if (capabilities.length !== 1 || capabilities[0].id !== "models.list"
+    || capabilities[0].methods?.length !== 1 || capabilities[0].methods[0] !== "GET"
+    || manifest.models?.entries?.some(model => model.capabilities?.includes("models.list"))) fail();
 }
 
 export function validatePublicCatalog(manifest) {

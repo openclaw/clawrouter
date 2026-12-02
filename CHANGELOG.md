@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Add scoped LM Studio native model inventory through `/api/v1/models`, preserving native metadata while filtering canonical keys and revalidating the original caller and destination.
+
 - Accept Llama.cpp and oMLX data-only model catalogs with managed or keyless connections while retaining model filtering and zero discovery charge.
 - Accept LiteLLM data-only model catalogs without weakening selected-key checks, model policy filtering or metadata retirement.
 - Accept Bifrost data-only model catalogs on native, versioned-native and manifest routes while preserving selected-key authority, policy filtering and bounded metadata retirement.

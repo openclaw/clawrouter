@@ -4,6 +4,7 @@ export { transportForGrant } from "../shared/provider-bindings.ts";
 import { vertexAnthropicProjection } from "./vertex-anthropic-binding.ts";
 import { miniMaxEnvironmentBinding } from "./native-media-credential.ts";
 import { configuredEndpointPath } from "./endpoint-path.ts";
+import { lmStudioNativeModelsUrl } from "./lmstudio-native-models.ts";
 import { applyTemplateHeaders, resolveTemplate, PreparationAdmission, preparationValue, preparationHeader, preparationReplace } from "./provider-templates.ts";
 import type { AuthScheme, CompiledGrantTransport, CompiledProvider, CompiledQuotaProbe, Env, GrantTransportAuth, ProxyRequestBody, UpstreamGrant } from "./types.ts";
 import { envValue } from "./utils.ts";
@@ -37,7 +38,8 @@ export function assertOperationConfiguration(requirement: GrantRequirement, gran
     const base = transport?.baseUrl ?? resolveTemplate(provider, provider.base_urls.default, env, owner, 4096);
     const path = preparationReplace(configuredEndpointPath(endpoint, transport?.endpointPaths[endpoint.id], base), /\$\{([^}]+)\}/g, name => endpoint.path_params.includes(name) ? "path-param" : `\${${name}}`, owner);
     const expandedPath = resolveTemplate(provider, path, env, owner); owner?.url(base, expandedPath);
-    new URL(`${base.replace(/\/$/, "")}${expandedPath}`);
+    const url = lmStudioNativeModelsUrl(provider, endpoint, base) ?? new URL(`${base.replace(/\/$/, "")}${expandedPath}`);
+    owner?.url(url.href);
     for (const values of [provider.adapter.injectQuery, endpoint.query]) for (const name in values) {
       const value = resolveTemplate(provider, values[name], env, owner, 4096); owner?.query(name, value);
     }
