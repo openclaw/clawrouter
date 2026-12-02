@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Accept Vercel AI Gateway data-only model catalogs on native and manifest discovery routes while preserving policy filtering and strict validation for other providers.
+
 - Add `minimax/MiniMax-H3-Image` and `minimax/MiniMax-H3-Image-Highspeed` native and manifest image generation and multi-image edit routes with strict pre-dispatch validation, unpriced accounting guards, and streaming base64 pass-through.
 
 - Skip text-only Fusion advisers for media-only or blank conversation messages even when system or developer instructions contain text.

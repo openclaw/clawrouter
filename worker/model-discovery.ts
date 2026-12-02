@@ -146,10 +146,12 @@ export async function modelDiscoveryResponse(response: Response, provider: Compi
       return metadataResponse(metadata, response);
     }
     if (!Array.isArray(metadata.data) || !metadata.data.every(valid)) throw malformed();
-    if (endpoint.request_format === "anthropic.models" && typeof metadata.has_more !== "boolean" || endpoint.request_format === "openai.models" && metadata.object !== "list") throw malformed();
+    const dataOnlyVercel = provider.id === "vercel-ai-gateway" && endpoint.id === "models_list"
+      && endpoint.request_format === "openai.models" && !Object.hasOwn(metadata, "object");
+    if (endpoint.request_format === "anthropic.models" && typeof metadata.has_more !== "boolean" || endpoint.request_format === "openai.models" && metadata.object !== "list" && !dataOnlyVercel) throw malformed();
     if (!restricted && !provider.models.some(model => model.availability?.status === "stopped")) return metadataResponse(metadata, response);
     const data = metadata.data.filter(model => discoveryAllows(policy, provider, model.id));
-    if (endpoint.request_format === "openai.models") return metadataResponse({ object: "list", data }, response);
+    if (endpoint.request_format === "openai.models") return metadataResponse(dataOnlyVercel ? { data } : { object: "list", data }, response);
     if (data.length || !metadata.has_more) return metadataResponse({ data, first_id: data[0]?.id ?? null, last_id: data.at(-1)?.id ?? null, has_more: metadata.has_more }, response);
     const before = query.before_id != null;
     const cursor = before ? metadata.first_id : metadata.last_id;
