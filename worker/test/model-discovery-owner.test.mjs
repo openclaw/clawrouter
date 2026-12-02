@@ -279,7 +279,21 @@ for (const change of ["key", "restricted", "shared", "stale", "query"]) test(`ke
   assert.ok(response.status >= 400); await consume(f, response); assert.equal(f.sent.length, 0);
 });
 
-for (const fault of ["malformed", "overflow", "abort"]) test(`keyless ${fault} preserves the original reader and zero charge`, async t => {
+async function waitForCheckpoint(t, checkpoint, pending) {
+  let stopped;
+  const cancelled = new Promise((_, reject) => {
+    stopped = () => reject(t.signal.reason);
+    if (t.signal.aborted) stopped();
+    else t.signal.addEventListener("abort", stopped, { once: true });
+  });
+  try {
+    await Promise.race([checkpoint, cancelled, pending.then(response => {
+      assert.fail(`request returned HTTP ${response.status} before the expected checkpoint`);
+    })]);
+  } finally { t.signal.removeEventListener("abort", stopped); }
+}
+
+for (const fault of ["malformed", "overflow", "abort"]) test(`keyless ${fault} preserves the original reader and zero charge`, { timeout: 5000 }, async t => {
   const f = await setupKeyless(t), abort = new AbortController(); let canceled = false, reached;
   const reading = new Promise(resolve => { reached = resolve; });
   f.upstream = () => new Response(new ReadableStream({ pull(controller) {
@@ -287,10 +301,18 @@ for (const fault of ["malformed", "overflow", "abort"]) test(`keyless ${fault} p
     if (fault === "malformed") { controller.enqueue(new TextEncoder().encode("{")); controller.close(); }
     if (fault === "overflow") controller.enqueue(new Uint8Array(2 * 1024 * 1024 + 1));
   }, cancel() { canceled = true; } }, { highWaterMark: 0 }), { headers: { "content-type": "application/json" } });
-  const pending = f.request(false, { signal: abort.signal }); await reading; if (fault === "abort") abort.abort();
-  const response = await pending; assert.ok(response.status >= 400); await consume(f, response);
-  if (fault !== "malformed") assert.equal(canceled, true);
-  assert.equal(f.sent.length, 1); assert.ok((await f.events()).every(event => event.actual_cost_micros === 0));
+  const stop = () => abort.abort();
+  t.signal.addEventListener("abort", stop, { once: true });
+  const pending = f.request(false, { signal: abort.signal });
+  try {
+    await waitForCheckpoint(t, reading, pending); if (fault === "abort") abort.abort();
+    const response = await pending; assert.ok(response.status >= 400); await consume(f, response);
+    if (fault !== "malformed") assert.equal(canceled, true);
+    assert.equal(f.sent.length, 1); assert.ok((await f.events()).every(event => event.actual_cost_micros === 0));
+  } finally {
+    stop(); t.signal.removeEventListener("abort", stop);
+    await pending.catch(() => {}); await f.drain();
+  }
 });
 
 for (const fault of ["abort", "expiry"]) test(`keyless ${fault} after the joined connection read prevents row publication`, async t => {
@@ -339,21 +361,27 @@ for (const path of ["/grant-pools/resolve", "/connections/resolve"]) for (const 
       try { await held; if (lateReject) throw undefined; return await owner.fetch(url, init); }
       finally { refreshSettled = true; }
     } }; } };
+    const stop = () => { release(); abort.abort(new Error("synthetic caller stop")); };
+    t.signal.addEventListener("abort", stop, { once: true });
     const pending = f.request(false, { signal: abort.signal });
-    await reached;
-    // Metadata reached EOF and released its original lock; the remaining owner
-    // is the original refresh, not another upstream request or response read.
-    assert.equal(source.bodyUsed, true); assert.equal(source.body.locked, false);
-    assert.equal(bodyBudgetCharged(), capacity);
-    abort.abort(new Error("synthetic caller stop"));
-    const response = await pending; assert.ok(response.status >= 400);
-    assert.doesNotMatch(await response.text(), /"allowed"|"hidden"/);
-    const retirement = f.drain().then(() => { retired = true; });
     try {
+      await waitForCheckpoint(t, reached, pending);
+      // Metadata reached EOF and released its original lock; the remaining owner
+      // is the original refresh, not another upstream request or response read.
+      assert.equal(source.bodyUsed, true); assert.equal(source.body.locked, false);
+      assert.equal(bodyBudgetCharged(), capacity);
+      abort.abort(new Error("synthetic caller stop"));
+      const response = await pending; assert.ok(response.status >= 400);
+      assert.doesNotMatch(await response.text(), /"allowed"|"hidden"/);
+      const retirement = f.drain().then(() => { retired = true; });
       await new Promise(resolve => setImmediate(resolve));
       assert.equal(refreshSettled, false); assert.equal(retired, false);
       assert.equal(bodyBudgetCharged(), capacity); assert.equal(f.sent.length, 1);
-    } finally { release(); await retirement; }
+      release(); await retirement;
+    } finally {
+      stop(); t.signal.removeEventListener("abort", stop);
+      await pending.catch(() => {}); await f.drain();
+    }
     assert.equal(refreshSettled, true); assert.equal(retired, true); assert.equal(bodyBudgetCharged(), 0);
     assert.equal(f.sent.length, 1); assert.ok((await f.events()).every(event => event.actual_cost_micros === 0));
   });
