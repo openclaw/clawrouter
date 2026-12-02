@@ -22,7 +22,7 @@ const sourceHead = "d8bb939408aa4d2be7df0161748edb52ebf3b1fb";
 const cases = [
   ...["eof", "preabort", "partial_abort", "provider_error"].map(control => ({ id: "sdk_" + control, mode: control === "eof" || control === "preabort" ? "table" : control, unrestricted: true, control })),
   ...["eof", "preabort", "partial_abort", "provider_error"].map(control => ({ id: "sdk_stream_" + control, mode: control === "eof" || control === "preabort" ? "table" : control, unrestricted: true, control, nativeApi: "stream" })),
-  ...["stream", "streamSimple"].flatMap(action => [false, true].flatMap(versioned => ["table", "measured"].map(mode => ({ id: `sdk_${action.toLowerCase()}_${versioned ? "v1" : "root"}_${mode}`, mode, action, versioned, unrestricted: true })))),
+  ...["stream", "streamSimple"].flatMap(action => [false, true].flatMap(versioned => ["table", "measured", "loose"].map(mode => ({ id: `sdk_${action.toLowerCase()}_${versioned ? "v1" : "root"}_${mode}`, mode, action, versioned, unrestricted: true })))),
   ...["table", "empty", "loose", "malformed", "truncated", "oversized", "error401", "error403", "redirect", "missing", "invalid_owner", "foreign"].map(mode => ({ id: "sdk_catalog_" + mode, mode, action: "catalog" })),
   { id: "sdk_warm_a", mode: "table", expectedGets: 1 }, { id: "sdk_warm_b", mode: "empty" },
   ...["narrow", "broaden", "revoke"].map(action => ({ id: "sdk_held_" + action, mode: "held", action })),
@@ -81,9 +81,9 @@ test("LiteLLM row pins the actual native client and retains a complete unique ca
   assert.deepEqual(rows.find(row => row.consumer === "litellm"), { consumer: "litellm", ref: sourceHead, test: "test/openclaw-litellm.test.mjs" });
   assert.match(fixtureText, new RegExp(sourceHead));
   assert.equal(new Set(cases.map(row => row.id)).size, cases.length);
-  assert.equal(cases.length, 36);
+  assert.equal(cases.length, 40);
   assert.equal(cases.filter(row => row.control).length, 8);
-  assert.equal(cases.filter(row => row.action === "stream" || row.action === "streamSimple").length, 8);
+  assert.equal(cases.filter(row => row.action === "stream" || row.action === "streamSimple").length, 12);
   assert.ok(!fixtureText.includes("closeProviderTransportDispatcherPool("));
 });
 test("actual SDK drain joins late cancel and retirement originals and retains undefined rejection", async () => {
