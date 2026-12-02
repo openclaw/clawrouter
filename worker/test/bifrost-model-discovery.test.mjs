@@ -10,7 +10,7 @@ const source=parse(readFileSync(new URL("../../providers/bifrost.provider.yaml",
 const compiled=snapshot.providers.find(p=>p.id==='bifrost'),catalog=ids=>({object:'list',data:ids.map(id=>({id,object:'model'}))});
 const selected='tenant/opaque-a';
 let count=0;
-async function run(t,mode,body,base,{workerDeadline=false,evidence}={}){
+async function run(t,mode,body,base,{workerDeadline=false,evidence,catalogDataOnly=false,unrestricted=false}={}){
  let application, f;
  evidence?.stage(1);
  try { f=await startBifrostFixture({hotCache:mode.startsWith('warm_')}); }
@@ -21,7 +21,7 @@ async function run(t,mode,body,base,{workerDeadline=false,evidence}={}){
   evidence?.stage(4);const text=await response.text();
   evidence?.stage(5);application={status:response.status,body:JSON.parse(text),cache:response.headers.get('cache-control')};return application;
  };
- let proof;await finishBifrostOwned(async()=>{evidence?.stage(2);await f.setup({id,mode,base,workerDeadline});await body({f,id,request});},[
+ let proof;await finishBifrostOwned(async()=>{evidence?.stage(2);await f.setup({id,mode,base,workerDeadline,catalogDataOnly,unrestricted});await body({f,id,request});},[
   async()=>{evidence?.stage(8);proof=await f.join(id);evidence?.stage(9);assertBifrostRetired(proof,{workerDeadline,application,evidence});},
   ()=>{evidence?.stage(13);return f.close();}
  ],evidence?.failed);return proof;
@@ -47,20 +47,29 @@ for(const manifest of [false,true]){
    const r=await request(manifest,'',{method:'POST',body:JSON.stringify({body:{account:'foreign'}}),headers:{authorization:'Bearer '+bifrostKey(id),'content-type':'application/json'}});assert.equal(r.status,manifest?400:405);
   });assert.equal(proof.calls.length,0);
  });
- test(`Bifrost ${label} authoritative empty and malformed/loose envelopes`,async t=>{
-  for(const mode of ['empty','malformed','loose','wrong_object'])await run(t,mode,async({request})=>{const r=await request(manifest);assert.equal(r.status,mode==='empty'?200:502);if(mode==='empty')assert.deepEqual(r.body,catalog([]));else assert.equal(r.body.error.code,'invalid_model_discovery_response');});
+ test(`Bifrost ${label} authoritative empty, data-only and malformed envelopes`,async t=>{
+  for(const mode of ['empty','malformed','loose','wrong_object','null_object','oversized','truncated'])await run(t,mode,async({request})=>{const r=await request(manifest);assert.equal(r.status,['empty','loose'].includes(mode)?200:502);if(mode==='empty')assert.deepEqual(r.body,catalog([]));else if(mode==='loose')assert.deepEqual(r.body,{data:catalog([selected]).data});else assert.equal(r.body.error.code,'invalid_model_discovery_response');});
  });
- for(const mode of ['held_narrow','held_revoke','warm_revoke','warm_destination','held_broaden','held_destination','held_subset','revoked'])test(`Bifrost ${label} ${mode} keeps original authority`,async t=>{
+ for(const catalogDataOnly of [false,true])for(const mode of ['held_narrow','held_revoke','warm_revoke','warm_destination','held_broaden','held_destination','held_subset','revoked'])test(`Bifrost ${label} ${mode} ${catalogDataOnly?'data-only':'marked'} keeps original authority`,async t=>{
   const proof=await run(t,mode,async({request,f,id})=>{
    if(mode.startsWith('warm_')){assert.equal((await request(manifest)).status,200);await f.mutate(id,mode.replace('warm_','arm_'));}
    if(mode==='revoked')await f.mutate(id,'revoke');
    const r=await request(manifest);
-   if(mode==='held_narrow'){assert.equal(r.status,200);assert.deepEqual(r.body,catalog([]));}
-   else if(['held_broaden','held_subset'].includes(mode)){assert.equal(r.status,200);assert.deepEqual(r.body,catalog([selected]));}
+   if(mode==='held_narrow'){assert.equal(r.status,200);assert.deepEqual(r.body,catalogDataOnly?{data:[]}:catalog([]));}
+   else if(['held_broaden','held_subset'].includes(mode)){assert.equal(r.status,200);assert.deepEqual(r.body,catalogDataOnly?{data:[{id:selected,object:'model',owned_by:'bifrost'}]}:catalog([selected]));}
    else {assert.ok(r.status>=400);assert.equal(JSON.stringify(r.body).includes('synthetic-owner'),false);assert.equal(JSON.stringify(r.body).includes(selected),false);}
-  });assert.equal(proof.calls.length,mode==='revoked'?0:1);if(mode.startsWith('warm_'))assert.equal(proof.inspected,true);if(mode.startsWith('held_')){assert.equal(proof.prefix,true);assert.equal(proof.mutated,true);assert.equal(proof.source.settled,1);}
+  },undefined,{catalogDataOnly});assert.equal(proof.calls.length,mode==='revoked'?0:1);if(mode.startsWith('warm_'))assert.equal(proof.inspected,true);if(mode.startsWith('held_')){assert.equal(proof.prefix,true);assert.equal(proof.mutated,true);assert.equal(proof.source.settled,1);}
  });
 }
+for(const route of [false,true,'versioned'])for(const unrestricted of [false,true])for(const mode of ['eof','empty'])test(`Bifrost ${route||'native'} data-only ${mode} ${unrestricted?'unrestricted':'restricted'} catalog`,async t=>{
+ const proof=await run(t,mode,async({request})=>{
+  const r=await request(route);assert.equal(r.status,200);
+  const ids=mode==='empty'?[]:unrestricted?[selected,'tenant/opaque-b']:[selected];
+  assert.deepEqual(r.body,{data:ids.map(id=>({id,object:'model',owned_by:'bifrost'}))});
+ },undefined,{catalogDataOnly:true,unrestricted});
+ assert.equal(proof.calls.length,1);assert.equal(proof.calls[0].url,'https://gateway.fixture/openai/v1/models');assert.equal(proof.calls[0].method,'GET');assert.equal(proof.calls[0].bodyAbsent,true);
+ assert.equal(proof.events.length,1);assert.equal(proof.events[0].actual_cost_micros,0);assert.equal(proof.events[0].reserved_cost_micros,0);assert.equal(proof.events[0].model,null);
+});
 test('Bifrost missing managed owner cannot borrow configured environment credentials',async t=>{
  const proof=await run(t,'missing_owner',async({request})=>assert.ok((await request()).status>=400));assert.equal(proof.calls.length,0);
 });

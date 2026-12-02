@@ -4,6 +4,7 @@
 
 ## Unreleased
 
+- Accept Bifrost data-only model catalogs on native, versioned-native and manifest routes while preserving selected-key authority, policy filtering and bounded metadata retirement.
 - Accept Vercel AI Gateway data-only model catalogs on native and manifest discovery routes while preserving policy filtering and strict validation for other providers.
 - Allow scoped, keyless model discovery for configured Llama.cpp, LM Studio, oMLX, SGLang and vLLM servers; revalidate caller, pool, connection and destination before releasing metadata without an inference charge.
 
