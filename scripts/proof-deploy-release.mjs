@@ -154,7 +154,7 @@ const server=createServer(async(r,s)=>{
     return json(s,snapshot());
   }
   if(path==='/__native_rehearsal/setup'){
-   if(setupFailure){s.setHeader('x-private-fixture',privateSetupMarker);return json(s,{error:privateSetupMarker},503);}
+   if(setupFailure){s.setHeader('x-private-fixture',privateSetupMarker);s.setHeader('x-clawrouter-fixture-setup-stage','grant_primary');s.setHeader('x-clawrouter-fixture-setup-error','worker_not_found');return json(s,{error:privateSetupMarker},500);}
    seedHash=body.seedHash;credentialHash=body.credentialHash;return json(s,{});
   }
   if(path==='/__native_rehearsal/snapshot')return json(s,fixture());
@@ -214,7 +214,7 @@ try{
  if(setupFailure){
   assert.equal(receipt.qualified,false);assert.equal(receipt.cases.setup.outcome,'failed');assert.equal(receipt.cases.cleanup.outcome,'passed');
   const diagnostic=receipt.clientDiagnostics.find(x=>x.name==='setup-diagnostic.json');
-  assert.equal(diagnostic.stage,'fixture_setup');assert.equal(diagnostic.outcome,'failed');assert.deepEqual(diagnostic.failure,{kind:'http',status:503});assert.deepEqual(diagnostic.response,{status:503});
+  assert.equal(diagnostic.stage,'fixture_setup');assert.equal(diagnostic.outcome,'failed');assert.deepEqual(diagnostic.failure,{kind:'http',status:500});assert.deepEqual(diagnostic.response,{status:500,fixtureStage:'grant_primary',fixtureError:'worker_not_found'});
   assert(Number.isSafeInteger(diagnostic.elapsedMs)&&diagnostic.elapsedMs>=0);
   assert.deepEqual(Object.keys(diagnostic).sort(),['command','elapsedMs','failure','name','outcome','response','schema','stage','startedAt','updatedAt']);
   assert(!JSON.stringify(receipt).includes(privateSetupMarker));assert(!output.includes(privateSetupMarker));

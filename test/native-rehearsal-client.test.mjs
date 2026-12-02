@@ -36,6 +36,8 @@ async function entrypoint(t,mode,{setup=true}={}){
   if(r.url==='/__native_rehearsal/release'){const c=state.cases.find(c=>c.id===JSON.parse(body).id);c.outcome='completed';c.releasedAt=Date.now();state.accounting.events.push({});state.callbacks.push({op:'finish',runtimeSha:runtime,at:Date.now(),status:200,clean:true});await publishFixtureState(stateFile,state);return s.end('{}');}
   if(r.url==='/__native_rehearsal/setup'){
    s.setHeader('x-private-fixture',unsafe);
+   if(mode==='setup-diagnostic'){s.statusCode=500;s.setHeader('x-clawrouter-fixture-setup-stage','grant_primary');s.setHeader('x-clawrouter-fixture-setup-error','worker_not_found');return s.end(JSON.stringify({error:unsafe}));}
+   if(mode==='setup-private-diagnostic'){s.statusCode=500;s.setHeader('x-clawrouter-fixture-setup-stage',unsafe);s.setHeader('x-clawrouter-fixture-setup-error',unsafe);return s.end(JSON.stringify({error:unsafe}));}
    if(mode==='setup-http'){s.statusCode=503;return s.end(JSON.stringify({error:unsafe,headers:{authorization:unsafe}}));}
    if(mode==='setup-decode')return s.end(unsafe);
    if(mode==='setup-commit')await writeFile(join(directory,'client/session.json.next'),unsafe,{flag:'wx'});
@@ -114,6 +116,15 @@ for(const [mode,stage,failure,status] of [
  assert.equal((await f.run('cleanup')).code,0);assert.equal(await readFile(path,'utf8'),text);await assert.rejects(access(join(f.client,'session.json')));
  t.diagnostic(JSON.stringify({kind:'setup-cli-proof',mode,stage,failure,status,clientExit:result.code,setupRequests:count,replayed:false,cleanup:true,privateTextRetained:false,limits:'Actual CLI with controlled loopback fixture and injected transport failures; no Cloudflare mutation or inference'}));
 });
+for(const mode of ['setup-diagnostic','setup-private-diagnostic'])test('actual setup CLI projects fixture diagnostic headers: '+mode,{timeout:30000},async t=>{
+ const f=await entrypoint(t,mode,{setup:false});assert.equal((await f.run('setup')).code,1);
+ const path=join(f.client,'setup-diagnostic.json'),text=await readFile(path,'utf8'),receipt=JSON.parse(text);
+ assert.deepEqual(receipt.response,mode==='setup-diagnostic'?{status:500,fixtureStage:'grant_primary',fixtureError:'worker_not_found'}:{status:500});
+ assert.deepEqual(publicSetupDiagnostic(receipt),receipt);assert(!text.includes(unsafe));
+ assert.equal(JSON.parse(await readFile(join(f.client,'session.json'),'utf8')).pending,'setup');
+ assert.equal(f.requests.length,1);assert.equal((await f.run('setup')).code,1);assert.equal(f.requests.length,1);
+ assert.equal(await readFile(path,'utf8'),text);assert.equal((await f.run('cleanup')).code,0);
+});
 test('setup input failures and successful initialization retain bounded records',{timeout:30000},async t=>{
  const failed=await entrypoint(t,'success',{setup:false});await writeFile(failed.preparation,unsafe);
  assert.equal((await failed.run('setup')).code,1);
@@ -134,6 +145,11 @@ test('public setup projection drops private fields and refuses arbitrary enum/st
   const result=publicSetupDiagnostic({...base,response:{status:unsafe},failure});assert.deepEqual(result.failure,{kind:'unclassified'});assert.equal(result.response,undefined);assert(!JSON.stringify(result).includes(unsafe));
  }
  for(const failure of [{kind:'filesystem',code:'ENOSPC'},{kind:'transport',code:'CERT_HAS_EXPIRED'},{kind:'assertion'},{kind:'timeout'}])assert.deepEqual(publicSetupDiagnostic({...base,failure:{...failure,message:unsafe}}).failure,failure);
+ for(const response of [
+  {status:500,fixtureStage:'grant_primary',fixtureError:unsafe},
+  {status:500,fixtureStage:unsafe,fixtureError:'worker_not_found'},
+  {status:200,fixtureStage:'policy',fixtureError:'worker_not_found'},
+ ])assert.deepEqual(publicSetupDiagnostic({...base,response}).response,{status:response.status});
  for(const patch of [{stage:unsafe},{outcome:unsafe},{command:unsafe},{schema:2},{startedAt:unsafe},{updatedAt:unsafe}])assert.equal(publicSetupDiagnostic({...base,...patch}),null);
 });
 for(const [mode,stage,failure] of [
