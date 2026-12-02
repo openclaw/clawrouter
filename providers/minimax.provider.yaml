@@ -28,6 +28,12 @@ capabilities:
   - id: llm.chat
     endpoint: chat_completions
     methods: [POST]
+  - id: image.generate
+    endpoint: images_generations
+    methods: [POST]
+  - id: image.generate
+    endpoint: images_edits
+    methods: [POST]
 endpoints:
   chat_completions:
     modelPassthrough: {}
@@ -35,6 +41,18 @@ endpoints:
     requestFormat: openai.chat_completions
     responseFormat: openai.chat_completions
     streaming: sse
+    timeoutMs: 600000
+  images_generations:
+    method: POST
+    path: /v1/images/generations
+    requestFormat: minimax.h3_images_generations
+    responseFormat: minimax.h3_images
+    timeoutMs: 600000
+  images_edits:
+    method: POST
+    path: /v1/images/edits
+    requestFormat: minimax.h3_images_edits
+    responseFormat: minimax.h3_images
     timeoutMs: 600000
 models:
   entries:
@@ -120,6 +138,14 @@ models:
         # default output limit. Explicit max_completion_tokens includes thinking.
         defaultMaxOutputTokens: 1000000
         # M3.1-Flash does not support service_tier; do not inherit M3's tiers.
+    - id: minimax/MiniMax-H3-Image
+      displayName: "MiniMax H3 Image"
+      upstream: MiniMax-H3-Image
+      capabilities: [image.generate]
+    - id: minimax/MiniMax-H3-Image-Highspeed
+      displayName: "MiniMax H3 Image Highspeed"
+      upstream: MiniMax-H3-Image-Highspeed
+      capabilities: [image.generate]
 billing:
   meter: clawrouter.tokens
   dimensions: [provider, model, key, service, subject]

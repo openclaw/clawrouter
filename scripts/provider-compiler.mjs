@@ -15,6 +15,7 @@ import { validateBasetenSystemOne } from "./provider-validation/baseten.mjs";
 import { validateSageBatch } from "./provider-validation/levanto.mjs";
 import { validateDeepSeekSearch } from "./provider-validation/deepseek.mjs";
 import { validateXaiImages, validateXaiSpeech } from "./provider-validation/xai.mjs";
+import { validateMiniMaxH3Images } from "./provider-validation/minimax.mjs";
 import { validateGradiumSpeech } from "./provider-validation/gradium.mjs";
 import { validateNativeTranscription, validateOpenRouterTranscription, validateDeepgramPrerecorded } from "./provider-validation/transcription.mjs";
 import { validateInputProfiles } from "./provider-validation/pixverse.mjs";
@@ -151,6 +152,7 @@ function validateManifest(manifest) {
   validateGoogleGroundedSearch(manifest);
   validateGoogleUnderstanding(manifest);
   validateXaiImages(manifest);
+  validateMiniMaxH3Images(manifest);
   validateNativeModels(manifest, "baseten", "https://inference.baseten.co/v1");
   validateNativeModels(manifest, "arcee", "https://api.arcee.ai/api/v1");
   validateNativeModels(manifest, "chutes", "https://llm.chutes.ai/v1");
