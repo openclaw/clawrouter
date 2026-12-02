@@ -4,6 +4,7 @@
 
 ## Unreleased
 
+- Accept Llama.cpp and oMLX data-only model catalogs with managed or keyless connections while retaining model filtering and zero discovery charge.
 - Accept LiteLLM data-only model catalogs without weakening selected-key checks, model policy filtering or metadata retirement.
 - Accept Bifrost data-only model catalogs on native, versioned-native and manifest routes while preserving selected-key authority, policy filtering and bounded metadata retirement.
 - Accept Vercel AI Gateway data-only model catalogs on native and manifest discovery routes while preserving policy filtering and strict validation for other providers.

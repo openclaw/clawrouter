@@ -147,7 +147,8 @@ export async function modelDiscoveryResponse(response: Response, provider: Compi
     }
     if (!Array.isArray(metadata.data) || !metadata.data.every(valid)) throw malformed();
     const dataOnlyCatalog = (provider.id === "vercel-ai-gateway" && endpoint.id === "models_list"
-      || ["bifrost", "litellm"].includes(provider.id) && ["models_list", "models_list_v1"].includes(endpoint.id))
+      || ["bifrost", "litellm"].includes(provider.id) && ["models_list", "models_list_v1"].includes(endpoint.id)
+      || ["llama-cpp", "omlx"].includes(provider.id) && endpoint.id === "models_list")
       && endpoint.request_format === "openai.models" && endpoint.response_format === "openai.models" && !Object.hasOwn(metadata, "object");
     if (endpoint.request_format === "anthropic.models" && typeof metadata.has_more !== "boolean" || endpoint.request_format === "openai.models" && metadata.object !== "list" && !dataOnlyCatalog) throw malformed();
     if (!restricted && !provider.models.some(model => model.availability?.status === "stopped")) return metadataResponse(metadata, response);

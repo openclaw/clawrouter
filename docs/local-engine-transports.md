@@ -49,6 +49,9 @@ tariff denial before egress. Filtered OpenAI model lists require the shared
 discovery implementation to select envelope shape by wire format, not the
 literal provider ID. Llama.cpp, LM Studio, oMLX, SGLang and vLLM also support
 keyless `models_list` discovery at their configured optional-auth destination.
+Llama.cpp and oMLX accept marked OpenAI lists and data-only `{data: [...]}`
+catalogs on that endpoint. Explicit invalid markers remain rejected; other
+local provider envelope contracts are unchanged.
 The original verified caller must have selected no grant and no configured pool;
 an unavailable or restricted pool cannot fall back to this route. Before rows
 are released, the owner rereads caller policy, the grant pool and the existing
