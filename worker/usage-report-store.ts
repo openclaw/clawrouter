@@ -116,9 +116,11 @@ export function reclaimUsageReportProjection(sql: ReportSql): 'idle' | 'more' | 
 }
 /** Caller owns the transaction. Runs after another release served this shard: its classifier may have projected a
  * fixed-tariff event that carries an upstream estimate as plain fixed. Pins the canonical rows written so far;
- * later rows are projected by this release. Reads use the retained ledger until the repair completes. */
+ * later rows are projected by this release. Reads use the retained ledger until the repair completes. Cuts opened
+ * under the other classifier restart, so no continuation mixes its costs with this one's. */
 export function armUsageReportProjectionRepair(sql: ReportSql): void {
   sql.exec("INSERT OR REPLACE INTO usage_report_projection_repair SELECT 1, 0, COALESCE(MAX(rowid), 0) FROM usage_events");
+  sql.exec("UPDATE usage_report_visibility SET epoch = lower(hex(randomblob(16))) WHERE id = 1");
 }
 export function usageReportProjectionRepairDue(sql: ReportSql): boolean {
   return [...sql.exec("SELECT 1 FROM usage_report_projection_repair WHERE id = 1 AND last_rowid < upper_rowid")].length > 0;

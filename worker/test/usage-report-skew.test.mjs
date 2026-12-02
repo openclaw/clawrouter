@@ -188,19 +188,27 @@ test('fixed-tariff estimates projected by the previous release are reclassified 
  const settle=async()=>{for(let i=0;i<50;i++){await s.ledger.alarm();const c=s.sql.exec('SELECT folded_rowid AS f, target_rowid AS g, healthy AS h FROM usage_report_cell_state')[0];
   const pending=s.sql.exec('SELECT COUNT(*) AS n FROM usage_report_projection_repair WHERE last_rowid < upper_rowid')[0].n;
   if(!pending&&c.h&&c.f===c.g&&c.g>=s.sql.exec('SELECT MAX(rowid) AS n FROM usage_events')[0].n)return;at+=ttl+1;}assert.fail('alarm steps did not settle');};
- const upgraded=async calls=>{
+ const pendingRead=async calls=>{
   // Until the repair completes the projection is not read: the retained ledger already uses this classifier.
-  let v=await read();assert.deepEqual(v.sources,['retained_ledger']);assert.deepEqual(v.costs.estimated,[calls,calls*2220000]);assert.equal(v.costs.fixed,undefined);
+  const v=await read();assert.deepEqual(v.sources,['retained_ledger']);assert.deepEqual(v.costs.estimated,[calls,calls*2220000]);assert.equal(v.costs.fixed,undefined);
+ };
+ const upgraded=async(calls,pending=true)=>{
+  if(pending)await pendingRead(calls);let v;
   await settle();assert.deepEqual(projected(),Array(calls).fill('estimated/3'));
   v=await read();assert.deepEqual(v.sources,['projection']);assert.deepEqual(v.costs.estimated,[calls,calls*2220000]);assert.equal(v.costs.fixed,undefined);
   assert.equal(v.r.recordedChargeMicros,3*7+calls);
   assert.deepEqual(Object.values(await activity(v.r)),Array(calls).fill(['estimated',2220000,1]));
   assert.equal((await read({costClass:'estimated'})).r.metrics.calls,calls);assert.equal((await read({costClass:'fixed'})).r.metrics.calls,0);
  };
+ // A cut opened under the previous classifier, still within its 15-minute lifetime after the upgrade.
+ const pre=complete(await f.read({intent:'browse',query:query()}));assert.deepEqual(Object.fromEntries(pre.costs.map(c=>[c.costClass,[c.calls,c.amountMicros]])).fixed,[2,2]);
  // Upgrade: the redefined cells arm a repair of every row the previous release projected.
  s.ledger=new UsageLedgerObject(durable);
  assert.deepEqual({...s.sql.exec('SELECT last_rowid AS l, upper_rowid AS u FROM usage_report_projection_repair')[0]},{l:0,u:5});
- await upgraded(2);
+ // The completed repair qualifies the projection again, but the pre-upgrade cut restarts instead of mixing classifiers.
+ await pendingRead(2);await s.ledger.alarm();assert.deepEqual(projected(),['estimated/3','estimated/3']);
+ for(const kind of ['report','events'])assert.equal((await f.continuation({kind,...(kind==='report'?{intent:'browse'}:{pageSize:100}),cut:pre.cut,query:pre.query})).kind,'restart');
+ await upgraded(2,false);
  // Rollback: format-3 rows stop the previous release trusting the projection, so its reads use its own classifier.
  s.ledger=new old.Ledger(durable);await f.ingest(0,fixed('late0',start-1000000));
  assert.deepEqual(projected(),['estimated/3','estimated/3','fixed/2']);
