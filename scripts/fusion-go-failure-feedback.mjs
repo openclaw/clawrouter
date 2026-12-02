@@ -25,7 +25,9 @@ export function goFailureFeedback(result, expectedNames, { maxOutputBytes = 8000
     && new Set(expectedSkippedTests).size === expectedSkippedTests.length, 'invalid_public_skips');
   const skipped = terminal.filter(event => event.Action === 'skip').map(event => event.Test).sort();
   assert.deepEqual(skipped, [...expectedSkippedTests].sort(), 'skipped_public_test');
-  assert.deepEqual(result.skipped ?? [], skipped, 'public_skip_identity');
+  const recordedSkips = result.skipped ?? [];
+  assert.ok(Array.isArray(recordedSkips), 'public_skip_identity');
+  assert.deepEqual([...recordedSkips].sort(), skipped, 'public_skip_identity');
   assert.ok(terminal.some(event => event.Action !== 'skip'), 'all_public_tests_skipped');
   const failed = terminal.filter(event => event.Action === 'fail').map(event => event.Test);
   assert.deepEqual([...result.failed].sort(), [...failed].sort(), 'public_failure_identity');

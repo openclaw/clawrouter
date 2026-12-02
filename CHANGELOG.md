@@ -4,7 +4,7 @@
 
 ## Unreleased
 
-- Allow explicitly declared skipped tests in Fusion benchmark feedback while rejecting unexpected or all-skipped runs.
+- Match explicitly declared skipped tests by name in Fusion benchmark feedback, regardless of receipt order. Unexpected or all-skipped runs are rejected.
 
 - Add scoped LM Studio native model inventory through `/api/v1/models`, preserving native metadata while filtering canonical keys and revalidating the original caller and destination.
 
