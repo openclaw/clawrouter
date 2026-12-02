@@ -36,7 +36,7 @@ test('cells reproduce raw reports exactly across zones, groupings, filters and u
  for(let i=0;i<600;i++){
   // Some rows sit exactly on quarter-hour and local-midnight boundaries.
   const at=i%50===0?Math.floor((start+rand(5*86400000))/900000)*900000:start+rand(5*86400000);
-  await f.ingest(i%2,event(f,'e'+i,at,{model:i%11?'m'+rand(3):null,provider:['openai','anthropic'][rand(2)],principal_id:'u'+rand(4)+'@example.com',credential_id:rand(5)?'k'+rand(3):null,status:['success','success','provider_error','denied'][rand(4)],grant_lane:['api_key','subscription',null][rand(3)],input_tokens:rand(4)?rand(900):null,output_tokens:rand(9),cached_input_tokens:rand(3)?rand(300):null,...classes[rand(5)]}));
+  await f.ingest(i%2,event(f,'e'+i,at,{model:i%11?'m'+rand(3):null,provider:['openai','anthropic'][rand(2)],principal_id:'u'+rand(4)+'@example.com',credential_id:rand(5)?'k'+rand(3):null,status:['success','success','provider_error','denied'][rand(4)],grant_lane:['api_key','subscription',null][rand(3)],input_tokens:rand(4)?rand(900):null,output_tokens:rand(9),cached_input_tokens:rand(3)?rand(300):null,...classes[rand(classes.length)]}));
  }
  shards.forEach(retained);
  const queries=[];

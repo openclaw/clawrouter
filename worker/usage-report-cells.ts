@@ -42,15 +42,18 @@ function read(sql: ReportSql): CellState | undefined { return [...sql.exec("SELE
 function current(sql: ReportSql, value = read(sql)): value is CellState {
   return value?.healthy === 1 && value.definition === definition && objects.every(o => [...sql.exec("SELECT sql FROM sqlite_master WHERE name = ?", o.name)][0]?.sql === o.sql);
 }
-/** Caller owns the transaction. Missing, stale, or unhealthy cells are dropped and refolded from rowid 0. */
-export function ensureUsageReportCells(sql: ReportSql): void {
+/** Caller owns the transaction. Missing, stale, or unhealthy cells are dropped and refolded from rowid 0.
+ * Returns true when a release with another classifier last defined them (a cells-era rollout, rollback or roll-forward). */
+export function ensureUsageReportCells(sql: ReportSql): boolean {
   sql.exec("CREATE TABLE IF NOT EXISTS usage_report_cell_state (id INTEGER PRIMARY KEY CHECK (id = 1), folded_rowid INTEGER NOT NULL, target_rowid INTEGER NOT NULL, target_at INTEGER NOT NULL, healthy INTEGER NOT NULL, definition TEXT NOT NULL)");
-  if (current(sql)) return;
+  const value = read(sql), redefined = value !== undefined && value.definition !== definition;
+  if (current(sql, value)) return false;
   for (const d of definitions) sql.exec("DROP TRIGGER IF EXISTS " + d.name);
   sql.exec("DROP TABLE IF EXISTS usage_report_cells");
   sql.exec(table); sql.exec(index);
   sql.exec("INSERT OR REPLACE INTO usage_report_cell_state VALUES (1, 0, 0, 0, 1, ?)", definition);
   for (const d of definitions) sql.exec(d.sql);
+  return redefined;
 }
 /** Cells usable for a read in this transaction (folded rowid bound; `folding`: rows above it remain for the alarm,
  * which a report read wakes, to fold, whether or not a target covers them yet), or null. */

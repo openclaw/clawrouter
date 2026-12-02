@@ -53,6 +53,8 @@ export function ensureUsageReportSchema(sql: ReportSql): void {
   sql.exec("CREATE INDEX IF NOT EXISTS usage_events_report_scope ON usage_events (policy_id, occurred_at_ms DESC, id DESC)");
   sql.exec("CREATE INDEX IF NOT EXISTS usage_events_report_owner ON usage_events (policy_id, principal_key, occurred_at_ms DESC, id DESC)");
   sql.exec("CREATE INDEX IF NOT EXISTS usage_report_retention ON usage_report_events (occurred_at_ms)");
+  // A release change re-projects estimate-bearing fixed-tariff rows an earlier release classified as plain fixed.
+  sql.exec("CREATE TABLE IF NOT EXISTS usage_report_projection_repair (id INTEGER PRIMARY KEY CHECK (id = 1), last_rowid INTEGER NOT NULL, upper_rowid INTEGER NOT NULL)");
   sql.exec("CREATE TABLE IF NOT EXISTS usage_report_migration (id INTEGER PRIMARY KEY CHECK (id = 1), last_rowid INTEGER NOT NULL, upper_rowid INTEGER NOT NULL, complete INTEGER NOT NULL)");
   // No historical projection here or in alarms/reads. Empty shards have no history to recover;
   // preexisting ledger history uses bounded read-through until explicit operator apply.
@@ -78,10 +80,18 @@ export function withUsageReportPair(sql: ReportSql, write: () => void): void {
 export function insertUsageReportEvent(sql: ReportSql, event: UsageEvent): boolean {
   return insertProjectedUsageReportEvent(sql, event, projectUsageEvent(event));
 }
+// Format 3 marks a fixed-tariff row this classifier reports as an upstream estimate. Releases that
+// only know format 2 stop trusting the projection and read the canonical ledger with their own classifier.
+const projectedFormat = (event: UsageEvent, detail: PersonalUsageEvent) => event.cost_basis === "policy_fixed" && detail.costClass === "estimated" ? 3 : 2;
+// The partial index holds every row not in format 2; each probe is one index range seek, never a scan of format-3 rows.
+function unknownProjectionFormat(sql: ReportSql): boolean {
+  return ["report_format_version IS NULL", "report_format_version < 2", "report_format_version > 3"].some(range => [...sql.exec(
+    "SELECT 1 FROM usage_report_events INDEXED BY usage_report_old_format WHERE (report_format_version IS NULL OR report_format_version != 2) AND " + range + " LIMIT 1")].length > 0);
+}
 function insertProjectedUsageReportEvent(sql: ReportSql, event: UsageEvent, detail: PersonalUsageEvent): boolean {
-  const inserted = [...sql.exec("INSERT OR IGNORE INTO usage_report_events (id, occurred_at_ms, tenant_id, policy_id, principal_key, provider, model, key_id, status, call_kind, input_tokens, output_tokens, cached_input_tokens, cache_write_input_tokens, reasoning_output_tokens, lane, cost_class, reporting_cost_micros, detail_json, recorded_charge_micros, report_format_version) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 2) RETURNING id",
+  const inserted = [...sql.exec("INSERT OR IGNORE INTO usage_report_events (id, occurred_at_ms, tenant_id, policy_id, principal_key, provider, model, key_id, status, call_kind, input_tokens, output_tokens, cached_input_tokens, cache_write_input_tokens, reasoning_output_tokens, lane, cost_class, reporting_cost_micros, detail_json, recorded_charge_micros, report_format_version) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id",
     detail.id, detail.occurredAt, event.tenant_id, event.policy_id || event.key_id, typeof event.principal_id === "string" ? normalizeEmail(event.principal_id) : null, detail.provider, detail.model, detail.keyId, detail.status, detail.callKind,
-    detail.inputTokens, detail.outputTokens, detail.cachedInputTokens, detail.cacheWriteInputTokens, detail.reasoningOutputTokens, detail.lane, detail.costClass, detail.reportingCostMicros, JSON.stringify(detail), detail.recordedChargeMicros)];
+    detail.inputTokens, detail.outputTokens, detail.cachedInputTokens, detail.cacheWriteInputTokens, detail.reasoningOutputTokens, detail.lane, detail.costClass, detail.reportingCostMicros, JSON.stringify(detail), detail.recordedChargeMicros, projectedFormat(event, detail))];
   return inserted[0]?.id === event.id;
 }
 /** Projection progress is not retained-history coverage. No read mutates either watermark. */
@@ -104,8 +114,35 @@ export function reclaimUsageReportProjection(sql: ReportSql): 'idle' | 'more' | 
   sql.exec("DELETE FROM usage_report_events WHERE rowid IN (SELECT rowid FROM usage_report_events ORDER BY rowid LIMIT 2000)");
   return [...sql.exec("SELECT 1 FROM usage_report_events LIMIT 1")].length ? 'more' : 'done';
 }
+/** Caller owns the transaction. Runs after another release served this shard: its classifier may have projected a
+ * fixed-tariff event that carries an upstream estimate as plain fixed. Pins the canonical rows written so far;
+ * later rows are projected by this release. Reads use the retained ledger until the repair completes. */
+export function armUsageReportProjectionRepair(sql: ReportSql): void {
+  sql.exec("INSERT OR REPLACE INTO usage_report_projection_repair SELECT 1, 0, COALESCE(MAX(rowid), 0) FROM usage_events");
+}
+export function usageReportProjectionRepairDue(sql: ReportSql): boolean {
+  return [...sql.exec("SELECT 1 FROM usage_report_projection_repair WHERE id = 1 AND last_rowid < upper_rowid")].length > 0;
+}
+/** One bounded alarm step; caller owns the transaction. Re-projects, from canonical events, existing projection rows
+ * in the next 2,000 pinned ledger rows whose classification changed. Canonical events and debits are never written.
+ * An unread projection is reclaimed instead, so its repair just ends. */
+export function repairUsageReportProjection(sql: ReportSql): 'idle' | 'more' | 'done' {
+  if (!usageReportProjectionRepairDue(sql)) return 'idle';
+  const state = [...sql.exec("SELECT last_rowid, upper_rowid FROM usage_report_projection_repair WHERE id = 1")][0];
+  const last = Number(state.last_rowid), upper = Number(state.upper_rowid);
+  const page = usageReportProjectionLive(sql) ? [...sql.exec("SELECT MAX(rowid) AS last, COUNT(*) AS n FROM (SELECT rowid FROM usage_events WHERE rowid > ? AND rowid <= ? ORDER BY rowid LIMIT 2000)", last, upper)][0] : undefined;
+  const upto = !page || Number(page.n) < 2000 ? upper : Number(page.last);
+  if (page) for (const row of [...sql.exec("SELECT ledger.event_json FROM usage_events AS ledger JOIN usage_report_events AS report ON report.id = ledger.id WHERE ledger.rowid > ? AND ledger.rowid <= ? AND report.cost_class = 'fixed' AND json_extract(ledger.event_json, '$.cost_basis') = 'policy_fixed' AND json_extract(ledger.event_json, '$.reporting_estimated_cost_micros') IS NOT NULL", last, upto)]) {
+    const event = JSON.parse(String(row.event_json)) as UsageEvent, detail = projectUsageEvent(event);
+    if (detail.costClass === "fixed") continue;
+    sql.exec("DELETE FROM usage_report_events WHERE id = ?", event.id);
+    if (!insertProjectedUsageReportEvent(sql, event, detail)) throw new Error("reporting repair did not confirm projection");
+  }
+  sql.exec("UPDATE usage_report_projection_repair SET last_rowid = ? WHERE id = 1", upto);
+  return upto < upper ? 'more' : 'done';
+}
 function reportHistory(sql: ReportSql, cut?: UsageVisibilityCut) {
-  const qualified = usageReportProjectionComplete(sql) && ![...sql.exec("SELECT 1 FROM usage_report_events INDEXED BY usage_report_old_format WHERE report_format_version IS NULL OR report_format_version != 2 LIMIT 1")].length;
+  const qualified = usageReportProjectionComplete(sql) && !unknownProjectionFormat(sql) && !usageReportProjectionRepairDue(sql);
   if (cut?.source === "projection" && !qualified) throw new UsageVisibilityError("restart", "source");
   const projectionComplete = cut ? cut.source === "projection" : qualified;
   const historyComplete = projectionComplete || [...sql.exec("SELECT complete FROM usage_attribution_migration WHERE id = 1")][0]?.complete === 1;
@@ -137,16 +174,14 @@ export function migrateUsageReport(sql: ReportSql, transaction: (fn: () => void)
     // Dry-run also accepts the pre-format schema without altering it. A saved
     // completion/coverage pair cannot certify obsolete projected metadata.
     const hasFormat = tables.has("usage_report_events") && [...sql.exec("PRAGMA table_info(usage_report_events)")].some(row => row.name === "report_format_version");
-    const obsoleteFormat = tables.has("usage_report_events") && [...sql.exec(hasFormat
-      ? "SELECT 1 FROM usage_report_events INDEXED BY usage_report_old_format WHERE report_format_version IS NULL OR report_format_version != 2 LIMIT 1"
-      : "SELECT 1 FROM usage_report_events LIMIT 1")].length > 0;
+    const obsoleteFormat = tables.has("usage_report_events") && (hasFormat ? unknownProjectionFormat(sql) : [...sql.exec("SELECT 1 FROM usage_report_events LIMIT 1")].length > 0);
     const previouslyComplete = saved?.complete === 1 && coverage !== undefined && coverage.verified_generation === coverage.generation && !obsoleteFormat;
     // Old writers may have acknowledged a prefix (or paired rows beyond the
     // pinned upper bound) in the old format. Reopen those, not obsolete rows
     // still ahead inside a current round: resetting those would never finish.
     const obsoleteOutsideRound = obsoleteFormat && saved !== undefined && [...sql.exec(
       "SELECT 1 FROM usage_report_events AS report" + (hasFormat ? " INDEXED BY usage_report_old_format" : "") + " JOIN usage_events AS ledger ON ledger.id = report.id WHERE " +
-      (hasFormat ? "(report.report_format_version IS NULL OR report.report_format_version != 2) AND " : "") + "(ledger.rowid <= ? OR ledger.rowid > ?) LIMIT 1", Number(saved.last_rowid), Number(saved.upper_rowid))].length > 0;
+      (hasFormat ? "(report.report_format_version IS NULL OR report.report_format_version != 2) AND (report.report_format_version IS NULL OR report.report_format_version < 2 OR report.report_format_version > 3) AND " : "") + "(ledger.rowid <= ? OR ledger.rowid > ?) LIMIT 1", Number(saved.last_rowid), Number(saved.upper_rowid))].length > 0;
     const freshRound = !previouslyComplete && (!coverage || coverage.round_generation !== coverage.generation || saved?.complete === 1 && obsoleteFormat || obsoleteOutsideRound);
     const upper = Number(freshRound || !saved ? [...sql.exec("SELECT COALESCE(MAX(rowid), 0) AS upper_rowid FROM usage_events")][0].upper_rowid : saved.upper_rowid);
     const last = Number(options.afterRowid ?? (freshRound ? 0 : saved?.last_rowid ?? 0));
