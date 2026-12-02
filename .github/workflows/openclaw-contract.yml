@@ -114,7 +114,7 @@ jobs:
             ref: 1536faab19f2adf524b7ef1acef5c24501b35652
             test: test/openclaw-public-catalogs.test.mjs
           - consumer: bedrock-memory
-            ref: 0eed32b19ce3eb54b38c7dde1b88d0cf2f9613cd
+            ref: de74c42a4cba33a7e2516207621149da364caaa7
             test: test/openclaw-bedrock-memory.test.mjs
           - consumer: volcengine-payg
             ref: d8bb939408aa4d2be7df0161748edb52ebf3b1fb
