@@ -13,6 +13,7 @@ import {createNativeControl,nativeWarm,nativeDrained,observeNativeControl} from 
 import {nativeControlDigest} from './deploy-native-qualification.mjs';
 import {assertContextAnswer,observeInterruptedTurn} from './native-session-continuity.mjs';
 import {versionId} from './deploy-train-policy.mjs';
+import {fixtureSetupStages,fixtureSetupErrors,fixtureSetupStageHeader,fixtureSetupErrorHeader} from '../shared/native-rehearsal-setup.ts';
 const hash=x=>createHash('sha256').update(x).digest('hex'),id=()=>randomBytes(16).toString('hex');
 const caseText=(caseId,mode,direction)=>'NATIVE_REHEARSAL_CASE:'+caseId+':'+mode+':'+direction;
 const setupStages=new Set(['client_inputs','setup_prepare','setup_state_save','fixture_setup','fixture_decode','setup_commit']);
@@ -35,6 +36,7 @@ export function publicSetupDiagnostic(value){
  !Number.isSafeInteger(value.startedAt)||value.startedAt<0||!Number.isSafeInteger(value.updatedAt)||value.updatedAt<0)return null;
  const result={schema:1,command:'setup',startedAt:value.startedAt,updatedAt:value.updatedAt,elapsedMs:Math.max(0,value.updatedAt-value.startedAt),stage:value.stage,outcome:value.outcome};
  if(Number.isInteger(value.response?.status)&&value.response.status>=100&&value.response.status<=599)result.response={status:value.response.status};
+ if(result.response?.status===500&&fixtureSetupStages.includes(value.response.fixtureStage)&&fixtureSetupErrors.includes(value.response.fixtureError))Object.assign(result.response,{fixtureStage:value.response.fixtureStage,fixtureError:value.response.fixtureError});
  if(value.outcome==='failed'){
   const f=value.failure;result.failure={kind:'unclassified'};
   if(f?.kind==='http'&&Number.isInteger(f.status)&&f.status>=400&&f.status<=599)result.failure={kind:'http',status:f.status};
@@ -56,7 +58,7 @@ function clientDiagnostic(root,command,args){
  };
  return {
   async stage(stage){assert(clientStages.has(stage));receipt.stage=stage;await persist();},
-  async response(status){assert.equal(command,'setup');receipt.response={status};await persist();},
+  async response(status,headers){assert.equal(command,'setup');receipt.response={status,fixtureStage:headers?.get(fixtureSetupStageHeader),fixtureError:headers?.get(fixtureSetupErrorHeader)};await persist();},
   async complete(){receipt.outcome='completed';await persist();},
   async failed(error){if(!created)return;receipt.outcome='failed';receipt.failure=clientFailure(error);await persist();},
  };
@@ -92,7 +94,7 @@ export async function runClient(command,preparation,directory,args=[],env=proces
  const onStage=stage=>diagnostic?.stage(stage);
  try{
   await onStage('client_inputs');
-  const result=await runClientOwned(command,preparation,root,args,env,onStage,status=>diagnostic?.response(status));
+  const result=await runClientOwned(command,preparation,root,args,env,onStage,(status,headers)=>diagnostic?.response(status,headers));
   await diagnostic?.complete();return result;
  }catch(error){
   // Keep only fixed stages and bounded values. Never persist native exception
@@ -112,7 +114,7 @@ async function runClientOwned(command,preparation,directory,args,env,onStage=asy
  if(env.CF_ACCESS_CLIENT_ID)Object.assign(headers,{'CF-Access-Client-Id':env.CF_ACCESS_CLIENT_ID,'CF-Access-Client-Secret':env.CF_ACCESS_CLIENT_SECRET});
  const api=async(op,body={})=>{
   const r=await fetch(target.origin+'/__native_rehearsal/'+op,{method:'POST',headers,body:JSON.stringify(body),redirect:'error',signal:AbortSignal.timeout(20000)});
-  if(command==='setup')await onResponse(r.status);
+  if(command==='setup')await onResponse(r.status,r.headers);
   if(!r.ok){await r.body?.cancel();const error=Error('Fixture '+op+' HTTP '+r.status+'; do not replay a mutation');error.status=r.status;throw error;}
   if(command==='setup')await onStage('fixture_decode');
   return r.json();

@@ -42,7 +42,12 @@ Blue is built from the **deployed control source**, with its exact reproduced
 native payload. Green uses candidate control/payload. Recovery uses candidate
 compatible control with the exact old native payload. The source, determining
 controller digest, artifact manifests, runtime pair and production starting version
-bind the automatic evidence. There is no source-controlled qualification registry.
+bind the automatic evidence. Synthetic fixture setup uses the current
+qualification source on both sides; its production imports still resolve to each
+side's own source. The baseline's other journal routes stay archived. This keeps
+setup diagnostics current without replacing the old credential or accounting
+implementation. There is no source-controlled
+qualification registry.
 
 Each isolated check plans nine synthetic requests, at most eight provider
 attempts, 40 native starts and 64 fixture requests. Those are ceilings, not retries.
@@ -61,7 +66,11 @@ phase deadlines and independent recovery bound production work. No soak test.
 
 Setup failures retain a public-safe diagnostic with fixed stage/category names,
 elapsed time, HTTP status and allowlisted transport/filesystem error codes. Unknown
-errors are `unclassified`. Both recording and public-artifact collection exclude
+errors are `unclassified`. Fixture failures additionally identify the failed
+setup operation (claim, policy, credential, connection, primary/alternate grant,
+ready state or alarm) and a fixed category, including `worker_not_found`.
+These fields describe where setup stopped, not proof of propagation delay or
+permission to replay a partial mutation. Both recording and public-artifact collection exclude
 raw errors, URLs, headers, paths, credentials and request/response content. These
 diagnostics do not retry fixture initialization or uncertain deployment writes.
 

@@ -2,13 +2,13 @@ import {DurableObject} from 'cloudflare:workers';
 import {readJson,sha256Hex} from '../utils.ts';
 import { budgetStatus, providerBudgetStatus } from '../ledgers.ts';
 import { usageSnapshots } from '../usage-ledger-client.ts';
-import {putGrantCredentials} from '../grant-credentials.ts';
 import {lifecycleCall} from '../large-http/lifecycle-client.ts';
 import {rehearsalConfig,caseId,upstreamKey,type RehearsalEnv} from './contract.ts';
 import {inspectSyntheticInput} from './input.ts';
 import {startupStages,startupErrors,readinessValid,monitorValid,type StartupDiagnostics,type StartupStage,type StartupError} from './startup.ts';
 import {bootstrapReceiptValid,closedBootstrapFailure} from './bootstrap.ts';
 import {egressEvent} from './egress.ts';
+import {setupRehearsal} from './setup.ts';
 interface Case {id:string;mode:string;direction:string;slot:number;generation:number;runtimeSha:string;startedAt:number;finishedAt?:number;releasedAt?:number;contextSha256:string;answerSha256:string;bytes:number;outcome:string}
 interface State {schema:1;phase:'initializing'|'ready'|'closed';seedHash:string;starts:{slot:number;generation:number;runtimeSha:string;at:number;diagnostics?:StartupDiagnostics}[];requests:number;cases:Case[];callbacks:unknown[];replays:number;createdAt:number;expiresAt:number}
 const digest=/^[a-f0-9]{64}$/;
@@ -23,24 +23,12 @@ export class NativeRehearsalState extends DurableObject<RehearsalEnv>{
  }
  async alarm(){await this.close();}
  async fetch(r:Request):Promise<Response>{
-  const p=new URL(r.url).pathname,c=rehearsalConfig(this.env,Date.now(),['/snapshot','/close','/callback','/release','/startup','/readiness','/monitor','/bootstrap','/egress'].includes(p));
+  const p=new URL(r.url).pathname;
+  if(p==='/setup')return setupRehearsal(this.ctx,this.env,r);
+  const c=rehearsalConfig(this.env,Date.now(),['/snapshot','/close','/callback','/release','/startup','/readiness','/monitor','/bootstrap','/egress'].includes(p));
   if(r.method!=='POST')return new Response(null,{status:405});
   if(p==='/upstream')return this.upstream(r);
   const v=await readJson<any>(r,undefined,8192);
-  if(p==='/setup'){
-   if(!digest.test(v.seedHash)||!digest.test(v.credentialHash))return new Response(null,{status:400});
-   const created=await this.ctx.storage.transaction(async tx=>{if(await tx.get('rehearsal'))return false;
-    await tx.put('rehearsal',{schema:1,phase:'initializing',seedHash:v.seedHash,starts:[],requests:0,cases:[],callbacks:[],replays:0,createdAt:c.createdAt,expiresAt:c.expiresAt} satisfies State);return true;});
-   if(!created)return new Response(null,{status:409});
-   // Actual old-format persistent inputs, materialized by the unmodified router.
-   // One-shot setup only on coordinator-owned empty namespaces.
-   await this.env.POLICY_KV.put('policies/rehearsal',JSON.stringify({enabled:true,generation:'rehearsal-v1',providers:['openai'],models:['openai/gpt-6-astra'],tenantId:'rehearsal',budgetMode:'reserve',monthlyBudgetMicros:10000,requestCostMicros:7,retainRequestContent:false,grantRouting:{strategy:'priority',stickiness:'none',failover:true,environmentFallback:false}}));
-   await this.env.POLICY_KV.put('credentials/rehearsal',JSON.stringify({enabled:true,secretSha256:v.credentialHash,policyId:'rehearsal',policyGeneration:'rehearsal-v1'}));
-   await this.env.POLICY_KV.put('connections/openai',JSON.stringify({providerId:'openai',enabled:true,monthlyBudgetMicros:10000}));
-   for(const id of ['primary','alternate'])await putGrantCredentials(this.env,'oauth/rehearsal/'+id,{provider:'openai',kind:'api_key',enabled:true,credential:upstreamKey});
-   await this.update(s=>{s.phase='ready';});await this.ctx.storage.setAlarm(c.expiresAt);
-   return Response.json({initialized:true,qualified:false});
-  }
   if(p==='/snapshot'){
    const s=await this.ctx.storage.get<State>('rehearsal');
    if(!s)return new Response(null,{status:404});const {seedHash:_,...visible}=s;
