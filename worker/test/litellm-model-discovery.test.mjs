@@ -817,7 +817,7 @@ export default {async fetch(request){
  const items=r.mode==='empty'?[]:[{id:'tenant/private-alias',object:'model',owned_by:'synthetic-tenant',model_info:{input_cost_per_token:'unqualified-unit'}},{id:'tenant/private-hidden'}];
  let text=chat?frame({id:'fixture',object:'chat.completion.chunk',model:body.model,choices:[{index:0,delta:{role:'assistant',content:'synthetic-answer'},finish_reason:null}]})
   +frame({id:'fixture',object:'chat.completion.chunk',model:body.model,choices:[{index:0,delta:{},finish_reason:'stop'}],...(r.mode==='measured'?{usage:{prompt_tokens:4,completion_tokens:3,total_tokens:7}}:{})})+'data: [DONE]\n\n':JSON.stringify({object:'list',data:items});
- if(r.mode==='loose')text=JSON.stringify({data:items});if(r.mode==='array')text=JSON.stringify(items);if(r.mode==='wrong')text=JSON.stringify({object:'wrong',data:[]});if(r.mode==='badrow')text=JSON.stringify({object:'list',data:[{}]});
+ if(!chat&&(r.mode==='loose'||r.catalogDataOnly))text=JSON.stringify({data:items});if(r.mode==='null_object')text=JSON.stringify({object:null,data:items});if(r.mode==='array')text=JSON.stringify(items);if(r.mode==='wrong')text=JSON.stringify({object:'wrong',data:[]});if(r.mode==='badrow')text=JSON.stringify({object:'list',data:[{}]});
  if(r.mode==='malformed'&&!chat)text='{bad';if(r.mode==='truncated'&&!chat)text=text.slice(0,-4);if(r.mode==='oversized')text=JSON.stringify({object:'list',data:[{id:'x',padding:'x'.repeat(2*1024*1024)}]});
  if(chat&&r.mode==='provider_error')text=frame({error:{message:'synthetic provider failure'}});
  const held=r.mode==='held'||r.mode==='deadline'||chat&&r.mode==='partial_abort';let offset=0,waiting,stopped=false;const started=Date.now();
@@ -1159,7 +1159,7 @@ function registerTests() {
   });
   test("real metadata policy refresh, owner rotation and override denial", { timeout: 120000 }, async t => {
     const rows = [];
-    for (const route of ["native", "manifest"]) for (const action of ["narrow", "broaden", "revoke", "rotate", "destination", "query", "body", "method"]) rows.push({ id: route + "_" + action, mode: ["narrow", "broaden", "revoke"].includes(action) ? "held" : "table", action, route });
+    for (const route of ["native", "manifest"]) for (const catalogDataOnly of [false, true]) for (const action of ["narrow", "broaden", "revoke", "rotate", "destination", "query", "body", "method"]) rows.push({ id: route + "_" + action + (catalogDataOnly ? "_data_only" : ""), mode: ["narrow", "broaden", "revoke"].includes(action) ? "held" : "table", action, route, catalogDataOnly });
     await withGateway(rows, async f => {
       for (const row of rows) await t.test(row.id, async () => {
         const path = row.route === "native" ? "/v1/native/litellm/models" : "/v1/proxy/litellm/models_list";
@@ -1263,13 +1263,18 @@ function registerTests() {
     });
   });
   test("shipping LiteLLM HTTP/SQLite checks complete catalog envelopes, original grants and literal aliases", { timeout: 120000 }, async t => {
-    const rows = []; for (const route of ["native", "manifest", "versioned"]) for (const mode of ["table", "empty", "loose", "array", "wrong", "badrow", "missing", "foreign", "invalid_owner", "malformed", "truncated", "oversized", "error401", "error403", "redirect"]) rows.push({ id: route + "_" + mode, mode });
+    const rows = []; for (const route of ["native", "manifest", "versioned"]) for (const mode of ["table", "empty", "loose", "array", "wrong", "null_object", "badrow", "missing", "foreign", "invalid_owner", "malformed", "truncated", "oversized", "error401", "error403", "redirect"]) rows.push({ id: route + "_" + mode, mode });
+    for (const route of ["native", "manifest", "versioned"]) for (const mode of ["table", "empty"]) for (const unrestricted of [false, true]) rows.push({ id: route + "_" + mode + "_data_" + (unrestricted ? "all" : "filtered"), mode, catalogDataOnly: true, unrestricted });
     await withGateway(rows, async f => {
       for (const row of rows) await t.test(row.id, async () => {
         const path = row.id.startsWith("manifest") ? "/v1/proxy/litellm/models_list" : row.id.startsWith("versioned") ? "/v1/native/litellm/v1/models" : "/v1/native/litellm/models";
         const response = await f.call(row.id, path, { headers: { "x-api-key": "poison-caller", "x-upstream-url": "https://foreign.example" } });
         const result = await response.json();
-        if (["table", "empty"].includes(row.mode)) { assert.equal(response.status, 200, result.error?.code); assert.deepEqual(result, { object: "list", data: row.mode === "empty" ? [] : [catalogRow] }); }
+        if (["table", "empty", "loose"].includes(row.mode)) {
+          assert.equal(response.status, 200, result.error?.code);
+          const data = row.mode === "empty" ? [] : row.unrestricted ? [catalogRow, {id:"tenant/private-hidden"}] : [catalogRow];
+          assert.deepEqual(result, row.catalogDataOnly || row.mode === "loose" ? {data} : {object:"list",data});
+        }
         else assert.ok(response.status >= 400, row.id);
         const proof = await f.control("retire", row.id); assert.equal(proof.retired, true); assert.equal(proof.unlocked, true);
         const state = await f.state(row.id); assert.equal(state.expired, 0); assert.equal(state.active, 0);

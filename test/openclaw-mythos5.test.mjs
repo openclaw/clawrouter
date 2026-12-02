@@ -52,7 +52,7 @@ const marker = "/* OWNED_LIFETIME_IMPLEMENTATION */";
 assert.equal(fixtureText.split(marker).length, 2);
 const assembledFixture = fixtureText.replace(marker, observerSource);
 
-const workerOutcomePins = {"proxy.ts": "115db2b0c2af35ddc338a421e9cf749d352c3046c9a6750bb1fa39cc0ba7dd21", "proxy-response.ts": "64b5dc15e6b3a3a00349d3112c6f7964693bbbad522ba024757d05ef5bc38d54", "http-operation.ts": "b530ed9b485191e2752d91a6f6384456f1ab551c97fef08d44919f507b221683"};
+const workerOutcomePins = {"proxy.ts": "8361ee784fd36418120c1e316bec51f30b9e1594e070fb87e9ae6ffc1bbf1862", "proxy-response.ts": "64b5dc15e6b3a3a00349d3112c6f7964693bbbad522ba024757d05ef5bc38d54", "http-operation.ts": "b530ed9b485191e2752d91a6f6384456f1ab551c97fef08d44919f507b221683"};
 const { bundleWorkerOutcome: bundleMythosOutcome } = createWorkerOutcomeFixture(workerOutcomePins);
 
 

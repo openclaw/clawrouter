@@ -37,7 +37,7 @@ the alias. Hard budgets require an explicit fixed policy price until a tariff
 is qualified; unmetered requests remain available.
 
 `GET /v1/native/<provider>/models` (Ollama: `/v1/models`) and the `models_list` endpoint use
-the existing scoped discovery machinery: API-key grants, policy-filtered model
+the existing scoped discovery machinery: scoped owners, policy-filtered model
 IDs, bounded metadata responses and zero inference charge. Discovery reports
 the server's models; it does not automatically turn their arbitrary metadata
 into trusted inference capability facts or load a model. No load, unload, model
@@ -47,10 +47,18 @@ Deterministic workerd fixtures exercise selected credentials, discovery,
 tool/reasoning SSE bytes, terminal usage, fixed-policy accounting and unknown
 tariff denial before egress. Filtered OpenAI model lists require the shared
 discovery implementation to select envelope shape by wire format, not the
-literal provider ID. Discovery currently requires an API-key grant even for an
-optional-auth server; the common runtime owner must qualify environment/anonymous
-metadata access without inventing a stored credential. Live hardware/model
-behavior remains separate evidence.
+literal provider ID. Llama.cpp, LM Studio, oMLX, SGLang and vLLM also support
+keyless `models_list` discovery at their configured optional-auth destination.
+Llama.cpp and oMLX accept marked OpenAI lists and data-only `{data: [...]}`
+catalogs on that endpoint. Explicit invalid markers remain rejected; other
+local provider envelope contracts are unchanged.
+The original verified caller must have selected no grant and no configured pool;
+an unavailable or restricted pool cannot fall back to this route. Before rows
+are released, the owner rereads caller policy, the grant pool and the existing
+connection, checks the unchanged keyless destination, and intersects model scope.
+Environment keys, caller destination overrides and replacement grants are not
+accepted by this keyless owner. Other discovery routes retain their grant
+requirement. Live hardware/model behavior remains separate evidence.
 
 Ollama's `/v1/native/ollama/api/chat` (manifest endpoint `native_chat`) preserves
 native tools/thinking and observes terminal prompt/evaluation counters in JSON or

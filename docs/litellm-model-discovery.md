@@ -17,8 +17,9 @@ original caller, credential lineage and destination are checked before egress
 and after complete parsing. Returned IDs intersect both admitted and current
 model policies. Permissions broadened during parsing cannot widen that result.
 
-The response must be `{object: "list", data: [{id: "..."}]}`. Empty inventory
-stays empty. IDs are opaque gateway aliases; additional row fields are upstream
+The response may be `{object: "list", data: [{id: "..."}]}` or the data-only
+form `{data: [{id: "..."}]}`. Other explicit object markers remain invalid. Empty
+inventory stays empty. IDs are opaque gateway aliases; additional row fields are upstream
 observations, not router prices, limits, entitlements or vendor model identity.
 The discovery policy identity is `litellm/<returned-id>`. Arbitrary gateway
 inference aliases require an unrestricted model policy: the existing native
