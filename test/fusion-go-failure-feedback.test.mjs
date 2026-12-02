@@ -52,6 +52,20 @@ test('passing receipts return no diagnostic text', () => {
   assert.equal(goFailureFeedback(value, names).output, '');
 });
 
+test('only exact declared skips can enter review feedback', () => {
+  const value = fixture(); value.events.at(-2).Action = 'skip'; value.skipped = ['TestOther'];
+  const options = { expectedSkippedTests: ['TestOther'] };
+  assert.throws(() => goFailureFeedback(value, names), /skipped_public_test/);
+  assert.deepEqual(goFailureFeedback(value, names, options).skipped, ['TestOther']);
+  for (const expectedSkippedTests of [['TestOther', 'TestOther'], ['TestMissing'], []])
+    assert.throws(() => goFailureFeedback(value, names, { expectedSkippedTests }));
+  const changed = structuredClone(value); changed.skipped = [];
+  assert.throws(() => goFailureFeedback(changed, names, options), /public_skip_identity/);
+  const all = { valid: true, passed: true, tests: 1, topLevelTests: 1, failed: [], skipped: ['TestOnly'],
+    events: [{ Test: 'TestOnly', Action: 'skip' }] };
+  assert.throws(() => goFailureFeedback(all, ['TestOnly'], { expectedSkippedTests: ['TestOnly'] }), /all_public_tests_skipped/);
+});
+
 test('literal slash labels do not require nonexistent intermediate test events', () => {
   for (const label of ['path/to/file', 'https://example.test/path', '/absolute/path', 'trailing/']) {
     const name = 'TestSuite/' + label;
