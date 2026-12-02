@@ -14,6 +14,7 @@
 - Accept Vercel AI Gateway data-only model catalogs on native and manifest discovery routes while preserving policy filtering and strict validation for other providers.
 - Allow scoped, keyless model discovery for configured Llama.cpp, LM Studio, oMLX, SGLang and vLLM servers; revalidate caller, pool, connection and destination before releasing metadata without an inference charge.
 - Add MiniMax H3 (Hailuo 3.0) V2 video generation (`minimax/MiniMax-H3`, `minimax/MiniMax-H3-Highspeed`, `minimax/MiniMax-H3-Lite`, `minimax/MiniMax-H3-Max`) via the `minimax.h3_video` managed lifecycle protocol (`/v2/video_generation`, `/v2/query/video_generation/${task_id}`, and `DELETE /v2/video_generation/${task_id}`).
+- Record the manifest token cost of policy-fixed-tariff calls as a reporting-only upstream estimate so usage reports show upstream spend next to the unchanged fixed-tariff charge.
 
 - Add `minimax/MiniMax-H3-Image` and `minimax/MiniMax-H3-Image-Highspeed` native and manifest image generation and multi-image edit routes with strict pre-dispatch validation, unpriced accounting guards, and streaming base64 pass-through.
 
