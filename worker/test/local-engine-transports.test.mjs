@@ -208,6 +208,30 @@ test("configured local servers accept optional upstream auth without a placehold
   assert.ok(events.every(event => event.credential_id === "fixture" && event.actual_cost_micros === 17));
 });
 
+for (const manifest of [false, true]) for (const restricted of [false, true]) test(`keyless local ${manifest ? "manifest" : "native"} discovery (${restricted ? "restricted" : "unrestricted"}) uses the real Worker`, async t => {
+  const f = await fixture(t, { grants: false });
+  const keyless = ids.filter(id => id !== "ollama");
+  if (restricted) await f.update({ models: keyless.map(id => `${id}/tenant/model`) });
+  const catalog = { object: "list", data: [{ id: "tenant/model", object: "model" }, { id: "hidden", object: "model" }] };
+  for (const id of keyless) {
+    await f.state([{ body: catalog }]);
+    const response = await f.call(manifest ? `/v1/proxy/${id}/models_list` : `/v1/native/${id}/models`, { headers: { "x-api-key": "unselected-caller-key" } });
+    assert.equal(response.status, 200, await response.clone().text());
+    assert.deepEqual(await response.json(), { object: "list", data: restricted ? [catalog.data[0]] : catalog.data });
+    const sent = (await f.state()).calls.at(-1);
+    assert.equal(sent.url, `https://${id}.example.com/v1/models`);
+    assert.equal(sent.method, "GET"); assert.equal(sent.body, "");
+    assert.equal(sent.headers.authorization, undefined); assert.equal(sent.headers["x-api-key"], undefined);
+  }
+  const events = await f.events(keyless.length);
+  assert.equal(events.length, keyless.length);
+  assert.ok(events.every(event => event.status === "success" && event.credential_id === "fixture"
+    && event.grant_key == null && event.actual_cost_micros === 0 && event.cost_basis === "none"));
+  const denied = await f.call("/v1/native/ollama/v1/models");
+  assert.equal(denied.status, 503); await denied.text();
+  assert.equal((await f.state()).calls.length, keyless.length);
+});
+
 for (const streaming of [false, true]) for (const manifest of [false, true]) test(`LM Studio Messages ${manifest ? "manifest" : "native"} ${streaming ? "SSE" : "JSON"} preserves native tools and usage`, async t => {
   const f = await fixture(t);
   const body = { model: "lmstudio/configured", max_tokens: 32, stream: streaming, messages: [{ role: "assistant", content: [{ type: "tool_use", id: "call_fixture", name: "lookup", input: { key: "value" } }] }, { role: "user", content: [{ type: "tool_result", tool_use_id: "call_fixture", content: "synthetic result" }] }], tools: [{ name: "lookup", input_schema: { type: "object", properties: {} } }] };

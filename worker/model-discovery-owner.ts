@@ -13,12 +13,14 @@ import { assertControlCallerLive, authorizeResponseControl, publicControlAuthori
 import type { AccessPolicy, AuthorizedIdentity, Env, UpstreamGrant } from "./types.ts";
 import { sha256Hex } from "./utils.ts";
 import { HttpError } from "./http-error.ts";
+import { prepareKeylessModelDiscoveryOwner } from "./keyless-model-discovery-owner.ts";
 
 // Qualified list metadata retains the already selected owner. It
 // does not grant inference, select another key, or use environment credentials.
 export async function prepareModelDiscoveryOwner(request: Request, env: Env, auth: AuthorizedIdentity,
   selection: ProxySelection, upstream: UpstreamAuth, url: URL, headers: Headers): Promise<(signal: AbortSignal) => Promise<AccessPolicy>> {
   const { provider, endpoint } = selection, { grant, grantKey } = upstream;
+  if (grant === null && grantKey === null) return prepareKeylessModelDiscoveryOwner(request, env, auth, selection, upstream, url, headers);
   const requesty = endpoint.request_format === REQUESTY_MODELS_FORMAT;
   if ((!requesty && !["openai.models", "radius.config"].includes(endpoint.request_format)) || endpoint.response_format !== endpoint.request_format
     || selection.capability !== "models.list" || selection.model !== null || selection.method !== "GET" || endpoint.method !== "GET"
