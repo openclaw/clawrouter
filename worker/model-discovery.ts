@@ -10,6 +10,7 @@ import { inputRetirement } from "./input-retirement.ts";
 import type { AccessPolicy, CompiledEndpoint, CompiledProvider } from "./types.ts";
 import type { HttpOperation } from "./http-operation.ts";
 import { HttpError } from "./http-error.ts";
+import { filterLmStudioNativeModels, isLmStudioNativeModels, LMSTUDIO_NATIVE_MODELS_FORMAT } from "./lmstudio-native-models.ts";
 
 function metadataResponse(value: unknown, response: Response): Response {
   const headers = new Headers(response.headers);
@@ -73,6 +74,11 @@ export async function modelDiscoveryResponse(response: Response, provider: Compi
   let restricted = policy.models != null;
   const seen = new Set<string>();
   for (let pages = 0; pages < 32; pages++) {
+    if (endpoint.request_format === LMSTUDIO_NATIVE_MODELS_FORMAT
+      && (!refreshPolicy || !isLmStudioNativeModels(provider, endpoint) || response.status !== 200)) {
+      await discardMetadata(response, registerInput);
+      throw new HttpError(response.status >= 400 ? response.status : 502, "model_discovery_rejected", "upstream rejected model discovery");
+    }
     if (endpoint.request_format === "radius.config") {
       if (!refreshPolicy || !trustedBaseUrl || response.status !== 200) {
         await discardMetadata(response, registerInput); throw malformed();
@@ -135,6 +141,10 @@ export async function modelDiscoveryResponse(response: Response, provider: Compi
     // Optional original-owner binding refreshes permissions AFTER the complete
     // read. A stale admission policy must not publish newly hidden model IDs.
     if (refreshPolicy) { policy = await refreshPolicy(); restricted = policy.models != null; }
+    if (endpoint.request_format === LMSTUDIO_NATIVE_MODELS_FORMAT) {
+      operation.signal.throwIfAborted();
+      return metadataResponse(filterLmStudioNativeModels(metadata, key => discoveryAllows(policy, provider, key)), response);
+    }
     if (endpoint.request_format === "ollama.models") {
       try { return metadataResponse(filterOllamaModels(metadata, id => discoveryAllows(policy, provider, id)), response); }
       catch { throw malformed(); }
@@ -146,10 +156,14 @@ export async function modelDiscoveryResponse(response: Response, provider: Compi
       return metadataResponse(metadata, response);
     }
     if (!Array.isArray(metadata.data) || !metadata.data.every(valid)) throw malformed();
-    if (endpoint.request_format === "anthropic.models" && typeof metadata.has_more !== "boolean" || endpoint.request_format === "openai.models" && metadata.object !== "list") throw malformed();
+    const dataOnlyCatalog = (provider.id === "vercel-ai-gateway" && endpoint.id === "models_list"
+      || ["bifrost", "litellm"].includes(provider.id) && ["models_list", "models_list_v1"].includes(endpoint.id)
+      || ["llama-cpp", "omlx"].includes(provider.id) && endpoint.id === "models_list")
+      && endpoint.request_format === "openai.models" && endpoint.response_format === "openai.models" && !Object.hasOwn(metadata, "object");
+    if (endpoint.request_format === "anthropic.models" && typeof metadata.has_more !== "boolean" || endpoint.request_format === "openai.models" && metadata.object !== "list" && !dataOnlyCatalog) throw malformed();
     if (!restricted && !provider.models.some(model => model.availability?.status === "stopped")) return metadataResponse(metadata, response);
     const data = metadata.data.filter(model => discoveryAllows(policy, provider, model.id));
-    if (endpoint.request_format === "openai.models") return metadataResponse({ object: "list", data }, response);
+    if (endpoint.request_format === "openai.models") return metadataResponse(dataOnlyCatalog ? { data } : { object: "list", data }, response);
     if (data.length || !metadata.has_more) return metadataResponse({ data, first_id: data[0]?.id ?? null, last_id: data.at(-1)?.id ?? null, has_more: metadata.has_more }, response);
     const before = query.before_id != null;
     const cursor = before ? metadata.first_id : metadata.last_id;

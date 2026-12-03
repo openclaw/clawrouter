@@ -5,6 +5,7 @@ import { miniMaxSearchRequirement, miniMaxSearchDenied } from "./minimax-search-
 import { prepareVeniceChatBinding } from "./venice-chat-binding.ts";
 import { prepareVeniceChatResponse } from "./venice-chat-runtime.ts";
 import { prepareNativeMiniMaxImage } from "./native-minimax-images.ts";
+import { isMiniMaxH3ImageFormat, isMiniMaxH3ImageModel, validateMiniMaxH3ImageRequest } from "./minimax-h3-images.ts";
 import { prepareNativeMiniMaxSpeech } from "./native-minimax-speech.ts";
 import { prepareNativeMiniMaxMusic } from "./native-minimax-music.ts";
 import { miniMaxSpeechModels } from "./minimax-speech.ts";
@@ -79,6 +80,10 @@ export function validateSelectedInput(selection: ProxySelection): void {
     || !Array.isArray(selection.body) && selection.body.model === "image-01")
     && (selection.endpoint.request_format !== "minimax.images" || selection.capability !== "image.generate"))
     throw new HttpError(400, "native_image_route_required", "MiniMax images require their qualified native image route");
+  const selectedMiniMaxModel = selection.model?.upstream ?? (!Array.isArray(selection.body) && typeof selection.body.model === "string" ? selection.body.model : "");
+  if (selection.provider.id === "minimax" && isMiniMaxH3ImageModel(selectedMiniMaxModel)
+    && (!isMiniMaxH3ImageFormat(selection.endpoint.request_format) || selection.capability !== "image.generate"))
+    throw new HttpError(400, "native_image_route_required", "MiniMax H3 images require their qualified native image route");
   if (selection.provider.id === "minimax" && miniMaxSpeechModels.some(model => model === (selection.model?.upstream ?? (!Array.isArray(selection.body) ? selection.body.model : undefined)))
     && selection.endpoint.request_format !== "minimax.speech")
     throw new HttpError(400, "native_audio_route_required", "MiniMax speech models require their qualified native media route");
@@ -125,6 +130,19 @@ export function validateSelectedInput(selection: ProxySelection): void {
   }
   if (selection.endpoint.request_format === "openai.responses_compact") {
     validateCompactRequest(requestObject(selection.body), selection.model);
+    return;
+  }
+  if (isMiniMaxH3ImageFormat(selection.endpoint.request_format)) {
+    const mode = selection.endpoint.request_format === "minimax.h3_images_edits" ? "edit" : "generate";
+    const expectedPath = mode === "edit" ? "/v1/images/edits" : "/v1/images/generations";
+    if (selection.provider.id !== "minimax" || selection.capability !== "image.generate"
+      || selection.method !== "POST" || selection.endpoint.path !== expectedPath
+      || selection.endpoint.response_format !== "minimax.h3_images"
+      || selection.endpoint.streaming !== null || selection.endpoint.upstreamPath !== undefined
+      || Object.keys(selection.pathParams).length || !selection.model
+      || !isMiniMaxH3ImageModel(selection.model.upstream))
+      throw new HttpError(400, "invalid_minimax_h3_image_request", "MiniMax H3 image requests require the qualified native MiniMax H3 image route and model");
+    validateMiniMaxH3ImageRequest(mode, requestObject(selection.body), selection.model.upstream);
     return;
   }
   if (["openai.images_generations", "openai.images_edits"].includes(selection.endpoint.request_format)) {

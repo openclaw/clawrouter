@@ -1,0 +1,86 @@
+{
+  "version": 1,
+  "status": "complete",
+  "outcome": "no-added-quality",
+  "qualifiedProductionGain": false,
+  "strictHoldoutEligible": false,
+  "scope": "One local Git repair task, one draw. Task brief derived from the commit subject and public contract; not an independent held-out specification. No deployment or production promotion.",
+  "task": {
+    "id": "prompt-file-labels-01",
+    "kind": "Go prompt filename escaping",
+    "originalTests": 58,
+    "addedPublicTests": 1,
+    "hiddenTests": 1,
+    "publicTestsRun": 59,
+    "fullTestsRun": 60
+  },
+  "provenance": {
+    "method": "recorded-input-identifiers-and-32-tokens-v1",
+    "legacyCohortsScreened": 196,
+    "opaqueInputsVerified": 4149,
+    "allocationOnlyCohorts": 3,
+    "limitations": [
+      "Does not establish absence of semantic overlap or pretraining exposure.",
+      "The task brief is not qualified under the independent additive-changelog requirement."
+    ]
+  },
+  "models": {
+    "tiny": "openai/gpt-6-luna",
+    "strong": "openai/gpt-6.1-terra",
+    "reasoningEffort": "low"
+  },
+  "policies": [
+    {
+      "policy": "tiny",
+      "passed": true,
+      "costMicros": 2506,
+      "normalizedMicros": 2031,
+      "workflowMs": 5326.294333
+    },
+    {
+      "policy": "initial-strong",
+      "passed": true,
+      "costMicros": 54297,
+      "normalizedMicros": 44597,
+      "workflowMs": 22241.555042
+    },
+    {
+      "policy": "reviewed-strong",
+      "passed": true,
+      "costMicros": 110763,
+      "normalizedMicros": 91156,
+      "workflowMs": 50894.42137500001
+    },
+    {
+      "policy": "fusion",
+      "passed": true,
+      "costMicros": 61168,
+      "normalizedMicros": 50875,
+      "workflowMs": 35437.029041
+    }
+  ],
+  "distinctCalls": 7,
+  "distinctCostMicros": 171931,
+  "accounting": "Each policy includes its full attempt chain. Shared tiny calls and the initial-strong prefix are billed once in distinctCostMicros. Normalized costs remove cache discounts. Workflow time includes generation and public checks; excludes warmup and final grading.",
+  "thresholds": {
+    "costFraction": 0.9,
+    "normalizedCostFraction": 0.9,
+    "workflowTimeFactor": 1.2
+  },
+  "acceptance": {
+    "allPass": true,
+    "preserved": true,
+    "cost": true,
+    "normalized": true,
+    "time": true,
+    "improvesTiny": false,
+    "accepted": false
+  },
+  "evidence": {
+    "protocolSha256": "0b8bdbe09c12bdfa3f62a3cd9db7ef8bf230c875853c69350b19594481da7746",
+    "resultSha256": "7ea576547a26a0eb86ff179fcf5a9fee865e7a697e8e8320a71a180c91384ad2",
+    "auditSha256": "512f99121abd996986dc1ceafc0983cc9641cd553b757c75192d1d6b3ac945ac",
+    "swarmValidationSha256": "4cafe95bfa457abdfb571065a23934215117f1467f6fbc5dbae484c5aad78af7"
+  },
+  "evidenceScope": "Hashes identify retained local receipts, not public download links. Swarm validation is a local BudgetLedger replay of the seven audited calls, including idempotent settlement checks; no live scheduler or worker allocation."
+}

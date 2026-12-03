@@ -31,6 +31,7 @@ import { prepareKeyedModelDiscovery } from "./keyed-model-discovery.ts";
 import { prepareGmiOrganizationBinding } from "./gmi-organization-binding.ts";
 import { fetchPublicModelDiscovery } from "./public-model-discovery.ts";
 import { assertPublicDiscoveryEnvelope, preparePublicDiscoveryOwner } from "./public-model-discovery-owner.ts";
+import { isMiniMaxH3ImageFormat } from "./minimax-h3-images.ts";
 import { ownMiniMaxImageInput } from "./minimax-image-input.ts";
 import { prepareMiniMaxImageDispatch } from "./minimax-image-dispatch.ts";
 import { prepareMiniMaxMediaDispatch } from "./minimax-media-dispatch.ts";
@@ -46,6 +47,7 @@ import { nativeDispatchQuery, qualifyNativeQuery } from "./native-query.ts";
 import { assertRequestTariffDestination } from "./request-tariff.ts";
 import { policyRequestCost } from "../shared/request-pricing.ts";
 import { fusionAdviserModels, fusionStrategy } from "../shared/fusion-strategy.ts";
+import { hasFusionText } from "../shared/fusion-context.ts";
 import { inspectGrantCredentials } from "./grant-credentials.ts";
 import { assertControlCallerLive, authorizeResponseControl, publicControlAuthorization } from "./response-control-authorization.ts";
 import { SelectedGrantCredentialFailure } from "./grant-credential-failure.ts";
@@ -407,9 +409,11 @@ async function proxyFusion(
   preauthenticated: AuthorizedIdentity | null,
 ): Promise<Response> {
   const compoundStartedAtMs = Date.now();
-  const config = await loadFusionConfig(env);
-  if (!config.enabled) return errorResponse("fusion_disabled", `${FUSION_MODEL_ID} is not enabled`, 404);
+  const configured = await loadFusionConfig(env);
+  if (!configured.enabled) return errorResponse("fusion_disabled", `${FUSION_MODEL_ID} is not enabled`, 404);
   if (!fusionMessagesValid(body.messages)) return errorResponse("fusion_messages_invalid", "fusion messages must be an array of objects with string roles", 400);
+  admitAccountingJson(body, "archive");
+  const config = hasFusionText(body.messages) ? configured : { ...configured, adviserModels: [] };
   const requestId = correlationMetadata(request).requestId;
   const compoundRequestId = randomId("fusion");
   const compoundRequestSize = fusionAdviserModels(config).length + 1;
@@ -418,7 +422,6 @@ async function proxyFusion(
   // The original body was already parsed. Concrete routes serialize their transformed body separately.
   const fusionRequest = new Request(request.url, { method: request.method, headers: fusionHeaders, signal: request.signal });
   const aggregatorPreparation = new PreparationAdmission();
-  admitAccountingJson(body, "archive");
   // Resolve the route with a constant-size envelope before constructing the
   // worst-case reservation body. The SAME preparation token covers both reads.
   const probe = concreteOpenAiSelection("/v1/chat/completions", { model: config.aggregatorModel, messages: [] }, env, undefined, aggregatorPreparation);
@@ -1292,9 +1295,9 @@ async function proxySelectedOwned(request: Request, env: Env, context: Execution
         if (catalogInputs) registerCatalogFetch(pending);
         const page = await operation.wait(pending, "upstream", discard);
         return page;
-      }, prepared.revalidateDiscovery ? isKeyedModelDiscovery(selection.endpoint.request_format)
-        // Keyed publication owns the original task through settlement, including
-        // cancellation; no detached abort race can hide its independent failure.
+      }, prepared.revalidateDiscovery ? isKeyedModelDiscovery(selection.endpoint.request_format) || prepared.acquireDiscovery
+        // Owned catalog publication retains the original refresh through settlement.
+        // catalogWork must not retire its capacity from a detached abort race.
         ? () => prepared.revalidateDiscovery!(signal)
         : () => operation.wait(prepared.revalidateDiscovery!(signal)) : undefined,
       catalogInputs ? registerCatalogInput : undefined, prepared.url.origin);
@@ -1328,7 +1331,7 @@ async function proxySelectedOwned(request: Request, env: Env, context: Execution
     // Price inspection reads delivery bytes, not initial-response headers.
     // Search and image edits retain their deadline through delivery; other paths
     // retire only the timer and keep caller cancellation connected through EOF.
-    if (!searchOwner && selection.endpoint.request_format !== "openai.images_edits") operation.retireDeadline();
+    if (!searchOwner && selection.endpoint.request_format !== "openai.images_edits" && selection.endpoint.request_format !== "minimax.h3_images_edits") operation.retireDeadline();
     if (selection.capability === "llm.messages" && selection.endpoint.request_format === "anthropic.messages" && reservation?.reservations.length && policyRequestCost(auth.policy, selection.capability) == null) {
       priceGuard = await guardAnthropicPrice(response, tokens => tokens?.billable === false || !!anthropicPricing(selection.model?.pricing, selection.model?.upstream, accounting!.facts.anthropicRequest ?? {}, tokens?.anthropic ?? {}), operation, requestId);
       response = priceGuard.response;
@@ -1410,7 +1413,7 @@ async function proxySelectedOwned(request: Request, env: Env, context: Execution
   }
   // Generation keeps its existing fetch/normalization deadline. Search and
   // image edits keep theirs through downstream EOF or cancellation.
-  if (!searchOwner && selection.endpoint.request_format !== "openai.images_edits") operation.retireDeadline();
+  if (!searchOwner && selection.endpoint.request_format !== "openai.images_edits" && selection.endpoint.request_format !== "minimax.h3_images_edits") operation.retireDeadline();
   if (continuation && response.ok && !operation.receivedRejection && selection.capability !== "llm.responses.compact") {
     try { await operation.wait(run(() => continuation!.headers(response!)), "publication"); }
     catch (error) {
@@ -1580,6 +1583,7 @@ async function prepareSingleSelected(request: Request, env: Env, selection: Prox
   if (selection.endpoint.request_format === "openai.responses_input_tokens") assertInputTokensRequest(request, queryInput);
   if (selection.endpoint.request_format === "openai.images_generations" && (hasProxyQuery(queryInput) || new URL(request.url).search)) throw new HttpError(400, "invalid_image_generation", "image generation options must be in JSON, not query parameters");
   if (selection.endpoint.request_format === "openai.images_edits" && (hasProxyQuery(queryInput) || new URL(request.url).search)) throw new HttpError(400, "invalid_image_edit", "image edit options must be in JSON, not query parameters");
+  if (isMiniMaxH3ImageFormat(selection.endpoint.request_format) && (hasProxyQuery(queryInput) || new URL(request.url).search)) throw new HttpError(400, "invalid_minimax_h3_image_request", "MiniMax H3 image options must be in JSON, not query parameters");
   const compact = selection.endpoint.request_format === "openai.responses_compact";
   const search = isStandaloneSearch(selection.endpoint);
   if (search && (hasProxyQuery(queryInput) || new URL(request.url).search)) throw new HttpError(400, "invalid_search_query", "search options must be in JSON, not query parameters");
@@ -1651,7 +1655,7 @@ async function prepareSingleSelected(request: Request, env: Env, selection: Prox
     preparation?.headers(headers); preparation?.text(url.href, 16384);
     const gmiCheck = selection.provider.id === "gmi"
       ? await prepareGmiOrganizationBinding(request, env, auth, selection, upstream, url, headers) : undefined;
-    const discoveryCheck = gmiCheck ?? (["openai.models", "radius.config", REQUESTY_MODELS_FORMAT].includes(selection.endpoint.request_format) && selection.capability === "models.list"
+    const discoveryCheck = gmiCheck ?? (["openai.models", "radius.config", "lmstudio.models_native", REQUESTY_MODELS_FORMAT].includes(selection.endpoint.request_format) && selection.capability === "models.list"
       ? await prepareModelDiscoveryOwner(request, env, auth, selection, upstream, url, headers) : undefined);
     if (selection.provider.id === "opencode" || selection.provider.id === "opencode-go") {
       for (const name of openCodeSessionHeaders) headers.delete(name);

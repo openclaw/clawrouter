@@ -1,5 +1,29 @@
 # Low-cost Fusion research and screening
 
+The [recorded-input-screened smoke](fusion-screened-smoke.json) found no added
+quality on one Go filename-escaping repair. All four policies passed the 60-test
+full suite in one draw:
+
+| Policy | Model cost | Workflow time |
+| --- | ---: | ---: |
+| Tiny | $0.002506 | 5.33 s |
+| Initial strong | $0.054297 | 22.24 s |
+| Reviewed strong | $0.110763 | 50.89 s |
+| Fusion | $0.061168 | 35.44 s |
+
+Fusion cost 44.78% less than reviewed strong, but 12.65% more than initial strong
+and 24.41 times tiny-only. The gain gate failed because tiny already passed.
+Seven distinct calls cost $0.171931; shared prefixes are billed once. Policy
+times include generation and public checks, excluding warmup and final grading.
+
+This task passed a candidate-specific check of recorded inputs across 196 legacy
+cohorts, including exact recovery of 4,149 opaque input digests. That check uses
+identifiers and 32-token source matches; it does not prove absence of semantic
+overlap or pretraining exposure. The brief came from a commit subject and public
+contract, not an independent held-out specification. It is ineligible for strict
+holdout qualification. This single draw supports keeping cheap repair as a
+baseline; it does not justify enabling unconditional mentoring.
+
 The [same-name import comparison](fusion-go-import-study.md) passed all three
 draws for every policy and exercised a strong fallback. The cascade cost 47.6%
 less than strong-only but took 13.0% longer; cheap-only was cheaper and faster

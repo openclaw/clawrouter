@@ -5,6 +5,71 @@
 ## Unreleased
 
 - Add experimental TrustedRouter gateway manifest (`providers/trustedrouter.provider.yaml`) for API-key Chat Completions and SSE across bundled routing pools and opaque catalog passthrough.
+- Match explicitly declared skipped tests by name in Fusion benchmark feedback, regardless of receipt order. Unexpected or all-skipped runs are rejected.
+
+- Add scoped LM Studio native model inventory through `/api/v1/models`, preserving native metadata while filtering canonical keys and revalidating the original caller and destination.
+
+- Accept Llama.cpp and oMLX data-only model catalogs with managed or keyless connections while retaining model filtering and zero discovery charge.
+- Accept LiteLLM data-only model catalogs without weakening selected-key checks, model policy filtering or metadata retirement.
+- Accept Bifrost data-only model catalogs on native, versioned-native and manifest routes while preserving selected-key authority, policy filtering and bounded metadata retirement.
+- Accept Vercel AI Gateway data-only model catalogs on native and manifest discovery routes while preserving policy filtering and strict validation for other providers.
+- Allow scoped, keyless model discovery for configured Llama.cpp, LM Studio, oMLX, SGLang and vLLM servers; revalidate caller, pool, connection and destination before releasing metadata without an inference charge.
+- Add MiniMax H3 (Hailuo 3.0) V2 video generation (`minimax/MiniMax-H3`, `minimax/MiniMax-H3-Highspeed`, `minimax/MiniMax-H3-Lite`, `minimax/MiniMax-H3-Max`) via the `minimax.h3_video` managed lifecycle protocol (`/v2/video_generation`, `/v2/query/video_generation/${task_id}`, and `DELETE /v2/video_generation/${task_id}`).
+- Record the manifest token cost of policy-fixed-tariff calls as a reporting-only upstream estimate so usage reports show upstream spend next to the unchanged fixed-tariff charge.
+
+- Add `minimax/MiniMax-H3-Image` and `minimax/MiniMax-H3-Image-Highspeed` native and manifest image generation and multi-image edit routes with strict pre-dispatch validation, unpriced accounting guards, and streaming base64 pass-through.
+
+- Skip text-only Fusion advisers for media-only or blank conversation messages even when system or developer instructions contain text.
+
+- Add an offline optimistic cost bound to reject Fusion policy experiments that cannot preserve baseline successes and meet both cost targets on existing paired observations.
+
+- Document the file-count Fusion cost-gate miss and two unsuccessful component follow-ups with scrubbed per-task measurements.
+
+- Record small-model reasoning-effort and matched Fusion measurements, including lower cost and the failed workflow latency gate.
+
+- Record a three-task native repair smoke where cheap-only, strong-only and Fusion all pass; distinguish lower routing cost from an unproven collaboration gain.
+
+- Add opt-in matched public repair to offline fusion comparisons, with the same one-repair allowance for strong and fusion arms.
+
+- Rotate offline fusion comparison order within each repeated source case and retain the executed order in receipts.
+
+- Export repeated fusion repair panels to paired evaluation with original source identities, complete costs, and failed attempts preserved.
+
+- Preserve intermediate public receipts and defer full grading in independent fusion repair-policy comparisons.
+
+- Skip text-only Fusion advisers for requests without nonblank text, preserving the original synthesizer request and one-call accounting.
+
+- Compare offline fusion fallback policies against independent tiny-only and strong-only controls, including failed drafts and routing costs.
+
+- Account for semantic review-judge attempts and retries in offline routing replay, rejecting cost savings that lose successful reviewed outcomes.
+
+- Add offline review-routing validation that keeps repeated tasks together and rejects training-only cost savings that lose held-out successes.
+
+- Record a candidate-specific input-screened repair where tiny-only matched fusion quality at lower cost and latency; retain its strict-holdout exclusion.
+
+- Document the ten-task fusion development comparison and two-trial confirmation, including the direct-strong baseline and audited cost savings.
+
+- Record a separately scoped pull-history development comparison where tiny-only matched fusion quality at lower cost and latency.
+
+- Record a two-task review transfer where tiny-only matched fusion quality at lower cost and latency.
+
+- Add an opt-in caller-side direct review/edit helper with one conditional follow-up, a four-call ceiling, and complete cost accounting.
+
+- Record a targeted fusion follow-up that matches strong-workflow quality with lower cost on six exposed development trials.
+
+- Record a direct review-and-edit comparison against both initial and full strong baselines, including its repeated quota-refresh failures.
+
+- Record a failed focused-verification experiment and a zero-call audit of earlier workflow prefixes.
+
+- Record a bounded worker-verification study that recovers quality but fails billed-cost and latency gates.
+
+- Record a requirements-first fusion comparison and distinguish missing initial artifacts from incorrectly implemented mentor findings.
+
+- Record a matched-workflow comparison where fusion saves cost but loses one success to a strong-only review workflow.
+
+- Record fresh mentor-recovery confirmation with a quality gain, one recovered rejected edit, and failed cost and latency gates.
+
+- Add an opt-in, single admission repair to the mentor workflow for explicitly rejected artifacts, preserving rejection feedback and complete costs.
 
 - Record a fresh three-task comparison where mentor fusion improves aggregate quality but fails cost, latency, and strong-success preservation gates.
 

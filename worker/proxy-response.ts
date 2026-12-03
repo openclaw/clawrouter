@@ -59,7 +59,7 @@ export function observeUsage(response: Response, operation = new HttpOperation()
   const unaryHop = gemini && responseFormat === "google.generate_content" && mime === "application/json";
   let upstreamEof = false;
   const sse = !nativeChat && !bedrock && !compact && !images && !responses && eventStream ? createSseUsageInspector(revokeRejection, bodyInspection?.acceptJson, usageContext, checkpoints?.accept) : null;
-  let inspect = !validated && !nativeChat && !bedrock && !compact && !images && !responses && !sse && json;
+  let inspect = !validated && !nativeChat && !bedrock && !compact && !images && !responses && !sse && responseFormat !== "minimax.h3_images" && json;
   const searchTariff = responseFormat === "perplexity.search" && tariff?.kind === "successful_request";
   const decoder = new TextDecoder("utf-8", { fatal: searchTariff });
   let requestTariffOutcome: RequestTariffOutcome = "unknown";

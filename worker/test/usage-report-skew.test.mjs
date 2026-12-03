@@ -132,8 +132,8 @@ test('history that predates the projection: upgrade stops extending its unread p
   if(c.h&&c.f===c.g&&c.g>=s.sql.exec('SELECT MAX(rowid) AS n FROM usage_events')[0].n)return;at+=ttl+1;}assert.fail('alarm steps did not settle');};
  const query=()=>({...f.query,from:start-2*3600000,to:at,groupBy:'model'});
  const byModel=r=>Object.fromEntries(r.groups.map(g=>[g.identity.value,g.metrics.calls]));
- const read=async source=>{f.calls.length=0;const r=complete(await f.read({query:query()})),groups=f.calls.filter(c=>c.body.action==='groups');
-  assert.ok(groups.length&&groups.every(c=>c.body.allowance.plan==='cells'&&c.body.cut.source===source));assert.deepEqual(byModel(r),truth());return r;};
+ const read=async(source,plan='cells')=>{f.calls.length=0;const r=complete(await f.read({query:query()})),groups=f.calls.filter(c=>c.body.action==='groups');
+  assert.ok(groups.length&&groups.every(c=>c.body.allowance.plan===plan&&c.body.cut.source===source));assert.deepEqual(byModel(r),truth());return r;};
  // The deployed writer projects every new row, but coverage never verified the older history: no reader uses the copy.
  for(let i=0;i<2300;i++)await f.ingest(0,f.event('deployed'+i,{occurred_at_ms:at-1800000+i*700,model:'m'+i%3,principal_id:'u'+i%4+'@example.com'}));
  await settle();assert.equal(count('usage_report_events'),2300);
@@ -150,7 +150,10 @@ test('history that predates the projection: upgrade stops extending its unread p
  await settle();assert.equal((await read('retained_ledger')).metrics.calls,2601);
  // Rollback: the deployed writer extends the unread projection again and reports stay exact. Roll-forward reclaims it.
  s.ledger=new old.Ledger(durable);for(let i=0;i<3;i++)await f.ingest(0,f.event('rollback'+i,{occurred_at_ms:at-500+i,model:'m1'}));
- assert.equal(count('usage_report_events'),3);assert.equal((await read('retained_ledger')).metrics.calls,2604);
+ // Cells derive from each release's classifier SQL. The rolled-back release drops cells with another definition:
+ // its read stays exact on the raw plan, then its own alarm refolds and cells serve again.
+ assert.equal(count('usage_report_events'),3);assert.equal((await read('retained_ledger','raw')).metrics.calls,2604);
+ await settle();assert.equal((await read('retained_ledger')).metrics.calls,2604);
  s.ledger=new UsageLedgerObject(durable);await s.ledger.alarm();assert.equal(count('usage_report_events'),0);
  // The explicit migration still rebuilds the projection: rows ingested during its round are projected, the alarm never
  // reclaims a projection in a current round, and once complete its cuts serve the same exact report through cells.
@@ -162,4 +165,57 @@ test('history that predates the projection: upgrade stops extending its unread p
  // A shard first written after the projection shipped keeps its trusted projection and its writes.
  const fresh=f.addShard(prior.tenantId,'fresh');await f.ingest(fresh,f.event('fresh0',{occurred_at_ms:at-100}));await fresh.ledger.alarm();
  assert.equal(fresh.sql.exec('SELECT COUNT(*) AS n FROM usage_report_events')[0].n,1);
+});
+
+test('fixed-tariff estimates projected by the previous release are reclassified on upgrade and roll-forward; rollback keeps its own classifier',{timeout:120000},async t=>{
+ if(!requireBaselineCommit(t,cellsRelease))return;
+ let at=Date.now();const start=at;t.mock.method(Date,'now',()=>at);
+ const old=await previous(t,cellsRelease),f=await completeFixture(t,1),[name]=[...f.shards.keys()],prior=f.shards.get(name);
+ // A shard first written by the previous release, whose projection it trusts.
+ const storage=sqliteFixture(t),durable={storage:{...storage,getAlarm:async()=>null,setAlarm:async()=>{}}};
+ const s={...storage,tenantId:prior.tenantId,policyId:prior.policyId,ledger:new old.Ledger(durable)};f.shards.set(name,s);
+ // New-producer fixed-tariff calls (1 µ$ debit, 2,220,000 µ$ upstream estimate) drained into the previous ledger.
+ const fixed=(id,when)=>f.event(id,{occurred_at_ms:when,model:'neon',cost_basis:'policy_fixed',actual_cost_micros:1,reporting_estimated_cost_micros:2220000,reporting_estimate_reason:'upstream_manifest_rate'});
+ for(let i=0;i<3;i++)await f.ingest(0,f.event('plain'+i,{occurred_at_ms:at-3000000+i}));
+ for(let i=0;i<2;i++)await f.ingest(0,fixed('drained'+i,at-2000000+i));
+ const projected=()=>s.sql.exec("SELECT cost_class AS c, report_format_version AS v FROM usage_report_events WHERE model = 'neon' ORDER BY id").map(r=>r.c+'/'+r.v);
+ assert.deepEqual(projected(),['fixed/2','fixed/2']);
+ const debits=()=>s.sql.exec('SELECT TOTAL(actual_cost_micros) AS n FROM usage_events')[0].n,debited=debits();
+ const query=(filters={})=>({...f.query,from:start-3600000,to:at,groupBy:'model',filters});
+ const read=async(filters)=>{f.calls.length=0;const r=complete(await f.read({intent:'browse',query:query(filters)}));
+  return {r,costs:Object.fromEntries(r.costs.map(c=>[c.costClass,[c.calls,c.amountMicros]])),sources:[...new Set(f.calls.filter(c=>c.body.action==='groups').map(c=>c.body.cut.source))]};};
+ const activity=async r=>Object.fromEntries(complete(await f.continuation({kind:'events',query:r.query,cut:r.cut,pageSize:100})).events.filter(e=>e.model==='neon').map(e=>[e.id,[e.costClass,e.reportingCostMicros,e.recordedChargeMicros]]));
+ const settle=async()=>{for(let i=0;i<50;i++){await s.ledger.alarm();const c=s.sql.exec('SELECT folded_rowid AS f, target_rowid AS g, healthy AS h FROM usage_report_cell_state')[0];
+  const pending=s.sql.exec('SELECT COUNT(*) AS n FROM usage_report_projection_repair WHERE last_rowid < upper_rowid')[0].n;
+  if(!pending&&c.h&&c.f===c.g&&c.g>=s.sql.exec('SELECT MAX(rowid) AS n FROM usage_events')[0].n)return;at+=ttl+1;}assert.fail('alarm steps did not settle');};
+ const pendingRead=async calls=>{
+  // Until the repair completes the projection is not read: the retained ledger already uses this classifier.
+  const v=await read();assert.deepEqual(v.sources,['retained_ledger']);assert.deepEqual(v.costs.estimated,[calls,calls*2220000]);assert.equal(v.costs.fixed,undefined);
+ };
+ const upgraded=async(calls,pending=true)=>{
+  if(pending)await pendingRead(calls);let v;
+  await settle();assert.deepEqual(projected(),Array(calls).fill('estimated/3'));
+  v=await read();assert.deepEqual(v.sources,['projection']);assert.deepEqual(v.costs.estimated,[calls,calls*2220000]);assert.equal(v.costs.fixed,undefined);
+  assert.equal(v.r.recordedChargeMicros,3*7+calls);
+  assert.deepEqual(Object.values(await activity(v.r)),Array(calls).fill(['estimated',2220000,1]));
+  assert.equal((await read({costClass:'estimated'})).r.metrics.calls,calls);assert.equal((await read({costClass:'fixed'})).r.metrics.calls,0);
+ };
+ // A cut opened under the previous classifier, still within its 15-minute lifetime after the upgrade.
+ const pre=complete(await f.read({intent:'browse',query:query()}));assert.deepEqual(Object.fromEntries(pre.costs.map(c=>[c.costClass,[c.calls,c.amountMicros]])).fixed,[2,2]);
+ // Upgrade: the redefined cells arm a repair of every row the previous release projected.
+ s.ledger=new UsageLedgerObject(durable);
+ assert.deepEqual({...s.sql.exec('SELECT last_rowid AS l, upper_rowid AS u FROM usage_report_projection_repair')[0]},{l:0,u:5});
+ // The completed repair qualifies the projection again, but the pre-upgrade cut restarts instead of mixing classifiers.
+ await pendingRead(2);await s.ledger.alarm();assert.deepEqual(projected(),['estimated/3','estimated/3']);
+ for(const kind of ['report','events'])assert.equal((await f.continuation({kind,...(kind==='report'?{intent:'browse'}:{pageSize:100}),cut:pre.cut,query:pre.query})).kind,'restart');
+ await upgraded(2,false);
+ // Rollback: format-3 rows stop the previous release trusting the projection, so its reads use its own classifier.
+ s.ledger=new old.Ledger(durable);await f.ingest(0,fixed('late0',start-1000000));
+ assert.deepEqual(projected(),['estimated/3','estimated/3','fixed/2']);
+ const back=await read();assert.deepEqual(back.sources,['retained_ledger']);assert.deepEqual(back.costs.fixed,[3,3]);assert.equal(back.costs.estimated,undefined);
+ // Roll-forward re-arms and repairs the row written during the rollback.
+ s.ledger=new UsageLedgerObject(durable);await upgraded(3);
+ // Canonical events and debits never change.
+ assert.equal(debits(),debited+1);
+ assert.deepEqual(s.sql.exec("SELECT json_extract(event_json,'$.cost_basis') AS b, actual_cost_micros AS a FROM usage_events WHERE id LIKE 'drained%' OR id = 'late0'").map(r=>r.b+':'+r.a),Array(3).fill('policy_fixed:1'));
 });

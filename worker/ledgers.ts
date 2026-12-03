@@ -4,7 +4,7 @@ import { reportRetentionMs } from "./usage-report-range.ts";
 import { searchJsonBytes } from "./minimax-search-operation.ts";
 import { musicCoverControlHeader, musicCoverControlVersion, musicCoverUnavailable, readCoverControlRequest, type MiniMaxMusicCoverControl } from "./minimax-music-cover-control.ts";
 import type { MiniMaxSearchOperation } from "./minimax-search-operation.ts";
-import { ensureUsageReportSchema, insertUsageReportEvent, withUsageReportPair, queryUsageReport, queryUsageEvents, migrateUsageReport, usageReportProjectionLive, usageReportProjectionReclaimDue, reclaimUsageReportProjection } from "./usage-report-store.ts";
+import { ensureUsageReportSchema, insertUsageReportEvent, withUsageReportPair, queryUsageReport, queryUsageEvents, migrateUsageReport, usageReportProjectionLive, usageReportProjectionReclaimDue, reclaimUsageReportProjection, armUsageReportProjectionRepair, usageReportProjectionRepairDue, repairUsageReportProjection } from "./usage-report-store.ts";
 import { type UsageReportMigrationOptions, type UsageReportQuery, type UsageEventPosition } from "./usage-report-protocol.ts";
 import { nextDailyReset, nextWeeklyReset } from "./policy-limits.ts";
 import type { GrantUsageSnapshot, GrantUsageRow, GrantUsageTotals } from "../shared/contracts";
@@ -253,10 +253,14 @@ export class UsageLedgerObject implements DurableObject {
     try { reclaim = this.state.storage.transactionSync(() => reclaimUsageReportProjection(this.sql)); }
     catch { console.log(JSON.stringify({ event: "usage_report_projection_reclaim_failed" })); }
     if (reclaim === "done") console.log(JSON.stringify({ event: "usage_report_projection_reclaimed", databaseSize: this.sql.databaseSize }));
+    let repair: ReturnType<typeof repairUsageReportProjection> = "idle";
+    try { repair = this.state.storage.transactionSync(() => repairUsageReportProjection(this.sql)); }
+    catch { console.log(JSON.stringify({ event: "usage_report_projection_repair_failed" })); }
+    if (repair === "done") console.log(JSON.stringify({ event: "usage_report_projection_repaired" }));
     let cells: number | null = null;
     try { cells = this.state.storage.transactionSync(() => maintainUsageReportCells(this.sql, now)); }
     catch { console.log(JSON.stringify({ event: "usage_report_cells_failed" })); }
-    if (reclaim === "more" || cells !== null && cells <= now) { await this.state.storage.setAlarm(now + usageRollupAlarmMs); return; }
+    if (reclaim === "more" || repair === "more" || cells !== null && cells <= now) { await this.state.storage.setAlarm(now + usageRollupAlarmMs); return; }
     const count = first<{ row_count: number }>(this.sql.exec("SELECT COUNT(*) AS row_count FROM usage_events"))!.row_count;
     console.log(JSON.stringify({ event: "usage_rollup_maintenance", rowCount: count, databaseSize: this.sql.databaseSize, ...progress }));
     if (count) await this.state.storage.setAlarm(Math.min(now + 86_400_000, cells ?? Infinity));
@@ -266,7 +270,7 @@ export class UsageLedgerObject implements DurableObject {
   private async scheduleUsageAlarm(now = Date.now(), cells = false): Promise<void> {
     const progress = usageRollupProgress(this.sql);
     const attribution = first<{ complete: number }>(this.sql.exec("SELECT complete FROM usage_attribution_migration WHERE id = 1"))!;
-    const due = !cells ? null : usageReportProjectionReclaimDue(this.sql) ? 0
+    const due = !cells ? null : usageReportProjectionReclaimDue(this.sql) || usageReportProjectionRepairDue(this.sql) ? 0
       : usageReportCellsDue(this.sql, Number(first<{ max: number }>(this.sql.exec("SELECT COALESCE(MAX(rowid), 0) AS max FROM usage_events"))!.max));
     const next = Math.min(now + (!progress.complete || !attribution.complete ? usageRollupAlarmMs : 86_400_000), due === null ? Infinity : Math.max(due, now + usageRollupAlarmMs));
     const alarm = await this.state.storage.getAlarm();
@@ -480,7 +484,7 @@ export class UsageLedgerObject implements DurableObject {
     });
     this.state.storage.transactionSync(() => ensureUsageReportSchema(this.sql));
     this.state.storage.transactionSync(() => ensureUsageRollups(this.sql));
-    this.state.storage.transactionSync(() => ensureUsageReportCells(this.sql));
+    this.state.storage.transactionSync(() => { if (ensureUsageReportCells(this.sql)) armUsageReportProjectionRepair(this.sql); });
     this.sql.exec("CREATE INDEX IF NOT EXISTS usage_events_occurred_at ON usage_events (occurred_at_ms DESC)");
     this.sql.exec("CREATE INDEX IF NOT EXISTS usage_events_policy ON usage_events (policy_id, occurred_at_ms DESC)");
     this.sql.exec("CREATE INDEX IF NOT EXISTS usage_events_policy_principal ON usage_events (policy_id, principal_key, occurred_at_ms DESC)");

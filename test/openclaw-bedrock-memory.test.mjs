@@ -13,7 +13,7 @@ import snapshot from "../worker/generated/provider-snapshot.json" with { type: "
 import { runOpenClawConsumer } from "./helpers/openclaw-consumer.mjs";
 
 const source = process.env.CLAWROUTER_OPENCLAW_CHECKOUT;
-const sourceHead = "0eed32b19ce3eb54b38c7dde1b88d0cf2f9613cd";
+const sourceHead = "de74c42a4cba33a7e2516207621149da364caaa7";
 // Public PR #192301's registered memory provider, not the raw AWS SDK. These are
 // its nine text contracts; it does not expose base64 or typed-float v3 requests.
 const specs = [

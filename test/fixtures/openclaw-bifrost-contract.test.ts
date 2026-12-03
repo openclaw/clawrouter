@@ -1060,10 +1060,11 @@ describe("registered Bifrost private discovery and public inference",()=>{
   for(const row of cases)it(row.id,async()=>{
     await fixture(row,async(discover,controller,track,inferenceKey)=>{
       const catalog=await discover();
-      if(['malformed','loose','error401','error403','redirect','missing_owner','invalid_owner'].includes(row.mode)){
+      if(['malformed','error401','error403','redirect','missing_owner','invalid_owner'].includes(row.mode)){
         expect(catalog.provider).toBeUndefined();expect(catalog.outcomes).toContainEqual(expect.objectContaining({provider:'bifrost',status:['error401','error403'].includes(row.mode)?'auth-rejected':'unavailable'}));return;
       }
       expect(catalog.provider).toBeDefined();
+      if(row.mode==='loose')expect(catalog.provider.models.length).toBeGreaterThan(0);
       if(row.mode==='empty'){expect(catalog.provider.models).toEqual([]);return;}
       if(row.mode==='revoked'){
         await command(row.id,'mutate',{kind:'caller_revoke'});const denied=await discover();expect(denied.provider).toBeUndefined();expect(denied.outcomes).toContainEqual(expect.objectContaining({status:'auth-rejected'}));return;

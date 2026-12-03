@@ -208,6 +208,83 @@ test("configured local servers accept optional upstream auth without a placehold
   assert.ok(events.every(event => event.credential_id === "fixture" && event.actual_cost_micros === 17));
 });
 
+for (const route of ["native", "manifest-get", "manifest-post-empty", "manifest-post-body"]) for (const restricted of [false, true]) test(`keyless local ${route} discovery (${restricted ? "restricted" : "unrestricted"}) uses the real Worker`, async t => {
+  const f = await fixture(t, { grants: false });
+  const keyless = ids.filter(id => id !== "ollama");
+  if (restricted) await f.update({ models: keyless.map(id => `${id}/tenant/model`) });
+  const catalog = { object: "list", data: [{ id: "tenant/model", object: "model" }, { id: "hidden", object: "model" }] };
+  for (const id of keyless) {
+    await f.state([{ body: catalog }]);
+    const response = await f.call(route === "native" ? `/v1/native/${id}/models` : `/v1/proxy/${id}/models_list`, {
+      headers: { "x-api-key": "unselected-caller-key" },
+      ...(route.startsWith("manifest-post") ? { method: "POST", body: JSON.stringify(route === "manifest-post-empty" ? {} : { body: {} }) } : {}),
+    });
+    assert.equal(response.status, 200, await response.clone().text());
+    assert.deepEqual(await response.json(), { object: "list", data: restricted ? [catalog.data[0]] : catalog.data });
+    const sent = (await f.state()).calls.at(-1);
+    assert.equal(sent.url, `https://${id}.example.com/v1/models`);
+    assert.equal(sent.method, "GET"); assert.equal(sent.body, "");
+    assert.equal(sent.headers.authorization, undefined); assert.equal(sent.headers["x-api-key"], undefined);
+  }
+  const events = await f.events(keyless.length);
+  assert.equal(events.length, keyless.length);
+  assert.ok(events.every(event => event.status === "success" && event.credential_id === "fixture"
+    && event.grant_key == null && event.actual_cost_micros === 0 && event.cost_basis === "none"));
+  const denied = await f.call("/v1/native/ollama/v1/models");
+  assert.equal(denied.status, 503); await denied.text();
+  assert.equal((await f.state()).calls.length, keyless.length);
+  for (const body of [{ body: { unexpected: true } }, { body: { model: "tenant/model" } }]) {
+    const nonempty = await f.call("/v1/proxy/omlx/models_list", { method: "POST", body: JSON.stringify(body) });
+    assert.equal(nonempty.status, 400); await nonempty.text();
+    assert.equal((await f.state()).calls.length, keyless.length);
+  }
+});
+
+for (const grants of [false, true]) for (const route of ["native", "manifest-get", "manifest-post-empty", "manifest-post-body"]) for (const restricted of [false, true]) test(`local data-only ${route} discovery (${grants ? "managed key" : "keyless"}, ${restricted ? "restricted" : "unrestricted"})`, async t => {
+  const f = await fixture(t, { grants });
+  const providers = ["llama-cpp", "omlx"];
+  if (restricted) await f.update({ models: providers.map(id => `${id}/tenant/model`) });
+  const data = [{ id: "tenant/model", object: "model", owned_by: "local-server" }, { id: "hidden", object: "model" }];
+  for (const id of providers) {
+    await f.state([{ body: { data } }]);
+    const response = await f.call(route === "native" ? `/v1/native/${id}/models` : `/v1/proxy/${id}/models_list`, {
+      headers: { "x-api-key": "unselected-caller-key" },
+      ...(route.startsWith("manifest-post") ? { method: "POST", body: JSON.stringify(route === "manifest-post-empty" ? {} : { body: {} }) } : {}),
+    });
+    assert.equal(response.status, 200, await response.clone().text());
+    assert.deepEqual(await response.json(), { data: restricted ? [data[0]] : data });
+    const sent = (await f.state()).calls.at(-1);
+    assert.equal(sent.url, `https://${id}.example.com/v1/models`);
+    assert.equal(sent.method, "GET"); assert.equal(sent.body, "");
+    assert.equal(sent.headers.authorization, grants ? `Bearer fixture-${id}-key` : undefined);
+    assert.equal(sent.headers["x-api-key"], undefined);
+  }
+  const events = await f.events(providers.length);
+  assert.equal(events.length, providers.length);
+  assert.ok(events.every(event => event.status === "success" && event.actual_cost_micros === 0 && event.cost_basis === "none"));
+  if (!grants) assert.ok(events.every(event => event.grant_key == null));
+});
+
+test("local data-only catalogs keep empty inventory and reject invalid markers or other provider shapes", async t => {
+  const f = await fixture(t, { grants: false });
+  for (const id of ["llama-cpp", "omlx"]) {
+    await f.state([{ body: { data: [] } }]);
+    const empty = await f.call(`/v1/native/${id}/models`);
+    assert.equal(empty.status, 200, await empty.clone().text());
+    assert.deepEqual(await empty.json(), { data: [] });
+    for (const object of [null, "wrong"]) {
+      await f.state([{ body: { object, data: [] } }]);
+      const malformed = await f.call(`/v1/native/${id}/models`);
+      assert.equal(malformed.status, 502); await malformed.text();
+    }
+  }
+  for (const id of ["lmstudio", "sglang", "vllm"]) {
+    await f.state([{ body: { data: [] } }]);
+    const unsupported = await f.call(`/v1/native/${id}/models`);
+    assert.equal(unsupported.status, 502); await unsupported.text();
+  }
+});
+
 for (const streaming of [false, true]) for (const manifest of [false, true]) test(`LM Studio Messages ${manifest ? "manifest" : "native"} ${streaming ? "SSE" : "JSON"} preserves native tools and usage`, async t => {
   const f = await fixture(t);
   const body = { model: "lmstudio/configured", max_tokens: 32, stream: streaming, messages: [{ role: "assistant", content: [{ type: "tool_use", id: "call_fixture", name: "lookup", input: { key: "value" } }] }, { role: "user", content: [{ type: "tool_result", tool_use_id: "call_fixture", content: "synthetic result" }] }], tools: [{ name: "lookup", input_schema: { type: "object", properties: {} } }] };

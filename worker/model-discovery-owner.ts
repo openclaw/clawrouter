@@ -13,23 +13,30 @@ import { assertControlCallerLive, authorizeResponseControl, publicControlAuthori
 import type { AccessPolicy, AuthorizedIdentity, Env, UpstreamGrant } from "./types.ts";
 import { sha256Hex } from "./utils.ts";
 import { HttpError } from "./http-error.ts";
+import { prepareKeylessModelDiscoveryOwner } from "./keyless-model-discovery-owner.ts";
+import { isLmStudioNativeModels, lmStudioNativeModelsUrl, LMSTUDIO_NATIVE_MODELS_FORMAT } from "./lmstudio-native-models.ts";
 
 // Qualified list metadata retains the already selected owner. It
 // does not grant inference, select another key, or use environment credentials.
 export async function prepareModelDiscoveryOwner(request: Request, env: Env, auth: AuthorizedIdentity,
   selection: ProxySelection, upstream: UpstreamAuth, url: URL, headers: Headers): Promise<(signal: AbortSignal) => Promise<AccessPolicy>> {
   const { provider, endpoint } = selection, { grant, grantKey } = upstream;
+  if (grant === null && grantKey === null) return prepareKeylessModelDiscoveryOwner(request, env, auth, selection, upstream, url, headers);
   const requesty = endpoint.request_format === REQUESTY_MODELS_FORMAT;
-  if ((!requesty && !["openai.models", "radius.config"].includes(endpoint.request_format)) || endpoint.response_format !== endpoint.request_format
+  const nativeLmStudio = endpoint.request_format === LMSTUDIO_NATIVE_MODELS_FORMAT;
+  if (endpoint.request_format === LMSTUDIO_NATIVE_MODELS_FORMAT && !isLmStudioNativeModels(provider, endpoint)) unavailable();
+  if ((!requesty && !["openai.models", "radius.config", LMSTUDIO_NATIVE_MODELS_FORMAT].includes(endpoint.request_format)) || endpoint.response_format !== endpoint.request_format
     || selection.capability !== "models.list" || selection.model !== null || selection.method !== "GET" || endpoint.method !== "GET"
     || endpoint.path_params.length || Object.keys(selection.pathParams).length || Object.keys(selection.body).length
     || endpoint.auth || endpoint.streaming || endpoint.websocket || endpoint.lifecycle || endpoint.responsesLifecycle
     || endpoint.modelPassthrough || new URL(request.url).search
     || upstream.transport !== null || upstream.query.size || !grantKey || !qualified(grant, provider.id)) unavailable();
   const destination = () => {
+    if (nativeLmStudio && !isLmStudioNativeModels(provider, endpoint)) unavailable();
     const base = resolveTemplate(provider, provider.base_urls.default, env);
     if (base !== upstream.baseUrl) unavailable();
-    const expected = new URL(base.replace(/\/$/, "") + configuredEndpointPath(endpoint, undefined, base));
+    const expected = lmStudioNativeModelsUrl(provider, endpoint, base)
+      ?? new URL(base.replace(/\/$/, "") + configuredEndpointPath(endpoint, undefined, base));
     // Registered metadata parameters belong to server configuration. Caller
     // pagination/query overrides remain denied by the discovery parser.
     for (const [name, value] of Object.entries(endpoint.query)) expected.searchParams.set(name, resolveTemplate(provider, value, env));

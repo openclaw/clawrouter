@@ -1,0 +1,696 @@
+{
+  "schemaVersion": 1,
+  "strongMentoredBaseline": true,
+  "peerVerifiedRevision": true,
+  "productionQualified": false,
+  "scope": "Fresh bounded verification policy on three previously exposed tasks. Fusion first uses a fresh tiny generation/public-repair chain and strong review/tiny revision. If that pass emitted an admitted artifact, review that completed revision once more with the same bounded mentor workflow. Empty reviews and rejected final artifacts do not trigger a second pass. If the initial two tiny drafts produced no artifact, independently generate a fresh strong draft/public repair and run a strong mentor workflow; include all failed tiny costs. Never copy the strong control output. The strong control retains its six-call workflow, so this is a policy comparison with asymmetric call ceilings, not a topology ablation. Fusion at most ten calls, strong at most six, all requests and costs recorded. Original acceptance thresholds and test partitions unchanged; full grading after all18selections. Development tuning, not heldout validation or deployment.",
+  "models": {
+    "tiny": "openai/gpt-6-luna",
+    "strong": "openai/gpt-6.1-terra",
+    "reasoningEffort": "low"
+  },
+  "protocolSha256": "10710105e4e31ffc6f4356ca46268183ff513cea02ff9c5e57e26ab0a8201388",
+  "resultSha256": "cf2708fe61cce480c2b127eacf49a57acd5928cb4547c3a99202842f9441612e",
+  "auditSha256": "3f30c0fd0dc7e11512026ac4c5a61e3d5df17a6f78b72449e73a3471ec9f23d6",
+  "swarmValidationSha256": "54a0eddda388b9535601971bbbba1e7ada564b7cfbac49c2583a68bf0226ec2e",
+  "swarmEvaluationValidationSha256": "59d80d87ee0cec1818a4a7b8818fe79ab35c35df333139424d256bb0c6bfaa72",
+  "newCalls": 41,
+  "newCostMicros": 378182,
+  "acceptanceThresholds": {
+    "allTrialsPass": true,
+    "preserveStrongSuccesses": true,
+    "pooledCostFraction": 0.9,
+    "pooledNormalizedCostFraction": 0.9,
+    "pooledWorkflowTimeFactor": 1.2
+  },
+  "acceptance": {
+    "allPass": true,
+    "preserved": true,
+    "cost": false,
+    "normalized": true,
+    "time": false,
+    "improvesTiny": true,
+    "accepted": false
+  },
+  "summary": {
+    "anchor": {
+      "successes": 3,
+      "rescues": 0,
+      "harms": 0,
+      "costMicros": 6795,
+      "normalizedMicros": 11662,
+      "additiveWorkflowMs": 71570.287916
+    },
+    "self": {
+      "successes": 6,
+      "rescues": 3,
+      "harms": 0,
+      "costMicros": 181183,
+      "normalizedMicros": 212313,
+      "additiveWorkflowMs": 174464.90358300006
+    },
+    "peer": {
+      "successes": 6,
+      "rescues": 3,
+      "harms": 0,
+      "costMicros": 196999,
+      "normalizedMicros": 168595,
+      "additiveWorkflowMs": 270352.61199899996
+    },
+    "developmentLead": true
+  },
+  "tasks": [
+    {
+      "id": "openclaw/gitcrawl@7fab961833229bf3ac932d849f0c165e5b93252e",
+      "priorStudy": "go-peer-mentor-confirm-v123",
+      "priorProtocolSha256": "3048bd1a4c8bdfe15b32295e470db83ec1d56c72792c030c0e824bfec6b22f0d"
+    },
+    {
+      "id": "openclaw/clawdex@e689659e161ef32c966b364fe0811e376d5302a9",
+      "priorStudy": "go-peer-mentor-transfer-v126",
+      "priorProtocolSha256": "4c29e4b6e975ec5250144b20e36a6e200e081e866549c220292cf3045d24a3d3"
+    },
+    {
+      "id": "openclaw/clawdex@b34f23aa37f44f78e8de653955e41459878bc876",
+      "priorStudy": "go-peer-mentor-vcard-v128",
+      "priorProtocolSha256": "b61f2d1c4366df55f3fbcf1cdc4edbc93c0c767d5f008908e38bcb8fa3d6a2a8"
+    }
+  ],
+  "accounting": "Full attempt chains are charged to each policy. Shared tiny calls are billed once. Normalized costs remove cache discounts. Workflow time sums generation and public verification, excluding warmup and final full grading.",
+  "admissionRecovery": [],
+  "swarmScope": "Local native BudgetLedger replay of every audited v141 provider call. Not live scheduling, worker authentication, promotion, or full Swarm execution.",
+  "swarmEvaluationScope": "Offline self-reported schema projection of audited native receipts. Seed 0 is the deterministic evaluator contract sentinel, not a model seed. Local principal is not worker authentication. No scheduling or scientific promotion. Failed candidates with complete native observations remain valid evaluations; missing or invalid observations are ineligible.",
+  "swarmValidEvaluations": 18,
+  "swarmIneligibleRows": [],
+  "swarmRejectedMutations": 90,
+  "rows": [
+    {
+      "unit": "repeat-1/task-1",
+      "mode": "anchor",
+      "entryIndex": 0,
+      "fullPassed": false,
+      "publicPassed": true,
+      "costMicros": 567,
+      "normalizedMicros": 2092,
+      "additiveWorkflowMs": 9494.632708000001,
+      "steps": [
+        {
+          "id": "repeat-1/task-1/anchor/draft",
+          "costMicros": 567,
+          "normalizedMicros": 2092,
+          "durationMs": 9494.632708000001,
+          "publicValid": true,
+          "publicPassed": true
+        }
+      ]
+    },
+    {
+      "unit": "repeat-1/task-1",
+      "mode": "self",
+      "entryIndex": 0,
+      "fullPassed": true,
+      "publicPassed": true,
+      "costMicros": 50920,
+      "normalizedMicros": 58317,
+      "additiveWorkflowMs": 30848.485624999998,
+      "steps": [
+        {
+          "id": "repeat-1/task-1/self/draft",
+          "costMicros": 3156,
+          "normalizedMicros": 19259,
+          "durationMs": 9417.008208000003,
+          "publicValid": true,
+          "publicPassed": true
+        },
+        {
+          "id": "repeat-1/task-1/self/mentor/critique",
+          "costMicros": 23347,
+          "normalizedMicros": 19003,
+          "durationMs": 9417.643207999994,
+          "publicValid": false,
+          "publicPassed": false
+        },
+        {
+          "id": "repeat-1/task-1/self/mentor/revision",
+          "costMicros": 24417,
+          "normalizedMicros": 20055,
+          "durationMs": 12013.834209,
+          "publicValid": true,
+          "publicPassed": true
+        }
+      ]
+    },
+    {
+      "unit": "repeat-1/task-1",
+      "mode": "peer",
+      "entryIndex": 0,
+      "fullPassed": true,
+      "publicPassed": true,
+      "costMicros": 50234,
+      "normalizedMicros": 42563,
+      "additiveWorkflowMs": 40135.07983300001,
+      "steps": [
+        {
+          "id": "repeat-1/task-1/anchor/draft",
+          "costMicros": 567,
+          "normalizedMicros": 2092,
+          "durationMs": 9494.632708000001,
+          "publicValid": true,
+          "publicPassed": true
+        },
+        {
+          "id": "repeat-1/task-1/peer/critique",
+          "costMicros": 23680,
+          "normalizedMicros": 19318,
+          "durationMs": 11635.810791000004,
+          "publicValid": false,
+          "publicPassed": false
+        },
+        {
+          "id": "repeat-1/task-1/peer/revision",
+          "costMicros": 2514,
+          "normalizedMicros": 2076,
+          "durationMs": 9148.940375000006,
+          "publicValid": true,
+          "publicPassed": true
+        },
+        {
+          "id": "repeat-1/task-1/peer/verify/critique",
+          "costMicros": 23473,
+          "normalizedMicros": 19077,
+          "durationMs": 9855.695959000004,
+          "publicValid": false,
+          "publicPassed": false
+        }
+      ]
+    },
+    {
+      "unit": "repeat-1/task-2",
+      "mode": "anchor",
+      "entryIndex": 1,
+      "fullPassed": true,
+      "publicPassed": true,
+      "costMicros": 2707,
+      "normalizedMicros": 3345,
+      "additiveWorkflowMs": 22073.95483300001,
+      "steps": [
+        {
+          "id": "repeat-1/task-2/anchor/draft",
+          "costMicros": 647,
+          "normalizedMicros": 1552,
+          "durationMs": 9330.21033300001,
+          "publicValid": false,
+          "publicPassed": false
+        },
+        {
+          "id": "repeat-1/task-2/anchor/repair-1",
+          "costMicros": 2060,
+          "normalizedMicros": 1793,
+          "durationMs": 12743.7445,
+          "publicValid": true,
+          "publicPassed": true
+        }
+      ]
+    },
+    {
+      "unit": "repeat-1/task-2",
+      "mode": "self",
+      "entryIndex": 1,
+      "fullPassed": true,
+      "publicPassed": true,
+      "costMicros": 35177,
+      "normalizedMicros": 39352,
+      "additiveWorkflowMs": 42526.39087500001,
+      "steps": [
+        {
+          "id": "repeat-1/task-2/self/draft",
+          "costMicros": 3876,
+          "normalizedMicros": 13421,
+          "durationMs": 16047.033708999996,
+          "publicValid": true,
+          "publicPassed": true
+        },
+        {
+          "id": "repeat-1/task-2/self/mentor/critique",
+          "costMicros": 15095,
+          "normalizedMicros": 12422,
+          "durationMs": 11454.766208000001,
+          "publicValid": false,
+          "publicPassed": false
+        },
+        {
+          "id": "repeat-1/task-2/self/mentor/revision",
+          "costMicros": 16206,
+          "normalizedMicros": 13509,
+          "durationMs": 15024.590958000015,
+          "publicValid": true,
+          "publicPassed": true
+        }
+      ]
+    },
+    {
+      "unit": "repeat-1/task-2",
+      "mode": "peer",
+      "entryIndex": 1,
+      "fullPassed": true,
+      "publicPassed": true,
+      "costMicros": 43450,
+      "normalizedMicros": 37613,
+      "additiveWorkflowMs": 89635.32200000003,
+      "steps": [
+        {
+          "id": "repeat-1/task-2/anchor/draft",
+          "costMicros": 647,
+          "normalizedMicros": 1552,
+          "durationMs": 9330.21033300001,
+          "publicValid": false,
+          "publicPassed": false
+        },
+        {
+          "id": "repeat-1/task-2/anchor/repair-1",
+          "costMicros": 2060,
+          "normalizedMicros": 1793,
+          "durationMs": 12743.7445,
+          "publicValid": true,
+          "publicPassed": true
+        },
+        {
+          "id": "repeat-1/task-2/peer/critique",
+          "costMicros": 18375,
+          "normalizedMicros": 15503,
+          "durationMs": 23312.40995900001,
+          "publicValid": false,
+          "publicPassed": false
+        },
+        {
+          "id": "repeat-1/task-2/peer/revision",
+          "costMicros": 2281,
+          "normalizedMicros": 1990,
+          "durationMs": 14174.061415999982,
+          "publicValid": true,
+          "publicPassed": true
+        },
+        {
+          "id": "repeat-1/task-2/peer/verify/critique",
+          "costMicros": 17638,
+          "normalizedMicros": 14631,
+          "durationMs": 14657.175125000009,
+          "publicValid": false,
+          "publicPassed": false
+        },
+        {
+          "id": "repeat-1/task-2/peer/verify/revision",
+          "costMicros": 2449,
+          "normalizedMicros": 2144,
+          "durationMs": 15417.720667000016,
+          "publicValid": true,
+          "publicPassed": true
+        }
+      ]
+    },
+    {
+      "unit": "repeat-1/task-3",
+      "mode": "anchor",
+      "entryIndex": 2,
+      "fullPassed": true,
+      "publicPassed": true,
+      "costMicros": 391,
+      "normalizedMicros": 660,
+      "additiveWorkflowMs": 7036.641208999994,
+      "steps": [
+        {
+          "id": "repeat-1/task-3/anchor/draft",
+          "costMicros": 391,
+          "normalizedMicros": 660,
+          "durationMs": 7036.641208999994,
+          "publicValid": true,
+          "publicPassed": true
+        }
+      ]
+    },
+    {
+      "unit": "repeat-1/task-3",
+      "mode": "self",
+      "entryIndex": 2,
+      "fullPassed": true,
+      "publicPassed": true,
+      "costMicros": 2243,
+      "normalizedMicros": 8248,
+      "additiveWorkflowMs": 10943.654665999988,
+      "steps": [
+        {
+          "id": "repeat-1/task-3/self/draft",
+          "costMicros": 1663,
+          "normalizedMicros": 4507,
+          "durationMs": 7491.821249999979,
+          "publicValid": true,
+          "publicPassed": true
+        },
+        {
+          "id": "repeat-1/task-3/self/mentor/critique",
+          "costMicros": 580,
+          "normalizedMicros": 3741,
+          "durationMs": 3451.8334160000086,
+          "publicValid": false,
+          "publicPassed": false
+        }
+      ]
+    },
+    {
+      "unit": "repeat-1/task-3",
+      "mode": "peer",
+      "entryIndex": 2,
+      "fullPassed": true,
+      "publicPassed": true,
+      "costMicros": 5267,
+      "normalizedMicros": 4648,
+      "additiveWorkflowMs": 10789.785374999978,
+      "steps": [
+        {
+          "id": "repeat-1/task-3/anchor/draft",
+          "costMicros": 391,
+          "normalizedMicros": 660,
+          "durationMs": 7036.641208999994,
+          "publicValid": true,
+          "publicPassed": true
+        },
+        {
+          "id": "repeat-1/task-3/peer/critique",
+          "costMicros": 4876,
+          "normalizedMicros": 3988,
+          "durationMs": 3753.1441659999837,
+          "publicValid": false,
+          "publicPassed": false
+        }
+      ]
+    },
+    {
+      "unit": "repeat-2/task-1",
+      "mode": "anchor",
+      "entryIndex": 0,
+      "fullPassed": false,
+      "publicPassed": true,
+      "costMicros": 519,
+      "normalizedMicros": 2044,
+      "additiveWorkflowMs": 9851.074792,
+      "steps": [
+        {
+          "id": "repeat-2/task-1/anchor/draft",
+          "costMicros": 519,
+          "normalizedMicros": 2044,
+          "durationMs": 9851.074792,
+          "publicValid": true,
+          "publicPassed": true
+        }
+      ]
+    },
+    {
+      "unit": "repeat-2/task-1",
+      "mode": "peer",
+      "entryIndex": 0,
+      "fullPassed": true,
+      "publicPassed": true,
+      "costMicros": 53435,
+      "normalizedMicros": 45366,
+      "additiveWorkflowMs": 54767.85387499997,
+      "steps": [
+        {
+          "id": "repeat-2/task-1/anchor/draft",
+          "costMicros": 519,
+          "normalizedMicros": 2044,
+          "durationMs": 9851.074792,
+          "publicValid": true,
+          "publicPassed": true
+        },
+        {
+          "id": "repeat-2/task-1/peer/critique",
+          "costMicros": 23377,
+          "normalizedMicros": 19037,
+          "durationMs": 10375.171541000018,
+          "publicValid": false,
+          "publicPassed": false
+        },
+        {
+          "id": "repeat-2/task-1/peer/revision",
+          "costMicros": 2436,
+          "normalizedMicros": 2000,
+          "durationMs": 9058.765749999962,
+          "publicValid": true,
+          "publicPassed": true
+        },
+        {
+          "id": "repeat-2/task-1/peer/verify/critique",
+          "costMicros": 24551,
+          "normalizedMicros": 20173,
+          "durationMs": 15908.831542,
+          "publicValid": false,
+          "publicPassed": false
+        },
+        {
+          "id": "repeat-2/task-1/peer/verify/revision",
+          "costMicros": 2552,
+          "normalizedMicros": 2112,
+          "durationMs": 9574.010249999992,
+          "publicValid": true,
+          "publicPassed": true
+        }
+      ]
+    },
+    {
+      "unit": "repeat-2/task-1",
+      "mode": "self",
+      "entryIndex": 0,
+      "fullPassed": true,
+      "publicPassed": true,
+      "costMicros": 50463,
+      "normalizedMicros": 57824,
+      "additiveWorkflowMs": 31194.027751000016,
+      "steps": [
+        {
+          "id": "repeat-2/task-1/self/draft",
+          "costMicros": 3646,
+          "normalizedMicros": 19749,
+          "durationMs": 11645.497959,
+          "publicValid": true,
+          "publicPassed": true
+        },
+        {
+          "id": "repeat-2/task-1/self/mentor/critique",
+          "costMicros": 23352,
+          "normalizedMicros": 18990,
+          "durationMs": 10302.415167000028,
+          "publicValid": false,
+          "publicPassed": false
+        },
+        {
+          "id": "repeat-2/task-1/self/mentor/revision",
+          "costMicros": 23465,
+          "normalizedMicros": 19085,
+          "durationMs": 9246.114624999987,
+          "publicValid": true,
+          "publicPassed": true
+        }
+      ]
+    },
+    {
+      "unit": "repeat-2/task-2",
+      "mode": "anchor",
+      "entryIndex": 1,
+      "fullPassed": false,
+      "publicPassed": false,
+      "costMicros": 2199,
+      "normalizedMicros": 2839,
+      "additiveWorkflowMs": 15998.246166000026,
+      "steps": [
+        {
+          "id": "repeat-2/task-2/anchor/draft",
+          "costMicros": 618,
+          "normalizedMicros": 1523,
+          "durationMs": 9683.220040999993,
+          "publicValid": false,
+          "publicPassed": false
+        },
+        {
+          "id": "repeat-2/task-2/anchor/repair-1",
+          "costMicros": 1581,
+          "normalizedMicros": 1316,
+          "durationMs": 6315.026125000033,
+          "publicValid": true,
+          "publicPassed": false
+        }
+      ]
+    },
+    {
+      "unit": "repeat-2/task-2",
+      "mode": "peer",
+      "entryIndex": 1,
+      "fullPassed": true,
+      "publicPassed": true,
+      "costMicros": 38880,
+      "normalizedMicros": 33295,
+      "additiveWorkflowMs": 60557.054833,
+      "steps": [
+        {
+          "id": "repeat-2/task-2/anchor/draft",
+          "costMicros": 618,
+          "normalizedMicros": 1523,
+          "durationMs": 9683.220040999993,
+          "publicValid": false,
+          "publicPassed": false
+        },
+        {
+          "id": "repeat-2/task-2/anchor/repair-1",
+          "costMicros": 1581,
+          "normalizedMicros": 1316,
+          "durationMs": 6315.026125000033,
+          "publicValid": true,
+          "publicPassed": false
+        },
+        {
+          "id": "repeat-2/task-2/peer/critique",
+          "costMicros": 15515,
+          "normalizedMicros": 12677,
+          "durationMs": 7270.13400000002,
+          "publicValid": false,
+          "publicPassed": false
+        },
+        {
+          "id": "repeat-2/task-2/peer/revision",
+          "costMicros": 1680,
+          "normalizedMicros": 1391,
+          "durationMs": 6785.087624999986,
+          "publicValid": true,
+          "publicPassed": true
+        },
+        {
+          "id": "repeat-2/task-2/peer/verify/critique",
+          "costMicros": 17302,
+          "normalizedMicros": 14490,
+          "durationMs": 17314.780374999973,
+          "publicValid": false,
+          "publicPassed": false
+        },
+        {
+          "id": "repeat-2/task-2/peer/verify/revision",
+          "costMicros": 2184,
+          "normalizedMicros": 1898,
+          "durationMs": 13188.806666999997,
+          "publicValid": true,
+          "publicPassed": true
+        }
+      ]
+    },
+    {
+      "unit": "repeat-2/task-2",
+      "mode": "self",
+      "entryIndex": 1,
+      "fullPassed": true,
+      "publicPassed": true,
+      "costMicros": 35361,
+      "normalizedMicros": 39546,
+      "additiveWorkflowMs": 43193.90900000004,
+      "steps": [
+        {
+          "id": "repeat-2/task-2/self/draft",
+          "costMicros": 3756,
+          "normalizedMicros": 13301,
+          "durationMs": 12946.923416999984,
+          "publicValid": true,
+          "publicPassed": true
+        },
+        {
+          "id": "repeat-2/task-2/self/mentor/critique",
+          "costMicros": 16198,
+          "normalizedMicros": 13527,
+          "durationMs": 19667.517583000008,
+          "publicValid": false,
+          "publicPassed": false
+        },
+        {
+          "id": "repeat-2/task-2/self/mentor/revision",
+          "costMicros": 15407,
+          "normalizedMicros": 12718,
+          "durationMs": 10579.468000000052,
+          "publicValid": true,
+          "publicPassed": true
+        }
+      ]
+    },
+    {
+      "unit": "repeat-2/task-3",
+      "mode": "anchor",
+      "entryIndex": 2,
+      "fullPassed": true,
+      "publicPassed": true,
+      "costMicros": 412,
+      "normalizedMicros": 682,
+      "additiveWorkflowMs": 7115.738207999966,
+      "steps": [
+        {
+          "id": "repeat-2/task-3/anchor/draft",
+          "costMicros": 412,
+          "normalizedMicros": 682,
+          "durationMs": 7115.738207999966,
+          "publicValid": true,
+          "publicPassed": true
+        }
+      ]
+    },
+    {
+      "unit": "repeat-2/task-3",
+      "mode": "peer",
+      "entryIndex": 2,
+      "fullPassed": true,
+      "publicPassed": true,
+      "costMicros": 5733,
+      "normalizedMicros": 5110,
+      "additiveWorkflowMs": 14467.516082999995,
+      "steps": [
+        {
+          "id": "repeat-2/task-3/anchor/draft",
+          "costMicros": 412,
+          "normalizedMicros": 682,
+          "durationMs": 7115.738207999966,
+          "publicValid": true,
+          "publicPassed": true
+        },
+        {
+          "id": "repeat-2/task-3/peer/critique",
+          "costMicros": 5321,
+          "normalizedMicros": 4428,
+          "durationMs": 7351.777875000029,
+          "publicValid": false,
+          "publicPassed": false
+        }
+      ]
+    },
+    {
+      "unit": "repeat-2/task-3",
+      "mode": "self",
+      "entryIndex": 2,
+      "fullPassed": true,
+      "publicPassed": true,
+      "costMicros": 7019,
+      "normalizedMicros": 9026,
+      "additiveWorkflowMs": 15758.435666000005,
+      "steps": [
+        {
+          "id": "repeat-2/task-3/self/draft",
+          "costMicros": 1968,
+          "normalizedMicros": 4812,
+          "durationMs": 9536.580916000006,
+          "publicValid": true,
+          "publicPassed": true
+        },
+        {
+          "id": "repeat-2/task-3/self/mentor/critique",
+          "costMicros": 5051,
+          "normalizedMicros": 4214,
+          "durationMs": 6221.854749999999,
+          "publicValid": false,
+          "publicPassed": false
+        }
+      ]
+    }
+  ]
+}

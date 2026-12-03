@@ -1,6 +1,30 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { boundedFusionText } from "../../shared/fusion-context.ts";
+import { boundedFusionText, hasFusionText } from "../../shared/fusion-context.ts";
+
+test("adviser context needs nonblank text rather than media or tools alone", () => {
+  for (const messages of [[], [{ content: null }], [{ content: " \n\t" }], [{ content: [null, 1,
+    { type: "image_url", image_url: { url: "https://images.example/fixture.png" } },
+    { type: "text", text: " " }, { type: "text", text: 1 },
+  ] }]]) assert.equal(hasFusionText(messages), false);
+  for (const messages of [[{ content: "solve" }], [{ content: [{ type: "text", text: "describe this" }] }],
+    [{ role: "tool", content: "tool result" }], [{ role: "system", content: "instructions" }],
+    [{ role: "developer", content: "instructions" }]]) {
+    assert.equal(hasFusionText(messages), true);
+  }
+});
+
+test("system and developer instructions do not turn media-only messages into text context", () => {
+  for (const role of ["system", "developer"]) {
+    const instructions = { role, content: "Describe the supplied image." };
+    const media = { role: "user", content: [{ type: "image_url", image_url: { url: "https://images.example/fixture.png" } }] };
+    assert.equal(hasFusionText([instructions, media]), false);
+    assert.equal(hasFusionText([instructions, { role: "user", content: " \n" }]), false);
+    assert.equal(hasFusionText([instructions, { role: "user", content: null }]), false);
+    assert.equal(hasFusionText([instructions, media, { role: "user", content: "Compare its colors." }]), true);
+    assert.equal(hasFusionText([instructions, { role: "tool", content: "Extracted image text." }]), true);
+  }
+});
 
 test("oversized adviser messages keep task instructions and the source tail", () => {
   const content = "TASK: preserve the public API.\n" + "x".repeat(3000) + "\nEND OF SOURCE";

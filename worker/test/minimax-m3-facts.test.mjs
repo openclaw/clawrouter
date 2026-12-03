@@ -56,7 +56,7 @@ test("MiniMax M3 does not change the existing M2.7 card, route, default order or
   assert.equal(provider.models[0].pricing_ref, "minimax-m2-7-standard-2026-06-22");
   assert.equal(provider.models[0].pricing.inputMicrosPerMillion, 300000);
   assert.equal(provider.models[0].pricing.outputMicrosPerMillion, 1200000);
-  assert.equal(provider.endpoints.length, 1); assert.deepEqual(endpoint.modelPassthrough, { pricing_ref: null, pricing: null });
+  assert.deepEqual(provider.endpoints.map(value => value.id), ["chat_completions", "h3_video_cancel", "h3_video_create", "h3_video_get", "images_edits", "images_generations"]); assert.deepEqual(endpoint.modelPassthrough, { pricing_ref: null, pricing: null });
   const unknown = providerModel(provider, "synthetic-unknown-model", endpoint);
   assert.equal(unknown.pricing, null); assert.equal(unknown.nativeCapabilities, undefined);
 });

@@ -12,7 +12,7 @@ import { runOpenClawConsumer, consumerTypecheckPlan } from "./helpers/openclaw-c
 import { startBundledWorkerdFixture } from "./helpers/workerd.mjs";
 
 const source = process.env.CLAWROUTER_OPENCLAW_CHECKOUT;
-const sourceHead = "3206356e0fff73751495ca6a5c8cd4f3e97caf04";
+const sourceHead = "ab262385555ba20f44afe9f35e44432bea3eef9e";
 const successes = ["success", "rotated", "count_ignored"];
 const failures = ["malformed", "model_mismatch", "incomplete", "error", "oversized", "redirect"];
 const charged = [...successes, ...failures, "cancel"];
@@ -82,7 +82,7 @@ const typedSdkObserverSource = sdkObserverSource
 assert.equal(stripTypeScriptTypes(typedSdkObserverSource, { mode: "transform" }), stripTypeScriptTypes(sdkObserverSource, { mode: "transform" }));
 const assembledFixture = fixtureText.replace(marker, typedSdkObserverSource);
 
-const workerOutcomePins = {"proxy.ts": "1608b90d04b72ba59e06ca59e6e344b90d27c2c211313488e9f60c54f53ec5da", "proxy-response.ts": "da7664084749cff3c5bb9f9d6b82053e6d04438fc7fdcca1dd9d3025e175e8f3", "http-operation.ts": "b530ed9b485191e2752d91a6f6384456f1ab551c97fef08d44919f507b221683"};
+const workerOutcomePins = {"proxy.ts": "d062a10c096be7575c1e74439bc5197a96b5db9b8e4f225bf81f71d4c4a83eac", "proxy-response.ts": "64b5dc15e6b3a3a00349d3112c6f7964693bbbad522ba024757d05ef5bc38d54", "http-operation.ts": "b530ed9b485191e2752d91a6f6384456f1ab551c97fef08d44919f507b221683"};
 function workerOutcomeOverlay(text, name = "proxy-response.ts") {
   assert.equal(createHash("sha256").update(text).digest("hex"), workerOutcomePins[name]);
   const edit = (before, after, count = 1) => { assert.equal(text.split(before).length, count + 1, before); text = text.replaceAll(before, after); };

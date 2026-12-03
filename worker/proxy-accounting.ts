@@ -1,4 +1,5 @@
 import type { MiniMaxSearchOperation } from "./minimax-search-operation.ts";
+import { isMiniMaxH3ImageFormat } from "./minimax-h3-images.ts";
 import { vertexAnthropicRoute } from "./vertex-anthropic-dispatch.ts";
 import { upstreamGenerationMayBeCharged } from "./upstream-billing-outcome.ts";
 import { googleAudioRequest } from "./google-audio-classification.ts";
@@ -96,7 +97,7 @@ export function accountingReceipt(facts: AccountingFacts, outcome: AccountingOut
     reserved_cost_micros: 0, actual_cost_micros: 0, cost_basis: "none", reporting_known_cost_micros: null, duration_ms: outcome.occurredAtMs - facts.startedAtMs,
     content_retained: !!outcome.contentRef, content_ref: outcome.contentRef };
   const { tokens, billable, reservation, contentRef, characterEstimate = null } = outcome;
-  if ((facts.googleImage || facts.googleAudio || facts.nativeMusic || facts.nativeSpeech || requestFormat === "minimax.speech" || requestFormat === "minimax.images") && fixed == null) return { ...event, occurred_at_ms: outcome.occurredAtMs, status_code: outcome.statusCode, status: outcome.status,
+  if ((facts.googleImage || facts.googleAudio || facts.nativeMusic || facts.nativeSpeech || requestFormat === "minimax.speech" || requestFormat === "minimax.images" || isMiniMaxH3ImageFormat(requestFormat)) && fixed == null) return { ...event, occurred_at_ms: outcome.occurredAtMs, status_code: outcome.statusCode, status: outcome.status,
     reserved_cost_micros: reservation.reservedMicros, actual_cost_micros: billable ? reservation.reservedMicros : 0,
     cost_basis: billable ? "unpriced_usage" : "none", input_tokens: null, output_tokens: null, total_tokens: null,
     pricing_ref: null, pricing_effective_at: null,
@@ -147,15 +148,17 @@ export function accountingReceipt(facts: AccountingFacts, outcome: AccountingOut
   // An unproven reservation bound does not make a published tariff unknown.
   const claudeBasis = claudeWeb && fixed == null && billable
     ? knownNoCharge ? "none" : measured != null && claudeWeb.usageComplete && cost.pricingGap === "hosted_tool_usage" && (!claudeWeb.search || toolFee != null) ? measuredBasis : "unpriced_usage" : null;
+  const finalBasis = claudeBasis ?? (billable && fixed == null && hostedEvent ? "unpriced_usage" : basis);
   // Reporting can recover a disclosed estimate from a frozen card without changing the debit.
   // Hosted fees/partial usage keep their existing unknown remainder, never a token-only total.
-  const reporting = billable && fixed == null && measured == null && actual === 0 && !cost.pricingGap
-    ? reportingEstimate(model?.pricing?.unit == null ? model?.pricing : null, tokens, requestFormat) : null;
+  // A policy tariff settles the debit; the card still describes the upstream token cost.
+  const reporting = !billable ? null : fixed == null
+    ? measured == null && actual === 0 && !cost.pricingGap ? reportingEstimate(model?.pricing?.unit == null ? model?.pricing : null, tokens, requestFormat) : null
+    : finalBasis === "policy_fixed" ? fixedTariffUpstreamCost(facts, tokens) : null;
   // Reporting evidence is separate from the debit: measured token/tool costs
   // can establish a component, but fixed tariffs, character estimates, flat
   // fallbacks and retained reservation bounds cannot. In particular, a hard
   // Anthropic pricing failure retains its reservation without a known component.
-  const finalBasis = claudeBasis ?? (billable && fixed == null && hostedEvent ? "unpriced_usage" : basis);
   const knownComponent = billable && fixed == null && tokens && tokens.billable !== false
     ? Math.min(Number.MAX_SAFE_INTEGER, (model?.pricing && characterEstimate === null && measuredBasis !== "manifest_rate_upper_bound" ? measured ?? 0 : 0) + (toolFee ?? 0)) : 0;
   const reportingKnown = finalBasis.startsWith("unpriced_") && Number.isSafeInteger(knownComponent) && knownComponent > 0 && knownComponent <= actual ? knownComponent : null;
@@ -168,9 +171,22 @@ export function accountingReceipt(facts: AccountingFacts, outcome: AccountingOut
     reasoning_output_tokens: tokens?.reasoning ?? null,
     ...(tokens?.image ? { image_usage: { text_input_tokens: tokens.image.textInput, image_input_tokens: tokens.image.imageInput, image_output_tokens: tokens.image.imageOutput } } : {}),
     cached_input_tokens: tokens?.cached ?? null, cache_write_input_tokens: tokens?.cacheWrite ?? null,
-    reserved_cost_micros: reservation.reservedMicros, actual_cost_micros: actual, cost_basis: claudeBasis ?? (billable && fixed == null && hostedEvent ? "unpriced_usage" : basis),
+    reserved_cost_micros: reservation.reservedMicros, actual_cost_micros: actual, cost_basis: finalBasis,
     served_service_tier: outcome.servedTier === undefined ? tokens?.serviceTier ?? null : outcome.servedTier,
     duration_ms: outcome.occurredAtMs - facts.startedAtMs, content_retained: !!contentRef, content_ref: contentRef };
+}
+
+/** Reporting only: upstream token cost of a policy-fixed call at the frozen admission card.
+ * Never settles the debit. Hosted tool and request fees are not token categories and stay
+ * excluded; media generation, non-token cards and search/Realtime events are not estimated. */
+function fixedTariffUpstreamCost(facts: AccountingFacts, tokens: UsageTokens | null): { micros: number; reason: string } | null {
+  const pricing = facts.model?.pricing;
+  if (!tokens || tokens.billable === false || !pricing || pricing.unit != null || accountingProfile(facts) !== "standard"
+    || facts.googleImage || facts.googleAudio || facts.nativeMusic || facts.nativeSpeech) return null;
+  const micros = actualCost(facts.model, tokens, null, facts.requestFormat, facts.anthropicRequest);
+  if (micros != null) return { micros, reason: pricing.settlementBasis === "published_upper_bound" ? "upstream_published_upper_bound_rate" : "upstream_manifest_rate" };
+  const bound = reportingEstimate(pricing, tokens, facts.requestFormat);
+  return bound && { micros: bound.micros, reason: "upstream;" + bound.reason };
 }
 
 const controlSinkFacts = new WeakSet<AccountingFacts>();
@@ -183,8 +199,9 @@ const accountingFlags = new WeakMap<AccountingFacts, AccountingFlags>();
 // Covers the union of actual receipt branches BEFORE funding. Scalar producers
 // are bound separately: service tiers <=64 (token-usage), content IDs 40
 // (randomId), alternate grant IDs <=1024, Realtime IDs <=128 (session identity).
+const accountingProfile = (facts: AccountingFacts) => controlSinkFacts.has(facts) ? "search" : accountingFlags.get(facts)?.realtime ? "realtime" : "standard";
 export function prospectiveAccountingEvent(facts: AccountingFacts,
-  profile: "standard" | "search" | "realtime" = controlSinkFacts.has(facts) ? "search" : accountingFlags.get(facts)?.realtime ? "realtime" : "standard"): Record<string, unknown> {
+  profile: "standard" | "search" | "realtime" = accountingProfile(facts)): Record<string, unknown> {
   for (const key in facts.event) if (Object.hasOwn(facts.event, key)) {
     const value = facts.event[key as keyof UsageEvent];
     if (typeof value === "string") accountingIdentity(value);
@@ -416,7 +433,7 @@ function ownedProxyAccounting(initial: AccountingFacts, sinks: AccountingSinks, 
 
 export function estimateCost(model: CompiledModel | null, body: ProxyRequestBody, fixed: number | null | undefined, capability: string, endpoint: PricingEndpoint & RequestTariffEndpoint, parentTools?: ToolKnowledge, preparedTariff?: RequestTariff, providerId?: string): EstimatedCost {
   if (endpoint.request_format === "openai.moderations" || isModelDiscovery(endpoint) || capability === "llm.count_tokens") return { reserveMicros: 0, basis: "none", inputTokens: 0, outputTokens: 0 };
-  if ((providerId === "github-copilot" || ["minimax.speech", "minimax.images", "minimax.music", "minimax.search", "minimax.video_create"].includes(endpoint.request_format)) && fixed == null)
+  if ((providerId === "github-copilot" || ["minimax.speech", "minimax.images", "minimax.music", "minimax.search", "minimax.video_create"].includes(endpoint.request_format) || isMiniMaxH3ImageFormat(endpoint.request_format)) && fixed == null)
     return { reserveMicros: 0, basis: "unpriced_request", pricingGap: "opaque_input_bound", inputTokens: null, outputTokens: null };
   if (fixed != null) return { reserveMicros: fixed, basis: "policy_fixed", inputTokens: null, outputTokens: null };
   // Raw audio bytes and response duration cannot bound the whole upload price.

@@ -1092,7 +1092,7 @@ function invoke(s,kind,run,details){return observeBifrostOperation(s,kind,run,de
 function observe(s,p,kind,details){return invoke(s,kind,()=>p,details);}
 async function drain(s){return collectBifrostOperations(s);}
 function publicOperations(s){return s.ops.map(o=>({kind:o.kind,ordinal:o.ordinal,state:o.state,invoke:o.invoke,settle:o.settle??null}));}
-async function control(s,path){const result=await readControl(s,nativeFetch,globalThis,['https://bifrost-control.fixture/'+path+'/'+s.id,{method:'POST',body:JSON.stringify({mode:s.mode,models:s.ids})}],'json',(kind,start)=>invoke(s,kind,start));
+async function control(s,path){const result=await readControl(s,nativeFetch,globalThis,['https://bifrost-control.fixture/'+path+'/'+s.id,{method:'POST',body:JSON.stringify({mode:s.mode,models:s.ids,catalogDataOnly:s.catalogDataOnly})}],'json',(kind,start)=>invoke(s,kind,start));
  if(path==='proof'){if(!validateBifrostSourceProof(result.value,s.id))throw Error('invalid original producer proof');s.producerObservation=result.value;
   if(result.response.status!==200||!result.value.producer.joined||result.value.producer.failures!==0)throw Error('original producer proof failed');}
  return result.value;}
@@ -1142,7 +1142,7 @@ export default {async fetch(request,bindings,originalContext){
   // the original opaque ID. Grant both explicitly, never mutate the SDK model.
   s.policy={enabled:true,generation:'g1',providers:['bifrost'],models:input.mode==='account_b'?['bifrost/tenant/opaque-b','tenant/opaque-b']:['bifrost/tenant/opaque-a','tenant/opaque-a'],tenantId:'fixture',
    monthlyBudgetMicros:10000,...(input.mode==='unpriced'?{}:{requestCostMicros:7}),retainRequestContent:false,
-   grantRouting:{eligibleGrants:{bifrost:['bifrost']},environmentFallback:true,failover:true}};
+   grantRouting:{eligibleGrants:{bifrost:['bifrost']},environmentFallback:true,failover:true},...(input.unrestricted?{models:null}:{})};
   s.grantKey='oauth/'+input.id+'/bifrost';
   s.env={...bindings,BIFROST_BASE_URL:input.base??base,BIFROST_MODEL:'tenant/opaque-a',BIFROST_API_KEY:'synthetic-poison-env',OPENAI_API_KEY:'synthetic-other-provider',
    USAGE_QUEUE:{send:event=>ingestUsage(bindings,event)}};
@@ -1217,10 +1217,12 @@ export default {async fetch(request,env,context){const url=new URL(request.url);
  if(s.mode==='redirect')return new Response(null,{status:302,headers:{location:'https://foreign.fixture/models'}});
  if(s.mode==='error401'||s.mode==='error403')return Response.json({error:{message:'sanitized fixture rejection'}},{status:Number(s.mode.slice(5))});
  if(!chat){
-  const data=(s.mode==='empty'?[]:s.models).map(id=>({id,object:'model'}));
-  const value=s.mode==='malformed'?{object:'list',data:[{}]}:s.mode==='loose'?{data}:s.mode==='wrong_object'?{object:'wrong',data}:{object:'list',data};
+  const data=(s.mode==='empty'?[]:s.models).map(id=>({id,object:'model',...(s.catalogDataOnly?{owned_by:'bifrost'}:{})}));
+  if(s.mode==='oversized')return new Response(JSON.stringify({data,padding:'x'.repeat(2*1024*1024)}),{headers:{'content-type':'application/json'}});
+  if(s.mode==='truncated')return new Response('{"data":[',{headers:{'content-type':'application/json'}});
+  const value=s.mode==='malformed'?{...(s.catalogDataOnly?{}:{object:'list'}),data:[{}]}:s.mode==='wrong_object'?{object:'wrong',data}:s.mode==='null_object'?{object:null,data}:s.mode==='loose'||s.catalogDataOnly?{data}:{object:'list',data};
   if(!s.mode.startsWith('held_')&&s.mode!=='deadline')return Response.json(value);
-  const bytes=JSON.stringify(value),prefix='{"object":"list","data":[';
+  const bytes=JSON.stringify(value),prefix=s.catalogDataOnly?'{"data":[':'{"object":"list","data":[';
    const owner=createBifrostProducerJoin(s,request,call),stream=new ReadableStream({start(c){s.held=1;c.enqueue(new TextEncoder().encode(prefix));},pull(c){
    if(s.producer)return s.producer;s.producer=new Promise((resolve,reject)=>{s.resolve=resolve;const timer=setTimeout(()=>{s.expired++;s.held=0;c.error(Error('producer expired'));reject(Error('producer expired'));},s.mode==='deadline'?35000:5000);s.timer=timer;
      s.complete=()=>{clearTimeout(timer);c.enqueue(new TextEncoder().encode(bytes.slice(prefix.length)));c.close();s.held=0;resolve();};});owner.capture('producer',s.producer,request);return s.producer;
@@ -2712,7 +2714,7 @@ catch{process.exitCode=1;}finally{await r.drain();r.finish();}`;
       await finishBifrostRow(()=>report.observe(index,"worker_retirement",f.join,f,[row.id]),()=>f.joinEvidence(row.id),async proof=>{
       report.mark(index,"assertions","enter");
       try{assertBifrostRetired(proof);
-      assert.equal(proof.source.calls.filter(c=>c.chat).length,['eof','provider_error','partial','account_a','account_b','profile','rotation','progress'].includes(row.mode)?1:0);
+      assert.equal(proof.source.calls.filter(c=>c.chat).length,['eof','provider_error','partial','account_a','account_b','profile','rotation','progress','loose'].includes(row.mode)?1:0);
       assert.equal(proof.source.calls.filter(c=>!c.chat).length,['missing_owner','invalid_owner'].includes(row.mode)?0:1);
       if(row.mode==='partial'||row.mode==='progress'){assert.equal(proof.source.canceled,1);assert.equal(proof.source.settled,1);}
       if(row.mode==='progress'){assert.equal(proof.inboundChatAborted,true);assert.equal(proof.source.progressCalls,1);assert.equal(proof.source.progressTerminal,false);assert.equal(proof.source.completed,0);}

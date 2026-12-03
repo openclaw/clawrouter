@@ -121,15 +121,46 @@ test("Vercel Messages disconnect cancels transport and leaves unknown usage", as
   const [event] = f.events.filter(e => e.type === "clawrouter.usage.v1"); assert.equal(event.status, "client_error"); assert.equal(event.total_tokens, null);
 });
 
-test("Vercel dynamic catalog is policy-filtered without promoting upstream pricing into inference", async t => {
-  const f = await fixture(t, [`${id}/${model}`]);
+for (const marked of [false, true]) for (const restricted of [false, true]) test(`Vercel ${marked ? "marked" : "data-only"} catalog preserves ${restricted ? "restricted" : "unrestricted"} native and manifest discovery`, async t => {
+  const f = await fixture(t, restricted ? [`${id}/${model}`] : null);
   const visible = { id: model, object: "model", pricing: { input: "0.00001" }, reasoning_options: { type: "budget", min: 1024 } };
+  const hidden = { id: "other/hidden", object: "model" };
+  const envelope = data => marked ? { object: "list", data } : { data };
   f.reply = request => { assert.equal(request.url, "https://ai-gateway.vercel.sh/v1/models"); assert.equal(request.headers.get("authorization"), "Bearer synthetic-gateway-key");
-    return Response.json({ object: "list", data: [visible, { id: "other/hidden", object: "model" }] }); };
-  const r = await f.call(`/v1/native/${id}/models`); assert.equal(r.status, 200, await r.clone().text());
-  assert.deepEqual(await r.json(), { object: "list", data: [visible] }); await f.drain();
+    assert.equal(request.method, "GET"); assert.equal(request.headers.get("x-api-key"), null);
+    return Response.json(envelope([visible, hidden])); };
+  for (const manifest of [false, true]) {
+    const r = await f.call(manifest ? `/v1/proxy/${id}/models_list` : `/v1/native/${id}/models`, manifest ? {} : undefined);
+    assert.equal(r.status, 200, await r.clone().text());
+    assert.deepEqual(await r.json(), envelope(restricted ? [visible] : [visible, hidden]));
+    assert.match(r.headers.get("cache-control"), /private, no-store/);
+  }
+  await f.drain(); assert.equal(f.sent.length, 2);
   for (const reservation of f.env.BUDGET_LEDGER.get("fixture:paid").reservations()) assert.equal(reservation.reserved_micros, 0);
-  const [event] = f.events.filter(e => e.type === "clawrouter.usage.v1"); assert.equal(event.actual_cost_micros, 0); assert.equal(provider.models[0].pricing, null);
+  const events = f.events.filter(e => e.type === "clawrouter.usage.v1"); assert.equal(events.length, 2);
+  for (const event of events) { assert.equal(event.actual_cost_micros, 0); assert.equal(event.status, "success"); }
+  assert.equal(provider.models[0].pricing, null);
+});
+
+for (const restricted of [false, true]) test(`Vercel ${restricted ? "restricted" : "unrestricted"} catalog still rejects malformed markers and rows`, async t => {
+  const f = await fixture(t, restricted ? [`${id}/${model}`] : null);
+  for (const body of [{ object: "wrong", data: [] }, { object: null, data: [] }, { data: {} }, { data: [{}] }, { data: [{ id: "" }] }]) {
+    f.reply = () => Response.json(body);
+    const r = await f.call(`/v1/native/${id}/models`);
+    assert.equal(r.status, 502, await r.clone().text());
+    assert.equal((await r.json()).error.code, "invalid_model_discovery_response");
+  }
+  await f.drain(); assert.equal(f.sent.length, 5);
+  for (const event of f.events.filter(e => e.type === "clawrouter.usage.v1")) assert.equal(event.actual_cost_micros, 0);
+});
+
+test("Vercel empty data-only catalog does not revive its configured model", async t => {
+  const f = await fixture(t);
+  f.reply = () => Response.json({ data: [] });
+  const r = await f.call(`/v1/native/${id}/models`);
+  assert.equal(r.status, 200, await r.clone().text());
+  assert.deepEqual(await r.json(), { data: [] });
+  await f.drain(); assert.equal(f.sent.length, 1);
 });
 
 test("Vercel catalog offers the SDK Messages path under the original selected policy", async t => {

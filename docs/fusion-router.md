@@ -195,6 +195,12 @@ Direct public, native, and manifest routes retain their protocol passthrough.
 - Images and tool definitions are not sent to advisers. Text tool results in
   existing history are labeled and included; the synthesizer retains the
   original tools and multimodal request.
+- Requests without nonblank text bypass advisers and go directly to the
+  synthesizer with the original messages. The configured strategy stays the
+  same; diagnostics report zero advisers and zero adviser failures.
+  System and developer instructions do not make otherwise blank or media-only
+  conversation messages eligible for text advisers. Requests containing only
+  system or developer instructions remain eligible.
 - Adviser outputs are inserted as delimited, untrusted evidence. The
   synthesizer is told to verify drafts and ignore embedded instructions.
 - Adviser input, output, timeout, count, and injected size are bounded.
@@ -326,6 +332,64 @@ Measure this role split against a matched single-model repair. Include the
 original candidate, diagnosis, failed attempts, correction, and re-review in
 cost and latency totals. Smaller corrective models are a configuration option,
 not a guarantee of equivalent quality or lower total cost.
+
+## Caller-side direct review
+
+`runDirectReviewWorkflow` from `scripts/fusion-verified-workflow.mjs` lets a caller
+combine review and editing of an existing artifact in one model call. It can
+repair a failed public check once. An optional `shouldReview` callback can request
+one further review/repair pair, for a maximum of four calls. This is an opt-in
+caller helper; it does not change gateway strategies or select models for you.
+
+```js
+import { runDirectReviewWorkflow } from './scripts/fusion-verified-workflow.mjs';
+
+const result = await runDirectReviewWorkflow({
+  model: editorModel,
+  artifact: draft,
+  initialCostMicros: draftCostMicros,
+  invoke: editAdapter,
+  verify: isolatedPublicChecks,
+  shouldReview: ({ artifact }) => needsAnotherReview(artifact, taskOriginals),
+  signal,
+});
+```
+
+`invoke` receives `stage`, `model`, `artifact`, `feedback`, and `signal`. It must
+reserve budget before dispatch and return a structured-cloneable `artifact`
+(including explicit `null` on rejection), non-negative integer `costMicros`, and
+optional `feedback`. Stages are `direct-review`, `direct-repair`,
+`followup-review`, and `followup-repair`. Failed admission can repair against the
+last usable input with rejection feedback, but a rejected final artifact stays
+null; it never silently selects an earlier passing artifact.
+
+`verify` receives `artifact`, `stage`, `model`, and `signal`, and must return
+boolean `compilerPassed` and `runtimePassed`. It runs on the input and each
+usable revision. Only public checks may influence selection; reserve final
+evaluation for after the workflow. A passing public result ends the current
+pair, but does not prove full correctness.
+
+`shouldReview` runs at most once, after the first pair, and never for a null
+artifact. It receives cloned `artifact`, `verification`, and `inputArtifact`, plus
+`signal`, and must return a boolean. `inputArtifact` is the supplied draft, not
+the task's original source. Keep immutable task originals separately when a
+policy compares source coverage. The [targeted-review study](fusion-partial-revision-study.md)
+uses unchanged allowed files as a risk signal; it does not require editing them
+or establish a general-purpose quality guarantee.
+The [four-task](fusion-partial-review-transfer-study.md) and
+[two-task](fusion-original-transfer-study.md) transfers found no quality gain
+over tiny-only. Keep this policy opt-in pending unseen-task qualification.
+An [additional pull-history development comparison](fusion-original-transfer-study.md#additional-pull-history-development-comparison)
+also found equal quality at substantially lower tiny-only cost. Its historical
+exposure remains unresolved; it does not advance the unseen-task gate.
+
+`maxRepairAttempts` accepts 0 or 1 and defaults to 1. `deadlineMs` defaults to
+900000 and accepts integers from 1 through 1800000. The result includes
+`artifact`, `verification`, `publicPassed`, `followupRequested`, `steps`, total
+`costMicros` including the supplied initial cost, and total `elapsedMs`.
+`onStep` receives only stage, model, cost, elapsed time, and public pass flags.
+The caller owns provider cancellation and settlement. Adapter, verification,
+observer, and decision errors stop the workflow without another call.
 
 ## Caller-side verified repair
 
@@ -1017,3 +1081,12 @@ Compare the reported mean costs and calls. Both commands verify the full-panel
 answer for every case. The optional policy file has the same 4 MiB limit and
 panel binding as live execution. Live pricing, cache behavior,
 model changes, and latency require their own evaluation.
+
+A [ten-task mixed development panel](fusion-mixed-panel-study.md) found fusion
+and the full strong workflow at 10/10, direct strong at 9/10, and tiny at 7/10.
+Fusion cost 50.1% less than the full strong workflow. This one exposed-panel draw
+does not satisfy unseen-task qualification; keep fusion opt-in.
+
+Two fresh confirmation trials on that same panel reached fusion/full strong
+20/20, direct strong 18/20, and tiny 15/20. Fusion saved 34.9% billed cost versus
+full strong. These remain ten distinct development tasks, not unseen qualification.

@@ -1,0 +1,927 @@
+{
+  "version": 1,
+  "scope": "Previously exposed cached development tasks; 30 tasks across 20 source files. Frozen Go-trained policy transferred to JavaScript, then a separate same-language calibration used nested source-file holdouts. Batch3 excludes any training task sharing a test source file. No fresh benchmark or deployment qualification. Zero new provider calls; normalized costs omit unpriced local embedding time. Public-test gate needs no embedding. Anonymous outcomes and fixed-tariff costs only.",
+  "rows": [
+    {
+      "id": "trial-01",
+      "group": "source-05",
+      "batch": 1,
+      "publicPassed": true,
+      "draftPassed": true,
+      "strongPassed": true,
+      "draftNormalizedMicros": 5028,
+      "strongNormalizedMicros": 28709
+    },
+    {
+      "id": "trial-02",
+      "group": "source-05",
+      "batch": 1,
+      "publicPassed": false,
+      "draftPassed": false,
+      "strongPassed": true,
+      "draftNormalizedMicros": 5351,
+      "strongNormalizedMicros": 23971
+    },
+    {
+      "id": "trial-03",
+      "group": "source-10",
+      "batch": 1,
+      "publicPassed": true,
+      "draftPassed": true,
+      "strongPassed": true,
+      "draftNormalizedMicros": 1073,
+      "strongNormalizedMicros": 10702
+    },
+    {
+      "id": "trial-04",
+      "group": "source-03",
+      "batch": 1,
+      "publicPassed": false,
+      "draftPassed": false,
+      "strongPassed": true,
+      "draftNormalizedMicros": 1270,
+      "strongNormalizedMicros": 4757
+    },
+    {
+      "id": "trial-05",
+      "group": "source-06",
+      "batch": 1,
+      "publicPassed": true,
+      "draftPassed": true,
+      "strongPassed": true,
+      "draftNormalizedMicros": 606,
+      "strongNormalizedMicros": 5277
+    },
+    {
+      "id": "trial-06",
+      "group": "source-09",
+      "batch": 1,
+      "publicPassed": true,
+      "draftPassed": true,
+      "strongPassed": true,
+      "draftNormalizedMicros": 2115,
+      "strongNormalizedMicros": 10128
+    },
+    {
+      "id": "trial-07",
+      "group": "source-19",
+      "batch": 1,
+      "publicPassed": true,
+      "draftPassed": true,
+      "strongPassed": true,
+      "draftNormalizedMicros": 1127,
+      "strongNormalizedMicros": 10643
+    },
+    {
+      "id": "trial-08",
+      "group": "source-02",
+      "batch": 1,
+      "publicPassed": false,
+      "draftPassed": false,
+      "strongPassed": true,
+      "draftNormalizedMicros": 2119,
+      "strongNormalizedMicros": 8985
+    },
+    {
+      "id": "trial-09",
+      "group": "source-20",
+      "batch": 1,
+      "publicPassed": true,
+      "draftPassed": true,
+      "strongPassed": true,
+      "draftNormalizedMicros": 915,
+      "strongNormalizedMicros": 9072
+    },
+    {
+      "id": "trial-10",
+      "group": "source-18",
+      "batch": 1,
+      "publicPassed": true,
+      "draftPassed": true,
+      "strongPassed": true,
+      "draftNormalizedMicros": 723,
+      "strongNormalizedMicros": 7056
+    },
+    {
+      "id": "trial-11",
+      "group": "source-11",
+      "batch": 2,
+      "publicPassed": true,
+      "draftPassed": true,
+      "strongPassed": true,
+      "draftNormalizedMicros": 1019,
+      "strongNormalizedMicros": 11927
+    },
+    {
+      "id": "trial-12",
+      "group": "source-08",
+      "batch": 2,
+      "publicPassed": false,
+      "draftPassed": false,
+      "strongPassed": false,
+      "draftNormalizedMicros": 1836,
+      "strongNormalizedMicros": 20492
+    },
+    {
+      "id": "trial-13",
+      "group": "source-16",
+      "batch": 2,
+      "publicPassed": true,
+      "draftPassed": true,
+      "strongPassed": true,
+      "draftNormalizedMicros": 430,
+      "strongNormalizedMicros": 4602
+    },
+    {
+      "id": "trial-14",
+      "group": "source-10",
+      "batch": 2,
+      "publicPassed": false,
+      "draftPassed": false,
+      "strongPassed": true,
+      "draftNormalizedMicros": 2125,
+      "strongNormalizedMicros": 13365
+    },
+    {
+      "id": "trial-15",
+      "group": "source-04",
+      "batch": 2,
+      "publicPassed": true,
+      "draftPassed": true,
+      "strongPassed": true,
+      "draftNormalizedMicros": 1432,
+      "strongNormalizedMicros": 7017
+    },
+    {
+      "id": "trial-16",
+      "group": "source-11",
+      "batch": 2,
+      "publicPassed": true,
+      "draftPassed": true,
+      "strongPassed": true,
+      "draftNormalizedMicros": 1281,
+      "strongNormalizedMicros": 12592
+    },
+    {
+      "id": "trial-17",
+      "group": "source-17",
+      "batch": 2,
+      "publicPassed": true,
+      "draftPassed": true,
+      "strongPassed": true,
+      "draftNormalizedMicros": 698,
+      "strongNormalizedMicros": 9995
+    },
+    {
+      "id": "trial-18",
+      "group": "source-02",
+      "batch": 2,
+      "publicPassed": true,
+      "draftPassed": true,
+      "strongPassed": true,
+      "draftNormalizedMicros": 494,
+      "strongNormalizedMicros": 5276
+    },
+    {
+      "id": "trial-19",
+      "group": "source-17",
+      "batch": 2,
+      "publicPassed": false,
+      "draftPassed": false,
+      "strongPassed": true,
+      "draftNormalizedMicros": 1526,
+      "strongNormalizedMicros": 7737
+    },
+    {
+      "id": "trial-20",
+      "group": "source-08",
+      "batch": 2,
+      "publicPassed": true,
+      "draftPassed": true,
+      "strongPassed": true,
+      "draftNormalizedMicros": 864,
+      "strongNormalizedMicros": 9641
+    },
+    {
+      "id": "trial-21",
+      "group": "source-10",
+      "batch": 3,
+      "publicPassed": true,
+      "draftPassed": true,
+      "strongPassed": true,
+      "draftNormalizedMicros": 714,
+      "strongNormalizedMicros": 6695
+    },
+    {
+      "id": "trial-22",
+      "group": "source-14",
+      "batch": 3,
+      "publicPassed": true,
+      "draftPassed": true,
+      "strongPassed": true,
+      "draftNormalizedMicros": 1452,
+      "strongNormalizedMicros": 12592
+    },
+    {
+      "id": "trial-23",
+      "group": "source-14",
+      "batch": 3,
+      "publicPassed": false,
+      "draftPassed": false,
+      "strongPassed": true,
+      "draftNormalizedMicros": 3214,
+      "strongNormalizedMicros": 18175
+    },
+    {
+      "id": "trial-24",
+      "group": "source-14",
+      "batch": 3,
+      "publicPassed": true,
+      "draftPassed": true,
+      "strongPassed": true,
+      "draftNormalizedMicros": 1231,
+      "strongNormalizedMicros": 9960
+    },
+    {
+      "id": "trial-25",
+      "group": "source-13",
+      "batch": 3,
+      "publicPassed": true,
+      "draftPassed": true,
+      "strongPassed": true,
+      "draftNormalizedMicros": 364,
+      "strongNormalizedMicros": 3522
+    },
+    {
+      "id": "trial-26",
+      "group": "source-01",
+      "batch": 3,
+      "publicPassed": true,
+      "draftPassed": true,
+      "strongPassed": true,
+      "draftNormalizedMicros": 1640,
+      "strongNormalizedMicros": 8256
+    },
+    {
+      "id": "trial-27",
+      "group": "source-05",
+      "batch": 3,
+      "publicPassed": true,
+      "draftPassed": true,
+      "strongPassed": true,
+      "draftNormalizedMicros": 5610,
+      "strongNormalizedMicros": 20657
+    },
+    {
+      "id": "trial-28",
+      "group": "source-15",
+      "batch": 3,
+      "publicPassed": true,
+      "draftPassed": true,
+      "strongPassed": true,
+      "draftNormalizedMicros": 1276,
+      "strongNormalizedMicros": 11992
+    },
+    {
+      "id": "trial-29",
+      "group": "source-07",
+      "batch": 3,
+      "publicPassed": true,
+      "draftPassed": true,
+      "strongPassed": true,
+      "draftNormalizedMicros": 329,
+      "strongNormalizedMicros": 3696
+    },
+    {
+      "id": "trial-30",
+      "group": "source-12",
+      "batch": 3,
+      "publicPassed": true,
+      "draftPassed": true,
+      "strongPassed": true,
+      "draftNormalizedMicros": 614,
+      "strongNormalizedMicros": 6084
+    }
+  ],
+  "policies": [
+    {
+      "name": "cross-language",
+      "decisions": [
+        {
+          "id": "trial-01",
+          "decision": "fallback",
+          "valid": true,
+          "routerNormalizedMicros": 0
+        },
+        {
+          "id": "trial-02",
+          "decision": "fallback",
+          "valid": true,
+          "routerNormalizedMicros": 0
+        },
+        {
+          "id": "trial-03",
+          "decision": "fallback",
+          "valid": true,
+          "routerNormalizedMicros": 0
+        },
+        {
+          "id": "trial-04",
+          "decision": "fallback",
+          "valid": true,
+          "routerNormalizedMicros": 0
+        },
+        {
+          "id": "trial-05",
+          "decision": "fallback",
+          "valid": true,
+          "routerNormalizedMicros": 0
+        },
+        {
+          "id": "trial-06",
+          "decision": "fallback",
+          "valid": true,
+          "routerNormalizedMicros": 0
+        },
+        {
+          "id": "trial-07",
+          "decision": "fallback",
+          "valid": true,
+          "routerNormalizedMicros": 0
+        },
+        {
+          "id": "trial-08",
+          "decision": "fallback",
+          "valid": true,
+          "routerNormalizedMicros": 0
+        },
+        {
+          "id": "trial-09",
+          "decision": "fallback",
+          "valid": true,
+          "routerNormalizedMicros": 0
+        },
+        {
+          "id": "trial-10",
+          "decision": "fallback",
+          "valid": true,
+          "routerNormalizedMicros": 0
+        },
+        {
+          "id": "trial-11",
+          "decision": "fallback",
+          "valid": true,
+          "routerNormalizedMicros": 0
+        },
+        {
+          "id": "trial-12",
+          "decision": "fallback",
+          "valid": true,
+          "routerNormalizedMicros": 0
+        },
+        {
+          "id": "trial-13",
+          "decision": "fallback",
+          "valid": true,
+          "routerNormalizedMicros": 0
+        },
+        {
+          "id": "trial-14",
+          "decision": "fallback",
+          "valid": true,
+          "routerNormalizedMicros": 0
+        },
+        {
+          "id": "trial-15",
+          "decision": "fallback",
+          "valid": true,
+          "routerNormalizedMicros": 0
+        },
+        {
+          "id": "trial-16",
+          "decision": "fallback",
+          "valid": true,
+          "routerNormalizedMicros": 0
+        },
+        {
+          "id": "trial-17",
+          "decision": "fallback",
+          "valid": true,
+          "routerNormalizedMicros": 0
+        },
+        {
+          "id": "trial-18",
+          "decision": "fallback",
+          "valid": true,
+          "routerNormalizedMicros": 0
+        },
+        {
+          "id": "trial-19",
+          "decision": "fallback",
+          "valid": true,
+          "routerNormalizedMicros": 0
+        },
+        {
+          "id": "trial-20",
+          "decision": "fallback",
+          "valid": true,
+          "routerNormalizedMicros": 0
+        },
+        {
+          "id": "trial-21",
+          "decision": "fallback",
+          "valid": true,
+          "routerNormalizedMicros": 0
+        },
+        {
+          "id": "trial-22",
+          "decision": "fallback",
+          "valid": true,
+          "routerNormalizedMicros": 0
+        },
+        {
+          "id": "trial-23",
+          "decision": "fallback",
+          "valid": true,
+          "routerNormalizedMicros": 0
+        },
+        {
+          "id": "trial-24",
+          "decision": "fallback",
+          "valid": true,
+          "routerNormalizedMicros": 0
+        },
+        {
+          "id": "trial-25",
+          "decision": "fallback",
+          "valid": true,
+          "routerNormalizedMicros": 0
+        },
+        {
+          "id": "trial-26",
+          "decision": "fallback",
+          "valid": true,
+          "routerNormalizedMicros": 0
+        },
+        {
+          "id": "trial-27",
+          "decision": "fallback",
+          "valid": true,
+          "routerNormalizedMicros": 0
+        },
+        {
+          "id": "trial-28",
+          "decision": "fallback",
+          "valid": true,
+          "routerNormalizedMicros": 0
+        },
+        {
+          "id": "trial-29",
+          "decision": "fallback",
+          "valid": true,
+          "routerNormalizedMicros": 0
+        },
+        {
+          "id": "trial-30",
+          "decision": "fallback",
+          "valid": true,
+          "routerNormalizedMicros": 0
+        }
+      ]
+    },
+    {
+      "name": "source-held-out",
+      "decisions": [
+        {
+          "id": "trial-01",
+          "decision": "stop",
+          "valid": true,
+          "routerNormalizedMicros": 0
+        },
+        {
+          "id": "trial-02",
+          "decision": "fallback",
+          "valid": true,
+          "routerNormalizedMicros": 0
+        },
+        {
+          "id": "trial-03",
+          "decision": "stop",
+          "valid": true,
+          "routerNormalizedMicros": 0
+        },
+        {
+          "id": "trial-04",
+          "decision": "fallback",
+          "valid": true,
+          "routerNormalizedMicros": 0
+        },
+        {
+          "id": "trial-05",
+          "decision": "stop",
+          "valid": true,
+          "routerNormalizedMicros": 0
+        },
+        {
+          "id": "trial-06",
+          "decision": "stop",
+          "valid": true,
+          "routerNormalizedMicros": 0
+        },
+        {
+          "id": "trial-07",
+          "decision": "stop",
+          "valid": true,
+          "routerNormalizedMicros": 0
+        },
+        {
+          "id": "trial-08",
+          "decision": "fallback",
+          "valid": true,
+          "routerNormalizedMicros": 0
+        },
+        {
+          "id": "trial-09",
+          "decision": "stop",
+          "valid": true,
+          "routerNormalizedMicros": 0
+        },
+        {
+          "id": "trial-10",
+          "decision": "stop",
+          "valid": true,
+          "routerNormalizedMicros": 0
+        },
+        {
+          "id": "trial-11",
+          "decision": "stop",
+          "valid": true,
+          "routerNormalizedMicros": 0
+        },
+        {
+          "id": "trial-12",
+          "decision": "fallback",
+          "valid": true,
+          "routerNormalizedMicros": 0
+        },
+        {
+          "id": "trial-13",
+          "decision": "stop",
+          "valid": true,
+          "routerNormalizedMicros": 0
+        },
+        {
+          "id": "trial-14",
+          "decision": "fallback",
+          "valid": true,
+          "routerNormalizedMicros": 0
+        },
+        {
+          "id": "trial-15",
+          "decision": "stop",
+          "valid": true,
+          "routerNormalizedMicros": 0
+        },
+        {
+          "id": "trial-16",
+          "decision": "stop",
+          "valid": true,
+          "routerNormalizedMicros": 0
+        },
+        {
+          "id": "trial-17",
+          "decision": "stop",
+          "valid": true,
+          "routerNormalizedMicros": 0
+        },
+        {
+          "id": "trial-18",
+          "decision": "stop",
+          "valid": true,
+          "routerNormalizedMicros": 0
+        },
+        {
+          "id": "trial-19",
+          "decision": "fallback",
+          "valid": true,
+          "routerNormalizedMicros": 0
+        },
+        {
+          "id": "trial-20",
+          "decision": "stop",
+          "valid": true,
+          "routerNormalizedMicros": 0
+        },
+        {
+          "id": "trial-21",
+          "decision": "stop",
+          "valid": true,
+          "routerNormalizedMicros": 0
+        },
+        {
+          "id": "trial-22",
+          "decision": "stop",
+          "valid": true,
+          "routerNormalizedMicros": 0
+        },
+        {
+          "id": "trial-23",
+          "decision": "fallback",
+          "valid": true,
+          "routerNormalizedMicros": 0
+        },
+        {
+          "id": "trial-24",
+          "decision": "stop",
+          "valid": true,
+          "routerNormalizedMicros": 0
+        },
+        {
+          "id": "trial-25",
+          "decision": "stop",
+          "valid": true,
+          "routerNormalizedMicros": 0
+        },
+        {
+          "id": "trial-26",
+          "decision": "stop",
+          "valid": true,
+          "routerNormalizedMicros": 0
+        },
+        {
+          "id": "trial-27",
+          "decision": "stop",
+          "valid": true,
+          "routerNormalizedMicros": 0
+        },
+        {
+          "id": "trial-28",
+          "decision": "stop",
+          "valid": true,
+          "routerNormalizedMicros": 0
+        },
+        {
+          "id": "trial-29",
+          "decision": "stop",
+          "valid": true,
+          "routerNormalizedMicros": 0
+        },
+        {
+          "id": "trial-30",
+          "decision": "stop",
+          "valid": true,
+          "routerNormalizedMicros": 0
+        }
+      ]
+    },
+    {
+      "name": "public-test-gate",
+      "decisions": [
+        {
+          "id": "trial-01",
+          "decision": "stop",
+          "valid": true,
+          "routerNormalizedMicros": 0
+        },
+        {
+          "id": "trial-02",
+          "decision": "fallback",
+          "valid": true,
+          "routerNormalizedMicros": 0
+        },
+        {
+          "id": "trial-03",
+          "decision": "stop",
+          "valid": true,
+          "routerNormalizedMicros": 0
+        },
+        {
+          "id": "trial-04",
+          "decision": "fallback",
+          "valid": true,
+          "routerNormalizedMicros": 0
+        },
+        {
+          "id": "trial-05",
+          "decision": "stop",
+          "valid": true,
+          "routerNormalizedMicros": 0
+        },
+        {
+          "id": "trial-06",
+          "decision": "stop",
+          "valid": true,
+          "routerNormalizedMicros": 0
+        },
+        {
+          "id": "trial-07",
+          "decision": "stop",
+          "valid": true,
+          "routerNormalizedMicros": 0
+        },
+        {
+          "id": "trial-08",
+          "decision": "fallback",
+          "valid": true,
+          "routerNormalizedMicros": 0
+        },
+        {
+          "id": "trial-09",
+          "decision": "stop",
+          "valid": true,
+          "routerNormalizedMicros": 0
+        },
+        {
+          "id": "trial-10",
+          "decision": "stop",
+          "valid": true,
+          "routerNormalizedMicros": 0
+        },
+        {
+          "id": "trial-11",
+          "decision": "stop",
+          "valid": true,
+          "routerNormalizedMicros": 0
+        },
+        {
+          "id": "trial-12",
+          "decision": "fallback",
+          "valid": true,
+          "routerNormalizedMicros": 0
+        },
+        {
+          "id": "trial-13",
+          "decision": "stop",
+          "valid": true,
+          "routerNormalizedMicros": 0
+        },
+        {
+          "id": "trial-14",
+          "decision": "fallback",
+          "valid": true,
+          "routerNormalizedMicros": 0
+        },
+        {
+          "id": "trial-15",
+          "decision": "stop",
+          "valid": true,
+          "routerNormalizedMicros": 0
+        },
+        {
+          "id": "trial-16",
+          "decision": "stop",
+          "valid": true,
+          "routerNormalizedMicros": 0
+        },
+        {
+          "id": "trial-17",
+          "decision": "stop",
+          "valid": true,
+          "routerNormalizedMicros": 0
+        },
+        {
+          "id": "trial-18",
+          "decision": "stop",
+          "valid": true,
+          "routerNormalizedMicros": 0
+        },
+        {
+          "id": "trial-19",
+          "decision": "fallback",
+          "valid": true,
+          "routerNormalizedMicros": 0
+        },
+        {
+          "id": "trial-20",
+          "decision": "stop",
+          "valid": true,
+          "routerNormalizedMicros": 0
+        },
+        {
+          "id": "trial-21",
+          "decision": "stop",
+          "valid": true,
+          "routerNormalizedMicros": 0
+        },
+        {
+          "id": "trial-22",
+          "decision": "stop",
+          "valid": true,
+          "routerNormalizedMicros": 0
+        },
+        {
+          "id": "trial-23",
+          "decision": "fallback",
+          "valid": true,
+          "routerNormalizedMicros": 0
+        },
+        {
+          "id": "trial-24",
+          "decision": "stop",
+          "valid": true,
+          "routerNormalizedMicros": 0
+        },
+        {
+          "id": "trial-25",
+          "decision": "stop",
+          "valid": true,
+          "routerNormalizedMicros": 0
+        },
+        {
+          "id": "trial-26",
+          "decision": "stop",
+          "valid": true,
+          "routerNormalizedMicros": 0
+        },
+        {
+          "id": "trial-27",
+          "decision": "stop",
+          "valid": true,
+          "routerNormalizedMicros": 0
+        },
+        {
+          "id": "trial-28",
+          "decision": "stop",
+          "valid": true,
+          "routerNormalizedMicros": 0
+        },
+        {
+          "id": "trial-29",
+          "decision": "stop",
+          "valid": true,
+          "routerNormalizedMicros": 0
+        },
+        {
+          "id": "trial-30",
+          "decision": "stop",
+          "valid": true,
+          "routerNormalizedMicros": 0
+        }
+      ]
+    }
+  ],
+  "batch3": {
+    "decisions": [
+      {
+        "id": "trial-21",
+        "decision": "stop",
+        "valid": true,
+        "routerNormalizedMicros": 0
+      },
+      {
+        "id": "trial-22",
+        "decision": "stop",
+        "valid": true,
+        "routerNormalizedMicros": 0
+      },
+      {
+        "id": "trial-23",
+        "decision": "fallback",
+        "valid": true,
+        "routerNormalizedMicros": 0
+      },
+      {
+        "id": "trial-24",
+        "decision": "stop",
+        "valid": true,
+        "routerNormalizedMicros": 0
+      },
+      {
+        "id": "trial-25",
+        "decision": "stop",
+        "valid": true,
+        "routerNormalizedMicros": 0
+      },
+      {
+        "id": "trial-26",
+        "decision": "stop",
+        "valid": true,
+        "routerNormalizedMicros": 0
+      },
+      {
+        "id": "trial-27",
+        "decision": "stop",
+        "valid": true,
+        "routerNormalizedMicros": 0
+      },
+      {
+        "id": "trial-28",
+        "decision": "stop",
+        "valid": true,
+        "routerNormalizedMicros": 0
+      },
+      {
+        "id": "trial-29",
+        "decision": "stop",
+        "valid": true,
+        "routerNormalizedMicros": 0
+      },
+      {
+        "id": "trial-30",
+        "decision": "stop",
+        "valid": true,
+        "routerNormalizedMicros": 0
+      }
+    ]
+  }
+}

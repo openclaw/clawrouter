@@ -87,6 +87,56 @@ test('repair stops after one public failure and advisory failures do not trigger
   assert.equal(g.requests.length, 2);
 });
 
+test('explicit admission repair retries a rejected batch against its preceding artifact once', async () => {
+  const f = fixture(), invoke = f.invoke;
+  const rejection = { kind: 'artifact-validation', feedback: 'ambiguous source anchor' };
+  f.invoke = async request => request.stage === 'worker-repair'
+    ? (f.requests.push(request), { artifact: null, rejection, costMicros: 2 }) : invoke(request);
+  const result = await runMentoredWorkflow({ ...f, repairRejectedArtifact: true });
+  assert.deepEqual(f.requests.map(r => r.stage), ['mentor-review', 'worker-revision', 'worker-repair', 'worker-admission-repair']);
+  assert.deepEqual(f.requests[3].artifact, { code: 'worker-revision' });
+  assert.deepEqual(f.requests[3].feedback, { runtimePassed: false, compilerPassed: false,
+    feedback: { rejected: 'artifact-validation', diagnostics: rejection.feedback, previousVerification: bad } });
+  assert.deepEqual(f.requests[3].findings, f.requests[1].findings);
+  assert.equal(result.artifact.code, 'worker-admission-repair');
+  assert.equal(result.publicPassed, true);
+  assert.equal(result.costMicros, 20);
+  assert.equal(result.steps.length, 4);
+  assert.ok(result.steps.every(step => !('feedback' in step) && !('artifact' in step) && !('rejection' in step)));
+});
+
+test('admission repair is opt-in and does not retry other failures or restore a rejected result', async () => {
+  for (const [enabled, rejection, expected] of [[false, { kind: 'artifact-validation', feedback: 'bad edit' }, 2],
+    [true, undefined, 2], [true, { kind: 'provider-error', feedback: 'unavailable' }, 2],
+    [true, { kind: 'artifact-validation', feedback: 'bad edit' }, 3]]) {
+    const f = fixture(), invoke = f.invoke;
+    f.invoke = async request => request.stage === 'mentor-review' ? invoke(request)
+      : (f.requests.push(request), { artifact: null, rejection, costMicros: 3 });
+    const result = await runMentoredWorkflow({ ...f, repairRejectedArtifact: enabled });
+    assert.equal(f.requests.length, expected);
+    assert.equal(result.artifact, null);
+    assert.equal(result.publicPassed, false);
+    assert.equal(result.costMicros, 12 + 3 * (expected - 1));
+  }
+});
+
+test('admission repair errors stop and malformed rejection receipts cannot request another call', async () => {
+  for (const failure of ['provider', 'missing-feedback']) {
+    const f = fixture(), invoke = f.invoke;
+    f.invoke = async request => {
+      if (request.stage === 'mentor-review') return invoke(request);
+      f.requests.push(request);
+      if (request.stage === 'worker-admission-repair') throw Error('provider stopped');
+      return { artifact: null, costMicros: 3,
+        rejection: failure === 'missing-feedback' ? { kind: 'artifact-validation' }
+          : { kind: 'artifact-validation', feedback: 'bad edit' } };
+    };
+    await assert.rejects(runMentoredWorkflow({ ...f, repairRejectedArtifact: true }),
+      failure === 'provider' ? /provider stopped/ : /invalid_generation_receipt/);
+    assert.equal(f.requests.length, failure === 'provider' ? 3 : 2);
+  }
+});
+
 test('callbacks cannot mutate caller inputs, retained artifacts, findings or receipts', async () => {
   const f = fixture(), original = structuredClone(f.artifact), invoke = f.invoke;
   const review = { findings: [{ reason: 'original' }], costMicros: 7 };
@@ -109,7 +159,8 @@ test('callbacks cannot mutate caller inputs, retained artifacts, findings or rec
 test('invalid options fail before callbacks', async () => {
   for (const options of [{ artifact: undefined }, { models: { mentor: '', worker: 'tiny' } },
     { initialCostMicros: -1 }, { initialCostMicros: 1.5 }, { maxRepairAttempts: 2 },
-    { maxRepairAttempts: null }, { deadlineMs: 0 }, { deadlineMs: 1800001 }, { invoke: null }, { verify: null }]) {
+    { maxRepairAttempts: null }, { repairRejectedArtifact: null }, { repairRejectedArtifact: 1 },
+    { deadlineMs: 0 }, { deadlineMs: 1800001 }, { invoke: null }, { verify: null }]) {
     const f = fixture();
     await assert.rejects(runMentoredWorkflow({ ...f, ...options }), /invalid_mentored_workflow/);
     assert.equal(f.requests.length, 0);

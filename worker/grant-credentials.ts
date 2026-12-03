@@ -304,7 +304,7 @@ export class GrantCredentialObject implements DurableObject {
             throw new HttpError(409, "response_owner_unavailable", "the original response credential is unavailable or changed");
           }
           const outbound = await preparation.wait(prepareResponseControl(this.env, input, materializedGrant(metadataGrant(record), record)));
-          await preparation.wait(authorizeResponseControl(this.env, input.authorization, input.owner, preparation.signal, responseControlRetentionProtocol(input), undefined, undefined, undefined, input.protocol === "minimax.video"));
+          await preparation.wait(authorizeResponseControl(this.env, input.authorization, input.owner, preparation.signal, responseControlRetentionProtocol(input), undefined, undefined, undefined, input.protocol === "minimax.video", undefined, input.protocol === "minimax.h3_video"));
           preparation.signal.throwIfAborted();
           assertControlDeadline(input);
           assertControlCallerLive(input.authorization);
