@@ -251,6 +251,8 @@
 
 - Explain static provider product and transport incompatibility with typed diagnostic codes. Preserve boolean compatibility decisions and keep credential, policy, quota, and budget admission with the host.
 
+- Add `minimax/MiniMax-M4` to the existing MiniMax OpenAI-compatible Chat endpoint as an unpriced passthrough row. No vendor page qualifies M4 context, modalities, request parameters or pricing as of 2026-12-03, so the row declares no native capabilities, request parameters, availability or price card; see `docs/minimax-m4-model-facts.md`.
+
 ## 0.6.0 - 2026-11-26
 
 **Highlights:** Expand provider and model support, strengthen routing and usage accounting, improve native session continuity, and add bounded caller-side Fusion workflows with explicit qualification evidence.

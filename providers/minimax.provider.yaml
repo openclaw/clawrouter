@@ -165,6 +165,14 @@ models:
         # default output limit. Explicit max_completion_tokens includes thinking.
         defaultMaxOutputTokens: 1000000
         # M3.1-Flash does not support service_tier; do not inherit M3's tiers.
+    - id: minimax/MiniMax-M4
+      displayName: "MiniMax M4"
+      upstream: MiniMax-M4
+      capabilities: [llm.chat]
+      # Bare unpriced row on purpose: as of 2026-12-03 no platform.minimax.io
+      # page names MiniMax-M4, so no context window, input modality, request
+      # parameter, availability or price fact is qualified. See
+      # docs/minimax-m4-model-facts.md before extending this row.
     - id: minimax/MiniMax-H3-Image
       displayName: "MiniMax H3 Image"
       upstream: MiniMax-H3-Image
