@@ -1,4 +1,4 @@
-import { mediaObject } from "./media-wire.ts";
+import { mediaHttpsUrl, mediaObject } from "./media-wire.ts";
 
 export const kieHailuoModels = [
   "hailuo/02-text-to-video-standard", "hailuo/02-image-to-video-standard",
@@ -27,12 +27,7 @@ export function prepareKieHailuoWire(value: unknown): {
     if (newer && input.resolution === "1080P" && input.duration !== "6") fail("duration_resolution");
   }
   if (image) {
-    const value = input.image_url;
-    if (typeof value !== "string" || !value || value.length > 2048 || /[\s\\]/.test(value)) fail("image_url");
-    let url: URL; try { url = new URL(value); } catch { fail("image_url"); }
-    if (url.protocol !== "https:" || url.username || url.password || url.hash || url.port && url.port !== "443"
-      || !/^[a-z0-9-]+(?:\.[a-z0-9-]+)+$/.test(url.hostname) || /^[\d.]+$/.test(url.hostname)
-      || /(?:^|\.)(?:localhost|local|internal|test|invalid)$/.test(url.hostname)) fail("image_url");
+    if (!mediaHttpsUrl(input.image_url)) fail("image_url");
   }
   return { body: structuredClone(value), model, mode: image ? "image" : "text",
     requestedDurationSeconds: duration ? Number(input.duration) : null, upstreamCostMicros: null };
