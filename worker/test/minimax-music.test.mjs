@@ -1,14 +1,15 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { miniMaxMusicModels, miniMaxMusicAvailability, prepareMiniMaxMusic, inspectMiniMaxCoverBase64, observeMiniMaxMusic, readMiniMaxMusic, readMiniMaxMusicStream } from "../minimax-music.ts";
+import { miniMaxMusicModels, miniMaxRegularMusicModels, miniMaxMusicAvailability, prepareMiniMaxMusic, inspectMiniMaxCoverBase64, observeMiniMaxMusic, readMiniMaxMusic, readMiniMaxMusicStream } from "../minimax-music.ts";
 const wire = JSON.parse(readFileSync(new URL("../../providers/_fixtures/minimax/music.json", import.meta.url)));
 const prepare = body => prepareMiniMaxMusic("global", body);
 const signal = () => new AbortController().signal;
 const sse = frames => frames.map(frame => "data: " + JSON.stringify(frame) + "\n\n").join("") + "data: [DONE]\n\n";
 
 test("finite frozen music requests retain explicit region, MP3 settings and availability disposition", () => {
-  assert.deepEqual(miniMaxMusicModels, ["music-2.6", "music-2.6-free", "music-cover", "music-cover-free"]);
+  assert.deepEqual(miniMaxRegularMusicModels, ["music-3.0", "music-3.0-free", "music-2.6", "music-2.6-free"]);
+  assert.deepEqual(miniMaxMusicModels, ["music-3.0", "music-3.0-free", "music-2.6", "music-2.6-free", "music-cover", "music-cover-free"]);
   assert.equal(miniMaxMusicAvailability.global.paid, "existing_paying_users_only");
   assert.equal(miniMaxMusicAvailability.global.free, "discontinuation_announced_date_unspecified");
   for (const model of miniMaxMusicModels) {
@@ -20,7 +21,7 @@ test("finite frozen music requests retain explicit region, MP3 settings and avai
       assert.equal(request.headers.has("authorization"), false);
     }
   }
-  for (const body of [{ ...wire.request, model: "music-3.0" }, { ...wire.request, stream: null },
+  for (const body of [{ ...wire.request, model: "music-4.0" }, { ...wire.request, stream: null },
     { ...wire.request, output_format: "url" }, { ...wire.request, audio_setting: { ...wire.request.audio_setting, format: "wav" } }]) assert.throws(() => prepare(body));
 });
 
@@ -41,7 +42,7 @@ test("MiniMax music availability requires an explicit region and preserves disti
 });
 
 test("MiniMax free-service notices are not zero cost, entitlement or permission to remap codec origins", () => {
-  for (const region of ["global", "cn"]) for (const model of ["music-2.6-free", "music-cover-free"]) {
+  for (const region of ["global", "cn"]) for (const model of ["music-3.0-free", "music-2.6-free", "music-cover-free"]) {
     const body = { ...(model.startsWith("music-cover") ? wire.cover : wire.request), model };
     const before = structuredClone(body), request = prepareMiniMaxMusic(region, body);
     assert.equal(request.body, body); assert.deepEqual(body, before);
@@ -59,7 +60,7 @@ test("MiniMax free-service notices are not zero cost, entitlement or permission 
 });
 
 test("MiniMax unary preparation qualifies only global regular frozen models without changing native input", () => {
-  for (const model of ["music-2.6", "music-2.6-free"]) {
+  for (const model of miniMaxRegularMusicModels) {
     const body = { ...wire.request, model, stream: false }, before = structuredClone(body);
     const request = prepareMiniMaxMusic("global", body);
     assert.equal(request.body, body); assert.deepEqual(body, before);
@@ -91,7 +92,7 @@ test("instrumental/lyrics options and missing cover audio fail before egress", (
   for (const candidate of [{ ...body }, { ...wire.request, is_instrumental: true },
     { ...body, is_instrumental: true, lyrics: "Synthetic lyrics" }, { ...wire.request, model: "music-cover" },
     { ...wire.cover, lyrics_optimizer: true }, { ...wire.cover, cover_feature_id: "foreign" },
-    { ...wire.cover, audio_base64: "AQID" }, { ...wire.cover, audio_url: "https://user:synthetic@media.example/a.mp3" }]) assert.throws(() => prepare(candidate));
+    { ...wire.cover, audio_base64: "AQID" }, { ...wire.cover, audio_url: Object.assign(new URL("https://media.example/a.mp3"), { username: "user", password: "synthetic" }).href }]) assert.throws(() => prepare(candidate));
   const { audio_url, ...cover } = wire.cover;
   assert.equal(prepare({ ...cover, audio_base64: "AQID" }).body.audio_base64, "AQID");
 });
@@ -241,8 +242,8 @@ const boundedRead = (parts, width, model = "music-2.6") => readMiniMaxMusicStrea
   new Response(boundedStream(parts, width), { headers: streamHeaders }), model, signal());
 const frame = (audio, status = 2, extra = {}) => ({ base_resp: { status_code: 0 }, data: { audio, status }, ...extra });
 
-test("bounded MiniMax streaming preserves both selected models across arbitrary UTF8 and hex fragmentation", async () => {
-  for (const model of ["music-2.6", "music-2.6-free"]) {
+test("bounded MiniMax streaming preserves all regular music models across arbitrary UTF8 and hex fragmentation", async () => {
+  for (const model of miniMaxRegularMusicModels) {
     const text = sse([frame("00ff", 1, { model }), frame("00ff80ab", "2", { model, note: "雪😀",
       extra_info: { music_size: 4, music_sample_rate: 44100, bitrate: 256000, music_duration: 0 } })]);
     for (const width of [1, 7, 1024]) {
@@ -363,7 +364,7 @@ test("bounded stream cancels failed reads and rejects HTTP/MIME/encoding/UTF8 er
   for (const status of [201, 206, 302, 500])
     await assert.rejects(readMiniMaxMusicStream(new Response("invalid", { status, headers: streamHeaders }), "music-2.6", signal()));
   await assert.rejects(boundedRead([new Uint8Array([255])]));
-  for (const model of ["music-cover", "music-3.0", "minimax/music-2.6"])
+  for (const model of ["music-cover", "music-4.0", "minimax/music-2.6", "minimax/music-3.0"])
     await assert.rejects(boundedRead([sse([frame("00")])], 64, model));
   for (const already of [false, true]) {
     let stopped = false; const abort = new AbortController();
@@ -395,5 +396,60 @@ test("bounded reader waits for cancellation completion before relinquishing its 
   await new Promise(setImmediate); abort.abort(); await new Promise(setImmediate);
   assert.equal(typeof finishCancel, "function"); assert.equal(settled, false);
   finishCancel(); await assert.rejects(observed); assert.equal(settled, true);
+});
+
+function buildId3Mp3(tagSize, xingTag, payloadBytes) {
+  const header = Buffer.alloc(10 + tagSize, 0x20);
+  header[0] = 0x49; header[1] = 0x44; header[2] = 0x33; header[3] = 0x04; header[4] = 0x00; header[5] = 0x00;
+  header[6] = (tagSize >> 21) & 0x7f; header[7] = (tagSize >> 14) & 0x7f; header[8] = (tagSize >> 7) & 0x7f; header[9] = tagSize & 0x7f;
+  const xingFrame = Buffer.alloc(835, 0);
+  xingFrame[0] = 0xff; xingFrame[1] = 0xfb; xingFrame[2] = 0xd0; xingFrame[3] = 0x00;
+  Buffer.from(xingTag, "ascii").copy(xingFrame, 36);
+  return Buffer.concat([header, xingFrame, payloadBytes]);
+}
+
+test("streaming music-3.0 accepts ID3v2 header expansion and Xing->Info finalization over identical MP3 frames", async () => {
+  const payload = Buffer.alloc(2048, 0xab);
+  const delta = buildId3Mp3(35, "Xing", payload);
+  const terminal = buildId3Mp3(1130, "Info", payload);
+  const extra_info = { audio_size: terminal.length, music_size: delta.length, music_duration: 12345, music_sample_rate: 44100, bitrate: 256000 };
+  const text = sse([
+    frame(delta.subarray(0, 500).toString("hex"), 1),
+    frame(delta.subarray(500).toString("hex"), 1),
+    frame(terminal.toString("hex"), 2, { extra_info }),
+  ]);
+
+  // Bounded streaming reader
+  const streamed = await boundedRead([text], 137, "music-3.0");
+  assert.equal(streamed.audio.byteLength, terminal.length);
+  assert.equal(Buffer.from(streamed.audio).equals(terminal), true);
+  assert.equal(streamed.durationMillis, 12345);
+
+  // Unary/complete observer
+  const req = prepare({ ...wire.request, model: "music-3.0", stream: true });
+  const observed = observeMiniMaxMusic([
+    frame(delta.toString("hex"), 1),
+    frame(terminal.toString("hex"), 2, { extra_info }),
+  ], req, true);
+  assert.equal(Buffer.from(observed.audio).equals(terminal), true);
+
+  // Rejects modified audio payload after Xing/Info frame and rejects audio_size / music_size contradictions
+  const tamperedPayload = Buffer.from(payload); tamperedPayload[10] ^= 0xff;
+  const tamperedTerm = buildId3Mp3(1130, "Info", tamperedPayload);
+  await assert.rejects(boundedRead([sse([frame(delta.toString("hex"), 1), frame(tamperedTerm.toString("hex"), 2, { extra_info })])], 64, "music-3.0"));
+  await assert.rejects(boundedRead([sse([frame(delta.toString("hex"), 1), frame(terminal.toString("hex"), 2, { extra_info: { ...extra_info, audio_size: terminal.length + 1 } })])], 64, "music-3.0"));
+  await assert.rejects(boundedRead([sse([frame(delta.toString("hex"), 1), frame(terminal.toString("hex"), 2, { extra_info: { ...extra_info, music_size: delta.length + 1 } })])], 64, "music-3.0"));
+
+  // Crosses the 8MiB in-place compaction boundary with ID3v2/Xing expansion intact
+  const bigPayload = Buffer.alloc(5 * 1024 * 1024, 0x33);
+  const bigDelta = buildId3Mp3(35, "Xing", bigPayload);
+  const bigTerm = buildId3Mp3(1130, "Info", bigPayload);
+  const bigExtra = { audio_size: bigTerm.length, music_size: bigDelta.length, music_sample_rate: 44100, bitrate: 256000 };
+  const bigResult = await boundedRead([sse([frame(bigDelta.toString("hex"), 1), frame(bigTerm.toString("hex"), 2, { extra_info: bigExtra })])], 16384, "music-3.0");
+  assert.equal(bigResult.audio.byteLength, bigTerm.length);
+  assert.equal(bigResult.audio[0], 0x49);
+  assert.equal(bigResult.audio[1140 + 36], 0x49); // "Info"
+  assert.equal(bigResult.audio[1140 + 835], 0x33);
+  assert.equal(bigResult.audio[bigTerm.length - 1], 0x33);
 });
 

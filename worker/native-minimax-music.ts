@@ -1,6 +1,6 @@
 import { jsonBodyBytes } from "./json-body.ts";
 import { mediaObject } from "./media-wire.ts";
-import { MiniMaxMusicCoverJson, musicCoverResponseLimits, observeMiniMaxMusic, prepareMiniMaxMusic, readMiniMaxMusicStream, type MiniMaxMusicRequest } from "./minimax-music.ts";
+import { MiniMaxMusicCoverJson, miniMaxRegularMusicModels, musicCoverResponseLimits, observeMiniMaxMusic, prepareMiniMaxMusic, readMiniMaxMusicStream, type MiniMaxMusicRequest } from "./minimax-music.ts";
 import { consumeMiniMaxMusicCoverResponse, type MusicCoverResponseCapability } from "./minimax-music-cover-input.ts";
 import { readNativeJson } from "./native-json.ts";
 import { nativeJsonResponse, nativeResponseLease, type NativeResponse } from "./native-response.ts";
@@ -18,7 +18,7 @@ export function prepareNativeMiniMaxMusic(selection: ProxySelection): NativeResp
   const streaming = mediaObject(body) && body.stream === true;
   if (provider.id !== "minimax" || provider.base_urls.default !== "https://api.minimax.io"
     || selection.capability !== "music.generate" || !model || !model.capabilities.includes("music.generate")
-    || !["music-2.6", "music-2.6-free"].includes(model.upstream)
+    || !(miniMaxRegularMusicModels as readonly string[]).includes(model.upstream)
     || selection.method !== "POST" || endpoint.method !== "POST" || endpoint.path !== "/v1/music_generation"
     || endpoint.response_format !== "minimax.music" || endpoint.upstreamPath !== undefined
     || endpoint.path_params.length || Object.keys(selection.pathParams).length || Object.keys(endpoint.query).length
