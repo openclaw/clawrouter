@@ -74,6 +74,17 @@ permission to replay a partial mutation. Both recording and public-artifact coll
 raw errors, URLs, headers, paths, credentials and request/response content. These
 diagnostics do not retry fixture initialization or uncertain deployment writes.
 
+Immediately after selecting isolated blue, an unstamped HTTP 404 from its admin
+readiness GET may remain pending for at most 60 seconds within the existing phase
+deadline. Each read checks deployment ownership; only a successful selected-version
+response with the expected runtime and fully warm pool permits client seeding.
+Malformed/foreign version headers and other HTTP failures retain their existing
+terminal rules. Production observation does not enable this startup allowance.
+Control HTTP failures retain fixed version/header classifications, a validated
+Cloudflare Ray ID when present, and allowlisted server/content-type categories;
+raw headers and response bodies are excluded. This does not establish who produced
+an unstamped response or automatically replay any mutation.
+
 Deployment, continuity, payload, accounting, recovery and cleanup have separate
 outcomes. Cleanup is required before qualification authorizes production. An
 additional fresh-runner cleanup job covers cancellation/runner loss. It consumes

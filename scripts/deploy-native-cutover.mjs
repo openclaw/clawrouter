@@ -7,6 +7,14 @@ import { verifyCutoverRecovery, nativeReceipt, assertNativeOwners } from './depl
 import { verifyObservability } from './deploy-train-observability.mjs';
 
 export const NATIVE_PHASE_TIMEOUT_MS = 10 * 60_000; // includes the existing 460s native drain
+const STARTUP_NOT_FOUND_TIMEOUT_MS = 60_000;
+function controlResponseMetadata(headers) {
+  const type = headers.get('content-type')?.split(';',1)[0].trim().toLowerCase();
+  const ray = headers.get('cf-ray');
+  return {server:headers.get('server')?.toLowerCase()==='cloudflare'?'cloudflare':'other',
+    contentType:type==='text/html'?'html':type==='application/json'?'json':type==='text/plain'?'text':type?'other':'missing',
+    ray:/^[a-f0-9]{16}-[A-Z]{3}$/.test(ray??'')?ray:null};
+}
 export class NativeControlVersionMismatch extends Error {
   constructor(expected, actual) {
     super('Native control selected-version mismatch: expected ' + expected + ', observed ' + actual);
@@ -14,11 +22,13 @@ export class NativeControlVersionMismatch extends Error {
   }
 }
 export class NativeControlHttpError extends Error {
-  constructor(method, status, expected, actual) {
+  constructor(method, status, expected, actual, response) {
     super('Native control HTTP ' + status + (expected && actual !== expected ? '; selected-version mismatch (' + (actual === null ? 'missing' : 'invalid or unexpected') + ')' : ''));
     this.method = method; this.status = status; this.expected = expected;
     // Retain only a version ID, never arbitrary response headers or bodies.
     this.actual = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(actual ?? '') ? actual : null;
+    this.versionHeader = actual === null ? 'missing' : this.actual ? 'valid' : 'invalid';
+    if (response) this.response = controlResponseMetadata(response);
   }
 }
 
@@ -26,9 +36,11 @@ export class NativeControlHttpError extends Error {
 // and neither this helper nor the HTTP client retries a mutation.
 export async function observeNativeControl({ control, version, previousVersions = [], assertOwnership, isReady, validate = () => {},
   now = Date.now, wait = sleep, timeoutMs = NATIVE_PHASE_TIMEOUT_MS, pollMs = 2000, onPending = () => {}, onStatePending = () => {},
+  allowStartupNotFound = false,
   deadlineMessage = 'Native control observation deadline exceeded; preserve custody' }) {
   if (!Number.isFinite(timeoutMs) || timeoutMs <= 0 || !Number.isFinite(pollMs) || pollMs <= 0) throw new Error('Invalid native observation bounds');
   const deadline = now() + timeoutMs;
+  const startupDeadline = Math.min(deadline, now() + STARTUP_NOT_FOUND_TIMEOUT_MS);
   const withinDeadline = () => { if (now() >= deadline) throw new Error(deadlineMessage); };
   for (;;) {
     withinDeadline();
@@ -44,8 +56,15 @@ export async function observeNativeControl({ control, version, previousVersions 
       const unavailable = error instanceof NativeControlHttpError && error.method === 'GET' && error.status === 500 &&
         /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(version ?? '') && error.expected === version &&
         (error.actual === version || /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(error.actual ?? '') && previousVersions.includes(error.actual));
-      if (!previous && !unavailable) throw error;
-      onPending(previous ? {kind:'version',actual:error.actual} : {kind:'http',status:500,...(error.actual === version ? {} : {actual:error.actual})});
+      // Only the initial isolated blue startup opts in. An unstamped 404 is
+      // availability evidence, never readiness or authority to replay a write.
+      const startupNotFound = allowStartupNotFound && now() < startupDeadline &&
+        error instanceof NativeControlHttpError && error.method === 'GET' && error.status === 404 &&
+        error.expected === version && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(version ?? '') &&
+        error.versionHeader === 'missing';
+      if (!previous && !unavailable && !startupNotFound) throw error;
+      onPending(previous ? {kind:'version',actual:error.actual} : {kind:'http',status:error.status,
+        ...(startupNotFound ? {versionHeader:'missing',...(error.response ? {response:error.response} : {})} : error.actual === version ? {} : {actual:error.actual})});
     }
     withinDeadline();
     if (s) {
@@ -111,7 +130,7 @@ export function createNativeControl({ env = process.env, fetchImpl = fetch, wait
       // of the previous deployment. Never classify a POST as safe to replay.
       if (method === 'GET' && response.status === 200 && version && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(actual ?? ''))
         throw new NativeControlVersionMismatch(version, actual);
-      throw new NativeControlHttpError(method, response.status, version, actual);
+      throw new NativeControlHttpError(method, response.status, version, actual, response.headers);
     }
     return response.json();
   }
