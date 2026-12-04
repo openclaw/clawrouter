@@ -4,6 +4,7 @@
 
 ## Unreleased
 
+- Add experimental TrustedRouter gateway manifest (`providers/trustedrouter.provider.yaml`) for API-key Chat Completions and SSE across bundled routing pools and opaque catalog passthrough.
 - Match explicitly declared skipped tests by name in Fusion benchmark feedback, regardless of receipt order. Unexpected or all-skipped runs are rejected.
 
 - Add scoped LM Studio native model inventory through `/api/v1/models`, preserving native metadata while filtering canonical keys and revalidating the original caller and destination.
