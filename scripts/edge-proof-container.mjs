@@ -57,8 +57,8 @@ export const currentInputInventory = Object.freeze(
   },
   {
     "path": "package.json",
-    "blob": "c041c37429b26f14d29bef125ca4182661002c65",
-    "sha256": "35d99c5dc343c182750d691f983f985a517d99de45568b13fe480900ad6a6fb4",
+    "blob": "b2568b7f36c73304ae29bb93903e50edbf13eda3",
+    "sha256": "01f7b7021ab9c3262d25d603958380f09159f8838a139c751591ad100af2ed22",
     "bytes": 2888
   },
   {
@@ -195,15 +195,15 @@ export const currentInputInventory = Object.freeze(
   },
   {
     "path": "pnpm-lock.yaml",
-    "blob": "35bf0158fc6e5777f7cc44abbd42e7c0069b9a65",
-    "sha256": "cdee8518fd85ac4f192c3f873beb54acb47687c2efc493faadb11c492ba68a6b",
+    "blob": "d7c2ea2a117ef86aa8bca9353afc4e8cd93ce02f",
+    "sha256": "a822e92466e7e50dc44eb52de14273c03701198a24cb2ba5249973d283ad767b",
     "bytes": 58642
   },
   {
     "path": "pnpm-workspace.yaml",
-    "blob": "5b29aab3e6705dd83c77f36c289fb9469bfdccaa",
-    "sha256": "5504ac71d5ce21ef500542c033f4c9858c916d345636dd90b98cf385df0d77ea",
-    "bytes": 296
+    "blob": "7df97802619f514e0e68190c7bda22a8f93675bc",
+    "sha256": "ff007d2f2d7a67145163941ae0a16b7ac56074de001d4898b9c94ac3c4accb26",
+    "bytes": 447
   },
   {
     "path": "providers/_schema/service-provider.schema.json",
