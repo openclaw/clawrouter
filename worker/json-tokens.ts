@@ -14,7 +14,8 @@ const jsonParser = createParser as (options: ParserOptions) => TokenStage;
 // cross-feed string at every escape and 256-unit run, and chunk boundaries
 // already follow arbitrary input boundaries, so consumers must not rely on them.
 export function createJsonTokenizer(accept: (token: Token) => void) {
-  const step = jsonParser({ packValues: false, jsonStreaming: false });
+  // Consumers own depth limits; stream-json 3.9's default adds a new request cap.
+  const step = jsonParser({ packValues: false, jsonStreaming: false, maxDepth: Infinity });
   function feed(input: string | typeof none) {
     const tokens = step(input);
     if (tokens === none) return;
