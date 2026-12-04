@@ -251,6 +251,8 @@
 
 - Explain static provider product and transport incompatibility with typed diagnostic codes. Preserve boolean compatibility decisions and keep credential, policy, quota, and budget admission with the host.
 
+- Add `minimax/MiniMax-M4` to the existing MiniMax OpenAI-compatible Chat endpoint with the facts first-party pages publish for the model as of 2026-12-04: a 1,000,000-token context window, text/image/video input, a 262,144-token output ceiling, always-on adaptive thinking with `low`/`medium`/`high`/`xhigh`/`max` effort defaulting to `max`, and a $0.80/$0.05/$3.10 per-million input/cached-input/output price card with qualified reservation bounds. Requests keep the existing selected-key Chat transport and an unchanged caller body, and caller and provider hard-dollar budgets are now admitted instead of denied with `pricing_required`; see `docs/minimax-m4-model-facts.md`.
+
 ## 0.6.0 - 2026-11-26
 
 **Highlights:** Expand provider and model support, strengthen routing and usage accounting, improve native session continuity, and add bounded caller-side Fusion workflows with explicit qualification evidence.
