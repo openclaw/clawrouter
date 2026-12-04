@@ -169,10 +169,51 @@ models:
       displayName: "MiniMax M4"
       upstream: MiniMax-M4
       capabilities: [llm.chat]
-      # Bare unpriced row on purpose: as of 2026-12-03 no platform.minimax.io
-      # page names MiniMax-M4, so no context window, input modality, request
-      # parameter, availability or price fact is qualified. See
+      # Every fact below is qualified from a first-party page that names
+      # MiniMax-M4, each with its own checkedAt and sources. See
       # docs/minimax-m4-model-facts.md before extending this row.
+      supportedReasoningEfforts: [low, medium, high, xhigh, max]
+      requestParameters:
+        chat_completions:
+          sources:
+            - https://platform.minimax.io/docs/api-reference/text-chat-openai.md
+            - https://platform.minimax.io/docs/api-reference/text-openai-api
+          checkedAt: "2026-12-04"
+          defaultReasoningEffort: max
+          temperature: unsupported
+          topP: unsupported
+          toolCalling: supported
+      nativeCapabilities:
+        version: clawrouter.native-capabilities.v1
+        endpoints:
+          chat_completions:
+            sources:
+              - https://platform.minimax.io/docs/api-reference/api-overview.md
+              - https://platform.minimax.io/docs/api-reference/text-chat-openai.md
+              - https://platform.minimax.io/docs/api-reference/text-openai-api
+              - https://platform.minimax.io/docs/faq/models
+            checkedAt: "2026-12-04"
+            # Published M4 context window; the page states it covers total
+            # input and output tokens.
+            contextWindow: 1000000
+            # Published M4 max_completion_tokens maximum (recommended 131072).
+            maxOutputTokens: 262144
+            input: [text, image, video]
+            inference:
+              chat: true
+      pricingRef: minimax-m4-standard-2026-12-04
+      pricing:
+        effectiveAt: "2026-12-04"
+        checkedAt: "2026-12-04"
+        source: https://platform.minimax.io/docs/pricing/overview
+        inputMicrosPerMillion: 800000
+        cachedInputMicrosPerMillion: 50000
+        outputMicrosPerMillion: 3100000
+        # Full published context is a conservative reservation ceiling for
+        # input, exactly as the M3.1-Flash card does; the published M4
+        # max_completion_tokens maximum bounds the output reservation.
+        maxInputTokens: 1000000
+        defaultMaxOutputTokens: 262144
     - id: minimax/MiniMax-H3-Image
       displayName: "MiniMax H3 Image"
       upstream: MiniMax-H3-Image
