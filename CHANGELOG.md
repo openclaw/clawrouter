@@ -5,6 +5,7 @@
 ## Unreleased
 
 - Refresh Cloudflare Worker types while retaining the qualified Wrangler runtime and security pins.
+- Refresh Vite, React typings, and aligned Playwright/Axe browser tooling while preserving the admin icon baselines.
 
 - Match explicitly declared skipped tests by name in Fusion benchmark feedback, regardless of receipt order. Unexpected or all-skipped runs are rejected.
 
