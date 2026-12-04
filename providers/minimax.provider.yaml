@@ -28,6 +28,15 @@ capabilities:
   - id: llm.chat
     endpoint: chat_completions
     methods: [POST]
+  - id: image.generate
+    endpoint: images_generations
+    methods: [POST]
+  - id: image.generate
+    endpoint: images_edits
+    methods: [POST]
+  - id: media.predict
+    endpoint: h3_video_create
+    methods: [POST]
 endpoints:
   chat_completions:
     modelPassthrough: {}
@@ -36,9 +45,46 @@ endpoints:
     responseFormat: openai.chat_completions
     streaming: sse
     timeoutMs: 600000
+  images_generations:
+    method: POST
+    path: /v1/images/generations
+    requestFormat: minimax.h3_images_generations
+    responseFormat: minimax.h3_images
+    timeoutMs: 600000
+  images_edits:
+    method: POST
+    path: /v1/images/edits
+    requestFormat: minimax.h3_images_edits
+    responseFormat: minimax.h3_images
+    timeoutMs: 600000
+  h3_video_create:
+    method: POST
+    path: /v2/video_generation
+    requestFormat: minimax.h3_video_create
+    responseFormat: minimax.h3_video
+    lifecycle:
+      protocol: minimax.h3_video
+      retrieve: h3_video_get
+      cancel: h3_video_cancel
+    timeoutMs: 120000
+  h3_video_get:
+    method: GET
+    path: /v2/query/video_generation/${task_id}
+    pathParams: [task_id]
+    requestFormat: minimax.h3_video_get
+    responseFormat: minimax.h3_video
+    timeoutMs: 120000
+  h3_video_cancel:
+    method: DELETE
+    path: /v2/video_generation/${task_id}
+    pathParams: [task_id]
+    requestFormat: minimax.h3_video_cancel
+    responseFormat: minimax.h3_video_cancel
+    timeoutMs: 120000
 models:
   entries:
     - id: minimax/MiniMax-M2.7
+      displayName: "MiniMax M2.7"
       upstream: MiniMax-M2.7
       capabilities: [llm.chat]
       availability:
@@ -58,6 +104,7 @@ models:
         maxInputTokens: 204800
         defaultMaxOutputTokens: 131072
     - id: minimax/MiniMax-M3
+      displayName: "MiniMax M3"
       upstream: MiniMax-M3
       capabilities: [llm.chat]
       nativeCapabilities:
@@ -73,6 +120,7 @@ models:
             inference:
               chat: true
     - id: minimax/MiniMax-M2.7-highspeed
+      displayName: "MiniMax M2.7 Highspeed"
       upstream: MiniMax-M2.7-highspeed
       capabilities: [llm.chat]
       availability:
@@ -83,6 +131,113 @@ models:
         sources:
           - https://platform.minimax.io/docs/faq/models
           - https://platform.minimax.io/docs/release-notes/models
+    - id: minimax/MiniMax-M3.1-Flash
+      upstream: MiniMax-M3.1-Flash
+      capabilities: [llm.chat]
+      supportedReasoningEfforts: [low, medium, high, xhigh, max]
+      requestParameters:
+        chat_completions:
+          sources:
+            - https://platform.minimax.io/docs/api-reference/text-openai-api
+          checkedAt: "2026-11-03"
+          defaultReasoningEffort: max
+          temperature: unsupported
+          topP: unsupported
+          toolCalling: supported
+      nativeCapabilities:
+        version: clawrouter.native-capabilities.v1
+        endpoints:
+          chat_completions:
+            sources:
+              - https://platform.minimax.io/docs/api-reference/text-openai-api
+            checkedAt: "2026-11-03"
+            input: [text, image, video]
+            contextWindow: 1000000
+      pricingRef: minimax-m3-1-flash-standard-2026-11-03
+      pricing:
+        effectiveAt: "2026-11-03"
+        source: https://platform.minimax.io/docs/pricing/overview
+        inputMicrosPerMillion: 150000
+        cachedInputMicrosPerMillion: 15000
+        outputMicrosPerMillion: 600000
+        maxInputTokens: 1000000
+        # Full context is a conservative reservation ceiling, not a documented
+        # default output limit. Explicit max_completion_tokens includes thinking.
+        defaultMaxOutputTokens: 1000000
+        # M3.1-Flash does not support service_tier; do not inherit M3's tiers.
+    - id: minimax/MiniMax-M4
+      displayName: "MiniMax M4"
+      upstream: MiniMax-M4
+      capabilities: [llm.chat]
+      # Every fact below is qualified from a first-party page that names
+      # MiniMax-M4, each with its own checkedAt and sources. See
+      # docs/minimax-m4-model-facts.md before extending this row.
+      supportedReasoningEfforts: [low, medium, high, xhigh, max]
+      requestParameters:
+        chat_completions:
+          sources:
+            - https://platform.minimax.io/docs/api-reference/text-chat-openai.md
+            - https://platform.minimax.io/docs/api-reference/text-openai-api
+          checkedAt: "2026-12-04"
+          defaultReasoningEffort: max
+          temperature: unsupported
+          topP: unsupported
+          toolCalling: supported
+      nativeCapabilities:
+        version: clawrouter.native-capabilities.v1
+        endpoints:
+          chat_completions:
+            sources:
+              - https://platform.minimax.io/docs/api-reference/api-overview.md
+              - https://platform.minimax.io/docs/api-reference/text-chat-openai.md
+              - https://platform.minimax.io/docs/api-reference/text-openai-api
+              - https://platform.minimax.io/docs/faq/models
+            checkedAt: "2026-12-04"
+            # Published M4 context window; the page states it covers total
+            # input and output tokens.
+            contextWindow: 1000000
+            # Published M4 max_completion_tokens maximum (recommended 131072).
+            maxOutputTokens: 262144
+            input: [text, image, video]
+            inference:
+              chat: true
+      pricingRef: minimax-m4-standard-2026-12-04
+      pricing:
+        effectiveAt: "2026-12-04"
+        checkedAt: "2026-12-04"
+        source: https://platform.minimax.io/docs/pricing/overview
+        inputMicrosPerMillion: 800000
+        cachedInputMicrosPerMillion: 50000
+        outputMicrosPerMillion: 3100000
+        # Full published context is a conservative reservation ceiling for
+        # input, exactly as the M3.1-Flash card does; the published M4
+        # max_completion_tokens maximum bounds the output reservation.
+        maxInputTokens: 1000000
+        defaultMaxOutputTokens: 262144
+    - id: minimax/MiniMax-H3-Image
+      displayName: "MiniMax H3 Image"
+      upstream: MiniMax-H3-Image
+      capabilities: [image.generate]
+    - id: minimax/MiniMax-H3-Image-Highspeed
+      displayName: "MiniMax H3 Image Highspeed"
+      upstream: MiniMax-H3-Image-Highspeed
+      capabilities: [image.generate]
+    - id: minimax/MiniMax-H3
+      displayName: "MiniMax H3"
+      upstream: MiniMax-H3
+      capabilities: [media.predict]
+    - id: minimax/MiniMax-H3-Highspeed
+      displayName: "MiniMax H3 Highspeed"
+      upstream: MiniMax-H3-Highspeed
+      capabilities: [media.predict]
+    - id: minimax/MiniMax-H3-Lite
+      displayName: "MiniMax H3 Lite"
+      upstream: MiniMax-H3-Lite
+      capabilities: [media.predict]
+    - id: minimax/MiniMax-H3-Max
+      displayName: "MiniMax H3 Max"
+      upstream: MiniMax-H3-Max
+      capabilities: [media.predict]
 billing:
   meter: clawrouter.tokens
   dimensions: [provider, model, key, service, subject]

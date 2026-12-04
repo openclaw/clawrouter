@@ -251,7 +251,10 @@
   font-size: 10px;
 }
 
-.providerBudgetEditor .providerBudgetError { color: var(--bad); }
+.providerBudgetEditor .providerBudgetError {
+  color: var(--bad);
+  scroll-margin-block: 8px;
+}
 
 .miniList {
   display: grid;
@@ -364,6 +367,14 @@
   padding: 11px 16px 9px;
 }
 
+.catalogPane .status.neutral {
+  color: var(--text);
+}
+
+.catalogReturn {
+  display: none;
+}
+
 .catalogMeta {
   display: grid;
   align-content: end;
@@ -442,6 +453,21 @@
 
 .kindTabs button.active span {
   color: var(--accent);
+}
+
+@media (forced-colors: active) {
+  .catalogPane input:focus-visible,
+  .kindTabs button:focus-visible,
+  .catalogPane .tableRow:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+
+  .kindTabs button[aria-pressed="true"],
+  .catalogPane .selected .entityTitle {
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
 }
 
 .overviewStrip {
@@ -849,6 +875,11 @@
   text-transform: none;
 }
 
+.userDirectory .entityTitle {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
 .userListHeader {
   display: grid;
   grid-template-columns: minmax(220px, 360px) auto;
@@ -860,6 +891,11 @@
 }
 
 @media (max-width: 1180px) {
+  /* Short or empty Catalog results must not push the search away from the navigation. */
+  .appShell:has(.catalogPane) {
+    grid-template-rows: auto 1fr;
+  }
+
   .entityLayout,
   .grantsLayout {
     grid-template-columns: 1fr;
@@ -872,10 +908,21 @@
     border-top: 1px solid var(--line);
   }
 
+  .catalogReturn {
+    display: inline-flex;
+    justify-self: start;
+    scroll-margin-block-start: 12px;
+  }
+
   .grantListPane,
   .grantEditor {
     min-height: 0;
   }
+}
+
+/* Above the phone layout the page title remains pinned over the stacked inspector. */
+@media (min-width: 721px) and (max-width: 1180px) {
+  .catalogReturn { scroll-margin-block-start: calc(var(--header-height) + 8px); }
 }
 
 @media (max-width: 760px) {

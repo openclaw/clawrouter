@@ -1,6 +1,6 @@
 import { assertFalRunDispatch } from "./fal-dispatch.ts";
-import { canonicalMediaBase64, mediaObject } from "./managed-media-json.ts";
-import { observeFalImage, readFalImage, type FalImageRequest } from "./fal-images.ts";
+import { mediaObject } from "./media-wire.ts";
+import { measureFalImageReferences, observeFalImage, readFalImage, type FalImageRequest } from "./fal-images.ts";
 
 export const falNanoImageModels = ["fal-ai/nano-banana", "fal-ai/nano-banana/edit",
   "fal-ai/nano-banana-2", "fal-ai/nano-banana-2/edit",
@@ -26,14 +26,7 @@ export function prepareFalNanoImage(model: string, value: unknown): FalImageRequ
   let inputImages = 0, inputBytes = 0;
   if (edit) {
     if (!Array.isArray(value.image_urls) || !value.image_urls.length || value.image_urls.length > (legacy ? 3 : 14)) fail("references");
-    for (const url of value.image_urls) {
-      if (typeof url !== "string") fail("inline_image");
-      const match = /^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/=_-]+)$/.exec(url);
-      if (!match) fail("inline_image");
-      inputBytes += canonicalMediaBase64(match[2], 8 * 1024 * 1024, () => fail("image_base64")).decodedBytes;
-      if (inputBytes > 16 * 1024 * 1024) fail("input_limit");
-      inputImages++;
-    }
+    ({ inputImages, inputBytes } = measureFalImageReferences(value.image_urls, fail));
   }
   return { model, path: "/" + model, body: structuredClone(value), count, inputImages, inputBytes,
     headers: new Headers({ "content-type": "application/json", accept: "application/json" }) };

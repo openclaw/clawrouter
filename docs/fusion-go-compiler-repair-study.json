@@ -1,0 +1,415 @@
+{
+  "schemaVersion": 1,
+  "study": "go-compiler-repair-development",
+  "recordedDate": "2026-11-30",
+  "productionQualified": false,
+  "scope": "Three rotated repeats of one previously exposed Gitcrawl task. Same optional deterministic correction and two-call ceiling for every arm. No fresh-task or causal comparison against earlier samples.",
+  "task": "openclaw/gitcrawl@dab4d849f9562306da41267cda2b2fd6868a41a8",
+  "protocolSha256": "1bf10fbca0fa2d3800df5ebe62b02cde21abc0bc35cdbf4782415b8c2ca265de",
+  "resultSha256": "545ce521f1c8340bf27deb6170f0b111fd35b06688fb6981c6f93ee57cb5d706",
+  "helperSha256": "f17f01a50001493b50789be244263277ecd2adc843cf0c3335dee9f8a51246de",
+  "configuration": {
+    "attemptLimit": 2,
+    "outputTokenLimitPerCall": 8192,
+    "reasoningEffort": "low",
+    "policies": {
+      "cheap": [
+        "cheap",
+        "cheap"
+      ],
+      "strong": [
+        "strong",
+        "strong"
+      ],
+      "cascade": [
+        "cheap",
+        "strong"
+      ]
+    },
+    "frozenPerTokenUsd": {
+      "openai/gpt-6-luna": {
+        "input": 1.0000000000000001e-07,
+        "cached": 1e-08,
+        "write": 1.25e-07,
+        "output": 5e-07,
+        "request": 0,
+        "tiers": []
+      },
+      "openai/gpt-6.1-terra": {
+        "input": 1e-06,
+        "cached": 5e-08,
+        "write": 1.25e-06,
+        "output": 5e-06,
+        "request": 0,
+        "tiers": []
+      }
+    },
+    "gainGate": {
+      "costFraction": 0.9,
+      "latencyFactor": 1.2
+    },
+    "workflowTime": "Model calls, local orchestration, compiler-repair proposals and public validation; excludes shared warmup and later full grading.",
+    "costBasis": "Frozen per-token tariffs rounded to integer nanodollars, then each call rounded upward to microUSD; not invoice reconciliation or current pricing."
+  },
+  "summary": {
+    "totals": {
+      "cheap": {
+        "passed": 3,
+        "costMicros": 5206,
+        "normalizedMicros": 5206,
+        "workflowMs": 15870.683917000002
+      },
+      "strong": {
+        "passed": 3,
+        "costMicros": 50956,
+        "normalizedMicros": 50956,
+        "workflowMs": 25490.677292
+      },
+      "cascade": {
+        "passed": 3,
+        "costMicros": 5263,
+        "normalizedMicros": 5263,
+        "workflowMs": 16875.862791
+      }
+    },
+    "rounds": [
+      {
+        "round": 1,
+        "qualityAndCostPassed": true
+      },
+      {
+        "round": 2,
+        "qualityAndCostPassed": true
+      },
+      {
+        "round": 3,
+        "qualityAndCostPassed": true
+      }
+    ],
+    "developmentLead": true,
+    "productionQualified": false
+  },
+  "sharedWarmupMs": 13489.022333999997,
+  "newModelCostMicros": 61425,
+  "strongFallbackExercised": false,
+  "compilerCorrectionsAccepted": 4,
+  "runs": [
+    {
+      "policy": "r1-cheap",
+      "fullPassed": true,
+      "fullNativeEvents": 26,
+      "costMicros": 1740,
+      "normalizedMicros": 1740,
+      "workflowMs": 6095.641125000002,
+      "calls": [
+        {
+          "role": "cheap",
+          "model": "openai/gpt-6-luna",
+          "costMicros": 1740,
+          "normalizedMicros": 1740,
+          "usage": {
+            "uncachedInputTokens": 15392,
+            "cacheReadInputTokens": 0,
+            "cacheWriteInputTokens": 0,
+            "cacheWrite1hInputTokens": 0,
+            "outputTokens": 401
+          },
+          "elapsedMs": 3249.055375,
+          "publicPassed": true,
+          "publicNativeEvents": 25,
+          "compilerRepair": {
+            "accepted": true,
+            "edits": [
+              {
+                "path": "internal/github/client.go",
+                "line": 400,
+                "column": 11
+              }
+            ],
+            "provenance": [
+              {
+                "path": "internal/github/client.go",
+                "beforeSha256": "d1625acc82fa21edce3aeef40b805ec8387f9b6580025d0f4321dbabf4137a9b",
+                "afterSha256": "e3b1a861a85d3ed716407a847d9ebcce5e3eb7e716a687247759959b7fdea668"
+              }
+            ],
+            "originalCompileFailed": true,
+            "publicNativeEvents": 25
+          }
+        }
+      ]
+    },
+    {
+      "policy": "r1-strong",
+      "fullPassed": true,
+      "fullNativeEvents": 26,
+      "costMicros": 16867,
+      "normalizedMicros": 16867,
+      "workflowMs": 8892.468666,
+      "calls": [
+        {
+          "role": "strong",
+          "model": "openai/gpt-6.1-terra",
+          "costMicros": 16867,
+          "normalizedMicros": 16867,
+          "usage": {
+            "uncachedInputTokens": 15392,
+            "cacheReadInputTokens": 0,
+            "cacheWriteInputTokens": 0,
+            "cacheWrite1hInputTokens": 0,
+            "outputTokens": 295
+          },
+          "elapsedMs": 5532.119207999996,
+          "publicPassed": true,
+          "publicNativeEvents": 25
+        }
+      ]
+    },
+    {
+      "policy": "r1-cascade",
+      "fullPassed": true,
+      "fullNativeEvents": 26,
+      "costMicros": 1712,
+      "normalizedMicros": 1712,
+      "workflowMs": 4890.695916999997,
+      "calls": [
+        {
+          "role": "cheap",
+          "model": "openai/gpt-6-luna",
+          "costMicros": 1712,
+          "normalizedMicros": 1712,
+          "usage": {
+            "uncachedInputTokens": 15392,
+            "cacheReadInputTokens": 0,
+            "cacheWriteInputTokens": 0,
+            "cacheWrite1hInputTokens": 0,
+            "outputTokens": 344
+          },
+          "elapsedMs": 2708.451958999998,
+          "publicPassed": true,
+          "publicNativeEvents": 25
+        }
+      ]
+    },
+    {
+      "policy": "r2-strong",
+      "fullPassed": true,
+      "fullNativeEvents": 26,
+      "costMicros": 17057,
+      "normalizedMicros": 17057,
+      "workflowMs": 7771.5846669999955,
+      "calls": [
+        {
+          "role": "strong",
+          "model": "openai/gpt-6.1-terra",
+          "costMicros": 17057,
+          "normalizedMicros": 17057,
+          "usage": {
+            "uncachedInputTokens": 15392,
+            "cacheReadInputTokens": 0,
+            "cacheWriteInputTokens": 0,
+            "cacheWrite1hInputTokens": 0,
+            "outputTokens": 333
+          },
+          "elapsedMs": 5582.745208,
+          "publicPassed": true,
+          "publicNativeEvents": 25
+        }
+      ]
+    },
+    {
+      "policy": "r2-cascade",
+      "fullPassed": true,
+      "fullNativeEvents": 26,
+      "costMicros": 1818,
+      "normalizedMicros": 1818,
+      "workflowMs": 6349.740958000002,
+      "calls": [
+        {
+          "role": "cheap",
+          "model": "openai/gpt-6-luna",
+          "costMicros": 1818,
+          "normalizedMicros": 1818,
+          "usage": {
+            "uncachedInputTokens": 15392,
+            "cacheReadInputTokens": 0,
+            "cacheWriteInputTokens": 0,
+            "cacheWrite1hInputTokens": 0,
+            "outputTokens": 556
+          },
+          "elapsedMs": 4581.927125000002,
+          "publicPassed": true,
+          "publicNativeEvents": 25
+        }
+      ]
+    },
+    {
+      "policy": "r2-cheap",
+      "fullPassed": true,
+      "fullNativeEvents": 26,
+      "costMicros": 1733,
+      "normalizedMicros": 1733,
+      "workflowMs": 4772.238749999997,
+      "calls": [
+        {
+          "role": "cheap",
+          "model": "openai/gpt-6-luna",
+          "costMicros": 1733,
+          "normalizedMicros": 1733,
+          "usage": {
+            "uncachedInputTokens": 15392,
+            "cacheReadInputTokens": 0,
+            "cacheWriteInputTokens": 0,
+            "cacheWrite1hInputTokens": 0,
+            "outputTokens": 386
+          },
+          "elapsedMs": 2999.7127919999984,
+          "publicPassed": true,
+          "publicNativeEvents": 25,
+          "compilerRepair": {
+            "accepted": true,
+            "edits": [
+              {
+                "path": "internal/github/client.go",
+                "line": 401,
+                "column": 11
+              }
+            ],
+            "provenance": [
+              {
+                "path": "internal/github/client.go",
+                "beforeSha256": "9d56bae813f331c5d12df76d4e0bc4d45be24fb63e0a28da1aeff54fc30a03f5",
+                "afterSha256": "7e75104be160be4668ae2622452d591c1a254860c13cd4ff209ef9e5ae10ecf9"
+              }
+            ],
+            "originalCompileFailed": true,
+            "publicNativeEvents": 25
+          }
+        }
+      ]
+    },
+    {
+      "policy": "r3-cascade",
+      "fullPassed": true,
+      "fullNativeEvents": 26,
+      "costMicros": 1733,
+      "normalizedMicros": 1733,
+      "workflowMs": 5635.425916,
+      "calls": [
+        {
+          "role": "cheap",
+          "model": "openai/gpt-6-luna",
+          "costMicros": 1733,
+          "normalizedMicros": 1733,
+          "usage": {
+            "uncachedInputTokens": 15392,
+            "cacheReadInputTokens": 0,
+            "cacheWriteInputTokens": 0,
+            "cacheWrite1hInputTokens": 0,
+            "outputTokens": 386
+          },
+          "elapsedMs": 3322.9253329999992,
+          "publicPassed": true,
+          "publicNativeEvents": 25,
+          "compilerRepair": {
+            "accepted": true,
+            "edits": [
+              {
+                "path": "internal/github/client.go",
+                "line": 401,
+                "column": 11
+              }
+            ],
+            "provenance": [
+              {
+                "path": "internal/github/client.go",
+                "beforeSha256": "9d56bae813f331c5d12df76d4e0bc4d45be24fb63e0a28da1aeff54fc30a03f5",
+                "afterSha256": "7e75104be160be4668ae2622452d591c1a254860c13cd4ff209ef9e5ae10ecf9"
+              }
+            ],
+            "originalCompileFailed": true,
+            "publicNativeEvents": 25
+          }
+        }
+      ]
+    },
+    {
+      "policy": "r3-cheap",
+      "fullPassed": true,
+      "fullNativeEvents": 26,
+      "costMicros": 1733,
+      "normalizedMicros": 1733,
+      "workflowMs": 5002.804042000003,
+      "calls": [
+        {
+          "role": "cheap",
+          "model": "openai/gpt-6-luna",
+          "costMicros": 1733,
+          "normalizedMicros": 1733,
+          "usage": {
+            "uncachedInputTokens": 15392,
+            "cacheReadInputTokens": 0,
+            "cacheWriteInputTokens": 0,
+            "cacheWrite1hInputTokens": 0,
+            "outputTokens": 386
+          },
+          "elapsedMs": 2999.9709999999977,
+          "publicPassed": true,
+          "publicNativeEvents": 25,
+          "compilerRepair": {
+            "accepted": true,
+            "edits": [
+              {
+                "path": "internal/github/client.go",
+                "line": 401,
+                "column": 11
+              }
+            ],
+            "provenance": [
+              {
+                "path": "internal/github/client.go",
+                "beforeSha256": "9d56bae813f331c5d12df76d4e0bc4d45be24fb63e0a28da1aeff54fc30a03f5",
+                "afterSha256": "7e75104be160be4668ae2622452d591c1a254860c13cd4ff209ef9e5ae10ecf9"
+              }
+            ],
+            "originalCompileFailed": true,
+            "publicNativeEvents": 25
+          }
+        }
+      ]
+    },
+    {
+      "policy": "r3-strong",
+      "fullPassed": true,
+      "fullNativeEvents": 26,
+      "costMicros": 17032,
+      "normalizedMicros": 17032,
+      "workflowMs": 8826.623959000004,
+      "calls": [
+        {
+          "role": "strong",
+          "model": "openai/gpt-6.1-terra",
+          "costMicros": 17032,
+          "normalizedMicros": 17032,
+          "usage": {
+            "uncachedInputTokens": 15392,
+            "cacheReadInputTokens": 0,
+            "cacheWriteInputTokens": 0,
+            "cacheWrite1hInputTokens": 0,
+            "outputTokens": 328
+          },
+          "elapsedMs": 6393.026540999999,
+          "publicPassed": true,
+          "publicNativeEvents": 25
+        }
+      ]
+    }
+  ],
+  "limits": [
+    "One exposed historical task, unknown training exposure; repeats are not independent tasks.",
+    "All policies passed. Cheap-only cost less and was faster than cascade; no superior collaboration quality demonstrated.",
+    "Independent model draws and shared caches prevent causal attribution of before/after timing differences.",
+    "Private harness and traces are not published; hashes alone do not make calls independently reproducible.",
+    "No production integration, deployment or default changes."
+  ]
+}

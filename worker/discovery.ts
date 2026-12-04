@@ -2,7 +2,7 @@ import { isMiniMaxVideoModel } from "../shared/minimax-video-binding.ts";
 import { qualifyMiniMaxEnvironmentBinding } from "./native-media-credential.ts";
 import { isPublishedMusicInputSupport } from "../shared/native-capabilities.ts";
 import { readPublishedInputOrigin } from "./published-input-receipt.ts";
-import { manifestOnlyPublicCatalog } from "./public-model-discovery-formats.ts";
+import { manifestOnlyPublicCatalog } from "./model-discovery-formats.ts";
 import { modelExecutable } from "../shared/route-catalog.ts";
 import { fusionAdviserModels } from "../shared/fusion-strategy.ts";
 import { nativeModelEligible, nativeModelEligibilityRevision } from "../shared/native-model-eligibility.ts";
@@ -16,8 +16,10 @@ import { fusionCatalogReadiness } from "./fusion-readiness";
 import { concreteOpenAiSelection, isSelectionFailure, type ProxySelection } from "./proxy-selection";
 import { resolveTemplate } from "./provider-templates.ts";
 import { listConnections } from "./authority";
-import { activeOperationCandidates, policyGrantCandidates, selectPolicyCandidates } from "./grant-selection";
-import { assertOperationConfiguration, openRouterPcmModel, type GrantRequirement } from "./provider-auth";
+import { activeOperationCandidates } from "./grant-eligibility";
+import { policyGrantCandidates, selectPolicyCandidates } from "./grant-selection";
+import { assertOperationConfiguration } from "./provider-auth";
+import { openRouterPcmModel, type GrantRequirement } from "./grant-compatibility";
 import { budgetPrincipal } from "./budget-scope";
 import { budgetStatus, providerBudgetStatus } from "./ledgers";
 import { operationAffordability, type OperationAffordability } from "./operation-budget";
@@ -26,10 +28,11 @@ import { publicSession, sessionPolicies, sessionPolicyIdentity, verifiedAccessSe
 import { contentRetentionDefault } from "./content-retention.ts";
 import { loadFusionConfig } from "./fusion-config";
 import { FUSION_MODEL_ID } from "./fusion";
-import { authenticateProxyKey, proxyAdmission } from "./proxy-auth";
-import { assertProviderAccess, listHealth, modelRoute, modelSupportsEndpoint, providerReadinessForState, snapshot, unifiedPathForEndpoint, type Readiness } from "./providers";
-import type { AccessSession, AuthorizedIdentity, CompiledModel, CompiledProvider, Env, UpstreamGrant } from "./types";
-import { errorResponse, HttpError, privateJson, sha256Hex } from "./utils";
+import { authenticateProxyKey, hasProxyKeyIntent, proxyAdmission } from "./proxy-auth";
+import { assertProviderAccess, listHealth, providerReadinessForState, type Readiness } from "./providers"; import { modelRoute, snapshot, unifiedPathForEndpoint } from "./provider-catalog"; import { modelSupportsEndpoint } from "../shared/route-catalog.ts";
+import type { AccessPolicyEntry, AccessSession, AuthorizedIdentity, CompiledModel, CompiledProvider, Env, UpstreamGrant } from "./types";
+import { errorResponse, privateJson, sha256Hex } from "./utils";
+import { HttpError } from "./http-error";
 import { responsesControl } from "./responses-lifecycle.ts";
 import { HotCache, hotCacheConfig, hotCacheNow, registerHotCache } from "./hot-cache.ts";
 import { coloGet, coloPut } from "./colo-cache.ts";
@@ -39,7 +42,7 @@ import { copilotPublicRecord, qualifiedPublicModel, type CopilotPublicDiscoveryV
 // and policy projections are always rebuilt from this request's observations.
 function staticProviderProjection(provider: CompiledProvider) {
   const models = new Map(provider.models.map(model => {
-    const display_name = `${provider.display_name} · ${model.id}`;
+    const display_name = model.displayName ?? `${provider.display_name} · ${model.id}`;
     const availability = model.availability ? { availability: structuredClone(model.availability) } : {};
     return [model.id, {
       openai: Object.freeze({ id: model.id, object: "model", owned_by: provider.id, display_name, ...availability }),
@@ -59,21 +62,30 @@ function compiledProjection(provider: CompiledProvider) {
 export async function sessionResponse(request: Request, env: Env): Promise<Response> {
   const session = await verifiedAccessSession(request, env);
   if (!session) return errorResponse("access_session_required", "a verified Cloudflare Access session is required", 401);
+  if (new URL(request.url).searchParams.get("view") === "access") {
+    // New policy drafts need the configured default, not an invented effective
+    // retention verdict. No catalog, policy or balance reads on the gate.
+    return privateJson({ ...publicSession(session), accessView: { defaultRetentionEnabled: contentRetentionDefault(env) } } satisfies SessionResponse);
+  }
   let entitlements: SessionResponse["entitlements"];
   let entitlementsError: string | undefined;
+  let entries: AccessPolicyEntry[] | undefined;
   try {
-    const resolved = await sessionEntitlements(session, env);
-    entitlements = { providers: resolved.rows, catalog: catalogProjection(resolved), policies: await sessionPolicyLimits(session, env) };
+    entries = await sessionPolicies(session, env);
+    entitlements = await sessionDetails(session, env, entries);
   }
   catch (error) { entitlementsError = error instanceof Error ? error.message : "entitlements unavailable"; }
-  return privateJson({ ...publicSession(session), entitlements, entitlementsError, contentRetention: await retentionView(session, env) } satisfies SessionResponse);
+  // A discovery failure can degrade the catalog, never guess retention. If the
+  // policy read itself failed, retain the independent retry for that field.
+  const contentRetention = retentionView(session, env, entries ?? await sessionPolicies(session, env));
+  return privateJson({ ...publicSession(session), entitlements, entitlementsError, contentRetention } satisfies SessionResponse);
 }
 
 export async function entitlementResponse(request: Request, env: Env): Promise<Response> {
   const session = await verifiedAccessSession(request, env);
   if (!session) return errorResponse("access_session_required", "entitlements require a verified Cloudflare Access session", 401);
-  const resolved = await sessionEntitlements(session, env);
-  return privateJson({ session: publicSession(session), providers: resolved.rows, catalog: catalogProjection(resolved), policies: await sessionPolicyLimits(session, env), contentRetention: await retentionView(session, env) } satisfies EntitlementsResponse);
+  const entries = await sessionPolicies(session, env);
+  return privateJson({ session: publicSession(session), ...await sessionDetails(session, env, entries), contentRetention: retentionView(session, env, entries) } satisfies EntitlementsResponse);
 }
 
 export async function avatarResponse(request: Request, env: Env): Promise<Response> {
@@ -104,7 +116,7 @@ function modelsBody(entitlements: ClientEntitlements, anthropic: boolean): unkno
   const inventory = entitlements.inventory;
   if (anthropic) {
     const data = snapshot.providers.flatMap((provider) => (inventory.get(provider.id)?.models ?? []).filter((model) => model.capabilities.includes("llm.messages")).map((model) => compiledProjection(provider).models.get(model.id)?.anthropic ?? ({
-      id: model.id, type: "model", display_name: `${provider.display_name} · ${model.id}`, created_at: "1970-01-01T00:00:00Z",
+      id: model.id, type: "model", display_name: model.displayName ?? `${provider.display_name} · ${model.id}`, created_at: "1970-01-01T00:00:00Z",
       capabilities: null, max_input_tokens: model.pricing?.unit != null ? null : model.pricing?.maxInputTokens ?? null, max_tokens: model.pricing?.unit != null ? null : model.pricing?.defaultMaxOutputTokens ?? null,
     })));
     return { data, first_id: data[0]?.id ?? null, has_more: false, last_id: data.at(-1)?.id ?? null };
@@ -112,7 +124,7 @@ function modelsBody(entitlements: ClientEntitlements, anthropic: boolean): unkno
   const data = snapshot.providers.flatMap((provider) => (inventory.get(provider.id)?.models ?? []).flatMap((model) => {
     const capabilities = model.capabilities;
     const compiled = compiledProjection(provider).models.get(model.id)?.openai;
-    return capabilities.length ? [{ ...(compiled ?? { id: model.id, object: "model", owned_by: provider.id, display_name: `${provider.display_name} · ${model.id}` }), capabilities }] : [];
+    return capabilities.length ? [{ ...(compiled ?? { id: model.id, object: "model", owned_by: provider.id, display_name: model.displayName ?? `${provider.display_name} · ${model.id}` }), capabilities }] : [];
   }));
   const fusion = rows.find((row) => row.provider === "clawrouter");
   if (fusion?.allowed && fusion.readiness.executable) data.unshift({
@@ -209,7 +221,7 @@ export function* copilotDiscoveryPieces(view: CopilotPublicDiscoveryView, varian
 function supportsHostedSearch(provider: CompiledProvider, model: CompiledModel, endpointId: string): boolean {
   const endpoint = provider.endpoints.find(endpoint => endpoint.id === endpointId);
   const facts = model.nativeCapabilities?.endpoints[endpointId];
-  return provider.id === "openai" && endpointId === "responses" && endpoint?.path === "/v1/responses"
+  return ["openai", "xai"].includes(provider.id) && endpointId === "responses" && endpoint?.path === "/v1/responses"
     && endpoint.method === "POST" && endpoint.request_format === "openai.responses" && endpoint.response_format === "openai.responses"
     && model.capabilities.includes("llm.responses") && modelSupportsEndpoint(provider, model, endpoint)
     && model.nativeCapabilities?.version === "clawrouter.native-capabilities.v1"
@@ -298,6 +310,14 @@ function catalogProjection(entitlements: ClientEntitlements, publicOrigin: strin
   return { version: "clawrouter.client-catalog.v1", observedAt: entitlements.observedAt, scope: entitlements.scope, providers };
 }
 
+// Authenticated control-plane callers reuse the exact inference eligibility
+// projection. Rebuild from this request's admission; never cache this separately.
+export async function catalogForProxyIdentity(auth: AuthorizedIdentity, env: Env): Promise<ClientCatalog> {
+  return catalogProjection(await entitlementRowsForEntries([auth], env, {
+    authType: auth.authType, credentialId: auth.credentialId, principalId: auth.principalId,
+  }));
+}
+
 export async function meResponse(request: Request, env: Env): Promise<Response> {
   const session = await verifiedAccessSession(request, env);
   if (session) return privateJson(publicSession(session));
@@ -315,14 +335,28 @@ interface EntitlementRow {
   readiness: Readiness;
 }
 
-async function sessionEntitlements(session: AccessSession, env: Env): Promise<ClientEntitlements> {
-  const identities = (await sessionPolicies(session, env)).map((entry) => sessionPolicyIdentity(session, entry));
-  return entitlementRowsForEntries(identities, env, { authType: "access", credentialId: null, principalId: session.email });
+function sessionEntitlements(session: AccessSession, env: Env, entries: AccessPolicyEntry[], balances?: PolicyBalances): Promise<ClientEntitlements> {
+  const identities = entries.map((entry) => sessionPolicyIdentity(session, entry));
+  return entitlementRowsForEntries(identities, env, { authType: "access", credentialId: null, principalId: session.email }, balances);
 }
 
-async function entitlementRowsForEntries(identities: AuthorizedIdentity[], env: Env, scope: ClientEntitlements["scope"]): Promise<ClientEntitlements> {
+// One verified principal, one ordered policy snapshot and one observation per
+// selected policy for this response only. Nothing here authorizes a later call.
+type PolicyBalances = Map<string, ReturnType<typeof budgetStatus>>;
+async function sessionDetails(session: AccessSession, env: Env, entries: AccessPolicyEntry[]) {
+  const balances: PolicyBalances = new Map();
+  const resolved = await sessionEntitlements(session, env, entries, balances);
+  const policies = await Promise.all(entries.map(async ({ policyId, policy }) => ({
+    policyId, models: policy.models ?? null, serviceTiers: policy.serviceTiers ?? null, limitHint: policy.limitHint ?? null,
+    dailyBudgetMicros: policy.dailyBudgetMicros ?? null, weeklyBudgetMicros: policy.weeklyBudgetMicros ?? null,
+    budget: await (balances.get(policyId) ?? budgetStatus(env, policyId, policy, policy.budgetScope === "principal" ? session.email : null)),
+  })));
+  return { providers: resolved.rows, catalog: catalogProjection(resolved), policies };
+}
+
+async function entitlementRowsForEntries(identities: AuthorizedIdentity[], env: Env, scope: ClientEntitlements["scope"], balances?: PolicyBalances): Promise<ClientEntitlements> {
   const observedAt = new Date().toISOString();
-  const [inventory, fusionConfig] = await Promise.all([clientInventory(identities, env), loadFusionConfig(env)]);
+  const [inventory, fusionConfig] = await Promise.all([clientInventory(identities, env, balances), loadFusionConfig(env)]);
   const rows = snapshot.providers.map((provider) => {
     const policies = identities.filter((entry) => entry.policy.enabled && (!entry.policy.providers.length || entry.policy.providers.includes(provider.id))).map((entry) => entry.policyId);
     return { provider: provider.id, displayName: provider.display_name, serviceKind: provider.service_kind, allowed: policies.length > 0, policies, readiness: inventory.get(provider.id)!.readiness };
@@ -406,11 +440,11 @@ async function discoveryResponse(request: Request, env: Env, variant: string, re
   // Freeze the configured value once for both cache identity and projection.
   // Request/forwarded origins and publication response URLs cannot supply it.
   const publicOrigin = readPublishedInputOrigin(env.CLAWROUTER_PUBLIC_ORIGIN);
-  const hasKey = ["authorization", "x-api-key", "x-goog-api-key", "api-key"].some((name) => request.headers.get(name)?.includes("clawrouter-") || request.headers.get(name)?.includes("ocpk_"));
+  const hasKey = hasProxyKeyIntent(request.headers);
   if (!hasKey) {
     const session = await verifiedAccessSession(request, env);
     if (!session) return errorResponse("client_auth_required", "a valid ClawRouter proxy key or Cloudflare Access session is required", 401);
-    return privateJson(render(await sessionEntitlements(session, env), publicOrigin));
+    return privateJson(render(await sessionEntitlements(session, env, await sessionPolicies(session, env)), publicOrigin));
   }
   const auth = await authenticateProxyKey(request.headers, env, snapshot.providers.map(provider => ({ id: provider.id, tokenRef: provider.auth.schemes.find(scheme => scheme.type === "oauth")?.tokenRef ?? provider.id })), true);
   if (auth instanceof Response) return auth;
@@ -443,7 +477,7 @@ async function discoveryResponse(request: Request, env: Env, variant: string, re
   return privateJson(body);
 }
 
-async function clientInventory(identities: AuthorizedIdentity[], env: Env) {
+async function clientInventory(identities: AuthorizedIdentity[], env: Env, policyBalances: PolicyBalances = new Map()) {
   // Authentication and policy resolution have finished. These independent,
   // request-local observations must not serialize behind advisory KV health.
   const admission = identities.length === 1 ? proxyAdmission(identities[0]) : undefined;
@@ -456,7 +490,6 @@ async function clientInventory(identities: AuthorizedIdentity[], env: Env) {
       return Promise.all(entries.map((entry) => policyGrantCandidates(entry, provider.id, env, provider.auth.schemes.find((scheme) => scheme.type === "oauth")?.tokenRef ?? provider.id, undefined, proxyAdmission(entry)?.pools[provider.id])));
     })),
   ]);
-  const policyBalances = new Map<string, ReturnType<typeof budgetStatus>>();
   const views = await Promise.all(snapshot.providers.map(async (provider, index) => {
     const pools = providerPools[index];
     const savedConnection = connections.find((connection) => connection.providerId === provider.id);
@@ -615,13 +648,14 @@ async function clientInventory(identities: AuthorizedIdentity[], env: Env) {
         const native: CatalogOffer = { ...common, routeKind: keyScope ? nativeEnabled ? "native" : "manifest" : "playground", route: keyScope && nativeEnabled ? `/v1/native/${provider.id}${endpoint.path}` : `/v1/${keyScope ? "" : "playground/"}proxy/${provider.id}/${endpoint.id}` };
         const unified = !manifestOnlyPublicCatalog(endpoint.request_format) && endpoint.request_format !== "featherless.catalog" && model && unifiedPathForEndpoint(provider, endpoint);
         let hostedToolAdmission: CatalogOffer["hostedToolAdmission"];
-        if (keyScope && mode === "http" && common.eligible && model && unified === "/v1/responses" && supportsHostedSearch(provider, model, endpoint.id)) {
+        if (keyScope && mode === "http" && common.eligible && model && (provider.id === "xai" || unified === "/v1/responses") && supportsHostedSearch(provider, model, endpoint.id)) {
           const hosted = operationAffordability(auth, connection, model, capability, endpoint, context.observation, { tools: [{ type: "web_search" }] }, provider.id);
           if (hosted.status !== "exact-blocked" || hosted.reasonCode === "pricing_required") hostedToolAdmission = {
             version: "clawrouter.hosted-tool-admission.v1", web_search: hosted.reasonCode === "pricing_required" ? "pricing_required" : "admitted",
           };
         }
-        return [...(mode === "http" || nativeEnabled ? [native] : []), ...(unified ? [{ ...common, ...(hostedToolAdmission ? { hostedToolAdmission } : {}), routeKind: "unified" as const, route: keyScope ? unified : `/v1/playground${unified}` }] : [])];
+        if (provider.id === "xai" && hostedToolAdmission) native.hostedToolAdmission = hostedToolAdmission;
+        return [...(mode === "http" || nativeEnabled ? [native] : []), ...(unified ? [{ ...common, ...(provider.id === "openai" && hostedToolAdmission ? { hostedToolAdmission } : {}), routeKind: "unified" as const, route: keyScope ? unified : `/v1/playground${unified}` }] : [])];
       });
     });
     const endpoints = [...new Set(offers.filter((offer) => offer.eligible && offer.transport === "http").map((offer) => offer.endpoint))];
@@ -644,8 +678,8 @@ async function clientInventory(identities: AuthorizedIdentity[], env: Env) {
 }
 
 
-async function retentionView(session: AccessSession, env: Env) {
-  const enabledByPolicy = (await sessionPolicies(session, env)).some((entry) => entry.policy.retainRequestContent !== false);
+function retentionView(session: AccessSession, env: Env, entries: AccessPolicyEntry[]) {
+  const enabledByPolicy = entries.some((entry) => entry.policy.retainRequestContent !== false);
   return { enabled: enabledByPolicy && !session.contentRetentionDisabled, retentionDays: 30, policyEnabled: enabledByPolicy, userExempt: session.contentRetentionDisabled, defaultEnabled: contentRetentionDefault(env) };
 }
 
@@ -658,8 +692,4 @@ function connectionTypes(provider: CompiledProvider): string[] {
     else types.add("cloudflare_binding");
   }
   return [...types].sort();
-}
-
-async function sessionPolicyLimits(session: AccessSession, env: Env) {
-  return Promise.all((await sessionPolicies(session, env)).map(async ({ policyId, policy }) => ({ policyId, models: policy.models ?? null, serviceTiers: policy.serviceTiers ?? null, limitHint: policy.limitHint ?? null, dailyBudgetMicros: policy.dailyBudgetMicros ?? null, weeklyBudgetMicros: policy.weeklyBudgetMicros ?? null, budget: await budgetStatus(env, policyId, policy, policy.budgetScope === "principal" ? session.email : null) })));
 }

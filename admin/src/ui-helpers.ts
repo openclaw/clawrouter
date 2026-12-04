@@ -1,20 +1,22 @@
+import { operationKey, type CatalogTarget } from "./catalog-offers";
 import providerIconManifest from "./provider-icons.json";
-import { requestPriceInput, requestPricesInput } from "./request-price-input";
+import { dollarInputFromMicros, requestPricesInput } from "./request-price-input";
 import {
   catalogProviderIds,
-  currencyInput,
+  kindLabel,
   credentialOutcome,
   errorMessage,
   optionalNumber,
   parseGroups,
   playgroundAccessEndpoint,
   playgroundPayload,
+  playgroundServicePreset,
+  preferredPlaygroundEndpoint,
   playgroundResponseText,
   routeKey,
   tenantSummaryFallback,
   unique,
 } from "./domain";
-import { kindLabel } from "./components";
 import type {
   AccessPolicy,
   AccessRole,
@@ -64,8 +66,6 @@ export async function settled<T>(loader: () => Promise<T>): Promise<{ ok: true; 
     return { ok: false, error: errorMessage(error) };
   }
 }
-
-export { isTextualResponse, localLogin, playgroundRequest, request } from "./dashboard-fetch";
 
 export function createPlaygroundTurn(input: Omit<PlaygroundTurn, "id" | "response" | "rawResponse"> & { raw: string }): PlaygroundTurn {
   return {
@@ -293,7 +293,7 @@ export function serviceRouteRank(route: RouteCatalog["manifestProxy"][number]) {
   return 1;
 }
 
-export function serviceModelFromForm(form: PlaygroundForm, route?: RouteCatalog["manifestProxy"][number]) {
+export function serviceModelFromForm(form: Pick<PlaygroundForm, "servicePath" | "servicePayload">, route?: RouteCatalog["manifestProxy"][number]) {
   if (route?.pathParams?.includes("model")) return form.servicePath;
   try {
     const body = JSON.parse(form.servicePayload) as { model?: unknown };
@@ -325,13 +325,13 @@ export function policyFormFromPolicy(key: AccessPolicy): PolicyForm {
     tokenRole: key.tokenRole ?? "",
     tenantId: key.tenantId ?? "default",
     enabled: key.enabled,
-    monthlyBudgetMicros: currencyInput(key.monthlyBudgetMicros),
-    dailyBudgetMicros: currencyInput(key.dailyBudgetMicros),
-    weeklyBudgetMicros: currencyInput(key.weeklyBudgetMicros),
+    monthlyBudgetMicros: dollarInputFromMicros(key.monthlyBudgetMicros),
+    dailyBudgetMicros: dollarInputFromMicros(key.dailyBudgetMicros),
+    weeklyBudgetMicros: dollarInputFromMicros(key.weeklyBudgetMicros),
     serviceTierAllowed: (key.serviceTiers?.allowed ?? ["default", "flex", "priority"]).join(", "),
     serviceTierModels: key.serviceTiers?.models ? JSON.stringify(key.serviceTiers.models, null, 2) : "",
     limitHint: key.limitHint ?? "",
-    requestCostDollars: requestPriceInput(key.requestCostMicros),
+    requestCostDollars: dollarInputFromMicros(key.requestCostMicros),
     requestCostsDollars: requestPricesInput(key.requestCostsMicros),
     budgetScope: key.budgetScope ?? "policy",
     budgetMode: key.budgetMode ?? "reserve",
@@ -370,7 +370,10 @@ export function adminOverviewFromPolicies(keys: AccessPolicy[], credentials: Pro
   };
 }
 
-export function serviceItems(providers: ProviderRow[], routes: RouteCatalog, readinessByProvider: Record<string, ProviderReadiness> = {}, accessByProvider: Map<string, ProviderAccess> = new Map()): ServiceItem[] {
+// Manifest declarations are searchable inventory, not additional Playground targets.
+type CatalogSearchItem = ServiceItem & { manifestSearchModelIds?: string[] };
+
+export function serviceItems(providers: ProviderRow[], routes: RouteCatalog, readinessByProvider: Record<string, ProviderReadiness> = {}, accessByProvider: Map<string, ProviderAccess> = new Map()): CatalogSearchItem[] {
   const providerById = new Map(providers.map((provider) => [provider.id, provider]));
   const modelRoutesByProvider = routes.openaiCompatible.reduce((groups, route) => {
     groups.set(route.provider, [...(groups.get(route.provider) ?? []), route]);
@@ -402,10 +405,11 @@ export function serviceItems(providers: ProviderRow[], routes: RouteCatalog, rea
       category: provider?.class || (modelRoutes.length ? "model route" : "manifest proxy"),
       capabilities: unique([...(provider?.capabilities.map((capability) => capability.id) ?? []), ...models.flatMap((model) => model.capabilities)]),
       surfaces: unique([...publicRoutes, ...modelEndpoints, ...providerRoutes.flatMap((route) => route.methods)]),
-      route: routePaths.join(", ") || "/v1/proxy",
+      route: routePaths.join(", "),
       routeCount: routePaths.length,
       models: models.length,
       modelIds: models.map((model) => model.id),
+      manifestSearchModelIds: unique(providerRoutes.flatMap((route) => (route.models ?? []).map((model) => model.id))),
       access: accessByProvider.get(providerId),
       readiness: readinessByProvider[providerId],
       brandIcon: providerBrandIcon(providerId),
@@ -413,9 +417,91 @@ export function serviceItems(providers: ProviderRow[], routes: RouteCatalog, rea
   });
 }
 
-export function matchesServiceQuery(item: ServiceItem, query: string) {
+/** A convenience preset can select one concrete policy offer. Multiple matching
+ * grants remain distinct choices for the picker. */
+function presetOffers(targets: CatalogTarget[], provider: string, preset: Partial<PlaygroundForm>) {
+  return targets.filter(target => {
+    if (target.provider !== provider || target.blocker || target.mode !== preset.mode) return false;
+    if (target.mode === "model") return target.offer.modelId === preset.model
+      && (!preset.endpoint || target.offer.route === `/v1/playground${preset.endpoint}`);
+    if (!target.descriptor || routeKey(target.descriptor) !== preset.serviceRoute) return false;
+    const model = serviceModelFromForm({ servicePath: preset.servicePath ?? "", servicePayload: preset.servicePayload ?? "" }, target.descriptor);
+    return model ? target.offer.modelId === model || target.model?.upstream === model : target.offer.modelId === null;
+  });
+}
+
+export function exactPresetOffer(targets: CatalogTarget[], provider: string, preset: Partial<PlaygroundForm>) {
+  const matches = presetOffers(targets, provider, preset);
+  return matches.length === 1 ? matches[0] : null;
+}
+
+export function catalogLaunchOffer(targets: CatalogTarget[], service: ServiceItem, query: string, preset: Partial<PlaygroundForm> | null) {
+  const matches = preset ? presetOffers(targets, service.provider, preset) : [];
+  const needle = query.trim().toLowerCase();
+  if (needle && needle !== service.provider.toLowerCase() && needle !== service.name.toLowerCase()) {
+    return matches.length === 1 ? matches[0] : null;
+  }
+
+  // Prefer the existing preset, including chat when a model offers both
+  // conversation endpoints. Only a generic service can offer another request.
+  const eligible = matches.length ? matches : targets.filter(target => target.provider === service.provider && !target.blocker);
+  const first = eligible.find(target => target.mode === "model" && target.offer.route === "/v1/playground/v1/chat/completions") ?? eligible[0];
+  if (!first) return null;
+  return eligible.some(target => target !== first && operationKey(target) === operationKey(first)
+    && target.offer.modelId === first.offer.modelId) ? null : first;
+}
+
+export function catalogPlaygroundTarget(service: ServiceItem, query: string, models: CatalogModel[], routes: RouteCatalog["manifestProxy"]) {
+  const needle = query.trim();
+  const providerModels = models.filter((model) => model.provider === service.provider);
+  const providerRoutes = routes.filter((route) => route.provider === service.provider);
+  const folded = needle.toLowerCase();
+  // Opening a published conversation endpoint needs both that operation and a model that supports it.
+  if ((folded === "/v1/chat/completions" || folded === "/v1/responses") && service.surfaces.includes(folded)) {
+    const capability = folded === "/v1/responses" ? "llm.responses" : "llm.chat";
+    const model = providerModels.find(candidate => candidate.capabilities.includes(capability));
+    return { matchedModel: undefined, preset: model ? { mode: "model", model: model.id, endpoint: folded } as const : null };
+  }
+  // The Playground picker offers proxy models only when there are no conversation models.
+  const proxyModels = needle && !providerModels.length ? serviceModelOptions(providerRoutes) : [];
+  const ids = new Set([...service.modelIds, ...proxyModels.map((item) => item.model)]);
+  const matches = needle ? [...ids].filter((id) => id.toLowerCase() === folded) : [];
+  const matchedModel = ids.has(needle) ? needle : matches.length === 1 ? matches[0] : undefined;
+  const model = matchedModel ? providerModels.find((item) => item.id === matchedModel) : providerModels[0];
+  if (model) {
+    const endpoint = matchedModel ? { endpoint: preferredPlaygroundEndpoint(model) } : {};
+    return { matchedModel, preset: { mode: "model" as const, model: model.id, ...endpoint } };
+  }
+
+  const proxy = proxyModels.find((item) => item.model === matchedModel);
+  // Route search matches without case or surrounding whitespace. Only an exact
+  // published path selects an operation; fragments keep the service default.
+  const route = matchedModel ? proxy?.route
+    : providerRoutes.find((candidate) => candidate.route.toLowerCase() === folded) ?? providerRoutes[0];
+  if (route) {
+    const preset = playgroundServicePreset(route, proxy?.model);
+    if (!matchedModel || serviceModelFromForm(preset, route) === matchedModel) return { matchedModel, preset: { mode: "service" as const, ...preset } };
+  }
+  return { matchedModel, preset: null };
+}
+
+export function applyCatalogPlaygroundPreset(current: PlaygroundForm, preset: Partial<PlaygroundForm>, savedRoute?: RouteCatalog["manifestProxy"][number]): PlaygroundForm {
+  const next = { ...current, ...preset };
+  // The session form keeps one service body, even while a model is open.
+  // A Catalog sample seeds a new target; it must not overwrite that target's own edits.
+  if (preset.mode === "service" && savedRoute && routeKey(savedRoute) === next.serviceRoute && current.serviceRoute === next.serviceRoute
+    && current.serviceMethod === next.serviceMethod && current.servicePath === next.servicePath
+    && serviceModelFromForm(current, savedRoute) === serviceModelFromForm(next, savedRoute)) {
+    return { ...next, servicePayload: current.servicePayload };
+  }
+  return next;
+}
+
+export function matchesServiceQuery(item: CatalogSearchItem, query: string) {
   const needle = query.trim().toLowerCase();
   if (!needle) return true;
+  if (item.route.toLowerCase().includes(needle)) return true;
+  if (item.manifestSearchModelIds?.some((id) => id.toLowerCase().includes(needle))) return true;
   return [item.id, item.name, item.provider, item.kind, item.category, item.capabilities.join(" "), item.modelIds.join(" ")]
     .join(" ")
     .toLowerCase()
@@ -432,9 +518,9 @@ export interface CatalogModel {
   capabilities: string[];
 }
 
-export function playgroundCurl(form: PlaygroundForm, payload: unknown, route?: RouteCatalog["manifestProxy"][number]) {
+export function playgroundCurl(form: PlaygroundForm, payload: unknown, route?: RouteCatalog["manifestProxy"][number], offerPath?: string) {
   const method = "POST";
-  const endpoint = playgroundAccessEndpoint(form, route);
+  const endpoint = offerPath ?? playgroundAccessEndpoint(form, route);
   const lines = [`curl -X ${method} '${window.location.origin}${endpoint}' \\`, `  -b '$CLOUDFLARE_ACCESS_COOKIE' \\`, `  -H 'content-type: application/json' \\`, `  -d '${JSON.stringify(payload ?? {}, null, 2).replace(/'/g, `'\\''`)}'`];
   return lines.join("\n");
 }

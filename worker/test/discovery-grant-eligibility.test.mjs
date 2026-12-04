@@ -2,6 +2,7 @@ import { perRequestAuthority } from "./typescript-setup.mjs";
 perRequestAuthority();
 import assert from "node:assert/strict";
 import test from "node:test";
+import { accessBytesResponse } from "./access-byte-fixture.mjs";
 const { catalogResponse, modelsResponse, sessionResponse, entitlementResponse } = await import("../discovery.ts");
 const { sha256Hex } = await import("../utils.ts");
 
@@ -16,7 +17,11 @@ test("models and catalog share read-only grant eligibility, transport support, a
   const env = {
     OPENAI_API_KEY: "fixture-environment-key",
     POLICY_KV: {
-      async get(key) { return Array.isArray(key) ? new Map(key.map((item) => [item, grants.get(item) ?? null])) : grants.get(key) ?? null; },
+      async get(key, type) {
+        if (Array.isArray(key)) return new Map(key.map((item) => [item, grants.get(item) ?? null]));
+        const value = grants.get(key) ?? null;
+        return value !== null && type === "stream" ? accessBytesResponse(JSON.stringify(value)).body : value;
+      },
       async list({ prefix }) { return { keys: [...grants.keys()].filter((key) => key.startsWith(prefix)).map((name) => ({ name })), list_complete: true }; },
     },
     ACCESS_CONTROL: { idFromName: (name) => name, get: () => ({ fetch: async (url, init) => {
@@ -131,7 +136,7 @@ test("models and catalog share read-only grant eligibility, transport support, a
     assert.equal(view.nativeBaseUrl, "/v1/native/openai");
     assert.ok(view.offers.every((offer) => offer.transport === "http" && ["playground", "unified"].includes(offer.routeKind)));
     assert.ok(view.offers.every((offer) => offer.route.startsWith("/v1/playground/")));
-    assert.deepEqual([...new Set(view.offers.filter((offer) => offer.routeKind === "unified").map((offer) => offer.route))].sort(), ["/v1/playground/v1/audio/speech", "/v1/playground/v1/audio/transcriptions", "/v1/playground/v1/chat/completions", "/v1/playground/v1/decisions", "/v1/playground/v1/embeddings", "/v1/playground/v1/images/generations", "/v1/playground/v1/moderations", "/v1/playground/v1/responses", "/v1/playground/v1/responses/compact", "/v1/playground/v1/responses/input_tokens"]);
+    assert.deepEqual([...new Set(view.offers.filter((offer) => offer.routeKind === "unified").map((offer) => offer.route))].sort(), ["/v1/playground/v1/audio/speech", "/v1/playground/v1/audio/transcriptions", "/v1/playground/v1/chat/completions", "/v1/playground/v1/decisions", "/v1/playground/v1/embeddings", "/v1/playground/v1/images/edits", "/v1/playground/v1/images/generations", "/v1/playground/v1/moderations", "/v1/playground/v1/responses", "/v1/playground/v1/responses/compact", "/v1/playground/v1/responses/input_tokens"]);
     const moderationOffers = view.offers.filter(({ endpoint }) => endpoint === "moderations");
     assert.ok(moderationOffers.length > 0);
     assert.ok(moderationOffers.every(({ eligible, policyId, transport, affordability }) => eligible && policyId === "api" && transport === "http" && affordability === "exact-covered"));

@@ -1,5 +1,5 @@
 import { assertFalRunDispatch } from "./fal-dispatch.ts";
-import { canonicalMediaBase64, mediaObject } from "./managed-media-json.ts";
+import { canonicalMediaBase64, mediaObject } from "./media-wire.ts";
 import { readNativeJson } from "./native-json.ts";
 
 export const falImageModels = ["fal-ai/flux/dev", "fal-ai/flux/dev/image-to-image",
@@ -18,11 +18,8 @@ export function prepareFalImage(model: string, value: unknown): FalImageRequest 
   for (const character of value.prompt) { const code = character.codePointAt(0)!; if (code >= 0xd800 && code <= 0xdfff) fail("unicode"); }
   let count = 1, inputImages = 0, inputBytes = 0;
   const reference = (input: unknown) => {
-    if (typeof input !== "string") fail("inline_image");
-    const match = /^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/=_-]+)$/.exec(input);
-    if (!match) fail("inline_image");
-    const encoded = canonicalMediaBase64(match[2], 8 * 1024 * 1024, () => fail("image_base64"));
-    inputImages++; inputBytes += encoded.decodedBytes;
+    const bytes = falImageReferenceBytes(input, fail);
+    inputImages++; inputBytes += bytes;
     if (inputBytes > maxInput) fail("input_size");
   };
   if (krea) {
@@ -52,6 +49,15 @@ export function prepareFalImage(model: string, value: unknown): FalImageRequest 
   }
   return { model, path: "/" + model, body: structuredClone(value), count, inputImages, inputBytes,
     headers: new Headers({ "content-type": "application/json", accept: "application/json" }) };
+}
+export function measureFalImageReferences(inputs: readonly unknown[], fail: (reason: string) => never): { inputImages: number; inputBytes: number } {
+  let inputImages = 0, inputBytes = 0;
+  for (const input of inputs) {
+    inputBytes += falImageReferenceBytes(input, fail);
+    if (inputBytes > maxInput) fail("input_limit");
+    inputImages++;
+  }
+  return { inputImages, inputBytes };
 }
 export function assertFalImageDispatch(request: Request, prepared: FalImageRequest): void {
   assertFalRunDispatch(request, prepared, falImageModels, fail);
@@ -85,6 +91,12 @@ export function observeFalImage(value: unknown, prepared: FalImageRequest): {
 }
 export async function readFalImage(response: Response, prepared: FalImageRequest, signal: AbortSignal) {
   return readNativeJson(response, signal, maxEnvelope, value => observeFalImage(value, prepared), fail);
+}
+function falImageReferenceBytes(input: unknown, fail: (reason: string) => never): number {
+  if (typeof input !== "string") fail("inline_image");
+  const match = /^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/=_-]+)$/.exec(input);
+  if (!match) fail("inline_image");
+  return canonicalMediaBase64(match[2], 8 * 1024 * 1024, () => fail("image_base64")).decodedBytes;
 }
 function dimension(value: unknown): void { if (typeof value !== "number" || !Number.isInteger(value) || value < 1 || value > 14142) fail("dimension"); }
 function keys(value: Json, allowed: string[]): void { if (Object.keys(value).some(key => !allowed.includes(key))) fail("fields"); }

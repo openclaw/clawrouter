@@ -16,6 +16,21 @@ import type {
   ServiceOutcome,
 } from "./ui-types";
 
+export function kindLabel(kind: string) {
+  const labels: Record<string, string> = {
+    all: "all",
+    gateway_platform: "gateway",
+    llm: "model",
+    "llm-gateway": "gateway",
+    media: "media",
+    model_provider: "model",
+    oauth_platform: "oauth",
+    search: "search",
+    tool_provider: "tool",
+  };
+  return labels[kind] ?? kind.replace(/_/g, " ");
+}
+
 export interface CredentialSummary {
   credentialId: string;
   policyId: string;
@@ -77,6 +92,18 @@ export function grantNamesForService(service: ServiceItem, policies: AccessPolic
 }
 
 export function serviceOutcome(service: ServiceItem): ServiceOutcome {
+  if (service.publicListing) return {
+    label: "public listing", detail: "Published provider information. No personal browser operation is available for this listing.",
+    tone: "neutral", playable: false, blocked: false,
+  };
+  if ("offers" in service) {
+    if (!service.offers) return { label: "unknown", detail: "Current operation availability is unknown. Refresh the catalog before testing a request.", tone: "neutral", playable: false, blocked: false };
+    const playable = service.offers.some(target => !target.blocker);
+    if (playable || !service.readiness || service.readiness.executable) return { label: playable ? "usable" : "unavailable", detail: playable
+      ? "Choose an available operation and model. The gateway checks the final request and budget at dispatch."
+      : service.offers[0]?.blocker ?? "No browser operations are available for this identity.",
+      tone: playable ? "active" : "revoked", playable, blocked: !playable };
+  }
   if (service.access && !service.access.allowed) {
     return {
       label: "denied",
@@ -141,19 +168,6 @@ export function optionalNumber(value: string) {
   const parsed = Number(value);
   if (!Number.isSafeInteger(parsed) || parsed < 0) throw new Error(`${value} is not a non-negative safe integer`);
   return parsed;
-}
-
-export function optionalCurrencyMicros(value: string) {
-  if (!value.trim()) return undefined;
-  const normalized = value.replace(/[$,\s]/g, "");
-  const parsed = Number(normalized);
-  if (!Number.isFinite(parsed) || parsed < 0) throw new Error(`${value} is not a valid budget`);
-  return Math.round(parsed * 1_000_000);
-}
-
-export function currencyInput(value: number | null | undefined) {
-  if (value === undefined || value === null) return "";
-  return String(value / 1_000_000);
 }
 
 export function optionalDecimal(value: string) {
@@ -319,16 +333,12 @@ export function playgroundPayload(form: PlaygroundForm, route?: RouteCatalog["ma
     };
   }
   const maxTokens = optionalNumber(form.maxTokens);
-  const temperature = playgroundSupportsTemperature(form.model) ? optionalDecimal(form.temperature) : undefined;
+  const temperature = optionalDecimal(form.temperature);
   const messages = [...conversation, { role: "user" as const, content: form.prompt }];
   if (form.endpoint === "/v1/responses") {
-    return { model: form.model, input: messages, instructions: form.system || undefined, max_output_tokens: maxTokens, temperature };
+    return { model: form.model, input: messages, instructions: form.system || undefined, max_output_tokens: maxTokens, ...(temperature === undefined ? {} : { temperature }) };
   }
-  return { model: form.model, messages: [...(form.system ? [{ role: "system", content: form.system }] : []), ...messages], max_tokens: maxTokens, temperature };
-}
-
-export function playgroundSupportsTemperature(model: string) {
-  return model !== "clawrouter/fusion" && !/^openai\/gpt-5\.(?:4|5)(?:$|-)/.test(model);
+  return { model: form.model, messages: [...(form.system ? [{ role: "system", content: form.system }] : []), ...messages], max_tokens: maxTokens, ...(temperature === undefined ? {} : { temperature }) };
 }
 
 export function playgroundResponseText(raw: string) {
@@ -435,7 +445,8 @@ export function playgroundBlocker(form: PlaygroundForm, model: CatalogModel | un
   const provider = form.mode === "model" ? model?.provider : route?.provider;
   if (!provider) return null;
   const access = accessByProvider.get(provider);
-  if (!access?.allowed) return "Cloudflare Access identity is not granted this provider";
+  if (!access) return "Your access to this provider couldn’t be verified. You can keep editing your draft.";
+  if (!access.allowed) return "Cloudflare Access identity is not granted this provider";
   const readiness = readinessByProvider[provider];
   if (!readiness) return "provider readiness is unknown";
   if (!readiness.executable) return readiness.reasons[0] ?? `provider is ${readinessLabel(readiness)}`;

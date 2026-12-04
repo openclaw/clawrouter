@@ -76,7 +76,11 @@ test("cost classes preserve actual basis and keep unknown debits separate from n
   const estimate = projectUsageEvent(f.event(1, { cost_basis: "unpriced_usage", actual_cost_micros: 0, reporting_estimated_cost_micros: 15, reporting_estimate_reason: "cache_write_unreported_max_rate_allocation" }));
   assert.equal(estimate.costClass, "estimated"); assert.equal(estimate.reportingCostMicros, 15); assert.equal(estimate.recordedChargeMicros, 0); assert.equal(estimate.estimateReason, "cache_write_unreported_max_rate_allocation");
   assert.equal(reportingCost(f.event(1, { cost_basis: "unknown_future", actual_cost_micros: 3, reporting_estimated_cost_micros: 15, reporting_estimate_reason: "must-not-override-recorded-debit" })).costClass, "unknown");
-  assert.equal(reportingCost(f.event(1, { cost_basis: "policy_fixed", actual_cost_micros: 7, reporting_estimated_cost_micros: 15, reporting_estimate_reason: "unused" })).amount, 7);
+  // A fixed tariff's upstream estimate becomes the report amount; the debit stays the recorded charge.
+  const fixed = projectUsageEvent(f.event(1, { cost_basis: "policy_fixed", actual_cost_micros: 7, reporting_estimated_cost_micros: 15, reporting_estimate_reason: "upstream_manifest_rate" }));
+  assert.deepEqual([fixed.costClass, fixed.reportingCostMicros, fixed.recordedChargeMicros, fixed.estimateReason], ["estimated", 15, 7, "upstream_manifest_rate"]);
+  for (const extra of [{ reporting_estimate_reason: "" }, { reporting_estimated_cost_micros: -1 }, { reporting_estimated_cost_micros: null }])
+    assert.deepEqual(reportingCost(f.event(1, { cost_basis: "policy_fixed", actual_cost_micros: 7, reporting_estimated_cost_micros: 15, reporting_estimate_reason: "upstream_manifest_rate", ...extra })), { lane: "unattributed", costClass: "fixed", amount: 7 });
   assert.equal(projectUsageEvent(f.event(1, { request_format: "anthropic.messages", capability: "llm.count_tokens" })).callKind, "utility");
   assert.equal(projectUsageEvent(f.event(1, { request_format: "unknown.utility", capability: "llm.count_tokens" })).callKind, "generation");
   for (const [lane, expected] of [["api_key", "api"], ["environment", "api"], ["subscription", "subscription"], [null, "unattributed"]]) assert.equal(reportingCost(f.event(1, { grant_lane: lane })).lane, expected);
@@ -103,6 +107,23 @@ test("migration projection and progress rollback together on failure", () => {
   const sql = { exec(q, ...bindings) { if (q.startsWith("INSERT OR IGNORE INTO usage_report_events") && bindings[0] === "event-2") throw new Error("disk"); return original(q, ...bindings); } };
   assert.throws(() => migrateUsageReport(sql, f.state.storage.transactionSync, { apply: true }));
   assert.equal(f.report().metrics.calls, 3); assert.equal(f.db.prepare("SELECT COUNT(*) AS n FROM usage_report_events").get().n, 0); assert.equal(f.db.prepare("SELECT last_rowid FROM usage_report_migration").get().last_rowid, 0);
+});
+
+
+test("a malformed later migration row fails before deleting or inserting any report row", () => {
+  const f = usageReportFixture(); for (let i = 1; i < 4; i++) f.insert(f.event(i, { policy_id: "policy" })); f.open();
+  f.db.prepare("UPDATE usage_events SET event_json = 'null' WHERE id = 'event-2'").run();
+  const before = f.db.prepare("SELECT * FROM usage_events ORDER BY rowid").all();
+  const original = f.state.storage.sql.exec; let rowWrites = 0;
+  const sql = { exec(q, ...bindings) {
+    if (q.startsWith("DELETE FROM usage_report_events") || q.startsWith("INSERT OR IGNORE INTO usage_report_events")) rowWrites++;
+    return original(q, ...bindings);
+  } };
+  assert.throws(() => migrateUsageReport(sql, f.state.storage.transactionSync, { apply: true }));
+  assert.equal(rowWrites, 0);
+  assert.deepEqual(f.db.prepare("SELECT * FROM usage_events ORDER BY rowid").all(), before);
+  assert.equal(f.db.prepare("SELECT COUNT(*) AS n FROM usage_report_events").get().n, 0);
+  assert.equal(f.db.prepare("SELECT last_rowid FROM usage_report_migration").get().last_rowid, 0);
 });
 
 test("at most 100 lexical groups with honest truncation and complete totals/buckets", () => {

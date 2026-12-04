@@ -1,0 +1,200 @@
+{
+  "version": 1,
+  "date": "2026-12-01",
+  "scope": "Three distinct native Go repair tasks in two public repositories; one fresh draw per strategy. Recorded campaign inputs were excluded before inference. No pretraining exclusion or production qualification.",
+  "declaredModels": {
+    "cheap": "openai/gpt-6-luna",
+    "strong": "openai/gpt-6.1-terra"
+  },
+  "controls": {
+    "cheap": "One cheap generation.",
+    "strong": "One strong generation, with at most one strong repair after public failure.",
+    "fusion": "One cheap generation, with at most one strong repair after public failure."
+  },
+  "cases": [
+    {
+      "id": "markdown-number-precision",
+      "repository": "https://github.com/openclaw/notcrawl",
+      "parent": "c1c824119741f4f775aca2ea0361b43eb59ee57d",
+      "reference": "89eaeef880ff2dd2cff29ea50f25418a69aa52f2",
+      "package": "internal/markdown",
+      "baselineTests": 30,
+      "qualifiedTests": 32,
+      "publicRows": [
+        "9007199254740993",
+        "0.1234567890123456789"
+      ],
+      "hiddenRows": [
+        "-9007199254740993",
+        "1.234567890123456789e+20"
+      ]
+    },
+    {
+      "id": "retry-after-bounds",
+      "repository": "https://github.com/openclaw/slacrawl",
+      "parent": "e6b0bc0c4cc83197cdd8a488b93499c6075ba81f",
+      "reference": "41a28ebcc58bcfabfb675cc138b0f81ca2b204c4",
+      "package": "internal/slackapi",
+      "baselineTests": 170,
+      "qualifiedTests": 171,
+      "publicRows": [
+        "negative",
+        "first overflow",
+        "zero",
+        "maximum duration"
+      ],
+      "hiddenRows": [
+        "minimum integer",
+        "maximum integer",
+        "normal"
+      ]
+    },
+    {
+      "id": "schema-rollback",
+      "repository": "https://github.com/openclaw/slacrawl",
+      "parent": "35493fb5f717bab320a8a26ed9a824e0f20a9b73",
+      "reference": "5b1fc3c06c01251191bfa0fc3ea8204219a13bea",
+      "package": "internal/store",
+      "baselineTests": 137,
+      "qualifiedTests": 138,
+      "publicRows": [
+        "message_files"
+      ],
+      "hiddenRows": [
+        "idx_sync_state_updated"
+      ]
+    }
+  ],
+  "rows": [
+    {
+      "case": "markdown-number-precision",
+      "strategy": "cheap",
+      "passed": true,
+      "modelCalls": 1,
+      "costMicros": 2273,
+      "normalizedMicros": 1858,
+      "workflowMs": 5165.678749999999
+    },
+    {
+      "case": "markdown-number-precision",
+      "strategy": "strong",
+      "passed": true,
+      "modelCalls": 1,
+      "costMicros": 21858,
+      "normalizedMicros": 17710,
+      "workflowMs": 7668.751959000001
+    },
+    {
+      "case": "markdown-number-precision",
+      "strategy": "fusion",
+      "passed": true,
+      "modelCalls": 1,
+      "costMicros": 511,
+      "normalizedMicros": 2004,
+      "workflowMs": 8205.528958999988
+    },
+    {
+      "case": "retry-after-bounds",
+      "strategy": "strong",
+      "passed": true,
+      "modelCalls": 1,
+      "costMicros": 35826,
+      "normalizedMicros": 28814,
+      "workflowMs": 11136.143417
+    },
+    {
+      "case": "retry-after-bounds",
+      "strategy": "fusion",
+      "passed": true,
+      "modelCalls": 1,
+      "costMicros": 3745,
+      "normalizedMicros": 3043,
+      "workflowMs": 9060.815208999993
+    },
+    {
+      "case": "retry-after-bounds",
+      "strategy": "cheap",
+      "passed": true,
+      "modelCalls": 1,
+      "costMicros": 500,
+      "normalizedMicros": 3024,
+      "workflowMs": 8879.985249999998
+    },
+    {
+      "case": "schema-rollback",
+      "strategy": "fusion",
+      "passed": true,
+      "modelCalls": 1,
+      "costMicros": 9331,
+      "normalizedMicros": 7508,
+      "workflowMs": 7931.086416999999
+    },
+    {
+      "case": "schema-rollback",
+      "strategy": "cheap",
+      "passed": true,
+      "modelCalls": 1,
+      "costMicros": 1178,
+      "normalizedMicros": 7742,
+      "workflowMs": 13174.083333000002
+    },
+    {
+      "case": "schema-rollback",
+      "strategy": "strong",
+      "passed": true,
+      "modelCalls": 1,
+      "costMicros": 94372,
+      "normalizedMicros": 76138,
+      "workflowMs": 18551.659625
+    }
+  ],
+  "summary": {
+    "cheap": {
+      "successes": 3,
+      "costMicros": 3951,
+      "normalizedMicros": 12624,
+      "workflowMs": 27219.747333
+    },
+    "strong": {
+      "successes": 3,
+      "costMicros": 152056,
+      "normalizedMicros": 122662,
+      "workflowMs": 37356.555001
+    },
+    "fusion": {
+      "successes": 3,
+      "costMicros": 13587,
+      "normalizedMicros": 12555,
+      "workflowMs": 25197.43058499998
+    }
+  },
+  "method": {
+    "armOrder": "Cyclic by source; all selections fixed before full grading.",
+    "testPolicy": "Original package tests retained; original regression rows split into independently failing public and hidden views. All parent/reference views qualified before inference.",
+    "runtime": "Go 1.27.3; Linux arm64 test binaries; network-disabled container; original repository fixtures and package cwd.",
+    "referencePreflightRuns": 6,
+    "nativeRuns": 24,
+    "reasoning": "low",
+    "maxOutputTokens": 8192,
+    "maxRequestBytes": 400000,
+    "maximumModelCalls": 15,
+    "actualModelCalls": 9,
+    "repairCalls": 0,
+    "costBasis": "Fixed native usage tariffs, not invoices. Normalized cost prices all input tokens at the ordinary input rate, retaining output charges.",
+    "timingBasis": "Per-strategy generation, public verification and conditional repair; shared reference warmup and final grading excluded."
+  },
+  "conclusion": {
+    "strongSuccessesPreserved": true,
+    "collaborationGainDemonstrated": false,
+    "developmentLead": false,
+    "productionQualified": false,
+    "reason": "Every strategy solved all three tasks. Fusion invoked no strong repair and therefore behaved as another cheap-only sample. Cheap-only cost less than Fusion."
+  },
+  "provenance": {
+    "privateResultSha256": "6c3672bfcc1fb6e787f046e1b962dc86f83d14eaf4f78c47cd2dbb0d7cd58256",
+    "sourceCodePublished": false,
+    "rawPromptsPublished": false,
+    "rawResponsesPublished": false,
+    "swarm": "Receipt and budget validation using autoresearch-swarm; exploratory/self-reported, not independent attestation."
+  }
+}

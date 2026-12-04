@@ -106,6 +106,20 @@ for (const firstReadFails of [false, true]) {
   });
 }
 
+test("a late reconnect failure belongs to the submitted grant, not the newly selected account", async ({ page }) => {
+  const state = await openAccounts(page, false, true);
+  await page.getByRole("button", { name: "Reconnect with provider", exact: true }).click();
+  await expect.poll(() => state.writes.length).toBe(1);
+  await page.locator(".tableRow").filter({ hasText: "Account B" }).click();
+  const inspector = page.locator(".inspector");
+  await expect(inspector).toContainText("oauth/team_policy/account_b");
+  await state.writes[0].fulfill({ status: 400, json: { error: { message: "Provider declined this connection." } } });
+  await expect(page.getByRole("button", { name: "Reconnect with provider", exact: true })).toBeEnabled();
+  await expect(page.locator(".statusBar")).toContainText("Connection failed for account_a (policy: team_policy): Request failed (400): Provider declined this connection.");
+  await expect(inspector).not.toContainText("Provider declined this connection.");
+  expect(state.writes).toHaveLength(1);
+});
+
 test("held OAuth authorization blocks account writes and failure restores them", async ({ page }) => {
   const state = await openAccounts(page, false, true);
   state.holdBootstrap = true;

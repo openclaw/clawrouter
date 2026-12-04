@@ -1,0 +1,570 @@
+{
+  "schemaVersion": 1,
+  "scope": "Nine draws of three policies on one historical vCard repair task; no production qualification.",
+  "task": {
+    "id": "openclaw/clawdex@b34f23aa37f44f78e8de653955e41459878bc876",
+    "base": "bbd8591cd9d5dd44278ff3446b226665a4a2f8f5",
+    "oracle": "b34f23aa37f44f78e8de653955e41459878bc876",
+    "url": "https://github.com/openclaw/clawdex/commit/b34f23aa37f44f78e8de653955e41459878bc876"
+  },
+  "qualification": {
+    "protocolSha256": "e9a30511b5be44179d7b6a1c720afef555a2f4b59c0ac5e40040cd37e470659c",
+    "resultSha256": "4ca772e984452ace138bc95c215539f130a87bb568608df99514d93f83b3586a",
+    "publicNames": [
+      "TestWriteSkipsEmptyValuesAndEmptyList",
+      "TestCategoriesEscapeEachValue"
+    ],
+    "withheldNames": [
+      "TestWriteVCard",
+      "TestWriteVCardWithAvatar",
+      "TestWriteWithAvatarRejectsSymlinkEscapes",
+      "TestWriteFileIsPrivateAtomicAndAnchorsSymlinkedParent",
+      "TestWriteFileStreamsAtomicallyAndRejectsDirectoryForm",
+      "TestVCardHelpers",
+      "TestFoldedInvalidUTF8DoesNotHang",
+      "TestFoldedUTF8KeepsRuneBoundaries",
+      "TestWriteLongInvalidUTF8Name",
+      "TestFoldedPhysicalLinesFitOctetLimit"
+    ],
+    "publicCount": 2,
+    "fullCount": 12
+  },
+  "protocolSha256": "0bf07b52f340a689e4d0eef56966b94df9cebaca99d5eca60f0d23a4679e90a9",
+  "resultSha256": "b4b21c392bd33febaad1bbf66d870e49c8d27db2546f9243563cc65610007129",
+  "auditSha256": "ec5c57d8017b60711502c5079731770273a2eac14842c7fa161f89dd047ca87a",
+  "models": {
+    "openai/gpt-6-luna": {
+      "provider": "openai",
+      "upstream": "gpt-6-luna",
+      "price": {
+        "input": 1.0000000000000001e-07,
+        "cached": 1e-08,
+        "write": 1.25e-07,
+        "output": 5e-07,
+        "request": 0,
+        "tiers": []
+      },
+      "source": "https://developers.openai.com/api/docs/models/gpt-6-luna"
+    },
+    "openai/gpt-6.1-terra": {
+      "provider": "openai",
+      "upstream": "gpt-6.1-terra",
+      "price": {
+        "input": 1e-06,
+        "cached": 5e-08,
+        "write": 1.25e-06,
+        "output": 5e-06,
+        "request": 0,
+        "tiers": []
+      },
+      "source": "https://developers.openai.com/api/docs/models/gpt-6.1-terra"
+    }
+  },
+  "rows": [
+    {
+      "mode": "r1-cheap",
+      "fullPassed": true,
+      "costMicros": 678,
+      "workflowMs": 9706.211374999999,
+      "steps": [
+        {
+          "role": "cheap",
+          "model": "openai/gpt-6-luna",
+          "costMicros": 678,
+          "usage": {
+            "uncachedInputTokens": 3043,
+            "cacheReadInputTokens": 0,
+            "cacheWriteInputTokens": 0,
+            "cacheWrite1hInputTokens": 0,
+            "outputTokens": 747
+          },
+          "publicPassed": true
+        }
+      ],
+      "full": {
+        "valid": true,
+        "passed": true,
+        "topLevelTests": 12,
+        "tests": 12,
+        "failed": [],
+        "exitCode": 0
+      }
+    },
+    {
+      "mode": "r1-strong",
+      "fullPassed": true,
+      "costMicros": 4578,
+      "workflowMs": 8414.763583999993,
+      "steps": [
+        {
+          "role": "strong",
+          "model": "openai/gpt-6.1-terra",
+          "costMicros": 4578,
+          "usage": {
+            "uncachedInputTokens": 3043,
+            "cacheReadInputTokens": 0,
+            "cacheWriteInputTokens": 0,
+            "cacheWrite1hInputTokens": 0,
+            "outputTokens": 307
+          },
+          "publicPassed": true
+        }
+      ],
+      "full": {
+        "valid": true,
+        "passed": true,
+        "topLevelTests": 12,
+        "tests": 12,
+        "failed": [],
+        "exitCode": 0
+      }
+    },
+    {
+      "mode": "r1-cascade",
+      "fullPassed": true,
+      "costMicros": 706,
+      "workflowMs": 10187.060582999999,
+      "steps": [
+        {
+          "role": "cheap",
+          "model": "openai/gpt-6-luna",
+          "costMicros": 706,
+          "usage": {
+            "uncachedInputTokens": 3043,
+            "cacheReadInputTokens": 0,
+            "cacheWriteInputTokens": 0,
+            "cacheWrite1hInputTokens": 0,
+            "outputTokens": 802
+          },
+          "publicPassed": true
+        }
+      ],
+      "full": {
+        "valid": true,
+        "passed": true,
+        "topLevelTests": 12,
+        "tests": 12,
+        "failed": [],
+        "exitCode": 0
+      }
+    },
+    {
+      "mode": "r2-strong",
+      "fullPassed": true,
+      "costMicros": 4773,
+      "workflowMs": 10185.731790999998,
+      "steps": [
+        {
+          "role": "strong",
+          "model": "openai/gpt-6.1-terra",
+          "costMicros": 4773,
+          "usage": {
+            "uncachedInputTokens": 3043,
+            "cacheReadInputTokens": 0,
+            "cacheWriteInputTokens": 0,
+            "cacheWrite1hInputTokens": 0,
+            "outputTokens": 346
+          },
+          "publicPassed": true
+        }
+      ],
+      "full": {
+        "valid": true,
+        "passed": true,
+        "topLevelTests": 12,
+        "tests": 12,
+        "failed": [],
+        "exitCode": 0
+      }
+    },
+    {
+      "mode": "r2-cascade",
+      "fullPassed": true,
+      "costMicros": 691,
+      "workflowMs": 8706.044957999999,
+      "steps": [
+        {
+          "role": "cheap",
+          "model": "openai/gpt-6-luna",
+          "costMicros": 691,
+          "usage": {
+            "uncachedInputTokens": 3043,
+            "cacheReadInputTokens": 0,
+            "cacheWriteInputTokens": 0,
+            "cacheWrite1hInputTokens": 0,
+            "outputTokens": 773
+          },
+          "publicPassed": true
+        }
+      ],
+      "full": {
+        "valid": true,
+        "passed": true,
+        "topLevelTests": 12,
+        "tests": 12,
+        "failed": [],
+        "exitCode": 0
+      }
+    },
+    {
+      "mode": "r2-cheap",
+      "fullPassed": false,
+      "costMicros": 645,
+      "workflowMs": 7560.076499999996,
+      "steps": [
+        {
+          "role": "cheap",
+          "model": "openai/gpt-6-luna",
+          "costMicros": 645,
+          "usage": {
+            "uncachedInputTokens": 3043,
+            "cacheReadInputTokens": 0,
+            "cacheWriteInputTokens": 0,
+            "cacheWrite1hInputTokens": 0,
+            "outputTokens": 681
+          },
+          "publicPassed": true
+        }
+      ],
+      "full": {
+        "valid": true,
+        "passed": false,
+        "topLevelTests": 12,
+        "tests": 12,
+        "failed": [
+          "TestFoldedInvalidUTF8DoesNotHang",
+          "TestWriteLongInvalidUTF8Name"
+        ],
+        "exitCode": 1
+      }
+    },
+    {
+      "mode": "r3-cascade",
+      "fullPassed": false,
+      "costMicros": 647,
+      "workflowMs": 7482.822042,
+      "steps": [
+        {
+          "role": "cheap",
+          "model": "openai/gpt-6-luna",
+          "costMicros": 647,
+          "usage": {
+            "uncachedInputTokens": 3043,
+            "cacheReadInputTokens": 0,
+            "cacheWriteInputTokens": 0,
+            "cacheWrite1hInputTokens": 0,
+            "outputTokens": 684
+          },
+          "publicPassed": true
+        }
+      ],
+      "full": {
+        "valid": true,
+        "passed": false,
+        "topLevelTests": 12,
+        "tests": 12,
+        "failed": [
+          "TestFoldedInvalidUTF8DoesNotHang"
+        ],
+        "exitCode": 1
+      }
+    },
+    {
+      "mode": "r3-cheap",
+      "fullPassed": true,
+      "costMicros": 749,
+      "workflowMs": 10151.296083999987,
+      "steps": [
+        {
+          "role": "cheap",
+          "model": "openai/gpt-6-luna",
+          "costMicros": 749,
+          "usage": {
+            "uncachedInputTokens": 3043,
+            "cacheReadInputTokens": 0,
+            "cacheWriteInputTokens": 0,
+            "cacheWrite1hInputTokens": 0,
+            "outputTokens": 889
+          },
+          "publicPassed": true
+        }
+      ],
+      "full": {
+        "valid": true,
+        "passed": true,
+        "topLevelTests": 12,
+        "tests": 12,
+        "failed": [],
+        "exitCode": 0
+      }
+    },
+    {
+      "mode": "r3-strong",
+      "fullPassed": true,
+      "costMicros": 5198,
+      "workflowMs": 11811.934624999994,
+      "steps": [
+        {
+          "role": "strong",
+          "model": "openai/gpt-6.1-terra",
+          "costMicros": 5198,
+          "usage": {
+            "uncachedInputTokens": 3043,
+            "cacheReadInputTokens": 0,
+            "cacheWriteInputTokens": 0,
+            "cacheWrite1hInputTokens": 0,
+            "outputTokens": 431
+          },
+          "publicPassed": true
+        }
+      ],
+      "full": {
+        "valid": true,
+        "passed": true,
+        "topLevelTests": 12,
+        "tests": 12,
+        "failed": [],
+        "exitCode": 0
+      }
+    }
+  ],
+  "totals": {
+    "cheap": {
+      "passed": 2,
+      "costMicros": 2072,
+      "normalizedMicros": 2072,
+      "workflowMs": 27417.58395899998
+    },
+    "strong": {
+      "passed": 3,
+      "costMicros": 14549,
+      "normalizedMicros": 14549,
+      "workflowMs": 30412.429999999986
+    },
+    "cascade": {
+      "passed": 2,
+      "costMicros": 2044,
+      "normalizedMicros": 2044,
+      "workflowMs": 26375.927582999997
+    }
+  },
+  "fallbackExercised": false,
+  "newCostMicros": 18665,
+  "campaignCostMicros": 338248388,
+  "remainingMicros": 61751612,
+  "reservedMicros": 0,
+  "productionQualified": false,
+  "preservationRecovery": {
+    "scope": "Four conditional repairs on two already-exposed v89 failures. Not a fresh-task comparison or general Fusion gain.",
+    "protocolSha256": "e492104e998710125cf9aaebc26a11a89479d1ff824e3a3f08baee10a859aa41",
+    "resultSha256": "2ad9123aae6d721d1c30352dab000157dbf62d1129b151b5e881cb7781f8b534",
+    "auditSha256": "e755ce007414c882db2d396ef8127f2ba9a31b57875d637f94561665f65ef591",
+    "qualification": {
+      "protocolSha256": "a523d53af2c06e02ead3dd18083f6a11b7319607b75ef04f2cc6e5980df43157",
+      "resultSha256": "66adf701c75a3383bcd406b56913285dca4363c71e8f4408041a3fc5996fb40f",
+      "publicNames": [
+        "TestWriteSkipsEmptyValuesAndEmptyList",
+        "TestCategoriesEscapeEachValue",
+        "TestWriteVCard",
+        "TestWriteVCardWithAvatar",
+        "TestWriteWithAvatarRejectsSymlinkEscapes",
+        "TestWriteFileIsPrivateAtomicAndAnchorsSymlinkedParent",
+        "TestWriteFileStreamsAtomicallyAndRejectsDirectoryForm",
+        "TestVCardHelpers",
+        "TestFoldedInvalidUTF8DoesNotHang",
+        "TestFoldedUTF8KeepsRuneBoundaries",
+        "TestWriteLongInvalidUTF8Name"
+      ],
+      "withheldNames": [
+        "TestFoldedPhysicalLinesFitOctetLimit"
+      ],
+      "publicCount": 11,
+      "fullCount": 12,
+      "newNativeChecks": 2,
+      "reusedNativeChecks": 4
+    },
+    "acceptance": [
+      {
+        "mode": "r1-cheap",
+        "passed": true,
+        "failed": []
+      },
+      {
+        "mode": "r1-strong",
+        "passed": true,
+        "failed": []
+      },
+      {
+        "mode": "r1-cascade",
+        "passed": true,
+        "failed": []
+      },
+      {
+        "mode": "r2-strong",
+        "passed": true,
+        "failed": []
+      },
+      {
+        "mode": "r2-cascade",
+        "passed": true,
+        "failed": []
+      },
+      {
+        "mode": "r2-cheap",
+        "passed": false,
+        "failed": [
+          "TestFoldedInvalidUTF8DoesNotHang",
+          "TestWriteLongInvalidUTF8Name"
+        ]
+      },
+      {
+        "mode": "r3-cascade",
+        "passed": false,
+        "failed": [
+          "TestFoldedInvalidUTF8DoesNotHang"
+        ]
+      },
+      {
+        "mode": "r3-cheap",
+        "passed": true,
+        "failed": []
+      },
+      {
+        "mode": "r3-strong",
+        "passed": true,
+        "failed": []
+      }
+    ],
+    "rows": [
+      {
+        "mode": "r2-cheap-cheap-repair",
+        "inheritedCostMicros": 645,
+        "newCostMicros": 937,
+        "costMicros": 1582,
+        "workflowMs": 11140.630916999999,
+        "fullPassed": true,
+        "steps": [
+          {
+            "role": "cheap",
+            "model": "openai/gpt-6-luna",
+            "costMicros": 937,
+            "usage": {
+              "uncachedInputTokens": 7419,
+              "cacheReadInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "cacheWrite1hInputTokens": 0,
+              "outputTokens": 389
+            },
+            "publicPassed": true
+          }
+        ],
+        "full": {
+          "valid": true,
+          "passed": true,
+          "topLevelTests": 12,
+          "tests": 12,
+          "failed": [],
+          "exitCode": 0
+        }
+      },
+      {
+        "mode": "r2-cheap-strong-repair",
+        "inheritedCostMicros": 645,
+        "newCostMicros": 8819,
+        "costMicros": 9464,
+        "workflowMs": 13312.888374999999,
+        "fullPassed": true,
+        "steps": [
+          {
+            "role": "strong",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 8819,
+            "usage": {
+              "uncachedInputTokens": 7419,
+              "cacheReadInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "cacheWrite1hInputTokens": 0,
+              "outputTokens": 280
+            },
+            "publicPassed": true
+          }
+        ],
+        "full": {
+          "valid": true,
+          "passed": true,
+          "topLevelTests": 12,
+          "tests": 12,
+          "failed": [],
+          "exitCode": 0
+        }
+      },
+      {
+        "mode": "r3-cascade-strong-repair",
+        "inheritedCostMicros": 647,
+        "newCostMicros": 8430,
+        "costMicros": 9077,
+        "workflowMs": 10751.142249999997,
+        "fullPassed": true,
+        "steps": [
+          {
+            "role": "strong",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 8430,
+            "usage": {
+              "uncachedInputTokens": 7260,
+              "cacheReadInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "cacheWrite1hInputTokens": 0,
+              "outputTokens": 234
+            },
+            "publicPassed": true
+          }
+        ],
+        "full": {
+          "valid": true,
+          "passed": true,
+          "topLevelTests": 12,
+          "tests": 12,
+          "failed": [],
+          "exitCode": 0
+        }
+      },
+      {
+        "mode": "r3-cascade-cheap-repair",
+        "inheritedCostMicros": 647,
+        "newCostMicros": 1092,
+        "costMicros": 1739,
+        "workflowMs": 10354.206584,
+        "fullPassed": true,
+        "steps": [
+          {
+            "role": "cheap",
+            "model": "openai/gpt-6-luna",
+            "costMicros": 1092,
+            "usage": {
+              "uncachedInputTokens": 7260,
+              "cacheReadInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "cacheWrite1hInputTokens": 0,
+              "outputTokens": 731
+            },
+            "publicPassed": true
+          }
+        ],
+        "full": {
+          "valid": true,
+          "passed": true,
+          "topLevelTests": 12,
+          "tests": 12,
+          "failed": [],
+          "exitCode": 0
+        }
+      }
+    ],
+    "newCostMicros": 19278,
+    "campaignCostMicros": 338267666,
+    "remainingMicros": 61732334,
+    "reservedMicros": 0,
+    "productionQualified": false
+  }
+}

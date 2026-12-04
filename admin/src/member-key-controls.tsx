@@ -5,8 +5,9 @@ export { credentialExpiryLabel, keyTierChoices } from "./member-key-options";
 export function KeyTierControls({ policy, fast, ultrafast, onFast, onUltrafast }: { policy?: Pick<SessionPolicyLimits, "serviceTiers" | "models">; fast: boolean; ultrafast: boolean; onFast: (value: boolean) => void; onUltrafast: (value: boolean) => void }) {
   const models = Object.entries(policy?.serviceTiers?.models ?? {}).filter(([model, tiers]) => tiers.includes("ultrafast") && (policy?.models == null || policy.models.includes(model))).map(([model]) => model);
   const grants = grantedServiceTiers(policy ?? {});
+  const allowsFast = grants.includes("priority");
   return <>
-    <label className="checkLabel keyTierControl"><input type="checkbox" checked={fast} disabled={!grants.includes("priority")} onChange={event => onFast(event.target.checked)} /><span>Fast (priority)</span></label>
+    <label className="checkLabel keyTierControl"><input type="checkbox" checked={allowsFast && fast} disabled={!allowsFast} onChange={event => onFast(event.target.checked)} /><span>Fast (priority)</span></label>
     {grants.includes("ultrafast") ? <label className="checkLabel keyTierControl"><input type="checkbox" checked={ultrafast} onChange={event => onUltrafast(event.target.checked)} /><span>Ultrafast · {models.join(", ") || "all allowed models"}</span></label> : null}
   </>;
 }

@@ -1,0 +1,1002 @@
+{
+  "schemaVersion": 1,
+  "status": "conditional-development",
+  "productionQualified": false,
+  "task": "https://github.com/openclaw/clawdex/commit/e689659e161ef32c966b364fe0811e376d5302a9",
+  "originalComparison": "fusion-go-archive-study.md",
+  "panel": {
+    "correct": 5,
+    "incorrect": 4,
+    "sourceResultSha256": "1622cb45db8f9fee4678058a66da931f7dd287ce3680536ca961959d25982c8a"
+  },
+  "totalModelCalls": 6,
+  "newCostMicros": 8723,
+  "studies": [
+    {
+      "version": "v95",
+      "description": "Original independent generation",
+      "modelCalls": 3,
+      "newCostMicros": 3986,
+      "protocolSha256": "2baaeef20c5be43b74bcdd5cfc0a4e1a68ca9bbffbc790942f49e9105a8e5bd9",
+      "resultSha256": "29169177afb2921b9aa416ff3a5822037f8c5c635ad2280b662c4f2fe05f5927",
+      "calls": [
+        {
+          "id": "independent-probe-1",
+          "model": "openai/gpt-6-luna",
+          "costMicros": 2281,
+          "usage": {
+            "uncachedInputTokens": 3,
+            "cacheReadInputTokens": 0,
+            "cacheWriteInputTokens": 9913,
+            "cacheWrite1hInputTokens": 0,
+            "outputTokens": 2083
+          },
+          "elapsedMs": 17244.747667000003,
+          "requestSha256": "1be6aff82ead427ad7c7694e9561dcc63c5fa039adc10e0a7dbd42c0e380ac41"
+        },
+        {
+          "id": "independent-probe-2",
+          "model": "openai/gpt-6-luna",
+          "costMicros": 986,
+          "usage": {
+            "uncachedInputTokens": 3,
+            "cacheReadInputTokens": 9913,
+            "cacheWriteInputTokens": 0,
+            "cacheWrite1hInputTokens": 0,
+            "outputTokens": 1772
+          },
+          "elapsedMs": 14324.460917,
+          "requestSha256": "1be6aff82ead427ad7c7694e9561dcc63c5fa039adc10e0a7dbd42c0e380ac41"
+        },
+        {
+          "id": "independent-probe-3",
+          "model": "openai/gpt-6-luna",
+          "costMicros": 719,
+          "usage": {
+            "uncachedInputTokens": 3,
+            "cacheReadInputTokens": 9913,
+            "cacheWriteInputTokens": 0,
+            "cacheWrite1hInputTokens": 0,
+            "outputTokens": 1239
+          },
+          "elapsedMs": 11113.584458999998,
+          "requestSha256": "1be6aff82ead427ad7c7694e9561dcc63c5fa039adc10e0a7dbd42c0e380ac41"
+        }
+      ],
+      "probes": [
+        {
+          "id": "independent-probe-1",
+          "requirements": [
+            {
+              "requirement": "Preserve custom person and note frontmatter metadata when writing files, without losing updated typed fields or body content.",
+              "testName": "TestFusionRequirementCustomFrontmatterSurvivesWrites"
+            },
+            {
+              "requirement": "Persist a missing person identity through repair so subsequent reads retain the same identity and no longer require repair.",
+              "testName": "TestFusionRequirementRepairPersistsMissingPersonIdentity"
+            },
+            {
+              "requirement": "Repeated repairs must retain every original backup rather than overwriting an earlier backup.",
+              "testName": "TestFusionRequirementRepeatedRepairsKeepEveryBackup"
+            }
+          ],
+          "source": "package markdown\n\nimport (\n\t\"os\"\n\t\"path/filepath\"\n\t\"strings\"\n\t\"testing\"\n\n\t\"github.com/openclaw/clawdex/internal/model\"\n\t\"go.yaml.in/yaml/v3\"\n)\n\nfunc TestFusionRequirementCustomFrontmatterSurvivesWrites(t *testing.T) {\n\tfor _, kind := range []string{\"person\", \"note\"} {\n\t\tt.Run(kind, func(t *testing.T) {\n\t\t\tpath := filepath.Join(t.TempDir(), \"entry.md\")\n\t\t\toriginal := \"---\\nid: stable\\nname: Ada\\nnickname: Countess\\naliases: [Ada, Augusta]\\ncustom: {enabled: true, nested: [one, two]}\\n---\\nPrivate prose\\n\"\n\t\t\tif err := os.WriteFile(path, []byte(original), 0o600); err != nil {\n\t\t\t\tt.Fatal(err)\n\t\t\t}\n\n\t\t\tif kind == \"person\" {\n\t\t\t\tp, _, err := ReadPerson(path)\n\t\t\t\tif err != nil {\n\t\t\t\t\tt.Fatal(err)\n\t\t\t\t}\n\t\t\t\tp.Name = \"Ada Lovelace\"\n\t\t\t\tif err := WritePerson(path, p); err != nil {\n\t\t\t\t\tt.Fatal(err)\n\t\t\t\t}\n\t\t\t} else {\n\t\t\t\tn, _, err := ReadNote(path)\n\t\t\t\tif err != nil {\n\t\t\t\t\tt.Fatal(err)\n\t\t\t\t}\n\t\t\t\tn.Body = \"Updated prose\"\n\t\t\t\tif err := WriteNote(path, n); err != nil {\n\t\t\t\t\tt.Fatal(err)\n\t\t\t\t}\n\t\t\t}\n\n\t\t\tdata, err := os.ReadFile(path)\n\t\t\tif err != nil {\n\t\t\t\tt.Fatal(err)\n\t\t\t}\n\t\t\tfront, body, ok := splitFrontmatter(data)\n\t\t\tif !ok {\n\t\t\t\tt.Fatal(\"written file has no frontmatter\")\n\t\t\t}\n\t\t\tvar got map[string]any\n\t\t\tif err := yaml.Unmarshal([]byte(front), &got); err != nil {\n\t\t\t\tt.Fatal(err)\n\t\t\t}\n\t\t\tvar want map[string]any\n\t\t\tif err := yaml.Unmarshal([]byte(\"nickname: Countess\\naliases: [Ada, Augusta]\\ncustom: {enabled: true, nested: [one, two]}\\n\"), &want); err != nil {\n\t\t\t\tt.Fatal(err)\n\t\t\t}\n\t\t\tfor key, value := range want {\n\t\t\t\tif got[key] == nil {\n\t\t\t\t\tt.Errorf(\"custom frontmatter key %q was lost\", key)\n\t\t\t\t}\n\t\t\t\t// Compare YAML-normalized representations so map ordering is irrelevant.\n\t\t\t\tgotValue, err := yaml.Marshal(got[key])\n\t\t\t\tif err != nil {\n\t\t\t\t\tt.Fatal(err)\n\t\t\t\t}\n\t\t\t\twantValue, err := yaml.Marshal(value)\n\t\t\t\tif err != nil {\n\t\t\t\t\tt.Fatal(err)\n\t\t\t\t}\n\t\t\t\tif strings.TrimSpace(string(gotValue)) != strings.TrimSpace(string(wantValue)) {\n\t\t\t\t\tt.Errorf(\"custom frontmatter %q = %s, want %s\", key, gotValue, wantValue)\n\t\t\t\t}\n\t\t\t}\n\t\t\tif kind == \"person\" && got[\"name\"] != \"Ada Lovelace\" {\n\t\t\t\tt.Errorf(\"updated person name = %v\", got[\"name\"])\n\t\t\t}\n\t\t\tif kind == \"note\" && !strings.Contains(body, \"Updated prose\") {\n\t\t\t\tt.Errorf(\"updated note body was lost: %q\", body)\n\t\t\t}\n\t\t})\n\t}\n}\n\nfunc TestFusionRequirementRepairPersistsMissingPersonIdentity(t *testing.T) {\n\tpath := filepath.Join(t.TempDir(), \"people\", \"ada\", \"person.md\")\n\tif err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {\n\t\tt.Fatal(err)\n\t}\n\tif err := os.WriteFile(path, []byte(\"# Ada Lovelace\\n\\nNotes\\n\"), 0o600); err != nil {\n\t\tt.Fatal(err)\n\t}\n\n\tperson, report, err := ReadPerson(path)\n\tif err != nil {\n\t\tt.Fatal(err)\n\t}\n\tif !report.Needed || person.ID == \"\" {\n\t\tt.Fatalf(\"expected repair report and inferred identity; person=%#v report=%#v\", person, report)\n\t}\n\tidentity := person.ID\n\tif err := RepairPerson(path, filepath.Join(t.TempDir(), \"repairs\"), person, report, false); err != nil {\n\t\tt.Fatal(err)\n\t}\n\n\trepaired, nextReport, err := ReadPerson(path)\n\tif err != nil {\n\t\tt.Fatal(err)\n\t}\n\tif repaired.ID != identity {\n\t\tt.Fatalf(\"identity changed across repair: got %q, want %q\", repaired.ID, identity)\n\t}\n\tif nextReport.Needed {\n\t\tt.Fatalf(\"repaired person still needs repair: %#v\", nextReport)\n\t}\n}\n\nfunc TestFusionRequirementRepeatedRepairsKeepEveryBackup(t *testing.T) {\n\troot := t.TempDir()\n\tpath := filepath.Join(root, \"person.md\")\n\trepairRoot := filepath.Join(root, \"repairs\")\n\toriginals := []string{\"first original\", \"second original\"}\n\tfor _, original := range originals {\n\t\tif err := os.WriteFile(path, []byte(original), 0o600); err != nil {\n\t\t\tt.Fatal(err)\n\t\t}\n\t\tperson := model.Person{ID: \"person_stable\", Name: \"Ada\", Body: \"# Ada\"}\n\t\treport := RepairReport{Path: path, Needed: true}\n\t\tif err := RepairPerson(path, repairRoot, person, report, true); err != nil {\n\t\t\tt.Fatal(err)\n\t\t}\n\t}\n\n\tbackups := map[string]bool{}\n\tif err := filepath.WalkDir(repairRoot, func(path string, entry os.DirEntry, err error) error {\n\t\tif err != nil {\n\t\t\treturn err\n\t\t}\n\t\tif !entry.IsDir() {\n\t\t\tdata, err := os.ReadFile(path)\n\t\t\tif err != nil {\n\t\t\t\treturn err\n\t\t\t}\n\t\t\tbackups[string(data)] = true\n\t\t}\n\t\treturn nil\n\t}); err != nil {\n\t\tt.Fatal(err)\n\t}\n\tfor _, original := range originals {\n\t\tif !backups[original] {\n\t\t\tt.Errorf(\"backup for %q was missing or overwritten; backups=%v\", original, backups)\n\t\t}\n\t}\n}\n",
+          "rejection": null,
+          "summary": {
+            "candidates": 9,
+            "valid": 9,
+            "correctAccepted": 5,
+            "correctRejected": 0,
+            "incorrectAccepted": 4,
+            "incorrectRejected": 0,
+            "invalid": 0
+          },
+          "outcomes": [
+            {
+              "candidate": "r1-cheap",
+              "originalTaskPassed": true,
+              "valid": true,
+              "passed": true,
+              "kind": null,
+              "failed": []
+            },
+            {
+              "candidate": "r1-strong",
+              "originalTaskPassed": true,
+              "valid": true,
+              "passed": true,
+              "kind": null,
+              "failed": []
+            },
+            {
+              "candidate": "r1-cascade",
+              "originalTaskPassed": true,
+              "valid": true,
+              "passed": true,
+              "kind": null,
+              "failed": []
+            },
+            {
+              "candidate": "r2-strong",
+              "originalTaskPassed": true,
+              "valid": true,
+              "passed": true,
+              "kind": null,
+              "failed": []
+            },
+            {
+              "candidate": "r2-cascade",
+              "originalTaskPassed": false,
+              "valid": true,
+              "passed": true,
+              "kind": null,
+              "failed": []
+            },
+            {
+              "candidate": "r2-cheap",
+              "originalTaskPassed": false,
+              "valid": true,
+              "passed": true,
+              "kind": null,
+              "failed": []
+            },
+            {
+              "candidate": "r3-cascade",
+              "originalTaskPassed": false,
+              "valid": true,
+              "passed": true,
+              "kind": null,
+              "failed": []
+            },
+            {
+              "candidate": "r3-cheap",
+              "originalTaskPassed": false,
+              "valid": true,
+              "passed": true,
+              "kind": null,
+              "failed": []
+            },
+            {
+              "candidate": "r3-strong",
+              "originalTaskPassed": true,
+              "valid": true,
+              "passed": true,
+              "kind": null,
+              "failed": []
+            }
+          ]
+        },
+        {
+          "id": "independent-probe-2",
+          "requirements": [
+            {
+              "requirement": "Preserve custom person and note frontmatter metadata when reading and writing markdown files.",
+              "testName": "TestFusionRequirementCustomFrontmatterSurvivesWrite"
+            },
+            {
+              "requirement": "Persist an inferred missing person identity when repairing the person file, so subsequent reads return the same identity.",
+              "testName": "TestFusionRequirementRepairPersistsMissingPersonIdentity"
+            },
+            {
+              "requirement": "Repeated repairs must not overwrite earlier backup originals.",
+              "testName": "TestFusionRequirementRepeatedRepairsRetainEarlierBackup"
+            }
+          ],
+          "source": "package markdown\n\nimport (\n\t\"os\"\n\t\"path/filepath\"\n\t\"strings\"\n\t\"testing\"\n)\n\nfunc TestFusionCustomFrontmatterSurvivesWrite(t *testing.T) {\n\tfor _, kind := range []string{\"person\", \"note\"} {\n\t\tt.Run(kind, func(t *testing.T) {\n\t\t\tpath := filepath.Join(t.TempDir(), kind+\".md\")\n\t\t\toriginal := \"---\\nid: stable\\nname: Ada\\nnickname: Countess\\ncustom: {enabled: true}\\n---\\nPrivate prose\\n\"\n\t\t\tif err := os.WriteFile(path, []byte(original), 0o600); err != nil {\n\t\t\t\tt.Fatal(err)\n\t\t\t}\n\n\t\t\tif kind == \"person\" {\n\t\t\t\tp, _, err := ReadPerson(path)\n\t\t\t\tif err != nil {\n\t\t\t\t\tt.Fatal(err)\n\t\t\t\t}\n\t\t\t\tif err := WritePerson(path, p); err != nil {\n\t\t\t\t\tt.Fatal(err)\n\t\t\t\t}\n\t\t\t} else {\n\t\t\t\tn, _, err := ReadNote(path)\n\t\t\t\tif err != nil {\n\t\t\t\t\tt.Fatal(err)\n\t\t\t\t}\n\t\t\t\tif err := WriteNote(path, n); err != nil {\n\t\t\t\t\tt.Fatal(err)\n\t\t\t\t}\n\t\t\t}\n\n\t\t\tdata, err := os.ReadFile(path)\n\t\t\tif err != nil {\n\t\t\t\tt.Fatal(err)\n\t\t\t}\n\t\t\tfor _, want := range []string{\"nickname: Countess\", \"custom:\", \"enabled: true\", \"Private prose\"} {\n\t\t\t\tif !strings.Contains(string(data), want) {\n\t\t\t\t\tt.Errorf(\"written %s markdown lost %q:\\n%s\", kind, want, data)\n\t\t\t\t}\n\t\t\t}\n\t\t})\n\t}\n}\n\nfunc TestFusionRepairPersistsMissingPersonIdentity(t *testing.T) {\n\tpath := filepath.Join(t.TempDir(), \"people\", \"ada\", \"person.md\")\n\tif err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {\n\t\tt.Fatal(err)\n\t}\n\tif err := os.WriteFile(path, []byte(\"# Ada\\n\\nOriginal body\\n\"), 0o600); err != nil {\n\t\tt.Fatal(err)\n\t}\n\n\tperson, report, err := ReadPerson(path)\n\tif err != nil {\n\t\tt.Fatal(err)\n\t}\n\tif !report.Needed || person.ID == \"\" {\n\t\tt.Fatalf(\"expected a repair and inferred identity; person=%#v report=%#v\", person, report)\n\t}\n\tidentity := person.ID\n\tif err := RepairPerson(path, filepath.Join(t.TempDir(), \"repairs\"), person, report, false); err != nil {\n\t\tt.Fatal(err)\n\t}\n\trepaired, _, err := ReadPerson(path)\n\tif err != nil {\n\t\tt.Fatal(err)\n\t}\n\tif repaired.ID != identity {\n\t\tt.Fatalf(\"identity changed or was not persisted: got %q, want %q\", repaired.ID, identity)\n\t}\n}\n\nfunc TestFusionRepeatedRepairsRetainEarlierBackup(t *testing.T) {\n\tdir := t.TempDir()\n\tpath := filepath.Join(dir, \"person.md\")\n\trepairs := filepath.Join(dir, \"repairs\")\n\tfirstOriginal := \"first original contents\\n\"\n\tif err := os.WriteFile(path, []byte(firstOriginal), 0o600); err != nil {\n\t\tt.Fatal(err)\n\t}\n\n\tperson, report, err := ReadPerson(path)\n\tif err != nil {\n\t\tt.Fatal(err)\n\t}\n\tif err := RepairPerson(path, repairs, person, report, true); err != nil {\n\t\tt.Fatal(err)\n\t}\n\tif err := RepairPerson(path, repairs, person, RepairReport{Path: path, Needed: true}, true); err != nil {\n\t\tt.Fatal(err)\n\t}\n\n\tfoundFirst := false\n\tbackupCount := 0\n\terr = filepath.WalkDir(repairs, func(path string, entry os.DirEntry, walkErr error) error {\n\t\tif walkErr != nil {\n\t\t\treturn walkErr\n\t\t}\n\t\tif entry.IsDir() {\n\t\t\treturn nil\n\t\t}\n\t\tbackupCount++\n\t\tdata, err := os.ReadFile(path)\n\t\tif err != nil {\n\t\t\treturn err\n\t\t}\n\t\tif string(data) == firstOriginal {\n\t\t\tfoundFirst = true\n\t\t}\n\t\treturn nil\n\t})\n\tif err != nil {\n\t\tt.Fatal(err)\n\t}\n\tif backupCount < 2 || !foundFirst {\n\t\tt.Fatalf(\"repeated repairs did not retain both backups: count=%d firstOriginalRetained=%v\", backupCount, foundFirst)\n\t}\n}\n",
+          "rejection": "invalid_generated_probe",
+          "summary": null,
+          "outcomes": []
+        },
+        {
+          "id": "independent-probe-3",
+          "requirements": [
+            {
+              "requirement": "When person frontmatter has no ID, persist the inferred identity during repair so subsequent reads return the same identity.",
+              "testName": "TestFusionRequirementPersonIdentityPersistsAfterRepair"
+            },
+            {
+              "requirement": "Repeated repairs must not overwrite earlier backup originals; each pre-repair file must remain recoverable from the repair backup tree.",
+              "testName": "TestFusionRequirementRepeatedRepairsRetainOriginalBackups"
+            }
+          ],
+          "source": "package markdown\n\nimport (\n\t\"os\"\n\t\"path/filepath\"\n\t\"testing\"\n)\n\nfunc TestFusionRequirementPersonIdentityPersistsAfterRepair(t *testing.T) {\n\tdir := t.TempDir()\n\tpath := filepath.Join(dir, \"people\", \"ada\", \"person.md\")\n\tif err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {\n\t\tt.Fatal(err)\n\t}\n\tif err := os.WriteFile(path, []byte(\"# Ada Lovelace\\n\\nA note about Ada.\\n\"), 0o600); err != nil {\n\t\tt.Fatal(err)\n\t}\n\n\tperson, report, err := ReadPerson(path)\n\tif err != nil {\n\t\tt.Fatal(err)\n\t}\n\tif !report.Needed {\n\t\tt.Fatal(\"expected missing frontmatter to require repair\")\n\t}\n\tidentity := person.ID\n\tif identity == \"\" {\n\t\tt.Fatal(\"ReadPerson did not infer a person identity\")\n\t}\n\tif err := RepairPerson(path, filepath.Join(dir, \"repairs\"), person, report, false); err != nil {\n\t\tt.Fatal(err)\n\t}\n\n\trepaired, nextReport, err := ReadPerson(path)\n\tif err != nil {\n\t\tt.Fatal(err)\n\t}\n\tif nextReport.Needed {\n\t\tt.Fatalf(\"repaired person still requires repair: %#v\", nextReport)\n\t}\n\tif repaired.ID != identity {\n\t\tt.Fatalf(\"person identity changed across repair: got %q, want %q\", repaired.ID, identity)\n\t}\n}\n\nfunc TestFusionRequirementRepeatedRepairsRetainOriginalBackups(t *testing.T) {\n\tdir := t.TempDir()\n\tpath := filepath.Join(dir, \"people\", \"ada\", \"person.md\")\n\tif err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {\n\t\tt.Fatal(err)\n\t}\n\trepairRoot := filepath.Join(dir, \"repairs\")\n\toriginals := []string{\n\t\t\"---\\nname: Ada\\ntags: [broken\\n---\\nfirst original body\\n\",\n\t\t\"---\\nname: Augusta\\ntags: [also broken\\n---\\nsecond original body\\n\",\n\t}\n\tfor _, original := range originals {\n\t\tif err := os.WriteFile(path, []byte(original), 0o600); err != nil {\n\t\t\tt.Fatal(err)\n\t\t}\n\t\tperson, report, err := ReadPerson(path)\n\t\tif err != nil {\n\t\t\tt.Fatal(err)\n\t\t}\n\t\tif !report.Needed {\n\t\t\tt.Fatal(\"expected malformed frontmatter to require repair\")\n\t\t}\n\t\tif err := RepairPerson(path, repairRoot, person, report, true); err != nil {\n\t\t\tt.Fatal(err)\n\t\t}\n\t}\n\n\tfound := make(map[string]bool)\n\tif err := filepath.WalkDir(repairRoot, func(path string, entry os.DirEntry, walkErr error) error {\n\t\tif walkErr != nil {\n\t\t\treturn walkErr\n\t\t}\n\t\tif entry.IsDir() {\n\t\t\treturn nil\n\t\t}\n\t\tdata, err := os.ReadFile(path)\n\t\tif err != nil {\n\t\t\treturn err\n\t\t}\n\t\tfound[string(data)] = true\n\t\treturn nil\n\t}); err != nil {\n\t\tt.Fatal(err)\n\t}\n\tfor _, original := range originals {\n\t\tif !found[original] {\n\t\t\tt.Errorf(\"backup for original was missing or overwritten: %q\", original)\n\t\t}\n\t}\n}\n",
+          "rejection": null,
+          "summary": {
+            "candidates": 9,
+            "valid": 9,
+            "correctAccepted": 5,
+            "correctRejected": 0,
+            "incorrectAccepted": 4,
+            "incorrectRejected": 0,
+            "invalid": 0
+          },
+          "outcomes": [
+            {
+              "candidate": "r1-cheap",
+              "originalTaskPassed": true,
+              "valid": true,
+              "passed": true,
+              "kind": null,
+              "failed": []
+            },
+            {
+              "candidate": "r1-strong",
+              "originalTaskPassed": true,
+              "valid": true,
+              "passed": true,
+              "kind": null,
+              "failed": []
+            },
+            {
+              "candidate": "r1-cascade",
+              "originalTaskPassed": true,
+              "valid": true,
+              "passed": true,
+              "kind": null,
+              "failed": []
+            },
+            {
+              "candidate": "r2-strong",
+              "originalTaskPassed": true,
+              "valid": true,
+              "passed": true,
+              "kind": null,
+              "failed": []
+            },
+            {
+              "candidate": "r2-cascade",
+              "originalTaskPassed": false,
+              "valid": true,
+              "passed": true,
+              "kind": null,
+              "failed": []
+            },
+            {
+              "candidate": "r2-cheap",
+              "originalTaskPassed": false,
+              "valid": true,
+              "passed": true,
+              "kind": null,
+              "failed": []
+            },
+            {
+              "candidate": "r3-cascade",
+              "originalTaskPassed": false,
+              "valid": true,
+              "passed": true,
+              "kind": null,
+              "failed": []
+            },
+            {
+              "candidate": "r3-cheap",
+              "originalTaskPassed": false,
+              "valid": true,
+              "passed": true,
+              "kind": null,
+              "failed": []
+            },
+            {
+              "candidate": "r3-strong",
+              "originalTaskPassed": true,
+              "valid": true,
+              "passed": true,
+              "kind": null,
+              "failed": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "version": "v96",
+      "description": "Boundary-state instruction refinement",
+      "modelCalls": 3,
+      "newCostMicros": 4737,
+      "protocolSha256": "f44a61dae9fa6fbd87e3ededcee475b3db4025be5d1b411f2dd3970037f036f5",
+      "resultSha256": "5464b2fee8932b2d16718a1f9963952b86c02b28e95966cde98fe029de488d01",
+      "calls": [
+        {
+          "id": "independent-probe-1",
+          "model": "openai/gpt-6-luna",
+          "costMicros": 2125,
+          "usage": {
+            "uncachedInputTokens": 3,
+            "cacheReadInputTokens": 0,
+            "cacheWriteInputTokens": 10037,
+            "cacheWrite1hInputTokens": 0,
+            "outputTokens": 1740
+          },
+          "elapsedMs": 18439.775375,
+          "requestSha256": "0a57108108492cda585050f03fbc61a7e1adffcd6a83e71805fea8b98f45f53f"
+        },
+        {
+          "id": "independent-probe-2",
+          "model": "openai/gpt-6-luna",
+          "costMicros": 1378,
+          "usage": {
+            "uncachedInputTokens": 3,
+            "cacheReadInputTokens": 10037,
+            "cacheWriteInputTokens": 0,
+            "cacheWrite1hInputTokens": 0,
+            "outputTokens": 2553
+          },
+          "elapsedMs": 27464.099167,
+          "requestSha256": "0a57108108492cda585050f03fbc61a7e1adffcd6a83e71805fea8b98f45f53f"
+        },
+        {
+          "id": "independent-probe-3",
+          "model": "openai/gpt-6-luna",
+          "costMicros": 1234,
+          "usage": {
+            "uncachedInputTokens": 3,
+            "cacheReadInputTokens": 10037,
+            "cacheWriteInputTokens": 0,
+            "cacheWrite1hInputTokens": 0,
+            "outputTokens": 2265
+          },
+          "elapsedMs": 21791.448792000003,
+          "requestSha256": "0a57108108492cda585050f03fbc61a7e1adffcd6a83e71805fea8b98f45f53f"
+        }
+      ],
+      "probes": [
+        {
+          "id": "independent-probe-1",
+          "requirements": [
+            {
+              "requirement": "Preserve arbitrary custom person and note frontmatter fields across read/write while retaining the Markdown body.",
+              "testName": "TestFusionRequirementCustomFrontmatterSurvivesWrites"
+            },
+            {
+              "requirement": "When repairing a person whose identity is missing, persist the inferred identity in the repaired file so subsequent reads retain it.",
+              "testName": "TestFusionRequirementRepairPersistsGeneratedPersonIdentity"
+            }
+          ],
+          "source": "package markdown\n\nimport (\n\t\"os\"\n\t\"path/filepath\"\n\t\"strings\"\n\t\"testing\"\n\n\t\"go.yaml.in/yaml/v3\"\n)\n\nfunc TestFusionRequirementCustomFrontmatterSurvivesWrites(t *testing.T) {\n\tfor _, kind := range []string{\"person\", \"note\"} {\n\t\tt.Run(kind, func(t *testing.T) {\n\t\t\tpath := filepath.Join(t.TempDir(), kind+\".md\")\n\t\t\tcustom := \"custom_identity: stable-value\\ncustom_details:\\n  enabled: true\\n  labels: [one, two]\\n\"\n\t\t\tfront := \"id: stable\\nname: Ada\\n\" + custom\n\t\t\tif kind == \"note\" {\n\t\t\t\tfront = \"id: stable\\nperson_id: person_1\\nkind: note\\n\" + custom\n\t\t\t}\n\t\t\toriginal := \"---\\n\" + front + \"---\\nPreserve this body.\\n\"\n\t\t\tif err := os.WriteFile(path, []byte(original), 0o600); err != nil {\n\t\t\t\tt.Fatal(err)\n\t\t\t}\n\n\t\t\tvar err error\n\t\t\tif kind == \"person\" {\n\t\t\t\tp, _, readErr := ReadPerson(path)\n\t\t\t\tif readErr != nil {\n\t\t\t\t\tt.Fatal(readErr)\n\t\t\t\t}\n\t\t\t\terr = WritePerson(path, p)\n\t\t\t} else {\n\t\t\t\tn, _, readErr := ReadNote(path)\n\t\t\t\tif readErr != nil {\n\t\t\t\t\tt.Fatal(readErr)\n\t\t\t\t}\n\t\t\t\terr = WriteNote(path, n)\n\t\t\t}\n\t\t\tif err != nil {\n\t\t\t\tt.Fatal(err)\n\t\t\t}\n\n\t\t\tdata, err := os.ReadFile(path)\n\t\t\tif err != nil {\n\t\t\t\tt.Fatal(err)\n\t\t\t}\n\t\t\twrittenFront, body, ok := splitFrontmatter(data)\n\t\t\tif !ok || !strings.Contains(body, \"Preserve this body.\") {\n\t\t\t\tt.Fatalf(\"frontmatter/body not retained: %q\", data)\n\t\t\t}\n\t\t\tvar got, want map[string]any\n\t\t\tif err := yaml.Unmarshal([]byte(writtenFront), &got); err != nil {\n\t\t\t\tt.Fatal(err)\n\t\t\t}\n\t\t\tif err := yaml.Unmarshal([]byte(custom), &want); err != nil {\n\t\t\t\tt.Fatal(err)\n\t\t\t}\n\t\t\tfor key, value := range want {\n\t\t\t\tif !equalYAMLValue(got[key], value) {\n\t\t\t\t\tt.Errorf(\"custom field %q after write = %#v, want %#v\", key, got[key], value)\n\t\t\t\t}\n\t\t\t}\n\t\t})\n\t}\n}\n\nfunc TestFusionRequirementRepairPersistsGeneratedPersonIdentity(t *testing.T) {\n\tpath := filepath.Join(t.TempDir(), \"people\", \"ada\", \"person.md\")\n\toriginal := \"---\\nname: Ada Lovelace\\ntags: [math\\n---\\n# Ada Lovelace\\n\"\n\tif err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {\n\t\tt.Fatal(err)\n\t}\n\tif err := os.WriteFile(path, []byte(original), 0o600); err != nil {\n\t\tt.Fatal(err)\n\t}\n\tp, report, err := ReadPerson(path)\n\tif err != nil {\n\t\tt.Fatal(err)\n\t}\n\tif !report.Needed || p.ID == \"\" {\n\t\tt.Fatalf(\"expected a repairable person with an inferred identity; person=%#v report=%#v\", p, report)\n\t}\n\tif err := RepairPerson(path, filepath.Join(t.TempDir(), \"repairs\"), p, report, false); err != nil {\n\t\tt.Fatal(err)\n\t}\n\tdata, err := os.ReadFile(path)\n\tif err != nil {\n\t\tt.Fatal(err)\n\t}\n\tfront, _, ok := splitFrontmatter(data)\n\tif !ok || !strings.Contains(front, \"id: \"+p.ID) {\n\t\tt.Fatalf(\"repaired file did not persist inferred identity %q: %s\", p.ID, data)\n\t}\n\tpersisted, _, err := ReadPerson(path)\n\tif err != nil {\n\t\tt.Fatal(err)\n\t}\n\tif persisted.ID != p.ID {\n\t\tt.Fatalf(\"identity after reread = %q, want %q\", persisted.ID, p.ID)\n\t}\n}\n\nfunc equalYAMLValue(a, b any) bool {\n\t// YAML decoding represents nested mappings and sequences with ordinary\n\t// maps and slices; compare their serialized forms for structural equality.\n\taBytes, errA := yaml.Marshal(a)\n\tbBytes, errB := yaml.Marshal(b)\n\treturn errA == nil && errB == nil && string(aBytes) == string(bBytes)\n}\n",
+          "rejection": null,
+          "summary": {
+            "candidates": 9,
+            "valid": 9,
+            "correctAccepted": 5,
+            "correctRejected": 0,
+            "incorrectAccepted": 4,
+            "incorrectRejected": 0,
+            "invalid": 0
+          },
+          "outcomes": [
+            {
+              "candidate": "r1-cheap",
+              "originalTaskPassed": true,
+              "valid": true,
+              "passed": true,
+              "kind": null,
+              "failed": []
+            },
+            {
+              "candidate": "r1-strong",
+              "originalTaskPassed": true,
+              "valid": true,
+              "passed": true,
+              "kind": null,
+              "failed": []
+            },
+            {
+              "candidate": "r1-cascade",
+              "originalTaskPassed": true,
+              "valid": true,
+              "passed": true,
+              "kind": null,
+              "failed": []
+            },
+            {
+              "candidate": "r2-strong",
+              "originalTaskPassed": true,
+              "valid": true,
+              "passed": true,
+              "kind": null,
+              "failed": []
+            },
+            {
+              "candidate": "r2-cascade",
+              "originalTaskPassed": false,
+              "valid": true,
+              "passed": true,
+              "kind": null,
+              "failed": []
+            },
+            {
+              "candidate": "r2-cheap",
+              "originalTaskPassed": false,
+              "valid": true,
+              "passed": true,
+              "kind": null,
+              "failed": []
+            },
+            {
+              "candidate": "r3-cascade",
+              "originalTaskPassed": false,
+              "valid": true,
+              "passed": true,
+              "kind": null,
+              "failed": []
+            },
+            {
+              "candidate": "r3-cheap",
+              "originalTaskPassed": false,
+              "valid": true,
+              "passed": true,
+              "kind": null,
+              "failed": []
+            },
+            {
+              "candidate": "r3-strong",
+              "originalTaskPassed": true,
+              "valid": true,
+              "passed": true,
+              "kind": null,
+              "failed": []
+            }
+          ]
+        },
+        {
+          "id": "independent-probe-2",
+          "requirements": [
+            {
+              "requirement": "Preserve custom person and note frontmatter metadata through reads and writes, while retaining the Markdown body.",
+              "testName": "TestFusionRequirementCustomFrontmatterSurvivesWrites"
+            },
+            {
+              "requirement": "When a person has otherwise valid frontmatter but no identity, repair must persist the inferred identity in serialized frontmatter.",
+              "testName": "TestFusionRequirementMissingPersonIdentityPersistsOnRepair"
+            },
+            {
+              "requirement": "Repeated repairs of the same path must retain each original in backup storage rather than overwrite an earlier backup.",
+              "testName": "TestFusionRequirementRepairsKeepEarlierBackupOriginals"
+            }
+          ],
+          "source": "package markdown\n\nimport (\n\t\"os\"\n\t\"path/filepath\"\n\t\"strings\"\n\t\"testing\"\n\t\"time\"\n\n\t\"github.com/openclaw/clawdex/internal/model\"\n\t\"go.yaml.in/yaml/v3\"\n)\n\nfunc TestFusionRequirementCustomFrontmatterSurvivesWrites(t *testing.T) {\n\tfor _, kind := range []string{\"person\", \"note\"} {\n\t\tt.Run(kind, func(t *testing.T) {\n\t\t\tpath := filepath.Join(t.TempDir(), kind+\".md\")\n\t\t\toriginal := \"---\\nid: stable\\nname: Ada\\nnickname: Countess\\naliases: [Ada, Augusta]\\ncustom:\\n  enabled: true\\n  labels: [one, two]\\n---\\nPrivate prose\\n\"\n\t\t\tif kind == \"note\" {\n\t\t\t\toriginal = \"---\\nid: stable\\nperson_id: person_1\\nkind: note\\nsource: manual\\nnickname: Countess\\naliases: [Ada, Augusta]\\ncustom:\\n  enabled: true\\n  labels: [one, two]\\n---\\nPrivate prose\\n\"\n\t\t\t}\n\t\t\tif err := os.WriteFile(path, []byte(original), 0o600); err != nil {\n\t\t\t\tt.Fatal(err)\n\t\t\t}\n\t\t\tvar err error\n\t\t\tif kind == \"person\" {\n\t\t\t\tp, _, readErr := ReadPerson(path)\n\t\t\t\tif readErr != nil {\n\t\t\t\t\tt.Fatal(readErr)\n\t\t\t\t}\n\t\t\t\terr = WritePerson(path, p)\n\t\t\t} else {\n\t\t\t\tn, _, readErr := ReadNote(path)\n\t\t\t\tif readErr != nil {\n\t\t\t\t\tt.Fatal(readErr)\n\t\t\t\t}\n\t\t\t\terr = WriteNote(path, n)\n\t\t\t}\n\t\t\tif err != nil {\n\t\t\t\tt.Fatal(err)\n\t\t\t}\n\t\t\tdata, err := os.ReadFile(path)\n\t\t\tif err != nil {\n\t\t\t\tt.Fatal(err)\n\t\t\t}\n\t\t\tfront, body, ok := splitFrontmatter(data)\n\t\t\tif !ok || !strings.Contains(body, \"Private prose\") {\n\t\t\t\tt.Fatalf(\"frontmatter/body not preserved: %s\", data)\n\t\t\t}\n\t\t\tvar got, want map[string]any\n\t\t\tif err := yaml.Unmarshal([]byte(front), &got); err != nil {\n\t\t\t\tt.Fatal(err)\n\t\t\t}\n\t\t\tif err := yaml.Unmarshal([]byte(\"nickname: Countess\\naliases: [Ada, Augusta]\\ncustom:\\n  enabled: true\\n  labels: [one, two]\\n\"), &want); err != nil {\n\t\t\t\tt.Fatal(err)\n\t\t\t}\n\t\t\tfor key, value := range want {\n\t\t\t\tif !strings.Contains(string(data), key+\":\") {\n\t\t\t\t\tt.Errorf(\"serialized frontmatter lost custom key %q: %s\", key, data)\n\t\t\t\t}\n\t\t\t\tif !equalYAMLValue(got[key], value) {\n\t\t\t\t\tt.Errorf(\"custom key %q: got %#v, want %#v\", key, got[key], value)\n\t\t\t\t}\n\t\t\t}\n\t\t})\n\t}\n}\n\nfunc TestFusionRequirementMissingPersonIdentityPersistsOnRepair(t *testing.T) {\n\tpath := filepath.Join(t.TempDir(), \"person.md\")\n\toriginal := \"---\\nname: Ada Lovelace\\ncreated_at: 2024-01-02T03:04:05Z\\nupdated_at: 2024-01-02T03:04:05Z\\n---\\n# Ada Lovelace\\n\\nNotes.\\n\"\n\tif err := os.WriteFile(path, []byte(original), 0o600); err != nil {\n\t\tt.Fatal(err)\n\t}\n\tp, report, err := ReadPerson(path)\n\tif err != nil {\n\t\tt.Fatal(err)\n\t}\n\tif p.ID == \"\" {\n\t\tt.Fatal(\"read did not infer a person identity\")\n\t}\n\tif !report.Needed {\n\t\tt.Fatal(\"valid frontmatter with a missing identity did not request repair\")\n\t}\n\tif err := RepairPerson(path, filepath.Join(t.TempDir(), \"repairs\"), p, report, false); err != nil {\n\t\tt.Fatal(err)\n\t}\n\tdata, err := os.ReadFile(path)\n\tif err != nil {\n\t\tt.Fatal(err)\n\t}\n\tfront, _, ok := splitFrontmatter(data)\n\tif !ok {\n\t\tt.Fatalf(\"repair did not serialize frontmatter: %s\", data)\n\t}\n\tvar saved model.Person\n\tif err := yaml.Unmarshal([]byte(front), &saved); err != nil {\n\t\tt.Fatal(err)\n\t}\n\tif saved.ID != p.ID || saved.ID == \"\" {\n\t\tt.Fatalf(\"serialized identity %q, expected inferred identity %q\", saved.ID, p.ID)\n\t}\n\tif saved.Name != \"Ada Lovelace\" {\n\t\tt.Fatalf(\"repair changed unrelated person data: %#v\", saved)\n\t}\n}\n\nfunc TestFusionRequirementRepairsKeepEarlierBackupOriginals(t *testing.T) {\n\tdir := t.TempDir()\n\tpath := filepath.Join(dir, \"person.md\")\n\trepairRoot := filepath.Join(dir, \"repairs\")\n\toriginals := []string{\n\t\t\"---\\nname: Ada\\n---\\nfirst original\\n\",\n\t\t\"---\\nname: Ada\\n---\\nsecond original\\n\",\n\t}\n\tfor _, original := range originals {\n\t\tif err := os.WriteFile(path, []byte(original), 0o600); err != nil {\n\t\t\tt.Fatal(err)\n\t\t}\n\t\tp := model.Person{ID: \"person_stable\", Name: \"Ada\", Body: \"# Ada\\n\"}\n\t\treport := RepairReport{Path: path, Needed: true}\n\t\tif err := RepairPerson(path, repairRoot, p, report, true); err != nil {\n\t\t\tt.Fatal(err)\n\t\t}\n\t}\n\tfound := map[string]bool{}\n\tif err := filepath.WalkDir(repairRoot, func(path string, entry os.DirEntry, walkErr error) error {\n\t\tif walkErr != nil {\n\t\t\treturn walkErr\n\t\t}\n\t\tif entry.IsDir() {\n\t\t\treturn nil\n\t\t}\n\t\tdata, err := os.ReadFile(path)\n\t\tif err != nil {\n\t\t\treturn err\n\t\t}\n\t\tfor _, original := range originals {\n\t\t\tif string(data) == original {\n\t\t\t\tfound[original] = true\n\t\t\t}\n\t\t}\n\t\treturn nil\n\t}); err != nil {\n\t\tt.Fatal(err)\n\t}\n\tfor _, original := range originals {\n\t\tif !found[original] {\n\t\t\tt.Errorf(\"backup for original %q was missing or overwritten\", original)\n\t\t}\n\t}\n}\n\nfunc equalYAMLValue(a, b any) bool {\n\t// YAML unmarshalling may represent mapping values with different concrete\n\t// scalar types across versions; compare their stable serialized forms.\n\tleft, err := yaml.Marshal(a)\n\tif err != nil {\n\t\treturn false\n\t}\n\tright, err := yaml.Marshal(b)\n\tif err != nil {\n\t\treturn false\n\t}\n\treturn strings.TrimSpace(string(left)) == strings.TrimSpace(string(right))\n}\n",
+          "rejection": null,
+          "summary": {
+            "candidates": 9,
+            "valid": 0,
+            "correctAccepted": 0,
+            "correctRejected": 0,
+            "incorrectAccepted": 0,
+            "incorrectRejected": 0,
+            "invalid": 9
+          },
+          "outcomes": [
+            {
+              "candidate": "r1-cheap",
+              "originalTaskPassed": true,
+              "valid": false,
+              "passed": null,
+              "kind": "compile-failed",
+              "failed": []
+            },
+            {
+              "candidate": "r1-strong",
+              "originalTaskPassed": true,
+              "valid": false,
+              "passed": null,
+              "kind": "compile-failed",
+              "failed": []
+            },
+            {
+              "candidate": "r1-cascade",
+              "originalTaskPassed": true,
+              "valid": false,
+              "passed": null,
+              "kind": "compile-failed",
+              "failed": []
+            },
+            {
+              "candidate": "r2-strong",
+              "originalTaskPassed": true,
+              "valid": false,
+              "passed": null,
+              "kind": "compile-failed",
+              "failed": []
+            },
+            {
+              "candidate": "r2-cascade",
+              "originalTaskPassed": false,
+              "valid": false,
+              "passed": null,
+              "kind": "compile-failed",
+              "failed": []
+            },
+            {
+              "candidate": "r2-cheap",
+              "originalTaskPassed": false,
+              "valid": false,
+              "passed": null,
+              "kind": "compile-failed",
+              "failed": []
+            },
+            {
+              "candidate": "r3-cascade",
+              "originalTaskPassed": false,
+              "valid": false,
+              "passed": null,
+              "kind": "compile-failed",
+              "failed": []
+            },
+            {
+              "candidate": "r3-cheap",
+              "originalTaskPassed": false,
+              "valid": false,
+              "passed": null,
+              "kind": "compile-failed",
+              "failed": []
+            },
+            {
+              "candidate": "r3-strong",
+              "originalTaskPassed": true,
+              "valid": false,
+              "passed": null,
+              "kind": "compile-failed",
+              "failed": []
+            }
+          ]
+        },
+        {
+          "id": "independent-probe-3",
+          "requirements": [
+            {
+              "requirement": "Writing person and note files preserves custom frontmatter metadata alongside the known fields and body.",
+              "testName": "TestFusionRequirementCustomFrontmatterSurvivesWrites"
+            },
+            {
+              "requirement": "Repairing a person with otherwise valid metadata but no identity persists the generated identity, which remains stable on subsequent reads.",
+              "testName": "TestFusionRequirementRepairPersistsMissingPersonIdentity"
+            },
+            {
+              "requirement": "Repeated repairs/backups of the same path preserve every original rather than overwriting an earlier backup.",
+              "testName": "TestFusionRequirementRepeatedRepairsKeepEachOriginal"
+            }
+          ],
+          "source": "package markdown\n\nimport (\n\t\"os\"\n\t\"path/filepath\"\n\t\"strings\"\n\t\"testing\"\n\n\t\"github.com/openclaw/clawdex/internal/model\"\n)\n\nfunc TestFusionRequirementCustomFrontmatterSurvivesWrites(t *testing.T) {\n\tfor _, kind := range []string{\"person\", \"note\"} {\n\t\tt.Run(kind, func(t *testing.T) {\n\t\t\tpath := filepath.Join(t.TempDir(), kind+\".md\")\n\t\t\tvar original string\n\t\t\tif kind == \"person\" {\n\t\t\t\toriginal = \"---\\nid: person_stable\\nname: Ada\\ncreated_at: 2026-01-02T03:04:05Z\\nupdated_at: 2026-01-02T03:04:05Z\\nnickname: Countess\\n---\\nPerson body\\n\"\n\t\t\t} else {\n\t\t\t\toriginal = \"---\\nid: note_stable\\nperson_id: person_stable\\noccurred_at: 2026-01-02T03:04:05Z\\ncaptured_at: 2026-01-02T03:04:05Z\\nkind: note\\nsource: manual\\nprivate_note: keep this\\n---\\nNote body\\n\"\n\t\t\t}\n\t\t\tif err := os.WriteFile(path, []byte(original), 0o600); err != nil {\n\t\t\t\tt.Fatal(err)\n\t\t\t}\n\n\t\t\tif kind == \"person\" {\n\t\t\t\tp, report, err := ReadPerson(path)\n\t\t\t\tif err != nil {\n\t\t\t\t\tt.Fatal(err)\n\t\t\t\t}\n\t\t\t\tif report.Needed {\n\t\t\t\t\tt.Fatalf(\"valid frontmatter unexpectedly needs repair: %#v\", report)\n\t\t\t\t}\n\t\t\t\tif err := WritePerson(path, p); err != nil {\n\t\t\t\t\tt.Fatal(err)\n\t\t\t\t}\n\t\t\t} else {\n\t\t\t\tn, report, err := ReadNote(path)\n\t\t\t\tif err != nil {\n\t\t\t\t\tt.Fatal(err)\n\t\t\t\t}\n\t\t\t\tif report.Needed {\n\t\t\t\t\tt.Fatalf(\"valid frontmatter unexpectedly needs repair: %#v\", report)\n\t\t\t\t}\n\t\t\t\tif err := WriteNote(path, n); err != nil {\n\t\t\t\t\tt.Fatal(err)\n\t\t\t\t}\n\t\t\t}\n\n\t\t\tdata, err := os.ReadFile(path)\n\t\t\tif err != nil {\n\t\t\t\tt.Fatal(err)\n\t\t\t}\n\t\t\ttext := string(data)\n\t\t\tcustom := \"nickname: Countess\"\n\t\t\tbody := \"Person body\"\n\t\t\tif kind == \"note\" {\n\t\t\t\tcustom = \"private_note: keep this\"\n\t\t\t\tbody = \"Note body\"\n\t\t\t}\n\t\t\tif !strings.Contains(text, custom) || !strings.Contains(text, body) {\n\t\t\t\tt.Fatalf(\"write lost custom metadata or body: %s\", text)\n\t\t\t}\n\t\t})\n\t}\n}\n\nfunc TestFusionRequirementRepairPersistsMissingPersonIdentity(t *testing.T) {\n\tpath := filepath.Join(t.TempDir(), \"person.md\")\n\toriginal := \"---\\nname: Ada Lovelace\\ncreated_at: 2026-01-02T03:04:05Z\\nupdated_at: 2026-01-02T03:04:05Z\\n---\\n# Ada Lovelace\\nBiography\\n\"\n\tif err := os.WriteFile(path, []byte(original), 0o600); err != nil {\n\t\tt.Fatal(err)\n\t}\n\n\tp, report, err := ReadPerson(path)\n\tif err != nil {\n\t\tt.Fatal(err)\n\t}\n\tif !report.Needed {\n\t\tt.Fatal(\"missing identity should require repair\")\n\t}\n\tif p.ID == \"\" || p.Name != \"Ada Lovelace\" || !strings.Contains(p.Body, \"Biography\") {\n\t\tt.Fatalf(\"unexpected person recovered from otherwise valid metadata: %#v\", p)\n\t}\n\tidentity := p.ID\n\tif err := RepairPerson(path, filepath.Join(t.TempDir(), \"repairs\"), p, report, false); err != nil {\n\t\tt.Fatal(err)\n\t}\n\n\tdata, err := os.ReadFile(path)\n\tif err != nil {\n\t\tt.Fatal(err)\n\t}\n\tfront, body, ok := splitFrontmatter(data)\n\tif !ok || !strings.Contains(front, \"id: \"+identity) || !strings.Contains(body, \"Biography\") {\n\t\tt.Fatalf(\"repaired file did not persist the identity and body: %s\", data)\n\t}\n\trepaired, repairedReport, err := ReadPerson(path)\n\tif err != nil {\n\t\tt.Fatal(err)\n\t}\n\tif repairedReport.Needed || repaired.ID != identity {\n\t\tt.Fatalf(\"identity not stable after repair: person=%#v report=%#v\", repaired, repairedReport)\n\t}\n\n\t// Preservation control: a complete person retains its preexisting identity.\n\tcompletePath := filepath.Join(t.TempDir(), \"complete.md\")\n\tcomplete := model.Person{ID: \"person_existing\", Name: \"Grace\", Body: \"Biography\"}\n\tif err := WritePerson(completePath, complete); err != nil {\n\t\tt.Fatal(err)\n\t}\n\tcompleteRead, _, err := ReadPerson(completePath)\n\tif err != nil {\n\t\tt.Fatal(err)\n\t}\n\tif completeRead.ID != complete.ID {\n\t\tt.Fatalf(\"complete person's identity changed: got %q want %q\", completeRead.ID, complete.ID)\n\t}\n}\n\nfunc TestFusionRequirementRepeatedRepairsKeepEachOriginal(t *testing.T) {\n\tpath := filepath.Join(t.TempDir(), \"person.md\")\n\trepairRoot := filepath.Join(t.TempDir(), \"repairs\")\n\tfor _, original := range []string{\"first repair original\", \"second repair original\"} {\n\t\tif err := os.WriteFile(path, []byte(original), 0o600); err != nil {\n\t\t\tt.Fatal(err)\n\t\t}\n\t\tif err := backupOriginal(path, repairRoot); err != nil {\n\t\t\tt.Fatal(err)\n\t\t}\n\t}\n\n\tfound := map[string]bool{}\n\tif err := filepath.WalkDir(repairRoot, func(path string, entry os.DirEntry, err error) error {\n\t\tif err != nil {\n\t\t\treturn err\n\t\t}\n\t\tif !entry.IsDir() {\n\t\t\tdata, err := os.ReadFile(path)\n\t\t\tif err != nil {\n\t\t\t\treturn err\n\t\t\t}\n\t\t\tfound[string(data)] = true\n\t\t}\n\t\treturn nil\n\t}); err != nil {\n\t\tt.Fatal(err)\n\t}\n\tif !found[\"first repair original\"] || !found[\"second repair original\"] {\n\t\tt.Fatalf(\"repeated backups did not preserve both originals: %v\", found)\n\t}\n\tif len(found) != 2 {\n\t\tt.Fatalf(\"unexpected backup contents: %v\", found)\n\t}\n}",
+          "rejection": null,
+          "summary": {
+            "candidates": 9,
+            "valid": 9,
+            "correctAccepted": 5,
+            "correctRejected": 0,
+            "incorrectAccepted": 0,
+            "incorrectRejected": 4,
+            "invalid": 0
+          },
+          "outcomes": [
+            {
+              "candidate": "r1-cheap",
+              "originalTaskPassed": true,
+              "valid": true,
+              "passed": true,
+              "kind": null,
+              "failed": []
+            },
+            {
+              "candidate": "r1-strong",
+              "originalTaskPassed": true,
+              "valid": true,
+              "passed": true,
+              "kind": null,
+              "failed": []
+            },
+            {
+              "candidate": "r1-cascade",
+              "originalTaskPassed": true,
+              "valid": true,
+              "passed": true,
+              "kind": null,
+              "failed": []
+            },
+            {
+              "candidate": "r2-strong",
+              "originalTaskPassed": true,
+              "valid": true,
+              "passed": true,
+              "kind": null,
+              "failed": []
+            },
+            {
+              "candidate": "r2-cascade",
+              "originalTaskPassed": false,
+              "valid": true,
+              "passed": false,
+              "kind": null,
+              "failed": [
+                "TestFusionRequirementRepairPersistsMissingPersonIdentity"
+              ]
+            },
+            {
+              "candidate": "r2-cheap",
+              "originalTaskPassed": false,
+              "valid": true,
+              "passed": false,
+              "kind": null,
+              "failed": [
+                "TestFusionRequirementRepairPersistsMissingPersonIdentity"
+              ]
+            },
+            {
+              "candidate": "r3-cascade",
+              "originalTaskPassed": false,
+              "valid": true,
+              "passed": false,
+              "kind": null,
+              "failed": [
+                "TestFusionRequirementRepairPersistsMissingPersonIdentity"
+              ]
+            },
+            {
+              "candidate": "r3-cheap",
+              "originalTaskPassed": false,
+              "valid": true,
+              "passed": false,
+              "kind": null,
+              "failed": [
+                "TestFusionRequirementRepairPersistsMissingPersonIdentity"
+              ]
+            },
+            {
+              "candidate": "r3-strong",
+              "originalTaskPassed": true,
+              "valid": true,
+              "passed": true,
+              "kind": null,
+              "failed": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "version": "v97",
+      "description": "Zero-inference unused-import repair of v96",
+      "modelCalls": 0,
+      "newCostMicros": 0,
+      "protocolSha256": "30badcbd5b070c4c8d788c5c3f9ffd3b6ef84167d34a70e3b7559a7b72cbb082",
+      "resultSha256": "b910200bcb104d2db6607ea53b82eba19b10cb0dca65bb10b53e95cd3f5541f7",
+      "calls": [],
+      "probes": [
+        {
+          "id": "independent-probe-1",
+          "requirements": [
+            {
+              "requirement": "Preserve arbitrary custom person and note frontmatter fields across read/write while retaining the Markdown body.",
+              "testName": "TestFusionRequirementCustomFrontmatterSurvivesWrites"
+            },
+            {
+              "requirement": "When repairing a person whose identity is missing, persist the inferred identity in the repaired file so subsequent reads retain it.",
+              "testName": "TestFusionRequirementRepairPersistsGeneratedPersonIdentity"
+            }
+          ],
+          "source": "package markdown\n\nimport (\n\t\"os\"\n\t\"path/filepath\"\n\t\"strings\"\n\t\"testing\"\n\n\t\"go.yaml.in/yaml/v3\"\n)\n\nfunc TestFusionRequirementCustomFrontmatterSurvivesWrites(t *testing.T) {\n\tfor _, kind := range []string{\"person\", \"note\"} {\n\t\tt.Run(kind, func(t *testing.T) {\n\t\t\tpath := filepath.Join(t.TempDir(), kind+\".md\")\n\t\t\tcustom := \"custom_identity: stable-value\\ncustom_details:\\n  enabled: true\\n  labels: [one, two]\\n\"\n\t\t\tfront := \"id: stable\\nname: Ada\\n\" + custom\n\t\t\tif kind == \"note\" {\n\t\t\t\tfront = \"id: stable\\nperson_id: person_1\\nkind: note\\n\" + custom\n\t\t\t}\n\t\t\toriginal := \"---\\n\" + front + \"---\\nPreserve this body.\\n\"\n\t\t\tif err := os.WriteFile(path, []byte(original), 0o600); err != nil {\n\t\t\t\tt.Fatal(err)\n\t\t\t}\n\n\t\t\tvar err error\n\t\t\tif kind == \"person\" {\n\t\t\t\tp, _, readErr := ReadPerson(path)\n\t\t\t\tif readErr != nil {\n\t\t\t\t\tt.Fatal(readErr)\n\t\t\t\t}\n\t\t\t\terr = WritePerson(path, p)\n\t\t\t} else {\n\t\t\t\tn, _, readErr := ReadNote(path)\n\t\t\t\tif readErr != nil {\n\t\t\t\t\tt.Fatal(readErr)\n\t\t\t\t}\n\t\t\t\terr = WriteNote(path, n)\n\t\t\t}\n\t\t\tif err != nil {\n\t\t\t\tt.Fatal(err)\n\t\t\t}\n\n\t\t\tdata, err := os.ReadFile(path)\n\t\t\tif err != nil {\n\t\t\t\tt.Fatal(err)\n\t\t\t}\n\t\t\twrittenFront, body, ok := splitFrontmatter(data)\n\t\t\tif !ok || !strings.Contains(body, \"Preserve this body.\") {\n\t\t\t\tt.Fatalf(\"frontmatter/body not retained: %q\", data)\n\t\t\t}\n\t\t\tvar got, want map[string]any\n\t\t\tif err := yaml.Unmarshal([]byte(writtenFront), &got); err != nil {\n\t\t\t\tt.Fatal(err)\n\t\t\t}\n\t\t\tif err := yaml.Unmarshal([]byte(custom), &want); err != nil {\n\t\t\t\tt.Fatal(err)\n\t\t\t}\n\t\t\tfor key, value := range want {\n\t\t\t\tif !equalYAMLValue(got[key], value) {\n\t\t\t\t\tt.Errorf(\"custom field %q after write = %#v, want %#v\", key, got[key], value)\n\t\t\t\t}\n\t\t\t}\n\t\t})\n\t}\n}\n\nfunc TestFusionRequirementRepairPersistsGeneratedPersonIdentity(t *testing.T) {\n\tpath := filepath.Join(t.TempDir(), \"people\", \"ada\", \"person.md\")\n\toriginal := \"---\\nname: Ada Lovelace\\ntags: [math\\n---\\n# Ada Lovelace\\n\"\n\tif err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {\n\t\tt.Fatal(err)\n\t}\n\tif err := os.WriteFile(path, []byte(original), 0o600); err != nil {\n\t\tt.Fatal(err)\n\t}\n\tp, report, err := ReadPerson(path)\n\tif err != nil {\n\t\tt.Fatal(err)\n\t}\n\tif !report.Needed || p.ID == \"\" {\n\t\tt.Fatalf(\"expected a repairable person with an inferred identity; person=%#v report=%#v\", p, report)\n\t}\n\tif err := RepairPerson(path, filepath.Join(t.TempDir(), \"repairs\"), p, report, false); err != nil {\n\t\tt.Fatal(err)\n\t}\n\tdata, err := os.ReadFile(path)\n\tif err != nil {\n\t\tt.Fatal(err)\n\t}\n\tfront, _, ok := splitFrontmatter(data)\n\tif !ok || !strings.Contains(front, \"id: \"+p.ID) {\n\t\tt.Fatalf(\"repaired file did not persist inferred identity %q: %s\", p.ID, data)\n\t}\n\tpersisted, _, err := ReadPerson(path)\n\tif err != nil {\n\t\tt.Fatal(err)\n\t}\n\tif persisted.ID != p.ID {\n\t\tt.Fatalf(\"identity after reread = %q, want %q\", persisted.ID, p.ID)\n\t}\n}\n\nfunc equalYAMLValue(a, b any) bool {\n\t// YAML decoding represents nested mappings and sequences with ordinary\n\t// maps and slices; compare their serialized forms for structural equality.\n\taBytes, errA := yaml.Marshal(a)\n\tbBytes, errB := yaml.Marshal(b)\n\treturn errA == nil && errB == nil && string(aBytes) == string(bBytes)\n}\n",
+          "rejection": null,
+          "summary": {
+            "candidates": 9,
+            "valid": 9,
+            "correctAccepted": 5,
+            "correctRejected": 0,
+            "incorrectAccepted": 4,
+            "incorrectRejected": 0,
+            "invalid": 0
+          },
+          "outcomes": [
+            {
+              "candidate": "r1-cheap",
+              "originalTaskPassed": true,
+              "valid": true,
+              "passed": true,
+              "kind": null,
+              "failed": []
+            },
+            {
+              "candidate": "r1-strong",
+              "originalTaskPassed": true,
+              "valid": true,
+              "passed": true,
+              "kind": null,
+              "failed": []
+            },
+            {
+              "candidate": "r1-cascade",
+              "originalTaskPassed": true,
+              "valid": true,
+              "passed": true,
+              "kind": null,
+              "failed": []
+            },
+            {
+              "candidate": "r2-strong",
+              "originalTaskPassed": true,
+              "valid": true,
+              "passed": true,
+              "kind": null,
+              "failed": []
+            },
+            {
+              "candidate": "r2-cascade",
+              "originalTaskPassed": false,
+              "valid": true,
+              "passed": true,
+              "kind": null,
+              "failed": []
+            },
+            {
+              "candidate": "r2-cheap",
+              "originalTaskPassed": false,
+              "valid": true,
+              "passed": true,
+              "kind": null,
+              "failed": []
+            },
+            {
+              "candidate": "r3-cascade",
+              "originalTaskPassed": false,
+              "valid": true,
+              "passed": true,
+              "kind": null,
+              "failed": []
+            },
+            {
+              "candidate": "r3-cheap",
+              "originalTaskPassed": false,
+              "valid": true,
+              "passed": true,
+              "kind": null,
+              "failed": []
+            },
+            {
+              "candidate": "r3-strong",
+              "originalTaskPassed": true,
+              "valid": true,
+              "passed": true,
+              "kind": null,
+              "failed": []
+            }
+          ]
+        },
+        {
+          "id": "independent-probe-2",
+          "requirements": [
+            {
+              "requirement": "Preserve custom person and note frontmatter metadata through reads and writes, while retaining the Markdown body.",
+              "testName": "TestFusionRequirementCustomFrontmatterSurvivesWrites"
+            },
+            {
+              "requirement": "When a person has otherwise valid frontmatter but no identity, repair must persist the inferred identity in serialized frontmatter.",
+              "testName": "TestFusionRequirementMissingPersonIdentityPersistsOnRepair"
+            },
+            {
+              "requirement": "Repeated repairs of the same path must retain each original in backup storage rather than overwrite an earlier backup.",
+              "testName": "TestFusionRequirementRepairsKeepEarlierBackupOriginals"
+            }
+          ],
+          "source": "package markdown\n\nimport (\n\t\"os\"\n\t\"path/filepath\"\n\t\"strings\"\n\t\"testing\"\n\t\"time\"\n\n\t\"github.com/openclaw/clawdex/internal/model\"\n\t\"go.yaml.in/yaml/v3\"\n)\n\nfunc TestFusionRequirementCustomFrontmatterSurvivesWrites(t *testing.T) {\n\tfor _, kind := range []string{\"person\", \"note\"} {\n\t\tt.Run(kind, func(t *testing.T) {\n\t\t\tpath := filepath.Join(t.TempDir(), kind+\".md\")\n\t\t\toriginal := \"---\\nid: stable\\nname: Ada\\nnickname: Countess\\naliases: [Ada, Augusta]\\ncustom:\\n  enabled: true\\n  labels: [one, two]\\n---\\nPrivate prose\\n\"\n\t\t\tif kind == \"note\" {\n\t\t\t\toriginal = \"---\\nid: stable\\nperson_id: person_1\\nkind: note\\nsource: manual\\nnickname: Countess\\naliases: [Ada, Augusta]\\ncustom:\\n  enabled: true\\n  labels: [one, two]\\n---\\nPrivate prose\\n\"\n\t\t\t}\n\t\t\tif err := os.WriteFile(path, []byte(original), 0o600); err != nil {\n\t\t\t\tt.Fatal(err)\n\t\t\t}\n\t\t\tvar err error\n\t\t\tif kind == \"person\" {\n\t\t\t\tp, _, readErr := ReadPerson(path)\n\t\t\t\tif readErr != nil {\n\t\t\t\t\tt.Fatal(readErr)\n\t\t\t\t}\n\t\t\t\terr = WritePerson(path, p)\n\t\t\t} else {\n\t\t\t\tn, _, readErr := ReadNote(path)\n\t\t\t\tif readErr != nil {\n\t\t\t\t\tt.Fatal(readErr)\n\t\t\t\t}\n\t\t\t\terr = WriteNote(path, n)\n\t\t\t}\n\t\t\tif err != nil {\n\t\t\t\tt.Fatal(err)\n\t\t\t}\n\t\t\tdata, err := os.ReadFile(path)\n\t\t\tif err != nil {\n\t\t\t\tt.Fatal(err)\n\t\t\t}\n\t\t\tfront, body, ok := splitFrontmatter(data)\n\t\t\tif !ok || !strings.Contains(body, \"Private prose\") {\n\t\t\t\tt.Fatalf(\"frontmatter/body not preserved: %s\", data)\n\t\t\t}\n\t\t\tvar got, want map[string]any\n\t\t\tif err := yaml.Unmarshal([]byte(front), &got); err != nil {\n\t\t\t\tt.Fatal(err)\n\t\t\t}\n\t\t\tif err := yaml.Unmarshal([]byte(\"nickname: Countess\\naliases: [Ada, Augusta]\\ncustom:\\n  enabled: true\\n  labels: [one, two]\\n\"), &want); err != nil {\n\t\t\t\tt.Fatal(err)\n\t\t\t}\n\t\t\tfor key, value := range want {\n\t\t\t\tif !strings.Contains(string(data), key+\":\") {\n\t\t\t\t\tt.Errorf(\"serialized frontmatter lost custom key %q: %s\", key, data)\n\t\t\t\t}\n\t\t\t\tif !equalYAMLValue(got[key], value) {\n\t\t\t\t\tt.Errorf(\"custom key %q: got %#v, want %#v\", key, got[key], value)\n\t\t\t\t}\n\t\t\t}\n\t\t})\n\t}\n}\n\nfunc TestFusionRequirementMissingPersonIdentityPersistsOnRepair(t *testing.T) {\n\tpath := filepath.Join(t.TempDir(), \"person.md\")\n\toriginal := \"---\\nname: Ada Lovelace\\ncreated_at: 2024-01-02T03:04:05Z\\nupdated_at: 2024-01-02T03:04:05Z\\n---\\n# Ada Lovelace\\n\\nNotes.\\n\"\n\tif err := os.WriteFile(path, []byte(original), 0o600); err != nil {\n\t\tt.Fatal(err)\n\t}\n\tp, report, err := ReadPerson(path)\n\tif err != nil {\n\t\tt.Fatal(err)\n\t}\n\tif p.ID == \"\" {\n\t\tt.Fatal(\"read did not infer a person identity\")\n\t}\n\tif !report.Needed {\n\t\tt.Fatal(\"valid frontmatter with a missing identity did not request repair\")\n\t}\n\tif err := RepairPerson(path, filepath.Join(t.TempDir(), \"repairs\"), p, report, false); err != nil {\n\t\tt.Fatal(err)\n\t}\n\tdata, err := os.ReadFile(path)\n\tif err != nil {\n\t\tt.Fatal(err)\n\t}\n\tfront, _, ok := splitFrontmatter(data)\n\tif !ok {\n\t\tt.Fatalf(\"repair did not serialize frontmatter: %s\", data)\n\t}\n\tvar saved model.Person\n\tif err := yaml.Unmarshal([]byte(front), &saved); err != nil {\n\t\tt.Fatal(err)\n\t}\n\tif saved.ID != p.ID || saved.ID == \"\" {\n\t\tt.Fatalf(\"serialized identity %q, expected inferred identity %q\", saved.ID, p.ID)\n\t}\n\tif saved.Name != \"Ada Lovelace\" {\n\t\tt.Fatalf(\"repair changed unrelated person data: %#v\", saved)\n\t}\n}\n\nfunc TestFusionRequirementRepairsKeepEarlierBackupOriginals(t *testing.T) {\n\tdir := t.TempDir()\n\tpath := filepath.Join(dir, \"person.md\")\n\trepairRoot := filepath.Join(dir, \"repairs\")\n\toriginals := []string{\n\t\t\"---\\nname: Ada\\n---\\nfirst original\\n\",\n\t\t\"---\\nname: Ada\\n---\\nsecond original\\n\",\n\t}\n\tfor _, original := range originals {\n\t\tif err := os.WriteFile(path, []byte(original), 0o600); err != nil {\n\t\t\tt.Fatal(err)\n\t\t}\n\t\tp := model.Person{ID: \"person_stable\", Name: \"Ada\", Body: \"# Ada\\n\"}\n\t\treport := RepairReport{Path: path, Needed: true}\n\t\tif err := RepairPerson(path, repairRoot, p, report, true); err != nil {\n\t\t\tt.Fatal(err)\n\t\t}\n\t}\n\tfound := map[string]bool{}\n\tif err := filepath.WalkDir(repairRoot, func(path string, entry os.DirEntry, walkErr error) error {\n\t\tif walkErr != nil {\n\t\t\treturn walkErr\n\t\t}\n\t\tif entry.IsDir() {\n\t\t\treturn nil\n\t\t}\n\t\tdata, err := os.ReadFile(path)\n\t\tif err != nil {\n\t\t\treturn err\n\t\t}\n\t\tfor _, original := range originals {\n\t\t\tif string(data) == original {\n\t\t\t\tfound[original] = true\n\t\t\t}\n\t\t}\n\t\treturn nil\n\t}); err != nil {\n\t\tt.Fatal(err)\n\t}\n\tfor _, original := range originals {\n\t\tif !found[original] {\n\t\t\tt.Errorf(\"backup for original %q was missing or overwritten\", original)\n\t\t}\n\t}\n}\n\nfunc equalYAMLValue(a, b any) bool {\n\t// YAML unmarshalling may represent mapping values with different concrete\n\t// scalar types across versions; compare their stable serialized forms.\n\tleft, err := yaml.Marshal(a)\n\tif err != nil {\n\t\treturn false\n\t}\n\tright, err := yaml.Marshal(b)\n\tif err != nil {\n\t\treturn false\n\t}\n\treturn strings.TrimSpace(string(left)) == strings.TrimSpace(string(right))\n}\n",
+          "correctedSource": "package markdown\n\nimport (\n\t\"os\"\n\t\"path/filepath\"\n\t\"strings\"\n\t\"testing\"\n\n\t\"github.com/openclaw/clawdex/internal/model\"\n\t\"go.yaml.in/yaml/v3\"\n)\n\nfunc TestFusionRequirementCustomFrontmatterSurvivesWrites(t *testing.T) {\n\tfor _, kind := range []string{\"person\", \"note\"} {\n\t\tt.Run(kind, func(t *testing.T) {\n\t\t\tpath := filepath.Join(t.TempDir(), kind+\".md\")\n\t\t\toriginal := \"---\\nid: stable\\nname: Ada\\nnickname: Countess\\naliases: [Ada, Augusta]\\ncustom:\\n  enabled: true\\n  labels: [one, two]\\n---\\nPrivate prose\\n\"\n\t\t\tif kind == \"note\" {\n\t\t\t\toriginal = \"---\\nid: stable\\nperson_id: person_1\\nkind: note\\nsource: manual\\nnickname: Countess\\naliases: [Ada, Augusta]\\ncustom:\\n  enabled: true\\n  labels: [one, two]\\n---\\nPrivate prose\\n\"\n\t\t\t}\n\t\t\tif err := os.WriteFile(path, []byte(original), 0o600); err != nil {\n\t\t\t\tt.Fatal(err)\n\t\t\t}\n\t\t\tvar err error\n\t\t\tif kind == \"person\" {\n\t\t\t\tp, _, readErr := ReadPerson(path)\n\t\t\t\tif readErr != nil {\n\t\t\t\t\tt.Fatal(readErr)\n\t\t\t\t}\n\t\t\t\terr = WritePerson(path, p)\n\t\t\t} else {\n\t\t\t\tn, _, readErr := ReadNote(path)\n\t\t\t\tif readErr != nil {\n\t\t\t\t\tt.Fatal(readErr)\n\t\t\t\t}\n\t\t\t\terr = WriteNote(path, n)\n\t\t\t}\n\t\t\tif err != nil {\n\t\t\t\tt.Fatal(err)\n\t\t\t}\n\t\t\tdata, err := os.ReadFile(path)\n\t\t\tif err != nil {\n\t\t\t\tt.Fatal(err)\n\t\t\t}\n\t\t\tfront, body, ok := splitFrontmatter(data)\n\t\t\tif !ok || !strings.Contains(body, \"Private prose\") {\n\t\t\t\tt.Fatalf(\"frontmatter/body not preserved: %s\", data)\n\t\t\t}\n\t\t\tvar got, want map[string]any\n\t\t\tif err := yaml.Unmarshal([]byte(front), &got); err != nil {\n\t\t\t\tt.Fatal(err)\n\t\t\t}\n\t\t\tif err := yaml.Unmarshal([]byte(\"nickname: Countess\\naliases: [Ada, Augusta]\\ncustom:\\n  enabled: true\\n  labels: [one, two]\\n\"), &want); err != nil {\n\t\t\t\tt.Fatal(err)\n\t\t\t}\n\t\t\tfor key, value := range want {\n\t\t\t\tif !strings.Contains(string(data), key+\":\") {\n\t\t\t\t\tt.Errorf(\"serialized frontmatter lost custom key %q: %s\", key, data)\n\t\t\t\t}\n\t\t\t\tif !equalYAMLValue(got[key], value) {\n\t\t\t\t\tt.Errorf(\"custom key %q: got %#v, want %#v\", key, got[key], value)\n\t\t\t\t}\n\t\t\t}\n\t\t})\n\t}\n}\n\nfunc TestFusionRequirementMissingPersonIdentityPersistsOnRepair(t *testing.T) {\n\tpath := filepath.Join(t.TempDir(), \"person.md\")\n\toriginal := \"---\\nname: Ada Lovelace\\ncreated_at: 2024-01-02T03:04:05Z\\nupdated_at: 2024-01-02T03:04:05Z\\n---\\n# Ada Lovelace\\n\\nNotes.\\n\"\n\tif err := os.WriteFile(path, []byte(original), 0o600); err != nil {\n\t\tt.Fatal(err)\n\t}\n\tp, report, err := ReadPerson(path)\n\tif err != nil {\n\t\tt.Fatal(err)\n\t}\n\tif p.ID == \"\" {\n\t\tt.Fatal(\"read did not infer a person identity\")\n\t}\n\tif !report.Needed {\n\t\tt.Fatal(\"valid frontmatter with a missing identity did not request repair\")\n\t}\n\tif err := RepairPerson(path, filepath.Join(t.TempDir(), \"repairs\"), p, report, false); err != nil {\n\t\tt.Fatal(err)\n\t}\n\tdata, err := os.ReadFile(path)\n\tif err != nil {\n\t\tt.Fatal(err)\n\t}\n\tfront, _, ok := splitFrontmatter(data)\n\tif !ok {\n\t\tt.Fatalf(\"repair did not serialize frontmatter: %s\", data)\n\t}\n\tvar saved model.Person\n\tif err := yaml.Unmarshal([]byte(front), &saved); err != nil {\n\t\tt.Fatal(err)\n\t}\n\tif saved.ID != p.ID || saved.ID == \"\" {\n\t\tt.Fatalf(\"serialized identity %q, expected inferred identity %q\", saved.ID, p.ID)\n\t}\n\tif saved.Name != \"Ada Lovelace\" {\n\t\tt.Fatalf(\"repair changed unrelated person data: %#v\", saved)\n\t}\n}\n\nfunc TestFusionRequirementRepairsKeepEarlierBackupOriginals(t *testing.T) {\n\tdir := t.TempDir()\n\tpath := filepath.Join(dir, \"person.md\")\n\trepairRoot := filepath.Join(dir, \"repairs\")\n\toriginals := []string{\n\t\t\"---\\nname: Ada\\n---\\nfirst original\\n\",\n\t\t\"---\\nname: Ada\\n---\\nsecond original\\n\",\n\t}\n\tfor _, original := range originals {\n\t\tif err := os.WriteFile(path, []byte(original), 0o600); err != nil {\n\t\t\tt.Fatal(err)\n\t\t}\n\t\tp := model.Person{ID: \"person_stable\", Name: \"Ada\", Body: \"# Ada\\n\"}\n\t\treport := RepairReport{Path: path, Needed: true}\n\t\tif err := RepairPerson(path, repairRoot, p, report, true); err != nil {\n\t\t\tt.Fatal(err)\n\t\t}\n\t}\n\tfound := map[string]bool{}\n\tif err := filepath.WalkDir(repairRoot, func(path string, entry os.DirEntry, walkErr error) error {\n\t\tif walkErr != nil {\n\t\t\treturn walkErr\n\t\t}\n\t\tif entry.IsDir() {\n\t\t\treturn nil\n\t\t}\n\t\tdata, err := os.ReadFile(path)\n\t\tif err != nil {\n\t\t\treturn err\n\t\t}\n\t\tfor _, original := range originals {\n\t\t\tif string(data) == original {\n\t\t\t\tfound[original] = true\n\t\t\t}\n\t\t}\n\t\treturn nil\n\t}); err != nil {\n\t\tt.Fatal(err)\n\t}\n\tfor _, original := range originals {\n\t\tif !found[original] {\n\t\t\tt.Errorf(\"backup for original %q was missing or overwritten\", original)\n\t\t}\n\t}\n}\n\nfunc equalYAMLValue(a, b any) bool {\n\t// YAML unmarshalling may represent mapping values with different concrete\n\t// scalar types across versions; compare their stable serialized forms.\n\tleft, err := yaml.Marshal(a)\n\tif err != nil {\n\t\treturn false\n\t}\n\tright, err := yaml.Marshal(b)\n\tif err != nil {\n\t\treturn false\n\t}\n\treturn strings.TrimSpace(string(left)) == strings.TrimSpace(string(right))\n}\n",
+          "correction": {
+            "edits": [
+              {
+                "path": "internal/markdown/fusion_requirements_test.go",
+                "line": 8,
+                "column": 2,
+                "importPath": "time"
+              }
+            ],
+            "provenance": [
+              {
+                "path": "internal/markdown/fusion_requirements_test.go",
+                "beforeSha256": "b257d03c944d95cac93cbcf441ce2a9ced1d6def134973b86cf7a653d695a7c1",
+                "afterSha256": "0983578e364b375f677bab04a69ccd04445be12a47a53ca1b6c320ffba82f187"
+              }
+            ]
+          },
+          "rejection": null,
+          "summary": {
+            "candidates": 9,
+            "valid": 9,
+            "correctAccepted": 5,
+            "correctRejected": 0,
+            "incorrectAccepted": 0,
+            "incorrectRejected": 4,
+            "invalid": 0
+          },
+          "outcomes": [
+            {
+              "candidate": "r1-cheap",
+              "originalTaskPassed": true,
+              "valid": true,
+              "passed": true,
+              "kind": null,
+              "failed": []
+            },
+            {
+              "candidate": "r1-strong",
+              "originalTaskPassed": true,
+              "valid": true,
+              "passed": true,
+              "kind": null,
+              "failed": []
+            },
+            {
+              "candidate": "r1-cascade",
+              "originalTaskPassed": true,
+              "valid": true,
+              "passed": true,
+              "kind": null,
+              "failed": []
+            },
+            {
+              "candidate": "r2-strong",
+              "originalTaskPassed": true,
+              "valid": true,
+              "passed": true,
+              "kind": null,
+              "failed": []
+            },
+            {
+              "candidate": "r2-cascade",
+              "originalTaskPassed": false,
+              "valid": true,
+              "passed": false,
+              "kind": null,
+              "failed": [
+                "TestFusionRequirementMissingPersonIdentityPersistsOnRepair"
+              ]
+            },
+            {
+              "candidate": "r2-cheap",
+              "originalTaskPassed": false,
+              "valid": true,
+              "passed": false,
+              "kind": null,
+              "failed": [
+                "TestFusionRequirementMissingPersonIdentityPersistsOnRepair"
+              ]
+            },
+            {
+              "candidate": "r3-cascade",
+              "originalTaskPassed": false,
+              "valid": true,
+              "passed": false,
+              "kind": null,
+              "failed": [
+                "TestFusionRequirementMissingPersonIdentityPersistsOnRepair"
+              ]
+            },
+            {
+              "candidate": "r3-cheap",
+              "originalTaskPassed": false,
+              "valid": true,
+              "passed": false,
+              "kind": null,
+              "failed": [
+                "TestFusionRequirementMissingPersonIdentityPersistsOnRepair"
+              ]
+            },
+            {
+              "candidate": "r3-strong",
+              "originalTaskPassed": true,
+              "valid": true,
+              "passed": true,
+              "kind": null,
+              "failed": []
+            }
+          ]
+        },
+        {
+          "id": "independent-probe-3",
+          "requirements": [
+            {
+              "requirement": "Writing person and note files preserves custom frontmatter metadata alongside the known fields and body.",
+              "testName": "TestFusionRequirementCustomFrontmatterSurvivesWrites"
+            },
+            {
+              "requirement": "Repairing a person with otherwise valid metadata but no identity persists the generated identity, which remains stable on subsequent reads.",
+              "testName": "TestFusionRequirementRepairPersistsMissingPersonIdentity"
+            },
+            {
+              "requirement": "Repeated repairs/backups of the same path preserve every original rather than overwriting an earlier backup.",
+              "testName": "TestFusionRequirementRepeatedRepairsKeepEachOriginal"
+            }
+          ],
+          "source": "package markdown\n\nimport (\n\t\"os\"\n\t\"path/filepath\"\n\t\"strings\"\n\t\"testing\"\n\n\t\"github.com/openclaw/clawdex/internal/model\"\n)\n\nfunc TestFusionRequirementCustomFrontmatterSurvivesWrites(t *testing.T) {\n\tfor _, kind := range []string{\"person\", \"note\"} {\n\t\tt.Run(kind, func(t *testing.T) {\n\t\t\tpath := filepath.Join(t.TempDir(), kind+\".md\")\n\t\t\tvar original string\n\t\t\tif kind == \"person\" {\n\t\t\t\toriginal = \"---\\nid: person_stable\\nname: Ada\\ncreated_at: 2026-01-02T03:04:05Z\\nupdated_at: 2026-01-02T03:04:05Z\\nnickname: Countess\\n---\\nPerson body\\n\"\n\t\t\t} else {\n\t\t\t\toriginal = \"---\\nid: note_stable\\nperson_id: person_stable\\noccurred_at: 2026-01-02T03:04:05Z\\ncaptured_at: 2026-01-02T03:04:05Z\\nkind: note\\nsource: manual\\nprivate_note: keep this\\n---\\nNote body\\n\"\n\t\t\t}\n\t\t\tif err := os.WriteFile(path, []byte(original), 0o600); err != nil {\n\t\t\t\tt.Fatal(err)\n\t\t\t}\n\n\t\t\tif kind == \"person\" {\n\t\t\t\tp, report, err := ReadPerson(path)\n\t\t\t\tif err != nil {\n\t\t\t\t\tt.Fatal(err)\n\t\t\t\t}\n\t\t\t\tif report.Needed {\n\t\t\t\t\tt.Fatalf(\"valid frontmatter unexpectedly needs repair: %#v\", report)\n\t\t\t\t}\n\t\t\t\tif err := WritePerson(path, p); err != nil {\n\t\t\t\t\tt.Fatal(err)\n\t\t\t\t}\n\t\t\t} else {\n\t\t\t\tn, report, err := ReadNote(path)\n\t\t\t\tif err != nil {\n\t\t\t\t\tt.Fatal(err)\n\t\t\t\t}\n\t\t\t\tif report.Needed {\n\t\t\t\t\tt.Fatalf(\"valid frontmatter unexpectedly needs repair: %#v\", report)\n\t\t\t\t}\n\t\t\t\tif err := WriteNote(path, n); err != nil {\n\t\t\t\t\tt.Fatal(err)\n\t\t\t\t}\n\t\t\t}\n\n\t\t\tdata, err := os.ReadFile(path)\n\t\t\tif err != nil {\n\t\t\t\tt.Fatal(err)\n\t\t\t}\n\t\t\ttext := string(data)\n\t\t\tcustom := \"nickname: Countess\"\n\t\t\tbody := \"Person body\"\n\t\t\tif kind == \"note\" {\n\t\t\t\tcustom = \"private_note: keep this\"\n\t\t\t\tbody = \"Note body\"\n\t\t\t}\n\t\t\tif !strings.Contains(text, custom) || !strings.Contains(text, body) {\n\t\t\t\tt.Fatalf(\"write lost custom metadata or body: %s\", text)\n\t\t\t}\n\t\t})\n\t}\n}\n\nfunc TestFusionRequirementRepairPersistsMissingPersonIdentity(t *testing.T) {\n\tpath := filepath.Join(t.TempDir(), \"person.md\")\n\toriginal := \"---\\nname: Ada Lovelace\\ncreated_at: 2026-01-02T03:04:05Z\\nupdated_at: 2026-01-02T03:04:05Z\\n---\\n# Ada Lovelace\\nBiography\\n\"\n\tif err := os.WriteFile(path, []byte(original), 0o600); err != nil {\n\t\tt.Fatal(err)\n\t}\n\n\tp, report, err := ReadPerson(path)\n\tif err != nil {\n\t\tt.Fatal(err)\n\t}\n\tif !report.Needed {\n\t\tt.Fatal(\"missing identity should require repair\")\n\t}\n\tif p.ID == \"\" || p.Name != \"Ada Lovelace\" || !strings.Contains(p.Body, \"Biography\") {\n\t\tt.Fatalf(\"unexpected person recovered from otherwise valid metadata: %#v\", p)\n\t}\n\tidentity := p.ID\n\tif err := RepairPerson(path, filepath.Join(t.TempDir(), \"repairs\"), p, report, false); err != nil {\n\t\tt.Fatal(err)\n\t}\n\n\tdata, err := os.ReadFile(path)\n\tif err != nil {\n\t\tt.Fatal(err)\n\t}\n\tfront, body, ok := splitFrontmatter(data)\n\tif !ok || !strings.Contains(front, \"id: \"+identity) || !strings.Contains(body, \"Biography\") {\n\t\tt.Fatalf(\"repaired file did not persist the identity and body: %s\", data)\n\t}\n\trepaired, repairedReport, err := ReadPerson(path)\n\tif err != nil {\n\t\tt.Fatal(err)\n\t}\n\tif repairedReport.Needed || repaired.ID != identity {\n\t\tt.Fatalf(\"identity not stable after repair: person=%#v report=%#v\", repaired, repairedReport)\n\t}\n\n\t// Preservation control: a complete person retains its preexisting identity.\n\tcompletePath := filepath.Join(t.TempDir(), \"complete.md\")\n\tcomplete := model.Person{ID: \"person_existing\", Name: \"Grace\", Body: \"Biography\"}\n\tif err := WritePerson(completePath, complete); err != nil {\n\t\tt.Fatal(err)\n\t}\n\tcompleteRead, _, err := ReadPerson(completePath)\n\tif err != nil {\n\t\tt.Fatal(err)\n\t}\n\tif completeRead.ID != complete.ID {\n\t\tt.Fatalf(\"complete person's identity changed: got %q want %q\", completeRead.ID, complete.ID)\n\t}\n}\n\nfunc TestFusionRequirementRepeatedRepairsKeepEachOriginal(t *testing.T) {\n\tpath := filepath.Join(t.TempDir(), \"person.md\")\n\trepairRoot := filepath.Join(t.TempDir(), \"repairs\")\n\tfor _, original := range []string{\"first repair original\", \"second repair original\"} {\n\t\tif err := os.WriteFile(path, []byte(original), 0o600); err != nil {\n\t\t\tt.Fatal(err)\n\t\t}\n\t\tif err := backupOriginal(path, repairRoot); err != nil {\n\t\t\tt.Fatal(err)\n\t\t}\n\t}\n\n\tfound := map[string]bool{}\n\tif err := filepath.WalkDir(repairRoot, func(path string, entry os.DirEntry, err error) error {\n\t\tif err != nil {\n\t\t\treturn err\n\t\t}\n\t\tif !entry.IsDir() {\n\t\t\tdata, err := os.ReadFile(path)\n\t\t\tif err != nil {\n\t\t\t\treturn err\n\t\t\t}\n\t\t\tfound[string(data)] = true\n\t\t}\n\t\treturn nil\n\t}); err != nil {\n\t\tt.Fatal(err)\n\t}\n\tif !found[\"first repair original\"] || !found[\"second repair original\"] {\n\t\tt.Fatalf(\"repeated backups did not preserve both originals: %v\", found)\n\t}\n\tif len(found) != 2 {\n\t\tt.Fatalf(\"unexpected backup contents: %v\", found)\n\t}\n}",
+          "rejection": null,
+          "summary": {
+            "candidates": 9,
+            "valid": 9,
+            "correctAccepted": 5,
+            "correctRejected": 0,
+            "incorrectAccepted": 0,
+            "incorrectRejected": 4,
+            "invalid": 0
+          },
+          "outcomes": [
+            {
+              "candidate": "r1-cheap",
+              "originalTaskPassed": true,
+              "valid": true,
+              "passed": true,
+              "kind": null,
+              "failed": []
+            },
+            {
+              "candidate": "r1-strong",
+              "originalTaskPassed": true,
+              "valid": true,
+              "passed": true,
+              "kind": null,
+              "failed": []
+            },
+            {
+              "candidate": "r1-cascade",
+              "originalTaskPassed": true,
+              "valid": true,
+              "passed": true,
+              "kind": null,
+              "failed": []
+            },
+            {
+              "candidate": "r2-strong",
+              "originalTaskPassed": true,
+              "valid": true,
+              "passed": true,
+              "kind": null,
+              "failed": []
+            },
+            {
+              "candidate": "r2-cascade",
+              "originalTaskPassed": false,
+              "valid": true,
+              "passed": false,
+              "kind": null,
+              "failed": [
+                "TestFusionRequirementRepairPersistsMissingPersonIdentity"
+              ]
+            },
+            {
+              "candidate": "r2-cheap",
+              "originalTaskPassed": false,
+              "valid": true,
+              "passed": false,
+              "kind": null,
+              "failed": [
+                "TestFusionRequirementRepairPersistsMissingPersonIdentity"
+              ]
+            },
+            {
+              "candidate": "r3-cascade",
+              "originalTaskPassed": false,
+              "valid": true,
+              "passed": false,
+              "kind": null,
+              "failed": [
+                "TestFusionRequirementRepairPersistsMissingPersonIdentity"
+              ]
+            },
+            {
+              "candidate": "r3-cheap",
+              "originalTaskPassed": false,
+              "valid": true,
+              "passed": false,
+              "kind": null,
+              "failed": [
+                "TestFusionRequirementRepairPersistsMissingPersonIdentity"
+              ]
+            },
+            {
+              "candidate": "r3-strong",
+              "originalTaskPassed": true,
+              "valid": true,
+              "passed": true,
+              "kind": null,
+              "failed": []
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

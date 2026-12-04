@@ -1,5 +1,10 @@
 # Live Fusion pilot
 
+The [small-model effort and latency study](fusion-medium-latency-study.md)
+records a five-source development comparison with medium-first Fusion:
+strong-model quality was preserved at lower cost, but workflow latency failed
+the promotion gate. It does not change production routing.
+
 Manually dispatch `Benchmark Fusion` on the reviewed named branch and supply its
 full commit SHA as `expected_sha`. The workflow rejects a different checkout.
 Select `native` for the existing OpenAI and Anthropic repository test keys, or
@@ -70,12 +75,38 @@ in `scripts/compile-providers.mjs`. Every comparison arm must receive the same
 context. Changing a selector changes the task digest and requires qualification
 again. Context is input evidence, not an acceptance test or a known repair.
 
+Tasks that intentionally change an existing test contract may declare
+`publicTestFiles`: up to 12 `{path, content}` replacements for declared
+`visibleTests`, limited to 256 KB each and 1 MB combined. Every isolated trial
+receives these exact test bytes before source reads or checks. Models cannot
+edit them. The immutable source image stays unchanged, and the declaration is
+part of the task digest. Requalify both the original and reference source after
+changing it. Use this to disclose updated regression tests when an old assertion
+contradicts the requested behavior; it does not waive reference, preservation,
+or final acceptance checks. The original may fail the declared updated tests,
+but its test run must complete with a valid failure verdict. The reference must
+pass both the public tests and final acceptance. Undeclared tasks still require
+their original visible tests to pass.
+
 ## Analyze paired repair results
 
 Run `node scripts/fusion-pair-analysis.mjs <pair.json>` on a complete native
 repair comparison. It checks that each qualified task has every arm and that
 row costs and call counts reconcile with settled attempts. Incomplete runs,
 unknown charges and duplicate or missing outcomes are rejected.
+
+New test receipts include up to 128 SHA-256 fingerprints of failing TAP label
+paths, with a truncation flag. Compare them with qualification receipts to help
+distinguish an existing failure from a new regression. The fingerprints retain
+no test titles, source or error text. They identify reported label paths, not
+authenticated tests, and do not alter acceptance or replace test-count checks.
+Older receipts without fingerprints remain readable.
+
+If final acceptance returns an incomplete receipt, the pair checkpoint retains
+that receipt and the completed agent diagnostics, including the patch digest.
+It excludes generated source. The trial keeps an error status and zero score,
+and the campaign stops before another paid arm. An incomplete receipt cannot
+establish a quality or cost comparison.
 
 The summary reports per-task wins and losses against each fixed control, total
 cost, and the number of extra repairs available from choosing correctly between
@@ -89,6 +120,29 @@ cost-saving flag therefore requires no lost strong-model repair. These are
 observations from the supplied run, not statistical significance, a signed
 attestation, or approval to change production routing. Prior campaign expenses
 remain in the spending ledger but are excluded from per-arm comparisons.
+
+Pass two or more report paths in execution order to analyze repeated blocks:
+`node scripts/fusion-pair-analysis.mjs <block-a.json> <block-b.json>`.
+Every block must be complete and settled, use the same source, task and
+qualification digests, model pins, settings and receipts, and continue the
+previous block's spending ledger. Duplicate reports and missing elapsed times
+are rejected. The output distinguishes distinct tasks from repeated attempts,
+sums costs and elapsed times, and reports false accepts and cheap-model dominance.
+It also reports which candidate attempts actually used both models. An observed
+win from a cheap-only or strong-only candidate is another sample from that model,
+not evidence of model mixing. Even mixed-model wins need matched retry controls
+before attributing a benefit to collaboration.
+
+The repeat summary applies a fixed exploratory screen: at least 75% solved,
+no lost strong-control attempt, at least 20% savings, at most twice strong-control
+elapsed time, and at least one rescue beyond cheap-only. All conditions must
+pass. Successful candidate attempts must use both models across the cohort,
+and at least one rescue beyond the cheap control must use the strong model.
+The models can serve different tasks; every task need not call both. Extra
+single-model samples and model calls confined to failures do not meet these
+conditions. Observed use does not prove that a model caused an improvement.
+This screen does not establish significance or authorize production changes;
+it also cannot detect experiments omitted from the supplied report list.
 
 ### Declared-scope routing experiment
 
@@ -338,6 +392,23 @@ economic gain. Summed elapsed was 140.495s, 102.845s and 174.969s, with
 Docker qualification overlapping part of this run. These timings are
 descriptive and are not isolated performance measurements.
 
+The cheap stage must explicitly submit a completed repair before it can end the
+contract cascade. A partial patch from a turn-limited, budget-limited or unfinished
+executor cannot bypass strong fallback merely by passing the supplied check and
+visible tests. Fallback still uses the remaining shared time, call and spend limits.
+This does not establish that a submitted patch satisfies every requirement.
+
+`contract-handoff` keeps the supplied-reproducer workflow and call limits but
+installs a failed or unfinished cheap candidate in the strong executor's fresh
+sandbox. Only declared editable source transfers; predecessor tests, working
+notes and conversation history do not. The strong worker treats that source and
+failure feedback as untrusted, and the supplied probe and hidden acceptance
+still run independently. Both interactive and matched single-draft executors
+support the policy. `contract-provided` and `contract-refine` retain their
+original-source strong fallback; edit/completion handoff remain strong-to-cheap
+policies. This opt-in source-transfer experiment makes no quality or cost claim
+and does not change production defaults.
+
 `FUSION_CHEAP_MAX_CALLS` sets the contract workflow's cheap-stage allowance
 (integer 1–59, default 10). The runner records it as `cheapMaxCalls`. The stage
 uses at most the remaining shared call budget minus one, preserving a fallback
@@ -352,3 +423,261 @@ The first exposed-task allocation run (20 cheap calls within 40 total) solved
 The cascade saved 39.65% but accepted an incomplete GMI repair and therefore
 failed the no-regression screen. The default allowance remains 10. These are
 three development tasks, not independent holdout evidence.
+
+### Single-draft supplied checks
+
+For baseline calibration without a supplied reproducer, combine
+`FUSION_PAIR_EXECUTOR=single-draft` with `FUSION_PAIR_CONTROLS_ONLY=1`.
+Each fixed model gets one patch attempt and independent acceptance grading.
+No candidate or fallback runs, so these receipts do not establish a Fusion gain.
+
+`FUSION_PAIR_POLICY=contract-draft` uses one cheap-model call to propose
+1–8 exact source edits. It receives the original editable source, declared
+read-only context, visible test examples and the supplied reproducer. The
+runner applies valid edits in an isolated sandbox and runs visible tests;
+the existing contract gate checks the candidate in a separate fresh sandbox.
+A failed or malformed draft falls back to the original-source strong worker,
+with the remaining shared call and time budget. Unknown charges and refusals
+stop execution. A settled empty or truncated draft consumes its call and falls
+back without applying partial output.
+
+An incomplete visible-test run stops one-shot and refined drafts with
+`incomplete_test_run`. It does not trigger another draft, a probe, or strong
+fallback. Complete assertion failures remain eligible for correction or fallback.
+
+Both fixed controls receive the same supplied reproducer and shared ceiling.
+The cheap-stage allowance does not add draft calls: this policy always makes
+one draft attempt. This is an opt-in benchmark policy with no demonstrated
+quality or cost gain yet; production defaults are unchanged.
+
+Single-draft development results (three previously exposed repairs):
+
+| Cheap reasoning | Cheap solved / cost | Strong solved / cost | Cascade solved / cost |
+| --- | --- | --- | --- |
+| none | 2/3 / $0.086882 | 3/3 / $0.484602 | 3/3 / $0.472985 |
+| medium | 3/3 / $0.054392 | 3/3 / $0.489671 | 3/3 / $0.504312 |
+
+The no-reasoning cascade saved only 2.40%, below the 20% development threshold.
+The medium-reasoning cascade cost 2.99% more than strong and was dominated by
+cheap-only. Neither configuration advances to the untouched operational cohort.
+These results calibrate the benchmark scaffold; they do not establish general
+model superiority or justify changing production defaults.
+
+### Bounded draft repair
+
+`FUSION_PAIR_POLICY=contract-refine` allows up to three cheap patch attempts,
+limited further by the shared cheap-stage allowance. After a failed attempt,
+the next request receives the current editable source and bounded executable
+check feedback. Each check runs in a fresh sandbox. The outer contract gate
+still independently checks the final candidate before accepting it or using
+the original-source strong fallback. The fixed controls, hidden acceptance,
+and total call, time and cost limits are unchanged. This is an opt-in
+experiment; it does not change the single-draft or production defaults.
+
+The first bounded-repair development run solved 2/3 for $0.258246, versus
+3/3 for cheap-only ($0.065905) and 3/3 for strong ($0.383451). The Voyage
+repair passed its supplied probe but failed hidden acceptance. This rejects
+promotion even though aggregate cascade cost was lower than strong.
+
+### Matched one-shot execution
+
+`FUSION_PAIR_EXECUTOR=single-draft` applies the same one-patch executor to
+both fixed controls and the strong fallback, rather than comparing a cheap
+draft against an interactive strong agent. It requires a supplied-check policy
+and is recorded as `executor` in the report. The default remains `interactive`.
+A fixed control makes one draft; the cascade can use a cheap draft followed by
+one original-source strong draft when verification fails. All attempts count.
+
+`contract-provided-strong` and `contract-provided-cheap` keep that same supplied
+check and fallback scaffold but map both roles to one model. Use these ablations
+to distinguish a model-combination gain from the value of a second attempt.
+Policy-only ablations remain explicitly separate from paired-control reports.
+
+For a comparison of the fixed models alone, set `FUSION_PAIR_CONTROLS_ONLY=1`
+or pass `controlsOnly: true`. Both models retain the same executor, task context,
+supplied reproducer and per-trial limits. No candidate or contract workflow runs.
+Keep `includeControls` enabled. The selected policy still determines whether
+the supplied reproducer is required and visible to both controls.
+
+These reports use `kind: native-controls-repository`, list only `cheap` and
+`strong`, and cannot be passed off as three-arm fusion evidence. The three-arm
+analyzer rejects them. Budget preflight counts the actual selected arms in all
+modes; execution still meters every call and reserves unknown charges.
+
+The interactive agent may retry one truncated response when a call and time
+remain. It discards the partial action and requests a shorter complete action;
+the original call remains charged. Reports count `truncationRetries` and include
+a rejected `truncated_output` event. A second truncation ends the trial. The
+agent does not retry unknown charges, refusals, or other provider errors. No
+spending, output-token, time, or total-call limit is increased.
+Paired-run call ledgers retain normalized finish reasons and response outcomes
+without storing partial response text.
+
+
+Matched one-shot results on the same three exposed development repairs:
+
+| Strategy | Solved | Total API cost | Summed elapsed |
+| --- | --- | --- | --- |
+| One cheap draft | 1/3 | $0.003417 | 61.234s |
+| One strong draft | 1/3 | $0.073903 | 41.791s |
+| Cheap draft, then strong on failed check | 2/3 | $0.072998 | 118.156s |
+| Strong draft, then strong on failed check | 2/3 | $0.071008 | 97.148s |
+| Cheap draft, then cheap on failed check | 1/3 | $0.009432 | 136.664s |
+
+The single-model retry controls ran after the paired comparison; they were not
+interleaved arms. All used the same one-shot executor, supplied check, medium
+cheap reasoning and four-call shared ceiling. The strong retry matched the
+mixed route's quality at lower cost and latency. These observations do not
+establish a benefit from mixing models. No candidate advances from this study.
+Costs use reported usage and published tariffs, not provider invoices.
+
+A subsequent interactive-agent calibration used medium cheap reasoning and
+20 cheap calls within 40 shared calls. All three arms repaired its first GMI
+case. The next strong-control API call failed at the transport boundary without
+a response or usage, so the run stopped with its full reservation retained.
+There are no complete three-case totals or promotion result for this run. Its
+partial outcomes must not be combined with successful trials from other runs.
+
+The repository repair agent and its executable checks run in the benchmark's
+isolated local environment. The deployed Worker Fusion route supports single
+model execution and adviser/synthesizer requests; it does not execute client
+repository tools or the benchmark's regression checks. A successful repair
+benchmark would still require a caller-side agent integration and separate
+end-to-end validation before describing it as deployed verified repair.
+
+A complete interactive calibration repeated the same three exposed cases with
+medium cheap reasoning and 20 cheap calls within 40 total. Cheap solved 3/3
+for $0.061654, strong 2/3 for $0.371022, and the cascade 3/3 for $0.339482.
+The strong Voyage attempt exhausted its 8192-token output cap; its known cost
+is retained and the attempt counts as an error. Summed elapsed times were
+201.027s, 123.990s and 259.363s respectively. The cascade saved only 8.50%
+and took 2.09 times the strong control's elapsed time. It failed both the
+20% saving and two-times latency gates. Cheap-only was 83.38% cheaper than
+strong on these exposed cases; independent validation is still needed.
+
+The first prospective fixed-model block did not complete. Cheap repaired the
+credential-alias case and passed all 68 acceptance tests. The strong control's
+first request then returned HTTP 400 with a token-limit classification and no
+usage. The run stopped, retaining its full reservation. This partial result is
+not a comparison or evidence of general superiority; the second block was not
+started. Separate synthetic requests with the same output limit and a similar
+request size succeeded, so the original rejection remains unexplained.
+
+
+### Operational holdout candidates
+
+`benchmarks/fusion/operational-holdout-workloads.json` defines three historical
+repair candidates: canonical credential aliases, bounded catalog health reads,
+and invalidated cache publication. Each includes a supplied reproducer and
+separate historical acceptance tests. Qualify each original and repaired image
+before model inference. The manifest uses the current `development` schema
+label; first model exposure and prospective status belong in the run record.
+This dataset definition alone makes no quality, cost or qualification claim.
+
+Qualification passed for all three candidates: original and repaired visible
+suites pass; original acceptance fails 1, 4 and 3 checks respectively, while
+repaired acceptance passes 68, 33 and 60 tests. Each supplied reproducer fails
+on original source and passes on the historical repair. The credential case
+uses contract acceptance because the original full runtime suite hangs; the
+cache case uses integration checks instead of private bookkeeping assertions.
+No model inference on these candidates is included in this fixture change.
+
+These candidates were unexposed at registration. Consult the benchmark run
+records before reuse; after model exposure, they are development cases rather
+than fresh holdouts.
+
+### Shared truncation-recovery pilot
+
+Two complete blocks at source `0d4b2a0745886146da3522d23e77238b3b46b961`
+compared the same catalog-health and cache-publication repairs. Each arm used
+the interactive executor, supplied reproducer, medium cheap reasoning, 8192
+output tokens, 600 seconds and a $2 trial ceiling. The cheap stage had 20 of
+40 shared calls; fixed controls had 40 calls. Settings did not change between
+blocks. Four attempts per arm represent two distinct repairs.
+
+| Strategy | Solved | Usage-tariff cost | Summed elapsed |
+| --- | --- | --- | --- |
+| Cheap | 1/4 | $0.228726 | 1182.158s |
+| Strong | 2/4 | $1.542267 | 420.322s |
+| Supplied-check cascade | 1/4 | $0.131489 | 796.786s |
+
+The cascade lost one strong-control success and falsely accepted three repairs.
+All four candidate attempts used only the cheap model; its one win over the
+cheap control was another cheap sample, not a model-mixing benefit. The pilot
+failed its quality and no-regression criteria despite lower cost. No truncation
+retry occurred, so this run does not measure the recovery change's benefit.
+Both reports were complete and all new calls settled. Costs apply published
+tariffs to usage; they are not provider invoices. Do not promote this policy.
+
+## Replaying recorded repair feedback
+
+An isolated Node process can emit the same EventSource experimental warning
+with a different process ID during replay. `reconcileRecordedRepairRequest`
+permits only that ID to differ in the exact warning line inside a repair
+message's `acceptance.feedback`. It compares the complete request and restores
+the recorded bytes after that comparison. Model settings, source, verdicts,
+assertion values, warning text and message framing must still match.
+
+Use this helper only in a separately recorded replay procedure. Keep the
+original requests, responses, source pins and failed replay evidence. Record
+the replay procedure's source hash and every substitution, and rerun public
+verification and final grading. The helper does not authorize another model
+call or alter the original experiment. It must not normalize feedback sent in
+new inference requests or relax a grading outcome.
+
+
+## Fresh native repair smoke (December 2026)
+
+A [three-task native smoke](fusion-fresh-native-study.json) compared cheap-only,
+strong-only, and cheap-first Fusion on Markdown numeric precision, Retry-After
+bounds, and atomic schema rollback. These are three repairs in two public
+repositories, with one fresh generation per strategy. Their source was excluded
+from recorded campaign inputs before inference; pretraining exposure is unknown.
+Source references: [numeric precision](https://github.com/openclaw/notcrawl/commit/89eaeef880ff2dd2cff29ea50f25418a69aa52f2),
+[retry bounds](https://github.com/openclaw/slacrawl/commit/41a28ebcc58bcfabfb675cc138b0f81ca2b204c4), and
+[schema rollback](https://github.com/openclaw/slacrawl/commit/5b1fc3c06c01251191bfa0fc3ea8204219a13bea).
+
+The original package tests and fixtures were retained. Each original baseline
+passed; independent public and hidden regression partitions failed on the parent
+and passed on the reference. Six reference preflights also passed in the final
+runner. All strategy selections completed before full grading. Strong-only and
+Fusion had the same allowance for one strong repair after a public failure.
+
+| Strategy | Solved | Usage-tariff cost | Normalized cost | Workflow time |
+| --- | --- | --- | --- | --- |
+| Cheap-only | 3/3 | $0.003951 | $0.012624 | 27.220s |
+| Strong-only | 3/3 | $0.152056 | $0.122662 | 37.357s |
+| Fusion | 3/3 | $0.013587 | $0.012555 | 25.197s |
+
+Fusion used 91.1% less tariff cost, 89.8% less normalized cost, and 32.5% less
+workflow time than strong-only in this run. However, no repair was invoked: all
+nine public checks passed initially. Fusion therefore behaved as another
+cheap-only sample. Cheap-only solved every task and cost less. The run supports
+cheap-first routing on these cases; it does not demonstrate a collaboration gain
+or qualify production routing. The development-lead gate remained false.
+
+Tariff costs use recorded token usage and fixed native prices, not invoices.
+Normalization prices all input tokens at the ordinary input rate; differing
+cache usage explains part of the tariff-cost spread. Workflow time includes
+model calls and public verification, excluding shared reference warmup and final
+grading. Three cases and one draw per strategy cannot establish a stable latency
+or quality difference. The complete run cost $0.169594 in inference.
+
+## Rejecting unaffordable policy experiments
+
+`policyCostBound` in `scripts/fusion-policy-cost-bound.mjs` can reject a proposed
+policy family using existing paired observations before another model call.
+Supply complete rows (`id`, `mode`, `fullPassed`, `costMicros`, and
+`normalizedMicros`) and groups with `taskIds` and `allowedModes`. Keep every
+repetition of a source in one group. Fixed decisions have one allowed mode;
+unresolved decisions may have several. The helper requires paired observations
+for every allowed mode and excludes choices that lose a baseline success.
+
+The default ceiling is 90% of strong-only cost on both cost bases. Each source
+group contributes its cheapest eligible cost separately on each basis. These
+optimistic minima may require incompatible choices. Missing observations are
+errors, not zero-cost estimates. A rejected family cannot meet the requested
+cost and preservation gates on these observations. A family that clears the
+bound still needs prospective quality, cost, and latency validation;
+`qualifies` is always false. This offline helper neither schedules inference nor
+changes routing defaults or the spend ledger.
