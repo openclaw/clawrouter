@@ -84,9 +84,8 @@ export function maintainUsageReportCells(sql: ReportSql, now: number): number | 
   }
   // Whole slots older than retention are never read (every cut floor is at or above it). Expire them
   // on every step, as an idle shard chooses no new target; the PK makes each owner one range delete.
-  for (let o = [...sql.exec("SELECT tenant_id AS t, policy_id AS p FROM usage_report_cells ORDER BY tenant_id, policy_id LIMIT 1")][0]; o;
-    o = [...sql.exec("SELECT tenant_id AS t, policy_id AS p FROM usage_report_cells WHERE (tenant_id, policy_id) > (?, ?) ORDER BY tenant_id, policy_id LIMIT 1", String(o.t), String(o.p))][0])
-    sql.exec("DELETE FROM usage_report_cells WHERE tenant_id = ? AND policy_id = ? AND slot_ms <= ?", String(o.t), String(o.p), cutoff - cellSlotMs);
+  for (const { tenant_id, policy_id } of expiredCellOwners(sql, cutoff - cellSlotMs))
+    sql.exec("DELETE FROM usage_report_cells WHERE tenant_id = ? AND policy_id = ? AND slot_ms <= ?", String(tenant_id), String(policy_id), cutoff - cellSlotMs);
   const s = read(sql)!;
   if (s.folded_rowid >= s.target_rowid) {
     const max = Number([...sql.exec("SELECT COALESCE(MAX(rowid), 0) AS max FROM usage_events")][0].max);
@@ -100,6 +99,15 @@ export function maintainUsageReportCells(sql: ReportSql, now: number): number | 
   sql.exec(fold, s.folded_rowid, upto, cutoff);
   sql.exec("UPDATE usage_report_cell_state SET folded_rowid = ? WHERE id = 1", upto);
   return now; // Next batch, or choose the next target.
+}
+function* expiredCellOwners(sql: ReportSql, cutoff: number) {
+  const first = (where: string, ...bindings: string[]) => [...sql.exec(
+    "SELECT tenant_id, policy_id, slot_ms FROM usage_report_cells NOT INDEXED " + where + " ORDER BY tenant_id, policy_id, slot_ms LIMIT 1", ...bindings)][0];
+  for (let row = first(""); row;) {
+    const tenant = String(row.tenant_id), policy = String(row.policy_id);
+    if (Number(row.slot_ms) <= cutoff) yield row;
+    row = first("WHERE tenant_id = ? AND policy_id > ?", tenant, policy) ?? first("WHERE tenant_id > ?", tenant);
+  }
 }
 export const cellsPaused = (sql: ReportSql) => (sql.databaseSize ?? 0) >= storageCeiling;
 /** Next fold step time for alarm scheduling from the ingest path (no writes). */
