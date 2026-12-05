@@ -19,8 +19,10 @@ import { nativeProviderSnapshotPlugin } from './large-http-provider-snapshot.mjs
 import { archiveDeploymentSource } from './archive-deployment-source.mjs';
 
 const out=resolve(process.argv[2]), binary=resolve(process.env.CLAWROUTER_CODEX_BINARY??''),setupFailure=process.argv[3]==='--setup-failure';
-assert(process.argv[2]&&(setupFailure||process.env.CLAWROUTER_CODEX_BINARY),'Usage: CLAWROUTER_CODEX_BINARY=<official binary> node scripts/proof-deploy-release.mjs <new outside directory> [--setup-failure]');
-if(!setupFailure)assert.equal(execFileSync(binary,['--version'],{encoding:'utf8'}).trim(),'codex-cli 0.164.0');
+const startupObservation=process.argv[3]?.startsWith('--startup-observation=')?process.argv[3].split('=')[1]:null;
+if(startupObservation)assert(['converges','persistent','owner-drift'].includes(startupObservation));
+assert(process.argv[2]&&(setupFailure||startupObservation||process.env.CLAWROUTER_CODEX_BINARY),'Usage: CLAWROUTER_CODEX_BINARY=<official binary> node scripts/proof-deploy-release.mjs <new outside directory> [--setup-failure | --startup-observation=converges|persistent|owner-drift]');
+if(!setupFailure&&!startupObservation)assert.equal(execFileSync(binary,['--version'],{encoding:'utf8'}).trim(),'codex-cli 0.164.0');
 const privateSetupMarker='private-setup-fixture-'+randomUUID();
 await mkdir(out,{mode:0o700});
 const hash=x=>createHash('sha256').update(x).digest('hex'),sha=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
@@ -58,6 +60,7 @@ const plan=join(out,'plan.json');await writeFile(plan,JSON.stringify(state));
 let kv,owner,bucket,worker,app,versions=[],deployment,priorDeployment,deploymentReads=[],previousVersion,staleControl=0,accepting=true,revision=0,seedHash,credentialHash,queueConsumer=false;
 const queues=[],requests=[],deployments=[],accounting={events:[],policySpentMicros:0,providerSpentMicros:0},cases=[],callbacks=[],starts=[],seen={},grants=[];
 let usageListingHides=0,lossQueue=true,lossDeploy=true,lossAdmission=true,peakConnections=0,connections=0,usageDrainReads=0;
+let startupNotFoundReads=0,startupSeedReached=false,startupSelectedRead=false;
 const boot=randomUUID(),fingerprint='d'.repeat(64);
 const selected=()=>deployment?.versions.find(v=>v.percentage===100)?.version_id;
 const runtime=()=>nativeReceipt(versions.find(v=>v.id===selected())).runtimeSha;
@@ -78,6 +81,7 @@ const server=createServer(async(r,s)=>{
   let raw=Buffer.alloc(0);const chunks=[];for await(const c of r)chunks.push(c);raw=Buffer.concat(chunks);
   const body=raw.length?JSON.parse(raw):undefined;
   requests.push({method:r.method,path,bytes:raw.length});
+  if(path==='/proof/seed'){startupSeedReached=true;return json(s,{});}
   if(path==='/proof/upload'){
     const c=parse(await readFile(body.config,'utf8')),id=randomUUID();
     assert.equal(c.name,identity.worker);assert.equal(c.account_id,identity.account);assert.equal(c.vars.LARGE_HTTP_ORIGIN,origin);assert(!c.routes?.length);
@@ -144,6 +148,13 @@ const server=createServer(async(r,s)=>{
   s.setHeader('x-clawrouter-version-id',selected());
   if(path==='/v1/admin/large-http'){
     assert.equal(hash(r.headers.authorization.slice(7)),worker.bindings.find(b=>b.name==='CLAWROUTER_ADMIN_TOKEN_SHA256').text);
+    if(startupObservation&&r.method==='GET'&&deployments.length===1&&
+       (startupObservation==='persistent'||startupNotFoundReads<2)){
+      startupNotFoundReads++;s.removeHeader('x-clawrouter-version-id');
+      s.setHeader('server','cloudflare');s.setHeader('cf-ray','a5069ea4dae7da3a-LAX');s.setHeader('x-private-fixture',privateSetupMarker);
+      if(startupObservation==='owner-drift'){deployment={...deployment,id:randomUUID()};deploymentReads=[];}
+      return json(s,{error:privateSetupMarker},404);
+    }
     if(r.method==='POST'){
       assert.equal(body.expectedRevision,revision);revision++;accepting=body.accepting;
       if(accepting)for(let i=0;i<8;i++)starts.push({slot:i,generation:1,runtimeSha:runtime()});
@@ -151,6 +162,7 @@ const server=createServer(async(r,s)=>{
       return json(s,{status:200,accepting,revision});
     }
     if(staleControl-->0)s.setHeader('x-clawrouter-version-id',previousVersion);
+    else if(startupObservation)startupSelectedRead=true;
     return json(s,snapshot());
   }
   if(path==='/__native_rehearsal/setup'){
@@ -198,7 +210,9 @@ await mkdir(join(out,'bin'));
 await writeFile(join(out,'bin','pnpm'),`#!${process.execPath}
 import{spawn}from'node:child_process';import{readFileSync}from'node:fs';
 const {origin,local,preload}=JSON.parse(readFileSync(new URL('../proof-targets.json',import.meta.url),'utf8'));
-const a=process.argv.slice(2);if(a[0]==='exec'&&a[1]==='node'){const p=spawn(process.execPath,a.slice(2),{stdio:'inherit',env:{...process.env,NODE_OPTIONS:'--import='+preload,CLAWROUTER_RELEASE_PROOF_TARGETS:JSON.stringify({origin,local})}});p.on('close',c=>process.exit(c??1));}else{
+const a=process.argv.slice(2);if(a[0]==='exec'&&a[1]==='node'){
+if(${Boolean(startupObservation)}&&a[2]?.endsWith('/native-rehearsal-client.mjs')&&a[3]==='seed'){await fetch(local+'/proof/seed',{method:'POST'});throw Error('Controlled proof seed boundary');}
+const p=spawn(process.execPath,a.slice(2),{stdio:'inherit',env:{...process.env,NODE_OPTIONS:'--import='+preload,CLAWROUTER_RELEASE_PROOF_TARGETS:JSON.stringify({origin,local})}});p.on('close',c=>process.exit(c??1));}else{
 if(a[0]!=='exec'||a[1]!=='wrangler')throw Error('Unexpected proof CLI');const r=await fetch(local+'/proof/upload',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({config:a[a.indexOf('--config')+1],tag:a[a.indexOf('--tag')+1],message:a.includes('--message')?a[a.indexOf('--message')+1]:undefined,bootstrap:a[2]==='deploy'})});if(!r.ok)throw Error('Controlled upload failed');console.log(JSON.stringify(await r.json()));}` ,{mode:0o700});
 const wrapper=join(out,'bin','codex');
 await writeFile(wrapper,`#!${process.execPath}
@@ -208,10 +222,28 @@ const config=process.env.CODEX_HOME+'/config.toml';if(existsSync(config)){const 
 const a=process.argv.slice(2);if(a[0]!=='app-server'){const r=spawnSync(binary,a,{stdio:'inherit'});process.exit(r.status??1);}const p=spawn(binary,a,{stdio:'inherit'});for(const signal of ['SIGTERM','SIGINT'])process.on(signal,()=>p.kill(signal));p.on('close',c=>process.exit(c??1));`,{mode:0o700});
 const proofEnv={...env,NODE_OPTIONS:'--import='+preload,CLAWROUTER_RELEASE_PROOF_TARGETS:JSON.stringify({origin,local,binary})};
 try{
- const output=await child(['scripts/deploy-release-qualification.mjs'],{...proofEnv,PATH:join(out,'bin')+':'+env.PATH,QUALIFICATION_PLAN_PATH:plan,CLAWROUTER_CODEX_BINARY:wrapper}).catch(error=>{if(!setupFailure)throw error;return error.message;});
+ const output=await child(['scripts/deploy-release-qualification.mjs'],{...proofEnv,PATH:join(out,'bin')+':'+env.PATH,QUALIFICATION_PLAN_PATH:plan,CLAWROUTER_CODEX_BINARY:wrapper}).catch(error=>{if(!setupFailure&&!startupObservation)throw error;return error.message;});
  await writeFile(join(out,'entrypoint.log'),output);
  const receipt=JSON.parse(await readFile(join(env.TRAIN_EVIDENCE_DIRECTORY,'public/qualification-release.json'),'utf8'));
- if(setupFailure){
+ if(startupObservation){
+  assert.equal(receipt.qualified,false);assert.equal(receipt.cases.setup.outcome,'failed');assert.equal(receipt.cases.cleanup.outcome,'passed');
+  assert.equal(startupSeedReached,startupObservation==='converges');assert.equal(startupSelectedRead,startupObservation==='converges');
+  if(startupObservation!=='persistent')assert.equal(startupNotFoundReads,startupObservation==='owner-drift'?1:2);
+  assert(startupNotFoundReads>0);assert.equal(deployments.length,1);assert.equal(cases.length,0);
+  assert(output.includes('"status":404'));assert(output.includes('"ray":"a5069ea4dae7da3a-LAX"'));
+  if(startupObservation==='persistent'){assert(startupNotFoundReads>=2);assert(output.includes('Native control HTTP 404'));}
+  if(startupObservation==='owner-drift')assert(output.includes('AssertionError'));
+  assert(!output.includes(privateSetupMarker));assert(!JSON.stringify(receipt).includes(privateSetupMarker));
+  assert.equal(requests.filter(x=>x.path==='/__native_rehearsal/setup').length,1);
+  assert(requests.filter(x=>x.path==='/v1/admin/large-http').every(x=>x.method==='GET'));
+  assert.equal(kv,null);assert.equal(bucket,null);assert.equal(worker,null);assert.equal(app,null);assert.equal(queues.length,0);
+  await assert.rejects(access(join(env.TRAIN_EVIDENCE_DIRECTORY,'private/release')));
+  const proof={passed:true,head:sha,node:process.version,provider:'local controlled HTTP APIs; actual qualification CLI',case:'startup-'+startupObservation,
+    startupNotFoundReads,startupSelectedRead,seedBoundaryReached:startupSeedReached,setupRequests:1,inferenceRequests:0,blueActivations:1,
+    privateTextRetained:false,cleanup:true,productionMutations:0,limits:['Cloudflare resource/upload APIs are controlled loopback services; no hosted Cloudflare or Codex inference.',
+      'Successful readiness stops deliberately at the seed subprocess boundary; no session-continuity claim.']};
+  await writeFile(join(out,'proof.json'),JSON.stringify(proof,null,2)+'\n');console.log(JSON.stringify(proof));
+ }else if(setupFailure){
   assert.equal(receipt.qualified,false);assert.equal(receipt.cases.setup.outcome,'failed');assert.equal(receipt.cases.cleanup.outcome,'passed');
   const diagnostic=receipt.clientDiagnostics.find(x=>x.name==='setup-diagnostic.json');
   assert.equal(diagnostic.stage,'fixture_setup');assert.equal(diagnostic.outcome,'failed');assert.deepEqual(diagnostic.failure,{kind:'http',status:500});assert.deepEqual(diagnostic.response,{status:500,fixtureStage:'grant_primary',fixtureError:'worker_not_found'});

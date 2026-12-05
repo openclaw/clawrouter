@@ -124,7 +124,9 @@ export async function qualifyRelease({ state, stage = 'release', env = process.e
       receipt.origin=target.origin;
       await runClientCommand('setup');
       const deployment=await api.deploy([{version_id:versions.blue.id,percentage:100}],'clawrouter-qualification-start:'+run,disabled.deployment.id,{immediate:true});
-      await observeNativeControl({control:controller,version:versions.blue.id,previousVersions:[disabled.version.id],assertOwnership:async()=>assert.equal((await api.latest()).id,deployment.id),isReady:s=>nativeWarm(s,state.cutover.blueRuntimeSha)});
+      await observeNativeControl({control:controller,version:versions.blue.id,previousVersions:[disabled.version.id],allowStartupNotFound:true,
+        assertOwnership:async()=>assert.equal((await api.latest()).id,deployment.id),isReady:s=>nativeWarm(s,state.cutover.blueRuntimeSha),
+        onPending:observation=>console.log('Isolated startup pending: '+JSON.stringify(observation))});
       await runClientCommand('seed',[versions.blue.id]);
       receipt.client={initialized:true};
       // No Cloudflare/account credentials enter the saved Codex subprocess.
