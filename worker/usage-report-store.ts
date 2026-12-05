@@ -380,7 +380,7 @@ function cellParts(q: UsageReportQuery, layout: ReturnType<typeof cellLayout>, f
     // Unfolded tail by rowid (the fold lag), and edges by time; both are visited in full.
     raw: [{ from: 'usage_events NOT INDEXED WHERE rowid > ?', where: ' AND ' + base + ' AND EXISTS (SELECT 1 FROM blocks WHERE occurred_at_ms >= lo AND occurred_at_ms < hi)', bindings: [folded], scoped: true },
       ...layout.edges.map(([a, b]) => ({ from: 'usage_events INDEXED BY ' + (owner ? 'usage_events_report_owner' : 'usage_events_report_scope') + ' WHERE ' + base + ' AND occurred_at_ms >= ? AND occurred_at_ms < ?', where: '', bindings: [...scope, a, b], scoped: false }))],
-    cells: 'blocks AS b JOIN usage_report_cells AS c' + (owner ? ' INDEXED BY usage_report_cells_owner' : '') + ' ON c.tenant_id = ? AND c.policy_id = ?' + (owner ? ' AND c.principal_key = ?' : '') + ' AND c.slot_ms >= b.lo AND c.slot_ms < b.hi' };
+    cells: 'blocks AS b CROSS JOIN usage_report_cells AS c' + (owner ? ' INDEXED BY usage_report_cells_owner' : '') + ' ON c.tenant_id = ? AND c.policy_id = ?' + (owner ? ' AND c.principal_key = ?' : '') + ' AND c.slot_ms >= b.lo AND c.slot_ms < b.hi' };
 }
 const fits = (w: UsageCandidateSize) => w.rows <= completeUsageLimits.candidateRows && w.bytes <= completeUsageLimits.inputBytes && (w.cellRows ?? 0) <= completeUsageLimits.cellRows;
 /** Gross physical work of one negotiated report plan, measured in the caller's transaction. */
