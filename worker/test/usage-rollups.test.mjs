@@ -142,7 +142,7 @@ test("completed projections remain authoritative when UPDATE sets nullable attri
   assertCoveredRows(f);
 });
 
-test("the sub-second migration alarm never counts the whole table", async t => {
+test("migration and idle alarms never count the whole table", async t => {
   t.mock.method(Date, "now", () => now);
   const logs = [];
   t.mock.method(console, "log", line => logs.push(JSON.parse(line)));
@@ -161,8 +161,29 @@ test("the sub-second migration alarm never counts the whole table", async t => {
   }
   assert.ok(migrating > 0, "the fixture must exercise at least one migrating alarm");
   await ledger.alarm();
-  assert.ok(counts() > 0, "the idle maintenance alarm still reports table size");
+  assert.equal(counts(), 0);
+  assert.equal(logs.at(-1).hasEvents, true);
   // It chose a report-cell fold target, so it returns when that target's 15-minute cut fence opens.
   assert.equal(f.alarm(), now + 900_000);
   assert.ok(logs.every(entry => entry.event === "usage_rollup_maintenance" && !JSON.stringify(entry).includes("count-")));
+});
+
+test("reopening a populated ledger indexes raw Unicode aliases from rollback writers", async t => {
+  t.mock.method(Date, "now", () => now);
+  const fixture = usageFixture(); t.after(() => fixture.db.close());
+  let ledger = fixture.open();
+  const normalized = syntheticUsage(3, now);
+  const raw = syntheticUsage(2, now);
+  await ingest(ledger, normalized);
+  fixture.db.exec("DROP INDEX usage_rollups_owner");
+  fixture.db.prepare("INSERT INTO usage_events (id, occurred_at_ms, tenant_id, policy_id, provider, status, status_code, actual_cost_micros, event_json, principal_id, credential_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
+    .run(raw.id, raw.occurred_at_ms, raw.tenant_id, raw.policy_id, raw.provider, raw.status, raw.status_code, raw.actual_cost_micros, JSON.stringify(raw), raw.principal_id, raw.credential_id);
+  ledger = fixture.open();
+  const snapshot = await (await ledger.fetch(snapshotRequest({ kind: "principal", id: normalized.principal_id }))).json();
+  assert.equal(usageRollupProgress(fixture.state.storage.sql).complete, 1);
+  assert.equal(snapshot.personal.summary.requestCount, 2);
+  assert.deepEqual(snapshot.events.map(event => event.id), [normalized.id]);
+  assert.equal(snapshot.personal.summary.totalTokens, normalized.total_tokens);
+  assert.equal(snapshot.personal.summary.actualCostMicros, normalized.actual_cost_micros + raw.actual_cost_micros);
+  assert.deepEqual(snapshot.personal.providers.map(provider => provider.provider), [raw.provider, normalized.provider].sort().reverse());
 });

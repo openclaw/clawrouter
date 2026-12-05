@@ -4,6 +4,7 @@
 
 ## Unreleased
 
+- Reduce repeated ledger scans for usage snapshots, session reports, and maintenance alarms on busy shards.
 - Refresh Cloudflare Worker types while retaining the qualified Wrangler runtime and security pins.
 - Refresh Vite, React typings, and aligned Playwright/Axe browser tooling while preserving the admin icon baselines.
 - Retry transient Worker version-override fallbacks during deploy smoke reads and require stable version proof before POSTs, without replaying paid requests.

@@ -113,13 +113,17 @@ test('fold batches commit with their cursor; storage pressure sheds cells withou
  await f.ingest(0,event(f,'during-pressure',c.now-10));f.calls.length=0;assert.equal(complete(await f.read(recent(f,c))).metrics.calls,4);assert.deepEqual(plans(f),['raw']);
 });
 
-test('cells expire with their rows when the shard stops receiving usage',async t=>{
+test('cells expire across owners when the shard stops receiving usage',async t=>{
  const c=clock(t),f=await completeFixture(t,1),s=[...f.shards.values()][0],day=86400000,slot=900000;
  const count=table=>s.sql.exec('SELECT COUNT(*) AS n FROM '+table)[0].n;
  // The last row sits 1 minute before its slot ends, so retention removes it before the slot expires.
  const last=Math.floor((c.now-2*hour)/slot)*slot+14*60000;
- await f.ingest(0,event(f,'old',c.now-30*day+hour));await f.ingest(0,event(f,'last',last));await fold(c,s);assert.equal(cellCalls(s),2);
- // No further ingest: the ordinary alarm's retention cleanup removes 'old', and its whole slot goes too.
+ const old=c.now-30*day+hour;
+ await f.ingest(s,event(f,'old',old));
+ await f.ingest({...s,policyId:'p1'},event(f,'old-policy',old));
+ await f.ingest({...s,tenantId:'tenant-previous'},event(f,'old-tenant',old));
+ await f.ingest(s,event(f,'last',last));await fold(c,s);assert.equal(cellCalls(s),4);
+ // No further ingest: the ordinary alarm removes every expired event and slot.
  c.now+=2*hour;await s.ledger.alarm();assert.equal(count('usage_events'),1);assert.equal(cellCalls(s),1);
  // The alarm that deletes the last row schedules no other, so it must clear the cells itself.
  const alarms=[];s.ledger.state.storage.setAlarm=async at=>{alarms.push(at);};
