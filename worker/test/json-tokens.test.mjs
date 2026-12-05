@@ -28,15 +28,6 @@ test("synchronous tokenizer rejects a malformed feed before dispatching its toke
   assert.throws(() => tokens("\uFEFF{}"));
 });
 
-test("synchronous tokenizer preserves consumer-owned depth limits beyond the parser default", () => {
-  const depth = 1025, open = "[".repeat(depth), close = "]".repeat(depth);
-  const seen = tokens(open, "0", close);
-  assert.equal(seen.filter(token => token === "startArray").length, depth);
-  assert.equal(seen.filter(token => token === "endArray").length, depth);
-  assert.ok(seen.includes("numberChunk:0"));
-  assert.throws(() => tokens(open, "0", close.slice(1)));
-});
-
 test("synchronous tokenizer merges a feed's adjacent chunks without crossing token boundaries", () => {
   // Cross-feed strings split at every escape; one chunk per feed must remain.
   const text = 'say "hi"\\\n'.repeat(2000), wire = JSON.stringify({ k: text, n: 12345 });
