@@ -13,7 +13,7 @@ import { budgetLedgerAddress, dailyBudgetLedgerAddress, weeklyBudgetLedgerAddres
 import { mergePrincipalUsage, usageCutoffs, usageDayMs, usageShardName, type PrincipalUsage, type UsageSnapshot, type UsageTotals } from "./usage-sharding.ts";
 import { errorResponse, json, normalizeEmail, readJson } from "./utils.ts";
 import { dispatchCompleteUsageShard } from "./usage-report-store.ts";
-import { backfillUsageRollups, ensureUsageRollups, rollupOwnerCondition, rollupSummaryColumns, rollupTotalColumns, usageRollupAlarmMs, usageRollupProgress } from "./usage-rollups.ts";
+import { backfillUsageRollups, ensureUsageRollups, rollupOwnerCondition, rollupSummaryColumns, usageRollupAlarmMs, usageRollupProgress } from "./usage-rollups.ts";
 import { ensureUsageReportCells, maintainUsageReportCells, usageReportCellsDue } from "./usage-report-cells.ts";
 
 export interface UsageIngestReceipt {
@@ -240,7 +240,6 @@ export class UsageLedgerObject implements DurableObject {
     backfillUsageRollups(this.sql, fn => this.state.storage.transactionSync(fn));
     const progress = usageRollupProgress(this.sql);
     if (!progress.complete || attributionPending) {
-      // COUNT(*) walks a whole index: never on this sub-second migration cadence.
       if (Math.floor(progress.last_rowid / 100_000) !== Math.floor(before / 100_000)) console.log(JSON.stringify({ event: "usage_rollup_maintenance", databaseSize: this.sql.databaseSize, ...progress }));
       await this.state.storage.setAlarm(Date.now() + usageRollupAlarmMs);
       return;
@@ -261,9 +260,9 @@ export class UsageLedgerObject implements DurableObject {
     try { cells = this.state.storage.transactionSync(() => maintainUsageReportCells(this.sql, now)); }
     catch { console.log(JSON.stringify({ event: "usage_report_cells_failed" })); }
     if (reclaim === "more" || repair === "more" || cells !== null && cells <= now) { await this.state.storage.setAlarm(now + usageRollupAlarmMs); return; }
-    const count = first<{ row_count: number }>(this.sql.exec("SELECT COUNT(*) AS row_count FROM usage_events"))!.row_count;
-    console.log(JSON.stringify({ event: "usage_rollup_maintenance", rowCount: count, databaseSize: this.sql.databaseSize, ...progress }));
-    if (count) await this.state.storage.setAlarm(Math.min(now + 86_400_000, cells ?? Infinity));
+    const hasEvents = first(this.sql.exec("SELECT 1 FROM usage_events LIMIT 1")) !== undefined;
+    console.log(JSON.stringify({ event: "usage_rollup_maintenance", hasEvents, databaseSize: this.sql.databaseSize, ...progress }));
+    if (hasEvents) await this.state.storage.setAlarm(Math.min(now + 86_400_000, cells ?? Infinity));
   }
 
   /** `cells`: also wake the report-cell fold (ingest and complete reads; legacy snapshots do not). */
@@ -376,11 +375,9 @@ export class UsageLedgerObject implements DurableObject {
     const events = rows<{ event_json: string }>(this.sql.exec(`SELECT event_json FROM usage_events WHERE ${eventRange.where} ORDER BY occurred_at_ms DESC LIMIT ?`, ...eventRange.params, limit)).map((row) => JSON.parse(row.event_json));
     if (usageRollupProgress(this.sql).complete) {
       const rollupRange = { where: uniquePolicyIds.length ? `policy_id IN (${uniquePolicyIds.map(() => "?").join(", ")})` : "1", params: uniquePolicyIds };
-      const daily = restrict(rollupRange, { where: "day_start_ms >= ?", params: [cutoffs.daily] });
-      const columns = { total: rollupTotalColumns, summary: rollupSummaryColumns };
-      const snapshot: UsageSnapshot = { ledger: "durable_object", ...this.totals(rollupRange, daily, columns, true), events };
+      const snapshot: UsageSnapshot = { ledger: "durable_object", ...this.rollupTotals(rollupRange, cutoffs.daily), events };
       const rollupOwner = rollupOwnerCondition(this.sql, scope);
-      if (rollupOwner) snapshot.personal = this.totals(restrict(rollupRange, rollupOwner), restrict(daily, rollupOwner), columns, true);
+      if (rollupOwner) snapshot.personal = this.rollupTotals(restrict(rollupRange, rollupOwner), cutoffs.daily, true);
       else snapshot.principals = this.rollupPrincipalTotals(rollupRange);
       return snapshot;
     }
@@ -392,13 +389,26 @@ export class UsageLedgerObject implements DurableObject {
   }
 
   // Aggregates request, token, and spend totals overall, per provider, and per UTC day.
-  private totals(range: SqlRange, dailyRange: SqlRange, columns: { total: string; summary: string }, rollups = false): UsageTotals {
-    const table = rollups ? "usage_rollups" : "usage_events";
-    const day = rollups ? "day_start_ms" : "CAST(occurred_at_ms / 86400000 AS INTEGER) * 86400000";
-    const summary = first<SummaryRow>(this.sql.exec(`SELECT ${columns.summary} FROM ${table} WHERE ${range.where}`, ...range.params) as unknown as Iterable<SummaryRow>) ?? emptySummary();
-    const providers = rows<ProviderRow>(this.sql.exec(`SELECT provider, ${columns.total} FROM ${table} WHERE ${range.where} GROUP BY provider ORDER BY request_count DESC`, ...range.params) as unknown as Iterable<ProviderRow>);
-    const daily = rows<DailyRow>(this.sql.exec(`SELECT ${day} AS day_start_ms, ${columns.total} FROM ${table} WHERE ${dailyRange.where} GROUP BY ${day} ORDER BY day_start_ms`, ...dailyRange.params) as unknown as Iterable<DailyRow>);
+  private totals(range: SqlRange, dailyRange: SqlRange, columns: { total: string; summary: string }): UsageTotals {
+    const day = "CAST(occurred_at_ms / 86400000 AS INTEGER) * 86400000";
+    const summary = first<SummaryRow>(this.sql.exec(`SELECT ${columns.summary} FROM usage_events WHERE ${range.where}`, ...range.params) as unknown as Iterable<SummaryRow>) ?? emptySummary();
+    const providers = rows<ProviderRow>(this.sql.exec(`SELECT provider, ${columns.total} FROM usage_events WHERE ${range.where} GROUP BY provider ORDER BY request_count DESC`, ...range.params) as unknown as Iterable<ProviderRow>);
+    const daily = rows<DailyRow>(this.sql.exec(`SELECT ${day} AS day_start_ms, ${columns.total} FROM usage_events WHERE ${dailyRange.where} GROUP BY ${day} ORDER BY day_start_ms`, ...dailyRange.params) as unknown as Iterable<DailyRow>);
     return { summary: camelSummary(summary), providers: providers.map(camelProvider), daily: daily.map(camelDaily) };
+  }
+
+  private rollupTotals(range: SqlRange, dailyCutoff: number, owner = false): UsageTotals {
+    const totals = rows(this.sql.exec(`WITH compact AS MATERIALIZED (
+      SELECT day_start_ms, provider, ${rollupSummaryColumns} FROM usage_rollups ${owner ? "INDEXED BY usage_rollups_owner" : "NOT INDEXED"}
+      WHERE ${range.where} GROUP BY policy_id, day_start_ms, provider
+    ) SELECT * FROM (
+      SELECT 0 AS kind, NULL AS provider, NULL AS day_start_ms, ${rollupSummaryColumns} FROM compact
+      UNION ALL SELECT 1, provider, NULL, ${rollupSummaryColumns} FROM compact GROUP BY provider
+      UNION ALL SELECT 2, NULL, day_start_ms, ${rollupSummaryColumns} FROM compact WHERE day_start_ms >= ? GROUP BY day_start_ms
+    ) ORDER BY kind, CASE WHEN kind = 1 THEN request_count END DESC, provider DESC, day_start_ms`, ...range.params, dailyCutoff) as unknown as Iterable<RollupTotalRow>);
+    const summary = totals.find(row => row.kind === 0) ?? emptySummary();
+    return { summary: camelSummary(summary), providers: totals.filter(row => row.kind === 1).map(camelProvider),
+      daily: totals.filter(row => row.kind === 2).map(camelDaily) };
   }
 
   private rollupPrincipalTotals(range: SqlRange): PrincipalUsage[] {
@@ -666,6 +676,7 @@ function usageAttribution(event: UsageEvent): [string | null, string | null, str
   return [principal, principal === null ? null : normalizeEmail(principal), typeof event.credential_id === "string" ? event.credential_id : null, typeof event.cost_basis === "string" ? event.cost_basis : null, event.principal_id != null && principal === null ? 1 : 0];
 }
 interface DailyRow { day_start_ms: number; request_count: number; success_count: number; error_count: number; total_tokens: number; actual_cost_micros: number; unpriced_request_count: number }
+type RollupTotalRow = (SummaryRow & { kind: 0 }) | (ProviderRow & { kind: 1 }) | (DailyRow & { kind: 2 });
 function emptySummary(): SummaryRow { return { request_count: 0, success_count: 0, error_count: 0, input_tokens: 0, output_tokens: 0, total_tokens: 0, actual_cost_micros: 0, unpriced_request_count: 0 }; }
 function camelSummary(row: SummaryRow) { return { requestCount: row.request_count, successCount: row.success_count, errorCount: row.error_count, inputTokens: row.input_tokens, outputTokens: row.output_tokens, totalTokens: row.total_tokens, actualCostMicros: row.actual_cost_micros, unpricedRequestCount: row.unpriced_request_count }; }
 function camelProvider(row: ProviderRow) { return { provider: row.provider, requestCount: row.request_count, successCount: row.success_count, errorCount: row.error_count, totalTokens: row.total_tokens, actualCostMicros: row.actual_cost_micros, unpricedRequestCount: row.unpriced_request_count }; }

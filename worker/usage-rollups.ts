@@ -8,7 +8,6 @@ export const usageRollupAlarmMs = 500;
 const keys = ["policy_id", "day_start_ms", "provider", "principal_key", "credential_key", "principal_nontext"];
 const counters = ["request_count", "success_count", "error_count", "total_tokens", "actual_cost_micros", "unpriced_request_count", "input_tokens", "output_tokens"];
 export const rollupSummaryColumns = counters.map(name => `COALESCE(SUM(${name}), 0) AS ${name}`).join(", ");
-export const rollupTotalColumns = counters.slice(0, 6).map(name => `COALESCE(SUM(${name}), 0) AS ${name}`).join(", ");
 
 // JSON quoting distinguishes missing principals/credentials from empty strings.
 // Unvisited pre-attribution rows need raw aliases: SQLite cannot implement the
@@ -38,6 +37,7 @@ function remove(row: string) {
 /** Caller owns the transaction: trigger installation and the initial upper bound are atomic. */
 export function ensureUsageRollups(sql: RollupSql): void {
   sql.exec(`CREATE TABLE IF NOT EXISTS usage_rollups (policy_id TEXT NOT NULL, day_start_ms INTEGER NOT NULL, provider TEXT NOT NULL, principal_key TEXT NOT NULL, credential_key TEXT NOT NULL, principal_nontext INTEGER NOT NULL, ${counters.map(name => `${name} INTEGER NOT NULL`).join(", ")}, PRIMARY KEY (${keys.join(", ")})) WITHOUT ROWID`);
+  sql.exec("CREATE INDEX IF NOT EXISTS usage_rollups_owner ON usage_rollups (principal_key, policy_id, credential_key, principal_nontext, day_start_ms)");
   sql.exec("CREATE TABLE IF NOT EXISTS usage_rollup_migration (id INTEGER PRIMARY KEY CHECK (id = 1), last_rowid INTEGER NOT NULL, upper_rowid INTEGER NOT NULL, complete INTEGER NOT NULL)");
   if (![...sql.exec("SELECT id FROM usage_rollup_migration WHERE id = 1")].length) sql.exec("INSERT INTO usage_rollup_migration SELECT 1, 0, COALESCE(MAX(rowid), 0), CASE WHEN MAX(rowid) IS NULL THEN 1 ELSE 0 END FROM usage_events");
   sql.exec(`CREATE TRIGGER IF NOT EXISTS usage_rollup_insert AFTER INSERT ON usage_events BEGIN ${insert("NEW")} END`);
@@ -69,9 +69,13 @@ export function rollupOwnerCondition(sql: RollupSql, scope: UsageEventScope) {
   if (scope.kind === "credential") return { where: "principal_key = 'null' AND principal_nontext = 0 AND credential_key = ?", params: [JSON.stringify(scope.id)] };
   const principal = normalizeEmail(scope.id);
   if (!principal) return { where: "0", params: [] };
-  // Normally one normalized key; rollback-era aliases are bounded by rollup keys,
-  // never by the number/size of retained events.
-  const aliases = [...sql.exec("SELECT DISTINCT principal_key FROM usage_rollups")].map(row => String(row.principal_key)).filter(key => {
+  // Seek to the next distinct key; DISTINCT would still walk every owner index entry.
+  const aliases = [...sql.exec(`WITH RECURSIVE owners(principal_key) AS (
+    SELECT MIN(principal_key) FROM usage_rollups INDEXED BY usage_rollups_owner
+    UNION ALL
+    SELECT (SELECT MIN(principal_key) FROM usage_rollups INDEXED BY usage_rollups_owner WHERE principal_key > owners.principal_key)
+    FROM owners WHERE principal_key IS NOT NULL
+  ) SELECT principal_key FROM owners WHERE principal_key IS NOT NULL`)].map(row => String(row.principal_key)).filter(key => {
     const value = JSON.parse(key);
     return typeof value === "string" && normalizeEmail(value) === principal;
   });

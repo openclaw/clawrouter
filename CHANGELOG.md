@@ -4,6 +4,7 @@
 
 ## Unreleased
 
+- Reduce repeated ledger scans for usage snapshots, session reports, and maintenance alarms on busy shards.
 - Retry transient Worker version-override fallbacks during deploy smoke reads and require stable version proof before POSTs, without replaying paid requests.
 - Match explicitly declared skipped tests by name in Fusion benchmark feedback, regardless of receipt order. Unexpected or all-skipped runs are rejected.
 
