@@ -85,6 +85,14 @@ Cloudflare Ray ID when present, and allowlisted server/content-type categories;
 raw headers and response bodies are excluded. This does not establish who produced
 an unstamped response or automatically replay any mutation.
 
+When the initial production pool readiness guard fails, the action retains a
+sanitized summary of the snapshot it already read in the train-state artifact
+and Actions log. It includes admission, pool/slot phases, owner counts, identity
+comparison flags and fixed slot-journal reason codes. Unknown or omitted reasons
+are `unreported`; older deployed pool code cannot supply the new field until it
+is safely adopted. This adds no health request, retry, readiness allowance or
+recovery authority, and does not repair a stopped or blocked slot.
+
 Deployment, continuity, payload, accounting, recovery and cleanup have separate
 outcomes. Cleanup is required before qualification authorizes production. An
 additional fresh-runner cleanup job covers cancellation/runner loss. It consumes

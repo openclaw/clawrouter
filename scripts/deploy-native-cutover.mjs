@@ -172,13 +172,16 @@ async function journal(api,state,version,phase,save,status='rolling',immediate=f
 }
 // Content-free operational evidence, only on the deployment observation path.
 // Never include tokens, grant IDs, arbitrary inspection fields or response bodies.
+const slotReasons=new Set(['none','reconstructed','start_or_keepalive','destroy_unknown','readiness','native_exit',
+ ...['health_deadline','effect_deadline','boot_changed','boot_invalid','runtime_identity','native_identity','native_image','keepalive_rejected','startup_expired'].map(v=>'readiness_'+v),
+ ...['engine','timeout','resource','start','unknown'].map(v=>'native_exit_'+v)]);
 export function nativeReadinessSummary(s) {
   const digest = v => /^[a-f0-9]{64}$/.test(v ?? '') ? v : null;
   const phase = v => ['idle','starting','ready','draining','stopping','blocked','failed','destroying','destroyed','stopped'].includes(v) ? v : 'unknown';
   return {accepting:s.accepting === true,phase:['serving','draining','closed'].includes(s.phase)?s.phase:'unknown',
     runtimeSha:digest(s.control?.runtimeSha),artifactProtocol:s.control?.artifactProtocol===1?1:null,
     slots:s.slots.map((m,i)=>{const o=s.inspection?.[i];return {slot:i,phase:phase(m.phase),generation:m.generation,owners:m.ids.length,
-      observedPhase:phase(o?.phase),qualified:o?.qualified===true,artifactProtocol:o?.artifactProtocol===1?1:null,
+      observedPhase:phase(o?.phase),reason:slotReasons.has(o?.reason)?o.reason:'unreported',qualified:o?.qualified===true,artifactProtocol:o?.artifactProtocol===1?1:null,
       runtimeSha:digest(o?.runtimeSha),configuredRuntimeSha:digest(o?.config?.runtimeSha),
       generationMatches:o?.generation===m.generation,bootMatches:!!s.pool.members[i]&&o?.boot===s.pool.members[i].boot,
       fingerprintMatches:o?.fingerprint===s.control?.fingerprint&&o?.config?.fingerprint===s.control?.fingerprint,
@@ -241,7 +244,14 @@ export async function runNativeCutover({api,state,control,smoke,save=()=>{},now=
     if (nativeReceipt(previous).runtimeSha !== state.cutover.blueRuntimeSha) throw new Error('Existing zero-percent version has an incompatible native runtime');
     assertNativeOwners(blue,previous);
   }
-  if (!nativeWarm(await control.snapshot(state.blue))) throw new Error('Native cutover requires healthy accepting blue capacity');
+  const initial=await control.snapshot(state.blue);
+  if (!nativeWarm(initial)) {
+    // Retain the existing read, before any drain journal/admission write. This
+    // local artifact is diagnostic evidence, never remote recovery authority.
+    state.nativeReadiness=nativeReadinessSummary(initial);save(state);
+    console.log('Native initial readiness failed: '+JSON.stringify(state.nativeReadiness));
+    throw new Error('Native cutover requires healthy accepting blue capacity');
+  }
   // Journal BEFORE the admission write. A runner lost at any subsequent point
   // leaves enough remote custody for recovery without its filesystem/artifacts.
   await verifyObservability(api,state,now());
