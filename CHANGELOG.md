@@ -1,5 +1,7 @@
 # Changelog
 
+- Add experimental `uncensoredlabs` provider (`UNCENSOREDLABS_API_KEY`, `https://uncensoredlabs.dev`) with nine documented models, published upper-bound token rate cards, OpenAI Chat Completions, stateless OpenAI Responses, Anthropic Messages, and OpenAI-compatible model discovery routes.
+
 - Translate field projections such as `items[].health.status` without a model call when using the Fusion migration CLI with `--projection-first`.
 
 - Skip the OpenClaw consumer test matrix for content-only edits to the shared Auto Review forwarding guide when it is the sole changed file.
