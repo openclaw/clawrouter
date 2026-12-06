@@ -7,6 +7,10 @@ type Phase='idle'|'starting'|'ready'|'draining'|'stopping'|'blocked';
 interface Member {generation:number;phase:Phase;fingerprint:string;until:number;drainUntil:number;nextAt:number;windowAt:number;starts:number;ids:string[]}
 interface Observation {kind:'admitted'|'claimed'|'dispatch'|'released'|'quarantined'|'retired'|'refused';at:number;id:string;tenant:string;slot:number|null;generation:number|null;holdMs:number|null;status:number}
 export interface ContinuousState {schema:2;generation:0;phase:'serving'|'draining'|'closed';accepting:boolean;control?:{revision:number};observations:Observation[];pool:PoolState;slots:Member[]}
+export interface RetiredSlot {slot:number;generation:number;fingerprint:string;member:PoolState['members'][number];ids:string[];seen:Record<string,string>}
+// One exceptional replacement per logical slot. These are retained tombstones,
+// never an unbounded retry mechanism or authority to repeat native effects.
+export interface ContinuousState {retired?:RetiredSlot[]}
 export interface AdmissionReceipt {status:200;operationId:string;expectedRevision:number;revision:number;accepting:boolean}
 // Receipts live in separate durable keys, not the bounded inference journal.
 // They must commit atomically with the revision and must never be evicted: even
@@ -29,6 +33,13 @@ export function continuousAlarmDelay(s:ContinuousState,c:Pick<ContinuousConfig,'
 }
 export function validateContinuous(s:ContinuousState){
  const p=s?.pool;
+ const retired=s?.retired??[];
+ if(!Array.isArray(retired)||retired.length>8||new Set(retired.map(r=>r.slot)).size!==retired.length||retired.some(r=>
+  !safe(r.slot)||r.slot>=8||!safe(r.generation)||r.generation<1||!/^[a-f0-9]{64}$/.test(r.fingerprint)||
+  r.member!==null&&(!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(r.member?.boot)||typeof r.member?.quarantined!=='boolean')||
+  !Array.isArray(r.ids)||r.ids.length>64||new Set(r.ids).size!==r.ids.length||!r.seen||Object.keys(r.seen).length!==r.ids.length||
+  r.ids.some(id=>!attempt.test(id)||!['granted','expired','complete','quarantined'].includes(r.seen[id]))||
+  !s.slots?.[r.slot]||r.generation>s.slots[r.slot].generation||r.ids.some(id=>p?.seen?.[id]!==undefined)))throw Error('continuous_retired_invalid');
  if(s?.control!==undefined&&(!s.control||!safe(s.control.revision)||s.control.revision<1))throw Error('continuous_control_invalid');
  if(s?.schema!==2||!Array.isArray(s.observations)||s.observations.length>128||s.observations.some(o=>!['admitted','claimed','dispatch','released','quarantined','retired','refused'].includes(o.kind)||!safe(o.at)||!attempt.test(o.id)||!/^[a-f0-9]{64}$/.test(o.tenant)||o.slot!==null&&(!safe(o.slot)||o.slot>=8)||o.generation!==null&&!safe(o.generation)||o.holdMs!==null&&!safe(o.holdMs)||![200,409,429,503].includes(o.status))||typeof s.accepting!=='boolean'||s.generation!==0||!['serving','draining','closed'].includes(s.phase)||!p||p.schema!==1||!safe(p.fence)||!safe(p.next)||p.next>=8||
  !Array.isArray(s.slots)||s.slots.length!==8||!Array.isArray(p.members)||p.members.length!==8||!Array.isArray(p.grants)||p.grants.length>8||
@@ -91,6 +102,7 @@ export class ContinuousController {
   if(op==='snapshot')return {status:200,state:structuredClone(s)};
   if(!v||!attempt.test(v.id??''))return {status:400};
   if(op==='admit'){
+   if(s.retired?.some(r=>r.ids.includes(v.id)))return {status:409};
    if(!c.enabled||!s.accepting||now>=c.deadline||s.pool.fence>=Number.MAX_SAFE_INTEGER)return {status:503};
    // Hide retiring/history-full members from allocation, preserving their
    // canonical owners for late dispatch, accounting and cleanup acknowledgments.
@@ -134,13 +146,30 @@ export class ContinuousController {
     return structuredClone(s);
    });
    const observations=await Promise.all(before.slots.map(async(m,i)=>{
-    if(['idle','blocked','draining'].includes(m.phase))return null;
+    if(m.phase==='blocked'){
+     if(before.pool.grants.some(g=>g.slot===i))return null;
+     // A prior exceptional replacement forbids another identity, but an actual
+     // late destroy ACK can still permit normal same-identity compaction.
+     try{return before.retired?.some(r=>r.slot===i)?await this.ports.status(i,m.generation):await this.ports.replace?.(i,m.generation)??null;}catch{return null;}
+    }
+    if(['idle','draining'].includes(m.phase))return null;
     try{return await this.ports[m.phase==='stopping'?'retire':m.phase==='starting'?'prepare':'status'](i,m.generation);}catch{return {generation:m.generation,phase:'unknown'};}
    }));
    await this.update((s,c,now)=>{
     for(let i=0;i<8;i++){
      const m=s.slots[i],b=before.slots[i],o=observations[i];if(!o||m.generation!==b.generation||m.phase!==b.phase)continue;
-     if(m.phase==='stopping'){
+     if(m.phase==='blocked'){
+      if(s.pool.grants.some(g=>g.slot===i)||o.generation!==m.generation)continue;
+      if(o.phase==='fenced'&&o.replacementGeneration===m.generation+1){
+       if(s.retired?.some(r=>r.slot===i))continue;
+       // Preserve the uncertain incarnation and its replay ledger. The logical
+       // endpoint now delegates to a distinct native actor; no destroy ACK is
+       // invented and a delayed old destroy cannot hit the replacement.
+       (s.retired??=[]).push({slot:i,generation:m.generation,fingerprint:m.fingerprint,member:structuredClone(s.pool.members[i]),ids:[...m.ids],seen:Object.fromEntries(m.ids.map(id=>[id,s.pool.seen[id]]))});
+      }else if(!(o.phase==='stopped'&&o.absent===true))continue;
+      for(const id of m.ids)delete s.pool.seen[id];s.pool.issued-=m.ids.length;m.ids=[];
+      s.pool.members[i]=null;m.phase='idle';m.nextAt=now+1000;
+     }else if(m.phase==='stopping'){
       if(o.generation===m.generation&&o.phase==='stopped'&&o.absent===true){
        // Exact-generation destruction ACK and absence are the only compaction
        // authority. Global fences remain monotonic across every incarnation.

@@ -81,9 +81,9 @@ test('lost destruction acknowledgement blocks reuse even with native absence',as
  assert.equal((await f.slot.retire(1)).phase,'blocked');f.ports.absent=async()=>true;
  assert.equal((await f.slot.prepare(2)).phase,'blocked');assert.deepEqual(f.starts,[1]);
 });
-test('unresolved destruction cannot be retried after reconstruction',async()=>{
+test('reconstruction never repeats destruction and preserves a late exact-generation acknowledgement',async()=>{
  const f=nativeFixture();await f.slot.prepare(1);let done;f.ports.destroy=()=>new Promise(r=>{done=r;});const p=f.slot.retire(1);await new Promise(r=>setTimeout(r,1));
- f.slot=new NativeSlot(f.store,f.ports,()=>f.c,()=>f.now);assert.equal((await f.slot.retire(1)).phase,'blocked');await f.slot.prepare(2);assert.deepEqual(f.starts,[1]);done();await p;assert.equal((await f.slot.state()).phase,'blocked');
+ f.slot=new NativeSlot(f.store,f.ports,()=>f.c,()=>f.now);assert.equal((await f.slot.retire(1)).phase,'blocked');await f.slot.prepare(2);assert.deepEqual(f.starts,[1]);done();await p;assert.equal((await f.slot.state()).phase,'destroyed');assert.deepEqual(f.destroyed,[]);
 });
 test('failed native start is spent and can recover only in a new retired generation',async()=>{
  const f=nativeFixture();f.ports.start=g=>{f.starts.push(g);throw Error('engine');};

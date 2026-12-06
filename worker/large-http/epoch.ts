@@ -7,7 +7,7 @@ export interface Epoch {
  prepared:number;counts:number[];pool:PoolState;reason:string;failures:Array<{generation:number;at:number;slots:SlotObservation[]}>;
 }
 export interface EpochConfig {fingerprint:string;epochMs:number;enabled:boolean;deadline:number;startWindowMs:number;startsPerWindow:number}
-export interface SlotObservation {phase:string;generation:number;boot?:string;absent?:boolean;reason?:string}
+export interface SlotObservation {phase:string;generation:number;boot?:string;absent?:boolean;reason?:string;replacementGeneration?:number}
 export interface AtomicStore<S> {
  update<T>(fn:(state:S|undefined)=>{state:S;value:T}):Promise<T>;
 }
@@ -15,6 +15,7 @@ export interface EpochPorts {
  prepare(slot:number,generation:number):Promise<SlotObservation>;
  status(slot:number,generation:number):Promise<SlotObservation>;
  retire(slot:number,generation:number):Promise<SlotObservation>;
+ replace?(slot:number,generation:number):Promise<SlotObservation>;
 }
 const uuid=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
 const digest=/^[a-f0-9]{64}$/;

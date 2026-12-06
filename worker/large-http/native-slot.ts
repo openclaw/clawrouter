@@ -30,13 +30,17 @@ export class NativeSlot {
  private retiring=false;
  private lease?:{generation:number;phase:'pending'|'resolved'|'rejected';refreshAt:number};
  private tail:Promise<unknown>=Promise.resolve();
+ private initialGeneration:number;
  private store:AtomicStore<NativeJournal>;private native:NativePorts;private config:()=>SlotConfig;private clock:()=>number;
- constructor(store:AtomicStore<NativeJournal>,native:NativePorts,config:()=>SlotConfig,clock=Date.now){this.store=store;this.native=native;this.config=config;this.clock=clock;}
+ constructor(store:AtomicStore<NativeJournal>,native:NativePorts,config:()=>SlotConfig,clock=Date.now,initialGeneration=0){
+  if(!Number.isSafeInteger(initialGeneration)||initialGeneration<0)throw Error('slot_generation_invalid');
+  this.store=store;this.native=native;this.config=config;this.clock=clock;this.initialGeneration=initialGeneration;
+ }
  private async update<T>(fn:(s:NativeJournal)=>T):Promise<T>{
   const c=this.config();if(!digest.test(c.fingerprint)||c.runtimeSha!==undefined&&!digest.test(c.runtimeSha)||!Number.isSafeInteger(c.deadline))throw Error('slot_config_invalid');
   const operation=this.tail.then(()=>this.store.update(s=>{
    if(s)validateNativeJournal(s);
-   s??={schema:1,generation:0,phase:'idle',fingerprint:c.fingerprint,token:'0'.repeat(64),boot:'',until:0,ids:[],reason:'none'};
+   s??={schema:1,generation:this.initialGeneration,phase:'idle',fingerprint:c.fingerprint,token:'0'.repeat(64),boot:'',until:0,ids:[],reason:'none'};
    if(!this.loaded){
     // No native continuation survives reconstruction. Never repeat a start or
     // an unresolved destroy. Destruction ACK persisted before eviction is safe.
@@ -48,6 +52,13 @@ export class NativeSlot {
   this.tail=operation.catch(()=>{});return operation;
  }
  async state():Promise<NativeJournal>{return this.update(s=>structuredClone(s));}
+ // Observation only. Absence never acknowledges an uncertain destroy or
+ // authorizes reuse of this native identity.
+ async blockedAbsent(generation:number):Promise<boolean>{
+  const before=await this.state();if(before.generation!==generation||before.phase!=='blocked')return false;
+  if(!await bounded(this.native.absent()))return false;
+  const after=await this.state();return after.generation===generation&&after.phase==='blocked'&&after.token===before.token;
+ }
  private async phase(generation:number,from:NativePhase[],to:NativePhase,reason='none'){await this.update(s=>{if(s.generation===generation&&from.includes(s.phase)){s.phase=to;s.reason=reason;}});}
  private refreshLease(generation:number):void {
   if(this.lease?.generation===generation&&(this.lease.phase==='pending'||this.clock()<this.lease.refreshAt))return;
@@ -124,7 +135,7 @@ export class NativeSlot {
    s.phase='destroying';return true;
   });
   if(issue){
-   try{await this.native.destroy();await this.phase(generation,['destroying'],'destroyed');}
+   try{await this.native.destroy();await this.phase(generation,['destroying','blocked'],'destroyed');}
    catch{await this.phase(generation,['destroying'],'blocked','destroy_unknown');}
   }
   }finally{this.retiring=false;}

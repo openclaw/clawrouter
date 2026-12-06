@@ -112,6 +112,28 @@ function controlReady(s,runtimeSha) {
   return s.control?.schema === 1 && Number.isSafeInteger(s.control.revision) && s.control.revision >= 0 &&
     s.control.runtimeSha === runtimeSha && /^[a-f0-9]{64}$/.test(s.control.fingerprint ?? '');
 }
+// This is an old-payload control adoption, not permission to expose the new
+// payload with degraded capacity. Only one precisely attested blocked slot,
+// with no outstanding grant and no prior exceptional replacement, qualifies.
+export function nativeRepairSlot(value,runtimeSha) {
+  const s=snapshotState(value);
+  if(!s.accepting||s.phase!=='serving'||!controlReady(s,runtimeSha)||!artifactControlReady(s))return null;
+  const blocked=s.slots.map((m,i)=>m.phase==='blocked'?i:-1).filter(i=>i>=0);
+  if(blocked.length!==1)return null;
+  const slot=blocked[0],m=s.slots[slot];
+  if(m.generation>=Number.MAX_SAFE_INTEGER||m.generation<1||s.pool.grants.some(g=>g.slot===slot)||s.retired?.some(r=>r.slot===slot))return null;
+  if(!s.inspection.every((o,i)=>o.slot===i&&o.protocol===1&&o.generation===s.slots[i].generation&&o.boot===s.pool.members[i]?.boot&&
+    o.fingerprint===s.control.fingerprint&&o.config?.fingerprint===s.control.fingerprint&&o.runtimeSha===runtimeSha&&o.config?.runtimeSha===runtimeSha&&
+    s.slots[i].fingerprint===s.control.fingerprint&&(i===slot?o.phase==='blocked'&&typeof s.pool.members[i]?.quarantined==='boolean':
+      s.slots[i].phase==='ready'&&o.phase==='ready'&&o.qualified===true&&s.pool.members[i]?.quarantined===false)))return null;
+  return {slot,generation:m.generation};
+}
+export function nativeRepairDrained(value,repair) {
+  const s=snapshotState(value),m=s.slots[repair.slot],o=s.inspection?.[repair.slot];
+  return !s.accepting&&s.phase==='closed'&&s.pool.grants.length===0&&m.phase==='blocked'&&m.generation===repair.generation&&
+    o?.phase==='blocked'&&o.generation===repair.generation&&s.slots.every((m,i)=>i===repair.slot||m.phase==='idle'&&m.ids.length===0&&s.pool.members[i]===null)&&
+    s.pool.issued===m.ids.length&&Object.keys(s.pool.seen).length===m.ids.length&&m.ids.every(id=>Object.hasOwn(s.pool.seen,id));
+}
 export function createNativeControl({ env = process.env, fetchImpl = fetch, wait = sleep, target } = {}) {
   const selected = nativeTarget(target, env);
   if (!env.CLAWROUTER_NATIVE_ADMIN_TOKEN) throw new Error('Native cutover admin credential missing');
@@ -158,7 +180,8 @@ export function createNativeControl({ env = process.env, fetchImpl = fetch, wait
 }
 function sameOwner(remote, state) {
   return remote?.run === String(state.run) && remote.blue === state.blue && remote.green === state.green && remote.sha === state.sha &&
-    remote.native?.runtimeSha === state.native?.runtimeSha && remote.cutover?.blueRuntimeSha === state.cutover?.blueRuntimeSha && remote.cutover?.recovery === state.cutover?.recovery && remote.cutover?.nativeSource === state.cutover?.nativeSource && remote.cutover?.kind === state.cutover?.kind;
+    remote.native?.runtimeSha === state.native?.runtimeSha && remote.cutover?.blueRuntimeSha === state.cutover?.blueRuntimeSha && remote.cutover?.recovery === state.cutover?.recovery && remote.cutover?.nativeSource === state.cutover?.nativeSource && remote.cutover?.kind === state.cutover?.kind&&
+    remote.cutover?.repair?.slot===state.cutover?.repair?.slot&&remote.cutover?.repair?.generation===state.cutover?.repair?.generation;
 }
 async function owned(api, state) {
   const latest = await api.latest(), remote = deploymentState(latest);
@@ -196,8 +219,11 @@ async function converge({api,state,control,version,kind,now,wait,timeoutMs}) {
       const {latest} = await owned(api,state);
       if (stableVersion(latest) !== version || latest.id !== state.deploymentId) throw new Error('Native cutover deployment changed during convergence');
     },
-    validate:s=>{ if (s.slots.some(m=>m.phase==='blocked')) throw new Error('Native slot destruction is unresolved; preserve custody and inspect'); },
-    isReady:s=>kind === 'snapshot' || (kind === 'drain' ? nativeDrained(s) : kind === 'control' ? controlReady(s,runtimeSha) && artifactControlReady(s) : nativeWarm(s,runtimeSha,{requireArtifactControl:true})),
+    validate:s=>{ if (s.slots.some((m,i)=>m.phase==='blocked'&&!(state.cutover.repair&&['repair-draining','repair-warming'].includes(state.cutover.phase)&&
+      i===state.cutover.repair.slot&&m.generation===state.cutover.repair.generation&&!s.pool.grants.some(g=>g.slot===i)))) throw new Error('Native slot destruction is unresolved; preserve custody and inspect'); },
+    isReady:s=>kind === 'snapshot' || (kind==='repair-drain'?nativeRepairDrained(s,state.cutover.repair):kind === 'drain' ? nativeDrained(s) :
+      kind === 'control'||kind==='repair-control' ? controlReady(s,runtimeSha) && artifactControlReady(s)&&
+        (kind!=='repair-control'||s.control.blockedRecovery===1&&s.inspection.every(o=>o.blockedRecovery===1)) : nativeWarm(s,runtimeSha,{requireArtifactControl:true})),
     onStatePending:s=>{
         lastPending = nativeReadinessSummary(s);
         const key = JSON.stringify(lastPending);
@@ -216,6 +242,19 @@ async function converge({api,state,control,version,kind,now,wait,timeoutMs}) {
     if (lastPending) console.log('Native ' + kind + ' last pending ' + version + ': ' + JSON.stringify(lastPending));
     throw error;
   }
+}
+async function repairBlockedSlot({api,state,control,save,now,wait,timeoutMs}) {
+  if(state.cutover.phase==='repair-draining'){
+    await admission({api,state,control,version:state.blue,accepting:false,allowLegacy:true,now,wait,timeoutMs});
+    await converge({api,state,control,version:state.blue,kind:'repair-drain',now,wait,timeoutMs});
+    await verifyCutoverRecovery(api,state);
+    // All serving owners drained; the one blocked identity is neither serving
+    // nor granted. Current control and the EXACT old payload own recovery.
+    await journal(api,state,state.cutover.recovery,'repair-warming',save,'rolling',true);
+  }
+  await converge({api,state,control,version:state.cutover.recovery,kind:'repair-control',now,wait,timeoutMs:Math.min(timeoutMs,60_000)});
+  await admission({api,state,control,version:state.cutover.recovery,accepting:true,now,wait,timeoutMs});
+  await converge({api,state,control,version:state.cutover.recovery,kind:'warm',now,wait,timeoutMs});
 }
 async function admission({api,state,control,version,accepting,allowLegacy=false,now,wait,timeoutMs}) {
   // A successful convergence GET does not pin the next edge request. Keep the
@@ -244,20 +283,26 @@ export async function runNativeCutover({api,state,control,smoke,save=()=>{},now=
     if (nativeReceipt(previous).runtimeSha !== state.cutover.blueRuntimeSha) throw new Error('Existing zero-percent version has an incompatible native runtime');
     assertNativeOwners(blue,previous);
   }
-  const initial=await control.snapshot(state.blue);
+  const initial=await control.snapshot(state.blue);let currentBlue=state.blue;
   if (!nativeWarm(initial)) {
     // Retain the existing read, before any drain journal/admission write. This
     // local artifact is diagnostic evidence, never remote recovery authority.
     state.nativeReadiness=nativeReadinessSummary(initial);save(state);
     console.log('Native initial readiness failed: '+JSON.stringify(state.nativeReadiness));
-    throw new Error('Native cutover requires healthy accepting blue capacity');
+    const repair=nativeRepairSlot(initial,state.cutover.blueRuntimeSha);
+    if(!repair)throw new Error('Native cutover requires healthy accepting blue capacity');
+    state.cutover.repair=repair;
+    await verifyObservability(api,state,now());
+    await journal(api,state,state.blue,'repair-draining',save);
+    await repairBlockedSlot({api,state,control,save,now,wait,timeoutMs});
+    currentBlue=state.cutover.recovery;
   }
   // Journal BEFORE the admission write. A runner lost at any subsequent point
   // leaves enough remote custody for recovery without its filesystem/artifacts.
   await verifyObservability(api,state,now());
-  await journal(api,state,state.blue,'draining',save);
-  await admission({api,state,control,version:state.blue,accepting:false,allowLegacy:true,now,wait,timeoutMs});
-  await converge({api,state,control,version:state.blue,kind:'drain',now,wait,timeoutMs});
+  await journal(api,state,currentBlue,'draining',save);
+  await admission({api,state,control,version:currentBlue,accepting:false,allowLegacy:currentBlue===state.blue,now,wait,timeoutMs});
+  await converge({api,state,control,version:currentBlue,kind:'drain',now,wait,timeoutMs});
   await verifyCutoverRecovery(api,state);
   // A full traffic switch alone can leave active DOs on old code for five
   // minutes. Immediate adoption is scoped to the already-drained switch.
@@ -277,6 +322,11 @@ export async function recoverNativeCutover({api,state,control,save=()=>{},now=Da
   await verifyCutoverRecovery(api,remote);
   Object.assign(state,remote,{deploymentId:latest.id});
   if (state.status==='done' || state.status==='rolled-back') return 'none';
+  if(['repair-draining','repair-warming'].includes(state.cutover.phase)){
+    await repairBlockedSlot({api,state,control,save,now,wait,timeoutMs});
+    await journal(api,state,state.cutover.recovery,'recover-warming',save,'rolled-back');
+    state.recovery='compatible-native-restored';save(state);return 'compatible-native-restored';
+  }
   const active = stableVersion(latest);
   // Recovery is another ordered replacement, never the percentage rollback.
   // Re-entry uses the same read-backed admission value and durable actor intents.
