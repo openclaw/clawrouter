@@ -200,7 +200,7 @@ test('automatic evidence is exact-release bound; missing cases and source regist
   const f=fixture();f.state.releaseManifestSha256='1'.repeat(64);f.state.recoveryReleaseManifestSha256='2'.repeat(64);
   const receipt={schema:2,qualified:true,source:f.state.sha,controlSha256:nativeControlDigest(),kind:'payload',blueRuntimeSha:oldRuntime,greenRuntimeSha:runtime,
     nativeSource:f.state.cutover.nativeSource,productionBlue:f.state.blue,releaseSha256:f.state.releaseManifestSha256,recoverySha256:f.state.recoveryReleaseManifestSha256,
-    cases:Object.fromEntries(['deployment','continuity','payload','accounting','recovery','cleanup'].map(name=>[name,{outcome:'passed'}]))};
+    cases:Object.fromEntries(['blockedUpgrade','deployment','continuity','payload','accounting','recovery','cleanup'].map(name=>[name,{outcome:'passed'}]))};
   assert.deepEqual(assertNativeQualification(f.state,receipt),receipt);
   for(const patch of [{source:'0'.repeat(40)},{controlSha256:'0'.repeat(64)},{blueRuntimeSha:runtime},{greenRuntimeSha:oldRuntime},{kind:'control'},
     {productionBlue:green},{nativeSource:'0'.repeat(40)},{releaseSha256:'0'.repeat(64)},{recoverySha256:'0'.repeat(64)},{qualified:false}])

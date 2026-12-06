@@ -81,11 +81,16 @@ export function assertCutoverReceipt(state) {
   assertNativeReceipt(state.native);
   if (!c || c.schema !== 1 || !/^[a-f0-9]{64}$/.test(c.blueRuntimeSha ?? '') ||
       (c.kind === 'control' ? c.blueRuntimeSha !== state.native.runtimeSha : c.kind !== undefined || c.blueRuntimeSha === state.native.runtimeSha) || state.unsafe || state.migration ||
-      !['prepared', 'draining', 'warming', 'recover-draining-blue', 'recover-draining-green', 'recover-draining-recovery', 'recover-warming'].includes(c.phase) ||
+      !['prepared', 'draining', 'warming', 'repair-draining', 'repair-warming', 'recover-draining-blue', 'recover-draining-green', 'recover-draining-recovery', 'recover-warming'].includes(c.phase) ||
       !/^[a-f0-9]{40}$/.test(c.nativeSource ?? '') ||
-      Object.keys(c).sort().join() !== ['blueRuntimeSha', ...(c.kind === 'control' ? ['kind'] : []), 'nativeSource','phase', ...(c.recovery ? ['recovery'] : []), 'schema'].join()) throw new Error('Invalid native cutover receipt');
+      Object.keys(c).sort().join() !== ['blueRuntimeSha', ...(c.kind === 'control' ? ['kind'] : []), 'nativeSource','phase', ...(c.recovery ? ['recovery'] : []), ...(c.repair ? ['repair'] : []), 'schema'].join()) throw new Error('Invalid native cutover receipt');
+  assertRepairReceipt(c);
   if (c.recovery) { versionId(c.recovery); if ([state.blue,state.green].includes(c.recovery)) throw new Error('Recovery version must retain current control code'); }
   return c;
+}
+export function assertRepairReceipt(c) {
+  const r=c.repair;
+  if(r!==undefined&&(!r||Object.keys(r).sort().join()!=='generation,slot'||!Number.isSafeInteger(r.slot)||r.slot<0||r.slot>=8||!Number.isSafeInteger(r.generation)||r.generation<1||r.generation>=Number.MAX_SAFE_INTEGER)||c.phase?.startsWith('repair-')&&!r)throw new Error('Invalid blocked-slot recovery receipt');
 }
 export function assertCutoverPair(blue, green, state) {
   const c = assertCutoverReceipt(state);

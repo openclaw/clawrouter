@@ -14,6 +14,7 @@ import { nativeControlDigest } from './deploy-native-qualification.mjs';
 import { nativeReceipt } from './deploy-train-runtime.mjs';
 import { nativeVersion } from '../test/helpers/deploy-native-fixture.mjs';
 import { uploadMessage } from './deploy-train-secrets.mjs';
+import { deploymentState } from './deploy-train-policy.mjs';
 import { inspectSyntheticInput } from '../worker/native-rehearsal/input.ts';
 import { nativeProviderSnapshotPlugin } from './large-http-provider-snapshot.mjs';
 import { archiveDeploymentSource } from './archive-deployment-source.mjs';
@@ -61,17 +62,24 @@ let kv,owner,bucket,worker,app,versions=[],deployment,priorDeployment,deployment
 const queues=[],requests=[],deployments=[],accounting={events:[],policySpentMicros:0,providerSpentMicros:0},cases=[],callbacks=[],starts=[],seen={},grants=[];
 let usageListingHides=0,lossQueue=true,lossDeploy=true,lossAdmission=true,peakConnections=0,connections=0,usageDrainReads=0;
 let startupNotFoundReads=0,startupSeedReached=false,startupSelectedRead=false;
+let isolatedBlue,blockedSlot;
+const retired=[],generations=Array(8).fill(1),attemptSlots=new Map();
 const boot=randomUUID(),fingerprint='d'.repeat(64);
 const selected=()=>deployment?.versions.find(v=>v.percentage===100)?.version_id;
 const runtime=()=>nativeReceipt(versions.find(v=>v.id===selected())).runtimeSha;
 function snapshot(){
   const active=cases.filter(x=>x.outcome==='active'),drained=!accepting&&!active.length;
-  const slots=Array.from({length:8},(_,slot)=>({generation:1,phase:drained?'idle':'ready',fingerprint,ids:active.filter(x=>x.slot===slot).map(x=>x.id)}));
+  const slots=Array.from({length:8},(_,slot)=>({generation:generations[slot],phase:blockedSlot?.slot===slot?'blocked':drained?'idle':'ready',fingerprint,ids:blockedSlot?.slot===slot?[...blockedSlot.ids]:active.filter(x=>x.slot===slot).map(x=>x.id)}));
   const uncertain=slot=>grants.some(g=>g.slot===slot&&seen[g.id]==='quarantined');
   const pool=drained?{grants:[],members:Array(8).fill(null),issued:0,seen:{}}:{grants:[...grants],members:slots.map((_,i)=>({boot,quarantined:uncertain(i)})),issued:Object.keys(seen).length,seen:{...seen}};
+  if(blockedSlot){
+    pool.members[blockedSlot.slot]={boot,quarantined:true};
+    if(drained){pool.seen={...blockedSlot.seen};pool.issued=blockedSlot.ids.length;}
+  }
   if(!drained)for(let i=0;i<8;i++)if(uncertain(i))slots[i].phase='draining';
-  const control={schema:1,artifactProtocol:1,revision,runtimeSha:runtime(),fingerprint};
-  return {status:200,state:{schema:2,accepting,phase:accepting?'serving':drained?'closed':'draining',slots,pool},control,slots:slots.map((x,slot)=>({...x,slot,qualified:!drained,protocol:1,artifactProtocol:1,boot:drained?'':boot,runtimeSha:runtime(),config:{runtimeSha:runtime(),fingerprint}}))};
+  const capability=selected()===isolatedBlue?{}:{blockedRecovery:1};
+  const control={schema:1,artifactProtocol:1,...capability,revision,runtimeSha:runtime(),fingerprint};
+  return {status:200,state:{schema:2,accepting,phase:accepting?'serving':drained?'closed':'draining',slots,pool,retired},control,slots:slots.map((x,slot)=>({...x,slot,qualified:x.phase==='ready',protocol:1,artifactProtocol:1,...capability,boot:pool.members[slot]?.boot??'',runtimeSha:runtime(),config:{runtimeSha:runtime(),fingerprint}}))};
 }
 const fixture=()=>({phase:'ready',cases,requests:cases.length,replays:0,callbacks,starts,accounting});
 const json=(s,value,status=200)=>{s.writeHead(status,{'content-type':'application/json'});s.end(JSON.stringify(value));};
@@ -88,6 +96,7 @@ const server=createServer(async(r,s)=>{
     const bindings=[...c.durable_objects.bindings.map(b=>({type:'durable_object_namespace',name:b.name,class_name:b.class_name,namespace_id:'isolated-'+b.name})),...Object.entries(c.vars).map(([name,text])=>({type:'plain_text',name,text})),{type:'assets',name:'ASSETS'},{type:'kv_namespace',name:'POLICY_KV',namespace_id:c.kv_namespaces[0].id},{type:'r2_bucket',name:'CONTENT_ARCHIVE',bucket_name:c.r2_buckets[0].bucket_name},{type:'queue',name:'USAGE_QUEUE',queue_name:c.queues.producers[0].queue}];
     if(worker?.bindings.some(b=>b.name==='LARGE_HTTP_TOKEN'))bindings.push({type:'secret_text',name:'LARGE_HTTP_TOKEN'});
     const v={id,annotations:{'workers/tag':body.tag,...(body.message?{'workers/message':body.message}:{})},resources:{bindings}};
+    if(!body.bootstrap)isolatedBlue??=id;
     versions.unshift(v);worker={bindings};app={name:identity.container,id:'app'};
     if(body.bootstrap){queueConsumer=true;deployment={id:randomUUID(),versions:[{version_id:id,percentage:100}]};}
     return json(s,{id});
@@ -133,6 +142,12 @@ const server=createServer(async(r,s)=>{
    if(p.startsWith(w+'/versions/'))return ok(versions.find(x=>p.endsWith(x.id)));
    if(p===w+'/deployments'){
     if(r.method==='POST'){
+      if(blockedSlot&&body.versions[0].version_id!==selected()){
+        const journal=deploymentState(body),next=versions.find(v=>v.id===body.versions[0].version_id);
+        assert.equal(journal.cutover.phase,'repair-warming');assert.equal(journal.cutover.repair.slot,blockedSlot.slot);assert.equal(journal.cutover.repair.generation,blockedSlot.generation);
+        assert.equal(nativeReceipt(next).runtimeSha,oldRuntime);assert.equal(accepting,false);assert(!cases.some(x=>x.outcome==='active'));
+        retired.push({...blockedSlot,fingerprint,member:{boot,quarantined:true}});generations[blockedSlot.slot]++;blockedSlot=null;
+      }
       priorDeployment=deployment;previousVersion=selected();deployment={id:randomUUID(),versions:body.versions,annotations:body.annotations};
       deployments.push(structuredClone(deployment));deploymentReads=[priorDeployment,deployment,priorDeployment,deployment];
       if(previousVersion!==selected()){staleControl=1;for(const k of Object.keys(seen))delete seen[k];grants.length=0;}
@@ -157,7 +172,7 @@ const server=createServer(async(r,s)=>{
     }
     if(r.method==='POST'){
       assert.equal(body.expectedRevision,revision);revision++;accepting=body.accepting;
-      if(accepting)for(let i=0;i<8;i++)starts.push({slot:i,generation:1,runtimeSha:runtime()});
+      if(accepting)for(let i=0;i<8;i++)starts.push({slot:i,generation:generations[i],runtimeSha:runtime()});
       if(lossAdmission){lossAdmission=false;r.socket.destroy();return;}
       return json(s,{status:200,accepting,revision});
     }
@@ -170,6 +185,17 @@ const server=createServer(async(r,s)=>{
    seedHash=body.seedHash;credentialHash=body.credentialHash;return json(s,{});
   }
   if(path==='/__native_rehearsal/snapshot')return json(s,fixture());
+  if(path==='/__native_rehearsal/block-slot'){
+    assert.equal(r.method,'POST');assert.equal(selected(),isolatedBlue);assert.equal(blockedSlot,undefined);assert.equal(retired.length,0);
+    assert(!grants.some(g=>g.slot===0));assert(cases.some(x=>x.mode==='hold'&&x.outcome==='active'&&x.slot!==0));
+    const ids=Object.keys(seen).filter(id=>attemptSlots.get(id)===0);
+    blockedSlot={slot:0,generation:generations[0],ids,seen:Object.fromEntries(ids.map(id=>[id,seen[id]]))};
+    r.socket.destroy();return; // Fixture mutation applies; only observation reconciles it.
+  }
+  if(path==='/__native_rehearsal/block-slot-state'){
+    assert.equal(r.method,'POST');assert.equal(selected(),isolatedBlue);assert.ok(blockedSlot);
+    return json(s,{blocked:true,generation:blockedSlot.generation,injectedOldState:true,nativeDestroyAcknowledged:true});
+  }
   if(path==='/__native_rehearsal/release'){cases.find(x=>x.id===body.id).releasedAt=Date.now();return json(s,{});}
   if(path==='/v1/catalog')return json(s,{version:'clawrouter.client-catalog.v1',scope:{authType:'proxy_key',credentialId:'fixture'},providers:[{id:'openai',allowed:true,nativeBaseUrl:'/v1/native/openai',policies:['fixture'],models:[{id:'openai/gpt-6-astra',upstream:'gpt-6-astra',capabilities:['llm.responses']}],routes:[{endpoint:'responses',path:'/v1/responses',methods:['POST'],requestFormat:'openai.responses',responseFormat:'openai.responses',streaming:'sse'}],offers:[{eligible:true,routeKind:'native',policyId:'fixture',policyGeneration:'1',affordability:'exact-covered',modelId:'openai/gpt-6-astra',endpoint:'responses',route:'/v1/native/openai/v1/responses',transport:'http'}]}]});
   assert(['/v1/responses','/v1/native/openai/v1/responses'].includes(path));
@@ -178,14 +204,17 @@ const server=createServer(async(r,s)=>{
   body.model='gpt-6-astra';
   const input=await inspectSyntheticInput(new Request('https://api.openai.com/v1/responses',{method:'POST',body:JSON.stringify(body)}));
   assert.equal(hash(input.seed),seedHash);assert(!cases.some(x=>x.id===input.id),'no provider replay');
-  const x={id:input.id,mode:input.mode,direction:input.direction,slot:0,generation:1,runtimeSha:runtime(),outcome:'active',startedAt:Date.now()};cases.push(x);
+  // Keep the active owner on a different logical slot from the blocked fixture.
+  const slot=input.mode==='hold'?1:0;
+  const x={id:input.id,mode:input.mode,direction:input.direction,slot,generation:generations[slot],runtimeSha:runtime(),outcome:'active',startedAt:Date.now()};cases.push(x);
   const trace=r.headers['x-canary-trace-id']??'prf_'+input.id;
-  grants.push({id:trace,slot:0,generation:1,stage:'intent'});seen[trace]='granted';
+  attemptSlots.set(trace,slot);
+  grants.push({id:trace,slot,generation:x.generation,stage:'intent'});seen[trace]='granted';
   if(x.mode==='hold')while(!x.releasedAt)await new Promise(ok=>setTimeout(ok,10));
   x.outcome=x.mode==='reject'?'rejected':x.mode==='lost'?'delivery_unknown':'completed';
   const cost=x.mode==='reject'?0:7;
   accounting.events.push({idHash:hash(trace),actualCostMicros:cost,reservedCostMicros:7,contentRetained:false,status:x.mode==='lost'?'provider_error':x.mode==='reject'?'client_error':'success'});accounting.policySpentMicros+=cost;accounting.providerSpentMicros+=cost;
-  callbacks.push({op:'finish',idHash:hash(trace),slot:0,generation:1,runtimeSha:x.runtimeSha,status:200,clean:x.mode!=='lost',at:Date.now()});
+  callbacks.push({op:'finish',idHash:hash(trace),slot,generation:x.generation,runtimeSha:x.runtimeSha,status:200,clean:x.mode!=='lost',at:Date.now()});
   seen[trace]=x.mode==='lost'?'quarantined':'complete';if(x.mode!=='lost')grants.splice(grants.findIndex(g=>g.id===trace),1);
   if(x.mode==='lost'){s.writeHead(200,{'content-type':'application/json'});s.end('{"id":');return;}
   if(x.mode==='reject')return json(s,{},400);
@@ -266,7 +295,12 @@ try{
  assert.ok(usageDrainReads>=3,'actual entrypoint must observe usage drain before deletion');
  assert.equal(kv,null);assert.equal(bucket,null);assert.equal(worker,null);assert.equal(app,null);assert.equal(queues.length,0);
  await assert.rejects(access(join(env.TRAIN_EVIDENCE_DIRECTORY,'private/release/client/session.json')));
- assert.equal(deployments.length,6);assert(usageListingHides>0,'actual coordinator must tolerate hidden usage queue inventory');
+ assert.equal(deployments.length,8);assert(usageListingHides>0,'actual coordinator must tolerate hidden usage queue inventory');
+ assert.deepEqual(deployments.slice(1,3).map(d=>deploymentState(d).cutover.phase),['repair-draining','repair-warming']);
+ assert.equal(receipt.cases.blockedUpgrade.outcome,'passed');assert.equal(receipt.cases.blockedUpgrade.historyPreserved,true);assert.equal(receipt.cases.blockedUpgrade.eightSlotsAttested,true);
+ assert.equal(retired.length,1);assert.equal(retired[0].generation+1,generations[0]);assert.equal(retired[0].ids.length,1);
+ assert.equal(requests.filter(x=>x.path==='/__native_rehearsal/block-slot').length,1,'uncertain block setup must not replay');
+ assert(requests.some(x=>x.path==='/__native_rehearsal/block-slot-state'));
  const beforeFreshCleanup=requests.length;
  await child(['scripts/deploy-release-resources.mjs','cleanup'],{...proofEnv,QUALIFICATION_HANDOFF_DIRECTORY:join(env.TRAIN_EVIDENCE_DIRECTORY,'public')});
  for(const stage of ['release','bridge'])assert.equal(JSON.parse(await readFile(join(env.TRAIN_EVIDENCE_DIRECTORY,'public','cleanup-'+stage+'.json'),'utf8')).complete,true);
