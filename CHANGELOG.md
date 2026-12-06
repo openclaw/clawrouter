@@ -1,5 +1,7 @@
 # Changelog
 
+- Add experimental `uncensoredlabs` provider (`UNCENSOREDLABS_API_KEY`, `https://uncensoredlabs.dev`) with nine documented models, published upper-bound token rate cards, OpenAI Chat Completions, stateless OpenAI Responses, Anthropic Messages, and OpenAI-compatible model discovery routes.
+
 - Let the local query migration tool verify a deterministic jq field lookup before running generated compilers.
 
 - Translate JMESPath to jq with reusable compilers, verify the filter on supplied JSON, and optionally test additional inputs or call a pinned local model on a miss.
