@@ -45,7 +45,7 @@ test("full session shares policy and balance observations within one response, n
   assert.deepEqual(next.entitlements.catalog.providers, []);
   assert.equal(balances.mock.callCount(), 1);
 });
-test("Worker catalog reads known health in one bulk request without a KV listing", async (t) => {
+test("Worker catalog reads known health in bounded bulk requests without a KV listing", async (t) => {
   const fixture = await fusionDiscoveryFixture(t);
   const keys = snapshot.providers.map(({ id }) => `health/providers/${id}`);
   for (const { id } of snapshot.providers) fixture.records.set(`health/providers/${id}`, { providerId: id, status: "verified", checkedAt: new Date().toISOString(), latencyMs: 42 });
@@ -67,7 +67,11 @@ test("Worker catalog reads known health in one bulk request without a KV listing
   assert.equal(response.headers.get("cache-control"), "no-store");
   assert.deepEqual(catalog.scope, { authType: "proxy_key", credentialId: "fixture", principalId: null });
   assert.equal(catalog.providers.find(({ id }) => id === "openai").readiness.verified, true);
-  assert.deepEqual(calls, [{ method: "get", key: keys, type: "json" }]);
+  const expected = [];
+  for (let offset = 0; offset < keys.length; offset += 100) {
+    expected.push({ method: "get", key: keys.slice(offset, offset + 100), type: "json" });
+  }
+  assert.deepEqual(calls, expected);
 });
 test("Worker catalog uses one admission before independent health and config reads", async (t) => {
   const fixture = await fusionDiscoveryFixture(t);
