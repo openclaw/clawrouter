@@ -49,6 +49,7 @@ function fixture() {
 test('cross-digest replacement closes admission, proves absence, selects only green and warms before smoke',async()=>{
   const f=fixture();await runNativeCutover(f);
   assert.equal(f.state.status,'done');
+  assert.equal(Object.hasOwn(f.state,'nativeReadiness'),false);
   assert.deepEqual(f.events.map(e=>e[0]),['deploy','admission','deploy','admission','smoke','deploy']);
   assert.equal(f.events[0][1],blue);assert.equal(f.events[2][1],green);
   assert.equal(deploymentState(f.latest).status,'done');
@@ -82,6 +83,27 @@ test('pool or one old slot capability cannot authorize reopen; pending evidence 
   const s=attested(snapshot());s.secret='must not leak';s.slots[0].ids=['sensitive-id'];s.inspection[0].token='must not leak';
   const summary=nativeReadinessSummary(s);
   assert.equal(summary.slots[0].owners,1);assert.doesNotMatch(JSON.stringify(summary),/must not leak|sensitive-id/);
+});
+test('initial readiness refusal saves only sanitized evidence before any remote mutation',async t=>{
+  const f=fixture(),s=attested(snapshot());
+  s.slots[0].phase='blocked';s.slots[0].ids=['private-owner'];
+  s.pool.grants=[{id:'private-grant'}];s.pool.seen={'private-history':'quarantined'};
+  s.inspection[0].reason='destroy_unknown';s.inspection[1].reason='private-error';
+  s.inspection[2].reason={toString:()=> 'native_exit_engine'};
+  s.inspection[0].token='private-token';s.inspection[0].boot='private-boot';
+  let reads=0;const saved=[],logs=[];
+  f.control.snapshot=async version=>{assert.equal(version,blue);reads++;return s;};
+  t.mock.method(console,'log',line=>logs.push(line));
+  await assert.rejects(runNativeCutover({...f,save:state=>saved.push(structuredClone(state))}),/requires healthy accepting blue capacity/);
+  assert.equal(reads,1);assert.deepEqual(f.events,[]);assert.equal(saved.length,1);
+  const summary=saved[0].nativeReadiness;
+  assert.equal(summary.slots[0].reason,'destroy_unknown');
+  assert.equal(summary.slots[0].owners,1);assert.equal(summary.grants,1);
+  assert.equal(summary.slots[1].reason,'unreported');assert.equal(summary.slots[2].reason,'unreported');
+  assert.equal(summary.slots[3].reason,'unreported');
+  assert.equal(logs.length,1);assert.ok(logs[0].endsWith(JSON.stringify(summary)));
+  assert.doesNotMatch(JSON.stringify({summary,logs}),/private-/);
+  assert.doesNotMatch(deploymentMessage(f.state),/nativeReadiness|destroy_unknown/,'local evidence never becomes remote recovery authority');
 });
 test('delayed actual slot adoption is observed before the single reopen mutation',async()=>{
   const f=fixture(),snapshot=f.control.snapshot;let pending=0;

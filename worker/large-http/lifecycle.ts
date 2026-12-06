@@ -19,7 +19,11 @@ function continuousStore(ctx:DurableObjectState):ContinuousStore{return {
  })
 };}
 const digest=/^[a-f0-9]{64}$/,bootId=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
-interface SlotInspection {slot:number;artifactProtocol:1|null;protocol:1|null;generation:number|null;phase:string;boot:string|null;fingerprint:string|null;runtimeSha:string|null;config:{fingerprint:string;runtimeSha:string}|null}
+// Diagnostic projection only; missing/foreign reasons never alter qualification.
+const slotReasons=new Set(['none','reconstructed','start_or_keepalive','destroy_unknown','readiness','native_exit',
+ ...['health_deadline','effect_deadline','boot_changed','boot_invalid','runtime_identity','native_identity','native_image','keepalive_rejected','startup_expired'].map(v=>'readiness_'+v),
+ ...['engine','timeout','resource','start','unknown'].map(v=>'native_exit_'+v)]);
+interface SlotInspection {slot:number;artifactProtocol:1|null;protocol:1|null;generation:number|null;phase:string;reason:string;boot:string|null;fingerprint:string|null;runtimeSha:string|null;config:{fingerprint:string;runtimeSha:string}|null}
 export class LargeHttpPool extends DurableObject<Env>{
  private controller:Promise<EpochController|ContinuousController>;
  private config:Promise<RuntimeConfig>;
@@ -30,14 +34,14 @@ export class LargeHttpPool extends DurableObject<Env>{
   }])) as any,()=>config));
  }
  private async inspectSlot(slot:number):Promise<SlotInspection>{
-  const unknown:SlotInspection={slot,artifactProtocol:null,protocol:null,generation:null,phase:'unknown',boot:null,fingerprint:null,runtimeSha:null,config:null};
+  const unknown:SlotInspection={slot,artifactProtocol:null,protocol:null,generation:null,phase:'unknown',reason:'unreported',boot:null,fingerprint:null,runtimeSha:null,config:null};
   try{
    const r=await this.env.LARGE_HTTP_SLOTS!.getByName('large-http-slot-'+slot).fetch('https://slot/control/state',{method:'POST',headers:{'x-container-token':this.env.LARGE_HTTP_TOKEN!},body:'{}',signal:AbortSignal.timeout(3000)});
    if(!r.ok)return unknown;const s=await r.json() as any;
    if(s?.schema!==1||!Number.isSafeInteger(s.generation)||s.generation<0||!['idle','starting','ready','failed','destroying','destroyed','stopped','blocked'].includes(s.phase)||typeof s.boot!=='string'||s.boot!==''&&!bootId.test(s.boot)||!digest.test(s.fingerprint))return unknown;
    const config=s.control?.schema===1&&s.control.slot===slot&&digest.test(s.control.runtimeSha)&&digest.test(s.control.fingerprint)?{runtimeSha:s.control.runtimeSha as string,fingerprint:s.control.fingerprint as string}:null;
    // Whitelist fields: never forward the token, IDs, or arbitrary protocol data.
-   return {slot,artifactProtocol:config&&s.control.artifactProtocol===1?1:null,protocol:config?1:null,generation:s.generation,phase:s.phase,boot:s.boot,fingerprint:s.fingerprint,runtimeSha:config&&digest.test(s.runtimeSha)?s.runtimeSha:null,config};
+   return {slot,artifactProtocol:config&&s.control.artifactProtocol===1?1:null,protocol:config?1:null,generation:s.generation,phase:s.phase,reason:slotReasons.has(s.reason)?s.reason:'unreported',boot:s.boot,fingerprint:s.fingerprint,runtimeSha:config&&digest.test(s.runtimeSha)?s.runtimeSha:null,config};
   }catch{return unknown;}
  }
  private async snapshot(){

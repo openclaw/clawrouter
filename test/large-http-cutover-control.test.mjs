@@ -2,6 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {registerHooks} from 'node:module';
 import {createHash} from 'node:crypto';
+import {createServer} from 'node:http';
+import {mkdtempSync,readFileSync,writeFileSync,rmSync} from 'node:fs';
+import {join} from 'node:path';
+import {tmpdir} from 'node:os';
 import {runtimeConfig} from '../worker/large-http/config.ts';
 import {createNativeControl,runNativeCutover,nativeDrained,nativeWarm} from '../scripts/deploy-native-cutover.mjs';
 import {recoverRemote} from '../scripts/deploy-train-recover.mjs';
@@ -227,6 +231,19 @@ test('qualification cross-checks journal, configured identity, owner boot and pr
  f.slots[0].transform=undefined;assert.equal((await f.snapshot()).slots[0].qualified,true);
 });
 
+test('slot reason projection accepts fixed codes without changing qualification',async t=>{
+ const f=await fixture(t);await f.warm();
+ for(const reason of ['none','reconstructed','start_or_keepalive','destroy_unknown','readiness','readiness_health_deadline','readiness_startup_expired','native_exit','native_exit_resource',undefined,'private-error',{message:'private-error'}]){
+  f.slots[0].transform=async response=>Response.json({...await response.json(),reason});
+  const s=await f.snapshot();
+  assert.equal(s.slots[0].reason,typeof reason==='string'&&!reason.startsWith('private-')?reason:'unreported');
+  assert.equal(s.slots[0].qualified,true,'reason is diagnostic, never readiness authority');
+  assert.doesNotMatch(JSON.stringify(s),/private-error/);
+ }
+ f.slots[0].transform=async()=>new Response(null,{status:404});
+ assert.equal((await f.snapshot()).slots[0].reason,'unreported');
+});
+
 test('slot reconstruction preserves the original start digest, and legacy journals never synthesize one from config',async t=>{
  const f=await fixture(t);await f.warm();const original=f.slots[0].storage.value.get('native');
  const slot=f.slots[0];slot.env={...slot.env,LARGE_HTTP_RUNTIME_SHA:hash(11)};slot.actor=new LargeHttpSlot(slot.ctx,slot.env);
@@ -263,6 +280,69 @@ test('fenced stops preserve uncertain owners and native replay history; reopenin
  assert.equal(f.effects.filter(e=>e[0]==='inference').length,1);
  assert.equal(f.effects.filter(e=>e[0]==='destroy'&&e[1]===g.slot).length,1);
  assert.equal(f.effects.filter(e=>e[0]==='start'&&e[1]===g.slot).length,1);
+});
+
+test('loopback HTTP initial guard retains safe slot evidence and preserves existing ownership',async t=>{
+ for(const scenario of ['blocked','legacy','foreign','healthy'])await t.test(scenario,async t=>{
+  const f=await fixture(t);await f.warm();
+  const g=(await f.call('admit',{id:id(30),tenant:hash(30)})).grant;
+  if(scenario!=='healthy'){
+   const request=new Request('https://slot/v1/responses',{method:'POST',headers:{'x-container-token':f.env.LARGE_HTTP_TOKEN,'x-large-http-grant':JSON.stringify(g)},body:'{}'});
+   assert.equal((await f.slots[g.slot].actor.fetch(request)).status,200);
+   assert.equal((await f.call('dispatch',g)).status,200);
+   await f.call('admission',managed(false,0,'stop'));
+   await f.call('finish',{...g,clean:false});
+   const pending=f.poolStorage.value.get('continuous');pending.slots[g.slot].drainUntil=0;f.poolStorage.seed('continuous',pending);
+   f.slots[g.slot].destroyUnknown=true;await f.pool.alarm();await f.pool.alarm();
+   await f.call('admission',managed(true,1,'resume'));
+   const s=await f.snapshot();assert.equal(s.slots[g.slot].reason,'destroy_unknown');assert.equal(s.state.slots[g.slot].phase,'blocked');
+  }
+  await import('../scripts/typescript-resolver.mjs');
+  const {adminApi}=await import('../worker/admin.ts');
+  f.env.CLAWROUTER_ADMIN_TOKEN_SHA256=createHash('sha256').update('synthetic').digest('hex');
+  const blue='11111111-1111-1111-1111-111111111111',green='22222222-2222-2222-2222-222222222222',recovery='33333333-3333-3333-3333-333333333333';
+  const source='b'.repeat(40),sha='c'.repeat(40),runtime=hash(11);
+  const state={run:'123',sha,blue,green,status:'rolling',unsafe:false,exposed:false,deploymentId:'initial',native:{schema:1,runtimeSha:runtime},cutover:{schema:1,blueRuntimeSha:hash(10),nativeSource:source,recovery,phase:'prepared'}};
+  const versions={[blue]:nativeVersion(blue,source),[green]:nativeVersion(green,sha,blue),[recovery]:nativeVersion(recovery,sha,blue)};
+  versions[blue].annotations['workers/message']=uploadMessage({run:'123',sha:source,blue:'99999999-9999-9999-9999-999999999999',native:{schema:1,runtimeSha:hash(10)}});
+  versions[green].annotations['workers/message']=uploadMessage(state);
+  versions[recovery].annotations['workers/message']=uploadMessage({...state,native:{schema:1,runtimeSha:hash(10)},nativeSource:source});
+  const requests=[],logs=[];let deploys=0,snap;
+  const before={pool:f.poolStorage.value,native:f.slots.map(s=>s.storage.value),effects:structuredClone(f.effects)};
+  const server=createServer(async(req,res)=>{
+   try{
+    requests.push({method:req.method,path:req.url});
+    assert.equal(req.method,'GET');assert.equal(req.url,'/v1/admin/large-http');
+    const response=await adminApi(new Request('https://clawrouter.openclaw.ai'+req.url,{headers:req.headers}),f.env,req.url);
+    snap=await response.json();assert.equal(response.status,200);
+    for(const o of snap.slots){if(scenario==='legacy')delete o.reason;else if(scenario==='foreign')o.reason='private-wire-error';}
+    res.writeHead(response.status,{'content-type':'application/json','x-clawrouter-version-id':blue});res.end(JSON.stringify(snap));
+   }catch(error){res.writeHead(500);res.end();t.diagnostic(String(error));}
+  });
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  t.after(()=>{server.closeAllConnections();return new Promise(resolve=>server.close(resolve));});
+  const origin='http://127.0.0.1:'+server.address().port;
+  const control=createNativeControl({env:{CLAWROUTER_NATIVE_ADMIN_TOKEN:'synthetic'},fetchImpl:(url,init)=>fetch(origin+new URL(url).pathname,init)});
+  const api={version:async v=>versions[v],versions:async()=>Object.values(versions),latest:async()=>({id:'initial',versions:[{version_id:blue,percentage:100}]}),deploy:async()=>{deploys++;throw Error('healthy guard passed');}};
+  const dir=mkdtempSync(join(tmpdir(),'native-readiness-proof-')),artifact=join(dir,'train-state.json');
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  t.mock.method(console,'log',line=>logs.push(line));
+  await assert.rejects(runNativeCutover({api,state,control,smoke:async()=>assert.fail('no smoke'),save:s=>writeFileSync(artifact,JSON.stringify(s))}),scenario==='healthy'?/healthy guard passed/:/requires healthy accepting blue capacity/);
+  assert.deepEqual(requests,[{method:'GET',path:'/v1/admin/large-http'}]);assert.equal(deploys,scenario==='healthy'?1:0);
+  assert.deepEqual(f.poolStorage.value,before.pool);assert.deepEqual(f.slots.map(s=>s.storage.value),before.native);assert.deepEqual(f.effects,before.effects);
+  if(scenario==='healthy'){assert.equal(state.nativeReadiness,undefined);assert.deepEqual(logs,[]);}
+  else{
+   const persisted=JSON.parse(readFileSync(artifact,'utf8')).nativeReadiness;
+   assert.deepEqual(persisted,state.nativeReadiness);assert.equal(logs.length,1);assert.ok(logs[0].endsWith(JSON.stringify(persisted)));
+   assert.equal(persisted.slots[g.slot].reason,scenario==='blocked'?'destroy_unknown':'unreported');
+   assert.equal(persisted.slots[g.slot].owners,1);assert.equal(persisted.slots[g.slot].quarantined,true);
+   assert.equal(persisted.grants,snap.state.pool.grants.length);assert.equal(persisted.seen,Object.keys(snap.state.pool.seen).length);
+   const encoded=JSON.stringify({persisted,logs});
+   for(const privateValue of [f.env.LARGE_HTTP_TOKEN,g.id,...f.slots.map(s=>s.storage.value.get('native').token),...snap.state.pool.members.filter(Boolean).map(m=>m.boot),'private-wire-error'])assert.ok(!encoded.includes(privateValue));
+   assert.doesNotMatch(deploymentMessage(state),/nativeReadiness|destroy_unknown/);
+  }
+  t.diagnostic('HTTP-PROOF '+JSON.stringify({scenario,requests,deploys,summary:state.nativeReadiness??null,persisted:scenario!=='healthy',ownershipUnchanged:true,nativeEffectsUnchanged:true,logs:logs.length}));
+ });
 });
 
 
