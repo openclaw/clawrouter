@@ -14,6 +14,7 @@ function fixture(t, options = {}) {
   const session = new ResponsesWebSocketSession(client, {
     limits: options.limits,
     observeControl: options.observeControl,
+    observeFailure: options.observeFailure,
     waitUntil(promise) { pending.push(promise); },
     async admit(body, lane, requestId, pin, signal) {
       const index = admitted.length;
