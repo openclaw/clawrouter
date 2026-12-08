@@ -4,6 +4,7 @@
 
 ## Unreleased
 
+- Add experimental `uncensoredlabs` provider (`UNCENSOREDLABS_API_KEY`, `https://uncensoredlabs.dev`) with nine documented models, published upper-bound token rate cards, OpenAI Chat Completions, stateless OpenAI Responses, Anthropic Messages, and OpenAI-compatible model discovery routes.
 - Reduce repeated ledger scans for usage snapshots, session reports, and maintenance alarms on busy shards.
 - Retry transient Worker version-override fallbacks during deploy smoke reads and require stable version proof before POSTs, without replaying paid requests.
 - Match explicitly declared skipped tests by name in Fusion benchmark feedback, regardless of receipt order. Unexpected or all-skipped runs are rejected.
