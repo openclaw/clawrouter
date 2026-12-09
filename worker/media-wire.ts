@@ -4,6 +4,15 @@ export function mediaObject(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value);
 }
 
+// Wire syntax only; this does not establish asset ownership or fetch authority.
+export function mediaHttpsUrl(value: unknown): value is string {
+  if (typeof value !== "string" || !value || value.length > 2048 || /[\s\\]/.test(value)) return false;
+  let url: URL; try { url = new URL(value); } catch { return false; }
+  return !(url.protocol !== "https:" || url.username || url.password || url.hash || url.port && url.port !== "443"
+    || !/^[a-z0-9-]+(?:\.[a-z0-9-]+)+$/.test(url.hostname) || /^[\d.]+$/.test(url.hostname)
+    || /(?:^|\.)(?:localhost|local|internal|test|invalid)$/.test(url.hostname));
+}
+
 export function canonicalMediaBase64(value: unknown, limit: number, fail: () => never): { base64: string; decodedBytes: number } {
   if (typeof value !== "string" || !value.length || value.length > Math.ceil(limit / 3) * 4
     || !/^[A-Za-z0-9+/_-]+={0,2}$/.test(value)) fail();
