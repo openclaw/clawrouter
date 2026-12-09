@@ -1,7 +1,7 @@
 # MiniMax music runtime
 
 The registered `minimax.music` request/response pair supports global MiniMax
-`music-2.6` and `music-2.6-free` through POST
+`music-3.0`, `music-3.0-free`, `music-2.6`, and `music-2.6-free` through POST
 `https://api.minimax.io/v1/music_generation`. A model must explicitly support
 `music.generate` on that endpoint. Unary and SSE requests keep the existing
 explicit MP3, 44100 Hz, 256000 bitrate and hex settings. Production declarations,
