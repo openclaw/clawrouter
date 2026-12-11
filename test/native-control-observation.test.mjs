@@ -87,6 +87,57 @@ test('HTTP client exposes safe error metadata without retrying or retaining resp
   assert.equal(reads,1);
 });
 
+test('isolated startup alone may observe missing-header GET404, with ownership and fixed bounds',async()=>{
+  const missing=()=>new NativeControlHttpError('GET',404,version,null);
+  const normal=fixture([missing(),{ready:true}]);
+  await assert.rejects(observeNativeControl(normal.options),NativeControlHttpError);assert.equal(normal.reads,1);
+  const f=fixture([missing(),{ready:false},{ready:true}]);
+  assert.deepEqual(await observeNativeControl({...f.options,allowStartupNotFound:true}),{ready:true});
+  assert.equal(f.reads,3);assert.equal(f.owners,3);
+  assert.deepEqual(f.pending,[{kind:'http',status:404,versionHeader:'missing'}]);
+  const owner=fixture([missing(),{ready:true}]);let checks=0;
+  await assert.rejects(observeNativeControl({...owner.options,allowStartupNotFound:true,
+    assertOwnership:async()=>{if(++checks===2)throw Error('ownership changed');}}),/ownership changed/);
+  assert.equal(owner.reads,1);
+  const persistent=fixture([missing()]);
+  await assert.rejects(observeNativeControl({...persistent.options,allowStartupNotFound:true,timeoutMs:90_000,pollMs:20_000}),NativeControlHttpError);
+  assert.equal(persistent.clock,60_000);assert.equal(persistent.reads,4);assert.equal(persistent.owners,4);
+  const shorter=fixture([missing()]);
+  await assert.rejects(observeNativeControl({...shorter.options,allowStartupNotFound:true}),/deadline/);
+  assert.equal(shorter.clock,10);
+});
+
+test('startup allowance never weakens method, version, HTTP or snapshot validation',async()=>{
+  const failures=[
+    new NativeControlHttpError('POST',404,version,null),
+    ...[version,previous,'invalid','', '33333333-3333-3333-3333-333333333333'].map(actual=>new NativeControlHttpError('GET',404,version,actual)),
+    new NativeControlHttpError('GET',404,previous,null),
+    ...[401,403,429,500,502,503].map(status=>new NativeControlHttpError('GET',status,version,null)),
+    new SyntaxError('invalid successful JSON'),
+  ];
+  for(const error of failures){
+    const f=fixture([error,{ready:true}]);
+    await assert.rejects(observeNativeControl({...f.options,allowStartupNotFound:true}),e=>e===error);
+    assert.equal(f.reads,1);assert.equal(f.clock,0);
+  }
+  const invalid=fixture([new NativeControlHttpError('GET',404,version,null),{ready:true}]);
+  await assert.rejects(observeNativeControl({...invalid.options,allowStartupNotFound:true,validate:()=>{throw Error('runtime mismatch');}}),/runtime mismatch/);
+});
+
+test('control response diagnostics retain only classified headers and a validated Ray ID',async()=>{
+  for(const valid of [true,false]){
+    const control=createNativeControl({env:{CLAWROUTER_NATIVE_ADMIN_TOKEN:'synthetic'},fetchImpl:async()=>new Response('private-body',{
+      status:404,headers:{server:valid?'cloudflare':'private-server','content-type':valid?'text/html; private-param':'private-content',
+        'cf-ray':valid?'a5069ea4dae7da3a-LAX':'private-ray','x-private-header':'private-value',
+        ...(valid?{}:{'x-clawrouter-version-id':'private-version'})}})});
+    await assert.rejects(control.snapshot(version),error=>{
+      assert.equal(error.versionHeader,valid?'missing':'invalid');
+      assert.deepEqual(error.response,{server:valid?'cloudflare':'other',contentType:valid?'html':'other',ray:valid?'a5069ea4dae7da3a-LAX':null});
+      assert(!JSON.stringify(error).includes('private'));assert(!error.stack.includes('private'));return true;
+    });
+  }
+});
+
 test('loopback HTTP proves owned previous-version GET500 convergence and terminal boundaries',async t=>{
   const unknown='33333333-3333-3333-3333-333333333333';
   const state={schema:2,accepting:false,phase:'closed',slots:Array.from({length:8},()=>({generation:2,phase:'idle',fingerprint:'a'.repeat(64),ids:[]})),pool:{grants:[],members:Array(8).fill(null),issued:0,seen:{}}};
@@ -101,6 +152,11 @@ test('loopback HTTP proves owned previous-version GET500 convergence and termina
   const origin='http://127.0.0.1:'+server.address().port;
   try{
     const cases=[
+      {name:'isolated startup GET404 converges through previous version to selected readiness',responses:[response(404,null),response(200,previous),response(200,version)],startup:true,reads:3,pending:2},
+      {name:'ordinary observation keeps unstamped GET404 terminal',responses:[response(404,null)],error:NativeControlHttpError,reads:1},
+      {name:'startup cannot accept invalid version as missing',responses:[response(404,'invalid')],startup:true,error:NativeControlHttpError,reads:1},
+      {name:'startup ownership loss stops before another GET',responses:[response(404,null),response(200,version)],startup:true,drift:true,error:/ownership changed/,reads:1},
+      {name:'persistent startup GET404 cannot extend phase deadline',responses:[response(404,null)],startup:true,error:/deadline/,reads:3,pending:3},
       {name:'known old and selected HTTP500 require successful selected readiness',responses:[response(500,previous),response(200,previous),response(500,version),response(200,version)],reads:4,pending:3,timeoutMs:8},
       {name:'unknown version stays terminal',responses:[response(500,unknown)],error:NativeControlHttpError,reads:1},
       {name:'missing version cannot be allowed by a null previous entry',responses:[response(500,null)],previousVersions:[previous,null],error:NativeControlHttpError,reads:1},
@@ -115,7 +171,7 @@ test('loopback HTTP proves owned previous-version GET500 convergence and termina
     for(const row of cases)await t.test(row.name,async()=>{
       active={responses:row.responses,requests:[]};let clock=0,owners=0,validated=0;const pending=[];
       const control=createNativeControl({env:{CLAWROUTER_NATIVE_ADMIN_TOKEN:'synthetic'},fetchImpl:(url,options)=>fetch(origin+new URL(url).pathname,options)});
-      const observing=observeNativeControl({control,version,previousVersions:row.previousVersions??[previous],
+      const observing=observeNativeControl({control,version,previousVersions:row.previousVersions??[previous],allowStartupNotFound:row.startup??false,
         assertOwnership:async()=>{if(++owners===2&&row.drift)throw Error('ownership changed');},
         validate:()=>{validated++;if(row.invalidState)throw Error('runtime mismatch');},isReady:nativeDrained,
         now:()=>clock,wait:async ms=>{clock+=ms;},timeoutMs:row.timeoutMs??6,pollMs:2,onPending:x=>pending.push(x)});

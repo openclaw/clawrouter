@@ -47,15 +47,19 @@ attribution rows. Pending work schedules the next alarm 500 ms later: nominally
 attribution also needs the full history. Scheduling and storage contention can
 extend these estimates. Completion waits for attribution too. Snapshots keep
 the existing exact scan path until completion and do not perform rollup batches
-themselves. Alarms log one content-free JSON record with retained row count,
-`sql.databaseSize` in bytes, and migration watermarks/completion.
+themselves. Alarms log a content-free JSON record with `sql.databaseSize` in
+bytes and migration watermarks/completion. Idle alarms report `hasEvents`
+without counting the retained history.
 
 The rolling cutoff equals the 30-day retention cutoff. Snapshot cleanup and
 window calculation share one timestamp. The daily cutoff is the next UTC
 midnight after that rolling boundary, so filtering whole daily rollups is exact;
 no partially included retained day needs an event aggregate query. Completed
 snapshots aggregate only rollups; their bounded recent-event query retains the
-existing owner/time indexes.
+existing owner/time indexes. Global summary, provider, and daily totals share
+one policy-rollup pass; personal totals seek by owner, and principal alias
+discovery seeks distinct keys before applying the authority's normalizer.
+Report grouping joins each complete time block to an indexed range of cells.
 
 Reproduce with `node scripts/benchmark-usage-snapshots.mjs` (default one million
 retained events, 1,514 bytes/event, 100 recurring credential owners and 28,875
@@ -68,8 +72,8 @@ rollup rows). Five samples on Node 26.12.1, macOS/arm64, external-volume SQLite:
 | Ingest, per insert | 1.2931 ms | 1.5788 ms | +0.2858 ms / +22.1% |
 
 Snapshot wall medians were 2,369.42 → 14.36 ms personal and 3,608.47 → 18.97 ms
-admin. The 500 full alarm calls (including cleanup, retained-row count, and
-scheduling) took 27.33 ms median / 38.63 ms maximum CPU. A separate 6,001-row
+admin. In that benchmark, the 500 full alarm calls (including cleanup, the old
+retained-row count, and scheduling) took 27.33 ms median / 38.63 ms maximum CPU. A separate 6,001-row
 pre-attribution fixture completed in 25 alarms, at 33.32 ms median / 71.29 ms
 maximum CPU with the 250-row attribution cap. At those median costs plus the
 500 ms delay, three million rows take about 13.2 minutes when already attributed,

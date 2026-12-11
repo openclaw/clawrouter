@@ -9,7 +9,8 @@ import { createRequire } from 'node:module';
 import { assertDeploymentAction } from './deploy-authorization.mjs';
 import { qualificationIdentity, createIsolatedResources, observeResource, saveReceipt } from './deploy-release-resources.mjs';
 import { createApi } from './deploy-train-api.mjs';
-import { createNativeControl, observeNativeControl, nativeWarm } from './deploy-native-cutover.mjs';
+import { createNativeControl, observeNativeControl, nativeWarm, nativeRepairSlot } from './deploy-native-cutover.mjs';
+import { isolatedNativeTarget } from './deploy-native-target.mjs';
 import { nativeReceipt } from './deploy-train-runtime.mjs';
 import { stableVersion } from './deploy-train-policy.mjs';
 import { uploadMessage } from './deploy-train-secrets.mjs';
@@ -20,6 +21,27 @@ import { until, publicSetupDiagnostic } from './native-rehearsal-client.mjs';
 import { qualifyNativeCutover, verifyIsolatedOwners } from './qualify-native-cutover.mjs';
 import { command } from './deploy-command.mjs';
 const hash = x => createHash('sha256').update(x).digest('hex');
+const retiredHistory=s=>hash(JSON.stringify({ids:s.ids,seen:s.seen}));
+
+export async function seedBlockedBaseline({target,version,runtimeSha,control,assertOwnership,admin,fetchImpl=fetch,observe=until}){
+  isolatedNativeTarget(target);
+  const call=async op=>{
+    await assertOwnership();
+    const r=await fetchImpl(target.origin+'/__native_rehearsal/'+op,{method:'POST',headers:{authorization:'Bearer '+admin,'content-type':'application/json'},body:'{}',redirect:'error',signal:AbortSignal.timeout(20000)});
+    if(!r.ok||r.headers.get('x-clawrouter-version-id')!==version){await r.body?.cancel();throw Error('Isolated blocked fixture response is not selected blue');}
+    const value=await r.json();await assertOwnership();return value;
+  };
+  await observe(async()=>{await assertOwnership();const s=await control.snapshot(version);return nativeWarm(s,runtimeSha)&&!s.pool.grants.some(g=>g.slot===0);},60000);
+  // Issue once. An uncertain acknowledgment is reconciled through the durable
+  // fixture observation, which never repeats the native retirement.
+  try{await call('block-slot');}catch{/* Observation decides; never POST setup again. */}
+  const observed=await observe(async()=>{const x=await call('block-slot-state');return x.blocked&&x;},60000);
+  assert.equal(observed.injectedOldState,true);assert.equal(observed.nativeDestroyAcknowledged,true);
+  const before=await control.snapshot(version),repair=nativeRepairSlot(before,runtimeSha);await assertOwnership();
+  assert.deepEqual(repair,{slot:0,generation:observed.generation});
+  const ids=before.slots[0].ids,seen=Object.fromEntries(ids.map(id=>[id,before.pool.seen[id]]));
+  return {...repair,historySha256:retiredHistory({ids,seen}),historyCount:ids.length,injectedOldState:true,nativeDestroyAcknowledged:true};
+}
 
 // Project a rendered production configuration, replacing EVERY persistent owner
 // and public/admin origin. Never copy provider/Access credentials into the canary.
@@ -69,7 +91,7 @@ export async function qualifyRelease({ state, stage = 'release', env = process.e
   const receipt = {schema:2,source:state.sha,controlSha256:nativeControlDigest(),kind:state.cutover.kind??'payload',
     blueRuntimeSha:state.cutover.blueRuntimeSha,greenRuntimeSha:state.native.runtimeSha,nativeSource:state.cutover.nativeSource,productionBlue:state.blue,
     releaseSha256:state.releaseManifestSha256,recoverySha256:state.recoveryReleaseManifestSha256,worker:identity.worker,qualified:false,startedAt:Date.now(),cases:{},
-    planned:{syntheticRequests:9,maximumProviderAttempts:8,maximumNativeStarts:40,maximumFixtureRequests:64,realProviderInference:0,automaticRetries:0},operations};
+    planned:{syntheticRequests:9,maximumProviderAttempts:8,maximumNativeStarts:40,maximumFixtureRequests:64,blockedStateInjections:1,realProviderInference:0,automaticRetries:0},operations};
   let writes=Promise.resolve();
   const save = () => {const snapshot=structuredClone(receipt);writes=writes.then(()=>saveReceipt(publicPath,snapshot));return writes;};
   const record = async value => {operations.push({...value,at:Date.now()});await save();};
@@ -124,7 +146,9 @@ export async function qualifyRelease({ state, stage = 'release', env = process.e
       receipt.origin=target.origin;
       await runClientCommand('setup');
       const deployment=await api.deploy([{version_id:versions.blue.id,percentage:100}],'clawrouter-qualification-start:'+run,disabled.deployment.id,{immediate:true});
-      await observeNativeControl({control:controller,version:versions.blue.id,previousVersions:[disabled.version.id],assertOwnership:async()=>assert.equal((await api.latest()).id,deployment.id),isReady:s=>nativeWarm(s,state.cutover.blueRuntimeSha)});
+      await observeNativeControl({control:controller,version:versions.blue.id,previousVersions:[disabled.version.id],allowStartupNotFound:true,
+        assertOwnership:async()=>assert.equal((await api.latest()).id,deployment.id),isReady:s=>nativeWarm(s,state.cutover.blueRuntimeSha),
+        onPending:observation=>console.log('Isolated startup pending: '+JSON.stringify(observation))});
       await runClientCommand('seed',[versions.blue.id]);
       receipt.client={initialized:true};
       // No Cloudflare/account credentials enter the saved Codex subprocess.
@@ -132,8 +156,9 @@ export async function qualifyRelease({ state, stage = 'release', env = process.e
       return {oldControlSource:state.deployedSha,syntheticOnly:true};
     });
     const ids=receipt.ids;
+    receipt.cases.blockedUpgrade={outcome:'running',startedAt:Date.now()};await save();
     const overlapOutcome=outcome('continuity',async()=>{
-      await preparation.runClientCommand('overlap',['forward',ids.blue,ids.green]);
+      await preparation.runClientCommand('overlap',['forward',ids.blue,ids.green,ids.recovery]);
       const evidence=JSON.parse(await readFile(join(clientDirectory,'evidence.json'),'utf8'));
       const step=evidence.steps.find(x=>x.kind==='overlap'&&x.direction==='forward');
       assert.ok(step?.resumedAppServer&&step.followup?.answerSha256);
@@ -142,8 +167,18 @@ export async function qualifyRelease({ state, stage = 'release', env = process.e
     // Handle rejection immediately while the rendezvous/engine is still running.
     overlap=overlapOutcome.then(value=>({value}),error=>({error}));
     await until(async()=>{const x=await preparation.runClientCommand('inspect');return x.snapshot.cases.some(c=>c.mode==='hold'&&c.outcome==='active');});
+    // Start the saved client's turn against healthy blue, then block a different
+    // unowned slot. Its dispatched owner must survive the repair's drain.
+    const fixtureOwner=await api.latest();assert.equal(stableVersion(fixtureOwner),ids.blue);
+    const blocked=await seedBlockedBaseline({target,version:ids.blue,runtimeSha:state.cutover.blueRuntimeSha,control:controller,admin:isolatedEnv.CLAWROUTER_NATIVE_ADMIN_TOKEN,
+      assertOwnership:async()=>assert.equal((await api.latest()).id,fixtureOwner.id)});
+    receipt.cases.blockedUpgrade={...receipt.cases.blockedUpgrade,fixture:blocked};await save();
     const controllerReceipt=await exercise({api,control:controller,target,sha:state.sha,ids,mode:'fail-smoke',kind:state.cutover.kind,save:value=>{receipt.controller=value;},smoke:async version=>{
       if(version===ids.green){
+        const s=await controller.snapshot(version),retired=s.retired?.find(x=>x.slot===blocked.slot);
+        assert.equal(retired?.generation,blocked.generation);assert.equal(retiredHistory(retired),blocked.historySha256);
+        assert.ok(nativeWarm(s,state.native.runtimeSha,{requireArtifactControl:true}));
+        receipt.cases.blockedUpgrade={...receipt.cases.blockedUpgrade,outcome:'passed',finishedAt:Date.now(),historyPreserved:true,eightSlotsAttested:true};
         receipt.cases.deployment={outcome:'passed',version,at:Date.now()};await save();
         const result=await overlap;failure??=result.error;
         try{await outcome('payload',async()=>{
@@ -176,7 +211,10 @@ export async function qualifyRelease({ state, stage = 'release', env = process.e
     assert.equal(final.snapshot.accounting.policySpentMicros,expected);
     assert.equal(final.snapshot.accounting.providerSpentMicros,expected);
     receipt.actual={providerAttempts:final.snapshot.requests,nativeStarts:final.snapshot.starts.length,spentMicros:expected,replays:0};
-  } catch(error) {failure=error;}
+  } catch(error) {
+    failure=error;
+    if(receipt.cases.blockedUpgrade?.outcome==='running')receipt.cases.blockedUpgrade={...receipt.cases.blockedUpgrade,outcome:'failed',finishedAt:Date.now()};
+  }
   finally {
     clients.abort();await Promise.allSettled([...children]);
     // Preserve content-free evidence even after a client failure. Never upload
@@ -194,7 +232,7 @@ export async function qualifyRelease({ state, stage = 'release', env = process.e
       const result=await resources.cleanup();if(!result.complete)throw new Error('Isolated resource cleanup incomplete');return result;
     });}catch(error){failure??=error;}
     await rm(root,{recursive:true,force:true});
-    receipt.finishedAt=Date.now();receipt.qualified=!failure&&['deployment','continuity','payload','accounting','recovery','cleanup'].every(k=>receipt.cases[k]?.outcome==='passed');await save();
+    receipt.finishedAt=Date.now();receipt.qualified=!failure&&['blockedUpgrade','deployment','continuity','payload','accounting','recovery','cleanup'].every(k=>receipt.cases[k]?.outcome==='passed');await save();
   }
   if(failure)throw failure;
   return receipt;

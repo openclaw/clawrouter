@@ -261,8 +261,9 @@ A UsageLedger `/snapshot` CPU-limit reset can also fail queued `/ingest` calls
 before they execute; zero-CPU ingest failures can therefore exhaust retries.
 Check the shard's snapshot failures as well as the failed ingest. Exact snapshot
 rollups remove those aggregate scans only after the shard's historical migration
-completes. The `usage_rollup_maintenance` alarm log reports retained row count,
-database bytes, and migration watermarks without principal IDs or event content.
+completes. The `usage_rollup_maintenance` alarm log reports database bytes and
+migration watermarks without principal IDs or event content. Idle alarms report
+whether retained events exist (`hasEvents`), not the count.
 
 Provider API keys are Cloudflare Worker secrets, not GitHub repository files:
 
@@ -398,6 +399,42 @@ by the previous version points at a client, not the release. The token needs
 Account Analytics Read; without `CLOUDFLARE_API_TOKEN` the command uses the
 local `wrangler auth token`. `--json` prints the summary for scripts.
 
+### Responses WebSocket failures
+
+Invocation success and outer HTTP status do not describe every operation on a
+WebSocket. Failed active operations emit one `responses_websocket_failure`
+warning at their first termination decision. Completed/incomplete operations and
+ordinary client disconnects emit no failure warning. Existing usage receipts and
+accounting remain authoritative; this diagnostic does not retry or replay work.
+
+Filter Worker logs by that event, or inspect existing traffic with
+`pnpm exec wrangler tail clawrouter-edge --search responses_websocket_failure --format json`.
+Stop the tail when the bounded observation finishes. Correlate the generated
+`request_id` with usage receipts; `connection_id` groups operations on one socket.
+
+| Field | Meaning |
+| --- | --- |
+| `outcome` | Owned termination: upstream terminal `failed`/`error`, disconnect, protocol rejection, router failure/limit or timeout |
+| `protocol_reason` | Fixed rejection subreason: frame type/size, JSON/frame shape, control acknowledgment or response identity/ownership |
+| `upstream_signal` | Observed upstream `close`, transport `error` or `error_frame`; null when none was observed at that decision |
+| `upstream_close_code` | Numeric upstream close-event code, when available; never a close-reason string |
+| `error_code`, `error_status` | Allowlisted code and bounded numeric status; absent values are null, unrecognized codes are `other` |
+| `sent`, `execution_started` | Whether the operation was sent and whether upstream execution-start evidence was observed |
+
+An upstream error after an interrupt still conservatively owns an
+`upstream_disconnect` outcome; `upstream_signal: error_frame` distinguishes it
+from transport closure without changing settlement. Local dispatch errors can
+also have `outcome: error`; an error outcome or usage 502 alone does not prove
+provider fault. Unknown close codes and absent start evidence do not authorize
+replaying uncertain work. This observes termination decisions, not later
+accounting failures after a successful terminal.
+
+Only fixed fields and generated correlation IDs enter the warning. Request or
+response content, arbitrary error codes/messages, headers, credentials and close
+reasons are excluded. There are no per-token events or additional upstream or
+foreground backend calls. Serialization and existing Cloudflare log ingestion
+occur on failures, so diagnostic volume follows failed-operation volume.
+
 ## Smoke
 
 The deployed smoke checks health, root-to-dashboard redirect behavior, that the
@@ -413,6 +450,14 @@ export CLAWROUTER_SMOKE_KEY=clawrouter-live-svc_docs-...
 export CLAWROUTER_SMOKE_LIVE_PROVIDERS=openai
 pnpm cf:smoke
 ```
+
+With `CLAWROUTER_SMOKE_VERSION_ID`, every Worker response must prove the selected
+version (existing Cloudflare Access challenges remain exempt). GET/HEAD responses
+proving a different valid version are discarded and retried for at most 30 seconds
+per request; missing or malformed proof fails immediately. Before its first POST,
+the smoke requires five consecutive honored health reads one second apart within
+30 seconds, resetting on any fallback. POSTs are never replayed. The train retains
+its five-minute overall smoke limit, including these waits.
 
 Each provider POST has a unique request ID. After recording its health result,
 the smoke uses the same key to poll `GET /v1/usage` for that request's successful
