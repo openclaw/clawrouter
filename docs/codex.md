@@ -429,13 +429,17 @@ requests and known environment/API-key continuations remain supported. See
 [Responses continuation limits](api-reference.md#responses-continuation-contract).
 
 `priority` requests Fast routing. In Codex 0.153.0 and 0.155.0, `default` disables
-the Fast override but is omitted from the wire; upstream project defaults can
-still apply. Direct API clients can send `service_tier: "default"` explicitly.
+the Fast override but is omitted from the Codex wire. ClawRouter pins omitted
+or `auto` to `default` on its OpenAI API inference transport. For
+[GPT-6.3 Astra](openai-subscriptions.md#gpt-63-astra) the same pin applies on
+subscription Responses, and the catalog and dispatch allow only Standard.
+The `team_server` policy never offers or admits Fast/priority or Ultrafast on any model.
+Direct API clients can send `service_tier: "default"` explicitly.
 The upstream may serve a different tier; usage records contain both requested
 and served values. Admission reserves a conservative priced envelope, and complete
 terminal usage settles at the actual served tier. Missing tier or cache counters
-retain the estimate. With both budgets disabled, undeclared request tiers can
-forward; unknown final prices are marked unavailable rather than reported as free.
+retain the estimate. With both budgets disabled, otherwise permitted but unpriced request
+tiers can forward; unknown final prices are marked unavailable rather than reported as free.
 The monthly allowance is ClawRouter list-price accounting,
 not a guarantee about the provider invoice. See [spend control](agent-spend-control.md).
 

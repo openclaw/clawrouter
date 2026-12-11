@@ -15,6 +15,8 @@ test("key choices inherit available tiers with independent fast and ultrafast op
   assert.deepEqual(keyTierChoices(undefined, true, false), ["default", "flex", "priority"]);
   assert.deepEqual(keyTierChoices(undefined, false, false), ["default", "flex"]);
   const policy = { serviceTiers: { allowed: ["default", "flex", "priority"], models: { "openai/gpt-6.1-sol": ["default", "priority", "ultrafast"] } } };
+  assert.deepEqual(keyTierChoices({ ...policy, policyId: "team_server" }, true, true), ["default", "flex"]);
+  assert.deepEqual(keyTierChoices({ ...policy, policyId: "team_server", models: ["openai/gpt-6.1-sol"] }, true, true), ["default"]);
   assert.deepEqual(keyTierChoices(policy, false, true), ["default", "flex", "ultrafast"]);
   assert.deepEqual(keyTierChoices({ ...policy, models: [] }, true, true), []);
 });
