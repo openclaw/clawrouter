@@ -6,6 +6,8 @@ import { projectUsageEvent, ensureUsageReportSchema, queryUsageReport, queryUsag
 
 const now = Date.parse('2026-11-10T12:00:00Z');
 test('captured old partial round rebuilds its passed prefix before claiming complete',async t=>{
+ // Ingestion must apply retention at the same instant as the captured fixture.
+ t.mock.method(Date, 'now', () => now);
  const f=usageReportFixture(now);t.after(()=>f.db.close());
  for(const [offset,amount] of [undefined,0,null,4,5].entries()){
   const event=f.event(offset+1,{policy_id:'policy',actual_cost_micros:amount,cost_basis:'unpriced_usage',metadata:''});
@@ -36,6 +38,8 @@ test('captured old partial round rebuilds its passed prefix before claiming comp
  const finished=snapshot(),again=f.migrate({apply:true,batchSize:2});assert.equal(again.previouslyComplete,true);assert.equal(again.examined,0);assert.equal(again.complete,true);assert.equal(snapshot(),finished);
 });
 test('old-format paired tail outside the pinned round cannot be acknowledged complete',async t=>{
+ // Ingestion must apply retention at the same instant as the captured fixture.
+ t.mock.method(Date, 'now', () => now);
  const f=usageReportFixture(now);t.after(()=>f.db.close());for(let i=1;i<=5;i++)f.insert(f.event(i));
  assert.equal(f.migrate({apply:true,batchSize:2}).lastRowid,2);
  const response=await f.ingest(f.open(),f.event(6));assert.equal(response.status,200);
