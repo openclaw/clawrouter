@@ -173,6 +173,18 @@ test("public same-key HTTP catalog carries authoritative input and context witho
   assert.ok(f.calls.every(path => path === "/admission/resolve"), "discovery performs no authority mutations");
 });
 
+test("Astra 6.3 discovery exposes only standard even for a key permitted every tier", async t => {
+  const provider = await catalog(await fixture(t));
+  const model = provider.models.find(model => model.id === "openai/gpt-6.3-astra");
+  assert.deepEqual(model.pricing.serviceTiers.map(card => card.id), ["default"]);
+  for (const endpoint of ["responses", "chat_completions"]) {
+    assert.deepEqual(model.nativeCapabilities.endpoints[endpoint].supportedServiceTiers, ["default"]);
+    const offers = provider.offers.filter(offer => offer.modelId === model.id && offer.endpoint === endpoint);
+    assert.ok(offers.length);
+    for (const offer of offers) assert.deepEqual(offer.permittedServiceTiers, ["default"]);
+  }
+});
+
 test("catalog tier permission is offer/key scoped, preserves model support, and never survives revoked auth", async t => {
   const f = await fixture(t);
   for (const key of ["full", "limited", "full"]) {

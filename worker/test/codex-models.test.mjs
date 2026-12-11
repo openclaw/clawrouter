@@ -77,6 +77,19 @@ test("Codex metadata uses inference environment auth, fixed destination and exac
   assert.ok(!JSON.stringify(body).includes("synthetic-upstream"));
 });
 
+test("Astra 6.3 Codex metadata strips upstream premium tiers, speeds and preferred tier", async t => {
+  const f = await fixture(t);
+  f.policy.serviceTiers = { allowed: ["default", "priority", "ultrafast"] };
+  f.state.body = { models: [{ ...descriptor, slug: "gpt-6.3-astra", service_tiers: [{ id: "default" }, { id: "priority" }, { id: "ultrafast" }],
+    additional_speed_tiers: ["fast", "ultrafast"], default_service_tier: "priority" }] };
+  const response = await f.get();
+  assert.equal(response.status, 200, await response.clone().text());
+  const [model] = (await response.json()).models;
+  assert.deepEqual(model.service_tiers, [{ id: "default" }]);
+  assert.deepEqual(model.additional_speed_tiers, []);
+  assert.equal(model.default_service_tier, null);
+});
+
 test("unauthorized callers, invalid versions and unsupported query parameters never fetch metadata", async t => {
   const f = await fixture(t);
   const unauthorized = await f.get("client_version=0.169.0", { authorization: "Bearer invalid" });

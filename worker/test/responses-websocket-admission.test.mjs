@@ -75,6 +75,18 @@ async function websocketFixture(t, { cache = "off", budgets = 4, budgetMode = "r
   return Object.assign(f, { client, create, frames, messages, provider, drain });
 }
 
+test("Astra 6.3 WebSocket creates pin standard and never send premium frames on a permissive key", async t => {
+  const f = await websocketFixture(t, { budgets: 0 });
+  await f.authority("/policies/put", { policyId: "fixture", policy: { ...f.policy, serviceTiers: { allowed: ["default", "priority", "ultrafast"] } } });
+  const model = "openai/gpt-6.3-astra";
+  for (const tier of [undefined, "auto", "fast", "priority", "ultrafast"]) {
+    const reply = await f.create({ model, ...(tier === undefined ? {} : { service_tier: tier }) });
+    if (tier == null || tier === "auto") assert.equal(reply.type, "response.completed");
+    else assert.equal(reply.error?.code, "service_tier_not_allowed", tier);
+  }
+  assert.deepEqual(f.frames.map(frame => frame.service_tier), ["default", "default"]);
+});
+
 test("created reaches the client while its binding write is held", async t => {
   const f = await websocketFixture(t, { cache: "warm", budgetMode: "soft", budgets: 0 });
   const gate = Promise.withResolvers(), writing = Promise.withResolvers(), created = Promise.withResolvers();

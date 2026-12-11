@@ -1,4 +1,4 @@
-import { allowedServiceTiers, normalizeServiceTier, type PolicyServiceTiers } from "../shared/service-tiers.ts";
+import { allowedServiceTiers, normalizeServiceTier, standardOnlyModel, type PolicyServiceTiers } from "../shared/service-tiers.ts";
 import type { AuthorizedIdentity, CompiledGrantTransport } from "./types";
 import type { ProxySelection } from "./proxy-selection";
 import { googleRequestServiceTier } from "./google-protocol.ts";
@@ -38,10 +38,11 @@ export function assertServiceTier(auth: Pick<AuthorizedIdentity, "policy" | "ser
   const model = selection.model?.id ?? (typeof body.model === "string" ? body.model : "unknown");
   const allowed = allowedServiceTiers(auth.policy, model, auth.serviceTiers);
   if (tier === null || !allowed.includes(tier)) throw new HttpError(400, "service_tier_not_allowed", withLimitHint(`Service tier ${tier ?? "invalid"} is not allowed for ${model} on this key; allowed tiers: ${allowed.join(", ") || "none"}.`, auth.policy));
-  // Only a resolved API transport can pin the project default; subscription
-  // transports and the preliminary allowlist check retain the caller's tier.
+  // Standard-only models must not inherit premium defaults on any inference
+  // transport. Other subscription models retain their original wire contract.
   const supportsTier = ["openai.responses", "openai.responses_compact", "openai.chat_completions"].includes(selection.endpoint.request_format);
-  if (supportsTier && selection.provider.id === "openai" && transport === null && normalized === "default" && (raw == null || typeof raw === "string" && raw.toLowerCase() === "auto")) {
+  if (supportsTier && selection.provider.id === "openai" && transport !== undefined && normalized === "default"
+    && (standardOnlyModel(model) ? raw !== "default" : transport === null && (raw == null || typeof raw === "string" && raw.toLowerCase() === "auto"))) {
     selection.body = { ...body, service_tier: "default" };
   }
 }
