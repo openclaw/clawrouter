@@ -6,6 +6,15 @@ deployment, including custom-domain Cloudflare Workers, the hosted service, and
 Docker self-hosting. A ChatGPT/Codex subscription is not an OpenAI Platform API
 key or a promise of general-purpose gateway access.
 
+## GPT-6.3 Astra
+
+Use `openai/gpt-6.3-astra` for API-key Chat Completions or Responses, or for
+Responses with an existing entitled subscription grant. The router advertises
+text/image input and tool calling through Responses. Standard and Fast
+(`priority`) are priced; Astra 6.3 does not support Ultrafast. Context limits
+and the long-context and cache-write ceilings match GPT-6.2 Astra below.
+See the [GPT-6.3 Astra model card](https://developers.openai.com/api/docs/models/gpt-6.3-astra).
+
 ## GPT-6.2 Astra and Sol
 
 The bundled catalog declares **openai/gpt-6.2-astra** and
