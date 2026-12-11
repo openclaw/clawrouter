@@ -721,8 +721,9 @@ Policies additionally accept `dailyBudgetMicros`, `serviceTiers: {allowed, model
 and `limitHint`. Daily limits use UTC days and the policy's existing budget
 scope. `limitHint` is trimmed plain text, at most 300 characters, with no control
 characters. Tier lists use canonical lowercase IDs, at most eight per list and
-32 catalog-model overrides. Ultrafast is restricted to the `team_server` policy's
-`openai/gpt-6.1-sol` override.
+32 catalog-model overrides. Only `openclaw_stable` may grant Ultrafast, and only
+on `openai/gpt-6.1-sol`. `team_server` cannot grant Fast/priority or Ultrafast
+on any model; dispatch enforces this for legacy policies and credentials too.
 
 Credential create/PUT accepts `expiresAt` and `serviceTiers`. Admin PUT preserves
 an existing expiry and tier restriction when omitted; omission of `secretSha256`

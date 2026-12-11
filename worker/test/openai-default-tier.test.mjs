@@ -38,6 +38,49 @@ for (const route of ["/v1/responses", "/v1/chat/completions", "/v1/native/openai
   });
 }
 
+const astra63 = "openai/gpt-6.3-astra";
+for (const pooled of [false, true]) test(`Astra 6.3 pins standard on ${pooled ? "subscription Responses" : "API Responses and Chat"}`, async t => {
+  const f = await fixture(t, pooled);
+  for (const path of pooled ? ["/v1/responses"] : ["/v1/responses", "/v1/chat/completions"]) {
+    for (const tier of [undefined, "auto", "default"]) {
+      const response = await f.request({ model: astra63, ...(tier === undefined ? {} : { service_tier: tier }) }, {}, path);
+      assert.equal(response.status, 200, await response.clone().text());
+      await f.consume(response);
+      assert.equal(f.sent.at(-1).body.service_tier, "default", tier ?? "omitted");
+      assert.equal(new URL(f.sent.at(-1).url).host, pooled ? "chatgpt.com" : "api.openai.com");
+    }
+  }
+  const sent = f.sent.length;
+  for (const service_tier of ["fast", "priority", "ultrafast"]) {
+    const response = await f.request({ model: astra63, service_tier });
+    assert.equal((await response.json()).error?.code, "service_tier_not_allowed");
+  }
+  assert.equal(f.sent.length, sent);
+});
+
+test("Astra 6.3 standard-only ceiling does not grant missing policy or credential permission", () => {
+  const selection = { provider: providerById("openai"), endpoint: { request_format: "openai.responses" }, model: { id: astra63 }, body: {} };
+  for (const auth of [{ policy: { serviceTiers: { allowed: ["priority"] } } }, { policy: {}, serviceTiers: ["priority"] }]) {
+    assert.throws(() => assertServiceTier(auth, selection, null), error => error.code === "service_tier_not_allowed");
+  }
+});
+
+for (const budget of [null, 100_000]) test(`Astra 6.3 rejects nonstandard HTTP tiers even with permissive key and budget ${budget}`, async t => {
+  const f = await fixture(t, false, { limit: budget });
+  const all = ["default", "flex", "priority", "ultrafast"];
+  await f.authority("/policies/put", { policyId: "fixture", policy: { ...f.policy, serviceTiers: { allowed: all, models: { [astra63]: all } } } });
+  for (const [path, model] of [["/v1/chat/completions", astra63], ["/v1/native/openai/v1/responses", "gpt-6.3-astra"], ["/v1/proxy/openai/responses", astra63]]) {
+    for (const tier of ["fast", "priority", "ultrafast", "flex"]) {
+      const body = { model, input: "fixture", service_tier: tier };
+      const response = await f.request(path.includes("/proxy/") ? { body } : body, {}, path);
+      assert.equal(response.status, 400, path + ": " + tier);
+      assert.equal((await response.json()).error.code, "service_tier_not_allowed");
+    }
+  }
+  await f.drain();
+  assert.equal(f.sent.length, 0);
+});
+
 test("tier admission pins only resolved OpenAI API transports and copies only changed bodies", t => {
   const model = realModel(), auth = { policy: {} };
   for (const provider of ["openai", "openrouter"]) for (const format of ["openai.responses", "openai.chat_completions", "openai.decisions", "openai.audio_speech", "openai.embeddings", "google.generate_content"]) {

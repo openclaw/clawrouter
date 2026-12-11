@@ -8,7 +8,7 @@ import { fusionAdviserModels } from "../shared/fusion-strategy.ts";
 import { nativeModelEligible, nativeModelEligibilityRevision } from "../shared/native-model-eligibility.ts";
 import { assertSingleOpenAiAccount } from "./openai-public-account.ts";
 import { assertSearchTariff, isStandaloneSearch } from "./standalone-search.ts";
-import { allowedServiceTiers } from "../shared/service-tiers.ts";
+import { allowedServiceTiers, effectiveTierConfig, teamServerPolicyId } from "../shared/service-tiers.ts";
 import { policyAllowsModel } from "./policy-models.ts";
 import { catalogProviderOfferReferences } from "./provider-offers.ts";
 import type { CatalogOffer, ClientCatalog, ClientCatalogModel, ClientCatalogProvider, EntitlementsResponse, FusionConfig, SessionResponse } from "../shared/contracts";
@@ -347,7 +347,7 @@ async function sessionDetails(session: AccessSession, env: Env, entries: AccessP
   const balances: PolicyBalances = new Map();
   const resolved = await sessionEntitlements(session, env, entries, balances);
   const policies = await Promise.all(entries.map(async ({ policyId, policy }) => ({
-    policyId, models: policy.models ?? null, serviceTiers: policy.serviceTiers ?? null, limitHint: policy.limitHint ?? null,
+    policyId, models: policy.models ?? null, serviceTiers: effectiveTierConfig(policyId, policy.serviceTiers), limitHint: policy.limitHint ?? null,
     dailyBudgetMicros: policy.dailyBudgetMicros ?? null, weeklyBudgetMicros: policy.weeklyBudgetMicros ?? null,
     budget: await (balances.get(policyId) ?? budgetStatus(env, policyId, policy, policy.budgetScope === "principal" ? session.email : null)),
   })));
@@ -600,6 +600,7 @@ async function clientInventory(identities: AuthorizedIdentity[], env: Env, polic
     const contextHasModel = (context: typeof effective[number], model: CompiledModel | null) => context.modelIds.has(model?.id ?? null)
       || !!model && context.passthrough && !provider.models.some(candidate => candidate.id === model.id);
     const eligibility = (context: typeof effective[number], model: CompiledModel | null, capability: string, inventory = false) => {
+      if (context.auth.policyId === teamServerPolicyId && context.endpoint.request_format === "cloudflare_ai_gateway.universal") return { status: "exact-blocked" as const, reasonCode: "service_tier_not_allowed" };
       if (!nativeModelEligible(context.endpoint.request_format, model?.upstream)) return { status: "exact-blocked" as const, reasonCode: "model_capability_unsupported" };
       if (model && !modelExecutable(provider, model)) return { status: "exact-blocked" as const, reasonCode: "model_unavailable" };
       if (!contextHasModel(context, model)) return { status: "exact-blocked" as const, reasonCode: "model_not_allowed" };
@@ -640,7 +641,7 @@ async function clientInventory(identities: AuthorizedIdentity[], env: Env, polic
         // request priced. Selected models still use their own admission facts.
         const availability: OperationAffordability = !model && resolved.reasonCode === "pricing_required" && selectableModel ? { status: "request-dependent" } : resolved;
         const supportedTiers = model?.nativeCapabilities?.endpoints[endpoint.id]?.supportedServiceTiers;
-        const permittedServiceTiers = supportedTiers?.filter(tier => availability.status !== "exact-blocked" && allowedServiceTiers(auth.policy, model!.id, auth.serviceTiers).includes(tier));
+        const permittedServiceTiers = supportedTiers?.filter(tier => availability.status !== "exact-blocked" && allowedServiceTiers(auth.policyId, auth.policy, model!.id, auth.serviceTiers).includes(tier));
         const productOffers = availability.status !== "exact-blocked" && provider.offer_definitions?.length
           ? catalogProviderOfferReferences({ provider, endpoint, mode, model, capability }, context.productGrants) : [];
         const common = { ...(productOffers.length ? { productOffers } : {}), ...(endpoint.inputProfile ? { inputProfile: endpoint.inputProfile } : {}), ...(endpoint.requestPricing ? { requestPricing: structuredClone(endpoint.requestPricing) } : {}), endpoint: endpoint.id, modelId: model?.id ?? null, transport: mode, policyId: auth.policyId, policyGeneration: auth.policy.generation, eligible: availability.status !== "exact-blocked", affordability: availability.status, ...(availability.reasonCode ? { reasonCode: availability.reasonCode } : {}), ...(permittedServiceTiers ? { permittedServiceTiers } : {}) };
