@@ -13,6 +13,10 @@ Responses with an existing entitled subscription grant. The router advertises
 text/image input and tool calling through Responses. Standard and Fast
 (`priority`) are priced; Astra 6.3 does not support Ultrafast. Context limits
 and the long-context and cache-write ceilings match GPT-6.2 Astra below.
+[Persistent reasoning](https://developers.openai.com/api/docs/guides/persistent-reasoning)
+and its hosted clock have no qualified cumulative token bound. A hard budget
+using model rates therefore rejects this work before dispatch; ordinary
+fixed-effort reasoning keeps its published pricing.
 See the [GPT-6.3 Astra model card](https://developers.openai.com/api/docs/models/gpt-6.3-astra).
 
 ## GPT-6.2 Astra and Sol
