@@ -433,6 +433,7 @@ the Fast override but is omitted from the Codex wire. ClawRouter pins omitted
 or `auto` to `default` on its OpenAI API inference transport. For
 [GPT-6.3 Astra](openai-subscriptions.md#gpt-63-astra) the same pin applies on
 subscription Responses, and the catalog and dispatch allow only Standard.
+The `team_server` policy never offers or admits Fast/priority or Ultrafast on any model.
 Direct API clients can send `service_tier: "default"` explicitly.
 The upstream may serve a different tier; usage records contain both requested
 and served values. Admission reserves a conservative priced envelope, and complete

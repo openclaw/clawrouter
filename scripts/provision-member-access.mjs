@@ -1,3 +1,4 @@
+import { premiumServiceTier, teamServerPolicyId } from "../shared/service-tiers.ts";
 import { parseArgs } from "node:util";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -40,6 +41,7 @@ export function memberAccessRequests(argv = []) {
   for (const key of ["policy-id", "rule-id"]) if (!/^[a-zA-Z0-9_]{1,128}$/.test(values[key])) throw new Error(`invalid --${key}`);
   const ultrafastPolicies = [...new Set(values["ultrafast-policy"] ?? [])];
   for (const id of ultrafastPolicies) if (!/^[a-zA-Z0-9_]{1,128}$/.test(id)) throw new Error("invalid --ultrafast-policy");
+  if (ultrafastPolicies.includes(teamServerPolicyId) || values["policy-id"] === teamServerPolicyId) throw new Error("team_server only permits nonpremium tiers; provision it separately with --team-server");
   const teams = [...new Set((values["github-team"] ?? []).map(team => team.toLowerCase()))];
   const teamRuleIds = teams.map(team => `github_team_${team.replaceAll(/[-/]/g, "_")}`);
   if (new Set(teamRuleIds).size !== teams.length || teamRuleIds.some(id => id.length > 128)) throw new Error("GitHub teams produce conflicting or oversized rule IDs; provision these rules explicitly");
@@ -52,13 +54,14 @@ export function memberAccessRequests(argv = []) {
   const policy = { ...common, models: [...new Set(values.model ?? ["openai/gpt-6.1-sol"])].sort(), serviceTiers: { allowed }, budgetScope: "principal", weeklyBudgetMicros: micros(values["weekly-usd"], "--weekly-usd"), dailyBudgetMicros: values["daily-usd"] === undefined ? null : micros(values["daily-usd"], "--daily-usd"), monthlyBudgetMicros: values["monthly-usd"] === undefined ? null : micros(values["monthly-usd"], "--monthly-usd"), limitHint: values.hint.trim() || null };
   const put = (path, body) => ({ method: "PUT", path, body });
   const requests = [put(`/v1/admin/policies/${values["policy-id"]}`, policy)];
-  if (values["team-server"]) requests.push(put("/v1/admin/policies/team_server", { ...common, tokenRole: "team_server", models: null, budgetScope: "policy", dailyBudgetMicros: null, weeklyBudgetMicros: null, monthlyBudgetMicros: null, limitHint: null, serviceTiers: { allowed, models: { "openai/gpt-6.1-sol": [...allowed, "ultrafast"] } } }));
+  if (values["team-server"]) requests.push(put("/v1/admin/policies/team_server", { ...common, tokenRole: "team_server", models: null, budgetScope: "policy", dailyBudgetMicros: null, weeklyBudgetMicros: null, monthlyBudgetMicros: null, limitHint: null, serviceTiers: { allowed: allowed.filter(tier => !premiumServiceTier(tier)) } }));
   const assignment = { enabled: true, groups: ["members"], policyIds: [values["policy-id"]], revokeOnLoss: true, priority: 100 };
   if (org) requests.push(put(`/v1/admin/assignment-rules/${values["rule-id"]}`, { ...assignment, kind: "github_org", subject: org.toLowerCase() }));
   for (const team of teams) requests.push(put(`/v1/admin/assignment-rules/github_team_${team.replaceAll(/[-/]/g, "_")}`, { ...assignment, kind: "github_team", subject: team }));
   return { apply: values.apply === true, requests: ultrafastPolicies.length ? [] : requests, ultrafastPolicies };
 }
 export function ultrafastPolicyRequest(policy) {
+  if (policy.policyId === teamServerPolicyId) throw new Error("team_server cannot grant Ultrafast");
   const tiers = policy.serviceTiers ?? { allowed: ["default", "flex", "priority"] };
   return { method: "PUT", path: `/v1/admin/policies/${policy.policyId}`, body: {
     ...policy, ...(policy.providers?.length === 0 ? { allProviders: true } : {}),

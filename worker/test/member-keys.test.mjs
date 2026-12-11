@@ -32,14 +32,12 @@ test("existing all-provider policy patches pass the real admin validator and rem
   assert.deepEqual(memberAccessDiff([ultrafastPolicyRequest({ ...patched, policyId })], new Map([[request.path, { ...patched, policyId }]])), []);
 });
 
-test("Stable and team patches pass the real admin API; other policies and Astra stay restricted", async t => {
+test("only Stable can grant Sol Ultrafast through the real admin API", async t => {
   const env = await fixture(t);
   for (const policyId of ["team_server", "openclaw_stable", "members"]) {
     for (const model of ["openai/gpt-6.1-sol", "openai/gpt-6-astra"]) {
-      const request = ultrafastPolicyRequest({ ...policy, policyId, providers: [], models: null });
-      request.body.serviceTiers.models = { [model]: ["default", "flex", "priority", "ultrafast"] };
-      const response = await env.http(request.path, "PUT", request.body);
-      assert.equal(response.status, policyId !== "members" && model.endsWith("gpt-6.1-sol") ? 200 : 400);
+      const response = await env.http(`/v1/admin/policies/${policyId}`, "PUT", { ...policy, serviceTiers: { allowed: ["default"], models: { [model]: ["default", "flex", "priority", "ultrafast"] } } });
+      assert.equal(response.status, policyId === "openclaw_stable" && model.endsWith("gpt-6.1-sol") ? 200 : 400);
     }
     const global = await env.http(`/v1/admin/policies/${policyId}`, "PUT", { ...policy, serviceTiers: { allowed: ["default", "ultrafast"] } });
     assert.equal(global.status, 400);
@@ -57,6 +55,44 @@ test("Stable and team patches pass the real admin API; other policies and Astra 
   const stored = (await (await env.http("/v1/admin/policies")).json()).policies.find(entry => entry.policyId === "openclaw_stable");
   assert.equal(stored.weeklyBudgetMicros, 5000);
   assert.deepEqual(stored.providers, []);
+});
+
+test("Team rejects premium global and model grants, accepts Standard/Flex and can revoke a legacy permissive policy", async t => {
+  const env = await fixture(t);
+  const path = "/v1/admin/policies/team_server";
+  for (const tier of ["priority", "ultrafast"]) for (const tiers of [{ allowed: [tier] }, { allowed: ["default"], models: { "openai/gpt-6.1-sol": [tier] } }]) {
+    assert.equal((await env.http(path, "PUT", { ...policy, tokenRole: "member", serviceTiers: tiers })).status, 400);
+  }
+  assert.equal((await env.http(path, "PUT", { ...policy, serviceTiers: { allowed: ["default", "flex"] } })).status, 200);
+  await env.call("/policies/put", { policyId: "team_server", policy: { ...policy, serviceTiers: { allowed: ["priority", "ultrafast"] } } });
+  const key = await env.http("/v1/admin/credentials/team_key", "PUT", { enabled: true, policyId: "team_server", secretSha256: digest, serviceTiers: ["priority"] });
+  assert.equal(key.status, 400, await key.clone().text());
+  assert.equal((await key.json()).error.code, "invalid_credential");
+  assert.equal((await env.http(path + "/revoke", "POST", {})).status, 200);
+});
+
+test("Team policy ID caps legacy wildcard, model overrides and permissive credentials without blocking Flex", () => {
+  const all = ["default", "flex", "priority", "ultrafast"], team = { ...auth, policyId: "team_server", serviceTiers: all, policy: { ...policy, tokenRole: "member", serviceTiers: { allowed: all, models: { "openai/gpt-6.1-sol": all } } } };
+  for (const model of ["openai/gpt-6.1-sol", "openai/gpt-6.2-astra", "opaque"]) {
+    for (const tier of ["FAST", "priority", "ultrafast"]) assert.throws(() => assertServiceTier(team, selection(tier, model)), error => error.code === "service_tier_not_allowed");
+    for (const tier of [undefined, "default", "flex"]) assert.doesNotThrow(() => assertServiceTier(team, selection(tier, model)));
+  }
+  for (const [format, body, headers] of [
+    ["google.generate_content", { serviceTier: "priority" }], ["anthropic.messages", { speed: "fast" }],
+    ["aws_bedrock.converse", { serviceTier: { type: "priority" } }], ["aws_bedrock.invoke", {}, new Headers({ "x-amzn-bedrock-service-tier": "priority" })],
+    ["cloudflare_ai_gateway.universal", [{ query: { service_tier: "fast" } }]],
+  ]) assert.throws(() => assertServiceTier(team, { ...selection(), endpoint: { request_format: format }, body }, null, headers), error => error.code === "service_tier_not_allowed");
+  for (const [id, standard] of [["mistral", "standard_only"], ["groq", "on_demand"]]) {
+    const routed = selection("auto", id + "/fixture", "openai.chat_completions");
+    assertServiceTier(team, routed, null); assert.equal(routed.body.service_tier, standard);
+  }
+  assert.throws(() => assertServiceTier(team, selection(), null, new Headers(), new URLSearchParams("service_tier=priority")), error => error.code === "service_tier_not_allowed");
+  const messages = { ...selection(), provider: { id: "anthropic" }, endpoint: { id: "messages", request_format: "anthropic.messages" }, body: {} };
+  assertServiceTier(team, messages, null); assert.equal(messages.body.service_tier, "standard_only");
+  const labelsOnly = { ...team, policyId: "openclaw_stable", policy: { ...team.policy, tokenRole: "team_server" } };
+  assert.doesNotThrow(() => assertServiceTier(labelsOnly, selection("ultrafast")));
+  const omitted = selection("auto"); assertServiceTier(team, omitted, {});
+  assert.equal(omitted.body.service_tier, "default", "subscription transport cannot inherit a premium default");
 });
 
 test("TTL defaults, personal/admin bounds, configuration, and UTC syntax", () => {

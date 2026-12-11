@@ -22,11 +22,11 @@ async function assertFailure(response, reason, upstreamStatus) {
   assert.deepEqual(await response.json(), { error: { code: "codex_catalog_unavailable", message: "current Codex model metadata is unavailable; no usable private catalog remains" } });
 }
 
-async function fixture(t) {
+async function fixture(t, policyId = "fixture") {
   const secret = "synthetic-codex-catalog-secret";
   const policy = { enabled: true, generation: "fixture-g1", providers: ["openai"], tenantId: "default", monthlyBudgetMicros: null,
     requestCostMicros: 1, requestCostsMicros: { "search.web": 1000 }, retainRequestContent: false };
-  const credential = { enabled: true, secretSha256: await sha256Hex(secret), policyId: "fixture", policyGeneration: policy.generation };
+  const credential = { enabled: true, secretSha256: await sha256Hex(secret), policyId, policyGeneration: policy.generation };
   const connection = { providerId: "openai", enabled: true, monthlyBudgetMicros: null };
   const state = { upstream: [], body: metadata(), status: 200, headers: { "content-type": "application/json" }, pool: [], grant: null, principal: null, kid: "fixture" };
   const env = {
@@ -40,9 +40,9 @@ async function fixture(t) {
     GRANT_CREDENTIALS: { idFromName: name => name, get: () => ({ fetch: async () => Response.json({ grant: { ...state.grant, credential: "synthetic-selected-grant-key" } }) }) },
     ACCESS_CONTROL: { idFromName: name => name, get: () => ({ fetch: async (url, init) => {
       const path = new URL(url).pathname;
-      if (path === "/admission/resolve") return Response.json({ credential: { credentialId: state.kid, credential }, policy: { policyId: "fixture", policy }, owner: state.principal ? { email: state.principal, enabled: true } : null, connections: [connection], pools: { openai: { keys: state.pool, states: Object.fromEntries(state.pool.map(key => [key, { grant: state.grant }])) } } });
+      if (path === "/admission/resolve") return Response.json({ credential: { credentialId: state.kid, credential }, policy: { policyId, policy }, owner: state.principal ? { email: state.principal, enabled: true } : null, connections: [connection], pools: { openai: { keys: state.pool, states: Object.fromEntries(state.pool.map(key => [key, { grant: state.grant }])) } } });
       if (path === "/credentials/resolve") return Response.json({ initialized: true, credentials: [{ credentialId: state.kid, credential }], missingCredentialIds: [] });
-      if (path === "/policies/resolve") return Response.json({ initialized: true, policies: [{ policyId: "fixture", policy }], missingPolicyIds: [] });
+      if (path === "/policies/resolve") return Response.json({ initialized: true, policies: [{ policyId, policy }], missingPolicyIds: [] });
       if (path === "/connections/resolve") return Response.json({ initialized: true, connections: [connection], missingProviderIds: [] });
       if (path === "/grant-pools/resolve") return Response.json({ keys: state.pool, states: {} });
       if (path === "/grant-pools/attachment") return Response.json({ attached: false, pending: false });
@@ -75,6 +75,18 @@ test("Codex metadata uses inference environment auth, fixed destination and exac
   assert.deepEqual(model.additional_speed_tiers, ["fast"]);
   assert.deepEqual(f.state.upstream, [{ url: "https://chatgpt.com/backend-api/codex/models?client_version=0.169.0", headers: { authorization: "Bearer synthetic-upstream-not-real", accept: "application/json" }, redirect: "manual" }]);
   assert.ok(!JSON.stringify(body).includes("synthetic-upstream"));
+});
+
+test("Team Codex projection strips premium descriptors even without endpoint tier facts", async t => {
+  const f = await fixture(t, "team_server");
+  f.policy.serviceTiers = { allowed: ["default", "flex", "priority", "ultrafast"] };
+  f.state.body = { models: [{ ...descriptor, slug: "gpt-5.4", default_service_tier: "priority" }] };
+  const response = await f.get();
+  assert.equal(response.status, 200, await response.clone().text());
+  const [model] = (await response.json()).models;
+  assert.deepEqual(model.service_tiers, []);
+  assert.deepEqual(model.additional_speed_tiers, []);
+  assert.equal(model.default_service_tier, null);
 });
 
 test("Astra 6.3 Codex metadata strips upstream premium tiers, speeds and preferred tier", async t => {

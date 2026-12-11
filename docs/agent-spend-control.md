@@ -181,17 +181,23 @@ list intersects that selection; null inherits. Personal creation may only
 request tiers granted by the policy for at least one visible model. Built-in
 defaults allow Default, Flex and Fast (`priority`), and deny Ultrafast and unknown
 tiers, **including unbudgeted policies that previously forwarded them**.
-Only `team_server` may grant Ultrafast, only for `openai/gpt-6.1-sol`.
+Only `openclaw_stable` may grant Ultrafast, only for `openai/gpt-6.1-sol`.
+The `team_server` policy ID disallows Fast/priority and Ultrafast across models
+even when a stored policy, per-model override, or credential allows them. Flex
+remains available when the key and model allow it. Team cannot route through
+opaque Universal Gateway fallback lists that cannot establish a downstream tier.
 
 OpenAI-format admission normalizes omitted/default/auto to `default`, `fast` to
 `priority`, and other strings to lowercase. This applies to native, manifest,
 unified HTTP, Fusion and Responses WebSocket creates at shared model admission.
-Non-OpenAI formats keep their existing tier behavior, including native Gemini
-pricing. Tier denial returns 400 `service_tier_not_allowed`, naming the model,
+Team also checks native Gemini tiers, Anthropic Fast mode and Bedrock
+priority/optimized selectors. A first-party Team Anthropic Messages request
+uses `standard_only` instead of inheriting priority capacity. Tier denial returns 400 `service_tier_not_allowed`, naming the model,
 requested tier and allowed list. Explicit tiers retain their original spelling.
 Omitted or `auto` tiers on OpenAI API Chat Completions and Responses routes become `service_tier: "default"`
-before reservation and forwarding; subscription transports and other providers
-retain their existing payloads.
+before reservation and forwarding. This pin also applies to subscription
+Responses for `team_server` and GPT-6.3 Astra. Team uses the provider's Standard
+selector where qualified (e.g., Mistral `standard_only`, Groq `on_demand`).
 
 A policy's optional `limitHint` is appended to daily/weekly/monthly policy-budget,
 service-tier and model-allowlist refusals. Session entitlements also include it
@@ -554,8 +560,7 @@ on Chat Completions and Responses requests routed to the OpenAI API, including n
 Responses WebSocket creates. These requests use Default rates for reservation
 and, when the provider confirms Default service, settlement, rather than
 inheriting the provider project's default. Explicit tiers are forwarded unchanged
-and reserve their card and Standard downgrade rates. Subscription transports and
-other providers keep their existing tier behavior. Unknown
+and reserve their card and Standard downgrade rates. The Team and GPT-6.3 Astra ceilings above also cover subscription Responses. Unknown
 requested tiers fail with `pricing_required` when either the policy or provider
 has a monthly budget. When budgets are disabled, requests still must pass the policy/key tier allowlist. Explicit fixed policy tariffs
 remain available. A short-only card stays in the reservation

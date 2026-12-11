@@ -2,7 +2,7 @@ import { grantedServiceTiers } from "../../shared/service-tiers";
 import type { SessionPolicyLimits } from "../../shared/contracts";
 
 export { credentialExpiryLabel, keyTierChoices } from "./member-key-options";
-export function KeyTierControls({ policy, fast, ultrafast, onFast, onUltrafast }: { policy?: Pick<SessionPolicyLimits, "serviceTiers" | "models">; fast: boolean; ultrafast: boolean; onFast: (value: boolean) => void; onUltrafast: (value: boolean) => void }) {
+export function KeyTierControls({ policy, fast, ultrafast, onFast, onUltrafast }: { policy?: Pick<SessionPolicyLimits, "policyId" | "serviceTiers" | "models">; fast: boolean; ultrafast: boolean; onFast: (value: boolean) => void; onUltrafast: (value: boolean) => void }) {
   const models = Object.entries(policy?.serviceTiers?.models ?? {}).filter(([model, tiers]) => tiers.includes("ultrafast") && (policy?.models == null || policy.models.includes(model))).map(([model]) => model);
   const grants = grantedServiceTiers(policy ?? {});
   const allowsFast = grants.includes("priority");
