@@ -44,7 +44,9 @@ const objects = [{ name: "usage_report_cells", sql: table }, { name: "usage_repo
 // Keep the existing cell manifest and cursor compatible. Meter only NEW keys, not UPSERTs
 // into existing cells. Charge the dimension bytes twice (WITHOUT ROWID PK + owner index)
 // plus a fixed record/counter allowance. Old releases can fold and prune through these same
-// triggers. Existing pre-upgrade cells are grandfathered, never scanned to initialize a meter.
+// triggers. This is NET logical growth above the smallest footprint since installation:
+// removing a pre-upgrade key also frees space, offsetting growth, but cannot bank credit
+// below zero. No bootstrap scan of existing cells. Physical pressure applies regardless.
 const charge = (row: string) => "256 + 2 * (" + ["tenant_id", "policy_id", ...dims].map(d => `length(CAST(${row}.${d} AS BLOB))`).join(" + ") + ")";
 function ensureGrowthMeter(sql: ReportSql) {
   sql.exec("CREATE TABLE IF NOT EXISTS usage_report_cell_growth (id INTEGER PRIMARY KEY CHECK (id = 1), bytes INTEGER NOT NULL, resume_at INTEGER NOT NULL)");

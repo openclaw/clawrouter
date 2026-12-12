@@ -364,3 +364,43 @@ test('an idle busy owner prunes at most one expired cell batch per alarm',async 
  await s.ledger.alarm();assert.equal(cellCalls(s),1);
  assert.ok(s.sql.exec('SELECT bytes FROM usage_report_cell_growth')[0].bytes<1024);
 });
+
+test('net cell growth credits deletion of pre-upgrade keys, but never banks negative bytes',async t=>{
+ const c=clock(t),f=await completeFixture(t,1),[s]=f.shards.values();
+ const bytes=()=>s.sql.exec('SELECT bytes FROM usage_report_cell_growth')[0].bytes;
+ const at=c.now-hour;
+ const add=async model=>{await f.ingest(s,event(f,model,at,{model}));await fold(c,s);};
+ await add('old1');await add('old2');
+ // Recreate the pre-upgrade schema while keeping its real cell rows and fold cursor.
+ s.sql.exec('DROP TRIGGER usage_report_cell_grow');s.sql.exec('DROP TRIGGER usage_report_cell_shrink');
+ s.sql.exec('DROP TABLE usage_report_cell_growth');
+ const {ensureUsageReportCells}=await import('../usage-report-cells.ts');
+ assert.equal(ensureUsageReportCells(s.sql),false);assert.equal(bytes(),0);
+ await add('new1');const charged=bytes();assert.ok(charged>256);
+ s.sql.exec("DELETE FROM usage_report_cells WHERE model='old1'");assert.equal(bytes(),0);
+ s.sql.exec("DELETE FROM usage_report_cells WHERE model='old2'");assert.equal(bytes(),0);
+ await add('new2');assert.equal(bytes(),charged);
+});
+
+test('two fitting 40 MiB retained tails are retryable together only when folding can bring them under budget',{timeout:60000},async t=>{
+ const c=clock(t,Date.UTC(2026,11,11,12,7)),f=await completeFixture(t,2),shards=[...f.shards.values()];
+ await f.personal(shards.map(s=>s.policyId));
+ const day=24*hour,at=c.now-2*hour;
+ for(const s of shards){
+  s.sql.databaseSize=9*1024**3;
+  await f.ingest(s,event(f,'prefix-'+s.policyId,at));retained(s);await fold(c,s);
+ }
+ const query={...f.query,from:c.now-7*day,to:c.now};
+ for(const s of shards){bulk(s,640,at,65536);await s.ledger.alarm();}
+ const captured=capturedWork(f);f.calls.length=0;
+ assert.deepEqual(await f.read({query,intent:'browse'}),{kind:'unavailable',reason:'migration'});
+ assert.equal(captured.length,2);assert.ok(captured.every(w=>w.bytes>40*1024**2&&w.bytes<limits.inputBytes&&w.afterFold.bytes===0));
+ assert.deepEqual(plans(f),[]);
+ c.now+=ttl+1;
+ for(const s of shards)await fold(c,s);
+ assert.equal(complete(await f.read({query})).metrics.calls,1282);
+ assert.deepEqual(plans(f),['cells','cells']);
+ // The same amount in the last partial slot stays raw, even after folding.
+ for(const s of shards){bulk(s,640,query.to-1,65536,'alice@example.com','edge-');await s.ledger.alarm();}
+ assert.deepEqual(await f.read({query}),{kind:'unavailable',reason:'capacity'});
+});

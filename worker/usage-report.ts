@@ -232,7 +232,14 @@ async function shardCall<T>(env:Env,op:CompleteOperation,p:Policy,input:Omit<Usa
 const fitsShard=(size:UsageCandidateSize)=>size.rows<=limits.candidateRows&&size.bytes<=limits.inputBytes&&(size.cellRows??0)<=limits.cellRows;
 function checkSize(sizes:UsageCandidateSize[]):void{
   let rows=0,bytes=0;for(const size of sizes){nonnegative(size.rows);nonnegative(size.bytes);nonnegative(size.cellRows??0);if(!fitsShard(size))failComplete('unavailable','capacity');rows=safeSum(rows,size.rows);bytes=safeSum(bytes,size.bytes);}
-  if(rows>limits.totalRows||bytes>limits.inputBytes)failComplete('unavailable','capacity');
+  if(rows>limits.totalRows||bytes>limits.inputBytes){
+    // A fold can remove the tail, never the partial slots. A paused, fully folded or
+    // older shard contributes its full measurement. Never execute against this estimate.
+    let fixedRows=0,fixedBytes=0;
+    for(const size of sizes){const fixed=size.afterFold??size;nonnegative(fixed.rows);nonnegative(fixed.bytes);
+      fixedRows=safeSum(fixedRows,fixed.rows);fixedBytes=safeSum(fixedBytes,fixed.bytes);}
+    failComplete('unavailable',fixedRows<=limits.totalRows&&fixedBytes<=limits.inputBytes?'migration':'capacity');
+  }
 }
 const negotiate={rows:0,bytes:0,plan:'report' as const};
 /** Negotiated allowances get headroom from the unused shared budget for rows that arrive (or one
@@ -240,7 +247,7 @@ const negotiate={rows:0,bytes:0,plan:'report' as const};
 function allowances(sizes:UsageCandidateSize[]):UsageCandidateSize[]{
   checkSize(sizes);let rows=0,bytes=0;for(const size of sizes){rows+=size.rows;bytes+=size.bytes;}
   const share=(spare:number)=>Math.floor(spare/Math.max(1,sizes.length));
-  return sizes.map(({probe:_,...size})=>{if(size.plan!=='cells'&&size.plan!=='raw'&&size.plan!=='events'){if(size.plan!==undefined)failComplete('unavailable','source');return size;}
+  return sizes.map(({probe:_,afterFold:_fixed,...size})=>{if(size.plan!=='cells'&&size.plan!=='raw'&&size.plan!=='events'){if(size.plan!==undefined)failComplete('unavailable','source');return size;}
     return {...size,rows:size.rows+Math.min(limits.lateRows,share(limits.totalRows-rows),limits.candidateRows-size.rows),
       bytes:size.bytes+Math.min(limits.lateBytes,share(limits.inputBytes-bytes),limits.inputBytes-size.bytes),...(size.plan==='cells'?{cellRows:Math.min(limits.cellRows,(size.cellRows??0)+limits.lateCells)}:{})};});
 }
