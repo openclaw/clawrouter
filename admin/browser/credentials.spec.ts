@@ -37,6 +37,7 @@ test("personal creation sends a create-only request without selecting an owner",
   const state = await fixture(page);
   await page.goto("/");
   await connected(page);
+  await page.locator(".keyCreate summary").press("Enter");
   await page.locator(".myKeysPanel").getByRole("button", { name: "Create key", exact: true }).click();
   await expect(page.locator(".issuedKey code")).toHaveText(/^clawrouter-live-key_[0-9a-f]{16}-[0-9a-f]{48}$/);
   expect(state.writes).toHaveLength(1);
@@ -56,6 +57,7 @@ for (const surface of ["admin", "personal"] as const) {
       state.role = "user";
       await page.goto("/");
       await connected(page);
+    await page.locator(".myKeysList summary").press("Enter");
     }
     const panel = page.locator(surface === "admin" ? ".inspector" : ".myKeysPanel");
     const submit = panel.getByRole("button", { name: surface === "admin" ? "Issue credential" : "Renew", exact: true });
@@ -102,6 +104,7 @@ test("personal and admin screens share admission, rotate only the hash, and sync
   await connected(page);
   const pending = deferred();
   state.holdMutation = pending.promise;
+  await page.locator(".myKeysList summary").press("Enter");
   await page.locator(".myKeysPanel").getByRole("button", { name: "Renew", exact: true }).click();
   await expect.poll(() => state.writes.length).toBe(1);
   await page.getByRole("button", { name: "Access", exact: true }).click();
@@ -122,6 +125,7 @@ test("personal and admin screens share admission, rotate only the hash, and sync
   await page.getByRole("button", { name: "Dashboard", exact: true }).click();
   await page.getByRole("checkbox", { name: "Show revoked" }).check();
   await expect(page.locator(".myKeysList")).toContainText("revoked");
+  await page.locator(".myKeysList summary").press("Enter");
   await expect(page.locator(".myKeysPanel").getByRole("button", { name: "Renew", exact: true })).toBeDisabled();
 });
 
@@ -320,6 +324,7 @@ for (const completion of ["before", "after"] as const) {
     reads.release();
     await expect(page.locator(".myKeysList")).toContainText("second_key");
     if (completion === "after") mutation.release();
+    await page.locator(".keyCreate summary").press("Enter");
     await expect(page.locator(".myKeysPanel").getByRole("button", { name: "Create key", exact: true })).toBeEnabled();
     await expect(page.locator(".myKeysList")).not.toContainText("owned_key");
     await expect(page.locator(".issuedKey code")).toHaveCount(0);
@@ -354,7 +359,10 @@ for (const role of ["admin", "user"] as const) {
       if (role === "admin") {
         await draft(page, "secondary_key");
         await page.getByRole("button", { name: "Issue credential", exact: true }).click();
-      } else await page.locator(".myKeysPanel").getByRole("button", { name: "Create key", exact: true }).click();
+      } else {
+        await page.locator(".keyCreate summary").press("Enter");
+        await page.locator(".myKeysPanel").getByRole("button", { name: "Create key", exact: true }).click();
+      }
       await expect(page.locator(".issuedKey code")).toBeVisible();
       await expect(page.locator(".connectionMeta time")).not.toHaveAttribute("datetime", previousRefresh!);
       const login = deferred(), sibling = deferred();
@@ -457,6 +465,7 @@ for (const identity of ["same", "changed"] as const) {
       await expect(page.locator(".tenantSwitch strong")).toHaveText(state.email);
       await page.getByRole("button", { name: "Dashboard", exact: true }).click();
       await connected(page);
+      await page.locator(".keyCreate summary").press("Enter");
       await page.locator(".myKeysPanel").getByRole("button", { name: "Create key", exact: true }).click();
       await expect(page.locator(".issuedKey code")).toBeVisible();
     } else await revealAdminKey(page, "same_identity_key");
@@ -529,6 +538,7 @@ test("identity replacement clears previous action detail and reports the new ref
   await expect(page.locator(".inspector")).toContainText("could not be confirmed");
   await expect(page.locator(".connectionMeta time")).not.toHaveAttribute("datetime", previousRefresh!);
   await page.getByRole("tab", { name: /^Policies/ }).click();
+  await page.locator("summary").filter({ hasText: "Grant routing" }).press("Enter");
   await page.getByRole("textbox", { name: "eligible grants · optional JSON map", exact: true }).fill("{");
   await page.getByRole("button", { name: "Save policy", exact: true }).click();
   await expect(page.locator(".statusBar")).toContainText("eligible grants must be a JSON provider-to-token-reference map");
@@ -551,6 +561,7 @@ for (const status of [401, 403]) {
     state.reject = status === 401 ? "access_session_required" : "credential_policy_not_held";
     state.rejectStatus = status;
     const card = page.locator(".myKeysPanel");
+    await page.locator(".myKeysList summary").press("Enter");
     await card.getByRole("button", { name: "Renew", exact: true }).click();
     if (status === 401) await expect(page.locator(".loginShell")).toContainText("Sign-in required");
     else await expect(card).toContainText("credential_policy_not_held");
@@ -571,8 +582,10 @@ test("binding loss keeps an active key revocable while rotation and the chosen p
   state.held = false;
   await focusRefresh(page);
   const card = page.locator(".myKeysPanel");
+  await page.locator(".keyCreate summary").press("Enter");
   await expect(card.getByRole("combobox", { name: "policy", exact: true })).toHaveValue("team_policy");
   await expect(card).toContainText("Policy no longer held: rotation unavailable");
+  await page.locator(".myKeysList summary").press("Enter");
   await expect(card.getByRole("button", { name: "Renew", exact: true })).toBeDisabled();
   await expect(card.getByRole("button", { name: "Revoke", exact: true })).toBeEnabled();
   await card.getByRole("button", { name: "Revoke", exact: true }).click();
@@ -644,6 +657,7 @@ test("a late clipboard denial does not steal focus from Dismiss in My keys", asy
   } }));
   await page.goto("/");
   await connected(page);
+  await page.locator(".keyCreate summary").press("Enter");
   await page.getByRole("button", { name: "Create key", exact: true }).click();
   const issued = page.locator(".myKeysPanel .issuedKey");
   await issued.getByRole("button", { name: "Copy", exact: true }).press("Enter");
@@ -807,6 +821,7 @@ test("personal validity, performance controls, allowance and expired renewal", a
   await page.goto("/");
   await connected(page);
   const card = page.locator(".myKeysPanel");
+  await page.locator(".keyCreate summary").press("Enter");
   await expect(card).toContainText("Today: $2.00 used / $20.00 limit · $18.00 remaining");
   await expect(card).toContainText("Use the team server for heavier usage.");
   await expect(card.getByLabel("Validity")).toHaveValue("180");
@@ -814,6 +829,7 @@ test("personal validity, performance controls, allowance and expired renewal", a
   await expect(card.getByLabel(/Ultrafast/)).not.toBeChecked();
   await expect(card).toContainText("openai/gpt-6.1-sol");
   await expect(card).toContainText("expired on 2026-01-01");
+  await page.locator(".myKeysList summary").press("Enter");
   await expect(card.getByRole("button", { name: "Renew", exact: true })).toBeEnabled();
   await card.getByRole("button", { name: "Renew", exact: true }).click();
   await expect(page.locator(".issuedKey code")).toContainText("clawrouter-live-owned_key-");
@@ -838,11 +854,12 @@ test("a member's Fast choice follows the selected policy without clearing the ke
   await page.goto("/");
   await connected(page);
   const card = page.locator(".myKeysPanel");
+  await page.locator(".keyCreate summary").press("Enter");
   const fast = card.getByLabel("Fast (priority)");
   const name = card.getByLabel("Name (optional)");
   const validity = card.getByLabel("Validity");
   await name.fill("Studio laptop");
-  await validity.press("Home");
+  await validity.selectOption("30");
   await expect(fast).toBeChecked();
 
   state.policy.serviceTiers = { allowed: ["default", "flex"] };
@@ -907,6 +924,7 @@ test("personal creation persists an optional name and displays the immutable key
   await page.goto("/");
   await connected(page);
   const card = page.locator(".myKeysPanel");
+  await page.locator(".keyCreate summary").press("Enter");
   await card.getByRole("textbox", { name: "Name (optional)", exact: true }).fill("  Studio  ");
   await card.getByRole("button", { name: "Create key", exact: true }).click();
   await expect(card.locator(".myKeysList strong", { hasText: "Studio" })).toBeVisible();
@@ -931,6 +949,7 @@ for (const availability of ["active", "revoked", "expired", "lost-policy"] as co
     const card = page.locator(".myKeysPanel");
     if (availability === "revoked") await card.getByRole("checkbox", { name: "Show revoked" }).check();
     await expect(card.locator(".myKeysList strong")).toHaveText("Unnamed key");
+    await page.locator(".myKeysList summary").press("Enter");
     await card.getByRole("button", { name: "Rename", exact: true }).click();
     await card.getByRole("textbox", { name: "Key name", exact: true }).fill("  Laptop  ");
     await card.getByRole("button", { name: "Save name", exact: true }).click();
@@ -959,6 +978,7 @@ for (const moveFocus of [false, true]) {
     await connected(page);
     const card = page.locator(".myKeysPanel");
     const row = card.locator(".myKeysList article").filter({ hasText: "studio_key" });
+    await row.locator("summary").press("Enter");
     await row.getByRole("button", { name: "Rename", exact: true }).press("Enter");
     const name = row.getByRole("textbox", { name: "Key name", exact: true });
     await expect(name).toBeFocused();
@@ -972,6 +992,7 @@ for (const moveFocus of [false, true]) {
     await page.keyboard.press("Enter");
     await expect(name).toHaveValue("Nightly");
     expect(state.writes).toEqual([write]);
+    if (moveFocus) await page.locator(".keyCreate summary").press("Enter");
     const other = card.getByRole("textbox", { name: "Name (optional)", exact: true });
     if (moveFocus) await other.click();
     rejection.release();
@@ -1006,6 +1027,7 @@ test("canceling a member key rename returns the keyboard to the same key", async
   const row = card.getByRole("article").filter({ hasText: "studio_key" });
   const rename = row.getByRole("button", { name: "Rename", exact: true });
   const name = row.getByRole("textbox", { name: "Key name", exact: true });
+  await row.locator("summary").press("Enter");
   await rename.press("Enter");
   await name.fill("Discard this draft");
   await page.keyboard.press("Tab");
@@ -1026,6 +1048,7 @@ test("rename cancel makes no request, rejection retains the draft, and pending r
   await page.goto("/");
   await connected(page);
   const card = page.locator(".myKeysPanel");
+  await page.locator(".myKeysList summary").press("Enter");
   await card.getByRole("button", { name: "Rename", exact: true }).click();
   await card.getByRole("textbox", { name: "Key name", exact: true }).fill("Canceled");
   await card.getByRole("button", { name: "Cancel", exact: true }).click();
@@ -1042,6 +1065,7 @@ test("rename cancel makes no request, rejection retains the draft, and pending r
   state.holdMutation = pending.promise;
   await card.getByRole("button", { name: "Save name", exact: true }).evaluate((button: HTMLButtonElement) => { button.click(); button.click(); });
   await expect.poll(() => state.writes.length).toBe(2);
+  await page.locator(".keyCreate summary").press("Enter");
   await expect(card.getByRole("button", { name: "Create key", exact: true })).toBeDisabled();
   await expect(card.getByRole("button", { name: "Save name", exact: true })).toBeDisabled();
   await expect(card.getByRole("button", { name: "Dismiss pending secret", exact: true })).toHaveCount(0);
@@ -1059,15 +1083,18 @@ test("demo key names survive renew and revoke, and revoked keys can still be ren
   await page.route("**/v1/**", (route) => route.fulfill({ status: 503, json: { error: { message: "Demo fixture" } } }));
   await page.goto("/?demo=1");
   const card = page.locator(".myKeysPanel");
+  await page.locator(".keyCreate summary").press("Enter");
   await expect(card.getByRole("button", { name: "Create key", exact: true })).toBeEnabled();
   await card.getByRole("textbox", { name: "Name (optional)", exact: true }).fill("Demo laptop");
   await card.getByRole("button", { name: "Create key", exact: true }).click();
   await expect(card.locator(".myKeysList strong")).toHaveText("Demo laptop");
+  await page.locator(".myKeysList summary").press("Enter");
   await card.getByRole("button", { name: "Renew", exact: true }).click();
   await expect(card.locator(".myKeysList strong")).toHaveText("Demo laptop");
   await card.getByRole("button", { name: "Revoke", exact: true }).click();
   await card.getByRole("checkbox", { name: "Show revoked" }).check();
   await expect(card.locator(".myKeysList")).toContainText("revoked");
+  await page.locator(".myKeysList summary").press("Enter");
   await card.getByRole("button", { name: "Rename", exact: true }).click();
   await card.getByRole("textbox", { name: "Key name", exact: true }).fill("Retired laptop");
   await card.getByRole("button", { name: "Save name", exact: true }).click();

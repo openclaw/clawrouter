@@ -51,7 +51,7 @@ for (const [name, granted] of [["Anthropic", true], ["Abliteration", false]] as 
     await openDemo(page);
     const nav = page.getByRole("navigation", { name: "console" });
     const summary = page.locator(".dashboardAccessSummary");
-    const gateway = summary.locator("dd").first();
+    const gateway = summary.locator("dd strong").first();
     const personal = summary.locator("dd").last();
     const row = page.locator(".dashboardService").filter({ has: page.getByText(name, { exact: true }) });
     const gatewayCount = Number.parseInt(await gateway.innerText(), 10);
@@ -97,7 +97,7 @@ test("catalog readiness does not grant the administrator a usable service", asyn
   await expect(panel.getByText("of 10 granted", { exact: true })).toBeVisible();
   const denied = panel.locator("article").filter({ has: page.getByText("Perplexity", { exact: true }) });
   await expect(denied).toHaveCount(0);
-  await expect(page.locator(".operationsDiagram > div").filter({ hasText: "Not executable" }).locator("strong")).toHaveText("3");
+  await expect(page.locator(".dashboardAccessSummary dd small").first()).toHaveText("3 blocked");
   await page.getByRole("switch", { name: "Dark mode", checked: false }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   const a11y = await new AxeBuilder({ page }).include(".servicePanel").withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
@@ -122,10 +122,10 @@ test("gateway counts stay unknown during a held or failed bootstrap, never borro
   await page.goto("/");
   await expect(page.locator(".connectionMeta strong")).toHaveText("Connected");
   const coverage = page.locator(".dashboardStats > div").filter({ hasText: "Catalog readiness" });
-  const blocked = page.locator(".operationsDiagram > div").filter({ hasText: "Not executable" });
+  const blocked = page.locator(".dashboardAccessSummary dd").first();
   const panel = page.locator(".servicePanel");
   await expect(coverage.locator("strong")).toHaveText("8/11");
-  await expect(blocked.locator("strong")).toHaveText("3");
+  await expect(blocked.locator("small")).toHaveText("3 blocked");
   // The next session read observes one eligible route; gateway configuration has not changed.
   for (const access of session.entitlements.providers) {
     access.allowed = access.provider === "anthropic";
@@ -143,13 +143,13 @@ test("gateway counts stay unknown during a held or failed bootstrap, never borro
     await expect(panel.getByText("1 usable", { exact: true })).toBeVisible();
     await expect(coverage.locator("strong")).toHaveText("—");
     await expect(panel.getByText("Unknown", { exact: true })).toBeVisible();
-    await expect(blocked.locator("strong")).toHaveText("—");
+    await expect(blocked).toHaveText("Unknown");
   } finally {
     release();
   }
   await expect(page.locator(".statusBar")).toContainText("catalog readiness unavailable");
   await expect(coverage.locator("strong")).toHaveText("—");
-  await expect(blocked.locator("strong")).toHaveText("—");
+  await expect(blocked).toHaveText("Unknown");
   // Missing from the next gateway inventory does not mean blocked or personally executable.
   readiness.splice(readiness.findIndex((item) => item.id === "anthropic"), 1);
   failBootstrap = false;
@@ -157,7 +157,7 @@ test("gateway counts stay unknown during a held or failed bootstrap, never borro
   await expect(page.locator(".connectionMeta strong")).toHaveText("Connected");
   await expect(coverage.locator("strong")).toHaveText("7/11");
   await expect(coverage.locator("small")).toContainText("1 unknown");
-  await expect(blocked.locator("strong")).toHaveText("3");
+  await expect(blocked.locator("small")).toHaveText("3 blocked");
   await expect(panel.getByText("1 usable", { exact: true })).toBeVisible();
 });
 
@@ -340,6 +340,7 @@ test("a provider without a cap still explains the other budget scopes", async ({
   await openDemo(page);
   await page.getByRole("button", { name: "Catalog", exact: true }).click();
   await page.locator(".tableRow").filter({ has: page.getByText("OpenAI", { exact: true }) }).click();
+  await page.getByRole("button", { name: "Configure providers" }).click();
   const budget = page.locator(".providerBudgetEditor");
   await expect(budget).toContainText("No cap at this scope");
   await expect(budget).toContainText("Provider-wide · UTC calendar month · Used includes reservations");
@@ -390,7 +391,7 @@ test("Fusion keeps adviser lines while typing and submits only the reviewed mode
   const field = page.getByRole("textbox", { name: /^adviser models/ });
   const save = page.getByRole("button", { name: "Save fusion model" });
   const check = page.getByRole("button", { name: "Check readiness" });
-  await field.press("End");
+  await field.press(process.platform === "darwin" ? "Meta+ArrowRight" : "End");
   await field.press("Enter");
   await expect(field).toHaveValue(first + "\n");
   await expect(page.locator(".fusionAdvisers strong")).toHaveText([first]);
@@ -429,16 +430,17 @@ test("Fusion preflight is WCAG AA clean and visually stable", async ({ page }) =
 });
 
 for (const adviserCount of [0, 4]) {
-  test(`Fusion connectors stay between stages with ${adviserCount} advisers`, async ({ page, isMobile }) => {
+  test(`Fusion adviser list reflows with ${adviserCount} advisers`, async ({ page }) => {
     await openDemo(page);
     await page.getByRole("button", { name: "Access", exact: true }).click();
     await page.getByRole("tab", { name: /Fusion/ }).click();
     const advisers = ["local/adviser-one", "local/adviser-two", "local/adviser-three", "local/adviser-four"].slice(0, adviserCount);
     await page.getByRole("textbox", { name: "adviser models · one per line, maximum four" }).fill(advisers.join("\n"));
     await expect(page.locator(".fusionAdvisers strong")).toHaveText(advisers.length ? advisers : ["No advisers"]);
-    await expectFusionConnectorsContained(page, isMobile ? "vertical" : "horizontal");
+    const fits = () => page.locator(".fusionAdvisers").evaluate(list => list.scrollWidth <= list.clientWidth && list.getBoundingClientRect().right <= innerWidth);
+    expect(await fits()).toBe(true);
     await page.setViewportSize({ width: 320, height: 800 });
-    await expectFusionConnectorsContained(page, "vertical");
+    expect(await fits()).toBe(true);
   });
 }
 
@@ -537,11 +539,13 @@ test("OpenAI grants explain the API-key path without offering unsupported browse
 test("self-service keys reveal browser-generated material once and can be revoked", async ({ page }) => {
   await openDemo(page);
   const card = page.locator(".myKeysPanel");
+  await page.locator(".keyCreate summary").press("Enter");
   await card.getByRole("button", { name: "Create key" }).evaluate((button: HTMLButtonElement) => { button.click(); button.click(); });
   await expect(card.getByText("stored nowhere else")).toBeVisible();
   await expect(card.locator(".issuedKey code")).toHaveText(/^clawrouter-live-key_[0-9a-f]{16}-[0-9a-f]{48}$/);
   await expect(card.getByRole("button", { name: "Copy" })).toBeVisible();
   await expect(card.locator(".myKeysList article")).toHaveCount(1);
+  await page.locator(".myKeysList summary").press("Enter");
   await card.getByRole("button", { name: "Revoke" }).click();
   await expect(card.locator(".myKeysList article")).toHaveCount(0);
   await card.getByRole("checkbox", { name: "Show revoked" }).check();
@@ -553,45 +557,6 @@ async function openDemo(page: Page) {
   await page.goto("/?demo=1");
   await expect(page.locator(".appShell")).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
-}
-
-async function expectFusionConnectorsContained(page: Page, direction: "horizontal" | "vertical") {
-  const geometry = await page.locator(".fusionTopology").evaluate((topology) => {
-    const bounds = (element: Element | Range) => {
-      const { left, top, right, bottom } = element.getBoundingClientRect();
-      return { left, top, right, bottom };
-    };
-    return {
-      topology: bounds(topology),
-      stages: [".fusionInput", ".fusionAdvisers", ".fusionOutput"].map((selector) => bounds(topology.querySelector(selector)!)),
-      connectors: Array.from(topology.querySelectorAll(".fusionArrow"), (connector) => {
-        const glyph = document.createRange();
-        glyph.selectNodeContents(connector);
-        return { cell: bounds(connector), glyph: bounds(glyph) };
-      }),
-      viewportWidth: window.innerWidth,
-    };
-  });
-  expect(geometry.topology.left).toBeGreaterThanOrEqual(0);
-  expect(geometry.topology.right).toBeLessThanOrEqual(geometry.viewportWidth);
-  expect(geometry.connectors).toHaveLength(2);
-  for (const [index, { cell, glyph }] of geometry.connectors.entries()) {
-    // Measure the painted rectangles: layout dimensions alone miss a rotated cell.
-    for (const [inner, outer] of [[cell, geometry.topology], [glyph, cell]]) {
-      expect(inner.left).toBeGreaterThanOrEqual(outer.left - 1);
-      expect(inner.top).toBeGreaterThanOrEqual(outer.top - 1);
-      expect(inner.right).toBeLessThanOrEqual(outer.right + 1);
-      expect(inner.bottom).toBeLessThanOrEqual(outer.bottom + 1);
-    }
-    const before = geometry.stages[index], after = geometry.stages[index + 1];
-    if (direction === "vertical") {
-      expect(cell.top).toBeGreaterThanOrEqual(before.bottom - 1);
-      expect(cell.bottom).toBeLessThanOrEqual(after.top + 1);
-    } else {
-      expect(cell.left).toBeGreaterThanOrEqual(before.right - 1);
-      expect(cell.right).toBeLessThanOrEqual(after.left + 1);
-    }
-  }
 }
 
 // Intentionally independent of the bundled manifests and product demo. Provider

@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { fixtureNow, fixtureResponses } from "./fixtures/personal-usage";
 
 async function expectReadableHeader(page: Page) {
-  const labels = [page.locator(".pageTitle h1"), page.locator(".pageTitle p")];
+  const labels = [page.locator(".pageTitle h1")];
   const controls = [page.locator(".connectionMeta"), page.getByRole("switch")];
   for (const label of labels) {
     for (const control of controls) {

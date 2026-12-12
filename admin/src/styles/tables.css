@@ -143,45 +143,6 @@
   transform-origin: center;
 }
 
-.grantChips {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  max-width: 100%;
-  min-width: 0;
-}
-
-.grantChip,
-.grantMore,
-.emptyGrant {
-  display: inline-flex;
-  align-items: center;
-  min-width: 0;
-  max-width: 100%;
-  height: 19px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-tag);
-  padding: 0 6px;
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-  font-weight: 500;
-  letter-spacing: 0.02em;
-  line-height: 1;
-  white-space: nowrap;
-}
-
-.grantChip {
-  overflow: hidden;
-  background: var(--surface-muted);
-  color: var(--text);
-  text-overflow: ellipsis;
-}
-
-.grantMore,
-.emptyGrant {
-  color: var(--muted);
-}
-
 .emptyTable {
   border-bottom: 1px solid var(--line);
   color: var(--muted);

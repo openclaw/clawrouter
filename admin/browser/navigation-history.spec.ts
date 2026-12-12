@@ -193,6 +193,10 @@ test.describe("Catalog launch return focus", () => {
     // Follow the member's tab order from the filtered result through the inspector.
     await page.locator(".tableRow").press("Tab");
     await expect(page.getByRole("link", { name: "Proxy route API reference (opens in a new tab)", exact: true })).toBeFocused();
+    for (const name of ["Operation", "Model or request"]) {
+      await page.keyboard.press("Tab");
+      await expect(page.getByRole("combobox", { name, exact: true })).toBeFocused();
+    }
     await page.keyboard.press("Tab");
     await expect(launch(page)).toBeFocused();
     const sourceScroll = await page.evaluate(() => window.scrollY);

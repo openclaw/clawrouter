@@ -5,8 +5,8 @@ import { SubscriptionsScreen } from "./screens/subscriptions";
 import React from "react";
 import { Route } from "lucide-react";
 import { accessFormFromUser } from "./domain";
-import { ThemeToggle, navItems, viewSubtitle, viewTitle } from "./components";
-import { DashboardScreen, CatalogScreen, UserAvatar } from "./screens/dashboard-catalog";
+import { ThemeToggle, navItems, viewTitle } from "./components";
+import { DashboardScreen, CatalogScreen } from "./screens/dashboard-catalog";
 import { PlaygroundScreen } from "./screens/playground";
 import { PoliciesScreen } from "./screens/access";
 import { UsageScreen } from "./screens/users-usage";
@@ -96,19 +96,9 @@ export function AppShell() {
         </div>
       </div>
       <nav className="navTabs" aria-label="console" ref={navRef}>
-        <div className="navGroup">
-          <span className="navGroupLabel">Workspace</span>
-          {navItems.filter((item) => item.section === "workspace" && (item.id !== "my-usage" || session.role !== "admin")).map(navButton)}
-        </div>
-        {session.role === "admin" ? (
-          <div className="navGroup">
-            <span className="navGroupLabel">Administration</span>
-            {navItems.filter((item) => item.section === "admin").map(navButton)}
-          </div>
-        ) : null}
+        {navItems.filter(item => session.role === "admin" ? item.id !== "my-usage" : item.section === "workspace").map(navButton)}
       </nav>
       <div className="tenantSwitch" title={`${session.tenantId ?? "default"} tenant · ${session.role} · retention ${retentionLabel}`}>
-        <UserAvatar email={session.email} />
         <div>
           <strong>{session.email ?? "not signed in"}</strong>
           <span>{session.tenantId ?? "default"} · {session.role} · retention {retentionLabel}</span>
@@ -120,7 +110,6 @@ export function AppShell() {
       <header className="topbar">
         <div className="pageTitle">
           <h1 id="console-page-title">{pageTitle}</h1>
-          <p>{viewSubtitle(view)}</p>
         </div>
         <div className="topActions">
           <span className={`connectionMeta connectionMeta-${statusTone}`} title="Last successful access-data refresh. While visible, this tab refreshes every 30 seconds, on focus, and when the browser comes back online.">
@@ -172,8 +161,6 @@ export function AppShell() {
             entitlementsAvailable={catalog.entitlementsAvailable}
             gatewayReadiness={catalog.gatewayReadiness}
             policies={keys}
-            credentials={credentials}
-            users={users}
             tenants={tenantSummaries}
             overview={adminOverview}
             usageRows={usageRows}
@@ -193,9 +180,7 @@ export function AppShell() {
             onRevokeMyKey={selfServiceKeys.revoke}
             onRenameMyKey={selfServiceKeys.rename}
             onOpenCatalog={() => navigateTo("catalog")}
-            onOpenPlayground={() => navigateTo("playground")}
             onOpenUsage={() => navigateTo("usage")}
-            onOpenAccess={() => navigateTo("policies")}
           />
         ) : null}
 

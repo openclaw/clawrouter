@@ -97,18 +97,9 @@
 .navTabs {
   display: grid;
   align-content: start;
-  gap: 26px;
+  gap: 3px;
   overflow: auto;
   padding: 14px 8px;
-}
-
-.navGroup {
-  display: grid;
-  gap: 2px;
-}
-
-.navGroupLabel {
-  padding: 0 8px 6px;
 }
 
 .navTabs button {
@@ -152,8 +143,6 @@
 
 .tenantSwitch {
   display: grid;
-  grid-template-columns: 30px minmax(0, 1fr);
-  gap: 10px;
   align-items: center;
   min-width: 0;
   border-top: 1px solid var(--line);
@@ -173,46 +162,6 @@
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.tenantSwitch small {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  text-transform: none;
-  letter-spacing: 0;
-}
-
-.contextIcon {
-  position: relative;
-  display: grid;
-  overflow: hidden;
-  width: 30px;
-  height: 30px;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--accent);
-  color: var(--accent-contrast);
-}
-
-.contextIcon svg {
-  width: 14px;
-  height: 14px;
-}
-
-.contextIcon img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  border-radius: inherit;
-  object-fit: cover;
-  opacity: 0;
-  transition: opacity 140ms ease-out;
-}
-
-.contextIconLoaded img {
-  opacity: 1;
 }
 
 .workspace {
@@ -244,7 +193,6 @@
 }
 
 .pageTitle h1 { font-size: 20px; letter-spacing: -.025em; }
-.pageTitle p { font-size: 12px; color: var(--muted); }
 
 .topActions {
   display: flex;
@@ -449,17 +397,7 @@
   .navTabs {
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 8px 10px;
-  }
-
-  .navGroup {
-    display: flex;
-    gap: 2px;
-  }
-
-  .navGroupLabel {
-    display: none;
+    padding: 4px 8px;
   }
 
   .navTabs button {
@@ -485,14 +423,8 @@
   }
 }
 
-@media (min-width: 721px) and (max-width: 900px) {
-  .tenantSwitch {
-    grid-template-columns: 30px;
-  }
-
-  .tenantSwitch > div {
-    display: none;
-  }
+@media (min-width: 721px) and (max-width: 1180px) {
+  .tenantSwitch { max-width: 200px; }
 }
 
 @media (max-width: 720px) {
@@ -540,7 +472,6 @@
     text-align: right;
   }
 
-  .tenantSwitch .contextIcon { display: none; }
   .tenantSwitch > div > span { overflow-wrap: anywhere; letter-spacing: 0; }
 
   .topbar {
@@ -552,7 +483,7 @@
 
   /* Keep a whole page name beside the status, or put the actions on the next line. */
   .pageTitle {
-    flex: 1 1 148px;
+    flex: 1 1 auto;
     min-width: min-content;
   }
 
@@ -564,10 +495,6 @@
 
   .topActions {
     margin-inline-start: auto;
-  }
-
-  .topActions .status {
-    display: none;
   }
 
   .topActions .connectionMeta {

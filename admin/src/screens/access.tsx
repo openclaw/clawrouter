@@ -9,7 +9,7 @@ import React, { type FormEvent, useLayoutEffect, useId, useRef, useState } from 
 import { flushSync } from "react-dom";
 import { CircleSlash2, KeyRound, LogIn, Plus, RefreshCw, Search, ServerCog, ShieldCheck, Users } from "lucide-react";
 import { bindingKey, errorMessage, kindLabel, type CatalogModel } from "../domain";
-import { EntityTable, Metric, EntityName, InlineError, InlineNote, InspectorHeader, Status } from "../components";
+import { EntityTable, EntityName, InlineError, InlineNote, InspectorHeader, Status } from "../components";
 import { CredentialNotice, type CredentialFeedback } from "../credential-notice";
 import { rolePresets } from "../ui-config";
 import { optionalRequestPriceMicros, parsePolicyBudget, requestPricesMicros, type PolicyBudgetPeriod } from "../request-price-input";
@@ -195,16 +195,10 @@ export function FusionPanel({ config, readiness, policies, policyId, onSelectPol
   const choices = models.filter((model) => model.id !== config.modelId);
   const strategy = fusionStrategy(config);
   const { models: panelModels, error: adviserError } = parseFusionAdviserDraft(config.adviserModels);
-  const advisers = strategy === "single" ? [] : panelModels;
   const canCheck = !busy && Boolean(policyId && config.aggregatorModel.trim()) && !adviserError;
   return (
     <div className="entityLayout fusionWorkspace">
       <section className="mainPane">
-        <div className="overviewStrip">
-          <Metric label="virtual model" value="fusion" meta={config.enabled ? "selectable now" : "disabled"} />
-          <Metric label="parallel advisers" value={String(advisers.length)} meta={strategy === "single" ? "not used in single mode" : "maximum four"} />
-          <Metric label="synthesizer" value={shortFusionModel(config.aggregatorModel)} meta="final answer authority" />
-        </div>
         <div className="tableSectionHeader"><div><strong>On-demand intelligence route</strong><span>Select <code>{config.modelId}</code> to use this workflow.</span></div><Status label={config.enabled ? "active" : "disabled"} tone={config.enabled ? "active" : "neutral"} /></div>
         <div className="fusionPresets" role="group" aria-label="Fusion workflow">
           <button type="button" aria-pressed={strategy === "single"} onClick={() => setConfig((current) => ({ ...current, strategy: "single" }))}>
@@ -214,23 +208,11 @@ export function FusionPanel({ config, readiness, policies, policyId, onSelectPol
             <strong>Panel</strong><span>Independent proposals, one final answer.</span><small>Up to {panelModels.length + 1} calls · added time and cost</small>
           </button>
         </div>
-        <div className={`fusionTopology${strategy === "single" ? " fusionTopology-single" : ""}`} aria-label="Fusion request flow">
-          <div className="fusionInput"><span>01</span><strong>{config.modelId}</strong><small>explicit model selection</small></div>
-          <div className="fusionArrow" aria-hidden="true"><span>→</span></div>
-          {strategy === "ensemble" ? <>
-            <div className="fusionAdvisers">
-              {advisers.map((model, index) => <div key={`${model}-${index}`}><span>{String(index + 1).padStart(2, "0")}</span><strong>{model}</strong><small>private, bounded proposal</small></div>)}
-              {!advisers.length ? <div><span>—</span><strong>No advisers</strong><small>Add at least one model</small></div> : null}
-            </div>
-            <div className="fusionArrow" aria-hidden="true"><span>→</span></div>
-          </> : null}
-          <div className="fusionOutput"><span>FINAL</span><strong>{config.aggregatorModel}</strong><small>{strategy === "single" ? "answer directly" : "verify, resolve, synthesize"}</small></div>
-        </div>
-        <div className="fusionPrinciples">
-          <article><strong>Policy-native</strong><p>Every adviser and final call keeps normal provider grants, budgets, retention, and usage accounting.</p></article>
-          <article><strong>{strategy === "single" ? "No fan-out" : "Fail-open advisers"}</strong><p>{strategy === "single" ? "Only the final model receives this request. Adviser choices are saved for Panel mode." : "Unavailable advisers are omitted; the configured synthesizer still answers."}</p></article>
-          <article><strong>Tool-safe</strong><p>Tool definitions stay out of adviser requests and remain available to the final model.</p></article>
-        </div>
+        {strategy === "ensemble" && <div className="fusionAdvisers">
+          <span>Advisers</span>
+          {panelModels.length ? panelModels.map((model, index) => <strong key={index}>{model}</strong>) : <strong>No advisers</strong>}
+        </div>}
+        <InlineNote>{strategy === "single" ? "Advisers are saved but not called." : "Unavailable advisers are skipped. Only the final model receives tools."} Each call follows normal grants, budgets, retention and usage accounting.</InlineNote>
         <FusionReadinessPanel readiness={readiness} />
       </section>
       <aside className="inspector wideInspector fusionInspector">
@@ -258,7 +240,7 @@ export function FusionPanel({ config, readiness, policies, policyId, onSelectPol
             <label className="full"><span>adviser temperature</span><input type="number" min="0" max="2" step="0.1" value={config.temperature} onChange={(event) => setConfig((current) => ({ ...current, temperature: Number(event.target.value) }))} /></label>
           </div>
           <InlineNote><code>local/*</code> targets the Local OpenAI-compatible provider. A hosted Cloudflare Worker cannot reach your laptop&apos;s loopback address; configure a network-reachable endpoint, or run ClawRouter locally with Ollama/LM Studio.</InlineNote>
-          <div className="inspectorActions"><button type="button" className="buttonSecondary" disabled={!canCheck} onClick={onCheck}><RefreshCw className="buttonIcon" aria-hidden="true" /><span>Check readiness</span></button><button type="submit" disabled={!canCheck || (strategy === "ensemble" && !advisers.length)}><ShieldCheck className="buttonIcon" aria-hidden="true" /><span>Save fusion model</span></button></div>
+          <div className="inspectorActions"><button type="button" className="buttonSecondary" disabled={!canCheck} onClick={onCheck}><RefreshCw className="buttonIcon" aria-hidden="true" /><span>Check readiness</span></button><button type="submit" disabled={!canCheck || (strategy === "ensemble" && !panelModels.length)}><ShieldCheck className="buttonIcon" aria-hidden="true" /><span>Save fusion model</span></button></div>
         </form>
       </aside>
     </div>
@@ -290,11 +272,6 @@ function FusionReadinessPanel({ readiness }: { readiness: FusionReadiness | null
   );
 }
 
-function shortFusionModel(model: string) {
-  const value = model.split("/").at(-1) ?? model;
-  return value.length > 18 ? `${value.slice(0, 16)}…` : value;
-}
-
 export function UpstreamGrantPanel({ policies, providers, grants, selected, form, setForm, error, onSave, onEdit, onNew, onRefresh, onRefreshQuota, onAuthorize, onRevoke, ready, busy, authorizationBusy }: {
   policies: AccessPolicy[];
   providers: ProviderRow[];
@@ -315,9 +292,6 @@ export function UpstreamGrantPanel({ policies, providers, grants, selected, form
   authorizationBusy: boolean;
 }) {
   const mutationDisabled = !ready || busy;
-  const active = grants.filter((grant) => grant.enabled).length;
-  const usable = grants.filter((grant) => grant.usable && grant.quotaStatus !== "cooldown").length;
-  const refreshable = grants.filter((grant) => grant.refreshConfigured && grant.hasRefreshToken).length;
   const selectedProvider = providers.find((provider) => provider.id === form.provider);
   const authorizationKind = selectedProvider?.auth?.authorization?.grantKind;
   const quotaProbe = Boolean(selectedProvider?.quota?.probes?.some((probe) => probe.grantKinds?.includes(form.kind) && (!probe.requiresRefreshToken || selected?.hasRefreshToken)));
@@ -325,11 +299,6 @@ export function UpstreamGrantPanel({ policies, providers, grants, selected, form
   return (
     <div className="entityLayout">
       <section className="mainPane">
-        <div className="overviewStrip">
-          <Metric label="active grants" value={String(active)} meta={`${grants.length} total`} />
-          <Metric label="usable" value={String(usable)} meta="ready for routing" />
-          <Metric label="refreshable" value={String(refreshable)} meta="rotatable OAuth grants" />
-        </div>
         <div className="tableSectionHeader"><div><strong>Upstream credentials</strong><span>Policy and tenant scoped provider access</span></div><button type="button" onClick={onNew}><Plus className="buttonIcon" aria-hidden="true" /><span>New grant</span></button></div>
         <EntityTable
           columns={["connection", "scope", "provider", "priority", "state"]}
@@ -413,11 +382,6 @@ export function AssignmentRulePanel({ policies, rules, selected, form, setForm, 
   return (
     <div className="entityLayout">
       <section className="mainPane">
-        <div className="overviewStrip">
-          <Metric label="active rules" value={String(rules.filter((rule) => rule.enabled).length)} meta={`${rules.length} total`} />
-          <Metric label="email rules" value={String(rules.filter((rule) => rule.kind.startsWith("email") || rule.kind === "exact_email").length)} meta="reconcile on rule change" />
-          <Metric label="GitHub rules" value={String(rules.filter((rule) => rule.kind.startsWith("github")).length)} meta="verified evidence only" />
-        </div>
         <div className="tableSectionHeader"><div><strong>Automatic assignments</strong><span>Identity evidence to managed group access</span></div><div className="inlineActions"><button type="button" className="buttonSecondary" onClick={onReconcile} disabled={busy}><RefreshCw className="buttonIcon" aria-hidden="true" /><span>Reconcile all</span></button><button type="button" onClick={openNewRule} disabled={busy}><Plus className="buttonIcon" aria-hidden="true" /><span>New rule</span></button></div></div>
         <EntityTable columns={["rule", "match", "groups", "policies", "state"]} columnTemplate="minmax(180px, 1fr) minmax(220px, 1.4fr) 90px 90px 100px" rows={rules.map((rule) => ({ id: rule.ruleId, active: selected?.ruleId === rule.ruleId, onClick: () => onEdit(rule), cells: [<EntityName icon={Users} title={rule.ruleId} subtitle={rule.provenance} />, `${rule.kind.replaceAll("_", " ")} · ${rule.subject}`, String(rule.groups.length), String(rule.policyIds.length), <Status label={rule.enabled ? "active" : "disabled"} tone={rule.enabled ? "active" : "revoked"} />] }))} />
       </section>
@@ -465,11 +429,6 @@ export function CredentialPanel({ policies, credentials, selected, form, setForm
   return (
     <div className="entityLayout">
       <section className="mainPane">
-        <div className="overviewStrip">
-          <Metric label="active credentials" value={String(Array.from(outcomes.values()).filter((outcome) => outcome.active).length)} meta={`${credentials.length} total`} />
-          <Metric label="bound policies" value={String(new Set(credentials.map((credential) => credential.policyId)).size)} meta={`${policies.length} available`} />
-          <Metric label="inactive" value={String(Array.from(outcomes.values()).filter((outcome) => !outcome.active).length)} meta="revoked, stale, or policy-disabled" />
-        </div>
         <div className="tableSectionHeader"><div><strong>Issued credentials</strong><span>Machine access bound to policies</span></div><button type="button" onClick={onNew}><Plus className="buttonIcon" aria-hidden="true" /><span>New credential</span></button></div>
         <EntityTable columns={["credential", "policy", "owner", "state"]} columnTemplate="minmax(190px, 1.25fr) minmax(150px, .9fr) minmax(180px, 1fr) 110px" rows={credentials.map((credential) => { const outcome = outcomes.get(credential.credentialId)!; return { id: credential.credentialId, active: selected?.credentialId === credential.credentialId, onClick: () => onEdit(credential), cells: [<EntityName icon={KeyRound} title={credential.credentialId} subtitle={credentialExpiryLabel(credential.expiresAt).label} />, credential.policyId, credential.principalId ?? "unassigned", <Status label={outcome.label} tone={outcome.tone} />] }; })} />
       </section>
@@ -518,11 +477,6 @@ export function BindingPanel({ policies, bindings, selected, missing, form, setF
   return (
     <div className="entityLayout">
       <section className="mainPane">
-        <div className="overviewStrip">
-          <Metric label="enabled bindings" value={String(bindings.filter((binding) => binding.enabled).length)} meta={`${bindings.length} total`} />
-          <Metric label="users" value={String(new Set(bindings.filter((binding) => binding.principalType === "user").map((binding) => binding.principalId)).size)} meta="direct principals" />
-          <Metric label="groups" value={String(new Set(bindings.filter((binding) => binding.principalType === "group").map((binding) => binding.principalId)).size)} meta="inherited principals" />
-        </div>
         <div className="tableSectionHeader"><div><strong>Principal bindings</strong><span>Explicit policy assignment and priority</span></div><button type="button" onClick={onNew} disabled={busy}><Plus className="buttonIcon" aria-hidden="true" /><span>New binding</span></button></div>
         <EntityTable columns={["principal", "type", "policy", "priority", "state"]} columnTemplate="minmax(220px, 1.4fr) 90px minmax(170px, 1fr) 80px 120px" rows={bindings.map((binding) => {
           const policy = policiesById.get(binding.policyId);
@@ -624,9 +578,10 @@ export function PolicyPanel({ keys, selected, providers, form, setForm, error, d
           {missing ? <InlineError message="This policy is no longer available. Your draft is preserved. Select another policy or start a new one." /> : null}
           {!ready ? <InlineNote>Saving is unavailable until policies load. You can keep editing your draft; use Retry refresh if loading fails.</InlineNote> : null}
           {dirty ? <InlineNote>Unsaved policy changes.</InlineNote> : null}
-          <div className="editorSectionHeader"><strong>Policy template</strong></div>
-          <div className="presetRow" aria-label="policy templates">{Object.keys(rolePresets).map((role) => <button key={role} type="button" className="buttonSecondary" onClick={() => onPreset(role as keyof typeof rolePresets)}>{role}</button>)}</div>
-          <div className="editorSectionHeader"><strong>Policy details</strong></div>
+          <details>
+            <summary>Apply a template</summary>
+            <div className="presetRow" aria-label="policy templates">{Object.keys(rolePresets).map((role) => <button key={role} type="button" className="buttonSecondary" onClick={() => onPreset(role as keyof typeof rolePresets)}>{role}</button>)}</div>
+          </details>
           <div className="formGrid compact" style={{ alignItems: "start" }}>
             <label><span>policy id</span><input ref={selected ? undefined : firstEditable} value={form.policyId} readOnly={Boolean(selected) || missing} onChange={(event) => setForm({ policyId: event.target.value })} /></label>
             <label><span>tenant</span><input ref={selected ? firstEditable : undefined} value={form.tenantId} onChange={(event) => setForm({ tenantId: event.target.value })} /></label>
@@ -634,9 +589,14 @@ export function PolicyPanel({ keys, selected, providers, form, setForm, error, d
             <label><span>status</span><select value={form.enabled ? "active" : "disabled"} onChange={(event) => setForm({ enabled: event.target.value === "active" })}><option value="active">active</option><option value="disabled">disabled</option></select></label>
             <PolicyAmountField kind="Daily" label="daily budget ($, UTC)" value={form.dailyBudgetMicros} onChange={value => setForm({ dailyBudgetMicros: value })} />
             <PolicyAmountField kind="Weekly" label="weekly budget ($, Monday UTC)" value={form.weeklyBudgetMicros} onChange={value => setForm({ weeklyBudgetMicros: value })} />
-            <label className="full"><span>Allowed service tiers · comma separated</span><input value={form.serviceTierAllowed} onChange={event => setForm({ serviceTierAllowed: event.target.value })} /></label>
-            <label className="full"><span>Per-model service tiers · JSON object</span><textarea value={form.serviceTierModels} onChange={event => setForm({ serviceTierModels: event.target.value })} placeholder='{"openai/gpt-6.1-sol":["default","flex","priority","ultrafast"]}' /></label>
-            <label className="full"><span>Limit hint</span><textarea maxLength={300} value={form.limitHint} onChange={event => setForm({ limitHint: event.target.value })} /></label>
+            <details className="full">
+              <summary>Service tiers and limit hint</summary>
+              <div className="formGrid compact">
+                <label className="full"><span>Allowed service tiers · comma separated</span><input value={form.serviceTierAllowed} onChange={event => setForm({ serviceTierAllowed: event.target.value })} /></label>
+                <label className="full"><span>Per-model service tiers · JSON object</span><textarea value={form.serviceTierModels} onChange={event => setForm({ serviceTierModels: event.target.value })} placeholder='{"openai/gpt-6.1-sol":["default","flex","priority","ultrafast"]}' /></label>
+                <label className="full"><span>Limit hint</span><textarea maxLength={300} value={form.limitHint} onChange={event => setForm({ limitHint: event.target.value })} /></label>
+              </div>
+            </details>
             <PolicyAmountField kind="Monthly" label="monthly budget ($)" value={form.monthlyBudgetMicros} onChange={value => setForm({ monthlyBudgetMicros: value })} />
             <PolicyAmountField kind="fixed" label="Fixed request cost ($)" value={form.requestCostDollars} onChange={value => setForm({ requestCostDollars: value })} placeholder="blank = manifest-priced routes only" title="Price in US dollars, using up to six decimal places. Required for any budgeted route without manifest pricing; blank uses versioned list pricing where available." />
             <PolicyAmountField kind="capabilities" label="Price per request by capability ($) · JSON object" value={form.requestCostsDollars} onChange={value => setForm({ requestCostsDollars: value })} placeholder={'{"search.web":0.001}'} title="Enter a JSON object with prices in US dollars, using up to six decimal places. Overrides the fixed request cost for each listed capability. Blank uses the policy-wide cost or manifest pricing." />
@@ -647,21 +607,22 @@ export function PolicyPanel({ keys, selected, providers, form, setForm, error, d
             <label className="full"><span>budget quota</span><select value={form.budgetScope} onChange={(event) => setForm({ budgetScope: event.target.value as PolicyForm["budgetScope"] })}><option value="policy">shared by policy</option><option value="principal">per maintainer</option></select></label>
             <label className="full"><span>request content retention</span><select value={form.retainRequestContent ? "enabled" : "disabled"} onChange={(event) => setForm({ retainRequestContent: event.target.value === "enabled" })}><option value="enabled">enabled · retain 30 days</option><option value="disabled">disabled</option></select></label>
           </div>
-          <InlineNote>Enabled by default. Users see this setting before use. A per-user exemption always overrides the policy.</InlineNote>
-          <div className="editorSectionHeader"><strong>Grant routing</strong><span>Active-tier selection and quota freshness</span></div>
-          <div className="formGrid compact">
-            <label><span>selection</span><select value={form.grantStrategy} onChange={(event) => setForm({ grantStrategy: event.target.value as PolicyForm["grantStrategy"] })}><option value="priority">priority · stable order</option><option value="round_robin">round robin</option><option value="least_used">least used</option><option value="most_remaining">most remaining</option><option value="threshold">threshold · consume then switch</option><option value="weighted_random">weighted random</option></select></label>
-            <label><span>stickiness</span><select value={form.grantStickiness} onChange={(event) => setForm({ grantStickiness: event.target.value as PolicyForm["grantStickiness"] })}><option value="none">none</option><option value="identity">user / credential</option><option value="session">session header</option></select></label>
-            <label><span>Paid environment fallback</span><select value={form.grantEnvironmentFallback ? "enabled" : "disabled"} onChange={event => setForm({ grantEnvironmentFallback: event.target.value === "enabled" })}><option value="disabled">disabled</option><option value="enabled">enabled when pool is unavailable</option></select></label>
-            <label><span>Included quota reserve (%)</span><input type="number" min="0" max="50" step="1" value={form.grantIncludedQuotaReservePercent} onChange={event => setForm({ grantIncludedQuotaReservePercent: event.target.value })} /></label>
-            <label><span>same-provider failover</span><select value={form.grantFailover ? "enabled" : "disabled"} onChange={(event) => setForm({ grantFailover: event.target.value === "enabled" })}><option value="enabled">enabled</option><option value="disabled">disabled</option></select></label>
-            <label><span>stale quota state</span><select value={form.grantStaleState} onChange={(event) => setForm({ grantStaleState: event.target.value as PolicyForm["grantStaleState"] })}><option value="allow">fail open · allow stale</option><option value="deny">fail closed · require fresh</option></select></label>
-            <label><span>fresh for (seconds)</span><input inputMode="numeric" min="30" max="86400" value={form.grantStaleAfterSeconds} onChange={(event) => setForm({ grantStaleAfterSeconds: event.target.value })} /></label>
-            <label><span>switch at used (%)</span><input type="number" inputMode="decimal" min="0" max="100" step="any" value={form.grantSwitchAtUsedPercent} disabled={form.grantStrategy !== "threshold"} onChange={(event) => setForm({ grantSwitchAtUsedPercent: event.target.value })} /></label>
-            <label><span>switch margin (%)</span><input type="number" inputMode="decimal" min="0" max="100" step="any" value={form.grantHysteresisPercent} disabled={form.grantStrategy !== "threshold"} onChange={(event) => setForm({ grantHysteresisPercent: event.target.value })} /></label>
-            <label className="full"><span>eligible grants · optional JSON map</span><textarea value={form.eligibleGrants} onChange={(event) => setForm({ eligibleGrants: event.target.value })} placeholder={'{"openai":["team-a","team,b"],"anthropic":["production"]}'} /></label>
-          </div>
-          <InlineNote>Priority always defines fallback tiers; the selection mode applies within the lowest available tier. An empty provider allowlist denies every grant for that provider. Fail-closed stale state requires a fresh response-header or provider-probe observation.</InlineNote>
+          <InlineNote>Retention is on by default. User exemptions override this policy.</InlineNote>
+          <details><summary>Grant routing · {form.grantStrategy} · paid fallback {form.grantEnvironmentFallback ? "on" : "off"}</summary>
+            <div className="formGrid compact">
+              <label><span>selection</span><select value={form.grantStrategy} onChange={(event) => setForm({ grantStrategy: event.target.value as PolicyForm["grantStrategy"] })}><option value="priority">priority · stable order</option><option value="round_robin">round robin</option><option value="least_used">least used</option><option value="most_remaining">most remaining</option><option value="threshold">threshold · consume then switch</option><option value="weighted_random">weighted random</option></select></label>
+              <label><span>stickiness</span><select value={form.grantStickiness} onChange={(event) => setForm({ grantStickiness: event.target.value as PolicyForm["grantStickiness"] })}><option value="none">none</option><option value="identity">user / credential</option><option value="session">session header</option></select></label>
+              <label><span>Paid environment fallback</span><select value={form.grantEnvironmentFallback ? "enabled" : "disabled"} onChange={event => setForm({ grantEnvironmentFallback: event.target.value === "enabled" })}><option value="disabled">disabled</option><option value="enabled">enabled when pool is unavailable</option></select></label>
+              <label><span>Included quota reserve (%)</span><input type="number" min="0" max="50" step="1" value={form.grantIncludedQuotaReservePercent} onChange={event => setForm({ grantIncludedQuotaReservePercent: event.target.value })} /></label>
+              <label><span>same-provider failover</span><select value={form.grantFailover ? "enabled" : "disabled"} onChange={(event) => setForm({ grantFailover: event.target.value === "enabled" })}><option value="enabled">enabled</option><option value="disabled">disabled</option></select></label>
+              <label><span>stale quota state</span><select value={form.grantStaleState} onChange={(event) => setForm({ grantStaleState: event.target.value as PolicyForm["grantStaleState"] })}><option value="allow">fail open · allow stale</option><option value="deny">fail closed · require fresh</option></select></label>
+              <label><span>fresh for (seconds)</span><input inputMode="numeric" min="30" max="86400" value={form.grantStaleAfterSeconds} onChange={(event) => setForm({ grantStaleAfterSeconds: event.target.value })} /></label>
+              <label><span>switch at used (%)</span><input type="number" inputMode="decimal" min="0" max="100" step="any" value={form.grantSwitchAtUsedPercent} disabled={form.grantStrategy !== "threshold"} onChange={(event) => setForm({ grantSwitchAtUsedPercent: event.target.value })} /></label>
+              <label><span>switch margin (%)</span><input type="number" inputMode="decimal" min="0" max="100" step="any" value={form.grantHysteresisPercent} disabled={form.grantStrategy !== "threshold"} onChange={(event) => setForm({ grantHysteresisPercent: event.target.value })} /></label>
+              <label className="full"><span>eligible grants · optional JSON map</span><textarea value={form.eligibleGrants} onChange={(event) => setForm({ eligibleGrants: event.target.value })} placeholder={'{"openai":["team-a","team,b"],"anthropic":["production"]}'} /></label>
+            </div>
+            <InlineNote>Priority always defines fallback tiers; the selection mode applies within the lowest available tier. An empty provider allowlist denies every grant for that provider. Fail-closed stale state requires a fresh response-header or provider-probe observation.</InlineNote>
+          </details>
           </fieldset>
         </form>
         <div className="editorSectionHeader serviceAccessHeader"><div><strong>Service access</strong><span>{formSelectionLabel}</span></div>{form.allProviders ? <span className="wildcardScope">Wildcard scope · all current and future services</span> : null}</div>

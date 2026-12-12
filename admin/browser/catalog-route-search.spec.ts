@@ -11,7 +11,7 @@ test("a member can find a later published proxy model by keyboard without changi
   await page.keyboard.type(model);
   await expect(titles).toHaveText(["Google Gemini"]);
   await expect(inspector.locator(".inspectorHeader h2")).toHaveText("Google Gemini");
-  await expect(inspector.locator(".facts")).toContainText(model + " · Not available in Playground");
+  await expect(inspector.locator(":scope > .facts")).toContainText(model + " · Not available in Playground");
   await expect(inspector.getByRole("button", { name: "Try in playground" })).toBeDisabled();
   await expect(page.locator(".catalogMeta span")).toHaveText("1 usable · 1 granted · 0 blocked");
 

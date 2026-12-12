@@ -182,12 +182,11 @@ for (const outcome of ["response", "error"] as const) {
   });
 }
 
-test("model suggestions edit the selected model draft, not a service request", async ({ page }) => {
+test("model drafts do not submit or replace service requests", async ({ page }) => {
   const provider = page.getByRole("combobox", { name: "Provider", exact: true });
   const target = page.getByRole("combobox", { name: "Model or request" });
-  const suggestion = page.getByRole("button", { name: "Return a concise JSON example." });
   await chooseFixtureOffer(page, "test-model", "responses", "test-model/reply-pro");
-  await suggestion.press("Space");
+  await page.getByRole("textbox", { name: "Message", exact: true }).fill("Return a concise JSON example.");
   await expect(page.getByRole("textbox", { name: "Message", exact: true })).toHaveValue("Return a concise JSON example.");
   await expect(target.locator("option:checked")).toHaveText("test-model/reply-pro");
   await expect(page.locator(".playgroundInspector")).toContainText("/v1/playground/v1/responses");
@@ -196,8 +195,8 @@ test("model suggestions edit the selected model draft, not a service request", a
   await chooseFixtureOffer(page, "test-service", "search · JSON");
   const body = page.getByRole("textbox", { name: "JSON request body" });
   await body.fill('{"query":"field guide"}');
-  await expect(suggestion).toHaveCount(0);
-  await expect(page.locator(".chatEmpty")).toContainText("JSON");
+  await expect(page.getByRole("textbox", { name: "Message", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("textbox", { name: "JSON request body" })).toBeVisible();
   await expect(provider).toHaveValue("test-service");
   await expect(page.locator(".chatExchange")).toHaveCount(0);
   expect(await requestCount(page)).toBe(0);
@@ -209,9 +208,9 @@ test("model suggestions edit the selected model draft, not a service request", a
   expect(JSON.parse(await page.locator(".debugPayload").innerText()).body).toEqual({ query: "field guide" });
   await expect(body).toHaveValue('{"query":"field guide"}');
   await page.getByRole("button", { name: "New chat" }).press("Enter");
-  await expect(suggestion).toHaveCount(0);
+  await expect(page.getByRole("textbox", { name: "Message", exact: true })).toHaveCount(0);
   await chooseFixtureOffer(page, "test-model", "chat completions", "test-model/example");
-  await expect(suggestion).toBeVisible();
+  await expect(page.getByRole("textbox", { name: "Message", exact: true })).toBeVisible();
 });
 
 test("a denied service keeps its JSON draft and its access explanation", async ({ page }) => {
