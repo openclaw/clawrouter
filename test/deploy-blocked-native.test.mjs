@@ -6,7 +6,7 @@ import {uploadMessage} from '../scripts/deploy-train-secrets.mjs';
 import {nativeVersion} from './helpers/deploy-native-fixture.mjs';
 const blue='11111111-1111-1111-1111-111111111111',green='22222222-2222-2222-2222-222222222222',recovery='33333333-3333-3333-3333-333333333333';
 const old='e'.repeat(64),candidate='f'.repeat(64),fingerprint='a'.repeat(64),oldId='prf_'+'9'.repeat(32);
-function fixture(){
+function fixture({blueRecovers=false}={}){
  let clock=0,latest={id:'initial',versions:[{version_id:blue,percentage:100}]},pool={schema:2,accepting:true,phase:'serving',
   slots:Array.from({length:8},(_,i)=>({generation:i===0?604:2,phase:i===0?'blocked':'ready',fingerprint,ids:i===0?[oldId]:[]})),
   pool:{grants:[],members:Array.from({length:8},(_,i)=>({boot:blue,quarantined:i===0})),issued:1,seen:{[oldId]:'complete'}}};
@@ -16,8 +16,8 @@ function fixture(){
  const events=[];
  const attest=version=>{
   const runtimeSha=version===green?candidate:old;
-  return {...structuredClone(pool),control:{schema:1,artifactProtocol:1,...(version!==blue?{blockedRecovery:1}:{}),revision:0,runtimeSha,fingerprint},
-   inspection:pool.slots.map((m,i)=>({slot:i,generation:m.generation,phase:m.phase,boot:pool.pool.members[i]?.boot??'',protocol:1,artifactProtocol:1,...(version!==blue?{blockedRecovery:1}:{}),runtimeSha,fingerprint,config:{runtimeSha,fingerprint},qualified:m.phase==='ready'}))};
+  return {...structuredClone(pool),control:{schema:1,artifactProtocol:1,...(version!==blue||blueRecovers?{blockedRecovery:1}:{}),revision:0,runtimeSha,fingerprint},
+   inspection:pool.slots.map((m,i)=>({slot:i,generation:m.generation,phase:m.phase,boot:pool.pool.members[i]?.boot??'',protocol:1,artifactProtocol:1,...(version!==blue||blueRecovers?{blockedRecovery:1}:{}),runtimeSha,fingerprint,config:{runtimeSha,fingerprint},qualified:m.phase==='ready'}))};
  };
  const api={latest:async()=>structuredClone(latest),version:async id=>versions[id],versions:async()=>Object.values(versions),deploy:async(distribution,message,expected,options={})=>{
   assert.equal(expected,latest.id);const journal=deploymentState({versions:distribution,annotations:{'workers/message':message}});
@@ -34,8 +34,8 @@ function fixture(){
   for(let i=0;i<8;i++){
    const m=pool.slots[i];
    if(m.phase==='blocked'){
-    if(version===blue)continue;
-    assert.equal(version,recovery);
+    if(version===blue&&!blueRecovers)continue;
+    assert.equal(version,blueRecovers?blue:recovery);
     (pool.retired??=[]).push({slot:i,generation:m.generation,ids:[...m.ids],seen:{[oldId]:'complete'}});
     for(const id of m.ids)delete pool.pool.seen[id];pool.pool.issued-=m.ids.length;m.ids=[];
    }
@@ -53,6 +53,30 @@ test('one blocked old slot adopts compatible control before normal eight-slot pa
   [blue,'repair-draining',false],[recovery,'repair-warming',true],[recovery,'draining',false],[green,'warming',true],[green,'warming',false],
  ]);
  assert.deepEqual(f.pool.retired[0].ids,[oldId]);assert.equal(f.latest.versions[0].version_id,green);
+});
+test('a blue control that already recovers blocked slots may retire the incarnation during the repair drain',async()=>{
+ const f=fixture({blueRecovers:true});assert.deepEqual(nativeRepairSlot(await f.control.snapshot(blue),old),{slot:0,generation:604});
+ await runNativeCutover({...f,timeoutMs:4000});
+ assert.equal(f.state.status,'done');assert.deepEqual(f.state.cutover.repair,{slot:0,generation:604});
+ assert.deepEqual(f.events.filter(e=>e[0]==='deploy').map(e=>e.slice(1)),[
+  [blue,'repair-draining',false],[recovery,'repair-warming',true],[recovery,'draining',false],[green,'warming',true],[green,'warming',false],
+ ]);
+ assert.equal(f.pool.retired.length,1);assert.deepEqual(f.pool.retired[0],{slot:0,generation:604,ids:[oldId],seen:{[oldId]:'complete'}});
+});
+test('a retired repair slot counts as drained only for its exact single tombstone and an empty pool',async()=>{
+ const f=fixture({blueRecovers:true}),repair={slot:0,generation:604};await f.control.admission(false,blue);
+ const drained=await f.control.snapshot(blue);assert.equal(nativeRepairDrained(drained,repair),true);
+ const changed=edit=>{const s=structuredClone(drained);edit(s);return nativeRepairDrained(s,repair);};
+ assert.equal(changed(s=>{s.retired[0].generation=603;}),false,'another generation');
+ assert.equal(changed(s=>{s.retired=[];}),false,'no tombstone');
+ assert.equal(changed(s=>{s.retired.push({...s.retired[0]});}),false,'duplicate tombstone');
+ assert.equal(changed(s=>{s.retired[0].slot=1;}),false,'another slot');
+ assert.equal(changed(s=>{s.slots[0].generation=605;}),true,'the replacement may already have started and drained');
+ assert.equal(changed(s=>{s.slots[0].generation=603;}),false,'slot behind its tombstone');
+ assert.equal(changed(s=>{s.pool.issued=1;s.pool.seen[oldId]='complete';}),false,'history still in the live pool');
+ assert.equal(changed(s=>{s.pool.grants.push({slot:3});}),false,'outstanding grant');
+ assert.equal(changed(s=>{s.accepting=true;s.phase='serving';}),false,'still accepting');
+ assert.equal(changed(s=>{s.slots[2].phase='ready';}),false,'another slot not drained');
 });
 for(const phase of ['repair-draining','repair-warming'])test('fresh-runner recovery resumes the durable blocked-slot transition: '+phase,async()=>{
  const f=fixture();

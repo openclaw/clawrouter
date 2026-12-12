@@ -130,9 +130,16 @@ export function nativeRepairSlot(value,runtimeSha) {
 }
 export function nativeRepairDrained(value,repair) {
   const s=snapshotState(value),m=s.slots[repair.slot],o=s.inspection?.[repair.slot];
-  return !s.accepting&&s.phase==='closed'&&s.pool.grants.length===0&&m.phase==='blocked'&&m.generation===repair.generation&&
+  if(m.phase==='blocked')return !s.accepting&&s.phase==='closed'&&s.pool.grants.length===0&&m.generation===repair.generation&&
     o?.phase==='blocked'&&o.generation===repair.generation&&s.slots.every((m,i)=>i===repair.slot||m.phase==='idle'&&m.ids.length===0&&s.pool.members[i]===null)&&
     s.pool.issued===m.ids.length&&Object.keys(s.pool.seen).length===m.ids.length&&m.ids.every(id=>Object.hasOwn(s.pool.seen,id));
+  // A blue control that already has blocked recovery fences this incarnation
+  // itself once no grant holds it, and may start its replacement before the
+  // drain closes. Exactly one tombstone for the blocked generation plus an
+  // ordinarily drained pool is the custody recovery control would otherwise
+  // create after adoption; nothing here acknowledges the old destruction.
+  const retired=s.retired?.filter(r=>r.slot===repair.slot)??[];
+  return nativeDrained(s)&&retired.length===1&&retired[0].generation===repair.generation&&m.generation>=repair.generation;
 }
 export function createNativeControl({ env = process.env, fetchImpl = fetch, wait = sleep, target } = {}) {
   const selected = nativeTarget(target, env);
