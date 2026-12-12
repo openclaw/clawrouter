@@ -40,11 +40,13 @@ export function createIsolatedResources({ env = process.env, identity = qualific
   if (!env.CLOUDFLARE_API_TOKEN) throw new Error('Cloudflare API credential missing');
   // No generic mutation API escapes this owner-scoped adapter. Production paths
   // cannot be passed by a caller, even one holding broad deployment credentials.
-  async function request(path, { method = 'GET', body, absent = false, raw = false } = {}) {
+  async function request(path, { method = 'GET', body, bytes, absent = false, raw = false } = {}) {
     const response = await fetchImpl('https://api.cloudflare.com/client/v4' + base + path, {
       method, redirect: 'error', signal: AbortSignal.timeout(30_000),
-      headers: { authorization: 'Bearer ' + env.CLOUDFLARE_API_TOKEN, 'content-type': 'application/json' },
-      ...(body === undefined ? {} : {body: JSON.stringify(body)}),
+      // KV values are raw bytes: Cloudflare documents octet-stream or multipart
+      // for value writes and does not store a JSON-typed body as the value.
+      headers: { authorization: 'Bearer ' + env.CLOUDFLARE_API_TOKEN, 'content-type': bytes === undefined ? 'application/json' : 'application/octet-stream' },
+      ...(bytes !== undefined ? {body: bytes} : body === undefined ? {} : {body: JSON.stringify(body)}),
     });
     if (absent && response.status === 404) { await response.body?.cancel(); return null; }
     if (!response.ok) { await response.body?.cancel(); const error = new Error('Isolated Cloudflare resource ' + method + ' failed: HTTP ' + response.status); error.status = response.status; throw error; }
@@ -135,7 +137,8 @@ export function createIsolatedResources({ env = process.env, identity = qualific
   async function mutation(label, write, observed) {
     await save({operation:label,state:'pending',at:now()});
     let failed = false, acknowledgement;
-    try { acknowledgement = await write(); } catch { failed = true; }
+    // Status only: a refused write otherwise looks identical to a slow read.
+    try { acknowledgement = await write(); } catch (error) { failed = true; console.error('Isolated resource write ' + label + ' was not acknowledged: ' + (Number.isInteger(error?.status) ? 'HTTP ' + error.status : 'no response')); }
     // Also reconcile HTTP errors: the server may have committed before a proxy
     // failed. No write is ever retried, even after a lost acknowledgement.
     const value = await observeResource(() => observed(acknowledgement), {now,wait});
@@ -157,7 +160,7 @@ export function createIsolatedResources({ env = process.env, identity = qualific
         const policy = await mutation('create-policy', () => request('/storage/kv/namespaces', {method:'POST',body:{title:identity.kv}}), kv);
         claimedKv=policy.id;
         const ownerPath='/storage/kv/namespaces/'+policy.id+'/values/release-owner';
-        await mutation('claim-policy',()=>request(ownerPath,{method:'PUT',body:markedOwner}),async()=>{
+        await mutation('claim-policy',()=>request(ownerPath,{method:'PUT',bytes:JSON.stringify(markedOwner)}),async()=>{
           const text=await request(ownerPath,{absent:true,raw:true});return text===JSON.stringify(markedOwner);
         });
         // Declare both possible creations before either POST. Fresh cleanup

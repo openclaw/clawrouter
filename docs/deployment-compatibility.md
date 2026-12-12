@@ -39,6 +39,14 @@ a bounded replay tombstone in the pool. Late old callbacks remain fenced; pendin
 grants prevent this replacement. An actual late destruction acknowledgment plus
 observed absence can still allow ordinary same-identity recovery.
 
+A deployed control that already has this recovery can fence the blocked
+incarnation itself while the coordinator's repair drain is still closing, and may
+start the replacement before admission closes. The coordinator treats exactly one
+tombstone for the blocked generation, with the pool otherwise ordinarily drained,
+as that same repaired custody and continues with control adoption. It does not
+wait for a blocked phase that the deployed control has already resolved, and it
+still refuses a missing, duplicate or different-generation tombstone.
+
 There is at most one exceptional identity replacement per logical slot. Further
 unresolved destruction preserves custody and stops recovery. Existing namespaces,
 credentials and accounting owners remain unchanged. A recovered slot adds one

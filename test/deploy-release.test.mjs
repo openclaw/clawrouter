@@ -105,14 +105,15 @@ function resourceFixture({loseCreate=false,foreign=false,failContainerDelete=fal
   const consumerValue=q=>({consumer_id:'fixture-consumer',type:'worker',script:foreignConsumer?'foreign-worker':identity.worker,dead_letter_queue:identity.dlq,...(q?{queue_id:q.queue_id,queue_name:q.queue_name}: {})});
   const response=value=>Response.json({success:true,result:value});
   const fetchImpl=async(url,init)=>{
-    const u=new URL(url),p=u.pathname.split('/accounts/'+identity.account)[1],body=init.body&&JSON.parse(init.body);calls.push({path:p,method:init.method});
+    const u=new URL(url),p=u.pathname.split('/accounts/'+identity.account)[1],body=init.body&&JSON.parse(init.body);calls.push({path:p,method:init.method,type:init.headers?.['content-type']});
     if(p==='/workers/subdomain')return response({subdomain:'fixture'});
     if(p==='/storage/kv/namespaces'){
       if(init.method==='POST'){kv={id:'f'.repeat(32),title:body.title};if(loseCreate){loseCreate=false;throw TypeError('lost ack');}return response(kv);}
       return response(kv?[kv]:[]);
     }
     if(p.includes('/values/release-owner')){
-      if(init.method==='PUT'){owner=JSON.stringify(body);return response(null);}
+      // Like the production API, a JSON-typed body is not stored as the value.
+      if(init.method==='PUT'){if(init.headers?.['content-type']!=='application/octet-stream')return new Response('',{status:400});owner=init.body;return response(null);}
       return owner===null?new Response('',{status:404}):new Response(owner);
     }
     if(p==='/storage/kv/namespaces/'+'f'.repeat(32)&&init.method==='DELETE'){kv=null;owner=null;return response(null);}
@@ -207,6 +208,14 @@ test('colliding resources are neither adopted nor deleted; partial cleanup retai
   const f=resourceFixture({failContainerDelete:true});await f.create().provision();f.addWorker();const result=await f.create().cleanup();assert.equal(result.complete,false);assert(f.kv,'owner marker must survive failed app deletion');
   assert.equal(f.calls.filter(x=>x.path==='/containers/applications/owned-app'&&x.method==='DELETE').length,1,'uncertain/failed delete is observed, never blindly retried');
   assert.throws(()=>createIsolatedResources({env:actionEnv,identity:{...f.identity,worker:'clawrouter-edge'}}),/Unowned/);
+});
+
+test('the ownership claim is written as raw KV value bytes and read back exactly',async()=>{
+  const f=resourceFixture();await f.create().provision();
+  const claim=f.calls.filter(x=>x.path.includes('/values/release-owner')&&x.method==='PUT');
+  assert.equal(claim.length,1,'the claim is written once and never replayed');
+  assert.equal(claim[0].type,'application/octet-stream');
+  assert.equal((await f.create().cleanup()).complete,true);
 });
 
 test('acknowledged queue IDs bypass stale list inventory in provisioning and fresh cleanup',async()=>{
