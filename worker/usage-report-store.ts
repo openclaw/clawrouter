@@ -457,7 +457,19 @@ function measureReport(sql: ReportSql, x: UsageShardInput, q: UsageReportQuery, 
   const layout = cellLayout(x, q), eligible = x.query.grain === 'day' && layout.blocks.length > 0, cells = eligible ? usableCells(sql) : null;
   const pending = eligible && (!cells || cells.folding) && !cellsPaused(sql) ? layout : undefined;
   const done = ({afterFold,...w}: UsageCandidateSize): UsageCandidateSize => ({ ...w, probe, ...(pending && afterFold ? {afterFold} : {}) });
+  function measureEdges() {
+    const edges = cellParts(q, layout, 0).raw.slice(1);
+    return charge(gross(sql, edges.map(p => 'SELECT length(CAST(event_json AS BLOB)) AS bytes FROM ' + p.from), edges.flatMap(p => p.bindings)));
+  }
   if (cut.source === 'projection') {
+    // Projection widths cannot price canonical partial slots. Reuse a complete
+    // cell probe or measure only those indexed edges while folding is pending.
+    const projected = (raw: UsageCandidateSize, folded?: UsageCandidateSize) => {
+      if (!pending || !raw.rows || (folded?.cellRows ?? 0) > completeUsageLimits.cellRows) return done(raw);
+      const afterFold = folded && folded.rows < cap && folded.afterFold ? folded.afterFold : measureEdges();
+      if (!fits(raw) && fits(afterFold)) throw new UsageVisibilityError('unavailable', 'migration');
+      return done({ ...raw, afterFold });
+    };
     // Select the aggregation plan independently of the pinned detail source.
     // Do not probe an unrelated unfolded tail for a small personal range.
     // An indexed prefix gives a lower bound for the alternative: if even
@@ -466,18 +478,18 @@ function measureReport(sql: ReportSql, x: UsageShardInput, q: UsageReportQuery, 
     const limit = cells && cells.tailUpperBound < 8192 ? 8192 : cap;
     let raw = charge(measurePlan(sql, x, q, cut, 'raw', limit));
     const prefix = limit < cap && raw.rows === limit;
-    if (!cells || (!prefix && fits(raw) && raw.rows <= 512 && raw.bytes <= 1024 * 1024)) return done(raw);
+    if (!cells || (!prefix && fits(raw) && raw.rows <= 512 && raw.bytes <= 1024 * 1024)) return projected(raw);
     // Rowid gaps can make the span much larger than the actual tail. Prove
     // the tail really visits at least as many rows before dismissing cells.
     if (!prefix && fits(raw) && cells.tailUpperBound >= raw.rows) {
       const tail = charge(gross(sql, ['SELECT 8 AS bytes FROM usage_events NOT INDEXED WHERE rowid > ?'], [cells.folded], raw.rows));
-      if (tail.rows === raw.rows) return done(raw);
+      if (tail.rows === raw.rows) return projected(raw);
     }
     const folded = charge(measurePlan(sql, x, q, cut, 'cells', cap, pending));
     const cheaper = () => folded.rows + (folded.cellRows ?? 0) <= raw.rows && folded.bytes <= raw.bytes;
     if (fits(folded) && cheaper()) return done(folded);
     if (prefix) raw = charge(measurePlan(sql, x, q, cut, 'raw'));
-    return done(fits(folded) && (!fits(raw) || cheaper()) ? folded : raw);
+    return fits(folded) && (!fits(raw) || cheaper()) ? done(folded) : projected(raw, folded);
   }
   const lag = completeUsageLimits.candidateRows / 10, share = completeUsageLimits.classifiedBytes / completeUsageLimits.shards;
   // While a tail wider than the fold lag catches up, the scoped raw range is measured first, while it stays within that
@@ -502,8 +514,7 @@ function measureReport(sql: ReportSql, x: UsageShardInput, q: UsageReportQuery, 
   if (pending) {
     // A capped prefix may omit edges. Only remeasure when neither scan reached exhaustion.
     const measured = raw.rows < cap ? raw.afterFold : viaCells && viaCells.rows < cap ? viaCells.afterFold : undefined;
-    const edges = cellParts(q, layout, 0).raw.slice(1);
-    const edgeWork = measured ?? charge(gross(sql, edges.map(p => 'SELECT length(CAST(event_json AS BLOB)) AS bytes FROM ' + p.from), edges.flatMap(p => p.bindings)));
+    const edgeWork = measured ?? measureEdges();
     if (fits(edgeWork)) throw new UsageVisibilityError('unavailable', 'migration');
   }
   return done(viaCells ?? raw);
