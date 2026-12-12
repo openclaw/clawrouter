@@ -152,6 +152,20 @@ test("opt-in activity batches active own keys, separates retained timestamps fro
   assert.deepEqual(await list(), plain);
 });
 
+test("activity preserves the legacy blank tenant shard address", async t => {
+  const env = await fixture(t, [["live", credential()]]);
+  await env.call("/policies/put", { policyId: "maintainer_access", policy: { ...policy, tenantId: "" } });
+  const shards = [], activity = { from: 1, calls: 2, tokens: 10, lastActiveAt: 42 };
+  env.USAGE_LEDGER = { idFromName: name => name, get: shard => ({ async fetch() {
+    shards.push(shard);
+    return Response.json({ from: activity.from, activity: [{ credentialId: "live", ...activity }] });
+  } }) };
+  const path = "/v1/session/credentials";
+  const response = await sessionCredentialsRequest(new Request(`https://clawrouter.example${path}?activity=1`), env, path, session);
+  assert.deepEqual(shards, ["policy::maintainer_access"]);
+  assert.deepEqual((await response.json()).credentials[0].activity, activity);
+});
+
 test("stalled activity fetch and body reads abort without hiding keys or healthy policy activity", { timeout: 3000 }, async t => {
   const env = await fixture(t, [["live", credential()]]);
   for (const policyId of ["slow_fetch", "slow_body"]) {

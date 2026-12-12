@@ -51,7 +51,7 @@ async function credentialActivity(env: Env, policies: AccessPolicyEntry[], keys:
   const tenants = new Map(policies.map(({ policyId, policy }) => [policyId, policy.tenantId ?? "default"]));
   await Promise.all([...groups].map(async ([policyId, credentialIds]) => {
     const tenantId = tenants.get(policyId);
-    if (!tenantId) return;
+    if (tenantId === undefined) return;
     const controller = new AbortController();
     let timer: ReturnType<typeof setTimeout> | undefined;
     try {

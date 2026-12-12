@@ -233,10 +233,13 @@ export class UsageLedgerObject implements DurableObject {
       const { daily: from } = usageCutoffs(now, 7);
       const activity = rows(this.sql.exec(`SELECT k.value AS credentialId,
         COALESCE(SUM(r.request_count), 0) AS calls, COALESCE(SUM(r.total_tokens), 0) AS tokens,
-        (SELECT occurred_at_ms FROM usage_events INDEXED BY usage_events_policy_credential
+        -- Cap the index walk before filtering former owners. A miss means unknown, not unused.
+        (SELECT MAX(occurred_at_ms) FROM (
+          SELECT occurred_at_ms, COALESCE(principal_key, principal_id) AS event_owner
+          FROM usage_events INDEXED BY usage_events_policy_credential
           WHERE policy_id = ? AND credential_id = k.value AND occurred_at_ms >= ?
-            AND json_quote(COALESCE(principal_key, principal_id)) IN (SELECT value FROM json_each(?))
-          ORDER BY occurred_at_ms DESC LIMIT 1) AS lastActiveAt
+          ORDER BY occurred_at_ms DESC LIMIT 64
+        ) WHERE json_quote(event_owner) IN (SELECT value FROM json_each(?))) AS lastActiveAt
         FROM json_each(?) AS k LEFT JOIN usage_rollups AS r INDEXED BY usage_rollups_owner
           ON r.principal_key IN (SELECT value FROM json_each(?)) AND r.policy_id = ? AND r.credential_key = json_quote(k.value)
           AND r.principal_nontext = 0 AND r.day_start_ms >= ? AND r.day_start_ms < ?

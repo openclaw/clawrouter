@@ -363,7 +363,7 @@ test("current keys show seven-day activity and disclose IDs on demand", async ({
   await expect(first).toContainText("7 days · UTC");
   await expect(first).toContainText("Last active here: 2026-07-01 00:01 UTC");
   await expect(list).toContainText("0 calls · 0 tokens");
-  await expect(list.locator("article").nth(1)).toContainText("Last active here: —");
+  await expect(list.locator("article").nth(1)).toContainText("Last active here: Unknown");
   await expect(list).toContainText("Activity unavailable");
   const id = first.getByText("key_one", { exact: true });
   const name = first.getByRole("button", { name: /Laptop/ });
