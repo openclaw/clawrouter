@@ -52,7 +52,8 @@ function ensureGrowthMeter(sql: ReportSql) {
   sql.exec("CREATE TABLE IF NOT EXISTS usage_report_cell_growth (id INTEGER PRIMARY KEY CHECK (id = 1), bytes INTEGER NOT NULL, resume_at INTEGER NOT NULL)");
   if ([...sql.exec("SELECT 1 FROM sqlite_master WHERE name = 'usage_report_cell_grow'")].length) return;
   // Dropping the cells (including on rollback) also drops their triggers.
-  sql.exec("INSERT OR REPLACE INTO usage_report_cell_growth VALUES (1, 0, 0)");
+  // The rebuilt table starts empty, but a pressure pause must survive rollback.
+  sql.exec("INSERT INTO usage_report_cell_growth VALUES (1, 0, 0) ON CONFLICT(id) DO UPDATE SET bytes = 0");
   sql.exec(`CREATE TRIGGER usage_report_cell_grow AFTER INSERT ON usage_report_cells BEGIN UPDATE usage_report_cell_growth SET bytes = bytes + ${charge("NEW")} WHERE id = 1; END`);
   sql.exec(`CREATE TRIGGER IF NOT EXISTS usage_report_cell_shrink AFTER DELETE ON usage_report_cells BEGIN UPDATE usage_report_cell_growth SET bytes = MAX(0, bytes - (${charge("OLD")})) WHERE id = 1; END`);
 }
