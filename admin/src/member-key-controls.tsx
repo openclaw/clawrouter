@@ -32,7 +32,7 @@ export function KeyIdentity({ name, credentialId }: { name: string; credentialId
   const [visible, setVisible] = useState(false);
   return <span className="keyIdentity"
     onPointerEnter={event => { if (event.pointerType === "mouse") setVisible(true); }}
-    onPointerLeave={event => { if (event.pointerType === "mouse") setVisible(false); }}>
+    onPointerLeave={event => { if (event.pointerType === "mouse" && !event.currentTarget.matches(":focus-within")) setVisible(false); }}>
     <button type="button" aria-expanded={visible} aria-controls={id} aria-describedby={id}
       onFocus={() => setVisible(true)} onBlur={() => setVisible(false)} onClick={() => setVisible(true)}
       onKeyDown={event => { if (event.key === "Escape") setVisible(false); }}>
