@@ -22,6 +22,7 @@ try{
  ({Controls,bind:bindControls}=await import(pathToFileURL(output+'/controls.mjs')));
 }finally{await rm(output,{recursive:true,force:true});}
 const {cursorUsageFixture}=await import('./helpers/personal-usage-cursor.mjs');
+const {DashboardRequestError}=await import('../src/dashboard-fetch.ts');
 const api=await import('../src/complete-usage.ts');
 const {parseUsageRangeInput}=await import('../src/usage-range.ts');
 function nodes(tree){return [tree,...(Array.isArray(tree?.props?.children)?tree.props.children:[tree?.props?.children]).flat(Infinity).filter(Boolean).flatMap(child=>typeof child==='object'?nodes(child):[])];}
@@ -38,7 +39,7 @@ function mount({full=true,audience='personal',controls=false}={}){
  const useRef=initial=>useState(()=>({current:initial}))[0];
  const useEffect=(setup,deps)=>{const i=cursor++,old=effects[i];if(!old||deps.some((v,j)=>!Object.is(v,old.deps[j])))pending.push(()=>{old?.cleanup?.();effects[i]={deps,cleanup:setup()};});};
  const useMemo=(create,deps)=>{const memo=useRef();if(!memo.current||deps.some((v,i)=>!Object.is(v,memo.current.deps[i])))memo.current={deps,value:create()};return memo.current.value;};
- const dependencies={useState,useRef,useEffect,useMemo,emptyFilters,parseUsageRangeInput,...api,downloadUsageFile:file=>downloads.push(file),setTimeout:fn=>{timeouts.set(++id,fn);return id;},clearTimeout:i=>timeouts.delete(i),setInterval:fn=>{intervals.set(++id,fn);return id;},clearInterval:i=>intervals.delete(i)};
+ const dependencies={DashboardRequestError,useState,useRef,useEffect,useMemo,emptyFilters,parseUsageRangeInput,...api,downloadUsageFile:file=>downloads.push(file),setTimeout:fn=>{timeouts.set(++id,fn);return id;},clearTimeout:i=>timeouts.delete(i),setInterval:fn=>{intervals.set(++id,fn);return id;},clearInterval:i=>intervals.delete(i)};
  const hooks=new Function(...Object.keys(dependencies),source+'; return {useUsageReport,usePersonalUsage};')(...Object.values(dependencies));
  const render=()=>{cursor=0;const data=audience==='personal'?hooks.usePersonalUsage(props):hooks.useUsageReport(props,audience);if(controls){bindControls({useState,useEffect});tree=Controls({data:data,keys:[]});}while(pending.length)pending.shift()();return data;};
  return {props,requests,downloads,render,get tree(){return tree;},tick:()=>{for(const [i,fn]of [...timeouts]){timeouts.delete(i);fn();}},interval:()=>{for(const fn of intervals.values())fn();},retire:()=>{alive=false;for(const e of effects)e?.cleanup?.();},reads:()=>requests.filter(r=>r.resolve)};
@@ -51,15 +52,70 @@ test('Home forty refresh ticks use summary without any retained cut; detail open
  const f=mount({full:false});await opened(f,report({cut:null}));for(let i=0;i<40;i++){f.interval();f.render();f.tick();const r=f.reads().at(-1),p=new URL(r.path,'https://console.example').searchParams;assert.equal(p.get('intent'),'summary');assert.equal(p.has('cut'),false);assert.equal(p.get('days'),'7');r.resolve(outcome(report({cut:null})));await flush();f.render();}
  f.props.full=true;f.render();f.render();f.tick();assert.equal(new URL(f.reads().at(-1).path,'https://console.example').searchParams.get('intent'),'browse');f.retire();
 });
+test('failed personal reports keep UTC counters separate from details and exports', async () => {
+  for (const [full, days, status] of [[false, 7, 503], [true, 30, 422]]) {
+    const f = mount({full});
+    f.render();
+    const h = f.render();
+    if (full) h.choosePreset(days, h.controls);
+    f.render(); f.tick();
+    const failure = new DashboardRequestError('{"error":{"code":"usage_unavailable"}}', status);
+    f.reads()[0].reject(failure); await flush();
+    const counters = f.reads()[1];
+    assert.equal(counters.path, '/v1/session/usage?personal_days=' + days);
+    const recorded = {from: Date.UTC(2026, 10, 11 - days), to: now, calls: 42, tokens: 148200};
+    counters.resolve(recorded); await flush();
+    const data = f.render();
+    assert.equal(data.report.recorded, recorded);
+    assert.equal(data.report.error, failure.message);
+    assert.equal(data.report.value, undefined);
+    await data.startExport('csv');
+    assert.equal(f.reads().length, 2);
+    data.reload(); assert.equal(f.render().report.recorded, undefined);
+    f.retire();
+  }
+});
+test('independent counters cannot cross session changes or substitute for other queries', async () => {
+  const f = mount(); f.render(); f.render(); f.tick();
+  f.reads()[0].reject(new DashboardRequestError('unavailable', 503)); await flush();
+  const pending = f.reads()[1];
+  f.props.scope.epoch++; f.render();
+  assert.equal(pending.init.signal.aborted, true);
+  pending.resolve({from: Date.UTC(2026, 10, 4), to: now, calls: 1, tokens: 2}); await flush();
+  assert.equal(f.render().report.recorded, undefined); f.retire();
+  for (const [audience, change, status] of [
+    ['admin', {}, 503], ['personal', {filters: {model: 'selected'}}, 422],
+    ['personal', {timezone: 'Asia/Kathmandu'}, 503], ['personal', {groupBy: 'key'}, 503],
+    ['personal', {}, 409], ['personal', {}, 410], ['personal', {}, 403],
+  ]) {
+    const g = mount({audience}); g.render(); g.render().preset(7, {...api.usageQueryTemplate(audience), ...change});
+    g.render(); g.tick(); g.reads()[0].reject(new DashboardRequestError('failed', status)); await flush();
+    assert.equal(g.reads().length, 1); g.retire();
+  }
+});
+test('missing counters never imply zero usage and a custom UTC range never requests them', async () => {
+  const f = mount(); f.render(); f.render(); f.tick();
+  const failure = new DashboardRequestError('unavailable', 503);
+  f.reads()[0].reject(failure); await flush();
+  f.reads()[1].resolve({from: Date.UTC(2026, 10, 4), to: now, calls: 0}); await flush();
+  const data = f.render();
+  assert.equal(data.report.recorded, undefined);
+  assert.equal(data.report.error, failure.message);
+  data.setControls({...data.controls, from: '2026-11-04', to: '2026-11-11'});
+  f.render(); f.tick(); f.reads()[2].reject(failure); await flush();
+  assert.equal(f.reads().length, 3); f.retire();
+});
 test('Home polls keep a failed read labelled and remove the summary on confirmed loss of access', async () => {
   const f = mount({full: false}), value = report({cut: null});
   await opened(f, value);
   const poll = () => { f.interval(); f.render(); f.tick(); return f.reads().at(-1); };
-  poll().reject(Error('Temporary failure'));
+  const failure = new DashboardRequestError('Temporary failure', 503);
+  poll().reject(failure);
   await flush();
   const stale = f.render().report;
   assert.equal(stale.value, value);
-  assert.equal(stale.error, 'Temporary failure');
+  assert.equal(stale.error, failure.message);
+  assert.equal(f.reads().length, 2);
   const pending = poll();
   assert.equal(f.render().report, stale);
   pending.resolve({kind: 'no_access'});
