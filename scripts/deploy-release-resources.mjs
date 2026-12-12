@@ -49,7 +49,13 @@ export function createIsolatedResources({ env = process.env, identity = qualific
       ...(bytes !== undefined ? {body: bytes} : body === undefined ? {} : {body: JSON.stringify(body)}),
     });
     if (absent && response.status === 404) { await response.body?.cancel(); return null; }
-    if (!response.ok) { await response.body?.cancel(); const error = new Error('Isolated Cloudflare resource ' + method + ' failed: HTTP ' + response.status); error.status = response.status; throw error; }
+    if (!response.ok) {
+      // Keep only the numeric API error code; never the message or body.
+      let code; try { code = (await response.json())?.errors?.[0]?.code; } catch { await response.body?.cancel().catch(() => {}); }
+      const error = new Error('Isolated Cloudflare resource ' + method + ' failed: HTTP ' + response.status); error.status = response.status;
+      if (Number.isSafeInteger(code)) error.code = code;
+      throw error;
+    }
     if (response.status === 204) return true;
     if (raw) return response.text();
     const value = await response.json();
@@ -134,14 +140,15 @@ export function createIsolatedResources({ env = process.env, identity = qualific
     if (!Array.isArray(value)) throw new Error('Incomplete isolated container inventory');
     return one(value, x => x.name === identity.container);
   };
-  async function mutation(label, write, observed) {
+  const refusal = error => Number.isInteger(error?.status) ? 'HTTP ' + error.status + (Number.isSafeInteger(error.code) ? ' (code ' + error.code + ')' : '') : 'no response';
+  async function mutation(label, write, observed, timeoutMs) {
     await save({operation:label,state:'pending',at:now()});
     let failed = false, acknowledgement;
     // Status only: a refused write otherwise looks identical to a slow read.
-    try { acknowledgement = await write(); } catch (error) { failed = true; console.error('Isolated resource write ' + label + ' was not acknowledged: ' + (Number.isInteger(error?.status) ? 'HTTP ' + error.status : 'no response')); }
+    try { acknowledgement = await write(); } catch (error) { failed = true; console.error('Isolated resource write ' + label + ' was not acknowledged: ' + refusal(error)); }
     // Also reconcile HTTP errors: the server may have committed before a proxy
     // failed. No write is ever retried, even after a lost acknowledgement.
-    const value = await observeResource(() => observed(acknowledgement), {now,wait});
+    const value = await observeResource(() => observed(acknowledgement), {now,wait,...(timeoutMs === undefined ? {} : {timeoutMs})});
     await save({operation:label,state:'observed',acknowledgementLost:failed,at:now()});
     return value;
   }
@@ -160,9 +167,25 @@ export function createIsolatedResources({ env = process.env, identity = qualific
         const policy = await mutation('create-policy', () => request('/storage/kv/namespaces', {method:'POST',body:{title:identity.kv}}), kv);
         claimedKv=policy.id;
         const ownerPath='/storage/kv/namespaces/'+policy.id+'/values/release-owner';
-        await mutation('claim-policy',()=>request(ownerPath,{method:'PUT',bytes:JSON.stringify(markedOwner)}),async()=>{
+        // A namespace that is already listed can still be unknown to the values
+        // API for a while. HTTP 404 is a definite refusal: nothing was stored.
+        // The claim is an idempotent PUT of the same bytes into this run's own
+        // namespace, so only that refusal permits issuing it again, every fifth
+        // observation. A lost or otherwise uncertain result is never reissued.
+        let refused=false, refusals=0, polls=0; const claimStarted=now();
+        const claim=async()=>{
+          refused=false;
+          try{return await request(ownerPath,{method:'PUT',bytes:JSON.stringify(markedOwner)});}
+          catch(error){if(error?.status===404){refused=true;refusals++;}throw error;}
+        };
+        await mutation('claim-policy',claim,async()=>{
+          if(refused){
+            if(++polls%5)return false;
+            try{await claim();}catch(error){if(!refused)console.error('Isolated resource write claim-policy was not acknowledged: '+refusal(error));return false;}
+          }
           const text=await request(ownerPath,{absent:true,raw:true});return text===JSON.stringify(markedOwner);
-        });
+        },300_000);
+        if(refusals)console.error('Isolated ownership claim was stored after '+refusals+' refused attempt(s) in '+(now()-claimStarted)+' ms');
         // Declare both possible creations before either POST. Fresh cleanup
         // cannot infer an unattempted creation from an absent list entry.
         journal={schema:1,owner,revision:0,queues:Object.fromEntries(queueNames.map(name=>[name,{phase:'creating'}]))};

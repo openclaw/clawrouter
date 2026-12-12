@@ -64,6 +64,13 @@ production. It generates short-lived isolated credentials in memory, uses the
 bounded synthetic-only provider fixture, and removes the credentials, saved Codex
 home and resources afterward. No real provider key enters qualification.
 
+A newly created namespace can be listed before the values API accepts writes to
+it. The ownership claim is an idempotent write of fixed bytes into that run's own
+namespace. Only a definite HTTP 404 refusal, which proves nothing was stored,
+permits issuing the same claim again, at most every five seconds for five minutes.
+A lost or otherwise uncertain claim result is still observed and never reissued,
+and no other setup write is repeated.
+
 Blue is built from the **deployed control source**, with its exact reproduced
 native payload. Green uses candidate control/payload. Recovery uses candidate
 compatible control with the exact old native payload. The source, determining
