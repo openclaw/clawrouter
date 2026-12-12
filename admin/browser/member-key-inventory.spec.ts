@@ -376,6 +376,7 @@ test("current keys show seven-day activity and disclose IDs on demand", async ({
   const id = first.locator("code");
   const name = first.locator("summary");
   await expect(id).toBeHidden();
+  await expect(name).toHaveAttribute("title", "Key ID: key_one");
   await expect(first.getByRole("button", { name: "Renew" })).toHaveCount(0);
   await expect(page.locator(".myKeysCreate")).toBeHidden();
   if (isMobile) await name.tap();

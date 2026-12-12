@@ -278,7 +278,7 @@ export function MyKeysCard({ policies, credentials, policyIds, feedback, onDraft
       <div className="myKeysList">
         {visible.map((credential) => <article key={credential.credentialId}>
           <details>
-            <summary>
+            <summary title={`Key ID: ${credential.credentialId}`}>
               <span>
                 <strong>{credential.name?.trim() || "Unnamed key"}</strong>
                 <small>{credential.policyId} · {credential.active ? "active" : credential.enabled ? "inactive" : "revoked"}</small>
