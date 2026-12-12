@@ -568,7 +568,13 @@ export function PolicyPanel({ keys, selected, providers, form, setForm, error, d
         />
       </section>
       <aside className="inspector wideInspector grantEditor" aria-busy={busy}>
-        <form id={policyFormId} onSubmit={onSave}>
+        <form id={policyFormId} onSubmit={onSave} onInvalidCapture={event => {
+          // Reveal the field before native validation focuses the first invalid control.
+          if (event.target instanceof HTMLElement) {
+            const section = event.target.closest("details");
+            if (section) section.open = true;
+          }
+        }}>
           <fieldset className="grantEditorFields">
           <div className="grantEditorHeader">
             <InspectorHeader icon={KeyRound} title={form.policyId || "New access policy"} subtitle={`${form.tenantId || "default"} · ${form.tokenRole || "custom"} · ${formServiceLabel}`} />

@@ -111,6 +111,21 @@ for (const theme of ["light", "dark"] as const) {
   });
 }
 
+test("saving reveals a collapsed invalid routing field without writing", async ({ page }) => {
+  const state = await fixture(page);
+  await open(page);
+  const routing = page.locator("summary").filter({ hasText: "Grant routing" });
+  await routing.press("Enter");
+  const reserve = page.getByRole("spinbutton", { name: "Included quota reserve (%)" });
+  await reserve.fill("51");
+  await routing.press("Enter");
+  await expect(reserve).toBeHidden();
+  await page.getByRole("button", { name: "Save policy", exact: true }).press("Enter");
+  await expect(reserve).toBeVisible();
+  await expect(reserve).toBeFocused();
+  expect(state.writes).toHaveLength(0);
+});
+
 test("a policy with fractional routing percentages saves from the keyboard without rounding", async ({ page }) => {
   const state = await fixture(page);
   Object.assign(state.policies[0].grantRouting, { switchAtUsedPercent: 87.5, hysteresisPercent: 2.25 });
