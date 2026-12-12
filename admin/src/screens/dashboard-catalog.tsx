@@ -298,7 +298,9 @@ export function MyKeysCard({ policies, credentials, policyIds, feedback, onDraft
   return (
     <section className="dashboardPanel myKeysPanel">
       <DashboardPanelHeader title="My keys" meta={meta} />
-      <p className="panelIntro">Each proxy key uses your identity and one of your policies.</p>
+      <p className="panelIntro">{visible.some(key => key.enabled && key.activity)
+        ? "Calls, tokens and last active reflect only each key’s current policy and location."
+        : "Each proxy key uses your identity and one of your policies."}</p>
       <CredentialNotice state={feedback} />
       {readNote ? <div className="inlineNote" role="status">{readNote}</div> : null}
       {readFailed && !feedback.error ? <ConsoleRetryButton label="Retry key access" pendingLabel="Retrying…" /> : null}

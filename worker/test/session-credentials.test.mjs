@@ -121,6 +121,8 @@ test("opt-in activity batches active own keys, separates retained timestamps fro
   for (const [i, [key, at, owner = " OWNER@Example.com ", policyId = "maintainer_access"]] of [
     ["live", from - 1], ["live", from], ["live", now - 10], ["live", now, "other@example.com"],
     ["live", now, null], ["live", now, session.email, "other_policy"], ["old", from - 1], ["idle", now - 31 * 86400000],
+    // Same owner and key, but activity before reassignment belongs to the previous policy.
+    ["idle", now - 5, session.email, "previous_policy"],
   ].entries()) f.insert({ ...syntheticUsage(i, now), credential_id: key, principal_id: owner, policy_id: policyId, occurred_at_ms: at, total_tokens: 10 });
   // Older writers could store a raw principal without a normalized projection.
   f.db.exec("UPDATE usage_events SET principal_key = NULL WHERE id = 'event-2'");
@@ -148,4 +150,31 @@ test("opt-in activity batches active own keys, separates retained timestamps fro
   assert.deepEqual(await list(), plain);
   env.USAGE_LEDGER = undefined;
   assert.deepEqual(await list(), plain);
+});
+
+test("stalled activity fetch and body reads abort without hiding keys or healthy policy activity", { timeout: 3000 }, async t => {
+  const env = await fixture(t, [["live", credential()]]);
+  for (const policyId of ["slow_fetch", "slow_body"]) {
+    await env.call("/policies/put", { policyId, policy });
+    env.credentials.set(policyId, { ...credential(), policyId });
+  }
+  const signals = new Map();
+  const stall = () => new Promise(() => {});
+  env.USAGE_LEDGER = { idFromName: name => name, get: () => ({ async fetch(url, init) {
+    const { policyId } = JSON.parse(init.body);
+    signals.set(policyId, init.signal);
+    if (policyId === "slow_fetch") return stall();
+    if (policyId === "slow_body") return { ok: true, json: stall };
+    return Response.json({ from: 1, activity: [{ credentialId: "live", calls: 2, tokens: 10, lastActiveAt: 42 }] });
+  } }) };
+  const path = "/v1/session/credentials";
+  const response = await sessionCredentialsRequest(new Request(`https://clawrouter.example${path}?activity=1`), env, path, session);
+  assert.equal(response.status, 200);
+  const { credentials } = await response.json();
+  assert.deepEqual(Object.fromEntries(credentials.map(key => [key.credentialId, key.activity])), {
+    live: { from: 1, calls: 2, tokens: 10, lastActiveAt: 42 }, slow_fetch: undefined, slow_body: undefined,
+  });
+  assert.ok(signals.get("slow_fetch").aborted);
+  assert.ok(signals.get("slow_body").aborted);
+  assert.equal(signals.get("maintainer_access").aborted, false);
 });

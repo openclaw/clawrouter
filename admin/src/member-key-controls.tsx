@@ -23,7 +23,7 @@ export function KeyActivitySummary({ activity }: { activity?: KeyActivity }) {
   return <span className="keyActivity">
     <span>{calls.toLocaleString()} {calls === 1 ? "call" : "calls"} · {tokens.toLocaleString()} tokens</span>
     <small title={`Since ${new Date(from).toUTCString()}`}>7 days · UTC</small>
-    <small>Last active: {last === null ? "No retained activity" : <time dateTime={last}>{last.slice(0, 16).replace("T", " ")} UTC</time>}</small>
+    <small>Last active here: {last === null ? "—" : <time dateTime={last}>{last.slice(0, 16).replace("T", " ")} UTC</time>}</small>
   </span>;
 }
 

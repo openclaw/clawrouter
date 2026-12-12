@@ -35,6 +35,8 @@ export async function sessionCredentialsRequest(request: Request, env: Env, path
   }
 }
 
+const activityDeadlineMs = 750;
+
 interface Activity { calls: number; tokens: number; lastActiveAt: number | null; from: number }
 
 async function credentialActivity(env: Env, policies: AccessPolicyEntry[], keys: { credentialId: string; policyId: string; active: boolean }[], principal: string) {
@@ -50,18 +52,32 @@ async function credentialActivity(env: Env, policies: AccessPolicyEntry[], keys:
   await Promise.all([...groups].map(async ([policyId, credentialIds]) => {
     const tenantId = tenants.get(policyId);
     if (!tenantId) return;
+    const controller = new AbortController();
+    let timer: ReturnType<typeof setTimeout> | undefined;
     try {
-      const response = await usageStub(env, tenantId, policyId).fetch("https://clawrouter.internal/credential-activity", {
-        method: "POST", body: JSON.stringify({ policyId, principal, credentialIds, now }),
+      // Some bindings ignore abort; race the body read too, before publishing any result.
+      const deadline = new Promise<undefined>(resolve => {
+        timer = setTimeout(() => {
+          resolve(undefined);
+          controller.abort();
+        }, activityDeadlineMs);
       });
-      if (!response.ok) return;
-      const { from, activity } = await response.json<{ from: number; activity: Array<Omit<Activity, "from"> & { credentialId: string }> }>();
+      const read = usageStub(env, tenantId, policyId).fetch("https://clawrouter.internal/credential-activity", {
+        method: "POST", body: JSON.stringify({ policyId, principal, credentialIds, now }), signal: controller.signal,
+      }).then(response => response.ok
+        ? response.json<{ from: number; activity: Array<Omit<Activity, "from"> & { credentialId: string }> }>()
+        : undefined);
+      const data = await Promise.race([read, deadline]);
+      if (!data) return;
+      const { from, activity } = data;
       for (const { credentialId, calls, tokens, lastActiveAt } of activity) {
         if (credentialIds.includes(credentialId) && Number.isSafeInteger(from) && Number.isSafeInteger(calls) && Number.isSafeInteger(tokens)
           && (lastActiveAt === null || Number.isSafeInteger(lastActiveAt))) result.set(credentialId, { calls, tokens, lastActiveAt, from });
       }
     } catch {
       // An unavailable or older shard must not hide keys or imply zero usage.
+    } finally {
+      clearTimeout(timer);
     }
   }));
   return result;
