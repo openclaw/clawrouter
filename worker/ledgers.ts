@@ -201,9 +201,21 @@ export class UsageLedgerObject implements DurableObject {
         // A report read wakes an idle or newly upgraded shard so its cells catch up.
         await this.scheduleUsageAlarm(Date.now(), true).catch(() => undefined);
         return json(result);
-      } catch {
+      } catch (error) {
+        const message = error instanceof Error ? error.message : "";
+        const category = /SQLITE_FULL|database or disk is full|storage limit/i.test(message) ? "storage_full"
+          : /SQLITE|SQL error/i.test(message) ? "sql" : "other";
+        console.log(JSON.stringify({ event: "usage_report_read_failed", category, databaseSize: this.sql.databaseSize }));
         return json({ kind: "unavailable", reason: "source" });
       }
+    }
+    if (request.method === "POST" && url.pathname === "/personal-daily") {
+      const { policyId, principal, from, to } = await request.json<{ policyId: string; principal: string; from: number; to: number }>();
+      if (!usageRollupProgress(this.sql).complete || !normalizeEmail(principal)) return errorResponse("usage_unavailable", "Rollups unavailable", 503);
+      const owner = rollupOwnerCondition(this.sql, { kind: "principal", id: principal })!;
+      return json(first(this.sql.exec(`SELECT COALESCE(SUM(request_count), 0) AS calls, COALESCE(SUM(total_tokens), 0) AS tokens
+        FROM usage_rollups INDEXED BY usage_rollups_owner WHERE ${owner.where} AND policy_id = ?
+        AND day_start_ms >= ? AND day_start_ms <= ?`, ...owner.params, policyId, from, to)));
     }
     if (request.method === "POST" && (url.pathname === "/personal-report" || url.pathname === "/personal-events")) {
       const body = await request.json<{ query: UsageReportQuery; limit: number; before?: UsageEventPosition; includeEqualId?: boolean }>();
