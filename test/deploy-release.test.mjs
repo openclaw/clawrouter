@@ -100,7 +100,7 @@ test('interrupted turn may fail or retry; only a successful distinct context ans
   assert.equal(assertContextAnswer(client,{turn:{id:'new'}},'expected').answerSha256,'expected');
 });
 
-function resourceFixture({loseCreate=false,foreign=false,failContainerDelete=false,containerResponse,containerDeleteReads=0,foreignConsumer=false,nonemptyDlq=false,usageBacklogReads=0,changeConsumerWhileDraining=false,hideQueueLists=false,queueReadDelays=0,loseQueueCreateAck=false,failQueueDelete=false}={}){
+function resourceFixture({claimRefusals=0,claimStatus=404,loseCreate=false,foreign=false,failContainerDelete=false,containerResponse,containerDeleteReads=0,foreignConsumer=false,nonemptyDlq=false,usageBacklogReads=0,changeConsumerWhileDraining=false,hideQueueLists=false,queueReadDelays=0,loseQueueCreateAck=false,failQueueDelete=false}={}){
   const identity=qualificationIdentity(actionEnv),calls=[],operations=[],queues=[],queueReads=new Map();let kv=foreign?{id:'f'.repeat(32),title:identity.kv}:null,owner=null,bucket=null,worker=null,app=null,time=0,pendingContainerDeleteReads=null,consumer=false;
   const consumerValue=q=>({consumer_id:'fixture-consumer',type:'worker',script:foreignConsumer?'foreign-worker':identity.worker,dead_letter_queue:identity.dlq,...(q?{queue_id:q.queue_id,queue_name:q.queue_name}: {})});
   const response=value=>Response.json({success:true,result:value});
@@ -113,7 +113,7 @@ function resourceFixture({loseCreate=false,foreign=false,failContainerDelete=fal
     }
     if(p.includes('/values/release-owner')){
       // Like the production API, a JSON-typed body is not stored as the value.
-      if(init.method==='PUT'){if(init.headers?.['content-type']!=='application/octet-stream')return new Response('',{status:400});owner=init.body;return response(null);}
+      if(init.method==='PUT'){if(init.headers?.['content-type']!=='application/octet-stream')return new Response('',{status:400});if(claimRefusals-->0)return Response.json({success:false,errors:[{code:10013,message:'never logged'}]},{status:claimStatus});owner=init.body;return response(null);}
       return owner===null?new Response('',{status:404}):new Response(owner);
     }
     if(p==='/storage/kv/namespaces/'+'f'.repeat(32)&&init.method==='DELETE'){kv=null;owner=null;return response(null);}
@@ -216,6 +216,26 @@ test('the ownership claim is written as raw KV value bytes and read back exactly
   assert.equal(claim.length,1,'the claim is written once and never replayed');
   assert.equal(claim[0].type,'application/octet-stream');
   assert.equal((await f.create().cleanup()).complete,true);
+});
+
+const claimWrites=f=>f.calls.filter(x=>x.path.includes('/values/release-owner')&&x.method==='PUT').length;
+test('a new namespace that the values API does not know yet receives the same claim again after each definite refusal',async()=>{
+  const f=resourceFixture({claimRefusals:3}),lines=[],error=console.error;console.error=line=>lines.push(String(line));
+  try{await f.create().provision();}finally{console.error=error;}
+  assert.equal(claimWrites(f),4,'three refused attempts and the stored claim');
+  assert.equal(lines.filter(x=>x.includes('HTTP 404 (code 10013)')).length,1,'the first refusal is reported with its numeric code only');
+  assert(lines.some(x=>/stored after 3 refused attempt\(s\)/.test(x)));assert(lines.every(x=>!x.includes('never logged')));
+  assert.equal((await f.create().cleanup()).complete,true);
+});
+test('a claim that is refused for the whole window stops at its deadline with bounded writes',async()=>{
+  const f=resourceFixture({claimRefusals:Infinity}),error=console.error;console.error=()=>{};
+  try{await assert.rejects(f.create().provision(),/observation deadline/);}finally{console.error=error;}
+  assert(claimWrites(f)>1&&claimWrites(f)<=62,'reissued at most every fifth observation for five minutes: '+claimWrites(f));
+});
+test('an uncertain claim result is observed and never issued again',async()=>{
+  const f=resourceFixture({claimRefusals:Infinity,claimStatus:502}),error=console.error;console.error=()=>{};
+  try{await assert.rejects(f.create().provision(),/observation deadline/);}finally{console.error=error;}
+  assert.equal(claimWrites(f),1);
 });
 
 test('acknowledged queue IDs bypass stale list inventory in provisioning and fresh cleanup',async()=>{
