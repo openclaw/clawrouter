@@ -14,8 +14,9 @@ const cookie = "a".repeat(64);
 const eventCount = 165_000;
 const profile = process.env.CLAWROUTER_LEDGER_PROFILE === "1";
 const readLimits = {
+  "daily summary": 12_000,
   admin: 175_000, principal: 65_000, credential: 65_000, "session usage": 75_000,
-  "daily summary": 12_000, "session report": 125_000, "session events": 5_000, alarm: 1_000, ingest: 100,
+  "session report": 125_000, "session events": 5_000, alarm: 1_000, ingest: 100,
 };
 const baselineSnapshotHashes = {
   admin: "9b5e3e09f91cb0306d4fb32d9ca93727c3725c20cb488ef82c491e4c726f12dc",
