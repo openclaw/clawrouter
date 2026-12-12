@@ -118,7 +118,7 @@ test('new personal missing fields remain unknown, known zero money remains zero 
 test('admin zero, missing values, retained identities, exact remainder and stale states are honest in rendered output',()=>{
  const d=completeData({},'admin');let html=renderToStaticMarkup(createElement(CompleteUsageScreen,{data:d}));assert.match(html,/Usage in discovered locations/);assert.match(html,/No calls in discovered locations for this range/);assert.match(html,/Other former locations may contain retained calls/);assert.match(html,/Not all historical locations have been assessed/);assert.match(html,/Recorded accounting amount/);assert.match(html,/Not reported/);
  d.report.value.groups=[{identity:{owner:'retired@example.com',value:'retired-key'},metrics:{...emptyMetrics,calls:3},costs:[],recordedChargeMicros:0,chargeReportedCalls:0}];d.report.value.query.groupBy='key';d.report.value.rank={offset:100,distinctGroups:201,hasMore:true,exact:true};d.report.value.remainder.metrics={...emptyMetrics,calls:7};html=renderToStaticMarkup(createElement(ExactRanking,{data:d}));assert.match(html,/retired@example.com · retired-key/);assert.match(html,/Exact remainder outside this rank page: 7 calls/);assert.match(html,/Previous ranks/);assert.match(html,/Next ranks/);
- d.eventsShown=true;d.events.error='Refresh required (410)';html=renderToStaticMarkup(createElement(CompleteUsageScreen,{data:d}));assert.match(html,/Old displayed report; Refresh required/);assert.match(html,/not a current usable snapshot/);
+ d.eventsShown=true;d.events.error='Refresh required (410)';html=renderToStaticMarkup(createElement(CompleteUsageScreen,{data:d}));assert.match(html,/role="alert">Refresh required/);assert.doesNotMatch(html,/Retry event page|Export current page CSV/);
  for(const error of ['No current access','Outside retained range','Usage capacity unavailable']){const failed={...d,report:{loading:false,error},query:undefined};html=renderToStaticMarkup(createElement(CompleteUsageScreen,{data:failed}));assert.ok(html.includes(error));assert.doesNotMatch(html,/No calls in discovered locations for this range/);}
 });
 
@@ -130,7 +130,7 @@ test('invalid original calendar input remains visible as an alert with no report
  assert.doesNotMatch(html,/Export refreshed snapshot JSON/);
  const p={...data(),...d,audience:'personal',controls:{...data().controls,...input,rollingDays:undefined}};
  html=renderToStaticMarkup(createElement(MyUsageScreen,{data:p}));assert.ok(html.includes('<div role="alert"><p>Invalid calendar date.</p>'));assert.ok(html.includes('value="'+input.from+'"'));assert.doesNotMatch(html,/No calls in discovered locations/);
- assert.ok(html.includes('<button type="button" disabled="">Export refreshed snapshot JSON</button>'));
+ assert.doesNotMatch(html,/Export refreshed snapshot JSON/);
 });
 // Fixed instants: the displayed wall clocks repeat or run backwards while elapsed time remains positive.
 for (const [timezone, start, end, startSuffix, endSuffix] of [
@@ -193,10 +193,11 @@ test('admin selected controls are distinct from disclosed effective retention bo
 
 for(const audience of ['personal','admin'])test(audience+' initial failure keeps empty custom controls without fabricated report data',()=>{
  const d={...completeData({},audience),query:undefined,report:{error:'Usage capacity unavailable; narrow the range or filters (422)',loading:false}};
- const html=renderToStaticMarkup(createElement(CompleteUsageScreen,{data:d}));
- assert.match(html,/Usage capacity unavailable/);assert.match(html,/Custom interval and exact filters/);
- assert.match(html,/<label>Start<input required="" value=""/);assert.match(html,/<label>End<input required="" value=""/);
- assert.match(html,new RegExp('<option selected="">'+(audience==='admin'?'user':'model')+'</option>'));
+ const html = renderToStaticMarkup(audience === 'admin' ? createElement(CompleteUsageScreen,{data:d}) : createElement(MyUsageScreen,{data:{...data(), ...d}}));
+ assert.match(html,/Usage capacity unavailable/);
+ assert.match(html,audience==='admin'?/Custom interval and exact filters/:/Custom dates &amp; exact filters/);
+ assert.match(html,/<label>Start<input[^>]*value=""/);assert.match(html,/<label>End[^<]*<input[^>]*value=""/);
+ assert.match(html,new RegExp('<option (?:value="model" )?selected="">'+(audience==='admin'?'user':'Model')+'</option>'));
  assert.equal(html.includes('user (exact)'),audience==='admin');assert.doesNotMatch(html,/No calls in discovered locations|Exact usage over time|Export refreshed snapshot|<dt>Model calls/);
 });
 

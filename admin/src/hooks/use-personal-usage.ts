@@ -4,27 +4,25 @@ import { DashboardRequestError, type ConsoleRequest } from '../dashboard-fetch';
 import type { CapturedSessionScope } from '../session-scope';
 import { emptyFilters, type PersonalUsageQuery } from '../personal-usage';
 import { parseUsageRangeInput, type UsageRangeInput } from '../usage-range';
-import { completeQueryString, completeValue, downloadUsageFile, exportRefreshedUsage, releaseUsage, usageEndpoint, usageQueryTemplate, type UsageQueryTemplate, type UsageAudience } from '../complete-usage';
+import { completeQueryString, downloadUsageFile, exportRefreshedUsage, releaseUsage, usageEndpoint, usageQueryTemplate, type UsageQueryTemplate, type UsageAudience } from '../complete-usage';
 function rangeControls(query:Pick<CompleteUsageQuery,'from'|'to'|'timezone'>):UsageRangeInput{return {from:new Date(query.from).toISOString(),to:new Date(query.to).toISOString(),timezone:query.timezone};}
 interface ReadState<T> { key:string; value?:T; loading:boolean; error:string; state?:string }
-interface RecordedUsage { from:number; to:number; calls:number; tokens:number }
-type ReportState = ReadState<CompleteUsageReport> & { recorded?: RecordedUsage };
-function invalidatesSummary(error: unknown) {
-  return error instanceof DashboardRequestError && [401, 403, 409, 410].includes(error.status);
-}
-function matchesPreset(value: RecordedUsage, days: 7 | 30) {
-  const day = 86_400_000;
-  return value && [value.from, value.to, value.calls, value.tokens].every(n => Number.isSafeInteger(n) && n >= 0)
-    && value.to <= 8_640_000_000_000_000 && value.from === (Math.floor(value.to / day) - days + 1) * day;
+function readFailure(error: unknown) {
+  const status = error instanceof DashboardRequestError ? error.status : 0;
+  const state = status === 401 || status === 403 ? 'no_access'
+    : status === 409 ? 'changed' : status === 410 ? 'expired'
+    : !status || status === 408 || status >= 500 ? 'transient' : 'invalid';
+  return {state, error: error instanceof Error ? error.message : String(error)};
 }
 export interface UsageHookOptions {request:ConsoleRequest;scope:CapturedSessionScope;active:boolean;full:boolean}
 /** Shared computation, instance-owned caches. Admin and personal never share roots/data. */
 export function useUsageReport({request,scope,active,full}:UsageHookOptions,audience:UsageAudience) {
   const [selection,setSelection]=useState<{query?:CompleteUsageQuery;days:7|30;cut?:string;presetQuery?:UsageQueryTemplate;rangeInput?:UsageRangeInput}>({days:7});
   const [rangeError,setRangeError]=useState('');
-  const [summaryPoll,setSummaryPoll]=useState(0);
+  const reading = useRef(false);
+  const [poll,setPoll]=useState(0);
   const [revision,setRevision]=useState(0),[eventsRevision,setEventsRevision]=useState(0),[eventsShown,showEvents]=useState(false);
-  const [report,setReport]=useState<ReportState>({key:'',loading:false,error:''});
+  const [report,setReport]=useState<ReadState<CompleteUsageReport>>({key:'',loading:false,error:''});
   const [events,setEvents]=useState<ReadState<CompleteUsageEvents>>({key:'',loading:false,error:''});
   const [page,setPage]=useState({cursor:null as string|null,previous:[] as Array<string|null>,number:1});
   const [exportState,setExportState]=useState<{key:string;busy:boolean;message:string;report?:CompleteUsageReport}>({key:'',busy:false,message:''});
@@ -35,10 +33,29 @@ export function useUsageReport({request,scope,active,full}:UsageHookOptions,audi
   if(!selection.query&&selection.presetQuery){const exact=completeQueryString({...selection.presetQuery,from:0,to:0},audience);for(const [key,value]of exact)if(key!=='from'&&key!=='to')params.set(key,value);}
   params.set('intent',full?'browse':'summary');if(full&&selection.cut)params.set('cut',selection.cut);
   const queryKey=scopeKey+':'+params.toString()+':'+revision,endpoint=usageEndpoint(audience);
-  const visible:ReportState=rangeError?{key:queryKey,loading:false,error:rangeError,state:'invalid_range'}:active&&report.key===queryKey&&scope.isCurrent()?report:{key:queryKey,loading:active,error:''};
+  const visible:ReadState<CompleteUsageReport>=rangeError?{key:queryKey,loading:false,error:rangeError,state:'invalid_range'}:active&&report.key===queryKey&&scope.isCurrent()?report:{key:queryKey,loading:active,error:''};
+  function invalidate() {
+    lastReport.current = undefined;
+    cache.current.clear(); pages.current.clear(); base.current = null; baseInput.current = undefined;
+    lifetime.current++; exportController.current?.abort(); exportController.current = null;
+    setExportState({key:scopeKey,busy:false,message:''});
+    setEvents({key:'',loading:false,error:''});
+  }
+  function rejectReport(failure: {state: string; error: string}) {
+    if (failure.state !== 'transient' && failure.state !== 'expired') invalidate();
+    setReport({key:queryKey, loading:false, ...failure, value:lastReport.current});
+  }
+  function refusal(outcome: Exclude<CompleteUsageOutcome<unknown>, {kind:'complete'}>) {
+    switch (outcome.kind) {
+      case 'no_access': return {state:'no_access',error:'No current access'};
+      case 'outside_retained_range': return {state:outcome.kind,error:'Outside retained range'};
+      case 'restart': return {state:outcome.reason==='authority'?'changed':'expired',error:'Snapshot expired'};
+      case 'unavailable': return {state:outcome.reason==='capacity'?'invalid':'transient',error:'Usage unavailable'};
+    }
+  }
   useEffect(()=>{
     // Retire navigation/auth lifetime, not each refinement. Cleanup uses captured origin.
-    cache.current.clear();pages.current.clear();base.current=null;baseInput.current=undefined;lastReport.current=undefined;setSelection({days:7});setRangeError('');setReport({key:'',loading:false,error:''});setEvents({key:'',loading:false,error:''});setExportState({key:scopeKey,busy:false,message:''});
+    invalidate(); setSelection({days:7}); setRangeError(''); setReport({key:'',loading:false,error:''});
     return ()=>{lifetime.current++;for(const cut of roots.current)void releaseUsage(request,scope.origin,audience,cut);roots.current.clear();cache.current.clear();pages.current.clear();exportController.current?.abort();exportController.current=null;};
   },[scopeKey,active,full]);
   useEffect(()=>{
@@ -47,47 +64,28 @@ export function useUsageReport({request,scope,active,full}:UsageHookOptions,audi
     const publish=()=>current&&!controller.signal.aborted&&scope.isCurrent();
     if(scope.demo){setReport({key:queryKey,loading:false,error:'Usage reporting is not connected in demo mode. No live usage is shown.'});return;}
     const cached=cache.current.get(queryKey);
-    if(cached){setReport({key:queryKey,value:cached,loading:false,error:''});return;}
-    // A Home poll updates the same selection. Leave its confirmed period and any stale warning
-    // visible until the new read settles. Explicit retries, scope or report changes have a new key.
+    if(cached){lastReport.current=cached;setReport({key:queryKey,value:cached,loading:false,error:''});return;}
+    // Only the same selection can keep its last successful reading during refresh.
+    reading.current = true;
     setReport(old => {
-      if (!full && old.key === queryKey && (old.value || old.recorded)) return old;
-      return {key: queryKey, loading: true, error: '', ...(old.key === queryKey ? {value: old.value} : {})};
+      if (old.key === queryKey && (old.value || old.error)) return old;
+      return {key: queryKey, loading: true, error: ''};
     });
     // Coalesce rapid preset/filter changes before allocating a retained root.
     const timer=setTimeout(()=>{void request<CompleteUsageOutcome<CompleteUsageReport>>(scope.origin,endpoint+'/report?'+params,{signal:controller.signal}).then(outcome=>{
       if(outcome.kind==='complete'&&outcome.value.cut&&!publish()){void releaseUsage(request,scope.origin,audience,outcome.value.cut);return;}
       if(!publish())return;
-      if(outcome.kind!=='complete'){setReport({key:queryKey,loading:false,error:outcome.kind==='no_access'?'No current access':outcome.kind==='outside_retained_range'?'Outside retained range':'Usage unavailable',state:outcome.kind});return;}
+      if (outcome.kind !== 'complete') return rejectReport(refusal(outcome));
       const value=outcome.value;lastReport.current=value;
       if(value.cut){roots.current.add(value.cut);if(!selection.cut){for(const old of roots.current)if(old!==value.cut){void releaseUsage(request,scope.origin,audience,old);roots.current.delete(old);}base.current=value.query;baseInput.current=selection.rangeInput??rangeControls({...value.query,from:selection.query?.from??value.coverage.clippedFrom??value.query.from});cache.current.clear();}}
       if(cache.current.size>=8)cache.current.delete(cache.current.keys().next().value!);cache.current.set(queryKey,value);
       pages.current.clear();setPage({cursor:null,previous:[],number:1});setReport({key:queryKey,value,loading:false,error:''});
-    }).catch(async error => {
+    }).catch(error => {
       if (!publish()) return;
-      // Only browse refinements can refer back to a different report key. A Home
-      // retry or a poll after lost access must not resurrect an earlier snapshot.
-      const sameSelection = report.key === queryKey ? report : undefined;
-      const previous = !full && !invalidatesSummary(error) ? sameSelection : undefined;
-      const value = full ? sameSelection?.value ?? lastReport.current : previous?.value;
-      const failed = {key: queryKey, value, loading: false, error: error instanceof Error ? error.message : String(error)};
-      setReport({...failed, recorded: previous?.recorded});
-      // Only an unfiltered personal preset has the same scope as the independent counters.
-      const preset = selection.presetQuery;
-      if (value || audience !== 'personal' || selection.query || selection.rangeInput || selection.cut
-        || (preset && (preset.timezone !== 'UTC' || preset.groupBy === 'key' || Object.keys(preset.filters).length))
-        || !(error instanceof DashboardRequestError) || (error.status !== 503 && error.status !== 422)
-        || (error.code !== null && error.code !== 'usage_unavailable' && error.code !== 'usage_report_unavailable')) return;
-      try {
-        const recorded = await request<RecordedUsage>(scope.origin, endpoint + '?personal_days=' + selection.days, {signal: controller.signal});
-        if (publish() && matchesPreset(recorded, selection.days)) setReport({...failed, recorded});
-      } catch (counterError) {
-        // A transient failure does not invalidate the last timestamped reading.
-        if (publish() && invalidatesSummary(counterError)) setReport(failed);
-      }
-    });},150);
-    return ()=>{current=false;clearTimeout(timer);controller.abort();};
-  },[active,queryKey,rangeError,summaryPoll]);
+      rejectReport(readFailure(error));
+    }).finally(() => { if (current) reading.current = false; });},150);
+    return () => { current = false; reading.current = false; clearTimeout(timer); controller.abort(); };
+  },[active,queryKey,rangeError,poll]);
   const firstEventKey=queryKey+':'+(visible.value?.cut??'')+':';
   const eventKey=firstEventKey+(page.cursor??'');
   useEffect(()=>{
@@ -96,21 +94,39 @@ export function useUsageReport({request,scope,active,full}:UsageHookOptions,audi
     const controller=new AbortController();let current=true;const value=visible.value;
     setEvents({key:eventKey,loading:true,error:''});const p=completeQueryString(value.query,audience);p.set('cut',value.cut!);p.set('limit','100');if(page.cursor)p.set('cursor',page.cursor);
     void request<CompleteUsageOutcome<CompleteUsageEvents>>(scope.origin,endpoint+'/events?'+p,{signal:controller.signal}).then(outcome=>{
-      if(!current||!scope.isCurrent())return;const result=completeValue(outcome);if(pages.current.size>=8)pages.current.delete(pages.current.keys().next().value!);pages.current.set(eventKey,result);setEvents({key:eventKey,value:result,loading:false,error:''});
-    }).catch(error=>{if(current&&scope.isCurrent())setEvents({key:eventKey,loading:false,error:error instanceof Error?error.message:String(error)});});
+      if (!current || !scope.isCurrent()) return;
+      if (outcome.kind !== 'complete') return rejectReport(refusal(outcome));
+      const result = outcome.value;
+      if(pages.current.size>=8)pages.current.delete(pages.current.keys().next().value!);pages.current.set(eventKey,result);setEvents({key:eventKey,value:result,loading:false,error:''});
+    }).catch(error => {
+      if (!current || !scope.isCurrent()) return;
+      const failure = readFailure(error);
+      if (failure.state === 'no_access' || failure.state === 'changed') rejectReport(failure);
+      else setEvents({key:eventKey, loading:false, ...failure});
+    });
     return ()=>{current=false;controller.abort();};
   },[active,full,eventsShown,eventKey,visible.value,visible.error,eventsRevision]);
   function reload(){if(rangeError)return;cache.current.clear();pages.current.clear();setPage({cursor:null,previous:[],number:1});setSelection(s=>({...s,query:s.query&&s.rangeInput?{...s.query,...parseUsageRangeInput(s.rangeInput)}:s.query,cut:undefined}));setRevision(r=>r+1);}
+  // Never advance a healthy paged view or replay exports. Failed event reads
+  // keep their cursor; expired snapshots must start again at the first page.
+  const failedPage = eventsShown && events.key === eventKey && !visible.error ? events.state : undefined;
+  const problem = visible.state ?? failedPage;
   useEffect(() => {
-    if (!active || full || scope.demo) return;
-    const timer = setInterval(() => {
-      if (!scope.isCurrent() || (typeof document !== 'undefined' && document.visibilityState !== 'visible')) return;
-      cache.current.clear();
-      setSelection(s => ({days: s.days, presetQuery: s.presetQuery}));
-      setSummaryPoll(poll => poll + 1);
-    }, 30000);
-    return () => clearInterval(timer);
-  }, [active, full, scopeKey]);
+    if (!active || scope.demo || rangeError || (full && problem !== 'transient' && problem !== 'expired' && problem !== 'changed')) return;
+    function refresh() {
+      if (reading.current || !scope.isCurrent() || (typeof document !== 'undefined' && document.hidden)) return;
+      if (problem === 'expired' || problem === 'changed') { reload(); return; }
+      if (failedPage) { setEventsRevision(r => r + 1); return; }
+      cache.current.delete(queryKey);
+      setPoll(poll => poll + 1);
+    }
+    const timer = setInterval(refresh, 30000);
+    if (typeof window !== 'undefined') window.addEventListener('online', refresh);
+    return () => {
+      clearInterval(timer);
+      if (typeof window !== 'undefined') window.removeEventListener('online', refresh);
+    };
+  }, [active, full, queryKey, rangeError, problem, failedPage, eventKey]);
   function refine(query:CompleteUsageQuery,rangeInput?:UsageRangeInput){
     if(visible.error||!visible.value?.cut)return;
     const root=base.current;
@@ -173,9 +189,8 @@ export function useUsageReport({request,scope,active,full}:UsageHookOptions,audi
         pages.current.delete(firstEventKey);
         setPage({cursor: null, previous: [], number: 1});
       } : undefined,
-    retryEvents:()=>{pages.current.delete(eventKey);setEventsRevision(r=>r+1);},
     rollingDays:selection.query?undefined:selection.days,
-    preset:(days:7|30,template?:UsageQueryTemplate)=>{setRangeError('');cache.current.clear();const q=template??visible.value?.query;setSelection({days,presetQuery:q?{...q,grain:'day',rankOffset:0}:undefined});setRevision(r=>r+1);},
+    preset:(days:7|30,template?:UsageQueryTemplate)=>{lastReport.current=undefined;setRangeError('');cache.current.clear();const q=template??visible.value?.query;setSelection({days,presetQuery:q?{...q,grain:'day',rankOffset:0}:undefined});setRevision(r=>r+1);},
     newRange,
     back:()=>{if(base.current)refine(base.current,baseInput.current);},
     nextPage:()=>{if(shownEvents.value?.nextCursor)setPage(p=>({cursor:shownEvents.value!.nextCursor,previous:[...p.previous,p.cursor].slice(-7),number:p.number+1}));},

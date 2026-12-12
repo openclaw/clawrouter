@@ -3,9 +3,6 @@ import { readCompleteUsage, personalUsage } from "./usage-report.ts";
 import { parseUsageReportRange, usageDateTools, reportRetentionMs } from "./usage-report-range.ts";
 import { sameOrigin } from "./request-origin.ts";
 import { privateJson, errorResponse } from "./utils.ts";
-import { usageStub } from "./usage-ledger-client.ts";
-import { usageCutoffs, usageShardName } from "./usage-sharding.ts";
-import { completeUsageLimits } from "./usage-report-protocol.ts";
 import { HttpError } from "./http-error.ts";
 import type { AccessSession, Env } from "./types.ts";
 import type { CompleteUsageQuery, CompleteUsageOutcome } from "../shared/usage-report.ts";
@@ -51,7 +48,7 @@ function outcomeResponse(outcome: CompleteUsageOutcome<unknown>): Response {
   if (outcome.kind === 'complete' || outcome.kind === 'no_access' || outcome.kind === 'outside_retained_range') return privateJson(outcome);
   const status = outcome.kind === 'restart' ? (['expired','evicted'].includes(outcome.reason) ? 410 : 409) : outcome.reason === 'capacity' ? 422 : 503;
   const message = outcome.kind === 'restart' ? 'Refresh required' : outcome.reason === 'capacity' ? 'Usage report exceeds per-request limits; choose a shorter range, or export in smaller ranges'
-    : outcome.reason === 'migration' ? 'Usage reporting is still preparing; retry shortly' : 'Usage unavailable; no complete result';
+    : outcome.reason === 'migration' ? 'Usage history is being prepared' : 'Usage unavailable; no complete result';
   return privateJson({...outcome,error:{code:'usage_'+outcome.kind,message}}, status);
 }
 /** Both route families use the existing verifier again at the final read boundary. */
@@ -79,43 +76,4 @@ export async function sessionUsageReport(request: Request, env: Env, kind: Kind 
     return privateJson(await personalUsage(env, policies.map(p => ({ tenantId: p.policy.tenantId ?? 'default', policyId: p.policyId })), session.email, params, kind === 'events'));
   }
   return completeUsageResponse(request,env,'personal',kind,session);
-}
-
-/** Calendar-day rollups are separate from exact, cut-backed reports. No shared totals or continuation handles. */
-export async function personalDailySummary(request: Request, env: Env, session: AccessSession,
-  policies: Awaited<ReturnType<typeof sessionPolicies>>, params: URLSearchParams): Promise<Response> {
-  const days = params.get("personal_days");
-  if (params.size !== 1 || (days !== "7" && days !== "30")) invalid("expected personal_days=7 or 30 only");
-  const binding = await verifiedUsageBinding(session);
-  if (!binding || session.auth === "admin_token" || !policies.length) return errorResponse("usage_no_access", "No personal usage access", 403);
-  const addresses = (entries: typeof policies) => entries.map(({ policyId, policy }) => ({ tenantId: policy.tenantId ?? "default", policyId }))
-    .sort((a, b) => a.policyId < b.policyId ? -1 : a.policyId > b.policyId ? 1 : 0);
-  const sources = addresses(policies);
-  const to = Date.now(), from = usageCutoffs(to, Number(days)).daily;
-  const unavailable = () => errorResponse("usage_unavailable", "Personal totals unavailable", 503);
-  if (sources.length > completeUsageLimits.shards || new Set(sources.map(s => usageShardName(s.tenantId, s.policyId))).size !== sources.length) return unavailable();
-  let calls = 0, tokens = 0;
-  try {
-    const signal = AbortSignal.any([request.signal, AbortSignal.timeout(5000)]);
-    for (let i = 0; i < sources.length; i += completeUsageLimits.fanout) {
-      const batch = await Promise.all(sources.slice(i, i + completeUsageLimits.fanout).map(async ({ tenantId, policyId }) => {
-        const response = await usageStub(env, tenantId, policyId).fetch("https://clawrouter.internal/personal-daily", {
-          method: "POST", signal, body: JSON.stringify({ policyId, principal: session.email, from, to }),
-        });
-        if (!response.ok) throw new Error("Missing usage shard");
-        return response.json<{ calls: number; tokens: number }>();
-      }));
-      for (const row of batch) {
-        if (![row.calls, row.tokens].every(n => Number.isSafeInteger(n) && n >= 0)) return unavailable();
-        calls += row.calls; tokens += row.tokens;
-      }
-    }
-    if (!Number.isSafeInteger(calls) || !Number.isSafeInteger(tokens)) return unavailable();
-    const current = await verifiedAccessSession(request, env);
-    if (!current || (await verifiedUsageBinding(current))?.sessionBinding !== binding.sessionBinding ||
-        JSON.stringify(addresses(await sessionPolicies(current, env))) !== JSON.stringify(sources)) {
-      return errorResponse("usage_access_changed", "Refresh required", 409);
-    }
-    return privateJson({ from, to, calls, tokens });
-  } catch { return unavailable(); }
 }

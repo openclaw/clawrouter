@@ -27,7 +27,9 @@ test('overview foregrounds honest cards, trend and ranked models without account
  const geometry=await page.evaluate(()=>{const b=(s:string)=>{const r=document.querySelector(s)!.getBoundingClientRect();return{x:r.x,y:r.y,width:r.width,height:r.height,right:r.right,bottom:r.bottom};};return{viewport:{width:innerWidth,height:innerHeight},documentWidth:document.documentElement.scrollWidth,documentHeight:document.documentElement.scrollHeight,nodes:document.querySelectorAll('*').length,controls:b('.personalControls'),summary:b('.personalUsageSummary'),glance:b('.personalGlance'),trend:b('.personalTrendPanel'),ranking:b('.personalRanksPanel')};});
  await info.attach('overview-geometry',{body:JSON.stringify({geometry,axis,reportReads:reports(q),eventReads:eventReads(q)}),contentType:'application/json'});
  expect(geometry.documentWidth).toBeLessThanOrEqual(geometry.viewport.width);expect(geometry.trend.right).toBeLessThanOrEqual(geometry.viewport.width);expect(geometry.ranking.right).toBeLessThanOrEqual(geometry.viewport.width);if(info.project.name==='desktop')expect(geometry.trend.bottom).toBeLessThanOrEqual(geometry.viewport.height+20);
+ await summary(page).getByText('Report scope and capture dates').click();
  await expect(summary(page).getByText('For your current access. Earlier access and locations are not claimed covered.',{exact:false})).toBeVisible();
+ await summary(page).getByText('Report scope and capture dates').click();
  const accounting=summary(page).locator('.personalAccounting');
  await expect(accounting.locator('summary')).toBeVisible();await expect(accounting.locator('summary')).toContainText('not a price or confirmed settlement');
  await accounting.locator('summary').focus();await page.keyboard.press('Enter');

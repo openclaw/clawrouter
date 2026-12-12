@@ -89,7 +89,7 @@ for (const [last, expired] of [[8, false], [9, false], [11, false], [9, true]] a
         if (expired) {
           const error = page.getByRole('alert');
           await expect(error).toContainText('Refresh required');
-          await expect(error.getByRole('button', {name: 'Refresh report', exact: true})).toBeVisible();
+          await expect(error.getByRole('button')).toHaveCount(0);
           await expect(events).toHaveCount(0);
           await expect(recover).toHaveCount(0);
         } else { await at(1); }

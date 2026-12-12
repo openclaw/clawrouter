@@ -195,7 +195,7 @@ for (const role of ['user', 'admin'] as const) {
     });
   });
 
-  test(role + ' cannot act on stale ranks or start a fresh export until Retry succeeds', async ({ page }) => {
+  test(role + ' cannot act on stale ranks or start a fresh export until reconnection', async ({ page }) => {
     await withHistory(page, role, async (_from, _to, gates) => {
       gates.validation.resolve(); // This test does not delay the final export.
       const form = controls(page);
@@ -225,13 +225,13 @@ for (const role of ['user', 'admin'] as const) {
         route => route.fulfill({ status: 503, json: { error: { message: 'Fixture report refresh failed' } } }), { times: 1 });
       await form.getByRole('button', { name: 'Refresh report', exact: true }).click();
       const alert = summary(page).getByRole('alert');
-      await expect(alert).toContainText(/Old displayed (report|data)/);
+      await expect(alert).toContainText('Last successful report');
       await expect(ranks.getByText(label, { exact: true })).toBeVisible();
       await expect(receipt).toHaveText(priorScope, { useInnerText: true });
       await expect.soft(page.getByRole('button', { ...exports, disabled: false })).toHaveCount(0);
       await expect.soft(ranks.getByRole('button', { name: label, exact: true, disabled: false })).toHaveCount(0);
 
-      await alert.getByRole('button', { name: role === 'admin' ? 'Refresh report' : 'Retry report', exact: true }).click();
+      await page.evaluate(() => { window.dispatchEvent(new Event('online')); });
       await expect(alert).toHaveCount(0);
       await ranks.getByRole('button', { name: label, exact: true }).click();
       await expect(calls(page)).toHaveText('3');
