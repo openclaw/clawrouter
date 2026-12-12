@@ -1,3 +1,4 @@
+import consumerRows from "../scripts/openclaw-consumers.json" with { type: "json" };
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
@@ -50,8 +51,7 @@ test("Bedrock memory pin matches all nine compiled native cards and selects the 
   assert.equal(endpoint.path, "/model/${model}/invoke");
   assert.equal(endpoint.request_format, "aws_bedrock.invoke");
   assert.equal(endpoint.response_format, "aws_bedrock.invoke");
-  const workflow = parse(readFileSync(".github/workflows/openclaw-contract.yml", "utf8"));
-  const rows = workflow.jobs.consumer.strategy.matrix.include;
+  const rows = consumerRows;
   assert.ok(rows.length >= 39, "later consumers must remain selected alongside this row");
   assert.equal(new Set(rows.map(row => row.consumer)).size, rows.length);
   assert.deepEqual(rows.filter(row => row.consumer === "bedrock-memory"), [{ consumer: "bedrock-memory", ref: sourceHead, test: "test/openclaw-bedrock-memory.test.mjs" }]);

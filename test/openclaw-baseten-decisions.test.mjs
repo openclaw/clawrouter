@@ -1,3 +1,4 @@
+import consumerRows from "../scripts/openclaw-consumers.json" with { type: "json" };
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -8,7 +9,6 @@ import { join } from "node:path";
 import { runInNewContext } from "node:vm";
 import { stripVTControlCharacters } from "node:util";
 import test from "node:test";
-import { parse } from "yaml";
 import { runOpenClawConsumer } from "./helpers/openclaw-consumer.mjs";
 import { startWorkerdFixture } from "./helpers/workerd.mjs";
 import { basetenGuardPin, basetenGuardPrelude, overlayBasetenGuardSource, registerBasetenDatabaseOwner, restoreBasetenGuardSource, withBasetenGuardObservation } from "./helpers/openclaw-baseten-guard-observer.mjs";
@@ -297,7 +297,7 @@ test("actual registered Baseten DecisionV2 SDK through Worker and SQLite", { ski
 });
 
 test("Baseten runner binds exact source, real registry path, both callsites and complete original receipts", async () => {
-  const rows = parse(readFileSync(new URL("../.github/workflows/openclaw-contract.yml", import.meta.url), "utf8")).jobs.consumer.strategy.matrix.include;
+  const rows = consumerRows;
   assert.deepEqual(rows.filter(row => row.consumer === "baseten-decisions"), [{ consumer: "baseten-decisions", ref: sourceHead, test: "test/openclaw-baseten-decisions.test.mjs" }]);
   assert.equal(new Set(rows.map(row => row.consumer)).size, rows.length); assert.equal(basetenGuardPin, sourceHead);
   const text = readFileSync(fixture, "utf8"); assert.doesNotThrow(() => stripTypeScriptTypes(text));

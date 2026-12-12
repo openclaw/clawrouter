@@ -1,3 +1,4 @@
+import consumerRows from "../scripts/openclaw-consumers.json" with { type: "json" };
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -396,7 +397,7 @@ test("OpenCode assembly preserves 17 finite cards, four closed and both original
   assert.equal(providers.reduce((n, row) => n + row.models.length, 0), 17);
   assert.equal(providers.flatMap(row => row.models).filter(row => row.capabilities.length).length, 13);
   for (const row of providers) { assert.equal(row.models[0].upstream, "glm-5.3"); assert.equal(row.models[0].displayName, "GLM-5.3"); }
-  const workflow = parse(readFileSync(new URL("../.github/workflows/openclaw-contract.yml", import.meta.url), "utf8")); const rows = workflow.jobs.consumer.strategy.matrix.include;
+  const workflow = parse(readFileSync(new URL("../.github/workflows/openclaw-contract.yml", import.meta.url), "utf8")); const rows = consumerRows;
   assert.equal(new Set(rows.map(row => row.consumer)).size, rows.length); assert.equal(workflow.jobs.consumer.strategy["max-parallel"], 4);
   assert.deepEqual(rows.filter(row => row.consumer === "opencode"), [{ consumer: "opencode", ref: sourceHead, test: "test/openclaw-opencode.test.mjs" }]);
 });

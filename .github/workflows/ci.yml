@@ -17,7 +17,27 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      presentation: ${{ steps.select.outputs.presentation }}
+    steps:
+      # Main deployment requires every job to succeed, including this one.
+      - if: github.event_name == 'push'
+        run: echo 'Full main CI'
+      - if: github.event_name == 'pull_request'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - id: select
+        if: github.event_name == 'pull_request'
+        run: node scripts/openclaw-contract-changes.mjs --presentation
+
   edge-offline-packaging:
+    needs: changes
+    if: ${{ !cancelled() && (github.event_name != 'pull_request' || needs.changes.result != 'success' || needs.changes.outputs.presentation != 'true') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
@@ -38,6 +58,8 @@ jobs:
         run: node scripts/edge-proof.mjs container-ci
 
   native-codex:
+    needs: changes
+    if: ${{ !cancelled() && (github.event_name != 'pull_request' || needs.changes.result != 'success' || needs.changes.outputs.presentation != 'true') }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     strategy:
@@ -103,7 +125,6 @@ jobs:
         if: matrix.version == '0.164.0'
         run: |
           git -c maintenance.auto=false -c gc.auto=0 fetch --no-tags origin 741e18c16200c57c009ac402f58053a77294f5b9
-          pnpm --dir admin install --frozen-lockfile
           pnpm --dir admin build
           node scripts/proof-deploy-release.mjs "$RUNNER_TEMP/deploy-release-proof"
       - name: Native steering and completion-race regression
@@ -260,6 +281,8 @@ jobs:
           ACTIONLINT_BIN="$validator/actionlint" node --test test/preflight-workflow.validation.mjs
 
   worker-package:
+    needs: changes
+    if: ${{ !cancelled() && (github.event_name != 'pull_request' || needs.changes.result != 'success' || needs.changes.outputs.presentation != 'true') }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:

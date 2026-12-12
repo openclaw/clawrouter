@@ -1,3 +1,4 @@
+import consumerRows from "../scripts/openclaw-consumers.json" with { type: "json" };
 import { AsyncLocalStorage } from "node:async_hooks";
 import { execFile } from "node:child_process";
 import { promisify, types } from "node:util";
@@ -2589,7 +2590,7 @@ catch{process.exitCode=1;}finally{await r.drain();r.finish();}`;
     assert.deepEqual(manifests.map(p=>p.id).sort(),snapshot.providers.map(p=>p.id).sort());assert.deepEqual(compileProviderSnapshot(manifests),snapshot);
     const p=snapshot.providers.find(p=>p.id==='bifrost');
     for(const [id,path] of [['models_list_v1','/models'],['chat_completions_v1','/chat/completions']])assert.equal(p.endpoints.find(e=>e.id===id).upstreamPath,path);
-    const rows=parse(readFileSync('.github/workflows/openclaw-contract.yml','utf8')).jobs.consumer.strategy.matrix.include;
+    const rows=consumerRows;
     assert.equal(new Set(rows.map(r=>r.consumer)).size,rows.length);
     assert.deepEqual(rows.filter(r=>r.consumer==='bifrost'),[{consumer:'bifrost',ref:bifrostPin,test:'test/openclaw-bifrost.test.mjs'}]);
   });

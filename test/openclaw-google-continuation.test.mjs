@@ -1,3 +1,4 @@
+import consumerRows from "../scripts/openclaw-consumers.json" with { type: "json" };
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -295,7 +296,7 @@ test("Google continuation bindings retain original input and reject missing, dup
 });
 test("Google native runner binds the exact pin, provider, controls and post-join receipts", () => {
   const workflow = parse(readFileSync(new URL("../.github/workflows/openclaw-contract.yml", import.meta.url), "utf8"));
-  const matrix = workflow.jobs.consumer.strategy.matrix.include;
+  const matrix = consumerRows;
   assert.deepEqual(matrix.filter(row => row.consumer === "google-continuation"), [{ consumer: "google-continuation", ref: sourceHead, test: "test/openclaw-google-continuation.test.mjs" }]);
   assert.equal(new Set(matrix.map(row => row.consumer)).size, matrix.length);
   assert.equal(workflow.jobs.consumer.strategy["max-parallel"], 4);
