@@ -138,6 +138,10 @@ test('history that predates the projection: upgrade stops extending its unread p
  for(let i=0;i<2300;i++)await f.ingest(0,f.event('deployed'+i,{occurred_at_ms:at-1800000+i*700,model:'m'+i%3,principal_id:'u'+i%4+'@example.com'}));
  await settle();assert.equal(count('usage_report_events'),2300);
  assert.equal((await read('retained_ledger')).metrics.calls,2600);
+ // The released ledger sheds cells at 9 GiB. Upgrade must fold from the very same
+ // retained database, without waiting for space to drop below 8 GiB.
+ storage.sql.databaseSize=9*1024**3;
+ await s.ledger.alarm();assert.equal(count('usage_report_cells'),0);
  // Upgrade: ingest stops extending the unread projection and wakes the alarm, which reclaims it 2,000 rows per step.
  s.ledger=new UsageLedgerObject(durable);t.mock.method(console,'log',line=>{try{logs.push(JSON.parse(line).event);}catch{}});
  const [rows,rolled]=[canonical(),rollups()];alarms.length=0;
@@ -153,6 +157,8 @@ test('history that predates the projection: upgrade stops extending its unread p
  // Cells derive from each release's classifier SQL. The rolled-back release drops cells with another definition:
  // its read stays exact on the raw plan, then its own alarm refolds and cells serve again.
  assert.equal(count('usage_report_events'),3);assert.equal((await read('retained_ledger','raw')).metrics.calls,2604);
+ await s.ledger.alarm();assert.equal(count('usage_report_cells'),0);
+ storage.sql.databaseSize=0;
  await settle();assert.equal((await read('retained_ledger')).metrics.calls,2604);
  s.ledger=new UsageLedgerObject(durable);await s.ledger.alarm();assert.equal(count('usage_report_events'),0);
  // The explicit migration still rebuilds the projection: rows ingested during its round are projected, the alarm never

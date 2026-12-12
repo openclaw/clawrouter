@@ -9,7 +9,11 @@ import { reportCellSlotMs } from "./usage-report-protocol.ts";
 // Cells hold rows with rowid <= folded_rowid; reads add the unfolded tail and range edges raw.
 const cellSlotMs = reportCellSlotMs;
 const cellFoldBatch = 2_000;
-const storageCeiling = 8 * 1024 ** 3;
+const pressure = 8 * 1024 ** 3;
+// Above pressure, reserve space for canonical writes rather than discarding a compact cache.
+// Logical growth is charged separately from the physical backstop (SQLite pages/fragmentation).
+const growthBudget = 64 * 1024 ** 2;
+const emergency = 9.25 * 1024 ** 3;
 const dims = ["principal_key", "key_id", "model", "provider", "status", "lane", "cost_class"] as const;
 const nullable = new Set<string>(["principal_key", "key_id", "model"]);
 const key = "tenant_id, policy_id, slot_ms, " + dims.join(", ");
@@ -37,6 +41,31 @@ const definition = JSON.stringify([table, index, triggers, fold]);
 const definitions = Object.entries(triggers).map(([name, body]) => ({ name, sql: "CREATE TRIGGER " + name + " " + body }));
 const objects = [{ name: "usage_report_cells", sql: table }, { name: "usage_report_cells_owner", sql: index }, ...definitions];
 
+// Keep the existing cell manifest and cursor compatible. Meter only NEW keys, not UPSERTs
+// into existing cells. Charge the dimension bytes twice (WITHOUT ROWID PK + owner index)
+// plus a fixed record/counter allowance. Old releases can fold and prune through these same
+// triggers. Existing pre-upgrade cells are grandfathered, never scanned to initialize a meter.
+const charge = (row: string) => "256 + 2 * (" + ["tenant_id", "policy_id", ...dims].map(d => `length(CAST(${row}.${d} AS BLOB))`).join(" + ") + ")";
+function ensureGrowthMeter(sql: ReportSql) {
+  sql.exec("CREATE TABLE IF NOT EXISTS usage_report_cell_growth (id INTEGER PRIMARY KEY CHECK (id = 1), bytes INTEGER NOT NULL, resume_at INTEGER NOT NULL)");
+  if ([...sql.exec("SELECT 1 FROM sqlite_master WHERE name = 'usage_report_cell_grow'")].length) return;
+  // Dropping the cells (including on rollback) also drops their triggers.
+  sql.exec("INSERT OR REPLACE INTO usage_report_cell_growth VALUES (1, 0, 0)");
+  sql.exec(`CREATE TRIGGER usage_report_cell_grow AFTER INSERT ON usage_report_cells BEGIN UPDATE usage_report_cell_growth SET bytes = bytes + ${charge("NEW")} WHERE id = 1; END`);
+  sql.exec(`CREATE TRIGGER IF NOT EXISTS usage_report_cell_shrink AFTER DELETE ON usage_report_cells BEGIN UPDATE usage_report_cell_growth SET bytes = MAX(0, bytes - (${charge("OLD")})) WHERE id = 1; END`);
+}
+// Hysteresis prevents a refold/reclaim loop when dropping the cache alone clears
+// the threshold. A small cache can recover at 9 GiB after a temporary spike.
+function pauseUntil(sql: ReportSql): number {
+  const size = sql.databaseSize ?? 0;
+  if (size <= pressure - 256 * 1024 ** 2) return 0;
+  const [growth] = sql.exec("SELECT bytes, resume_at FROM usage_report_cell_growth WHERE id = 1");
+  if (size >= pressure && Number(growth.bytes) > growthBudget) return pressure - 256 * 1024 ** 2;
+  if (growth.resume_at && size > Number(growth.resume_at)) return Number(growth.resume_at);
+  return size >= emergency ? 9 * 1024 ** 3 : 0;
+}
+export const cellsPaused = (sql: ReportSql) => pauseUntil(sql) !== 0;
+
 interface CellState { folded_rowid: number; target_rowid: number; target_at: number; healthy: number; definition: string }
 function read(sql: ReportSql): CellState | undefined { return [...sql.exec("SELECT * FROM usage_report_cell_state WHERE id = 1")][0] as unknown as CellState | undefined; }
 function matchesSchema(sql: ReportSql, value: CellState): boolean {
@@ -48,12 +77,16 @@ export function ensureUsageReportCells(sql: ReportSql): boolean {
   sql.exec("CREATE TABLE IF NOT EXISTS usage_report_cell_state (id INTEGER PRIMARY KEY CHECK (id = 1), folded_rowid INTEGER NOT NULL, target_rowid INTEGER NOT NULL, target_at INTEGER NOT NULL, healthy INTEGER NOT NULL, definition TEXT NOT NULL)");
   const value = read(sql), redefined = value !== undefined && value.definition !== definition;
   // Old readers also require healthy=1; they rebuild rather than trust a partial drain.
-  if (value && (value.healthy === 1 || value.healthy === 2) && matchesSchema(sql, value)) return false;
+  if (value && (value.healthy === 1 || value.healthy === 2) && matchesSchema(sql, value)) {
+    ensureGrowthMeter(sql);
+    return false;
+  }
   for (const d of definitions) sql.exec("DROP TRIGGER IF EXISTS " + d.name);
   sql.exec("DROP TABLE IF EXISTS usage_report_cells");
   sql.exec(table); sql.exec(index);
   sql.exec("INSERT OR REPLACE INTO usage_report_cell_state VALUES (1, 0, 0, 0, 1, ?)", definition);
   for (const d of definitions) sql.exec(d.sql);
+  ensureGrowthMeter(sql);
   return redefined;
 }
 /** Cells usable for a read in this transaction (folded rowid bound; `folding`: rows above it remain for the alarm,
@@ -73,22 +106,30 @@ export function usableCells(sql: ReportSql): { folded: number; folding: boolean;
  */
 export function maintainUsageReportCells(sql: ReportSql, now: number): number | null {
   ensureUsageReportCells(sql);
-  const clock = observeUsageClock(sql, now), cutoff = clock - reportRetentionMs, paused = cellsPaused(sql);
+  const clock = observeUsageClock(sql, now), cutoff = clock - reportRetentionMs;
+  const resumeAt = pauseUntil(sql), paused = resumeAt !== 0;
+  sql.exec("UPDATE usage_report_cell_growth SET resume_at = ? WHERE id = 1 AND resume_at != ?", resumeAt, resumeAt);
   // Reclaim derived data in bounded transactions. Fence the entire cache before
   // deleting its first row, and finish draining even if pressure clears midway.
   const s = read(sql)!;
   if (s.healthy === 2 || paused || ![...sql.exec("SELECT 1 FROM usage_events LIMIT 1")].length) {
-    if (paused && s.healthy !== 2) console.log(JSON.stringify({ event: "usage_report_cells_paused", databaseSize: sql.databaseSize }));
     if (!s.target_rowid && s.healthy === 1 && ![...sql.exec("SELECT 1 FROM usage_report_cells LIMIT 1")].length) return null;
+    if (paused && s.healthy !== 2) console.log(JSON.stringify({ event: "usage_report_cells_paused", databaseSize: sql.databaseSize }));
     sql.exec(`DELETE FROM usage_report_cells WHERE (${key}) IN (SELECT ${key} FROM usage_report_cells NOT INDEXED LIMIT ${cellFoldBatch})`);
     const more = [...sql.exec("SELECT 1 FROM usage_report_cells LIMIT 1")].length > 0;
     sql.exec("UPDATE usage_report_cell_state SET healthy = ?, folded_rowid = 0, target_rowid = 0, target_at = 0 WHERE id = 1", more ? 2 : 1);
     return more || (!paused && s.healthy === 2) ? now : null;
   }
-  // Whole slots older than retention are never read (every cut floor is at or above it). Expire them
-  // on every step, as an idle shard chooses no new target; the PK makes each owner one range delete.
-  for (const { tenant_id, policy_id } of expiredCellOwners(sql, cutoff - cellSlotMs))
-    sql.exec("DELETE FROM usage_report_cells WHERE tenant_id = ? AND policy_id = ? AND slot_ms <= ?", String(tenant_id), String(policy_id), cutoff - cellSlotMs);
+  // Whole expired slots are below every cut floor. Bound pruning even after an idle
+  // day on a busy shard, and seek by owner rather than scanning live slots.
+  let remaining = cellFoldBatch;
+  for (const { tenant_id, policy_id } of expiredCellOwners(sql, cutoff - cellSlotMs)) {
+    const deleted = sql.exec(`DELETE FROM usage_report_cells WHERE (${key}) IN
+      (SELECT ${key} FROM usage_report_cells WHERE tenant_id = ? AND policy_id = ? AND slot_ms <= ? LIMIT ?) RETURNING 1`,
+      String(tenant_id), String(policy_id), cutoff - cellSlotMs, remaining);
+    remaining -= [...deleted].length;
+    if (!remaining) return now;
+  }
   if (s.folded_rowid >= s.target_rowid) {
     const max = Number([...sql.exec("SELECT COALESCE(MAX(rowid), 0) AS max FROM usage_events")][0].max);
     if (max <= s.target_rowid) return null;
@@ -111,13 +152,13 @@ function* expiredCellOwners(sql: ReportSql, cutoff: number) {
     row = first("WHERE tenant_id = ? AND policy_id > ?", tenant, policy) ?? first("WHERE tenant_id > ?", tenant);
   }
 }
-export const cellsPaused = (sql: ReportSql) => (sql.databaseSize ?? 0) >= storageCeiling;
 /** Next fold step time for alarm scheduling from the ingest path (no writes). */
 export function usageReportCellsDue(sql: ReportSql, latestRowid: number): number | null {
   const s = read(sql);
   if (s?.healthy === 2) return 0;
   // A paused shard cannot fold; leave it on the ordinary maintenance cadence.
-  if (!s || cellsPaused(sql)) return null;
+  if (!s) return null;
+  if (cellsPaused(sql)) return s.target_rowid ? 0 : null;
   // Flagged by a canonical rewrite or reused rowid: the next step drops and refolds them.
   if (s.healthy !== 1) return 0;
   if (s.folded_rowid < s.target_rowid) return s.target_at + reportCutTtlMs;

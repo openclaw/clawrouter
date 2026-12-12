@@ -414,7 +414,7 @@ function tailCharge(q: UsageReportQuery, layout: ReturnType<typeof cellLayout>, 
 function rawWithin(sql: ReportSql, q: UsageReportQuery, cut: UsageVisibilityCut, rows: number, bytes: number, charge: (w: UsageCandidateSize) => UsageCandidateSize): UsageCandidateSize | null {
   const n = sourceNames(q, cut), r = reportWhere({ ...q, filters: {} }), seen = { rows: 0, bytes: 0 };
   let within = true;
-  for (const row of sql.exec('SELECT length(CAST(event_json AS BLOB)) AS bytes FROM ' + n.table + ' INDEXED BY ' + n.index + ' WHERE ' + r.where, ...r.bindings)) {
+  for (const row of sql.exec('SELECT length(CAST(event_json AS BLOB)) AS bytes FROM ' + n.table + ' INDEXED BY ' + n.index + ' WHERE ' + r.where + ' LIMIT ?', ...r.bindings, rows + 1)) {
     exact(row.bytes); seen.rows++; seen.bytes += Number(row.bytes);
     if (seen.rows > rows || seen.bytes > bytes) { within = false; break; }
   }
