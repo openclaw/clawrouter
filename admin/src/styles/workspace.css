@@ -462,13 +462,6 @@
   }
 }
 
-.overviewStrip {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  border-bottom: 1px solid var(--line);
-  background: var(--surface-muted);
-}
-
 .metric {
   display: grid;
   gap: 3px;
@@ -924,7 +917,6 @@
   .catalogControls:has(> button) > label, .catalogControls:has(> button) .kindTabs { grid-column: 1; }
   .catalogControls:has(> button),
   .catalogControls,
-  .overviewStrip,
   .formGrid,
   .presetRow,
   .grantEditor .serviceMatrix {
@@ -949,7 +941,8 @@
   }
 
   .facts {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    overflow-wrap: anywhere;
   }
 
   .serviceMatrix label {

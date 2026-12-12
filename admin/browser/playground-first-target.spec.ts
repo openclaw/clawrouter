@@ -48,7 +48,7 @@ for (const from of ["Dashboard", "direct link"]) {
     await page.goto(from === "Dashboard" ? "/" : "/dashboard/playground");
     if (from === "Dashboard") {
       await expect(page.locator(".servicePanel")).toContainText("1 of 2 usable");
-      await page.getByRole("button", { name: "Open playground" }).press("Enter");
+      await page.getByRole("button", { name: "Playground" }).press("Enter");
     }
     await expect(pick(page)).toHaveValue("tavily");
     await expect(page.locator(".chatHeader strong")).toHaveText("tavily / search");
@@ -71,7 +71,7 @@ test("eligible chat stays preferred over search; a deliberate Catalog service dr
   await page.getByRole("button", { name: "Dashboard", exact: true }).press("Enter");
   const refreshed = page.waitForResponse(r => new URL(r.url()).pathname === "/v1/entitlements");
   await page.evaluate(() => window.dispatchEvent(new Event("focus"))); await refreshed;
-  await page.getByRole("button", { name: "Open playground" }).press("Enter");
+  await page.getByRole("button", { name: "Playground" }).press("Enter");
   await expect(pick(page)).toHaveValue("tavily"); await expect(body(page)).toHaveValue('{"query":"keep me"}');
   expect(state.unexpected).toEqual([]);
 });

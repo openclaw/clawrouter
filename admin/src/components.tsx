@@ -64,19 +64,6 @@ export function viewTitle(view: View) {
   return ({ "my-usage": "My usage", home: "Dashboard", catalog: "Catalog", playground: "Playground", policies: "Access", users: "Users", usage: "Usage", subscriptions: "Subscriptions" } as const)[view];
 }
 
-export function viewSubtitle(view: View) {
-  return {
-    home: "Access, traffic and budgets",
-    "my-usage": "Tokens & costs",
-    catalog: "Services and routes",
-    playground: "Uses your existing access",
-    policies: "Policies and credentials",
-    users: "Cloudflare Access identities",
-    usage: "Gateway reports and audit",
-    subscriptions: "Quota and traffic",
-  }[view];
-}
-
 export const navItems: Array<{ id: View; label: string; icon: IconComponent; section: "workspace" | "admin" }> = [
   { id: "home", label: "Dashboard", icon: LayoutDashboard, section: "workspace" },
   { id: "my-usage", label: "My usage", icon: BarChart3, section: "workspace" },

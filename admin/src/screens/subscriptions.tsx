@@ -29,8 +29,8 @@ export function SubscriptionsScreen({ data, policies, grants, providers, refresh
         <label>Usage range<select value={data.days} onChange={event => data.setDays(Number(event.target.value))}><option value={1}>24 hours</option><option value={7}>7 days</option><option value={14}>14 days</option><option value={30}>30 days</option><option value={31}>31 days</option></select></label>
         <button type="button" className="buttonSecondary consoleRetry" disabled={!policy} aria-disabled={data.loading || !policy} aria-busy={data.loading}
           onClick={() => { if (!data.loading) data.refresh(); }}>Refresh usage</button>
+        <label className="checkLabel"><input type="checkbox" checked={data.showRetired} onChange={event => data.setShowRetired(event.target.checked)} /><span>Show retired / disabled history</span></label>
       </div>
-      <label className="checkLabel"><input type="checkbox" checked={data.showRetired} onChange={event => data.setShowRetired(event.target.checked)} /><span>Show retired / disabled history</span></label>
       <h2>Claude included quota first</h2>
       <p>Reserve {policy?.grantRouting.includedQuotaReservePercent ?? 0}% · Paid environment fallback {policy?.grantRouting.environmentFallback ? "enabled" : "disabled"}. Quota is the latest provider reading; in-flight requests can cross the reserve.</p>
       <div className="subscriptionHeadroom">{policy && families.map(family => {

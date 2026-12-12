@@ -2,7 +2,6 @@
 
 .playgroundLayout {
   display: grid;
-  align-items: start;
   border-bottom: 1px solid var(--line);
   background: var(--panel);
 }
@@ -17,11 +16,14 @@
 
 .chatWorkspace {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr) auto;
   min-width: 0;
   min-height: 0;
   background: var(--canvas);
 }
+
+.chatWorkspace:has(.chatTranscript[hidden]) { grid-template-rows: auto auto 1fr; }
 
 .chatHeader {
   display: flex;
@@ -34,12 +36,6 @@
   padding: 10px 16px;
 }
 
-.chatHeader > div {
-  display: grid;
-  gap: 3px;
-  min-width: 0;
-}
-
 .chatHeader strong {
   overflow: hidden;
   color: var(--ink);
@@ -50,75 +46,11 @@
   white-space: nowrap;
 }
 
-.conversationKicker {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  color: var(--accent);
-  font-family: var(--font-mono);
-  font-size: 9px;
-  font-weight: 600;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-}
-
-.conversationKicker svg { width: 12px; height: 12px; }
-
 .chatTranscript {
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 28px max(22px, calc((100% - 780px) / 2)) 36px;
-}
-
-.chatEmpty {
-  display: grid;
-  justify-items: center;
-  gap: 10px;
-  max-width: 620px;
-  margin: clamp(40px, 11vh, 110px) auto 0;
-  text-align: center;
-}
-
-.chatEmpty > span {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border: 1px solid var(--accent);
-  border-radius: var(--radius-tag);
-  background: var(--accent-soft);
-  color: var(--accent);
-}
-
-.chatEmpty > span svg { width: 22px; height: 22px; }
-.chatEmpty h2 { font-size: 21px; font-weight: 660; font-stretch: 106%; letter-spacing: -0.015em; }
-.chatEmpty p { max-width: 58ch; font-size: 12px; }
-
-.promptSuggestions {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 7px;
-  width: 100%;
-  margin-top: 12px;
-}
-
-.promptSuggestions button {
-  align-items: flex-start;
-  min-height: 66px;
-  border-color: var(--line);
-  border-radius: 6px;
-  background: var(--surface-translucent);
-  color: var(--text);
-  padding: 10px;
-  font-weight: 480;
-  text-align: left;
-}
-
-.promptSuggestions button:hover:not(:disabled) {
-  border-color: var(--accent);
-  background: var(--surface-raised);
-  color: var(--ink);
 }
 
 .chatExchange {
@@ -316,7 +248,7 @@
 }
 
 .composerControls .modelPicker {
-  flex: 1 1 210px;
+  flex: 1 1 155px;
   max-width: 330px;
 }
 
@@ -495,7 +427,6 @@
   .chatTranscript,
   .composerDock { padding-inline: 18px; }
 
-  .promptSuggestions { grid-template-columns: 1fr; max-width: 420px; }
 }
 
 @media (max-width: 820px) {
@@ -506,10 +437,7 @@
     overflow: visible;
   }
 
-  .chatWorkspace { min-height: 520px; }
-  .chatEmpty { margin-top: 0; gap: 8px; }
-  .chatEmpty > span { display: none; }
-  .promptSuggestions button { min-height: 40px; }
+  .chatWorkspace { grid-template-rows: auto; }
   .chatTranscript { max-height: 560px; }
   .playgroundInspector { border-top: 1px solid var(--line); border-left: 0; }
 }
@@ -518,7 +446,6 @@
   .chatHeader { padding-inline: 12px; }
   .chatTranscript { padding: 22px 12px 28px; }
   .composerDock { padding: 10px 10px 12px; }
-  .composerStatus { display: none; }
   .composerControls .providerPicker { flex: 1 1 100%; max-width: 100%; }
   .composerControls .modelPicker { flex: 1 1 140px; max-width: 100%; }
   .composerInspect span { display: none; }
