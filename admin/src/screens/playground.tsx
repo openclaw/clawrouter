@@ -67,7 +67,7 @@ export function PlaygroundScreen({ form, setForm, targets, selection, onSelect, 
       <section className="chatWorkspace">
         <header className="chatHeader">
           <div>
-            <span className="conversationKicker"><MessageSquare aria-hidden="true" /> Live conversation</span>
+            <span className="conversationKicker"><MessageSquare aria-hidden="true" /> {form.mode === "model" ? "Conversation" : "JSON request"}</span>
             <strong>{form.mode === "model" ? selection?.offer.modelId ?? "Select a model" : `${selectedProvider ?? "service"} / ${selection?.offer.endpoint ?? "route"}`}</strong>
           </div>
           <button type="button" className="buttonSecondary" onClick={onNewConversation}><Plus className="buttonIcon" aria-hidden="true" /> New chat</button>
@@ -79,14 +79,14 @@ export function PlaygroundScreen({ form, setForm, targets, selection, onSelect, 
               {form.mode === "service" ? (
                 <>
                   <span><ServerCog aria-hidden="true" /></span>
-                  <h2>Test the selected service route.</h2>
-                  <p>Edit the JSON request body below. After you send it, select the response to inspect the exchange.</p>
+                  <h2>Test this route</h2>
+                  <p>Edit the JSON below, then send it. Select the response to inspect the exchange.</p>
                 </>
               ) : (
                 <>
                   <span><Bot aria-hidden="true" /></span>
-                  <h2>Test the route as a conversation.</h2>
-                  <p>Choose any granted model or service, send a message, then click a response to inspect the exact gateway exchange.</p>
+                  <h2>Start a conversation</h2>
+                  <p>Send a message, then select the reply to inspect the request and response.</p>
                   <div className="promptSuggestions">
                     {["Explain this service in two sentences.", "Return a concise JSON example.", "What can you help me test?"].map((prompt) => (
                       <button key={prompt} type="button" onClick={() => setForm({ ...form, prompt })}>{prompt}</button>

@@ -135,8 +135,7 @@
   line-height: 1.45;
 }
 
-.outcomeCallout,
-.grantSummary {
+.outcomeCallout {
   display: grid;
   gap: 6px;
   min-width: 0;
@@ -160,20 +159,6 @@
 
 .outcomeCallout.revoked {
   border-left-color: var(--bad);
-}
-
-.grantSummary strong {
-  overflow: hidden;
-  color: var(--ink);
-  font-size: 13px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.grantSummary span {
-  color: var(--muted);
-  font-size: 12px;
-  line-height: 1.4;
 }
 
 .issuedKey {
@@ -360,12 +345,19 @@
 
 .catalogControls {
   display: grid;
-  grid-template-columns: minmax(190px, 0.35fr) minmax(280px, 1fr);
+  grid-template-columns: minmax(190px, .55fr) minmax(180px, 1fr);
+  align-items: center;
   gap: 8px 12px;
   border-bottom: 1px solid var(--line);
   background: var(--panel);
   padding: 11px 16px 9px;
 }
+
+.catalogControls > .inlineNote { grid-column: 1 / -1; }
+.catalogControls > label { min-width: 0; }
+.catalogControls:has(> button) { grid-template-columns: minmax(190px, auto) minmax(180px, 1fr) auto; }
+.catalogControls:has(> button) > label { grid-column: 2 / -1; }
+.catalogControls:has(> button) .kindTabs { grid-column: 1 / 3; }
 
 .catalogPane .status.neutral {
   color: var(--text);
@@ -665,10 +657,6 @@
   min-height: 30px;
 }
 
-.grantOverview {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
 .grantEditor {
   gap: 14px;
   min-height: calc(100vh - var(--header-height) - 42px);
@@ -882,8 +870,7 @@
 
 .userListHeader {
   display: grid;
-  grid-template-columns: minmax(220px, 360px) auto;
-  justify-content: space-between;
+  grid-template-columns: minmax(0, 1fr) auto auto;
 }
 
 .userListHeader .inputWithIcon {
@@ -891,11 +878,6 @@
 }
 
 @media (max-width: 1180px) {
-  /* Short or empty Catalog results must not push the search away from the navigation. */
-  .appShell:has(.catalogPane) {
-    grid-template-rows: auto 1fr;
-  }
-
   .entityLayout,
   .grantsLayout {
     grid-template-columns: 1fr;
@@ -936,12 +918,15 @@
     white-space: nowrap;
   }
 
+  .userListHeader { grid-template-columns: auto 1fr; }
+  .userListHeader .inputWithIcon { grid-column: 1 / -1; }
+
+  .catalogControls:has(> button) > label, .catalogControls:has(> button) .kindTabs { grid-column: 1; }
+  .catalogControls:has(> button),
   .catalogControls,
   .overviewStrip,
   .formGrid,
   .presetRow,
-  .grantOverview,
-  .userListHeader,
   .grantEditor .serviceMatrix {
     grid-template-columns: 1fr;
   }

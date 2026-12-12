@@ -115,7 +115,7 @@ export function PersonalUsageSummary({ data, onOpen, comparison }: { data: Perso
   return <section className="dashboardPanel personalUsageSummary" aria-label="Your personal usage">
     <header className="personalSectionHeader">
       <div className="personalSummaryHeading">
-        <h2>For your current access</h2>
+        <h2>{onOpen ? "Your usage" : "Usage summary"}</h2>
         {value ? <UsageCoverage value={value} /> : <p>Only your signed-in identity</p>}
       </div>
       {onOpen ? <button type="button" className="buttonSecondary" onClick={onOpen}>Open My usage</button> : null}
@@ -219,7 +219,7 @@ function UsageControls({ query, appliedRange, onChange, onRefresh, onClear, onPr
     event.preventDefault();
     apply(draft);
   }
-  return <form noValidate className="dashboardPanel personalControls personalCompactControls" aria-label="Usage filters" onSubmit={submit}>
+  return <form noValidate className="dashboardPanel personalControls personalCompactControls personalReportFilters" aria-label="Usage filters" onSubmit={submit}>
     <div className="personalControlRow">
       <h2 className="srOnly">Report controls</h2>
       <div className="personalActions">

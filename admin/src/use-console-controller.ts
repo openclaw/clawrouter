@@ -255,7 +255,7 @@ export function useConsoleController({ session, credentialOwner, request, scope,
     const [data, sessionUsageResult, sessionCredentialsResult] = await Promise.all([
       request<AdminBootstrapResponse>(session.gatewayOrigin, "/v1/admin/bootstrap"),
       settled(() => request<{ policies: AdminUsageRow[] }>(session.gatewayOrigin, "/v1/session/usage?budgets_only=true")),
-      settled(() => request<{ credentials: AdminBootstrapResponse["credentials"] }>(session.gatewayOrigin, "/v1/session/credentials")),
+      settled(() => request<{ credentials: AdminBootstrapResponse["credentials"] }>(session.gatewayOrigin, "/v1/session/credentials?activity=1")),
     ]);
     access.hydrateAdmin({
       policies: data.policies,
@@ -299,7 +299,7 @@ export function useConsoleController({ session, credentialOwner, request, scope,
     memberQuotaRead.current = { generation, controller };
     const ownsQuota = () => scope.isCurrent() && memberQuotaRead.current.generation === generation;
     const quotaRead = settled(() => request<{ policies: AdminUsageRow[]; usage: UsageSnapshot }>(session.gatewayOrigin, "/v1/session/usage?budgets_only=true", { signal: controller.signal }));
-    const credentialResult = await settled(() => request<{ credentials: AdminBootstrapResponse["credentials"] }>(session.gatewayOrigin, "/v1/session/credentials"));
+    const credentialResult = await settled(() => request<{ credentials: AdminBootstrapResponse["credentials"] }>(session.gatewayOrigin, "/v1/session/credentials?activity=1"));
     if (!scope.isCurrent()) return { warnings, complete: false };
     const inlinePolicies = sessionData.entitlements?.policies?.map(policy => policy.policyId);
     credentialOwner.reportPersonal(keySnapshot, credentialResult.ok ? credentialResult.value.credentials : null, inlinePolicies);

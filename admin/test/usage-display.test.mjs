@@ -255,7 +255,7 @@ test('shared components and ledger screens load without browser or account initi
     for (const name of modules) assert.ok(!name.startsWith(root + 'src/hooks/access/'), 'presentation imports account operations');
     const { UsageScreen } = await import(pathToFileURL(output + '/ledger.mjs'));
     assert.equal(typeof UsageScreen, 'function');
-    const { navItems, viewIcon, Metric } = await import(pathToFileURL(output + '/components.mjs'));
+    const { navItems, Metric } = await import(pathToFileURL(output + '/components.mjs'));
     const { ConsoleRetryContext, ConsoleRetryButton } = await import(pathToFileURL(output + '/retry.mjs'));
     for (const [busy, pending] of [[false, false], [true, false], [false, true], [true, true]]) {
       const value = { busy, pending, retry: async () => assert.fail('render must not retry') };
@@ -269,7 +269,7 @@ test('shared components and ledger screens load without browser or account initi
       ['policies', 'Access', 'admin'], ['users', 'Users', 'admin'],
       ['subscriptions', 'Subscriptions', 'admin'], ['usage', 'Usage', 'admin'],
     ]);
-    for (const item of navItems) assert.equal(viewIcon(item.id), item.icon);
+    for (const item of navItems) assert.match(renderToStaticMarkup(createElement(item.icon)), /^<svg\b/);
     assert.equal(renderToStaticMarkup(createElement(Metric, { label: 'Calls', value: '0', meta: 'Recorded' })), '<div class="metric"><span>Calls</span><strong>0</strong><small>Recorded</small></div>');
   } finally {
     await rm(output, { recursive: true, force: true });

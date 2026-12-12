@@ -2,20 +2,22 @@
 
 .myKeysPanel {
   grid-column: 1 / -1;
-  padding: 22px;
+  padding: 0 16px 12px;
 }
+
+.myKeysPanel > .dashboardPanelHeader, .myKeysPanel > .panelIntro { padding-inline: 0; }
 
 .myKeysCreate {
   display: flex;
   align-items: end;
   flex-wrap: wrap;
   gap: 10px;
-  margin: 16px 0;
+  margin: 16px 0 6px;
 }
 
 .myKeysCreate label {
   display: grid;
-  min-width: min(220px, 100%);
+  min-width: min(155px, 100%);
   max-width: 100%;
   gap: 5px;
 }
@@ -42,9 +44,10 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 12px 24px;
+  flex-wrap: wrap;
   border-bottom: 1px solid var(--line);
-  padding: 10px 0;
+  padding: 14px 0;
 }
 
 .myKeysList article > span {
@@ -55,7 +58,7 @@
 .myKeysList article > span:first-child {
   display: grid;
   min-width: 0;
-  flex: 1;
+  flex: 1 1 200px;
 }
 
 .myKeyActions,
@@ -78,9 +81,7 @@
 }
 
 @media (max-width: 640px) {
-  .myKeysList article {
-    flex-wrap: wrap;
-  }
+  .myKeysCreate > label:not(.checkLabel) { width: 100%; }
 
   .myKeysList article > span:first-child {
     flex-basis: 100%;
@@ -95,19 +96,30 @@
   }
 }
 
-.myKeysList article strong,
-.myKeysList article small {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.keyHistory { margin: 12px 0; width: fit-content; }
+.myKeysList article { overflow-wrap: anywhere; }
+.keyIdentity { display: grid; justify-items: start; width: fit-content; max-width: 100%; }
+.keyIdentity button {
+  padding: 0;
+  min-height: 30px;
+  justify-content: start;
+  text-align: left;
+  background: transparent;
+  color: var(--ink);
+  border: 0;
+  white-space: normal;
+  max-width: 100%;
 }
+.keyIdentity button span { color: var(--muted); font-size: 11px; flex: none; }
+.keyIdentity button:hover:not(:disabled) { color: var(--accent); background: transparent; }
+.keyIdentity code { font-size: 12px; }
+.myKeysList article > .keyActivity { display: grid; gap: 4px; font-variant-numeric: tabular-nums; }
+.myKeysList article > small, .myKeysList article > .keyActivity { flex: 1 1 200px; }
 
 .myKeysList article small {
   color: var(--muted);
 }
 
-.dashboardPanelHeader span,
-.dashboardStats span,
 .operationsDiagram span {
   display: inline-flex;
   align-items: center;
@@ -117,13 +129,6 @@
   font-weight: 600;
   letter-spacing: 0.13em;
   text-transform: uppercase;
-}
-
-.dashboardPanelHeader span::before {
-  content: "";
-  width: 10px;
-  height: 2px;
-  background: currentColor;
 }
 
 .dashboardPanelHeader button svg,

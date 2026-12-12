@@ -5,7 +5,7 @@ import { SubscriptionsScreen } from "./screens/subscriptions";
 import React from "react";
 import { Route } from "lucide-react";
 import { accessFormFromUser } from "./domain";
-import { ThemeToggle, navItems, viewIcon, viewSubtitle, viewTitle } from "./components";
+import { ThemeToggle, navItems, viewSubtitle, viewTitle } from "./components";
 import { DashboardScreen, CatalogScreen, UserAvatar } from "./screens/dashboard-catalog";
 import { PlaygroundScreen } from "./screens/playground";
 import { PoliciesScreen } from "./screens/access";
@@ -93,7 +93,6 @@ export function AppShell() {
         <span className="brandMark"><Route aria-hidden="true" /></span>
         <div>
           <strong>ClawRouter</strong>
-          <span>access gateway</span>
         </div>
       </div>
       <nav className="navTabs" aria-label="console" ref={navRef}>
@@ -120,11 +119,8 @@ export function AppShell() {
     <div className="workspace">
       <header className="topbar">
         <div className="pageTitle">
-          <span className="pageIcon">{React.createElement(viewIcon(view), { className: "pageIconSvg" })}</span>
-          <div>
-            <h1 id="console-page-title">{pageTitle}</h1>
-            <p>{viewSubtitle(view)}</p>
-          </div>
+          <h1 id="console-page-title">{pageTitle}</h1>
+          <p>{viewSubtitle(view)}</p>
         </div>
         <div className="topActions">
           <span className={`connectionMeta connectionMeta-${statusTone}`} title="Last successful access-data refresh. While visible, this tab refreshes every 30 seconds, on focus, and when the browser comes back online.">
@@ -372,7 +368,13 @@ export function AppShell() {
 
         {view === "subscriptions" && session.role === "admin" ? <SubscriptionsScreen data={subscriptions} policies={keys} grants={upstreamGrants} providers={providers} refreshQuota={refreshUpstreamGrantQuota} busy={upstream.busy} actionError={upstream.error} /> : null}
 
-        {view === "usage" && session.role === "admin" ? <><div className="personalActions"><button type="button" className="buttonSecondary" onClick={() => navigateTo("my-usage")}>My usage</button></div><CompleteUsageScreen data={adminUsage}/><details><summary>Authoritative allowances and legacy diagnostics</summary><UsageScreen request={request} keys={keys} credentials={credentials} services={catalog.inventory} overview={adminOverview} tenants={tenantSummaries} usageRows={usageRows} usage={usageSnapshot} usageLoaded={usageLoaded} usageStale={usage.stale} usageError={usage.error} usageUpdatedAt={usage.updatedAt} /></details></> : null}
+        {view === "usage" && session.role === "admin" ? <>
+          <CompleteUsageScreen data={adminUsage} onOpenPersonal={() => navigateTo("my-usage")} />
+          <details className="usageDiagnostics">
+            <summary>Authoritative allowances and legacy diagnostics</summary>
+            <UsageScreen request={request} keys={keys} credentials={credentials} services={catalog.inventory} overview={adminOverview} tenants={tenantSummaries} usageRows={usageRows} usage={usageSnapshot} usageLoaded={usageLoaded} usageStale={usage.stale} usageError={usage.error} usageUpdatedAt={usage.updatedAt} />
+          </details>
+        </> : null}
       </main>
     </div>
   </div>;
