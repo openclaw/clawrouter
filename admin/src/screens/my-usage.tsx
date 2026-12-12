@@ -124,7 +124,7 @@ export function PersonalUsageSummary({ data, onOpen, comparison }: { data: Perso
     {report.loading ? <p role="status">Loading your usage report…</p> : null}
     {report.error ? <div role="alert"><p>{report.error}</p>{value ? <p>Old displayed report; Refresh required before continuing.</p> : null}<button type="button" onClick={reload}>Retry report</button></div> : null}
     {report.error && !value && report.recorded && <div role="status">
-      <p className="personalNote">Detailed report unavailable. Separate personal totals for the last {data.rollingDays} UTC days, including today, through now ({iso(report.recorded.from).slice(0, 10)} to {iso(report.recorded.to).slice(0, 16).replace('T', ' ')} UTC).</p>
+      <p className="personalNote">Detailed report unavailable. Live personal totals for {data.rollingDays} UTC calendar days, including today (since {iso(report.recorded.from).slice(0, 10)}).</p>
       <dl className="personalGlance">
         <div><dt>Recorded calls</dt><dd>{count(report.recorded.calls)}</dd></div>
         <div><dt>Recorded tokens</dt><dd>{count(report.recorded.tokens)}</dd></div>
