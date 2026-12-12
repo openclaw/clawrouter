@@ -7,7 +7,7 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 import { parse } from "yaml";
 import consumers from "../scripts/openclaw-consumers.json" with { type: "json" };
-import { affectsOpenClawContract, consumerMatrix, presentationOnly, selectOpenClawContract, selectPaths } from "../scripts/openclaw-contract-changes.mjs";
+import { affectsOpenClawContract, consumerMatrix, selectOpenClawContract, selectPaths } from "../scripts/openclaw-contract-changes.mjs";
 
 const relevant = [
   "worker/index.ts", "worker/lib/routes.ts", "worker/generated/provider-snapshot.json",
@@ -263,28 +263,6 @@ test("only audited leaf fixtures and harnesses narrow a required run; shared don
     const selection = selectPaths(paths);
     assert.equal(selection.required, true);
     assert.equal(selection.leaf, undefined);
-  }
-});
-
-test("presentation shortcut keeps both admin checks, self-host, script tests and all push gates", () => {
-  const paths = ["admin/src/screens/dashboard.tsx", "admin/src/styles/shell.css", "admin/browser/dashboard.spec.ts",
-    "admin/browser/__screenshots__/dashboard.spec.ts-snapshots/dashboard-mobile-linux.png",
-    "admin/test/usage-display.test.mjs", "docs/redesign/console-keys-desktop-after.webp"];
-  assert.equal(presentationOnly(paths), true);
-  assert.equal(selectPaths(paths).required, false);
-  assert.equal(presentationOnly([]), false);
-  for (const extra of ["admin/src/complete-usage.ts", "admin/src/usage-range.ts", "admin/package.json", "worker/index.ts",
-    "shared/usage-report.ts", "pnpm-lock.yaml", "scripts/future.mjs", ".github/workflows/ci.yml"]) {
-    assert.equal(presentationOnly([...paths, extra]), false, extra);
-  }
-  const { jobs } = workflow("ci");
-  for (const name of ["admin", "admin-fusion-macos", "script-tests", "self-host", "changes"]) {
-    assert.equal(jobs[name].if, undefined);
-    assert.equal(jobs[name].needs, undefined);
-  }
-  for (const name of ["native-codex", "worker-package", "edge-offline-packaging"]) {
-    assert.equal(jobs[name].needs, "changes");
-    assert.match(jobs[name].if, /github.event_name != 'pull_request' \|\| needs.changes.result != 'success' \|\| needs.changes.outputs.presentation != 'true'/);
   }
 });
 

@@ -72,14 +72,6 @@ function mergeChanges(cwd) {
   }
 }
 
-// Worker tests directly consume admin TS modules (personal/complete usage).
-// Limit the shortcut to presentation, its tests and accompanying screenshots.
-export function presentationOnly(paths) {
-  const ui = /^admin\/(?:src\/[\w./-]+\.(?:tsx|css)|browser\/[\w./-]+\.(?:ts|png)|test\/[\w./-]+\.test\.mjs)$/;
-  return paths.some(path => ui.test(path)) && paths.every(path =>
-    ui.test(path) || /^docs\/redesign\/[\w-]+\.(?:png|webp)$/.test(path));
-}
-
 // Only audited leaf harnesses/fixtures. Other fixtures can be donors for
 // multiple consumers (e.g. Qianfan), and even harnesses can be read as text.
 const leaves = ["radius", "deepseek-vision", "mythos5"];
@@ -116,15 +108,10 @@ export function consumerMatrix(leaf) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  if (process.argv[2] === "--presentation") {
-    const { paths } = mergeChanges(process.cwd());
-    appendFileSync(process.env.GITHUB_OUTPUT, `presentation=${presentationOnly(paths ?? [])}\n`);
-  } else {
-    const { required, reason, leaf } = selectOpenClawContract();
-    console.log(`OpenClaw consumer contract: ${required ? "run" : "skip"} (${reason})`);
-    appendFileSync(process.env.GITHUB_OUTPUT, `required=${required}\n`);
-    if (process.argv[2] === "--matrix" && required) {
-      appendFileSync(process.env.GITHUB_OUTPUT, `matrix=${JSON.stringify(consumerMatrix(leaf))}\n`);
-    }
+  const { required, reason, leaf } = selectOpenClawContract();
+  console.log(`OpenClaw consumer contract: ${required ? "run" : "skip"} (${reason})`);
+  appendFileSync(process.env.GITHUB_OUTPUT, `required=${required}\n`);
+  if (process.argv[2] === "--matrix" && required) {
+    appendFileSync(process.env.GITHUB_OUTPUT, `matrix=${JSON.stringify(consumerMatrix(leaf))}\n`);
   }
 }
