@@ -324,3 +324,22 @@ test('initial personal model reports fit across partly folded shared retained le
   assert.ok(executed.reduce((sum,w)=>sum+w.bytes,0)<=64*1024**2);
  });
 });
+
+test('partial storage reclamation stays fenced across restart and refolds without double counting', async t => {
+  const c = clock(t), f = await completeFixture(t, 1), s = [...f.shards.values()][0];
+  s.sql.exec(`WITH RECURSIVE n(i) AS (VALUES(1) UNION ALL SELECT i+1 FROM n WHERE i<2001)
+    INSERT INTO usage_events(id,occurred_at_ms,tenant_id,policy_id,provider,status,actual_cost_micros,event_json)
+    SELECT 'r'||i, ?, 'tenant','p0','openai','success',3,json_object('model','m'||i,'actual_cost_micros',3) FROM n`, c.now - hour);
+  await fold(c, s);
+  assert.equal(cellCalls(s), 2001);
+  const pressure = { exec: s.sql.exec, databaseSize: 9 * 1024 ** 3 };
+  assert.equal(s.transactionSync(() => maintainUsageReportCells(pressure, c.now)), c.now);
+  assert.equal(cellCalls(s), 1);
+  assert.equal(cellState(s).healthy, 2);
+  const { ensureUsageReportCells, usableCells } = await import('../usage-report-cells.ts');
+  assert.equal(ensureUsageReportCells(s.sql), false);
+  assert.equal(usableCells(s.sql), null);
+  assert.equal(complete(await f.read({...recent(f,c), query:{...recent(f,c).query,groupBy:'provider'}})).metrics.calls, 2001);
+  await fold(c, s);
+  assert.equal(cellCalls(s), 2001);
+});

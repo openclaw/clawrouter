@@ -123,6 +123,13 @@ export function PersonalUsageSummary({ data, onOpen, comparison }: { data: Perso
     {!comparison && <p className="personalNote">{usageCaveats.personal}</p>}
     {report.loading ? <p role="status">Loading your usage report…</p> : null}
     {report.error ? <div role="alert"><p>{report.error}</p>{value ? <p>Old displayed report; Refresh required before continuing.</p> : null}<button type="button" onClick={reload}>Retry report</button></div> : null}
+    {report.error && !value && report.recorded && <div role="status">
+      <p className="personalNote">Detailed report unavailable. Last recorded totals for {data.rollingDays} UTC calendar days starting {iso(report.recorded.from).slice(0, 10)}. Read started {iso(report.recorded.to).slice(0, 19).replace('T', ' ')} UTC.</p>
+      <dl className="personalGlance">
+        <div><dt>Recorded calls</dt><dd>{count(report.recorded.calls)}</dd></div>
+        <div><dt>Recorded tokens</dt><dd>{count(report.recorded.tokens)}</dd></div>
+      </dl>
+    </div>}
     {value && tokens && api && subscription ? <>
       {scopedKey || value.query.groupBy === 'key' ? <p className="personalActiveFilters">
         <strong>{scopedKey?.kind === 'session' ? 'Dashboard session' : scopedKey ? 'Selected key = ' + scopedKey.id : 'All keys and dashboard sessions'}</strong>
