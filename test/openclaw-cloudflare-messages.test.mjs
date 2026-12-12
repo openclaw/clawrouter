@@ -1,3 +1,4 @@
+import consumerRows from "../scripts/openclaw-consumers.json" with { type: "json" };
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -8,7 +9,6 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import test from "node:test";
-import { parse } from "yaml";
 import snapshot from "../worker/generated/provider-snapshot.json" with { type: "json" };
 import { createWorkerOutcomeFixture } from "./helpers/worker-outcome-fixture.mjs";
 import { runOpenClawConsumer, consumerTypecheckPlan } from "./helpers/openclaw-consumer.mjs";
@@ -430,7 +430,7 @@ async function controlBridge(upstream) {
 test("Cloudflare source assembly pins the real SDK and preserves original workflow rows", () => {
   assert.equal(assembledFixture.includes(marker), false); assert.doesNotThrow(() => stripTypeScriptTypes(assembledFixture));
   assert.doesNotThrow(() => new Function(upstreamFixture().replace("export default", "return")));
-  const rows = parse(readFileSync(new URL("../.github/workflows/openclaw-contract.yml", import.meta.url), "utf8")).jobs.consumer.strategy.matrix.include;
+  const rows = consumerRows;
   assert.equal(new Set(rows.map(row => row.consumer)).size, rows.length);
   assert.deepEqual(rows.filter(row => row.consumer === "cloudflare-messages"), [{ consumer: "cloudflare-messages", ref: sourceHead, test: "test/openclaw-cloudflare-messages.test.mjs" }]);
   const provider = snapshot.providers.find(row => row.id === providerId);

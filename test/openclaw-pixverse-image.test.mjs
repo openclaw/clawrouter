@@ -1,3 +1,4 @@
+import consumerRows from "../scripts/openclaw-consumers.json" with { type: "json" };
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -440,9 +441,9 @@ test("PixVerse terminal output is an exact URL-only result, not an inferred down
 
 test("PixVerse actual runner binds the registered provider, exact pin, environment and completion receipts", async () => {
   const strategy = parse(readFileSync(new URL("../.github/workflows/openclaw-contract.yml", import.meta.url), "utf8")).jobs.consumer.strategy;
-  const matrix = strategy.matrix; assert.equal(strategy["max-parallel"], 4);
-  assert.deepEqual(matrix.include.filter(row => row.consumer === "pixverse-image"), [{ consumer: "pixverse-image", ref: sourceHead, test: "test/openclaw-pixverse-image.test.mjs" }]);
-  assert.equal(new Set(matrix.include.map(row => row.consumer)).size, matrix.include.length);
+  assert.equal(strategy["max-parallel"], 4);
+  assert.deepEqual(consumerRows.filter(row => row.consumer === "pixverse-image"), [{ consumer: "pixverse-image", ref: sourceHead, test: "test/openclaw-pixverse-image.test.mjs" }]);
+  assert.equal(new Set(consumerRows.map(row => row.consumer)).size, consumerRows.length);
   const sdk = readFileSync(fixture, "utf8"); assert.doesNotThrow(() => stripTypeScriptTypes(sdk)); assert.match(sdk, /primary: "clawrouter\/pixverse\/"/);
   assert.equal(pixverseGuardPin, sourceHead);
   const contractHash = "a".repeat(64);

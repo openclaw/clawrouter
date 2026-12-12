@@ -1,3 +1,4 @@
+import consumerRows from "../scripts/openclaw-consumers.json" with { type: "json" };
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -348,7 +349,7 @@ test(phase + " Radius native assembly uses the exact owned observer and a unique
   assert.ok(!assembledFixture.includes(marker)); assert.equal(assembledFixture.split(observerSource).length, 2);
   assert.doesNotThrow(() => stripTypeScriptTypes(assembledFixture));
   const workflow = parse(readFileSync(new URL("../.github/workflows/openclaw-contract.yml", import.meta.url), "utf8"));
-  const rows = workflow.jobs.consumer.strategy.matrix.include;
+  const rows = consumerRows;
   assert.equal(new Set(rows.map(row => row.consumer)).size, rows.length);
   assert.deepEqual(rows.filter(row => row.consumer === "radius"), [{ consumer: "radius", ref: sourceHead, test: "test/openclaw-radius.test.mjs" }]);
   assert.equal(workflow.jobs.consumer.strategy["max-parallel"], 4);
