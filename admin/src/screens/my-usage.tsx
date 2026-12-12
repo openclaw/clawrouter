@@ -675,6 +675,6 @@ export function MyUsageScreen({ data, keys: currentKeys = [], keyRead = 'ready' 
     {panels.map(name => <div key={name} role="tabpanel" id={id + '-panel-' + name} aria-labelledby={id + '-tab-' + name} hidden={panel !== name} tabIndex={0}>
       {panel === name ? panelContent(name) : null}
     </div>)}
-    {(value || data.exportState.message) && <CompleteExport data={data}/>}
+    {(value || report.loading || data.exportState.message) && <CompleteExport data={data}/>}
   </div>;
 }
