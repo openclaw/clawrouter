@@ -394,3 +394,28 @@ test('a failed 30-day read cannot label a previous week as 30 days', async () =>
   f.reads().at(-1).reject(new DashboardRequestError('Unavailable',503)); await flush();
   const next = f.render(); assert.equal(next.rollingDays, 30); assert.equal(next.report.value, undefined); f.retire();
 });
+
+test('capacity preserves the last labelled result and receipt but does not authorize export', async () => {
+  const f = mount(); const first = await opened(f); const file = await exporting(f);
+  file.final.resolve(outcome({valid:true})); await file.work;
+  first.preset(30); f.render(); f.tick(); f.reads().at(-1).reject(new DashboardRequestError('Capacity',422)); await flush();
+  const h = f.render(); assert.equal(h.report.value, first.report.value); assert.equal(h.report.state,'capacity');
+  assert.equal(h.exportState.report,file.fresh); const before=f.reads().length;
+  await h.startExport('json'); f.interval(); f.render(); f.tick(); assert.equal(f.reads().length,before); f.retire();
+});
+for (const reason of ['capture','validate','authority','forbidden']) test('export access loss retires reports and activity: '+reason, async () => {
+  const f=mount(); const first=await opened(f); first.showEvents(true); f.render();
+  f.reads().at(-1).resolve(outcome({events:[{id:'previous'}],nextCursor:null})); await flush();
+  const h=f.render(); assert.equal(h.events.value.events.length,1);
+  if (reason==='capture') {
+    const work=h.startExport('json'); f.reads().at(-1).resolve({kind:'no_access'}); await work;
+  } else {
+    const {work,final}=await exporting(f);
+    if (reason==='validate') final.resolve({kind:'no_access'});
+    else if (reason==='authority') final.reject(new DashboardRequestError('{"kind":"restart","reason":"authority"}',409));
+    else final.reject(new DashboardRequestError('forbidden',403));
+    await work;
+  }
+  const next=f.render(); assert.equal(next.report.state,'no_access'); assert.equal(next.report.value,undefined);
+  assert.equal(next.events.value,undefined); assert.equal(next.exportState.report,undefined); assert.equal(f.downloads.length,0); f.retire();
+});
