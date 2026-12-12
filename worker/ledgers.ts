@@ -209,14 +209,6 @@ export class UsageLedgerObject implements DurableObject {
         return json({ kind: "unavailable", reason: "source" });
       }
     }
-    if (request.method === "POST" && url.pathname === "/personal-daily") {
-      const { policyId, principal, from, to } = await request.json<{ policyId: string; principal: string; from: number; to: number }>();
-      if (!usageRollupProgress(this.sql).complete || !normalizeEmail(principal)) return errorResponse("usage_unavailable", "Rollups unavailable", 503);
-      const owner = rollupOwnerCondition(this.sql, { kind: "principal", id: principal })!;
-      return json(first(this.sql.exec(`SELECT COALESCE(SUM(request_count), 0) AS calls, COALESCE(SUM(total_tokens), 0) AS tokens
-        FROM usage_rollups INDEXED BY usage_rollups_owner WHERE ${owner.where} AND policy_id = ?
-        AND day_start_ms >= ? AND day_start_ms <= ?`, ...owner.params, policyId, from, to)));
-    }
     if (request.method === "POST" && (url.pathname === "/personal-report" || url.pathname === "/personal-events")) {
       const body = await request.json<{ query: UsageReportQuery; limit: number; before?: UsageEventPosition; includeEqualId?: boolean }>();
       return json(url.pathname === "/personal-report" ? queryUsageReport(this.sql, body.query) : queryUsageEvents(this.sql, body.query, body.limit, body.before, body.includeEqualId));
@@ -284,7 +276,7 @@ export class UsageLedgerObject implements DurableObject {
     // Report cells fold only after attribution, so its backfill UPDATEs never reset them.
     // Derived cells never stop the existing maintenance cadence.
     const now = Date.now();
-    // An unread projection is reclaimed first: it can hold a third of the shard and keep cells storage-paused.
+    // Reclaim an unread projection first: it can hold a third of the shard.
     let reclaim: ReturnType<typeof reclaimUsageReportProjection> = "idle";
     try { reclaim = this.state.storage.transactionSync(() => reclaimUsageReportProjection(this.sql)); }
     catch { console.log(JSON.stringify({ event: "usage_report_projection_reclaim_failed" })); }

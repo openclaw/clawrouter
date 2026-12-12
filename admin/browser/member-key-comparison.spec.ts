@@ -134,7 +134,7 @@ test('tabbing to a ranked key shows its entire outline at the bottom of a short 
 });
 
 test('a delayed comparison respects scrolling even when the trigger keeps keyboard focus', async ({page}) => {
-  await page.setViewportSize({width: 800, height: 433});
+  await page.setViewportSize({width: 800, height: 300});
   const close = await fromMemberHome(page);
   const release = Promise.withResolvers<void>();
   try {
@@ -194,7 +194,8 @@ test('short reflowed view reveals an empty comparison without stealing keyboard 
     await expect(scope(page)).toBeInViewport({ratio: 1});
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
     await page.keyboard.press('Tab');
-    await expect(page.getByRole('combobox', {name: 'Grain'})).toBeFocused();
+    await expect(page.getByRole('combobox', {name: 'Grain'})).toHaveCount(0);
+    await expect(page.getByRole('combobox', {name: 'Current own-key selector'})).toBeFocused();
     // Resize on the active report: one metric switch, one ranking, same dates.
     const selectedPeriod = await period(page);
     await page.setViewportSize({width: 1280, height: 900});

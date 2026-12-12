@@ -202,7 +202,7 @@ for (const action of ['Refresh report', 'Apply refinement'] as const) {
    await expect(receipt).toHaveText(originalReceipt, {useInnerText:true});
    for (const name of ['Export refreshed snapshot JSON','Export refreshed snapshot CSV','Export current rank page CSV']) await expect(button(name)).toBeDisabled();
    await expect(button('Export current page CSV')).toHaveCount(0);
-   await expect(page.getByText('Refresh the report above to load retained events.', {exact:true})).toBeVisible();
+   await expect(page.getByText('Events are unavailable for this selection.', {exact:true})).toBeVisible();
    await expect(page.getByText('Loading events…', {exact:true})).toHaveCount(0);
    expect(eventReads()).toHaveLength(0); expect(failedReads).toBe(1);
 
@@ -212,13 +212,13 @@ for (const action of ['Refresh report', 'Apply refinement'] as const) {
     failedPage = new URL(route.request().url()).search;
     return route.fulfill({status:503, json:{error:{message:'Event page temporarily unavailable'}}});
    }, {times:1});
-   await (action === 'Refresh report' ? alert : form).getByRole('button', {name:action, exact:true}).press('Enter');
+   await form.getByRole('button', {name:action, exact:true}).press('Enter');
    await expect(scope).toContainText('User: ' + attempted); await expect(scope).toContainText('Model: editor');
    await expect(calls).toHaveText('2'); await expect(summary.getByRole('alert')).toHaveCount(0);
    await expect(page.getByRole('alert')).toContainText('Event page temporarily unavailable');
    await expect(receipt).toHaveText(originalReceipt, {useInnerText:true});
    const reportReads = f.queries.filter((u: URL) => u.pathname.endsWith('/report')).length;
-   await button('Retry event page').press('Enter'); await expect(events.locator('tbody tr')).toHaveCount(2);
+   await page.evaluate(() => { window.dispatchEvent(new Event('online')); }); await expect(events.locator('tbody tr')).toHaveCount(2);
    expect(eventReads().at(-1)!.search).toBe(failedPage);
    expect(f.queries.filter((u: URL) => u.pathname.endsWith('/report'))).toHaveLength(reportReads);
    const recovered = await download();
@@ -487,7 +487,7 @@ test('displayed key report uses retained bounds and never labels pending results
   const pending = page.waitForRequest(r => keyRead(new URL(r.url())));
   await page.getByRole('button', {name:'member@example.com · clipped-key'}).click();
   await pending;
-  await expect(page.getByText('Loading complete usage…', {exact:true})).toBeVisible();
+  await expect(page.getByText('Loading your usage report…', {exact:true})).toBeVisible();
   await expect(scope).toHaveCount(0);
   await expect(calls).toHaveCount(0);
   release.resolve();
@@ -584,11 +584,11 @@ for (const role of ['admin','user'] as const) test(role + ' keeps a completed ex
   await expect(row).toBeVisible();
   await expect(receipt).toHaveText(originalScope);
   for (const control of [row, order, rankCsv, json, csv]) await expect(control).toBeDisabled();
-  await expect(exports).toContainText('Retry the report');
-  await expect(ranking).toContainText('Retry the report');
+  await expect(exports).toContainText('Last successful report');
+  await expect(ranking).toContainText('Last successful report');
 
   await page.unroute('**' + path + '?**');
-  await page.getByRole('alert').getByRole('button', {name:/^(Retry|Refresh) report$/}).click();
+  await page.evaluate(() => { window.dispatchEvent(new Event('online')); });
   await expect(page.getByRole('alert')).toHaveCount(0);
   for (const control of [row, order, rankCsv, json, csv]) await expect(control).toBeEnabled();
   await expect(receipt).toHaveText(originalScope);

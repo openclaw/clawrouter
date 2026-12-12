@@ -14,7 +14,6 @@ const cookie = "a".repeat(64);
 const eventCount = 165_000;
 const profile = process.env.CLAWROUTER_LEDGER_PROFILE === "1";
 const readLimits = {
-  "daily summary": 12_000,
   admin: 175_000, principal: 65_000, credential: 65_000, "session usage": 75_000,
   "session report": 125_000, "session events": 5_000, alarm: 1_000, ingest: 100, activity: 500,
 };
@@ -185,15 +184,6 @@ test("retained usage reads on a 165k-event SQLite shard", { timeout: 240_000 }, 
   assert.ok((await measure("principal", snapshot("principal", owner))).personal.summary.requestCount > 0);
   assert.ok((await measure("credential", snapshot("credential", "credential-6"))).personal.summary.requestCount > 0);
   assert.equal((await measure("session usage", "/v1/session/usage")).usage.summary.requestCount, eventCount + 4000);
-  for (const days of [7, 30]) {
-    const from = now - (days - 0.5) * day;
-    let calls = 0, tokens = 0;
-    for (const count of [eventCount, 2000, 2000]) for (let i = 0; i < count; i++) {
-      if (i % 8 >= 3 || now - 29 * day + Math.floor(i * 29 * day / count) < from) continue;
-      calls++; tokens += i % 100 + 20;
-    }
-    assert.deepEqual(await measure("daily summary", "/v1/session/usage?personal_days=" + days), { from, to: now, calls, tokens });
-  }
   const report = await measure("session report", "/v1/session/usage/report?intent=browse&days=7&timezone=UTC");
   assert.equal(report.kind, "complete", JSON.stringify(report));
   const { query, cut } = report.value;

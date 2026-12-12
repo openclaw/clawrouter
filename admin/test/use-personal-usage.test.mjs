@@ -11,15 +11,15 @@ const source=stripTypeScriptTypes(await readFile(new URL('../src/hooks/use-perso
 // Compile the actual Controls body; only React scheduling is supplied by the
 // same harness below. No DOM/browser claims and no replacement control logic.
 const adminRoot=fileURLToPath(new URL('../',import.meta.url)),screen=adminRoot+'src/screens/complete-usage.tsx';
-const output=await mkdtemp(adminRoot+'test/.usage-controls-');let Controls,bindControls,PersonalUsageSummary;
+const output=await mkdtemp(adminRoot+'test/.usage-controls-');let Controls,bindControls;
 try{
  await build({root:adminRoot,configFile:false,publicDir:false,logLevel:'error',plugins:[{
   name:'controls-scheduling',enforce:'pre',
   resolveId(id){if(id==='test-controls'||id==='test-controls-hooks')return '\0'+id;},
-  load(id){if(id==='\0test-controls')return `export {Controls} from ${JSON.stringify(screen)};export {PersonalUsageSummary} from ${JSON.stringify(adminRoot+'src/screens/my-usage.tsx')};export {bind} from 'test-controls-hooks';`;if(id==='\0test-controls-hooks')return 'let hooks;export const bind=value=>{hooks=value;};export const useState=(...args)=>hooks.useState(...args);export const useEffect=(...args)=>hooks.useEffect(...args);';},
+  load(id){if(id==='\0test-controls')return `export {Controls} from ${JSON.stringify(screen)};export {bind} from 'test-controls-hooks';`;if(id==='\0test-controls-hooks')return 'let hooks;export const bind=value=>{hooks=value;};export const useState=(...args)=>hooks.useState(...args);export const useEffect=(...args)=>hooks.useEffect(...args);';},
   transform(code,id){if(id===screen)return code.replace("from 'react'","from 'test-controls-hooks'")+String.fromCharCode(10)+'export {Controls};';},
  }],build:{ssr:true,outDir:output,minify:false,rollupOptions:{input:'test-controls',treeshake:{moduleSideEffects:false},output:{entryFileNames:'controls.mjs'}}}});
- ({Controls,PersonalUsageSummary,bind:bindControls}=await import(pathToFileURL(output+'/controls.mjs')));
+ ({Controls,bind:bindControls}=await import(pathToFileURL(output+'/controls.mjs')));
 }finally{await rm(output,{recursive:true,force:true});}
 const {cursorUsageFixture}=await import('./helpers/personal-usage-cursor.mjs');
 const {DashboardRequestError}=await import('../src/dashboard-fetch.ts');
@@ -41,7 +41,7 @@ function mount({full=true,audience='personal',controls=false}={}){
  const useMemo=(create,deps)=>{const memo=useRef();if(!memo.current||deps.some((v,i)=>!Object.is(v,memo.current.deps[i])))memo.current={deps,value:create()};return memo.current.value;};
  const dependencies={DashboardRequestError,useState,useRef,useEffect,useMemo,emptyFilters,parseUsageRangeInput,...api,downloadUsageFile:file=>downloads.push(file),setTimeout:fn=>{timeouts.set(++id,fn);return id;},clearTimeout:i=>timeouts.delete(i),setInterval:fn=>{intervals.set(++id,fn);return id;},clearInterval:i=>intervals.delete(i)};
  const hooks=new Function(...Object.keys(dependencies),source+'; return {useUsageReport,usePersonalUsage};')(...Object.values(dependencies));
- const render=()=>{cursor=0;const data=audience==='personal'?hooks.usePersonalUsage(props):hooks.useUsageReport(props,audience);if(controls){bindControls({useState,useEffect});tree=Controls({data:data,keys:[]});}while(pending.length)pending.shift()();return data;};
+ const render=()=>{cursor=0;const data=audience==='personal'?hooks.usePersonalUsage(props):hooks.useUsageReport(props,audience);if(controls){bindControls({useState,useEffect});tree=Controls({data});}while(pending.length)pending.shift()();return data;};
  return {props,requests,downloads,render,get tree(){return tree;},tick:()=>{for(const [i,fn]of [...timeouts]){timeouts.delete(i);fn();}},interval:()=>{for(const fn of intervals.values())fn();},retire:()=>{alive=false;for(const e of effects)e?.cleanup?.();},reads:()=>requests.filter(r=>r.resolve)};
 }
 async function opened(f,value=report({},f.props.scope.session.role==='admin'?'admin':'personal')){f.render();f.render();f.tick();f.reads().at(-1).resolve(outcome(value));await flush();return f.render();}
@@ -52,119 +52,29 @@ test('Home forty refresh ticks use summary without any retained cut; detail open
  const f=mount({full:false});await opened(f,report({cut:null}));for(let i=0;i<40;i++){f.interval();f.render();f.tick();const r=f.reads().at(-1),p=new URL(r.path,'https://console.example').searchParams;assert.equal(p.get('intent'),'summary');assert.equal(p.has('cut'),false);assert.equal(p.get('days'),'7');r.resolve(outcome(report({cut:null})));await flush();f.render();}
  f.props.full=true;f.render();f.render();f.tick();assert.equal(new URL(f.reads().at(-1).path,'https://console.example').searchParams.get('intent'),'browse');f.retire();
 });
-test('failed personal reports keep UTC counters separate from details and exports', async () => {
-  for (const [full, days, status] of [[false, 7, 503], [true, 30, 422]]) {
-    const f = mount({full});
-    f.render();
-    const h = f.render();
-    if (full) h.choosePreset(days, h.controls);
-    f.render(); f.tick();
-    const failure = new DashboardRequestError('{"error":{"code":"usage_unavailable"}}', status);
-    f.reads()[0].reject(failure); await flush();
-    const counters = f.reads()[1];
-    assert.equal(counters.path, '/v1/session/usage?personal_days=' + days);
-    const recorded = {from: Date.UTC(2026, 10, 11 - days), to: now, calls: 42, tokens: 148200};
-    counters.resolve(recorded); await flush();
-    const data = f.render();
-    assert.equal(data.report.recorded, recorded);
-    assert.equal(data.report.error, failure.message);
-    assert.equal(data.report.value, undefined);
-    await data.startExport('csv');
-    assert.equal(f.reads().length, 2);
-    data.reload(); assert.equal(f.render().report.recorded, undefined);
-    f.retire();
-  }
-});
-const unavailable = new DashboardRequestError('unavailable', 503);
-const reading = {from: Date.UTC(2026, 10, 4), to: now, calls: 42, tokens: 148200};
-async function recordedHome() {
-  const f = mount({full: false});
+for (const audience of ['personal','admin']) test(audience+' transient failures recover on the same selection without a second API or replaying an export', async () => {
+  const f = mount({audience});
   f.render(); f.render(); f.tick();
-  f.reads()[0].reject(unavailable); await flush();
-  f.reads()[1].resolve(reading); await flush();
-  assert.equal(f.render().report.recorded, reading);
-  return {...f, poll() { f.interval(); f.render(); f.tick(); return f.reads().at(-1); }};
-}
-test('Home keeps timestamped counters through both poll stages, transient failure and recovery', async () => {
-  const f = await recordedHome();
-  const pending = f.poll();
-  const data = f.render();
-  assert.equal(data.report.loading, false);
-  assert.equal(data.report.recorded, reading);
-  const status = nodes(PersonalUsageSummary({data})).find(node => node.props.role === 'status');
-  const label = status.props.children[0].props.children.join('');
-  assert.match(label, /Last recorded totals.*2026-11-04.*2026-11-10 12:00:00 UTC/);
-  assert.doesNotMatch(label, /live|today/i);
-  pending.reject(unavailable); await flush();
-  assert.equal(f.render().report.recorded, reading);
-  f.reads().at(-1).reject(unavailable); await flush();
-  assert.equal(f.render().report.recorded, reading);
-  f.poll().reject(unavailable); await flush();
-  const fresh = {...reading, calls: 43, to: now + 60000};
-  f.reads().at(-1).resolve(fresh); await flush();
-  assert.equal(f.render().report.recorded, fresh);
-  f.poll().resolve(outcome(report({cut: null}))); await flush();
-  assert.equal(f.render().report.recorded, undefined);
-  assert.ok(f.render().report.value);
-  f.retire();
-});
-test('Home drops recorded totals on access loss at either read and later failures cannot restore them', async () => {
-  for (const stage of ['report', 'counters']) for (const status of [401, 403, 409, 410, 'no_access']) {
-    if (stage === 'counters' && status === 'no_access') continue;
-    const f = await recordedHome();
-    const pending = f.poll();
-    if (stage === 'counters') { pending.reject(unavailable); await flush(); }
-    if (status === 'no_access') pending.resolve({kind: status});
-    else f.reads().at(-1).reject(new DashboardRequestError('denied', status));
-    await flush();
-    assert.equal(f.render().report.recorded, undefined);
-    f.poll().reject(unavailable); await flush();
-    assert.equal(f.render().report.recorded, undefined);
-    f.retire();
-  }
-});
-test('retry, preset, navigation and scope changes retire pending Home counters', async () => {
-  for (const change of [f => f.render().reload(), f => f.render().preset(30), f => f.props.active = false, f => f.props.scope.epoch++]) {
-    const f = await recordedHome();
-    f.poll().reject(unavailable); await flush();
-    const pending = f.reads().at(-1);
-    change(f);
-    assert.equal(f.render().report.recorded, undefined);
-    assert.ok(pending.init.signal.aborted);
-    pending.resolve(reading); await flush();
-    assert.equal(f.render().report.recorded, undefined);
-    f.retire();
-  }
-});
-test('independent counters cannot cross session changes or substitute for other queries', async () => {
-  const f = mount(); f.render(); f.render(); f.tick();
   f.reads()[0].reject(new DashboardRequestError('unavailable', 503)); await flush();
-  const pending = f.reads()[1];
-  f.props.scope.epoch++; f.render();
-  assert.equal(pending.init.signal.aborted, true);
-  pending.resolve({from: Date.UTC(2026, 10, 4), to: now, calls: 1, tokens: 2}); await flush();
-  assert.equal(f.render().report.recorded, undefined); f.retire();
-  for (const [audience, change, status] of [
-    ['admin', {}, 503], ['personal', {filters: {model: 'selected'}}, 422],
-    ['personal', {timezone: 'Asia/Kathmandu'}, 503], ['personal', {groupBy: 'key'}, 503],
-    ['personal', {}, 409], ['personal', {}, 410], ['personal', {}, 403],
-  ]) {
-    const g = mount({audience}); g.render(); g.render().preset(7, {...api.usageQueryTemplate(audience), ...change});
-    g.render(); g.tick(); g.reads()[0].reject(new DashboardRequestError('failed', status)); await flush();
-    assert.equal(g.reads().length, 1); g.retire();
-  }
+  let h = f.render();
+  assert.equal(h.report.state, 'transient'); assert.equal(h.report.value, undefined);
+  await h.startExport('csv'); assert.equal(f.reads().length, 1);
+  f.interval(); f.render(); f.tick();
+  assert.deepEqual(f.reads().map(r => r.path), [f.reads()[0].path, f.reads()[0].path]);
+  f.interval(); f.render(); f.tick(); assert.equal(f.reads().length, 2, 'no overlapping reads');
+  const fresh = report({},audience);
+  f.reads()[1].resolve(outcome(fresh)); await flush(); h = f.render();
+  assert.equal(h.report.value, fresh); assert.equal(h.report.error, '');
+  assert.deepEqual(f.downloads, []); f.retire();
 });
-test('missing counters never imply zero usage and a custom UTC range never requests them', async () => {
-  const f = mount(); f.render(); f.render(); f.tick();
-  const failure = new DashboardRequestError('unavailable', 503);
-  f.reads()[0].reject(failure); await flush();
-  f.reads()[1].resolve({from: Date.UTC(2026, 10, 4), to: now, calls: 0}); await flush();
-  const data = f.render();
-  assert.equal(data.report.recorded, undefined);
-  assert.equal(data.report.error, failure.message);
-  data.setControls({...data.controls, from: '2026-11-04', to: '2026-11-11'});
-  f.render(); f.tick(); f.reads()[2].reject(failure); await flush();
-  assert.equal(f.reads().length, 3); f.retire();
+test('access loss clears prior data and a deterministic refusal does not loop', async () => {
+  for (const status of [400,401,403,422]) {
+    const f = mount(); let h = await opened(f);
+    h.reload(); f.render(); f.tick();
+    f.reads().at(-1).reject(new DashboardRequestError('denied', status)); await flush(); h = f.render();
+    if (status === 401 || status === 403) assert.equal(h.report.value, undefined);
+    f.interval(); f.render(); f.tick(); assert.equal(f.reads().length, 2); f.retire();
+  }
 });
 test('Home polls keep a failed read labelled and remove the summary on confirmed loss of access', async () => {
   const f = mount({full: false}), value = report({cut: null});
@@ -193,7 +103,7 @@ test('presets coalesce and superseded responses cannot publish; late roots relea
 });
 for(const audience of ['personal','admin'])test(audience+' refine/back and pages retain exact server bounds, page size and cut; retry retains cursor',async()=>{
  const f=mount({audience});let h=await opened(f);h.showEvents(true);f.render();const first=f.reads().at(-1),p=new URL(first.path,'https://console.example').searchParams;assert.equal(p.get('limit'),'100');assert.equal(p.get('cut'),'a'.repeat(43));assert.equal(p.get('from'),new Date(now-3600000).toISOString());assert.equal(p.has('user'),audience==='admin');
- first.resolve(outcome({events:[{id:'first'}],nextCursor:'c'.repeat(43)}));await flush();h=f.render();h.nextPage();f.render();const second=f.reads().at(-1);assert.match(second.path,/cursor=c{43}/);second.reject(Error('temporary'));await flush();h=f.render();assert.equal(h.page,2);h.retryEvents();f.render();assert.equal(f.reads().at(-1).path,second.path);f.reads().at(-1).resolve(outcome({events:[{id:'second'}],nextCursor:null}));await flush();h=f.render();h.previousPage();h=f.render();h=f.render();assert.equal(h.events.value.events[0].id,'first');
+ first.resolve(outcome({events:[{id:'first'}],nextCursor:'c'.repeat(43)}));await flush();h=f.render();h.nextPage();f.render();const second=f.reads().at(-1);assert.match(second.path,/cursor=c{43}/);second.reject(Error('temporary'));await flush();h=f.render();assert.equal(h.page,2);f.interval();f.render();assert.equal(f.reads().at(-1).path,second.path);f.reads().at(-1).resolve(outcome({events:[{id:'second'}],nextCursor:null}));await flush();h=f.render();h.previousPage();h=f.render();h=f.render();assert.equal(h.events.value.events[0].id,'first');
  h.refine({...(h.query),filters:{...report().query.filters,model:'different'}});f.render();f.tick();assert.equal(f.render().events.value,undefined);const refined=f.reads().at(-1);assert.match(refined.path,/cut=a{43}/);refined.resolve(outcome(report({query:{...report().query,filters:{user:'alice@example.com',model:'different'}}})));await flush();h=f.render();h.back();f.render();f.tick();assert.equal(new URL(f.reads().at(-1).path,'https://console.example').searchParams.has('model'),false);f.retire();
 });
 for(const field of ['epoch','origin','email','subject','tenantId'])test('auth scope transition retires cached reports/cursors: '+field,async()=>{
@@ -467,4 +377,45 @@ for(const audience of ['personal','admin'])test(audience+' calendar UI transport
    }
   }finally{f.retire();await settle();}
  }}finally{server.close();}
+});
+
+for (const loss of [{kind:'no_access'}, {kind:'restart', reason:'authority'}, new DashboardRequestError('Changed',409)]) {
+  test(`losing access during paging retires the report and event data: ${loss.kind ?? loss.status}`, async () => {
+    const f = mount(); const h = await opened(f); h.showEvents(true); f.render();
+    const request = f.reads().at(-1);
+    if (loss instanceof Error) request.reject(loss); else request.resolve(loss);
+    await flush(); const next = f.render();
+    assert.equal(next.report.value, undefined); assert.equal(next.events.value, undefined);
+    assert.ok(next.report.error); await next.startExport('csv'); assert.equal(f.reads().length, 2); f.retire();
+  });
+}
+test('a failed 30-day read cannot label a previous week as 30 days', async () => {
+  const f = mount(); const h = await opened(f); h.preset(30); f.render(); f.tick();
+  f.reads().at(-1).reject(new DashboardRequestError('Unavailable',503)); await flush();
+  const next = f.render(); assert.equal(next.rollingDays, 30); assert.equal(next.report.value, undefined); f.retire();
+});
+
+test('capacity preserves the last labelled result and receipt but does not authorize export', async () => {
+  const f = mount(); const first = await opened(f); const file = await exporting(f);
+  file.final.resolve(outcome({valid:true})); await file.work;
+  first.preset(30); f.render(); f.tick(); f.reads().at(-1).reject(new DashboardRequestError('Capacity',422)); await flush();
+  const h = f.render(); assert.equal(h.report.value, first.report.value); assert.equal(h.report.state,'capacity');
+  assert.equal(h.exportState.report,file.fresh); const before=f.reads().length;
+  await h.startExport('json'); f.interval(); f.render(); f.tick(); assert.equal(f.reads().length,before); f.retire();
+});
+for (const reason of ['capture','validate','authority','forbidden']) test('export access loss retires reports and activity: '+reason, async () => {
+  const f=mount(); const first=await opened(f); first.showEvents(true); f.render();
+  f.reads().at(-1).resolve(outcome({events:[{id:'previous'}],nextCursor:null})); await flush();
+  const h=f.render(); assert.equal(h.events.value.events.length,1);
+  if (reason==='capture') {
+    const work=h.startExport('json'); f.reads().at(-1).resolve({kind:'no_access'}); await work;
+  } else {
+    const {work,final}=await exporting(f);
+    if (reason==='validate') final.resolve({kind:'no_access'});
+    else if (reason==='authority') final.reject(new DashboardRequestError('{"kind":"restart","reason":"authority"}',409));
+    else final.reject(new DashboardRequestError('forbidden',403));
+    await work;
+  }
+  const next=f.render(); assert.equal(next.report.state,'no_access'); assert.equal(next.report.value,undefined);
+  assert.equal(next.events.value,undefined); assert.equal(next.exportState.report,undefined); assert.equal(f.downloads.length,0); f.retire();
 });

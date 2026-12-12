@@ -1,7 +1,7 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type FormEvent, type KeyboardEvent, type ReactNode } from 'react';
 import { Info } from 'lucide-react';
 import type { PersonalUsageEvent, UsageCostSummary, UsageMetrics } from '../../../shared/usage-report';
-import { UsageCoverage, CompleteExport, ExactRanking } from './complete-usage';
+import { UsageCoverage, CompleteExport, ExactRanking, UsageStatus } from './complete-usage';
 import { UsagePeriod } from '../usage-period';
 import { parseUsageRangeInput } from '../usage-range';
 import { usageCaveats, prepareUsageFile, downloadUsageFile } from '../complete-usage';
@@ -104,7 +104,7 @@ function MoneyValue({ label, micros }: { label: string; micros: number | null })
 }
 
 export function PersonalUsageSummary({ data, onOpen, comparison }: { data: PersonalUsageData; onOpen?: () => void; keys?: readonly UsageKeyName[]; comparison?: ReactNode }) {
-  const { report, reload } = data, value = report.value;
+  const { report } = data, value = report.value;
   const complete = value ? personalHistoryComplete(value) : false;
   const tokens = value ? tokenTotal(value.metrics, complete) : null;
   const api = value ? knownLaneCost(value.costs, 'api', complete ? value.metrics.calls : undefined) : null;
@@ -120,23 +120,14 @@ export function PersonalUsageSummary({ data, onOpen, comparison }: { data: Perso
       </div>
       {onOpen ? <button type="button" className="buttonSecondary" onClick={onOpen}>Open My usage</button> : null}
     </header>
-    {!comparison && <p className="personalNote">{usageCaveats.personal}</p>}
-    {report.loading ? <p role="status">Loading your usage report…</p> : null}
-    {report.error ? <div role="alert"><p>{report.error}</p>{value ? <p>Old displayed report; Refresh required before continuing.</p> : null}<button type="button" onClick={reload}>Retry report</button></div> : null}
-    {report.error && !value && report.recorded && <div role="status">
-      <p className="personalNote">Detailed report unavailable. Last recorded totals for {data.rollingDays} UTC calendar days starting {iso(report.recorded.from).slice(0, 10)}. Read started {iso(report.recorded.to).slice(0, 19).replace('T', ' ')} UTC.</p>
-      <dl className="personalGlance">
-        <div><dt>Recorded calls</dt><dd>{count(report.recorded.calls)}</dd></div>
-        <div><dt>Recorded tokens</dt><dd>{count(report.recorded.tokens)}</dd></div>
-      </dl>
-    </div>}
+    <UsageStatus data={data} />
     {value && tokens && api && subscription ? <>
       {scopedKey || value.query.groupBy === 'key' ? <p className="personalActiveFilters">
         <strong>{scopedKey?.kind === 'session' ? 'Dashboard session' : scopedKey ? 'Selected key = ' + scopedKey.id : 'All keys and dashboard sessions'}</strong>
         {' · '}<UsagePeriod query={value.query} /> ({value.query.timezone}, end exclusive)
       </p> : null}
       {filters.length ? <p className="personalActiveFilters">Exact filters: {filters.map(([key, filter]) => key + ' = ' + filter).join(' · ')}</p> : null}
-      {comparison && <>{comparison}<p className="personalNote">{usageCaveats.personal}</p></>}
+      {comparison}
       <dl className={'personalGlance' + (subscription.present ? ' withSubscription' : '')}>
         <div>
           <dt>Total tokens</dt>
@@ -240,7 +231,7 @@ function UsageControls({ query, appliedRange, onChange, onRefresh, onClear, onPr
     </div>
     <details ref={advanced} className="personalAdvanced">
       <summary>Custom dates & exact filters</summary>
-      <p className="personalNote">Start/end accept YYYY-MM-DD in the chosen IANA timezone, or RFC3339 instants with Z or an explicit UTC offset. End is exclusive. Maximum 30 days; server-confirmed boundaries appear below.</p>
+      <p className="personalNote">Use dates or timestamps with a UTC offset. Up to 30 days.</p>
       <div className="personalFilterGrid">
         <label>Start<input value={draft.from} aria-describedby={rangeError ? rangeErrorId : undefined} onChange={event => editRange({ from: event.target.value, rollingDays: undefined })} required={!draft.rollingDays} /></label>
         <label>End (exclusive)<input value={draft.to} aria-describedby={rangeError ? rangeErrorId : undefined} onChange={event => editRange({ to: event.target.value, rollingDays: undefined })} required={!draft.rollingDays} /></label>
@@ -382,10 +373,6 @@ function UsageRanking({ value, query, setQuery, canRefine, onKey, metric }: { va
   </section>;
 }
 
-function ReportPlaceholder({ loading }: { loading: boolean }) {
-  return <p className="personalNote">{loading ? 'Loading report…' : 'A usage report is needed for this view. Use Retry report above if the read failed.'}</p>;
-}
-
 const activityColumns = { time: 'Time', model: 'Model / key', outcome: 'Outcome', tokens: 'Input / output', price: 'Reporting cost' } as const;
 
 function UsageActivity({ data }: { data: PersonalUsageData }) {
@@ -419,16 +406,15 @@ function UsageActivity({ data }: { data: PersonalUsageData }) {
       return next;
     });
   }
-  if (!data.report.value) return <ReportPlaceholder loading={data.report.loading} />;
+  if (!data.report.value) return null;
   const timezone = data.report.value.query.timezone;
   const time = (at: number) => new Date(at).toLocaleString('en-US', { timeZone: timezone, month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
   return <section className="dashboardPanel personalSection" aria-label="Recent model calls">
     <header className="personalSectionHeader"><div><h2 ref={heading} tabIndex={-1}>Recent model calls</h2><p>100 per page · metadata only · {timezone}</p></div></header>
-    {!page && data.report.error ? <p className="personalNote">Retry the report above to load recent calls.</p>
+    {!page && data.report.error ? <p className="personalNote">Recent calls are unavailable for this selection.</p>
       : events.loading ? <p role="status">Loading recent model calls…</p> : null}
-    {events.error ? <div role="alert"><p>{events.error}</p><p>Old displayed report; Refresh required before continuing.</p><button type="button" onClick={data.retryEvents}>Retry recent calls</button></div> : null}
+    {events.error && <div role="alert">{events.error}</div>}
     {page && !events.loading ? <>
-      <p className="personalNote">{usageCaveats.personal}</p>
       {!page.events.length ? <p>No recent model calls for these filters.</p> : <div className="personalTableWrap personalActivityWrap" tabIndex={0} role="region" aria-label="Recent calls table">
         <table className="personalTable personalActivityTable" role="table">
           <thead role="rowgroup"><tr role="row">{Object.values(activityColumns).map(label => <th key={label} scope="col" role="columnheader">{label}</th>)}</tr></thead>
@@ -545,7 +531,7 @@ function OwnKeySelector({keys, keyRead, selected, locked, onSelect}: {
   const note = keyListNote[keyRead];
   const describe = id !== undefined || Boolean(note);
   return <>
-    <label>Current own-key selector<select aria-disabled={locked || undefined} aria-describedby={describe ? description : undefined}
+    <label>Key<select aria-label="Current own-key selector" aria-disabled={locked || undefined} aria-describedby={describe ? description : undefined}
       value={selected?.kind === 'session' ? 'session' : id === undefined ? '' : 'key:' + id}
       onChange={event => {
         if (locked) return;
@@ -640,19 +626,19 @@ export function MyUsageScreen({ data, keys: currentKeys = [], keyRead = 'ready' 
   }
   function panelContent(name: Panel) {
     if (name === 'activity') return <UsageActivity data={data} />;
-    if (!value) return <ReportPlaceholder loading={report.loading} />;
+    if (!value) return null;
     if (name === 'overview') {
-      const metrics = <div className="personalOverviewToolbar"><MetricSwitch metric={metric} onChange={setMetric} /></div>;
+
       const ranking = <UsageRanking value={value} query={query} setQuery={setQuery} canRefine={!report.error} onKey={selectKey} metric={metric} />;
       const trend = <UsageTrend value={value} metric={metric} />;
       if (comparisonFirst) return <div className="personalKeyOverview">
         <PersonalUsageSummary data={data} comparison={<div className="personalKeyComparison" ref={comparison} onFocus={event => {
           const key = event.target;
           if (key instanceof HTMLButtonElement && key.matches('.personalGroupButton:focus-visible')) revealComparison(key);
-        }}>{metrics}{ranking}</div>} />
+        }}><MetricSwitch metric={metric} onChange={setMetric} />{ranking}</div>} />
         {trend}
       </div>;
-      return <>{metrics}<div className="personalChartsGrid">{trend}{ranking}</div></>;
+      return <div className="personalChartsGrid">{trend}{ranking}</div>;
     }
     return <UsageDetails value={value} data={data} />;
   }
@@ -672,20 +658,23 @@ export function MyUsageScreen({ data, keys: currentKeys = [], keyRead = 'ready' 
           if (q.groupBy !== 'key') data.refine({ ...q, groupBy: 'key', rankOffset: 0 });
         }
       }}>{selectedKey ? 'Show all keys' : comparingKeys ? 'Comparing keys' : 'Compare keys'}</button>
-      {q ? <label>Grain<select disabled={Boolean(report.error)} value={q.grain} onChange={event => data.refine({ ...q, grain: event.target.value as 'day' | 'minute', rankOffset: 0 })}>
+      {q && q.to - q.from <= 86400000 ? <label>Grain<select disabled={Boolean(report.error)} value={q.grain} onChange={event => data.refine({ ...q, grain: event.target.value as 'day' | 'minute', rankOffset: 0 })}>
         <option value="day">Day</option><option value="minute">Minute (up to 24 hours)</option>
       </select></label> : null}
       {pickerQuery ? <OwnKeySelector keys={currentKeys} keyRead={keyRead} selected={pickerKey} locked={pickerLocked} onSelect={selectKey} /> : null}
     </UsageControls>
     {!comparisonFirst && <PersonalUsageSummary data={data} />}
+    <div className="personalOverviewToolbar">
     <div className="personalTabList" role="tablist" aria-label="Personal usage views" onKeyDown={moveFocus}>
       {panels.map((name, index) => <button type="button" role="tab" key={name} id={id + '-tab-' + name} aria-controls={id + '-panel-' + name} aria-selected={panel === name} tabIndex={panel === name ? 0 : -1} ref={element => { tabs.current[index] = element; }} onClick={() => setPanel(name)}>
         {name[0].toUpperCase() + name.slice(1)}{name === 'activity' && data.events.error ? ' · unavailable' : ''}
       </button>)}
     </div>
+    {panel === 'overview' && value && !comparisonFirst && <MetricSwitch metric={metric} onChange={setMetric} />}
+    </div>
     {panels.map(name => <div key={name} role="tabpanel" id={id + '-panel-' + name} aria-labelledby={id + '-tab-' + name} hidden={panel !== name} tabIndex={0}>
       {panel === name ? panelContent(name) : null}
     </div>)}
-    <CompleteExport data={data}/>
+    {(value || report.loading || data.exportState.message) && <CompleteExport data={data}/>}
   </div>;
 }

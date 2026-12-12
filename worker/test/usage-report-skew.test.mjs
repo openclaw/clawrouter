@@ -138,6 +138,10 @@ test('history that predates the projection: upgrade stops extending its unread p
  for(let i=0;i<2300;i++)await f.ingest(0,f.event('deployed'+i,{occurred_at_ms:at-1800000+i*700,model:'m'+i%3,principal_id:'u'+i%4+'@example.com'}));
  await settle();assert.equal(count('usage_report_events'),2300);
  assert.equal((await read('retained_ledger')).metrics.calls,2600);
+ // The released ledger sheds cells at 9 GiB. Upgrade must fold from the very same
+ // retained database, without waiting for space to drop below 8 GiB.
+ storage.sql.databaseSize=9*1024**3;
+ await s.ledger.alarm();assert.equal(count('usage_report_cells'),0);
  // Upgrade: ingest stops extending the unread projection and wakes the alarm, which reclaims it 2,000 rows per step.
  s.ledger=new UsageLedgerObject(durable);t.mock.method(console,'log',line=>{try{logs.push(JSON.parse(line).event);}catch{}});
  const [rows,rolled]=[canonical(),rollups()];alarms.length=0;
@@ -153,6 +157,8 @@ test('history that predates the projection: upgrade stops extending its unread p
  // Cells derive from each release's classifier SQL. The rolled-back release drops cells with another definition:
  // its read stays exact on the raw plan, then its own alarm refolds and cells serve again.
  assert.equal(count('usage_report_events'),3);assert.equal((await read('retained_ledger','raw')).metrics.calls,2604);
+ await s.ledger.alarm();assert.equal(count('usage_report_cells'),0);
+ storage.sql.databaseSize=0;
  await settle();assert.equal((await read('retained_ledger')).metrics.calls,2604);
  s.ledger=new UsageLedgerObject(durable);await s.ledger.alarm();assert.equal(count('usage_report_events'),0);
  // The explicit migration still rebuilds the projection: rows ingested during its round are projected, the alarm never
@@ -218,4 +224,46 @@ test('fixed-tariff estimates projected by the previous release are reclassified 
  // Canonical events and debits never change.
  assert.equal(debits(),debited+1);
  assert.deepEqual(s.sql.exec("SELECT json_extract(event_json,'$.cost_basis') AS b, actual_cost_micros AS a FROM usage_events WHERE id LIKE 'drained%' OR id = 'late0'").map(r=>r.b+':'+r.a),Array(3).fill('policy_fixed:1'));
+});
+
+test('v0.6.0 rollback during reclamation keeps the pause threshold and exact accounting', {timeout:60000}, async t => {
+  const stable = 'f39c7dc32f0aebfbf9925bcf6d322b76b2a556b9';
+  if (!requireBaselineCommit(t,stable)) return;
+  let at = Date.UTC(2026,11,11,12);
+  t.mock.method(Date,'now',()=>at);
+  const old = await previous(t,stable), f = await completeFixture(t,1), [name] = f.shards.keys();
+  const storage = sqliteFixture(t), durable = {storage:{...storage,getAlarm:async()=>null,setAlarm:async()=>{}}};
+  const shard = {...storage,tenantId:'tenant',policyId:'p0',ledger:new old.Ledger(durable)};
+  f.shards.set(name,shard);
+  const {sql} = storage, gib = 1024 ** 3;
+  const read = async () => complete(await f.read({query:{...f.query,from:f.now-7200000,to:at}}));
+  const add = i => f.ingest(shard,f.event('stable-'+i,{occurred_at_ms:f.now-3600000+i,credential_id:'key-'+i}));
+  for(let i=0;i<2001;i++) await add(i);
+  await shard.ledger.alarm(); at+=ttl+1; await shard.ledger.alarm();
+  const before = await read(); assert.equal(before.metrics.calls,2001);
+  assert.equal(sql.exec("SELECT 1 FROM sqlite_master WHERE name='usage_report_cell_growth'").length,0);
+  shard.ledger = new UsageLedgerObject(durable); sql.databaseSize=9*gib;
+  await shard.ledger.alarm(); at+=ttl+1; await shard.ledger.alarm(); await shard.ledger.alarm();
+  assert.equal(sql.exec('SELECT COUNT(*) AS n FROM usage_report_cells')[0].n,2001);
+  const query={...f.query,from:f.now-7200000,to:at};
+  const report=complete(await f.read({query,intent:'browse'}));
+  const page=complete(await f.continuation({kind:'events',cut:report.cut,query:report.query,pageSize:3}));
+  assert.ok(page.nextCursor);
+  sql.exec('UPDATE usage_report_cell_growth SET bytes=?',64*1024**2+1);
+  await shard.ledger.alarm();
+  assert.equal(sql.exec('SELECT healthy FROM usage_report_cell_state')[0].healthy,2);
+  shard.ledger = new UsageLedgerObject(durable);
+  const next=complete(await f.continuation({kind:'events',cut:report.cut,query:report.query,pageSize:3,cursor:page.nextCursor}));
+  assert.equal(next.events.length,3); assert.notEqual(next.events[0].id,page.events[0].id);
+  shard.ledger = new old.Ledger(durable);
+  await add(2001);
+  shard.ledger = new UsageLedgerObject(durable); sql.databaseSize=8.5*gib;
+  await shard.ledger.alarm();
+  assert.equal(sql.exec('SELECT resume_at FROM usage_report_cell_growth')[0].resume_at,7.75*gib);
+  assert.equal(sql.exec('SELECT target_rowid FROM usage_report_cell_state')[0].target_rowid,0);
+  sql.databaseSize=7.75*gib; await shard.ledger.alarm(); at+=ttl+1; await shard.ledger.alarm(); await shard.ledger.alarm();
+  const after = await read();
+  assert.equal(after.metrics.calls,2002); assert.equal(after.recordedChargeMicros,before.recordedChargeMicros+7);
+  assert.equal(sql.exec('SELECT SUM(calls) AS n FROM usage_report_cells')[0].n,2002);
+  assert.equal(sql.exec('SELECT SUM(request_count) AS n FROM usage_rollups')[0].n,2002);
 });

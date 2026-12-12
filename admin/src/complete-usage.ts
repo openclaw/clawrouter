@@ -37,9 +37,11 @@ export function completeQueryString(query: CompleteUsageQuery, audience: UsageAu
   }
   return p;
 }
+export class UsageAccessLost extends Error {}
 export function completeValue<T>(outcome: CompleteUsageOutcome<T>): T {
   if (outcome.kind === 'complete') return outcome.value;
-  fail(outcome.kind === 'no_access' ? 'No current access' : outcome.kind === 'outside_retained_range' ? 'Outside retained range' : outcome.kind === 'restart' ? 'Refresh required' : 'Usage unavailable; no file was created');
+  if (outcome.kind === 'no_access' || (outcome.kind === 'restart' && outcome.reason === 'authority')) throw new UsageAccessLost('No current access');
+  fail(outcome.kind === 'outside_retained_range' ? 'Outside retained range' : outcome.kind === 'restart' ? 'Refresh required' : 'Usage unavailable; no file was created');
 }
 export async function releaseUsage(request: ConsoleRequest, origin: string, audience: UsageAudience, cut: string) {
   try { await request(origin,usageEndpoint(audience)+'/report?'+new URLSearchParams({cut}),{method:'DELETE',keepalive:true}); } catch { /* Fixed server TTL bounds lost cleanup. */ }
