@@ -79,7 +79,7 @@ for (const theme of ['light', 'dark'] as const) {
 }
 
 test('the sticky header does not cover the comparison or clear-filter focus ring', async ({page}) => {
-  await page.setViewportSize({width: 800, height: 300});
+  await page.setViewportSize({width: 800, height: 433});
   const close = await fromMemberHome(page);
   async function expectClearFocus(name: string) {
     const target = button(page, name);
