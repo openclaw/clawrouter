@@ -9,6 +9,9 @@ function rangeControls(query:Pick<CompleteUsageQuery,'from'|'to'|'timezone'>):Us
 interface ReadState<T> { key:string; value?:T; loading:boolean; error:string; state?:string }
 interface RecordedUsage { from:number; to:number; calls:number; tokens:number }
 type ReportState = ReadState<CompleteUsageReport> & { recorded?: RecordedUsage };
+function invalidatesSummary(error: unknown) {
+  return error instanceof DashboardRequestError && [401, 403, 409, 410].includes(error.status);
+}
 function matchesPreset(value: RecordedUsage, days: 7 | 30) {
   const day = 86_400_000;
   return value && [value.from, value.to, value.calls, value.tokens].every(n => Number.isSafeInteger(n) && n >= 0)
@@ -32,7 +35,7 @@ export function useUsageReport({request,scope,active,full}:UsageHookOptions,audi
   if(!selection.query&&selection.presetQuery){const exact=completeQueryString({...selection.presetQuery,from:0,to:0},audience);for(const [key,value]of exact)if(key!=='from'&&key!=='to')params.set(key,value);}
   params.set('intent',full?'browse':'summary');if(full&&selection.cut)params.set('cut',selection.cut);
   const queryKey=scopeKey+':'+params.toString()+':'+revision,endpoint=usageEndpoint(audience);
-  const visible:ReportState=rangeError?{key:queryKey,loading:false,error:rangeError,state:'invalid_range'}:report.key===queryKey&&scope.isCurrent()?report:{key:queryKey,loading:active,error:''};
+  const visible:ReportState=rangeError?{key:queryKey,loading:false,error:rangeError,state:'invalid_range'}:active&&report.key===queryKey&&scope.isCurrent()?report:{key:queryKey,loading:active,error:''};
   useEffect(()=>{
     // Retire navigation/auth lifetime, not each refinement. Cleanup uses captured origin.
     cache.current.clear();pages.current.clear();base.current=null;baseInput.current=undefined;lastReport.current=undefined;setSelection({days:7});setRangeError('');setReport({key:'',loading:false,error:''});setEvents({key:'',loading:false,error:''});setExportState({key:scopeKey,busy:false,message:''});
@@ -48,7 +51,7 @@ export function useUsageReport({request,scope,active,full}:UsageHookOptions,audi
     // A Home poll updates the same selection. Leave its confirmed period and any stale warning
     // visible until the new read settles. Explicit retries, scope or report changes have a new key.
     setReport(old => {
-      if (!full && old.key === queryKey && old.value) return old;
+      if (!full && old.key === queryKey && (old.value || old.recorded)) return old;
       return {key: queryKey, loading: true, error: '', ...(old.key === queryKey ? {value: old.value} : {})};
     });
     // Coalesce rapid preset/filter changes before allocating a retained root.
@@ -62,9 +65,13 @@ export function useUsageReport({request,scope,active,full}:UsageHookOptions,audi
       pages.current.clear();setPage({cursor:null,previous:[],number:1});setReport({key:queryKey,value,loading:false,error:''});
     }).catch(async error => {
       if (!publish()) return;
-      const value = report.key === queryKey && report.value ? report.value : lastReport.current;
+      // Only browse refinements can refer back to a different report key. A Home
+      // retry or a poll after lost access must not resurrect an earlier snapshot.
+      const sameSelection = report.key === queryKey ? report : undefined;
+      const previous = !full && !invalidatesSummary(error) ? sameSelection : undefined;
+      const value = full ? sameSelection?.value ?? lastReport.current : previous?.value;
       const failed = {key: queryKey, value, loading: false, error: error instanceof Error ? error.message : String(error)};
-      setReport(failed);
+      setReport({...failed, recorded: previous?.recorded});
       // Only an unfiltered personal preset has the same scope as the independent counters.
       const preset = selection.presetQuery;
       if (value || audience !== 'personal' || selection.query || selection.rangeInput || selection.cut
@@ -74,7 +81,10 @@ export function useUsageReport({request,scope,active,full}:UsageHookOptions,audi
       try {
         const recorded = await request<RecordedUsage>(scope.origin, endpoint + '?personal_days=' + selection.days, {signal: controller.signal});
         if (publish() && matchesPreset(recorded, selection.days)) setReport({...failed, recorded});
-      } catch { /* Keep the original report failure; missing counters are not zero. */ }
+      } catch (counterError) {
+        // A transient failure does not invalidate the last timestamped reading.
+        if (publish() && invalidatesSummary(counterError)) setReport(failed);
+      }
     });},150);
     return ()=>{current=false;clearTimeout(timer);controller.abort();};
   },[active,queryKey,rangeError,summaryPoll]);

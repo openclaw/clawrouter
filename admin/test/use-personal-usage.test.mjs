@@ -11,15 +11,15 @@ const source=stripTypeScriptTypes(await readFile(new URL('../src/hooks/use-perso
 // Compile the actual Controls body; only React scheduling is supplied by the
 // same harness below. No DOM/browser claims and no replacement control logic.
 const adminRoot=fileURLToPath(new URL('../',import.meta.url)),screen=adminRoot+'src/screens/complete-usage.tsx';
-const output=await mkdtemp(adminRoot+'test/.usage-controls-');let Controls,bindControls;
+const output=await mkdtemp(adminRoot+'test/.usage-controls-');let Controls,bindControls,PersonalUsageSummary;
 try{
  await build({root:adminRoot,configFile:false,publicDir:false,logLevel:'error',plugins:[{
   name:'controls-scheduling',enforce:'pre',
   resolveId(id){if(id==='test-controls'||id==='test-controls-hooks')return '\0'+id;},
-  load(id){if(id==='\0test-controls')return `export {Controls} from ${JSON.stringify(screen)};export {bind} from 'test-controls-hooks';`;if(id==='\0test-controls-hooks')return 'let hooks;export const bind=value=>{hooks=value;};export const useState=(...args)=>hooks.useState(...args);export const useEffect=(...args)=>hooks.useEffect(...args);';},
+  load(id){if(id==='\0test-controls')return `export {Controls} from ${JSON.stringify(screen)};export {PersonalUsageSummary} from ${JSON.stringify(adminRoot+'src/screens/my-usage.tsx')};export {bind} from 'test-controls-hooks';`;if(id==='\0test-controls-hooks')return 'let hooks;export const bind=value=>{hooks=value;};export const useState=(...args)=>hooks.useState(...args);export const useEffect=(...args)=>hooks.useEffect(...args);';},
   transform(code,id){if(id===screen)return code.replace("from 'react'","from 'test-controls-hooks'")+String.fromCharCode(10)+'export {Controls};';},
  }],build:{ssr:true,outDir:output,minify:false,rollupOptions:{input:'test-controls',treeshake:{moduleSideEffects:false},output:{entryFileNames:'controls.mjs'}}}});
- ({Controls,bind:bindControls}=await import(pathToFileURL(output+'/controls.mjs')));
+ ({Controls,PersonalUsageSummary,bind:bindControls}=await import(pathToFileURL(output+'/controls.mjs')));
 }finally{await rm(output,{recursive:true,force:true});}
 const {cursorUsageFixture}=await import('./helpers/personal-usage-cursor.mjs');
 const {DashboardRequestError}=await import('../src/dashboard-fetch.ts');
@@ -75,6 +75,67 @@ test('failed personal reports keep UTC counters separate from details and export
     f.retire();
   }
 });
+const unavailable = new DashboardRequestError('unavailable', 503);
+const reading = {from: Date.UTC(2026, 10, 4), to: now, calls: 42, tokens: 148200};
+async function recordedHome() {
+  const f = mount({full: false});
+  f.render(); f.render(); f.tick();
+  f.reads()[0].reject(unavailable); await flush();
+  f.reads()[1].resolve(reading); await flush();
+  assert.equal(f.render().report.recorded, reading);
+  return {...f, poll() { f.interval(); f.render(); f.tick(); return f.reads().at(-1); }};
+}
+test('Home keeps timestamped counters through both poll stages, transient failure and recovery', async () => {
+  const f = await recordedHome();
+  const pending = f.poll();
+  const data = f.render();
+  assert.equal(data.report.loading, false);
+  assert.equal(data.report.recorded, reading);
+  const status = nodes(PersonalUsageSummary({data})).find(node => node.props.role === 'status');
+  const label = status.props.children[0].props.children.join('');
+  assert.match(label, /Last recorded totals.*2026-11-04.*2026-11-10 12:00:00 UTC/);
+  assert.doesNotMatch(label, /live|today/i);
+  pending.reject(unavailable); await flush();
+  assert.equal(f.render().report.recorded, reading);
+  f.reads().at(-1).reject(unavailable); await flush();
+  assert.equal(f.render().report.recorded, reading);
+  f.poll().reject(unavailable); await flush();
+  const fresh = {...reading, calls: 43, to: now + 60000};
+  f.reads().at(-1).resolve(fresh); await flush();
+  assert.equal(f.render().report.recorded, fresh);
+  f.poll().resolve(outcome(report({cut: null}))); await flush();
+  assert.equal(f.render().report.recorded, undefined);
+  assert.ok(f.render().report.value);
+  f.retire();
+});
+test('Home drops recorded totals on access loss at either read and later failures cannot restore them', async () => {
+  for (const stage of ['report', 'counters']) for (const status of [401, 403, 409, 410, 'no_access']) {
+    if (stage === 'counters' && status === 'no_access') continue;
+    const f = await recordedHome();
+    const pending = f.poll();
+    if (stage === 'counters') { pending.reject(unavailable); await flush(); }
+    if (status === 'no_access') pending.resolve({kind: status});
+    else f.reads().at(-1).reject(new DashboardRequestError('denied', status));
+    await flush();
+    assert.equal(f.render().report.recorded, undefined);
+    f.poll().reject(unavailable); await flush();
+    assert.equal(f.render().report.recorded, undefined);
+    f.retire();
+  }
+});
+test('retry, preset, navigation and scope changes retire pending Home counters', async () => {
+  for (const change of [f => f.render().reload(), f => f.render().preset(30), f => f.props.active = false, f => f.props.scope.epoch++]) {
+    const f = await recordedHome();
+    f.poll().reject(unavailable); await flush();
+    const pending = f.reads().at(-1);
+    change(f);
+    assert.equal(f.render().report.recorded, undefined);
+    assert.ok(pending.init.signal.aborted);
+    pending.resolve(reading); await flush();
+    assert.equal(f.render().report.recorded, undefined);
+    f.retire();
+  }
+});
 test('independent counters cannot cross session changes or substitute for other queries', async () => {
   const f = mount(); f.render(); f.render(); f.tick();
   f.reads()[0].reject(new DashboardRequestError('unavailable', 503)); await flush();
@@ -123,6 +184,8 @@ test('Home polls keep a failed read labelled and remove the summary on confirmed
   const denied = f.render().report;
   assert.equal(denied.state, 'no_access');
   assert.equal(denied.value, undefined);
+  poll().reject(failure); await flush();
+  assert.equal(f.render().report.value, undefined);
   f.retire();
 });
 test('presets coalesce and superseded responses cannot publish; late roots released',async()=>{
