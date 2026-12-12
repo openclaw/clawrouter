@@ -13,7 +13,7 @@ import { budgetLedgerAddress, dailyBudgetLedgerAddress, weeklyBudgetLedgerAddres
 import { mergePrincipalUsage, usageCutoffs, usageDayMs, usageShardName, type PrincipalUsage, type UsageSnapshot, type UsageTotals } from "./usage-sharding.ts";
 import { errorResponse, json, normalizeEmail, readJson } from "./utils.ts";
 import { dispatchCompleteUsageShard } from "./usage-report-store.ts";
-import { backfillUsageRollups, ensureUsageRollups, rollupOwnerCondition, rollupSummaryColumns, usageRollupAlarmMs, usageRollupProgress } from "./usage-rollups.ts";
+import { backfillUsageRollups, ensureUsageRollups, rollupOwnerCondition, rollupPrincipalKeys, rollupSummaryColumns, usageRollupAlarmMs, usageRollupProgress } from "./usage-rollups.ts";
 import { ensureUsageReportCells, maintainUsageReportCells, usageReportCellsDue } from "./usage-report-cells.ts";
 
 export interface UsageIngestReceipt {
@@ -204,6 +204,28 @@ export class UsageLedgerObject implements DurableObject {
       } catch {
         return json({ kind: "unavailable", reason: "source" });
       }
+    }
+    if (request.method === "POST" && url.pathname === "/credential-activity") {
+      const { policyId, principal, credentialIds, now } = await request.json<{ policyId: string; principal: string; credentialIds: string[]; now: number }>();
+      const owner = normalizeEmail(principal);
+      if (!owner || !usageRollupProgress(this.sql).complete) {
+        await this.scheduleUsageAlarm();
+        return errorResponse("activity_unavailable", "credential activity unavailable", 503);
+      }
+      // Match the rollup trigger's projected owner, including raw rollback aliases.
+      const owners = JSON.stringify(rollupPrincipalKeys(this.sql, owner));
+      const { daily: from } = usageCutoffs(now, 7);
+      const activity = rows(this.sql.exec(`SELECT k.value AS credentialId,
+        COALESCE(SUM(r.request_count), 0) AS calls, COALESCE(SUM(r.total_tokens), 0) AS tokens,
+        (SELECT occurred_at_ms FROM usage_events INDEXED BY usage_events_policy_credential
+          WHERE policy_id = ? AND credential_id = k.value AND occurred_at_ms >= ?
+            AND json_quote(COALESCE(principal_key, principal_id)) IN (SELECT value FROM json_each(?))
+          ORDER BY occurred_at_ms DESC LIMIT 1) AS lastActiveAt
+        FROM json_each(?) AS k LEFT JOIN usage_rollups AS r INDEXED BY usage_rollups_owner
+          ON r.principal_key IN (SELECT value FROM json_each(?)) AND r.policy_id = ? AND r.credential_key = json_quote(k.value)
+          AND r.principal_nontext = 0 AND r.day_start_ms >= ? AND r.day_start_ms < ?
+        GROUP BY k.value`, policyId, now - usageRetentionMs, owners, JSON.stringify(credentialIds), owners, policyId, from, from + 7 * usageDayMs));
+      return json({ from, activity });
     }
     if (request.method === "POST" && (url.pathname === "/personal-report" || url.pathname === "/personal-events")) {
       const body = await request.json<{ query: UsageReportQuery; limit: number; before?: UsageEventPosition; includeEqualId?: boolean }>();

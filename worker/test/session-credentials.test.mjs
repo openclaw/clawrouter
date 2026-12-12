@@ -107,3 +107,45 @@ test("the revoke subresource rejects PUT without rotating the credential", async
 function put(env, id, body) {
   return sessionCredentialsRequest(new Request(`https://clawrouter.example/v1/session/credentials/${id}`, { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }), env, `/v1/session/credentials/${id}`, session);
 }
+
+test("opt-in activity batches active own keys, separates retained timestamps from UTC totals, and omits unavailable data", async t => {
+  const { usageFixture, syntheticUsage } = await import("./usage-snapshot-fixture.mjs");
+  const now = Date.parse("2026-11-05T12:34:56Z"), from = Date.parse("2026-10-30T00:00:00Z");
+  t.mock.timers.enable({ apis: ["Date"], now });
+  const env = await fixture(t, [
+    ["live", credential()], ["old", credential()], ["idle", credential()],
+    ["revoked", { ...credential(), enabled: false }], ["foreign", credential("other@example.com")],
+  ]);
+  const f = usageFixture(":memory:", true), ledger = f.open();
+  t.after(() => f.db.close());
+  for (const [i, [key, at, owner = " OWNER@Example.com ", policyId = "maintainer_access"]] of [
+    ["live", from - 1], ["live", from], ["live", now - 10], ["live", now, "other@example.com"],
+    ["live", now, null], ["live", now, session.email, "other_policy"], ["old", from - 1], ["idle", now - 31 * 86400000],
+  ].entries()) f.insert({ ...syntheticUsage(i, now), credential_id: key, principal_id: owner, policy_id: policyId, occurred_at_ms: at, total_tokens: 10 });
+  // Older writers could store a raw principal without a normalized projection.
+  f.db.exec("UPDATE usage_events SET principal_key = NULL WHERE id = 'event-2'");
+  const requests = [];
+  env.USAGE_LEDGER = { idFromName: name => name, get: shard => ({ fetch(url, init) {
+    requests.push([shard, JSON.parse(init.body).credentialIds.sort()]);
+    return ledger.fetch(new Request(url, init));
+  } }) };
+  const list = async (query = "?activity=1") => {
+    const path = "/v1/session/credentials";
+    const response = await sessionCredentialsRequest(new Request(`https://clawrouter.example${path}${query}`), env, path, session);
+    assert.equal(response.status, 200);
+    return (await response.json()).credentials;
+  };
+  const plain = await list("");
+  assert.equal(requests.length, 0);
+  const keys = await list();
+  assert.deepEqual(requests, [["policy:default:maintainer_access", ["idle", "live", "old"]]]);
+  assert.deepEqual(keys.map(({ activity, ...key }) => key), plain);
+  assert.deepEqual(Object.fromEntries(keys.map(key => [key.credentialId, key.activity])), {
+    live: { calls: 2, tokens: 20, lastActiveAt: now - 10, from }, old: { calls: 0, tokens: 0, lastActiveAt: from - 1, from },
+    idle: { calls: 0, tokens: 0, lastActiveAt: null, from }, revoked: undefined,
+  });
+  f.db.exec("UPDATE usage_rollup_migration SET complete = 0");
+  assert.deepEqual(await list(), plain);
+  env.USAGE_LEDGER = undefined;
+  assert.deepEqual(await list(), plain);
+});

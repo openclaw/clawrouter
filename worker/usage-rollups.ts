@@ -69,8 +69,14 @@ export function rollupOwnerCondition(sql: RollupSql, scope: UsageEventScope) {
   if (scope.kind === "credential") return { where: "principal_key = 'null' AND principal_nontext = 0 AND credential_key = ?", params: [JSON.stringify(scope.id)] };
   const principal = normalizeEmail(scope.id);
   if (!principal) return { where: "0", params: [] };
+  const aliases = rollupPrincipalKeys(sql, principal);
+  return aliases.length ? { where: "principal_key IN (SELECT value FROM json_each(?))", params: [JSON.stringify(aliases)] } : { where: "0", params: [] };
+}
+
+/** JSON-quoted owner keys, including unnormalized aliases left by rollback writers. */
+export function rollupPrincipalKeys(sql: RollupSql, principal: string): string[] {
   // Seek to the next distinct key; DISTINCT would still walk every owner index entry.
-  const aliases = [...sql.exec(`WITH RECURSIVE owners(principal_key) AS (
+  return [...sql.exec(`WITH RECURSIVE owners(principal_key) AS (
     SELECT MIN(principal_key) FROM usage_rollups INDEXED BY usage_rollups_owner
     UNION ALL
     SELECT (SELECT MIN(principal_key) FROM usage_rollups INDEXED BY usage_rollups_owner WHERE principal_key > owners.principal_key)
@@ -79,5 +85,4 @@ export function rollupOwnerCondition(sql: RollupSql, scope: UsageEventScope) {
     const value = JSON.parse(key);
     return typeof value === "string" && normalizeEmail(value) === principal;
   });
-  return aliases.length ? { where: "principal_key IN (SELECT value FROM json_each(?))", params: [JSON.stringify(aliases)] } : { where: "0", params: [] };
 }
