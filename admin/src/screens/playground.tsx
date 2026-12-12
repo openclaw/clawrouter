@@ -34,6 +34,11 @@ export function PlaygroundScreen({ form, setForm, targets, selection, onSelect, 
   onNewConversation: () => void;
   busy: boolean;
 }) {
+  const focusControls = useRef(false);
+  function openControls() {
+    focusControls.current = true;
+    setSelectedTurnId("setup");
+  }
   const transcript = useRef<HTMLDivElement>(null);
   const formElement = useRef<HTMLFormElement>(null);
   const selectedProvider = selection?.provider;
@@ -118,7 +123,7 @@ export function PlaygroundScreen({ form, setForm, targets, selection, onSelect, 
             <div className="composerControls">
               <OfferPicker targets={targets} selected={selection} onSelect={onSelect} />
               <span className="composerStatus"><span className={`connectionDot ${selectedReadiness?.executable ? "ready" : ""}`} />{readinessLabel(selectedReadiness)}</span>
-              {selectedTurn && <button type="button" className="composerInspect" aria-label="Conversation controls" onClick={() => setSelectedTurnId("setup")}><SlidersHorizontal aria-hidden="true" /><span>Controls</span></button>}
+              {selectedTurn && <button type="button" className="composerInspect" aria-label="Conversation controls" onClick={openControls}><SlidersHorizontal aria-hidden="true" /><span>Controls</span></button>}
               <button type="submit" className="composerSend" disabled={busy || Boolean(blocker)} title={blocker ?? "Send message"}><ArrowUp aria-hidden="true" /><span className="srOnly">Send</span></button>
             </div>
           </div>
@@ -131,7 +136,7 @@ export function PlaygroundScreen({ form, setForm, targets, selection, onSelect, 
           <>
             <div className="inspectorTopline">
               <PanelTitle icon={Bug} title="Turn inspector" meta={`${selectedTurn.status ?? "failed"} · ${selectedTurn.durationMs} ms`} />
-              <button type="button" className="iconButton" onClick={() => setSelectedTurnId("")} aria-label="Close turn inspector">×</button>
+              <button type="button" className="iconButton" onClick={openControls} aria-label="Close turn inspector">×</button>
             </div>
             <dl className="facts chatFacts">
               <dt>provider</dt><dd>{selectedTurn.provider}</dd>
@@ -148,7 +153,11 @@ export function PlaygroundScreen({ form, setForm, targets, selection, onSelect, 
         ) : (
           <>
             <PanelTitle icon={SlidersHorizontal} title="Conversation controls" meta={form.mode === "model" ? "model invocation" : "service proxy"} />
-            <div className="playgroundToolbar" onFocus={keepEditingControls} onChange={keepEditingControls}>
+            <div className="playgroundToolbar" tabIndex={-1} ref={node => {
+              if (!node || !focusControls.current) return;
+              focusControls.current = false;
+              (node.querySelector<HTMLElement>("textarea, select:enabled, input:enabled") ?? node).focus();
+            }} onFocus={keepEditingControls} onChange={keepEditingControls}>
               {form.mode === "model" ? (
                 <>
                   <label><span>Endpoint</span><select value={selection ? form.endpoint : ""} disabled aria-readonly="true"><option value={selection ? form.endpoint : ""}>{selection ? form.endpoint : "Choose operation"}</option></select></label>

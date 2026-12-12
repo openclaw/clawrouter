@@ -601,3 +601,20 @@ const bootstrap: Record<string, unknown> = {
 };
 
 addFixtureSessionCatalog(bootstrap);
+
+test('long model names fit a 320px workspace with an unsent draft', async ({ page }) => {
+  const model = 'test-model/very-long-model-identifier-20261022';
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.route('**/v1/**', route => {
+    const body = bootstrap[new URL(route.request().url()).pathname];
+    return body ? route.fulfill({ contentType: 'application/json', body: JSON.stringify(body).replaceAll('test-model/example', model) }) : route.fallback();
+  });
+  await page.reload();
+  await expect(page.locator('.chatHeader strong')).toHaveText(model);
+  const draft = page.getByRole('textbox', { name: 'Message', exact: true });
+  await draft.fill('Keep this draft');
+  await expect(page.getByRole('button', { name: 'New chat' })).toBeInViewport();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  await expect(draft).toHaveValue('Keep this draft');
+  expect(await requestCount(page)).toBe(0);
+});
