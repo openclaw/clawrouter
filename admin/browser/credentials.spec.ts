@@ -120,6 +120,7 @@ test("personal and admin screens share admission, rotate only the hash, and sync
   await page.getByRole("button", { name: "Revoke credential", exact: true }).click();
   await expect(page.getByRole("button", { name: "Revoke credential", exact: true })).toBeDisabled();
   await page.getByRole("button", { name: "Dashboard", exact: true }).click();
+  await page.getByRole("checkbox", { name: "Show revoked" }).check();
   await expect(page.locator(".myKeysList")).toContainText("revoked");
   await expect(page.locator(".myKeysPanel").getByRole("button", { name: "Renew", exact: true })).toBeDisabled();
 });
@@ -262,6 +263,7 @@ test("pre-mutation admin and personal snapshots cannot restore a revoked row", a
   reads.release();
   await response;
   await page.getByRole("button", { name: "Dashboard", exact: true }).click();
+  await page.getByRole("checkbox", { name: "Show revoked" }).check();
   await expect(page.locator(".myKeysList")).toContainText("revoked");
 });
 
@@ -459,7 +461,7 @@ for (const identity of ["same", "changed"] as const) {
       await expect(page.locator(".issuedKey code")).toBeVisible();
     } else await revealAdminKey(page, "same_identity_key");
     const secret = await page.locator(".issuedKey code").textContent();
-    const response = page.waitForResponse((item) => item.url().endsWith("/v1/session/credentials") && item.status() === 401);
+    const response = page.waitForResponse((item) => new URL(item.url()).pathname === "/v1/session/credentials" && item.status() === 401);
     auth.release();
     await response;
     await page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => resolve())));
@@ -574,6 +576,7 @@ test("binding loss keeps an active key revocable while rotation and the chosen p
   await expect(card.getByRole("button", { name: "Renew", exact: true })).toBeDisabled();
   await expect(card.getByRole("button", { name: "Revoke", exact: true })).toBeEnabled();
   await card.getByRole("button", { name: "Revoke", exact: true }).click();
+  await card.getByRole("checkbox", { name: "Show revoked" }).check();
   await expect(card.locator(".myKeysList")).toContainText("revoked");
 });
 
@@ -926,7 +929,8 @@ for (const availability of ["active", "revoked", "expired", "lost-policy"] as co
     await page.goto("/");
     await connected(page);
     const card = page.locator(".myKeysPanel");
-    await expect(card.locator(".myKeysList strong")).toHaveText("owned_key");
+    if (availability === "revoked") await card.getByRole("checkbox", { name: "Show revoked" }).check();
+    await expect(card.locator(".myKeysList strong")).toHaveText("Unnamed key");
     await card.getByRole("button", { name: "Rename", exact: true }).click();
     await card.getByRole("textbox", { name: "Key name", exact: true }).fill("  Laptop  ");
     await card.getByRole("button", { name: "Save name", exact: true }).click();
@@ -938,7 +942,7 @@ for (const availability of ["active", "revoked", "expired", "lost-policy"] as co
     await card.getByRole("button", { name: "Rename", exact: true }).click();
     await card.getByRole("textbox", { name: "Key name", exact: true }).fill("   ");
     await card.getByRole("button", { name: "Save name", exact: true }).click();
-    await expect(card.locator(".myKeysList strong")).toHaveText("owned_key");
+    await expect(card.locator(".myKeysList strong")).toHaveText("Unnamed key");
     expect(state.writes[1].body).toEqual({ name: null });
   });
 }
@@ -1062,6 +1066,7 @@ test("demo key names survive renew and revoke, and revoked keys can still be ren
   await card.getByRole("button", { name: "Renew", exact: true }).click();
   await expect(card.locator(".myKeysList strong")).toHaveText("Demo laptop");
   await card.getByRole("button", { name: "Revoke", exact: true }).click();
+  await card.getByRole("checkbox", { name: "Show revoked" }).check();
   await expect(card.locator(".myKeysList")).toContainText("revoked");
   await card.getByRole("button", { name: "Rename", exact: true }).click();
   await card.getByRole("textbox", { name: "Key name", exact: true }).fill("Retired laptop");

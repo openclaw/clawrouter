@@ -148,7 +148,7 @@ test('members compare keys, inspect one and return to all keys in the same perio
  const f = await cursorUsage(page);
  try {
   await f.ingest('build-call', { credential_id: 'build-key', model: 'build-model', input_tokens: 12, output_tokens: 4, total_tokens: 16, actual_cost_micros: 15, cost_basis: 'unpriced_usage' });
-  await page.route('**/v1/session/credentials', route => route.fulfill({ json: { credentials: [
+  await page.route('**/v1/session/credentials?activity=1', route => route.fulfill({ json: { credentials: [
    { credentialId: 'build-key', name: 'Renamed build runner', policyId: 'p', principalId: 'member@example.com', enabled: true },
    { credentialId: 'retained-key', name: 'Retired laptop', policyId: 'p', principalId: 'member@example.com', enabled: false },
   ] } }));

@@ -15,6 +15,16 @@
   .personalKeyComparison .personalRanksPanel { flex: 1 1 20rem; }
   .personalKeyComparison .personalChartHeader { padding-top: 0; }
 }
+.personalUsageCanvas { padding: 16px; }
+.personalUsageCanvas > .personalControls {
+  border: 0;
+  background: transparent;
+  padding: 0;
+}
+.personalUsageCanvas .personalUsageSummary > p { font-size: 12px; line-height: 1.5; }
+.personalUsageCanvas .personalGlance { margin-block: 12px; }
+.usageDiagnostics { margin: 0 16px 16px; }
+.usageDiagnostics > summary { cursor: pointer; padding-block: 12px; font-weight: 600; }
 .personalUsageCanvas > [role="tabpanel"] { min-width: 0; }
 .personalUsageCanvas > [role="tabpanel"][hidden] { display: none; }
 .personalUsageSummary, .personalControls, .personalSection { padding: 18px 20px; min-width: 0; }
@@ -133,7 +143,7 @@
 .personalTable:not(.personalCosts) { min-width: 580px; }
 
 /* Bound identities, not their contents: historical IDs can differ only at the end. */
-.retainedKeyRanking { --identity-column: clamp(12rem, 56vw, 26rem); }
+.retainedKeyRanking { --identity-column: clamp(11rem, 56vw, 26rem); }
 .retainedKeyRanking thead th:first-child { width: var(--identity-column); }
 .retainedKeyRanking th[scope="row"] { padding-inline-start: 4px; } /* room for the focus outline */
 .retainedKeyRanking th[scope="row"] button {
@@ -212,7 +222,11 @@
   .personalControls .personalActions { gap: 6px; }
   .personalControls .personalActions button { min-height: 36px; padding-inline: 9px; font-size: 11px; }
   .personalControls > label { margin-right: 10px; }
+  .personalUsageCanvas { padding: 12px 10px; gap: 12px; }
   .personalControlRow { gap: 8px; }
+  .personalReportFilters .personalControlRow > label:first-of-type { flex: 1 1 140px; }
+  .personalReportFilters .personalActions { width: 100%; }
+  .personalReportFilters .personalActions button { flex: 1; }
   .personalControlRow > label { flex: 1 1 100%; justify-content: space-between; }
   .personalControlRow select { max-width: 65%; }
   .personalFilterGrid { grid-template-columns: minmax(0, 1fr); }

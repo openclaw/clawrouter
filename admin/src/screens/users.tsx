@@ -40,17 +40,22 @@ export function UsersScreen({ users, selected, policies, bindings, services, for
   return (
     <div className="entityLayout">
       <section className="mainPane userDirectory">
-        <div className="tableSectionHeader userListHeader"><button type="button" onClick={() => setCaps(true)}>Caps</button><label className="inputWithIcon"><Search aria-hidden="true" /><input value={userQuery} onChange={(event) => setUserQuery(event.target.value)} placeholder="search identities or groups" /></label><button type="button" onClick={onNew} disabled={busy}><Plus className="buttonIcon" aria-hidden="true" /><span>New identity</span></button></div>
+        <div className="tableSectionHeader userListHeader">
+          <label className="inputWithIcon"><Search aria-hidden="true" /><input aria-label="Search identities or groups" value={userQuery} onChange={(event) => setUserQuery(event.target.value)} placeholder="search identities or groups" /></label>
+          <button className="buttonSecondary" type="button" onClick={() => setCaps(true)}>Caps</button>
+          <button type="button" onClick={onNew} disabled={busy}><Plus className="buttonIcon" aria-hidden="true" /><span>New identity</span></button>
+        </div>
         <EntityTable columns={["identity", "role", "tenant", "policies", "services", "retention", "status"]} columnTemplate="minmax(240px, 1.5fr) 80px 110px 78px 78px 92px 104px" rows={visibleUsers.map((user) => {
           const access = accessForUser(user);
           return { id: user.email, active: selected?.email === user.email, onClick: () => onSelect(user), cells: [<EntityName icon={Users} title={directoryEmail(user.email)} subtitle="Cloudflare Access" />, user.role, user.tenantId, String(access.policies.length), String(access.services.length), <Status label={user.contentRetentionDisabled ? "exempt" : "policy"} tone={user.contentRetentionDisabled ? "neutral" : "active"} />, <Status label={user.enabled ? "enabled" : "disabled"} tone={user.enabled ? "active" : "revoked"} />] };
         })} />
+        {userQuery.trim() && !visibleUsers.length ? <p role="status" className="emptyTable">No matching identities or groups.</p> : null}
       </section>
       <aside className="inspector">
         <form onSubmit={onSave}>
           <InspectorHeader icon={Users} title="Access user" subtitle={selected?.email ?? "new user"} />
           {error ? <InlineError message={error} /> : null}
-          <InlineNote>Users are created from Cloudflare Access on first login with no policies. Admin status controls the console only; service access always requires an explicit user or group binding.</InlineNote>
+          <InlineNote>First sign-in creates a Cloudflare Access user without policies. Even admins need a user or group binding to call services.</InlineNote>
           <div className="formGrid compact">
             <label className="full"><span>email</span><input type="email" value={form.email} readOnly={Boolean(selected)} onChange={(event) => setForm({ ...form, email: event.target.value })} /></label>
             <label><span>tenant</span><input value={form.tenantId} onChange={(event) => setForm({ ...form, tenantId: event.target.value })} /></label>
@@ -58,7 +63,7 @@ export function UsersScreen({ users, selected, policies, bindings, services, for
             <label className="full"><span>groups</span><input value={form.groups} onChange={(event) => setForm({ ...form, groups: event.target.value })} placeholder="maintainers, docs" /></label>
             <label className="full"><span>request content retention</span><select value={form.contentRetentionDisabled ? "exempt" : "policy"} onChange={(event) => setForm({ ...form, contentRetentionDisabled: event.target.value === "exempt" })}><option value="policy">follow policy · retained by default</option><option value="exempt">exempt · never retain</option></select></label>
           </div>
-          <InlineNote>Exemption wins across browser sessions and every proxy credential owned by this user.</InlineNote>
+          <InlineNote>Exemption overrides policy for all sessions and proxy keys.</InlineNote>
           <dl className="facts"><dt>granted services</dt><dd>{selectedAccess.services.length}</dd><dt>active policies</dt><dd>{selectedAccess.policies.length}</dd><dt>console role</dt><dd>{selected?.role ?? "user"}</dd><dt>tenant</dt><dd>{selected?.tenantId ?? form.tenantId}</dd></dl>
           <div className="sectionTitle">Direct policies</div>
           <div className="serviceMatrix">{policies.map((policy) => <label key={policy.policyId}><input type="checkbox" checked={form.policyIds.includes(policy.policyId)} onChange={() => setForm({ ...form, policyIds: form.policyIds.includes(policy.policyId) ? form.policyIds.filter((id) => id !== policy.policyId) : [...form.policyIds, policy.policyId].sort() })} /><span>{policy.policyId}</span><small>{effectiveProviderCount(policy.providers, services)} services</small></label>)}</div>

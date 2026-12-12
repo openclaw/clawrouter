@@ -600,12 +600,13 @@ export function PolicyPanel({ keys, selected, providers, form, setForm, error, d
   return (
     <div className="entityLayout grantsLayout">
       <section className="mainPane grantListPane">
-        <div className="overviewStrip grantOverview">
-          <Metric label="active policies" value={String(activeGrantCount)} meta={`${keys.length} total`} />
-          <Metric label="tenants" value={String(tenantCount)} meta="with configured policies" />
-          <Metric label="service coverage" value={String(coveredServiceCount)} meta={`${providers.length} available`} />
+        <div className="tableSectionHeader grantListHeader">
+          <div>
+            <strong>Access policies</strong>
+            <span>{activeGrantCount} of {keys.length} active · {tenantCount} tenants · {coveredServiceCount} of {providers.length} services covered</span>
+          </div>
+          <button type="button" onClick={onNew}><Plus className="buttonIcon" aria-hidden="true" /><span>New policy</span></button>
         </div>
-        <div className="tableSectionHeader grantListHeader"><div><strong>Access policies</strong><span>{keys.length} configured policies</span></div><button type="button" onClick={onNew}><Plus className="buttonIcon" aria-hidden="true" /><span>New policy</span></button></div>
         <EntityTable
           columns={["policy", "tenant", "scope", "retention", "state"]}
           columnTemplate="minmax(170px, 1.35fr) minmax(90px, 0.7fr) minmax(96px, 0.75fr) 86px 88px"
@@ -616,20 +617,16 @@ export function PolicyPanel({ keys, selected, providers, form, setForm, error, d
         <form id={policyFormId} onSubmit={onSave}>
           <fieldset className="grantEditorFields">
           <div className="grantEditorHeader">
-            <InspectorHeader icon={KeyRound} title={form.policyId || "New access policy"} subtitle={`${form.tenantId || "default"} · ${form.tokenRole || "custom"}`} />
+            <InspectorHeader icon={KeyRound} title={form.policyId || "New access policy"} subtitle={`${form.tenantId || "default"} · ${form.tokenRole || "custom"} · ${formServiceLabel}`} />
             <Status label={form.enabled ? "active" : "disabled"} tone={form.enabled ? "active" : "revoked"} />
           </div>
           {error ? <InlineError message={error} /> : null}
           {missing ? <InlineError message="This policy is no longer available. Your draft is preserved. Select another policy or start a new one." /> : null}
           {!ready ? <InlineNote>Saving is unavailable until policies load. You can keep editing your draft; use Retry refresh if loading fails.</InlineNote> : null}
           {dirty ? <InlineNote>Unsaved policy changes.</InlineNote> : null}
-          <div className="grantSummary">
-            <strong>{form.tenantId || "default"}</strong>
-            <span>{form.enabled ? "will have" : "would have"} access to {formServiceLabel} under the {form.tokenRole || "custom"} role.</span>
-          </div>
-          <div className="editorSectionHeader"><strong>Policy template</strong><span>Apply a starting scope</span></div>
+          <div className="editorSectionHeader"><strong>Policy template</strong></div>
           <div className="presetRow" aria-label="policy templates">{Object.keys(rolePresets).map((role) => <button key={role} type="button" className="buttonSecondary" onClick={() => onPreset(role as keyof typeof rolePresets)}>{role}</button>)}</div>
-          <div className="editorSectionHeader"><strong>Policy details</strong><span>Tenant, role, and limits</span></div>
+          <div className="editorSectionHeader"><strong>Policy details</strong></div>
           <div className="formGrid compact" style={{ alignItems: "start" }}>
             <label><span>policy id</span><input ref={selected ? undefined : firstEditable} value={form.policyId} readOnly={Boolean(selected) || missing} onChange={(event) => setForm({ policyId: event.target.value })} /></label>
             <label><span>tenant</span><input ref={selected ? firstEditable : undefined} value={form.tenantId} onChange={(event) => setForm({ tenantId: event.target.value })} /></label>

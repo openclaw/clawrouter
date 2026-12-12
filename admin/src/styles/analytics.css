@@ -24,43 +24,23 @@
   --chart-primary-faint: var(--accent-soft);
   --chart-error: var(--bad);
   display: grid;
-  gap: 18px;
-  margin: 20px 2px 0;
+  gap: 16px;
+  margin: 18px;
   color: var(--foreground-strong);
 }
 
 .dashboardOverviewHeader {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
-  gap: 24px;
-  padding: 2px 2px 0;
-}
-
-.dashboardOverviewHeader > div:first-child {
-  display: grid;
-  gap: 6px;
-}
-
-.dashboardEyebrow,
-.dashboardPanelHeader span,
-.analyticsPanelHeader > div > span {
-  color: var(--muted);
-  font-size: 11px;
-  font-weight: 650;
-  letter-spacing: 0;
-  text-transform: none;
+  flex-wrap: wrap;
+  gap: 12px;
 }
 
 .dashboardOverviewHeader h2 {
-  font-size: 23px;
-  font-weight: 650;
-  letter-spacing: -0.02em;
-}
-
-.dashboardOverviewHeader p {
-  max-width: 70ch;
-  font-size: 12px;
+  min-width: 0;
+  font-size: 17px;
+  overflow-wrap: anywhere;
 }
 
 .dashboardOverviewActions {
@@ -135,9 +115,9 @@
 .dashboardAnalyticsGrid,
 .usageInsightsGrid {
   display: grid;
-  grid-template-columns: minmax(0, 1.55fr) minmax(340px, 0.75fr);
+  grid-template-columns: minmax(0, 1.35fr) minmax(360px, 1fr);
   gap: 18px;
-  align-items: start;
+  align-items: stretch;
 }
 
 .usageInsightsGrid {
@@ -159,12 +139,11 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  min-height: 68px;
+  min-height: 52px;
   border-bottom: 1px solid var(--border);
   padding: 13px 16px;
 }
 
-.dashboardPanelHeader > div:first-child,
 .analyticsPanelHeader > div:first-child {
   display: grid;
   gap: 3px;
@@ -181,7 +160,7 @@
 .analyticsPanelHeader small,
 .analyticsPanelHeader p {
   color: var(--muted);
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .dashboardPanelHeader > .dashboardPanelMeta,
@@ -611,6 +590,8 @@
   padding: 0 16px 12px;
 }
 
+.dashboardProviderPanel .providerChart :is(th, td) { padding-block: 6px; }
+
 .providerChart table {
   width: 100%;
   border-collapse: collapse;
@@ -825,7 +806,6 @@
     padding-bottom: 16px;
   }
 
-  .dashboardOverviewHeader,
   .analyticsPanelHeader {
     align-items: stretch;
     flex-direction: column;
@@ -899,29 +879,12 @@
 }
 
 @media (max-width: 520px) {
-  .dashboardStats,
-  .usageSummaryGrid {
-    grid-template-columns: 1fr;
-  }
-
-  .dashboardStats > div,
-  .dashboardStats > div:nth-child(even),
-  .dashboardStats > div:nth-child(3),
-  .usageSummaryGrid .metric,
-  .usageSummaryGrid .metric:nth-child(2) {
-    grid-column: auto;
-    border-right: 0;
-    border-bottom: 1px solid var(--border);
-  }
-
-  .dashboardStats > div:last-child,
-  .usageSummaryGrid .metric:last-child {
-    border-bottom: 0;
-  }
-
-  .dashboardOverviewActions {
-    flex-direction: column;
-  }
+  .dashboardStats > div, .usageSummaryGrid .metric { padding: 12px; }
+  .dashboardStats strong, .usageSummaryGrid .metric strong { font-size: 21px; overflow-wrap: anywhere; }
+  .dashboardStats small, .usageSummaryGrid .metric small { white-space: normal; }
+  .dashboardOverviewActions { flex-wrap: wrap; }
+  .dashboardPanelHeader { flex-wrap: wrap; gap: 6px 12px; }
+  .dashboardPanelHeader > .dashboardPanelMeta { flex-wrap: wrap; justify-content: start; }
 
   .analyticsPanelControls {
     align-items: stretch;

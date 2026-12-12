@@ -341,3 +341,41 @@ test("inventory retry cannot replay credential issuance or restore a dismissed s
   await expect(card.locator(".issuedKey")).toHaveCount(0); expectReadsOnly(state.requests.slice(start));
   expect(state.requests.filter(r => r.method !== "GET")).toEqual([{ method:"POST", path:"/v1/session/credentials" }]);
 });
+
+test("current keys show seven-day activity and disclose IDs on demand", async ({ page, isMobile }) => {
+  const state = await member(page);
+  const from = Date.UTC(2026, 6, 1);
+  const keys = [
+    { credentialId: "key_one", name: "Laptop", policyId, active: true, enabled: true, activity: { from, calls: 12, tokens: 345, lastActiveAt: from + 60000 } },
+    { credentialId: "key_two", name: "Desktop", policyId, active: true, enabled: true, activity: { from, calls: 0, tokens: 0, lastActiveAt: null } },
+    { credentialId: "key_three", policyId, active: true, enabled: true },
+    { credentialId: "key_old", name: "Old laptop", policyId, active: false, enabled: false },
+  ];
+  state.keys = keys;
+  const inventory = page.waitForRequest("**/v1/session/credentials?activity=1");
+  await page.goto("/dashboard/home");
+  await inventory;
+  const list = page.locator(".myKeysList");
+  await expect(list.locator("strong")).toHaveText(["Laptop", "Desktop", "Unnamed key"]);
+  const first = list.locator("article").first();
+  await expect(first).toContainText("12 calls · 345 tokens");
+  await expect(first).toContainText("2026-07-01 00:01 UTC");
+  await expect(list).toContainText("0 calls · 0 tokens");
+  await expect(list).toContainText("No retained activity");
+  await expect(list).toContainText("Activity unavailable");
+  const id = first.getByText("key_one", { exact: true });
+  const name = first.getByRole("button", { name: /Laptop/ });
+  await expect(id).toBeHidden();
+  if (isMobile) await name.tap();
+  else await name.hover();
+  await expect(id).toBeVisible();
+  await name.press("Escape");
+  await expect(id).toBeHidden();
+  await first.getByRole("button", { name: "Rename" }).focus();
+  await page.keyboard.press("Shift+Tab");
+  await expect(id).toBeVisible();
+  await page.getByRole("checkbox", { name: "Show revoked" }).check();
+  await expect(list.getByText("Old laptop")).toBeVisible();
+  await expect(id).toBeHidden();
+  expectReadsOnly(state.requests);
+});

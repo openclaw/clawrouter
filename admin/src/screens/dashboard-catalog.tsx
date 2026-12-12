@@ -4,7 +4,7 @@ import { GrantPoolIncidents } from "../grant-health";
 import { ConsoleRetryButton } from "../console-retry-button";
 import { MemberGrantedService } from "./member-granted-service";
 import { hasShortBudgetWindow, MemberBudgetWindows } from "./member-budget-windows";
-import { credentialExpiryLabel, KeyTierControls, keyTierChoices } from "../member-key-controls";
+import { credentialExpiryLabel, KeyActivitySummary, KeyIdentity, KeyTierControls, keyTierChoices, type KeyActivity } from "../member-key-controls";
 import type { SessionPolicyLimits } from "../../../shared/contracts";
 import React, { useEffect, useState } from "react";
 import { flushSync } from "react-dom";
@@ -163,11 +163,7 @@ export function DashboardScreen({ personalUsageSummary, grants, grantsReady, gra
   return (
     <div className="dashboardCanvas">
       <header className="dashboardOverviewHeader">
-        <div>
-          <span className="dashboardEyebrow">{isAdmin ? "Gateway overview" : "Personal access"} · {session.tenantId ?? "default"}</span>
-          <h2>{isAdmin ? "Routing and access at a glance" : `Your gateway, ${displayName}`}</h2>
-          <p>{isAdmin ? "Thirty-day traffic, provider health, and shared policy budgets in one operational view." : "See the services you can call, their current health, and the shared quotas behind your access."}</p>
-        </div>
+        <h2>{isAdmin ? "Routing and access at a glance" : `Your gateway, ${displayName}`}</h2>
         <div className="dashboardOverviewActions">
           <button type="button" className="buttonSecondary" data-return-focus={isAdmin ? undefined : "overview-catalog"} onClick={onOpenCatalog}>View catalog <ArrowUpRight aria-hidden="true" /></button>
           <button type="button" onClick={onOpenPlayground}><Play aria-hidden="true" /> Open playground</button>
@@ -187,11 +183,11 @@ export function DashboardScreen({ personalUsageSummary, grants, grantsReady, gra
 
       <div className="dashboardAnalyticsGrid">
         <section className="dashboardPanel dashboardTrafficPanel">
-          <DashboardPanelHeader eyebrow="Last 30 days" title="Request activity" meta="UTC daily totals" action="Open usage" onAction={onOpenUsage} />
+          <DashboardPanelHeader title="Request activity" meta="Last 30 days · UTC" action="Open usage" onAction={onOpenUsage} />
           <div className="dashboardChartBody">{usageLoaded ? <TrafficAreaChart usage={usage} compact /> : <InlineNote>Request activity unavailable.</InlineNote>}</div>
         </section>
         <section className="dashboardPanel dashboardProviderPanel">
-          <DashboardPanelHeader eyebrow="Provider mix" title="Traffic distribution" meta={usageLoaded ? `${usage.providers.length} active` : "unavailable"} />
+          <DashboardPanelHeader title="Traffic distribution" meta={usageLoaded ? `${usage.providers.length} active` : "unavailable"} />
           {usageLoaded ? <ProviderUsageChart providers={usage.providers} services={services} limit={5} /> : <InlineNote>Provider usage unavailable.</InlineNote>}
         </section>
       </div>
@@ -202,7 +198,7 @@ export function DashboardScreen({ personalUsageSummary, grants, grantsReady, gra
         <MyKeysCard policies={myPolicyLimits ?? session.entitlements?.policies} key={myKeyScope} credentials={myCredentials} policyIds={myPolicyIds} feedback={myKeyFeedback} onDraftChange={onMyKeyDraftChange} busy={myKeysBusy} onIssue={onIssueMyKey} onRevoke={onRevokeMyKey} onRename={onRenameMyKey} />
         <section className="dashboardPanel servicePanel">
           {!catalogAvailable && <InlineNote>{catalogNotice}</InlineNote>}
-          <DashboardPanelHeader eyebrow={isAdmin ? "Gateway catalog" : "Your access"} title={isAdmin ? "Service access" : "Granted services"} meta={accessMeta} action="View catalog" returnFocus={isAdmin ? undefined : "granted-catalog"} onAction={onOpenCatalog} />
+          <DashboardPanelHeader title={isAdmin ? "Service access" : "Granted services"} meta={accessMeta} action="View catalog" returnFocus={isAdmin ? undefined : "granted-catalog"} onAction={onOpenCatalog} />
           {isAdmin && inventory.length > 0 ? <dl className="dashboardAccessSummary">
             <div><dt>Catalog readiness</dt><dd>{catalogReadinessKnown ? `${executableCount} executable` : "Unknown"}</dd></div>
             <div><dt>Your policy access</dt><dd>{unknownAccess ? "Unknown" : <><strong>{usableCount} usable</strong> <small>of {grantedServices.length} granted{scopeNote}</small></>}</dd></div>
@@ -225,7 +221,7 @@ export function DashboardScreen({ personalUsageSummary, grants, grantsReady, gra
         </section>
 
         <section className="dashboardPanel quotaPanel">
-          <DashboardPanelHeader eyebrow="policy budgets" title={isAdmin ? "Budget posture" : "Your policy budgets"} meta={usageStale && usageLoaded ? "last known ledger" : usageLoaded ? "live ledger" : "policy limits only"} />
+          <DashboardPanelHeader title={isAdmin ? "Budget posture" : "Your policy budgets"} meta={usageStale && usageLoaded ? "last known ledger" : usageLoaded ? "live ledger" : "policy limits only"} />
           {!isAdmin ? <UsageFreshness loaded={usageLoaded} stale={usageStale} error={usageError} updatedAt={usageUpdatedAt} /> : null}
           <p className="panelIntro">{isAdmin ? "UTC calendar month" : "Budget windows reset in UTC"} · Used includes reservations. {isAdmin ? "Balances follow each policy's shared or per-principal scope." : "Shared pools include other users; per-principal balances apply to your identity."} Other policy or provider limits still apply.</p>
           <div className="quotaList">
@@ -250,7 +246,7 @@ export function DashboardScreen({ personalUsageSummary, grants, grantsReady, gra
 
         {isAdmin ? (
           <section className="dashboardPanel operationsPanel">
-            <DashboardPanelHeader eyebrow="administration" title="Control plane" meta="Gateway-wide" action="Manage access" onAction={onOpenAccess} />
+            <DashboardPanelHeader title="Control plane" meta="Gateway-wide" action="Manage access" onAction={onOpenAccess} />
             <div className="operationsDiagram">
               <div><span>identities</span><strong>{users.length}</strong><small>{users.filter((user) => user.enabled).length} enabled</small></div>
               <div><span>credentials</span><strong>{activeCredentials}</strong><small>{credentials.length} provisioned</small></div>
@@ -266,7 +262,7 @@ export function DashboardScreen({ personalUsageSummary, grants, grantsReady, gra
 }
 
 export function MyKeysCard({ policies, credentials, policyIds, feedback, onDraftChange, busy, onIssue, onRevoke, onRename }: {
-  credentials: ProxyCredential[];
+  credentials: (ProxyCredential & { activity?: KeyActivity })[];
   policyIds: string[];
   feedback: CredentialFeedback;
   onDraftChange: () => void;
@@ -286,7 +282,11 @@ export function MyKeysCard({ policies, credentials, policyIds, feedback, onDraft
   const readFailed = [keys, held].some(state => state === "unavailable" || state === "stale");
   const noPolicy = Boolean(feedback.inventory) && held === "ready" && !policyIds.length;
   const showEditor = !feedback.inventory || ((keys === "ready" || keys === "stale") && policyIds.length > 0);
-  const count = `${credentials.filter(credential => credential.enabled).length}/${credentials.length} enabled`;
+  const [showRevoked, setShowRevoked] = useState(false);
+  const current = credentials.filter(credential => credential.enabled);
+  const revokedCount = credentials.length - current.length;
+  const visible = showRevoked ? credentials : current;
+  const count = `${current.length}/${credentials.length} enabled`;
   const meta = keys === "ready" ? count : keys === "stale" ? `Last known: ${count}` : keys === "loading" ? "Loading" : "Unavailable";
   const readNote = keys === "unavailable" ? "Your keys couldn’t be loaded." : keys === "stale" ? "Your keys couldn’t be refreshed. Showing the last known key list."
     : keys === "loading" ? "Loading your keys…" : held === "unavailable" ? "Your policies couldn’t be loaded." : held === "stale" ? "Your policies couldn’t be refreshed. Showing the last known selection."
@@ -297,23 +297,24 @@ export function MyKeysCard({ policies, credentials, policyIds, feedback, onDraft
   useEffect(() => { if (policyId === null && policyIds.length) setPolicyId(policyIds[0]); }, [policyId, policyIds]);
   return (
     <section className="dashboardPanel myKeysPanel">
-      <DashboardPanelHeader eyebrow="personal access" title="My keys" meta={meta} />
-      <p className="panelIntro">Create proxy keys bound to your signed-in identity and one of your policies.</p>
+      <DashboardPanelHeader title="My keys" meta={meta} />
+      <p className="panelIntro">Each proxy key uses your identity and one of your policies.</p>
       <CredentialNotice state={feedback} />
       {readNote ? <div className="inlineNote" role="status">{readNote}</div> : null}
       {readFailed && !feedback.error ? <ConsoleRetryButton label="Retry key access" pendingLabel="Retrying…" /> : null}
       {noPolicy ? <InlineNote>No policy assigned. Ask an administrator to assign a policy to your identity or group before creating a key.</InlineNote> : null}
-      {showEditor ? <><div className="myKeysCreate">
-        <label><span>policy</span><select value={selectedPolicy} onChange={(event) => { onDraftChange(); setPolicyId(event.target.value); }} disabled={!policyIds.length}>{!policyAvailable ? <option value={selectedPolicy}>{selectedPolicy ? `${selectedPolicy} · unavailable` : "No policies available"}</option> : null}{policyIds.map((id) => <option key={id} value={id}>{id}</option>)}</select></label>
-        <label><span>Name (optional)</span><input value={name} maxLength={80} placeholder="e.g. Studio or laptop" onChange={(event) => { onDraftChange(); setName(event.target.value); }} /></label>
-        <button type="button" disabled={!policyAvailable || busy || !inventoryReady} onClick={() => void onIssue(selectedPolicy, undefined, { days, serviceTiers: keyTierChoices(limits, fast, ultrafast), name })}><Plus aria-hidden="true" /> Create key</button>
-      </div>
-      <div className="myKeysCreate"><label><span>Validity</span><select value={days} onChange={event => { onDraftChange(); setDays(Number(event.target.value)); }}>{[30, 90, 180].map(value => <option key={value} value={value}>{value} days</option>)}</select></label><KeyTierControls policy={limits} fast={fast} ultrafast={ultrafast} onFast={value => { onDraftChange(); setFast(value); }} onUltrafast={value => { onDraftChange(); setUltrafast(value); }} /></div>
-      {limits ? presentAllowanceWindows(limits.budget, formatConfiguredLimit).map(window => <p className="panelIntro" key={window.label}>{window.text}</p>) : null}
-      {limits?.limitHint ? <p className="panelIntro">{limits.limitHint}</p> : null}</> : null}
+      {revokedCount > 0 ? <label className="checkLabel keyHistory">
+        <input type="checkbox" checked={showRevoked} onChange={event => setShowRevoked(event.target.checked)} />
+        Show revoked ({revokedCount})
+      </label> : null}
       <div className="myKeysList">
-        {credentials.map((credential) => <article key={credential.credentialId}>
-          <span><strong title={credential.name || credential.credentialId}>{credential.name || credential.credentialId}</strong>{credential.name ? <small title={credential.credentialId}>{credential.credentialId}</small> : null}<small className={credentialExpiryLabel(credential.expiresAt).warning ? "keyExpiryWarning" : undefined}>{credentialExpiryLabel(credential.expiresAt).label}</small><small>{credential.policyId} · {credential.active ? "active" : credential.enabled ? "inactive" : "revoked"}</small>{credential.active && held === "ready" && !policyIds.includes(credential.policyId) ? <small>Policy no longer held: rotation unavailable. This key remains usable and can be revoked.</small> : null}</span>
+        {visible.map((credential) => <article key={credential.credentialId}>
+          <span>
+            <KeyIdentity name={credential.name?.trim() || "Unnamed key"} credentialId={credential.credentialId} />
+            <small className={credentialExpiryLabel(credential.expiresAt).warning ? "keyExpiryWarning" : undefined}>{credentialExpiryLabel(credential.expiresAt).label}</small><small>{credential.policyId} · {credential.active ? "active" : credential.enabled ? "inactive" : "revoked"}</small>
+            {credential.active && held === "ready" && !policyIds.includes(credential.policyId) ? <small>Policy no longer held: rotation unavailable. This key remains usable and can be revoked.</small> : null}
+          </span>
+          {credential.enabled ? <KeyActivitySummary activity={credential.activity} /> : null}
           {editing?.credentialId === credential.credentialId ? <form className="myKeyRename" onSubmit={(event) => {
             event.preventDefault();
             const draft = editing;
@@ -321,7 +322,7 @@ export function MyKeysCard({ policies, credentials, policyIds, feedback, onDraft
               if (saved) setEditing((current) => current === draft ? null : current);
             });
           }}>
-            <label><span>Key name</span><input autoFocus value={editing.name} maxLength={80} readOnly={busy} placeholder="Leave blank to use key ID" onChange={(event) => { onDraftChange(); setEditing({ credentialId: credential.credentialId, name: event.target.value }); }} /></label>
+            <label><span>Key name</span><input autoFocus value={editing.name} maxLength={80} readOnly={busy} placeholder="Leave blank for Unnamed key" onChange={(event) => { onDraftChange(); setEditing({ credentialId: credential.credentialId, name: event.target.value }); }} /></label>
             <button type="submit" disabled={busy || keys !== "ready"}>Save name</button>
             <button type="button" className="buttonSecondary" disabled={busy} onClick={() => {
               canceledRename.current = credential.credentialId;
@@ -337,14 +338,24 @@ export function MyKeysCard({ policies, credentials, policyIds, feedback, onDraft
             }} onClick={() => { onDraftChange(); setEditing({ credentialId: credential.credentialId, name: credential.name ?? "" }); }}>Rename</button>
             <button type="button" className="buttonSecondary" disabled={busy || !inventoryReady || (!credential.active && !(credential.enabled && credential.expired)) || !policyIds.includes(credential.policyId)} title={held === "ready" && !policyIds.includes(credential.policyId) ? "Policy no longer held; rotation unavailable. Existing active keys remain usable and can be revoked." : !credential.active ? "Only active keys can be rotated" : undefined} onClick={() => void onIssue(credential.policyId, credential.credentialId)}>Renew</button><button type="button" className="buttonDanger" disabled={busy || !credential.enabled} onClick={() => void onRevoke(credential.credentialId)}>Revoke</button></span>}
         </article>)}
+        {keys === "ready" && !visible.length && revokedCount > 0 ? <p className="panelIntro">No current keys.</p> : null}
         {keys === "ready" && !credentials.length ? <div className="dashboardEmpty"><KeyRound aria-hidden="true" /><strong>No personal keys</strong>{!noPolicy && held === "ready" ? <p>Create one to use your policy from OpenClaw or another API client.</p> : null}</div> : null}
       </div>
+      {showEditor ? <><div className="myKeysCreate">
+        <label><span>policy</span><select value={selectedPolicy} onChange={(event) => { onDraftChange(); setPolicyId(event.target.value); }} disabled={!policyIds.length}>{!policyAvailable ? <option value={selectedPolicy}>{selectedPolicy ? `${selectedPolicy} · unavailable` : "No policies available"}</option> : null}{policyIds.map((id) => <option key={id} value={id}>{id}</option>)}</select></label>
+        <label><span>Name (optional)</span><input value={name} maxLength={80} placeholder="e.g. Studio or laptop" onChange={(event) => { onDraftChange(); setName(event.target.value); }} /></label>
+        <label><span>Validity</span><select value={days} onChange={event => { onDraftChange(); setDays(Number(event.target.value)); }}>{[30, 90, 180].map(value => <option key={value} value={value}>{value} days</option>)}</select></label>
+        <KeyTierControls policy={limits} fast={fast} ultrafast={ultrafast} onFast={value => { onDraftChange(); setFast(value); }} onUltrafast={value => { onDraftChange(); setUltrafast(value); }} />
+        <button type="button" disabled={!policyAvailable || busy || !inventoryReady} onClick={() => void onIssue(selectedPolicy, undefined, { days, serviceTiers: keyTierChoices(limits, fast, ultrafast), name })}><Plus aria-hidden="true" /> Create key</button>
+      </div>
+      {limits ? presentAllowanceWindows(limits.budget, formatConfiguredLimit).map(window => <p className="panelIntro" key={window.label}>{window.text}</p>) : null}
+      {limits?.limitHint ? <p className="panelIntro">{limits.limitHint}</p> : null}</> : null}
     </section>
   );
 }
 
-export function DashboardPanelHeader({ eyebrow, title, meta, action, returnFocus, onAction }: { eyebrow: string; title: string; meta: string; action?: string; returnFocus?: string; onAction?: () => void }) {
-  return <header className="dashboardPanelHeader"><div><span>{eyebrow}</span><h2>{title}</h2></div><div className="dashboardPanelMeta"><small>{meta}</small>{action && onAction ? <button type="button" data-return-focus={returnFocus} onClick={onAction}>{action}<ArrowUpRight aria-hidden="true" /></button> : null}</div></header>;
+export function DashboardPanelHeader({ title, meta, action, returnFocus, onAction }: { title: string; meta: string; action?: string; returnFocus?: string; onAction?: () => void }) {
+  return <header className="dashboardPanelHeader"><h2>{title}</h2><div className="dashboardPanelMeta"><small>{meta}</small>{action && onAction ? <button type="button" data-return-focus={returnFocus} onClick={onAction}>{action}<ArrowUpRight aria-hidden="true" /></button> : null}</div></header>;
 }
 
 export function DashboardStat({ label, value, note }: { label: string; value: string; note: string }) {
@@ -405,7 +416,7 @@ export function CatalogScreen({ services, allServices, targets, notice, inventor
         <div className="catalogControls">
           {!inventoryMode && notice && <InlineNote>{notice}</InlineNote>}
           <div className="catalogMeta"><strong>{services.length} {services.length === 1 ? "service" : "services"}</strong><span>{usableCount} usable · {grantedCount} granted · {blockedCount} blocked</span></div>
-          <label><span>search catalog</span><div className="inputWithIcon"><Search aria-hidden="true" /><input ref={searchInput} name="catalog-search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="service, provider, model, route" /></div></label>
+          <label><span className="srOnly">search catalog</span><div className="inputWithIcon"><Search aria-hidden="true" /><input ref={searchInput} name="catalog-search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="service, provider, model, route" /></div></label>
           <div className="kindTabs" role="group" aria-label="service kind">
             {kinds.map((item) => <button key={item} ref={item === "all" ? allKindsButton : undefined} type="button" aria-pressed={kind === item} className={kind === item ? "active" : ""} onClick={() => setKind(item)}>{kindLabel(item)}<span>{kindCounts.get(item) ?? 0}</span></button>)}
           </div>

@@ -63,6 +63,8 @@ test('filtered identities show their full email before keyboard selection', asyn
   }
 
   await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', {name: 'Caps'})).toBeFocused();
+  await page.keyboard.press('Tab');
   await expect(page.getByRole('button', {name: 'New identity'})).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(page.getByRole('button', {name: north})).toBeFocused();

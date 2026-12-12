@@ -41,7 +41,7 @@ export function UsageCoverage({value}:{value:CompleteUsageReport}) {
 export function PersonalUsageSummary({data,onOpen}:{data:PersonalUsageData;onOpen?:()=>void;keys?:readonly UsageKeyName[]}) {
   const value=data.report.value;
   return <section className="dashboardPanel personalUsageSummary">
-    <header className="personalSectionHeader"><h2>{data.audience==='admin'?'Usage in discovered locations':'For your current access'}</h2>{onOpen?<button type="button" onClick={onOpen}>Open My usage</button>:null}</header>
+    <header className="personalSectionHeader"><h2>{data.audience==='admin'?'Usage in discovered locations':'For your current access'}</h2>{onOpen?<button type="button" className="buttonSecondary" onClick={onOpen}>{data.audience==='admin'?'My usage':'Open My usage'}</button>:null}</header>
     <p>{usageCaveats[data.audience]}</p>
     {data.report.loading?<p role="status">Loading complete usage…</p>:null}
     {data.report.error?<div role="alert"><p>{data.report.error}</p>{value?<p>Old displayed data; Refresh required before continuing.</p>:null}<button type="button" onClick={data.reload}>Refresh report</button></div>:null}
@@ -148,11 +148,12 @@ export function ExactRanking({data, inlineEvents = false}:{data:PersonalUsageDat
       <div className="personalActions"><button type="button" disabled={stale || !value.rank.offset} onClick={()=>data.refine({...q,rankOffset:Math.max(0,value.rank.offset-100)})}>Previous ranks</button><button type="button" disabled={stale || !value.rank.hasMore} onClick={()=>data.refine({...q,rankOffset:value.rank.offset+100})}>Next ranks</button>{inlineEvents ? <button type="button" aria-expanded={data.eventsShown} disabled={stale && !data.eventsShown} onClick={()=>data.showEvents(!data.eventsShown)}>{data.eventsShown?'Hide':'Show'} events</button> : null}</div>
     </section>);
 }
-export function CompleteUsageScreen({data,keys=[]}:{data:PersonalUsageData;keys?:readonly UsageKeyName[]}) {
+export function CompleteUsageScreen({data,keys=[],onOpenPersonal}:{data:PersonalUsageData;keys?:readonly UsageKeyName[];onOpenPersonal?:()=>void}) {
   const value=data.report.value,q=value?.query,events=data.events.value;
   const firstPage = data.firstEventPage;
   useEffect(()=>()=>data.showEvents(false),[data.showEvents]);
-  return <div className="personalUsageCanvas"><Controls data={data} keys={keys}/><PersonalUsageSummary data={data}/>
+  return <div className="personalUsageCanvas"><Controls data={data} keys={keys}/>
+    <PersonalUsageSummary data={data} onOpen={onOpenPersonal}/>
     {value&&q?<><ExactRanking data={data} inlineEvents/><section className="dashboardPanel personalSection"><h2>Exact usage over time</h2><PersonalUsageTimeSeries label={'Calls by '+q.grain} formatValue={n=>count(n)} points={value.buckets.map(b=>({start:b.start,end:b.end,label:b.label,value:b.metrics.calls,partial:false}))}/><details><summary>Time bucket data</summary>{value.buckets.map(b=><p key={b.start}>{b.label}: {count(b.metrics.calls)} calls ({iso(b.start)} → {iso(b.end)})</p>)}</details></section>
     <section className="dashboardPanel personalSection"><h2>Fields and cost quality</h2><DetailTotals value={value}/></section>
     {data.eventsShown?<section className="dashboardPanel personalSection"><h2 tabIndex={-1}>Retained events</h2>

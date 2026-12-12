@@ -98,7 +98,7 @@ export function UsageScreen({ request, keys, credentials, services, overview, te
 
       <section className="analyticsPanel usageTrafficPanel">
         <header className="analyticsPanelHeader">
-          <div><span>Traffic</span><h2>Request activity</h2><p>Daily routed requests across every active policy.</p></div>
+          <div><h2>Request activity</h2><p>Daily requests across active policies.</p></div>
           <div className="analyticsPanelControls"><span className={`ledgerBadge ${usageLoaded && !usageStale ? "ready" : "unavailable"}`}>{usageLoaded ? usageStale ? "Last known ledger" : "Live ledger" : "Ledger unavailable"}</span><span className="periodBadge"><CalendarDays aria-hidden="true" />Last 30 days · UTC</span></div>
         </header>
         {usageLoaded ? <TrafficAreaChart usage={usage} /> : <InlineNote>Request activity unavailable.</InlineNote>}
@@ -106,12 +106,12 @@ export function UsageScreen({ request, keys, credentials, services, overview, te
 
       <div className="usageInsightsGrid">
         <section className="analyticsPanel usageProviderPanel">
-          <header className="analyticsPanelHeader"><div><span>Provider mix</span><h2>Traffic distribution</h2><p>Request volume, success, tokens, and accounted spend.</p></div><small>{usageLoaded ? `${usage.providers.length} active` : "unavailable"}</small></header>
+          <header className="analyticsPanelHeader"><div><h2>Traffic distribution</h2><p>Request volume, success, tokens, and accounted spend.</p></div><small>{usageLoaded ? `${usage.providers.length} active` : "unavailable"}</small></header>
           {usageLoaded ? <ProviderUsageChart providers={usage.providers} services={services} /> : <InlineNote>Provider usage unavailable.</InlineNote>}
         </section>
 
         <section className="analyticsPanel usageHealthPanel">
-          <header className="analyticsPanelHeader"><div><span>Operational health</span><h2>Signals needing attention</h2><p>Configuration and budget conditions that can block traffic.</p></div><Activity aria-hidden="true" /></header>
+          <header className="analyticsPanelHeader"><div><h2>Signals needing attention</h2><p>Configuration and budget risks.</p></div><Activity aria-hidden="true" /></header>
           <div className="attentionGrid">
             <div className={blockedServices.length ? "attentionMetric warning" : "attentionMetric healthy"}><strong>{blockedServices.length}</strong><span>services need configuration</span></div>
             {usageLoaded ? <>
@@ -129,7 +129,7 @@ export function UsageScreen({ request, keys, credentials, services, overview, te
       </div>
 
       {contentLoading || contentError || retainedContent ? <div ref={contentFeedbackRef} className="retainedContentFeedback" aria-live="polite">
-        <section className="analyticsPanel retainedContentPanel"><header className="analyticsPanelHeader"><div><span>Request content</span><h2>Retained request</h2>{retainedContent ? <p>{retainedContent.requestId}</p> : null}</div><button type="button" className="buttonSecondary" onClick={closeContent}>Close</button></header>
+        <section className="analyticsPanel retainedContentPanel"><header className="analyticsPanelHeader"><div><h2>Retained request</h2>{retainedContent ? <p>{retainedContent.requestId}</p> : null}</div><button type="button" className="buttonSecondary" onClick={closeContent}>Close</button></header>
         {contentLoading ? <InlineNote>Loading retained request…</InlineNote> : null}
         {contentError ? <InlineError message={contentError} /> : null}
         {retainedContent ? <><dl className="facts"><dt>identity</dt><dd>{retainedContent.principalId ?? "credential"}</dd><dt>service</dt><dd>{retainedContent.provider}</dd><dt>expires</dt><dd>{formatTimestamp(retainedContent.expiresAtMs, true)}</dd></dl><pre>{JSON.stringify(retainedContent.body, null, 2)}</pre></> : null}
