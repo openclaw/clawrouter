@@ -205,6 +205,22 @@ export class UsageLedgerObject implements DurableObject {
         return json({ kind: "unavailable", reason: "source" });
       }
     }
+    if (request.method === "POST" && (url.pathname === "/personal-report" || url.pathname === "/personal-events")) {
+      const body = await request.json<{ query: UsageReportQuery; limit: number; before?: UsageEventPosition; includeEqualId?: boolean }>();
+      return json(url.pathname === "/personal-report" ? queryUsageReport(this.sql, body.query) : queryUsageEvents(this.sql, body.query, body.limit, body.before, body.includeEqualId));
+    }
+    // Private object binding only. No public Worker route dispatches this operation.
+    // Empty options are deliberately a read-only dry run; historical apply is explicit.
+    if (request.method === "POST" && url.pathname === "/reporting-migration") {
+      const options = await request.json<UsageReportMigrationOptions>();
+      return json(migrateUsageReport(this.sql, fn => this.state.storage.transactionSync(fn), options));
+    }
+    if (request.method === "GET" && url.pathname === "/grant-usage") {
+      const days = Number(url.searchParams.get("days"));
+      const policyId = url.searchParams.get("policy_id");
+      if (!policyId || !Number.isInteger(days) || days < 1 || days > 31) return errorResponse("invalid_usage_range", "policy_id and days from 1 to 31 are required", 400);
+      return this.grantUsage(policyId, days);
+    }
     if (request.method === "POST" && url.pathname === "/credential-activity") {
       const { policyId, principal, credentialIds, now } = await request.json<{ policyId: string; principal: string; credentialIds: string[]; now: number }>();
       const owner = normalizeEmail(principal);
@@ -226,22 +242,6 @@ export class UsageLedgerObject implements DurableObject {
           AND r.principal_nontext = 0 AND r.day_start_ms >= ? AND r.day_start_ms < ?
         GROUP BY k.value`, policyId, now - usageRetentionMs, owners, JSON.stringify(credentialIds), owners, policyId, from, from + 7 * usageDayMs));
       return json({ from, activity });
-    }
-    if (request.method === "POST" && (url.pathname === "/personal-report" || url.pathname === "/personal-events")) {
-      const body = await request.json<{ query: UsageReportQuery; limit: number; before?: UsageEventPosition; includeEqualId?: boolean }>();
-      return json(url.pathname === "/personal-report" ? queryUsageReport(this.sql, body.query) : queryUsageEvents(this.sql, body.query, body.limit, body.before, body.includeEqualId));
-    }
-    // Private object binding only. No public Worker route dispatches this operation.
-    // Empty options are deliberately a read-only dry run; historical apply is explicit.
-    if (request.method === "POST" && url.pathname === "/reporting-migration") {
-      const options = await request.json<UsageReportMigrationOptions>();
-      return json(migrateUsageReport(this.sql, fn => this.state.storage.transactionSync(fn), options));
-    }
-    if (request.method === "GET" && url.pathname === "/grant-usage") {
-      const days = Number(url.searchParams.get("days"));
-      const policyId = url.searchParams.get("policy_id");
-      if (!policyId || !Number.isInteger(days) || days < 1 || days > 31) return errorResponse("invalid_usage_range", "policy_id and days from 1 to 31 are required", 400);
-      return this.grantUsage(policyId, days);
     }
     if (request.method === "GET" && url.pathname === "/snapshot") {
       const kind = url.searchParams.get("events"), id = url.searchParams.get("event_owner");
