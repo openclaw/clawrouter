@@ -1,20 +1,20 @@
+import { useConsole } from "../console-controller-context";
 import { grantRuntimeFresh } from "../../../shared/grant-quota";
 import { GrantRefreshHealth } from "../grant-health";
 import { GrantExpiry } from "../grant-expiry";
 import { Status } from "../components";
 import { canProbeGrant, currentSubscriptions, modelHeadroom, planLabel, policyGrants, quotaFree, resetLabel, subscriptionFamilies } from "../subscriptions-data";
-import type { useSubscriptions } from "../hooks/use-subscriptions";
-import type { AccessPolicy, ProviderRow, UpstreamGrant } from "../ui-types";
+import type { UpstreamGrant } from "../ui-types";
 
 const number = (value: number) => value.toLocaleString();
 const money = (micros: number) => new Intl.NumberFormat(undefined, { style: "currency", currency: "USD", maximumFractionDigits: 2 }).format(micros / 1e6);
 const familyLabel = (family: string) => family.charAt(0).toUpperCase() + family.slice(1);
 const freeLabel = (free: number) => `${free > 0 && free < 1 ? "<1" : Math.round(free)}% free`;
 
-export function SubscriptionsScreen({ data, policies, grants, providers, refreshQuota, busy, actionError }: {
-  data: ReturnType<typeof useSubscriptions>; policies: AccessPolicy[]; grants: UpstreamGrant[]; providers: ProviderRow[];
-  refreshQuota: (grant: UpstreamGrant) => Promise<void>; busy: boolean; actionError: string;
-}) {
+export function SubscriptionsScreen() {
+  const { subscriptions: data, access, catalog: { providers } } = useConsole();
+  const policies = access.policies.items;
+  const { items: grants, refreshQuota, busy, error: actionError } = access.upstream;
   const policy = data.visiblePolicies.find(policy => policy.policyId === data.policyId);
   const pool = policyGrants(policy, grants).filter(grant => data.showRetired || !grant.revokedAt);
   const subscriptions = currentSubscriptions(pool);

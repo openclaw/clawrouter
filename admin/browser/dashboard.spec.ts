@@ -34,6 +34,106 @@ test("dashboard is WCAG AA clean and visually stable", async ({ page }) => {
   await expectA11yClean(page);
 });
 
+test("admin key choices reuse scoped session policies and recover from a partial projection", async ({ page }) => {
+  const { responses, session } = dashboardFixture();
+  const { policies } = responses["/v1/session/usage"] as { policies: AdminUsageRow[] };
+  responses["/v1/session"] = { ...session, entitlements: { ...session.entitlements, policies: [policies[0]] } };
+  let quotaReads = 0;
+  await page.route("**/v1/**", async route => {
+    const path = new URL(route.request().url()).pathname;
+    if (path === "/v1/session/usage") quotaReads++;
+    await route.fulfill({ json: responses[path] });
+  });
+  await page.goto("/");
+  await expect(page.locator(".connectionMeta strong")).toHaveText("Connected");
+  const choices = page.locator(".keyCreate select").first().locator("option");
+  await expect(choices).toHaveText(["shared_models"]);
+  expect(quotaReads).toBe(0);
+
+  // An explicit empty grant set is authoritative, not a missing projection.
+  responses["/v1/session"] = { ...session, entitlements: { ...session.entitlements, policies: [] } };
+  await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+  await expect(page.locator(".keyCreate select").first()).toBeDisabled();
+  expect(quotaReads).toBe(0);
+
+  responses["/v1/session"] = session;
+  await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+  await expect(choices).toHaveText(["shared_models", "shared_tools"]);
+  expect(quotaReads).toBe(1);
+});
+
+test("admin personal key refresh keeps independent policy and key verdicts", async ({ page }) => {
+  const { responses, session } = dashboardFixture();
+  const key = { credentialId: "personal_fixture", name: "Personal laptop", policyId: "shared_models", enabled: true, active: true, principalId: session.email };
+  responses["/v1/session/credentials"] = { credentials: [key] };
+  let failedPath = "";
+  const credentials = Promise.withResolvers<void>();
+  const late = Promise.withResolvers<void>();
+  const writes: string[] = [];
+  await page.route("**/v1/**", async route => {
+    const path = new URL(route.request().url()).pathname;
+    if (route.request().method() !== "GET") writes.push(path);
+    if (failedPath === "/v1/admin/bootstrap" && ["/v1/session/credentials", "/v1/session/usage"].includes(path)) await late.promise;
+    if (path === failedPath) {
+      if (path === "/v1/session/credentials") await credentials.promise;
+      return route.fulfill({ status: 503, json: { error: { message: "offline" } } });
+    }
+    await route.fulfill({ json: responses[path] });
+  });
+  await page.goto("/");
+  const card = page.locator(".myKeysPanel");
+  await expect(page.locator(".connectionMeta strong")).toHaveText("Connected");
+  await card.locator(".keyCreate summary").press("Enter");
+  await card.locator(".myKeysList summary").press("Enter");
+  const create = card.getByRole("button", { name: "Create key" });
+  const renew = card.getByRole("button", { name: "Renew" });
+  await expect(create).toBeEnabled();
+  await expect(renew).toBeEnabled();
+
+  failedPath = "/v1/session/credentials";
+  responses["/v1/session"] = { ...session, entitlements: { ...session.entitlements, policies: [] } };
+  await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+  try {
+    await expect(card.getByRole("combobox", { name: "policy", exact: true })).toBeDisabled();
+    await expect(create).toBeDisabled();
+    await expect(renew).toBeDisabled();
+  } finally { credentials.resolve(); }
+  await expect(page.locator(".statusBar")).toContainText("personal credentials unavailable");
+  await expect(card).toContainText("Last known: 1/1 enabled");
+  await expect(card).toContainText("Policy no longer held");
+  await expect(create).toBeDisabled();
+  await expect(renew).toBeDisabled();
+  await expect(card.getByRole("button", { name: "Rename" })).toBeDisabled();
+
+  failedPath = "/v1/session/usage";
+  responses["/v1/session"] = session;
+  responses["/v1/session/credentials"] = { credentials: [{ ...key, name: "New laptop" }] };
+  const retry = card.getByRole("button", { name: "Retry key access" });
+  await retry.click();
+  await expect(card).toContainText("New laptop");
+  await expect(card).toContainText("Your policies couldn’t be refreshed");
+  await expect(renew).toBeDisabled();
+  failedPath = "";
+  await retry.click();
+  await expect(renew).toBeEnabled();
+  await expect(create).toBeEnabled();
+  await expect(card).not.toContainText("fixture_cli");
+
+  failedPath = "/v1/admin/bootstrap";
+  await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+  try {
+    await expect(page.locator(".statusBar")).toContainText("offline");
+    await expect(create).toBeDisabled();
+    await expect(renew).toBeDisabled();
+    await expect(card.getByRole("button", { name: "Rename" })).toBeDisabled();
+  } finally { late.resolve(); }
+  failedPath = "";
+  await retry.click();
+  await expect(create).toBeEnabled();
+  await expect(renew).toBeEnabled();
+  expect(writes).toEqual([]);
+});
+
 test("real demo shows the bundled provider inventory and remains WCAG AA clean", async ({ page }) => {
   await openDemo(page);
   const count = snapshot.providers.length;

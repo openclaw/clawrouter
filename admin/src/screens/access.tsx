@@ -1,3 +1,4 @@
+import { useConsole } from "../console-controller-context";
 import { GrantRefreshHealth } from "../grant-health";
 import { isBindingDisableOnly } from "../hooks/access/use-principal-admin";
 import { parseFusionAdviserDraft } from "../fusion-adviser-input";
@@ -5,27 +6,22 @@ import { fusionStrategy } from "../../../shared/fusion-strategy";
 import { normalizeRequestCosts } from "../../../shared/request-pricing";
 import { GrantExpiry } from "../grant-expiry";
 import { credentialExpiryLabel, KeyTierControls } from "../member-key-controls";
-import React, { type FormEvent, useLayoutEffect, useId, useRef, useState } from "react";
+import React, { useLayoutEffect, useId, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { CircleSlash2, KeyRound, LogIn, Plus, RefreshCw, Search, ServerCog, ShieldCheck, Users } from "lucide-react";
-import { bindingKey, errorMessage, kindLabel, type CatalogModel } from "../domain";
+import { bindingKey, errorMessage, kindLabel } from "../domain";
 import { EntityTable, EntityName, InlineError, InlineNote, InspectorHeader, Status } from "../components";
-import { CredentialNotice, type CredentialFeedback } from "../credential-notice";
+import { CredentialNotice } from "../credential-notice";
 import { rolePresets } from "../ui-config";
 import { optionalRequestPriceMicros, parsePolicyBudget, requestPricesMicros, type PolicyBudgetPeriod } from "../request-price-input";
 import { credentialOutcome, groupedProviders } from "../ui-helpers";
 import { formatMicros, presentCost } from "../cost-presentation";
 import type {
-  AccessPolicy,
   AccessTab,
   AssignmentRule,
-  AssignmentRuleForm,
   BindingForm,
-  CredentialForm,
-  FusionConfig,
   FusionReadiness,
   OutcomeTone,
-  PolicyBinding,
   PolicyForm,
   ProviderRow,
   ProxyCredential,
@@ -33,90 +29,20 @@ import type {
   UpstreamGrantForm,
 } from "../ui-types";
 
-export function PoliciesScreen({ tab, setTab, keys, selected, credentials, selectedCredential, bindings, selectedBinding, bindingMissing, upstreamGrants, selectedUpstreamGrant, upstreamBusy, upstreamReady, upstreamError, assignmentRules, selectedAssignmentRule, fusionConfig, fusionReadiness, fusionPolicyId, onSelectFusionPolicy, setFusionConfig, fusionModels, providers, form, setForm, credentialForm, setCredentialForm, bindingForm, setBindingForm, upstreamGrantForm, setUpstreamGrantForm, assignmentRuleForm, setAssignmentRuleForm, credentialFeedback, error, policyError, policyDirty, policyMissing, policyReady, policyBusy, onDiscardPolicy, fusionError, onSave, onSetCredentialExpiry, onIssueCredential, onRevokeCredential, onRotateCredential, onNewCredential, onSaveBinding, onSaveUpstreamGrant, onRevokeUpstreamGrant, onRefreshUpstreamGrant, onRefreshUpstreamGrantQuota, onAuthorizeUpstreamGrant, onSaveAssignmentRule, onReconcileAssignments, onSaveFusion, onCheckFusion, onNew, onEdit, onEditCredential, onEditBinding, onNewBinding, onEditUpstreamGrant, onNewUpstreamGrant, onEditAssignmentRule, onNewAssignmentRule, onRevoke, onPreset, onToggleProvider, onSetProviderGroup, busy }: {
-  tab: AccessTab;
-  setTab: (tab: AccessTab) => void;
-  keys: AccessPolicy[];
-  selected?: AccessPolicy;
-  credentials: ProxyCredential[];
-  selectedCredential?: ProxyCredential;
-  bindings: PolicyBinding[];
-  selectedBinding?: PolicyBinding;
-  bindingMissing: boolean;
-  upstreamGrants: UpstreamGrant[];
-  selectedUpstreamGrant?: UpstreamGrant;
-  upstreamBusy: boolean;
-  upstreamReady: boolean;
-  upstreamError: string;
-  assignmentRules: AssignmentRule[];
-  selectedAssignmentRule?: AssignmentRule;
-  fusionConfig: FusionConfig;
-  fusionReadiness: FusionReadiness | null;
-  fusionPolicyId: string;
-  onSelectFusionPolicy: (policyId: string) => void;
-  setFusionConfig: React.Dispatch<React.SetStateAction<FusionConfig>>;
-  fusionModels: CatalogModel[];
-  providers: ProviderRow[];
-  form: PolicyForm;
-  setForm: (patch: Partial<PolicyForm>) => void;
-  credentialForm: CredentialForm;
-  setCredentialForm: (form: CredentialForm) => void;
-  bindingForm: BindingForm;
-  setBindingForm: (form: BindingForm) => void;
-  upstreamGrantForm: UpstreamGrantForm;
-  setUpstreamGrantForm: (form: UpstreamGrantForm) => void;
-  assignmentRuleForm: AssignmentRuleForm;
-  setAssignmentRuleForm: (form: AssignmentRuleForm) => void;
-  credentialFeedback: CredentialFeedback;
-  error: string;
-  policyError: string;
-  policyDirty: boolean;
-  policyMissing: boolean;
-  policyReady: boolean;
-  policyBusy: boolean;
-  onDiscardPolicy: () => void;
-  fusionError: string;
-  onSave: (event: FormEvent) => void;
-  onSetCredentialExpiry: (credential: ProxyCredential, expiresAt: string) => Promise<void>;
-  onIssueCredential: (event: FormEvent) => void;
-  onRevokeCredential: (credential: ProxyCredential) => void;
-  onRotateCredential: (credential: ProxyCredential) => void;
-  onNewCredential: () => void;
-  onSaveBinding: (event: FormEvent) => void;
-  onSaveUpstreamGrant: (event: FormEvent) => void;
-  onRevokeUpstreamGrant: (grant: UpstreamGrant) => void;
-  onRefreshUpstreamGrant: (grant: UpstreamGrant) => void;
-  onRefreshUpstreamGrantQuota: (grant: UpstreamGrant) => void;
-  onAuthorizeUpstreamGrant: () => void;
-  onSaveAssignmentRule: (event: FormEvent) => void;
-  onReconcileAssignments: () => void;
-  onSaveFusion: (event: FormEvent) => void;
-  onCheckFusion: () => void;
-  onNew: () => void;
-  onEdit: (policy: AccessPolicy) => void;
-  onEditCredential: (credential: ProxyCredential) => void;
-  onEditBinding: (binding: PolicyBinding) => void;
-  onNewBinding: () => void;
-  onEditUpstreamGrant: (grant: UpstreamGrant) => void;
-  onNewUpstreamGrant: () => void;
-  onEditAssignmentRule: (rule: AssignmentRule) => void;
-  onNewAssignmentRule: () => void;
-  onRevoke: (policyId: string) => void;
-  onPreset: (role: keyof typeof rolePresets) => void;
-  onToggleProvider: (id: string) => void;
-  onSetProviderGroup: (ids: string[], checked: boolean) => void;
-  busy: boolean;
-}) {
+export function PoliciesScreen() {
+  const { session, access } = useConsole();
+  const tab = session.accessTab;
+  const { policies, credentials, bindings, upstream, assignments, fusion } = access;
   const resourceTabsRef = useRef<HTMLDivElement>(null);
   const resourceId = useId();
   const [focusedTab, setFocusedTab] = useState<AccessTab | null>(null);
-  const resources: { id: AccessTab; label: string; count: number | string }[] = [
-    { id: "policies", label: "Policies", count: keys.length },
-    { id: "credentials", label: "Credentials", count: credentials.length },
-    { id: "bindings", label: "Bindings", count: bindings.filter((binding) => binding.enabled).length },
-    { id: "upstream", label: "Upstream", count: upstreamGrants.filter((grant) => grant.enabled).length },
-    { id: "assignments", label: "Assignments", count: assignmentRules.filter((rule) => rule.enabled).length },
-    { id: "fusion", label: "Fusion", count: fusionConfig.enabled ? "on" : "off" },
+  const resources: { id: AccessTab; label: string; count: number | string; Panel: React.ComponentType }[] = [
+    { id: "policies", label: "Policies", count: policies.items.length, Panel: PolicyPanel },
+    { id: "credentials", label: "Credentials", count: credentials.items.length, Panel: CredentialPanel },
+    { id: "bindings", label: "Bindings", count: bindings.items.filter(binding => binding.enabled).length, Panel: BindingPanel },
+    { id: "upstream", label: "Upstream", count: upstream.items.filter(grant => grant.enabled).length, Panel: UpstreamGrantPanel },
+    { id: "assignments", label: "Assignments", count: assignments.items.filter(rule => rule.enabled).length, Panel: AssignmentRulePanel },
+    { id: "fusion", label: "Fusion", count: fusion.config.enabled ? "on" : "off", Panel: FusionPanel },
   ];
   const previousTab = useRef<HTMLElement | null>(null);
   useLayoutEffect(() => {
@@ -154,17 +80,10 @@ export function PoliciesScreen({ tab, setTab, keys, selected, credentials, selec
         // resetting on Tab would revisit a selected tab later in DOM order.
         if (!event.currentTarget.contains(event.relatedTarget)) setFocusedTab(null);
       }}>
-        {resources.map(({ id, label, count }) => <button key={id} id={`${resourceId}-tab-${id}`} type="button" role="tab" aria-controls={`${resourceId}-panel-${id}`} aria-selected={tab === id} tabIndex={(focusedTab ?? tab) === id ? 0 : -1} className={tab === id ? "active" : ""} onFocus={(event) => { setFocusedTab(id); revealResourceTab(resourceTabsRef.current, event.currentTarget); }} onClick={() => setTab(id)}>{label} <span>{count}</span></button>)}
+        {resources.map(({ id, label, count }) => <button key={id} id={`${resourceId}-tab-${id}`} type="button" role="tab" aria-controls={`${resourceId}-panel-${id}`} aria-selected={tab === id} tabIndex={(focusedTab ?? tab) === id ? 0 : -1} className={tab === id ? "active" : ""} onFocus={(event) => { setFocusedTab(id); revealResourceTab(resourceTabsRef.current, event.currentTarget); }} onClick={() => session.navigateTo("policies", { resource: id })}>{label} <span>{count}</span></button>)}
       </div>
-      {resources.map(({ id }) => <div key={id} id={`${resourceId}-panel-${id}`} className="accessPanel" role="tabpanel" aria-labelledby={`${resourceId}-tab-${id}`} tabIndex={0} hidden={tab !== id}>
-        {tab === id ? <>
-          {id === "policies" ? <PolicyPanel keys={keys} selected={selected} providers={providers} form={form} setForm={setForm} error={policyError} dirty={policyDirty} missing={policyMissing} ready={policyReady} onDiscard={onDiscardPolicy} onSave={onSave} onNew={onNew} onEdit={onEdit} onRevoke={onRevoke} onPreset={onPreset} onToggleProvider={onToggleProvider} onSetProviderGroup={onSetProviderGroup} busy={policyBusy} /> : null}
-          {id === "credentials" ? <CredentialPanel policies={keys} credentials={credentials} selected={selectedCredential} form={credentialForm} setForm={setCredentialForm} feedback={credentialFeedback} onSetExpiry={onSetCredentialExpiry} onIssue={onIssueCredential} onEdit={onEditCredential} onRevoke={onRevokeCredential} onRotate={onRotateCredential} onNew={onNewCredential} busy={busy || credentialFeedback.busy} /> : null}
-          {id === "bindings" ? <BindingPanel policies={keys} bindings={bindings} selected={selectedBinding} missing={bindingMissing} form={bindingForm} setForm={setBindingForm} error={error} onSave={onSaveBinding} onEdit={onEditBinding} onNew={onNewBinding} busy={busy} /> : null}
-          {id === "upstream" ? <UpstreamGrantPanel policies={keys} providers={providers} grants={upstreamGrants} selected={selectedUpstreamGrant} form={upstreamGrantForm} setForm={setUpstreamGrantForm} error={upstreamError} onSave={onSaveUpstreamGrant} onEdit={onEditUpstreamGrant} onNew={onNewUpstreamGrant} onRefresh={onRefreshUpstreamGrant} onRefreshQuota={onRefreshUpstreamGrantQuota} onAuthorize={onAuthorizeUpstreamGrant} onRevoke={onRevokeUpstreamGrant} ready={upstreamReady} busy={upstreamBusy} authorizationBusy={busy} /> : null}
-          {id === "assignments" ? <AssignmentRulePanel policies={keys} rules={assignmentRules} selected={selectedAssignmentRule} form={assignmentRuleForm} setForm={setAssignmentRuleForm} error={error} onSave={onSaveAssignmentRule} onEdit={onEditAssignmentRule} onNew={onNewAssignmentRule} onReconcile={onReconcileAssignments} busy={busy} /> : null}
-          {id === "fusion" ? <FusionPanel config={fusionConfig} readiness={fusionReadiness} policies={keys} policyId={fusionPolicyId} onSelectPolicy={onSelectFusionPolicy} setConfig={setFusionConfig} models={fusionModels} error={fusionError} onSave={onSaveFusion} onCheck={onCheckFusion} busy={busy} /> : null}
-        </> : null}
+      {resources.map(({ id, Panel }) => <div key={id} id={`${resourceId}-panel-${id}`} className="accessPanel" role="tabpanel" aria-labelledby={`${resourceId}-tab-${id}`} tabIndex={0} hidden={tab !== id}>
+        {tab === id ? <Panel /> : null}
       </div>)}
     </div>
   );
@@ -179,19 +98,10 @@ function revealResourceTab(tabs: HTMLDivElement | null, active: HTMLElement | nu
   else if (bounds.right > right) tabs.scrollLeft += Math.ceil(bounds.right - right);
 }
 
-export function FusionPanel({ config, readiness, policies, policyId, onSelectPolicy, setConfig, models, error, onSave, onCheck, busy }: {
-  config: FusionConfig;
-  readiness: FusionReadiness | null;
-  policies: AccessPolicy[];
-  policyId: string;
-  onSelectPolicy: (policyId: string) => void;
-  setConfig: React.Dispatch<React.SetStateAction<FusionConfig>>;
-  models: CatalogModel[];
-  error: string;
-  onSave: (event: FormEvent) => void;
-  onCheck: () => void;
-  busy: boolean;
-}) {
+function FusionPanel() {
+  const { session: { busy }, access, catalog: { models } } = useConsole();
+  const policies = access.policies.items;
+  const { config, readiness, policyId, setPolicyId: onSelectPolicy, setConfig, error, save: onSave, check: onCheck } = access.fusion;
   const choices = models.filter((model) => model.id !== config.modelId);
   const strategy = fusionStrategy(config);
   const { models: panelModels, error: adviserError } = parseFusionAdviserDraft(config.adviserModels);
@@ -272,25 +182,13 @@ function FusionReadinessPanel({ readiness }: { readiness: FusionReadiness | null
   );
 }
 
-export function UpstreamGrantPanel({ policies, providers, grants, selected, form, setForm, error, onSave, onEdit, onNew, onRefresh, onRefreshQuota, onAuthorize, onRevoke, ready, busy, authorizationBusy }: {
-  policies: AccessPolicy[];
-  providers: ProviderRow[];
-  grants: UpstreamGrant[];
-  selected?: UpstreamGrant;
-  form: UpstreamGrantForm;
-  setForm: (form: UpstreamGrantForm) => void;
-  error: string;
-  onSave: (event: FormEvent) => void;
-  onEdit: (grant: UpstreamGrant) => void;
-  onNew: () => void;
-  onRefresh: (grant: UpstreamGrant) => void;
-  onRefreshQuota: (grant: UpstreamGrant) => void;
-  onAuthorize: () => void;
-  onRevoke: (grant: UpstreamGrant) => void;
-  ready: boolean;
-  busy: boolean;
-  authorizationBusy: boolean;
-}) {
+function UpstreamGrantPanel() {
+  const { session: { busy: authorizationBusy }, access, catalog: { providers } } = useConsole();
+  const policies = access.policies.items;
+  const {
+    items: grants, selected, form, setForm, error, ready, busy, save: onSave, edit: onEdit,
+    startNew: onNew, refresh: onRefresh, refreshQuota: onRefreshQuota, authorize: onAuthorize, revoke: onRevoke,
+  } = access.upstream;
   const mutationDisabled = !ready || busy;
   const selectedProvider = providers.find((provider) => provider.id === form.provider);
   const authorizationKind = selectedProvider?.auth?.authorization?.grantKind;
@@ -360,19 +258,12 @@ function quotaWindowLabel(window: UpstreamGrant["quotaWindows"][number]): string
   return `${window.id}${window.window ? ` (${window.window})` : ""} ${remaining}/${limit}${window.unit ? ` ${window.unit}` : ""}${window.resetAt ? ` resets ${quotaTimestamp(window.resetAt)}` : ""}`;
 }
 
-export function AssignmentRulePanel({ policies, rules, selected, form, setForm, error, onSave, onEdit, onNew, onReconcile, busy }: {
-  policies: AccessPolicy[];
-  rules: AssignmentRule[];
-  selected?: AssignmentRule;
-  form: AssignmentRuleForm;
-  setForm: (form: AssignmentRuleForm) => void;
-  error: string;
-  onSave: (event: FormEvent) => void;
-  onEdit: (rule: AssignmentRule) => void;
-  onNew: () => void;
-  onReconcile: () => void;
-  busy: boolean;
-}) {
+function AssignmentRulePanel() {
+  const { session: { busy }, access } = useConsole();
+  const { policies: { items: policies }, error } = access;
+  const {
+    items: rules, selected, form, setForm, save: onSave, edit: onEdit, startNew: onNew, reconcile: onReconcile,
+  } = access.assignments;
   const ruleIdInput = useRef<HTMLInputElement>(null);
   function openNewRule() {
     // The same input is read-only until the new draft is rendered.
@@ -408,21 +299,15 @@ export function AssignmentRulePanel({ policies, rules, selected, form, setForm, 
   );
 }
 
-export function CredentialPanel({ policies, credentials, selected, form, setForm, feedback, onSetExpiry, onIssue, onEdit, onRevoke, onRotate, onNew, busy }: {
-  policies: AccessPolicy[];
-  credentials: ProxyCredential[];
-  selected?: ProxyCredential;
-  form: CredentialForm;
-  setForm: (form: CredentialForm) => void;
-  feedback: CredentialFeedback;
-  onSetExpiry: (credential: ProxyCredential, expiresAt: string) => Promise<void>;
-  onIssue: (event: FormEvent) => void;
-  onEdit: (credential: ProxyCredential) => void;
-  onRevoke: (credential: ProxyCredential) => void;
-  onRotate: (credential: ProxyCredential) => void;
-  onNew: () => void;
-  busy: boolean;
-}) {
+function CredentialPanel() {
+  const { session, access, credentialOwner } = useConsole();
+  const policies = access.policies.items;
+  const feedback = credentialOwner.forSurface("admin");
+  const busy = session.busy || feedback.busy;
+  const {
+    items: credentials, selected, form, setForm, setExpiry: onSetExpiry,
+    issue: onIssue, edit: onEdit, revoke: onRevoke, rotate: onRotate, startNew: onNew,
+  } = access.credentials;
   const outcomes = new Map(credentials.map((credential) => [credential.credentialId, credentialOutcome(credential, policies)]));
   const selectedOutcome = selected ? outcomes.get(selected.credentialId) : undefined;
   const policyAvailable = policies.some((policy) => policy.policyId === form.policyId && policy.enabled);
@@ -457,19 +342,10 @@ export function CredentialPanel({ policies, credentials, selected, form, setForm
   );
 }
 
-export function BindingPanel({ policies, bindings, selected, missing, form, setForm, error, onSave, onEdit, onNew, busy }: {
-  policies: AccessPolicy[];
-  bindings: PolicyBinding[];
-  selected?: PolicyBinding;
-  missing: boolean;
-  form: BindingForm;
-  setForm: (form: BindingForm) => void;
-  error: string;
-  onSave: (event: FormEvent) => void;
-  onEdit: (binding: PolicyBinding) => void;
-  onNew: () => void;
-  busy: boolean;
-}) {
+function BindingPanel() {
+  const { session: { busy }, access } = useConsole();
+  const { policies: { items: policies }, error } = access;
+  const { items: bindings, selected, missing, form, setForm, save: onSave, edit: onEdit, startNew: onNew } = access.bindings;
   const policiesById = new Map(policies.map((policy) => [policy.policyId, policy]));
   const target = policiesById.get(form.policyId);
   const editing = Boolean(selected) || missing;
@@ -507,26 +383,13 @@ export function BindingPanel({ policies, bindings, selected, missing, form, setF
   );
 }
 
-export function PolicyPanel({ keys, selected, providers, form, setForm, error, dirty, missing, ready, onDiscard, onSave, onNew, onEdit, onRevoke, onPreset, onToggleProvider, onSetProviderGroup, busy }: {
-  keys: AccessPolicy[];
-  selected?: AccessPolicy;
-  providers: ProviderRow[];
-  form: PolicyForm;
-  setForm: (patch: Partial<PolicyForm>) => void;
-  error: string;
-  dirty: boolean;
-  missing: boolean;
-  ready: boolean;
-  onDiscard: () => void;
-  onSave: (event: FormEvent) => void;
-  onNew: () => void;
-  onEdit: (key: AccessPolicy) => void;
-  onRevoke: (policyId: string) => void;
-  onPreset: (role: keyof typeof rolePresets) => void;
-  onToggleProvider: (id: string) => void;
-  onSetProviderGroup: (ids: string[], checked: boolean) => void;
-  busy: boolean;
-}) {
+function PolicyPanel() {
+  const { access, catalog: { providers } } = useConsole();
+  const {
+    items: keys, selected, form, setForm, error, dirty, missing, ready, busy,
+    discard: onDiscard, save: onSave, startNew: onNew, edit: onEdit, revoke: onRevoke,
+    applyPreset: onPreset, toggleProvider: onToggleProvider, setProviderGroup: onSetProviderGroup,
+  } = access.policies;
   const policyFormId = useId();
   const firstEditable = useRef<HTMLInputElement>(null);
   const returnAfterDiscard = useRef(false);

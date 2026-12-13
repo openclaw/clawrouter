@@ -1,4 +1,5 @@
-import { type FormEvent, useEffect, useRef, useState } from "react";
+import { useConsole } from "../console-controller-context";
+import { useEffect, useRef, useState } from "react";
 import { ArrowUp, Bot, Bug, Plus, ServerCog, SlidersHorizontal } from "lucide-react";
 import {
   errorMessage,
@@ -6,34 +7,20 @@ import {
 } from "../domain";
 import { InlineError, InlineNote, PanelTitle } from "../components";
 import { playgroundCurl } from "../ui-helpers";
-import type { PlaygroundForm, PlaygroundTurn, ProviderAccess, ProviderReadiness, RouteCatalog } from "../ui-types";
+import type { PlaygroundForm, RouteCatalog } from "../ui-types";
 import type { PlaygroundDraftError } from "../hooks/use-playground";
 import { OfferPicker } from "../offer-picker";
 import type { CatalogTarget, targetRequest } from "../catalog-offers";
 
-export function PlaygroundScreen({ form, setForm, targets, selection, onSelect, blocker, advisory, catalogNotice, assess, selectedServiceRoute, accessByProvider, readinessByProvider, requestMode, setRequestMode, turns, selectedTurnId, setSelectedTurnId, error, onRun, onNewConversation, busy }: {
-  form: PlaygroundForm;
-  setForm: (form: PlaygroundForm) => void;
-  targets: CatalogTarget[];
-  selection: CatalogTarget | null;
-  onSelect: (target: CatalogTarget | null) => void;
-  blocker: string | null;
-  advisory: string;
-  catalogNotice: string;
-  assess: () => ReturnType<typeof targetRequest> | null;
-  selectedServiceRoute?: RouteCatalog["manifestProxy"][number];
-  accessByProvider: Map<string, ProviderAccess>;
-  readinessByProvider: Record<string, ProviderReadiness>;
-  requestMode: "json" | "curl";
-  setRequestMode: (mode: "json" | "curl") => void;
-  turns: PlaygroundTurn[];
-  selectedTurnId: string;
-  setSelectedTurnId: (id: string) => void;
-  error: PlaygroundDraftError | null;
-  onRun: (event: FormEvent) => void;
-  onNewConversation: () => void;
-  busy: boolean;
-}) {
+export function PlaygroundScreen() {
+  const { playground, session, catalog } = useConsole();
+  const { targets, catalogNotice, accessByProvider, providerReadiness: readinessByProvider } = catalog;
+  const {
+    form, setForm, selection, selectTarget: onSelect, blocker, advisory, assess, selectedServiceRoute,
+    requestMode, setRequestMode, turns, selectedTurnId, setSelectedTurnId, error,
+    run: onRun, resetConversation: onNewConversation,
+  } = playground;
+  const busy = session.busy || playground.running;
   const focusControls = useRef(false);
   function openControls() {
     focusControls.current = true;
