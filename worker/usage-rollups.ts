@@ -21,10 +21,15 @@ function keyValues(prefix = "") {
   return [c("policy_id"), `CAST(${c("occurred_at_ms")} / 86400000 AS INTEGER) * 86400000`, c("provider"), `json_quote(${principal})`, `json_quote(${credential})`,
     `CASE WHEN ${pending} THEN CASE WHEN json_type(${c("event_json")}, '$.principal_id') NOT IN ('text', 'null') THEN 1 ELSE 0 END ELSE ${c("principal_nontext")} END`];
 }
-function counterValues(prefix = "") {
+function counterValues(prefix: string, pending: string | null = attributionPending(prefix)) {
   const c = (name: string) => prefix + name;
+  const basis = pending ? `(CASE WHEN ${pending} THEN json_extract(${c("event_json")}, '$.cost_basis') ELSE ${c("cost_basis")} END)` : c("cost_basis");
   return ["1", `CASE WHEN ${c("status")} = 'success' THEN 1 ELSE 0 END`, `CASE WHEN ${c("status")} != 'success' THEN 1 ELSE 0 END`, `COALESCE(${c("total_tokens")}, 0)`, `COALESCE(${c("actual_cost_micros")}, 0)`,
-    `CASE WHEN (CASE WHEN ${attributionPending(prefix)} THEN json_extract(${c("event_json")}, '$.cost_basis') ELSE ${c("cost_basis")} END) = 'unpriced_usage' THEN 1 ELSE 0 END`, `COALESCE(${c("input_tokens")}, 0)`, `COALESCE(${c("output_tokens")}, 0)`];
+    `CASE WHEN ${basis} = 'unpriced_usage' THEN 1 ELSE 0 END`, `COALESCE(${c("input_tokens")}, 0)`, `COALESCE(${c("output_tokens")}, 0)`];
+}
+// Before rollup completion, sum the same contributions using the known attribution watermark.
+export function usageSummaryColumns(pending: string | null) {
+  return counterValues("", pending).map((value, i) => `SUM(${value}) AS ${counters[i]}`).join(", ");
 }
 const addConflict = ` ON CONFLICT (${keys.join(", ")}) DO UPDATE SET ` + counters.map(name => `${name} = ${name} + excluded.${name}`).join(", ");
 const counted = (row: string) => `EXISTS (SELECT 1 FROM usage_rollup_migration WHERE id = 1 AND (complete = 1 OR ${row}.rowid <= last_rowid OR ${row}.rowid > upper_rowid))`;

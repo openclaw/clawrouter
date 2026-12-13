@@ -208,8 +208,6 @@ export function normalizeAssignmentEvidence(value: AssignmentEvidence | undefine
   return { source: "github", verified: true, githubOrgs: normalizeGroups(value.githubOrgs ?? []), githubTeams: normalizeGroups(value.githubTeams ?? []) };
 }
 
-export function assignmentGroup(ruleId: string) { return `assignment.${ruleId}`; }
-
 function assignmentMatch(rule: AssignmentRuleEntry, email: string, evidence?: AssignmentEvidence): "match" | "no_match" | "unknown" {
   if (!rule.enabled) return "no_match";
   if (rule.kind === "exact_email") return email === rule.subject ? "match" : "no_match";

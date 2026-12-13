@@ -254,7 +254,8 @@ test('a sparse unfolded tail keeps the cells shortcut: the speculative raw probe
 });
 
 test('raw edges that alone exceed the limits are capacity even while a fold target is pending',{timeout:60000},async t=>{
- const c=clock(t),f=await completeFixture(t,1),s=[...f.shards.values()][0];
+ // Fix the offset within a slot: at a UTC quarter hour, now - 1s is in the previous, foldable slot.
+ const c=clock(t,Date.UTC(2026,11,11,12,7)),f=await completeFixture(t,1),s=[...f.shards.values()][0];
  await f.ingest(0,event(f,'a',c.now-hour/2));retained(s);await fold(c,s);
  // 1,025 rows of 64 KiB in the range's trailing partial slot, which always stays raw.
  bulk(s,1025,c.now-1000,65536);await s.ledger.alarm();

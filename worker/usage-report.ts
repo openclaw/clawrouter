@@ -1,15 +1,18 @@
 import { emptyUsageMetrics, usageMetricKeys } from "../shared/usage-report.ts";
 import type { PersonalUsageEvents, PersonalUsageReport, PersonalUsageEvent, UsageCostSummary, UsageGroupBy, UsageMetrics, UsageReportGroup } from "../shared/usage-report.ts";
 import { usageStub } from "./usage-ledger-client.ts";
-import type { Env } from "./types.ts";
-import { normalizeEmail } from "./utils.ts";
+import type { AccessSession, Env } from "./types.ts";
+import { normalizeEmail, sha256Hex } from "./utils.ts";
 import { HttpError } from "./http-error.ts";
-import { parseUsageReportRange } from "./usage-report-range.ts";
+import { parseUsageReportRange, reportRetentionMs } from "./usage-report-range.ts";
 import type { UsageAggregateRow, UsageEventPosition, UsageReportQuery, UsageReportShard, UsageReportMigrationOptions, UsageReportMigrationEffect, UsageReportHistory } from "./usage-report-protocol.ts";
+import type { CompleteUsageQuery, CompleteUsageReport, CompleteUsageEvents, CompleteUsageEvent, CompleteUsageOutcome, UsageAdditives, CompleteUsageGroup, UsageGroupIdentity, UsageCoverage } from '../shared/usage-report.ts';
+import { completeUsageLimits as limits, reportCellSlotMs, completeUsageBuckets, validateCompleteUsageQuery, usageJsonBytes,
+  UsageVisibilityError, stableUsageJson as stable, exact as nonnegative, checkAggregate, fitsShard, usageCostClasses as classes, usageCostLanes as lanes,
+  type UsageVisibilityCut, type UsageBinding as PrivateBinding, type UsageCapture as PrivateCapture, type UsageAddress as Policy,
+  type UsageShardInput, type UsageShardResult, type UsageCandidateSize, type UsageGroupPage, type CompleteAggregateRow } from './usage-report-protocol.ts';
 
 const filterNames = ["model", "provider", "key", "status", "costClass", "lane"] as const;
-const classes = new Set(["calculated", "fixed", "estimated", "upper_bound", "partial", "unknown", "no_charge"]);
-const lanes = new Set(["api", "subscription", "unattributed"]);
 function invalid(message: string): never { throw new HttpError(400, "invalid_usage_query", message); }
 export function parseUsageReportQuery(params: URLSearchParams, now = Date.now()) {
   for (const key of params.keys()) if (!["from", "to", "days", "timezone", "groupBy", "cursor", "limit", ...filterNames].includes(key)) invalid("unsupported usage parameter: " + key);
@@ -23,7 +26,6 @@ export function parseUsageReportQuery(params: URLSearchParams, now = Date.now())
   if (!Number.isInteger(limit) || limit < 1 || limit > 100) invalid("limit must be 1..100");
   return { range: parseUsageReportRange(params, now), groupBy: groupBy as UsageGroupBy, filters, limit };
 }
-interface Policy { tenantId: string; policyId: string }
 interface Cursor { v: 1; binding: string; position: UsageEventPosition & { shard: string }; now: number }
 function decodeCursor(value: string): Cursor {
   if (value.length > 16384) invalid("invalid usage cursor");
@@ -37,15 +39,14 @@ function encodeCursor(cursor: Cursor): string { return btoa(Array.from(new TextE
 async function cursorBinding(principal: string, policies: Policy[], query: ReturnType<typeof parseUsageReportQuery>): Promise<string> {
   const scope = policies.map(p => [p.tenantId, p.policyId]).sort((a, b) => compareUsageIds(JSON.stringify(a), JSON.stringify(b)));
   const data = JSON.stringify([principal, scope, query.range.from, query.range.to, query.range.timezone, query.groupBy, query.filters]);
-  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(data)));
-  return Array.from(digest, b => b.toString(16).padStart(2, "0")).join("");
+  return sha256Hex(data);
 }
 /** Max eight concurrent shard calls; any rejected/non-2xx shard rejects the whole read. */
 export async function mapUsageShards<T>(policies: Policy[], fetchShard: (policy: Policy) => Promise<T>): Promise<T[]> {
   const unique = [...new Map(policies.map(p => [JSON.stringify([p.tenantId, p.policyId]), p])).values()];
   const results = new Array<T>(unique.length);
   let index = 0;
-  await Promise.all(Array.from({ length: Math.min(8, unique.length) }, async () => { while (index < unique.length) { const i = index++; results[i] = await fetchShard(unique[i]); } }));
+  await Promise.all(Array.from({ length: Math.min(limits.fanout, unique.length) }, async () => { while (index < unique.length) { const i = index++; results[i] = await fetchShard(unique[i]); } }));
   return results;
 }
 function safeSum(a: number, b: number): number {
@@ -60,13 +61,23 @@ function addCost(target: UsageCostSummary[], row: Pick<UsageAggregateRow, "lane"
   cost.calls = safeSum(cost.calls, row.calls); cost.amountMicros = safeSum(cost.amountMicros, row.amountMicros);
 }
 // SQLite BINARY is UTF-8 ordering, not locale ordering (nor UTF-16 for astral characters).
-export function compareUsageIds(a: string, b: string): number {
+export function compareUsageIds(a: string | null, b: string | null): number {
+  if (a === b) return 0;
+  if (a === null) return -1;
+  if (b === null) return 1;
   const x = new TextEncoder().encode(a), y = new TextEncoder().encode(b);
   for (let i = 0; i < Math.min(x.length, y.length); i++) if (x[i] !== y[i]) return x[i] - y[i];
   return x.length - y.length;
 }
+function mergedHistory(shards: UsageReportHistory[]): Required<UsageReportHistory> {
+  return {
+    historyComplete: shards.every(s => s.historyComplete),
+    projectionComplete: shards.every(s => s.projectionComplete !== false),
+    historySource: shards.some(s => s.historySource === "retained_ledger") ? "retained_ledger" : "projection",
+  };
+}
 export function mergeUsageReports(shards: UsageReportShard[], query: ReturnType<typeof parseUsageReportQuery>, now = Date.now()): PersonalUsageReport {
-  const report: PersonalUsageReport = { range: query.range, groupBy: query.groupBy, metrics: emptyUsageMetrics(), costs: [], groups: [], buckets: query.range.buckets.map(b => ({ ...b, metrics: emptyUsageMetrics(), costs: [] })), groupsTruncated: shards.some(s => s.groupsTruncated), historyComplete: shards.every(s => s.historyComplete), projectionComplete: shards.every(s => s.projectionComplete !== false), historySource: shards.some(s => s.historySource === "retained_ledger") ? "retained_ledger" : "projection", generatedAt: now };
+  const report: PersonalUsageReport = { range: query.range, groupBy: query.groupBy, metrics: emptyUsageMetrics(), costs: [], groups: [], buckets: query.range.buckets.map(b => ({ ...b, metrics: emptyUsageMetrics(), costs: [] })), groupsTruncated: shards.some(s => s.groupsTruncated), ...mergedHistory(shards), generatedAt: now };
   const groups = new Map<string | null, UsageReportGroup>();
   for (const shard of shards) for (const row of shard.rows) {
     if (row.dimension === "total") { addMetrics(report.metrics, row); addCost(report.costs, row); }
@@ -79,14 +90,20 @@ export function mergeUsageReports(shards: UsageReportShard[], query: ReturnType<
     }
   }
   report.groupsTruncated ||= groups.size > 100;
-  report.groups = [...groups.values()].sort((a, b) => a.value === null ? b.value === null ? 0 : -1 : b.value === null ? 1 : compareUsageIds(a.value, b.value)).slice(0, 100);
+  report.groups = [...groups.values()].sort((a, b) => compareUsageIds(a.value, b.value)).slice(0, 100);
   return report;
+}
+// V1 binds the serialized address; complete cursors bind a sorted vector index.
+type LocatedEvent = { event: Pick<PersonalUsageEvent, "occurredAt" | "id">; shard: number | string };
+function eventOrder(a: LocatedEvent, b: LocatedEvent) {
+  return b.event.occurredAt - a.event.occurredAt || compareUsageIds(b.event.id, a.event.id) ||
+    (typeof a.shard === "number" && typeof b.shard === "number" ? b.shard - a.shard : compareUsageIds(String(b.shard), String(a.shard)));
 }
 interface EventShard extends UsageReportHistory { shard?: string; events: PersonalUsageEvent[] }
 export function mergeUsageEvents(shards: EventShard[], limit: number) {
-  const ordered = shards.flatMap(s => s.events.map(event => ({ event, shard: s.shard ?? "" }))).sort((a, b) => b.event.occurredAt - a.event.occurredAt || compareUsageIds(b.event.id, a.event.id) || compareUsageIds(b.shard, a.shard));
+  const ordered = shards.flatMap(s => s.events.map(event => ({ event, shard: s.shard ?? "" }))).sort(eventOrder);
   const selected = ordered.slice(0, limit), last = selected.at(-1);
-  return { events: selected.map(row => row.event), lastShard: last?.shard, hasMore: ordered.length > limit, historyComplete: shards.every(s => s.historyComplete), projectionComplete: shards.every(s => s.projectionComplete !== false), historySource: shards.some(s => s.historySource === "retained_ledger") ? "retained_ledger" as const : "projection" as const };
+  return { events: selected.map(row => row.event), lastShard: last?.shard, hasMore: ordered.length > limit, ...mergedHistory(shards) };
 }
 /** Principal and policy scope are arguments supplied exclusively by verified session authority. */
 export async function personalUsage(env: Env, policies: Policy[], principalId: string, params: URLSearchParams, events = false, now = Date.now()): Promise<PersonalUsageReport | PersonalUsageEvents> {
@@ -94,12 +111,12 @@ export async function personalUsage(env: Env, policies: Policy[], principalId: s
   if (!principal) throw new HttpError(401, "access_session_required", "a verified session principal is required");
   const cursor = params.has("cursor") ? decodeCursor(params.get("cursor")!) : null;
   if (cursor && !events) invalid("cursor is only supported for events");
-  if (cursor && (cursor.now > now || now - cursor.now > 30 * 86_400_000)) invalid("usage cursor has expired");
+  if (cursor && (cursor.now > now || now - cursor.now > reportRetentionMs)) invalid("usage cursor has expired");
   const query = parseUsageReportQuery(params, cursor?.now ?? now);
   const binding = await cursorBinding(principal, policies, query);
   if (cursor && cursor.binding !== binding) invalid("cursor does not match this owner and query");
   // Retention continues advancing during pagination. Keep query binding anchored, clip only SQL execution.
-  const sqlRange = { ...query.range, from: Math.min(query.range.to, Math.max(query.range.from, now - 30 * 86_400_000)) };
+  const sqlRange = { ...query.range, from: Math.min(query.range.to, Math.max(query.range.from, now - reportRetentionMs)) };
   const shards = await mapUsageShards(policies, async policy => {
     const shard = JSON.stringify([policy.tenantId, policy.policyId]);
     const request: UsageReportQuery = { ...query, range: sqlRange, principal, ...policy };
@@ -121,33 +138,19 @@ export async function migrateUsageReportShard(env: Env, policy: Policy, options:
   return response.json<{ dryRun: boolean; examined: number; projected: number; lastRowid: number; upperRowid: number; complete: boolean; previouslyComplete: boolean; effects: UsageReportMigrationEffect[] }>();
 }
 
-// Unit3 private service. No public route is switched here. Unit4 supplies the
-// existing verifier and verified-session binding accessor; synthetic callers in
-// tests prove mechanics, NOT authentication. Scope is resolved here, never input.
-import type { AccessSession } from './types.ts';
-import type { CompleteUsageQuery, CompleteUsageReport, CompleteUsageEvents, CompleteUsageEvent, CompleteUsageOutcome, UsageAdditives, CompleteUsageGroup, UsageGroupIdentity, UsageCoverage } from '../shared/usage-report.ts';
-import type { UsageVisibilityCut } from './usage-report-protocol.ts';
-import { UsageVisibilityError } from './usage-report-protocol.ts';
-import { completeUsageLimits as limits, reportCellSlotMs, completeUsageBuckets, validateCompleteUsageQuery, usageJsonBytes, type UsageShardInput, type UsageShardResult, type UsageCandidateSize, type UsageGroupPage, type CompleteAggregateRow } from './usage-report-protocol.ts';
-import { sha256Hex } from './utils.ts';
 interface VerifiedUsageCaller { session: AccessSession; actor: string; sessionBinding: string; audience: 'admin' | 'personal' }
 type UsageVerifier = () => Promise<VerifiedUsageCaller | null>;
 interface CompleteRead {
   kind: 'report' | 'events' | 'validate' | 'release'; query: CompleteUsageQuery;
   intent?: 'summary' | 'browse' | 'export'; requestedFrom?: number; cut?: string; cursor?: string; pageSize?: number;
 }
-interface PrivateBinding { actor: string; session: string; authority: string }
-interface PrivateVector extends Policy { cut: UsageVisibilityCut }
-interface PrivateCapture { requestedFrom?: number; vector: PrivateVector[]; effectiveFrom: number; capturedBetween: { from: number; to: number } }
 interface InventoryEvidence { revision: string; captureAudit: UsageCoverage['captureAudit']; addresses?: Policy[] }
 interface ResolvedUsage { binding: PrivateBinding; addresses: Policy[]; inventory: InventoryEvidence; personal: boolean; owner?: string }
 type Failure = Exclude<CompleteUsageOutcome<never>,{kind:'complete'}>;
 class CompleteFailure extends Error { readonly outcome: Failure; constructor(outcome: Failure) { super(outcome.kind); this.outcome=outcome; } }
 function failComplete(kind: 'restart' | 'unavailable', reason: string): never { throw new CompleteFailure({kind,reason} as Failure); }
-function nonnegative(value: unknown): asserts value is number { if (!Number.isSafeInteger(value) || Number(value) < 0) failComplete('unavailable','capacity'); }
-function stable(value: unknown): string { return JSON.stringify(value,(_k,v)=>v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])) : v); }
 function identityCompare(a: UsageGroupIdentity, b: UsageGroupIdentity): number {
-  for (const key of ['owner','value'] as const) { const x=a[key],y=b[key]; if(x===y)continue; if(x===null)return -1;if(y===null)return 1;return compareUsageIds(x,y); } return 0;
+  return compareUsageIds(a.owner, b.owner) || compareUsageIds(a.value, b.value);
 }
 function emptyAdditives(): UsageAdditives { return {metrics:emptyUsageMetrics(),recordedChargeMicros:0,chargeReportedCalls:0,costs:[]}; }
 function addAdditives(target: UsageAdditives, source: UsageAdditives): void {
@@ -157,7 +160,7 @@ function addAdditives(target: UsageAdditives, source: UsageAdditives): void {
 }
 function rowAdditives(row: CompleteAggregateRow): UsageAdditives {
   if(!lanes.has(row.lane)||!classes.has(row.costClass))failComplete('unavailable','source');
-  for(const key of [...usageMetricKeys,'recordedChargeMicros','chargeReportedCalls','amountMicros'] as const)nonnegative(row[key]);
+  checkAggregate(row);
   return {metrics:Object.fromEntries(usageMetricKeys.map(k=>[k,row[k]])) as unknown as UsageMetrics,
     recordedChargeMicros:row.recordedChargeMicros,chargeReportedCalls:row.chargeReportedCalls,
     costs:[{lane:row.lane,costClass:row.costClass,calls:row.calls,amountMicros:row.amountMicros}]};
@@ -229,8 +232,7 @@ async function shardCall<T>(env:Env,op:CompleteOperation,p:Policy,input:Omit<Usa
   if(r?.kind==='restart'||r?.kind==='unavailable')failComplete(r.kind,r.reason);
   if(r?.kind!=='complete')failComplete('unavailable','source');return r.value as T;
 }
-const fitsShard=(size:UsageCandidateSize)=>size.rows<=limits.candidateRows&&size.bytes<=limits.inputBytes&&(size.cellRows??0)<=limits.cellRows;
-function checkSize(sizes:UsageCandidateSize[]):void{
+function checkSize(sizes:UsageCandidateSize[]){
   let rows=0,bytes=0;for(const size of sizes){nonnegative(size.rows);nonnegative(size.bytes);nonnegative(size.cellRows??0);if(!fitsShard(size))failComplete('unavailable','capacity');rows=safeSum(rows,size.rows);bytes=safeSum(bytes,size.bytes);}
   if(rows>limits.totalRows||bytes>limits.inputBytes){
     // A fold can remove the tail, never the partial slots. A paused, fully folded or
@@ -240,12 +242,13 @@ function checkSize(sizes:UsageCandidateSize[]):void{
       fixedRows=safeSum(fixedRows,fixed.rows);fixedBytes=safeSum(fixedBytes,fixed.bytes);}
     failComplete('unavailable',fixedRows<=limits.totalRows&&fixedBytes<=limits.inputBytes?'migration':'capacity');
   }
+  return {rows, bytes};
 }
 const negotiate={rows:0,bytes:0,plan:'report' as const};
 /** Negotiated allowances get headroom from the unused shared budget for rows that arrive (or one
  * fold batch that lands) between measurement and execution; legacy sizes are passed through. */
 function allowances(sizes:UsageCandidateSize[]):UsageCandidateSize[]{
-  checkSize(sizes);let rows=0,bytes=0;for(const size of sizes){rows+=size.rows;bytes+=size.bytes;}
+  const {rows, bytes} = checkSize(sizes);
   const share=(spare:number)=>Math.floor(spare/Math.max(1,sizes.length));
   return sizes.map(({probe:_,afterFold:_fixed,...size})=>{if(size.plan!=='cells'&&size.plan!=='raw'&&size.plan!=='events'){if(size.plan!==undefined)failComplete('unavailable','source');return size;}
     return {...size,rows:size.rows+Math.min(limits.lateRows,share(limits.totalRows-rows),limits.candidateRows-size.rows),
@@ -299,7 +302,6 @@ async function completeGroups(env:Env,op:CompleteOperation,capture:PrivateCaptur
   const offset=query.rankOffset??0,selected=all.slice(offset,offset+100);
   return {...total,query,buckets,groups:selected,remainder:remainderOf(total,selected),rank:{exact:true,distinctGroups:all.length,offset,hasMore:offset+selected.length<all.length}};
 }
-function eventOrder(a:{event:CompleteUsageEvent;shard:number},b:{event:CompleteUsageEvent;shard:number}){return b.event.occurredAt-a.event.occurredAt||compareUsageIds(b.event.id,a.event.id)||b.shard-a.shard;}
 /** Sole complete engine. Verified callback owns authentication, this service owns
  * current scope, capture, totals/ranks/events, capability use and final validation. */
 export async function readCompleteUsage(env:Env,verify:UsageVerifier,input:CompleteRead,signal?:AbortSignal):Promise<CompleteUsageOutcome<CompleteUsageReport|CompleteUsageEvents|{valid:true}|{released:true}>>{
@@ -364,7 +366,7 @@ export async function readCompleteUsage(env:Env,verify:UsageVerifier,input:Compl
       const pages=await op.map(capture.vector,async(p,i)=>{op.work(permitted[i]);const page=await shardCall<{events:CompleteUsageEvent[];hasMore:boolean;work:UsageCandidateSize}>(env,op,p,{action:'events',query,cut:p.cut,...pageArgs(i),allowance:permitted[i]});
         if(page.work?.plan!==sizes[i].plan)failComplete('unavailable','source');return page;});
       const ordered=pages.flatMap((p,shard)=>{if(!Array.isArray(p.events)||p.events.length>limit||typeof p.hasMore!=='boolean')failComplete('unavailable','source');return p.events.map(event=>({event,shard}));}).sort(eventOrder);
-      for(let i=0;i<ordered.length;i++){const row=ordered[i];nonnegative(row.event.occurredAt);if(typeof row.event.id!=='string'||row.event.occurredAt<query.from||row.event.occurredAt>=query.to||i&&eventOrder(ordered[i-1],row)>=0||before&&eventOrder({event:{occurredAt:before.at,id:before.id} as CompleteUsageEvent,shard:before.shard},row)>=0)failComplete('unavailable','source');}
+      for(let i=0;i<ordered.length;i++){const row=ordered[i];nonnegative(row.event.occurredAt);if(typeof row.event.id!=='string'||row.event.occurredAt<query.from||row.event.occurredAt>=query.to||i&&eventOrder(ordered[i-1],row)>=0||before&&eventOrder({event:{occurredAt:before.at,id:before.id},shard:before.shard},row)>=0)failComplete('unavailable','source');}
       const selected=ordered.slice(0,limit),last=selected.at(-1),more=ordered.length>limit||pages.some(p=>p.hasMore);
       if(more&&!last)failComplete('unavailable','source');
       const next=more?await registry<{cursor:string}>('cursor',{binding,cut:input.cut,query,pageSize:limit,position:{at:last!.event.occurredAt,id:last!.event.id,shard:last!.shard}}):null;

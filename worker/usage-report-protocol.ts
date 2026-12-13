@@ -1,3 +1,4 @@
+import { usageMetricKeys } from "../shared/usage-report.ts";
 import type { UsageCostClass, UsageCostLane, UsageGroupBy, UsageMetrics, UsageReportRange, CompleteUsageQuery, CompleteUsageEvent, UsageGroupIdentity } from "../shared/usage-report.ts";
 import { reportRetentionMs, usageDateTools, nextUsageDate } from "./usage-report-range.ts";
 
@@ -7,6 +8,14 @@ export class UsageVisibilityError extends Error {
   kind: 'restart' | 'unavailable';
   reason: 'mutation' | 'source' | 'expired' | 'capacity' | 'migration';
   constructor(kind: UsageVisibilityError['kind'], reason: UsageVisibilityError['reason']) { super('usage visibility ' + reason); this.kind = kind; this.reason = reason; }
+}
+export interface UsageBinding { actor: string; session: string; authority: string }
+export interface UsageAddress { tenantId: string; policyId: string }
+export interface UsageCapture {
+  requestedFrom?: number;
+  vector: Array<UsageAddress & { cut: UsageVisibilityCut }>;
+  effectiveFrom: number;
+  capturedBetween: { from: number; to: number };
 }
 export interface UsageReportQuery { principal: string | undefined; tenantId: string; policyId: string; range: UsageReportRange; groupBy: UsageGroupBy; filters: Partial<Record<"model" | "provider" | "key" | "status" | "costClass" | "lane", string | null>> }
 export interface UsageReportMigrationEffect { lane: UsageCostLane; costClass: UsageCostClass; calls: number; proposedReportingMicros: number | null; recordedChargeMicros: number }
@@ -49,7 +58,20 @@ export function exact(value: unknown): asserts value is number { if (!Number.isS
 export function boundedText(value: unknown, max = 512): asserts value is string {
   if (typeof value !== 'string' || new TextEncoder().encode(value).length > max) invalidSource();
 }
-export function validateCompleteUsageQuery(input: unknown): asserts input is CompleteUsageQuery {
+// Canonical order is part of cursor idempotence and authority fingerprints.
+export function stableUsageJson(value: unknown): string {
+  return JSON.stringify(value, (_key, item) => item && typeof item === "object" && !Array.isArray(item)
+    ? Object.fromEntries(Object.keys(item).sort().map(key => [key, item[key]])) : item);
+}
+export const usageCostClasses = new Set(["calculated", "fixed", "estimated", "upper_bound", "partial", "unknown", "no_charge"]);
+export const usageCostLanes = new Set(["api", "subscription", "unattributed"]);
+export function checkAggregate(row: UsageAggregateRow) {
+  for (const key of [...usageMetricKeys, "amountMicros", "recordedChargeMicros", "chargeReportedCalls"] as const) exact(row[key]);
+}
+export function fitsShard(size: UsageCandidateSize) {
+  return size.rows <= completeUsageLimits.candidateRows && size.bytes <= completeUsageLimits.inputBytes && (size.cellRows ?? 0) <= completeUsageLimits.cellRows;
+}
+export function validateUsageQueryShape(input: unknown): asserts input is CompleteUsageQuery {
   if (!input || typeof input !== 'object' || Array.isArray(input)) invalidSource();
   const q = input as CompleteUsageQuery;
   if (Object.keys(q).some(k => !['from','to','timezone','grain','groupBy','rankBy','rankOffset','filters'].includes(k))) invalidSource();
@@ -58,7 +80,7 @@ export function validateCompleteUsageQuery(input: unknown): asserts input is Com
     || q.grain === 'minute' && q.to - q.from > 86400000 || !['model','provider','key','user'].includes(q.groupBy)
     || !['calls','tokens','recordedAmount'].includes(q.rankBy)) invalidSource();
   if (q.rankOffset !== undefined) { exact(q.rankOffset); if (q.rankOffset > completeUsageLimits.groups) capacity(); }
-  boundedText(q.timezone,100); usageDateTools(q.timezone);
+  boundedText(q.timezone,100);
   if (!q.filters || typeof q.filters !== 'object' || Array.isArray(q.filters)) invalidSource();
   for (const key of Object.keys(q.filters)) {
     if (!['user','key','model','provider','status','lane','costClass'].includes(key)) invalidSource();
@@ -69,8 +91,11 @@ export function validateCompleteUsageQuery(input: unknown): asserts input is Com
     if (!k || typeof k !== 'object' || Array.isArray(k) || Object.keys(k).some(x => !['kind','id'].includes(x))) invalidSource();
     if (k.kind === 'credential') boundedText(k.id); else if (k.kind !== 'session' || Object.hasOwn(k,'id')) invalidSource();
   }
-  if (q.filters.lane && !['api','subscription','unattributed'].includes(q.filters.lane)
-    || q.filters.costClass && !['calculated','fixed','estimated','upper_bound','partial','unknown','no_charge'].includes(q.filters.costClass)) invalidSource();
+}
+export function validateCompleteUsageQuery(q: unknown): asserts q is CompleteUsageQuery {
+  validateUsageQueryShape(q);
+  usageDateTools(q.timezone);
+  if (q.filters.lane && !usageCostLanes.has(q.filters.lane) || q.filters.costClass && !usageCostClasses.has(q.filters.costClass)) invalidSource();
 }
 export function completeUsageBuckets(q: CompleteUsageQuery): UsageReportRange['buckets'] {
   const buckets: UsageReportRange['buckets'] = [], tools = usageDateTools(q.timezone);
