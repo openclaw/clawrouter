@@ -28,9 +28,9 @@ behind Access), reads each policy and writes it back unchanged except for
 
 Soft mode forwards ordinary HTTP inference immediately after authentication and
 selection (both normally served from the isolate hot cache, see
-[hot-path performance](hot-path-performance.md#zero-hop-warm-path-2026-10-23)). Revocation, expiry, model allowlists and service-tier controls
-remain authoritative. It starts all configured policy daily/weekly/monthly and
-provider monthly `/status` reads concurrently with upstream fetch, without
+[request flow](architecture.md#data-plane)). Revocation, expiry, model allowlists
+and service-tier controls remain authoritative. It starts all configured policy
+daily/weekly/monthly and provider monthly `/status` reads concurrently with upstream fetch, without
 reserve or dispatch RPCs. A zero limit, or a scope this isolate observed as exhausted
 within the last 10 seconds, is denied before dispatch with its existing 402 code,
 policy hint and reset time. Otherwise a window found at spent >= limit while the
