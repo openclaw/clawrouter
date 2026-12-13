@@ -1,31 +1,22 @@
-import { type FormEvent, useState } from "react";
+import { useConsole } from "../console-controller-context";
+import { useState } from "react";
 import { Plus, Search, ShieldCheck, Users } from "lucide-react";
 import { bindingKey, effectiveAccess, kindLabel } from "../domain";
 import { EntityTable, EntityName, InlineError, InlineNote, InspectorHeader, MiniListItem, Status } from "../components";
 import { effectiveProviderCount } from "../ui-helpers";
 import { CapsView } from "./caps";
-import type { AccessForm, AccessPolicy, AccessUser, PolicyBinding, ServiceItem } from "../ui-types";
+import type { AccessPolicy, AccessUser } from "../ui-types";
 
 function directoryEmail(email: string) {
   const at = email.lastIndexOf("@");
   return at < 0 ? email : <>{email.slice(0, at)}<wbr />{email.slice(at)}</>;
 }
 
-export function UsersScreen({ users, selected, policies, bindings, services, form, setForm, error, onOpenPolicy, onSelect, onNew, onSave, busy }: {
-  users: AccessUser[];
-  selected?: AccessUser;
-  policies: AccessPolicy[];
-  bindings: PolicyBinding[];
-  services: ServiceItem[];
-  form: AccessForm;
-  setForm: (form: AccessForm) => void;
-  error: string;
-  onOpenPolicy: (policy: AccessPolicy) => void;
-  onSelect: (user: AccessUser) => void;
-  onNew: () => void;
-  onSave: (event: FormEvent) => void;
-  busy: boolean;
-}) {
+export function UsersScreen({ onOpenPolicy }: { onOpenPolicy: (policy: AccessPolicy) => void }) {
+  const { session: { busy }, access, catalog: { inventory: services } } = useConsole();
+  const policies = access.policies.items;
+  const bindings = access.bindings.items;
+  const { items: users, selected, form, setForm, error, setSelectedEmail, startNew: onNew, save: onSave } = access.users;
   const [userQuery, setUserQuery] = useState("");
   const [caps, setCaps] = useState(false);
   const accessForUser = (user: AccessUser | undefined) => effectiveAccess(user, policies, bindings, services);
@@ -46,7 +37,7 @@ export function UsersScreen({ users, selected, policies, bindings, services, for
         </div>
         <EntityTable columns={["identity", "role", "policies", "services", "retention", "status"]} columnTemplate="minmax(200px, 1.5fr) 72px 72px 72px 88px 100px" rows={visibleUsers.map((user) => {
           const access = accessForUser(user);
-          return { id: user.email, active: selected?.email === user.email, onClick: () => onSelect(user), cells: [<EntityName icon={Users} title={directoryEmail(user.email)} subtitle={user.tenantId ?? "default"} />, user.role, String(access.policies.length), String(access.services.length), <Status label={user.contentRetentionDisabled ? "exempt" : "policy"} tone={user.contentRetentionDisabled ? "neutral" : "active"} />, <Status label={user.enabled ? "enabled" : "disabled"} tone={user.enabled ? "active" : "revoked"} />] };
+          return { id: user.email, active: selected?.email === user.email, onClick: () => setSelectedEmail(user.email), cells: [<EntityName icon={Users} title={directoryEmail(user.email)} subtitle={user.tenantId ?? "default"} />, user.role, String(access.policies.length), String(access.services.length), <Status label={user.contentRetentionDisabled ? "exempt" : "policy"} tone={user.contentRetentionDisabled ? "neutral" : "active"} />, <Status label={user.enabled ? "enabled" : "disabled"} tone={user.enabled ? "active" : "revoked"} />] };
         })} />
         {userQuery.trim() && !visibleUsers.length ? <p role="status" className="emptyTable">No matching identities or groups.</p> : null}
       </section>

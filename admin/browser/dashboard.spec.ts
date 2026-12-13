@@ -34,6 +34,34 @@ test("dashboard is WCAG AA clean and visually stable", async ({ page }) => {
   await expectA11yClean(page);
 });
 
+test("admin key choices reuse scoped session policies and recover from a partial projection", async ({ page }) => {
+  const { responses, session } = dashboardFixture();
+  const { policies } = responses["/v1/session/usage"] as { policies: AdminUsageRow[] };
+  responses["/v1/session"] = { ...session, entitlements: { ...session.entitlements, policies: [policies[0]] } };
+  let quotaReads = 0;
+  await page.route("**/v1/**", async route => {
+    const path = new URL(route.request().url()).pathname;
+    if (path === "/v1/session/usage") quotaReads++;
+    await route.fulfill({ json: responses[path] });
+  });
+  await page.goto("/");
+  await expect(page.locator(".connectionMeta strong")).toHaveText("Connected");
+  const choices = page.locator(".keyCreate select").first().locator("option");
+  await expect(choices).toHaveText(["shared_models"]);
+  expect(quotaReads).toBe(0);
+
+  // An explicit empty grant set is authoritative, not a missing projection.
+  responses["/v1/session"] = { ...session, entitlements: { ...session.entitlements, policies: [] } };
+  await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+  await expect(page.locator(".keyCreate select").first()).toBeDisabled();
+  expect(quotaReads).toBe(0);
+
+  responses["/v1/session"] = session;
+  await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+  await expect(choices).toHaveText(["shared_models", "shared_tools"]);
+  expect(quotaReads).toBe(1);
+});
+
 test("real demo shows the bundled provider inventory and remains WCAG AA clean", async ({ page }) => {
   await openDemo(page);
   const count = snapshot.providers.length;

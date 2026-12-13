@@ -1,4 +1,3 @@
-import { playgroundServicePreset } from "./domain";
 import { demoData } from "./demo-data";
 import type {
   AccessForm,
@@ -61,8 +60,6 @@ export function initialAccessTab(): AccessTab {
   return resource === "credentials" || resource === "bindings" || resource === "upstream" || resource === "assignments" || resource === "fusion" ? resource : "policies";
 }
 export const demo = demoData();
-export const demoServiceRoute = demo.routes.manifestProxy.find((route) => route.provider === "tavily") ?? demo.routes.manifestProxy[0];
-export const demoServicePreset = playgroundServicePreset(demoServiceRoute);
 export const emptyRoutes: RouteCatalog = { openaiCompatible: [], manifestProxy: [] };
 export const emptySession: SessionResponse = { authenticated: false, auth: "access", role: "user", email: null, tenantId: "default" };
 export const emptyUsageSnapshot: UsageSnapshot = {

@@ -1,3 +1,6 @@
+import { GrantExpiryPools } from "../grant-expiry";
+import { PersonalUsageSummary } from "./my-usage";
+import { useConsole } from "../console-controller-context";
 import { OfferPicker } from "../offer-picker";
 import { resolveCatalogTarget, targetBlocker, type CatalogTarget } from "../catalog-offers";
 import { GrantPoolIncidents } from "../grant-health";
@@ -44,7 +47,6 @@ import { dollarInputFromMicros, parsePolicyBudget } from "../request-price-input
 import { ProviderUsageChart, TrafficAreaChart, UsageFreshness } from "../analytics-charts";
 import {
   catalogLaunchOffer, catalogPlaygroundTarget,
-  type CatalogModel,
   effectiveProviderCount,
   formatCount,
   formatDuration,
@@ -56,53 +58,24 @@ import { CredentialNotice, type CredentialFeedback } from "../credential-notice"
 import type {
   AccessPolicy,
   UpstreamGrant,
-  AdminOverview,
-  AdminTenantSummary,
-  AdminUsageRow,
   ProviderConnection,
-  ProviderReadiness,
   ProxyCredential,
-  RouteCatalog,
   ServiceItem,
-  SessionResponse,
-  UsageSnapshot,
 } from "../ui-types";
 
-export function DashboardScreen({ personalUsageSummary, grants, grantsReady, grantsError, onOpenGrant, session, services, catalogNotice, inventory, catalogAvailable, entitlementsAvailable, gatewayReadiness, policies, tenants, overview, usageRows, usage, usageLoaded, usageStale, usageError, usageUpdatedAt, myCredentials, myPolicyLimits, myPolicyIds, myKeyFeedback, myKeyScope, myKeysBusy, onMyKeyDraftChange, onIssueMyKey, onRevokeMyKey, onRenameMyKey, onOpenCatalog, onOpenUsage }: {
-  personalUsageSummary?: React.ReactNode;
-  grants: UpstreamGrant[];
-  grantsReady: boolean;
-  grantsError: string;
-  onOpenGrant: (grant: UpstreamGrant) => void;
-  session: SessionResponse;
-  services: ServiceItem[];
-  catalogNotice: string;
-  inventory: ServiceItem[];
-  catalogAvailable: boolean;
-  entitlementsAvailable: boolean;
-  gatewayReadiness: Readonly<Record<string, ProviderReadiness>>;
-  policies: AccessPolicy[];
-  tenants: AdminTenantSummary[];
-  overview: AdminOverview | null;
-  usageRows: AdminUsageRow[];
-  usage: UsageSnapshot;
-  usageLoaded: boolean;
-  usageStale: boolean;
-  usageError: string;
-  usageUpdatedAt: number | null;
-  myCredentials: ProxyCredential[];
-  myPolicyIds: string[];
-  myKeyFeedback: CredentialFeedback;
-  myKeyScope: number;
-  onMyKeyDraftChange: () => void;
-  myKeysBusy: boolean;
-  myPolicyLimits?: SessionPolicyLimits[];
-  onIssueMyKey: (policyId: string, credentialId?: string, options?: { days: number; serviceTiers: string[]; name?: string }) => Promise<void>;
-  onRevokeMyKey: (credentialId: string) => Promise<void>;
-  onRenameMyKey: (credentialId: string, name: string) => Promise<boolean>;
-  onOpenCatalog: () => void;
-  onOpenUsage: () => void;
-}) {
+export function DashboardScreen() {
+  const { session: shell, access, catalog, usage: ledger, personalUsage, selfServiceKeys, credentialOwner } = useConsole();
+  const { value: session, navigateTo } = shell;
+  const { services, catalogNotice, inventory, catalogAvailable, entitlementsAvailable, gatewayReadiness } = catalog;
+  const { adminOverview: overview, tenantSummaries: tenants, rows: usageRows, snapshot: usage, loaded: usageLoaded,
+    stale: usageStale, error: usageError, updatedAt: usageUpdatedAt } = ledger;
+  const policies = access.policies.items;
+  const { items: grants, ready, edit } = access.upstream;
+  function onOpenGrant(grant: UpstreamGrant) {
+    edit(grant);
+    navigateTo("policies", { resource: "upstream" });
+  }
+  const grantProps = { policies, grants, ready, error: shell.refreshError, onOpenGrant };
   const isAdmin = session.role === "admin";
   // Admin bootstrap can replace catalog readiness, but not this identity's eligible routes.
   // The authenticated grant report also includes unavailable services that
@@ -138,8 +111,10 @@ export function DashboardScreen({ personalUsageSummary, grants, grantsReady, gra
   const spend = presentAccountedSpend(usage.summary);
 
   return (
+    <>
+    {isAdmin ? <GrantExpiryPools {...grantProps} /> : null}
     <div className="dashboardCanvas">
-      {isAdmin ? <GrantPoolIncidents policies={policies} grants={grants} ready={grantsReady} error={grantsError} onOpenGrant={onOpenGrant} /> : null}
+      {isAdmin ? <GrantPoolIncidents {...grantProps} /> : null}
       {isAdmin ? <>
       <UsageFreshness loaded={usageLoaded} stale={usageStale} error={usageError} updatedAt={usageUpdatedAt} />
       <section className="dashboardStats" aria-label="access overview">
@@ -152,7 +127,7 @@ export function DashboardScreen({ personalUsageSummary, grants, grantsReady, gra
 
       <div className="dashboardAnalyticsGrid">
         <section className="dashboardPanel dashboardTrafficPanel">
-          <DashboardPanelHeader title="Request activity" meta="Last 30 days · UTC" action="Open usage" onAction={onOpenUsage} />
+          <DashboardPanelHeader title="Request activity" meta="Last 30 days · UTC" action="Open usage" onAction={() => navigateTo("usage")} />
           <div className="dashboardChartBody">{usageLoaded ? <TrafficAreaChart usage={usage} compact /> : <InlineNote>Request activity unavailable.</InlineNote>}</div>
         </section>
         <section className="dashboardPanel dashboardProviderPanel">
@@ -161,13 +136,16 @@ export function DashboardScreen({ personalUsageSummary, grants, grantsReady, gra
         </section>
       </div>
 
-      </> : personalUsageSummary}
+      </> : <PersonalUsageSummary data={personalUsage} keys={selfServiceKeys.items} onOpen={() => navigateTo("my-usage")} />}
 
       <div className="dashboardGrid">
-        <MyKeysCard policies={myPolicyLimits ?? session.entitlements?.policies} key={myKeyScope} credentials={myCredentials} policyIds={myPolicyIds} feedback={myKeyFeedback} onDraftChange={onMyKeyDraftChange} busy={myKeysBusy} onIssue={onIssueMyKey} onRevoke={onRevokeMyKey} onRename={onRenameMyKey} />
+        <MyKeysCard key={credentialOwner.scopeEpoch} policies={catalog.entitlements?.policies ?? session.entitlements?.policies}
+          credentials={selfServiceKeys.items} policyIds={selfServiceKeys.policyIds} feedback={credentialOwner.forSurface("personal")}
+          onDraftChange={credentialOwner.invalidatePresentation} busy={shell.busy || credentialOwner.busy}
+          onIssue={selfServiceKeys.issue} onRevoke={selfServiceKeys.revoke} onRename={selfServiceKeys.rename} />
         <section className="dashboardPanel servicePanel">
           {!catalogAvailable && <InlineNote>{catalogNotice}</InlineNote>}
-          <DashboardPanelHeader title={isAdmin ? "Service access" : "Granted services"} meta={accessMeta} action="View catalog" returnFocus={isAdmin ? undefined : "granted-catalog"} onAction={onOpenCatalog} />
+          <DashboardPanelHeader title={isAdmin ? "Service access" : "Granted services"} meta={accessMeta} action="View catalog" returnFocus={isAdmin ? undefined : "granted-catalog"} onAction={() => navigateTo("catalog")} />
           {isAdmin && inventory.length > 0 ? <dl className="dashboardAccessSummary">
             <div><dt>Catalog readiness</dt><dd>{catalogReadinessKnown ? <><strong>{executableCount} executable</strong> <small>{blockedCount} blocked</small></> : "Unknown"}</dd></div>
             <div><dt>Your policy access</dt><dd>{unknownAccess ? "Unknown" : <><strong>{usableCount} usable</strong> <small>of {grantedServices.length} granted{scopeNote}</small></>}</dd></div>
@@ -186,7 +164,7 @@ export function DashboardScreen({ personalUsageSummary, grants, grantsReady, gra
               {!isAdmin && !unknownAccess ? <p>{inventory.length ? "Ask an administrator to bind a service policy to your identity or group." : "Check with your administrator if you expected a service here."}</p> : null}
             </div> : null}
           </div>
-          {visibleServices.length > (isAdmin ? 10 : 8) ? <button className="dashboardTextAction" type="button" data-return-focus={isAdmin ? undefined : "more-granted-services"} onClick={onOpenCatalog}>Show {visibleServices.length - (isAdmin ? 10 : 8)} more services <ChevronRight aria-hidden="true" /></button> : null}
+          {visibleServices.length > (isAdmin ? 10 : 8) ? <button className="dashboardTextAction" type="button" data-return-focus={isAdmin ? undefined : "more-granted-services"} onClick={() => navigateTo("catalog")}>Show {visibleServices.length - (isAdmin ? 10 : 8)} more services <ChevronRight aria-hidden="true" /></button> : null}
         </section>
 
         <section className="dashboardPanel quotaPanel">
@@ -210,11 +188,12 @@ export function DashboardScreen({ personalUsageSummary, grants, grantsReady, gra
             })}
             {!rows.length ? <div className="dashboardEmpty"><Activity aria-hidden="true" /><strong>{usageLoaded ? "No quota pools assigned" : "Quota status unavailable"}</strong><p>{usageLoaded ? "Usage will appear when an access policy is bound to your account." : "Wait for usage to load, or retry the refresh."}</p></div> : null}
           </div>
-          {isAdmin ? <button className="dashboardTextAction" type="button" onClick={onOpenUsage}>Open full usage ledger <ChevronRight aria-hidden="true" /></button> : null}
+          {isAdmin ? <button className="dashboardTextAction" type="button" onClick={() => navigateTo("usage")}>Open full usage ledger <ChevronRight aria-hidden="true" /></button> : null}
         </section>
 
       </div>
     </div>
+    </>
   );
 }
 
@@ -329,42 +308,39 @@ export function DashboardStat({ label, value, note }: { label: string; value: st
   return <div><span>{label}</span><strong>{value}</strong><small>{note}</small></div>;
 }
 
-export function CatalogScreen({ services, allServices, targets, notice, inventoryMode, setInventoryMode, selected, explicitlySelected, models, serviceRoutes, policies, connections, pendingProviderIds, budgetAttempts, discardBudgetAttempt, query, setQuery, kind, setKind, kinds, canAdminister, onOpenPolicy, onSelect, onSetConnection, onSetProviderBudget, onPlay, onAdd }: {
-  services: ServiceItem[];
-  allServices: ServiceItem[];
-  selected?: ServiceItem;
-  explicitlySelected: boolean;
-  models: CatalogModel[];
-  serviceRoutes: RouteCatalog["manifestProxy"];
-  policies: AccessPolicy[];
-  connections: ProviderConnection[];
-  pendingProviderIds: ReadonlySet<string>;
-  budgetAttempts: ReadonlyMap<string, string>;
-  discardBudgetAttempt: (providerId: string) => void;
-  query: string;
-  setQuery: (value: string) => void;
-  kind: string;
-  setKind: (value: string) => void;
-  kinds: string[];
-  canAdminister: boolean;
+export function CatalogScreen({ onOpenPolicy, onPlay, onAdd }: {
   onOpenPolicy: (policy: AccessPolicy) => void;
-  onSelect: (service: ServiceItem) => void;
-  onSetConnection: (providerId: string, enabled: boolean) => void;
-  onSetProviderBudget: SaveProviderBudget;
-  targets: CatalogTarget[];
-  notice: string;
-  inventoryMode: boolean;
-  setInventoryMode: (mode: boolean) => void;
   onPlay: (offer: CatalogTarget) => void;
   onAdd: (service: ServiceItem) => void;
 }) {
+  const { session, catalog, access } = useConsole();
+  const canAdminister = session.value.role === "admin";
+  const policies = access.policies.items;
+  const { items: connections, pendingProviderIds, budgetAttempts, discardBudgetAttempt,
+    setEnabled: onSetConnection, setBudget: onSetProviderBudget } = access.connections;
+  const { services: personalServices, inventory, targets, catalogNotice: notice, inventoryMode, setInventoryMode,
+    models, serviceRoutes, query, setQuery, kind, setKind, selectedServiceId, setSelectedServiceId } = catalog;
   const [pick, setPick] = useState<{ provider: string; query: string; offer: CatalogTarget | null } | null>(null);
   const activePolicies = policies.filter((policy) => policy.enabled);
   const searchInput = React.useRef<HTMLInputElement>(null);
   const allKindsButton = React.useRef<HTMLButtonElement>(null);
   const resultsPane = React.useRef<HTMLElement>(null);
   const returnToResults = React.useRef<HTMLButtonElement>(null);
+  const personalProviders = new Set(personalServices.map(service => service.provider));
+  // Named public listings can be inspected without granting an operation or
+  // populating the personal catalog on an ordinary visit.
+  const needle = query.trim().toLowerCase();
+  const publicMatches = needle && !inventoryMode ? inventory
+    .filter(item => !personalProviders.has(item.provider)
+      && (item.provider.toLowerCase() === needle || item.name.toLowerCase() === needle))
+    .map(item => ({ ...item, publicListing: true })) : [];
+  const allServices = inventoryMode ? inventory : [...personalServices, ...publicMatches];
   const queryMatchedServices = allServices.filter((service) => matchesServiceQuery(service, query));
+  const kinds = ["all", ...Array.from(new Set(allServices.map(item => item.kind))).sort()];
+  const services = kind === "all" ? queryMatchedServices : queryMatchedServices.filter(item => item.kind === kind);
+  // Keep an explicit selection across filters; otherwise inspect the first visible result.
+  const selected = selectedServiceId ? allServices.find(item => item.id === selectedServiceId) : services[0];
+  const explicitlySelected = selected?.id === selectedServiceId;
   const selectedPolicies = selected ? activePolicies.filter((policy) => policyCoversProvider(policy, selected.provider)) : [];
   const connectionByProvider = new Map(connections.map((connection) => [connection.providerId, connection]));
   const kindCounts = new Map(kinds.map((item) => [item, item === "all" ? queryMatchedServices.length : queryMatchedServices.filter((service) => service.kind === item).length]));
@@ -396,7 +372,7 @@ export function CatalogScreen({ services, allServices, targets, notice, inventor
             active: selected?.id === service.id,
             onClick: () => {
               // Commit the explicit selection before focusing its stacked-layout return action.
-              flushSync(() => onSelect(service));
+              flushSync(() => setSelectedServiceId(service.id));
               const back = returnToResults.current;
               if (!back?.offsetWidth) return;
               back.focus({ preventScroll: true });
@@ -478,7 +454,7 @@ export function CatalogScreen({ services, allServices, targets, notice, inventor
               </dl>
             </details>
             {canAdminister && <div hidden={!inventoryMode}>
-              <ProviderBudgetEditor key={selected.provider} connection={connection ?? { providerId: selected.provider, enabled: connectionEnabled !== false }} pending={connectionPending} attempt={budgetAttempts.get(selected.provider)} onEdit={() => { onSelect(selected); discardBudgetAttempt(selected.provider); }} onSave={onSetProviderBudget} />
+              <ProviderBudgetEditor key={selected.provider} connection={connection ?? { providerId: selected.provider, enabled: connectionEnabled !== false }} pending={connectionPending} attempt={budgetAttempts.get(selected.provider)} onEdit={() => { setSelectedServiceId(selected.id); discardBudgetAttempt(selected.provider); }} onSave={onSetProviderBudget} />
             </div>}
             {selected.readiness?.reasons.length ? <InlineNote>{selected.readiness.reasons.join("; ")}</InlineNote> : null}
             <div className="sectionTitle">Policies</div>
