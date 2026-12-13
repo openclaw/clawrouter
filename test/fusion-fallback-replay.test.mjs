@@ -55,7 +55,7 @@ test('malformed matrices and unsafe cost arithmetic fail closed', () => {
 });
 
 test('published cohorts reproduce audited totals without pooling defective fixtures', async () => {
-  const study = JSON.parse(await readFile(new URL('../docs/fusion-livecodebench-study.json', import.meta.url)));
+  const study = JSON.parse(await readFile(new URL('../benchmarks/fusion/replay/livecodebench.json', import.meta.url)));
   const result = replayStudy(study);
   assert.equal(result.development.policies['weak-public-fallback'].costMicros, 59129);
   assert.equal(result.development.policies['weak-public-fallback'].passed, 12);

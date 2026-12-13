@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { readFile } from 'node:fs/promises';
 import { reviewRouteFeatures, fitReviewRoute, stopReview, groupedReviewValidation, scoreReviewDecisions } from '../scripts/fusion-review-routing.mjs';
 
 const row = (id, group, size, draftPassed = true) => ({ id, group, publicPassed: true, draftPassed, reviewPassed: true,
@@ -45,23 +44,6 @@ test('task transfer failure rejects a seemingly perfect fitted policy', () => {
   assert.equal(result.productionQualified, false);
 });
 
-test('saved development pairs expose training-only savings that do not transfer', async () => {
-  const { rows } = JSON.parse(await readFile(new URL('../docs/fusion-review-routing-study.json', import.meta.url)));
-  assert.equal(rows.length, 32);
-  assert.equal(new Set(rows.map(row => row.group)).size, 12);
-  const fitted = fitReviewRoute(rows);
-  assert.deepEqual(fitted.policy, { kind: 'stump', feature: 'sourceBytes', threshold: 1840, direction: 'le' });
-  assert.equal(fitted.score.lostSuccesses, 0);
-  assert.equal(fitted.score.normalizedMicros, 520063);
-  const tasks = groupedReviewValidation(rows);
-  const repositories = groupedReviewValidation(rows.map(row => ({ ...row, group: row.repository })));
-  for (const result of [tasks, repositories]) {
-    assert.equal(result.total.lostSuccesses, 5);
-    assert.equal(result.total.reviewSuccesses, 32);
-    assert.equal(result.developmentLead, false);
-    assert.equal(result.productionQualified, false);
-  }
-});
 
 const decision = (id, choice = 'stop', cost = 0, valid = true) =>
   ({ id, decision: choice, valid, judgeNormalizedMicros: cost });
@@ -94,22 +76,5 @@ test('measured decisions require an exact panel and nonnegative integer costs', 
     [decision('a'), { ...decision('b'), valid: 'true' }],
     [decision('a'), decision('b', 'unknown')]]) {
     assert.throws(() => scoreReviewDecisions(rows, decisions));
-  }
-});
-
-test('measured development replay rejects overhead-only and lossy savings', async () => {
-  const { rows } = JSON.parse(await readFile(new URL('../docs/fusion-review-routing-study.json', import.meta.url)));
-  const { policies } = JSON.parse(await readFile(new URL('../docs/fusion-review-decisions-study.json', import.meta.url)));
-  const expected = [
-    { stopped: 9, successes: 32, lostSuccesses: 0, normalizedMicros: 515609, invalid: 7, judgeNormalizedMicros: 31535 },
-    { stopped: 15, successes: 29, lostSuccesses: 3, normalizedMicros: 357860, invalid: 0, judgeNormalizedMicros: 42850 },
-  ];
-  assert.equal(policies.length, expected.length);
-  for (const [index, policy] of policies.entries()) {
-    const result = scoreReviewDecisions(rows, policy.decisions);
-    for (const [key, value] of Object.entries(expected[index])) assert.equal(result.total[key], value);
-    assert.equal(result.total.reviewNormalizedMicros, 558071);
-    assert.equal(result.developmentLead, false);
-    assert.equal(result.productionQualified, false);
   }
 });

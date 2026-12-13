@@ -52,7 +52,7 @@ not make the replay independently reproducible.
 A further development trial generated new model outputs on the same exposed
 Gitcrawl task. Every arm used the same optional deterministic correction,
 public validation, two-call ceiling and 8,192-token per-call output limit. The
-[observations](fusion-go-compiler-repair-study.json) retain all nine calls.
+[observations](https://github.com/openclaw/clawrouter/blob/f72d83f6cf026abdc86ed4b8e9a74f31b6ea37e6/docs/fusion-go-compiler-repair-study.json) retain all nine calls.
 
 | Policy | Successful repeats | Model calls | Model cost USD | Pooled workflow seconds |
 | --- | --- | ---: | ---: | ---: |

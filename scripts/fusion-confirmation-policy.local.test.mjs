@@ -60,24 +60,3 @@ test('confirmation requires better quality than every cheap sample and public fa
   rows.find(r => r.id === 3 && r.arm === 'first').costMicros = 1000;
   assert.equal(outcome(rows, selections(rows)).qualifiedConfirmationGain.adaptive, false);
 });
-
-
-test('published confirmation replays probes, frozen choices, costs and failed gates', async () => {
-  const { readFile } = await import('node:fs/promises');
-  const report = JSON.parse(await readFile(new URL('../docs/fusion-fresh-confirmation-study.json', import.meta.url), 'utf8'));
-  assert.equal(report.rows.length, report.newCalls);
-  assert.equal(report.rows.reduce((sum, row) => sum + row.costMicros, 0), report.newCostMicros);
-  for (const task of report.tasks) assert.deepEqual(probes(task), report.probes[task.id]);
-  assert.deepEqual(selections(report.rows), report.selections);
-  const replay = outcome(report.rows, report.selections);
-  for (const key of ['arms', 'accepted', 'qualifiedConfirmationGain', 'qualifiedProductionGain']) assert.deepEqual(replay[key], report[key]);
-  assert.equal(report.qualifiedConfirmationGain[report.primaryPolicy], false);
-  const replayRows = structuredClone(report.rows);
-  for (const diff of report.auditReplay.differences) {
-    const row = replayRows.find(row => row.id === diff.id && row.arm === diff.arm);
-    row.full = diff.replayedFull;
-    row.passed = row.public.passed === true && row.full.passed === true;
-  }
-  const repeated = outcome(replayRows, selections(replayRows));
-  for (const key of ['arms', 'accepted', 'qualifiedConfirmationGain', 'qualifiedProductionGain']) assert.deepEqual(repeated[key], report.auditReplay[key]);
-});

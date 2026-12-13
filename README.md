@@ -71,6 +71,8 @@ Revocation-critical policy and credential state lives in serialized Durable Obje
 
 Usage ledgers retain bounded request metadata, not prompts or completions. Policies can enable request-content retention in a separate R2 archive. The [architecture](docs/architecture.md), [content-retention contract](docs/content-retention.md), and [agent spend-control guide](docs/agent-spend-control.md) describe those boundaries.
 
+See the [documentation index](docs/README.md) for usage, operations and development guides.
+
 ## Deployment
 
 | Target | Guide |

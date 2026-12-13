@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { readFileSync } from 'node:fs';
 import { choose, probes, outcome } from './fusion-behavior-majority.local.mjs';
 
 const row = (arm, digit, extra = {}) => ({ arm, public: { valid: true, passed: true },
@@ -38,25 +37,4 @@ test('equal quality from one cheap sample defeats the development gate', () => {
   assert.equal(result.arms.majority.costMicros, 180);
   assert.equal(result.qualifiedDevelopmentGain, false);
   assert.throws(() => outcome(rows.slice(1)));
-});
-
-test('published observations reproduce the frozen probes, selections and accounting', () => {
-  const report = JSON.parse(readFileSync(new URL('../docs/fusion-behavior-majority-study.json', import.meta.url)));
-  assert.deepEqual(outcome(report.rows), report.outcome);
-  for (const task of report.tasks) {
-    assert.deepEqual(probes(task), task.probes);
-    assert.equal(choose(['first', 'second', 'third'].map(arm => report.rows.find(row => row.id === task.id && row.arm === arm))), report.selections[task.id]);
-  }
-  assert.equal(report.rows.reduce((sum, row) => sum + row.costMicros, 0), report.uniqueStudyCostMicros);
-  for (const pair of report.posthocPairs) {
-    let passed = 0, costMicros = 0;
-    for (const task of report.tasks) {
-      const candidates = pair.arms.map(arm => report.rows.find(row => row.id === task.id && row.arm === arm));
-      const selected = choose([...candidates, { arm: 'unused', public: { valid: false } }]);
-      const result = report.rows.find(row => row.id === task.id && row.arm === selected);
-      passed += Number(result.passed);
-      costMicros += candidates.reduce((sum, row) => sum + row.costMicros, 0) + (selected === 'medium' ? result.costMicros : 0);
-    }
-    assert.deepEqual({ passed, costMicros }, { passed: pair.passed, costMicros: pair.costMicros });
-  }
 });

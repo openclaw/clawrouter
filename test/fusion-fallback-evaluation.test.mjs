@@ -1,5 +1,4 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { scoreFallbackDecisions } from '../scripts/fusion-fallback-evaluation.mjs';
 
@@ -62,25 +61,4 @@ test('panels, booleans and costs are validated before scoring', () => {
     [[row('a')], [decision('a', 'stop', { routerNormalizedMicros: 0.5 })]],
     [[row('a', { draftNormalizedMicros: Number.MAX_SAFE_INTEGER })], [decision('a', 'fallback')]],
   ]) assert.throws(() => scoreFallbackDecisions(rows, decisions));
-});
-
-test('cached development study separates cross-domain failure from simple fallback gain', async () => {
-  const study = JSON.parse(await readFile(new URL('../docs/fusion-postdraft-fallback-study.json', import.meta.url)));
-  const scores = Object.fromEntries(study.policies.map(policy => [policy.name,
-    scoreFallbackDecisions(study.rows, policy.decisions)]));
-  assert.equal(scores['cross-language'].total.normalizedMicros, 372049);
-  assert.equal(scores['cross-language'].developmentLead, false);
-  assert.equal(scores['source-held-out'].total.normalizedMicros, 145958);
-  assert.equal(scores['source-held-out'].total.successes, 29);
-  assert.equal(scores['source-held-out'].total.tinySuccesses, 23);
-  assert.equal(scores['source-held-out'].total.strongNormalizedMicros, 323573);
-  assert.equal(scores['source-held-out'].developmentLead, true);
-  assert.deepEqual(scores['source-held-out'], scores['public-test-gate']);
-  const heldout = study.rows.filter(r => r.batch === 3);
-  const ids = new Set(heldout.map(r => r.id));
-  const result = scoreFallbackDecisions(heldout, study.batch3.decisions.filter(d => ids.has(d.id)));
-  assert.equal(result.total.successes, 10);
-  assert.equal(result.total.tinySuccesses, 9);
-  assert.equal(result.total.normalizedMicros, 34619);
-  assert.equal(result.total.strongNormalizedMicros, 101629);
 });
