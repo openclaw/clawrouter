@@ -1,3 +1,4 @@
+import workerOutcomePins from "./helpers/worker-outcome-pins.json" with { type: "json" };
 import consumerRows from "../scripts/openclaw-consumers.json" with { type: "json" };
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
@@ -31,9 +32,7 @@ const typedObserverSource = observerSource
 assert.equal(stripTypeScriptTypes(typedObserverSource, { mode: "transform" }), stripTypeScriptTypes(observerSource, { mode: "transform" }), "observer runtime changed during type annotation");
 const observerCode = stripTypeScriptTypes(observerSource);
 const { preserveFailures, createLifetimeObserver } = new Function(observerCode + "; return { preserveFailures, createLifetimeObserver };")();
-const responseHarness = readFileSync(new URL("./openclaw-provider-responses.test.mjs", import.meta.url), "utf8");
-const outcomeSource = responseHarness.slice(responseHarness.indexOf("const workerOutcomePins ="), responseHarness.indexOf("function assertProof("));
-assert.equal(sha(outcomeSource), "79d1ecefe9573b46bb22a8b26d822ee1a17f78bc150e01c6982c3a04029d3319");
+assert.equal(sha(readFileSync(new URL("./helpers/worker-outcome-pins.json", import.meta.url))), "e81731dd80b4cfff16b3c1d180c21c5edc5794bd02a21f670d0aec539606e972");
 const outcomeHelperSource = readFileSync(new URL("./helpers/worker-outcome-fixture.mjs", import.meta.url), "utf8");
 assert.equal(sha(outcomeHelperSource), "7b6cd56db95d00e362a86fb1aa6f0eca79635146c8129c4ead740b09474c456e");
 // Google does not enter ownOrdinaryResponse. Its original fetched reader is
@@ -42,8 +41,7 @@ const directReaderFormat = 'responseFormat === "openai.embeddings"';
 assert.equal(outcomeHelperSource.split(directReaderFormat).length, 5);
 const googleOutcomeSource = outcomeHelperSource.slice(outcomeHelperSource.indexOf("export function ")).replace("export function ", "function ").replaceAll(directReaderFormat, 'responseFormat === "google.stream_generate_content"');
 const createGoogleOutcomeFixture = new Function("assert", "createHash", "createRequire", "readFileSync", "importMetaResolve", googleOutcomeSource.replaceAll("import.meta.resolve", "importMetaResolve") + "; return createWorkerOutcomeFixture;")(assert, createHash, createRequire, readFileSync, specifier => import.meta.resolve(specifier));
-const googleOutcomePins = JSON.parse(outcomeSource.slice("const workerOutcomePins = ".length, outcomeSource.indexOf(";\n")));
-const { bundleWorkerOutcome: bundleResponsesOutcome, workerOutcomeOverlay } = createGoogleOutcomeFixture(googleOutcomePins);
+const { bundleWorkerOutcome: bundleResponsesOutcome, workerOutcomeOverlay } = createGoogleOutcomeFixture(workerOutcomePins);
 const fixtureText = readFileSync(new URL("./fixtures/openclaw-google-continuation-contract.test.ts", import.meta.url), "utf8");
 const provider = snapshot.providers.find(row => row.id === "google-gemini");
 const model = provider.models.find(row => row.upstream === "gemini-3.5-flash");
