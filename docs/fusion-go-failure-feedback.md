@@ -36,11 +36,11 @@ it does not guarantee that every diagnostic fits. `passed`, `tests`, and
 ## Saved-receipt replay
 
 An offline replay covered 26 valid public receipts from the
-[MIME](fusion-vcard-mime-study.md) and [contact-import](fusion-go-import-study.md)
+[MIME](https://github.com/openclaw/clawrouter/blob/f72d83f6cf026abdc86ed4b8e9a74f31b6ea37e6/docs/fusion-vcard-mime-study.md) and [contact-import](https://github.com/openclaw/clawrouter/blob/f72d83f6cf026abdc86ed4b8e9a74f31b6ea37e6/docs/fusion-go-import-study.md)
 studies. Eight were failures. Their diagnostic text shrank from 22,173 to
 4,509 UTF-8 bytes, a 79.7% reduction. All failure identities were retained,
 and no failed-test output exceeded the new limit.
-The [replay data](fusion-go-failure-feedback.json) pins the helper and both
+The [replay data](https://github.com/openclaw/clawrouter/blob/f72d83f6cf026abdc86ed4b8e9a74f31b6ea37e6/docs/fusion-go-failure-feedback.json) pins the helper and both
 source results and retains each failed receipt's byte counts.
 
 | Study | Valid receipts | Failed receipts | Prior diagnostic bytes | Compact bytes |

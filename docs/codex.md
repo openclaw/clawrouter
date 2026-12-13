@@ -142,9 +142,9 @@ Contract reference: [OpenAI gateway catalog specification](https://learn.chatgpt
 With Codex CLI 0.163.0 or newer, `codex:connect connect` defaults to
 `--web-search cached` for new CLI profiles. Use `--web-search live` for live mode
 or `--web-search disabled` to turn search off. The integration remains experimental.
-Fresh-page retrieval, strict
-cache-only behavior and upstream billing remain unqualified; see the current
-[qualification and release assessment](codex-search-qualification.md).
+Fresh-page retrieval, strict cache-only behavior and upstream billing remain
+unqualified. The [October 2026 assessment](https://github.com/openclaw/clawrouter/blob/f72d83f6cf026abdc86ed4b8e9a74f31b6ea37e6/docs/codex-search-qualification.md)
+records the investigation and its limits.
 The minimum supported version is enforced by setup; empirical CLI qualification
 is pinned to 0.163.0, not every later release. Tests cover the models below,
 HTTP and WebSocket inference, and text search/navigation (`search_query`, `open`,
@@ -203,9 +203,6 @@ not disable search or establish that the upstream is free.
 An HTTP-200 response with a tool-level error still incurs the router search
 tariff. Search-enabled connect/dry-run/verify/update summaries include notices
 about the experimental retrieval/cache limits and unqualified upstream billing.
-The [production pilot proposal](codex-search-production-pilot.md) carries this
-search price into a dedicated $25 shared monthly allowance; it requires separate
-deployment and application-write authorization.
 
 Codex sends search commands to `/v1/alpha/search` relative to its provider base.
 ClawRouter forwards them through `/v1/native/openai/v1/alpha/search`, isolates
@@ -263,7 +260,8 @@ result does not qualify its optional `originCheck`.
 
 Direct-API reproductions, unresolved billing terms, deterministic regressions,
 and completed canary budget-denial/credential-revocation checks are recorded in the
-[search rollout candidate](codex-search-rollout.md). `--origin-only --direct-replay`
+[archived rollout report](https://github.com/openclaw/clawrouter/blob/f72d83f6cf026abdc86ed4b8e9a74f31b6ea37e6/docs/codex-search-rollout.md).
+`--origin-only --direct-replay`
 compares the native forwarded request with direct API requests; these bypass
 router billing. The native harness separately verifies usage receipts and both
 policy/provider SQL budget ledgers for routed operations.

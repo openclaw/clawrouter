@@ -1,5 +1,4 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { summarizeStateConsensus } from '../scripts/fusion-state-consensus.mjs';
 
@@ -51,13 +50,4 @@ test('rejects ambiguous declarations and non-JSON outcomes', () => {
   }
   const input = fixture(); input.reference = rows([true, false, false]);
   assert.throws(() => summarizeStateConsensus(input), /no_preservation_consensus/);
-});
-
-test('published mirror evidence reproduces all twelve rejected drafts', async () => {
-  const data = JSON.parse(await readFile(new URL('../docs/fusion-state-consensus.json', import.meta.url), 'utf8'));
-  const result = summarizeStateConsensus(data.input);
-  assert.deepEqual(result, data.result);
-  assert.equal(result.caseCount, 8); assert.equal(result.preservationCases.length, 6);
-  assert.equal(result.disagreements.length, 2); assert.equal(result.rejectedCandidates, 12);
-  assert.ok(result.candidates.every(row => row.mismatches.length === 2));
 });

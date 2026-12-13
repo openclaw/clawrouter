@@ -71,7 +71,7 @@ the supplied signal and cancel their provider work. The helper stops waiting
 on cancellation even when a callback ignores it; this cannot cancel an upstream
 request by itself. Errors never authorize retries or a model fallback.
 
-The [mentor study](fusion-mentor-worker-study.md) measured a strong mentor with
+The [mentor study](https://github.com/openclaw/clawrouter/blob/f72d83f6cf026abdc86ed4b8e9a74f31b6ea37e6/docs/fusion-mentor-worker-study.md) measured a strong mentor with
 a small worker on three exposed tasks. It supports testing this opt-in path,
 not enabling it globally or claiming equivalent quality on unseen tasks.
 
