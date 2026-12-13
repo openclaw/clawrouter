@@ -1,6 +1,7 @@
 import { authorizeAdmin, verifiedAccessSession, verifiedUsageBinding, sessionPolicies } from "./access.ts";
 import { readCompleteUsage, personalUsage } from "./usage-report.ts";
-import { parseUsageReportRange, usageDateTools, reportRetentionMs } from "./usage-report-range.ts";
+import { parseUsageBounds, reportRetentionMs } from "./usage-report-range.ts";
+import { usageCostLanes, usageCostClasses } from "./usage-report-protocol.ts";
 import { sameOrigin } from "./request-origin.ts";
 import { privateJson, errorResponse } from "./utils.ts";
 import { HttpError } from "./http-error.ts";
@@ -23,9 +24,7 @@ export function parseCompleteUsageRequest(request: Request, kind: Kind, audience
   if (kind !== 'report' && (!cut || params.has('intent')) || kind === 'report' && (cursor || intent === 'summary' && cut || intent === 'export' && cut)) invalid('invalid continuation');
   if (kind !== 'events' && (params.has('limit') || cursor)) invalid('pagination is only supported for events');
   if (audience === 'personal' && (params.has('user') || params.get('groupBy') === 'user')) invalid('personal owner is fixed');
-  const range = parseUsageReportRange(params, now);
-  const rawFrom = params.get('from');
-  const requestedFrom = rawFrom ? (/^\d{4}-\d{2}-\d{2}$/.test(rawFrom) ? usageDateTools(range.timezone).midnight(rawFrom) : Date.parse(rawFrom)) : range.to - Number(params.get('days') ?? 7) * 86400000;
+  const { range, requestedFrom } = parseUsageBounds(params, now);
   const groupBy = params.get('groupBy') ?? (audience === 'admin' ? 'user' : 'model'), grain = params.get('grain') ?? 'day', rankBy = params.get('rankBy') ?? 'calls';
   if (!['user','model','provider','key'].includes(groupBy) || !['day','minute'].includes(grain) || !['calls','tokens','recordedAmount'].includes(rankBy) || grain === 'minute' && range.to-requestedFrom > 86400000) invalid('invalid grouping, rank or range');
   // The range parser already enforced calendar-vs-instant syntax and duration.
@@ -37,7 +36,7 @@ export function parseCompleteUsageRequest(request: Request, kind: Kind, audience
   if (!Number.isSafeInteger(rankOffset) || rankOffset < 0 || rankOffset > 32768 || !Number.isInteger(pageSize) || pageSize < 1 || pageSize > 100) invalid('invalid page bounds');
   const filters: CompleteUsageQuery['filters'] = {};
   for (const key of ['user','model','provider','status','lane','costClass'] as const) if (params.has(key)) filters[key] = params.get(key)!;
-  if (filters.lane && !['api','subscription','unattributed'].includes(filters.lane) || filters.costClass && !['calculated','fixed','estimated','upper_bound','partial','unknown','no_charge'].includes(filters.costClass)) invalid('invalid classification');
+  if (filters.lane && !usageCostLanes.has(filters.lane) || filters.costClass && !usageCostClasses.has(filters.costClass)) invalid('invalid classification');
   if (params.get('keyKind') === 'session') { if (params.has('key')) invalid('session key has no id'); filters.key = {kind:'session'}; }
   else if (params.has('key')) { if (params.has('keyKind') && params.get('keyKind') !== 'credential') invalid('invalid key kind'); filters.key = {kind:'credential',id:params.get('key')!}; }
   else if (params.has('keyKind')) invalid('credential id required');
