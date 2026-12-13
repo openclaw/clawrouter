@@ -39,6 +39,7 @@ export function validateProviderModels(manifest) {
       const endpoint = Object.hasOwn(manifest.endpoints, id) ? manifest.endpoints[id] : null;
       if (!endpoint || !manifest.capabilities.some((capability) => capability.endpoint === id && model.capabilities?.includes(capability.id))) throw new Error(`model ${model.id} requestParameters must reference a supported endpoint`);
       if (!["openai.chat_completions", "openai.responses"].includes(endpoint.requestFormat)) throw new Error(`model ${model.id} requestParameters requires an OpenAI Chat or Responses wire format`);
+      if (parameters.persistentReasoningDeadline !== undefined && endpoint.requestFormat !== "openai.responses") throw new Error(`model ${model.id} persistent reasoning requires the Responses wire format`);
       if (parameters.defaultReasoningEffort !== undefined && !model.supportedReasoningEfforts?.includes(parameters.defaultReasoningEffort)) throw new Error(`model ${model.id} requestParameters default effort must belong to supportedReasoningEfforts`);
     }
     if ([model.pricing, ...Object.values(model.endpointPricing ?? {}).map(card => card.pricing)].some(pricing => pricing?.anthropicModifiers)) {

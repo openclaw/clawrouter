@@ -5,6 +5,7 @@ export interface ModelRequestParameters {
   sources: string[];
   checkedAt: string;
   defaultReasoningEffort?: ProviderReasoningEffort;
+  persistentReasoningDeadline?: "24h";
   temperature?: ParameterSupport;
   topP?: ParameterSupport;
   logprobs?: ParameterSupport;
