@@ -238,7 +238,7 @@ export function useConsoleController({ session, credentialOwner, request, scope,
       if (!scope.isCurrent()) return;
       if (!catalogVerified) catalog.markUnavailable();
       const message = errorMessage(caught);
-      if (session.value.role === "user") credentialOwner.reportPersonal(keySnapshot, null, null);
+      if (!catalogVerified) credentialOwner.reportPersonal(keySnapshot, null, null);
       // Refresh health is separate from the mutation result that the caller reports.
       session.setRefreshError(`Console data refresh failed: ${message}`);
       failUsageRefresh(`Usage was not refreshed: ${message}`);
@@ -268,18 +268,29 @@ export function useConsoleController({ session, credentialOwner, request, scope,
 
   async function loadAdminData(sessionData: SessionResponse, providerData: ProviderResponse, background: boolean, initialWarnings: string[], keySnapshot: number, accessSnapshot: ReturnType<typeof access.captureHydration>) {
     let warnings = initialWarnings;
+    // Publish each verdict as it arrives: a lost policy cannot wait for the key
+    // list. Bootstrap can fail first, retiring publication but not auth checks.
+    const operation = refreshPromiseRef.current;
+    const ownsRead = () => scope.isCurrent() && refreshPromiseRef.current === operation;
     const [data, policyIds, sessionCredentialsResult] = await Promise.all([
       request<AdminBootstrapResponse>(session.gatewayOrigin, "/v1/admin/bootstrap"),
-      settled(() => personalPolicyIds(sessionData)),
-      readPersonalCredentials(),
+      settled(() => personalPolicyIds(sessionData)).then(result => {
+        if (ownsRead()) credentialOwner.reportPersonal(keySnapshot, undefined, result.ok ? result.value : null);
+        return result;
+      }),
+      readPersonalCredentials().then(result => {
+        if (ownsRead()) credentialOwner.reportPersonal(keySnapshot, result.ok ? result.value.credentials : null);
+        return result;
+      }),
     ]);
+    if (!ownsRead()) return { warnings, complete: false };
     access.hydrateAdmin(data, background, sessionData, providerData.providers, keySnapshot, accessSnapshot);
     setGatewayReadiness(readinessMap(data.providers));
     catalog.mergeReadiness(data.providers);
     usage.setAdminOverview(data.overview);
     usage.setTenantSummaries(data.tenants);
-    if (policyIds.ok && sessionCredentialsResult.ok) credentialOwner.hydrate("personal", sessionCredentialsResult.value.credentials, keySnapshot, policyIds.value);
-    else warnings = [...warnings, "personal credentials unavailable"];
+    if (!sessionCredentialsResult.ok) warnings = [...warnings, "personal credentials unavailable"];
+    if (!policyIds.ok) warnings = [...warnings, "personal policies unavailable"];
     const includeUsage = session.view === "home" || session.view === "usage" || Boolean(usage.error);
     const usageFresh = includeUsage ? await usage.refreshLedger(session.gatewayOrigin) : true;
     return { warnings, complete: !warnings.length && usageFresh };

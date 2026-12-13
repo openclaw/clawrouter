@@ -151,7 +151,7 @@ export function useCredentialOperations(captureScope: () => CapturedSessionScope
     if (busy && pending?.scope === scope.epoch && pending.surface === surface && (pending.operation === "create" || pending.operation === "rotate")) {
       pendingReveal = isPresented(surface, pending.presentation) ? "available" : "dismissed";
     }
-    const inventory = surface === "personal" && scope.session.role === "user" ? { keys: rows.keyRead, policies: rows.policyRead } : null;
+    const inventory = surface === "personal" ? { keys: rows.keyRead, policies: rows.policyRead, role: scope.session.role } : null;
     return { items: rows[surface], inventory, busy, pendingReveal, error: owned ? feedback.error : "", notice: owned ? feedback.notice : "", reveal, dismiss: invalidatePresentation, refresh: () => refresh(captureScope().isCurrent) };
   }
 

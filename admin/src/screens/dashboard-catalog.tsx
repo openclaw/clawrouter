@@ -216,8 +216,9 @@ export function MyKeysCard({ policies, credentials, policyIds, feedback, onDraft
   const keys = feedback.inventory?.keys ?? "ready", held = feedback.inventory?.policies ?? "ready";
   const inventoryReady = keys === "ready" && held === "ready";
   const readFailed = [keys, held].some(state => state === "unavailable" || state === "stale");
-  const noPolicy = Boolean(feedback.inventory) && held === "ready" && !policyIds.length;
-  const showEditor = !feedback.inventory || ((keys === "ready" || keys === "stale") && policyIds.length > 0);
+  const member = feedback.inventory?.role === "user";
+  const noPolicy = member && held === "ready" && !policyIds.length;
+  const showEditor = !member || ((keys === "ready" || keys === "stale") && policyIds.length > 0);
   const [showRevoked, setShowRevoked] = useState(false);
   const current = credentials.filter(credential => credential.enabled);
   const revokedCount = credentials.length - current.length;
@@ -270,6 +271,7 @@ export function MyKeysCard({ policies, credentials, policyIds, feedback, onDraft
               {credential.active && held === "ready" && !policyIds.includes(credential.policyId) ? <small>Policy no longer held: rotation unavailable. This key remains usable and can be revoked.</small> : null}
               {editing?.credentialId === credential.credentialId ? <form className="myKeyRename" onSubmit={(event) => {
                 event.preventDefault();
+                if (busy || keys !== "ready") return;
                 const draft = editing;
                 void onRename(draft.credentialId, draft.name).then((saved) => {
                   if (saved) setEditing((current) => current === draft ? null : current);
