@@ -2809,6 +2809,7 @@
         "sources": { "type": "array", "minItems": 1, "maxItems": 8, "uniqueItems": true, "items": { "type": "string", "pattern": "^https://" } },
         "checkedAt": { "type": "string", "format": "date" },
         "defaultReasoningEffort": { "enum": ["none", "minimal", "low", "medium", "high", "xhigh", "max"] },
+        "persistentReasoningDeadline": { "const": "24h" },
         "temperature": { "$ref": "#/$defs/parameterSupport" },
         "topP": { "$ref": "#/$defs/parameterSupport" },
         "logprobs": { "$ref": "#/$defs/parameterSupport" },
