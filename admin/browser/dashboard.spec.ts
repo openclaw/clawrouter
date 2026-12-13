@@ -68,10 +68,12 @@ test("admin personal key refresh keeps independent policy and key verdicts", asy
   responses["/v1/session/credentials"] = { credentials: [key] };
   let failedPath = "";
   const credentials = Promise.withResolvers<void>();
+  const late = Promise.withResolvers<void>();
   const writes: string[] = [];
   await page.route("**/v1/**", async route => {
     const path = new URL(route.request().url()).pathname;
     if (route.request().method() !== "GET") writes.push(path);
+    if (failedPath === "/v1/admin/bootstrap" && ["/v1/session/credentials", "/v1/session/usage"].includes(path)) await late.promise;
     if (path === failedPath) {
       if (path === "/v1/session/credentials") await credentials.promise;
       return route.fulfill({ status: 503, json: { error: { message: "offline" } } });
@@ -116,6 +118,19 @@ test("admin personal key refresh keeps independent policy and key verdicts", asy
   await expect(renew).toBeEnabled();
   await expect(create).toBeEnabled();
   await expect(card).not.toContainText("fixture_cli");
+
+  failedPath = "/v1/admin/bootstrap";
+  await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+  try {
+    await expect(page.locator(".statusBar")).toContainText("offline");
+    await expect(create).toBeDisabled();
+    await expect(renew).toBeDisabled();
+    await expect(card.getByRole("button", { name: "Rename" })).toBeDisabled();
+  } finally { late.resolve(); }
+  failedPath = "";
+  await retry.click();
+  await expect(create).toBeEnabled();
+  await expect(renew).toBeEnabled();
   expect(writes).toEqual([]);
 });
 

@@ -272,13 +272,20 @@ export function useConsoleController({ session, credentialOwner, request, scope,
     // list. Bootstrap can fail first, retiring publication but not auth checks.
     const operation = refreshPromiseRef.current;
     const ownsRead = () => scope.isCurrent() && refreshPromiseRef.current === operation;
+    let pendingKeys = true, pendingPolicies = true;
     const [data, policyIds, sessionCredentialsResult] = await Promise.all([
-      request<AdminBootstrapResponse>(session.gatewayOrigin, "/v1/admin/bootstrap"),
+      request<AdminBootstrapResponse>(session.gatewayOrigin, "/v1/admin/bootstrap").catch(error => {
+        // A rejected bootstrap retires the operation before pending reads can publish.
+        if (ownsRead()) credentialOwner.reportPersonal(keySnapshot, pendingKeys ? null : undefined, pendingPolicies ? null : undefined);
+        throw error;
+      }),
       settled(() => personalPolicyIds(sessionData)).then(result => {
+        pendingPolicies = false;
         if (ownsRead()) credentialOwner.reportPersonal(keySnapshot, undefined, result.ok ? result.value : null);
         return result;
       }),
       readPersonalCredentials().then(result => {
+        pendingKeys = false;
         if (ownsRead()) credentialOwner.reportPersonal(keySnapshot, result.ok ? result.value.credentials : null);
         return result;
       }),
