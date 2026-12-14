@@ -12,6 +12,18 @@ Telegraph style. Keep the data plane provider-neutral and the hot path small.
 - Warm hot path: zero foreground backend calls before upstream fetch. Admission, selection, credentials, budget verdicts in isolate memory; counters, retention, settlement async.
 - Revocation/policy changes: bounded staleness ≤ hot-cache max age (`CLAWROUTER_HOT_CACHE_MAX_AGE_SECONDS`, default 60 s; `0` = authoritative per request). Explicit `reserve` budgets stay foreground and authoritative.
 
+## Source comments
+
+Write handwritten source without explanatory comments. Use clear names and
+focused tests for important routing and budget invariants. Keep rationale in
+project documentation.
+
+When removing comments, preserve legal notices, shebangs, required type tags,
+compiler and tooling directives, and comments with a verified external consumer.
+Keep the admin Vite type reference and TypeScript negative-test directives.
+Preserve runtime strings, docstrings and fixtures. Leave generated and vendored
+code intact. Remove spaces and redundant blank lines left by the deletion.
+
 ## Validation
 
 - Run focused Worker and admin TypeScript tests for touched surfaces.
