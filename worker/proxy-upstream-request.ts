@@ -4,10 +4,12 @@ import { inlineMusicInput } from "./openrouter-music-runtime.ts";
 import { applyProxyQuery, applyStreamingQuery, type ProxyQuery } from "./proxy-query.ts";
 import { applyTransportHeaders, transformTransportBody } from "./provider-auth.ts";
 import { resolveTemplate, PreparationAdmission, preparationHeader } from "./provider-templates.ts";
-import { copyRequestHeaders, upstreamPath, type UpstreamAuth } from "./providers.ts";
+import { type UpstreamAuth } from "./providers.ts"; import { copyRequestHeaders, upstreamPath } from "./provider-request.ts";
 import type { ProxySelection } from "./proxy-selection.ts";
 import type { Env } from "./types.ts";
-import { HttpError, maxJsonBodyBytes } from "./utils.ts";
+import { maxJsonBodyBytes } from "./utils.ts";
+import { HttpError } from "./http-error.ts";
+import { lmStudioNativeModelsUrl } from "./lmstudio-native-models.ts";
 
 export function prepareUpstreamRequest(
   request: Request, env: Env, selection: ProxySelection, queryInput: ProxyQuery,
@@ -19,7 +21,9 @@ export function prepareUpstreamRequest(
   applyTransportHeaders(headers, upstream.transport, upstream.grant, owner);
   const path = upstreamPath(selection.provider, selection.endpoint, selection.pathParams, env, upstream, owner);
   owner?.url(upstream.baseUrl, path);
-  const url = new URL(`${upstream.baseUrl.replace(/\/$/, "")}${path}`);
+  const url = lmStudioNativeModelsUrl(selection.provider, selection.endpoint, upstream.baseUrl)
+    ?? new URL(`${upstream.baseUrl.replace(/\/$/, "")}${path}`);
+  owner?.url(url.href);
   upstream.query.forEach((value, name) => { owner?.urlQuery(url, name, value); url.searchParams.set(name, value); });
   for (const name in selection.endpoint.query) { const value = resolveTemplate(selection.provider, selection.endpoint.query[name], env, owner, 4096); owner?.urlQuery(url, name, value); url.searchParams.set(name, value); }
   // Continuations and controls reconstruct the configured route, not the

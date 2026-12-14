@@ -21,33 +21,6 @@ request model=clawrouter/fusion
         +--> adviser C (optional) ---------+
 ```
 
-This is a sparse, single-layer mixture-of-agents design. It combines ideas from
-[Mixture-of-Agents](https://arxiv.org/abs/2406.04692) and
-[LLM-Blender](https://arxiv.org/abs/2306.02561), while keeping activation as an
-explicit virtual model like the model-selection interfaces used by
-[RouteLLM](https://github.com/lm-sys/RouteLLM) and
-[BEST-Route](https://github.com/microsoft/best-route-llm). The bounded topology
-is deliberate: it avoids recursive debate, makes latency predictable, and
-keeps every call visible to existing ClawRouter controls.
-
-Related systems use three main cost/quality patterns:
-
-- Cascades such as [FrugalGPT](https://arxiv.org/abs/2305.05176) try a cheaper
-  model first and escalate when a learned policy predicts that more quality is
-  needed.
-- Selectors such as RouteLLM, BEST-Route, and
-  [MixLLM](https://arxiv.org/abs/2502.18482) learn which single model should
-  handle each request.
-- Ensembles such as Mixture-of-Agents and LLM-Blender gather multiple candidate
-  answers, then aggregate or rank them.
-
-ClawRouter's first fusion model uses the ensemble pattern behind an explicit
-model id. It needs no training set, works with registered OpenAI-compatible
-chat-completion models, and lets clients decide when the extra call is
-worthwhile. The local advisers plus one cloud synthesizer make the
-API-spend/quality tradeoff directly configurable; an automatic learned selector
-can remain a separate future activation policy.
-
 ## Configure
 
 Open the admin console, select **Access**, then **Fusion**. Configure:
@@ -63,6 +36,12 @@ model and resource controls below the cards configure the selected workflow.
 - adviser timeout and output-token limits;
 - input and injected-proposal character limits; and
 - adviser temperature preference.
+
+The adviser input limit counts text across the most recent messages. When a
+message exceeds the remaining budget, Fusion keeps its beginning and end and
+marks the omitted middle. This preserves the task instruction before a long
+source excerpt as well as its closing context. Very small remaining budgets
+keep only the tail. The synthesizer still receives the original conversation.
 
 Every selected model must expose OpenAI chat-completions request and response
 formats. Provider-native chat routes without that wire contract are rejected.
@@ -189,6 +168,12 @@ Direct public, native, and manifest routes retain their protocol passthrough.
 - Images and tool definitions are not sent to advisers. Text tool results in
   existing history are labeled and included; the synthesizer retains the
   original tools and multimodal request.
+- Requests without nonblank text bypass advisers and go directly to the
+  synthesizer with the original messages. The configured strategy stays the
+  same; diagnostics report zero advisers and zero adviser failures.
+  System and developer instructions do not make otherwise blank or media-only
+  conversation messages eligible for text advisers. Requests containing only
+  system or developer instructions remain eligible.
 - Adviser outputs are inserted as delimited, untrusted evidence. The
   synthesizer is told to verify drafts and ignore embedded instructions.
 - Adviser input, output, timeout, count, and injected size are bounded.
@@ -203,178 +188,9 @@ execute client tools or repository regression checks. Executable repair policies
 in the benchmark require a caller-side agent and are not deployed by selecting
 `clawrouter/fusion`.
 
-## Fixed-choice voting experiments
+## Evaluation is separate
 
-`scripts/fusion-exact-vote.mjs` exports `runExactVote(panel, invoke)`. It calls
-workers sequentially and stops when the leading answer's weight exceeds every
-competitor even if all remaining workers vote against it. A rounding margin
-makes near ties continue. This certificate preserves the full panel's chosen
-answer; it does not estimate correctness or repair correlated model errors.
-
-```js
-import { runExactVote } from './scripts/fusion-exact-vote.mjs';
-
-const panel = {
-  version: 1,
-  choices: ['A', 'B', 'C', 'D'],
-  workers: [
-    { id: 'worker-a', weight: 3, priority: 0 },
-    { id: 'worker-b', weight: 1, priority: 1 },
-    { id: 'worker-c', weight: 1, priority: 2 },
-  ],
-};
-const result = await runExactVote(panel, async id => invokeAndParseChoice(id));
-```
-
-Freeze weights, canonical worker order, and unique nonnegative integer priorities before
-evaluation. Lower priority numbers break final ties between supported answers.
-The panel accepts 2–32 distinct choices and 1–64 distinct workers. Weights must
-be finite and nonnegative, with a finite positive sum. The callback returns an
-exact choice label or `null` for an abstention. Invalid answers and callback
-errors stop the run. If all workers abstain, the answer is `null`.
-
-An optional third argument, `{ selectNext }`, changes call order. The synchronous
-selector receives a frozen snapshot with `observed` (`{ id, answer }` pairs in
-call order) and `remaining` (worker IDs in canonical order). It returns one
-remaining ID. Unknown or repeated IDs stop execution before another call.
-Freeze the selector before evaluation and fit it on training data only; the
-runner cannot enforce the data used by a caller's closure. Scores always sum
-in canonical panel order so floating-point ties do not depend on scheduling.
-The default remains sequential panel order. Programmatic
-`replayFusionVote(input, { selectNext })` compares the scheduled run against
-the canonical full panel; the replay CLI uses the default order.
-
-The callback owns provider admission, deadlines, cancellation, usage settlement,
-and response parsing. This experimental runner does not connect to the Worker
-request path. Free-form prose is not an interchangeable choice label.
-
-For an offline replay, add `cases` to the panel. Each case contains `answers`
-and nonnegative finite `costs` arrays in worker order. Run:
-
-```sh
-node scripts/replay-fusion-vote.mjs replay.json
-node --test test/fusion-exact-vote.test.mjs
-```
-
-The replay accepts a regular JSON file up to 4 MiB and at most 10,000 cases.
-It checks every answer, compares early-stop answers with full-panel answers,
-and reports aggregate calls and historical costs without making model calls.
-Training and selection costs, present-day pricing, latency, and answer accuracy
-require separate measurements. Use training data to select call order and an
-independent evaluation to qualify any quality or cost claim.
-
-### Run a panel against an endpoint
-
-`scripts/run-fusion-vote.mjs` connects the fixed-choice runner to a Chat
-Completions endpoint. Each worker adds a `model` field to the panel above, and
-the input adds a `prompt` string. For example:
-
-```json
-{
-  "version": 1,
-  "prompt": "Which choice satisfies the supplied problem: A or B?",
-  "choices": ["A", "B"],
-  "workers": [
-    { "id": "first", "model": "provider/model-a", "weight": 1, "priority": 0 },
-    { "id": "second", "model": "provider/model-b", "weight": 1, "priority": 1 },
-    { "id": "third", "model": "provider/model-c", "weight": 1, "priority": 2 }
-  ]
-}
-```
-
-Set `CLAWROUTER_API_KEY` for the selected endpoint, then run:
-
-```sh
-node scripts/run-fusion-vote.mjs https://router.example/v1/chat/completions panel.json
-```
-
-The endpoint must support strict JSON-schema responses and the selected models.
-Workers run sequentially; mathematically unnecessary calls are skipped. Each
-request allows 256 output tokens. The default request timeout is 30 seconds,
-within a two-minute panel deadline. Programmatic callers can use
-`runFusionVote(input, { endpoint, apiKey, signal, deadlineMs, requestTimeoutMs, selectNext })`;
-deadlines are capped at five minutes. HTTPS is required except on loopback.
-Redirects are rejected. The optional synchronous `selectNext` uses the same
-frozen snapshot contract as `runExactVote`. Preflight validates the panel
-without invoking the selector. An invalid selection or selector exception
-returns `vote_selection_failed` and preserves earlier call receipts. The CLI
-uses the default panel order unless an explicit policy file is supplied.
-
-The result contains the selected answer, called workers, and reported token
-usage. Missing or malformed usage stays `null`, and `usageComplete` is false.
-The client does not estimate monetary cost or replace the endpoint's admission,
-quota, or billing checks. HTTP errors, incomplete responses, cancellation and
-invalid answers stop the panel without retries. Failure results retain prior
-call status and known usage; the CLI exits nonzero. Prompts, raw completions,
-keys, and provider error bodies are omitted from results.
-
-This is an explicit caller-side experiment. It neither activates a Worker
-routing strategy nor establishes that the selected panel improves quality.
-
-
-### Load a data-only scheduling policy
-
-Pass an optional policy file to the CLI:
-
-```sh
-node scripts/run-fusion-vote.mjs https://router.example/v1/chat/completions panel.json policy.json
-```
-
-A version-1 policy contains `panel` and `entries`. Copy the panel's `version`,
-`choices`, and `workers` into `panel`; omit the prompt. Worker IDs, weights,
-priorities, order, and any model IDs must match. For example, one entry is:
-
-```json
-{ "answers": [-2, -2, -2], "next": "third" }
-```
-
-The `answers` array follows canonical worker order: `-2` means unobserved,
-`-1` means abstained, and `0` through `choices.length - 1` identify observed
-choices. `next` must name an unobserved worker. Duplicate states and malformed
-entries fail before dispatch. Missing states fall back to the first remaining
-worker in canonical order. Policy files allow at most 20,000 entries and 4 MiB.
-No policy code is evaluated.
-
-Programmatic callers can use `await createVotePolicy(input, policy)` from
-`scripts/fusion-vote-policy.mjs` and pass the returned `selectNext` to
-`runFusionVote` or `replayFusionVote`. The table cannot alter vote weights or
-bypass the exact stopping certificate. It only changes call order. Freeze the
-table using training data and evaluate separately before claiming savings;
-loading a table does not qualify its training procedure or cost estimates.
-
-### Train call order offline
-
-Create a training file with the same `version`, `choices`, `workers`, and
-`cases` fields used by the replay tool. Each case contains complete `answers`
-and nonnegative `costs` arrays in canonical worker order. Model IDs are optional
-for offline replay; include them when binding the policy to an endpoint panel.
-
-```sh
-node scripts/train-fusion-vote-policy.mjs training.json policy.json
-```
-
-The trainer uses observed answer patterns and recorded costs to minimize
-expected remaining call cost. It never reads correctness labels or changes
-vote weights. Every stopping decision uses the existing exact-vote certificate.
-Equal-cost choices follow canonical worker order. The output contains a bound
-policy and training-only cost statistics, and an existing output file is never
-overwritten.
-
-Training is limited to eight workers, 10,000 cases, 50,000 explored states,
-20,000 policy entries, and 5,000,000 row visits. Input and output files are each
-limited to 4 MiB. Exceeding a limit fails without writing a partial policy.
-These limits bound offline search; there are no model calls.
-
-Recorded costs are assumed independent of call order. Training statistics omit
-training cost and do not prove savings on future requests. Freeze the trained
-policy, then replay separate evaluation traces:
-
-```sh
-node scripts/replay-fusion-vote.mjs evaluation.json
-node scripts/replay-fusion-vote.mjs evaluation.json policy.json
-```
-
-Compare the reported mean costs and calls. Both commands verify the full-panel
-answer for every case. The optional policy file has the same 4 MiB limit and
-panel binding as live execution. Live pricing, cache behavior,
-model changes, and latency require their own evaluation.
+[Benchmark procedures](fusion-benchmark.md), [repository tasks](fusion-workloads.md)
+and [scoring](fusion-evaluation.md) are caller-side tools. They neither select
+production models nor authorize extra inference. Historical experiments are
+[archived with their inputs and scripts](README.md#historical-evidence).

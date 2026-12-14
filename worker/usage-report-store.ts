@@ -1,14 +1,18 @@
-import { ensureUsageVisibility, captureUsageVisibility, validateUsageVisibility, UsageVisibilityError, type UsageVisibilityCut, maintainUsageVisibility } from "./usage-report-visibility.ts";
-import type { PersonalUsageEvent, UsageCostClass, UsageCostLane, UsageGroupBy, UsageMetrics, UsageReportRange } from "../shared/usage-report.ts";
+import type { UsageGroupIdentity, CompleteUsageEvent } from "../shared/usage-report.ts";
+import { completeUsageLimits, reportCellSlotMs, completeUsageBuckets, validateCompleteUsageQuery, usageJsonBytes, capacity, invalidSource, exact, boundedText, type UsageShardInput, type UsageShardResult, type UsageCandidateSize, type UsageGroupPage, type CompleteAggregateRow, type UsageReportQuery, type UsageReportMigrationEffect, type UsageReportMigrationOptions, type UsageAggregateRow, type UsageReportHistory, type UsageReportShard, type UsageEventPosition } from "./usage-report-protocol.ts";
+import { checkAggregate, fitsShard as fits, usageCostClasses, usageCostLanes } from "./usage-report-protocol.ts";
+import { ensureUsageVisibility, captureUsageVisibility, validateUsageVisibility, maintainUsageVisibility } from "./usage-report-visibility.ts";
+import { UsageVisibilityError, type UsageVisibilityCut } from "./usage-report-protocol.ts";
+import type { PersonalUsageEvent, UsageReportRange } from "../shared/usage-report.ts";
 import type { UsageEvent } from "./types.ts";
 import { normalizeEmail } from "./utils.ts";
 import { reportRetentionMs } from "./usage-report-range.ts";
-import { reportingCost, knownBasisClasses, recordedAccountingAmount, usageCounter as counter } from "./usage-report-cost.ts";
+import { reportingCost, recordedAccountingAmount, usageCounter as counter } from "./usage-report-cost.ts";
+import { utilityFormats, twinCte, twinOwnedColumns, reportCounters } from "./usage-report-twin.ts";
+import { cellDim, cellsPaused, usableCells } from "./usage-report-cells.ts";
 export { reportingCost } from "./usage-report-cost.ts";
 
-export interface ReportSql { exec(query: string, ...bindings: Array<string | number | null>): Iterable<Record<string, unknown>> }
-export interface UsageReportQuery { principal: string | undefined; tenantId: string; policyId: string; range: UsageReportRange; groupBy: UsageGroupBy; filters: Partial<Record<"model" | "provider" | "key" | "status" | "costClass" | "lane", string | null>> }
-export const utilityFormats = new Set(["openai.models", "anthropic.models", "openai.responses_input_tokens", "anthropic.count_tokens", "openai.moderations"]);
+export interface ReportSql { exec(query: string, ...bindings: Array<string | number | null>): Iterable<Record<string, unknown>>; readonly databaseSize?: number }
 const text = (v: unknown): string | null => typeof v === "string" ? v : null;
 const subsetCounter = (v: unknown, inclusive: number | null): number | null => {
   const value = counter(v);
@@ -49,6 +53,8 @@ export function ensureUsageReportSchema(sql: ReportSql): void {
   sql.exec("CREATE INDEX IF NOT EXISTS usage_events_report_scope ON usage_events (policy_id, occurred_at_ms DESC, id DESC)");
   sql.exec("CREATE INDEX IF NOT EXISTS usage_events_report_owner ON usage_events (policy_id, principal_key, occurred_at_ms DESC, id DESC)");
   sql.exec("CREATE INDEX IF NOT EXISTS usage_report_retention ON usage_report_events (occurred_at_ms)");
+  // A release change re-projects estimate-bearing fixed-tariff rows an earlier release classified as plain fixed.
+  sql.exec("CREATE TABLE IF NOT EXISTS usage_report_projection_repair (id INTEGER PRIMARY KEY CHECK (id = 1), last_rowid INTEGER NOT NULL, upper_rowid INTEGER NOT NULL)");
   sql.exec("CREATE TABLE IF NOT EXISTS usage_report_migration (id INTEGER PRIMARY KEY CHECK (id = 1), last_rowid INTEGER NOT NULL, upper_rowid INTEGER NOT NULL, complete INTEGER NOT NULL)");
   // No historical projection here or in alarms/reads. Empty shards have no history to recover;
   // preexisting ledger history uses bounded read-through until explicit operator apply.
@@ -72,17 +78,72 @@ export function withUsageReportPair(sql: ReportSql, write: () => void): void {
   sql.exec("UPDATE usage_report_coverage SET verified_generation = CASE WHEN verified_generation = ? THEN generation ELSE verified_generation END, round_generation = CASE WHEN round_generation = ? THEN generation ELSE round_generation END WHERE id = 1", generation, generation);
 }
 export function insertUsageReportEvent(sql: ReportSql, event: UsageEvent): boolean {
-  const detail = projectUsageEvent(event);
-  const inserted = [...sql.exec("INSERT OR IGNORE INTO usage_report_events (id, occurred_at_ms, tenant_id, policy_id, principal_key, provider, model, key_id, status, call_kind, input_tokens, output_tokens, cached_input_tokens, cache_write_input_tokens, reasoning_output_tokens, lane, cost_class, reporting_cost_micros, detail_json, recorded_charge_micros, report_format_version) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 2) RETURNING id",
+  return insertProjectedUsageReportEvent(sql, event, projectUsageEvent(event));
+}
+// Format 3 marks a fixed-tariff row this classifier reports as an upstream estimate. Releases that
+// only know format 2 stop trusting the projection and read the canonical ledger with their own classifier.
+const projectedFormat = (event: UsageEvent, detail: PersonalUsageEvent) => event.cost_basis === "policy_fixed" && detail.costClass === "estimated" ? 3 : 2;
+// The partial index holds every row not in format 2; each probe is one index range seek, never a scan of format-3 rows.
+function unknownProjectionFormat(sql: ReportSql): boolean {
+  return ["report_format_version IS NULL", "report_format_version < 2", "report_format_version > 3"].some(range => [...sql.exec(
+    "SELECT 1 FROM usage_report_events INDEXED BY usage_report_old_format WHERE (report_format_version IS NULL OR report_format_version != 2) AND " + range + " LIMIT 1")].length > 0);
+}
+function insertProjectedUsageReportEvent(sql: ReportSql, event: UsageEvent, detail: PersonalUsageEvent): boolean {
+  const inserted = [...sql.exec("INSERT OR IGNORE INTO usage_report_events (id, occurred_at_ms, tenant_id, policy_id, principal_key, provider, model, key_id, status, call_kind, input_tokens, output_tokens, cached_input_tokens, cache_write_input_tokens, reasoning_output_tokens, lane, cost_class, reporting_cost_micros, detail_json, recorded_charge_micros, report_format_version) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id",
     detail.id, detail.occurredAt, event.tenant_id, event.policy_id || event.key_id, typeof event.principal_id === "string" ? normalizeEmail(event.principal_id) : null, detail.provider, detail.model, detail.keyId, detail.status, detail.callKind,
-    detail.inputTokens, detail.outputTokens, detail.cachedInputTokens, detail.cacheWriteInputTokens, detail.reasoningOutputTokens, detail.lane, detail.costClass, detail.reportingCostMicros, JSON.stringify(detail), detail.recordedChargeMicros)];
+    detail.inputTokens, detail.outputTokens, detail.cachedInputTokens, detail.cacheWriteInputTokens, detail.reasoningOutputTokens, detail.lane, detail.costClass, detail.reportingCostMicros, JSON.stringify(detail), detail.recordedChargeMicros, projectedFormat(event, detail))];
   return inserted[0]?.id === event.id;
 }
 /** Projection progress is not retained-history coverage. No read mutates either watermark. */
 export function usageReportProjectionComplete(sql: ReportSql): boolean { return [...sql.exec("SELECT migration.complete FROM usage_report_migration AS migration JOIN usage_report_coverage AS coverage ON coverage.id = migration.id WHERE migration.id = 1 AND coverage.verified_generation = coverage.generation")][0]?.complete === 1; }
-export function usageReportHistoryComplete(sql: ReportSql): boolean { return reportHistory(sql).historyComplete; }
+/** Reads trust the projection only once its coverage is verified, and a migration round re-projects every row it pins
+ * (a new round starts from rowid 0). A projection neither verified nor in a current round is never read: writers skip
+ * it and the alarm reclaims it, so history that predates it does not keep a second, unread copy of the ledger. */
+export function usageReportProjectionLive(sql: ReportSql): boolean {
+  return [...sql.exec("SELECT 1 FROM usage_report_coverage WHERE id = 1 AND (verified_generation = generation OR round_generation = generation)")].length > 0;
+}
+/** Scheduling check (no writes): an unread projection still holds rows. */
+export function usageReportProjectionReclaimDue(sql: ReportSql): boolean {
+  return !usageReportProjectionLive(sql) && [...sql.exec("SELECT 1 FROM usage_report_events LIMIT 1")].length > 0;
+}
+/** One bounded alarm step; caller owns the transaction. Deletes up to 2,000 rows of an unread projection.
+ * Returns 'idle' (nothing to reclaim), 'more' (rows remain) or 'done' (this step removed the last rows). */
+export function reclaimUsageReportProjection(sql: ReportSql): 'idle' | 'more' | 'done' {
+  if (!usageReportProjectionReclaimDue(sql)) return 'idle';
+  sql.exec("DELETE FROM usage_report_events WHERE rowid IN (SELECT rowid FROM usage_report_events ORDER BY rowid LIMIT 2000)");
+  return [...sql.exec("SELECT 1 FROM usage_report_events LIMIT 1")].length ? 'more' : 'done';
+}
+/** Caller owns the transaction. Runs after another release served this shard: its classifier may have projected a
+ * fixed-tariff event that carries an upstream estimate as plain fixed. Pins the canonical rows written so far;
+ * later rows are projected by this release. Reads use the retained ledger until the repair completes. Cuts opened
+ * under the other classifier restart, so no continuation mixes its costs with this one's. */
+export function armUsageReportProjectionRepair(sql: ReportSql): void {
+  sql.exec("INSERT OR REPLACE INTO usage_report_projection_repair SELECT 1, 0, COALESCE(MAX(rowid), 0) FROM usage_events");
+  sql.exec("UPDATE usage_report_visibility SET epoch = lower(hex(randomblob(16))) WHERE id = 1");
+}
+export function usageReportProjectionRepairDue(sql: ReportSql): boolean {
+  return [...sql.exec("SELECT 1 FROM usage_report_projection_repair WHERE id = 1 AND last_rowid < upper_rowid")].length > 0;
+}
+/** One bounded alarm step; caller owns the transaction. Re-projects, from canonical events, existing projection rows
+ * in the next 2,000 pinned ledger rows whose classification changed. Canonical events and debits are never written.
+ * An unread projection is reclaimed instead, so its repair just ends. */
+export function repairUsageReportProjection(sql: ReportSql): 'idle' | 'more' | 'done' {
+  if (!usageReportProjectionRepairDue(sql)) return 'idle';
+  const state = [...sql.exec("SELECT last_rowid, upper_rowid FROM usage_report_projection_repair WHERE id = 1")][0];
+  const last = Number(state.last_rowid), upper = Number(state.upper_rowid);
+  const page = usageReportProjectionLive(sql) ? [...sql.exec("SELECT MAX(rowid) AS last, COUNT(*) AS n FROM (SELECT rowid FROM usage_events WHERE rowid > ? AND rowid <= ? ORDER BY rowid LIMIT 2000)", last, upper)][0] : undefined;
+  const upto = !page || Number(page.n) < 2000 ? upper : Number(page.last);
+  if (page) for (const row of [...sql.exec("SELECT ledger.event_json FROM usage_events AS ledger JOIN usage_report_events AS report ON report.id = ledger.id WHERE ledger.rowid > ? AND ledger.rowid <= ? AND report.cost_class = 'fixed' AND json_extract(ledger.event_json, '$.cost_basis') = 'policy_fixed' AND json_extract(ledger.event_json, '$.reporting_estimated_cost_micros') IS NOT NULL", last, upto)]) {
+    const event = JSON.parse(String(row.event_json)) as UsageEvent, detail = projectUsageEvent(event);
+    if (detail.costClass === "fixed") continue;
+    sql.exec("DELETE FROM usage_report_events WHERE id = ?", event.id);
+    if (!insertProjectedUsageReportEvent(sql, event, detail)) throw new Error("reporting repair did not confirm projection");
+  }
+  sql.exec("UPDATE usage_report_projection_repair SET last_rowid = ? WHERE id = 1", upto);
+  return upto < upper ? 'more' : 'done';
+}
 function reportHistory(sql: ReportSql, cut?: UsageVisibilityCut) {
-  const qualified = usageReportProjectionComplete(sql) && ![...sql.exec("SELECT 1 FROM usage_report_events INDEXED BY usage_report_old_format WHERE report_format_version IS NULL OR report_format_version != 2 LIMIT 1")].length;
+  const qualified = usageReportProjectionComplete(sql) && !unknownProjectionFormat(sql) && !usageReportProjectionRepairDue(sql);
   if (cut?.source === "projection" && !qualified) throw new UsageVisibilityError("restart", "source");
   const projectionComplete = cut ? cut.source === "projection" : qualified;
   const historyComplete = projectionComplete || [...sql.exec("SELECT complete FROM usage_attribution_migration WHERE id = 1")][0]?.complete === 1;
@@ -95,8 +156,6 @@ export function openUsageReportCut(sql: ReportSql, from: number, now = Date.now(
 function visibilityWhere(cut: UsageVisibilityCut | undefined, table: string) {
   return cut ? " AND NOT EXISTS (SELECT 1 FROM usage_report_arrivals AS arrival WHERE arrival.id = " + table + ".id AND arrival.seq > " + cut.seq + ")" : "";
 }
-export interface UsageReportMigrationEffect { lane: UsageCostLane; costClass: UsageCostClass; calls: number; proposedReportingMicros: number | null; recordedChargeMicros: number }
-export interface UsageReportMigrationOptions { apply?: boolean; batchSize?: number; now?: number; afterRowid?: number }
 /** Internal/offline only. Default dry-run does not initialize or update any schema/state.
  * A round pins both an upper rowid and a coverage generation. Unpaired changes
  * restart at zero with a fresh bound (including reused rowids below the cursor).
@@ -116,30 +175,28 @@ export function migrateUsageReport(sql: ReportSql, transaction: (fn: () => void)
     // Dry-run also accepts the pre-format schema without altering it. A saved
     // completion/coverage pair cannot certify obsolete projected metadata.
     const hasFormat = tables.has("usage_report_events") && [...sql.exec("PRAGMA table_info(usage_report_events)")].some(row => row.name === "report_format_version");
-    const obsoleteFormat = tables.has("usage_report_events") && [...sql.exec(hasFormat
-      ? "SELECT 1 FROM usage_report_events INDEXED BY usage_report_old_format WHERE report_format_version IS NULL OR report_format_version != 2 LIMIT 1"
-      : "SELECT 1 FROM usage_report_events LIMIT 1")].length > 0;
+    const obsoleteFormat = tables.has("usage_report_events") && (hasFormat ? unknownProjectionFormat(sql) : [...sql.exec("SELECT 1 FROM usage_report_events LIMIT 1")].length > 0);
     const previouslyComplete = saved?.complete === 1 && coverage !== undefined && coverage.verified_generation === coverage.generation && !obsoleteFormat;
     // Old writers may have acknowledged a prefix (or paired rows beyond the
     // pinned upper bound) in the old format. Reopen those, not obsolete rows
     // still ahead inside a current round: resetting those would never finish.
     const obsoleteOutsideRound = obsoleteFormat && saved !== undefined && [...sql.exec(
       "SELECT 1 FROM usage_report_events AS report" + (hasFormat ? " INDEXED BY usage_report_old_format" : "") + " JOIN usage_events AS ledger ON ledger.id = report.id WHERE " +
-      (hasFormat ? "(report.report_format_version IS NULL OR report.report_format_version != 2) AND " : "") + "(ledger.rowid <= ? OR ledger.rowid > ?) LIMIT 1", Number(saved.last_rowid), Number(saved.upper_rowid))].length > 0;
+      (hasFormat ? "(report.report_format_version IS NULL OR report.report_format_version != 2) AND (report.report_format_version IS NULL OR report.report_format_version < 2 OR report.report_format_version > 3) AND " : "") + "(ledger.rowid <= ? OR ledger.rowid > ?) LIMIT 1", Number(saved.last_rowid), Number(saved.upper_rowid))].length > 0;
     const freshRound = !previouslyComplete && (!coverage || coverage.round_generation !== coverage.generation || saved?.complete === 1 && obsoleteFormat || obsoleteOutsideRound);
     const upper = Number(freshRound || !saved ? [...sql.exec("SELECT COALESCE(MAX(rowid), 0) AS upper_rowid FROM usage_events")][0].upper_rowid : saved.upper_rowid);
     const last = Number(options.afterRowid ?? (freshRound ? 0 : saved?.last_rowid ?? 0));
     if (!Number.isSafeInteger(last) || last < 0 || last > upper || !Number.isSafeInteger(upper)) throw new Error("invalid migration watermark");
     const batch = previouslyComplete && options.afterRowid === undefined ? [] : [...sql.exec("SELECT rowid, id, occurred_at_ms, event_json FROM usage_events WHERE rowid > ? AND rowid <= ? ORDER BY rowid LIMIT ?", last, upper, batchSize)];
     const next = Number(batch.at(-1)?.rowid ?? upper), scanned = batch.length < batchSize || next === upper;
-    const projected = batch.filter(row => Number(row.occurred_at_ms) >= cutoff).map(row => { const event = JSON.parse(String(row.event_json)) as UsageEvent; projectUsageEvent(event); return event; });
+    const projected = batch.filter(row => Number(row.occurred_at_ms) >= cutoff).map(row => { const event = JSON.parse(String(row.event_json)) as UsageEvent; return { event, detail: projectUsageEvent(event) }; });
     // Explicit migration only: prune pre-trigger orphan/expired metadata, at most
     // one batch of deletes. Never perform this anti-join on a reporting read.
     const obsolete = !previouslyComplete && scanned && tables.has("usage_report_events") ? [...sql.exec("SELECT report.id FROM usage_report_events AS report LEFT JOIN usage_events AS ledger ON ledger.id = report.id WHERE ledger.id IS NULL OR report.occurred_at_ms < ? ORDER BY report.id LIMIT ?", cutoff, batchSize)] : [];
     const complete = scanned && obsolete.length < batchSize;
     const effects = new Map<string, UsageReportMigrationEffect>();
-    for (const event of projected) {
-      const detail = projectUsageEvent(event), key = detail.lane + ":" + detail.costClass;
+    for (const { detail } of projected) {
+      const key = detail.lane + ":" + detail.costClass;
       const effect = effects.get(key) ?? { lane: detail.lane, costClass: detail.costClass, calls: 0, proposedReportingMicros: detail.reportingCostMicros === null ? null : 0, recordedChargeMicros: 0 };
       effect.calls++; effect.recordedChargeMicros += detail.recordedChargeMicros ?? 0;
       if (effect.proposedReportingMicros !== null) effect.proposedReportingMicros += detail.reportingCostMicros ?? 0;
@@ -151,7 +208,7 @@ export function migrateUsageReport(sql: ReportSql, transaction: (fn: () => void)
       // remove projections for expired canonical rows without parsing their JSON.
       for (const row of obsolete) sql.exec("DELETE FROM usage_report_events WHERE id = ?", String(row.id));
       for (const row of batch) sql.exec("DELETE FROM usage_report_events WHERE id = ?", String(row.id));
-      for (const event of projected) if (!insertUsageReportEvent(sql, event)) throw new Error("reporting migration did not confirm projection");
+      for (const { event, detail } of projected) if (!insertProjectedUsageReportEvent(sql, event, detail)) throw new Error("reporting migration did not confirm projection");
       sql.exec("UPDATE usage_report_migration SET last_rowid = ?, upper_rowid = ?, complete = ? WHERE id = 1", next, upper, complete ? 1 : 0);
       sql.exec("UPDATE usage_report_coverage SET round_generation = generation, verified_generation = CASE WHEN ? = 1 THEN generation ELSE verified_generation END WHERE id = 1", complete ? 1 : 0);
     }
@@ -163,231 +220,323 @@ export function migrateUsageReport(sql: ReportSql, transaction: (fn: () => void)
   return result!;
 }
 
-const metricExpressions: Record<keyof UsageMetrics, string> = {
-  calls: "COUNT(*)", generationCalls: "SUM(call_kind = 'generation')", utilityCalls: "SUM(call_kind = 'utility')",
-  successfulCalls: "SUM(status = 'success')", errorCalls: "SUM(status NOT IN ('success', 'denied'))", deniedCalls: "SUM(status = 'denied')",
-  inputTokens: "SUM(input_tokens)", outputTokens: "SUM(output_tokens)", cachedInputTokens: "SUM(cached_input_tokens)", cacheWriteInputTokens: "SUM(cache_write_input_tokens)", reasoningOutputTokens: "SUM(reasoning_output_tokens)",
-  inputReportedCalls: "COUNT(input_tokens)", outputReportedCalls: "COUNT(output_tokens)", cacheReadReportedCalls: "COUNT(cached_input_tokens)", cacheWriteReportedCalls: "COUNT(cache_write_input_tokens)", reasoningReportedCalls: "COUNT(reasoning_output_tokens)",
-};
-export const usageMetricKeys = Object.keys(metricExpressions) as Array<keyof UsageMetrics>;
-export function emptyUsageMetrics(): UsageMetrics { return Object.fromEntries(usageMetricKeys.map(key => [key, 0])) as unknown as UsageMetrics; }
-const metricSql = Object.entries(metricExpressions).map(([key, expr]) => 'COALESCE(' + expr + ', 0) AS "' + key + '"').join(", ");
+// Use the same per-row contributions as complete reports and folded cells.
+// Nonnegative TOTAL is exact through MAX_SAFE_INTEGER; reject larger results.
+const metricSql = reportCounters.map(([name, expression]) => `TOTAL(${expression}) AS "${name}"`).join(", ");
+function dayBucket(buckets: UsageReportRange["buckets"]) {
+  if (!buckets.length) return "-1";
+  return "CASE " + buckets.map((b, i) => `WHEN occurred_at_ms >= ${b.start} AND occurred_at_ms < ${b.end} THEN ${i}`).join(" ") + " ELSE -1 END";
+}
 const filterColumns = { model: "model", provider: "provider", key: "key_id", status: "status", costClass: "cost_class", lane: "lane" };
-function filterTerms(query: UsageReportQuery) {
-  const terms: string[] = [], bindings: Array<string | number | null> = [];
+function reportFilters(query: UsageReportQuery, cells = false) {
+  const terms: string[] = [], bindings: string[] = [];
   for (const [key, column] of Object.entries(filterColumns)) {
     const value = query.filters[key as keyof typeof filterColumns];
-    if (value !== undefined) { if (value === null) terms.push(column + " IS NULL"); else { terms.push(column + " = ?"); bindings.push(value); } }
+    // Nullable dimensions are stored as x'' in cells. Keep equality indexable.
+    if (value === null) terms.push((cells ? cellDim(column, "c.") : column) + " IS NULL");
+    else if (value !== undefined) {
+      terms.push((cells ? "c." : "") + column + " = ?");
+      bindings.push(value);
+    }
   }
-  return { terms, bindings };
+  return { terms, where: terms.join(" AND ") || "1", bindings };
 }
 export function reportWhere(query: UsageReportQuery) {
   const { from, to } = query.range;
   if (!Number.isSafeInteger(from) || !Number.isSafeInteger(to) || from > to || to - from > reportRetentionMs) throw new Error("reporting SQL requires a bounded retained range of at most 30 days");
-  const filters = filterTerms(query);
+  const filters = reportFilters(query);
   return {
     where: ["tenant_id = ?", "policy_id = ?", ...(query.principal === undefined ? [] : ["principal_key = ?"]), "occurred_at_ms >= ?", "occurred_at_ms < ?", ...filters.terms].join(" AND "),
     bindings: [query.tenantId, query.policyId, ...(query.principal === undefined ? [] : [query.principal]), from, to, ...filters.bindings] as Array<string | number | null>,
   };
 }
-export interface UsageAggregateRow extends UsageMetrics { recordedChargeMicros: number; chargeReportedCalls: number; dimension: string; value: string | number | null; lane: UsageCostLane; costClass: UsageCostClass; amountMicros: number }
-export interface UsageReportHistory { historyComplete: boolean; projectionComplete?: boolean; historySource?: "projection" | "retained_ledger" }
-export interface UsageReportShard extends UsageReportHistory { rows: UsageAggregateRow[]; groupsTruncated: boolean }
 
-const scalarColumns = "model, provider, key_id, occurred_at_ms, status, call_kind, input_tokens, output_tokens, cached_input_tokens, cache_write_input_tokens, reasoning_output_tokens, lane, cost_class, reporting_cost_micros, recorded_charge_micros";
-function reportFilters(query: UsageReportQuery) {
-  const { terms, bindings } = filterTerms(query);
-  return { where: terms.length ? terms.join(" AND ") : "1", bindings };
+// The aggregate never fetches detail_json. Bound the width of the typed row
+// it actually visits, including the scope/fence columns. Reserve 8 bytes per
+// value for record overhead plus 8 for each numeric value (including NULL).
+const aggregateText = ['model','provider','key_id','status','call_kind','lane','cost_class'];
+const projectedText = ['id','tenant_id','policy_id','principal_key',...aggregateText];
+const projectedNumbers = ['occurred_at_ms','input_tokens','output_tokens','cached_input_tokens','cache_write_input_tokens','reasoning_output_tokens','reporting_cost_micros','recorded_charge_micros'];
+const byteLengths = (names: string[]) => names.map(name=>'COALESCE(length(CAST('+name+' AS BLOB)),0)').join(' + ');
+const projectedAggregateBytes = 8 * (projectedText.length + 2 * projectedNumbers.length) + ' + ' + byteLengths(projectedText);
+const scalarColumns = [...aggregateText,...projectedNumbers].join(', ');
+// Keep the legacy owner/time index for personal reads. Complete reports use
+// the tuple index shared with their measured event seeks.
+function sourceNames(q: UsageReportQuery, source: UsageVisibilityCut["source"], legacy = false) {
+  const scoped = q.principal !== undefined;
+  if (source === "projection") return { table: "usage_report_events", detail: "detail_json", index: scoped ? "usage_report_owner_range" : "usage_report_scope_range" };
+  const index = legacy ? (scoped ? "usage_events_policy_principal" : "usage_events_policy")
+    : (scoped ? "usage_events_report_owner" : "usage_events_report_scope");
+  return { table: "usage_events", detail: "event_json", index };
 }
-const jsonText = (field: string) => "CASE WHEN json_valid(event_json) THEN CASE WHEN json_type(event_json, '$." + field + "') = 'text' THEN json_extract(event_json, '$." + field + "') END END";
-const jsonCounter = (field: string) => {
-  const value = "json_extract(event_json, '$." + field + "')";
-  return "CASE WHEN json_valid(event_json) THEN CASE WHEN json_type(event_json, '$." + field + "') IN ('integer', 'real') AND " + value + " BETWEEN 0 AND 9007199254740991 AND " + value + " = CAST(" + value + " AS INTEGER) THEN CAST(" + value + " AS INTEGER) END END";
-};
-/** Scalar-only SQL twin of projectUsageEvent. The only JSON evaluated belongs to
- * this indexed canonical owner range. Never expand aliases or infer old ownership.
- * The ledger, not a UNION with sparse projection rows, is the sole source until
- * migration completes: each retained original occurs exactly once. */
-function retainedSource(query: UsageReportQuery, keyset = "", keysetBindings: Array<string | number | null> = [], cut?: UsageVisibilityCut) {
-  const range = reportWhere({ ...query, filters: {} });
-  const counters = ["input_tokens", "output_tokens", "cached_input_tokens", "cache_write_input_tokens", "reasoning_output_tokens", "actual_cost_micros", "reporting_known_cost_micros", "reporting_estimated_cost_micros"];
-  const texts = ["model", "credential_id", "cost_basis", "grant_lane", "request_format", "capability", "reporting_estimate_reason"];
-  const basisCase = "CASE cost_basis " + Object.entries(knownBasisClasses).map(([basis, cls]) => "WHEN '" + basis + "' THEN '" + cls + "'").join(" ") + " ELSE 'unknown' END";
-  return { cte: "owned AS MATERIALIZED (SELECT id, occurred_at_ms, principal_key, provider, status, " +
-    counters.map(field => jsonCounter(field) + " AS " + field).concat(texts.map(field => jsonText(field) + " AS " + field)).join(", ") +
-    " FROM usage_events INDEXED BY " + (query.principal === undefined ? "usage_events_policy" : "usage_events_policy_principal") + " WHERE " + range.where + visibilityWhere(cut, "usage_events") + keyset + "), " +
-    "validated AS (SELECT *, " + basisCase + " AS basis_class, " +
-    "CASE WHEN cached_input_tokens <= input_tokens THEN cached_input_tokens END AS cache_read, " +
-    "CASE WHEN cache_write_input_tokens <= input_tokens THEN cache_write_input_tokens END AS cache_write, " +
-    "CASE WHEN reasoning_output_tokens <= output_tokens THEN reasoning_output_tokens END AS reasoning FROM owned), " +
-    "classified AS (SELECT *, CASE WHEN actual_cost_micros IS NULL OR (basis_class = 'no_charge' AND actual_cost_micros != 0) THEN 'unknown' " +
-    "WHEN basis_class != 'unknown' THEN basis_class " +
-    "WHEN substr(cost_basis, 1, 9) = 'unpriced_' AND reporting_known_cost_micros > 0 AND reporting_known_cost_micros <= actual_cost_micros THEN 'partial' " +
-    "WHEN actual_cost_micros = 0 AND reporting_estimated_cost_micros IS NOT NULL AND reporting_estimate_reason != '' THEN 'estimated' ELSE 'unknown' END AS cost_class FROM validated), " +
-    "source AS (SELECT actual_cost_micros AS recorded_charge_micros, id, occurred_at_ms, principal_key, provider, status, model, credential_id AS key_id, input_tokens, output_tokens, " +
-    "CASE WHEN cache_read > input_tokens - cache_write THEN NULL ELSE cache_read END AS cached_input_tokens, " +
-    "CASE WHEN cache_read > input_tokens - cache_write THEN NULL ELSE cache_write END AS cache_write_input_tokens, reasoning AS reasoning_output_tokens, " +
-    "CASE WHEN request_format IN (" + [...utilityFormats].map(format => "'" + format + "'").join(", ") + ") OR (request_format = 'anthropic.messages' AND capability = 'llm.count_tokens') THEN 'utility' ELSE 'generation' END AS call_kind, " +
-    "CASE grant_lane WHEN 'subscription' THEN 'subscription' WHEN 'api_key' THEN 'api' WHEN 'environment' THEN 'api' ELSE 'unattributed' END AS lane, cost_class, " +
-    "CASE WHEN cost_class = 'unknown' THEN NULL WHEN basis_class = 'unknown' AND cost_class = 'partial' THEN reporting_known_cost_micros " +
-    "WHEN basis_class = 'unknown' AND cost_class = 'estimated' THEN reporting_estimated_cost_micros ELSE actual_cost_micros END AS reporting_cost_micros FROM classified)",
-    bindings: [...range.bindings, ...keysetBindings] };
+/** One canonical owner range, never a UNION with sparse projection rows.
+ * Retained filters run on normalized scalars, after the indexed scope/fence. */
+function sourceCte(query: UsageReportQuery, source: UsageVisibilityCut["source"], cut?: UsageVisibilityCut, legacy = false) {
+  const n = sourceNames(query, source, legacy);
+  const projected = source === "projection";
+  const range = reportWhere(projected ? query : { ...query, filters: {} });
+  const from = ` FROM ${n.table} INDEXED BY ${n.index} WHERE ${range.where}` + visibilityWhere(cut, n.table);
+  const select = legacy ? scalarColumns : "id, principal_key, " + scalarColumns;
+  if (projected) return { cte: `filtered AS ${legacy ? "" : "NOT "}MATERIALIZED (SELECT ${select}${from})`, bindings: range.bindings };
+  const filters = reportFilters(query);
+  const twin = twinCte("SELECT " + twinOwnedColumns() + from);
+  return { cte: twin + `, filtered AS MATERIALIZED (SELECT ${select} FROM source WHERE ${filters.where})`, bindings: [...range.bindings, ...filters.bindings] };
 }
 /** One indexed scalar range materialization; all three dimensions share it.
  * Lexical group selection is deterministic across shards; totals/buckets always include omitted groups. */
 export function queryUsageReport(sql: ReportSql, query: UsageReportQuery, cut?: UsageVisibilityCut): UsageReportShard {
   if (cut) validateUsageVisibility(sql, cut, query.range.from);
-  const history = reportHistory(sql, cut), range = reportWhere(query), column = { model: "model", provider: "provider", key: "key_id" }[query.groupBy];
-  const bucket = "CASE " + query.range.buckets.map((b, i) => "WHEN occurred_at_ms >= " + b.start + " AND occurred_at_ms < " + b.end + " THEN " + i).join(" ") + " ELSE -1 END";
-  const filters = reportFilters(query), retained = history.projectionComplete ? null : retainedSource(query, "", [], cut);
+  const history = reportHistory(sql, cut), column = { model: "model", provider: "provider", key: "key_id" }[query.groupBy];
+  const source = sourceCte(query, history.historySource, cut, true);
   const result = [...sql.exec(
-    "WITH " + (retained ? retained.cte + ", " : "") + "filtered AS MATERIALIZED (" +
-    "SELECT " + scalarColumns + " FROM " + (retained ? "source WHERE " + filters.where : "usage_report_events INDEXED BY usage_report_owner_range WHERE " + range.where + visibilityWhere(cut, "usage_report_events")) +
-    "), selected AS (SELECT DISTINCT " + column + " AS value FROM filtered ORDER BY value COLLATE BINARY LIMIT 101), " +
+    "WITH " + source.cte +
+    ", selected AS (SELECT DISTINCT " + column + " AS value FROM filtered ORDER BY value COLLATE BINARY LIMIT 101), " +
     "dimensions AS (SELECT 'total' AS dimension UNION ALL SELECT 'bucket' UNION ALL SELECT 'group'), " +
-    "expanded AS (SELECT filtered.*, dimension, CASE dimension WHEN 'group' THEN " + column + " WHEN 'bucket' THEN " + (query.range.buckets.length ? bucket : "-1") + " ELSE NULL END AS dimension_value " +
+    "expanded AS (SELECT filtered.*, dimension, CASE dimension WHEN 'group' THEN " + column + " WHEN 'bucket' THEN " + dayBucket(query.range.buckets) + " ELSE NULL END AS dimension_value " +
     "FROM filtered CROSS JOIN dimensions WHERE dimension != 'group' OR (" + column + " IS NULL AND EXISTS (SELECT 1 FROM selected WHERE value IS NULL)) OR " + column + " IN (SELECT value FROM selected)) " +
-    "SELECT dimension, dimension_value AS value, lane, cost_class AS costClass, " + metricSql + ", COALESCE(SUM(reporting_cost_micros), 0) AS amountMicros, TOTAL(recorded_charge_micros) AS recordedChargeMicros, COUNT(recorded_charge_micros) AS chargeReportedCalls " +
+    "SELECT dimension, dimension_value AS value, lane, cost_class AS costClass, " + metricSql + " " +
     "FROM expanded GROUP BY dimension, dimension_value, lane, cost_class ORDER BY dimension, dimension_value COLLATE BINARY, lane, cost_class",
-    ...(retained ? [...retained.bindings, ...filters.bindings] : range.bindings))] as unknown as UsageAggregateRow[];
-  // Nonnegative integer inputs: TOTAL stays exact through MAX_SAFE_INTEGER and
-  // avoids SQLite integer overflow; anything beyond that bound is unavailable.
-  if (result.some(row => [...usageMetricKeys, "recordedChargeMicros", "chargeReportedCalls", "amountMicros"].some(key => !Number.isSafeInteger(row[key as keyof UsageAggregateRow]) || Number(row[key as keyof UsageAggregateRow]) < 0))) throw new UsageVisibilityError("unavailable", "capacity");
+    ...source.bindings)] as unknown as UsageAggregateRow[];
+  for (const row of result) checkAggregate(row);
   const groups = new Set(result.filter(row => row.dimension === "group").map(row => row.value));
   return { rows: result, groupsTruncated: groups.size > 100, ...history };
 }
-export interface UsageEventPosition { at: number; id: string }
 export function queryUsageEvents(sql: ReportSql, query: UsageReportQuery, limit: number, before?: UsageEventPosition, includeEqualId = false, cut?: UsageVisibilityCut): { events: PersonalUsageEvent[] } & UsageReportHistory {
   if (cut) validateUsageVisibility(sql, cut, query.range.from);
-  const history = reportHistory(sql, cut), range = reportWhere(query);
+  const history = reportHistory(sql, cut);
   const keyset = before ? " AND (occurred_at_ms < ? OR (occurred_at_ms = ? AND id " + (includeEqualId ? "<=" : "<") + " ? COLLATE BINARY))" : "";
   const positions = before ? [before.at, before.at, before.id] : [];
-  if (history.projectionComplete) {
-    const events = [...sql.exec("SELECT detail_json FROM usage_report_events INDEXED BY usage_report_owner_range WHERE " + range.where + visibilityWhere(cut, "usage_report_events") + keyset + " ORDER BY occurred_at_ms DESC, id COLLATE BINARY DESC LIMIT ?", ...range.bindings, ...positions, limit + 1)].map(row => JSON.parse(String(row.detail_json)) as PersonalUsageEvent);
-    return { events, ...history };
-  }
-  if (Object.values(query.filters).every(value => value === undefined)) {
-    // The common unfiltered page does not classify the rest of the retained
-    // range. Read only the indexed keyset page and project its metadata in JS.
-    const events = [...sql.exec("SELECT event_json FROM usage_events INDEXED BY usage_events_policy_principal WHERE " + range.where + visibilityWhere(cut, "usage_events") + keyset + " ORDER BY occurred_at_ms DESC, id COLLATE BINARY DESC LIMIT ?", ...range.bindings, ...positions, limit + 1)]
-      .map(row => projectUsageEvent(JSON.parse(String(row.event_json)) as UsageEvent));
-    return { events, ...history };
-  }
-  const retained = retainedSource(query, keyset, positions, cut), filters = reportFilters(query);
-  // Only the bounded selected page fetches raw JSON. Classification/filtering and
-  // stable keysets precede LIMIT; only scalar owner metadata is materialized.
-  const events = [...sql.exec("WITH " + retained.cte + ", page AS MATERIALIZED (SELECT id, occurred_at_ms FROM source WHERE " + filters.where +
-    " ORDER BY occurred_at_ms DESC, id COLLATE BINARY DESC LIMIT ?) SELECT ledger.event_json FROM page JOIN usage_events AS ledger ON ledger.id = page.id ORDER BY page.occurred_at_ms DESC, page.id COLLATE BINARY DESC",
-    ...retained.bindings, ...filters.bindings, limit + 1)].map(row => projectUsageEvent(JSON.parse(String(row.event_json)) as UsageEvent));
+  const order = " ORDER BY occurred_at_ms DESC, id COLLATE BINARY DESC LIMIT ?";
+  const n = sourceNames(query, history.historySource, true);
+  const filters = reportFilters(query);
+  const classify = !history.projectionComplete && filters.terms.length > 0;
+  const range = reportWhere(classify ? { ...query, filters: {} } : query);
+  const from = ` FROM ${n.table} INDEXED BY ${n.index} WHERE ${range.where}` + visibilityWhere(cut, n.table) + keyset;
+  const bindings = [...range.bindings, ...positions];
+  // Only filtered canonical reads need scalar classification before LIMIT.
+  const rows = classify
+    ? sql.exec("WITH " + twinCte("SELECT " + twinOwnedColumns() + from) + ", page AS MATERIALIZED (SELECT id, occurred_at_ms FROM source WHERE " + filters.where + order +
+      ") SELECT ledger.event_json FROM page JOIN usage_events AS ledger ON ledger.id = page.id ORDER BY page.occurred_at_ms DESC, page.id COLLATE BINARY DESC",
+      ...bindings, ...filters.bindings, limit + 1)
+    : sql.exec("SELECT " + n.detail + from + order, ...bindings, limit + 1);
+  const events = [...rows].map(row => decodeDetail(row[n.detail], history.projectionComplete));
   return { events, ...history };
 }
+function decodeDetail(value: unknown, projected: boolean): PersonalUsageEvent {
+  const raw = JSON.parse(String(value));
+  return projected ? raw : projectUsageEvent(raw);
+}
 
-// Complete-query private transport. Only the service constructs these requests;
-// no public HTTP caller can choose a shard, source, clock, fence or work budget.
-import type { CompleteUsageQuery, CompleteUsageEvent, UsageGroupIdentity } from '../shared/usage-report.ts';
-import { usageDateTools, nextUsageDate } from './usage-report-range.ts';
-export const completeUsageLimits = Object.freeze({ shards: 64, fanout: 8, calls: 256, groups: 32768,
-  groupBytes: 16 * 1024 * 1024, candidateRows: 250000, totalRows: 1000000,
-  inputBytes: 64 * 1024 * 1024, visits: 8000000, classifiedBytes: 512 * 1024 * 1024,
-  pageBytes: 1024 * 1024, groupPage: 256, eventPage: 100 });
-export interface UsageShardInput {
-  action: 'capture' | 'preflight' | 'groups' | 'events' | 'validate'; tenantId: string; policyId: string;
-  query: CompleteUsageQuery; cut?: UsageVisibilityCut;
-  after?: UsageGroupIdentity; before?: UsageEventPosition; includeEqualId?: boolean; limit?: number;
-  allowance?: { rows: number; bytes: number };
-}
-export interface UsageCandidateSize { rows: number; bytes: number }
-export interface CompleteAggregateRow extends UsageAggregateRow { owner: string | null }
-export interface UsageGroupPage { rows: CompleteAggregateRow[]; next: UsageGroupIdentity | null; work: UsageCandidateSize }
-export type UsageShardResult = { kind: 'complete'; value: { cut: UsageVisibilityCut; work: UsageCandidateSize } | UsageCandidateSize | UsageGroupPage | { events: CompleteUsageEvent[]; hasMore: boolean; work: UsageCandidateSize } | { valid: true } }
-  | { kind: 'restart' | 'unavailable'; reason: UsageVisibilityError['reason'] };
-const capacity = (): never => { throw new UsageVisibilityError('unavailable', 'capacity'); };
-function invalidSource(): never { throw new UsageVisibilityError('unavailable', 'source'); }
-export function usageJsonBytes(value: unknown): number { return new TextEncoder().encode(JSON.stringify(value)).length; }
-function exact(value: unknown): asserts value is number { if (!Number.isSafeInteger(value) || Number(value) < 0) capacity(); }
-function boundedText(value: unknown, max = 512): asserts value is string {
-  if (typeof value !== 'string' || new TextEncoder().encode(value).length > max) invalidSource();
-}
-export function validateCompleteUsageQuery(input: unknown): asserts input is CompleteUsageQuery {
-  if (!input || typeof input !== 'object' || Array.isArray(input)) invalidSource();
-  const q = input as CompleteUsageQuery;
-  if (Object.keys(q).some(k => !['from','to','timezone','grain','groupBy','rankBy','rankOffset','filters'].includes(k))) invalidSource();
-  exact(q.from); exact(q.to);
-  if (q.from >= q.to || q.to - q.from > reportRetentionMs || !['day','minute'].includes(q.grain)
-    || q.grain === 'minute' && q.to - q.from > 86400000 || !['model','provider','key','user'].includes(q.groupBy)
-    || !['calls','tokens','recordedAmount'].includes(q.rankBy)) invalidSource();
-  if (q.rankOffset !== undefined) { exact(q.rankOffset); if (q.rankOffset > completeUsageLimits.groups) capacity(); }
-  boundedText(q.timezone,100); usageDateTools(q.timezone);
-  if (!q.filters || typeof q.filters !== 'object' || Array.isArray(q.filters)) invalidSource();
-  for (const key of Object.keys(q.filters)) {
-    if (!['user','key','model','provider','status','lane','costClass'].includes(key)) invalidSource();
-    if (key !== 'key') boundedText(q.filters[key as keyof typeof q.filters]);
-  }
-  const k = q.filters.key;
-  if (k !== undefined) {
-    if (!k || typeof k !== 'object' || Array.isArray(k) || Object.keys(k).some(x => !['kind','id'].includes(x))) invalidSource();
-    if (k.kind === 'credential') boundedText(k.id); else if (k.kind !== 'session' || Object.hasOwn(k,'id')) invalidSource();
-  }
-  if (q.filters.lane && !['api','subscription','unattributed'].includes(q.filters.lane)
-    || q.filters.costClass && !['calculated','fixed','estimated','upper_bound','partial','unknown','no_charge'].includes(q.filters.costClass)) invalidSource();
-}
-export function completeUsageBuckets(q: CompleteUsageQuery): UsageReportRange['buckets'] {
-  const buckets: UsageReportRange['buckets'] = [], tools = usageDateTools(q.timezone);
-  let start = q.from;
-  while (start < q.to) {
-    const end = Math.min(q.to, q.grain === 'minute' ? (Math.floor(start / 60000) + 1) * 60000 : tools.midnight(nextUsageDate(tools.label(start))));
-    if (end <= start || buckets.length >= (q.grain === 'minute' ? 1441 : 32)) capacity();
-    buckets.push({ start, end, label: q.grain === 'minute' ? new Date(start).toISOString() : tools.label(start) }); start = end;
-  }
-  return buckets;
-}
 function shardQuery(x: UsageShardInput): UsageReportQuery {
   const { user, key, ...filters } = x.query.filters;
   return { tenantId: x.tenantId, policyId: x.policyId, principal: user, groupBy: 'model',
     filters: { ...filters, ...(key ? { key: key.kind === 'session' ? null : key.id } : {}) },
     range: { from: x.query.from, to: x.query.to, timezone: x.query.timezone, retentionStart: x.query.from, clampedStart: false, buckets: [] } };
 }
-function sourceNames(q: UsageReportQuery, cut: UsageVisibilityCut) {
-  const projection = cut.source === 'projection';
-  return { table: projection ? 'usage_report_events' : 'usage_events', detail: projection ? 'detail_json' : 'event_json',
-    index: projection ? q.principal === undefined ? 'usage_report_scope_range' : 'usage_report_owner_range'
-      : q.principal === undefined ? 'usage_events_report_scope' : 'usage_events_report_owner' };
-}
 /** Lengths, not JSON extraction or unbounded COUNT. Conservative candidate work
  * includes later arrivals and rows subsequently rejected by equality filters. */
 function candidateSize(sql: ReportSql, q: UsageReportQuery, cut: UsageVisibilityCut): UsageCandidateSize {
-  const n = sourceNames(q,cut), r = reportWhere({ ...q, filters: {} });
-  const row = [...sql.exec('SELECT COUNT(*) AS rows, COALESCE(SUM(bytes),0) AS bytes FROM (SELECT length(CAST(' + n.detail + ' AS BLOB)) AS bytes FROM ' + n.table + ' INDEXED BY ' + n.index + ' WHERE ' + r.where + ' LIMIT 250001)', ...r.bindings)][0];
-  exact(row.rows); exact(row.bytes);
-  if (row.rows > completeUsageLimits.candidateRows || row.bytes > completeUsageLimits.inputBytes) capacity();
-  return { rows: row.rows, bytes: row.bytes };
-}
-function sourceCte(q: UsageReportQuery, cut: UsageVisibilityCut, keyset = '', positions: Array<string | number> = []) {
-  const n = sourceNames(q,cut), r = reportWhere(q);
-  if (cut.source === 'projection') return { cte: 'filtered AS MATERIALIZED (SELECT id, principal_key, ' + scalarColumns + ' FROM ' + n.table + ' INDEXED BY ' + n.index + ' WHERE ' + r.where + visibilityWhere(cut,n.table) + keyset + ')', bindings: [...r.bindings,...positions] };
-  // Reuse the v2 scalar normalizer; only the access path differs from the legacy reader.
-  const retained = retainedSource(q,keyset,positions,cut), filters = reportFilters(q);
-  return { cte: retained.cte.replace('INDEXED BY ' + (q.principal === undefined ? 'usage_events_policy' : 'usage_events_policy_principal'), 'INDEXED BY ' + n.index) + ', filtered AS MATERIALIZED (SELECT * FROM source WHERE ' + filters.where + ')', bindings: [...retained.bindings,...filters.bindings] };
+  const n = sourceNames(q,cut.source), r = reportWhere({ ...q, filters: {} });
+  const size = gross(sql, [`SELECT length(CAST(${n.detail} AS BLOB)) AS bytes FROM ${n.table} INDEXED BY ${n.index} WHERE ${r.where}`], r.bindings);
+  if (!fits(size)) capacity();
+  return size;
 }
 const identityOrder = '(owner IS NOT NULL), owner COLLATE BINARY, (value IS NOT NULL), value COLLATE BINARY';
 function sameIdentity(a: UsageGroupIdentity, b: UsageGroupIdentity): boolean { return a.owner === b.owner && a.value === b.value; }
+const cap = completeUsageLimits.candidateRows + 1;
+/** Rows/bytes a scan visits, capped at the limit + 1, including rows later rejected by filters or the cut. */
+function gross(sql: ReportSql, selects: string[], bindings: Array<string | number | null>, limit = cap, split = false): UsageCandidateSize {
+  if (!selects.length) return { rows: 0, bytes: 0 };
+  const edges = split ? ', COUNT(*) FILTER (WHERE edge) AS edgeRows, COALESCE(SUM(bytes) FILTER (WHERE edge),0) AS edgeBytes' : '';
+  const row = [...sql.exec('SELECT COUNT(*) AS rows, COALESCE(SUM(bytes), 0) AS bytes' + edges + ' FROM (' + selects.join(' UNION ALL ') + ' LIMIT ' + limit + ')', ...bindings)][0];
+  exact(row.rows); exact(row.bytes);
+  if (!split) return { rows: row.rows, bytes: row.bytes };
+  exact(row.edgeRows); exact(row.edgeBytes);
+  return { rows: row.rows, bytes: row.bytes, afterFold: { rows: row.edgeRows, bytes: row.edgeBytes } };
+}
+/** Per local bucket: whole quarter-hour slots come from cells, the remainder (range edges,
+ * any unaligned midnight) is read raw. Half-open throughout; no offset alignment assumed. */
+function cellLayout(x: UsageShardInput, q: UsageReportQuery) {
+  const buckets = completeUsageBuckets({ ...x.query, from: q.range.from, to: q.range.to }), blocks: number[][] = [], edges: number[][] = [];
+  buckets.forEach((b, i) => {
+    const lo = Math.ceil(b.start / reportCellSlotMs) * reportCellSlotMs, hi = Math.floor(b.end / reportCellSlotMs) * reportCellSlotMs;
+    if (lo < hi) { blocks.push([lo, hi, i]); if (b.start < lo) edges.push([b.start, lo]); if (hi < b.end) edges.push([hi, b.end]); } else edges.push([b.start, b.end]);
+  });
+  return { buckets, blocks, edges };
+}
+function cellParts(q: UsageReportQuery, layout: ReturnType<typeof cellLayout>, folded: number) {
+  const owner = q.principal !== undefined, base = 'tenant_id = ? AND policy_id = ?' + (owner ? ' AND principal_key = ?' : '');
+  const scope: Array<string | number | null> = [q.tenantId, q.policyId, ...(owner ? [q.principal!] : [])];
+  return { scope, blocks: 'blocks(lo, hi, bucket) AS (VALUES ' + layout.blocks.map(b => '(' + b.map(Number).join(', ') + ')').join(', ') + ')',
+    // Unfolded tail by rowid (the fold lag), and edges by time; both are visited in full.
+    raw: [{ from: 'usage_events NOT INDEXED WHERE rowid > ?', where: ' AND ' + base + ' AND EXISTS (SELECT 1 FROM blocks WHERE occurred_at_ms >= lo AND occurred_at_ms < hi)', bindings: [folded], scoped: true },
+      ...layout.edges.map(([a, b]) => ({ from: 'usage_events INDEXED BY ' + (owner ? 'usage_events_report_owner' : 'usage_events_report_scope') + ' WHERE ' + base + ' AND occurred_at_ms >= ? AND occurred_at_ms < ?', where: '', bindings: [...scope, a, b], scoped: false }))],
+    cells: 'blocks AS b CROSS JOIN usage_report_cells AS c' + (owner ? ' INDEXED BY usage_report_cells_owner' : '') + ' ON c.tenant_id = ? AND c.policy_id = ?' + (owner ? ' AND c.principal_key = ?' : '') + ' AND c.slot_ms >= b.lo AND c.slot_ms < b.hi' };
+}
+/** Gross physical work of one negotiated report plan, measured in the caller's transaction. */
+function measurePlan(sql: ReportSql, x: UsageShardInput, q: UsageReportQuery, cut: UsageVisibilityCut, plan: 'cells' | 'raw', rawLimit = cap, pending?: ReturnType<typeof cellLayout>): UsageCandidateSize {
+  if (plan === 'raw') {
+    const n = sourceNames(q, cut.source), r = reportWhere({ ...q, filters: {} });
+    const bytes = cut.source === 'projection' ? projectedAggregateBytes : 'length(CAST(event_json AS BLOB))';
+    // Split in the existing bounded scan. For projected reads the scalar width is not
+    // the canonical edge width, so do not use it to promise a smaller cells plan.
+    const split = !!pending && cut.source === 'retained_ledger';
+    const edge = split ? ', (' + (pending.edges.map(([a,b]) => `(occurred_at_ms >= ${a} AND occurred_at_ms < ${b})`).join(' OR ') || '0') + ') AS edge' : '';
+    return { ...gross(sql, ['SELECT ' + bytes + ' AS bytes' + edge + ' FROM ' + n.table + ' INDEXED BY ' + n.index + ' WHERE ' + r.where], r.bindings, rawLimit, split), plan };
+  }
+  const cells = x.query.grain === 'day' ? usableCells(sql) : null;
+  if (!cells) throw new UsageVisibilityError('unavailable', 'migration');
+  const layout = cellLayout(x, q), parts = cellParts(q, layout, cells.folded), cellRows = countCells(sql, layout, parts), tail = tailCharge(q, layout, parts);
+  const raw = gross(sql, parts.raw.map(p => 'SELECT '+(p.scoped ? tail.bytes : 'length(CAST(event_json AS BLOB))')+' AS bytes' + (pending ? `, ${p.scoped ? 0 : 1} AS edge` : '') + ' FROM '+p.from),
+    parts.raw.flatMap(p => p.scoped ? [...tail.bindings,...p.bindings] : p.bindings), cap, !!pending);
+  return { ...raw, cellRows, plan };
+}
+function countCells(sql: ReportSql, layout: ReturnType<typeof cellLayout>, parts: ReturnType<typeof cellParts>): number {
+  const n = layout.blocks.length ? Number([...sql.exec('WITH ' + parts.blocks + ' SELECT COUNT(*) AS n FROM (SELECT 1 FROM ' + parts.cells + ' LIMIT ' + (completeUsageLimits.cellRows + 1) + ')', ...parts.scope)][0].n) : 0;
+  exact(n); return n;
+}
+/** Bytes charged per unfolded-tail row. The rowid tail visits all owners, but SQLite evaluates the scope/time
+ * predicates *before* passing owned rows to the JSON normalizer. Charge every visit and the scalar predicate inputs
+ * even for a rejected row. The enclosing time span conservatively includes any gaps between whole slots. */
+function tailCharge(q: UsageReportQuery, layout: ReturnType<typeof cellLayout>, parts: ReturnType<typeof cellParts>) {
+  const tailScope = 'tenant_id = ? AND policy_id = ?' + (q.principal === undefined ? '' : ' AND principal_key = ?') + ' AND occurred_at_ms >= ? AND occurred_at_ms < ?';
+  return { bytes: '32 + '+byteLengths(['tenant_id','policy_id','principal_key'])+' + CASE WHEN '+tailScope+' THEN length(CAST(event_json AS BLOB)) ELSE 0 END',
+    bindings: [...parts.scope, layout.blocks[0]?.[0] ?? q.range.to, layout.blocks.at(-1)?.[1] ?? q.range.to] };
+}
+/** A retained cut's raw plan, measured in index order only while it stays within `rows` rows and `bytes` bytes: what
+ * measurePlan(raw) measures, or null once it passes either bound. `charge` receives what it visited either way. */
+function rawWithin(sql: ReportSql, q: UsageReportQuery, cut: UsageVisibilityCut, rows: number, bytes: number, charge: (w: UsageCandidateSize) => UsageCandidateSize): UsageCandidateSize | null {
+  const n = sourceNames(q, cut.source), r = reportWhere({ ...q, filters: {} }), seen = { rows: 0, bytes: 0 };
+  let within = true;
+  for (const row of sql.exec('SELECT length(CAST(event_json AS BLOB)) AS bytes FROM ' + n.table + ' INDEXED BY ' + n.index + ' WHERE ' + r.where + ' LIMIT ?', ...r.bindings, rows + 1)) {
+    exact(row.bytes); seen.rows++; seen.bytes += Number(row.bytes);
+    if (seen.rows > rows || seen.bytes > bytes) { within = false; break; }
+  }
+  charge(seen); return within ? { ...seen, plan: 'raw' } : null;
+}
+/** The cells plan measured against a fitting raw plan without rescanning: its edges, then the unfolded tail in rowid
+ * chunks growing from the raw plan's row count. Returns `raw` as soon as that raw part reads more rows and at least as
+ * many bytes; otherwise what measurePlan(cells) measures, having visited no more. `charge` receives every scan. */
+function cellsUnlessRawCheaper(sql: ReportSql, x: UsageShardInput, q: UsageReportQuery, folded: number, raw: UsageCandidateSize, charge: (w: UsageCandidateSize) => UsageCandidateSize): UsageCandidateSize {
+  const layout = cellLayout(x, q), parts = cellParts(q, layout, folded), tail = tailCharge(q, layout, parts), edges = parts.raw.filter(p => !p.scoped);
+  const seen = { ...charge(gross(sql, edges.map(p => 'SELECT length(CAST(event_json AS BLOB)) AS bytes FROM ' + p.from), edges.flatMap(p => p.bindings))) };
+  const afterFold = { rows: seen.rows, bytes: seen.bytes };
+  const cheaper = () => seen.rows > raw.rows && seen.bytes >= raw.bytes;
+  for (let after = folded, chunk = raw.rows + 1; !cheaper() && seen.rows < cap; chunk *= 2) {
+    const want = Math.min(chunk, cap - seen.rows), page = [...sql.exec('SELECT COUNT(*) AS rows, COALESCE(SUM(b), 0) AS bytes, MAX(r) AS last FROM (SELECT rowid AS r, ' + tail.bytes + ' AS b FROM usage_events NOT INDEXED WHERE rowid > ? ORDER BY rowid LIMIT ?)', ...tail.bindings, after, want)][0];
+    exact(page.rows); exact(page.bytes); charge({ rows: page.rows, bytes: page.bytes });
+    seen.rows += page.rows; seen.bytes += page.bytes;
+    if (page.rows < want) break;
+    after = Number(page.last);
+  }
+  if (cheaper()) return { ...raw, afterFold };
+  const cellRows = countCells(sql, layout, parts);
+  charge({ rows: 0, bytes: 0, cellRows });
+  return { rows: seen.rows, bytes: seen.bytes, cellRows, plan: 'cells', afterFold };
+}
+/** Capture/preflight choice: cells when usable and within limits; otherwise today's raw path. A large raw part (the
+ * unfolded tail while cells catch up) is visited whatever the owner or range, so the raw plan runs instead when it
+ * reads fewer raw rows and no more bytes (and so also visits less).
+ * The result carries every row and cell its measurements visited, so the service charges rejected probes too. */
+function measureReport(sql: ReportSql, x: UsageShardInput, q: UsageReportQuery, cut: UsageVisibilityCut): UsageCandidateSize {
+  const probe = { rows: 0, bytes: 0 }, charge = (w: UsageCandidateSize) => { probe.rows += w.rows + (w.cellRows ?? 0); probe.bytes += w.bytes; return w; };
+  const layout = cellLayout(x, q), eligible = x.query.grain === 'day' && layout.blocks.length > 0, cells = eligible ? usableCells(sql) : null;
+  const pending = eligible && (!cells || cells.folding) && !cellsPaused(sql) ? layout : undefined;
+  const done = ({afterFold,...w}: UsageCandidateSize): UsageCandidateSize => ({ ...w, probe, ...(pending && afterFold ? {afterFold} : {}) });
+  function measureEdges() {
+    const edges = cellParts(q, layout, 0).raw.slice(1);
+    return charge(gross(sql, edges.map(p => 'SELECT length(CAST(event_json AS BLOB)) AS bytes FROM ' + p.from), edges.flatMap(p => p.bindings)));
+  }
+  if (cut.source === 'projection') {
+    // Projection widths cannot price canonical partial slots. Reuse a complete
+    // cell probe or measure only those indexed edges while folding is pending.
+    const projected = (raw: UsageCandidateSize, folded?: UsageCandidateSize) => {
+      if (!pending || !raw.rows || (folded?.cellRows ?? 0) > completeUsageLimits.cellRows) return done(raw);
+      const afterFold = folded && folded.rows < cap && folded.afterFold ? folded.afterFold : measureEdges();
+      if (!fits(raw) && fits(afterFold)) throw new UsageVisibilityError('unavailable', 'migration');
+      return done({ ...raw, afterFold });
+    };
+    // Select the aggregation plan independently of the pinned detail source.
+    // Do not probe an unrelated unfolded tail for a small personal range.
+    // An indexed prefix gives a lower bound for the alternative: if even
+    // that prefix costs more than the complete cells plan, stop probing. It
+    // never supplies totals or authorizes execution of a truncated raw plan.
+    const limit = cells && cells.tailUpperBound < 8192 ? 8192 : cap;
+    let raw = charge(measurePlan(sql, x, q, cut, 'raw', limit));
+    const prefix = limit < cap && raw.rows === limit;
+    if (!cells || (!prefix && fits(raw) && raw.rows <= 512 && raw.bytes <= 1024 * 1024)) return projected(raw);
+    // Rowid gaps can make the span much larger than the actual tail. Prove
+    // the tail really visits at least as many rows before dismissing cells.
+    if (!prefix && fits(raw) && cells.tailUpperBound >= raw.rows) {
+      const tail = charge(gross(sql, ['SELECT 8 AS bytes FROM usage_events NOT INDEXED WHERE rowid > ?'], [cells.folded], raw.rows));
+      if (tail.rows === raw.rows) return projected(raw);
+    }
+    const folded = charge(measurePlan(sql, x, q, cut, 'cells', cap, pending));
+    const cheaper = () => folded.rows + (folded.cellRows ?? 0) <= raw.rows && folded.bytes <= raw.bytes;
+    if (fits(folded) && cheaper()) return done(folded);
+    if (prefix) raw = charge(measurePlan(sql, x, q, cut, 'raw'));
+    return fits(folded) && (!fits(raw) || cheaper()) ? done(folded) : projected(raw, folded);
+  }
+  const lag = completeUsageLimits.candidateRows / 10, share = completeUsageLimits.classifiedBytes / completeUsageLimits.shards;
+  // While a tail wider than the fold lag catches up, the scoped raw range is measured first, while it stays within that
+  // lag and one shard's share of the classified-byte budget: rowid gaps can make the span wide while the real tail is
+  // small, and a discarded probe must not exhaust the budget. A raw plan within both is set against the cells plan
+  // without rescanning, which stops once raw provably reads fewer rows and no more bytes; otherwise the steps below decide.
+  let raw = cells && cells.tailUpperBound > lag ? rawWithin(sql, q, cut, lag, share, charge) : null;
+  const viaCells = !cells ? null : raw ? cellsUnlessRawCheaper(sql, x, q, cells.folded, raw, charge) : charge(measurePlan(sql, x, q, cut, 'cells', cap, pending));
+  if (viaCells?.plan === 'raw') return done(viaCells);
+  const cellsFit = viaCells && fits(viaCells) ? viaCells : null;
+  // A steady-state tail (the fold lag) is small: no raw probe.
+  if (cellsFit && cellsFit.rows <= completeUsageLimits.totalRows / completeUsageLimits.shards && cellsFit.bytes <= completeUsageLimits.inputBytes / completeUsageLimits.shards) return done(cellsFit);
+  // Raw wins only on strictly fewer rows and no more bytes. Reaching
+  // the cells row count proves it cannot win; never execute that prefix.
+  raw ??= charge(measurePlan(sql, x, q, cut, 'raw', cellsFit ? cellsFit.rows : cap, pending));
+  if (fits(raw) && (!cellsFit || raw.rows < cellsFit.rows && raw.bytes <= cellsFit.bytes)) return done({ ...raw, afterFold: raw.afterFold ?? viaCells?.afterFold });
+  if (cellsFit) return done(cellsFit);
+  if (viaCells && (viaCells.cellRows ?? 0) > completeUsageLimits.cellRows) return done(viaCells);
+  // Retryable only while folding can still shrink the work: cells not yet built or rows left to
+  // fold, and the partial-slot edges that always stay raw fit on their own. A storage pause or
+  // oversized edges are limits the caller must narrow around.
+  if (pending) {
+    // A capped prefix may omit edges. Only remeasure when neither scan reached exhaustion.
+    const measured = raw.rows < cap ? raw.afterFold : viaCells && viaCells.rows < cap ? viaCells.afterFold : undefined;
+    const edgeWork = measured ?? measureEdges();
+    if (fits(edgeWork)) throw new UsageVisibilityError('unavailable', 'migration');
+  }
+  return done(viaCells ?? raw);
+}
 function groupPage(sql: ReportSql, x: UsageShardInput, q: UsageReportQuery, work: UsageCandidateSize): UsageGroupPage {
-  const source = sourceCte(q,x.cut!), group = x.query.groupBy;
+  const group = x.query.groupBy, folded = work.plan === 'cells' ? usableCells(sql)?.folded : undefined;
+  if (work.plan === 'cells' && folded === undefined) throw new UsageVisibilityError('unavailable', 'migration');
   const owner = group === 'key' ? 'principal_key' : 'NULL', value = { model:'model',provider:'provider',key:'key_id',user:'principal_key' }[group];
   const after = x.after, keyset = after ? " WHERE ((owner IS NOT NULL), COALESCE(owner,'') COLLATE BINARY, (value IS NOT NULL), COALESCE(value,'') COLLATE BINARY) > (?, ?, ?, ?)" : '';
   const positions = after ? [Number(after.owner !== null),after.owner ?? '',Number(after.value !== null),after.value ?? ''] : [];
   const buckets = completeUsageBuckets(x.query);
   const bucket = x.query.grain === 'minute' ? 'CAST(occurred_at_ms / 60000 AS INTEGER) - ' + Math.floor(q.range.from / 60000)
-    : 'CASE ' + buckets.map((b,i) => 'WHEN occurred_at_ms >= ' + b.start + ' AND occurred_at_ms < ' + b.end + ' THEN ' + i).join(' ') + ' ELSE -1 END';
-  const cursor = sql.exec('WITH ' + source.cte + ', identified AS (SELECT *, ' + owner + ' AS owner, ' + value + ' AS value FROM filtered), '
-    + 'selected AS MATERIALIZED (SELECT DISTINCT owner,value FROM identified' + keyset + ' ORDER BY ' + identityOrder + ' LIMIT 257), '
-    + "expanded AS (SELECT 'group' AS dimension, f.owner, f.value, f.* FROM identified f JOIN selected s ON f.owner IS s.owner AND f.value IS s.value"
-    + (after ? '' : " UNION ALL SELECT 'total',NULL,NULL,f.* FROM identified f UNION ALL SELECT 'bucket',NULL," + bucket + ',f.* FROM identified f') + ') '
-    + 'SELECT dimension,owner,value,lane,cost_class AS costClass,' + metricSql + ', COALESCE(SUM(reporting_cost_micros),0) AS amountMicros, TOTAL(recorded_charge_micros) AS recordedChargeMicros, COUNT(recorded_charge_micros) AS chargeReportedCalls '
-    + 'FROM expanded GROUP BY dimension,owner,value,lane,cost_class ORDER BY dimension,' + identityOrder + ',lane,cost_class', ...source.bindings,...positions) as unknown as Iterable<CompleteAggregateRow>;
+    : dayBucket(buckets);
+  const counters = (alias: string) => reportCounters.map(([name]) => alias + '"' + name + '"').join(', ');
+  const fromRows = (table: string) => 'SELECT principal_key, key_id, model, provider, lane, cost_class, ' + bucket + ' AS bucket, ' + reportCounters.map(([name, expression]) => expression + ' AS "' + name + '"').join(', ') + ' FROM ' + table;
+  let weighted: string, bindings: Array<string | number | null>;
+  if (folded !== undefined) {
+    // Every term is a nonnegative sum of rows visible at the cut: folded cells, unfolded tail, edges.
+    const parts = cellParts(q, cellLayout(x, q), folded), filters = reportFilters(q), cellFilter = reportFilters(q, true);
+    weighted = parts.blocks + ', ' + twinCte(parts.raw.map(p => 'SELECT ' + twinOwnedColumns() + ' FROM ' + p.from + p.where + visibilityWhere(x.cut, 'usage_events')).join(' UNION ALL ')) +
+      ', weighted AS (' + fromRows('source WHERE ' + filters.where) + ' UNION ALL SELECT ' + ['principal_key', 'key_id', 'model', 'provider', 'lane', 'cost_class'].map(d => cellDim(d, 'c.')).join(', ') + ', b.bucket, ' + counters('c.') + ' FROM ' + parts.cells + ' WHERE ' + cellFilter.where + ')';
+    bindings = [...parts.raw.flatMap(p => p.scoped ? [...p.bindings, ...parts.scope] : p.bindings), ...filters.bindings, ...parts.scope, ...cellFilter.bindings];
+  } else {
+    const source = sourceCte(q, x.cut!.source, x.cut);
+    weighted = source.cte + ', weighted AS (' + fromRows('filtered') + ')'; bindings = source.bindings;
+  }
+  const totals = reportCounters.map(([name]) => 'TOTAL("' + name + '") AS "' + name + '"').join(', ');
+  const cursor = sql.exec('WITH ' + weighted + ', compact AS MATERIALIZED (SELECT ' + owner + ' AS owner, ' + value + ' AS value, lane, cost_class, bucket, ' + totals + ' FROM weighted GROUP BY 1, 2, 3, 4, 5), '
+    + 'selected AS MATERIALIZED (SELECT DISTINCT owner,value FROM compact' + keyset + ' ORDER BY ' + identityOrder + ' LIMIT 257), '
+    + "expanded AS (SELECT 'group' AS dimension, c.owner AS owner, c.value AS value, c.lane AS lane, c.cost_class AS cost_class, " + counters('c.') + ' FROM compact c JOIN selected s ON c.owner IS s.owner AND c.value IS s.value'
+    + (after ? '' : " UNION ALL SELECT 'total', NULL, NULL, lane, cost_class, " + counters('') + " FROM compact UNION ALL SELECT 'bucket', NULL, bucket, lane, cost_class, " + counters('') + ' FROM compact') + ') '
+    + 'SELECT dimension, owner, value, lane, cost_class AS costClass, ' + totals + ' FROM expanded GROUP BY dimension, owner, value, lane, cost_class ORDER BY dimension, ' + identityOrder + ', lane, cost_class', ...bindings, ...positions) as unknown as Iterable<CompleteAggregateRow>;
+  // TOTAL of nonnegative integers is exact while the result is <= MAX_SAFE_INTEGER; exact() rejects the rest.
   const rows: CompleteAggregateRow[] = []; let bytes = 128;
   for (const row of cursor) {
-    for (const key of [...usageMetricKeys,'amountMicros','recordedChargeMicros','chargeReportedCalls'] as const) exact(row[key]);
+    checkAggregate(row);
     bytes += usageJsonBytes(row) + 1; if (bytes > completeUsageLimits.pageBytes) capacity(); rows.push(row);
   }
   const identities: UsageGroupIdentity[] = [];
@@ -399,30 +548,57 @@ function groupPage(sql: ReportSql, x: UsageShardInput, q: UsageReportQuery, work
   return { rows: more ? rows.filter(r => r.dimension !== 'group' || !sameIdentity({owner:r.owner,value:r.value as string | null},identities[256])) : rows, next:last, work };
 }
 const detailKeys = ['id','occurredAt','provider','model','keyId','capability','callKind','status','statusCode','durationMs','inputTokens','outputTokens','cachedInputTokens','cacheWriteInputTokens','reasoningOutputTokens','lane','costClass','reportingCostMicros','estimateReason','recordedChargeMicros','costBasis','pricingRef','requestedTier','servedTier','compoundRequestId','compoundStage'] as const;
-function eventPage(sql: ReportSql, x: UsageShardInput, q: UsageReportQuery, work: UsageCandidateSize) {
-  const n = sourceNames(q,x.cut!), before = x.before;
-  const keyset = before ? ' AND (occurred_at_ms < ? OR (occurred_at_ms = ? AND id ' + (x.includeEqualId ? '<=' : '<') + ' ? COLLATE BINARY))' : '';
-  const positions = before ? [before.at,before.at,before.id] : [];
-  const direct = x.cut!.source === 'projection' || Object.values(q.filters).every(v => v === undefined);
-  const range = reportWhere(q), source = direct ? null : sourceCte(q,x.cut!,keyset,positions);
-  // Common pages are a true indexed lookahead. Only filtered retained reads
-  // classify the candidate range; their full work is charged on EVERY request.
-  // Preflight selected metadata lengths before fetching/parsing any detail JSON.
-  const page = source ? [...sql.exec('WITH ' + source.cte + ', page AS (SELECT id,occurred_at_ms,principal_key,provider,status FROM filtered ORDER BY occurred_at_ms DESC,id COLLATE BINARY DESC LIMIT ?) SELECT p.id,p.occurred_at_ms,p.principal_key,p.provider,p.status,length(CAST(d.' + n.detail + ' AS BLOB)) AS bytes FROM page p JOIN ' + n.table + ' d ON p.id=d.id ORDER BY p.occurred_at_ms DESC,p.id COLLATE BINARY DESC', ...source.bindings,x.limit!+1)]
-    : [...sql.exec('SELECT id,occurred_at_ms,principal_key,provider,status,length(CAST(' + n.detail + ' AS BLOB)) AS bytes FROM ' + n.table + ' INDEXED BY ' + n.index + ' WHERE ' + range.where + visibilityWhere(x.cut,n.table) + keyset + ' ORDER BY occurred_at_ms DESC,id COLLATE BINARY DESC LIMIT ?',...range.bindings,...positions,x.limit!+1)];
+// Walk the owner/time index in order. Count candidates *before* visibility
+// and exact filters, and check lengths before asking SQLite to classify JSON.
+// A full matching lookahead or exhaustion proves the answer; a budget limit
+// never masquerades as end-of-history.
+function seekEventPage(sql: ReportSql, x: UsageShardInput, q: UsageReportQuery, allowance: UsageCandidateSize) {
+  const cut=x.cut!, n=sourceNames(q,cut.source), filters=reportFilters(q), filtered=filters.terms.length > 0;
+  const needed=x.limit!+1, page: Record<string, unknown>[]=[];
+  const work: UsageCandidateSize={plan:'events',rows:0,bytes:0};
+  let before=x.before, inclusive=x.includeEqualId;
+  while(page.length<needed){
+    // Use just one upper bound so SQLite seeks the entire tuple even when
+    // many events share a timestamp. Both cut bounds still apply.
+    const anchored=before && before.at<q.range.to ? before : undefined;
+    const seek=anchored?'(occurred_at_ms,id) '+(inclusive?'<=':'<')+' (?,?)':'occurred_at_ms < ?';
+    const projected=cut.source==='projection';
+    const scope=(projected?'tenant_id = ? AND ':'')+'policy_id = ?'+(q.principal===undefined?'':' AND principal_key = ?');
+    const bounds=[...(projected?[q.tenantId]:[]),q.policyId,...(q.principal===undefined?[]:[q.principal]),q.range.from,...(anchored?[anchored.at,anchored.id]:[q.range.to])];
+    const count=Math.min(filtered?512:needed-page.length, allowance.rows-work.rows+1);
+    const batch=[...sql.exec('SELECT id,occurred_at_ms,principal_key,provider,status,length(CAST('+n.detail+' AS BLOB)) AS bytes, (tenant_id = ?'+visibilityWhere(cut,n.table)+') AS visible FROM '+n.table+' INDEXED BY '+n.index+' WHERE '+scope+' AND occurred_at_ms >= ? AND '+seek+' ORDER BY occurred_at_ms DESC,id DESC LIMIT ?', q.tenantId,...bounds,count)];
+    work.rows+=batch.length;
+    for(const row of batch){exact(row.bytes);work.bytes+=row.bytes;}
+    if(work.rows>allowance.rows||work.bytes>allowance.bytes)capacity();
+    let visible=batch.filter(r=>r.visible===1);
+    if(filtered && visible.length){
+      const byId=' FROM '+n.table+' WHERE id IN (SELECT value FROM json_each(?))';
+      const match=cut.source==='projection'?'SELECT id'+byId+' AND '+filters.where
+        :'WITH '+twinCte('SELECT '+twinOwnedColumns()+byId)+' SELECT id FROM source WHERE '+filters.where;
+      const ids=new Set([...sql.exec(match,JSON.stringify(visible.map(r=>r.id)),...filters.bindings)].map(r=>r.id));
+      visible=visible.filter(r=>ids.has(r.id));
+    }
+    page.push(...visible.slice(0,needed-page.length));
+    if(batch.length<count)break;
+    const last=batch.at(-1)!;before={at:Number(last.occurred_at_ms),id:String(last.id)};inclusive=false;
+  }
+  return {page,work};
+}
+function materializeEvents(sql: ReportSql,x: UsageShardInput,q: UsageReportQuery,work: UsageCandidateSize,page: Record<string, unknown>[]) {
+  const n=sourceNames(q,x.cut!.source);
   let bytes = 0;
   for (const row of page) { exact(row.bytes); bytes += row.bytes; if (bytes > completeUsageLimits.pageBytes) capacity(); }
   const events = page.slice(0,x.limit).map(row => {
-    const raw = JSON.parse(String([...sql.exec('SELECT ' + n.detail + ' AS detail FROM ' + n.table + ' WHERE id = ?',String(row.id))][0].detail));
-    const detail = x.cut!.source === 'projection' ? raw as PersonalUsageEvent : projectUsageEvent(raw as UsageEvent);
+    const raw = [...sql.exec('SELECT ' + n.detail + ' AS detail FROM ' + n.table + ' WHERE id = ?',String(row.id))][0];
+    const detail = decodeDetail(raw.detail, x.cut!.source === 'projection');
     if (detail.id !== row.id || detail.occurredAt !== row.occurred_at_ms || detail.provider !== row.provider || detail.status !== row.status) invalidSource();
     const numeric = ['statusCode','durationMs','inputTokens','outputTokens','cachedInputTokens','cacheWriteInputTokens','reasoningOutputTokens','reportingCostMicros','recordedChargeMicros'] as const;
     for (const key of numeric) if (detail[key] !== null) exact(detail[key]);
     for (const key of detailKeys) if (key !== 'occurredAt' && !(numeric as readonly string[]).includes(key)) {
       const value = detail[key]; if (value !== null && value !== undefined && typeof value !== 'string') invalidSource();
     }
-    if (!['generation','utility'].includes(detail.callKind) || !['api','subscription','unattributed'].includes(detail.lane)
-      || !['calculated','fixed','estimated','upper_bound','partial','unknown','no_charge'].includes(detail.costClass)
+    if (!['generation','utility'].includes(detail.callKind) || !usageCostLanes.has(detail.lane)
+      || !usageCostClasses.has(detail.costClass)
       || (detail.costClass === 'unknown') !== (detail.reportingCostMicros === null)) invalidSource();
     return { ...Object.fromEntries(detailKeys.map(key => [key,detail[key] ?? null])), user: row.principal_key } as CompleteUsageEvent;
   });
@@ -438,10 +614,13 @@ export function dispatchCompleteUsageShard(sql: ReportSql, input: unknown, now =
     if (Object.keys(x).some(k => !['action','tenantId','policyId','query','cut','after','before','includeEqualId','limit','allowance'].includes(k)) || !['capture','preflight','groups','events','validate'].includes(x.action)) invalidSource();
     boundedText(x.tenantId,2048); boundedText(x.policyId,2048); validateCompleteUsageQuery(x.query);
     maintainUsageVisibility(sql,now);
+    // Report capture/preflight opt into plan negotiation; anything else keeps the legacy measure.
+    const negotiate = x.allowance !== undefined && 'plan' in x.allowance && x.allowance.plan === 'report';
+    if (negotiate && !['capture','preflight'].includes(x.action)) invalidSource();
     if (x.action === 'capture') {
       const cut = openUsageReportCut(sql,x.query.from,now);
-      const q = shardQuery({...x,query:{...x.query,from:Math.min(x.query.to,cut.floor)}});
-      return { kind:'complete',value:{cut,work:candidateSize(sql,q,cut)} };
+      const at = {...x,query:{...x.query,from:Math.min(x.query.to,cut.floor)}}, q = shardQuery(at);
+      return { kind:'complete',value:{cut,work:negotiate ? measureReport(sql,at,q,cut) : candidateSize(sql,q,cut)} };
     }
     if (!x.cut) invalidSource();
     validateUsageVisibility(sql,x.cut,x.query.from,now); reportHistory(sql,x.cut);
@@ -449,12 +628,23 @@ export function dispatchCompleteUsageShard(sql: ReportSql, input: unknown, now =
     if (x.after) { for (const key of ['owner','value'] as const) if (x.after[key] !== null) boundedText(x.after[key],8192); }
     if (x.before) { exact(x.before.at); boundedText(x.before.id,8192); }
     if (x.includeEqualId !== undefined && typeof x.includeEqualId !== 'boolean') invalidSource();
-    if (x.action === 'events' && (!Number.isInteger(x.limit) || x.limit! < 1 || x.limit! > 100)) invalidSource();
-    const q = shardQuery(x), work = candidateSize(sql,q,x.cut);
-    if (x.action === 'preflight') return {kind:'complete',value:work};
-    if (!x.allowance) invalidSource(); exact(x.allowance.rows); exact(x.allowance.bytes);
-    if (work.rows > x.allowance.rows || work.bytes > x.allowance.bytes) capacity();
-    const result = x.action === 'groups' ? groupPage(sql,x,q,work) : eventPage(sql,x,q,work);
+    if ((x.action === 'events' || x.action === 'preflight' && x.limit !== undefined) && (!Number.isInteger(x.limit) || x.limit! < 1 || x.limit! > 100)) invalidSource();
+    const q = shardQuery(x);
+    const eventMax={rows:completeUsageLimits.candidateRows,bytes:completeUsageLimits.inputBytes};
+    if(x.action==='preflight' && x.limit!==undefined){
+      const max=x.allowance??eventMax;exact(max.rows);exact(max.bytes);
+      return {kind:'complete',value:seekEventPage(sql,x,q,{rows:Math.min(max.rows,eventMax.rows),bytes:Math.min(max.bytes,eventMax.bytes)}).work};
+    }
+    if (x.action === 'preflight') return {kind:'complete',value:negotiate ? measureReport(sql,x,q,x.cut) : candidateSize(sql,q,x.cut)};
+    const allowance = x.allowance as UsageCandidateSize | undefined;
+    if (!allowance) invalidSource(); exact(allowance.rows); exact(allowance.bytes);
+    if (allowance.plan !== undefined && !(allowance.plan==='events' && x.action==='events') && !(x.action==='groups' && ['cells','raw'].includes(allowance.plan))) invalidSource();
+    if (allowance.cellRows !== undefined) exact(allowance.cellRows);
+    if (!fits(allowance)) capacity();
+    const selected = x.action === 'events' ? seekEventPage(sql,x,q,allowance) : undefined;
+    const work = allowance.plan === 'events' ? selected!.work : allowance.plan === 'raw' || allowance.plan === 'cells' ? measurePlan(sql,x,q,x.cut,allowance.plan) : candidateSize(sql,q,x.cut);
+    if (work.rows > allowance.rows || work.bytes > allowance.bytes || (work.cellRows ?? 0) > (allowance.cellRows ?? 0) || !fits(work)) capacity();
+    const result = selected ? materializeEvents(sql,x,q,work,selected.page) : groupPage(sql,x,q,work);
     // Same transaction; requalification also covers empty pages and empty shards.
     validateUsageVisibility(sql,x.cut,x.query.from,now); reportHistory(sql,x.cut);
     if (usageJsonBytes(result) > completeUsageLimits.pageBytes - 128) capacity();

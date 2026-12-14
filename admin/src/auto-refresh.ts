@@ -13,11 +13,13 @@ export function installAutoRefresh(
   };
   const interval = windowTarget.setInterval(refreshWhenVisible, AUTO_REFRESH_INTERVAL_MS);
   windowTarget.addEventListener("focus", refreshWhenVisible);
+  windowTarget.addEventListener("online", refreshWhenVisible);
   documentTarget.addEventListener("visibilitychange", refreshWhenVisible);
 
   return () => {
     windowTarget.clearInterval(interval);
     windowTarget.removeEventListener("focus", refreshWhenVisible);
+    windowTarget.removeEventListener("online", refreshWhenVisible);
     documentTarget.removeEventListener("visibilitychange", refreshWhenVisible);
   };
 }

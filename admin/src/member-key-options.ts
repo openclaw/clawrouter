@@ -5,6 +5,6 @@ export function credentialExpiryLabel(expiresAt?: string | null, at = Date.now()
   const days = Math.ceil((Date.parse(expiresAt) - at) / 86_400_000);
   return { label: days <= 0 ? `expired on ${expiresAt.slice(0, 10)}` : `expires in ${days} days`, warning: days < 14 };
 }
-export function keyTierChoices(policy: Pick<SessionPolicyLimits, "serviceTiers" | "models"> | undefined, fast: boolean, ultrafast: boolean): string[] {
+export function keyTierChoices(policy: Pick<SessionPolicyLimits, "policyId" | "serviceTiers" | "models"> | undefined, fast: boolean, ultrafast: boolean): string[] {
   return grantedServiceTiers(policy ?? {}).filter(tier => tier !== "priority" || fast).filter(tier => tier !== "ultrafast" || ultrafast);
 }

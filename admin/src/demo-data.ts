@@ -1,19 +1,46 @@
 import { accessMap, effectiveAccess, policyCoversProvider, policyUsageFallback, readinessMap, tenantSummaryFallback } from "./domain";
-import { demoCatalog } from "./demo-catalog";
-import { demoDisabledProviderIds, demoMissingConfigProviderIds } from "./ui-config";
+import { demoCatalog, demoModel } from "./demo-catalog";
 import { adminOverviewFromPolicies, serviceItems } from "./ui-helpers";
-import { syntheticUsageTimeline } from "./usage-analytics";
+import { addUsageCounters, usageDayMs } from "./usage-analytics";
 import type { ClientCatalog } from "../../shared/contracts";
 import type {
   AccessPolicy, AccessRole, AccessUser, AssignmentRule, EntitlementsResponse, FusionConfig, PolicyBinding,
-  ProviderConnection, ProviderReadiness, ProviderRow, ProxyCredential, RouteCatalog, UpstreamGrant,
-  UsageAuditEvent, UsageSnapshot,
+  ProviderAccess, ProviderConnection, ProviderReadiness, ProviderRow, ProxyCredential, RouteCatalog, UpstreamGrant,
+  UsageAuditEvent, UsageDailySummary, UsageSnapshot, UsageSummary,
 } from "./ui-types";
 
-export function demoClientCatalog(principalId: string): ClientCatalog {
-  // Demo identities simulate Access sessions; no synthetic executable offers
-  // are asserted until the demo owns concrete operation fixtures.
-  return { version: "clawrouter.client-catalog.v1", observedAt: new Date().toISOString(), scope: { authType: "access", credentialId: null, principalId }, providers: [] };
+const demoDisabledProviderIds = new Set(["aws-bedrock", "cloudflare-ai-gateway"]);
+const demoMissingConfigProviderIds = new Set(["azure-openai"]);
+
+export function demoClientCatalog(principalId: string, access: ProviderAccess[]): ClientCatalog {
+  // These are explicit synthetic grants, not a readiness-to-permission fallback.
+  const fixtures: Array<[string, string, string | null, string]> = [
+    ["openai", "responses", "openai/gpt-6-astra", "/v1/playground/v1/responses"],
+    ["openai", "responses", "openai/gpt-5.6", "/v1/playground/v1/responses"],
+    ["openai", "chat_completions", "openai/gpt-5.6", "/v1/playground/v1/chat/completions"],
+    ["openai", "chat_completions", "openai/gpt-4.1-mini", "/v1/playground/v1/chat/completions"],
+    ["anthropic", "messages", "anthropic/claude-sonnet-5", "/v1/playground/proxy/anthropic/messages"],
+    ["cohere", "chat", "cohere/command-a-plus-05-2026", "/v1/playground/proxy/cohere/chat"],
+    ["cohere", "embed", "cohere/embed-v4.0", "/v1/playground/proxy/cohere/embed"],
+    ["google-gemini", "generate_content", "google/gemini-3.5-flash", "/v1/playground/proxy/google-gemini/generate_content"],
+    ["tavily", "search", null, "/v1/playground/proxy/tavily/search"],
+    ["tavily", "extract", null, "/v1/playground/proxy/tavily/extract"],
+    ["clawrouter", "chat_completions", "clawrouter/fusion", "/v1/playground/v1/chat/completions"],
+  ];
+  return { version: "clawrouter.client-catalog.v1", observedAt: new Date().toISOString(), scope: { authType: "access", credentialId: null, principalId }, providers: access.filter((row) => row.allowed && row.policies.length && fixtures.some(([id]) => id === row.provider)).map((row) => {
+    const offers = fixtures.filter(([id]) => id === row.provider).map(([, endpoint, modelId, route]) => ({
+      endpoint, modelId, route, routeKind: route.includes("/proxy/") ? "playground" as const : "unified" as const,
+      transport: "http" as const, policyId: row.policies[0], policyGeneration: "demo-v1", eligible: row.readiness.executable,
+      affordability: row.readiness.executable ? "request-dependent" as const : "exact-blocked" as const,
+      ...(!row.readiness.executable ? { reasonCode: row.readiness.reasons[0] ?? "provider_unavailable" } : {}),
+    }));
+    const models = [...new Set(offers.map(offer => offer.modelId))].flatMap(modelId => {
+      if (!modelId) return [];
+      const model = demoModel(row.provider, modelId);
+      return model ? [model] : modelId === "clawrouter/fusion" ? [{ id: modelId, upstream: modelId, capabilities: ["llm.chat"], pricing_ref: null, pricing: null }] : [];
+    });
+    return { id: row.provider, displayName: row.displayName, allowed: true, executable: row.readiness.executable, openaiCompatible: row.readiness.openaiCompatible, nativeBaseUrl: null, policies: row.policies, readiness: row.readiness, connectionTypes: [], routes: [], models, offers };
+  }) };
 }
 
 export function demoUsageSnapshot(): UsageSnapshot {
@@ -162,7 +189,7 @@ export function demoData() {
   const sessionPolicies = effectiveAccess(users[0], keys, bindings, []).policies;
   const entitlements: EntitlementsResponse = {
     session,
-    catalog: demoClientCatalog(session.email),
+    catalog: demoClientCatalog(session.email, []),
     contentRetention,
     providers: [...providers.map((item) => {
       const policies = sessionPolicies.filter((key) => policyCoversProvider(key, item.id)).map((key) => key.policyId);
@@ -189,6 +216,7 @@ export function demoData() {
       },
     }],
   };
+  entitlements.catalog = demoClientCatalog(session.email, entitlements.providers);
   const accessByProvider = accessMap(entitlements);
   const readinessByProvider = readinessMap(entitlements.providers.map((item) => item.readiness));
   const usageRows = keys.map(policyUsageFallback);
@@ -196,6 +224,37 @@ export function demoData() {
   const tenants = tenantSummaryFallback(keys, credentials);
   const overview = adminOverviewFromPolicies(keys, credentials, providers, routes);
   return { session, providers, routes, keys, credentials, connections, upstreamGrants, assignmentRules, fusion, users, bindings, overview, tenants, usageRows, usage, entitlements, services: serviceItems(providers, routes, readinessByProvider, accessByProvider), models };
+}
+
+export function projectUserDemo(data: Pick<ReturnType<typeof demoData>, "keys" | "bindings" | "services" | "usage" | "session" | "entitlements" | "credentials">, user: AccessUser) {
+  const effective = effectiveAccess(user, data.keys, data.bindings, data.services);
+  const providerIds = new Set(effective.services.map((service) => service.provider));
+  const providerUsage = data.usage.providers.filter((provider) => providerIds.has(provider.provider));
+  const summary = providerUsage.reduce<UsageSummary>(addUsageCounters, { requestCount: 0, successCount: 0, errorCount: 0, inputTokens: 0, outputTokens: 0, totalTokens: 0, actualCostMicros: 0 });
+  const contentRetention = {
+    enabled: !user.contentRetentionDisabled && effective.policies.some((policy) => policy.retainRequestContent),
+    retentionDays: 30,
+    policyEnabled: effective.policies.some((policy) => policy.retainRequestContent),
+    userExempt: user.contentRetentionDisabled,
+  };
+  const entitlements: EntitlementsResponse = {
+    session: { ...data.session, ...user, auth: "demo", contentRetention },
+    catalog: demoClientCatalog(user.email, []),
+    contentRetention,
+    providers: data.entitlements.providers.map((provider) => ({
+      ...provider,
+      allowed: providerIds.has(provider.provider),
+      policies: effective.policies.filter((policy) => policyCoversProvider(policy, provider.provider)).map((policy) => policy.policyId),
+    })),
+  };
+  entitlements.catalog = demoClientCatalog(user.email, entitlements.providers);
+  return {
+    entitlements,
+    usageRows: effective.policies.map(policyUsageFallback),
+    usage: { ...data.usage, summary, providers: providerUsage, daily: syntheticUsageTimeline(Date.now(), summary), events: [] },
+    credentials: data.credentials.filter((credential) => credential.principalId === user.email),
+    policyIds: effective.policies.filter((policy) => policy.enabled).map((policy) => policy.policyId),
+  };
 }
 
 export function demoReadiness(provider: ProviderRow, routes: RouteCatalog): ProviderReadiness {
@@ -229,4 +288,34 @@ export function demoReadiness(provider: ProviderRow, routes: RouteCatalog): Prov
     status,
     reasons: status === "verified" ? [] : status === "disabled" ? ["Provider connection is disabled by an administrator."] : status === "grant_required" ? ["OAuth grant required before service calls can run."] : status === "missing_config" ? ["Provider config is not present in the runtime environment."] : ["Provider is declared but has no executable route."],
   };
+}
+
+function syntheticUsageTimeline(now: number, summary: UsageSummary): UsageDailySummary[] {
+  const today = Math.floor(now / usageDayMs) * usageDayMs;
+  const weights = [31, 34, 29, 36, 39, 33, 27, 41, 44, 38, 46, 49, 43, 35, 52, 55, 48, 58, 62, 54, 47, 64, 69, 61, 73, 67, 76, 81, 72, 88];
+  const requestSeries = distributeTotal(summary.requestCount, weights);
+  const errorSeries = distributeTotal(summary.errorCount, weights.map((weight, index) => weight * (index % 7 === 2 ? 2 : 1)));
+  const tokenSeries = distributeTotal(summary.totalTokens, weights.map((weight, index) => weight * (index % 5 === 0 ? 1.18 : 1)));
+  const costSeries = distributeTotal(summary.actualCostMicros, weights.map((weight, index) => weight * (index % 6 === 4 ? 1.25 : 1)));
+  const unpricedSeries = distributeTotal(summary.unpricedRequestCount ?? 0, weights);
+  return weights.map((_, index) => ({
+    dayStartMs: today - (weights.length - index - 1) * usageDayMs,
+    requestCount: requestSeries[index],
+    successCount: requestSeries[index] - errorSeries[index],
+    errorCount: errorSeries[index],
+    totalTokens: tokenSeries[index],
+    actualCostMicros: costSeries[index],
+    unpricedRequestCount: unpricedSeries[index],
+  }));
+}
+
+function distributeTotal(total: number, weights: number[]) {
+  const sum = weights.reduce((value, weight) => value + weight, 0);
+  const values = weights.map((weight) => Math.floor((total * weight) / sum));
+  let remainder = total - values.reduce((value, amount) => value + amount, 0);
+  for (let index = values.length - 1; remainder > 0; index = (index - 1 + values.length) % values.length) {
+    values[index] += 1;
+    remainder -= 1;
+  }
+  return values;
 }

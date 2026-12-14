@@ -1,4 +1,5 @@
-import type { CompleteUsageQuery, CompleteUsageReport, CompleteUsageEvents, CompleteUsageEvent, CompleteUsageOutcome, UsageAdditives, UsageMetrics, UsageCostLane, UsageCostClass } from '../../shared/usage-report';
+import { emptyUsageMetrics, usageMetricKeys as metricKeys, usageTokenFields } from '../../shared/usage-report';
+import type { CompleteUsageQuery, CompleteUsageReport, CompleteUsageEvents, CompleteUsageEvent, CompleteUsageOutcome, UsageAdditives, UsageCostLane, UsageCostClass } from '../../shared/usage-report';
 import type { ConsoleRequest } from './dashboard-fetch';
 import { parseUsageRangeInput, type UsageRangeInput } from './usage-range';
 export type UsageAudience = 'admin' | 'personal';
@@ -13,7 +14,6 @@ export const usageCaveats = {
   accounting: 'Value retained in the usage ledger; not proof of upstream price or completed budget settlement. Settlement-confirmation evidence is unavailable.',
   missingness: 'Missing token or monetary fields are not inferred zeros. Presence counts describe retained fields, not provider confirmation. Reporting costs remain separate by lane and price class; unknown is not free.',
 };
-export const metricKeys = ['calls','generationCalls','utilityCalls','successfulCalls','errorCalls','deniedCalls','inputTokens','outputTokens','cachedInputTokens','cacheWriteInputTokens','reasoningOutputTokens','inputReportedCalls','outputReportedCalls','cacheReadReportedCalls','cacheWriteReportedCalls','reasoningReportedCalls'] as const;
 export const eventFields = ['id','occurredAt','user','provider','model','keyId','capability','callKind','status','statusCode','durationMs','inputTokens','outputTokens','cachedInputTokens','cacheWriteInputTokens','reasoningOutputTokens','lane','costClass','reportingCostMicros','estimateReason','recordedChargeMicros','costBasis','pricingRef','requestedTier','servedTier','compoundRequestId','compoundStage'] as const;
 const lanes = ['api','subscription','unattributed'], classes = ['calculated','fixed','estimated','upper_bound','partial','unknown','no_charge'];
 const bytes = (s: string) => new TextEncoder().encode(s).length;
@@ -37,14 +37,16 @@ export function completeQueryString(query: CompleteUsageQuery, audience: UsageAu
   }
   return p;
 }
+export class UsageAccessLost extends Error {}
 export function completeValue<T>(outcome: CompleteUsageOutcome<T>): T {
   if (outcome.kind === 'complete') return outcome.value;
-  fail(outcome.kind === 'no_access' ? 'No current access' : outcome.kind === 'outside_retained_range' ? 'Outside retained range' : outcome.kind === 'restart' ? 'Refresh required' : 'Usage unavailable; no file was created');
+  if (outcome.kind === 'no_access' || (outcome.kind === 'restart' && outcome.reason === 'authority')) throw new UsageAccessLost('No current access');
+  fail(outcome.kind === 'outside_retained_range' ? 'Outside retained range' : outcome.kind === 'restart' ? 'Refresh required' : 'Usage unavailable; no file was created');
 }
 export async function releaseUsage(request: ConsoleRequest, origin: string, audience: UsageAudience, cut: string) {
   try { await request(origin,usageEndpoint(audience)+'/report?'+new URLSearchParams({cut}),{method:'DELETE',keepalive:true}); } catch { /* Fixed server TTL bounds lost cleanup. */ }
 }
-function empty(): UsageAdditives { return {metrics:Object.fromEntries(metricKeys.map(k=>[k,0])) as unknown as UsageMetrics,recordedChargeMicros:0,chargeReportedCalls:0,costs:[]}; }
+function empty(): UsageAdditives { return {metrics:emptyUsageMetrics(),recordedChargeMicros:0,chargeReportedCalls:0,costs:[]}; }
 function cost(total: UsageAdditives,lane: string,costClass: string,calls: number,amount: number) {
   if(!lanes.includes(lane)||!classes.includes(costClass))fail();
   let c=total.costs.find(c=>c.lane===lane&&c.costClass===costClass);
@@ -56,7 +58,7 @@ function addEvent(total: UsageAdditives,e: CompleteUsageEvent) {
   const m=total.metrics;
   m.calls=plus(m.calls,1);m.generationCalls=plus(m.generationCalls,Number(e.callKind==='generation'));m.utilityCalls=plus(m.utilityCalls,Number(e.callKind==='utility'));
   m.successfulCalls=plus(m.successfulCalls,Number(e.status==='success'));m.deniedCalls=plus(m.deniedCalls,Number(e.status==='denied'));m.errorCalls=plus(m.errorCalls,Number(e.status!=='success'&&e.status!=='denied'));
-  for(const [field,present] of [['inputTokens','inputReportedCalls'],['outputTokens','outputReportedCalls'],['cachedInputTokens','cacheReadReportedCalls'],['cacheWriteInputTokens','cacheWriteReportedCalls'],['reasoningOutputTokens','reasoningReportedCalls']] as const)if(e[field]!==null){m[field]=plus(m[field],safe(e[field]));m[present]=plus(m[present],1);}
+  for(const [field,present] of usageTokenFields)if(e[field]!==null){m[field]=plus(m[field],safe(e[field]));m[present]=plus(m[present],1);}
   if(e.recordedChargeMicros!==null){total.recordedChargeMicros=plus(total.recordedChargeMicros,safe(e.recordedChargeMicros));total.chargeReportedCalls=plus(total.chargeReportedCalls,1);}
   if(e.costClass==='unknown'?e.reportingCostMicros!==null:e.reportingCostMicros===null)fail();
   cost(total,e.lane,e.costClass,1,e.reportingCostMicros===null?0:safe(e.reportingCostMicros));
@@ -83,13 +85,16 @@ export function prepareUsageFile(report: CompleteUsageReport,events: CompleteUsa
 }
 /** Current rank page only, explicitly distinct from the refreshed full event export. */
 export function prepareUsageGroupsFile(report:CompleteUsageReport,audience:UsageAudience) {
-  const metadata={...exportMetadata(report,audience,'current rank page'),rank:{offset:report.rank.offset,distinctGroups:report.rank.distinctGroups,hasMore:report.rank.hasMore}};
+  const {groupBy, rankBy} = report.query;
+  const metadata = {...exportMetadata(report, audience, 'current rank page'), rank: {
+    groupBy, rankBy, offset: report.rank.offset, distinctGroups: report.rank.distinctGroups, hasMore: report.rank.hasMore,
+  }};
   const headers=['owner','identity',...metricKeys,'recordedChargeMicros','chargeReportedCalls',...lanes.flatMap(l=>classes.flatMap(c=>[l+'_'+c+'_calls',l+'_'+c+'_amountMicros']))];
   const rows=report.groups.map(g=>[g.identity.owner,g.identity.value,...metricKeys.map(k=>g.metrics[k]),g.recordedChargeMicros,g.chargeReportedCalls,...lanes.flatMap(l=>classes.flatMap(c=>{const v=g.costs.find(v=>v.lane===l&&v.costClass===c);return [v?.calls??0,c==='unknown'?null:v?.amountMicros??null];}))]);
   const newline=String.fromCharCode(13,10);
   const content=[['metadata',JSON.stringify(metadata)],headers,...rows].map(row=>row.map(csvCell).join(',')).join(newline)+newline;
   if(bytes(content)>bound)fail('Export exceeds 16 MiB; narrow the range or filters');
-  return {content,type:'text/csv;charset=utf-8',filename:'usage-current-rank-page.csv',metadata};
+  return {content, type: 'text/csv;charset=utf-8', filename: `usage-current-rank-page-${groupBy}-by-${rankBy}.csv`, metadata};
 }
 export async function exportRefreshedUsage({request,origin,audience,query,rangeInput,signal,isCurrent,onReport}:{request:ConsoleRequest;origin:string;audience:UsageAudience;query:CompleteUsageQuery;rangeInput?:UsageRangeInput;signal:AbortSignal;isCurrent:()=>boolean;onReport?:(report:CompleteUsageReport)=>void},format:'csv'|'json') {
   const frozen=structuredClone(query),frozenInput=rangeInput&&structuredClone(rangeInput),endpoint=usageEndpoint(audience);let report:CompleteUsageReport|undefined;

@@ -1,3 +1,8 @@
+> Production deployment: use **Deploy ClawRouter** on `main`, with no inputs.
+> [Deployment compatibility](deployment-compatibility.md) is the canonical operator
+> and developer contract. Older train/qualification instructions below describe
+> historical releases and diagnostic tools, not required deployment steps.
+
 # Deploy ClawRouter on Cloudflare
 
 ClawRouter’s edge runtime is a TypeScript Worker. Revocation-critical runtime
@@ -12,13 +17,21 @@ must be used instead of overriding the production deployment ad hoc.
 
 ## Large HTTP staged release
 
-`config/deployment-hold.json` currently holds this source out of the production
-train. Scheduled selection exits without deploying; manual selection and
+`config/deployment-hold.json` controls whether source is held out of the production
+train. When held, scheduled selection exits without deploying; manual selection and
 `pnpm cf:deploy` refuse. The hold is read from the selected commit, so an
 environment variable or a different control checkout cannot release it. Remove
 the hold only in a reviewed follow-up after separately authorized infrastructure
 preparation and a compatible recovery version exist. This does not disable the
-workflow or change an already deployed Worker.
+workflow or change an already deployed Worker. The current file has `hold: false`;
+the native source, artifact and hosted-qualification guards still apply.
+
+For a compatible control repair that must precede a native payload replacement,
+use the separately qualified `native-control` bridge described in
+[native controller qualification](native-cutover-qualification.md#compatible-control-adoption).
+It adopts current control with exact old native bytes using the ordered cutover
+and compatible recovery engine; it is not a percentage rollout or a source-guard
+override. A subsequent separately authorized `native-cutover` replaces the payload.
 
 The new `v6-large-http` Durable Object classes and cron configuration require
 an additive deployment before any percentage rollout. Do not bypass the train's
@@ -192,7 +205,7 @@ CLAWROUTER_ADMIN_TOKEN_SHA256
 CLAWROUTER_POLICY_KV_ID
 CLAWROUTER_POLICY_KV_PREVIEW_ID
 CLAWROUTER_SMOKE_KEY
-CLAWROUTER_CLOUDFLARE_AI_GATEWAY_OPENAI_API_KEY # optional smoke-only upstream key
+CLAWROUTER_CLOUDFLARE_AI_GATEWAY_OPENAI_API_KEY # optional legacy Universal smoke-only key
 ```
 
 Set the queue variables when overriding their defaults. Set the Access
@@ -248,8 +261,9 @@ A UsageLedger `/snapshot` CPU-limit reset can also fail queued `/ingest` calls
 before they execute; zero-CPU ingest failures can therefore exhaust retries.
 Check the shard's snapshot failures as well as the failed ingest. Exact snapshot
 rollups remove those aggregate scans only after the shard's historical migration
-completes. The `usage_rollup_maintenance` alarm log reports retained row count,
-database bytes, and migration watermarks without principal IDs or event content.
+completes. The `usage_rollup_maintenance` alarm log reports database bytes and
+migration watermarks without principal IDs or event content. Idle alarms report
+whether retained events exist (`hasEvents`), not the count.
 
 Provider API keys are Cloudflare Worker secrets, not GitHub repository files:
 
@@ -322,12 +336,22 @@ pnpm exec wrangler secret put CLOUDFLARE_AI_GATEWAY_ID --config .wrangler.genera
 pnpm exec wrangler secret put CLOUDFLARE_API_TOKEN --config .wrangler.generated.toml
 ```
 
-For a Cloudflare AI Gateway live smoke, configure the gateway with provider
-defaults or pass an upstream OpenAI key only to the smoke runner:
+The bundled Cloudflare AI Gateway smoke now prefers the declared Messages
+operation: `/v1/proxy/cloudflare-ai-gateway/messages`, selecting
+`cloudflare-ai-gateway/claude-sonnet-4-6` with `max_tokens: 16`. The Worker sends
+`claude-sonnet-4-6` to `/anthropic/v1/messages` using the selected gateway
+credential. The gateway must resolve the provider credential through its stored
+BYOK or Unified Billing configuration. This declaration is not live account or
+SDK qualification.
 
-```sh
-export CLAWROUTER_CLOUDFLARE_AI_GATEWAY_OPENAI_API_KEY=...
-```
+`CLAWROUTER_CLOUDFLARE_AI_GATEWAY_OPENAI_API_KEY` and
+`CLOUDFLARE_AI_GATEWAY_SMOKE_MODEL` apply only when a Universal smoke target is
+selected; they neither choose Universal nor supply credentials/model overrides
+to Messages. Existing Universal routes remain available. Gateway vendor pricing
+is unknown: an enforced budget requires an explicit policy-fixed request fee,
+with authoritative admission and settlement. That fee does not certify vendor
+invoice cost or establish account entitlement. See
+[Cloudflare native Messages](cloudflare-native-messages.md).
 
 ## Render and Deploy
 
@@ -375,6 +399,42 @@ by the previous version points at a client, not the release. The token needs
 Account Analytics Read; without `CLOUDFLARE_API_TOKEN` the command uses the
 local `wrangler auth token`. `--json` prints the summary for scripts.
 
+### Responses WebSocket failures
+
+Invocation success and outer HTTP status do not describe every operation on a
+WebSocket. Failed active operations emit one `responses_websocket_failure`
+warning at their first termination decision. Completed/incomplete operations and
+ordinary client disconnects emit no failure warning. Existing usage receipts and
+accounting remain authoritative; this diagnostic does not retry or replay work.
+
+Filter Worker logs by that event, or inspect existing traffic with
+`pnpm exec wrangler tail clawrouter-edge --search responses_websocket_failure --format json`.
+Stop the tail when the bounded observation finishes. Correlate the generated
+`request_id` with usage receipts; `connection_id` groups operations on one socket.
+
+| Field | Meaning |
+| --- | --- |
+| `outcome` | Owned termination: upstream terminal `failed`/`error`, disconnect, protocol rejection, router failure/limit or timeout |
+| `protocol_reason` | Fixed rejection subreason: frame type/size, JSON/frame shape, control acknowledgment or response identity/ownership |
+| `upstream_signal` | Observed upstream `close`, transport `error` or `error_frame`; null when none was observed at that decision |
+| `upstream_close_code` | Numeric upstream close-event code, when available; never a close-reason string |
+| `error_code`, `error_status` | Allowlisted code and bounded numeric status; absent values are null, unrecognized codes are `other` |
+| `sent`, `execution_started` | Whether the operation was sent and whether upstream execution-start evidence was observed |
+
+An upstream error after an interrupt still conservatively owns an
+`upstream_disconnect` outcome; `upstream_signal: error_frame` distinguishes it
+from transport closure without changing settlement. Local dispatch errors can
+also have `outcome: error`; an error outcome or usage 502 alone does not prove
+provider fault. Unknown close codes and absent start evidence do not authorize
+replaying uncertain work. This observes termination decisions, not later
+accounting failures after a successful terminal.
+
+Only fixed fields and generated correlation IDs enter the warning. Request or
+response content, arbitrary error codes/messages, headers, credentials and close
+reasons are excluded. There are no per-token events or additional upstream or
+foreground backend calls. Serialization and existing Cloudflare log ingestion
+occur on failures, so diagnostic volume follows failed-operation volume.
+
 ## Smoke
 
 The deployed smoke checks health, root-to-dashboard redirect behavior, that the
@@ -390,6 +450,14 @@ export CLAWROUTER_SMOKE_KEY=clawrouter-live-svc_docs-...
 export CLAWROUTER_SMOKE_LIVE_PROVIDERS=openai
 pnpm cf:smoke
 ```
+
+With `CLAWROUTER_SMOKE_VERSION_ID`, every Worker response must prove the selected
+version (existing Cloudflare Access challenges remain exempt). GET/HEAD responses
+proving a different valid version are discarded and retried for at most 30 seconds
+per request; missing or malformed proof fails immediately. Before its first POST,
+the smoke requires five consecutive honored health reads one second apart within
+30 seconds, resetting on any fallback. POSTs are never replayed. The train retains
+its five-minute overall smoke limit, including these waits.
 
 Each provider POST has a unique request ID. After recording its health result,
 the smoke uses the same key to poll `GET /v1/usage` for that request's successful
@@ -640,7 +708,7 @@ POST /v1/session/credentials/<credential-id>/revoke
 forces `principalId` to the signed-in email, binds the current policy generation,
 and rejects policies outside the session's effective user and group bindings.
 Credential ids use 4-128 alphanumeric or underscore characters. A principal may
-have at most ten enabled credentials, while rotating an existing owned id remains
+have at most 25 enabled credentials, while rotating an existing owned id remains
 allowed. To bound control-plane storage, old disabled self-service records are
 pruned once a principal reaches 100 retained ids. Existing ids owned by another principal cannot be claimed. Mutation
 requests require a same-origin browser request. The console generates 24 random
@@ -653,8 +721,9 @@ Policies additionally accept `dailyBudgetMicros`, `serviceTiers: {allowed, model
 and `limitHint`. Daily limits use UTC days and the policy's existing budget
 scope. `limitHint` is trimmed plain text, at most 300 characters, with no control
 characters. Tier lists use canonical lowercase IDs, at most eight per list and
-32 catalog-model overrides. Ultrafast is restricted to the `team_server` policy's
-`openai/gpt-6.1-sol` override.
+32 catalog-model overrides. Only `openclaw_stable` may grant Ultrafast, and only
+on `openai/gpt-6.1-sol`. `team_server` cannot grant Fast/priority or Ultrafast
+on any model; dispatch enforces this for legacy policies and credentials too.
 
 Credential create/PUT accepts `expiresAt` and `serviceTiers`. Admin PUT preserves
 an existing expiry and tier restriction when omitted; omission of `secretSha256`
@@ -762,14 +831,18 @@ printf '%s' "$CLAWROUTER_PROXY_SECRET" | pnpm cf:key:put -- \
   --request-cost-micros 1000
 ```
 
-Remote key commands call the admin API so serialized authority is updated
-before compatibility KV. `--providers` is required unless the operator
+Key commands call the admin API to update serialized authority.
+`--providers` is required unless the operator
 deliberately passes `--all-providers`; omitting scope never creates an implicit
 wildcard. Policies and credentials carry the same policy generation.
 Authorization rejects mixed generations, and replacing an existing id rejects
-changing policy scope and secret in the same operation. `--local` writes local
-KV only for bootstrap and tests; it is not an authoritative way to mutate a
-running Worker.
+changing policy scope and secret in the same operation. `--local` uses the same
+authenticated API on a running local Worker. It defaults to
+`http://127.0.0.1:8787` when `CLAWROUTER_BASE_URL` is unset and rejects non-loopback
+targets. Configure that Worker's `CLAWROUTER_ADMIN_TOKEN`; there is no offline KV
+fallback. `--binding` and `--config` are rejected before reading secrets. Replace
+them with the API URL and token. Do not use old CLI versions or raw KV writes to
+change keys after authority migration.
 
 Revoke access:
 
@@ -1163,11 +1236,18 @@ Configure the policy through Access or `PUT /v1/admin/policies/<policy-id>`:
 ```
 
 `includedQuotaReservePercent` is an integer from 0 through 50, default 0.
-Subscription requests stop using an account when any applicable live window has
-that percentage or less remaining. This also excludes fully used windows when
-Anthropic extra usage is enabled and would silently bill credits instead of
-returning 429. One in-flight request can cross the boundary; polling and provider
-observations are not an atomic upstream spending cap. Missing/reset-passed quota
+It is a soft floor. While any account in the pool is above it, subscription
+requests skip an account when any applicable live window has that percentage
+or less remaining. If every account that could serve is at or below the reserve,
+the policy has no environment fallback (or the request is pinned to a grant),
+the accounts that still have quota left in every applicable window serve instead.
+They are spread across the policy's strategy, within the policy hysteresis scaled
+to the reserve band. A fully used window (0%), a cooldown or a failed credential
+still excludes an account. Retry-After then waits only for empty windows and
+cooldowns, not for a window to climb back above the reserve. Draining to 0% can let in-flight requests cross
+into Anthropic extra usage on accounts that have it enabled; the next quota
+observation then excludes the account. Polling and provider observations are not
+an atomic upstream spending cap. Missing/reset-passed quota
 remains unknown. Choose `staleState: "deny"` if stale observations must block
 admission; the existing stale-state default is `allow`.
 

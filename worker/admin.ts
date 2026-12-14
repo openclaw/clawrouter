@@ -11,6 +11,7 @@ import { normalizeRequestCosts } from "../shared/request-pricing.ts";
 import { authorizationTimestamp, refreshExpiryWarning } from "../shared/refresh-expiry.ts";
 import { budgetCapsCall } from "./authority-budgets.ts";
 import { effectiveBudgetPolicy, normalizeBudgetOverride } from "./budget-overrides.ts";
+import { premiumServiceTier, teamServerPolicyId } from "../shared/service-tiers.ts";
 import { normalizePolicyTiers } from "./service-tiers.ts";
 import { normalizeLimitHint } from "./policy-limits.ts";
 import { validGrantKey } from "./grant-routing.ts";
@@ -29,23 +30,27 @@ import {
 import { contentRetentionDefault, readRetainedContent } from "./content-retention.ts";
 import { credentialMutationResponse, credentialResponsesFrom } from "./credentials";
 import { correlationRequestId, logCorrelationError } from "./correlation.ts";
-import { currentGrantRuntime, grantCredentialPresent, grantPriority, grantRoutingPolicy, grantRuntimeStates, grantSelectionStats, grantUsable, grantWeight, validCredentialBundle, validGrantSegment } from "./grant-selection";
+import { currentGrantRuntime, grantCredentialPresent, grantPriority, grantUsable, grantWeight, validCredentialBundle } from "./grant-eligibility";
+import { grantRoutingPolicy, validGrantSegment } from "./grant-routing";
+import { grantRuntimeStates, grantSelectionStats } from "./grant-selection";
 import { assertFusionModels, loadFusionConfig, storeFusionConfig } from "./fusion-config";
 import { fusionReadiness } from "./fusion-readiness";
 import { hasPrimaryCredential, inspectGrantCredentials, putGrantCredentials, revokeGrantCredentials, type GrantRevokeMetadata } from "./grant-credentials.ts";
 import { normalizeFusionConfig } from "./fusion";
 import { fusionAdviserModels } from "../shared/fusion-strategy.ts";
-import { budgetStatus as policyBudgetStatus, providerBudgetStatus, usageSnapshots, grantUsageSnapshot } from "./ledgers";
+import { budgetStatus as policyBudgetStatus, providerBudgetStatus } from "./ledgers";
+import { usageSnapshots, grantUsageSnapshot } from "./usage-ledger-client";
 import { startOAuth } from "./oauth";
 import { miniMaxDeviceAuthorize } from "./minimax-device-admin.ts";
 import { normalizeConnectionMutation } from "./provider-connections.ts";
-import { endpointForPath, listGrantRecords, listHealth, modelRoute, providerReadiness, providerReadinessForPolicies, providerReadinessFromState, refreshStoredGrant, refreshStoredGrantQuota, snapshot } from "./providers";
+import { listGrantRecords, listHealth, providerReadiness, providerReadinessForPolicies, providerReadinessFromState, refreshStoredGrant, refreshStoredGrantQuota } from "./providers"; import { endpointForPath, modelRoute, snapshot } from "./provider-catalog";
 import type { AdminBootstrapResponse } from "../shared/contracts";
 import type {
   AccessControlUser, AccessPolicy, AccessPolicyEntry, AccessSession, AssignmentRule, Env, PolicyBinding,
   GrantRuntimeState, ProviderConnection, ProxyCredentialEntry, UpstreamGrant,
 } from "./types";
-import { decodePathSegment, cleanId, errorResponse, HttpError, normalizeEmail, nowIso, privateJson, randomId, readJson, sha256Hex } from "./utils";
+import { decodePathSegment, cleanId, errorResponse, normalizeEmail, nowIso, privateJson, randomId, readJson, sha256Hex } from "./utils";
+import { HttpError } from "./http-error";
 
 export async function adminApi(request: Request, env: Env, path: string): Promise<Response> {
   const authorization = await authorizeAdmin(request, env);
@@ -221,11 +226,11 @@ async function getContent(request: Request, env: Env): Promise<Response> {
 
 async function overview(env: Env) {
   const [policies, credentials, users] = await Promise.all([listPolicies(env), listCredentials(env), listUsers(env)]);
-  return overviewFrom(policies, credentials, users);
+  return overviewFrom(policies, credentialResponsesFrom(policies, credentials, users));
 }
 
-function overviewFrom(policies: AccessPolicyEntry[], credentials: ProxyCredentialEntry[], users: AccessControlUser[]) {
-  const active = credentialResponsesFrom(policies, credentials, users).filter((credential) => credential.active);
+function overviewFrom(policies: AccessPolicyEntry[], credentials: readonly { active: boolean }[]) {
+  const active = credentials.filter((credential) => credential.active);
   return {
     policiesTotal: policies.length, policiesActive: policies.filter((entry) => entry.policy.enabled).length,
     keysTotal: credentials.length, keysActive: active.length,
@@ -238,10 +243,10 @@ function overviewFrom(policies: AccessPolicyEntry[], credentials: ProxyCredentia
 
 async function tenants(env: Env) {
   const [policies, credentials, users] = await Promise.all([listPolicies(env), listCredentials(env), listUsers(env)]);
-  return tenantsFrom(policies, credentials, users);
+  return tenantsFrom(policies, credentialResponsesFrom(policies, credentials, users));
 }
 
-function tenantsFrom(policies: AccessPolicyEntry[], credentials: ProxyCredentialEntry[], users: AccessControlUser[]) {
+function tenantsFrom(policies: AccessPolicyEntry[], credentials: readonly { policyId: string; active: boolean }[]) {
   const groups = new Map<string, { tenantId: string; policies: number; activePolicies: number; keys: number; activeKeys: number; providers: Set<string>; allProviders: boolean; monthlyBudgetMicros: number; requestCostMicros: number }>();
   for (const entry of policies) {
     const id = entry.policy.tenantId ?? "default";
@@ -252,7 +257,7 @@ function tenantsFrom(policies: AccessPolicyEntry[], credentials: ProxyCredential
     groups.set(id, row);
   }
   const byId = new Map(policies.map((entry) => [entry.policyId, entry.policy]));
-  for (const entry of credentialResponsesFrom(policies, credentials, users)) {
+  for (const entry of credentials) {
     const policy = byId.get(entry.policyId); if (!policy) continue;
     const row = groups.get(policy.tenantId ?? "default")!; row.keys += 1; row.activeKeys += Number(entry.active);
   }
@@ -333,9 +338,10 @@ async function adminBootstrap(env: Env): Promise<AdminBootstrapResponse> {
   ]);
   const connectionRows = connectionsFrom(storedConnections);
   const connectionResponseRows = await connectionResponses(env, connectionRows);
+  const credentialRows = credentialResponsesFrom(policies, credentials, users);
   return {
     policies: policies.map(policyResponse),
-    credentials: credentialResponsesFrom(policies, credentials, users),
+    credentials: credentialRows,
     connections: connectionResponseRows,
     users: users.map(userResponse),
     bindings,
@@ -343,8 +349,8 @@ async function adminBootstrap(env: Env): Promise<AdminBootstrapResponse> {
     grants: await upstreamGrantResponses(env, grants),
     rules,
     fusion,
-    overview: overviewFrom(policies, credentials, users),
-    tenants: tenantsFrom(policies, credentials, users),
+    overview: overviewFrom(policies, credentialRows),
+    tenants: tenantsFrom(policies, credentialRows),
   };
 }
 
@@ -400,8 +406,12 @@ async function policyMutation(request: Request, env: Env, rest: string): Promise
     }
   }
   else throw new HttpError(405, "method_not_allowed", "admin method is not allowed");
-  const ultrafastPolicy = id === "team_server" || id === "openclaw_stable";
-  if (policy.serviceTiers?.allowed.includes("ultrafast") || Object.entries(policy.serviceTiers?.models ?? {}).some(([model, tiers]) => tiers.includes("ultrafast") && (!ultrafastPolicy || model !== "openai/gpt-6.1-sol"))) throw new HttpError(400, "invalid_policy", "ultrafast may only be granted by team_server or openclaw_stable for openai/gpt-6.1-sol");
+  // Revocation must also work on policies created before the ceiling existed.
+  if (!revoke && policy.serviceTiers) {
+    const { allowed, models } = policy.serviceTiers;
+    if (id === teamServerPolicyId && (allowed.some(premiumServiceTier) || Object.values(models ?? {}).some(tiers => tiers.some(premiumServiceTier)))) throw new HttpError(400, "invalid_policy", "team_server cannot grant Fast, priority or Ultrafast");
+    if (allowed.includes("ultrafast") || Object.entries(models ?? {}).some(([model, tiers]) => tiers.includes("ultrafast") && (id !== "openclaw_stable" || model !== "openai/gpt-6.1-sol"))) throw new HttpError(400, "invalid_policy", "ultrafast may only be granted by openclaw_stable for openai/gpt-6.1-sol");
+  }
   if (Object.keys(policy.grantRouting?.sharedGrants ?? {}).length) {
     const authorization = await authorizeAdmin(request, env);
     if (authorization instanceof Response) return authorization;

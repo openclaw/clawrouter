@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { parse } from "yaml";
-import { compileProviderSnapshot } from "../scripts/compile-providers.mjs";
+import { compileProviderSnapshot } from "../scripts/provider-compiler.mjs";
 
 const source = id => parse(readFileSync(new URL(`../providers/${id}.provider.yaml`, import.meta.url), "utf8"));
 const compile = manifest => compileProviderSnapshot([manifest]).providers[0];
@@ -15,6 +15,35 @@ function particle() {
 }
 const endpoint = manifest => manifest.endpoints.models_list;
 const capability = manifest => manifest.capabilities.find(capability => capability.endpoint === "models_list");
+
+test("LM Studio native inventory coexists with OpenAI discovery and inference", () => {
+  const result = compile(source("lmstudio"));
+  const native = result.endpoints.find(endpoint => endpoint.id === "models_native");
+  assert.equal(native.path, "/api/v1/models");
+  assert.equal(native.request_format, "lmstudio.models_native");
+  assert.equal(native.response_format, "lmstudio.models_native");
+  assert.deepEqual(native.methods, ["GET"]);
+  assert.equal(result.endpoints.find(endpoint => endpoint.id === "models_list").path, "/models");
+  assert.ok(result.endpoints.some(endpoint => endpoint.id === "chat_completions"));
+});
+
+test("LM Studio native inventory rejects foreign selectors, methods, mixed formats and controls", () => {
+  for (const change of [
+    manifest => { manifest.id = "other"; },
+    manifest => { manifest.endpoints.other = manifest.endpoints.models_native; delete manifest.endpoints.models_native; },
+    manifest => { manifest.endpoints.duplicate = { ...manifest.endpoints.models_native }; },
+    manifest => { manifest.endpoints.models_native.path = "/api/v1/models/load"; },
+    manifest => { delete manifest.endpoints.models_native.method; },
+    manifest => { manifest.endpoints.models_native.method = "POST"; },
+    manifest => { manifest.endpoints.models_native.responseFormat = "openai.models"; },
+    manifest => { manifest.capabilities.find(c => c.endpoint === "models_native").methods = ["GET", "POST"]; },
+    manifest => { manifest.capabilities.find(c => c.endpoint === "models_native").id = "llm.chat"; },
+    manifest => { manifest.auth.schemes[0].required = true; },
+    ...["upstreamPath", "streaming", "modelPassthrough", "query", "headers", "requestHeaders", "pathParams"]
+      .map(field => manifest => { manifest.endpoints.models_native[field] = ({ upstreamPath: "/models", streaming: "sse",
+        modelPassthrough: {}, query: { x: "1" }, headers: { Accept: "application/json" }, requestHeaders: ["x-test"], pathParams: ["model_id"] })[field]; }),
+  ]) { const manifest = source("lmstudio"); change(manifest); assert.throws(() => compile(manifest)); }
+});
 
 test("corrected Particle catalog keeps explicit GET and omitted streaming compiles to null", () => {
   const manifest = particle();

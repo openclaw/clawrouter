@@ -22,7 +22,11 @@ const fixtureObjects = `
   }
   const dumped = Base => class extends Base {
     constructor(state, env) { super(state, env); this.fixtureStorage = state.storage; }
-    async fetch(request) { return new URL(request.url).pathname === "/fixture/dump" ? dump(this.fixtureStorage) : super.fetch(request); }
+    async fetch(request) {
+      const path = new URL(request.url).pathname;
+      if (path === "/fixture/alarm") { await super.alarm(); return dump(this.fixtureStorage); }
+      return path === "/fixture/dump" ? dump(this.fixtureStorage) : super.fetch(request);
+    }
   };
   export const PolicyBindingIndexObject = dumped(Authority), BudgetLedgerObject = dumped(Budget), UsageLedgerObject = dumped(Usage), GrantCredentialObject = dumped(Grants);
 `;
@@ -128,7 +132,7 @@ async function bundle(root, replaceWitnessStore = false, script = router) {
     builder.onResolve({ filter: /compaction-witness-store\.ts$/ }, args => args.namespace === "pre-producer" ? { path: resolve(root, "worker/compaction-witness-store.ts") } : { path: "store", namespace: "pre-producer" });
     builder.onLoad({ filter: /.*/, namespace: "pre-producer" }, () => ({ resolveDir: resolve(root, "worker"), loader: "ts", contents: `
       export * from "./compaction-witness-store.ts";
-      import { HttpError } from "./utils.ts";
+      import { HttpError } from "./http-error.ts";
       export class CompactionWitnessStore {
         constructor(_storage) {}
         handle() { throw new HttpError(400, "invalid_continuation", "pre-producer continuation stores do not understand witnesses"); }
@@ -140,10 +144,10 @@ async function bundle(root, replaceWitnessStore = false, script = router) {
   return result.outputFiles[0].text;
 }
 
-async function fixture(t, firstScript = null) {
+async function fixture(t, firstScript = null, headScript = router) {
   const temporary = await mkdtemp(join(tmpdir(), "clawrouter-compaction-witness-runtime-"));
   const options = { persistencePath: join(temporary, "resources"), upstreamDurableObjects: { UPSTREAM: { className: "Upstream", useSQLite: true } } };
-  const head = await bundle(process.cwd());
+  const head = await bundle(process.cwd(), false, headScript);
   let worker = await startBundledWorkerdFixture(temporary, firstScript ?? head, upstream, options);
   t.after(async () => { await worker?.dispose(); await rm(temporary, { recursive: true, force: true }); });
   const call = (path, body, authorization = keys.fixture) => worker.dispatchFetch(`https://router.example${path}`, { headers: { authorization }, ...(body === undefined ? {} : { method: "POST", body: typeof body === "string" ? body : JSON.stringify(body) }) });
@@ -313,7 +317,9 @@ test("real workerd upgrade preserves continuation, background, settings and acco
   const budget = async () => Object.fromEntries(await Promise.all(legs.map(async name => [name, (await f.object("BUDGET_LEDGER", name, "/fixture/dump")).tables])));
   const ledgerBefore = await until(budget, value => legs.every(name => value[name].budget_reservations?.filter(row => JSON.parse(row).settled === 1).length === 2));
   const usageLedger = () => f.object("USAGE_LEDGER", "policy:tenant:fixture", "/fixture/dump");
-  const usageBefore = await until(usageLedger, value => value.tables.usage_events?.length === 2);
+  // The current writer's ingest wakes the report-cell fold 500 ms later; once it has chosen its target, the next
+  // step is a 15-minute fence away, so the ledger stays quiescent across the restart. Older writers fold nothing.
+  const usageBefore = await until(usageLedger, value => value.tables.usage_events?.length === 2 && (base !== undefined || JSON.parse(value.tables.usage_report_cell_state?.[0] ?? "{}").target_rowid === 2));
   const before = await f.dump(scope), settings = await f.dump("policy-bindings"), grants = await f.object("GRANT_CREDENTIALS", grant, "/fixture/dump");
   assert.equal(before.tables.compaction_witnesses, undefined, "the baseline has no witness storage");
   assert.equal(before.tables.http_continuations.length, 2);
@@ -366,14 +372,24 @@ test("real workerd upgrade preserves continuation, background, settings and acco
   assert.equal((await f.calls()).filter(call => call.method === "POST").length, 5);
 });
 
-test("real workerd v0.4.0 release storage opens and behaves unchanged on head", { timeout: 120_000 }, async t => {
+for (const alarmBeforeComparison of [false, true]) test(`real workerd v0.4.0 release storage opens and behaves unchanged on head (${alarmBeforeComparison ? "after" : "before"} attribution alarm)`, { timeout: 120_000 }, async t => {
   // Writer: the pinned v0.4.0 tree's own Worker and Durable Objects. Reader: head
   // on the same persisted SQLite/KV storage. v0.4.0 persisted settings, proxy
   // credentials, grant pool membership/selection, grant credentials and the
   // budget/usage ledgers. It had no continuation, background or witness store.
   const root = await releaseTree(t);
   if (!root) return;
-  const f = await fixture(t, await bundle(root, false, releaseRouter));
+  // As in the rollup runtime fixture, keep scheduled alarms in the future and
+  // invoke the real handler explicitly. Neither comparison depends on host load.
+  // Freeze both clock APIs: release budget windows also use new Date().
+  const clock = `
+    const NativeDate = Date;
+    globalThis.Date = class extends NativeDate {
+      constructor(...args) { super(...(args.length ? args : [${Date.UTC(2036, 10, 26, 12)}])); }
+      static now() { return ${Date.UTC(2036, 10, 26, 12)}; }
+    };
+  `;
+  const f = await fixture(t, await bundle(root, false, clock + releaseRouter), clock + router);
   const grants = { policy: "oauth/fixture/openai", pool: "oauth/tenants/other/pool-a" };
   const putGrant = (key, accountId) => f.call("/fixture/grant", { key, grant: { provider: "openai", kind: "subscription", enabled: true, accessToken: `synthetic-${accountId}`, accountId } });
   assert.equal((await putGrant(grants.policy, "account-policy")).status, 200);
@@ -458,15 +474,28 @@ test("real workerd v0.4.0 release storage opens and behaves unchanged on head", 
   const providerRows = ledgerAfter["provider:openai"].budget_reservations.map(row => JSON.parse(row));
   assert.equal(providerRows.reduce((sum, row) => sum + row.reserved_micros, 0), 500);
   assert.equal(providerRows.filter(row => row.reserved_micros === 0 && row.dispatch_started === 1).length, 1, "parallel dispatch-started provider reservation rolls back on policy denial");
-  const usageAfter = await until(usageLedgers, value => value[shards[0]].usage_events.length === 4 && value[shards[1]].usage_events.length === 3);
+  // Wait for all canonical ingests before exercising either alarm ordering.
+  await until(usageLedgers, value => value[shards[0]].usage_events.length === 4 && value[shards[1]].usage_events.length === 3);
+  if (alarmBeforeComparison) for (const name of shards) {
+    const migrated = await f.object("USAGE_LEDGER", name, "/fixture/alarm");
+    assert.equal(JSON.parse(migrated.tables.usage_attribution_migration[0]).complete, 1);
+  }
+  const usageAfter = await usageLedgers();
   const appended = { [shards[0]]: [["denied", 402, "subscription"], ["success", 200, "subscription"]], [shards[1]]: [["client_error", 409, null], ["success", 200, "subscription"]] };
   for (const name of shards) {
-    for (const row of openedUsage[name].usage_events) assert.ok(usageAfter[name].usage_events.includes(row), `${name} release usage event preserved`);
-    const added = usageAfter[name].usage_events.filter(row => !openedUsage[name].usage_events.includes(row)).map(row => JSON.parse(row));
+    const retained = openedUsage[name].usage_events.map(row => JSON.parse(row));
+    const after = usageAfter[name].usage_events.map(row => JSON.parse(row));
+    for (const row of retained) {
+      const event = JSON.parse(row.event_json);
+      const expected = alarmBeforeComparison ? { ...row, credential_id: event.credential_id, cost_basis: event.cost_basis } : row;
+      assert.deepEqual(after.find(value => value.id === row.id), expected, `${name} release usage event preserved with expected attribution`);
+    }
+    const retainedIds = new Set(retained.map(row => row.id));
+    const added = after.filter(row => !retainedIds.has(row.id));
     assert.deepEqual(added.map(row => [row.status, row.status_code, row.grant_lane]).sort(), appended[name], name);
   }
-  // A real personal read backfills the release's persisted JSON without changing
-  // its payload or losing old events beside the newly projected head ingests.
+  // A real personal read backfills (or reuses already backfilled) attribution
+  // without changing retained payloads or losing events beside new head ingests.
   for (const [index, name] of shards.entries()) {
     const response = await f.call("/v1/usage", undefined, index === 0 ? keys.fixture : keys.foreign);
     assert.equal(response.status, 200);

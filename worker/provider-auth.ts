@@ -1,90 +1,16 @@
-import { bindingSupportsOperation, transportForGrant, type ProviderBindingRequirement } from "../shared/provider-bindings.ts";
+import { grantSupports, type GrantRequirement } from "./grant-compatibility.ts";
+import { transportForGrant } from "../shared/provider-bindings.ts";
 export { transportForGrant } from "../shared/provider-bindings.ts";
-import { readNativeMediaBinding } from "../shared/native-media-binding.ts";
-import { miniMaxVideoBindingModel } from "../shared/minimax-video-binding.ts";
-import { miniMaxSearchProjection, miniMaxSearchRequirement } from "./minimax-search-credential.ts";
-import { miniMaxVideoProjection, miniMaxVideoRequirement } from "./minimax-video-credential.ts";
-import { miniMaxImageProjection, miniMaxImageRequirement } from "./minimax-image-credential.ts";
 import { vertexAnthropicProjection } from "./vertex-anthropic-binding.ts";
-import { isQualifiedVertexModelLocation } from "./vertex-model-eligibility.ts";
-import { miniMaxAnthropicProjection } from "./minimax-anthropic-binding.ts";
-import { miniMaxEnvironmentBinding, miniMaxMediaProjection, miniMaxMusicRequirement } from "./native-media-credential.ts";
-import { isModelDiscovery } from "./model-discovery.ts";
-import { publicCatalogProvider } from "./public-model-discovery-formats.ts";
+import { miniMaxEnvironmentBinding } from "./native-media-credential.ts";
 import { configuredEndpointPath } from "./endpoint-path.ts";
+import { lmStudioNativeModelsUrl } from "./lmstudio-native-models.ts";
 import { applyTemplateHeaders, resolveTemplate, PreparationAdmission, preparationValue, preparationHeader, preparationReplace } from "./provider-templates.ts";
 import type { AuthScheme, CompiledGrantTransport, CompiledProvider, CompiledQuotaProbe, Env, GrantTransportAuth, ProxyRequestBody, UpstreamGrant } from "./types.ts";
-import { envValue, HttpError } from "./utils.ts";
-
-export interface GrantRequirement extends ProviderBindingRequirement { model?: string | null }
-
-// This one opaque PCM profile is qualified only for an original owned API key.
-export function openRouterPcmModel(provider: CompiledProvider, modelId?: string | null): boolean {
-  return provider.id === "openrouter"
-    && (provider.models.find(model => model.id === modelId)?.upstream ?? modelId) === "google/gemini-3.1-flash-tts-preview";
-}
-export function openRouterPcmRequirement(requirement: Pick<GrantRequirement, "provider" | "endpoint" | "model">): boolean {
-  return requirement.endpoint.request_format === "openai.audio_speech" && openRouterPcmModel(requirement.provider, requirement.model);
-}
-
-export function grantSupports(requirement: GrantRequirement, grant: UpstreamGrant | null): boolean {
-  if (requirement.provider.id === "minimax" && readNativeMediaBinding(grant?.nativeMediaBinding)?.version === "clawrouter.native-media.v2") return false;
-  if (requirement.endpoint.lifecycle?.protocol === "minimax.video" && (!miniMaxVideoRequirement(requirement)
-    || !miniMaxVideoProjection(grant) || !miniMaxVideoBindingModel(grant?.minimaxVideoBinding, requirement.model)
-    || transportForGrant(requirement.provider, grant) !== null)) return false;
-  if (requirement.endpoint.request_format === "minimax.search" && (!miniMaxSearchRequirement(requirement)
-    || !miniMaxSearchProjection(grant) || grant?.minimaxSearchBinding?.origin !== requirement.provider.base_urls.default)) return false;
-  if (requirement.endpoint.request_format === "minimax.music" && (!miniMaxMusicRequirement(requirement)
-    || grant && (!miniMaxMediaProjection(grant, "minimax.music") || !Number.isSafeInteger(grant.credentialGeneration)
-      || !grant.credentialLineage || transportForGrant(requirement.provider, grant) !== null))) return false;
-  if (requirement.endpoint.request_format === "minimax.images" && (!miniMaxImageRequirement(requirement)
-    || !miniMaxImageProjection(grant) || transportForGrant(requirement.provider, grant) !== null)) return false;
-  if (requirement.provider.id === "anthropic-vertex") {
-    const binding = vertexAnthropicProjection(grant);
-    const models = requirement.provider.models.filter(model => model.id === requirement.model || model.upstream === requirement.model);
-    if (!binding || models.length !== 1 || !isQualifiedVertexModelLocation(models[0].upstream, binding.location)
-      || requirement.mode !== "http" || requirement.endpoint.request_format !== "anthropic.messages"
-      || requirement.endpoint.response_format !== "anthropic.messages" || requirement.endpoint.method !== "POST"
-      || requirement.endpoint.path !== "/v1/messages" || requirement.endpoint.upstreamPath !== undefined || requirement.endpoint.auth
-      || requirement.endpoint.websocket || requirement.endpoint.lifecycle || requirement.endpoint.responsesLifecycle
-      || requirement.endpoint.modelPassthrough || requirement.endpoint.path_params.length || Object.keys(requirement.endpoint.query).length
-      || transportForGrant(requirement.provider, grant) !== null
-      || binding.source !== "service_account" && Date.parse(grant?.expiresAt ?? "") <= Date.now() + 60_000) return false;
-  }
-  if (requirement.provider.id === "minimax") {
-    const native = requirement.endpoint.request_format === "anthropic.messages";
-    if (native && (requirement.mode !== "http" || requirement.endpoint.response_format !== "anthropic.messages"
-      || requirement.endpoint.method !== "POST" || requirement.endpoint.path !== "/anthropic/v1/messages"
-      || requirement.endpoint.upstreamPath !== undefined || requirement.endpoint.auth || requirement.endpoint.websocket
-      || requirement.endpoint.lifecycle || requirement.endpoint.responsesLifecycle || requirement.endpoint.modelPassthrough
-      || requirement.endpoint.path_params.length || Object.keys(requirement.endpoint.query).length
-      || transportForGrant(requirement.provider, grant) !== null || !miniMaxAnthropicProjection(grant))) return false;
-    if (!native && (grant?.kind === "oauth" || grant?.minimaxAnthropicBinding?.region === "cn")) return false;
-  }
-  if (openRouterPcmRequirement(requirement) && (requirement.mode !== "http" || !grant || grant.kind !== "api_key"
-    || grant.provider !== "openrouter" || grant.credentialStore !== "durable_object" || !grant.credentialLineage
-    || !Number.isSafeInteger(grant.credentialGeneration) || !(grant.credential || grant.hasCredential && !grant.credentialFields?.length)
-    || transportForGrant(requirement.provider, grant) !== null)) return false;
-  const publicProvider = publicCatalogProvider(requirement.endpoint.request_format);
-  if (publicProvider && (requirement.provider.id !== publicProvider || requirement.mode !== "http"
-    || requirement.endpoint.response_format !== requirement.endpoint.request_format || !grant || grant.kind !== "api_key"
-    || grant.credentialStore !== "durable_object" || !grant.credentialLineage || !Number.isSafeInteger(grant.credentialGeneration)
-    || transportForGrant(requirement.provider, grant) !== null)) return false;
-  if (requirement.endpoint.request_format === "featherless.catalog" && (requirement.provider.id !== "featherless"
-    || requirement.endpoint.response_format !== "featherless.catalog" || requirement.mode !== "http"
-    || !grant || grant.kind !== "api_key" || grant.credentialStore !== "durable_object"
-    || !grant.credentialLineage || !Number.isSafeInteger(grant.credentialGeneration)
-    || transportForGrant(requirement.provider, grant) !== null)) return false;
-  if (requirement.endpoint.inputProfile !== undefined && (requirement.endpoint.inputProfile !== "clawrouter.pixverse-image-input.v1"
-    || requirement.provider.id !== "pixverse" || requirement.mode !== "http" || !grant || grant.kind !== "api_key"
-    || grant.credentialStore !== "durable_object" || !grant.credentialLineage || !Number.isSafeInteger(grant.credentialGeneration))) return false;
-  if (requirement.endpoint.request_format === "minimax.speech" && grant && !miniMaxMediaProjection(grant)) return false;
-  if (isModelDiscovery(requirement.endpoint) && grant?.kind !== "api_key") return false;
-  if (requirement.endpoint.request_format === "openai.standalone_search" && grant && grant.kind !== "api_key") return false;
-  if (requirement.endpoint.request_format === "openai.moderations" && grant && grant.kind !== "api_key") return false;
-  if (requirement.endpoint.request_format === "openai.responses_input_tokens" && grant && grant.kind !== "api_key") return false;
-  return bindingSupportsOperation(requirement, grant);
-}
+import { envValue } from "./utils.ts";
+import { HttpError } from "./http-error.ts";
+import { assertXiaomiTokenPlanCredential } from "./xiaomi-plan-credentials.ts";
+import { assertQwenCodingPlanCredential } from "./qwen-plan-credentials.ts";
 
 // Catalogs inspect credential metadata; dispatch repeats these checks after the
 // credential owner materializes the selected revision. Neither is a reservation.
@@ -112,7 +38,8 @@ export function assertOperationConfiguration(requirement: GrantRequirement, gran
     const base = transport?.baseUrl ?? resolveTemplate(provider, provider.base_urls.default, env, owner, 4096);
     const path = preparationReplace(configuredEndpointPath(endpoint, transport?.endpointPaths[endpoint.id], base), /\$\{([^}]+)\}/g, name => endpoint.path_params.includes(name) ? "path-param" : `\${${name}}`, owner);
     const expandedPath = resolveTemplate(provider, path, env, owner); owner?.url(base, expandedPath);
-    new URL(`${base.replace(/\/$/, "")}${expandedPath}`);
+    const url = lmStudioNativeModelsUrl(provider, endpoint, base) ?? new URL(`${base.replace(/\/$/, "")}${expandedPath}`);
+    owner?.url(url.href);
     for (const values of [provider.adapter.injectQuery, endpoint.query]) for (const name in values) {
       const value = resolveTemplate(provider, values[name], env, owner, 4096); owner?.query(name, value);
     }
@@ -141,6 +68,8 @@ export function applyProviderCredential(
 ): void {
   const scheme = providerCredentialScheme(provider, grant);
   const secret = providerSecret(provider, scheme, grant, env, owner);
+  if (secret) assertXiaomiTokenPlanCredential(provider.id, secret);
+  if (secret) assertQwenCodingPlanCredential(provider.id, secret);
   if (scheme.type === "bearer" && secret) preparationHeader(headers, scheme.header, preparationReplace(scheme.format, "${secret}", () => secret, owner, 8192), owner);
   else if (scheme.type === "api_key" && secret) preparationHeader(headers, scheme.header, secret, owner);
   else if (scheme.type === "query_api_key" && secret) { owner?.query(scheme.param, secret); query.set(scheme.param, secret); }

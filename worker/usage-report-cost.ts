@@ -38,12 +38,13 @@ export function reportingCost(event: UsageEvent): { lane: UsageCostLane; costCla
     costClass = "partial";
     amount = known;
   }
-  if (costClass === "unknown") {
-    const estimate = usageCounter(event.reporting_estimated_cost_micros);
-    if (actual === 0 && estimate !== null && typeof event.reporting_estimate_reason === "string" && event.reporting_estimate_reason.length > 0) {
-      costClass = "estimated";
-      amount = estimate;
-    } else amount = null;
-  }
+  // A reporting-only estimate never changes the debit, which stays the recorded charge.
+  // It can price otherwise unknown zero-debit evidence or a fixed tariff's upstream tokens.
+  const estimate = usageCounter(event.reporting_estimated_cost_micros);
+  if (estimate !== null && typeof event.reporting_estimate_reason === "string" && event.reporting_estimate_reason.length > 0
+    && (costClass === "fixed" || costClass === "unknown" && actual === 0)) {
+    costClass = "estimated";
+    amount = estimate;
+  } else if (costClass === "unknown") amount = null;
   return { lane, costClass, amount };
 }

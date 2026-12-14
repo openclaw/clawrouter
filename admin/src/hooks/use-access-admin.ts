@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { initialAccessTab, demo } from "../ui-config";
-import type { AccessPolicy, AccessTab, AccessUser, AssignmentRule, FusionConfig, PolicyBinding, ProviderConnection, ProviderReadiness, ProviderRow, ProxyCredential, RouteCatalog, SessionResponse, UpstreamGrant } from "../ui-types";
+import { demo } from "../ui-config";
+import type { AccessPolicy, AdminBootstrapResponse, ProviderReadiness, ProviderRow, ProxyCredential, RouteCatalog, SessionResponse } from "../ui-types";
 import { useAssignmentAdmin } from "./access/use-assignment-admin";
 import { useConnectionAdmin } from "./access/use-connection-admin";
 import { useCredentialAdmin } from "./access/use-credential-admin";
@@ -12,7 +12,6 @@ import { usePrincipalAdmin } from "./access/use-principal-admin";
 import { useUpstreamAdmin } from "./access/use-upstream-admin";
 
 interface Dependencies {
-  allowDemo: boolean;
   credentialOwner: CredentialOperations;
   request: ConsoleRequest;
   isCurrent: () => boolean;
@@ -29,64 +28,50 @@ interface Dependencies {
   syncDemoAdmin: (policies: AccessPolicy[], credentials: ProxyCredential[], providers: ProviderRow[], routes: RouteCatalog, syncRows?: boolean) => void;
 }
 
-interface AdminRecords {
-  policies: AccessPolicy[];
-  credentials: ProxyCredential[];
-  connections: ProviderConnection[];
-  users: AccessUser[];
-  bindings: PolicyBinding[];
-  grants: UpstreamGrant[];
-  rules: AssignmentRule[];
-  fusion: FusionConfig;
-}
+type AdminRecords = Omit<AdminBootstrapResponse, "providers" | "overview" | "tenants">;
 
 export function useAccessAdmin(dependencies: Dependencies) {
-  const { allowDemo, credentialOwner, request, isCurrent, gatewayOrigin, session, demoMode, providers, routes, setStatus, setProviderReadiness, refresh, refreshPolicyMetadata, refreshUpstreamMetadata, syncDemoAdmin } = dependencies;
+  const { credentialOwner, request, isCurrent, gatewayOrigin, session, demoMode, providers, routes, setStatus, setProviderReadiness, refresh, refreshPolicyMetadata, refreshUpstreamMetadata, syncDemoAdmin } = dependencies;
+  // A role change remounts the scoped controller. Never seed a member with admin demo records.
+  const allowDemo = demoMode && session.role === "admin";
   const [loaded, setLoaded] = useState(allowDemo);
-  const [tab, setTab] = useState<AccessTab>(initialAccessTab);
   const [error, setError] = useState("");
-  const policy = usePolicyAdmin({ request, allowDemo, gatewayOrigin, session, demoMode, providers, credentials: credentialOwner.rows.admin, routes, setStatus, refresh: refreshPolicyMetadata, syncDemoAdmin });
+  const common = { request, allowDemo, gatewayOrigin, demoMode, setStatus, refresh };
+  const policy = usePolicyAdmin({ ...common, session, providers, credentials: credentialOwner.rows.admin, routes, refresh: refreshPolicyMetadata, syncDemoAdmin });
+  const policyEditor = { ...common, policies: policy.policies.items, selectedPolicyId: policy.policies.selectedId };
   const credentials = useCredentialAdmin(credentialOwner, policy.policies.items);
-  const principal = usePrincipalAdmin({ request, allowDemo, gatewayOrigin, session, demoMode, policies: policy.policies.items, selectedPolicyId: policy.policies.selectedId, setPolicyError: setError, setStatus, refresh });
-  const connection = useConnectionAdmin({ request, allowDemo, gatewayOrigin, demoMode, setStatus, setProviderReadiness, refresh });
-  const upstream = useUpstreamAdmin({ request, isCurrent, allowDemo, gatewayOrigin, demoMode, providers, policies: policy.policies.items, selectedPolicyId: policy.policies.selectedId, setStatus, refresh: refreshUpstreamMetadata });
-  const assignment = useAssignmentAdmin({ request, allowDemo, gatewayOrigin, demoMode, setError, setStatus, refresh });
-  const fusion = useFusionAdmin({ request, allowDemo, gatewayOrigin, demoMode, policies: policy.policies.items, selectedPolicyId: policy.policies.selectedId, setStatus, refresh });
+  const principal = usePrincipalAdmin({ ...policyEditor, session, setPolicyError: setError });
+  const connection = useConnectionAdmin({ ...common, setProviderReadiness });
+  const upstream = useUpstreamAdmin({ ...policyEditor, isCurrent, providers, refresh: refreshUpstreamMetadata });
+  const assignment = useAssignmentAdmin({ ...common, setError });
+  const fusion = useFusionAdmin(policyEditor);
 
-  function hydrateAdmin(records: AdminRecords, background: boolean, sessionData: SessionResponse, providerRows: ProviderRow[], credentialSnapshot: number, policySnapshot: number | null, upstreamSnapshot: number | null) {
-    policy.hydrate(records.policies, sessionData, policySnapshot);
+  function captureHydration() {
+    return { policy: policy.captureHydration(), upstream: upstream.captureHydration(), fusion: fusion.captureHydration() };
+  }
+
+  function hydrateAdmin(records: AdminRecords, background: boolean, sessionData: SessionResponse, providerRows: ProviderRow[], credentialSnapshot: number, snapshot: ReturnType<typeof captureHydration>) {
+    policy.hydrate(records.policies, sessionData, snapshot.policy);
     credentialOwner.hydrate("admin", records.credentials, credentialSnapshot);
     connection.hydrate(records.connections);
     const policyId = records.policies.find((item) => item.policyId === policy.policies.selectedId)?.policyId ?? records.policies[0]?.policyId ?? "";
     principal.hydrate(records.users, records.bindings, background, policyId);
-    upstream.hydrate(records.grants, policyId, providerRows, upstreamSnapshot);
+    upstream.hydrate(records.grants, policyId, providerRows, snapshot.upstream);
     assignment.hydrate(records.rules, background);
-    fusion.hydrate(records.fusion, background, policyId, records.policies.map((item) => item.policyId));
+    fusion.hydrate(records.fusion, background, policyId, records.policies.map((item) => item.policyId), snapshot.fusion);
     setLoaded(true);
   }
 
-  function hydrateUser(user: AccessUser) {
-    policy.hydrate([], session, policy.captureHydration());
-    connection.hydrate([]);
-    upstream.hydrate([], "", [], upstream.captureHydration());
-    assignment.hydrate([], false);
-    fusion.hydrate({ ...demo.fusion, enabled: false }, false);
-    principal.hydrateUser(user);
-    setLoaded(false);
-  }
-
   function hydrateDemo() {
-    hydrateAdmin({ policies: demo.keys, credentials: demo.credentials, connections: demo.connections, users: demo.users, bindings: demo.bindings, grants: demo.upstreamGrants, rules: demo.assignmentRules, fusion: demo.fusion }, false, demo.session, demo.providers, credentialOwner.captureHydration(), policy.captureHydration(), upstream.captureHydration());
+    hydrateAdmin({ policies: demo.keys, credentials: demo.credentials, connections: demo.connections, users: demo.users, bindings: demo.bindings, grants: demo.upstreamGrants, rules: demo.assignmentRules, fusion: demo.fusion }, false, demo.session, demo.providers, credentialOwner.captureHydration(), captureHydration());
   }
 
   return {
     loaded,
     setLoaded,
-    tab: { value: tab, set: (next: AccessTab) => { if (next !== tab) credentialOwner.invalidatePresentation(); setTab(next); } },
     policies: policy.policies,
     error,
-    capturePolicyHydration: policy.captureHydration,
-    captureUpstreamHydration: upstream.captureHydration,
+    captureHydration,
     credentials,
     connections: connection.connections,
     bindings: principal.bindings,
@@ -95,7 +80,6 @@ export function useAccessAdmin(dependencies: Dependencies) {
     fusion: fusion.fusion,
     users: principal.users,
     hydrateAdmin,
-    hydrateUser,
     hydrateDemo,
   };
 }

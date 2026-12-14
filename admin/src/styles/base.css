@@ -71,8 +71,7 @@ label > span,
 .sectionTitle,
 .panelTitle span,
 .tenantSwitch span,
-.tenantSwitch small,
-.navGroupLabel {
+.tenantSwitch small {
   color: var(--muted);
   font-family: var(--font-mono);
   font-size: 9.5px;
@@ -111,7 +110,9 @@ button:hover:not(:disabled) {
   background: var(--action-hover);
 }
 
-button:disabled {
+button:disabled,
+button.consoleRetry[aria-disabled="true"],
+.issuedKey button[aria-disabled="true"] {
   cursor: not-allowed;
   opacity: 0.45;
 }
@@ -327,3 +328,12 @@ label {
     animation: none !important;
   }
 }
+
+:where(.myKeysPanel, .inspector) summary {
+  cursor: pointer;
+  color: var(--ink);
+  font-weight: 560;
+  padding-block: 6px;
+}
+
+:where(.myKeysPanel, .inspector) summary:hover { color: var(--accent); }

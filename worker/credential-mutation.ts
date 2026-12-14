@@ -1,9 +1,9 @@
-import { grantedServiceTiers } from "../shared/service-tiers.ts";
+import { grantedServiceTiers, premiumServiceTier, teamServerPolicyId } from "../shared/service-tiers.ts";
 import { credentialExpiry } from "./credential-lifecycle.ts";
 import { normalizeCredentialName } from "./credential-name.ts";
 import type { CredentialMutation } from "./authority-contracts.ts";
 import type { ProxyCredential, AccessPolicy, Env } from "./types";
-import { HttpError } from "./utils.ts";
+import { HttpError } from "./http-error.ts";
 import { normalizeCopilotPublicIdentity, readCopilotPublicIdentity } from "./copilot-public-identity.ts";
 
 // Called after authority checks ownership, actor state and required policy holdings.
@@ -34,7 +34,8 @@ export function nextCredential(request: CredentialMutation, existing: ProxyCrede
     if (Object.hasOwn(request.credential, "name")) credential.name = normalizeCredentialName(request.credential.name);
     else if (existing && Object.hasOwn(existing, "name")) credential.name = existing.name;
     if (scope === "admin" && existing && request.credential.serviceTiers === undefined) credential.serviceTiers = existing.serviceTiers;
-    if (scope === "personal" && credential.serviceTiers?.some(tier => !grantedServiceTiers(policy!).includes(tier))) throw new HttpError(400, "invalid_credential", "credential service tiers may only narrow policy access");
+    if (credential.policyId === teamServerPolicyId && request.credential.serviceTiers?.some(premiumServiceTier)) throw new HttpError(400, "invalid_credential", "team_server cannot grant Fast, priority or Ultrafast");
+    if (scope === "personal" && credential.serviceTiers?.some(tier => !grantedServiceTiers({ ...policy!, policyId: credential.policyId }).includes(tier))) throw new HttpError(400, "invalid_credential", "credential service tiers may only narrow policy access");
   }
   delete credential.copilotPublicIdentity;
   if ((operation === "create" || operation === "put") && credential.enabled) {

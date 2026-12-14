@@ -1767,7 +1767,7 @@ describe("registered LiteLLM live inventory and native inference", () => {
   for (const row of rows.filter(value => value.action === "catalog")) it(row.id, async () => {
     await fixture(async discover => {
       const result = await discover(row);
-      if (row.mode === "table") { expect(result?.models.map(model => model.id)).toEqual([selected]); expect(result?.models[0].cost).toEqual({ input: 0, output: 0, cacheRead: 0, cacheWrite: 0 }); }
+      if (["table", "loose"].includes(row.mode)) { expect(result?.models.map(model => model.id)).toEqual([selected]); expect(result?.models[0].cost).toEqual({ input: 0, output: 0, cacheRead: 0, cacheWrite: 0 }); }
       else if (row.mode === "empty") expect(result?.models).toEqual([]);
       else expect(result).toBeUndefined();
       expect(requests).toHaveLength(1); expect(requests[0].method).toBe("GET");

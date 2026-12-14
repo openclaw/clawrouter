@@ -33,9 +33,9 @@ function harness(overrides = {}) {
     readSync(fd, buffer, offset, length, position) { return fds.get(fd).bytes.copy(buffer, offset, position, position + length); },
     writeSync(fd, bytes, offset) { const f = fds.get(fd), chunk = bytes.subarray(offset); f.bytes = Buffer.concat([f.bytes, chunk]); return chunk.length; },
   };
-  const api = extract(reporterSource, ["NativeRunnerReporter", "runnerProfile", "runnerContract", "parseRunnerReport", "readPrivateFile", "reportByteLimit", "sha256", "validateBinding", "runnerStartupRecord", "runnerStartupCommand"], scope);
+  const api = extract(reporterSource, ["NativeRunnerReporter", "runnerPlan", "runnerContract", "parseRunnerReport", "readPrivateFile", "reportByteLimit", "sha256", "validateBinding", "runnerStartupRecord", "runnerStartupCommand"], scope);
   const helper = extract(helperSource, ["runOpenClawConsumer", "withNativeRunnerReport", "validateRunnerRequest", "settleRunnerReport"], { ...scope, ...api,
-    process: { version: "v24.22.1", env: { CI: "true", PATH: "/inert", HOME: "/inert", TMPDIR: "/inert" } }, performance: { now: () => 0 }, promisify: fn => fn,
+    process: { version: "v24.22.1", getuid: () => 1000, env: { CI: "true", PATH: "/inert", HOME: "/inert", TMPDIR: "/inert" } }, performance: { now: () => 0 }, promisify: fn => fn,
     execFileSync(command, args) { events.push(args.join(" ")); return args[0] === "rev-parse" ? pin : ""; },
     async execFile(command, args, options) {
       calls.push({ command, args, options }); events.push("child");
@@ -55,6 +55,11 @@ function harness(overrides = {}) {
     },
     randomBytes: n => Buffer.alloc(n, 7),
     async readFile(path) { return files.get(path).bytes; },
+    async lstat(path) {
+      const file = files.get(path);
+      if (!file) throw Object.assign(new Error("inert missing file"), { code: "ENOENT" });
+      return { isFile: () => true, uid: 1000, nlink: 1, mode: file.mode };
+    },
     async copyFile(from, to) { assert.equal(files.has(to), false); files.set(to, { ...files.get(from) }); },
     async mkdtemp(prefix) { events.push("acquire"); return prefix + "inert"; }, async chmod() {},
     async writeFile(path, bytes, options) { assert.equal(files.has(path), false); files.set(path, { bytes: Buffer.from(bytes), mode: options.mode, ino: next++ }); },
@@ -72,11 +77,19 @@ test("committed fixture and reporter digests bind before any child", async () =>
   await assert.rejects(h.runOpenClawConsumer({ diagnostic() {} }, h.options)); assert.equal(h.calls.length, 0);
   assert.equal(h.events.includes("acquire"), false);
 });
-test("own exact profile and historical D8 are allowed; cross tuples and planning overrides are not", () => {
-  const h = harness(); assert.equal(h.runnerProfile(pin, target).project, "agents-tools");
-  assert.equal(h.runnerProfile(h.runnerContract.pin, h.runnerContract.target).project, "extension-providers");
-  for (const [p, t] of [[pin, h.runnerContract.target], [h.runnerContract.pin, target], ["0".repeat(40), target]]) assert.throws(() => h.runnerProfile(p, t));
+test("exact Google, Qwen and Xiaomi plans preserve their pin/target boundaries", () => {
+  const h = harness(), xiaomi = "extensions/xiaomi/worker-contract.test.ts";
+  assert.deepEqual(h.runnerPlan(pin, target), { ...h.runnerContract, pin, target });
+  assert.deepEqual(h.runnerPlan(h.runnerContract.pin, h.runnerContract.target), h.runnerContract);
+  assert.deepEqual(h.runnerPlan(h.runnerContract.pin, xiaomi), { ...h.runnerContract, target: xiaomi });
+  for (const [p, t] of [[pin, h.runnerContract.target], [pin, xiaomi], [h.runnerContract.pin, target], ["0".repeat(40), target]]) {
+    assert.throws(() => h.runnerPlan(p, t));
+  }
   for (const key of ["NODE_OPTIONS", "VITEST_POOL_ID", "OPENCLAW_VITEST_INCLUDE_FILE", "CI"]) assert.throws(() => h.validateRunnerRequest({ ...h.options, env: { [key]: "inert" } }));
+  assert.throws(() => h.validateRunnerRequest({
+    ...h.options,
+    runnerReport: { ...h.options.runnerReport, valueObserverSha256: "a".repeat(64) },
+  }), /value observer requires its Qwen target/);
 });
 test("actual opt-in command and hooks produce one bound invocation; default fingerprint unchanged", async () => {
   const h = harness(); await h.runOpenClawConsumer({ diagnostic() {} }, h.options);
@@ -90,7 +103,7 @@ test("actual opt-in command and hooks produce one bound invocation; default fing
   assert.deepEqual(d.calls[0].args, ["test", target, "--maxWorkers=1"]); assert.equal(d.events.includes("acquire"), false);
 });
 test("wrong project and duplicate actual callbacks remain fatal, never complete", async () => {
-  for (const overrides of [{ project: "extension-providers" }, { duplicate: true }]) {
+  for (const overrides of [{ project: "extension-providers" }, { project: "extension-media" }, { duplicate: true }]) {
     const h = harness(overrides); await assert.rejects(h.runOpenClawConsumer({ diagnostic() {} }, h.options)); assert.equal(h.packet().complete, false);
   }
 });

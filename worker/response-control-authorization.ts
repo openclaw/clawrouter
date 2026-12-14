@@ -1,5 +1,6 @@
-import type { BackgroundJob } from "./background-store.ts";
+import type { BackgroundJob } from "./background-record.ts";
 import { isMiniMaxVideoModel } from "../shared/minimax-video-binding.ts";
+import { miniMaxH3VideoModels } from "./managed-minimax-h3-video.ts";
 import { videoControlVersion, videoJsonBytes } from "./minimax-video-operation.ts";
 import type { MiniMaxVideoOperation } from "./minimax-video-operation.ts";
 import type { MiniMaxSearchOperation } from "./minimax-search-operation.ts";
@@ -14,7 +15,8 @@ import type { ContinuationOwner } from "./continuation-store.ts";
 import { currentLocalSession } from "./local-auth.ts";
 import { proxyCredentialFailure, proxyKeyVerification, type ProxyKeyVerification } from "./proxy-auth.ts";
 import type { AccessPolicy, AuthorizedIdentity, Env } from "./types.ts";
-import { HttpError, safeEqual, sha256Hex } from "./utils.ts";
+import { safeEqual, sha256Hex } from "./utils.ts";
+import { HttpError } from "./http-error.ts";
 
 export interface PublicControlBinding {
   credentialId: string | null;
@@ -24,11 +26,102 @@ export interface PublicControlBinding {
   tenantId: string;
   proof: ProxyKeyVerification | AccessVerification;
 }
-export type ResponseControlAuthorization = { kind: "public"; binding: PublicControlBinding } | { kind: "collection"; video?: VideoCollectionContext };
+export type ResponseControlAuthorization =
+  | { kind: "public"; binding: PublicControlBinding }
+  | { kind: "collection"; video?: VideoCollectionContext; h3Video?: H3VideoCollectionContext };
 
 interface VideoCollectionContext {
   version: typeof videoControlVersion; credentialId: string; principalId: string; policyId: string;
   tenantId: string; policyGeneration: string; model: string; requestedVersion: string;
+}
+
+interface H3VideoCollectionContext {
+  authType: "proxy_key" | "access" | "local";
+  credentialId: string | null;
+  principalId: string | null;
+  policyId: string;
+  tenantId: string;
+  policyGeneration: string;
+  model: string;
+  requestedVersion: string;
+}
+
+const miniMaxH3VideoModelSet: ReadonlySet<string> = new Set(miniMaxH3VideoModels);
+
+// Constructed only by the durable collector from its admitted job, never HTTP input.
+export function h3VideoCollectionAuthorization(job: BackgroundJob): ResponseControlAuthorization {
+  if (!job.facts) denied();
+  const event = job.facts.event, managed = job.managed;
+  if (!managed || managed.protocol !== "minimax.h3_video" || managed.providerId !== "minimax" || job.owner.providerId !== "minimax"
+    || event.provider !== "minimax" || event.capability !== "media.predict"
+    || !event.policy_id || !event.tenant_id
+    || !managed.requestedVersion || !miniMaxH3VideoModelSet.has(managed.requestedVersion)) denied();
+  const model = `minimax/${managed.requestedVersion}`;
+  if (event.model !== null && event.model !== model) denied();
+  if (event.auth_type === "proxy_key") {
+    if (!event.credential_id) denied();
+    return {
+      kind: "collection",
+      h3Video: {
+        authType: "proxy_key",
+        credentialId: event.credential_id,
+        principalId: event.principal_id ?? null,
+        policyId: event.policy_id,
+        tenantId: event.tenant_id,
+        policyGeneration: job.owner.policyGeneration,
+        model,
+        requestedVersion: managed.requestedVersion,
+      },
+    };
+  }
+  if ((event.auth_type === "access" || event.auth_type === "local") && event.principal_id && !event.credential_id) {
+    return {
+      kind: "collection",
+      h3Video: {
+        authType: event.auth_type,
+        credentialId: null,
+        principalId: event.principal_id,
+        policyId: event.policy_id,
+        tenantId: event.tenant_id,
+        policyGeneration: job.owner.policyGeneration,
+        model,
+        requestedVersion: managed.requestedVersion,
+      },
+    };
+  }
+  denied();
+}
+
+async function authorizeH3VideoCollection(env: Env, input: H3VideoCollectionContext, owner: ContinuationOwner,
+  signal: AbortSignal): Promise<AccessPolicy> {
+  if (Object.keys(input).length !== 8 || owner.providerId !== "minimax"
+    || input.policyGeneration !== owner.policyGeneration || !input.policyId || !input.tenantId
+    || !miniMaxH3VideoModelSet.has(input.requestedVersion) || input.model !== `minimax/${input.requestedVersion}`) denied();
+  if (input.authType === "proxy_key") {
+    if (!input.credentialId) denied();
+  } else if (input.authType === "access" || input.authType === "local") {
+    if (input.credentialId !== null || !input.principalId) denied();
+  } else {
+    denied();
+  }
+  const snapshot = await authorityCall<AuthorizationSnapshot>(env, "/authorization/snapshot",
+    { credentialId: input.credentialId, principalId: input.principalId, policyId: input.policyId },
+    "policy-bindings", signal);
+  signal.throwIfAborted();
+  const entry = snapshot.policy;
+  if (!entry || entry.policyId !== input.policyId || !entry.policy.enabled
+    || entry.policy.generation !== input.policyGeneration || (entry.policy.tenantId ?? "default") !== input.tenantId
+    || entry.policy.providers.length && !entry.policy.providers.includes("minimax")
+    || entry.policy.models != null && !entry.policy.models.includes(input.model)) denied();
+  if (input.authType === "proxy_key") {
+    const credential = snapshot.credential;
+    if (!credential || credential.policyId !== input.policyId || (credential.principalId ?? null) !== input.principalId) denied();
+    if (input.principalId !== null && snapshot.principalEnabled !== true) denied();
+    if (proxyCredentialFailure(credential, entry, snapshot.principalEnabled)) denied();
+  } else if (snapshot.principalEnabled !== true || snapshot.policyHeld !== true) {
+    denied();
+  }
+  return entry.policy;
 }
 
 // Constructed only by the durable collector from its admitted job, never HTTP input.
@@ -76,11 +169,12 @@ export function publicControlAuthorization(auth: AuthorizedIdentity): ResponseCo
     policyId: auth.policyId, policyGeneration: auth.policy.generation, tenantId: auth.policy.tenantId ?? "default", proof } };
 }
 
-export async function authorizeResponseControl(env: Env, authorization: ResponseControlAuthorization, owner: ContinuationOwner, signal: AbortSignal, retentionProtocol?: string, wan?: WanManagedOperation, search?: MiniMaxSearchOperation, video?: MiniMaxVideoOperation, boundedVideo = false, cover?: MiniMaxMusicCoverControl): Promise<AccessPolicy | undefined> {
+export async function authorizeResponseControl(env: Env, authorization: ResponseControlAuthorization, owner: ContinuationOwner, signal: AbortSignal, retentionProtocol?: string, wan?: WanManagedOperation, search?: MiniMaxSearchOperation, video?: MiniMaxVideoOperation, boundedVideo = false, cover?: MiniMaxMusicCoverControl, requireH3Video = false): Promise<AccessPolicy | undefined> {
   if (authorization?.kind === "collection") {
     if (cover) musicCoverUnavailable(403);
     if (authorization.video) return authorizeVideoCollection(env, authorization.video, owner, signal, video);
-    if (video) denied();
+    if (authorization.h3Video) return authorizeH3VideoCollection(env, authorization.h3Video, owner, signal);
+    if (video || requireH3Video) denied();
     return;
   }
   if (authorization?.kind !== "public" || !authorization.binding?.proof) denied();

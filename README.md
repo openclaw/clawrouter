@@ -71,6 +71,8 @@ Revocation-critical policy and credential state lives in serialized Durable Obje
 
 Usage ledgers retain bounded request metadata, not prompts or completions. Policies can enable request-content retention in a separate R2 archive. The [architecture](docs/architecture.md), [content-retention contract](docs/content-retention.md), and [agent spend-control guide](docs/agent-spend-control.md) describe those boundaries.
 
+See the [documentation index](docs/README.md) for usage, operations and development guides.
+
 ## Deployment
 
 | Target | Guide |
@@ -99,3 +101,11 @@ MIT. See [LICENSE](LICENSE).
 
 OpenAI [image generation](docs/openai-images.md) is available through the standard
 Images API, native and manifest proxy routes with modality-specific accounting.
+
+### Deploy production
+
+Start **Deploy ClawRouter** in GitHub Actions on `main`. No release inputs or
+preparation scripts. The same action handles ordinary Worker, native payload and
+compatible contract changes, including isolated qualification and recovery.
+See [deployment compatibility](docs/deployment-compatibility.md) for developer
+requirements, standing credentials and failure recovery.

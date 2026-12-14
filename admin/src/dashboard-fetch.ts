@@ -4,6 +4,7 @@ import type { PlaygroundHttpResponse } from "./ui-types";
 export class DashboardRequestError extends Error {
   status: number;
   code: string | null;
+  readonly usageAccessChanged: boolean = false;
   constructor(message: string, status: number) {
     // Callers publish this text as action status; even success-looking server text is a failure.
     super(`Request failed (${status}): ${message}`);
@@ -11,6 +12,7 @@ export class DashboardRequestError extends Error {
     this.code = null;
     try {
       const value = JSON.parse(message);
+      this.usageAccessChanged = status === 409 && value?.kind === 'restart' && value.reason === 'authority';
       if (typeof value?.error?.code === "string") this.code = value.error.code;
       if (typeof value?.error?.message === "string" && value.error.message.trim()) {
         this.message = `Request failed (${status}): ${value.error.message.trim()}`;
@@ -65,19 +67,16 @@ export async function playgroundRequest(
   const contentType = response.headers.get("content-type") ?? "";
   const retention = response.headers.get("x-clawrouter-content-retention") ?? "unknown";
   const body = await response.arrayBuffer();
-  const text = isTextualResponse(contentType) ? new TextDecoder().decode(body) : "";
-  let raw = "";
-  if (response.status === 204 || body.byteLength === 0) raw = `HTTP ${response.status} ${response.statusText || "No Content"}`.trim();
-  if (contentType.includes("application/json") || contentType.includes("+json")) {
-    try {
-      raw = JSON.stringify(JSON.parse(text), null, 2);
-    } catch {
-      raw = text;
-    }
-  } else if (text) {
-    raw = text;
-  } else if (!raw) {
-    raw = `HTTP ${response.status} ${response.statusText || "OK"}\n${contentType || "binary"} response (${body.byteLength} bytes)`;
+  const reason = response.statusText || (response.status === 204 ? "No Content" : "");
+  const statusLine = `HTTP ${response.status}${reason ? ` ${reason}` : ""}`;
+  let raw: string;
+  if (response.status === 204 || body.byteLength === 0) {
+    raw = statusLine;
+  } else if (isTextualResponse(contentType)) {
+    // The inspector shows the received text. Re-serializing JSON can round IDs and decimals.
+    raw = new TextDecoder().decode(body);
+  } else {
+    raw = `${statusLine}\n${contentType || "binary"} response (${body.byteLength} bytes)`;
   }
   return { ok: response.ok, raw, status: response.status, statusText: response.statusText, contentType, retention };
 }

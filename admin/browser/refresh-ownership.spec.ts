@@ -32,6 +32,10 @@ for (const provenance of ["imported", "clawrouter_oauth", "legacy", "ambiguous",
     } else await expect(incidents).toHaveCount(0);
     await page.getByRole("button", { name: "Subscriptions", exact: true }).click();
     const card = page.locator(".subscriptionCard").filter({ hasText: "Dedicated login" });
+    if (!atRisk) {
+      await expect(card).toContainText("No successful refresh recorded.");
+      await expect(card).not.toContainText("Refresh healthy");
+    }
     if (provenance === "clawrouter_oauth") {
       await expect(card).toContainText("Minted by ClawRouter OAuth");
       await expect(card).not.toContainText("may also be refreshed by another program");

@@ -5,7 +5,6 @@ import {
   credentialOutcome,
   effectiveAccess,
   knownPolicyProviders,
-  optionalCurrencyMicros,
   optionalNumber,
   parseEligibleGrants,
   playgroundAccessEndpoint,
@@ -14,7 +13,6 @@ import {
   preferredPlaygroundEndpoint,
   playgroundResponseText,
   playgroundServicePreset,
-  playgroundSupportsTemperature,
   policyUsageFallback,
   reconcileDirectUserBindings,
   readinessTone,
@@ -114,6 +112,9 @@ test("service outcome and playground blocker require both access and readiness",
   assert.equal(serviceOutcome(allowed).label, "usable");
   assert.equal(playgroundBlocker(modelForm(), { id: "openai/default", provider: "openai", capabilities: [] }, undefined, new Map([["openai", allowed.access]]), { openai: allowed.readiness }), null);
 
+  // Missing access is not a denial, even if the provider is known to be ready.
+  assert.match(playgroundBlocker(modelForm(), { id: "openai/default", provider: "openai", capabilities: [] }, undefined, new Map(), { openai: allowed.readiness }), /access to this provider couldn’t be verified/);
+
   const denied = { ...allowed, access: { ...allowed.access, allowed: false, policies: [] } };
   assert.equal(serviceOutcome(denied).label, "denied");
   assert.match(playgroundBlocker(modelForm(), { id: "openai/default", provider: "openai", capabilities: [] }, undefined, new Map([["openai", denied.access]]), { openai: denied.readiness }), /not granted/);
@@ -162,13 +163,9 @@ test("playground model requests include the current conversation", () => {
   ]);
 });
 
-test("playground omits unsupported temperature for current OpenAI reasoning models", () => {
-  assert.equal(playgroundSupportsTemperature("openai/gpt-5.5"), false);
-  assert.equal(playgroundSupportsTemperature("openai/gpt-5.4"), false);
-  assert.equal(playgroundSupportsTemperature("openai/gpt-4.1-mini"), true);
-  assert.equal(playgroundSupportsTemperature("clawrouter/fusion"), false);
-  const payload = playgroundPayload({ ...modelForm(), model: "openai/gpt-5.5", temperature: "0.7" });
-  assert.equal(payload.temperature, undefined);
+test("playground preserves explicit temperature for the catalog parameter check and omits blanks", () => {
+  assert.equal(playgroundPayload({ ...modelForm(), model: "openai/gpt-5.5", temperature: "0.7" }).temperature, 0.7);
+  assert.equal(Object.hasOwn(playgroundPayload({ ...modelForm(), temperature: "" }), "temperature"), false);
 });
 
 test("playground model switches choose an endpoint the model supports", () => {
@@ -246,7 +243,6 @@ test("service route presets cover every bundled request format family", () => {
 });
 
 test("budget parsing and fallback summaries keep blocked and wildcard states explicit", () => {
-  assert.equal(optionalCurrencyMicros("$1.25"), 1_250_000);
   assert.equal(optionalNumber("0"), 0);
   assert.throws(() => optionalNumber("-1"), /non-negative/);
 

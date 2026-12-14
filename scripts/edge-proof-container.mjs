@@ -51,15 +51,15 @@ export const currentInputInventory = Object.freeze(
 [
   {
     "path": "admin/package.json",
-    "blob": "f7e97dcb4d1361cd7a6a8f0db64e94ebd6554014",
-    "sha256": "cb5fc9f00b77d9da35f5499968a94460717118e21062728cc3bacca48d90ac7c",
-    "bytes": 799
+    "blob": "3dd4cace1bc421ed8898af0d3f8d8feb3a87ef6b",
+    "sha256": "b7e6609606960664572e615179f92f4ab23243bab1477d4684828a0e1744b439",
+    "bytes": 767
   },
   {
     "path": "package.json",
-    "blob": "44cea586e784a7a8c5070d230366e703f34c8eb2",
-    "sha256": "07130060a46c69fe292aa5865b331cc6c06e3b215a402c362787db4c30443841",
-    "bytes": 3130
+    "blob": "31d68123c1c56c9c836818c7f2a18a5ff560417c",
+    "sha256": "3a18e3aa36238a6362eaefa809fb4622906d6a45801c107208eef31da2f4390d",
+    "bytes": 2888
   },
   {
     "path": "packages/provider-plugin-contract/LICENSE",
@@ -69,15 +69,33 @@ export const currentInputInventory = Object.freeze(
   },
   {
     "path": "packages/provider-plugin-contract/README.md",
-    "blob": "0d87b6fde00b714bfcfae22505302424cc78f0fe",
-    "sha256": "e25ebfd5e56985c231eacf40d124d3f12e465e7f49c730d6a1a71b33d9995fac",
-    "bytes": 1399
+    "blob": "3a58e2cb750cddb0db50940465306668573157fe",
+    "sha256": "258900930ace0c3e68018d950181b734b6283d00efdffabdbf6253e9997ebb2a",
+    "bytes": 6204
+  },
+  {
+    "path": "packages/provider-plugin-contract/copy-manifest-schema.mjs",
+    "blob": "a376028dfcb96cab0d9cf7a3ffd4c0447d3ab530",
+    "sha256": "55101db5526756089d844c22281257b3ed146d5306175e11d9a1fa2e1a05cf82",
+    "bytes": 287
   },
   {
     "path": "packages/provider-plugin-contract/package.json",
-    "blob": "59142f77a7949483e1f83e5a4463867cafc0f8dd",
-    "sha256": "fafc5d56815877825ca49d279349c09bb1492f982e10ccac821a157d95362470",
-    "bytes": 583
+    "blob": "3e12adaf8e22a7649d3085bdb08def7614ad7b0f",
+    "sha256": "ac60d0e916a850a332a181bd08e6d2b41e17f06a015c1c8d695f677198599ac2",
+    "bytes": 693
+  },
+  {
+    "path": "packages/provider-plugin-contract/src/auth.ts",
+    "blob": "a4a6b2f19dcde32cd4962a1c82a5f3ed1aff21ab",
+    "sha256": "5cb7ccb7d9024604ba443d7e1a68b97cb62f7864c1ef1bc0c535bde1874dbd6f",
+    "bytes": 1927
+  },
+  {
+    "path": "packages/provider-plugin-contract/src/bindings.ts",
+    "blob": "24f17033d74c1e88ecf579c41be4a29f7e3d5eb4",
+    "sha256": "3101c6bb609cd28ea9e1c1799994eee6c3d69e6b1dd5cf43ad3b4c0e7db05991",
+    "bytes": 4653
   },
   {
     "path": "packages/provider-plugin-contract/src/conformance.ts",
@@ -86,10 +104,46 @@ export const currentInputInventory = Object.freeze(
     "bytes": 7719
   },
   {
+    "path": "packages/provider-plugin-contract/src/endpoints.ts",
+    "blob": "7d341b9acfbaa1693d54f2a3be657d2309e27e94",
+    "sha256": "45ea2ecc643a14e1e6f5a96f116fce6edcf1abf39dff47d34ba09b6aac908b1d",
+    "bytes": 1782
+  },
+  {
     "path": "packages/provider-plugin-contract/src/index.ts",
-    "blob": "5f609847211ac5c3283c14ba6c446af57d52c779",
-    "sha256": "f04334baef3c089f5cf2795eef42a3684cb36ae88e52b0ede819bb66d52746a1",
-    "bytes": 5478
+    "blob": "23c3348e5e84e55099e5c3cfbe24cf7a326633be",
+    "sha256": "3aea48f7022891f5ff262fb2cc43eb291b712458a1f9d83e7911206a4b7dbceb",
+    "bytes": 2895
+  },
+  {
+    "path": "packages/provider-plugin-contract/src/model-availability.ts",
+    "blob": "5525659c1be1c6506bcdc84db80b801ff2f9e0a0",
+    "sha256": "5525e683152c9c40859055ec1b424f31e88987084b9ca600888b3302b93be9cf",
+    "bytes": 309
+  },
+  {
+    "path": "packages/provider-plugin-contract/src/model-request-parameters.ts",
+    "blob": "8f1f499604cfa08145d867929f7f14e6e7c69e0b",
+    "sha256": "d18b3e7d142effcb1d7c3c7a210ab386fa0fccee3c6f8cb010621a9ca04798a2",
+    "bytes": 496
+  },
+  {
+    "path": "packages/provider-plugin-contract/src/models.ts",
+    "blob": "8ebdd771f40bc4a943a03679ce99ea455a1d9b3f",
+    "sha256": "255f499908019811d6ff384f3f965467ea224418ceac9c790a04f72061bad36f",
+    "bytes": 1058
+  },
+  {
+    "path": "packages/provider-plugin-contract/src/native-capabilities.ts",
+    "blob": "ea796c0011ad29f5b86f687727b8351829094ab2",
+    "sha256": "537886d04e5a1cc79bd733fbc13fb1017fe9158430ad2a61e0c93c211e6b6027",
+    "bytes": 5169
+  },
+  {
+    "path": "packages/provider-plugin-contract/src/observations.ts",
+    "blob": "4b58eaab06b268954182fda822e6db94f1a1862b",
+    "sha256": "138f7801c7205c35fb4bc4132eb630c2d16de27da5eab2372a6fad26de1721e5",
+    "bytes": 416
   },
   {
     "path": "packages/provider-plugin-contract/src/package-index.ts",
@@ -98,10 +152,40 @@ export const currentInputInventory = Object.freeze(
     "bytes": 735
   },
   {
+    "path": "packages/provider-plugin-contract/src/plugin-descriptor.ts",
+    "blob": "c3cefaa973eab5149dfbdfabfc18844f53eec4f2",
+    "sha256": "896cb754874cca6f3485692dd47a6adad043b01eebc22d947ca86c35479789a7",
+    "bytes": 4769
+  },
+  {
+    "path": "packages/provider-plugin-contract/src/pricing.ts",
+    "blob": "99b0fe0ead76afcb3fe5caa7123a50ffa9edbc17",
+    "sha256": "080646fa1303dd05083eae5ac38558ccbd943bc616c0c304f801189ab121c64c",
+    "bytes": 4034
+  },
+  {
     "path": "packages/provider-plugin-contract/src/product-metadata.ts",
     "blob": "b8a50c10c106e20c71ca89306a7b6d7ad1c69737",
     "sha256": "b8a0310ca7606a32ae20b9eaf74f888092a3382769e775bbdc1ba7166c9fd81e",
     "bytes": 553
+  },
+  {
+    "path": "packages/provider-plugin-contract/src/products.ts",
+    "blob": "82e30671358be91baa5720d624170821aca1dfd3",
+    "sha256": "23533b59fb4c71a13649f707ec564a2d6ffb6d7fe7366b07a8aec6dd342b0ada",
+    "bytes": 1374
+  },
+  {
+    "path": "packages/provider-plugin-contract/src/quota.ts",
+    "blob": "ecdc2303d869657da4973c1a944dc37a7ed60d57",
+    "sha256": "f45d6251dc221c4f9806fee7a846306612db4a42e2b98a55a3382f58324f769c",
+    "bytes": 1526
+  },
+  {
+    "path": "packages/provider-plugin-contract/src/snapshot.ts",
+    "blob": "6803fe6c74f70b17c067b7c1eff89a3c5c647081",
+    "sha256": "44185dde47be881fb020dbdb96f9a4742366d5d4df8c6a0e7e33c185a1aed11c",
+    "bytes": 2110
   },
   {
     "path": "packages/provider-plugin-contract/tsconfig.json",
@@ -111,15 +195,21 @@ export const currentInputInventory = Object.freeze(
   },
   {
     "path": "pnpm-lock.yaml",
-    "blob": "6bbea6484ace8dcadba5a1b82ac74a095ab10e2a",
-    "sha256": "00dfde610072dfde318c87a2a9f9905d737a108e7bef29fb3a16577d9cb18f53",
-    "bytes": 57136
+    "blob": "03ea9d7281b1758b82e42adfe77123728cebca89",
+    "sha256": "658fa28d75c8ae91176fce276af696f3bef198e452a9093d4e934233ed217eec",
+    "bytes": 59265
   },
   {
     "path": "pnpm-workspace.yaml",
-    "blob": "5b29aab3e6705dd83c77f36c289fb9469bfdccaa",
-    "sha256": "5504ac71d5ce21ef500542c033f4c9858c916d345636dd90b98cf385df0d77ea",
-    "bytes": 296
+    "blob": "2dd0a47e0fd2aba56484d2d76941a24c5f5dfd27",
+    "sha256": "3a0abce1549fe9087dd772da15043ce8178a973fafb2f5f39611f7bb3047ca20",
+    "bytes": 447
+  },
+  {
+    "path": "providers/_schema/service-provider.schema.json",
+    "blob": "df3b2802a2fa5eb28cdc9ed987cea87fb0d8cebe",
+    "sha256": "71a90438bd30f3577b172f41b1b1b5c71af1beb57cb5032a041adf0e989df413",
+    "bytes": 119678
   }
 ]
 );

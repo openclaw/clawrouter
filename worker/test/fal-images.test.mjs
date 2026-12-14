@@ -2,6 +2,9 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { prepareFalImage, observeFalImage, readFalImage, assertFalImageDispatch } from "../fal-images.ts";
+import { prepareFalGptImage } from "../fal-gpt-images.ts";
+import { prepareFalNanoImage } from "../fal-nano-images.ts";
+import { prepareFalGrokImage } from "../fal-grok-images.ts";
 const wire = JSON.parse(readFileSync(new URL("../../providers/_fixtures/fal/images.json", import.meta.url)));
 const prepare = (i, change = {}) => prepareFalImage(wire.requests[i].model, { ...wire.requests[i].body, ...change });
 test("four frozen FLUX/Krea routes retain native field shapes and inline references without product/credential aliases", () => {
@@ -64,4 +67,26 @@ test("strict complete response/cancellation boundary rejects redirects, partial 
     await assert.rejects(readFalImage(response, prepare(1), new AbortController().signal));
   }
   await assert.rejects(readFalImage(Response.json(wire.completed), prepare(1), AbortSignal.abort()));
+});
+
+test("fal image families retain per-image and aggregate byte boundaries and their own errors", () => {
+  const limit = 8 * 1024 * 1024;
+  const data = bytes => "data:image/png;base64," + Buffer.alloc(bytes).toString("base64");
+  const exact = data(limit), oversized = data(limit + 1), tiny = data(1);
+  const families = [
+    ["fal_image", images => prepareFalImage("krea/v2/medium/text-to-image", { prompt: "paint a fox", image_style_references: images.map(image_url => ({ image_url })) }), "input_size"],
+    ["fal_gpt_image", images => prepareFalGptImage("openai/gpt-image-2.5/flare/edit", { prompt: "paint a fox", image_urls: images }), "input_limit"],
+    ["fal_nano_image", images => prepareFalNanoImage("fal-ai/nano-banana-2/edit", { prompt: "paint a fox", image_urls: images }), "input_limit"],
+    ["fal_grok_image", images => prepareFalGrokImage("xai/grok-imagine-image/edit", { prompt: "paint a fox", image_urls: images }), "input_limit"],
+  ];
+  for (const [family, prepare, aggregateError] of families) {
+    const accepted = prepare([exact, exact]);
+    assert.equal(accepted.inputImages, 2, family);
+    assert.equal(accepted.inputBytes, 2 * limit, family);
+    for (const [images, reason] of [
+      [[oversized], "image_base64"], [[exact, exact, tiny], aggregateError],
+      [["https://assets.example/input.png"], "inline_image"], [[null], "inline_image"],
+      [["data:image/png;base64,AB==", oversized], "image_base64"],
+    ]) assert.throws(() => prepare(images), { message: `invalid_${family}_${reason}` });
+  }
 });

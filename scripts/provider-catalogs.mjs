@@ -1,9 +1,12 @@
+import { hasOriginalBearerBinding } from "./provider-auth.mjs";
+
 // Exact existing discovery/codec pairs, not a naming convention for future
 // formats. Provider-specific validators retain their stricter route/auth rules.
 const catalogContracts = [
   ["openai.models", "openai.models", true],
   ["anthropic.models", "anthropic.models", true],
   ["ollama.models", "ollama.models", false],
+  ["lmstudio.models_native", "lmstudio.models_native", false],
   ["synthetic.models", "synthetic.models", false],
   ["baseten.models", "baseten.models", false],
   ["arcee.models", "arcee.models", false],
@@ -36,6 +39,30 @@ export function validateCatalogEndpoint(manifest, id, endpoint) {
     fail("requires GET-only capability methods");
 }
 
+export function validateLmStudioNativeModels(manifest) {
+  const format = "lmstudio.models_native";
+  const endpoints = Object.entries(manifest.endpoints).filter(([id, endpoint]) =>
+    [endpoint.requestFormat, endpoint.responseFormat].some(value => value.startsWith(format))
+    || manifest.id === "lmstudio" && (id === "models_native" || endpoint.path === "/api/v1/models"));
+  if (!endpoints.length) return;
+  const fail = () => { throw new Error("lmstudio.models_native requires its exact GET inventory selector and original optional Bearer binding"); };
+  const scheme = manifest.auth.schemes[0];
+  if (manifest.id !== "lmstudio" || endpoints.length !== 1 || manifest.auth.schemes.length !== 1
+    || scheme.type !== "bearer" || scheme.header?.toLowerCase() !== "authorization"
+    || scheme.format !== "Bearer ${secret}" || scheme.secretKind !== "api_key" || scheme.required !== false) fail();
+  const [id, endpoint] = endpoints[0];
+  if (id !== "models_native" || endpoint.method !== "GET" || endpoint.path !== "/api/v1/models"
+    || endpoint.requestFormat !== format || endpoint.responseFormat !== format
+    || ["upstreamPath", "auth", "streaming", "websocket", "lifecycle", "responsesLifecycle", "modelPassthrough",
+      "inputProfile", "requestPricing", "toolPricing", "outputTokenLimit"].some(name => Object.hasOwn(endpoint, name))
+    || endpoint.pathParams?.length || endpoint.requestHeaders?.length
+    || Object.keys(endpoint.query ?? {}).length || Object.keys(endpoint.headers ?? {}).length) fail();
+  const capabilities = manifest.capabilities.filter(capability => capability.endpoint === id);
+  if (capabilities.length !== 1 || capabilities[0].id !== "models.list"
+    || capabilities[0].methods?.length !== 1 || capabilities[0].methods[0] !== "GET"
+    || manifest.models?.entries?.some(model => model.capabilities?.includes("models.list"))) fail();
+}
+
 export function validatePublicCatalog(manifest) {
   const bases = { cerebras: "https://api.cerebras.ai/v1", nvidia: "https://integrate.api.nvidia.com/v1" };
   const formats = Object.keys(bases).map(provider => `${provider}.public_catalog`);
@@ -44,14 +71,9 @@ export function validatePublicCatalog(manifest) {
     || Object.hasOwn(bases, manifest.id) && id === "public_models");
   if (!endpoints.length) return;
   const fail = () => { throw new Error("public_catalog requires its manifest-only public_models GET selector, canonical inference origin and original private caller binding"); };
-  const scheme = manifest.auth.schemes[0], adapter = manifest.adapter;
   if (!Object.hasOwn(bases, manifest.id) || endpoints.length !== 1
     || Object.values(manifest.baseUrls).some(base => base !== bases[manifest.id])
-    || manifest.auth.schemes.length !== 1 || scheme.type !== "bearer" || scheme.header?.toLowerCase() !== "authorization"
-    || scheme.format !== "Bearer ${secret}" || scheme.secretKind !== "api_key" || scheme.required === false
-    || Object.keys(manifest.auth.grantTransports ?? {}).length || manifest.routing?.baseUrlParam || manifest.routing?.serviceParam
-    || Object.keys(adapter?.injectHeaders ?? {}).length || Object.keys(adapter?.injectQuery ?? {}).length
-    || adapter?.passthroughHeaders?.length || adapter?.requestTransforms?.renameFields?.length) fail();
+    || !hasOriginalBearerBinding(manifest)) fail();
   const [id, endpoint] = endpoints[0], format = `${manifest.id}.public_catalog`;
   if (id !== "public_models" || endpoint.requestFormat !== format || endpoint.responseFormat !== format
     || endpoint.nativeProxy !== false || endpoint.method !== "GET" || endpoint.path !== "/models") fail();
@@ -70,14 +92,9 @@ export function validateNativeModels(manifest, providerId, baseUrl, contract = {
       || manifest.capabilities.some(capability => capability.endpoint === id && capability.id === "models.list")));
   if (!endpoints.length) return;
   const fail = () => { throw new Error(`${format}${catalogFormat ? ` or ${catalogFormat}` : ""} requires its qualified GET ${path} route, canonical inference origin and original Bearer API-key binding`); };
-  const scheme = manifest.auth.schemes[0], adapter = manifest.adapter;
   if (manifest.id !== providerId || endpoints.length !== 1
     || Object.values(manifest.baseUrls).some(base => base !== baseUrl)
-    || manifest.auth.schemes.length !== 1 || scheme.type !== "bearer" || scheme.header?.toLowerCase() !== "authorization"
-    || scheme.format !== "Bearer ${secret}" || scheme.secretKind !== "api_key" || scheme.required === false
-    || Object.keys(manifest.auth.grantTransports ?? {}).length || manifest.routing?.baseUrlParam || manifest.routing?.serviceParam
-    || Object.keys(adapter?.injectHeaders ?? {}).length || Object.keys(adapter?.injectQuery ?? {}).length
-    || adapter?.passthroughHeaders?.length || adapter?.requestTransforms?.renameFields?.length) fail();
+    || !hasOriginalBearerBinding(manifest)) fail();
   const [id, endpoint] = endpoints[0];
   const projection = catalogFormat !== null && id === "catalog", expectedFormat = projection ? catalogFormat : format;
   if (projection && (endpoint.nativeProxy !== false || manifest.models?.entries?.some(model => model.capabilities?.includes("models.list")))) fail();

@@ -53,6 +53,88 @@ or unqualified priority tier fails before installation. Use a producer that
 contains the selected model. Default search-enabled CLI setup needs 0.163.0 or
 newer; older producers require `--web-search disabled`.
 
+## Remote model metadata
+
+For OpenAI API credentials, opt into current upstream Codex descriptors instead
+of the installed CLI's bundled snapshot. Requires a router with
+`GET /v1/codex/models` and Codex CLI 0.169.0 or newer:
+
+```sh
+pnpm codex:connect connect \
+  --router-url https://router.example.com \
+  --provider openai --model gpt-6-sol \
+  --catalog-mode remote --web-search disabled \
+  --codex /path/to/codex --dry-run
+```
+
+Repeat without `--dry-run` to install. Add `--target desktop` for root settings.
+Existing connections retain local mode; remove and reconnect to switch modes.
+Remote mode sets the provider's `model_catalog_url` to
+`https://router.example.com/v1/codex/models`. Inference still uses
+`/v1/native/openai/v1`. It does not set `model_catalog_json`; remove any effective
+base, profile, or managed setting for that field before connecting because Codex
+prioritizes it over remote discovery. Keep `features.api_key_model_discovery`
+enabled (the client default). Managed setup rejects a disabled base/profile flag.
+Other configuration layers and command-line overrides must also permit discovery.
+
+The endpoint accepts an issued ClawRouter key and exactly one `client_version`
+(`major.minor.patch`). It fetches
+`https://chatgpt.com/backend-api/codex/models?client_version=<version>` using the
+same credential preparation as native Responses inference. It currently requires
+one public OpenAI API account: either the environment lane without a configured
+pool, or one API-key grant without environment fallback. Subscription transports,
+multi-account pools, and custom upstream origins fail explicitly. No OpenAI
+credential is sent to the Codex client.
+
+Full descriptors, instructions, unknown wrapper fields and access-program
+metadata are retained. The router exports only registered models with an eligible
+native HTTP Responses offer, and narrows advertised service tiers using pricing,
+context coverage, and offer permissions. Unknown upstream models are omitted until
+the router registers their routing and pricing. This is remote **metadata**
+discovery; it does not bypass routing policies or grant upstream Daybreak access.
+It does not resolve an upstream `access_program_not_enabled` inference rejection.
+
+Daybreak Blue is a per-request access program for eligible OpenAI models. Native
+OpenAI Responses forwards a client's `access_programs` selection to OpenAI, which
+checks entitlement on the API key's project. Give policies that should use Blue
+a policy-scoped OpenAI API-key grant from a Daybreak-enabled project. Keep access
+to that grant scoped to those policies.
+
+The cache is private to one Worker isolate, caller, authorization context, selected
+credential revision and client version. Freshness is at most 10 seconds. Transient
+upstream errors may use a previously validated response for at most 60 seconds
+from acquisition; upstream cache controls, `Age`, and the configured hot-cache
+maximum can shorten or disable reuse. Authentication failures, redirects and
+invalid metadata invalidate the fallback. Responses sent to clients use
+`Cache-Control: no-store`. Upstream response bodies are limited to 8 MiB and
+fetch/body reads to 15 seconds; only responses up to 2 MiB are retained, with four
+entries per isolate. Larger valid responses can be served without a fallback.
+
+When no usable catalog remains, the endpoint returns HTTP 502 with
+`codex_catalog_unavailable`. The authenticated response includes
+`x-clawrouter-catalog-failure`: `upstream_http`, `upstream_timeout`,
+`upstream_transport`, `upstream_body`, `invalid_content_type`, `missing_body`,
+`body_too_large`, `invalid_utf8`, `invalid_json`, `invalid_schema`,
+`projection_failed`, or `internal`. Failures while loading upstream metadata also
+include `x-clawrouter-upstream-status` when an HTTP response was received; this
+can be 200 for invalid metadata. `projection_failed` means the router could not
+produce an authorized catalog from valid metadata. These diagnostics contain no
+upstream response content, credentials, model instructions or exception messages.
+Inspect the response headers with an HTTP client using the issued ClawRouter key;
+no underlying OpenAI credential is needed. Successful stale fallback responses
+and failures before catalog loading do not include these diagnostic headers.
+
+Remote mode uses HTTP/SSE because Codex's WebSocket setting applies to the whole
+provider, while a later metadata refresh can introduce an HTTP-only model. Desktop search remains disabled; CLI search
+modes use `?standalone_search=true` on the catalog URL, restricting refreshed
+metadata to models with qualified native search offers and Lite support. Remote
+setup keeps an audit snapshot beside its receipt, without configuring Codex to read
+that snapshot. `verify` fetches current metadata and validates the selected model
+and connection settings; ordinary metadata changes do not require `update`.
+`update` records a new audit snapshot. Neither command makes inference calls.
+
+Contract reference: [OpenAI gateway catalog specification](https://learn.chatgpt.com/docs/enterprise/roll-out-a-gateway#serve-a-catalog-to-clients).
+
 <a id="opt-in-to-built-in-cli-web-search"></a>
 
 ## Built-in CLI web search
@@ -60,9 +142,9 @@ newer; older producers require `--web-search disabled`.
 With Codex CLI 0.163.0 or newer, `codex:connect connect` defaults to
 `--web-search cached` for new CLI profiles. Use `--web-search live` for live mode
 or `--web-search disabled` to turn search off. The integration remains experimental.
-Fresh-page retrieval, strict
-cache-only behavior and upstream billing remain unqualified; see the current
-[qualification and release assessment](codex-search-qualification.md).
+Fresh-page retrieval, strict cache-only behavior and upstream billing remain
+unqualified. The [October 2026 assessment](https://github.com/openclaw/clawrouter/blob/f72d83f6cf026abdc86ed4b8e9a74f31b6ea37e6/docs/codex-search-qualification.md)
+records the investigation and its limits.
 The minimum supported version is enforced by setup; empirical CLI qualification
 is pinned to 0.163.0, not every later release. Tests cover the models below,
 HTTP and WebSocket inference, and text search/navigation (`search_query`, `open`,
@@ -121,9 +203,6 @@ not disable search or establish that the upstream is free.
 An HTTP-200 response with a tool-level error still incurs the router search
 tariff. Search-enabled connect/dry-run/verify/update summaries include notices
 about the experimental retrieval/cache limits and unqualified upstream billing.
-The [production pilot proposal](codex-search-production-pilot.md) carries this
-search price into a dedicated $25 shared monthly allowance; it requires separate
-deployment and application-write authorization.
 
 Codex sends search commands to `/v1/alpha/search` relative to its provider base.
 ClawRouter forwards them through `/v1/native/openai/v1/alpha/search`, isolates
@@ -181,7 +260,8 @@ result does not qualify its optional `originCheck`.
 
 Direct-API reproductions, unresolved billing terms, deterministic regressions,
 and completed canary budget-denial/credential-revocation checks are recorded in the
-[search rollout candidate](codex-search-rollout.md). `--origin-only --direct-replay`
+[archived rollout report](https://github.com/openclaw/clawrouter/blob/f72d83f6cf026abdc86ed4b8e9a74f31b6ea37e6/docs/codex-search-rollout.md).
+`--origin-only --direct-replay`
 compares the native forwarded request with direct API requests; these bypass
 router billing. The native harness separately verifies usage receipts and both
 policy/provider SQL budget ledgers for routed operations.
@@ -347,13 +427,17 @@ requests and known environment/API-key continuations remain supported. See
 [Responses continuation limits](api-reference.md#responses-continuation-contract).
 
 `priority` requests Fast routing. In Codex 0.153.0 and 0.155.0, `default` disables
-the Fast override but is omitted from the wire; upstream project defaults can
-still apply. Direct API clients can send `service_tier: "default"` explicitly.
+the Fast override but is omitted from the Codex wire. ClawRouter pins omitted
+or `auto` to `default` on its OpenAI API inference transport. For
+[GPT-6.3 Astra](openai-subscriptions.md#gpt-63-astra) the same pin applies on
+subscription Responses, and the catalog and dispatch allow only Standard.
+The `team_server` policy never offers or admits Fast/priority or Ultrafast on any model.
+Direct API clients can send `service_tier: "default"` explicitly.
 The upstream may serve a different tier; usage records contain both requested
 and served values. Admission reserves a conservative priced envelope, and complete
 terminal usage settles at the actual served tier. Missing tier or cache counters
-retain the estimate. With both budgets disabled, undeclared request tiers can
-forward; unknown final prices are marked unavailable rather than reported as free.
+retain the estimate. With both budgets disabled, otherwise permitted but unpriced request
+tiers can forward; unknown final prices are marked unavailable rather than reported as free.
 The monthly allowance is ClawRouter list-price accounting,
 not a guarantee about the provider invoice. See [spend control](agent-spend-control.md).
 

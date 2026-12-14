@@ -4,6 +4,11 @@ ClawRouter keeps the request path small and provider-neutral. Provider manifests
 compile into one immutable catalog; runtime modules enforce identity, access,
 readiness, retention, budget, forwarding, and accounting in that order.
 
+Shared media wire predicates, base64 normalization and public-path shaping live in
+`worker/media-wire.ts`. Protocol adapters import those dependency-free helpers
+directly. `worker/managed-media-json.ts` owns bounded response reading and Wan
+operation lifetime, including leases, input retirement and physical cleanup.
+
 ## Control plane
 
 `ACCESS_CONTROL` is canonical for policies, proxy credentials, users, policy
@@ -269,6 +274,31 @@ Session/admin reads aggregate each relevant tenant/policy shard once, even when
 the input policy list repeats a scope. The former global ledger's migration
 window ended on 2026-07-23; it is no longer queried. Stored data and Durable
 Object bindings are unchanged.
+
+## Admission and completion invariants
+
+- Admit the whole selected input before materializing it. Capacity failures do
+  not authorize partial policy lists, truncated user records or alternate grants.
+  Keep unknown GitHub evidence distinct from confirmed loss of membership.
+  See [policy collection](../worker/test/policy-collection.test.mjs) and
+  [Access evidence](../worker/test/access-evidence.test.mjs).
+- Invalidation prevents an older cache load from replacing a newer result,
+  even if that load finishes last. It does not cancel the underlying I/O.
+  See [cache publication](../worker/test/cache-publication.test.mjs).
+- Check [accounting capacity](../worker/test/accounting-preflight.test.mjs)
+  before starting reservations. Join all started reserve legs before cleanup;
+  settle only acknowledged reservations to zero on failure. A lost reply is
+  not permission to replay a write. See [accounting tests](../worker/test/accounting.test.mjs).
+- Returning a response, registering background work and releasing input memory
+  are separate events. Registration is not proof of completion. Keep charges
+  until their owners finish; cancellation alone does not retire a reader.
+  See [input retirement](input-retirement.md) and
+  [HTTP completion tests](../worker/test/http-completion-workerd.test.mjs).
+
+The [archived engineering notes](https://github.com/openclaw/clawrouter/tree/f72d83f6cf026abdc86ed4b8e9a74f31b6ea37e6/docs)
+include the original per-operation contracts, private admission and generation
+capacity calculations, and test inventory. Those candidate reviews do not
+establish which paths are active or bound total Worker memory.
 
 ## Failure boundaries
 

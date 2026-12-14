@@ -67,6 +67,24 @@ Adjust the relative import to your checkout location. These functions validate
 the descriptor and enumerate its payload files; they do not load those files,
 validate the provider manifest, sanitize images, or certify upstream support.
 
+### Validate manifest structure outside the repository
+
+The packed contract includes the same service-provider v1 JSON Schema used by
+the compiler:
+
+```js
+import schema from "@clawrouter/provider-plugin-contract/service-provider.schema.json"
+  with { type: "json" };
+```
+
+Use a JSON Schema Draft 2020-12 validator after parsing YAML, or resolve this
+package export as the schema file for editor tooling. The build copies the
+canonical repository schema without maintaining a second authored version.
+The main JavaScript export does not load the schema.
+
+This checks structure only. Run the ClawRouter compiler to check semantic
+qualification and references; neither check grants runtime permission.
+
 ### Compile an explicitly selected package
 
 ```sh
@@ -116,18 +134,70 @@ admission rules before rendering or serving resources.
 
 ## Compiled provider contract
 
-[`shared/provider-snapshot.ts`](../shared/provider-snapshot.ts) owns the existing
-v1 snapshot, endpoint, model, auth, and quota declarations. Build tools and
-future package compilers can import these types without importing Worker
-bindings, credential records, or adapter implementations. Existing imports from
+`@clawrouter/provider-plugin-contract` owns the existing v1 `ProviderSnapshot`,
+`CompiledProvider`, and `CompiledModel` declarations. They compose the portable
+model, product, endpoint, auth, and quota declarations.
+[`shared/provider-snapshot.ts`](../shared/provider-snapshot.ts) preserves existing
+imports through type-only compatibility exports. Build tools and package compilers can import these
+types without importing Worker bindings, credential records, or adapter
+implementations. Existing imports from
 `worker/types.ts` and `worker/managed-lifecycle-types.ts` remain supported through
 type-only re-exports. The snapshot wire shape and runtime behavior are unchanged.
+
+Full product, binding, offer selection, and compiled offer declaration types are
+exported by `@clawrouter/provider-plugin-contract`. Core imports from
+`shared/provider-products.ts` remain type-only compatibility exports. The
+package owns `ProviderGrantKind`; `shared/provider-snapshot.ts` still exports it
+as `GrantKind` for existing consumers.
+
+Authentication scheme, OAuth authorization/refresh configuration, and compiled
+grant-transport types also belong to the package. Existing imports of
+`AuthScheme`, `AuthorizationConfig`, `RefreshConfig`, `GrantTransportAuth`, and
+`CompiledGrantTransport` from `shared/provider-snapshot.ts` remain supported.
+Credential storage, refresh ownership, runtime validation, and upstream calls
+remain host responsibilities.
 
 `GrantKind` preserves the legacy `api_key`, `oauth`, and `subscription` values.
 It is a compatibility classification, not the future product or commercial
 model. Product/offer normalization still needs its own migration and parity
 checks. The shared module contains types only; it does not validate a snapshot
 or qualify a provider capability.
+
+Endpoint declarations also belong to the package: `CompiledEndpoint`,
+`ManagedProtocol`, `ManagedFileLinks`, `OutputTokenLimit`, and `ToolPricing`.
+Existing imports from `shared/provider-snapshot.ts` remain supported. These
+compiled types preserve path, format, streaming, lifecycle, and limit fields;
+they do not replace manifest validation or host dispatch and admission.
+
+Quota probe and response-header declarations belong to the package through
+`CompiledQuotaConfig`, `CompiledQuotaProbe`, `CompiledQuotaProbeWindow`,
+`CompiledQuotaWindow`, and `GrantQuotaKind`. `GrantAccount` and `GrantExtraUsage`
+also belong to the package; `shared/provider-observations.ts` preserves existing
+imports. These are provider-reported observations and extraction recipes.
+Polling, freshness, credentials, budgets, and admission remain host-owned.
+
+### Portable model declarations
+
+The package exports `ProviderModelDefinition`, `ModelAvailability`, request-parameter
+support types, and native endpoint capability types, including the OpenAI, Baseten,
+and Sage decision protocols. Existing imports from `shared/provider-model.ts`,
+`shared/model-availability.ts`, `shared/model-request-parameters.ts`, and
+`shared/native-capabilities.ts` remain supported.
+
+The closed `isPublishedMusicInputSupport` validator moves with its support type
+and remains available through the shared import. Its matching rules are unchanged.
+Request assessment, publication permissions, and runtime admission remain in the
+host. These declarations describe compiled provider facts; they do not replace
+the shared model catalogue or add catalogue imports.
+
+### Portable tariff declarations
+
+The contract package exports `ModelPricing`, `RequestPricing`, and their component
+types. Existing imports from `shared/provider-model.ts` and
+`shared/request-pricing.ts` remain supported through type-only exports. These are
+published tariff declarations; runtime policy overrides, admission, and settlement
+remain host-owned. This does not add a model-catalogue importer or change price
+units, nullable values, or provider-specific qualifications.
 
 ### Explicit products
 
@@ -359,6 +429,77 @@ Do not offer an unrestricted `handleRequest(env)` hook: it would bypass policy,
 tenant isolation, credential ownership, accounting, and output controls. Package
 metadata must never determine its own secret, network, or storage permissions.
 
+## Static binding compatibility
+
+The portable package exports `transportForGrant`, `bindingSupportsOperation`,
+and `productSupportsBinding`, with `ProviderBindingGrant` and
+`ProviderBindingRequirement` input types. These are the same implementations
+used through `shared/provider-bindings.ts` in ClawRouter.
+
+Use them to inspect a compiled product's endpoint allowlist, transport, lifecycle
+links, and HTTP/WebSocket compatibility. They do not load credentials, perform
+I/O, or authorize execution. A compatible result still requires the host's
+provider-specific qualification, credential, policy, quota, and budget checks.
+The full offer resolver remains in the Worker.
+
+### Binding diagnostics
+
+Use `bindingCompatibilityIssue(requirement, grant)` for operation compatibility
+and `productBindingCompatibilityIssue(requirement, product, grant)` to include
+product restrictions. Both return the first mismatch, or `null` when compatible.
+The existing boolean helpers return whether the corresponding result is `null`.
+
+| Code | Static mismatch |
+| --- | --- |
+| `operation_requires_websocket` | The realtime endpoint requires WebSocket mode. |
+| `transport_endpoint_unsupported` | The selected grant transport excludes the requested endpoint. |
+| `lifecycle_unavailable` | Requested lifecycle metadata is absent, or lifecycle mode is not HTTP. |
+| `lifecycle_endpoint_unsupported` | A required control or file endpoint is absent or excluded by the transport. |
+| `websocket_unsupported` | The endpoint, transport, or credential classification does not support this WebSocket path. |
+| `product_transport_mismatch` | The selected transport does not match the product binding. |
+| `product_endpoint_unsupported` | The product excludes the requested endpoint or a required lifecycle endpoint. |
+
+Operation checks examine realtime mode, the transport endpoint allowlist,
+lifecycle dependencies, and general WebSocket support in that order. Product
+checks first examine the product binding, lifecycle availability, and product
+endpoint allowlist, then apply the operation checks. Multiple incompatibilities
+can exist; a code identifies the first check, not an exhaustive diagnosis.
+
+These functions inspect only the supplied compiled declarations and credential
+classification. They perform no I/O and do not change inputs. A `null` result
+cannot prove that credentials exist or that policy, entitlement, quota, budget,
+provider-specific qualification, or model eligibility permits execution. Keep
+those decisions with their existing host owners.
+
+## Catalogue references
+
+A model entry can name its intended shared catalogue row:
+
+```yaml
+models:
+  entries:
+    - id: gateway/router-alias
+      upstream: native-slug
+      catalogRef:
+        provider: catalog-provider
+        modelId: org/Model:revision
+```
+
+`catalogRef` requires nonblank `provider` and `modelId` strings. The compiler
+preserves both values exactly, including case and slashes. It does not split
+the router ID, normalize the catalogue ID, or infer a provider mapping.
+Different router aliases can explicitly target the same catalogue row.
+
+The compiled provider model and model index retain detached copies of this
+reference. Omitting it preserves the existing snapshot shape. The portable
+`ProviderModelCatalogRef` type uses the catalogue core's `provider`/`modelId`
+field names without importing its unpublished package or copying its parser.
+
+This declaration does not fetch a catalogue or prove that the referenced row
+exists. It cannot add prices, capabilities, endpoints, or account entitlement.
+A future importer must validate the selected catalogue and record provenance
+before using its facts. Existing local declarations remain authoritative.
+
 ## Contributor contract tests
 
 The starter fixture uses the data-only `clawrouter.provider-conformance.v1`
@@ -492,9 +633,15 @@ proof that an account is entitled to upstream access.
 | Generated package asset index and setup metadata | Landed | Do not render untrusted SVG or add auth capabilities. |
 | Complete-package scaffold command | Landed | Create only a new directory; never register or deploy a provider. |
 | Fixture declaration validator and native REST JSON host runner | Landed | Opt-in development commands; no live probes or Worker changes. |
-| Product and offer declarations, compatibility resolver, and catalog references | Landed | Additive metadata; credentials and runtime admission retain authority. |
+| Portable products, offers, models, auth, endpoints, quotas, and compiled snapshots | Landed | Shared imports remain compatible; declarations do not establish runtime eligibility. |
+| Product and offer matching in the caller catalogue | Landed | Additive metadata; credentials and runtime admission retain authority. |
 | Shared model-catalog import and provenance | Separate future draft | Pin supported core release; qualify prices separately. |
 | Credential/connection and accounting migration | Separate future drafts | Preserve refresh ownership, reservations, and delayed execution settlement. |
+
+The caller catalogue and the shared model catalogue are different boundaries.
+Matching a declared offer in `/v1/catalog` does not import OpenClaw model facts.
+See the [architecture status](provider-contract-architecture.md#implementation-status)
+for the implemented boundaries and remaining migration work.
 
 Do not move all existing provider files into package folders in the same PR.
 The Fusion and provider-parity work can continue against their current paths.

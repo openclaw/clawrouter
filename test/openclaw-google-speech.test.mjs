@@ -9,15 +9,15 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import { parse } from "yaml";
 import { compileProviderSnapshot } from "../scripts/compile-providers.mjs";
+import { loadProviderManifestInputs } from "../scripts/provider-manifest-inputs.mjs";
 import snapshot from "../worker/generated/provider-snapshot.json" with { type: "json" };
 import { runOpenClawConsumer } from "./helpers/openclaw-consumer.mjs";
 import { runnerStartupRecord, runnerStartupCommand } from "./helpers/openclaw-runner-reporter.mjs";
 
 const source = process.env.CLAWROUTER_OPENCLAW_CHECKOUT;
 const sourceHead = "ff34cf8e236ca698c7190c63087f2ecd37f94a7e";
-const fixtureSha256 = "98eb94a27533eaa2ebd971db2506d312fcc190a57a8cd53d015ab54b4611ce36", reporterSha256 = "c8e29baf48600a71264f8099580f11384160e86f74db2a711695bf53f0c92d61";
+const fixtureSha256 = "98eb94a27533eaa2ebd971db2506d312fcc190a57a8cd53d015ab54b4611ce36", reporterSha256 = "e786f26866e9ca17a024592983f838a115702d0e301bcb52b9a18b417e450a1b";
 const models = ["gemini-3.1-flash-tts-preview", "gemini-2.5-flash-preview-tts", "gemini-2.5-pro-preview-tts", "gemini-3.8-flash-tts", "gemini-3.8-flash-lite-tts"];
 const success = [...models.map((_, i) => `model${i}`), "talk", "unknown", "key_a", "key_b"];
 const invalid = ["later", "truncated", "non200", "redirect", "encoding"];
@@ -266,12 +266,12 @@ test("Google annotations reach column zero through the actual Node 24 default re
 });
 
 function compileCatalog() {
-  // Same complete, sorted YAML -> compiler path as the 1098 variant helper.
-  // Google already declares both real route kinds; no flag variant is needed.
   const dir = new URL("../providers/", import.meta.url);
-  const manifests = readdirSync(dir).filter(path => path.endsWith(".provider.yaml")).sort().map(path => parse(readFileSync(new URL(path, dir), "utf8")));
-  assert.equal(manifests.length, 87);
-  assert.deepEqual(compileProviderSnapshot(manifests), snapshot);
+  const manifestPaths = readdirSync(dir).filter(path => path.endsWith(".provider.yaml"))
+    .map(path => fileURLToPath(new URL(path, dir)));
+  const manifests = loadProviderManifestInputs(manifestPaths);
+  assert.deepEqual(snapshot.providers.map(provider => provider.id), manifests.map(manifest => manifest.id));
+  assert.deepEqual(compileProviderSnapshot(manifests), snapshot, "bundled manifests must reproduce the provider snapshot");
   const provider = snapshot.providers.find(row => row.id === "google-gemini");
   assert.deepEqual(provider.models.filter(row => row.capabilities.includes("audio.speech")).map(row => row.id), models.map(model => `google/${model}`));
   assert.equal(provider.endpoints.find(row => row.id === "speech_generate_content").native_proxy, true);
@@ -281,7 +281,7 @@ function compileCatalog() {
   }
 }
 
-test("Google speech uses all 87 compiled manifests and only declared route kinds", compileCatalog);
+test("Google speech uses the complete compiled manifest inventory and only declared route kinds", compileCatalog);
 
 test("Google speech fixture bundles the unchanged Worker and parses the client fixture", async () => {
   const require = createRequire(import.meta.resolve("wrangler/package.json"));
