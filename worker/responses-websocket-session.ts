@@ -490,8 +490,9 @@ export class ResponsesWebSocketSession {
       for (const item of queue) { this.bufferedBytes -= item.bytes; this.bufferedCount--; item.lease.release(); }
       queue.length = 0;
     }
-    const interrupted = !notice && (cause === "upstream_disconnect" || cause === "upstream_protocol_error")
-      ? [...this.active.values()].filter(op => !op.terminalDelivered) : [];
+    const notifiedLane = typeof notice === "string" ? (JSON.parse(notice) as Frame).stream_id ?? "" : notice?.lane;
+    const interrupted = cause === "upstream_disconnect" || cause === "upstream_protocol_error" || (cause === "router_error" && notifiedLane !== undefined)
+      ? [...this.active.values()].filter(op => !op.terminalDelivered && op.lane !== notifiedLane) : [];
     const operations = [...this.active.values(), ...this.settling];
     for (const op of operations) this.options.waitUntil(this.finish(op, cause, null, details));
     for (const op of operations) {
@@ -499,13 +500,21 @@ export class ResponsesWebSocketSession {
       op.controller.abort(new ResponsesOperationAborted(ownedCause === "timeout" ? "timeout" : cause));
     }
     // Cause ownership precedes abort, error delivery and reciprocal close events.
-    if (notice) {
-      if (typeof notice === "string" && this.outputBytes + utf8Length(notice) > this.limits.outputBytes) { notice = OUTPUT_LIMIT_ERROR; code = 1009; }
-      try { this.client.send(typeof notice === "string" ? notice : JSON.stringify(this.errorFrame(notice))); } catch { /* Peer already closed. */ }
-    }
-    for (const op of interrupted) {
-      const failure = this.errorFrame({ code: "upstream_error", message: "Upstream WebSocket ended before a terminal event.", status: 502, lane: op.lane, requestId: op.requestId });
-      try { this.client.send(JSON.stringify(failure)); } catch { break; }
+    const deliver = (message: string, limitNotice = false): boolean => {
+      const bytes = utf8Length(message);
+      if (!limitNotice && this.outputBytes + bytes > this.limits.outputBytes) {
+        code = 1009;
+        try { this.client.send(JSON.stringify(this.errorFrame(OUTPUT_LIMIT_ERROR))); } catch { /* Peer already closed. */ }
+        return false;
+      }
+      this.outputBytes += bytes;
+      try { this.client.send(message); return true; } catch { return false; }
+    };
+    if (!notice || deliver(typeof notice === "string" ? notice : JSON.stringify(this.errorFrame(notice)), notice === OUTPUT_LIMIT_ERROR)) {
+      for (const op of interrupted) {
+        const failure = this.errorFrame({ code: "upstream_error", message: "Upstream WebSocket ended before a terminal event.", status: 502, lane: op.lane, requestId: op.requestId });
+        if (!deliver(JSON.stringify(failure))) break;
+      }
     }
     try { this.upstream?.close(code, "session closed"); } catch { /* Socket already closed. */ }
     try { this.client.close(code, "session closed"); } catch { /* Socket already closed. */ }

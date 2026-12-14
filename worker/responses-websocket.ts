@@ -16,7 +16,7 @@ import type { CompiledQuotaConfig, Env, UsageEvent } from "./types";
 import { decodePathSegment, errorResponse } from "./utils";
 import { HttpError } from "./http-error";
 import { HttpOperation } from "./http-operation.ts";
-import { cleanUpstreamMessage, normalizePreStreamError } from "./proxy-response.ts";
+import { normalizePreStreamError } from "./proxy-response.ts";
 
 export async function proxyResponsesWebSocket(request: Request, env: Env, context: ExecutionContext, path: string): Promise<Response> {
   const initialAuth = await authenticateProxyKey(request.headers, env);
@@ -173,9 +173,13 @@ function upstreamConnection(url: URL, inputHeaders: Headers, signal: AbortSignal
       try {
         if (response.status >= 400) {
           const normalized = await normalizePreStreamError(response, false, operation, { format: "openai", requestId: "" }, true);
-          const { error } = await normalized.json() as { error: { code?: unknown; message?: string } };
-          const code = typeof error.code === "string" && /^[a-z][a-z0-9_]{0,79}$/.test(error.code) ? error.code : response.status === 429 ? "rate_limit_exceeded" : "upstream_error";
-          throw new HttpError(response.status, code, cleanUpstreamMessage(error.message) || "Upstream rejected the WebSocket upgrade.");
+          const { error } = await normalized.json() as { error: { code?: unknown } };
+          // The handshake authenticates the router, not the caller. Never echo
+          // its free-form rejection text or an unrecognized code.
+          const quota = error.code === "insufficient_quota" || error.code === "usage_limit_reached";
+          const code = quota ? "insufficient_quota" : response.status === 429 ? "rate_limit_exceeded" : response.status === 504 ? "upstream_timeout" : "upstream_error";
+          const message = quota ? "Upstream quota is exhausted." : response.status === 429 ? "Upstream rate limit reached." : `Upstream rejected the WebSocket upgrade (HTTP ${response.status}).`;
+          throw new HttpError(response.status, code, message);
         }
         void response.body?.cancel().catch(() => undefined);
         throw new HttpError(502, "upstream_upgrade_failed", "Upstream did not accept the WebSocket upgrade.");

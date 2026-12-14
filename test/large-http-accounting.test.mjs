@@ -100,7 +100,7 @@ for(const mode of ['reject-401','reject-429','dispatch-rejected','dispatch-lost'
  t.diagnostic(JSON.stringify({mode,providerAttempts:attempts,dispatches,status:response?.status??'disconnected',actualCostMicros:events[0]?.actual_cost_micros,clean:finishes[0].clean,ledgerRows,spoolBytes:health.spoolBytes,bodyBytesLeased:health.bodyBytesLeased}));
  assert.equal(attempts,rejected||uncertain||mode==='success'||soft?1:0,'only a definite provider attempt may carry cost');
  assert.equal(dispatches,1,'one dispatch RPC, never an automatic replay');
- assert.equal(response?.status??null,mode==='dispatch-caller'?null:rejected?Number(mode.slice(7)):uncertain?424:mode==='success'||soft?200:mode==='dispatch-late'?502:503,JSON.stringify(body));
+ assert.equal(response?.status??null,mode==='dispatch-caller'?null:rejected?Number(mode.slice(7)):uncertain?424:mode==='success'||soft?200:mode==='dispatch-late'?504:503,JSON.stringify(body));
  assert.equal(finishes[0].clean,!uncertain&&mode!=='dispatch-caller','known delivered outcomes retire cleanly; uncertainty or canceled delivery stays quarantined');
  if(rejected)assert.equal(body.error.code,'synthetic_rejection');
  assert.ok(!response?.headers.has('x-clawrouter-grant-failover'));

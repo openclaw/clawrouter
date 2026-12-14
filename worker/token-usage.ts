@@ -212,7 +212,7 @@ export function createSseUsageAccumulator(revokeRejection?: () => void, context?
   let terminalFrame = false;
   function accept(evidence: SseUsageEvidence) {
     const root = evidence.kind === "data" || evidence.kind === "error" ? record(evidence.value) : null;
-    terminalFrame ||= evidence.kind === "done" || evidence.kind === "error" || !!root && (root.error != null || root.type === "error" || root.type === "response.completed" || root.type === "response.incomplete" || root.type === "response.failed");
+    terminalFrame ||= evidence.kind === "done" || evidence.kind === "error" || !!root && (root.error != null || root.type === "error" || root.type === "response.completed" || root.type === "response.incomplete" || root.type === "response.failed" || root.type === "response.cancelled" || root.type === "response.canceled");
     // End markers carry no content or usage; later work still revokes rejection.
     if (provisionalRejection && !rejectionOnlyEvidence(evidence, context)) continuedWork();
     if (evidence.kind === "unavailable") {

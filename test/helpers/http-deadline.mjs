@@ -107,7 +107,7 @@ export async function runHttpDeadlineCases(t, scenarios, reportFailure) {
               requestBranch.sync("response_bookkeeping", () => {
                 client.headersAt = Date.now(); client.status = response.status; client.contentEncoding = response.headers.get("content-encoding");
               });
-              requestBranch.assertion("check_02", () => assert.equal, () => [response.status, timedOut ? 502 : 200]);
+              requestBranch.assertion("check_02", () => assert.equal, () => [response.status, timedOut ? 504 : 200]);
               requestBranch.assertion("check_03", () => assert.equal, () => [response.headers.get("x-request-id"), requestId]);
               const reader = requestBranch.sync("reader_acquire", () => response.body.getReader());
               const readerFailure = { failed: false, error: undefined };
@@ -166,7 +166,7 @@ export async function runHttpDeadlineCases(t, scenarios, reportFailure) {
                 for (const occurrence of requestCleanupFailures) occurrence.represented = true;
                 throw error;
               }
-              if (timedOut) caseBranch.assertion("check_07", () => assert.equal, () => [JSON.parse(text).error.code, "provider_unavailable"]);
+              if (timedOut) caseBranch.assertion("check_07", () => assert.equal, () => [JSON.parse(text).error.code, "upstream_timeout"]);
               else caseBranch.assertion("check_08", () => assert.ok, () => [streaming ? text.includes('"type":"response.completed"') : JSON.parse(text).status === "completed"]);
             }
             caseBranch.at("settlement");
@@ -177,7 +177,7 @@ export async function runHttpDeadlineCases(t, scenarios, reportFailure) {
             const receipt = receipts[0];
             caseBranch.assertion("check_11", () => assert.equal, () => [usage.usage.events.filter(event => event.request_id === requestId).length, 1]);
             caseBranch.assertion("check_12", () => assert.equal, () => [receipt.status, timedOut ? "timeout" : canceled ? "client_error" : "success"]);
-            caseBranch.assertion("check_13", () => assert.equal, () => [receipt.status_code, timedOut ? 502 : 200]);
+            caseBranch.assertion("check_13", () => assert.equal, () => [receipt.status_code, timedOut ? 504 : 200]);
             caseBranch.assertion("check_14", () => assert.equal, () => [receipt.actual_cost_micros, 7]); caseBranch.assertion("check_15", () => assert.equal, () => [receipt.cost_basis, "policy_fixed"]);
             caseBranch.assertion("check_16", () => assert.equal, () => [receipt.total_tokens, timedOut || canceled ? null : 2]);
             caseBranch.assertion("check_17", () => assert.equal, () => [usage.usage.summary.actualCostMicros, beforeUsage.usage.summary.actualCostMicros + 7]);

@@ -103,6 +103,18 @@ test("upstream socket close reports a correlated error before closing active lan
   assert.equal(f.settled[0].outcome, "upstream_disconnect");
 });
 
+test("a lane-specific socket deadline also explains closure to another active lane", async t => {
+  const f = fixture(t);
+  f.client.receive(create("a")); f.client.receive(create("b"));
+  await tick();
+  f.session.timeout(f.session.active.get("a"));
+  await tick();
+  const frames = f.client.sent.map(JSON.parse);
+  assert.deepEqual(frames.map(frame => [frame.stream_id, frame.status, frame.error.code]), [["a", 504, "response_timeout"], ["b", 502, "upstream_error"]]);
+  assert.deepEqual(frames.map(frame => frame.request_id), f.admitted.map(op => op.requestId));
+  assert.equal(f.settled.length, 2);
+});
+
 test("upstream errors and metadata remain exact and completed reservations settle once", async (t) => {
   const f = fixture(t);
   f.client.receive(create("lane"));

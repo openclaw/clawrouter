@@ -210,6 +210,20 @@ test("OpenAI SSE EOF or reset without a terminal sends a correlated error", asyn
   }
 });
 
+test("OpenAI SSE terminals survive a bad tail in the same or a later chunk", async () => {
+  for (const type of ["response.completed", "response.cancelled"]) for (const split of [false, true]) {
+    const frame = encoder.encode('data: ' + JSON.stringify({ type }) + '\n\n');
+    const bad = Uint8Array.of(0xff);
+    const chunks = split ? [frame, bad] : [Uint8Array.from([...frame, ...bad])];
+    const source = new Response(new ReadableStream({ pull(controller) {
+      if (chunks.length) controller.enqueue(chunks.shift()); else controller.close();
+    } }), { headers: { "content-type": "text/event-stream" } });
+    const observed = observeUsage(source, new HttpOperation(), undefined, "openai.responses", undefined, undefined, undefined, "router-fixture");
+    assert.deepEqual(new Uint8Array(await observed.response.arrayBuffer()), frame);
+    await observed.retired;
+  }
+});
+
 // BEGIN inert replay owner tests.
 function inertReplayFunctions() {
   const source = readFileSync(new URL("../proxy-response.ts", import.meta.url), "utf8");

@@ -138,6 +138,9 @@ export function observeUsage(response: Response, operation = new HttpOperation()
   }
   let downstream: ReadableStreamDefaultController<Uint8Array>;
   function streamFailure(reason?: unknown) {
+    // An oversized frame is already on the wire. Closing exceptionally is
+    // safer than dispatching corrupt JSON before an error the client cannot read.
+    if (frames?.hasForwardedTail()) { downstream.error(new Error("Upstream stream ended during an oversized frame.")); return; }
     // Headers are committed. Responses clients read top-level code/message;
     // Chat Completions clients read the nested error envelope.
     const timeout = reason instanceof InternalHttpAbort && reason.cause === "deadline";
@@ -183,10 +186,19 @@ data: ${JSON.stringify(event)}
           if (reportStreamFailure && !deliveredTerminal) { finish("failed"); streamFailure(); return; }
           finish("complete"); controller.close(); return;
         }
+        const framed = frames?.push(next.value);
         nonempty ||= next.value.byteLength > 0;
         if (bodyInspection?.observe) await publication(bodyInspection.push(next.value));
         if (finished) return;
-        if (responses) { await (bodyInspection?.observe ? publication(responses.push(next.value)) : responses.push(next.value)); if (finished) return; }
+        if (responses) {
+          const push = (data: Uint8Array) => bodyInspection?.observe ? publication(responses.push(data)) : responses.push(data);
+          const boundary = framed?.boundary ?? 0;
+          if (boundary && boundary < next.value.length) {
+            await push(next.value.subarray(0, boundary)); if (finished) return;
+            await push(next.value.subarray(boundary));
+          } else await push(next.value);
+          if (finished) return;
+        }
         if (!checkpoints) sse?.push(next.value);
         bedrock?.push(next.value);
         ollama?.push(next.value);
@@ -205,7 +217,7 @@ data: ${JSON.stringify(event)}
           // A Google receipt commits when its frame reaches the downstream reader,
           // not while a publication callback may still reject the chunk.
           if (checkpoints) sse?.push(next.value);
-          const complete = frames ? frames.push(next.value) : next.value;
+          const complete = framed ? framed.wire : next.value;
           if (!complete?.byteLength && frames) continue;
           controller.enqueue(complete!);
           if (frames) deliveredTerminal ||= (responses ?? sse)?.hasTerminal() === true;
@@ -239,8 +251,8 @@ data: ${JSON.stringify(event)}
 // line: a JSON parser would stop there before reading the synthetic error.
 function openAiFrameDelivery() {
   const limit = 8 * 1024 * 1024;
-  let tail = new Uint8Array(0), size = 0, lineContent = false, skipLf = false, boundaryCr = false;
-  return { push(chunk: Uint8Array): Uint8Array | undefined {
+  let tail = new Uint8Array(0), size = 0, lineContent = false, skipLf = false, boundaryCr = false, forwarded = false;
+  return { hasForwardedTail: () => forwarded, push(chunk: Uint8Array): { wire?: Uint8Array; boundary: number } {
     let boundary = 0;
     for (let i = 0; i < chunk.length; i++) {
       const byte = chunk[i];
@@ -255,6 +267,7 @@ function openAiFrameDelivery() {
     }
     let complete: Uint8Array | undefined;
     if (boundary) {
+      forwarded = false;
       if (!size) complete = chunk.subarray(0, boundary);
       else {
         complete = new Uint8Array(size + boundary);
@@ -265,14 +278,23 @@ function openAiFrameDelivery() {
     const pending = chunk.subarray(boundary);
     if (pending.length) {
       const needed = size + pending.length;
-      if (needed > limit) throw new Error("upstream SSE frame exceeds delivery buffer");
+      if (forwarded || needed > limit) {
+        // Do not impose a frame size limit on valid upstream output.
+        const wire = complete || size ? new Uint8Array((complete?.length ?? size) + pending.length) : pending;
+        if (wire !== pending) {
+          const prefix = complete ?? tail.subarray(0, size);
+          wire.set(prefix); wire.set(pending, prefix.length);
+        }
+        size = 0; tail = new Uint8Array(0); forwarded = true;
+        return { wire, boundary };
+      }
       if (needed > tail.length) {
         const grown = new Uint8Array(Math.min(limit, Math.max(needed, tail.length * 2, 4096)));
         grown.set(tail.subarray(0, size)); tail = grown;
       }
       tail.set(pending, size); size = needed;
     }
-    return complete;
+    return { wire: complete, boundary };
   } };
 }
 
@@ -494,7 +516,7 @@ function mappedUpstreamError(response: Response, upstream: NativeErrorDetails, s
   return Response.json(body, { status, statusText: status === response.status ? response.statusText : "", headers });
 }
 
-export function cleanUpstreamMessage(message?: string): string | undefined {
+function cleanUpstreamMessage(message?: string): string | undefined {
   return message?.replace(/\b(?:sk-[\w-]+|Bearer\s+[\w.+/~=-]+)/gi, "[redacted]").replace(/[\u0000-\u001f\u007f-\u009f]+/g, " ").trim().slice(0, 1024);
 }
 

@@ -27,8 +27,8 @@ export function createWorkerOutcomeFixture(workerOutcomePins) {
         '  const reader = response.body.getReader(), sourceRetired = replayRetirements.get(response.body);\n  if (responseFormat === "openai.embeddings") qianfanOutcome.current.bind(operation, response, reader);');
       edit('        const next = await input.read(() => reader.read());',
         '        if (responseFormat === "openai.embeddings") qianfanOutcome.current.readStart(operation, reader);\n        const next = await input.read(() => reader.read());\n        if (responseFormat === "openai.embeddings") qianfanOutcome.current.readDone(operation, reader);');
-      edit('      } catch (error) { if (!finished) { finish("failed", error); controller.error(error); } }',
-        '      } catch (error) { if (responseFormat === "openai.embeddings") qianfanOutcome.current.failure(operation, reader, error); if (!finished) { finish("failed", error); controller.error(error); } }');
+      edit('      } catch (error) {\n        if (!finished) {\n          finish("failed", error);',
+        '      } catch (error) {\n        if (responseFormat === "openai.embeddings") qianfanOutcome.current.failure(operation, reader, error);\n        if (!finished) {\n          finish("failed", error);');
       edit('    resolve({ ...inspection, delivery,', '    qianfanOutcome.current.inspection(operation, inspection, delivery);\n    resolve({ ...inspection, delivery,');
       edit('    cancel(reason) { return finish("canceled", reason); },',
         '    cancel(reason) { const prior = qianfanOutcome.current.downstreamStart(operation, reason); try { return finish("canceled", reason); } finally { qianfanOutcome.current.downstreamEnd(operation, prior); } },');
