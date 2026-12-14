@@ -47,7 +47,7 @@ const typedObserver = sdkObserverSource.replaceAll("function (...args: any[])", 
 assert.equal(stripTypeScriptTypes(typedObserver, { mode: "transform" }), stripTypeScriptTypes(sdkObserverSource, { mode: "transform" }));
 assert.equal(fixtureText.split("/* OWNED_LIFETIME_IMPLEMENTATION */").length, 2);
 const assembledFixture = fixtureText.replace("/* OWNED_LIFETIME_IMPLEMENTATION */", typedObserver);
-const proxyResponseSHA = "607bbeb50fa9beb0723bcf9b1bdc6e3af8bd1474767b961b485784f97a886949";
+const proxyResponseSHA = "f0b86f3c993c05b2c6ba7802dec9e76d8829e38e153b1f4999da013234ad5c1d";
 function inspectionOverlay(text) {
   assert.equal(createHash("sha256").update(text).digest("hex"), proxyResponseSHA);
   const anchor = '    resolve({ ...inspection, delivery,'; assert.equal(text.split(anchor).length, 2);

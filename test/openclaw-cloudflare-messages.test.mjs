@@ -90,7 +90,7 @@ const { cloudflareHistory } = new Function(stripTypeScriptTypes(historySource) +
 const marker = "/* OWNED_LIFETIME_IMPLEMENTATION */";
 assert.equal(fixtureText.split(marker).length, 2);
 const assembledFixture = fixtureText.replace(marker, observerSource);
-const workerOutcomePins = {"proxy.ts": "5212ac486eaa4625ca41b345b347ded27646d0500d418623e5f4e3765a223389", "proxy-response.ts": "607bbeb50fa9beb0723bcf9b1bdc6e3af8bd1474767b961b485784f97a886949", "http-operation.ts": "b530ed9b485191e2752d91a6f6384456f1ab551c97fef08d44919f507b221683"};
+const workerOutcomePins = {"proxy.ts": "5212ac486eaa4625ca41b345b347ded27646d0500d418623e5f4e3765a223389", "proxy-response.ts": "f0b86f3c993c05b2c6ba7802dec9e76d8829e38e153b1f4999da013234ad5c1d", "http-operation.ts": "b530ed9b485191e2752d91a6f6384456f1ab551c97fef08d44919f507b221683"};
 const { bundleWorkerOutcome } = createWorkerOutcomeFixture(workerOutcomePins);
 
 // These mutations model a malformed remote catalog, never a shipping offer.

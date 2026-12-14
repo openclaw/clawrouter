@@ -287,7 +287,7 @@ function openAiFrameDelivery(replacement: () => Uint8Array) {
           const complete = new Uint8Array(size + firstBoundary);
           complete.set(tail.subarray(0, size)); complete.set(head, size);
           append(complete);
-        } else wire.push(tail.subarray(0, size), head);
+        } else { wire.push(tail.subarray(0, size), head); terminal.seen = false; }
         size = 0; tail = new Uint8Array(0);
         append(chunk.subarray(firstBoundary, boundary));
       } else append(boundary === chunk.length ? chunk : chunk.subarray(0, boundary), forwarded);

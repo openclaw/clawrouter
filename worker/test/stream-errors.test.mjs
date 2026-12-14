@@ -354,12 +354,12 @@ test("OpenAI resumed work gets a fresh terminal on EOF, reset or deadline after 
 
 test("OpenAI oversized resumed work gets a correlated failure at a safe SSE boundary", async () => {
   const first = 'event: error\ndata: {"error":{"message":"initial rejection","code":"upstream_error"}}\n\n';
-  for (const format of ["openai.responses", "openai.chat_completions"]) for (const ending of ["eof", "reset", "deadline"]) for (const split of [false, true]) {
+  for (const format of ["openai.responses", "openai.chat_completions"]) for (const ending of ["eof", "reset", "deadline"]) for (const split of ["whole", "delimiter", 32 * 1024, 64 * 1024]) {
     const work = "data: " + JSON.stringify(format === "openai.responses"
       ? { type: "response.output_text.delta", delta: "x".repeat(96 * 1024) }
       : { object: "chat.completion.chunk", choices: [{ delta: { content: "x".repeat(96 * 1024) }, finish_reason: null }] }) + "\n\n";
     const operation = new HttpOperation();
-    const chunks = split ? [first, work.slice(0, -2), "\n\n"] : [first + work];
+    const chunks = split === "whole" ? [first + work] : split === "delimiter" ? [first, work.slice(0, -2), "\n\n"] : [first, work.slice(0, split), work.slice(split)];
     const source = new Response(new ReadableStream({ pull(controller) {
       if (chunks.length) controller.enqueue(encoder.encode(chunks.shift()));
       else if (ending === "reset") controller.error(new Error("private reset detail"));
