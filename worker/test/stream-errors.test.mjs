@@ -234,6 +234,22 @@ test("OpenAI SSE preserves a complete terminal payload at EOF without a blank li
   await observed.retired;
 });
 
+test("OpenAI first-event sniff preserves a complete error at EOF without a blank line", async () => {
+  const error = { message: "Quota exhausted", type: "insufficient_quota", code: "insufficient_quota" };
+  const wire = 'event: error\ndata: ' + JSON.stringify({ type: "error", error });
+  const native = { format: "openai", requestId: "router-fixture" };
+  const operation = new HttpOperation();
+  const response = await normalizePreStreamError(chunkedSse([wire]), true, operation, native, true);
+  assert.equal(response.status, 200);
+  const observed = observeUsage(response, operation, undefined, "openai.responses", undefined, undefined, undefined, native.requestId);
+  assert.equal(await observed.response.text(), wire + "\n\n");
+  await observed.retired;
+  const rejected = await normalizePreStreamError(new Response(wire, { status: 429, headers: { "content-type": "text/event-stream" } }), true, new HttpOperation(), native, true);
+  assert.equal(rejected.status, 429);
+  assert.equal((await rejected.json()).error.code, error.code);
+  await assert.rejects(normalizePreStreamError(chunkedSse([wire.slice(0, -1)]), true, new HttpOperation(), native, true), { code: "upstream_error" });
+});
+
 test("OpenAI SSE terminals survive a bad tail in the same or a later chunk", async () => {
   for (const type of ["response.completed", "response.cancelled"]) for (const split of [false, true]) {
     const frame = encoder.encode('data: ' + JSON.stringify({ type }) + '\n\n');

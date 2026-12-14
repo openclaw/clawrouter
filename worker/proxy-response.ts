@@ -256,16 +256,12 @@ function openAiFrameDelivery(replacement: () => Uint8Array) {
   function terminalTail() {
     if (forwarded || !size) return;
     const bytes = tail.subarray(0, size);
-    try {
-      const { eventType, dataLines } = sseEventFields(bytes, true);
-      const data = dataLines.join("\n"), value = parseSseJsonObject(data);
-      if (eventType === "error" ? !value : data.trim() !== "[DONE]" && !(value && (responseOutcome(value) || value.type === "response.canceled"))) return;
-      // Delimit only the client wire, never usage or durable receipt evidence.
-      const suffix = bytes[size - 1] === 10 ? 1 : 2;
-      const wire = new Uint8Array(size + suffix);
-      wire.set(bytes); wire.fill(10, size);
-      return wire;
-    } catch { return; }
+    if (!isReadableSseTerminal(bytes)) return;
+    // Delimit only the client wire, never usage or durable receipt evidence.
+    const suffix = bytes[size - 1] === 10 ? 1 : 2;
+    const wire = new Uint8Array(size + suffix);
+    wire.set(bytes); wire.fill(10, size);
+    return wire;
   }
   return { hasForwardedTail: () => forwarded, terminalTail, push(chunk: Uint8Array): { wire?: Uint8Array; boundary: number; replaced: boolean } {
     let boundary = 0;
@@ -349,6 +345,14 @@ function hasSseEventField(bytes: Uint8Array, start: number, end: number): boolea
   return false;
 }
 
+function isReadableSseTerminal(bytes: Uint8Array): boolean {
+  try {
+    const { eventType, dataLines } = sseEventFields(bytes, true);
+    const data = dataLines.join("\n"), value = parseSseJsonObject(data);
+    return eventType === "error" ? !!value : data.trim() === "[DONE]" || !!(value && (responseOutcome(value) || value.type === "response.canceled"));
+  } catch { return false; }
+}
+
 function parseSseJsonObject(data: string): Record<string, unknown> | undefined {
   try { const value: unknown = JSON.parse(data); if (value && typeof value === "object" && !Array.isArray(value)) return value as Record<string, unknown>; }
   catch { /* An unreadable payload is not a terminal. */ }
@@ -427,9 +431,9 @@ async function normalizeFirstSseEvent(response: Response, errorStatus: number | 
       }
       while (eventStart < sniffedLength) {
         const boundary = sseEventBoundary(sniffed, eventStart, sniffedLength);
-        if (!boundary) break;
-        const event = classifySseEvent(sniffed.subarray(eventStart, boundary.start));
-        eventStart = boundary.end;
+        if (!boundary && !(openAi && done && isReadableSseTerminal(sniffed.subarray(eventStart, sniffedLength)))) break;
+        const event = classifySseEvent(sniffed.subarray(eventStart, boundary?.start ?? sniffedLength));
+        eventStart = boundary?.end ?? sniffedLength;
         if (event.kind === "empty") continue;
         // A native HTTP-200 error event is still SSE, even when it is the
         // first event. Retain the sniff/deadline but never invent an HTTP 502.
@@ -438,7 +442,7 @@ async function normalizeFirstSseEvent(response: Response, errorStatus: number | 
           const status = errorStatus ?? (typeof upstream.code === "number" && Number.isInteger(upstream.code) && upstream.code >= 400 && upstream.code <= 599 ? upstream.code : 502);
           // Preserve the pre-output rejection's zero charge independently of
           // native HTTP-200 SSE delivery, including later client cancellation.
-          operation.acceptRejection(status);
+          if (boundary || errorStatus !== null) operation.acceptRejection(status);
           if (errorStatus !== null || !native) return mappedUpstreamError(response, upstream, status, native, openAi);
         }
         transferred = true;
