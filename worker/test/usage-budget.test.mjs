@@ -379,6 +379,34 @@ test("HTTP and native streaming outcomes settle each ledger once with a visible 
   }
 });
 
+test("an EOF-delimited client terminal does not certify an upstream accounting receipt", async t => {
+  for (const route of ["/v1/responses", "/v1/native/openai/v1/responses"]) for (const suffix of ["", "\n", "\r", "\r\n"]) for (const firstError of [false, true]) {
+    const events = [], pending = [], limit = 1_000_000;
+    const env = usageEnv([], { limit, fixedCost: null, retainContent: false });
+    env.OPENAI_API_KEY = "fixture-key";
+    env.BUDGET_LEDGER = sqlBudgetNamespace(t);
+    env.USAGE_QUEUE = { send: async event => { events.push(event); } };
+    const prefix = sse(...(firstError ? [{ type: "error", error: { message: "fixture initial failure" } }] : []), { type: "response.created" });
+    const terminal = 'data: ' + JSON.stringify({ type: "response.completed", response: { status: "completed", service_tier: "priority", usage: astraUsage } }) + suffix;
+    const upstream = t.mock.method(globalThis, "fetch", async () => new Response(prefix + terminal, { headers: { "content-type": "text/event-stream" } }));
+    const response = await handler.fetch(new Request(`https://clawrouter.example${route}`, {
+      method: "POST", headers: { authorization: `Bearer ${proxyKey()}`, "content-type": "application/json" },
+      body: JSON.stringify({ model: "openai/gpt-6-astra", input: "fixture", max_output_tokens: 32, service_tier: "priority", stream: true }),
+    }), env, { waitUntil: promise => pending.push(promise) });
+    assert.equal(response.status, 200);
+    const wire = await response.text();
+    assert.equal(wire, prefix + terminal + (suffix.endsWith("\n") ? "\n" : "\n\n"));
+    await Promise.all(pending);
+    assert.equal(events.length, 1);
+    const [event] = events;
+    assert.equal(event.cost_basis, "manifest_reservation");
+    assert.equal(event.actual_cost_micros, event.reserved_cost_micros);
+    assert.equal((await (await handler.fetch(new Request("https://clawrouter.example/v1/usage", { headers: { authorization: `Bearer ${proxyKey()}` } }), env, {})).json()).budget.spentMicros, event.reserved_cost_micros);
+    assert.equal((await providerBudgetStatus(env, "openai", limit)).spentMicros, event.reserved_cost_micros);
+    upstream.mock.restore();
+  }
+});
+
 test("dispatched pre-header HTTP and native failures retain estimates through independent ledger recovery", async (t) => {
   // Mid-month: advancing past lease expiry must never cross a budget window.
   let now = Date.parse("2026-10-10T12:00:00Z");

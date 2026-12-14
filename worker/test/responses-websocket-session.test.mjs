@@ -107,12 +107,15 @@ test("a lane-specific socket deadline also explains closure to another active la
   const f = fixture(t);
   f.client.receive(create("a")); f.client.receive(create("b"));
   await tick();
+  assert.equal(f.upstream.closed, false);
   f.session.timeout(f.session.active.get("a"));
   await tick();
   const frames = f.client.sent.map(JSON.parse);
-  assert.deepEqual(frames.map(frame => [frame.stream_id, frame.status, frame.error.code]), [["a", 504, "response_timeout"], ["b", 502, "upstream_error"]]);
+  assert.deepEqual(frames.map(frame => [frame.stream_id, frame.status, frame.error.code]), [["a", 504, "response_timeout"], ["b", 503, "websocket_session_closed"]]);
+  assert.match(frames[1].error.message, /Router closed.*open a new connection/);
   assert.deepEqual(frames.map(frame => frame.request_id), f.admitted.map(op => op.requestId));
   assert.equal(f.settled.length, 2);
+  assert.deepEqual(f.settled.map(op => op.outcome), ["timeout", "router_error"]);
 });
 
 test("upstream errors and metadata remain exact and completed reservations settle once", async (t) => {

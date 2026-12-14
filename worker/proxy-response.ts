@@ -41,8 +41,6 @@ export function observeUsage(response: Response, operation = new HttpOperation()
   const speech = responseFormat === "audio.binary";
   const gemini = response.ok && gemini4Hop(usageContext);
   if (openAiRequestId && !response.ok && operation.receivedRejection && operation.signal.aborted) {
-    // The endpoint deadline expired while reading a rejection. Deliver the
-    // already-materialized fallback without using the canceled upstream reader.
     return { response, retired: Promise.resolve(), result: Promise.resolve({ tokens: null, nonbillable: true, outcome: "provider_error", delivery: "complete" }) };
   }
   if (!response.body && gemini) { operation.stop("complete"); return { response, retired: Promise.resolve(),
@@ -138,8 +136,6 @@ export function observeUsage(response: Response, operation = new HttpOperation()
   }
   let downstream: ReadableStreamDefaultController<Uint8Array>;
   function streamFailure(reason?: unknown) {
-    // An oversized frame is already on the wire. Closing exceptionally is
-    // safer than dispatching corrupt JSON before an error the client cannot read.
     if (frames?.hasForwardedTail()) { downstream.error(new Error("Upstream stream ended during an oversized frame.")); return; }
     downstream.enqueue(openAiStreamError(openAiRequestId!, reason));
     downstream.close();
@@ -174,7 +170,7 @@ export function observeUsage(response: Response, operation = new HttpOperation()
           if (bodyInspection) await publication(bodyInspection.end()); if (finished) return;
           if (responses) await (bodyInspection?.observe ? publication(responses.end()) : responses.end()); if (finished) return;
           if (responses && bodyInspection?.qualify) await publication(bodyInspection.qualify()); if (finished) return;
-          const terminalTail = !deliveredTerminal && frames ? frames.terminalTail() : undefined;
+          const terminalTail = frames?.terminalTail();
           if (terminalTail) { controller.enqueue(terminalTail); deliveredTerminal = true; }
           if (reportStreamFailure && !deliveredTerminal) { finish("failed"); streamFailure(); return; }
           finish("complete"); controller.close(); return;
@@ -245,15 +241,12 @@ export function observeUsage(response: Response, operation = new HttpOperation()
 }
 
 function openAiStreamError(requestId: string, reason?: unknown): Uint8Array {
-  // Responses reads top-level code/message; Chat Completions reads the envelope.
   const timeout = reason instanceof InternalHttpAbort && reason.cause === "deadline";
   const status = timeout ? 504 : 502;
   const error = { type: "server_error", code: timeout ? "upstream_timeout" : "upstream_error", message: timeout ? "Upstream response timed out." : "Upstream stream ended before a readable terminal event." };
   return new TextEncoder().encode(`event: error\ndata: ${JSON.stringify({ type: "error", status, request_id: requestId, code: error.code, message: error.message, error })}\n\n`);
 }
 
-// Preserve valid wire frames byte-for-byte. Hold bounded partial data lines
-// so a client JSON parser can reach a structured error instead of corrupt JSON.
 function openAiFrameDelivery(replacement: () => Uint8Array) {
   const limit = 64 * 1024;
   let tail = new Uint8Array(0), size = 0, lineContent = false, skipLf = false, boundaryCr = false, forwarded = false;
@@ -261,7 +254,6 @@ function openAiFrameDelivery(replacement: () => Uint8Array) {
     if (forwarded || !size) return;
     const bytes = tail.subarray(0, size);
     if (!isReadableSseTerminal(bytes)) return;
-    // Delimit only the client wire, never usage or durable receipt evidence.
     const suffix = bytes[size - 1] === 10 ? 1 : 2;
     const wire = new Uint8Array(size + suffix);
     wire.set(bytes); wire.fill(10, size);
@@ -313,8 +305,6 @@ function openAiFrameDelivery(replacement: () => Uint8Array) {
       }
     }
     if (!size && !forwarded) {
-      // A comment is ignored by the event parser and is useful before the
-      // next blank line: don't hold an idle connection's heartbeat hostage.
       const commentStart = pendingStart;
       while (chunk[pendingStart] === 58) {
         let end = pendingStart + 1;
@@ -328,7 +318,6 @@ function openAiFrameDelivery(replacement: () => Uint8Array) {
     if (pending.length) {
       const needed = size + pending.length;
       if (forwarded || needed > limit) {
-        // Do not impose a frame size limit on valid upstream output.
         if (size) wire.push(tail.subarray(0, size));
         wire.push(pendingStart ? pending : chunk);
         size = 0; tail = new Uint8Array(0); forwarded = true;
@@ -344,8 +333,6 @@ function openAiFrameDelivery(replacement: () => Uint8Array) {
   } };
 }
 
-// A bad JSON payload stops the SDK even without an event:error label. Repair
-// only complete, bounded frames; bytes already on the wire cannot be edited.
 function replaceMalformedSseErrors(wire: Uint8Array, skipFirst: boolean, limit: number, terminal: { seen: boolean }, replacement: () => Uint8Array): Uint8Array[] | undefined {
   let parts: Uint8Array[] | undefined, copied = 0;
   for (let start = 0; start < wire.length && !terminal.seen;) {
@@ -379,7 +366,7 @@ function isReadableSseTerminal(bytes: Uint8Array): boolean {
 
 function parseSseJsonObject(data: string): Record<string, unknown> | undefined {
   try { const value: unknown = JSON.parse(data); if (value && typeof value === "object" && !Array.isArray(value)) return value as Record<string, unknown>; }
-  catch { /* An unreadable payload is not a terminal. */ }
+  catch { }
 }
 
 // Inspect only a bounded error prefix and replay it through the original reader.
@@ -412,8 +399,6 @@ export async function normalizePreStreamError(response: Response, streamingReque
   if (!streamingRequested && !(openAi && response.status >= 400)) return response;
   const eventStream = response.headers.get("content-type")?.toLowerCase().includes("text/event-stream") === true;
   if (response.status >= 400) {
-    // Headers already prove the rejection. Give the optional error detail a
-    // short budget without changing the parent operation's settlement cause.
     const inspection = openAi && response.body ? new HttpOperation(operation.signal, 250) : operation;
     if (inspection !== operation && eventStream) operation.acceptRejection(response.status);
     try {
@@ -460,7 +445,7 @@ async function normalizeFirstSseEvent(response: Response, errorStatus: number | 
       while (eventStart < sniffedLength) {
         const boundary = sseEventBoundary(sniffed, eventStart, sniffedLength);
         if (!boundary && !(openAi && done && isReadableSseTerminal(sniffed.subarray(eventStart, sniffedLength)))) break;
-        const event = classifySseEvent(sniffed.subarray(eventStart, boundary?.start ?? sniffedLength));
+        const event = classifySseEvent(sniffed.subarray(eventStart, boundary?.start ?? sniffedLength), openAi);
         eventStart = boundary?.end ?? sniffedLength;
         if (event.kind === "empty") continue;
         // A native HTTP-200 error event is still SSE, even when it is the
@@ -581,10 +566,10 @@ function sseEventFields(bytes: Uint8Array, fatal = false) {
   return { eventType, dataLines };
 }
 
-function classifySseEvent(bytes: Uint8Array): { kind: "empty" } | { kind: "healthy" | "error"; upstream: ReturnType<typeof upstreamError> } {
+function classifySseEvent(bytes: Uint8Array, reportEmptyError = false): { kind: "empty" } | { kind: "healthy" | "error"; upstream: ReturnType<typeof upstreamError> } {
   const { eventType, dataLines } = sseEventFields(bytes);
   const data = dataLines.join("\n");
-  if (dataLines.length === 0) return { kind: "empty" };
+  if (dataLines.length === 0 && !(reportEmptyError && eventType === "error")) return { kind: "empty" };
   const upstream = upstreamError(data);
   return eventType === "error" || hasTopLevelError(data) ? { kind: "error", upstream } : { kind: "healthy", upstream };
 }

@@ -490,10 +490,7 @@ export class ResponsesWebSocketSession {
       for (const item of queue) { this.bufferedBytes -= item.bytes; this.bufferedCount--; item.lease.release(); }
       queue.length = 0;
     }
-    // Raw upstream errors reach close only when not attributed to a turn.
     const notifiedLane = typeof notice === "string" ? undefined : notice?.lane;
-    // finish() leaves a terminal in active until its publication promise resolves.
-    // Settling operations no longer have a terminal waiting to be sent.
     const interrupted = cause === "upstream_disconnect" || cause === "upstream_protocol_error" || (cause === "router_error" && notifiedLane !== undefined)
       ? [...this.active.values()].filter(op => !op.terminalDelivered && op.lane !== notifiedLane) : [];
     const operations = [...this.active.values(), ...this.settling];
@@ -507,7 +504,7 @@ export class ResponsesWebSocketSession {
       const bytes = utf8Length(message);
       if (!limitNotice && this.outputBytes + bytes > this.limits.outputBytes) {
         code = 1009;
-        try { this.client.send(JSON.stringify(this.errorFrame(OUTPUT_LIMIT_ERROR))); } catch { /* Peer already closed. */ }
+        try { this.client.send(JSON.stringify(this.errorFrame(OUTPUT_LIMIT_ERROR))); } catch { }
         return false;
       }
       this.outputBytes += bytes;
@@ -515,7 +512,9 @@ export class ResponsesWebSocketSession {
     };
     if (!notice || deliver(typeof notice === "string" ? notice : JSON.stringify(this.errorFrame(notice)), notice === OUTPUT_LIMIT_ERROR)) {
       for (const op of interrupted) {
-        const failure = this.errorFrame({ code: "upstream_error", message: "Upstream WebSocket ended before a terminal event.", status: 502, lane: op.lane, requestId: op.requestId });
+        const failure = this.errorFrame({ ...(cause === "router_error"
+          ? { code: "websocket_session_closed", message: "Router closed this WebSocket because another response could not continue; open a new connection.", status: 503 }
+          : { code: "upstream_error", message: "Upstream WebSocket ended before a terminal event.", status: 502 }), lane: op.lane, requestId: op.requestId });
         if (!deliver(JSON.stringify(failure))) break;
       }
     }

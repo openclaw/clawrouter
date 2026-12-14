@@ -167,8 +167,6 @@ function upstreamConnection(url: URL, inputHeaders: Headers, signal: AbortSignal
     const response = await fetch(url, { method: "GET", headers, signal, redirect: "manual" });
     observe(response);
     if (response.status !== 101 || !response.webSocket) {
-      // The upgrade authenticates the router, not the caller. Never wait on or
-      // forward its body; the HTTP status is known even if that body stalls.
       void response.body?.cancel().catch(() => undefined);
       if (response.status >= 400) {
         const code = response.status === 429 ? "rate_limit_exceeded" : response.status === 504 ? "upstream_timeout" : "upstream_error";

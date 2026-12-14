@@ -248,6 +248,32 @@ test("OpenAI SSE empty or malformed error blocks produce a correlated terminal",
   }
 });
 
+test("OpenAI first empty SSE error reaches delivery repair while upstream stays open", async t => {
+  for (const prefix of ["", ": keep-alive\n\n"]) {
+    const operation = new HttpOperation();
+    t.after(() => operation.cancel());
+    const source = new Response(new ReadableStream({ start(controller) {
+      controller.enqueue(encoder.encode(prefix + "event: error\n\n"));
+    } }, { highWaterMark: 0 }), { headers: { "content-type": "text/event-stream" } });
+    let timer;
+    const response = await Promise.race([
+      normalizePreStreamError(source, true, operation, { format: "openai", requestId: "router-fixture" }, true),
+      new Promise((_, reject) => { timer = setTimeout(() => reject(new Error("first error waited for another upstream event")), 500); }),
+    ]).finally(() => clearTimeout(timer));
+    assert.equal(response.status, 200);
+    const observed = observeUsage(response, operation, undefined, "openai.responses", undefined, undefined, undefined, "router-fixture");
+    const reader = observed.response.body.getReader();
+    let first = "";
+    while (!first.includes("event: error\ndata: ")) first += new TextDecoder().decode((await reader.read()).value);
+    assert.ok(first.startsWith(prefix + "event: error\ndata: "));
+    const error = JSON.parse(first.slice(first.indexOf("data: ") + 6));
+    assert.equal(error.request_id, "router-fixture");
+    assert.equal(error.error.code, "upstream_error");
+    await reader.cancel();
+    await observed.retired;
+  }
+});
+
 test("OpenAI repairs each malformed SSE block independent of chunking", async () => {
   const bad = 'event: error\ndata: not-json\n\n';
   const middle = 'data: {"type":"response.created"}\n\n';

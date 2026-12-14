@@ -144,7 +144,11 @@ for (const late of [false, true]) test(`uncorrelated interrupt error cannot rele
   f.client.receive(interrupt("first"));
   const failure = { type: "error", status: 400, error: { code: "invalid_request_error" } };
   f.upstream.receive(failure); await tick();
-  assert.equal(f.client.sent.at(-1), JSON.stringify(failure));
+  assert.equal(f.client.sent.at(-2), JSON.stringify(failure));
+  const notice = JSON.parse(f.client.sent.at(-1));
+  assert.equal(notice.status, 502);
+  assert.equal(notice.error.code, "upstream_error");
+  assert.equal(notice.request_id, f.admitted.at(-1).requestId);
   assert.equal(f.client.closed, true);
   assert.deepEqual(f.settled.map(({ outcome, sent }) => ({ outcome, sent })), late ? [{ outcome: "completed", sent: true }, { outcome: "upstream_disconnect", sent: true }] : [{ outcome: "upstream_disconnect", sent: true }]);
 });
