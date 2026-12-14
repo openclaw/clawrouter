@@ -83,6 +83,23 @@ function catalogReferenceManifest() {
   return manifest;
 }
 
+test("availability errors identify the malformed source URL", () => {
+  const manifest = catalogReferenceManifest();
+  const model = manifest.models.entries[0];
+  model.availability = {
+    version: "clawrouter.model-availability.v1",
+    status: "deprecated",
+    effectiveAt: "2026-11-03",
+    checkedAt: "2026-11-03",
+    sources: ["https://example.org:8443/models"],
+  };
+  const snapshot = compileProviderSnapshot([manifest]);
+  assert.deepEqual(snapshot.model_index[model.id].availability.sources, model.availability.sources);
+
+  model.availability.sources[0] = "https://example.org:abc/models";
+  assert.throws(() => compileProviderSnapshot([manifest]), /invalid manifest: .*availability\/sources\/0/);
+});
+
 test("catalogue references preserve exact identities without changing execution metadata", () => {
   const manifest = catalogReferenceManifest();
   const baseline = compileProviderSnapshot([manifest]);
