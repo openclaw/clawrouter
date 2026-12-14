@@ -292,9 +292,9 @@ for (const [kind, path, background] of [["openai", "/v1/chat/completions", false
     const priceGuarded = kind === "anthropic" && mode === "oversized";
     const delivered = priceGuarded ? "event: error\ndata: " + JSON.stringify({ type: "error", error: { type: "api_error", message: "Anthropic response pricing could not be verified: unsupported usage modifiers or an exceeded inspection limit. Contact the router operator; for oversized responses, reduce max_tokens or response size. The reservation is retained; do not blindly retry paid work." }, request_id: id }) + "\n\n" : followup(kind, mode);
     const wire = await response.text();
-    const repaired = provider === "openai" && ["truncated", "unterminated", "invalid"].includes(mode);
+    const repaired = provider === "openai" && ["truncated", "unterminated", "invalid", "oversized"].includes(mode);
     if (repaired) {
-      const prefix = event(errors[provider]) + (mode === "truncated" ? delivered : "");
+      const prefix = event(errors[provider]) + (["truncated", "oversized"].includes(mode) ? delivered : "");
       assert.ok(wire.startsWith(prefix));
       assert.ok(wire.endsWith("\n\n"));
       const notice = wire.slice(prefix.length);

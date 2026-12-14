@@ -186,6 +186,18 @@ test("OpenAI non-stream rejections have a fallback even with no upstream body", 
   assert.equal((await response.json()).error.code, "rate_limit_exceeded");
 });
 
+test("OpenAI native HTTP rejections fill unusable codes without losing native fields", async () => {
+  for (const status of [429, 503, 504]) for (const code of [null, "", "   "]) {
+    const body = { error: { message: "Too many requests", type: "rate_limit_error", param: "model", code, detail: "provider detail" }, request_id: "upstream-fixture", extra: true };
+    const source = new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", "retry-after": "17", "x-request-id": "upstream-fixture" } });
+    const response = await normalizePreStreamError(source, false, new HttpOperation(), { format: "openai", requestId: "router-fixture" }, true);
+    assert.equal(response.status, status);
+    assert.equal(response.headers.get("retry-after"), "17");
+    assert.equal(response.headers.get("x-request-id"), "upstream-fixture");
+    assert.deepEqual(await response.json(), { ...body, error: { ...body.error, code: status === 429 ? "rate_limit_exceeded" : status === 504 ? "upstream_timeout" : "upstream_error" } });
+  }
+});
+
 test("OpenAI known rejections keep status and headers if error details stall", async t => {
   t.mock.timers.enable({ apis: ["setTimeout"] });
   for (const contentType of ["application/json", "text/event-stream"]) {
@@ -334,6 +346,36 @@ test("OpenAI resumed work gets a fresh terminal on EOF, reset or deadline after 
     assert.equal(error.status, ending === "deadline" ? 504 : 502);
     assert.equal(error.error.code, ending === "deadline" ? "upstream_timeout" : "upstream_error");
     assert.doesNotMatch(delivered, /private reset detail|fixture deadline/);
+    assert.equal((await observed.result).delivery, "failed");
+    assert.equal(operation.receivedRejection, false);
+    await observed.retired;
+  }
+});
+
+test("OpenAI oversized resumed work gets a correlated failure at a safe SSE boundary", async () => {
+  const first = 'event: error\ndata: {"error":{"message":"initial rejection","code":"upstream_error"}}\n\n';
+  for (const format of ["openai.responses", "openai.chat_completions"]) for (const ending of ["eof", "reset", "deadline"]) for (const split of [false, true]) {
+    const work = "data: " + JSON.stringify(format === "openai.responses"
+      ? { type: "response.output_text.delta", delta: "x".repeat(96 * 1024) }
+      : { object: "chat.completion.chunk", choices: [{ delta: { content: "x".repeat(96 * 1024) }, finish_reason: null }] }) + "\n\n";
+    const operation = new HttpOperation();
+    const chunks = split ? [first, work.slice(0, -2), "\n\n"] : [first + work];
+    const source = new Response(new ReadableStream({ pull(controller) {
+      if (chunks.length) controller.enqueue(encoder.encode(chunks.shift()));
+      else if (ending === "reset") controller.error(new Error("private reset detail"));
+      else if (ending === "deadline") operation.stop("deadline", new InternalHttpAbort("deadline", "fixture deadline"));
+      else controller.close();
+    } }, { highWaterMark: 0 }), { headers: { "content-type": "text/event-stream" } });
+    const response = await normalizePreStreamError(source, true, operation, { format: "openai", requestId: "router-fixture" }, true);
+    const observed = observeUsage(response, operation, undefined, format, undefined, undefined, undefined, "router-fixture");
+    const delivered = await observed.response.text();
+    assert.ok(delivered.startsWith(first + work));
+    const notice = delivered.slice(first.length + work.length);
+    assert.ok(notice.startsWith("event: error\ndata: "), `${format}/${ending}/${split}`);
+    const error = JSON.parse(notice.slice("event: error\ndata: ".length));
+    assert.equal(error.request_id, "router-fixture");
+    assert.equal(error.status, ending === "deadline" ? 504 : 502);
+    assert.equal(error.error.code, ending === "deadline" ? "upstream_timeout" : "upstream_error");
     assert.equal((await observed.result).delivery, "failed");
     assert.equal(operation.receivedRejection, false);
     await observed.retired;

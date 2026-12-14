@@ -337,7 +337,8 @@ function replaceMalformedSseErrors(wire: Uint8Array, skipFirst: boolean, limit: 
   for (let start = 0; start < wire.length;) {
     const frame = sseEventBoundary(wire, start, wire.length);
     if (!frame) break;
-    if (!skipFirst && frame.start > start && frame.end - start <= limit) {
+    if (skipFirst || frame.end - start > limit) terminal.seen = false;
+    else if (frame.start > start) {
       const { eventType, dataLines } = sseEventFields(wire.subarray(start, frame.start));
       const data = dataLines.join("\n"), done = data.trim() === "[DONE]", value = parseSseJsonObject(data);
       if ((eventType === "error" || !!data.trim() && !done) && !value) {
@@ -407,8 +408,9 @@ export async function normalizePreStreamError(response: Response, streamingReque
       // Valid native JSON errors are already the wire contract: preserve even
       // whitespace and extension fields instead of rebuilding their envelope.
       const upstream = upstreamError(body);
-      if (native && nativeJsonError(body, native) && (!openAi || upstream.message && cleanUpstreamMessage(upstream.message) === upstream.message)) return new Response(body, { status: response.status, statusText: response.statusText, headers: response.headers });
-      return mappedUpstreamError(response, upstream, response.status, native, openAi);
+      const preserveNative = native && nativeJsonError(body, native) && (!openAi || upstream.message && cleanUpstreamMessage(upstream.message) === upstream.message);
+      if (preserveNative && (!openAi || usableUpstreamCode(upstream.code))) return new Response(body, { status: response.status, statusText: response.statusText, headers: response.headers });
+      return mappedUpstreamError(response, upstream, response.status, native, openAi, preserveNative ? JSON.parse(body) : undefined);
     } catch {
       // Failure to read error details cannot replace an accepted HTTP status.
       // The operation still owns cancellation and the accounting cause.
@@ -581,14 +583,18 @@ function hasTopLevelError(data: string): boolean {
   } catch { return false; }
 }
 
-function mappedUpstreamError(response: Response, upstream: NativeErrorDetails, status: number, native?: NativeErrorContext, openAi = false): Response {
+function usableUpstreamCode(code: NativeErrorDetails["code"]): boolean {
+  return typeof code === "string" ? !!code.trim() : typeof code === "number" && Number.isFinite(code);
+}
+
+function mappedUpstreamError(response: Response, upstream: NativeErrorDetails, status: number, native?: NativeErrorContext, openAi = false, nativeBody?: { error: Record<string, unknown> }): Response {
   const headers = new Headers(response.headers);
   headers.delete("content-length");
   headers.delete("content-encoding");
   headers.set("content-type", "application/json; charset=utf-8");
   const message = openAi ? cleanUpstreamMessage(upstream.message) || `Upstream request failed (HTTP ${status}).` : upstream.message ?? (response.ok ? "upstream request failed" : response.statusText || "upstream request failed");
-  if (openAi && (upstream.code == null || upstream.code === "")) upstream.code = status === 429 ? "rate_limit_exceeded" : status === 504 ? "upstream_timeout" : "upstream_error";
-  const body = native ? nativeErrorEnvelope(native, status, {
+  if (openAi && !usableUpstreamCode(upstream.code)) upstream.code = status === 429 ? "rate_limit_exceeded" : status === 504 ? "upstream_timeout" : "upstream_error";
+  const body = nativeBody ? { ...nativeBody, error: { ...nativeBody.error, code: upstream.code } } : native ? nativeErrorEnvelope(native, status, {
     ...upstream, message, requestId: upstream.requestId === undefined ? headers.get("request-id") ?? native.requestId : upstream.requestId,
   }) : { error: { message, type: upstream.type ?? "upstream_error", code: upstream.code ?? status } };
   return Response.json(body, { status, statusText: status === response.status ? response.statusText : "", headers });
