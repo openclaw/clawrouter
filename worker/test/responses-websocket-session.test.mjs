@@ -816,6 +816,11 @@ for (const cause of ["client", "upstream", "timeout"]) test(`${cause} with a hel
   respond(f, undefined, "held"); await tick();
   if (cause === "timeout") f.session.timeout(f.session.active.get("")); else f[cause].close();
   await tick(); assert.equal(f.settled.length, 0);
+  if (cause === "upstream") {
+    const error = JSON.parse(f.client.sent.at(-1));
+    assert.equal(error.error.code, "upstream_error");
+    assert.equal(error.request_id, f.admitted[0].requestId);
+  }
   gate.resolve(); await tick();
   assert.equal(f.settled.length, 1); assert.equal(f.settled[0].outcome, "completed");
   assert.equal(f.client.sent.some(frame => JSON.parse(frame).type === "response.completed"), cause === "timeout", "a stale timer cannot replace the claimed terminal");

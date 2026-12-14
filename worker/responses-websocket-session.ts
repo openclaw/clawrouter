@@ -491,6 +491,8 @@ export class ResponsesWebSocketSession {
       queue.length = 0;
     }
     const notifiedLane = typeof notice === "string" ? (JSON.parse(notice) as Frame).stream_id ?? "" : notice?.lane;
+    // finish() leaves a terminal in active until its publication promise resolves.
+    // Settling operations no longer have a terminal waiting to be sent.
     const interrupted = cause === "upstream_disconnect" || cause === "upstream_protocol_error" || (cause === "router_error" && notifiedLane !== undefined)
       ? [...this.active.values()].filter(op => !op.terminalDelivered && op.lane !== notifiedLane) : [];
     const operations = [...this.active.values(), ...this.settling];
