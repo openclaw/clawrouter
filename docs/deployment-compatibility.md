@@ -39,6 +39,14 @@ a bounded replay tombstone in the pool. Late old callbacks remain fenced; pendin
 grants prevent this replacement. An actual late destruction acknowledgment plus
 observed absence can still allow ordinary same-identity recovery.
 
+A deployed control that already has this recovery can fence the blocked
+incarnation itself while the coordinator's repair drain is still closing, and may
+start the replacement before admission closes. The coordinator treats exactly one
+tombstone for the blocked generation, with the pool otherwise ordinarily drained,
+as that same repaired custody and continues with control adoption. It does not
+wait for a blocked phase that the deployed control has already resolved, and it
+still refuses a missing, duplicate or different-generation tombstone.
+
 There is at most one exceptional identity replacement per logical slot. Further
 unresolved destruction preserves custody and stops recovery. Existing namespaces,
 credentials and accounting owners remain unchanged. A recovered slot adds one
@@ -55,6 +63,13 @@ existing account/current plan. Every persistent owner and origin is isolated fro
 production. It generates short-lived isolated credentials in memory, uses the
 bounded synthetic-only provider fixture, and removes the credentials, saved Codex
 home and resources afterward. No real provider key enters qualification.
+
+A newly created namespace can be listed before the values API accepts writes to
+it. The ownership claim is an idempotent write of fixed bytes into that run's own
+namespace. Only a definite HTTP 404 refusal, which proves nothing was stored,
+permits issuing the same claim again, at most every five seconds for five minutes.
+A lost or otherwise uncertain claim result is still observed and never reissued,
+and no other setup write is repeated.
 
 Blue is built from the **deployed control source**, with its exact reproduced
 native payload. Green uses candidate control/payload. Recovery uses candidate

@@ -111,10 +111,26 @@ for (const theme of ["light", "dark"] as const) {
   });
 }
 
+test("saving reveals a collapsed invalid routing field without writing", async ({ page }) => {
+  const state = await fixture(page);
+  await open(page);
+  const routing = page.locator("summary").filter({ hasText: "Grant routing" });
+  await routing.press("Enter");
+  const reserve = page.getByRole("spinbutton", { name: "Included quota reserve (%)" });
+  await reserve.fill("51");
+  await routing.press("Enter");
+  await expect(reserve).toBeHidden();
+  await page.getByRole("button", { name: "Save policy", exact: true }).press("Enter");
+  await expect(reserve).toBeVisible();
+  await expect(reserve).toBeFocused();
+  expect(state.writes).toHaveLength(0);
+});
+
 test("a policy with fractional routing percentages saves from the keyboard without rounding", async ({ page }) => {
   const state = await fixture(page);
   Object.assign(state.policies[0].grantRouting, { switchAtUsedPercent: 87.5, hysteresisPercent: 2.25 });
   await open(page);
+  await page.locator("summary").filter({ hasText: "Grant routing" }).press("Enter");
   const threshold = page.getByRole("spinbutton", { name: "switch at used (%)" });
   const margin = page.getByRole("spinbutton", { name: "switch margin (%)" });
   // A non-threshold strategy still round-trips these settings on unrelated saves.
@@ -227,6 +243,7 @@ for (const draft of ["selected policy", "New policy"] as const) {
     if (draft === "New policy") {
       await page.getByRole("button", { name: "New policy", exact: true }).click();
       await policyId(page).fill("catalog_new");
+      await page.getByText("Apply a template", { exact: true }).press("Enter");
       await page.getByRole("button", { name: "service", exact: true }).click();
       await page.getByRole("checkbox", { name: /^Test provider/ }).uncheck();
     } else await row(page, "policy_b").click();
@@ -346,6 +363,7 @@ for (const initialOutcome of ["success", "failure then retry"] as const) {
     await expect.poll(() => state.reads.length).toBe(1);
     await page.getByRole("button", { name: "New policy", exact: true }).click();
     await policyId(page).fill("policy_a");
+    await page.getByText("Apply a template", { exact: true }).press("Enter");
     await page.getByRole("button", { name: "service", exact: true }).click();
     await tenant(page).fill("early-new-draft");
     await expect(page.getByText(/Saving is unavailable until policies load/)).toBeVisible();
@@ -452,6 +470,7 @@ for (const draftEdit of ["tenant", "threshold"] as const) {
     await open(page);
     const status = page.getByRole("combobox", { name: "status", exact: true });
     const budget = page.getByRole("textbox", { name: "monthly budget ($)", exact: true });
+    await page.locator("summary").filter({ hasText: "Grant routing" }).press("Enter");
     const selection = page.getByRole("combobox", { name: "selection", exact: true });
     const stickiness = page.getByRole("combobox", { name: "stickiness", exact: true });
     if (draftEdit === "threshold") await stickiness.selectOption("identity");
@@ -519,6 +538,7 @@ test("an unchanged sandbox button keeps its budget through a held save, failed m
   await row(page, "policy_b").click();
   await row(page, "policy_a").click();
   await expect(budget).toHaveValue("5");
+  await page.getByText("Apply a template", { exact: true }).press("Enter");
   await page.getByRole("button", { name: "sandbox", exact: true }).click();
   await expect(page.getByText("Unsaved policy changes.", { exact: true })).toHaveCount(0);
   state.holdBootstrap = true;
@@ -1041,6 +1061,7 @@ test("typing during New policy creation keeps the created identity for the next 
   await open(page);
   await page.getByRole("button", { name: "New policy", exact: true }).click();
   await policyId(page).fill("policy_new");
+  await page.getByText("Apply a template", { exact: true }).press("Enter");
   await page.getByRole("button", { name: "service", exact: true }).click();
   await tenant(page).fill("submitted-new");
   await save(page).click();

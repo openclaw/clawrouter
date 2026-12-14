@@ -9,7 +9,6 @@ import {
   optionalNumber,
   parseGroups,
   playgroundAccessEndpoint,
-  playgroundPayload,
   playgroundServicePreset,
   preferredPlaygroundEndpoint,
   playgroundResponseText,
@@ -269,11 +268,6 @@ export function providerName(provider: string, readinessByProvider: Record<strin
   return readinessByProvider[provider]?.displayName ?? provider.split("-").map((part) => part[0]?.toUpperCase() + part.slice(1)).join(" ");
 }
 
-export function shortModelName(model: string, provider: string) {
-  const prefix = `${provider}/`;
-  return model.startsWith(prefix) ? model.slice(prefix.length) : model;
-}
-
 export function serviceModelOptions(routes: RouteCatalog["manifestProxy"]) {
   const seen = new Set<string>();
   return [...routes].sort((left, right) => serviceRouteRank(left) - serviceRouteRank(right)).flatMap((route) => (route.models ?? []).flatMap((model) => {
@@ -523,13 +517,4 @@ export function playgroundCurl(form: PlaygroundForm, payload: unknown, route?: R
   const endpoint = offerPath ?? playgroundAccessEndpoint(form, route);
   const lines = [`curl -X ${method} '${window.location.origin}${endpoint}' \\`, `  -b '$CLOUDFLARE_ACCESS_COOKIE' \\`, `  -H 'content-type: application/json' \\`, `  -d '${JSON.stringify(payload ?? {}, null, 2).replace(/'/g, `'\\''`)}'`];
   return lines.join("\n");
-}
-
-export function playgroundRequestPreview(form: PlaygroundForm, mode: "json" | "curl", route?: RouteCatalog["manifestProxy"][number]) {
-  try {
-    const payload = playgroundPayload(form, route);
-    return mode === "json" ? JSON.stringify(payload, null, 2) : playgroundCurl(form, payload, route);
-  } catch (error) {
-    return errorMessage(error);
-  }
 }

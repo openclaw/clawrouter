@@ -25,6 +25,7 @@ for (const format of ["JSON", "cURL"] as const) {
       await message.press("Enter");
       await page.getByRole("button", { name: "Response", exact: true }).press("Enter");
       await page.getByRole("button", { name: "Conversation controls" }).press("Enter");
+      await expect(page.getByRole("textbox", { name: "System instructions" })).toBeFocused();
     }
     const draft = "Compare the blue garden tools.";
     await message.fill(draft);

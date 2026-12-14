@@ -24,6 +24,9 @@ export function usageDateTools(timezone: string) {
 export function nextUsageDate(date: string): string { return new Date(Date.parse(date + "T00:00:00Z") + reportDayMs).toISOString().slice(0, 10); }
 
 export function parseUsageReportRange(params: URLSearchParams, now = Date.now()): UsageReportRange {
+  return parseUsageBounds(params, now).range;
+}
+export function parseUsageBounds(params: URLSearchParams, now: number) {
   const days = params.get("days");
   if (days !== null && days !== "7" && days !== "30") invalid("days must be 7 or 30");
   if (days !== null && (params.has("from") || params.has("to"))) invalid("days cannot be combined with from/to");
@@ -57,5 +60,5 @@ export function parseUsageReportRange(params: URLSearchParams, now = Date.now())
     date = nextDate;
   }
   if (start < to) invalid("range exceeds 32 daily buckets");
-  return { from, to, timezone, retentionStart, clampedStart: from !== requestedFrom, buckets };
+  return { requestedFrom, range: { from, to, timezone, retentionStart, clampedStart: from !== requestedFrom, buckets } };
 }

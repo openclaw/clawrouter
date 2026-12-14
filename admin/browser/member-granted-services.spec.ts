@@ -60,23 +60,24 @@ async function member(page: Page) {
 }
 const panel = (page: Page) => page.locator('.servicePanel');
 
-const catalogAction = (page: Page, source: 'overview' | 'services') =>
-  (source === 'overview' ? page.locator('.dashboardOverviewHeader') : panel(page)).getByRole('button', {name: 'View catalog'});
+const catalogAction = (page: Page) => panel(page).getByRole('button', {name: 'View catalog'});
 
-test('Back restores the exact dashboard Catalog launcher for each history entry', async ({page}) => {
+test('Back restores the services launcher only for its own history entry', async ({page}) => {
   await member(page);
   await page.goto('/dashboard/home');
   await expect(panel(page).getByRole('article').first()).toBeVisible();
-  const overview = catalogAction(page, 'overview'), services = catalogAction(page, 'services');
+  const overview = page.getByRole('navigation').getByRole('button', {name: 'Catalog'}), services = catalogAction(page);
   await services.press('Enter');
   await expect(page.locator('.catalogPane')).toBeVisible();
   await page.getByRole('navigation', {name: 'console'}).getByRole('button', {name: 'Dashboard'}).press('Enter');
   await overview.press('Enter');
   await expect(page.locator('.catalogPane')).toBeVisible();
-  await page.goBack(); await expect(overview).toBeFocused();
+  await page.goBack(); await expect(page.getByRole('button', {name: 'Dashboard', exact: true})).toBeFocused();
   await page.goForward(); await expect(page.locator('.catalogPane')).toBeVisible();
-  await page.goBack(); await expect(overview).toBeFocused();
+  await page.goBack(); await expect(page.getByRole('button', {name: 'Dashboard', exact: true})).toBeFocused();
   await page.goBack(); await expect(page.locator('.catalogPane')).toBeVisible();
+  // Leaving the rail returns focus ownership to the original page launcher.
+  await page.getByRole('textbox', {name: 'search catalog'}).focus();
   await page.goBack(); await expect(services).toBeFocused();
 });
 
@@ -84,13 +85,13 @@ test('direct entry, unrelated departure and pointer navigation do not claim laun
   await member(page);
   await page.goto('/dashboard/home');
   await expect(panel(page).getByRole('article').first()).toBeVisible();
-  const launch = catalogAction(page, 'services');
+  const launch = catalogAction(page);
   await expect(page.locator('body')).toBeFocused();
   await launch.press('Enter'); await expect(page.locator('.catalogPane')).toBeVisible();
   await page.goBack(); await expect(launch).toBeFocused();
-  await page.getByRole('button', {name: 'Open playground'}).press('Enter');
+  await page.getByRole('button', {name: 'Playground'}).press('Enter');
   await expect(page.getByRole('heading', {name: 'Playground', level: 1})).toBeVisible();
-  await page.goBack(); await expect(launch).toBeVisible(); await expect(page.locator('body')).toBeFocused();
+  await page.goBack(); await expect(launch).toBeVisible(); await expect(page.getByRole('button', {name: 'Dashboard', exact: true})).toBeFocused();
   await launch.click(); await expect(page.locator('.catalogPane')).toBeVisible();
   await page.goBack(); await expect(launch).toBeVisible(); await expect(page.locator('body')).toBeFocused();
 });
@@ -211,7 +212,7 @@ for (const read of ['/v1/providers', '/v1/entitlements']) {
     await expect(services).toContainText('No services in the catalog');
     await expect(services).not.toContainText('bind a service policy');
     await expect(page.locator('.myKeysPanel')).toContainText('No personal keys');
-    const catalog = catalogAction(page, 'services');
+    const catalog = catalogAction(page);
     await catalog.press('Enter');
     await expect(page.locator('.catalogPane')).toBeVisible();
     await page.goBack();

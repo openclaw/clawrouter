@@ -254,7 +254,6 @@ export function usePlayground({ gatewayOrigin, demoMode, setStatus, targets, cat
     form,
     setForm,
     turns,
-    setTurns,
     selectedTurnId,
     setSelectedTurnId: (id: string) => { holdInspector(); setSelectedTurnId(id); },
     requestMode,

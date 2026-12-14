@@ -1,9 +1,9 @@
 import { useMemo, useState } from "react";
-import { accessMap, readinessMap, routeKey } from "../domain";
+import { accessMap, readinessMap } from "../domain";
 import { browserCatalog, catalogTargets } from "../catalog-offers";
 import { demoClientCatalog } from "../demo-data";
 import { demo, emptyRoutes } from "../ui-config";
-import { catalogModels, matchesServiceQuery, serviceItems } from "../ui-helpers";
+import { catalogModels, serviceItems } from "../ui-helpers";
 import type { EntitlementsResponse, ProviderReadiness, ProviderRow, RouteCatalog, ServiceItem } from "../ui-types";
 
 export function useCatalog(allowDemo: boolean, principalId: string | null | undefined) {
@@ -27,7 +27,7 @@ export function useCatalog(allowDemo: boolean, principalId: string | null | unde
   }, [demoReadiness, entitlementSnapshot]);
   const [inventoryMode, setInventoryMode] = useState(false);
   const [available, setAvailable] = useState(allowDemo);
-  const currentCatalog = browserCatalog(entitlements?.catalog, principalId);
+  const currentCatalog = useMemo(() => browserCatalog(entitlements?.catalog, principalId), [entitlements, principalId]);
   const targets = useMemo(() => catalogTargets(available ? currentCatalog : null, routes), [available, currentCatalog, routes]);
   const [query, setQuery] = useState("");
   const [kind, setKind] = useState("all");
@@ -44,8 +44,8 @@ export function useCatalog(allowDemo: boolean, principalId: string | null | unde
       ? [{ id: "clawrouter/fusion", provider: "clawrouter", capabilities: ["llm.chat"] }, ...catalog]
       : catalog;
   }, [accessByProvider, routes]);
-  const serviceRoutes = useMemo(() => routes.manifestProxy, [routes]);
-  const services: ServiceItem[] = (currentCatalog?.providers ?? []).map((provider) => {
+  const serviceRoutes = routes.manifestProxy;
+  const services = useMemo<ServiceItem[]>(() => (currentCatalog?.providers ?? []).map((provider) => {
     const inventoryItem = inventory.find(item => item.provider === provider.id);
     const offers = targets.filter((target) => target.provider === provider.id);
     const modelIds = [...new Set(provider.offers.flatMap(offer => offer.routeKind === "unified" && offer.modelId ? [offer.modelId] : []))];
@@ -64,26 +64,10 @@ export function useCatalog(allowDemo: boolean, principalId: string | null | unde
       access: { provider: provider.id, displayName: provider.displayName, serviceKind: provider.readiness.serviceKind, allowed: provider.allowed, policies: provider.policies, readiness: provider.readiness },
       offers: available ? offers : undefined, brandIcon: inventoryItem?.brandIcon,
     };
-  });
-  const personalProviders = new Set(services.map(service => service.provider));
-  // Named public listings can be inspected without granting an operation or
-  // populating the personal catalog on an ordinary visit.
-  const needle = query.trim().toLowerCase();
-  const publicMatches = needle && !inventoryMode ? inventory
-    .filter(item => !personalProviders.has(item.provider)
-      && (item.provider.toLowerCase() === needle || item.name.toLowerCase() === needle))
-    .map(item => ({ ...item, publicListing: true })) : [];
-  const displayedServices = inventoryMode ? inventory : [...services, ...publicMatches];
+  }), [currentCatalog, inventory, targets, available]);
   const catalogNotice = !available || !currentCatalog ? "Catalog unavailable. Refresh to check current operation availability; previous service details may be out of date."
     : !services.length ? "No configured services are assigned to this identity. Ask an administrator to connect a provider and assign a policy."
     : !targets.some((target) => !target.blocker) ? "No browser operations are available. Inspect a service for its current reason." : "";
-  const kinds = useMemo(() => ["all", ...Array.from(new Set(displayedServices.map((item) => item.kind))).sort()], [displayedServices]);
-  const filteredServices = useMemo(
-    () => displayedServices.filter((item) => (kind === "all" || item.kind === kind) && matchesServiceQuery(item, query)),
-    [kind, query, displayedServices],
-  );
-  // Keep an explicit selection across filters; otherwise inspect the first visible result.
-  const selectedService = selectedServiceId ? displayedServices.find((item) => item.id === selectedServiceId) : filteredServices[0];
 
   function setEntitlementsWithReadiness(next: EntitlementsResponse | null) {
     setEntitlements(next);
@@ -106,7 +90,7 @@ export function useCatalog(allowDemo: boolean, principalId: string | null | unde
     setProviderReadiness,
     mergeReadiness,
     accessByProvider,
-    services, inventory, displayedServices, inventoryMode, setInventoryMode, targets, catalogNotice,
+    services, inventory, inventoryMode, setInventoryMode, targets, catalogNotice,
     entitlementsAvailable: available && entitlements !== null,
     catalogAvailable: available && currentCatalog !== null, markUnavailable: () => setAvailable(false),
     models,
@@ -115,12 +99,7 @@ export function useCatalog(allowDemo: boolean, principalId: string | null | unde
     setQuery,
     kind,
     setKind,
-    kinds,
-    filteredServices,
-    selectedService,
     selectedServiceId,
     setSelectedServiceId,
-    modelFor: (id: string) => models.find((model) => model.id === id) ?? models[0],
-    serviceRouteFor: (key: string) => serviceRoutes.find((route) => routeKey(route) === key) ?? serviceRoutes[0],
   };
 }

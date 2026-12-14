@@ -22,9 +22,11 @@ const blue='11111111-1111-1111-1111-111111111111',green='22222222-2222-2222-2222
 const adapt=s=>({...s.state,control:s.control,inspection:s.slots});
 async function complete(f,g){for(const op of ['claim','dispatch','finish'])assert.equal((await f.call(op,{...g,...(op==='finish'?{clean:true}:{})})).status,200);}
 
-test('old deployed lifecycle and actual HTTP coordinator recover blocked state without replaying uncertain native or deployment writes',{timeout:60000},async t=>{
+// Blue is either the last control without blocked recovery, or the current
+// control, which fences a blocked incarnation itself as soon as no grant holds it.
+for(const selfRecovering of [false,true])test((selfRecovering?'current self-recovering':'old deployed')+' lifecycle and actual HTTP coordinator recover blocked state without replaying uncertain native or deployment writes',{timeout:60000},async t=>{
  t.mock.timers.enable({apis:['Date'],now:1_800_000_000_000});
- const old=await deployedLifecycle(t,source),f=await fixture(t,{poolSha:oldRuntime,PoolClass:old.LargeHttpPool,SlotClass:old.LargeHttpSlot});await f.warm();
+ const old=selfRecovering?{LargeHttpPool:current.LargeHttpPool,LargeHttpSlot:current.LargeHttpSlot,sha256:'current'}:await deployedLifecycle(t,source),f=await fixture(t,{poolSha:oldRuntime,PoolClass:old.LargeHttpPool,SlotClass:old.LargeHttpSlot});await f.warm();
  const historical=(await f.call('admit',{id:id(1),tenant:hash('tenant')})).grant;await complete(f,historical);
  f.slots[0].destroyUnknown=true;f.slots[0].destroyApplied=true;
  t.mock.timers.tick(3600001);

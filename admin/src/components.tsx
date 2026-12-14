@@ -64,19 +64,6 @@ export function viewTitle(view: View) {
   return ({ "my-usage": "My usage", home: "Dashboard", catalog: "Catalog", playground: "Playground", policies: "Access", users: "Users", usage: "Usage", subscriptions: "Subscriptions" } as const)[view];
 }
 
-export function viewSubtitle(view: View) {
-  return {
-    home: "Services, quotas, and gateway posture",
-    "my-usage": "Tokens & costs",
-    catalog: "Service access catalog",
-    playground: "Run through the same access path",
-    policies: "Policies, credentials, and principal bindings",
-    users: "Cloudflare Access identities",
-    usage: "Request audit and policy budgets",
-    subscriptions: "Quota and traffic",
-  }[view];
-}
-
 export const navItems: Array<{ id: View; label: string; icon: IconComponent; section: "workspace" | "admin" }> = [
   { id: "home", label: "Dashboard", icon: LayoutDashboard, section: "workspace" },
   { id: "my-usage", label: "My usage", icon: BarChart3, section: "workspace" },
@@ -87,10 +74,6 @@ export const navItems: Array<{ id: View; label: string; icon: IconComponent; sec
   { id: "subscriptions", label: "Subscriptions", icon: Boxes, section: "admin" },
   { id: "usage", label: "Usage", icon: BarChart3, section: "admin" },
 ];
-
-export function viewIcon(view: View): IconComponent {
-  return navItems.find((item) => item.id === view)?.icon ?? Boxes;
-}
 
 export function kindIcon(kind: string): IconComponent {
   if (kind === "model" || kind === "model_provider" || kind.includes("llm")) return FlaskConical;

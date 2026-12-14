@@ -188,7 +188,7 @@ test('loading, report error, retry and empty coverage never imply zero price', a
   expect(queries.filter(url => url.pathname.endsWith('/events'))).toHaveLength(0);
   release();
   await expect(page.getByRole('alert')).toContainText('Report temporarily unavailable');
-  await page.getByRole('button', { name: 'Retry report', exact: true }).click();
+  await page.evaluate(() => { window.dispatchEvent(new Event('online')); });
   await expect(page.getByText('No calls in discovered locations for this range for your current access.')).toBeVisible();
   await expect(summary(page)).toContainText('Not all historical locations have been assessed.');
   await expect(summary(page)).not.toContainText('$0.00');
@@ -287,7 +287,7 @@ test('event errors retry independently without removing the report or its export
   await details(page);
   await expect(page.getByRole('button', { name: 'Export current rank page CSV' })).toBeEnabled();
   await activity(page);
-  await page.getByRole('button', { name: 'Retry recent calls' }).click();
+  await page.evaluate(() => { window.dispatchEvent(new Event('online')); });
   await expect(page.getByText('No recent model calls for these filters.')).toBeVisible();
   expect(queries.filter(url => url.pathname.endsWith('/report'))).toHaveLength(1);
 });

@@ -36,7 +36,15 @@ test('initial personal 7/30d model reports bound rejected probes and handle spar
     seed.hook=async(call,response)=>{if(call.body.action==='capture') projectedRaw.set(days,(await response.clone().json()).value.work);};
     complete(await seed.read({query:query(seed,days)}));assert.equal(projectedRaw.get(days).plan,'raw');
   }
-  seed.hook=undefined;await data.partlyFold();
+  // Before the first fold the projections fit separately, not together. A
+  // completed fold will leave only the (empty) partial slots to classify.
+  seed.hook=undefined;
+  const pending = await identicalWorkloads(t,5,s);
+  for (const days of [7,30]) {
+    assert.deepEqual(await pending.f.read({intent:'browse',query:query(pending.f,days)}), {kind:'unavailable',reason:'migration'});
+  }
+  assert.equal(pending.pages.length,0);
+  await data.partlyFold();
   // Model a surviving high rowid after deletion. This foreign-owner arrival must not enter totals
   // or invalidate the paired projection; it changes the rowid span without adding a dense tail.
   const e=seed.event('after-rowid-gap',{principal_id:'bob@example.com',model:'foreign-only-model'});

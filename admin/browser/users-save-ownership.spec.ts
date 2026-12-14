@@ -46,6 +46,7 @@ async function openUsers(page: Page, owners = [ada, bea]) {
   });
   await page.goto('/dashboard/users'); await expect(email(page)).toHaveValue(owners[0]);
   await expect(page.locator('.connectionMeta strong')).toHaveText('Connected');
+  await page.locator('summary').filter({ hasText: 'Direct policies' }).press('Enter');
   return state;
 }
 
@@ -62,6 +63,8 @@ test('filtered identities show their full email before keyboard selection', asyn
     expect(clipped, 'the complete email should fit in its row').toBe(false);
   }
 
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', {name: 'Caps'})).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(page.getByRole('button', {name: 'New identity'})).toBeFocused();
   await page.keyboard.press('Tab');
@@ -144,7 +147,9 @@ test('a new verified admin session does not inherit the previous save or its dra
     f.admin = 'new-admin@example.test'; f.write.resolve(); f.refresh.resolve();
     await expect(page.locator('.tenantSwitch strong')).toHaveText(f.admin);
     await expect(page.locator('.connectionMeta strong')).toHaveText('Connected'); await expect(email(page)).toHaveValue(ada);
-    await row(page,bea).click(); await expect(groups(page)).toHaveValue('ops'); await expect(grant(page)).not.toBeChecked();
+    await row(page,bea).click(); await expect(groups(page)).toHaveValue('ops');
+    await page.locator('summary').filter({ hasText: 'Direct policies' }).press('Enter');
+    await expect(grant(page)).not.toBeChecked();
     expect(f.writes).toHaveLength(1);
   } finally { f.write.resolve(); f.refresh.resolve(); }
 });

@@ -1,3 +1,5 @@
+import workerOutcomePins from "./helpers/worker-outcome-pins.json" with { type: "json" };
+import consumerRows from "../scripts/openclaw-consumers.json" with { type: "json" };
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -29,11 +31,9 @@ for (const [before, after] of [
 const observerCode = stripTypeScriptTypes(observerSource);
 const { preserveFailures, createLifetimeObserver, createRequestBindings } = new Function(observerCode + "; return { preserveFailures, createLifetimeObserver, createRequestBindings };")();
 // Reuse the landed original-reader/HttpOperation witness, not its prior results.
-const responseHarness = readFileSync(new URL("./openclaw-provider-responses.test.mjs", import.meta.url), "utf8");
-const outcomeSource = responseHarness.slice(responseHarness.indexOf("const workerOutcomePins ="), responseHarness.indexOf("function assertProof("));
-assert.equal(sha(outcomeSource), "79d1ecefe9573b46bb22a8b26d822ee1a17f78bc150e01c6982c3a04029d3319");
+assert.equal(sha(readFileSync(new URL("./helpers/worker-outcome-pins.json", import.meta.url))), "e81731dd80b4cfff16b3c1d180c21c5edc5794bd02a21f670d0aec539606e972");
 assert.equal(sha(readFileSync(new URL("./helpers/worker-outcome-fixture.mjs", import.meta.url))), "7b6cd56db95d00e362a86fb1aa6f0eca79635146c8129c4ead740b09474c456e");
-const { bundleResponsesOutcome } = new Function("createWorkerOutcomeFixture", outcomeSource + "; return { bundleResponsesOutcome };")(createWorkerOutcomeFixture);
+const { bundleWorkerOutcome: bundleResponsesOutcome } = createWorkerOutcomeFixture(workerOutcomePins);
 const fixtureText = readFileSync(new URL("./fixtures/openclaw-opencode-contract.test.ts", import.meta.url), "utf8");
 assert.equal(fixtureText.split("/* OWNED_LIFETIME_IMPLEMENTATION */").length, 2);
 // Each request still gets a distinct private owner. Repeated transport credentials
@@ -396,7 +396,7 @@ test("OpenCode assembly preserves 17 finite cards, four closed and both original
   assert.equal(providers.reduce((n, row) => n + row.models.length, 0), 17);
   assert.equal(providers.flatMap(row => row.models).filter(row => row.capabilities.length).length, 13);
   for (const row of providers) { assert.equal(row.models[0].upstream, "glm-5.3"); assert.equal(row.models[0].displayName, "GLM-5.3"); }
-  const workflow = parse(readFileSync(new URL("../.github/workflows/openclaw-contract.yml", import.meta.url), "utf8")); const rows = workflow.jobs.consumer.strategy.matrix.include;
+  const workflow = parse(readFileSync(new URL("../.github/workflows/openclaw-contract.yml", import.meta.url), "utf8")); const rows = consumerRows;
   assert.equal(new Set(rows.map(row => row.consumer)).size, rows.length); assert.equal(workflow.jobs.consumer.strategy["max-parallel"], 4);
   assert.deepEqual(rows.filter(row => row.consumer === "opencode"), [{ consumer: "opencode", ref: sourceHead, test: "test/openclaw-opencode.test.mjs" }]);
 });

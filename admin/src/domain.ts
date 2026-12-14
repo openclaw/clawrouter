@@ -453,14 +453,6 @@ export function playgroundBlocker(form: PlaygroundForm, model: CatalogModel | un
   return null;
 }
 
-export function playgroundBlockedForService(service: ServiceItem) {
-  const outcome = serviceOutcome(service);
-  if (!outcome.playable) return outcome.detail;
-  if (service.readiness && !service.readiness.executable) return service.readiness.reasons[0] ?? `service is ${readinessLabel(service.readiness)}`;
-  if (!service.models && service.surfaces.includes("provider")) return "no executable model or proxy route declared";
-  return null;
-}
-
 export function routeKey(route: RouteCatalog["manifestProxy"][number] | undefined) {
   return route ? `${route.provider}:${route.endpoint}:${route.route}` : "";
 }

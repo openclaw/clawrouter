@@ -88,7 +88,7 @@ export function replayStudy(study) {
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   assert.ok(process.argv.length <= 3, 'usage: node scripts/fusion-fallback-replay.mjs [study.json]');
-  const bytes = await readFile(process.argv[2] ?? new URL('../docs/fusion-livecodebench-study.json', import.meta.url));
+  const bytes = await readFile(process.argv[2] ?? new URL('../benchmarks/fusion/replay/livecodebench.json', import.meta.url));
   console.log(JSON.stringify({ comparison: 'retrospective-fixed-responses',
     inputSha256: createHash('sha256').update(bytes).digest('hex'),
     additionalModelCalls: 0, projectedLatency: null,

@@ -96,7 +96,7 @@ test("missing policy references and effective services are static while loaded p
   await expect(missing).toHaveCount(1);
   expect(await missing.evaluate((element) => (element as HTMLElement).tabIndex)).toBe(-1);
   await expect(page.locator(".miniList").getByRole("button")).toHaveCount(2);
-  await expect(page.getByRole("button", { name: "Try in playground", exact: true })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Try in playground", exact: true })).toHaveCount(0);
   await policyLink(page, "policy_b").focus();
   await page.keyboard.press("Tab");
   await expect(page.getByRole("button", { name: "Disable connection", exact: true })).toBeFocused();
@@ -106,10 +106,13 @@ test("missing policy references and effective services are static while loaded p
   await expect(page.locator(".miniList").getByRole("button")).toHaveCount(2);
   await expect(missing).toHaveCount(1);
   expect(await missing.evaluate((element) => (element as HTMLElement).tabIndex)).toBe(-1);
+  await page.locator("summary").filter({ hasText: "Effective access" }).press("Enter");
   const service = page.locator(".miniListItem").filter({ hasText: "Test provider" });
   await expect(service).toHaveCount(1);
   expect(await service.evaluate((element) => (element as HTMLElement).tabIndex)).toBe(-1);
   await policyLink(page, "policy_b").focus();
+  await page.keyboard.press("Tab");
+  await expect(page.locator("summary").filter({ hasText: "Effective access" })).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(page.getByRole("button", { name: "Save user", exact: true })).toBeFocused();
   expect(state.writes).toEqual([]);

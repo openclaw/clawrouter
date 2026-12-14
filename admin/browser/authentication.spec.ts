@@ -224,7 +224,6 @@ for (const mode of ["model", "service"] as const) {
       await chooseFixtureOffer(page, mode === "model" ? "test-model" : "test-service", mode === "model" ? "chat completions" : "search · JSON", mode === "model" ? "test-model/example" : "Custom JSON request");
       await expect(message).not.toHaveValue(/private-/);
       if (mode === "model") {
-        await page.locator(".composerInspect").click();
         await expect(page.getByRole("textbox", { name: "System instructions", exact: true })).not.toHaveValue("private-system");
       }
       await completePlayground(page, 1, "private-late-response");

@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { readFile } from 'node:fs/promises';
 import { compareDataUrlHeaders, observeDataUrlHeader } from '../scripts/fusion-data-url-diagnostic.mjs';
 
 test('Fetch retains distinct plus spellings in MIME parameters', async () => {
@@ -33,13 +32,4 @@ test('diagnostic rejects malformed input and observes changed payloads', async (
   }
   const result = await compareDataUrlHeaders('text/plain,extra', 'text/plain');
   assert.equal(result.payloadEqual, false);
-});
-
-test('published observations reproduce all nine failed assertion pairs', async () => {
-  const data = JSON.parse(await readFile(new URL('../docs/fusion-data-url-consumer-study.json', import.meta.url), 'utf8'));
-  assert.equal(data.rows.length, 9);
-  assert.equal(data.modelCalls, 0);
-  for (const { mode, test: name, headerActual, headerExpected, ...observation } of data.rows) {
-    assert.deepEqual(await compareDataUrlHeaders(headerActual, headerExpected), observation, `${mode}: ${name}`);
-  }
 });

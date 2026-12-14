@@ -8,13 +8,22 @@
 .personalUsageCanvas, .personalKeyOverview { display: grid; gap: 14px; }
 .personalKeyOverview .personalRanksPanel { border: 0; background: none; box-shadow: none; }
 .personalKeyOverview .personalRanksPanel :is(.personalChartHeader, .personalRankList, .personalRankFooter, .personalRankEmpty) { padding-inline: 0; }
-.personalKeyOverview .personalOverviewToolbar { justify-content: flex-start; padding: 0; }
 /* The stacked comparison still has room for the metric switch beside the ranking on tablets. */
 @media (min-width: 721px) {
   .personalKeyComparison { display: flex; flex-wrap: wrap; align-items: start; column-gap: 16px; }
   .personalKeyComparison .personalRanksPanel { flex: 1 1 20rem; }
   .personalKeyComparison .personalChartHeader { padding-top: 0; }
 }
+.personalUsageCanvas { padding: 16px; }
+.personalUsageCanvas > .personalControls {
+  border: 0;
+  background: transparent;
+  padding: 0;
+}
+.personalUsageCanvas .personalUsageSummary > p { font-size: 12px; line-height: 1.5; }
+.personalUsageCanvas .personalGlance { margin-block: 12px; }
+.usageDiagnostics { margin: 0 16px 16px; }
+.usageDiagnostics > summary { cursor: pointer; padding-block: 12px; font-weight: 600; }
 .personalUsageCanvas > [role="tabpanel"] { min-width: 0; }
 .personalUsageCanvas > [role="tabpanel"][hidden] { display: none; }
 .personalUsageSummary, .personalControls, .personalSection { padding: 18px 20px; min-width: 0; }
@@ -76,11 +85,14 @@
 .personalActiveFilters { padding: 7px 10px; margin-bottom: 12px; border-left: 2px solid var(--accent); background: var(--accent-soft); color: var(--text); font-size: 11px; overflow-wrap: anywhere; }
 .personalNote, .personalEmpty { font-size: 12px; line-height: 1.6; color: var(--muted); overflow-wrap: anywhere; margin: 10px 0; }
 .personalWarning { padding: 10px 12px; border-left: 2px solid var(--warn); background: var(--warn-wash); font-size: 12px; line-height: 1.6; }
-.personalTabList { display: flex; gap: 4px; border-bottom: 1px solid var(--line); }
+.personalTabList { display: flex; gap: 4px; }
 .personalTabList button { color: var(--muted); background: transparent; border: 0; border-bottom: 2px solid transparent; border-radius: 0; min-height: 40px; padding: 8px 16px; }
 .personalTabList button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
 .personalTabList button:hover { color: var(--ink); background: var(--surface-hover); }
-.personalOverviewToolbar { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 12px; padding: 2px 0 14px; }
+.personalOverviewToolbar, .usageExport { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; border-bottom: 1px solid var(--line); }
+.usageExport { border: 0; padding-block: 6px; }
+.usageExport > :is(p, h3, details, [role="group"]) { flex-basis: 100%; }
+.usageExport > p:empty { display: none; }
 .personalMetricSwitch { display: inline-flex; gap: 2px; padding: 3px; background: var(--surface-muted); border: 1px solid var(--line); border-radius: var(--radius); }
 .personalMetricSwitch button { min-height: 30px; font-size: 11px; padding: 5px 12px; border: 1px solid transparent; background: transparent; color: var(--muted); }
 .personalMetricSwitch button[aria-pressed="true"] { color: var(--accent); border-color: var(--line-strong); background: var(--panel); }
@@ -133,7 +145,7 @@
 .personalTable:not(.personalCosts) { min-width: 580px; }
 
 /* Bound identities, not their contents: historical IDs can differ only at the end. */
-.retainedKeyRanking { --identity-column: clamp(12rem, 56vw, 26rem); }
+.retainedKeyRanking { --identity-column: clamp(11rem, 56vw, 26rem); }
 .retainedKeyRanking thead th:first-child { width: var(--identity-column); }
 .retainedKeyRanking th[scope="row"] { padding-inline-start: 4px; } /* room for the focus outline */
 .retainedKeyRanking th[scope="row"] button {
@@ -185,6 +197,10 @@
 }
 
 .personalPagination { margin-top: 16px; font-size: 12px; }
+@media (min-width: 1101px) {
+  .personalUsageCanvas { row-gap: 10px; }
+  .personalUsageCanvas .personalUsageSummary { padding-block: 14px; }
+}
 @media (max-width: 1100px) {
   .personalChartsGrid { grid-template-columns: minmax(0, 1.2fr) minmax(270px, 1fr); }
   .personalGlance.withSubscription { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 0; }
@@ -212,11 +228,16 @@
   .personalControls .personalActions { gap: 6px; }
   .personalControls .personalActions button { min-height: 36px; padding-inline: 9px; font-size: 11px; }
   .personalControls > label { margin-right: 10px; }
+  .personalUsageCanvas { padding: 12px 10px; gap: 12px; }
   .personalControlRow { gap: 8px; }
+  .personalReportFilters .personalControlRow > label:first-of-type { flex: 1 1 140px; }
+  .personalReportFilters .personalActions { width: 100%; }
+  .personalReportFilters .personalActions button { flex: 1; }
   .personalControlRow > label { flex: 1 1 100%; justify-content: space-between; }
   .personalControlRow select { max-width: 65%; }
   .personalFilterGrid { grid-template-columns: minmax(0, 1fr); }
-  .personalOverviewToolbar { align-items: stretch; }
+  .personalOverviewToolbar { align-items: stretch; padding-bottom: 6px; }
+  .personalTabList { flex: 1 1 auto; }
   .personalMetricSwitch { width: 100%; }
   .personalMetricSwitch button { flex: 1; min-height: 36px; }
   .personalChartHeader { padding-inline: 12px; }

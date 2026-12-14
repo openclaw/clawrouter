@@ -1,3 +1,4 @@
+import consumerRows from "../scripts/openclaw-consumers.json" with { type: "json" };
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -10,6 +11,7 @@ import { pathToFileURL } from "node:url";
 import test from "node:test";
 import { parse } from "yaml";
 import snapshot from "../worker/generated/provider-snapshot.json" with { type: "json" };
+import { ownedLifetime, streamAndRetireSource, testOwnedLifetime } from "./helpers/openclaw-owned-lifetime.mjs";
 import { runOpenClawConsumer } from "./helpers/openclaw-consumer.mjs";
 import { startBundledWorkerdFixture } from "./helpers/workerd.mjs";
 
@@ -29,10 +31,6 @@ const nativePath = "/v1/native/anthropic/v1/messages";
 const pathFor = (row, base) => base + (row.count ? "/count_tokens" : "");
 const modifiers = id => id === "fast" ? { speed: "fast" } : id === "priority" ? { service_tier: "priority" } : id === "bad_geo" ? { inference_geo: "future" } : ["us", "global"].includes(id) ? { inference_geo: id } : {};
 const fixtureText = readFileSync(new URL("./fixtures/openclaw-mythos5-contract.test.ts", import.meta.url), "utf8");
-// One implementation, reused as source. No Qianfan runtime evidence transfers.
-const donor = readFileSync(new URL("./fixtures/openclaw-qianfan-contract.test.ts", import.meta.url), "utf8");
-const start = donor.indexOf("type OriginalOperation ="), end = donor.indexOf("// END ORIGINAL LIFETIME OBSERVERS");
-assert.ok(start >= 0 && end > start);
 // Adapt only credential framing and a passive read-result observation. The
 // original promise, result, receiver, operands and strict retirement remain.
 const adaptations = [
@@ -41,26 +39,11 @@ const adaptations = [
   ['bodySucceeded: () => boolean; current?', 'bodySucceeded: () => boolean; readProgress?: (owner: any, value: any) => void; current?'],
   ['if (value?.done === true) row.eof = true;', 'if (value?.done === true) row.eof = true; sdk?.readProgress?.(owner, value);'],
 ];
-let observerSource = donor.slice(start, end);
-for (const [before, after] of adaptations) {
-  assert.equal(observerSource.split(before).length, 2, "exact observer adaptation preimage");
-  observerSource = observerSource.replace(before, after);
-}
-const observerCode = stripTypeScriptTypes(observerSource);
-const { preserveFailures, createLifetimeObserver, createRequestBindings } = new Function(observerCode + "; return { preserveFailures, createLifetimeObserver, createRequestBindings };")();
-const marker = "/* OWNED_LIFETIME_IMPLEMENTATION */";
-assert.equal(fixtureText.split(marker).length, 2);
-const assembledFixture = fixtureText.replace(marker, observerSource);
+const lifetimeFixture = ownedLifetime(fixtureText, "mythos_cancel", adaptations);
+const { observerSource, observerCode, marker, assembledFixture, preserveFailures, retire, createLifetimeObserver } = lifetimeFixture;
 
 const workerOutcomePins = {"proxy.ts": "222813e4c00c180372ae79ea9e76e16769c26438caf69297bafb22343a9793a6", "proxy-response.ts": "64b5dc15e6b3a3a00349d3112c6f7964693bbbad522ba024757d05ef5bc38d54", "http-operation.ts": "b530ed9b485191e2752d91a6f6384456f1ab551c97fef08d44919f507b221683"};
 const { bundleWorkerOutcome: bundleMythosOutcome } = createWorkerOutcomeFixture(workerOutcomePins);
-
-
-function assertProof(proof) {
-  assert.equal(proof.accepted, true, JSON.stringify(proof));
-  assert.equal(proof.settled, proof.operations); assert.equal(proof.readers, proof.unlocked);
-  assert.equal(proof.rejected, proof.qualifiedReadRejections ?? 0);
-}
 
 function routerFixture() {
   return `import handler from "./worker/index.ts"; export * from "./worker/index.ts";
@@ -143,42 +126,7 @@ async function serve(request, context, owner) {
     ]),
   ];
   const wire = events.map(frame).join("");
-  const bytes = new TextEncoder().encode(wire); let offset = 0, heartbeat, wake, expiry, controller;
-  let resolveProducer, rejectProducer, complete = false;
-  const producer = new Promise((resolve, reject) => { resolveProducer = resolve; rejectProducer = reject; });
-  lifetime.watch("source.completion", producer, owner); context.waitUntil(producer);
-  const finish = (failed, error) => { if (complete) return; complete = true; clearTimeout(expiry); clearTimeout(heartbeat); wake?.(); if (failed) rejectProducer(error); else resolveProducer(); };
-  expiry = setTimeout(() => { call.expired = true; const error = new Error("Mythos source deadline"); finish(true, error); controller?.error(error); }, 10000);
-  const streamSource = {
-    start(value) { controller = value; },
-    pull(value) {
-      if (offset < bytes.length) { const end = Math.min(offset + 7, bytes.length); value.enqueue(bytes.slice(offset, end)); offset = end; return; }
-      if (id !== "cancel") { value.close(); finish(false); return; }
-      // A bounded yielding pull is distinct from the retained producer promise.
-      const pending = new Promise(resolve => { wake = resolve; heartbeat = setTimeout(() => { if (!complete) value.enqueue(new TextEncoder().encode(": heartbeat\\n\\n")); resolve(); }, 50); });
-      return lifetime.watch("source.heartbeat", pending, owner);
-    },
-    cancel() { call.cancelled = true; finish(false); },
-  };
-  for (const kind of ["pull", "cancel"]) { const original = streamSource[kind]; lifetime.patch(streamSource, kind, function (...args) { return lifetime.invoke("source." + kind, original, this, args, owner); }); }
-  return new Response(new ReadableStream(streamSource, { highWaterMark: 0 }), { headers: { "content-type": "text/event-stream" } });
-}
-export default { fetch(request, env, context) {
-  if (request.url === "https://fixture.example/state") return Response.json(calls);
-  if (request.url === "https://fixture.example/retire") return (async () => {
-    let accepted = false;
-    try { await preserveFailures(async () => { await lifetime.join(); bindings.verify(); }, [() => lifetime.restore()]); accepted = true; } catch (error) { lifetime.errors.push(error); }
-    const owner = bindings.bindings.find(row => row.id === "mythos_cancel"), call = owners.get(owner), owned = lifetime.operations.filter(op => op.owner === owner), cancels = owned.filter(op => op.kind === "source.cancel");
-    const sourceCancellation = { ownerId: owner?.id, claimed: owner?.claimed === true, cancelled: call?.cancelled === true, expired: call?.expired === true,
-      cancelCalls: cancels.length, cancelReturned: cancels.filter(op => op.state === "fulfilled").length, pending: owned.filter(op => op.state === "pending").length,
-      failed: owned.filter(op => !["pending", "fulfilled"].includes(op.state)).length };
-    return Response.json({ ...lifetime.summary(), accepted, sourceCancellation });
-  })();
-  const owner = bindings.claim(request, undefined, "chat"); lifetime.signal(owner, request.signal);
-  const waitUntil = context.waitUntil;
-  lifetime.patch(context, "waitUntil", function (...args) { lifetime.watch("waitUntil", args[0], owner); return Reflect.apply(waitUntil, context, args); });
-  return lifetime.invoke("handler", serve, undefined, [request, context, owner], owner);
-} };`;
+${streamAndRetireSource("Mythos", ownerId("cancel"))}`;
 }
 
 async function setup(mf) {
@@ -262,36 +210,17 @@ async function verifyCallsAndUsage(mf, origin, native) {
   }
 }
 
-async function retire(mf, acceptedConsumer) {
-  let upstream;
-  await preserveFailures(async () => {
-    upstream = await (await (await mf.getWorker("upstream")).fetch("https://fixture.example/retire")).json(); assertProof(upstream);
-    assert.deepEqual(upstream.sourceCancellation, { ownerId: "mythos_cancel", claimed: true, cancelled: true, expired: false, cancelCalls: 1, cancelReturned: 1, pending: 0, failed: 0 });
-  }, [async () => {
-    const response = await mf.dispatchFetch("https://fixture.example/fixture/retire", { method: "POST", body: JSON.stringify({ sourceCancellation: upstream?.sourceCancellation, acceptedConsumer }) });
-    assertProof(await response.json());
-  }]);
-}
-
-test(phase + " Mythos owned cleanup preserves falsey failures and attempts independent retirement", async () => {
-  const attempts = [];
-  await assert.rejects(preserveFailures(() => { throw undefined; }, [() => { attempts.push(1); throw null; }, () => attempts.push(2)]), error => error.errors[0] === undefined && error.errors[1] === null);
-  assert.deepEqual(attempts, [1, 2]);
-});
-
-test(phase + " Mythos request bindings reject foreign credentials, duplicate claims and missing original calls", () => {
-  const bindings = createRequestBindings(); bindings.expect("card", "chat", upstreamUrl, "POST", "synthetic");
-  assert.throws(() => bindings.claim(upstreamUrl, { method: "POST", headers: { "x-api-key": "foreign" } }, "chat"));
-  assert.throws(() => bindings.verify());
-  bindings.claim(upstreamUrl, { method: "POST", headers: { "x-api-key": "synthetic" } }, "chat"); bindings.verify();
-  assert.throws(() => bindings.claim(upstreamUrl, { method: "POST", headers: { "x-api-key": "synthetic" } }, "chat"));
+testOwnedLifetime(phase + " Mythos", lifetimeFixture, {
+  upstreamFixture, upstreamUrl, secret, deadline: /Mythos source deadline/,
+  cancelBody: { model: models[0], messages: [], stream: true },
+  headers: credential => ({ "x-api-key": credential }),
 });
 
 test(phase + " Mythos native assembly uses the exact owned observer and a unique pinned workflow row", () => {
   assert.ok(!assembledFixture.includes(marker)); assert.equal(assembledFixture.split(observerSource).length, 2);
   assert.doesNotThrow(() => stripTypeScriptTypes(assembledFixture));
   const workflow = parse(readFileSync(new URL("../.github/workflows/openclaw-contract.yml", import.meta.url), "utf8"));
-  const rows = workflow.jobs.consumer.strategy.matrix.include;
+  const rows = consumerRows;
   assert.equal(new Set(rows.map(row => row.consumer)).size, rows.length);
   assert.deepEqual(rows.filter(row => row.consumer === "mythos5"), [{ consumer: "mythos5", ref: sourceHead, test: "test/openclaw-mythos5.test.mjs" }]);
   assert.equal(workflow.jobs.consumer.strategy["max-parallel"], 4);
@@ -325,15 +254,6 @@ test(phase + " Mythos replay negative binds both requested and actual serving id
   assert.equal(foreign.content, content); assert.equal(original.responseModel, models[0]);
 });
 
-test(phase + " Mythos original reader rejection and independent release errors remain fatal", async () => {
-  for (const reason of [undefined, new Error("synthetic independent")]) {
-    const life = createLifetimeObserver(), owner = {}, response = new Response(new ReadableStream({ start(controller) { controller.error(reason); } }));
-    life.response(response, owner); const reader = response.body.getReader();
-    await reader.read().catch(() => {}); await reader.closed.catch(() => {}); reader.releaseLock();
-    await assert.rejects(life.join(), error => error.errors.includes(reason)); life.restore();
-  }
-});
-
 test(phase + " Mythos passive read progress preserves original identity and falsey observer faults", async () => {
   for (const fail of [false, true]) {
     const owner = {}, value = { done: true }, original = Promise.resolve(value), seen = [];
@@ -347,58 +267,6 @@ test(phase + " Mythos passive read progress preserves original identity and fals
     assert.deepEqual(seen, [[owner, value]]); acquired.releaseLock();
     if (fail) await assert.rejects(life.join(), error => error.errors.includes(undefined)); else await life.join();
     life.restore();
-  }
-});
-
-test(phase + " Mythos failed upstream proof still joins router retirement and preserves undefined cleanup", async () => {
-  for (const failure of [undefined, new Error("synthetic source failure")]) {
-    let routerAttempts = 0;
-    const mf = { async getWorker() { return { fetch() { return Promise.reject(failure); } }; },
-      dispatchFetch() { routerAttempts++; return Promise.reject(undefined); } };
-    await assert.rejects(retire(mf, false), error => error instanceof AggregateError && error.errors.length === 2 && error.errors[0] === failure && error.errors[1] === undefined);
-    assert.equal(routerAttempts, 1);
-  }
-});
-
-test(phase + " Mythos acquisition observation preserves detached release and rejects its independent failure", async () => {
-  for (const failed of [false, true]) {
-    const lifetime = createLifetimeObserver(), owner = {}, receiver = {}, operand = {};
-    const release = () => failed ? Promise.reject(undefined) : Promise.resolve();
-    const result = { response: new Response("synthetic"), release }, original = Promise.resolve(result);
-    assert.equal(lifetime.guard(function (arg) { assert.equal(this, receiver); assert.equal(arg, operand); return original; }, receiver, [operand], owner), original);
-    const actual = await original, reader = actual.response.body.getReader();
-    assert.equal((await reader.read()).done, false); assert.equal((await reader.read()).done, true); reader.releaseLock();
-    const detached = actual.release; await detached().catch(() => {});
-    if (failed) await assert.rejects(lifetime.join(), error => error.errors.includes(undefined)); else await lifetime.join();
-    lifetime.restore(); assert.equal(actual.release, release);
-  }
-});
-
-test(phase + " Mythos source proof joins actual early and pending-pull cancellation without manufacturing completion", { timeout: 20_000 }, async () => {
-  for (const mode of ["early", "pending", "expiry"]) {
-    const source = new Function(upstreamFixture().replace("export default", "return"))(), tails = [];
-    const response = await source.fetch(new Request(upstreamUrl, { method: "POST", headers: { "x-api-key": secret("cancel") },
-      body: JSON.stringify({ model: models[0], messages: [], stream: true }) }), {}, { waitUntil(value) { tails.push(value); } });
-    assert.equal(tails.length, 1); let settled = false; void tails[0].then(() => { settled = true; }, () => { settled = true; });
-    await Promise.resolve(); assert.equal(settled, false, "returning headers does not retire the producer");
-    if (mode === "early") await response.body.cancel();
-    else {
-      const reader = response.body.getReader(); let text = "";
-      while (!text.includes("synthetic-answer")) text += new TextDecoder().decode((await reader.read()).value);
-      if (mode === "pending") { const reading = reader.read(); await reader.cancel(); await reading; await reader.closed; }
-      else await assert.rejects(async () => { for (;;) if ((await reader.read()).done) throw new Error("unexpected EOF instead of expiry"); }, /Mythos source deadline/);
-      await reader.closed.catch(() => {}); reader.releaseLock();
-    }
-    const outcomes = await Promise.allSettled(tails);
-    const proof = await (await source.fetch(new Request("https://fixture.example/retire"))).json();
-    assert.equal(proof.sourceCancellation.pending, 0);
-    assert.equal(outcomes[0].status, mode === "expiry" ? "rejected" : "fulfilled");
-    assert.equal(proof.sourceCancellation.expired, mode === "expiry");
-    assert.equal(proof.sourceCancellation.cancelCalls, mode === "expiry" ? 0 : 1);
-    assert.equal(proof.sourceCancellation.cancelReturned, mode === "expiry" ? 0 : 1);
-    assert.equal(proof.sourceCancellation.failed > 0, mode === "expiry");
-    // Other expected requests are deliberately absent in this negative control.
-    assert.equal(proof.accepted, false);
   }
 });
 

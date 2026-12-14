@@ -99,18 +99,19 @@ test('canonical deletes, updates and reused rowids only flag cells; the alarm re
  f.calls.length=0;const r=complete(await f.read(recent(f,c)));assert.deepEqual(plans(f),['cells']);assert.equal(r.metrics.calls,10);assert.equal(r.metrics.deniedCalls,1);
 });
 
-test('fold batches commit with their cursor; storage pressure sheds cells without touching ingest',async t=>{
+test('fold batches commit with their cursor and meter; compact cells survive pressure',async t=>{
  const c=clock(t),f=await completeFixture(t,1),s=[...f.shards.values()][0];
  for(let i=0;i<3;i++)await f.ingest(0,event(f,'p'+i,c.now-hour+i));retained(s);
  await s.ledger.alarm();c.now=cellState(s).at+ttl+1;const before=cellState(s);
  s.sql.exec("CREATE TRIGGER fail_fold BEFORE UPDATE OF folded_rowid ON usage_report_cell_state BEGIN SELECT RAISE(ABORT, 'synthetic'); END");
  assert.throws(()=>s.transactionSync(()=>maintainUsageReportCells(s.sql,c.now)),/synthetic/);
- assert.deepEqual(cellState(s),before);assert.equal(cellCalls(s),0);s.sql.exec('DROP TRIGGER fail_fold');
+ assert.deepEqual(cellState(s),before);assert.equal(cellCalls(s),0);
+ assert.equal(s.sql.exec('SELECT bytes FROM usage_report_cell_growth')[0].bytes,0);s.sql.exec('DROP TRIGGER fail_fold');
  await fold(c,s);assert.equal(cellCalls(s),3);
- const sql=s.sql;s.sql={exec:sql.exec,databaseSize:9*1024**3};
- assert.equal(s.transactionSync(()=>maintainUsageReportCells(s.sql,c.now)),null);s.sql=sql;
- assert.equal(cellCalls(s),0);assert.equal(cellState(s).folded,0);
- await f.ingest(0,event(f,'during-pressure',c.now-10));f.calls.length=0;assert.equal(complete(await f.read(recent(f,c))).metrics.calls,4);assert.deepEqual(plans(f),['raw']);
+ s.sql.databaseSize=9*1024**3;
+ assert.equal(s.transactionSync(()=>maintainUsageReportCells(s.sql,c.now)),null);
+ assert.equal(cellCalls(s),3);assert.equal(cellState(s).folded,3);
+ await f.ingest(0,event(f,'during-pressure',c.now-10));f.calls.length=0;assert.equal(complete(await f.read(recent(f,c))).metrics.calls,4);assert.deepEqual(plans(f),['cells']);
 });
 
 test('cells expire across owners when the shard stops receiving usage',async t=>{
@@ -156,12 +157,12 @@ test('a storage-paused shard stays on the ordinary alarm cadence and resumes fol
  const c=clock(t),f=await completeFixture(t,1),s=[...f.shards.values()][0],day=86_400_000;
  const alarms=[];s.ledger.state.storage.setAlarm=async at=>{alarms.push(at-c.now);};
  await f.ingest(0,event(f,'a',c.now-hour));retained(s);await fold(c,s);
- const sql=s.ledger.sql;s.ledger.sql={exec:sql.exec,databaseSize:9*1024**3};
+ const sql=s.ledger.sql;s.ledger.sql={exec:sql.exec,databaseSize:9.5*1024**3};
  await s.ledger.alarm();assert.equal(cellCalls(s),0);
  // Repeated ingest and report reads never pull a paused shard back to the 500 ms fold cadence.
  alarms.length=0;for(let i=0;i<3;i++){await f.ingest(0,event(f,'p'+i,c.now-10));complete(await f.read(recent(f,c)));}
  assert.ok(alarms.length>0);assert.ok(alarms.every(delay=>delay===day),JSON.stringify(alarms));
- s.ledger.sql=sql;alarms.length=0;await f.ingest(0,event(f,'resume',c.now-10));assert.deepEqual(alarms,[500]);
+ s.ledger.sql={exec:sql.exec,databaseSize:9*1024**3};alarms.length=0;await f.ingest(0,event(f,'resume',c.now-10));assert.deepEqual(alarms,[500]);
  await fold(c,s);assert.equal(cellCalls(s),5);
 });
 
@@ -253,7 +254,8 @@ test('a sparse unfolded tail keeps the cells shortcut: the speculative raw probe
 });
 
 test('raw edges that alone exceed the limits are capacity even while a fold target is pending',{timeout:60000},async t=>{
- const c=clock(t),f=await completeFixture(t,1),s=[...f.shards.values()][0];
+ // Fix the offset within a slot: at a UTC quarter hour, now - 1s is in the previous, foldable slot.
+ const c=clock(t,Date.UTC(2026,11,11,12,7)),f=await completeFixture(t,1),s=[...f.shards.values()][0];
  await f.ingest(0,event(f,'a',c.now-hour/2));retained(s);await fold(c,s);
  // 1,025 rows of 64 KiB in the range's trailing partial slot, which always stays raw.
  bulk(s,1025,c.now-1000,65536);await s.ledger.alarm();
@@ -323,4 +325,83 @@ test('initial personal model reports fit across partly folded shared retained le
   assert.deepEqual(executed.map(w=>[w.plan,w.rows]),[['raw',calls/2],['raw',calls/2]]);
   assert.ok(executed.reduce((sum,w)=>sum+w.bytes,0)<=64*1024**2);
  });
+});
+
+test('partial storage reclamation stays fenced across restart and refolds without double counting', async t => {
+  const c = clock(t), f = await completeFixture(t, 1), s = [...f.shards.values()][0];
+  s.sql.exec(`WITH RECURSIVE n(i) AS (VALUES(1) UNION ALL SELECT i+1 FROM n WHERE i<2001)
+    INSERT INTO usage_events(id,occurred_at_ms,tenant_id,policy_id,provider,status,actual_cost_micros,event_json)
+    SELECT 'r'||i, ?, 'tenant','p0','openai','success',3,json_object('model','m'||i,'actual_cost_micros',3) FROM n`, c.now - hour);
+  await fold(c, s);
+  assert.equal(cellCalls(s), 2001);
+  const pressure = { exec: s.sql.exec, databaseSize: 9 * 1024 ** 3 };
+  // Simulate an already full logical growth meter independently of the physical ceiling.
+  s.sql.exec('UPDATE usage_report_cell_growth SET bytes = ?', 64*1024**2+1);
+  assert.equal(s.transactionSync(() => maintainUsageReportCells(pressure, c.now)), c.now);
+  assert.equal(cellCalls(s), 1);
+  assert.equal(cellState(s).healthy, 2);
+  const { ensureUsageReportCells, usableCells } = await import('../usage-report-cells.ts');
+  assert.equal(ensureUsageReportCells(s.sql), false);
+  assert.equal(usableCells(s.sql), null);
+  assert.equal(complete(await f.read({...recent(f,c), query:{...recent(f,c).query,groupBy:'provider'}})).metrics.calls, 2001);
+  assert.equal(s.transactionSync(() => maintainUsageReportCells(pressure,c.now)),null);
+  assert.equal(cellCalls(s),0);
+  assert.equal(s.transactionSync(() => maintainUsageReportCells(pressure,c.now)),null,'no refold loop');
+  s.sql.exec('UPDATE usage_report_cell_growth SET bytes = 0');
+  assert.equal(s.transactionSync(() => maintainUsageReportCells(pressure,c.now)),null,'latch survives reclamation');
+  await fold(c, s);
+  assert.equal(cellCalls(s), 2001);
+});
+
+test('an idle busy owner prunes at most one expired cell batch per alarm',async t=>{
+ const c=clock(t),f=await completeFixture(t,1),[s]=f.shards.values();
+ s.sql.databaseSize=9*1024**3;
+ s.sql.exec(`WITH RECURSIVE n(i) AS (VALUES(1) UNION ALL SELECT i+1 FROM n WHERE i<2001)
+   INSERT INTO usage_events(id,occurred_at_ms,tenant_id,policy_id,provider,status,actual_cost_micros,event_json)
+   SELECT 'r'||i, ?, 'tenant','p0','openai','success',3,json_object('model','m'||i,'actual_cost_micros',3) FROM n`,c.now-30*24*hour+hour);
+ await f.ingest(0,event(f,'recent',c.now-hour));await fold(c,s);
+ const alarms=[];s.ledger.state.storage.setAlarm=async at=>{alarms.push(at-c.now);};
+ c.now+=2*hour;await s.ledger.alarm();assert.equal(cellCalls(s),2);assert.deepEqual(alarms,[500]);
+ await s.ledger.alarm();assert.equal(cellCalls(s),1);
+ assert.ok(s.sql.exec('SELECT bytes FROM usage_report_cell_growth')[0].bytes<1024);
+});
+
+test('net cell growth credits deletion of pre-upgrade keys, but never banks negative bytes',async t=>{
+ const c=clock(t),f=await completeFixture(t,1),[s]=f.shards.values();
+ const bytes=()=>s.sql.exec('SELECT bytes FROM usage_report_cell_growth')[0].bytes;
+ const at=c.now-hour;
+ const add=async model=>{await f.ingest(s,event(f,model,at,{model}));await fold(c,s);};
+ await add('old1');await add('old2');
+ // Recreate the pre-upgrade schema while keeping its real cell rows and fold cursor.
+ s.sql.exec('DROP TRIGGER usage_report_cell_grow');s.sql.exec('DROP TRIGGER usage_report_cell_shrink');
+ s.sql.exec('DROP TABLE usage_report_cell_growth');
+ const {ensureUsageReportCells}=await import('../usage-report-cells.ts');
+ assert.equal(ensureUsageReportCells(s.sql),false);assert.equal(bytes(),0);
+ await add('new1');const charged=bytes();assert.ok(charged>256);
+ s.sql.exec("DELETE FROM usage_report_cells WHERE model='old1'");assert.equal(bytes(),0);
+ s.sql.exec("DELETE FROM usage_report_cells WHERE model='old2'");assert.equal(bytes(),0);
+ await add('new2');assert.equal(bytes(),charged);
+});
+
+test('two fitting 40 MiB retained tails are retryable together only when folding can bring them under budget',{timeout:60000},async t=>{
+ const c=clock(t,Date.UTC(2026,11,11,12,7)),f=await completeFixture(t,2),shards=[...f.shards.values()];
+ await f.personal(shards.map(s=>s.policyId));
+ const day=24*hour,at=c.now-2*hour;
+ for(const s of shards){
+  s.sql.databaseSize=9*1024**3;
+  await f.ingest(s,event(f,'prefix-'+s.policyId,at));retained(s);await fold(c,s);
+ }
+ const query={...f.query,from:c.now-7*day,to:c.now};
+ for(const s of shards){bulk(s,640,at,65536);await s.ledger.alarm();}
+ const captured=capturedWork(f);f.calls.length=0;
+ assert.deepEqual(await f.read({query,intent:'browse'}),{kind:'unavailable',reason:'migration'});
+ assert.equal(captured.length,2);assert.ok(captured.every(w=>w.bytes>40*1024**2&&w.bytes<limits.inputBytes&&w.afterFold.bytes===0));
+ assert.deepEqual(plans(f),[]);
+ c.now+=ttl+1;
+ for(const s of shards)await fold(c,s);
+ assert.equal(complete(await f.read({query})).metrics.calls,1282);
+ assert.deepEqual(plans(f),['cells','cells']);
+ // The same amount in the last partial slot stays raw, even after folding.
+ for(const s of shards){bulk(s,640,query.to-1,65536,'alice@example.com','edge-');await s.ledger.alarm();}
+ assert.deepEqual(await f.read({query}),{kind:'unavailable',reason:'capacity'});
 });

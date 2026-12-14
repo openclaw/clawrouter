@@ -5,7 +5,9 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
-import { affectsOpenClawContract, selectOpenClawContract } from "../scripts/openclaw-contract-changes.mjs";
+import { parse } from "yaml";
+import consumers from "../scripts/openclaw-consumers.json" with { type: "json" };
+import { affectsOpenClawContract, consumerMatrix, selectOpenClawContract, selectPaths } from "../scripts/openclaw-contract-changes.mjs";
 
 const relevant = [
   "worker/index.ts", "worker/lib/routes.ts", "worker/generated/provider-snapshot.json",
@@ -49,7 +51,7 @@ const relevant = [
   "test/helpers/openclaw-private-execution-observer.mjs",
   "test/helpers/openclaw-qwen-callsite-observer.mjs",
   "test/helpers/openclaw-runner-reporter.mjs",
-  "scripts/openclaw-contract-changes.mjs", "test/openclaw-contract-changes.test.mjs",
+  "scripts/openclaw-contract-changes.mjs", "scripts/openclaw-consumers.json", "test/openclaw-contract-changes.test.mjs",
   "package.json", "admin/package.json", "pnpm-lock.yaml", "pnpm-workspace.yaml", "test/helpers/worker-outcome-fixture.mjs",
   ".npmrc", ".pnpmfile.cjs", "patches/dependency.patch", "admin/patches/dependency.patch",
 ];
@@ -199,4 +201,100 @@ test("CLI publishes an explicit skip and falls back to run for missing merge met
   git("checkout", "--detach", "HEAD^2");
   assert.match(run(), /contract: run \(merge parents unavailable\)/);
   assert.equal(readFileSync(output, "utf8"), "required=false\nrequired=true\n");
+});
+
+const workflow = name => parse(readFileSync(new URL(`../.github/workflows/${name}.yml`, import.meta.url), "utf8"));
+
+test("full matrix runs each pinned harness once, serially, with at most three per identical checkout", () => {
+  const { include } = consumerMatrix();
+  assert.ok(include.length < consumers.length);
+  assert.equal(new Set(consumers.map(row => row.consumer)).size, consumers.length);
+  assert.equal(new Set(consumers.map(row => row.test)).size, consumers.length);
+  const actual = include.flatMap(({ ref, consumer, tests }) => {
+    const files = tests.split(" ");
+    assert.ok(files.length >= 1 && files.length <= 3);
+    const names = consumer.split(", ");
+    assert.equal(files.length, names.length);
+    return files.map((test, i) => ({ consumer: names[i], ref, test }));
+  });
+  const byName = (a, b) => a.consumer.localeCompare(b.consumer);
+  assert.deepEqual(actual.sort(byName), [...consumers].sort(byName));
+  const jobs = workflow("openclaw-contract").jobs;
+  assert.equal(jobs.consumer.strategy.matrix, "${{ fromJSON(needs.consumer-changes.outputs.matrix) }}");
+  assert.equal(jobs.consumer.strategy["fail-fast"], false);
+  assert.equal(jobs.consumer.strategy["max-parallel"], 4);
+  assert.match(jobs.consumer.steps.at(-1).run, /node --test --test-concurrency=1 "\$\{tests\[@\]\}"/);
+  assert.equal(jobs.consumer.steps.at(-1).env.CONTRACT_TESTS, "${{ matrix.tests }}");
+  const gate = jobs["search-consumer"].steps[0].run;
+  for (const [selection, required, result, ok] of [
+    ["success", "false", "skipped", true], ["success", "true", "success", true],
+    ["failure", "false", "skipped", false], ["success", "true", "skipped", false],
+    ["success", "true", "failure", false], ["success", "true", "cancelled", false],
+  ]) {
+    const run = () => execFileSync("bash", ["-ec", gate], { env: {
+      SELECTION_RESULT: selection, CONSUMERS_REQUIRED: required, CONSUMER_RESULT: result,
+    } });
+    if (ok) run(); else assert.throws(run);
+  }
+});
+
+test("only audited leaf fixtures and harnesses narrow a required run; shared donors stay full", () => {
+  for (const name of ["radius", "deepseek-vision", "mythos5"]) {
+    const harness = `test/openclaw-${name}.test.mjs`;
+    const fixture = `test/fixtures/openclaw-${name}-contract.test.ts`;
+    for (const paths of [[harness], [fixture], [harness, fixture]]) {
+      const selection = selectPaths(paths);
+      assert.equal(selection.required, true);
+      assert.equal(selection.leaf, name);
+      assert.deepEqual(consumerMatrix(selection.leaf).include.map(row => row.tests), [harness]);
+    }
+    // Donor reuse requires removing this shortcut before adding the dependency.
+    for (const row of consumers) {
+      if (row.test === harness) continue;
+      const source = readFileSync(row.test, "utf8");
+      for (const file of [fixture, harness]) assert.ok(!source.includes(file.split("/").at(-1)), row.test);
+    }
+  }
+  for (const paths of [[], ["future/unknown"], ["scripts/openclaw-consumers.json"],
+    ["test/fixtures/openclaw-qianfan-contract.test.ts"], ["test/openclaw-provider-responses.test.mjs"],
+    ["test/openclaw-radius.test.mjs", "admin/src/app.tsx"], ["test/openclaw-radius.test.mjs", "worker/index.ts"],
+    ["admin/src/screens/my-usage.tsx", "worker/ledgers.ts", "worker/usage-rollups.ts"],
+  ]) {
+    const selection = selectPaths(paths);
+    assert.equal(selection.required, true);
+    assert.equal(selection.leaf, undefined);
+  }
+});
+
+test("CLI accepts a scoped merge but rejects even a rename into a leaf harness", t => {
+  const script = fileURLToPath(new URL("../scripts/openclaw-contract-changes.mjs", import.meta.url));
+  for (const rename of [true, false]) {
+    const { cwd, write, merge } = fixture(t);
+    if (rename) rmSync(join(cwd, "README.md"));
+    write("test/openclaw-radius.test.mjs", "base\n");
+    merge();
+    const output = join(cwd, "output");
+    execFileSync(process.execPath, [script, "--matrix"], { cwd, env: { ...process.env, GITHUB_OUTPUT: output } });
+    const [required, matrix] = readFileSync(output, "utf8").trim().split("\n");
+    assert.equal(required, "required=true");
+    assert.deepEqual(JSON.parse(matrix.slice("matrix=".length)), consumerMatrix(rename ? undefined : "radius"));
+  }
+});
+
+test("batch command runs each file despite an earlier failure and propagates failure", t => {
+  const cwd = mkdtempSync(join(tmpdir(), "consumer-batch-"));
+  t.after(() => rmSync(cwd, { recursive: true, force: true }));
+  const run = workflow("openclaw-contract").jobs.consumer.steps.at(-1).run;
+  const files = ["a.test.mjs", "b.test.mjs", "c.test.mjs"];
+  for (const file of files) {
+    writeFileSync(join(cwd, file), `import { appendFileSync } from 'node:fs';
+      appendFileSync('result', '${file[0]}');
+      if (process.env.FAIL === '${file}') process.exitCode = 1;`);
+  }
+  const batch = FAIL => execFileSync("bash", ["-ec", run], {
+    cwd, env: { PATH: process.env.PATH, CONTRACT_TESTS: files.join(" "), FAIL }, stdio: "pipe",
+  });
+  batch("");
+  assert.throws(() => batch(files[1]), { status: 1 });
+  assert.equal(readFileSync(join(cwd, "result"), "utf8"), "abcabc");
 });
