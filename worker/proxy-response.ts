@@ -400,9 +400,13 @@ export async function normalizePreStreamError(response: Response, streamingReque
   if (!streamingRequested && !(openAi && response.status >= 400)) return response;
   const eventStream = response.headers.get("content-type")?.toLowerCase().includes("text/event-stream") === true;
   if (response.status >= 400) {
+    // Headers already prove the rejection. Give the optional error detail a
+    // short budget without changing the parent operation's settlement cause.
+    const inspection = openAi && response.body ? new HttpOperation(operation.signal, 250) : operation;
+    if (inspection !== operation && eventStream) operation.acceptRejection(response.status);
     try {
-      if (eventStream && response.body) return await normalizeFirstSseEvent(response, response.status, operation, native, openAi);
-      const body = await readLimited(response, 64 * 1024, operation);
+      if (eventStream && response.body) return await normalizeFirstSseEvent(response, response.status, inspection, native, openAi);
+      const body = await readLimited(response, 64 * 1024, inspection);
       // Valid native JSON errors are already the wire contract: preserve even
       // whitespace and extension fields instead of rebuilding their envelope.
       const upstream = upstreamError(body);
@@ -412,7 +416,7 @@ export async function normalizePreStreamError(response: Response, streamingReque
       // Failure to read error details cannot replace an accepted HTTP status.
       // The operation still owns cancellation and the accounting cause.
       return mappedUpstreamError(response, {}, response.status, native, openAi);
-    }
+    } finally { if (inspection !== operation) inspection.stop("complete"); }
   }
   if (openAi && response.ok && !response.body) throw new HttpError(502, "upstream_error", "Upstream returned no response body.");
   if (!response.ok || !eventStream || !response.body) return response;

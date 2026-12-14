@@ -186,6 +186,29 @@ test("OpenAI non-stream rejections have a fallback even with no upstream body", 
   assert.equal((await response.json()).error.code, "rate_limit_exceeded");
 });
 
+test("OpenAI known rejections keep status and headers if error details stall", async t => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  for (const contentType of ["application/json", "text/event-stream"]) {
+    let canceled = 0, begin;
+    const entered = new Promise(resolve => { begin = resolve; });
+    const source = new Response(new ReadableStream({ pull() { begin(); }, cancel() { canceled++; } }, { highWaterMark: 0 }), {
+      status: 429, headers: { "content-type": contentType, "retry-after": "17", "x-request-id": "upstream-fixture" },
+    });
+    const operation = new HttpOperation();
+    operation.acceptRejection(429);
+    const pending = normalizePreStreamError(source, false, operation, { format: "openai", requestId: "router-fixture" }, true);
+    await entered;
+    t.mock.timers.tick(250);
+    const response = await pending;
+    assert.equal(response.status, 429);
+    assert.equal(response.headers.get("retry-after"), "17");
+    assert.equal(response.headers.get("x-request-id"), "upstream-fixture");
+    assert.equal((await response.json()).error.code, "rate_limit_exceeded");
+    assert.equal(operation.signal.aborted, false);
+    assert.equal(canceled, 1);
+  }
+});
+
 test("OpenAI SSE EOF or reset without a terminal sends a correlated error", async () => {
   for (const reset of [false, true]) {
     const prefix = 'event: response.created\ndata: {"type":"response.created"}\n\n';
