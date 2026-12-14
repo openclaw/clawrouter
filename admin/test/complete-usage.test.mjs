@@ -1,8 +1,9 @@
-import '../../test/helpers/typescript-resolver.mjs';
+import '../../scripts/typescript-resolver.mjs';
+import { usageMetricKeys as metricKeys } from '../../shared/usage-report.ts';
 import assert from 'node:assert/strict';
 import test from 'node:test';
-const {exportRefreshedUsage,completeQueryString,prepareUsageFile,prepareUsageGroupsFile,downloadUsageFile,metricKeys,usageCaveats}=await import('../src/complete-usage.ts');
-import {parseUsageRangeInput} from '../src/usage-range.ts';
+const {exportRefreshedUsage,completeQueryString,prepareUsageFile,prepareUsageGroupsFile,downloadUsageFile,usageCaveats}=await import('../src/complete-usage.ts');
+const {parseUsageRangeInput}=await import('../src/usage-range.ts');
 const ok=value=>({kind:'complete',value});
 const metrics=()=>Object.fromEntries(metricKeys.map(k=>[k,0]));
 const query={from:1000,to:2000,timezone:'UTC',grain:'day',groupBy:'model',rankBy:'calls',rankOffset:0,filters:{model:'selected'}};
@@ -21,7 +22,7 @@ test('CSV formula text is neutralized, private extras never serialized, Blob onl
 
 test('current rank CSV is explicitly partial, additive, nullable and strips private fields',()=>{
  const r=snapshot(sample);r.groups=[{identity:{owner:'=owner',value:'+key',policyId:'PRIVATE'},metrics:r.metrics,costs:r.costs,recordedChargeMicros:r.recordedChargeMicros,chargeReportedCalls:r.chargeReportedCalls}];r.rank={exact:true,distinctGroups:105,offset:100,hasMore:false};r.cut='PRIVATE_CUT';
- const file=prepareUsageGroupsFile(r,'admin');assert.equal(file.metadata.kind,'current rank page');assert.equal(file.metadata.rank.offset,100);assert.equal(file.metadata.rank.distinctGroups,105);assert.match(file.content,/'=owner/);assert.ok(file.content.includes("'+key"));assert.doesNotMatch(file.content,/PRIVATE/);assert.equal(file.content.split(String.fromCharCode(13,10)).filter(Boolean).length,3);assert.ok(file.content.includes('unknown_amountMicros'));assert.equal(file.filename,'usage-current-rank-page.csv');
+ const file=prepareUsageGroupsFile(r,'admin');assert.equal(file.metadata.kind,'current rank page');assert.equal(file.metadata.rank.offset,100);assert.equal(file.metadata.rank.distinctGroups,105);assert.match(file.content,/'=owner/);assert.ok(file.content.includes("'+key"));assert.doesNotMatch(file.content,/PRIVATE/);assert.equal(file.content.split(String.fromCharCode(13,10)).filter(Boolean).length,3);assert.ok(file.content.includes('unknown_amountMicros'));assert.equal(file.filename,'usage-current-rank-page-model-by-calls.csv');
 });
 
 test('fresh date-only transport requires exact numeric bounds and timezone, not aliases or stale controls',async()=>{

@@ -1,3 +1,4 @@
+import consumerRows from "../scripts/openclaw-consumers.json" with { type: "json" };
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -8,7 +9,6 @@ import { stripTypeScriptTypes } from "node:module";
 import { runInNewContext } from "node:vm";
 import { stripVTControlCharacters } from "node:util";
 import test from "node:test";
-import { parse } from "yaml";
 import { runOpenClawConsumer } from "./helpers/openclaw-consumer.mjs";
 import { overlayVydraGuardSource, restoreVydraGuardSource, vydraGuardPin, vydraGuardPrelude, withVydraGuardObservation } from "./helpers/openclaw-vydra-guard-observer.mjs";
 
@@ -33,7 +33,7 @@ async function invokeNative(t, origin, invoke = runOpenClawConsumer, bind = with
 }
 
 test("Vydra native runner binds exact source, fixture, environment, receipt and unique workflow row", async () => {
-  const rows = parse(readFileSync(new URL("../.github/workflows/openclaw-contract.yml", import.meta.url), "utf8")).jobs.consumer.strategy.matrix.include;
+  const rows = consumerRows;
   assert.deepEqual(rows.filter(row => row.consumer === "vydra-models"), [{ consumer: "vydra-models", ref: sourceHead, test: "test/openclaw-vydra-models.test.mjs" }]);
   assert.equal(new Set(rows.map(row => row.consumer)).size, rows.length);
   const fixtureText = readFileSync(fixture, "utf8"); assert.doesNotThrow(() => stripTypeScriptTypes(fixtureText));

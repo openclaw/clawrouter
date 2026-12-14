@@ -1,3 +1,4 @@
+import consumerRows from "../scripts/openclaw-consumers.json" with { type: "json" };
 import { execFile } from "node:child_process";
 import { promisify, types as privateNodeTypes } from "node:util";
 import { createHash } from "node:crypto";
@@ -15,7 +16,7 @@ import { inflateSync } from "node:zlib";
 import { privateExecutionSources, overlayPrivateExecutionSource, withPrivateExecutionOverlay } from "./helpers/openclaw-private-execution-observer.mjs";
 
 import { parse } from "yaml";
-import { compileProviderSnapshot } from "../scripts/compile-providers.mjs";
+import { compileProviderSnapshot } from "../scripts/provider-compiler.mjs";
 import snapshot from "../worker/generated/provider-snapshot.json" with { type: "json" };
 import { startWorkerdFixture } from "./helpers/workerd.mjs";
 import { runOpenClawConsumer } from "./helpers/openclaw-consumer.mjs";
@@ -308,7 +309,8 @@ import worker from './worker/index.ts';
 import {AsyncLocalStorage} from 'node:async_hooks';
 import {authorityCall} from './worker/authority.ts';
 import {putGrantCredentials,revokeGrantCredentials} from './worker/grant-credentials.ts';
-import {ingestUsage,usageSnapshot} from './worker/ledgers.ts';
+import { ingestUsage } from './worker/ledgers.ts';
+import { usageSnapshot } from './worker/usage-ledger-client.ts';
 import {bodyBudgetCharged} from './worker/body-budget.ts';
 import {sha256Hex} from './worker/utils.ts';
 ${createPrivateOperationLedger.toString()}
@@ -2517,7 +2519,7 @@ catch{process.exitCode=1;}finally{await r.drain();r.finish();}`;
   for(const p of privateProviders)for(const api of ['stream','simple'])assert.deepEqual(privateNativeControls.filter(r=>r.provider===p&&r.api===api).map(r=>r.control),['eof','preabort','partial','provider_error']);
  });
  test('private client inventory, real shipping compilation and additive row',()=>{const manifests=readdirSync('providers').filter(p=>p.endsWith('.provider.yaml')).sort().map(p=>parse(readFileSync('providers/'+p,'utf8')));assert.ok(manifests.length);assert.deepEqual(manifests.map(p=>p.id).sort(),snapshot.providers.map(p=>p.id).sort());assert.deepEqual(compileProviderSnapshot(manifests),snapshot);
-  const rows=parse(readFileSync('.github/workflows/openclaw-contract.yml','utf8')).jobs.consumer.strategy.matrix.include;assert.equal(new Set(rows.map(r=>r.consumer)).size,rows.length);assert.deepEqual(rows.filter(r=>r.consumer==='private-catalogs'),[{consumer:'private-catalogs',ref:privateCatalogPin,test:'test/openclaw-private-catalogs.test.mjs'}]);assert.equal(Object.keys(privateGroups).length,14);assert.equal(new Set(privateCases.map(r=>r.id)).size,privateCases.length);
+  const rows=consumerRows;assert.equal(new Set(rows.map(r=>r.consumer)).size,rows.length);assert.deepEqual(rows.filter(r=>r.consumer==='private-catalogs'),[{consumer:'private-catalogs',ref:privateCatalogPin,test:'test/openclaw-private-catalogs.test.mjs'}]);assert.equal(Object.keys(privateGroups).length,14);assert.equal(new Set(privateCases.map(r=>r.id)).size,privateCases.length);
  });
  test('Private producer joins real callback returns without converting expiry or falsey failures',async()=>{
   function fixture(){const timers=[],waits=[],lifetimes=[],chunks=[];let source;

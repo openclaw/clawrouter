@@ -1,8 +1,10 @@
+import workerOutcomePins from "./helpers/worker-outcome-pins.json" with { type: "json" };
+import consumerRows from "../scripts/openclaw-consumers.json" with { type: "json" };
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
-import { createRequire, stripTypeScriptTypes } from "node:module";
+import { stripTypeScriptTypes } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -11,9 +13,10 @@ import { parse } from "yaml";
 import snapshot from "../worker/generated/provider-snapshot.json" with { type: "json" };
 import { runOpenClawConsumer } from "./helpers/openclaw-consumer.mjs";
 import { startBundledWorkerdFixture } from "./helpers/workerd.mjs";
+import { createWorkerOutcomeFixture } from "./helpers/worker-outcome-fixture.mjs";
 
 const source = process.env.CLAWROUTER_OPENCLAW_CHECKOUT;
-const sourceHead = "322cfc608526dca6bf60cfef05210b231461c1db";
+const sourceHead = "694cfa8ec1d80a5573fa80d72d343e6e667d9cbb";
 const sha = value => createHash("sha256").update(value).digest("hex");
 const donor = readFileSync(new URL("./fixtures/openclaw-qianfan-contract.test.ts", import.meta.url), "utf8");
 assert.equal(sha(donor), "ab514fc2ea8ff572684381413230590e118f7b49826dc1a282736d2e885f6075");
@@ -28,10 +31,9 @@ for (const [before, after] of [
 const observerCode = stripTypeScriptTypes(observerSource);
 const { preserveFailures, createLifetimeObserver, createRequestBindings } = new Function(observerCode + "; return { preserveFailures, createLifetimeObserver, createRequestBindings };")();
 // Reuse the landed original-reader/HttpOperation witness, not its prior results.
-const responseHarness = readFileSync(new URL("./openclaw-provider-responses.test.mjs", import.meta.url), "utf8");
-const outcomeSource = responseHarness.slice(responseHarness.indexOf("const workerOutcomePins ="), responseHarness.indexOf("function assertProof("));
-assert.equal(sha(outcomeSource), "7e7419bf3ed4751c823467c32b585f7e9498e20c5995a70d331374ce6e6d50ba");
-const { bundleResponsesOutcome } = new Function("assert", "createHash", "createRequire", "readFileSync", "importMetaResolve", outcomeSource.replaceAll("import.meta.resolve", "importMetaResolve") + "; return { bundleResponsesOutcome };")(assert, createHash, createRequire, readFileSync, specifier => import.meta.resolve(specifier));
+assert.equal(sha(readFileSync(new URL("./helpers/worker-outcome-pins.json", import.meta.url))), "e81731dd80b4cfff16b3c1d180c21c5edc5794bd02a21f670d0aec539606e972");
+assert.equal(sha(readFileSync(new URL("./helpers/worker-outcome-fixture.mjs", import.meta.url))), "7b6cd56db95d00e362a86fb1aa6f0eca79635146c8129c4ead740b09474c456e");
+const { bundleWorkerOutcome: bundleResponsesOutcome } = createWorkerOutcomeFixture(workerOutcomePins);
 const fixtureText = readFileSync(new URL("./fixtures/openclaw-opencode-contract.test.ts", import.meta.url), "utf8");
 assert.equal(fixtureText.split("/* OWNED_LIFETIME_IMPLEMENTATION */").length, 2);
 // Each request still gets a distinct private owner. Repeated transport credentials
@@ -394,7 +396,7 @@ test("OpenCode assembly preserves 17 finite cards, four closed and both original
   assert.equal(providers.reduce((n, row) => n + row.models.length, 0), 17);
   assert.equal(providers.flatMap(row => row.models).filter(row => row.capabilities.length).length, 13);
   for (const row of providers) { assert.equal(row.models[0].upstream, "glm-5.3"); assert.equal(row.models[0].displayName, "GLM-5.3"); }
-  const workflow = parse(readFileSync(new URL("../.github/workflows/openclaw-contract.yml", import.meta.url), "utf8")); const rows = workflow.jobs.consumer.strategy.matrix.include;
+  const workflow = parse(readFileSync(new URL("../.github/workflows/openclaw-contract.yml", import.meta.url), "utf8")); const rows = consumerRows;
   assert.equal(new Set(rows.map(row => row.consumer)).size, rows.length); assert.equal(workflow.jobs.consumer.strategy["max-parallel"], 4);
   assert.deepEqual(rows.filter(row => row.consumer === "opencode"), [{ consumer: "opencode", ref: sourceHead, test: "test/openclaw-opencode.test.mjs" }]);
 });

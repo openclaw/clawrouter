@@ -13,7 +13,8 @@ const policy = { enabled: true, generation: "g1", providers: ["openai"], tenantI
 export function router(source, candidate, proofOffset) { return `
  export * from "${source}/worker/index.ts";
  import handler from "${source}/worker/index.ts";
- import { UsageLedgerObject as Ledger, budgetStatus, usageStub } from "${source}/worker/ledgers.ts";
+ import { UsageLedgerObject as Ledger, budgetStatus } from "${source}/worker/ledgers.ts";
+ import { usageStub } from "${source}/worker/${candidate ? "usage-ledger-client" : "ledgers"}.ts";
  import { authorityCall } from "${source}/worker/authority.ts";
  import { sha256Hex } from "${source}/worker/utils.ts";
  ${candidate ? 'import { migrateUsageReportShard } from "' + source + '/worker/usage-report.ts"; import { usageReportProjectionComplete } from "' + source + '/worker/usage-report-store.ts";' : ''}
@@ -25,6 +26,7 @@ export function router(source, candidate, proofOffset) { return `
  export class UsageLedgerObject extends Ledger {
   async fetch(request) {
    ${candidate ? costEvidenceLedgerRoute : ""}
+   ${candidate ? 'if (request.method === "POST" && new URL(request.url).pathname === "/_proof/alarm") { await super.alarm(); return Response.json({ ok: true }); }' : ''}
    if (new URL(request.url).pathname !== "/_proof/state") return super.fetch(request);
    const rows = [...this.sql.exec("SELECT id, event_json FROM usage_events ORDER BY id")];
    const exists = [...this.sql.exec("SELECT name FROM sqlite_master WHERE type='table' AND name='usage_report_events'")].length > 0;
@@ -36,6 +38,7 @@ export function router(source, candidate, proofOffset) { return `
   env = { ...env, CLAWROUTER_LOCAL_AUTH: "enabled" };
   const url = new URL(request.url);
   ${candidate ? costRouterRoutes : ""}
+  ${candidate ? 'if (request.method === "POST" && url.pathname === "/_proof/alarm") return usageStub(env, "proof-tenant", "proof").fetch("https://ledger/_proof/alarm", { method: "POST" });' : ''}
   if (url.pathname === "/_proof/setup") {
    await authorityCall(env, "/policies/initialize-all", [{ policyId: "proof", policy }]);
    await authorityCall(env, "/connections/initialize-all", [{ providerId: "openai", enabled: true, monthlyBudgetMicros: null }]);
@@ -78,7 +81,7 @@ export const upstream = `export default { async fetch(request) {
 }};`;
 const summarize = values => { const sorted = [...values].sort((a,b)=>a-b); return { samplesMs: values, medianMs: sorted[Math.floor(sorted.length/2)], p95Ms: sorted[Math.ceil(sorted.length*.95)-1] }; };
 
-/** All authority/report/proxy/queue/ledger code is shipped code. Only setup/state inspection and upstream are fixture adapters. */
+/** All authority/report/proxy/queue/ledger code is shipped code. Setup/state inspection, alarm invocation and upstream are fixture adapters. */
 export async function provePersonalUsageUpgrade({ eventsPerOwner = 12, artifactPath } = {}) {
  const root = resolve(".openclaw/tmp"); await mkdir(root, { recursive: true });
  const temporary = await mkdtemp(join(root, "authenticated-upgrade-")), baseline = join(temporary, "baseline");
@@ -122,7 +125,8 @@ export async function provePersonalUsageUpgrade({ eventsPerOwner = 12, artifactP
   const afterRead = await json("/_proof/state"); assert.equal(afterRead.rawDigest,before.rawDigest); assert.equal(afterRead.projection,0); assert.deepEqual(afterRead.config,before.config); assert.equal(afterRead.settingsDigest,before.settingsDigest); assert.equal(afterRead.budget.spentMicros,before.budget.spentMicros);
   await send("owner"); await send("other");
   const withNew = await until(()=>json("/_proof/state"),s=>s.rawCount===(eventsPerOwner+1)*2 && s.budget.spentMicros===(eventsPerOwner+1)*17);
-  assert.equal(withNew.projection,2);
+  // The upgraded history predates the projection, so nothing reads it: new writes no longer extend that copy.
+  assert.equal(withNew.projection,0);
   const beforeProjection = await samples("/v1/session/usage/report?days=7&intent=summary"), mixed = beforeProjection.body; assert.equal(mixed.metrics.calls,eventsPerOwner+1); assert.equal(mixed.metrics.reasoningReportedCalls,1); assert.equal(mixed.metrics.reasoningOutputTokens,10);
   await read("/_proof/binding",{method:"POST",body:JSON.stringify({enabled:false})});
   const revoked = await json("/v1/session/usage/report?days=7&intent=summary"); assert.equal(revoked.kind,"no_access");
@@ -138,7 +142,7 @@ export async function provePersonalUsageUpgrade({ eventsPerOwner = 12, artifactP
   const release = await read("/v1/session/usage/report?" + new URLSearchParams({ cut: browse.cut }), { method: "DELETE", headers: { origin: "https://router.example" } });
   assert.equal(release.status,200,await release.clone().text());
   const migrate = async opts => {const r=await read("/_proof/migrate",{method:"POST",body:JSON.stringify(opts)});assert.equal(r.status,200,await r.clone().text());return r.json();};
-  const dry = await migrate({}); assert.equal(dry.dryRun,true); assert.equal((await json("/_proof/state")).projection,2);
+  const dry = await migrate({}); assert.equal(dry.dryRun,true); assert.equal((await json("/_proof/state")).projection,0);
   let applied; do { applied=await migrate({apply:true,batchSize:200}); } while(!applied.complete);
   const indexed=await samples("/v1/session/usage/report?days=7&intent=summary"), final=await json("/_proof/state");
   assert.equal(indexed.body.metrics.calls,eventsPerOwner+1); assert.equal(final.projectionComplete,true); assert.equal(indexed.body.coverage.allDiscoveredSourcesAnswered,true); assert.equal(final.rawDigest,withNew.rawDigest); assert.equal(final.budget.spentMicros,withNew.budget.spentMicros); assert.deepEqual(final.config,before.config);
@@ -148,7 +152,65 @@ export async function provePersonalUsageUpgrade({ eventsPerOwner = 12, artifactP
   } });
   const fixedAfterCosts = await json("/_proof/state");
   assert.equal(fixedAfterCosts.rawDigest, final.rawDigest); assert.equal(fixedAfterCosts.budget.spentMicros, final.budget.spentMicros);
-  const sourcePaths = ["worker/index.ts", "worker/access.ts", "worker/local-auth.ts", "worker/proxy.ts", "worker/proxy-auth.ts", "worker/proxy-selection.ts", "worker/providers.ts", "worker/generated/provider-snapshot.json", "providers/anthropic.provider.yaml", "providers/openai.provider.yaml", "worker/provider-auth.ts", "worker/authority.ts", "worker/authority-admission.ts", "worker/anthropic-price-response.ts", "worker/anthropic-pricing.ts", "worker/proxy-response.ts", "worker/responses-hosted-usage.ts", "worker/responses-tool-evidence.ts", "worker/token-usage.ts", "worker/pricing.ts", "worker/soft-budget.ts", "worker/budget-scope.ts", "worker/proxy-accounting.ts", "worker/accounting.ts", "worker/ledgers.ts", "worker/usage-report-cost.ts", "worker/usage-report-store.ts", "worker/usage-report-range.ts", "worker/usage-report.ts", "worker/usage-report-session.ts", "shared/usage-report.ts", "admin/src/personal-usage.ts", "test/helpers/personal-usage-upgrade.mjs", "test/helpers/personal-usage-cost-runtime.mjs", "test/helpers/workerd.mjs", "worker/test/usage-report-upgrade-runtime.test.mjs"];
+  const sourcePaths = [
+    "worker/index.ts",
+    "worker/http-error.ts",
+    "worker/managed-media-json.ts",
+    "worker/media-wire.ts",
+    "worker/access.ts",
+    "worker/json-measurement.ts",
+    "worker/local-auth.ts",
+    "worker/proxy.ts",
+    "worker/proxy-auth.ts",
+    "worker/published-music-request.ts",
+    "worker/proxy-selection.ts",
+    "worker/native-route.ts",
+    "worker/providers.ts",
+    "worker/provider-catalog.ts",
+    "worker/provider-request.ts",
+    "worker/generated/provider-snapshot.json",
+    "providers/anthropic.provider.yaml",
+    "providers/openai.provider.yaml",
+    "worker/provider-auth.ts",
+    "worker/grant-compatibility.ts",
+    "worker/model-discovery-formats.ts",
+    "worker/model-discovery-request.ts",
+    "worker/model-discovery.ts",
+    "worker/authority.ts",
+    "worker/grant-owner-facts.ts",
+    "worker/authority-admission.ts",
+    "worker/native-decision-json.ts",
+    "worker/anthropic-price-response.ts",
+    "worker/anthropic-pricing.ts",
+    "worker/native-mp3-response.ts",
+    "worker/proxy-response.ts",
+    "worker/responses-hosted-usage.ts",
+    "worker/responses-tool-evidence.ts",
+    "worker/token-usage.ts",
+    "worker/bounded-json-measurement.ts",
+    "worker/pricing.ts",
+    "worker/hosted-tool-pricing.ts",
+    "worker/soft-budget.ts",
+    "worker/budget-scope.ts",
+    "worker/proxy-accounting.ts",
+    "worker/accounting.ts",
+    "worker/background-record.ts",
+    "worker/ledgers.ts",
+    "worker/usage-ledger-client.ts",
+    "worker/usage-report-protocol.ts",
+    "worker/usage-report-cost.ts",
+    "worker/usage-report-store.ts",
+    "worker/usage-report-range.ts",
+    "worker/usage-report.ts",
+    "worker/usage-report-session.ts",
+    "shared/usage-report.ts",
+    "shared/usage-calendar.ts",
+    "admin/src/personal-usage.ts",
+    "test/helpers/personal-usage-upgrade.mjs",
+    "test/helpers/personal-usage-cost-runtime.mjs",
+    "test/helpers/workerd.mjs",
+    "worker/test/usage-report-upgrade-runtime.test.mjs",
+  ];
   const candidateSourceHashes = Object.fromEntries(await Promise.all(sourcePaths.map(async path => [path, createHash("sha256").update(await readFile(path)).digest("hex")])));
   const proof={baseline:personalUsageBaseline,candidateCostRuntime,candidateSourceHashes,synthetic:true,liveProductionEvidence:false,eventsPerOwner,baselineAccountingEvents:eventsPerOwner*2,newAccountingEvents:2,newAccountingEventsScope:"original fixed-tariff preservation phase",candidateCostAccountingEvents:2,totalCandidateAccountingEvents:4,observed:{legacyPersonalCalls:legacy.usage.personal.summary.requestCount,immediateReportCalls:report.metrics.calls,rawRowsBefore:before.rawCount,rawRowsAfterRead:afterRead.rawCount,projectionRowsAfterRead:afterRead.projection,rawRowsAfterNewCall:withNew.rawCount,projectionRowsAfterNewCall:withNew.projection,reportCallsAfterNewCall:mixed.metrics.calls,projectionRowsAfterExplicitLocalApply:final.projection,historicalReasoningCoverage:report.metrics.reasoningReportedCalls,newReasoningCoverage:mixed.metrics.reasoningReportedCalls,newReasoningTokens:mixed.metrics.reasoningOutputTokens},actualShippedSessionAuthorization:true,strictFutureCustomRejected:true,actualProxyAccountingAndQueueIngestion:true,persistedBaselineToCandidateRestart:true,originalUsageSettingsAndDebitsPreserved:true,credentialAndConnectionSettingsPreserved:true,historyReadBeforeApplyWithoutWrites:true,otherOwnerExcluded:true,revokedPolicyFailClosed:true,disabledPolicyAndProxyKeyDenied:true,missingHistoricalReasoningNotInvented:true,localExplicitMigrationTestOnly:true,transitionReport:{...transition,body:undefined},comparableBeforeProjectionReport:{...beforeProjection,body:undefined},comparableOwnerCalls:eventsPerOwner+1,indexedReport:{...indexed,body:undefined},budgetBefore:before.budget.spentMicros,budgetAfterNewCall:final.budget.spentMicros,limits:["Local synthetic upstream and credential/session setup only; no production calls or credentials","Fixture Worker clock uses a fixed UTC-noon offset across restart to prevent calendar-month rollover while remaining monotonic; performance.now latency measurement remains live","Latency includes real local session/authority/report routes, not WAN/Cloudflare Access verification","Small authenticated upgrade corpus complements the separate large retained-volume benchmark"]};
   if(artifactPath)await writeFile(artifactPath,JSON.stringify(proof,null,2)+String.fromCharCode(10));

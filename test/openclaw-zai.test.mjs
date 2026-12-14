@@ -136,7 +136,7 @@ test("registered Z.AI global standard streams preserve original grants, selected
   }, async () => { try { await mf?.dispose(); } catch (error) { failureRecord("dispose", error); throw error; } },
     async () => { try { await rm(temporary, { recursive: true, force: true }); } catch (error) { failureRecord("remove", error); throw error; } }]);
 });
-const workerOutcomePins = {"proxy.ts": "5afd5b549162f1f2cc722e3fc241807597ee31819d5fc4c21bce40122c2aa9e7", "proxy-response.ts": "310c94195a2783ed5791a5471944486df33c5eaf781e0dea619a4288ce9d4174", "http-operation.ts": "b530ed9b485191e2752d91a6f6384456f1ab551c97fef08d44919f507b221683"};
+const workerOutcomePins = {"proxy.ts": "222813e4c00c180372ae79ea9e76e16769c26438caf69297bafb22343a9793a6", "proxy-response.ts": "64b5dc15e6b3a3a00349d3112c6f7964693bbbad522ba024757d05ef5bc38d54", "http-operation.ts": "b530ed9b485191e2752d91a6f6384456f1ab551c97fef08d44919f507b221683"};
 function workerOutcomeOverlay(text, name = "proxy-response.ts") {
   assert.equal(createHash("sha256").update(text).digest("hex"), workerOutcomePins[name]);
   const edit = (before, after, count = 1) => { assert.equal(text.split(before).length, count + 1, before); text = text.replaceAll(before, after); };

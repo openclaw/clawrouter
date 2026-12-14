@@ -6,6 +6,7 @@ import { promisify } from 'node:util';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { parse } from 'yaml';
+import { runInNewContext } from 'node:vm';
 import { assertDeploymentAction } from '../scripts/deploy-authorization.mjs';
 import { executeRelease } from '../scripts/deploy-release-plan.mjs';
 import { qualificationIdentity, createIsolatedResources, loadQueueCustody } from '../scripts/deploy-release-resources.mjs';
@@ -18,7 +19,7 @@ const blue='11111111-1111-4111-8111-111111111111',green='22222222-2222-4222-8222
 export const actionEnv={GITHUB_REPOSITORY:'openclaw/clawrouter',GITHUB_SHA:sha,GITHUB_RUN_ID:'123',GITHUB_RUN_ATTEMPT:'1',GITHUB_REF:'refs/heads/main',GITHUB_EVENT_NAME:'workflow_dispatch',GITHUB_WORKFLOW_REF:'openclaw/clawrouter/.github/workflows/deploy-cloudflare.yml@refs/heads/main',CLOUDFLARE_ACCOUNT_ID:'e'.repeat(32),CLOUDFLARE_API_TOKEN:'synthetic-api-credential'};
 function state(){return {sha,run:'123',blue,deployedSha:source,deploymentId:'initial',mode:'native-cutover',native:{schema:1,runtimeSha:current},migration:false,unsafe:false,
   cutover:{schema:1,phase:'prepared',nativeSource:source,blueRuntimeSha:old},releaseManifest:'candidate.json',recoveryReleaseManifest:'recovery.json',releaseManifestSha256:'1'.repeat(64),recoveryReleaseManifestSha256:'2'.repeat(64)};}
-function proof(s){return {schema:2,qualified:true,source:s.sha,controlSha256:nativeControlDigest(),kind:s.cutover.kind??'payload',blueRuntimeSha:s.cutover.blueRuntimeSha,greenRuntimeSha:s.native.runtimeSha,nativeSource:s.cutover.nativeSource,productionBlue:s.blue,releaseSha256:s.releaseManifestSha256,recoverySha256:s.recoveryReleaseManifestSha256,cases:Object.fromEntries(['deployment','continuity','payload','accounting','recovery','cleanup'].map(k=>[k,{outcome:'passed'}]))};}
+function proof(s){return {schema:2,qualified:true,source:s.sha,controlSha256:nativeControlDigest(),kind:s.cutover.kind??'payload',blueRuntimeSha:s.cutover.blueRuntimeSha,greenRuntimeSha:s.native.runtimeSha,nativeSource:s.cutover.nativeSource,productionBlue:s.blue,releaseSha256:s.releaseManifestSha256,recoverySha256:s.recoveryReleaseManifestSha256,cases:Object.fromEntries(['blockedUpgrade','deployment','continuity','payload','accounting','recovery','cleanup'].map(k=>[k,{outcome:'passed'}]))};}
 
 test('one input-free canonical Action retains concurrency, recovery and independent cleanup',async()=>{
   const workflow=parse(await readFile('.github/workflows/deploy-cloudflare.yml','utf8'));
@@ -33,6 +34,16 @@ test('one input-free canonical Action retains concurrency, recovery and independ
   assert(cleanup.steps.some(step=>step.run?.includes('production-train-$RELEASE_RUN-$RELEASE_ATTEMPT')));
   assert.equal(JSON.parse(await readFile('package.json','utf8')).scripts['cf:deploy'],'node scripts/deploy-action.mjs');
   assert.doesNotMatch(await readFile('scripts/deploy-action.mjs','utf8'),/wrangler|CLOUDFLARE_API_TOKEN/);
+});
+test('deployment readback requires rendered configuration, including after a later failure',async()=>{
+  const workflow=parse(await readFile('.github/workflows/deploy-cloudflare.yml','utf8'));
+  const steps=workflow.jobs.deploy.steps,config=steps.find(step=>step.run==='pnpm cf:config');
+  const readback=steps.find(step=>step.name==='Read back deployed version distribution');
+  assert.equal(config.id,'config');assert(steps.indexOf(config)<steps.indexOf(readback));
+  for(const status of ['success','failure','cancelled'])for(const outcome of [undefined,'skipped','failure','cancelled','success'])for(const noop of ['true','false']){
+    const eligible=runInNewContext(readback.if,{always:()=>true,success:()=>status==='success',job:{status},steps:{select:{outputs:{noop}},config:{outcome}}});
+    assert.equal(eligible,outcome==='success'&&noop==='false',JSON.stringify({status,outcome,noop}));
+  }
 });
 test('canonical identity rejects alternate workflows, sources and branches before credentials',async t=>{
   assert.doesNotThrow(()=>assertDeploymentAction(actionEnv));
@@ -89,19 +100,20 @@ test('interrupted turn may fail or retry; only a successful distinct context ans
   assert.equal(assertContextAnswer(client,{turn:{id:'new'}},'expected').answerSha256,'expected');
 });
 
-function resourceFixture({loseCreate=false,foreign=false,failContainerDelete=false,containerResponse,containerDeleteReads=0,foreignConsumer=false,nonemptyDlq=false,usageBacklogReads=0,changeConsumerWhileDraining=false,hideQueueLists=false,queueReadDelays=0,loseQueueCreateAck=false,failQueueDelete=false}={}){
+function resourceFixture({claimRefusals=0,claimStatus=404,loseCreate=false,foreign=false,failContainerDelete=false,containerResponse,containerDeleteReads=0,foreignConsumer=false,nonemptyDlq=false,usageBacklogReads=0,changeConsumerWhileDraining=false,hideQueueLists=false,queueReadDelays=0,loseQueueCreateAck=false,failQueueDelete=false}={}){
   const identity=qualificationIdentity(actionEnv),calls=[],operations=[],queues=[],queueReads=new Map();let kv=foreign?{id:'f'.repeat(32),title:identity.kv}:null,owner=null,bucket=null,worker=null,app=null,time=0,pendingContainerDeleteReads=null,consumer=false;
   const consumerValue=q=>({consumer_id:'fixture-consumer',type:'worker',script:foreignConsumer?'foreign-worker':identity.worker,dead_letter_queue:identity.dlq,...(q?{queue_id:q.queue_id,queue_name:q.queue_name}: {})});
   const response=value=>Response.json({success:true,result:value});
   const fetchImpl=async(url,init)=>{
-    const u=new URL(url),p=u.pathname.split('/accounts/'+identity.account)[1],body=init.body&&JSON.parse(init.body);calls.push({path:p,method:init.method});
+    const u=new URL(url),p=u.pathname.split('/accounts/'+identity.account)[1],body=init.body&&JSON.parse(init.body);calls.push({path:p,method:init.method,type:init.headers?.['content-type']});
     if(p==='/workers/subdomain')return response({subdomain:'fixture'});
     if(p==='/storage/kv/namespaces'){
       if(init.method==='POST'){kv={id:'f'.repeat(32),title:body.title};if(loseCreate){loseCreate=false;throw TypeError('lost ack');}return response(kv);}
       return response(kv?[kv]:[]);
     }
     if(p.includes('/values/release-owner')){
-      if(init.method==='PUT'){owner=JSON.stringify(body);return response(null);}
+      // Like the production API, a JSON-typed body is not stored as the value.
+      if(init.method==='PUT'){if(init.headers?.['content-type']!=='application/octet-stream')return new Response('',{status:400});if(claimRefusals-->0)return Response.json({success:false,errors:[{code:10013,message:'never logged'}]},{status:claimStatus});owner=init.body;return response(null);}
       return owner===null?new Response('',{status:404}):new Response(owner);
     }
     if(p==='/storage/kv/namespaces/'+'f'.repeat(32)&&init.method==='DELETE'){kv=null;owner=null;return response(null);}
@@ -196,6 +208,34 @@ test('colliding resources are neither adopted nor deleted; partial cleanup retai
   const f=resourceFixture({failContainerDelete:true});await f.create().provision();f.addWorker();const result=await f.create().cleanup();assert.equal(result.complete,false);assert(f.kv,'owner marker must survive failed app deletion');
   assert.equal(f.calls.filter(x=>x.path==='/containers/applications/owned-app'&&x.method==='DELETE').length,1,'uncertain/failed delete is observed, never blindly retried');
   assert.throws(()=>createIsolatedResources({env:actionEnv,identity:{...f.identity,worker:'clawrouter-edge'}}),/Unowned/);
+});
+
+test('the ownership claim is written as raw KV value bytes and read back exactly',async()=>{
+  const f=resourceFixture();await f.create().provision();
+  const claim=f.calls.filter(x=>x.path.includes('/values/release-owner')&&x.method==='PUT');
+  assert.equal(claim.length,1,'the claim is written once and never replayed');
+  assert.equal(claim[0].type,'application/octet-stream');
+  assert.equal((await f.create().cleanup()).complete,true);
+});
+
+const claimWrites=f=>f.calls.filter(x=>x.path.includes('/values/release-owner')&&x.method==='PUT').length;
+test('a new namespace that the values API does not know yet receives the same claim again after each definite refusal',async()=>{
+  const f=resourceFixture({claimRefusals:3}),lines=[],error=console.error;console.error=line=>lines.push(String(line));
+  try{await f.create().provision();}finally{console.error=error;}
+  assert.equal(claimWrites(f),4,'three refused attempts and the stored claim');
+  assert.equal(lines.filter(x=>x.includes('HTTP 404 (code 10013)')).length,1,'the first refusal is reported with its numeric code only');
+  assert(lines.some(x=>/stored after 3 refused attempt\(s\)/.test(x)));assert(lines.every(x=>!x.includes('never logged')));
+  assert.equal((await f.create().cleanup()).complete,true);
+});
+test('a claim that is refused for the whole window stops at its deadline with bounded writes',async()=>{
+  const f=resourceFixture({claimRefusals:Infinity}),error=console.error;console.error=()=>{};
+  try{await assert.rejects(f.create().provision(),/observation deadline/);}finally{console.error=error;}
+  assert(claimWrites(f)>1&&claimWrites(f)<=62,'reissued at most every fifth observation for five minutes: '+claimWrites(f));
+});
+test('an uncertain claim result is observed and never issued again',async()=>{
+  const f=resourceFixture({claimRefusals:Infinity,claimStatus:502}),error=console.error;console.error=()=>{};
+  try{await assert.rejects(f.create().provision(),/observation deadline/);}finally{console.error=error;}
+  assert.equal(claimWrites(f),1);
 });
 
 test('acknowledged queue IDs bypass stale list inventory in provisioning and fresh cleanup',async()=>{

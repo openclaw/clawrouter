@@ -113,7 +113,7 @@ function mount() {
   };
   const useCallback = (callback, dependencies) => useMemo(() => callback, dependencies);
   const window = { location: { origin: "https://console.example", pathname: "/dashboard/access", search: "", hash: "" } };
-  const useSession = new Function("useState", "useRef", "useMemo", "useCallback", "window", "consoleStatusPresentation", "sessionScopeKey", "emptySession", "isLocalDemoAllowed", "initialViewFromPath", "adminViews", `${source}\nreturn useSession;`)(useState, useRef, useMemo, useCallback, window, consoleStatusPresentation, sessionScopeKey, emptySession, () => false, () => "policies", new Set(["policies"]));
+  const useSession = new Function("useState", "useRef", "useMemo", "useCallback", "window", "consoleStatusPresentation", "sessionScopeKey", "emptySession", "isLocalDemoAllowed", "initialViewFromPath", "initialAccessTab", "adminViews", `${source}\nreturn useSession;`)(useState, useRef, useMemo, useCallback, window, consoleStatusPresentation, sessionScopeKey, emptySession, () => false, () => "policies", () => "policies", new Set(["policies"]));
   const render = () => {
     for (const { slot, next } of updates.splice(0)) {
       if (typeof next === "function") next(slot.value); // Discard the replay result.

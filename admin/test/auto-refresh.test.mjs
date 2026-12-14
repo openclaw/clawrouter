@@ -25,6 +25,25 @@ test("auto refresh runs on its interval and when a visible tab regains focus", (
   assert.equal(windowTarget.clearedInterval, 1);
 });
 
+test("reconnect refreshes visible tabs only and stops listening on cleanup", () => {
+  const windowTarget = new FakeWindow();
+  const documentTarget = new FakeDocument();
+  let refreshes = 0;
+  const uninstall = installAutoRefresh(() => { refreshes += 1; }, windowTarget, documentTarget);
+
+  documentTarget.visibilityState = "hidden";
+  windowTarget.dispatchEvent(new Event("online"));
+  assert.equal(refreshes, 0);
+  documentTarget.visibilityState = "visible";
+  documentTarget.dispatchEvent(new Event("visibilitychange"));
+  assert.equal(refreshes, 1);
+  windowTarget.dispatchEvent(new Event("online"));
+  assert.equal(refreshes, 2);
+  uninstall();
+  windowTarget.dispatchEvent(new Event("online"));
+  assert.equal(refreshes, 2);
+});
+
 class FakeWindow extends EventTarget {
   intervalHandler = () => {};
   intervalMs = 0;

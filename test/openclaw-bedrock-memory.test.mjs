@@ -1,3 +1,4 @@
+import consumerRows from "../scripts/openclaw-consumers.json" with { type: "json" };
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
@@ -7,13 +8,13 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import { parse } from "yaml";
-import { compileProviderSnapshot } from "../scripts/compile-providers.mjs";
+import { compileProviderSnapshot } from "../scripts/provider-compiler.mjs";
 import { affectsOpenClawContract } from "../scripts/openclaw-contract-changes.mjs";
 import snapshot from "../worker/generated/provider-snapshot.json" with { type: "json" };
 import { runOpenClawConsumer } from "./helpers/openclaw-consumer.mjs";
 
 const source = process.env.CLAWROUTER_OPENCLAW_CHECKOUT;
-const sourceHead = "0eed32b19ce3eb54b38c7dde1b88d0cf2f9613cd";
+const sourceHead = "de74c42a4cba33a7e2516207621149da364caaa7";
 // Public PR #192301's registered memory provider, not the raw AWS SDK. These are
 // its nine text contracts; it does not expose base64 or typed-float v3 requests.
 const specs = [
@@ -50,8 +51,7 @@ test("Bedrock memory pin matches all nine compiled native cards and selects the 
   assert.equal(endpoint.path, "/model/${model}/invoke");
   assert.equal(endpoint.request_format, "aws_bedrock.invoke");
   assert.equal(endpoint.response_format, "aws_bedrock.invoke");
-  const workflow = parse(readFileSync(".github/workflows/openclaw-contract.yml", "utf8"));
-  const rows = workflow.jobs.consumer.strategy.matrix.include;
+  const rows = consumerRows;
   assert.ok(rows.length >= 39, "later consumers must remain selected alongside this row");
   assert.equal(new Set(rows.map(row => row.consumer)).size, rows.length);
   assert.deepEqual(rows.filter(row => row.consumer === "bedrock-memory"), [{ consumer: "bedrock-memory", ref: sourceHead, test: "test/openclaw-bedrock-memory.test.mjs" }]);

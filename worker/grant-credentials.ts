@@ -25,11 +25,14 @@ import { routingProjection } from "./grant-projection.ts";
 import snapshotJson from "./generated/provider-snapshot.json" with { type: "json" };
 import { authorityCall, type GrantAttachmentResult, type GrantAttachmentSnapshot, type GrantAttachmentStatus } from "./authority.ts";
 import { observeProviderGrantQuota } from "./provider-quota.ts";
-import { grantCoolingDown, grantQuotaExhausted, grantQuotaRatio, observeGrantQuota, observeGrantQuotaProbe, quotaRuntime, validGrantQuotaSnapshot } from "./grant-quota.ts";
-import { grantUsable, REFRESH_MARGIN_MS, validGrantSegment } from "./grant-selection.ts";
+import { observeGrantQuota, observeGrantQuotaProbe, quotaRuntime, validGrantQuotaSnapshot } from "./grant-quota.ts";
+import { grantCoolingDown, grantQuotaExhausted, grantQuotaRatio } from "../shared/grant-quota.ts";
+import { grantUsable, REFRESH_MARGIN_MS } from "./grant-eligibility.ts";
+import { validGrantSegment } from "./grant-routing.ts";
 import { applyProviderCredential, applyTransportHeaders, quotaProbeForGrant, quotaProbesForGrant, requiredGrantTemplate, transformTransportBody, transportForGrant } from "./provider-auth.ts";
 import type { CompiledGrantTransport, CompiledProvider, Env, GrantRuntimeState, ProviderSnapshot, RefreshConfig, UpstreamGrant } from "./types";
-import { errorResponse, HttpError, json, readJson, sha256Hex } from "./utils.ts";
+import { errorResponse, json, readJson, sha256Hex } from "./utils.ts";
+import { HttpError } from "./http-error.ts";
 import { applyTemplateHeaders, resolveTemplate } from "./provider-templates.ts";
 import type { ResponseControlDispatch } from "./responses-control-dispatch.ts";
 import { HttpOperation } from "./http-operation.ts";
@@ -301,7 +304,7 @@ export class GrantCredentialObject implements DurableObject {
             throw new HttpError(409, "response_owner_unavailable", "the original response credential is unavailable or changed");
           }
           const outbound = await preparation.wait(prepareResponseControl(this.env, input, materializedGrant(metadataGrant(record), record)));
-          await preparation.wait(authorizeResponseControl(this.env, input.authorization, input.owner, preparation.signal, responseControlRetentionProtocol(input), undefined, undefined, undefined, input.protocol === "minimax.video"));
+          await preparation.wait(authorizeResponseControl(this.env, input.authorization, input.owner, preparation.signal, responseControlRetentionProtocol(input), undefined, undefined, undefined, input.protocol === "minimax.video", undefined, input.protocol === "minimax.h3_video"));
           preparation.signal.throwIfAborted();
           assertControlDeadline(input);
           assertControlCallerLive(input.authorization);

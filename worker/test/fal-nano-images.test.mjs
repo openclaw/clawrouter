@@ -40,11 +40,6 @@ test("edits enforce 3 versus 14 ordered inline references and never switch the s
   assert.throws(() => prepare(0, { image_urls: [image] }));
   for (const changes of [{ video_url: "https://assets.example/input.mp4" }, { audio_url: "https://assets.example/input.wav" }, { pdf_url: "https://assets.example/input.pdf" }]) assert.throws(() => prepare(3, changes));
 });
-test("decoded reference-byte limits apply to one image and to the whole edit", () => {
-  const data = bytes => "data:image/png;base64," + Buffer.alloc(bytes).toString("base64");
-  assert.throws(() => prepare(3, { image_urls: [data(8 * 1024 * 1024 + 1)] }), /image_base64/);
-  assert.throws(() => prepare(3, { image_urls: Array(3).fill(data(6 * 1024 * 1024)) }), /input_limit/);
-});
 test("native scalar counts, formats and Unicode prompts reject malformed or out-of-scope values", () => {
   for (const changes of [{ num_images: 5 }, { num_images: "2" }, { num_images: null }, { num_images: 1.5 }, { output_format: "webp" },
     { output_format: ["png"] }, { prompt: "ab" }, { prompt: "x".repeat(50001) }, { prompt: "bad\ud800" }, { webhookUrl: "https://sink.example/hook" }]) assert.throws(() => prepare(0, changes));

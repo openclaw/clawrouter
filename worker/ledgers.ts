@@ -1,19 +1,21 @@
+import type { UsageEventScope } from "./usage-ledger-client.ts";
 import { withUsageRetention, maintainUsageVisibility } from "./usage-report-visibility.ts";
 import { reportRetentionMs } from "./usage-report-range.ts";
 import { searchJsonBytes } from "./minimax-search-operation.ts";
 import { musicCoverControlHeader, musicCoverControlVersion, musicCoverUnavailable, readCoverControlRequest, type MiniMaxMusicCoverControl } from "./minimax-music-cover-control.ts";
 import type { MiniMaxSearchOperation } from "./minimax-search-operation.ts";
-import { ensureUsageReportSchema, insertUsageReportEvent, withUsageReportPair, queryUsageReport, queryUsageEvents, migrateUsageReport, type UsageReportMigrationOptions, type UsageReportQuery, type UsageEventPosition } from "./usage-report-store.ts";
+import { ensureUsageReportSchema, insertUsageReportEvent, withUsageReportPair, queryUsageReport, queryUsageEvents, migrateUsageReport, usageReportProjectionLive, usageReportProjectionReclaimDue, reclaimUsageReportProjection, armUsageReportProjectionRepair, usageReportProjectionRepairDue, repairUsageReportProjection } from "./usage-report-store.ts";
+import { type UsageReportMigrationOptions, type UsageReportQuery, type UsageEventPosition } from "./usage-report-protocol.ts";
 import { nextDailyReset, nextWeeklyReset } from "./policy-limits.ts";
 import type { GrantUsageSnapshot, GrantUsageRow, GrantUsageTotals } from "../shared/contracts";
 import type { BudgetChargeRequest, BudgetReserveRequest, BudgetSettleRequest, Env, QueueMessage, UsageEvent } from "./types";
 import { budgetLedgerAddress, dailyBudgetLedgerAddress, weeklyBudgetLedgerAddress, providerBudgetLedgerAddress } from "./budget-scope.ts";
-import { mergePrincipalUsage, mergeUsageSnapshots, usageCutoffs, usageDayMs, usageShardName, type PrincipalUsage, type UsageSnapshot, type UsageTotals } from "./usage-sharding.ts";
-import { errorResponse, HttpError, json, normalizeEmail, readJson } from "./utils.ts";
+import { mergePrincipalUsage, usageCutoffs, usageDayMs, usageShardName, type PrincipalUsage, type UsageSnapshot, type UsageTotals } from "./usage-sharding.ts";
+import { errorResponse, json, normalizeEmail, readJson } from "./utils.ts";
 import { dispatchCompleteUsageShard } from "./usage-report-store.ts";
-import { backfillUsageRollups, ensureUsageRollups, rollupOwnerCondition, rollupSummaryColumns, rollupTotalColumns, usageRollupAlarmMs, usageRollupProgress } from "./usage-rollups.ts";
+import { backfillUsageRollups, ensureUsageRollups, rollupOwnerCondition, rollupPrincipalKeys, rollupSummaryColumns, usageSummaryColumns, usageRollupAlarmMs, usageRollupProgress } from "./usage-rollups.ts";
+import { ensureUsageReportCells, maintainUsageReportCells, usageReportCellsDue } from "./usage-report-cells.ts";
 
-export type UsageEventScope = { kind: "admin" } | { kind: "principal" | "credential"; id: string };
 export interface UsageIngestReceipt {
   eventId: string;
   outcome: "stored" | "duplicate" | "expired_by_retention";
@@ -184,15 +186,26 @@ export class UsageLedgerObject implements DurableObject {
         ? await readCoverControlRequest(request) as UsageEvent : await request.json<UsageEvent>();
       if (typeof event?.id !== "string" || !event.id.length || !Number.isSafeInteger(event.occurred_at_ms) || event.occurred_at_ms < 0) return errorResponse("invalid_usage_event", "id must be a nonempty string and occurred_at_ms must be a nonnegative safe integer", 400);
       const now = Date.now(), receipt = this.ingest(event, now);
-      await this.scheduleUsageAlarm(now);
+      // Drain the report arrival log at the rate it fills. Best effort: the canonical write has
+      // committed, so a maintenance failure must not withhold its receipt.
+      try { this.state.storage.transactionSync(() => maintainUsageVisibility(this.sql, now)); }
+      catch { console.log(JSON.stringify({ event: "usage_visibility_maintenance_failed" })); }
+      await this.scheduleUsageAlarm(now, true);
       return json(receipt);
     }
     // Internal DO transport only; never forwarded from a public mutation route.
     if (request.method === "POST" && url.pathname === "/complete-usage") {
       try {
         const input = await readJson<unknown>(request, undefined, 1024 * 1024);
-        return json(this.state.storage.transactionSync(() => dispatchCompleteUsageShard(this.sql, input)));
-      } catch {
+        const result = this.state.storage.transactionSync(() => dispatchCompleteUsageShard(this.sql, input));
+        // A report read wakes an idle or newly upgraded shard so its cells catch up.
+        await this.scheduleUsageAlarm(Date.now(), true).catch(() => undefined);
+        return json(result);
+      } catch (error) {
+        const message = error instanceof Error ? error.message : "";
+        const category = /SQLITE_FULL|database or disk is full|storage limit/i.test(message) ? "storage_full"
+          : /SQLITE|SQL error/i.test(message) ? "sql" : "other";
+        console.log(JSON.stringify({ event: "usage_report_read_failed", category, databaseSize: this.sql.databaseSize }));
         return json({ kind: "unavailable", reason: "source" });
       }
     }
@@ -211,6 +224,31 @@ export class UsageLedgerObject implements DurableObject {
       const policyId = url.searchParams.get("policy_id");
       if (!policyId || !Number.isInteger(days) || days < 1 || days > 31) return errorResponse("invalid_usage_range", "policy_id and days from 1 to 31 are required", 400);
       return this.grantUsage(policyId, days);
+    }
+    if (request.method === "POST" && url.pathname === "/credential-activity") {
+      const { policyId, principal, credentialIds, now } = await request.json<{ policyId: string; principal: string; credentialIds: string[]; now: number }>();
+      const owner = normalizeEmail(principal);
+      if (!owner || !usageRollupProgress(this.sql).complete) {
+        await this.scheduleUsageAlarm();
+        return errorResponse("activity_unavailable", "credential activity unavailable", 503);
+      }
+      // Match the rollup trigger's projected owner, including raw rollback aliases.
+      const owners = JSON.stringify(rollupPrincipalKeys(this.sql, owner));
+      const { daily: from } = usageCutoffs(now, 7);
+      const activity = rows(this.sql.exec(`SELECT k.value AS credentialId,
+        COALESCE(SUM(r.request_count), 0) AS calls, COALESCE(SUM(r.total_tokens), 0) AS tokens,
+        -- Cap the index walk before filtering former owners. A miss means unknown, not unused.
+        (SELECT MAX(occurred_at_ms) FROM (
+          SELECT occurred_at_ms, COALESCE(principal_key, principal_id) AS event_owner
+          FROM usage_events INDEXED BY usage_events_policy_credential
+          WHERE policy_id = ? AND credential_id = k.value AND occurred_at_ms >= ?
+          ORDER BY occurred_at_ms DESC LIMIT 64
+        ) WHERE json_quote(event_owner) IN (SELECT value FROM json_each(?))) AS lastActiveAt
+        FROM json_each(?) AS k LEFT JOIN usage_rollups AS r INDEXED BY usage_rollups_owner
+          ON r.principal_key IN (SELECT value FROM json_each(?)) AND r.policy_id = ? AND r.credential_key = json_quote(k.value)
+          AND r.principal_nontext = 0 AND r.day_start_ms >= ? AND r.day_start_ms < ?
+        GROUP BY k.value`, policyId, now - usageRetentionMs, owners, JSON.stringify(credentialIds), owners, policyId, from, from + 7 * usageDayMs));
+      return json({ from, activity });
     }
     if (request.method === "GET" && url.pathname === "/snapshot") {
       const kind = url.searchParams.get("events"), id = url.searchParams.get("event_owner");
@@ -231,20 +269,38 @@ export class UsageLedgerObject implements DurableObject {
     backfillUsageRollups(this.sql, fn => this.state.storage.transactionSync(fn));
     const progress = usageRollupProgress(this.sql);
     if (!progress.complete || attributionPending) {
-      // COUNT(*) walks a whole index: never on this sub-second migration cadence.
       if (Math.floor(progress.last_rowid / 100_000) !== Math.floor(before / 100_000)) console.log(JSON.stringify({ event: "usage_rollup_maintenance", databaseSize: this.sql.databaseSize, ...progress }));
       await this.state.storage.setAlarm(Date.now() + usageRollupAlarmMs);
       return;
     }
-    const count = first<{ row_count: number }>(this.sql.exec("SELECT COUNT(*) AS row_count FROM usage_events"))!.row_count;
-    console.log(JSON.stringify({ event: "usage_rollup_maintenance", rowCount: count, databaseSize: this.sql.databaseSize, ...progress }));
-    if (count) await this.state.storage.setAlarm(Date.now() + 86_400_000);
+    // Report cells fold only after attribution, so its backfill UPDATEs never reset them.
+    // Derived cells never stop the existing maintenance cadence.
+    const now = Date.now();
+    // Reclaim an unread projection first: it can hold a third of the shard.
+    let reclaim: ReturnType<typeof reclaimUsageReportProjection> = "idle";
+    try { reclaim = this.state.storage.transactionSync(() => reclaimUsageReportProjection(this.sql)); }
+    catch { console.log(JSON.stringify({ event: "usage_report_projection_reclaim_failed" })); }
+    if (reclaim === "done") console.log(JSON.stringify({ event: "usage_report_projection_reclaimed", databaseSize: this.sql.databaseSize }));
+    let repair: ReturnType<typeof repairUsageReportProjection> = "idle";
+    try { repair = this.state.storage.transactionSync(() => repairUsageReportProjection(this.sql)); }
+    catch { console.log(JSON.stringify({ event: "usage_report_projection_repair_failed" })); }
+    if (repair === "done") console.log(JSON.stringify({ event: "usage_report_projection_repaired" }));
+    let cells: number | null = null;
+    try { cells = this.state.storage.transactionSync(() => maintainUsageReportCells(this.sql, now)); }
+    catch { console.log(JSON.stringify({ event: "usage_report_cells_failed" })); }
+    if (reclaim === "more" || repair === "more" || cells !== null && cells <= now) { await this.state.storage.setAlarm(now + usageRollupAlarmMs); return; }
+    const hasEvents = first(this.sql.exec("SELECT 1 FROM usage_events LIMIT 1")) !== undefined;
+    console.log(JSON.stringify({ event: "usage_rollup_maintenance", hasEvents, databaseSize: this.sql.databaseSize, ...progress }));
+    if (hasEvents) await this.state.storage.setAlarm(Math.min(now + 86_400_000, cells ?? Infinity));
   }
 
-  private async scheduleUsageAlarm(now = Date.now()): Promise<void> {
+  /** `cells`: also wake the report-cell fold (ingest and complete reads; legacy snapshots do not). */
+  private async scheduleUsageAlarm(now = Date.now(), cells = false): Promise<void> {
     const progress = usageRollupProgress(this.sql);
     const attribution = first<{ complete: number }>(this.sql.exec("SELECT complete FROM usage_attribution_migration WHERE id = 1"))!;
-    const next = now + (!progress.complete || !attribution.complete ? usageRollupAlarmMs : 86_400_000);
+    const due = !cells ? null : usageReportProjectionReclaimDue(this.sql) || usageReportProjectionRepairDue(this.sql) ? 0
+      : usageReportCellsDue(this.sql, Number(first<{ max: number }>(this.sql.exec("SELECT COALESCE(MAX(rowid), 0) AS max FROM usage_events"))!.max));
+    const next = Math.min(now + (!progress.complete || !attribution.complete ? usageRollupAlarmMs : 86_400_000), due === null ? Infinity : Math.max(due, now + usageRollupAlarmMs));
     const alarm = await this.state.storage.getAlarm();
     if (alarm === null || alarm > next) await this.state.storage.setAlarm(next);
   }
@@ -258,6 +314,8 @@ export class UsageLedgerObject implements DurableObject {
     if (event.occurred_at_ms < cutoff) return { eventId: event.id, outcome: "expired_by_retention" };
     event.policy_id ||= event.key_id;
     this.state.storage.transactionSync(() => withUsageReportPair(this.sql, () => {
+      // Decided before the canonical insert advances the coverage generation. An unread projection is not extended.
+      const projected = usageReportProjectionLive(this.sql);
       const inserted = first<{ id: string }>(this.sql.exec(
         "INSERT INTO usage_events (id, occurred_at_ms, tenant_id, policy_id, provider, status, status_code, input_tokens, output_tokens, total_tokens, actual_cost_micros, event_json, grant_key, grant_lane, principal_id, principal_key, credential_id, cost_basis, principal_nontext) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO NOTHING RETURNING id",
         event.id, event.occurred_at_ms, event.tenant_id, event.policy_id, event.provider, event.status, event.status_code,
@@ -265,7 +323,7 @@ export class UsageLedgerObject implements DurableObject {
         ...usageAttribution(event),
       ));
       if (inserted?.id !== event.id) throw new Error("usage ledger did not confirm insertion");
-      if (!insertUsageReportEvent(this.sql, event)) throw new Error("usage ledger did not confirm reporting projection");
+      if (projected && !insertUsageReportEvent(this.sql, event)) throw new Error("usage ledger did not confirm reporting projection");
     }));
     return { eventId: event.id, outcome: "stored" };
   }
@@ -337,61 +395,47 @@ export class UsageLedgerObject implements DurableObject {
     this.cleanup(now - usageRetentionMs);
     const cutoffs = usageCutoffs(now, usageWindowDays);
     const uniquePolicyIds = [...new Set(policyIds.filter(Boolean))];
-    const where = uniquePolicyIds.length ? `policy_id IN (${uniquePolicyIds.map(() => "?").join(", ")}) AND occurred_at_ms >= ?` : "occurred_at_ms >= ?";
-    const range = { where, params: [...uniquePolicyIds, cutoffs.rolling] };
-    const dailyRange = { where, params: [...uniquePolicyIds, cutoffs.daily] };
+    const policies = { where: uniquePolicyIds.length ? `policy_id IN (${uniquePolicyIds.map(() => "?").join(", ")})` : "1", params: uniquePolicyIds };
+    const range = restrict(policies, { where: "occurred_at_ms >= ?", params: [cutoffs.rolling] });
     const owner = this.ownerCondition(range, scope, pending);
     // Ownership is filtered in SQL before LIMIT so other principals' rows never displace the caller's.
     const eventRange = owner ? restrict(range, owner) : range;
     const events = rows<{ event_json: string }>(this.sql.exec(`SELECT event_json FROM usage_events WHERE ${eventRange.where} ORDER BY occurred_at_ms DESC LIMIT ?`, ...eventRange.params, limit)).map((row) => JSON.parse(row.event_json));
-    if (usageRollupProgress(this.sql).complete) {
-      const rollupRange = { where: uniquePolicyIds.length ? `policy_id IN (${uniquePolicyIds.map(() => "?").join(", ")})` : "1", params: uniquePolicyIds };
-      const daily = restrict(rollupRange, { where: "day_start_ms >= ?", params: [cutoffs.daily] });
-      const columns = { total: rollupTotalColumns, summary: rollupSummaryColumns };
-      const snapshot: UsageSnapshot = { ledger: "durable_object", ...this.totals(rollupRange, daily, columns, true), events };
-      const rollupOwner = rollupOwnerCondition(this.sql, scope);
-      if (rollupOwner) snapshot.personal = this.totals(restrict(rollupRange, rollupOwner), restrict(daily, rollupOwner), columns, true);
-      else snapshot.principals = this.rollupPrincipalTotals(rollupRange);
-      return snapshot;
-    }
-    const columns = usageSummaryColumns(pending ? `CASE WHEN ${pending} THEN json_extract(event_json, '$.cost_basis') ELSE cost_basis END` : "cost_basis");
-    const snapshot: UsageSnapshot = { ledger: "durable_object", ...this.totals(range, dailyRange, columns), events };
-    if (owner) snapshot.personal = this.totals(restrict(range, owner), restrict(dailyRange, owner), columns);
-    else snapshot.principals = this.principalTotals(range, columns.summary, pending);
+    // Cleanup above applies the rolling cutoff to rollups via the delete trigger.
+    // Until backfill completes, compact the same range directly from the ledger.
+    const rolled = !!usageRollupProgress(this.sql).complete;
+    const source = rolled ? policies : range;
+    const personal = rolled ? rollupOwnerCondition(this.sql, scope) : owner;
+    const columns = rolled ? rollupSummaryColumns : usageSummaryColumns(pending);
+    const totals = (filter: SqlRange, own = false): UsageTotals => {
+      const table = rolled ? `usage_rollups ${own ? "INDEXED BY usage_rollups_owner" : "NOT INDEXED"}` : "usage_events";
+      const day = rolled ? "day_start_ms" : "CAST(occurred_at_ms / 86400000 AS INTEGER) * 86400000";
+      const result = rows(this.sql.exec(`WITH compact AS MATERIALIZED (
+          SELECT ${day} AS day_start_ms, provider, ${columns} FROM ${table}
+          WHERE ${filter.where} GROUP BY policy_id, day_start_ms, provider
+        ) SELECT * FROM (
+          SELECT 0 AS kind, NULL AS provider, NULL AS day_start_ms, ${rollupSummaryColumns} FROM compact
+          UNION ALL SELECT 1, provider, NULL, ${rollupSummaryColumns} FROM compact GROUP BY provider
+          UNION ALL SELECT 2, NULL, day_start_ms, ${rollupSummaryColumns} FROM compact WHERE day_start_ms >= ? GROUP BY day_start_ms
+        ) ORDER BY kind, CASE WHEN kind = 1 THEN request_count END DESC, provider DESC, day_start_ms`, ...filter.params, cutoffs.daily) as unknown as Iterable<RollupTotalRow>);
+      return { summary: camelSummary(result.find(row => row.kind === 0) ?? emptySummary()),
+        providers: result.filter(row => row.kind === 1).map(camelProvider), daily: result.filter(row => row.kind === 2).map(camelDaily) };
+    };
+    const snapshot: UsageSnapshot = { ledger: "durable_object", ...totals(source), events };
+    if (personal) snapshot.personal = totals(restrict(source, personal), true);
+    else snapshot.principals = this.principalTotals(source, columns, rolled, pending);
     return snapshot;
   }
 
-  // Aggregates request, token, and spend totals overall, per provider, and per UTC day.
-  private totals(range: SqlRange, dailyRange: SqlRange, columns: { total: string; summary: string }, rollups = false): UsageTotals {
-    const table = rollups ? "usage_rollups" : "usage_events";
-    const day = rollups ? "day_start_ms" : "CAST(occurred_at_ms / 86400000 AS INTEGER) * 86400000";
-    const summary = first<SummaryRow>(this.sql.exec(`SELECT ${columns.summary} FROM ${table} WHERE ${range.where}`, ...range.params) as unknown as Iterable<SummaryRow>) ?? emptySummary();
-    const providers = rows<ProviderRow>(this.sql.exec(`SELECT provider, ${columns.total} FROM ${table} WHERE ${range.where} GROUP BY provider ORDER BY request_count DESC`, ...range.params) as unknown as Iterable<ProviderRow>);
-    const daily = rows<DailyRow>(this.sql.exec(`SELECT ${day} AS day_start_ms, ${columns.total} FROM ${table} WHERE ${dailyRange.where} GROUP BY ${day} ORDER BY day_start_ms`, ...dailyRange.params) as unknown as Iterable<DailyRow>);
-    return { summary: camelSummary(summary), providers: providers.map(camelProvider), daily: daily.map(camelDaily) };
-  }
-
-  private rollupPrincipalTotals(range: SqlRange): PrincipalUsage[] {
-    const grouped = rows<PrincipalRow>(this.sql.exec(`SELECT json_extract(principal_key, '$') AS principal_id,
-      CASE WHEN principal_key = 'null' THEN json_extract(credential_key, '$') END AS credential_id,
-      ${rollupSummaryColumns} FROM usage_rollups WHERE ${range.where} GROUP BY 1, 2`, ...range.params) as unknown as Iterable<PrincipalRow>);
-    return mergePrincipalUsage(grouped.map(({ principal_id, credential_id, ...summary }) => ({
-      principalId: principal_id === null ? null : normalizeEmail(principal_id) ?? principal_id,
-      credentialId: principal_id === null ? credential_id : null,
-      summary: camelSummary(summary),
-    })));
-  }
-
-  // Groups totals by attributed principal, or by credential for events without one.
-  // Raw principal IDs are merged under the authority's email normalizer so case and
-  // whitespace variants of one identity report as a single row.
-  private principalTotals(range: SqlRange, summaryColumns: string, pending: string | null): PrincipalUsage[] {
-    const principal = pending ? `CASE WHEN ${pending} THEN CASE WHEN json_type(event_json, '$.principal_id') = 'text' THEN json_extract(event_json, '$.principal_id') END ELSE principal_id END` : "principal_id";
-    const credential = pending ? `CASE WHEN ${pending} THEN json_extract(event_json, '$.credential_id') ELSE credential_id END` : "credential_id";
-    const grouped = rows<PrincipalRow>(this.sql.exec(`SELECT
-      ${principal} AS principal_id,
-      CASE WHEN (${principal}) IS NOT NULL THEN NULL ELSE ${credential} END AS credential_id,
-      ${summaryColumns} FROM usage_events WHERE ${range.where} GROUP BY 1, 2`, ...range.params) as unknown as Iterable<PrincipalRow>);
+  // Group by historical owner, falling back to credentials only for unattributed rows.
+  private principalTotals(range: SqlRange, columns: string, rolled: boolean, pending: string | null): PrincipalUsage[] {
+    const principal = rolled ? "json_extract(principal_key, '$')" : pending
+      ? `CASE WHEN ${pending} THEN CASE WHEN json_type(event_json, '$.principal_id') = 'text' THEN json_extract(event_json, '$.principal_id') END ELSE principal_id END` : "principal_id";
+    const credential = rolled ? "json_extract(credential_key, '$')" : pending
+      ? `CASE WHEN ${pending} THEN json_extract(event_json, '$.credential_id') ELSE credential_id END` : "credential_id";
+    const grouped = rows<PrincipalRow>(this.sql.exec(`SELECT ${principal} AS principal_id,
+      CASE WHEN (${principal}) IS NULL THEN ${credential} END AS credential_id,
+      ${columns} FROM ${rolled ? "usage_rollups" : "usage_events"} WHERE ${range.where} GROUP BY 1, 2`, ...range.params) as unknown as Iterable<PrincipalRow>);
     return mergePrincipalUsage(grouped.map(({ principal_id, credential_id, ...summary }) => ({
       principalId: principal_id === null ? null : normalizeEmail(principal_id) ?? principal_id,
       credentialId: principal_id === null && typeof credential_id === "string" ? credential_id : null,
@@ -454,6 +498,7 @@ export class UsageLedgerObject implements DurableObject {
     });
     this.state.storage.transactionSync(() => ensureUsageReportSchema(this.sql));
     this.state.storage.transactionSync(() => ensureUsageRollups(this.sql));
+    this.state.storage.transactionSync(() => { if (ensureUsageReportCells(this.sql)) armUsageReportProjectionRepair(this.sql); });
     this.sql.exec("CREATE INDEX IF NOT EXISTS usage_events_occurred_at ON usage_events (occurred_at_ms DESC)");
     this.sql.exec("CREATE INDEX IF NOT EXISTS usage_events_policy ON usage_events (policy_id, occurred_at_ms DESC)");
     this.sql.exec("CREATE INDEX IF NOT EXISTS usage_events_policy_principal ON usage_events (policy_id, principal_key, occurred_at_ms DESC)");
@@ -477,14 +522,6 @@ function compareSqlText(left: string | null, right: string | null): number {
 
 const grantUsageMetrics = ["requests", "inputTokens", "outputTokens", "cacheReadTokens", "cacheWriteTokens", "costMicros"] as const;
 function emptyGrantUsage(): GrantUsageTotals { return { requests: 0, inputTokens: 0, outputTokens: 0, cacheReadTokens: 0, cacheWriteTokens: 0, costMicros: 0 }; }
-
-export async function grantUsageSnapshot(env: Env, tenantId: string, policyId: string, days: number): Promise<GrantUsageSnapshot> {
-  const url = new URL("https://clawrouter.internal/grant-usage");
-  url.searchParams.set("policy_id", policyId); url.searchParams.set("days", String(days));
-  const response = await usageStub(env, tenantId, policyId).fetch(url);
-  if (!response.ok) throw new HttpError(response.status, "grant_usage_unavailable", response.status === 422 ? "choose a shorter usage range" : "grant usage is unavailable");
-  return response.json<GrantUsageSnapshot>();
-}
 
 export async function queue(batch: MessageBatch<QueueMessage>, env: Env): Promise<void> {
   for (const message of batch.messages) {
@@ -573,27 +610,6 @@ export async function ingestUsageNamespace(namespace: Env["USAGE_LEDGER"], event
   return { eventId: receipt.eventId, outcome: receipt.outcome };
 }
 
-export async function usageSnapshot(env: Env, tenantId: string, policyId: string, scope: UsageEventScope, limit = 100): Promise<UsageSnapshot> {
-  return usageSnapshots(env, [{ tenantId, policyId }], scope, limit);
-}
-
-export async function usageSnapshots(env: Env, policies: Array<{ policyId: string; tenantId: string }>, scope: UsageEventScope, limit = 100): Promise<UsageSnapshot> {
-  const shards = new Map(policies.map(policy => [usageShardName(policy.tenantId, policy.policyId), policy]));
-  const snapshots = await Promise.all([...shards.values()].map(policy => currentUsageSnapshot(env, policy.tenantId, policy.policyId, scope, limit)));
-  return mergeUsageSnapshots(snapshots, limit);
-}
-
-async function currentUsageSnapshot(env: Env, tenantId: string, policyId: string, scope: UsageEventScope, limit: number): Promise<UsageSnapshot> {
-  const url = new URL("https://clawrouter.internal/snapshot");
-  url.searchParams.set("policy_id", policyId);
-  url.searchParams.set("limit", String(limit));
-  url.searchParams.set("events", scope.kind);
-  if (scope.kind !== "admin") url.searchParams.set("event_owner", scope.id);
-  const response = await usageStub(env, tenantId, policyId).fetch(url);
-  if (!response.ok) throw new Error(`usage snapshot returned ${response.status}`);
-  return response.json<UsageSnapshot>();
-}
-
 export async function budgetStatus(env: Env, policyId: string, policy: { tenantId?: string | null; monthlyBudgetMicros?: number | null; dailyBudgetMicros?: number | null; weeklyBudgetMicros?: number | null; budgetScope?: "policy" | "principal"; budgetOverride?: import("./types").BudgetOverride }, principal?: string | null, override = policy.budgetOverride, observeUncapped = false) {
   const at = Date.now();
   const [monthly, daily, weekly] = await Promise.all([
@@ -642,8 +658,6 @@ export async function providerBudgetStatus(env: Env, providerId: string, limitMi
   }
 }
 
-export function usageStub(env: Env, tenantId: string, policyId: string): DurableObjectStub { return env.USAGE_LEDGER.get(env.USAGE_LEDGER.idFromName(usageShardName(tenantId, policyId))); }
-
 function numberParam(url: URL, name: string): number | null { const value = Number(url.searchParams.get(name)); return Number.isSafeInteger(value) && value >= 0 ? value : null; }
 function rows<T>(cursor: Iterable<T>): T[] { return [...cursor]; }
 interface SqlRange { where: string; params: Array<string | number> }
@@ -653,11 +667,6 @@ function first<T>(cursor: Iterable<T>): T | undefined { return rows(cursor)[0]; 
 interface SummaryRow { request_count: number; success_count: number; error_count: number; input_tokens: number; output_tokens: number; total_tokens: number; actual_cost_micros: number; unpriced_request_count: number }
 interface ProviderRow { provider: string; request_count: number; success_count: number; error_count: number; total_tokens: number; actual_cost_micros: number; unpriced_request_count: number }
 interface PrincipalRow extends SummaryRow { principal_id: string | null; credential_id: string | null }
-// Count final unavailable outcomes, not historical unpriced-tier admission denials.
-function usageSummaryColumns(costBasis: string) {
-  const total = `COUNT(*) AS request_count, COALESCE(SUM(CASE WHEN status = 'success' THEN 1 ELSE 0 END), 0) AS success_count, COALESCE(SUM(CASE WHEN status != 'success' THEN 1 ELSE 0 END), 0) AS error_count, COALESCE(SUM(total_tokens), 0) AS total_tokens, COALESCE(SUM(actual_cost_micros), 0) AS actual_cost_micros, COALESCE(SUM(CASE WHEN ${costBasis} = 'unpriced_usage' THEN 1 ELSE 0 END), 0) AS unpriced_request_count`;
-  return { total, summary: `${total}, COALESCE(SUM(input_tokens), 0) AS input_tokens, COALESCE(SUM(output_tokens), 0) AS output_tokens` };
-}
 
 function usageAttribution(event: UsageEvent): [string | null, string | null, string | null, string | null, number] {
   const principal = typeof event.principal_id === "string" ? event.principal_id : null;
@@ -666,6 +675,7 @@ function usageAttribution(event: UsageEvent): [string | null, string | null, str
   return [principal, principal === null ? null : normalizeEmail(principal), typeof event.credential_id === "string" ? event.credential_id : null, typeof event.cost_basis === "string" ? event.cost_basis : null, event.principal_id != null && principal === null ? 1 : 0];
 }
 interface DailyRow { day_start_ms: number; request_count: number; success_count: number; error_count: number; total_tokens: number; actual_cost_micros: number; unpriced_request_count: number }
+type RollupTotalRow = (SummaryRow & { kind: 0 }) | (ProviderRow & { kind: 1 }) | (DailyRow & { kind: 2 });
 function emptySummary(): SummaryRow { return { request_count: 0, success_count: 0, error_count: 0, input_tokens: 0, output_tokens: 0, total_tokens: 0, actual_cost_micros: 0, unpriced_request_count: 0 }; }
 function camelSummary(row: SummaryRow) { return { requestCount: row.request_count, successCount: row.success_count, errorCount: row.error_count, inputTokens: row.input_tokens, outputTokens: row.output_tokens, totalTokens: row.total_tokens, actualCostMicros: row.actual_cost_micros, unpricedRequestCount: row.unpriced_request_count }; }
 function camelProvider(row: ProviderRow) { return { provider: row.provider, requestCount: row.request_count, successCount: row.success_count, errorCount: row.error_count, totalTokens: row.total_tokens, actualCostMicros: row.actual_cost_micros, unpricedRequestCount: row.unpriced_request_count }; }

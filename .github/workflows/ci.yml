@@ -142,7 +142,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     container:
-      image: mcr.microsoft.com/playwright:v1.64.1-noble@sha256:47b510dd9230bf0b9bfc9b20102241e577ea7a99334ab4c3ca19f19770e9b8ea
+      image: mcr.microsoft.com/playwright:v1.65.2-noble@sha256:d25b33f3d4d72b7cdc149823ebe8ced8df5d9cd2ceb543cfc92e1bfac071d2e5
       options: --init --ipc=host
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -235,7 +235,19 @@ jobs:
           DEPLOYMENT_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: node scripts/check-deployment-compatibility.mjs
       - name: Script tests with bounded failure identities
-        run: node --test --test-reporter=./scripts/worker-test-failure-reporter.mjs --test-reporter-destination=stdout test/*.test.mjs
+        run: |
+          remaining=()
+          for file in test/*.test.mjs; do
+            if [[ "$file" != test/realtime-cadence-workerd.test.mjs ]]; then
+              remaining+=("$file")
+            fi
+          done
+          # Keep wall-clock cadence proof out of the concurrent file pool.
+          # Each phase retains its bounded diagnostics; either failure fails CI.
+          status=0
+          node --test --test-concurrency=1 --test-reporter=./scripts/worker-test-failure-reporter.mjs --test-reporter-destination=stdout test/realtime-cadence-workerd.test.mjs || status=$?
+          node --test --test-reporter=./scripts/worker-test-failure-reporter.mjs --test-reporter-destination=stdout "${remaining[@]}" || status=$?
+          exit "$status"
       - name: Validate native preflight workflow expression contexts
         run: |
           set -euo pipefail
@@ -252,8 +264,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Fetch pinned release upgrade baseline
-        run: git -c maintenance.auto=false -c gc.auto=0 fetch --no-tags --depth=1 origin 080831563e0adfcdc1b79cad14613249694d60c9
+      - name: Fetch pinned test baselines
+        run: bash scripts/fetch-test-baselines.sh
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24.22.1
@@ -289,18 +301,6 @@ jobs:
             process.exitCode = 1;
           }
           NODE
-      # Native personal-usage upgrade/rollback tests run the released baseline
-      # and fail (not skip) in CI when it is missing.
-      - name: Fetch personal-usage baseline
-        run: |
-          baseline="$(sed -n 's/^export const personalUsageBaseline = "\([0-9a-f]\{40\}\)";$/\1/p' test/helpers/personal-usage-upgrade.mjs)"
-          test -n "$baseline"
-          git fetch --no-tags --depth=1 origin "$baseline"
-          git cat-file -e "$baseline^{commit}"
-      - name: Fetch pinned inventory upgrade baseline
-        run: |
-          git -c maintenance.auto=false -c gc.auto=0 fetch --no-tags --depth=1 origin df8c3800fbb413fbe7db6833387a1e885d1379cb
-          git cat-file -e 'df8c3800fbb413fbe7db6833387a1e885d1379cb^{commit}'
       - name: Worker typecheck
         run: pnpm exec tsc -p worker/tsconfig.json --noEmit
       - name: Worker tests with bounded failure identities

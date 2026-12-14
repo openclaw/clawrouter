@@ -22,6 +22,7 @@ still pending is detected automatically on the next run, even at the same SHA.
 | Native payload | Build/freeze exact candidate and compatible current-control/old-payload recovery; isolate qualification; close admission, drain, replace, attest eight slots, reopen, smoke |
 | Native control/state/callback code, same payload | Same isolated upgrade/recovery qualification and ordered replacement; no payload-mode selection |
 | Legacy control lacking artifact adoption protocol | Automatically qualify/adopt current control with old payload first; then qualify/replace payload in the same action |
+| One attested blocked slot, no outstanding grant on that slot | Drain healthy owners, adopt compatible control with exact old payload, recover capacity through one distinct native identity; require eight attested slots before normal candidate cutover |
 | Versioned tenant/start limits | Validate supported bounds, qualify and replace in order; preserve all owners and credentials |
 | Unsupported lifecycle/configuration/destructive transition | Fail compatibility CI; feature PR must implement an automatic compatible transition, never an operator procedure |
 
@@ -29,6 +30,31 @@ No data-plane algorithm or foreground backend call is added by this coordinator.
 Existing product/performance evidence remains applicable to unchanged product and
 runtime bytes. A controller change does not by itself require another broad
 performance campaign.
+
+Blocked-slot recovery preserves the old native journal and its replay history.
+Observed absence does not acknowledge an uncertain destruction or permit another
+start on that native identity. The logical slot instead persists delegation to a
+distinct Durable Object/container identity, advances its generation and retains
+a bounded replay tombstone in the pool. Late old callbacks remain fenced; pending
+grants prevent this replacement. An actual late destruction acknowledgment plus
+observed absence can still allow ordinary same-identity recovery.
+
+A deployed control that already has this recovery can fence the blocked
+incarnation itself while the coordinator's repair drain is still closing, and may
+start the replacement before admission closes. The coordinator treats exactly one
+tombstone for the blocked generation, with the pool otherwise ordinarily drained,
+as that same repaired custody and continues with control adoption. It does not
+wait for a blocked phase that the deployed control has already resolved, and it
+still refuses a missing, duplicate or different-generation tombstone.
+
+There is at most one exceptional identity replacement per logical slot. Further
+unresolved destruction preserves custody and stops recovery. Existing namespaces,
+credentials and accounting owners remain unchanged. A recovered slot adds one
+Durable Object forwarding hop to its native requests and callbacks; its retained
+tombstone also adds bounded validation/storage work to pool operations. Ordinary
+small requests do not enter this native path. Retained old identities may retain
+storage cost, but recovery never starts a second container on an uncertain old
+identity. This is bounded recovery, not unlimited container churn.
 
 ## What the isolated check proves
 
@@ -38,11 +64,34 @@ production. It generates short-lived isolated credentials in memory, uses the
 bounded synthetic-only provider fixture, and removes the credentials, saved Codex
 home and resources afterward. No real provider key enters qualification.
 
+A newly created namespace can be listed before the values API accepts writes to
+it. The ownership claim is an idempotent write of fixed bytes into that run's own
+namespace. Only a definite HTTP 404 refusal, which proves nothing was stored,
+permits issuing the same claim again, at most every five seconds for five minutes.
+A lost or otherwise uncertain claim result is still observed and never reissued,
+and no other setup write is repeated.
+
 Blue is built from the **deployed control source**, with its exact reproduced
 native payload. Green uses candidate control/payload. Recovery uses candidate
 compatible control with the exact old native payload. The source, determining
 controller digest, artifact manifests, runtime pair and production starting version
-bind the automatic evidence. There is no source-controlled qualification registry.
+bind the automatic evidence. Synthetic fixture setup uses the current
+qualification source on both sides; its production imports still resolve to each
+side's own source. The baseline's other journal routes stay archived. This keeps
+setup diagnostics current without replacing the old credential or accounting
+implementation. There is no source-controlled
+qualification registry.
+
+The archived blue also has a baseline-only blocked-state fixture. After the saved
+conversation seed completes, it retires one unowned native slot through the old
+handlers, observes destruction acknowledgment and absence, and then explicitly
+injects the old blocked journal format. It preserves the old replay history and
+requires the regular coordinator to adopt compatible old-payload control and
+restore all eight slots before candidate cutover. This is persisted old-state
+upgrade evidence; it does not claim a real Cloudflare lost acknowledgment. Local
+old-source proof separately exercises a native effect with its acknowledgment
+lost. The fixture is absent from production and the candidate. Its retirement
+is single-shot; lost setup acknowledgments are observed rather than replayed.
 
 Each isolated check plans nine synthetic requests, at most eight provider
 attempts, 40 native starts and 64 fixture requests. Those are ceilings, not retries.
@@ -59,7 +108,36 @@ Unexpected results cannot authorize production. Partial case evidence survives.
 Each qualification subprocess is bounded to 40 minutes; the workflow's existing
 phase deadlines and independent recovery bound production work. No soak test.
 
-Deployment, continuity, payload, accounting, recovery and cleanup have separate
+Setup failures retain a public-safe diagnostic with fixed stage/category names,
+elapsed time, HTTP status and allowlisted transport/filesystem error codes. Unknown
+errors are `unclassified`. Fixture failures additionally identify the failed
+setup operation (claim, policy, credential, connection, primary/alternate grant,
+ready state or alarm) and a fixed category, including `worker_not_found`.
+These fields describe where setup stopped, not proof of propagation delay or
+permission to replay a partial mutation. Both recording and public-artifact collection exclude
+raw errors, URLs, headers, paths, credentials and request/response content. These
+diagnostics do not retry fixture initialization or uncertain deployment writes.
+
+Immediately after selecting isolated blue, an unstamped HTTP 404 from its admin
+readiness GET may remain pending for at most 60 seconds within the existing phase
+deadline. Each read checks deployment ownership; only a successful selected-version
+response with the expected runtime and fully warm pool permits client seeding.
+Malformed/foreign version headers and other HTTP failures retain their existing
+terminal rules. Production observation does not enable this startup allowance.
+Control HTTP failures retain fixed version/header classifications, a validated
+Cloudflare Ray ID when present, and allowlisted server/content-type categories;
+raw headers and response bodies are excluded. This does not establish who produced
+an unstamped response or automatically replay any mutation.
+
+When the initial production pool readiness guard fails, the action retains a
+sanitized summary of the snapshot it already read in the train-state artifact
+and Actions log. It includes admission, pool/slot phases, owner counts, identity
+comparison flags and fixed slot-journal reason codes. Unknown or omitted reasons
+are `unreported`; older deployed pool code cannot supply the new field until it
+is safely adopted. This adds no health request, retry, readiness allowance or
+recovery authority, and does not repair a stopped or blocked slot.
+
+Blocked-state upgrade, deployment, continuity, payload, accounting, recovery and cleanup have separate
 outcomes. Cleanup is required before qualification authorizes production. An
 additional fresh-runner cleanup job covers cancellation/runner loss. It consumes
 the same attempt's automatically uploaded last mutation intents so stale KV reads

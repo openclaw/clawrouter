@@ -206,8 +206,8 @@ other resources before execution; these queue checks do not replace the complete
 ownership audit. Queue metrics and control-plane reads are observations, not an
 atomic drain or a guarantee against concurrent writers. Refresh resource absence
 and preservation checks after execution. The completed 2026-10-23 campaign is
-recorded in the [final cleanup handoff](codex-search-cleanup-20261023.md); do not
-replay its completed operations to validate this helper.
+recorded in the [final cleanup record](https://github.com/openclaw/clawrouter/blob/f72d83f6cf026abdc86ed4b8e9a74f31b6ea37e6/docs/codex-search-cleanup-20261023.md);
+do not replay its completed operations to validate this helper.
 
 The KV namespace and its policies/credentials, R2 bucket and archived content,
 Cloudflare Access service-token resources, GitHub Environment secrets/variables,

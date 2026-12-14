@@ -24,6 +24,55 @@ async function mockUsage(page: Page, override?: (route: Route, url: URL) => Prom
   return queries;
 }
 const summary = (page: Page) => page.getByRole('region', { name: 'Your personal usage', exact: true });
+
+test('refresh keeps call details with the matching activity, not its old row or a matching ID', async ({ page }) => {
+  const [first, other, newest] = fixtureEvents().events;
+  // IDs are shard-local; even the timestamp can tie across shards.
+  const inspected = { ...first, id: 'shared-id', inputTokens: null, outputTokens: 0 };
+  const sibling = { ...other, id: inspected.id, occurredAt: inspected.occurredAt };
+  let calls = [inspected, sibling];
+  await mockUsage(page, async (route, url) => {
+    if (!url.pathname.endsWith('/events')) return false;
+    await route.fulfill({ json: { ...fixtureEvents(), events: calls, nextCursor: null } });
+    return true;
+  });
+  await page.goto('/dashboard/my-usage');
+  await page.getByRole('tab', { name: 'Activity' }).press('Enter');
+  const table = page.getByRole('region', { name: 'Recent calls table' });
+  const rows = table.locator('tbody tr'), open = table.locator('details[open]');
+  const refresh = page.getByRole('button', { name: 'Refresh report' });
+  await rows.first().locator('summary').press('Enter');
+  await expect(open).toHaveCount(1);
+
+  calls = [{ ...newest, occurredAt: inspected.occurredAt + 1 }, inspected, sibling];
+  await refresh.press('Enter');
+  await expect(rows).toHaveCount(3);
+  const details = rows.nth(1).locator('details[open]');
+  await expect(open).toHaveCount(1);
+  for (const [label, value] of [['Event ID', 'shared-id'], ['Input tokens', 'Not reported'], ['Output tokens', '0']]) {
+    await expect(details.getByText(label, {exact: true}).locator('+ dd')).toHaveText(value);
+  }
+  await details.locator('summary').press('Space');
+  await expect(open).toHaveCount(0);
+  await rows.nth(1).locator('summary').press('Enter');
+
+  // Indistinguishable metadata must not open both rows. Each remains operable.
+  calls = [inspected, { ...inspected }];
+  await refresh.press('Enter');
+  await expect(rows).toHaveCount(2);
+  await expect(open).toHaveCount(0);
+  await rows.last().locator('summary').press('Space');
+  await expect(open).toHaveCount(1);
+
+  calls = [];
+  await refresh.press('Enter');
+  await expect(page.getByText('No recent model calls for these filters.')).toBeVisible();
+  calls = [inspected];
+  await refresh.press('Enter');
+  await expect(rows).toHaveCount(1);
+  await expect(open).toHaveCount(0);
+});
+
 async function activity(page: Page) { await page.getByRole('tab', { name: /^Activity/ }).click(); }
 async function details(page: Page) { await page.getByRole('tab', { name: 'Details', exact: true }).click(); }
 async function advanced(page: Page) {
@@ -95,7 +144,7 @@ test('personal report is accessible, price-safe and responsive with independent 
   await expect(page.getByRole('button', { name: 'Export activity page 2 CSV', exact: true })).toBeEnabled();
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Export current rank page CSV' }).click();
-  expect((await download).suggestedFilename()).toBe('usage-current-rank-page.csv');
+  expect((await download).suggestedFilename()).toBe('usage-current-rank-page-model-by-calls.csv');
 });
 
 test('filters, grouping and 30d range use exact bounded query parameters', async ({ page }) => {
@@ -139,7 +188,7 @@ test('loading, report error, retry and empty coverage never imply zero price', a
   expect(queries.filter(url => url.pathname.endsWith('/events'))).toHaveLength(0);
   release();
   await expect(page.getByRole('alert')).toContainText('Report temporarily unavailable');
-  await page.getByRole('button', { name: 'Retry report', exact: true }).click();
+  await page.evaluate(() => { window.dispatchEvent(new Event('online')); });
   await expect(page.getByText('No calls in discovered locations for this range for your current access.')).toBeVisible();
   await expect(summary(page)).toContainText('Not all historical locations have been assessed.');
   await expect(summary(page)).not.toContainText('$0.00');
@@ -195,6 +244,34 @@ test('member home uses only personal report; a slow legacy pool ledger does not 
   release();
 });
 
+test('Home keeps the inspected usage period open while its rolling summary refreshes', async ({ page }) => {
+  await page.clock.install({ time: new Date(fixtureNow) });
+  let release!: () => void, reads = 0;
+  const refresh = new Promise<void>(resolve => release = resolve);
+  const queries = await mockUsage(page, async (route, url) => {
+    if (!url.pathname.endsWith('/report')) return false;
+    if (++reads === 2) await refresh;
+    await route.fulfill({ json: fixtureReport(url.searchParams, reads === 1 ? fixtureNow : fixtureNow + 30_000) });
+    return true;
+  });
+  await page.goto('/dashboard/home');
+  const scope = summary(page).getByText('Report scope and capture dates', { exact: true });
+  await scope.press('Enter');
+  const period = summary(page).getByText(/^Reported interval:/);
+  await expect(period).toBeVisible();
+  await page.clock.fastForward(30_000);
+  await expect.poll(() => reads).toBe(2);
+  try {
+    await expect(period).toBeVisible();
+    await expect(period).toContainText(new Date(fixtureNow).toISOString());
+    await expect(scope).toBeFocused();
+  } finally { release(); }
+  await expect(period).toContainText(new Date(fixtureNow + 30_000).toISOString());
+  await expect(period).toBeVisible();
+  await expect(scope).toBeFocused();
+  expect(queries.filter(url => url.pathname.endsWith('/report')).map(url => url.searchParams.get('intent'))).toEqual(['summary', 'summary']);
+});
+
 test('event errors retry independently without removing the report or its export', async ({ page }) => {
   let reads = 0;
   const queries = await mockUsage(page, async (route, url) => {
@@ -210,7 +287,7 @@ test('event errors retry independently without removing the report or its export
   await details(page);
   await expect(page.getByRole('button', { name: 'Export current rank page CSV' })).toBeEnabled();
   await activity(page);
-  await page.getByRole('button', { name: 'Retry recent calls' }).click();
+  await page.evaluate(() => { window.dispatchEvent(new Event('online')); });
   await expect(page.getByText('No recent model calls for these filters.')).toBeVisible();
   expect(queries.filter(url => url.pathname.endsWith('/report'))).toHaveLength(1);
 });
@@ -249,14 +326,13 @@ test('identity replacement clears report cache and late former-owner events', as
   expect(queries.filter(url => url.pathname.endsWith('/report'))).toHaveLength(2);
 });
 
-test('null credential groups and event details say Dashboard session, never a policy fallback', async ({ page }) => {
+test('null credential groups and activity rows say Dashboard session, never a policy fallback', async ({ page }) => {
   await mockUsage(page);
   await page.goto('/dashboard/my-usage');
   await activity(page);
   await expect(page.locator('.personalActivityTable tbody > tr')).toHaveCount(3);
   const sessionEvent = page.locator('.personalActivityTable tbody > tr').nth(1);
-  await sessionEvent.getByText('Call details', { exact: true }).click();
-  await expect(sessionEvent.locator('.personalEventDetails > div').filter({ has: page.getByText('Key ID', { exact: true }) })).toContainText('Dashboard session');
+  await expect(sessionEvent.getByRole('rowheader').getByText('Dashboard session', { exact: true })).toBeVisible();
   await page.getByRole('combobox', { name: 'Group by', exact: true }).selectOption('key');
   await details(page);
   const groups = page.getByRole('region', { name: 'Retained usage ranking', exact: true });
@@ -279,12 +355,10 @@ test('available key names retain their actual ID and filters; missing key metada
   await page.goto('/dashboard/my-usage');
   await activity(page);
   await expect(page.locator('.personalActivityTable tbody > tr')).toHaveCount(3);
-  const detail = page.locator('.personalActivityTable tbody > tr').first();
-  await detail.getByText('Call details', { exact: true }).click();
-  await expect(detail.locator('.personalEventDetails > div').filter({ has: page.getByText('Key ID', { exact: true }) })).toContainText('studio-key');
-  const missing = page.locator('.personalActivityTable tbody > tr').last();
-  await missing.getByText('Call details', { exact: true }).click();
-  await expect(missing.locator('.personalEventDetails > div').filter({ has: page.getByText('Key ID', { exact: true }) })).toHaveText('Key IDremoved-key');
+  const rows = page.locator('.personalActivityTable tbody > tr');
+  await expect(rows.first().getByText('Key: studio-key', { exact: true })).toBeVisible();
+  await expect(rows.first()).not.toContainText('Studio laptop');
+  await expect(rows.last().getByText('Key: removed-key', { exact: true })).toBeVisible();
   await page.getByRole('combobox', { name: 'Group by', exact: true }).selectOption('key');
   await details(page);
   await page.getByRole('button', { name: /member@example.com · studio-key/ }).click();

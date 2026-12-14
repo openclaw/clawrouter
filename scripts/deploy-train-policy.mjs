@@ -85,11 +85,13 @@ export function deploymentState(deployment) {
     const c = state.cutover;
     if (!state.native || c.schema !== 1 || !/^[a-f0-9]{64}$/.test(c.blueRuntimeSha ?? '') ||
         (c.kind === 'control' ? c.blueRuntimeSha !== state.native.runtimeSha : c.kind !== undefined || c.blueRuntimeSha === state.native.runtimeSha) || state.unsafe ||
-        !['draining', 'warming', 'recover-draining-blue', 'recover-draining-green', 'recover-draining-recovery', 'recover-warming'].includes(c.phase) ||
-        !/^[a-f0-9]{40}$/.test(c.nativeSource ?? '') || Object.keys(c).sort().join() !== (c.kind === 'control' ? 'blueRuntimeSha,kind,nativeSource,phase,recovery,schema' : 'blueRuntimeSha,nativeSource,phase,recovery,schema')) throw new Error('Invalid remote native cutover receipt');
+        !['draining', 'warming', 'repair-draining', 'repair-warming', 'recover-draining-blue', 'recover-draining-green', 'recover-draining-recovery', 'recover-warming'].includes(c.phase) ||
+        !/^[a-f0-9]{40}$/.test(c.nativeSource ?? '') || Object.keys(c).sort().join() !== ['blueRuntimeSha',...(c.kind==='control'?['kind']:[]),'nativeSource','phase','recovery',...(c.repair?['repair']:[]),'schema'].join()) throw new Error('Invalid remote native cutover receipt');
+    const r=c.repair;
+    if(r!==undefined&&(!r||Object.keys(r).sort().join()!=='generation,slot'||!Number.isSafeInteger(r.slot)||r.slot<0||r.slot>=8||!Number.isSafeInteger(r.generation)||r.generation<1||r.generation>=Number.MAX_SAFE_INTEGER)||c.phase.startsWith('repair-')&&!r)throw new Error('Invalid remote blocked-slot recovery receipt');
     versionId(c.recovery);
     if ([state.blue,state.green].includes(c.recovery)) throw new Error('Recovery must retain the compatible control protocol');
-    const target = ['warming', 'recover-draining-green'].includes(c.phase) ? state.green : ['recover-warming','recover-draining-recovery'].includes(c.phase) ? c.recovery : state.blue;
+    const target = ['warming', 'recover-draining-green'].includes(c.phase) ? state.green : ['repair-warming','recover-warming','recover-draining-recovery'].includes(c.phase) || c.phase==='draining'&&c.repair ? c.recovery : state.blue;
     if (deployment.versions?.length !== 1 || deployment.versions[0].percentage !== 100 || deployment.versions[0].version_id !== target ||
         state.status === 'done' && c.phase !== 'warming' || state.status === 'rolled-back' && c.phase !== 'recover-warming' || state.status === 'rehearsed')
       throw new Error('Native cutover journal requires one exact full-traffic version');

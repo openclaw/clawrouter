@@ -5,7 +5,8 @@ import type { AuthorizedIdentity, BudgetChargeRequest, BudgetReserveRequest, Bud
 import { budgetLedgerAddress, dailyBudgetLedgerAddress, weeklyBudgetLedgerAddress, budgetPrincipal, providerBudgetLedgerAddress } from "./budget-scope.ts";
 import { logCorrelationError } from "./correlation.ts";
 import { chargeLedgerNamespace, ingestUsageNamespace, settleLedgerNamespace, musicCoverLedgerControl } from "./ledgers.ts";
-import { HttpError, randomId } from "./utils.ts";
+import { randomId } from "./utils.ts";
+import { HttpError } from "./http-error.ts";
 import { accountingAdmissionFailure, accountingIdentity, admitAccountingJson, accountingNumberCapacity, copyAccountingJson } from "./json-body.ts";
 import type { PricingGap } from "./pricing.ts";
 
@@ -184,10 +185,6 @@ export async function reserveLedgerIntent(env: Env, intent: BudgetReservationInt
   if (!result.allowed) throw new HttpError(402, intent.kind === "weekly" ? "weekly_budget_exhausted" : intent.kind === "daily" ? "daily_budget_exhausted" : intent.kind === "policy" ? "budget_exhausted" : "provider_budget_exhausted",
     withLimitHint(intent.kind === "weekly" ? weeklyBudgetMessage(intent.request.limitMicros) : intent.kind === "daily" ? dailyBudgetMessage(intent.request.limitMicros) : intent.kind === "policy" ? "proxy key budget is exhausted" : `provider ${intent.request.policyId.slice("provider/".length)} monthly budget is exhausted`, intent));
   return { reservationId: intent.request.reservationId, objectName: intent.objectName, ...(result.dispatched === true ? { dispatched: true } : {}) };
-}
-
-export function finalizeAccounting(env: Env, reservation: BudgetReservation, actualCostMicros: number, event: UsageEvent, search?: MiniMaxSearchOperation): Promise<boolean> {
-  return finalizeOwnedAccounting(accountingSinks(env), reservation, actualCostMicros, event, search);
 }
 
 export async function finalizeOwnedAccounting(sinks: AccountingSinks, reservation: BudgetReservation, actualCostMicros: number, event: UsageEvent, search?: MiniMaxSearchOperation): Promise<boolean> {

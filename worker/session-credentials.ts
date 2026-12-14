@@ -2,8 +2,10 @@ import { verifiedAccessSession } from "./access";
 import { listCredentials, listPolicies } from "./authority";
 import { credentialMutationResponse, credentialResponsesFrom } from "./credentials";
 import { sameOrigin } from "./request-origin";
-import type { AccessSession, Env } from "./types";
-import { errorResponse, HttpError, normalizeEmail, privateJson } from "./utils";
+import { usageStub } from "./usage-ledger-client";
+import type { AccessPolicyEntry, AccessSession, Env } from "./types";
+import { errorResponse, normalizeEmail, privateJson } from "./utils";
+import { HttpError } from "./http-error";
 
 export async function sessionCredentialsApi(request: Request, env: Env, path: string): Promise<Response> {
   const session = await verifiedAccessSession(request, env);
@@ -19,6 +21,10 @@ export async function sessionCredentialsRequest(request: Request, env: Env, path
       const [entries, policies] = await Promise.all([listCredentials(env), listPolicies(env)]);
       const own = entries.filter((entry) => normalizeEmail(entry.credential.principalId ?? "") === normalizeEmail(session.email));
       const credentials = credentialResponsesFrom(policies, own).map(({ credentialId, name, policyId, enabled, active, expiresAt, expired, serviceTiers }) => ({ credentialId, name, policyId, enabled, active, expiresAt, expired, serviceTiers }));
+      if (new URL(request.url).searchParams.get("activity") === "1") {
+        const activity = await credentialActivity(env, policies, credentials, session.email);
+        return privateJson({ credentials: credentials.map(key => ({ ...key, activity: activity.get(key.credentialId) })) });
+      }
       return privateJson({ credentials });
     }
     if (path !== collection && !path.startsWith(`${collection}/`)) throw new HttpError(404, "route_not_found", "session credential route not found");
@@ -27,4 +33,52 @@ export async function sessionCredentialsRequest(request: Request, env: Env, path
     if (error instanceof HttpError) return errorResponse(error.code, error.message, error.status);
     return errorResponse("session_credential_error", "session credential request failed", 500);
   }
+}
+
+const activityDeadlineMs = 750;
+
+interface Activity { calls: number; tokens: number; lastActiveAt: number | null; from: number }
+
+async function credentialActivity(env: Env, policies: AccessPolicyEntry[], keys: { credentialId: string; policyId: string; active: boolean }[], principal: string) {
+  const groups = new Map<string, string[]>(), result = new Map<string, Activity>();
+  for (const key of keys) {
+    if (!key.active) continue;
+    const ids = groups.get(key.policyId) ?? [];
+    ids.push(key.credentialId);
+    groups.set(key.policyId, ids);
+  }
+  const now = Date.now();
+  const tenants = new Map(policies.map(({ policyId, policy }) => [policyId, policy.tenantId ?? "default"]));
+  await Promise.all([...groups].map(async ([policyId, credentialIds]) => {
+    const tenantId = tenants.get(policyId);
+    if (tenantId === undefined) return;
+    const controller = new AbortController();
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    try {
+      // Some bindings ignore abort; race the body read too, before publishing any result.
+      const deadline = new Promise<undefined>(resolve => {
+        timer = setTimeout(() => {
+          resolve(undefined);
+          controller.abort();
+        }, activityDeadlineMs);
+      });
+      const read = usageStub(env, tenantId, policyId).fetch("https://clawrouter.internal/credential-activity", {
+        method: "POST", body: JSON.stringify({ policyId, principal, credentialIds, now }), signal: controller.signal,
+      }).then(response => response.ok
+        ? response.json<{ from: number; activity: Array<Omit<Activity, "from"> & { credentialId: string }> }>()
+        : undefined);
+      const data = await Promise.race([read, deadline]);
+      if (!data) return;
+      const { from, activity } = data;
+      for (const { credentialId, calls, tokens, lastActiveAt } of activity) {
+        if (credentialIds.includes(credentialId) && Number.isSafeInteger(from) && Number.isSafeInteger(calls) && Number.isSafeInteger(tokens)
+          && (lastActiveAt === null || Number.isSafeInteger(lastActiveAt))) result.set(credentialId, { calls, tokens, lastActiveAt, from });
+      }
+    } catch {
+      // An unavailable or older shard must not hide keys or imply zero usage.
+    } finally {
+      clearTimeout(timer);
+    }
+  }));
+  return result;
 }

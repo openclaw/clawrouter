@@ -1,9 +1,9 @@
-import { inputRetirement } from "./input-retirement.ts";
+import { nativeSpeechReader } from "./native-speech-reader.ts";
 import { jsonBodyBytes } from "./json-body.ts";
 import { nativeResponseLease, type NativeResponse } from "./native-response.ts";
 import { prepareOpenRouterSpeech, readOpenRouterSpeech } from "./openrouter-speech.ts";
 import type { ProxySelection } from "./proxy-selection.ts";
-import { HttpError } from "./utils.ts";
+import { HttpError } from "./http-error.ts";
 
 const models = new Set(["hexgrad/kokoro-82m", "elevenlabs/eleven-turbo-v2", "mistralai/voxtral-mini-tts-2603"]);
 const outputLimit = 16 * 1024 * 1024, readLimit = 8192;
@@ -33,67 +33,21 @@ export function prepareNativeOpenRouterSpeech(selection: ProxySelection): Native
     // The configured base already contains /api; the selected endpoint is /v1/audio/speech.
     origin: "https://openrouter.ai", path: prepared.path,
     acquire: () => nativeResponseLease(32 * 1024 * 1024),
-    async read(response, signal) {
-      const encoding = response.headers.get("content-encoding");
-      if (response.status !== 200 || response.redirected || !response.body || response.headers.has("content-range")
-        || response.headers.get("content-type")?.trim().toLowerCase() !== "audio/mpeg"
-        || encoding !== null && encoding.trim().toLowerCase() !== "identity") {
-        if (response.body) await inputRetirement(response.body.getReader()).retire("cancel");
-        invalid();
-      }
-      const headers = new Headers(response.headers);
-      // Identity must not trigger the codec's encoded-body length exemption.
-      headers.delete("content-encoding");
-      // workerd's pipe completion can precede source cancellation cleanup.
-      // Retain the original reader independently; this forwarding body adds no
-      // copies or read-ahead, and cannot publish after retirement begins.
-      const inputReader = response.body.getReader(), input = inputRetirement(inputReader);
-      let inputDone = false, inputStopped = false;
-      const inputBody = new ReadableStream<Uint8Array>({
-        async pull(controller) {
-          try {
-            const next = await input.read(() => inputReader.read());
-            if (inputStopped) return;
-            if (next.done) { inputDone = true; controller.close(); }
-            else controller.enqueue(next.value);
-          } catch (error) { if (!inputStopped) controller.error(error); }
-        },
-        cancel(reason) { inputStopped = true; return input.retire("cancel", reason); },
-      }, { highWaterMark: 0 });
-      let reads = 0, bytes = 0;
-      const transform = new TransformStream<Uint8Array, Uint8Array>({
-        transform(chunk, controller) {
-          if (++reads > readLimit || !(chunk instanceof Uint8Array) || (bytes += chunk.byteLength) > outputLimit) invalid();
-          controller.enqueue(chunk);
-        },
-        // Count the EOF read as well as every data/empty read.
-        flush() { if (++reads > readLimit) invalid(); },
-      });
-      const pipe = inputBody.pipeTo(transform.writable);
-      void pipe.catch(() => undefined);
-      const bounded = transform.readable;
-      try {
-        const observed = await readOpenRouterSpeech(new Response(bounded, { status: 200, headers }), prepared, signal);
-        await pipe;
-        signal.throwIfAborted();
-        const outputHeaders = new Headers({
-          "content-type": "audio/mpeg", "content-length": String(observed.audio.byteLength),
-          "cache-control": "no-store", "x-content-type-options": "nosniff",
-        });
-        if (observed.generationId !== null) outputHeaders.set("x-generation-id", observed.generationId);
-        const audio = new ReadableStream<Uint8Array>({ start(controller) {
-          controller.enqueue(observed.audio); controller.close();
-        } });
-        return { response: new Response(audio, { status: 200, headers: outputHeaders }),
-          usage: { tokens: null, outcome: "success" as const } };
-      } catch { invalid(); }
-      finally {
-        inputStopped = true;
-        const retired = input.retire(inputDone ? "eof" : "cancel", signal.reason);
-        await Promise.all([retired, pipe.catch(() => undefined)]);
-      }
-    },
+    read: nativeSpeechReader("audio/mpeg", invalid, createTransform,
+      (response, signal) => readOpenRouterSpeech(response, prepared, signal)),
   };
+}
+
+function createTransform() {
+  let reads = 0, bytes = 0;
+  return new TransformStream<Uint8Array, Uint8Array>({
+    transform(chunk, controller) {
+      if (++reads > readLimit || !(chunk instanceof Uint8Array) || (bytes += chunk.byteLength) > outputLimit) invalid();
+      controller.enqueue(chunk);
+    },
+    // Count the EOF read as well as every data/empty read.
+    flush() { if (++reads > readLimit) invalid(); },
+  });
 }
 
 function invalid(): never { throw new Error("invalid_native_openrouter_speech_response"); }

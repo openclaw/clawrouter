@@ -49,9 +49,12 @@ The current implementation already has strong foundations:
 
 - `providers/*.provider.yaml` declares endpoints, models, auth, billing, quota,
   and exceptional grant transports.
-- `scripts/compile-providers.mjs` validates and compiles the declarations.
-- `worker/provider-auth.ts` checks operation/grant compatibility, including
-  HTTP versus WebSocket and lifecycle requirements.
+- `scripts/provider-compiler.mjs` validates and compiles parsed declarations.
+  `scripts/compile-providers.mjs` owns CLI file input/output and preserves its
+  original `compileProviderSnapshot` export for existing importers.
+- `worker/grant-compatibility.ts` owns operation/grant compatibility, including
+  HTTP versus WebSocket and lifecycle requirements. `worker/provider-auth.ts`
+  consumes that verdict before preparing credentials and transport configuration.
 - `worker/discovery.ts` builds credential-scoped offers. A public model list is
   not treated as proof that a caller can execute a request.
 - Credential ownership, admission projections, reservations, and settlement
@@ -139,7 +142,10 @@ adapters and lifecycle validation retain their existing owners.
 transport selection and product/operation compatibility checks.
 `shared/provider-bindings.ts` preserves existing imports through re-exports.
 The package can inspect endpoint allowlists and lifecycle dependencies without
-I/O. It does not own credential admission or provider-specific qualification;
+I/O. The same evaluator returns typed static incompatibility codes through
+`bindingCompatibilityIssue` and `productBindingCompatibilityIssue`; existing
+boolean helpers use those results. These codes explain declaration restrictions,
+not account health. It does not own credential admission or provider-specific qualification;
 `worker/provider-auth.ts` and `worker/provider-offers.ts` retain those decisions.
 
 ### Model contract ownership

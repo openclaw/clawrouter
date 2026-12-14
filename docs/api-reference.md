@@ -148,6 +148,18 @@ Unified routes require matching OpenAI request and response formats. A provider'
 Chat or embeddings capability alone is insufficient: use its native route when
 the protocol differs, such as Cohere's `/v2/embed` with `texts` input.
 
+The native OpenAI Responses route (`/v1/native/openai/v1/responses`) and unified
+`/v1/responses` with an `openai/` model ID forward a client's Daybreak Blue
+selection to OpenAI. OpenAI checks entitlement on the selected API key's project
+and returns `403 access_program_not_enabled` if the project lacks access. Scope
+the OpenAI API-key grant from a Daybreak-enabled project to the policies that
+need Blue. Unified Responses validates `access_programs` as an object with
+exactly one `cyber` key and a token matching `^[a-z][a-z0-9_]{0,63}$`. It omits
+the field when the caller supplies `null`. Unified Responses and Chat requests
+routed to other providers and Fusion Chat requests also omit `{"cyber":"standard"}`.
+They reject other non-null values with `400 model_parameter_unsupported` before
+dispatch.
+
 Native routes preserve the selected provider's upstream model namespace. For example, `openai/gpt-6-astra` in an OpenRouter request remains an OpenRouter model identifier. Known models must support the selected endpoint. Caller-supplied unknown models require that endpoint's explicit `modelPassthrough` declaration; this preserves opaque model selection on the bundled model-provider routes without claiming model availability or copying another model's capabilities. Such models remain absent from discovery and unpriced unless the endpoint declares an applicable pricing reference. The local Chat endpoint explicitly retains its zero API charge. Either a policy or provider budget requires declared pricing or an explicit fixed request tariff before dispatch.
 
 Opaque native IDs are preserved even when they begin with the provider's routing
@@ -569,6 +581,7 @@ See the upstream [Responses WebSocket contract](https://developers.openai.com/ap
 | Method | Path | Purpose |
 | --- | --- | --- |
 | `GET` | `/v1/session` | Verified Access identity, entitlements, and readiness |
+| `GET` | `/v1/session?view=access` | Same verified browser identity and configured new-policy retention default, without effective retention, catalog, grant readiness or budget discovery |
 | `GET` | `/v1/session/avatar` | Proxied user avatar |
 | `GET` | `/v1/session/usage` | Session quota and legacy shared-policy usage summary; `?budgets_only=true` skips usage ledger reads |
 | `GET` | `/v1/session/usage/report` | Bounded personal-only tokens, price coverage, daily trend and model/provider/key groups |
@@ -717,10 +730,13 @@ the existing grant usage ledger, with token references or opaque shared IDs repl
 it contains no individual request events. These are policy-wide totals, including
 other credentials on the same policy, and retain historical attribution.
 
-Eligibility shares the Subscriptions page and dispatch quota rules: scoped
-windows match upstream model family names, reserve applies to subscriptions,
-active cooldown blocks selection, and stale observations block only under
-`staleState: "deny"`. Status is `eligible`, `exhausted`, `cooldown`, `stale`, or
+Eligibility shares the dispatch quota rules: scoped windows match upstream
+model family names, reserve applies to subscriptions, active cooldown blocks
+selection, and stale observations block only under `staleState: "deny"`.
+The reserve is a soft floor. When none of the policy's grants is eligible above
+it for a model and the policy has no environment fallback, grants that only the
+reserve excludes are `eligible`, because dispatch drains them. The Subscriptions
+page still marks them by their reserve. Status is `eligible`, `exhausted`, `cooldown`, `stale`, or
 `reauth_required`. Models belonging to another provider use `exhausted` (no
 usable capacity); disabled grants are never eligible, and missing or invalid
 credentials use `reauth_required`. Eligibility reports quota/credential availability, not priority
@@ -730,7 +746,9 @@ are advisory snapshots, not an atomic upstream quota guarantee.
 `provider_mismatch`, `policy_disabled`, `grant_disabled`, `reauth_required`,
 `credential_unavailable`, `cooldown`, `shared_quota_exhausted`,
 `model_quota_exhausted`, `shared_quota_reserve`, `model_quota_reserve`,
-`stale_quota`, and `quota_unknown`; eligible entries have a null reason.
+`stale_quota`, and `quota_unknown`. Eligible entries have a null reason, except
+reserve-band grants being drained, which keep `shared_quota_reserve` or
+`model_quota_reserve`.
 An eligible unknown/stale observation under `staleState: "allow"` is not
 confirmed headroom. A model-only exhausted window does not exhaust other models.
 
@@ -741,7 +759,7 @@ strategy, stickiness, failover, priority and stale-state settings:
 
 | Field | Default | Contract |
 | --- | --- | --- |
-| `includedQuotaReservePercent` | `0` | Integer 0–50. A subscription is ineligible when any applicable, unexpired window has this percentage or less remaining. |
+| `includedQuotaReservePercent` | `0` | Integer 0–50, a soft floor. A subscription is skipped when any applicable, unexpired window has this percentage or less remaining, while another grant is above the reserve. When none is and there is no environment fallback, the grants with quota left in every applicable window serve, spread within the policy hysteresis. |
 | `environmentFallback` | `false` | If no scoped grant is eligible, allow the provider's configured environment credential with normal transport, pricing and budget enforcement. Missing environment credentials retain the pool-unavailable error. |
 
 Scoped quota windows in `GET /v1/admin/upstream-grants` optionally carry
@@ -846,9 +864,10 @@ Policies add nullable `dailyBudgetMicros` and `weeklyBudgetMicros` (nonnegative 
 `limitHint` (trimmed plain text, at most 300 characters, no controls). Tier lists
 are deduplicated, bounded to eight IDs, with at most 32 known catalog-model
 overrides. Overrides replace global tiers; credential tiers intersect them.
-Personal tier lists may only narrow the policy. The provisioning script can
-patch the team server and `openclaw_stable` policies to allow Ultrafast only on
-`openai/gpt-6.1-sol`. Without configuration, Default, Flex and
+Personal tier lists may only narrow the policy. `team_server` cannot request
+Fast/priority or Ultrafast for any model. The provisioning script can patch
+`openclaw_stable` to allow Ultrafast only on `openai/gpt-6.1-sol`. For ordinary
+policies without configuration, Default, Flex and
 Fast are allowed; Ultrafast/unknown tiers are denied, even without budgets.
 
 Existing monthly status fields remain unchanged. `/v1/usage`, session policy
@@ -921,7 +940,7 @@ but remains available after group, binding, or policy access is removed. Revoke
 disables the latest record, preserves any intervening hash rotation, and is
 idempotent for an existing key. Local administrator disable or demotion is also
 rechecked before credential writes; Cloudflare administrator status comes from
-the verified Access configuration. Personal keys remain limited to 10 enabled
+the verified Access configuration. Personal keys are limited to 25 enabled
 and 100 retained records; creating another key can prune revoked records in ID
 order at the retention limit. Rotation and rename consume no additional slot.
 

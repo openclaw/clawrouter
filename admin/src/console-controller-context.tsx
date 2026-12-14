@@ -1,11 +1,12 @@
 import { createContext, type ReactNode, useContext, useEffect, useRef, useState } from "react";
-import { authenticationRequired, request, type ConsoleRequest } from "./dashboard-fetch";
+import { ConsoleRetryContext } from "./console-retry-button";
+import { authenticationRequired, DashboardRequestError, request, type ConsoleRequest } from "./dashboard-fetch";
 import { errorMessage } from "./domain";
 import { useCredentialOperations, type CredentialOperations } from "./hooks/use-credential-operations";
 import { useSession } from "./hooks/use-session";
-import { LoginScreen } from "./screens/login";
+import { LoginScreen, type AccessGate } from "./screens/login";
 import { browserSession, type CapturedSessionScope } from "./session-scope";
-import { demo } from "./ui-config";
+import { demo, initialViewFromPath } from "./ui-config";
 import { localDemoRole } from "./ui-helpers";
 import type { SessionResponse } from "./ui-types";
 import { type ConsoleController, useConsoleController } from "./use-console-controller";
@@ -14,9 +15,7 @@ const ConsoleControllerContext = createContext<ConsoleController | null>(null);
 
 export function ConsoleControllerProvider({ children }: { children: ReactNode }) {
   const session = useSession();
-  const [checking, setChecking] = useState(true);
-  const [localLogin, setLocalLogin] = useState<boolean | null>(null);
-  const [authenticationError, setAuthenticationError] = useState("");
+  const [gate, setGate] = useState<AccessGate>({ kind: "checking" });
   const probeGeneration = useRef(0);
   const pendingProbe = useRef<Promise<SessionResponse | null> | null>(null);
   const started = useRef(false);
@@ -24,9 +23,11 @@ export function ConsoleControllerProvider({ children }: { children: ReactNode })
   const credentialOwner = useCredentialOperations(session.captureScope, requestForScope, session.setStatus, (ownsScope) => credentialRefresh.current(ownsScope));
 
   function accept(value: SessionResponse, demoMode = false) {
-    if (session.accept(value, demoMode)) credentialOwner.clearScope();
-    setAuthenticationError("");
-    setChecking(false);
+    if (session.accept(value, demoMode)) {
+      credentialOwner.clearScope();
+      // History can move while signed out. Start the verified data lifetime on its current page.
+      if (!demoMode) session.setView(initialViewFromPath());
+    }
   }
 
   function invalidate(scope: CapturedSessionScope) {
@@ -34,19 +35,20 @@ export function ConsoleControllerProvider({ children }: { children: ReactNode })
     probeGeneration.current += 1;
     pendingProbe.current = null;
     credentialOwner.clearScope();
-    setAuthenticationError("Sign-in required. Your previous console data has been cleared.");
-    setLocalLogin(null);
-    setChecking(false);
+    const message = scope.session.authenticated ? "Sign-in required. Your previous console data has been cleared." : "Sign-in required.";
+    setGate({ kind: "sign-in", method: "loading", message });
     void discoverLogin(session.captureScope());
   }
 
   async function discoverLogin(scope: CapturedSessionScope) {
+    let method: "local" | "managed" | "unavailable";
     try {
       const index = await request<{ endpoints?: { sessionLogin?: unknown } }>(session.gatewayOrigin, "/v1");
-      if (scope.isCurrent()) setLocalLogin(typeof index.endpoints?.sessionLogin === "string");
+      method = typeof index.endpoints?.sessionLogin === "string" ? "local" : "managed";
     } catch {
-      if (scope.isCurrent()) setAuthenticationError("Sign-in required. Sign-in options could not be loaded; retry or reload the console.");
+      method = "unavailable";
     }
+    if (scope.isCurrent()) setGate(current => current.kind === "sign-in" ? { ...current, method } : current);
   }
 
   function requestForScope(scope: CapturedSessionScope): ConsoleRequest {
@@ -64,39 +66,42 @@ export function ConsoleControllerProvider({ children }: { children: ReactNode })
     };
   }
 
-  function probe(scope: CapturedSessionScope, fresh = false): Promise<SessionResponse | null> {
+  function probe(scope: CapturedSessionScope, accessOnly = false): Promise<SessionResponse | null> {
     if (!scope.isCurrent()) return Promise.resolve(null);
-    if (!fresh && pendingProbe.current) return pendingProbe.current;
+    if (!accessOnly && pendingProbe.current) return pendingProbe.current;
     const generation = ++probeGeneration.current;
     const current = () => generation === probeGeneration.current && scope.isCurrent();
-    const operation = request<unknown>(session.gatewayOrigin, "/v1/session").then((value) => {
+    const hydratingAccess = !accessOnly && Boolean(session.captureScope().session.accessView);
+    const operation = request<unknown>(session.gatewayOrigin, accessOnly ? "/v1/session?view=access" : "/v1/session").then((value) => {
       if (!current()) return null;
-      if (!browserSession(value)) throw new Error("The gateway did not return a verified browser session.");
+      if (!browserSession(value)) {
+        if (hydratingAccess) { invalidate(scope); return null; }
+        throw new Error("The gateway did not return a verified browser session.");
+      }
       accept(value);
       return value;
     }).catch((error) => {
       if (!current()) return null;
-      if (authenticationRequired(error, "/v1/session")) {
+      if (authenticationRequired(error, "/v1/session") || (hydratingAccess && error instanceof DashboardRequestError && [401, 403].includes(error.status))) {
         invalidate(scope);
         return null;
       }
       throw error;
     }).finally(() => { if (pendingProbe.current === operation) pendingProbe.current = null; });
-    pendingProbe.current = operation;
+    // Recovery always starts a fresh access probe. Only full probes may join a
+    // full read: hydration cannot reuse the access-only response on remount.
+    pendingProbe.current = accessOnly ? null : operation;
     return operation;
   }
 
   async function recover() {
     const scope = session.captureScope();
-    setChecking(true);
-    setAuthenticationError("");
+    setGate({ kind: "checking" });
     try {
       await probe(scope, true);
     } catch (error) {
       if (!scope.isCurrent()) return;
-      setAuthenticationError(`Unable to verify sign-in: ${errorMessage(error)}`);
-    } finally {
-      if (scope.isCurrent()) setChecking(false);
+      setGate({ kind: error instanceof DashboardRequestError && error.status === 403 ? "denied" : "unavailable", message: errorMessage(error) });
     }
   }
 
@@ -110,7 +115,7 @@ export function ConsoleControllerProvider({ children }: { children: ReactNode })
     else void recover();
   }, []);
 
-  if (!session.value.authenticated) return <LoginScreen gatewayOrigin={session.gatewayOrigin} local={localLogin === true} checking={checking} message={authenticationError} onSuccess={() => recover()} onRetry={() => recover()} />;
+  if (!session.value.authenticated) return <LoginScreen gatewayOrigin={session.gatewayOrigin} gate={gate} onRetry={recover} />;
   // Protected editors and request content share one accepted identity lifetime.
   // Credential admission stays above it until an already-sent request settles.
   return <ConsoleDataProvider key={session.scopeEpoch} session={session} credentialOwner={credentialOwner} requestForScope={requestForScope} probe={probe} accept={accept} credentialRefresh={credentialRefresh}>{children}</ConsoleDataProvider>;
@@ -146,7 +151,11 @@ function ConsoleDataProvider({ session, credentialOwner, requestForScope, probe,
     credentialRefresh.current = refresh;
     return () => { if (credentialRefresh.current === refresh) credentialRefresh.current = async () => undefined; };
   }, [controller.refreshMetadataAfterMutation, credentialRefresh]);
-  return <ConsoleControllerContext.Provider value={controller}>{children}</ConsoleControllerContext.Provider>;
+  return <ConsoleControllerContext.Provider value={controller}>
+    <ConsoleRetryContext.Provider value={{ busy: controller.session.busy, pending: controller.retryPending, retry: controller.retryRefresh }}>
+      {children}
+    </ConsoleRetryContext.Provider>
+  </ConsoleControllerContext.Provider>;
 }
 
 export function useConsole() {

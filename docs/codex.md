@@ -94,6 +94,12 @@ the router registers their routing and pricing. This is remote **metadata**
 discovery; it does not bypass routing policies or grant upstream Daybreak access.
 It does not resolve an upstream `access_program_not_enabled` inference rejection.
 
+Daybreak Blue is a per-request access program for eligible OpenAI models. Native
+OpenAI Responses forwards a client's `access_programs` selection to OpenAI, which
+checks entitlement on the API key's project. Give policies that should use Blue
+a policy-scoped OpenAI API-key grant from a Daybreak-enabled project. Keep access
+to that grant scoped to those policies.
+
 The cache is private to one Worker isolate, caller, authorization context, selected
 credential revision and client version. Freshness is at most 10 seconds. Transient
 upstream errors may use a previously validated response for at most 60 seconds
@@ -136,9 +142,9 @@ Contract reference: [OpenAI gateway catalog specification](https://learn.chatgpt
 With Codex CLI 0.163.0 or newer, `codex:connect connect` defaults to
 `--web-search cached` for new CLI profiles. Use `--web-search live` for live mode
 or `--web-search disabled` to turn search off. The integration remains experimental.
-Fresh-page retrieval, strict
-cache-only behavior and upstream billing remain unqualified; see the current
-[qualification and release assessment](codex-search-qualification.md).
+Fresh-page retrieval, strict cache-only behavior and upstream billing remain
+unqualified. The [October 2026 assessment](https://github.com/openclaw/clawrouter/blob/f72d83f6cf026abdc86ed4b8e9a74f31b6ea37e6/docs/codex-search-qualification.md)
+records the investigation and its limits.
 The minimum supported version is enforced by setup; empirical CLI qualification
 is pinned to 0.163.0, not every later release. Tests cover the models below,
 HTTP and WebSocket inference, and text search/navigation (`search_query`, `open`,
@@ -197,9 +203,6 @@ not disable search or establish that the upstream is free.
 An HTTP-200 response with a tool-level error still incurs the router search
 tariff. Search-enabled connect/dry-run/verify/update summaries include notices
 about the experimental retrieval/cache limits and unqualified upstream billing.
-The [production pilot proposal](codex-search-production-pilot.md) carries this
-search price into a dedicated $25 shared monthly allowance; it requires separate
-deployment and application-write authorization.
 
 Codex sends search commands to `/v1/alpha/search` relative to its provider base.
 ClawRouter forwards them through `/v1/native/openai/v1/alpha/search`, isolates
@@ -257,7 +260,8 @@ result does not qualify its optional `originCheck`.
 
 Direct-API reproductions, unresolved billing terms, deterministic regressions,
 and completed canary budget-denial/credential-revocation checks are recorded in the
-[search rollout candidate](codex-search-rollout.md). `--origin-only --direct-replay`
+[archived rollout report](https://github.com/openclaw/clawrouter/blob/f72d83f6cf026abdc86ed4b8e9a74f31b6ea37e6/docs/codex-search-rollout.md).
+`--origin-only --direct-replay`
 compares the native forwarded request with direct API requests; these bypass
 router billing. The native harness separately verifies usage receipts and both
 policy/provider SQL budget ledgers for routed operations.
@@ -423,13 +427,17 @@ requests and known environment/API-key continuations remain supported. See
 [Responses continuation limits](api-reference.md#responses-continuation-contract).
 
 `priority` requests Fast routing. In Codex 0.153.0 and 0.155.0, `default` disables
-the Fast override but is omitted from the wire; upstream project defaults can
-still apply. Direct API clients can send `service_tier: "default"` explicitly.
+the Fast override but is omitted from the Codex wire. ClawRouter pins omitted
+or `auto` to `default` on its OpenAI API inference transport. For
+[GPT-6.3 Astra](openai-subscriptions.md#gpt-63-astra) the same pin applies on
+subscription Responses, and the catalog and dispatch allow only Standard.
+The `team_server` policy never offers or admits Fast/priority or Ultrafast on any model.
+Direct API clients can send `service_tier: "default"` explicitly.
 The upstream may serve a different tier; usage records contain both requested
 and served values. Admission reserves a conservative priced envelope, and complete
 terminal usage settles at the actual served tier. Missing tier or cache counters
-retain the estimate. With both budgets disabled, undeclared request tiers can
-forward; unknown final prices are marked unavailable rather than reported as free.
+retain the estimate. With both budgets disabled, otherwise permitted but unpriced request
+tiers can forward; unknown final prices are marked unavailable rather than reported as free.
 The monthly allowance is ClawRouter list-price accounting,
 not a guarantee about the provider invoice. See [spend control](agent-spend-control.md).
 

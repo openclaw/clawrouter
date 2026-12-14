@@ -1,10 +1,10 @@
 import { miniMaxInlineDigest, miniMaxVideoUpload, hasMiniMaxVideoInline, readMiniMaxInlineResponse } from "./minimax-video-inline.ts";
 import { observeMiniMaxVideo } from "./minimax-video.ts";
 import { MiniMaxVideoOperation, videoJsonBytes, assertVideoHeaders } from "./minimax-video-operation.ts";
-import { videoCollectionAuthorization } from "./response-control-authorization.ts";
+import { h3VideoCollectionAuthorization, videoCollectionAuthorization } from "./response-control-authorization.ts";
 import { requireManagedCreateAdmission } from "./upstream-retention-admission.ts";
 import { policyRequestCost } from "../shared/request-pricing.ts";
-import type { BackgroundJob, BackgroundRecord, ManagedAdmission } from "./background-store.ts";
+import type { BackgroundJob, BackgroundRecord, ManagedAdmission } from "./background-record.ts";
 import { retentionRequired } from "./content-retention.ts";
 import { setBackgroundRecovery } from "./correlation.ts";
 import { backgroundCall, HttpBackground } from "./http-background.ts";
@@ -21,7 +21,8 @@ import { managedFileBase, managedFilePublicBody, qualifyManagedFiles } from "./m
 import { managedPaths, managedRoute } from "./managed-routes.ts";
 import { dispatchResponseControl, type ResponseControlDispatch } from "./responses-control-dispatch.ts";
 import type { AuthorizedIdentity, CompiledEndpoint, CompiledProvider, Env } from "./types.ts";
-import { errorResponse, HttpError, json, sha256Hex } from "./utils.ts";
+import { errorResponse, json, sha256Hex } from "./utils.ts";
+import { HttpError } from "./http-error.ts";
 import { WanManagedOperation, preflightWanJson, assertWanHeaders, wanRecordBytes } from "./managed-media-json.ts";
 
 // Opt-in protocol path. Ordinary requests keep their existing hot path and do
@@ -192,9 +193,16 @@ export function predictionResponse(prediction: ManagedObservation, provider: Com
   pathParams: Record<string, string>, status: number, wan?: WanManagedOperation | MiniMaxVideoOperation, caller?: AbortSignal): Response {
   const headers = { "cache-control": "no-store", "x-clawrouter-upstream-provider": provider.id, "x-clawrouter-content-retention": "off" };
   if (prediction.observationUnavailable) {
-    // A qualified native cancel/delete ACK stays bodyless. It still supplies
-    // no execution or refund evidence; future polls use the frozen loss marker.
-    if (status === 204 && prediction.observationUnavailable === "canceled_or_deleted") return new Response(null, { status, headers });
+    // A qualified native cancel/delete ACK stays bodyless for 204 or returns its
+    // bounded JSON ACK for protocols whose DELETE responds with HTTP 200. It
+    // still supplies no execution or refund evidence; future polls use the frozen loss marker.
+    if (prediction.observationUnavailable === "canceled_or_deleted") {
+      if (status === 204) return new Response(null, { status, headers });
+      if (status === 200 && create.lifecycle?.protocol === "minimax.h3_video") {
+        const responseHeaders = { ...headers, "content-type": "application/json" };
+        return wan ? wan.publish(prediction.body, status, responseHeaders, caller) : json(prediction.body, status, responseHeaders);
+      }
+    }
     return managedObservationUnavailable(wan, caller);
   }
   const { adapter } = managedRoute(provider, create);
@@ -213,7 +221,7 @@ export function managedObservationUnavailable(wan?: WanManagedOperation | MiniMa
 type ControlRead = { prediction: ManagedObservation; status: number };
 export async function readManagedControl(env: Env, input: ResponseControlDispatch, operation: HttpOperation, fileBaseUrl?: string,
   wan?: WanManagedOperation, video?: MiniMaxVideoOperation): Promise<ControlRead & { evidence: ControlRead }> {
-  const { providerById } = await import("./providers.ts");
+  const { providerById } = await import("./provider-catalog.ts");
   const provider = providerById(input.owner.providerId), create = provider?.endpoints.find(endpoint => endpoint.id === input.owner.endpointId);
   if (!provider || !create || create.lifecycle?.protocol !== input.protocol) throw new HttpError(409, "response_owner_unavailable", "the original managed route is unavailable");
   const { adapter } = managedRoute(provider, create, input.route.pathParams);
@@ -227,7 +235,7 @@ export async function readManagedControl(env: Env, input: ResponseControlDispatc
         const physical = ownership.track(dispatchResponseControl(env, dispatch, operation.signal, wan, video));
         response = await operation.wait(physical, "upstream", late => { void ownership.discard(late).catch(() => undefined); });
         // The single native ticket owns the actual 1MiB response, not an ACK.
-        const { providerById } = await import("./providers.ts");
+        const { providerById } = await import("./provider-catalog.ts");
         const provider = providerById(input.owner.providerId), create = provider?.endpoints.find(endpoint => endpoint.id === input.owner.endpointId);
         if (!provider || !create) throw new HttpError(409, "response_owner_unavailable", "original route is unavailable");
         const reading = adapter.read(response, { action, expectedId: input.responseId,
@@ -239,7 +247,7 @@ export async function readManagedControl(env: Env, input: ResponseControlDispatc
     try {
       response = await operation.wait(dispatchResponseControl(env, dispatch, operation.signal), "upstream",
         late => { void late.body?.cancel().catch(() => undefined); });
-      const { providerById } = await import("./providers.ts");
+      const { providerById } = await import("./provider-catalog.ts");
       const provider = providerById(input.owner.providerId), create = provider?.endpoints.find(endpoint => endpoint.id === input.owner.endpointId);
       if (!provider || !create) throw new HttpError(409, "response_owner_unavailable", "original route is unavailable");
       const prediction = await operation.wait(adapter.read(response, { action, expectedId: input.responseId,
@@ -272,9 +280,14 @@ export async function collectManagedPrediction(env: Env, job: BackgroundJob, acc
   const wan = job.managed.protocol === "dashscope.video" ? new WanManagedOperation("collector") : undefined;
   if (wan) { wan.controlSignal = operation.signal; wan.requireOrdinary(job.owner.grantKey ? 1 : 2); }
   try {
+    const authorization = video
+      ? videoCollectionAuthorization(job)
+      : job.managed.protocol === "minimax.h3_video"
+        ? h3VideoCollectionAuthorization(job)
+        : { kind: "collection" as const };
     const { evidence } = await readManagedControl(env, { owner: job.owner, route: job.route, responseId: job.responseId,
       action: "retrieve", query: "", stream: false, protocol: job.managed.protocol, requestedVersion: job.managed.requestedVersion,
-      deadline: Math.min(job.observeUntil, video?.deadline ?? job.observeUntil), authorization: video ? videoCollectionAuthorization(job) : { kind: "collection" } }, operation, job.managed.fileBaseUrl, wan, video);
+      deadline: Math.min(job.observeUntil, video?.deadline ?? job.observeUntil), authorization }, operation, job.managed.fileBaseUrl, wan, video);
     await accept(evidence.prediction.id, evidence.prediction.terminal ?? "processing", evidence.status, evidence.prediction.observationUnavailable, evidence.prediction.files);
   } finally { operation.stop("complete"); await wan?.finish(); await video?.finish(); }
 }

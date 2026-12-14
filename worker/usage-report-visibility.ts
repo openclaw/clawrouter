@@ -1,13 +1,7 @@
+import { UsageVisibilityError, type UsageVisibilityCut } from "./usage-report-protocol.ts";
 import type { ReportSql } from './usage-report-store.ts';
 import { reportCutTtlMs, reportRetentionMs } from './usage-report-range.ts';
 
-// Private shard metadata; never a public token or shared result contract.
-export interface UsageVisibilityCut { seq: number; epoch: string; createdAt: number; expiresAt: number; floor: number; source: 'projection' | 'retained_ledger'; normalizer: 2 }
-export class UsageVisibilityError extends Error {
-  kind: 'restart' | 'unavailable';
-  reason: 'mutation' | 'source' | 'expired' | 'capacity' | 'migration';
-  constructor(kind: UsageVisibilityError['kind'], reason: UsageVisibilityError['reason']) { super('usage visibility ' + reason); this.kind = kind; this.reason = reason; }
-}
 const maximum = 9007199254740991, rowCap = 100_000, byteCap = 16 * 1024 * 1024;
 const idBytes = 'length(CAST(NEW.id AS BLOB))';
 const fits = "typeof(seq) = 'integer' AND seq >= 0 AND seq < " + maximum +
@@ -46,6 +40,8 @@ export function ensureUsageVisibility(sql: ReportSql): void {
     for (const def of definitions) { sql.exec('DROP TRIGGER IF EXISTS ' + def.name); sql.exec(def.sql); }
   }
 }
+/** Persisted monotonic shard clock shared by cut expiry and the report-cell fold fence. */
+export function observeUsageClock(sql: ReportSql, now = Date.now()): number { return observe(sql, now).observed_clock; }
 function observe(sql: ReportSql, now: number): VisibilityState {
   if (!Number.isSafeInteger(now) || now < 0 || now > maximum - reportCutTtlMs) throw new UsageVisibilityError('unavailable', 'source');
   sql.exec('UPDATE usage_report_visibility SET observed_clock = MAX(observed_clock, ?) WHERE id = 1', now);
@@ -59,7 +55,8 @@ export function maintainUsageVisibility(sql: ReportSql, now = Date.now()): void 
   const s = observe(sql, now);
   if (s.usable === 1 && s.observed_clock < s.checkpoint_at + reportCutTtlMs) return;
   const batch = [...sql.exec('SELECT seq, length(CAST(id AS BLOB)) AS bytes FROM usage_report_arrivals' + (s.usable === 1 ? ' WHERE seq <= ?' : '') + ' ORDER BY seq LIMIT 1000', ...(s.usable === 1 ? [s.checkpoint_seq] : []))];
-  for (const row of batch) sql.exec('DELETE FROM usage_report_arrivals WHERE seq = ?', Number(row.seq));
+  // The transaction selected an ordered prefix; sequence gaps do not change its upper bound.
+  if (batch.length) sql.exec('DELETE FROM usage_report_arrivals WHERE seq <= ?', Number(batch[batch.length - 1].seq));
   sql.exec('UPDATE usage_report_visibility SET arrival_rows = MAX(0, arrival_rows - ?), arrival_bytes = MAX(0, arrival_bytes - ?) WHERE id = 1', batch.length, batch.reduce((sum, row) => sum + Number(row.bytes), 0));
   if (s.usable !== 1) {
     if (![...sql.exec('SELECT 1 FROM usage_report_arrivals LIMIT 1')].length) sql.exec('UPDATE usage_report_visibility SET seq = 0, ' + bump + ', checkpoint_seq = 0, checkpoint_at = observed_clock, arrival_rows = 0, arrival_bytes = 0, usable = 1, version = 1 WHERE id = 1');
@@ -71,7 +68,9 @@ export function captureUsageVisibility(sql: ReportSql, source: UsageVisibilityCu
   if (!manifestMatches(sql)) throw new UsageVisibilityError('unavailable', 'source');
   if ([...sql.exec('SELECT complete FROM usage_attribution_migration WHERE id = 1')][0]?.complete !== 1) throw new UsageVisibilityError('unavailable', 'migration');
   const s = observe(sql, now);
-  if (s.usable !== 1) throw new UsageVisibilityError('unavailable', 'capacity');
+  // Disabled only while the arrival log drains after overflow or trigger repair: transient and
+  // independent of the requested range, so retryable rather than a work limit.
+  if (s.usable !== 1) throw new UsageVisibilityError('unavailable', 'migration');
   if (!Number.isSafeInteger(s.seq) || s.seq < 0) throw new UsageVisibilityError('unavailable', 'source');
   return { seq: s.seq, epoch: s.epoch, createdAt: s.observed_clock, expiresAt: s.observed_clock + reportCutTtlMs,
     floor: Math.max(from, s.retention_cutoff, s.observed_clock - reportRetentionMs + reportCutTtlMs), source, normalizer: 2 };
@@ -80,8 +79,8 @@ export function validateUsageVisibility(sql: ReportSql, cut: UsageVisibilityCut,
   if (!cut || !Number.isSafeInteger(cut.seq) || cut.seq < 0 || !Number.isSafeInteger(cut.expiresAt) || !Number.isSafeInteger(cut.floor) || !['projection', 'retained_ledger'].includes(cut.source) || !manifestMatches(sql) || cut.normalizer !== 2) throw new UsageVisibilityError('restart', 'source');
   const s = observe(sql, now);
   if ([...sql.exec('SELECT complete FROM usage_attribution_migration WHERE id = 1')][0]?.complete !== 1) throw new UsageVisibilityError('unavailable', 'migration');
-  if (s.usable !== 1) throw new UsageVisibilityError('unavailable', 'capacity');
-  if (s.epoch !== cut.epoch) throw new UsageVisibilityError('restart', 'mutation');
+  // Disabling bumped the epoch, so an existing cut can only restart.
+  if (s.usable !== 1 || s.epoch !== cut.epoch) throw new UsageVisibilityError('restart', 'mutation');
   if (s.observed_clock >= cut.expiresAt) throw new UsageVisibilityError('restart', 'expired');
   if (floor < cut.floor || s.retention_cutoff > floor || now - reportRetentionMs > floor) throw new UsageVisibilityError('restart', 'mutation');
 }

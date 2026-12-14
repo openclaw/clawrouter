@@ -24,8 +24,16 @@ const managedLifecycleContracts = {
       cancel: ["DELETE", "/v1/tasks/${id}", "runway.task_cancel", "runway.task_cancel"],
     },
   },
+  "minimax.h3_video": {
+    provider: "minimax", create: ["/v2/video_generation"], request: "minimax.h3_video_create", response: "minimax.h3_video",
+    controls: {
+      retrieve: ["GET", "/v2/query/video_generation/${task_id}", "minimax.h3_video_get", "minimax.h3_video"],
+      cancel: ["DELETE", "/v2/video_generation/${task_id}", "minimax.h3_video_cancel", "minimax.h3_video_cancel"],
+    },
+  },
   "pixverse.video": {
-    provider: "pixverse", create: ["/openapi/v2/video/text/generate"], request: "pixverse.text_video", response: "pixverse.video",
+    provider: "pixverse", create: ["/openapi/v2/video/text/generate", "/openapi/v2/video/img/generate"], response: "pixverse.video",
+    requestByPath: { "/openapi/v2/video/text/generate": "pixverse.text_video", "/openapi/v2/video/img/generate": "pixverse.image_video" },
     controls: { retrieve: ["GET", "/openapi/v2/video/result/${video_id}", "pixverse.video_get", "pixverse.video"] },
   },
   "google.omni_video": {
@@ -83,6 +91,7 @@ export function validateManagedLifecycles(manifest) {
     const fail = () => { throw new Error(`provider ${manifest.id} endpoint ${id} lifecycle requires distinct qualified native create/control endpoints`); };
     const protocol = endpoint.lifecycle.protocol;
     const fourSegmentFal = protocol === "fal.queue" && endpoint.path === "/${owner}/${app}/${variant}/${subvariant}";
+    const pixVerseImage = protocol === "pixverse.video" && endpoint.path === "/openapi/v2/video/img/generate";
     const vydraModels = protocol === "vydra.jobs" && endpoint.requestFormat === "vydra.model_video_create";
     const contract = vydraModels ? vydraModelsContract : Object.hasOwn(managedLifecycleContracts, protocol) ? managedLifecycleContracts[protocol] : null;
     const incompatible = value => value.responsesLifecycle || value.modelPassthrough || value.streaming || value.websocket || value.nativeProxy === false;
@@ -95,7 +104,7 @@ export function validateManagedLifecycles(manifest) {
     if (!contract || manifest.id !== contract.provider || incompatible(endpoint) || Object.keys(endpoint.query ?? {}).length || !parametersMatch(endpoint)
       || (endpoint.method ?? "POST") !== "POST" || !methodsMatch(id, "POST") || !contract.create.includes(endpoint.path)
       || endpoint.requestFormat !== (contract.requestByPath?.[endpoint.path] ?? contract.request) || endpoint.responseFormat !== contract.response
-      || !manifest.capabilities.some(capability => capability.endpoint === id && capability.id === "media.predict")) fail();
+      || !manifest.capabilities.some(capability => capability.endpoint === id && capability.id === (pixVerseImage ? "video.generate" : "media.predict"))) fail();
     if (vydraModels) {
       const scheme = manifest.auth.schemes[0];
       if (Object.keys(endpoint.lifecycle).some(key => !["protocol", "retrieve"].includes(key))
@@ -181,8 +190,24 @@ export function validateManagedLifecycles(manifest) {
       if (schemes.length !== 1 || schemes[0].type !== "bearer" || schemes[0].header?.toLowerCase() !== "authorization"
         || schemes[0].format !== "Bearer ${secret}" || schemes[0].secretKind !== "api_key" || schemes[0].required === false) fail();
     }
+    if (protocol === "minimax.h3_video") {
+      const scheme = manifest.auth.schemes[0];
+      if (Object.values(manifest.baseUrls).some(base => base !== "https://api.minimax.io")
+        || manifest.routing?.baseUrlParam || manifest.routing?.serviceParam
+        || manifest.auth.schemes.length !== 1 || scheme.type !== "bearer" || scheme.header?.toLowerCase() !== "authorization"
+        || scheme.format !== "Bearer ${secret}" || scheme.secretKind !== "api_key" || scheme.required === false
+        || Object.keys(manifest.auth.grantTransports ?? {}).length || Object.keys(manifest.adapter?.injectHeaders ?? {}).length
+        || Object.keys(manifest.adapter?.injectQuery ?? {}).length || manifest.adapter?.passthroughHeaders?.length
+        || manifest.adapter?.requestTransforms?.renameFields?.length || endpoint.auth || endpoint.requestHeaders?.length
+        || endpoint.requestPricing || endpoint.toolPricing || endpoint.outputTokenLimit
+        || Object.entries(endpoint.headers ?? {}).some(([name, value]) => !["accept", "content-type"].includes(name.toLowerCase()) || value !== "application/json")) fail();
+      if ((manifest.models?.entries ?? []).some(model => model.capabilities?.includes("media.predict")
+        && (!["MiniMax-H3", "MiniMax-H3-Highspeed", "MiniMax-H3-Lite", "MiniMax-H3-Max"].includes(model.upstream) || model.capabilities.length !== 1
+          || model.pricing || model.pricingRef || Object.keys(model.endpointPricing ?? {}).length))) fail();
+    }
     if (protocol === "pixverse.video") {
-      // Image routes remain closed until uploads have durable original-job scope.
+      // Only the registered composed intake may establish image ownership.
+      if (pixVerseImage && endpoint.inputProfile !== "clawrouter.pixverse-image-input.v1") fail();
       if (Object.values(manifest.baseUrls).some(base => !["https://app-api.pixverse.ai", "https://app-api.pixverseai.cn"].includes(base))
         || endpoint.auth || endpoint.requestHeaders?.length || Object.entries(endpoint.headers ?? {}).some(([name, value]) => name.toLowerCase() !== "content-type" || value !== "application/json")) fail();
       const schemes = manifest.auth.schemes;
@@ -201,15 +226,20 @@ export function validateManagedLifecycles(manifest) {
     for (const [action, [method, path, request, response, query = {}]] of Object.entries({ ...contract.controls, ...contract.files })) {
       const controlId = Object.hasOwn(contract.controls, action) ? endpoint.lifecycle[action] : endpoint.lifecycle.files[action];
       const control = Object.hasOwn(manifest.endpoints, controlId) ? manifest.endpoints[controlId] : null;
-      const sharedControl = (["fal.queue", "xai.video"].includes(protocol) || protocol === "vydra.jobs" && action === "retrieve")
+      // One text/image pair may share the GET shape; the runtime resolves the
+      // original create owner. A duplicate create or third route cannot borrow it.
+      const pixVersePair = protocol === "pixverse.video" && action === "retrieve"
+        && [...creates].filter(createId => manifest.endpoints[createId].lifecycle.retrieve === controlId)
+          .map(createId => manifest.endpoints[createId].requestFormat).sort().join(",") === "pixverse.image_video,pixverse.text_video";
+      const sharedControl = (["fal.queue", "xai.video"].includes(protocol) || protocol === "vydra.jobs" && action === "retrieve" || pixVersePair)
         && controlBindings.get(controlId) === `${protocol}:${action}`;
       if (!control || controlId === id || controls.has(controlId) && !sharedControl || control.lifecycle || incompatible(control) || !parametersMatch(control)
         || Object.keys(control.query ?? {}).length !== Object.keys(query).length || Object.entries(query).some(([name, value]) => control.query?.[name] !== value)
         || (control.method ?? "POST") !== method || !methodsMatch(controlId, method) || control.path !== path
         || control.requestFormat !== request || control.responseFormat !== response
         || manifest.capabilities.some(capability => capability.endpoint === controlId && (protocol !== "replicate.predictions" || action !== "retrieve" || capability.id !== "media.prediction.read"))) fail();
-      if ((fourSegmentFal || vydraModels || ["openrouter.video", "xai.video", "dashscope.video", "google.omni_video", "pixverse.video", "runway.tasks", "together.video"].includes(protocol)) && (control.auth || control.requestHeaders?.length || Object.keys(control.headers ?? {}).length)) fail();
-      if (["openrouter.video", "xai.video"].includes(protocol) && (control.requestPricing || control.toolPricing || control.outputTokenLimit)) fail();
+      if ((fourSegmentFal || vydraModels || ["openrouter.video", "xai.video", "dashscope.video", "google.omni_video", "pixverse.video", "runway.tasks", "together.video", "minimax.h3_video"].includes(protocol)) && (control.auth || control.requestHeaders?.length || Object.keys(control.headers ?? {}).length)) fail();
+      if (["openrouter.video", "xai.video", "minimax.h3_video"].includes(protocol) && (control.requestPricing || control.toolPricing || control.outputTokenLimit)) fail();
       controls.add(controlId);
       controlBindings.set(controlId, `${protocol}:${action}`);
     }
@@ -219,8 +249,9 @@ export function validateManagedLifecycles(manifest) {
   const formats = new Set(Object.entries(managedLifecycleContracts).filter(([protocol]) => protocol !== "replicate.predictions")
     .flatMap(([, contract]) => [contract.request, ...Object.values(contract.requestByPath ?? {}), ...Object.values({ ...contract.controls, ...contract.files }).map(control => control[2])].filter(Boolean)));
   for (const [id, endpoint] of Object.entries(manifest.endpoints)) {
-    const reservedFormat = endpoint.requestFormat === "vydra.model_video_create" || manifest.id === "vydra" && /^\/api\/v1\/models(?:\/|$)/.test(endpoint.path) || ["openrouter.video", "xai.video", "dashscope.video", "google.omni_video", "pixverse.", "runway.", "together.video"].some(prefix => endpoint.requestFormat.startsWith(prefix) || endpoint.responseFormat.startsWith(prefix))
-      || ["openrouter", "xai"].includes(manifest.id) && /^\/v1\/videos(?:\/|$)/.test(endpoint.path);
+    const reservedFormat = endpoint.requestFormat === "vydra.model_video_create" || manifest.id === "vydra" && /^\/api\/v1\/models(?:\/|$)/.test(endpoint.path) || ["openrouter.video", "xai.video", "dashscope.video", "google.omni_video", "pixverse.", "runway.", "together.video", "minimax.h3_video"].some(prefix => endpoint.requestFormat.startsWith(prefix) || endpoint.responseFormat.startsWith(prefix))
+      || ["openrouter", "xai"].includes(manifest.id) && /^\/v1\/videos(?:\/|$)/.test(endpoint.path)
+      || manifest.id === "minimax" && /^\/v2\/(?:query\/)?video_generation(?:\/|$)/.test(endpoint.path);
     if ((formats.has(endpoint.requestFormat) || reservedFormat) && !creates.has(id) && !controls.has(id))
       throw new Error(`provider ${manifest.id} endpoint ${id} lifecycle binding is required for a managed wire format`);
   }

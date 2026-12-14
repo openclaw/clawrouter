@@ -30,12 +30,14 @@ adapter:
   error: openai_error
 capabilities:
   - { id: models.list, endpoint: models_list, methods: [GET] }
+  - { id: models.list, endpoint: models_native, methods: [GET] }
   - id: llm.chat
     endpoint: chat_completions
     methods: [POST]
   - { id: llm.messages, endpoint: messages, methods: [POST] }
 endpoints:
   models_list: { method: GET, path: /models, requestFormat: openai.models, responseFormat: openai.models, timeoutMs: 30000 }
+  models_native: { method: GET, path: /api/v1/models, requestFormat: lmstudio.models_native, responseFormat: lmstudio.models_native, timeoutMs: 30000 }
   chat_completions:
     modelPassthrough: {}
     path: /chat/completions

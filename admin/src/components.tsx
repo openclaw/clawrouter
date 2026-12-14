@@ -1,4 +1,4 @@
-export function EntityName({ brandIcon, icon: Icon, title, subtitle }: { brandIcon?: BrandIcon; icon?: IconComponent; title: string; subtitle: string }) {
+export function EntityName({ brandIcon, icon: Icon, title, subtitle }: { brandIcon?: BrandIcon; icon?: IconComponent; title: React.ReactNode; subtitle: string }) {
   return (
     <span className="entityName">
       <span className="entityMark"><BrandMark brandIcon={brandIcon} fallback={Icon} className="entityLogo" /></span>
@@ -43,7 +43,7 @@ export function InlineNote({ children }: { children: React.ReactNode }) {
 
 export function ThemeToggle({ value, onChange }: { value: Theme; onChange: (theme: Theme) => void }) {
   const dark = value === "dark", next = dark ? "light" : "dark";
-  return <button className={`themeToggle${dark ? " active" : ""}`} type="button" role="switch" aria-checked={dark} aria-label={`${dark ? "Dark" : "Light"} mode`} title={`Switch to ${next} mode`} onClick={() => onChange(next)}><span>{dark ? <Moon aria-hidden="true" /> : <Sun aria-hidden="true" />}</span></button>;
+  return <button className={`themeToggle${dark ? " active" : ""}`} type="button" role="switch" aria-checked={dark} aria-label="Dark mode" title={`Switch to ${next} mode`} onClick={() => onChange(next)}><span>{dark ? <Moon aria-hidden="true" /> : <Sun aria-hidden="true" />}</span></button>;
 }
 
 export function Status({ label, tone }: { label: string; tone: OutcomeTone }) {
@@ -64,22 +64,16 @@ export function viewTitle(view: View) {
   return ({ "my-usage": "My usage", home: "Dashboard", catalog: "Catalog", playground: "Playground", policies: "Access", users: "Users", usage: "Usage", subscriptions: "Subscriptions" } as const)[view];
 }
 
-export function viewSubtitle(view: View) {
-  return {
-    home: "Services, quotas, and gateway posture",
-    "my-usage": "Tokens & costs",
-    catalog: "Service access catalog",
-    playground: "Run through the same access path",
-    policies: "Policies, credentials, and principal bindings",
-    users: "Cloudflare Access identities",
-    usage: "Request audit and policy budgets",
-    subscriptions: "Quota and traffic",
-  }[view];
-}
-
-export function viewIcon(view: View): IconComponent {
-  return navItems.find((item) => item.id === view)?.icon ?? Boxes;
-}
+export const navItems: Array<{ id: View; label: string; icon: IconComponent; section: "workspace" | "admin" }> = [
+  { id: "home", label: "Dashboard", icon: LayoutDashboard, section: "workspace" },
+  { id: "my-usage", label: "My usage", icon: BarChart3, section: "workspace" },
+  { id: "catalog", label: "Catalog", icon: Boxes, section: "workspace" },
+  { id: "playground", label: "Playground", icon: FlaskConical, section: "workspace" },
+  { id: "policies", label: "Access", icon: KeyRound, section: "admin" },
+  { id: "users", label: "Users", icon: Users, section: "admin" },
+  { id: "subscriptions", label: "Subscriptions", icon: Boxes, section: "admin" },
+  { id: "usage", label: "Usage", icon: BarChart3, section: "admin" },
+];
 
 export function kindIcon(kind: string): IconComponent {
   if (kind === "model" || kind === "model_provider" || kind.includes("llm")) return FlaskConical;
@@ -87,7 +81,28 @@ export function kindIcon(kind: string): IconComponent {
   return Boxes;
 }
 import React from "react";
-import { Boxes, CheckCircle2, CircleSlash2, FlaskConical, Moon, ServerCog, Sun } from "lucide-react";
+import { BarChart3, Boxes, CheckCircle2, CircleSlash2, FlaskConical, KeyRound, LayoutDashboard, Moon, ServerCog, Sun, Users } from "lucide-react";
 import { readinessLabel, readinessTone } from "./domain";
-import { navItems } from "./ui-config";
 import type { BrandIcon, IconComponent, OutcomeTone, ProviderReadiness, ServiceOutcome, Theme, View } from "./ui-types";
+
+export function EntityTable({ columns, columnTemplate, rows }: { columns: string[]; columnTemplate?: string; rows: Array<{ id: string; active?: boolean; onClick?: () => void; cells: React.ReactNode[]; detail?: React.ReactNode }> }) {
+  return (
+    <div className="entityTable" style={{ "--cols": columns.length, "--columns": columnTemplate } as React.CSSProperties}>
+      <div className="tableHead">{columns.map((column) => <span key={column}>{column}</span>)}</div>
+      <div className="tableBody">{rows.map((row) => {
+        const content = row.cells.map((cell, index) => <span key={index} data-label={columns[index]}>{cell}</span>);
+        const className = `tableRow${row.active ? " selected" : ""}${row.onClick ? " interactive" : ""}`;
+        return <React.Fragment key={row.id}>
+          {row.onClick
+            ? <button type="button" className={className} onClick={row.onClick}>{content}</button>
+            : <div className={className}>{content}</div>}
+          {row.detail ? <div className="tableRowDetail">{row.detail}</div> : null}
+        </React.Fragment>;
+      })}</div>
+    </div>
+  );
+}
+
+export function Metric({ label, value, meta }: { label: string; value: string; meta: string }) {
+  return <div className="metric"><span>{label}</span><strong>{value}</strong><small>{meta}</small></div>;
+}

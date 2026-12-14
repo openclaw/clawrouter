@@ -168,6 +168,15 @@ billing:
   `requires_reasoning_none`. Omitted facts are unknown. `defaultReasoningEffort`
   must belong to the declared effort domain; it informs assessment without adding
   a field to requests. Model-name prefixes and opaque models inherit no facts.
+  Responses can separately declare `persistentReasoningDeadline: "24h"`. For
+  [persistent reasoning](https://developers.openai.com/api/docs/guides/persistent-reasoning),
+  send `reasoning.experimental.persistent.deadline` with that value and the hosted
+  `clock` tool, without `reasoning.effort`. Repeat both settings after tool calls.
+  For stored responses, send `previous_response_id` and the new tool result.
+  For stateless HTTP, include `reasoning.encrypted_content` from the start and
+  append all output items in order (including `reasoning_deadline`) to the prior
+  input before adding the tool result.
+  This model fact does not override hosted-tool budget checks.
   Fusion uses these facts before fan-out and to qualify its adviser preference.
   They do not certify full requests, individual tool types, pricing, account
   access, or Codex metadata, and do not restrict native protocol passthrough.

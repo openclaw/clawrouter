@@ -1,9 +1,8 @@
 import { googleCandidateCount } from "./google-hop-billing.ts";
 import { ProxyCompletion } from "./proxy-completion.ts";
 import { isIdentityFailure } from "./identity-admission.ts";
-import { providerConfigurationList } from "./provider-connections.ts";
 import { admitAccountingJson, isAccountingAdmissionFailure } from "./json-body.ts";
-import { PreparationAdmission, isPreparationLimit, preparationHeader, templateCandidates, preparationValue } from "./provider-templates.ts";
+import { providerConfigurationList, PreparationAdmission, isPreparationLimit, preparationHeader, templateCandidates, preparationValue } from "./provider-templates.ts";
 import { readMiniMaxVideoInput, bindMiniMaxVideoInline, hasMiniMaxVideoInline } from "./minimax-video-inline.ts";
 import { MiniMaxVideoOperation, videoJsonBytes, assertVideoHeaders } from "./minimax-video-operation.ts";
 import { miniMaxVideoDenied } from "./minimax-video-credential.ts";
@@ -23,16 +22,16 @@ import { readInlineMusicJson } from "./openrouter-music-input.ts";
 import { nativeResponseLease } from "./native-response.ts";
 import { inputRetirement, type InputRetirement } from "./input-retirement.ts";
 import { prepareModelDiscoveryOwner } from "./model-discovery-owner.ts";
-import { REQUESTY_MODELS_FORMAT } from "./requesty-model-catalog.ts";
+import { REQUESTY_MODELS_FORMAT, isKeyedModelDiscovery, manifestOnlyPublicCatalog, publicCatalogProvider, isModelDiscovery } from "./model-discovery-formats.ts";
 import { assertMultipartIntake } from "./transcription-protocol.ts";
 import { prepareVeniceChatAuthority } from "./venice-chat-authority.ts";
 import { prepareVeniceChatResponse, veniceChat } from "./venice-chat-runtime.ts";
 import { acquireFeatherlessCatalog, featherlessCatalogResponse, prepareFeatherlessCatalogOwner } from "./featherless-catalog-runtime.ts";
-import { isKeyedModelDiscovery, prepareKeyedModelDiscovery } from "./keyed-model-discovery.ts";
+import { prepareKeyedModelDiscovery } from "./keyed-model-discovery.ts";
 import { prepareGmiOrganizationBinding } from "./gmi-organization-binding.ts";
 import { fetchPublicModelDiscovery } from "./public-model-discovery.ts";
 import { assertPublicDiscoveryEnvelope, preparePublicDiscoveryOwner } from "./public-model-discovery-owner.ts";
-import { manifestOnlyPublicCatalog, publicCatalogProvider } from "./public-model-discovery-formats.ts";
+import { isMiniMaxH3ImageFormat } from "./minimax-h3-images.ts";
 import { ownMiniMaxImageInput } from "./minimax-image-input.ts";
 import { prepareMiniMaxImageDispatch } from "./minimax-image-dispatch.ts";
 import { prepareMiniMaxMediaDispatch } from "./minimax-media-dispatch.ts";
@@ -48,10 +47,12 @@ import { nativeDispatchQuery, qualifyNativeQuery } from "./native-query.ts";
 import { assertRequestTariffDestination } from "./request-tariff.ts";
 import { policyRequestCost } from "../shared/request-pricing.ts";
 import { fusionAdviserModels, fusionStrategy } from "../shared/fusion-strategy.ts";
+import { hasFusionText } from "../shared/fusion-context.ts";
 import { inspectGrantCredentials } from "./grant-credentials.ts";
 import { assertControlCallerLive, authorizeResponseControl, publicControlAuthorization } from "./response-control-authorization.ts";
 import { SelectedGrantCredentialFailure } from "./grant-credential-failure.ts";
-import { discoveryQuery, isModelDiscovery, modelDiscoveryResponse, validateDiscoveryQuery } from "./model-discovery.ts";
+import { modelDiscoveryResponse } from "./model-discovery.ts";
+import { discoveryQuery, validateDiscoveryQuery } from "./model-discovery-request.ts";
 import { anthropicPricing } from "./anthropic-pricing.ts";
 import { guardAnthropicPrice, type AnthropicPriceGuard } from "./anthropic-price-response.ts";
 import { assertInputTokensRequest } from "./responses-input-tokens.ts";
@@ -75,10 +76,9 @@ import { authenticateProxyKey, proxySessionHash } from "./proxy-auth";
 import { queueGrantRuntime } from "./admission-cache.ts";
 import { evictGrantCredentials } from "./credential-cache.ts";
 import { admissionCacheState, admissionDuration, credentialWait } from "./admission-timing.ts";
-import {
-  concreteOpenAiSelection, directManifestEnvelope, isSelectionFailure, manifestEnvelope, nativeMatch, nativeModelEndpoint, nativeParams,
-  prepareManifestRequest, prepareNativeRequest, requestObject, validateSelectedInput, type ProxySelection,
-} from "./proxy-selection";
+import { normalizeUnifiedAccessPrograms } from "./access-programs.ts";
+import { concreteOpenAiSelection, directManifestEnvelope, isSelectionFailure, manifestEnvelope, prepareManifestRequest, prepareNativeRequest, requestObject, validateSelectedInput, type ProxySelection } from "./proxy-selection";
+import { nativeMatch, nativeModelEndpoint, nativeParams } from "./native-route";
 import { accessIdentity, accessSessionIdentity, verifiedAccessSession } from "./access";
 import { planBudgetReservation, markBudgetDispatched, reserveBudget, validateBudgetReservation, type BudgetReservation, type EstimatedCost } from "./accounting";
 import { admitProspectiveContentRetention, prepareContentRetention, prepareInlineMusicRetention, retentionRequired, type PreparedContentRetention } from "./content-retention";
@@ -90,7 +90,8 @@ import {
 import { loadFusionConfig } from "./fusion-config";
 import { shouldFailoverGrant } from "./grant-quota";
 import { observeProviderGrantQuota, providerCreditExhausted } from "./provider-quota.ts";
-import { grantRoutingPolicy, type PinnedGrant } from "./grant-selection";
+import { grantRoutingPolicy } from "./grant-routing";
+import { type PinnedGrant } from "./grant-eligibility";
 import type { ContinuationOwner } from "./continuation-store.ts";
 import { assertSingleOpenAiAccount } from "./openai-public-account.ts";
 import { isStandaloneSearch, SearchSession } from "./standalone-search.ts";
@@ -101,17 +102,13 @@ import { permitsGrantFailover, transportDispatchStarted } from "./upstream-trans
 import { backgroundResponse, requireEmptyResponseControlBody, responsesControls, responsesFileControls } from "./responses-lifecycle.ts";
 import { proxyResponseControl } from "./response-controls.ts";
 import { responseRouteDigest } from "./responses-control-dispatch.ts";
-import {
-  assertProviderAccess, capabilityForPath, modelRoute, modelSupportsEndpoint, providerById, configuredUpstream,
-  signSigV4, upstreamAuth, upstreamPath, type UpstreamAuth,
-} from "./providers";
-import { assertOperationConfiguration, grantSupports, openRouterPcmRequirement } from "./provider-auth.ts";
+import { assertProviderAccess, configuredUpstream, signSigV4, upstreamAuth, type UpstreamAuth } from "./providers"; import { upstreamPath } from "./provider-request"; import { modelRoute, providerById } from "./provider-catalog"; import { capabilityForPath, modelSupportsEndpoint } from "../shared/route-catalog.ts";
+import { assertOperationConfiguration } from "./provider-auth.ts";
+import { grantSupports, openRouterPcmRequirement } from "./grant-compatibility.ts";
 import { inspectJsonError, normalizePreStreamError, observeUsage, proxyResponseHeaders } from "./proxy-response";
 import type { AuthorizedIdentity, CompiledEndpoint, CompiledProvider, CompiledQuotaConfig, Env, ProviderConnection } from "./types";
-import {
-  decodePathSegment,
-  errorResponse, HttpError, json, maxJsonBodyBytes, maxMediaJsonBodyBytes, randomId, readJson, type JsonIntake,
-} from "./utils";
+import { decodePathSegment, errorResponse, json, maxJsonBodyBytes, maxMediaJsonBodyBytes, randomId, readJson, type JsonIntake } from "./utils";
+import { HttpError } from "./http-error";
 
 const MAX_GRANT_ATTEMPTS = 4;
 
@@ -371,6 +368,7 @@ async function proxyUnifiedOpenAi(request: Request, env: Env, context: Execution
   if (modelId === FUSION_MODEL_ID) {
     if (path !== "/v1/chat/completions") return errorResponse("fusion_capability_unsupported", `${FUSION_MODEL_ID} supports only /v1/chat/completions`, 400);
     if (admission.expanded) return expandedTooLarge();
+    normalizeUnifiedAccessPrograms(body, false);
     return proxyFusion(request, env, context, mode, body, preauthenticated);
   }
   if (!isSelectionFailure(earlySelection)) return admission.expanded && !mediaEnvelope(earlySelection.endpoint) ? expandedTooLarge() : proxySelected(request, env, context, mode, earlySelection, new URL(request.url).searchParams, preauthenticated, undefined, undefined, undefined, admission);
@@ -411,9 +409,11 @@ async function proxyFusion(
   preauthenticated: AuthorizedIdentity | null,
 ): Promise<Response> {
   const compoundStartedAtMs = Date.now();
-  const config = await loadFusionConfig(env);
-  if (!config.enabled) return errorResponse("fusion_disabled", `${FUSION_MODEL_ID} is not enabled`, 404);
+  const configured = await loadFusionConfig(env);
+  if (!configured.enabled) return errorResponse("fusion_disabled", `${FUSION_MODEL_ID} is not enabled`, 404);
   if (!fusionMessagesValid(body.messages)) return errorResponse("fusion_messages_invalid", "fusion messages must be an array of objects with string roles", 400);
+  admitAccountingJson(body, "archive");
+  const config = hasFusionText(body.messages) ? configured : { ...configured, adviserModels: [] };
   const requestId = correlationMetadata(request).requestId;
   const compoundRequestId = randomId("fusion");
   const compoundRequestSize = fusionAdviserModels(config).length + 1;
@@ -422,7 +422,6 @@ async function proxyFusion(
   // The original body was already parsed. Concrete routes serialize their transformed body separately.
   const fusionRequest = new Request(request.url, { method: request.method, headers: fusionHeaders, signal: request.signal });
   const aggregatorPreparation = new PreparationAdmission();
-  admitAccountingJson(body, "archive");
   // Resolve the route with a constant-size envelope before constructing the
   // worst-case reservation body. The SAME preparation token covers both reads.
   const probe = concreteOpenAiSelection("/v1/chat/completions", { model: config.aggregatorModel, messages: [] }, env, undefined, aggregatorPreparation);
@@ -1296,9 +1295,9 @@ async function proxySelectedOwned(request: Request, env: Env, context: Execution
         if (catalogInputs) registerCatalogFetch(pending);
         const page = await operation.wait(pending, "upstream", discard);
         return page;
-      }, prepared.revalidateDiscovery ? isKeyedModelDiscovery(selection.endpoint.request_format)
-        // Keyed publication owns the original task through settlement, including
-        // cancellation; no detached abort race can hide its independent failure.
+      }, prepared.revalidateDiscovery ? isKeyedModelDiscovery(selection.endpoint.request_format) || prepared.acquireDiscovery
+        // Owned catalog publication retains the original refresh through settlement.
+        // catalogWork must not retire its capacity from a detached abort race.
         ? () => prepared.revalidateDiscovery!(signal)
         : () => operation.wait(prepared.revalidateDiscovery!(signal)) : undefined,
       catalogInputs ? registerCatalogInput : undefined, prepared.url.origin);
@@ -1332,7 +1331,7 @@ async function proxySelectedOwned(request: Request, env: Env, context: Execution
     // Price inspection reads delivery bytes, not initial-response headers.
     // Search and image edits retain their deadline through delivery; other paths
     // retire only the timer and keep caller cancellation connected through EOF.
-    if (!searchOwner && selection.endpoint.request_format !== "openai.images_edits") operation.retireDeadline();
+    if (!searchOwner && selection.endpoint.request_format !== "openai.images_edits" && selection.endpoint.request_format !== "minimax.h3_images_edits") operation.retireDeadline();
     if (selection.capability === "llm.messages" && selection.endpoint.request_format === "anthropic.messages" && reservation?.reservations.length && policyRequestCost(auth.policy, selection.capability) == null) {
       priceGuard = await guardAnthropicPrice(response, tokens => tokens?.billable === false || !!anthropicPricing(selection.model?.pricing, selection.model?.upstream, accounting!.facts.anthropicRequest ?? {}, tokens?.anthropic ?? {}), operation, requestId);
       response = priceGuard.response;
@@ -1414,7 +1413,7 @@ async function proxySelectedOwned(request: Request, env: Env, context: Execution
   }
   // Generation keeps its existing fetch/normalization deadline. Search and
   // image edits keep theirs through downstream EOF or cancellation.
-  if (!searchOwner && selection.endpoint.request_format !== "openai.images_edits") operation.retireDeadline();
+  if (!searchOwner && selection.endpoint.request_format !== "openai.images_edits" && selection.endpoint.request_format !== "minimax.h3_images_edits") operation.retireDeadline();
   if (continuation && response.ok && !operation.receivedRejection && selection.capability !== "llm.responses.compact") {
     try { await operation.wait(run(() => continuation!.headers(response!)), "publication"); }
     catch (error) {
@@ -1580,10 +1579,11 @@ async function prepareSingleSelected(request: Request, env: Env, selection: Prox
     throw new HttpError(400, "invalid_mapped_endpoint_query", "mapped operation options must be in the request body");
   if (selection.nativeResponse || selection.nativeQuery || selection.endpoint.request_format === "elevenlabs.speech")
     queryInput = nativeDispatchQuery(selection, queryInput, new URL(request.url));
-  assertServiceTier(auth, selection);
+  assertServiceTier(auth, selection, undefined, request.headers, queryInput);
   if (selection.endpoint.request_format === "openai.responses_input_tokens") assertInputTokensRequest(request, queryInput);
   if (selection.endpoint.request_format === "openai.images_generations" && (hasProxyQuery(queryInput) || new URL(request.url).search)) throw new HttpError(400, "invalid_image_generation", "image generation options must be in JSON, not query parameters");
   if (selection.endpoint.request_format === "openai.images_edits" && (hasProxyQuery(queryInput) || new URL(request.url).search)) throw new HttpError(400, "invalid_image_edit", "image edit options must be in JSON, not query parameters");
+  if (isMiniMaxH3ImageFormat(selection.endpoint.request_format) && (hasProxyQuery(queryInput) || new URL(request.url).search)) throw new HttpError(400, "invalid_minimax_h3_image_request", "MiniMax H3 image options must be in JSON, not query parameters");
   const compact = selection.endpoint.request_format === "openai.responses_compact";
   const search = isStandaloneSearch(selection.endpoint);
   if (search && (hasProxyQuery(queryInput) || new URL(request.url).search)) throw new HttpError(400, "invalid_search_query", "search options must be in JSON, not query parameters");
@@ -1608,7 +1608,7 @@ async function prepareSingleSelected(request: Request, env: Env, selection: Prox
     if (compact) await assertCompactAccount(auth, env, upstream);
     if (search) await assertSingleOpenAiAccount(auth, env, upstream, "search");
     assertPolicyModel(auth.policy, selection);
-    assertServiceTier(auth, selection, upstream.transport);
+    assertServiceTier(auth, selection, upstream.transport, request.headers, queryInput);
     if (publicCatalogProvider(selection.endpoint.request_format)) {
       if (transport !== "http") throw new HttpError(400, "invalid_model_discovery", "public model catalogs require HTTP");
       const publicCatalog = await preparePublicDiscoveryOwner(request, env, auth, selection, upstream);
@@ -1655,7 +1655,7 @@ async function prepareSingleSelected(request: Request, env: Env, selection: Prox
     preparation?.headers(headers); preparation?.text(url.href, 16384);
     const gmiCheck = selection.provider.id === "gmi"
       ? await prepareGmiOrganizationBinding(request, env, auth, selection, upstream, url, headers) : undefined;
-    const discoveryCheck = gmiCheck ?? (["openai.models", "radius.config", REQUESTY_MODELS_FORMAT].includes(selection.endpoint.request_format) && selection.capability === "models.list"
+    const discoveryCheck = gmiCheck ?? (["openai.models", "radius.config", "lmstudio.models_native", REQUESTY_MODELS_FORMAT].includes(selection.endpoint.request_format) && selection.capability === "models.list"
       ? await prepareModelDiscoveryOwner(request, env, auth, selection, upstream, url, headers) : undefined);
     if (selection.provider.id === "opencode" || selection.provider.id === "opencode-go") {
       for (const name of openCodeSessionHeaders) headers.delete(name);
@@ -1796,7 +1796,7 @@ async function auditSelectionFailure(request: Request, env: Env, context: Execut
   createProxyAccounting({ context, env, auth, selection, request, compound }).fail(statusCode, status);
 }
 
-async function preauthenticate(request: Request, env: Env, mode: AuthMode, providerId?: string, requirement?: import("./provider-auth").GrantRequirement, selection?: ProxySelection, freshness: "cached" | "authoritative" = "cached"): Promise<AuthorizedIdentity | Response | null> {
+async function preauthenticate(request: Request, env: Env, mode: AuthMode, providerId?: string, requirement?: import("./grant-compatibility").GrantRequirement, selection?: ProxySelection, freshness: "cached" | "authoritative" = "cached"): Promise<AuthorizedIdentity | Response | null> {
   if (mode === "proxy_key") {
     // Continuations select their recorded owner later. Invalid operations must
     // retain their existing error precedence without incrementing counters.

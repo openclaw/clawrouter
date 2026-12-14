@@ -1,10 +1,10 @@
+import consumerRows from "../scripts/openclaw-consumers.json" with { type: "json" };
 import assert from "node:assert/strict";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { types as nodeTypes } from "node:util";
 import { readFileSync } from "node:fs";
 import { stripTypeScriptTypes } from "node:module";
 import test from "node:test";
-import { parse } from "yaml";
 import { runOpenClawConsumer } from "./helpers/openclaw-consumer.mjs";
 
 
@@ -22,7 +22,7 @@ const sourceHead = "d8bb939408aa4d2be7df0161748edb52ebf3b1fb";
 const cases = [
   ...["eof", "preabort", "partial_abort", "provider_error"].map(control => ({ id: "sdk_" + control, mode: control === "eof" || control === "preabort" ? "table" : control, unrestricted: true, control })),
   ...["eof", "preabort", "partial_abort", "provider_error"].map(control => ({ id: "sdk_stream_" + control, mode: control === "eof" || control === "preabort" ? "table" : control, unrestricted: true, control, nativeApi: "stream" })),
-  ...["stream", "streamSimple"].flatMap(action => [false, true].flatMap(versioned => ["table", "measured"].map(mode => ({ id: `sdk_${action.toLowerCase()}_${versioned ? "v1" : "root"}_${mode}`, mode, action, versioned, unrestricted: true })))),
+  ...["stream", "streamSimple"].flatMap(action => [false, true].flatMap(versioned => ["table", "measured", "loose"].map(mode => ({ id: `sdk_${action.toLowerCase()}_${versioned ? "v1" : "root"}_${mode}`, mode, action, versioned, unrestricted: true })))),
   ...["table", "empty", "loose", "malformed", "truncated", "oversized", "error401", "error403", "redirect", "missing", "invalid_owner", "foreign"].map(mode => ({ id: "sdk_catalog_" + mode, mode, action: "catalog" })),
   { id: "sdk_warm_a", mode: "table", expectedGets: 1 }, { id: "sdk_warm_b", mode: "empty" },
   ...["narrow", "broaden", "revoke"].map(action => ({ id: "sdk_held_" + action, mode: "held", action })),
@@ -74,16 +74,15 @@ function actualDrain() {
   return new Function(raise + "; return drainOriginals;")();
 }
 test("LiteLLM row pins the actual native client and retains a complete unique case roster", () => {
-  const workflow = parse(readFileSync(".github/workflows/openclaw-contract.yml", "utf8"));
-  const rows = workflow.jobs.consumer.strategy.matrix.include;
+  const rows = consumerRows;
   assert.equal(new Set(rows.map(row => row.consumer)).size, rows.length);
   assert.equal(rows.filter(row => row.consumer === "litellm").length, 1);
   assert.deepEqual(rows.find(row => row.consumer === "litellm"), { consumer: "litellm", ref: sourceHead, test: "test/openclaw-litellm.test.mjs" });
   assert.match(fixtureText, new RegExp(sourceHead));
   assert.equal(new Set(cases.map(row => row.id)).size, cases.length);
-  assert.equal(cases.length, 36);
+  assert.equal(cases.length, 40);
   assert.equal(cases.filter(row => row.control).length, 8);
-  assert.equal(cases.filter(row => row.action === "stream" || row.action === "streamSimple").length, 8);
+  assert.equal(cases.filter(row => row.action === "stream" || row.action === "streamSimple").length, 12);
   assert.ok(!fixtureText.includes("closeProviderTransportDispatcherPool("));
 });
 test("actual SDK drain joins late cancel and retirement originals and retains undefined rejection", async () => {
@@ -2371,7 +2370,13 @@ test("wrapper delivery actual emitter helper relay and callback retain clean mul
   const helper = readFileSync("test/helpers/openclaw-consumer.mjs", "utf8");
   const outer = readFileSync("test/openclaw-litellm.test.mjs", "utf8");
   const emitterLine = sdk.split("\n").find(line => line.includes("process.stdout.write(wire.prefix + JSON.stringify(record)"));
-  const relayLine = helper.split("\n").find(line => line.includes("t.diagnostic(`OpenClaw"));
+  const nativeCall = '    const result = await promisify(execFile)("pnpm", ["test", testPath, "--maxWorkers=1"], {';
+  assert.equal(helper.split(nativeCall).length, 2, "one default native runner call");
+  const nativeBlock = helper.slice(helper.indexOf(nativeCall), helper.indexOf("  }, () => rm(clientTest));"));
+  const relayLines = nativeBlock.split("\n").filter(line => line.includes("t.diagnostic(`OpenClaw"));
+  assert.equal(relayLines.length, 1, "one stdout relay for the actual default native runner");
+  const [relayLine] = relayLines;
+  assert.match(relayLine, /native test wall time/);
   const callback = outer.match(/await runOpenClawConsumer\(\{ diagnostic\(value\) \{ records\.push\(\.\.\.wire\.parse\(value, delivery\)\); \} \}/)?.[0];
   assert.ok(emitterLine && relayLine && callback);
   const emit = new Function("wire", "record", "process", emitterLine.slice(emitterLine.indexOf("process.stdout.write"), emitterLine.lastIndexOf(";") + 1));

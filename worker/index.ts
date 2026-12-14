@@ -1,6 +1,7 @@
 declare const __CLAWROUTER_LARGE_RUNTIME__: boolean;
 import { emptyUsageSnapshot } from "./usage-sharding.ts";
 import { sessionUsageReport } from "./usage-report-session.ts";
+import { effectiveTierConfig } from "../shared/service-tiers.ts";
 import {lifecycleCall} from './large-http/lifecycle-client.ts';
 import {largeHttpRoute} from './large-http/admission.ts';
 import {largeHttpService} from './large-http/service.ts';
@@ -14,7 +15,8 @@ import { adminApi } from "./admin";
 import {
   avatarResponse, catalogResponse, entitlementResponse, meResponse, modelsResponse, sessionResponse,
 } from "./discovery";
-import { budgetStatus, BudgetLedgerObject, queue, UsageLedgerObject, usageSnapshot, usageSnapshots } from "./ledgers";
+import { budgetStatus, BudgetLedgerObject, queue, UsageLedgerObject } from "./ledgers";
+import { usageSnapshot, usageSnapshots } from "./usage-ledger-client";
 import { GrantCredentialObject } from "./grant-credentials";
 import { budgetPrincipal } from "./budget-scope.ts";
 import { dashboardSecurityHeaders } from "./dashboard-security";
@@ -25,7 +27,7 @@ import { localAuthEnabled, localLogin, localLogout } from "./local-auth";
 import { oauthCallback } from "./oauth";
 import { poolSubmissionApi } from "./pool-submissions.ts";
 import { privateCodex, privatePath } from "./private-codex";
-import { routeCatalog, snapshot } from "./providers";
+import { routeCatalog, snapshot } from "./provider-catalog";
 import { sameOrigin } from "./request-origin";
 import { sessionCredentialsApi } from "./session-credentials";
 import { authenticateProxyKey, inspectKey } from "./proxy-auth";
@@ -207,7 +209,7 @@ async function sessionUsage(request: Request, env: Env): Promise<Response> {
   const params = new URL(request.url).searchParams;
   const budgetsOnly = params.getAll("budgets_only").length === 1 && params.get("budgets_only") === "true";
   const usage = budgetsOnly ? emptyUsageSnapshot("not_requested") : await usageSnapshots(env, policies.map((entry) => ({ policyId: entry.policyId, tenantId: entry.policy.tenantId ?? "default" })), { kind: "principal", id: session.email });
-  const policyRows = await Promise.all(policies.map(async (entry) => ({ policyId: entry.policyId, kid: entry.policyId, tenantId: entry.policy.tenantId ?? "default", enabled: entry.policy.enabled, providers: entry.policy.providers, tokenRole: entry.policy.tokenRole ?? null, monthlyBudgetMicros: entry.policy.monthlyBudgetMicros ?? null, dailyBudgetMicros: entry.policy.dailyBudgetMicros ?? null, weeklyBudgetMicros: entry.policy.weeklyBudgetMicros ?? null, serviceTiers: entry.policy.serviceTiers ?? null, limitHint: entry.policy.limitHint ?? null, requestCostMicros: entry.policy.requestCostMicros ?? null, requestCostsMicros: entry.policy.requestCostsMicros ?? null, budgetScope: entry.policy.budgetScope ?? "policy", budget: await budgetStatus(env, entry.policyId, entry.policy, budgetPrincipal({ credentialId: null, principalId: session.email, policy: entry.policy })) })));
+  const policyRows = await Promise.all(policies.map(async (entry) => ({ policyId: entry.policyId, kid: entry.policyId, tenantId: entry.policy.tenantId ?? "default", enabled: entry.policy.enabled, providers: entry.policy.providers, tokenRole: entry.policy.tokenRole ?? null, monthlyBudgetMicros: entry.policy.monthlyBudgetMicros ?? null, dailyBudgetMicros: entry.policy.dailyBudgetMicros ?? null, weeklyBudgetMicros: entry.policy.weeklyBudgetMicros ?? null, serviceTiers: effectiveTierConfig(entry.policyId, entry.policy.serviceTiers), limitHint: entry.policy.limitHint ?? null, requestCostMicros: entry.policy.requestCostMicros ?? null, requestCostsMicros: entry.policy.requestCostsMicros ?? null, budgetScope: entry.policy.budgetScope ?? "policy", budget: await budgetStatus(env, entry.policyId, entry.policy, budgetPrincipal({ credentialId: null, principalId: session.email, policy: entry.policy })) })));
   return privateJson({ session: publicSession(session), policies: policyRows, usage });
 }
 
