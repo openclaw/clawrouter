@@ -15,7 +15,7 @@ const eventCount = 165_000;
 const profile = process.env.CLAWROUTER_LEDGER_PROFILE === "1";
 const readLimits = {
   admin: 175_000, principal: 65_000, credential: 65_000, "session usage": 75_000,
-  "session report": 125_000, "session events": 5_000, alarm: 1_000, ingest: 100,
+  "session report": 125_000, "session events": 5_000, alarm: 1_000, ingest: 100, activity: 500,
 };
 const baselineSnapshotHashes = {
   admin: "9b5e3e09f91cb0306d4fb32d9ca93727c3725c20cb488ef82c491e4c726f12dc",
@@ -119,7 +119,7 @@ export default { async fetch(request, env, context) {
     await env.POLICY_KV.put("local/sessions/" + await sha256Hex(${JSON.stringify(cookie)}), JSON.stringify({ email: owner, role: "user", createdAt: new Date(now).toISOString(), expiresAtMs: now + day }));
     return Response.json({ ok: true });
   }
-  if (url.pathname.startsWith("/fixture/") || url.pathname === "/snapshot" || url.pathname === "/ingest")
+  if (url.pathname.startsWith("/fixture/") || url.pathname === "/snapshot" || url.pathname === "/ingest" || url.pathname === "/credential-activity")
     return usageStub(env, "fixture", url.searchParams.get("policy_id") ?? policies[0]).fetch(request);
   return handler.fetch(request, env, context);
 } };
@@ -190,5 +190,14 @@ test("retained usage reads on a 165k-event SQLite shard", { timeout: 240_000 }, 
   const params = new URLSearchParams({ from: new Date(query.from).toISOString(), to: new Date(query.to).toISOString(), timezone: query.timezone, cut, limit: "100" });
   assert.equal((await measure("session events", "/v1/session/usage/events?" + params)).value.events.length, 100);
   await measure("alarm", "/fixture/alarm");
+  // Thousands of newer former-owner events on each key; only one has an older current-owner call.
+  const principal = "reassigned@example.com";
+  assert.equal((await measure("ingest", "/ingest", { id: "older", occurred_at_ms: now - 3 * day, tenant_id: "fixture", policy_id: "busy",
+    principal_id: principal, credential_id: "credential-0", provider: "openai", status: "success", total_tokens: 17, actual_cost_micros: 1 })).outcome, "stored");
+  const { activity } = await measure("activity", "/credential-activity", { policyId: "busy", principal, credentialIds: ["credential-0", "credential-1"], now });
+  assert.deepEqual(activity.sort((a, b) => a.credentialId.localeCompare(b.credentialId)), [
+    { credentialId: "credential-0", calls: 1, tokens: 17, lastActiveAt: null },
+    { credentialId: "credential-1", calls: 0, tokens: 0, lastActiveAt: null },
+  ]);
   assert.equal((await measure("ingest", "/ingest", { id: "new", occurred_at_ms: now, tenant_id: "fixture", policy_id: "busy", provider: "openai", status: "success", actual_cost_micros: 1 })).outcome, "stored");
 });

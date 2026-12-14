@@ -399,6 +399,42 @@ by the previous version points at a client, not the release. The token needs
 Account Analytics Read; without `CLOUDFLARE_API_TOKEN` the command uses the
 local `wrangler auth token`. `--json` prints the summary for scripts.
 
+### Responses WebSocket failures
+
+Invocation success and outer HTTP status do not describe every operation on a
+WebSocket. Failed active operations emit one `responses_websocket_failure`
+warning at their first termination decision. Completed/incomplete operations and
+ordinary client disconnects emit no failure warning. Existing usage receipts and
+accounting remain authoritative; this diagnostic does not retry or replay work.
+
+Filter Worker logs by that event, or inspect existing traffic with
+`pnpm exec wrangler tail clawrouter-edge --search responses_websocket_failure --format json`.
+Stop the tail when the bounded observation finishes. Correlate the generated
+`request_id` with usage receipts; `connection_id` groups operations on one socket.
+
+| Field | Meaning |
+| --- | --- |
+| `outcome` | Owned termination: upstream terminal `failed`/`error`, disconnect, protocol rejection, router failure/limit or timeout |
+| `protocol_reason` | Fixed rejection subreason: frame type/size, JSON/frame shape, control acknowledgment or response identity/ownership |
+| `upstream_signal` | Observed upstream `close`, transport `error` or `error_frame`; null when none was observed at that decision |
+| `upstream_close_code` | Numeric upstream close-event code, when available; never a close-reason string |
+| `error_code`, `error_status` | Allowlisted code and bounded numeric status; absent values are null, unrecognized codes are `other` |
+| `sent`, `execution_started` | Whether the operation was sent and whether upstream execution-start evidence was observed |
+
+An upstream error after an interrupt still conservatively owns an
+`upstream_disconnect` outcome; `upstream_signal: error_frame` distinguishes it
+from transport closure without changing settlement. Local dispatch errors can
+also have `outcome: error`; an error outcome or usage 502 alone does not prove
+provider fault. Unknown close codes and absent start evidence do not authorize
+replaying uncertain work. This observes termination decisions, not later
+accounting failures after a successful terminal.
+
+Only fixed fields and generated correlation IDs enter the warning. Request or
+response content, arbitrary error codes/messages, headers, credentials and close
+reasons are excluded. There are no per-token events or additional upstream or
+foreground backend calls. Serialization and existing Cloudflare log ingestion
+occur on failures, so diagnostic volume follows failed-operation volume.
+
 ## Smoke
 
 The deployed smoke checks health, root-to-dashboard redirect behavior, that the
@@ -685,8 +721,9 @@ Policies additionally accept `dailyBudgetMicros`, `serviceTiers: {allowed, model
 and `limitHint`. Daily limits use UTC days and the policy's existing budget
 scope. `limitHint` is trimmed plain text, at most 300 characters, with no control
 characters. Tier lists use canonical lowercase IDs, at most eight per list and
-32 catalog-model overrides. Ultrafast is restricted to the `team_server` policy's
-`openai/gpt-6.1-sol` override.
+32 catalog-model overrides. Only `openclaw_stable` may grant Ultrafast, and only
+on `openai/gpt-6.1-sol`. `team_server` cannot grant Fast/priority or Ultrafast
+on any model; dispatch enforces this for legacy policies and credentials too.
 
 Credential create/PUT accepts `expiresAt` and `serviceTiers`. Admin PUT preserves
 an existing expiry and tier restriction when omitted; omission of `secretSha256`

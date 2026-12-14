@@ -117,18 +117,6 @@ Freeze strategies on development data before a broader private evaluation.
 An efficacy claim needs repeated unseen tasks, a predeclared comparison and
 uncertainty clustered by task. Product rollout remains gated on those results.
 
-## Research basis
-
-- [GitHub Fusion](https://docs.github.com/en/copilot/concepts/models/copilot-fusion)
-  uses Single, Cascade and Critique, selected at runtime.
-- [Coding-agent allocation study](https://arxiv.org/abs/2610.17471) motivates
-  testing planning, implementation and verification separately. Its reported
-  configurations are not matched-budget experiments.
-- [Terminal-Bench 2.1](https://www.tbench.ai/news/terminal-bench-2-1) repaired 28
-  tasks, showing why environment and oracle qualification matter.
-- [Harbor's separate verifier](https://docs.harborframework.com/tasks/separate-verifier)
-  is the interoperability target for a later full agent benchmark adapter.
-
 ## Agent comparison
 
 The credential-free `Benchmark Fusion` package-only workflow also produces
@@ -340,7 +328,4 @@ Pass the helper's qualified `runtimePassed` and `compiler.passed` to the
 caller-side verified workflow as `runtimePassed` and `compilerPassed`,
 respectively. Do not use the raw `tests.passed` flag; it omits count, validity and
 skip checks. Keep the original full
-acceptance suite after the workflow. This helper is opt-in and changes no
-production routing defaults. Its cached-artifact measurement is in
-[`fusion-public-verification-study.json`](fusion-public-verification-study.json);
-those local verifier timings do not establish end-to-end model latency savings.
+acceptance suite after the workflow. This helper is opt-in and changes no production routing defaults.

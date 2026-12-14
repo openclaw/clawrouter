@@ -197,6 +197,26 @@ test("authenticated HTTP catalog and dispatch agree for soft, reserve, unmetered
   assert.equal(f.events.find(event => event.policy_id === "unmetered").cost_basis, "unpriced_usage");
 });
 
+test("Astra persistent work honors reserve, soft, unmetered and explicit fixed policies", async t => {
+  const model = "openai/gpt-6.3-astra", f = await fixture(t, { modelId: model });
+  const body = { model, input: "fixture", reasoning: { experimental: { persistent: { deadline: "24h" } } }, tools: [{ type: "clock" }] };
+  const denied = await f.handlerPost("reserve", body);
+  assert.equal(denied.status, 400);
+  assert.equal((await denied.json()).error.code, "pricing_required");
+  assert.equal(f.upstream.mock.callCount(), 0);
+  assert.ok(!f.ledgerCalls.includes("/reserve"));
+  for (const key of ["soft", "unmetered", "fixed"]) {
+    const response = await f.handlerPost(key, body);
+    assert.equal(response.status, 200, await response.clone().text());
+    await response.json();
+  }
+  await Promise.all(f.pending);
+  for (const key of ["soft", "unmetered"]) assert.equal(f.events.find(e => e.policy_id === key).cost_basis, "unpriced_usage");
+  const fixed = f.events.find(e => e.policy_id === "fixed");
+  assert.equal(fixed.cost_basis, "policy_fixed");
+  assert.equal(fixed.actual_cost_micros, 7);
+});
+
 test("support never authorizes an ineligible grant, model or revoked key", async t => {
   const f = await fixture(t);
   for (const key of ["denied", "other"]) {

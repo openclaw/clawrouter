@@ -15,7 +15,7 @@ const { actualModelCost, estimateModelCost } = await import("../pricing.ts");
 const provider = providerById("openai");
 const responses = provider.endpoints.find(row => row.id === "responses");
 const chat = provider.endpoints.find(row => row.id === "chat_completions");
-const models = ["gpt-6.2-astra", "gpt-6.2-sol"];
+const models = ["gpt-6.2-astra", "gpt-6.2-sol", "gpt-6.3-astra"];
 const replay = { id: "reason_fixture", type: "reasoning", encrypted_content: "synthetic-encrypted-reasoning", summary: [] };
 const call = { id: "fc_fixture", type: "function_call", call_id: "call_fixture", name: "proof", arguments: '{"value":7}', status: "completed" };
 const tool = { type: "function", name: "proof", parameters: { type: "object", properties: { value: { type: "integer" } }, required: ["value"], additionalProperties: false }, strict: true };
@@ -83,8 +83,9 @@ for (const id of models) {
     // Ordinary input + 5% cached reads + 2.5x write ceiling + 5x output.
     assert.equal(actualModelCost(pricing, usage), 274550 * base);
     assert.equal(actualModelCost(pricing, { ...usage, input: 272001 }), 548852 * base);
-    assert.equal(actualModelCost(pricing, { ...usage, serviceTier: "priority" }), 549100 * base);
-    assert.equal(actualModelCost(pricing, { ...usage, serviceTier: "ultrafast" }), 1647300 * base);
+    const standardOnly = id === "gpt-6.3-astra";
+    assert.equal(actualModelCost(pricing, { ...usage, serviceTier: "priority" }), standardOnly ? null : 549100 * base);
+    assert.equal(actualModelCost(pricing, { ...usage, serviceTier: "ultrafast" }), standardOnly ? null : 1647300 * base);
     assert.equal(actualModelCost(pricing, { ...usage, cacheWrite: null }), null);
     assert.equal(actualModelCost(pricing, { ...usage, serviceTier: "future" }), null);
     const estimate = estimateModelCost(pricing, { input: [{ type: "input_image", image_url: "https://example.invalid/fixture.png" }], max_output_tokens: 16, service_tier: "default" }, responses);

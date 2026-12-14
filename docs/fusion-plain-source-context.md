@@ -32,7 +32,7 @@ are rejected. `plainSourceContext` renders the same parsed input directly.
 
 ## Selected-case comparison
 
-[The recorded diagnostic](fusion-plain-source-study.json) compared both layouts
+[The recorded diagnostic](https://github.com/openclaw/clawrouter/blob/f72d83f6cf026abdc86ed4b8e9a74f31b6ea37e6/docs/fusion-plain-source-study.json) compared both layouts
 on two already-exposed Picomatch repairs, with three repetitions per layout.
 Both used compact GPT-6.1 Terra, the same source and tests, cold-cache requests,
 and the same exact-anchor output validator. Layout order alternated across

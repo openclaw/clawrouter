@@ -1,3 +1,4 @@
+import consumerRows from "../scripts/openclaw-consumers.json" with { type: "json" };
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -8,7 +9,6 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import test from "node:test";
-import { parse } from "yaml";
 import snapshot from "../worker/generated/provider-snapshot.json" with { type: "json" };
 import { createWorkerOutcomeFixture } from "./helpers/worker-outcome-fixture.mjs";
 import { runOpenClawConsumer, consumerTypecheckPlan } from "./helpers/openclaw-consumer.mjs";
@@ -90,7 +90,7 @@ const { cloudflareHistory } = new Function(stripTypeScriptTypes(historySource) +
 const marker = "/* OWNED_LIFETIME_IMPLEMENTATION */";
 assert.equal(fixtureText.split(marker).length, 2);
 const assembledFixture = fixtureText.replace(marker, observerSource);
-const workerOutcomePins = {"proxy.ts": "d062a10c096be7575c1e74439bc5197a96b5db9b8e4f225bf81f71d4c4a83eac", "proxy-response.ts": "64b5dc15e6b3a3a00349d3112c6f7964693bbbad522ba024757d05ef5bc38d54", "http-operation.ts": "b530ed9b485191e2752d91a6f6384456f1ab551c97fef08d44919f507b221683"};
+const workerOutcomePins = {"proxy.ts": "222813e4c00c180372ae79ea9e76e16769c26438caf69297bafb22343a9793a6", "proxy-response.ts": "64b5dc15e6b3a3a00349d3112c6f7964693bbbad522ba024757d05ef5bc38d54", "http-operation.ts": "b530ed9b485191e2752d91a6f6384456f1ab551c97fef08d44919f507b221683"};
 const { bundleWorkerOutcome } = createWorkerOutcomeFixture(workerOutcomePins);
 
 // These mutations model a malformed remote catalog, never a shipping offer.
@@ -430,7 +430,7 @@ async function controlBridge(upstream) {
 test("Cloudflare source assembly pins the real SDK and preserves original workflow rows", () => {
   assert.equal(assembledFixture.includes(marker), false); assert.doesNotThrow(() => stripTypeScriptTypes(assembledFixture));
   assert.doesNotThrow(() => new Function(upstreamFixture().replace("export default", "return")));
-  const rows = parse(readFileSync(new URL("../.github/workflows/openclaw-contract.yml", import.meta.url), "utf8")).jobs.consumer.strategy.matrix.include;
+  const rows = consumerRows;
   assert.equal(new Set(rows.map(row => row.consumer)).size, rows.length);
   assert.deepEqual(rows.filter(row => row.consumer === "cloudflare-messages"), [{ consumer: "cloudflare-messages", ref: sourceHead, test: "test/openclaw-cloudflare-messages.test.mjs" }]);
   const provider = snapshot.providers.find(row => row.id === providerId);

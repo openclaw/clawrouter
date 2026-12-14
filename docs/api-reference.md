@@ -864,9 +864,10 @@ Policies add nullable `dailyBudgetMicros` and `weeklyBudgetMicros` (nonnegative 
 `limitHint` (trimmed plain text, at most 300 characters, no controls). Tier lists
 are deduplicated, bounded to eight IDs, with at most 32 known catalog-model
 overrides. Overrides replace global tiers; credential tiers intersect them.
-Personal tier lists may only narrow the policy. The provisioning script can
-patch the team server and `openclaw_stable` policies to allow Ultrafast only on
-`openai/gpt-6.1-sol`. Without configuration, Default, Flex and
+Personal tier lists may only narrow the policy. `team_server` cannot request
+Fast/priority or Ultrafast for any model. The provisioning script can patch
+`openclaw_stable` to allow Ultrafast only on `openai/gpt-6.1-sol`. For ordinary
+policies without configuration, Default, Flex and
 Fast are allowed; Ultrafast/unknown tiers are denied, even without budgets.
 
 Existing monthly status fields remain unchanged. `/v1/usage`, session policy

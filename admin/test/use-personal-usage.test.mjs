@@ -22,6 +22,7 @@ try{
  ({Controls,bind:bindControls}=await import(pathToFileURL(output+'/controls.mjs')));
 }finally{await rm(output,{recursive:true,force:true});}
 const {cursorUsageFixture}=await import('./helpers/personal-usage-cursor.mjs');
+const {DashboardRequestError}=await import('../src/dashboard-fetch.ts');
 const api=await import('../src/complete-usage.ts');
 const {parseUsageRangeInput}=await import('../src/usage-range.ts');
 function nodes(tree){return [tree,...(Array.isArray(tree?.props?.children)?tree.props.children:[tree?.props?.children]).flat(Infinity).filter(Boolean).flatMap(child=>typeof child==='object'?nodes(child):[])];}
@@ -38,9 +39,9 @@ function mount({full=true,audience='personal',controls=false}={}){
  const useRef=initial=>useState(()=>({current:initial}))[0];
  const useEffect=(setup,deps)=>{const i=cursor++,old=effects[i];if(!old||deps.some((v,j)=>!Object.is(v,old.deps[j])))pending.push(()=>{old?.cleanup?.();effects[i]={deps,cleanup:setup()};});};
  const useMemo=(create,deps)=>{const memo=useRef();if(!memo.current||deps.some((v,i)=>!Object.is(v,memo.current.deps[i])))memo.current={deps,value:create()};return memo.current.value;};
- const dependencies={useState,useRef,useEffect,useMemo,emptyFilters,parseUsageRangeInput,...api,downloadUsageFile:file=>downloads.push(file),setTimeout:fn=>{timeouts.set(++id,fn);return id;},clearTimeout:i=>timeouts.delete(i),setInterval:fn=>{intervals.set(++id,fn);return id;},clearInterval:i=>intervals.delete(i)};
+ const dependencies={DashboardRequestError,useState,useRef,useEffect,useMemo,emptyFilters,parseUsageRangeInput,...api,downloadUsageFile:file=>downloads.push(file),setTimeout:fn=>{timeouts.set(++id,fn);return id;},clearTimeout:i=>timeouts.delete(i),setInterval:fn=>{intervals.set(++id,fn);return id;},clearInterval:i=>intervals.delete(i)};
  const hooks=new Function(...Object.keys(dependencies),source+'; return {useUsageReport,usePersonalUsage};')(...Object.values(dependencies));
- const render=()=>{cursor=0;const data=audience==='personal'?hooks.usePersonalUsage(props):hooks.useUsageReport(props,audience);if(controls){bindControls({useState,useEffect});tree=Controls({data:data,keys:[]});}while(pending.length)pending.shift()();return data;};
+ const render=()=>{cursor=0;const data=audience==='personal'?hooks.usePersonalUsage(props):hooks.useUsageReport(props,audience);if(controls){bindControls({useState,useEffect});tree=Controls({data});}while(pending.length)pending.shift()();return data;};
  return {props,requests,downloads,render,get tree(){return tree;},tick:()=>{for(const [i,fn]of [...timeouts]){timeouts.delete(i);fn();}},interval:()=>{for(const fn of intervals.values())fn();},retire:()=>{alive=false;for(const e of effects)e?.cleanup?.();},reads:()=>requests.filter(r=>r.resolve)};
 }
 async function opened(f,value=report({},f.props.scope.session.role==='admin'?'admin':'personal')){f.render();f.render();f.tick();f.reads().at(-1).resolve(outcome(value));await flush();return f.render();}
@@ -51,15 +52,41 @@ test('Home forty refresh ticks use summary without any retained cut; detail open
  const f=mount({full:false});await opened(f,report({cut:null}));for(let i=0;i<40;i++){f.interval();f.render();f.tick();const r=f.reads().at(-1),p=new URL(r.path,'https://console.example').searchParams;assert.equal(p.get('intent'),'summary');assert.equal(p.has('cut'),false);assert.equal(p.get('days'),'7');r.resolve(outcome(report({cut:null})));await flush();f.render();}
  f.props.full=true;f.render();f.render();f.tick();assert.equal(new URL(f.reads().at(-1).path,'https://console.example').searchParams.get('intent'),'browse');f.retire();
 });
+for (const audience of ['personal','admin']) test(audience+' transient failures recover on the same selection without a second API or replaying an export', async () => {
+  const f = mount({audience});
+  f.render(); f.render(); f.tick();
+  f.reads()[0].reject(new DashboardRequestError('unavailable', 503)); await flush();
+  let h = f.render();
+  assert.equal(h.report.state, 'transient'); assert.equal(h.report.value, undefined);
+  await h.startExport('csv'); assert.equal(f.reads().length, 1);
+  f.interval(); f.render(); f.tick();
+  assert.deepEqual(f.reads().map(r => r.path), [f.reads()[0].path, f.reads()[0].path]);
+  f.interval(); f.render(); f.tick(); assert.equal(f.reads().length, 2, 'no overlapping reads');
+  const fresh = report({},audience);
+  f.reads()[1].resolve(outcome(fresh)); await flush(); h = f.render();
+  assert.equal(h.report.value, fresh); assert.equal(h.report.error, '');
+  assert.deepEqual(f.downloads, []); f.retire();
+});
+test('access loss clears prior data and a deterministic refusal does not loop', async () => {
+  for (const status of [400,401,403,422]) {
+    const f = mount(); let h = await opened(f);
+    h.reload(); f.render(); f.tick();
+    f.reads().at(-1).reject(new DashboardRequestError('denied', status)); await flush(); h = f.render();
+    if (status === 401 || status === 403) assert.equal(h.report.value, undefined);
+    f.interval(); f.render(); f.tick(); assert.equal(f.reads().length, 2); f.retire();
+  }
+});
 test('Home polls keep a failed read labelled and remove the summary on confirmed loss of access', async () => {
   const f = mount({full: false}), value = report({cut: null});
   await opened(f, value);
   const poll = () => { f.interval(); f.render(); f.tick(); return f.reads().at(-1); };
-  poll().reject(Error('Temporary failure'));
+  const failure = new DashboardRequestError('Temporary failure', 503);
+  poll().reject(failure);
   await flush();
   const stale = f.render().report;
   assert.equal(stale.value, value);
-  assert.equal(stale.error, 'Temporary failure');
+  assert.equal(stale.error, failure.message);
+  assert.equal(f.reads().length, 2);
   const pending = poll();
   assert.equal(f.render().report, stale);
   pending.resolve({kind: 'no_access'});
@@ -67,6 +94,8 @@ test('Home polls keep a failed read labelled and remove the summary on confirmed
   const denied = f.render().report;
   assert.equal(denied.state, 'no_access');
   assert.equal(denied.value, undefined);
+  poll().reject(failure); await flush();
+  assert.equal(f.render().report.value, undefined);
   f.retire();
 });
 test('presets coalesce and superseded responses cannot publish; late roots released',async()=>{
@@ -74,7 +103,7 @@ test('presets coalesce and superseded responses cannot publish; late roots relea
 });
 for(const audience of ['personal','admin'])test(audience+' refine/back and pages retain exact server bounds, page size and cut; retry retains cursor',async()=>{
  const f=mount({audience});let h=await opened(f);h.showEvents(true);f.render();const first=f.reads().at(-1),p=new URL(first.path,'https://console.example').searchParams;assert.equal(p.get('limit'),'100');assert.equal(p.get('cut'),'a'.repeat(43));assert.equal(p.get('from'),new Date(now-3600000).toISOString());assert.equal(p.has('user'),audience==='admin');
- first.resolve(outcome({events:[{id:'first'}],nextCursor:'c'.repeat(43)}));await flush();h=f.render();h.nextPage();f.render();const second=f.reads().at(-1);assert.match(second.path,/cursor=c{43}/);second.reject(Error('temporary'));await flush();h=f.render();assert.equal(h.page,2);h.retryEvents();f.render();assert.equal(f.reads().at(-1).path,second.path);f.reads().at(-1).resolve(outcome({events:[{id:'second'}],nextCursor:null}));await flush();h=f.render();h.previousPage();h=f.render();h=f.render();assert.equal(h.events.value.events[0].id,'first');
+ first.resolve(outcome({events:[{id:'first'}],nextCursor:'c'.repeat(43)}));await flush();h=f.render();h.nextPage();f.render();const second=f.reads().at(-1);assert.match(second.path,/cursor=c{43}/);second.reject(Error('temporary'));await flush();h=f.render();assert.equal(h.page,2);f.interval();f.render();assert.equal(f.reads().at(-1).path,second.path);f.reads().at(-1).resolve(outcome({events:[{id:'second'}],nextCursor:null}));await flush();h=f.render();h.previousPage();h=f.render();h=f.render();assert.equal(h.events.value.events[0].id,'first');
  h.refine({...(h.query),filters:{...report().query.filters,model:'different'}});f.render();f.tick();assert.equal(f.render().events.value,undefined);const refined=f.reads().at(-1);assert.match(refined.path,/cut=a{43}/);refined.resolve(outcome(report({query:{...report().query,filters:{user:'alice@example.com',model:'different'}}})));await flush();h=f.render();h.back();f.render();f.tick();assert.equal(new URL(f.reads().at(-1).path,'https://console.example').searchParams.has('model'),false);f.retire();
 });
 for(const field of ['epoch','origin','email','subject','tenantId'])test('auth scope transition retires cached reports/cursors: '+field,async()=>{
@@ -348,4 +377,45 @@ for(const audience of ['personal','admin'])test(audience+' calendar UI transport
    }
   }finally{f.retire();await settle();}
  }}finally{server.close();}
+});
+
+for (const loss of [{kind:'no_access'}, {kind:'restart', reason:'authority'}, new DashboardRequestError('Changed',409)]) {
+  test(`losing access during paging retires the report and event data: ${loss.kind ?? loss.status}`, async () => {
+    const f = mount(); const h = await opened(f); h.showEvents(true); f.render();
+    const request = f.reads().at(-1);
+    if (loss instanceof Error) request.reject(loss); else request.resolve(loss);
+    await flush(); const next = f.render();
+    assert.equal(next.report.value, undefined); assert.equal(next.events.value, undefined);
+    assert.ok(next.report.error); await next.startExport('csv'); assert.equal(f.reads().length, 2); f.retire();
+  });
+}
+test('a failed 30-day read cannot label a previous week as 30 days', async () => {
+  const f = mount(); const h = await opened(f); h.preset(30); f.render(); f.tick();
+  f.reads().at(-1).reject(new DashboardRequestError('Unavailable',503)); await flush();
+  const next = f.render(); assert.equal(next.rollingDays, 30); assert.equal(next.report.value, undefined); f.retire();
+});
+
+test('capacity preserves the last labelled result and receipt but does not authorize export', async () => {
+  const f = mount(); const first = await opened(f); const file = await exporting(f);
+  file.final.resolve(outcome({valid:true})); await file.work;
+  first.preset(30); f.render(); f.tick(); f.reads().at(-1).reject(new DashboardRequestError('Capacity',422)); await flush();
+  const h = f.render(); assert.equal(h.report.value, first.report.value); assert.equal(h.report.state,'capacity');
+  assert.equal(h.exportState.report,file.fresh); const before=f.reads().length;
+  await h.startExport('json'); f.interval(); f.render(); f.tick(); assert.equal(f.reads().length,before); f.retire();
+});
+for (const reason of ['capture','validate','authority','forbidden']) test('export access loss retires reports and activity: '+reason, async () => {
+  const f=mount(); const first=await opened(f); first.showEvents(true); f.render();
+  f.reads().at(-1).resolve(outcome({events:[{id:'previous'}],nextCursor:null})); await flush();
+  const h=f.render(); assert.equal(h.events.value.events.length,1);
+  if (reason==='capture') {
+    const work=h.startExport('json'); f.reads().at(-1).resolve({kind:'no_access'}); await work;
+  } else {
+    const {work,final}=await exporting(f);
+    if (reason==='validate') final.resolve({kind:'no_access'});
+    else if (reason==='authority') final.reject(new DashboardRequestError('{"kind":"restart","reason":"authority"}',409));
+    else final.reject(new DashboardRequestError('forbidden',403));
+    await work;
+  }
+  const next=f.render(); assert.equal(next.report.state,'no_access'); assert.equal(next.report.value,undefined);
+  assert.equal(next.events.value,undefined); assert.equal(next.exportState.report,undefined); assert.equal(f.downloads.length,0); f.retire();
 });

@@ -15,12 +15,12 @@ const { snapshot } = await import("../provider-catalog.ts");
 const networkFetch = globalThis.fetch;
 const sol = "openai/gpt-6.1-sol";
 
-async function fixture(t) {
+async function fixture(t, fullPolicyId = "full") {
   const policy = { enabled: true, generation: "v1", providers: ["openai"], models: null, tenantId: "fixture", monthlyBudgetMicros: null, requestCostMicros: null, retainRequestContent: false,
     serviceTiers: { allowed: ["default", "priority", "flex", "ultrafast"] } };
   const limited = { ...policy, models: [sol], serviceTiers: { allowed: ["priority"], models: { [sol]: ["default", "priority"] } } };
   const secrets = { full: "synthetic-full-catalog", limited: "synthetic-limited-catalog" };
-  const credentials = await Promise.all(Object.entries(secrets).map(async ([credentialId, secret]) => ({ credentialId, credential: { enabled: true, secretSha256: await sha256Hex(secret), policyId: credentialId, policyGeneration: "v1", ...(credentialId === "limited" ? { serviceTiers: ["default", "ultrafast"] } : {}) } })));
+  const credentials = await Promise.all(Object.entries(secrets).map(async ([credentialId, secret]) => ({ credentialId, credential: { enabled: true, secretSha256: await sha256Hex(secret), policyId: credentialId === "full" ? fullPolicyId : credentialId, policyGeneration: "v1", ...(credentialId === "limited" ? { serviceTiers: ["default", "ultrafast"] } : {}) } })));
   const records = new Map(), calls = [], pending = [], events = [];
   const env = { OPENAI_API_KEY: "synthetic-upstream-only", POLICY_KV: {
     async get(key, type) { const value = Array.isArray(key) ? new Map(key.map(k => [k, records.get(k) ?? null])) : records.get(key) ?? null;
@@ -35,7 +35,7 @@ async function fixture(t) {
     ? continuations.get(name)
     : { fetch(url, init) { calls.push(new URL(url).pathname); return authority.fetch(url, init); } } };
   const call = (path, body) => authorityCall(env, path, body);
-  await call("/policies/initialize-all", [{ policyId: "full", policy }, { policyId: "limited", policy: limited }]);
+  await call("/policies/initialize-all", [{ policyId: fullPolicyId, policy }, { policyId: "limited", policy: limited }]);
   await call("/credentials/initialize-all", credentials);
   await call("/connections/initialize-all", [{ providerId: "openai", enabled: true }]);
   calls.length = 0;
@@ -171,6 +171,37 @@ test("public same-key HTTP catalog carries authoritative input and context witho
   assert.ok(search.length > 0);
   assert.ok(search.every(offer => !offer.eligible && offer.reasonCode === "pricing_required"), "unmetered policy still needs an explicit standalone search tariff");
   assert.ok(f.calls.every(path => path === "/admission/resolve"), "discovery performs no authority mutations");
+});
+
+test("legacy Team policy caps key inspection, catalog offers and actual HTTP dispatch for all models", async t => {
+  const f = await fixture(t, "team_server"), provider = await catalog(f);
+  const inspect = await (await f.get("full", "/v1/key/inspect")).json();
+  assert.deepEqual(provider.policies, ["team_server"]);
+  assert.equal(inspect.verified, true);
+  for (const model of [sol, "openai/gpt-6.2-astra", "openai/gpt-5.4"]) {
+    assert.deepEqual(inspect.effectiveServiceTiers[model], ["default", "flex"]);
+    for (const tier of ["fast", "priority", "ultrafast"]) {
+      const response = await f.post("full", "/v1/responses", { model, service_tier: tier, input: "fixture" });
+      assert.equal(response.status, 400);
+      assert.equal((await response.json()).error.code, "service_tier_not_allowed");
+    }
+  }
+  assert.equal(f.upstream.mock.callCount(), 0);
+  const offers = provider.offers.filter(offer => offer.modelId === sol && offer.endpoint === "responses");
+  assert.ok(offers.length);
+  for (const offer of offers) assert.deepEqual(offer.permittedServiceTiers, ["default", "flex"]);
+});
+
+test("Astra 6.3 discovery exposes only standard even for a key permitted every tier", async t => {
+  const provider = await catalog(await fixture(t));
+  const model = provider.models.find(model => model.id === "openai/gpt-6.3-astra");
+  assert.deepEqual(model.pricing.serviceTiers.map(card => card.id), ["default"]);
+  for (const endpoint of ["responses", "chat_completions"]) {
+    assert.deepEqual(model.nativeCapabilities.endpoints[endpoint].supportedServiceTiers, ["default"]);
+    const offers = provider.offers.filter(offer => offer.modelId === model.id && offer.endpoint === endpoint);
+    assert.ok(offers.length);
+    for (const offer of offers) assert.deepEqual(offer.permittedServiceTiers, ["default"]);
+  }
 });
 
 test("catalog tier permission is offer/key scoped, preserves model support, and never survives revoked auth", async t => {

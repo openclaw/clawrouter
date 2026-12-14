@@ -1,10 +1,10 @@
+import consumerRows from "../scripts/openclaw-consumers.json" with { type: "json" };
 import assert from "node:assert/strict";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { types as nodeTypes } from "node:util";
 import { readFileSync } from "node:fs";
 import { stripTypeScriptTypes } from "node:module";
 import test from "node:test";
-import { parse } from "yaml";
 import { runOpenClawConsumer } from "./helpers/openclaw-consumer.mjs";
 
 
@@ -74,8 +74,7 @@ function actualDrain() {
   return new Function(raise + "; return drainOriginals;")();
 }
 test("LiteLLM row pins the actual native client and retains a complete unique case roster", () => {
-  const workflow = parse(readFileSync(".github/workflows/openclaw-contract.yml", "utf8"));
-  const rows = workflow.jobs.consumer.strategy.matrix.include;
+  const rows = consumerRows;
   assert.equal(new Set(rows.map(row => row.consumer)).size, rows.length);
   assert.equal(rows.filter(row => row.consumer === "litellm").length, 1);
   assert.deepEqual(rows.find(row => row.consumer === "litellm"), { consumer: "litellm", ref: sourceHead, test: "test/openclaw-litellm.test.mjs" });

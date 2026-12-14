@@ -179,9 +179,15 @@ async function runClientOwned(command,preparation,directory,args,env,onStage=asy
   }finally{await client.close();}
  }
  if(command==='overlap'){
-  const [direction,beforeVersion,afterVersion]=args;if(!['forward','recovery'].includes(direction)||!local.threadId)throw Error('Expected saved thread and direction');versionId(beforeVersion);versionId(afterVersion);
+  const [direction,beforeVersion,afterVersion,transition]=args;if(!['forward','recovery'].includes(direction)||!local.threadId)throw Error('Expected saved thread and direction');versionId(beforeVersion);versionId(afterVersion);
+  if(args.length>4)throw Error('Unexpected overlap transition arguments');
+  const previousVersions=[beforeVersion];
+  if(transition!==undefined){
+   if(direction==='forward'){versionId(transition);previousVersions.push(transition);}
+   else if(transition!=='old-before')throw Error('Unexpected recovery overlap transition');
+  }
   if(evidence.steps.some(s=>s.kind==='overlap'&&s.direction===direction))throw Error('Direction already observed');
-  const beforeRuntime=direction==='forward'||args[3]==='old-before'?p.blueRuntimeSha:p.greenRuntimeSha,afterRuntime=direction==='forward'?p.greenRuntimeSha:p.blueRuntimeSha;
+  const beforeRuntime=direction==='forward'||transition==='old-before'?p.blueRuntimeSha:p.greenRuntimeSha,afterRuntime=direction==='forward'?p.greenRuntimeSha:p.blueRuntimeSha;
   await onStage('native_readiness');assert.ok(nativeWarm(await control.snapshot(beforeVersion),beforeRuntime));
   await onStage('codex_start');
   let {client}=await openSavedCodex({binary,home,key,threadId:local.threadId,env:clientEnv,onStage});
@@ -204,7 +210,7 @@ async function runClientOwned(command,preparation,directory,args,env,onStage=asy
    await client.close();
    await until(async()=>{const s=await api('snapshot');assert.equal(s.replays,0);return s.cases.find(x=>x.id===held&&x.outcome!=='active')&&s.accounting.events.length===s.cases.length;});
    await onStage('native_after_readiness');
-   const after=await observeNativeControl({control,version:afterVersion,previousVersions:[beforeVersion],timeoutMs:10*60000,pollMs:500,
+   const after=await observeNativeControl({control,version:afterVersion,previousVersions,timeoutMs:10*60000,pollMs:500,
     assertOwnership:async()=>{const s=await api('snapshot');assert.equal(s.phase,'ready');assert.equal(s.replays,0);},
     validate:s=>assert(!s.slots.some(x=>x.phase==='blocked'),'blocked native slot'),isReady:s=>nativeWarm(s,afterRuntime)});
    // A DISTINCT follow-up, without repeating the seed, after durable resumption.
@@ -215,7 +221,7 @@ async function runClientOwned(command,preparation,directory,args,env,onStage=asy
    await onStage('fixture_verification');const snap=await api('snapshot');assert.equal(snap.cases.filter(x=>[held,followup].includes(x.id)).length,2);assert.equal(snap.replays,0);
    assert.equal(active.runtimeSha,beforeRuntime);assert.equal(snap.cases.find(x=>x.id===followup).runtimeSha,afterRuntime);
    assert.ok(snap.callbacks.some(x=>x.op==='finish'&&x.runtimeSha===beforeRuntime&&x.at>=closed.at&&x.status===200),'old callback must settle after admission closes');
-   await onStage('evidence_save');evidence.steps.push({kind:'overlap',direction,threadId:local.threadId,beforeVersion,afterVersion,resumedAppServer:true,heldCaseId:held,followupCaseId:followup,startedAt,closed,after:projectPool(after),...completed,followupStartedAt,followup:recalled});
+   await onStage('evidence_save');evidence.steps.push({kind:'overlap',direction,threadId:local.threadId,beforeVersion,afterVersion,...(direction==='forward'&&transition?{intermediateVersion:transition}:{}),resumedAppServer:true,heldCaseId:held,followupCaseId:followup,startedAt,closed,after:projectPool(after),...completed,followupStartedAt,followup:recalled});
    local.pending=null;await save();await onStage('client_close');return {observed:direction,qualified:false};
   }finally{await client.close();}
  }

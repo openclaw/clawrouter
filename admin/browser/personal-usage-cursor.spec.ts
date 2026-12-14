@@ -148,7 +148,7 @@ test('members compare keys, inspect one and return to all keys in the same perio
  const f = await cursorUsage(page);
  try {
   await f.ingest('build-call', { credential_id: 'build-key', model: 'build-model', input_tokens: 12, output_tokens: 4, total_tokens: 16, actual_cost_micros: 15, cost_basis: 'unpriced_usage' });
-  await page.route('**/v1/session/credentials', route => route.fulfill({ json: { credentials: [
+  await page.route('**/v1/session/credentials?activity=1', route => route.fulfill({ json: { credentials: [
    { credentialId: 'build-key', name: 'Renamed build runner', policyId: 'p', principalId: 'member@example.com', enabled: true },
    { credentialId: 'retained-key', name: 'Retired laptop', policyId: 'p', principalId: 'member@example.com', enabled: false },
   ] } }));
@@ -251,7 +251,7 @@ test('members compare keys, inspect one and return to all keys in the same perio
  } finally { f.close(); }
 });
 
-test('a failed refresh keeps key ranks readable but not actionable until Retry succeeds', async ({ page }) => {
+test('a failed refresh keeps key ranks readable but not actionable until reconnection', async ({ page }) => {
  const f = await cursorUsage(page);
  try {
   await f.ingest('session-call', { credential_id: null });
@@ -262,7 +262,7 @@ test('a failed refresh keeps key ranks readable but not actionable until Retry s
   for (const name of keys) await expect(ranks.getByRole('button', { name, exact: true })).toBeEnabled();
   f.failReport();
   await page.getByRole('button', { name: 'Refresh report', exact: true }).click();
-  await expect(page.getByRole('alert')).toContainText('Old displayed report');
+  await expect(page.getByRole('alert')).toContainText('Last successful report');
   for (const name of keys) {
    await expect(ranks.getByText(name, { exact: true })).toBeVisible();
    await expect(ranks.getByRole('button', { name, exact: true })).toHaveCount(0);
@@ -275,7 +275,7 @@ test('a failed refresh keeps key ranks readable but not actionable until Retry s
   const exact = page.getByRole('region', { name: 'Retained usage ranking' });
   for (const name of keys) await expect(exact.getByRole('button', { name: 'member@example.com · ' + name, exact: true })).toBeDisabled();
   await page.getByRole('tab', { name: 'Overview', exact: true }).click();
-  await page.getByRole('button', { name: 'Retry report' }).click();
+  await page.evaluate(() => { window.dispatchEvent(new Event('online')); });
   for (const name of keys) await expect(ranks.getByRole('button', { name, exact: true })).toBeEnabled();
   await expect(ranks).toContainText('select a name to filter');
   await expect(page.getByRole('combobox', { name: 'Current own-key selector' })).toBeEnabled();
@@ -319,7 +319,7 @@ test('Activity distinguishes a pending page, a blocked report, and an independen
   await apply.click();
   const alert = summary.getByRole('alert');
   await expect(alert).toContainText('Injected report failure');
-  await expect(alert).toContainText('Old displayed report');
+  await expect(alert).toContainText('Last successful report');
   await expect(summary).toContainText('Selected key = old-key');
   release.resolve();
   await expect(calls).toHaveText('1');
@@ -328,18 +328,18 @@ test('Activity distinguishes a pending page, a blocked report, and an independen
   await expect(rows(page)).toHaveCount(0);
   expect(reads(f, 'events').filter(url => url.searchParams.get('key') === 'new-key')).toHaveLength(0);
   const blocked = await recent.innerText();
-  expect.soft(blocked).toContain('Retry the report above to load recent calls.');
+  expect.soft(blocked).toContain('Recent calls are unavailable for this selection.');
   expect.soft(blocked).not.toContain('Loading recent model calls');
 
   f.failEvents();
-  await alert.getByRole('button', { name: 'Retry report' }).click();
+  await page.evaluate(() => { window.dispatchEvent(new Event('online')); });
   await expect(calls).toHaveText('2');
   await expect(summary).toContainText('Selected key = new-key');
   await expect(download).toBeEnabled();
   await expect(recent.getByRole('alert')).toContainText('Injected event failure');
   const reportReads = reads(f, 'report').length;
   const failedPage = reads(f, 'events').at(-1)!.search;
-  await recent.getByRole('button', { name: 'Retry recent calls' }).click();
+  await page.evaluate(() => { window.dispatchEvent(new Event('online')); });
   await expect(rows(page)).toContainText(['new-model-2', 'new-model-1']);
   await expect(recent.getByRole('alert')).toHaveCount(0);
   expect(reads(f, 'events').at(-1)!.search).toBe(failedPage);
@@ -357,7 +357,7 @@ test('same-root retries preserve exact cursor; navigation retires roots and reen
   await page.goto('/dashboard/my-usage');await activity(page);await expect(rows(page)).toHaveCount(100);
   f.failEvents();await page.getByRole('button',{name:'Next page',exact:true}).click();await expect(page.getByRole('alert')).toContainText('Injected event failure');
   const failed=reads(f,'events').at(-1)!.search,reportCount=reads(f,'report').length;
-  await page.getByRole('button',{name:'Retry recent calls',exact:true}).click();await expect(rows(page)).toHaveCount(42);expect(reads(f,'events').at(-1)!.search).toBe(failed);expect(reads(f,'report')).toHaveLength(reportCount);
+  await page.evaluate(() => { window.dispatchEvent(new Event('online')); });await expect(rows(page)).toHaveCount(42);expect(reads(f,'events').at(-1)!.search).toBe(failed);expect(reads(f,'report')).toHaveLength(reportCount);
   const oldCut=reads(f,'events').at(-1)!.searchParams.get('cut');
   await page.getByRole('button',{name:'Catalog',exact:true}).click();await f.advance();
   await page.getByRole('button',{name:'My usage',exact:true}).click();await activity(page);await expect(rows(page)).toHaveCount(100);await expect(page.getByText('Page 1',{exact:true})).toBeVisible();
@@ -469,8 +469,8 @@ test('failed report retry creates a fresh root; custom range stays pinned on ref
   await page.goto('/dashboard/my-usage');await pageTwo(page);const from=new Date(f.now-3600000).toISOString(),to=f.end();
   await custom(page,from,to);await expect(rows(page)).toHaveCount(100);await pageTwo(page);
   const before=reads(f,'events').at(-1)!.searchParams.get('cut');f.failReport();await page.getByRole('button',{name:'Refresh report',exact:true}).click();
-  await expect(page.getByRole('alert')).toContainText('Injected report failure');await expect(page.getByRole('alert')).toContainText('Old displayed report');
-  await page.getByRole('button',{name:'Retry report',exact:true}).click();await expect(rows(page)).toHaveCount(100);await expect(page.getByText('Page 1',{exact:true})).toBeVisible();
+  await expect(page.getByRole('alert')).toContainText('Injected report failure');await expect(page.getByRole('alert')).toContainText('Last successful report');
+  await page.evaluate(() => { window.dispatchEvent(new Event('online')); });await expect(rows(page)).toHaveCount(100);await expect(page.getByText('Page 1',{exact:true})).toBeVisible();
   const latest=reads(f,'events').at(-1)!.searchParams;expect(latest.get('from')).toBe(from);expect(latest.get('to')).toBe(to);expect(latest.get('cut')).not.toBe(before);expect(latest.has('cursor')).toBe(false);
   await pageTwo(page);await page.getByRole('button',{name:'Previous page',exact:true}).click();await expect(rows(page)).toHaveCount(100);expect(f.invalid).toEqual([]);
  }finally{f.close();}
@@ -483,7 +483,7 @@ for(const timezone of ['UTC','America/Los_Angeles']){
    await expect(page.getByLabel('Start',{exact:true})).toHaveValue(from);await expect(page.getByLabel('End (exclusive)',{exact:true})).toHaveValue(to);
    await page.getByRole('combobox',{name:'Group by',exact:true}).selectOption('provider');await expect(page.getByRole('alert')).toContainText('Outside retained range');
    await page.getByLabel('Model (exact)',{exact:true}).fill('missing-model');await page.getByRole('button',{name:'Apply filters',exact:true}).click();await expect(page.getByRole('alert')).toContainText('Outside retained range');
-   await page.getByRole('button',{name:'Retry report',exact:true}).click();await expect(page.getByRole('alert')).toContainText('Outside retained range');expect(reads(f,'events')).toHaveLength(count);
+   await expect(page.getByRole('button',{name:'Retry report',exact:true})).toHaveCount(0);await expect(page.getByRole('alert')).toContainText('Outside retained range');expect(reads(f,'events')).toHaveLength(count);
    await page.getByLabel('Model (exact)',{exact:true}).fill('');await custom(page,new Date(f.now-3600000).toISOString(),f.end(),timezone);await expect(rows(page)).toHaveCount(100);expect(f.invalid).toEqual([]);
   }finally{f.close();}
  });
@@ -493,7 +493,7 @@ for(const timezone of ['UTC','America/Los_Angeles']){
    const from=new Date(f.now-30*86400000).toISOString(),to=new Date(f.now-86400000).toISOString();f.failEvents();await custom(page,from,to,timezone);
    await expect(page.getByRole('alert')).toContainText('Injected event failure');const failed=reads(f,'events').at(-1)!;expect(Date.parse(failed.searchParams.get('from')!)).toBeGreaterThan(Date.parse(from));expect(failed.searchParams.get('to')).toBe(to);
    await page.getByText('Report scope and capture dates',{exact:true}).click();await expect(page.locator('.personalRange')).toContainText('Start clipped from '+from);
-   await page.getByRole('button',{name:'Retry recent calls',exact:true}).click();await expect(page.getByText('No recent model calls for these filters.',{exact:true})).toBeVisible();expect(reads(f,'events').at(-1)!.search).toBe(failed.search);
+   await page.evaluate(() => { window.dispatchEvent(new Event('online')); });await expect(page.getByText('No recent model calls for these filters.',{exact:true})).toBeVisible();expect(reads(f,'events').at(-1)!.search).toBe(failed.search);
    await page.getByRole('combobox',{name:'Group by',exact:true}).selectOption('key');await expect(page.getByRole('alert')).toHaveCount(0);expect(f.invalid).toEqual([]);
   }finally{f.close();}
  });
@@ -502,7 +502,7 @@ for(const timezone of ['UTC','America/Los_Angeles']){
    await page.goto('/dashboard/my-usage');await activity(page);await expect(rows(page)).toHaveCount(100);f.failEvents();
    await custom(page,new Date(f.now-2*86400000).toISOString(),new Date(f.now-86400000).toISOString(),timezone);
    await expect(page.getByText('No calls in discovered locations for this range for your current access.',{exact:true})).toBeVisible();await expect(page.getByRole('alert')).toContainText('Injected event failure');
-   const failed=reads(f,'events').at(-1)!.search;await page.getByRole('button',{name:'Retry recent calls',exact:true}).click();await expect(page.getByText('No recent model calls for these filters.',{exact:true})).toBeVisible();expect(reads(f,'events').at(-1)!.search).toBe(failed);expect(f.invalid).toEqual([]);
+   const failed=reads(f,'events').at(-1)!.search;await page.evaluate(() => { window.dispatchEvent(new Event('online')); });await expect(page.getByText('No recent model calls for these filters.',{exact:true})).toBeVisible();expect(reads(f,'events').at(-1)!.search).toBe(failed);expect(f.invalid).toEqual([]);
   }finally{f.close();}
  });
 }

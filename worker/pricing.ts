@@ -221,6 +221,9 @@ export function requestPricingGap(pricing: ModelPricing | null | undefined, body
   // Saved Responses prompts retain tools; an opaque reference cannot prove
   // that the effective request has only the declared token charges.
   if (requestFormat === "openai.responses" && body.prompt != null) return "hosted_tool_usage";
+  // A persistent deadline bounds elapsed time, not cumulative server-side inference.
+  if (requestFormat === "openai.responses" && isObject(body.reasoning) && isObject(body.reasoning.experimental)
+    && body.reasoning.experimental.persistent != null) return "hosted_tool_usage";
   if (requestFormat === "openai.responses" && isObject(body.multi_agent) && body.multi_agent.enabled === true) return "hosted_tool_usage";
   if (requestFormat === "anthropic.messages" && Array.isArray(body.mcp_servers) && body.mcp_servers.length) return "hosted_tool_usage";
   // Claude bills compaction iterations outside the ordinary top-level usage.

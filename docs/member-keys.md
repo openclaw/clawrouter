@@ -29,9 +29,11 @@ repeatable `--model`, `--weekly-usd`, optional `--daily-usd` / `--monthly-usd`, 
 The default hint directs heavy users to the OpenClaw team server without a
 personal cap. The script does not create keys or change Access configuration.
 
-`--team-server` also prepares an unbudgeted `team_server` policy. It allows
-Ultrafast only on `openai/gpt-6.1-sol`; other models, including
-`openai/gpt-6-astra`, retain Default, Flex and Fast. Attach a team-server key
+`--team-server` also prepares an unbudgeted `team_server` policy with Default
+and Flex. The canonical policy ID cannot use Fast (`priority`) or Ultrafast on
+any model, even with an older permissive policy, key, or model override.
+Deploying the Worker enforces the ceiling without rotating keys or rewriting
+those records. A narrower existing restriction still applies. Attach a team-server key
 separately with the console or existing `cf:key:put` flow. Do not assign the
 team policy to the general members group.
 
@@ -41,16 +43,16 @@ Every key for that principal under that policy shares the allowance. An optional
 daily or monthly cap is enforced independently; neither is configured by default.
 Weeks follow ISO week numbering and reset Monday at 00:00 UTC.
 
-### Patch existing team and Stable policies
+### Patch an existing Stable policy
 
 To preserve an existing policy's budget, routing, providers, models, and other
-settings, use the repeatable `--ultrafast-policy` option. The intended targets
-are the team server policy (normally `team_server`) and `openclaw_stable`:
+settings, use `--ultrafast-policy openclaw_stable`. The Team policy is not
+an eligible target:
 
 ```sh
-pnpm cf:members -- --ultrafast-policy team_server --ultrafast-policy openclaw_stable
+pnpm cf:members -- --ultrafast-policy openclaw_stable
 # After reviewing the preview:
-pnpm cf:members -- --ultrafast-policy team_server --ultrafast-policy openclaw_stable --apply
+pnpm cf:members -- --ultrafast-policy openclaw_stable --apply
 ```
 
 This mode reads the admin API even for a dry run and requires the URL and token.

@@ -2,6 +2,7 @@ import { responseEventIdentities, responseIdentity, type ResponseIdentity } from
 import { WebSocketContinuationWitnesses } from "./websocket-continuation-witnesses.ts";
 import { BodyLease } from "./body-budget.ts";
 import { JsonBodyStructureLimit, parseBoundedJson, utf8Length } from "./json-body.ts";
+import { responsesFailureObservation, type ResponsesFailureDetails, type ResponsesFailureObservation, type ResponsesProtocolReason } from "./responses-websocket-diagnostics.ts";
 
 type Frame = Record<string, unknown>;
 export type ResponsesCloseCause = "client_disconnect" | "upstream_disconnect" | "client_protocol_error" | "upstream_protocol_error" | "router_limit" | "router_error" | "timeout";
@@ -38,6 +39,7 @@ export type ResponsesControlObservation = { eventType: "response.create" | "resp
 
 interface SessionOptions {
   observeControl?(event: ResponsesControlObservation): void;
+  observeFailure?(event: ResponsesFailureObservation): void;
   admit(body: Frame, lane: string | null, requestId: string, pin: string | null, signal: AbortSignal, witnesses: WebSocketContinuationWitnesses): Promise<AdmittedResponse>;
   waitUntil(promise: Promise<unknown>): void;
   limits?: Partial<typeof DEFAULT_LIMITS>;
@@ -255,8 +257,8 @@ export class ResponsesWebSocketSession {
         this.upstream = socket;
         if (this.ending) { socket.close(1000, "session closed"); return socket; }
         socket.addEventListener("message", (event) => this.upstreamMessage(event.data));
-        socket.addEventListener("close", () => this.close("upstream_disconnect"));
-        socket.addEventListener("error", () => this.close("upstream_disconnect"));
+        socket.addEventListener("close", (event) => this.close("upstream_disconnect", 1000, undefined, { upstreamSignal: "close", upstreamCloseCode: event.code }));
+        socket.addEventListener("error", () => this.close("upstream_disconnect", 1000, undefined, { upstreamSignal: "error" }));
         return socket;
       });
       const socket = await this.connecting;
@@ -302,14 +304,15 @@ export class ResponsesWebSocketSession {
 
   private upstreamMessage(data: unknown): void {
     if (this.ending) return;
-    if (typeof data !== "string" || utf8Length(data) > this.limits.upstreamFrameBytes) { this.close("upstream_protocol_error", 1009); return; }
+    if (typeof data !== "string") { this.protocolFailure("frame_type", 1009); return; }
+    if (utf8Length(data) > this.limits.upstreamFrameBytes) { this.protocolFailure("frame_size", 1009); return; }
     let event: Frame;
-    try { event = JSON.parse(data); } catch { this.close("upstream_protocol_error", 1011); return; }
-    if (!event || typeof event !== "object" || Array.isArray(event)) { this.close("upstream_protocol_error", 1011); return; }
+    try { event = JSON.parse(data); } catch { this.protocolFailure("invalid_json"); return; }
+    if (!event || typeof event !== "object" || Array.isArray(event)) { this.protocolFailure("invalid_frame"); return; }
     const lane = typeof event.stream_id === "string" ? event.stream_id : "";
     if (event.type === "response.interrupt.accepted" || event.type === "response.interrupt.failed") {
       if ((event.stream_id !== undefined && (typeof event.stream_id !== "string" || !/^[A-Za-z0-9_.-]{1,256}$/.test(lane))) || typeof event.response_id !== "string" || !this.interrupts.get(lane)?.has(event.response_id)) {
-        this.close("upstream_protocol_error", 1011);
+        this.protocolFailure("invalid_control_ack");
         return;
       }
       // Control ACKs neither publish continuation ownership nor settle work.
@@ -321,7 +324,7 @@ export class ResponsesWebSocketSession {
     if (event.type === "error" && this.interruptCount) {
       // Errors have no control request correlation. Even a late interrupt can
       // fail while a successor runs; close and retain sent-work estimates.
-      this.close("upstream_disconnect", 1000, data);
+      this.close("upstream_disconnect", 1000, data, this.upstreamError(event));
       return;
     }
     const response = event.response && typeof event.response === "object" ? event.response as Frame : null;
@@ -333,23 +336,23 @@ export class ResponsesWebSocketSession {
     if (op?.ending) return;
     let identities: ResponseIdentity[];
     try { identities = responseEventIdentities(event); }
-    catch { this.close("upstream_protocol_error", 1011); return; }
-    if (identities.length && !op?.sent) { this.close("upstream_protocol_error", 1011); return; }
+    catch { this.protocolFailure("invalid_response_identity"); return; }
+    if (identities.length && !op?.sent) { this.protocolFailure("unowned_response"); return; }
     if (op?.sent && responseId) {
       // A late terminal from the previous turn must never bind the next turn.
       // Metadata can identify the response before execution actually starts.
       const starts = event.type === "response.created" || event.type === "response.in_progress";
-      if (!op.responseId && !starts && event.type !== "response.metadata") { this.close("upstream_protocol_error", 1011); return; }
-      if (op.responseId && op.responseId !== responseId) { this.close("upstream_protocol_error", 1011); return; }
+      if (!op.responseId && !starts && event.type !== "response.metadata") { this.protocolFailure("missing_response_start"); return; }
+      if (op.responseId && op.responseId !== responseId) { this.protocolFailure("response_id_changed"); return; }
       op.responseId = responseId;
       if (starts) op.executionStarted = true;
     }
-    if (outcome && outcome !== "error" && (!responseId || !op?.responseId)) { this.close("upstream_protocol_error", 1011); return; }
+    if (outcome && outcome !== "error" && (!responseId || !op?.responseId)) { this.protocolFailure("unowned_terminal"); return; }
     if (op?.sent && outcome) {
       if (responseId) this.terminalIds.set(lane, responseId);
-      this.claim(op, outcome, event);
+      this.claim(op, outcome, event, event.type === "error" ? this.upstreamError(event) : undefined);
     }
-    if (event.type === "error" && !lane && !op?.sent) { this.close("upstream_disconnect", 1000, data); return; }
+    if (event.type === "error" && !lane && !op?.sent) { this.close("upstream_disconnect", 1000, data, this.upstreamError(event)); return; }
     this.publish(data, op?.sent ? op : undefined, identities, event);
     if (op?.ending) this.options.waitUntil(this.finish(op, op.ending.outcome, op.ending.terminal));
   }
@@ -390,9 +393,9 @@ export class ResponsesWebSocketSession {
     this.close("router_error", 1000, { code: "response_timeout", message: "Response exceeded the router execution deadline; open a new connection.", status: 504, lane: op.lane });
   }
 
-  private finish(op: Operation, outcome: Outcome, terminal: Frame | null): Promise<void> {
+  private finish(op: Operation, outcome: Outcome, terminal: Frame | null, details?: ResponsesFailureDetails): Promise<void> {
     if (op.settling) return op.settling;
-    this.claim(op, outcome, terminal);
+    this.claim(op, outcome, terminal, details);
     if (!op.admitted) return Promise.resolve();
     const ending = op.ending!;
     op.settling = op.publication.then(() => {
@@ -413,10 +416,22 @@ export class ResponsesWebSocketSession {
     return op.settling;
   }
 
-  private claim(op: Operation, outcome: Outcome, terminal: Frame | null): void {
+  private claim(op: Operation, outcome: Outcome, terminal: Frame | null, details?: ResponsesFailureDetails): void {
     if (op.ending) return;
     clearTimeout(op.timer);
     op.ending = { outcome, terminal };
+    if (this.options.observeFailure && outcome !== "completed" && outcome !== "incomplete" && outcome !== "client_disconnect") {
+      try { this.options.observeFailure(responsesFailureObservation(op.requestId, outcome, terminal, op.sent, op.executionStarted, details)); }
+      catch { /* Diagnostics cannot change termination ownership or accounting. */ }
+    }
+  }
+
+  private protocolFailure(reason: ResponsesProtocolReason, code = 1011): void {
+    this.close("upstream_protocol_error", code, undefined, { protocolReason: reason });
+  }
+
+  private upstreamError(event: Frame): ResponsesFailureDetails {
+    return { upstreamSignal: "error_frame", errorCode: (event.error as Frame | null)?.code, errorStatus: event.status };
   }
 
   private releaseFrame(op: Operation): void {
@@ -461,7 +476,7 @@ export class ResponsesWebSocketSession {
     try { this.client.send(message); } catch { this.close("client_disconnect"); }
   }
 
-  close(cause: ResponsesCloseCause = "router_error", code = 1000, notice?: ErrorNotice | string): void {
+  close(cause: ResponsesCloseCause = "router_error", code = 1000, notice?: ErrorNotice | string, details?: ResponsesFailureDetails): void {
     if (this.ending) return;
     this.ending = cause;
     this.witnesses.close();
@@ -471,7 +486,7 @@ export class ResponsesWebSocketSession {
       queue.length = 0;
     }
     const operations = [...this.active.values(), ...this.settling];
-    for (const op of operations) this.options.waitUntil(this.finish(op, cause, null));
+    for (const op of operations) this.options.waitUntil(this.finish(op, cause, null, details));
     for (const op of operations) {
       const ownedCause = op.ending!.outcome;
       op.controller.abort(new ResponsesOperationAborted(ownedCause === "timeout" ? "timeout" : cause));

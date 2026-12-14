@@ -11,6 +11,7 @@ import { normalizeRequestCosts } from "../shared/request-pricing.ts";
 import { authorizationTimestamp, refreshExpiryWarning } from "../shared/refresh-expiry.ts";
 import { budgetCapsCall } from "./authority-budgets.ts";
 import { effectiveBudgetPolicy, normalizeBudgetOverride } from "./budget-overrides.ts";
+import { premiumServiceTier, teamServerPolicyId } from "../shared/service-tiers.ts";
 import { normalizePolicyTiers } from "./service-tiers.ts";
 import { normalizeLimitHint } from "./policy-limits.ts";
 import { validGrantKey } from "./grant-routing.ts";
@@ -405,8 +406,12 @@ async function policyMutation(request: Request, env: Env, rest: string): Promise
     }
   }
   else throw new HttpError(405, "method_not_allowed", "admin method is not allowed");
-  const ultrafastPolicy = id === "team_server" || id === "openclaw_stable";
-  if (policy.serviceTiers?.allowed.includes("ultrafast") || Object.entries(policy.serviceTiers?.models ?? {}).some(([model, tiers]) => tiers.includes("ultrafast") && (!ultrafastPolicy || model !== "openai/gpt-6.1-sol"))) throw new HttpError(400, "invalid_policy", "ultrafast may only be granted by team_server or openclaw_stable for openai/gpt-6.1-sol");
+  // Revocation must also work on policies created before the ceiling existed.
+  if (!revoke && policy.serviceTiers) {
+    const { allowed, models } = policy.serviceTiers;
+    if (id === teamServerPolicyId && (allowed.some(premiumServiceTier) || Object.values(models ?? {}).some(tiers => tiers.some(premiumServiceTier)))) throw new HttpError(400, "invalid_policy", "team_server cannot grant Fast, priority or Ultrafast");
+    if (allowed.includes("ultrafast") || Object.entries(models ?? {}).some(([model, tiers]) => tiers.includes("ultrafast") && (id !== "openclaw_stable" || model !== "openai/gpt-6.1-sol"))) throw new HttpError(400, "invalid_policy", "ultrafast may only be granted by openclaw_stable for openai/gpt-6.1-sol");
+  }
   if (Object.keys(policy.grantRouting?.sharedGrants ?? {}).length) {
     const authorization = await authorizeAdmin(request, env);
     if (authorization instanceof Response) return authorization;

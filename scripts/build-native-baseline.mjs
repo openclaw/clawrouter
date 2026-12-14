@@ -33,6 +33,17 @@ export class NativeRehearsalState extends DeployedJournal {
  }
 }
 `);
+    // The old production implementation remains archived. Only its isolated
+    // subclass seeds the blocked old format, after real acknowledged retirement.
+    await copyFile(new URL('../worker/native-rehearsal/blocked.ts',import.meta.url),join(source,'worker/native-rehearsal/blocked.ts'));
+    await copyFile(join(source,'worker/native-rehearsal-entry.ts'),join(source,'worker/native-rehearsal-deployed-entry.ts'));
+    await writeFile(join(source,'worker/native-rehearsal-entry.ts'),`import deployed,{LargeHttpPool as Pool,LargeHttpSlot as Slot} from './native-rehearsal-deployed-entry.ts';
+import {blockedActors,blockedRoute} from './native-rehearsal/blocked.ts';
+export * from './native-rehearsal-deployed-entry.ts';
+const actors=blockedActors(Pool,Slot);
+export const LargeHttpPool=actors.Pool,LargeHttpSlot=actors.Slot;
+export default {...deployed,async fetch(r,e,ctx){return await blockedRoute(r,e)??deployed.fetch(r,e,ctx);}};
+`);
     edge = await build({absWorkingDir:source,nodePaths:[resolve('node_modules')],entryPoints:['worker/native-rehearsal-entry.ts'],bundle:true,write:false,format:'esm',platform:'browser',external:['cloudflare:workers'],
       define:{__LARGE_HTTP_RUNTIME_SHA__:JSON.stringify(runtimeSha),__LARGE_HTTP_RUNTIME_BYTES__:String(runtimeBytes)},logLevel:'silent'});
   } finally { await rm(source,{recursive:true,force:true}); }

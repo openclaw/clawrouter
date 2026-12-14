@@ -4,6 +4,7 @@ import type { PlaygroundHttpResponse } from "./ui-types";
 export class DashboardRequestError extends Error {
   status: number;
   code: string | null;
+  readonly usageAccessChanged: boolean = false;
   constructor(message: string, status: number) {
     // Callers publish this text as action status; even success-looking server text is a failure.
     super(`Request failed (${status}): ${message}`);
@@ -11,6 +12,7 @@ export class DashboardRequestError extends Error {
     this.code = null;
     try {
       const value = JSON.parse(message);
+      this.usageAccessChanged = status === 409 && value?.kind === 'restart' && value.reason === 'authority';
       if (typeof value?.error?.code === "string") this.code = value.error.code;
       if (typeof value?.error?.message === "string" && value.error.message.trim()) {
         this.message = `Request failed (${status}): ${value.error.message.trim()}`;

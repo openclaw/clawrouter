@@ -1,39 +1,31 @@
-import { type FormEvent, useEffect, useRef, useState } from "react";
-import { ArrowUp, Bot, Bug, MessageSquare, Plus, ServerCog, SlidersHorizontal } from "lucide-react";
+import { useConsole } from "../console-controller-context";
+import { useEffect, useRef, useState } from "react";
+import { ArrowUp, Bot, Bug, Plus, ServerCog, SlidersHorizontal } from "lucide-react";
 import {
   errorMessage,
   readinessLabel,
 } from "../domain";
 import { InlineError, InlineNote, PanelTitle } from "../components";
 import { playgroundCurl } from "../ui-helpers";
-import type { PlaygroundForm, PlaygroundTurn, ProviderAccess, ProviderReadiness, RouteCatalog } from "../ui-types";
+import type { PlaygroundForm, RouteCatalog } from "../ui-types";
 import type { PlaygroundDraftError } from "../hooks/use-playground";
 import { OfferPicker } from "../offer-picker";
 import type { CatalogTarget, targetRequest } from "../catalog-offers";
 
-export function PlaygroundScreen({ form, setForm, targets, selection, onSelect, blocker, advisory, catalogNotice, assess, selectedServiceRoute, accessByProvider, readinessByProvider, requestMode, setRequestMode, turns, selectedTurnId, setSelectedTurnId, error, onRun, onNewConversation, busy }: {
-  form: PlaygroundForm;
-  setForm: (form: PlaygroundForm) => void;
-  targets: CatalogTarget[];
-  selection: CatalogTarget | null;
-  onSelect: (target: CatalogTarget | null) => void;
-  blocker: string | null;
-  advisory: string;
-  catalogNotice: string;
-  assess: () => ReturnType<typeof targetRequest> | null;
-  selectedServiceRoute?: RouteCatalog["manifestProxy"][number];
-  accessByProvider: Map<string, ProviderAccess>;
-  readinessByProvider: Record<string, ProviderReadiness>;
-  requestMode: "json" | "curl";
-  setRequestMode: (mode: "json" | "curl") => void;
-  turns: PlaygroundTurn[];
-  selectedTurnId: string;
-  setSelectedTurnId: (id: string) => void;
-  error: PlaygroundDraftError | null;
-  onRun: (event: FormEvent) => void;
-  onNewConversation: () => void;
-  busy: boolean;
-}) {
+export function PlaygroundScreen() {
+  const { playground, session, catalog } = useConsole();
+  const { targets, catalogNotice, accessByProvider, providerReadiness: readinessByProvider } = catalog;
+  const {
+    form, setForm, selection, selectTarget: onSelect, blocker, advisory, assess, selectedServiceRoute,
+    requestMode, setRequestMode, turns, selectedTurnId, setSelectedTurnId, error,
+    run: onRun, resetConversation: onNewConversation,
+  } = playground;
+  const busy = session.busy || playground.running;
+  const focusControls = useRef(false);
+  function openControls() {
+    focusControls.current = true;
+    setSelectedTurnId("setup");
+  }
   const transcript = useRef<HTMLDivElement>(null);
   const formElement = useRef<HTMLFormElement>(null);
   const selectedProvider = selection?.provider;
@@ -66,36 +58,15 @@ export function PlaygroundScreen({ form, setForm, targets, selection, onSelect, 
     <form ref={formElement} className="playgroundLayout chatPlayground" onSubmit={onRun}>
       <section className="chatWorkspace">
         <header className="chatHeader">
-          <div>
-            <span className="conversationKicker"><MessageSquare aria-hidden="true" /> Live conversation</span>
-            <strong>{form.mode === "model" ? selection?.offer.modelId ?? "Select a model" : `${selectedProvider ?? "service"} / ${selection?.offer.endpoint ?? "route"}`}</strong>
-          </div>
-          <button type="button" className="buttonSecondary" onClick={onNewConversation}><Plus className="buttonIcon" aria-hidden="true" /> New chat</button>
+          <strong>{form.mode === "model" ? selection?.offer.modelId ?? "Select a model" : `${selectedProvider ?? "service"} / ${selection?.offer.endpoint ?? "route"}`}</strong>
+          {(turns.length > 0 || busy || form.prompt) && <button type="button" className="buttonSecondary" onClick={() => {
+            onNewConversation();
+            formElement.current?.querySelector("textarea")?.focus();
+          }}><Plus className="buttonIcon" aria-hidden="true" /> New chat</button>}
         </header>
 
-        <div className="chatTranscript" ref={transcript} aria-live="polite">
-          {!turns.length ? (
-            <div className="chatEmpty">
-              {form.mode === "service" ? (
-                <>
-                  <span><ServerCog aria-hidden="true" /></span>
-                  <h2>Test the selected service route.</h2>
-                  <p>Edit the JSON request body below. After you send it, select the response to inspect the exchange.</p>
-                </>
-              ) : (
-                <>
-                  <span><Bot aria-hidden="true" /></span>
-                  <h2>Test the route as a conversation.</h2>
-                  <p>Choose any granted model or service, send a message, then click a response to inspect the exact gateway exchange.</p>
-                  <div className="promptSuggestions">
-                    {["Explain this service in two sentences.", "Return a concise JSON example.", "What can you help me test?"].map((prompt) => (
-                      <button key={prompt} type="button" onClick={() => setForm({ ...form, prompt })}>{prompt}</button>
-                    ))}
-                  </div>
-                </>
-              )}
-            </div>
-          ) : turns.map((turn) => (
+        <div className="chatTranscript" hidden={!turns.length && !busy} ref={transcript} aria-live="polite">
+          {turns.map((turn) => (
             <article key={turn.id} className={`chatExchange ${selectedTurnId === turn.id ? "selected" : ""}`}>
               <button type="button" className="chatMessage chatMessageUser" onClick={() => setSelectedTurnId(turn.id)} aria-label="Inspect user message">
                 <span className="messageRole">You</span>
@@ -106,7 +77,7 @@ export function PlaygroundScreen({ form, setForm, targets, selection, onSelect, 
                 <span className="messageContent">
                   <span className="messageRole">{turn.error ? "Gateway error" : turn.provider}</span>
                   <span className="messageBody">{turn.response}</span>
-                  <span className="messageMeta">{turn.status ?? "failed"} · {turn.durationMs} ms · click to inspect</span>
+                  <span className="messageMeta">{turn.status ?? "failed"} · {turn.durationMs} ms</span>
                 </span>
               </button>
             </article>
@@ -139,11 +110,11 @@ export function PlaygroundScreen({ form, setForm, targets, selection, onSelect, 
             <div className="composerControls">
               <OfferPicker targets={targets} selected={selection} onSelect={onSelect} />
               <span className="composerStatus"><span className={`connectionDot ${selectedReadiness?.executable ? "ready" : ""}`} />{readinessLabel(selectedReadiness)}</span>
-              <button type="button" className="composerInspect" aria-label="Conversation controls" onClick={() => setSelectedTurnId(selectedTurnId === "setup" ? "" : "setup")}><SlidersHorizontal aria-hidden="true" /><span>Controls</span></button>
+              {selectedTurn && <button type="button" className="composerInspect" aria-label="Conversation controls" onClick={openControls}><SlidersHorizontal aria-hidden="true" /><span>Controls</span></button>}
               <button type="submit" className="composerSend" disabled={busy || Boolean(blocker)} title={blocker ?? "Send message"}><ArrowUp aria-hidden="true" /><span className="srOnly">Send</span></button>
             </div>
           </div>
-          <p className="composerHint">Enter to send · Shift+Enter for a new line · requests use your active access policy</p>
+          <p className="composerHint">Enter to send · Shift+Enter for a new line · Uses your current policy</p>
         </div>
       </section>
 
@@ -152,7 +123,7 @@ export function PlaygroundScreen({ form, setForm, targets, selection, onSelect, 
           <>
             <div className="inspectorTopline">
               <PanelTitle icon={Bug} title="Turn inspector" meta={`${selectedTurn.status ?? "failed"} · ${selectedTurn.durationMs} ms`} />
-              <button type="button" className="iconButton" onClick={() => setSelectedTurnId("")} aria-label="Close turn inspector">×</button>
+              <button type="button" className="iconButton" onClick={openControls} aria-label="Close turn inspector">×</button>
             </div>
             <dl className="facts chatFacts">
               <dt>provider</dt><dd>{selectedTurn.provider}</dd>
@@ -169,7 +140,11 @@ export function PlaygroundScreen({ form, setForm, targets, selection, onSelect, 
         ) : (
           <>
             <PanelTitle icon={SlidersHorizontal} title="Conversation controls" meta={form.mode === "model" ? "model invocation" : "service proxy"} />
-            <div className="playgroundToolbar" onFocus={keepEditingControls} onChange={keepEditingControls}>
+            <div className="playgroundToolbar" tabIndex={-1} ref={node => {
+              if (!node || !focusControls.current) return;
+              focusControls.current = false;
+              (node.querySelector<HTMLElement>("textarea, select:enabled, input:enabled") ?? node).focus();
+            }} onFocus={keepEditingControls} onChange={keepEditingControls}>
               {form.mode === "model" ? (
                 <>
                   <label><span>Endpoint</span><select value={selection ? form.endpoint : ""} disabled aria-readonly="true"><option value={selection ? form.endpoint : ""}>{selection ? form.endpoint : "Choose operation"}</option></select></label>
@@ -189,7 +164,6 @@ export function PlaygroundScreen({ form, setForm, targets, selection, onSelect, 
             </div>
             <dl className="facts chatFacts">
               <dt>provider</dt><dd>{selectedProvider ?? "none"}</dd>
-              <dt>readiness</dt><dd>{readinessLabel(selectedReadiness)}</dd>
               <dt>access</dt><dd>{selectedAccess ? (selectedAccess.allowed ? selectedAccess.policies.join(", ") || "session" : "not granted") : "unknown"}</dd>
               <dt>endpoint</dt><dd>{selection?.offer.route ?? "none"}</dd>
               {selection ? <><dt>policy</dt><dd>{selection.offer.policyId} · {selection.offer.policyGeneration}</dd><dt>catalog observed</dt><dd>{targets.find(target => target.key === selection.key)?.observedAt ?? selection.observedAt}</dd></> : null}

@@ -58,8 +58,3 @@ export function eventsCsv(events: PersonalUsageEvent[]): string {
   const keys: Array<keyof PersonalUsageEvent> = ['id', 'occurredAt', 'provider', 'model', 'keyId', 'callKind', 'status', 'inputTokens', 'outputTokens', 'cachedInputTokens', 'cacheWriteInputTokens', 'reasoningOutputTokens', 'lane', 'costClass', 'reportingCostMicros', 'recordedChargeMicros', 'costBasis', 'estimateReason', 'pricingRef', 'compoundRequestId', 'compoundStage'];
   return csvRows([keys, ...events.map(event => keys.map(key => key === 'reportingCostMicros' && event.costClass === 'unknown' ? null : event[key]))]);
 }
-export function downloadUsageCsv(name: string, content: string) {
-  const url = URL.createObjectURL(new Blob([content], { type: 'text/csv;charset=utf-8' }));
-  const anchor = document.createElement('a'); anchor.href = url; anchor.download = name; anchor.click();
-  setTimeout(() => URL.revokeObjectURL(url), 0);
-}

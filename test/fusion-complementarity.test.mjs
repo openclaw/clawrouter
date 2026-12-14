@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { readFileSync } from 'node:fs';
 import { summarizeFusionComplementarity } from '../scripts/fusion-complementarity.mjs';
 
 function sample(caseId, passes, { repeat = 1, publicAccepted = true, escalated = false } = {}) {
@@ -82,23 +81,4 @@ test('invalid rosters and repeats fail before inspecting outcomes', () => {
   for (const repeats of [[], null, [1, 1], [0], [1.5], [NaN]]) assert.throws(() => summarizeFusionComplementarity([], ['task'], repeats));
   assert.throws(() => summarizeFusionComplementarity(null, ['task']), /invalid_records/);
   assert.throws(() => summarizeFusionComplementarity([null, null, null], ['task']), /invalid_record/);
-});
-
-test('published three-repeat confirmation retains every trial and its unrecovered controls', () => {
-  const report = JSON.parse(readFileSync(new URL('../docs/fusion-final-confirmation-study.json', import.meta.url), 'utf8'));
-  const taskIds = report.workflowOutcomes.filter(row => row.trial === 1 && row.strategy === 'strong').map(row => row.caseId);
-  assert.equal(taskIds.length, report.cohort.qualified);
-  const rows = report.workflowOutcomes.map(row => ({ ...row, repeat: row.trial }));
-  const result = summarizeFusionComplementarity(rows, taskIds, [1, 2, 3]);
-  assert.equal(result.uniqueTasks, 30);
-  assert.equal(result.pairedSamples, 90);
-  assert.deepEqual(result.controlOutcomes, { bothPass: 70, strongOnlyPass: 15, cheapOnlyPass: 0, bothFail: 5 });
-  assert.equal(result.savedControlUnionPasses, 85);
-  assert.equal(result.cascadePasses, 81);
-  assert.equal(result.cascadeOnlyPasses, 0);
-  assert.equal(result.cascadeFalseAccepts, 0);
-  assert.equal(result.rejectedWithoutFullGrading, 14);
-  assert.equal(result.missedRecoveries.length, 4);
-  assert.equal(result.missedRecoveries.filter(row => row.escalated).length, 3);
-  assert.ok(result.missedRecoveries.every(row => !row.publicAccepted));
 });

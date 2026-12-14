@@ -45,7 +45,7 @@ for (const [hours, label] of [[72, "Session expires within 3 days"], [12, "Sessi
 test("unknown expiry has no false dashboard alarm and is explicit on subscription cards", async ({ page }) => {
   await fixture(page);
   await page.goto("/dashboard");
-  await expect(page.getByRole("heading", { name: "Routing and access at a glance" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
   await expect(page.getByRole("region", { name: "Pool refresh expiry health" })).toHaveCount(0);
   await page.getByRole("button", { name: "Subscriptions", exact: true }).click();
   await expect(page.getByText("Refresh/session expiry unknown", { exact: true })).toBeVisible();
@@ -91,7 +91,7 @@ test("member dashboard never exposes private grant deadlines", async ({ page }) 
   await fixture(page, { refreshTokenExpiresAt: "2030-01-01T12:00:00Z" }, "user");
   await page.goto("/dashboard");
   await expect(page.getByText("No quota pools assigned", { exact: true })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Your gateway, operator" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "My keys" })).toBeVisible();
   await expect(page.getByRole("region", { name: "Pool refresh expiry health" })).toHaveCount(0);
   expect(await page.pageErrors()).toEqual([]);
 });

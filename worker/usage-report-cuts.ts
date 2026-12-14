@@ -1,22 +1,11 @@
 import { HttpError } from './http-error.ts';
 import {reportCutTtlMs} from './usage-report-range.ts';
-import type { UsageVisibilityCut } from './usage-report-protocol.ts';
+import type { CompleteUsageQuery as Query } from '../shared/usage-report.ts';
+import { stableUsageJson as text, usageJsonBytes as bytes, validateUsageQueryShape, UsageVisibilityError,
+  type UsageBinding as Binding, type UsageCapture as Capture } from './usage-report-protocol.ts';
 
-// Private to policy-bindings ACCESS_CONTROL. No persisted roots, copied rows,
-// secret, alarm, or public command protocol. The service supplies verified binding
-// fingerprints afresh; unit4 owns provenance, not this memory owner.
-interface Binding {actor:string; session:string; authority:string}
-interface Query {
- from:number; to:number; timezone:string; grain:'day'|'minute'; rankOffset?:number;
- groupBy:'model'|'provider'|'key'|'user'; rankBy:'calls'|'tokens'|'recordedAmount';
- filters:{user?:string; key?:{kind:'session'}|{kind:'credential';id:string}; model?:string; provider?:string; status?:string; lane?:string; costClass?:string};
-}
-interface VectorEntry {tenantId:string;policyId:string;cut:UsageVisibilityCut}
-// Unit3 must bounded-maintain before capture/read/drain in synchronous shard
-// transactions (no await), and validate the WHOLE vector including projection
-// qualification and current authority before finalize/publication. This registry
+// Private to policy-bindings ACCESS_CONTROL. No persisted roots. The registry
 // validates metadata, never substitutes for source or attribution validation.
-interface Capture {requestedFrom?:number;vector:VectorEntry[];effectiveFrom:number;capturedBetween:{from:number;to:number}}
 interface CursorPosition {at:number;id:string;shard:number;query:Query;pageSize:number}
 interface Root {
  operation:string;handle:string;binding:Binding;purpose:'browse'|'export';base:Query;
@@ -41,13 +30,9 @@ function binding(value:unknown):asserts value is Binding {
  for(const key of ['actor','session','authority'])if(typeof b[key]!=='string'||!digest.test(b[key] as string))fail('invalid');
 }
 function query(value:unknown):asserts value is Query {
- const q=object(value,['from','to','timezone','grain','groupBy','rankBy','rankOffset','filters']);number(q.from);number(q.to);
- if(q.rankOffset!==undefined){number(q.rankOffset);if(q.rankOffset>32768)fail('invalid')}
- if(q.from>=q.to||q.to-q.from>30*86400000)fail('invalid');str(q.timezone,100);
- if(!['day','minute'].includes(q.grain as string)||q.grain==='minute'&&q.to-q.from>86400000||!['model','provider','key','user'].includes(q.groupBy as string)||!['calls','tokens','recordedAmount'].includes(q.rankBy as string))fail('invalid');
- const f=object(q.filters,['user','key','model','provider','status','lane','costClass']);
- for(const key of Object.keys(f))if(key!=='key')str(f[key]);
- if(f.key!==undefined){const k=object(f.key,['kind','id']);if(k.kind==='credential')str(k.id);else if(k.kind!=='session'||Object.hasOwn(k,'id'))fail('invalid')}
+ // A malformed capability request is a 400, not a shard execution failure.
+ try { validateUsageQueryShape(value); }
+ catch (error) { if (error instanceof UsageVisibilityError) fail('invalid'); throw error; }
 }
 function subset(base:Query,next:Query,effectiveFrom=base.from):void {
  if(next.from<effectiveFrom||next.to>base.to)fail('restart');
@@ -68,12 +53,6 @@ function capture(value:unknown,base:Query):asserts value is Capture {
  }
 }
 function token():string {return btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32)))).replaceAll('+','-').replaceAll('/','_').replaceAll('=','')}
-function text(value:unknown):string {
- // Canonical property order prevents alternate JSON encodings from creating
- // extra binding slots or changing idempotent finalize/cursor identity.
- return JSON.stringify(value,(_key,item)=>item&&typeof item==='object'&&!Array.isArray(item)?Object.fromEntries(Object.keys(item).sort().map(key=>[key,item[key]])):item);
-}
-function bytes(value:unknown):number{return new TextEncoder().encode(JSON.stringify(value)).length}
 function equal(a:unknown,b:unknown):boolean{return text(a)===text(b)}
 
 export class UsageReportCuts {

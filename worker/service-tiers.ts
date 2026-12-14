@@ -1,9 +1,10 @@
-import { allowedServiceTiers, normalizeServiceTier, type PolicyServiceTiers } from "../shared/service-tiers.ts";
+import { allowedServiceTiers, normalizeServiceTier, premiumServiceTier, standardOnlyModel, teamServerPolicyId, type PolicyServiceTiers } from "../shared/service-tiers.ts";
 import type { AuthorizedIdentity, CompiledGrantTransport } from "./types";
 import type { ProxySelection } from "./proxy-selection";
 import { googleRequestServiceTier } from "./google-protocol.ts";
 import { extractServiceTier } from "./token-usage.ts";
 import { withLimitHint } from "./policy-limits.ts";
+import type { ProxyQuery } from "./proxy-query.ts";
 import { HttpError } from "./http-error.ts";
 
 export function normalizeTierList(value: unknown, code = "invalid_policy"): string[] {
@@ -25,10 +26,33 @@ export function normalizePolicyTiers(value: unknown, catalog: ReadonlySet<string
   }
   return { allowed, models };
 }
-export function assertServiceTier(auth: Pick<AuthorizedIdentity, "policy" | "serviceTiers">, selection: Pick<ProxySelection, "provider" | "endpoint" | "model" | "body">, transport?: CompiledGrantTransport | null): void {
-  const google = selection.endpoint.request_format === "google.generate_content";
-  if ((!google && !selection.endpoint.request_format.startsWith("openai.")) || Array.isArray(selection.body)) return;
+export function assertServiceTier(auth: Pick<AuthorizedIdentity, "policyId" | "policy" | "serviceTiers">, selection: Pick<ProxySelection, "provider" | "endpoint" | "model" | "body">, transport?: CompiledGrantTransport | null, headers?: Headers, query?: ProxyQuery): void {
+  const team = auth.policyId === teamServerPolicyId;
+  const format = selection.endpoint.request_format, google = format === "google.generate_content";
+  const standardOnly = standardOnlyModel(selection.model?.id ?? null);
+  // Only the JSON tier selector is supported. Do not forward a conflicting
+  // query selector on a route whose premium opt-in must be impossible.
+  if ((team || standardOnly) && query && ["service_tier", "serviceTier"].some(name => query instanceof URLSearchParams ? query.has(name) : Object.hasOwn(query, name))) throw new HttpError(400, "service_tier_not_allowed", "select the service tier in the request body, not the query");
+  if (Array.isArray(selection.body)) {
+    // An opaque Universal fallback list does not bind a downstream protocol or tier.
+    if (team && format === "cloudflare_ai_gateway.universal") throw new HttpError(400, "service_tier_not_allowed", "team_server requires a route with verifiable service tiers");
+    return;
+  }
   const body = selection.body;
+  if (team && !google && !format.startsWith("openai.")) {
+    const bedrock = format.startsWith("aws_bedrock.");
+    const bedrockTier = body.serviceTier as { type?: unknown } | undefined;
+    const additional = body.additionalModelRequestFields as { speed?: unknown; service_tier?: unknown } | undefined;
+    const latency = body.performanceConfig as { latency?: unknown } | undefined;
+    if (premiumServiceTier(body.service_tier) || premiumServiceTier(body.serviceTier)
+      || format === "anthropic.messages" && premiumServiceTier(body.speed)
+      || bedrock && (premiumServiceTier(bedrockTier?.type) || premiumServiceTier(headers?.get("x-amzn-bedrock-service-tier"))
+        || headers?.get("x-amzn-bedrock-performanceconfig-latency")?.toLowerCase() === "optimized" || latency?.latency === "optimized"
+        || premiumServiceTier(body.speed) || premiumServiceTier(additional?.speed) || premiumServiceTier(additional?.service_tier)))
+      throw new HttpError(400, "service_tier_not_allowed", withLimitHint("team_server cannot request Fast, priority or Ultrafast", auth.policy));
+    if (selection.provider.id === "anthropic" && selection.endpoint.id === "messages" && transport !== undefined && (body.service_tier == null || body.service_tier === "auto")) selection.body = { ...body, service_tier: "standard_only" };
+  }
+  if (!google && !format.startsWith("openai.")) return;
   const raw = body.service_tier;
   // Invalid values must not become an omitted/default tier through extraction.
   const nativeTier = google ? googleRequestServiceTier(body) : null;
@@ -36,12 +60,16 @@ export function assertServiceTier(auth: Pick<AuthorizedIdentity, "policy" | "ser
   const pricing = selection.model?.pricing;
   const tier = !google && pricing && pricing.unit == null ? pricing.serviceTiers?.find(card => card.aliases.includes(normalized ?? ""))?.id ?? normalized : normalized;
   const model = selection.model?.id ?? (typeof body.model === "string" ? body.model : "unknown");
-  const allowed = allowedServiceTiers(auth.policy, model, auth.serviceTiers);
+  const allowed = allowedServiceTiers(auth.policyId, auth.policy, model, auth.serviceTiers);
   if (tier === null || !allowed.includes(tier)) throw new HttpError(400, "service_tier_not_allowed", withLimitHint(`Service tier ${tier ?? "invalid"} is not allowed for ${model} on this key; allowed tiers: ${allowed.join(", ") || "none"}.`, auth.policy));
-  // Only a resolved API transport can pin the project default; subscription
-  // transports and the preliminary allowlist check retain the caller's tier.
+  // Pin only on inference formats with a known wire selector. Do not send an
+  // OpenAI literal to providers with a different Standard contract.
   const supportsTier = ["openai.responses", "openai.responses_compact", "openai.chat_completions"].includes(selection.endpoint.request_format);
-  if (supportsTier && selection.provider.id === "openai" && transport === null && normalized === "default" && (raw == null || typeof raw === "string" && raw.toLowerCase() === "auto")) {
-    selection.body = { ...body, service_tier: "default" };
-  }
+  if (!supportsTier || transport === undefined || normalized !== "default") return;
+  let wire: string | undefined;
+  if (selection.provider.id === "openai" && (team || standardOnly || transport === null && (raw == null || typeof raw === "string" && raw.toLowerCase() === "auto"))) wire = "default";
+  else if (team && selection.provider.id === "mistral") wire = "standard_only";
+  else if (team && selection.provider.id === "groq") wire = "on_demand";
+  else if (team && pricing && pricing.unit == null && pricing.serviceTiers?.some(card => card.id === "default" && !card.aliases.length)) wire = "default";
+  if (wire && raw !== wire) selection.body = { ...body, service_tier: wire };
 }

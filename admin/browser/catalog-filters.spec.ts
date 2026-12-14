@@ -166,7 +166,8 @@ test("explicit service selection reveals stacked details and returns to the filt
   await expect(title).toBeInViewport();
   if (isMobile) {
     await expect(back).toBeFocused();
-    await expect(page.locator(".tableRow").last()).not.toBeInViewport();
+    await expect(back).toBeInViewport({ ratio: 1 });
+    await expect(page.locator(".outcomeCallout")).toBeInViewport({ ratio: 1 });
     await back.tap();
     await expect(row).toBeFocused();
     await expect(row).toBeInViewport();
@@ -235,6 +236,11 @@ test("an edited provider budget stays with its service when Catalog filters chan
   await search.fill("Beta");
   await expect(page.locator(".tableRow .entityTitle")).toHaveText(["Beta models"]);
   await expect(page.locator(".inspectorHeader h2")).toHaveText("Gamma search");
+  await expect(budget).toHaveValue("42");
+  await page.getByRole("button", { name: "Show my catalog" }).press("Enter");
+  await expect(budget).toBeHidden();
+  await expect(page.getByRole("button", { name: "Disable connection" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Configure providers" }).press("Enter");
   await expect(budget).toHaveValue("42");
   expect(writes).toEqual([]);
 });

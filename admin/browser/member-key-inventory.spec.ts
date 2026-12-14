@@ -61,6 +61,7 @@ test("member key inventory: unknown is not empty; keyboard retry recovers confir
   expect((await new AxeBuilder({page}).include(".myKeysPanel").withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze()).violations).toEqual([]);
   const retry = card.getByRole("button", { name: "Retry key access" });
   state.failKeys = false; await retry.focus(); await page.keyboard.press("Enter");
+  await page.locator(".keyCreate summary").press("Enter");
   await expect(card.getByRole("combobox", { name: "policy", exact: true })).toHaveValue(policyId);
   await expect(card.getByRole("button", { name: "Create key" })).toBeEnabled(); await expect(card).toContainText("No personal keys");
   await expect(card).toContainText("0/0 enabled"); await expect(retry).toHaveCount(0);
@@ -191,6 +192,7 @@ for (const previous of [false, true]) {
     const card = page.locator(".myKeysPanel"), bar = page.locator(".refreshNotice");
     const note = previous ? "Your policies couldn’t be refreshed. Showing the last known selection." : "Your policies couldn’t be loaded.";
     if (previous) {
+      await page.locator(".keyCreate summary").press("Enter");
       await expect(card.getByRole("combobox", { name: "policy", exact: true })).toHaveValue(policyId);
       state.failPolicies = true;
       await refresh(page);
@@ -225,6 +227,7 @@ for (const previous of [false, true]) {
       state.failPolicies = false;
       await card.getByRole("button", { name: "Retry key access" }).press("Enter");
       await expect(card.getByRole("status")).toHaveCount(0);
+      await page.locator(".keyCreate summary").press("Enter");
       await expect(card.getByRole("combobox", {name: "policy", exact: true})).toHaveValue(policyId);
       const reads = state.requests.slice(start);
       for (const path of ["/v1/session/credentials", "/v1/session/usage"]) expect(reads.filter(r => r.path === path)).toHaveLength(2);
@@ -250,6 +253,7 @@ for (const outcome of ["rejected", "uncertain"] as const) {
       const card = page.locator(".myKeysPanel"), alert = card.getByRole("alert");
       const notice = card.getByRole("button", { name: "Refresh keys", exact: true });
       const shell = page.getByRole("button", { name: "Retry refresh", exact: true });
+      await page.locator(".myKeysList summary").press("Enter");
       await card.getByRole("button", { name: "Renew", exact: true }).click();
       await expect(card).toContainText("Showing the last known key list");
       await expect(shell).toBeEnabled();
@@ -300,7 +304,7 @@ for (const outcome of ["rejected", "uncertain"] as const) {
 test("a confirmed unassigned member sees a next step instead of an impossible create action", async ({ page }) => {
   const state = await member(page); state.held = false;
   await page.goto("/dashboard/home"); const card = page.locator(".myKeysPanel");
-  await expect(card).toContainText("Ask an administrator to assign a policy"); await expect(card).toContainText("No personal keys");
+  await expect(card).toContainText("Ask an administrator for access"); await expect(card).toContainText("No personal keys");
   await expect(card).not.toContainText("Create one"); await expect(card.getByRole("button", { name: "Create key" })).toHaveCount(0);
   expectReadsOnly(state.requests);
 });
@@ -313,15 +317,18 @@ test("a missing policy projection is not a confirmed empty list; failed fallback
   state.policyGate.release(); state.policyGate = null;
   await expect(card).toContainText("Your policies couldn’t be loaded"); await expect(card).not.toContainText("No policy assigned");
   state.failPolicies = false; await card.getByRole("button", {name:"Retry key access"}).press("Enter");
+  await page.locator(".keyCreate summary").press("Enter");
   await expect(card.getByRole("combobox", {name:"policy",exact:true})).toHaveValue(policyId); expectReadsOnly(state.requests);
 });
 
 test("a failed background read keeps labeled last-known keys and the member's creation draft", async ({ page }) => {
   const state = await member(page); state.keys = [{ credentialId:"laptop", policyId, enabled:true, active:true }];
   await page.goto("/dashboard/home"); const card = page.locator(".myKeysPanel");
+  await page.locator(".keyCreate summary").press("Enter");
   const name = card.getByRole("textbox", {name:"Name (optional)"}); await name.fill("Next laptop");
   state.failKeys = true; await refresh(page);
   await expect(card).toContainText("Last known: 1/1 enabled"); await expect(card).toContainText("Showing the last known key list");
+  await page.locator(".myKeysList summary").press("Enter");
   await expect(card.getByRole("button", {name:"Create key"})).toBeDisabled(); await expect(card.getByRole("button", {name:"Renew"})).toBeDisabled();
   await expect(card.getByRole("button", {name:"Revoke"})).toBeEnabled();
   state.failKeys = false; state.keys = []; await card.getByRole("button", {name:"Retry key access"}).press("Enter");
@@ -332,6 +339,7 @@ test("a failed background read keeps labeled last-known keys and the member's cr
 test("inventory retry cannot replay credential issuance or restore a dismissed secret", async ({ page }) => {
   const state = await member(page); state.allowIssue = true;
   await page.goto("/dashboard/home"); const card = page.locator(".myKeysPanel");
+  await page.locator(".keyCreate summary").press("Enter");
   await card.getByRole("button", {name:"Create key"}).click();
   await expect(card).toContainText("Showing the last known key list");
   await expect(card.locator(".issuedKey")).toBeVisible(); await card.getByRole("button",{ name:"Dismiss",exact:true }).click();
@@ -340,4 +348,48 @@ test("inventory retry cannot replay credential issuance or restore a dismissed s
   await expect(card.getByRole("button", { name:"Create key" })).toBeEnabled();
   await expect(card.locator(".issuedKey")).toHaveCount(0); expectReadsOnly(state.requests.slice(start));
   expect(state.requests.filter(r => r.method !== "GET")).toEqual([{ method:"POST", path:"/v1/session/credentials" }]);
+});
+
+test("current keys show seven-day activity and disclose IDs on demand", async ({ page, isMobile }) => {
+  const state = await member(page);
+  const from = Date.UTC(2026, 6, 1);
+  const keys = [
+    { credentialId: "key_one", name: "Laptop", policyId, active: true, enabled: true, activity: { from, calls: 12, tokens: 345, lastActiveAt: from + 60000 } },
+    { credentialId: "key_two", name: "Desktop", policyId, active: true, enabled: true, activity: { from, calls: 0, tokens: 0, lastActiveAt: null } },
+    { credentialId: "key_three", policyId, active: true, enabled: true },
+    { credentialId: "key_old", name: "Old laptop", policyId, active: false, enabled: false },
+  ];
+  state.keys = keys;
+  const inventory = page.waitForRequest("**/v1/session/credentials?activity=1");
+  await page.goto("/dashboard/home");
+  await inventory;
+  const list = page.locator(".myKeysList");
+  await expect(list.locator("strong")).toHaveText(["Laptop", "Desktop", "Unnamed key"]);
+  const first = list.locator("article").first();
+  await expect(first).toContainText("12 calls · 345 tokens");
+  await expect(page.locator(".myKeysPanel .panelIntro")).toContainText("only each key’s current policy and location");
+  await expect(page.locator(".myKeysPanel .panelIntro")).toContainText("7 days · UTC");
+  await expect(first).toContainText("Last active here: 2026-07-01 00:01 UTC");
+  await expect(list).toContainText("0 calls · 0 tokens");
+  await expect(list.locator("article").nth(1)).toContainText("Last active here: Unknown");
+  await expect(list).toContainText("Activity unavailable");
+  const id = first.locator("code");
+  const name = first.locator("summary");
+  await expect(id).toBeHidden();
+  await expect(name).toHaveAttribute("title", "Key ID: key_one");
+  await expect(first.getByRole("button", { name: "Renew" })).toHaveCount(0);
+  await expect(page.locator(".myKeysCreate")).toBeHidden();
+  if (isMobile) await name.tap();
+  else await name.press("Enter");
+  await expect(id).toBeVisible();
+  await expect(id).toContainText("key_one");
+  await first.getByRole("button", { name: "Rename" }).focus();
+  await page.keyboard.press("Shift+Tab");
+  await expect(name).toBeFocused();
+  await page.keyboard.press("Space");
+  await expect(id).toBeHidden();
+  await page.getByRole("checkbox", { name: "Show revoked" }).check();
+  await expect(list.getByText("Old laptop")).toBeVisible();
+  await expect(id).toBeHidden();
+  expectReadsOnly(state.requests);
 });

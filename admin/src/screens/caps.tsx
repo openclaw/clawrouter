@@ -51,7 +51,7 @@ export function CapsView({ onBack }: { onBack: () => void }) {
   return <section className="mainPane capsView" aria-label="Caps">
     <div className="tableSectionHeader"><h2>Caps</h2><button onClick={onBack} disabled={busy}>Back to users</button></div>
     {error && <><InlineError message={error} /><button disabled={busy} onClick={() => { void load().then(value => { setData(value); setError(""); }).catch(caught => setError(String(caught))); }}>Refresh caps</button></>}
-    <InlineNote>Default caps apply to a policy. Member overrides apply across that member’s keys and sessions. Zero blocks requests. Unlimited removes that window’s cap.</InlineNote>
+    <InlineNote>Member overrides replace policy defaults across all of that member’s keys and sessions. Zero blocks requests. Unlimited removes that window’s cap.</InlineNote>
     <label>Policy <select aria-label="Caps policy" value={row?.policy.policyId ?? ""} disabled={busy} onChange={event => setSelected(event.target.value)}>{data?.rows.map(item => <option key={item.policy.policyId}>{item.policy.policyId}</option>)}</select></label>
     {!data && !error && <p>Loading caps…</p>}
     {row && <>

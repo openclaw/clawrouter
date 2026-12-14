@@ -88,7 +88,8 @@ for (const outcome of ['success', 'failure', 'success after Tab', 'failure after
       f.release();
       if (outcome.startsWith('failure')) {
         const alert = summary(page).getByRole('alert');
-        await expect(alert).toContainText('Old displayed report');
+        await expect(alert).toContainText('Last successful report: Key: ' + first);
+        await expect(alert.getByRole('group', { name: 'Last successful selection' })).toContainText('UTC (end exclusive)');
         await expect(calls(page)).toHaveText('1');
         await expect(summary(page)).toContainText('Selected key = ' + first);
         await expect(select).toHaveValue('key:' + first);

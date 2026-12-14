@@ -12,14 +12,14 @@ const gateTitle = { checking: "Checking access", denied: "Access denied", unavai
 
 function guidance(gate: AccessGate) {
   switch (gate.kind) {
-    case "checking": return "Waiting for the gateway to verify your session.";
-    case "denied": return "If you expected access, contact your console administrator. Retry after your access changes.";
+    case "checking": return "Verifying your session…";
+    case "denied": return "For access, contact your console administrator and retry.";
     case "unavailable": return "The gateway could not confirm your session. Check your connection and retry.";
     case "sign-in":
       switch (gate.method) {
-        case "loading": return "Loading sign-in options for this console.";
+        case "loading": return "Loading sign-in options…";
         case "unavailable": return "Sign-in options could not be loaded. Retry access to check again.";
-        case "local": return "This self-hosted console uses local sign-in. Paste the admin token configured for this deployment.";
+        case "local": return "Enter this deployment’s admin token.";
         case "managed": return "Reload the console to sign in, or retry after restoring your session.";
       }
   }

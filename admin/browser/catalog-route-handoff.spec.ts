@@ -10,7 +10,7 @@ for (const role of ["1", "user"]) {
     const search = page.getByRole("textbox", { name: "search catalog" });
     await search.fill("Tavily");
     const route = "/v1/proxy/tavily/search";
-    await expect(page.locator(".inspector .facts")).toContainText(route);
+    await expect(page.locator(".inspector > .facts")).toContainText(route);
     await search.fill("  " + route.toUpperCase() + "  ");
     await expect(page.locator(".tableRow .entityTitle")).toHaveText(["Tavily"]);
     await page.getByRole("button", { name: "Try in playground" }).press("Enter");

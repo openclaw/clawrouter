@@ -1579,7 +1579,7 @@ async function prepareSingleSelected(request: Request, env: Env, selection: Prox
     throw new HttpError(400, "invalid_mapped_endpoint_query", "mapped operation options must be in the request body");
   if (selection.nativeResponse || selection.nativeQuery || selection.endpoint.request_format === "elevenlabs.speech")
     queryInput = nativeDispatchQuery(selection, queryInput, new URL(request.url));
-  assertServiceTier(auth, selection);
+  assertServiceTier(auth, selection, undefined, request.headers, queryInput);
   if (selection.endpoint.request_format === "openai.responses_input_tokens") assertInputTokensRequest(request, queryInput);
   if (selection.endpoint.request_format === "openai.images_generations" && (hasProxyQuery(queryInput) || new URL(request.url).search)) throw new HttpError(400, "invalid_image_generation", "image generation options must be in JSON, not query parameters");
   if (selection.endpoint.request_format === "openai.images_edits" && (hasProxyQuery(queryInput) || new URL(request.url).search)) throw new HttpError(400, "invalid_image_edit", "image edit options must be in JSON, not query parameters");
@@ -1608,7 +1608,7 @@ async function prepareSingleSelected(request: Request, env: Env, selection: Prox
     if (compact) await assertCompactAccount(auth, env, upstream);
     if (search) await assertSingleOpenAiAccount(auth, env, upstream, "search");
     assertPolicyModel(auth.policy, selection);
-    assertServiceTier(auth, selection, upstream.transport);
+    assertServiceTier(auth, selection, upstream.transport, request.headers, queryInput);
     if (publicCatalogProvider(selection.endpoint.request_format)) {
       if (transport !== "http") throw new HttpError(400, "invalid_model_discovery", "public model catalogs require HTTP");
       const publicCatalog = await preparePublicDiscoveryOwner(request, env, auth, selection, upstream);

@@ -40,7 +40,7 @@ export function usePrincipalAdmin({ request, allowDemo, gatewayOrigin, session, 
   const [bindings, setBindings] = useState<PolicyBinding[]>(allowDemo ? demo.bindings : []);
   const [accessForm, setAccessForm] = useState(allowDemo && demo.users[0] ? accessFormFromUser(demo.users[0], demo.bindings) : defaultAccess);
   const [bindingForm, setBindingForm] = useState<BindingForm>(allowDemo && demo.keys[0] ? { ...defaultBinding, policyId: demo.keys[0].policyId } : defaultBinding);
-  const [selectedUserEmail, setSelectedUserEmail] = useState(demo.users[0]?.email ?? "");
+  const [selectedUserEmail, setSelectedUserEmail] = useState(allowDemo ? demo.users[0]?.email ?? "" : "");
   const [selectedBindingKey, setSelectedBindingKey] = useState(allowDemo ? bindingKey(demo.bindings[0]) : "");
   const [userError, setUserError] = useState("");
   const bindingPending = useRef(false);
@@ -99,12 +99,6 @@ export function usePrincipalAdmin({ request, allowDemo, gatewayOrigin, session, 
     if (currentUser && !sameUserForm(current.form, current.baseline)) return;
     const refreshedUser = currentUser ?? nextUsers[0];
     showUser(refreshedUser?.email ?? "", refreshedUser ? accessFormFromUser(refreshedUser, nextBindings) : defaultAccess);
-  }
-
-  function hydrateUser(user: AccessUser) {
-    setUsers([user]);
-    setBindings([]);
-    showUser(user.email, accessFormFromUser(user, []));
   }
 
   async function saveBinding(event: FormEvent) {
@@ -200,9 +194,8 @@ export function usePrincipalAdmin({ request, allowDemo, gatewayOrigin, session, 
   }
 
   return {
-    bindings: { items: bindings, setItems: setBindings, selected: selectedBinding, selectedKey: selectedBindingKey, missing: bindingMissing, form: bindingForm, setForm: editBindingForm, save: saveBinding, edit: editBinding, startNew: startNewBinding },
-    users: { items: users, setItems: setUsers, selected: selectedUser, selectedEmail: selectedUserEmail, setSelectedEmail: selectUser, form: accessForm, setForm: editUserForm, error: userError, setError: setUserError, save: saveUser, startNew: startNewUser },
+    bindings: { items: bindings, selected: selectedBinding, selectedKey: selectedBindingKey, missing: bindingMissing, form: bindingForm, setForm: editBindingForm, save: saveBinding, edit: editBinding, startNew: startNewBinding },
+    users: { items: users, selected: selectedUser, setSelectedEmail: selectUser, form: accessForm, setForm: editUserForm, error: userError, save: saveUser, startNew: startNewUser },
     hydrate,
-    hydrateUser,
   };
 }

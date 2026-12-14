@@ -174,7 +174,6 @@ for (const change of ["removal", "generation", "refresh failure"] as const) {
     await page.locator("form.chatPlayground").evaluate((form: HTMLFormElement) => form.requestSubmit());
     await expect(page.locator(".composerDock")).toContainText(change === "refresh failure" ? "Catalog unavailable" : "no longer available");
     expect(await requestCount(page)).toBe(0);
-    await page.getByRole("button", { name: "Conversation controls" }).click();
     await expect(method).toHaveValue("GET");
     await expect(path).toHaveValue("retained-path");
     await expect(body).toHaveValue('{"query":"retained body"}');
@@ -236,14 +235,12 @@ test("scoped path and body model conflicts preserve the draft without dispatch",
   await expect(page.locator(".composerDock")).toContainText("Request model differs from the selected offer");
   expect(await requestCount(page)).toBe(0);
   await expect(payload).toHaveValue(wrongBody);
-  await page.getByRole("button", { name: "Conversation controls" }).click();
   await expect(deployment).toHaveValue("${deployment}");
   await payload.fill('{"model":"azure-openai/deployment","input":"keep path"}');
   await deployment.fill("other");
   await page.locator("form.chatPlayground").evaluate((form: HTMLFormElement) => form.requestSubmit());
   await expect(page.locator(".chatMessageAssistant")).toHaveCount(0);
   expect(await requestCount(page)).toBe(0);
-  await page.getByRole("button", { name: "Conversation controls" }).click();
   await expect(deployment).toHaveValue("other");
   await deployment.fill("${deployment}");
   await payload.fill('{"input":"path only"}');
@@ -284,7 +281,6 @@ test("explicit parameter conflicts preserve input while blank fields stay absent
   await expect(page.locator(".composerDock")).toContainText("temperature field presence is not supported");
   expect(await requestCount(page)).toBe(0);
   await expect(message).toHaveValue("Do not discard me");
-  await page.getByRole("button", { name: "Conversation controls" }).click();
   await expect(temperature).toHaveValue("0.7");
   await temperature.fill("");
   await page.getByRole("button", { name: "Send", exact: true }).click();

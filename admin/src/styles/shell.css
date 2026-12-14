@@ -72,7 +72,7 @@
   min-width: 0;
   overflow: hidden;
   color: var(--ink);
-  font-size: 15px;
+  font-size: 17px;
   font-weight: 700;
   font-stretch: 106%;
   line-height: 1.05;
@@ -97,25 +97,16 @@
 .navTabs {
   display: grid;
   align-content: start;
-  gap: 18px;
+  gap: 3px;
   overflow: auto;
   padding: 14px 8px;
-}
-
-.navGroup {
-  display: grid;
-  gap: 2px;
-}
-
-.navGroupLabel {
-  padding: 0 8px 6px;
 }
 
 .navTabs button {
   position: relative;
   justify-content: start;
   width: 100%;
-  min-height: 34px;
+  min-height: 38px;
   border: 0;
   border-left: 3px solid transparent;
   border-radius: 0;
@@ -152,8 +143,6 @@
 
 .tenantSwitch {
   display: grid;
-  grid-template-columns: 30px minmax(0, 1fr);
-  gap: 10px;
   align-items: center;
   min-width: 0;
   border-top: 1px solid var(--line);
@@ -173,46 +162,6 @@
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.tenantSwitch small {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  text-transform: none;
-  letter-spacing: 0;
-}
-
-.contextIcon {
-  position: relative;
-  display: grid;
-  overflow: hidden;
-  width: 30px;
-  height: 30px;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--accent);
-  color: var(--accent-contrast);
-}
-
-.contextIcon svg {
-  width: 14px;
-  height: 14px;
-}
-
-.contextIcon img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  border-radius: inherit;
-  object-fit: cover;
-  opacity: 0;
-  transition: opacity 140ms ease-out;
-}
-
-.contextIconLoaded img {
-  opacity: 1;
 }
 
 .workspace {
@@ -238,42 +187,12 @@
 }
 
 .pageTitle {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-}
-
-.pageTitle > div {
   display: grid;
-  gap: 2px;
+  gap: 3px;
   min-width: 0;
 }
 
-.pageTitle p {
-  max-width: 78ch;
-  overflow: hidden;
-  color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-  letter-spacing: 0.09em;
-  text-overflow: ellipsis;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-.pageIcon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: 0 0 auto;
-  color: var(--muted);
-}
-
-.pageIconSvg {
-  width: 16px;
-  height: 16px;
-}
+.pageTitle h1 { font-size: 20px; letter-spacing: -.025em; }
 
 .topActions {
   display: flex;
@@ -457,6 +376,7 @@
 
 @media (max-width: 1180px) {
   .appShell {
+    grid-template-rows: auto 1fr;
     grid-template-columns: 1fr;
   }
 
@@ -477,17 +397,7 @@
   .navTabs {
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 8px 10px;
-  }
-
-  .navGroup {
-    display: flex;
-    gap: 2px;
-  }
-
-  .navGroupLabel {
-    display: none;
+    padding: 4px 8px;
   }
 
   .navTabs button {
@@ -513,29 +423,30 @@
   }
 }
 
-@media (min-width: 721px) and (max-width: 900px) {
-  .tenantSwitch {
-    grid-template-columns: 30px;
-  }
-
-  .tenantSwitch > div {
-    display: none;
-  }
+@media (min-width: 721px) and (max-width: 1180px) {
+  .tenantSwitch { max-width: 200px; }
 }
 
 @media (max-width: 720px) {
   .sidebar {
-    grid-template-columns: 1fr;
-    grid-template-rows: auto auto auto;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto auto;
   }
 
   .brandBlock {
-    border-right: 0;
-    border-bottom: 1px solid var(--line);
+    grid-template-columns: auto 1fr;
+    border: 0;
+    padding: 0 10px;
+    gap: 6px;
   }
 
+  .brandMark { width: 26px; height: 26px; }
+  .brandBlock strong { font-size: 14px; }
+
   .navTabs {
-    grid-row: 3;
+    grid-row: 2;
+    grid-column: 1 / -1;
+    border-top: 1px solid var(--line);
     overflow-x: auto;
     padding: 6px 8px;
   }
@@ -553,10 +464,15 @@
   }
 
   .tenantSwitch {
-    grid-row: 2;
-    border-left: 0;
-    border-bottom: 1px solid var(--line);
+    min-width: 0;
+    padding: 7px 10px;
+    border: 0;
+    background: transparent;
+    grid-template-columns: minmax(0, 1fr);
+    text-align: right;
   }
+
+  .tenantSwitch > div > span { overflow-wrap: anywhere; letter-spacing: 0; }
 
   .topbar {
     position: static;
@@ -567,7 +483,7 @@
 
   /* Keep a whole page name beside the status, or put the actions on the next line. */
   .pageTitle {
-    flex: 1 1 min-content;
+    flex: 1 1 auto;
     min-width: min-content;
   }
 
@@ -575,16 +491,10 @@
     white-space: nowrap;
   }
 
-  .pageTitle p {
-    white-space: normal;
-  }
+  .pageTitle h1 { font-size: 18px; }
 
   .topActions {
     margin-inline-start: auto;
-  }
-
-  .topActions .status {
-    display: none;
   }
 
   .topActions .connectionMeta {

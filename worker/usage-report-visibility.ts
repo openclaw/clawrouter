@@ -55,7 +55,8 @@ export function maintainUsageVisibility(sql: ReportSql, now = Date.now()): void 
   const s = observe(sql, now);
   if (s.usable === 1 && s.observed_clock < s.checkpoint_at + reportCutTtlMs) return;
   const batch = [...sql.exec('SELECT seq, length(CAST(id AS BLOB)) AS bytes FROM usage_report_arrivals' + (s.usable === 1 ? ' WHERE seq <= ?' : '') + ' ORDER BY seq LIMIT 1000', ...(s.usable === 1 ? [s.checkpoint_seq] : []))];
-  for (const row of batch) sql.exec('DELETE FROM usage_report_arrivals WHERE seq = ?', Number(row.seq));
+  // The transaction selected an ordered prefix; sequence gaps do not change its upper bound.
+  if (batch.length) sql.exec('DELETE FROM usage_report_arrivals WHERE seq <= ?', Number(batch[batch.length - 1].seq));
   sql.exec('UPDATE usage_report_visibility SET arrival_rows = MAX(0, arrival_rows - ?), arrival_bytes = MAX(0, arrival_bytes - ?) WHERE id = 1', batch.length, batch.reduce((sum, row) => sum + Number(row.bytes), 0));
   if (s.usable !== 1) {
     if (![...sql.exec('SELECT 1 FROM usage_report_arrivals LIMIT 1')].length) sql.exec('UPDATE usage_report_visibility SET seq = 0, ' + bump + ', checkpoint_seq = 0, checkpoint_at = observed_clock, arrival_rows = 0, arrival_bytes = 0, usable = 1, version = 1 WHERE id = 1');

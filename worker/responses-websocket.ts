@@ -34,6 +34,7 @@ export async function proxyResponsesWebSocket(request: Request, env: Env, contex
   const connectionId = crypto.randomUUID();
   new ResponsesWebSocketSession(pair[1], {
     observeControl: (event) => console.log({ event: "responses_websocket_control", connection_id: connectionId, ...event }),
+    observeFailure: (event) => console.warn({ event: "responses_websocket_failure", connection_id: connectionId, ...event }),
     waitUntil: (promise) => context.waitUntil(promise),
     async admit(body, lane, requestId, _pin, signal, witnesses) {
       let selection: ProxySelection;

@@ -41,6 +41,7 @@ for (const [scenario, action, status, code, expected] of [
     await page.goto("/dashboard/home");
     const card = page.locator(".myKeysPanel"), row = card.locator("article").filter({ hasText: keyId });
     await expect(page.locator(".connectionMeta strong")).toHaveText("Connected");
+    await row.locator("summary").press("Enter");
     await expect(row.getByRole("button", { name: "Renew", exact: true })).toBeEnabled();
     await expect(card.getByRole("alert")).toHaveCount(0);
     expect(writes).toEqual([]);

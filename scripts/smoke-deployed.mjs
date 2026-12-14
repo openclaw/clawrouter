@@ -234,7 +234,8 @@ async function recordProviderHealth(result) {
       method: "PUT",
       headers: {
         authorization: `Bearer ${token}`,
-        "content-type": "application/json",
+        // KV values are raw bytes; the Worker parses this value as JSON on read.
+        "content-type": "application/octet-stream",
       },
       body: JSON.stringify({
         providerId: result.provider,

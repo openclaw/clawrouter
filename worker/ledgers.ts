@@ -13,7 +13,7 @@ import { budgetLedgerAddress, dailyBudgetLedgerAddress, weeklyBudgetLedgerAddres
 import { mergePrincipalUsage, usageCutoffs, usageDayMs, usageShardName, type PrincipalUsage, type UsageSnapshot, type UsageTotals } from "./usage-sharding.ts";
 import { errorResponse, json, normalizeEmail, readJson } from "./utils.ts";
 import { dispatchCompleteUsageShard } from "./usage-report-store.ts";
-import { backfillUsageRollups, ensureUsageRollups, rollupOwnerCondition, rollupSummaryColumns, usageRollupAlarmMs, usageRollupProgress } from "./usage-rollups.ts";
+import { backfillUsageRollups, ensureUsageRollups, rollupOwnerCondition, rollupPrincipalKeys, rollupSummaryColumns, usageSummaryColumns, usageRollupAlarmMs, usageRollupProgress } from "./usage-rollups.ts";
 import { ensureUsageReportCells, maintainUsageReportCells, usageReportCellsDue } from "./usage-report-cells.ts";
 
 export interface UsageIngestReceipt {
@@ -201,7 +201,11 @@ export class UsageLedgerObject implements DurableObject {
         // A report read wakes an idle or newly upgraded shard so its cells catch up.
         await this.scheduleUsageAlarm(Date.now(), true).catch(() => undefined);
         return json(result);
-      } catch {
+      } catch (error) {
+        const message = error instanceof Error ? error.message : "";
+        const category = /SQLITE_FULL|database or disk is full|storage limit/i.test(message) ? "storage_full"
+          : /SQLITE|SQL error/i.test(message) ? "sql" : "other";
+        console.log(JSON.stringify({ event: "usage_report_read_failed", category, databaseSize: this.sql.databaseSize }));
         return json({ kind: "unavailable", reason: "source" });
       }
     }
@@ -220,6 +224,31 @@ export class UsageLedgerObject implements DurableObject {
       const policyId = url.searchParams.get("policy_id");
       if (!policyId || !Number.isInteger(days) || days < 1 || days > 31) return errorResponse("invalid_usage_range", "policy_id and days from 1 to 31 are required", 400);
       return this.grantUsage(policyId, days);
+    }
+    if (request.method === "POST" && url.pathname === "/credential-activity") {
+      const { policyId, principal, credentialIds, now } = await request.json<{ policyId: string; principal: string; credentialIds: string[]; now: number }>();
+      const owner = normalizeEmail(principal);
+      if (!owner || !usageRollupProgress(this.sql).complete) {
+        await this.scheduleUsageAlarm();
+        return errorResponse("activity_unavailable", "credential activity unavailable", 503);
+      }
+      // Match the rollup trigger's projected owner, including raw rollback aliases.
+      const owners = JSON.stringify(rollupPrincipalKeys(this.sql, owner));
+      const { daily: from } = usageCutoffs(now, 7);
+      const activity = rows(this.sql.exec(`SELECT k.value AS credentialId,
+        COALESCE(SUM(r.request_count), 0) AS calls, COALESCE(SUM(r.total_tokens), 0) AS tokens,
+        -- Cap the index walk before filtering former owners. A miss means unknown, not unused.
+        (SELECT MAX(occurred_at_ms) FROM (
+          SELECT occurred_at_ms, COALESCE(principal_key, principal_id) AS event_owner
+          FROM usage_events INDEXED BY usage_events_policy_credential
+          WHERE policy_id = ? AND credential_id = k.value AND occurred_at_ms >= ?
+          ORDER BY occurred_at_ms DESC LIMIT 64
+        ) WHERE json_quote(event_owner) IN (SELECT value FROM json_each(?))) AS lastActiveAt
+        FROM json_each(?) AS k LEFT JOIN usage_rollups AS r INDEXED BY usage_rollups_owner
+          ON r.principal_key IN (SELECT value FROM json_each(?)) AND r.policy_id = ? AND r.credential_key = json_quote(k.value)
+          AND r.principal_nontext = 0 AND r.day_start_ms >= ? AND r.day_start_ms < ?
+        GROUP BY k.value`, policyId, now - usageRetentionMs, owners, JSON.stringify(credentialIds), owners, policyId, from, from + 7 * usageDayMs));
+      return json({ from, activity });
     }
     if (request.method === "GET" && url.pathname === "/snapshot") {
       const kind = url.searchParams.get("events"), id = url.searchParams.get("event_owner");
@@ -247,7 +276,7 @@ export class UsageLedgerObject implements DurableObject {
     // Report cells fold only after attribution, so its backfill UPDATEs never reset them.
     // Derived cells never stop the existing maintenance cadence.
     const now = Date.now();
-    // An unread projection is reclaimed first: it can hold a third of the shard and keep cells storage-paused.
+    // Reclaim an unread projection first: it can hold a third of the shard.
     let reclaim: ReturnType<typeof reclaimUsageReportProjection> = "idle";
     try { reclaim = this.state.storage.transactionSync(() => reclaimUsageReportProjection(this.sql)); }
     catch { console.log(JSON.stringify({ event: "usage_report_projection_reclaim_failed" })); }
@@ -366,72 +395,47 @@ export class UsageLedgerObject implements DurableObject {
     this.cleanup(now - usageRetentionMs);
     const cutoffs = usageCutoffs(now, usageWindowDays);
     const uniquePolicyIds = [...new Set(policyIds.filter(Boolean))];
-    const where = uniquePolicyIds.length ? `policy_id IN (${uniquePolicyIds.map(() => "?").join(", ")}) AND occurred_at_ms >= ?` : "occurred_at_ms >= ?";
-    const range = { where, params: [...uniquePolicyIds, cutoffs.rolling] };
-    const dailyRange = { where, params: [...uniquePolicyIds, cutoffs.daily] };
+    const policies = { where: uniquePolicyIds.length ? `policy_id IN (${uniquePolicyIds.map(() => "?").join(", ")})` : "1", params: uniquePolicyIds };
+    const range = restrict(policies, { where: "occurred_at_ms >= ?", params: [cutoffs.rolling] });
     const owner = this.ownerCondition(range, scope, pending);
     // Ownership is filtered in SQL before LIMIT so other principals' rows never displace the caller's.
     const eventRange = owner ? restrict(range, owner) : range;
     const events = rows<{ event_json: string }>(this.sql.exec(`SELECT event_json FROM usage_events WHERE ${eventRange.where} ORDER BY occurred_at_ms DESC LIMIT ?`, ...eventRange.params, limit)).map((row) => JSON.parse(row.event_json));
-    if (usageRollupProgress(this.sql).complete) {
-      const rollupRange = { where: uniquePolicyIds.length ? `policy_id IN (${uniquePolicyIds.map(() => "?").join(", ")})` : "1", params: uniquePolicyIds };
-      const snapshot: UsageSnapshot = { ledger: "durable_object", ...this.rollupTotals(rollupRange, cutoffs.daily), events };
-      const rollupOwner = rollupOwnerCondition(this.sql, scope);
-      if (rollupOwner) snapshot.personal = this.rollupTotals(restrict(rollupRange, rollupOwner), cutoffs.daily, true);
-      else snapshot.principals = this.rollupPrincipalTotals(rollupRange);
-      return snapshot;
-    }
-    const columns = usageSummaryColumns(pending ? `CASE WHEN ${pending} THEN json_extract(event_json, '$.cost_basis') ELSE cost_basis END` : "cost_basis");
-    const snapshot: UsageSnapshot = { ledger: "durable_object", ...this.totals(range, dailyRange, columns), events };
-    if (owner) snapshot.personal = this.totals(restrict(range, owner), restrict(dailyRange, owner), columns);
-    else snapshot.principals = this.principalTotals(range, columns.summary, pending);
+    // Cleanup above applies the rolling cutoff to rollups via the delete trigger.
+    // Until backfill completes, compact the same range directly from the ledger.
+    const rolled = !!usageRollupProgress(this.sql).complete;
+    const source = rolled ? policies : range;
+    const personal = rolled ? rollupOwnerCondition(this.sql, scope) : owner;
+    const columns = rolled ? rollupSummaryColumns : usageSummaryColumns(pending);
+    const totals = (filter: SqlRange, own = false): UsageTotals => {
+      const table = rolled ? `usage_rollups ${own ? "INDEXED BY usage_rollups_owner" : "NOT INDEXED"}` : "usage_events";
+      const day = rolled ? "day_start_ms" : "CAST(occurred_at_ms / 86400000 AS INTEGER) * 86400000";
+      const result = rows(this.sql.exec(`WITH compact AS MATERIALIZED (
+          SELECT ${day} AS day_start_ms, provider, ${columns} FROM ${table}
+          WHERE ${filter.where} GROUP BY policy_id, day_start_ms, provider
+        ) SELECT * FROM (
+          SELECT 0 AS kind, NULL AS provider, NULL AS day_start_ms, ${rollupSummaryColumns} FROM compact
+          UNION ALL SELECT 1, provider, NULL, ${rollupSummaryColumns} FROM compact GROUP BY provider
+          UNION ALL SELECT 2, NULL, day_start_ms, ${rollupSummaryColumns} FROM compact WHERE day_start_ms >= ? GROUP BY day_start_ms
+        ) ORDER BY kind, CASE WHEN kind = 1 THEN request_count END DESC, provider DESC, day_start_ms`, ...filter.params, cutoffs.daily) as unknown as Iterable<RollupTotalRow>);
+      return { summary: camelSummary(result.find(row => row.kind === 0) ?? emptySummary()),
+        providers: result.filter(row => row.kind === 1).map(camelProvider), daily: result.filter(row => row.kind === 2).map(camelDaily) };
+    };
+    const snapshot: UsageSnapshot = { ledger: "durable_object", ...totals(source), events };
+    if (personal) snapshot.personal = totals(restrict(source, personal), true);
+    else snapshot.principals = this.principalTotals(source, columns, rolled, pending);
     return snapshot;
   }
 
-  // Aggregates request, token, and spend totals overall, per provider, and per UTC day.
-  private totals(range: SqlRange, dailyRange: SqlRange, columns: { total: string; summary: string }): UsageTotals {
-    const day = "CAST(occurred_at_ms / 86400000 AS INTEGER) * 86400000";
-    const summary = first<SummaryRow>(this.sql.exec(`SELECT ${columns.summary} FROM usage_events WHERE ${range.where}`, ...range.params) as unknown as Iterable<SummaryRow>) ?? emptySummary();
-    const providers = rows<ProviderRow>(this.sql.exec(`SELECT provider, ${columns.total} FROM usage_events WHERE ${range.where} GROUP BY provider ORDER BY request_count DESC`, ...range.params) as unknown as Iterable<ProviderRow>);
-    const daily = rows<DailyRow>(this.sql.exec(`SELECT ${day} AS day_start_ms, ${columns.total} FROM usage_events WHERE ${dailyRange.where} GROUP BY ${day} ORDER BY day_start_ms`, ...dailyRange.params) as unknown as Iterable<DailyRow>);
-    return { summary: camelSummary(summary), providers: providers.map(camelProvider), daily: daily.map(camelDaily) };
-  }
-
-  private rollupTotals(range: SqlRange, dailyCutoff: number, owner = false): UsageTotals {
-    const totals = rows(this.sql.exec(`WITH compact AS MATERIALIZED (
-      SELECT day_start_ms, provider, ${rollupSummaryColumns} FROM usage_rollups ${owner ? "INDEXED BY usage_rollups_owner" : "NOT INDEXED"}
-      WHERE ${range.where} GROUP BY policy_id, day_start_ms, provider
-    ) SELECT * FROM (
-      SELECT 0 AS kind, NULL AS provider, NULL AS day_start_ms, ${rollupSummaryColumns} FROM compact
-      UNION ALL SELECT 1, provider, NULL, ${rollupSummaryColumns} FROM compact GROUP BY provider
-      UNION ALL SELECT 2, NULL, day_start_ms, ${rollupSummaryColumns} FROM compact WHERE day_start_ms >= ? GROUP BY day_start_ms
-    ) ORDER BY kind, CASE WHEN kind = 1 THEN request_count END DESC, provider DESC, day_start_ms`, ...range.params, dailyCutoff) as unknown as Iterable<RollupTotalRow>);
-    const summary = totals.find(row => row.kind === 0) ?? emptySummary();
-    return { summary: camelSummary(summary), providers: totals.filter(row => row.kind === 1).map(camelProvider),
-      daily: totals.filter(row => row.kind === 2).map(camelDaily) };
-  }
-
-  private rollupPrincipalTotals(range: SqlRange): PrincipalUsage[] {
-    const grouped = rows<PrincipalRow>(this.sql.exec(`SELECT json_extract(principal_key, '$') AS principal_id,
-      CASE WHEN principal_key = 'null' THEN json_extract(credential_key, '$') END AS credential_id,
-      ${rollupSummaryColumns} FROM usage_rollups WHERE ${range.where} GROUP BY 1, 2`, ...range.params) as unknown as Iterable<PrincipalRow>);
-    return mergePrincipalUsage(grouped.map(({ principal_id, credential_id, ...summary }) => ({
-      principalId: principal_id === null ? null : normalizeEmail(principal_id) ?? principal_id,
-      credentialId: principal_id === null ? credential_id : null,
-      summary: camelSummary(summary),
-    })));
-  }
-
-  // Groups totals by attributed principal, or by credential for events without one.
-  // Raw principal IDs are merged under the authority's email normalizer so case and
-  // whitespace variants of one identity report as a single row.
-  private principalTotals(range: SqlRange, summaryColumns: string, pending: string | null): PrincipalUsage[] {
-    const principal = pending ? `CASE WHEN ${pending} THEN CASE WHEN json_type(event_json, '$.principal_id') = 'text' THEN json_extract(event_json, '$.principal_id') END ELSE principal_id END` : "principal_id";
-    const credential = pending ? `CASE WHEN ${pending} THEN json_extract(event_json, '$.credential_id') ELSE credential_id END` : "credential_id";
-    const grouped = rows<PrincipalRow>(this.sql.exec(`SELECT
-      ${principal} AS principal_id,
-      CASE WHEN (${principal}) IS NOT NULL THEN NULL ELSE ${credential} END AS credential_id,
-      ${summaryColumns} FROM usage_events WHERE ${range.where} GROUP BY 1, 2`, ...range.params) as unknown as Iterable<PrincipalRow>);
+  // Group by historical owner, falling back to credentials only for unattributed rows.
+  private principalTotals(range: SqlRange, columns: string, rolled: boolean, pending: string | null): PrincipalUsage[] {
+    const principal = rolled ? "json_extract(principal_key, '$')" : pending
+      ? `CASE WHEN ${pending} THEN CASE WHEN json_type(event_json, '$.principal_id') = 'text' THEN json_extract(event_json, '$.principal_id') END ELSE principal_id END` : "principal_id";
+    const credential = rolled ? "json_extract(credential_key, '$')" : pending
+      ? `CASE WHEN ${pending} THEN json_extract(event_json, '$.credential_id') ELSE credential_id END` : "credential_id";
+    const grouped = rows<PrincipalRow>(this.sql.exec(`SELECT ${principal} AS principal_id,
+      CASE WHEN (${principal}) IS NULL THEN ${credential} END AS credential_id,
+      ${columns} FROM ${rolled ? "usage_rollups" : "usage_events"} WHERE ${range.where} GROUP BY 1, 2`, ...range.params) as unknown as Iterable<PrincipalRow>);
     return mergePrincipalUsage(grouped.map(({ principal_id, credential_id, ...summary }) => ({
       principalId: principal_id === null ? null : normalizeEmail(principal_id) ?? principal_id,
       credentialId: principal_id === null && typeof credential_id === "string" ? credential_id : null,
@@ -663,11 +667,6 @@ function first<T>(cursor: Iterable<T>): T | undefined { return rows(cursor)[0]; 
 interface SummaryRow { request_count: number; success_count: number; error_count: number; input_tokens: number; output_tokens: number; total_tokens: number; actual_cost_micros: number; unpriced_request_count: number }
 interface ProviderRow { provider: string; request_count: number; success_count: number; error_count: number; total_tokens: number; actual_cost_micros: number; unpriced_request_count: number }
 interface PrincipalRow extends SummaryRow { principal_id: string | null; credential_id: string | null }
-// Count final unavailable outcomes, not historical unpriced-tier admission denials.
-function usageSummaryColumns(costBasis: string) {
-  const total = `COUNT(*) AS request_count, COALESCE(SUM(CASE WHEN status = 'success' THEN 1 ELSE 0 END), 0) AS success_count, COALESCE(SUM(CASE WHEN status != 'success' THEN 1 ELSE 0 END), 0) AS error_count, COALESCE(SUM(total_tokens), 0) AS total_tokens, COALESCE(SUM(actual_cost_micros), 0) AS actual_cost_micros, COALESCE(SUM(CASE WHEN ${costBasis} = 'unpriced_usage' THEN 1 ELSE 0 END), 0) AS unpriced_request_count`;
-  return { total, summary: `${total}, COALESCE(SUM(input_tokens), 0) AS input_tokens, COALESCE(SUM(output_tokens), 0) AS output_tokens` };
-}
 
 function usageAttribution(event: UsageEvent): [string | null, string | null, string | null, string | null, number] {
   const principal = typeof event.principal_id === "string" ? event.principal_id : null;

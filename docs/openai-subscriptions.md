@@ -6,6 +6,22 @@ deployment, including custom-domain Cloudflare Workers, the hosted service, and
 Docker self-hosting. A ChatGPT/Codex subscription is not an OpenAI Platform API
 key or a promise of general-purpose gateway access.
 
+## GPT-6.3 Astra
+
+Use `openai/gpt-6.3-astra` for API-key Chat Completions or Responses, or for
+Responses with an existing entitled subscription grant. The router advertises
+text/image input and tool calling through Responses. ClawRouter serves this model
+at **Standard only** (`service_tier: "default"`). Omitted or `auto` selects
+Standard explicitly on both the API and subscription Responses transports.
+Fast (`priority`) and Ultrafast are rejected before dispatch, regardless of key
+permissions or budget. The Standard rates, context limits, and long-context
+and cache-write ceilings match GPT-6.2 Astra below.
+[Persistent reasoning](https://developers.openai.com/api/docs/guides/persistent-reasoning)
+and its hosted clock have no qualified cumulative token bound. A hard budget
+using model rates therefore rejects this work before dispatch; ordinary
+fixed-effort reasoning keeps its published pricing.
+See the [GPT-6.3 Astra model card](https://developers.openai.com/api/docs/models/gpt-6.3-astra).
+
 ## GPT-6.2 Astra and Sol
 
 The bundled catalog declares **openai/gpt-6.2-astra** and

@@ -1,3 +1,4 @@
+import { premiumServiceTier, teamServerPolicyId } from "./service-tiers.ts";
 import type { ClientCatalog, ClientCatalogModel, ClientCatalogProvider } from "./contracts.ts";
 
 // Deliberately open: upstream owns the versioned descriptor schema. Only the
@@ -59,7 +60,7 @@ export function buildCodexCatalog(catalog: ClientCatalog, bundled: CodexModelsRe
     const context = descriptor.max_context_window ?? descriptor.context_window;
     const cards = (model.pricing && "serviceTiers" in model.pricing ? model.pricing.serviceTiers ?? [] : []).filter((card) => card.maxInputTokens == null || (typeof context === "number" && card.maxInputTokens >= context));
     const tiers = new Set(cards.flatMap((card) => [card.id, ...(card.aliases ?? [])]));
-    copy.service_tiers = (copy.service_tiers ?? []).filter((tier) => tiers.has(tier.id) && http.every(offer => !offer.permittedServiceTiers || offer.permittedServiceTiers.includes(tier.id)));
+    copy.service_tiers = (copy.service_tiers ?? []).filter((tier) => tiers.has(tier.id) && http.every(offer => (offer.policyId !== teamServerPolicyId || !premiumServiceTier(tier.id)) && (!offer.permittedServiceTiers || offer.permittedServiceTiers.includes(tier.id))));
     const advertised = new Set(copy.service_tiers.map((tier) => tier.id));
     copy.additional_speed_tiers = (copy.additional_speed_tiers ?? []).filter((tier) => advertised.has(tier === "fast" ? "priority" : tier));
     if (copy.default_service_tier != null && !advertised.has(copy.default_service_tier)) copy.default_service_tier = null;

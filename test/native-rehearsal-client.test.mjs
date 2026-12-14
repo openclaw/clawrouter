@@ -10,6 +10,7 @@ import {promisify} from 'node:util';
 import {nativeControlDigest} from '../scripts/deploy-native-qualification.mjs';
 import {publicSetupDiagnostic} from '../scripts/native-rehearsal-client.mjs';
 const exec=promisify(execFile),version='11111111-1111-4111-8111-111111111111',runtime='c'.repeat(64),fingerprint='d'.repeat(64);
+const greenVersion='22222222-2222-4222-8222-222222222222',recoveryVersion='33333333-3333-4333-8333-333333333333',foreignVersion='44444444-4444-4444-8444-444444444444';
 const worker='clawrouter-native-qualification-abcdef012345',origin='https://'+worker+'.fixture.workers.dev';
 const unsafe='fixture-private-text-never-in-diagnostics';
 function snapshot(closed=false){
@@ -25,7 +26,7 @@ async function publishFixtureState(path,state){
  const next=path+'.server-'+randomUUID();await writeFile(next,JSON.stringify(state),{flag:'wx',mode:0o600});await rename(next,path);
 }
 async function entrypoint(t,mode,{setup=true}={}){
- const directory=await mkdtemp(join(tmpdir(),'native-client-cli-'));let server;const requests=[];let closed=false;
+ const directory=await mkdtemp(join(tmpdir(),'native-client-cli-'));let server;const requests=[],observedVersions=[];let closed=false,transitionReads=0;
  const modeFile=join(directory,'mode.json'),stateFile=join(directory,'fixture-state.json');await writeFile(modeFile,JSON.stringify(mode));await publishFixtureState(stateFile,{phase:'ready',cases:[],callbacks:[],replays:0,accounting:{events:[]}});
  t.after(async()=>{await new Promise(resolve=>server?.close(resolve)??resolve());await rm(directory,{recursive:true,force:true});});
  server=createServer(async(r,s)=>{
@@ -45,6 +46,10 @@ async function entrypoint(t,mode,{setup=true}={}){
   }
   if(r.url==='/__native_rehearsal/close'){closed=true;return s.end('{}');}
   if(r.url==='/v1/admin/large-http'){
+   if(['repair-transition','foreign-transition'].includes(mode)&&state.cases.some(c=>c.mode==='hold'&&c.outcome==='completed')&&!closed){
+    const selected=transitionReads++===0?(mode==='repair-transition'?recoveryVersion:foreignVersion):greenVersion;
+    s.setHeader('x-clawrouter-version-id',selected);observedVersions.push(selected);
+   }
    if(mode==='readiness-not-warm'&&!closed){const value=snapshot();value.state.slots[3].phase='starting';value.slots[3].qualified=false;return s.end(JSON.stringify(value));}
    if(mode==='readiness-http'&&!closed){s.statusCode=500;return s.end(JSON.stringify({error:unsafe}));}
    const value=snapshot(closed),held=state.cases.find(c=>c.outcome==='active');
@@ -92,7 +97,7 @@ if(v.method==='turn/start'){
  const env={PATH:process.env.PATH,HOME:directory,NODE_OPTIONS:'--import='+preload,NATIVE_REHEARSAL_ACCOUNT_ID:'a'.repeat(32),NATIVE_REHEARSAL_ADMIN_TOKEN:'synthetic-admin',CLAWROUTER_CODEX_BINARY:binary};
  const run=async(command,...args)=>{try{return {code:0,...await exec(process.execPath,[resolve('scripts/native-rehearsal-client.mjs'),command,preparation,client,...(args.length?args:command==='seed'?[version]:[])],{cwd:process.cwd(),env,timeout:20000})};}catch(e){return {code:e.code,stdout:e.stdout??'',stderr:e.stderr??''};}};
  if(setup)assert.equal((await run('setup')).code,0);
- return {directory,client,preparation,requests,run,async setMode(value){mode=value;await writeFile(modeFile,JSON.stringify(value));}};
+ return {directory,client,preparation,requests,observedVersions,run,async setMode(value){mode=value;await writeFile(modeFile,JSON.stringify(value));}};
 }
 for(const [mode,stage,failure,status] of [
  ['setup-http','fixture_setup',{kind:'http',status:503},503],
@@ -220,4 +225,35 @@ for(const command of ['overlap','followup'])test('actual resumed CLI succeeds in
  const evidence=JSON.parse(await readFile(join(f.client,'evidence.json'),'utf8'));assert.deepEqual(evidence.steps.map(x=>x.kind),['seed',command,command]);assert(evidence.steps.every(x=>x.threadId==='fixture-thread'));
  assert.equal((await f.run('cleanup')).code,0);
  t.diagnostic(JSON.stringify({command,directions:['forward','recovery'],sameSavedThread:true,cleanup:true,limits:'Loopback protocol fixture, no hosted deployment or real Codex'}));
+});
+test('actual overlap CLI resumes the saved thread across the exact allowed repair version',{timeout:30000},async t=>{
+ const f=await entrypoint(t,'repair-transition');assert.equal((await f.run('seed')).code,0);
+ const result=await f.run('overlap','forward',version,greenVersion,recoveryVersion);assert.equal(result.code,0,result.stderr);
+ assert.deepEqual(f.observedVersions,[recoveryVersion,greenVersion]);
+ const evidence=JSON.parse(await readFile(join(f.client,'evidence.json'),'utf8')),step=evidence.steps[1];
+ assert.equal(step.threadId,evidence.steps[0].threadId);assert.equal(step.threadId,'fixture-thread');
+ assert.equal(step.intermediateVersion,recoveryVersion);assert.equal(step.afterVersion,greenVersion);assert.equal(step.resumedAppServer,true);assert.ok(step.followup.answerSha256);
+ const rpc=await readFile(join(f.directory,'rpc.log'),'utf8');assert.equal(rpc.split('turn/start').length-1,3);assert.equal(rpc.split('thread/resume').length-1,2);
+ assert.equal(JSON.parse(await readFile(join(f.client,'session.json'),'utf8')).pending,null);
+ assert.equal((await f.run('cleanup')).code,0);
+ t.diagnostic(JSON.stringify({kind:'repair-transition-cli-proof',versions:f.observedVersions,sameSavedThread:true,distinctFollowup:true,turnStarts:3,cleanup:true,limits:'Actual CLI with loopback admin and app-server protocol fixture; no hosted deployment or real Codex'}));
+});
+for(const [mode,allowed] of [['repair-transition',undefined],['foreign-transition',recoveryVersion]])test('actual overlap CLI refuses an unapproved version: '+mode,{timeout:30000},async t=>{
+ const f=await entrypoint(t,mode);assert.equal((await f.run('seed')).code,0);
+ const args=['forward',version,greenVersion,...(allowed?[allowed]:[])],result=await f.run('overlap',...args);assert.equal(result.code,1);
+ assert.deepEqual(f.observedVersions,[mode==='repair-transition'?recoveryVersion:foreignVersion]);
+ const receipt=JSON.parse(await readFile(join(f.client,'overlap-forward-diagnostic.json'),'utf8'));assert.equal(receipt.stage,'native_after_readiness');assert.equal(receipt.outcome,'failed');
+ const rpc=await readFile(join(f.directory,'rpc.log'),'utf8');assert.equal(rpc.split('turn/start').length-1,2,'no follow-up on foreign selection');
+ assert.ok(JSON.parse(await readFile(join(f.client,'session.json'),'utf8')).pending);
+ const count=f.requests.length;assert.equal((await f.run('overlap',...args)).code,1);assert.equal(f.requests.length,count);assert.equal(await readFile(join(f.directory,'rpc.log'),'utf8'),rpc,'uncertain turn is never replayed');
+ assert.equal((await f.run('cleanup')).code,0);
+});
+for(const [direction,transition] of [['forward','old-before'],['forward','not-a-version'],['recovery',recoveryVersion]])test('overlap CLI rejects invalid transition arguments: '+direction+' '+transition,{timeout:30000},async t=>{
+ const f=await entrypoint(t,'success');assert.equal((await f.run('seed')).code,0);
+ const count=f.requests.length,rpc=await readFile(join(f.directory,'rpc.log'),'utf8');assert.equal((await f.run('overlap',direction,version,version,transition)).code,1);assert.equal(f.requests.length,count);assert.equal(await readFile(join(f.directory,'rpc.log'),'utf8'),rpc);
+ assert.equal((await f.run('cleanup')).code,0);
+});
+test('overlap CLI preserves old-before recovery compatibility',{timeout:30000},async t=>{
+ const f=await entrypoint(t,'success');assert.equal((await f.run('seed')).code,0);assert.equal((await f.run('overlap','recovery',version,version,'old-before')).code,0);
+ assert.equal((await f.run('cleanup')).code,0);
 });
