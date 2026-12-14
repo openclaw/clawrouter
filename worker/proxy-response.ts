@@ -318,16 +318,17 @@ function openAiFrameDelivery(replacement: () => Uint8Array) {
   } };
 }
 
-// The SDK parses data before handling event:error. Replace bad JSON only in
-// complete, bounded frames; a prefix already sent on the wire cannot be edited.
+// A bad JSON payload stops the SDK even without an event:error label. Repair
+// only complete, bounded frames; bytes already on the wire cannot be edited.
 function replaceMalformedSseErrors(wire: Uint8Array, skipFirst: boolean, limit: number, replacement: () => Uint8Array): Uint8Array[] | undefined {
   let parts: Uint8Array[] | undefined, copied = 0;
   for (let start = 0; start < wire.length;) {
     const frame = sseEventBoundary(wire, start, wire.length);
     if (!frame) break;
-    if (!skipFirst && frame.end - start <= limit && hasSseEventField(wire, start, frame.start)) {
+    if (!skipFirst && frame.start > start && frame.end - start <= limit) {
       const { eventType, dataLines } = sseEventFields(wire.subarray(start, frame.start));
-      if (eventType === "error" && !parseSseJsonObject(dataLines.join("\n"))) {
+      const data = dataLines.join("\n");
+      if ((eventType === "error" || dataLines.length > 0 && data.trim() !== "[DONE]") && !parseSseJsonObject(data)) {
         (parts ??= []).push(wire.subarray(copied, start), replacement());
         copied = frame.end;
       }
@@ -338,13 +339,6 @@ function replaceMalformedSseErrors(wire: Uint8Array, skipFirst: boolean, limit: 
   if (!parts) return;
   parts.push(wire.subarray(copied));
   return parts;
-}
-
-function hasSseEventField(bytes: Uint8Array, start: number, end: number): boolean {
-  for (let at = bytes.indexOf(101, start); at >= 0 && at + 5 < end; at = bytes.indexOf(101, at + 1)) {
-    if ((at === start || bytes[at - 1] === 10 || bytes[at - 1] === 13) && bytes[at + 1] === 118 && bytes[at + 2] === 101 && bytes[at + 3] === 110 && bytes[at + 4] === 116 && bytes[at + 5] === 58) return true;
-  }
-  return false;
 }
 
 function isReadableSseTerminal(bytes: Uint8Array): boolean {

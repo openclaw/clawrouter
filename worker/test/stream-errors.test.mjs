@@ -211,16 +211,16 @@ test("OpenAI SSE EOF or reset without a terminal sends a correlated error", asyn
 });
 
 test("OpenAI SSE empty or malformed error blocks produce a correlated terminal", async () => {
-  for (const format of ["openai.responses", "openai.chat_completions"]) for (const error of ["", "data: malformed provider text\n"]) {
-    const source = chunkedSse(['data: {"type":"response.created"}\n\n', 'event: error\n', error + '\n']);
+  for (const format of ["openai.responses", "openai.chat_completions"]) for (const error of ["event: error\n\n", "event: error\ndata: malformed provider text\n\n", 'data: {"error": }\n\n']) {
+    const source = chunkedSse(['data: {"type":"response.created"}\n\n', error]);
     const observed = observeUsage(source, new HttpOperation(), undefined, format, undefined, undefined, undefined, "router-fixture");
     const body = await observed.response.text();
     const first = body.split("\n\n").find(frame => frame.startsWith("event: error"));
     assert.ok(first?.startsWith("event: error\ndata: "), format + " must begin with a dispatchable error");
     const payload = first.slice("event: error\ndata: ".length);
     assert.equal(JSON.parse(payload).request_id, "router-fixture");
-    assert.doesNotMatch(body, /malformed provider text/);
-    assert.equal((await observed.result).outcome, "provider_error");
+    assert.doesNotMatch(body, /malformed provider text|"error": }/);
+    assert.equal((await observed.result).delivery, "complete");
     await observed.retired;
   }
 });
