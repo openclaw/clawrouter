@@ -25,7 +25,7 @@ function xiaomiRunnerReport() {
   const options = {
     expectedInvocations: 1,
     fixtureSha256: "8c93b0bde95c42d7e16d0724387d9fc9b3b18a590e777cb2c9bd839112461e14",
-    reporterSha256: "9c39bb702834528918c1e2f69509cea9de1e557d20ecf8205a9c36cb53f2a478",
+    reporterSha256: "e786f26866e9ca17a024592983f838a115702d0e301bcb52b9a18b417e450a1b",
     onReport(packet) {
       summary = undefined;
       assert.equal(reported, false, "duplicate Xiaomi runner report"); reported = true;

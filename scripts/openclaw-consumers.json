@@ -62,5 +62,7 @@
   {"consumer":"google-images","ref":"d173f1ae09324d1fb94e445fa4235a87fc175373","test":"test/openclaw-google-images.test.mjs"},
   {"consumer":"lyria","ref":"3645a2c86518e9e98e4df2a81d00355bc6b082c0","test":"test/openclaw-lyria.test.mjs"},
   {"consumer":"requesty-catalog","ref":"1536faab19f2adf524b7ef1acef5c24501b35652","test":"test/openclaw-requesty-catalog.test.mjs"},
-  {"consumer":"lmstudio-inventory","ref":"d8bb939408aa4d2be7df0161748edb52ebf3b1fb","test":"test/openclaw-lmstudio-inventory.test.mjs"}
+  {"consumer":"lmstudio-inventory","ref":"d8bb939408aa4d2be7df0161748edb52ebf3b1fb","test":"test/openclaw-lmstudio-inventory.test.mjs"},
+  {"consumer":"deepseek-search","ref":"82dd065e23b678e61ad497f9d57fbb4c3da10eae","test":"test/openclaw-deepseek-search.test.mjs"},
+  {"consumer":"google-speech","ref":"ff34cf8e236ca698c7190c63087f2ecd37f94a7e","test":"test/openclaw-google-speech.test.mjs"}
 ]

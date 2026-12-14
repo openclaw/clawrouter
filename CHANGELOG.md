@@ -4,6 +4,16 @@
 
 ## Unreleased
 
+- Bind Google speech startup diagnostics to its exact native SDK revision, fixture and agents-tools project. Preserve the existing SDK failure capsule and use only spare capacity or nonessential outer progress for missing-capsule runner evidence.
+
+- Bind Google speech fixture observations to exact acquisition and resource identities, retain original closed promises and observer joins, and permanently seal each restored invocation without changing speech outcome assertions.
+
+- Google speech fixture: finish every original Worker waitUntil and resource join, including appended tails, before throwing retained join failures; preserve undefined and independent result failures.
+
+- Google speech proof: compose the landed response-reader retirement base while preserving the pinned speech scenarios, diagnostics, consumer selection, and provider snapshot indexes. Native speech qualification remains a separate original-CI requirement.
+
+- Declare DeepSeek native Search alongside unchanged Chat cards with the frozen 750-microUSD maximum request tariff, complete-empty zero settlement and conservative uncertain charges; preserve original credentials and explicit fixed policy pricing.
+
 - Identify the exact model availability source when a provider manifest contains a malformed URL. Refresh React development tooling and drop the unused icon package.
 
 - Reduce repeated ledger scans for usage snapshots, session reports, and maintenance alarms on busy shards.

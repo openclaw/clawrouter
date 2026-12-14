@@ -4,16 +4,25 @@ import { constants, closeSync, fstatSync, openSync, readFileSync, readSync, writ
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-// Source-qualified D8 explicit-file plan, not an observed execution count.
+// Source-qualified explicit-file plans, not observed execution counts.
 export const runnerContract = Object.freeze({
   schema: "openclaw-native-runner.v1",
   pin: "d8bb939408aa4d2be7df0161748edb52ebf3b1fb",
   target: "extensions/qwen/worker-regions-contract.test.ts",
   expectedInvocations: 1,
 });
+const googleSpeechRunnerContract = Object.freeze({
+  ...runnerContract,
+  pin: "ff34cf8e236ca698c7190c63087f2ecd37f94a7e",
+  target: "src/agents/tools/worker-clawrouter-google-speech.test.ts",
+});
+const xiaomiTarget = "extensions/xiaomi/worker-contract.test.ts";
 export function runnerPlan(pin, target) {
+  if (pin === googleSpeechRunnerContract.pin && target === googleSpeechRunnerContract.target) {
+    return googleSpeechRunnerContract;
+  }
   assert.equal(pin, runnerContract.pin, "unsupported native diagnostic pin");
-  assert.ok([runnerContract.target, "extensions/xiaomi/worker-contract.test.ts"].includes(target), "unsupported native diagnostic target");
+  assert.ok([runnerContract.target, xiaomiTarget].includes(target), "unsupported native diagnostic target");
   return { ...runnerContract, target };
 }
 export const reportByteLimit = 64 * 1024;
@@ -189,8 +198,13 @@ export default class NativeRunnerReporter {
     this.#file = resolve(ctx.config.outputFile); this.#root = resolve(ctx.config.root);
     const plan = readPrivateFile(join(dirname(this.#file), "plan.json"), 4096);
     this.#binding = validateBinding(JSON.parse(plan.toString("utf8")));
-    // D8 extension-test-plan routes these exact, validated targets to distinct shards.
-    const project = this.#binding.target === "extensions/xiaomi/worker-contract.test.ts" ? "extension-media" : "extension-providers";
+    // The pinned clients route these validated targets to distinct test projects.
+    const projectsByTarget = {
+      [runnerContract.target]: "extension-providers",
+      [xiaomiTarget]: "extension-media",
+      [googleSpeechRunnerContract.target]: "agents-tools",
+    };
+    const project = projectsByTarget[this.#binding.target];
     assert.ok(ctx.projects.length === 1 && ctx.projects[0].name === project, "unqualified native project plan");
     assert.equal(sha256(readFileSync(fileURLToPath(import.meta.url))), this.#binding.reporterSha256);
     assert.equal(sha256(readFileSync(join(this.#root, this.#binding.target))), this.#binding.fixtureSha256);
@@ -267,4 +281,34 @@ export default class NativeRunnerReporter {
     this.#write({ kind: "end", reason, ready: this.#ready, results: this.#results, errors: this.#errors, omitted: this.#omitted, complete: this.#omitted === 0 }, true);
     this.#ended = true;
   }
+}
+
+// Only packets returned by the private, binding-validated reader reach this relay.
+// Revalidate records before projecting; nonce, paths and serialized error text stay private.
+export function runnerStartupRecord(packet) {
+  if (packet.reporter === "absent") {
+    assert.equal(packet.complete, false); assert.equal(packet.records.length, 0);
+    assert.equal(packet.bytes, 0); assert.equal(packet.sha256, null);
+    return { v: 1, source: "runner", present: false, complete: false, phases: null,
+      ready: null, results: null, errors: null, omitted: null, reason: null, firstError: null };
+  }
+  const bytes = Buffer.from(packet.records.map(row => JSON.stringify(row)).join("\n") + "\n");
+  const checked = parseRunnerReport(bytes, packet.records[0]?.binding);
+  assert.equal(checked.complete, packet.complete); assert.equal(checked.bytes, packet.bytes); assert.equal(checked.sha256, packet.sha256);
+  const end = checked.records.at(-1).kind === "end" ? checked.records.at(-1) : null;
+  const first = checked.records.find(row => row.kind === "error");
+  const row = { v: 1, source: "runner", present: true, complete: checked.complete,
+    phases: phases.map(phase => checked.records.find(row => row.kind === "phase" && row.phase === phase)?.count ?? null),
+    ready: end?.ready ?? null, results: end?.results ?? null, errors: end?.errors ?? null,
+    omitted: end?.omitted ?? null, reason: end?.reason ?? null,
+    firstError: first ? { surface: first.surface, ...first.error } : null };
+  assert.ok(Buffer.byteLength(JSON.stringify(row)) <= 640);
+  return row;
+}
+export function runnerStartupCommand(row, replacedProgress = 0) {
+  assert.ok(replacedProgress === 0 || replacedProgress === 1);
+  const line = "::error title=OpenClaw runner startup::" + JSON.stringify({ ...row, replacedProgress })
+    .replaceAll("%", "%25").replaceAll("\r", "%0D").replaceAll("\n", "%0A") + "\n";
+  assert.ok(Buffer.byteLength(line) <= 768);
+  return line;
 }
