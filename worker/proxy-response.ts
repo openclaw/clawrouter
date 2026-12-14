@@ -300,16 +300,26 @@ function openAiFrameDelivery(replacement: () => Uint8Array) {
       forwarded = false;
     }
     let pendingStart = boundary;
+    if (!boundary && size && !forwarded && tail[0] === 58) {
+      let end = 0;
+      while (end < chunk.length && chunk[end] !== 10 && chunk[end] !== 13) end++;
+      if (end < chunk.length) {
+        pendingStart = end + (chunk[end] === 13 && chunk[end + 1] === 10 ? 2 : 1);
+        wire.push(tail.subarray(0, size), chunk.subarray(0, pendingStart));
+        size = 0; tail = new Uint8Array(0);
+      }
+    }
     if (!size && !forwarded) {
       // A comment is ignored by the event parser and is useful before the
       // next blank line: don't hold an idle connection's heartbeat hostage.
+      const commentStart = pendingStart;
       while (chunk[pendingStart] === 58) {
         let end = pendingStart + 1;
         while (end < chunk.length && chunk[end] !== 10 && chunk[end] !== 13) end++;
         if (end === chunk.length) break;
         pendingStart = end + (chunk[end] === 13 && chunk[end + 1] === 10 ? 2 : 1);
       }
-      if (pendingStart > boundary) wire.push(chunk.subarray(boundary, pendingStart));
+      if (pendingStart > commentStart) wire.push(chunk.subarray(commentStart, pendingStart));
     }
     const pending = chunk.subarray(pendingStart);
     if (pending.length) {

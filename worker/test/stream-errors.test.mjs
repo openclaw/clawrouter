@@ -277,11 +277,13 @@ test("OpenAI SSE forwards a standalone heartbeat before the next event", async (
   const created = 'data: {"type":"response.created"}\n\n';
   const heartbeat = ': keep-alive\n';
   const terminal = 'data: {"type":"response.completed"}\n\n';
-  const observed = observeUsage(chunkedSse([created, heartbeat, terminal]), new HttpOperation(), undefined, "openai.responses", undefined, undefined, undefined, "router-fixture");
-  const reader = observed.response.body.getReader(), decoder = new TextDecoder();
-  for (const expected of [created, heartbeat, terminal]) assert.equal(decoder.decode((await reader.read()).value), expected);
-  assert.equal((await reader.read()).done, true);
-  await observed.retired;
+  for (const comments of [[heartbeat], [heartbeat.slice(0, 7), heartbeat.slice(7)]]) {
+    const observed = observeUsage(chunkedSse([created, ...comments, terminal]), new HttpOperation(), undefined, "openai.responses", undefined, undefined, undefined, "router-fixture");
+    const reader = observed.response.body.getReader(), decoder = new TextDecoder();
+    for (const expected of [created, ...comments, terminal]) assert.equal(decoder.decode((await reader.read()).value), expected);
+    assert.equal((await reader.read()).done, true);
+    await observed.retired;
+  }
 });
 
 test("OpenAI SSE forwards a large split image event before its delimiter", async () => {
