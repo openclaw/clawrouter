@@ -210,14 +210,15 @@ test("OpenAI SSE EOF or reset without a terminal sends a correlated error", asyn
   }
 });
 
-test("OpenAI SSE error blocks without data do not suppress a correlated terminal", async () => {
-  for (const format of ["openai.responses", "openai.chat_completions"]) {
-    const source = chunkedSse(['data: {"type":"response.created"}\n\n', 'event: error\n\n']);
+test("OpenAI SSE empty or malformed error blocks produce a correlated terminal", async () => {
+  for (const format of ["openai.responses", "openai.chat_completions"]) for (const error of ["", "data: malformed provider text\n"]) {
+    const source = chunkedSse(['data: {"type":"response.created"}\n\n', 'event: error\n', error + '\n']);
     const observed = observeUsage(source, new HttpOperation(), undefined, format, undefined, undefined, undefined, "router-fixture");
     const body = await observed.response.text();
     const payload = body.split("event: error\ndata: ")[1];
     assert.ok(payload, format + " must include a dispatchable error");
     assert.equal(JSON.parse(payload).request_id, "router-fixture");
+    assert.doesNotMatch(body, /malformed provider text/);
     assert.equal((await observed.result).outcome, "provider_error");
     await observed.retired;
   }

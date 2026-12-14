@@ -66,7 +66,7 @@ export function observeUsage(response: Response, operation = new HttpOperation()
   let upstreamEof = false;
   const sse = !nativeChat && !bedrock && !compact && !images && !responses && eventStream ? createSseUsageInspector(revokeRejection, bodyInspection?.acceptJson, usageContext, checkpoints?.accept) : null;
   const reportStreamFailure = !!openAiRequestId && response.ok && eventStream && (responseFormat === "openai.responses" || responseFormat === "openai.chat_completions");
-  const frames = reportStreamFailure ? openAiFrameDelivery() : undefined;
+  const frames = reportStreamFailure ? openAiFrameDelivery(() => openAiStreamError(openAiRequestId!)) : undefined;
   let deliveredTerminal = false;
   let inspect = !validated && !nativeChat && !bedrock && !compact && !images && !responses && !sse && responseFormat !== "minimax.h3_images" && json;
   const searchTariff = responseFormat === "perplexity.search" && tariff?.kind === "successful_request";
@@ -141,16 +141,7 @@ export function observeUsage(response: Response, operation = new HttpOperation()
     // An oversized frame is already on the wire. Closing exceptionally is
     // safer than dispatching corrupt JSON before an error the client cannot read.
     if (frames?.hasForwardedTail()) { downstream.error(new Error("Upstream stream ended during an oversized frame.")); return; }
-    // Headers are committed. Responses clients read top-level code/message;
-    // Chat Completions clients read the nested error envelope.
-    const timeout = reason instanceof InternalHttpAbort && reason.cause === "deadline";
-    const status = timeout ? 504 : 502;
-    const error = { type: "server_error", code: timeout ? "upstream_timeout" : "upstream_error", message: timeout ? "Upstream response timed out." : "Upstream stream ended before a terminal event." };
-    const event = { type: "error", status, request_id: openAiRequestId, code: error.code, message: error.message, error };
-    downstream.enqueue(new TextEncoder().encode(`event: error
-data: ${JSON.stringify(event)}
-
-`));
+    downstream.enqueue(openAiStreamError(openAiRequestId!, reason));
     downstream.close();
   }
   function aborted() {
@@ -220,7 +211,7 @@ data: ${JSON.stringify(event)}
           const complete = framed ? framed.wire : next.value;
           if (!complete?.byteLength && frames) continue;
           controller.enqueue(complete!);
-          if (frames) deliveredTerminal ||= (responses ?? sse)?.hasTerminal() === true;
+          if (frames) deliveredTerminal ||= framed?.replaced === true || (responses ?? sse)?.hasTerminal() === true;
         }
         return;
         }
@@ -247,12 +238,20 @@ data: ${JSON.stringify(event)}
   return { response: new Response(body, { status: response.status, statusText: response.statusText, headers }), result, retired };
 }
 
-// Preserve complete wire frames byte-for-byte. Never publish a partial data:
-// line: a JSON parser would stop there before reading the synthetic error.
-function openAiFrameDelivery() {
+function openAiStreamError(requestId: string, reason?: unknown): Uint8Array {
+  // Responses reads top-level code/message; Chat Completions reads the envelope.
+  const timeout = reason instanceof InternalHttpAbort && reason.cause === "deadline";
+  const status = timeout ? 504 : 502;
+  const error = { type: "server_error", code: timeout ? "upstream_timeout" : "upstream_error", message: timeout ? "Upstream response timed out." : "Upstream stream ended before a readable terminal event." };
+  return new TextEncoder().encode(`event: error\ndata: ${JSON.stringify({ type: "error", status, request_id: requestId, code: error.code, message: error.message, error })}\n\n`);
+}
+
+// Preserve valid wire frames byte-for-byte. Hold bounded partial data lines
+// so a client JSON parser can reach a structured error instead of corrupt JSON.
+function openAiFrameDelivery(replacement: () => Uint8Array) {
   const limit = 8 * 1024 * 1024;
   let tail = new Uint8Array(0), size = 0, lineContent = false, skipLf = false, boundaryCr = false, forwarded = false;
-  return { hasForwardedTail: () => forwarded, push(chunk: Uint8Array): { wire?: Uint8Array; boundary: number } {
+  return { hasForwardedTail: () => forwarded, push(chunk: Uint8Array): { wire?: Uint8Array; boundary: number; replaced: boolean } {
     let boundary = 0;
     for (let i = 0; i < chunk.length; i++) {
       const byte = chunk[i];
@@ -265,8 +264,9 @@ function openAiFrameDelivery() {
       if (boundaryCr) boundary = i + 1;
       skipLf = byte === 13; lineContent = false;
     }
-    let complete: Uint8Array | undefined;
+    let complete: Uint8Array | undefined, replaced = false;
     if (boundary) {
+      const skipFirst = forwarded;
       forwarded = false;
       if (!size) complete = boundary === chunk.length ? chunk : chunk.subarray(0, boundary);
       else {
@@ -274,6 +274,8 @@ function openAiFrameDelivery() {
         complete.set(tail.subarray(0, size)); complete.set(chunk.subarray(0, boundary), size);
         size = 0; tail = new Uint8Array(0);
       }
+      const safe = replaceMalformedSseErrors(complete, skipFirst, limit, replacement);
+      replaced = safe !== complete; complete = safe;
     }
     const pending = chunk.subarray(boundary);
     if (pending.length) {
@@ -286,7 +288,7 @@ function openAiFrameDelivery() {
           wire.set(prefix); wire.set(pending, prefix.length);
         }
         size = 0; tail = new Uint8Array(0); forwarded = true;
-        return { wire, boundary };
+        return { wire, boundary, replaced };
       }
       if (needed > tail.length) {
         const grown = new Uint8Array(Math.min(limit, Math.max(needed, tail.length * 2, 4096)));
@@ -294,8 +296,46 @@ function openAiFrameDelivery() {
       }
       tail.set(pending, size); size = needed;
     }
-    return { wire: complete, boundary };
+    return { wire: complete, boundary, replaced };
   } };
+}
+
+// The SDK parses data before handling event:error. Replace bad JSON only in
+// complete, bounded frames; a prefix already sent on the wire cannot be edited.
+function replaceMalformedSseErrors(wire: Uint8Array, skipFirst: boolean, limit: number, replacement: () => Uint8Array): Uint8Array {
+  let parts: Uint8Array[] | undefined, copied = 0;
+  for (let start = 0; start < wire.length;) {
+    const frame = sseEventBoundary(wire, start, wire.length);
+    if (!frame) break;
+    if (!skipFirst && frame.end - start <= limit && hasSseEventField(wire, start, frame.start)) {
+      const { eventType, dataLines } = sseEventFields(wire.subarray(start, frame.start));
+      if (eventType === "error" && dataLines.length && !hasJsonObject(dataLines.join("\n"))) {
+        if (!parts) parts = [wire.subarray(0, start), replacement()];
+        else parts.push(wire.subarray(copied, start));
+        copied = frame.end;
+      }
+    }
+    start = frame.end;
+    skipFirst = false;
+  }
+  if (!parts) return wire;
+  parts.push(wire.subarray(copied));
+  const output = new Uint8Array(parts.reduce((size, part) => size + part.length, 0));
+  let offset = 0;
+  for (const part of parts) { output.set(part, offset); offset += part.length; }
+  return output;
+}
+
+function hasSseEventField(bytes: Uint8Array, start: number, end: number): boolean {
+  for (let at = bytes.indexOf(101, start); at >= 0 && at + 5 < end; at = bytes.indexOf(101, at + 1)) {
+    if ((at === start || bytes[at - 1] === 10 || bytes[at - 1] === 13) && bytes[at + 1] === 118 && bytes[at + 2] === 101 && bytes[at + 3] === 110 && bytes[at + 4] === 116 && bytes[at + 5] === 58) return true;
+  }
+  return false;
+}
+
+function hasJsonObject(data: string): boolean {
+  try { const value: unknown = JSON.parse(data); return !!value && typeof value === "object" && !Array.isArray(value); }
+  catch { return false; }
 }
 
 // Inspect only a bounded error prefix and replay it through the original reader.
@@ -478,7 +518,7 @@ export function sseEventBoundary(bytes: Uint8Array, start: number, length: numbe
   return null;
 }
 
-function classifySseEvent(bytes: Uint8Array): { kind: "empty" } | { kind: "healthy" | "error"; upstream: ReturnType<typeof upstreamError> } {
+function sseEventFields(bytes: Uint8Array) {
   let eventType = "";
   const dataLines: string[] = [];
   for (const line of new TextDecoder().decode(bytes).split(/\r\n|\r|\n/)) {
@@ -490,6 +530,11 @@ function classifySseEvent(bytes: Uint8Array): { kind: "empty" } | { kind: "healt
     if (field === "event") eventType = value;
     else if (field === "data") dataLines.push(value);
   }
+  return { eventType, dataLines };
+}
+
+function classifySseEvent(bytes: Uint8Array): { kind: "empty" } | { kind: "healthy" | "error"; upstream: ReturnType<typeof upstreamError> } {
+  const { eventType, dataLines } = sseEventFields(bytes);
   const data = dataLines.join("\n");
   if (dataLines.length === 0) return { kind: "empty" };
   const upstream = upstreamError(data);
