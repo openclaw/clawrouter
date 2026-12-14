@@ -61,7 +61,7 @@ export function createResponsesUsageInspector(sse: boolean, tools?: ResponsesIns
         const evidence = hasContent ? document.end() : null;
         if (stopped) return null;
         receipt?.invalid();
-        accumulator.accept({ kind: "error", ...(evidence?.kind === "data" ? { value: evidence.value } : {}) });
+        accumulator.accept({ kind: "error", dispatchable: hasContent, ...(evidence?.kind === "data" ? { value: evidence.value } : {}) });
         tools?.invalid(); tools?.witness?.invalid(); hosted.invalid();
       }
       else if (hasData && hasContent) {

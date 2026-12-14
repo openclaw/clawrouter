@@ -145,7 +145,7 @@ export function extractSseUsageTokens(text: string, context?: Readonly<UsageToke
   return inspector.result().tokens;
 }
 
-export type SseUsageEvidence = { kind: "data"; value: unknown } | { kind: "done" } | { kind: "error"; value?: unknown } | { kind: "invalid" } | { kind: "unavailable" };
+export type SseUsageEvidence = { kind: "data"; value: unknown } | { kind: "done" } | { kind: "error"; value?: unknown; dispatchable?: boolean } | { kind: "invalid" } | { kind: "unavailable" };
 
 function rejectionOnlyEvidence(evidence: SseUsageEvidence, context?: Readonly<UsageTokenContext>): boolean {
   const root = evidence.kind === "data" || evidence.kind === "error" ? record(evidence.value) : null;
@@ -164,8 +164,8 @@ export function createSseUsageInspector(revokeRejection?: () => void, acceptJson
     const data = lines.filter(line => line.startsWith("data:")).map(line => line.slice(5).trim()).join("\n");
     const error = lines.some(line => /^event:\s*error\s*$/.test(line));
     if (error) {
-      try { return { kind: "error", value: JSON.parse(data) }; }
-      catch { return { kind: "error" }; }
+      try { return { kind: "error", value: JSON.parse(data), dispatchable: true }; }
+      catch { return { kind: "error", dispatchable: !!data.trim() }; }
     }
     if (!data) return null;
     if (data === "[DONE]") return { kind: "done" };
@@ -212,7 +212,7 @@ export function createSseUsageAccumulator(revokeRejection?: () => void, context?
   let terminalFrame = false;
   function accept(evidence: SseUsageEvidence) {
     const root = evidence.kind === "data" || evidence.kind === "error" ? record(evidence.value) : null;
-    terminalFrame ||= evidence.kind === "done" || evidence.kind === "error" || !!root && (root.error != null || root.type === "error" || root.type === "response.completed" || root.type === "response.incomplete" || root.type === "response.failed" || root.type === "response.cancelled" || root.type === "response.canceled");
+    terminalFrame ||= evidence.kind === "done" || (evidence.kind === "error" && evidence.dispatchable === true) || !!root && (root.error != null || root.type === "error" || root.type === "response.completed" || root.type === "response.incomplete" || root.type === "response.failed" || root.type === "response.cancelled" || root.type === "response.canceled");
     // End markers carry no content or usage; later work still revokes rejection.
     if (provisionalRejection && !rejectionOnlyEvidence(evidence, context)) continuedWork();
     if (evidence.kind === "unavailable") {
