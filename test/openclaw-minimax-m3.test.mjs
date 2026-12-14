@@ -35,7 +35,7 @@ const fixtureText = readFileSync(new URL("./fixtures/openclaw-minimax-m3-contrac
 const lifetimeFixture = ownedLifetime(fixtureText, "minimax_cancel");
 const { observerSource, observerCode, marker, assembledFixture, preserveFailures, retire } = lifetimeFixture;
 
-const workerOutcomePins = {"proxy.ts": "5212ac486eaa4625ca41b345b347ded27646d0500d418623e5f4e3765a223389", "proxy-response.ts": "6b7e28f40bfb20c48fd1f729c05736d90459ce2c58951dc47964e1ef541fc48c", "http-operation.ts": "b530ed9b485191e2752d91a6f6384456f1ab551c97fef08d44919f507b221683"};
+const workerOutcomePins = {"proxy.ts": "5212ac486eaa4625ca41b345b347ded27646d0500d418623e5f4e3765a223389", "proxy-response.ts": "5184cd25ed2fd4f8d9acf56a01559b1fa3e808816f33b2b1494be3a2794d84bc", "http-operation.ts": "b530ed9b485191e2752d91a6f6384456f1ab551c97fef08d44919f507b221683"};
 function workerOutcomeOverlay(text, name = "proxy-response.ts") {
   assert.equal(createHash("sha256").update(text).digest("hex"), workerOutcomePins[name]);
   const edit = (before, after, count = 1) => { assert.equal(text.split(before).length, count + 1, before); text = text.replaceAll(before, after); };

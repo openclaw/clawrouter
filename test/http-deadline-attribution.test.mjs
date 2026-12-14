@@ -90,7 +90,7 @@ function fixtureModel(options = {}) {
   const canceled = () => scenario?.startsWith("cancel-");
   const timedOut = () => scenario === "headers" || scenario === "first-event";
   const state = () => ({ startedAt: 0, lastProgressAt: 2_000, progressCount: 50, complete: !canceled() && !timedOut(), aborted: canceled() || timedOut(), canceled: false, ...(scenario === "cancel-json-pre-body-progress" ? { firstPayloadAt: null } : {}) });
-  const usage = () => ({ usage: { events: finished.map(name => ({ request_id: `deadline-${name}`, status: name === "headers" || name === "first-event" ? "timeout" : name.startsWith("cancel-") ? "client_error" : "success", status_code: name === "headers" || name === "first-event" ? 502 : 200, actual_cost_micros: 7, cost_basis: "policy_fixed", total_tokens: name.startsWith("cancel-") || name === "headers" || name === "first-event" ? null : 2 })), summary: { actualCostMicros: finished.length * 7 } } });
+  const usage = () => ({ usage: { events: finished.map(name => ({ request_id: `deadline-${name}`, status: name === "headers" || name === "first-event" ? "timeout" : name.startsWith("cancel-") ? "client_error" : "success", status_code: name === "headers" || name === "first-event" ? 504 : 200, actual_cost_micros: 7, cost_basis: "policy_fixed", total_tokens: name.startsWith("cancel-") || name === "headers" || name === "first-event" ? null : 2 })), summary: { actualCostMicros: finished.length * 7 } } });
   function jsonResponse(value) {
     return { get status() { effect("observation.status"); return 200; }, async json() { effect("observation.json"); return jsonValue(value); } };
   }
@@ -115,7 +115,7 @@ function fixtureModel(options = {}) {
     if (url.pathname === "/fixture-ingress") return jsonResponse({ [`deadline-${scenario}`]: { abortedAt: 100_000 } });
     finished.push(scenario);
     let readCount = 0;
-    const value = timedOut() ? '{"error":{"code":"provider_unavailable"}}' : scenario === "sse" ? 'data: {"type":"response.completed"}' : '{"status":"completed"}';
+    const value = timedOut() ? '{"error":{"code":"upstream_timeout"}}' : scenario === "sse" ? 'data: {"type":"response.completed"}' : '{"status":"completed"}';
     const reader = {
       async read() {
         effect("reader.read");
@@ -125,7 +125,7 @@ function fixtureModel(options = {}) {
       },
       releaseLock() { effect("reader.release"); },
     };
-    return { get status() { effect("response.status"); return options.invalidStatus ? 201 : timedOut() ? 502 : 200; }, headers: { get(name) { effect("response.header", name); return name === "x-request-id" ? `deadline-${scenario}` : scenario === "cancel-json-pre-body-progress" ? "gzip" : null; } }, get body() { effect("response.body"); return { getReader() { effect("reader.acquire"); return reader; } }; } };
+    return { get status() { effect("response.status"); return options.invalidStatus ? 201 : timedOut() ? 504 : 200; }, headers: { get(name) { effect("response.header", name); return name === "x-request-id" ? `deadline-${scenario}` : scenario === "cancel-json-pre-body-progress" ? "gzip" : null; } }, get body() { effect("response.body"); return { getReader() { effect("reader.acquire"); return reader; } }; } };
   };
   const until = async (predicate, signal) => {
     effect("until");

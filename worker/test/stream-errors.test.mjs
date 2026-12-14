@@ -250,6 +250,17 @@ test("OpenAI first-event sniff preserves a complete error at EOF without a blank
   await assert.rejects(normalizePreStreamError(chunkedSse([wire.slice(0, -1)]), true, new HttpOperation(), native, true), { code: "upstream_error" });
 });
 
+test("OpenAI SSE forwards a standalone heartbeat before the next event", async () => {
+  const created = 'data: {"type":"response.created"}\n\n';
+  const heartbeat = ': keep-alive\n';
+  const terminal = 'data: {"type":"response.completed"}\n\n';
+  const observed = observeUsage(chunkedSse([created, heartbeat, terminal]), new HttpOperation(), undefined, "openai.responses", undefined, undefined, undefined, "router-fixture");
+  const reader = observed.response.body.getReader(), decoder = new TextDecoder();
+  for (const expected of [created, heartbeat, terminal]) assert.equal(decoder.decode((await reader.read()).value), expected);
+  assert.equal((await reader.read()).done, true);
+  await observed.retired;
+});
+
 test("OpenAI SSE forwards a large split image event before its delimiter", async () => {
   const created = 'data: {"type":"response.created"}\n\n';
   const image = 'event: response.image_generation_call.partial_image\ndata: {"partial_image_b64":"' + 'A'.repeat(96 * 1024);

@@ -63,8 +63,8 @@ for (const alternate of [false, true]) test(`workerd refuses ${alternate ? "alte
         const response = await send({ ...input, fixture_redirect: status, fixture_cross_origin: crossOrigin });
         assert.equal(response.status, 502, path + " must reject " + status);
         assert.equal(response.headers.has("location"), false);
-        assert.deepEqual(await response.json(), { error: { message: "upstream request to provider openai failed", type: "server_error", param: null, code: "provider_unavailable" } });
-        assert.equal(response.headers.get("x-clawrouter-error-code"), "provider_unavailable");
+        assert.deepEqual(await response.json(), { error: { message: "Upstream request failed before a response was available.", type: "server_error", param: null, code: "upstream_error" } });
+        assert.equal(response.headers.get("x-clawrouter-error-code"), "upstream_error");
         const after = await state();
         assert.equal(after.calls.length, before.calls.length + (alternate ? 2 : 1), "only the selected attempt(s), never a redirect replay");
         t.diagnostic(JSON.stringify({ route: path, dispatch: alternate ? "alternate" : "initial", upstreamStatus: status, target: crossOrigin ? "cross-origin" : "same-origin", status: response.status, location: null, selectedRequests: after.calls.length - before.calls.length, redirectTargetRequests: after.calls.filter(call => call.path === "/redirect-target").length }));
@@ -215,9 +215,12 @@ for (const cause of ["deadline", "caller"]) for (const late of ["admit", "reject
     assert.equal(await (await upstream.fetch("https://api.openai.com/fixture-count")).json(), 1);
     await release();
     const response = await pending;
-    assert.equal(response.status, 502);
-    assert.deepEqual(response.body, { error: { message: "upstream request to provider openai failed", type: "server_error", param: null, code: "provider_unavailable" } });
-    assert.equal(response.headers.get("x-clawrouter-error-code"), "provider_unavailable");
+    const timedOut = cause === "deadline";
+    const code = timedOut ? "upstream_timeout" : "upstream_error";
+    const message = timedOut ? "Upstream response timed out." : "Upstream request failed before a response was available.";
+    assert.equal(response.status, timedOut ? 504 : 502);
+    assert.deepEqual(response.body, { error: { message, type: "server_error", param: null, code } });
+    assert.equal(response.headers.get("x-clawrouter-error-code"), code);
     const completed = await control("/fixture-state");
     assert.equal(completed.preparationFinishedAtResponse, true); assert.equal(completed.preparationFinished, true);
     assert.equal(completed.preparationRejected, late === "reject"); assert.equal(completed.finished, true);

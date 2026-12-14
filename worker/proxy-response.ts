@@ -179,7 +179,7 @@ export function observeUsage(response: Response, operation = new HttpOperation()
           if (reportStreamFailure && !deliveredTerminal) { finish("failed"); streamFailure(); return; }
           finish("complete"); controller.close(); return;
         }
-        const framed = frames?.push(next.value);
+        const framed = frames?.push(next.value, deliveredTerminal);
         nonempty ||= next.value.byteLength > 0;
         if (bodyInspection?.observe) await publication(bodyInspection.push(next.value));
         if (finished) return;
@@ -264,7 +264,7 @@ function openAiFrameDelivery(replacement: () => Uint8Array) {
     wire.set(bytes); wire.fill(10, size);
     return wire;
   }
-  return { hasForwardedTail: () => forwarded, terminalTail, push(chunk: Uint8Array) {
+  return { hasForwardedTail: () => forwarded, terminalTail, push(chunk: Uint8Array, terminalDelivered: boolean) {
     let boundary = 0, firstBoundary = 0;
     for (let i = 0; i < chunk.length; i++) {
       const byte = chunk[i];
@@ -279,9 +279,10 @@ function openAiFrameDelivery(replacement: () => Uint8Array) {
     }
     const wire: Uint8Array[] = [];
     let replaced = false;
+    const terminal = { seen: terminalDelivered };
     function append(bytes: Uint8Array, skipFirst = false) {
       if (!bytes.length) return;
-      const repaired = replaceMalformedSseErrors(bytes, skipFirst, limit, replacement);
+      const repaired = replaceMalformedSseErrors(bytes, skipFirst, limit, terminal, replacement);
       if (repaired) { replaced = true; for (const part of repaired) if (part.length) wire.push(part); }
       else wire.push(bytes);
     }
@@ -298,13 +299,25 @@ function openAiFrameDelivery(replacement: () => Uint8Array) {
       } else append(boundary === chunk.length ? chunk : chunk.subarray(0, boundary), forwarded);
       forwarded = false;
     }
-    const pending = chunk.subarray(boundary);
+    let pendingStart = boundary;
+    if (!size && !forwarded) {
+      // A comment is ignored by the event parser and is useful before the
+      // next blank line: don't hold an idle connection's heartbeat hostage.
+      while (chunk[pendingStart] === 58) {
+        let end = pendingStart + 1;
+        while (end < chunk.length && chunk[end] !== 10 && chunk[end] !== 13) end++;
+        if (end === chunk.length) break;
+        pendingStart = end + (chunk[end] === 13 && chunk[end + 1] === 10 ? 2 : 1);
+      }
+      if (pendingStart > boundary) wire.push(chunk.subarray(boundary, pendingStart));
+    }
+    const pending = chunk.subarray(pendingStart);
     if (pending.length) {
       const needed = size + pending.length;
       if (forwarded || needed > limit) {
         // Do not impose a frame size limit on valid upstream output.
         if (size) wire.push(tail.subarray(0, size));
-        wire.push(boundary ? pending : chunk);
+        wire.push(pendingStart ? pending : chunk);
         size = 0; tail = new Uint8Array(0); forwarded = true;
         return { wire, boundary, replaced };
       }
@@ -320,17 +333,20 @@ function openAiFrameDelivery(replacement: () => Uint8Array) {
 
 // A bad JSON payload stops the SDK even without an event:error label. Repair
 // only complete, bounded frames; bytes already on the wire cannot be edited.
-function replaceMalformedSseErrors(wire: Uint8Array, skipFirst: boolean, limit: number, replacement: () => Uint8Array): Uint8Array[] | undefined {
+function replaceMalformedSseErrors(wire: Uint8Array, skipFirst: boolean, limit: number, terminal: { seen: boolean }, replacement: () => Uint8Array): Uint8Array[] | undefined {
   let parts: Uint8Array[] | undefined, copied = 0;
-  for (let start = 0; start < wire.length;) {
+  for (let start = 0; start < wire.length && !terminal.seen;) {
     const frame = sseEventBoundary(wire, start, wire.length);
     if (!frame) break;
     if (!skipFirst && frame.start > start && frame.end - start <= limit) {
       const { eventType, dataLines } = sseEventFields(wire.subarray(start, frame.start));
-      const data = dataLines.join("\n");
-      if ((eventType === "error" || dataLines.length > 0 && data.trim() !== "[DONE]") && !parseSseJsonObject(data)) {
+      const data = dataLines.join("\n"), done = data.trim() === "[DONE]", value = parseSseJsonObject(data);
+      if ((eventType === "error" || dataLines.length > 0 && !done) && !value) {
         (parts ??= []).push(wire.subarray(copied, start), replacement());
         copied = frame.end;
+        terminal.seen = true;
+      } else {
+        terminal.seen = done || !!(value && (eventType === "error" || responseOutcome(value) || value.type === "response.canceled"));
       }
     }
     start = frame.end;
