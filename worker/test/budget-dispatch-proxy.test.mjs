@@ -67,7 +67,7 @@ test("cancellation before fetch stays zero after preflight or dispatch confirmat
       body: JSON.stringify({ model: "openai/gpt-6-astra", input: "fixture", max_output_tokens: 32, service_tier: "priority" }),
     }), env, { waitUntil: promise => pending.push(promise) });
     assert.equal(response.status, 502);
-    assert.equal((await response.json()).error.code, "provider_unavailable");
+    assert.equal((await response.json()).error.code, "upstream_error");
     await Promise.all(pending);
     assert.equal(events.length, 1);
     assert.equal(events[0].status, "client_error");

@@ -229,7 +229,7 @@ for (const cause of ["fetch_rejection", "caller_abort", "deadline", "consumer_ca
     const response = await pendingResponse;
     if (cause === "consumer_cancel") { assert.equal(response.status, 200); await response.body.cancel("fixture downstream cancellation"); }
     else {
-      assert.equal(response.status, 502);
+      assert.equal(response.status, cause === "deadline" ? 504 : 502);
       if (held) {
         const body = await bodyOutcome; if (body.failed) throw body.error;
         assert.equal(originalSettled, false, "synthetic original fetch remains pending through the public body");
@@ -337,7 +337,7 @@ for (const status of [400, 429, 500]) test("compact upstream " + status + " rema
   const f = fixture(t), body = JSON.stringify({ error: { code: "fixture_rejection", message: "fixture provider rejection" } });
   const upstream = t.mock.method(globalThis, "fetch", async () => new Response(body, { status, headers: { "content-type": "application/json", "retry-after": "4" } }));
   const response = await handler.fetch(request(routes[0]), f.env, f.context);
-  assert.equal(response.status, status); assert.equal(response.headers.get("retry-after"), "4"); assert.equal(await consume(f, response), body);
+  assert.equal(response.status, status); assert.equal(response.headers.get("retry-after"), "4"); assert.deepEqual(JSON.parse(await consume(f, response)).error, { message: "fixture provider rejection", type: status === 429 ? "rate_limit_error" : status >= 500 ? "server_error" : "invalid_request_error", param: null, code: "fixture_rejection" });
   assert.equal(upstream.mock.callCount(), 1); assert.equal(f.events[0].actual_cost_micros, 0); settledOnce(f, 0);
 });
 

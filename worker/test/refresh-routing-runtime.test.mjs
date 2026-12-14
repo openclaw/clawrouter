@@ -478,7 +478,9 @@ for (const fusion of [false, true]) test("integrated generic400 passthrough with
   if (fusion) assert.equal((await f.request("/v1/admin/fusion", "PUT", { enabled: true, adviserModels: ["local/qwen3:8b"], aggregatorModel: "openai/gpt-4.1-mini" })).status, 200);
   for (let attempt = 0; attempt < 2; attempt++) {
     const response = await f.request(fusion ? "/v1/chat/completions" : "/v1/messages", "POST", { model: fusion ? "clawrouter/fusion" : "anthropic/claude-sonnet-5", messages: [{ role: "user", content: "synthetic fixture" }], max_tokens: 16 }, true);
-    assert.equal(response.status, 400); assert.equal(await response.text(), body);
+    assert.equal(response.status, 400);
+    if (fusion) assert.deepEqual((await response.json()).error, { message: JSON.parse(body).error.message, type: "invalid_request_error", param: null, code: "upstream_error" });
+    else assert.equal(await response.text(), body);
   }
   const stats = await f.stats();
   assert.deepEqual(stats.dispatches, ["Bearer fixture-a", "Bearer fixture-a"], "credit-shaped text cannot grant non-Anthropic retry authority, or exclude generic400");

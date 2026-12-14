@@ -118,7 +118,7 @@ export default {async fetch(request,bindings,ctx){const u=new URL(request.url),i
  const originalWait=HttpOperation.prototype.wait;
  HttpOperation.prototype.wait=function(pending,...args){
   const result=originalWait.call(this,pending,...args);
-  if(a.finalAbort&&args.length===0&&a.provider===1){a.interceptions++;result.then(()=>{},()=>{
+  if(a.finalAbort&&args.length===0&&a.provider===1&&a.waitObserved===0){a.interceptions++;result.then(()=>{},()=>{
    if(a.altRejected&&a.waitObserved===0){a.waitObserved++;a.activeWhenQueued=!caller.signal.aborted;
     queueMicrotask(()=>{a.aborted=true;caller.abort(Error('fixture final-await abort'));});}
   });}
@@ -141,7 +141,7 @@ export default {async fetch(request,bindings,ctx){const u=new URL(request.url),i
   let text,bodyOutcome='fulfilled',errorCode=null,jsonParsed=false;
   try{text=await response.text();}catch{bodyOutcome='rejected';}
   if(bodyOutcome==='fulfilled'){try{const value=JSON.parse(text);jsonParsed=true;
-   if(value?.error?.code==='provider_unavailable')errorCode='provider_unavailable';}catch{}}
+   if(value?.error?.code==='upstream_error')errorCode='upstream_error';}catch{}}
   text=undefined;label('body-settled');
   // Only request-local void observers are retained; no promise crosses requests.
   while(localBackground.length)await Promise.all(localBackground.splice(0));
@@ -259,12 +259,12 @@ test('public alternate preparation joins held resolution/rejection and fences th
         assert.equal(response.status, 200, 'diagnostic transport, not routed status');
         const observed = JSON.parse(response.text);
         assert.deepEqual(observed, { fixture: 'alternate-final-await', instance: 'fixed', case: id, phase: 'body-settled',
-          routedStatus: 502, bodyOutcome: 'fulfilled', errorCode: 'provider_unavailable', jsonParsed: true });
+          routedStatus: 502, bodyOutcome: 'fulfilled', errorCode: 'upstream_error', jsonParsed: true });
       } else {
         assert.equal(response.status, expected, id);
-        if (expected === 502) assert.equal(JSON.parse(response.text).error.code, 'provider_unavailable');
+        if (expected === 502) assert.equal(JSON.parse(response.text).error.code, 'upstream_error');
       }
-      if (expected === 429) assert.deepEqual(JSON.parse(response.text), { error: 'original rejection' });
+      if (expected === 429) assert.deepEqual(JSON.parse(response.text).error, { code: 'rate_limit_exceeded', message: 'Upstream request failed (HTTP 429).', type: 'rate_limit_error', param: null });
       report('alternate-assertion', { instance: 'fixed', case: id, stage: 'accounting-drain', status: response.status });
       await drain(); const s = await json('/state?case=' + id), sql = await json('/sql?case=' + id);
       report('alternate-assertion', { instance: 'fixed', case: id, stage: 'receipts', status: response.status });

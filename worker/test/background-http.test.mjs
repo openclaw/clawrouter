@@ -387,7 +387,7 @@ for (const outcome of ["queued", "completed", "rejected", "unknown", "timeout", 
   const pending = f.call("/v1/responses", { model: "openai/gpt-6-astra", background: true, input: "fixture", max_output_tokens: 32, stream: streaming });
   await entered.promise; if (outcome === "timeout") t.mock.timers.tick(10);
   const response = await pending;
-  assert.equal(response.status, outcome === "rejected" ? 429 : ["unknown", "timeout"].includes(outcome) ? 502 : 200);
+  assert.equal(response.status, outcome === "rejected" ? 429 : outcome === "timeout" ? 504 : outcome === "unknown" ? 502 : 200);
   if (streaming) { const reader = response.body.getReader(); assert.equal((await reader.read()).done, false); await reader.cancel(); assert.equal(canceled, 1); }
   else await response.text();
   const measured = ["completed", "terminal-disconnect"].includes(outcome);

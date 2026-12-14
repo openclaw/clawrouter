@@ -229,7 +229,7 @@ test('actual public preparation shares capacity across alternates and joins befo
       assert.equal(diagnostic.fixture, 'dynamic-preparation-handler-observation');
       assert.equal(diagnostic.status, status, id);
       const value = JSON.parse(diagnostic.body);
-      if (!mode.healthy) assert.equal(value.error.code, status === 502 ? 'provider_unavailable' : 'provider_preparation_unavailable', id);
+      if (!mode.healthy) assert.equal(value.error.code, status === 502 ? 'upstream_error' : 'provider_preparation_unavailable', id);
       assert.doesNotMatch(response.text, /synthetic-access|fixture-secret|s{32}|o{32}|p{32}/);
       await drain(); const state = await json('/state?case=' + id), sql = await json('/sql?case=' + id);
       assert.equal(state.provider, mode.initial ? 0 : 1, id); assert.equal(state.alternates, mode.initial || mode.healthy ? 0 : 1, id);

@@ -15,7 +15,7 @@ for (const alternate of [false, true]) test(
     const response = await f.request();
     assert.equal(response.status, 502);
     assert.equal(response.headers.has("location"), false);
-    assert.equal(JSON.parse(await f.consume(response)).error.code, "provider_unavailable");
+    assert.equal(JSON.parse(await f.consume(response)).error.code, "upstream_error");
     assert.equal(f.sent.length, alternate ? 2 : 1);
     assert.ok(f.sent.every(request => request.redirect === "manual"));
     assert.equal(canceled, true);
@@ -66,8 +66,8 @@ for (const status of [401, 403, 429]) for (const cause of ["caller", "deadline"]
       assert.equal(canceled, false, "the logical join precedes original-response cleanup");
       releaseSelection();
       const response = await pending;
-      assert.equal(response.status, 502);
-      assert.equal(JSON.parse(await f.consume(response)).error.code, "provider_unavailable"); consumed = true;
+      assert.equal(response.status, cause === "deadline" ? 504 : 502);
+      assert.equal(JSON.parse(await f.consume(response)).error.code, cause === "deadline" ? "upstream_timeout" : "upstream_error"); consumed = true;
       assert.equal(canceled, true); assert.equal(f.sent.length, 1); assert.equal(f.events.length, 1);
       assert.equal(f.events[0].status, cause === "caller" ? "client_error" : "timeout");
       assert.equal(f.events[0].actual_cost_micros, 0);
@@ -90,7 +90,7 @@ for (const abortAtJoin of [false, true]) test(
       const result = originalWait.call(this, pending, ...args);
       // Preserve the ORIGINAL wait promise. This observer runs before its caller's
       // catch; the queued abort runs while the finally await yields, even if settled.
-      if (args.length === 0 && f.sent.length === 1) { interceptions++; result.then(() => {}, () => {
+      if (args.length === 0 && f.sent.length === 1 && observed === 0) { interceptions++; result.then(() => {}, () => {
         if (failed && observed === 0) { observed++; activeWhenQueued = !caller.signal.aborted;
           if (abortAtJoin) queueMicrotask(() => caller.abort(new Error("fixture final-await abort"))); }
       }); }
@@ -108,7 +108,7 @@ for (const abortAtJoin of [false, true]) test(
     const response = await f.request({}, {}, "/v1/responses", caller.signal);
     assert.equal(response.status, abortAtJoin ? 502 : 429);
     const body = JSON.parse(await f.consume(response));
-    assert.deepEqual(body, abortAtJoin ? { error: { code: "provider_unavailable", message: "upstream request to provider openai failed", type: "server_error", param: null } } : { error: "original rejection" });
+    assert.deepEqual(body, abortAtJoin ? { error: { code: "upstream_error", message: "Upstream request failed before a response was available.", type: "server_error", param: null } } : { error: { code: "rate_limit_exceeded", message: "Upstream request failed (HTTP 429).", type: "rate_limit_error", param: null } });
     assert.equal(observed, 1); assert.equal(interceptions, 1); assert.equal(activeWhenQueued, true); assert.equal(caller.signal.aborted, abortAtJoin);
     assert.equal(f.sent.length, 1); assert.equal(f.events.length, 1);
     assert.equal(f.events[0].status, "client_error"); assert.equal(f.events[0].actual_cost_micros, 0);

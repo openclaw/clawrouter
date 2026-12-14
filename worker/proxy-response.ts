@@ -268,7 +268,7 @@ function openAiFrameDelivery() {
     let complete: Uint8Array | undefined;
     if (boundary) {
       forwarded = false;
-      if (!size) complete = chunk.subarray(0, boundary);
+      if (!size) complete = boundary === chunk.length ? chunk : chunk.subarray(0, boundary);
       else {
         complete = new Uint8Array(size + boundary);
         complete.set(tail.subarray(0, size)); complete.set(chunk.subarray(0, boundary), size);

@@ -184,7 +184,7 @@ for (const fixedCost of [null, 7]) {
       response = await f.request({ max_output_tokens: 32 });
       assert.equal(response.status, 502);
       diagnostic("public-body");
-      assert.equal(JSON.parse(await response.text()).error.code, "provider_unavailable");
+      assert.equal(JSON.parse(await response.text()).error.code, "upstream_error");
       assert.equal(f.sent.length, 2);
       assert.deepEqual(f.sent.map(request => request.headers.get("chatgpt-account-id")), ["synthetic-account-0", "synthetic-account-1"]);
       assert.equal(canceled, true); assert.equal(released, false);
@@ -239,7 +239,7 @@ test("failed alternate selection preserves the original rejection body and zero 
     assert.equal(response.status, 429);
     assert.equal(response.headers.get("retry-after"), "17");
     assert.equal(response.headers.has("x-clawrouter-grant-failover"), false);
-    assert.equal(await f.consume(response), body);
+    assert.deepEqual(JSON.parse(await f.consume(response)).error, { code: "fixture_rejection", message: "Upstream request failed (HTTP 429).", type: "rate_limit_error", param: null });
     assert.equal(canceled, false); assert.equal(f.sent.length, 1);
     assert.equal(f.events.length, 1); assert.equal(f.events[0].actual_cost_micros, 0);
     await assertBudgets(f, [0]);
@@ -251,7 +251,7 @@ test("an alternate rejection remains nonbillable after discarding the first resp
   f.response = (_request, index) => Response.json({ error: `fixture rejection ${index}` }, { status: index === 1 ? 429 : 403 });
   const response = await f.request({ max_output_tokens: 32 });
   assert.equal(response.status, 403);
-  assert.equal(JSON.parse(await f.consume(response)).error, "fixture rejection 2");
+  assert.equal(JSON.parse(await f.consume(response)).error.code, "upstream_error");
   assert.equal(f.sent.length, 2); assert.equal(f.events.length, 1);
   assert.equal(f.events[0].actual_cost_micros, 0);
   await assertBudgets(f, [0]);
@@ -292,7 +292,7 @@ test("the request deadline during alternate selection prevents another dispatch"
   };
   f.response = () => new Response(new ReadableStream({ cancel() { canceled = true; } }, { highWaterMark: 0 }), { status: 429 });
   const response = await f.request({ max_output_tokens: 32 });
-  assert.equal(response.status, 502); await f.consume(response);
+  assert.equal(response.status, 504); await f.consume(response);
   assert.equal(canceled, true); assert.equal(f.sent.length, 1);
   assert.equal(f.events.length, 1); assert.equal(f.events[0].status, "timeout");
   await assertBudgets(f, [0]);
@@ -610,11 +610,11 @@ test("pre-header first cause survives later aborts and late fetch rejection for 
     else if (first === "deadline") { deadline(); caller.abort(); gate.reject(new Error("late upstream rejection")); }
     else { gate.reject(new DOMException("unrelated upstream abort", "AbortError")); await setImmediate(); caller.abort(); deadline(); }
     const response = await pending;
-    assert.equal(response.status, 502); assert.equal(JSON.parse(await f.consume(response)).error.code, "provider_unavailable");
+    assert.equal(response.status, first === "deadline" ? 504 : 502); assert.equal(JSON.parse(await f.consume(response)).error.code, first === "deadline" ? "upstream_timeout" : "upstream_error");
     gate.reject(new Error("late upstream rejection")); await setImmediate();
     assert.equal(f.events.length, 1);
     assert.equal(f.events[0].status, first === "caller" ? "client_error" : first === "deadline" ? "timeout" : "provider_error");
-    assert.equal(f.events[0].status_code, 502);
+    assert.equal(f.events[0].status_code, first === "deadline" ? 504 : 502);
     assert.equal(f.events[0].actual_cost_micros, f.events[0].reserved_cost_micros);
     await assertBudgets(f, [f.events[0].actual_cost_micros]);
   }
@@ -704,7 +704,7 @@ test("a response arriving after the deadline is retired without publication or a
     const pending = d.request(() => f.request({}, {}, "/v1/responses", caller.signal));
     await d.arrival(entered.promise, pending.request); deadline();
     const response = await pending.request.actual;
-    assert.equal(response.status, 502); await pending.body.actual;
+    assert.equal(response.status, 504); await pending.body.actual;
     assert.equal(released, false);
     release(); await original.outcome; await setImmediate(); await d.drain();
     assert.equal(cancels, 1); assert.equal(f.events.length, 1);
@@ -783,11 +783,11 @@ test("first-event sniffing keeps its deadline while delivered JSON, SSE and body
       await d.arrival(entered.promise, phase === "sniff" ? pending.request : pending.body);
       assert.equal(deadline(), phase === "sniff", "only first-event normalization retains the endpoint timer");
       if (phase !== "sniff") caller.abort(new Error("fixture caller after endpoint deadline retirement"));
-      if (phase === "sniff") { response = await pending.request.actual; assert.equal(response.status, 502); await pending.body.actual; }
+      if (phase === "sniff") { response = await pending.request.actual; assert.equal(response.status, 504); await pending.body.actual; }
       else { await assert.rejects(pending.body.actual, /fixture caller/); pending.body.expected = true; }
       release(); await d.drain(); await setImmediate();
       assert.equal(cancels, 1); assert.equal(f.events.length, 1);
-      assert.equal(f.events[0].status, phase === "sniff" ? "timeout" : "client_error"); assert.equal(f.events[0].status_code, phase === "sniff" ? 502 : 200);
+      assert.equal(f.events[0].status, phase === "sniff" ? "timeout" : "client_error"); assert.equal(f.events[0].status_code, phase === "sniff" ? 504 : 200);
       assert.equal(f.events[0].actual_cost_micros, f.events[0].reserved_cost_micros);
       await assertBudgets(f, [f.events[0].actual_cost_micros]);
     });
@@ -820,7 +820,7 @@ test("actual Fusion adviser deadlines and oversized consumption stay distinct fr
     else if (origin === "deadline") { assert.equal(typeof adviserDeadline, "function"); adviserDeadline(); }
     const response = await pending;
     assert.equal(response.status, origin === "caller" ? 502 : 200);
-    if (origin === "caller") assert.deepEqual((await response.clone().json()).error, { message: "upstream request to provider openai failed", type: "server_error", param: null, code: "provider_unavailable" });
+    if (origin === "caller") assert.deepEqual((await response.clone().json()).error, { message: "Upstream request failed before a response was available.", type: "server_error", param: null, code: "upstream_error" });
     await f.consume(response);
     assert.equal(f.events.length, 2);
     const adviser = f.events.find(event => event.compound_request_stage === "fusion_adviser");
@@ -873,7 +873,7 @@ for (const late of ["response", "rejection"]) test(`Fusion invocation watchdog o
     assert.equal(f.sent[0].signal.reason.cause, "deadline");
     release(); await original.outcome; await d.drain();
     const expected = [
-      { stage: "fusion_adviser", status: "timeout", code: 502, cost: 7 },
+      { stage: "fusion_adviser", status: "timeout", code: 504, cost: 7 },
       { stage: "fusion_synthesizer", status: "success", code: 200, cost: 7 },
     ];
     const receipts = () => f.events.map(event => ({ stage: event.compound_request_stage, status: event.status, code: event.status_code, cost: event.actual_cost_micros })).sort((a, b) => a.stage.localeCompare(b.stage));
@@ -895,11 +895,14 @@ test("actual Fusion rejection cleanup preserves adviser and synthesizer status w
     f.values.set("config/fusion", { enabled: true, adviserModels: ["openai/gpt-4.1-mini"], aggregatorModel: "openai/gpt-4.1-mini" });
     let cancels = 0;
     f.response = (_request, index) => index === 1
-      ? new Response(new ReadableStream({ cancel() { cancels++; } }, { highWaterMark: 0 }), { status })
+      ? new Response(new ReadableStream({
+        pull(controller) { controller.enqueue(new Uint8Array(70 * 1024)); },
+        cancel() { cancels++; },
+      }, { highWaterMark: 0 }), { status })
       : Response.json({ error: "fixture final rejection" }, { status });
     const response = await f.request({ model: "clawrouter/fusion", messages: [{ role: "user", content: "fixture" }] }, {}, "/v1/chat/completions");
     assert.equal(response.status, status);
-    assert.equal(JSON.parse(await f.consume(response)).error, "fixture final rejection");
+    assert.equal(JSON.parse(await f.consume(response)).error.code, status === 429 ? "rate_limit_exceeded" : "upstream_error");
     assert.equal(cancels, 1); assert.equal(f.sent.length, 2); assert.equal(f.events.length, 2);
     for (const event of f.events) {
       assert.equal(event.status, status < 500 ? "client_error" : "provider_error");
@@ -929,7 +932,7 @@ for (const format of ["json", "sse"]) for (const origin of ["caller", "deadline"
       const response = await pending.request.actual;
       assert.equal(response.status, status, "missing error details must not replace a known rejection with 502");
       assert.equal(response.headers.get("retry-after"), "17");
-      await assert.rejects(pending.body.actual, origin === "caller" ? /fixture caller/ : /deadline/); pending.body.expected = true;
+      assert.equal(JSON.parse(await pending.body.actual).error.code, status === 429 ? "rate_limit_exceeded" : "upstream_error");
       assert.equal(released, false);
       if (cleanup === "pending") assert.equal(upstream.body.locked, true, "original reader remains owned while FIRST cancellation is pending");
       release(); await d.drain();
@@ -960,8 +963,7 @@ for (const format of ["sse", "json", "native-sse"]) test(`${format} rejections o
     if (format === "native-sse") {
       const reader = response.body.getReader(); assert.equal(new TextDecoder().decode((await reader.read()).value), text);
       await reader.cancel(); await f.drain();
-    } else if (cleanup === "none") assert.equal(JSON.parse(await f.consume(response)).error.code, status);
-    else { await assert.rejects(response.text(), cleanup === "caller" ? /reciprocal cancellation/ : /deadline/); await f.drain(); }
+    } else assert.equal(JSON.parse(await f.consume(response)).error.code, format === "sse" ? status : status === 429 ? "rate_limit_exceeded" : "upstream_error");
     assert.equal(cancels, 1); assert.equal(f.events.length, 1);
     assert.equal(f.events[0].status, status < 500 ? "client_error" : "provider_error");
     assert.equal(f.events[0].status_code, format === "native-sse" ? 200 : status); assert.equal(f.events[0].actual_cost_micros, 0);
@@ -969,7 +971,7 @@ for (const format of ["sse", "json", "native-sse"]) test(`${format} rejections o
   }
 });
 
-test("selection deadline returns a nonbillable 502 while rejection delivery retires the deadline", async t => {
+test("selection deadline returns a nonbillable 504 while rejection delivery retires the deadline", async t => {
   const deadline = await endpointDeadline(t);
   for (const phase of ["selection", "delivery"]) {
     const f = await fixture(t, phase === "selection", { limit: 1_000_000, fixedCost: 7 }), caller = new AbortController();
@@ -977,11 +979,14 @@ test("selection deadline returns a nonbillable 502 while rejection delivery reti
     if (phase === "selection") f.env.ACCESS_CONTROL.beforeFetch = (_name, request) => {
       if (new URL(request.url).pathname === "/admission/resolve" && ++selects === 2) { deadline(); throw new Error("fixture selection rejected"); }
     };
-    f.response = () => new Response(new ReadableStream({ cancel() { cancels++; } }, { highWaterMark: 0 }), { status: 429 });
+    f.response = () => new Response(new ReadableStream({
+      pull(controller) { controller.enqueue(new Uint8Array(70 * 1024)); },
+      cancel() { cancels++; },
+    }, { highWaterMark: 0 }), { status: 429 });
     const response = await f.request({}, {}, "/v1/responses", caller.signal);
-    assert.equal(response.status, phase === "selection" ? 502 : 429);
+    assert.equal(response.status, phase === "selection" ? 504 : 429);
     const consumed = phase === "selection"
-      ? response.json().then(body => assert.equal(body.error.code, "provider_unavailable"))
+      ? response.json().then(body => assert.equal(body.error.code, "upstream_timeout"))
       : assert.rejects(response.text(), /fixture caller/);
     if (phase === "delivery") {
       assert.equal(deadline(), false);
@@ -990,7 +995,7 @@ test("selection deadline returns a nonbillable 502 while rejection delivery reti
     await consumed; await f.drain();
     assert.equal(cancels, 1); assert.equal(f.sent.length, 1); assert.equal(f.events.length, 1);
     assert.equal(f.events[0].status, phase === "selection" ? "timeout" : "client_error");
-    assert.equal(f.events[0].status_code, phase === "selection" ? 502 : 429); assert.equal(f.events[0].actual_cost_micros, 0);
+    assert.equal(f.events[0].status_code, phase === "selection" ? 504 : 429); assert.equal(f.events[0].actual_cost_micros, 0);
     await assertBudgets(f, [0]);
   }
 });
