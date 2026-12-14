@@ -4,6 +4,7 @@
 
 ## Unreleased
 
+- Add experimental `uncensoredlabs` provider (`UNCENSOREDLABS_API_KEY`, `https://uncensoredlabs.dev`) with nine documented models, published upper-bound token rate cards, OpenAI Chat Completions, stateless OpenAI Responses, Anthropic Messages, and OpenAI-compatible model discovery routes.
 - Identify the exact model availability source when a provider manifest contains a malformed URL. Refresh React development tooling and drop the unused icon package.
 
 - Reduce repeated ledger scans for usage snapshots, session reports, and maintenance alarms on busy shards.

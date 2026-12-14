@@ -1,0 +1,556 @@
+# UncensoredLabs API routes, model facts and boundaries: docs/uncensoredlabs.md.
+# Primary catalog and docs checked 2026-12-06: https://uncensoredlabs.dev/v1/models
+schema: clawrouter.service-provider.v1
+id: uncensoredlabs
+displayName: UncensoredLabs
+status: experimental
+class: openai_compatible
+service:
+  platform: uncensoredlabs
+  kind: model_provider
+  upstreamService: uncensoredlabs
+  configKeys: [UNCENSOREDLABS_API_KEY]
+auth:
+  schemes:
+    - type: bearer
+      header: Authorization
+      format: "Bearer ${secret}"
+      secretKind: api_key
+baseUrls:
+  default: https://uncensoredlabs.dev
+routing:
+  nativePrefixes: [clawrouter-uncensoredlabs, uncensoredlabs]
+  modelPrefixes: [uncensoredlabs/]
+adapter:
+  request: openai
+  response: openai
+  stream: openai_sse
+  error: openai_error
+capabilities:
+  - id: llm.chat
+    endpoint: chat_completions
+    methods: [POST]
+  - id: llm.responses
+    endpoint: responses
+    methods: [POST]
+  - id: llm.messages
+    endpoint: messages
+    methods: [POST]
+  - id: models.list
+    endpoint: models_list
+    methods: [GET]
+  - id: models.retrieve
+    endpoint: models_retrieve
+    methods: [GET]
+endpoints:
+  chat_completions:
+    modelPassthrough: {}
+    path: /v1/chat/completions
+    requestFormat: openai.chat_completions
+    responseFormat: openai.chat_completions
+    streaming: sse
+    timeoutMs: 600000
+  responses:
+    modelPassthrough: {}
+    path: /v1/responses
+    requestFormat: openai.responses
+    responseFormat: openai.responses
+    streaming: sse
+    timeoutMs: 600000
+  messages:
+    modelPassthrough: {}
+    path: /v1/messages
+    requestHeaders: [anthropic-beta, anthropic-version]
+    requestFormat: anthropic.messages
+    responseFormat: anthropic.messages
+    streaming: sse
+    timeoutMs: 600000
+  models_list:
+    method: GET
+    path: /v1/models
+    requestFormat: openai.models
+    responseFormat: openai.models
+    timeoutMs: 30000
+  models_retrieve:
+    method: GET
+    path: /v1/models/${model_id}
+    pathParams: [model_id]
+    pathParamStyles:
+      model_id: opaque_segment
+    requestFormat: openai.models
+    responseFormat: openai.models
+    timeoutMs: 30000
+models:
+  entries:
+    - id: uncensoredlabs/deepseek-v4.1-flash-1017-abliterated
+      displayName: "DeepSeek V4.1 Flash 1017 Abliterated"
+      upstream: deepseek-v4.1-flash-1017-abliterated
+      capabilities: [llm.chat, llm.responses, llm.messages]
+      supportedReasoningEfforts: [none, low, high, max]
+      requestParameters: &uncensoredlabsRequestParameters
+        chat_completions:
+          sources:
+            - https://uncensoredlabs.dev/v1/models
+            - https://uncensoredlabs.dev/docs/openai-compatibility
+            - https://uncensoredlabs.dev/docs/tool-calling
+          checkedAt: "2026-12-06"
+          temperature: supported
+          topP: supported
+          toolCalling: supported
+        responses:
+          sources:
+            - https://uncensoredlabs.dev/v1/models
+            - https://uncensoredlabs.dev/docs/openai-compatibility
+            - https://uncensoredlabs.dev/docs/codex
+          checkedAt: "2026-12-06"
+          toolCalling: supported
+      nativeCapabilities:
+        version: clawrouter.native-capabilities.v1
+        endpoints:
+          chat_completions:
+            sources:
+              - https://uncensoredlabs.dev/v1/models
+              - https://uncensoredlabs.dev/docs/openai-compatibility
+            checkedAt: "2026-12-06"
+            input: [text, image]
+            contextWindow: 1048576
+            maxOutputTokens: 131072
+            inference: { chat: true }
+          responses:
+            sources:
+              - https://uncensoredlabs.dev/v1/models
+              - https://uncensoredlabs.dev/docs/openai-compatibility
+              - https://uncensoredlabs.dev/docs/codex
+            checkedAt: "2026-12-06"
+            input: [text, image]
+            contextWindow: 1048576
+            maxOutputTokens: 131072
+            inference: { chat: true }
+          messages:
+            sources:
+              - https://uncensoredlabs.dev/v1/models
+              - https://uncensoredlabs.dev/docs/openai-compatibility
+              - https://uncensoredlabs.dev/docs/claude-code
+            checkedAt: "2026-12-06"
+            input: [text, image]
+            contextWindow: 1048576
+            maxOutputTokens: 131072
+            inference: { chat: true }
+      pricingRef: uncensoredlabs-deepseek-v4-1-flash-1017-abliterated-upper-bound-2026-12-06
+      pricing:
+        effectiveAt: "2026-12-06"
+        checkedAt: "2026-12-06"
+        source: https://uncensoredlabs.dev/v1/models
+        settlementBasis: published_upper_bound
+        inputMicrosPerMillion: 120000
+        cachedInputMicrosPerMillion: 19000
+        outputMicrosPerMillion: 450000
+        maxInputTokens: 1048576
+        defaultMaxOutputTokens: 131072
+      endpointPricing: &uncensoredlabsEndpointPricing
+        messages:
+          pricingRef: uncensoredlabs-messages-accounting-unqualified
+          pricing: null
+    - id: uncensoredlabs/deepseek-v4.1-flash-abliterated-fast
+      displayName: "DeepSeek V4.1 Flash 1017 Fast Abliterated"
+      upstream: deepseek-v4.1-flash-abliterated-fast
+      capabilities: [llm.chat, llm.responses, llm.messages]
+      supportedReasoningEfforts: [none, low, high, max]
+      requestParameters: *uncensoredlabsRequestParameters
+      nativeCapabilities:
+        version: clawrouter.native-capabilities.v1
+        endpoints:
+          chat_completions:
+            sources:
+              - https://uncensoredlabs.dev/v1/models
+              - https://uncensoredlabs.dev/docs/openai-compatibility
+            checkedAt: "2026-12-06"
+            input: [text, image]
+            contextWindow: 1048576
+            maxOutputTokens: 65536
+            inference: { chat: true }
+          responses:
+            sources:
+              - https://uncensoredlabs.dev/v1/models
+              - https://uncensoredlabs.dev/docs/openai-compatibility
+              - https://uncensoredlabs.dev/docs/codex
+            checkedAt: "2026-12-06"
+            input: [text, image]
+            contextWindow: 1048576
+            maxOutputTokens: 65536
+            inference: { chat: true }
+          messages:
+            sources:
+              - https://uncensoredlabs.dev/v1/models
+              - https://uncensoredlabs.dev/docs/openai-compatibility
+              - https://uncensoredlabs.dev/docs/claude-code
+            checkedAt: "2026-12-06"
+            input: [text, image]
+            contextWindow: 1048576
+            maxOutputTokens: 65536
+            inference: { chat: true }
+      pricingRef: uncensoredlabs-deepseek-v4-1-flash-abliterated-fast-upper-bound-2026-12-06
+      pricing:
+        effectiveAt: "2026-12-06"
+        checkedAt: "2026-12-06"
+        source: https://uncensoredlabs.dev/v1/models
+        settlementBasis: published_upper_bound
+        inputMicrosPerMillion: 120000
+        cachedInputMicrosPerMillion: 25000
+        outputMicrosPerMillion: 450000
+        maxInputTokens: 1048576
+        defaultMaxOutputTokens: 65536
+      endpointPricing: *uncensoredlabsEndpointPricing
+    - id: uncensoredlabs/deepseek-v4.1-flash-fast
+      displayName: "DeepSeek V4.1 Flash 1017"
+      upstream: deepseek-v4.1-flash-fast
+      capabilities: [llm.chat, llm.responses, llm.messages]
+      supportedReasoningEfforts: [none, low, high, max]
+      requestParameters: *uncensoredlabsRequestParameters
+      nativeCapabilities:
+        version: clawrouter.native-capabilities.v1
+        endpoints:
+          chat_completions:
+            sources:
+              - https://uncensoredlabs.dev/v1/models
+              - https://uncensoredlabs.dev/docs/openai-compatibility
+            checkedAt: "2026-12-06"
+            input: [text, image]
+            contextWindow: 1048576
+            maxOutputTokens: 262144
+            inference: { chat: true }
+          responses:
+            sources:
+              - https://uncensoredlabs.dev/v1/models
+              - https://uncensoredlabs.dev/docs/openai-compatibility
+              - https://uncensoredlabs.dev/docs/codex
+            checkedAt: "2026-12-06"
+            input: [text, image]
+            contextWindow: 1048576
+            maxOutputTokens: 262144
+            inference: { chat: true }
+          messages:
+            sources:
+              - https://uncensoredlabs.dev/v1/models
+              - https://uncensoredlabs.dev/docs/openai-compatibility
+              - https://uncensoredlabs.dev/docs/claude-code
+            checkedAt: "2026-12-06"
+            input: [text, image]
+            contextWindow: 1048576
+            maxOutputTokens: 262144
+            inference: { chat: true }
+      pricingRef: uncensoredlabs-deepseek-v4-1-flash-fast-upper-bound-2026-12-06
+      pricing:
+        effectiveAt: "2026-12-06"
+        checkedAt: "2026-12-06"
+        source: https://uncensoredlabs.dev/v1/models
+        settlementBasis: published_upper_bound
+        inputMicrosPerMillion: 10000
+        cachedInputMicrosPerMillion: 2000
+        outputMicrosPerMillion: 80000
+        maxInputTokens: 1048576
+        defaultMaxOutputTokens: 262144
+      endpointPricing: *uncensoredlabsEndpointPricing
+    - id: uncensoredlabs/kimi-k3.1-pro-abliterated
+      displayName: "Kimi K3.1 Pro Abliterated"
+      upstream: kimi-k3.1-pro-abliterated
+      capabilities: [llm.chat, llm.responses, llm.messages]
+      supportedReasoningEfforts: [low, high, max]
+      requestParameters: *uncensoredlabsRequestParameters
+      nativeCapabilities:
+        version: clawrouter.native-capabilities.v1
+        endpoints:
+          chat_completions:
+            sources:
+              - https://uncensoredlabs.dev/v1/models
+              - https://uncensoredlabs.dev/docs/openai-compatibility
+            checkedAt: "2026-12-06"
+            input: [text, image]
+            contextWindow: 1048576
+            maxOutputTokens: 131072
+            inference: { chat: true }
+          responses:
+            sources:
+              - https://uncensoredlabs.dev/v1/models
+              - https://uncensoredlabs.dev/docs/openai-compatibility
+              - https://uncensoredlabs.dev/docs/codex
+            checkedAt: "2026-12-06"
+            input: [text, image]
+            contextWindow: 1048576
+            maxOutputTokens: 131072
+            inference: { chat: true }
+          messages:
+            sources:
+              - https://uncensoredlabs.dev/v1/models
+              - https://uncensoredlabs.dev/docs/openai-compatibility
+              - https://uncensoredlabs.dev/docs/claude-code
+            checkedAt: "2026-12-06"
+            input: [text, image]
+            contextWindow: 1048576
+            maxOutputTokens: 131072
+            inference: { chat: true }
+      pricingRef: uncensoredlabs-kimi-k3-1-pro-abliterated-upper-bound-2026-12-06
+      pricing:
+        effectiveAt: "2026-12-06"
+        checkedAt: "2026-12-06"
+        source: https://uncensoredlabs.dev/v1/models
+        settlementBasis: published_upper_bound
+        inputMicrosPerMillion: 1500000
+        cachedInputMicrosPerMillion: 150000
+        outputMicrosPerMillion: 3000000
+        maxInputTokens: 1048576
+        defaultMaxOutputTokens: 131072
+      endpointPricing: *uncensoredlabsEndpointPricing
+    - id: uncensoredlabs/kimi-k3.1-pro
+      displayName: "Kimi K3.1 Pro"
+      upstream: kimi-k3.1-pro
+      capabilities: [llm.chat, llm.responses, llm.messages]
+      supportedReasoningEfforts: [low, high, max]
+      requestParameters: *uncensoredlabsRequestParameters
+      nativeCapabilities:
+        version: clawrouter.native-capabilities.v1
+        endpoints:
+          chat_completions:
+            sources:
+              - https://uncensoredlabs.dev/v1/models
+              - https://uncensoredlabs.dev/docs/openai-compatibility
+            checkedAt: "2026-12-06"
+            input: [text, image]
+            contextWindow: 1048576
+            maxOutputTokens: 131072
+            inference: { chat: true }
+          responses:
+            sources:
+              - https://uncensoredlabs.dev/v1/models
+              - https://uncensoredlabs.dev/docs/openai-compatibility
+              - https://uncensoredlabs.dev/docs/codex
+            checkedAt: "2026-12-06"
+            input: [text, image]
+            contextWindow: 1048576
+            maxOutputTokens: 131072
+            inference: { chat: true }
+          messages:
+            sources:
+              - https://uncensoredlabs.dev/v1/models
+              - https://uncensoredlabs.dev/docs/openai-compatibility
+              - https://uncensoredlabs.dev/docs/claude-code
+            checkedAt: "2026-12-06"
+            input: [text, image]
+            contextWindow: 1048576
+            maxOutputTokens: 131072
+            inference: { chat: true }
+      pricingRef: uncensoredlabs-kimi-k3-1-pro-upper-bound-2026-12-06
+      pricing:
+        effectiveAt: "2026-12-06"
+        checkedAt: "2026-12-06"
+        source: https://uncensoredlabs.dev/v1/models
+        settlementBasis: published_upper_bound
+        inputMicrosPerMillion: 250000
+        cachedInputMicrosPerMillion: 150000
+        outputMicrosPerMillion: 2500000
+        maxInputTokens: 1048576
+        defaultMaxOutputTokens: 131072
+      endpointPricing: *uncensoredlabsEndpointPricing
+    - id: uncensoredlabs/glm-5.3-abliterated
+      displayName: "GLM-5.3 Abliterated"
+      upstream: glm-5.3-abliterated
+      capabilities: [llm.chat, llm.responses, llm.messages]
+      supportedReasoningEfforts: [low, high, max]
+      requestParameters: *uncensoredlabsRequestParameters
+      nativeCapabilities:
+        version: clawrouter.native-capabilities.v1
+        endpoints:
+          chat_completions:
+            sources:
+              - https://uncensoredlabs.dev/v1/models
+              - https://uncensoredlabs.dev/docs/openai-compatibility
+            checkedAt: "2026-12-06"
+            input: [text]
+            contextWindow: 1048576
+            maxOutputTokens: 131072
+            inference: { chat: true }
+          responses:
+            sources:
+              - https://uncensoredlabs.dev/v1/models
+              - https://uncensoredlabs.dev/docs/openai-compatibility
+              - https://uncensoredlabs.dev/docs/codex
+            checkedAt: "2026-12-06"
+            input: [text]
+            contextWindow: 1048576
+            maxOutputTokens: 131072
+            inference: { chat: true }
+          messages:
+            sources:
+              - https://uncensoredlabs.dev/v1/models
+              - https://uncensoredlabs.dev/docs/openai-compatibility
+              - https://uncensoredlabs.dev/docs/claude-code
+            checkedAt: "2026-12-06"
+            input: [text]
+            contextWindow: 1048576
+            maxOutputTokens: 131072
+            inference: { chat: true }
+      pricingRef: uncensoredlabs-glm-5-3-abliterated-upper-bound-2026-12-06
+      pricing:
+        effectiveAt: "2026-12-06"
+        checkedAt: "2026-12-06"
+        source: https://uncensoredlabs.dev/v1/models
+        settlementBasis: published_upper_bound
+        inputMicrosPerMillion: 1000000
+        cachedInputMicrosPerMillion: 150000
+        outputMicrosPerMillion: 2000000
+        maxInputTokens: 1048576
+        defaultMaxOutputTokens: 131072
+      endpointPricing: *uncensoredlabsEndpointPricing
+    - id: uncensoredlabs/glm-5.3-flash-abliterated
+      displayName: "GLM-5.3 Flash Abliterated"
+      upstream: glm-5.3-flash-abliterated
+      capabilities: [llm.chat, llm.responses, llm.messages]
+      supportedReasoningEfforts: [low, high, max]
+      requestParameters: *uncensoredlabsRequestParameters
+      nativeCapabilities:
+        version: clawrouter.native-capabilities.v1
+        endpoints:
+          chat_completions:
+            sources:
+              - https://uncensoredlabs.dev/v1/models
+              - https://uncensoredlabs.dev/docs/openai-compatibility
+            checkedAt: "2026-12-06"
+            input: [text, image]
+            contextWindow: 1048576
+            maxOutputTokens: 131072
+            inference: { chat: true }
+          responses:
+            sources:
+              - https://uncensoredlabs.dev/v1/models
+              - https://uncensoredlabs.dev/docs/openai-compatibility
+              - https://uncensoredlabs.dev/docs/codex
+            checkedAt: "2026-12-06"
+            input: [text, image]
+            contextWindow: 1048576
+            maxOutputTokens: 131072
+            inference: { chat: true }
+          messages:
+            sources:
+              - https://uncensoredlabs.dev/v1/models
+              - https://uncensoredlabs.dev/docs/openai-compatibility
+              - https://uncensoredlabs.dev/docs/claude-code
+            checkedAt: "2026-12-06"
+            input: [text, image]
+            contextWindow: 1048576
+            maxOutputTokens: 131072
+            inference: { chat: true }
+      pricingRef: uncensoredlabs-glm-5-3-flash-abliterated-upper-bound-2026-12-06
+      pricing:
+        effectiveAt: "2026-12-06"
+        checkedAt: "2026-12-06"
+        source: https://uncensoredlabs.dev/v1/models
+        settlementBasis: published_upper_bound
+        inputMicrosPerMillion: 120000
+        cachedInputMicrosPerMillion: 25000
+        outputMicrosPerMillion: 500000
+        maxInputTokens: 1048576
+        defaultMaxOutputTokens: 131072
+      endpointPricing: *uncensoredlabsEndpointPricing
+    - id: uncensoredlabs/qwen4-35b-a3b-abliterated
+      displayName: "Qwen4 35B A3B Abliterated"
+      upstream: qwen4-35b-a3b-abliterated
+      capabilities: [llm.chat, llm.responses, llm.messages]
+      supportedReasoningEfforts: [low, high, max]
+      requestParameters: *uncensoredlabsRequestParameters
+      nativeCapabilities:
+        version: clawrouter.native-capabilities.v1
+        endpoints:
+          chat_completions:
+            sources:
+              - https://uncensoredlabs.dev/v1/models
+              - https://uncensoredlabs.dev/docs/openai-compatibility
+            checkedAt: "2026-12-06"
+            input: [text, image]
+            contextWindow: 1048576
+            maxOutputTokens: 131072
+            inference: { chat: true }
+          responses:
+            sources:
+              - https://uncensoredlabs.dev/v1/models
+              - https://uncensoredlabs.dev/docs/openai-compatibility
+              - https://uncensoredlabs.dev/docs/codex
+            checkedAt: "2026-12-06"
+            input: [text, image]
+            contextWindow: 1048576
+            maxOutputTokens: 131072
+            inference: { chat: true }
+          messages:
+            sources:
+              - https://uncensoredlabs.dev/v1/models
+              - https://uncensoredlabs.dev/docs/openai-compatibility
+              - https://uncensoredlabs.dev/docs/claude-code
+            checkedAt: "2026-12-06"
+            input: [text, image]
+            contextWindow: 1048576
+            maxOutputTokens: 131072
+            inference: { chat: true }
+      pricingRef: uncensoredlabs-qwen4-35b-a3b-abliterated-upper-bound-2026-12-06
+      pricing:
+        effectiveAt: "2026-12-06"
+        checkedAt: "2026-12-06"
+        source: https://uncensoredlabs.dev/v1/models
+        settlementBasis: published_upper_bound
+        inputMicrosPerMillion: 30000
+        cachedInputMicrosPerMillion: 3000
+        outputMicrosPerMillion: 120000
+        maxInputTokens: 1048576
+        defaultMaxOutputTokens: 131072
+      endpointPricing: *uncensoredlabsEndpointPricing
+    - id: uncensoredlabs/minimax-m3.1-flash
+      displayName: "MiniMax M3.1 Flash"
+      upstream: minimax-m3.1-flash
+      capabilities: [llm.chat, llm.responses, llm.messages]
+      supportedReasoningEfforts: [low, high, max]
+      requestParameters: *uncensoredlabsRequestParameters
+      nativeCapabilities:
+        version: clawrouter.native-capabilities.v1
+        endpoints:
+          chat_completions:
+            sources:
+              - https://uncensoredlabs.dev/v1/models
+              - https://uncensoredlabs.dev/docs/openai-compatibility
+            checkedAt: "2026-12-06"
+            input: [text, image]
+            contextWindow: 1048576
+            maxOutputTokens: 512000
+            inference: { chat: true }
+          responses:
+            sources:
+              - https://uncensoredlabs.dev/v1/models
+              - https://uncensoredlabs.dev/docs/openai-compatibility
+              - https://uncensoredlabs.dev/docs/codex
+            checkedAt: "2026-12-06"
+            input: [text, image]
+            contextWindow: 1048576
+            maxOutputTokens: 512000
+            inference: { chat: true }
+          messages:
+            sources:
+              - https://uncensoredlabs.dev/v1/models
+              - https://uncensoredlabs.dev/docs/openai-compatibility
+              - https://uncensoredlabs.dev/docs/claude-code
+            checkedAt: "2026-12-06"
+            input: [text, image]
+            contextWindow: 1048576
+            maxOutputTokens: 512000
+            inference: { chat: true }
+      pricingRef: uncensoredlabs-minimax-m3-1-flash-upper-bound-2026-12-06
+      pricing:
+        effectiveAt: "2026-12-06"
+        checkedAt: "2026-12-06"
+        source: https://uncensoredlabs.dev/v1/models
+        settlementBasis: published_upper_bound
+        inputMicrosPerMillion: 20000
+        cachedInputMicrosPerMillion: 2000
+        outputMicrosPerMillion: 80000
+        maxInputTokens: 1048576
+        defaultMaxOutputTokens: 512000
+      endpointPricing: *uncensoredlabsEndpointPricing
+billing:
+  meter: clawrouter.tokens
+  dimensions: [provider, model, key, service, subject]
