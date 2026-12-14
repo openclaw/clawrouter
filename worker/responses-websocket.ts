@@ -15,8 +15,6 @@ import { prepareSoftBudget, startSoftBudget, softBudgetPolicy, softBudgetPreflig
 import type { CompiledQuotaConfig, Env, UsageEvent } from "./types";
 import { decodePathSegment, errorResponse } from "./utils";
 import { HttpError } from "./http-error";
-import { HttpOperation } from "./http-operation.ts";
-import { normalizePreStreamError } from "./proxy-response.ts";
 
 export async function proxyResponsesWebSocket(request: Request, env: Env, context: ExecutionContext, path: string): Promise<Response> {
   const initialAuth = await authenticateProxyKey(request.headers, env);
@@ -169,21 +167,14 @@ function upstreamConnection(url: URL, inputHeaders: Headers, signal: AbortSignal
     const response = await fetch(url, { method: "GET", headers, signal, redirect: "manual" });
     observe(response);
     if (response.status !== 101 || !response.webSocket) {
-      const operation = new HttpOperation(signal);
-      try {
-        if (response.status >= 400) {
-          const normalized = await normalizePreStreamError(response, false, operation, { format: "openai", requestId: "" }, true);
-          const { error } = await normalized.json() as { error: { code?: unknown } };
-          // The handshake authenticates the router, not the caller. Never echo
-          // its free-form rejection text or an unrecognized code.
-          const quota = error.code === "insufficient_quota" || error.code === "usage_limit_reached";
-          const code = quota ? "insufficient_quota" : response.status === 429 ? "rate_limit_exceeded" : response.status === 504 ? "upstream_timeout" : "upstream_error";
-          const message = quota ? "Upstream quota is exhausted." : response.status === 429 ? "Upstream rate limit reached." : `Upstream rejected the WebSocket upgrade (HTTP ${response.status}).`;
-          throw new HttpError(response.status, code, message);
-        }
-        void response.body?.cancel().catch(() => undefined);
-        throw new HttpError(502, "upstream_upgrade_failed", "Upstream did not accept the WebSocket upgrade.");
-      } finally { operation.stop("complete"); }
+      // The upgrade authenticates the router, not the caller. Never wait on or
+      // forward its body; the HTTP status is known even if that body stalls.
+      void response.body?.cancel().catch(() => undefined);
+      if (response.status >= 400) {
+        const code = response.status === 429 ? "rate_limit_exceeded" : response.status === 504 ? "upstream_timeout" : "upstream_error";
+        throw new HttpError(response.status, code, `Upstream rejected the WebSocket upgrade (HTTP ${response.status}).`);
+      }
+      throw new HttpError(502, "upstream_upgrade_failed", "Upstream did not accept the WebSocket upgrade.");
     }
     response.webSocket.accept();
     return response.webSocket;
