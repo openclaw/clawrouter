@@ -73,10 +73,12 @@ models:
         endpoints:
           responses: &terraCapabilities
             sources:
+              - https://openrouter.ai/api/v1/models/openai/gpt-6.1-terra/endpoints
               - https://openrouter.ai/api/v1/models
-            checkedAt: "2026-11-03"
+            checkedAt: "2026-12-14"
             input: [text, image]
             contextWindow: 1050000
+            contextTokens: 922000
             maxOutputTokens: 128000
           chat_completions: *terraCapabilities
       # The live catalog advertises the endpoint, but routing/plugin fees and

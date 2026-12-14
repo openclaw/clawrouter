@@ -53,6 +53,10 @@ models:
       displayName: "GPT-6 Luna"
       upstream: openai/gpt-6-luna
       capabilities: [llm.chat]
+      nativeCapabilities:
+        version: clawrouter.native-capabilities.v1
+        endpoints:
+          chat_completions: { sources: [https://router.requesty.ai/v1/models], checkedAt: "2026-12-14", contextWindow: 1050000, contextTokens: 922000, maxOutputTokens: 128000 }
 billing:
   meter: clawrouter.tokens
   dimensions: [provider, model, key, service, subject]

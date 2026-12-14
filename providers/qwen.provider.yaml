@@ -48,9 +48,12 @@ models:
         version: clawrouter.native-capabilities.v1
         endpoints:
           chat_completions:
-            sources: [https://github.com/openclaw/openclaw/blob/31ad71a8addc1d42fbc5478f7e114860f5cbf6c7/extensions/qwen/models.ts, https://github.com/openclaw/openclaw/blob/31ad71a8addc1d42fbc5478f7e114860f5cbf6c7/extensions/qwen/openclaw.plugin.json]
-            checkedAt: "2026-11-04"
+            sources: [https://www.alibabacloud.com/help/en/model-studio/qwen3-5-plus, https://github.com/openclaw/openclaw/blob/31ad71a8addc1d42fbc5478f7e114860f5cbf6c7/extensions/qwen/models.ts, https://github.com/openclaw/openclaw/blob/31ad71a8addc1d42fbc5478f7e114860f5cbf6c7/extensions/qwen/openclaw.plugin.json]
+            checkedAt: "2026-12-14"
             input: [text, image]
+            contextWindow: 1000000
+            contextTokens: 934464
+            maxOutputTokens: 65536
     - id: qwen/qwen3.6-flash
       displayName: "Qwen3.6 Flash"
       upstream: qwen3.6-flash
@@ -59,9 +62,12 @@ models:
         version: clawrouter.native-capabilities.v1
         endpoints:
           chat_completions:
-            sources: [https://github.com/openclaw/openclaw/blob/31ad71a8addc1d42fbc5478f7e114860f5cbf6c7/extensions/qwen/models.ts, https://github.com/openclaw/openclaw/blob/31ad71a8addc1d42fbc5478f7e114860f5cbf6c7/extensions/qwen/openclaw.plugin.json]
-            checkedAt: "2026-11-04"
+            sources: [https://www.alibabacloud.com/help/en/model-studio/qwen3-6-flash, https://github.com/openclaw/openclaw/blob/31ad71a8addc1d42fbc5478f7e114860f5cbf6c7/extensions/qwen/models.ts, https://github.com/openclaw/openclaw/blob/31ad71a8addc1d42fbc5478f7e114860f5cbf6c7/extensions/qwen/openclaw.plugin.json]
+            checkedAt: "2026-12-14"
             input: [text, image]
+            contextWindow: 1000000
+            contextTokens: 934464
+            maxOutputTokens: 65536
     - id: qwen/qwen3.6-plus
       displayName: "Qwen3.6 Plus"
       upstream: qwen3.6-plus
@@ -70,9 +76,12 @@ models:
         version: clawrouter.native-capabilities.v1
         endpoints:
           chat_completions:
-            sources: [https://github.com/openclaw/openclaw/blob/31ad71a8addc1d42fbc5478f7e114860f5cbf6c7/extensions/qwen/models.ts, https://github.com/openclaw/openclaw/blob/31ad71a8addc1d42fbc5478f7e114860f5cbf6c7/extensions/qwen/openclaw.plugin.json]
-            checkedAt: "2026-11-04"
+            sources: [https://www.alibabacloud.com/help/en/model-studio/qwen3-6-plus, https://github.com/openclaw/openclaw/blob/31ad71a8addc1d42fbc5478f7e114860f5cbf6c7/extensions/qwen/models.ts, https://github.com/openclaw/openclaw/blob/31ad71a8addc1d42fbc5478f7e114860f5cbf6c7/extensions/qwen/openclaw.plugin.json]
+            checkedAt: "2026-12-14"
             input: [text, image]
+            contextWindow: 1000000
+            contextTokens: 934464
+            maxOutputTokens: 65536
     - id: qwen/qwen3.7-max
       displayName: "Qwen3.7 Max"
       upstream: qwen3.7-max
@@ -81,9 +90,12 @@ models:
         version: clawrouter.native-capabilities.v1
         endpoints:
           chat_completions:
-            sources: [https://github.com/openclaw/openclaw/blob/31ad71a8addc1d42fbc5478f7e114860f5cbf6c7/extensions/qwen/models.ts, https://github.com/openclaw/openclaw/blob/31ad71a8addc1d42fbc5478f7e114860f5cbf6c7/extensions/qwen/openclaw.plugin.json]
-            checkedAt: "2026-11-04"
+            sources: [https://www.alibabacloud.com/help/en/model-studio/qwen3-7-max, https://github.com/openclaw/openclaw/blob/31ad71a8addc1d42fbc5478f7e114860f5cbf6c7/extensions/qwen/models.ts, https://github.com/openclaw/openclaw/blob/31ad71a8addc1d42fbc5478f7e114860f5cbf6c7/extensions/qwen/openclaw.plugin.json]
+            checkedAt: "2026-12-14"
             input: [text]
+            contextWindow: 1000000
+            contextTokens: 868928
+            maxOutputTokens: 131072
     - id: qwen/qwen3.7-plus
       displayName: "Qwen3.7 Plus"
       upstream: qwen3.7-plus
@@ -92,9 +104,12 @@ models:
         version: clawrouter.native-capabilities.v1
         endpoints:
           chat_completions:
-            sources: [https://github.com/openclaw/openclaw/blob/31ad71a8addc1d42fbc5478f7e114860f5cbf6c7/extensions/qwen/models.ts, https://github.com/openclaw/openclaw/blob/31ad71a8addc1d42fbc5478f7e114860f5cbf6c7/extensions/qwen/openclaw.plugin.json]
-            checkedAt: "2026-11-04"
+            sources: [https://www.alibabacloud.com/help/en/model-studio/qwen3-7-plus, https://github.com/openclaw/openclaw/blob/31ad71a8addc1d42fbc5478f7e114860f5cbf6c7/extensions/qwen/models.ts, https://github.com/openclaw/openclaw/blob/31ad71a8addc1d42fbc5478f7e114860f5cbf6c7/extensions/qwen/openclaw.plugin.json]
+            checkedAt: "2026-12-14"
             input: [text, image]
+            contextWindow: 1000000
+            contextTokens: 868928
+            maxOutputTokens: 131072
     - id: qwen/qwen3.8-max
       displayName: "Qwen3.8 Max"
       upstream: qwen3.8-max
@@ -103,9 +118,12 @@ models:
         version: clawrouter.native-capabilities.v1
         endpoints:
           chat_completions:
-            sources: [https://github.com/openclaw/openclaw/blob/31ad71a8addc1d42fbc5478f7e114860f5cbf6c7/extensions/qwen/models.ts, https://github.com/openclaw/openclaw/blob/31ad71a8addc1d42fbc5478f7e114860f5cbf6c7/extensions/qwen/openclaw.plugin.json]
-            checkedAt: "2026-11-04"
+            sources: [https://www.alibabacloud.com/help/en/model-studio/qwen3-8-max, https://github.com/openclaw/openclaw/blob/31ad71a8addc1d42fbc5478f7e114860f5cbf6c7/extensions/qwen/models.ts, https://github.com/openclaw/openclaw/blob/31ad71a8addc1d42fbc5478f7e114860f5cbf6c7/extensions/qwen/openclaw.plugin.json]
+            checkedAt: "2026-12-14"
             input: [text, image]
+            contextWindow: 1000000
+            contextTokens: 868928
+            maxOutputTokens: 131072
     - id: qwen/qwen3.8-flash
       displayName: "Qwen3.8 Flash"
       upstream: qwen3.8-flash
@@ -114,9 +132,12 @@ models:
         version: clawrouter.native-capabilities.v1
         endpoints:
           chat_completions:
-            sources: [https://github.com/openclaw/openclaw/blob/31ad71a8addc1d42fbc5478f7e114860f5cbf6c7/extensions/qwen/models.ts, https://github.com/openclaw/openclaw/blob/31ad71a8addc1d42fbc5478f7e114860f5cbf6c7/extensions/qwen/openclaw.plugin.json]
-            checkedAt: "2026-11-04"
+            sources: [https://www.alibabacloud.com/help/en/model-studio/qwen3-8-flash, https://github.com/openclaw/openclaw/blob/31ad71a8addc1d42fbc5478f7e114860f5cbf6c7/extensions/qwen/models.ts, https://github.com/openclaw/openclaw/blob/31ad71a8addc1d42fbc5478f7e114860f5cbf6c7/extensions/qwen/openclaw.plugin.json]
+            checkedAt: "2026-12-14"
             input: [text, image]
+            contextWindow: 1000000
+            contextTokens: 868928
+            maxOutputTokens: 131072
     - id: qwen/qwen3-max-2026-01-23
       displayName: "Qwen3 Max (2026-01-23)"
       upstream: qwen3-max-2026-01-23

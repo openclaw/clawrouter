@@ -42,24 +42,52 @@ models:
     - id: qwen-cn/qwen3.5-plus
       upstream: qwen3.5-plus
       capabilities: [llm.chat]
+      nativeCapabilities:
+        version: clawrouter.native-capabilities.v1
+        endpoints:
+          chat_completions: { sources: [https://help.aliyun.com/zh/model-studio/qwen3-5-plus], checkedAt: "2026-12-14", contextWindow: 1000000, contextTokens: 934464, maxOutputTokens: 65536 }
     - id: qwen-cn/qwen3.6-flash
       upstream: qwen3.6-flash
       capabilities: [llm.chat]
+      nativeCapabilities:
+        version: clawrouter.native-capabilities.v1
+        endpoints:
+          chat_completions: { sources: [https://help.aliyun.com/zh/model-studio/qwen3-6-flash], checkedAt: "2026-12-14", contextWindow: 1000000, contextTokens: 934464, maxOutputTokens: 65536 }
     - id: qwen-cn/qwen3.6-plus
       upstream: qwen3.6-plus
       capabilities: [llm.chat]
+      nativeCapabilities:
+        version: clawrouter.native-capabilities.v1
+        endpoints:
+          chat_completions: { sources: [https://help.aliyun.com/zh/model-studio/qwen3-6-plus], checkedAt: "2026-12-14", contextWindow: 1000000, contextTokens: 934464, maxOutputTokens: 65536 }
     - id: qwen-cn/qwen3.7-max
       upstream: qwen3.7-max
       capabilities: [llm.chat]
+      nativeCapabilities:
+        version: clawrouter.native-capabilities.v1
+        endpoints:
+          chat_completions: { sources: [https://help.aliyun.com/zh/model-studio/qwen3-7-max], checkedAt: "2026-12-14", contextWindow: 1000000, contextTokens: 868928, maxOutputTokens: 131072 }
     - id: qwen-cn/qwen3.7-plus
       upstream: qwen3.7-plus
       capabilities: [llm.chat]
+      nativeCapabilities:
+        version: clawrouter.native-capabilities.v1
+        endpoints:
+          chat_completions: { sources: [https://help.aliyun.com/zh/model-studio/qwen3-7-plus], checkedAt: "2026-12-14", contextWindow: 1000000, contextTokens: 868928, maxOutputTokens: 131072 }
     - id: qwen-cn/qwen3.8-max
       upstream: qwen3.8-max
       capabilities: [llm.chat]
+      nativeCapabilities:
+        version: clawrouter.native-capabilities.v1
+        endpoints:
+          chat_completions: { sources: [https://help.aliyun.com/zh/model-studio/qwen3-8-max], checkedAt: "2026-12-14", contextWindow: 1000000, contextTokens: 868928, maxOutputTokens: 131072 }
     - id: qwen-cn/qwen3.8-flash
       upstream: qwen3.8-flash
       capabilities: [llm.chat]
+      nativeCapabilities:
+        version: clawrouter.native-capabilities.v1
+        endpoints:
+          chat_completions: { sources: [https://help.aliyun.com/zh/model-studio/qwen3-8-flash], checkedAt: "2026-12-14", contextWindow: 1000000, contextTokens: 868928, maxOutputTokens: 131072 }
     - id: qwen-cn/MiniMax-M2.5
       upstream: MiniMax-M2.5
       capabilities: [llm.chat]

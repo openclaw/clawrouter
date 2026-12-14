@@ -42,12 +42,24 @@ models:
     - id: zai-cn/glm-5.3
       upstream: glm-5.3
       capabilities: [llm.chat]
+      nativeCapabilities:
+        version: clawrouter.native-capabilities.v1
+        endpoints:
+          chat_completions: { sources: [https://docs.bigmodel.cn/cn/guide/models/text/glm-5.3], checkedAt: "2026-12-14", contextWindow: 1048576, contextTokens: 917504, maxOutputTokens: 131072 }
     - id: zai-cn/glm-5.3-flash
       upstream: glm-5.3-flash
       capabilities: [llm.chat]
+      nativeCapabilities:
+        version: clawrouter.native-capabilities.v1
+        endpoints:
+          chat_completions: { sources: [https://docs.bigmodel.cn/cn/guide/models/vlm/glm-5.3-flash], checkedAt: "2026-12-14", contextWindow: 1048576, contextTokens: 917504, maxOutputTokens: 131072 }
     - id: zai-cn/glm-5.2
       upstream: glm-5.2
       capabilities: [llm.chat]
+      nativeCapabilities:
+        version: clawrouter.native-capabilities.v1
+        endpoints:
+          chat_completions: { sources: [https://docs.bigmodel.cn/cn/guide/models/text/glm-5.2], checkedAt: "2026-12-14", contextWindow: 1048576, contextTokens: 917504, maxOutputTokens: 131072 }
     - id: zai-cn/glm-5-turbo
       upstream: glm-5-turbo
       capabilities: [llm.chat]
