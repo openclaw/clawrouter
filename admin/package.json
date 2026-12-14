@@ -18,12 +18,12 @@
     "react-dom": "^19.3.1",
     "simple-icons": "^16.36.0",
     "typescript": "^7.0.2",
-    "vite": "^8.3.5"
+    "vite": "^8.4.1"
   },
   "devDependencies": {
-    "@axe-core/playwright": "^4.14.0",
-    "@playwright/test": "1.64.1",
-    "@types/react": "^19.3.0",
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "1.65.2",
+    "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0"
   }
 }

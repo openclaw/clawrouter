@@ -7,7 +7,7 @@ platform suffix. Accessibility checks run alongside the visual assertions.
 
 The `admin` CI job uses Ubuntu x86_64 and the Playwright version pinned in
 `admin/package.json`. Generate Linux baselines on Linux x86_64, for example
-with `mcr.microsoft.com/playwright:v1.64.1-noble` and Docker's
+with `mcr.microsoft.com/playwright:v1.65.2-noble` and Docker's
 `--platform linux/amd64 --ipc=host`. Copy the source into a scratch directory,
 excluding `.git`, `node_modules`, `admin/dist`, and previous test results, and
 mount that directory as `/repo`. Inside the container, run:
@@ -16,7 +16,7 @@ mount that directory as `/repo`. Inside the container, run:
 npm install -g pnpm@11.28.4
 pnpm install --frozen-lockfile
 pnpm --dir admin build
-pnpm --dir admin exec playwright test dashboard.spec.ts --grep 'dashboard is WCAG AA clean and visually stable$' --update-snapshots
+pnpm --dir admin exec playwright test dashboard.spec.ts --grep '(dashboard|Fusion preflight) is WCAG AA clean and visually stable$' --update-snapshots
 pnpm --dir admin exec playwright test
 ```
 
