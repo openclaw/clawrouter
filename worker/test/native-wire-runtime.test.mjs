@@ -115,7 +115,7 @@ export default { async fetch(request) {
       : new TextEncoder().encode(event(errors[provider]) + followup(kind, mode)); let offset = 0;
     return new Response(new ReadableStream({ pull(controller) {
       if (offset === bytes.length) { if (!mode.startsWith("cancel-utf8-")) controller.close(); return; }
-      const end = Math.min(bytes.length, offset + (mode === "oversized" ? 4093 : mode.startsWith("cancel-utf8-") ? 1 : 7));
+      const end = Math.min(bytes.length, offset + (mode === "oversized" ? 4093 : mode.startsWith("cancel-utf8-") ? bytes.length : 7));
       controller.enqueue(bytes.subarray(offset, end)); offset = end;
     } }, { highWaterMark: 0 }), { headers: { ...headers, "content-type": "text/event-stream" } });
   }
@@ -205,7 +205,7 @@ for (const provider of ["openai", "anthropic"]) {
     assert.equal(response.status, 503);
     assert.equal(await response.text(), JSON.stringify(provider === "anthropic"
       ? { type: "error", error: { type: "api_error", message: "Service Unavailable" }, request_id: upstreamIds["request-id"] }
-      : { error: { message: "Service Unavailable", type: "server_error", param: null, code: 503 } }));
+      : { error: { message: "Upstream request failed (HTTP 503).", type: "server_error", param: null, code: "upstream_error" } }));
   });
 }
 
@@ -291,7 +291,7 @@ for (const [kind, path, background] of [["openai", "/v1/chat/completions", false
     // usage observer. Preserve its exact native error, not the withheld payload.
     const priceGuarded = kind === "anthropic" && mode === "oversized";
     const delivered = priceGuarded ? "event: error\ndata: " + JSON.stringify({ type: "error", error: { type: "api_error", message: "Anthropic response pricing could not be verified: unsupported usage modifiers or an exceeded inspection limit. Contact the router operator; for oversized responses, reduce max_tokens or response size. The reservation is retained; do not blindly retry paid work." }, request_id: id }) + "\n\n" : followup(kind, mode);
-    assert.equal(await response.text(), event(errors[provider]) + delivered);
+    assert.equal(await response.text(), event(errors[provider]) + (provider === "openai" && mode === "unterminated" ? "" : delivered));
     let receipt;
     for (let attempt = 0; attempt < 100; attempt++) {
       const snapshot = await (await runtime.dispatchFetch("https://router.example/fixture/events")).json();
@@ -330,7 +330,7 @@ for (const background of [false, true]) for (const kind of Object.keys(utf8Tails
   const response = await call("openai", "", { path: "/v1/responses", headers: { "x-request-id": id, "x-fixture-cancel": id },
     raw: JSON.stringify({ model: "openai/gpt-6-astra", input: "synthetic", max_output_tokens: 16, stream: true, ...(background ? { background: true } : {}), metadata: { fixture: "after-error:responses:cancel-utf8-" + kind } }) });
   assert.equal(response.status, 200);
-  const expected = new Uint8Array([...new TextEncoder().encode(event(errors.openai) + utf8Tails[kind]), 0xf0, 0x9f]);
+  const expected = new TextEncoder().encode(event(errors.openai));
   const reader = response.body.getReader(), chunks = []; let size = 0;
   while (size < expected.length) {
     const next = await reader.read(); assert.equal(next.done, false); chunks.push(next.value); size += next.value.length;

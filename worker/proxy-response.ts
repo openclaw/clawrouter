@@ -11,7 +11,8 @@ import { extractImageUsageTokens } from "./image-generation.ts";
 import { extractCompactUsageTokens } from "./responses-compact.ts";
 import { createResponsesUsageInspector, type ResponsesInspectionTools } from "./responses-usage.ts";
 import { createSseUsageInspector, extractUsageTokens, responseOutcome, usageInspectionLimit, type ResponsesObservation, type UsageInspection, type UsageTokenContext } from "./token-usage.ts";
-import { HttpOperation } from "./http-operation.ts";
+import { HttpOperation, InternalHttpAbort } from "./http-operation.ts";
+import { HttpError } from "./http-error.ts";
 import { nativeErrorEnvelope, type NativeErrorContext, type NativeErrorDetails } from "./native-errors.ts";
 
 import type { HostedSearchUsage } from "./responses-hosted-usage.ts";
@@ -35,10 +36,15 @@ export function proxyResponseHeaders(response: Response, providerId: string): He
 // Accounting observes the delivered stream; a tee would drain upstream ahead of
 // the client and buffer arbitrary output. Responses retain only bounded scalar
 // metadata; other formats keep their existing bounded JSON/frame inspection.
-export function observeUsage(response: Response, operation = new HttpOperation(), bodyInspection?: ResponseBodyInspection, responseFormat?: string, tariff?: RequestTariff, validated?: ValidatedNativeUsage, usageContext?: Readonly<UsageTokenContext>): { response: Response; result: Promise<ObservedUsage>; retired: Promise<void> } {
+export function observeUsage(response: Response, operation = new HttpOperation(), bodyInspection?: ResponseBodyInspection, responseFormat?: string, tariff?: RequestTariff, validated?: ValidatedNativeUsage, usageContext?: Readonly<UsageTokenContext>, openAiRequestId?: string): { response: Response; result: Promise<ObservedUsage>; retired: Promise<void> } {
   const signal = operation.signal;
   const speech = responseFormat === "audio.binary";
   const gemini = response.ok && gemini4Hop(usageContext);
+  if (openAiRequestId && !response.ok && operation.receivedRejection && operation.signal.aborted) {
+    // The endpoint deadline expired while reading a rejection. Deliver the
+    // already-materialized fallback without using the canceled upstream reader.
+    return { response, retired: Promise.resolve(), result: Promise.resolve({ tokens: null, nonbillable: true, outcome: "provider_error", delivery: "complete" }) };
+  }
   if (!response.body && gemini) { operation.stop("complete"); return { response, retired: Promise.resolve(),
     result: Promise.resolve({ tokens: null, nonbillable: true, outcome: "provider_error", delivery: "complete" }) }; }
   if (!response.body) { operation.stop("complete"); return { response, retired: Promise.resolve(), result: Promise.resolve({ tokens: null, outcome: speech || [ollamaChatFormat, "radius.messages"].includes(responseFormat ?? "") ? "provider_error" : null, delivery: "complete" }) }; }
@@ -59,6 +65,9 @@ export function observeUsage(response: Response, operation = new HttpOperation()
   const unaryHop = gemini && responseFormat === "google.generate_content" && mime === "application/json";
   let upstreamEof = false;
   const sse = !nativeChat && !bedrock && !compact && !images && !responses && eventStream ? createSseUsageInspector(revokeRejection, bodyInspection?.acceptJson, usageContext, checkpoints?.accept) : null;
+  const reportStreamFailure = !!openAiRequestId && response.ok && eventStream && (responseFormat === "openai.responses" || responseFormat === "openai.chat_completions");
+  const frames = reportStreamFailure ? openAiFrameDelivery() : undefined;
+  let deliveredTerminal = false;
   let inspect = !validated && !nativeChat && !bedrock && !compact && !images && !responses && !sse && responseFormat !== "minimax.h3_images" && json;
   const searchTariff = responseFormat === "perplexity.search" && tariff?.kind === "successful_request";
   const decoder = new TextDecoder("utf-8", { fatal: searchTariff });
@@ -128,16 +137,32 @@ export function observeUsage(response: Response, operation = new HttpOperation()
     // and permits the proxy's separately retained capacity owner to release.
   }
   let downstream: ReadableStreamDefaultController<Uint8Array>;
+  function streamFailure(reason?: unknown) {
+    // Headers are committed. Responses clients read top-level code/message;
+    // Chat Completions clients read the nested error envelope.
+    const timeout = reason instanceof InternalHttpAbort && reason.cause === "deadline";
+    const status = timeout ? 504 : 502;
+    const error = { type: "server_error", code: timeout ? "upstream_timeout" : "upstream_error", message: timeout ? "Upstream response timed out." : "Upstream stream ended before a terminal event." };
+    const event = { type: "error", status, request_id: openAiRequestId, code: error.code, message: error.message, error };
+    downstream.enqueue(new TextEncoder().encode(`event: error
+data: ${JSON.stringify(event)}
+
+`));
+    downstream.close();
+  }
   function aborted() {
     if (finished) return;
+    const report = reportStreamFailure && signal.reason instanceof InternalHttpAbort && signal.reason.cause === "deadline";
     void finish("canceled", signal.reason);
-    downstream.error(signal.reason);
+    if (report) { if (deliveredTerminal) downstream.close(); else streamFailure(signal.reason); }
+    else downstream.error(signal.reason);
   }
   const body = new ReadableStream<Uint8Array>({
     start(controller) { downstream = controller; },
     pull(controller) {
       const work = (async () => {
       try {
+        while (!finished) {
         const next = await input.read(() => reader.read());
         if (finished) return; // A pending read can resolve after consumer cancellation.
         if (next.done) {
@@ -155,6 +180,7 @@ export function observeUsage(response: Response, operation = new HttpOperation()
           if (bodyInspection) await publication(bodyInspection.end()); if (finished) return;
           if (responses) await (bodyInspection?.observe ? publication(responses.end()) : responses.end()); if (finished) return;
           if (responses && bodyInspection?.qualify) await publication(bodyInspection.qualify()); if (finished) return;
+          if (reportStreamFailure && !deliveredTerminal) { finish("failed"); streamFailure(); return; }
           finish("complete"); controller.close(); return;
         }
         nonempty ||= next.value.byteLength > 0;
@@ -179,9 +205,21 @@ export function observeUsage(response: Response, operation = new HttpOperation()
           // A Google receipt commits when its frame reaches the downstream reader,
           // not while a publication callback may still reject the chunk.
           if (checkpoints) sse?.push(next.value);
-          controller.enqueue(next.value);
+          const complete = frames ? frames.push(next.value) : next.value;
+          if (!complete?.byteLength && frames) continue;
+          controller.enqueue(complete!);
+          if (frames) deliveredTerminal ||= (responses ?? sse)?.hasTerminal() === true;
         }
-      } catch (error) { if (!finished) { finish("failed", error); controller.error(error); } }
+        return;
+        }
+      } catch (error) {
+        if (!finished) {
+          finish("failed", error);
+          if (!reportStreamFailure) controller.error(error);
+          else if (deliveredTerminal) controller.close();
+          else streamFailure(error);
+        }
+      }
       })();
       pulling = work;
       return work.finally(() => { if (pulling === work) pulling = undefined; });
@@ -192,7 +230,50 @@ export function observeUsage(response: Response, operation = new HttpOperation()
   // Ingress abort is the authoritative caller-lifecycle signal in that case.
   if (signal.aborted) aborted();
   else signal.addEventListener("abort", aborted, { once: true });
-  return { response: new Response(body, { status: response.status, statusText: response.statusText, headers: response.headers }), result, retired };
+  const headers = reportStreamFailure ? new Headers(response.headers) : response.headers;
+  if (reportStreamFailure) headers.delete("content-length");
+  return { response: new Response(body, { status: response.status, statusText: response.statusText, headers }), result, retired };
+}
+
+// Preserve complete wire frames byte-for-byte. Never publish a partial data:
+// line: a JSON parser would stop there before reading the synthetic error.
+function openAiFrameDelivery() {
+  const limit = 8 * 1024 * 1024;
+  let tail = new Uint8Array(0), size = 0, lineContent = false, skipLf = false, boundaryCr = false;
+  return { push(chunk: Uint8Array): Uint8Array | undefined {
+    let boundary = 0;
+    for (let i = 0; i < chunk.length; i++) {
+      const byte = chunk[i];
+      if (skipLf) {
+        skipLf = false;
+        if (byte === 10) { if (boundaryCr) boundary = i + 1; continue; }
+      }
+      if (byte !== 10 && byte !== 13) { lineContent = true; continue; }
+      boundaryCr = !lineContent;
+      if (boundaryCr) boundary = i + 1;
+      skipLf = byte === 13; lineContent = false;
+    }
+    let complete: Uint8Array | undefined;
+    if (boundary) {
+      if (!size) complete = chunk.subarray(0, boundary);
+      else {
+        complete = new Uint8Array(size + boundary);
+        complete.set(tail.subarray(0, size)); complete.set(chunk.subarray(0, boundary), size);
+        size = 0; tail = new Uint8Array(0);
+      }
+    }
+    const pending = chunk.subarray(boundary);
+    if (pending.length) {
+      const needed = size + pending.length;
+      if (needed > limit) throw new Error("upstream SSE frame exceeds delivery buffer");
+      if (needed > tail.length) {
+        const grown = new Uint8Array(Math.min(limit, Math.max(needed, tail.length * 2, 4096)));
+        grown.set(tail.subarray(0, size)); tail = grown;
+      }
+      tail.set(pending, size); size = needed;
+    }
+    return complete;
+  } };
 }
 
 // Inspect only a bounded error prefix and replay it through the original reader.
@@ -221,30 +302,32 @@ export async function inspectJsonError(response: Response, operation: HttpOperat
   return { response: replayResponse(response, reader, chunks, done) };
 }
 
-export async function normalizePreStreamError(response: Response, streamingRequested: boolean, operation = new HttpOperation(), native?: NativeErrorContext): Promise<Response> {
-  if (!streamingRequested) return response;
+export async function normalizePreStreamError(response: Response, streamingRequested: boolean, operation = new HttpOperation(), native?: NativeErrorContext, openAi = false): Promise<Response> {
+  if (!streamingRequested && !(openAi && response.status >= 400)) return response;
   const eventStream = response.headers.get("content-type")?.toLowerCase().includes("text/event-stream") === true;
   if (response.status >= 400) {
     try {
-      if (eventStream && response.body) return await normalizeFirstSseEvent(response, response.status, operation, native);
+      if (eventStream && response.body) return await normalizeFirstSseEvent(response, response.status, operation, native, openAi);
       const body = await readLimited(response, 64 * 1024, operation);
       // Valid native JSON errors are already the wire contract: preserve even
       // whitespace and extension fields instead of rebuilding their envelope.
-      if (native && nativeJsonError(body, native)) return new Response(body, { status: response.status, statusText: response.statusText, headers: response.headers });
-      return mappedUpstreamError(response, upstreamError(body), response.status, native);
+      const upstream = upstreamError(body);
+      if (native && nativeJsonError(body, native) && (!openAi || upstream.message && cleanUpstreamMessage(upstream.message) === upstream.message)) return new Response(body, { status: response.status, statusText: response.statusText, headers: response.headers });
+      return mappedUpstreamError(response, upstream, response.status, native, openAi);
     } catch {
       // Failure to read error details cannot replace an accepted HTTP status.
       // The operation still owns cancellation and the accounting cause.
-      return mappedUpstreamError(response, {}, response.status, native);
+      return mappedUpstreamError(response, {}, response.status, native, openAi);
     }
   }
+  if (openAi && response.ok && !response.body) throw new HttpError(502, "upstream_error", "Upstream returned no response body.");
   if (!response.ok || !eventStream || !response.body) return response;
-  return normalizeFirstSseEvent(response, null, operation, native);
+  return normalizeFirstSseEvent(response, null, operation, native, openAi);
 }
 
 const FIRST_SSE_EVENT_LIMIT = 8 * 1024;
 
-async function normalizeFirstSseEvent(response: Response, errorStatus: number | null, operation: HttpOperation, native?: NativeErrorContext): Promise<Response> {
+async function normalizeFirstSseEvent(response: Response, errorStatus: number | null, operation: HttpOperation, native?: NativeErrorContext, openAi = false): Promise<Response> {
   const reader = response.body!.getReader();
   const chunks: Uint8Array[] = [];
   const sniffed = new Uint8Array(FIRST_SSE_EVENT_LIMIT);
@@ -278,14 +361,15 @@ async function normalizeFirstSseEvent(response: Response, errorStatus: number | 
           // Preserve the pre-output rejection's zero charge independently of
           // native HTTP-200 SSE delivery, including later client cancellation.
           operation.acceptRejection(status);
-          if (errorStatus !== null || !native) return mappedUpstreamError(response, upstream, status, native);
+          if (errorStatus !== null || !native) return mappedUpstreamError(response, upstream, status, native, openAi);
         }
         transferred = true;
         return replayResponse(response, reader, chunks, done);
       }
       if (done || sniffedLength === FIRST_SSE_EVENT_LIMIT) {
+        if (done && errorStatus === null && openAi) throw new HttpError(502, "upstream_error", "Upstream stream ended before its first event.");
         if (errorStatus === null) { transferred = true; return replayResponse(response, reader, chunks, done); }
-        return mappedUpstreamError(response, {}, errorStatus, native);
+        return mappedUpstreamError(response, {}, errorStatus, native, openAi);
       }
     }
   } finally {
@@ -397,15 +481,21 @@ function hasTopLevelError(data: string): boolean {
   } catch { return false; }
 }
 
-function mappedUpstreamError(response: Response, upstream: NativeErrorDetails, status: number, native?: NativeErrorContext): Response {
+function mappedUpstreamError(response: Response, upstream: NativeErrorDetails, status: number, native?: NativeErrorContext, openAi = false): Response {
   const headers = new Headers(response.headers);
   headers.delete("content-length");
+  headers.delete("content-encoding");
   headers.set("content-type", "application/json; charset=utf-8");
-  const message = upstream.message ?? (response.ok ? "upstream request failed" : response.statusText || "upstream request failed");
+  const message = openAi ? cleanUpstreamMessage(upstream.message) || `Upstream request failed (HTTP ${status}).` : upstream.message ?? (response.ok ? "upstream request failed" : response.statusText || "upstream request failed");
+  if (openAi && (upstream.code == null || upstream.code === "")) upstream.code = status === 429 ? "rate_limit_exceeded" : status === 504 ? "upstream_timeout" : "upstream_error";
   const body = native ? nativeErrorEnvelope(native, status, {
     ...upstream, message, requestId: upstream.requestId === undefined ? headers.get("request-id") ?? native.requestId : upstream.requestId,
   }) : { error: { message, type: upstream.type ?? "upstream_error", code: upstream.code ?? status } };
   return Response.json(body, { status, statusText: status === response.status ? response.statusText : "", headers });
+}
+
+export function cleanUpstreamMessage(message?: string): string | undefined {
+  return message?.replace(/\b(?:sk-[\w-]+|Bearer\s+[\w.+/~=-]+)/gi, "[redacted]").replace(/[\u0000-\u001f\u007f-\u009f]+/g, " ").trim().slice(0, 1024);
 }
 
 function nativeJsonError(body: string, native: NativeErrorContext): boolean {

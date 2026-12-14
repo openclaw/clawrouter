@@ -176,6 +176,40 @@ test("non-stream upstream errors pass through unchanged", async () => {
   assert.deepEqual(await response.json(), { error: { message: "invalid request", type: "invalid_request", code: 400 } });
 });
 
+test("OpenAI non-stream rejections have a fallback even with no upstream body", async () => {
+  const source = new Response(null, { status: 429, headers: { "x-request-id": "upstream-fixture", "retry-after": "17" } });
+  const response = await normalizePreStreamError(source, false, new HttpOperation(), { format: "openai", requestId: "router-fixture" }, true);
+  assert.equal(response.status, 429);
+  assert.equal(response.headers.get("x-request-id"), "upstream-fixture");
+  assert.equal(response.headers.get("retry-after"), "17");
+  assert.match(response.headers.get("content-type"), /application\/json/);
+  assert.equal((await response.json()).error.code, "rate_limit_exceeded");
+});
+
+test("OpenAI SSE EOF or reset without a terminal sends a correlated error", async () => {
+  for (const reset of [false, true]) {
+    const prefix = 'event: response.created\ndata: {"type":"response.created"}\n\n';
+    let pulls = 0;
+    const source = new Response(new ReadableStream({ pull(controller) {
+      if (pulls++ === 0) controller.enqueue(encoder.encode(prefix));
+      else if (pulls === 2) controller.enqueue(encoder.encode('data: {"type":"response.output_text.delta","delta":"partial JSON'));
+      else if (reset) controller.error(new Error("private transport detail"));
+      else controller.close();
+    } }, { highWaterMark: 0 }), { headers: { "content-type": "text/event-stream" } });
+    const observed = observeUsage(source, new HttpOperation(), undefined, "openai.responses", undefined, undefined, undefined, "router-fixture");
+    const body = await observed.response.text();
+    assert.ok(body.startsWith(prefix));
+    const event = JSON.parse(body.split("event: error\ndata: ")[1]);
+    assert.equal(event.type, "error");
+    assert.equal(event.code, "upstream_error");
+    assert.equal(event.error.code, "upstream_error");
+    assert.equal(event.request_id, "router-fixture");
+    assert.doesNotMatch(body, /partial JSON|private transport detail/);
+    assert.equal((await observed.result).delivery, "failed");
+    await observed.retired;
+  }
+});
+
 // BEGIN inert replay owner tests.
 function inertReplayFunctions() {
   const source = readFileSync(new URL("../proxy-response.ts", import.meta.url), "utf8");

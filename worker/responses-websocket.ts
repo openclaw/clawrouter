@@ -15,6 +15,8 @@ import { prepareSoftBudget, startSoftBudget, softBudgetPolicy, softBudgetPreflig
 import type { CompiledQuotaConfig, Env, UsageEvent } from "./types";
 import { decodePathSegment, errorResponse } from "./utils";
 import { HttpError } from "./http-error";
+import { HttpOperation } from "./http-operation.ts";
+import { cleanUpstreamMessage, normalizePreStreamError } from "./proxy-response.ts";
 
 export async function proxyResponsesWebSocket(request: Request, env: Env, context: ExecutionContext, path: string): Promise<Response> {
   const initialAuth = await authenticateProxyKey(request.headers, env);
@@ -167,8 +169,17 @@ function upstreamConnection(url: URL, inputHeaders: Headers, signal: AbortSignal
     const response = await fetch(url, { method: "GET", headers, signal, redirect: "manual" });
     observe(response);
     if (response.status !== 101 || !response.webSocket) {
-      await response.body?.cancel();
-      throw new HttpError(response.status >= 400 ? response.status : 502, "upstream_upgrade_failed", `upstream rejected the WebSocket upgrade with HTTP ${response.status}`);
+      const operation = new HttpOperation(signal);
+      try {
+        if (response.status >= 400) {
+          const normalized = await normalizePreStreamError(response, false, operation, { format: "openai", requestId: "" }, true);
+          const { error } = await normalized.json() as { error: { code?: unknown; message?: string } };
+          const code = typeof error.code === "string" && /^[a-z][a-z0-9_]{0,79}$/.test(error.code) ? error.code : response.status === 429 ? "rate_limit_exceeded" : "upstream_error";
+          throw new HttpError(response.status, code, cleanUpstreamMessage(error.message) || "Upstream rejected the WebSocket upgrade.");
+        }
+        void response.body?.cancel().catch(() => undefined);
+        throw new HttpError(502, "upstream_upgrade_failed", "Upstream did not accept the WebSocket upgrade.");
+      } finally { operation.stop("complete"); }
     }
     response.webSocket.accept();
     return response.webSocket;

@@ -8,7 +8,7 @@ type Frame = Record<string, unknown>;
 export type ResponsesCloseCause = "client_disconnect" | "upstream_disconnect" | "client_protocol_error" | "upstream_protocol_error" | "router_limit" | "router_error" | "timeout";
 type Outcome = "completed" | "incomplete" | "failed" | "error" | ResponsesCloseCause;
 type Ending = { outcome: Outcome; terminal: Frame | null };
-type ErrorNotice = { code: string; message: string; status: number; lane?: string };
+type ErrorNotice = { code: string; message: string; status: number; lane?: string; requestId?: string };
 
 // Admission can settle before it returns an AdmittedResponse. Carry the owner
 // cause through abort so a late rejection cannot invent a preflight failure.
@@ -70,6 +70,7 @@ interface Operation {
   previousSettlement?: Promise<void>;
   sent: boolean;
   ending?: Ending;
+  terminalDelivered?: boolean;
   settling?: Promise<void>;
 }
 
@@ -292,13 +293,13 @@ export class ResponsesWebSocketSession {
 
   private async dispatchFailure(op: Operation, error: unknown, establishing = false): Promise<void> {
     const failure = error as { status?: number; code?: string; message?: string };
-    const notice = { code: failure.code ?? "provider_unavailable", message: failure.code ? failure.message ?? "Request could not be dispatched." : "Responses upstream could not accept this request; open a new connection.", status: failure.status ?? 502, lane: op.lane };
+    const notice = { requestId: op.requestId, code: failure.code ?? "upstream_error", message: failure.code ? failure.message ?? "Request could not be dispatched." : "Responses upstream could not accept this request; open a new connection.", status: failure.status ?? 502, lane: op.lane };
     // Claim the operation before error delivery can synchronously close the
     // client. A cancellation already owned by the session wins this race.
     const finished = this.finish(op, failure.code ? "error" : "upstream_disconnect", failure.code ? this.errorFrame(notice) : null);
     if (failure.code === "accounting_unavailable") this.close("router_error", 1000, notice);
     else if (establishing || !failure.code) this.close("upstream_disconnect", 1000, notice);
-    else this.error(notice.code, notice.message, notice.status, notice.lane);
+    else this.forward(JSON.stringify(this.errorFrame(notice)));
     await finished;
   }
 
@@ -366,7 +367,7 @@ export class ResponsesWebSocketSession {
     this.publishingCount++;
     this.publishingBytes += bytes;
     const failed = () => {
-      this.close("router_error", 1011, { code: "continuation_unavailable", message: "Continuation ownership could not be recorded; restart with full input.", status: 503, lane: op?.lane });
+      this.close("router_error", 1011, { code: "continuation_unavailable", message: "Continuation ownership could not be recorded; restart with full input.", status: 503, lane: op?.lane, requestId: op?.requestId });
     };
     // Bindings keep their captured producer and per-op order. Only the terminal
     // delivery joins that chain; earlier wire frames do not wait for storage.
@@ -375,8 +376,12 @@ export class ResponsesWebSocketSession {
     }).catch(failed) : Promise.resolve();
     if (op) op.bindings = bindings;
     const delivered = this.publication.then(async () => {
-      if (terminalTypes.has(String(event.type))) await bindings;
-      if (!this.ending) this.send(data);
+      const terminal = terminalTypes.has(String(event.type));
+      if (terminal) await bindings;
+      if (!this.ending) {
+        if (op && terminal) op.terminalDelivered = true;
+        this.send(data);
+      }
     }).catch(failed);
     this.publication = delivered;
     // Pending writes and held terminal frames both consume the output bounds.
@@ -390,7 +395,7 @@ export class ResponsesWebSocketSession {
     this.options.waitUntil(this.finish(op, "timeout", null));
     // Without an upstream cancellation acknowledgement, the socket must close:
     // dispatching another same-lane create would overlap an unaccounted response.
-    this.close("router_error", 1000, { code: "response_timeout", message: "Response exceeded the router execution deadline; open a new connection.", status: 504, lane: op.lane });
+    this.close("router_error", 1000, { code: "response_timeout", message: "Response exceeded the router execution deadline; open a new connection.", status: 504, lane: op.lane, requestId: op.requestId });
   }
 
   private finish(op: Operation, outcome: Outcome, terminal: Frame | null, details?: ResponsesFailureDetails): Promise<void> {
@@ -452,8 +457,8 @@ export class ResponsesWebSocketSession {
     this.forward(JSON.stringify(this.errorFrame({ code, message, status, lane })));
   }
 
-  private errorFrame({ code, message, status, lane }: ErrorNotice): Frame {
-    return { type: "error", status, ...(lane ? { stream_id: lane } : {}), error: { type: "invalid_request_error", code, message } };
+  private errorFrame({ code, message, status, lane, requestId }: ErrorNotice): Frame {
+    return { type: "error", status, ...(lane ? { stream_id: lane } : {}), ...(requestId ? { request_id: requestId } : {}), error: { type: status >= 500 ? "server_error" : status === 429 ? "rate_limit_error" : "invalid_request_error", code, message } };
   }
 
   private forward(message: string): void {
@@ -485,6 +490,8 @@ export class ResponsesWebSocketSession {
       for (const item of queue) { this.bufferedBytes -= item.bytes; this.bufferedCount--; item.lease.release(); }
       queue.length = 0;
     }
+    const interrupted = !notice && (cause === "upstream_disconnect" || cause === "upstream_protocol_error")
+      ? [...this.active.values()].filter(op => !op.terminalDelivered) : [];
     const operations = [...this.active.values(), ...this.settling];
     for (const op of operations) this.options.waitUntil(this.finish(op, cause, null, details));
     for (const op of operations) {
@@ -495,6 +502,10 @@ export class ResponsesWebSocketSession {
     if (notice) {
       if (typeof notice === "string" && this.outputBytes + utf8Length(notice) > this.limits.outputBytes) { notice = OUTPUT_LIMIT_ERROR; code = 1009; }
       try { this.client.send(typeof notice === "string" ? notice : JSON.stringify(this.errorFrame(notice))); } catch { /* Peer already closed. */ }
+    }
+    for (const op of interrupted) {
+      const failure = this.errorFrame({ code: "upstream_error", message: "Upstream WebSocket ended before a terminal event.", status: 502, lane: op.lane, requestId: op.requestId });
+      try { this.client.send(JSON.stringify(failure)); } catch { break; }
     }
     try { this.upstream?.close(code, "session closed"); } catch { /* Socket already closed. */ }
     try { this.client.close(code, "session closed"); } catch { /* Socket already closed. */ }

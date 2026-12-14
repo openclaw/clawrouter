@@ -306,7 +306,11 @@ for (const [name, route, requestedTier, payload, contentType, expected, servedTi
       body: JSON.stringify({ model: "openai/gpt-6-astra", input: "fixture", messages: [{ role: "user", content: "fixture" }], max_output_tokens: 32, service_tier: requestedTier, stream: contentType === "text/event-stream" }),
     }), env, { waitUntil: promise => pending.push(promise) });
     assert.equal(response.status, 200);
-    assert.equal(await response.text(), upstreamBody);
+    const output = await response.text();
+    if (name === "incomplete Responses stream") {
+      assert.ok(output.startsWith(upstreamBody));
+      assert.match(output, /event: error/);
+    } else assert.equal(output, upstreamBody);
     await Promise.all(pending);
     assert.equal(events.length, 1);
     const [event] = events;
@@ -326,7 +330,7 @@ for (const [name, route, requestedTier, payload, contentType, expected, servedTi
   });
 }
 
-test("HTTP and native streaming outcomes settle each ledger once without rewriting delivery", async (t) => {
+test("HTTP and native streaming outcomes settle each ledger once with a visible terminal", async (t) => {
   for (const route of ["/v1/responses", "/v1/native/openai/v1/responses"]) for (const scenario of ["failed", "failed_without_usage", "error", "first_error", "eof", "cancel", "cancel_after_terminal", "abort", "abort_after_terminal", "broken_after_terminal"]) {
     const events = [], pending = [], limit = 1_000_000;
     const env = usageEnv([], { limit, fixedCost: null, retainContent: false });
@@ -358,8 +362,10 @@ test("HTTP and native streaming outcomes settle each ledger once without rewriti
       await rejected;
       assert.equal(canceled, true);
     } else if (scenario.startsWith("cancel")) { await reader.cancel(); assert.equal(canceled, true); }
-    else if (scenario === "broken_after_terminal") await assert.rejects(reader.read(), /fixture broken stream/);
-    else assert.equal((await reader.read()).done, true);
+    else {
+      if (scenario === "eof") assert.match(new TextDecoder().decode((await reader.read()).value), /event: error/);
+      assert.equal((await reader.read()).done, true);
+    }
     await Promise.all(pending);
     assert.equal(events.length, 1);
     const [event] = events, cost = scenario === "first_error" ? 0 : measured ? 1_080 : event.reserved_cost_micros;
@@ -411,8 +417,8 @@ test("dispatched pre-header HTTP and native failures retain estimates through in
       method: "POST", signal: abort.signal, headers: { authorization: `Bearer ${proxyKey()}`, "content-type": "application/json" },
       body: JSON.stringify({ model: "openai/gpt-6-astra", input: "fixture", max_output_tokens: 32, service_tier: "priority", stream: true }),
     }), env, { waitUntil: promise => pending.push(promise) });
-    assert.equal(response.status, 502);
-    assert.equal((await response.json()).error.code, "provider_unavailable");
+    assert.equal(response.status, scenario === "timeout" ? 504 : 502);
+    assert.equal((await response.json()).error.code, scenario === "timeout" ? "upstream_timeout" : "upstream_error");
     await Promise.all(pending);
     const events = messages.filter(message => message.type === "clawrouter.usage.v1");
     assert.equal(events.length, 1);
@@ -462,7 +468,7 @@ test("known nonbillable responses stay readable and zero across tariffs and brok
       body: JSON.stringify({ model: "openai/gpt-6-astra", input: "fixture", max_output_tokens: 32, service_tier: "priority", stream: true }),
     }), env, { waitUntil: promise => pending.push(promise) });
     assert.equal(response.status, status);
-    if (brokenType) assert.deepEqual(await response.json(), { error: { message: "upstream request failed", type: status >= 500 ? "server_error" : status === 429 ? "rate_limit_error" : "invalid_request_error", param: null, code: status } });
+    if (brokenType) assert.deepEqual(await response.json(), { error: { message: `Upstream request failed (HTTP ${status}).`, type: status >= 500 ? "server_error" : status === 429 ? "rate_limit_error" : "invalid_request_error", param: null, code: status === 429 ? "rate_limit_exceeded" : "upstream_error" } });
     else await response.text();
     await Promise.all(pending);
     assert.equal(events.length, 1);

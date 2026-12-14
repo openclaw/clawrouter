@@ -86,6 +86,23 @@ test("active responses, named lanes and aggregate queued bytes are independently
   assert.equal(f.admitted.length, 3);
 });
 
+test("upstream socket close reports a correlated error before closing active lanes", async t => {
+  const f = fixture(t);
+  f.client.receive(create("lane"));
+  await tick();
+  f.upstream.close(1011, "private transport detail");
+  await tick();
+  const frame = JSON.parse(f.client.sent.at(-1));
+  assert.equal(frame.type, "error");
+  assert.equal(frame.status, 502);
+  assert.equal(frame.stream_id, "lane");
+  assert.equal(frame.request_id, f.admitted[0].requestId);
+  assert.equal(frame.error.code, "upstream_error");
+  assert.doesNotMatch(frame.error.message, /private transport detail/);
+  assert.equal(f.settled.length, 1);
+  assert.equal(f.settled[0].outcome, "upstream_disconnect");
+});
+
 test("upstream errors and metadata remain exact and completed reservations settle once", async (t) => {
   const f = fixture(t);
   f.client.receive(create("lane"));

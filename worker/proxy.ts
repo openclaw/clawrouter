@@ -1175,6 +1175,7 @@ async function proxySelectedOwned(request: Request, env: Env, context: Execution
     void retired.catch(() => undefined);
   };
   const discardNative = (value: { response: Response }) => discard(value.response);
+  const openAiInference = selection.provider.id === "openai" && ["openai.responses", "openai.chat_completions", "openai.responses_compact"].includes(selection.endpoint.response_format);
   let response: Response | undefined;
   let priceGuard: AnthropicPriceGuard | undefined;
   let nativeLease: BodyLease | undefined;
@@ -1327,7 +1328,7 @@ async function proxySelectedOwned(request: Request, env: Env, context: Execution
       ? selection.body.some(({ query }) => !!query && typeof query === "object" && "stream" in query && query.stream === true)
       : selection.body.stream === true;
     const errorFormat = selection.endpoint.request_format.startsWith("anthropic.") ? "anthropic" : selection.endpoint.request_format.startsWith("openai.") ? "openai" : undefined;
-    response = await normalizePreStreamError(response, !cost.requestTariff && streaming && !["audio.binary", "ollama.chat", "radius.messages"].includes(selection.endpoint.response_format), operation, errorFormat ? { format: errorFormat, requestId } : undefined);
+    response = await normalizePreStreamError(response, !cost.requestTariff && streaming && !["audio.binary", "ollama.chat", "radius.messages"].includes(selection.endpoint.response_format), operation, errorFormat ? { format: errorFormat, requestId } : undefined, openAiInference);
     // Price inspection reads delivery bytes, not initial-response headers.
     // Search and image edits retain their deadline through delivery; other paths
     // retire only the timer and keep caller cancellation connected through EOF.
@@ -1404,11 +1405,22 @@ async function proxySelectedOwned(request: Request, env: Env, context: Execution
     }
     // A fetch failure can incur cost; a received rejection stays nonbillable
     // even if reading its SSE error body failed.
+    const timeout = openAiInference && operation.status === "timeout";
+    const transportStatus = timeout ? 504 : 502;
     if (background) {
-      if (!dispatched || response?.ok === false) context.waitUntil(background.unsent(response?.status ?? 502, operation.status ?? "provider_error", content));
+      if (!dispatched || response?.ok === false) context.waitUntil(background.unsent(response?.status ?? transportStatus, operation.status ?? "provider_error", content));
       // Unknown dispatched delivery remains collectible; it is not a terminal.
-    } else accounting.fail(isModelDiscovery(selection.endpoint) && error instanceof HttpError ? error.status : 502, isModelDiscovery(selection.endpoint) && error instanceof HttpError && error.status === 403 ? "denied" : operation.status ?? "provider_error", reservation, content, dispatched && (!!cost.requestTariff || !!selection.nativeResponse || response?.ok !== false));
+    } else accounting.fail(isModelDiscovery(selection.endpoint) && error instanceof HttpError ? error.status : transportStatus, isModelDiscovery(selection.endpoint) && error instanceof HttpError && error.status === 403 ? "denied" : operation.status ?? "provider_error", reservation, content, dispatched && (!!cost.requestTariff || !!selection.nativeResponse || response?.ok !== false));
     if (isModelDiscovery(selection.endpoint) && error instanceof HttpError) return errorResponse(error.code, error.message, error.status, undefined, error.headers);
+    if (openAiInference) {
+      const headers: Record<string, string> = {};
+      for (const name of ["x-request-id", "request-id"]) {
+        const value = response?.headers.get(name);
+        if (value) headers[name] = value;
+      }
+      const diagnosis = error instanceof HttpError && error.code === "upstream_error" ? error.message : "Upstream request failed before a response was available.";
+      return errorResponse(timeout ? "upstream_timeout" : "upstream_error", timeout ? "Upstream response timed out." : diagnosis, transportStatus, undefined, headers);
+    }
     return errorResponse("provider_unavailable", `upstream request to provider ${selection.provider.id} failed`, 502, undefined);
   }
   // Generation keeps its existing fetch/normalization deadline. Search and
@@ -1433,7 +1445,7 @@ async function proxySelectedOwned(request: Request, env: Env, context: Execution
     googleCandidates: selection.endpoint.response_format === "google.stream_generate_content" ? googleCandidateCount(selection.body) : undefined,
     pricedModel: cost.basis === "manifest_pricing" ? selection.model?.upstream : undefined });
   let observed!: ReturnType<typeof observeUsage>;
-  const observe = () => observeUsage(response!, operation, inspection, selection.endpoint.response_format, cost.requestTariff, nativeUsage, usageContext);
+  const observe = () => observeUsage(response!, operation, inspection, selection.endpoint.response_format, cost.requestTariff, nativeUsage, usageContext, openAiInference ? requestId : undefined);
   if (completion) completion.start(() => { observed = observe(); return observed.retired; });
   else observed = observe();
   if (nativeLease) {

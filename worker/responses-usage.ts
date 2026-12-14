@@ -151,6 +151,7 @@ export function createResponsesUsageInspector(sse: boolean, tools?: ResponsesIns
       json = evidence.kind === "data" ? { tokens: usageExtractor(evidence.value), outcome: responseOutcome(evidence.value) }
         : { tokens: null, outcome: evidence.kind === "invalid" ? "provider_error" : null };
     },
+    hasTerminal: accumulator.hasTerminal,
     result(ended: boolean): UsageInspection {
       if (sse && revokeRejection) {
         if (!ended && !stopped) finishDecoder();
