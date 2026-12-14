@@ -32,7 +32,7 @@ const typedObserverSource = observerSource
 assert.equal(stripTypeScriptTypes(typedObserverSource, { mode: "transform" }), stripTypeScriptTypes(observerSource, { mode: "transform" }), "observer runtime changed during type annotation");
 const observerCode = stripTypeScriptTypes(observerSource);
 const { preserveFailures, createLifetimeObserver } = new Function(observerCode + "; return { preserveFailures, createLifetimeObserver };")();
-assert.equal(sha(readFileSync(new URL("./helpers/worker-outcome-pins.json", import.meta.url))), "793e5c30486d9a1aa3f7be386a7b4f610a84761e541f622fb311f63fc0dcfa5f");
+assert.equal(sha(readFileSync(new URL("./helpers/worker-outcome-pins.json", import.meta.url))), "01a062de6a1abfd3207fce4ee162e6e03b401c64c2bdf433d39f9a424fc27fab");
 const outcomeHelperSource = readFileSync(new URL("./helpers/worker-outcome-fixture.mjs", import.meta.url), "utf8");
 assert.equal(sha(outcomeHelperSource), "4b2844c84ac447e4add4a715ff4fbc6c80d98458f59f4c66906f0f804d049ed0");
 // Google does not enter ownOrdinaryResponse. Its original fetched reader is

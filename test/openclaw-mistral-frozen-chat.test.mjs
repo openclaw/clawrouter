@@ -36,7 +36,7 @@ const fixtureText = readFileSync(new URL("./fixtures/openclaw-mistral-frozen-cha
 const lifetimeFixture = ownedLifetime(fixtureText, "mistral_cancel");
 const { observerSource, observerCode, marker, assembledFixture, preserveFailures, retire } = lifetimeFixture;
 
-const workerOutcomePins = {"proxy.ts": "5212ac486eaa4625ca41b345b347ded27646d0500d418623e5f4e3765a223389", "proxy-response.ts": "d16187f377807a9fc4d6496fb8c1a8d95bd6487006bf4f6d4d1b0da128f3f195", "http-operation.ts": "b530ed9b485191e2752d91a6f6384456f1ab551c97fef08d44919f507b221683"};
+const workerOutcomePins = {"proxy.ts": "5212ac486eaa4625ca41b345b347ded27646d0500d418623e5f4e3765a223389", "proxy-response.ts": "fc8a86550eaef2a2abc7fbb89b33dc8b158bdbd10aceafe87f356d8583ff42a8", "http-operation.ts": "b530ed9b485191e2752d91a6f6384456f1ab551c97fef08d44919f507b221683"};
 const { bundleWorkerOutcome: bundleMistralOutcome } = createWorkerOutcomeFixture(workerOutcomePins);
 
 function routerFixture() {

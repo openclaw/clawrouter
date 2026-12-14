@@ -210,9 +210,10 @@ export function observeUsage(response: Response, operation = new HttpOperation()
           // A Google receipt commits when its frame reaches the downstream reader,
           // not while a publication callback may still reject the chunk.
           if (checkpoints) sse?.push(next.value);
-          const complete = framed ? framed.wire : next.value;
-          if (!complete?.byteLength && frames) continue;
-          controller.enqueue(complete!);
+          if (framed) {
+            if (!framed.wire.length) continue;
+            for (const part of framed.wire) controller.enqueue(part);
+          } else controller.enqueue(next.value);
           if (frames) deliveredTerminal ||= framed?.replaced === true || (responses ?? sse)?.hasTerminal() === true;
         }
         return;
@@ -251,7 +252,7 @@ function openAiStreamError(requestId: string, reason?: unknown): Uint8Array {
 // Preserve valid wire frames byte-for-byte. Hold bounded partial data lines
 // so a client JSON parser can reach a structured error instead of corrupt JSON.
 function openAiFrameDelivery(replacement: () => Uint8Array) {
-  const limit = 8 * 1024 * 1024;
+  const limit = 64 * 1024;
   let tail = new Uint8Array(0), size = 0, lineContent = false, skipLf = false, boundaryCr = false, forwarded = false;
   function terminalTail() {
     if (forwarded || !size) return;
@@ -263,42 +264,47 @@ function openAiFrameDelivery(replacement: () => Uint8Array) {
     wire.set(bytes); wire.fill(10, size);
     return wire;
   }
-  return { hasForwardedTail: () => forwarded, terminalTail, push(chunk: Uint8Array): { wire?: Uint8Array; boundary: number; replaced: boolean } {
-    let boundary = 0;
+  return { hasForwardedTail: () => forwarded, terminalTail, push(chunk: Uint8Array) {
+    let boundary = 0, firstBoundary = 0;
     for (let i = 0; i < chunk.length; i++) {
       const byte = chunk[i];
       if (skipLf) {
         skipLf = false;
-        if (byte === 10) { if (boundaryCr) boundary = i + 1; continue; }
+        if (byte === 10) { if (boundaryCr) { if (firstBoundary === i) firstBoundary = i + 1; boundary = i + 1; } continue; }
       }
       if (byte !== 10 && byte !== 13) { lineContent = true; continue; }
       boundaryCr = !lineContent;
-      if (boundaryCr) boundary = i + 1;
+      if (boundaryCr) { boundary = i + 1; firstBoundary ||= boundary; }
       skipLf = byte === 13; lineContent = false;
     }
-    let complete: Uint8Array | undefined, replaced = false;
+    const wire: Uint8Array[] = [];
+    let replaced = false;
+    function append(bytes: Uint8Array, skipFirst = false) {
+      if (!bytes.length) return;
+      const repaired = replaceMalformedSseErrors(bytes, skipFirst, limit, replacement);
+      if (repaired) { replaced = true; for (const part of repaired) if (part.length) wire.push(part); }
+      else wire.push(bytes);
+    }
     if (boundary) {
-      const skipFirst = forwarded;
-      forwarded = false;
-      if (!size) complete = boundary === chunk.length ? chunk : chunk.subarray(0, boundary);
-      else {
-        complete = new Uint8Array(size + boundary);
-        complete.set(tail.subarray(0, size)); complete.set(chunk.subarray(0, boundary), size);
+      if (size && firstBoundary) {
+        const head = chunk.subarray(0, firstBoundary);
+        if (size + firstBoundary <= limit) {
+          const complete = new Uint8Array(size + firstBoundary);
+          complete.set(tail.subarray(0, size)); complete.set(head, size);
+          append(complete);
+        } else wire.push(tail.subarray(0, size), head);
         size = 0; tail = new Uint8Array(0);
-      }
-      const safe = replaceMalformedSseErrors(complete, skipFirst, limit, replacement);
-      replaced = safe !== complete; complete = safe;
+        append(chunk.subarray(firstBoundary, boundary));
+      } else append(boundary === chunk.length ? chunk : chunk.subarray(0, boundary), forwarded);
+      forwarded = false;
     }
     const pending = chunk.subarray(boundary);
     if (pending.length) {
       const needed = size + pending.length;
       if (forwarded || needed > limit) {
         // Do not impose a frame size limit on valid upstream output.
-        const wire = complete || size ? new Uint8Array((complete?.length ?? size) + pending.length) : pending;
-        if (wire !== pending) {
-          const prefix = complete ?? tail.subarray(0, size);
-          wire.set(prefix); wire.set(pending, prefix.length);
-        }
+        if (size) wire.push(tail.subarray(0, size));
+        wire.push(boundary ? pending : chunk);
         size = 0; tail = new Uint8Array(0); forwarded = true;
         return { wire, boundary, replaced };
       }
@@ -308,13 +314,13 @@ function openAiFrameDelivery(replacement: () => Uint8Array) {
       }
       tail.set(pending, size); size = needed;
     }
-    return { wire: complete, boundary, replaced };
+    return { wire, boundary, replaced };
   } };
 }
 
 // The SDK parses data before handling event:error. Replace bad JSON only in
 // complete, bounded frames; a prefix already sent on the wire cannot be edited.
-function replaceMalformedSseErrors(wire: Uint8Array, skipFirst: boolean, limit: number, replacement: () => Uint8Array): Uint8Array {
+function replaceMalformedSseErrors(wire: Uint8Array, skipFirst: boolean, limit: number, replacement: () => Uint8Array): Uint8Array[] | undefined {
   let parts: Uint8Array[] | undefined, copied = 0;
   for (let start = 0; start < wire.length;) {
     const frame = sseEventBoundary(wire, start, wire.length);
@@ -322,20 +328,16 @@ function replaceMalformedSseErrors(wire: Uint8Array, skipFirst: boolean, limit: 
     if (!skipFirst && frame.end - start <= limit && hasSseEventField(wire, start, frame.start)) {
       const { eventType, dataLines } = sseEventFields(wire.subarray(start, frame.start));
       if (eventType === "error" && !parseSseJsonObject(dataLines.join("\n"))) {
-        if (!parts) parts = [wire.subarray(0, start), replacement()];
-        else parts.push(wire.subarray(copied, start));
+        (parts ??= []).push(wire.subarray(copied, start), replacement());
         copied = frame.end;
       }
     }
     start = frame.end;
     skipFirst = false;
   }
-  if (!parts) return wire;
+  if (!parts) return;
   parts.push(wire.subarray(copied));
-  const output = new Uint8Array(parts.reduce((size, part) => size + part.length, 0));
-  let offset = 0;
-  for (const part of parts) { output.set(part, offset); offset += part.length; }
-  return output;
+  return parts;
 }
 
 function hasSseEventField(bytes: Uint8Array, start: number, end: number): boolean {

@@ -250,6 +250,20 @@ test("OpenAI first-event sniff preserves a complete error at EOF without a blank
   await assert.rejects(normalizePreStreamError(chunkedSse([wire.slice(0, -1)]), true, new HttpOperation(), native, true), { code: "upstream_error" });
 });
 
+test("OpenAI SSE forwards a large split image event before its delimiter", async () => {
+  const created = 'data: {"type":"response.created"}\n\n';
+  const image = 'event: response.image_generation_call.partial_image\ndata: {"partial_image_b64":"' + 'A'.repeat(96 * 1024);
+  const end = '"}\n\ndata: {"type":"response.completed"}\n\n';
+  const observed = observeUsage(chunkedSse([created, image, end]), new HttpOperation(), undefined, "openai.responses", undefined, undefined, undefined, "router-fixture");
+  const reader = observed.response.body.getReader(), decode = new TextDecoder();
+  assert.equal(decode.decode((await reader.read()).value), created);
+  assert.equal(decode.decode((await reader.read()).value), image);
+  let rest = "";
+  for (;;) { const next = await reader.read(); if (next.done) break; rest += decode.decode(next.value); }
+  assert.equal(rest, end);
+  await observed.retired;
+});
+
 test("OpenAI SSE terminals survive a bad tail in the same or a later chunk", async () => {
   for (const type of ["response.completed", "response.cancelled"]) for (const split of [false, true]) {
     const frame = encoder.encode('data: ' + JSON.stringify({ type }) + '\n\n');
