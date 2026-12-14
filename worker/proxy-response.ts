@@ -174,6 +174,8 @@ export function observeUsage(response: Response, operation = new HttpOperation()
           if (bodyInspection) await publication(bodyInspection.end()); if (finished) return;
           if (responses) await (bodyInspection?.observe ? publication(responses.end()) : responses.end()); if (finished) return;
           if (responses && bodyInspection?.qualify) await publication(bodyInspection.qualify()); if (finished) return;
+          const terminalTail = !deliveredTerminal && frames ? frames.terminalTail() : undefined;
+          if (terminalTail) { controller.enqueue(terminalTail); deliveredTerminal = true; }
           if (reportStreamFailure && !deliveredTerminal) { finish("failed"); streamFailure(); return; }
           finish("complete"); controller.close(); return;
         }
@@ -251,7 +253,21 @@ function openAiStreamError(requestId: string, reason?: unknown): Uint8Array {
 function openAiFrameDelivery(replacement: () => Uint8Array) {
   const limit = 8 * 1024 * 1024;
   let tail = new Uint8Array(0), size = 0, lineContent = false, skipLf = false, boundaryCr = false, forwarded = false;
-  return { hasForwardedTail: () => forwarded, push(chunk: Uint8Array): { wire?: Uint8Array; boundary: number; replaced: boolean } {
+  function terminalTail() {
+    if (forwarded || !size) return;
+    const bytes = tail.subarray(0, size);
+    try {
+      const { eventType, dataLines } = sseEventFields(bytes, true);
+      const data = dataLines.join("\n"), value = parseSseJsonObject(data);
+      if (eventType === "error" ? !value : data.trim() !== "[DONE]" && !(value && (responseOutcome(value) || value.type === "response.canceled"))) return;
+      // Delimit only the client wire, never usage or durable receipt evidence.
+      const suffix = bytes[size - 1] === 10 ? 1 : 2;
+      const wire = new Uint8Array(size + suffix);
+      wire.set(bytes); wire.fill(10, size);
+      return wire;
+    } catch { return; }
+  }
+  return { hasForwardedTail: () => forwarded, terminalTail, push(chunk: Uint8Array): { wire?: Uint8Array; boundary: number; replaced: boolean } {
     let boundary = 0;
     for (let i = 0; i < chunk.length; i++) {
       const byte = chunk[i];
@@ -309,7 +325,7 @@ function replaceMalformedSseErrors(wire: Uint8Array, skipFirst: boolean, limit: 
     if (!frame) break;
     if (!skipFirst && frame.end - start <= limit && hasSseEventField(wire, start, frame.start)) {
       const { eventType, dataLines } = sseEventFields(wire.subarray(start, frame.start));
-      if (eventType === "error" && dataLines.length && !hasJsonObject(dataLines.join("\n"))) {
+      if (eventType === "error" && !parseSseJsonObject(dataLines.join("\n"))) {
         if (!parts) parts = [wire.subarray(0, start), replacement()];
         else parts.push(wire.subarray(copied, start));
         copied = frame.end;
@@ -333,9 +349,9 @@ function hasSseEventField(bytes: Uint8Array, start: number, end: number): boolea
   return false;
 }
 
-function hasJsonObject(data: string): boolean {
-  try { const value: unknown = JSON.parse(data); return !!value && typeof value === "object" && !Array.isArray(value); }
-  catch { return false; }
+function parseSseJsonObject(data: string): Record<string, unknown> | undefined {
+  try { const value: unknown = JSON.parse(data); if (value && typeof value === "object" && !Array.isArray(value)) return value as Record<string, unknown>; }
+  catch { /* An unreadable payload is not a terminal. */ }
 }
 
 // Inspect only a bounded error prefix and replay it through the original reader.
@@ -518,10 +534,10 @@ export function sseEventBoundary(bytes: Uint8Array, start: number, length: numbe
   return null;
 }
 
-function sseEventFields(bytes: Uint8Array) {
+function sseEventFields(bytes: Uint8Array, fatal = false) {
   let eventType = "";
   const dataLines: string[] = [];
-  for (const line of new TextDecoder().decode(bytes).split(/\r\n|\r|\n/)) {
+  for (const line of new TextDecoder("utf-8", { fatal }).decode(bytes).split(/\r\n|\r|\n/)) {
     if (!line || line.startsWith(":")) continue;
     const colon = line.indexOf(":");
     const field = colon < 0 ? line : line.slice(0, colon);

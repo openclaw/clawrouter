@@ -215,13 +215,23 @@ test("OpenAI SSE empty or malformed error blocks produce a correlated terminal",
     const source = chunkedSse(['data: {"type":"response.created"}\n\n', 'event: error\n', error + '\n']);
     const observed = observeUsage(source, new HttpOperation(), undefined, format, undefined, undefined, undefined, "router-fixture");
     const body = await observed.response.text();
-    const payload = body.split("event: error\ndata: ")[1];
-    assert.ok(payload, format + " must include a dispatchable error");
+    const first = body.split("\n\n").find(frame => frame.startsWith("event: error"));
+    assert.ok(first?.startsWith("event: error\ndata: "), format + " must begin with a dispatchable error");
+    const payload = first.slice("event: error\ndata: ".length);
     assert.equal(JSON.parse(payload).request_id, "router-fixture");
     assert.doesNotMatch(body, /malformed provider text/);
     assert.equal((await observed.result).outcome, "provider_error");
     await observed.retired;
   }
+});
+
+test("OpenAI SSE preserves a complete terminal payload at EOF without a blank line", async () => {
+  const prefix = 'data: {"type":"response.created"}\n\n';
+  const terminal = 'data: {"type":"response.completed","response":{"status":"completed"}}';
+  const observed = observeUsage(chunkedSse([prefix, terminal]), new HttpOperation(), undefined, "openai.responses", undefined, undefined, undefined, "router-fixture");
+  assert.equal(await observed.response.text(), prefix + terminal + "\n\n");
+  assert.equal((await observed.result).delivery, "complete");
+  await observed.retired;
 });
 
 test("OpenAI SSE terminals survive a bad tail in the same or a later chunk", async () => {
