@@ -291,7 +291,18 @@ for (const [kind, path, background] of [["openai", "/v1/chat/completions", false
     // usage observer. Preserve its exact native error, not the withheld payload.
     const priceGuarded = kind === "anthropic" && mode === "oversized";
     const delivered = priceGuarded ? "event: error\ndata: " + JSON.stringify({ type: "error", error: { type: "api_error", message: "Anthropic response pricing could not be verified: unsupported usage modifiers or an exceeded inspection limit. Contact the router operator; for oversized responses, reduce max_tokens or response size. The reservation is retained; do not blindly retry paid work." }, request_id: id }) + "\n\n" : followup(kind, mode);
-    assert.equal(await response.text(), event(errors[provider]) + (provider === "openai" && mode === "unterminated" ? "" : delivered));
+    const wire = await response.text();
+    const repaired = provider === "openai" && ["truncated", "unterminated", "invalid"].includes(mode);
+    if (repaired) {
+      const prefix = event(errors[provider]) + (mode === "truncated" ? delivered : "");
+      assert.ok(wire.startsWith(prefix));
+      assert.ok(wire.endsWith("\n\n"));
+      const notice = wire.slice(prefix.length);
+      assert.ok(notice.startsWith("event: error\ndata: "));
+      const error = JSON.parse(notice.slice("event: error\ndata: ".length));
+      assert.deepEqual([error.type, error.status, error.request_id, error.error.code], ["error", 502, id, "upstream_error"]);
+      assert.doesNotMatch(wire, /not-json/);
+    } else assert.equal(wire, event(errors[provider]) + delivered);
     let receipt;
     for (let attempt = 0; attempt < 100; attempt++) {
       const snapshot = await (await runtime.dispatchFetch("https://router.example/fixture/events")).json();

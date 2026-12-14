@@ -6,7 +6,7 @@ import test from "node:test";
 
 
 const { normalizePreStreamError, observeUsage } = await import("../proxy-response.ts");
-const { HttpOperation } = await import("../http-operation.ts");
+const { HttpOperation, InternalHttpAbort } = await import("../http-operation.ts");
 const encoder = new TextEncoder();
 
 function chunkedSse(chunks, headers = {}) {
@@ -283,6 +283,59 @@ test("OpenAI repairs each malformed SSE block independent of chunking", async ()
     assert.equal((wire.match(/"request_id":"router-fixture"/g) ?? []).length, 2);
     assert.match(wire, /\n\ndata: \{"type":"response.created"\}\n\nevent: error/);
     assert.doesNotMatch(wire, /not-json/);
+    await observed.retired;
+  }
+});
+
+test("OpenAI repairs malformed frames after a native error and resumed work", async () => {
+  const first = 'event: error\ndata: {"error":{"message":"initial rejection","code":"upstream_error"}}\n\n';
+  const created = 'data: {"type":"response.created"}\n\n';
+  const bad = 'data: not-json\n\n';
+  const completed = 'data: {"type":"response.completed","response":{"status":"completed"}}\n\n';
+  for (const format of ["openai.responses", "openai.chat_completions"]) for (const split of [false, true]) {
+    const wire = first + created + bad + completed;
+    const operation = new HttpOperation();
+    const source = chunkedSse(split ? [...wire] : [wire]);
+    const response = await normalizePreStreamError(source, true, operation, { format: "openai", requestId: "router-fixture" }, true);
+    const observed = observeUsage(response, operation, undefined, format, undefined, undefined, undefined, "router-fixture");
+    const delivered = await observed.response.text();
+    assert.ok(delivered.startsWith(first + created));
+    assert.ok(delivered.endsWith(completed));
+    assert.doesNotMatch(delivered, /not-json/);
+    const events = delivered.trimEnd().split("\n\n").map(frame => JSON.parse(frame.split("data: ")[1]));
+    assert.equal(events[2].request_id, "router-fixture");
+    assert.equal(events[2].error.code, "upstream_error");
+    assert.equal(operation.receivedRejection, false);
+    await observed.retired;
+  }
+});
+
+test("OpenAI resumed work gets a fresh terminal on EOF, reset or deadline after an error", async () => {
+  const first = 'event: error\ndata: {"error":{"message":"initial rejection","code":"upstream_error"}}\n\n';
+  const created = 'data: {"type":"response.created"}\n\n';
+  const delta = 'data: {"type":"response.output_text.delta","delta":"later output"}\n\n';
+  for (const format of ["openai.responses", "openai.chat_completions"]) for (const ending of ["eof", "reset", "deadline"]) for (const split of [false, true]) {
+    const operation = new HttpOperation();
+    const chunks = split ? [first, created, delta] : [first + created + delta];
+    const source = new Response(new ReadableStream({ pull(controller) {
+      if (chunks.length) controller.enqueue(encoder.encode(chunks.shift()));
+      else if (ending === "reset") controller.error(new Error("private reset detail"));
+      else if (ending === "deadline") operation.stop("deadline", new InternalHttpAbort("deadline", "fixture deadline"));
+      else controller.close();
+    } }, { highWaterMark: 0 }), { headers: { "content-type": "text/event-stream" } });
+    const response = await normalizePreStreamError(source, true, operation, { format: "openai", requestId: "router-fixture" }, true);
+    const observed = observeUsage(response, operation, undefined, format, undefined, undefined, undefined, "router-fixture");
+    const delivered = await observed.response.text();
+    assert.ok(delivered.startsWith(first + created + delta));
+    const errors = delivered.split("\n\n").filter(frame => frame.startsWith("event: error\n"));
+    assert.equal(errors.length, 2, `${format}/${ending}/${split}`);
+    const error = JSON.parse(errors[1].split("data: ")[1]);
+    assert.equal(error.request_id, "router-fixture");
+    assert.equal(error.status, ending === "deadline" ? 504 : 502);
+    assert.equal(error.error.code, ending === "deadline" ? "upstream_timeout" : "upstream_error");
+    assert.doesNotMatch(delivered, /private reset detail|fixture deadline/);
+    assert.equal((await observed.result).delivery, "failed");
+    assert.equal(operation.receivedRejection, false);
     await observed.retired;
   }
 });
