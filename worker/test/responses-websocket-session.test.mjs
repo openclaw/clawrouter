@@ -591,6 +591,24 @@ test("a deadline during admission survives a late reservation", async (t) => {
   assert.deepEqual(f.settled.map(({ outcome, sent }) => ({ outcome, sent })), [{ outcome: "timeout", sent: false }]);
 });
 
+test("a post-interrupt upstream error does not suppress the default turn notice", async t => {
+  const f = fixture(t);
+  f.client.receive(create());
+  await tick();
+  f.upstream.receive({ type: "response.created", response: { id: "current" } });
+  await tick();
+  f.client.receive({ type: "response.interrupt", response_id: "current", mode: "discard_partial_items" });
+  assert.equal(JSON.parse(f.upstream.sent.at(-1)).type, "response.interrupt");
+  const original = { type: "error", status: 503, error: { code: "upstream_unavailable" } };
+  f.upstream.receive(original);
+  await tick();
+  const frames = f.client.sent.map(value => JSON.parse(value));
+  assert.deepEqual(frames.at(-2), original);
+  assert.equal(frames.at(-1).request_id, f.admitted[0].requestId);
+  assert.equal(frames.at(-1).error.code, "upstream_error");
+  assert.deepEqual(f.settled.map(({ outcome }) => outcome), ["upstream_disconnect"]);
+});
+
 test("an upstream global error owns collateral lanes before failed error delivery", async (t) => {
   const f = fixture(t);
   f.client.receive(create("a")); f.client.receive(create("b"));

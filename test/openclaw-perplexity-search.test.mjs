@@ -37,7 +37,7 @@ assert.equal(fixtureText.split(marker).length, 2);
 const sdkObserverSource = bodyCancelSource(observerSource, "search");
 const assembledFixture = fixtureText.replace(marker, sdkObserverSource);
 
-const workerOutcomePins = {"proxy.ts": "5212ac486eaa4625ca41b345b347ded27646d0500d418623e5f4e3765a223389", "proxy-response.ts": "5687beae641fbb52d48fb956037280b0a15d0853a85e5cac8789ab8dffd229f1", "http-operation.ts": "b530ed9b485191e2752d91a6f6384456f1ab551c97fef08d44919f507b221683"};
+const workerOutcomePins = {"proxy.ts": "5212ac486eaa4625ca41b345b347ded27646d0500d418623e5f4e3765a223389", "proxy-response.ts": "98cefc859b1b8ad62567e236cee2cf0bfb68126b22575e506a167a9d615b7e8e", "http-operation.ts": "b530ed9b485191e2752d91a6f6384456f1ab551c97fef08d44919f507b221683"};
 function workerOutcomeOverlay(text, name = "proxy-response.ts") {
   assert.equal(createHash("sha256").update(text).digest("hex"), workerOutcomePins[name]);
   const edit = (before, after, count = 1) => { assert.equal(text.split(before).length, count + 1, before); text = text.replaceAll(before, after); };

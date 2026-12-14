@@ -490,7 +490,8 @@ export class ResponsesWebSocketSession {
       for (const item of queue) { this.bufferedBytes -= item.bytes; this.bufferedCount--; item.lease.release(); }
       queue.length = 0;
     }
-    const notifiedLane = typeof notice === "string" ? (JSON.parse(notice) as Frame).stream_id ?? "" : notice?.lane;
+    // Raw upstream errors reach close only when not attributed to a turn.
+    const notifiedLane = typeof notice === "string" ? undefined : notice?.lane;
     // finish() leaves a terminal in active until its publication promise resolves.
     // Settling operations no longer have a terminal waiting to be sent.
     const interrupted = cause === "upstream_disconnect" || cause === "upstream_protocol_error" || (cause === "router_error" && notifiedLane !== undefined)

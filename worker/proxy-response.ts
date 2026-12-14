@@ -67,7 +67,7 @@ export function observeUsage(response: Response, operation = new HttpOperation()
   const sse = !nativeChat && !bedrock && !compact && !images && !responses && eventStream ? createSseUsageInspector(revokeRejection, bodyInspection?.acceptJson, usageContext, checkpoints?.accept) : null;
   const reportStreamFailure = !!openAiRequestId && response.ok && eventStream && (responseFormat === "openai.responses" || responseFormat === "openai.chat_completions");
   const frames = reportStreamFailure ? openAiFrameDelivery(() => openAiStreamError(openAiRequestId!)) : undefined;
-  let deliveredTerminal = false;
+  let deliveredTerminal = false, upstreamTerminal = false;
   let inspect = !validated && !nativeChat && !bedrock && !compact && !images && !responses && !sse && responseFormat !== "minimax.h3_images" && json;
   const searchTariff = responseFormat === "perplexity.search" && tariff?.kind === "successful_request";
   const decoder = new TextDecoder("utf-8", { fatal: searchTariff });
@@ -179,7 +179,7 @@ export function observeUsage(response: Response, operation = new HttpOperation()
           if (reportStreamFailure && !deliveredTerminal) { finish("failed"); streamFailure(); return; }
           finish("complete"); controller.close(); return;
         }
-        const framed = frames?.push(next.value, deliveredTerminal);
+        const framed = frames?.push(next.value, upstreamTerminal);
         nonempty ||= next.value.byteLength > 0;
         if (bodyInspection?.observe) await publication(bodyInspection.push(next.value));
         if (finished) return;
@@ -214,7 +214,10 @@ export function observeUsage(response: Response, operation = new HttpOperation()
             if (!framed.wire.length) continue;
             for (const part of framed.wire) controller.enqueue(part);
           } else controller.enqueue(next.value);
-          if (frames) deliveredTerminal ||= framed?.replaced === true || (responses ?? sse)?.hasTerminal() === true;
+          if (framed) {
+            upstreamTerminal ||= framed.upstreamTerminal;
+            deliveredTerminal ||= framed.replaced || upstreamTerminal || (responses ?? sse)?.hasTerminal() === true;
+          }
         }
         return;
         }
@@ -329,7 +332,7 @@ function openAiFrameDelivery(replacement: () => Uint8Array) {
         if (size) wire.push(tail.subarray(0, size));
         wire.push(pendingStart ? pending : chunk);
         size = 0; tail = new Uint8Array(0); forwarded = true;
-        return { wire, boundary, replaced };
+        return { wire, boundary, replaced, upstreamTerminal: terminal.seen };
       }
       if (needed > tail.length) {
         const grown = new Uint8Array(Math.min(limit, Math.max(needed, tail.length * 2, 4096)));
@@ -337,7 +340,7 @@ function openAiFrameDelivery(replacement: () => Uint8Array) {
       }
       tail.set(pending, size); size = needed;
     }
-    return { wire, boundary, replaced };
+    return { wire, boundary, replaced, upstreamTerminal: terminal.seen };
   } };
 }
 
@@ -354,7 +357,6 @@ function replaceMalformedSseErrors(wire: Uint8Array, skipFirst: boolean, limit: 
       if ((eventType === "error" || dataLines.length > 0 && !done) && !value) {
         (parts ??= []).push(wire.subarray(copied, start), replacement());
         copied = frame.end;
-        terminal.seen = true;
       } else {
         terminal.seen = done || !!(value && (eventType === "error" || responseOutcome(value) || value.type === "response.canceled"));
       }

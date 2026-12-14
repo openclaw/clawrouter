@@ -248,6 +248,19 @@ test("OpenAI SSE empty or malformed error blocks produce a correlated terminal",
   }
 });
 
+test("OpenAI repairs each malformed SSE block independent of chunking", async () => {
+  const bad = 'event: error\ndata: not-json\n\n';
+  const middle = 'data: {"type":"response.created"}\n\n';
+  for (const chunks of [[bad + middle + bad], [bad, middle, bad]]) {
+    const observed = observeUsage(chunkedSse(chunks), new HttpOperation(), undefined, "openai.responses", undefined, undefined, undefined, "router-fixture");
+    const wire = await observed.response.text();
+    assert.equal((wire.match(/"request_id":"router-fixture"/g) ?? []).length, 2);
+    assert.match(wire, /\n\ndata: \{"type":"response.created"\}\n\nevent: error/);
+    assert.doesNotMatch(wire, /not-json/);
+    await observed.retired;
+  }
+});
+
 test("OpenAI SSE preserves a complete terminal payload at EOF without a blank line", async () => {
   const prefix = 'data: {"type":"response.created"}\n\n';
   const terminal = 'data: {"type":"response.completed","response":{"status":"completed"}}';
