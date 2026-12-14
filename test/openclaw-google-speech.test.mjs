@@ -17,7 +17,7 @@ import { runnerStartupRecord, runnerStartupCommand } from "./helpers/openclaw-ru
 
 const source = process.env.CLAWROUTER_OPENCLAW_CHECKOUT;
 const sourceHead = "ff34cf8e236ca698c7190c63087f2ecd37f94a7e";
-const fixtureSha256 = "721e8e6185407fb47ecb4a973043294ef4cb9712be6d53c2c78c42cccb0bc11f", reporterSha256 = "c8e29baf48600a71264f8099580f11384160e86f74db2a711695bf53f0c92d61";
+const fixtureSha256 = "98eb94a27533eaa2ebd971db2506d312fcc190a57a8cd53d015ab54b4611ce36", reporterSha256 = "c8e29baf48600a71264f8099580f11384160e86f74db2a711695bf53f0c92d61";
 const models = ["gemini-3.1-flash-tts-preview", "gemini-2.5-flash-preview-tts", "gemini-2.5-pro-preview-tts", "gemini-3.8-flash-tts", "gemini-3.8-flash-lite-tts"];
 const success = [...models.map((_, i) => `model${i}`), "talk", "unknown", "key_a", "key_b"];
 const invalid = ["later", "truncated", "non200", "redirect", "encoding"];

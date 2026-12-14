@@ -480,11 +480,21 @@ async function observeRequestOwned(owner: ReturnType<typeof googleOwnership>, in
       const offers = provider?.offers.filter((value: { endpoint: string }) => value.endpoint.startsWith("speech_")) ?? [];
       for (const offer of offers) {
         expect(offer.routeKind).toBe(offer.endpoint === "speech_generate_content" ? "native" : "manifest");
-        expect(offer.modelId).toMatch(/^google\/gemini-/);
+        if (offer.modelId === null) {
+          expect(offer.eligible).toBe(false);
+        } else {
+          expect(offer.modelId).toMatch(/^google\/gemini-/);
+        }
       }
       if (!/gs_(grant|foreign|policy|budget|key)-/.test(credential)) {
         expect(catalog.scope).toMatchObject({ authType: "proxy_key", credentialId: credential.split("-")[2] });
-        expect(offers.filter((value: { eligible: boolean }) => value.eligible)).toHaveLength(5);
+        const eligible = offers.filter((value: { eligible: boolean }) => value.eligible);
+        const expected = models.map(model => expect.objectContaining({
+          endpoint: model.startsWith("gemini-3.8-") ? "speech_interactions" : "speech_generate_content",
+          modelId: `google/${model}`,
+        }));
+        expect(eligible).toHaveLength(expected.length);
+        expect(eligible).toEqual(expect.arrayContaining(expected));
       }
       if (credential === `Bearer ${key("revoked")}`) await command("/__google/revoke/gs_revoked", "POST");
       if (credential === `Bearer ${key("stale_policy")}`) await command("/__google/restrict/gs_stale_policy", "POST");
