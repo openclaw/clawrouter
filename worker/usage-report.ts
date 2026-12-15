@@ -173,13 +173,23 @@ function remainderOf(total: UsageAdditives, selected: UsageAdditives[]): UsageAd
   remainder.costs=remainder.costs.filter(c=>c.calls!==0||c.amountMicros!==0);return remainder;
 }
 function equalAdditives(a: UsageAdditives,b: UsageAdditives): boolean { return stable(a)===stable(b); }
+export type UsageReadStage = 'access' | 'capture' | 'plan' | 'raw-limit' | 'cells-limit' | 'aggregate' | 'events' | 'validate' | 'publish';
+export interface UsageReadDiagnostic {
+  stage: UsageReadStage;
+  category?: 'sql' | 'storage_full';
+}
 /** One request-local budget. Reservations happen synchronously before fan-out;
  * a failed peer stops new calls, then every already-issued peer is collected. */
 class CompleteOperation {
   calls=0;visits=0;bytes=0;stopped=false;
   private controller=new AbortController();private timer:ReturnType<typeof setTimeout>;private deadline=performance.now()+20000;
   readonly signal:AbortSignal;
-  constructor(signal?:AbortSignal){this.signal=signal?AbortSignal.any([signal,this.controller.signal]):this.controller.signal;this.timer=setTimeout(()=>this.controller.abort(),20000);}
+  readonly diagnostic: UsageReadDiagnostic;
+  constructor(signal?: AbortSignal, diagnostic: UsageReadDiagnostic = {stage:'access'}) {
+    this.diagnostic = diagnostic;
+    this.signal = signal ? AbortSignal.any([signal,this.controller.signal]) : this.controller.signal;
+    this.timer = setTimeout(()=>this.controller.abort(),20000);
+  }
   close(){clearTimeout(this.timer);}
   check(){if(performance.now()>=this.deadline)this.controller.abort();if(this.stopped||this.signal.aborted)failComplete('unavailable','cancelled');}
   charge(count=1){this.check();this.calls+=count;if(this.calls>limits.calls)failComplete('unavailable','capacity');}
@@ -229,6 +239,7 @@ async function resolveCompleteAuthority(env:Env,verify:UsageVerifier,op:Complete
 }
 async function shardCall<T>(env:Env,op:CompleteOperation,p:Policy,input:Omit<UsageShardInput,'tenantId'|'policyId'>):Promise<T>{
   const r=await op.call<UsageShardResult>(usageStub(env,p.tenantId,p.policyId),'/complete-usage',{...input,...p});
+  if(r?.kind==='unavailable' && 'category' in r && (r.category==='sql'||r.category==='storage_full'))op.diagnostic.category=r.category;
   if(r?.kind==='restart'||r?.kind==='unavailable')failComplete(r.kind,r.reason);
   if(r?.kind!=='complete')failComplete('unavailable','source');return r.value as T;
 }
@@ -267,7 +278,11 @@ function coverageFor(r:ResolvedUsage,c:PrivateCapture,base:CompleteUsageQuery):U
     effectiveFrom:c.effectiveFrom,clippedFrom:c.effectiveFrom>requestedFrom?requestedFrom:null,capturedBetween:c.capturedBetween};
 }
 async function completeGroups(env:Env,op:CompleteOperation,capture:PrivateCapture,query:CompleteUsageQuery,measured:UsageCandidateSize[]):Promise<Omit<CompleteUsageReport,'cut'|'coverage'>>{
-  const sizes=allowances(measured);const total=emptyAdditives(),groups=new Map<string,CompleteUsageGroup>();let groupBytes=0;
+  const oversized=measured.find(size=>!fitsShard(size));
+  op.diagnostic.stage=oversized?.plan==='raw'?'raw-limit':oversized?.plan==='cells'?'cells-limit':'plan';
+  const sizes=allowances(measured);
+  op.diagnostic.stage='aggregate';
+  const total=emptyAdditives(),groups=new Map<string,CompleteUsageGroup>();let groupBytes=0;
   // Each page measures its plan again and then aggregates it: charge the measured work before the page, then the page's
   // aggregation and any growth its measurement saw. The allowance's headroom bounds execution, not budget.
   const grown=(a:UsageCandidateSize,b:UsageCandidateSize):UsageCandidateSize=>({rows:Math.max(0,a.rows-b.rows),bytes:Math.max(0,a.bytes-b.bytes),cellRows:Math.max(0,(a.cellRows??0)-(b.cellRows??0))});
@@ -304,8 +319,8 @@ async function completeGroups(env:Env,op:CompleteOperation,capture:PrivateCaptur
 }
 /** Sole complete engine. Verified callback owns authentication, this service owns
  * current scope, capture, totals/ranks/events, capability use and final validation. */
-export async function readCompleteUsage(env:Env,verify:UsageVerifier,input:CompleteRead,signal?:AbortSignal):Promise<CompleteUsageOutcome<CompleteUsageReport|CompleteUsageEvents|{valid:true}|{released:true}>>{
-  const op=new CompleteOperation(signal);let operation:string|undefined,binding:PrivateBinding|undefined,published=false;
+export async function readCompleteUsage(env:Env,verify:UsageVerifier,input:CompleteRead,signal?:AbortSignal,diagnostic?:UsageReadDiagnostic):Promise<CompleteUsageOutcome<CompleteUsageReport|CompleteUsageEvents|{valid:true}|{released:true}>>{
+  const op=new CompleteOperation(signal,diagnostic);let operation:string|undefined,binding:PrivateBinding|undefined,published=false;
   try{
     validateCompleteUsageQuery(input.query);
     if(Object.keys(input).some(k=>!['kind','query','intent','cut','cursor','pageSize','requestedFrom'].includes(k))||!['report','events','validate','release'].includes(input.kind))invalid('invalid complete read');
@@ -324,6 +339,7 @@ export async function readCompleteUsage(env:Env,verify:UsageVerifier,input:Compl
     if(resolved.personal){if(query.groupBy==='user'||query.filters.user!==undefined&&query.filters.user!==resolved.owner)invalid('personal owner is fixed');query.filters.user=resolved.owner;}
     const registry=<T>(action:string,body:unknown)=>op.call<T>(authorityStub(env),'/usage-cuts/'+action,body);
     if(input.kind==='release')return {kind:'complete',value:await registry<{released:true}>('release',{binding,cut:input.cut})};
+    op.diagnostic.stage='capture';
     let capture:PrivateCapture,base=query,sizes:UsageCandidateSize[],purpose=intent;
     if(input.cut){
       const root=await registry<{purpose:'browse'|'export';base:CompleteUsageQuery;capture:PrivateCapture}>('read',{binding,cut:input.cut,query});
@@ -347,6 +363,7 @@ export async function readCompleteUsage(env:Env,verify:UsageVerifier,input:Compl
     let value:CompleteUsageReport|CompleteUsageEvents|{valid:true};const coverage=coverageFor(resolved,capture,base);
     if(input.kind==='validate')value={valid:true};
     else if(input.kind==='events'){
+      op.diagnostic.stage='events';
       const limit=input.pageSize??25;if(!Number.isInteger(limit)||limit<1||limit>100)invalid('page size must be 1..100');
       const before=input.cursor?await registry<{at:number;id:string;shard:number}>('cursor',{binding,cut:input.cut,query,pageSize:limit,cursor:input.cursor}):undefined;
       // Measure the exact keyset page, not the complete range. Older shards ignore
@@ -376,7 +393,9 @@ export async function readCompleteUsage(env:Env,verify:UsageVerifier,input:Compl
       if(purpose==='export'&&report.metrics.calls>50000)failComplete('unavailable','capacity');
       value={...report,coverage,cut:input.cut??null};
     }
+    op.diagnostic.stage='validate';
     await finalValidation(env,verify,op,resolved,capture,query);
+    op.diagnostic.stage='publish';
     if(operation){
       let receipt:{cut:string};
       try{receipt=await registry<{cut:string}>('finalize',{binding,operation,capture});}
