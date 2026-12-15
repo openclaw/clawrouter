@@ -10,6 +10,7 @@ import { promisify, types as nodeTypes } from "node:util";
 import snapshot from "../worker/generated/provider-snapshot.json" with { type: "json" };
 import { runOpenClawConsumer } from "./helpers/openclaw-consumer.mjs";
 
+const fixture = new URL("./fixtures/openclaw-byteplus-payg-contract.test.ts", import.meta.url);
 const source = process.env.CLAWROUTER_OPENCLAW_CHECKOUT;
 const sourceHead = "d8bb939408aa4d2be7df0161748edb52ebf3b1fb";
 const models = ["dola-seed-2-1-turbo-260628", "seed-2-0-code-preview-260328", "glm-5-2-260617", "deepseek-v4-pro-260425", "deepseek-v4-flash-260425"];
@@ -18,6 +19,18 @@ const cards = Object.fromEntries(models.flatMap((model, i) => [[`m${i}_stream`, 
 Object.assign(cards, { roundtrip: "deepseek-v4-pro-260425", no_usage: models[0], http_error: models[0], embedded_error: models[0], cancel: models[0] });
 const dispatched = Object.keys(cards), ids = [...dispatched, "foreign", "missing", "unpriced", "revoked", "aborted", ...closed.map((_, i) => `closed${i}`)];
 const key = id => `clawrouter-live-byte_${id}-fixture-secret`;
+async function configureByteplus(mf, policyIds) {
+  const kv = await mf.getKVNamespace("POLICY_KV", "router");
+  for (const id of policyIds) {
+    const model = id.startsWith("closed") ? closed[Number(id.slice(6))] : cards[id] ?? models[0];
+    await kv.put(`policies/byte_${id}`, JSON.stringify({ enabled: true, generation: "fixture", tenantId: "fixture", providers: [id === "foreign" ? "volcengine" : "byteplus"], models: [`byteplus/${model}`],
+      grantRouting: { eligibleGrants: { byteplus: ["byteplus"] }, environmentFallback: false }, monthlyBudgetMicros: 100, requestCostMicros: id === "unpriced" ? null : 7, budgetMode: "reserve", retainRequestContent: false }));
+    await kv.put(`credentials/byte_${id}`, JSON.stringify({ enabled: true, secretSha256: createHash("sha256").update("fixture-secret").digest("hex"), policyId: `byte_${id}`, policyGeneration: "fixture" }));
+  }
+  await kv.put("connections/byteplus", JSON.stringify({ providerId: "byteplus", enabled: true }));
+  return (await mf.unsafeGetDirectURL("router")).origin;
+}
+
 test("registered ClawRouter catalog routes BytePlus PAYG turns with original grants and SQLite accounting", { skip: !source, timeout: 300_000 }, async t => {
   const provider = snapshot.providers.find(p => p.id === "byteplus");
   assert.deepEqual(provider.models.filter(m => m.capabilities.includes("llm.chat")).map(m => m.upstream), models);
@@ -28,17 +41,9 @@ test("registered ClawRouter catalog routes BytePlus PAYG turns with original gra
   let evidenceRecords = [], helperFulfilled = false, cancelUsage, physical, observedCalls;
   try {
     mf = await startWorkerdFixture(temporary, routerFixture(), upstreamFixture(), { directRouter: true });
-    const kv = await mf.getKVNamespace("POLICY_KV", "router");
-    for (const id of ids) {
-      const model = id.startsWith("closed") ? closed[Number(id.slice(6))] : cards[id] ?? models[0];
-      await kv.put(`policies/byte_${id}`, JSON.stringify({ enabled: true, generation: "fixture", tenantId: "fixture", providers: [id === "foreign" ? "volcengine" : "byteplus"], models: [`byteplus/${model}`],
-        grantRouting: { eligibleGrants: { byteplus: ["byteplus"] }, environmentFallback: false }, monthlyBudgetMicros: 100, requestCostMicros: id === "unpriced" ? null : 7, budgetMode: "reserve", retainRequestContent: false }));
-      await kv.put(`credentials/byte_${id}`, JSON.stringify({ enabled: true, secretSha256: createHash("sha256").update("fixture-secret").digest("hex"), policyId: `byte_${id}`, policyGeneration: "fixture" }));
-    }
-    await kv.put("connections/byteplus", JSON.stringify({ providerId: "byteplus", enabled: true }));
-    origin = (await mf.unsafeGetDirectURL("router")).origin;
+    origin = await configureByteplus(mf, ids);
     assert.equal((await fetch(origin + "/fixture/grants", { method: "POST" })).status, 204);
-    await observeConsumerReturn(() => runOpenClawConsumer(t, { source, sourceHead, fixture: new URL("./fixtures/openclaw-byteplus-payg-contract.test.ts", import.meta.url),
+    await observeConsumerReturn(() => runOpenClawConsumer(t, { source, sourceHead, fixture,
       env: { CLAWROUTER_CONTRACT_ORIGIN: origin, BYTEPLUS_API_KEY: "must-not-fallback", VOLCANO_ENGINE_API_KEY: "must-not-fallback", VOLCENGINE_PLAN_API_KEY: "must-not-fallback", BYTEPLUS_PLAN_API_KEY: "must-not-fallback", ARK_API_KEY: "must-not-fallback" } }), helperRecord);
     helperFulfilled = true; // Only the fulfilled original await qualifies the suite.
     // The actual client omits closed rows. Separately prove its raw Worker
@@ -122,8 +127,6 @@ test("registered ClawRouter catalog routes BytePlus PAYG turns with original gra
         const response = await fetch(origin + "/fixture/retire", { method: "POST" });
         assert.equal(response.status, 200); await response.json();
       } catch (error) { failures.push(error); }
-    }
-    if (mf && origin) {
       try { evidenceRecords = validateWorkerEvidenceCollection(await retrieveWorkerEvidence(origin)); helperRecord.diagnosticCount = evidenceRecords.length; }
       catch (error) { failures.push(error); }
     }
@@ -152,17 +155,18 @@ async function joinReaderOperations(operations) {
 
 // Exercise the same functions embedded in the Worker and the actual TS fixture.
 // This is observer coverage, not execution of the native OpenClaw SDK.
-async function readerObservers() {
-  const text = await readFile(new URL("./fixtures/openclaw-byteplus-payg-contract.test.ts", import.meta.url), "utf8");
-  const start = text.indexOf("type ReaderOperation = "), end = text.indexOf("\nfunction observe(kind:", start);
+const fixtureText = await readFile(fixture, "utf8");
+function fixtureCode(from, to) {
+  const start = fixtureText.indexOf(from), end = fixtureText.indexOf(to, start);
   assert.ok(start >= 0 && end > start);
-  const code = stripTypeScriptTypes(text.slice(start, end));
-  const sdk = new Function(code + "; return { observeReaderOperation, joinReaderOperations, readerWitness, acceptStoredSdkCancel };")();
-  return [["Worker", { observeReaderOperation, joinReaderOperations }], ["SDK fixture", sdk]];
+  return stripTypeScriptTypes(fixtureText.slice(start, end));
 }
+const sdk = new Function(fixtureCode("type ReaderOperation = ", "\nfunction observe(kind:") +
+  "; return { observeReaderOperation, joinReaderOperations, readerWitness, acceptStoredSdkCancel };")();
+const readerObservers = [["Worker", { observeReaderOperation, joinReaderOperations }], ["SDK fixture", sdk]];
 
 test("retirement observers retain rejecting cancellation and body failures until every original operation joins", async t => {
-  for (const [name, observer] of await readerObservers()) await t.test(name, async () => {
+  for (const [name, observer] of readerObservers) await t.test(name, async () => {
     const operations = [], bodyFailure = new Error("body read failed"), cancellationFailure = new Error("cancel failed");
     let body, rejectCancel;
     const broken = new ReadableStream({ start(controller) { body = controller; } }).getReader();
@@ -187,7 +191,7 @@ test("retirement observers retain rejecting cancellation and body failures until
   });
 });
 test("retirement observers accept only exact owned read aborts and never cancellation rejection", async t => {
-  for (const [name, observer] of await readerObservers()) await t.test(name, async () => {
+  for (const [name, observer] of readerObservers) await t.test(name, async () => {
     const controller = new AbortController(), reason = new Error("owned abort"), foreign = new Error("owned abort");
     const operations = []; controller.abort(reason);
     for (const [kind, value] of [["read", reason], ["read", foreign], ["cancel", reason], ["cancel", undefined]]) {
@@ -202,33 +206,30 @@ test("retirement observers accept only exact owned read aborts and never cancell
   });
 });
 
-async function sdkRetirementHarness(rows, options = {}) {
-  const text = await readFile(new URL("./fixtures/openclaw-byteplus-payg-contract.test.ts", import.meta.url), "utf8");
-  const helpers = (await readerObservers())[1][1];
-  const begin = text.indexOf("afterEach(async () => {"), end = text.indexOf("\nasync function selected(", begin);
+const registerCleanup = new Function("afterEach", "acquisitions", "closeOperations", "dispatchers", "observationErrors", "bodyPassed", "catalogCalls", "chatCalls", "expectedChatCalls", "negativeCase", "joinReaderOperations", "acceptStoredSdkCancel", "vi", "clearLiveCatalogCacheForTests", "expect", "callerScenario", "callerSignal", "nativeFetch", "origin",
+  fixtureCode("afterEach(async () => {", "\nasync function selected("));
+function retireSdk({ catalog, row }, options = {}) {
   let cleanup;
   const expect = value => ({ toBe(v) { assert.equal(value, v); }, toEqual(v) { assert.deepEqual(value, v); },
     toHaveLength(n) { assert.equal(value.length, n); }, toBeGreaterThan(n) { assert.ok(value > n); } });
-  const code = stripTypeScriptTypes(text.slice(begin, end));
-  new Function("afterEach", "acquisitions", "closeOperations", "dispatchers", "observationErrors", "bodyPassed", "catalogCalls", "chatCalls", "expectedChatCalls", "negativeCase", "joinReaderOperations", "acceptStoredSdkCancel", "vi", "clearLiveCatalogCacheForTests", "expect", "callerScenario", "callerSignal", "nativeFetch", "origin", code)(
-    fn => { cleanup = fn; }, rows, options.closeOperations ?? [Promise.resolve()], options.dispatchers ?? new Set([{ closed: true }]), options.observationErrors ?? [], options.bodyPassed !== false,
-    1, rows.length - 1, rows.length - 1, Object.hasOwn(options, "scenario") ? options.scenario : "embedded_error", helpers.joinReaderOperations, helpers.acceptStoredSdkCancel,
-    { restoreAllMocks: options.restore ?? (() => {}) }, options.clear ?? (() => {}), expect, options.callerScenario ?? "cancel", options.callerSignal ?? AbortSignal.abort(), options.fetchControl ?? (async () => new Response(null, { status: 204 })), "https://fixture.example");
-  return cleanup;
+  registerCleanup(fn => { cleanup = fn; }, [catalog, row], options.closeOperations ?? [Promise.resolve()], new Set([{ closed: true }]),
+    options.observationErrors ?? [], options.bodyPassed !== false, 1, 1, 1, Object.hasOwn(options, "scenario") ? options.scenario : "embedded_error",
+    sdk.joinReaderOperations, sdk.acceptStoredSdkCancel, { restoreAllMocks: options.restore ?? (() => {}) }, options.clear ?? (() => {}), expect, "cancel", AbortSignal.abort(), options.fetchControl ?? (async () => new Response(null, { status: 204 })), "https://fixture.example");
+  return cleanup();
 }
 async function nativeStoredReader(options = {}) {
-  const helpers = (await readerObservers())[1][1], guard = new AbortController(), caller = new AbortController();
+  const guard = new AbortController(), caller = new AbortController();
   const reason = options.undefinedReason ? undefined : new Error("fixed stored error"), foreign = new Error("fixed stored error");
   let controller;
   const body = new ReadableStream({ start(value) { controller = value; }, cancel() { if (options.underlyingFailure) throw reason; } });
-  const reader = body.getReader(), witness = helpers.readerWitness(reader, guard.signal, caller.signal), operations = [];
+  const reader = body.getReader(), witness = sdk.readerWitness(reader, guard.signal, caller.signal), operations = [];
   if (!options.lateAbort) { guard.abort(options.foreign ? foreign : reason); if (!options.noCaller) caller.abort(reason); }
   const reading = witness.invoke("read", reader.read, reader, []);
-  helpers.observeReaderOperation(operations, "read", reading.pending, [guard.signal]);
+  sdk.observeReaderOperation(operations, "read", reading.pending, [guard.signal]);
   if (options.unlockBefore) { witness.unlocking(); reader.releaseLock(); witness.unlocked(); }
   if (!options.underlyingFailure) controller.error(reason);
   const canceled = witness.invoke("cancel", reader.cancel, reader, []);
-  helpers.observeReaderOperation(operations, "cancel", canceled.pending, [guard.signal]);
+  sdk.observeReaderOperation(operations, "cancel", canceled.pending, [guard.signal]);
   if (!options.missingWitness) operations.at(-1).storedError = canceled.storedError;
   if (!options.unlockBefore && !options.locked) { witness.unlocking(); reader.releaseLock(); witness.unlocked(); }
   await Promise.allSettled([reading.pending, canceled.pending]);
@@ -239,18 +240,18 @@ async function nativeStoredReader(options = {}) {
     readers: [{ pending: operations, unlocked: !options.locked, witness }] };
   // A real catalog body and release join remain separate from the Chat request.
   const catalogBody = new ReadableStream({ start(c) { c.close(); } }), catalogReader = catalogBody.getReader();
-  const catalogWitness = helpers.readerWitness(catalogReader), catalogRead = catalogWitness.invoke("read", catalogReader.read, catalogReader, []), catalogOps = [];
-  helpers.observeReaderOperation(catalogOps, "read", catalogRead.pending, []); await catalogRead.pending;
+  const catalogWitness = sdk.readerWitness(catalogReader), catalogRead = catalogWitness.invoke("read", catalogReader.read, catalogReader, []), catalogOps = [];
+  sdk.observeReaderOperation(catalogOps, "read", catalogRead.pending, []); await catalogRead.pending;
   catalogWitness.unlocking(); catalogReader.releaseLock(); catalogWitness.unlocked();
   const catalog = { kind: "catalog", returned: Promise.resolve(), released: Promise.resolve(), releaseCalls: 1, releases: [Promise.resolve()], body: catalogBody,
     readers: [{ pending: catalogOps, unlocked: true, witness: catalogWitness }] };
-  return { row, catalog, reason, reader, witness, operations, helpers, finish() { if (body.locked) reader.releaseLock(); } };
+  return { row, catalog, reason, reader, witness, operations, finish() { if (body.locked) reader.releaseLock(); } };
 }
 
 test("SDK stored-error classification uses real original native identities after every retirement join", async t => {
   for (const scenario of ["embedded_error", "cancel"]) await t.test(scenario, async () => {
     const actual = await nativeStoredReader();
-    try { await (await sdkRetirementHarness([actual.catalog, actual.row], { scenario }))(); }
+    try { await retireSdk(actual, { scenario }); }
     finally { actual.finish(); }
   });
   for (const [name, options] of Object.entries({ foreign: { foreign: true }, undefined: { undefinedReason: true }, missing: { missingWitness: true },
@@ -258,7 +259,7 @@ test("SDK stored-error classification uses real original native identities after
     primary: { bodyPassed: false }, release: { releaseFailure: new Error("release") }, caller: { noCaller: true, scenario: "cancel" },
     wrongCase: { scenario: null }, observerUndefined: { observationErrors: [undefined] } })) await t.test(name, async () => {
     const actual = await nativeStoredReader(options);
-    try { await assert.rejects((await sdkRetirementHarness([actual.catalog, actual.row], options))(), AggregateError); }
+    try { await assert.rejects(retireSdk(actual, options), AggregateError); }
     finally { actual.finish(); }
   });
 });
@@ -267,25 +268,25 @@ test("SDK cancellation never qualifies synchronous failure, foreign ownership, o
   let finishRelease, finishOperation;
   const release = new Promise(resolve => { finishRelease = resolve; }), pending = new Promise(resolve => { finishOperation = resolve; });
   actual.row.released = release; actual.row.releases = [release];
-  actual.helpers.observeReaderOperation(actual.operations, "read", pending, []);
-  const cleanup = await sdkRetirementHarness([actual.catalog, actual.row]); let ended = false;
-  const joined = cleanup(); void joined.then(() => { ended = true; }, () => { ended = true; });
+  sdk.observeReaderOperation(actual.operations, "read", pending, []);
+  let ended = false;
+  const joined = retireSdk(actual); void joined.then(() => { ended = true; }, () => { ended = true; });
   try {
     await new Promise(resolve => setImmediate(resolve)); assert.equal(ended, false);
     finishRelease(); await new Promise(resolve => setImmediate(resolve)); assert.equal(ended, false);
     finishOperation(); await joined;
     assert.throws(() => actual.witness.invoke("cancel", () => { throw actual.reason; }, actual.reader, []), error => error === actual.reason);
     assert.equal(actual.witness.retired(), false);
-    assert.equal(actual.helpers.acceptStoredSdkCancel("catalog", "embedded_error", actual.operations[1], actual.reason, true), false);
-    assert.equal(actual.helpers.acceptStoredSdkCancel("chat", "embedded_error", { kind: "cancel", pending: actual.operations[1].pending }, actual.reason, true), false);
+    assert.equal(sdk.acceptStoredSdkCancel("catalog", "embedded_error", actual.operations[1], actual.reason, true), false);
+    assert.equal(sdk.acceptStoredSdkCancel("chat", "embedded_error", { kind: "cancel", pending: actual.operations[1].pending }, actual.reason, true), false);
   } finally { finishRelease(); finishOperation(); await Promise.allSettled([joined]); actual.finish(); }
 });
 test("SDK retirement retains unrelated reads and dispatcher failures including undefined", async () => {
   const actual = await nativeStoredReader();
   const unrelated = new Error("unrelated read"), rejected = Promise.reject(undefined); void rejected.catch(() => {});
-  actual.helpers.observeReaderOperation(actual.operations, "read", Promise.reject(unrelated), []);
+  sdk.observeReaderOperation(actual.operations, "read", Promise.reject(unrelated), []);
   try {
-    await assert.rejects((await sdkRetirementHarness([actual.catalog, actual.row], { closeOperations: [rejected], dispatchers: new Set([{ closed: true }]) }))(), error =>
+    await assert.rejects(retireSdk(actual, { closeOperations: [rejected] }), error =>
       error instanceof AggregateError && error.errors.includes(undefined) && error.errors.some(value => value instanceof AggregateError && value.errors.includes(unrelated)));
   } finally { actual.finish(); }
 });
@@ -490,18 +491,8 @@ function crowdedEvidence(outcome) {
     { v: 1, site: "helper", kind: "none", state: outcome, helperCalled: true, diagnosticCount: 56, sdkRecords: null },
   ];
 }
-test("first-ten annotation collector retains final helper facts and original physical snapshots before duplicate overflow", () => {
+test("annotation collector distinguishes absent SDK counts and undefined primary failures", () => {
   const prefix = "::error title=BytePlus retirement diagnostic::";
-  for (const outcome of ["fulfilled", "rejected"]) {
-    const lines = []; emitWorkerEvidence(crowdedEvidence(outcome), line => lines.push(line));
-    const collected = lines.slice(0, 10).map(line => JSON.parse(line.slice(prefix.length)));
-    assert.equal(lines.length, 10); assert.equal(collected[0].site, "helper"); assert.equal(collected[0].state, outcome);
-    assert.equal(collected[0].diagnosticCount, 56); assert.equal(collected[0].sdkRecords, null);
-    assert.deepEqual(collected.slice(1, 3).map(row => [row.op, row.kind, row.state, row.unlockReturns, row.bodyLocked, row.joinAccepted]),
-      [[32, "read", "rejected", 1, false, false], [33, "cancel", "fulfilled", 1, false, false]]);
-    assert.deepEqual(collected.at(-1), { v: 1, site: "suppressed", kind: "none", state: "fulfilled", duplicates: 41, omitted: 6, suppressed: 0 });
-    assert.ok(collected.every(row => workerEvidence.validate(row) && Buffer.byteLength(JSON.stringify(row)) <= 2048));
-  }
   const rows = []; emitWorkerEvidence([], line => rows.push(JSON.parse(line.slice(prefix.length))),
     [{ v: 1, site: "helper", kind: "none", state: "fulfilled", helperCalled: true, diagnosticCount: 0, sdkRecords: null }]);
   assert.equal(rows[0].sdkRecords, null, "no SDK count is inferred from an empty Worker collection");
@@ -542,10 +533,12 @@ test("fixed safe report", () => emitWorkerEvidence(${JSON.stringify(crowdedEvide
       const prefix = "::error title=BytePlus retirement diagnostic::", lines = stdout.split("\n").filter(line => line.includes(prefix));
       assert.equal(lines.length, 10); assert.ok(lines.every(line => line.startsWith(prefix)));
       const collected = lines.slice(0, 10).map(line => JSON.parse(line.slice(prefix.length)));
-      assert.equal(collected[0].state, outcome); assert.equal(collected[0].diagnosticCount, 56); assert.equal(collected[0].sdkRecords, null);
-      assert.equal(collected[1].op, 32); assert.equal(collected[2].op, 33); assert.equal(collected[2].state, "fulfilled");
-      assert.ok(collected.slice(1, 3).every(row => row.unlockReturns === 1 && row.bodyLocked === false && row.joinAccepted === false));
-      assert.equal(collected[9].site, "suppressed");
+      assert.equal(collected[0].site, "helper"); assert.equal(collected[0].state, outcome);
+      assert.equal(collected[0].diagnosticCount, 56); assert.equal(collected[0].sdkRecords, null);
+      assert.deepEqual(collected.slice(1, 3).map(row => [row.op, row.kind, row.state, row.unlockReturns, row.bodyLocked, row.joinAccepted]),
+        [[32, "read", "rejected", 1, false, false], [33, "cancel", "fulfilled", 1, false, false]]);
+      assert.deepEqual(collected.at(-1), { v: 1, site: "suppressed", kind: "none", state: "fulfilled", duplicates: 41, omitted: 6, suppressed: 0 });
+      assert.ok(collected.every(row => workerEvidence.validate(row) && Buffer.byteLength(JSON.stringify(row)) <= 2048));
     }
   } catch (error) { failures.push(error); }
   finally { try { await rm(temporary, { recursive: true, force: true }); } catch (error) { failures.push(error); } }
@@ -626,9 +619,17 @@ function byteplusBindingFacts(proof, records, inputs) {
   return { bound: !!bound, responseAdmitted: !!responseAdmitted };
 }
 
+function cancellationCharged(usage) {
+  const event = usage?.usage?.events?.[0];
+  return usage?.usage?.events?.length === 1 && usage.budget?.spentMicros === 7 && event?.credential_id === "byte_cancel" && event.policy_id === "byte_cancel" &&
+    event.provider === "byteplus" && event.model === "byteplus/dola-seed-2-1-turbo-260628" && event.status === "client_error" &&
+    event.actual_cost_micros === 7 && event.cost_basis === "policy_fixed" &&
+    [event.input_tokens, event.output_tokens, event.total_tokens, event.cached_input_tokens].every(value => value === null);
+}
+
 function cancelSummaryEvidence(physical, calls, usage) {
   const receipt = physical?.sdkReceipt, proof = receipt?.receipt, binding = physical?.cancellationBinding;
-  const posts = calls?.filter(row => row.id === "cancel"), event = usage?.usage?.events?.[0];
+  const posts = calls?.filter(row => row.id === "cancel");
   const base = { v: 1, kind: "none", state: "fulfilled", scenario: "cancel" };
   return [
     { ...base, site: "sdk_receipt", receiptValid: receipt ? receipt.valid === true : null, partialDelivery: proof ? proof.partialDelivery === true : null,
@@ -636,16 +637,13 @@ function cancelSummaryEvidence(physical, calls, usage) {
     { ...base, site: "binding", requestBound: binding ? binding.bound === true : null, admitted: binding ? binding.responseAdmitted === true : null },
     { ...base, site: "upstream", upstreamCanceled: posts ? posts.length === 1 && (posts[0].cancelled === true || posts[0].aborted === true) : null,
       nonExpired: posts ? posts.length === 1 && posts[0].fixtureExpired !== true : null, noReplay: posts ? posts.length === 1 : null },
-    { ...base, site: "accounting", accountingMatched: usage ? usage?.usage?.events?.length === 1 && usage.budget?.spentMicros === 7 && event?.status === "client_error" &&
-      event?.credential_id === "byte_cancel" && event?.policy_id === "byte_cancel" && event?.provider === "byteplus" && event?.model === "byteplus/dola-seed-2-1-turbo-260628" &&
-      event?.actual_cost_micros === 7 && event?.cost_basis === "policy_fixed" && [event?.input_tokens, event?.output_tokens, event?.total_tokens, event?.cached_input_tokens].every(value => value === null) : null },
+    { ...base, site: "accounting", accountingMatched: usage ? cancellationCharged(usage) : null },
   ];
 }
 
 function finalCallerCancellation({ physical, helperFulfilled, receipt, incoming, calls, usage }) {
   const candidates = physical?.inputs?.flatMap(input => input.candidates ?? []) ?? [];
   const matches = incoming?.filter(row => row.id === "cancel") ?? [], posts = calls?.filter(row => row.id === "cancel") ?? [];
-  const event = usage?.usage?.events?.[0];
   return helperFulfilled === true && receipt?.attempts === 1 && receipt.valid === true && receipt.receipt?.scenario === "cancel" &&
     receipt.receipt.partialDelivery === true && receipt.receipt.callerAborted === true && receipt.receipt.originalsJoined === true && receipt.receipt.restored === true &&
     physical?.tasksFulfilled === true && Array.isArray(physical.inputs) && physical.inputs.every(input => input.joined === true && input.locked === false) &&
@@ -656,10 +654,7 @@ function finalCallerCancellation({ physical, helperFulfilled, receipt, incoming,
     posts.length === 1 && posts[0].url === "https://ark.ap-southeast.bytepluses.com/api/v3/chat/completions" &&
     posts[0].authorization === "Bearer fixture-upstream-cancel" && posts[0].body?.model === "dola-seed-2-1-turbo-260628" && posts[0].body?.stream === true &&
     (posts[0].cancelled === true || posts[0].aborted === true) && posts[0].fixtureExpired !== true &&
-    usage?.usage?.events?.length === 1 && usage.budget?.spentMicros === 7 && event?.credential_id === "byte_cancel" && event.policy_id === "byte_cancel" &&
-    event.provider === "byteplus" && event.model === "byteplus/dola-seed-2-1-turbo-260628" && event.status === "client_error" &&
-    event.actual_cost_micros === 7 && event.cost_basis === "policy_fixed" &&
-    [event.input_tokens, event.output_tokens, event.total_tokens, event.cached_input_tokens].every(value => value === null);
+    cancellationCharged(usage);
 }
 
 const cancelReceipt = { v: 1, scenario: "cancel", partialDelivery: true, callerAborted: true, originalsJoined: true, restored: true };
@@ -676,8 +671,8 @@ test("SDK cancellation receipt follows original joins and restoration and refuse
         return response;
       }, ...(fault === "body" ? { bodyPassed: false } : {}), ...(fault === "observer" ? { observationErrors: [undefined] } : {}) };
     try {
-      const cleanup = await sdkRetirementHarness([state.catalog, state.row], options);
-      if (fault) await assert.rejects(cleanup()); else await cleanup();
+      const joined = retireSdk(state, options);
+      if (fault) await assert.rejects(joined); else await joined;
       assert.equal(store.snapshot().valid, fault === null);
       if (["body", "restore", "observer"].includes(fault)) assert.equal(order.includes("receipt"), false);
     } finally { state.finish(); }
@@ -730,9 +725,6 @@ test("final cancellation gate accepts observed false ingress but rejects every m
     p => { p.usage.usage.events[0].policy_id = "foreign"; }, p => { p.usage.usage.events[0].actual_cost_micros = 0; },
   ];
   for (const mutate of mutations) { const proof = completeCancelProof(); mutate(proof); assert.equal(finalCallerCancellation(proof), false); }
-  // Client-error without a successful partial stream cannot qualify a rejection.
-  const rejected = completeCancelProof(); rejected.physical.cancellationBinding.responseAdmitted = false;
-  assert.equal(finalCallerCancellation(rejected), false);
 });
 
 test("Worker original native operations deny foreign early failures, late abort, rejected cancel, locked or pending work", async t => {
@@ -766,12 +758,8 @@ test("real Worker cancellation binds admitted partial streaming, physical joins 
   try {
     const { startWorkerdFixture } = await import("./helpers/workerd.mjs");
     mf = await startWorkerdFixture(temporary, routerFixture(), upstreamFixture(), { directRouter: true });
-    const kv = await mf.getKVNamespace("POLICY_KV", "router"), id = "cancel";
-    await kv.put("policies/byte_cancel", JSON.stringify({ enabled: true, generation: "fixture", tenantId: "fixture", providers: ["byteplus"], models: [`byteplus/${models[0]}`],
-      grantRouting: { eligibleGrants: { byteplus: ["byteplus"] }, environmentFallback: false }, monthlyBudgetMicros: 100, requestCostMicros: 7, budgetMode: "reserve", retainRequestContent: false }));
-    await kv.put("credentials/byte_cancel", JSON.stringify({ enabled: true, secretSha256: createHash("sha256").update("fixture-secret").digest("hex"), policyId: "byte_cancel", policyGeneration: "fixture" }));
-    await kv.put("connections/byteplus", JSON.stringify({ providerId: "byteplus", enabled: true }));
-    const origin = (await mf.unsafeGetDirectURL("router")).origin;
+    const id = "cancel";
+    const origin = await configureByteplus(mf, [id]);
     assert.equal((await fetch(origin + "/fixture/grants", { method: "POST" })).status, 204);
     const controller = new AbortController();
     const response = await fetch(origin + "/v1/chat/completions", { method: "POST", headers: { authorization: `Bearer ${key(id)}`, "content-type": "application/json" },
@@ -796,12 +784,8 @@ test("real Worker cancellation binds admitted partial streaming, physical joins 
     const proof = { physical, receipt: physical.sdkReceipt, helperFulfilled: true, incoming: observation.incoming, calls, usage };
     assert.equal(finalCallerCancellation(proof), true);
     assert.equal(finalCallerCancellation({ ...proof, helperFulfilled: false }), false, "a valid receipt cannot override helper rejection");
-    assert.equal(physical.cancellationBinding.responseAdmitted, true);
-    assert.equal(physical.inputs.length, 1); assert.ok(physical.inputs.every(input => input.joined && !input.locked));
-    const records = await retrieveWorkerEvidence(origin), annotations = [];
-    const verdictFailures = finalCallerCancellation(proof) ? [] : [new Error("disposition failed")];
-    if (verdictFailures.length) emitWorkerEvidence(records, line => annotations.push(line));
-    assert.equal(annotations.length, 0, "successful disposition produces no error annotations");
+    assert.equal(physical.inputs.length, 1);
+    validateWorkerEvidenceCollection(await retrieveWorkerEvidence(origin));
     assert.ok(cancelSummaryEvidence(physical, calls, usage).every(record => workerEvidence.validate(record)));
   } catch (error) { failures.push(error); }
   finally {

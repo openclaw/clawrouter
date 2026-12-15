@@ -423,13 +423,19 @@ function it(title: string, body: () => unknown) {
   productIt(title, () => withSdkObservation(body));
 }
 
-async function run(id: string, modelId = models[0], simple = true, reasoning: "off" | "low" | "high" = "high", invalid = false, signal?: AbortSignal) {
-  activeCase = id;
-  const owner = bind(id, "chat", "/v1/native/zai/chat/completions", invalid ? "clawrouter-live-zai_m0_simple-invalid" : `clawrouter-live-zai_${id}-fixture-secret`, signal?.aborted === true, signal, id === "aborted" ? "preabort" : id === "embedded_error" ? "embedded" : "success");
+async function nativeModel(modelId: string, route: string) {
   const provider = await registerSingleProviderPlugin(plugin); expect(provider.id).toBe("zai");
   const catalog = await runSingleProviderCatalog({ catalog: provider.staticCatalog });
   const row = catalog.models.find(row => row.id === modelId); expect(row).toBeDefined();
-  const model = { ...row, api: catalog.api, provider: provider.id, baseUrl: origin + "/v1/native/zai" } as Model<"openai-completions">;
+  const model = { ...row, api: catalog.api, provider: provider.id, baseUrl: origin + "/v1/native/" + route } as Model<"openai-completions">;
+  return { provider, model };
+}
+
+async function run(id: string, modelId = models[0], simple = true, reasoning: "off" | "low" | "high" = "high", invalid = false, signal?: AbortSignal) {
+  activeCase = id;
+  const apiKey = invalid ? "clawrouter-live-zai_m0_simple-invalid" : `clawrouter-live-zai_${id}-fixture-secret`;
+  const owner = bind(id, "chat", "/v1/native/zai/chat/completions", apiKey, signal?.aborted === true, signal, id === "aborted" ? "preabort" : id === "embedded_error" ? "embedded" : "success");
+  const { provider, model } = await nativeModel(modelId, "zai");
   const history: AgentMessage[] = [
     { role: "user", content: "Synthetic tool request", timestamp: 1 },
     { role: "assistant", content: [{ type: "thinking", thinking: "synthetic-prior-thinking", thinkingSignature: "reasoning_content" }, { type: "toolCall", id: "callfixture", name: "lookup", arguments: {} }], api: model.api, provider: model.provider, model: modelId,
@@ -453,7 +459,7 @@ async function run(id: string, modelId = models[0], simple = true, reasoning: "o
   const wrap = simple ? provider.wrapSimpleCompletionStreamFn : provider.wrapStreamFn;
   const wrapped = wrap?.({ provider: model.provider, modelId, model, streamFn: simple ? streamSimple : stream, thinkingLevel, extraParams });
   expect(wrapped).toBeDefined();
-  return lifetime.observeStream(sdkInvocation.run(owner, () => wrapped!(model, context, { apiKey: invalid ? "clawrouter-live-zai_m0_simple-invalid" : `clawrouter-live-zai_${id}-fixture-secret`, maxTokens: 128,
+  return lifetime.observeStream(sdkInvocation.run(owner, () => wrapped!(model, context, { apiKey, maxTokens: 128,
     ...(thinkingLevel === undefined ? {} : { reasoning: thinkingLevel }), signal })), owner).result();
 }
 
@@ -474,21 +480,7 @@ async function verifyNativeControl(id: string) {
 }
 
 describe("genuine registered Z.AI native lifetime controls", { concurrent: false }, () => {
-  for (const row of nativeControlCases()) productIt(row.id, () => withSdkObservation(async () => {
-    activeCase = row.id;
-    if (row.outcome === "preabort") {
-      const caller = new AbortController(); caller.abort(new DOMException("Synthetic control cancellation", "AbortError"));
-      const result = await (await regional(row, caller.signal)).result();
-      expect(result.stopReason).toBe("error"); expect(result.errorMessage).toBe(caller.signal.reason.message); expect(result.content).toEqual([]);
-    } else if (row.outcome === "cancel") {
-      const caller = new AbortController(), original = await regional(row, caller.signal); let partial = false;
-      for await (const event of original) if (event.type === "text_delta" && event.delta.length) { partial = true; caller.abort(new DOMException("Synthetic control cancellation", "AbortError")); break; }
-      expect(partial).toBe(true); expect((await original.result()).stopReason).toBe("aborted");
-    } else {
-      const result = await (await regional(row)).result(); expect(result.stopReason).toBe(row.outcome === "success" ? "stop" : "error");
-      if (row.outcome === "success") expect(result.content).toContainEqual({ type: "text", text: "synthetic-answer" });
-    }
-  }, row.id));
+  for (const row of nativeControlCases()) productIt(row.id, () => withSdkObservation(() => checkRegional(row, true), row.id));
 });
 
 describe("actual registered Z.AI global standard client through Worker", () => {
@@ -533,12 +525,7 @@ async function regional(row: ReturnType<typeof regionalCases>[number], signal?: 
   const apiKey = `clawrouter-live-zai_${row.id}-fixture-secret`;
   let provider: any, model: Model<"openai-completions">;
   if (row.route === "native") {
-    provider = await registerSingleProviderPlugin(plugin);
-    expect(provider.id).toBe("zai");
-    const catalog = await runSingleProviderCatalog({ catalog: provider.staticCatalog });
-    const selected = catalog.models.find(item => item.id === row.model);
-    expect(selected).toBeDefined();
-    model = { ...selected, api: catalog.api, provider: provider.id, baseUrl: origin + "/v1/native/" + row.provider } as Model<"openai-completions">;
+    ({ provider, model } = await nativeModel(row.model, row.provider));
   } else {
     const registered = await registerProviderPlugin({ plugin: routerPlugin, id: "clawrouter", name: "ClawRouter" });
     provider = requireRegisteredProvider(registered.providers, "clawrouter");
@@ -567,28 +554,36 @@ async function regional(row: ReturnType<typeof regionalCases>[number], signal?: 
 }
 
 describe("registered regional Z.AI and discovered ClawRouter clients", () => {
-  for (const row of regionalCases()) it(`${row.id} preserves the selected regional credential and identity`, async () => {
-    const result = await (await regional(row)).result();
-    expect(result.stopReason).toBe("stop"); expect(result.content).toContainEqual({ type: "text", text: "synthetic-answer" });
-    expect(result.usage).toMatchObject({ input: 44, cacheRead: 256, output: 20, totalTokens: 320 });
-  });
-  for (const row of regionalNegativeCases()) it(`${row.id} preserves admission, outcome and original cancellation`, async () => {
-    if (row.outcome === "preabort") {
-      const controller = new AbortController(); controller.abort(new DOMException("Synthetic regional cancellation", "AbortError"));
-      const result = await (await regional(row, controller.signal)).result(); expect(result.stopReason).toBe("error"); expect(result.content).toEqual([]); return;
-    }
-    if (row.outcome === "cancel") {
-      const controller = new AbortController(), original = await regional(row, controller.signal); let partial = false;
-      for await (const event of original) if (event.type === "text_delta") { partial = true; controller.abort(new DOMException("Synthetic regional cancellation", "AbortError")); break; }
-      expect(partial).toBe(true); const result = await original.result(); expect(result.stopReason).toBe("aborted"); return;
-    }
-    if (row.outcome === "rotation") {
-      expect((await (await regional(row)).result()).stopReason).toBe("stop");
-      const response = await fetch(origin + "/fixture/rotate", { method: "POST", body: row.id }); await response.arrayBuffer(); expect(response.status).toBe(204);
-      expect((await (await regional(row)).result()).stopReason).toBe("stop"); return;
-    }
-    const result = await (await regional(row)).result();
-    expect(result.stopReason).toBe(row.outcome === "no_usage" ? "stop" : "error");
-    if (row.outcome === "no_usage") { expect(result.content).toContainEqual({ type: "text", text: "synthetic-answer" }); expect(result.usage.totalTokens).toBe(0); }
-  });
+  for (const row of regionalCases()) it(`${row.id} preserves the selected regional credential and identity`, () => checkRegional(row));
+  for (const row of regionalNegativeCases()) it(`${row.id} preserves admission, outcome and original cancellation`, () => checkRegional(row));
 });
+
+async function checkRegional(row: ReturnType<typeof regionalCases>[number], control = false) {
+  const message = control ? "Synthetic control cancellation" : "Synthetic regional cancellation";
+  if (row.outcome === "rotation") {
+    expect((await (await regional(row)).result()).stopReason).toBe("stop");
+    const response = await fetch(origin + "/fixture/rotate", { method: "POST", body: row.id }); await response.arrayBuffer(); expect(response.status).toBe(204);
+    expect((await (await regional(row)).result()).stopReason).toBe("stop"); return;
+  }
+  if (row.outcome === "preabort") {
+    const caller = new AbortController(); caller.abort(new DOMException(message, "AbortError"));
+    const result = await (await regional(row, caller.signal)).result();
+    expect(result.stopReason).toBe("error"); expect(result.content).toEqual([]);
+    if (control) expect(result.errorMessage).toBe(caller.signal.reason.message);
+    return;
+  }
+  if (row.outcome === "cancel") {
+    const caller = new AbortController(), original = await regional(row, caller.signal);
+    for await (const event of original) if (event.type === "text_delta" && (!control || event.delta.length)) {
+      caller.abort(new DOMException(message, "AbortError")); break;
+    }
+    expect(caller.signal.aborted).toBe(true); expect((await original.result()).stopReason).toBe("aborted");
+    return;
+  }
+  const result = await (await regional(row)).result();
+  const success = row.outcome === "no_usage" || row.outcome === "success";
+  expect(result.stopReason).toBe(success ? "stop" : "error");
+  if (success) expect(result.content).toContainEqual({ type: "text", text: "synthetic-answer" });
+  if (!control && row.outcome === "success") expect(result.usage).toMatchObject({ input: 44, cacheRead: 256, output: 20, totalTokens: 320 });
+  if (row.outcome === "no_usage") expect(result.usage.totalTokens).toBe(0);
+}
