@@ -1409,7 +1409,7 @@ async function proxySelectedOwned(request: Request, env: Env, context: Execution
       // Unknown dispatched delivery remains collectible; it is not a terminal.
     } else accounting.fail(isModelDiscovery(selection.endpoint) && error instanceof HttpError ? error.status : 502, isModelDiscovery(selection.endpoint) && error instanceof HttpError && error.status === 403 ? "denied" : operation.status ?? "provider_error", reservation, content, dispatched && (!!cost.requestTariff || !!selection.nativeResponse || response?.ok !== false));
     if (isModelDiscovery(selection.endpoint) && error instanceof HttpError) return errorResponse(error.code, error.message, error.status, undefined, error.headers);
-    return errorResponse("provider_unavailable", `upstream request to provider ${selection.provider.id} failed`, 502, undefined);
+    return errorResponse("provider_unavailable", `upstream request to provider ${selection.provider.id} ${operation.status === "timeout" ? "timed out" : "failed"}`, 502, undefined);
   }
   // Generation keeps its existing fetch/normalization deadline. Search and
   // image edits keep theirs through downstream EOF or cancellation.

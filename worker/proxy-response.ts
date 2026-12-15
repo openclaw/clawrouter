@@ -401,7 +401,7 @@ function mappedUpstreamError(response: Response, upstream: NativeErrorDetails, s
   const headers = new Headers(response.headers);
   headers.delete("content-length");
   headers.set("content-type", "application/json; charset=utf-8");
-  const message = upstream.message ?? (response.ok ? "upstream request failed" : response.statusText || "upstream request failed");
+  const message = upstream.message ?? `upstream ${response.ok ? "sent an error event" : `returned HTTP ${response.status}${response.statusText ? ` ${response.statusText}` : ""}`} without error details`;
   const body = native ? nativeErrorEnvelope(native, status, {
     ...upstream, message, requestId: upstream.requestId === undefined ? headers.get("request-id") ?? native.requestId : upstream.requestId,
   }) : { error: { message, type: upstream.type ?? "upstream_error", code: upstream.code ?? status } };
@@ -411,7 +411,7 @@ function mappedUpstreamError(response: Response, upstream: NativeErrorDetails, s
 function nativeJsonError(body: string, native: NativeErrorContext): boolean {
   try {
     const value = JSON.parse(body), error = value?.error;
-    if (!error || typeof error.message !== "string" || typeof error.type !== "string") return false;
+    if (!error || typeof error.message !== "string" || !error.message.trim() || typeof error.type !== "string") return false;
     return native.format === "anthropic" ? value.type === "error" && (typeof value.request_id === "string" || value.request_id === null) : Object.hasOwn(error, "param") && Object.hasOwn(error, "code");
   } catch { return false; }
 }
@@ -421,11 +421,11 @@ function upstreamError(body: string): NativeErrorDetails {
   try {
     const eventData = firstSseData(body);
     value = JSON.parse(eventData || body);
-  } catch { return {}; }
+  } catch { return body.trim() ? { message: body.trim().slice(0, 1000) } : {}; }
   if (!value || typeof value !== "object" || Array.isArray(value)) return {};
   const error = "error" in value && value.error && typeof value.error === "object" && !Array.isArray(value.error) ? value.error as Record<string, unknown> : value as Record<string, unknown>;
   return {
-    message: typeof error.message === "string" ? error.message : undefined,
+    message: [error.message, (value as Record<string, unknown>).error].find((text): text is string => typeof text === "string" && text.trim() !== ""),
     type: typeof error.type === "string" ? error.type : undefined,
     code: typeof error.code === "string" || typeof error.code === "number" || error.code === null ? error.code : undefined,
     param: error.param,
