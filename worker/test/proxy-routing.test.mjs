@@ -67,7 +67,9 @@ for (const status of [401, 403, 429]) for (const cause of ["caller", "deadline"]
       releaseSelection();
       const response = await pending;
       assert.equal(response.status, 502);
-      assert.equal(JSON.parse(await f.consume(response)).error.code, "provider_unavailable"); consumed = true;
+      const { error } = JSON.parse(await f.consume(response)); consumed = true;
+      assert.equal(error.code, "provider_unavailable");
+      assert.equal(error.message, `upstream request to provider openai ${cause === "deadline" ? "timed out" : "failed"}`);
       assert.equal(canceled, true); assert.equal(f.sent.length, 1); assert.equal(f.events.length, 1);
       assert.equal(f.events[0].status, cause === "caller" ? "client_error" : "timeout");
       assert.equal(f.events[0].actual_cost_micros, 0);

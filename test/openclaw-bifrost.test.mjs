@@ -1279,7 +1279,7 @@ export function assertBifrostRetired(proof, {workerDeadline=false, application, 
     assert.equal(bifrostDeadlineQualified(proof.deadline),true,JSON.stringify(proof.deadline));
     assert.equal(proof.disposition,"provisional_worker_deadline_read");
     assert.equal(application?.status,502);
-    assert.deepEqual(application.body,{error:{code:"provider_unavailable",message:"upstream request to provider bifrost failed"}});
+    assert.deepEqual(application.body,{error:{code:"provider_unavailable",message:"upstream request to provider bifrost timed out"}});
     assert.deepEqual(Array.from(proof.operations.filter(r=>r.state!=="fulfilled"),r=>[r.ordinal,r.kind,r.state]),[
       [proof.deadline.readOrdinal,"read","rejected"],[proof.deadline.observerOrdinal,"read_observer","rejected"]]);
    }else if(["owned_worker_progress_read","owned_worker_partial_read"].includes(proof.disposition)){
@@ -2674,7 +2674,7 @@ catch{process.exitCode=1;}finally{await r.drain();r.finish();}`;
     assert.equal(bifrostDeadlineQualified(f),true);assert.equal(c.read.error,c.reason);assert.equal(c.observer.error,c.reason);
     assert.equal(c.read.state,"rejected");assert.equal(c.observer.state,"rejected");
     const proof={retired:true,deadline:f,disposition:"provisional_worker_deadline_read",operations:c.s.ops.map(o=>({kind:o.kind,state:o.state,ordinal:o.ordinal})),readers:[{unlocks:1,locked:false}],charged:0,source:c.s.source,calls:c.s.calls};
-    const application={status:502,body:{error:{code:"provider_unavailable",message:"upstream request to provider bifrost failed"}}};
+    const application={status:502,body:{error:{code:"provider_unavailable",message:"upstream request to provider bifrost timed out"}}};
     assertBifrostRetired(proof,{workerDeadline:true,application});assert.throws(()=>assertBifrostRetired(proof));
     const foreign=runInNewContext("JSON.parse(json)",{json:JSON.stringify(proof)});
     assert.notEqual(Object.getPrototypeOf(foreign.operations),Array.prototype);
