@@ -48,9 +48,12 @@ models:
         version: clawrouter.native-capabilities.v1
         endpoints:
           chat_completions:
-            sources: [https://github.com/openclaw/openclaw/blob/31ad71a8addc1d42fbc5478f7e114860f5cbf6c7/extensions/xiaomi/openclaw.plugin.json]
-            checkedAt: "2026-11-04"
+            sources: [https://mimo.mi.com/docs/en-US/quick-start/summary/model.md, https://github.com/openclaw/openclaw/blob/31ad71a8addc1d42fbc5478f7e114860f5cbf6c7/extensions/xiaomi/openclaw.plugin.json]
+            checkedAt: "2026-12-14"
             input: [text, image]
+            contextWindow: 1048576
+            contextTokens: 917504
+            maxOutputTokens: 131072
     - id: xiaomi/mimo-v2.6-flash
       displayName: "MiMo V2.6 Flash"
       upstream: mimo-v2.6-flash
@@ -59,9 +62,12 @@ models:
         version: clawrouter.native-capabilities.v1
         endpoints:
           chat_completions:
-            sources: [https://github.com/openclaw/openclaw/blob/31ad71a8addc1d42fbc5478f7e114860f5cbf6c7/extensions/xiaomi/openclaw.plugin.json]
-            checkedAt: "2026-11-04"
+            sources: [https://mimo.mi.com/docs/en-US/quick-start/summary/model.md, https://github.com/openclaw/openclaw/blob/31ad71a8addc1d42fbc5478f7e114860f5cbf6c7/extensions/xiaomi/openclaw.plugin.json]
+            checkedAt: "2026-12-14"
             input: [text, image]
+            contextWindow: 1048576
+            contextTokens: 917504
+            maxOutputTokens: 131072
     - id: xiaomi/mimo-v2.5-pro
       displayName: "MiMo V2.5 Pro"
       upstream: mimo-v2.5-pro

@@ -66,6 +66,10 @@ models:
       displayName: "GLM-5.3"
       upstream: glm-5.3
       capabilities: [llm.chat]
+      nativeCapabilities:
+        version: clawrouter.native-capabilities.v1
+        endpoints:
+          chat_completions: { sources: [https://opencode.ai/zen/go/v1/models], checkedAt: "2026-12-14", contextWindow: 1000000, contextTokens: 868928, maxOutputTokens: 131072 }
     - id: opencode-go/deepseek-v4-pro
       upstream: deepseek-v4-pro
       capabilities: [llm.chat]
@@ -74,9 +78,13 @@ models:
         endpoints:
           chat_completions:
             input: [text]
+            contextWindow: 1000000
+            contextTokens: 616000
+            maxOutputTokens: 384000
             inference: { chat: true }
-            checkedAt: '2026-11-04'
+            checkedAt: '2026-12-14'
             sources:
+              - https://opencode.ai/zen/go/v1/models
               - https://github.com/openclaw/openclaw/blob/31ad71a8addc1d42fbc5478f7e114860f5cbf6c7/extensions/opencode-go/openclaw.plugin.json
               - https://opencode.ai/v2/docs/console/go/
     - id: opencode-go/deepseek-v4.1-flash
@@ -87,9 +95,13 @@ models:
         endpoints:
           chat_completions:
             input: [text, image]
+            contextWindow: 1000000
+            contextTokens: 616000
+            maxOutputTokens: 384000
             inference: { chat: true }
-            checkedAt: '2026-11-04'
+            checkedAt: '2026-12-14'
             sources:
+              - https://opencode.ai/zen/go/v1/models
               - https://github.com/openclaw/openclaw/blob/31ad71a8addc1d42fbc5478f7e114860f5cbf6c7/extensions/opencode-go/openclaw.plugin.json
               - https://opencode.ai/v2/docs/console/go/
     # Frozen deprecated; current Go account availability is unqualified, not stopped.
@@ -111,9 +123,12 @@ models:
         endpoints:
           chat_completions:
             input: [text, image]
+            contextWindow: 1048576
+            maxOutputTokens: 1048576
             inference: { chat: true }
-            checkedAt: '2026-11-04'
+            checkedAt: '2026-12-14'
             sources:
+              - https://opencode.ai/zen/go/v1/models
               - https://github.com/openclaw/openclaw/blob/31ad71a8addc1d42fbc5478f7e114860f5cbf6c7/extensions/opencode-go/openclaw.plugin.json
               - https://opencode.ai/v2/docs/console/go/
     - id: opencode-go/kimi-k2.7-code
@@ -148,9 +163,13 @@ models:
         endpoints:
           responses:
             input: [text, image]
+            contextWindow: 1050000
+            contextTokens: 922000
+            maxOutputTokens: 128000
             inference: { chat: true }
-            checkedAt: '2026-11-04'
+            checkedAt: '2026-12-14'
             sources:
+              - https://opencode.ai/zen/go/v1/models
               - https://github.com/openclaw/openclaw/blob/31ad71a8addc1d42fbc5478f7e114860f5cbf6c7/extensions/opencode-go/openclaw.plugin.json
               - https://opencode.ai/v2/docs/console/go/
     - id: opencode-go/qwen3.8-max
@@ -161,9 +180,13 @@ models:
         endpoints:
           messages:
             input: [text, image]
+            contextWindow: 1000000
+            contextTokens: 868928
+            maxOutputTokens: 131072
             inference: { chat: true }
-            checkedAt: '2026-11-04'
+            checkedAt: '2026-12-14'
             sources:
+              - https://opencode.ai/zen/go/v1/models
               - https://github.com/openclaw/openclaw/blob/31ad71a8addc1d42fbc5478f7e114860f5cbf6c7/extensions/opencode-go/openclaw.plugin.json
               - https://opencode.ai/v2/docs/console/go/
     - id: opencode-go/hy3

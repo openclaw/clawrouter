@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 import consumerRows from "../scripts/openclaw-consumers.json" with { type: "json" };
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
@@ -2108,7 +2109,7 @@ test("Qwen fixture syntax bundles SDK and Worker observer routes without executi
   const sdk = await build({ stdin: { contents: fixtureText, sourcefile: "qwen-contract.ts", loader: "ts" }, bundle: true, external: ["*"], platform: "node", format: "esm", write: false, logLevel: "silent" });
   assert.equal(sdk.errors.length, 0); assert.ok(sdk.outputFiles[0].contents.length > 0);
   for (const contents of [routerScript(), upstreamScript()]) {
-    const result = await build({ stdin: { contents, resolveDir: new URL("..", import.meta.url).pathname, sourcefile: "qwen-worker.mjs", loader: "js" }, bundle: true, external: ["cloudflare:*", "node:*"], platform: "browser", format: "esm", write: false, logLevel: "silent" });
+    const result = await build({ stdin: { contents, resolveDir: fileURLToPath(new URL("..", import.meta.url)), sourcefile: "qwen-worker.mjs", loader: "js" }, bundle: true, external: ["cloudflare:*", "node:*"], platform: "browser", format: "esm", write: false, logLevel: "silent" });
     assert.equal(result.errors.length, 0); assert.ok(result.outputFiles[0].contents.length > 0);
   }
 });

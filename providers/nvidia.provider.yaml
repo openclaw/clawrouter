@@ -55,6 +55,10 @@ models:
       displayName: "NVIDIA Nemotron 3 Ultra 550B A55B"
       upstream: nvidia/nemotron-3-ultra-550b-a55b
       capabilities: [llm.chat]
+      nativeCapabilities:
+        version: clawrouter.native-capabilities.v1
+        endpoints:
+          chat_completions: { sources: [https://assets.ngc.nvidia.com/products/api-catalog/featured-models.json, https://docs.api.nvidia.com/nim/reference/nvidia-nemotron-3-ultra-550b-a55b-infer], checkedAt: "2026-12-14", contextWindow: 1048576, contextTokens: 1015808, maxOutputTokens: 32768 }
     - id: nvidia/nvidia/nemotron-3.5-lightning-30b-a3b
       displayName: "NVIDIA Nemotron 3.5 Lightning 30B A3B"
       upstream: nvidia/nemotron-3.5-lightning-30b-a3b
@@ -63,6 +67,10 @@ models:
       displayName: "NVIDIA Nemotron 3.5 Super VL 120B A12B"
       upstream: nvidia/nemotron-3.5-super-vl-120b-a12b
       capabilities: [llm.chat]
+      nativeCapabilities:
+        version: clawrouter.native-capabilities.v1
+        endpoints:
+          chat_completions: { sources: [https://assets.ngc.nvidia.com/products/api-catalog/featured-models.json, https://docs.api.nvidia.com/nim/reference/nvidia-nemotron-3_5-super-vl-120b-a12b-infer], checkedAt: "2026-12-14", contextWindow: 1048576, contextTokens: 917504, maxOutputTokens: 131072 }
     - id: nvidia/moonshotai/kimi-k2.6
       displayName: "Kimi K2.6"
       upstream: moonshotai/kimi-k2.6

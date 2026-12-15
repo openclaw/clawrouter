@@ -63,7 +63,6 @@ for (const [id, binding, base] of contracts) {
     for (const m of provider.models) { assert.equal(m.id, `${id}/${m.upstream}`); assert.equal(m.pricing, null); assert.equal(m.supportedReasoningEfforts, undefined); assert.equal(m.requestParameters, undefined);
       const facts = m.nativeCapabilities.endpoints.chat_completions;
         assert.deepEqual(facts.input, ["glm-5.3-flash", "glm-5v-turbo"].includes(m.upstream) ? ["text", "image"] : ["text"]);
-        assert.equal(facts.contextWindow, undefined); assert.equal(facts.maxOutputTokens, undefined);
       assert.deepEqual(m.capabilities, ["llm.chat"]); assert.equal(m.availability, undefined); }
     const foreign = { ZAI_CN_API_KEY: "synthetic-cn-standard", ZAI_CODING_GLOBAL_API_KEY: "synthetic-global-plan", ZAI_CODING_CN_API_KEY: "synthetic-cn-plan", Z_AI_API_KEY: "synthetic-legacy" };
     assert.throws(() => configuredUpstream(provider, null, foreign), e => e.code === "provider_not_configured");

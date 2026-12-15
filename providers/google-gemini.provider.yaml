@@ -112,6 +112,11 @@ models:
       displayName: "Gemini 3.5 Flash"
       upstream: gemini-3.5-flash
       capabilities: [llm.generate, llm.stream]
+      nativeCapabilities:
+        version: clawrouter.native-capabilities.v1
+        endpoints:
+          generate_content: &gemini-3-5-flashLimits { sources: [https://aistudio.google.com/docs/models/gemini-3.5-flash], checkedAt: "2026-12-14", contextWindow: 1048576, contextTokens: 1048576, maxOutputTokens: 65536 }
+          stream_generate_content: *gemini-3-5-flashLimits
       pricingRef: google-gemini-3-5-flash-tiers-2026-09-23
       pricing:
         effectiveAt: "2026-09-23"

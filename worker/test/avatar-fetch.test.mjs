@@ -3,13 +3,12 @@ import { captureTimeouts } from "../../test/helpers/timeout-capture.mjs";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { createServer } from "node:http";
-import { pathToFileURL } from "node:url";
 import { registerHooks } from "node:module";
 import test from "node:test";
 
 registerHooks({
   resolve(specifier, context, nextResolve) {
-    if (context.parentURL === pathToFileURL(new URL("../discovery.ts", import.meta.url).pathname).href) {
+    if (context.parentURL === new URL("../discovery.ts", import.meta.url).href) {
       if (specifier === "./access") {
         return { shortCircuit: true, url: new URL("./avatar-fetch.mocks.mjs", import.meta.url).href };
       }
