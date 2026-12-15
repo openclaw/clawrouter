@@ -121,7 +121,23 @@ test("actual Worker unknown-price admission denies inference before any paid POS
 function retireWithChecks(checks, control, id, capture, attempted) {
   return litellmRetireSnapshot(control, id, capture, attempted, start => checks.wait(0, start));
 }
-function checkAccounting(checks, row, usage) {
+async function verifyRetiredRow({ checks, row, state, proof, f, helperFulfilled, completedRoles }) {
+  checks.run(4, () => assert.equal(state.active, 0)); checks.run(5, () => assert.equal(state.expired, 0));
+  const denied = ["missing", "invalid_owner", "foreign"].includes(row.mode);
+  const post = row.action === "stream" || row.action === "streamSimple" || ["eof", "partial_abort", "provider_error"].includes(row.control) || row.id === "sdk_auth_inference";
+  const gets = row.id === "sdk_auth_inference" || denied ? 0 : row.expectedGets ?? 1;
+  checks.run(6, () => assert.equal(state.calls.length, gets + Number(post))); checks.run(7, () => assert.equal(proof.calls.length, state.calls.length));
+  checks.run(8, () => assert.equal(state.calls.filter(call => call.method === "POST").length, Number(post)));
+  for (const call of state.calls) {
+    checks.run(9, () => assert.equal(call.authorization, "Bearer fixture-upstream-" + row.id));
+    checks.run(10, () => assert.equal(call.url, "https://gateway.example/team/v1/" + (call.method === "GET" ? "models" : "chat/completions")));
+    if (call.method === "POST") { checks.run(11, () => assert.equal(call.body.model, selected)); checks.run(12, () => assert.equal(call.body.stream, true)); }
+    else checks.run(13, () => assert.equal(call.body, null));
+  }
+  if (row.control === "partial_abort") { checks.run(14, () => assert.equal(state.canceled, 1)); checks.run(15, () => { assert.equal(litellmPartialPublicOutcome(row,helperFulfilled,completedRoles),true); assert.equal(litellmProducerRetired({...row,basePath:"/team/v1",calls:proof.calls},proof.source),true); }); }
+  const usage = await checks.wait(16, () => f.control("usage", row.id));
+  const inference = checks.run(17, () => usage.events.filter(event => event.reserved_cost_micros === 7));
+  checks.run(17, () => assert.equal(inference.length, Number(post)));
   for (const event of usage.events) {
     checks.run(18, () => assert.equal(event.credential_id, row.id)); checks.run(19, () => assert.equal(event.policy_id, row.id)); checks.run(20, () => assert.equal(event.provider, "litellm"));
     if (event.reserved_cost_micros === 0) { checks.run(21, () => assert.equal(event.actual_cost_micros, 0)); continue; }
@@ -166,23 +182,7 @@ test("actual LiteLLM registered catalog, native stream/streamSimple and original
         checks.run(1, () => { observed[0] = proof.retired; assert.equal(proof.retired, true); }); checks.run(2, () => { observed[1] = proof.unlocked; assert.equal(proof.unlocked, true); });
         state = await checks.wait(3, () => f.state(row.id));
         checks.run(3, () => { [observed[2], observed[3], observed[4], observed[5], observed[6], observed[7]] = [state.active, state.expired, state.canceled, state.aborted, state.finished, state.calls.length]; });
-        checks.run(4, () => assert.equal(state.active, 0)); checks.run(5, () => assert.equal(state.expired, 0));
-        const denied = ["missing", "invalid_owner", "foreign"].includes(row.mode);
-        const post = row.action === "stream" || row.action === "streamSimple" || ["eof", "partial_abort", "provider_error"].includes(row.control) || row.id === "sdk_auth_inference";
-        const gets = row.id === "sdk_auth_inference" || denied ? 0 : row.expectedGets ?? 1;
-        checks.run(6, () => assert.equal(state.calls.length, gets + Number(post))); checks.run(7, () => assert.equal(proof.calls.length, state.calls.length));
-        checks.run(8, () => assert.equal(state.calls.filter(call => call.method === "POST").length, Number(post)));
-        for (const call of state.calls) {
-          checks.run(9, () => assert.equal(call.authorization, "Bearer fixture-upstream-" + row.id));
-          checks.run(10, () => assert.equal(call.url, "https://gateway.example/team/v1/" + (call.method === "GET" ? "models" : "chat/completions")));
-          if (call.method === "POST") { checks.run(11, () => assert.equal(call.body.model, selected)); checks.run(12, () => assert.equal(call.body.stream, true)); }
-          else checks.run(13, () => assert.equal(call.body, null));
-        }
-        if (row.control === "partial_abort") { checks.run(14, () => assert.equal(state.canceled, 1)); checks.run(15, () => { assert.equal(litellmPartialPublicOutcome(row,helperFulfilled,completedRoles),true); assert.equal(litellmProducerRetired({...row,basePath:"/team/v1",calls:proof.calls},proof.source),true); }); }
-        const usage = await checks.wait(16, () => f.control("usage", row.id));
-        const inference = checks.run(17, () => usage.events.filter(event => event.reserved_cost_micros === 7));
-        checks.run(17, () => assert.equal(inference.length, Number(post)));
-        checkAccounting(checks, row, usage);
+        await verifyRetiredRow({ checks, row, state, proof, f, helperFulfilled, completedRoles });
       } catch (error) {
         failures.push(error); envelope.record(() => diagnostic.record("outer", row.id, "retirement", error), "REPORT_WORKER");
         if (!observationAttempted) try { observationAttempted = true; const observation = await f.control("observation", row.id); captureLedger(observation.ledger, observation.checks ?? null); } catch (failure) { failures.push(failure); envelope.record(() => diagnostic.boundary("REPORT_WORKER", failure), "REPORT_WORKER"); }
@@ -2146,14 +2146,21 @@ test("joined Worker full formatter retains raw failures disposition roles and pr
 test("joined Worker data never replaces independent public body or accounting outcomes",async()=>{
   const row={id:"sdk_partial_abort",control:"partial_abort",mode:"partial_abort"},roles=[{api:"streamSimple",outcomes:[null,null,[1,2,1,null,0,false],null]}];
   assert.equal(litellmPartialPublicOutcome(row,true,roles),true);assert.equal(litellmPartialPublicOutcome(row,false,roles),false);
-  roles[0].outcomes[2][2]=2;assert.equal(litellmPartialPublicOutcome(row,true,roles),false);assert.equal(litellmPartialPublicOutcome(row,true,[...roles,...roles]),false);
+  const failedRoles = structuredClone(roles); failedRoles[0].outcomes[2][2] = 2;
+  assert.equal(litellmPartialPublicOutcome(row,true,failedRoles),false);assert.equal(litellmPartialPublicOutcome(row,true,[...roles,...roles]),false);
   const sdk=readFileSync("test/fixtures/openclaw-litellm-contract.test.ts","utf8");
   for(const id of ["sdk_partial_abort","sdk_stream_partial_abort"]){assert.ok(sdk.includes('if (id === "'+id+'" && event.type === "text_delta") { partial = true; controller.abort(); break; }'));assert.ok(sdk.includes('if (id === "'+id+'") expect(partial).toBe(true)'));}
   assert.equal((sdk.match(/expect\(result.stopReason\)\.toBe\(id === "sdk_(?:stream_)?preabort" \? "error" : "aborted"\)/g)||[]).length,2);
   const c=joinedWorkerCase();await worker.litellmWorkerDrain(c.r,c.scope,async()=>c.source);assert.deepEqual(c.r.workerDataDisposition,[2,2,0]);
   const checks = litellmPredicateFacts();
   const usage={events:[{credential_id:c.r.id,policy_id:c.r.id,provider:"litellm",reserved_cost_micros:7,actual_cost_micros:0}]};
-  assert.throws(() => checkAccounting(checks, c.r, usage)); assert.equal(checks.snapshot()[0], 22);
+  const f = { control(operation, id) {
+    assert.equal(operation, "usage"); assert.equal(id, row.id);
+    return usage;
+  } };
+  await assert.rejects(verifyRetiredRow({ checks, row, state: c.source, proof: { calls: c.r.calls, source: c.source },
+    f, helperFulfilled: true, completedRoles: roles }), assert.AssertionError);
+  assert.equal(checks.snapshot()[0], 22);
   const proof=caseDiagnostics();let failed=false;
   try{proof.emit([proof.child({code:1}).envelope],()=>{throw undefined;});}catch(error){failed=true;assert.ok(error instanceof AggregateError);assert.deepEqual(error.errors,[undefined,undefined]);}assert.equal(failed,true);assert.equal(c.read.state,"rejected");
 });
