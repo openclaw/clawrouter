@@ -137,6 +137,14 @@ are `unreported`; older deployed pool code cannot supply the new field until it
 is safely adopted. This adds no health request, retry, readiness allowance or
 recovery authority, and does not repair a stopped or blocked slot.
 
+The isolated baseline serializes the blocked-slot setup intent with pool alarms.
+Otherwise a self-recovering baseline can replace the unowned slot before the
+coordinator observes the required blocked generation. While that same generation
+is accepting traffic, the fixture reschedules maintenance once a second until
+admission closes, the fixture expires, or two minutes elapse, whichever comes
+first. The hold survives actor restart. It does not block request settlement,
+repeat a retirement, change the production controller or relax readiness checks.
+
 Blocked-state upgrade, deployment, continuity, payload, accounting, recovery and cleanup have separate
 outcomes. Cleanup is required before qualification authorizes production. An
 additional fresh-runner cleanup job covers cancellation/runner loss. It consumes
