@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Summarize paired Fusion cache studies with warmup spend, full correctness, artifact rejection and total cost alongside input savings.
+
 - Record cheap-worker reasoning and Goldmark cascade development evidence, with original-test qualification and explicit limits on cost and correctness claims.
 
 - Allow Fusion benchmark source context to use explicit line windows while preserving absolute edit anchors and complete-source hashes.
