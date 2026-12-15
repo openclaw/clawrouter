@@ -371,6 +371,28 @@ test("OpenAI native Responses failures repair missing messages only on the clien
   }
 });
 
+test("OpenAI native SSE error messages use the HTTP sanitizer and size bound", async () => {
+  const prefix = 'data: {"type":"response.created"}\n\n';
+  for (const native of [false, true]) for (const ending of ["", "\n\n"]) for (const message of ["Quota check failed: Bearer fixture-key", "Provider detail: " + "x".repeat(2048)]) {
+    const details = { message, code: "rate_limit_exceeded", type: "rate_limit_error" };
+    const value = native ? { type: "response.failed", status: 429, response: { error: details } } : { type: "error", status: 429, error: details };
+    const frame = (native ? "event: response.failed\n" : "event: error\n") + "data: " + JSON.stringify(value) + ending;
+    const inspected = [];
+    const inspection = { async push(bytes) { inspected.push(new TextDecoder().decode(bytes)); }, async end() {} };
+    const observed = observeUsage(chunkedSse([prefix, frame]), new HttpOperation(), inspection, "openai.responses", undefined, undefined, undefined, "router-fixture");
+    const delivered = await observed.response.text();
+    assert.ok(delivered.startsWith(prefix + "event: error\ndata: "));
+    const error = JSON.parse(delivered.slice(prefix.length + "event: error\ndata: ".length));
+    assert.deepEqual([error.status, error.request_id, error.error.code], [429, "router-fixture", "rate_limit_exceeded"]);
+    assert.ok(error.error.message.length <= 1024);
+    assert.ok(error.error.message.startsWith(message.startsWith("Quota") ? "Quota check failed:" : "Provider detail:"));
+    assert.doesNotMatch(delivered, /fixture-key/);
+    if (message.startsWith("Quota")) assert.match(error.error.message, /\[redacted\]/);
+    await observed.retired;
+    assert.equal(inspected.join(""), prefix + frame);
+  }
+});
+
 test("OpenAI repairs malformed frames after a native error and resumed work", async () => {
   const first = 'event: error\ndata: {"error":{"message":"initial rejection","code":"upstream_error"}}\n\n';
   const created = 'data: {"type":"response.created"}\n\n';

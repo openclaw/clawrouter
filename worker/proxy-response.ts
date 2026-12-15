@@ -377,7 +377,7 @@ function isSseError(eventType: string, value?: Record<string, unknown>): boolean
 
 function readableSseError(value: Record<string, unknown>): boolean {
   const message = upstreamErrorObject(value).message;
-  return typeof message === "string" && !!message.trim();
+  return typeof message === "string" && !!message.trim() && cleanUpstreamMessage(message) === message;
 }
 
 function sseTerminal(bytes: Uint8Array): "readable" | "unreadable-error" | undefined {
