@@ -1,6 +1,13 @@
+import { text } from 'node:stream/consumers';
 import { expect, test, type Page } from '@playwright/test';
 import { cursorUsageFixture } from '../test/helpers/personal-usage-cursor.mjs';
 import { fixtureResponses } from './fixtures/personal-usage';
+
+async function downloadSnapshot(page: Page) {
+ const pending = page.waitForEvent('download');
+ await page.getByRole('button', { name: 'Export refreshed snapshot JSON', exact: true }).click();
+ return text(await (await pending).createReadStream());
+}
 
 async function cursorUsage(page: Page, options?: { rows: number }) {
  const server=await cursorUsageFixture(options);let now=server.now,failReport=false,failEvents=false;
@@ -112,12 +119,7 @@ test('partial recorded accounting is visible before expanding the member summary
   await headline.focus();
   await page.keyboard.press('Enter');
   await expect(accounting.getByText('2/3 rows with a valid recorded accounting field.')).toBeVisible();
-  const nextDownload = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Export refreshed snapshot JSON' }).click();
-  const stream = await (await nextDownload).createReadStream();
-  const chunks: Buffer[] = [];
-  for await (const chunk of stream!) chunks.push(chunk);
-  const file = JSON.parse(Buffer.concat(chunks).toString());
+  const file = JSON.parse(await downloadSnapshot(page));
   expect(file.metadata.totals).toMatchObject({ recordedChargeMicros: 0, chargeReportedCalls: 2, metrics: { calls: 3 } });
   expect(file.events).toEqual(expect.arrayContaining([
    expect.objectContaining({ id: 'free', costClass: 'no_charge', reportingCostMicros: 0, recordedChargeMicros: 0 }),
@@ -200,12 +202,7 @@ test('members compare keys, inspect one and return to all keys in the same perio
   await expect(rows(page).getByText('Key: build-key', { exact: true })).toBeVisible();
   const events = reads(f, 'events').at(-1)!.searchParams;
   expect([events.get('key'), events.get('from'), events.get('to'), events.get('cut')]).toEqual(['build-key', from, to, cut]);
-  const download = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Export refreshed snapshot JSON' }).click();
-  const stream = await (await download).createReadStream();
-  let json = '';
-  for await (const chunk of stream!) json += chunk.toString();
-  const file = JSON.parse(json);
+  const file = JSON.parse(await downloadSnapshot(page));
   expect(file.metadata.filters.key).toEqual({ kind: 'credential', id: 'build-key' });
   expect(file.metadata.range).toMatchObject({ from: Date.parse(from), to: Date.parse(to) });
   expect(file.events).toHaveLength(1);
@@ -411,12 +408,7 @@ test('invalid custom dates leave the last applied period, events and export inta
   await expect(form.getByRole('combobox', { name: 'Group by' })).toHaveValue('model');
   expect(f.queries.filter(url => url.pathname.startsWith('/v1/session/usage/'))).toHaveLength(priorReads);
 
-  const download = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Export refreshed snapshot JSON' }).click();
-  const stream = await (await download).createReadStream();
-  const chunks: Buffer[] = [];
-  for await (const chunk of stream!) chunks.push(chunk);
-  const file = JSON.parse(Buffer.concat(chunks).toString());
+  const file = JSON.parse(await downloadSnapshot(page));
   expect(file.metadata.range).toMatchObject({ from: start, to: start + day, timezone: 'UTC' });
   expect(file.metadata.filters.model).toBe('period-test');
   expect(file.events.map((event: { id: string }) => event.id)).toEqual(['last', 'first']);
@@ -509,7 +501,8 @@ for(const timezone of ['UTC','America/Los_Angeles']){
 test('fresh JSON export reconciles a new capture, all pages, final validation and cleanup',async({page})=>{
  const f=await cursorUsage(page);try{
   await page.goto('/dashboard/my-usage');await pageTwo(page);const browse=reads(f,'events').at(-1)!.searchParams.get('cut');await f.ingest('late');
-  const download=page.waitForEvent('download');await page.getByRole('button',{name:'Export refreshed snapshot JSON',exact:true}).click();const file=await download,stream=await file.createReadStream();let content='';for await(const chunk of stream!)content+=chunk.toString();const parsed=JSON.parse(content);
+  const content = await downloadSnapshot(page);
+  const parsed = JSON.parse(content);
   expect(parsed.events).toHaveLength(143);expect(parsed.metadata.totals.metrics.calls).toBe(143);expect(parsed.metadata.coverage.historicalLocations).toBe('not_exhaustively_assessed');expect(content).not.toContain(browse);
   const fresh=reads(f,'report').find(u=>u.searchParams.get('intent')==='export')!;expect(fresh.searchParams.has('cut')).toBe(false);expect(fresh.searchParams.has('days')).toBe(false);expect(reads(f,'validate')).toHaveLength(1);expect(f.invalid).toEqual([]);
  }finally{f.close();}

@@ -1,25 +1,27 @@
 import { completeDisplayOutcome, completeDisplayReport } from './fixtures/complete-usage';
 import { parseUsageRangeInput } from '../src/usage-range';
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page, type Route } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { fixtureEvents, fixtureMetrics, fixtureNow, fixtureReport, fixtureResponses } from './fixtures/personal-usage';
 
 test.beforeEach(async ({ page }) => {
   await page.clock.setFixedTime(new Date(fixtureNow));
   await page.addInitScript(() => localStorage.setItem('clawrouter-theme', 'light'));
 });
-async function mockUsage(page: Page, override?: (route: Route, url: URL) => Promise<boolean>) {
+type Reply = (json: unknown, status?: number) => Promise<void>;
+async function mockUsage(page: Page, override?: (url: URL, reply: Reply) => Promise<void> | undefined) {
   const queries: URL[] = [];
-  await page.route('**/v1/**', async raw => {
-    const route = new Proxy(raw, { get(target, key) {
-      if (key === 'fulfill') return (options: Parameters<Route['fulfill']>[0]) => target.fulfill({ ...options, ...(options?.json ? { json: completeDisplayOutcome(options.json, new URL(target.request().url())) } : {}) });
-      const value = Reflect.get(target, key); return typeof value === 'function' ? value.bind(target) : value;
-    }});
-    const url = new URL(route.request().url()); if(raw.request().method()==='GET')queries.push(url);
-    if(route.request().method()==='DELETE'){await raw.fulfill({json:{kind:'complete',value:{released:true}}});return;}
-    if (await override?.(route, url)) return;
-    const body = url.pathname === '/v1/session/usage/report' ? fixtureReport(url.searchParams) : url.pathname === '/v1/session/usage/events' ? fixtureEvents(url.searchParams) : fixtureResponses[url.pathname];
-    await route.fulfill({ status: body ? 200 : 404, json: body ?? {} });
+  await page.route('**/v1/**', route => {
+    const url = new URL(route.request().url());
+    if (route.request().method() === 'GET') queries.push(url);
+    if (route.request().method() === 'DELETE') return route.fulfill({ json: { kind: 'complete', value: { released: true } } });
+    const reply: Reply = (json, status = 200) => route.fulfill({ status, json: completeDisplayOutcome(json, url) });
+    const response = override?.(url, reply);
+    if (response) return response;
+    if (url.pathname === '/v1/session/usage/report') return reply(fixtureReport(url.searchParams));
+    if (url.pathname === '/v1/session/usage/events') return reply(fixtureEvents(url.searchParams));
+    const body = fixtureResponses[url.pathname];
+    return reply(body ?? {}, body ? 200 : 404);
   });
   return queries;
 }
@@ -31,10 +33,8 @@ test('refresh keeps call details with the matching activity, not its old row or 
   const inspected = { ...first, id: 'shared-id', inputTokens: null, outputTokens: 0 };
   const sibling = { ...other, id: inspected.id, occurredAt: inspected.occurredAt };
   let calls = [inspected, sibling];
-  await mockUsage(page, async (route, url) => {
-    if (!url.pathname.endsWith('/events')) return false;
-    await route.fulfill({ json: { ...fixtureEvents(), events: calls, nextCursor: null } });
-    return true;
+  await mockUsage(page, (url, reply) => {
+    if (url.pathname.endsWith('/events')) return reply({ ...fixtureEvents(), events: calls, nextCursor: null });
   });
   await page.goto('/dashboard/my-usage');
   await page.getByRole('tab', { name: 'Activity' }).press('Enter');
@@ -174,14 +174,13 @@ test('filters, grouping and 30d range use exact bounded query parameters', async
 });
 
 test('loading, report error, retry and empty coverage never imply zero price', async ({ page }) => {
-  let release!: () => void, attempt = 0;
-  const gate = new Promise<void>(resolve => release = resolve);
-  const queries = await mockUsage(page, async (route, url) => {
-    if (!url.pathname.endsWith('/report')) return false;
-    attempt++;
-    if (attempt === 1) { await gate; await route.fulfill({ status: 503, json: { error: { message: 'Report temporarily unavailable' } } }); }
-    else { const value = fixtureReport(url.searchParams); value.metrics = Object.fromEntries(Object.keys(fixtureMetrics).map(key => [key, 0])) as unknown as typeof fixtureMetrics; value.groups = []; value.costs = []; value.buckets = []; value.historyComplete = false; await route.fulfill({ json: value }); }
-    return true;
+  let attempt = 0;
+  const { promise: gate, resolve: release } = Promise.withResolvers<void>();
+  const queries = await mockUsage(page, (url, reply) => {
+    if (!url.pathname.endsWith('/report')) return;
+    if (++attempt === 1) return gate.then(() => reply({ error: { message: 'Report temporarily unavailable' } }, 503));
+    const metrics = Object.fromEntries(Object.keys(fixtureMetrics).map(key => [key, 0]));
+    return reply({ ...fixtureReport(url.searchParams), metrics, groups: [], costs: [], buckets: [], historyComplete: false });
   });
   await page.goto('/dashboard/my-usage');
   await expect(page.getByText('Loading your usage report…', { exact: true })).toBeVisible();
@@ -196,11 +195,11 @@ test('loading, report error, retry and empty coverage never imply zero price', a
 });
 
 test('slow event reads never block reports, exports or navigation and cannot restore a former query', async ({ page }, testInfo) => {
-  let release!: () => void;
-  const gate = new Promise<void>(resolve => release = resolve);
-  const queries = await mockUsage(page, async (route, url) => {
-    if (url.pathname.endsWith('/events') && !url.searchParams.has('model')) { await gate; await route.fulfill({ json: fixtureEvents() }).catch(() => undefined); return true; }
-    return false;
+  const { promise: gate, resolve: release } = Promise.withResolvers<void>();
+  const queries = await mockUsage(page, (url, reply) => {
+    if (url.pathname.endsWith('/events') && !url.searchParams.has('model')) {
+      return gate.then(() => reply(fixtureEvents()).catch(() => undefined));
+    }
   });
   await page.goto('/dashboard/my-usage');
   await activity(page);
@@ -223,11 +222,9 @@ test('slow event reads never block reports, exports or navigation and cannot res
 });
 
 test('member home uses only personal report; a slow legacy pool ledger does not block refresh', async ({ page }) => {
-  let release!: () => void;
-  const gate = new Promise<void>(resolve => release = resolve);
-  const queries = await mockUsage(page, async (route, url) => {
-    if (url.pathname === '/v1/session/usage') { await gate; await route.fulfill({ json: fixtureResponses[url.pathname] }).catch(() => undefined); return true; }
-    return false;
+  const { promise: gate, resolve: release } = Promise.withResolvers<void>();
+  const queries = await mockUsage(page, (url, reply) => {
+    if (url.pathname === '/v1/session/usage') return gate.then(() => reply(fixtureResponses[url.pathname]).catch(() => undefined));
   });
   await page.goto('/dashboard/home');
   await expect(summary(page).locator('.personalGlance > div:nth-child(3) > dd:not(.personalGlanceMeta)').first()).toHaveText('42');
@@ -246,13 +243,12 @@ test('member home uses only personal report; a slow legacy pool ledger does not 
 
 test('Home keeps the inspected usage period open while its rolling summary refreshes', async ({ page }) => {
   await page.clock.install({ time: new Date(fixtureNow) });
-  let release!: () => void, reads = 0;
-  const refresh = new Promise<void>(resolve => release = resolve);
-  const queries = await mockUsage(page, async (route, url) => {
-    if (!url.pathname.endsWith('/report')) return false;
-    if (++reads === 2) await refresh;
-    await route.fulfill({ json: fixtureReport(url.searchParams, reads === 1 ? fixtureNow : fixtureNow + 30_000) });
-    return true;
+  let reads = 0;
+  const { promise: refresh, resolve: release } = Promise.withResolvers<void>();
+  const queries = await mockUsage(page, (url, reply) => {
+    if (!url.pathname.endsWith('/report')) return;
+    if (++reads === 2) return refresh.then(() => reply(fixtureReport(url.searchParams, fixtureNow + 30_000)));
+    return reply(fixtureReport(url.searchParams, reads === 1 ? fixtureNow : fixtureNow + 30_000));
   });
   await page.goto('/dashboard/home');
   const scope = summary(page).getByText('Report scope and capture dates', { exact: true });
@@ -274,11 +270,10 @@ test('Home keeps the inspected usage period open while its rolling summary refre
 
 test('event errors retry independently without removing the report or its export', async ({ page }) => {
   let reads = 0;
-  const queries = await mockUsage(page, async (route, url) => {
-    if (!url.pathname.endsWith('/events')) return false;
-    if (++reads === 1) await route.fulfill({ status: 503, json: { error: { message: 'Recent calls unavailable' } } });
-    else await route.fulfill({ json: { events: [], nextCursor: null, historyComplete: true } });
-    return true;
+  const queries = await mockUsage(page, (url, reply) => {
+    if (!url.pathname.endsWith('/events')) return;
+    if (++reads === 1) return reply({ error: { message: 'Recent calls unavailable' } }, 503);
+    return reply({ events: [], nextCursor: null, historyComplete: true });
   });
   await page.goto('/dashboard/my-usage');
   await activity(page);
@@ -293,22 +288,21 @@ test('event errors retry independently without removing the report or its export
 });
 
 test('identity replacement clears report cache and late former-owner events', async ({ page }) => {
-  let secondOwner = false, release!: () => void;
-  const gate = new Promise<void>(resolve => release = resolve);
-  const queries = await mockUsage(page, async (route, url) => {
+  let secondOwner = false;
+  const { promise: gate, resolve: release } = Promise.withResolvers<void>();
+  const queries = await mockUsage(page, (url, reply) => {
     if (url.pathname === '/v1/session' && secondOwner) {
-      await route.fulfill({ json: { ...(fixtureResponses[url.pathname] as object), email: 'second@example.com', tenantId: 'second-tenant' } }); return true;
+      return reply({ ...(fixtureResponses[url.pathname] as object), email: 'second@example.com', tenantId: 'second-tenant' });
     }
     if (url.pathname.endsWith('/report') && secondOwner) {
-      const value = fixtureReport(url.searchParams); value.metrics = { ...value.metrics, calls: 7 };
-      await route.fulfill({ json: value }); return true;
+      return reply({ ...fixtureReport(url.searchParams), metrics: { ...fixtureMetrics, calls: 7 } });
     }
     if (url.pathname.endsWith('/events')) {
-      if (!secondOwner) { await gate; const value = fixtureEvents(); value.events[0].model = 'former-owner-only-model'; await route.fulfill({ json: value }).catch(() => undefined); }
-      else await route.fulfill({ json: { events: [], nextCursor: null, historyComplete: true } });
-      return true;
+      if (secondOwner) return reply({ events: [], nextCursor: null, historyComplete: true });
+      const value = fixtureEvents();
+      value.events[0].model = 'former-owner-only-model';
+      return gate.then(() => reply(value).catch(() => undefined));
     }
-    return false;
   });
   await page.goto('/dashboard/my-usage');
   await expect(summary(page).locator('.personalGlance > div:nth-child(3) > dd:not(.personalGlanceMeta)').first()).toHaveText('42');
@@ -342,15 +336,14 @@ test('null credential groups and activity rows say Dashboard session, never a po
 });
 
 test('available key names retain their actual ID and filters; missing key metadata falls back to ID', async ({ page }) => {
-  const queries = await mockUsage(page, async (route, url) => {
+  const queries = await mockUsage(page, (url, reply) => {
     if (url.pathname === '/v1/session/credentials') {
-      await route.fulfill({ json: { credentials: [{ credentialId: 'studio-key', name: 'Studio laptop', policyId: 'fixture-policy', principalId: 'member@example.com', enabled: true }] } }); return true;
+      return reply({ credentials: [{ credentialId: 'studio-key', name: 'Studio laptop', policyId: 'fixture-policy', principalId: 'member@example.com', enabled: true }] });
     }
     if (url.pathname.endsWith('/events')) {
       const value = fixtureEvents(url.searchParams); if (value.events[2]) value.events[2].keyId = 'removed-key';
-      await route.fulfill({ json: value }); return true;
+      return reply(value);
     }
-    return false;
   });
   await page.goto('/dashboard/my-usage');
   await activity(page);
@@ -371,8 +364,8 @@ test('available key names retain their actual ID and filters; missing key metada
 
 test('refresh advances rolling presets but preserves an explicit custom range', async ({ page }) => {
   let serverNow = fixtureNow;
-  const queries = await mockUsage(page, async (route, url) => {
-    if (!url.pathname.endsWith('/report')) return false;
+  const queries = await mockUsage(page, (url, reply) => {
+    if (!url.pathname.endsWith('/report')) return;
     // The legacy display fixture uses Date.parse (UTC for date-only text).
     // Adapt its input only; keep the actual request and raw controls unchanged.
     const fixtureParams = new URLSearchParams(url.searchParams);
@@ -380,7 +373,7 @@ test('refresh advances rolling presets but preserves an explicit custom range', 
       const range = parseUsageRangeInput({ from: fixtureParams.get('from')!, to: fixtureParams.get('to')!, timezone: fixtureParams.get('timezone') ?? 'UTC' });
       fixtureParams.set('from', new Date(range.from).toISOString()); fixtureParams.set('to', new Date(range.to).toISOString());
     }
-    await route.fulfill({ json: fixtureReport(fixtureParams, serverNow) }); return true;
+    return reply(fixtureReport(fixtureParams, serverNow));
   });
   await page.goto('/dashboard/my-usage');
   await expect(summary(page).locator('.personalGlance > div:nth-child(3) > dd:not(.personalGlanceMeta)').first()).toHaveText('42');
@@ -426,17 +419,16 @@ test('duplicate cross-shard IDs keep unique rows and correct peer links; real es
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));
   page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
-  await mockUsage(page, async (route, url) => {
-    if (url.pathname === '/v1/session/avatar') { await route.fulfill({ status: 204 }); return true; }
-    if (!url.pathname.endsWith('/events')) return false;
+  await mockUsage(page, (url, reply) => {
+    if (url.pathname === '/v1/session/avatar') return reply(undefined, 204);
+    if (!url.pathname.endsWith('/events')) return;
     const original = fixtureEvents().events[0];
     const reason = 'served_tier_unreported_max_declared_rate;cache_write_unreported_max_rate_allocation';
-    await route.fulfill({ json: { historyComplete: true, nextCursor: null, events: [
+    return reply({ historyComplete: true, nextCursor: null, events: [
       { ...original, id: 'same-ledger-id', compoundStage: 'synthesizer', estimateReason: reason },
       { ...original, id: 'same-ledger-id', compoundStage: 'adviser', estimateReason: reason },
       { ...original, id: String.fromCharCode(0xd800), compoundRequestId: null },
-    ] } });
-    return true;
+    ] });
   });
   await page.goto('/dashboard/my-usage');
   await activity(page);
@@ -453,13 +445,13 @@ test('duplicate cross-shard IDs keep unique rows and correct peer links; real es
 
 for (const offset of [-60000, 60000]) test('server-time presets survive browser clock offset ' + offset + ', refresh, pagination and custom transitions', async ({ page }) => {
   let serverNow = fixtureNow;
-  const queries = await mockUsage(page, async (route, url) => {
-    if (!url.pathname.endsWith('/report')) return false;
+  const queries = await mockUsage(page, (url, reply) => {
+    if (!url.pathname.endsWith('/report')) return;
     const p = url.searchParams;
     if (!p.has('days') && Date.parse(p.get('to')!) > serverNow) {
-      await route.fulfill({ status: 400, json: { error: { code: 'invalid_usage_range', message: 'to must not be in the future' } } });
-    } else await route.fulfill({ json: fixtureReport(p, serverNow) });
-    return true;
+      return reply({ error: { code: 'invalid_usage_range', message: 'to must not be in the future' } }, 400);
+    }
+    return reply(fixtureReport(p, serverNow));
   });
   await page.clock.setFixedTime(new Date(fixtureNow + offset));
   await page.goto('/dashboard/home');
@@ -538,7 +530,12 @@ for (const offset of [-60000, 60000]) test('server-time presets survive browser 
 
 test('capture gaps and pre-tracking history are disclosed without inventing missing usage', async ({page})=>{
  let gap=true;
- await mockUsage(page,async(route,url)=>{if(!url.pathname.endsWith('/report'))return false;const value=completeDisplayReport(fixtureReport(url.searchParams),url.searchParams);value.coverage.captureAudit.captureGapObserved=gap;await route.fulfill({json:{kind:'complete',value}});return true;});
+ await mockUsage(page, (url, reply) => {
+   if (!url.pathname.endsWith('/report')) return;
+   const value = completeDisplayReport(fixtureReport(url.searchParams), url.searchParams);
+   value.coverage.captureAudit.captureGapObserved = gap;
+   return reply({ kind: 'complete', value });
+ });
  await page.goto('/dashboard/my-usage');
  await expect(summary(page)).toContainText('Not all historical locations have been assessed.');
  await page.getByText('Report scope and capture dates',{exact:true}).click();

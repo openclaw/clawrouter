@@ -53,12 +53,9 @@ test("routing percentages reject invalid values and retain the inclusive bounds 
   }
   for (const [start, margin, expectedStart, expectedMargin] of [["0", "100", 0, 100], ["", "", 90, 10]]) {
     change(fixture, { grantSwitchAtUsedPercent: start, grantHysteresisPercent: margin });
-    const save = fixture.render().policies.save(event);
-    const request = fixture.requests.at(-1), submitted = JSON.parse(request.init.body);
+    const submitted = await savePolicy(fixture);
     assert.equal(submitted.grantRouting.switchAtUsedPercent, expectedStart);
     assert.equal(submitted.grantRouting.hysteresisPercent, expectedMargin);
-    request.resolve(submitted);
-    await save;
   }
 });
 
@@ -73,31 +70,24 @@ test("only the switch threshold and margin accept fractions in grant routing", a
 });
 
 test("an unrelated edit preserves stored budgets through the last safe microdollar", async () => {
-  const fixture = mount();
   const budgets = { dailyBudgetMicros: Number.MAX_SAFE_INTEGER - 2, weeklyBudgetMicros: Number.MAX_SAFE_INTEGER - 8, monthlyBudgetMicros: Number.MAX_SAFE_INTEGER };
-  hydrate(fixture, [{ ...policy("policy_a"), ...budgets }]);
+  const fixture = ready([{ ...policy("policy_a"), ...budgets }]);
   const form = fixture.render().policies.form;
   assert.equal(form.dailyBudgetMicros, "9007199254.740989");
   assert.equal(form.weeklyBudgetMicros, "9007199254.740983");
   assert.equal(form.monthlyBudgetMicros, "9007199254.740991");
   change(fixture, { tenantId: "new-tenant" });
-  const save = fixture.render().policies.save(event);
-  const submitted = JSON.parse(fixture.requests[0].init.body);
+  const submitted = await savePolicy(fixture);
   for (const [field, micros] of Object.entries(budgets)) assert.equal(submitted[field], micros);
-  fixture.requests[0].resolve(submitted);
-  await save;
 });
 
 test("policy budgets accept grouped dollars, scientific notation and redundant precision exactly", async () => {
   const fixture = ready();
   change(fixture, { dailyBudgetMicros: "  $ 1,234.5678900 ", weeklyBudgetMicros: ".2000e-5", monthlyBudgetMicros: "+.00000100" });
-  const save = fixture.render().policies.save(event);
-  const submitted = JSON.parse(fixture.requests[0].init.body);
+  const submitted = await savePolicy(fixture);
   assert.equal(submitted.dailyBudgetMicros, 1_234_567_890);
   assert.equal(submitted.weeklyBudgetMicros, 2);
   assert.equal(submitted.monthlyBudgetMicros, 1);
-  fixture.requests[0].resolve(submitted);
-  await save;
 });
 
 test("bootstrap initializes once, preserves an early New draft, and clean selected rows reconcile", () => {
@@ -183,10 +173,8 @@ for (const outcome of ["save", "discard"]) {
     assert.equal(fixture.render().policies.form.tenantId, "default");
     assert.equal(fixture.render().policies.dirty, true);
     if (outcome === "save") {
-      const save = fixture.render().policies.save(event);
-      assert.equal(JSON.parse(fixture.requests[0].init.body).tenantId, "default");
-      fixture.requests[0].resolve(policy("policy_a"));
-      await save;
+      const body = await savePolicy(fixture, policy("policy_a"));
+      assert.equal(body.tenantId, "default");
       assert.equal(fixture.render().policies.form.tenantId, "default");
     } else {
       fixture.render().policies.discard();
@@ -213,13 +201,10 @@ for (const outcome of ["lost ACK", "successful ACK with later edit"]) {
       assert.equal(fixture.render().policies.form.monthlyBudgetMicros, "25");
       assert.equal(fixture.render().policies.dirty, tenantId !== "default");
     }
-    const retry = fixture.render().policies.save(event);
-    const body = JSON.parse(fixture.requests[1].init.body);
+    const body = await savePolicy(fixture, { ...committed, tenantId: "default", enabled: false });
     assert.equal(body.tenantId, "default");
     assert.equal(body.enabled, false);
     assert.equal(body.monthlyBudgetMicros, 25_000_000);
-    fixture.requests[1].resolve({ ...committed, tenantId: "default", enabled: false });
-    await retry;
     hydrate(fixture, [{ ...committed, tenantId: "later-server", monthlyBudgetMicros: 40_000_000 }]);
     assert.equal(fixture.render().policies.form.tenantId, "later-server");
     assert.equal(fixture.render().policies.form.monthlyBudgetMicros, "40");
@@ -256,11 +241,9 @@ for (const outcome of ["success", "failure"]) {
     hydrate(fixture, [{ ...policy("policy_a", "server"), enabled: outcome === "success" }]);
     assert.equal(fixture.render().policies.form.tenantId, "default");
     assert.equal(fixture.render().policies.form.enabled, true);
-    const save = fixture.render().policies.save(event);
-    assert.equal(JSON.parse(fixture.requests[1].init.body).tenantId, "default");
-    assert.equal(JSON.parse(fixture.requests[1].init.body).enabled, true);
-    fixture.requests[1].resolve(policy("policy_a"));
-    await save;
+    const body = await savePolicy(fixture, policy("policy_a"));
+    assert.equal(body.tenantId, "default");
+    assert.equal(body.enabled, true);
   });
 }
 
@@ -268,8 +251,7 @@ test("replacement ACK retains its field marks through equal reads and Discard re
   const fixture = ready();
   change(fixture, { tenantId: "submitted", monthlyBudgetMicros: "25" });
   const save = fixture.render().policies.save(event);
-  fixture.render().policies.edit(policy("policy_b"));
-  fixture.render().policies.edit(policy("policy_a"));
+  reselect(fixture);
   change(fixture, { tenantId: "default" });
   const committed = { ...policy("policy_a", "submitted"), monthlyBudgetMicros: 25_000_000 };
   fixture.requests[0].resolve(committed);
@@ -300,12 +282,9 @@ for (const wildcard of [false, true]) {
     assert.equal(form.allProviders, wildcard);
     assert.equal(form.enabled, false);
     assert.equal(form.monthlyBudgetMicros, "25");
-    const save = fixture.render().policies.save(event);
-    const body = JSON.parse(fixture.requests[0].init.body);
+    const body = await savePolicy(fixture, { ...original, enabled: false, monthlyBudgetMicros: 25_000_000 });
     assert.deepEqual(body.providers, original.providers);
     assert.equal(body.allProviders, wildcard);
-    fixture.requests[0].resolve({ ...original, enabled: false, monthlyBudgetMicros: 25_000_000 });
-    await save;
     hydrate(fixture, [{ ...original, providers: ["provider_b"] }]);
     assert.deepEqual(fixture.render().policies.form.providers, ["provider_b"]);
     assert.equal(fixture.render().policies.form.allProviders, false);
@@ -407,8 +386,7 @@ for (const action of ["save", "disable"]) {
       change(fixture, { tenantId: "submitted", ...(action === "save" ? { enabled: false, monthlyBudgetMicros: "25" } : {}) });
       const operation = action === "save" ? fixture.render().policies.save(event) : fixture.render().policies.revoke("policy_a");
       if (replacement.includes("reselection")) {
-        fixture.render().policies.edit(policy("policy_b"));
-        fixture.render().policies.edit(policy("policy_a"));
+        reselect(fixture);
       } else fixture.render().policies.discard();
       const dirty = replacement === "dirty reselection" || replacement === "edited discard";
       if (dirty) change(fixture, { tenantId: "later-draft" });
@@ -428,13 +406,10 @@ for (const action of ["save", "disable"]) {
       assert.equal(fixture.render().policies.dirty, expectedTenant !== canonical.tenantId);
       hydrate(fixture, [canonical, policy("policy_b")]);
       assert.equal(fixture.render().policies.form.tenantId, expectedTenant);
-      const nextSave = fixture.render().policies.save(event);
-      const payload = JSON.parse(fixture.requests[1].init.body);
+      const payload = await savePolicy(fixture, { ...canonical, tenantId: expectedTenant });
       assert.equal(payload.tenantId, expectedTenant);
       assert.equal(payload.enabled, canonical.enabled);
       assert.equal(payload.monthlyBudgetMicros, canonical.monthlyBudgetMicros ?? null);
-      fixture.requests[1].resolve({ ...canonical, tenantId: expectedTenant });
-      await nextSave;
     });
   }
 }
@@ -444,8 +419,7 @@ for (const roundtrip of [false, true]) {
     const fixture = ready();
     change(fixture, { enabled: false, monthlyBudgetMicros: "25" });
     const operation = fixture.render().policies.save(event);
-    fixture.render().policies.edit(policy("policy_b"));
-    fixture.render().policies.edit(policy("policy_a"));
+    reselect(fixture);
     change(fixture, { tenantId: "later-tenant", enabled: false });
     if (roundtrip) change(fixture, { enabled: true });
     const canonical = { ...policy("policy_a"), enabled: false, monthlyBudgetMicros: 25_000_000 };
@@ -454,13 +428,10 @@ for (const roundtrip of [false, true]) {
     assert.equal(fixture.render().policies.form.enabled, roundtrip);
     assert.equal(fixture.render().policies.form.monthlyBudgetMicros, "25");
     assert.equal(fixture.render().policies.form.tenantId, "later-tenant");
-    const nextSave = fixture.render().policies.save(event);
-    const payload = JSON.parse(fixture.requests[1].init.body);
+    const payload = await savePolicy(fixture, { ...canonical, enabled: roundtrip, tenantId: "later-tenant" });
     assert.equal(payload.enabled, roundtrip);
     assert.equal(payload.monthlyBudgetMicros, 25_000_000);
     assert.equal(payload.tenantId, "later-tenant");
-    fixture.requests[1].resolve({ ...canonical, enabled: roundtrip, tenantId: "later-tenant" });
-    await nextSave;
     assert.equal(fixture.render().policies.dirty, false);
   });
 }
@@ -472,12 +443,7 @@ for (const unchanged of [false, true]) {
     const original = { ...policy("policy_a"), tokenRole: unchanged ? "sandbox" : "service", monthlyBudgetMicros: 5_000_000, requestCostMicros: 500, providers: ["openai", "openrouter"] };
     hydrate(fixture, [original, policy("policy_b")]);
     change(fixture, { enabled: false, monthlyBudgetMicros: "25", requestCostDollars: "0.0009", tokenRole: "ops", providers: ["anthropic"], retainRequestContent: true });
-    const operation = fixture.render().policies.save(event);
-    const submitted = JSON.parse(fixture.requests[0].init.body);
-    const { allProviders, ...canonical } = submitted;
-    assert.equal(allProviders, false);
-    fixture.render().policies.edit(policy("policy_b"));
-    fixture.render().policies.edit(original);
+    const { operation, submitted, canonical } = saveAndReselect(fixture, false, original);
     fixture.render().policies.applyPreset("sandbox");
     assert.equal(fixture.render().policies.dirty, !unchanged);
     fixture.requests[0].resolve(canonical);
@@ -487,11 +453,8 @@ for (const unchanged of [false, true]) {
     assert.equal(form.enabled, false);
     assert.equal(form.retainRequestContent, true);
     assert.equal(fixture.render().policies.dirty, true);
-    const nextSave = fixture.render().policies.save(event);
-    const payload = JSON.parse(fixture.requests[1].init.body);
+    const payload = await savePolicy(fixture);
     assert.deepEqual(payload, { ...submitted, tokenRole: "sandbox", monthlyBudgetMicros: 5_000_000, requestCostMicros: 500, providers: ["openai", "openrouter"], allProviders: false });
-    fixture.requests[1].resolve({ ...canonical, ...payload });
-    await nextSave;
     assert.equal(fixture.render().policies.dirty, false);
   });
 }
@@ -521,12 +484,7 @@ for (const action of ["toggle", "group", "catalog"]) {
       const original = { ...policy("policy_a"), providers: wildcard ? [] : ["provider_a"] };
       hydrate(fixture, [original, policy("policy_b")]);
       change(fixture, { enabled: false, monthlyBudgetMicros: "25", allProviders: !wildcard, providers: wildcard ? ["provider_b"] : [] });
-      const operation = fixture.render().policies.save(event);
-      const submitted = JSON.parse(fixture.requests[0].init.body);
-      const { allProviders, ...canonical } = submitted;
-      assert.equal(allProviders, !wildcard);
-      fixture.render().policies.edit(policy("policy_b"));
-      fixture.render().policies.edit(original);
+      const { operation, submitted, canonical } = saveAndReselect(fixture, !wildcard, original);
       const owner = fixture.render().policies;
       for (let repeat = 0; repeat < 2; repeat += 1) {
         if (action === "toggle") owner.toggleProvider("provider_b");
@@ -547,11 +505,8 @@ for (const action of ["toggle", "group", "catalog"]) {
       assert.equal(form.enabled, false);
       assert.equal(form.monthlyBudgetMicros, "25");
       if (action === "catalog") assert.deepEqual(navigated, ["draft", "tab:policies", "draft", "tab:policies"]);
-      const nextSave = fixture.render().policies.save(event);
-      const payload = JSON.parse(fixture.requests[1].init.body);
+      const payload = await savePolicy(fixture, { ...canonical, providers: expectedProviders });
       assert.deepEqual(payload, { ...submitted, providers: expectedProviders, allProviders: expectedWildcard });
-      fixture.requests[1].resolve({ ...canonical, providers: expectedProviders });
-      await nextSave;
       assert.equal(fixture.render().policies.dirty, false);
     });
   }
@@ -561,12 +516,7 @@ for (const laterStickiness of [false, true]) {
   test(`threshold selection records its paired stickiness edit through a held save${laterStickiness ? " and preserves a later explicit stickiness choice" : ""}`, async () => {
     const fixture = ready();
     change(fixture, { enabled: false, monthlyBudgetMicros: "25", grantStickiness: "identity" });
-    const operation = fixture.render().policies.save(event);
-    const submitted = JSON.parse(fixture.requests[0].init.body);
-    const { allProviders, ...canonical } = submitted;
-    assert.equal(allProviders, true);
-    fixture.render().policies.edit(policy("policy_b"));
-    fixture.render().policies.edit(policy("policy_a"));
+    const { operation, submitted, canonical } = saveAndReselect(fixture, true);
     change(fixture, { grantStrategy: "threshold" });
     assert.equal(fixture.render().policies.form.grantStickiness, "none");
     if (laterStickiness) change(fixture, { grantStickiness: "session" });
@@ -579,11 +529,9 @@ for (const laterStickiness of [false, true]) {
     assert.equal(fixture.render().policies.form.monthlyBudgetMicros, "25");
     // A later explicit choice remains visible; the operator can select a compatible strategy.
     if (laterStickiness) change(fixture, { grantStrategy: "priority" });
-    const nextSave = fixture.render().policies.save(event);
-    const payload = JSON.parse(fixture.requests[1].init.body);
-    assert.deepEqual(payload, { ...submitted, grantRouting: { ...canonical.grantRouting, strategy: laterStickiness ? "priority" : "threshold", stickiness: expectedStickiness } });
-    fixture.requests[1].resolve({ ...canonical, grantRouting: payload.grantRouting });
-    await nextSave;
+    const grantRouting = { ...canonical.grantRouting, strategy: laterStickiness ? "priority" : "threshold", stickiness: expectedStickiness };
+    const payload = await savePolicy(fixture, { ...canonical, grantRouting });
+    assert.deepEqual(payload, { ...submitted, grantRouting });
     assert.equal(fixture.render().policies.dirty, false);
   });
 }
@@ -593,45 +541,43 @@ test("replacement field roundtrips preserve arrays, booleans and text without re
   fixture.providers = [{ id: "provider_a" }, { id: "provider_b" }];
   hydrate(fixture, [original, policy("policy_b")]);
   change(fixture, { enabled: false, monthlyBudgetMicros: "25", providers: ["provider_b"], retainRequestContent: true, grantStrategy: "least_used", requestCostDollars: "0.000009", grantFailover: false });
-  const operation = fixture.render().policies.save(event);
-  const { allProviders, ...canonical } = JSON.parse(fixture.requests[0].init.body);
-  assert.equal(allProviders, false);
-  fixture.render().policies.edit(policy("policy_b"));
-  fixture.render().policies.edit(original);
+  const { operation, canonical } = saveAndReselect(fixture, false, original);
   change(fixture, { tenantId: "later-tenant", monthlyBudgetMicros: "10", providers: ["provider_b"], retainRequestContent: true, grantStrategy: "round_robin" });
   change(fixture, { monthlyBudgetMicros: "5", providers: ["provider_a"], retainRequestContent: false, grantStrategy: "priority" });
   fixture.requests[0].resolve(canonical);
   await operation;
   const expected = { enabled: false, tenantId: "later-tenant", monthlyBudgetMicros: "5", providers: ["provider_a"], retainRequestContent: false, grantStrategy: "priority", requestCostDollars: "0.000009", grantFailover: false };
   for (const [field, value] of Object.entries(expected)) assert.deepEqual(fixture.render().policies.form[field], value, field);
-  const nextSave = fixture.render().policies.save(event);
-  const payload = JSON.parse(fixture.requests[1].init.body);
+  const payload = await savePolicy(fixture);
   assert.deepEqual(payload, { ...canonical, allProviders: false, tenantId: "later-tenant", monthlyBudgetMicros: 5_000_000, providers: ["provider_a"], retainRequestContent: false, grantRouting: { ...canonical.grantRouting, strategy: "priority" } });
-  fixture.requests[1].resolve(payload);
-  await nextSave;
   assert.equal(fixture.render().policies.dirty, false);
 });
 
-test("Disable preserves a newer enabled roundtrip in a reselected replacement draft", async () => {
-  const fixture = ready();
-  const operation = fixture.render().policies.revoke("policy_a");
-  fixture.render().policies.edit(policy("policy_b"));
-  fixture.render().policies.edit(policy("policy_a"));
-  change(fixture, { enabled: false });
-  change(fixture, { enabled: true });
-  assert.equal(fixture.render().policies.dirty, false);
-  const canonical = { ...policy("policy_a"), enabled: false };
-  fixture.requests[0].resolve(canonical);
-  await operation;
-  assert.equal(fixture.render().policies.form.enabled, true);
-  assert.equal(fixture.render().policies.dirty, true);
-  hydrate(fixture, [canonical, policy("policy_b")]);
-  assert.equal(fixture.render().policies.form.enabled, true);
-  const nextSave = fixture.render().policies.save(event);
-  assert.equal(JSON.parse(fixture.requests[1].init.body).enabled, true);
-  fixture.requests[1].resolve(policy("policy_a"));
-  await nextSave;
-});
+for (const replacement of [false, true]) {
+  const title = replacement ? "Disable preserves a newer enabled roundtrip in a reselected replacement draft" : "Disable preserves a deliberately newer enabled-field round trip";
+  test(title, async () => {
+    const fixture = ready();
+    const operation = fixture.render().policies.revoke("policy_a");
+    if (replacement) reselect(fixture);
+    change(fixture, { enabled: false });
+    change(fixture, { enabled: true });
+    if (replacement) assert.equal(fixture.render().policies.dirty, false);
+    const canonical = { ...policy("policy_a"), enabled: false };
+    fixture.requests[0].resolve(canonical);
+    await operation;
+    assert.equal(fixture.render().policies.form.enabled, true);
+    assert.equal(fixture.render().policies.dirty, true);
+    hydrate(fixture, replacement ? [canonical, policy("policy_b")] : [canonical]);
+    assert.equal(fixture.render().policies.form.enabled, true);
+    if (replacement) {
+      const body = await savePolicy(fixture, policy("policy_a"));
+      assert.equal(body.enabled, true);
+    } else {
+      change(fixture, { enabled: false });
+      assert.equal(fixture.render().policies.dirty, false);
+    }
+  });
+}
 
 test("pre-write and during-write bootstrap snapshots cannot replace a committed row", async () => {
   const fixture = ready();
@@ -671,8 +617,7 @@ test("synchronous admission sends one write and a failed save keeps its draft fo
 for (const policyId of ["error_budget", "invalid_policy"]) {
   for (const action of ["save", "disable"]) {
     test(`${action} presents success for keyword policy ID ${policyId} before refresh settles`, async () => {
-      const fixture = mount();
-      hydrate(fixture, [policy(policyId)]);
+      const fixture = ready([policy(policyId)]);
       const operation = action === "save" ? fixture.render().policies.save(event) : fixture.render().policies.revoke(policyId);
       assert.equal(consoleStatusPresentation(fixture.statuses.at(-1), false).tone, "pending");
       const committed = { ...policy(policyId), enabled: action === "save" };
@@ -691,8 +636,7 @@ for (const policyId of ["error_budget", "invalid_policy"]) {
 for (const [policyId, message] of [["ready_policy", "policy unavailable"], ["saved_policy", "connected"]]) {
   for (const action of ["save", "disable"]) {
     test(`${action} rejection for ${policyId} stays visible after a later edit`, async () => {
-      const fixture = mount();
-      hydrate(fixture, [policy(policyId)]);
+      const fixture = ready([policy(policyId)]);
       const operation = action === "save" ? fixture.render().policies.save(event) : fixture.render().policies.revoke(policyId);
       change(fixture, { tenantId: "later-draft" });
       fixture.requests[0].reject(new Error(message));
@@ -823,21 +767,6 @@ for (const demoMode of [false, true]) {
   });
 }
 
-test("Disable preserves a deliberately newer enabled-field round trip", async () => {
-  const fixture = ready();
-  const disable = fixture.render().policies.revoke("policy_a");
-  change(fixture, { enabled: false });
-  change(fixture, { enabled: true });
-  fixture.requests[0].resolve({ ...policy("policy_a"), enabled: false });
-  await disable;
-  assert.equal(fixture.render().policies.form.enabled, true);
-  assert.equal(fixture.render().policies.dirty, true);
-  hydrate(fixture, [{ ...policy("policy_a"), enabled: false }]);
-  assert.equal(fixture.render().policies.form.enabled, true);
-  change(fixture, { enabled: false });
-  assert.equal(fixture.render().policies.dirty, false);
-});
-
 test("typing the original baseline during a held save stays dirty against the committed baseline", async () => {
   const fixture = ready();
   change(fixture, { tenantId: "submitted-change" });
@@ -898,7 +827,36 @@ function policy(policyId, tenantId = "default") { return { policyId, tenantId, e
 function evaluate(source, name) { return new Function(`${stripTypeScriptTypes(source).replace("export const", "const")}\nreturn ${name};`)(); }
 function change(fixture, value) { fixture.render().policies.setForm(value); }
 function hydrate(fixture, rows) { const hook = fixture.render(); hook.hydrate(rows, session, hook.captureHydration()); }
-function ready() { const fixture = mount(); hydrate(fixture, [policy("policy_a"), policy("policy_b")]); return fixture; }
+async function savePolicy(fixture, response) {
+  const index = fixture.requests.length;
+  const operation = fixture.render().policies.save(event);
+  assert.equal(fixture.requests.length, index + 1);
+  const request = fixture.requests[index];
+  const body = JSON.parse(request.init.body);
+  request.resolve(response ?? body);
+  await operation;
+  return body;
+}
+
+function saveAndReselect(fixture, wildcard, original) {
+  const operation = fixture.render().policies.save(event);
+  const submitted = JSON.parse(fixture.requests[0].init.body);
+  const { allProviders, ...canonical } = submitted;
+  assert.equal(allProviders, wildcard);
+  reselect(fixture, original);
+  return { operation, submitted, canonical };
+}
+
+function reselect(fixture, original = policy("policy_a")) {
+  fixture.render().policies.edit(policy("policy_b"));
+  fixture.render().policies.edit(original);
+}
+
+function ready(rows = [policy("policy_a"), policy("policy_b")]) {
+  const fixture = mount();
+  hydrate(fixture, rows);
+  return fixture;
+}
 
 test("an access-only session initializes unsaved policy retention from the configured default", () => {
   const fixture = mount(false, { ...session, accessView: { defaultRetentionEnabled: false } });
@@ -936,10 +894,8 @@ test("model allowlist and pool visibility round-trip and preserve later field ed
   assert.equal(fixture.render().policies.form.models, "anthropic/claude-sonnet-5");
   assert.equal(fixture.render().policies.form.poolStatus, "hidden");
   change(fixture, { allModels: true });
-  const reset = fixture.render().policies.save(event);
-  const next = JSON.parse(fixture.requests[1].init.body);
+  const next = await savePolicy(fixture);
   assert.equal(next.models, null); assert.equal(next.poolStatus, "hidden");
-  fixture.requests[1].resolve(next); await reset;
 });
 
 test("capability prices survive an unrelated save and can be cleared", async () => {
@@ -948,36 +904,28 @@ test("capability prices survive an unrelated save and can be cleared", async () 
   assert.equal(fixture.render().policies.form.requestCostDollars, "0.001");
   assert.deepEqual(JSON.parse(fixture.render().policies.form.requestCostsDollars), { "search.web": 1.234567, "llm.responses": 0 });
   change(fixture, { tenantId: "later" });
-  const save = fixture.render().policies.save(event);
-  const submitted = JSON.parse(fixture.requests[0].init.body);
+  const submitted = await savePolicy(fixture);
   assert.equal(submitted.requestCostMicros, 1000);
   assert.deepEqual(submitted.requestCostsMicros, { "search.web": 1234567, "llm.responses": 0 });
-  fixture.requests[0].resolve(submitted); await save;
   change(fixture, { requestCostDollars: "", requestCostsDollars: "" });
-  const clear = fixture.render().policies.save(event);
-  const next = JSON.parse(fixture.requests[1].init.body);
+  const next = await savePolicy(fixture);
   assert.equal(next.requestCostsMicros, null);
   assert.equal(next.requestCostMicros, null);
-  fixture.requests[1].resolve(next); await clear;
 });
 
 test("dollar price edits submit integer microdollars and preserve explicit free prices", async () => {
   const fixture = ready();
   change(fixture, { requestCostDollars: "0.001", requestCostsDollars: '{"search.web":0.000001,"llm.responses":0}' });
-  const save = fixture.render().policies.save(event);
-  const submitted = JSON.parse(fixture.requests[0].init.body);
+  const submitted = await savePolicy(fixture);
   assert.equal(submitted.requestCostMicros, 1000);
   assert.deepEqual(submitted.requestCostsMicros, { "search.web": 1, "llm.responses": 0 });
   assert.equal(Object.hasOwn(submitted, "requestCostDollars"), false);
   assert.equal(Object.hasOwn(submitted, "requestCostsDollars"), false);
-  fixture.requests[0].resolve(submitted); await save;
   assert.equal(fixture.render().policies.form.requestCostDollars, "0.001");
   assert.equal(fixture.render().policies.dirty, false);
   change(fixture, { requestCostDollars: "0" });
-  const free = fixture.render().policies.save(event);
-  const next = JSON.parse(fixture.requests[1].init.body);
+  const next = await savePolicy(fixture);
   assert.equal(next.requestCostMicros, 0);
-  fixture.requests[1].resolve(next); await free;
 });
 
 for (const fields of [

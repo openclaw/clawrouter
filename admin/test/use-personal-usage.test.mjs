@@ -123,13 +123,12 @@ test('410 keeps old report labelled via event failure; refresh creates new root 
  const f=mount();let h=await opened(f);h.showEvents(true);f.render();f.reads().at(-1).reject(Error('Refresh required (410)'));await flush();h=f.render();assert.equal(h.report.value.metrics.calls,0);assert.match(h.events.error,/Refresh required/);h.reload();f.render();f.tick();assert.equal(new URL(f.reads().at(-1).path,'https://console.example').searchParams.has('cut'),false);assert.equal(f.render().page,1);f.retire();
 });
 
-async function exporting(f) {
+async function exporting(f, fresh = report({cut: 'e'.repeat(43)})) {
  const {exportState: {report: previous}, startExport} = f.render();
  const downloaded = f.downloads.length;
  const work = startExport('json');
  const read = f.reads().at(-1);
  assert.equal(new URL(read.path, 'https://console.example').searchParams.get('intent'), 'export');
- const fresh = report({cut: 'e'.repeat(43)});
  read.resolve(outcome(fresh));
  await flush();
  assert.equal(f.render().exportState.report, previous);
@@ -141,7 +140,7 @@ async function exporting(f) {
  const final = f.reads().at(-1);
  assert.match(final.path, /validate/);
  assert.equal(f.downloads.length, downloaded);
- return {work, final, fresh};
+ return {work, final, fresh, read, page};
 }
 test('hook downloads only after final validation and keeps fresh export totals separate from displayed snapshot',async()=>{
  const f=mount();await opened(f);const displayed=f.render().report.value,{work,final,fresh}=await exporting(f);assert.equal(f.render().report.value,displayed);final.resolve(outcome({valid:true}));await work;assert.equal(f.downloads.length,1);assert.equal(f.render().exportState.report,fresh);assert.match(f.render().exportState.message,/downloaded/);assert.ok(f.requests.some(r=>r.init.method==='DELETE'&&r.path.includes('e'.repeat(43))));f.retire();
@@ -224,11 +223,12 @@ for(const audience of ['personal','admin'])test(audience+' clipped controls and 
   f.reads().at(-1).resolve(outcome(clipped));await flush();h=f.render();
   if(audience==='personal')assert.equal(h.controls.from,new Date(selected.from).toISOString());
   h.showEvents(true);f.render();let request=f.reads().at(-1);assert.equal(new URL(request.path,'https://console.example').searchParams.get('from'),new Date(clipped.query.from).toISOString());request.resolve(outcome({events:[],nextCursor:null}));await flush();h=f.render();
-  const work=h.startExport('json');request=f.reads().at(-1);assert.equal(new URL(request.path,'https://console.example').searchParams.get('from'),new Date(selected.from).toISOString());
-  const fresh={...clipped,cut:'e'.repeat(43)};request.resolve(outcome(fresh));await flush();request=f.reads().at(-1);
-  assert.match(request.path,/events/);assert.equal(new URL(request.path,'https://console.example').searchParams.get('from'),new Date(clipped.query.from).toISOString());
-  request.resolve(outcome({events:[],nextCursor:null,coverage:fresh.coverage}));await flush();request=f.reads().at(-1);assert.match(request.path,/validate/);assert.equal(f.downloads.length,0);
-  request.resolve(outcome({valid:true}));await work;assert.equal(f.downloads.length,1);
+  const {work, read, page, final} = await exporting(f, {...clipped, cut: 'e'.repeat(43)});
+  assert.equal(new URL(read.path, 'https://console.example').searchParams.get('from'), new Date(selected.from).toISOString());
+  assert.equal(new URL(page.path, 'https://console.example').searchParams.get('from'), new Date(clipped.query.from).toISOString());
+  final.resolve(outcome({valid:true}));
+  await work;
+  assert.equal(f.downloads.length, 1);
   const metadata=JSON.parse(f.downloads[0].content).metadata;assert.equal(metadata.range.from,clipped.query.from);assert.equal(metadata.coverage.clippedFrom,selected.from);assert.equal(f.render().selectedQuery.from,selected.from);
  }finally{f.retire();}
 });
@@ -340,31 +340,31 @@ for(const audience of ['personal','admin'])test(audience+' calendar UI transport
   const f=mount({audience,full,controls:audience==='admin'}),requests=[];let drained=0;
   f.props.request=(_origin,path,init={})=>{const work=server.read(path,Date.now(),init.method??'GET');requests.push({path,init,work});return work;};
   const settle=async()=>{for(let i=0;i<20;i++){const batch=requests.slice(drained);drained=requests.length;await Promise.allSettled(batch.map(r=>r.work));await flush();if(drained===requests.length)return;}assert.fail('request cascade must settle boundedly');};
-  const complete=()=>{const h=f.render();return h;},lastParams=()=>new URL(requests.filter(r=>r.init.method!=='DELETE').at(-1).path,'https://console.example').searchParams;
+  const lastParams=()=>new URL(requests.filter(r=>r.init.method!=='DELETE').at(-1).path,'https://console.example').searchParams;
   try{
    f.render();f.render();f.tick();await settle();let h=f.render();
    if(audience==='personal'){if(full)h.setControls({...h.controls,...input,rollingDays:undefined,filters:{...h.controls.filters,model:'cursor-model',provider:'openai'}});else h.customRange({...h.query,filters:{model:'cursor-model',provider:'openai'}},input,true);}
    else{for(const [label,value]of Object.entries({Start:input.from,End:input.to,Timezone:input.timezone,'model (exact)':'cursor-model','provider (exact)':'openai'})){labelControl(f.tree,label).props.onChange({target:{value}});f.render();}if(full)f.tree.props.onSubmit({preventDefault(){}});else nodes(f.tree).find(n=>n.type==='button'&&n.props.children==='Open as new base').props.onClick({preventDefault(){}});}
-   f.render();f.tick();await settle();let data=complete();
+   f.render();f.tick();await settle();let data=f.render();
    assert.equal(data.report.error,'','date-only UI selection must pass the real HTTP parser');
    const first=data.report.value;assert.equal(first.metrics.calls,2);assert.equal(first.query.from,floor);assert.equal(first.coverage.clippedFrom,selected.from);assert.equal(first.coverage.effectiveFrom,floor);assert.equal(data.selectedQuery.from,selected.from);
    let p=lastParams();assert.equal(p.get('from'),input.from);assert.equal(p.get('to'),input.to);assert.equal(p.get('timezone'),input.timezone);assert.equal(p.get('intent'),full?'browse':'summary');assert.equal(p.has('cut'),false);assert.equal(Boolean(first.cut),full);
    if(full){
-    data.showEvents(true);f.render();await settle();data=complete();assert.deepEqual(data.events.value.events.map(e=>e.id),['recent','boundary']);
+    data.showEvents(true);f.render();await settle();data=f.render();assert.deepEqual(data.events.value.events.map(e=>e.id),['recent','boundary']);
     p=lastParams();assert.equal(p.get('from'),new Date(floor).toISOString());assert.equal(p.get('cut'),first.cut);
-    data.showEvents(false);f.render();data.refine({...first.query,groupBy:'provider'});f.render();f.tick();await settle();data=complete();
+    data.showEvents(false);f.render();data.refine({...first.query,groupBy:'provider'});f.render();f.tick();await settle();data=f.render();
     assert.equal(data.report.error,'');assert.equal(data.report.value.cut,first.cut);p=lastParams();assert.equal(p.get('from'),new Date(floor).toISOString());assert.equal(p.get('cut'),first.cut);
     const canonical=api.completeQueryString(data.query,audience);canonical.set('cut',first.cut);
     assert.deepEqual(await server.read(api.usageEndpoint(audience)+'/validate?'+canonical),outcome({valid:true}));
     await assert.rejects(server.read(api.usageEndpoint(audience)+'/report?'+new URLSearchParams({...input,intent:'browse',cut:first.cut})),e=>e.status===400);
    }
-   data.reload();f.render();f.tick();await settle();data=complete();assert.equal(data.report.error,'');assert.equal(data.report.value.metrics.calls,2);
+   data.reload();f.render();f.tick();await settle();data=f.render();assert.equal(data.report.error,'');assert.equal(data.report.value.metrics.calls,2);
    const fresh=requests.filter(r=>r.init.method!=='DELETE'&&r.path.includes('/report?')).at(-1),freshParams=new URL(fresh.path,'https://console.example').searchParams;
    assert.equal(freshParams.get('from'),input.from);assert.equal(freshParams.has('cut'),false);if(full)assert.notEqual(data.report.value.cut,first.cut);
-   data.customRange(data.query,input,true);f.render();f.tick();await settle();data=complete();assert.equal(data.report.error,'');assert.equal(data.report.value.coverage.clippedFrom,selected.from);
+   data.customRange(data.query,input,true);f.render();f.tick();await settle();data=f.render();assert.equal(data.report.error,'');assert.equal(data.report.value.coverage.clippedFrom,selected.from);
    if(full){
     const displayed=data.report.value;await server.ingest('late',{occurred_at_ms:selected.to-500,input_tokens:0,actual_cost_micros:0,cost_basis:'unpriced_usage'});
-    const before=requests.length;await data.startExport('json');await settle();data=complete();assert.equal(f.downloads.length,1,data.exportState.message);
+    const before=requests.length;await data.startExport('json');await settle();data=f.render();assert.equal(f.downloads.length,1,data.exportState.message);
     const exported=JSON.parse(f.downloads[0].content),steps=requests.slice(before);
     assert.equal(data.report.value,displayed);assert.equal(displayed.metrics.calls,2);assert.equal(exported.metadata.totals.metrics.calls,3);assert.deepEqual(exported.events.map(e=>e.id),['late','recent','boundary']);
     assert.equal(exported.metadata.range.from,floor);assert.equal(exported.metadata.coverage.effectiveFrom,floor);assert.equal(exported.metadata.coverage.clippedFrom,selected.from);
@@ -372,7 +372,7 @@ for(const audience of ['personal','admin'])test(audience+' calendar UI transport
     const exportParams=new URL(steps[0].path,'https://console.example').searchParams;assert.equal(exportParams.get('from'),input.from);assert.equal(exportParams.get('to'),input.to);assert.equal(exportParams.get('intent'),'export');assert.equal(exportParams.has('cut'),false);
     for(const r of steps.slice(1,3)){const p=new URL(r.path,'https://console.example').searchParams;assert.equal(p.get('from'),new Date(floor).toISOString());assert.equal(p.get('to'),new Date(selected.to).toISOString());assert.notEqual(p.get('cut'),displayed.cut);assert.equal(p.get('model'),'cursor-model');assert.equal(p.get('provider'),'openai');}
     assert.deepEqual(await steps.at(-1).work,outcome({released:true}));
-    const instantInput={...input,from:new Date(selected.from).toISOString(),to:new Date(selected.to).toISOString()};data.customRange(data.query,instantInput,true);f.render();f.tick();await settle();data=complete();
+    const instantInput={...input,from:new Date(selected.from).toISOString(),to:new Date(selected.to).toISOString()};data.customRange(data.query,instantInput,true);f.render();f.tick();await settle();data=f.render();
     assert.match(data.report.error,/range must be positive and at most 30 days/);assert.equal(lastParams().get('from'),instantInput.from);const count=requests.length;await data.startExport('json');assert.equal(requests.length,count);assert.equal(f.downloads.length,1);
    }
   }finally{f.retire();await settle();}
