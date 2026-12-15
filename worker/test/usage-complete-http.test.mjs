@@ -34,6 +34,18 @@ test('unavailable reports identify the failed stage without forwarding private e
  assert.equal(ok.status,200);
  assert.equal(ok.headers.has('ClawRouter-Usage-Failure'),false);
 });
+test('existing report preflight and release failures name their own stages',async t=>{
+ const f=await fixture(t),path='/v1/session/usage/report?';
+ const report=await value(await f.http(path+f.p,f.headers));
+ f.hook=entry=>entry.body.action==='preflight'?Response.json({kind:'unavailable',reason:'source',category:'sql'}):undefined;
+ const plan=await f.http(path+params(f,report,{intent:'browse'}),f.headers);
+ assert.equal(plan.status,503);
+ assert.equal(plan.headers.get('ClawRouter-Usage-Failure'),'plan-sql');
+ f.hook=entry=>entry.path==='/usage-cuts/release'?new Response(null,{status:503}):undefined;
+ const release=await f.http(path+'cut='+report.cut,f.headers,'DELETE');
+ assert.equal(release.status,503);
+ assert.equal(release.headers.get('ClawRouter-Usage-Failure'),'release');
+});
 test('legacy first page and baseline-issued cursor work without a cut',async t=>{
  t.mock.timers.enable({apis:['Date'],now:Date.parse('2026-11-13T12:00:00Z')});
  const f=await fixture(t);await f.ingest(0,f.event('z'));await f.ingest(0,f.event('a'));

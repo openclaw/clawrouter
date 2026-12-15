@@ -173,7 +173,7 @@ function remainderOf(total: UsageAdditives, selected: UsageAdditives[]): UsageAd
   remainder.costs=remainder.costs.filter(c=>c.calls!==0||c.amountMicros!==0);return remainder;
 }
 function equalAdditives(a: UsageAdditives,b: UsageAdditives): boolean { return stable(a)===stable(b); }
-export type UsageReadStage = 'access' | 'capture' | 'plan' | 'raw-limit' | 'cells-limit' | 'aggregate' | 'events' | 'validate' | 'publish';
+export type UsageReadStage = 'access' | 'release' | 'resume' | 'capture' | 'plan' | 'raw-limit' | 'cells-limit' | 'aggregate' | 'events' | 'validate' | 'publish';
 export interface UsageReadDiagnostic {
   stage: UsageReadStage;
   category?: 'sql' | 'storage_full';
@@ -338,13 +338,17 @@ export async function readCompleteUsage(env:Env,verify:UsageVerifier,input:Compl
     let query:CompleteUsageQuery={...structuredClone(input.query),rankOffset:input.query.rankOffset??0};
     if(resolved.personal){if(query.groupBy==='user'||query.filters.user!==undefined&&query.filters.user!==resolved.owner)invalid('personal owner is fixed');query.filters.user=resolved.owner;}
     const registry=<T>(action:string,body:unknown)=>op.call<T>(authorityStub(env),'/usage-cuts/'+action,body);
-    if(input.kind==='release')return {kind:'complete',value:await registry<{released:true}>('release',{binding,cut:input.cut})};
-    op.diagnostic.stage='capture';
+    if(input.kind==='release'){
+      op.diagnostic.stage='release';
+      return {kind:'complete',value:await registry<{released:true}>('release',{binding,cut:input.cut})};
+    }
+    op.diagnostic.stage=input.cut?'resume':'capture';
     let capture:PrivateCapture,base=query,sizes:UsageCandidateSize[],purpose=intent;
     if(input.cut){
       const root=await registry<{purpose:'browse'|'export';base:CompleteUsageQuery;capture:PrivateCapture}>('read',{binding,cut:input.cut,query});
       capture=root.capture;base=root.base;purpose=root.purpose;
       if(!capture||!Array.isArray(capture.vector)||stable(capture.vector.map(({tenantId,policyId})=>({tenantId,policyId})))!==stable(resolved.addresses))failComplete('restart','authority');
+      op.diagnostic.stage='plan';
       sizes=input.kind!=='report'?[]:await op.map(capture.vector,p=>shardCall<UsageCandidateSize>(env,op,p,{action:'preflight',query,cut:p.cut,allowance:negotiate}).then(probed));
     }else{
       if(intent!=='summary'){const reserved=await registry<{operation:string}>('reserve',{binding,purpose:intent,base:query});operation=reserved.operation;}
@@ -355,6 +359,7 @@ export async function readCompleteUsage(env:Env,verify:UsageVerifier,input:Compl
       query={...query,from:capture.effectiveFrom};
       // A shard measured from its own earlier floor is remeasured at the common start when that
       // start moves into another cell slot (the cell/raw split changes) or when it was over a limit.
+      op.diagnostic.stage='plan';
       const start=capture.effectiveFrom,slot=(at:number)=>Math.ceil(at/reportCellSlotMs);
       sizes=await op.map(capture.vector,async(p,i)=>{const work=cuts[i].work,measuredFrom=Math.min(query.to,p.cut.floor);
         const remeasure=work?.plan!==undefined&&measuredFrom!==start&&(work.plan==='cells'&&slot(measuredFrom)!==slot(start)||!fitsShard(work));
