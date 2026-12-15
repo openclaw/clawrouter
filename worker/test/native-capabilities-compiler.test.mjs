@@ -23,7 +23,6 @@ test("compiler preserves optional native facts in provider models and the model 
     if (id === "openai/gpt-6-luna") assert.equal(entry.nativeCapabilities.endpoints.decisions.inference.decision.limits.maxQuestions, 400);
     else assert.equal(entry.nativeCapabilities.endpoints.decisions, undefined, "only Luna supports Decisions");
   }
-  assert.equal(compiled.model_index["openai/gpt-4.1-mini"].nativeCapabilities, undefined);
   assert.deepEqual(compiled.model_index["openai/tts-1"].nativeCapabilities.endpoints.speech.input, ["text"]);
 });
 

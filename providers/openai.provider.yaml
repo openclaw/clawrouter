@@ -312,6 +312,18 @@ models:
       codexModel: gpt-5.6-sol
       capabilities: [llm.responses, llm.chat, llm.count_tokens, search.web]
       supportedReasoningEfforts: [none, low, medium, high, xhigh, max]
+      nativeCapabilities:
+        version: clawrouter.native-capabilities.v1
+        endpoints:
+          chat_completions: &gpt56ChatFacts
+            sources: [https://developers.openai.com/api/docs/models/gpt-5.6, https://developers.openai.com/api/docs/pricing]
+            checkedAt: "2026-12-14"
+            input: [text, image]
+            contextWindow: 1050000
+            maxOutputTokens: 128000
+            supportedServiceTiers: [default, priority, flex]
+            inference: {chat: true}
+          responses: *gpt56ChatFacts
       requestParameters:
         responses:
           sources:
@@ -705,6 +717,18 @@ models:
       upstream: gpt-5.6-sol
       capabilities: [llm.responses, llm.chat, llm.count_tokens, search.web]
       supportedReasoningEfforts: [none, low, medium, high, xhigh, max]
+      nativeCapabilities:
+        version: clawrouter.native-capabilities.v1
+        endpoints:
+          chat_completions: &gpt56solChatFacts
+            sources: [https://developers.openai.com/api/docs/models/gpt-5.6-sol, https://developers.openai.com/api/docs/pricing]
+            checkedAt: "2026-12-14"
+            input: [text, image]
+            contextWindow: 1050000
+            maxOutputTokens: 128000
+            supportedServiceTiers: [default, priority, flex]
+            inference: {chat: true}
+          responses: *gpt56solChatFacts
       requestParameters:
         responses:
           sources:
@@ -726,6 +750,18 @@ models:
       upstream: gpt-5.6-terra
       capabilities: [llm.responses, llm.chat, llm.count_tokens, search.web]
       supportedReasoningEfforts: [none, low, medium, high, xhigh, max]
+      nativeCapabilities:
+        version: clawrouter.native-capabilities.v1
+        endpoints:
+          chat_completions: &gpt56terraChatFacts
+            sources: [https://developers.openai.com/api/docs/models/gpt-5.6-terra, https://developers.openai.com/api/docs/pricing]
+            checkedAt: "2026-12-14"
+            input: [text, image]
+            contextWindow: 1050000
+            maxOutputTokens: 128000
+            supportedServiceTiers: [default, priority, flex]
+            inference: {chat: true}
+          responses: *gpt56terraChatFacts
       requestParameters:
         responses:
           sources:
@@ -796,6 +832,18 @@ models:
       upstream: gpt-5.6-luna
       capabilities: [llm.responses, llm.chat, llm.count_tokens, search.web]
       supportedReasoningEfforts: [none, low, medium, high, xhigh, max]
+      nativeCapabilities:
+        version: clawrouter.native-capabilities.v1
+        endpoints:
+          chat_completions: &gpt56lunaChatFacts
+            sources: [https://developers.openai.com/api/docs/models/gpt-5.6-luna, https://developers.openai.com/api/docs/pricing]
+            checkedAt: "2026-12-14"
+            input: [text, image]
+            contextWindow: 1050000
+            maxOutputTokens: 128000
+            supportedServiceTiers: [default, priority, flex]
+            inference: {chat: true}
+          responses: *gpt56lunaChatFacts
       requestParameters:
         responses:
           sources:
@@ -866,6 +914,18 @@ models:
       upstream: gpt-5.5
       capabilities: [llm.responses, llm.chat, llm.count_tokens]
       supportedReasoningEfforts: [none, low, medium, high, xhigh]
+      nativeCapabilities:
+        version: clawrouter.native-capabilities.v1
+        endpoints:
+          chat_completions: &gpt55ChatFacts
+            sources: [https://developers.openai.com/api/docs/models/gpt-5.5, https://developers.openai.com/api/docs/pricing]
+            checkedAt: "2026-12-14"
+            input: [text, image]
+            contextWindow: 1050000
+            maxOutputTokens: 128000
+            supportedServiceTiers: [default, priority, flex]
+            inference: {chat: true}
+          responses: *gpt55ChatFacts
       requestParameters:
         responses:
           sources:
@@ -923,6 +983,18 @@ models:
       displayName: "GPT-4.1 Mini"
       upstream: gpt-4.1-mini
       capabilities: [llm.responses, llm.chat, llm.count_tokens]
+      nativeCapabilities:
+        version: clawrouter.native-capabilities.v1
+        endpoints:
+          chat_completions: &gpt41miniChatFacts
+            sources: [https://developers.openai.com/api/docs/models/gpt-4.1-mini, https://developers.openai.com/api/docs/pricing]
+            checkedAt: "2026-12-14"
+            input: [text, image]
+            contextWindow: 1047576
+            maxOutputTokens: 32768
+            supportedServiceTiers: [default, priority]
+            inference: {chat: true}
+          responses: *gpt41miniChatFacts
       requestParameters:
         responses:
           sources:
@@ -964,6 +1036,18 @@ models:
       upstream: gpt-5.4
       capabilities: [llm.responses, llm.chat, llm.count_tokens]
       supportedReasoningEfforts: [none, low, medium, high, xhigh]
+      nativeCapabilities:
+        version: clawrouter.native-capabilities.v1
+        endpoints:
+          chat_completions: &gpt54ChatFacts
+            sources: [https://developers.openai.com/api/docs/models/gpt-5.4, https://developers.openai.com/api/docs/pricing]
+            checkedAt: "2026-12-14"
+            input: [text, image]
+            contextWindow: 1050000
+            maxOutputTokens: 128000
+            supportedServiceTiers: [default, priority, flex]
+            inference: {chat: true}
+          responses: *gpt54ChatFacts
       requestParameters:
         responses:
           sources:
