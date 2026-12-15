@@ -17,6 +17,7 @@ const ADVISER_RESPONSE_OVERHEAD_BYTES = 16 * 1024;
 export const DEFAULT_FUSION_CONFIG: FusionConfig = {
   version: 1,
   strategy: "ensemble",
+  cachedContextProviders: [],
   enabled: false,
   modelId: FUSION_MODEL_ID,
   adviserModels: ["local/qwen3:8b"],
@@ -104,7 +105,7 @@ export function prepareFusionAccounting(original: Record<string, unknown>, confi
       }
       // The certificate stays immutable. Dispatch serialization temporarily
       // replaces media slots, so it receives a mutable copy of admitted input.
-      return buildAggregatorBody(structuredClone(input), settings, proposals);
+      return buildAggregatorBody(structuredClone(input), settings, proposals, pinnedRoute.provider);
     },
   });
 }
@@ -116,11 +117,17 @@ export function normalizeFusionConfig(input: unknown): FusionConfig {
   const requestedAdvisers = value.adviserModels ?? DEFAULT_FUSION_CONFIG.adviserModels;
   if (!Array.isArray(requestedAdvisers) || requestedAdvisers.some((model) => !cleanModel(model))) throw new HttpError(400, "fusion_model_invalid", "fusion adviser model ids are invalid");
   const adviserModels = uniqueModels(requestedAdvisers).slice(0, MAX_ADVISERS);
+  const requestedCacheProviders = value.cachedContextProviders ?? DEFAULT_FUSION_CONFIG.cachedContextProviders ?? [];
+  if (!Array.isArray(requestedCacheProviders) || requestedCacheProviders.length > 8
+    || requestedCacheProviders.some(provider => typeof provider !== "string" || !/^[a-z][a-z0-9_-]{0,63}$/.test(provider))) {
+    throw new HttpError(400, "fusion_cache_provider_invalid", "cached context providers must be at most eight provider ids");
+  }
   const aggregatorModel = cleanModel(value.aggregatorModel ?? DEFAULT_FUSION_CONFIG.aggregatorModel);
   if (!aggregatorModel) throw new HttpError(400, "fusion_model_invalid", "fusion aggregator model id is invalid");
   const config: FusionConfig = {
     version: 1,
     strategy: value.strategy ?? "ensemble",
+    cachedContextProviders: [...new Set(requestedCacheProviders)],
     enabled: value.enabled === true,
     modelId: FUSION_MODEL_ID,
     adviserModels,
@@ -152,12 +159,13 @@ export function buildAdviserBody(original: Record<string, unknown>, model: strin
   };
 }
 
-export function buildAggregatorBody(original: Record<string, unknown>, config: FusionConfig, proposals: FusionProposal[]): Record<string, unknown> {
+export function buildAggregatorBody(original: Record<string, unknown>, config: FusionConfig, proposals: FusionProposal[], provider?: string): Record<string, unknown> {
   const body: Record<string, unknown> = { ...original, model: config.aggregatorModel };
   if (!proposals.length || !fusionMessagesValid(original.messages)) return body;
   const messages = [...original.messages] as ChatMessage[];
   const firstNonSystem = messages.findIndex((message) => message.role !== "system");
-  messages.splice(firstNonSystem === -1 ? messages.length : firstNonSystem, 0, fusionInstruction(proposals));
+  const preservePrefix = provider !== undefined && config.cachedContextProviders?.includes(provider);
+  messages.splice(preservePrefix || firstNonSystem === -1 ? messages.length : firstNonSystem, 0, fusionInstruction(proposals));
   return { ...body, messages };
 }
 
