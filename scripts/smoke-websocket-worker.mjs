@@ -335,8 +335,14 @@ try {
       const body = await response.text();
       const prefix = 'data: {"type":"response.created"}\n\n';
       const delta = `data: ${JSON.stringify({ type: "response.output_text.delta", delta: "x".repeat(20_000) })}\n\n`;
-      const last = `data: ${JSON.stringify({ type: "response.failed", response: { status: "failed", service_tier: "priority", usage: { input_tokens: 14, output_tokens: 8, input_tokens_details: { cached_tokens: 0, cache_write_tokens: 0 } } } })}\n\n`;
-      assert.equal(body, prefix + delta.repeat(110) + last);
+      const delivered = prefix + delta.repeat(110);
+      assert.ok(body.startsWith(delivered));
+      const last = body.slice(delivered.length);
+      assert.ok(last.startsWith("event: error\ndata: "));
+      assert.ok(last.endsWith("\n\n"));
+      const notice = JSON.parse(last.slice("event: error\ndata: ".length));
+      assert.deepEqual([notice.type, notice.status, notice.request_id, notice.error.type, notice.error.code], ["error", 502, response.headers.get("x-clawrouter-request-id"), "server_error", "upstream_error"]);
+      assert.match(notice.error.message, /unreadable SSE event/i);
     }
     let receipt;
     await until(async () => {
@@ -348,6 +354,7 @@ try {
     assert.equal(receipt.cost_basis, scenario === "cancel-stream" ? "manifest_reservation" : "manifest_pricing");
     const cost = scenario === "cancel-stream" ? receipt.reserved_cost_micros : 1_080;
     assert.equal(receipt.actual_cost_micros, cost);
+    if (!canceled) assert.deepEqual([receipt.input_tokens, receipt.output_tokens], [14, 8]);
     assert.deepEqual(await ledgerFacts(), before.map(({ spent }) => ({ spent: spent + cost, unsettled: 0 })));
   }
 
