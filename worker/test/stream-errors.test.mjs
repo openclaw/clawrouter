@@ -183,7 +183,9 @@ test("OpenAI non-stream rejections have a fallback even with no upstream body", 
   assert.equal(response.headers.get("x-request-id"), "upstream-fixture");
   assert.equal(response.headers.get("retry-after"), "17");
   assert.match(response.headers.get("content-type"), /application\/json/);
-  assert.equal((await response.json()).error.code, "rate_limit_exceeded");
+  const error = (await response.json()).error;
+  assert.equal(error.code, "rate_limit_exceeded");
+  assert.match(error.message, /wait.*Retry-After/i);
 });
 
 test("OpenAI native HTTP rejections fill unusable codes without losing native fields", async () => {
@@ -257,6 +259,35 @@ test("OpenAI SSE empty or malformed error blocks produce a correlated terminal",
     assert.doesNotMatch(body, /malformed provider text|"error": }/);
     assert.equal((await observed.result).delivery, "complete");
     await observed.retired;
+  }
+});
+
+test("OpenAI content-free SSE error objects get readable errors on delivery only", async () => {
+  const values = [
+    'event: error\ndata: {}',
+    'event: error\ndata: {"error":{}}',
+    'event: error\ndata: {"message":"   "}',
+    'data: {"error":{}}',
+    'data: {"type":"error"}',
+  ];
+  const prefixes = ["", 'data: {"type":"response.created"}\n\n', 'data: {"type":"response.completed"}\n\n'];
+  for (const format of ["openai.responses", "openai.chat_completions"]) for (const prefix of prefixes) for (const value of values) for (const ending of ["", "\n\n"]) {
+    const wire = prefix + value + ending;
+    const operation = new HttpOperation(), inspected = [];
+    const source = await normalizePreStreamError(chunkedSse([wire]), true, operation, { format: "openai", requestId: "router-fixture" }, true);
+    assert.equal(source.status, 200);
+    const inspection = { async push(bytes) { inspected.push(new TextDecoder().decode(bytes)); }, async end() {} };
+    const observed = observeUsage(source, operation, inspection, format, undefined, undefined, undefined, "router-fixture");
+    const delivered = await observed.response.text();
+    assert.ok(delivered.startsWith(prefix));
+    const frame = delivered.slice(prefix.length);
+    assert.ok(frame.startsWith("event: error\ndata: "));
+    const error = JSON.parse(frame.slice("event: error\ndata: ".length));
+    assert.equal(error.request_id, "router-fixture");
+    assert.equal(error.error.code, "upstream_error");
+    assert.ok(error.error.message.trim());
+    await observed.retired;
+    assert.equal(inspected.join(""), wire);
   }
 });
 

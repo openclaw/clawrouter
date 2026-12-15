@@ -31,7 +31,7 @@ const fixtureText = readFileSync(new URL("./fixtures/openclaw-fireworks-fast-con
 const lifetimeFixture = ownedLifetime(fixtureText, "fireworks_cancel");
 const { observerSource, observerCode, marker, assembledFixture, preserveFailures, retire } = lifetimeFixture;
 
-const workerOutcomePins = {"proxy.ts": "91224decbb5f58eb2cc7bae9c4dafb2ccf98211d9c842e2c33acb8431f4e6258", "proxy-response.ts": "fad6fbec2110d8a50a0b89196991af2f8c3edd37c379c5eb7571d83a5935c3fb", "http-operation.ts": "b530ed9b485191e2752d91a6f6384456f1ab551c97fef08d44919f507b221683"};
+const workerOutcomePins = {"proxy.ts": "91224decbb5f58eb2cc7bae9c4dafb2ccf98211d9c842e2c33acb8431f4e6258", "proxy-response.ts": "eeceb872fa52ddc3f1c4d71922cdb7e486a7b124884acf2a2ce2e2c45ea7a118", "http-operation.ts": "b530ed9b485191e2752d91a6f6384456f1ab551c97fef08d44919f507b221683"};
 const { bundleWorkerOutcome: bundleFireworksOutcome } = createWorkerOutcomeFixture(workerOutcomePins);
 
 function routerFixture() {

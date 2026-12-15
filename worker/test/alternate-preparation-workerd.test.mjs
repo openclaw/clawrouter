@@ -264,7 +264,7 @@ test('public alternate preparation joins held resolution/rejection and fences th
         assert.equal(response.status, expected, id);
         if (expected === 502) assert.equal(JSON.parse(response.text).error.code, 'upstream_error');
       }
-      if (expected === 429) assert.deepEqual(JSON.parse(response.text).error, { code: 'rate_limit_exceeded', message: 'Upstream request failed (HTTP 429).', type: 'rate_limit_error', param: null });
+      if (expected === 429) assert.deepEqual(JSON.parse(response.text).error, { code: 'rate_limit_exceeded', message: 'Upstream rate limit exceeded. Wait before trying again; follow Retry-After when provided.', type: 'rate_limit_error', param: null });
       report('alternate-assertion', { instance: 'fixed', case: id, stage: 'accounting-drain', status: response.status });
       await drain(); const s = await json('/state?case=' + id), sql = await json('/sql?case=' + id);
       report('alternate-assertion', { instance: 'fixed', case: id, stage: 'receipts', status: response.status });

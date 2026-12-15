@@ -132,7 +132,7 @@ for (const abortAtJoin of [false, true]) test(
     const response = await f.request({}, {}, "/v1/responses", caller.signal);
     assert.equal(response.status, abortAtJoin ? 502 : 429);
     const body = JSON.parse(await f.consume(response));
-    assert.deepEqual(body, abortAtJoin ? { error: { code: "upstream_error", message: "Upstream request failed before a response was available.", type: "server_error", param: null } } : { error: { code: "rate_limit_exceeded", message: "Upstream request failed (HTTP 429).", type: "rate_limit_error", param: null } });
+    assert.deepEqual(body, abortAtJoin ? { error: { code: "upstream_error", message: "Upstream request failed before a response was available.", type: "server_error", param: null } } : { error: { code: "rate_limit_exceeded", message: "Upstream rate limit exceeded. Wait before trying again; follow Retry-After when provided.", type: "rate_limit_error", param: null } });
     assert.equal(observed, 1); assert.equal(interceptions, 1); assert.equal(activeWhenQueued, true); assert.equal(caller.signal.aborted, abortAtJoin);
     assert.equal(f.sent.length, 1); assert.equal(f.events.length, 1);
     assert.equal(f.events[0].status, "client_error"); assert.equal(f.events[0].actual_cost_micros, 0);

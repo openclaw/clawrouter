@@ -239,7 +239,7 @@ test("failed alternate selection preserves the original rejection body and zero 
     assert.equal(response.status, 429);
     assert.equal(response.headers.get("retry-after"), "17");
     assert.equal(response.headers.has("x-clawrouter-grant-failover"), false);
-    assert.deepEqual(JSON.parse(await f.consume(response)).error, { code: "fixture_rejection", message: "Upstream request failed (HTTP 429).", type: "rate_limit_error", param: null });
+    assert.deepEqual(JSON.parse(await f.consume(response)).error, { code: "fixture_rejection", message: "Upstream rate limit exceeded. Wait before trying again; follow Retry-After when provided.", type: "rate_limit_error", param: null });
     assert.equal(canceled, false); assert.equal(f.sent.length, 1);
     assert.equal(f.events.length, 1); assert.equal(f.events[0].actual_cost_micros, 0);
     await assertBudgets(f, [0]);

@@ -254,7 +254,9 @@ function openAiFrameDelivery(replacement: () => Uint8Array) {
   function terminalTail() {
     if (forwarded || !size) return;
     const bytes = tail.subarray(0, size);
-    if (!isReadableSseTerminal(bytes)) return;
+    const terminal = sseTerminal(bytes);
+    if (!terminal) return;
+    if (terminal === "unreadable-error") return replacement();
     const suffix = bytes[size - 1] === 10 ? 1 : 2;
     const wire = new Uint8Array(size + suffix);
     wire.set(bytes); wire.fill(10, size);
@@ -342,7 +344,7 @@ function replaceMalformedSseErrors(wire: Uint8Array, skipFirst: boolean, limit: 
     else if (frame.start > start) {
       const { eventType, dataLines } = sseEventFields(wire.subarray(start, frame.start));
       const data = dataLines.join("\n"), done = data.trim() === "[DONE]", value = parseSseJsonObject(data);
-      if ((eventType === "error" || !!data.trim() && !done) && !value) {
+      if (isSseError(eventType, value) && (!value || !readableSseError(value)) || !!data.trim() && !done && !value) {
         (parts ??= []).push(wire.subarray(copied, start), replacement());
         copied = frame.end;
         terminal.seen = true;
@@ -358,12 +360,24 @@ function replaceMalformedSseErrors(wire: Uint8Array, skipFirst: boolean, limit: 
   return parts;
 }
 
-function isReadableSseTerminal(bytes: Uint8Array): boolean {
+function isSseError(eventType: string, value?: Record<string, unknown>): boolean {
+  return eventType === "error" || !!value && (value.error != null || value.type === "error");
+}
+
+function readableSseError(value: Record<string, unknown>): boolean {
+  const response = value.response && typeof value.response === "object" && !Array.isArray(value.response) ? value.response as Record<string, unknown> : undefined;
+  const error = value.error ?? response?.error ?? value;
+  const message = error && typeof error === "object" && !Array.isArray(error) ? (error as Record<string, unknown>).message : undefined;
+  return typeof message === "string" && !!message.trim();
+}
+
+function sseTerminal(bytes: Uint8Array): "readable" | "unreadable-error" | undefined {
   try {
     const { eventType, dataLines } = sseEventFields(bytes, true);
     const data = dataLines.join("\n"), value = parseSseJsonObject(data);
-    return eventType === "error" ? !!value : data.trim() === "[DONE]" || !!(value && (responseOutcome(value) || value.type === "response.canceled"));
-  } catch { return false; }
+    if (isSseError(eventType, value)) return value ? readableSseError(value) ? "readable" : "unreadable-error" : undefined;
+    if (data.trim() === "[DONE]" || value && (responseOutcome(value) || value.type === "response.canceled")) return "readable";
+  } catch { }
 }
 
 function parseSseJsonObject(data: string): Record<string, unknown> | undefined {
@@ -447,7 +461,7 @@ async function normalizeFirstSseEvent(response: Response, errorStatus: number | 
       }
       while (eventStart < sniffedLength) {
         const boundary = sseEventBoundary(sniffed, eventStart, sniffedLength);
-        if (!boundary && !(openAi && done && isReadableSseTerminal(sniffed.subarray(eventStart, sniffedLength)))) break;
+        if (!boundary && !(openAi && done && sseTerminal(sniffed.subarray(eventStart, sniffedLength)))) break;
         const event = classifySseEvent(sniffed.subarray(eventStart, boundary?.start ?? sniffedLength), openAi);
         eventStart = boundary?.end ?? sniffedLength;
         if (event.kind === "empty") continue;
@@ -593,7 +607,7 @@ function mappedUpstreamError(response: Response, upstream: NativeErrorDetails, s
   headers.delete("content-length");
   headers.delete("content-encoding");
   headers.set("content-type", "application/json; charset=utf-8");
-  const message = openAi ? cleanUpstreamMessage(upstream.message) || `Upstream request failed (HTTP ${status}).` : upstream.message ?? (response.ok ? "upstream request failed" : response.statusText || "upstream request failed");
+  const message = openAi ? cleanUpstreamMessage(upstream.message) || (status === 429 ? "Upstream rate limit exceeded. Wait before trying again; follow Retry-After when provided." : `Upstream request failed (HTTP ${status}).`) : upstream.message ?? (response.ok ? "upstream request failed" : response.statusText || "upstream request failed");
   if (openAi && !usableUpstreamCode(upstream.code)) upstream.code = status === 429 ? "rate_limit_exceeded" : status === 504 ? "upstream_timeout" : "upstream_error";
   const body = nativeBody ? { ...nativeBody, error: { ...nativeBody.error, code: upstream.code } } : native ? nativeErrorEnvelope(native, status, {
     ...upstream, message, requestId: upstream.requestId === undefined ? headers.get("request-id") ?? native.requestId : upstream.requestId,

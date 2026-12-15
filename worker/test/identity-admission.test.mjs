@@ -463,7 +463,7 @@ for (const failure of ['record-limit', 'ordinary-selection']) test('PUBLIC alter
     assert.equal(response.status, failure === 'record-limit' ? 503 : 429);
     const value = JSON.parse(text);
     if (failure === 'record-limit') assert.equal(value.error.code, 'identity_admission_unavailable');
-    else assert.deepEqual(value.error, { code: 'rate_limit_exceeded', message: 'Upstream request failed (HTTP 429).', type: 'rate_limit_error', param: null });
+    else assert.deepEqual(value.error, { code: 'rate_limit_exceeded', message: 'Upstream rate limit exceeded. Wait before trying again; follow Retry-After when provided.', type: 'rate_limit_error', param: null });
     assert.equal(alternateCalls, 1); assert.equal(f.sent.length, 1); assert.equal(f.events.length, 1);
     const event = f.events[0]; assert.equal(event.actual_cost_micros, 0); assert.equal(event.status, failure === 'record-limit' ? 'provider_error' : 'client_error');
     assert.equal(event.request_id, response.headers.get('x-clawrouter-request-id'));
