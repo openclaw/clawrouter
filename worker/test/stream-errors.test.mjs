@@ -81,7 +81,7 @@ test("blank native messages keep every other envelope value exact", async () => 
 });
 
 test("markup and truncated structured bodies use the status fallback", async () => {
-  for (const [contentType, body] of [["text/html; charset=utf-8", "<html><style>body{}</style>Bad gateway</html>"], ["application/json", '{"error":{"message":"cut'], [null, "<html>Bad gateway</html>"], ["text/event-stream", 'event: error\ndata: {"error":{"message":"cut\n\n']]) {
+  for (const [contentType, body] of [["text/html; charset=utf-8", "<html><style>body{}</style>Bad gateway</html>"], ["application/json", '{"error":{"message":"cut'], [null, "<html>Bad gateway</html>"], ["text/plain+json", '{"error":{"message":"cut'], ["text/event-stream", 'event: error\ndata: {"error":{"message":"cut\n\n']]) {
     const source = new Response(body, { status: 502 });
     if (contentType) source.headers.set("content-type", contentType); else source.headers.delete("content-type");
     const response = await normalizePreStreamError(source, true);
@@ -90,7 +90,7 @@ test("markup and truncated structured bodies use the status fallback", async () 
 });
 
 test("plain-text and string upstream errors keep their text", async () => {
-  const text = await normalizePreStreamError(new Response("  upstream connect error or disconnect/reset before headers\n", { status: 502, headers: { "content-type": "text/plain" } }), true);
+  const text = await normalizePreStreamError(new Response("  upstream connect error or disconnect/reset before headers\n", { status: 502, headers: { "content-type": "Text/Plain; charset=utf-8" } }), true);
   assert.equal(text.status, 502);
   assert.deepEqual(await text.json(), { error: { message: "upstream connect error or disconnect/reset before headers", type: "upstream_error", code: 502 } });
   const string = await normalizePreStreamError(Response.json({ error: "model not found" }, { status: 404 }), true);

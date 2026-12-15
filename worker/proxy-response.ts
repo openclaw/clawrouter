@@ -232,7 +232,7 @@ export async function normalizePreStreamError(response: Response, streamingReque
       // whitespace and extension fields instead of rebuilding their envelope.
       const envelope = native && nativeJsonError(body, native);
       if (envelope && envelope.error.message.trim()) return new Response(body, { status: response.status, statusText: response.statusText, headers: response.headers });
-      return mappedUpstreamError(response, upstreamError(body, response.headers.get("content-type")?.toLowerCase().startsWith("text/plain")), response.status, native, envelope || undefined);
+      return mappedUpstreamError(response, upstreamError(body, response.headers.get("content-type")?.split(";")[0].trim().toLowerCase() === "text/plain"), response.status, native, envelope || undefined);
     } catch {
       // Failure to read error details cannot replace an accepted HTTP status.
       // The operation still owns cancellation and the accounting cause.
