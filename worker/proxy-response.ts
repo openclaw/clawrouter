@@ -232,7 +232,7 @@ export async function normalizePreStreamError(response: Response, streamingReque
       // whitespace and extension fields instead of rebuilding their envelope.
       const envelope = native && nativeJsonError(body, native);
       if (envelope && envelope.error.message.trim()) return new Response(body, { status: response.status, statusText: response.statusText, headers: response.headers });
-      return mappedUpstreamError(response, upstreamError(body), response.status, native, envelope || undefined);
+      return mappedUpstreamError(response, upstreamError(body, response.headers.get("content-type")?.toLowerCase().startsWith("text/plain")), response.status, native, envelope || undefined);
     } catch {
       // Failure to read error details cannot replace an accepted HTTP status.
       // The operation still owns cancellation and the accounting cause.
@@ -411,18 +411,18 @@ function mappedUpstreamError(response: Response, upstream: NativeErrorDetails, s
 
 function nativeJsonError(body: string, native: NativeErrorContext): { error: { message: string } } | undefined {
   try {
-    const value = JSON.parse(body), error = value?.error;
+    const value = JSON.parse(body, (_key, value, context?: { source: string }) => typeof value === "number" ? (JSON as unknown as { rawJSON(text: string): unknown }).rawJSON(context!.source) : value), error = value?.error;
     if (!error || typeof error.message !== "string" || typeof error.type !== "string") return undefined;
     return (native.format === "anthropic" ? value.type === "error" && (typeof value.request_id === "string" || value.request_id === null) : Object.hasOwn(error, "param") && Object.hasOwn(error, "code")) ? value : undefined;
   } catch { return undefined; }
 }
 
-function upstreamError(body: string): NativeErrorDetails {
+function upstreamError(body: string, text = true): NativeErrorDetails {
   let value: unknown;
   try {
     const eventData = firstSseData(body);
     value = JSON.parse(eventData || body);
-  } catch { return body.trim() ? { message: body.trim().slice(0, 1000) } : {}; }
+  } catch { return text && body.trim() ? { message: body.trim().slice(0, 1000) } : {}; }
   if (!value || typeof value !== "object" || Array.isArray(value)) return {};
   const error = "error" in value && value.error && typeof value.error === "object" && !Array.isArray(value.error) ? value.error as Record<string, unknown> : value as Record<string, unknown>;
   return {

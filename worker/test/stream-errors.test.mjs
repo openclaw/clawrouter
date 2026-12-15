@@ -75,6 +75,18 @@ test("empty upstream error messages fall back to the HTTP status", async () => {
   assert.deepEqual(await healthy.json(), { error: { message: "upstream sent an error event without error details", type: "upstream_error", code: 429 } });
 });
 
+test("blank native messages keep every other envelope value exact", async () => {
+  const response = await normalizePreStreamError(new Response('{"error":{"message":"","type":"invalid_request_error","param":null,"code":null,"details":{"request_counter":9007199254740993,"ratio":1.0}}}', { status: 400, headers: { "content-type": "application/json" } }), true, undefined, { format: "openai", requestId: "req_fixture" });
+  assert.equal(await response.text(), '{"error":{"message":"upstream returned HTTP 400 without error details","type":"invalid_request_error","param":null,"code":null,"details":{"request_counter":9007199254740993,"ratio":1.0}}}');
+});
+
+test("markup and truncated structured bodies use the status fallback", async () => {
+  for (const [contentType, body] of [["text/html; charset=utf-8", "<html><style>body{}</style>Bad gateway</html>"], ["application/json", '{"error":{"message":"cut']]) {
+    const response = await normalizePreStreamError(new Response(body, { status: 502, headers: { "content-type": contentType } }), true);
+    assert.deepEqual(await response.json(), { error: { message: "upstream returned HTTP 502 without error details", type: "upstream_error", code: 502 } });
+  }
+});
+
 test("plain-text and string upstream errors keep their text", async () => {
   const text = await normalizePreStreamError(new Response("  upstream connect error or disconnect/reset before headers\n", { status: 502, headers: { "content-type": "text/plain" } }), true);
   assert.equal(text.status, 502);
