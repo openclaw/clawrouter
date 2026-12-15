@@ -200,6 +200,63 @@ test("OpenAI native HTTP rejections fill unusable codes without losing native fi
   }
 });
 
+test("OpenAI rejection details arriving after 250 ms retain their real message", async t => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  for (const streaming of [false, true]) for (const sse of [false, true]) {
+    const value = { error: { message: "This model's context length was exceeded.", type: "invalid_request_error", code: "context_length_exceeded", param: null } };
+    const body = sse ? `event: error\ndata: ${JSON.stringify(value)}\n\n` : JSON.stringify(value);
+    let canceled = 0;
+    const source = new Response(new ReadableStream({ start(controller) {
+      setTimeout(() => { controller.enqueue(encoder.encode(body)); controller.close(); }, 400);
+    }, cancel() { canceled++; } }), { status: 400, headers: { "content-type": sse ? "text/event-stream" : "application/json", "x-request-id": "upstream-fixture" } });
+    const operation = new HttpOperation(undefined, 2000);
+    const pending = normalizePreStreamError(source, streaming, operation, { format: "openai", requestId: "router-fixture" }, true);
+    t.mock.timers.tick(400);
+    const response = await pending;
+    assert.equal(response.status, 400);
+    assert.equal(response.headers.get("x-request-id"), "upstream-fixture");
+    assert.deepEqual((await response.json()).error, value.error);
+    assert.equal(canceled, 0);
+    assert.equal(operation.signal.aborted, false);
+    operation.stop("complete");
+  }
+});
+
+test("OpenAI oversized HTTP rejections truncate the real message instead of discarding it", async () => {
+  for (const streaming of [false, true]) for (const split of [false, true]) for (const paddingFirst of [false, true]) {
+    const message = "Context length exceeded: Bearer fixture-key\n" + "detail ".repeat(12_000);
+    const value = { ...(paddingFirst ? { padding: "p".repeat(70_000) } : {}), error: { message, type: "invalid_request_error", code: "context_length_exceeded", param: "input" } };
+    const body = JSON.stringify(value), chunks = split ? body.match(/.{1,4096}/gs) : [body];
+    let index = 0;
+    const source = new Response(new ReadableStream({ pull(controller) {
+      if (index === chunks.length) controller.close();
+      else controller.enqueue(encoder.encode(chunks[index++]));
+    } }), { status: 400, headers: { "content-type": "application/json", "x-request-id": "upstream-fixture" } });
+    const response = await normalizePreStreamError(source, streaming, new HttpOperation(), { format: "openai", requestId: "router-fixture" }, true);
+    const error = (await response.json()).error;
+    assert.equal(response.status, 400);
+    assert.equal(response.headers.get("x-request-id"), "upstream-fixture");
+    assert.equal(error.code, "context_length_exceeded");
+    assert.equal(error.type, "invalid_request_error");
+    assert.equal(error.message, ("Context length exceeded: [redacted] " + "detail ".repeat(12_000)).slice(0, 1024));
+    assert.doesNotMatch(error.message, /fixture-key/);
+  }
+});
+
+test("OpenAI oversized HTTP errors preserve nested and duplicate-field JSON semantics", async () => {
+  const padding = '"padding":"' + "p".repeat(1024 * 1024 + 1) + '"';
+  for (const error of [
+    `{"error":{"message":"stale"},${padding},"error":{"message":"Real \\"quoted\\" error \\u263a","code":"context_length_exceeded"}}`,
+    `{${padding},"error":null,"response":{"error":{"message":"Nested provider error","code":"context_length_exceeded"}}}`,
+  ]) {
+    const expected = JSON.parse(error), details = expected.error ?? expected.response.error;
+    const response = await normalizePreStreamError(new Response(error, { status: 400 }), false, new HttpOperation(), { format: "openai", requestId: "router-fixture" }, true);
+    const actual = (await response.json()).error;
+    assert.equal(actual.message, details.message);
+    assert.equal(actual.code, details.code);
+  }
+});
+
 test("OpenAI known rejections keep status and headers if error details stall", async t => {
   t.mock.timers.enable({ apis: ["setTimeout"] });
   for (const contentType of ["application/json", "text/event-stream"]) {
@@ -212,7 +269,7 @@ test("OpenAI known rejections keep status and headers if error details stall", a
     operation.acceptRejection(429);
     const pending = normalizePreStreamError(source, false, operation, { format: "openai", requestId: "router-fixture" }, true);
     await entered;
-    t.mock.timers.tick(250);
+    t.mock.timers.tick(5000);
     const response = await pending;
     assert.equal(response.status, 429);
     assert.equal(response.headers.get("retry-after"), "17");
@@ -220,6 +277,27 @@ test("OpenAI known rejections keep status and headers if error details stall", a
     assert.equal((await response.json()).error.code, "rate_limit_exceeded");
     assert.equal(operation.signal.aborted, false);
     assert.equal(canceled, 1);
+  }
+});
+
+test("OpenAI rejection inspection cannot outlive the owning operation deadline", async t => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  for (const sse of [false, true]) {
+    let begin, canceled = 0;
+    const entered = new Promise(resolve => { begin = resolve; });
+    const source = new Response(new ReadableStream({ pull() { begin(); }, cancel() { canceled++; } }, { highWaterMark: 0 }), { status: 400, headers: { "content-type": sse ? "text/event-stream" : "application/json" } });
+    const operation = new HttpOperation(undefined, 700);
+    operation.acceptRejection(400);
+    const pending = normalizePreStreamError(source, false, operation, { format: "openai", requestId: "router-fixture" }, true);
+    await entered;
+    t.mock.timers.tick(700);
+    const observed = observeUsage(await pending, operation, undefined, "openai.responses", undefined, undefined, undefined, "router-fixture");
+    assert.equal(observed.response.status, 400);
+    assert.equal((await observed.response.json()).error.code, "upstream_error");
+    assert.equal(operation.status, "client_error");
+    assert.equal(operation.signal.aborted, true);
+    assert.equal(canceled, 1);
+    await observed.retired;
   }
 });
 
@@ -373,23 +451,42 @@ test("OpenAI native Responses failures repair missing messages only on the clien
 
 test("OpenAI native SSE error messages use the HTTP sanitizer and size bound", async () => {
   const prefix = 'data: {"type":"response.created"}\n\n';
-  for (const native of [false, true]) for (const ending of ["", "\n\n"]) for (const message of ["Quota check failed: Bearer fixture-key", "Provider detail: " + "x".repeat(2048)]) {
+  for (const native of [false, true]) for (const ending of ["", "\n\n"]) for (const status of [undefined, 429]) for (const message of ["Quota check failed: Bearer fixture-key", "Provider detail: " + "x".repeat(2048), "Line one\nLine two\tRetry later", "Credential sk-fixture rejected", "Clean native provider error"]) {
     const details = { message, code: "rate_limit_exceeded", type: "rate_limit_error" };
-    const value = native ? { type: "response.failed", status: 429, response: { error: details } } : { type: "error", status: 429, error: details };
-    const frame = (native ? "event: response.failed\n" : "event: error\n") + "data: " + JSON.stringify(value) + ending;
+    const value = native ? { type: "response.failed", ...(status ? { status } : {}), response: { id: "response-fixture", status: "failed", usage: { input_tokens: 4, output_tokens: 2 }, error: details }, sequence_number: 7 } : { type: "error", ...(status ? { status } : {}), error: details, provider_detail: "retain" };
+    const event = native ? "event: response.failed\n" : "event: error\n";
+    const fields = "id: event-fixture\nretry: 123\n: provider comment\n" + event;
+    const frame = fields + "data: " + JSON.stringify(value) + ending;
     const inspected = [];
     const inspection = { async push(bytes) { inspected.push(new TextDecoder().decode(bytes)); }, async end() {} };
     const observed = observeUsage(chunkedSse([prefix, frame]), new HttpOperation(), inspection, "openai.responses", undefined, undefined, undefined, "router-fixture");
     const delivered = await observed.response.text();
-    assert.ok(delivered.startsWith(prefix + "event: error\ndata: "));
-    const error = JSON.parse(delivered.slice(prefix.length + "event: error\ndata: ".length));
-    assert.deepEqual([error.status, error.request_id, error.error.code], [429, "router-fixture", "rate_limit_exceeded"]);
-    assert.ok(error.error.message.length <= 1024);
-    assert.ok(error.error.message.startsWith(message.startsWith("Quota") ? "Quota check failed:" : "Provider detail:"));
+    assert.ok(delivered.startsWith(prefix + fields));
+    const error = JSON.parse(delivered.slice(prefix.length + fields.length + "data: ".length));
+    const expectedMessage = message.replace(/Bearer fixture-key|sk-fixture/g, "[redacted]").replace(/[\n\t]/g, " ").slice(0, 1024);
+    assert.deepEqual(error, native ? { ...value, response: { ...value.response, error: { ...details, message: expectedMessage } } } : { ...value, error: { ...details, message: expectedMessage } });
+    assert.equal(delivered, prefix + fields + "data: " + JSON.stringify(error) + "\n\n");
     assert.doesNotMatch(delivered, /fixture-key/);
-    if (message.startsWith("Quota")) assert.match(error.error.message, /\[redacted\]/);
     await observed.retired;
     assert.equal(inspected.join(""), prefix + frame);
+  }
+});
+
+test("OpenAI sanitizes multiline native SSE messages without replacing provider fields", async () => {
+  for (const newline of ["\n", "\r\n", "\r"]) for (const ending of ["", newline + newline]) for (const split of [false, true]) {
+    const fields = "event: response.failed" + newline + "id: event-fixture" + newline;
+    const value = { type: "response.failed", response: { id: "response-fixture", status: "failed", error: { message: "Rejected Bearer fixture-key\nTry later", code: "provider_busy" } } };
+    const body = JSON.stringify(value), at = body.indexOf('"response":');
+    const wire = fields + "data: " + body.slice(0, at) + newline + "data: " + body.slice(at) + ending;
+    const inspected = [], inspection = { async push(bytes) { inspected.push(Buffer.from(bytes)); }, async end() {} };
+    const observed = observeUsage(chunkedSse(split ? [...wire] : [wire]), new HttpOperation(), inspection, "openai.responses", undefined, undefined, undefined, "router-fixture");
+    const delivered = await observed.response.text();
+    assert.ok(delivered.startsWith(fields));
+    const actual = JSON.parse(delivered.slice(fields.length + 6));
+    assert.deepEqual(actual, { ...value, response: { ...value.response, error: { ...value.response.error, message: "Rejected [redacted] Try later" } } });
+    assert.equal(Object.hasOwn(actual, "status"), false);
+    await observed.retired;
+    assert.equal(Buffer.concat(inspected).toString(), wire);
   }
 });
 

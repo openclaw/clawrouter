@@ -118,6 +118,24 @@ test("a lane-specific socket deadline also explains closure to another active la
   assert.deepEqual(f.settled.map(op => op.outcome), ["timeout", "router_error"]);
 });
 
+test("existing WebSocket rejection kinds retain their error types", async t => {
+  for (const code of ["response_timeout", "continuation_unavailable", "accounting_unavailable"]) {
+    const f = fixture(t, {
+      publish: code === "continuation_unavailable" ? async () => { throw new Error("fixture publication failed"); } : undefined,
+      settle: code === "accounting_unavailable" ? async () => { throw new Error("fixture accounting failed"); } : undefined,
+    });
+    f.client.receive(create("lane"));
+    await tick();
+    if (code === "response_timeout") f.session.timeout(f.session.active.get("lane"));
+    else respond(f, "lane");
+    await tick();
+    const frame = f.client.sent.map(JSON.parse).find(frame => frame.error?.code === code);
+    assert.equal(frame?.error.type, "invalid_request_error", code);
+    assert.equal(f.client.closed, true);
+    assert.equal(f.settled.length, 1);
+  }
+});
+
 test("upstream errors and metadata remain exact and completed reservations settle once", async (t) => {
   const f = fixture(t);
   f.client.receive(create("lane"));

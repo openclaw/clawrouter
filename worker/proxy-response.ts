@@ -14,6 +14,7 @@ import { createSseUsageInspector, extractUsageTokens, responseOutcome, usageInsp
 import { HttpOperation, InternalHttpAbort } from "./http-operation.ts";
 import { HttpError } from "./http-error.ts";
 import { nativeErrorEnvelope, type NativeErrorContext, type NativeErrorDetails } from "./native-errors.ts";
+import { createJsonTokenizer } from "./json-tokens.ts";
 
 import type { HostedSearchUsage } from "./responses-hosted-usage.ts";
 
@@ -261,13 +262,14 @@ function openAiFrameDelivery(replacement: (value?: Record<string, unknown>) => U
   let tail = new Uint8Array(0), size = 0, lineContent = false, skipLf = false, boundaryCr = false, forwarded = false;
   function terminalTail() {
     if (forwarded || !size) return;
-    const bytes = tail.subarray(0, size);
+    let bytes: Uint8Array = tail.subarray(0, size);
     const terminal = sseTerminal(bytes);
     if (!terminal) return;
     if (terminal === "unreadable-error") return replacement(parseSseJsonObject(sseEventFields(bytes).dataLines.join("\n")));
-    const suffix = bytes[size - 1] === 10 ? 1 : 2;
-    const wire = new Uint8Array(size + suffix);
-    wire.set(bytes); wire.fill(10, size);
+    bytes = sanitizeSseErrorMessage(bytes) ?? bytes;
+    const suffix = bytes[bytes.length - 1] === 10 ? 1 : 2;
+    const wire = new Uint8Array(bytes.length + suffix);
+    wire.set(bytes); wire.fill(10, bytes.length);
     return wire;
   }
   return { hasForwardedTail: () => forwarded, hasPendingWork: () => !!size && sseEventFields(tail.subarray(0, size)).dataLines.some(data => !!data.trim()), terminalTail, push(chunk: Uint8Array, terminalDelivered: boolean) {
@@ -361,6 +363,8 @@ function replaceMalformedSseErrors(wire: Uint8Array, limit: number, terminal: { 
         copied = frame.end;
         terminal.seen = true;
       } else if (done || value && value.type !== "response.metadata") {
+        const sanitized = isSseError(eventType, value) ? sanitizeSseErrorMessage(wire.subarray(start, frame.end), value) : undefined;
+        if (sanitized) { (parts ??= []).push(wire.subarray(copied, start), sanitized); copied = frame.end; }
         terminal.seen = done || !!(value && (eventType === "error" || responseOutcome(value) || value.type === "response.canceled"));
       }
     }
@@ -377,7 +381,21 @@ function isSseError(eventType: string, value?: Record<string, unknown>): boolean
 
 function readableSseError(value: Record<string, unknown>): boolean {
   const message = upstreamErrorObject(value).message;
-  return typeof message === "string" && !!message.trim() && cleanUpstreamMessage(message) === message;
+  return typeof message === "string" && !!cleanUpstreamMessage(message);
+}
+
+function sanitizeSseErrorMessage(bytes: Uint8Array, value = parseSseJsonObject(sseEventFields(bytes).dataLines.join("\n"))): Uint8Array | undefined {
+  if (!value || !isSseError(sseEventFields(bytes).eventType, value)) return;
+  const error = upstreamErrorObject(value), message = typeof error.message === "string" ? cleanUpstreamMessage(error.message) : undefined;
+  if (!message || message === error.message) return;
+  error.message = message;
+  let written = false;
+  const wire = new TextDecoder().decode(bytes).replace(/^data(?::[^\r\n]*)?(\r\n|\r|\n|$)/gm, (_, ending: string) => {
+    if (written) return "";
+    written = true;
+    return `data: ${JSON.stringify(value)}${ending}`;
+  });
+  return new TextEncoder().encode(wire);
 }
 
 function sseTerminal(bytes: Uint8Array): "readable" | "unreadable-error" | undefined {
@@ -424,11 +442,11 @@ export async function normalizePreStreamError(response: Response, streamingReque
   if (!streamingRequested && !(openAi && response.status >= 400)) return response;
   const eventStream = response.headers.get("content-type")?.toLowerCase().includes("text/event-stream") === true;
   if (response.status >= 400) {
-    const inspection = openAi && response.body ? new HttpOperation(operation.signal, 250) : operation;
+    const inspection = openAi && response.body ? new HttpOperation(operation.signal, 5000) : operation;
     if (inspection !== operation && eventStream) operation.acceptRejection(response.status);
     try {
       if (eventStream && response.body) return await normalizeFirstSseEvent(response, response.status, inspection, native, openAi);
-      const body = await readLimited(response, 64 * 1024, inspection);
+      const body = await readLimited(response, 64 * 1024, inspection, openAi);
       // Valid native JSON errors are already the wire contract: preserve even
       // whitespace and extension fields instead of rebuilding their envelope.
       const upstream = upstreamError(body);
@@ -682,18 +700,65 @@ function firstSseData(body: string): string | null {
   return dataLines.length > 0 ? dataLines.join("\n") : null;
 }
 
-async function readLimited(response: Response, limit: number, operation: HttpOperation): Promise<string> {
+function errorBodyProjection() {
+  const root: Record<string, unknown> = {}, frames: { value?: Record<string, unknown>; key?: string }[] = [];
+  let scalar = "", capture: "key" | "string" | "number" | undefined;
+  const current = () => frames[frames.length - 1];
+  const selected = () => current()?.value && (["message", "type", "code", "param", "request_id", "status", "error"].includes(current().key ?? "") || current().value === root && current().key === "response");
+  const assign = (value: unknown) => { if (selected()) current().value![current().key!] = value; };
+  const parser = createJsonTokenizer(token => {
+    switch (token.name) {
+      case "startObject":
+      case "startArray": {
+        if (frames.length >= 64) throw new Error("Error details exceed the inspection depth.");
+        const parent = current(), key = parent?.key;
+        const value = token.name !== "startObject" ? undefined : !frames.length ? root : parent.value && (key === "error" || parent.value === root && key === "response") ? {} : undefined;
+        assign(token.name === "startArray" ? [] : value);
+        frames.push({ value }); break;
+      }
+      case "endObject":
+      case "endArray": frames.pop(); break;
+      case "startKey": scalar = ""; capture = current()?.value ? "key" : undefined; break;
+      case "endKey": if (capture === "key") current().key = scalar; capture = undefined; break;
+      case "startString": scalar = ""; capture = selected() ? "string" : undefined; break;
+      case "startNumber": scalar = ""; capture = selected() ? "number" : undefined; break;
+      case "stringChunk":
+      case "numberChunk": if (capture) scalar += token.value.slice(0, Math.max(0, (capture === "key" || capture === "number" ? 64 : 8192) - scalar.length)); break;
+      case "endString": if (capture === "string") assign(scalar); capture = undefined; break;
+      case "endNumber": if (capture === "number") assign(Number(scalar)); capture = undefined; break;
+      case "nullValue":
+      case "trueValue":
+      case "falseValue": assign(token.value); break;
+    }
+  });
+  return { push: parser.push, end() { parser.end(); return JSON.stringify(root); } };
+}
+
+async function readLimited(response: Response, limit: number, operation: HttpOperation, openAi = false): Promise<string> {
   if (!response.body) return "";
   const reader = response.body.getReader(), decoder = new TextDecoder();
   let size = 0, text = "";
+  let projection: ReturnType<typeof errorBodyProjection> | undefined;
   try {
     while (true) {
       const { done, value } = await operation.wait(reader.read());
       if (done) break;
       size += value.byteLength;
-      if (size > limit) return "";
-      text += decoder.decode(value, { stream: true });
+      if (!openAi && size > limit) return "";
+      if (size > limit && !projection) {
+        projection = errorBodyProjection();
+        for (let offset = 0; offset < text.length; offset += 4096) projection.push(text.slice(offset, offset + 4096));
+        text = "";
+      }
+      for (let offset = 0; offset < value.length; offset += 4096) {
+        const part = decoder.decode(value.subarray(offset, offset + 4096), { stream: true });
+        projection?.push(part);
+        if (size <= limit) text += part;
+      }
     }
-    return text + decoder.decode();
+    const final = decoder.decode();
+    projection?.push(final);
+    const projected = projection?.end();
+    return size > limit ? projected ?? "" : text + final;
   } finally { void reader.cancel(operation.signal.reason).catch(() => undefined); reader.releaseLock(); }
 }
