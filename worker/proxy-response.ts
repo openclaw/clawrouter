@@ -417,7 +417,7 @@ function nativeJsonError(body: string, native: NativeErrorContext): { error: { m
   } catch { return undefined; }
 }
 
-function upstreamError(body: string, text = true): NativeErrorDetails {
+function upstreamError(body: string, text = false): NativeErrorDetails {
   let value: unknown;
   try {
     const eventData = firstSseData(body);

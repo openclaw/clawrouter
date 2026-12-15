@@ -81,8 +81,10 @@ test("blank native messages keep every other envelope value exact", async () => 
 });
 
 test("markup and truncated structured bodies use the status fallback", async () => {
-  for (const [contentType, body] of [["text/html; charset=utf-8", "<html><style>body{}</style>Bad gateway</html>"], ["application/json", '{"error":{"message":"cut']]) {
-    const response = await normalizePreStreamError(new Response(body, { status: 502, headers: { "content-type": contentType } }), true);
+  for (const [contentType, body] of [["text/html; charset=utf-8", "<html><style>body{}</style>Bad gateway</html>"], ["application/json", '{"error":{"message":"cut'], [null, "<html>Bad gateway</html>"], ["text/event-stream", 'event: error\ndata: {"error":{"message":"cut\n\n']]) {
+    const source = new Response(body, { status: 502 });
+    if (contentType) source.headers.set("content-type", contentType); else source.headers.delete("content-type");
+    const response = await normalizePreStreamError(source, true);
     assert.deepEqual(await response.json(), { error: { message: "upstream returned HTTP 502 without error details", type: "upstream_error", code: 502 } });
   }
 });
