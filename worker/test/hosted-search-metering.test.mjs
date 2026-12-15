@@ -290,7 +290,17 @@ for (const [name, later] of [
   ['unresolvable anonymous post-terminal search', { type: 'response.output_item.done', item: { ...search(), id: undefined } }],
 ]) test(name + ' invalidates only call completeness, never mints a fee', async t => {
   const f = setup(t), body = sse(done(search()), frame(terminal([search()])), later, '[DONE]');
-  upstream(t, body, true); const r = await f.request({ stream: true }); assert.equal(await r.text(), body); await f.drain();
+  upstream(t, body, true); const r = await f.request({ stream: true }); const delivered = await r.text();
+  if (name === 'conflicting repeated terminal status') {
+    const prefix = sse(done(search()), frame(terminal([search()]))), suffix = sse('[DONE]');
+    assert.ok(delivered.startsWith(prefix)); assert.ok(delivered.endsWith(suffix));
+    const notice = delivered.slice(prefix.length, -suffix.length);
+    assert.ok(notice.startsWith('event: error\ndata: '));
+    const error = JSON.parse(notice.slice('event: error\ndata: '.length));
+    assert.deepEqual([error.type, error.status, error.request_id, error.error.code], ['error', 502, r.headers.get('x-clawrouter-request-id'), 'upstream_error']);
+    assert.match(error.error.message, /unreadable SSE event/i);
+  } else assert.equal(delivered, body);
+  await f.drain();
   assertAudit(f.events[0], 1, false, 56); assert.equal(f.events[0].hosted_tool_cost_micros, null);
   assert.equal(await spent(f), 56); assert.equal((await providerBudgetStatus(f.env, 'openai', 1_000_000)).spentMicros, 56);
 });
