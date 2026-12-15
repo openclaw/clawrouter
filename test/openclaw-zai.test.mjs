@@ -379,9 +379,11 @@ function upstreamFixture() {
       return Response.json({ proof, calls: matching.length, expired: matching.some(call => call.fixtureExpired === true),
         source: matching.length === 1 ? { ...matching[0].source, id, calls: 1, expired: matching[0].fixtureExpired === true } : null }, { status: failed ? 503 : 200 });
     }
-    const id = request.headers.get("authorization").replace(/^Bearer fixture-upstream-/, "");
+    const authorization = request.headers.get("authorization");
+    const id = authorization?.replace(/^Bearer fixture-upstream-/, "");
     const ownership = controlOwners[id] ?? globalOwnership;
-    const body = await ownership.track("request-json", request.json()); const call = { id, source: { cancelCalls: 0, cancelReturned: 0, settled: false, active: 0, failed: 0 }, url: request.url, authorization: request.headers.get("authorization"), apiKey: request.headers.get("api-key"), xApiKey: request.headers.get("x-api-key"), body }; calls.push(call);
+    const body = await ownership.track("request-json", request.json()); const call = { id, source: { cancelCalls: 0, cancelReturned: 0, settled: false, active: 0, failed: 0 }, url: request.url, authorization, apiKey: request.headers.get("api-key"), xApiKey: request.headers.get("x-api-key"), body }; calls.push(call);
+    if (authorization === null) throw new TypeError("Missing upstream authorization");
     const outcome = outcomes[id.replace(/-rotated$/, "")];
     if (outcome?.startsWith("http")) return Response.json({ error: { message: "synthetic provider rejection" } }, { status: Number(outcome.slice(4)) });
     const frame = value => "data: " + JSON.stringify(value) + "\\n\\n";
