@@ -216,7 +216,7 @@ for (const cause of ["deadline", "caller"]) for (const late of ["admit", "reject
     await release();
     const response = await pending;
     assert.equal(response.status, 502);
-    assert.deepEqual(response.body, { error: { message: "upstream request to provider openai failed", type: "server_error", param: null, code: "provider_unavailable" } });
+    assert.deepEqual(response.body, { error: { message: `upstream request to provider openai ${cause === "caller" ? "failed" : "timed out"}`, type: "server_error", param: null, code: "provider_unavailable" } });
     assert.equal(response.headers.get("x-clawrouter-error-code"), "provider_unavailable");
     const completed = await control("/fixture-state");
     assert.equal(completed.preparationFinishedAtResponse, true); assert.equal(completed.preparationFinished, true);
