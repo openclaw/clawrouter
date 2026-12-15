@@ -15,7 +15,12 @@ for (const alternate of [false, true]) test(
     const response = await f.request();
     assert.equal(response.status, 502);
     assert.equal(response.headers.has("location"), false);
-    assert.equal(JSON.parse(await f.consume(response)).error.code, "upstream_error");
+    assert.equal(response.headers.get("x-clawrouter-error-code"), "provider_unavailable");
+    const body = JSON.parse(await f.consume(response));
+    assert.equal(body.error.code, "provider_unavailable");
+    assert.match(body.error.message, /redirect.*refused/i);
+    assert.match(body.error.message, /final upstream endpoint/i);
+    assert.doesNotMatch(body.error.message, /private-destination|synthetic-access|before a response was available/);
     assert.equal(f.sent.length, alternate ? 2 : 1);
     assert.ok(f.sent.every(request => request.redirect === "manual"));
     assert.equal(canceled, true);

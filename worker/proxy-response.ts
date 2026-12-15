@@ -65,7 +65,7 @@ export function observeUsage(response: Response, operation = new HttpOperation()
   const sse = !nativeChat && !bedrock && !compact && !images && !responses && eventStream ? createSseUsageInspector(revokeRejection, bodyInspection?.acceptJson, usageContext, checkpoints?.accept) : null;
   const reportStreamFailure = !!openAiRequestId && response.ok && eventStream && (responseFormat === "openai.responses" || responseFormat === "openai.chat_completions");
   const frames = reportStreamFailure ? openAiFrameDelivery(() => openAiStreamError(openAiRequestId!)) : undefined;
-  let deliveredTerminal = false;
+  let deliveredTerminal = false, deliveredCompletion = false;
   let inspect = !validated && !nativeChat && !bedrock && !compact && !images && !responses && !sse && responseFormat !== "minimax.h3_images" && json;
   const searchTariff = responseFormat === "perplexity.search" && tariff?.kind === "successful_request";
   const decoder = new TextDecoder("utf-8", { fatal: searchTariff });
@@ -140,7 +140,7 @@ export function observeUsage(response: Response, operation = new HttpOperation()
     downstream.enqueue(openAiStreamError(openAiRequestId!, reason));
     downstream.close();
   }
-  function hasDeliveredTerminal() { return deliveredTerminal && !frames?.hasPendingWork() && !frames?.hasForwardedTail(); }
+  function hasDeliveredTerminal() { return deliveredCompletion || deliveredTerminal && !frames?.hasPendingWork() && !frames?.hasForwardedTail(); }
   function aborted() {
     if (finished) return;
     const report = reportStreamFailure && signal.reason instanceof InternalHttpAbort && signal.reason.cause === "deadline";
@@ -213,6 +213,7 @@ export function observeUsage(response: Response, operation = new HttpOperation()
           } else controller.enqueue(next.value);
           if (framed) {
             deliveredTerminal = framed.terminal || (responses ?? sse)?.hasTerminal() === true;
+            deliveredCompletion ||= (responses ?? sse)?.hasCompletedTerminal() === true;
           }
         }
         return;

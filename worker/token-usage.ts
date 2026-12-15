@@ -181,6 +181,7 @@ export function createSseUsageInspector(revokeRejection?: () => void, acceptJson
   return {
     push: frames.push,
     hasTerminal: accumulator.hasTerminal,
+    hasCompletedTerminal: accumulator.hasCompletedTerminal,
     end() {
       if (!acceptJson && !observeFrame) return;
       if (frames.overflowed()) observeFrame?.({ kind: "unavailable" });
@@ -209,9 +210,10 @@ export function createSseUsageAccumulator(revokeRejection?: () => void, context?
   let messageDeltaSeen = false, uncertain = false;
   let protocol: "message" | "response" | "chat" | "cohere" | null = null;
   let outcome: ResponseOutcome = null, chatTier: string | undefined;
-  let terminalFrame = false;
+  let terminalFrame = false, completedTerminal = false;
   function accept(evidence: SseUsageEvidence) {
     const root = evidence.kind === "data" || evidence.kind === "error" ? record(evidence.value) : null;
+    completedTerminal ||= evidence.kind === "data" && responseOutcome(root) === "success";
     if (root?.type !== "response.metadata") terminalFrame = evidence.kind === "done" || (evidence.kind === "error" && evidence.dispatchable === true) || !!root && (root.error != null || root.type === "error" || root.type === "response.completed" || root.type === "response.incomplete" || root.type === "response.failed" || root.type === "response.cancelled" || root.type === "response.canceled");
     // End markers carry no content or usage; later work still revokes rejection.
     if (provisionalRejection && !rejectionOnlyEvidence(evidence, context)) continuedWork();
@@ -279,6 +281,7 @@ export function createSseUsageAccumulator(revokeRejection?: () => void, context?
   return {
     accept,
     hasTerminal: () => terminalFrame,
+    hasCompletedTerminal: () => completedTerminal,
     unfinished(evidence: SseUsageEvidence | null) {
       // EOF/cancellation cannot certify unfinished nonempty data as error-only.
       // Never accept its usage or terminal facts without an SSE boundary.

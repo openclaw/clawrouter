@@ -1412,6 +1412,7 @@ async function proxySelectedOwned(request: Request, env: Env, context: Execution
       // Unknown dispatched delivery remains collectible; it is not a terminal.
     } else accounting.fail(isModelDiscovery(selection.endpoint) && error instanceof HttpError ? error.status : transportStatus, isModelDiscovery(selection.endpoint) && error instanceof HttpError && error.status === 403 ? "denied" : operation.status ?? "provider_error", reservation, content, dispatched && (!!cost.requestTariff || !!selection.nativeResponse || response?.ok !== false));
     if (isModelDiscovery(selection.endpoint) && error instanceof HttpError) return errorResponse(error.code, error.message, error.status, undefined, error.headers);
+    if (response && response.status >= 300 && response.status < 400) return errorResponse("provider_unavailable", "Upstream redirect was refused. Configure the provider's final upstream endpoint.", 502);
     if (openAiInference) {
       const headers: Record<string, string> = {};
       for (const name of ["x-request-id", "request-id"]) {
