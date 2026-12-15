@@ -50,6 +50,38 @@ document support for it. Otherwise Fusion omits it and the readiness preview
 explains that the provider default applies. Local and opaque model names do not
 imply sampling or reasoning support; Fusion does not inject a reasoning effort.
 
+### Opt-in conversation cache reuse
+
+The admin API accepts an optional `cachedContextProviders` list, empty by
+default. Add it to the complete configuration returned by
+`GET /v1/admin/fusion`, then save that configuration with `PUT /v1/admin/fusion`:
+
+```js
+const updated = { ...currentConfig, cachedContextProviders: ["openai"] };
+```
+
+For a listed **selected synthesizer provider**, Fusion appends its adviser
+instruction after the original conversation. This keeps changing adviser text
+out of the conversation prefix that a provider may cache. The original messages,
+tools, output format and reservation limits stay intact. Unlisted providers and
+profiles without this property retain the original placement before conversation
+history. With no successful advisers, the option has no effect.
+
+This is an operator opt-in, not a provider capability declaration. Only native
+OpenAI Chat Completions has been exercised in the initial live comparison;
+qualify the selected model and provider before adding another provider. The
+option is API-only; the current console preserves it when editing a loaded
+configuration. Older workers ignore the optional property and use the original
+layout, so existing version-1 profiles need no migration.
+
+The initial comparison used one exposed coding task, four measured pairs and a
+warmup pair. Both layouts passed all four measured full-test checks. Appending
+the instruction reduced input charges by 72.6% and total root-call charges by
+29.1%, while summed model time increased 40.2%. These observations exclude
+adviser generation, are not an end-to-end gateway benchmark, and do not establish
+general accuracy or latency gains. Message order can affect answers; measure
+cost, correctness and time on your workload before enabling it.
+
 A cost-oriented starting point is one or two `local/*` advisers with
 `openai/gpt-4.1-mini` as the synthesizer. Use a stronger synthesizer only for a
 fusion profile where its quality justifies the added token price.

@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Add opt-in provider-specific conversation cache reuse for Fusion while preserving legacy placement, original request fields and reservation bounds.
+
 - Summarize paired Fusion cache studies with warmup spend, full correctness, artifact rejection and total cost alongside input savings.
 
 - Record cheap-worker reasoning and Goldmark cascade development evidence, with original-test qualification and explicit limits on cost and correctness claims.
