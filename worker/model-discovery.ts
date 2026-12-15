@@ -4,7 +4,7 @@ import { discoveryAllows } from "./model-discovery-request.ts";
 import { filterRadiusCatalog } from "./provider-radius.ts";
 import { filterOllamaModels } from "./provider-ollama.ts";
 import { filterSyntheticModels } from "./synthetic-model-catalog.ts";
-import { filterRequestyModels, readRequestyModels } from "./requesty-model-catalog.ts";
+import { readRequestyModels } from "./requesty-model-catalog.ts";
 import { readNativeJson, type NativeJsonInputHooks } from "./native-json.ts";
 import { inputRetirement } from "./input-retirement.ts";
 import type { AccessPolicy, CompiledEndpoint, CompiledProvider } from "./types.ts";
@@ -88,13 +88,14 @@ export async function modelDiscoveryResponse(response: Response, provider: Compi
       try { filtered = filterRadiusCatalog(metadata, trustedBaseUrl, id => discoveryAllows(policy, provider, id)); }
       catch { throw malformed(); }
       policy = await refreshPolicy(); operation.signal.throwIfAborted();
-      return metadataResponse(filterRadiusCatalog(filtered, trustedBaseUrl, id => discoveryAllows(policy, provider, id)), response);
+      if (filtered.baseUrl.length > 8192) throw new Error("invalid_radius_catalog");
+      return metadataResponse({ ...filtered, models: filtered.models.filter(model => discoveryAllows(policy, provider, model.id)) }, response);
     }
     if (endpoint.request_format === REQUESTY_MODELS_FORMAT) {
       if (!refreshPolicy) { await discardMetadata(response, registerInput); throw malformed(); }
       const metadata = await readRequestyModels(response, operation.signal, id => discoveryAllows(policy, provider, id), registerInput);
       policy = await refreshPolicy();
-      return metadataResponse(filterRequestyModels(metadata, id => discoveryAllows(policy, provider, id)), response);
+      return metadataResponse({ ...metadata, data: metadata.data.filter(model => discoveryAllows(policy, provider, model.id)) }, response);
     }
     // Private catalogs never publish an upstream error payload, even when the
     // caller is unrestricted and an original-owner refresh is available.

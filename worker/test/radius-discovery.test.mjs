@@ -21,6 +21,18 @@ async function setup(t, models = ["radius/tenant/model"]) {
   return f;
 }
 async function consume(f, response) { const value = await response.json(); await f.drain(); assert.equal(bodyBudgetCharged(), 0); return value; }
+for (const manifest of [false, true]) test(`Radius ${manifest} preserves the serialized catalog URL bound`, async t => {
+  const f = await setup(t), prefix = "https://radius.pi.dev/", unicode = prefix + "é".repeat(1000);
+  const atLimit = unicode + "a".repeat(8192 - new URL(unicode).href.length);
+  for (const [baseUrl, status] of [[atLimit, 200], [atLimit + "a", 502]]) {
+    assert.ok(baseUrl.length < 8192);
+    f.upstream = () => Response.json({ baseUrl, models: [model] });
+    const response = await f.request(manifest), value = await consume(f, response);
+    assert.equal(response.status, status);
+    if (status === 200) assert.deepEqual(value, { baseUrl: new URL(baseUrl).href, models: [model] });
+    else assert.ok(!Object.hasOwn(value, "baseUrl"));
+  }
+});
 function noCharge(events) { assert.equal(events.length, 1); assert.equal(events[0].actual_cost_micros, 0); assert.equal(events[0].reserved_cost_micros, 0); assert.equal(events[0].cost_basis, "none"); assert.equal(events[0].capability, "models.list"); }
 
 test("Radius closed projection preserves native tiers and removes unconsumed authority/route fields", () => {

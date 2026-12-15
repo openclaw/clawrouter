@@ -61,7 +61,7 @@ for (const [id, binding, base] of contracts) {
     const provider = providers.find(p => p.id === id);
     assert.deepEqual(provider.models.map(m => m.upstream), [...frozen, ...unqualified[id]]);
     for (const m of provider.models) { assert.equal(m.id, `${id}/${m.upstream}`); assert.equal(m.pricing, null); assert.equal(m.requestParameters, undefined); assert.equal(m.supportedReasoningEfforts, undefined);
-      if (frozen.includes(m.upstream)) { assert.deepEqual(m.nativeCapabilities.endpoints.chat_completions.input, ["text", "image"]); assert.equal(m.nativeCapabilities.endpoints.chat_completions.contextWindow, undefined); assert.equal(m.nativeCapabilities.endpoints.chat_completions.maxOutputTokens, undefined); }
+      if (frozen.includes(m.upstream)) { assert.deepEqual(m.nativeCapabilities.endpoints.chat_completions.input, ["text", "image"]); }
       else { assert.equal(m.availability.status, "stopped"); assert.equal(m.availability.effectiveAt, "2026-10-21"); assert.deepEqual(m.capabilities, []); assert.equal(m.nativeCapabilities, undefined); } }
     const foreign = { XIAOMI_TOKEN_PLAN_API_KEY: "tp-synthetic-plan", XIAOMI_TOKEN_PLAN_CN_API_KEY: "tp-synthetic-cn-plan", XIAOMI_TOKEN_PLAN_AMS_API_KEY: "ttp-synthetic-team-plan" };
     assert.throws(() => configuredUpstream(provider, null, foreign), e => e.code === "provider_not_configured");

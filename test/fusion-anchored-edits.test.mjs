@@ -8,6 +8,48 @@ const files = [{ path: 'src/a.js', content: 'same();\nkeep();\nsame();\n' }, { p
 const digests = source => Object.fromEntries(source.map(file => [file.path, hash(file.content)]));
 const edit = (startLine, search, replace = 'fixed();\n') => ({ path: 'src/a.js', startLine, search, replace });
 
+test('source windows retain full-source digests and absolute edit anchors', () => {
+  const windows = { 'src/a.js': [{ startLine: 1, endLine: 1 }, { startLine: 3, endLine: 3 }] };
+  const before = structuredClone(windows);
+  const projected = anchoredSources(task, files, { windows });
+  assert.deepEqual(projected[0], { path: 'src/a.js', sha256: hash(files[0].content), lineCount: 3,
+    windows: windows['src/a.js'], content: '1|same();\n3|same();\n' });
+  assert.deepEqual(projected[1], anchoredSources(task, files)[1]);
+  const result = applyAnchoredEdits(task, files, digests(files), [edit(3, 'same();\n')]);
+  assert.equal(result[0].content, 'same();\nkeep();\nfixed();\n');
+  assert.deepEqual(windows, before);
+  assert.deepEqual(files[0].content, 'same();\nkeep();\nsame();\n');
+});
+
+test('source windows preserve unicode, CRLF and an unterminated final line', () => {
+  const source = [{ path: 'src/a.js', content: '😀();\r\nhidden();\r\nlast();' }];
+  const [projected] = anchoredSources(task, source, { windows: { 'src/a.js': [
+    { startLine: 1, endLine: 1 }, { startLine: 3, endLine: 3 },
+  ] } });
+  assert.equal(projected.content, '1|😀();\r\n3|last();');
+  assert.equal(projected.sha256, hash(source[0].content));
+  assert.equal(projected.lineCount, 3);
+});
+
+test('source windows reject unknown paths and invalid or overlapping ranges', () => {
+  for (const windows of [null, [], new Map(), { 'missing.js': [{ startLine: 1, endLine: 1 }] }, { 'src/a.js': [] }]) {
+    assert.throws(() => anchoredSources(task, files, { windows }));
+  }
+  for (const ranges of [[null], [{ startLine: 0, endLine: 1 }], [{ startLine: 1, endLine: 4 }],
+    [{ startLine: 2, endLine: 1 }], [{ startLine: 1.5, endLine: 2 }], [{ startLine: 1, endLine: Infinity }],
+    [{ startLine: 1, endLine: 1, extra: true }], [{ startLine: 2, endLine: 2 }, { startLine: 1, endLine: 1 }],
+    [{ startLine: 1, endLine: 2 }, { startLine: 2, endLine: 3 }]]) {
+    assert.throws(() => anchoredSources(task, files, { windows: { 'src/a.js': ranges } }), /invalid_source_window/);
+  }
+});
+
+test('window digests still reject changes outside the displayed lines', () => {
+  const [projected] = anchoredSources(task, [files[0]], { windows: { 'src/a.js': [{ startLine: 3, endLine: 3 }] } });
+  const changed = [{ ...files[0], content: files[0].content.replace('keep();', 'changed();') }];
+  assert.throws(() => applyAnchoredEdits(task, changed, { 'src/a.js': projected.sha256 }, [edit(3, 'same();\n')]),
+    /source_digest_mismatch/);
+});
+
 test('anchors distinguish identical snippets without changing other files', () => {
   const result = applyAnchoredEdits(task, files, digests(files), [edit(3, 'same();\n')]);
   assert.equal(result[0].content, 'same();\nkeep();\nfixed();\n');

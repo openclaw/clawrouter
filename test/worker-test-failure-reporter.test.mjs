@@ -48,7 +48,7 @@ async function bifrostWorkerDiagnosticCase(options = {}) {
   };
   const fetch = async (...args) => { hit("fetch", ...args); return {
     get status() { hit("status"); return 502; },
-    async text() { hit("text"); return JSON.stringify({ error: { code: "provider_unavailable", message: "upstream request to provider bifrost failed" } }); },
+    async text() { hit("text"); return JSON.stringify({ error: { code: "provider_unavailable", message: "upstream request to provider bifrost timed out" } }); },
     headers: { get(...args) { hit("headers", ...args); return "private, no-store"; } },
   }; };
   const context = { startBifrostFixture: async (...args) => { hit("fixture", ...args); return f; }, finishBifrostOwned: finish,

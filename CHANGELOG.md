@@ -5,6 +5,15 @@
 ## Unreleased
 
 - Add experimental TrustedRouter gateway manifest (`providers/trustedrouter.provider.yaml`) for API-key Chat Completions and SSE across bundled routing pools and opaque catalog passthrough.
+
+- Add opt-in provider-specific conversation cache reuse for Fusion while preserving legacy placement, original request fields and reservation bounds.
+
+- Summarize paired Fusion cache studies with warmup spend, full correctness, artifact rejection and total cost alongside input savings.
+
+- Record cheap-worker reasoning and Goldmark cascade development evidence, with original-test qualification and explicit limits on cost and correctness claims.
+
+- Allow Fusion benchmark source context to use explicit line windows while preserving absolute edit anchors and complete-source hashes.
+
 - Identify the exact model availability source when a provider manifest contains a malformed URL. Refresh React development tooling and drop the unused icon package.
 
 - Reduce repeated ledger scans for usage snapshots, session reports, and maintenance alarms on busy shards.

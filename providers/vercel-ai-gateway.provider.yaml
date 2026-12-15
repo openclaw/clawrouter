@@ -64,6 +64,11 @@ models:
       displayName: "Claude Sonnet 4.6"
       upstream: anthropic/claude-sonnet-4.6
       capabilities: [llm.chat, llm.messages]
+      nativeCapabilities:
+        version: clawrouter.native-capabilities.v1
+        endpoints:
+          chat_completions: &sonnet46Limits { sources: [https://ai-gateway.vercel.sh/v1/models], checkedAt: "2026-12-14", contextWindow: 1000000, contextTokens: 872000, maxOutputTokens: 128000 }
+          messages: *sonnet46Limits
 billing:
   meter: clawrouter.tokens
   dimensions: [provider, model, key, service, subject]

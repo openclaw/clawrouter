@@ -51,7 +51,7 @@ test("unreadable known HTTP error details keep their generic envelope through th
     const observed = observeUsage(await normalizePreStreamError(source, true, operation), operation, undefined, "openai.responses");
     const { response } = observed;
     assert.equal(response.status, status);
-    assert.deepEqual(await response.json(), { error: { message: "upstream request failed", type: "upstream_error", code: status } });
+    assert.deepEqual(await response.json(), { error: { message: `upstream returned HTTP ${status} without error details`, type: "upstream_error", code: status } });
     assert.equal(response.headers.get("retry-after"), "17");
     assert.equal(response.headers.get("content-length"), null);
     assert.equal(source.body.locked, false);
@@ -59,6 +59,51 @@ test("unreadable known HTTP error details keep their generic envelope through th
     assert.equal(operation.status, status < 500 ? "client_error" : "provider_error");
     assert.equal(operation.signal.aborted, false);
   }
+});
+
+test("empty upstream error messages fall back to the HTTP status", async () => {
+  const native = { format: "openai", requestId: "req_fixture" };
+  const nativeBody = await normalizePreStreamError(Response.json({ error: { message: " ", type: "invalid_request_error", param: null, code: "invalid_value", details: { field: "model" } } }, { status: 400 }), true, undefined, native);
+  assert.equal(nativeBody.status, 400);
+  assert.deepEqual(await nativeBody.json(), { error: { message: "upstream returned HTTP 400 without error details", type: "invalid_request_error", param: null, code: "invalid_value", details: { field: "model" } } });
+  const anthropic = await normalizePreStreamError(Response.json({ type: "error", error: { type: "overloaded_error", message: "", retry: 3 }, request_id: "req_upstream" }, { status: 529 }), true, undefined, { format: "anthropic", requestId: "req_fixture" });
+  assert.deepEqual(await anthropic.json(), { type: "error", error: { type: "overloaded_error", message: "upstream returned HTTP 529 without error details", retry: 3 }, request_id: "req_upstream" });
+  const event = await normalizePreStreamError(new Response('event: error\ndata: {"error":{"message":"  ","code":400}}\n\n', { status: 400, headers: { "content-type": "text/event-stream" } }), true);
+  assert.deepEqual(await event.json(), { error: { message: "upstream returned HTTP 400 without error details", type: "upstream_error", code: 400 } });
+  const healthy = await normalizePreStreamError(chunkedSse(['event: error\ndata: {"error":{"message":"","code":429}}\n\n']), true);
+  assert.equal(healthy.status, 429);
+  assert.deepEqual(await healthy.json(), { error: { message: "upstream sent an error event without error details", type: "upstream_error", code: 429 } });
+});
+
+test("blank native messages keep every other envelope value exact", async () => {
+  const response = await normalizePreStreamError(new Response('{"error":{"message":"","type":"invalid_request_error","param":null,"code":null,"details":{"request_counter":9007199254740993,"ratio":1.0}}}', { status: 400, headers: { "content-type": "application/json" } }), true, undefined, { format: "openai", requestId: "req_fixture" });
+  assert.equal(await response.text(), '{"error":{"message":"upstream returned HTTP 400 without error details","type":"invalid_request_error","param":null,"code":null,"details":{"request_counter":9007199254740993,"ratio":1.0}}}');
+});
+
+test("deeply nested native errors keep their original body", async () => {
+  for (const message of ["bad", ""]) {
+    const body = `{"error":{"message":"${message}","type":"invalid_request_error","param":null,"code":null,"details":${"[".repeat(10000)}${"]".repeat(10000)}}}`;
+    const response = await normalizePreStreamError(new Response(body, { status: 400, headers: { "content-type": "application/json" } }), true, undefined, { format: "openai", requestId: "req_fixture" });
+    assert.equal(await response.text(), body);
+  }
+});
+
+test("markup and truncated structured bodies use the status fallback", async () => {
+  for (const [contentType, body] of [["text/html; charset=utf-8", "<html><style>body{}</style>Bad gateway</html>"], ["application/json", '{"error":{"message":"cut'], [null, "<html>Bad gateway</html>"], ["text/plain+json", '{"error":{"message":"cut'], ["text/event-stream", 'event: error\ndata: {"error":{"message":"cut\n\n']]) {
+    const source = new Response(body, { status: 502 });
+    if (contentType) source.headers.set("content-type", contentType); else source.headers.delete("content-type");
+    const response = await normalizePreStreamError(source, true);
+    assert.deepEqual(await response.json(), { error: { message: "upstream returned HTTP 502 without error details", type: "upstream_error", code: 502 } });
+  }
+});
+
+test("plain-text and string upstream errors keep their text", async () => {
+  const text = await normalizePreStreamError(new Response("  upstream connect error or disconnect/reset before headers\n", { status: 502, headers: { "content-type": "Text/Plain; charset=utf-8" } }), true);
+  assert.equal(text.status, 502);
+  assert.deepEqual(await text.json(), { error: { message: "upstream connect error or disconnect/reset before headers", type: "upstream_error", code: 502 } });
+  const string = await normalizePreStreamError(Response.json({ error: "model not found" }, { status: 404 }), true);
+  assert.equal(string.status, 404);
+  assert.deepEqual(await string.json(), { error: { message: "model not found", type: "upstream_error", code: 404 } });
 });
 
 test("HTTP 200 first-event read failure remains exceptional", async () => {

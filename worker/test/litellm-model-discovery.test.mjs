@@ -1251,7 +1251,7 @@ function registerTests() {
     await withGateway([{ id: "native_deadline", mode: "deadline", workerDeadline: true }], async f => {
       const response = await f.call("native_deadline"); const body = await response.json();
       assert.equal(response.status, 502);
-      assert.deepEqual(body, { error: { code: "provider_unavailable", message: "upstream request to provider litellm failed" } });
+      assert.deepEqual(body, { error: { code: "provider_unavailable", message: "upstream request to provider litellm timed out" } });
       const proof = await f.control("retire", "native_deadline");
       t.diagnostic(JSON.stringify({ deadline: proof.deadline, retired: proof.retired, charged: proof.charged, upstream: proof.source && { active: proof.source.active, canceled: proof.source.canceled, expired: proof.source.expired, finished: proof.source.finished } }));
       assert.equal(proof.retired, true); assert.equal(litellmDeadlineQualified(proof.deadline), true); assert.equal(proof.unlocked, true);

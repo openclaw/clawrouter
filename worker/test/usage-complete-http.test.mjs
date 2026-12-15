@@ -20,6 +20,32 @@ async function fixture(t,policyIds){
 }
 async function value(response){assert.equal(response.status,200,await response.clone().text());assert.match(response.headers.get('cache-control'),/no-store/);const o=await response.json();assert.equal(o.kind,'complete',JSON.stringify(o));return o.value;}
 const params=(f,report,extra={})=>{const p=new URLSearchParams({from:new Date(report.query.from).toISOString(),to:new Date(report.query.to).toISOString(),groupBy:report.query.groupBy,cut:report.cut,...extra});return p;};
+test('unavailable reports identify the failed stage without forwarding private errors',async t=>{
+ const f=await fixture(t),path='/v1/session/usage/report?'+f.p;
+ for(const [action,category,expected] of [['capture','sql','capture-sql'],['groups','private detail','aggregate']]){
+  f.hook=entry=>entry.body.action===action?Response.json({kind:'unavailable',reason:'source',category}):undefined;
+  const failed=await f.http(path,f.headers);
+  assert.equal(failed.status,503);
+  assert.equal(failed.headers.get('ClawRouter-Usage-Failure'),expected);
+  assert.doesNotMatch(await failed.text(),/private detail|category/);
+ }
+ f.hook=undefined;
+ const ok=await f.http(path,f.headers);
+ assert.equal(ok.status,200);
+ assert.equal(ok.headers.has('ClawRouter-Usage-Failure'),false);
+});
+test('existing report preflight and release failures name their own stages',async t=>{
+ const f=await fixture(t),path='/v1/session/usage/report?';
+ const report=await value(await f.http(path+f.p,f.headers));
+ f.hook=entry=>entry.body.action==='preflight'?Response.json({kind:'unavailable',reason:'source',category:'sql'}):undefined;
+ const plan=await f.http(path+params(f,report,{intent:'browse'}),f.headers);
+ assert.equal(plan.status,503);
+ assert.equal(plan.headers.get('ClawRouter-Usage-Failure'),'plan-sql');
+ f.hook=entry=>entry.path==='/usage-cuts/release'?new Response(null,{status:503}):undefined;
+ const release=await f.http(path+'cut='+report.cut,f.headers,'DELETE');
+ assert.equal(release.status,503);
+ assert.equal(release.headers.get('ClawRouter-Usage-Failure'),'release');
+});
 test('legacy first page and baseline-issued cursor work without a cut',async t=>{
  t.mock.timers.enable({apis:['Date'],now:Date.parse('2026-11-13T12:00:00Z')});
  const f=await fixture(t);await f.ingest(0,f.event('z'));await f.ingest(0,f.event('a'));

@@ -204,8 +204,8 @@ for (const provider of ["openai", "anthropic"]) {
     const response = await call(provider, "unstructured-rejection");
     assert.equal(response.status, 503);
     assert.equal(await response.text(), JSON.stringify(provider === "anthropic"
-      ? { type: "error", error: { type: "api_error", message: "Service Unavailable" }, request_id: upstreamIds["request-id"] }
-      : { error: { message: "Service Unavailable", type: "server_error", param: null, code: 503 } }));
+      ? { type: "error", error: { type: "api_error", message: "synthetic gateway failure" }, request_id: upstreamIds["request-id"] }
+      : { error: { message: "synthetic gateway failure", type: "server_error", param: null, code: 503 } }));
   });
 }
 

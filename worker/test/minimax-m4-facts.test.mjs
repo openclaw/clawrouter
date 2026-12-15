@@ -16,7 +16,6 @@ const plain = () => ({ model: model.id, messages: [{ role: "user", content: "Syn
 const requestSources = ["https://platform.minimax.io/docs/api-reference/text-chat-openai.md", "https://platform.minimax.io/docs/api-reference/text-openai-api"];
 const nativeSources = ["https://platform.minimax.io/docs/api-reference/api-overview.md", "https://platform.minimax.io/docs/api-reference/text-chat-openai.md", "https://platform.minimax.io/docs/api-reference/text-openai-api", "https://platform.minimax.io/docs/faq/models"];
 const requestParameters = { chat_completions: { sources: requestSources, checkedAt: "2026-12-04", defaultReasoningEffort: "max", temperature: "unsupported", topP: "unsupported", toolCalling: "supported" } };
-const nativeCapabilities = { version: "clawrouter.native-capabilities.v1", endpoints: { chat_completions: { sources: nativeSources, checkedAt: "2026-12-04", contextWindow: 1000000, maxOutputTokens: 262144, input: ["text", "image", "video"], inference: { chat: true } } } };
 const pricing = { effectiveAt: "2026-12-04", checkedAt: "2026-12-04", source: "https://platform.minimax.io/docs/pricing/overview", inputMicrosPerMillion: 800000, outputMicrosPerMillion: 3100000, cachedInputMicrosPerMillion: 50000, cacheWriteInputMicrosPerMillion: null, cacheWrite5mInputMicrosPerMillion: null, cacheWrite1hInputMicrosPerMillion: null, maxInputTokens: 1000000, maxRequestInputTokens: null, defaultMaxOutputTokens: 262144, inputTokenOverhead: 1024, longContext: null };
 
 test("MiniMax M4 compiles exactly the facts qualified from pages that name the model", () => {
@@ -24,7 +23,13 @@ test("MiniMax M4 compiles exactly the facts qualified from pages that name the m
   assert.deepEqual(model.capabilities, ["llm.chat"]);
   assert.deepEqual(model.supportedReasoningEfforts, ["low", "medium", "high", "xhigh", "max"]);
   assert.deepEqual(model.requestParameters, requestParameters);
-  assert.deepEqual(model.nativeCapabilities, nativeCapabilities);
+  const facts = model.nativeCapabilities.endpoints.chat_completions;
+  assert.deepEqual(facts.sources, nativeSources);
+  assert.deepEqual(facts.input, ["text", "image", "video"]);
+  assert.deepEqual(facts.inference, { chat: true });
+  assert.equal(facts.contextWindow, 1_000_000);
+  assert.equal(facts.maxOutputTokens, 262_144);
+  assert.equal(facts.contextTokens, facts.contextWindow - facts.maxOutputTokens);
   assert.equal(model.pricing_ref, "minimax-m4-standard-2026-12-04");
   assert.deepEqual(model.pricing, pricing);
   // No disposition, tier, cache-write or endpoint price is published for M4.
@@ -33,7 +38,7 @@ test("MiniMax M4 compiles exactly the facts qualified from pages that name the m
   const indexed = compiled.model_index[model.id];
   assert.equal(indexed.provider, "minimax"); assert.equal(indexed.upstream, "MiniMax-M4");
   assert.deepEqual(indexed.supportedReasoningEfforts, model.supportedReasoningEfforts);
-  assert.deepEqual(indexed.requestParameters, requestParameters); assert.deepEqual(indexed.nativeCapabilities, nativeCapabilities);
+  assert.deepEqual(indexed.requestParameters, requestParameters); assert.deepEqual(indexed.nativeCapabilities, model.nativeCapabilities);
   assert.equal(indexed.pricing_ref, "minimax-m4-standard-2026-12-04"); assert.deepEqual(indexed.pricing, pricing);
 });
 

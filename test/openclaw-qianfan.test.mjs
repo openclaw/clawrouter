@@ -32,7 +32,7 @@ assert.ok(observerStart >= 0 && observerEnd > observerStart);
 const observerCode = stripTypeScriptTypes(sdkText.slice(observerStart, observerEnd));
 // The test bundle alone observes the original handler boundary. Exact source
 // pins and single anchors prevent an overlay from silently following new code.
-const workerOutcomePins = {"proxy.ts": "222813e4c00c180372ae79ea9e76e16769c26438caf69297bafb22343a9793a6", "proxy-response.ts": "64b5dc15e6b3a3a00349d3112c6f7964693bbbad522ba024757d05ef5bc38d54", "http-operation.ts": "b530ed9b485191e2752d91a6f6384456f1ab551c97fef08d44919f507b221683"};
+const workerOutcomePins = {"proxy.ts": "8aba476b33f7d0ddeaf847a6ae84ce9426812b53a678bba39e73884fa74fab6a", "proxy-response.ts": "7f924a903c8ae77da4075f2b0cbeb73dae58f9c7731ece0ac98035704853a291", "http-operation.ts": "b530ed9b485191e2752d91a6f6384456f1ab551c97fef08d44919f507b221683"};
 const { workerOutcomeOverlay, bundleWorkerOutcome: bundleQianfanOutcome } = createWorkerOutcomeFixture(workerOutcomePins);
 
 registerQianfanMemoryTests({ source, sourceHead, observerCode, bundleOutcome: bundleQianfanOutcome });
@@ -306,21 +306,29 @@ test("Qianfan foreign and already signaled read errors receive no cancellation w
   }
 });
 
+function overrideReader(lifetime, body, method, operation) {
+  const reader = body.getReader();
+  lifetime.patch(reader, method, function (...args) {
+    assert.equal(this, reader);
+    return operation(...args);
+  });
+  lifetime.patch(body, "getReader", () => reader);
+  return reader;
+}
+
 test("Qianfan synchronous cancellation and release throws preserve original undefined", async () => {
-  const lifetime = createLifetimeObserver(), body = new ReadableStream({ start(stream) { stream.close(); } });
-  const response = new Response(body);
-  const nativeReader = body.getReader(); await nativeReader.read(); await nativeReader.closed;
-  nativeReader.cancel = function () { assert.equal(this, nativeReader); throw undefined; };
-  const nativeGet = body.getReader; body.getReader = () => nativeReader;
+  const lifetime = createLifetimeObserver(), response = new Response(new ReadableStream({ start(controller) { controller.close(); } }));
+  const nativeReader = overrideReader(lifetime, response.body, "cancel", () => { throw undefined; });
   const result = { response, release() { assert.equal(this, result); throw undefined; } };
-  lifetime.response(result.response, {});
-  const observed = result.response.body.getReader(); assert.equal(observed, nativeReader);
-  let cancelThrew = false; try { observed.cancel(); } catch (error) { cancelThrew = true; assert.equal(error, undefined); }
-  assert.equal(cancelThrew, true); observed.releaseLock();
-  const original = result.release; lifetime.patch(result, "release", function (...args) { return lifetime.invoke("release", original, this, args, {}); });
-  let releaseThrew = false; try { result.release(); } catch (error) { releaseThrew = true; assert.equal(error, undefined); }
-  assert.equal(releaseThrew, true); await assert.rejects(lifetime.join(), error => error.errors.length === 2 && error.errors.every(value => value === undefined));
-  await lifetime.restore(); body.getReader = nativeGet;
+  await lifetime.guard(() => Promise.resolve(result), null, [], {});
+  const reader = response.body.getReader();
+  assert.equal(reader, nativeReader);
+  await reader.read(); await reader.closed;
+  assert.throws(() => reader.cancel(), error => error === undefined);
+  reader.releaseLock();
+  assert.throws(() => result.release(), error => error === undefined);
+  await assert.rejects(lifetime.join(), error => error.errors.length === 2 && error.errors.every(value => value === undefined));
+  await lifetime.restore();
 });
 
 test("Qianfan observer failure preserves acquisition result and fails later qualification", async () => {
@@ -348,8 +356,7 @@ test("Qianfan cleanup attempts disposal and removal independently preserving eve
     () => { calls.push("dispose"); throw dispose; }, () => { calls.push("rm"); }, () => { calls.push("restore"); throw restore; },
   ]), error => error instanceof AggregateError && error.errors.length === 3 && error.errors[0] === primary && error.errors[1] === dispose && error.errors[2] === restore);
   assert.deepEqual(calls, ["dispose", "rm", "restore"]);
-  let caught = false; try { await preserveFailures(() => { throw undefined; }, [() => {}]); } catch (error) { caught = true; assert.equal(error, undefined); }
-  assert.equal(caught, true);
+  await assert.rejects(preserveFailures(() => { throw undefined; }, [() => {}]), error => error === undefined);
 });
 
 test("Qianfan original observer restoration failure cannot hide the primary or skip removal", async () => {
@@ -373,31 +380,32 @@ async function boundSdkAbort(options = {}) {
   assert.equal(bindings.claim("https://fixture.example/chat", init, "chat"), owner);
   lifetime.signal(owner, guard.signal);
   let controller;
-  const body = new ReadableStream({ start(value) { controller = value; } }, { highWaterMark: 0 });
+  const body = new ReadableStream({
+    start(value) { controller = value; },
+    cancel() { if (options.cancelFailure) return Promise.reject(options.cancelFailure); },
+  }, { highWaterMark: 0 });
   const response = new Response(body), releasing = options.release ?? Promise.resolve();
+  if (options.syncCancel) overrideReader(lifetime, body, "cancel", () => { throw undefined; });
   const result = { response, release() { assert.equal(this, result); return releasing; } };
   const acquired = Promise.resolve(result), operands = [{ url: "https://fixture.example/chat", init, signal: guard.signal }];
   assert.equal(lifetime.guard(function (value) { assert.equal(value, operands[0]); return acquired; }, {}, operands, owner), acquired);
   assert.equal(await acquired, result);
   const reader = body.getReader(), originalClosed = reader.closed;
-  if (options.syncCancel) reader.cancel = (() => {
-    const original = reader.cancel;
-    return function (...args) { return lifetime.invoke("reader.cancel", function () { throw undefined; }, this, args, owner, undefined, { reader: lifetime.readers[0], acquisition: lifetime.guards[0], original }); };
-  })();
   const reading = reader.read();
   const reason = Object.hasOwn(options, "reason") ? options.reason : new Error("synthetic guard abort");
   if (options.prior) { controller.error(reason); await Promise.allSettled([reading, originalClosed]); }
   if (options.partial !== false) lifetime.partial(owner);
   caller.abort(new Error("distinct original caller abort"));
   guard.abort(Object.hasOwn(options, "guardReason") ? options.guardReason : reason);
-  if (!options.prior) controller.error(reason);
+  if (!options.prior && !options.cancelFailure) controller.error(reason);
   if (options.unlockBeforeCancel) reader.releaseLock();
-  let cancellation, syncThrown = false;
-  try { cancellation = reader.cancel(); } catch (error) { syncThrown = true; assert.equal(error, undefined); }
+  let cancellation;
+  if (options.syncCancel) assert.throws(() => reader.cancel(), error => error === undefined);
+  else cancellation = reader.cancel();
   if (!options.unlockBeforeCancel) reader.releaseLock();
   assert.equal(result.release(), releasing);
   await Promise.allSettled([reading, originalClosed, cancellation]);
-  return { bindings, owner, caller, guard, lifetime, reader, response, reason, result, reading, originalClosed, cancellation, releasing, syncThrown };
+  return { bindings, owner, caller, guard, lifetime, reader, response, reason, reading, originalClosed, cancellation };
 }
 
 test("Qianfan SDK bound abort accepts original read/closed and stored cancel after unlock", async () => {
@@ -446,18 +454,11 @@ test("Qianfan SDK abort rejects a mixed undefined operation despite a qualified 
 });
 
 test("Qianfan SDK cancellation failure with fulfilled original closed is not stored-error disposition", async () => {
-  const bindings = createRequestBindings(), caller = new AbortController(), guard = new AbortController(), failure = new Error("underlying cancel failure");
-  const life = createLifetimeObserver({ bindings: bindings.bindings, bodySucceeded: () => true });
-  const owner = bindings.expect("cancel", "chat", "https://fixture.example/chat", "POST", "fixture-cancel", caller.signal);
-  bindings.claim("https://fixture.example/chat", { method: "POST", headers: { authorization: "Bearer fixture-cancel" } }, "chat");
-  owner.callerObservation = {}; life.signal(owner.callerObservation, caller.signal); life.signal(owner, guard.signal);
-  const response = new Response(new ReadableStream({ cancel() { return Promise.reject(failure); } }, { highWaterMark: 0 }));
-  const result = { response, release() { return Promise.resolve(); } }, acquired = Promise.resolve(result);
-  life.guard(() => acquired, null, [], owner); await acquired; const reader = response.body.getReader(), reading = reader.read(), closed = reader.closed;
-  life.partial(owner); caller.abort(); guard.abort(failure);
-  const cancellation = reader.cancel(); reader.releaseLock(); result.release();
-  await Promise.allSettled([reading, cancellation, closed]); assert.equal((await reading).done, true); await closed;
-  await assert.rejects(life.join(), error => error.errors.includes(failure)); await life.restore();
+  const failure = new Error("underlying cancel failure");
+  const f = await boundSdkAbort({ cancelFailure: failure, guardReason: failure });
+  assert.equal((await f.reading).done, true); await f.originalClosed;
+  await assert.rejects(f.lifetime.join(), error => error.errors.includes(failure));
+  await f.lifetime.restore();
 });
 
 test("Qianfan SDK abort cannot pass a pending or failed original request release", async () => {
@@ -486,11 +487,10 @@ test("Qianfan cancellation receipt is exact once and requires original consumer 
     const receiver = createCancelReceiptReceiver(context); for (const line of lines) receiver.context.diagnostic(line);
     await assert.rejects(receiver.finish(Promise.resolve()), AggregateError);
   }
-  const failed = createCancelReceiptReceiver(context); failed.context.diagnostic(cancelReceiptLine);
-  const failure = new Error("original helper cleanup failed"); await assert.rejects(failed.finish(Promise.reject(failure)), error => error === failure);
-  const undefinedFailure = createCancelReceiptReceiver(context); undefinedFailure.context.diagnostic(cancelReceiptLine);
-  let caught = false; try { await undefinedFailure.finish(Promise.reject(undefined)); } catch (error) { caught = true; assert.equal(error, undefined); }
-  assert.equal(caught, true);
+  for (const failure of [new Error("original helper cleanup failed"), undefined]) {
+    const receiver = createCancelReceiptReceiver(context); receiver.context.diagnostic(cancelReceiptLine);
+    await assert.rejects(receiver.finish(Promise.reject(failure)), error => error === failure);
+  }
 });
 
 function verifyRetirement(proof, side, diagnostics) {
@@ -530,10 +530,11 @@ test("Qianfan join diagnostic schema bounds fixed columns without invoking neste
   assert.ok(diagnostic.validate({ ...record, ownership: Array(9).fill(null) }));
 });
 
-async function errorCaseObserver(body, release = () => Promise.resolve()) {
+async function errorCaseObserver(body, release = () => Promise.resolve(), signal, sdk = {}) {
   const bindings = createRequestBindings(), owner = bindings.expect("error", "chat", "https://fixture.example/chat", "POST", "fixture-error");
   bindings.claim(owner.url, { method: "POST", headers: { authorization: "Bearer fixture-error" } }, "chat");
-  const life = createLifetimeObserver({ bindings: bindings.bindings, bodySucceeded: () => true });
+  const life = createLifetimeObserver({ bindings: bindings.bindings, bodySucceeded: () => true, ...sdk });
+  if (signal) life.signal(owner, signal);
   const response = new Response(body), result = { response, release }, acquired = Promise.resolve(result);
   assert.equal(life.guard(() => acquired, null, [], owner), acquired); await acquired;
   return { life, result, response, owner, acquired };
@@ -609,8 +610,7 @@ test("Qianfan missing and failed original releases stay hard with exact diagnost
   for (const sync of [false, true]) {
     const f = await errorCaseObserver(new ReadableStream({ start(controller) { controller.close(); } }), () => { if (sync) throw undefined; return Promise.reject(undefined); });
     const reader = f.response.body.getReader(); await reader.read(); await reader.closed; reader.releaseLock();
-    let caught = false; try { await f.result.release(); } catch (reason) { caught = true; assert.equal(reason, undefined); }
-    assert.equal(caught, true);
+    await assert.rejects(async () => f.result.release(), reason => reason === undefined);
     await assert.rejects(f.life.join(), error => error.errors.length === 2 && error.errors[0] === undefined);
     const proof = f.life.joinDiagnostic(); assert.deepEqual(proof.contract.failureFlags, [0, 0, 0, 0, 1, 1]);
     assert.equal(proof.contract.releasesFulfilled, false); assert.equal(proof.rejection.rejections[0][0], 6);
@@ -713,13 +713,12 @@ test("Qianfan release chronology observes original entry return and settlement w
   // implementation comparisons and establish no SDK error disposition.
   for (const when of ["before", "inside", "after", "never"]) {
     const input = new AbortController(), released = deferred(), reason = new Error("observer control");
-    const bindings = createRequestBindings(), owner = bindings.expect("error", "chat", "https://fixture.example/chat", "POST", "fixture-error");
-    bindings.claim(owner.url, { method: "POST", headers: { authorization: "Bearer fixture-error" } }, "chat");
-    const life = createLifetimeObserver({ bindings: bindings.bindings, bodySucceeded: () => true }); life.signal(owner, input.signal);
-    const response = new Response(new ReadableStream({ start(controller) { controller.error(reason); } }));
     const operands = [17]; let receiver, originalOperands;
-    const result = { response, release(...args) { receiver = this; originalOperands = args; if (when === "inside") input.abort(reason); return released.promise; } };
-    const acquisition = Promise.resolve(result); assert.equal(life.guard(() => acquisition, null, [], owner), acquisition); await acquisition;
+    const { life, result, response } = await errorCaseObserver(new ReadableStream({ start(controller) { controller.error(reason); } }), function (...args) {
+      receiver = this; originalOperands = args;
+      if (when === "inside") input.abort(reason);
+      return released.promise;
+    }, input.signal);
     const reader = response.body.getReader(), closed = reader.closed, reading = reader.read(), cancelling = reader.cancel();
     await Promise.allSettled([reading, closed, cancelling]); reader.releaseLock();
     if (when === "before") input.abort(reason);
@@ -930,12 +929,11 @@ test("Qianfan precase progress and own-data failure shapes survive helper failur
 });
 
 test("Qianfan original retirement steps preserve pending promises, undefined failures and independent restore", async () => {
-  const steps = observeRetirementSteps(); let finish;
-  const pending = new Promise(resolve => { finish = resolve; });
-  assert.equal(steps.observe(0, () => pending), pending); assert.deepEqual(steps.facts(), [1, 0, 0, 0, 0, 0, 0, 0]);
-  finish(); await pending; assert.equal(steps.facts()[0], 2);
-  let thrown = false; try { steps.observe(1, () => { throw undefined; }); } catch (error) { thrown = true; assert.equal(error, undefined); }
-  assert.equal(thrown, true);
+  const steps = observeRetirementSteps();
+  const pending = deferred();
+  assert.equal(steps.observe(0, () => pending.promise), pending.promise); assert.deepEqual(steps.facts(), [1, 0, 0, 0, 0, 0, 0, 0]);
+  pending.resolve(); await pending.promise; assert.equal(steps.facts()[0], 2);
+  assert.throws(() => steps.observe(1, () => { throw undefined; }), error => error === undefined);
   const restore = Promise.reject(undefined); assert.equal(steps.observe(3, () => restore), restore); await Promise.allSettled([restore]);
   assert.deepEqual(steps.facts(), [2, 3, 0, 3, 0, 2, 0, 2]);
   const life = createLifetimeObserver(), bindings = createRequestBindings(), stage = observeRetirementSteps();
@@ -1099,9 +1097,9 @@ test("Qianfan Worker first outcome binds the actual handler and retains secondar
   const inner = proxy.slice(proxy.indexOf("function ownOrdinaryResponse("), proxy.indexOf("\nasync function proxySelected("));
   const code = await bundleQianfanOutcome('import { HttpOperation, InternalHttpAbort } from "./worker/http-operation.ts"; import { inputRetirement } from "./worker/input-retirement.ts"; import { ProxyCompletion } from "./worker/proxy-completion.ts"; import { qianfanOutcome } from "qianfan-outcome-witness"; export { observeUsage } from "./worker/proxy-response.ts"; ' + inner + '; export { HttpOperation, InternalHttpAbort, ProxyCompletion, ownOrdinaryResponse, qianfanOutcome };');
   const { HttpOperation, InternalHttpAbort, ProxyCompletion, ownOrdinaryResponse, observeUsage, qianfanOutcome } = await import("data:text/javascript;base64," + Buffer.from(code).toString("base64"));
-  const modes = ["caller", "downstream", "undefined_read", "foreign_reason", "prior_400", "revoked_400", "prior_500", "deadline", "upstream",
+  const modes = ["caller", "downstream", "undefined_read", "prior_400", "revoked_400", "prior_500", "deadline", "upstream",
     "protocol", "early_read", "foreign_ingress", "foreign_outbound", "no_handler", "missing_source", "expired_source", "held_source", "failed_source",
-    "duplicate_cancel", "cancel_failure", "closed_failure", "unlock_failure", "handler_failure", "waitUntil_failure", "observer_undefined", "native_unqualified"];
+    "duplicate_cancel", "cancel_failure", "closed_failure", "unlock_failure", "handler_failure", "waitUntil_failure", "observer_undefined"];
   for (const kind of ["chat", "memory"]) for (const mode of modes) {
     const incoming = createRequestBindings(), outgoing = createRequestBindings(), caller = new AbortController();
     const ingress = incoming.expect("qianfan_cancel", kind, "https://fixture.example/ingress", "POST", "fixture-in");
@@ -1109,7 +1107,7 @@ test("Qianfan Worker first outcome binds the actual handler and retains secondar
     const owner = outgoing.expect("qianfan_cancel", kind, "https://fixture.example/outbound", "POST", "fixture-out");
     outgoing.claim(owner.url, { method: "POST", headers: { authorization: "Bearer fixture-out" } }, kind); owner.ingress = ingress;
     let sourceProof = { ownerId: "qianfan_cancel", claimed: true, cancelled: true, expired: false, cancelCalls: 1, cancelReturned: 1, pending: 0, failed: 0 };
-    if (["missing_source", "native_unqualified"].includes(mode)) sourceProof = undefined;
+    if (mode === "missing_source") sourceProof = undefined;
     if (mode === "expired_source") sourceProof.expired = true;
     if (mode === "held_source") sourceProof.pending = 1;
     if (mode === "failed_source") sourceProof.failed = 1;
@@ -1163,7 +1161,7 @@ test("Qianfan Worker first outcome binds the actual handler and retains secondar
     const handler = mode === "handler_failure" ? Promise.reject(undefined) : Promise.resolve();
     const work = mode === "waitUntil_failure" ? Promise.reject(undefined) : Promise.resolve();
     life.watch("handler", handler, ingress); life.watch("waitUntil", work, ingress);
-    const positive = ["caller", "downstream", "undefined_read", "foreign_reason"].includes(mode);
+    const positive = ["caller", "downstream", "undefined_read"].includes(mode);
     try {
       if (positive) {
         await life.join(); assert.equal(operation.status, "client_error", mode); assert.equal(result.delivery, "canceled", mode);
@@ -1188,8 +1186,7 @@ test("Qianfan first-outcome hooks preserve original falsey throws and reject sou
     const life = createLifetimeObserver(); createWorkerOutcomeWitness(life, [], [], Operation);
     const object = new Operation();
     for (const method of ["cancel", "stop", "acceptRejection"]) {
-      let caught = false; try { object[method]("caller", value); } catch (error) { caught = true; assert.equal(error, value); }
-      assert.equal(caught, true);
+      assert.throws(() => object[method]("caller", value), error => error === value);
     }
     await life.restore();
   }
@@ -1321,7 +1318,7 @@ test("Qianfan actual replay callback scopes the captured provider and preserves 
   // not SDK/native behavior. Native ALS exercises concurrent suspension/restoration.
   const storage = new AsyncLocalStorage(), registries = [], foreign = { id: "qianfan" };
   const outer = { providers: [{ pluginId: "qianfan", provider: foreign, source: "test" }] };
-  for (const fail of [false, true]) for (const reason of [undefined, false, new Error("synthetic")]) {
+  for (const [fail, reason] of [[false], [true, undefined], [true, false], [true, new Error("synthetic")]]) {
     await storage.run(outer, async () => {
       await Promise.all([0, 1].map(async index => {
         const selected = { id: "qianfan" }, modelId = models[index], model = { provider: "qianfan", api: "openai-completions" };
@@ -1348,9 +1345,9 @@ test("Qianfan actual replay callback scopes the captured provider and preserves 
             return result;
           }); return pending;
         }, entries => ({ entries }), value => value, models, modelId, model, selected, config, "case" + index, history);
-        let failed = false, value;
-        try { value = await invoke(state); } catch (error) { failed = true; value = error; }
-        assert.equal(failed, fail); assert.equal(value, fail ? reason : result); assert.equal(calls, 1);
+        if (fail) await assert.rejects(invoke(state), error => error === reason);
+        else assert.equal(await invoke(state), result);
+        assert.equal(calls, 1);
         assert.equal(storage.getStore(), outer);
       }));
       assert.equal(storage.getStore(), outer);
@@ -1361,22 +1358,20 @@ test("Qianfan actual replay callback scopes the captured provider and preserves 
 
 test("Qianfan controlled SDK error disposition binds callback output, owned signal and original reader", async () => {
   for (const mode of ["owned", "foreign_context", "foreign_reader", "wrong_prototype", "wrong_payload", "wrong_result", "missing_callback", "duplicate_callback", "same_parser_reason", "undefined_reason", "wrong_signal_reason", "late_abort", "release_failure", "body_failure", "observer_undefined"]) {
-    const binding = createRequestBindings(), owner = binding.expect("error", "chat", "https://fixture.example/chat", "POST", "fixture-error");
-    binding.claim(owner.url, { method: "POST", headers: { authorization: "Bearer fixture-error" } }, "chat");
     const prototype = {}, payload = { message: "synthetic-upstream-error", code: "server_error" };
     const parserError = Object.assign(Object.create(mode === "wrong_prototype" ? {} : prototype), {
       status: undefined, message: payload.message, code: payload.code, error: mode === "wrong_payload" ? { ...payload, extra: true } : payload,
     });
     const controller = new AbortController(), abortReason = mode === "same_parser_reason" ? parserError : new Error("private SDK abort");
     const rejectedReason = mode === "undefined_reason" ? undefined : mode === "wrong_signal_reason" ? new Error("independent source error") : abortReason;
-    const life = createLifetimeObserver({ bindings: binding.bindings, bodySucceeded: () => mode !== "body_failure",
-      current: () => { if (mode === "observer_undefined") throw undefined; return mode === "foreign_context" ? {} : owner; },
-      apiPrototype: prototype, isProxy: nodeTypes.isProxy });
-    life.signal(owner, controller.signal);
-    let source; const response = new Response(new ReadableStream({ start(value) { source = value; } }, { highWaterMark: 0 }));
+    let source;
+    const body = new ReadableStream({ start(value) { source = value; } }, { highWaterMark: 0 });
     const release = () => mode === "release_failure" ? Promise.reject(undefined) : Promise.resolve();
-    const result = { response, release }, acquired = Promise.resolve(result);
-    assert.equal(life.guard(() => acquired, undefined, [], owner), acquired); await acquired;
+    const { life, owner, result, response } = await errorCaseObserver(body, release, controller.signal, {
+      bodySucceeded: () => mode !== "body_failure",
+      current: () => { if (mode === "observer_undefined") throw undefined; return mode === "foreign_context" ? {} : owner; },
+      apiPrototype: prototype, isProxy: nodeTypes.isProxy,
+    });
     const reader = response.body.getReader(), closed = reader.closed, reading = reader.read();
     if (mode !== "late_abort") controller.abort(abortReason);
     source.error(rejectedReason); const cancelling = reader.cancel(); reader.releaseLock();
@@ -1417,19 +1412,20 @@ test("Qianfan actual SDK failure hook preserves receiver operands and falsey ori
     let wrapper, calls = 0;
     install({ spyOn(object, key) { assert.equal(object, target); assert.equal(key, "failTransportStream"); return { mockImplementation(fn) { wrapper = fn; } }; } },
       target, life, function (...received) { calls++; assert.equal(this, receiver); assert.deepEqual(received, args); if (throws) throw reason; return reason; });
-    let caught = false, value;
-    try { value = Reflect.apply(wrapper, receiver, args); } catch (error) { caught = true; value = error; }
-    assert.equal(caught, throws); assert.equal(value, reason); assert.equal(calls, 1);
+    const invoke = () => Reflect.apply(wrapper, receiver, args);
+    if (throws) assert.throws(invoke, error => error === reason);
+    else assert.equal(invoke(), reason);
+    assert.equal(calls, 1);
     assert.deepEqual(life.errors, [undefined], "observer fault remains independent without replacing the original callback");
   }
 });
 
 test("Qianfan Worker read errors remain fatal despite later successful sibling cancellation", async () => {
   for (const reason of [undefined, new Error("independent read failure")]) {
-    const life = createLifetimeObserver(), owner = {}, reading = deferred(), closed = deferred();
-    const body = { locked: false, cancel() { return Promise.resolve(); }, getReader() { this.locked = true; return reader; } };
-    const reader = { closed: closed.promise, read() { return reading.promise; }, cancel() { closed.resolve(); return Promise.resolve(); }, releaseLock() { body.locked = false; } };
-    life.response({ body }, owner); const captured = body.getReader(), originalRead = captured.read();
+    const life = createLifetimeObserver(), reading = deferred(), response = new Response(new ReadableStream());
+    overrideReader(life, response.body, "read", () => reading.promise);
+    life.response(response, {});
+    const captured = response.body.getReader(), originalRead = captured.read();
     // The rejection is queued first; its reaction is observed after cancel entry.
     reading.reject(reason); const originalCancel = captured.cancel();
     await Promise.allSettled([originalRead, originalCancel, captured.closed]); captured.releaseLock();

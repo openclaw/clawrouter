@@ -14,7 +14,7 @@ import * as ssrfRuntime from "openclaw/plugin-sdk/ssrf-runtime";
 
 type Scenario = "table" | "empty" | "stale" | "malformed" | "abort";
 type Case = { id: string; provider: string; scenario: Scenario; endpoint: string; format: string;
-  native: boolean; route: string; endpointPath: string; model: string; upstream: string; urls: string[] };
+  native: boolean; route: string; endpointPath: string; model: string; upstream: string; maxOutputTokens?: number; urls: string[] };
 const expectedHead = "1536faab19f2adf524b7ef1acef5c24501b35652";
 const origin = process.env.CLAWROUTER_CONTRACT_ORIGIN!;
 const control = process.env.CLAWROUTER_CONTRACT_CONTROL!;
@@ -426,7 +426,9 @@ for (const provider of providers) describe(`${provider} registered public discov
       }
       if (provider === "nvidia") {
         expect(model.contextWindow).toBeGreaterThan(0);
-        expect(model.maxTokens).toBeUndefined(); // Suggested output budget is not an output ceiling.
+        // Discovery's suggested budget must not replace the hosted endpoint ceiling.
+        expect(row.maxOutputTokens).toBeGreaterThan(0);
+        expect(model.maxTokens).toBe(row.maxOutputTokens);
         expect(model.params?.clawrouterDiscovery).toMatchObject({ observations: { metadataSource: "frozen", outputTokenBudget: expect.any(Number) } });
       }
       if (provider === "venice") expect(model).toMatchObject({ contextWindow: 1000000, maxTokens: 131072 });

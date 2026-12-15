@@ -10,11 +10,32 @@ type Actor=new(ctx:DurableObjectState,env:Env)=>{fetch(r:Request):Promise<Respon
 const key='rehearsal-blocked-slot';
 function request(env:Env,op:string,body:any){return new Request('https://slot/control/'+op,{method:'POST',headers:{'x-container-token':env.LARGE_HTTP_TOKEN!},body:JSON.stringify(body)});}
 function validGeneration(g:any){return Number.isSafeInteger(g)&&g>0&&g<Number.MAX_SAFE_INTEGER;}
-export function blockedActors(Pool:Actor,Slot:Actor){
+type PoolActor=new(ctx:DurableObjectState,env:Env)=>InstanceType<Actor>&{alarm():Promise<void>};
+export function blockedActors(Pool:PoolActor,Slot:Actor){
  return {
   Pool:class extends Pool {
    private context:DurableObjectState;private environment:Env;
    constructor(ctx:DurableObjectState,env:Env){super(ctx,env);this.context=ctx;this.environment=env;}
+   private maintenance:Promise<void>=Promise.resolve();
+   private serialize<T>(action:()=>Promise<T>):Promise<T>{
+    const result=this.maintenance.then(action);
+    this.maintenance=result.then(()=>{},()=>{});
+    return result;
+   }
+   override async alarm():Promise<void>{
+    await this.serialize(async()=>{
+     const held=await this.context.storage.transaction(async tx=>{
+      const intent=await tx.get<{generation:number;until?:number}>(key);
+      const now=Date.now();
+      if(!intent?.until||now>=intent.until)return false;
+      const state=await tx.get<any>('continuous');
+      if(!state?.accepting||state.slots[0].generation!==intent.generation)return false;
+      await tx.setAlarm(Math.min(now+1000,intent.until));
+      return true;
+     });
+     if(!held)await super.alarm();
+    });
+   }
    override async fetch(r:Request):Promise<Response>{
     const op=new URL(r.url).pathname;
     if(!['/rehearsal-block','/rehearsal-block-state'].includes(op))return super.fetch(r);
@@ -22,11 +43,11 @@ export function blockedActors(Pool:Actor,Slot:Actor){
     if(r.method!=='POST'||r.headers.get('x-container-token')!==this.environment.LARGE_HTTP_TOKEN)return new Response(null,{status:403});
     const storage=this.context.storage,slot=this.environment.LARGE_HTTP_SLOTS!.getByName('large-http-slot-0');
     if(op==='/rehearsal-block'){
-     const g=await storage.transaction(async tx=>{
+     const g=await this.serialize(()=>storage.transaction(async tx=>{
       const s=await tx.get<any>('continuous');
       if(await tx.get(key)||s?.schema!==2||!s.accepting||s.slots[0].phase!=='ready'||!validGeneration(s.slots[0].generation)||s.pool.grants.some((g:any)=>g.slot===0)||s.retired?.length)throw Error('fixture_block_refused');
-      const generation=s.slots[0].generation;await tx.put(key,{generation});return generation;
-     });
+      const generation=s.slots[0].generation;await tx.put(key,{generation,until:Math.min(Date.now()+120000,rehearsalConfig(this.environment).expiresAt)});return generation;
+     }));
      // Single shot, with persisted intent. Lost responses are observed below,
      // never permission to issue another retirement or setup mutation.
      const response=await slot.fetch(request(this.environment,'rehearsal-block',{generation:g}));
@@ -35,7 +56,7 @@ export function blockedActors(Pool:Actor,Slot:Actor){
     }
     const intent=await storage.get<{generation:number}>(key);
     if(!intent||!validGeneration(intent.generation))throw Error('fixture_block_missing');
-    const response=await slot.fetch(request(this.environment,'rehearsal-block-state',intent));
+    const response=await slot.fetch(request(this.environment,'rehearsal-block-state',{generation:intent.generation}));
     if(!response.ok)throw Error('fixture_block_observation');
     const observed=await response.json<any>();if(!observed.blocked)return Response.json({blocked:false});
     if(observed.injectedOldState!==true||observed.nativeDestroyAcknowledged!==true)throw Error('fixture_block_receipt_missing');

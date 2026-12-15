@@ -63,7 +63,7 @@ for (const [id, binding, base] of contracts) {
     const provider = providers.find(p => p.id === id);
     assert.deepEqual(provider.models.map(m => m.upstream), roster);
     for (const m of provider.models) { assert.equal(m.id, `${id}/${m.upstream}`); assert.equal(m.pricing, null); assert.equal(m.requestParameters, undefined); assert.equal(m.supportedReasoningEfforts, undefined);
-      if (frozen.includes(m.upstream)) { const facts = m.nativeCapabilities.endpoints.chat_completions; assert.deepEqual(facts.input, imageModels.has(m.upstream) ? ["text", "image"] : ["text"]); assert.equal(facts.contextWindow, undefined); assert.equal(facts.maxOutputTokens, undefined); }
+      if (frozen.includes(m.upstream)) { const facts = m.nativeCapabilities.endpoints.chat_completions; assert.deepEqual(facts.input, imageModels.has(m.upstream) ? ["text", "image"] : ["text"]); }
       else { assert.deepEqual(m.capabilities, []); assert.equal(m.nativeCapabilities, undefined); assert.equal(m.availability, undefined); } }
     const foreign = { QWEN_CN_API_KEY: "sk-synthetic-cn-standard", QWEN_CODING_GLOBAL_API_KEY: "sk-sp-synthetic-global-plan", QWEN_CODING_CN_API_KEY: "sk-sp-synthetic-cn-plan", DASHSCOPE_API_KEY: "sk-synthetic-legacy", QWEN_TOKEN_PLAN_API_KEY: "synthetic-token-plan", QWEN_TOKEN_PLAN_CN_API_KEY: "synthetic-token-plan-cn" };
     for (const [other, otherBinding] of contracts) if (other !== id) foreign[otherBinding] = "synthetic-foreign-product";

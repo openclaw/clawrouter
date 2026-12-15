@@ -462,7 +462,7 @@ test("known nonbillable responses stay readable and zero across tariffs and brok
       body: JSON.stringify({ model: "openai/gpt-6-astra", input: "fixture", max_output_tokens: 32, service_tier: "priority", stream: true }),
     }), env, { waitUntil: promise => pending.push(promise) });
     assert.equal(response.status, status);
-    if (brokenType) assert.deepEqual(await response.json(), { error: { message: "upstream request failed", type: status >= 500 ? "server_error" : status === 429 ? "rate_limit_error" : "invalid_request_error", param: null, code: status } });
+    if (brokenType) assert.deepEqual(await response.json(), { error: { message: `upstream returned HTTP ${status} without error details`, type: status >= 500 ? "server_error" : status === 429 ? "rate_limit_error" : "invalid_request_error", param: null, code: status } });
     else await response.text();
     await Promise.all(pending);
     assert.equal(events.length, 1);

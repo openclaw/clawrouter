@@ -136,7 +136,7 @@ function radiusCatalogModel(value: unknown): JsonRecord & { id: string } {
   return out;
 }
 
-export interface RadiusCatalog { baseUrl: string; models: JsonRecord[] }
+export interface RadiusCatalog { baseUrl: string; models: (JsonRecord & { id: string })[] }
 export function filterRadiusCatalog(value: unknown, trustedBaseUrl: string, allowed: (model: string) => boolean): RadiusCatalog {
   const root = record(value);
   requireRadius(root && text(root.baseUrl) && root.baseUrl.length <= 8192 && Array.isArray(root.models) && root.models.length <= 8192, "catalog");
@@ -144,7 +144,7 @@ export function filterRadiusCatalog(value: unknown, trustedBaseUrl: string, allo
   try { trusted = new URL(trustedBaseUrl); endpoint = new URL(root.baseUrl); }
   catch { throw new Error("invalid_radius_catalog_origin"); }
   requireRadius([trusted, endpoint].every(url => url.protocol === "https:" && !url.username && !url.password && !url.search && !url.hash) && endpoint.origin === trusted.origin, "catalog_origin");
-  const seen = new Set<string>(), models: JsonRecord[] = [];
+  const seen = new Set<string>(), models: RadiusCatalog["models"] = [];
   for (const value of root.models) {
     const model = radiusCatalogModel(value);
     requireRadius(!seen.has(model.id), "catalog_model"); seen.add(model.id);

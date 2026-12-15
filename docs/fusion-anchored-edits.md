@@ -12,6 +12,28 @@ digests. Retain those digests in trusted caller state. Use
 files, retained digests, and parsed edits to `applyAnchoredEdits`. Never derive
 the expected digests from a model response or recompute them from changed files.
 
+To send selected source lines, pass inclusive windows in the frozen caller
+configuration:
+
+```js
+const context = anchoredSources(task, files, {
+  windows: {
+    'src/a.js': [
+      { startLine: 10, endLine: 30 },
+      { startLine: 80, endLine: 95 },
+    ],
+  },
+});
+```
+
+Each selected file requires at least one window. Windows must be ordered,
+nonoverlapping, and within the original file. Unlisted files remain complete.
+Selected files retain their full-file SHA-256 digest and original line-number
+prefixes, and include `lineCount` and `windows` metadata. Tell the model that
+omitted lines still exist. Pass the complete originals to `applyAnchoredEdits`;
+windows reduce prompt context without changing edit validation or acceptance
+tests. Choosing enough context remains the caller's responsibility.
+
 All ranges refer to the same frozen originals. The helper rejects stale source,
 unknown paths, mismatched anchors, overlapping ranges, and oversized edits before
 returning new files. Unedited files remain in the output. Empty searches and

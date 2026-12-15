@@ -93,3 +93,7 @@ requires separate full-correctness checks, representative independent tasks,
 and prospectively measured cost and latency. Public acceptance alone can
 accept an incorrect repair. No serving default or deployment changes follow
 from this calculator or pilot.
+
+For a subsequent small-worker effort comparison and a qualified Go fixture
+case, see [Goldmark development evidence](fusion-goldmark-evidence.md). Its
+selected development tasks do not replace the independent-task requirement.

@@ -30,6 +30,30 @@ const event=(f,id,at,extra={})=>f.event(id,{occurred_at_ms:at,...extra});
 // From the test's original start until the (advanced) test clock.
 const recent=(f,c)=>({query:{...f.query,from:f.now-2*hour,to:c.now}});
 
+test('a failed fold retries on an idle shard without advancing or duplicating its batch', async t => {
+ const c=clock(t),f=await completeFixture(t,1),s=[...f.shards.values()][0];
+ await f.ingest(0,f.event('retry'));
+ await s.ledger.alarm();
+ c.now+=ttl+1;
+ const alarms=[];
+ s.ledger.state.storage.setAlarm=async at=>{alarms.push(at-c.now);};
+ const before=cellState(s);
+ s.sql.exec("CREATE TRIGGER fail_fold AFTER INSERT ON usage_report_cells BEGIN SELECT RAISE(ABORT,'transient'); END");
+ await s.ledger.alarm();
+ assert.deepEqual(cellState(s),before);
+ assert.equal(cellCalls(s),0);
+ assert.deepEqual(alarms,[60000]);
+ s.sql.exec('DROP TRIGGER fail_fold');
+ c.now+=alarms[0];
+ await s.ledger.alarm();
+ assert.equal(cellState(s).folded,before.target);
+ c.now+=500;
+ await s.ledger.alarm();
+ assert.equal(cellCalls(s),1);
+ assert.equal(complete(await f.read(recent(f,c))).metrics.calls,1);
+ assert.equal(alarms.at(-1),86400000);
+});
+
 test('cells reproduce raw reports exactly across zones, groupings, filters and unaligned edges',{timeout:120000},async t=>{
  const c=clock(t),f=await completeFixture(t,2),shards=[...f.shards.values()];let seed=7;const rand=n=>(seed=(seed*1103515245+12345)%2147483648)%n;
  const start=c.now-5*86400000,classes=[{cost_basis:'manifest_pricing'},{cost_basis:'policy_fixed'},{cost_basis:'unpriced_usage',actual_cost_micros:9},{cost_basis:'unpriced_usage',actual_cost_micros:0,reporting_estimated_cost_micros:4,reporting_estimate_reason:'est'},{cost_basis:'none',actual_cost_micros:0},{cost_basis:'policy_fixed',actual_cost_micros:1,reporting_estimated_cost_micros:2220000,reporting_estimate_reason:'upstream_manifest_rate'}];
