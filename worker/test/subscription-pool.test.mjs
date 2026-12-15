@@ -198,11 +198,15 @@ test("collection readings replace duplicate legacy model-window IDs", () => {
   assert.deepEqual(state.windows[0].models, ["sonnet"]);
 });
 
+async function refreshWithProfile(t, f, profile, usageResponse = () => new Response(null, { status: 429, headers: { "Retry-After": "600" } })) {
+  t.mock.method(globalThis, "fetch", async url => String(url).endsWith("/usage") ? usageResponse() : profile());
+  await refreshStoredGrantQuota(f.env, key);
+  return (await authorityCall(f.env, "/grant-pools/states", { keys: [key] })).states[key];
+}
+
 test("facts-only usage payloads retain exhausted quota and its observation timestamp", async t => {
   const f = await fixture(t), before = await f.feedback({ ...usage(), five_hour: { utilization: 100, resets_at: future } });
-  t.mock.method(globalThis, "fetch", async url => String(url).endsWith("/usage") ? Response.json({ extra_usage: { is_enabled: true, used_credits: 22 } }) : Response.json({ account: { email: "facts@example.test" } }));
-  await refreshStoredGrantQuota(f.env, key);
-  const after = (await authorityCall(f.env, "/grant-pools/states", { keys: [key] })).states[key];
+  const after = await refreshWithProfile(t, f, () => Response.json({ account: { email: "facts@example.test" } }), () => Response.json({ extra_usage: { is_enabled: true, used_credits: 22 } }));
   assert.deepEqual(after.windows, before.windows);
   assert.equal(after.observedAt, before.observedAt);
   assert.equal(after.status, "cooldown");
@@ -229,9 +233,7 @@ test("fresh inference headers cannot renew retained model-scoped freshness", asy
 
 test("a first successful profile cannot qualify unknown quota after a throttled usage probe", async t => {
   const f = await fixture(t);
-  t.mock.method(globalThis, "fetch", async url => String(url).endsWith("/usage") ? new Response(null, { status: 429, headers: { "Retry-After": "600" } }) : Response.json({ account: { email: "first@example.test" } }));
-  await refreshStoredGrantQuota(f.env, key);
-  const runtime = (await authorityCall(f.env, "/grant-pools/states", { keys: [key] })).states[key];
+  const runtime = await refreshWithProfile(t, f, () => Response.json({ account: { email: "first@example.test" } }));
   assert.equal(runtime.account.email, "first@example.test");
   assert.deepEqual(runtime.windows, []);
   const selection = await resolveGrantSelection("anthropic", "pool", "tenant-pool", "anthropic", f.env, new Set(), routing({ staleState: "deny" }), null, false, undefined, requirement("claude-sonnet-5"));
@@ -245,9 +247,7 @@ test("a first successful profile cannot qualify unknown quota after a throttled 
 test("replacement credentials do not inherit the prior revision's cooldown or facts", async t => {
   const f = await fixture(t); await f.feedback({ ...usage(), five_hour: { utilization: 100, resets_at: future } });
   await putGrantCredentials(f.env, key, { provider: "anthropic", kind: "subscription", enabled: true, accessToken: "synthetic-replacement", refreshToken: "synthetic-replacement-refresh", expiresAt: future, updatedAt: "2098-01-01T00:00:00.000Z" }, false, "replace");
-  t.mock.method(globalThis, "fetch", async url => String(url).endsWith("/usage") ? new Response(null, { status: 429, headers: { "Retry-After": "600" } }) : Response.json({ account: { email: "replacement@example.test" } }));
-  await refreshStoredGrantQuota(f.env, key);
-  const state = (await authorityCall(f.env, "/grant-pools/states", { keys: [key] })).states[key];
+  const state = await refreshWithProfile(t, f, () => Response.json({ account: { email: "replacement@example.test" } }));
   assert.equal(state.grantRevision, "2098-01-01T00:00:00.000Z");
   assert.equal(state.cooldownUntil, null);
   assert.equal(state.status, "available");
@@ -279,15 +279,12 @@ test("environment pins can reuse fallback, while scoped pins cannot change lanes
 test("a slow profile cannot overwrite newer inference quota or its active cooldown", async t => {
   let now = Date.now(); t.mock.method(Date, "now", () => now);
   const f = await fixture(t);
-  t.mock.method(globalThis, "fetch", async url => {
-    if (String(url).endsWith("/usage")) return Response.json(usage(20));
+  const state = await refreshWithProfile(t, f, async () => {
     now += 1000;
     const state = observeGrantQuota({ status: 429, headers: new Headers({ "Retry-After": "90", "anthropic-ratelimit-unified-5h-utilization": "1", "anthropic-ratelimit-unified-5h-reset": future }) }, provider.quota);
     await recordGrantRuntime(f.env, key, { ...state, grantRevision: f.values.get(key).updatedAt });
     return Response.json({ account: { email: "concurrent@example.test" } });
-  });
-  await refreshStoredGrantQuota(f.env, key);
-  const state = (await authorityCall(f.env, "/grant-pools/states", { keys: [key] })).states[key];
+  }, () => Response.json(usage(20)));
   assert.equal(state.status, "cooldown");
   assert.equal(state.lastSignal, "rate_limited");
   assert.equal(state.cooldownUntil, new Date(now + 90000).toISOString());

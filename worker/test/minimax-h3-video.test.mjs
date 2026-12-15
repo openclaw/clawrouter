@@ -46,13 +46,22 @@ const taskPayload = (status, extra = {}, id = taskId) => ({
   base_resp: { status_code: 0, status_msg: "success" },
 });
 
-async function setup(t, options = {}) {
+const cancelAck = {
+  task_id: taskId, action: "cancel", status: "canceled",
+  base_resp: { status_code: 0, status_msg: "success" },
+};
+
+async function setup(t, { cancelStatus, pollStatus = "processing", ...options } = {}) {
   const f = await fixture(t, { ...options, providerId: "minimax", compiledProvider: true });
   f.env.MINIMAX_API_KEY = "synthetic-environment-key";
   f.upstream = request => {
-    if (request.method === "DELETE") return Response.json({ base_resp: { status_code: 0, status_msg: "success" } });
     if (request.method === "POST") return Response.json(createdPayload());
-    return Response.json(taskPayload("processing"));
+    if (request.method === "GET") return Response.json(taskPayload(pollStatus));
+    assert.equal(request.method, "DELETE");
+    if (cancelStatus === 204) return new Response(null, { status: 204 });
+    if (cancelStatus === 400) return Response.json({ error: { code: 2013 } }, { status: 400 });
+    assert.equal(cancelStatus, 200);
+    return Response.json(cancelAck);
   };
   f.create = (useManifest = false, body = textBody(), extra = {}) => f.call(
     useManifest ? "/v1/proxy/minimax/h3_video_create" : prefix + createPath,
@@ -231,26 +240,6 @@ test("MiniMax H3 prepare validates all 4 models, resolutions, durations, ratios 
       resolution: "768P",
       duration: 6,
     },
-    // MiniMax-H3-Lite reference mode requires a concrete ratio (rejects omitted and adaptive)
-    {
-      model: "MiniMax-H3-Lite",
-      content: [
-        { type: "text", text: "Animate character" },
-        { type: "image_url", image_url: { url: "https://media.example/char.png" }, role: "reference_image" },
-      ],
-      resolution: "768P",
-      duration: 6,
-    },
-    {
-      model: "MiniMax-H3-Lite",
-      content: [
-        { type: "text", text: "Animate character" },
-        { type: "image_url", image_url: { url: "https://media.example/char.png" }, role: "reference_image" },
-      ],
-      resolution: "768P",
-      duration: 6,
-      ratio: "adaptive",
-    },
   ]) {
     assert.throws(() => adapter.prepare(bad, new Headers(), {}, new URLSearchParams()), /invalid_minimax_h3_video_/);
   }
@@ -302,8 +291,7 @@ test("MiniMax H3 prepare validates all 4 models, resolutions, durations, ratios 
     duration: 6,
   }, new Headers(), {}, new URLSearchParams());
 
-  // MiniMax-H3-Lite reference mode with explicit concrete ratio succeeds
-  adapter.prepare({
+  const liteReference = {
     model: "MiniMax-H3-Lite",
     content: [
       { type: "text", text: "Animate character" },
@@ -311,8 +299,11 @@ test("MiniMax H3 prepare validates all 4 models, resolutions, durations, ratios 
     ],
     resolution: "768P",
     duration: 6,
-    ratio: "16:9",
-  }, new Headers(), {}, new URLSearchParams());
+  };
+  for (const body of [liteReference, { ...liteReference, ratio: "adaptive" }]) {
+    assert.throws(() => adapter.prepare(body, new Headers(), {}, new URLSearchParams()), /invalid_minimax_h3_video_ratio/);
+  }
+  adapter.prepare({ ...liteReference, ratio: "16:9" }, new Headers(), {}, new URLSearchParams());
 
   // Multimodal reference mode up to limits (9 images + 3 videos = 12, or 6+3+3 = 12)
   const twelveRefs = [
@@ -470,32 +461,19 @@ test("MiniMax H3 assertDispatch, identify, control, read and rewrite enforce str
   // read: cancel accepts 200 JSON (preserving task_id/action/status while stripping control URLs) and bodyless 204
   const cancelCtx = { action: "cancel", expectedId: taskId, requestedVersion: "MiniMax-H3", pathParams: {} };
   const ack200 = await adapter.read(Response.json({
-    task_id: taskId,
-    action: "cancel",
-    status: "canceled",
-    base_resp: { status_code: 0, status_msg: "success" },
+    ...cancelAck,
     urls: { cancel: "https://untrusted.example/cancel" },
   }), cancelCtx);
   assert.equal(ack200.id, taskId);
   assert.equal(ack200.terminal, null);
   assert.equal(ack200.observationUnavailable, "canceled_or_deleted");
-  assert.deepEqual(ack200.body, {
-    task_id: taskId,
-    action: "cancel",
-    status: "canceled",
-    base_resp: { status_code: 0, status_msg: "success" },
-  });
+  assert.deepEqual(ack200.body, cancelAck);
   const ack204 = await adapter.read(new Response(null, { status: 204 }), cancelCtx);
   assert.equal(ack204.observationUnavailable, "canceled_or_deleted");
   const createEp = provider.endpoints.find(ep => ep.id === "h3_video_create");
   const resp200 = predictionResponse(ack200, provider, createEp, {}, 200);
   assert.equal(resp200.status, 200);
-  assert.deepEqual(await resp200.json(), {
-    task_id: taskId,
-    action: "cancel",
-    status: "canceled",
-    base_resp: { status_code: 0, status_msg: "success" },
-  });
+  assert.deepEqual(await resp200.json(), cancelAck);
   const resp204 = predictionResponse(ack204, provider, createEp, {}, 204);
   assert.equal(resp204.status, 204);
   assert.equal(resp204.body, null);
@@ -583,17 +561,7 @@ test("compiled MiniMax H3: unknown dollar tariff fails closed with zero egress",
 for (const useManifest of [false, true]) {
   for (const cancelStatus of [200, 204]) {
     test(`compiled MiniMax H3 ${useManifest ? "manifest" : "native"}: DELETE ${cancelStatus} freezes observation loss without refund or polling`, { timeout: 10_000 }, async t => {
-      const f = await setup(t, { pooled: true });
-      const cancelAck = { task_id: taskId, action: "cancel", status: "canceled", base_resp: { status_code: 0, status_msg: "success" } };
-      f.upstream = request => {
-        if (request.method === "DELETE") {
-          return cancelStatus === 204
-            ? new Response(null, { status: 204 })
-            : Response.json(cancelAck);
-        }
-        if (request.method === "POST") return Response.json(createdPayload());
-        return Response.json(taskPayload("processing"));
-      };
+      const f = await setup(t, { pooled: true, cancelStatus });
       const created = await f.create(useManifest);
       await readJson(created);
       const state = f.state(created);
@@ -626,12 +594,7 @@ for (const useManifest of [false, true]) {
 
 for (const manifest of [false, true]) {
   test(`compiled MiniMax H3 ${manifest ? "manifest" : "native"}: rejected DELETE keeps the running task observable`, async t => {
-    const f = await setup(t, { pooled: true });
-    f.upstream = request => {
-      if (request.method === "POST") return Response.json(createdPayload());
-      if (request.method === "DELETE") return Response.json({ error: { code: 2013 } }, { status: 400 });
-      return Response.json(taskPayload("running"));
-    };
+    const f = await setup(t, { pooled: true, cancelStatus: 400, pollStatus: "running" });
     const created = await f.create(manifest);
     await readJson(created);
     const state = f.state(created);

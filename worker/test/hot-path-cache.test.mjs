@@ -8,7 +8,7 @@ import { sqlBudgetNamespace } from './sql-budget-namespace.mjs';
 import { usageEnv, proxyKey } from './usage-budget-fixture.mjs';
 import { putGrantCredentials, revokeGrantCredentials } from '../grant-credentials.ts';
 import { resolveGrantSelection } from '../grant-selection.ts';
-import { HotCache, hotCacheConfig, hotCacheNow, pendingBackgroundWork, setHotCacheClock, tryRunInBackground, backgroundMark, clearHotCaches, BACKGROUND_WORK_LIMIT, BACKGROUND_WORK_BOUND_MS, DRAIN_BOUND_MS } from '../hot-cache.ts';
+import { HotCache, hotCacheConfig, hotCacheNow, pendingBackgroundWork, setHotCacheClock, tryRunInBackground, backgroundMark, clearHotCaches, fenceSharedHotCache, sharedHotCacheFence, BACKGROUND_WORK_LIMIT, BACKGROUND_WORK_BOUND_MS, DRAIN_BOUND_MS } from '../hot-cache.ts';
 import { applyLocalGrantRuntime, resolveAdmission } from '../admission-cache.ts';
 import { cachedGrantCredentials } from '../credential-cache.ts';
 import { providerById } from '../provider-catalog.ts';
@@ -42,6 +42,12 @@ async function fixture(env = {}) {
   f.request = (headers = admissionHeaders) => worker.fetch(new Request('https://fixture/v1/messages', { method: 'POST', headers, body: JSON.stringify({ model: 'anthropic/claude-sonnet-5', max_tokens: 16, messages: [] }) }), f.env, f.context);
   f.send = async (headers) => { const response = await f.request(headers); const body = await response.text(); await Promise.all(f.pending); return { response, body }; };
   f.reset = () => { f.calls.length = 0; f.ownerCalls = 0; };
+  return f;
+}
+
+async function inference(t) {
+  const f = await fixture(); await f.put(keyA, grant());
+  t.mock.method(globalThis, 'fetch', async () => ok());
   return f;
 }
 
@@ -88,8 +94,7 @@ test('hot cache single-flights misses, never stores uncacheable results, and hon
 });
 
 test('warm proxy-key inference performs zero foreground authority, credential-owner or KV calls', async t => {
-  const f = await fixture(); await f.put(keyA, grant());
-  t.mock.method(globalThis, 'fetch', async () => ok());
+  const f = await inference(t);
   f.reset();
   const first = await f.send();
   assert.equal(first.response.status, 200, first.body);
@@ -144,8 +149,7 @@ test('shared subscription snapshots reuse the original owner and observe source 
 });
 
 test('a cached key never admits a different secret', async t => {
-  const f = await fixture(); await f.put(keyA, grant());
-  t.mock.method(globalThis, 'fetch', async () => ok());
+  const f = await inference(t);
   assert.equal((await f.send()).response.status, 200);
   f.reset();
   const wrong = { ...admissionHeaders, authorization: 'Bearer clawrouter-live-fixture-not-the-secret' };
@@ -159,8 +163,7 @@ test('a cached key never admits a different secret', async t => {
 
 test('revocation outside this isolate takes effect within the max age; stale entries revalidate', async t => {
   const time = clock();
-  const f = await fixture(); await f.put(keyA, grant());
-  t.mock.method(globalThis, 'fetch', async () => ok());
+  const f = await inference(t);
   assert.equal((await f.send()).response.status, 200);
   // Another isolate disables the policy: this isolate has not been told.
   f.policy.enabled = false; await f.call('/policies/put', { policyId: 'fixture', policy: f.policy });
@@ -178,8 +181,7 @@ test('revocation outside this isolate takes effect within the max age; stale ent
 });
 
 test('same-isolate mutation requests clear the hot caches immediately', async t => {
-  const f = await fixture(); await f.put(keyA, grant());
-  t.mock.method(globalThis, 'fetch', async () => ok());
+  const f = await inference(t);
   assert.equal((await f.send()).response.status, 200);
   f.policy.enabled = false; await f.call('/policies/put', { policyId: 'fixture', policy: f.policy });
   const admin = await worker.fetch(new Request('https://fixture/v1/admin/policies/fixture', { method: 'PUT', body: '{}' }), f.env, f.context);
@@ -302,8 +304,7 @@ test('request content retention is written after dispatch and never fails the re
 });
 
 test('same-isolate invalidation never drops coalesced selection counters', async t => {
-  const f = await fixture(); await f.put(keyA, grant());
-  t.mock.method(globalThis, 'fetch', async () => ok());
+  const f = await inference(t);
   const first = await f.request(); await first.text();
   const second = await f.request(); await second.text();
   const admin = await worker.fetch(new Request('https://fixture/v1/admin/policies/fixture', { method: 'PUT', body: '{}' }), f.env, f.context);
@@ -425,8 +426,7 @@ test('an accepted failed repair keeps its cooldown', async t => {
 
 test('overflow creates no flush timer and retains coalesced counters and local feedback for a later flush', async t => {
   const { queueGrantRuntime, flushSelections, setCoalesceWindowMs } = await import('../admission-cache.ts');
-  const f = await fixture(); await f.put(keyA, grant());
-  t.mock.method(globalThis, 'fetch', async () => ok());
+  const f = await inference(t);
   await f.send(); f.reset();
   const held = heldRegistrations(t); let timers = 0;
   setCoalesceWindowMs(431); t.after(() => setCoalesceWindowMs(0));
@@ -583,8 +583,7 @@ test('projection repair is throttled per grant and off when the hot cache is dis
 
 test('a cold admission miss overlaps the remembered grant credential load and reuses it once', { timeout: 5_000 }, async t => {
   const time = clock();
-  const f = await fixture(); await f.put(keyA, grant());
-  t.mock.method(globalThis, 'fetch', async () => ok());
+  const f = await inference(t);
   const warm = await f.send();
   assert.match(warm.response.headers.get('server-timing'), /cr-credential;dur=[\d.]+;desc=miss/);
   assert.match((await f.send()).response.headers.get('server-timing'), /cr-credential;dur=[\d.]+;desc=hit/);
@@ -608,8 +607,7 @@ test('a cold admission miss overlaps the remembered grant credential load and re
 
 test('a wrong secret never starts a remembered credential load', async t => {
   const time = clock();
-  const f = await fixture(); await f.put(keyA, grant());
-  t.mock.method(globalThis, 'fetch', async () => ok());
+  const f = await inference(t);
   await f.send();
   time.advance(61_000);
   f.reset();
@@ -636,8 +634,7 @@ const otherIsolate = async () => { const { clearHotCaches } = await import('../h
 test('a cold isolate adopts a fresh colo snapshot instead of calling the authority', async t => {
   clock();
   const colo = fakeColo(t);
-  const f = await fixture(); await f.put(keyA, grant());
-  t.mock.method(globalThis, 'fetch', async () => ok());
+  const f = await inference(t);
   await f.send();
   assert.equal(colo.stats.puts, 1, 'the authority result is published once');
   assert.ok(![...colo.entries.values()].join('').includes('synthetic-token'), 'no credential material in the colo layer');
@@ -651,8 +648,7 @@ test('a cold isolate adopts a fresh colo snapshot instead of calling the authori
 test('colo snapshots expire by their original fetch time and never admit a different secret', async t => {
   const time = clock();
   fakeColo(t);
-  const f = await fixture(); await f.put(keyA, grant());
-  t.mock.method(globalThis, 'fetch', async () => ok());
+  const f = await inference(t);
   await f.send();
   await otherIsolate(); f.reset();
   const wrong = await f.send({ ...admissionHeaders, authorization: 'Bearer clawrouter-live-fixture-not-the-secret' });
@@ -668,8 +664,7 @@ test('colo snapshots expire by their original fetch time and never admit a diffe
 test('a mutation served by this isolate ignores older colo snapshots', async t => {
   clock();
   fakeColo(t);
-  const f = await fixture(); await f.put(keyA, grant());
-  t.mock.method(globalThis, 'fetch', async () => ok());
+  const f = await inference(t);
   await f.send();
   f.policy.enabled = false; await f.call('/policies/put', { policyId: 'fixture', policy: f.policy });
   const admin = await worker.fetch(new Request('https://fixture/v1/admin/policies/fixture', { method: 'PUT', body: '{}' }), f.env, f.context);
@@ -741,8 +736,7 @@ test('a cold burst still coalesces while the leader reads a slow colo layer', { 
 });
 
 test('a burst of cold requests for one key shares a single authority admission', async t => {
-  const f = await fixture(); await f.put(keyA, grant());
-  t.mock.method(globalThis, 'fetch', async () => ok());
+  const f = await inference(t);
   f.reset();
   const responses = await Promise.all(Array.from({ length: 5 }, () => f.request()));
   const states = responses.map(response => response.headers.get('server-timing').match(/cr-cache;desc=(\w+)/)[1]);
@@ -758,8 +752,7 @@ test('a burst of cold requests for one key shares a single authority admission',
 });
 
 test('a wrong secret joining a burst is rejected without disturbing the others', async t => {
-  const f = await fixture(); await f.put(keyA, grant());
-  t.mock.method(globalThis, 'fetch', async () => ok());
+  const f = await inference(t);
   const wrong = { ...admissionHeaders, authorization: 'Bearer clawrouter-live-fixture-not-the-secret' };
   const [good, bad, also] = await Promise.all([f.request(), f.request(wrong), f.request()]);
   assert.deepEqual([good.status, bad.status, also.status], [200, 401, 200]);
@@ -831,10 +824,13 @@ async function cacheBarrierArrival(arrival, originating, phase) {
   finally { clearTimeout(timer); }
 }
 
+async function fencedAdmission(t) {
+  const time = clock(), colo = fakeColo(t), f = await inference(t);
+  return { time, colo, f };
+}
+
 for (const clockShift of [0, -120_000]) test(`a new admission owner publishes at the original fenced clock (${clockShift})`, async t => {
-  const time = clock(), colo = fakeColo(t), f = await fixture(); await f.put(keyA, grant());
-  const { clearHotCaches, fenceSharedHotCache, sharedHotCacheFence } = await import('../hot-cache.ts');
-  t.mock.method(globalThis, 'fetch', async () => ok());
+  const { time, colo, f } = await fencedAdmission(t);
   clearHotCaches(); fenceSharedHotCache(); time.advance(clockShift);
   const acquiredAt = hotCacheNow(); assert.ok(acquiredAt <= sharedHotCacheFence());
   assert.equal((await f.send()).response.status, 200);
@@ -847,9 +843,7 @@ for (const clockShift of [0, -120_000]) test(`a new admission owner publishes at
 });
 
 for (const clockShift of [0, -120_000]) test(`a late admission cannot republish hints or colo after invalidation (clock ${clockShift})`, async t => {
-  const time = clock(), colo = fakeColo(t), f = await fixture(); await f.put(keyA, grant());
-  const { clearHotCaches, fenceSharedHotCache } = await import('../hot-cache.ts');
-  t.mock.method(globalThis, 'fetch', async () => ok());
+  const { time, colo, f } = await fencedAdmission(t);
   const entered = Promise.withResolvers(), release = Promise.withResolvers();
   const get = f.env.ACCESS_CONTROL.get; let first = true;
   f.env.ACCESS_CONTROL.get = id => { const stub = get(id); return { async fetch(url, init) {
@@ -872,9 +866,7 @@ for (const clockShift of [0, -120_000]) test(`a late admission cannot republish 
 });
 
 test('already-issued late colo put retains acquisition time across equal/rollback invalidation', async t => {
-  const time = clock(), colo = fakeColo(t), f = await fixture(); await f.put(keyA, grant());
-  const { clearHotCaches, fenceSharedHotCache, sharedHotCacheFence } = await import('../hot-cache.ts');
-  t.mock.method(globalThis, 'fetch', async () => ok());
+  const { time, colo, f } = await fencedAdmission(t);
   const entered = Promise.withResolvers(), release = Promise.withResolvers(), put = globalThis.caches.default.put;
   let fetchedAt;
   globalThis.caches.default.put = async (url, response) => {
@@ -895,9 +887,7 @@ test('already-issued late colo put retains acquisition time across equal/rollbac
 });
 
 test('invalidation during a held colo read prevents adoption and drains coalesced writes normally', async t => {
-  const time = clock(), colo = fakeColo(t), f = await fixture(); await f.put(keyA, grant());
-  const { clearHotCaches, fenceSharedHotCache } = await import('../hot-cache.ts');
-  t.mock.method(globalThis, 'fetch', async () => ok());
+  const { time, colo, f } = await fencedAdmission(t);
   await f.send(); clearHotCaches();
   const entered = Promise.withResolvers(), release = Promise.withResolvers(), match = globalThis.caches.default.match;
   globalThis.caches.default.match = async url => { const response = await match(url); entered.resolve(); await release.promise; return response; };
@@ -915,7 +905,6 @@ test('invalidation during a held colo read prevents adoption and drains coalesce
 test('cache invalidation preserves pending runtime, selection and cursor writes', async t => {
   const f = await fixture();await f.put(keyA, grant());await f.put(keyB, grant());
   f.policy.grantRouting = { strategy: 'round_robin', stickiness: 'none' };await f.call('/policies/put', { policyId: 'fixture', policy: f.policy });
-  const { clearHotCaches, fenceSharedHotCache } = await import('../hot-cache.ts');
   const { flushSelections } = await import('../admission-cache.ts');
   const roots = [], waitUntil = f.context.waitUntil.bind(f.context);
   f.context.waitUntil = promise => {

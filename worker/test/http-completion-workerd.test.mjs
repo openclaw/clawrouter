@@ -407,19 +407,33 @@ test('ordinary public HTTP joins original delivery, archive and accounting after
   } catch (error) { hasPrimary = true; primary = error; diagnostic(); throw error; }
 });
 
+function syntheticRead(hold = () => Promise.resolve(), source = Promise.withResolvers()) {
+  const roots = [], state = { readOutcomeReleased: false, readReturned: false, propagatedReadSettled: false };
+  function track(work, kind, provenance) {
+    roots.push(work.then(() => ({ failed: false, kind, provenance }), error => ({ failed: true, error, kind, provenance })));
+    return work;
+  }
+  const read = heldSecondRead(source.promise, () => hold(track), track, state);
+  return { roots, state, track, read, ...source };
+}
+
 // Synthetic promise schedules exercise the SAME observer injected into Workerd.
 // All finite promises settle and join before assertions; no native-I/O claim.
-test('second-read fixture preserves independent failure before FIRST cancellation, including undefined', async () => {
-  const shared = Error('synthetic shared read reason');
-  for (const reason of [undefined, shared]) {
-    const roots = [], state = {};
-    const track = (work, kind, provenance) => { roots.push(work.then(() => ({ failed: false, kind, provenance }), error => ({ failed: true, error, kind, provenance }))); return work; };
-    const read = heldSecondRead(Promise.reject(reason), () => Promise.resolve(), track, state);
-    await read.observed; // The failure is observed BEFORE the controlled cancel.
-    read.firstCancel(true); read.cancelSucceeded();
+for (const early of [true, false]) test(early
+  ? 'second-read fixture preserves independent failure before FIRST cancellation, including undefined'
+  : 'second-read fixture keeps FIRST-cancel failure independent from the read outcomes', async () => {
+  for (const reason of [undefined, Error('synthetic shared reason')]) {
+    const { roots, state, track, read, reject } = syntheticRead(undefined, early ? { promise: Promise.reject(reason) } : undefined);
+    if (early) {
+      await read.observed;
+      read.firstCancel(true); read.cancelSucceeded();
+    } else {
+      read.firstCancel(true);
+      track(Promise.reject(reason), 'first-cancel'); reject(reason);
+    }
     await read.propagated; const outcomes = await Promise.all(roots);
-    assert.equal(state.readPendingAtFirstCancel, false);
-    assert.equal(outcomes.length, 2);
+    assert.equal(state.readPendingAtFirstCancel, !early);
+    assert.equal(outcomes.length, early ? 2 : 3);
     for (const outcome of outcomes) {
       assert.equal(outcome.failed, true); assert.equal(read.expected(outcome), false);
       assert.ok(Object.hasOwn(outcome, 'error')); assert.ok(Object.is(outcome.error, reason));
@@ -432,12 +446,8 @@ test('second-read fixture preserves independent failure before FIRST cancellatio
 test('second-read fixture gates BOTH actual outcomes and forwards the original value or reason', async () => {
   const value = { done: true, value: new Uint8Array([1]) }, shared = Error('synthetic shared read reason');
   for (const source of [{ failed: false, value }, { failed: true, error: undefined }, { failed: true, error: shared }]) {
-    const roots = [], state = { readOutcomeReleased: false, readReturned: false, propagatedReadSettled: false };
-    const track = (work, kind, provenance) => { roots.push(work.then(() => ({ failed: false, kind, provenance }), error => ({ failed: true, error, kind, provenance }))); return work; };
-    let resolve, reject, release;
-    const original = new Promise((yes, no) => { resolve = yes; reject = no; });
-    const gate = new Promise(yes => { release = yes; });
-    const read = heldSecondRead(original, () => track(gate, 'gate'), track, state);
+    const { promise: gate, resolve: release } = Promise.withResolvers();
+    const { roots, state, read, resolve, reject } = syntheticRead(track => track(gate, 'gate'));
     read.firstCancel(true); read.cancelSucceeded();
     if (source.failed) reject(source.error); else resolve(source.value);
     await read.observed; const held = { ...state };
@@ -460,10 +470,7 @@ test('second-read fixture gates BOTH actual outcomes and forwards the original v
 test('second-read fixture retains continuation, other-read and cleanup occurrences alongside expected rejection', async () => {
   const shared = Error('synthetic shared read and cleanup reason');
   for (const reason of [undefined, shared]) {
-    const roots = [], state = {};
-    const track = (work, kind, provenance) => { roots.push(work.then(() => ({ failed: false, kind, provenance }), error => ({ failed: true, error, kind, provenance }))); return work; };
-    let reject; const original = new Promise((_, no) => { reject = no; });
-    const read = heldSecondRead(original, () => track(Promise.reject(reason), 'gate'), track, state);
+    const { roots, track, read, reject } = syntheticRead(track => track(Promise.reject(reason), 'gate'));
     read.firstCancel(true); read.cancelSucceeded();
     track(Promise.reject(reason), 'other-read'); track(Promise.reject(reason), 'unlock');
     reject(reason); await read.propagated; const outcomes = await Promise.all(roots);
@@ -477,22 +484,5 @@ test('second-read fixture retains continuation, other-read and cleanup occurrenc
     assert.strictEqual(outcomes[1].error, propagated.error);
     for (const index of [0, 2, 3, 4]) assert.ok(Object.is(outcomes[index].error, reason));
     for (const outcome of outcomes.slice(2)) assert.equal(read.expected(outcome), false);
-  }
-});
-
-test('second-read fixture keeps FIRST-cancel failure independent from the read outcomes', async () => {
-  for (const reason of [undefined, Error('synthetic shared cancel reason')]) {
-    const roots = [], state = {};
-    const track = (work, kind, provenance) => { roots.push(work.then(() => ({ failed: false, kind, provenance }), error => ({ failed: true, error, kind, provenance }))); return work; };
-    let reject; const original = new Promise((_, no) => { reject = no; });
-    const read = heldSecondRead(original, () => Promise.resolve(), track, state);
-    read.firstCancel(true); // The actual cancel rejects: never mark it successful.
-    track(Promise.reject(reason), 'first-cancel'); reject(reason);
-    await read.propagated; const outcomes = await Promise.all(roots);
-    assert.equal(outcomes.length, 3);
-    for (const outcome of outcomes) {
-      assert.equal(outcome.failed, true); assert.equal(read.expected(outcome), false);
-      assert.ok(Object.is(outcome.error, reason));
-    }
   }
 });

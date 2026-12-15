@@ -357,35 +357,38 @@ function nativeFixtureRoots(dispatchOriginal) {
   return { own, readBody, dispatch, take, join };
 }
 
+function lateBodyFailure(reason, path) {
+  const fetch = Promise.withResolvers();
+  const owned = nativeFixtureRoots(() => fetch.promise);
+  const response = new Response('late fixture body');
+  let reads = 0;
+  response.text = () => { reads++; return Promise.reject(reason); };
+  owned.dispatch('https://fixture/' + path);
+  return { ...owned, response, release: () => fetch.resolve(response), reads: () => reads };
+}
+
 for (const primary of [undefined, new Error('fixture shared failure')]) test('host late Response body joins after early primary, retaining independent failure origins: ' + (primary === undefined ? 'undefined' : 'shared'), async () => {
-  let resolveFetch, bodyReads = 0;
-  const fetch = new Promise(resolve => { resolveFetch = resolve; });
-  const owned = nativeFixtureRoots(() => fetch), response = new Response('late fixture body');
-  response.text = () => { bodyReads++; return Promise.reject(primary); };
-  owned.dispatch('https://fixture/late');
+  const owned = lateBodyFailure(primary, 'late');
   // Control release fails independently AFTER it releases the original fetch.
-  const failures = []; try { resolveFetch(response); throw primary; } catch (error) { failures.push(error); }
+  const failures = []; try { owned.release(); throw primary; } catch (error) { failures.push(error); }
   failures.push(...await owned.join());
-  assert.equal(bodyReads, 1); assert.equal(owned.readBody(response), owned.readBody(response));
+  assert.equal(owned.reads(), 1); assert.equal(owned.readBody(owned.response), owned.readBody(owned.response));
   const outcome = new AggregateError([primary, ...failures], 'fixture primary and independent cleanup');
   assert.equal(outcome.errors.length, 3); for (const error of outcome.errors) assert.equal(error, primary);
   assert.deepEqual(await owned.join(), []);
 });
 
 for (const primary of [undefined, new Error('fixture shared cleanup failure')]) test('native teardown order retains pressure, gate, late-body and eviction origins: ' + (primary === undefined ? 'undefined' : 'shared'), async () => {
-  let resolveFetch, reads = 0, pressure = true, disposed = false, evicted = false;
-  const fetch = new Promise(resolve => { resolveFetch = resolve; }), response = new Response('late cleanup body');
-  const owned = nativeFixtureRoots(() => fetch);
-  response.text = () => { reads++; return Promise.reject(primary); };
-  owned.dispatch('https://fixture/late-cleanup');
+  let pressure = true, disposed = false, evicted = false;
+  const owned = lateBodyFailure(primary, 'late-cleanup');
   const failures = await cleanupNativeInvocation({
-    releases: [() => { resolveFetch(response); throw primary; }],
+    releases: [() => { owned.release(); throw primary; }],
     releasePressure() { pressure = false; throw primary; },
     joinRoots: owned.join, flush() {},
-    evictions: [() => { assert.equal(pressure, false); assert.equal(reads, 1); evicted = true; throw primary; }],
+    evictions: [() => { assert.equal(pressure, false); assert.equal(owned.reads(), 1); evicted = true; throw primary; }],
     disposals: [() => { disposed = true; }],
   });
-  assert.equal(evicted, true); assert.equal(disposed, true); assert.equal(reads, 1);
+  assert.equal(evicted, true); assert.equal(disposed, true); assert.equal(owned.reads(), 1);
   const outcome = new AggregateError([primary, ...failures], 'primary and four independent origins');
   assert.equal(outcome.errors.length, 5); for (const error of outcome.errors) assert.equal(error, primary);
   assert.deepEqual(await owned.join(), []);
@@ -393,16 +396,13 @@ for (const primary of [undefined, new Error('fixture shared cleanup failure')]) 
 
 for (const primary of [undefined, new Error('fixture shared late original')]) test('native negative consumer retains an unexpected joined original failure: ' + (primary === undefined ? 'undefined' : 'shared'), async () => {
   const originalFailure = primary === undefined ? new Error('fixture late original failure') : primary;
-  let resolveFetch, reads = 0, disposed = false;
-  const fetch = new Promise(resolve => { resolveFetch = resolve; }), response = new Response('late original');
-  const owned = nativeFixtureRoots(() => fetch);
-  response.text = () => { reads++; return Promise.reject(originalFailure); };
-  owned.dispatch('https://fixture/unexpected-late-original');
+  let disposed = false;
+  const owned = lateBodyFailure(originalFailure, 'unexpected-late-original');
   const failures = await cleanupNativeInvocation({
-    releases: [() => { resolveFetch(response); throw primary; }], releasePressure() { throw primary; },
+    releases: [() => { owned.release(); throw primary; }], releasePressure() { throw primary; },
     joinRoots: owned.join, flush() {}, evictions: [], disposals: [() => { disposed = true; }],
   });
-  assert.equal(reads, 1); assert.equal(disposed, true);
+  assert.equal(owned.reads(), 1); assert.equal(disposed, true);
   assert.throws(() => validateNativeTeardown({ teardownReached: true, hasPrimary: true, primary, teardownReason: primary,
     failures, nativePrefetchRows: [], charged: 0, baseline: 0 }), error => {
     assert.ok(error instanceof AggregateError); assert.equal(error.errors.length, 5);
@@ -414,14 +414,10 @@ for (const primary of [undefined, new Error('fixture shared late original')]) te
 
 for (const primary of [undefined, new Error('fixture unexpected pre-hold failure')]) test('native negative consumer retains a pre-hold primary and independent cleanup: ' + (primary === undefined ? 'undefined' : 'error'), async () => {
   const cleanupFailure = new Error('fixture pre-hold cleanup failure');
-  let resolveFetch, reads = 0;
-  const fetch = new Promise(resolve => { resolveFetch = resolve; }), response = new Response('pre-hold original');
-  const owned = nativeFixtureRoots(() => fetch);
-  response.text = () => { reads++; return Promise.reject(cleanupFailure); };
-  owned.dispatch('https://fixture/unexpected-pre-hold');
-  const failures = await cleanupNativeInvocation({ releases: [() => resolveFetch(response)], releasePressure() {},
+  const owned = lateBodyFailure(cleanupFailure, 'unexpected-pre-hold');
+  const failures = await cleanupNativeInvocation({ releases: [() => owned.release()], releasePressure() {},
     joinRoots: owned.join, flush() {}, evictions: [], disposals: [] });
-  assert.equal(reads, 1);
+  assert.equal(owned.reads(), 1);
   assert.throws(() => validateNativeTeardown({ teardownReached: false, hasPrimary: true, primary, teardownReason: undefined,
     failures, nativePrefetchRows: undefined, charged: 0, baseline: 0 }), error => {
     assert.ok(error instanceof AggregateError); assert.equal(error.errors.length, 3);

@@ -168,6 +168,11 @@ async function fixture(t) {
   const put = await request(base, "PUT", grant); assert.equal(put.status, 200, await put.clone().text());
   const row = async () => { const response = await request("/v1/admin/upstream-grants"); assert.equal(response.status, 200); const text = await response.text(); assert.doesNotMatch(text, /fixture-(?:access|refresh|rotated|private)|fingerprint|[a-f0-9]{64}/); return JSON.parse(text).grants.find(g => g.tokenRef === "claude"); };
   return { request, base, grant,
+    fault: stage => request("/fixture/failure", "POST", { stage }),
+    async alarmAt(now) {
+      await request("/fixture/clock", "POST", { now });
+      assert.equal((await request("/fixture/alarm", "POST")).status, 200);
+    },
     materialize: () => request("/fixture/materialize", "POST", { key: "oauth/pool/claude", grant, providerId: "anthropic", force: false }),
     egress: async () => (await (await request("/fixture/provider")).json()), row,
     proxy: () => request("/v1/messages", "POST", { model: "anthropic/claude-sonnet-5", max_tokens: 16, messages: [{ role: "user", content: "synthetic fixture" }] }, { authorization: "Bearer clawrouter-live-fixture-fixture-key" }),
@@ -527,9 +532,23 @@ for (const [mode, status, code] of [["healthy", 200, null], ["revoked", 409, "gr
   t.diagnostic(JSON.stringify({ compatibility: "old-shape-version1-current-reader", mode, coldReopened: true, materializeStatus: response.status, deliveryStatus: delivered.status, ...await f.egress() }));
 });
 
+async function checkBrokenAlarms(f, clock, pending, calls) {
+  for (let delivery = 0; delivery < 3; delivery++) {
+    await f.alarmAt(clock);
+    const failed = await f.state();
+    assert.ok(failed.alarm >= clock + 15000 && failed.alarm <= clock + 120000, "failed alarm must rearm a bounded future attempt");
+    assert.equal(failed.pending, pending);
+    assert.equal(failed.refreshDiagnosis?.failure ?? null, null, "diagnosis writes remain broken");
+    assert.equal(failed.accessToken, "fixture-access");
+    assert.equal(await f.calls(), calls, "local retries never exchange another token");
+    clock = failed.alarm;
+  }
+  return clock;
+}
+
 for (const reopen of [false, true]) test("workerd repeated interrupted diagnosis retains an autonomous settlement alarm" + (reopen ? " after reopen" : " in memory"), { timeout: 60000 }, async t => {
   const f = await fixture(t); assert.equal((await f.request("/fixture/proxy-setup", "POST")).status, 200);
-  await f.request("/fixture/failure", "POST", { stage: "diagnosis_write" });
+  await f.fault("diagnosis_write");
   assert.equal((await f.rotate()).status, 502);
   const interrupted = await f.state();
   assert.equal(interrupted.pending, true);
@@ -537,26 +556,14 @@ for (const reopen of [false, true]) test("workerd repeated interrupted diagnosis
   if (reopen) await f.restart();
   // Keep diagnosis AND installation broken over successive actual alarm-method
   // deliveries. Raw inspection cannot diagnose or rearm on the owner's behalf.
-  for (let delivery = 0; delivery < 3; delivery++) {
-    const clock = (await f.state()).alarm;
-    await f.request("/fixture/clock", "POST", { now: clock });
-    const alarm = await f.request("/fixture/alarm", "POST");
-    const failed = await f.state();
-    assert.ok(failed.alarm >= clock + 15000 && failed.alarm <= clock + 120000, "every failed alarm rearms a bounded future attempt");
-    assert.equal(alarm.status, 200);
-    assert.equal(failed.pending, true);
-    assert.equal(failed.refreshDiagnosis?.failure ?? null, null, "diagnosis writes remain broken");
-    assert.equal(failed.accessToken, "fixture-access");
-    assert.equal(await f.calls(), reopen ? 0 : 1, "local retries never exchange another token");
-  }
-  await f.request("/fixture/failure", "POST", {});
+  await checkBrokenAlarms(f, (await f.state()).alarm, true, reopen ? 0 : 1);
+  await f.fault();
   // Only raw fixture inspection and delivered alarms: no admin row read,
   // manual refresh, or materialization may diagnose/reschedule on our behalf.
   for (let attempt = 0; attempt < 2 && (await f.state()).pending; attempt++) {
     const state = await f.state();
     assert.ok(state.alarm > now);
-    await f.request("/fixture/clock", "POST", { now: state.alarm });
-    assert.equal((await f.request("/fixture/alarm", "POST")).status, 200);
+    await f.alarmAt(state.alarm);
   }
   const settled = await f.state();
   assert.equal(settled.pending, false);
@@ -569,32 +576,18 @@ for (const reopen of [false, true]) test("workerd repeated interrupted diagnosis
 });
 
 for (const reopen of [false, true]) test("workerd interrupted result and diagnosis writes " + (reopen ? "leave truly lost credentials fenced" : "recover the live retained pair autonomously"), { timeout: 60000 }, async t => {
-  const f = await fixture(t); await f.request("/fixture/failure", "POST", { stage: "result_and_diagnosis_write" });
+  const f = await fixture(t); await f.fault("result_and_diagnosis_write");
   assert.equal((await f.rotate()).status, 502);
   const interrupted = await f.state();
   assert.equal(interrupted.pending, false, "result write actually failed");
   assert.ok(interrupted.alarm > now && interrupted.alarm <= now + 120000);
-  let nextAlarm = interrupted.alarm;
-  if (!reopen) for (let delivery = 0; delivery < 3; delivery++) {
-    await f.request("/fixture/clock", "POST", { now: nextAlarm });
-    const alarm = await f.request("/fixture/alarm", "POST");
-    const failed = await f.state();
-    assert.ok(failed.alarm >= nextAlarm + 15000 && failed.alarm <= nextAlarm + 120000, "memory-only pair keeps a bounded retry across broken alarms");
-    assert.equal(alarm.status, 200);
-    assert.equal(failed.pending, false, "durable result writes remain broken");
-    assert.equal(failed.refreshDiagnosis?.failure ?? null, null);
-    assert.equal(failed.accessToken, "fixture-access");
-    assert.equal(await f.calls(), 1);
-    nextAlarm = failed.alarm;
-  }
-  await f.request("/fixture/failure", "POST", {});
+  const nextAlarm = reopen ? interrupted.alarm : await checkBrokenAlarms(f, interrupted.alarm, false, 1);
+  await f.fault();
   if (reopen) await f.restart();
-  await f.request("/fixture/clock", "POST", { now: nextAlarm });
-  assert.equal((await f.request("/fixture/alarm", "POST")).status, 200);
+  await f.alarmAt(nextAlarm);
   if (!reopen) {
     const next = await f.state(); assert.ok(next.alarm > nextAlarm);
-    await f.request("/fixture/clock", "POST", { now: next.alarm });
-    assert.equal((await f.request("/fixture/alarm", "POST")).status, 200);
+    await f.alarmAt(next.alarm);
   }
   const settled = await f.state();
   assert.equal(settled.accessToken, reopen ? "fixture-access" : "fixture-rotated");

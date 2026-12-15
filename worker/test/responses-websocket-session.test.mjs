@@ -103,22 +103,6 @@ test("upstream errors and metadata remain exact and completed reservations settl
   assert.deepEqual(f.settled.map((item) => item.outcome), ["error"]);
 });
 
-test("close during admission releases the late reservation without sending or replaying", async (t) => {
-  let release;
-  const gate = new Promise((resolve) => { release = resolve; });
-  const f = fixture(t, { admit: () => gate });
-  f.client.receive(create());
-  await tick();
-  f.client.close();
-  release();
-  await tick();
-  assert.equal(f.upstream.sent.length, 0);
-  assert.deepEqual(f.settled.map(({ outcome, sent }) => ({ outcome, sent })), [{ outcome: "client_disconnect", sent: false }]);
-  assert.equal(f.admitted[0].signal.aborted, true);
-  assert.ok(f.admitted[0].signal.reason instanceof ResponsesOperationAborted);
-  assert.equal(f.admitted[0].signal.reason.cause, "client_disconnect");
-});
-
 test("a delayed terminal cannot bind or settle a subsequent same-lane operation", async (t) => {
   const f = fixture(t);
   f.client.receive(create()); f.client.receive(create());
@@ -275,16 +259,22 @@ test("failed settlement closes an admitted next turn before send and settles its
   assert.equal(f.admitted[1].signal.reason.cause, "router_error");
 });
 
-for (const peer of ["client", "upstream"]) for (const phase of ["admission", "settlement"]) test(`${peer} close during pipelined ${phase} preserves each owner exactly once`, async t => {
+async function pipeline(t, phase, limits) {
   const admission = Promise.withResolvers(), settlement = Promise.withResolvers();
   t.after(() => { admission.resolve(); settlement.resolve(); });
   const f = fixture(t, {
+    limits,
     admit: index => index === 1 && phase === "admission" ? admission.promise : undefined,
     settle: index => index === 0 ? settlement.promise : undefined,
   });
   f.client.receive(create()); f.client.receive(create()); await tick();
   respond(f, undefined, "first"); await tick();
   assert.equal(f.admitted.length, 2); assert.equal(f.upstream.sent.length, 1);
+  return { f, admission, settlement };
+}
+
+for (const peer of ["client", "upstream"]) for (const phase of ["admission", "settlement"]) test(`${peer} close during pipelined ${phase} preserves each owner exactly once`, async t => {
+  const { f, admission, settlement } = await pipeline(t, phase);
   for (const { signal } of f.admitted) signal.addEventListener("abort", () => { f.client.close(); f.upstream.close(); });
   f[peer].close(); admission.resolve(); await tick();
   assert.deepEqual(f.settled.map(({ index, outcome, sent }) => ({ index, outcome, sent })), [
@@ -356,35 +346,12 @@ test("settling operations still consume the active limit while same-lane admissi
 
 for (const phase of ["admission", "settlement"]) test(`a pipelined deadline during ${phase} retains timeout through late completion`, async t => {
   t.mock.timers.enable({ apis: ["setTimeout", "Date"] });
-  const admission = Promise.withResolvers(), settlement = Promise.withResolvers();
-  t.after(() => { admission.resolve(); settlement.resolve(); });
-  const f = fixture(t, {
-    limits: { responseMs: 10 },
-    admit: index => index === 1 && phase === "admission" ? admission.promise : undefined,
-    settle: index => index === 0 ? settlement.promise : undefined,
-  });
-  f.client.receive(create()); f.client.receive(create()); await tick();
-  respond(f, undefined, "first"); await tick();
-  assert.equal(f.admitted.length, 2); assert.equal(f.upstream.sent.length, 1);
+  const { f, admission, settlement } = await pipeline(t, phase, { responseMs: 10 });
   t.mock.timers.tick(10);
   assert.equal(f.admitted[1].signal.reason.cause, "timeout");
   admission.resolve(); settlement.resolve(); await tick();
   assert.deepEqual(f.settled.map(({ outcome, sent }) => ({ outcome, sent })), [{ outcome: "completed", sent: true }, { outcome: "timeout", sent: false }]);
   assert.equal(f.upstream.sent.length, 1);
-});
-
-test("close during a deferred connect closes the late socket without sending or settling twice", async (t) => {
-  let release;
-  const gate = new Promise((resolve) => { release = resolve; });
-  const f = fixture(t, { connect: () => gate });
-  f.client.receive(create());
-  await tick();
-  f.client.close();
-  release(f.upstream);
-  await tick();
-  assert.equal(f.upstream.closed, true);
-  assert.equal(f.upstream.sent.length, 0);
-  assert.deepEqual(f.settled.map(({ outcome, sent }) => ({ outcome, sent })), [{ outcome: "client_disconnect", sent: false }]);
 });
 
 for (const phase of ["admission", "terminal"]) {
@@ -469,22 +436,30 @@ for (const first of ["client", "upstream"]) {
   });
 }
 
-for (const phase of ["admission", "connect"]) {
-  test(`client close remains the cause when pending ${phase} rejects late`, async (t) => {
+for (const phase of ["admission", "connect"]) for (const rejects of [false, true]) {
+  const title = rejects ? `client close remains the cause when pending ${phase} rejects late`
+    : phase === "admission" ? "close during admission releases the late reservation without sending or replaying"
+    : "close during a deferred connect closes the late socket without sending or settling twice";
+  test(title, async t => {
     const gate = Promise.withResolvers();
     const f = fixture(t, { [phase === "admission" ? "admit" : "connect"]: () => gate.promise });
-    f.client.receive(create()); f.client.receive(create());
+    f.client.receive(create());
+    if (rejects) f.client.receive(create());
     await tick();
     f.client.close();
-    gate.reject(Object.assign(new Error("late provider failure"), { status: 503, code: "provider_unavailable" }));
+    if (rejects) gate.reject(Object.assign(new Error("late provider failure"), { status: 503, code: "provider_unavailable" }));
+    else gate.resolve(phase === "connect" ? f.upstream : undefined);
     await tick();
     assert.equal(f.admitted.length, 1);
-    assert.equal(f.admitted[0].signal.reason.cause, "client_disconnect");
+    const { signal } = f.admitted[0];
+    assert.equal(signal.aborted, true);
+    assert.ok(signal.reason instanceof ResponsesOperationAborted);
+    assert.equal(signal.reason.cause, "client_disconnect");
     assert.equal(f.upstream.sent.length, 0);
     assert.equal(f.client.sent.length, 0);
-    // Admission rejection owns its own receipt; a returned reservation is the
-    // session's responsibility. Neither path may settle the queued create.
-    assert.deepEqual(f.settled.map(({ outcome, sent }) => ({ outcome, sent })), phase === "admission" ? [] : [{ outcome: "client_disconnect", sent: false }]);
+    if (phase === "connect" && !rejects) assert.equal(f.upstream.closed, true);
+    assert.deepEqual(f.settled.map(({ outcome, sent }) => ({ outcome, sent })),
+      phase === "admission" && rejects ? [] : [{ outcome: "client_disconnect", sent: false }]);
   });
 }
 
@@ -684,24 +659,26 @@ test("sparse item frames forward immediately but their captured producer gates t
 
 test("selector-only WebSocket frames require item completion without changing wire or settlement", async t => {
   for (const selector of [{ output_index: 0 }, { item_id: "call" }, { output_index: 0, item_id: "call" }]) for (const completed of [false, true]) {
-    const tools = createResponsesToolEvidence("token_only");
-    const f = fixture(t, { publish: async (_index, _identities, frame) => tools.accept(frame, true) });
-    f.client.receive(create()); await tick();
-    const terminal = complete(undefined, "proof");
-    const frames = [
-      { type: "response.created", response: { id: "proof" } },
+    await checkEvidence(t, [
       { type: "response.function_call_arguments.delta", ...selector, delta: "{}" },
       ...(completed ? [{ type: "response.output_item.done", item: { id: "call", type: "function_call" }, ...(selector.output_index === undefined ? {} : { output_index: 0 }) }] : []),
-      terminal,
-    ];
-    for (const frame of frames) f.upstream.receive(frame);
-    await tick();
-    assert.equal(tools.result().knowledge, completed ? "token_only" : "unknown");
-    assert.deepEqual(f.client.sent, frames.map(frame => JSON.stringify(frame)));
-    assert.equal(f.settled.length, 1); assert.equal(f.settled[0].outcome, "completed");
-    assert.deepEqual(f.settled[0].terminal, terminal, "settlement keeps the original usage-bearing terminal");
+      complete(undefined, "proof"),
+    ], completed ? "token_only" : "unknown");
   }
 });
+
+async function checkEvidence(t, events, knowledge) {
+  const tools = createResponsesToolEvidence("token_only");
+  const f = fixture(t, { publish: async (_index, _identities, frame) => tools.accept(frame, true) });
+  f.client.receive(create()); await tick();
+  const frames = [{ type: "response.created", response: { id: "proof" } }, ...events];
+  for (const frame of frames) f.upstream.receive(frame);
+  await tick();
+  assert.equal(tools.result().knowledge, knowledge);
+  assert.deepEqual(f.client.sent, frames.map(frame => JSON.stringify(frame)));
+  assert.equal(f.settled.length, 1); assert.equal(f.settled[0].outcome, "completed");
+  assert.deepEqual(f.settled[0].terminal, events.at(-1), "settlement retains the authoritative usage-bearing terminal");
+}
 
 test("aggregate and partial tool inventories change only WebSocket qualification", async t => {
   const cases = [];
@@ -716,18 +693,7 @@ test("aggregate and partial tool inventories change only WebSocket qualification
     { type: "response.output_item.added", item: { ...item, status: "in_progress", tools: [{ type: "web_search" }, null] } },
     { type: "response.output_item.done", item }, complete(undefined, "proof"),
   ], "unknown"]);
-  for (const [events, knowledge] of cases) {
-    const tools = createResponsesToolEvidence("token_only");
-    const f = fixture(t, { publish: async (_index, _identities, frame) => tools.accept(frame, true) });
-    f.client.receive(create()); await tick();
-    const frames = [{ type: "response.created", response: { id: "proof" } }, ...events];
-    for (const frame of frames) f.upstream.receive(frame);
-    await tick();
-    assert.equal(tools.result().knowledge, knowledge);
-    assert.deepEqual(f.client.sent, frames.map(frame => JSON.stringify(frame)));
-    assert.equal(f.settled.length, 1); assert.equal(f.settled[0].outcome, "completed");
-    assert.deepEqual(f.settled[0].terminal, events.at(-1), "settlement retains the authoritative usage-bearing terminal");
-  }
+  for (const [events, knowledge] of cases) await checkEvidence(t, events, knowledge);
 });
 
 test("pending output count and bytes are bounded even while one identity write is held", async t => {
