@@ -8,13 +8,13 @@ import { createHash } from "node:crypto";
 import { createRequire } from "node:module";
 import { runInNewContext } from "node:vm";
 import { dirname, join, relative, resolve, isAbsolute } from "node:path";
-import { containerContract, harnessInputs, installInputs, parseIdentity, validateIdentity, validateMapping, validateImage, dockerEnvironment, containerEnvironment, createArguments, validateContainerInspect, parseControl, validateTerminal, validateNativeIdentity, parseImageBuildReceipt, parseImageBuildStages, parseNativePrepareStages, observeImageBuild, parseContainerReceipt, parseChildPackaging, createProjectionLedger, parseInitPrerequisites, createAttachProjection, runInitPrerequisites, createInitGuardLedger, initGuardLeaf, createMountObservation, validateEmptyMasks, validateMaskCompletion, parseMounts, validateMountFreshness, validateMounts, validateMetadataMounts, validateChildStatus, validateTarget, cgroupPath, validateLimits, attachContainer, processEvidence, retiredCgroup, raiseContainerFailures, validateContainerDiagnostic, emitContainerFailure } from "../scripts/edge-proof-container.mjs";
+import { createReceiptLedger, observeContainerReceipt, containerContract, harnessInputs, installInputs, parseIdentity, validateIdentity, validateMapping, validateImage, dockerEnvironment, containerEnvironment, createArguments, validateContainerInspect, parseControl, validateTerminal, validateNativeIdentity, parseImageBuildReceipt, parseImageBuildStages, parseNativePrepareStages, observeImageBuild, parseContainerReceipt, parseChildPackaging, createProjectionLedger, parseInitPrerequisites, createAttachProjection, runInitPrerequisites, createInitGuardLedger, initGuardLeaf, createMountObservation, validateEmptyMasks, validateMaskCompletion, parseMounts, validateMountFreshness, validateMounts, validateMetadataMounts, validateChildStatus, validateTarget, cgroupPath, validateLimits, attachContainer, processEvidence, retiredCgroup, raiseContainerFailures, validateContainerDiagnostic, emitContainerFailure } from "../scripts/edge-proof-container.mjs";
 import { frozenGitEnvironment } from "../scripts/edge-proof-build.mjs";
 import { edgeProof } from "../scripts/edge-proof-profile.mjs";
 import { reaperFrame, createReaperClient, parseControlStat, validateControlPair, validateReaperElf, parseReaperTerminal, requireReaperTerminal, createReaperTerminalRetention, hostedCensusMatrix } from "../scripts/edge-proof-container.mjs";
 import { bindCensusControls, classifyCensusControl, privateProcesses, createCensusComparisonWitness } from "../scripts/edge-proof.mjs";
 import { nativeCompileOperations, nativeCompileRoles, validateCompileDetail } from "../scripts/edge-proof.mjs";
-import { launchCli, createPackagingDiagnostics, validatePackagingDiagnostic, receiptOperations, receiptChildPhases, validateReceiptDiagnostic, validateReceiptBoundaryDiagnostic, validateReceiptLifecycleDiagnostic, validateReceiptBuilderDiagnostic, validateReportedBuilderProcess, receiptBuilderSignals, packReceiptOwnedDiagnostic, packReceiptCodeDiagnostic, packReceiptAssociatedDiagnostic, validateReceiptAssociatedDiagnostic, packReceiptCensusDiagnostic, packReceiptObservedWranglerDiagnostic, unpackReceiptObservedWranglerDiagnostic, unpackReceiptWranglerDiagnostic, validateReceiptObservedWranglerDiagnostic, packObservedWranglerCloseDiagnostic, validateObservedWranglerCloseDiagnostic, validateObservedWranglerGroup, packReceiptWranglerDiagnostic, validateReceiptWranglerDiagnostic, packWranglerCloseDiagnostic, validateWranglerCloseDiagnostic, validateReportedWranglerProcess, unpackReceiptCensusDiagnostic, validateReceiptCensusDiagnostic, packCensusCloseDiagnostic, unpackCensusCloseDiagnostic, validateCensusCloseDiagnostic, validateFinalCensus, createFinalCensusLedger, censusStates, unpackReceiptOwnedDiagnostic, validateReceiptOwnedDiagnostic, validateOwnedTrace, validateOwnedCloseDiagnostic, validateOwnedCodeCloseDiagnostic, validateOwnedCode, validateReceiptCodeDiagnostic, ownedCodeClasses, classifyOwnedCode, createOwnedProcessLedger, projectionBoundaries, createContainerDiagnostics, containerProcessDiagnostic, imageBuildStages, runOwnedProcess, nativePrepareStages, createNativePrepareDiagnostics, enumerationOperations, validateEnumerationDetail, createInitDiagnostics, initPrerequisiteStages, attachFailureBranches, initGuardTags, initSourcePhases, validateInitDetail, mountPredicates, mountTargets, mountFilesystems, validateMountDetail, validateMaskDetail, parentAdmissionSources, parentAdmissionPredicates, parentAdmissionRoles, validateParentAdmission } from "../scripts/edge-proof.mjs";
+import { verifyDryRun, requireProcessSuccess, launchCli, createPackagingDiagnostics, validatePackagingDiagnostic, receiptOperations, receiptChildPhases, validateReceiptDiagnostic, validateReceiptBoundaryDiagnostic, validateReceiptLifecycleDiagnostic, validateReceiptBuilderDiagnostic, validateReportedBuilderProcess, receiptBuilderSignals, packReceiptOwnedDiagnostic, packReceiptCodeDiagnostic, packReceiptAssociatedDiagnostic, validateReceiptAssociatedDiagnostic, packReceiptCensusDiagnostic, packReceiptObservedWranglerDiagnostic, unpackReceiptObservedWranglerDiagnostic, unpackReceiptWranglerDiagnostic, validateReceiptObservedWranglerDiagnostic, packObservedWranglerCloseDiagnostic, validateObservedWranglerCloseDiagnostic, validateObservedWranglerGroup, packReceiptWranglerDiagnostic, validateReceiptWranglerDiagnostic, packWranglerCloseDiagnostic, validateWranglerCloseDiagnostic, validateReportedWranglerProcess, unpackReceiptCensusDiagnostic, validateReceiptCensusDiagnostic, packCensusCloseDiagnostic, unpackCensusCloseDiagnostic, validateCensusCloseDiagnostic, validateFinalCensus, createFinalCensusLedger, censusStates, unpackReceiptOwnedDiagnostic, validateReceiptOwnedDiagnostic, validateOwnedTrace, validateOwnedCloseDiagnostic, validateOwnedCodeCloseDiagnostic, validateOwnedCode, validateReceiptCodeDiagnostic, ownedCodeClasses, classifyOwnedCode, createOwnedProcessLedger, projectionBoundaries, createContainerDiagnostics, containerProcessDiagnostic, imageBuildStages, runOwnedProcess, nativePrepareStages, createNativePrepareDiagnostics, enumerationOperations, validateEnumerationDetail, createInitDiagnostics, initPrerequisiteStages, attachFailureBranches, initGuardTags, initSourcePhases, validateInitDetail, mountPredicates, mountTargets, mountFilesystems, validateMountDetail, validateMaskDetail, parentAdmissionSources, parentAdmissionPredicates, parentAdmissionRoles, validateParentAdmission } from "../scripts/edge-proof.mjs";
 
 const hex = "a".repeat(64), other = "b".repeat(64), imageId = "sha256:" + hex;
 const identity = { uid: [501, 501, 501, 501], gid: [20, 20, 20, 20], groups: [20, 30] };
@@ -56,38 +56,15 @@ async function privateDirectoryFixture(legacy = false, options = {}) {
     // Exact committed 34647 verifier, not a separately implemented oracle.
     assert.equal(hash(verifier), "01db0e4398a7d5116e0a5ff89b0791461a652753ec55c8318fd72c1ab02617fb");
   }
-  const bytes = Buffer.from(options.text ?? 'const route = "/v1/tasks/";'), calls = [], frames = [];
-  const fixed = {sourceSha:"c".repeat(40),sourceTree:"d".repeat(40)};
-  const capsule = {...fixed,sourceFiles:Array(600).fill(0),dependencyInputs:Array(268).fill(0),instrumentation:Array(4).fill({erasureExact:true}),observerSha256:hash("observer"),harnessInputs:[],bundles:{edge:hash(bytes),upstream:hash(bytes)},runtime:{}};
-  const result = stdout => ({code:0,signal:null,closed:true,timedOut:false,interrupted:false,errors:[],remaining:[],observed:new Map(),stdout,stderr:"",outputSummary:Object.fromEntries([["stdout",stdout],["stderr",""]].map(([key,text])=>[key,{bytes:Buffer.byteLength(text),sha256:hash(text),esc:false,complete:true}]))});
-  let api;
-  const bindings = {Buffer,createHash,join,dirname,relative,edgeProof:fixed,process:{execPath:"/immutable/node"},
-    digest:value=>value==="inert-cli"?"934d8051582ed5d85336e9e6677126ec87324a47166974de22d49a5523ba4d11":hash(value),
-    refuse:code=>{throw new Error("edge-proof: "+code);},
-    privateProcesses:async()=>{calls.push(["census"]);return [];},prepareEnvironment:async root=>{calls.push(["environment",root]);return {};},
-    resolveModule:specifier=>{calls.push(["resolve",specifier]);return "/opt/edge-input/node_modules/wrangler/package.json";},
-    createRequire:anchor=>{calls.push(["require",anchor]);return {resolve:specifier=>{calls.push(["require.resolve",specifier]);return anchor;}};},
-    realpath:async path=>{calls.push(["realpath",path]);return path;},lstat:async path=>{calls.push(["lstat",path]);return {isFile:()=>true};},
-    readFile:async(...args)=>{calls.push(["read",...args]);const path=args[0];if(path.endsWith("source-receipt.json"))return JSON.stringify(capsule);if(path.endsWith("package.json"))return JSON.stringify({version:"4.156.0"});if(path.endsWith("cli.js"))return "inert-cli";assert.ok(["/task/dry-edge/edge.mjs","/task/dry-upstream/upstream.mjs"].includes(path));return bytes;},
-    writeFile:async(...args)=>{calls.push(["write",...args]);},offlineProjection:()=>({inert:true}),renderEdgeConfig:(_plan,kind,file)=>{calls.push(["config",kind,file]);return "inert-config";},
-    runOwnedProcess:async(command,args,config)=>{
-      calls.push(["command",command,args,{cwd:config.cwd,env:config.env,timeoutMs:config.timeoutMs}]);
-      if(args[0]==="inert-build") {const rows=[],report=api.createPackagingDiagnostics(args[2],line=>rows.push(line));report.mark("entry","fulfilled");report.mark("final","fulfilled");return result(rows.join("")+'{"built":true}\n');}
-      assert.equal(command,"/immutable/node");assert.equal(config.cwd,"/task/capsule-a");return result("--dry-run: exiting now.\n");
-    },
-  };
-  for (const name of ["createRequire","resolveModule","realpath","lstat","writeFile","readFile","renderEdgeConfig","offlineProjection","runOwnedProcess","privateProcesses","prepareEnvironment","digest","refuse"]) assert.equal(typeof bindings[name],"function",name);
-  // Prove the real module bindings separately from the inert replacements.
-  assert.match(source,/import \{[^\n]*readFile[^\n]*\} from "node:fs\/promises"/);
-  assert.match(source,/import \{ createRequire \} from "node:module"/);
-  const pipeline = cut("export async function runPackagingPipeline(","async function offlineCi(");
-  assert.equal(pipeline.split('import.meta.resolve("wrangler/package.json")').length,2);
-  const body = cut("const diagnosticPrefix =","export function decodeLinuxPolicy(") + cut("const containerDiagnosticPhases =","export function launchCli(") + cut("export function validatePackagingReceipt(","export function emitPackagingFailure(") + cut("export function requireProcessSuccess(","export function verifyDryRun(") + verifier + cut("export function compareCapsules(","function offlineProjection(") + pipeline.replace('import.meta.resolve("wrangler/package.json")','resolveModule("wrangler/package.json")');
-  api = new Function(...Object.keys(bindings),body.replaceAll("export ","")+"return {verifyDryRun,createPackagingDiagnostics,runPackagingPipeline,raisePackagingFailures};")(...Object.values(bindings));
+  const raise = cut("function raisePackagingFailures(", "export function acceptPackagingProcess(");
+  const api={verifyDryRun,raisePackagingFailures:new Function(raise+"return raisePackagingFailures;")()};
+  if(legacy)api.verifyDryRun=new Function("requireProcessSuccess","digest","refuse",verifier.replace("export ","")+"return verifyDryRun;")(
+    requireProcessSuccess,hash,code=>{throw new Error("edge-proof: "+code);});
   const phases={marker:"edge_marker",hash:"edge_hash",privacy:"edge_privacy"};
-  const report=api.createPackagingDiagnostics("child",line=>{frames.push(line);if(options.writer)options.writer(line);});
-  return {api,bytes,calls,frames,report,phases,hash,result,verify:(text,roots=["/task","/opt/edge-input"],row=result("--dry-run: exiting now.\n"))=>{const data=Buffer.from(text);return api.verifyDryRun(row,data,hash(data),report,phases,roots);},
-    pipeline:()=>api.runPackagingPipeline("/opt/edge-input","/task",report,{checkBoundary:async()=>{calls.push(["boundary"]);},buildArguments:(path,role)=>["inert-build",path,role]})};
+  const report=createPackagingDiagnostics("child",options.writer??(()=>{}));
+  return {api,report,phases,hash,result:processResult,verify:(text,roots=["/task","/opt/edge-input"],row=processResult("--dry-run: exiting now.\n"))=>{
+    const data=Buffer.from(text);return api.verifyDryRun(row,data,hash(data),report,phases,roots);
+  }};
 }
 test("private directory actual legacy rejects frozen API paths and current verifier accepts unchanged bytes", async()=>{
   const old=await privateDirectoryFixture(true),current=await privateDirectoryFixture();
@@ -144,16 +121,24 @@ test("private directory original process marker hash and privacy errors keep ord
   }
 });
 test("private directory actual pipeline keeps one bundle read per role and exact commands",async()=>{
-  const old=await privateDirectoryFixture(true,{text:'"/v1/jobs/"'}),current=await privateDirectoryFixture(false,{text:'"/v1/tasks/"'});
-  const before=await old.pipeline(),after=await current.pipeline();assert.equal(before.twoRoots,true);assert.equal(after.twoRoots,true);
-  assert.deepEqual(current.calls,old.calls);assert.equal(current.calls.filter(row=>row[0]==="command").length,4);
+  const run=async(legacy,text)=>{
+    const fixture=await privateDirectoryFixture(legacy);
+    const made=await receiptActualProducer("wrangler",false,{wrangler:{bytes:Buffer.from(text),verifier:fixture.api.verifyDryRun}});
+    const commands=made.calls.filter(([kind])=>kind==="build"||kind==="wrangler");
+    const calls=made.calls.map(row=>row[0]==="wrangler"?[...row.slice(0,4),{cwd:row[4].cwd,env:row[4].env,timeoutMs:row[4].timeoutMs}]:row);
+    return {...made,commands,calls};
+  };
+  const old=await run(true,'"/v1/jobs/"'),current=await run(false,'"/v1/tasks/"');
+  for(const made of [old,current]){assert.equal(made.failed,false);assert.equal(made.value.twoRoots,true);assert.equal(made.commands.length,4);}
+  assert.deepEqual(current.calls,old.calls);
   for(const role of ["edge","upstream"]){
-    assert.deepEqual(current.calls.filter(row=>row[0]==="read"&&row[1]===`/task/dry-${role}/${role}.mjs`),[["read",`/task/dry-${role}/${role}.mjs`]]);
-    const command=current.calls.find(row=>row[0]==="command"&&row[2].includes(`/task/dry-${role}`));assert.deepEqual(command[2],["--no-warnings","/opt/edge-input/node_modules/wrangler/wrangler-dist/cli.js","deploy","--dry-run","--config",`/task/capsule-a/${role}.toml`,"--outdir",`/task/dry-${role}`]);
+    const path=`/task/dry-${role}/${role}.mjs`;
+    assert.deepEqual(current.calls.filter(row=>row[0]==="read"&&row[1]===path),[["read",path]]);
+    assert.equal(current.commands.filter(row=>row[0]==="wrangler"&&row[1]===role).length,1);
   }
-  assert.equal(current.report.errors.length,0);assert.equal(after.results.edge.sha256,current.hash(current.bytes));
-  const leak=await privateDirectoryFixture(false,{text:'"/v1/tasks/";"/task/private"'});
-  await assert.rejects(leak.pipeline(),/dry-run-private-path/);assert.equal(leak.calls.filter(row=>row[0]==="command").length,3);
+  assert.equal(current.report.errors.length,0);assert.equal(current.value.results.edge.sha256,createHash("sha256").update('"/v1/tasks/"').digest("hex"));
+  const leak=await run(false,'"/v1/tasks/";"/task/private"');
+  assert.equal(leak.failed,true);assert.match(leak.reason.message,/dry-run-private-path/);assert.equal(leak.commands.length,3);
   assert.equal(leak.report.records.find(row=>row.phase==="edge_privacy"&&row.outcome==="rejected").defined,true);
 });
 // END private directory boundary inert tests.
@@ -1009,7 +994,6 @@ test("actual preparation helper extraction retains committed imports and helper 
 // END actual preparation helper tests.
 
 // BEGIN existing-channel compile tuple tests. Only source-bound inert operations.
-const compilePackets = [];
 async function compileTupleAttempt(f, options = {}) {
   const source = await readFile(new URL("../scripts/edge-proof-container.mjs",import.meta.url),"utf8");
   const body = source.slice(source.indexOf("async function containerPrepare("),source.indexOf("async function containerCi("));
@@ -1056,7 +1040,7 @@ async function compileTuplePacket(attempt) {
   catch(error){failed=true;failure=error;}
   assert.equal(failed,true);assert.equal(calls,1);assert.ok(failure instanceof AggregateError);
   report.mark("entry","rejected",failure);const lines=[];emitContainerFailure(report.records,line=>lines.push(line));
-  const packet=lines.map(line=>JSON.parse(line.slice(line.indexOf("::{")+2)));compilePackets.push(packet);return packet;
+  return decodePacket(lines);
 }
 test("compile tuple actual helper preserves original commands and successful clearing",async()=>{
   const off=await reaperCompileFixture();await off.compile();
@@ -1159,7 +1143,6 @@ test("compile tuple widest full packet stays atomic within all existing quotas",
     const lines=[];emitContainerFailure(report.records,line=>lines.push(line));const packet=lines.map(line=>JSON.parse(line.slice(line.indexOf("::{")+2)));
     assert.equal(lines.length,10);assert.ok(packet.find(row=>row.v===5));assert.ok(packet.find(row=>row.v===3));assert.ok(packet.find(row=>row.v===4));
     frameMax=Math.max(frameMax,...frames.map(line=>Buffer.byteLength(line)));recordMax=Math.max(recordMax,...packet.map(row=>Buffer.byteLength(JSON.stringify(row))));commandMax=Math.max(commandMax,...lines.map(line=>Buffer.byteLength(line)));packetMax=Math.max(packetMax,Buffer.byteLength(lines.join("")));
-    compilePackets.push(packet);
   }
   assert.ok(frameMax<=512&&recordMax<=512&&commandMax<=768&&packetMax<=8192);
   return {frameMax,recordMax,commandMax,packetMax};
@@ -2134,7 +2117,6 @@ test("empty gate closed evidence rejects inconsistent states and fits worst-case
   const output = []; emitContainerFailure(report.records, line => output.push(line)); assert.equal(output.length, 10); assert.ok(output.every(line => Buffer.byteLength(line) <= 768)); assert.ok(Buffer.byteLength(output.join("")) <= 8192);
   assert.ok(!output.join("").includes(hex) && !output.join("").includes(other));
 });
-const mixedClosePackets = [];
 test("empty gate retains asynchronous directory rejection and synchronous anchor failure through closed frames", async () => {
   const api = await initGuardFactory();
   for (const [directoryReason, anchorReason] of [[undefined, undefined], [{}, undefined], [undefined, {}]]) {
@@ -2177,7 +2159,7 @@ test("empty gate retains asynchronous directory rejection and synchronous anchor
     const output = []; emitContainerFailure(report.records, line => output.push(line));
     assert.equal(output.length, 10); assert.ok(output.every(line => Buffer.byteLength(line) <= 768)); assert.ok(Buffer.byteLength(output.join("")) <= 8192);
     const packet = output.map(line => JSON.parse(line.slice(line.indexOf("::", 2) + 2).trimEnd()));
-    assert.deepEqual(packet.find(row => row.phase === "init_prerequisite").detail, detail); mixedClosePackets.push(packet);
+    assert.deepEqual(packet.find(row => row.phase === "init_prerequisite").detail, detail);
   }
 });
 async function parentAdmissionFactory(overrides = {}) {
@@ -2189,7 +2171,6 @@ async function parentAdmissionFactory(overrides = {}) {
     readFile: async () => { throw undefined; }, readlink: async () => { throw undefined; }, realpath: async () => { throw undefined; }, stat: async () => { throw undefined; }, lstat: async () => { throw undefined; }, ...overrides };
   return new Function(...Object.keys(bindings), contractSource + code + ";return {createParentAdmissionLedger,parentSource,parentRole,parentEvaluate,parentLeaf,parentCount,parseIdentity,validateIdentity,validateMapping,validateContainerInspect,validateTarget,processEvidence,validateLimits,bindCgroup,validateMetadataMounts,validateMountFreshness,createParentCgroupAdmission,sameCgroupBinding,matchesLinuxDevice,retiredCgroup,parseMounts,parseParentMounts,parentMountTable,parentMountRoot};")(...Object.values(bindings));
 }
-const parentAdmissionPackets = [];
 test("parent admission actual predicates preserve short circuit getters original throws and fixed first evidence", async () => {
   const api = await parentAdmissionFactory();
   const ledger = api.createParentAdmissionLedger(); ledger.enter("cgroup_limits"); const reads=[];
@@ -2234,7 +2215,7 @@ test("parent admission closed tuple formatter reserves originals and refuses for
   report.mark("retirement","rejected",undefined);
   for(const phase of ["dispatch","image","base","create","attach","ready","cwd","temp","environment"])report.mark(phase,"fulfilled");
   const lines=[];emitContainerFailure(report.records,line=>lines.push(line));assert.equal(lines.length,10);assert.ok(lines.every(line=>Buffer.byteLength(line)<=768));assert.ok(Buffer.byteLength(lines.join(""))<=8192);
-  const packet=lines.map(line=>JSON.parse(line.slice(line.indexOf("::",2)+2).trimEnd()));assert.deepEqual(packet.find(r=>r.phase==="admission"),detail);parentAdmissionPackets.push(packet);
+  const packet=lines.map(line=>JSON.parse(line.slice(line.indexOf("::",2)+2).trimEnd()));assert.deepEqual(packet.find(r=>r.phase==="admission"),detail);
   for(const mutate of [r=>r.detail[0]=2,r=>r.detail[1]=1,r=>r.detail[2]=3,r=>r.detail[3]=0,r=>r.detail[4]=999,r=>r.detail[5]=0,r=>r.detail[7]=255,r=>r.detail[8]=1,r=>r.detail[9]=99999,r=>r.state="fulfilled",r=>r.defined=null]){const bad=structuredClone(detail);mutate(bad);assert.throws(()=>validateParentAdmission(bad));}
   assert.throws(()=>emitContainerFailure([...report.records,detail],()=>{}));
   const hostile=[...detail.detail];let touched=false;Object.defineProperty(hostile,"7",{get(){touched=true;throw undefined;}});assert.throws(()=>validateParentAdmission({...detail,detail:hostile}));assert.equal(touched,false);
@@ -2323,11 +2304,11 @@ test("same observer cgroup actual original read order failures brackets and stal
 });
 test("same observer cgroup actual parent automatic leaves preserve strict historical and private schemas",async()=>{
   const changes=[[1,r=>r.fs="ext4"],[2,r=>r.root="/foreign"],[3,r=>r.device="8:99"],[5,r=>r.options=r.options.map(x=>x==="ro"?"rw":x)],[6,r=>r.options=r.options.filter(x=>x!=="nosuid")],[7,r=>r.options=r.options.filter(x=>x!=="nodev")],[8,r=>r.options=r.options.filter(x=>x!=="noexec")]];
-  for(const [leaf,change] of changes){const f=await cgroupFixture(({state})=>change(state.targetRows.find(r=>r.target==="/sys/fs/cgroup"))), ledger=f.api.createParentAdmissionLedger();let reason;try{await f.admission.observe(123,1,ledger);}catch(e){reason=e;}const row=ledger.finish(true,reason);assert.ok(row.m);assert.equal(row.m[1],29);assert.equal(row.m[2],leaf);validateParentAdmission(row);if(leaf>2)for(const root of [1,2]){const bad=structuredClone(row);bad.m[5]=root;assert.throws(()=>validateParentAdmission(bad));}assert.throws(()=>validateInitDetail({source:"mount_validate",guard:"mounts",m:row.m}));const report=createContainerDiagnostics();report.mark("entry","rejected",reason);report.internal(row);const captured=await attachWithFrames(initReady());createAttachProjection(captured.h.attached,captured.binding,report)(captured.h.attached.result);const lines=[];emitContainerFailure(report.records,x=>lines.push(x));parentAdmissionPackets.push(lines.map(x=>JSON.parse(x.slice(x.indexOf("::",2)+2).trimEnd())));}
+  for(const [leaf,change] of changes){const f=await cgroupFixture(({state})=>change(state.targetRows.find(r=>r.target==="/sys/fs/cgroup"))), ledger=f.api.createParentAdmissionLedger();let reason;try{await f.admission.observe(123,1,ledger);}catch(e){reason=e;}const row=ledger.finish(true,reason);assert.ok(row.m);assert.equal(row.m[1],29);assert.equal(row.m[2],leaf);validateParentAdmission(row);if(leaf>2)for(const root of [1,2]){const bad=structuredClone(row);bad.m[5]=root;assert.throws(()=>validateParentAdmission(bad));}assert.throws(()=>validateInitDetail({source:"mount_validate",guard:"mounts",m:row.m}));const report=createContainerDiagnostics();report.mark("entry","rejected",reason);report.internal(row);const captured=await attachWithFrames(initReady());createAttachProjection(captured.h.attached,captured.binding,report)(captured.h.attached.result);emitPacket(report.records);}
 });
 test("same observer cgroup appended evidence retains actual failures reporter undefined and command quotas",async()=>{
   const f=await cgroupFixture(({state})=>state.parentRows[1].root="/foreign"), ledger=f.api.createParentAdmissionLedger();let reason;try{await f.admission.observe(123,1,ledger);}catch(e){reason=e;}const detail=ledger.finish(true,reason);assert.equal(detail.detail[4],48);validateParentAdmission(detail);
-  const report=createContainerDiagnostics();report.mark("entry","rejected",reason);report.internal(detail);const captured=await attachWithFrames(initReady());createAttachProjection(captured.h.attached,captured.binding,report)(captured.h.attached.result);report.mark("retirement","rejected",undefined);for(const p of ["dispatch","image","base","create","attach","ready","cwd","temp","environment"])report.mark(p,"fulfilled");const lines=[];emitContainerFailure(report.records,x=>lines.push(x));assert.equal(lines.length,10);assert.ok(lines.every(x=>Buffer.byteLength(x)<=768));assert.ok(Buffer.byteLength(lines.join(""))<=8192);parentAdmissionPackets.push(lines.map(x=>JSON.parse(x.slice(x.indexOf("::",2)+2).trimEnd())));
+  const report=createContainerDiagnostics();report.mark("entry","rejected",reason);report.internal(detail);const captured=await attachWithFrames(initReady());createAttachProjection(captured.h.attached,captured.binding,report)(captured.h.attached.result);report.mark("retirement","rejected",undefined);for(const p of ["dispatch","image","base","create","attach","ready","cwd","temp","environment"])report.mark(p,"fulfilled");assert.equal(emitPacket(report.records).length,10);
   const broken=await cgroupFixture(), l=broken.api.createParentAdmissionLedger();l.enter=()=>{throw undefined;};await broken.admission.observe(123,1,l);assert.ok(l.errors.length);assert.ok(l.errors.every(e=>e===undefined));
 });
 
@@ -2363,7 +2344,7 @@ test("same observer cgroup Linux device encoding rejects consistent stat mismatc
     const ledger=f.api.createParentAdmissionLedger();ledger.visit(visit);let reason;
     try{await f.admission.observe(123,visit,ledger);assert.fail("must reject");}catch(error){reason=error;}
     const detail=ledger.finish(true,reason);assert.equal(detail.detail[4],54);assert.equal(detail.detail[1],36);assert.doesNotThrow(()=>validateContainerDiagnostic(detail));
-    const report=createContainerDiagnostics();report.mark("entry","rejected",reason);report.internal(detail);const captured=await attachWithFrames(initReady());createAttachProjection(captured.h.attached,captured.binding,report)(captured.h.attached.result);const commands=[];emitContainerFailure(report.records,x=>commands.push(x));assert.ok(commands.every(x=>Buffer.byteLength(x)<=768));assert.ok(Buffer.byteLength(commands.join(""))<=8192);parentAdmissionPackets.push(commands.map(x=>JSON.parse(x.slice(x.indexOf("::",2)+2).trimEnd())));
+    const report=createContainerDiagnostics();report.mark("entry","rejected",reason);report.internal(detail);const captured=await attachWithFrames(initReady());createAttachProjection(captured.h.attached,captured.binding,report)(captured.h.attached.result);emitPacket(report.records);
     if(first)await assert.rejects(f.retire(first.bound));
   }
   for(const dev of [0n,99n,0xfff00n,0xfffff00000000000n,0xffffff00000n,0xffffffffffffffffn]){
@@ -2417,7 +2398,7 @@ test("same observer cgroup opaque root evidence stays parent only bounded and pr
     const detail=ledger.finish(true,reason);assert.equal(detail.m[1],30);assert.equal(detail.m[2],leaf);validateParentAdmission(detail);assert.throws(()=>validateInitDetail({source:"mount_parse",guard:"mounts",m:detail.m}));
     for(const mutate of [r=>r.m[5]=1,r=>r.m[5]=2,r=>r.detail[1]=19,r=>r.m[3]=2,r=>r.m[4]=2]){const r=structuredClone(detail);mutate(r);assert.throws(()=>validateParentAdmission(r));}
     const report=createContainerDiagnostics();report.mark("entry","rejected",reason);report.internal(detail);const captured=await attachWithFrames(initReady());createAttachProjection(captured.h.attached,captured.binding,report)(captured.h.attached.result);report.mark("retirement","rejected",undefined);for(const phase of ["dispatch","image","base","create","attach","ready","cwd","temp","environment"])report.mark(phase,"fulfilled");
-    const lines=[];emitContainerFailure(report.records,x=>lines.push(x));assert.equal(lines.length,10);assert.ok(lines.every(x=>Buffer.byteLength(x)<=768));assert.ok(Buffer.byteLength(lines.join(""))<=8192);parentAdmissionPackets.push(lines.map(x=>JSON.parse(x.slice(x.indexOf("::",2)+2).trimEnd())));
+    assert.equal(emitPacket(report.records).length,10);
   }
   const f=await cgroupFixture(({state})=>state.parentRows.push(mount(3,1,"/run/held-ns","nsfs","0:101",["rw"],"bad\\011root"))),ledger=f.api.createParentAdmissionLedger();let reason;try{await f.admission.observe(123,1,ledger);}catch(e){reason=e;}const detail=ledger.finish(true,reason);assert.equal(detail.detail[1],28);assert.equal(detail.m[1],30);assert.equal(detail.m[2],4);
   const fail=await cgroupFixture(({io})=>{const read=io.read;io.read=path=>path==="/proc/self/mountinfo"?Promise.reject(undefined):read(path);});let caught=false;try{await fail.admission.observe(123,1);}catch(e){caught=true;assert.equal(e,undefined);}assert.ok(caught);
@@ -2465,25 +2446,42 @@ test("parent target ambiguity actual diagnostics retain first failure undefined 
     const f=await cgroupFixture(({state})=>{if(target){state.parentRows.push(mount(3,1,target,"tmpfs","0:111",["rw"]));if(predicate!==58)state.parentRows.push(mount(4,3,target,"tmpfs","0:112",["ro"]));}}),ledger=f.api.createParentAdmissionLedger();if(predicate===59)f.metadata.inspect.ResolvConfPath="/foreign";let reason;try{await f.admission.observe(123,1,ledger);}catch(e){reason=e;}const detail=ledger.finish(true,reason);assert.equal(detail.detail[4],predicate);assert.equal(detail.detail[6],role);validateParentAdmission(detail);
     for(const mutate of [r=>r.detail[1]=19,r=>r.detail[6]=1,r=>r.detail[7]=0,r=>r.detail[8]=1,r=>r.detail[9]=4095,r=>r.detail[10]=1]){const bad=structuredClone(detail);mutate(bad);assert.throws(()=>validateParentAdmission(bad));}
     const report=createContainerDiagnostics();report.mark("entry","rejected",reason);report.internal(detail);const captured=await attachWithFrames(initReady());createAttachProjection(captured.h.attached,captured.binding,report)(captured.h.attached.result);report.mark("retirement","rejected",undefined);for(const phase of ["dispatch","image","base","create","attach","ready","cwd","temp","environment"])report.mark(phase,"fulfilled");
-    const lines=[];emitContainerFailure(report.records,x=>lines.push(x));assert.equal(lines.length,10);assert.ok(lines.every(x=>Buffer.byteLength(x)<=768));assert.ok(Buffer.byteLength(lines.join(""))<=8192);parentAdmissionPackets.push(lines.map(x=>JSON.parse(x.slice(x.indexOf("::",2)+2).trimEnd())));
+    assert.equal(emitPacket(report.records).length,10);
   }
   const f=await cgroupFixture(({state})=>state.parentRows.push(mount(3,1,"/sys","tmpfs","0:111",["rw"]),mount(4,3,"/sys","tmpfs","0:112",["rw"]))),ledger=f.api.createParentAdmissionLedger();ledger.leaf=()=>{throw undefined;};await assert.rejects(f.admission.observe(123,1,ledger));assert.ok(ledger.errors.includes(undefined));assert.ok(!f.state.calls.some(([k])=>k==="realpath"||k==="stat"));
 });
 // Receipt diagnostics exercise extracted production helpers with inert values.
-const receiptPackets = [];
+function decodePacket(lines) {
+  assert.ok(lines.length>0&&lines.length<=10);
+  assert.ok(Buffer.byteLength(lines.join(""))<=8192);
+  return lines.map(line=>{
+    assert.ok(Buffer.byteLength(line)<=768);
+    const prefix="::error title=Edge container boundary::";
+    assert.ok(line.startsWith(prefix));
+    return JSON.parse(line.slice(prefix.length));
+  });
+}
+function emitPacket(records) {
+  const lines=[];
+  emitContainerFailure(records,line=>lines.push(line));
+  return decodePacket(lines);
+}
 const receiptView = row=>row.v===18?receiptView(unpackReceiptObservedWranglerDiagnostic(row)):row.v===17?receiptView(unpackReceiptWranglerDiagnostic(row)):row.v===16?receiptView(unpackReceiptCensusDiagnostic(row)):[14,15].includes(row.v)?unpackReceiptOwnedDiagnostic({...row,v:13,detail:row.detail.slice(0,8)}):row.v===13?unpackReceiptOwnedDiagnostic(row):row;
 async function receiptParserFactory(overrides = {}) {
-  const source = await readFile(new URL("../scripts/edge-proof-container.mjs", import.meta.url), "utf8");
-  const helpers = source.slice(source.indexOf("const receiptRecord ="), source.indexOf("export function raiseContainerFailures("));
-  const parser = source.slice(source.indexOf("export function createReceiptLedger("), source.indexOf("async function containerInit(")).replaceAll("export ", "");
-  const masks = source.slice(source.indexOf("export function validateMaskCompletion("), source.indexOf("export async function validateEmptyMasks(")).replaceAll("export ", "");
-  const bindings = { check: (value, code) => { if (!value) throw new Error(code); }, same: (a,b) => JSON.stringify(a) === JSON.stringify(b), Buffer, JSON, Object, hashPattern: /^[a-f0-9]{64}$/, receiptOperations, validateReceiptDiagnostic, validateReceiptBoundaryDiagnostic, validateReceiptLifecycleDiagnostic, validateReceiptBuilderDiagnostic, validateReportedBuilderProcess, receiptBuilderSignals, packReceiptOwnedDiagnostic, packReceiptCodeDiagnostic, packReceiptAssociatedDiagnostic, validateReceiptAssociatedDiagnostic, packReceiptCensusDiagnostic, packReceiptObservedWranglerDiagnostic, unpackReceiptObservedWranglerDiagnostic, validateReceiptObservedWranglerDiagnostic, packObservedWranglerCloseDiagnostic, validateObservedWranglerCloseDiagnostic, validateObservedWranglerGroup, packReceiptWranglerDiagnostic, unpackReceiptObservedWranglerDiagnostic, unpackReceiptObservedWranglerDiagnostic, validateReceiptObservedWranglerDiagnostic, packObservedWranglerCloseDiagnostic, validateObservedWranglerCloseDiagnostic, validateObservedWranglerGroup, packReceiptWranglerDiagnostic, validateReceiptWranglerDiagnostic, packWranglerCloseDiagnostic, validateWranglerCloseDiagnostic, validateReportedWranglerProcess, unpackReceiptCensusDiagnostic, validateReceiptCensusDiagnostic, packCensusCloseDiagnostic, unpackCensusCloseDiagnostic, validateCensusCloseDiagnostic, validateFinalCensus, createFinalCensusLedger, censusStates, unpackReceiptOwnedDiagnostic, validateReceiptOwnedDiagnostic, validateOwnedTrace, validateOwnedCloseDiagnostic, createOwnedProcessLedger, createProjectionLedger, raiseContainerFailures,
-    edgeProof: { sourceSha: "c".repeat(40), sourceTree: "d".repeat(40) }, containerContract, ...overrides };
-  const api = new Function(...Object.keys(bindings), helpers + masks + parser + "return {parseContainerReceipt,createReceiptLedger,observeContainerReceipt};")(...Object.values(bindings));
-  const plan = { nonce: hex, contextHash: other, nativeHash: imageId.slice(7) };
-  const result = { code: 0, signal: null, closed: true, sha256: hex, observedProcesses: 1 };
-  const value = { version: 2, isolation: "private-container-pid-net-mount", ...plan, ...bindings.edgeProof, sourceFiles: 600, dependencyFiles: 268, exactErasures: 4, twoRoots: true, cliSha256: containerContract.cliHash, results: { edge: {...result}, upstream: {...result} }, cloud: "UNRUN", sdk: "UNRUN", masks: [1,2,2,2,2,"UNOBSERVABLE"] };
-  return { ...api, plan, value, text: value => "EDGE_CONTAINER_RECEIPT_V2 " + JSON.stringify(value) + "\n" };
+  const value=receipt(),{nonce,contextHash,nativeHash}=value;
+  value.masks=[1,2,2,2,2,"UNOBSERVABLE"];
+  const api={parseContainerReceipt,createReceiptLedger,observeContainerReceipt,plan:{nonce,contextHash,nativeHash},value,text:value=>"EDGE_CONTAINER_RECEIPT_V2 "+JSON.stringify(value)+"\n"};
+  if (!Object.keys(overrides).length) return api;
+  const source=await readFile(new URL("../scripts/edge-proof-container.mjs",import.meta.url),"utf8");
+  const section=(a,b)=>{
+    const start=source.indexOf(a),end=source.indexOf(b,start);
+    assert.ok(start>=0&&end>start);return source.slice(start,end);
+  };
+  const body=section("const same =", "const cidPattern =")+section("const receiptRecord =", "export function raiseContainerFailures(")+
+    section("export function parseContainerReceipt(","export async function observeContainerReceipt(").replace("export ","");
+  const bindings={edgeProof,containerContract,validateMaskCompletion,...overrides};
+  api.parseContainerReceipt=new Function(...Object.keys(bindings),body+"return parseContainerReceipt;")(...Object.values(bindings));
+  return api;
 }
 function receiptWrapperFrames(failAt, failReason = undefined) {
   const frames = [], report = createPackagingDiagnostics("child", line => frames.push(line));
@@ -2527,8 +2525,7 @@ test("receipt child actual producer repeated reports and complete role failures 
     const full=[{v:2,phase:"entry",state:"rejected",defined:true,exit:null,signal:null},...diagnostics.records];
     const project=createAttachProjection(capture.h.attached,{cid:hex,nonce:hex,contextHash:other},{internal:row=>full.push(row)});project(capture.h.attached.result);
     full.push({v:2,phase:"retirement",state:"rejected",defined:false,exit:null,signal:null});
-    const lines=[];emitContainerFailure(full,line=>lines.push(line)); receiptPackets.push(lines.map(line=>JSON.parse(line.slice(line.indexOf("::{")+2))));
-    assert.ok(lines.every(line=>Buffer.byteLength(line)<=768));assert.ok(Buffer.byteLength(lines.join(""))<=8192);
+    emitPacket(full);
   }
 });
 test("receipt child lifecycle canonical frames reject malformed foreign duplicates tails and null rejection", async () => {
@@ -2795,6 +2792,8 @@ async function receiptActualBuilder(args, failure, options = {}) {
 async function receiptActualProducer(failure = "wrangler_input", writerFailure = false, builderOptions = {}) {
   const source = await readFile(new URL("../scripts/edge-proof.mjs", import.meta.url), "utf8");
   const cut = (a,b) => { assert.ok(source.includes(a) && source.includes(b)); return source.slice(source.indexOf(a),source.indexOf(b)).replaceAll("export ",""); };
+  assert.match(source,/import \{[^\n]*readFile[^\n]*\} from "node:fs\/promises"/);
+  assert.match(source,/import \{ createRequire \} from "node:module"/);
   const diagnostics = cut("const diagnosticPrefix =","export function decodeLinuxPolicy(");
   const acceptance = cut("export function validatePackagingReceipt(","export function emitPackagingFailure(") + cut("export function requireProcessSuccess(","export function verifyDryRun(") + cut("export function compareCapsules(","function offlineProjection(");
   let pipeline = cut("export async function runPackagingPipeline(","async function offlineCi(");
@@ -2810,6 +2809,7 @@ async function receiptActualProducer(failure = "wrangler_input", writerFailure =
     readFile:async path=>{calls.push(["read",path]);if(failure==="receipt_read" || failure==="receipt_read_b" && path.includes("capsule-b"))throw undefined;return JSON.stringify(capsule);},
     runOwnedProcess:async (command,args,options)=>{
       calls.push(["build",command,args,options.cwd]);
+      assert.equal(command,"/immutable/node");assert.equal(options.cwd,"/task");assert.equal(options.timeoutMs,120000);
       assert.equal(args[0],"/opt/edge-input/scripts/edge-proof.mjs");assert.equal(args[1],"container-build");
       const role=args[3], requested=failure.startsWith(role+":")?failure.slice(role.length+1):undefined;
       const built=await receiptActualBuilder(args.slice(2),requested,builderOptions);builders.push(built);
@@ -2820,23 +2820,23 @@ async function receiptActualProducer(failure = "wrangler_input", writerFailure =
       if (builderOptions.processResult) builderOptions.processResult(result,role); processResults.push(result); return result;
     }};
   if (builderOptions.wrangler) {
-    const requested = builderOptions.wrangler, originalRun = bindings.runOwnedProcess, originalRead = bindings.readFile;
+    const requested = builderOptions.wrangler, bytes=requested.bytes??Buffer.from("inert-bundle"), originalRun = bindings.runOwnedProcess, originalRead = bindings.readFile;
     bindings.resolveModule = specifier => { calls.push(["resolve",specifier]); return "/opt/edge-input/node_modules/wrangler/package.json"; };
     bindings.createRequire = anchor => { calls.push(["require",anchor]); return {resolve:specifier=>{calls.push(["require.resolve",specifier]);return anchor;}}; };
     bindings.realpath = async path => { calls.push(["realpath",path]);return path; };
     bindings.lstat = async path => { calls.push(["lstat",path]);return {isFile:()=>true}; };
-    bindings.readFile = async path => {
+    bindings.readFile = async (path,...args) => {
       if (path.endsWith("source-receipt.json")) return originalRead(path);
-      calls.push(["read",path]);
+      calls.push(["read",path,...args]);
       if (path.endsWith("package.json")) return JSON.stringify({version:"4.156.0"});
       if (path.endsWith("cli.js")) return "inert-cli";
-      return Buffer.from("inert-bundle");
+      assert.ok(["/task/dry-edge/edge.mjs","/task/dry-upstream/upstream.mjs"].includes(path));return bytes;
     };
-    capsule.bundles = {edge:digest(Buffer.from("inert-bundle")),upstream:digest(Buffer.from("inert-bundle"))};
+    capsule.bundles = {edge:digest(bytes),upstream:digest(bytes)};
     bindings.offlineProjection = () => ({inert:true});
     bindings.renderEdgeConfig = (plan,kind,file) => { calls.push(["config",kind,file]);assert.deepEqual(plan,{inert:true});return "inert-config"; };
     bindings.writeFile = async (...args) => {calls.push(["write",...args]);};
-    delete bindings.verifyDryRun;
+    bindings.verifyDryRun=requested.verifier??verifyDryRun;
     bindings.runOwnedProcess = async (command,args,options) => {
       if (args[0] !== "--no-warnings") return originalRun(command,args,options);
       const kind = args.at(-1).endsWith("edge") ? "edge" : "upstream";
@@ -2853,17 +2853,17 @@ async function receiptActualProducer(failure = "wrangler_input", writerFailure =
   // These are the external callable bindings of the extracted pipeline. The
   // later filesystem/rendering branches remain explicit inert refusals.
   for(const name of ["validateOwnedCodeCloseDiagnostic","createRequire","resolveModule","realpath","lstat","writeFile","renderEdgeConfig","offlineProjection","readFile","runOwnedProcess","privateProcesses","prepareEnvironment","join","dirname","relative","digest","refuse"]) assert.equal(typeof bindings[name],"function",name);
-  const api=new Function(...Object.keys(bindings),diagnostics+acceptance+(builderOptions.wrangler?cut("export function verifyDryRun(","export function compareCapsules("):"")+pipeline+"return {createPackagingDiagnostics,runPackagingPipeline,acceptPackagingProcess,validatePackagingReceipt,summarizePackagingOutput};")(...Object.values(bindings));
+  const api=new Function(...Object.keys(bindings),diagnostics+acceptance+pipeline+"return {createPackagingDiagnostics,runPackagingPipeline,acceptPackagingProcess,validatePackagingReceipt,summarizePackagingOutput};")(...Object.values(bindings));
   const report=api.createPackagingDiagnostics("child",line=>{if(writerFailure)throw undefined;frames.push(line);}), mark=report.mark;
   report.mark=(...args)=>{
     if(args[1]==="rejected")rejections.push({phase:args[0],reason:args[2]});
     if(builderOptions.wrangler?.reportFailure && args[0]===builderOptions.wrangler.role+"_close" && args[1]==="fulfilled") throw builderOptions.wrangler.reportReason;
     return Reflect.apply(mark,report,args);
   };
-  report.mark("entry","fulfilled");let failed=false,reason;
-  try{await api.runPackagingPipeline("/opt/edge-input","/task",report,{controls,builderDiagnostics:builderOptions.diagnostics===true,checkBoundary:async()=>{calls.push(["boundary"]);if(failure==="namespace_read")throw undefined;},buildArguments:(capsule,role)=>["/opt/edge-input/scripts/edge-proof.mjs","container-build",capsule,role,hex,"501","501"]});}catch(error){failed=true;reason=error;}
+  report.mark("entry","fulfilled");let failed=false,reason,value;
+  try{value=await api.runPackagingPipeline("/opt/edge-input","/task",report,{controls,builderDiagnostics:builderOptions.diagnostics===true,checkBoundary:async()=>{calls.push(["boundary"]);if(failure==="namespace_read")throw undefined;},buildArguments:(capsule,role)=>["/opt/edge-input/scripts/edge-proof.mjs","container-build",capsule,role,hex,"501","501"]});}catch(error){failed=true;reason=error;}
   report.mark("final",failed?"rejected":"fulfilled",reason);
-  return {frames,calls,report,failed,reason,rejections,builderFailures,builders,processResults,summarizePackagingOutput:api.summarizePackagingOutput};
+  return {frames,calls,report,failed,reason,value,rejections,builderFailures,builders,processResults,summarizePackagingOutput:api.summarizePackagingOutput};
 }
 async function receiptProjectionFactory(overrides={}) {
   const source=await readFile(new URL("../scripts/edge-proof-container.mjs",import.meta.url),"utf8");
@@ -2893,7 +2893,7 @@ test("receipt boundary actual pipeline forwarding admits repeated reports and pr
     assert.equal(child[1],"reported_rejection",failure);assert.equal(ledger.detail(),null);assert.equal(child[8],"UNKNOWN");
     const api=await receiptParserFactory(),report=createContainerDiagnostics();await assert.rejects(api.observeContainerReceipt(report,"",api.plan,capture.summary));const detail=receiptView(report.records.find(r=>r.phase==="receipt"&&r.v>=9));assert.equal(detail.count,"ZERO");assert.equal(detail.projection,null);
     const full=[{v:2,phase:"entry",state:"rejected",defined:true,exit:null,signal:null},...report.records,{v:2,phase:"retirement",state:"rejected",defined:false,exit:null,signal:null}];createAttachProjection(capture.h.attached,{cid:hex,nonce:hex,contextHash:other},{internal:r=>full.push(r)})(capture.h.attached.result);
-    const lines=[];emitContainerFailure(full,line=>lines.push(line));receiptPackets.push(lines.map(line=>JSON.parse(line.slice(line.indexOf("::{")+2))));
+    emitPacket(full);
     const builds=produced.calls.filter(row=>row[0]==="build");assert.equal(new Set(builds.map(row=>row[2][3])).size,builds.length);assert.ok(builds.every(row=>row[1]==="/immutable/node"&&row[3]==="/task"));
   }
   const reportFault=await receiptActualProducer("wrangler_input",true);assert.equal(reportFault.failed,true);assert.equal(reportFault.reason,undefined);assert.deepEqual(reportFault.calls.filter(row=>row[0]==="resolve"),[["resolve","wrangler/package.json"]]);assert.equal(reportFault.calls.filter(row=>row[0]==="require").length,0);assert.ok(reportFault.report.errors.includes(undefined));const capture=await receiptCapture(reportFault.frames);assert.equal(capture.summary()[1],"no_records");
@@ -3039,11 +3039,14 @@ async function lifecyclePacket(produced, mutate=frames=>frames,wire=false) {
   const capture=await receiptCapture(mutate(produced.frames)),api=await receiptParserFactory(),report=createContainerDiagnostics();
   let failed=false,reason;try{await api.observeContainerReceipt(report,"",api.plan,capture.summary);}catch(error){failed=true;reason=error;}
   assert.equal(failed,true);assert.ok(reason instanceof Error);
-  const raw=report.records.find(r=>r.phase==="receipt"&&r.v>=9),row=receiptView(raw);assert.ok(row);validateContainerDiagnostic(raw);
+  const raw=report.records.find(r=>r.phase==="receipt"&&r.v>=9);
+  assert.ok(raw,"expected a projected receipt");validateContainerDiagnostic(raw);
+  const row=receiptView(raw);assert.ok(row);
   const full=[{v:2,phase:"entry",state:"rejected",defined:true,exit:null,signal:null},...report.records,{v:2,phase:"retirement",state:"rejected",defined:false,exit:null,signal:null}];
   createAttachProjection(capture.h.attached,{cid:hex,nonce:hex,contextHash:other},{internal:r=>full.push(r)})(capture.h.attached.result);
-  const lines=[];emitContainerFailure(full,line=>lines.push(line));receiptPackets.push(lines.map(line=>JSON.parse(line.slice(line.indexOf("::{")+2))));
-  assert.ok(Buffer.byteLength(JSON.stringify(raw))<=512);assert.ok(lines.every(line=>Buffer.byteLength(line)<=768));assert.ok(Buffer.byteLength(lines.join(""))<=8192);
+  const packet=emitPacket(full);
+  assert.ok(Buffer.byteLength(JSON.stringify(raw))<=512);
+  if(wire==="packet")return {raw,packet};
   return wire==="census"?raw:wire?(raw.v===16?unpackReceiptCensusDiagnostic(raw):raw):row;
 }
 test("receipt lifecycle actual builder output reaches acceptor projector and closed formatter",async()=>{
@@ -3100,14 +3103,9 @@ function truncateActualBuilder(result) {
   result.outputSummary.stdout={bytes:Buffer.byteLength(result.stdout),sha256:createHash("sha256").update(result.stdout).digest("hex"),esc:false,complete:result.closed};
 }
 async function receiptOwnedResult(command,args,options,stdout,scenario,complete = false) {
-  const source=await readFile(new URL("../scripts/edge-proof.mjs",import.meta.url),"utf8");
-  const body=source.slice(source.indexOf("// Optional, invocation-local observations."),source.indexOf("export async function privateProcesses(")).replaceAll("export ","")+source.slice(source.indexOf("export async function runOwnedProcess("),source.indexOf("export function requireProcessSuccess(")).replace("export ","");
-  const child=new EventEmitter(),signals=new EventEmitter(),timers=[],cleared=[],kills=[];child.pid=123;child.stdout=new EventEmitter();child.stderr=new EventEmitter();
+  const {child,signals,timers,calls,runOwnedProcess:run}=await ownedLedgerFactory({spawn(){throw new Error("native spawn forbidden");}});
+  child.pid=123;
   let spawns=0,samples=0;
-  const bindings={createHash,Map,Promise,Object,Error,receiptBuilderSignals,process:{kill:(...values)=>kills.push(values)},refuse:code=>{throw new Error(code);},
-    spawn:()=>{throw new Error("native spawn forbidden");},
-    setTimeout:(fn,ms)=>{const timer={fn,ms};timers.push(timer);return timer;},setInterval:(fn,ms)=>({fn,ms}),clearTimeout:t=>cleared.push(t),clearInterval:t=>cleared.push(t)};
-  const run=new Function(...Object.keys(bindings),body+"return runOwnedProcess;")(...Object.values(bindings));
   const promise=run(command,args,{...options,signalSource:signals,sample:async()=>{samples++;if(scenario==="sample_undefined")throw undefined;return scenario==="remaining"?[{pid:123,start:1}]:[];},spawnProcess:(...values)=>{
     spawns++;assert.deepEqual(values,[command,args,{cwd:options.cwd,env:options.env,detached:true,stdio:["ignore","pipe","pipe"]}]);
     if(scenario==="spawn_undefined")throw undefined;return child;
@@ -3121,8 +3119,9 @@ async function receiptOwnedResult(command,args,options,stdout,scenario,complete 
     child.emit("close",scenario==="signal"?null:scenario==="nonzero"?9:0,scenario==="signal"?"SIGKILL":null);
   }
   const result=await promise;
-  assert.equal(spawns,1);assert.equal(samples,1);assert.equal(signals.listenerCount("SIGINT"),0);assert.equal(signals.listenerCount("SIGTERM"),0);assert.equal(cleared.length,3);
-  assert.equal(kills.length,["timeout","interrupt"].includes(scenario)?1:0);
+  assert.equal(spawns,1);assert.equal(samples,1);assert.equal(signals.listenerCount("SIGINT"),0);assert.equal(signals.listenerCount("SIGTERM"),0);assert.equal(calls.filter(([op])=>op==="clearTimeout").length,2);
+  assert.equal(calls.filter(([op])=>op==="clearInterval").length,1);
+  assert.equal(calls.filter(([op])=>op==="kill").length,["timeout","interrupt"].includes(scenario)?1:0);
   if(scenario.endsWith("undefined"))assert.equal(result.errors[0],undefined);
   return result;
 }
@@ -3210,17 +3209,17 @@ test("receipt builder schema preserves historical decoders exact fields and maxi
   const wide=structuredClone(base);wide.reports=[65535,65535];wide.lifecycle=[1,256,256,14,0,2,0];
   wide.builder=[1,1,3,-65535,14,127,65535,65535,Number.MAX_SAFE_INTEGER,hex,Number.MAX_SAFE_INTEGER,other];
   validateReceiptBuilderDiagnostic(wide);
-  const lines=[],records=[wide,{v:2,phase:"entry",state:"rejected",defined:false,exit:null,signal:null},...Array.from({length:20},(_,i)=>({v:2,phase:["dispatch","image","base","create","attach","ready","cwd","temp","environment","retirement"][i%10],state:"rejected",defined:false,exit:null,signal:null}))];
+  const records=[wide,{v:2,phase:"entry",state:"rejected",defined:false,exit:null,signal:null},...Array.from({length:20},(_,i)=>({v:2,phase:["dispatch","image","base","create","attach","ready","cwd","temp","environment","retirement"][i%10],state:"rejected",defined:false,exit:null,signal:null}))];
   // Maximum-width evidence still needs its actual outer attach/init witnesses.
   for (const row of records) if (["ready","admission","permit"].includes(row.phase)) { row.state="fulfilled";row.defined=null; }
   const capture=await receiptCapture(produced.frames);
   createAttachProjection(capture.h.attached,{cid:hex,nonce:hex,contextHash:other},{internal:row=>records.push(row)})(capture.h.attached.result);
-  emitContainerFailure(records,line=>lines.push(line));assert.equal(lines.length,10);assert.ok(Buffer.byteLength(JSON.stringify(wide))<=512);assert.ok(lines.every(line=>Buffer.byteLength(line)<=768));assert.ok(Buffer.byteLength(lines.join(""))<=8192);
-  receiptPackets.push(lines.map(line=>JSON.parse(line.slice(line.indexOf("::{")+2))));
+  assert.equal(emitPacket(records).length,10);assert.ok(Buffer.byteLength(JSON.stringify(wide))<=512);
 });
 async function ownedLedgerFactory(overrides={},supplied) {
   const source=await readFile(new URL("../scripts/edge-proof.mjs",import.meta.url),"utf8");
   const body=source.slice(source.indexOf("// Optional, invocation-local observations."),source.indexOf("export function verifyDryRun(")).replaceAll("export ","");
+  assert.ok(body.includes("await beforeFinal()"));
   const fields=Array(20).fill("0");fields[0]="S";fields[1]="1";fields[2]="12";fields[19]="123";
   const calls=[],timers=[],intervals=[],signals=new EventEmitter(),child=new EventEmitter();child.pid=12;child.stdout=new EventEmitter();child.stderr=new EventEmitter();
   const environment=supplied?.options.env??Object.freeze({inert:true}),command=supplied?.command??"/immutable/node",args=supplied?.args??Object.freeze(["inert"]);
@@ -3450,7 +3449,7 @@ test("owned ledger saturation first error isolation and maximum lossless version
   const wire=packReceiptOwnedDiagnostic(prior,wideTrace);assert.deepEqual(unpackReceiptOwnedDiagnostic(wire),prior);assert.ok(Buffer.byteLength(JSON.stringify(wire))<=512);
   for(const change of [r=>r.detail[6][9]+="=",r=>r.detail[6][11]="A".repeat(42),r=>r.detail[6][9]=r.detail[6][9].slice(0,-1)+"B",r=>r.detail[7][1][6]=null,r=>r.detail[7][2][9]=4,r=>r.detail[7][3][2]=4,r=>r.detail.push(0)]){const bad=structuredClone(wire);change(bad);assert.throws(()=>validateReceiptOwnedDiagnostic(bad));}
   const capture=await receiptCapture(produced.frames),rows=[wire,{v:2,phase:"entry",state:"rejected",defined:false,exit:null,signal:null},{v:2,phase:"retirement",state:"rejected",defined:false,exit:null,signal:null}];createAttachProjection(capture.h.attached,{cid:hex,nonce:hex,contextHash:other},{internal:r=>rows.push(r)})(capture.h.attached.result);
-  const lines=[];emitContainerFailure(rows,line=>lines.push(line));assert.ok(lines.every(line=>Buffer.byteLength(line)<=768));receiptPackets.push(lines.map(line=>JSON.parse(line.slice(line.indexOf("::{")+2))));
+  emitPacket(rows);
 });
 
 test("owned code actual sampler classifies only the original operand once and retains error identity",async()=>{
@@ -3522,9 +3521,9 @@ test("owned code widest receipt retains historical codecs all process fields and
   const made=await receiptActualProducer("wrangler_input",false,{processResult:truncateActualBuilder}),prior=await lifecyclePacket(made);prior.defined=false;prior.parser=[1,2,false,6,1,14,0,16383,8191];prior.count="ONE";prior.lifecycle=[1,255,256,14,33,1,0];prior.reports=[65535,65535];prior.builder=[1,1,3,-65535,14,127,65535,65535,Number.MAX_SAFE_INTEGER,hex,Number.MAX_SAFE_INTEGER,other];
   const trace=[1,[2,6,2,0,3,3,false],[255,255,255,255,255,63,7,5,2,3,2,63,255],[0,0,0]],wire=packReceiptCodeDiagnostic(prior,trace,[1,1,14]);
   assert.deepEqual(receiptView(wire),prior);assert.deepEqual(validateReceiptOwnedDiagnostic({...wire,v:13,detail:wire.detail.slice(0,8)}),packReceiptOwnedDiagnostic(prior,trace));
-  assert.ok(Buffer.byteLength(JSON.stringify(wire))<=512);const rows=[wire,...["entry","dispatch","retirement","host_runtime","cwd","context","environment","image"].map(phase=>({v:2,phase,state:"rejected",defined:false,exit:null,signal:null}))],lines=[];
+  assert.ok(Buffer.byteLength(JSON.stringify(wire))<=512);const rows=[wire,...["entry","dispatch","retirement","host_runtime","cwd","context","environment","image"].map(phase=>({v:2,phase,state:"rejected",defined:false,exit:null,signal:null}))];
   const captured=await receiptCapture(made.frames);createAttachProjection(captured.h.attached,{cid:hex,nonce:hex,contextHash:other},{internal:r=>rows.push(r)})(captured.h.attached.result);
-  emitContainerFailure(rows,line=>lines.push(line));assert.equal(lines.length,10);assert.ok(lines.every(line=>Buffer.byteLength(line)<=768));assert.ok(Buffer.byteLength(lines.join(""))<=8192);receiptPackets.push(lines.map(line=>JSON.parse(line.slice(line.indexOf("::{")+2))));
+  assert.equal(emitPacket(rows).length,10);
 });
 
 const esrchStat = (start="123",parent="1",group="12") => {
@@ -3671,7 +3670,7 @@ test("receipt associated schemas preserve all legacy branches and reject contrad
   assert.deepEqual(receiptView(packed),wide);assert.ok(Buffer.byteLength(JSON.stringify(packed))<=512);
   const capture=await receiptCapture(made.frames),records=[packed,...["entry","dispatch","retirement","host_runtime","cwd","context","environment","image"].map(phase=>({v:2,phase,state:"rejected",defined:false,exit:null,signal:null}))];
   createAttachProjection(capture.h.attached,{cid:hex,nonce:hex,contextHash:other},{internal:r=>records.push(r)})(capture.h.attached.result);
-  const lines=[];emitContainerFailure(records,line=>lines.push(line));assert.equal(lines.length,10);assert.ok(lines.every(line=>Buffer.byteLength(line)<=768));assert.ok(Buffer.byteLength(lines.join(""))<=8192);receiptPackets.push(lines.map(line=>JSON.parse(line.slice(line.indexOf("::{")+2))));
+  assert.equal(emitPacket(records).length,10);
 });
 async function censusActualProcess(monitorRows,finalRows,{stdout="",reason,failFinal=false,held=false,fault=false,expectedStops=0,hasChildError=false,childError,failMonitor=false,monitorReason,supplied}={}) {
   let phase=0,release;const gate=new Promise(resolve=>{release=resolve;}),reads=[],samples=[];
@@ -3955,8 +3954,7 @@ test("final census widest canonical packets retain every historical field and al
   assert.deepEqual(validatePackagingDiagnostic(close),close);assert.ok(Buffer.byteLength(JSON.stringify(close))<=512);assert.ok(Buffer.byteLength(JSON.stringify(wire))<=512);
   const capture=await receiptCapture(made.frames),rows=[wire,...["entry","dispatch","retirement","host_runtime","cwd","context","environment","image"].map(phase=>({v:2,phase,state:"rejected",defined:false,exit:null,signal:null}))];
   createAttachProjection(capture.h.attached,{cid:hex,nonce:hex,contextHash:other},{internal:r=>rows.push(r)})(capture.h.attached.result);
-  const lines=[];emitContainerFailure(rows,line=>lines.push(line));assert.equal(lines.length,10);assert.ok(lines.every(line=>Buffer.byteLength(line)<=768));assert.ok(Buffer.byteLength(lines.join(""))<=8192);
-  receiptPackets.push(lines.map(line=>JSON.parse(line.slice(line.indexOf("::{")+2))));
+  assert.equal(emitPacket(rows).length,10);
   // Beyond the original close protocol's exact count range, no saturated
   // diagnostic may substitute for that original count or grant qualification.
   rec.censusRow(token,70000,1,70000,"70000","S");const next=[];rec.censusSample(token,next);rec.censusResult(next);const saturated=rec.censusFinish();
@@ -4056,14 +4054,14 @@ test("wrangler result inconsistent original summaries and independent write fail
   assert.equal(failed,true);assert.equal(reason,undefined);assert.deepEqual(report.errors,[undefined]);assert.equal(report.records.length,1);assert.equal(report.records[0].defined,false);
 });
 test("wrangler result widest lossless packet reserves one row with no borrowed native observations",async()=>{
-  const made=await receiptActualProducer("wrangler",false,{wrangler:{role:"upstream",scenario:"nonzero"}}),original=await lifecyclePacket(made,frames=>frames,"census");
+  const made=await receiptActualProducer("wrangler",false,{wrangler:{role:"upstream",scenario:"nonzero"}}),{raw:original,packet}=await lifecyclePacket(made,frames=>frames,"packet");
   const wide=structuredClone(original);wide.detail[0]=false;wide.detail[1]=[1,2,false,3,1,1,0,1,0];wide.detail[2][1]=256;wide.detail[3]=4294967295;
   wide.detail[11]=[1,2,3,-65535,14,127,65535,65535,Number.MAX_SAFE_INTEGER,"_".repeat(42)+"8",Number.MAX_SAFE_INTEGER,"_".repeat(42)+"8",3];
   validateReceiptWranglerDiagnostic(wide);assert.ok(Buffer.byteLength(JSON.stringify(wide))<=512);
   for(const mutate of [r=>r.detail[11][12]=1,r=>r.detail[11][9]="_".repeat(43),r=>r.detail[11][1]=1,r=>r.detail[8]=[1,null,null,[1,0,0]],r=>r.detail[9]=[1,0,0],r=>r.detail[10]=[1,0,0,null,0,null,0,null,[],0],r=>r.detail[2][5]=18,r=>r.detail[2][6]=false]){const bad=structuredClone(wide);mutate(bad);assert.throws(()=>validateContainerDiagnostic(bad));}
-  const packet=structuredClone(receiptPackets.at(-1));packet[packet.findIndex(r=>r.phase==="receipt")]=wide;
+  packet[packet.findIndex(r=>r.phase==="receipt")]=wide;
   for(const phase of ["dispatch","image","base","create","attach","ready","cwd","temp","environment","permit"])packet.push({v:2,phase,state:"fulfilled",defined:null,exit:null,signal:null});
-  const lines=[];emitContainerFailure(packet,line=>lines.push(line));assert.equal(lines.length,10);assert.equal(JSON.parse(lines[0].slice(lines[0].indexOf("::{")+2)).v,17);assert.ok(lines.every(line=>Buffer.byteLength(line)<=768));assert.ok(Buffer.byteLength(lines.join(""))<=8192);receiptPackets.push(lines.map(line=>JSON.parse(line.slice(line.indexOf("::{")+2))));
+  const emitted=emitPacket(packet);assert.equal(emitted.length,10);assert.equal(emitted[0].v,17);
 });
 function wranglerBuilderFrames(frames, role, mutate) {
   const rows = frames.map(line=>JSON.parse(line.slice("EDGE_PACKAGING_V1 ".length)));
@@ -4222,14 +4220,14 @@ test("wrangler census bounded omitted and ambiguous histories retain counts with
   }
 });
 test("wrangler census widest complete lossless envelopes keep historical decoding and atomic quotas",async()=>{
-  const {made}=await wranglerObservedCase("upstream",[],[censusRow()]),wire=await lifecyclePacket(made,r=>r,"census");
+  const {made}=await wranglerObservedCase("upstream",[],[censusRow()]),{raw:wire,packet}=await lifecyclePacket(made,r=>r,"packet");
   const wide=structuredClone(wire);wide.detail[0]=false;wide.detail[1]=[1,2,false,6,1,14,0,16383,8191];wide.detail[2][1]=256;wide.detail[3]=4294967295;wide.detail[4]=0;
   wide.detail[7]=[1,2,3,-65535,14,127,65535,65535,Number.MAX_SAFE_INTEGER,"_".repeat(42)+"8",Number.MAX_SAFE_INTEGER,"_".repeat(42)+"8",3];
   wide.detail[8]=[1,[8,0,0,0,0,0,false],[255,255,255,255,255,62,7,5,2,3,2,63,255],[0,0,0]];wide.detail[9]=[1,0,0];
   const rec=createOwnedProcessLedger(),prior=[],a=rec.censusBegin();for(let i=2;i<4;i++)rec.censusRow(a,i,9,9,String(i),"S");rec.censusSample(a,prior);rec.censusObserved(prior);rec.censusClose();rec.censusFinal();const rows=[],b=rec.censusBegin();for(let i=0;i<65535;i++)rec.censusRow(b,i+2,1,i+2,String(i+2),censusStates[i<60000?Math.floor(i/10000):6+Math.min(3,Math.floor((i-60000)/1383))]);rec.censusSample(b,rows);rec.censusResult(rows);wide.detail[10]=rec.censusFinish();
   validateContainerDiagnostic(wide);const priorWire=unpackReceiptObservedWranglerDiagnostic(wide);validateReceiptWranglerDiagnostic(priorWire);assert.deepEqual(priorWire.detail[11],wide.detail[7]);
   const close=validateObservedWranglerCloseDiagnostic({v:6,role:"child",phase:"upstream_close",outcome:"rejected",defined:true,detail:wide.detail.slice(7)});assert.ok(Buffer.byteLength(JSON.stringify(close))<=512);assert.ok(Buffer.byteLength(JSON.stringify(wide))<=512);
-  const packet=structuredClone(receiptPackets.at(-1));packet[packet.findIndex(r=>r.phase==="receipt")]=wide;for(const phase of ["dispatch","image","base","create","attach","ready","cwd","temp","environment","permit"])packet.push({v:2,phase,state:"fulfilled",defined:null,exit:null,signal:null});const lines=[];emitContainerFailure(packet,line=>lines.push(line));assert.equal(lines.length,10);assert.equal(JSON.parse(lines[0].slice(lines[0].indexOf("::{")+2)).v,18);assert.ok(lines.every(line=>Buffer.byteLength(line)<=768));assert.ok(Buffer.byteLength(lines.join(""))<=8192);receiptPackets.push(lines.map(line=>JSON.parse(line.slice(line.indexOf("::{")+2))));
+  packet[packet.findIndex(r=>r.phase==="receipt")]=wide;for(const phase of ["dispatch","image","base","create","attach","ready","cwd","temp","environment","permit"])packet.push({v:2,phase,state:"fulfilled",defined:null,exit:null,signal:null});const emitted=emitPacket(packet);assert.equal(emitted.length,10);assert.equal(emitted[0].v,18);
   for(const faults of [[65535,65535,3],[65535,0,1]]){const unknown=structuredClone(wide);unknown.detail[8]=[1,null,null,faults];unknown.detail[9]=null;unknown.detail[10]=[1,1,7,null,0,null,0,null,[],3];validateContainerDiagnostic(unknown);assert.ok(Buffer.byteLength(JSON.stringify(unknown))<=512);}
 });
 function assertWranglerCensusBindings(proof, container, tests) {
@@ -4474,14 +4472,9 @@ test("reaper inert actual pair validator binds both namespace views and exact in
   assert.throws(()=>validateControlPair(hostReaper,hostCoordinator,expected));
 });
 async function reaperOwnedFactory(sample, beforeFinal) {
-  const source=await readFile(new URL("../scripts/edge-proof.mjs",import.meta.url),"utf8");
-  const body=source.slice(source.indexOf("export async function runOwnedProcess("),source.indexOf("export function requireProcessSuccess("));
-  assert.ok(body.includes("await beforeFinal()"));
-  const child=new EventEmitter();child.pid=42;child.stdout=new EventEmitter();child.stderr=new EventEmitter();
-  const signals=new EventEmitter(),ticks=[],calls=[];
-  const bindings={createHash,process:{kill:(...args)=>calls.push(args)},spawn:()=>child,setTimeout:fn=>{ticks.push(fn);return fn;},setInterval:fn=>{calls.monitor=fn;return fn;},clearTimeout:()=>{},clearInterval:()=>{},ownedNote:()=>{},ownedArgument:(_r,_why,_sig,value)=>value,ownedValue:(_r,_m,_v,value)=>value,ownedCondition:(_r,value)=>value,refuse:code=>{throw new Error(code);}};
-  const run=new Function(...Object.keys(bindings),body.replace("export ","")+"return runOwnedProcess;")(...Object.values(bindings));
-  const result=run("inert",[],{sample,beforeFinal,signalSource:signals});return{child,result,ticks,calls};
+  const f=await ownedLedgerFactory();
+  const result=f.runOwnedProcess(f.command,f.args,{cwd:"/task",env:f.environment,sample,beforeFinal,signalSource:f.signals});
+  return {...f,result};
 }
 test("reaper inert original close monitor drain census ordering and undefined failure progress", async () => {
   const order=[];let release;
@@ -4490,7 +4483,7 @@ test("reaper inert original close monitor drain census ordering and undefined fa
   const g=await reaperOwnedFactory(async()=>{order.push("failure-census");return[];},()=>{throw undefined;});g.child.emit("close",0,null);const failed=await g.result;assert.equal(failed.errors.length,1);assert.equal(failed.errors[0],undefined);assert.equal(order.at(-1),"failure-census");
   let releaseMonitor, samples=0, drained=false;
   const h=await reaperOwnedFactory(()=>++samples===1?new Promise(resolve=>{releaseMonitor=resolve;}):Promise.resolve([]),()=>{drained=true;});
-  h.calls.monitor();h.child.emit("close",0,null);await reaperTick();assert.equal(drained,false);releaseMonitor([]);await reaperTick();h.ticks.at(-1)();await h.result;assert.equal(drained,true);assert.equal(samples,2);
+  h.intervals[0].fn();h.child.emit("close",0,null);await reaperTick();assert.equal(drained,false);releaseMonitor([]);await reaperTick();h.timers.at(-1).fn();await h.result;assert.equal(drained,true);assert.equal(samples,2);
 });
 test("reaper inert actual census requires both exact controls and retains every workload state", async () => {
   const source=await readFile(new URL("../scripts/edge-proof.mjs",import.meta.url),"utf8");
@@ -4981,7 +4974,6 @@ test("coordinator actual successful negative fixture still waits FINISH original
   const outcome=await f.pump(pending);assert.equal(outcome.failed,false);assert.equal(done,true);
 });
 
-const terminalAttributionPackets=[];
 async function terminalAttributionFixture() {
   const [container,proof]=await Promise.all(["edge-proof-container.mjs","edge-proof.mjs"].map(name=>readFile(new URL("../scripts/"+name,import.meta.url),"utf8")));
   const cut=(source,start,end)=>{const a=source.indexOf(start),b=source.indexOf(end,a+start.length);assert.ok(a>=0&&b>a,start);return source.slice(a,b).replaceAll("export ","");};
@@ -5012,7 +5004,6 @@ test("coordinator actual first escaping postpermit boundaries and independent FI
     assert.equal(f.output.some(x=>x.startsWith("EDGE_CONTAINER_RECEIPT_V2 ")),false);
     const {api}=await terminalAttributionFixture(),captured=terminalCapture(f.text,{value:42,...finishFault?{faults:8,finished:0,sequence:1}:{}}),report=api.createContainerDiagnostics(),project=api.createAttachProjection(captured.attached,captured.binding,report);project(captured.result);
     await originalOutcome(api.createReaperTerminalRetention(captured.attached,()=>captured.binding,async()=>{},value=>project.terminal(captured.result,value))(captured.result));
-    terminalAttributionPackets.push([{v:2,phase:"entry",state:"rejected",defined:true,exit:null,signal:null},...report.records]);
   }
   const good=await coordinatorOutput(),row=JSON.parse(good.output.find(x=>x.startsWith("EDGE_COORDINATOR_V1 ")).slice(20));
   assert.deepEqual([row.first,row.failed,row.defined,row.finish,row.finishDefined],[0,false,null,1,null]);
@@ -5045,7 +5036,6 @@ test("coordinator actual terminal retention bytes hash and immutable bound publi
     assert.deepEqual(calls,["write","publish"]);assert.ok(Object.isFrozen(published)&&Object.isFrozen(published.terminal));
     const row=report.records.find(x=>x.phase==="attach_process");assert.equal(row.v,19);assert.equal(report.records.filter(x=>x.phase==="attach_process").length,1);
     assert.deepEqual(api.unpackAttachTerminalDiagnostic(row),previous);assert.equal(row.terminal[10],createHash("sha256").update(bytes).digest("hex"));
-    terminalAttributionPackets.push([{v:2,phase:"entry",state:"rejected",defined:true,exit:null,signal:null},...report.records]);
     assert.deepEqual(row.runtime,values.value===undefined?[0,false,null,1,null]:[4,true,false,values.finished===0?2:1,values.finished===0?true:null]);assert.equal(JSON.parse(bytes).terminal.coordinator.value,values.value??0);
     assert.throws(()=>project.terminal({...f.result},published));assert.throws(()=>project.terminal(f.result,{terminal:published.terminal}));
     assert.throws(()=>report.replace(previous,row));
@@ -5064,7 +5054,6 @@ test("coordinator actual terminal decode retention and publication failures pres
     if(stage==="report"){assert.equal(published.terminal[8],1);assert.equal(published.terminal[10],createHash("sha256").update(calls[0]).digest("hex"));}
     const baseReport=api.createContainerDiagnostics(),baseProject=api.createAttachProjection(f.attached,f.binding,baseReport);baseProject(f.result);
     const prior=baseReport.records.find(x=>x.v===6),wire=api.packAttachTerminalDiagnostic(prior,published.terminal,null);
-    terminalAttributionPackets.push([{v:2,phase:"entry",state:"rejected",defined:true,exit:null,signal:null},wire,...baseReport.records.filter(x=>x.v!==6)]);
   }
   const malformed=terminalCapture(f.result.stdout);malformed.result.stderr="";const hash=createHash("sha256").update("").digest("hex");malformed.result.outputSummary.stderr={complete:true,truncated:false,bytes:0,retainedBytes:0,sha256:hash,retainedSha256:hash};
   const retain=api.createReaperTerminalRetention(malformed.attached,()=>malformed.binding,async()=>{});assert.equal((await originalOutcome(retain(malformed.result))).failed,true);assert.equal(retain.outcome().terminal[0],2);
@@ -5105,7 +5094,7 @@ test("coordinator actual compact attach schema rejects unavailable contradiction
   assert.throws(()=>api.packAttachTerminalDiagnostic(api.unpackAttachTerminalDiagnostic(row),row.terminal,[4,true,false,1,null]));
   const records=[widest,...report.records.filter(x=>x.phase!=="attach_process")];for(const phase of ["entry","retirement","receipt","dispatch","ready","permit","admission","reporting","pending","remove"])records.push({v:2,phase,state:["ready","permit","admission"].includes(phase)?"fulfilled":"rejected",defined:["ready","permit","admission"].includes(phase)?null:false,exit:null,signal:null});
   const commands=[];api.emitContainerFailure(records,x=>commands.push(x));assert.equal(commands.length,10);assert.equal(commands.filter(x=>x.includes('"phase":"attach_process"')).length,1);
-  terminalAttributionPackets.push(commands.map(line=>JSON.parse(line.slice(line.indexOf("::",2)+2))));
+  decodePacket(commands);
   assert.ok(Buffer.byteLength(JSON.stringify(widest))<=512);assert.ok(commands.every(x=>Buffer.byteLength(x)<=768));assert.ok(Buffer.byteLength(commands.join(""))<=8192);
 });
 // END actual coordinator supervisor inert tests.

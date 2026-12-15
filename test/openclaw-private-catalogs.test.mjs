@@ -601,14 +601,14 @@ export async function privateInertReader(read,closed=Promise.resolve(),method='G
  const nativeFetch=function(){calls.push(['fetch',this,[...arguments]]);return Promise.resolve({body});};
  const helpers=router.slice(router.indexOf('function observe(s,p,kind,'),router.indexOf('async function mutate'));
  const wrapper=router.slice(router.indexOf('globalThis.fetch=function(input,init){'),router.indexOf('export default {async fetch(request,bindings,originalContext)'));
- class FakeURL{constructor(value){this.href=value;this.pathname=new URL(value).pathname;this.search='';}}
- class FakeHeaders{constructor(value){this.value=value;}get(key){return this.value[key]??null;}has(key){return Object.hasOwn(this.value,key);}}
- const sandbox={states:new Map([[s.id,s]]),nativeFetch,bases:{baseten:'https://inference.baseten.co/v1'},URL:FakeURL,Headers:FakeHeaders,privateControlResponse,mutate(){throw Error('unexpected inert mutation');}};
+ const sandbox={states:new Map([[s.id,s]]),nativeFetch,bases:{baseten:'https://inference.baseten.co/v1'},URL,Headers,privateControlResponse,mutate(){throw Error('unexpected inert mutation');}};
  const fetch=runInNewContext(helpers+wrapper+';globalThis.fetch',sandbox);
  const response=await s.ownership.run(token,()=>Reflect.apply(fetch,sandbox,['https://inference.baseten.co/v1/'+(method==='POST'?'chat/completions':'models'),{method,headers:{authorization:'Bearer synthetic-private-inert'}}]));
  const actual=s.ownership.run(token,()=>response.body.getReader());return {s,context,token,request,body,reader:actual,calls};
 }
 if(process.argv[1]&&fileURLToPath(import.meta.url)===process.argv[1]){
+ const {createPrivateCheckpointReporter,validatePrivateCheckpoint,finishPrivateCheckpointCase,privateCheckpointCaseIndex}=privateCheckpointFunctions();
+ const sdkSource=readFileSync(new URL("./fixtures/openclaw-private-catalogs-contract.test.ts",import.meta.url),"utf8");
 // Frozen E2 source vectors exercise the actual overlays without SDK imports.
 const privateExecutionOriginals = [
   "eNq9GV1v2zbw3b+CCYZA6lxne5UdZ2mXYQHSrkgy9CEIUEWiY7Wy5JFS3CDzf9/dkRRJfTguVvQlscT7/uSdstW6FBWrntacPY8YO1tnY/wnZSaruKjecSnjB9737vyRF9XgwXUleLx6WxaViBMCw9/8K/18V6Y8xx8fRPmYpVwo6L/WVVYWEg+us9U6593X/ostW4hyxQ5/K9e8SPJ4c5znq9dJKfjhdJQp1VCr+6xId0iJlB945cmN7JHLLibHHDFeS0JxOLIEXlQcbHnFH4CpeBorCztvmCE7OY7X2WuhX08+S190TSq7EXEh8e2fpay0wL/zRVznVc+hqIuPWbXsOZH1Gh/ldQLqpC0AsrGStI1pxV3Csy8mS3IeF/X6GiwLJrvisqxFwiWLpTlSanPB0w6QpSzVERhDnyk2o0VdJOgLJngVZ8XfhSThlasuswU4asUDVI7eRPtGpLYSKhix2c08AKoiRk4RC0J2Mmc36u94FO5FlDwGcQOCgtqSG9kODL3HMkun6FUI34rl+pidsIJvMBlWmeQzBJoHAVohf+SEh3RZmyqgaRgkuQ3xL+K6egWKr+FEMEpACZFzzasq5ykQWsS55Obwvl4sICe7h0psLcbFwkIEjpTZggU++aMjn2SoITsaBSQf6IL6WIbrWi6BifLuBJ8mmNGBehFaQF6kFg4eBsCUdBZSPQ8AZxXGBG+gb6+fVvdlPonlU5Fc0GEp7gaQldo8pViRAzF0ewfEb+/aWB9jZC11cIDpZjaG5kHoO+tciFJEjP6xf1ldpHyRFTz1/a0jLGJXvKpFcQOZPsN0LxcaYN7GVQIVZZUtnt60xHKdvgC2QWNdjEkGRD1FXK8ThOtt5sNOsGwIBeAEQnkvuXjkV8Z/7bA78NS0DNECa91qFPIOE0w1EhZpQ4C10DH1nCRTmKHB3LIkrpIlCzi6I9xFRYsKIfiZJ1WAniYfBoeqsphYXcQZJM7hGIttXKMLiTZkveWq/ytTSUq1XktpF3j5X4maT51TP8MDy8T8oELjqzOplrwIXMZjT4yGiOclYO6TcYNCkJN8hCYmSISA8tDTz3Wcm8NgLt9tOrUbuTZLMDIL0Bau03QOwN0F8OMNRGhPhTUsJggXWK+owMSXk7QsPLpGPQu6bX75hYNqniLyGOc1d6j3pGbQComhcHQqhy4yfugplbDvDkefdhaDghHn+VOLdn987RSZnOrleRBOSH5t6OetE0f9YUrtI1RPOoKUXGhGaMV0bSNiXT+SpRVAOCYk6COAs1IFewALYBoIjSZ0nfF0UUf9LSTw6xX0E/4VLPfL1HmJIeQ25G546myImtuEoa8EmPV2oPncrw4YskPRCjGARxG5dMwoHiPbNGyFcMMZCSqFZu3QznnxUC19TkolIg06+Qi3ROdu6oAjdQ18cmJF8WlCXViKcuPG+RtNWHd2Rm5nmWRgOJkVD4ehy2XrciRdfj5hv06HDURe0hYaNsvAzcg/Pm83EquPAzAkrY4av8b/L3+qKrjXpdWtB6a7x2naQDrkQ7cDkWyqmHaaj5fUe2WUg1UtM+kwHdtSqqdTrSJlksJR0XWKZvlSlJvCpztg3p1lbsD+NDFh8PeFzdg3Az3D760zIKlp8aou6DZthsqI+aOoO9mBUh9iUWVxPmvNfHOlpb5Zf13nWZLRATvRbdYB9jOPnTq/o/4ZNvDw/ds5BoZWQhHX/d2T4vR0eAYOHHpQ7YSe05AQPZp5bI+ZzgllRW+pJOqKabyr1VBNQhHTWgzMmBG7cdpKWxXkN2YNmseElKEG22GnFPWgk2arAQhDC49A0/Qw78uaRqsXFikGd9wVR5PDkmbFsHlEt/fduwm4VDlpp6/0aZ30TqpuH9EdOH3rqm+FmOi7SxB0qlaXgZ/kbsVyJ2/HC4poV4SwLaVoDRYdGtq2elr1rpi6krzkHUcz4yjnlY1MYhe0lT+1MQgCRT1yWgKhS9jvWuZepJQSzrWoU5A7o81OGydt23ojxIET/EdH7MVY0xxPd++cdsS7JhCp3GmGFmeXRfUDKrNZggbxOqNSHXr1xkxHVHP0lhCSt4Xo5NeBwbD50r76fHpfsrMPF5a2aPZzNMqTJD89w7/tpz5rGjxSa+Sqpa5SsxsQD8p1BRdjiSrNVfCtcPEbqf0vwczHRlPcDUfukphBvNGe9zQa3hN/w16uEd5pCCp0/LWEa1iSd4LmnSjF1JuxEXhsZMTG7QmnMyBsLKTuE7ZTq3DkP9JS5q7Wtti8bZ9dmoZNARpyvtrdf2/FBr4IfJcA2Mv1SoBBs7zo6R9tlm/y9gvK7fD5wO4/0Mv8ixSEBB4wToFMVMCdfd3+Hf/F7wiWYeiPCW752vMG526Qdt7KdOfZX7YxMQ+bvUn/ZsaW67OHByjNcHtWdfuWAO/G7PAPWsmwqjTcUVD6KqB5seYrCu5t7GXD2d80A4W7Nxm1lyam6Sho2XwxY01kuycqkPxz711/uNhZ5vjVK/aWBgYoqgVM42Ue4xX38vJdo+J9nHyBV/dPYClOn7TyjKftbgZ9kr06HsHQgF+pWjPSZb7aOSbhFbH9Fc/EozZP/7AVdrVg7yGtGuE3EAHcyropxRd9ySCFzYxj5ysKmR2qIHVHnZF12R4a0Rc/N7KH50Eg8Ay3M2WDb0rfzubl3Ch5dtHSU4Lw/9SZ4GS0yWepy6kuSeb75aGuRC84ozXsKt9oK9J3Tms30K77SaAdK/Pp6D+tQR3t",
@@ -620,7 +620,7 @@ const privateExecutionOriginals = [
 ].map(value => inflateSync(Buffer.from(value, "base64")));
 
 function privateExecutionWitness() {
- const text=readFileSync(new URL('./fixtures/openclaw-private-catalogs-contract.test.ts',import.meta.url),'utf8');
+ const text=sdkSource;
  const start=text.indexOf('export function createPrivateExecutionWitness('),end=text.indexOf('// Only these two pinned defining namespaces');
  assert.ok(start>0&&end>start);
  return new Function(stripTypeScriptTypes(text.slice(start,end).replace(/^export /gm,''),{mode:'strip'})+';return createPrivateExecutionWitness;')();
@@ -649,7 +649,7 @@ test('Private execution observations keep preexisting, foreign, mixed and absent
  assert.equal(w.snapshot({}),null);w.close();assert.equal(w.snapshot(invocation),null);
 });
 test('Private execution host binding uses only the installer resolved callable and owns undefined getter failure',()=>{
- const source=readFileSync(new URL('./fixtures/openclaw-private-catalogs-contract.test.ts',import.meta.url),'utf8');
+ const source=sdkSource;
  assert.equal(source.includes('const originalHostLookup='),false);
  assert.ok(source.includes('name==="getAiTransportHost"?execution?.host:undefined'));
  for(const failure of [false,true]){
@@ -786,7 +786,7 @@ test('Private E2 overlay rejects bad pins before writes and preserves foreign mo
  assert.equal(changed.files.get(path).bytes.toString(),'foreign');for(const r of changed.files.values())assert.equal(r.closes,1);
 });
 function privateExecutedGuardFactory(){
- const source=readFileSync(new URL('./fixtures/openclaw-private-catalogs-contract.test.ts',import.meta.url),'utf8');
+ const source=sdkSource;
  const start=source.indexOf('export function createPrivateExecutedGuard('),end=source.indexOf('// Only these two pinned defining namespaces',start);assert.ok(start>0&&end>start);
  return new Function(stripTypeScriptTypes(source.slice(start,end).replace(/^export /gm,''),{mode:'strip'})+';return createPrivateExecutedGuard;')();
 }
@@ -828,11 +828,11 @@ test('Private actual dispatcher overlay invokes the installed call observer once
  }
 });
 test('Private execution V13 preserves the original capsule, binds delivery and rejects malformed tuples',async()=>{
- const contract='e'.repeat(64),h=privateCaptureHarness(),tuple=[contract,1,1,0,2,2,2,1,1,0,0];
+ const contract='e'.repeat(64),h=captureReporter(),tuple=[contract,1,1,0,2,2,2,1,1,0,0];
  h.r.bodyExecution(0,h.row,tuple);h.r.bodyCaptureFailure(0,h.row,11,undefined,[11,5,63,31,false,false,129,0,0],2);
- const cap=h.capsule(),validate=privateCheckpointFunctions().validatePrivateCheckpoint;
+ const cap=h.capsule(),validate=validatePrivateCheckpoint;
  assert.equal(cap.v,13);validate(cap);assert.deepEqual([...cap.execution],[12,...tuple]);
- const legacy=privateCaptureHarness();legacy.r.bodyCaptureFailure(0,legacy.row,11,undefined,[11,5,63,31,false,false,129,0,0],2);
+ const legacy=captureReporter();legacy.r.bodyCaptureFailure(0,legacy.row,11,undefined,[11,5,63,31,false,false,129,0,0],2);
  const {execution,...rest}=cap;assert.equal(JSON.stringify({...rest,v:12}),JSON.stringify(legacy.capsule()));
  const raw={stdout:'PRIVATE_CHECKPOINT '+JSON.stringify(cap)+'\n'};
  assert.equal(privateCheckpointRecords(raw,contract).length,1);
@@ -847,68 +847,61 @@ test('Private execution V13 preserves the original capsule, binds delivery and r
 });
 
  // BEGIN Private capture entry inert regressions
- function privateCaptureHarness({failAt=0,reason,source,reportThrow=false,fetchThrow=false,ownershipOverride,captureObserver=0}={}){
-  source??=readFileSync(new URL("./fixtures/openclaw-private-catalogs-contract.test.ts",import.meta.url),"utf8");
-  const section=(a,b)=>{assert.equal(source.split(a).length,2);return source.slice(source.indexOf(a),source.indexOf(b,source.indexOf(a)));};
-  const wrapper=section("export function createPrivateFetchObserver(","export function createPrivateInvocationOwnership(").replace(/^export /gm,"");
-  const capture=section(" const observedFetch=(fetcher:Function,captureObserver=0)=>", "\n const check=");
-  const records=[],originals=[],r=privateCheckpointFunctions().createPrivateCheckpointReporter("sdk",v=>records.push(v));
+ function captureSection(a,b){
+  const start=sdkSource.indexOf(a),end=sdkSource.indexOf(b,start);
+  assert.equal(sdkSource.split(a).length,2);assert.ok(end>start);
+  return sdkSource.slice(start,end).replace(/^export /gm,"");
+ }
+ const captureCode=stripTypeScriptTypes(
+  captureSection("export function createPrivateFetchObserver(","export function createPrivateInvocationOwnership(")+
+  captureSection(" const observer=(p:Promise<unknown>)=>", " const patch=(object:")+
+  captureSection(" const observedFetch=(fetcher:Function,captureObserver=0)=>", "\n const check="),{mode:"strip"});
+ const createCapture=new Function("dependencies",`"use strict";
+  const {execution,URL,Headers,expect,origin,base,row,key,ownership,signalHistory,transports,observedDispatchers,patch,originals,w,checkpoints,caseIndex,observeBody}=dependencies;
+  ${captureCode}
+  return observedFetch;`);
+ function captureReporter(reason){
+  const records=[],originals=[],r=createPrivateCheckpointReporter("sdk",v=>records.push(v));
   const row={provider:"baseten",api:"stream",control:"eof"};r.bindCase(0,0);r.bindBody(0,row,originals);r.bindBodyMetadata(0,row,privateNodeTypes.isProxy);
-  const w={sequence:0,syncFailures:[],observerFailures:[]},calls=[],receiver={},pending=Promise.resolve({}),signalClass=class {};
+  return {row,r,records,originals,capsule(){r.bodySite(0,row,20,1);r.mark(0,"body","rejected",reason);return records.find(v=>[13,12,7,6].includes(v.v));}};
+ }
+ function privateCaptureHarness({failAt=0,reason,reportThrow=false,fetchThrow=false,ownershipOverride,captureObserver=0}={}){
+  const reporter=captureReporter(reason),{row,r,originals}=reporter;
+  const w={sequence:0,syncFailures:[],observerFailures:[],observers:[]},calls=[],receiver={},pending=Promise.resolve({});
   const hit=n=>{calls.push(n);if(failAt===n)throw reason;};
   let assertion=0;
   const expect=value=>({toBe(expected){hit([6,7,13,14][assertion++]);assert.equal(value,expected);},
    toContain(expected){hit(assertion===2?8:15);assert.ok(value.includes(expected));},
    toBeInstanceOf(expected){hit(16);assert.ok(value instanceof expected);},toBeDefined(){hit(17);assert.notEqual(value,undefined);}});
-  const input="https://fixture.invalid/chat/completions",init={signal:new signalClass(),dispatcher:{close(){}}};
+  const input="https://fixture.invalid/chat/completions",init={signal:new AbortController().signal,headers:{authorization:"Bearer key"},dispatcher:{close(){}}};
   if(failAt===19)Object.defineProperty(init.dispatcher,"close",{get(){hit(19);}});
-  const fakeURL=class {constructor(value){hit(5);assert.equal(value,input);this.origin="https://fixture.invalid";this.search="";this.href=value;this.pathname="/chat/completions";}};
-  const fakeHeaders=class {constructor(){hit(9);}get(){hit(10);return "Bearer key";}has(){return false;}};
+  class CaptureURL extends URL{constructor(value){hit(5);assert.equal(value,input);super(value);}}
+  class CaptureHeaders extends Headers{constructor(value){hit(9);super(value);}get(name){hit(10);return super.get(name);}}
   const transportRows=[];transportRows.push=function(value){hit(18);return Array.prototype.push.call(this,value);};
   const ownership=ownershipOverride??{transport(){hit(11);},response(){}};
   const checkpoints={bodyCaptureFailure(...args){if(reportThrow)throw undefined;r.bodyCaptureFailure(...args);},bodyOperationFailure(...args){r.bodyOperationFailure(...args);}};
-  const record=(kind,details)=>{hit(20);const o={kind,...details,state:"pending"};originals.push(o);return o;};
-  const returned=(o,p)=>{o.pending=p;o.state="fulfilled";};const observer=()=>{};
-  const dependencies={execution:undefined,URL:fakeURL,Headers:fakeHeaders,Request:class {},AbortSignal:signalClass,expect,origin:"https://fixture.invalid",base:()=>"https://fixture.invalid",row,key:()=>"key",ownership,
-   signalHistory:()=>{hit(12);return [];},transports:transportRows,observedDispatchers:new Set(),patch:(o,k,v)=>{o[k]=v;},invoke:(_k,fn)=>fn(),record,w,checkpoints,caseIndex:0,returned,observer,observeBody:()=>{}};
-  const factory=new Function(...Object.keys(dependencies),'"use strict";'+stripTypeScriptTypes(wrapper+capture,{mode:"strip"})+';return observedFetch;')(...Object.values(dependencies));
+  originals.push=function(value){hit(20);return Array.prototype.push.call(this,value);};
+  const factory=createCapture({URL:CaptureURL,Headers:CaptureHeaders,expect,origin:"https://fixture.invalid",base:()=>"https://fixture.invalid",row,key:()=>"key",ownership,
+   signalHistory:()=>{hit(12);return [];},transports:transportRows,observedDispatchers:new Set(),patch:(o,k,v)=>{o[k]=v;},originals,w,checkpoints,caseIndex:0,observeBody:()=>{}});
   let fetchCalls=0,actualReceiver,actualArgs;
   const wrapped=factory(function(...args){fetchCalls++;actualReceiver=this;actualArgs=args;if(fetchThrow)throw reason;return pending;},captureObserver);
-  return {wrapped,receiver,input,init,pending,row,r,w,records,calls,originals,get fetchCalls(){return fetchCalls;},get actualReceiver(){return actualReceiver;},get actualArgs(){return actualArgs;},
-   capsule(){r.bodySite(0,row,20,1);r.mark(0,"body","rejected",reason);return records.find(v=>v.v===13||v.v===12||v.v===7||v.v===6);}};
+  return {...reporter,wrapped,receiver,input,init,pending,w,calls,get fetchCalls(){return fetchCalls;},get actualReceiver(){return actualReceiver;},get actualArgs(){return actualArgs;}};
  }
- test("Private capture entry identifies original URL ownership and header failures before fetch",()=>{
-  for(const failAt of Array.from({length:16},(_,i)=>i+5))for(const reason of [undefined,{}]){
-   const h=privateCaptureHarness({failAt,reason});let present=false,caught;
-   try{Reflect.apply(h.wrapped,h.receiver,[h.input,h.init]);}catch(e){present=true;caught=e;}
-   assert.equal(present,true);assert.equal(caught,reason);assert.equal(h.fetchCalls,0);
-   assert.deepEqual(JSON.parse(JSON.stringify(h.capsule().meta[3])),[failAt,1,reason!==undefined]);assert.equal(h.r.failures.length,0);
-  }
- });
- test("Private capture entry preserves successful call and separates native fetch failure",async()=>{
-  for(const fetchThrow of [false,true])for(const reason of [undefined,{}]){
-   const h=privateCaptureHarness({fetchThrow,reason});let caught,present=false,result;
-   try{result=Reflect.apply(h.wrapped,h.receiver,[h.input,h.init]);}catch(e){present=true;caught=e;}
-   assert.equal(h.fetchCalls,1);assert.equal(h.actualReceiver,h.receiver);assert.equal(h.actualArgs[0],h.input);assert.equal(h.actualArgs[1],h.init);
-   assert.equal(present,fetchThrow);if(fetchThrow){assert.equal(caught,reason);assert.deepEqual(JSON.parse(JSON.stringify(h.capsule().meta[3])),[2,1,reason!==undefined]);}
-   else {assert.equal(result,h.pending);await result;assert.equal(h.capsule().meta[3],null);}
-  }
- });
  test("Private capture entry missing foreign late invalid and reporting failures never gain evidence",async()=>{
   const empty=privateCaptureHarness();assert.equal(empty.capsule().meta[3],null);assert.equal(empty.fetchCalls,0);
   for(const fault of [h=>h.r.bodyCaptureFailure(0,{},6,undefined),h=>h.r.bodyCaptureFailure(0,h.row,21,undefined)]){
-   const h=privateCaptureHarness();fault(h);assert.equal(h.r.failures.length,1);assert.equal(h.capsule().meta[3],null);
+   const h=captureReporter();fault(h);assert.equal(h.r.failures.length,1);assert.equal(h.capsule().meta[3],null);
   }
   const h=privateCaptureHarness({failAt:11,reason:undefined,reportThrow:true});const cleanup={};let aggregate;
   try{await finishPrivateOwned(()=>Reflect.apply(h.wrapped,h.receiver,[h.input,h.init]),[()=>{throw h.w.observerFailures[0];},()=>{throw cleanup;}]);}catch(e){aggregate=e;}
   assert.deepEqual(aggregate.errors,[undefined,undefined,cleanup]);assert.equal(h.fetchCalls,0);assert.equal(h.w.observerFailures.length,1);assert.equal(h.capsule().meta[3],null);
-  const first=privateCaptureHarness();first.r.bodyCaptureFailure(0,first.row,6,undefined);first.r.bodyCaptureFailure(0,first.row,11,{});
+  const first=captureReporter();first.r.bodyCaptureFailure(0,first.row,6,undefined);first.r.bodyCaptureFailure(0,first.row,11,{});
   assert.deepEqual(JSON.parse(JSON.stringify(first.capsule().meta[3])),[6,1,false]);first.r.bodyCaptureFailure(0,first.row,12,{});assert.equal(first.records.filter(v=>v.v===7).length,1);
  });
  test("Private capture V7 reserved capsule relays atomically without widening historical versions",()=>{
-  const h=privateCaptureHarness();h.r.bodyCaptureFailure(0,h.row,20,undefined);const cap=h.capsule(),commands=[],emit=privateAnnotationEmitter(v=>commands.push(v));
+  const h=captureReporter();h.r.bodyCaptureFailure(0,h.row,20,undefined);const cap=h.capsule(),commands=[],emit=privateAnnotationEmitter(v=>commands.push(v));
   emit(cap);assert.ok(Buffer.byteLength(JSON.stringify(cap))<=512);assert.ok(Buffer.byteLength(commands[0])<=768);
-  const {validatePrivateCheckpoint}=privateCheckpointFunctions();validatePrivateCheckpoint(cap);
+  validatePrivateCheckpoint(cap);
   for(const patch of [{v:6},{v:7,meta:[...cap.meta.slice(0,3),[20,2,false],cap.meta[4]]},{case:4},{decl:4}])assert.throws(()=>validatePrivateCheckpoint({...cap,...patch}));
   const error={stdout:"PRIVATE_CHECKPOINT "+JSON.stringify(cap)};assert.equal(JSON.stringify(privateCheckpointRecords(error)),JSON.stringify([cap]));
  });
@@ -916,12 +909,12 @@ test('Private execution V13 preserves the original capsule, binds delivery and r
  // V8 source sites: 0 getStore, 1 inactive, 2 absent context, 3 invocation member,
  // 4 acquisition operand, 5 absent acquisition, 6 acquisition member, 7 context,
  // 8 previous transport, 9 transport member, 10 original method/invocation kind.
- function privateOwnershipSource(source){
-  source??=readFileSync(new URL("./fixtures/openclaw-private-catalogs-contract.test.ts",import.meta.url),"utf8");
-  const start="export function createPrivateInvocationOwnership(",end="export function newPrivateInvocationCaller(";
-  assert.equal(source.split(start).length,2);return source.slice(source.indexOf(start),source.indexOf(end));
+ const ownershipSource=captureSection("export function createPrivateInvocationOwnership(","export function newPrivateInvocationCaller(");
+ function compileOwnership(source){
+  return new Function("WeakSet","WeakMap","Error",'"use strict";'+stripTypeScriptTypes(source,{mode:"strip"})+';return createPrivateInvocationOwnership;');
  }
- function privateOwnershipVector(source,{bits=0,throwAt=-1,reason,method="POST",reportThrow=false,reenter=false}={}){
+ const bindOwnership=compileOwnership(ownershipSource),createOwnership=bindOwnership(WeakSet,WeakMap,Error);
+ function privateOwnershipVector(bind,{bits=0,throwAt=-1,reason,method="POST",reportThrow=false,reenter=false}={}){
   const calls=[],out=[],observerFailures=[],guardErrors=[{},{}];let sets=0,nested=false;
   const hit=(site,label)=>{calls.push(label);if(site===throwAt)throw reason;};
   const read=(obj,key,site,value)=>Object.defineProperty(obj,key,{configurable:true,get(){hit(site,key);return typeof value==="function"?value():value;}});
@@ -931,42 +924,39 @@ test('Private execution V13 preserves the original capsule, binds delivery and r
   read(t,"method",10,method);read(invocation,"kind",10,()=>bits&256?"discovery":"inference");
   const weak=class {constructor(){this.id=sets++;}add(){calls.push("add."+this.id);return this;}has(){const id=[3,6,9][this.id];hit(id,"has."+this.id);return this.id===0?!(bits&4):this.id===1?!(bits&16):!!(bits&128);}};
   let owner;const storage={getStore(){hit(0,"getStore");if(reenter&&!nested){nested=true;owner.transport({method:"POST"});}return bits&2?null:context;},disable(){calls.push("disable");}};
-  const factory=new Function("WeakSet","WeakMap","Error",'"use strict";'+stripTypeScriptTypes(source.replace(/^export /gm,""),{mode:"strip"})+';return createPrivateInvocationOwnership;')(weak,class {},text=>guardErrors[text==="incomplete invocation context"?0:1]);
+  const factory=bind(weak,class {},text=>guardErrors[text==="incomplete invocation context"?0:1]);
   owner=factory(storage);if(bits&1)owner.restore();let value,present=false,caught;
   try{value=owner.transport(t,w=>{out.push(w);if(reportThrow)throw undefined;},observerFailures);}catch(e){present=true;caught=e;}
   return {calls,out,observerFailures,present,caught,value,guardErrors,table:{context,a,t,invocation}};
  }
  test("Private ownership V8 preserves every original short-circuit truth vector",()=>{
-  const actual=privateOwnershipSource();
   // The frozen pre-V8 expressions are the comparison oracle, not a new checker.
-  const original=actual.slice(0,actual.indexOf(" const current="))+` const current=()=>{const value=storage.getStore();if(!active||!value||!invocations.has(value.invocation))throw Error("incomplete invocation context");return value;};
+  const original=compileOwnership(ownershipSource.slice(0,ownershipSource.indexOf(" const current="))+` const current=()=>{const value=storage.getStore();if(!active||!value||!invocations.has(value.invocation))throw Error("incomplete invocation context");return value;};
  return {transport(t){const context=current(),a=context.acquisition;
  if(!a||!acquisitions.has(a)||a.context!==context||a.transport||transports.has(t)||(t.method==="POST"?"inference":t.method==="GET"?"discovery":"invalid")!==context.invocation.kind)throw Error("incomplete transport ownership");
  t.context=context;t.invocation=context.invocation;t.acquisition=a;t.caller=context.invocation.kind==="inference"?context.invocation.caller:undefined;t.catalogInitiator=context.invocation.kind==="discovery"?context.invocation.caller:undefined;t.owner=context.invocation.owner;
- a.transport=t;transports.add(t);},restore(){if(!active)throw Error("duplicate invocation restoration");active=false;storage.disable();}};}`;
+ a.transport=t;transports.add(t);},restore(){if(!active)throw Error("duplicate invocation restoration");active=false;storage.disable();}};}`);
   for(let bits=0;bits<512;bits++)for(const method of ["POST","GET","post"]){
-   const old=privateOwnershipVector(original,{bits,method}),now=privateOwnershipVector(actual,{bits,method});
+   const old=privateOwnershipVector(original,{bits,method}),now=privateOwnershipVector(bindOwnership,{bits,method});
    assert.deepEqual(now.calls,old.calls);assert.equal(now.present,old.present);assert.equal(now.value,old.value);
    if(old.present){assert.equal(now.guardErrors.indexOf(now.caught),old.guardErrors.indexOf(old.caught));const tuple=now.out[0];assert.equal(tuple[0],11);assert.equal(tuple[2],2**(tuple[1]+1)-1);assert.equal(tuple[3],2**tuple[1]-1);assert.deepEqual(tuple.slice(4),[false,true]);}
    else assert.equal(now.out.length,0);
   }
  });
  test("Private ownership V8 retains operand throws and independent reporting failures",()=>{
-  const source=privateOwnershipSource();
   for(const site of [0,3,4,6,7,8,9,10])for(const reason of [undefined,{}])for(const reportThrow of [false,true]){
-   const h=privateOwnershipVector(source,{throwAt:site,reason,reportThrow});assert.equal(h.present,true);assert.equal(h.caught,reason);
+   const h=privateOwnershipVector(bindOwnership,{throwAt:site,reason,reportThrow});assert.equal(h.present,true);assert.equal(h.caught,reason);
    assert.deepEqual(h.out,[[11,site,2**(site+1)-1,2**site-1,true,reason!==undefined]]);assert.deepEqual(h.observerFailures,reportThrow?[undefined]:[]);
   }
  });
  test("Private ownership V8 reentrant evaluations keep invocation-local traces",()=>{
-  const source=privateOwnershipSource(),h=privateOwnershipVector(source,{reenter:true});assert.equal(h.present,false);assert.equal(h.out.length,0);assert.equal(h.calls.filter(x=>x==="getStore").length,2);
-  for(const bits of [1,2,4,8,16,32,64,128,256]){const r=privateOwnershipVector(source,{bits});assert.equal(r.present,true);assert.equal(r.out.length,1);}
+  const h=privateOwnershipVector(bindOwnership,{reenter:true});assert.equal(h.present,false);assert.equal(h.out.length,0);assert.equal(h.calls.filter(x=>x==="getStore").length,2);
+  for(const bits of [1,2,4,8,16,32,64,128,256]){const r=privateOwnershipVector(bindOwnership,{bits});assert.equal(r.present,true);assert.equal(r.out.length,1);}
  });
  test("Private ownership V8 actual capture associates the same rejected transport",()=>{
-  const factory=new Function('"use strict";'+stripTypeScriptTypes(privateOwnershipSource().replace(/^export /gm,""),{mode:"strip"})+';return createPrivateInvocationOwnership;')();
   for(const mode of ["healthy","missing","kind","foreign","late"]){
    let store,saved;const storage={getStore(){return store;},run(value,fn){const old=store;store=value;try{return fn();}finally{store=old;}},disable(){store=undefined;}};
-   const owner=factory(storage),h=privateCaptureHarness({ownershipOverride:owner}),signal={},caller={kind:mode==="kind"?"discovery":"inference",owner:{},signal};let pending,present=false;h.init.method="POST";
+   const owner=createOwnership(storage),h=privateCaptureHarness({ownershipOverride:owner}),signal={},caller={kind:mode==="kind"?"discovery":"inference",owner:{},signal};let pending,present=false;h.init.method="POST";
    const fetch=()=>Reflect.apply(h.wrapped,h.receiver,[h.input,h.init]);
    const guarded=()=>{const input={},fn=()=>{saved=store;if(mode==="late"){owner.restore();return storage.run(saved,fetch);}return fetch();};return owner.guard(fn,undefined,[input],{input,guard:fn});};
    try{pending=mode==="missing"?fetch():mode==="foreign"?storage.run({invocation:{}},fetch):owner.invoke(caller,caller.kind,guarded,undefined,caller.kind==="inference"?[{}, {}, {signal}]:[{signal}]);}catch(error){present=true;}
@@ -976,10 +966,10 @@ test('Private execution V13 preserves the original capsule, binds delivery and r
   }
  });
  test("Private ownership V8 reserved capsule has strict masks and legacy relay",()=>{
-  const {validatePrivateCheckpoint}=privateCheckpointFunctions();
+
   for(let id=0;id<=10;id++)for(const operand of [false,true])for(const reason of [undefined,{}]){
    if(!operand&&[0,4].includes(id))continue;
-   const h=privateCaptureHarness(),tuple=[11,id,2**(id+1)-1,2**id-1,operand,reason!==undefined];h.r.bodyCaptureFailure(0,h.row,11,reason,tuple);
+   const h=captureReporter(),tuple=[11,id,2**(id+1)-1,2**id-1,operand,reason!==undefined];h.r.bodyCaptureFailure(0,h.row,11,reason,tuple);
    h.r.bodySite(0,h.row,20,1);h.r.mark(0,"body","rejected",reason);const cap=h.records.find(v=>v.v===8);assert.ok(cap);validatePrivateCheckpoint(cap);assert.deepEqual(JSON.parse(JSON.stringify(cap.meta[3])),[tuple[2]*2048+tuple[3],id*4+(operand?2:0)+(reason!==undefined?1:0)]);
    const commands=[],emit=privateAnnotationEmitter(v=>commands.push(v));emit(cap);assert.ok(Buffer.byteLength(JSON.stringify(cap))<=375);assert.ok(Buffer.byteLength(commands[0])<=418);
    assert.equal(JSON.stringify(privateCheckpointRecords({stdout:"PRIVATE_CHECKPOINT "+JSON.stringify(cap)})),JSON.stringify([cap]));
@@ -989,21 +979,20 @@ test('Private execution V13 preserves the original capsule, binds delivery and r
  });
  test("Private ownership V8 foreign absent late and reporting evidence stays unknown",async()=>{
   for(const mutate of [h=>h.r.bodyCaptureFailure(0,{},11,undefined,[11,0,1,0,true,false]),h=>h.r.bodyCaptureFailure(0,h.row,11,undefined,[11,0,1,0,true,true])]){
-   const h=privateCaptureHarness();mutate(h);assert.equal(h.r.failures.length,1);assert.equal(h.capsule().meta[3],null);
+   const h=captureReporter();mutate(h);assert.equal(h.r.failures.length,1);assert.equal(h.capsule().meta[3],null);
   }
-  const h=privateCaptureHarness();h.r.bodyCaptureFailure(0,h.row,6,undefined);h.r.bodyCaptureFailure(0,h.row,11,{},[11,5,63,31,false,true]);assert.deepEqual(JSON.parse(JSON.stringify(h.capsule().meta[3])),[6,1,false]);
-  const r=privateOwnershipVector(privateOwnershipSource(),{throwAt:0,reason:undefined,reportThrow:true});let all;
+  const h=captureReporter();h.r.bodyCaptureFailure(0,h.row,6,undefined);h.r.bodyCaptureFailure(0,h.row,11,{},[11,5,63,31,false,true]);assert.deepEqual(JSON.parse(JSON.stringify(h.capsule().meta[3])),[6,1,false]);
+  const r=privateOwnershipVector(bindOwnership,{throwAt:0,reason:undefined,reportThrow:true});let all;
   try{await finishPrivateOwned(()=>{throw r.caught;},[()=>{throw r.observerFailures[0];},()=>{throw undefined;}]);}catch(e){all=e;}
   assert.deepEqual(all.errors,[undefined,undefined,undefined]);
  });
  // V9 uses the existing private ledger, never another storage/native read.
- function privateAcquisitionHarness({mode="restore",reason={},phase="in-call",foreign=false,recordThrow=false,reportThrow=false,source,mutate}={}){
-  const factory=new Function('"use strict";'+stripTypeScriptTypes(privateOwnershipSource(source).replace(/^export /gm,""),{mode:"strip"})+';return createPrivateInvocationOwnership;')();
+ function privateAcquisitionHarness({mode="restore",reason={},phase="in-call",foreign=false,recordThrow=false,reportThrow=false,mutate}={}){
   const acquisitions=[],originals=[],faults=[],traces=[],row={},signal={},caller={owner:row,kind:"inference",signal};let store,reads=0,guardCalls=0,nativeCalls=0,sequence=0,caught,present=false;
   const storage={getStore(){reads++;return store;},run(value,fn){const old=store;store=value;try{return fn();}finally{store=old;}},disable(){store=undefined;}};
   const input={},args=[input],guard=function(){guardCalls++;return guardedBody();};let guardedBody;
   const evidence={ledger:{owner:row,acquisitions,originals},owner:row,acquisitions,originals,guard,isProxy(value){if(recordThrow&&value===originals[0])throw undefined;return privateNodeTypes.isProxy(value);}};
-  const ownership=factory(storage,evidence),transport=()=>{ownership.transport({method:mode==="proper"?"GET":"POST"},v=>{traces.push(v);if(reportThrow)throw undefined;},faults);nativeCalls++;return reason;};
+  const ownership=createOwnership(storage,evidence),transport=()=>{ownership.transport({method:mode==="proper"?"GET":"POST"},v=>{traces.push(v);if(reportThrow)throw undefined;},faults);nativeCalls++;return reason;};
   const invoke=fn=>ownership.invoke(caller,"inference",fn,undefined,[null,null,{signal}]);
   const acquire=fn=>{const a={guard,input,invoke:++sequence},o={kind:"guard",owner:row,acquisition:a,receiver:undefined,args,invoke:++sequence,state:"pending",returnAt:0,settle:0,returned:undefined};a.operation=o;acquisitions.push(a);originals.push(o);guardedBody=()=>{
     if(phase!=="in-call"){const pending={};o.pending=pending;o.returned=pending;a.pending=pending;o.returnAt=++sequence;if(phase==="settled"){o.state="fulfilled";o.settle=++sequence;}}
@@ -1041,8 +1030,8 @@ test('Private execution V13 preserves the original capsule, binds delivery and r
    assert.deepEqual(result.errors,[h.caught,undefined,undefined]);}
  });
  test("Private acquisition V9 original emitter relay and closed schema retain unknowns",()=>{
-  const {validatePrivateCheckpoint}=privateCheckpointFunctions();
-  for(const mode of ["bypass","restore","proper","other","other-one","multi"])for(const phase of ["in-call","returned","settled"]){const h=privateAcquisitionHarness({mode,phase}),r=privateCaptureHarness();
+
+  for(const mode of ["bypass","restore","proper","other","other-one","multi"])for(const phase of ["in-call","returned","settled"]){const h=privateAcquisitionHarness({mode,phase}),r=captureReporter();
    r.r.bodyCaptureFailure(0,r.row,11,h.caught,h.traces[0]);r.r.bodySite(0,r.row,20,1);r.r.mark(0,"body","rejected",h.caught);const cap=r.records.find(x=>x.v===9);assert.ok(cap);validatePrivateCheckpoint(cap);
    const commands=[],emit=privateAnnotationEmitter(x=>commands.push(x));emit(cap);assert.ok(Buffer.byteLength(JSON.stringify(cap))<=375);assert.ok(Buffer.byteLength(commands[0])<=418);
    const rows=privateCheckpointRecords({stdout:"PRIVATE_CHECKPOINT "+JSON.stringify(cap)});assert.equal(JSON.stringify(rows),JSON.stringify([cap]));
@@ -1051,21 +1040,20 @@ test('Private execution V13 preserves the original capsule, binds delivery and r
   }
  });
  test("Private acquisition V9 actual operand throws retain undefined and do not reread context",()=>{
-  const factory=new Function('"use strict";'+stripTypeScriptTypes(privateOwnershipSource().replace(/^export /gm,""),{mode:"strip"})+';return createPrivateInvocationOwnership;')();
   for(const site of [0,3,4])for(const reason of [undefined,{}]){let store,gets=0,operandGets=0,caught,present=false;const traces=[],faults=[],row={},acquisitions=[],originals=[];
-   const storage={getStore(){gets++;if(site===0)throw reason;return store;},run(v,fn){store=v;return fn();},disable(){}},evidence={ledger:{owner:row,acquisitions,originals},owner:row,acquisitions,originals,guard:()=>{},isProxy:privateNodeTypes.isProxy},owner=factory(storage,evidence);
+   const storage={getStore(){gets++;if(site===0)throw reason;return store;},run(v,fn){store=v;return fn();},disable(){}},evidence={ledger:{owner:row,acquisitions,originals},owner:row,acquisitions,originals,guard:()=>{},isProxy:privateNodeTypes.isProxy},owner=createOwnership(storage,evidence);
    try{if(site!==0)owner.invoke({owner:row,kind:"inference",signal:null},"inference",()=>{const original=store;store={};Object.defineProperty(store,site===3?"invocation":"acquisition",{get(){operandGets++;throw reason;}});if(site===4)store.invocation=original.invocation;owner.transport({},v=>traces.push(v),faults);},undefined,[null,null,{signal:null}]);else owner.transport({},v=>traces.push(v),faults);}catch(e){present=true;caught=e;}
    assert.equal(present,true);assert.equal(caught,reason);assert.equal(gets,1);assert.equal(operandGets,site===0?0:1);assert.equal(traces[0][4],true);assert.equal(traces[0][5],reason!==undefined);assert.equal(traces[0][6],site===4?1:0);assert.deepEqual(faults,[]);
   }
  });
  test("Private acquisition V9 operand throws and absent invocation cannot invent a census",()=>{
-  const h=privateCaptureHarness();h.r.bodyCaptureFailure(0,h.row,11,undefined,[11,0,1,0,true,false,0]);h.r.bodySite(0,h.row,20,1);h.r.mark(0,"body","rejected",undefined);const cap=h.records.find(x=>x.v===9);assert.ok(cap);assert.equal(cap.meta[3][0]%18,0);
-  const {validatePrivateCheckpoint}=privateCheckpointFunctions();for(const code of [1,4,50])assert.throws(()=>validatePrivateCheckpoint({...cap,meta:[...cap.meta.slice(0,3),[2*18+[0,1,3,4,42,50,74,82,106,114,129,131,170,178,202,210,234,242].indexOf(code)],cap.meta[4]]}));
+  const h=captureReporter();h.r.bodyCaptureFailure(0,h.row,11,undefined,[11,0,1,0,true,false,0]);h.r.bodySite(0,h.row,20,1);h.r.mark(0,"body","rejected",undefined);const cap=h.records.find(x=>x.v===9);assert.ok(cap);assert.equal(cap.meta[3][0]%18,0);
+  for(const code of [1,4,50])assert.throws(()=>validatePrivateCheckpoint({...cap,meta:[...cap.meta.slice(0,3),[2*18+[0,1,3,4,42,50,74,82,106,114,129,131,170,178,202,210,234,242].indexOf(code)],cap.meta[4]]}));
  });
 
  // BEGIN Private defining module spy inert regressions
  function privateDefiningFactory(transportHost,openAITransport,vi,object=Object){
-  const source=readFileSync(new URL("./fixtures/openclaw-private-catalogs-contract.test.ts",import.meta.url),"utf8");
+  const source=sdkSource;
   const helper=source.slice(source.indexOf("export function installPrivateDefiningSpy("),source.indexOf("// Defining-module observations only."));
   const same=source.slice(source.indexOf("export function samePrivateDescriptor("),source.indexOf("export function privateCancelOperand("));
   return new Function("transportHost","openAITransport","vi","isProxy","Object",stripTypeScriptTypes((helper+same).replace(/^export /gm,""),{mode:"strip"})+";return installPrivateDefiningSpy;")(transportHost,openAITransport,vi,privateNodeTypes.isProxy,object);
@@ -1123,7 +1111,7 @@ test('Private execution V13 preserves the original capsule, binds delivery and r
  // END Private defining module spy inert regressions
 
  function privateSelectionFactory(){
-  const source=readFileSync(new URL("./fixtures/openclaw-private-catalogs-contract.test.ts",import.meta.url),"utf8");
+  const source=sdkSource;
   const a="export function createPrivateSelectionWitness(",b="// Invocation ownership,";assert.equal(source.split(a).length,2);
   return new Function(stripTypeScriptTypes(source.slice(source.indexOf(a),source.indexOf(b)).replace(/^export /gm,""),{mode:"strip"})+";return createPrivateSelectionWitness;")();
  }
@@ -1195,12 +1183,11 @@ test('Private execution V13 preserves the original capsule, binds delivery and r
   for(const foreign of [false,true]){
    const selection=privateSelectionHarness({deferBind:!foreign}),signal={},caller={owner:selection.owner,kind:"inference",signal};
    let context,reads=0;const storage={getStore(){reads++;return context;},run(v,fn){const old=context;context=v;try{return fn();}finally{context=old;}},disable(){}};
-   const factory=new Function(stripTypeScriptTypes(privateOwnershipSource().replace(/^export /gm,""),{mode:"strip"})+";return createPrivateInvocationOwnership;")();
    const faults=[],ops=[],acs=[],w={owner:selection.owner,acquisitions:acs,originals:ops};
-   const o=factory(storage,{ledger:w,owner:w.owner,acquisitions:acs,originals:ops,isProxy:privateNodeTypes.isProxy,selection:selection.w}),trace=[];
+   const o=createOwnership(storage,{ledger:w,owner:w.owner,acquisitions:acs,originals:ops,isProxy:privateNodeTypes.isProxy,selection:selection.w}),trace=[];
    let caught;try{o.invoke(caller,"inference",()=>{selection.lookup();const returned=selection.build();selection.hook(returned);o.transport({method:"POST"},x=>trace.push(x),faults);},undefined,[selection.model,null,{signal}]);}catch(e){caught=e;}
    assert.ok(caught);assert.equal(reads,1);assert.equal(trace[0][7],foreign?1:6);assert.deepEqual(faults,[]);
-   const r=privateCaptureHarness();r.r.bodyCaptureFailure(0,r.row,11,caught,trace[0]);r.r.bodySite(0,r.row,20,1);r.r.mark(0,"body","rejected",caught);
+   const r=captureReporter();r.r.bodyCaptureFailure(0,r.row,11,caught,trace[0]);r.r.bodySite(0,r.row,20,1);r.r.mark(0,"body","rejected",caught);
    assert.equal(r.records.find(v=>v.v===10).meta[3]%11,foreign?1:6);selection.w.restore();
   }
  });
@@ -1208,16 +1195,15 @@ test('Private execution V13 preserves the original capsule, binds delivery and r
  test("Private selection V10 foreign invocation membership retains the original condition without observer faults",()=>{
   const h=privateSelectionHarness(),faults=[],traces=[],owner=h.owner,acquisitions=[],originals=[];let snapshots=0;
   const storage={getStore(){return {invocation:Object.freeze({owner,kind:"inference",args:[h.model]})};}};
-  const factory=new Function(stripTypeScriptTypes(privateOwnershipSource().replace(/^export /gm,""),{mode:"strip"})+";return createPrivateInvocationOwnership;")();
   const selection={snapshot(...args){snapshots++;return h.w.snapshot(...args);}};
-  const o=factory(storage,{ledger:{owner,acquisitions,originals},owner,acquisitions,originals,isProxy:privateNodeTypes.isProxy,selection});let caught;
+  const o=createOwnership(storage,{ledger:{owner,acquisitions,originals},owner,acquisitions,originals,isProxy:privateNodeTypes.isProxy,selection});let caught;
   try{o.transport({method:"POST"},t=>traces.push(t),faults);}catch(e){caught=e;}
   assert.ok(caught);assert.deepEqual(traces,[[11,3,15,7,false,true,0,0]]);assert.equal(snapshots,0);assert.deepEqual(faults,[]);
-  const r=privateCaptureHarness();r.r.bodyCaptureFailure(0,r.row,11,caught,traces[0]);r.r.bodySite(0,r.row,20,1);r.r.mark(0,"body","rejected",caught);
+  const r=captureReporter();r.r.bodyCaptureFailure(0,r.row,11,caught,traces[0]);r.r.bodySite(0,r.row,20,1);r.r.mark(0,"body","rejected",caught);
   assert.equal(r.r.failures.length,0);assert.ok(r.records.find(x=>x.v===10));h.w.restore();
  });
  test("Private selection V10 defining spy installation forwards originals and restores partial installation",()=>{
-  const source=readFileSync(new URL("./fixtures/openclaw-private-catalogs-contract.test.ts",import.meta.url),"utf8");
+  const source=sdkSource;
   const a=source.indexOf('  if(selection){\n   for(const [module,name,observe]'),b=source.indexOf('  spy=vi.spyOn(guard',a);assert.ok(a>=0&&b>a);
   const code=stripTypeScriptTypes(source.slice(a,b),{mode:"strip"});
   for(const failSecond of [false,true]){
@@ -1236,9 +1222,9 @@ test('Private execution V13 preserves the original capsule, binds delivery and r
   }
  });
  test("Private selection V10 reserved producer and relay preserve V8 V9 and uncertainty",()=>{
-  const {validatePrivateCheckpoint}=privateCheckpointFunctions();
+
   for(let code=0;code<=10;code++){
-   const h=privateCaptureHarness();h.r.bodyCaptureFailure(0,h.row,11,undefined,[11,5,63,31,false,false,129,code]);h.r.bodySite(0,h.row,20,1);h.r.mark(0,"body","rejected",undefined);
+   const h=captureReporter();h.r.bodyCaptureFailure(0,h.row,11,undefined,[11,5,63,31,false,false,129,code]);h.r.bodySite(0,h.row,20,1);h.r.mark(0,"body","rejected",undefined);
    const cap=h.records.find(x=>x.v===10);assert.ok(cap);validatePrivateCheckpoint(cap);assert.equal(cap.meta[3]%11,code);
    const lines=[],emit=privateAnnotationEmitter(line=>lines.push(line));emit(cap);assert.ok(Buffer.byteLength(lines[0])<=418);assert.ok(Buffer.byteLength(JSON.stringify(cap))<=375);
    assert.equal(JSON.stringify(privateCheckpointRecords({stdout:"PRIVATE_CHECKPOINT "+JSON.stringify(cap)+"\n"})),JSON.stringify([cap]));
@@ -1249,7 +1235,7 @@ test('Private execution V13 preserves the original capsule, binds delivery and r
 
  // BEGIN Private callback V11 inert regressions
  function privateCallbackFactory(object=Object){
-  const source=readFileSync(new URL("./fixtures/openclaw-private-catalogs-contract.test.ts",import.meta.url),"utf8");
+  const source=sdkSource;
   const code=source.slice(source.indexOf("export function createPrivateCallbackWitness("),source.indexOf("export function installPrivateDefiningSpy("));
   return new Function("Object",stripTypeScriptTypes(code.replace(/^export /gm,""),{mode:"strip"})+";return createPrivateCallbackWitness;")(object);
  }
@@ -1293,7 +1279,7 @@ test('Private execution V13 preserves the original capsule, binds delivery and r
   Object.defineProperty(module,"getAiTransportHost",installed);assert.equal(h.snapshot().custody[0],2);
  });
  test("Private callback V11 original guard entry precedes all input reads and preserves undefined",()=>{
-  const source=readFileSync(new URL("./fixtures/openclaw-private-catalogs-contract.test.ts",import.meta.url),"utf8");
+  const source=sdkSource;
   const a=source.indexOf(' const observeGuard='),b=source.indexOf(' w.executedGuard=',a);assert.ok(a>0&&b>a);
   const code=stripTypeScriptTypes(source.slice(a,b)+';const callback=function(...args){return observeGuard(originalGuard,this,args);};',{mode:"strip"});
   for(const reason of [undefined,{}]){
@@ -1309,8 +1295,7 @@ test('Private execution V13 preserves the original capsule, binds delivery and r
   for(const mode of ["proper","restored","foreign"]){
    const h=privateCallbackHarness(),acquisitions=[],originals=[],ledger={owner:h.owner,acquisitions,originals};let store,reads=0,dispatch=0;
    const storage={getStore(){reads++;return store;},run(value,fn){const old=store;store=value;try{return fn();}finally{store=old;}},disable(){}};
-   const factory=new Function(stripTypeScriptTypes(privateOwnershipSource().replace(/^export /gm,""),{mode:"strip"})+';return createPrivateInvocationOwnership;')();
-   const owner=factory(storage,{owner:h.owner,ledger,acquisitions,originals,isProxy:privateNodeTypes.isProxy,callbacks:h.w});
+   const owner=createOwnership(storage,{owner:h.owner,ledger,acquisitions,originals,isProxy:privateNodeTypes.isProxy,callbacks:h.w});
    const caller={owner:h.owner,kind:"inference",signal:undefined},traces=[];let capture;
    owner.invoke(caller,"inference",()=>{capture=store.invocation;const outer=store,entry=h.w.enter(2),input={},guard=()=>{
     const run=()=>{owner.transport({method:"POST"},t=>traces.push(t),h.faults);dispatch++;};
@@ -1327,8 +1312,7 @@ test('Private execution V13 preserves the original capsule, binds delivery and r
  test("Private callback V11 nested foreign invocation never borrows the target binding",()=>{
   const h=privateCallbackHarness(),acquisitions=[],originals=[],ledger={owner:h.owner,acquisitions,originals};let store,reads=0,calls=0,target;
   const storage={getStore(){reads++;return store;},run(value,fn){const old=store;store=value;try{return fn();}finally{store=old;}},disable(){}};
-  const factory=new Function(stripTypeScriptTypes(privateOwnershipSource().replace(/^export /gm,""),{mode:"strip"})+';return createPrivateInvocationOwnership;')();
-  const own=factory(storage,{owner:h.owner,ledger,acquisitions,originals,isProxy:privateNodeTypes.isProxy,callbacks:h.w});
+  const own=createOwnership(storage,{owner:h.owner,ledger,acquisitions,originals,isProxy:privateNodeTypes.isProxy,callbacks:h.w});
   const caller={owner:h.owner,kind:"inference",signal:undefined},foreign={owner:h.owner,kind:"discovery",signal:undefined};
   own.invoke(caller,"inference",()=>{target=store.invocation;
    own.invoke(foreign,"discovery",()=>{const entry=h.w.enter(2),input={},guard=function(){calls++;return undefined;};
@@ -1350,10 +1334,10 @@ test('Private execution V13 preserves the original capsule, binds delivery and r
   assert.equal(h.snapshot(),null);assert.deepEqual(h.faults,[undefined]);fail=false;assert.equal(h.snapshot(),null);restores[0]();
  });
  test("Private callback V11 reserved capsule preserves legacy condition and rejects contradictory encodings",()=>{
-  const validate=privateCheckpointFunctions().validatePrivateCheckpoint;
+  const validate=validatePrivateCheckpoint;
   for(const reason of [undefined,{}])for(const before of [false,true]){
    const w=privateCallbackHarness();if(before)w.w.returned(w.w.enter(0));w.bind();w.w.threw(w.w.enter(2),reason);
-   const word=w.w.snapshot(w.invocation),h=privateCaptureHarness();h.r.bodyCaptureFailure(0,h.row,11,reason,[11,5,63,31,false,reason!==undefined,129,0,word]);h.r.bodySite(0,h.row,20,1);h.r.mark(0,"body","rejected",reason);
+   const word=w.w.snapshot(w.invocation),h=captureReporter();h.r.bodyCaptureFailure(0,h.row,11,reason,[11,5,63,31,false,reason!==undefined,129,0,word]);h.r.bodySite(0,h.row,20,1);h.r.mark(0,"body","rejected",reason);
    const cap=h.records.find(v=>v.v===11);assert.ok(cap);validate(cap);assert.equal(Math.floor(cap.meta[3]/8712)-1,word);
    const legacy={...cap,v:10,meta:[...cap.meta.slice(0,3),cap.meta[3]%8712,cap.meta[4]]};validate(legacy);
    assert.equal(JSON.stringify(privateCheckpointRecords({stdout:"PRIVATE_CHECKPOINT "+JSON.stringify(cap)})),JSON.stringify([cap]));
@@ -1363,8 +1347,8 @@ test('Private execution V13 preserves the original capsule, binds delivery and r
   }
  });
  test("Private callback V11 closes original metadata shape before reconstruction and parent output",async()=>{
-  const h=privateCaptureHarness();h.r.bodyCaptureFailure(0,h.row,11,undefined,[11,5,63,31,false,false,129,0,0]);h.r.bodySite(0,h.row,20,1);h.r.mark(0,"body","rejected",undefined);
-  const cap=h.records.find(x=>x.v===11),validate=privateCheckpointFunctions().validatePrivateCheckpoint;assert.ok(cap);validate(cap);
+  const h=captureReporter();h.r.bodyCaptureFailure(0,h.row,11,undefined,[11,5,63,31,false,false,129,0,0]);h.r.bodySite(0,h.row,20,1);h.r.mark(0,"body","rejected",undefined);
+  const cap=h.records.find(x=>x.v===11),validate=validatePrivateCheckpoint;assert.ok(cap);validate(cap);
   const invalid=[...[{extra:true},null,7,[]].map(extra=>[...cap.meta,extra]),undefined,null,{},"metadata",
    Object.assign({},cap.meta,{length:5}),...Array.from({length:5},(_,n)=>cap.meta.slice(0,n)),
    ...Array.from({length:5},(_,n)=>{const sparse=[...cap.meta];delete sparse[n];return sparse;})];
@@ -1378,44 +1362,53 @@ test('Private execution V13 preserves the original capsule, binds delivery and r
  // END Private callback V11 inert regressions
 
   test("Private capture V12 construction literals preserve the original capture and fetch trace",async()=>{
-   for(const captureObserver of [1,2])for(const reason of [undefined,{}]){
+   for(const reason of [undefined,{}]){
     for(let failAt=5;failAt<=20;failAt++){
-     const old=privateCaptureHarness({failAt,reason}),now=privateCaptureHarness({failAt,reason,captureObserver});
-     for(const h of [old,now])assert.throws(()=>Reflect.apply(h.wrapped,h.receiver,[h.input,h.init]),e=>e===reason);
-     assert.deepEqual(now.calls,old.calls);assert.equal(now.fetchCalls,0);
-     const prior=old.capsule(),cap=now.capsule();assert.equal(cap.v,12);assert.equal(cap.meta[3][0]%3,captureObserver);
-     assert.equal(JSON.stringify({...cap,v:prior.v,meta:[...cap.meta.slice(0,3),[Math.floor(cap.meta[3][0]/3),...cap.meta[3].slice(1)],cap.meta[4]]}),JSON.stringify(prior));
+     const run=captureObserver=>{
+      const h=privateCaptureHarness({failAt,reason,captureObserver});
+      assert.throws(()=>Reflect.apply(h.wrapped,h.receiver,[h.input,h.init]),e=>e===reason);
+      assert.equal(h.fetchCalls,0);const cap=h.capsule();assert.equal(h.r.failures.length,0);
+      return {calls:h.calls,cap};
+     };
+     const prior=run(0);assert.deepEqual([...prior.cap.meta[3]],[failAt,1,reason!==undefined]);
+     for(const tag of [1,2]){
+      const {calls,cap}=run(tag);assert.deepEqual(calls,prior.calls);assert.equal(cap.v,12);assert.equal(cap.meta[3][0]%3,tag);
+      assert.equal(JSON.stringify({...cap,v:prior.cap.v,meta:[...cap.meta.slice(0,3),[Math.floor(cap.meta[3][0]/3),...cap.meta[3].slice(1)],cap.meta[4]]}),JSON.stringify(prior.cap));
+     }
     }
     for(const fetchThrow of [false,true]){
-     const old=privateCaptureHarness({fetchThrow,reason}),now=privateCaptureHarness({fetchThrow,reason,captureObserver});
-     for(const h of [old,now]){if(fetchThrow)assert.throws(()=>Reflect.apply(h.wrapped,h.receiver,[h.input,h.init]),e=>e===reason);
-      else {const result=Reflect.apply(h.wrapped,h.receiver,[h.input,h.init]);assert.equal(result,h.pending);await result;}
-      assert.equal(h.fetchCalls,1);assert.equal(h.actualReceiver,h.receiver);assert.deepEqual(h.actualArgs,[h.input,h.init]);}
-     assert.deepEqual(now.calls,old.calls);assert.equal(JSON.stringify(now.capsule()),JSON.stringify(old.capsule()));
+     let prior;
+     for(const captureObserver of [0,1,2]){
+      const h=privateCaptureHarness({fetchThrow,reason,captureObserver}),fetch=()=>Reflect.apply(h.wrapped,h.receiver,[h.input,h.init]);
+      if(fetchThrow)assert.throws(fetch,e=>e===reason);
+      else {const result=fetch();assert.equal(result,h.pending);await result;}
+      assert.equal(h.fetchCalls,1);assert.equal(h.actualReceiver,h.receiver);assert.equal(h.actualArgs.length,2);assert.equal(h.actualArgs[0],h.input);assert.equal(h.actualArgs[1],h.init);
+      const cap=h.capsule();if(fetchThrow)assert.deepEqual([...cap.meta[3]],[2,1,reason!==undefined]);else assert.equal(cap.meta[3],null);
+      const trace=JSON.stringify([h.calls,cap]);if(captureObserver===0)prior=trace;else assert.equal(trace,prior);
+     }
     }
    }
-   const source=readFileSync(new URL("./fixtures/openclaw-private-catalogs-contract.test.ts",import.meta.url),"utf8");
-   assert.equal(source.split("observedFetch(nativeFetch,1)").length,2);assert.equal(source.split("observedFetch(originalUndiciFetch,2)").length,2);
+   assert.equal(sdkSource.split("observedFetch(nativeFetch,1)").length,2);assert.equal(sdkSource.split("observedFetch(originalUndiciFetch,2)").length,2);
   });
   test("Private capture V12 keeps the first construction tag and leaves absent or unreached observations unknown",()=>{
    for(const tag of [0,1,2]){
     const h=privateCaptureHarness({captureObserver:tag});assert.equal(h.capsule().meta.length,5);assert.equal(h.fetchCalls,0);
-    const first=privateCaptureHarness();first.r.bodyCaptureFailure(0,first.row,6,undefined,null,tag);
+    const first=captureReporter();first.r.bodyCaptureFailure(0,first.row,6,undefined,null,tag);
     first.r.bodyCaptureFailure(0,first.row,11,{},null,tag===1?2:1);const cap=first.capsule();
     assert.equal(cap.meta.length,5);if(tag)assert.equal(cap.meta[3][0]%3,tag);
     assert.deepEqual(JSON.parse(JSON.stringify(tag?[Math.floor(cap.meta[3][0]/3),...cap.meta[3].slice(1)]:cap.meta[3])),[6,1,false]);
    }
    for(const tag of [-1,3,true,"1",null,{},[]]){
-    const h=privateCaptureHarness();h.r.bodyCaptureFailure(0,h.row,6,undefined,null,tag);
+    const h=captureReporter();h.r.bodyCaptureFailure(0,h.row,6,undefined,null,tag);
     assert.equal(h.r.failures.length,1);assert.equal(h.capsule().meta[3],null);
    }
-   const foreign=privateCaptureHarness();foreign.r.bodyCaptureFailure(0,{},6,undefined,null,1);
+   const foreign=captureReporter();foreign.r.bodyCaptureFailure(0,{},6,undefined,null,1);
    assert.equal(foreign.r.failures.length,1);assert.equal(foreign.capsule().meta.length,5);
   });
   test("Private capture V12 closes the whole tagged shape before parent emission",()=>{
-   const validate=privateCheckpointFunctions().validatePrivateCheckpoint;
+   const validate=validatePrivateCheckpoint;
    for(const tag of [1,2])for(const condition of [null,[11,5,63,31,false,false,129,0],[11,5,63,31,false,false,129,0,0]]){
-    const h=privateCaptureHarness();h.r.bodyCaptureFailure(0,h.row,11,undefined,condition,tag);const cap=h.capsule();validate(cap);
+    const h=captureReporter();h.r.bodyCaptureFailure(0,h.row,11,undefined,condition,tag);const cap=h.capsule();validate(cap);
     assert.equal(cap.v,12);assert.equal(JSON.stringify(privateCheckpointRecords({stdout:"PRIVATE_CHECKPOINT "+JSON.stringify(cap)})),JSON.stringify([cap]));
     const packed=cap.meta[3],badTags=typeof packed==="number"?[Math.floor(packed/3)*3,-1,NaN,Infinity,Number.MAX_SAFE_INTEGER]:[-1,0,null,true,"1",{},[],Math.floor(packed[0]/3)*3].map(x=>[x,...packed.slice(1)]);
     for(const meta of [cap.meta.slice(0,4),[...cap.meta,null],[...cap.meta,{}],null,{},...badTags.map(x=>[...cap.meta.slice(0,3),x,cap.meta[4]])]){
@@ -1434,7 +1427,7 @@ test('Private execution V13 preserves the original capsule, binds delivery and r
   });
   test("Private capture V12 primary writer failures keep the captured tag and independent raw failures",async()=>{
    for(const tag of [1,2])for(const reason of [undefined,{}])for(const reportReason of [undefined,{}]){
-    const records=[],r=privateCheckpointFunctions().createPrivateCheckpointReporter("sdk",record=>{records.push(record);if(record.v===12)throw reportReason;});
+    const records=[],r=createPrivateCheckpointReporter("sdk",record=>{records.push(record);if(record.v===12)throw reportReason;});
     const row={provider:"baseten",api:"stream",control:"eof"};r.bindCase(0,0);r.bindBody(0,row,[]);r.bindBodyMetadata(0,row,privateNodeTypes.isProxy);
     r.bodyCaptureFailure(0,row,11,reason,[11,5,63,31,false,reason!==undefined,129,0,0],tag);r.bodySite(0,row,20,1);r.mark(0,"body","rejected",reason);
     const cap=records.find(x=>x.v===12);assert.equal(cap.meta[3]%3,tag);assert.equal(cap.defined,reason!==undefined);assert.deepEqual([...r.failures],[reportReason]);
@@ -1446,13 +1439,13 @@ test('Private execution V13 preserves the original capsule, binds delivery and r
 // END Private capture entry inert regressions
  // BEGIN Private EOF body witness inert regressions
  function privateEOFSource(deps){
-  const source=readFileSync(new URL('./fixtures/openclaw-private-catalogs-contract.test.ts',import.meta.url),'utf8');
+  const source=sdkSource;
   const code=source.slice(source.indexOf('async function session('),source.indexOf('function failedCatalog('))+
    source.slice(source.indexOf('async function diagnosticControl('),source.indexOf('checkpoints.registration("describe","enter")'));
   return new Function(...Object.keys(deps),'"use strict";'+stripTypeScriptTypes(code,{mode:'strip'})+';return {session,diagnosticControl};')(...Object.values(deps));
  }
  async function privateEOFRun({fail=0,reason=undefined,reject=false,stop='stop',reportFail=false,saturate=false,operand=false,fields={},http=null,hookFault=null,proxyCheck=privateNodeTypes.isProxy}={}){
-  const out=[],calls=[],reads=[],row={id:'inert',provider:'baseten',api:'stream',scenario:'eof',control:'eof'},report=privateCheckpointFunctions().createPrivateCheckpointReporter('sdk',r=>{out.push(r);if(reportFail&&[4,5,6].includes(r.v))throw undefined;});
+  const out=[],calls=[],reads=[],row={id:'inert',provider:'baseten',api:'stream',scenario:'eof',control:'eof'},report=createPrivateCheckpointReporter('sdk',r=>{out.push(r);if(reportFail&&[4,5,6].includes(r.v))throw undefined;});
   if(saturate)for(let i=0;i<20;i++){report.mark(i,'module','fulfilled');report.flush(i);}
   report.mark(null,'callback','enter',undefined,null,null,0);report.mark(null,'selection','fulfilled',undefined,null,null,0);report.bindCase(0,0);report.mark(0,'setup','fulfilled');report.mark(0,'owner','fulfilled');report.bindBody(0,row,reads);report.bindBodyMetadata(0,row,proxyCheck);
   let site=0,discoveryP,resultP,stopGets=0,resultCalls=0,bodyPending;
@@ -1498,7 +1491,7 @@ test('Private execution V13 preserves the original capsule, binds delivery and r
  });
  test('Private EOF source observation does not subscribe to or substitute original promises',async()=>{
   // The actual callback and session contain no additional then/iterator/read calls.
-  const source=readFileSync(new URL('./fixtures/openclaw-private-catalogs-contract.test.ts',import.meta.url),'utf8');
+  const source=sdkSource;
   const session=source.slice(source.indexOf('async function session('),source.indexOf('function failedCatalog('));
   const eof=source.slice(source.indexOf(' if(row.control==="eof"){\n  site(2,1)'),source.indexOf(' const provider=ready(await f.discover()),pending=f.infer(provider'));
   assert.doesNotMatch(session,/\.then\(|\.read\(|getReader\(/);assert.doesNotMatch(eof,/\.then\(|for await|\.read\(/);
@@ -1513,12 +1506,12 @@ test('Private execution V13 preserves the original capsule, binds delivery and r
  });
  test('Private EOF foreign contexts invalidate source coverage without replacing raw failure',()=>{
   for(const mutate of [(r,row)=>r.bodySite(0,{},2,1),(r,row)=>r.bindBody(0,{},[]),(r,row)=>r.bodySite(0,row,1,2),(r,row)=>r.bodySite(0,row,23,1)]){
-   const out=[],r=privateCheckpointFunctions().createPrivateCheckpointReporter('sdk',x=>out.push(x)),row={};r.bindCase(0,0);r.bindBody(0,row,[]);mutate(r,row);r.mark(0,'body','rejected',undefined);
+   const out=[],r=createPrivateCheckpointReporter('sdk',x=>out.push(x)),row={};r.bindCase(0,0);r.bindBody(0,row,[]);mutate(r,row);r.mark(0,'body','rejected',undefined);
    assert.ok(r.failures.length);assert.equal(out.some(x=>[4,5,6].includes(x.v)),false);assert.equal(out.find(x=>x.v===2).defined,false);
   }
  });
  test('Private EOF V4 source tuple is bounded and relays within the existing shared quota',async()=>{
-  const {validatePrivateCheckpoint,createPrivateCheckpointReporter}=privateCheckpointFunctions(),r=await privateEOFRun({fail:22,reason:{}}),cap=r.out.find(x=>[4,5,6].includes(x.v));
+  const r=await privateEOFRun({fail:22,reason:{}}),cap=r.out.find(x=>[4,5,6].includes(x.v));
   const {meta:ignored,...legacy}=cap;const maximum={...legacy,v:4,case:107,decl:20,body:[22,5,true,2097151,3,3,Array(4).fill(65535)]};validatePrivateCheckpoint(maximum);
   for(const body of [[23,5,true,0,0,null,[0,0,0,0]],[5,6,false,0,0,null,[0,0,0,0]],[4,6,true,0,0,null,[0,0,0,0]],[1,5,true,0,0,1,[0,0,0,0]],[1,5,true,0,0,null,[0,0,0,65536]],[5,6,true,0,1,null,[0,0,0,0]],[5,5,true,65535,0,null,[0,0,0,0]],[]])assert.throws(()=>validatePrivateCheckpoint({...maximum,body}));
   for(const change of [{lane:'outer'},{decl:1},{phase:'postlude'},{owner:[1,0,0,0,0,0]},{unexpected:1}])assert.throws(()=>validatePrivateCheckpoint({...maximum,...change}));
@@ -1538,7 +1531,7 @@ test('Private execution V13 preserves the original capsule, binds delivery and r
   assert.deepEqual([...projected.out.find(x=>x.v===6).meta[1]],[4,null]);assert.deepEqual([...projected.out.find(x=>x.v===6).meta[2]],[1,401]);
   for(const options of [{fail:2},{fail:14},{fail:18}]){const x=await privateEOFRun(options),m=x.out.find(x=>x.v===6).meta;assert.deepEqual([...m[0]],[0,null]);assert.deepEqual([...m[2]],[0,null]);}
  });
- function privateMetadataOwner(proxyCheck=privateNodeTypes.isProxy){const out=[],r=privateCheckpointFunctions().createPrivateCheckpointReporter('sdk',x=>out.push(x)),row={provider:'baseten',api:'stream',control:'eof'},originals=[];
+ function privateMetadataOwner(proxyCheck=privateNodeTypes.isProxy){const out=[],r=createPrivateCheckpointReporter('sdk',x=>out.push(x)),row={provider:'baseten',api:'stream',control:'eof'},originals=[];
   r.bindCase(0,0);r.bindBody(0,row,originals);r.bindBodyMetadata(0,row,proxyCheck);const caller={},model={},hook=r.bodyResponseObserver(0,row,caller,model),pending={};r.bodyResultPending(0,row,caller,pending);
   const snapshot=()=>{r.bodySite(0,row,18,3);r.bodySite(0,row,18,4);r.bodySite(0,row,20,1);r.mark(0,'body','rejected',undefined);return out.find(x=>x.v===6);};return {r,row,originals,caller,model,hook,pending,out,snapshot};
  }
@@ -1557,7 +1550,7 @@ test('Private execution V13 preserves the original capsule, binds delivery and r
   const primary={},r=await privateEOFRun({stop:'error',reason:primary,reportFail:true,saturate:true,http:200});assert.equal(r.error,primary);assert.deepEqual([...r.report.failures],[undefined]);assert.equal(r.out.filter(x=>x.v===6).length,1);
  });
  test('Private V5 captures first actual original failure in observation order',async()=>{
-  const source=readFileSync(new URL('./fixtures/openclaw-private-catalogs-contract.test.ts',import.meta.url),'utf8');
+  const source=sdkSource;
   const code=source.slice(source.indexOf(' const observer=(p:Promise<unknown>)'),source.indexOf(' const patch=(object:any'));
   for(const kind of ['guard','fetch','read'])for(const reason of [undefined,{}])for(const synchronous of [false,true]){
    const h=privateMetadataOwner(),w={owner:{},originals:h.originals,observers:[],observerFailures:[],syncFailures:[],sequence:0};
@@ -1582,7 +1575,7 @@ test('Private execution V13 preserves the original capsule, binds delivery and r
   const m=h.out.find(x=>x.v===6).meta;assert.deepEqual([...m[0]],[4,null]);assert.deepEqual([...m[2]],[3,null]);
  });
  test('Private V5 schema denies foreign cases malformed metadata and completion claims',async()=>{
-  const r=await privateEOFRun({stop:'error',http:200}),cap=r.out.find(x=>x.v===6),validate=privateCheckpointFunctions().validatePrivateCheckpoint;
+  const r=await privateEOFRun({stop:'error',http:200}),cap=r.out.find(x=>x.v===6),validate=validatePrivateCheckpoint;
   for(const meta of [[],[[5,3],[0,null],[0,null],null],[[0,1],[0,null],[0,null],null],[[0,null],[5,11],[0,null],null],[[0,null],[0,null],[1,99],null],[[0,null],[0,null],[0,200],null],[[0,null],[0,null],[0,null],[4,2,true]]])assert.throws(()=>validate({...cap,meta}));
   for(const change of [{case:4},{decl:4},{owner:[0,0,0,0,0,0]},{receipt:[]},{extra:true},{body:[18,6,true,0,1,null,[0,0,0,0]]}])assert.throws(()=>validate({...cap,...change}));
   const command='::notice title=Private closed diagnostic::'+JSON.stringify(cap)+'\n';assert.ok(Buffer.byteLength(command)<=768);assert.equal(privateCheckpointRecords({stdout:'PRIVATE_CHECKPOINT '+JSON.stringify(cap)+'\n'})[0].v,6);
@@ -1618,7 +1611,7 @@ test('Private execution V13 preserves the original capsule, binds delivery and r
   assert.equal(cap.stages[5],0);assert.equal(cap.owner,null);assert.equal(cap.receipt,null);
  });
  test('Private V6 validates its own wording shape while preserving historical V5 bytes',()=>{
-  const h=privateMetadataOwner();h.r.bodyResult(0,h.row,h.pending,{errorMessage:'Stream result failed'});const cap=h.snapshot(),validate=privateCheckpointFunctions().validatePrivateCheckpoint;
+  const h=privateMetadataOwner();h.r.bodyResult(0,h.row,h.pending,{errorMessage:'Stream result failed'});const cap=h.snapshot(),validate=validatePrivateCheckpoint;
   const legacy={...cap,v:5,meta:cap.meta.slice(0,4)},bytes=JSON.stringify(legacy);validate(legacy);assert.equal(JSON.stringify(legacy),bytes);
   for(const word of [[],[5,0],[5,13],[5,'1'],[4,1],[1,undefined],[6,null],[5,7,1]])assert.throws(()=>validate({...cap,meta:[...cap.meta.slice(0,4),word]}));
   for(const change of [{v:5},{case:4},{decl:4},{meta:cap.meta.slice(0,4)},{body:[18,6,false,0,1,null,[0,0,0,0]]}])assert.throws(()=>validate({...cap,...change}));
@@ -1627,7 +1620,7 @@ test('Private execution V13 preserves the original capsule, binds delivery and r
  // END Private EOF body witness inert regressions
  // BEGIN Private early runner inert regressions
  test('Private copied target verification precedes the one original exec and removal',async()=>{
-  const h=privateExecFunctions(),bytes=Buffer.from('fixture'),order=[],records=[],report=privateCheckpointFunctions().createPrivateCheckpointReporter('outer',r=>records.push(r));
+  const h=privateExecFunctions(),bytes=Buffer.from('fixture'),order=[],records=[],report=createPrivateCheckpointReporter('outer',r=>records.push(r));
   const opts=privateExecObservation({fixtureSha256:createHash('sha256').update(bytes).digest('hex'),fixtureBytes:bytes.length},report);
   let original=Promise.resolve({stdout:'closed'}),actual;const publish=opts.onOutcome;opts.onOutcome=o=>{actual=o;order.push('observe');publish(o);};
   const value=await h.withCopiedConsumerFixture(()=>order.push('copy'),()=>h.observePrivateExec({sourceHead:privateCatalogPin,testPath:'extensions/baseten/clawrouter-private-catalogs-contract.test.ts',privateExec:opts},()=>{order.push('read');return bytes;},()=>{order.push('exec');return original;}),()=>order.push('remove'));
@@ -1670,12 +1663,12 @@ test('Private execution V13 preserves the original capsule, binds delivery and r
   opt.onOutcome(raw);assert.equal(captured.state,'fulfilled');assert.throws(()=>opt.onOutcome(raw));
  });
  test('Private E2 suite registration uses explicit serial options without a removed chain method',()=>{
-  const source=readFileSync(new URL('./fixtures/openclaw-private-catalogs-contract.test.ts',import.meta.url),'utf8');
+  const source=sdkSource;
   const suite=source.slice(source.indexOf('checkpoints.registration("describe","enter")'));
   const call='describe("registered private catalogs with native Worker and SQLite",{concurrent:false},()=>{';
   assert.equal(suite.split(call).length,2);
   const code=stripTypeScriptTypes(suite,{mode:'strip'}),old=code.replace(call,'describe.sequential("registered private catalogs with native Worker and SQLite",()=>{');
-  const run=body=>{const out=[],r=privateCheckpointFunctions().createPrivateCheckpointReporter('sdk',x=>out.push(x)),callbacks=[];let factory;
+  const run=body=>{const out=[],r=createPrivateCheckpointReporter('sdk',x=>out.push(x)),callbacks=[];let factory;
    const describe=(_name,options,fn)=>{assert.deepEqual(options,{concurrent:false});factory=fn;return Object.freeze({});};
    const invoke=()=>new Function('checkpoints','describe','it','providers','groups',body)(r,describe,(name,fn)=>callbacks.push({name,fn}),privateProviders,Object.keys(privateGroups));
    return {out,callbacks,invoke,collect:()=>factory()};};
@@ -1686,11 +1679,11 @@ test('Private execution V13 preserves the original capsule, binds delivery and r
   assert.equal(after.out.some(r=>r.point==='callback'||r.v===2),false);
  });
  test('Private actual registration reports synchronous undefined and never confuses return with invocation',()=>{
-  const source=readFileSync(new URL('./fixtures/openclaw-private-catalogs-contract.test.ts',import.meta.url),'utf8');
+  const source=sdkSource;
   const pre=source.slice(source.indexOf('checkpoints.registration("afterAll","enter")'),source.indexOf('function checkpointCase('));
   const suite=source.slice(source.indexOf('checkpoints.registration("describe","enter")'));
   const code=stripTypeScriptTypes(pre+suite,{mode:'strip'});
-  for(const fail of ['afterAll','describe','it','none']){const out=[],checkpoints=privateCheckpointFunctions().createPrivateCheckpointReporter('sdk',x=>out.push(x));let registrations=0;
+  for(const fail of ['afterAll','describe','it','none']){const out=[],checkpoints=createPrivateCheckpointReporter('sdk',x=>out.push(x));let registrations=0;
    const run=()=>new Function('checkpoints','afterAll','describe','it','providers','groups','throwFailures',code)(checkpoints,()=>{if(fail==='afterAll')throw undefined;}, (_name,options,fn)=>{assert.deepEqual(options,{concurrent:false});if(fail==='describe')throw undefined;fn();},()=>{if(fail==='it'&&registrations===9)throw undefined;registrations++;},privateProviders,Object.keys(privateGroups),()=>{});
    if(fail==='none')run();else assert.throws(run,e=>e===undefined);
    assert.equal(out.some(r=>r.point==='callback'),false);
@@ -1699,7 +1692,7 @@ test('Private execution V13 preserves the original capsule, binds delivery and r
   }
  });
  test('Private callback entry and first primary are delivered while original postlude stays pending',async()=>{
-  const records=[],r=privateCheckpointFunctions().createPrivateCheckpointReporter('sdk',x=>records.push(x));
+  const records=[],r=createPrivateCheckpointReporter('sdk',x=>records.push(x));
   for(let i=0;i<20;i++){r.mark(i,'module','fulfilled');r.flush(i);}r.mark(null,'callback','enter',undefined,null,null,24);r.bindCase(24,24);
   let release;const held=new Promise(resolve=>{release=resolve;});r.observe(24,'original_join',()=>held,undefined,[]);
   const reason={};const p=Promise.reject(reason);assert.equal(r.observe(24,'body',()=>p,undefined,[]),p);await assert.rejects(p,e=>e===reason);await Promise.resolve();
@@ -1707,7 +1700,7 @@ test('Private execution V13 preserves the original capsule, binds delivery and r
   release();await r.drain();r.finish();assert.equal(records.filter(x=>x.v===2).length,1);assert.equal(records.length,9);
  });
  test('Private early emitter failures are retained without retry or replacing original',()=>{
-  let attempts=0;const r=privateCheckpointFunctions().createPrivateCheckpointReporter('sdk',()=>{attempts++;throw undefined;});
+  let attempts=0;const r=createPrivateCheckpointReporter('sdk',()=>{attempts++;throw undefined;});
   r.mark(null,'callback','enter',undefined,null,null,0);assert.throws(()=>r.observe(null,'selection',()=>{throw undefined;},undefined,[],0),e=>e===undefined);
   const before=attempts;r.finish();assert.equal(attempts,before+1);assert.ok(r.failures.length>=3);assert.ok(r.failures.every(x=>x===undefined));
  });
@@ -1724,7 +1717,7 @@ test('Private execution V13 preserves the original capsule, binds delivery and r
   assert.doesNotMatch(branch,/withNativeRunnerReport|extraArgs|runnerReport/);
  });
  test('Private complete early SDK and parent outcome fit saturated shared annotation budget',()=>{
-  const commands=[],emit=privateAnnotationEmitter(x=>commands.push(x)),create=privateCheckpointFunctions().createPrivateCheckpointReporter;
+  const commands=[],emit=privateAnnotationEmitter(x=>commands.push(x)),create=createPrivateCheckpointReporter;
   for(const row of privateNativeControls)emit({v:1,pin:privateCatalogPin,p:row.provider,a:row.api,r:row.control,q:false,vect:false,worker:false,restore:false,rejects:1024,pending:1024});
   for(const lane of ['sdk','outer']){const r=create(lane,emit);for(let i=0;i<108;i++){r.mark(i,'body','rejected',undefined);r.flush(i);}
    if(lane==='sdk')r.mark(null,'callback','enter',undefined,null,null,65);
@@ -1733,9 +1726,9 @@ test('Private execution V13 preserves the original capsule, binds delivery and r
   assert.equal(commands.length,46);assert.ok(commands.every(x=>Buffer.byteLength(x)<=768));assert.ok(Buffer.byteLength(commands.join(''))<=16384);
  });
  test('Private deferred suite registration failure delivers before any test callback or afterAll',()=>{
-  const source=readFileSync(new URL('./fixtures/openclaw-private-catalogs-contract.test.ts',import.meta.url),'utf8');
+  const source=sdkSource;
   const suite=stripTypeScriptTypes(source.slice(source.indexOf('checkpoints.registration("describe","enter")')),{mode:'strip'});
-  for(const reason of [undefined,{}]){const out=[],r=privateCheckpointFunctions().createPrivateCheckpointReporter('sdk',x=>out.push(x));let deferred,attempts=0;
+  for(const reason of [undefined,{}]){const out=[],r=createPrivateCheckpointReporter('sdk',x=>out.push(x));let deferred,attempts=0;
    new Function('checkpoints','describe','it','providers','groups',suite)(r,(_name,options,fn)=>{assert.deepEqual(options,{concurrent:false});deferred=fn;return Object.freeze({});},()=>{if(attempts++===3)throw reason;},privateProviders,Object.keys(privateGroups));
    assert.equal(attempts,0);const returned=out.find(x=>x.point==='describe_return');assert.deepEqual([...returned.registration],[0,2,0,0,0,null]);assert.equal(out.some(x=>x.v===2),false);
    assert.throws(()=>deferred(),e=>e===reason);assert.equal(attempts,4);const cap=out.find(x=>x.v===2),entry=out.find(x=>x.point==='registration_failure');
@@ -1749,14 +1742,14 @@ test('Private execution V13 preserves the original capsule, binds delivery and r
   requests:[{id:0,requestId:'receipt-0',status:200,credential:'discovery'}],calls:[{request:0,originalKey:true,noCaller:true,redirect:'manual',query:false,method:'GET',bodyAbsent:true}],events:[{request_id:'receipt-0',key_id:'inert_discovery',status_code:200,status:'success',provider:'baseten',policy_id:'inert',capability:'models.list',model:null,reserved_cost_micros:0,actual_cost_micros:0}],
   observation:{producer:[2,false,null,true,0,0,0,0,1,3,6,1,1,true],accounting:[2,false,null,true,1,true]}};return {row,p};}
  test('Private primary selection failure precedes fixture and never invents collection identity',async()=>{
-  const records=[],report=privateCheckpointFunctions().createPrivateCheckpointReporter('sdk',r=>records.push(r));let entered=0;
+  const records=[],report=createPrivateCheckpointReporter('sdk',r=>records.push(r));let entered=0;
   report.mark(null,'module','fulfilled');report.flush(null);report.mark(null,'callback','enter',undefined,null,null,17);
   assert.throws(()=>report.observe(null,'selection',function(){entered++;throw undefined;},{},[],17),e=>e===undefined);
   await report.drain();report.finish();const primary=records.find(r=>r.v===2);assert.equal(entered,1);assert.equal(primary.case,null);assert.equal(primary.decl,17);assert.equal(primary.phase,'selection');assert.equal(primary.defined,false);assert.deepEqual([...primary.stages],[1,3,0,0,0,0,0]);assert.equal(primary.owner,null);
-  const incomplete=[],r=privateCheckpointFunctions().createPrivateCheckpointReporter('sdk',x=>incomplete.push(x));r.mark(null,'module','fulfilled');r.flush(null);assert.equal(incomplete.some(x=>x.v===2),false);
+  const incomplete=[],r=createPrivateCheckpointReporter('sdk',x=>incomplete.push(x));r.mark(null,'module','fulfilled');r.flush(null);assert.equal(incomplete.some(x=>x.v===2),false);
  });
  test('Private primary setup owner body and joined boundaries retain exact originals',async()=>{
-  for(const phase of ['setup','body']){const records=[],r=privateCheckpointFunctions().createPrivateCheckpointReporter('sdk',x=>records.push(x)),receiver={},args=[{},undefined],reason={};
+  for(const phase of ['setup','body']){const records=[],r=createPrivateCheckpointReporter('sdk',x=>records.push(x)),receiver={},args=[{},undefined],reason={};
    r.mark(null,'callback','enter',undefined,null,null,24);r.mark(null,'selection','fulfilled',undefined,null,null,24);r.bindCase(24,24);
    if(phase==='body'){r.mark(24,'setup','fulfilled');r.mark(24,'owner','fulfilled');}
    const p=Promise.reject(reason);function original(...got){assert.equal(this,receiver);assert.deepEqual(got,args);return p;}
@@ -1766,7 +1759,7 @@ test('Private execution V13 preserves the original capsule, binds delivery and r
    r.finish();const cap=records.find(x=>x.v===2);assert.equal(cap.phase,phase);assert.equal(cap.stages[phase==='setup'?2:4],3);assert.equal(cap.case,24);assert.equal(cap.decl,24);assert.equal(cap.stages[3],phase==='body'?2:0);assert.equal(cap.owner,null);assert.equal(cap.stages[5],0);}
  });
  test('Private first primary survives saturation with an independent later receipt',async()=>{
-  const out=[],report=privateCheckpointFunctions().createPrivateCheckpointReporter('outer',r=>out.push(r));
+  const out=[],report=createPrivateCheckpointReporter('outer',r=>out.push(r));
   for(let i=0;i<8;i++){report.mark(i,'case_setup','fulfilled');report.flush(i);}
   report.mark(null,'child','rejected',undefined);report.flush(null);
   const {row,p}=receiptFixture(),w=createPrivateReceiptWitness();p.source.canceled=0;
@@ -1817,7 +1810,7 @@ test('Private execution V13 preserves the original capsule, binds delivery and r
  test('Private failed join emits retained producer accounting facts with receipt predicates unobserved',async()=>{
   for(const mode of ['producer','accounting']){const {s}=privateInertOwner(),source={joined:true,pending:0,faults:0,expired:0,held:0,requests:0,calls:[],census:[],originals:0,observers:0,canceled:0,settled:0};
    const result=await retirePrivateWorkerOwner(s,()=>{if(mode==='producer')throw undefined;return source;},()=>{throw undefined;},()=>false);
-   const {row}=receiptFixture(),proof={id:row.id,observation:result.observation},out=[],report=privateCheckpointFunctions().createPrivateCheckpointReporter('outer',x=>out.push(x));let read=0,originals=0;
+   const {row}=receiptFixture(),proof={id:row.id,observation:result.observation},out=[],report=createPrivateCheckpointReporter('outer',x=>out.push(x));let read=0,originals=0;
    report.mark(null,'child','rejected',undefined);report.mark(2,'worker_retirement','rejected',undefined);
    assert.throws(()=>reportPrivateJoinFailure(report,row,2,()=>{read++;return proof;},saved=>{originals++;assert.equal(saved,proof);},undefined),e=>e===undefined);report.finish();
    const cap=out.find(x=>x.v===2);assert.equal(read,1);assert.equal(originals,1);assert.equal(cap.receipt[1],null);assert.deepEqual([...cap.receipt[2]],[0,0]);assert.deepEqual([...cap.receipt[3]],[0,0]);assert.equal(cap.receipt[mode==='producer'?4:5][2],false);assert.equal(cap.receipt[5][3],false);assert.equal(result.retired,false);
@@ -1835,10 +1828,10 @@ test('Private execution V13 preserves the original capsule, binds delivery and r
   const order=[],report={receipt(){order.push('receipt');throw undefined;},mark(){order.push('mark');throw undefined;},flush(){order.push('flush');throw undefined;}};
   await assert.rejects(finishPrivateOwned(()=>reportPrivateReceiptFailure(report,row,2,p,()=>p,w,undefined),[()=>{order.push('cleanup');throw undefined;}]),e=>e.errors[0].errors.length===4&&e.errors[0].errors.every(x=>x===undefined)&&e.errors[1]===undefined);
   assert.deepEqual(order,['receipt','mark','flush','cleanup']);
-  const records=[],r=privateCheckpointFunctions().createPrivateCheckpointReporter('outer',x=>records.push(x));assert.throws(()=>reportPrivateReceiptFailure(r,{...row,id:'foreign'},2,p,()=>p,w,undefined),e=>e.errors[0]===undefined);r.finish();assert.equal(records.find(x=>x.v===2).receipt,null);
+  const records=[],r=createPrivateCheckpointReporter('outer',x=>records.push(x));assert.throws(()=>reportPrivateReceiptFailure(r,{...row,id:'foreign'},2,p,()=>p,w,undefined),e=>e.errors[0]===undefined);r.finish();assert.equal(records.find(x=>x.v===2).receipt,null);
  });
  test('Private maximum primary capsules share the original two-lane and control quota',()=>{
-  const {validatePrivateCheckpoint,createPrivateCheckpointReporter}=privateCheckpointFunctions(),commands=[],emit=privateAnnotationEmitter(x=>commands.push(x));
+  const commands=[],emit=privateAnnotationEmitter(x=>commands.push(x));
   const producer=[3,true,false,null,...Array(9).fill(65535),false],accounting=[3,true,false,false,null,false];
   const cap={v:2,pin:privateCatalogPin,lane:'outer',case:107,phase:'worker_retirement',state:'rejected',defined:false,decl:65,stages:Array(7).fill(3),owner:null,receipt:[107,[24,65535,1,false],[131071,131071],[131071,130943],producer,accounting]};
   validatePrivateCheckpoint(cap);emit(cap);const width=Buffer.byteLength(commands[0]);assert.ok(width<=768);
@@ -1850,14 +1843,14 @@ test('Private execution V13 preserves the original capsule, binds delivery and r
   assert.equal(commands.length,44);assert.ok(commands.every(x=>Buffer.byteLength(x)<=768));assert.ok(Buffer.byteLength(commands.join(''))<=16384);
  });
  test('Private actual registered callback selection is observed before any fixture call',async()=>{
-  const source=readFileSync(new URL('./fixtures/openclaw-private-catalogs-contract.test.ts',import.meta.url),'utf8'),start=source.indexOf('checkpoints.registration("describe","enter")');
-  assert.ok(start>0);const callbacks=[],records=[],checkpoints=privateCheckpointFunctions().createPrivateCheckpointReporter('sdk',r=>records.push(r));let invoked=0;
+  const source=sdkSource,start=source.indexOf('checkpoints.registration("describe","enter")');
+  assert.ok(start>0);const callbacks=[],records=[],checkpoints=createPrivateCheckpointReporter('sdk',r=>records.push(r));let invoked=0;
   const providers=['baseten','arcee','novita'],groups=Object.keys(privateGroups),expect=value=>({toHaveLength:n=>assert.equal(value.length,n),toBeGreaterThan:n=>assert.ok(value>n)});
   const code=stripTypeScriptTypes(source.slice(start),{mode:'strip'});
   new Function('describe','it','providers','groups','controlRows','rows','expect','diagnosticControl','exercise','checkpoints','checkpointCase','callbackDeclarations',code)((_name,options,fn)=>{assert.deepEqual(options,{concurrent:false});fn();},(name,fn)=>callbacks.push({name,fn}),providers,groups,[],privateCases,expect,()=>{invoked++;},()=>{invoked++;},checkpoints,()=>0,new WeakMap());
   assert.equal(callbacks.length,66);assert.equal(callbacks.filter(r=>!r.name.startsWith('native diagnostic ')).length,42);await assert.rejects(callbacks[0].fn());await checkpoints.drain();checkpoints.finish();assert.equal(invoked,0);
   const cap=records.find(r=>r.v===2);assert.equal(cap.phase,'selection');assert.equal(cap.decl,0);assert.equal(cap.owner,null);
-  const success=[],bindings=new WeakMap(),report=privateCheckpointFunctions().createPrivateCheckpointReporter('sdk',()=>{});
+  const success=[],bindings=new WeakMap(),report=createPrivateCheckpointReporter('sdk',()=>{});
   new Function('describe','it','providers','groups','controlRows','rows','expect','diagnosticControl','exercise','checkpoints','checkpointCase','callbackDeclarations',code)((_name,options,fn)=>{assert.deepEqual(options,{concurrent:false});fn();},(name,fn)=>success.push({name,fn}),providers,groups,privateNativeControls,privateCases,expect,row=>{assert.equal(row,privateNativeControls[0]);invoked++;},()=>{invoked++;},report,()=>0,bindings);
   assert.deepEqual(success.map(x=>x.name),callbacks.map(x=>x.name));await success[0].fn();assert.equal(invoked,1);assert.equal(bindings.get(privateNativeControls[0]),0);
  });
@@ -1945,31 +1938,31 @@ test('Private execution V13 preserves the original capsule, binds delivery and r
   assert.equal(d.rows[0].bound,false);
   const records=[],commands=[],f=await privateInertReader(()=>Promise.reject(undefined));f.s.ownership.run(f.token,()=>f.reader.read());await f.s.ledger.drain();
   records.push(...privateWorkerCheckpointRecords({id:f.s.id,diagnostic:privateWorkerOperationFacts(f.s)},f.s,0));assert.equal(records.length,2);
-  const {validatePrivateCheckpoint}=privateCheckpointFunctions(),emit=privateAnnotationEmitter(line=>commands.push(line));for(const record of records){validatePrivateCheckpoint(record);emit(record);}
+  const emit=privateAnnotationEmitter(line=>commands.push(line));for(const record of records){validatePrivateCheckpoint(record);emit(record);}
   assert.ok(commands.every(line=>Buffer.byteLength(line)<=768));assert.ok(records.every(r=>r.defined===false));
   assert.deepEqual(privateWorkerCheckpointRecords({id:'foreign',diagnostic:d},f.s,0),[]);
  });
  test('Private Worker actual upstream callbacks join notification, producer and attached observers',async()=>{
   const states=new Map(),timers=[],lifetimes=[];
-  class FakeURL{constructor(value){this.href=value;const slash=value.indexOf('/',value.indexOf('://')+3);this.hostname=value.slice(value.indexOf('://')+3,slash);this.pathname=value.slice(slash);this.search='';}}
-  class FakeResponse{constructor(body,options){this.body=body;this.options=options;}static json(value){return {value};}}
-  class InertStream{constructor(callbacks){this.callbacks=callbacks;this.chunks=[];this.controller={enqueue:value=>this.chunks.push(value),close:()=>{this.closed=true;},error:value=>{this.error=value;}};callbacks.start?.(this.controller);}}
-  class FakeEncoder{encode(value){return {byteLength:value.length,text:value};}}
+  let receiver;
+  class SourceStream extends ReadableStream{constructor(source){super(source);receiver=source;}}
   const declarations=upstream.slice(upstream.indexOf('function row('),upstream.indexOf('export default'));
   const entry=upstream.slice(upstream.indexOf('export default')+'export default'.length).replace(/;\s*$/,'');
-  const actual=runInNewContext(privateSourceStream.toString()+';'+declarations+';('+entry+')',{states,bases:{baseten:'https://inference.baseten.co/v1'},createPrivateOperationLedger,URL:FakeURL,Response:FakeResponse,ReadableStream:InertStream,TextEncoder:FakeEncoder,scheduler:{wait:()=>Promise.resolve()},
+  const actual=runInNewContext(privateSourceStream.toString()+';'+declarations+';('+entry+')',{states,bases:{baseten:'https://inference.baseten.co/v1'},createPrivateOperationLedger,URL,Response,ReadableStream:SourceStream,TextEncoder,scheduler:{wait:()=>Promise.resolve()},
    setTimeout:fn=>{const timer={fn,cleared:false};timers.push(timer);return timer;},clearTimeout:timer=>{timer.cleared=true;}});
   const request=(url,body)=>({url,method:'GET',headers:{get:()=> 'Bearer synthetic-private-inert'},json:()=>Promise.resolve(body)});
   await actual.fetch(request('https://private-control.fixture/setup/inert',{id:'inert',provider:'baseten',scenario:'narrow'}));
   const response=await actual.fetch(request('https://inference.baseten.co/v1/models'),{}, {waitUntil:p=>lifetimes.push(p)});
-  const stream=response.body,p=stream.callbacks.pull(stream.controller),owner=states.get('inert');assert.notEqual(owner.requests[0].producer,p);await p;
+  const reader=response.body.getReader(),owner=states.get('inert');
+  assert.equal(new TextDecoder().decode((await reader.read()).value),'{"data":[');
+  const p=owner.requests[0].pulling;assert.ok(p);assert.notEqual(owner.requests[0].producer,p);await p;
   let done=false;const proof=actual.fetch(request('https://private-control.fixture/proof/inert')).then(v=>{done=true;return v;});
   for(let i=0;i<5;i++)await Promise.resolve();assert.equal(done,false);
-  const receiver={},value=Reflect.apply(stream.callbacks.cancel,receiver,[undefined]);await value;await Promise.all(lifetimes);
-  const result=(await proof).value;assert.equal(result.joined,true);assert.equal(result.pending,0);assert.equal(result.faults,0);assert.equal(result.canceled,1);assert.equal(result.expired,0);assert.equal(result.settled,1);
+  await reader.cancel(undefined);await Promise.all(lifetimes);
+  const result=await (await proof).json();assert.equal(result.joined,true);assert.equal(result.pending,0);assert.equal(result.faults,0);assert.equal(result.canceled,1);assert.equal(result.expired,0);assert.equal(result.settled,1);
   assert.ok(result.originals>=4);assert.equal(result.observers,owner.ledger.operations.filter(o=>o.pending&&typeof o.pending.then==='function').length*2);assert.equal(result.census[0].explicitRelease,false);assert.equal(result.census[0].cancelReturns,1);assert.equal(result.census[0].active,0);
   const cancel=owner.ledger.operations.find(o=>o.kind==='source_cancel');assert.equal(cancel.receiver,receiver);assert.equal(cancel.args.length,1);assert.equal(cancel.args[0],undefined);
-  const again=(await actual.fetch(request('https://private-control.fixture/proof/inert'))).value;assert.equal(again.originals,result.originals);assert.equal(again.observers,result.observers);
+  const again=await (await actual.fetch(request('https://private-control.fixture/proof/inert'))).json();assert.equal(again.originals,result.originals);assert.equal(again.observers,result.observers);
   assert.throws(()=>actual.fetch(request('https://inference.baseten.co/v1/models')));await assert.rejects(actual.fetch(request('https://private-control.fixture/proof/inert')));
  });
  test('Private retained reader may pull without ingress ALS but rejects foreign ownership',async()=>{
@@ -2018,7 +2011,7 @@ test('Private execution V13 preserves the original capsule, binds delivery and r
  // END Private Worker ownership inert regressions
 
  test("Private checkpoint preserves original invocation, promise and undefined rejection",async()=>{
-  const records=[],r=privateCheckpointFunctions().createPrivateCheckpointReporter("sdk",v=>records.push(v)),receiver={},args=[{},undefined];
+  const records=[],r=createPrivateCheckpointReporter("sdk",v=>records.push(v)),receiver={},args=[{},undefined];
   let calls=0,reject;const original=new Promise((_,no)=>{reject=no;});
   function operation(...got){calls++;assert.equal(this,receiver);assert.deepEqual(got,args);return original;}
   assert.equal(r.observe(0,"body",operation,receiver,args),original);reject(undefined);await r.drain();
@@ -2036,7 +2029,7 @@ test('Private execution V13 preserves the original capsule, binds delivery and r
   assert.ok(records.some(v=>v.phase==="cleanup"&&v.state==="threw"&&v.defined));assert.equal(records.at(-1).phase,"final");
  });
  test("Private checkpoint retains original read closed and independent cleanup faults",async()=>{
-  const records=[],r=privateCheckpointFunctions().createPrivateCheckpointReporter("sdk",v=>records.push(v));
+  const records=[],r=createPrivateCheckpointReporter("sdk",v=>records.push(v));
   const data={},cleanup={};r.mark(2,"read","rejected",data,0,1);r.mark(2,"closed","rejected",data,0,2);
   r.observe(2,"cleanup",()=>Promise.reject(cleanup),undefined,[]);await r.drain();r.mark(2,"cleanup","fulfilled");r.flush(2);r.finish();
   for(const phase of ["read","closed","cleanup"])assert.ok(records.some(v=>v.phase===phase&&v.state==="rejected"&&v.defined));
@@ -2049,13 +2042,13 @@ test('Private execution V13 preserves the original capsule, binds delivery and r
   assert.ok(writes>0);
  });
  test("Private checkpoint observer fault preserves original return and is joined separately",async()=>{
-  const records=[],r=privateCheckpointFunctions().createPrivateCheckpointReporter("sdk",v=>records.push(v));
+  const records=[],r=createPrivateCheckpointReporter("sdk",v=>records.push(v));
   const original={};Object.defineProperty(original,"then",{get(){throw undefined;}});
   assert.equal(r.observe(0,"case_result",()=>original,undefined,[]),original);await r.drain();r.finish();
   assert.equal(r.failures.length,1);assert.equal(r.failures[0],undefined);assert.equal(records.at(-1).phase,"final");
  });
  test("Private checkpoint case finalization never joins its own completion observer",async()=>{
-  const {createPrivateCheckpointReporter,finishPrivateCheckpointCase}=privateCheckpointFunctions(),records=[];
+  const records=[];
   const report=createPrivateCheckpointReporter("sdk",r=>records.push(r));let finalized=false;
   const original=Promise.resolve().then(()=>{
    assert.equal(finishPrivateCheckpointCase(report,0,[]),undefined);finalized=true;
@@ -2067,11 +2060,11 @@ test('Private execution V13 preserves the original capsule, binds delivery and r
   assert.equal(second.observe(1,"case_result",()=>rejected,undefined,[]),rejected);
   let caught=false;try{await rejected;}catch(reason){caught=true;assert.equal(reason,undefined);}assert.equal(caught,true);
   await second.drain();second.finish();assert.ok(records.some(r=>r.case===1&&r.phase==="assertions"&&r.defined===false));
-  const source=readFileSync(new URL("./fixtures/openclaw-private-catalogs-contract.test.ts",import.meta.url),"utf8");
+  const source=sdkSource;
   assert.doesNotMatch(source.slice(source.indexOf('async function fixtureOwned('),source.indexOf('function inference(')),/checkpoints\.drain\(/);
  });
  test("Private checkpoint bounded overflow reserves final summary and rejects unsafe fields",async()=>{
-  const {createPrivateCheckpointReporter,validatePrivateCheckpoint}=privateCheckpointFunctions(),records=[];
+  const records=[];
   const r=createPrivateCheckpointReporter("sdk",v=>records.push(v));
   for(let i=0;i<108;i++){r.mark(i,"body","rejected",{});r.flush(i);}r.finish();
   assert.equal(records.length,8);assert.equal(records.at(-2).phase,"overflow");assert.equal(records.at(-2).count,103);assert.equal(records.at(-1).phase,"final");
@@ -2081,7 +2074,7 @@ test('Private execution V13 preserves the original capsule, binds delivery and r
    assert.throws(()=>validatePrivateCheckpoint({...records[0],...change}));
  });
  test("Private checkpoint collector preserves child plus cleanup closure without getters",async()=>{
-  const records=[],r=privateCheckpointFunctions().createPrivateCheckpointReporter("sdk",v=>records.push(v));r.mark(0,"setup","threw",undefined);r.flush(0);r.finish();
+  const records=[],r=createPrivateCheckpointReporter("sdk",v=>records.push(v));r.mark(0,"setup","threw",undefined);r.flush(0);r.finish();
   const child=Object.assign(new Error("not forwarded"),{stdout:records.map(v=>"PRIVATE_CHECKPOINT "+JSON.stringify(v)).join("\n")});
   const outer=new AggregateError([child,undefined],"not forwarded");Object.defineProperty(outer,"cause",{value:outer});let getters=0;
   Object.defineProperty(outer,"stderr",{get(){getters++;throw Error("not called");}});
@@ -2091,7 +2084,7 @@ test('Private execution V13 preserves the original capsule, binds delivery and r
   assert.deepEqual(privateCheckpointRecords({stdout:"untrusted text\n# PRIVATE_CHECKPOINT {}"}),[]);
  });
  test("Private checkpoint observes real child import rejection with column-zero protocol",async()=>{
-  const {createPrivateCheckpointReporter,validatePrivateCheckpoint}=privateCheckpointFunctions();
+
   const code=validatePrivateCheckpoint.toString()+"\n"+createPrivateCheckpointReporter.toString()+`
 const r=createPrivateCheckpointReporter("sdk",v=>process.stdout.write("PRIVATE_CHECKPOINT "+JSON.stringify(v)+"\\n"));
 try{await r.observe(null,"setup",()=>import("node:missing_private_diagnostic_module"),undefined,[]);}
@@ -2110,14 +2103,14 @@ catch{process.exitCode=1;}finally{await r.drain();r.finish();}`;
   assert.equal(emitted.some(v=>v.lane==="sdk"),false);assert.equal(emitted.at(-1).phase,"final");
  });
  test("Private checkpoint correlates actual authored rows without borrowed case identity",()=>{
-  const {privateCheckpointCaseIndex}=privateCheckpointFunctions(),all=[...privateNativeControls,...privateCases];
+  const all=[...privateNativeControls,...privateCases];
   assert.equal(all.length,108);assert.equal(privateCases.filter(r=>!r.workerOnly).length,75);assert.equal(privateNativeControls.length,24);
   for(const [index,row]of all.entries())assert.equal(privateCheckpointCaseIndex(all,row.id),index);
   assert.throws(()=>privateCheckpointCaseIndex(all,"unknown"));assert.throws(()=>privateCheckpointCaseIndex([...all,all[0]],all[0].id));
   assert.throws(()=>privateCheckpointCaseIndex([...all,{id:"late"}],"late"));
  });
  test("Private checkpoint joins late observation and bounds controls plus both reporting lanes",async()=>{
-  const {createPrivateCheckpointReporter}=privateCheckpointFunctions(),commands=[],emit=privateAnnotationEmitter(line=>commands.push(line));
+  const commands=[],emit=privateAnnotationEmitter(line=>commands.push(line));
   for(const row of privateNativeControls)emit({v:1,pin:privateCatalogPin,p:row.provider,a:row.api,r:row.control,q:false,vect:false,worker:false,restore:false,rejects:1024,pending:1024});
   for(const lane of ["outer","sdk"]){const report=createPrivateCheckpointReporter(lane,emit);
    const first=Promise.resolve().then(()=>{report.observe(1,"cleanup",()=>Promise.reject(undefined),undefined,[]);});
@@ -2366,7 +2359,7 @@ catch{process.exitCode=1;}finally{await r.drain();r.finish();}`;
  });
  test('Private detached release retains the original callable, receiver, arguments and outcome',async()=>{
   for(const receiver of [undefined,{},null]){const w=nativeEvidence();w.transports[0].release.receiver=receiver;assert.equal(evaluator.evaluatePrivateNativeControl(w).qualified,true);}
-  const source=readFileSync(new URL('./fixtures/openclaw-private-catalogs-contract.test.ts',import.meta.url),'utf8');
+  const source=sdkSource;
   const start=source.indexOf('    const release=result.release;'),end=source.indexOf('\n   },()=>{}));',start);assert.ok(start>0&&end>start);
   const install=new Function('result','a','t','w','patch','record','returned','observer','checkpoints','caseIndex','row','"use strict";'+stripTypeScriptTypes(source.slice(start,end),{mode:'strip'}));
   for(const mode of ['fulfilled','rejected','threw'])for(const receiver of [undefined,{},null]){
@@ -2419,7 +2412,7 @@ catch{process.exitCode=1;}finally{await r.drain();r.finish();}`;
   assert.equal(childProcess.status,0);assert.deepEqual(privateNativeDiagnosticRecords(childProcess),[record]);
  });
  test('Private actual native-control producer writes column-zero records and retains quota failures',()=>{
-  const source=readFileSync(new URL('./fixtures/openclaw-private-catalogs-contract.test.ts',import.meta.url),'utf8');
+  const source=sdkSource;
   const text=source.slice(source.indexOf('function emitNativeControl('),source.indexOf('// Closed diagnostics only.'));
   const writes=[],context={Buffer,pin:privateCatalogPin,process:{stdout:{write:line=>writes.push(line)}},console:{log(){throw Error('intercepted console must not carry control records');}}};
   const emit=runInNewContext('let diagnosticCount=0,diagnosticBytes=0;'+stripTypeScriptTypes(text,{mode:'strip'})+';emitNativeControl',context);
@@ -2433,7 +2426,7 @@ catch{process.exitCode=1;}finally{await r.drain();r.finish();}`;
   assert.throws(()=>broken(privateNativeControls[0],{restored:true,originals:[]},{qualified:true,vectorObserved:false,stop:0},true),e=>e===undefined);
  });
  test('Private cloned 400 body requires both actual branches retired without unlocking the internal tee',async()=>{
-  const source=readFileSync(new URL('./fixtures/openclaw-private-catalogs-contract.test.ts',import.meta.url),'utf8');
+  const source=sdkSource;
   const text=source.slice(source.indexOf(' const observedBodies='),source.indexOf(' const observedFetch='));
   const make=new Function('w','failures','patch','invoke','returned','record','"use strict";'+stripTypeScriptTypes(text,{mode:'strip'})+';return observeBody;');
   const w=nativeEvidence(),t=w.transports[0];w.sequence=20;w.originals=[];w.observers=[];t.readers=[];t.bodies=[];
@@ -2465,7 +2458,7 @@ catch{process.exitCode=1;}finally{await r.drain();r.finish();}`;
   }
  });
  test('Private endpoint variants preserve canonical provider identity and successful cache probes',()=>{
-  const source=readFileSync(new URL('./fixtures/openclaw-private-catalogs-contract.test.ts',import.meta.url),'utf8');
+  const source=sdkSource;
   const declaration=source.slice(source.indexOf('const base='),source.indexOf('\ntype Original='));
   const base=runInNewContext(stripTypeScriptTypes(declaration,{mode:'strip'})+';base',{origin:'https://fixture.invalid'});
   for(const provider of privateProviders){const canonical=base({provider}),variant=base({provider},true);assert.notEqual(canonical,variant);assert.equal(decodeURIComponent(variant),canonical);}
@@ -2627,7 +2620,7 @@ catch{process.exitCode=1;}finally{await r.drain();r.finish();}`;
   const require=createRequire(import.meta.resolve('wrangler/package.json')),build=require('esbuild').build;
   const bundled=await build({stdin:{contents:router,resolveDir:process.cwd(),sourcefile:'private-client-fixture.ts',loader:'ts'},write:false,bundle:true,external:['node:async_hooks'],format:'esm',platform:'browser',target:'es2022',logLevel:'silent'});assert.ok(bundled.outputFiles[0].text.length);
   await build({stdin:{contents:upstream,sourcefile:'private-upstream.js',loader:'js'},write:false,format:'esm',platform:'browser',target:'es2022',logLevel:'silent'});
-  const fixture=readFileSync(new URL('./fixtures/openclaw-private-catalogs-contract.test.ts',import.meta.url),'utf8');
+  const fixture=sdkSource;
   assert.ok(stripTypeScriptTypes(fixture,{mode:'strip'}).length);
   await build({stdin:{contents:fixture,sourcefile:'private-sdk.ts',loader:'ts'},write:false,format:'esm',platform:'node',target:'node24',logLevel:'silent'});
  });
