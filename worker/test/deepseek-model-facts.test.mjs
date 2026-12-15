@@ -19,7 +19,7 @@ test("DeepSeek's named Flash aliases expose image input without granting it to P
     const facts = model.nativeCapabilities.endpoints.chat_completions;
     assert.deepEqual(facts.input, upstream === "deepseek-v4-pro" ? ["text"] : ["text", "image"]);
     assert.equal(facts.maxOutputTokens, 393216);
-    assert.equal(facts.checkedAt, "2026-11-03");
+    assert.equal(facts.contextTokens, facts.contextWindow - facts.maxOutputTokens);
     assert.deepEqual(Object.keys(model.nativeCapabilities.endpoints), ["chat_completions"]);
     assert.deepEqual(model.supportedReasoningEfforts, ["none", "low", "high", "max"]);
     assert.equal(model.requestParameters.chat_completions.defaultReasoningEffort, "high");

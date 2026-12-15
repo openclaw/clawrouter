@@ -147,7 +147,23 @@ for (const outcome of ["completed", "failed", "rejected"]) test(`catalog-selecte
   assert.equal(f.upstream.mock.callCount(), 1, "a previously discovered route cannot bypass revoked credentials");
 });
 
-test("public same-key HTTP catalog carries authoritative input and context without guessing unknown models", async t => {
+test("long-context routes expose usable input without conflating independent and shared limits", () => {
+  for (const [id, model] of Object.entries(snapshot.model_index)) {
+    for (const [endpoint, facts] of Object.entries(model.nativeCapabilities?.endpoints ?? {})) {
+      const { contextWindow, contextTokens, maxOutputTokens } = facts;
+      if (!(contextWindow >= 1_000_000) || contextTokens === undefined) continue;
+      const route = `${id} ${endpoint}`;
+      assert.ok(contextTokens > 0 && contextTokens <= contextWindow, route);
+      if (model.provider === "google-gemini") {
+        assert.equal(contextTokens, contextWindow, route);
+      } else {
+        assert.equal(contextTokens + maxOutputTokens, contextWindow, route);
+      }
+    }
+  }
+});
+
+test("public same-key HTTP catalog carries the full input budget on both OpenAI endpoints", async t => {
   const f = await fixture(t), provider = await catalog(f);
   const model = provider.models.find(model => model.id === sol);
   assert.equal(model.nativeCapabilities.version, "clawrouter.native-capabilities.v1");
@@ -155,13 +171,14 @@ test("public same-key HTTP catalog carries authoritative input and context witho
     const facts = model.nativeCapabilities.endpoints[endpoint];
     assert.deepEqual(facts.input, ["text", "image"]);
     assert.equal(facts.contextWindow, 1050000);
-    assert.equal(facts.contextTokens, 272000);
+    assert.equal(facts.contextTokens, 922_000);
     assert.equal(facts.maxOutputTokens, 128000);
     assert.equal(facts.inference.chat, true);
     assert.equal(facts.inference.decision, undefined);
   }
   assert.deepEqual(provider.models.find(model => model.id === "openai/tts-1").nativeCapabilities.endpoints.speech.input, ["text"]);
-  assert.equal(provider.models.find(model => model.id === "openai/gpt-4.1-mini").nativeCapabilities, undefined, "undeclared facts stay unknown even for recognizable names");
+  const mini = provider.models.find(model => model.id === "openai/gpt-4.1-mini");
+  assert.equal(mini.nativeCapabilities.endpoints.responses.input, undefined, "context alone does not imply modalities");
   assert.equal(model.requestParameters.responses.toolCalling, "supported");
   assert.equal(model.requestParameters.chat_completions.toolCalling, "unsupported");
   assert.equal(model.pricing.maxInputTokens, 922000, "native context must not rewrite the budget envelope");

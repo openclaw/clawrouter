@@ -25,7 +25,7 @@ test("Terra has independently sourced text/image facts and exact routing", () =>
     const facts = model.nativeCapabilities.endpoints[endpoint];
     assert.deepEqual(facts.input, ["text", "image"]);
     assert.equal(facts.contextWindow, 1_050_000);
-    assert.equal(facts.contextTokens, 272_000);
+    assert.equal(facts.contextTokens, facts.contextWindow - facts.maxOutputTokens);
     assert.equal(facts.maxOutputTokens, 128_000);
     assert.deepEqual(facts.supportedServiceTiers, ["default", "priority", "flex"]);
     assert.equal(facts.inference.chat, true);

@@ -88,7 +88,7 @@ for (const [id, binding, base] of contracts) {
   test(`${id} preserves the qualified frozen identities without pricing or cross-product credential fallback`, () => {
     const provider = providers.find(p => p.id === id);
     assert.deepEqual(provider.models.map(m => m.upstream), frozen);
-    for (const m of provider.models) { assert.equal(m.id, `${id}/${m.upstream}`); assert.equal(m.pricing, null); assert.equal(m.nativeCapabilities, undefined); }
+    for (const m of provider.models) { assert.equal(m.id, `${id}/${m.upstream}`); assert.equal(m.pricing, null); assert.equal(m.nativeCapabilities?.endpoints.chat_completions?.input, undefined); }
     const foreign = { ZAI_API_KEY: "synthetic-global-standard", Z_AI_API_KEY: "synthetic-legacy-global" };
     for (const [other, otherBinding] of contracts) if (other !== id) foreign[otherBinding] = "synthetic-foreign-product";
     assert.throws(() => configuredUpstream(provider, null, foreign), e => e.code === "provider_not_configured");

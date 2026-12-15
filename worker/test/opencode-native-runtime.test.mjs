@@ -126,11 +126,16 @@ for (const provider of providers) {
       const endpoint = known[model.upstream];
       assert.deepEqual(model.capabilities, endpoint ? [capabilities[endpoint]] : []);
       for (const route of provider.endpoints) assert.equal(modelSupportsEndpoint(provider, model, route), route.id === endpoint);
-      if (endpoint && model.upstream !== "glm-5.3") {
+      if (endpoint) {
         assert.deepEqual(Object.keys(model.nativeCapabilities.endpoints), [endpoint]);
         const facts = model.nativeCapabilities.endpoints[endpoint];
-        assert.equal(facts.inference.chat, true); assert.ok(facts.input.includes("text"));
-        for (const field of ["contextWindow", "contextTokens", "maxOutputTokens"]) assert.equal(facts[field], undefined);
+        if (model.upstream === "glm-5.3") {
+          assert.equal(facts.input, undefined);
+          assert.equal(facts.inference, undefined);
+        } else {
+          assert.equal(facts.inference.chat, true);
+          assert.ok(facts.input.includes("text"));
+        }
       } else assert.equal(model.nativeCapabilities, undefined);
       if (id === "opencode-go" && !endpoint) {
         assert.equal(model.availability.status, "deprecated"); assert.equal(model.availability.servingModel, undefined);
