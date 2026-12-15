@@ -130,3 +130,45 @@ for(const lostDestroyAck of [false,true])test('baseline fixture reconciles setup
  assert.ok(nativeWarm(adapt(await f.snapshot()),oldRuntime,{requireArtifactControl:true}));
  t.diagnostic('ISOLATED-FIXTURE-PROOF '+JSON.stringify({source,fixtureWrites:writes,nativeRetirements:1,injectedOldState:true,realLostNativeAck:false,eightSlotsRecovered:true,limits:'Local native ports; real Cloudflare execution remains a deployment gate.'}));
 });
+
+for(const release of ['admission close','fixture timeout'])test('isolated self-repair across a pool restart waits for '+release,async t=>{
+ t.mock.timers.enable({apis:['Date'],now:1_800_000_000_000});
+ const actors=blockedActors(current.LargeHttpPool,current.LargeHttpSlot);
+ const worker='clawrouter-native-qualification-abcdef012345',origin='https://'+worker+'.fixture.workers.dev',target={worker,origin,account:'a'.repeat(32)};
+ const f=await fixture(t,{poolSha:oldRuntime,PoolClass:actors.Pool,SlotClass:actors.Slot,environment:{LARGE_HTTP_ORIGIN:origin,CLAWROUTER_PUBLIC_ORIGIN:origin,LARGE_HTTP_CAPACITY:'8',LARGE_HTTP_TESTING:'1',CLAWROUTER_ADMIN_TOKEN_SHA256:hash('synthetic'),CF_VERSION_METADATA:{id:blue},NATIVE_REHEARSAL_STATE:{},NATIVE_REHEARSAL:JSON.stringify({schema:1,worker,origin,createdAt:Date.now()-1000,expiresAt:Date.now()+600000,maxStarts:40,maxRequests:64})}});
+ await f.warm();
+ const first=(await f.call('admit',{id:id(1),tenant:hash('first')})).grant;
+ const owner=(await f.call('admit',{id:id(2),tenant:hash('owner')})).grant;
+ assert.equal(first.slot,0);assert.equal(owner.slot,1);
+ await complete(f,first);
+ for(const op of ['claim','dispatch'])assert.equal((await f.call(op,owner)).status,200);
+ const control={snapshot:async()=>adapt(await f.snapshot())};
+ let writes=0;
+ const receipt=await seedBlockedBaseline({target,version:blue,runtimeSha:oldRuntime,control,admin:'synthetic',assertOwnership:async()=>{},observe:async fn=>{for(let i=0;i<10;i++){const r=await fn();if(r)return r;}throw Error('fixture deadline');},fetchImpl:async(url,init)=>{
+  const response=await blockedRoute(new Request(url,init),f.env);
+  if(url.endsWith('/block-slot'))writes++;
+  else if((await response.clone().json()).blocked){f.reconstruct();await f.pool.alarm();}
+  return response;
+ }});
+ assert.equal(writes,1);assert.equal(receipt.historyCount,1);
+ await f.pool.alarm();
+ assert.deepEqual(nativeRepairSlot(await control.snapshot(),oldRuntime),{slot:0,generation:1});
+ assert.equal(f.replacements.size,0);
+ if(release==='fixture timeout'){
+  t.mock.timers.tick(120001);
+  await f.pool.alarm();
+  const resumed=await control.snapshot();
+  assert.equal(resumed.accepting,true);
+  assert.deepEqual(resumed.retired[0].ids,[first.id]);
+  assert.equal(resumed.pool.grants[0].id,owner.id);
+  assert.equal((await f.call('finish',{...owner,clean:true})).status,200);
+  return;
+ }
+ assert.equal((await f.call('admission',{accepting:false,expectedRevision:0,operationId:'fixture-drain'})).status,200);
+ assert.equal((await f.call('finish',{...owner,clean:true})).status,200);
+ for(let i=0;i<20&&!nativeRepairDrained(await control.snapshot(),receipt);i++){t.mock.timers.tick(1001);await f.pool.alarm();}
+ const drained=await control.snapshot();
+ assert.ok(nativeRepairDrained(drained,receipt));
+ assert.equal(drained.retired[0].generation,1);assert.deepEqual(drained.retired[0].ids,[first.id]);
+ assert.equal(f.effects.filter(e=>e[0]==='destroy'&&e[1]===0).length,1);
+});
