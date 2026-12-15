@@ -1,5 +1,5 @@
 import { authorizeAdmin, verifiedAccessSession, verifiedUsageBinding, sessionPolicies } from "./access.ts";
-import { readCompleteUsage, personalUsage } from "./usage-report.ts";
+import { readCompleteUsage, personalUsage, type UsageReadDiagnostic } from "./usage-report.ts";
 import { parseUsageBounds, reportRetentionMs } from "./usage-report-range.ts";
 import { usageCostLanes, usageCostClasses } from "./usage-report-protocol.ts";
 import { sameOrigin } from "./request-origin.ts";
@@ -61,7 +61,13 @@ export async function completeUsageResponse(request: Request, env: Env, audience
     const binding = await verifiedUsageBinding(session);
     return binding ? {session,...binding,audience} : null;
   };
-  return outcomeResponse(await readCompleteUsage(env,verify,input,request.signal));
+  const diagnostic: UsageReadDiagnostic = { stage: 'access' };
+  const outcome = await readCompleteUsage(env,verify,input,request.signal,diagnostic);
+  const response = outcomeResponse(outcome);
+  if (outcome.kind === 'unavailable') {
+    response.headers.set('ClawRouter-Usage-Failure', [diagnostic.stage, diagnostic.category].filter(Boolean).join('-'));
+  }
+  return response;
 }
 export async function sessionUsageReport(request: Request, env: Env, kind: Kind = 'report'): Promise<Response> {
   const session = await verifiedAccessSession(request, env);

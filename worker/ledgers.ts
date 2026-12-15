@@ -26,6 +26,7 @@ const chargeRetentionMs = 45 * 86_400_000;
 const usageRetentionMs = reportRetentionMs;
 const usageWindowDays = usageRetentionMs / usageDayMs;
 const usageAttributionBatchSize = 250;
+const usageReportRetryMs = 60_000;
 
 export class BudgetLedgerObject implements DurableObject {
   private sql: SqlStorage;
@@ -206,7 +207,7 @@ export class UsageLedgerObject implements DurableObject {
         const category = /SQLITE_FULL|database or disk is full|storage limit/i.test(message) ? "storage_full"
           : /SQLITE|SQL error/i.test(message) ? "sql" : "other";
         console.log(JSON.stringify({ event: "usage_report_read_failed", category, databaseSize: this.sql.databaseSize }));
-        return json({ kind: "unavailable", reason: "source" });
+        return json({ kind: "unavailable", reason: "source", category });
       }
     }
     if (request.method === "POST" && (url.pathname === "/personal-report" || url.pathname === "/personal-events")) {
@@ -287,7 +288,10 @@ export class UsageLedgerObject implements DurableObject {
     if (repair === "done") console.log(JSON.stringify({ event: "usage_report_projection_repaired" }));
     let cells: number | null = null;
     try { cells = this.state.storage.transactionSync(() => maintainUsageReportCells(this.sql, now)); }
-    catch { console.log(JSON.stringify({ event: "usage_report_cells_failed" })); }
+    catch {
+      cells = now + usageReportRetryMs;
+      console.log(JSON.stringify({ event: "usage_report_cells_failed" }));
+    }
     if (reclaim === "more" || repair === "more" || cells !== null && cells <= now) { await this.state.storage.setAlarm(now + usageRollupAlarmMs); return; }
     const hasEvents = first(this.sql.exec("SELECT 1 FROM usage_events LIMIT 1")) !== undefined;
     console.log(JSON.stringify({ event: "usage_rollup_maintenance", hasEvents, databaseSize: this.sql.databaseSize, ...progress }));
