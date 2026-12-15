@@ -506,6 +506,26 @@ test("OpenAI SSE forwards a large split image event before its delimiter", async
   await observed.retired;
 });
 
+test("OpenAI oversized multiline SSE preserves carried boundaries across split line endings", async () => {
+  for (const format of ["openai.responses", "openai.chat_completions"]) for (const newline of ["\n", "\r\n", "\r"]) for (let cut = 0; cut <= newline.length; cut++) {
+    const responses = format === "openai.responses";
+    const created = 'data: ' + JSON.stringify(responses ? { type: "response.created" } : { object: "chat.completion.chunk", choices: [] }) + newline + newline;
+    const value = responses ? { type: "response.output_text.delta", delta: "x".repeat(96 * 1024) } : { object: "chat.completion.chunk", choices: [{ delta: { content: "x".repeat(96 * 1024) } }] };
+    const first = (responses ? "event: response.output_text.delta" + newline : "") + "data: " + JSON.stringify(value).slice(0, -1) + "," + newline.slice(0, cut);
+    const remainder = newline.slice(cut) + 'data: "sequence_number":1}' + newline + newline;
+    const terminal = "data: " + (responses ? '{"type":"response.completed"}' : "[DONE]") + newline + newline;
+    const observed = observeUsage(chunkedSse([created, first, remainder + terminal]), new HttpOperation(), undefined, format, undefined, undefined, undefined, "router-fixture");
+    const reader = observed.response.body.getReader(), decoder = new TextDecoder();
+    assert.equal(decoder.decode((await reader.read()).value), created);
+    assert.equal(decoder.decode((await reader.read()).value), first);
+    let rest = "";
+    for (;;) { const next = await reader.read(); if (next.done) break; rest += decoder.decode(next.value); }
+    assert.equal(rest, remainder + terminal, `${format}/${JSON.stringify(newline)}/${cut}`);
+    assert.equal((await observed.result).delivery, "complete");
+    await observed.retired;
+  }
+});
+
 test("OpenAI SSE terminals survive a bad tail in the same or a later chunk", async () => {
   for (const type of ["response.completed", "response.cancelled"]) for (const split of [false, true]) {
     const frame = encoder.encode('data: ' + JSON.stringify({ type }) + '\n\n');

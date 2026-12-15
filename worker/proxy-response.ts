@@ -285,14 +285,18 @@ function openAiFrameDelivery(replacement: (value?: Record<string, unknown>) => U
     }
     const wire: Uint8Array[] = [];
     const terminal = { seen: terminalDelivered };
-    function append(bytes: Uint8Array, skipFirst = false) {
+    function append(bytes: Uint8Array) {
       if (!bytes.length) return;
-      const repaired = replaceMalformedSseErrors(bytes, skipFirst, limit, terminal, replacement);
+      const repaired = replaceMalformedSseErrors(bytes, limit, terminal, replacement);
       if (repaired) { for (const part of repaired) if (part.length) wire.push(part); }
       else wire.push(bytes);
     }
     if (boundary) {
-      if (size && firstBoundary) {
+      if (forwarded) {
+        wire.push(chunk.subarray(0, firstBoundary));
+        terminal.seen = false;
+        append(chunk.subarray(firstBoundary, boundary));
+      } else if (size && firstBoundary) {
         const head = chunk.subarray(0, firstBoundary);
         if (size + firstBoundary <= limit) {
           const complete = new Uint8Array(size + firstBoundary);
@@ -301,7 +305,7 @@ function openAiFrameDelivery(replacement: (value?: Record<string, unknown>) => U
         } else { wire.push(tail.subarray(0, size), head); terminal.seen = false; }
         size = 0; tail = new Uint8Array(0);
         append(chunk.subarray(firstBoundary, boundary));
-      } else append(boundary === chunk.length ? chunk : chunk.subarray(0, boundary), forwarded);
+      } else append(boundary === chunk.length ? chunk : chunk.subarray(0, boundary));
       forwarded = false;
     }
     let pendingStart = boundary;
@@ -343,12 +347,12 @@ function openAiFrameDelivery(replacement: (value?: Record<string, unknown>) => U
   } };
 }
 
-function replaceMalformedSseErrors(wire: Uint8Array, skipFirst: boolean, limit: number, terminal: { seen: boolean }, replacement: (value?: Record<string, unknown>) => Uint8Array): Uint8Array[] | undefined {
+function replaceMalformedSseErrors(wire: Uint8Array, limit: number, terminal: { seen: boolean }, replacement: (value?: Record<string, unknown>) => Uint8Array): Uint8Array[] | undefined {
   let parts: Uint8Array[] | undefined, copied = 0;
   for (let start = 0; start < wire.length;) {
     const frame = sseEventBoundary(wire, start, wire.length);
     if (!frame) break;
-    if (skipFirst || frame.end - start > limit) terminal.seen = false;
+    if (frame.end - start > limit) terminal.seen = false;
     else if (frame.start > start) {
       const { eventType, dataLines } = sseEventFields(wire.subarray(start, frame.start));
       const data = dataLines.join("\n"), done = data.trim() === "[DONE]", value = parseSseJsonObject(data);
@@ -361,7 +365,6 @@ function replaceMalformedSseErrors(wire: Uint8Array, skipFirst: boolean, limit: 
       }
     }
     start = frame.end;
-    skipFirst = false;
   }
   if (!parts) return;
   parts.push(wire.subarray(copied));
