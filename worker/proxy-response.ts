@@ -230,8 +230,9 @@ export async function normalizePreStreamError(response: Response, streamingReque
       const body = await readLimited(response, 64 * 1024, operation);
       // Valid native JSON errors are already the wire contract: preserve even
       // whitespace and extension fields instead of rebuilding their envelope.
-      if (native && nativeJsonError(body, native)) return new Response(body, { status: response.status, statusText: response.statusText, headers: response.headers });
-      return mappedUpstreamError(response, upstreamError(body), response.status, native);
+      const envelope = native && nativeJsonError(body, native);
+      if (envelope && envelope.error.message.trim()) return new Response(body, { status: response.status, statusText: response.statusText, headers: response.headers });
+      return mappedUpstreamError(response, upstreamError(body), response.status, native, envelope || undefined);
     } catch {
       // Failure to read error details cannot replace an accepted HTTP status.
       // The operation still owns cancellation and the accounting cause.
@@ -397,23 +398,23 @@ function hasTopLevelError(data: string): boolean {
   } catch { return false; }
 }
 
-function mappedUpstreamError(response: Response, upstream: NativeErrorDetails, status: number, native?: NativeErrorContext): Response {
+function mappedUpstreamError(response: Response, upstream: NativeErrorDetails, status: number, native?: NativeErrorContext, envelope?: { error: object }): Response {
   const headers = new Headers(response.headers);
   headers.delete("content-length");
   headers.set("content-type", "application/json; charset=utf-8");
   const message = upstream.message ?? `upstream ${response.ok ? "sent an error event" : `returned HTTP ${response.status}${response.statusText ? ` ${response.statusText}` : ""}`} without error details`;
-  const body = native ? nativeErrorEnvelope(native, status, {
+  const body = envelope ? { ...envelope, error: { ...envelope.error, message } } : native ? nativeErrorEnvelope(native, status, {
     ...upstream, message, requestId: upstream.requestId === undefined ? headers.get("request-id") ?? native.requestId : upstream.requestId,
   }) : { error: { message, type: upstream.type ?? "upstream_error", code: upstream.code ?? status } };
   return Response.json(body, { status, statusText: status === response.status ? response.statusText : "", headers });
 }
 
-function nativeJsonError(body: string, native: NativeErrorContext): boolean {
+function nativeJsonError(body: string, native: NativeErrorContext): { error: { message: string } } | undefined {
   try {
     const value = JSON.parse(body), error = value?.error;
-    if (!error || typeof error.message !== "string" || !error.message.trim() || typeof error.type !== "string") return false;
-    return native.format === "anthropic" ? value.type === "error" && (typeof value.request_id === "string" || value.request_id === null) : Object.hasOwn(error, "param") && Object.hasOwn(error, "code");
-  } catch { return false; }
+    if (!error || typeof error.message !== "string" || typeof error.type !== "string") return undefined;
+    return (native.format === "anthropic" ? value.type === "error" && (typeof value.request_id === "string" || value.request_id === null) : Object.hasOwn(error, "param") && Object.hasOwn(error, "code")) ? value : undefined;
+  } catch { return undefined; }
 }
 
 function upstreamError(body: string): NativeErrorDetails {

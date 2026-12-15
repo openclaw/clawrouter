@@ -63,9 +63,11 @@ test("unreadable known HTTP error details keep their generic envelope through th
 
 test("empty upstream error messages fall back to the HTTP status", async () => {
   const native = { format: "openai", requestId: "req_fixture" };
-  const nativeBody = await normalizePreStreamError(Response.json({ error: { message: "", type: "invalid_request_error", param: null, code: null } }, { status: 400 }), true, undefined, native);
+  const nativeBody = await normalizePreStreamError(Response.json({ error: { message: " ", type: "invalid_request_error", param: null, code: "invalid_value", details: { field: "model" } } }, { status: 400 }), true, undefined, native);
   assert.equal(nativeBody.status, 400);
-  assert.deepEqual(await nativeBody.json(), { error: { message: "upstream returned HTTP 400 without error details", type: "invalid_request_error", param: null, code: null } });
+  assert.deepEqual(await nativeBody.json(), { error: { message: "upstream returned HTTP 400 without error details", type: "invalid_request_error", param: null, code: "invalid_value", details: { field: "model" } } });
+  const anthropic = await normalizePreStreamError(Response.json({ type: "error", error: { type: "overloaded_error", message: "", retry: 3 }, request_id: "req_upstream" }, { status: 529 }), true, undefined, { format: "anthropic", requestId: "req_fixture" });
+  assert.deepEqual(await anthropic.json(), { type: "error", error: { type: "overloaded_error", message: "upstream returned HTTP 529 without error details", retry: 3 }, request_id: "req_upstream" });
   const event = await normalizePreStreamError(new Response('event: error\ndata: {"error":{"message":"  ","code":400}}\n\n', { status: 400, headers: { "content-type": "text/event-stream" } }), true);
   assert.deepEqual(await event.json(), { error: { message: "upstream returned HTTP 400 without error details", type: "upstream_error", code: 400 } });
   const healthy = await normalizePreStreamError(chunkedSse(['event: error\ndata: {"error":{"message":"","code":429}}\n\n']), true);
