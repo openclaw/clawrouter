@@ -88,6 +88,7 @@ export async function modelDiscoveryResponse(response: Response, provider: Compi
       try { filtered = filterRadiusCatalog(metadata, trustedBaseUrl, id => discoveryAllows(policy, provider, id)); }
       catch { throw malformed(); }
       policy = await refreshPolicy(); operation.signal.throwIfAborted();
+      if (filtered.baseUrl.length > 8192) throw new Error("invalid_radius_catalog");
       return metadataResponse({ ...filtered, models: filtered.models.filter(model => discoveryAllows(policy, provider, model.id)) }, response);
     }
     if (endpoint.request_format === REQUESTY_MODELS_FORMAT) {
