@@ -231,8 +231,9 @@ export async function normalizePreStreamError(response: Response, streamingReque
       // Valid native JSON errors are already the wire contract: preserve even
       // whitespace and extension fields instead of rebuilding their envelope.
       const envelope = native && nativeJsonError(body, native);
-      if (envelope && envelope.error.message.trim()) return new Response(body, { status: response.status, statusText: response.statusText, headers: response.headers });
-      return mappedUpstreamError(response, upstreamError(body, response.headers.get("content-type")?.split(";")[0].trim().toLowerCase() === "text/plain"), response.status, native, envelope || undefined);
+      const exact = envelope && !envelope.error.message.trim() ? exactJson(body) : undefined;
+      if (envelope && !exact) return new Response(body, { status: response.status, statusText: response.statusText, headers: response.headers });
+      return mappedUpstreamError(response, upstreamError(body, response.headers.get("content-type")?.split(";")[0].trim().toLowerCase() === "text/plain"), response.status, native, exact);
     } catch {
       // Failure to read error details cannot replace an accepted HTTP status.
       // The operation still owns cancellation and the accounting cause.
@@ -411,10 +412,15 @@ function mappedUpstreamError(response: Response, upstream: NativeErrorDetails, s
 
 function nativeJsonError(body: string, native: NativeErrorContext): { error: { message: string } } | undefined {
   try {
-    const value = JSON.parse(body, (_key, value, context?: { source: string }) => typeof value === "number" ? (JSON as unknown as { rawJSON(text: string): unknown }).rawJSON(context!.source) : value), error = value?.error;
+    const value = JSON.parse(body), error = value?.error;
     if (!error || typeof error.message !== "string" || typeof error.type !== "string") return undefined;
     return (native.format === "anthropic" ? value.type === "error" && (typeof value.request_id === "string" || value.request_id === null) : Object.hasOwn(error, "param") && Object.hasOwn(error, "code")) ? value : undefined;
   } catch { return undefined; }
+}
+
+function exactJson(body: string): { error: object } | undefined {
+  try { return JSON.parse(body, (_key, value, context?: { source: string }) => typeof value === "number" ? (JSON as unknown as { rawJSON(text: string): unknown }).rawJSON(context!.source) : value); }
+  catch { return undefined; }
 }
 
 function upstreamError(body: string, text = false): NativeErrorDetails {
