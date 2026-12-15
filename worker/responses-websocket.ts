@@ -169,8 +169,7 @@ function upstreamConnection(url: URL, inputHeaders: Headers, signal: AbortSignal
     if (response.status !== 101 || !response.webSocket) {
       void response.body?.cancel().catch(() => undefined);
       if (response.status >= 400) {
-        const code = response.status === 429 ? "rate_limit_exceeded" : response.status === 504 ? "upstream_timeout" : "upstream_error";
-        throw new HttpError(response.status, code, `Upstream rejected the WebSocket upgrade (HTTP ${response.status}).`);
+        throw new HttpError(response.status, "upstream_upgrade_failed", `Upstream rejected the WebSocket upgrade (HTTP ${response.status}).`);
       }
       throw new HttpError(502, "upstream_upgrade_failed", "Upstream did not accept the WebSocket upgrade.");
     }

@@ -450,8 +450,8 @@ export async function normalizePreStreamError(response: Response, streamingReque
       // Valid native JSON errors are already the wire contract: preserve even
       // whitespace and extension fields instead of rebuilding their envelope.
       const upstream = upstreamError(body);
-      const preserveNative = native && nativeJsonError(body, native) && (!openAi || upstream.message && cleanUpstreamMessage(upstream.message) === upstream.message);
-      if (preserveNative && (!openAi || usableUpstreamCode(upstream.code))) return new Response(body, { status: response.status, statusText: response.statusText, headers: response.headers });
+      const preserveNative = native && nativeJsonError(body, native);
+      if (preserveNative && (!openAi || upstream.message && cleanUpstreamMessage(upstream.message) === upstream.message && usableUpstreamCode(upstream.code))) return new Response(body, { status: response.status, statusText: response.statusText, headers: response.headers });
       return mappedUpstreamError(response, upstream, response.status, native, openAi, preserveNative ? JSON.parse(body) : undefined);
     } catch {
       // Failure to read error details cannot replace an accepted HTTP status.
@@ -640,7 +640,7 @@ function mappedUpstreamError(response: Response, upstream: NativeErrorDetails, s
   headers.set("content-type", "application/json; charset=utf-8");
   const message = openAi ? cleanUpstreamMessage(upstream.message) || (status === 429 ? "Upstream rate limit exceeded. Wait before trying again; follow Retry-After when provided." : `Upstream request failed (HTTP ${status}).`) : upstream.message ?? (response.ok ? "upstream request failed" : response.statusText || "upstream request failed");
   if (openAi && !usableUpstreamCode(upstream.code)) upstream.code = fallbackUpstreamCode(status);
-  const body = nativeBody ? { ...nativeBody, error: { ...nativeBody.error, code: upstream.code } } : native ? nativeErrorEnvelope(native, status, {
+  const body = nativeBody ? { ...nativeBody, error: { ...nativeBody.error, message, code: upstream.code } } : native ? nativeErrorEnvelope(native, status, {
     ...upstream, message, requestId: upstream.requestId === undefined ? headers.get("request-id") ?? native.requestId : upstream.requestId,
   }) : { error: { message, type: upstream.type ?? "upstream_error", code: upstream.code ?? status } };
   return Response.json(body, { status, statusText: status === response.status ? response.statusText : "", headers });

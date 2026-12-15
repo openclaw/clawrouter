@@ -32,7 +32,7 @@ assert.ok(observerStart >= 0 && observerEnd > observerStart);
 const observerCode = stripTypeScriptTypes(sdkText.slice(observerStart, observerEnd));
 // The test bundle alone observes the original handler boundary. Exact source
 // pins and single anchors prevent an overlay from silently following new code.
-const workerOutcomePins = {"proxy.ts": "91224decbb5f58eb2cc7bae9c4dafb2ccf98211d9c842e2c33acb8431f4e6258", "proxy-response.ts": "8b86d016531f1d7901f671d00cd3fa04c3114e23a6fdb313b48b625acb36dc73", "http-operation.ts": "b530ed9b485191e2752d91a6f6384456f1ab551c97fef08d44919f507b221683"};
+const workerOutcomePins = {"proxy.ts": "91224decbb5f58eb2cc7bae9c4dafb2ccf98211d9c842e2c33acb8431f4e6258", "proxy-response.ts": "a40b785ebd3cd534f7846d10fc1e7480168a91f55416653b558f0269792029b7", "http-operation.ts": "b530ed9b485191e2752d91a6f6384456f1ab551c97fef08d44919f507b221683"};
 const { workerOutcomeOverlay, bundleWorkerOutcome: bundleQianfanOutcome } = createWorkerOutcomeFixture(workerOutcomePins);
 
 registerQianfanMemoryTests({ source, sourceHead, observerCode, bundleOutcome: bundleQianfanOutcome });

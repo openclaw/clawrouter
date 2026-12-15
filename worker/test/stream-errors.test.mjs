@@ -200,6 +200,30 @@ test("OpenAI native HTTP rejections fill unusable codes without losing native fi
   }
 });
 
+test("OpenAI native HTTP sanitation retains structured provider error fields", async () => {
+  for (const streaming of [false, true]) for (const code of ["context_length_exceeded", null]) {
+    const body = { error: { message: "Context\nlength\texceeded: Bearer fixture-key", type: "invalid_request_error", param: "input", code, details: { limit: 8192, received: 9000 }, provider_extension: ["context", 400] }, request_id: "upstream-fixture", extension: { retryable: false } };
+    const source = new Response(JSON.stringify(body), { status: 400, headers: { "content-type": "application/json", "retry-after": "17", "x-request-id": "upstream-fixture", "content-length": "999" } });
+    const response = await normalizePreStreamError(source, streaming, new HttpOperation(), { format: "openai", requestId: "router-fixture" }, true);
+    assert.equal(response.status, 400);
+    assert.equal(response.headers.get("x-request-id"), "upstream-fixture");
+    assert.equal(response.headers.get("retry-after"), "17");
+    assert.equal(response.headers.get("content-length"), null);
+    assert.deepEqual(await response.json(), { ...body, error: { ...body.error, message: "Context length exceeded: [redacted]", code: code ?? "upstream_error" } });
+  }
+});
+
+test("OpenAI clean native HTTP error envelopes retain their exact bytes", async () => {
+  const body = ' { "error": { "message": "Context length exceeded", "type": "invalid_request_error", "param": null, "code": "context_length_exceeded", "details": { "limit": 8192 } }, "extension": true }\n';
+  for (const streaming of [false, true]) {
+    const source = new Response(body, { status: 400, headers: { "content-type": "application/json", "x-request-id": "upstream-fixture" } });
+    const response = await normalizePreStreamError(source, streaming, new HttpOperation(), { format: "openai", requestId: "router-fixture" }, true);
+    assert.equal(response.status, 400);
+    assert.equal(response.headers.get("x-request-id"), "upstream-fixture");
+    assert.equal(await response.text(), body);
+  }
+});
+
 test("OpenAI rejection details arriving after 250 ms retain their real message", async t => {
   t.mock.timers.enable({ apis: ["setTimeout"] });
   for (const streaming of [false, true]) for (const sse of [false, true]) {

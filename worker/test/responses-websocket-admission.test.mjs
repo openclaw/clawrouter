@@ -136,6 +136,24 @@ for (const native of [false, true]) for (const revoked of [false, true]) test(`$
   assert.equal(f.client.closed, false);
 });
 
+for (const native of [false, true]) for (const status of [400, 401, 403, 404, 429, 500, 502, 503, 504]) test(`${native ? "native" : "unified"} rejected WebSocket upgrades retain the handshake-specific error code for HTTP ${status}`, async t => {
+  const f = await websocketFixture(t, { budgets: 0, path: native ? "/v1/native/openai/v1/responses" : "/v1/responses" });
+  const fetch = globalThis.fetch;
+  let canceled = 0;
+  t.mock.method(globalThis, "fetch", (url, init) => init?.method === "GET" ? new Response(new ReadableStream({
+    pull() { assert.fail("handshake rejection bodies must not be read"); },
+    cancel() { canceled++; },
+  }, { highWaterMark: 0 }), { status }) : fetch(url, init));
+  const result = await f.create();
+  assert.equal(result.type, "error");
+  assert.equal(result.status, status);
+  assert.equal(result.error.code, "upstream_upgrade_failed");
+  assert.match(result.error.message, new RegExp(`WebSocket upgrade.*HTTP ${status}`));
+  assert.match(result.request_id, /^ws_/);
+  assert.equal(canceled, 1);
+  assert.equal(f.frames.length, 0);
+});
+
 for (const cache of ["warm", "off"]) for (const budgetMode of ["reserve", "soft"]) for (const budgets of [0, 1, 2, 4]) {
   test(`warm chained admission: cache ${cache}, ${budgetMode}, ${budgets} budget legs`, async t => {
     const f = await websocketFixture(t, { cache, budgets, budgetMode });
