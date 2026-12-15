@@ -285,6 +285,7 @@ test("OpenAI content-free SSE error objects get readable errors on delivery only
     const error = JSON.parse(frame.slice("event: error\ndata: ".length));
     assert.equal(error.request_id, "router-fixture");
     assert.equal(error.error.code, "upstream_error");
+    assert.match(error.error.message, /unreadable SSE event/i);
     assert.ok(error.error.message.trim());
     await observed.retired;
     assert.equal(inspected.join(""), wire);
@@ -312,6 +313,8 @@ test("OpenAI first empty SSE error reaches delivery repair while upstream stays 
     const error = JSON.parse(first.slice(first.indexOf("data: ") + 6));
     assert.equal(error.request_id, "router-fixture");
     assert.equal(error.error.code, "upstream_error");
+    assert.match(error.error.message, /unreadable SSE event/i);
+    assert.doesNotMatch(error.error.message, /stream ended/i);
     await reader.cancel();
     await observed.retired;
   }
@@ -326,6 +329,24 @@ test("OpenAI repairs each malformed SSE block independent of chunking", async ()
     assert.equal((wire.match(/"request_id":"router-fixture"/g) ?? []).length, 2);
     assert.match(wire, /\n\ndata: \{"type":"response.created"\}\n\nevent: error/);
     assert.doesNotMatch(wire, /not-json/);
+    await observed.retired;
+  }
+});
+
+test("OpenAI unreadable SSE errors retain known upstream status and code", async () => {
+  const prefix = 'data: {"type":"response.created"}\n\n';
+  for (const status of [429, 503]) for (const ending of ["", "\n\n"]) for (const nested of [false, true]) {
+    const code = status === 429 ? "insufficient_quota" : "overloaded";
+    const details = { message: "   ", code };
+    const frame = 'event: error\ndata: ' + JSON.stringify(nested ? { type: "response.failed", status, response: { error: details } } : { status, error: details }) + ending;
+    const observed = observeUsage(chunkedSse([prefix, frame]), new HttpOperation(), undefined, "openai.responses", undefined, undefined, undefined, "router-fixture");
+    const delivered = await observed.response.text();
+    const error = JSON.parse(delivered.slice(prefix.length + "event: error\ndata: ".length));
+    assert.equal(error.status, status);
+    assert.equal(error.error.code, code);
+    assert.equal(error.request_id, "router-fixture");
+    assert.match(error.error.message, /unreadable SSE event/i);
+    assert.doesNotMatch(error.error.message, /stream ended/i);
     await observed.retired;
   }
 });

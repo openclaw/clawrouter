@@ -64,7 +64,7 @@ export function observeUsage(response: Response, operation = new HttpOperation()
   let upstreamEof = false;
   const sse = !nativeChat && !bedrock && !compact && !images && !responses && eventStream ? createSseUsageInspector(revokeRejection, bodyInspection?.acceptJson, usageContext, checkpoints?.accept) : null;
   const reportStreamFailure = !!openAiRequestId && response.ok && eventStream && (responseFormat === "openai.responses" || responseFormat === "openai.chat_completions");
-  const frames = reportStreamFailure ? openAiFrameDelivery(() => openAiStreamError(openAiRequestId!)) : undefined;
+  const frames = reportStreamFailure ? openAiFrameDelivery(value => openAiFrameError(openAiRequestId!, value)) : undefined;
   let deliveredTerminal = false, deliveredCompletion = false;
   let inspect = !validated && !nativeChat && !bedrock && !compact && !images && !responses && !sse && responseFormat !== "minimax.h3_images" && json;
   const searchTariff = responseFormat === "perplexity.search" && tariff?.kind === "successful_request";
@@ -241,14 +241,21 @@ export function observeUsage(response: Response, operation = new HttpOperation()
   return { response: new Response(body, { status: response.status, statusText: response.statusText, headers }), result, retired };
 }
 
-function openAiStreamError(requestId: string, reason?: unknown): Uint8Array {
+function openAiStreamError(requestId: string, reason?: unknown, details?: NativeErrorDetails & { status: number }): Uint8Array {
   const timeout = reason instanceof InternalHttpAbort && reason.cause === "deadline";
-  const status = timeout ? 504 : 502;
-  const error = { type: "server_error", code: timeout ? "upstream_timeout" : "upstream_error", message: timeout ? "Upstream response timed out." : "Upstream stream ended before a readable terminal event." };
+  const status = details?.status ?? (timeout ? 504 : 502);
+  const error = { type: details?.type || (status === 429 ? "rate_limit_error" : "server_error"), code: details && usableUpstreamCode(details.code) ? details.code! : fallbackUpstreamCode(status),
+    message: details ? cleanUpstreamMessage(details.message) || "Upstream returned an unreadable SSE event." : timeout ? "Upstream response timed out." : "Upstream stream ended before a readable terminal event." };
   return new TextEncoder().encode(`event: error\ndata: ${JSON.stringify({ type: "error", status, request_id: requestId, code: error.code, message: error.message, error })}\n\n`);
 }
 
-function openAiFrameDelivery(replacement: () => Uint8Array) {
+function openAiFrameError(requestId: string, value?: Record<string, unknown>): Uint8Array {
+  const details = upstreamError(JSON.stringify(value ?? {})), candidate = value?.status ?? details.code;
+  const status = typeof candidate === "number" && Number.isInteger(candidate) && candidate >= 400 && candidate <= 599 ? candidate : 502;
+  return openAiStreamError(requestId, undefined, { ...details, status });
+}
+
+function openAiFrameDelivery(replacement: (value?: Record<string, unknown>) => Uint8Array) {
   const limit = 64 * 1024;
   let tail = new Uint8Array(0), size = 0, lineContent = false, skipLf = false, boundaryCr = false, forwarded = false;
   function terminalTail() {
@@ -256,7 +263,7 @@ function openAiFrameDelivery(replacement: () => Uint8Array) {
     const bytes = tail.subarray(0, size);
     const terminal = sseTerminal(bytes);
     if (!terminal) return;
-    if (terminal === "unreadable-error") return replacement();
+    if (terminal === "unreadable-error") return replacement(parseSseJsonObject(sseEventFields(bytes).dataLines.join("\n")));
     const suffix = bytes[size - 1] === 10 ? 1 : 2;
     const wire = new Uint8Array(size + suffix);
     wire.set(bytes); wire.fill(10, size);
@@ -335,7 +342,7 @@ function openAiFrameDelivery(replacement: () => Uint8Array) {
   } };
 }
 
-function replaceMalformedSseErrors(wire: Uint8Array, skipFirst: boolean, limit: number, terminal: { seen: boolean }, replacement: () => Uint8Array): Uint8Array[] | undefined {
+function replaceMalformedSseErrors(wire: Uint8Array, skipFirst: boolean, limit: number, terminal: { seen: boolean }, replacement: (value?: Record<string, unknown>) => Uint8Array): Uint8Array[] | undefined {
   let parts: Uint8Array[] | undefined, copied = 0;
   for (let start = 0; start < wire.length;) {
     const frame = sseEventBoundary(wire, start, wire.length);
@@ -345,7 +352,7 @@ function replaceMalformedSseErrors(wire: Uint8Array, skipFirst: boolean, limit: 
       const { eventType, dataLines } = sseEventFields(wire.subarray(start, frame.start));
       const data = dataLines.join("\n"), done = data.trim() === "[DONE]", value = parseSseJsonObject(data);
       if (isSseError(eventType, value) && (!value || !readableSseError(value)) || !!data.trim() && !done && !value) {
-        (parts ??= []).push(wire.subarray(copied, start), replacement());
+        (parts ??= []).push(wire.subarray(copied, start), replacement(value));
         copied = frame.end;
         terminal.seen = true;
       } else if (done || value && value.type !== "response.metadata") {
@@ -365,9 +372,7 @@ function isSseError(eventType: string, value?: Record<string, unknown>): boolean
 }
 
 function readableSseError(value: Record<string, unknown>): boolean {
-  const response = value.response && typeof value.response === "object" && !Array.isArray(value.response) ? value.response as Record<string, unknown> : undefined;
-  const error = value.error ?? response?.error ?? value;
-  const message = error && typeof error === "object" && !Array.isArray(error) ? (error as Record<string, unknown>).message : undefined;
+  const message = upstreamErrorObject(value).message;
   return typeof message === "string" && !!message.trim();
 }
 
@@ -602,13 +607,17 @@ function usableUpstreamCode(code: NativeErrorDetails["code"]): boolean {
   return typeof code === "string" ? !!code.trim() : typeof code === "number" && Number.isFinite(code);
 }
 
+function fallbackUpstreamCode(status: number): string {
+  return status === 429 ? "rate_limit_exceeded" : status === 504 ? "upstream_timeout" : "upstream_error";
+}
+
 function mappedUpstreamError(response: Response, upstream: NativeErrorDetails, status: number, native?: NativeErrorContext, openAi = false, nativeBody?: { error: Record<string, unknown> }): Response {
   const headers = new Headers(response.headers);
   headers.delete("content-length");
   headers.delete("content-encoding");
   headers.set("content-type", "application/json; charset=utf-8");
   const message = openAi ? cleanUpstreamMessage(upstream.message) || (status === 429 ? "Upstream rate limit exceeded. Wait before trying again; follow Retry-After when provided." : `Upstream request failed (HTTP ${status}).`) : upstream.message ?? (response.ok ? "upstream request failed" : response.statusText || "upstream request failed");
-  if (openAi && !usableUpstreamCode(upstream.code)) upstream.code = status === 429 ? "rate_limit_exceeded" : status === 504 ? "upstream_timeout" : "upstream_error";
+  if (openAi && !usableUpstreamCode(upstream.code)) upstream.code = fallbackUpstreamCode(status);
   const body = nativeBody ? { ...nativeBody, error: { ...nativeBody.error, code: upstream.code } } : native ? nativeErrorEnvelope(native, status, {
     ...upstream, message, requestId: upstream.requestId === undefined ? headers.get("request-id") ?? native.requestId : upstream.requestId,
   }) : { error: { message, type: upstream.type ?? "upstream_error", code: upstream.code ?? status } };
@@ -627,6 +636,12 @@ function nativeJsonError(body: string, native: NativeErrorContext): boolean {
   } catch { return false; }
 }
 
+function upstreamErrorObject(value: Record<string, unknown>): Record<string, unknown> {
+  const response = value.response && typeof value.response === "object" && !Array.isArray(value.response) ? value.response as Record<string, unknown> : undefined;
+  const error = value.error ?? response?.error;
+  return error && typeof error === "object" && !Array.isArray(error) ? error as Record<string, unknown> : value;
+}
+
 function upstreamError(body: string): NativeErrorDetails {
   let value: unknown;
   try {
@@ -634,7 +649,7 @@ function upstreamError(body: string): NativeErrorDetails {
     value = JSON.parse(eventData || body);
   } catch { return {}; }
   if (!value || typeof value !== "object" || Array.isArray(value)) return {};
-  const error = "error" in value && value.error && typeof value.error === "object" && !Array.isArray(value.error) ? value.error as Record<string, unknown> : value as Record<string, unknown>;
+  const error = upstreamErrorObject(value as Record<string, unknown>);
   return {
     message: typeof error.message === "string" ? error.message : undefined,
     type: typeof error.type === "string" ? error.type : undefined,
