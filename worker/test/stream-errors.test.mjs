@@ -257,6 +257,22 @@ test("OpenAI oversized HTTP errors preserve nested and duplicate-field JSON sema
   }
 });
 
+test("OpenAI oversized rejection details stop at a complete JSON body without another read", async () => {
+  const message = "Context length exceeded: " + "x".repeat(70 * 1024);
+  let reads = 0, canceled = 0;
+  const source = new Response(new ReadableStream({ pull(controller) {
+    if (reads++ === 0) controller.enqueue(encoder.encode(JSON.stringify({ error: { message, code: "context_length_exceeded" } })));
+    else throw new Error("independent trailing read must not be consumed");
+  }, cancel() { canceled++; } }, { highWaterMark: 0 }), { status: 400 });
+  const response = await normalizePreStreamError(source, false, new HttpOperation(), { format: "openai", requestId: "router-fixture" }, true);
+  assert.equal(response.status, 400);
+  const error = (await response.json()).error;
+  assert.equal(error.message, message.slice(0, 1024));
+  assert.equal(error.code, "context_length_exceeded");
+  assert.equal(reads, 1);
+  assert.equal(canceled, 1);
+});
+
 test("OpenAI known rejections keep status and headers if error details stall", async t => {
   t.mock.timers.enable({ apis: ["setTimeout"] });
   for (const contentType of ["application/json", "text/event-stream"]) {

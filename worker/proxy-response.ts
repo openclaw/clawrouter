@@ -702,7 +702,7 @@ function firstSseData(body: string): string | null {
 
 function errorBodyProjection() {
   const root: Record<string, unknown> = {}, frames: { value?: Record<string, unknown>; key?: string }[] = [];
-  let scalar = "", capture: "key" | "string" | "number" | undefined;
+  let scalar = "", capture: "key" | "string" | "number" | undefined, complete = false;
   const current = () => frames[frames.length - 1];
   const selected = () => current()?.value && (["message", "type", "code", "param", "request_id", "status", "error"].includes(current().key ?? "") || current().value === root && current().key === "response");
   const assign = (value: unknown) => { if (selected()) current().value![current().key!] = value; };
@@ -717,7 +717,7 @@ function errorBodyProjection() {
         frames.push({ value }); break;
       }
       case "endObject":
-      case "endArray": frames.pop(); break;
+      case "endArray": frames.pop(); complete = frames.length === 0; break;
       case "startKey": scalar = ""; capture = current()?.value ? "key" : undefined; break;
       case "endKey": if (capture === "key") current().key = scalar; capture = undefined; break;
       case "startString": scalar = ""; capture = selected() ? "string" : undefined; break;
@@ -731,7 +731,7 @@ function errorBodyProjection() {
       case "falseValue": assign(token.value); break;
     }
   });
-  return { push: parser.push, end() { parser.end(); return JSON.stringify(root); } };
+  return { push: parser.push, complete: () => complete, end() { parser.end(); return JSON.stringify(root); } };
 }
 
 async function readLimited(response: Response, limit: number, operation: HttpOperation, openAi = false): Promise<string> {
@@ -755,6 +755,7 @@ async function readLimited(response: Response, limit: number, operation: HttpOpe
         projection?.push(part);
         if (size <= limit) text += part;
       }
+      if (projection?.complete()) return projection.end();
     }
     const final = decoder.decode();
     projection?.push(final);
