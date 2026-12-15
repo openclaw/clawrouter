@@ -48,9 +48,12 @@ models:
         version: clawrouter.native-capabilities.v1
         endpoints:
           chat_completions:
-            sources: [https://github.com/openclaw/openclaw/blob/31ad71a8addc1d42fbc5478f7e114860f5cbf6c7/extensions/zai/openclaw.plugin.json]
-            checkedAt: "2026-11-04"
+            sources: [https://docs.z.ai/guides/llm/glm-5.3, https://github.com/openclaw/openclaw/blob/31ad71a8addc1d42fbc5478f7e114860f5cbf6c7/extensions/zai/openclaw.plugin.json]
+            checkedAt: "2026-12-14"
             input: [text]
+            contextWindow: 1048576
+            contextTokens: 917504
+            maxOutputTokens: 131072
     - id: zai/glm-5.3-flash
       displayName: "GLM-5.3 Flash"
       upstream: glm-5.3-flash
@@ -59,9 +62,12 @@ models:
         version: clawrouter.native-capabilities.v1
         endpoints:
           chat_completions:
-            sources: [https://github.com/openclaw/openclaw/blob/31ad71a8addc1d42fbc5478f7e114860f5cbf6c7/extensions/zai/openclaw.plugin.json]
-            checkedAt: "2026-11-04"
+            sources: [https://docs.z.ai/guides/llm/glm-5.3-flash, https://github.com/openclaw/openclaw/blob/31ad71a8addc1d42fbc5478f7e114860f5cbf6c7/extensions/zai/openclaw.plugin.json]
+            checkedAt: "2026-12-14"
             input: [text, image]
+            contextWindow: 1048576
+            contextTokens: 917504
+            maxOutputTokens: 131072
     - id: zai/glm-5.2
       displayName: "GLM-5.2"
       upstream: glm-5.2
@@ -70,9 +76,12 @@ models:
         version: clawrouter.native-capabilities.v1
         endpoints:
           chat_completions:
-            sources: [https://github.com/openclaw/openclaw/blob/31ad71a8addc1d42fbc5478f7e114860f5cbf6c7/extensions/zai/openclaw.plugin.json]
-            checkedAt: "2026-11-04"
+            sources: [https://docs.z.ai/guides/llm/glm-5.2, https://github.com/openclaw/openclaw/blob/31ad71a8addc1d42fbc5478f7e114860f5cbf6c7/extensions/zai/openclaw.plugin.json]
+            checkedAt: "2026-12-14"
             input: [text]
+            contextWindow: 1048576
+            contextTokens: 917504
+            maxOutputTokens: 131072
     - id: zai/glm-5-turbo
       displayName: "GLM-5 Turbo"
       upstream: glm-5-turbo

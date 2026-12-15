@@ -192,10 +192,11 @@ models:
               - https://platform.minimax.io/docs/api-reference/text-chat-openai.md
               - https://platform.minimax.io/docs/api-reference/text-openai-api
               - https://platform.minimax.io/docs/faq/models
-            checkedAt: "2026-12-04"
+            checkedAt: "2026-12-14"
             # Published M4 context window; the page states it covers total
             # input and output tokens.
             contextWindow: 1000000
+            contextTokens: 737856
             # Published M4 max_completion_tokens maximum (recommended 131072).
             maxOutputTokens: 262144
             input: [text, image, video]

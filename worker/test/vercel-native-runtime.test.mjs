@@ -62,7 +62,7 @@ async function fixture(t, models = null) {
 test("Vercel gateway does not substitute native lab keys, OIDC or invented model prices", () => {
   assert.throws(() => configuredUpstream(provider, null, { ANTHROPIC_API_KEY: "synthetic-lab", VERCEL_OIDC_TOKEN: "synthetic-oidc" }), e => e.code === "provider_not_configured");
   assert.equal(provider.models.length, 1); assert.equal(provider.models[0].pricing, null);
-  assert.equal(provider.models[0].nativeCapabilities, undefined);
+  assert.equal(provider.models[0].pricing_ref, null);
 });
 
 for (const manifest of [false, true]) for (const stream of [false, true]) test(`Vercel ${manifest ? "manifest" : "native"} Messages ${stream ? "SSE" : "JSON"} preserves replay and settles one fixed charge`, async t => {

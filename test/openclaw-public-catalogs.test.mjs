@@ -32,7 +32,8 @@ const cases = Object.entries(contracts).flatMap(([provider, contract]) => {
   const model = compiled.models[0];
   return scenarios.map(scenario => ({ id: `${provider}_${scenario}`, provider, scenario, ...contract,
     route: contract.native ? `/v1/native/${provider}/models` : `/v1/proxy/${provider}/${contract.endpoint}`,
-    endpointPath: endpoint.path, model: model.id, upstream: model.upstream }));
+    endpointPath: endpoint.path, model: model.id, upstream: model.upstream,
+    maxOutputTokens: model.nativeCapabilities?.endpoints.chat_completions?.maxOutputTokens }));
 });
 const deferred = () => { let resolve; const promise = new Promise(done => { resolve = done; }); return { promise, resolve }; };
 
