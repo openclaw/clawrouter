@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createRequire } from "node:module";
@@ -6,7 +7,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 const require = createRequire(import.meta.resolve("wrangler/package.json"));
 const { build } = require("esbuild");
 // Render the actual component with React; bundle only to load its TSX in Node.
-const result = await build({ entryPoints: [new URL("../src/grant-health.tsx", import.meta.url).pathname], bundle: true, write: false,
+const result = await build({ entryPoints: [fileURLToPath(new URL("../src/grant-health.tsx", import.meta.url))], bundle: true, write: false,
   format: "esm", platform: "node", jsx: "automatic", external: ["react", "react/jsx-runtime"], logLevel: "silent" });
 const js = result.outputFiles[0].text.replace(/from "(react(?:\/jsx-runtime)?)"/g, (_, name) => "from " + JSON.stringify(import.meta.resolve(name)));
 const { GrantRefreshHealth, GrantPoolIncidents, degradedPools } = await import("data:text/javascript;base64," + Buffer.from(js).toString("base64"));

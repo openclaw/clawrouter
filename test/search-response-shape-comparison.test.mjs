@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { mkdtemp, readFile, writeFile, rm, stat, open } from "node:fs/promises";
@@ -21,7 +22,7 @@ test("plan is fixed, defensive and requires no key, network or receipt", async (
   const plan = responseShapePlan();
   plan.targets[0].url = "https://unapproved.invalid/";
   assert.equal(responseShapePlan().targets[0].url, "https://www.iana.org/help/example-domains");
-  const script = new URL("../scripts/search-response-shape-comparison.mjs", import.meta.url).pathname;
+  const script = fileURLToPath(new URL("../scripts/search-response-shape-comparison.mjs", import.meta.url));
   const childEnv = { ...process.env, NO_COLOR: "1" }; delete childEnv.FORCE_COLOR;
   for (const args of [[], ["--plan"], ["--help"]]) {
     const { stdout, stderr } = await execute(process.execPath, [script, ...args], { env: childEnv });
