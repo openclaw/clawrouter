@@ -1,0 +1,69 @@
+# Gateway Chat contract: docs/trustedrouter-gateway.md.
+# Endpoint/model source checked 2026-11-30: https://api.trustedrouter.com/v1/models
+schema: clawrouter.service-provider.v1
+id: trustedrouter
+displayName: TrustedRouter
+status: experimental
+class: openai_compatible
+service:
+  platform: trustedrouter
+  kind: gateway_platform
+  upstreamService: trustedrouter
+  configKeys: [TRUSTEDROUTER_API_KEY]
+auth:
+  schemes:
+    - type: bearer
+      header: Authorization
+      format: "Bearer ${secret}"
+      secretKind: api_key
+baseUrls:
+  default: https://api.trustedrouter.com/v1
+routing:
+  nativePrefixes: [clawrouter-trustedrouter, trustedrouter]
+  modelPrefixes: [trustedrouter/]
+adapter:
+  request: openai
+  response: openai
+  stream: openai_sse
+  error: openai_error
+capabilities:
+  - id: llm.chat
+    endpoint: chat_completions
+    methods: [POST]
+endpoints:
+  chat_completions:
+    modelPassthrough: {}
+    path: /chat/completions
+    requestFormat: openai.chat_completions
+    responseFormat: openai.chat_completions
+    streaming: sse
+    timeoutMs: 600000
+models:
+  entries:
+    - id: trustedrouter/auto
+      displayName: "TrustedRouter Auto"
+      upstream: trustedrouter/auto
+      capabilities: [llm.chat]
+    - id: trustedrouter/zdr
+      displayName: "TrustedRouter ZDR"
+      upstream: trustedrouter/zdr
+      capabilities: [llm.chat]
+    - id: trustedrouter/e2e
+      displayName: "TrustedRouter E2E"
+      upstream: trustedrouter/e2e
+      capabilities: [llm.chat]
+    - id: trustedrouter/fast
+      displayName: "TrustedRouter Fast"
+      upstream: trustedrouter/fast
+      capabilities: [llm.chat]
+    - id: trustedrouter/cheap
+      displayName: "TrustedRouter Cheap"
+      upstream: trustedrouter/cheap
+      capabilities: [llm.chat]
+    - id: trustedrouter/free
+      displayName: "TrustedRouter Free"
+      upstream: trustedrouter/free
+      capabilities: [llm.chat]
+billing:
+  meter: clawrouter.tokens
+  dimensions: [provider, model, key, service, subject]

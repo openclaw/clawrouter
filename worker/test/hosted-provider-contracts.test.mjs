@@ -37,6 +37,7 @@ const contracts = [
   ["vercel-ai-gateway", "AI_GATEWAY_API_KEY", "https://ai-gateway.vercel.sh/v1/chat/completions", "anthropic/claude-sonnet-4.6"],
   ["opencode", "OPENCODE_API_KEY", "https://opencode.ai/inference/openai/v1/chat/completions", "glm-5.3"],
   ["opencode-go", "OPENCODE_GO_API_KEY", "https://opencode.ai/inference/go/openai/v1/chat/completions", "glm-5.3"],
+  ["trustedrouter", "TRUSTEDROUTER_API_KEY", "https://api.trustedrouter.com/v1/chat/completions", "trustedrouter/auto", "auto"],
 ];
 const aliases = { gmi: ["gmi-cloud", "gmicloud"], novita: ["novita-ai", "novitaai"], longcat: ["meituan-longcat"], stepfun: ["stepfun-ai"] };
 const { providers } = compileProviderSnapshot(contracts.map(([id]) =>
