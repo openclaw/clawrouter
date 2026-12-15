@@ -351,6 +351,26 @@ test("OpenAI unreadable SSE errors retain known upstream status and code", async
   }
 });
 
+test("OpenAI native Responses failures repair missing messages only on the client wire", async () => {
+  const prefix = 'data: {"type":"response.created"}\n\n';
+  for (const event of ["event: response.failed\n", ""]) for (const ending of ["", "\n\n"]) for (const details of [{ code: "server_error", message: "   " }, { code: "server_error" }, {}]) {
+    const value = { type: "response.failed", response: { status: "failed", error: details } };
+    const wire = prefix + event + "data: " + JSON.stringify(value) + ending;
+    const operation = new HttpOperation(), inspected = [];
+    const source = await normalizePreStreamError(chunkedSse([wire]), true, operation, { format: "openai", requestId: "router-fixture" }, true);
+    const inspection = { async push(bytes) { inspected.push(new TextDecoder().decode(bytes)); }, async end() {} };
+    const observed = observeUsage(source, operation, inspection, "openai.responses", undefined, undefined, undefined, "router-fixture");
+    const delivered = await observed.response.text();
+    assert.ok(delivered.startsWith(prefix + "event: error\ndata: "));
+    const error = JSON.parse(delivered.slice(prefix.length + "event: error\ndata: ".length));
+    assert.equal(error.request_id, "router-fixture");
+    assert.equal(error.error.code, details.code ?? "upstream_error");
+    assert.match(error.error.message, /unreadable SSE event/i);
+    await observed.retired;
+    assert.equal(inspected.join(""), wire);
+  }
+});
+
 test("OpenAI repairs malformed frames after a native error and resumed work", async () => {
   const first = 'event: error\ndata: {"error":{"message":"initial rejection","code":"upstream_error"}}\n\n';
   const created = 'data: {"type":"response.created"}\n\n';

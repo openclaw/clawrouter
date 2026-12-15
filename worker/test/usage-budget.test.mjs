@@ -267,6 +267,14 @@ test("live HTTP and native streams keep both reservations past 15 minutes until 
   }
 });
 
+function assertUnreadableSseFailure(wire, requestId) {
+  assert.ok(wire.startsWith("event: error\ndata: "));
+  assert.ok(wire.endsWith("\n\n"));
+  const notice = JSON.parse(wire.slice("event: error\ndata: ".length));
+  assert.deepEqual([notice.type, notice.status, notice.request_id, notice.error.type, notice.error.code], ["error", 502, requestId, "server_error", "upstream_error"]);
+  assert.match(notice.error.message, /unreadable SSE event/i);
+}
+
 for (const [name, route, requestedTier, payload, contentType, expected, servedTier, outcome = "success", fixedCost = null] of [
   ["JSON priority", "/v1/responses", "priority", { service_tier: "priority", usage: astraUsage }, "application/json", 1_080, "priority"],
   ["large JSON late usage", "/v1/responses", "priority", { output: largeResponsesOutput, object: "response", status: "completed", service_tier: "priority", usage: astraUsage }, "application/json", 1_080, "priority"],
@@ -310,6 +318,8 @@ for (const [name, route, requestedTier, payload, contentType, expected, servedTi
     if (name === "incomplete Responses stream") {
       assert.ok(output.startsWith(upstreamBody));
       assert.match(output, /event: error/);
+    } else if (name === "Responses SSE failed with usage") {
+      assertUnreadableSseFailure(output, response.headers.get("x-clawrouter-request-id"));
     } else assert.equal(output, upstreamBody);
     await Promise.all(pending);
     assert.equal(events.length, 1);
@@ -355,7 +365,17 @@ test("HTTP and native streaming outcomes settle each ledger once with a visible 
     }), env, { waitUntil: promise => pending.push(promise) });
     assert.equal(response.status, 200);
     const reader = response.body.getReader();
-    assert.equal(new TextDecoder().decode((await reader.read()).value), body);
+    let delivered = new TextDecoder().decode((await reader.read()).value);
+    if (scenario.startsWith("failed")) {
+      while (!delivered.includes("event: error\ndata: ") || !delivered.endsWith("\n\n")) {
+        const next = await reader.read();
+        assert.equal(next.done, false);
+        delivered += new TextDecoder().decode(next.value);
+      }
+      const prefix = sse({ type: "response.created" });
+      assert.ok(delivered.startsWith(prefix));
+      assertUnreadableSseFailure(delivered.slice(prefix.length), response.headers.get("x-clawrouter-request-id"));
+    } else assert.equal(delivered, body);
     if (scenario.startsWith("abort")) {
       const read = reader.read(), rejected = assert.rejects(read, /fixture caller abort/);
       abort.abort(new Error("fixture caller abort"));

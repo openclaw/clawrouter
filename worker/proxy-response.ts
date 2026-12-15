@@ -252,6 +252,7 @@ function openAiStreamError(requestId: string, reason?: unknown, details?: Native
 function openAiFrameError(requestId: string, value?: Record<string, unknown>): Uint8Array {
   const details = upstreamError(JSON.stringify(value ?? {})), candidate = value?.status ?? details.code;
   const status = typeof candidate === "number" && Number.isInteger(candidate) && candidate >= 400 && candidate <= 599 ? candidate : 502;
+  if (details.type === "error" || details.type === "response.failed") details.type = undefined;
   return openAiStreamError(requestId, undefined, { ...details, status });
 }
 
@@ -368,7 +369,7 @@ function replaceMalformedSseErrors(wire: Uint8Array, skipFirst: boolean, limit: 
 }
 
 function isSseError(eventType: string, value?: Record<string, unknown>): boolean {
-  return eventType === "error" || !!value && (value.error != null || value.type === "error");
+  return eventType === "error" || eventType === "response.failed" || !!value && (value.error != null || value.type === "error" || value.type === "response.failed");
 }
 
 function readableSseError(value: Record<string, unknown>): boolean {
