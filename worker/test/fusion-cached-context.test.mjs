@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { buildAggregatorBody, buildFusionReservationProposals, normalizeFusionConfig, prepareFusionAccounting } from "../fusion.ts";
 import { admitAccountingJson } from "../json-body.ts";
+import { perRequestAuthority } from "./typescript-setup.mjs";
+import { fixture } from "./http-continuation-fixture.mjs";
 
 const original = () => ({
   model: "clawrouter/fusion", stream: true, max_tokens: 123,
@@ -81,4 +83,30 @@ test("the immutable accounting route controls placement and retains every prospe
     assert.doesNotThrow(() => certificate.assertRoute(assembled, actual, "openai", "chat_completions", "final"));
     assert.ok(admitAccountingJson(actual, "archive").bytes <= Math.max(...admitted));
   }
+});
+
+for (const enabled of [false, true]) test(`live Fusion dispatch ${enabled ? "appends" : "prepends"} the instruction and settles both calls`, async t => {
+  perRequestAuthority();
+  const f = await fixture(t, false, { limit: 1_000_000, fixedCost: 7 });
+  f.values.set("config/fusion", {
+    enabled: true, adviserModels: ["openai/gpt-4.1-mini"], aggregatorModel: "openai/gpt-4.1-mini",
+    cachedContextProviders: enabled ? ["openai"] : [],
+  });
+  f.response = (_request, index) => Response.json({
+    choices: [{ finish_reason: "stop", message: { content: index === 1 ? "fixture adviser draft" : '{"answer":"fixture final"}' } }],
+    usage: { prompt_tokens: 1, completion_tokens: 1 },
+  });
+  const messages = [{ role: "system", content: "original system" }, { role: "user", content: "original question" }];
+  const response = await f.request({ model: "clawrouter/fusion", input: undefined, messages,
+    response_format: { type: "json_object" }, max_tokens: 32 }, {}, "/v1/chat/completions");
+  assert.equal(response.status, 200);
+  await f.consume(response);
+  assert.equal(f.sent.length, 2);
+  const final = f.sent[1].body, position = enabled ? final.messages.length - 1 : 1;
+  assert.match(final.messages[position].content, /fixture adviser draft/);
+  assert.deepEqual(final.messages.filter((_message, index) => index !== position), messages);
+  assert.deepEqual(final.response_format, { type: "json_object" });
+  assert.equal(f.events.length, 2);
+  assert.ok(f.events.every(event => event.status === "success" && event.actual_cost_micros === 7));
+  assert.deepEqual(new Set(f.events.map(event => event.compound_request_stage)), new Set(["fusion_adviser", "fusion_synthesizer"]));
 });
