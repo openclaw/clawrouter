@@ -140,7 +140,7 @@ export function observeUsage(response: Response, operation = new HttpOperation()
     downstream.enqueue(openAiStreamError(openAiRequestId!, reason));
     downstream.close();
   }
-  function hasDeliveredTerminal() { return deliveredCompletion || deliveredTerminal && !frames?.hasPendingWork() && !frames?.hasForwardedTail(); }
+  function hasDeliveredTerminal() { return !frames?.hasForwardedTail() && (deliveredCompletion || deliveredTerminal && !frames?.hasPendingWork()); }
   function aborted() {
     if (finished) return;
     const report = reportStreamFailure && signal.reason instanceof InternalHttpAbort && signal.reason.cause === "deadline";

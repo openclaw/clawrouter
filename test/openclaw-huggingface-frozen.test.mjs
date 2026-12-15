@@ -132,7 +132,7 @@ const fixtureText = readFileSync(new URL("./fixtures/openclaw-huggingface-frozen
 const lifetimeFixture = ownedLifetime(fixtureText, "huggingface_cancel");
 const { observerSource, observerCode, marker, assembledFixture, preserveFailures, retire } = lifetimeFixture;
 
-const workerOutcomePins = {"proxy.ts": "9a46a3650ff2b42c9e262edba1d2d87ebab62cb93331bca19ced62cc2b478b38", "proxy-response.ts": "8e5f54d7bd5dd2001313da22d421090ba4b820c79123095bcfaa0121c9b4d261", "http-operation.ts": "b530ed9b485191e2752d91a6f6384456f1ab551c97fef08d44919f507b221683"};
+const workerOutcomePins = {"proxy.ts": "108c9194cfc0198b49202e434e59226ca8ee725d7fe42cc95dab7187a13cfa4b", "proxy-response.ts": "fad6fbec2110d8a50a0b89196991af2f8c3edd37c379c5eb7571d83a5935c3fb", "http-operation.ts": "b530ed9b485191e2752d91a6f6384456f1ab551c97fef08d44919f507b221683"};
 const { bundleWorkerOutcome: bundleHuggingFaceOutcome } = createWorkerOutcomeFixture(workerOutcomePins);
 
 function routerFixture() {

@@ -1177,6 +1177,7 @@ async function proxySelectedOwned(request: Request, env: Env, context: Execution
   const discardNative = (value: { response: Response }) => discard(value.response);
   const openAiInference = selection.provider.id === "openai" && ["openai.responses", "openai.chat_completions", "openai.responses_compact"].includes(selection.endpoint.response_format);
   let response: Response | undefined;
+  let sniffingOpenAiStream = false;
   let priceGuard: AnthropicPriceGuard | undefined;
   let nativeLease: BodyLease | undefined;
   let nativeUsage: import("./native-response.ts").ValidatedNativeUsage | undefined;
@@ -1328,7 +1329,9 @@ async function proxySelectedOwned(request: Request, env: Env, context: Execution
       ? selection.body.some(({ query }) => !!query && typeof query === "object" && "stream" in query && query.stream === true)
       : selection.body.stream === true;
     const errorFormat = selection.endpoint.request_format.startsWith("anthropic.") ? "anthropic" : selection.endpoint.request_format.startsWith("openai.") ? "openai" : undefined;
+    sniffingOpenAiStream = openAiInference && streaming && response.ok && response.headers.get("content-type")?.toLowerCase().includes("text/event-stream") === true;
     response = await normalizePreStreamError(response, !cost.requestTariff && streaming && !["audio.binary", "ollama.chat", "radius.messages"].includes(selection.endpoint.response_format), operation, errorFormat ? { format: errorFormat, requestId } : undefined, openAiInference);
+    sniffingOpenAiStream = false;
     // Price inspection reads delivery bytes, not initial-response headers.
     // Search and image edits retain their deadline through delivery; other paths
     // retire only the timer and keep caller cancellation connected through EOF.
@@ -1419,7 +1422,9 @@ async function proxySelectedOwned(request: Request, env: Env, context: Execution
         const value = response?.headers.get(name);
         if (value) headers[name] = value;
       }
-      const diagnosis = error instanceof HttpError && error.code === "upstream_error" ? error.message : "Upstream request failed before a response was available.";
+      const diagnosis = error instanceof HttpError && error.code === "upstream_error" ? error.message : sniffingOpenAiStream
+        ? "Upstream stream ended before its first event."
+        : "Upstream request failed before a response was available.";
       return errorResponse(timeout ? "upstream_timeout" : "upstream_error", timeout ? "Upstream response timed out." : diagnosis, transportStatus, undefined, headers);
     }
     return errorResponse("provider_unavailable", `upstream request to provider ${selection.provider.id} failed`, 502, undefined);

@@ -31,6 +31,25 @@ for (const alternate of [false, true]) test(
   },
 );
 
+test("OpenAI first-event resets explain the received stream and preserve upstream correlation", async t => {
+  const f = await fixture(t);
+  for (const prefix of ["", 'data: {"type":"response.created"']) {
+    let first = true;
+    f.response = () => new Response(new ReadableStream({ pull(controller) {
+      if (first && prefix) { first = false; controller.enqueue(new TextEncoder().encode(prefix)); }
+      else controller.error(new Error("private first-event reset detail"));
+    } }, { highWaterMark: 0 }), { headers: { "content-type": "text/event-stream", "x-request-id": "upstream-fixture" } });
+    const response = await f.request({ stream: true });
+    assert.equal(response.status, 502);
+    assert.equal(response.headers.get("x-request-id"), "upstream-fixture");
+    const body = JSON.parse(await f.consume(response));
+    assert.equal(body.error.code, "upstream_error");
+    assert.match(body.error.message, /stream.*before.*first event/i);
+    assert.doesNotMatch(body.error.message, /private first-event reset detail|before a response was available/);
+  }
+  assert.equal(f.sent.length, 2);
+});
+
 for (const status of [401, 403, 429]) for (const cause of ["caller", "deadline"]) for (const late of ["resolve", "reject"]) test(
   `alternate ${status} preparation joins its held ${late} after ${cause} cancellation`,
   { timeout: 10_000 }, async t => {

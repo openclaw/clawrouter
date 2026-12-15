@@ -448,6 +448,28 @@ test("OpenAI SSE terminals survive a bad tail in the same or a later chunk", asy
   }
 });
 
+test("OpenAI successful terminals cannot hide failure inside a forwarded late frame", async () => {
+  const completed = 'data: {"type":"response.completed"}\n\n';
+  const partial = 'data: {"type":"response.output_text.delta","delta":"' + "x".repeat(96 * 1024);
+  for (const ending of ["eof", "reset", "deadline"]) {
+    const operation = new HttpOperation();
+    const chunks = [completed, partial];
+    const source = new Response(new ReadableStream({ pull(controller) {
+      if (chunks.length) controller.enqueue(encoder.encode(chunks.shift()));
+      else if (ending === "reset") controller.error(new Error("private reset detail"));
+      else if (ending === "deadline") operation.stop("deadline", new InternalHttpAbort("deadline", "fixture deadline"));
+      else controller.close();
+    } }, { highWaterMark: 0 }), { headers: { "content-type": "text/event-stream" } });
+    const observed = observeUsage(source, operation, undefined, "openai.responses", undefined, undefined, undefined, "router-fixture");
+    const reader = observed.response.body.getReader(), decoder = new TextDecoder();
+    assert.equal(decoder.decode((await reader.read()).value), completed);
+    assert.equal(decoder.decode((await reader.read()).value), partial);
+    await assert.rejects(reader.read(), /oversized frame/);
+    assert.equal((await observed.result).delivery, "failed");
+    await observed.retired;
+  }
+});
+
 // BEGIN inert replay owner tests.
 function inertReplayFunctions() {
   const source = readFileSync(new URL("../proxy-response.ts", import.meta.url), "utf8");
