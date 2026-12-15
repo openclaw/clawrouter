@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Record cheap-worker reasoning and Goldmark cascade development evidence, with original-test qualification and explicit limits on cost and correctness claims.
+
 - Allow Fusion benchmark source context to use explicit line windows while preserving absolute edit anchors and complete-source hashes.
 
 - Identify the exact model availability source when a provider manifest contains a malformed URL. Refresh React development tooling and drop the unused icon package.
