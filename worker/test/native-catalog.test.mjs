@@ -177,8 +177,13 @@ test("public same-key HTTP catalog carries the full input budget on both OpenAI 
     assert.equal(facts.inference.decision, undefined);
   }
   assert.deepEqual(provider.models.find(model => model.id === "openai/tts-1").nativeCapabilities.endpoints.speech.input, ["text"]);
-  const mini = provider.models.find(model => model.id === "openai/gpt-4.1-mini");
-  assert.equal(mini.nativeCapabilities.endpoints.responses.input, undefined, "context alone does not imply modalities");
+  for (const declared of snapshot.providers.find(row => row.id === "openai").models) {
+    if (!declared.capabilities.includes("llm.responses")) continue;
+    const served = provider.models.find(row => row.id === declared.id);
+    for (const endpoint of ["responses", "chat_completions"]) {
+      assert.deepEqual(served.nativeCapabilities?.endpoints[endpoint]?.input, declared.nativeCapabilities?.endpoints[endpoint]?.input, `${declared.id} ${endpoint}`);
+    }
+  }
   assert.equal(model.requestParameters.responses.toolCalling, "supported");
   assert.equal(model.requestParameters.chat_completions.toolCalling, "unsupported");
   assert.equal(model.pricing.maxInputTokens, 922000, "native context must not rewrite the budget envelope");
