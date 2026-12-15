@@ -4,10 +4,35 @@ import { hash, validateEdits } from './fusion-workloads.mjs';
 
 const linesOf = text => text.match(/[^\n]*\n|[^\n]+$/g) ?? [];
 
-export function anchoredSources(task, files) {
+export function anchoredSources(task, files, { windows } = {}) {
   validateEdits(task, files);
-  return files.map(({ path, content }) => ({ path, sha256: hash(content),
-    content: linesOf(content).map((line, index) => `${index + 1}|${line}`).join('') }));
+  if (windows !== undefined) {
+    assert.ok(windows && typeof windows === 'object' && !Array.isArray(windows), 'invalid_source_windows');
+    assert.ok(Object.getPrototypeOf(windows) === Object.prototype || Object.getPrototypeOf(windows) === null,
+      'invalid_source_windows');
+    assert.ok(Object.keys(windows).every(path => files.some(file => file.path === path)), 'unknown_source_window_path');
+  }
+  return files.map(({ path, content }) => {
+    const lines = linesOf(content);
+    const original = { path, sha256: hash(content) };
+    if (windows === undefined || !Object.hasOwn(windows, path)) {
+      return { ...original, content: lines.map((line, index) => `${index + 1}|${line}`).join('') };
+    }
+    const selected = windows[path];
+    assert.ok(Array.isArray(selected) && selected.length > 0 && selected.length <= lines.length, 'invalid_source_windows');
+    let previousEnd = 0;
+    for (const range of selected) {
+      assert.ok(range && typeof range === 'object' && !Array.isArray(range), 'invalid_source_window');
+      assert.deepEqual(Object.keys(range).sort(), ['endLine', 'startLine'], 'invalid_source_window');
+      assert.ok(Number.isSafeInteger(range.startLine) && Number.isSafeInteger(range.endLine)
+        && range.startLine > previousEnd && range.endLine >= range.startLine && range.endLine <= lines.length,
+      'invalid_source_window');
+      previousEnd = range.endLine;
+    }
+    return { ...original, lineCount: lines.length, windows: selected.map(range => ({ ...range })),
+      content: selected.map(range => lines.slice(range.startLine - 1, range.endLine)
+        .map((line, index) => `${range.startLine + index}|${line}`).join('')).join('') };
+  });
 }
 
 export function createAnchoredEditSchema(task) {

@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Allow Fusion benchmark source context to use explicit line windows while preserving absolute edit anchors and complete-source hashes.
+
 - Identify the exact model availability source when a provider manifest contains a malformed URL. Refresh React development tooling and drop the unused icon package.
 
 - Reduce repeated ledger scans for usage snapshots, session reports, and maintenance alarms on busy shards.
