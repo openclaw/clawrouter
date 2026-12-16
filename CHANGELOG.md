@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Let Fusion callers select each worker's read-only file context while preserving complete fallback context.
+
 - Add opt-in line-range Fusion edits derived from pinned source, avoiding copied-search text in worker responses.
 
 - Allow verified compiler rejections to trigger the existing Fusion fallback without claiming that tests executed.
