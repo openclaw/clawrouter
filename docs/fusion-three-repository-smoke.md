@@ -136,6 +136,28 @@ The trial reconciled 19 model calls and 66 native executions to $0.165678 of new
 
 Fresh generations differ between studies; each study's paired control is the relevant comparison. These exposed development tasks do not establish unseen-task reliability, a deployed gateway result, or total infrastructure economics.
 
+## More reasoning for the small workers
+
+A prospective two-pair screening run returns to the original same-worker repair policy and changes only the two Luna workers from low to medium reasoning. Sol remains at medium effort; source, context, tests and fresh parallel verification are unchanged. The frozen smoke gate requires complete quality, lower aggregate usage-priced and normalized cost, and a faster candidate in both pairs. A passing smoke would still require a separate four-pair replication.
+
+| Route | Full batches | Usage-priced estimate | Normalized cost | Complete-route time |
+| --- | ---: | ---: | ---: | ---: |
+| Medium-effort small workers | 2/2 | $0.021331 | $0.033295 | 66.383 s |
+| Whole-task control | 2/2 | $0.036968 | $0.066896 | 69.675 s |
+
+| Pair | Candidate/control cost | Candidate/control time |
+| --- | ---: | ---: |
+| 1 | 0.561 | 1.255 |
+| 2 | 0.594 | 0.614 |
+
+Both candidates passed all 135 full-grading tests without localized repair or whole-task fallback. Usage-priced cost fell 42.30% and normalized cost fell 50.23%; aggregate route time fell 4.73%. However, only one pair was faster, so the **strict smoke gate failed**. Eight calls and 33 native executions reconciled to $0.058299 of new estimated model cost. These are cost gains on two exposed batches, not a replicated cost-and-speed claim.
+
+The first candidate spent 18.542 s in generation and 27.528 s in public verification. Native phase timers localized the delay to container lifecycle work: across the three concurrent repositories, sandbox startup took 13.19–13.53 s and cleanup took 11.18–12.02 s, while the tests themselves took 0.054–0.074 s. The paired control's verification took 2.885 s. Those times remain included in the result; no outlier was removed. The phase measurements identify where time was spent, not the underlying engine cause.
+
+A zero-model replay then instrumented the existing container command path without changing isolation, limits or cleanup. It reused the exact passing candidate, warmed three independent compiler workspaces, and ran two parallel and two serial batches in opposite orders. All 21 native executions passed their selected tests; 126 container operations were checked against complete receipts. The two parallel batches totaled 5.242 s and the two serial batches totaled 8.414 s. These are local verification measurements, not new model-route results.
+
+The longest recorded container operations were 1.657 s for creation, 0.422 s for start, 0.124 s for execution, and 0.662 s for removal. The earlier lifecycle delay did not reproduce. The original phase timings locate the delay within container lifecycle work; its underlying cause remains unresolved, and no engine fix is established. No model spend, shared-daemon changes or new host allocation were involved.
+
 ## Reproducibility and limits
 
 - Initial comparison protocol: `22357b70e990eecd6cc35369e3a984e59d629a501c73bcca84e6bbc1682acae9`.
@@ -155,6 +177,10 @@ Fresh generations differ between studies; each study's paired control is the rel
 - Four-pair replication result: `2d8e6e1c263196e18d06cedcd3929c32723c1df4e16435fc1ad1d5e36e4325b7`.
 - Stronger-model repair comparison protocol: `c61c3a546106ce46f546d62516a402cfc5e9e7545fa27ddb0da1d98836cc15fb`.
 - Stronger-model repair comparison result: `cd2e6289dfc7710cabb86886e40a355526af6ffd4ca55f5cbf7bedeafab982d6`.
+- Small-worker effort smoke protocol: `1f7239968be1deb3cf76d0ab093bee4111cf828a102aa51c29621b551571d2ed`.
+- Small-worker effort smoke result: `ae43f418c1425c321d662095a9a9c26dd5cf53e16fd5ecb3bfb5b77b11b007db`.
+- Container lifecycle replay protocol: `ed998624eca4ee724bacf1aa65303104ec0496c28939fd5e664a53abbaf3aa13`.
+- Container lifecycle replay result: `80da0c9cba8e8ff0abe93da0271483dfe6062cc765248f220559e8b11c86f140`.
 - Three-repository input: `49f0c4069c2d527ced61cf4a7d22f004e4f74b7a61ec52d3ac4ccd5b54543218`.
 
 These studies use native API adapters around the caller-side runner, not a deployed ClawRouter gateway. Raw receipts remain private. Small repeated samples on exposed code do not establish generalization, and no production default or deployment changes follow from this report.
