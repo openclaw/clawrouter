@@ -5,7 +5,7 @@ drafts in four fresh runs of one known TOML case. A separate SSH configuration
 case showed no quality gain: the small model already solved it. These results
 support further evaluation, not a production routing change.
 
-[Machine-readable results](../benchmarks/fusion/edit-union-results.json) contain
+[Machine-readable results](fusion-edit-union-results.json) contain
 costs, source revisions and receipt hashes. The private research receipts are
 not included; this summary is not a standalone reproduction package.
 
