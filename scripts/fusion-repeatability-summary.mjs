@@ -100,3 +100,54 @@ export function summarizeTransfer(records, taskIds, { expectedTasks = 30, maxEla
     qualifiedProductionGain: false,
   };
 }
+
+export function summarizePairedCostReplications(records, {
+  taskIds, repeats, candidate = 'cheap-policy', control = 'direct-strong', maximumCostRatio = 0.5,
+} = {}) {
+  for (const [values, kind] of [[taskIds, 'tasks'], [repeats, 'repeats']]) {
+    assert.ok(Array.isArray(values) && values.length > 0 && values.length <= 100, `invalid_${kind}`);
+    assert.equal(new Set(values).size, values.length, `duplicate_${kind}`);
+  }
+  assert.ok([...taskIds].every(id => typeof id === 'string' && id.trim().length > 0), 'invalid_task_id');
+  assert.ok([...repeats].every(n => Number.isSafeInteger(n) && n > 0), 'invalid_repeat');
+  assert.ok(typeof candidate === 'string' && candidate.length > 0 && typeof control === 'string'
+    && control.length > 0 && candidate !== control, 'invalid_arms');
+  assert.ok(Number.isFinite(maximumCostRatio) && maximumCostRatio > 0 && maximumCostRatio <= 1, 'invalid_cost_ratio');
+  assert.ok(Array.isArray(records) && records.length === taskIds.length * repeats.length * 2, 'incomplete_pairs');
+  const seen = new Map();
+  for (const row of records) {
+    assert.ok(taskIds.includes(row.caseId) && repeats.includes(row.repeat)
+      && [candidate, control].includes(row.arm), 'unexpected_outcome');
+    const key = JSON.stringify([row.caseId, row.repeat, row.arm]);
+    assert.ok(!seen.has(key), 'duplicate_outcome');
+    assert.ok(Number.isSafeInteger(row.costMicros) && row.costMicros >= 0
+      && Number.isSafeInteger(row.normalizedMicros) && row.normalizedMicros >= 0, 'invalid_cost');
+    assert.equal(typeof row.passed, 'boolean', 'invalid_verdict');
+    assert.equal(typeof row.publicPassed, 'boolean', 'invalid_public_verdict');
+    assert.ok(!row.passed || row.publicPassed, 'inconsistent_verdict');
+    seen.set(key, row);
+  }
+  const arms = Object.fromEntries([candidate, control].map(arm => {
+    const rows = records.filter(row => row.arm === arm);
+    const costMicros = rows.reduce((sum, row) => sum + row.costMicros, 0);
+    const normalizedMicros = rows.reduce((sum, row) => sum + row.normalizedMicros, 0);
+    assert.ok(Number.isSafeInteger(costMicros) && Number.isSafeInteger(normalizedMicros), 'cost_sum_overflow');
+    return [arm, { attempts: rows.length, passed: rows.filter(row => row.passed).length, costMicros, normalizedMicros }];
+  }));
+  assert.ok(arms[control].costMicros > 0 && arms[control].normalizedMicros > 0, 'missing_control_denominator');
+  const pairs = taskIds.flatMap(caseId => repeats.map(repeat => {
+    const a = seen.get(JSON.stringify([caseId, repeat, candidate]));
+    const b = seen.get(JSON.stringify([caseId, repeat, control]));
+    assert.ok(a && b, 'missing_pair');
+    return { caseId, repeat, candidatePassed: a.passed, controlPassed: b.passed };
+  }));
+  const costRatio = arms[candidate].costMicros / arms[control].costMicros;
+  const normalizedCostRatio = arms[candidate].normalizedMicros / arms[control].normalizedMicros;
+  const falseAccepts = records.filter(row => row.arm === candidate && row.publicPassed && !row.passed).length;
+  const controlWins = pairs.filter(pair => pair.controlPassed && !pair.candidatePassed).length;
+  const allPairedPass = pairs.every(pair => pair.candidatePassed && pair.controlPassed);
+  return { uniqueTasks: taskIds.length, repeatsPerTask: repeats.length, pairedSamples: pairs.length,
+    outcomes: records.length, arms, pairs, costRatio, normalizedCostRatio, falseAccepts, controlWins,
+    allPairedPass, localCostGain: allPairedPass && costRatio <= maximumCostRatio
+      && normalizedCostRatio <= maximumCostRatio, qualifiedProductionGain: false };
+}
