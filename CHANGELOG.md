@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Evaluate paired Fusion cost and latency both overall and per task, preventing pooled results from hiding individual regressions.
+
 - Record a five-pair live verified-cascade comparison with an exercised strong fallback, complete cost accounting and explicit latency limits.
 
 - Record the failed five-pair codec repeatability gate, preserving rejected attempts and correcting the scope of the initial cheap-first result.
