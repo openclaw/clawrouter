@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Report the repair-effort comparison, including faster no-reasoning repairs and the retained cost-gate failure.
+
 - Report the bounded media-parser repair probe, including successful cheap repairs and their higher latency.
 
 - Record the media-parser Fusion comparison, including a verified fallback rescue and its latency tradeoff.
