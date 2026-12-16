@@ -1,0 +1,2011 @@
+{
+  "classification": "post-hoc-passing-artifact-comparison",
+  "primaryQualified": false,
+  "exploratoryMixed": {
+    "qualified": false,
+    "comparisons": [
+      {
+        "run": 0,
+        "profile": "public/small",
+        "control": "seed",
+        "pairedRatios": [
+          0.7927461139896373,
+          0.9808917197452229,
+          0.9151515151515152,
+          1.1025641025641026,
+          0.9629629629629629,
+          0.9748427672955975,
+          0.8461538461538461,
+          0.9415584415584416
+        ],
+        "medianPairedRatio": 0.9522607022607023,
+        "passed": true
+      },
+      {
+        "run": 0,
+        "profile": "public/small",
+        "control": "solo",
+        "pairedRatios": [
+          0.8453038674033149,
+          0.850828729281768,
+          0.867816091954023,
+          0.9347826086956522,
+          0.7609756097560976,
+          0.8469945355191257,
+          0.9513513513513514,
+          0.8238636363636364
+        ],
+        "medianPairedRatio": 0.8489116324004469,
+        "passed": true
+      },
+      {
+        "run": 0,
+        "profile": "public/large",
+        "control": "seed",
+        "pairedRatios": [
+          0.8333333333333334,
+          0.9523809523809523,
+          0.8882978723404256,
+          0.9675324675324676,
+          0.9652777777777778,
+          0.9927536231884058,
+          0.8701298701298701,
+          0.9567901234567902
+        ],
+        "medianPairedRatio": 0.9545855379188712,
+        "passed": true
+      },
+      {
+        "run": 0,
+        "profile": "public/large",
+        "control": "solo",
+        "pairedRatios": [
+          0.6904761904761905,
+          0.6530612244897959,
+          0.8835978835978836,
+          0.764102564102564,
+          0.8273809523809523,
+          0.8203592814371258,
+          0.8072289156626506,
+          0.8757062146892656
+        ],
+        "medianPairedRatio": 0.8137940985498882,
+        "passed": true
+      },
+      {
+        "run": 0,
+        "profile": "heldout/unicode",
+        "control": "seed",
+        "pairedRatios": [
+          1.0104712041884816,
+          1.0360824742268042,
+          1.0777777777777777,
+          0.9941520467836257,
+          0.9090909090909091,
+          0.8582375478927203,
+          0.7607843137254902,
+          1.4124513618677044
+        ],
+        "medianPairedRatio": 1.0023116254860536,
+        "passed": false
+      },
+      {
+        "run": 0,
+        "profile": "heldout/unicode",
+        "control": "solo",
+        "pairedRatios": [
+          1.1420118343195267,
+          1.1551724137931034,
+          1.1479289940828403,
+          0.8542713567839196,
+          0.7311320754716981,
+          1.037037037037037,
+          1.1411764705882352,
+          1.8808290155440415
+        ],
+        "medianPairedRatio": 1.141594152453881,
+        "passed": false
+      },
+      {
+        "run": 0,
+        "profile": "heldout/mixed",
+        "control": "seed",
+        "pairedRatios": [
+          0.9382352941176471,
+          0.9969418960244648,
+          1.0601265822784811,
+          0.9969230769230769,
+          0.9498525073746312,
+          0.9739413680781759,
+          0.9941348973607038,
+          1
+        ],
+        "medianPairedRatio": 0.9955289871418904,
+        "passed": false
+      },
+      {
+        "run": 0,
+        "profile": "heldout/mixed",
+        "control": "solo",
+        "pairedRatios": [
+          0.9845679012345679,
+          1.0124223602484472,
+          1.046875,
+          1.0220820189274449,
+          1.0031152647975077,
+          0.9256965944272446,
+          1.0303951367781155,
+          1.0154798761609907
+        ],
+        "medianPairedRatio": 1.013951118204719,
+        "passed": false
+      },
+      {
+        "run": 1,
+        "profile": "public/small",
+        "control": "seed",
+        "pairedRatios": [
+          0.9875,
+          0.9746835443037974,
+          0.9290322580645162,
+          0.9867549668874173,
+          0.9182389937106918,
+          0.9012345679012346,
+          0.9281045751633987,
+          0.9407894736842105
+        ],
+        "medianPairedRatio": 0.9349108658743633,
+        "passed": true
+      },
+      {
+        "run": 1,
+        "profile": "public/small",
+        "control": "solo",
+        "pairedRatios": [
+          0.8540540540540541,
+          0.8235294117647058,
+          0.8089887640449438,
+          0.8662790697674418,
+          0.8342857142857143,
+          0.8248587570621468,
+          0.8114285714285714,
+          0.8125
+        ],
+        "medianPairedRatio": 0.8241940844134263,
+        "passed": true
+      },
+      {
+        "run": 1,
+        "profile": "public/large",
+        "control": "seed",
+        "pairedRatios": [
+          0.9483870967741935,
+          1,
+          1,
+          0.9057591623036649,
+          0.9640718562874252,
+          0.9634146341463414,
+          0.9565217391304348,
+          0.9612903225806452
+        ],
+        "medianPairedRatio": 0.9623524783634934,
+        "passed": true
+      },
+      {
+        "run": 1,
+        "profile": "public/large",
+        "control": "solo",
+        "pairedRatios": [
+          0.8305084745762712,
+          0.8571428571428571,
+          0.8072916666666666,
+          0.45646437994722955,
+          0.7703349282296651,
+          0.8681318681318682,
+          0.8901734104046243,
+          0.6157024793388429
+        ],
+        "medianPairedRatio": 0.8189000706214689,
+        "passed": true
+      },
+      {
+        "run": 1,
+        "profile": "heldout/unicode",
+        "control": "seed",
+        "pairedRatios": [
+          0.9252336448598131,
+          0.8532110091743119,
+          1.022099447513812,
+          0.9787234042553191,
+          0.9836065573770492,
+          1.05,
+          1,
+          0.8888888888888888
+        ],
+        "medianPairedRatio": 0.9811649808161842,
+        "passed": false
+      },
+      {
+        "run": 1,
+        "profile": "heldout/unicode",
+        "control": "solo",
+        "pairedRatios": [
+          1.1123595505617978,
+          1.1772151898734178,
+          1.121212121212121,
+          1.1645569620253164,
+          1.1320754716981132,
+          1.125,
+          1.1241830065359477,
+          1.0602409638554218
+        ],
+        "medianPairedRatio": 1.1245915032679739,
+        "passed": false
+      },
+      {
+        "run": 1,
+        "profile": "heldout/mixed",
+        "control": "seed",
+        "pairedRatios": [
+          0.9909638554216867,
+          1.1835443037974684,
+          0.9808306709265175,
+          0.9626168224299065,
+          0.9905956112852664,
+          0.18904152357165158,
+          0.6646586345381527,
+          1.0095846645367412
+        ],
+        "medianPairedRatio": 0.9857131411058919,
+        "passed": false
+      },
+      {
+        "run": 1,
+        "profile": "heldout/mixed",
+        "control": "solo",
+        "pairedRatios": [
+          0.9346590909090909,
+          1.1367781155015197,
+          1.0267558528428093,
+          1.03,
+          1,
+          1.3485523385300668,
+          1.0153374233128833,
+          1.0675675675675675
+        ],
+        "medianPairedRatio": 1.0283779264214048,
+        "passed": false
+      }
+    ]
+  },
+  "exploratorySeed": {
+    "qualified": false,
+    "comparisons": [
+      {
+        "run": 0,
+        "profile": "public/small",
+        "control": "original",
+        "pairedRatios": [
+          0.9278846153846154,
+          0.8674033149171271,
+          0.9016393442622951,
+          0.8863636363636364,
+          0.81,
+          0.8412698412698413,
+          1.149171270718232,
+          0.8603351955307262
+        ],
+        "medianPairedRatio": 0.8768834756403817,
+        "passed": true
+      },
+      {
+        "run": 0,
+        "profile": "public/large",
+        "control": "original",
+        "pairedRatios": [
+          0.9666666666666667,
+          0.7601809954751131,
+          0.8995215311004785,
+          0.850828729281768,
+          0.8674698795180723,
+          0.8466257668711656,
+          0.9058823529411765,
+          0.8571428571428571
+        ],
+        "medianPairedRatio": 0.8623063683304647,
+        "passed": true
+      },
+      {
+        "run": 0,
+        "profile": "heldout/unicode",
+        "control": "original",
+        "pairedRatios": [
+          1.0159574468085106,
+          1.005181347150259,
+          0.972972972972973,
+          0.9771428571428571,
+          1.688118811881188,
+          1.359375,
+          1.328125,
+          0.8923611111111112
+        ],
+        "medianPairedRatio": 1.0105693969793847,
+        "passed": false
+      },
+      {
+        "run": 0,
+        "profile": "heldout/mixed",
+        "control": "original",
+        "pairedRatios": [
+          0.8542713567839196,
+          0.9478260869565217,
+          0.9634146341463414,
+          0.9848484848484849,
+          0.9713467048710601,
+          0.9109792284866469,
+          0.9970760233918129,
+          1.0154798761609907
+        ],
+        "medianPairedRatio": 0.9673806695087008,
+        "passed": false
+      },
+      {
+        "run": 1,
+        "profile": "public/small",
+        "control": "original",
+        "pairedRatios": [
+          0.8648648648648649,
+          0.8186528497409327,
+          0.8959537572254336,
+          0.848314606741573,
+          0.9352941176470588,
+          0.9364161849710982,
+          0.85,
+          0.8397790055248618
+        ],
+        "medianPairedRatio": 0.8574324324324325,
+        "passed": true
+      },
+      {
+        "run": 1,
+        "profile": "public/large",
+        "control": "original",
+        "pairedRatios": [
+          0.856353591160221,
+          0.8387096774193549,
+          0.8201058201058201,
+          0.764,
+          0.8882978723404256,
+          0.8631578947368421,
+          0.9096045197740112,
+          0.8157894736842105
+        ],
+        "medianPairedRatio": 0.847531634289788,
+        "passed": true
+      },
+      {
+        "run": 1,
+        "profile": "heldout/unicode",
+        "control": "original",
+        "pairedRatios": [
+          1.2090395480225988,
+          1.1783783783783783,
+          0.9476439790575916,
+          0.9740932642487047,
+          1.011049723756906,
+          0.9473684210526315,
+          0.9828571428571429,
+          1.0879120879120878
+        ],
+        "medianPairedRatio": 0.9969534333070245,
+        "passed": false
+      },
+      {
+        "run": 1,
+        "profile": "heldout/mixed",
+        "control": "original",
+        "pairedRatios": [
+          1.0030211480362539,
+          0.9349112426035503,
+          0.9287833827893175,
+          1.019047619047619,
+          0.9637462235649547,
+          17.128342245989305,
+          1.4269340974212035,
+          1.019543973941368
+        ],
+        "medianPairedRatio": 1.0110343835419364,
+        "passed": false
+      }
+    ]
+  },
+  "regressions": [
+    {
+      "cheap": true,
+      "mixed": false,
+      "original": false,
+      "seed": false,
+      "solo": false
+    },
+    {
+      "cheap": true,
+      "mixed": false,
+      "original": false,
+      "seed": false,
+      "solo": false
+    }
+  ],
+  "newNativeRuns": 2,
+  "newModelCalls": 0,
+  "newCostMicros": 0,
+  "samples": 256,
+  "rounds": 8,
+  "benchmarkTargetMs": 50,
+  "GOMAXPROCS": 1,
+  "image": "sha256:ca8be5ea0879c003d435a1e1b3dbad973a3b4c82fc863445b60060401374ac70",
+  "toolchain": {
+    "version": "go version go1.27.3 darwin/arm64",
+    "goSha256": "60fa7fbaac037e24462915e8c19a1c73b02f548df0098b323823d6fbcdd0c764",
+    "inspectorSha256": "ee7dbb15eb0673fea6599d60d0fcefee1816042ee511f356a6072daeb31a3578"
+  },
+  "summary": [
+    {
+      "run": 1,
+      "profile": "public/small",
+      "variant": "original",
+      "medianNs": 182.0
+    },
+    {
+      "run": 1,
+      "profile": "public/small",
+      "variant": "seed",
+      "medianNs": 160.5
+    },
+    {
+      "run": 1,
+      "profile": "public/small",
+      "variant": "mixed",
+      "medianNs": 154.5
+    },
+    {
+      "run": 1,
+      "profile": "public/small",
+      "variant": "solo",
+      "medianNs": 182.0
+    },
+    {
+      "run": 1,
+      "profile": "public/large",
+      "variant": "original",
+      "medianNs": 180.5
+    },
+    {
+      "run": 1,
+      "profile": "public/large",
+      "variant": "seed",
+      "medianNs": 158.0
+    },
+    {
+      "run": 1,
+      "profile": "public/large",
+      "variant": "mixed",
+      "medianNs": 147.0
+    },
+    {
+      "run": 1,
+      "profile": "public/large",
+      "variant": "solo",
+      "medianNs": 183.0
+    },
+    {
+      "run": 1,
+      "profile": "heldout/unicode",
+      "variant": "original",
+      "medianNs": 192.0
+    },
+    {
+      "run": 1,
+      "profile": "heldout/unicode",
+      "variant": "seed",
+      "medianNs": 224.5
+    },
+    {
+      "run": 1,
+      "profile": "heldout/unicode",
+      "variant": "mixed",
+      "medianNs": 197.5
+    },
+    {
+      "run": 1,
+      "profile": "heldout/unicode",
+      "variant": "solo",
+      "medianNs": 183.5
+    },
+    {
+      "run": 1,
+      "profile": "heldout/mixed",
+      "variant": "original",
+      "medianNs": 339.5
+    },
+    {
+      "run": 1,
+      "profile": "heldout/mixed",
+      "variant": "seed",
+      "medianNs": 327.5
+    },
+    {
+      "run": 1,
+      "profile": "heldout/mixed",
+      "variant": "mixed",
+      "medianNs": 325.0
+    },
+    {
+      "run": 1,
+      "profile": "heldout/mixed",
+      "variant": "solo",
+      "medianNs": 322.5
+    },
+    {
+      "run": 2,
+      "profile": "public/small",
+      "variant": "original",
+      "medianNs": 179.0
+    },
+    {
+      "run": 2,
+      "profile": "public/small",
+      "variant": "seed",
+      "medianNs": 156.5
+    },
+    {
+      "run": 2,
+      "profile": "public/small",
+      "variant": "mixed",
+      "medianNs": 146.0
+    },
+    {
+      "run": 2,
+      "profile": "public/small",
+      "variant": "solo",
+      "medianNs": 176.5
+    },
+    {
+      "run": 2,
+      "profile": "public/large",
+      "variant": "original",
+      "medianNs": 188.5
+    },
+    {
+      "run": 2,
+      "profile": "public/large",
+      "variant": "seed",
+      "medianNs": 158.5
+    },
+    {
+      "run": 2,
+      "profile": "public/large",
+      "variant": "mixed",
+      "medianNs": 155.5
+    },
+    {
+      "run": 2,
+      "profile": "public/large",
+      "variant": "solo",
+      "medianNs": 187.0
+    },
+    {
+      "run": 2,
+      "profile": "heldout/unicode",
+      "variant": "original",
+      "medianNs": 183.5
+    },
+    {
+      "run": 2,
+      "profile": "heldout/unicode",
+      "variant": "seed",
+      "medianNs": 185.5
+    },
+    {
+      "run": 2,
+      "profile": "heldout/unicode",
+      "variant": "mixed",
+      "medianNs": 184.5
+    },
+    {
+      "run": 2,
+      "profile": "heldout/unicode",
+      "variant": "solo",
+      "medianNs": 162.0
+    },
+    {
+      "run": 2,
+      "profile": "heldout/mixed",
+      "variant": "original",
+      "medianNs": 334.0
+    },
+    {
+      "run": 2,
+      "profile": "heldout/mixed",
+      "variant": "seed",
+      "medianNs": 320.0
+    },
+    {
+      "run": 2,
+      "profile": "heldout/mixed",
+      "variant": "mixed",
+      "medianNs": 322.5
+    },
+    {
+      "run": 2,
+      "profile": "heldout/mixed",
+      "variant": "solo",
+      "medianNs": 321.0
+    }
+  ],
+  "sourceManifests": {
+    "0": [
+      {
+        "path": "go.mod",
+        "sha256": "a5e6cc30f60b5d9271d18db0d773f5995e935b63e92cad2af1f11aaec8ae30d4"
+      },
+      {
+        "path": "comparison.go",
+        "sha256": "dc4ba4f7f40632e5c41ebd47174abc296e4768b3c98d27dacdcd0c17e09b1a63"
+      },
+      {
+        "path": "original/cmd/globdraw/main.go",
+        "sha256": "f360a9116cd55faeb5aaf7aff27ab1c7fba0d6427d0d465ad313e513a282940c"
+      },
+      {
+        "path": "original/cmd/globtest/main.go",
+        "sha256": "b236e8fea0a6882f727401dc65cf49b4b7880f20a7fb412f138107a49e43de16"
+      },
+      {
+        "path": "original/compiler/compiler.go",
+        "sha256": "c07a0ae2c1dcfb60aec48c545af2dcf3b3a7b9405241a81230131f678d569a4e"
+      },
+      {
+        "path": "original/glob.go",
+        "sha256": "d7d4a6d0e004340cf060875eeeb7c97d48f5e8117efcf5e508daa79b300a3663"
+      },
+      {
+        "path": "original/match/any.go",
+        "sha256": "1b63d35c45b68e52c8adbcc73a4ed756ba407747912bda772502f3291ce99ff9"
+      },
+      {
+        "path": "original/match/any_of.go",
+        "sha256": "461ee8cccae485330a4670b74b4358e740ef57b4d041cb8076528e6a2081af17"
+      },
+      {
+        "path": "original/match/btree.go",
+        "sha256": "6843d5bd3f1d446e11f0628ceac088e8339f53ac86926a636bbc28edf346a18a"
+      },
+      {
+        "path": "original/match/contains.go",
+        "sha256": "5e089026dbe0e94d05390ec8371ba556043c0d9000e8f1f319f460537b629963"
+      },
+      {
+        "path": "original/match/debug/debug.go",
+        "sha256": "2a636c57372e242cbadef002eac1c21cf27947808a94ad0eff4cdfc3f216f721"
+      },
+      {
+        "path": "original/match/every_of.go",
+        "sha256": "0cc9767d5582fb78d1c39d694b82c9fa78dbf8e0251fc21431343464614ee73f"
+      },
+      {
+        "path": "original/match/list.go",
+        "sha256": "8ab15e9407cab34b3867013575a8eac2d868986914f25b15f990c84b5ee7513e"
+      },
+      {
+        "path": "original/match/match.go",
+        "sha256": "b239440a32f98646e4901b394620d9e428339f4615f40a9571eeccbda5b3af88"
+      },
+      {
+        "path": "original/match/max.go",
+        "sha256": "4ecbe09c014227c918df9dc9ce1998de99bf30b71340a0372434a0e8b4c5a90c"
+      },
+      {
+        "path": "original/match/min.go",
+        "sha256": "f06ef33988edd196ff82be7b4474acf8ef173e118796619eb2d2ee121830259a"
+      },
+      {
+        "path": "original/match/nothing.go",
+        "sha256": "dd3d554e634e8f31d6a19e6d2970147d51e01a6868b85b399f7dbcc9f60f10d3"
+      },
+      {
+        "path": "original/match/prefix.go",
+        "sha256": "0669c9e8913c4f16fc0f02de21b57dcc9fa30b3c513d890d23cd1031ad0aae9d"
+      },
+      {
+        "path": "original/match/prefix_any.go",
+        "sha256": "76341cb42b32c041e027e2ab0eb03df760b89560ba91bdc991aeeb06d771b8a8"
+      },
+      {
+        "path": "original/match/prefix_suffix.go",
+        "sha256": "e24a794981532b26453ea0530df82f10aae3ec475fa15f797dce9691dd69eca4"
+      },
+      {
+        "path": "original/match/range.go",
+        "sha256": "131b39c202d22c860dbe99357768b9342c46132b1f59cc51e6be9959fb9438b7"
+      },
+      {
+        "path": "original/match/row.go",
+        "sha256": "5cab988901597c4a2b5bea111ab3117224e2b669fdec1e0fabe59e34ac9d7f95"
+      },
+      {
+        "path": "original/match/segments.go",
+        "sha256": "efcad259e25ad67fc75bc0cbbe376a3a85cb614d80cc461dfd54a163a3a8f422"
+      },
+      {
+        "path": "original/match/single.go",
+        "sha256": "76349c028ecc522dbb2a8bb3bfd7df451eb43c3cd5a02bae3aab6ad1ea15962a"
+      },
+      {
+        "path": "original/match/suffix.go",
+        "sha256": "ec21832e314cbada267e1d43784c1718e935440eaf1d7f72900b5745d952c060"
+      },
+      {
+        "path": "original/match/suffix_any.go",
+        "sha256": "1d1ef12f6f38562e481644b6df306b87f64f27b591daca0500e4fbff1c5af403"
+      },
+      {
+        "path": "original/match/super.go",
+        "sha256": "75f53d3ff8268062fd657a4fb94a07d0dcb3daa7b9e5e820a8e3c76e228f56b8"
+      },
+      {
+        "path": "original/match/text.go",
+        "sha256": "10d5b3120e005dfdc62a6c74f14e11a2dc4155ccbf45eb81059265706a08c387"
+      },
+      {
+        "path": "original/syntax/ast/ast.go",
+        "sha256": "174ca58d192f5d89e6fb7e45fd07f0c3b2380ead867595c1bf95be6d52b9d387"
+      },
+      {
+        "path": "original/syntax/ast/parser.go",
+        "sha256": "36a6925ee29fd505289c67a1cb7789c02c058cd9e6ea51d5a4f4b899abbe3cda"
+      },
+      {
+        "path": "original/syntax/lexer/lexer.go",
+        "sha256": "7927d372d5d60969ff9b996bf5adc6a11ddad3e6b4cd336ee651ad631d264245"
+      },
+      {
+        "path": "original/syntax/lexer/token.go",
+        "sha256": "962adf94afa293ab21968d0f904294891ad19f6613cd66dacc656d2291abacc1"
+      },
+      {
+        "path": "original/syntax/syntax.go",
+        "sha256": "5fb1df233af66e2290413e21d9673be44185cd8008fb6534e9e55baf0ebf09fc"
+      },
+      {
+        "path": "original/util/runes/runes.go",
+        "sha256": "974f4f7ed8b7c7164816e622f5f18ae05d4d63ef03b843728d7a8a5c843a4f7a"
+      },
+      {
+        "path": "original/util/strings/strings.go",
+        "sha256": "546655639308206ceb10757f59779722177d65fddb400c5e40de39690a348cd9"
+      },
+      {
+        "path": "cheap/cmd/globdraw/main.go",
+        "sha256": "7e2cf8bd18e7c532808aecb6a1cc53bc518e62fe8a90299e5e835b3c8c3fe408"
+      },
+      {
+        "path": "cheap/cmd/globtest/main.go",
+        "sha256": "563964b1c621b1c1fdb7ae0acbabf337fe01065e16bde2b2634d821a46480f2e"
+      },
+      {
+        "path": "cheap/compiler/compiler.go",
+        "sha256": "42db495620f2c8dc0a2aaa2b26a86167225a3e085f0de48dc5ee1a8f94e95a2b"
+      },
+      {
+        "path": "cheap/glob.go",
+        "sha256": "ea36808b4c7c7f267a4c2ad857adaf3853d1098f9f3bdc7446caefe9aeee839e"
+      },
+      {
+        "path": "cheap/match/any.go",
+        "sha256": "ffe258ee4370f7f3bffd04522bf4a961d6157d3038c8d3be8a44b49f9a01d335"
+      },
+      {
+        "path": "cheap/match/any_of.go",
+        "sha256": "461ee8cccae485330a4670b74b4358e740ef57b4d041cb8076528e6a2081af17"
+      },
+      {
+        "path": "cheap/match/btree.go",
+        "sha256": "6843d5bd3f1d446e11f0628ceac088e8339f53ac86926a636bbc28edf346a18a"
+      },
+      {
+        "path": "cheap/match/contains.go",
+        "sha256": "5e089026dbe0e94d05390ec8371ba556043c0d9000e8f1f319f460537b629963"
+      },
+      {
+        "path": "cheap/match/debug/debug.go",
+        "sha256": "88f2144b3ee309ac20934e81c75f1bd399803f4d33b13b4460ada254d3613a4d"
+      },
+      {
+        "path": "cheap/match/every_of.go",
+        "sha256": "0cc9767d5582fb78d1c39d694b82c9fa78dbf8e0251fc21431343464614ee73f"
+      },
+      {
+        "path": "cheap/match/list.go",
+        "sha256": "691eb0c9bc29c4527a03cb55f4d9471b1ed2400d20a35c29b13a7b1e53fcd2c1"
+      },
+      {
+        "path": "cheap/match/match.go",
+        "sha256": "b239440a32f98646e4901b394620d9e428339f4615f40a9571eeccbda5b3af88"
+      },
+      {
+        "path": "cheap/match/max.go",
+        "sha256": "4ecbe09c014227c918df9dc9ce1998de99bf30b71340a0372434a0e8b4c5a90c"
+      },
+      {
+        "path": "cheap/match/min.go",
+        "sha256": "f06ef33988edd196ff82be7b4474acf8ef173e118796619eb2d2ee121830259a"
+      },
+      {
+        "path": "cheap/match/nothing.go",
+        "sha256": "dd3d554e634e8f31d6a19e6d2970147d51e01a6868b85b399f7dbcc9f60f10d3"
+      },
+      {
+        "path": "cheap/match/prefix.go",
+        "sha256": "0669c9e8913c4f16fc0f02de21b57dcc9fa30b3c513d890d23cd1031ad0aae9d"
+      },
+      {
+        "path": "cheap/match/prefix_any.go",
+        "sha256": "1a34e96133a2a8bf077ff30daa206f92a88766f4d06c95131b8188b11319c941"
+      },
+      {
+        "path": "cheap/match/prefix_suffix.go",
+        "sha256": "e24a794981532b26453ea0530df82f10aae3ec475fa15f797dce9691dd69eca4"
+      },
+      {
+        "path": "cheap/match/range.go",
+        "sha256": "131b39c202d22c860dbe99357768b9342c46132b1f59cc51e6be9959fb9438b7"
+      },
+      {
+        "path": "cheap/match/row.go",
+        "sha256": "202ffc6b75d7c1d1503ddc556e600de80b64aaaf587c7e2e18e4887377085de3"
+      },
+      {
+        "path": "cheap/match/segments.go",
+        "sha256": "efcad259e25ad67fc75bc0cbbe376a3a85cb614d80cc461dfd54a163a3a8f422"
+      },
+      {
+        "path": "cheap/match/single.go",
+        "sha256": "5569934de52f1b7cfffa8915852e757eb557a613568728ae7e2c94ffcb5e59c6"
+      },
+      {
+        "path": "cheap/match/suffix.go",
+        "sha256": "ec21832e314cbada267e1d43784c1718e935440eaf1d7f72900b5745d952c060"
+      },
+      {
+        "path": "cheap/match/suffix_any.go",
+        "sha256": "810b2e9d8c160d707bdaa389fd1e3c49d1bec11aa38b778531308beec322a6a2"
+      },
+      {
+        "path": "cheap/match/super.go",
+        "sha256": "75f53d3ff8268062fd657a4fb94a07d0dcb3daa7b9e5e820a8e3c76e228f56b8"
+      },
+      {
+        "path": "cheap/match/text.go",
+        "sha256": "10d5b3120e005dfdc62a6c74f14e11a2dc4155ccbf45eb81059265706a08c387"
+      },
+      {
+        "path": "cheap/syntax/ast/ast.go",
+        "sha256": "174ca58d192f5d89e6fb7e45fd07f0c3b2380ead867595c1bf95be6d52b9d387"
+      },
+      {
+        "path": "cheap/syntax/ast/parser.go",
+        "sha256": "1dc52c735d1db07281e0023c3d06a9ece195c36712a2c15b1108d49cdb939030"
+      },
+      {
+        "path": "cheap/syntax/lexer/lexer.go",
+        "sha256": "842c7689b63df4bbe62d0e724d711c48bee2ce294b36eb0f0856de2f1b96e6ec"
+      },
+      {
+        "path": "cheap/syntax/lexer/token.go",
+        "sha256": "962adf94afa293ab21968d0f904294891ad19f6613cd66dacc656d2291abacc1"
+      },
+      {
+        "path": "cheap/syntax/syntax.go",
+        "sha256": "ff72eb8d18ada68396cd87528966ee57ee5625989ee02d5bf2640ca3b9aaa0b2"
+      },
+      {
+        "path": "cheap/util/runes/runes.go",
+        "sha256": "974f4f7ed8b7c7164816e622f5f18ae05d4d63ef03b843728d7a8a5c843a4f7a"
+      },
+      {
+        "path": "cheap/util/strings/strings.go",
+        "sha256": "546655639308206ceb10757f59779722177d65fddb400c5e40de39690a348cd9"
+      },
+      {
+        "path": "seed/cmd/globdraw/main.go",
+        "sha256": "4f66d663c5cbf137e0ddbef57e1d8607954f1e46b2c1ba14379fe4f1e41492d6"
+      },
+      {
+        "path": "seed/cmd/globtest/main.go",
+        "sha256": "805e16fc2c6fd1a52ab61bf5e48b04e2d1bc18557da71ed62ce1ad7e027a56ff"
+      },
+      {
+        "path": "seed/compiler/compiler.go",
+        "sha256": "392faf37f568d191b3e2f6169d6ff9ac86419ed9c7baad2c03eabee153d4458b"
+      },
+      {
+        "path": "seed/glob.go",
+        "sha256": "6fdfee40cfafacd8b9d2517cee4b3e4f7824819b0230bbe8cb1d7bb38cecb935"
+      },
+      {
+        "path": "seed/match/any.go",
+        "sha256": "059457275d20a8a72a810f6a1c5d04ebf5ffc56de99c44cf77ee307dd0413b88"
+      },
+      {
+        "path": "seed/match/any_of.go",
+        "sha256": "461ee8cccae485330a4670b74b4358e740ef57b4d041cb8076528e6a2081af17"
+      },
+      {
+        "path": "seed/match/btree.go",
+        "sha256": "6843d5bd3f1d446e11f0628ceac088e8339f53ac86926a636bbc28edf346a18a"
+      },
+      {
+        "path": "seed/match/contains.go",
+        "sha256": "5e089026dbe0e94d05390ec8371ba556043c0d9000e8f1f319f460537b629963"
+      },
+      {
+        "path": "seed/match/debug/debug.go",
+        "sha256": "aabd12ec616f0f54a65a3d987385b49abdb4d6c6ec02a671b3d7cf74530fed90"
+      },
+      {
+        "path": "seed/match/every_of.go",
+        "sha256": "0cc9767d5582fb78d1c39d694b82c9fa78dbf8e0251fc21431343464614ee73f"
+      },
+      {
+        "path": "seed/match/list.go",
+        "sha256": "bffd0a094b8bef36224e3f70ee9503f2c684e46ac9490dc6dafd78b1954a33cb"
+      },
+      {
+        "path": "seed/match/match.go",
+        "sha256": "b239440a32f98646e4901b394620d9e428339f4615f40a9571eeccbda5b3af88"
+      },
+      {
+        "path": "seed/match/max.go",
+        "sha256": "4ecbe09c014227c918df9dc9ce1998de99bf30b71340a0372434a0e8b4c5a90c"
+      },
+      {
+        "path": "seed/match/min.go",
+        "sha256": "f06ef33988edd196ff82be7b4474acf8ef173e118796619eb2d2ee121830259a"
+      },
+      {
+        "path": "seed/match/nothing.go",
+        "sha256": "dd3d554e634e8f31d6a19e6d2970147d51e01a6868b85b399f7dbcc9f60f10d3"
+      },
+      {
+        "path": "seed/match/prefix.go",
+        "sha256": "0669c9e8913c4f16fc0f02de21b57dcc9fa30b3c513d890d23cd1031ad0aae9d"
+      },
+      {
+        "path": "seed/match/prefix_any.go",
+        "sha256": "45dbe3bf2d354facd9e8498400fd02ea7aa98325388732e3129ac6e09c312106"
+      },
+      {
+        "path": "seed/match/prefix_suffix.go",
+        "sha256": "e24a794981532b26453ea0530df82f10aae3ec475fa15f797dce9691dd69eca4"
+      },
+      {
+        "path": "seed/match/range.go",
+        "sha256": "131b39c202d22c860dbe99357768b9342c46132b1f59cc51e6be9959fb9438b7"
+      },
+      {
+        "path": "seed/match/row.go",
+        "sha256": "64c443e8bf32ac16911b6840f457d0ea4251b25826eceb230ee47a497c7d2c17"
+      },
+      {
+        "path": "seed/match/segments.go",
+        "sha256": "efcad259e25ad67fc75bc0cbbe376a3a85cb614d80cc461dfd54a163a3a8f422"
+      },
+      {
+        "path": "seed/match/single.go",
+        "sha256": "e85c65b00518aa9d9538fbad89cb87ee7ea0e1580850aec4649903f173dda489"
+      },
+      {
+        "path": "seed/match/suffix.go",
+        "sha256": "ec21832e314cbada267e1d43784c1718e935440eaf1d7f72900b5745d952c060"
+      },
+      {
+        "path": "seed/match/suffix_any.go",
+        "sha256": "30850840d10ef6a4218cae6d1d499268d2a85c05c0206d0670312f1d849e7078"
+      },
+      {
+        "path": "seed/match/super.go",
+        "sha256": "75f53d3ff8268062fd657a4fb94a07d0dcb3daa7b9e5e820a8e3c76e228f56b8"
+      },
+      {
+        "path": "seed/match/text.go",
+        "sha256": "10d5b3120e005dfdc62a6c74f14e11a2dc4155ccbf45eb81059265706a08c387"
+      },
+      {
+        "path": "seed/syntax/ast/ast.go",
+        "sha256": "174ca58d192f5d89e6fb7e45fd07f0c3b2380ead867595c1bf95be6d52b9d387"
+      },
+      {
+        "path": "seed/syntax/ast/parser.go",
+        "sha256": "f790005bd24b2b968d74e0dee0c3389118086d489cac78267270ad5124ec9b61"
+      },
+      {
+        "path": "seed/syntax/lexer/lexer.go",
+        "sha256": "5b4fb17c48af9c1227d4743bbbf5682f4e42d6802f366322886d1b6b66217158"
+      },
+      {
+        "path": "seed/syntax/lexer/token.go",
+        "sha256": "962adf94afa293ab21968d0f904294891ad19f6613cd66dacc656d2291abacc1"
+      },
+      {
+        "path": "seed/syntax/syntax.go",
+        "sha256": "e7639f1edae727f251aafdccfaa3b1e87c324bd74081736b2aa628e898373340"
+      },
+      {
+        "path": "seed/util/runes/runes.go",
+        "sha256": "974f4f7ed8b7c7164816e622f5f18ae05d4d63ef03b843728d7a8a5c843a4f7a"
+      },
+      {
+        "path": "seed/util/strings/strings.go",
+        "sha256": "546655639308206ceb10757f59779722177d65fddb400c5e40de39690a348cd9"
+      },
+      {
+        "path": "mixed/cmd/globdraw/main.go",
+        "sha256": "9101b322979f7227178363245e84b21554321e46e60785212f061bce352a1390"
+      },
+      {
+        "path": "mixed/cmd/globtest/main.go",
+        "sha256": "770cd5d972a0f9777a11e64569e43c50727d2cab0d50e2b15d9fe3c0d11e802c"
+      },
+      {
+        "path": "mixed/compiler/compiler.go",
+        "sha256": "cb22685fb43828b596019abba026bf5942ccf8ba30ae16e55fa653108fd1f300"
+      },
+      {
+        "path": "mixed/glob.go",
+        "sha256": "bf225cc656bb06d8acbe7cf1c665fe692c17328d3e7e6cf4df32ea95a146b4a0"
+      },
+      {
+        "path": "mixed/match/any.go",
+        "sha256": "cbf187fcfd3f2146a60d0d24a822556f1953e2250426b4ef89e40360a0d859bc"
+      },
+      {
+        "path": "mixed/match/any_of.go",
+        "sha256": "461ee8cccae485330a4670b74b4358e740ef57b4d041cb8076528e6a2081af17"
+      },
+      {
+        "path": "mixed/match/btree.go",
+        "sha256": "6843d5bd3f1d446e11f0628ceac088e8339f53ac86926a636bbc28edf346a18a"
+      },
+      {
+        "path": "mixed/match/contains.go",
+        "sha256": "5e089026dbe0e94d05390ec8371ba556043c0d9000e8f1f319f460537b629963"
+      },
+      {
+        "path": "mixed/match/debug/debug.go",
+        "sha256": "0bd1a42ee201877346f2ab6facc722faf929319058cb87c685801e223cffed7b"
+      },
+      {
+        "path": "mixed/match/every_of.go",
+        "sha256": "0cc9767d5582fb78d1c39d694b82c9fa78dbf8e0251fc21431343464614ee73f"
+      },
+      {
+        "path": "mixed/match/list.go",
+        "sha256": "dd6cd6494520723918029b6015ff7e302d906837751a00232dd496f8081f82cb"
+      },
+      {
+        "path": "mixed/match/match.go",
+        "sha256": "b239440a32f98646e4901b394620d9e428339f4615f40a9571eeccbda5b3af88"
+      },
+      {
+        "path": "mixed/match/max.go",
+        "sha256": "4ecbe09c014227c918df9dc9ce1998de99bf30b71340a0372434a0e8b4c5a90c"
+      },
+      {
+        "path": "mixed/match/min.go",
+        "sha256": "f06ef33988edd196ff82be7b4474acf8ef173e118796619eb2d2ee121830259a"
+      },
+      {
+        "path": "mixed/match/nothing.go",
+        "sha256": "dd3d554e634e8f31d6a19e6d2970147d51e01a6868b85b399f7dbcc9f60f10d3"
+      },
+      {
+        "path": "mixed/match/prefix.go",
+        "sha256": "0669c9e8913c4f16fc0f02de21b57dcc9fa30b3c513d890d23cd1031ad0aae9d"
+      },
+      {
+        "path": "mixed/match/prefix_any.go",
+        "sha256": "85f75e3592d21e9b517ece32431c62b6f3b06f1efeaeaa271c518b754bd75ac9"
+      },
+      {
+        "path": "mixed/match/prefix_suffix.go",
+        "sha256": "e24a794981532b26453ea0530df82f10aae3ec475fa15f797dce9691dd69eca4"
+      },
+      {
+        "path": "mixed/match/range.go",
+        "sha256": "131b39c202d22c860dbe99357768b9342c46132b1f59cc51e6be9959fb9438b7"
+      },
+      {
+        "path": "mixed/match/row.go",
+        "sha256": "1ab9d2bd5e4341e451c80de5f230044d2d3deb9362947864dd2a96537ef22935"
+      },
+      {
+        "path": "mixed/match/segments.go",
+        "sha256": "efcad259e25ad67fc75bc0cbbe376a3a85cb614d80cc461dfd54a163a3a8f422"
+      },
+      {
+        "path": "mixed/match/single.go",
+        "sha256": "715abb63d01c7c567370d3180d28398fc496c9970688bdba34d654f1274fdf1d"
+      },
+      {
+        "path": "mixed/match/suffix.go",
+        "sha256": "ec21832e314cbada267e1d43784c1718e935440eaf1d7f72900b5745d952c060"
+      },
+      {
+        "path": "mixed/match/suffix_any.go",
+        "sha256": "40b7e943eb9736ca1435f4bf18068fcf4ba1ce80d2a2614a13f41ef352e985ee"
+      },
+      {
+        "path": "mixed/match/super.go",
+        "sha256": "75f53d3ff8268062fd657a4fb94a07d0dcb3daa7b9e5e820a8e3c76e228f56b8"
+      },
+      {
+        "path": "mixed/match/text.go",
+        "sha256": "10d5b3120e005dfdc62a6c74f14e11a2dc4155ccbf45eb81059265706a08c387"
+      },
+      {
+        "path": "mixed/syntax/ast/ast.go",
+        "sha256": "174ca58d192f5d89e6fb7e45fd07f0c3b2380ead867595c1bf95be6d52b9d387"
+      },
+      {
+        "path": "mixed/syntax/ast/parser.go",
+        "sha256": "56e96116dc85bc19e739b2f4db6514f0ca7975290c130db4ebe9aea858d40882"
+      },
+      {
+        "path": "mixed/syntax/lexer/lexer.go",
+        "sha256": "f83c1d6266304297371122eec552e7c56eaeb483f4095e259e972e9be79e8ec8"
+      },
+      {
+        "path": "mixed/syntax/lexer/token.go",
+        "sha256": "962adf94afa293ab21968d0f904294891ad19f6613cd66dacc656d2291abacc1"
+      },
+      {
+        "path": "mixed/syntax/syntax.go",
+        "sha256": "41933f859e1bf33808ebf4b58d2ac724c4e568be10504c462cfce3bd90fe8358"
+      },
+      {
+        "path": "mixed/util/runes/runes.go",
+        "sha256": "974f4f7ed8b7c7164816e622f5f18ae05d4d63ef03b843728d7a8a5c843a4f7a"
+      },
+      {
+        "path": "mixed/util/strings/strings.go",
+        "sha256": "546655639308206ceb10757f59779722177d65fddb400c5e40de39690a348cd9"
+      },
+      {
+        "path": "solo/cmd/globdraw/main.go",
+        "sha256": "85c9d1f5151ae58e07188f52717722b4574cac6a4d66b61bb5cc45e397b98efd"
+      },
+      {
+        "path": "solo/cmd/globtest/main.go",
+        "sha256": "ed2174748bd426a2cff717438f1e557ea902b11d9adc5524fc86ebd806359429"
+      },
+      {
+        "path": "solo/compiler/compiler.go",
+        "sha256": "1ae2adc2ae18a69d6f6c3a5ebc2c034a2214060035442812320957827e04cb75"
+      },
+      {
+        "path": "solo/glob.go",
+        "sha256": "b940519720e256709694dbe9dcd74627caf6810a46b7d737ff2347e7a091f698"
+      },
+      {
+        "path": "solo/match/any.go",
+        "sha256": "1af30bdf13d8efa067c8833f7c655009198dcd672e9d63ff90f50c772285730c"
+      },
+      {
+        "path": "solo/match/any_of.go",
+        "sha256": "461ee8cccae485330a4670b74b4358e740ef57b4d041cb8076528e6a2081af17"
+      },
+      {
+        "path": "solo/match/btree.go",
+        "sha256": "9518c46a24414050017dab69c5c653ca45037947dd2b622818d37019050fde4a"
+      },
+      {
+        "path": "solo/match/contains.go",
+        "sha256": "5e089026dbe0e94d05390ec8371ba556043c0d9000e8f1f319f460537b629963"
+      },
+      {
+        "path": "solo/match/debug/debug.go",
+        "sha256": "0d4a715419d363839f7b26f4a01be4cd8942428131e31822cb8f220843901b8a"
+      },
+      {
+        "path": "solo/match/every_of.go",
+        "sha256": "0cc9767d5582fb78d1c39d694b82c9fa78dbf8e0251fc21431343464614ee73f"
+      },
+      {
+        "path": "solo/match/list.go",
+        "sha256": "37d951fbb555165bb19cbec156e5f24a8d44d3567f50b4b19595b832f206f041"
+      },
+      {
+        "path": "solo/match/match.go",
+        "sha256": "b239440a32f98646e4901b394620d9e428339f4615f40a9571eeccbda5b3af88"
+      },
+      {
+        "path": "solo/match/max.go",
+        "sha256": "4ecbe09c014227c918df9dc9ce1998de99bf30b71340a0372434a0e8b4c5a90c"
+      },
+      {
+        "path": "solo/match/min.go",
+        "sha256": "f06ef33988edd196ff82be7b4474acf8ef173e118796619eb2d2ee121830259a"
+      },
+      {
+        "path": "solo/match/nothing.go",
+        "sha256": "dd3d554e634e8f31d6a19e6d2970147d51e01a6868b85b399f7dbcc9f60f10d3"
+      },
+      {
+        "path": "solo/match/prefix.go",
+        "sha256": "0669c9e8913c4f16fc0f02de21b57dcc9fa30b3c513d890d23cd1031ad0aae9d"
+      },
+      {
+        "path": "solo/match/prefix_any.go",
+        "sha256": "a1a448ae0c3fc99982e8440c492c3052e77e8a05e61683168651ccb661fa6f0e"
+      },
+      {
+        "path": "solo/match/prefix_suffix.go",
+        "sha256": "e24a794981532b26453ea0530df82f10aae3ec475fa15f797dce9691dd69eca4"
+      },
+      {
+        "path": "solo/match/range.go",
+        "sha256": "131b39c202d22c860dbe99357768b9342c46132b1f59cc51e6be9959fb9438b7"
+      },
+      {
+        "path": "solo/match/row.go",
+        "sha256": "89936363d79b32a92ab292b901e014c810a7c5248055e85df8c681098ec68002"
+      },
+      {
+        "path": "solo/match/segments.go",
+        "sha256": "efcad259e25ad67fc75bc0cbbe376a3a85cb614d80cc461dfd54a163a3a8f422"
+      },
+      {
+        "path": "solo/match/single.go",
+        "sha256": "d2bf1819b72e8dcefb0a0a24fc2b5b616a219801823ca232fc5101ba7c65a765"
+      },
+      {
+        "path": "solo/match/suffix.go",
+        "sha256": "ec21832e314cbada267e1d43784c1718e935440eaf1d7f72900b5745d952c060"
+      },
+      {
+        "path": "solo/match/suffix_any.go",
+        "sha256": "18d281eab71be819719c4db5e7ca26a0858d893e524830960eed177cf16bb6e3"
+      },
+      {
+        "path": "solo/match/super.go",
+        "sha256": "75f53d3ff8268062fd657a4fb94a07d0dcb3daa7b9e5e820a8e3c76e228f56b8"
+      },
+      {
+        "path": "solo/match/text.go",
+        "sha256": "10d5b3120e005dfdc62a6c74f14e11a2dc4155ccbf45eb81059265706a08c387"
+      },
+      {
+        "path": "solo/syntax/ast/ast.go",
+        "sha256": "174ca58d192f5d89e6fb7e45fd07f0c3b2380ead867595c1bf95be6d52b9d387"
+      },
+      {
+        "path": "solo/syntax/ast/parser.go",
+        "sha256": "4d4eab6a70232eb183d0c35e4492e474e969b04eb8672cba5b4b06c13f98b7ab"
+      },
+      {
+        "path": "solo/syntax/lexer/lexer.go",
+        "sha256": "8c0a84d80da1f2219666afc1de3ba6b53bbe3976f3c605e8d616dc1ed6303134"
+      },
+      {
+        "path": "solo/syntax/lexer/token.go",
+        "sha256": "962adf94afa293ab21968d0f904294891ad19f6613cd66dacc656d2291abacc1"
+      },
+      {
+        "path": "solo/syntax/syntax.go",
+        "sha256": "f1463891c05d2a73310b3ab6622e2603d81fb9b97f71374165f8c6c321341c37"
+      },
+      {
+        "path": "solo/util/runes/runes.go",
+        "sha256": "974f4f7ed8b7c7164816e622f5f18ae05d4d63ef03b843728d7a8a5c843a4f7a"
+      },
+      {
+        "path": "solo/util/strings/strings.go",
+        "sha256": "546655639308206ceb10757f59779722177d65fddb400c5e40de39690a348cd9"
+      },
+      {
+        "path": "unicode_regression_test.go",
+        "sha256": "c04f8bc2c8f265c63e3055c27badf0a80f9ca5383ded92a79fab7350d16acacc"
+      },
+      {
+        "path": "comparison_test.go",
+        "sha256": "60aa09588f908f8e15ede46bbc0fee999e7a7e4d57909afdeb0dae7b577dc31d"
+      }
+    ],
+    "1": [
+      {
+        "path": "go.mod",
+        "sha256": "a5e6cc30f60b5d9271d18db0d773f5995e935b63e92cad2af1f11aaec8ae30d4"
+      },
+      {
+        "path": "comparison.go",
+        "sha256": "dc4ba4f7f40632e5c41ebd47174abc296e4768b3c98d27dacdcd0c17e09b1a63"
+      },
+      {
+        "path": "original/cmd/globdraw/main.go",
+        "sha256": "f360a9116cd55faeb5aaf7aff27ab1c7fba0d6427d0d465ad313e513a282940c"
+      },
+      {
+        "path": "original/cmd/globtest/main.go",
+        "sha256": "b236e8fea0a6882f727401dc65cf49b4b7880f20a7fb412f138107a49e43de16"
+      },
+      {
+        "path": "original/compiler/compiler.go",
+        "sha256": "c07a0ae2c1dcfb60aec48c545af2dcf3b3a7b9405241a81230131f678d569a4e"
+      },
+      {
+        "path": "original/glob.go",
+        "sha256": "d7d4a6d0e004340cf060875eeeb7c97d48f5e8117efcf5e508daa79b300a3663"
+      },
+      {
+        "path": "original/match/any.go",
+        "sha256": "1b63d35c45b68e52c8adbcc73a4ed756ba407747912bda772502f3291ce99ff9"
+      },
+      {
+        "path": "original/match/any_of.go",
+        "sha256": "461ee8cccae485330a4670b74b4358e740ef57b4d041cb8076528e6a2081af17"
+      },
+      {
+        "path": "original/match/btree.go",
+        "sha256": "6843d5bd3f1d446e11f0628ceac088e8339f53ac86926a636bbc28edf346a18a"
+      },
+      {
+        "path": "original/match/contains.go",
+        "sha256": "5e089026dbe0e94d05390ec8371ba556043c0d9000e8f1f319f460537b629963"
+      },
+      {
+        "path": "original/match/debug/debug.go",
+        "sha256": "2a636c57372e242cbadef002eac1c21cf27947808a94ad0eff4cdfc3f216f721"
+      },
+      {
+        "path": "original/match/every_of.go",
+        "sha256": "0cc9767d5582fb78d1c39d694b82c9fa78dbf8e0251fc21431343464614ee73f"
+      },
+      {
+        "path": "original/match/list.go",
+        "sha256": "8ab15e9407cab34b3867013575a8eac2d868986914f25b15f990c84b5ee7513e"
+      },
+      {
+        "path": "original/match/match.go",
+        "sha256": "b239440a32f98646e4901b394620d9e428339f4615f40a9571eeccbda5b3af88"
+      },
+      {
+        "path": "original/match/max.go",
+        "sha256": "4ecbe09c014227c918df9dc9ce1998de99bf30b71340a0372434a0e8b4c5a90c"
+      },
+      {
+        "path": "original/match/min.go",
+        "sha256": "f06ef33988edd196ff82be7b4474acf8ef173e118796619eb2d2ee121830259a"
+      },
+      {
+        "path": "original/match/nothing.go",
+        "sha256": "dd3d554e634e8f31d6a19e6d2970147d51e01a6868b85b399f7dbcc9f60f10d3"
+      },
+      {
+        "path": "original/match/prefix.go",
+        "sha256": "0669c9e8913c4f16fc0f02de21b57dcc9fa30b3c513d890d23cd1031ad0aae9d"
+      },
+      {
+        "path": "original/match/prefix_any.go",
+        "sha256": "76341cb42b32c041e027e2ab0eb03df760b89560ba91bdc991aeeb06d771b8a8"
+      },
+      {
+        "path": "original/match/prefix_suffix.go",
+        "sha256": "e24a794981532b26453ea0530df82f10aae3ec475fa15f797dce9691dd69eca4"
+      },
+      {
+        "path": "original/match/range.go",
+        "sha256": "131b39c202d22c860dbe99357768b9342c46132b1f59cc51e6be9959fb9438b7"
+      },
+      {
+        "path": "original/match/row.go",
+        "sha256": "5cab988901597c4a2b5bea111ab3117224e2b669fdec1e0fabe59e34ac9d7f95"
+      },
+      {
+        "path": "original/match/segments.go",
+        "sha256": "efcad259e25ad67fc75bc0cbbe376a3a85cb614d80cc461dfd54a163a3a8f422"
+      },
+      {
+        "path": "original/match/single.go",
+        "sha256": "76349c028ecc522dbb2a8bb3bfd7df451eb43c3cd5a02bae3aab6ad1ea15962a"
+      },
+      {
+        "path": "original/match/suffix.go",
+        "sha256": "ec21832e314cbada267e1d43784c1718e935440eaf1d7f72900b5745d952c060"
+      },
+      {
+        "path": "original/match/suffix_any.go",
+        "sha256": "1d1ef12f6f38562e481644b6df306b87f64f27b591daca0500e4fbff1c5af403"
+      },
+      {
+        "path": "original/match/super.go",
+        "sha256": "75f53d3ff8268062fd657a4fb94a07d0dcb3daa7b9e5e820a8e3c76e228f56b8"
+      },
+      {
+        "path": "original/match/text.go",
+        "sha256": "10d5b3120e005dfdc62a6c74f14e11a2dc4155ccbf45eb81059265706a08c387"
+      },
+      {
+        "path": "original/syntax/ast/ast.go",
+        "sha256": "174ca58d192f5d89e6fb7e45fd07f0c3b2380ead867595c1bf95be6d52b9d387"
+      },
+      {
+        "path": "original/syntax/ast/parser.go",
+        "sha256": "36a6925ee29fd505289c67a1cb7789c02c058cd9e6ea51d5a4f4b899abbe3cda"
+      },
+      {
+        "path": "original/syntax/lexer/lexer.go",
+        "sha256": "7927d372d5d60969ff9b996bf5adc6a11ddad3e6b4cd336ee651ad631d264245"
+      },
+      {
+        "path": "original/syntax/lexer/token.go",
+        "sha256": "962adf94afa293ab21968d0f904294891ad19f6613cd66dacc656d2291abacc1"
+      },
+      {
+        "path": "original/syntax/syntax.go",
+        "sha256": "5fb1df233af66e2290413e21d9673be44185cd8008fb6534e9e55baf0ebf09fc"
+      },
+      {
+        "path": "original/util/runes/runes.go",
+        "sha256": "974f4f7ed8b7c7164816e622f5f18ae05d4d63ef03b843728d7a8a5c843a4f7a"
+      },
+      {
+        "path": "original/util/strings/strings.go",
+        "sha256": "546655639308206ceb10757f59779722177d65fddb400c5e40de39690a348cd9"
+      },
+      {
+        "path": "cheap/cmd/globdraw/main.go",
+        "sha256": "7e2cf8bd18e7c532808aecb6a1cc53bc518e62fe8a90299e5e835b3c8c3fe408"
+      },
+      {
+        "path": "cheap/cmd/globtest/main.go",
+        "sha256": "563964b1c621b1c1fdb7ae0acbabf337fe01065e16bde2b2634d821a46480f2e"
+      },
+      {
+        "path": "cheap/compiler/compiler.go",
+        "sha256": "42db495620f2c8dc0a2aaa2b26a86167225a3e085f0de48dc5ee1a8f94e95a2b"
+      },
+      {
+        "path": "cheap/glob.go",
+        "sha256": "ea36808b4c7c7f267a4c2ad857adaf3853d1098f9f3bdc7446caefe9aeee839e"
+      },
+      {
+        "path": "cheap/match/any.go",
+        "sha256": "ffe258ee4370f7f3bffd04522bf4a961d6157d3038c8d3be8a44b49f9a01d335"
+      },
+      {
+        "path": "cheap/match/any_of.go",
+        "sha256": "461ee8cccae485330a4670b74b4358e740ef57b4d041cb8076528e6a2081af17"
+      },
+      {
+        "path": "cheap/match/btree.go",
+        "sha256": "6843d5bd3f1d446e11f0628ceac088e8339f53ac86926a636bbc28edf346a18a"
+      },
+      {
+        "path": "cheap/match/contains.go",
+        "sha256": "5e089026dbe0e94d05390ec8371ba556043c0d9000e8f1f319f460537b629963"
+      },
+      {
+        "path": "cheap/match/debug/debug.go",
+        "sha256": "88f2144b3ee309ac20934e81c75f1bd399803f4d33b13b4460ada254d3613a4d"
+      },
+      {
+        "path": "cheap/match/every_of.go",
+        "sha256": "0cc9767d5582fb78d1c39d694b82c9fa78dbf8e0251fc21431343464614ee73f"
+      },
+      {
+        "path": "cheap/match/list.go",
+        "sha256": "691eb0c9bc29c4527a03cb55f4d9471b1ed2400d20a35c29b13a7b1e53fcd2c1"
+      },
+      {
+        "path": "cheap/match/match.go",
+        "sha256": "b239440a32f98646e4901b394620d9e428339f4615f40a9571eeccbda5b3af88"
+      },
+      {
+        "path": "cheap/match/max.go",
+        "sha256": "4ecbe09c014227c918df9dc9ce1998de99bf30b71340a0372434a0e8b4c5a90c"
+      },
+      {
+        "path": "cheap/match/min.go",
+        "sha256": "f06ef33988edd196ff82be7b4474acf8ef173e118796619eb2d2ee121830259a"
+      },
+      {
+        "path": "cheap/match/nothing.go",
+        "sha256": "dd3d554e634e8f31d6a19e6d2970147d51e01a6868b85b399f7dbcc9f60f10d3"
+      },
+      {
+        "path": "cheap/match/prefix.go",
+        "sha256": "0669c9e8913c4f16fc0f02de21b57dcc9fa30b3c513d890d23cd1031ad0aae9d"
+      },
+      {
+        "path": "cheap/match/prefix_any.go",
+        "sha256": "1a34e96133a2a8bf077ff30daa206f92a88766f4d06c95131b8188b11319c941"
+      },
+      {
+        "path": "cheap/match/prefix_suffix.go",
+        "sha256": "e24a794981532b26453ea0530df82f10aae3ec475fa15f797dce9691dd69eca4"
+      },
+      {
+        "path": "cheap/match/range.go",
+        "sha256": "131b39c202d22c860dbe99357768b9342c46132b1f59cc51e6be9959fb9438b7"
+      },
+      {
+        "path": "cheap/match/row.go",
+        "sha256": "202ffc6b75d7c1d1503ddc556e600de80b64aaaf587c7e2e18e4887377085de3"
+      },
+      {
+        "path": "cheap/match/segments.go",
+        "sha256": "efcad259e25ad67fc75bc0cbbe376a3a85cb614d80cc461dfd54a163a3a8f422"
+      },
+      {
+        "path": "cheap/match/single.go",
+        "sha256": "5569934de52f1b7cfffa8915852e757eb557a613568728ae7e2c94ffcb5e59c6"
+      },
+      {
+        "path": "cheap/match/suffix.go",
+        "sha256": "ec21832e314cbada267e1d43784c1718e935440eaf1d7f72900b5745d952c060"
+      },
+      {
+        "path": "cheap/match/suffix_any.go",
+        "sha256": "810b2e9d8c160d707bdaa389fd1e3c49d1bec11aa38b778531308beec322a6a2"
+      },
+      {
+        "path": "cheap/match/super.go",
+        "sha256": "75f53d3ff8268062fd657a4fb94a07d0dcb3daa7b9e5e820a8e3c76e228f56b8"
+      },
+      {
+        "path": "cheap/match/text.go",
+        "sha256": "10d5b3120e005dfdc62a6c74f14e11a2dc4155ccbf45eb81059265706a08c387"
+      },
+      {
+        "path": "cheap/syntax/ast/ast.go",
+        "sha256": "174ca58d192f5d89e6fb7e45fd07f0c3b2380ead867595c1bf95be6d52b9d387"
+      },
+      {
+        "path": "cheap/syntax/ast/parser.go",
+        "sha256": "1dc52c735d1db07281e0023c3d06a9ece195c36712a2c15b1108d49cdb939030"
+      },
+      {
+        "path": "cheap/syntax/lexer/lexer.go",
+        "sha256": "842c7689b63df4bbe62d0e724d711c48bee2ce294b36eb0f0856de2f1b96e6ec"
+      },
+      {
+        "path": "cheap/syntax/lexer/token.go",
+        "sha256": "962adf94afa293ab21968d0f904294891ad19f6613cd66dacc656d2291abacc1"
+      },
+      {
+        "path": "cheap/syntax/syntax.go",
+        "sha256": "ff72eb8d18ada68396cd87528966ee57ee5625989ee02d5bf2640ca3b9aaa0b2"
+      },
+      {
+        "path": "cheap/util/runes/runes.go",
+        "sha256": "974f4f7ed8b7c7164816e622f5f18ae05d4d63ef03b843728d7a8a5c843a4f7a"
+      },
+      {
+        "path": "cheap/util/strings/strings.go",
+        "sha256": "546655639308206ceb10757f59779722177d65fddb400c5e40de39690a348cd9"
+      },
+      {
+        "path": "seed/cmd/globdraw/main.go",
+        "sha256": "4f66d663c5cbf137e0ddbef57e1d8607954f1e46b2c1ba14379fe4f1e41492d6"
+      },
+      {
+        "path": "seed/cmd/globtest/main.go",
+        "sha256": "805e16fc2c6fd1a52ab61bf5e48b04e2d1bc18557da71ed62ce1ad7e027a56ff"
+      },
+      {
+        "path": "seed/compiler/compiler.go",
+        "sha256": "392faf37f568d191b3e2f6169d6ff9ac86419ed9c7baad2c03eabee153d4458b"
+      },
+      {
+        "path": "seed/glob.go",
+        "sha256": "6fdfee40cfafacd8b9d2517cee4b3e4f7824819b0230bbe8cb1d7bb38cecb935"
+      },
+      {
+        "path": "seed/match/any.go",
+        "sha256": "059457275d20a8a72a810f6a1c5d04ebf5ffc56de99c44cf77ee307dd0413b88"
+      },
+      {
+        "path": "seed/match/any_of.go",
+        "sha256": "461ee8cccae485330a4670b74b4358e740ef57b4d041cb8076528e6a2081af17"
+      },
+      {
+        "path": "seed/match/btree.go",
+        "sha256": "6843d5bd3f1d446e11f0628ceac088e8339f53ac86926a636bbc28edf346a18a"
+      },
+      {
+        "path": "seed/match/contains.go",
+        "sha256": "5e089026dbe0e94d05390ec8371ba556043c0d9000e8f1f319f460537b629963"
+      },
+      {
+        "path": "seed/match/debug/debug.go",
+        "sha256": "aabd12ec616f0f54a65a3d987385b49abdb4d6c6ec02a671b3d7cf74530fed90"
+      },
+      {
+        "path": "seed/match/every_of.go",
+        "sha256": "0cc9767d5582fb78d1c39d694b82c9fa78dbf8e0251fc21431343464614ee73f"
+      },
+      {
+        "path": "seed/match/list.go",
+        "sha256": "bffd0a094b8bef36224e3f70ee9503f2c684e46ac9490dc6dafd78b1954a33cb"
+      },
+      {
+        "path": "seed/match/match.go",
+        "sha256": "b239440a32f98646e4901b394620d9e428339f4615f40a9571eeccbda5b3af88"
+      },
+      {
+        "path": "seed/match/max.go",
+        "sha256": "4ecbe09c014227c918df9dc9ce1998de99bf30b71340a0372434a0e8b4c5a90c"
+      },
+      {
+        "path": "seed/match/min.go",
+        "sha256": "f06ef33988edd196ff82be7b4474acf8ef173e118796619eb2d2ee121830259a"
+      },
+      {
+        "path": "seed/match/nothing.go",
+        "sha256": "dd3d554e634e8f31d6a19e6d2970147d51e01a6868b85b399f7dbcc9f60f10d3"
+      },
+      {
+        "path": "seed/match/prefix.go",
+        "sha256": "0669c9e8913c4f16fc0f02de21b57dcc9fa30b3c513d890d23cd1031ad0aae9d"
+      },
+      {
+        "path": "seed/match/prefix_any.go",
+        "sha256": "45dbe3bf2d354facd9e8498400fd02ea7aa98325388732e3129ac6e09c312106"
+      },
+      {
+        "path": "seed/match/prefix_suffix.go",
+        "sha256": "e24a794981532b26453ea0530df82f10aae3ec475fa15f797dce9691dd69eca4"
+      },
+      {
+        "path": "seed/match/range.go",
+        "sha256": "131b39c202d22c860dbe99357768b9342c46132b1f59cc51e6be9959fb9438b7"
+      },
+      {
+        "path": "seed/match/row.go",
+        "sha256": "64c443e8bf32ac16911b6840f457d0ea4251b25826eceb230ee47a497c7d2c17"
+      },
+      {
+        "path": "seed/match/segments.go",
+        "sha256": "efcad259e25ad67fc75bc0cbbe376a3a85cb614d80cc461dfd54a163a3a8f422"
+      },
+      {
+        "path": "seed/match/single.go",
+        "sha256": "e85c65b00518aa9d9538fbad89cb87ee7ea0e1580850aec4649903f173dda489"
+      },
+      {
+        "path": "seed/match/suffix.go",
+        "sha256": "ec21832e314cbada267e1d43784c1718e935440eaf1d7f72900b5745d952c060"
+      },
+      {
+        "path": "seed/match/suffix_any.go",
+        "sha256": "30850840d10ef6a4218cae6d1d499268d2a85c05c0206d0670312f1d849e7078"
+      },
+      {
+        "path": "seed/match/super.go",
+        "sha256": "75f53d3ff8268062fd657a4fb94a07d0dcb3daa7b9e5e820a8e3c76e228f56b8"
+      },
+      {
+        "path": "seed/match/text.go",
+        "sha256": "10d5b3120e005dfdc62a6c74f14e11a2dc4155ccbf45eb81059265706a08c387"
+      },
+      {
+        "path": "seed/syntax/ast/ast.go",
+        "sha256": "174ca58d192f5d89e6fb7e45fd07f0c3b2380ead867595c1bf95be6d52b9d387"
+      },
+      {
+        "path": "seed/syntax/ast/parser.go",
+        "sha256": "f790005bd24b2b968d74e0dee0c3389118086d489cac78267270ad5124ec9b61"
+      },
+      {
+        "path": "seed/syntax/lexer/lexer.go",
+        "sha256": "5b4fb17c48af9c1227d4743bbbf5682f4e42d6802f366322886d1b6b66217158"
+      },
+      {
+        "path": "seed/syntax/lexer/token.go",
+        "sha256": "962adf94afa293ab21968d0f904294891ad19f6613cd66dacc656d2291abacc1"
+      },
+      {
+        "path": "seed/syntax/syntax.go",
+        "sha256": "e7639f1edae727f251aafdccfaa3b1e87c324bd74081736b2aa628e898373340"
+      },
+      {
+        "path": "seed/util/runes/runes.go",
+        "sha256": "974f4f7ed8b7c7164816e622f5f18ae05d4d63ef03b843728d7a8a5c843a4f7a"
+      },
+      {
+        "path": "seed/util/strings/strings.go",
+        "sha256": "546655639308206ceb10757f59779722177d65fddb400c5e40de39690a348cd9"
+      },
+      {
+        "path": "mixed/cmd/globdraw/main.go",
+        "sha256": "9101b322979f7227178363245e84b21554321e46e60785212f061bce352a1390"
+      },
+      {
+        "path": "mixed/cmd/globtest/main.go",
+        "sha256": "770cd5d972a0f9777a11e64569e43c50727d2cab0d50e2b15d9fe3c0d11e802c"
+      },
+      {
+        "path": "mixed/compiler/compiler.go",
+        "sha256": "cb22685fb43828b596019abba026bf5942ccf8ba30ae16e55fa653108fd1f300"
+      },
+      {
+        "path": "mixed/glob.go",
+        "sha256": "bf225cc656bb06d8acbe7cf1c665fe692c17328d3e7e6cf4df32ea95a146b4a0"
+      },
+      {
+        "path": "mixed/match/any.go",
+        "sha256": "cbf187fcfd3f2146a60d0d24a822556f1953e2250426b4ef89e40360a0d859bc"
+      },
+      {
+        "path": "mixed/match/any_of.go",
+        "sha256": "461ee8cccae485330a4670b74b4358e740ef57b4d041cb8076528e6a2081af17"
+      },
+      {
+        "path": "mixed/match/btree.go",
+        "sha256": "6843d5bd3f1d446e11f0628ceac088e8339f53ac86926a636bbc28edf346a18a"
+      },
+      {
+        "path": "mixed/match/contains.go",
+        "sha256": "5e089026dbe0e94d05390ec8371ba556043c0d9000e8f1f319f460537b629963"
+      },
+      {
+        "path": "mixed/match/debug/debug.go",
+        "sha256": "0bd1a42ee201877346f2ab6facc722faf929319058cb87c685801e223cffed7b"
+      },
+      {
+        "path": "mixed/match/every_of.go",
+        "sha256": "0cc9767d5582fb78d1c39d694b82c9fa78dbf8e0251fc21431343464614ee73f"
+      },
+      {
+        "path": "mixed/match/list.go",
+        "sha256": "dd6cd6494520723918029b6015ff7e302d906837751a00232dd496f8081f82cb"
+      },
+      {
+        "path": "mixed/match/match.go",
+        "sha256": "b239440a32f98646e4901b394620d9e428339f4615f40a9571eeccbda5b3af88"
+      },
+      {
+        "path": "mixed/match/max.go",
+        "sha256": "4ecbe09c014227c918df9dc9ce1998de99bf30b71340a0372434a0e8b4c5a90c"
+      },
+      {
+        "path": "mixed/match/min.go",
+        "sha256": "f06ef33988edd196ff82be7b4474acf8ef173e118796619eb2d2ee121830259a"
+      },
+      {
+        "path": "mixed/match/nothing.go",
+        "sha256": "dd3d554e634e8f31d6a19e6d2970147d51e01a6868b85b399f7dbcc9f60f10d3"
+      },
+      {
+        "path": "mixed/match/prefix.go",
+        "sha256": "0669c9e8913c4f16fc0f02de21b57dcc9fa30b3c513d890d23cd1031ad0aae9d"
+      },
+      {
+        "path": "mixed/match/prefix_any.go",
+        "sha256": "85f75e3592d21e9b517ece32431c62b6f3b06f1efeaeaa271c518b754bd75ac9"
+      },
+      {
+        "path": "mixed/match/prefix_suffix.go",
+        "sha256": "e24a794981532b26453ea0530df82f10aae3ec475fa15f797dce9691dd69eca4"
+      },
+      {
+        "path": "mixed/match/range.go",
+        "sha256": "131b39c202d22c860dbe99357768b9342c46132b1f59cc51e6be9959fb9438b7"
+      },
+      {
+        "path": "mixed/match/row.go",
+        "sha256": "1ab9d2bd5e4341e451c80de5f230044d2d3deb9362947864dd2a96537ef22935"
+      },
+      {
+        "path": "mixed/match/segments.go",
+        "sha256": "efcad259e25ad67fc75bc0cbbe376a3a85cb614d80cc461dfd54a163a3a8f422"
+      },
+      {
+        "path": "mixed/match/single.go",
+        "sha256": "715abb63d01c7c567370d3180d28398fc496c9970688bdba34d654f1274fdf1d"
+      },
+      {
+        "path": "mixed/match/suffix.go",
+        "sha256": "ec21832e314cbada267e1d43784c1718e935440eaf1d7f72900b5745d952c060"
+      },
+      {
+        "path": "mixed/match/suffix_any.go",
+        "sha256": "40b7e943eb9736ca1435f4bf18068fcf4ba1ce80d2a2614a13f41ef352e985ee"
+      },
+      {
+        "path": "mixed/match/super.go",
+        "sha256": "75f53d3ff8268062fd657a4fb94a07d0dcb3daa7b9e5e820a8e3c76e228f56b8"
+      },
+      {
+        "path": "mixed/match/text.go",
+        "sha256": "10d5b3120e005dfdc62a6c74f14e11a2dc4155ccbf45eb81059265706a08c387"
+      },
+      {
+        "path": "mixed/syntax/ast/ast.go",
+        "sha256": "174ca58d192f5d89e6fb7e45fd07f0c3b2380ead867595c1bf95be6d52b9d387"
+      },
+      {
+        "path": "mixed/syntax/ast/parser.go",
+        "sha256": "56e96116dc85bc19e739b2f4db6514f0ca7975290c130db4ebe9aea858d40882"
+      },
+      {
+        "path": "mixed/syntax/lexer/lexer.go",
+        "sha256": "f83c1d6266304297371122eec552e7c56eaeb483f4095e259e972e9be79e8ec8"
+      },
+      {
+        "path": "mixed/syntax/lexer/token.go",
+        "sha256": "962adf94afa293ab21968d0f904294891ad19f6613cd66dacc656d2291abacc1"
+      },
+      {
+        "path": "mixed/syntax/syntax.go",
+        "sha256": "41933f859e1bf33808ebf4b58d2ac724c4e568be10504c462cfce3bd90fe8358"
+      },
+      {
+        "path": "mixed/util/runes/runes.go",
+        "sha256": "974f4f7ed8b7c7164816e622f5f18ae05d4d63ef03b843728d7a8a5c843a4f7a"
+      },
+      {
+        "path": "mixed/util/strings/strings.go",
+        "sha256": "546655639308206ceb10757f59779722177d65fddb400c5e40de39690a348cd9"
+      },
+      {
+        "path": "solo/cmd/globdraw/main.go",
+        "sha256": "85c9d1f5151ae58e07188f52717722b4574cac6a4d66b61bb5cc45e397b98efd"
+      },
+      {
+        "path": "solo/cmd/globtest/main.go",
+        "sha256": "ed2174748bd426a2cff717438f1e557ea902b11d9adc5524fc86ebd806359429"
+      },
+      {
+        "path": "solo/compiler/compiler.go",
+        "sha256": "1ae2adc2ae18a69d6f6c3a5ebc2c034a2214060035442812320957827e04cb75"
+      },
+      {
+        "path": "solo/glob.go",
+        "sha256": "b940519720e256709694dbe9dcd74627caf6810a46b7d737ff2347e7a091f698"
+      },
+      {
+        "path": "solo/match/any.go",
+        "sha256": "1af30bdf13d8efa067c8833f7c655009198dcd672e9d63ff90f50c772285730c"
+      },
+      {
+        "path": "solo/match/any_of.go",
+        "sha256": "461ee8cccae485330a4670b74b4358e740ef57b4d041cb8076528e6a2081af17"
+      },
+      {
+        "path": "solo/match/btree.go",
+        "sha256": "9518c46a24414050017dab69c5c653ca45037947dd2b622818d37019050fde4a"
+      },
+      {
+        "path": "solo/match/contains.go",
+        "sha256": "5e089026dbe0e94d05390ec8371ba556043c0d9000e8f1f319f460537b629963"
+      },
+      {
+        "path": "solo/match/debug/debug.go",
+        "sha256": "0d4a715419d363839f7b26f4a01be4cd8942428131e31822cb8f220843901b8a"
+      },
+      {
+        "path": "solo/match/every_of.go",
+        "sha256": "0cc9767d5582fb78d1c39d694b82c9fa78dbf8e0251fc21431343464614ee73f"
+      },
+      {
+        "path": "solo/match/list.go",
+        "sha256": "37d951fbb555165bb19cbec156e5f24a8d44d3567f50b4b19595b832f206f041"
+      },
+      {
+        "path": "solo/match/match.go",
+        "sha256": "b239440a32f98646e4901b394620d9e428339f4615f40a9571eeccbda5b3af88"
+      },
+      {
+        "path": "solo/match/max.go",
+        "sha256": "4ecbe09c014227c918df9dc9ce1998de99bf30b71340a0372434a0e8b4c5a90c"
+      },
+      {
+        "path": "solo/match/min.go",
+        "sha256": "f06ef33988edd196ff82be7b4474acf8ef173e118796619eb2d2ee121830259a"
+      },
+      {
+        "path": "solo/match/nothing.go",
+        "sha256": "dd3d554e634e8f31d6a19e6d2970147d51e01a6868b85b399f7dbcc9f60f10d3"
+      },
+      {
+        "path": "solo/match/prefix.go",
+        "sha256": "0669c9e8913c4f16fc0f02de21b57dcc9fa30b3c513d890d23cd1031ad0aae9d"
+      },
+      {
+        "path": "solo/match/prefix_any.go",
+        "sha256": "a1a448ae0c3fc99982e8440c492c3052e77e8a05e61683168651ccb661fa6f0e"
+      },
+      {
+        "path": "solo/match/prefix_suffix.go",
+        "sha256": "e24a794981532b26453ea0530df82f10aae3ec475fa15f797dce9691dd69eca4"
+      },
+      {
+        "path": "solo/match/range.go",
+        "sha256": "131b39c202d22c860dbe99357768b9342c46132b1f59cc51e6be9959fb9438b7"
+      },
+      {
+        "path": "solo/match/row.go",
+        "sha256": "89936363d79b32a92ab292b901e014c810a7c5248055e85df8c681098ec68002"
+      },
+      {
+        "path": "solo/match/segments.go",
+        "sha256": "efcad259e25ad67fc75bc0cbbe376a3a85cb614d80cc461dfd54a163a3a8f422"
+      },
+      {
+        "path": "solo/match/single.go",
+        "sha256": "d2bf1819b72e8dcefb0a0a24fc2b5b616a219801823ca232fc5101ba7c65a765"
+      },
+      {
+        "path": "solo/match/suffix.go",
+        "sha256": "ec21832e314cbada267e1d43784c1718e935440eaf1d7f72900b5745d952c060"
+      },
+      {
+        "path": "solo/match/suffix_any.go",
+        "sha256": "18d281eab71be819719c4db5e7ca26a0858d893e524830960eed177cf16bb6e3"
+      },
+      {
+        "path": "solo/match/super.go",
+        "sha256": "75f53d3ff8268062fd657a4fb94a07d0dcb3daa7b9e5e820a8e3c76e228f56b8"
+      },
+      {
+        "path": "solo/match/text.go",
+        "sha256": "10d5b3120e005dfdc62a6c74f14e11a2dc4155ccbf45eb81059265706a08c387"
+      },
+      {
+        "path": "solo/syntax/ast/ast.go",
+        "sha256": "174ca58d192f5d89e6fb7e45fd07f0c3b2380ead867595c1bf95be6d52b9d387"
+      },
+      {
+        "path": "solo/syntax/ast/parser.go",
+        "sha256": "4d4eab6a70232eb183d0c35e4492e474e969b04eb8672cba5b4b06c13f98b7ab"
+      },
+      {
+        "path": "solo/syntax/lexer/lexer.go",
+        "sha256": "8c0a84d80da1f2219666afc1de3ba6b53bbe3976f3c605e8d616dc1ed6303134"
+      },
+      {
+        "path": "solo/syntax/lexer/token.go",
+        "sha256": "962adf94afa293ab21968d0f904294891ad19f6613cd66dacc656d2291abacc1"
+      },
+      {
+        "path": "solo/syntax/syntax.go",
+        "sha256": "f1463891c05d2a73310b3ab6622e2603d81fb9b97f71374165f8c6c321341c37"
+      },
+      {
+        "path": "solo/util/runes/runes.go",
+        "sha256": "974f4f7ed8b7c7164816e622f5f18ae05d4d63ef03b843728d7a8a5c843a4f7a"
+      },
+      {
+        "path": "solo/util/strings/strings.go",
+        "sha256": "546655639308206ceb10757f59779722177d65fddb400c5e40de39690a348cd9"
+      },
+      {
+        "path": "unicode_regression_test.go",
+        "sha256": "c04f8bc2c8f265c63e3055c27badf0a80f9ca5383ded92a79fab7350d16acacc"
+      },
+      {
+        "path": "comparison_test.go",
+        "sha256": "00cd002442d2b510b770cb6421c722ec2f7963523db9974586b16a22a4b550f2"
+      }
+    ]
+  },
+  "hashes": {
+    "protocol": "ac28e6b4424bb827e02588ebdefb90ed55505adf013ca166f8b66f323c5e258e",
+    "result": "3d5da3450f3c0002fd3b8559fe422296d3197f523a58e172585368ca4558dff8",
+    "audit": "7356af0379745d8de7b7e1b9f55f78ecf9e96c20242431982322f207d0b55019"
+  },
+  "hostPlatform": "darwin/arm64",
+  "targetPlatform": "linux/arm64",
+  "toolchainRole": "Host Go compiler; test binaries cross-compiled for the pinned Linux arm64 image."
+}

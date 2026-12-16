@@ -1,0 +1,12 @@
+package globtest
+import("testing";"encoding/json"; original "fusioncompare/original"; cheap "fusioncompare/cheap"; seed "fusioncompare/seed"; mixed "fusioncompare/mixed"; solo "fusioncompare/solo")
+func TestFusionGlobUnicodeRegression(t *testing.T){
+ pattern,input:="*a?b{b,cd}","aéb"
+ values:=map[string]bool{}
+ a,e:=original.Compile(pattern);if e!=nil{t.Fatal(e)};values["original"]=a.Match(input)
+ b,e:=cheap.Compile(pattern);if e!=nil{t.Fatal(e)};values["cheap"]=b.Match(input)
+ c,e:=seed.Compile(pattern);if e!=nil{t.Fatal(e)};values["seed"]=c.Match(input)
+ d,e:=mixed.Compile(pattern);if e!=nil{t.Fatal(e)};values["mixed"]=d.Match(input)
+ f,e:=solo.Compile(pattern);if e!=nil{t.Fatal(e)};values["solo"]=f.Match(input)
+ raw,e:=json.Marshal(values);if e!=nil{t.Fatal(e)};t.Logf("FUSION_GLOB_UNICODE %s",raw)
+}

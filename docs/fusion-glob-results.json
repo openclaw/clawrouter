@@ -1,0 +1,131 @@
+{
+  "classification": "single-source-paired-continuation",
+  "source": "github.com/gobwas/glob@5ccd90ef52e1e632236f7326478d4faa74f99438",
+  "policies": [
+    {
+      "id": "seed",
+      "publicPassed": true,
+      "fullPassed": true,
+      "reason": "public-passed",
+      "costMicros": 4033,
+      "cacheNeutralMicros": 3471,
+      "physicalCallCostMicros": 4033,
+      "responseDisposition": "complete",
+      "sourceFiles": [
+        {
+          "path": "match/btree.go",
+          "sha256": "6843d5bd3f1d446e11f0628ceac088e8339f53ac86926a636bbc28edf346a18a"
+        },
+        {
+          "path": "match/row.go",
+          "sha256": "64c443e8bf32ac16911b6840f457d0ea4251b25826eceb230ee47a497c7d2c17"
+        },
+        {
+          "path": "match/segments.go",
+          "sha256": "efcad259e25ad67fc75bc0cbbe376a3a85cb614d80cc461dfd54a163a3a8f422"
+        }
+      ]
+    },
+    {
+      "id": "cheap",
+      "publicPassed": true,
+      "fullPassed": false,
+      "reason": "public-passed",
+      "costMicros": 8151,
+      "cacheNeutralMicros": 7019,
+      "physicalCallCostMicros": 4118,
+      "responseDisposition": "complete",
+      "sourceFiles": [
+        {
+          "path": "match/btree.go",
+          "sha256": "6843d5bd3f1d446e11f0628ceac088e8339f53ac86926a636bbc28edf346a18a"
+        },
+        {
+          "path": "match/row.go",
+          "sha256": "202ffc6b75d7c1d1503ddc556e600de80b64aaaf587c7e2e18e4887377085de3"
+        },
+        {
+          "path": "match/segments.go",
+          "sha256": "efcad259e25ad67fc75bc0cbbe376a3a85cb614d80cc461dfd54a163a3a8f422"
+        }
+      ]
+    },
+    {
+      "id": "mixed",
+      "publicPassed": true,
+      "fullPassed": true,
+      "reason": "public-passed",
+      "costMicros": 76477,
+      "cacheNeutralMicros": 64515,
+      "physicalCallCostMicros": 72444,
+      "responseDisposition": "complete",
+      "sourceFiles": [
+        {
+          "path": "match/btree.go",
+          "sha256": "6843d5bd3f1d446e11f0628ceac088e8339f53ac86926a636bbc28edf346a18a"
+        },
+        {
+          "path": "match/row.go",
+          "sha256": "1ab9d2bd5e4341e451c80de5f230044d2d3deb9362947864dd2a96537ef22935"
+        },
+        {
+          "path": "match/segments.go",
+          "sha256": "efcad259e25ad67fc75bc0cbbe376a3a85cb614d80cc461dfd54a163a3a8f422"
+        }
+      ]
+    },
+    {
+      "id": "solo",
+      "publicPassed": true,
+      "fullPassed": true,
+      "reason": "public-passed",
+      "costMicros": 71036,
+      "cacheNeutralMicros": 59793,
+      "physicalCallCostMicros": 71036,
+      "responseDisposition": "complete",
+      "sourceFiles": [
+        {
+          "path": "match/btree.go",
+          "sha256": "9518c46a24414050017dab69c5c653ca45037947dd2b622818d37019050fde4a"
+        },
+        {
+          "path": "match/row.go",
+          "sha256": "89936363d79b32a92ab292b901e014c810a7c5248055e85df8c681098ec68002"
+        },
+        {
+          "path": "match/segments.go",
+          "sha256": "efcad259e25ad67fc75bc0cbbe376a3a85cb614d80cc461dfd54a163a3a8f422"
+        }
+      ]
+    }
+  ],
+  "newModelCalls": 4,
+  "newCostMicros": 151631,
+  "nativeAttempts": 20,
+  "qualifiedMixedLatencyGain": false,
+  "productionQualified": false,
+  "latency": {
+    "qualified": false,
+    "reason": "not-all-controls-qualified"
+  },
+  "summary": [],
+  "samples": 0,
+  "benchmarkTargetMs": 50,
+  "GOMAXPROCS": 1,
+  "image": "sha256:ca8be5ea0879c003d435a1e1b3dbad973a3b4c82fc863445b60060401374ac70",
+  "toolchain": {
+    "version": "go version go1.27.3 darwin/arm64",
+    "goSha256": "60fa7fbaac037e24462915e8c19a1c73b02f548df0098b323823d6fbcdd0c764",
+    "inspectorSha256": "ee7dbb15eb0673fea6599d60d0fcefee1816042ee511f356a6072daeb31a3578"
+  },
+  "hashes": {
+    "protocol": "a3de8ee00ea9d55e2053d9d30b5e10350f52e65026e33784f49142d74197ce8f",
+    "result": "ed232944313436ac39d4de9324c3aff5c8d6cd7333ffe955bba575f44dc81e54",
+    "audit": "9150eae0e2947cee298cb7d6a2ebd3099315a0bd1fa963763043ede0b56ba597"
+  },
+  "fixtureManifests": {},
+  "hostPlatform": "darwin/arm64",
+  "targetPlatform": "linux/arm64",
+  "toolchainRole": "Host Go compiler; test binaries cross-compiled for the pinned Linux arm64 image.",
+  "qualificationRoundsPerProfile": 6
+}

@@ -1,0 +1,106 @@
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+	"go/parser"
+	"go/token"
+	"io"
+	"os"
+	"regexp"
+	"sort"
+	"strconv"
+	"strings"
+)
+
+type sourceFile struct {
+	Path    string `json:"path"`
+	Content string `json:"content"`
+}
+type request struct {
+	From  string       `json:"from"`
+	To    string       `json:"to"`
+	Files []sourceFile `json:"files"`
+}
+type edit struct {
+	Path  string `json:"path"`
+	Start int    `json:"start"`
+	End   int    `json:"end"`
+	From  string `json:"from"`
+	To    string `json:"to"`
+}
+type response struct {
+	Files []sourceFile `json:"files"`
+	Edits []edit       `json:"edits"`
+}
+
+func validModule(s string) bool {
+	if !regexp.MustCompile(`^[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*$`).MatchString(s) {
+		return false
+	}
+	for _, part := range strings.Split(s, "/") {
+		if part == "." || part == ".." {
+			return false
+		}
+	}
+	return true
+}
+func run() error {
+	var in request
+	decoder := json.NewDecoder(io.LimitReader(os.Stdin, 4*1024*1024+1))
+	decoder.DisallowUnknownFields()
+	if err := decoder.Decode(&in); err != nil {
+		return err
+	}
+	if err := decoder.Decode(new(any)); err != io.EOF {
+		return fmt.Errorf("unexpected trailing input")
+	}
+	if !validModule(in.From) || !validModule(in.To) || in.From == in.To || len(in.Files) < 1 || len(in.Files) > 256 {
+		return fmt.Errorf("invalid rewrite plan")
+	}
+	out := response{Files: []sourceFile{}, Edits: []edit{}}
+	seen := map[string]bool{}
+	for _, file := range in.Files {
+		if seen[file.Path] || !strings.HasSuffix(file.Path, ".go") {
+			return fmt.Errorf("invalid source path")
+		}
+		seen[file.Path] = true
+		fs := token.NewFileSet()
+		tree, err := parser.ParseFile(fs, file.Path, file.Content, parser.AllErrors)
+		if err != nil {
+			return err
+		}
+		edits := []edit{}
+		for _, im := range tree.Imports {
+			path, err := strconv.Unquote(im.Path.Value)
+			if err != nil {
+				return err
+			}
+			if path != in.From && !strings.HasPrefix(path, in.From+"/") {
+				continue
+			}
+			target := in.To + strings.TrimPrefix(path, in.From)
+			edits = append(edits, edit{file.Path, fs.Position(im.Path.Pos()).Offset, fs.Position(im.Path.End()).Offset, path, target})
+		}
+		sort.Slice(edits, func(i, j int) bool { return edits[i].Start > edits[j].Start })
+		content := file.Content
+		limit := len(content)
+		for _, e := range edits {
+			if e.Start < 0 || e.End > limit || e.End <= e.Start {
+				return fmt.Errorf("invalid import span")
+			}
+			content = content[:e.Start] + strconv.Quote(e.To) + content[e.End:]
+			limit = e.Start
+		}
+		file.Content = content
+		out.Files = append(out.Files, file)
+		out.Edits = append(out.Edits, edits...)
+	}
+	return json.NewEncoder(os.Stdout).Encode(out)
+}
+func main() {
+	if err := run(); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+}
