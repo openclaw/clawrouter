@@ -1,0 +1,77 @@
+--- a/marshaler.go
++++ b/marshaler.go
+@@ -478,10 +478,10 @@
+ 
+ 	e.writeComment(comment, headerIndent)
+ 
+-	e.writeIndent(headerIndent)
+ 	if commented {
+ 		e.buf = append(e.buf, "# "...)
+ 	}
++	e.writeIndent(headerIndent)
+ 	e.buf = append(e.buf, '[')
+ 	if array {
+ 		e.buf = append(e.buf, '[')
+@@ -527,13 +527,6 @@
+ 	commented = commented || ent.options.commented
+ 
+ 	e.writeComment(ent.options.comment, indent)
+-
+-	e.writeIndent(indent)
+-	if commented {
+-		e.buf = append(e.buf, "# "...)
+-	}
+-	e.buf = e.appendKey(e.buf, ent.key)
+-	e.buf = append(e.buf, " = "...)
+ 
+ 	// When tables are not indented, the key is emitted at column zero
+ 	// regardless of its nesting depth. Value continuation lines (most
+@@ -546,11 +539,43 @@
+ 	}
+ 
+ 	var err error
+-	e.buf, err = e.appendValue(e.buf, ent.value, ent.options, valueIndent)
+-	if err != nil {
+-		return err
+-	}
+-	e.buf = append(e.buf, '\n')
++	if commented {
++		// Build the complete key-value first, then comment every physical
++		// line. Keep indentation after the comment marker so it stays at
++		// column zero, including when values span multiple lines.
++		line := make([]byte, 0)
++		if e.indentTables {
++			for i := 0; i < indent; i++ {
++				line = append(line, e.indentSymbol...)
++			}
++		}
++		line = e.appendKey(line, ent.key)
++		line = append(line, " = "...)
++		line, err = e.appendValue(line, ent.value, ent.options, valueIndent)
++		if err != nil {
++			return err
++		}
++		line = append(line, '\n')
++		for len(line) > 0 {
++			e.buf = append(e.buf, "# "...)
++			i := bytes.IndexByte(line, '\n')
++			if i < 0 {
++				e.buf = append(e.buf, line...)
++				break
++			}
++			e.buf = append(e.buf, line[:i+1]...)
++			line = line[i+1:]
++		}
++	} else {
++		e.writeIndent(indent)
++		e.buf = e.appendKey(e.buf, ent.key)
++		e.buf = append(e.buf, " = "...)
++		e.buf, err = e.appendValue(e.buf, ent.value, ent.options, valueIndent)
++		if err != nil {
++			return err
++		}
++		e.buf = append(e.buf, '\n')
++	}
+ 	e.lastWasHeader = false
+ 	return nil
+ }

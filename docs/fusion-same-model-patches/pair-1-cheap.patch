@@ -1,0 +1,50 @@
+--- a/marshaler.go
++++ b/marshaler.go
+@@ -528,12 +528,16 @@
+ 
+ 	e.writeComment(ent.options.comment, indent)
+ 
+-	e.writeIndent(indent)
+-	if commented {
+-		e.buf = append(e.buf, "# "...)
+-	}
+-	e.buf = e.appendKey(e.buf, ent.key)
+-	e.buf = append(e.buf, " = "...)
++	// Build the whole key-value line first so commented values can prefix
++	// every physical line, not just the first one.
++	line := make([]byte, 0)
++	if e.indentTables {
++		for i := 0; i < indent; i++ {
++			line = append(line, e.indentSymbol...)
++		}
++	}
++	line = e.appendKey(line, ent.key)
++	line = append(line, " = "...)
+ 
+ 	// When tables are not indented, the key is emitted at column zero
+ 	// regardless of its nesting depth. Value continuation lines (most
+@@ -546,9 +550,23 @@
+ 	}
+ 
+ 	var err error
+-	e.buf, err = e.appendValue(e.buf, ent.value, ent.options, valueIndent)
++	line, err = e.appendValue(line, ent.value, ent.options, valueIndent)
+ 	if err != nil {
+ 		return err
++	}
++	if commented {
++		for i := 0; i < len(line); {
++			e.buf = append(e.buf, "# "...)
++			if j := bytes.IndexByte(line[i:], '\n'); j >= 0 {
++				e.buf = append(e.buf, line[i:i+j+1]...)
++				i += j + 1
++			} else {
++				e.buf = append(e.buf, line[i:]...)
++				break
++			}
++		}
++	} else {
++		e.buf = append(e.buf, line...)
+ 	}
+ 	e.buf = append(e.buf, '\n')
+ 	e.lastWasHeader = false

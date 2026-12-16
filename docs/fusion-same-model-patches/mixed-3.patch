@@ -1,0 +1,57 @@
+--- a/marshaler.go
++++ b/marshaler.go
+@@ -478,10 +478,10 @@
+ 
+ 	e.writeComment(comment, headerIndent)
+ 
+-	e.writeIndent(headerIndent)
+ 	if commented {
+ 		e.buf = append(e.buf, "# "...)
+ 	}
++	e.writeIndent(headerIndent)
+ 	e.buf = append(e.buf, '[')
+ 	if array {
+ 		e.buf = append(e.buf, '[')
+@@ -528,10 +528,12 @@
+ 
+ 	e.writeComment(ent.options.comment, indent)
+ 
++	if commented {
++		// Keep the comment marker at column zero; table indentation belongs
++		// inside the comment so every physical line remains commented.
++		e.buf = append(e.buf, "# "...)
++	}
+ 	e.writeIndent(indent)
+-	if commented {
+-		e.buf = append(e.buf, "# "...)
+-	}
+ 	e.buf = e.appendKey(e.buf, ent.key)
+ 	e.buf = append(e.buf, " = "...)
+ 
+@@ -545,10 +547,26 @@
+ 		valueIndent = 0
+ 	}
+ 
++	valueStart := len(e.buf)
+ 	var err error
+ 	e.buf, err = e.appendValue(e.buf, ent.value, ent.options, valueIndent)
+ 	if err != nil {
+ 		return err
++	}
++	if commented {
++		// A TOML comment ends at each physical newline. Prefix every value
++		// continuation line so multiline strings and arrays stay commented.
++		value := e.buf[valueStart:]
++		if bytes.IndexByte(value, '\n') >= 0 {
++			commentedValue := make([]byte, 0, len(value)+2*bytes.Count(value, []byte{'\n'}))
++			for i, c := range value {
++				commentedValue = append(commentedValue, c)
++				if c == '\n' && i+1 < len(value) {
++					commentedValue = append(commentedValue, "# "...)
++				}
++			}
++			e.buf = append(e.buf[:valueStart], commentedValue...)
++		}
+ 	}
+ 	e.buf = append(e.buf, '\n')
+ 	e.lastWasHeader = false

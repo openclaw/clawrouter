@@ -1,0 +1,59 @@
+--- a/marshaler.go
++++ b/marshaler.go
+@@ -528,13 +528,6 @@
+ 
+ 	e.writeComment(ent.options.comment, indent)
+ 
+-	e.writeIndent(indent)
+-	if commented {
+-		e.buf = append(e.buf, "# "...)
+-	}
+-	e.buf = e.appendKey(e.buf, ent.key)
+-	e.buf = append(e.buf, " = "...)
+-
+ 	// When tables are not indented, the key is emitted at column zero
+ 	// regardless of its nesting depth. Value continuation lines (most
+ 	// notably the elements of a multiline array) must line up with that key,
+@@ -546,9 +539,39 @@
+ 	}
+ 
+ 	var err error
+-	e.buf, err = e.appendValue(e.buf, ent.value, ent.options, valueIndent)
+-	if err != nil {
+-		return err
++	if commented {
++		// Build the complete value first, then comment each physical line.
++		// This keeps multiline strings and arrays from escaping the comment.
++		line := make([]byte, 0)
++		if e.indentTables {
++			for i := 0; i < indent; i++ {
++				line = append(line, e.indentSymbol...)
++			}
++		}
++		line = e.appendKey(line, ent.key)
++		line = append(line, " = "...)
++		line, err = e.appendValue(line, ent.value, ent.options, valueIndent)
++		if err != nil {
++			return err
++		}
++		for i := 0; i < len(line); i++ {
++			e.buf = append(e.buf, "# "...)
++			for i < len(line) && line[i] != '\n' {
++				e.buf = append(e.buf, line[i])
++				i++
++			}
++			if i < len(line) {
++				e.buf = append(e.buf, '\n')
++			}
++		}
++	} else {
++		e.writeIndent(indent)
++		e.buf = e.appendKey(e.buf, ent.key)
++		e.buf = append(e.buf, " = "...)
++		e.buf, err = e.appendValue(e.buf, ent.value, ent.options, valueIndent)
++		if err != nil {
++			return err
++		}
+ 	}
+ 	e.buf = append(e.buf, '\n')
+ 	e.lastWasHeader = false
