@@ -44,7 +44,7 @@ async function observeOverlap(options){
 function clientFailure(error,stage){
  const status=error?.status;
  if(Number.isInteger(status)&&status>=400&&status<=599){
-  if(stage==='native_after_readiness'&&error instanceof FixtureSnapshotError)return {kind:'http',status,read:'fixture_snapshot'};
+  if(stage==='native_after_readiness'&&error instanceof FixtureSnapshotError)return {kind:'http',status,read:'fixture_snapshot',versionHeader:error.unstamped?'missing':'present'};
   if(stage==='native_after_readiness'&&error instanceof NativeControlHttpError&&error.method==='GET')return {kind:'http',status,read:'native_control',versionHeader:error.versionHeader};
   return {kind:'http',status};
  }

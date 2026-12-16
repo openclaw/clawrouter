@@ -254,6 +254,8 @@ for(const mode of ['fixture-persistent','control-persistent','control-foreign','
  assert.equal(receipt.stage,'native_after_readiness');assert.equal(receipt.failure.status,500);assert(!text.includes(unsafe));
  assert.equal(receipt.failure.read,mode.startsWith('fixture')?'fixture_snapshot':'native_control');
  const after=f.requests.slice(f.requests.indexOf('POST /__native_rehearsal/release')+1);
+ assert.equal(receipt.failure.versionHeader,mode.endsWith('persistent')?'missing':mode.startsWith('fixture')?'present':'valid');
+ assert(!text.includes(foreignVersion));
  assert.equal(after.filter(r=>r.endsWith('/snapshot')).length,mode.endsWith('foreign')?3:5);
  assert.equal((await f.run('followup','recovery',version)).code,1);
  assert.equal((await readFile(join(f.directory,'rpc.log'),'utf8')).split('turn/start').length-1,2);
