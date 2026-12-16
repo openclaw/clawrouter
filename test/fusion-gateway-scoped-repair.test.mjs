@@ -49,6 +49,47 @@ test('composes useful scoped workers and verifies only the complete task', async
   assert.equal(result.costBasis, 'gateway_client_estimate');
 });
 
+test('workers can restrict read-only context while the fallback retains the whole task', async () => {
+  const state = setup({ answer: ({ body, prompt }) => response(JSON.stringify({
+    edits: prompt.editableFiles.map(file => edit(file.path, body.model === 'example/strong' ? 'fixed' : 'wrong')),
+  })) });
+  state.config.contextFiles = [{ path: 'shared.js', content: 'shared context' }, { path: 'notes.txt', content: 'notes' }];
+  state.config.workers[0].readOnlyPaths = [];
+  state.config.workers[1].readOnlyPaths = ['shared.js'];
+  const result = await runGatewayScopedRepair(state.config);
+  assert.equal(result.passed, true); assert.equal(state.requests.length, 3);
+  assert.deepEqual(state.requests.map(request => request.prompt.readOnlyFiles.map(file => file.path)), [
+    [], ['shared.js'], ['shared.js', 'notes.txt'],
+  ]);
+  assert.deepEqual(state.requests[2].prompt.editableFiles.map(file => file.path), state.config.task.editPaths);
+  assert.deepEqual(state.checked.map(check => check.phase), ['initial', 'fallback']);
+  assert.equal(result.costMicros, 15);
+});
+
+test('worker context selections are copied before asynchronous work begins', async () => {
+  const state = setup(); state.config.workers[0].readOnlyPaths = [];
+  const run = runGatewayScopedRepair(state.config);
+  state.config.workers[0].readOnlyPaths.push('second.js');
+  await run;
+  assert.deepEqual(state.requests[0].prompt.readOnlyFiles, []);
+});
+
+test('an omitted worker context selection preserves all sibling and supplied files', async () => {
+  const state = setup(); state.config.contextFiles = [{ path: 'shared.js', content: 'shared context' }];
+  await runGatewayScopedRepair(state.config);
+  assert.deepEqual(state.requests.map(request => request.prompt.readOnlyFiles.map(file => file.path)), [
+    ['second.js', 'shared.js'], ['first.js', 'shared.js'],
+  ]);
+});
+
+test('invalid worker context selections stop before reservation or dispatch', async () => {
+  for (const paths of [null, 'second.js', ['first.js'], ['unknown.js'], ['../second.js'], ['second.js', 'second.js']]) {
+    const state = setup(); state.config.workers[0].readOnlyPaths = paths;
+    await assert.rejects(runGatewayScopedRepair(state.config), /invalid_gateway_worker_context/);
+    assert.equal(state.requests.length, 0); assert.equal(state.ledger.attempts.length, 0);
+  }
+});
+
 test('line-range workers omit copied search text and still require complete-task verification', async () => {
   const state = setup({ answer: ({ prompt }) => response(JSON.stringify({ edits: prompt.editableFiles.map(file => ({
     path: file.path, startLine: 1, endLine: 1, replace: 'fixed',
