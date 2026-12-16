@@ -45,6 +45,8 @@ The initial cycle test verified termination and identity, but missed duplicate w
 
 ## Consequence
 
+The [follow-up repair study](fusion-mergo-repair.md) records four rejected repairs and a broader, independently frozen alias challenge.
+
 The workflow can find large allocation reductions, but that is insufficient evidence of a correct optimization. This transfer attempt has no improved artifact qualified by the expanded checks. Keep the baseline and make the added contracts part of any repair trial before spending on more samples.
 
 This remains one library and three chains from one provider family, with finite hand-written checks. No general equivalence, production policy, race-detector or multi-platform claim follows.

@@ -1,0 +1,50 @@
+package mergo
+import("crypto/sha256";"encoding/json";"fmt";"reflect";"testing")
+type fusionAliasPointers struct {A *int;B *int}
+type fusionAliasInterfaces struct {A interface{};B interface{}}
+type fusionAliasScalar struct {Type string;Value int;Nil bool}
+type fusionAliasState struct {A fusionAliasScalar;B fusionAliasScalar;Shared bool}
+func fusionAliasView(a,b interface{}) fusionAliasState {
+ scalar:=func(value interface{})fusionAliasScalar{
+  result:=fusionAliasScalar{Type:fmt.Sprintf("%T",value)};v:=reflect.ValueOf(value)
+  if !v.IsValid() {result.Nil=true;return result}
+  if v.Kind()==reflect.Ptr {if v.IsNil(){result.Nil=true;return result};v=v.Elem()}
+  if v.Kind()==reflect.Int {result.Value=int(v.Int())};return result
+ }
+ av,bv:=reflect.ValueOf(a),reflect.ValueOf(b);same:=false
+ if av.IsValid()&&bv.IsValid()&&av.Kind()==reflect.Ptr&&bv.Kind()==reflect.Ptr {same=av.Pointer()==bv.Pointer()}
+ return fusionAliasState{scalar(a),scalar(b),same}
+}
+type fusionAliasHook struct {Calls *int}
+func(h fusionAliasHook) Transformer(typ reflect.Type)func(reflect.Value,reflect.Value)error{
+ if typ.Kind()!=reflect.Int{return nil};return func(dst,src reflect.Value)error{*h.Calls++;if dst.CanSet(){dst.SetInt(src.Int())};return nil}
+}
+func fusionAliasRecord(t *testing.T,id string,value interface{}) {
+ encoded,err:=json.Marshal(value);if err!=nil{t.Fatal(err)}
+ t.Logf("FUSION_ALIAS {\"id\":%q,\"sha256\":\"%x\"}",id,sha256.Sum256(encoded))
+}
+type fusionAliasCycle struct {Values []int;Next *fusionAliasCycle}
+func TestFusionAliasMatrix(t *testing.T) {
+ for kind:=0;kind<2;kind++ {for mask:=0;mask<256;mask++ {
+  id:=fmt.Sprintf("alias/%d/%d",kind,mask)
+  t.Run(id,func(t *testing.T){
+   dv1,dv2,sv1,sv2:=0,0,0,0;if mask&4!=0{dv1=3;dv2=3};if mask&8!=0{sv1=1};if mask&16!=0{sv2=2}
+   da,db,sa,sb:=&dv1,&dv2,&sv1,&sv2;if mask&1!=0{db=da};if mask&2!=0{sb=sa}
+   calls:=0;options:=[]func(*Config){};if mask&32!=0{options=append(options,WithOverride)}
+   if mask&64!=0{options=append(options,WithoutDereference)}
+   if mask&128!=0{options=append(options,WithTransformers(fusionAliasHook{&calls}))}
+   before:=fusionAliasView(sa,sb);var result,after fusionAliasState;var err error
+   if kind==0{dst:=fusionAliasPointers{da,db};src:=fusionAliasPointers{sa,sb};err=Merge(&dst,src,options...);result=fusionAliasView(dst.A,dst.B);after=fusionAliasView(src.A,src.B)
+   }else{dst:=fusionAliasInterfaces{da,db};src:=fusionAliasInterfaces{sa,sb};err=Merge(&dst,src,options...);result=fusionAliasView(dst.A,dst.B);after=fusionAliasView(src.A,src.B)}
+   message:="";if err!=nil{message=err.Error()}
+   fusionAliasRecord(t,id,struct{Result fusionAliasState;Before fusionAliasState;After fusionAliasState;Calls int;Error string}{result,before,after,calls,message})
+  })
+ }}
+ for mask:=0;mask<16;mask++ {id:=fmt.Sprintf("cycle/%d",mask);t.Run(id,func(t *testing.T){
+  dst,src:=&fusionAliasCycle{},&fusionAliasCycle{};dst.Next=dst;src.Next=src
+  if mask&4!=0{dst.Values=[]int{3}};if mask&8!=0{src.Values=[]int{1}}
+  options:=[]func(*Config){};if mask&1!=0{options=append(options,WithOverride)};if mask&2!=0{options=append(options,WithAppendSlice)}
+  err:=Merge(dst,src,options...);message:="";if err!=nil{message=err.Error()}
+  fusionAliasRecord(t,id,struct{Dst []int;Src []int;DstCycle bool;SrcCycle bool;Error string}{dst.Values,src.Values,dst.Next==dst,src.Next==src,message})
+ })}
+}
