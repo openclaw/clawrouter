@@ -1,0 +1,94 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {runGatewaySourceDiscovery} from '../scripts/fusion-gateway-discovery.mjs';
+import {createGatewayTransport} from '../scripts/fusion-gateway-transport.mjs';
+import {SpendLedger} from '../scripts/fusion-agent-benchmark.mjs';
+
+function setup(actions, overrides = {}) {
+  const requests = [];
+  const ledger = new SpendLedger({trialBudgetMicros: 200, campaignBudgetMicros: 200, priorCostMicros: 0}, async () => {});
+  const transport = createGatewayTransport({baseUrl: 'https://router.example', apiKey: 'test-key',
+    fetcher: async (_url, options) => {
+      assert.ok(ledger.attempts.at(-1).reservationMicros > 0);
+      requests.push(JSON.parse(options.body));
+      const action = actions[requests.length - 1];
+      return typeof action === 'function' ? action(options) : Response.json({model: 'example/small',
+        choices: [{message: {role: 'assistant', content: typeof action === 'string' ? action : JSON.stringify(action)}, finish_reason: 'stop'}],
+        usage: {prompt_tokens: 2, completion_tokens: 3, total_tokens: 5}});
+    }});
+  const config = {transport, ledger, pricing: {costBasis: 'gateway_client_estimate', quote: () => 20, estimate: () => 5},
+    trialId: 'discovery', model: 'example/small',
+    modelInput: {instanceId: 'example__repo-1', repository: 'example/repo', baseCommit: 'a'.repeat(40),
+      issues: [{number: 1, title: 'Handle empty input', body: 'Return zero for empty input.', hidden: 'private-test-name'}],
+      evaluation: {referencePatch: 'private-gold-patch'}, hints: 'private-hint'},
+    files: [{path: 'src/value.go', content: 'package value\nfunc Value() int { return 1 }\n'}], ...overrides};
+  return {config, ledger, requests};
+}
+const select = {action: 'select', editPaths: ['src/value.go'], readOnlyPaths: [], selectors: ['src/value.go:1-2']};
+
+test('discovers from issue-only input and settles every action before freezing selection', async () => {
+  const state = setup([{action: 'list'}, {action: 'read', selectors: ['src/value.go']}, select]);
+  const result = await runGatewaySourceDiscovery(state.config);
+  assert.deepEqual(result.selection.editPaths, ['src/value.go']);
+  assert.equal(result.costMicros, 15); assert.equal(state.ledger.total(), 15);
+  assert.equal(result.discovery.closed, true); assert.equal(result.discovery.actions.length, 3);
+  assert.ok(Object.isFrozen(result.selection));
+  assert.doesNotMatch(JSON.stringify(state.requests), /private-test-name|private-gold-patch|private-hint/);
+  assert.doesNotMatch(JSON.stringify(result), /func Value|Return zero/);
+  assert.match(state.requests[2].messages.at(-1).content, /func Value/);
+});
+
+test('exhausted turn budget stops without an extra call', async () => {
+  const state = setup([{action: 'list'}], {maxTurns: 1});
+  await assert.rejects(runGatewaySourceDiscovery(state.config), /discovery_turn_limit/);
+  assert.equal(state.requests.length, 1); assert.equal(state.ledger.total(), 5);
+});
+
+test('prompt bound rejects before reservation or transmission', async () => {
+  const state = setup([select], {maxPromptBytes: 1024});
+  state.config.modelInput.issues[0].body = 'x'.repeat(2048);
+  await assert.rejects(runGatewaySourceDiscovery(state.config), /discovery_prompt_limit/);
+  assert.equal(state.requests.length, 0); assert.equal(state.ledger.total(), 0);
+});
+
+test('invalid actions and non-JSON replies fail after accounting without a retry', async () => {
+  for (const action of ['bad json', {action: 'execute', command: 'go test'}, {...select, editPaths: ['../secret']}]) {
+    const state = setup([action]);
+    await assert.rejects(runGatewaySourceDiscovery(state.config));
+    assert.equal(state.requests.length, 1); assert.equal(state.ledger.total(), 5);
+  }
+});
+
+test('refusal stops after its settled call', async () => {
+  const state = setup([() => Response.json({model: 'example/small',
+    choices: [{message: {role: 'assistant', content: null, refusal: 'declined'}, finish_reason: 'stop'}],
+    usage: {prompt_tokens: 2, completion_tokens: 3, total_tokens: 5}})]);
+  await assert.rejects(runGatewaySourceDiscovery(state.config), /provider_refused/);
+  assert.equal(state.requests.length, 1); assert.equal(state.ledger.total(), 5);
+});
+
+test('missing usage blocks accounting and no subsequent call is made', async () => {
+  const state = setup([() => Response.json({choices: []})]);
+  await assert.rejects(runGatewaySourceDiscovery(state.config), /gateway_group_accounting_failed/);
+  assert.equal(state.requests.length, 1); assert.equal(state.ledger.total(), 20); assert.equal(state.ledger.blocked, true);
+});
+
+test('already aborted discovery sends nothing', async () => {
+  const state = setup([select], {signal: AbortSignal.abort()});
+  await assert.rejects(runGatewaySourceDiscovery(state.config), {name: 'AbortError'});
+  assert.equal(state.requests.length, 0); assert.equal(state.ledger.total(), 0);
+});
+
+test('deadline abort joins transport and retains its unresolved reservation', async () => {
+  const state = setup([options => new Promise((_, reject) => options.signal.addEventListener('abort',
+    () => reject(new Error('aborted')), {once: true}))], {deadlineMs: 20});
+  await assert.rejects(runGatewaySourceDiscovery(state.config), /gateway_group_accounting_failed/);
+  assert.equal(state.requests.length, 1); assert.equal(state.ledger.total(), 20); assert.equal(state.ledger.blocked, true);
+});
+
+test('a later prompt overflow preserves settled cost and prevents another dispatch', async () => {
+  const state = setup([{action: 'read', selectors: ['src/value.go']}], {maxPromptBytes: 1800});
+  state.config.files[0].content = 'x'.repeat(2000) + '\n';
+  await assert.rejects(runGatewaySourceDiscovery(state.config), /discovery_prompt_limit/);
+  assert.equal(state.requests.length, 1); assert.equal(state.ledger.total(), 5);
+});
