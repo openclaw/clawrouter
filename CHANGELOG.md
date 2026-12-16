@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Record the media-parser Fusion comparison, including a verified fallback rescue and its latency tradeoff.
+
 - Report the corrected emitter Fusion comparison, including cheap-model sufficiency and its failed latency gate.
 
 - Document cached-source qualification and an independently held-back preservation test for further Fusion evaluation.
