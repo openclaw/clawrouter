@@ -133,3 +133,5 @@ with exact patches, costs and warm measurements.
 A [matched latency follow-up](fusion-spew-matched-latency.md) checks all five Spew
 variants in balanced order within each process. It retains the cheap refinement
 result while rejecting a latency-based promotion of the mixed path.
+
+For noisy performance measurements, use the [paired comparison gate](fusion-paired-comparison.md) after correctness checks. It compares every declared control and profile in each run, rather than accepting a lower isolated timing sample.
