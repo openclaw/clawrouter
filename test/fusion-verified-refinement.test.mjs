@@ -158,3 +158,56 @@ test('the shared deadline covers baseline verification before spending', async (
   } finally { clearTimeout(keepAlive); }
   assert.equal(calls, 0);
 });
+
+test('a verified target skips later calls in the recorded Mergo sequence', async () => {
+  const report = JSON.parse(await readFile(new URL('../docs/fusion-mergo-qualified-results.json', import.meta.url)));
+  assert.equal(report.expandedChecksPassed, true);
+  const quality = report.rows[0].publicQuality;
+  let calls = 0;
+  const result = await runVerifiedRefinement({ artifact: 'baseline', targetQuality: quality,
+    attempts: report.steps.map((step, i) => ({ id: String(i), model: step.model, maxCostMicros: step.costMicros })),
+    budgetMicros: report.newCostMicros,
+    invoke: async ({ id }) => { calls++; return { artifact: id, costMicros: report.steps[Number(id)].costMicros }; },
+    verify: async ({ artifact }) => passed(artifact === 'baseline' ? [30, 114] : quality),
+  });
+  assert.equal(calls, 1); assert.equal(result.artifact, '0');
+  assert.equal(result.costMicros, report.steps[0].costMicros);
+  assert.equal(report.newCostMicros - result.costMicros, 3660);
+  assert.equal(result.maximumCostMicros, report.newCostMicros);
+  assert.equal(result.stopReason, 'target-reached'); assert.equal(result.skippedAttempts, 1);
+});
+
+test('targets use every verified dimension and cannot be changed by callbacks', async () => {
+  const target = [2, 4], seen = [];
+  const result = await runVerifiedRefinement({ artifact: 'seed', targetQuality: target,
+    attempts: ['broken', 'partial', 'met', 'unused'].map(id => attempt(id)), budgetMicros: 40,
+    invoke: async ({ id }) => { seen.push(id); target[0] = 999; target[1] = 999; return { artifact: id, costMicros: 1 }; },
+    verify: async ({ artifact }) => artifact === 'broken' ? { passed: false, quality: [0, 0] }
+      : passed(artifact === 'seed' ? [5, 6] : artifact === 'partial' ? [2, 5] : [2, 4]),
+  });
+  assert.deepEqual(seen, ['broken', 'partial', 'met']);
+  assert.deepEqual(result.quality, [2, 4]); assert.equal(result.skippedAttempts, 1);
+});
+
+test('a baseline meeting the target still requires verification and full plan validation', async () => {
+  let calls = 0;
+  const options = { artifact: 'seed', attempts: [attempt('unused')], budgetMicros: 10, initialCostMicros: 7,
+    targetQuality: [2], invoke: async () => { calls++; throw new Error('must not call'); }, verify: async () => passed([1]) };
+  const result = await runVerifiedRefinement(options);
+  assert.equal(result.checks, 1); assert.equal(result.costMicros, 0); assert.equal(result.totalCostMicros, 7);
+  assert.equal(result.improved, false); assert.deepEqual(result.steps, []); assert.equal(result.skippedAttempts, 1);
+  await assert.rejects(runVerifiedRefinement({ ...options, budgetMicros: 9 }), /refinement_over_budget/);
+  await assert.rejects(runVerifiedRefinement({ ...options, verify: async () => ({ passed: false }) }), /unverified_refinement_baseline/);
+  for (const targetQuality of [[], [NaN], [-1], [1, 2], Array(1), '1'])
+    await assert.rejects(runVerifiedRefinement({ ...options, targetQuality }));
+  assert.equal(calls, 0);
+});
+
+test('unmet targets exhaust attempts and omitted targets retain the existing result shape', async () => {
+  const options = { artifact: 'seed', attempts: [attempt('one')], budgetMicros: 10,
+    invoke: async () => ({ artifact: 'equal', costMicros: 1 }), verify: async () => passed([2]) };
+  const targeted = await runVerifiedRefinement({ ...options, targetQuality: [1] });
+  assert.equal(targeted.stopReason, 'attempts-exhausted'); assert.equal(targeted.skippedAttempts, 0);
+  const existing = await runVerifiedRefinement(options);
+  assert.equal(Object.hasOwn(existing, 'stopReason'), false); assert.equal(Object.hasOwn(existing, 'skippedAttempts'), false);
+});

@@ -24,13 +24,16 @@ function verdict(value, dimensions) {
 }
 
 export async function runVerifiedRefinement({ artifact, attempts, budgetMicros, initialCostMicros = 0,
-  invoke, verify, onStep = () => {}, deadlineMs = 900000, signal: callerSignal, includePreviousAttempt = false }) {
+  invoke, verify, onStep = () => {}, deadlineMs = 900000, signal: callerSignal, includePreviousAttempt = false, targetQuality }) {
   assert.ok(artifact !== null && artifact !== undefined, 'missing_refinement_baseline');
   assert.ok(Number.isSafeInteger(budgetMicros) && budgetMicros >= 0, 'invalid_refinement_budget');
   assert.ok(Number.isSafeInteger(initialCostMicros) && initialCostMicros >= 0, 'invalid_refinement_initial_cost');
   assert.ok(Number.isSafeInteger(deadlineMs) && deadlineMs >= 1 && deadlineMs <= 1800000, 'invalid_refinement_deadline');
   assert.ok(typeof invoke === 'function' && typeof verify === 'function' && typeof onStep === 'function', 'invalid_refinement_callback');
   assert.equal(typeof includePreviousAttempt, 'boolean', 'invalid_refinement_previous_attempt_option');
+  if (targetQuality !== undefined) assert.ok(Array.isArray(targetQuality) && targetQuality.length >= 1 && targetQuality.length <= 16
+    && [...targetQuality].every(score => Number.isFinite(score) && score >= 0), 'invalid_refinement_target');
+  const target = targetQuality === undefined ? undefined : [...targetQuality];
   assert.ok(Array.isArray(attempts) && attempts.length >= 1 && attempts.length <= 8, 'invalid_refinement_attempts');
   const planned = structuredClone(attempts), ids = new Set();
   let maximumCostMicros = 0;
@@ -54,8 +57,11 @@ export async function runVerifiedRefinement({ artifact, attempts, budgetMicros, 
   let best = await check(bestArtifact, 'baseline', null, null);
   assert.ok(best.passed, 'unverified_refinement_baseline');
   const baselineQuality = [...best.quality], steps = [];
+  assert.ok(target === undefined || target.length === baselineQuality.length, 'invalid_refinement_target_dimensions');
+  const targetReached = () => target !== undefined && best.quality.every((score, i) => score <= target[i]);
   let feedback = structuredClone(best), previousAttempt = null;
   for (const attempt of planned) {
+    if (targetReached()) break;
     const generated = structuredClone(await bounded(signal, () => invoke({ ...attempt,
       baseline: { artifact: structuredClone(bestArtifact), verification: structuredClone(best) },
       feedback: structuredClone(feedback), signal,
@@ -88,5 +94,7 @@ export async function runVerifiedRefinement({ artifact, attempts, budgetMicros, 
   signal.throwIfAborted();
   return { artifact: bestArtifact, verification: structuredClone(best), baselineQuality, quality: [...best.quality],
     improved: steps.some(step => step.status === 'accepted'), steps, checks, costMicros,
-    totalCostMicros: initialCostMicros + costMicros, maximumCostMicros };
+    totalCostMicros: initialCostMicros + costMicros, maximumCostMicros,
+    ...(target === undefined ? {} : { stopReason: targetReached() ? 'target-reached' : 'attempts-exhausted',
+      skippedAttempts: planned.length - steps.length }) };
 }
