@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Record the scoped Fusion CLI's authenticated live gateway qualification and its limits.
+
 - Add an opt-in scoped Fusion CLI with catalog pricing, persistent accounting and verified output artifacts.
 
 - Report small-worker Fusion cost savings and the failed paired latency gate.

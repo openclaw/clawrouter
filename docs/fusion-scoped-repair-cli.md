@@ -75,3 +75,27 @@ The output directory contains:
 - `failure.json`: a redacted failure status for interrupted or incomplete runs. It is written after outstanding model calls and verifier work settle.
 
 Standard output is a compact cost/pass summary. Exit status is nonzero for failure, interruption or a final rejected artifact. SIGINT and SIGTERM cancel work and wait for accounting and active verification; an uncooperative verifier can delay exit. The caller does not retry an existing directory, resume uncertain calls, apply files or reconcile provider invoices. Review the artifact and check its source digests before applying it. For a later campaign run, supply an updated `priorCostMicros`; this local ledger does not discover other clients' spending.
+
+## Live gateway qualification
+
+The published caller at `43b54bcb6b0d3fa0758d903bb501445bd5c07935` completed one authenticated run against a deployed ClawRouter gateway. It used two `openai/gpt-6-luna` workers at medium effort, a 512-token completion limit, the same model as an unused fallback, and a catalog fetched with the same service-scoped proxy key. A local verifier parsed the two JSON settings artifacts and checked their exact expected values without executing generated source.
+
+| Observation | Result |
+| --- | --- |
+| Initial calls / fallback calls | 2 / 0 |
+| Verified artifacts | 2 / 2 |
+| Original source files | Unchanged |
+| Reported input / output tokens | 563 / 164 |
+| Catalog-priced model estimate | $0.000139 |
+| Preflight maximum for all three permitted calls | $0.006332 |
+
+Captured gateway request hashes matched the frozen request bodies. Both responses had successful HTTP status and matching provider/model identities; their usage repriced to the settled local ledger. The test exercised gateway authentication, ordinary chat transport, file-scoped composition, catalog pricing, persistent accounting and artifact publication.
+
+This is a functional integration result, not a performance or generalization benchmark. Response capture buffered responses and added journal I/O, so its timing cannot establish a latency gain. It did not reconcile provider invoices, qualify arbitrary verifier modules or code repairs, change a deployment, or promote a default Fusion policy. The [repository repair studies](fusion-three-repository-smoke.md) have separate quality and timing evidence.
+
+Private receipts are bound by these SHA-256 identities:
+
+- Frozen request plan: `c50c6b5151540e23199f5f3202402d78895b20d39c83872073696b41c4e98d41`.
+- Capture execution plan: `353d3941d2eb3a7b5c29abf243e2e2d49ec997a911a69abd4c76d7355d0bf7a4`.
+- Caller result: `2e533e6ab44a7df2f61bf45fe7c0864e3b788f3b8efb5113949cdd2462cdbcd1`.
+- Client-side audit: `b6065ed86c77a4982ac8fb3f7382d8f6775555a8b16b06f8bd4f921807fd4d24`.
