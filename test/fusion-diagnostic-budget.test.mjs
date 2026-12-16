@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import test from 'node:test';
+import {assertPublishedModules} from './helpers/fusion-study-modules.mjs';
 import {runVerifiedWorkflow,runDirectReviewWorkflow} from '../scripts/fusion-verified-workflow.mjs';
 const read=path=>readFile(new URL('./fixtures/fusion/'+path,import.meta.url));
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
@@ -33,7 +34,8 @@ test('gate requires real cheap repair rescue and no quality or efficiency loss',
  for(const r of data.summary.perSource){assert.equal(r.costRatio,row(r.task,'reverse-cascade').costMicros/row(r.task,'conditional-strong').costMicros);assert.equal(r.normalizedCostRatio,row(r.task,'reverse-cascade').normalizedMicros/row(r.task,'conditional-strong').normalizedMicros);assert.equal(r.elapsedRatio,row(r.task,'reverse-cascade').elapsedMs/row(r.task,'conditional-strong').elapsedMs);}
 });
 test('patches and private replay bind the reported scope without claiming production',async()=>{
- for(const call of data.calls)if(call.patch)assert.equal(hash(await read(call.patch)),call.patchSha256);for(const key of ['qualification','baseQualification','previousStudy'])assert.equal(hash(await read(data[key].file)),data[key].sha256);for(const [name,sha]of Object.entries(data.publishedModules))assert.equal(hash(await readFile(new URL('../scripts/'+name,import.meta.url))),sha);
+ for(const call of data.calls)if(call.patch)assert.equal(hash(await read(call.patch)),call.patchSha256);for(const key of ['qualification','baseQualification','previousStudy'])assert.equal(hash(await read(data[key].file)),data[key].sha256);
+ assertPublishedModules(data.publishedModules);
  const a=data.receiptReplay;assert.equal(a.status,'audited');assert.equal(a.resultSha256,data.privateResultSha256);assert.equal(a.generationReceipts,data.modelCalls);assert.equal(a.nativeReceipts,data.nativeRuns);assert.equal(a.groups,data.groups.length);assert.equal(a.sourceCount,3);assert.equal(a.selectionCount,30);assert.equal(a.newModelCalls,0);assert.equal(a.newNativeRuns,0);assert.equal(data.nativeRuns,3+data.calls.filter(c=>c.visible).length+new Set(data.records.filter(r=>r.hidden).map(r=>r.hidden.receiptId)).size);assert.ok(data.nativeRuns<=51);assert.equal(data.prospective,true);assert.equal(data.productionQualified,false);assert.equal(data.heldOutEligible,false);assert.equal(data.rawReceiptsPublished,false);
 });
 

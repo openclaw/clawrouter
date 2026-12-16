@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import test from 'node:test';
+import {assertPublishedModules} from './helpers/fusion-study-modules.mjs';
 import {compareReviewPolicies} from '../scripts/fusion-review-comparison.mjs';
 import {runVerifiedWorkflow} from '../scripts/fusion-verified-workflow.mjs';
 const read=path=>readFile(new URL('./fixtures/fusion/'+path,import.meta.url));
@@ -29,7 +30,7 @@ test('physical accounting does not sum shared policy costs',()=>{
 });
 test('patches, runtime and qualified input identities are pinned',async()=>{
  for(const call of data.calls)if(call.patch)assert.equal(hash(await read(call.patch)),call.patchSha256);
- for(const[name,sha]of Object.entries(data.publishedModules))assert.equal(hash(await readFile(new URL('../scripts/'+name,import.meta.url))),sha);
+ assertPublishedModules(data.publishedModules);
  assert.equal(hash(await read(data.qualification.file)),data.qualification.sha256);
 });
 test('replay coverage and scope remain explicit',()=>{

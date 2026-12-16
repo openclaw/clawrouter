@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import test from 'node:test';
+import {assertPublishedModules} from './helpers/fusion-study-modules.mjs';
 import {summarizePairedEfficiency} from '../scripts/fusion-paired-efficiency-summary.mjs';
 const read=p=>readFile(new URL('../docs/'+p,import.meta.url));
 const hash=x=>createHash('sha256').update(x).digest('hex');
@@ -32,7 +33,7 @@ test('physical costs, native checks and reserved budget reconcile',()=>{
 test('published patches and previous study stay bound to evidence identities',async()=>{
  assert.equal(hash(await read(data.previousStudy.file)),data.previousStudy.sha256);
  const ids=new Set();for(const row of data.records){assert.match(row.responseIdentitySha256,/^[a-f0-9]{64}$/);assert.ok(!ids.has(row.responseIdentitySha256));ids.add(row.responseIdentitySha256);if(row.patch)assert.equal(hash(await read(row.patch)),row.patchSha256);}
- for(const [name,sha] of Object.entries(data.publishedModules))assert.equal(hash(await readFile(new URL('../scripts/'+name,import.meta.url))),sha);
+ assertPublishedModules(data.publishedModules);
 });
 test('replay covers every model and native receipt without new calls',()=>{
  assert.equal(data.receiptReplay.status,'audited');assert.equal(data.receiptReplay.resultSha256,data.privateResultSha256);assert.equal(data.receiptReplay.selectedOutcomes,9);assert.equal(data.receiptReplay.generationReceipts,data.modelCalls);assert.equal(data.receiptReplay.nativeReceipts,data.nativeRuns);assert.equal(data.receiptReplay.newModelCalls,0);assert.equal(data.receiptReplay.newNativeRuns,0);
