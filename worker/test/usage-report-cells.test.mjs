@@ -196,6 +196,17 @@ function bulk(s,count,at,padding=0,principal='alice@example.com',prefix='bulk-')
  s.sql.exec("WITH RECURSIVE n(i) AS (VALUES(0) UNION ALL SELECT i+1 FROM n WHERE i+1<?) INSERT INTO usage_events(id,occurred_at_ms,tenant_id,policy_id,provider,status,actual_cost_micros,event_json,principal_key) SELECT ?||i,?,?,?,'openai','success',0,json_object('model','g','metadata',?),? FROM n",count,prefix,at,s.tenantId,s.policyId,'x'.repeat(padding),principal);
 }
 const capturedWork=f=>{const captured=[];f.hook=async(call,response)=>{if(call.body.action==='capture')captured.push((await response.clone().json()).value.work);return response;};return captured;};
+test('a paused personal report stops at the first excess byte and never publishes its prefix',async t=>{
+ const f=await completeFixture(t,1),[s]=f.shards.values();await f.personal();
+ s.sql.databaseSize=9.5*1024**3;
+ bulk(s,1300,f.now-hour/2,65536);
+ const captured=capturedWork(f);
+ assert.deepEqual(await f.read({intent:'browse'}),{kind:'unavailable',reason:'capacity'});
+ const [w]=captured;assert.equal(w.paused,'storage');
+ assert.equal(w.plan,'raw');assert.ok(w.bytes>limits.inputBytes&&w.bytes<=limits.inputBytes+66000,JSON.stringify(w));
+ assert.deepEqual(w.probe,{rows:w.rows,bytes:w.bytes});assert.equal(plans(f).length,0);assert.equal(f.owner.usageCuts.roots.size,0);
+});
+
 test('a rejected cells probe is charged to the report even when the raw plan is chosen',{timeout:60000},async t=>{
  const c=clock(t),f=await completeFixture(t,1),s=[...f.shards.values()][0];
  await f.ingest(0,event(f,'a',c.now-hour/2));retained(s);await fold(c,s);
@@ -250,6 +261,17 @@ test('retained personal reads skip the shared tail when no whole slot has a scop
   assert.deepEqual(w.probe,{rows:calls,bytes:w.bytes});assert.equal(w.afterFold.rows,1);
   complete(await f.continuation({kind:'release',query:r.query,cut:r.cut}));
  }
+});
+
+test('personal plans avoid an unrelated short tail and never measure fully folded edges twice', async t=>{
+ const c=clock(t,Date.UTC(2026,11,11,12,7)),f=await completeFixture(t,1),[s]=f.shards.values();await f.personal();
+ bulk(s,1,c.now-hour/2,0,'bob@example.com','foreign-');await fold(c,s);
+ bulk(s,15000,c.now-hour/2,0,'bob@example.com','tail-');bulk(s,1,c.now-hour/2);
+ const captured=capturedWork(f);
+ assert.equal(complete(await f.read()).metrics.calls,1);assert.equal(captured[0].probe.rows,1);
+ bulk(s,1200,f.now-1,1000,'alice@example.com','edge-');await fold(c,s);
+ assert.equal(complete(await f.read()).metrics.calls,1201);
+ const w=captured.at(-1);assert.equal(w.rows,1200);assert.equal(w.probe.bytes,w.bytes);
 });
 
 test('a winning personal raw plan only probes one matching cell before rejecting a wide tail',async t=>{

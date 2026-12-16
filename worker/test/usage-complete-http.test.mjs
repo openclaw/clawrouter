@@ -29,8 +29,12 @@ test('unavailable reports identify the failed stage without forwarding private e
   assert.equal(failed.headers.get('ClawRouter-Usage-Failure'),expected);
   assert.doesNotMatch(await failed.text(),/private detail|category/);
  }
- for(const [flags,expected] of [[{overloaded:true},'overloaded'],[{durableObjectReset:true},'reset'],[{},'transport']]){
-  f.hook=entry=>{if(entry.body.action==='capture')throw Object.assign(Error('private detail'),flags);};
+ for(const [flags,expected,cause=''] of [
+  [{overloaded:true},'overloaded'],[{durableObjectReset:true},'reset'],[{},'transport'],
+  [{durableObjectReset:true},'storage_full','SQLITE_FULL'],[{durableObjectReset:true},'cpu','exceeded its CPU time limit'],
+  [{durableObjectReset:true},'io','SQLITE_IOERR'],[{durableObjectReset:true},'memory','SQLITE_NOMEM'],
+ ]){
+  f.hook=entry=>{if(entry.body.action==='capture')throw Object.assign(Error(cause+' private detail'),flags);};
   const failed=await f.http(path,f.headers);
   assert.equal(failed.status,503);
   assert.equal(failed.headers.get('ClawRouter-Usage-Failure'),'capture-'+expected);

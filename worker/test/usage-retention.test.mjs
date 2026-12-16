@@ -75,6 +75,26 @@ test("expired backlog preserves receipts, rolling totals, projection coverage an
   assert.equal(f.alarm(), now + 900_000);
 });
 
+test("a pressured expiry backlog yields to reads and continues across an alarm retry", async t => {
+  const f = fixture(t), { sql } = f.state.storage;
+  for (let i = 0; i < 501; i++) f.insert(f.event(i, { policy_id: "policy", occurred_at_ms: cutoff - 1 }));
+  f.insert(f.event(501, { policy_id: "policy", occurred_at_ms: now - 1000 }));
+  const rows = () => f.db.prepare("SELECT COUNT(*) AS n FROM usage_events").get().n;
+  sql.databaseSize = 9.5 * 1024**3;
+  await f.open().alarm();
+  const left = rows();
+  assert.ok(left > 1 && left < 502);
+  assert.equal(f.alarm(), now + 500);
+  const scope = {kind:"admin"};
+  assert.deepEqual(await (await f.open().fetch(snapshotRequest(scope))).json(), legacySnapshot(f.db,scope,now));
+  sql.databaseSize = 0;
+  await f.open().alarm({isRetry:true, retryCount:1});
+  assert.ok(rows() > 1 && rows() < left - 4);
+  await f.open().alarm();
+  assert.equal(rows(),1);
+  assert.equal(f.db.prepare("SELECT SUM(request_count) AS n FROM usage_rollups").get().n,1);
+});
+
 test("a complete read wakes orphan-only retention without waiting for alarm storage", async t => {
   const f = fixture(t), held = holdAlarmLookup(f), alarms = [];
   f.db.prepare(`WITH RECURSIVE n(i) AS (VALUES(1) UNION ALL SELECT i+1 FROM n WHERE i < 4001)

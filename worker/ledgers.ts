@@ -14,7 +14,7 @@ import { mergePrincipalUsage, usageCutoffs, usageDayMs, usageShardName, type Pri
 import { errorResponse, json, normalizeEmail, readJson } from "./utils.ts";
 import { dispatchCompleteUsageShard } from "./usage-report-store.ts";
 import { backfillUsageRollups, ensureUsageRollups, rollupOwnerCondition, rollupPrincipalKeys, rollupSummaryColumns, usageSummaryColumns, usageRollupAlarmMs, usageRollupProgress } from "./usage-rollups.ts";
-import { ensureUsageReportCells, maintainUsageReportCells, usageReportCellsDue } from "./usage-report-cells.ts";
+import { cellPauseReason, ensureUsageReportCells, maintainUsageReportCells, usageReportCellsDue } from "./usage-report-cells.ts";
 
 export interface UsageIngestReceipt {
   eventId: string;
@@ -271,8 +271,13 @@ export class UsageLedgerObject implements DurableObject {
     return errorResponse("route_not_found", "route not found", 404);
   }
 
-  async alarm(): Promise<void> {
-    const retentionPending = this.cleanup(this.retentionCutoff(Date.now()), usageRetentionBatchSize);
+  async alarm(info?: AlarmInvocationInfo): Promise<void> {
+    const constrained = info?.isRetry || cellPauseReason(this.sql) !== undefined;
+    const retentionPending = this.cleanup(this.retentionCutoff(Date.now()), constrained ? 128 : usageRetentionBatchSize);
+    if (constrained && retentionPending) {
+      await this.state.storage.setAlarm(Date.now() + usageRollupAlarmMs);
+      return;
+    }
     this.state.storage.transactionSync(() => maintainUsageVisibility(this.sql));
     const attributionPending = this.backfillAttribution();
     const before = usageRollupProgress(this.sql).last_rowid;

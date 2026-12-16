@@ -181,7 +181,7 @@ function remainderOf(total: UsageAdditives, selected: UsageAdditives[]): UsageAd
   remainder.costs=remainder.costs.filter(c=>c.calls!==0||c.amountMicros!==0);return remainder;
 }
 function equalAdditives(a: UsageAdditives,b: UsageAdditives): boolean { return stable(a)===stable(b); }
-export type UsageReadStage = 'access' | 'reserve' | 'recheck' | 'release' | 'resume' | 'capture' | 'plan' | 'raw-limit' | 'cells-limit' | 'aggregate' | 'events' | 'validate' | 'publish';
+export type UsageReadStage = 'access' | 'reserve' | 'recheck' | 'release' | 'resume' | 'capture' | 'plan' | 'raw-limit' | 'raw-limit-storage' | 'raw-limit-growth' | 'cells-limit' | 'aggregate' | 'events' | 'validate' | 'publish';
 export interface UsageReadDiagnostic {
   stage: UsageReadStage;
   category?: ReturnType<typeof usageTransportFailure> | 'sql' | 'ledger' | 'http' | 'deadline' | 'aborted';
@@ -306,7 +306,9 @@ function coverageFor(r:ResolvedUsage,c:PrivateCapture,base:CompleteUsageQuery):U
 }
 async function completeGroups(env:Env,op:CompleteOperation,capture:PrivateCapture,query:CompleteUsageQuery,measured:UsageCandidateSize[]):Promise<Omit<CompleteUsageReport,'cut'|'coverage'>>{
   const oversized=measured.find(size=>!fitsShard(size));
-  op.diagnostic.stage=oversized?.plan==='raw'?'raw-limit':oversized?.plan==='cells'?'cells-limit':'plan';
+  op.diagnostic.stage = oversized?.plan === 'raw'
+    ? oversized.paused === 'storage' ? 'raw-limit-storage' : oversized.paused === 'growth' ? 'raw-limit-growth' : 'raw-limit'
+    : oversized?.plan === 'cells' ? 'cells-limit' : 'plan';
   const sizes=allowances(measured);
   op.diagnostic.stage='aggregate';
   const total=emptyAdditives(),groups=new Map<string,CompleteUsageGroup>();let groupBytes=0;

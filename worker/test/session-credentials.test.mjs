@@ -166,6 +166,24 @@ test("activity preserves the legacy blank tenant shard address", async t => {
   assert.deepEqual((await response.json()).credentials[0].activity, activity);
 });
 
+test("only an explicitly retryable activity reset gets a fresh stub inside the same deadline", async t => {
+  const env = await fixture(t, [["live", credential()]]), path = "/v1/session/credentials";
+  for (const [flags, message, expected] of [[{retryable:true},"reset",2],[{},"reset",1],[{retryable:true,overloaded:true},"busy",1],[{retryable:true},"SQLITE_FULL",1]]) {
+    let stubs = 0, reads = 0, signal;
+    env.USAGE_LEDGER = { idFromName: name => name, get() {
+      const n = ++stubs;
+      return { async fetch(url, init) {
+        reads++; signal ??= init.signal; assert.equal(init.signal,signal);
+        if (n === 1) throw Object.assign(Error(message),{durableObjectReset:true,...flags});
+        return Response.json({from:1,activity:[{credentialId:"live",calls:1,tokens:3,lastActiveAt:42}]});
+      } };
+    } };
+    const response = await sessionCredentialsRequest(new Request(`https://clawrouter.example${path}?activity=1`), env, path, session);
+    assert.equal((await response.json()).credentials[0].activity?.calls, expected === 2 ? 1 : undefined);
+    assert.equal(reads,expected); assert.equal(stubs,expected);
+  }
+});
+
 test("stalled activity fetch and body reads abort without hiding keys or healthy policy activity", { timeout: 3000 }, async t => {
   const env = await fixture(t, [["live", credential()]]);
   for (const policyId of ["slow_fetch", "slow_body"]) {
