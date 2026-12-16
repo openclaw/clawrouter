@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Add an opt-in helper for combining qualified original and public Fusion test suites while keeping hidden grading separate.
+
 - Publish the complete three-arm Fusion routing replication, including hidden outcomes, independent model artifacts and its failed per-task latency gate.
 
 - Summarize independent three-arm Fusion routing comparisons with complete-grid validation, per-task latency gates and cost-matched mixture expectations.
