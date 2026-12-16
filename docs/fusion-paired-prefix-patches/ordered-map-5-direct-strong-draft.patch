@@ -1,0 +1,69 @@
+--- a/ordered_map.go
++++ b/ordered_map.go
+@@ -74,6 +74,66 @@
+ 		Comment:       comment,
+ 		InlineComment: inlineComment,
+ 	})
++}
++
++// Rename changes a key without changing its position, value, or comments.
++// It returns false if oldKey is missing or newKey belongs to another entry.
++func (m *OrderedMap) Rename(oldKey, newKey string) bool {
++	if m == nil {
++		return false
++	}
++	i, ok := m.index[oldKey]
++	if !ok {
++		return false
++	}
++	if oldKey == newKey {
++		return true
++	}
++	if _, exists := m.index[newKey]; exists {
++		return false
++	}
++	delete(m.index, oldKey)
++	m.entries[i].Key = newKey
++	m.index[newKey] = i
++	return true
++}
++
++// MoveBefore moves the complete entry for key immediately before beforeKey.
++// It returns false without changes if either key is missing.
++func (m *OrderedMap) MoveBefore(key, beforeKey string) bool {
++	if m == nil {
++		return false
++	}
++	from, ok := m.index[key]
++	if !ok {
++		return false
++	}
++	to, ok := m.index[beforeKey]
++	if !ok {
++		return false
++	}
++	if from == to || from+1 == to {
++		return true
++	}
++
++	entry := m.entries[from]
++	if from < to {
++		// Removing an earlier entry shifts beforeKey one position left.
++		to--
++		copy(m.entries[from:to], m.entries[from+1:to+1])
++	} else {
++		copy(m.entries[to+1:from+1], m.entries[to:from])
++	}
++	m.entries[to] = entry
++
++	first, last := from, to
++	if first > last {
++		first, last = last, first
++	}
++	for i := first; i <= last; i++ {
++		m.index[m.entries[i].Key] = i
++	}
++	return true
+ }
+ 
+ // Delete removes a key. It preserves the order of remaining keys.

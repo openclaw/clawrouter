@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Record the paired fresh-draft repair comparison with physical versus attributed costs and explicit shared outcomes.
+
 - Add caller-side shared-draft repair comparison with separate physical and attributed costs.
 
 - Record the complete verified-repair workflow comparison with unchanged routing and direct-strong controls.

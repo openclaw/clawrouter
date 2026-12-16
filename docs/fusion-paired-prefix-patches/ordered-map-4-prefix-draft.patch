@@ -1,0 +1,64 @@
+--- a/ordered_map.go
++++ b/ordered_map.go
+@@ -88,6 +88,61 @@
+ 	for j := i; j < len(m.entries); j++ {
+ 		m.index[m.entries[j].Key] = j
+ 	}
++}
++
++// Rename changes the key of an entry without changing its position or value.
++// It returns false if the receiver is nil, oldKey does not exist, or newKey
++// already belongs to another entry.
++func (m *OrderedMap) Rename(oldKey, newKey string) bool {
++	if m == nil || m.index == nil {
++		return false
++	}
++	i, ok := m.index[oldKey]
++	if !ok {
++		return false
++	}
++	if oldKey == newKey {
++		return true
++	}
++	if _, exists := m.index[newKey]; exists {
++		return false
++	}
++	delete(m.index, oldKey)
++	m.entries[i].Key = newKey
++	m.index[newKey] = i
++	return true
++}
++
++// MoveBefore moves an entry immediately before another entry, preserving the
++// relative order of all other entries.
++func (m *OrderedMap) MoveBefore(key, beforeKey string) bool {
++	if m == nil || m.index == nil {
++		return false
++	}
++	i, ok := m.index[key]
++	if !ok {
++		return false
++	}
++	j, ok := m.index[beforeKey]
++	if !ok {
++		return false
++	}
++	if i == j || i+1 == j {
++		return true
++	}
++
++	entry := m.entries[i]
++	m.entries = append(m.entries[:i], m.entries[i+1:]...)
++	if i < j {
++		j--
++	}
++	m.entries = append(m.entries, Entry{})
++	copy(m.entries[j+1:], m.entries[j:])
++	m.entries[j] = entry
++	for position := range m.entries {
++		m.index[m.entries[position].Key] = position
++	}
++	return true
+ }
+ 
+ // Keys returns the keys in insertion order.

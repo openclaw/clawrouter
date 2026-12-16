@@ -31,3 +31,5 @@ A branch's attributed cost includes the shared draft. Adding both attributed bra
 A single deadline and cancellation signal cover the comparison. Callback errors, invalid receipts and cancellation stop it; they do not authorize another branch. Callbacks must propagate cancellation to their underlying operations. The caller remains responsible for settling any in-flight provider charge when a callback throws or ignores cancellation. No partial cost total is returned on error.
 
 Select branches using public verification only. Keep hidden grading separate until all selections are complete, and retain failed branches. This helper changes no Worker routing default or production configuration.
+
+The [paired fresh-prefix study](fusion-paired-prefix.md) uses this helper with a separate direct-strong control and explicit physical spending.
