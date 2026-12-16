@@ -1,0 +1,25 @@
+package spew
+import("bytes";"crypto/sha256";"fmt";"reflect";"testing")
+type fusionWriteOnly struct{buffer *bytes.Buffer}
+func(w fusionWriteOnly)Write(p []byte)(int,error){return w.buffer.Write(p)}
+type fusionWriteStrings struct{buffer *bytes.Buffer}
+func(w fusionWriteStrings)Write(p []byte)(int,error){return w.buffer.Write(p)}
+func(w fusionWriteStrings)WriteString(s string)(int,error){return w.buffer.WriteString(s)}
+type fusionWriterValue struct{Name string;N int}
+func(v *fusionWriterValue)String()string{return fmt.Sprintf("payload:%s/%d",v.Name,v.N)}
+func TestFusionSpewPointerWriters(t *testing.T){
+ for shape:=0;shape<3;shape++{for _,depth:=range []int{1,15,16,17,32,64}{for disable:=0;disable<2;disable++{
+  id:=fmt.Sprintf("%d/%d/%d",shape,depth,disable);t.Run(id,func(t *testing.T){
+   base:=reflect.ValueOf(17);if shape==1{base=reflect.ValueOf(fusionWriterValue{"x",7})};if shape==2{base=reflect.Zero(reflect.TypeOf((*int)(nil)))}
+   value:=base;for i:=0;i<depth;i++{next:=reflect.New(value.Type());next.Elem().Set(value);value=next}
+   cfg:=ConfigState{Indent:"  ",DisablePointerAddresses:true,DisableCapacities:true,SortKeys:true,DisableMethods:disable!=0};original:=cfg
+   input:=value.Interface();output:=cfg.Sdump(input);var fallback,strings bytes.Buffer
+   cfg.Fdump(fusionWriteOnly{&fallback},input);cfg.Fdump(fusionWriteStrings{&strings},input)
+   if output!=fallback.String()||output!=strings.String(){t.Fatal("writer paths disagree")}
+   observed:=value;for observed.Kind()==reflect.Ptr&&!observed.IsNil(){observed=observed.Elem()}
+   if shape==0&&observed.Int()!=17{t.Fatal("scalar changed")};if shape==1&&(observed.FieldByName("Name").String()!="x"||observed.FieldByName("N").Int()!=7){t.Fatal("payload changed")};if shape==2&&(observed.Kind()!=reflect.Ptr||!observed.IsNil()){t.Fatal("nil changed")}
+   if !reflect.DeepEqual(cfg,original){t.Fatal("configuration changed")}
+   t.Logf("FUSION_POINTER_WRITER {\"id\":%q,\"sha256\":\"%x\"}",id,sha256.Sum256([]byte(output)))
+  })
+ }}}
+}
