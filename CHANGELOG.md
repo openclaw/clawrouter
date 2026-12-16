@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Add a bounded cross-model versus self-review comparison with explicit shared-draft costs and qualified challenger inputs.
+
 - Record the fresh integrated pgx comparison with verified cheap successes and an unexercised fusion gate.
 
 - Add opt-in recovery for blank-line-only Go import anchors while preserving strict source binding and edit validation.

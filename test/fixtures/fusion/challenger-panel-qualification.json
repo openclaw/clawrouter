@@ -1,0 +1,194 @@
+{
+  "protocolSha256": "18c932012ab617d957f75111f02d8774c94d1483700a07822b23d9c31f938c94",
+  "privateResultSha256": "aeca38283ccf3dcde8a1180778f6c1e6e1de37f7b6e91cfde5b228a7159b51fc",
+  "sourceRevision": "129d1b6c893e15074286ae468f00ab40cac2c17c",
+  "toolchain": {
+    "version": "go version go1.27.3 darwin/arm64",
+    "goSha256": "60fa7fbaac037e24462915e8c19a1c73b02f548df0098b323823d6fbcdd0c764",
+    "inspectorSha256": "ee7dbb15eb0673fea6599d60d0fcefee1816042ee511f356a6072daeb31a3578"
+  },
+  "scope": "Requalify three fixed exposed challengers: Kong with original build.go context from v255, repr with original regression file context from v260, and TOML with v507 public contract. Rebuild public/full projections under current inspector, preserve exact original source context and prompt bytes. Each current reference public/full must pass, each original public must compile and fail. No outcome filtering, new source, downloads, model calls or resource allocation. No fresh-holdout claim.",
+  "sources": [
+    {
+      "label": "kong",
+      "sourceId": "alecthomas/kong@0678fd30af8be8bae6dc9f9c6f143cc549450be2",
+      "publicTestCount": 273,
+      "fullTestCount": 276,
+      "originalTestCount": 270,
+      "publicNamesSha256": "6fcb789a9fa02815a5d6ec5e7cea8c6f9f5ed6317195d78410ddda67478c747f",
+      "fullNamesSha256": "2766ba5369b7b0072feb80c69bfcc248cd6d22fffc89e0625a356b68849cf91d",
+      "originalContext": [
+        {
+          "path": "go.mod",
+          "sha256": "29b0d692b7ac157c1bf58ab8f9e0439956d9148df86dbd52114514d3595c4046"
+        },
+        {
+          "path": "model.go",
+          "sha256": "234f850dda5da9ce1050ad7c2fd5d918f9a527cf543f9aa8f3eb7d791085fe74"
+        },
+        {
+          "path": "visit.go",
+          "sha256": "e2428164efc69e57c228629e62b42307903af4d973dc034f24a756455f7fb128"
+        },
+        {
+          "path": "hooks.go",
+          "sha256": "ff0c89318c47bae65dc615cd09b93865d961534336eaee193270842b3fc2a1d1"
+        },
+        {
+          "path": "util.go",
+          "sha256": "24c674358fa37b33af5ab294a71293becf3396dc381240c090c3c20d2958584e"
+        },
+        {
+          "path": "build.go",
+          "sha256": "d96aca0fd7a33bba6ec4d0a79c333da391a1d921e6fe2be1422b1a6344797154"
+        }
+      ],
+      "originalDigests": {
+        "callbacks.go": "8e6ff36de8b953cca763c43de87f4b5808f40c89b8f166e4d8967fef543b7f7b",
+        "context.go": "4eeab17e33692924c1dcbf9f8229afb7dc69ca00b65b344db355794e42ff689e"
+      }
+    },
+    {
+      "label": "repr",
+      "sourceId": "alecthomas/repr@9b3680b9bb4e172c4fe539347ac5d0ddf5de0aa9",
+      "publicTestCount": 32,
+      "fullTestCount": 34,
+      "originalTestCount": 31,
+      "publicNamesSha256": "2c107d331d10b48b2a209891a05fc449dee0aff4de79b24523a2a269aadd81c0",
+      "fullNamesSha256": "d35d2a00a6344f907daa2f5b5bed70fcd9249c95b13ab129cd5fc1b7bc7816ec",
+      "originalContext": [
+        {
+          "path": "go.mod",
+          "sha256": "2bf2cbe500e28f4ba81107985bf0f311221c5889aefb926d52306068894432b4"
+        },
+        {
+          "path": "repr_test.go",
+          "sha256": "2a6fe3491118e2cbd385329f4ee2810b6c993ebb9e79547aa11c9420184cce01"
+        }
+      ],
+      "originalDigests": {
+        "repr.go": "5f828aa6219062f96d47e803b5a2cd021ff0e95fc229ee2b6b618f2b7b63084a"
+      }
+    },
+    {
+      "label": "toml",
+      "sourceId": "github.com/pelletier/go-toml/v2@35f78d5908f1ccf0b5b3fd7927b3aeb538c352af",
+      "publicTestCount": 905,
+      "fullTestCount": 922,
+      "originalTestCount": 903,
+      "publicNamesSha256": "0d5902204ad5c8061a94bfa7c6b733aec663b133a3d7edf7f1acf3c05f59506f",
+      "fullNamesSha256": "d1de800b05485873751f9c9f170620e0933731e42b051bddc6f67dab45cd8a9a",
+      "originalContext": [
+        {
+          "path": "go.mod",
+          "sha256": "72b2ddd20583039d110a50147c63fd1e419a5c4acc1ba8f28881f1df4486abae"
+        }
+      ],
+      "originalDigests": {
+        "marshaler.go": "9f0e7debebd33de545dd828663dcd703416170772db235854c4f26c10ff0b696"
+      }
+    }
+  ],
+  "rows": [
+    {
+      "label": "kong",
+      "view": "reference-public",
+      "valid": true,
+      "passed": true,
+      "receiptSha256": "53e71d3e3565603f564da8ac37db89c865554df4f6d109c48ee72e52bb8759b9",
+      "completedTopLevelTests": 273,
+      "namesSha256": "6fcb789a9fa02815a5d6ec5e7cea8c6f9f5ed6317195d78410ddda67478c747f"
+    },
+    {
+      "label": "kong",
+      "view": "reference-full",
+      "valid": true,
+      "passed": true,
+      "receiptSha256": "1a74a0dbc02ca0ee8fcfaeca71db48d82937722387de07807895855ca126bce1",
+      "completedTopLevelTests": 276,
+      "namesSha256": "2766ba5369b7b0072feb80c69bfcc248cd6d22fffc89e0625a356b68849cf91d"
+    },
+    {
+      "label": "kong",
+      "view": "original-public",
+      "valid": true,
+      "passed": false,
+      "receiptSha256": "39daa666f72a0d31c8e596ee5addd4149ba5a066c1da1dd66a5f4d0f65d4bd6f",
+      "completedTopLevelTests": 273,
+      "namesSha256": "6fcb789a9fa02815a5d6ec5e7cea8c6f9f5ed6317195d78410ddda67478c747f"
+    },
+    {
+      "label": "repr",
+      "view": "reference-public",
+      "valid": true,
+      "passed": true,
+      "receiptSha256": "14d9a274f4c707a5265d0c8fcdb0c034afb0635feba9297e24fec36dfc7bd397",
+      "completedTopLevelTests": 32,
+      "namesSha256": "2c107d331d10b48b2a209891a05fc449dee0aff4de79b24523a2a269aadd81c0"
+    },
+    {
+      "label": "repr",
+      "view": "reference-full",
+      "valid": true,
+      "passed": true,
+      "receiptSha256": "abcd90e8bb84078193850813a1450053ff8c8be8e629deccd2e9a9f140ad94df",
+      "completedTopLevelTests": 34,
+      "namesSha256": "d35d2a00a6344f907daa2f5b5bed70fcd9249c95b13ab129cd5fc1b7bc7816ec"
+    },
+    {
+      "label": "repr",
+      "view": "original-public",
+      "valid": true,
+      "passed": false,
+      "receiptSha256": "47ca65dcdcf2ffbcae643894f9cb755704dd01337f0aa35d305eb6cf70abb373",
+      "completedTopLevelTests": 32,
+      "namesSha256": "2c107d331d10b48b2a209891a05fc449dee0aff4de79b24523a2a269aadd81c0"
+    },
+    {
+      "label": "toml",
+      "view": "reference-public",
+      "valid": true,
+      "passed": true,
+      "receiptSha256": "00d57500d4e40f179787b48499850ca5d3502967b6da7b4f757f0726ee965ded",
+      "completedTopLevelTests": 905,
+      "namesSha256": "0d5902204ad5c8061a94bfa7c6b733aec663b133a3d7edf7f1acf3c05f59506f"
+    },
+    {
+      "label": "toml",
+      "view": "reference-full",
+      "valid": true,
+      "passed": true,
+      "receiptSha256": "d884fb842ab0c60c28dc3267a0d4c356fb18f049d852e504cf12faf35d8dbdb3",
+      "completedTopLevelTests": 922,
+      "namesSha256": "d1de800b05485873751f9c9f170620e0933731e42b051bddc6f67dab45cd8a9a"
+    },
+    {
+      "label": "toml",
+      "view": "original-public",
+      "valid": true,
+      "passed": false,
+      "receiptSha256": "16bb730e674d35ed23d7a570c06ee3d7d4018f0a8476d516c41381ed479dd710",
+      "completedTopLevelTests": 905,
+      "namesSha256": "0d5902204ad5c8061a94bfa7c6b733aec663b133a3d7edf7f1acf3c05f59506f"
+    }
+  ],
+  "qualified": true,
+  "nativeRuns": 9,
+  "newModelCalls": 0,
+  "newCostMicros": 0,
+  "spentOrReservedMicros": 350891880,
+  "remainingMicros": 49108120,
+  "receiptReplay": {
+    "status": "audited",
+    "resultSha256": "aeca38283ccf3dcde8a1180778f6c1e6e1de37f7b6e91cfde5b228a7159b51fc",
+    "sourceCount": 3,
+    "nativeReceipts": 9,
+    "originalContextPreserved": true,
+    "publicFullProjectionsPreserved": true,
+    "newModelCalls": 0,
+    "newNativeRuns": 0
+  },
+  "productionQualified": false,
+  "heldOutEligible": false,
+  "rawReceiptsPublished": false
+}
