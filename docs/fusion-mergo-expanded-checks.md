@@ -37,3 +37,5 @@ The baseline passed both; the selected repair failed both. These findings do not
 The four calls used 13 native checks and four production builds. The separate alias and post-repair probes added four native runs, reusing two earlier baseline receipts. No model calls were added for those probes. Including the earlier six-call search and four-call repair trial once, the Mergo search cost is $0.089299 through these results.
 
 The useful result is a stricter acceptance contract and a verified continuation path for rejected proposals. Performance improvements remain provisional until behavior survives broader checking. Raw responses and native receipts remain private; published fixture code and hashes are not a standalone reproduction package. No deployment or routing default changes follow from this report.
+
+The [subsequent repair](fusion-mergo-qualified-repair.md) retains the allocation gain while passing the expanded checks.

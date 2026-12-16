@@ -1,0 +1,281 @@
+--- a/map.go
++++ b/map.go
+@@ -34,6 +34,9 @@
+ func deepMap(dst, src reflect.Value, visited map[uintptr]*visit, depth int, config *Config) (err error) {
+ 	overwrite := config.Overwrite
+ 	if dst.CanAddr() {
++		if visited == nil {
++			visited = make(map[uintptr]*visit)
++		}
+ 		addr := dst.UnsafeAddr()
+ 		h := 17 * addr
+ 		seen := visited[h]
+@@ -160,7 +163,7 @@
+ 	// To be friction-less, we redirect equal-type arguments
+ 	// to deepMerge. Only because arguments can be anything.
+ 	if vSrc.Kind() == vDst.Kind() {
+-		return deepMerge(vDst, vSrc, make(map[uintptr]*visit), 0, config)
++		return deepMerge(vDst, vSrc, nil, 0, config)
+ 	}
+ 	switch vSrc.Kind() {
+ 	case reflect.Struct:
+@@ -174,5 +177,5 @@
+ 	default:
+ 		return ErrNotSupported
+ 	}
+-	return deepMap(vDst, vSrc, make(map[uintptr]*visit), 0, config)
++	return deepMap(vDst, vSrc, nil, 0, config)
+ }
+--- a/merge.go
++++ b/merge.go
+@@ -11,17 +11,29 @@
+ import (
+ 	"fmt"
+ 	"reflect"
++	"sync"
+ )
+ 
++// Mergeability depends only on the type, not on the field values.
++var mergeableFields sync.Map // map[reflect.Type]bool
++
+ func hasMergeableFields(dst reflect.Value) (exported bool) {
++	typ := dst.Type()
++	if cached, ok := mergeableFields.Load(typ); ok {
++		return cached.(bool)
++	}
+ 	for i, n := 0, dst.NumField(); i < n; i++ {
+-		field := dst.Type().Field(i)
++		field := typ.Field(i)
+ 		if field.Anonymous && dst.Field(i).Kind() == reflect.Struct {
+-			exported = exported || hasMergeableFields(dst.Field(i))
++			exported = hasMergeableFields(dst.Field(i))
+ 		} else if isExportedComponent(&field) {
+-			exported = exported || len(field.PkgPath) == 0
+-		}
+-	}
++			exported = len(field.PkgPath) == 0
++		}
++		if exported {
++			break
++		}
++	}
++	mergeableFields.Store(typ, exported)
+ 	return
+ }
+ 
+@@ -57,6 +69,65 @@
+ // The map argument tracks comparisons that have already been seen, which allows
+ // short circuiting on recursive types.
+ func deepMerge(dst, src reflect.Value, visited map[uintptr]*visit, depth int, config *Config) (err error) {
++	state := mergeVisits{external: visited}
++	return deepMergeState(dst, src, &state, depth, config)
++}
++
++// Keep the original address/type identity for every addressable value. Small
++// merges need neither a hash table nor a separately allocated visit per value.
++// A supplied legacy table remains shared with callers such as deepMap.
++type mergeVisitKey struct {
++	addr uintptr
++	typ  reflect.Type
++}
++
++type mergeVisits struct {
++	external map[uintptr]*visit
++	inline   [32]mergeVisitKey
++	count    int
++	overflow map[mergeVisitKey]struct{}
++}
++
++// seen records key for the entire traversal, not just the current recursion
++// path: aliases must be skipped even after the first branch has returned.
++func (v *mergeVisits) seen(key mergeVisitKey) bool {
++	if v.external != nil {
++		h := 17 * key.addr
++		head := v.external[h]
++		for p := head; p != nil; p = p.next {
++			if p.ptr == key.addr && p.typ == key.typ {
++				return true
++			}
++		}
++		v.external[h] = &visit{key.typ, head, key.addr}
++		return false
++	}
++	if v.overflow != nil {
++		if _, ok := v.overflow[key]; ok {
++			return true
++		}
++		v.overflow[key] = struct{}{}
++		return false
++	}
++	for i := 0; i < v.count; i++ {
++		if v.inline[i] == key {
++			return true
++		}
++	}
++	if v.count < len(v.inline) {
++		v.inline[v.count] = key
++		v.count++
++		return false
++	}
++	v.overflow = make(map[mergeVisitKey]struct{}, 2*len(v.inline))
++	for i := 0; i < v.count; i++ {
++		v.overflow[v.inline[i]] = struct{}{}
++	}
++	v.overflow[key] = struct{}{}
++	return false
++}
++
++func deepMergeState(dst, src reflect.Value, visited *mergeVisits, depth int, config *Config) (err error) {
+ 	overwrite := config.Overwrite
+ 	typeCheck := config.TypeCheck
+ 	overwriteWithEmptySrc := config.overwriteWithEmptyValue
+@@ -66,18 +137,8 @@
+ 	if !src.IsValid() {
+ 		return
+ 	}
+-	if dst.CanAddr() {
+-		addr := dst.UnsafeAddr()
+-		h := 17 * addr
+-		seen := visited[h]
+-		typ := dst.Type()
+-		for p := seen; p != nil; p = p.next {
+-			if p.ptr == addr && p.typ == typ {
+-				return nil
+-			}
+-		}
+-		// Remember, remember...
+-		visited[h] = &visit{typ, seen, addr}
++	if dst.CanAddr() && visited.seen(mergeVisitKey{dst.UnsafeAddr(), dst.Type()}) {
++		return nil
+ 	}
+ 
+ 	if config.Transformers != nil && !isReflectNil(dst) && dst.IsValid() {
+@@ -91,7 +152,7 @@
+ 	case reflect.Struct:
+ 		if hasMergeableFields(dst) {
+ 			for i, n := 0, dst.NumField(); i < n; i++ {
+-				if err = deepMerge(dst.Field(i), src.Field(i), visited, depth+1, config); err != nil {
++				if err = deepMergeState(dst.Field(i), src.Field(i), visited, depth+1, config); err != nil {
+ 					return
+ 				}
+ 			}
+@@ -117,8 +178,10 @@
+ 			return
+ 		}
+ 
+-		for _, key := range src.MapKeys() {
+-			srcElement := src.MapIndex(key)
++		iter := src.MapRange()
++		for iter.Next() {
++			key := iter.Key()
++			srcElement := iter.Value()
+ 			if !srcElement.IsValid() {
+ 				continue
+ 			}
+@@ -150,7 +213,7 @@
+ 							dstMapElm = reflect.ValueOf(dstMapElm.Interface())
+ 						}
+ 					}
+-					if err = deepMerge(dstMapElm, srcMapElm, visited, depth+1, config); err != nil {
++					if err = deepMergeState(dstMapElm, srcMapElm, visited, depth+1, config); err != nil {
+ 						return
+ 					}
+ 				case reflect.Slice:
+@@ -186,7 +249,7 @@
+ 								dstElement = reflect.ValueOf(dstElement.Interface())
+ 							}
+ 
+-							if err = deepMerge(dstElement, srcElement, visited, depth+1, config); err != nil {
++							if err = deepMergeState(dstElement, srcElement, visited, depth+1, config); err != nil {
+ 								return
+ 							}
+ 						}
+@@ -215,7 +278,9 @@
+ 
+ 		// Ensure that all keys in dst are deleted if they are not in src.
+ 		if overwriteWithEmptySrc {
+-			for _, key := range dst.MapKeys() {
++			iter := dst.MapRange()
++			for iter.Next() {
++				key := iter.Key()
+ 				srcElement := src.MapIndex(key)
+ 				if !srcElement.IsValid() {
+ 					dst.SetMapIndex(key, reflect.Value{})
+@@ -244,7 +309,7 @@
+ 					dstElement = reflect.ValueOf(dstElement.Interface())
+ 				}
+ 
+-				if err = deepMerge(dstElement, srcElement, visited, depth+1, config); err != nil {
++				if err = deepMergeState(dstElement, srcElement, visited, depth+1, config); err != nil {
+ 					return
+ 				}
+ 			}
+@@ -266,7 +331,7 @@
+ 				}
+ 			} else if src.Kind() == reflect.Ptr {
+ 				if !config.ShouldNotDereference {
+-					if err = deepMerge(dst.Elem(), src.Elem(), visited, depth+1, config); err != nil {
++					if err = deepMergeState(dst.Elem(), src.Elem(), visited, depth+1, config); err != nil {
+ 						return
+ 					}
+ 				} else if src.Elem().Kind() != reflect.Struct {
+@@ -275,7 +340,7 @@
+ 					}
+ 				}
+ 			} else if dst.Elem().Type() == src.Type() {
+-				if err = deepMerge(dst.Elem(), src, visited, depth+1, config); err != nil {
++				if err = deepMergeState(dst.Elem(), src, visited, depth+1, config); err != nil {
+ 					return
+ 				}
+ 			} else {
+@@ -292,7 +357,7 @@
+ 		}
+ 
+ 		if dst.Elem().Kind() == src.Elem().Kind() {
+-			if err = deepMerge(dst.Elem(), src.Elem(), visited, depth+1, config); err != nil {
++			if err = deepMergeState(dst.Elem(), src.Elem(), visited, depth+1, config); err != nil {
+ 				return
+ 			}
+ 			break
+@@ -375,24 +440,29 @@
+ 	if dst != nil && reflect.ValueOf(dst).Kind() != reflect.Ptr {
+ 		return ErrNonPointerArgument
+ 	}
+-	var (
+-		vDst, vSrc reflect.Value
+-		err        error
+-	)
+-
+-	config := &Config{}
+-
++	config := Config{}
+ 	for _, opt := range opts {
+-		opt(config)
+-	}
+-
+-	if vDst, vSrc, err = resolveValues(dst, src); err != nil {
++		opt(&config)
++	}
++	return mergeConfigState(dst, src, &config)
++}
++
++func mergeConfig(dst, src interface{}, config Config) error {
++	return mergeConfigState(dst, src, &config)
++}
++
++func mergeConfigState(dst, src interface{}, config *Config) error {
++	if dst != nil && reflect.ValueOf(dst).Kind() != reflect.Ptr {
++		return ErrNonPointerArgument
++	}
++	vDst, vSrc, err := resolveValues(dst, src)
++	if err != nil {
+ 		return err
+ 	}
+ 	if vDst.Type() != vSrc.Type() {
+ 		return ErrDifferentArgumentsTypes
+ 	}
+-	return deepMerge(vDst, vSrc, make(map[uintptr]*visit), 0, config)
++	return deepMerge(vDst, vSrc, nil, 0, config)
+ }
+ 
+ // IsReflectNil is the reflect value provided nil
