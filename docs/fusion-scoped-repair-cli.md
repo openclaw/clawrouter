@@ -99,3 +99,26 @@ Private receipts are bound by these SHA-256 identities:
 - Capture execution plan: `353d3941d2eb3a7b5c29abf243e2e2d49ec997a911a69abd4c76d7355d0bf7a4`.
 - Caller result: `2e533e6ab44a7df2f61bf45fe7c0864e3b788f3b8efb5113949cdd2462cdbcd1`.
 - Client-side audit: `b6065ed86c77a4982ac8fb3f7382d8f6775555a8b16b06f8bd4f921807fd4d24`.
+
+## Opt in to native Claude workers
+
+Set `"nativeMessages": true` at the job's top level to allow selected
+`anthropic/...` models to use the catalog's native Messages endpoint. Other
+models continue through ordinary chat. The flag defaults to false. The same
+proxy-key catalog must authorize and price every worker, local repair and
+fallback model before any request is sent.
+
+For example, a job can assign one file to an OpenAI worker and another to a
+Claude worker, while retaining either provider as the whole-task fallback.
+One shared ledger reserves the entire group before dispatch and settles each
+provider's original usage. The input manifest records both kinds of pricing
+pins. Unknown native billing retains its reservation and blocks further calls;
+a refusal does not trigger a fallback.
+
+Native workers currently require low, medium or high effort, text-only context
+and strict JSON-schema outputs. The CLI's scoped repair messages meet that
+shape. Native pricing reserves the full catalog input limit, so allow enough
+trial and campaign headroom for every concurrent native worker even when the
+expected actual usage is small. This opt-in does not change the default route,
+server deployment or verification requirements. Mixed-provider live
+compatibility and benchmark quality are separate from the offline CLI tests.

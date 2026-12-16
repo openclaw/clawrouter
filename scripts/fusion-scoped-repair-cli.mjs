@@ -4,6 +4,8 @@ import {dirname, isAbsolute, resolve, sep} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {SpendLedger} from './fusion-agent-benchmark.mjs';
 import {createGatewayCatalogPricing} from './fusion-gateway-pricing.mjs';
+import {createGatewayMessagesPricing} from './fusion-gateway-messages-pricing.mjs';
+import {createGatewayMessagesTransport} from './fusion-gateway-messages-transport.mjs';
 import {runGatewayScopedRepair} from './fusion-gateway-scoped-repair.mjs';
 import {createGatewayTransport} from './fusion-gateway-transport.mjs';
 import {drainGatewayWorkers} from './fusion-gateway-workers.mjs';
@@ -14,7 +16,7 @@ const count = value => Number.isSafeInteger(value) && value >= 0;
 const optionNames = ['maxCompletionTokens', 'reasoningEffort', 'deadlineMs', 'relocateUniqueSearch',
   'editFormat', 'preserveLineBoundaries', 'repairWorkerOnCompileFailure', 'repairWorkerOnTestFailure'];
 const configNames = ['version', 'root', 'files', 'contextFiles', 'workers', 'fallbackModel', 'workerRepairModel',
-  'instruction', 'expectedTests', 'budget', 'verifierModule', 'options'];
+  'instruction', 'expectedTests', 'budget', 'verifierModule', 'options', 'nativeMessages'];
 const fail = code => { throw new Error(code); };
 const relative = path => typeof path === 'string' && path.length > 0 && !isAbsolute(path)
   && !/^[A-Za-z]:|[\\\0\r\n]/.test(path) && path.split('/').every(part => part && part !== '.' && part !== '..');
@@ -32,6 +34,7 @@ async function bytes(path, limit) {
 function validateConfig(config) {
   if (!object(config) || Object.keys(config).some(key => !configNames.includes(key)) || config.version !== 1
     || config.root !== undefined && typeof config.root !== 'string'
+    || config.nativeMessages !== undefined && typeof config.nativeMessages !== 'boolean'
     || !Array.isArray(config.files) || !config.files.length || config.files.length > 8 || !config.files.every(relative)
     || config.contextFiles !== undefined && (!Array.isArray(config.contextFiles) || config.contextFiles.length > 32
       || !config.contextFiles.every(relative)) || !Array.isArray(config.workers) || !config.workers.length
@@ -73,11 +76,43 @@ export async function runScopedRepairFromConfig({configPath, catalogPath, output
   for (const path of config.contextFiles ?? []) contextFiles.push(await readSource(path));
   const models = [...new Set([...config.workers.map(worker => worker?.model), config.fallbackModel,
     ...(config.workerRepairModel === undefined ? [] : [config.workerRepairModel])])];
-  let pricing, transport;
-  try { pricing = createGatewayCatalogPricing({catalog: JSON.parse(new TextDecoder('utf-8', {fatal: true}).decode(catalogBytes)), models}); }
-  catch { fail('invalid_scoped_catalog'); }
-  try { transport = createGatewayTransport({baseUrl, apiKey, fetcher}); }
-  catch { fail('invalid_scoped_gateway'); }
+  let pricing, transport, catalog, nativeModels, ordinaryModels;
+  const modelPrices = new Map();
+  try {
+    catalog = JSON.parse(new TextDecoder('utf-8', {fatal: true}).decode(catalogBytes));
+    nativeModels = config.nativeMessages ? models.filter(model => typeof model === 'string' && model.startsWith('anthropic/')) : [];
+    ordinaryModels = models.filter(model => !nativeModels.includes(model));
+    for (const [selected, create] of [[ordinaryModels, createGatewayCatalogPricing], [nativeModels, createGatewayMessagesPricing]]) {
+      if (!selected.length) continue;
+      const price = create({catalog, models: selected});
+      for (const model of selected) modelPrices.set(model, price);
+    }
+    if (modelPrices.size !== models.length || models.length > 8) fail('invalid_scoped_catalog');
+    pricing = {costBasis: 'gateway_client_estimate',
+      pins: [...new Set(modelPrices.values())].flatMap(price => price.pins),
+      quote: handle => modelPrices.get(handle.model).quote(handle),
+      estimate: receipt => modelPrices.get(receipt.model).estimate(receipt)};
+  } catch { fail('invalid_scoped_catalog'); }
+  try {
+    const ordinary = ordinaryModels.length ? createGatewayTransport({baseUrl, apiKey, fetcher}) : null;
+    const native = nativeModels.length ? createGatewayMessagesTransport({baseUrl, apiKey, fetcher, catalog, models: nativeModels}) : null;
+    const handles = new WeakMap();
+    transport = {
+      prepare(body) {
+        const adapter = nativeModels.includes(body.model) ? native : ordinary;
+        if (!adapter) fail('invalid_scoped_gateway');
+        const handle = adapter.prepare(body);
+        handles.set(handle, adapter);
+        return handle;
+      },
+      send(handle, options) {
+        const adapter = handles.get(handle);
+        if (!adapter) fail('invalid_scoped_gateway');
+        handles.delete(handle);
+        return adapter.send(handle, options);
+      },
+    };
+  } catch { fail('invalid_scoped_gateway'); }
   const verifierPath = await realpath(resolve(dirname(configFile), config.verifierModule));
   const verifierHash = hash(await bytes(verifierPath, 524288));
   const verifierUrl = pathToFileURL(verifierPath); verifierUrl.searchParams.set('sha256', verifierHash);
