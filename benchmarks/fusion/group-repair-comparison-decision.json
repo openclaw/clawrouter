@@ -1,0 +1,11 @@
+{
+  "protocolSha256": "5b58e27ac63fd34950dbaa89480a0706677e71b3ce9ae22d7c812c2f1716431f",
+  "profile": {
+    "name": "cost-first-v1",
+    "maxCostRatio": 0.5,
+    "maxAggregateTimeRatio": 1,
+    "maxPairTimeRatio": 1.25
+  },
+  "passed": false,
+  "strictGatePassed": false
+}
