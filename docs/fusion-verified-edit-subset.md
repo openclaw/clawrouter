@@ -24,6 +24,8 @@ The result contains `files`, `retainedIndices`, `attempts` and `budgetExhausted`
 
 Use public verification to select, then independent hidden or broader tests to evaluate the selected artifact. Public success can overfit an incomplete test suite, especially when many subsets are tried. Keep the search bounded and qualify its behavior on the intended task distribution.
 
+Use the optional [workflow recovery hook](fusion-workflow-recovery.md) to try this search before a model fallback.
+
 ## Observed recovery
 
 On the four saved Sol proposals from the [known TOML case](fusion-same-model-controls.md), the full proposal and first two proper subsets failed public verification. Keeping indices `[0, 2, 3]` passed. All four selected outputs then passed the full 921-test suite, with 2,777 terminal test events and the original NaN fuzz-seed skip. The default one-edit-removal setting reproduced those selections in a receipt-backed replay.
