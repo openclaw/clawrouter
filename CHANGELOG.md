@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Allow an opt-in Fusion worker repair after complete failed public tests, sharing the existing one-repair limit.
+
 - Add a deterministic ordered-map move contract covering forward/backward moves, metadata and lookup consistency.
 
 - Report the localized Fusion repair comparison, including its successful repair and full-quality regression.
