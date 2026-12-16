@@ -22,17 +22,41 @@ async function value(response){assert.equal(response.status,200,await response.c
 const params=(f,report,extra={})=>{const p=new URLSearchParams({from:new Date(report.query.from).toISOString(),to:new Date(report.query.to).toISOString(),groupBy:report.query.groupBy,cut:report.cut,...extra});return p;};
 test('unavailable reports identify the failed stage without forwarding private errors',async t=>{
  const f=await fixture(t),path='/v1/session/usage/report?'+f.p;
- for(const [action,category,expected] of [['capture','sql','capture-sql'],['groups','private detail','aggregate']]){
+ for(const [action,category,expected] of [['capture','sql','capture-sql'],['groups','private detail','aggregate-ledger']]){
   f.hook=entry=>entry.body.action===action?Response.json({kind:'unavailable',reason:'source',category}):undefined;
   const failed=await f.http(path,f.headers);
   assert.equal(failed.status,503);
   assert.equal(failed.headers.get('ClawRouter-Usage-Failure'),expected);
   assert.doesNotMatch(await failed.text(),/private detail|category/);
  }
+ for(const [flags,expected] of [[{overloaded:true},'overloaded'],[{durableObjectReset:true},'reset'],[{},'transport']]){
+  f.hook=entry=>{if(entry.body.action==='capture')throw Object.assign(Error('private detail'),flags);};
+  const failed=await f.http(path,f.headers);
+  assert.equal(failed.status,503);
+  assert.equal(failed.headers.get('ClawRouter-Usage-Failure'),'capture-'+expected);
+  assert.doesNotMatch(await failed.text(),/private detail/);
+ }
  f.hook=undefined;
  const ok=await f.http(path,f.headers);
  assert.equal(ok.status,200);
  assert.equal(ok.headers.has('ClawRouter-Usage-Failure'),false);
+});
+test('a second failing ledger cannot overwrite the first report failure',async t=>{
+ const f=await fixture(t,['p0','p1']);
+ const both=Promise.withResolvers();
+ f.hook=async entry=>{
+  if(entry.body.action!=='capture')return;
+  if(entry.body.policyId==='p0'){
+   await both.promise;
+   return Response.json({kind:'unavailable',reason:'source',category:'storage_full'});
+  }
+  setImmediate(both.resolve);
+  throw Object.assign(Error('private detail'),{overloaded:true});
+ };
+ const failed=await f.http('/v1/session/usage/report?'+f.p,f.headers);
+ assert.equal(failed.status,503);
+ assert.equal(failed.headers.get('ClawRouter-Usage-Failure'),'capture-overloaded');
+ assert.equal(f.calls.filter(c=>c.body.action==='capture').length,2);
 });
 test('existing report preflight and release failures name their own stages',async t=>{
  const f=await fixture(t),path='/v1/session/usage/report?';

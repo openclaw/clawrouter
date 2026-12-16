@@ -3,6 +3,17 @@ import type { Env } from "./types.ts";
 import { HttpError } from "./http-error.ts";
 import { mergeUsageSnapshots, usageShardName, type UsageSnapshot } from "./usage-sharding.ts";
 
+export function usageTransportFailure(error: unknown) {
+  if (error instanceof Error) {
+    if ('overloaded' in error && error.overloaded === true) return 'overloaded';
+    if ('durableObjectReset' in error && error.durableObjectReset === true) return 'reset';
+    if (/SQLITE_FULL|database or disk is full|storage limit/i.test(error.message)) return 'storage_full';
+    if (/exceeded (?:its )?CPU time/i.test(error.message)) return 'cpu';
+    if (error instanceof SyntaxError) return 'invalid';
+  }
+  return 'transport';
+}
+
 export type UsageEventScope = { kind: "admin" } | { kind: "principal" | "credential"; id: string };
 export async function grantUsageSnapshot(env: Env, tenantId: string, policyId: string, days: number): Promise<GrantUsageSnapshot> {
   const url = new URL("https://clawrouter.internal/grant-usage");

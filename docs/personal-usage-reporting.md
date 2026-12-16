@@ -10,6 +10,20 @@ reconnection. Previous figures show the scope of the last successful report.
 A capacity refusal is not zero usage: narrow the period or filters. Confirmed
 access loss clears the previous report and activity.
 
+When a complete read is unavailable, `ClawRouter-Usage-Failure` identifies the
+stage. `reserve` is the browse/export reservation, `capture` opens and measures
+ledger snapshots, `validate` rechecks them and `recheck` verifies access again.
+Only fixed categories are returned. For example, `capture-overloaded` means a
+ledger call reported overload, `capture-ledger` means the ledger returned an
+unclassified source refusal, and `capture-deadline` means the overall time budget
+expired during capture. The first failing operation owns the diagnosis even
+when another ledger is still finishing. The header never carries error text,
+policy names, disaggregated counts or customer identifiers.
+
+The optional key activity read can return HTTP 200 with missing activity.
+`activity-deadline` means the existing 750 ms limit expired. Missing activity is
+not zero. The key inventory and any successful activity results remain available.
+
 ## Session APIs
 
 Quota refreshes may use `GET /v1/session/usage?budgets_only=true`. The existing session/policies/budget shape is unchanged, but usage is `emptyUsageSnapshot("not_requested")` and no usage shard is queried. Only one exact lowercase `budgets_only=true` opts in; ordinary requests and other values retain full legacy behavior. This quota view remains session-authenticated and private/no-store.
