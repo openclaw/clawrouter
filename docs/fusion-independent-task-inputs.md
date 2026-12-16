@@ -49,3 +49,37 @@ Focused validation:
 ```sh
 node --test test/fusion-multi-swe-dataset.test.mjs
 ```
+
+## Go qualification events
+
+`scripts/fusion-go-qualification.mjs` checks four full-repository Go runs before
+model inference: unchanged base, empty solution with the regression test patch,
+reference solution with that test patch, and reference solution with the original
+tests. Each input contains `stdout` from `go test -json` and its integer exit code.
+An optional `go version` preamble is accepted. Truncated, out-of-order or duplicate
+test events cannot produce a passing run.
+
+`assessGoQualification` also takes evaluator-only `regressionTests`, each with an
+exact Go import `package` and full `test` name. Resolve these from the declared
+test contract before evaluation; do not select only names that happened to pass.
+Package qualification avoids collisions between identically named tests.
+
+Qualification requires all three successful runs, preservation of every original
+passing test in both reference runs, and passing coverage of every declared
+regression. The empty solution must exit with Go's failure status (1) in the
+declared regression tests or their build packages, without failures in unrelated
+packages. All baseline packages must remain present, and unaffected tests must
+still pass; target build failures and panics can prevent their package's tests
+from completing. Timeout and signal exit statuses cannot qualify. Target build errors
+are reported separately from failed named tests. Skips remain visible and never
+count as passing tests.
+
+This is an event checker, not a process runner or provenance verifier. The caller
+must bind all four runs to the same task, source revision, environment, test
+contract and bounded execution policy, verify log hashes, and complete container
+cleanup. A compatibility profile such as disabled vet remains a compatibility
+profile after these checks pass; it does not become official harness equivalence.
+
+```sh
+node --test test/fusion-go-qualification.test.mjs
+```
