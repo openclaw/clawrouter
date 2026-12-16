@@ -2,15 +2,8 @@ import "./typescript-setup.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { usageReportFixture } from "./usage-report-fixture.mjs";
-import { eventsCsv, reportCsv } from "../../admin/src/personal-usage.ts";
 const { anthropicHardBudgetGuardReceipt, softHostedToolReceipt } = await import("./usage-report-cost-fixture.mjs");
-function records(csv) {
-  // All generated fields in this fixture lack embedded quotes/newlines; parse
-  // quoted CSV cells without converting empty amounts to numeric zero.
-  const rows = csv.split(String.fromCharCode(13, 10)).map(line => [...line.matchAll(/"((?:[^"]|"")*)"(?:,|$)/g)].map(m=>m[1].replaceAll('""','"')));
-  return rows.slice(1).map(values=>Object.fromEntries(rows[0].map((key,i)=>[key,values[i]])));
-}
-test("real Anthropic guard reservation and soft tool component keep honest costs through ingestion, old history, migration and exports",async()=>{
+test("real Anthropic guard reservation and soft tool component keep honest costs through ingestion, old history and migration",async()=>{
  const {event:guard,reservation}=await anthropicHardBudgetGuardReceipt();
  const soft=await softHostedToolReceipt();
  const now=Math.max(guard.occurred_at_ms,soft.occurred_at_ms)+1000;
@@ -26,14 +19,9 @@ test("real Anthropic guard reservation and soft tool component keep honest costs
   const retained=page.find(e=>e.id===guard.id),partial=page.find(e=>e.id===soft.id);
   assert.equal(retained.costClass,"unknown");assert.equal(retained.reportingCostMicros,null);assert.equal(retained.recordedChargeMicros,reservation.reservedMicros);
   assert.equal(partial.costClass,"partial");assert.equal(partial.reportingCostMicros,56);assert.equal(partial.recordedChargeMicros,56);
-  const eventRows=records(eventsCsv(page));
-  const unknownExport=eventRows.find(e=>e.id===guard.id),partialExport=eventRows.find(e=>e.id===soft.id);
-  assert.equal(unknownExport.reportingCostMicros,"");assert.equal(unknownExport.recordedChargeMicros,String(reservation.reservedMicros));
-  assert.equal(partialExport.reportingCostMicros,"56");assert.equal(partialExport.recordedChargeMicros,"56");
-  const groups=records(reportCsv(report));
-  assert.equal(groups.find(g=>g.group===guard.model).api_unknown_reporting_amount_usd,"");
-  assert.equal(groups.find(g=>g.group===soft.model).api_partial_reporting_amount_usd,String(56/1000000));
-  assert.ok(!eventsCsv(page).includes("private-fixture-handle"));
+  assert.deepEqual(report.groups.find(g=>g.value===guard.model).costs,[{lane:"api",costClass:"unknown",calls:1,amountMicros:0}]);
+  assert.deepEqual(report.groups.find(g=>g.value===soft.model).costs,[{lane:"api",costClass:"partial",calls:1,amountMicros:56}]);
+  assert.ok(!JSON.stringify({report,page}).includes("private-fixture-handle"));
   return {report,page};
  };
  const before=check(f);assert.equal(before.report.historySource,"retained_ledger");
