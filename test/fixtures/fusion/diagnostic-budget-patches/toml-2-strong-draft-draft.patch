@@ -1,0 +1,51 @@
+--- a/marshaler.go
++++ b/marshaler.go
+@@ -478,10 +478,10 @@
+ 
+ 	e.writeComment(comment, headerIndent)
+ 
+-	e.writeIndent(headerIndent)
+ 	if commented {
+ 		e.buf = append(e.buf, "# "...)
+ 	}
++	e.writeIndent(headerIndent)
+ 	e.buf = append(e.buf, '[')
+ 	if array {
+ 		e.buf = append(e.buf, '[')
+@@ -515,8 +515,8 @@
+ 		return
+ 	}
+ 	for _, line := range strings.Split(comment, "\n") {
++		e.buf = append(e.buf, "# "...)
+ 		e.writeIndent(indent)
+-		e.buf = append(e.buf, "# "...)
+ 		e.buf = append(e.buf, line...)
+ 		e.buf = append(e.buf, '\n')
+ 	}
+@@ -528,10 +528,11 @@
+ 
+ 	e.writeComment(ent.options.comment, indent)
+ 
+-	e.writeIndent(indent)
+ 	if commented {
+ 		e.buf = append(e.buf, "# "...)
+ 	}
++	lineStart := len(e.buf)
++	e.writeIndent(indent)
+ 	e.buf = e.appendKey(e.buf, ent.key)
+ 	e.buf = append(e.buf, " = "...)
+ 
+@@ -549,6 +550,13 @@
+ 	e.buf, err = e.appendValue(e.buf, ent.value, ent.options, valueIndent)
+ 	if err != nil {
+ 		return err
++	}
++	// Comment the rendered physical lines, including any continuations
++	// produced by nested arrays or multiline strings. Keep their original
++	// indentation inside the comment, just like the first line.
++	if commented && bytes.IndexByte(e.buf[lineStart:], '\n') >= 0 {
++		lines := bytes.ReplaceAll(e.buf[lineStart:], []byte("\n"), []byte("\n# "))
++		e.buf = append(e.buf[:lineStart], lines...)
+ 	}
+ 	e.buf = append(e.buf, '\n')
+ 	e.lastWasHeader = false
