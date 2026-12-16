@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Allow opt-in native Claude and ordinary chat workers in one scoped Fusion CLI job.
+
 - Add a text-only, catalog-pinned native Claude Messages transport for Fusion workers.
 
 - Add catalog-pinned native Anthropic Messages cost estimates for scoped Fusion workers.

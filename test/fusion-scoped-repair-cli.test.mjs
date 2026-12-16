@@ -216,3 +216,120 @@ test('CLI arguments reject duplicates and missing or unknown options', () => {
   for (const args of [['--config'], ['--unknown', 'x'], ['--out', 'a', '--out', 'b'], ['--out', '--config']])
     assert.throws(() => scopedRepairArguments(args), /invalid_scoped_config/);
 });
+
+async function nativeFixture(t) {
+  const f = await fixture(t), source = structuredClone(catalog);
+  source.providers.push({id: 'anthropic', allowed: true, executable: true,
+    models: [{id: 'anthropic/native', upstream: 'native', pricing_ref: 'native', pricing: {...price,
+      anthropicModifiers: {checkedAt: '2026-12-17', sources: ['https://provider.example/modes'],
+        fastMultiplier: null, usMultiplier: 1.1, serviceTiers: ['standard']}}}],
+    routes: [{endpoint: 'messages', methods: ['POST'], requestFormat: 'anthropic.messages', responseFormat: 'anthropic.messages'}],
+    offers: [{modelId: 'anthropic/native', endpoint: 'messages', route: '/v1/native/anthropic/v1/messages',
+      routeKind: 'native', transport: 'http', eligible: true}]});
+  f.config.nativeMessages = true;
+  f.config.workers[1].model = 'anthropic/native';
+  await writeJson(f.configPath, f.config); await writeJson(f.catalogPath, source);
+  return f;
+}
+
+function nativeResponse(body, usageChanges = {}) {
+  const prompt = JSON.parse(body.messages[0].content);
+  return {type: 'message', role: 'assistant', model: body.model, stop_reason: 'end_turn',
+    content: [{type: 'text', text: JSON.stringify({edits: prompt.editableFiles.map(file =>
+      ({path: file.path, startLine: 1, search: 'broken\n', replace: 'fixed\n'}))})}],
+    usage: {input_tokens: 10, output_tokens: 5, service_tier: 'standard', inference_geo: 'global', ...usageChanges}};
+}
+
+const mixedFetch = async (url, options, usageChanges) => url.endsWith('/v1/native/anthropic/v1/messages')
+  ? Response.json(nativeResponse(JSON.parse(options.body), usageChanges), {headers: {'x-clawrouter-upstream-provider': 'anthropic'}})
+  : fetcher(url, options);
+
+test('opt-in CLI routes mixed workers through one reserved ledger and publishes verified edits', async t => {
+  const f = await nativeFixture(t), calls = [];
+  const summary = await runScopedRepairFromConfig({...f, fetcher: async (url, options) => {
+    const ledger = await json(join(f.outputDirectory, 'ledger.json'));
+    assert.equal(ledger.attempts.length, 2);
+    assert.ok(ledger.attempts.every(attempt => attempt.reservationMicros > 0));
+    calls.push(url);
+    return mixedFetch(url, options);
+  }});
+  assert.equal(summary.passed, true); assert.equal(summary.costMicros, 40);
+  assert.deepEqual(calls.sort(), ['https://router.example/v1/chat/completions', 'https://router.example/v1/native/anthropic/v1/messages']);
+  const inputs = await json(join(f.outputDirectory, 'inputs.json'));
+  assert.equal(inputs.pricingPins.length, 3);
+  assert.equal(inputs.pricingPins.find(pin => pin.model === 'anthropic/native').requestFormat, 'anthropic.messages');
+  assert.deepEqual((await json(join(f.outputDirectory, 'ledger.json'))).attempts.map(attempt => attempt.costMicros), [20, 20]);
+  for (const path of f.config.files) assert.equal(await readFile(join(f.root, 'repo', path), 'utf8'), 'broken\n');
+});
+
+test('native-only CLI also uses the catalog route', async t => {
+  const f = await nativeFixture(t);
+  f.config.workers.forEach(worker => { worker.model = 'anthropic/native'; });
+  f.config.fallbackModel = 'anthropic/native';
+  await writeJson(f.configPath, f.config);
+  let calls = 0;
+  const summary = await runScopedRepairFromConfig({...f, fetcher: (url, options) => {
+    assert.ok(url.endsWith('/v1/native/anthropic/v1/messages')); calls++;
+    return mixedFetch(url, options);
+  }});
+  assert.equal(summary.passed, true); assert.equal(calls, 2);
+});
+
+test('native route remains disabled without the explicit boolean opt-in', async t => {
+  for (const flag of [undefined, false, 'true']) {
+    const f = await nativeFixture(t); f.config.nativeMessages = flag;
+    await writeJson(f.configPath, f.config);
+    let calls = 0;
+    await assert.rejects(runScopedRepairFromConfig({...f, fetcher: () => { calls++; }}), /invalid_scoped_(catalog|config)/);
+    assert.equal(calls, 0);
+  }
+});
+
+test('unqualified native cost holds its reservation while the ordinary sibling settles', async t => {
+  const f = await nativeFixture(t);
+  let calls = 0;
+  await assert.rejects(runScopedRepairFromConfig({...f, fetcher: (url, options) => {
+    calls++; return mixedFetch(url, options, {inference_geo: 'us'});
+  }}), /scoped_repair_failed/);
+  const ledger = await json(join(f.outputDirectory, 'ledger.json'));
+  assert.equal(calls, 2); assert.equal(ledger.blocked, true);
+  assert.equal(ledger.attempts[0].costMicros, 20); assert.equal(ledger.attempts[1].costMicros, null);
+  assert.ok(ledger.attempts[1].reservationMicros > 0);
+  await assert.rejects(readFile(join(f.outputDirectory, 'result.json')), {code: 'ENOENT'});
+});
+
+test('insufficient native full-context reservation dispatches neither worker', async t => {
+  const f = await nativeFixture(t);
+  f.config.budget.trialBudgetMicros = 100;
+  await writeJson(f.configPath, f.config);
+  let calls = 0;
+  await assert.rejects(runScopedRepairFromConfig({...f, fetcher: () => { calls++; }}), /scoped_repair_failed/);
+  assert.equal(calls, 0);
+});
+
+test('a mixed candidate can use a fresh native whole-task fallback', async t => {
+  const f = await nativeFixture(t), calls = [];
+  f.config.fallbackModel = 'anthropic/native';
+  await writeJson(f.configPath, f.config);
+  await writeFile(join(f.root, 'verify.mjs'), 'let calls = 0; export const verify = () => ({valid: true, passed: ++calls > 1, assertions: 2});');
+  const summary = await runScopedRepairFromConfig({...f, fetcher: (url, options) => {
+    calls.push(url); return mixedFetch(url, options);
+  }});
+  assert.equal(summary.passed, true); assert.equal(calls.length, 3);
+  assert.ok(calls[2].endsWith('/v1/native/anthropic/v1/messages'));
+  assert.deepEqual((await json(join(f.outputDirectory, 'result.json'))).files.map(file => file.content), ['fixed\n', 'fixed\n']);
+});
+
+test('native refusal stops mixed execution without a fallback', async t => {
+  const f = await nativeFixture(t); let calls = 0;
+  await assert.rejects(runScopedRepairFromConfig({...f, fetcher: async (url, options) => {
+    calls++;
+    if (!url.endsWith('/v1/native/anthropic/v1/messages')) return fetcher(url, options);
+    const value = nativeResponse(JSON.parse(options.body)); value.stop_reason = 'refusal';
+    value.content.push({type: 'new_annotation'});
+    return Response.json(value, {headers: {'x-clawrouter-upstream-provider': 'anthropic'}});
+  }}), /scoped_repair_failed/);
+  assert.equal(calls, 2);
+  assert.equal((await json(join(f.outputDirectory, 'ledger.json'))).blocked, false);
+  await assert.rejects(readFile(join(f.outputDirectory, 'result.json')), {code: 'ENOENT'});
+});
