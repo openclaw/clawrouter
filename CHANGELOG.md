@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Record the live verified-cascade comparison, including measured latency and its quality loss against strong self-review.
+
 - Record the complete challenger-panel review result and separately labelled post-hoc cheap-first routing replay.
 
 - Record the two-contract repr comparison with a local cross-review improvement and a failed primary cheap-repair gate.
