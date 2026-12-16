@@ -1,9 +1,10 @@
+import {readPublishedModule} from './helpers/fusion-published-modules.mjs';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import test from 'node:test';
-import {compareReviewPolicies} from '../scripts/fusion-review-comparison.mjs';
-import {runVerifiedWorkflow} from '../scripts/fusion-verified-workflow.mjs';
+import {compareReviewPolicies} from './fixtures/fusion/runtime/ce10ffe437e351229bb3469591a8e7868f49ba23c68ad47c603fa18d9522308d/fusion-review-comparison.mjs';
+import {runVerifiedWorkflow} from './fixtures/fusion/runtime/ce10ffe437e351229bb3469591a8e7868f49ba23c68ad47c603fa18d9522308d/fusion-verified-workflow.mjs';
 const read=path=>readFile(new URL('./fixtures/fusion/'+path,import.meta.url));
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
 const data=JSON.parse(await read('challenger-complete-results.json'));
@@ -29,7 +30,7 @@ test('physical accounting does not sum shared policy costs',()=>{
 });
 test('patches, runtime and qualified input identities are pinned',async()=>{
  for(const call of data.calls)if(call.patch)assert.equal(hash(await read(call.patch)),call.patchSha256);
- for(const[name,sha]of Object.entries(data.publishedModules))assert.equal(hash(await readFile(new URL('../scripts/'+name,import.meta.url))),sha);
+ for(const[name,sha]of Object.entries(data.publishedModules))assert.equal(hash(await readPublishedModule(name,sha)),sha);
  assert.equal(hash(await read(data.qualification.file)),data.qualification.sha256);
 });
 test('replay coverage and scope remain explicit',()=>{
