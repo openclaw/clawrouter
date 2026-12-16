@@ -114,6 +114,28 @@ The candidate cost 9.62% more by usage and 2.51% more normalized, and took 41.87
 
 The mixed-worker strategy remains unqualified for a combined quality/cost/speed claim on this replication. Cost savings alone do not satisfy the gate, and the earlier two-pair aggregate result does not override this outcome.
 
+## Stronger-model localized repair
+
+The next prospective comparison uses the [repair-model option](https://github.com/openclaw/clawrouter/pull/1820) to send the existing localized repair to Sol. It keeps that worker's original effort, source, schema and context. Initial worker, control and whole-task fallback requests are byte-identical to the preceding replication. Repair eligibility, the one-repair limit, all tests and the four-pair gate are unchanged.
+
+The strict gate **failed**. The candidate was faster in 1 of four pairs, with median paired latency ratio 1.082.
+
+| Route | Full batches | Usage-priced estimate | Normalized cost | Complete-route time |
+| --- | ---: | ---: | ---: | ---: |
+| Mixed workers, stronger localized repair | 4/4 | $0.090652 | $0.144428 | 175.411 s |
+| Whole-task control | 4/4 | $0.075026 | $0.134882 | 153.515 s |
+
+| Pair | Candidate full pass | Control full pass | Candidate/control cost | Candidate/control time |
+| --- | --- | --- | ---: | ---: |
+| 1 | Yes | Yes | 1.112 | 1.026 |
+| 2 | Yes | Yes | 0.552 | 0.582 |
+| 3 | Yes | Yes | 1.701 | 1.860 |
+| 4 | Yes | Yes | 1.477 | 1.139 |
+
+The trial reconciled 19 model calls and 66 native executions to $0.165678 of new estimated model spend. There was one localized repair and one successful rescue; 2 candidate batches still required a fresh whole-task fallback, included in these costs and times. Source, request, accounting, native receipt, timing and selection bindings were audited. All calls and native checks settled and compiler workspaces closed before the result was written. No pair or outlier was removed.
+
+Fresh generations differ between studies; each study's paired control is the relevant comparison. These exposed development tasks do not establish unseen-task reliability, a deployed gateway result, or total infrastructure economics.
+
 ## Reproducibility and limits
 
 - Initial comparison protocol: `22357b70e990eecd6cc35369e3a984e59d629a501c73bcca84e6bbc1682acae9`.
@@ -131,6 +153,8 @@ The mixed-worker strategy remains unqualified for a combined quality/cost/speed 
 - Native outlier replay result: `e721a91673345a66e8353cfb50843d4263ed0b73f53181448984aeedede4ae1e`.
 - Four-pair replication protocol: `6beef7675d2087012421638c64ece6bf8a4f3c161732c02737a8ab71f8094a2a`.
 - Four-pair replication result: `2d8e6e1c263196e18d06cedcd3929c32723c1df4e16435fc1ad1d5e36e4325b7`.
+- Stronger-model repair comparison protocol: `c61c3a546106ce46f546d62516a402cfc5e9e7545fa27ddb0da1d98836cc15fb`.
+- Stronger-model repair comparison result: `cd2e6289dfc7710cabb86886e40a355526af6ffd4ca55f5cbf7bedeafab982d6`.
 - Three-repository input: `49f0c4069c2d527ced61cf4a7d22f004e4f74b7a61ec52d3ac4ccd5b54543218`.
 
 These studies use native API adapters around the caller-side runner, not a deployed ClawRouter gateway. Raw receipts remain private. Small repeated samples on exposed code do not establish generalization, and no production default or deployment changes follow from this report.
