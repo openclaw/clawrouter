@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Report the bounded media-parser repair probe, including successful cheap repairs and their higher latency.
+
 - Record the media-parser Fusion comparison, including a verified fallback rescue and its latency tradeoff.
 
 - Report the corrected emitter Fusion comparison, including cheap-model sufficiency and its failed latency gate.
