@@ -1,0 +1,349 @@
+{
+  "protocolSha256": "f47884a5abd54b9781b681ea55f36e1f629265941fd98d42d56933fa820b8906",
+  "privateResultSha256": "8c50f5121c225768f8f37c70cb43467cca32886cc02213acd35656d9b9c81b24",
+  "sourceRevision": "acc42a3b90c91b0f6f7db2fa4e9110ed3e96bca1",
+  "selectorSha256": "c5ac1cfcd72ffa042ec8baa5b24fc662d363e09244fe06379c03c02e3b16b4ab",
+  "sourceControl": {
+    "file": "fusion-same-model-results.json",
+    "sha256": "a91d1fd77d121a8890747d528e8a4221af62bc99650419d66fa70bd2ee0b9f7d"
+  },
+  "anchorDependencyRevision": "81f733c7ca1328db3fdb197c33e6d62f767e21f3",
+  "limits": {
+    "maxRemovedEdits": 3,
+    "maxVerificationsPerDraft": 15,
+    "maximumNativeRuns": 64
+  },
+  "scope": "Retrospective test of dropping a bounded subset of edits from each of four already-public-failing Sol drafts. Try full proposal, then largest proper subsets first, lexicographic retained indices. Stop at the first public-passing subset; no hidden grade influences selection. At most15logicalverifications per draft, then4selectedfullgrades, with exact source/suite receipt reuse. Use published source/anchor validation and retained pre-inference digests. Zero new model calls; one exposed case; no latency or generalization claim.",
+  "rows": [
+    {
+      "id": "pair-0-strong",
+      "retainedIndices": [
+        0,
+        2,
+        3
+      ],
+      "publicPassed": true,
+      "fullPassed": true,
+      "costMicros": 45461,
+      "normalizedMicros": 37999,
+      "droppedIndices": [
+        1
+      ],
+      "originalEditCount": 4,
+      "attempts": [
+        {
+          "retainedIndices": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "passed": false
+        },
+        {
+          "retainedIndices": [
+            0,
+            1,
+            2
+          ],
+          "passed": false
+        },
+        {
+          "retainedIndices": [
+            0,
+            1,
+            3
+          ],
+          "passed": false
+        },
+        {
+          "retainedIndices": [
+            0,
+            2,
+            3
+          ],
+          "passed": true
+        }
+      ],
+      "patch": "fusion-edit-subset-patches/pair-0-strong.patch",
+      "patchSha256": "2123cd9002944b3c2657ce2c2d95804ff6e2a03b2a432f9d3c8688ce1a1b61a6",
+      "files": [
+        {
+          "path": "marshaler.go",
+          "beforeSha256": "9f0e7debebd33de545dd828663dcd703416170772db235854c4f26c10ff0b696",
+          "afterSha256": "06b265cbbc4c8467903d277e76175c40a29ccc2f5ff00a350daf7032dcf65fbf"
+        }
+      ],
+      "fullReceipt": {
+        "sha256": "30a4712e1dd74f5c5e8a23d400c43c2454daed0f3b3a588de3db7eb46e4062bd",
+        "topLevelTests": 921,
+        "tests": 2777,
+        "skipped": [
+          "FuzzUnmarshal/seed#0"
+        ]
+      }
+    },
+    {
+      "id": "pair-1-strong",
+      "retainedIndices": [
+        0,
+        2,
+        3
+      ],
+      "publicPassed": true,
+      "fullPassed": true,
+      "costMicros": 7889,
+      "normalizedMicros": 36248,
+      "droppedIndices": [
+        1
+      ],
+      "originalEditCount": 4,
+      "attempts": [
+        {
+          "retainedIndices": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "passed": false
+        },
+        {
+          "retainedIndices": [
+            0,
+            1,
+            2
+          ],
+          "passed": false
+        },
+        {
+          "retainedIndices": [
+            0,
+            1,
+            3
+          ],
+          "passed": false
+        },
+        {
+          "retainedIndices": [
+            0,
+            2,
+            3
+          ],
+          "passed": true
+        }
+      ],
+      "patch": "fusion-edit-subset-patches/pair-1-strong.patch",
+      "patchSha256": "2011b2da5441bb3fd4becfbef89681e2cc0c0e3005c352fe035815b1a8cb38a5",
+      "files": [
+        {
+          "path": "marshaler.go",
+          "beforeSha256": "9f0e7debebd33de545dd828663dcd703416170772db235854c4f26c10ff0b696",
+          "afterSha256": "36896136b976a38e5da531aa290d8613aedfe4808ab9d7b6fe82289085bc69f1"
+        }
+      ],
+      "fullReceipt": {
+        "sha256": "92312ccd93012d34233c235850d1e1bf6a2c172989bfbb88b7ea5ec4e31ebd3a",
+        "topLevelTests": 921,
+        "tests": 2777,
+        "skipped": [
+          "FuzzUnmarshal/seed#0"
+        ]
+      }
+    },
+    {
+      "id": "pair-2-strong",
+      "retainedIndices": [
+        0,
+        2,
+        3
+      ],
+      "publicPassed": true,
+      "fullPassed": true,
+      "costMicros": 9669,
+      "normalizedMicros": 38028,
+      "droppedIndices": [
+        1
+      ],
+      "originalEditCount": 4,
+      "attempts": [
+        {
+          "retainedIndices": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "passed": false
+        },
+        {
+          "retainedIndices": [
+            0,
+            1,
+            2
+          ],
+          "passed": false
+        },
+        {
+          "retainedIndices": [
+            0,
+            1,
+            3
+          ],
+          "passed": false
+        },
+        {
+          "retainedIndices": [
+            0,
+            2,
+            3
+          ],
+          "passed": true
+        }
+      ],
+      "patch": "fusion-edit-subset-patches/pair-2-strong.patch",
+      "patchSha256": "7421d0c57641a057fcd36f81dea46291b3aea8b180c815cdc15391a87f3934d6",
+      "files": [
+        {
+          "path": "marshaler.go",
+          "beforeSha256": "9f0e7debebd33de545dd828663dcd703416170772db235854c4f26c10ff0b696",
+          "afterSha256": "041decd2b8422b65974ddb2047f591721d5d0a238ca695fd34935bfd1c7914b9"
+        }
+      ],
+      "fullReceipt": {
+        "sha256": "13056da590ab60d7c761f1195048f3f6b02cc0d006daf8420367c88492354e4d",
+        "topLevelTests": 921,
+        "tests": 2777,
+        "skipped": [
+          "FuzzUnmarshal/seed#0"
+        ]
+      }
+    },
+    {
+      "id": "pair-3-strong",
+      "retainedIndices": [
+        0,
+        2,
+        3
+      ],
+      "publicPassed": true,
+      "fullPassed": true,
+      "costMicros": 10179,
+      "normalizedMicros": 38538,
+      "droppedIndices": [
+        1
+      ],
+      "originalEditCount": 4,
+      "attempts": [
+        {
+          "retainedIndices": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "passed": false
+        },
+        {
+          "retainedIndices": [
+            0,
+            1,
+            2
+          ],
+          "passed": false
+        },
+        {
+          "retainedIndices": [
+            0,
+            1,
+            3
+          ],
+          "passed": false
+        },
+        {
+          "retainedIndices": [
+            0,
+            2,
+            3
+          ],
+          "passed": true
+        }
+      ],
+      "patch": "fusion-edit-subset-patches/pair-3-strong.patch",
+      "patchSha256": "ac3ba54661e8517732d96b68c0f57201bdf3eef6d0424350d2b826ecdcaaaa20",
+      "files": [
+        {
+          "path": "marshaler.go",
+          "beforeSha256": "9f0e7debebd33de545dd828663dcd703416170772db235854c4f26c10ff0b696",
+          "afterSha256": "68a7f640a7e74be05cfb8e6a37485898bdd3554efde8d9b401078c4dad3feb09"
+        }
+      ],
+      "fullReceipt": {
+        "sha256": "68b5fe5517e00906105c3b6d0de70e6578d4520385ca575a85ba0e5dafb8defd",
+        "topLevelTests": 921,
+        "tests": 2777,
+        "skipped": [
+          "FuzzUnmarshal/seed#0"
+        ]
+      }
+    }
+  ],
+  "summary": {
+    "drafts": 4,
+    "baselinePasses": 0,
+    "publicPasses": 4,
+    "fullPasses": 4,
+    "attributedModelCostMicros": 73198
+  },
+  "defaultApiProof": {
+    "publicHelperSha256": "c5ac1cfcd72ffa042ec8baa5b24fc662d363e09244fe06379c03c02e3b16b4ab",
+    "matched": true,
+    "rows": [
+      {
+        "id": "pair-0-strong",
+        "checks": 4,
+        "retainedIndices": [
+          0,
+          2,
+          3
+        ]
+      },
+      {
+        "id": "pair-1-strong",
+        "checks": 4,
+        "retainedIndices": [
+          0,
+          2,
+          3
+        ]
+      },
+      {
+        "id": "pair-2-strong",
+        "checks": 4,
+        "retainedIndices": [
+          0,
+          2,
+          3
+        ]
+      },
+      {
+        "id": "pair-3-strong",
+        "checks": 4,
+        "retainedIndices": [
+          0,
+          2,
+          3
+        ]
+      }
+    ],
+    "newModelCalls": 0,
+    "newNativeRuns": 0
+  },
+  "defaultApiProofSha256": "f99dadad0c45a4d23c737ac1dfb9c601132ede8d66fcbb5137e279e6793fe9b2",
+  "newModelCalls": 0,
+  "newCostMicros": 0,
+  "newNativeRuns": 16,
+  "reusedChecks": 4,
+  "heldOutEligible": false,
+  "productionQualified": false
+}
