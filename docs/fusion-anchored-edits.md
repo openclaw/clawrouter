@@ -57,6 +57,64 @@ partial verifier does not establish correctness. This operator needs prospective
 evaluation against direct models and same-model controls before any production
 quality or cost claim.
 
+## Generate a bounded candidate pool
+
+`runEditUnionWorkflow` from `scripts/fusion-edit-union-workflow.mjs` connects
+candidate generation to the merge helper. It is opt-in and does not replace the
+existing early-exit workflow or change Worker routing.
+
+```js
+import { anchoredSources } from './scripts/fusion-anchored-edits.mjs';
+import { runEditUnionWorkflow } from './scripts/fusion-edit-union-workflow.mjs';
+
+const presented = anchoredSources(task, originals);
+const expectedDigests = Object.fromEntries(
+  presented.map(({ path, sha256 }) => [path, sha256]),
+);
+const result = await runEditUnionWorkflow({
+  task,
+  originals,
+  expectedDigests,
+  models: [
+    { id: 'draft', model: draftModel, maxCostMicros: draftMaximum },
+    { id: 'adviser', model: adviserModel, maxCostMicros: adviserMaximum },
+  ],
+  budgetMicros: draftMaximum + adviserMaximum,
+  invoke: generateAnchoredEdits,
+  verify: async ({ files, signal }) => (await runPublicTests(files, signal)).passed,
+  maxVerifications: 12,
+  deadlineMs: 120000,
+});
+```
+
+Cost fields are nonnegative integer micro-USD. The workflow admits one to eight
+models. It validates every declared cost bound
+against the model budget and checks all retained source hashes before invoking
+any adapter. Each adapter receives its `id`, `model`, `maxCostMicros`, the frozen
+`task`, numbered `sources`, and an `AbortSignal`. It receives no other candidate
+or verifier feedback. Calls run sequentially and finish before merging begins.
+
+Return `{ edits, costMicros }` from each adapter; `edits: null` explicitly means
+no usable candidate. Such calls still count toward `result.costMicros`. A malformed
+edit, cost outside its declared bound, callback error or cancellation stops the
+workflow without a retry. `calls` records each completed valid receipt, while
+`maximumCostMicros` is the sum of the declared model bounds. The other result
+fields come from `mergeVerifiedEdits`. Optional `onStep` callbacks receive only
+completed-call metadata: `id`, `model`, `costMicros`, and `usable`.
+
+The caller must calculate conservative bounds and perform authoritative budget
+reservation and settlement inside `invoke` before and after provider dispatch.
+The wrapper validates declarations; it does not implement a billing ledger.
+After an error or cancellation, the caller's ledger remains authoritative,
+including unfinished or uncertain provider charges. Adapters and verifiers must
+honor the supplied signal to stop underlying work; the workflow's deadline only
+bounds how long it waits. Verification costs and resources are separate from
+`budgetMicros`; bound them using `maxVerifications` and the caller's verifier.
+
+Run hidden acceptance tests only after this workflow returns. The
+[evaluation report](fusion-edit-union-evaluation.md) describes one repeatable
+development gain and a separate source where fusion added no quality benefit.
+
 ## Anchored edit format
 
 `scripts/fusion-anchored-edits.mjs` is an opt-in caller-side edit format for

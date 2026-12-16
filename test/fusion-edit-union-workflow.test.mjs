@@ -1,0 +1,139 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { anchoredSources } from '../scripts/fusion-anchored-edits.mjs';
+import { runEditUnionWorkflow } from '../scripts/fusion-edit-union-workflow.mjs';
+
+const task = { editPaths: ['value.js'] };
+const originals = [{ path: 'value.js', content: 'a=0;\nb=0;\nc=0;\n' }];
+const expectedDigests = Object.fromEntries(anchoredSources(task, originals).map(({ path, sha256 }) => [path, sha256]));
+const edit = (line, search, replace) => ({ path: 'value.js', startLine: line, search, replace });
+const small = [edit(1, 'a=0;', 'a=1;')];
+const large = [edit(2, 'b=0;', 'b=2;'), edit(3, 'c=0;', 'c=-1;')];
+const options = overrides => ({ task, originals, expectedDigests, budgetMicros: 10,
+  models: [{ id: 'small', model: 'provider/small', maxCostMicros: 3 },
+    { id: 'large', model: 'provider/large', maxCostMicros: 7 }],
+  invoke: async ({ id }) => ({ edits: id === 'small' ? small : large, costMicros: id === 'small' ? 2 : 5 }),
+  verify: async ({ files }) => files[0].content.includes('a=1;') && files[0].content.includes('c=0;'),
+  ...overrides });
+
+test('generates an independent pool and charges both candidates before combining their edits', async () => {
+  const seen = [], observed = [];
+  const result = await runEditUnionWorkflow(options({
+    invoke: async request => {
+      assert.equal(request.sources[0].sha256, expectedDigests['value.js']);
+      assert.equal(request.sources[0].content, '1|a=0;\n2|b=0;\n3|c=0;\n');
+      assert.ok(request.signal instanceof AbortSignal);
+      assert.deepEqual(Object.keys(request).sort(), ['id', 'maxCostMicros', 'model', 'signal', 'sources', 'task']);
+      seen.push(request.id);
+      return { edits: request.id === 'small' ? small : large, costMicros: request.id === 'small' ? 2 : 5 };
+    },
+    verify: async ({ files }) => {
+      assert.deepEqual(seen, ['small', 'large']);
+      return files[0].content.includes('a=1;') && files[0].content.includes('c=0;');
+    },
+    onStep: step => observed.push(step),
+  }));
+  assert.equal(result.files[0].content, 'a=1;\nb=2;\nc=0;\n');
+  assert.equal(result.costMicros, 7); assert.equal(result.maximumCostMicros, 10);
+  assert.deepEqual(result.calls, observed);
+  assert.deepEqual(result.contributors, ['small', 'large']);
+  assert.equal(result.checks, 4);
+});
+
+test('rejects stale source and inadmissible model budgets before calling a model', async () => {
+  let calls = 0;
+  const invoke = async () => { calls++; throw Error('unexpected call'); };
+  const changed = [{ ...originals[0], content: originals[0].content.replace('b=0;', 'b=9;') }];
+  await assert.rejects(runEditUnionWorkflow(options({ originals: changed, invoke })), /source_digest_mismatch/);
+  await assert.rejects(runEditUnionWorkflow(options({ expectedDigests: {}, invoke })), /source_digest_inventory/);
+  await assert.rejects(runEditUnionWorkflow(options({ budgetMicros: 9, invoke })), /candidate_pool_over_budget/);
+  await assert.rejects(runEditUnionWorkflow(options({ models: [options().models[0], options().models[0]], invoke })), /invalid_candidate_id/);
+  await assert.rejects(runEditUnionWorkflow(options({ maxVerifications: 1, invoke })), /invalid_verification_limit/);
+  assert.equal(calls, 0);
+});
+
+test('charges unusable responses and continues without a repair call', async () => {
+  let verified = 0;
+  const result = await runEditUnionWorkflow(options({
+    invoke: async ({ id }) => ({ edits: id === 'small' ? null : large, costMicros: id === 'small' ? 2 : 5 }),
+    verify: async () => { verified++; return true; },
+  }));
+  assert.equal(result.baseId, 'large'); assert.equal(result.costMicros, 7);
+  assert.equal(result.calls.length, 2); assert.equal(result.calls[0].usable, false);
+  assert.equal(verified, 1);
+});
+
+test('returns a charged empty result when no model produces edits', async () => {
+  const result = await runEditUnionWorkflow(options({
+    invoke: async () => ({ edits: null, costMicros: 1 }),
+    verify: () => { throw Error('unexpected verification'); },
+  }));
+  assert.equal(result.files, null); assert.equal(result.costMicros, 2);
+  assert.equal(result.checks, 0); assert.deepEqual(result.verifiedCandidates, []);
+});
+
+test('stops on a broken cost or edit contract without invoking another model', async () => {
+  for (const generated of [{ edits: small, costMicros: 4 },
+    { edits: [edit(1, 'missing', 'replacement')], costMicros: 1 }]) {
+    let calls = 0;
+    await assert.rejects(runEditUnionWorkflow(options({ invoke: async () => { calls++; return generated; } })),
+      /invalid_generation_cost|source_anchor_mismatch/);
+    assert.equal(calls, 1);
+  }
+});
+
+test('isolates source, model and observer mutations from later calls and output', async () => {
+  const input = options({ originals: structuredClone(originals), expectedDigests: { ...expectedDigests } });
+  input.invoke = async request => {
+    assert.equal(request.sources[0].content, '1|a=0;\n2|b=0;\n3|c=0;\n');
+    request.sources[0].content = 'changed by adapter';
+    input.originals[0].content = 'changed by caller';
+    input.expectedDigests['value.js'] = 'changed by caller';
+    input.models[1].id = 'changed by caller';
+    return { edits: request.id === 'small' ? small : large, costMicros: 1 };
+  };
+  input.onStep = step => { step.costMicros = 999; };
+  const result = await runEditUnionWorkflow(input);
+  assert.equal(result.files[0].content, 'a=1;\nb=2;\nc=0;\n');
+  assert.deepEqual(result.calls.map(call => call.id), ['small', 'large']);
+  assert.deepEqual(result.calls.map(call => call.costMicros), [1, 1]);
+  assert.equal(result.costMicros, 2);
+});
+
+test('cancellation during generation stops an uncooperative adapter and further calls', async () => {
+  const controller = new AbortController(); let calls = 0;
+  await assert.rejects(runEditUnionWorkflow(options({ signal: controller.signal,
+    invoke: () => { calls++; controller.abort(Error('cancelled generation')); return new Promise(() => {}); },
+  })), /cancelled generation/);
+  assert.equal(calls, 1);
+});
+
+test('cancellation during verification propagates the shared signal', async () => {
+  const controller = new AbortController(), signals = [];
+  await assert.rejects(runEditUnionWorkflow(options({ signal: controller.signal,
+    invoke: async ({ id, signal }) => { signals.push(signal); return { edits: id === 'small' ? small : large, costMicros: 1 }; },
+    verify: ({ signal }) => {
+      assert.ok(signals.every(seen => seen === signal));
+      controller.abort(Error('cancelled verification')); return new Promise(() => {});
+    },
+  })), /cancelled verification/);
+  assert.equal(signals.length, 2);
+});
+
+test('deadline rejects an adapter that does not finish', async () => {
+  const keepAlive = setTimeout(() => {}, 1000);
+  try {
+    await assert.rejects(runEditUnionWorkflow(options({ deadlineMs: 5,
+      invoke: () => new Promise(() => {}),
+    })), { name: 'TimeoutError' });
+  } finally { clearTimeout(keepAlive); }
+});
+
+test('observer failure stops generation without a retry', async () => {
+  let calls = 0;
+  await assert.rejects(runEditUnionWorkflow(options({
+    invoke: async () => { calls++; return { edits: small, costMicros: 1 }; },
+    onStep: () => { throw Error('observer unavailable'); },
+  })), /observer unavailable/);
+  assert.equal(calls, 1);
+});
