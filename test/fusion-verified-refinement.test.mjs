@@ -1,0 +1,111 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import test from 'node:test';
+import { runVerifiedRefinement } from '../scripts/fusion-verified-refinement.mjs';
+
+const attempt = (id, maxCostMicros = 10) => ({ id, model: 'small-model', maxCostMicros });
+const passed = quality => ({ passed: true, quality });
+
+test('recorded allocation outcomes retain only verified improvements', async () => {
+  const report = JSON.parse(await readFile(new URL('../docs/fusion-allocation-refinement-results.json', import.meta.url)));
+  const rows = report.uniqueSearchReplay.rows;
+  const seed = report.seeds.find(seed => seed.arm === 'cheap-to-cheap-control');
+  const result = await runVerifiedRefinement({ artifact: 'seed', initialCostMicros: report.includedHistoricalSeedCostMicros,
+    attempts: rows.map(row => ({ id: row.id, model: report.worker, maxCostMicros: row.workerCostMicros })),
+    budgetMicros: report.newCostMicros,
+    invoke: async ({ id }) => ({ artifact: id, costMicros: rows.find(row => row.id === id).workerCostMicros }),
+    verify: async ({ artifact }) => artifact === 'seed' ? passed(seed.metrics.map(row => row.allocations))
+      : { passed: rows.find(row => row.id === artifact).fullPassed,
+        quality: rows.find(row => row.id === artifact).metrics?.map(row => row.allocations) } });
+  assert.equal(result.artifact, 'repeat-0/cheap-to-cheap-control');
+  assert.deepEqual(result.quality, [97, 581, 5174]);
+  assert.equal(result.costMicros, report.newCostMicros);
+  assert.equal(result.totalCostMicros, report.includedGenerationCostMicros);
+  assert.equal(result.checks, rows.length + 1);
+  assert.deepEqual(result.steps.map(step => step.status), ['accepted', 'accepted', 'not-improved', 'failed-verification', 'failed-verification', 'not-improved']);
+});
+
+test('worse, equal, incomparable and failed candidates preserve the passing baseline', async () => {
+  const outcomes = { worse: passed([3, 4]), equal: passed([2, 4]), tradeoff: passed([1, 5]), broken: { passed: false }, missing: null };
+  const observations = [];
+  const result = await runVerifiedRefinement({ artifact: { id: 'seed' }, attempts: Object.keys(outcomes).map(id => attempt(id)), budgetMicros: 50,
+    invoke: async ({ id, baseline, feedback }) => {
+      assert.deepEqual(baseline.artifact, { id: 'seed' });
+      if (id === 'missing') assert.equal(feedback.passed, false);
+      return { artifact: outcomes[id] === null ? null : { id }, costMicros: 2 };
+    },
+    verify: async ({ artifact }) => artifact.id === 'seed' ? passed([2, 4]) : outcomes[artifact.id],
+    onStep: step => observations.push(step) });
+  assert.deepEqual(result.artifact, { id: 'seed' });
+  assert.equal(result.improved, false); assert.equal(result.costMicros, 10);
+  assert.deepEqual(observations.map(step => step.status), ['not-improved', 'not-improved', 'not-improved', 'failed-verification', 'unusable']);
+});
+
+test('callbacks cannot mutate baseline, accepted artifacts, plans or returned steps', async () => {
+  const artifact = { count: 3 }, attempts = [attempt('one'), attempt('two')];
+  const result = await runVerifiedRefinement({ artifact, attempts, budgetMicros: 20,
+    invoke: async ({ id, baseline }) => {
+      assert.equal(baseline.artifact.count, id === 'one' ? 3 : 2);
+      baseline.artifact.count = 999; baseline.verification.quality[0] = 999;
+      attempts[1].maxCostMicros = 0; artifact.count = 1000;
+      return { artifact: { count: id === 'one' ? 2 : 1 }, costMicros: 1 };
+    },
+    verify: async ({ artifact }) => { const count = artifact.count; artifact.count = 999; return passed([count]); },
+    onStep: step => { step.quality[0] = 999; step.status = 'modified'; } });
+  assert.deepEqual(result.artifact, { count: 1 }); assert.deepEqual(result.quality, [1]);
+  assert.deepEqual(result.baselineQuality, [3]); assert.equal(result.steps[0].status, 'accepted');
+});
+
+test('baseline and reservation validation precede every model call', async () => {
+  let calls = 0;
+  const base = { artifact: 'seed', attempts: [attempt('one')], budgetMicros: 10,
+    invoke: async () => { calls++; return { artifact: 'next', costMicros: 1 }; }, verify: async () => passed([1]) };
+  for (const change of [{ budgetMicros: 9 }, { initialCostMicros: Number.MAX_SAFE_INTEGER }, { attempts: [attempt('same'), attempt('same')] },
+    { attempts: [attempt('one', -1)] }, { attempts: [] }, { verify: async () => ({ passed: false }) },
+    { verify: async () => passed([NaN]) }, { verify: async () => passed(Array(2)) },
+    { attempts: Array.from({ length: 9 }, (_, i) => attempt(String(i))) }, { artifact: null }])
+    await assert.rejects(runVerifiedRefinement({ ...base, ...change }));
+  assert.equal(calls, 0);
+});
+
+test('bad generation or verification receipts and callback errors stop without fallback', async () => {
+  const cases = [
+    { output: { artifact: 'next', costMicros: 11 } },
+    { output: { costMicros: 1 } },
+    { output: { artifact: 'next', costMicros: -1 } },
+    { output: { artifact: 'next', costMicros: 1 }, verdict: passed([1, 2]) },
+    { output: { artifact: 'next', costMicros: 1 }, verdict: passed([-1]) },
+    { error: new Error('provider failure') },
+    { output: { artifact: 'next', costMicros: 1 }, verifyError: new Error('verifier failure') },
+    { output: { artifact: 'next', costMicros: 1 }, observeError: new Error('observer failure') },
+  ];
+  for (const row of cases) {
+    let calls = 0;
+    await assert.rejects(runVerifiedRefinement({ artifact: 'seed', attempts: [attempt('one'), attempt('two')], budgetMicros: 20,
+      invoke: async () => { calls++; if (row.error) throw row.error; return row.output; },
+      verify: async ({ stage }) => { if (stage === 'baseline') return passed([2]); if (row.verifyError) throw row.verifyError; return row.verdict ?? passed([1]); },
+      onStep: () => { if (row.observeError) throw row.observeError; } }));
+    assert.equal(calls, 1);
+  }
+});
+
+test('cancellation stops waiting on an uncooperative callback and prevents another call', async () => {
+  const controller = new AbortController(); let calls = 0;
+  const pending = runVerifiedRefinement({ artifact: 'seed', attempts: [attempt('one'), attempt('two')], budgetMicros: 20,
+    signal: controller.signal, verify: async () => passed([1]),
+    invoke: async () => { calls++; controller.abort(new Error('cancelled')); return new Promise(() => {}); } });
+  await assert.rejects(pending, /cancelled/); assert.equal(calls, 1);
+  await assert.rejects(runVerifiedRefinement({ artifact: 'seed', attempts: [attempt('one')], budgetMicros: 10,
+    signal: controller.signal, verify: async () => { throw new Error('must not run'); }, invoke: async () => { throw new Error('must not run'); } }), /cancelled/);
+});
+
+test('the shared deadline covers baseline verification before spending', async () => {
+  let calls = 0;
+  const keepAlive = setTimeout(() => {}, 1000);
+  try {
+    await assert.rejects(runVerifiedRefinement({ artifact: 'seed', attempts: [attempt('one')], budgetMicros: 10,
+      deadlineMs: 5, verify: () => new Promise(() => {}),
+      invoke: async () => { calls++; return { artifact: 'next', costMicros: 1 }; } }), error => error.name === 'TimeoutError');
+  } finally { clearTimeout(keepAlive); }
+  assert.equal(calls, 0);
+});

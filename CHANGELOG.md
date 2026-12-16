@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Add an opt-in verified refinement workflow that retains a passing baseline unless a candidate improves quality without regressing another measured metric.
+
 - Retry a transient transport failure once during Fusion model metadata lookup, without retrying inference requests or extending the lookup deadline.
 
 - Add an opt-in Fusion workflow that generates a bounded independent candidate pool and merges edits through a caller-supplied verifier.
