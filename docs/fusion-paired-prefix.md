@@ -35,3 +35,5 @@ The [complete results and physical-generation patches](fusion-paired-prefix-resu
 These are two exposed tasks. The study does not establish population performance, independent-request latency or a production rollout. Routing defaults and numeric guards remain unchanged.
 
 Deterministic replay rechecked twelve shared-prefix controller comparisons, twelve direct controls, all 32 generation receipts and all 62 native receipts, without new model or native calls. This confirms the accounting and recorded decisions; it does not turn the failed all-control gate into a production qualification.
+
+The [initial-draft effort follow-up](fusion-prefix-effort.md) tests whether lowering Luna reasoning effort reduces the ordered-map prefix cost and latency. It measures independent drafts before any repair.
