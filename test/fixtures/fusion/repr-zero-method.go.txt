@@ -1,0 +1,46 @@
+package repr
+
+import (
+	"strings"
+	"testing"
+)
+
+type fusionZeroValue struct{ Zero bool }
+
+func (v fusionZeroValue) IsZero() bool { return v.Zero }
+
+type fusionZeroPointer struct{ Zero bool }
+
+func (v *fusionZeroPointer) IsZero() bool { return v == nil || v.Zero }
+
+func TestFusionZeroMethodPrecedence(t *testing.T) {
+	cases := []struct {
+		name      string
+		value     any
+		wantField bool
+	}{
+		{"value-false-zero", struct{ Value fusionZeroValue }{fusionZeroValue{}}, true},
+		{"value-true-nonzero", struct{ Value fusionZeroValue }{fusionZeroValue{true}}, false},
+		{"pointer-false", struct{ Value *fusionZeroPointer }{&fusionZeroPointer{}}, true},
+		{"pointer-true", struct{ Value *fusionZeroPointer }{&fusionZeroPointer{true}}, false},
+		{"zeroer-value-false", struct{ Value interface{ IsZero() bool } }{fusionZeroValue{}}, true},
+		{"zeroer-value-true", struct{ Value interface{ IsZero() bool } }{fusionZeroValue{true}}, false},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			defer func() {
+				if failure := recover(); failure != nil {
+					t.Fatalf("printer panicked: %v", failure)
+				}
+			}()
+			got := String(tc.value, OmitZero(true), OmitEmpty(false), NoIndent())
+			if strings.Contains(got, "Value:") != tc.wantField {
+				t.Fatalf("field presence = %v, want %v: %s", strings.Contains(got, "Value:"), tc.wantField, got)
+			}
+			included := String(tc.value, OmitZero(false), OmitEmpty(false), NoIndent())
+			if !strings.Contains(included, "Value:") {
+				t.Fatalf("disabled omission lost field: %s", included)
+			}
+		})
+	}
+}
