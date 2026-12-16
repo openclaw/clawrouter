@@ -1,0 +1,50 @@
+{
+  "version": "fusion.critic-component-audit.v1",
+  "protocolSha256": "abe6cd65fda0e7aef00d76f39866e28980ec7ae6189134346b40b898418bf34f",
+  "pairs": 1,
+  "expectedTests": 32,
+  "formalComparisonQualified": false,
+  "reason": "single exposed normalized case",
+  "rows": [
+    {
+      "pair": 1,
+      "arm": "control",
+      "publicPassed": false,
+      "artifactSha256": null,
+      "elapsedMs": 10797.420375,
+      "calls": 1,
+      "costMicros": 7349,
+      "normalizedMicros": 10334,
+      "passed": false
+    },
+    {
+      "pair": 1,
+      "arm": "candidate",
+      "publicPassed": true,
+      "artifactSha256": "3dff298dd70fabdf73aac5871afe14f89da450f75e7e79645dd52b44dcf50b1f",
+      "elapsedMs": 27314.820584,
+      "calls": 2,
+      "costMicros": 11076,
+      "normalizedMicros": 9823,
+      "passed": true
+    }
+  ],
+  "candidate": {
+    "costMicros": 11076,
+    "normalizedMicros": 9823,
+    "elapsedMs": 27314.820584,
+    "fullPassed": 1,
+    "calls": 2
+  },
+  "control": {
+    "costMicros": 7349,
+    "normalizedMicros": 10334,
+    "elapsedMs": 10797.420375,
+    "fullPassed": 0,
+    "calls": 1
+  },
+  "newCostMicros": 18425,
+  "spentOrReservedMicros": 355860894,
+  "remainingMicros": 44139106,
+  "auditRecovery": "The generic comparison auditor rejected a one-pair protocol after inference and cleanup. No requests or checks were repeated."
+}
