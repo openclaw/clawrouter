@@ -29,6 +29,27 @@ This is an opt-in adapter API. It does not catch arbitrary provider failures, re
 
 The motivating malformed-import candidate was reproduced with the native inspector and changed from a thrown parser exception to a compiler rejection. Its already-settled model response was reused. A resumed experiment must separately preserve prior spending and report missing timing measurements honestly; recognizing a syntax error cannot reconstruct a lost timer.
 
+## Native compiler locations
+
+A verifier using cached module dependencies may compile directly instead of invoking the source inspector. Its failed build can then contain a normal Go diagnostic without `sourceSyntax` metadata. `identifyGoCompilerSyntaxError({diagnostics, files, editPaths})`, also exported from `scripts/fusion-go-failure-feedback.mjs`, extracts a typed location for this case.
+
+Call it only after a trusted compiler has failed and the verifier has bound the compiled files to its candidate snapshot. Supply those exact candidate files and the permitted production edit paths. The helper accepts only explicit `syntax error:` diagnostics naming one editable file, with line and UTF-8 byte column inside that source. An optional `./` prefix is normalized. Multiple syntax errors must name the same file. Unrelated output, non-syntax errors, absolute paths, test files, missing files and out-of-range locations return `null`.
+
+```js
+const syntax = identifyGoCompilerSyntaxError({
+  diagnostics: failedBuild.diagnostics,
+  files: compiledCandidateFiles,
+  editPaths: task.editPaths,
+});
+if (syntax) {
+  failedBuild.sourceSyntax = {path: syntax.path, line: syntax.line, column: syntax.column};
+}
+```
+
+This only supplies a source-bound location. It does not authenticate compiler output, modify code, accept the candidate or authorize inference by itself. The caller still owns provenance, failure classification, repair budgets and complete re-verification.
+
+A retained cached-module compilation failure exercised this path: the candidate bytes matched the verifier's recorded source hash, and the classifier recovered the reported line 254, column 2 in the editable file without changing the source. This replay used no new model calls or native executions. It verifies classification, not repair success or performance.
+
 ## Source-closure constraints
 
 `GoSourceConstraintError` carries a relative source path and an explicit reason: `external-import`, `cgo-import`, `embedded-files`, `missing-local-package` or `invalid-build-tag`. A verifier can raise it when a candidate violates the declared source closure. These are policy constraints, not claims that the corresponding features are invalid Go. Apply them only when the workload contract actually excludes those features.

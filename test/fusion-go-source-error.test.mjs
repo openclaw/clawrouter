@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {GoSourceConstraintError, GoSourceSyntaxError, identifyGoBuildConstraintError, identifyGoSourceSyntaxError} from '../scripts/fusion-go-failure-feedback.mjs';
+import {GoSourceConstraintError, GoSourceSyntaxError, identifyGoBuildConstraintError, identifyGoCompilerSyntaxError, identifyGoSourceSyntaxError} from '../scripts/fusion-go-failure-feedback.mjs';
 const failed = stderr => Object.assign(new Error('command_failed'), {stderr});
 test('inspector syntax failure is bound to the requested source path', () => {
   const error = identifyGoSourceSyntaxError(failed('panic: exponential.go:9:2: expected declaration, found "math/rand/v2"\n\ngoroutine 1 [running]:\n'), 'exponential.go');
@@ -35,4 +35,57 @@ test('nested build tags use inspector basename while preserving requested path',
  const error=identifyGoBuildConstraintError(failure,'pkg/value.go');
  assert.equal(error.path,'pkg/value.go');assert.equal(error.reason,'invalid-build-tag');
  assert.equal(identifyGoBuildConstraintError(failed('panic: other/value.go: parsing //go:build line: bad tag'),'pkg/value.go'),null);
+});
+
+const compilerInput = () => ({files: [{path: 'nested/value.go', content: 'package value\n\nanswer := 42\n'}],
+  editPaths: ['nested/value.go'], diagnostics: '# example/nested [example/nested.test]\nnested/value.go:3:1: syntax error: non-declaration statement outside function body\n'});
+
+test('native compiler syntax locations bind to an editable candidate source', () => {
+  const input = compilerInput(), original = structuredClone(input);
+  const error = identifyGoCompilerSyntaxError(input);
+  assert.ok(error instanceof GoSourceSyntaxError);
+  assert.deepEqual([error.path, error.line, error.column], ['nested/value.go', 3, 1]);
+  assert.equal(error.diagnostics, 'nested/value.go:3:1: syntax error: non-declaration statement outside function body');
+  assert.deepEqual(input, original);
+  assert.equal(identifyGoCompilerSyntaxError({...input, diagnostics: input.diagnostics.replace('nested/value.go:3', './nested/value.go:3')}).path, error.path);
+});
+
+test('multiple syntax diagnostics must remain in one editable file', () => {
+  const input = compilerInput();
+  input.diagnostics += 'nested/value.go:3:7: syntax error: unexpected :=\n';
+  assert.equal(identifyGoCompilerSyntaxError(input).line, 3);
+  input.files.push({path: 'other.go', content: 'bad\n'}); input.editPaths.push('other.go');
+  input.diagnostics += 'other.go:1:1: syntax error: unexpected name\n';
+  assert.equal(identifyGoCompilerSyntaxError(input), null);
+});
+
+test('unbound, non-syntax, incomplete and infrastructure diagnostics stay unclassified', () => {
+  const changes = [
+    value => { value.diagnostics = ''; },
+    value => { value.diagnostics = 'permission denied'; },
+    value => { value.diagnostics += 'signal: killed\n'; },
+    value => { value.diagnostics = value.diagnostics.replace('syntax error: non-declaration statement outside function body', 'undefined: answer'); },
+    value => { value.diagnostics = value.diagnostics.replace('nested/value.go:3', '/build/nested/value.go:3'); },
+    value => { value.diagnostics = value.diagnostics.replace('nested/value.go:3', '../nested/value.go:3'); },
+    value => { value.diagnostics = value.diagnostics.replace(':3:1:', ':9:1:'); },
+    value => { value.diagnostics = value.diagnostics.replace(':3:1:', ':3:99:'); },
+    value => { value.diagnostics = value.diagnostics.replace(':3:1:', ':9007199254740992:1:'); },
+    value => { value.editPaths = []; },
+    value => { value.editPaths = ['other.go']; },
+    value => { value.editPaths.push(value.editPaths[0]); },
+    value => { value.files.push(value.files[0]); },
+    value => { value.diagnostics = 'x'.repeat(12001); },
+  ];
+  for (const mutate of changes) { const input = compilerInput(); mutate(input); assert.equal(identifyGoCompilerSyntaxError(input), null); }
+  assert.equal(identifyGoCompilerSyntaxError(), null);
+  assert.equal(identifyGoCompilerSyntaxError({files: [{path: 'value_test.go', content: 'x'}], editPaths: ['value_test.go'],
+    diagnostics: 'value_test.go:1:1: syntax error: unexpected name'}), null);
+});
+
+test('compiler columns use UTF-8 bytes and preserve CRLF source', () => {
+  const input = {files: [{path: 'value.go', content: 'package value\r\nvar text = "界"\r\n'}], editPaths: ['value.go'],
+    diagnostics: 'value.go:2:17: syntax error: unexpected newline\r\n'};
+  assert.equal(identifyGoCompilerSyntaxError(input).column, 17);
+  input.diagnostics = input.diagnostics.replace(':17:', ':18:');
+  assert.equal(identifyGoCompilerSyntaxError(input), null);
 });
