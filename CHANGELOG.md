@@ -4,7 +4,10 @@
 
 ## Unreleased
 
+- Add opt-in line-range Fusion edits derived from pinned source, avoiding copied-search text in worker responses.
+
 - Allow verified compiler rejections to trigger the existing Fusion fallback without claiming that tests executed.
+
 
 - Clarify leading-whitespace requirements in Fusion repair prompts.
 
