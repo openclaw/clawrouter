@@ -1,0 +1,61 @@
+--- a/semver/semver.go
++++ b/semver/semver.go
+@@ -204,6 +204,19 @@
+ 	return recursiveCompare(versionA[1:], versionB[1:])
+ }
+ 
++// isNumericIdentifier reports whether s is a nonempty sequence of ASCII digits.
++func isNumericIdentifier(s string) bool {
++	if s == "" {
++		return false
++	}
++	for i := 0; i < len(s); i++ {
++		if s[i] < '0' || s[i] > '9' {
++			return false
++		}
++	}
++	return true
++}
++
+ func recursivePreReleaseCompare(versionA []string, versionB []string) int {
+ 	// A larger set of pre-release fields has a higher precedence than a smaller set,
+ 	// if all of the preceding identifiers are equal.
+@@ -220,18 +233,8 @@
+ 	a := versionA[0]
+ 	b := versionB[0]
+ 
+-	aInt := false
+-	bInt := false
+-
+-	aI, err := strconv.Atoi(versionA[0])
+-	if err == nil {
+-		aInt = true
+-	}
+-
+-	bI, err := strconv.Atoi(versionB[0])
+-	if err == nil {
+-		bInt = true
+-	}
++	aInt := isNumericIdentifier(a)
++	bInt := isNumericIdentifier(b)
+ 
+ 	// Numeric identifiers always have lower precedence than non-numeric identifiers.
+ 	if aInt && !bInt {
+@@ -240,11 +243,14 @@
+ 		return 1
+ 	}
+ 
+-	// Handle Integer Comparison
++	// Compare numeric values without a fixed-width integer conversion. After
++	// removing leading zeros, length and lexical order give numeric order.
+ 	if aInt && bInt {
+-		if aI > bI {
++		a = strings.TrimLeft(a, "0")
++		b = strings.TrimLeft(b, "0")
++		if len(a) > len(b) {
+ 			return 1
+-		} else if aI < bI {
++		} else if len(a) < len(b) {
+ 			return -1
+ 		}
+ 	}
