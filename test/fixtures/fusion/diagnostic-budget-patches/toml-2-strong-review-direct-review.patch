@@ -1,0 +1,40 @@
+--- a/marshaler.go
++++ b/marshaler.go
+@@ -478,10 +478,10 @@
+ 
+ 	e.writeComment(comment, headerIndent)
+ 
+-	e.writeIndent(headerIndent)
+ 	if commented {
+ 		e.buf = append(e.buf, "# "...)
+ 	}
++	e.writeIndent(headerIndent)
+ 	e.buf = append(e.buf, '[')
+ 	if array {
+ 		e.buf = append(e.buf, '[')
+@@ -528,10 +528,11 @@
+ 
+ 	e.writeComment(ent.options.comment, indent)
+ 
+-	e.writeIndent(indent)
+ 	if commented {
+ 		e.buf = append(e.buf, "# "...)
+ 	}
++	lineStart := len(e.buf)
++	e.writeIndent(indent)
+ 	e.buf = e.appendKey(e.buf, ent.key)
+ 	e.buf = append(e.buf, " = "...)
+ 
+@@ -549,6 +550,12 @@
+ 	e.buf, err = e.appendValue(e.buf, ent.value, ent.options, valueIndent)
+ 	if err != nil {
+ 		return err
++	}
++	// Comment every rendered physical line, preserving continuation
++	// indentation inside the comment rather than before its marker.
++	if commented && bytes.IndexByte(e.buf[lineStart:], '\n') >= 0 {
++		lines := bytes.ReplaceAll(e.buf[lineStart:], []byte("\n"), []byte("\n# "))
++		e.buf = append(e.buf[:lineStart], lines...)
+ 	}
+ 	e.buf = append(e.buf, '\n')
+ 	e.lastWasHeader = false

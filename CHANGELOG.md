@@ -4,6 +4,10 @@
 
 ## Unreleased
 
+- Add an opt-in diagnostic repair workflow with bounded cheap attempts and an original-draft strong fallback.
+
+- Record a prospective two-block budget-repair comparison using public diagnostics and a faster strong-review control.
+
 - Compare low and medium reasoning effort for cheap and strong repairs of three frozen formatting failures.
 
 - Record the shared-strong-draft cheap-repair comparison, separating repair savings from early stopping and independent-draft variation.
