@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Audit paired Fusion results against exact call IDs, selected artifacts, complete verification and settled costs before reporting a smoke gain.
+
 - Bind Fusion worker receipts and ledger reservations with local attempt IDs, including concurrent repeated requests.
 
 - Fusion can optionally repair one rejected worker edit batch before falling back to the whole-task model.
