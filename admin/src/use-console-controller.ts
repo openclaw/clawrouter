@@ -43,21 +43,12 @@ export function useConsoleController({ session, credentialOwner, request, scope,
     session.demoMode && session.value.role === "admin" ? readinessMap(demo.providers.map((provider) => demoReadiness(provider, demo.routes))) : {},
   );
   const usage = useUsage(session.demoMode && session.value.role === "admin", request);
-  const heldPolicies = (session.value.entitlements?.policies ?? catalog.entitlements?.policies)?.map(policy => policy.policyId).sort();
-  const quotaPolicies = session.value.role === "user" && usage.loaded
-    ? usage.rows.filter(row => row.enabled).map(row => [row.tenantId ?? session.value.tenantId, usagePolicyId(row)]).sort()
-    : heldPolicies?.map(id => [session.value.tenantId, id]);
-  const personalUsage = usePersonalUsage({
-    request, scope, policyScope: quotaPolicies ? JSON.stringify([heldPolicies, quotaPolicies]) : null,
-    active: session.view === "my-usage" || (session.view === "home" && session.value.role !== "admin"),
-    full: session.view === "my-usage",
-  });
   // Independent report instance and caches: the selected user is never the actor.
   const adminUsage = useUsageReport({ request, scope, active: session.view === "usage" && session.value.role === "admin", full: true }, "admin");
   const memberQuotaRead = useRef<{ generation: number; controller?: AbortController }>({ generation: 0 });
   useEffect(() => () => memberQuotaRead.current.controller?.abort(), []);
   const refreshPromiseRef = useRef<Promise<void> | null>(null);
-  const refreshBackgroundRef = useRef(false);
+  const backgroundPhase = useRef<"session" | "metadata" | "refocus" | null>(null);
   const manualRetry = useRef<ManualRetry | null>(null);
   const [retryPending, setRetryPending] = useState(false);
   const catalogLoadedRef = useRef(false);
@@ -96,6 +87,24 @@ export function useConsoleController({ session, credentialOwner, request, scope,
     },
     syncDemoAdmin: usage.syncDemoAdmin,
   });
+  const personalActive = session.view === "my-usage" || (session.view === "home" && session.value.role !== "admin");
+  function personalPolicyScope() {
+    if (!personalActive) return null;
+    const held = (session.value.entitlements?.policies ?? catalog.entitlements?.policies)?.map(policy => policy.policyId).sort();
+    if (session.value.role === "admin") {
+      const ids = held ?? (credentialOwner.rows.policyRead === "ready" ? selfServiceKeys.policyIds : undefined);
+      if (!ids) return null;
+      const granted = new Set(ids);
+      const locations = access.policies.items.filter(policy => policy.enabled && granted.has(policy.policyId))
+        .map(policy => [policy.tenantId ?? "default", policy.policyId]).sort();
+      return locations.length === granted.size ? JSON.stringify(locations) : null;
+    }
+    const locations = usage.loaded
+      ? usage.rows.filter(row => row.enabled).map(row => [row.tenantId ?? session.value.tenantId, usagePolicyId(row)]).sort()
+      : held?.map(id => [session.value.tenantId, id]);
+    return locations ? JSON.stringify([held, locations]) : null;
+  }
+  const personalUsage = usePersonalUsage({ request, scope, policyScope: personalPolicyScope(), active: personalActive, full: session.view === "my-usage" });
   const subscriptions = useSubscriptions({ request, isCurrent: scope.isCurrent, gatewayOrigin: session.gatewayOrigin,
     active: session.view === "subscriptions" && session.value.role === "admin", demoMode: session.demoMode,
     policies: access.policies.items, grants: access.upstream.items });
@@ -130,8 +139,10 @@ export function useConsoleController({ session, credentialOwner, request, scope,
 
   useEffect(() => {
     if (session.demoMode) return;
-    return installAutoRefresh(() => {
-      if (!busyRef.current && !manualRetry.current) void refreshRef.current({ background: true });
+    return installAutoRefresh(event => {
+      if (busyRef.current || manualRetry.current) return;
+      if (event?.type === "focus" && backgroundPhase.current === "metadata") backgroundPhase.current = "refocus";
+      if (!refreshPromiseRef.current) void refreshRef.current({ background: true });
     });
   }, [session.demoMode]);
 
@@ -168,14 +179,18 @@ export function useConsoleController({ session, credentialOwner, request, scope,
   function refresh(options: RefreshOptions = {}): Promise<void> {
     if (!scope.isCurrent()) return Promise.resolve();
     if (refreshPromiseRef.current) {
-      if (!options.background && refreshBackgroundRef.current) return refreshPromiseRef.current.then(() => refresh(options));
+      if (!options.background && backgroundPhase.current) return refreshPromiseRef.current.then(() => refresh(options));
       return refreshPromiseRef.current;
     }
-    refreshBackgroundRef.current = options.background ?? false;
+    backgroundPhase.current = options.background ? "session" : null;
     const operation = refreshData(options).finally(() => {
       if (refreshPromiseRef.current === operation) {
+        const refocus = backgroundPhase.current === "refocus";
         refreshPromiseRef.current = null;
-        refreshBackgroundRef.current = false;
+        backgroundPhase.current = null;
+        if (refocus && scope.isCurrent() && !busyRef.current && !manualRetry.current && !document.hidden) {
+          void refreshRef.current({ background: true });
+        }
       }
     });
     refreshPromiseRef.current = operation;
@@ -209,6 +224,7 @@ export function useConsoleController({ session, credentialOwner, request, scope,
         staticCatalog,
       ]);
       if (!sessionData || !scope.isCurrent()) return;
+      if (background) backgroundPhase.current = "metadata";
       catalog.setProviders(providerData.providers);
       catalog.setRoutes(routeData);
       catalogLoadedRef.current = true;
