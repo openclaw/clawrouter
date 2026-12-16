@@ -1,0 +1,159 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {parseGoTestRun, assessGoQualification} from '../scripts/fusion-go-qualification.mjs';
+
+const pkg = 'example.test/module/parser';
+const event = (Action, Test, Package = pkg) => ({Action, Package, ...(Test ? {Test} : {})});
+const encode = events => events.map(value => JSON.stringify(value)).join('\n') + '\n';
+function run(names, {failed = [], skipped = [], packageName = pkg} = {}) {
+  const events = [event('start', null, packageName)];
+  for (const name of names) {
+    events.push(event('run', name, packageName), event(failed.includes(name) ? 'fail' : skipped.includes(name) ? 'skip' : 'pass', name, packageName));
+  }
+  events.push(event(failed.length ? 'fail' : 'pass', null, packageName));
+  return {stdout: encode(events), exitCode: failed.length ? 1 : 0};
+}
+function fixture() {
+  return {base: run(['TestOld']), empty: run(['TestOld', 'TestRegression'], {failed: ['TestRegression']}),
+    reference: run(['TestOld', 'TestRegression']), original: run(['TestOld']),
+    regressionTests: [{package: pkg, test: 'TestRegression'}]};
+}
+
+test('qualifies a targeted runtime failure and preserves the original tests', () => {
+  const result = assessGoQualification(fixture());
+  assert.equal(result.qualified, true);
+  assert.deepEqual(result.reasons, []);
+  assert.equal(result.originalPassingTests, 1);
+  assert.equal(result.referencePassingTests, 2);
+});
+
+test('qualifies a target-package build failure with no invented failed-test count', () => {
+  const input = fixture();
+  input.empty = {exitCode: 1, stdout: encode([
+    {Action: 'build-output', ImportPath: `${pkg} [${pkg}.test]`, Output: 'missing field'},
+    {Action: 'build-fail', ImportPath: `${pkg} [${pkg}.test]`},
+    event('start'), event('fail'),
+  ])};
+  const result = assessGoQualification(input);
+  assert.equal(result.qualified, true);
+  assert.equal(result.runs.empty.failed.length, 0);
+  assert.deepEqual(result.runs.empty.buildFailures, [pkg]);
+});
+
+test('counts subtests separately and accepts skipped tests without inventing passes', () => {
+  const value = run(['TestOld', 'TestOld/one', 'TestSkip'], {skipped: ['TestSkip']});
+  value.stdout = 'go version go1.27.3 linux/arm64\n' + value.stdout;
+  const result = parseGoTestRun(value.stdout, 0);
+  assert.equal(result.passedRun, true);
+  assert.equal(result.passed.length, 2);
+  assert.equal(result.skipped.length, 1);
+});
+
+test('accepts a no-test-files package alongside a real test package', () => {
+  const value = run(['TestOld']);
+  value.stdout += encode([event('start', null, 'example.test/empty'), event('skip', null, 'example.test/empty')]);
+  assert.equal(parseGoTestRun(value.stdout, 0).passedRun, true);
+});
+
+test('rejects omitted or newly skipped original tests', () => {
+  for (const replacement of [run(['TestRegression']), run(['TestOld', 'TestRegression'], {skipped: ['TestOld']})]) {
+    const input = fixture();
+    input.reference = replacement;
+    assert.ok(assessGoQualification(input).reasons.includes('original_tests_missing'));
+  }
+  const input = fixture();
+  input.original = run(['TestReplacement']);
+  assert.ok(assessGoQualification(input).reasons.includes('original_tests_missing'));
+});
+
+test('requires the reference to run every named regression in the right package', () => {
+  const input = fixture();
+  input.reference = run(['TestOld', 'TestRegression'], {packageName: 'example.test/other'});
+  assert.ok(assessGoQualification(input).reasons.includes('regression_tests_missing'));
+});
+
+test('does not qualify an unrelated failure or an empty patch that passes', () => {
+  for (const empty of [run(['TestRegression']), run(['TestOther'], {failed: ['TestOther'], packageName: 'example.test/other'})]) {
+    const input = fixture();
+    input.empty = empty;
+    assert.equal(assessGoQualification(input).qualified, false);
+  }
+});
+
+test('requires a target failure even when another test in the package fails', () => {
+  const input = fixture();
+  input.empty = run(['TestOld', 'TestRegression'], {failed: ['TestOld']});
+  assert.ok(assessGoQualification(input).reasons.includes('empty_patch_did_not_isolate_regression'));
+});
+
+test('accepts an interrupted target only when its package reports failure', () => {
+  const input = fixture();
+  input.empty = {exitCode: 1, stdout: encode([event('start'), event('run', 'TestRegression'), event('fail')])};
+  assert.equal(assessGoQualification(input).qualified, true);
+  input.empty.stdout = encode([event('start'), event('run', 'TestRegression')]);
+  assert.equal(assessGoQualification(input).qualified, false);
+});
+
+test('rejects timeouts, truncated streams and inconsistent package results', () => {
+  assert.equal(parseGoTestRun('', 0).passedRun, false);
+  assert.equal(parseGoTestRun(encode([event('start'), event('run', 'TestOld')]), 124).complete, false);
+  assert.equal(parseGoTestRun(run(['TestOld']).stdout, 124).passedRun, false);
+  const input = fixture();
+  input.empty.stdout = encode([event('start'), event('run', 'TestRegression'), event('fail', 'TestRegression'), event('pass')]);
+  assert.equal(assessGoQualification(input).qualified, false);
+  for (const exitCode of [124, 137, -9, 2]) {
+    const timed = fixture();
+    timed.empty.exitCode = exitCode;
+    assert.equal(assessGoQualification(timed).qualified, false);
+  }
+});
+
+test('rejects missing package streams even when their tests are absent from the baseline', () => {
+  const input = fixture();
+  const extra = encode([event('start', null, 'example.test/empty'), event('skip', null, 'example.test/empty')]);
+  input.base.stdout += extra;
+  input.reference.stdout += extra;
+  input.original.stdout += extra;
+  const result = assessGoQualification(input);
+  assert.equal(result.qualified, false);
+  assert.deepEqual(result.missingPackages, [{run: 'empty', package: 'example.test/empty'}]);
+});
+
+test('requires unaffected baseline tests to pass in the empty run', () => {
+  const input = fixture();
+  input.empty = run(['TestRegression'], {failed: ['TestRegression']});
+  const result = assessGoQualification(input);
+  assert.equal(result.qualified, false);
+  assert.deepEqual(result.missingEmptyTests, [[pkg, 'TestOld']]);
+});
+
+test('requires unaffected packages alongside a target build failure', () => {
+  const input = fixture();
+  const other = run(['TestOther'], {packageName: 'example.test/other'});
+  for (const key of ['base', 'reference', 'original']) input[key].stdout += other.stdout;
+  input.empty = {exitCode: 1, stdout: encode([
+    {Action: 'build-fail', ImportPath: pkg}, event('start'), event('fail'),
+  ])};
+  assert.equal(assessGoQualification(input).qualified, false);
+  input.empty.stdout += other.stdout;
+  assert.equal(assessGoQualification(input).qualified, true);
+});
+
+test('rejects duplicate, out-of-order and malformed events', () => {
+  const bad = [
+    [event('start'), event('start')],
+    [event('start'), event('pass', 'TestMissing')],
+    [event('start'), event('run', 'TestOld'), event('run', 'TestOld')],
+    [event('start'), event('pass'), event('output')],
+    [{Action: 'start'}], [{Action: 'invented', Package: pkg}],
+    [{Action: 'build-fail', Package: pkg}],
+  ];
+  for (const events of bad) assert.throws(() => parseGoTestRun(encode(events), 0));
+  assert.throws(() => parseGoTestRun('arbitrary text\n', 1), /invalid_go_event_json/);
+});
+
+test('rejects empty, duplicate and malformed expected regressions', () => {
+  for (const regressionTests of [[], [{package: pkg, test: ''}], [...fixture().regressionTests, ...fixture().regressionTests]]) {
+    assert.throws(() => assessGoQualification({...fixture(), regressionTests}));
+  }
+});

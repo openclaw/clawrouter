@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Check full Go test events, original-test preservation and targeted regressions before qualifying Fusion benchmark tasks.
+
 - Separate Fusion benchmark issue inputs from reference patches and freeze reproducible independent task selections.
 
 - Allow scoped Fusion repairs to use the rejected candidate's source and coordinates.
