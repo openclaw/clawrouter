@@ -378,3 +378,63 @@ test('CLI enables one admission repair and persists its settled cost', async t =
   const result = await json(join(f.outputDirectory, 'result.json'));
   assert.deepEqual(result.files.map(file => file.content), ['fixed\n', 'fixed\n']);
 });
+
+
+test('CLI forwards independent repair effort to the localized request', async t => {
+  const f = await fixture(t), calls = [];
+  for (const worker of f.config.workers) worker.reasoningEffort = 'low';
+  f.config.workerRepairModel = 'example/strong'; f.config.workerRepairReasoningEffort = 'medium';
+  f.config.options.repairWorkerOnAdmissionFailure = true;
+  await writeJson(f.configPath, f.config);
+  const result = await runScopedRepairFromConfig({...f, fetcher: async (_url, options) => {
+    const body = JSON.parse(options.body); calls.push(body); const value = response(body);
+    if (calls.length === 1) value.choices[0].message.content = 'invalid';
+    return Response.json(value, {headers: {'x-clawrouter-upstream-provider': 'example'}});
+  }});
+  assert.equal(result.passed, true);
+  assert.deepEqual(calls.map(body => [body.model, body.reasoning_effort]),
+    [['example/cheap', 'low'], ['example/cheap', 'low'], ['example/strong', 'medium']]);
+  assert.deepEqual(calls[2].messages.slice(0, 2), calls[0].messages);
+});
+
+test('CLI rejects invalid repair effort before creating a ledger or calling the provider', async t => {
+  for (const effort of [null, '', 'invalid', 0, {}, []]) {
+    const f = await fixture(t); f.config.workerRepairReasoningEffort = effort;
+    await writeJson(f.configPath, f.config); let calls = 0;
+    await assert.rejects(runScopedRepairFromConfig({...f, fetcher: async () => { calls++; return assert.fail('dispatch'); }}), /invalid_scoped_config/);
+    assert.equal(calls, 0);
+    await assert.rejects(readFile(join(f.outputDirectory, 'ledger.json')), {code: 'ENOENT'});
+  }
+});
+
+test('native repair maps the independent effort without changing the initial workers', async t => {
+  const f = await nativeFixture(t), calls = [];
+  for (const worker of f.config.workers) worker.reasoningEffort = 'low';
+  f.config.workerRepairModel = 'anthropic/native'; f.config.workerRepairReasoningEffort = 'medium';
+  f.config.options.repairWorkerOnAdmissionFailure = true;
+  await writeJson(f.configPath, f.config);
+  const result = await runScopedRepairFromConfig({...f, fetcher: async (url, options) => {
+    const body = JSON.parse(options.body); calls.push({url, body});
+    if (url.endsWith('/v1/chat/completions')) {
+      const value = response(body); value.choices[0].message.content = 'invalid';
+      return Response.json(value, {headers: {'x-clawrouter-upstream-provider': 'example'}});
+    }
+    return mixedFetch(url, options);
+  }});
+  assert.equal(result.passed, true); assert.equal(calls.length, 3);
+  const native = calls.filter(call => call.url.endsWith('/v1/native/anthropic/v1/messages'));
+  assert.deepEqual(native.map(call => call.body.output_config.effort), ['low', 'medium']);
+  assert.deepEqual(JSON.parse(native[1].body.messages[0].content).editableFiles.map(file => file.path), ['a.txt']);
+});
+
+test('unsupported native repair effort stops before any sibling dispatch', async t => {
+  const f = await nativeFixture(t); let calls = 0;
+  f.config.workerRepairModel = 'anthropic/native'; f.config.workerRepairReasoningEffort = 'minimal';
+  f.config.options.repairWorkerOnAdmissionFailure = true;
+  await writeJson(f.configPath, f.config);
+  await assert.rejects(runScopedRepairFromConfig({...f, fetcher: () => { calls++; assert.fail('dispatch'); }}), /scoped_repair_failed/);
+  assert.equal(calls, 0);
+  const ledger = await json(join(f.outputDirectory, 'ledger.json'));
+  assert.deepEqual(ledger.attempts, []);
+  assert.equal(ledger.spentOrReservedMicros, f.config.budget.priorCostMicros);
+});

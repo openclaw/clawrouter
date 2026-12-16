@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Configure localized Fusion repair effort independently of the draft workers and whole-task fallback.
+
 - Expose bounded Go assignment-type feedback for optional scoped Fusion worker repairs.
 
 - Audit saved Fusion comparisons offline with pinned chat/native pricing, cache-neutral costs and atomic report publication.

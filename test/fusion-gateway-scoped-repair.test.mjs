@@ -65,6 +65,70 @@ for (const failureKind of ['compile', 'test']) test(`a pinned repair model prese
     [['initial', 'example/cheap'], ['initial', 'example/cheap'], ['worker-repair', 'example/strong']]);
 });
 
+for (const failureKind of ['compile', 'test']) test(`repair effort overrides only the localized ${failureKind} request`, async () => {
+  const state = workerRepairSetup({failureKind});
+  for (const worker of state.config.workers) worker.reasoningEffort = 'low';
+  const prepared = [], base = state.config.transport;
+  state.config.transport = {...base, prepare: body => { prepared.push(structuredClone(body)); return base.prepare(body); }};
+  const result = await runGatewayScopedRepair({...state.config, workerRepairModel: 'example/strong',
+    workerRepairReasoningEffort: 'medium', repairWorkerOnCompileFailure: true, repairWorkerOnTestFailure: true});
+  assert.equal(result.passed, true);
+  assert.deepEqual(state.requests.map(r => [r.body.model, r.body.reasoning_effort]),
+    [['example/cheap', 'low'], ['example/cheap', 'low'], ['example/strong', 'medium']]);
+  const preflight = prepared.find(body => body.model === 'example/strong' && body.messages.length === 2
+    && JSON.parse(body.messages[1].content).editableFiles.map(f => f.path).join(',') === 'first.js');
+  assert.equal(preflight.reasoning_effort, state.requests[2].body.reasoning_effort);
+  assert.deepEqual(state.requests[2].body.messages.slice(0, 2), state.requests[0].body.messages);
+  assert.deepEqual(state.checked.at(-1).files.map(f => f.content), ['fixed', 'peer-fixed']);
+});
+
+test('repair effort supports the current transport values without requiring a model override', async () => {
+  for (const effort of ['none', 'minimal', 'low', 'medium', 'high', 'xhigh']) {
+    const state = workerRepairSetup();
+    const result = await runGatewayScopedRepair({...state.config, repairWorkerOnCompileFailure: true,
+      workerRepairReasoningEffort: effort});
+    assert.equal(result.passed, true);
+    assert.equal(state.requests[2].body.model, 'example/cheap');
+    assert.equal(state.requests[2].body.reasoning_effort, effort);
+  }
+});
+
+test('repair effort neither enables repair nor changes the whole-task fallback effort', async () => {
+  const disabled = workerRepairSetup();
+  await runGatewayScopedRepair({...disabled.config, reasoningEffort: 'high', workerRepairReasoningEffort: 'low'});
+  assert.deepEqual(disabled.requests.map(r => r.body.reasoning_effort), ['high', 'high', 'high']);
+  const state = workerRepairSetup({repair: () => response(JSON.stringify({edits: [edit('first.js', 'still-bad')]}))});
+  for (const worker of state.config.workers) worker.reasoningEffort = 'low';
+  await runGatewayScopedRepair({...state.config, reasoningEffort: 'high', workerRepairReasoningEffort: 'medium',
+    repairWorkerOnCompileFailure: true});
+  assert.deepEqual(state.requests.map(r => r.body.reasoning_effort), ['low', 'low', 'medium', 'high']);
+  assert.equal(state.requests.filter(r => r.body.messages.length === 4).length, 1);
+});
+
+test('invalid repair effort is rejected before preparation or reservation', async () => {
+  for (const effort of [null, '', 'invalid', 0, {}, [], new String('medium')]) {
+    const state = workerRepairSetup(); let prepared = 0;
+    const base = state.config.transport;
+    state.config.transport = {...base, prepare: body => { prepared++; return base.prepare(body); }};
+    await assert.rejects(runGatewayScopedRepair({...state.config, workerRepairReasoningEffort: effort}), /invalid_gateway_repair/);
+    assert.equal(prepared, 0); assert.equal(state.requests.length, 0); assert.equal(state.ledger.total(), 0);
+  }
+});
+
+test('the overridden repair effort must pass pricing preflight before any worker dispatch', async () => {
+  const state = workerRepairSetup();
+  for (const worker of state.config.workers) worker.reasoningEffort = 'low';
+  const prepared = new Map(), base = state.config.transport;
+  state.config.transport = {...base, prepare: body => { const handle = base.prepare(body); prepared.set(handle, body); return handle; }};
+  state.config.pricing.quote = handle => {
+    const body = prepared.get(handle), paths = JSON.parse(body.messages[1].content).editableFiles;
+    return body.model === 'example/strong' && body.reasoning_effort === 'medium' && paths.length === 1 ? NaN : 100;
+  };
+  await assert.rejects(runGatewayScopedRepair({...state.config, workerRepairModel: 'example/strong',
+    workerRepairReasoningEffort: 'medium', repairWorkerOnCompileFailure: true}), /gateway_repair_quote_invalid/);
+  assert.equal(state.requests.length, 0); assert.equal(state.ledger.total(), 0);
+});
+
 test('a repair model cannot expand file ownership or buy a second repair', async () => {
   const state = workerRepairSetup({ repair: () => response(JSON.stringify({ edits: [edit('second.js', 'foreign')] })) });
   const result = await runGatewayScopedRepair({ ...state.config, workerRepairModel: 'example/strong', repairWorkerOnCompileFailure: true });
