@@ -1,0 +1,81 @@
+--- a/repr.go
++++ b/repr.go
+@@ -150,7 +150,28 @@
+ 	IsZero() bool
+ }
+ 
+-var isZeroerType = reflect.TypeFor[isZeroer]()
++// fieldIsZero lets custom methods override the ordinary zero-value test.
++// A nil pointer is never a safe receiver, including through an interface.
++func fieldIsZero(v reflect.Value) bool {
++	if v.Kind() == reflect.Ptr && v.IsNil() {
++		return true
++	}
++	if v.Kind() == reflect.Interface {
++		if v.IsNil() {
++			return true
++		}
++		e := v.Elem()
++		if e.Kind() == reflect.Ptr && e.IsNil() {
++			return false // The interface itself is non-nil.
++		}
++	}
++	if v.CanInterface() {
++		if z, ok := v.Interface().(isZeroer); ok {
++			return z.IsZero()
++		}
++	}
++	return v.IsZero()
++}
+ 
+ func (p *Printer) nextIndent(indent string) string {
+ 	if p.indent != "" {
+@@ -189,15 +210,32 @@
+ 
+ // showType is true if struct types should be shown. isAnyValue is true if the containing value is an "any" type.
+ func (p *Printer) reprValue(seen map[reflect.Value]bool, v reflect.Value, indent string, showStructType bool, isAnyValue bool) { // nolint: gocyclo
+-	if seen[v] {
+-		fmt.Fprint(p.w, "...")
+-		return
+-	}
+-	seen[v] = true
+-	defer delete(seen, v)
++	// Remember composite values across branches so shared references are
++	// abbreviated, but never confuse equal scalar values with references.
++	switch v.Kind() {
++	case reflect.Struct, reflect.Array, reflect.Map, reflect.Slice:
++		if seen[v] {
++			fmt.Fprint(p.w, "...")
++			return
++		}
++		seen[v] = true
++	case reflect.Ptr, reflect.Interface:
++		// Track wrappers only while active. Shared pointers are abbreviated
++		// at their composite pointee, preserving the leading ampersand.
++		if seen[v] {
++			fmt.Fprint(p.w, "...")
++			return
++		}
++		seen[v] = true
++		defer delete(seen, v)
++	}
+ 
+ 	if v.Kind() == reflect.Invalid || (v.Kind() == reflect.Ptr || v.Kind() == reflect.Map || v.Kind() == reflect.Chan || v.Kind() == reflect.Slice || v.Kind() == reflect.Func || v.Kind() == reflect.Interface) && v.IsNil() {
+-		fmt.Fprint(p.w, "nil")
++		if isAnyValue && v.IsValid() && v.Kind() != reflect.Interface {
++			fmt.Fprintf(p.w, "(%s)(nil)", substAny(v.Type()))
++		} else {
++			fmt.Fprint(p.w, "nil")
++		}
+ 		return
+ 	}
+ 	t := v.Type()
+@@ -299,7 +337,7 @@
+ 					continue
+ 				}
+ 
+-				if p.omitZero && ((ft.Implements(isZeroerType) && f.CanInterface() && f.Interface().(isZeroer).IsZero()) || f.IsZero()) {
++				if p.omitZero && fieldIsZero(f) {
+ 					continue
+ 				}
+ 
