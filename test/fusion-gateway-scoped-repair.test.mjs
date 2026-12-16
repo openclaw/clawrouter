@@ -34,16 +34,63 @@ function setup({ answer, verify } = {}) {
   return { config, requests, checked, ledger };
 }
 
-function workerRepairSetup({ hint = { path: 'first.js', feedback: 'first.js: unexpected closing brace' }, repair } = {}) {
+function workerRepairSetup({ hint = { path: 'first.js', feedback: 'first.js: unexpected closing brace' }, repair, failureKind = 'compile' } = {}) {
   return setup({ answer: (request, call) => {
     if (call === 1) return response(JSON.stringify({ edits: [edit('first.js', 'bad-first')] }));
     if (call === 2) return response(JSON.stringify({ edits: [edit('second.js', 'peer-fixed')] }));
     if (call === 3 && repair) return repair(request);
     return response(JSON.stringify({ edits: request.prompt.editableFiles.map(file => edit(file.path, file.path === 'first.js' ? 'fixed' : 'peer-fixed')) }));
   }, verify: (files, { phase }) => phase === 'initial'
-    ? { kind: 'compile-failed', valid: true, passed: false, assertions: 0, ...(hint === undefined ? {} : { workerRepair: hint }) }
+    ? { ...(failureKind === 'compile' ? { kind: 'compile-failed' } : {}), valid: true, passed: false,
+      assertions: failureKind === 'compile' ? 0 : 2, ...(hint === undefined ? {} : { workerRepair: hint }) }
     : { valid: true, assertions: 2, passed: files[0].content === 'fixed' && files[1].content === 'peer-fixed' } });
 }
+
+test('a complete failed test suite can trigger one opt-in localized repair', async () => {
+  const state = workerRepairSetup({ failureKind: 'test', hint: {path: 'first.js', feedback: 'expected the item before the destination'} });
+  const result = await runGatewayScopedRepair({ ...state.config, repairWorkerOnTestFailure: true });
+  assert.equal(result.passed, true); assert.equal(result.costMicros, 15);
+  assert.equal(state.requests.length, 3); assert.equal(state.requests[2].body.model, 'example/cheap');
+  assert.match(state.requests[2].body.messages[3].content, /public test feedback/);
+  assert.deepEqual(state.checked[1].files.map(file => file.content), ['fixed', 'peer-fixed']);
+  assert.deepEqual(result.verifications.map(row => [row.phase, row.passed, row.assertions]),
+    [['initial', false, 2], ['worker-repair', true, 2]]);
+});
+
+test('test and compiler repair permissions remain independent', async () => {
+  const disabled = workerRepairSetup({ failureKind: 'test' });
+  await runGatewayScopedRepair(disabled.config);
+  assert.equal(disabled.requests[2].body.model, 'example/strong');
+  for (const [failureKind, flags] of [['test', {repairWorkerOnCompileFailure: true}], ['compile', {repairWorkerOnTestFailure: true}]]) {
+    const state = workerRepairSetup({ failureKind });
+    await assert.rejects(runGatewayScopedRepair({ ...state.config, ...flags }), /invalid_gateway_worker_repair/);
+    assert.equal(state.requests.length, 2);
+  }
+});
+
+test('passing, partial or invalid test receipts cannot authorize local repair', async () => {
+  for (const changes of [{passed: true}, {assertions: 1}, {valid: false}, {skipped: 1}]) {
+    const state = workerRepairSetup({ failureKind: 'test' });
+    state.config.verify = () => ({valid: true, passed: false, assertions: 2,
+      workerRepair: {path: 'first.js', feedback: 'failed assertion'}, ...changes});
+    await assert.rejects(runGatewayScopedRepair({ ...state.config, repairWorkerOnTestFailure: true }));
+    assert.equal(state.requests.length, 2); assert.equal(state.ledger.total(), 10);
+  }
+});
+
+test('enabling both failure classes never buys a second local repair', async () => {
+  const state = workerRepairSetup({ failureKind: 'test' });
+  const verify = state.config.verify;
+  state.config.verify = async (files, context) => {
+    const outcome = await verify(files, context);
+    return context.phase === 'worker-repair'
+      ? {kind: 'compile-failed', valid: true, passed: false, assertions: 0,
+        workerRepair: {path: 'first.js', feedback: 'new compiler error'}} : outcome;
+  };
+  const result = await runGatewayScopedRepair({ ...state.config, repairWorkerOnTestFailure: true, repairWorkerOnCompileFailure: true });
+  assert.equal(result.passed, true); assert.equal(state.requests.length, 4); assert.equal(result.costMicros, 20);
+  assert.equal(result.attempts.filter(row => row.phase === 'worker-repair').length, 1);
+});
 
 test('one compiler-localized repair preserves the successful sibling and original coordinates', async () => {
   const state = workerRepairSetup();
@@ -316,6 +363,7 @@ test('preflights sources, ownership, model pins and fallback options before disp
     config => { config.reasoningEffort = 'invalid'; },
     config => { config.editFormat = 'unknown'; },
     config => { config.repairWorkerOnCompileFailure = 'true'; },
+    config => { config.repairWorkerOnTestFailure = 'true'; },
     config => { config.preserveLineBoundaries = true; },
     config => { config.editFormat = 'line-range'; config.preserveLineBoundaries = 'true'; },
     config => { config.task.editPaths[0] = '../first.js'; },

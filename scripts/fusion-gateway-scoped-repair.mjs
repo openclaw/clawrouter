@@ -35,7 +35,7 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
   expectedDigests, instruction, workers, fallbackModel, verify, contextFiles = [], expectedTests,
   maxCompletionTokens = 8192, reasoningEffort = 'medium', deadlineMs = 300000,
   relocateUniqueSearch = false, goImportInspections = [], editFormat = 'anchored', preserveLineBoundaries = false,
-  repairWorkerOnCompileFailure = false, signal }) {
+  repairWorkerOnCompileFailure = false, repairWorkerOnTestFailure = false, signal }) {
   if (typeof verify !== 'function' || !Number.isSafeInteger(expectedTests) || expectedTests < 1
     || typeof instruction !== 'string' || !instruction.trim() || Buffer.byteLength(instruction) > 32768
     || !Number.isSafeInteger(deadlineMs) || deadlineMs < 1 || deadlineMs > 1800000
@@ -43,7 +43,7 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
     || typeof relocateUniqueSearch !== 'boolean' || pricing?.costBasis !== 'gateway_client_estimate'
     || !Array.isArray(pricing.pins) || !['anchored', 'line-range'].includes(editFormat)
     || typeof preserveLineBoundaries !== 'boolean' || preserveLineBoundaries && editFormat !== 'line-range'
-    || typeof repairWorkerOnCompileFailure !== 'boolean') {
+    || typeof repairWorkerOnCompileFailure !== 'boolean' || typeof repairWorkerOnTestFailure !== 'boolean') {
     throw new Error('invalid_gateway_repair');
   }
   const snapshot = structuredClone({ task, originals, expectedDigests, workers, contextFiles, goImportInspections });
@@ -152,15 +152,17 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
     try { result = await verify(structuredClone(files), { phase, signal: callSignal }); }
     catch { throw new Error('gateway_verification_failed'); }
     const tests = verificationOutcome(result, expectedTests);
-    if (phase === 'initial' && repairWorkerOnCompileFailure && result.workerRepair !== undefined) {
+    if (phase === 'initial' && (repairWorkerOnCompileFailure || repairWorkerOnTestFailure) && result.workerRepair !== undefined) {
       const hint = result.workerRepair;
-      if (tests.kind !== 'compile-failed' || !hint || typeof hint !== 'object' || Array.isArray(hint)
+      const allowed = tests.kind === 'compile-failed' ? repairWorkerOnCompileFailure
+        : repairWorkerOnTestFailure && tests.passed === false;
+      if (!allowed || !hint || typeof hint !== 'object' || Array.isArray(hint)
         || Object.keys(hint).sort().join(',') !== 'feedback,path'
         || !roster.some(worker => worker.path === hint.path)
         || typeof hint.feedback !== 'string' || !hint.feedback.trim() || Buffer.byteLength(hint.feedback) > 12000) {
         throw new Error('invalid_gateway_worker_repair');
       }
-      workerRepairHint = { path: hint.path, feedback: hint.feedback };
+      workerRepairHint = { path: hint.path, feedback: hint.feedback, kind: tests.kind ?? 'test-failed' };
     }
     verifications.push({ phase, ...tests,
       ...(phase === 'initial' && workerRepairHint ? { repairPath: workerRepairHint.path } : {}) });
@@ -191,8 +193,9 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
           if (!combined.files && workerRepairHint) {
             const index = roster.findIndex(worker => worker.path === workerRepairHint.path);
             const body = structuredClone(initialRequests[index].body);
+            const feedbackKind = workerRepairHint.kind === 'compile-failed' ? 'compiler' : 'test';
             body.messages.push({ role: 'assistant', content: group.receipts[index].receipt.content },
-              { role: 'user', content: 'Correct your previous edit batch using this public compiler feedback. Return a complete replacement edit batch for your assigned file. All edit coordinates still refer to the frozen original; the diagnostic refers to the rejected candidate.\n' + workerRepairHint.feedback });
+              { role: 'user', content: `Correct your previous edit batch using this public ${feedbackKind} feedback. Return a complete replacement edit batch for your assigned file. All edit coordinates still refer to the frozen original; the diagnostic refers to the rejected candidate.\n` + workerRepairHint.feedback });
             const repaired = await invoke([{ id: 'fusion-worker-repair', body }], { signal: callSignal });
             attempts.push(...repaired.attempts.map(attempt => ({ phase: 'worker-repair', ...attempt })));
             costMicros += repaired.costMicros;
