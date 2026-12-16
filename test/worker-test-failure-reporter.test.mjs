@@ -2118,10 +2118,9 @@ test("workflow preserves typecheck order, script phases and downstream gates", (
   const index = job.steps.findIndex(step => step.name === "Worker typecheck");
   assert.ok(index >= 0); assert.equal(job["timeout-minutes"], 20);
   assert.equal(job.steps[index].run, "pnpm exec tsc -p worker/tsconfig.json --noEmit");
-  assert.equal(job.steps[index + 1].run, "node --test --test-reporter=./scripts/worker-test-failure-reporter.mjs --test-reporter-destination=stdout worker/test/*.test.mjs");
-  assert.equal(job.steps[index + 2].run, "pnpm worker:e2e");
-  assert.equal(job.steps[index + 3].run, "pnpm provider:smoke-plan");
-  for (const step of job.steps.slice(index, index + 4)) assert.equal(step.if, undefined);
+  assert.equal(job.steps[index + 1].run, "pnpm worker:e2e");
+  assert.equal(job.steps[index + 2].run, "pnpm provider:smoke-plan");
+  for (const step of job.steps.slice(index, index + 3)) assert.equal(step.if, undefined);
   assert.equal(JSON.parse(readFileSync("package.json", "utf8")).scripts["worker:check"], "tsc -p worker/tsconfig.json --noEmit && node --test worker/test/*.test.mjs");
   const scripts = workflow.jobs["script-tests"], step = scripts.steps.find(step => step.name === "Script tests with bounded failure identities");
   assert.equal(scripts["timeout-minutes"], 10);
@@ -2138,6 +2137,39 @@ test("workflow preserves typecheck order, script phases and downstream gates", (
   }
   assert.equal(JSON.parse(readFileSync("package.json", "utf8")).scripts["test:scripts"], "node --test test/*.test.mjs");
   for (const file of ["scripts/worker-test-failure-reporter.mjs", "test/worker-test-failure-reporter.test.mjs", ".github/workflows/ci.yml"]) assert.equal(affectsOpenClawContract(file), false);
+});
+
+test("Worker matrix covers each test once, preserves the reporter and propagates nonzero exits", async () => {
+  const { jobs } = parse(readFileSync(".github/workflows/ci.yml", "utf8"));
+  const job = jobs["worker-tests"], step = job.steps.at(-1);
+  assert.equal(job.strategy["fail-fast"], false);
+  assert.equal(job["continue-on-error"], undefined);
+  assert.equal(job.if, undefined);
+  assert.ok(job.steps.some(s=>s.run === "bash scripts/fetch-test-baselines.sh"));
+  assert.equal(job.name, "worker-tests (${{ matrix.shard }}/4)");
+  assert.deepEqual(job.strategy.matrix.shard, [1, 2, 3, 4]);
+  assert.equal(step.if, undefined);
+  assert.equal(step["continue-on-error"], undefined);
+  const bin = await mkdtemp(join(tmpdir(), "worker-shards-"));
+  try {
+    await writeFile(join(bin, "node"), '#!/bin/bash\nprintf "%s\\n" "$@"\nexit 7\n', {mode: 0o755});
+    const files = [];
+    for (const shard of job.strategy.matrix.shard) {
+      const result = spawnSync("bash", ["-ec", step.run.replace("${{ matrix.shard }}", String(shard))], {
+        env: {...process.env, PATH: bin + ":" + process.env.PATH}, encoding: "utf8",
+      });
+      assert.equal(result.status, 7, result.stderr);
+      const args = result.stdout.trim().split("\n");
+      assert.deepEqual(args.splice(0, 3), ["--test", "--test-reporter=./scripts/worker-test-failure-reporter.mjs", "--test-reporter-destination=stdout"]);
+      assert.ok(args.length > 0);
+      if (args.includes("worker/test/bifrost-model-discovery.test.mjs")) assert.ok(args.includes("worker/test/litellm-model-discovery.test.mjs"));
+      files.push(...args);
+    }
+    assert.deepEqual(files.sort(), (await readdir("worker/test")).filter(f=>!f.startsWith(".") && f.endsWith(".test.mjs")).map(f=>"worker/test/"+f).sort());
+  } finally { await rm(bin, {recursive:true,force:true}); }
+  const deploy = parse(readFileSync(".github/workflows/deploy-cloudflare.yml", "utf8")).jobs.deploy.steps;
+  assert.ok(deploy.some(step=>step.id==="select" && step.run==="node scripts/deploy-train-select.mjs"));
+  assert.ok(!deploy.some(step=>step.run?.includes("pnpm worker:check")));
 });
 
 test("script CI runs every file once, isolates cadence and retains either phase failure", async () => {
