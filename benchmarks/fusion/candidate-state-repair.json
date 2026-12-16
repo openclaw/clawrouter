@@ -1,0 +1,93 @@
+{
+  "version": "fusion.gateway-comparison.v1",
+  "protocolSha256": "636b36f7fba5814d409ca2f9c6122fcd023e43131a4b155ba8daaf853f01b71f",
+  "pairs": 3,
+  "expectedTests": 32,
+  "rows": [
+    {
+      "pair": 1,
+      "arm": "candidate",
+      "publicPassed": true,
+      "passed": true,
+      "artifactSha256": "559bdc50b060cc760019097a60472d242fb985ffdc70525de017073b13b94ab4",
+      "costMicros": 9550,
+      "normalizedMicros": 8093,
+      "calls": 2,
+      "elapsedMs": 12432.145665999997
+    },
+    {
+      "pair": 1,
+      "arm": "control",
+      "publicPassed": true,
+      "passed": true,
+      "artifactSha256": "92fbdd17ad6ac97bfdcdec63499f5e186b9cb7119ef7e67cd023f0ccc6151c0b",
+      "costMicros": 9161,
+      "normalizedMicros": 8200,
+      "calls": 1,
+      "elapsedMs": 12822.323875
+    },
+    {
+      "pair": 2,
+      "arm": "candidate",
+      "publicPassed": true,
+      "passed": true,
+      "artifactSha256": "559bdc50b060cc760019097a60472d242fb985ffdc70525de017073b13b94ab4",
+      "costMicros": 9207,
+      "normalizedMicros": 7729,
+      "calls": 2,
+      "elapsedMs": 9340.063208
+    },
+    {
+      "pair": 2,
+      "arm": "control",
+      "publicPassed": true,
+      "passed": true,
+      "artifactSha256": "559bdc50b060cc760019097a60472d242fb985ffdc70525de017073b13b94ab4",
+      "costMicros": 5836,
+      "normalizedMicros": 4852,
+      "calls": 1,
+      "elapsedMs": 4203.1992089999985
+    },
+    {
+      "pair": 3,
+      "arm": "candidate",
+      "publicPassed": true,
+      "passed": true,
+      "artifactSha256": "13a243b71cbfb6b3b41132818612ef1966fd8284f2d0a20987f0104b5245c515",
+      "costMicros": 9060,
+      "normalizedMicros": 7606,
+      "calls": 2,
+      "elapsedMs": 12486.416541000006
+    },
+    {
+      "pair": 3,
+      "arm": "control",
+      "publicPassed": true,
+      "passed": true,
+      "artifactSha256": "559bdc50b060cc760019097a60472d242fb985ffdc70525de017073b13b94ab4",
+      "costMicros": 6849,
+      "normalizedMicros": 5888,
+      "calls": 1,
+      "elapsedMs": 8186.5430419999975
+    }
+  ],
+  "candidate": {
+    "costMicros": 27817,
+    "normalizedMicros": 23428,
+    "elapsedMs": 34258.625415,
+    "fullPassed": 3,
+    "calls": 6
+  },
+  "control": {
+    "costMicros": 21846,
+    "normalizedMicros": 18940,
+    "elapsedMs": 25212.066125999998,
+    "fullPassed": 3,
+    "calls": 3
+  },
+  "newCostMicros": 49663,
+  "spentOrReservedMicros": 355952405,
+  "remainingMicros": 44047595,
+  "fasterPairs": 1,
+  "smokeGatePassed": false
+}
