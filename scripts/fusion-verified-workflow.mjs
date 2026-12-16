@@ -189,7 +189,7 @@ export async function runDirectReviewWorkflow({ model, artifact, initialCostMicr
  * budget before dispatch, report the actual cost, and honor signal. Errors stop
  * the workflow; they never authorize another provider call or a model fallback.
  */
-export async function runVerifiedWorkflow({ models, invoke, verify, onStep = () => {}, strategy = 'fusion',
+export async function runVerifiedWorkflow({ models, invoke, verify, recoverArtifact, onStep = () => {}, strategy = 'fusion',
   fallbackMode = 'fresh', fallbackAttempts = 1, draftAttempts = 1, repairMissingDraft = true, maxAttempts,
   deadlineMs = 900000, signal: callerSignal }) {
   const requiredModels = strategy === 'cascade' ? ['draft', 'repair'] : ['draft', 'repair', 'compiler'];
@@ -201,6 +201,7 @@ export async function runVerifiedWorkflow({ models, invoke, verify, onStep = () 
     || typeof repairMissingDraft !== 'boolean' || (!repairMissingDraft && strategy !== 'cascade')
     || ![1, 2].includes(fallbackAttempts) || (fallbackAttempts !== 1 && strategy !== 'cascade')
     || typeof invoke !== 'function' || typeof verify !== 'function' || typeof onStep !== 'function'
+    || (recoverArtifact !== undefined && typeof recoverArtifact !== 'function')
     || !models || requiredModels.some(k => !validModel(models[k]))
     || (models.compiler !== undefined && !validModel(models.compiler))
     || (models.runtimeRepair !== undefined && !validModel(models.runtimeRepair))
@@ -211,6 +212,13 @@ export async function runVerifiedWorkflow({ models, invoke, verify, onStep = () 
   const signal = callerSignal ? AbortSignal.any([callerSignal, deadline]) : deadline;
   const started = performance.now(), steps = []; let totalCostMicros = 0;
   const callLimit = strategy === 'fusion' ? 6 : strategy === 'cascade' ? (maxAttempts ?? draftAttempts + fallbackAttempts) : 2;
+  const validateVerification = value => {
+    if (!value || typeof value.runtimePassed !== 'boolean' || typeof value.compilerPassed !== 'boolean'
+      || (value.advisoryPassed !== undefined && typeof value.advisoryPassed !== 'boolean')) {
+      throw new Error('invalid_verification_receipt');
+    }
+    return value;
+  };
   async function attempt(stage, model, previous = null) {
     if (steps.length >= callLimit) throw new Error('verified_workflow_call_limit');
     const before = performance.now();
@@ -223,18 +231,39 @@ export async function runVerifiedWorkflow({ models, invoke, verify, onStep = () 
       throw new Error('invalid_generation_receipt');
     }
     totalCostMicros += generated.costMicros;
-    const artifact = structuredClone(generated.artifact);
-    const verification = artifact === null ? { runtimePassed: false, compilerPassed: false, feedback: generated.feedback ?? 'No usable draft.' }
-      : await bounded(signal, () => verify({ artifact: structuredClone(artifact), stage, model, signal }));
-    if (!verification || typeof verification.runtimePassed !== 'boolean' || typeof verification.compilerPassed !== 'boolean'
-      || (verification.advisoryPassed !== undefined && typeof verification.advisoryPassed !== 'boolean')) {
-      throw new Error('invalid_verification_receipt');
+    let artifact = structuredClone(generated.artifact);
+    let verification = validateVerification(artifact === null
+      ? { runtimePassed: false, compilerPassed: false, feedback: generated.feedback ?? 'No usable draft.' }
+      : await bounded(signal, () => verify({ artifact: structuredClone(artifact), stage, model, signal })));
+    let recovery;
+    if (recoverArtifact !== undefined && artifact !== null && !isPassed({ verification })) {
+      verification = structuredClone(verification);
+      recovery = { status: 'declined', originalRuntimePassed: verification.runtimePassed,
+        originalCompilerPassed: verification.compilerPassed };
+      const recovered = await bounded(signal, () => recoverArtifact({ artifact: structuredClone(artifact),
+        verification: structuredClone(verification), stage, model, signal }));
+      if (recovered !== null) {
+        if (!recovered || typeof recovered !== 'object' || Array.isArray(recovered)
+          || Object.keys(recovered).length !== 1 || !Object.hasOwn(recovered, 'artifact')
+          || recovered.artifact === null || recovered.artifact === undefined) {
+          throw new Error('invalid_recovery_receipt');
+        }
+        const nextArtifact = structuredClone(recovered.artifact);
+        const nextVerification = validateVerification(await bounded(signal, () => verify({
+          artifact: structuredClone(nextArtifact), stage, model, signal })));
+        recovery.status = acceptsDraft({ verification: nextVerification }) ? 'accepted' : 'rejected';
+        if (recovery.status === 'accepted') {
+          artifact = nextArtifact;
+          verification = structuredClone(nextVerification);
+        }
+      }
     }
     const step = { stage, model, costMicros: generated.costMicros, runtimePassed: verification.runtimePassed,
       compilerPassed: verification.compilerPassed,
-      ...(verification.advisoryPassed === undefined ? {} : { advisoryPassed: verification.advisoryPassed }), elapsedMs: performance.now() - before };
+      ...(verification.advisoryPassed === undefined ? {} : { advisoryPassed: verification.advisoryPassed }),
+      ...(recovery === undefined ? {} : { recovery }), elapsedMs: performance.now() - before };
     steps.push(step);
-    await bounded(signal, () => onStep({ ...step }));
+    await bounded(signal, () => onStep(structuredClone(step)));
     return { artifact, verification: structuredClone(verification) };
   }
   const finish = (result, passed = isPassed(result)) => ({ passed, artifact: result.artifact, verification: result.verification,

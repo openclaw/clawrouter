@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Allow caller-side Fusion workflows to recover failed artifacts with bounded local verification before another model call.
+
 - Add opt-in verified edit-subset recovery with bounded search over source-valid proposals and an explicit exhausted-search outcome.
 
 - Record exhaustive same-model controls and published-operator compatibility for the known Fusion edit-union case.
