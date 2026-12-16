@@ -18,7 +18,7 @@ Four native checks qualified semver: its original implementation failed two publ
 
 Workers use line-range edits against frozen originals. The candidate can make one localized same-worker repair when exactly one eligible cheap-worker repository fails and every sibling passes, followed by at most one fresh whole-task fallback. The control can make at most one repair using public feedback. Incomplete or unknown verification stops dependent inference.
 
-Two pairs run in opposite order after an untimed reference warmup. Public checks execute fresh. All route selections precede deferred full grading. Full receipts may be reused only for identical source, tests and toolchain. Every attempted model call is reserved and settled. Costs are pinned usage estimates, not invoice reconciliation; normalized costs expose cache effects. Route time includes provider calls, local credential/process setup and public verification, while excluding the reference warmup and deferred full grading.
+Two pairs run in opposite order after an untimed reference warmup. Public checks execute fresh. All route selections precede deferred full grading. Full receipts may be reused only for identical source, tests and toolchain. Every attempted model call is reserved and settled. Costs are pinned usage estimates, not invoice reconciliation; normalized costs expose cache effects. Route time includes provider calls, per-call local credential/process setup and public verification, while excluding compiler-workspace creation, reference warmups and deferred full grading. Model costs exclude local infrastructure cost.
 
 ## Initial three-repository result
 
@@ -62,6 +62,58 @@ Ten calls and 33 native executions reconciled to $0.068526 of new estimated spen
 
 The trial also preserved source/event metadata for native panics and saved unverified receipts before error wrapping. These changes improve failure diagnosis without accepting incomplete tests or permitting extra inference. Fresh generations and cache behavior differed across studies; the latest policy's paired control is the relevant comparison.
 
+## Fresh parallel verification
+
+The next change runs independent repository checks concurrently through the [bounded verification pool](fusion-parallel-verification.md). Each execution slot has a separate compiler workspace and cache. Every selected test still executes; this is not reuse of a passing sibling's earlier result. The pool preserves repository order and joins all active callbacks before returning an error or cancellation.
+
+Local qualification warmed every workspace and compared two reference pairs in opposite order, then checked full grading and retained compiler/test failures. All reference batches passed 135 tests. Compiler failure retained 122 executed tests and an incomplete batch; the complete failed-test case remained rejected. Parallel stages demonstrated the configured peak concurrency and one active check per workspace.
+
+| Local qualification | Fresh native executions | Sequential reference time | Parallel reference time |
+| --- | ---: | ---: | ---: |
+| Two execution slots | 27 | 7.448 s | 5.452 s |
+| Three execution slots | 30 | 9.104 s | 5.239 s |
+
+The times sum two warmed reference measurements within each qualification. They are not a direct comparison between two and three slots, nor a model-route performance result. Three-slot execution permits up to three bounded containers, each limited to two CPUs and 2 GB of memory, plus host compilation resources. It trades higher peak local resource use for concurrent work.
+
+The model comparison uses three slots for both candidate and control, warming each workspace before timing. Model request bodies, source snapshots, context selection and the 135-test verifier remain identical to the preceding own-context trial. The primary gate still requires full candidate correctness and lower aggregate usage-priced cost, normalized cost and complete-route time. Repair contribution remains a separate gate.
+
+## First parallel model comparison
+
+With three warmed execution slots on both routes, both candidates and controls passed all 135 full-grading tests in two oppositely ordered pairs.
+
+| Route | Full batches | Usage-priced estimate | Normalized cost | Complete-route time |
+| --- | ---: | ---: | ---: | ---: |
+| Mixed workers, parallel verification | 2/2 | $0.024500 | $0.037373 | 73.741 s |
+| Whole-task control, parallel verification | 2/2 | $0.038988 | $0.068916 | 101.533 s |
+
+The recorded candidate used 37.16% less model cost and 45.77% less normalized cost, and finished 27.37% faster in aggregate. Nine model calls and 36 native executions reconciled to $0.063488. One localized ordered-map repair recovered a compiler rejection.
+
+This run passed its frozen aggregate gate, but does not establish a repeatable speed advantage. One second-pair control semver check took 33.876 s, while its other two concurrent checks took about 2.7 s each. That excess alone was larger than the aggregate route-time advantage. Both recorded pairs favored the candidate, but the second pair contains that unexplained control delay. Physical native timing confirms the delay was included, but that run did not record enough subphase timing to explain its cause. No outlier was removed and no score was recomputed without it.
+
+A subsequent zero-model diagnostic warmed a fresh workspace and replayed that exact retained semver artifact twice, with preparation, compilation, sandbox, upload, test, receipt and cleanup timers. Both replays passed all 13 selected tests in 1.511 s and 1.166 s; compilation took 0.391 s and 0.408 s. The earlier delay did not reproduce and its cause remains unresolved.
+
+A prospective four-pair replication keeps all model requests unchanged and records those native subphase timers. Its frozen primary gate requires four complete candidate passes, lower aggregate model cost, normalized cost and route time, a faster candidate in at least three pairs, and median paired latency below the control. An isolated slow control cannot satisfy that paired-win requirement by itself.
+
+## Four-pair replication result
+
+The prospectively frozen replication completed 21 model calls and 72 native executions. Its strict combined gate **failed**. The candidate was faster in 1 of four pairs; median paired latency ratio was 1.387 (candidate/control).
+
+| Route | Full batches | Usage-priced estimate | Normalized cost | Complete-route time |
+| --- | ---: | ---: | ---: | ---: |
+| Mixed workers | 4/4 | $0.082921 | $0.138909 | 198.223 s |
+| Whole-task control | 4/4 | $0.075646 | $0.135502 | 139.722 s |
+
+| Pair | Candidate full pass | Control full pass | Candidate/control cost | Candidate/control time |
+| --- | --- | --- | ---: | ---: |
+| 1 | Yes | Yes | 0.636 | 1.057 |
+| 2 | Yes | Yes | 1.423 | 1.718 |
+| 3 | Yes | Yes | 1.711 | 1.848 |
+| 4 | Yes | Yes | 0.570 | 0.996 |
+
+The candidate cost 9.62% more by usage and 2.51% more normalized, and took 41.87% longer. There were 3 localized worker-repair calls and 2 successful repair rescues. All attempted calls reconciled to $0.158567 of new usage-priced model cost. Native subphase totals and physical execution spans were audited alongside source, test, toolchain, model-request and selection bindings. No pair or outlier was removed.
+
+The mixed-worker strategy remains unqualified for a combined quality/cost/speed claim on this replication. Cost savings alone do not satisfy the gate, and the earlier two-pair aggregate result does not override this outcome.
+
 ## Reproducibility and limits
 
 - Initial comparison protocol: `22357b70e990eecd6cc35369e3a984e59d629a501c73bcca84e6bbc1682acae9`.
@@ -72,6 +124,13 @@ The trial also preserved source/event metadata for native panics and saved unver
 - Panic-metadata replay result: `d1b516a05600f8303f10c27bf51721fd0e90a36828ae104b34cc94b8a8bd51d7`.
 - Own-context comparison protocol: `716df2601fedd1d7a7ddd861d4122242d1aceb1bcfbda099225ddb4dc57a47a4`.
 - Own-context comparison result: `cce2a24be33a445e03c19af04010e3741a23c1f3c53f182ed07fb82168582e29`.
+- Two-slot native qualification result: `f7d981a926d30d736d28dc90999cc2b32d5b684d39d0699b0f54e3b5144a4fa2`.
+- Three-slot native qualification result: `542b574752a3f0668c6cf159faec921707bddc44b8f1c033299621ff48b8b816`.
+- First parallel model comparison protocol: `6811f2c7c4c8c72c319c854b35232d3f161f01a133adf8cd6cc0da6e6878ae47`.
+- First parallel model comparison result: `586130ca1c110d9da06f1a222329ae4e2fab31f367532b87ecdb5a9e7cec4f7a`.
+- Native outlier replay result: `e721a91673345a66e8353cfb50843d4263ed0b73f53181448984aeedede4ae1e`.
+- Four-pair replication protocol: `6beef7675d2087012421638c64ece6bf8a4f3c161732c02737a8ab71f8094a2a`.
+- Four-pair replication result: `2d8e6e1c263196e18d06cedcd3929c32723c1df4e16435fc1ad1d5e36e4325b7`.
 - Three-repository input: `49f0c4069c2d527ced61cf4a7d22f004e4f74b7a61ec52d3ac4ccd5b54543218`.
 
 These studies use native API adapters around the caller-side runner, not a deployed ClawRouter gateway. Raw receipts remain private. Small repeated samples on exposed code do not establish generalization, and no production default or deployment changes follow from this report.
