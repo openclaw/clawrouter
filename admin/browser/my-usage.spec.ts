@@ -168,6 +168,28 @@ test('filters, grouping and 30d range use exact bounded query parameters', async
   await expect(page.getByLabel('Model (exact)', { exact: true })).toHaveValue('');
 });
 
+test('late policy details refresh the selected rolling query instead of resetting it', async ({page}) => {
+  const details = Promise.withResolvers<void>();
+  const queries = await mockUsage(page, (url, reply) => {
+    if (url.pathname !== '/v1/session') return;
+    const session = fixtureResponses[url.pathname] as object;
+    if (url.searchParams.has('view')) return reply({...session, entitlements:undefined, accessView:{defaultRetentionEnabled:false}});
+    return details.promise.then(() => reply(session));
+  });
+  const reports = () => queries.filter(url => url.pathname.endsWith('/report'));
+  await page.goto('/dashboard/my-usage');
+  try {
+    await expect(summary(page).locator('time')).toBeVisible();
+    await advanced(page);
+    await page.getByLabel('Model (exact)', {exact:true}).fill('selected-model');
+    await page.getByRole('button', {name:'Last 30 days'}).click();
+    await expect(summary(page)).toContainText('model = selected-model');
+  } finally { details.resolve(); }
+  await expect.poll(() => reports().length).toBe(3);
+  const request = reports().at(-1)!.searchParams;
+  expect([request.get('days'), request.get('model')]).toEqual(['30','selected-model']);
+});
+
 test('a failed rolling preset keeps only matching totals and can clear a failed filter', async ({ page }) => {
   let fail = false;
   const queries = await mockUsage(page, (url, reply) => {

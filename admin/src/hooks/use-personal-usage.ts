@@ -28,7 +28,7 @@ export function useUsageReport({request,scope,active,full,policyScope}:UsageHook
   const [exportState,setExportState]=useState<{key:string;busy:boolean;message:string;report?:CompleteUsageReport}>({key:'',busy:false,message:''});
   const lifetime=useRef(0),lastReport=useRef<{value: CompleteUsageReport; selectionKey:string; days?: number}|undefined>(undefined),baseInput=useRef<UsageRangeInput|undefined>(undefined);
   const roots=useRef(new Set<string>()),cache=useRef(new Map<string,CompleteUsageReport>()),pages=useRef(new Map<string,CompleteUsageEvents>()),exportController=useRef<AbortController|null>(null),base=useRef<CompleteUsageQuery|null>(null);
-  const scopeKey=JSON.stringify([audience,scope.origin,scope.epoch,scope.session.auth,scope.session.role,scope.session.email,scope.session.subject,scope.session.tenantId,policyScope]);
+  const scopeKey=JSON.stringify([audience,scope.origin,scope.epoch,scope.session.auth,scope.session.role,scope.session.email,scope.session.subject,scope.session.tenantId]);
   const params=selection.query?completeQueryString(selection.query,audience,selection.cut?undefined:selection.rangeInput):new URLSearchParams({days:String(selection.days),groupBy:audience==='admin'?'user':'model'});
   const selected = new URLSearchParams(params);
   if (!selection.query) {
@@ -45,7 +45,7 @@ export function useUsageReport({request,scope,active,full,policyScope}:UsageHook
   selected.sort();
   const selectionKey = selected.toString();
   params.set('intent',full?'browse':'summary');if(full&&selection.cut)params.set('cut',selection.cut);
-  const queryKey=scopeKey+':'+params.toString()+':'+revision,endpoint=usageEndpoint(audience);
+  const queryKey=JSON.stringify([scopeKey,policyScope,params.toString(),revision]),endpoint=usageEndpoint(audience);
   const visible:ReadState<CompleteUsageReport>=rangeError?{key:queryKey,loading:false,error:rangeError,state:'invalid_range'}:active&&report.key===queryKey&&scope.isCurrent()?report:{key:queryKey,loading:active,error:''};
   function invalidate() {
     lastReport.current = undefined;
@@ -70,11 +70,18 @@ export function useUsageReport({request,scope,active,full,policyScope}:UsageHook
       case 'unavailable': return {state:outcome.reason==='capacity'?'capacity':'transient',error:'Usage unavailable'};
     }
   }
+  function resetSnapshot() {
+    setPage({cursor:null, previous:[], number:1});
+    setSelection(s => s.cut ? {...s, query:s.query && s.rangeInput ? {...s.query, ...parseUsageRangeInput(s.rangeInput)} : s.query, cut:undefined} : s);
+  }
+  useEffect(() => {
+    setSelection({days:7});
+    setRangeError('');
+  }, [scopeKey, active, full]);
   useEffect(()=>{
-    // Retire navigation/auth lifetime, not each refinement. Cleanup uses captured origin.
-    invalidate(); setSelection({days:7}); setRangeError(''); setReport({key:'',loading:false,error:''});
+    invalidate(); resetSnapshot(); setReport({key:'',loading:false,error:''});
     return ()=>{lifetime.current++;for(const cut of roots.current)void releaseUsage(request,scope.origin,audience,cut);roots.current.clear();cache.current.clear();pages.current.clear();exportController.current?.abort();exportController.current=null;};
-  },[scopeKey,active,full]);
+  },[scopeKey,policyScope,active,full]);
   useEffect(()=>{
     if(!active||rangeError)return;
     const controller=new AbortController();let current=true;
@@ -125,7 +132,10 @@ export function useUsageReport({request,scope,active,full,policyScope}:UsageHook
     });
     return ()=>{current=false;controller.abort();};
   },[active,full,eventsShown,eventKey,visible.value,visible.error,eventsRevision]);
-  function reload(){if(rangeError)return;cache.current.clear();pages.current.clear();setPage({cursor:null,previous:[],number:1});setSelection(s=>({...s,query:s.query&&s.rangeInput?{...s.query,...parseUsageRangeInput(s.rangeInput)}:s.query,cut:undefined}));setRevision(r=>r+1);}
+  function reload() {
+    if (rangeError) return;
+    cache.current.clear(); pages.current.clear(); resetSnapshot(); setRevision(r => r + 1);
+  }
   // Never advance a healthy paged view or replay exports. Failed event reads
   // keep their cursor; expired snapshots must start again at the first page.
   const failedPage = eventsShown && events.key === eventKey && !visible.error ? events.state : undefined;
