@@ -57,8 +57,16 @@ export async function runGatewaySourceDiscovery({transport, pricing, ledger, tri
       if (Buffer.byteLength(receipt.content) > 16384) throw new Error('discovery_action_limit');
       let action;
       try { action = JSON.parse(receipt.content); } catch { throw new Error('discovery_invalid_json'); }
-      const result = discovery.execute(action);
-      if (action.action === 'select') return {selection: result, discovery: discovery.receipt(), attempts,
+      let result, accepted = false;
+      try { result = discovery.execute(action); accepted = true; }
+      catch (error) {
+        const recoverable = ['discovery_output_limit', 'discovery_selection_limit'];
+        if (error?.code !== 'ERR_ASSERTION' || !recoverable.includes(error.message)) throw error;
+        // Oversized reads still consume a turn. Send only a stable error code so
+        // the model can narrow its request without leaking exception details.
+        result = {error: error.message, instruction: 'Request fewer files or narrower source line ranges.'};
+      }
+      if (accepted && action.action === 'select') return {selection: result, discovery: discovery.receipt(), attempts,
         costMicros: groupCost(attempts), costBasis: 'gateway_client_estimate'};
       messages.push({role: 'assistant', content: JSON.stringify(action)}, {role: 'user', content: JSON.stringify(result)});
     }
