@@ -38,7 +38,7 @@ A job names the source root relative to its JSON file, editable files, optional 
 }
 ```
 
-Existing editable files must be nonempty when using line-range edits. Source and context paths must remain inside `root`, including after resolving symlinks. Their combined input is limited to 512 KiB. The job can also set `workerRepairModel` and the documented scoped-runner options in `options`: completion limit, reasoning effort, deadline, unique-search relocation, edit format, line-boundary preservation and compiler/test repair flags.
+Existing editable files must be nonempty when using line-range edits. Source and context paths must remain inside `root`, including after resolving symlinks. Their combined input is limited to 512 KiB. The job can also set the top-level fields `workerRepairModel` and `workerRepairReasoningEffort`, plus the documented scoped-runner options in `options`: completion limit, reasoning effort, deadline, unique-search relocation, edit format, line-boundary preservation and compiler/test repair flags. `workerRepairReasoningEffort` changes only an enabled localized repair; omitting it preserves that worker's effort. For example, set it to `"medium"` alongside a stronger `workerRepairModel` while the initial workers remain at `"low"`.
 
 The verifier exports `verify(files, {phase, signal, root, expectedTests})`. It receives candidate `{path, content}` entries and must complete every required check, honor cancellation and finish its own cleanup before returning. It returns the [same verification contract](fusion-gateway-scoped-repair.md) as the library, including optional source-bound repair hints. Invalid, incomplete or interrupted verification cannot authorize a fallback or accepted artifact.
 

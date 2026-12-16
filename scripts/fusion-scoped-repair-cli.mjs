@@ -15,7 +15,7 @@ const object = value => value !== null && typeof value === 'object' && !Array.is
 const count = value => Number.isSafeInteger(value) && value >= 0;
 const optionNames = ['maxCompletionTokens', 'reasoningEffort', 'deadlineMs', 'relocateUniqueSearch',
   'editFormat', 'preserveLineBoundaries', 'repairWorkerOnCompileFailure', 'repairWorkerOnTestFailure', 'repairWorkerOnAdmissionFailure'];
-const configNames = ['version', 'root', 'files', 'contextFiles', 'workers', 'fallbackModel', 'workerRepairModel',
+const configNames = ['version', 'root', 'files', 'contextFiles', 'workers', 'fallbackModel', 'workerRepairModel', 'workerRepairReasoningEffort',
   'instruction', 'expectedTests', 'budget', 'verifierModule', 'options', 'nativeMessages'];
 const fail = code => { throw new Error(code); };
 const relative = path => typeof path === 'string' && path.length > 0 && !isAbsolute(path)
@@ -35,6 +35,7 @@ function validateConfig(config) {
   if (!object(config) || Object.keys(config).some(key => !configNames.includes(key)) || config.version !== 1
     || config.root !== undefined && typeof config.root !== 'string'
     || config.nativeMessages !== undefined && typeof config.nativeMessages !== 'boolean'
+    || config.workerRepairReasoningEffort !== undefined && !['none', 'minimal', 'low', 'medium', 'high', 'xhigh'].includes(config.workerRepairReasoningEffort)
     || !Array.isArray(config.files) || !config.files.length || config.files.length > 8 || !config.files.every(relative)
     || config.contextFiles !== undefined && (!Array.isArray(config.contextFiles) || config.contextFiles.length > 32
       || !config.contextFiles.every(relative)) || !Array.isArray(config.workers) || !config.workers.length
@@ -152,6 +153,7 @@ export async function runScopedRepairFromConfig({configPath, catalogPath, output
     const result = await runGatewayScopedRepair({...(config.options ?? {}), transport, pricing, ledger, trialId: 'scoped-cli',
       task: {editPaths: config.files}, originals, contextFiles, expectedDigests, instruction: config.instruction,
       workers: config.workers, fallbackModel: config.fallbackModel, workerRepairModel: config.workerRepairModel,
+      workerRepairReasoningEffort: config.workerRepairReasoningEffort,
       expectedTests: config.expectedTests, verify, signal});
     await drainGatewayWorkers(ledger);
     await Promise.allSettled([...pending]);
