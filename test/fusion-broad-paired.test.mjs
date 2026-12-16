@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import test from 'node:test';
+import {assertPublishedModules} from './helpers/fusion-study-modules.mjs';
 import {summarizeSharedPrefixEvidence} from '../scripts/fusion-shared-prefix-summary.mjs';
 const read=p=>readFile(new URL('./fixtures/fusion/'+p,import.meta.url));
 const hash=b=>createHash('sha256').update(b).digest('hex');
@@ -28,7 +29,7 @@ test('shared prefix accounting separates physical spend from branch attribution'
 });
 test('patches and frozen public runtime match their identities',async()=>{
  for(const c of data.calls){assert.equal(c.model,c.branch==='direct-strong'||c.stage==='strong-fallback'?'openai/gpt-6.1-sol':'openai/gpt-6-luna');if(c.patch)assert.equal(hash(await read(c.patch)),c.patchSha256);else assert.equal(c.filesSha256,null);}
- for(const[name,sha]of Object.entries(data.publishedModules))assert.equal(hash(await readFile(new URL('../scripts/'+name,import.meta.url))),sha);
+ assertPublishedModules(data.publishedModules);
 });
 test('receipt replay covers each operation without claiming independent shared draws',()=>{
  assert.equal(data.receiptReplay.status,'audited');assert.equal(data.receiptReplay.resultSha256,data.privateResultSha256);assert.equal(data.receiptReplay.generationReceipts,data.modelCalls);assert.equal(data.receiptReplay.nativeReceipts,data.nativeRuns);assert.equal(data.receiptReplay.selectionCount,72);assert.equal(data.receiptReplay.newModelCalls,0);assert.equal(data.receiptReplay.newNativeRuns,0);

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import test from 'node:test';
+import {assertPublishedModules} from './helpers/fusion-study-modules.mjs';
 const read=path=>readFile(new URL('./fixtures/fusion/'+path,import.meta.url));
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
 const data=JSON.parse(await read('repr-feedback-results.json'));
@@ -21,7 +22,7 @@ test('reused drafts match the earlier study and failed expanded public checks',a
 });
 test('all patches and published runtime files match the bound hashes',async()=>{
  for(const c of data.calls)if(c.patch)assert.equal(hash(await read(c.patch)),c.patchSha256);
- for(const [name,sha]of Object.entries(data.publishedModules))assert.equal(hash(await readFile(new URL('../scripts/'+name,import.meta.url))),sha);
+ assertPublishedModules(data.publishedModules);
 });
 test('receipt replay has no new execution or production claim',()=>{
  const a=data.receiptReplay;assert.equal(a.status,'audited');assert.equal(a.resultSha256,data.privateResultSha256);assert.equal(a.generationReceipts,4);assert.equal(a.nativeReceipts,data.nativeRuns);assert.equal(a.reusedPrefixReceipts,2);assert.equal(a.sourceCount,1);assert.equal(a.newModelCalls,0);assert.equal(a.newNativeRuns,0);assert.equal(data.nativeRuns,data.calls.filter(c=>c.visible).length+new Set(data.records.filter(r=>r.hidden).map(r=>r.hidden.receiptId)).size);assert.ok(data.nativeRuns<=8);

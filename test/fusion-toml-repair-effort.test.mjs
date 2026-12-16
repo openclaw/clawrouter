@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import test from 'node:test';
+import {assertPublishedModules} from './helpers/fusion-study-modules.mjs';
 import {summarizePairedEfficiency} from '../scripts/fusion-paired-efficiency-summary.mjs';
 const read=p=>readFile(new URL('../docs/'+p,import.meta.url));
 const hash=b=>createHash('sha256').update(b).digest('hex');
@@ -25,7 +26,7 @@ test('old prefix costs are attributed without being charged again',()=>{
 });
 test('patches and references retain their published identity',async()=>{
  assert.equal(hash(await read(data.previousStudy.file)),data.previousStudy.sha256);for(const r of data.records)if(r.patch)assert.equal(hash(await read(r.patch)),r.patchSha256);
- for(const[name,sha]of Object.entries(data.publishedModules))assert.equal(hash(await readFile(new URL('../scripts/'+name,import.meta.url))),sha);
+ assertPublishedModules(data.publishedModules);
 });
 test('all new native/model receipts are covered without a production claim',()=>{
  assert.equal(data.modelCalls,9);assert.equal(data.nativeRuns,1+data.records.filter(r=>r.visible).length+data.records.filter(r=>r.hidden).length);assert.ok(data.nativeRuns<=19);

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import test from 'node:test';
+import {assertPublishedModules} from './helpers/fusion-study-modules.mjs';
 import {summarizePairedEfficiency} from '../scripts/fusion-paired-efficiency-summary.mjs';
 const read=p=>readFile(new URL('../docs/'+p,import.meta.url));
 const hash=b=>createHash('sha256').update(b).digest('hex');
@@ -24,7 +25,8 @@ test('old prefixes are attributed without new initial model calls',()=>{
  assert.equal(data.priorSpentOrReservedMicros+data.newCostMicros,data.spentOrReservedMicros);assert.equal(data.spentOrReservedMicros+data.remainingMicros,400000000);assert.ok(data.newCostMicros<=data.maximumReservationMicros);
 });
 test('published patch and module identities match the data',async()=>{
- assert.equal(hash(await read(data.previousStudy.file)),data.previousStudy.sha256);for(const row of data.records)if(row.patch)assert.equal(hash(await read(row.patch)),row.patchSha256);for(const[name,sha]of Object.entries(data.publishedModules))assert.equal(hash(await readFile(new URL('../scripts/'+name,import.meta.url))),sha);
+ assert.equal(hash(await read(data.previousStudy.file)),data.previousStudy.sha256);for(const row of data.records)if(row.patch)assert.equal(hash(await read(row.patch)),row.patchSha256);
+ assertPublishedModules(data.publishedModules);
 });
 test('receipt replay covers every operation and retains scope limits',()=>{
  assert.equal(data.nativeRuns,1+data.records.filter(r=>r.visible).length+data.records.filter(r=>r.hidden).length);assert.ok(data.nativeRuns<=19);assert.equal(data.receiptReplay.status,'audited');assert.equal(data.receiptReplay.resultSha256,data.privateResultSha256);assert.equal(data.receiptReplay.generationReceipts,9);assert.equal(data.receiptReplay.nativeReceipts,data.nativeRuns);assert.equal(data.receiptReplay.newModelCalls,0);assert.equal(data.receiptReplay.newNativeRuns,0);assert.equal(data.productionQualified,false);assert.equal(data.heldOutEligible,false);assert.equal(data.rawReceiptsPublished,false);
