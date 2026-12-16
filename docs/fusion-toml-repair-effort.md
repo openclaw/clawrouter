@@ -21,3 +21,5 @@ Original-inclusive cost adds each state's already-paid initial call to that stat
 The [results and all decoded patches](fusion-toml-repair-effort-results.json) preserve the failed repairs and bind them to the prior drafts. Deterministic replay checked all nine generation receipts, all native receipts and the matching medium request contents without new calls. Public hashes identify private receipts but do not independently prove execution.
 
 Lowering repair effort is not supported by this result. A different repair formulation may be worth testing: editing the current failed candidate directly, rather than reconstructing a complete replacement batch against the original source. That remains a hypothesis. No Worker, routing default or provider configuration changed; no production gain or generalization is established.
+
+The [incremental-context follow-up](fusion-incremental-repair.md) tested editing the current candidate at fixed medium effort. It reduced repair time relative to original-format Luna in that run but lost a correct outcome and did not meet its development criterion.

@@ -1,0 +1,51 @@
+--- a/marshaler.go
++++ b/marshaler.go
+@@ -478,10 +478,10 @@
+ 
+ 	e.writeComment(comment, headerIndent)
+ 
+-	e.writeIndent(headerIndent)
+ 	if commented {
+ 		e.buf = append(e.buf, "# "...)
+ 	}
++	e.writeIndent(headerIndent)
+ 	e.buf = append(e.buf, '[')
+ 	if array {
+ 		e.buf = append(e.buf, '[')
+@@ -528,10 +528,12 @@
+ 
+ 	e.writeComment(ent.options.comment, indent)
+ 
+-	e.writeIndent(indent)
++	// Put the comment marker at column zero. Table indentation belongs inside
++	// the comment so it is preserved when the output is projected back to TOML.
+ 	if commented {
+ 		e.buf = append(e.buf, "# "...)
+ 	}
++	e.writeIndent(indent)
+ 	e.buf = e.appendKey(e.buf, ent.key)
+ 	e.buf = append(e.buf, " = "...)
+ 
+@@ -545,10 +547,22 @@
+ 		valueIndent = 0
+ 	}
+ 
++	valueStart := len(e.buf)
+ 	var err error
+ 	e.buf, err = e.appendValue(e.buf, ent.value, ent.options, valueIndent)
+ 	if err != nil {
+ 		return err
++	}
++	if commented {
++		// Prefix every physical continuation line, not just the key line.
++		for i := len(e.buf) - 1; i >= valueStart; i-- {
++			if e.buf[i] == '\n' {
++				e.buf = append(e.buf, 0, 0)
++				copy(e.buf[i+3:], e.buf[i+1:len(e.buf)-2])
++				e.buf[i+1] = '#'
++				e.buf[i+2] = ' '
++			}
++		}
+ 	}
+ 	e.buf = append(e.buf, '\n')
+ 	e.lastWasHeader = false
