@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Summarize independent three-arm Fusion routing comparisons with complete-grid validation, per-task latency gates and cost-matched mixture expectations.
+
 - Add caller-side Fusion operation timing that records ordinary failures and distinguishes measurement errors from unexecuted work.
 
 - Distinguish known Go source-closure and build-tag rejections from unexpected verifier infrastructure failures.
