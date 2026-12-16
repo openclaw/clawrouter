@@ -1,0 +1,51 @@
+--- a/marshaler.go
++++ b/marshaler.go
+@@ -478,10 +478,10 @@
+ 
+ 	e.writeComment(comment, headerIndent)
+ 
+-	e.writeIndent(headerIndent)
+ 	if commented {
+ 		e.buf = append(e.buf, "# "...)
+ 	}
++	e.writeIndent(headerIndent)
+ 	e.buf = append(e.buf, '[')
+ 	if array {
+ 		e.buf = append(e.buf, '[')
+@@ -528,10 +528,10 @@
+ 
+ 	e.writeComment(ent.options.comment, indent)
+ 
+-	e.writeIndent(indent)
+ 	if commented {
+ 		e.buf = append(e.buf, "# "...)
+ 	}
++	e.writeIndent(indent)
+ 	e.buf = e.appendKey(e.buf, ent.key)
+ 	e.buf = append(e.buf, " = "...)
+ 
+@@ -546,7 +546,23 @@
+ 	}
+ 
+ 	var err error
+-	e.buf, err = e.appendValue(e.buf, ent.value, ent.options, valueIndent)
++	if commented {
++		// Render separately so every physical line of a multiline value gets
++		// a column-zero comment marker. Keep the value's own indentation after
++		// the marker, matching the corresponding uncommented rendering.
++		var value []byte
++		value, err = e.appendValue(value, ent.value, ent.options, valueIndent)
++		if err == nil {
++			for i, c := range value {
++				e.buf = append(e.buf, c)
++				if c == '\n' && i+1 < len(value) {
++					e.buf = append(e.buf, "# "...)
++				}
++			}
++		}
++	} else {
++		e.buf, err = e.appendValue(e.buf, ent.value, ent.options, valueIndent)
++	}
+ 	if err != nil {
+ 		return err
+ 	}

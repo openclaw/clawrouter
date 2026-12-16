@@ -1,0 +1,39 @@
+--- a/marshaler.go
++++ b/marshaler.go
+@@ -528,10 +528,10 @@
+ 
+ 	e.writeComment(ent.options.comment, indent)
+ 
+-	e.writeIndent(indent)
+ 	if commented {
+ 		e.buf = append(e.buf, "# "...)
+ 	}
++	e.writeIndent(indent)
+ 	e.buf = e.appendKey(e.buf, ent.key)
+ 	e.buf = append(e.buf, " = "...)
+ 
+@@ -545,10 +545,24 @@
+ 		valueIndent = 0
+ 	}
+ 
++	valueStart := len(e.buf)
+ 	var err error
+ 	e.buf, err = e.appendValue(e.buf, ent.value, ent.options, valueIndent)
+ 	if err != nil {
+ 		return err
++	}
++	if commented {
++		// Comment every physical continuation line. Keep the value's own
++		// indentation after the comment marker so its layout is preserved.
++		for i := valueStart; i < len(e.buf); i++ {
++			if e.buf[i] == '\n' && i+1 < len(e.buf) {
++				e.buf = append(e.buf, 0)
++				copy(e.buf[i+2:], e.buf[i+1:len(e.buf)-1])
++				e.buf[i+1] = '#'
++				e.buf[i+2] = ' '
++				i += 2
++			}
++		}
+ 	}
+ 	e.buf = append(e.buf, '\n')
+ 	e.lastWasHeader = false

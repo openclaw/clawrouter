@@ -34,3 +34,5 @@ This improves verifier coverage on one known failure class. It does not prove co
 The reference also passed the unchanged full suite plus the new contract. The original implementation failed both expanded suites. This is a measured correction to one known false acceptance, not a claim that all bad programs are rejected.
 
 The work used 22 local native checks: four for current-harness requalification and six each for the two unsuccessful contract versions and the final version. It made zero new model calls. Deterministic replay rechecked the final six receipts and confirmed the original source suites and skip allowance were preserved. The two unsuccessful qualification records remain part of the published summary.
+
+The [subsequent live cascade study](fusion-toml-cascade.md) used this contract in the prompt and public gate before full grading; it records actual repair coverage and the resulting quality, cost and latency tradeoff.

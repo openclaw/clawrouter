@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Record the qualified-contract TOML cascade with exercised cheap repairs, full outcomes and its cost/latency tradeoff.
+
 - Add a native-qualified TOML commented-value contract that detects a known public-verifier false acceptance.
 
 - Record the complete low-effort draft, verified repair and fresh-fallback comparison against current routing and direct strong controls.
