@@ -1,0 +1,60 @@
+{
+  "protocolSha256": "8028df6eb50b6ba8adf201e6dbef7f5b2e3a2381b005ee7d3b181881dfec3bd1",
+  "hints": [],
+  "admissions": [
+    {
+      "pair": 1,
+      "events": [
+        {
+          "id": "distance",
+          "phase": "initial",
+          "path": "distance/levenshtein.go",
+          "status": "admitted",
+          "recoveredEdits": 0,
+          "completedLineEndings": 0
+        },
+        {
+          "id": "shellwords",
+          "phase": "initial",
+          "path": "shellwords/shellwords.go",
+          "status": "admitted",
+          "recoveredEdits": 0,
+          "completedLineEndings": 2
+        }
+      ]
+    },
+    {
+      "pair": 2,
+      "events": [
+        {
+          "id": "distance",
+          "phase": "initial",
+          "path": "distance/levenshtein.go",
+          "status": "admitted",
+          "recoveredEdits": 0,
+          "completedLineEndings": 0
+        },
+        {
+          "id": "shellwords",
+          "phase": "initial",
+          "path": "shellwords/shellwords.go",
+          "status": "admitted",
+          "recoveredEdits": 0,
+          "completedLineEndings": 2
+        }
+      ]
+    }
+  ],
+  "selectionLineage": [
+    {
+      "pair": 1,
+      "arm": "candidate",
+      "lastAdmittedPhase": "initial"
+    },
+    {
+      "pair": 2,
+      "arm": "candidate",
+      "lastAdmittedPhase": "initial"
+    }
+  ]
+}

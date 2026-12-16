@@ -1,0 +1,76 @@
+{
+  "protocolSha256": "c014f3755c05a97377bc1253c07a564b8590074a6ad91ddfb1142283702f1a6c",
+  "hints": [],
+  "admissions": [
+    {
+      "pair": 1,
+      "events": [
+        {
+          "id": "distance",
+          "phase": "initial",
+          "path": "distance/levenshtein.go",
+          "status": "rejected",
+          "recoveredEdits": 0,
+          "reason": "source_anchor_not_unique"
+        },
+        {
+          "id": "shellwords",
+          "phase": "initial",
+          "path": "shellwords/shellwords.go",
+          "status": "admitted",
+          "recoveredEdits": 0
+        },
+        {
+          "id": "fusion-worker-repair",
+          "phase": "worker-repair",
+          "path": "distance/levenshtein.go",
+          "status": "rejected",
+          "recoveredEdits": 0,
+          "reason": "source_anchor_not_unique"
+        },
+        {
+          "id": "fusion-fallback",
+          "phase": "fallback",
+          "path": null,
+          "status": "admitted",
+          "recoveredEdits": 0
+        }
+      ]
+    },
+    {
+      "pair": 2,
+      "events": [
+        {
+          "id": "distance",
+          "phase": "initial",
+          "path": "distance/levenshtein.go",
+          "status": "rejected",
+          "recoveredEdits": 0,
+          "reason": "source_anchor_not_unique"
+        },
+        {
+          "id": "shellwords",
+          "phase": "initial",
+          "path": "shellwords/shellwords.go",
+          "status": "admitted",
+          "recoveredEdits": 0
+        },
+        {
+          "id": "fusion-worker-repair",
+          "phase": "worker-repair",
+          "path": "distance/levenshtein.go",
+          "status": "rejected",
+          "recoveredEdits": 0,
+          "reason": "source_anchor_not_unique"
+        },
+        {
+          "id": "fusion-fallback",
+          "phase": "fallback",
+          "path": null,
+          "status": "admitted",
+          "recoveredEdits": 0
+        }
+      ]
+    }
+  ]
+}
