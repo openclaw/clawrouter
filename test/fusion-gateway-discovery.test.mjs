@@ -51,8 +51,8 @@ test('prompt bound rejects before reservation or transmission', async () => {
   assert.equal(state.requests.length, 0); assert.equal(state.ledger.total(), 0);
 });
 
-test('invalid actions and non-JSON replies fail after accounting without a retry', async () => {
-  for (const action of ['bad json', {action: 'execute', command: 'go test'}, {...select, editPaths: ['../secret']}]) {
+test('non-JSON replies fail after accounting without a retry', async () => {
+  for (const action of ['bad json']) {
     const state = setup([action]);
     await assert.rejects(runGatewaySourceDiscovery(state.config));
     assert.equal(state.requests.length, 1); assert.equal(state.ledger.total(), 5);
@@ -121,4 +121,31 @@ test('oversized selections can narrow windows, but cannot exceed the turn budget
   exhausted.config.files[0].content = 'x'.repeat(2000) + '\n';
   await assert.rejects(runGatewaySourceDiscovery(exhausted.config), /discovery_turn_limit/);
   assert.equal(exhausted.requests.length, 1); assert.equal(exhausted.ledger.total(), 5);
+});
+
+
+test('known tool validation errors recover with fixed feedback and no extra budget', async () => {
+  for (const action of [{action: 'execute'}, {...select, editPaths: ['missing.go']},
+    {action: 'read', selectors: ['src/value.go:200-300']},
+    {action: 'read', selectors: Array.from({length: 13}, (_, i) => `src/value.go:${i + 1}-${i + 1}`)}]) {
+    const state = setup([action, select], {maxTurns: 2});
+    const result = await runGatewaySourceDiscovery(state.config);
+    assert.equal(result.toolErrors.length, 1); assert.equal(result.toolErrors[0].turn, 1);
+    assert.equal(state.requests.length, 2); assert.equal(state.ledger.total(), 10);
+    const feedback = JSON.parse(state.requests[1].messages.at(-1).content);
+    assert.equal(feedback.error, result.toolErrors[0].code);
+    assert.doesNotMatch(JSON.stringify(feedback), /missing.go|200-300|AssertionError/);
+  }
+});
+
+test('exhausted validation errors retain a sanitized failure receipt', async () => {
+  const state = setup([{action: 'execute', command: 'private-value'}], {maxTurns: 1});
+  await assert.rejects(runGatewaySourceDiscovery(state.config), error => {
+    assert.equal(error.message, 'discovery_turn_limit');
+    assert.deepEqual(error.discovery.toolErrors, [{turn: 1, code: 'invalid_discovery_action'}]);
+    assert.equal(error.discovery.receipt.actions[0].ok, false);
+    assert.doesNotMatch(JSON.stringify(error.discovery), /private-value|command/);
+    return true;
+  });
+  assert.equal(state.requests.length, 1); assert.equal(state.ledger.total(), 5);
 });

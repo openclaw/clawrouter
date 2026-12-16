@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Give Fusion discovery models bounded validation feedback and retain sanitized tool-failure receipts.
+
 - Let Fusion source discovery recover from oversized reads or selections by narrowing its next request within the existing call budget.
 
 - Run bounded, accounted Fusion source discovery through a gateway model before assigning repair workers.
