@@ -1,0 +1,218 @@
+import assert from 'node:assert/strict';
+import {execFile} from 'node:child_process';
+import {createServer} from 'node:http';
+import {mkdtemp, mkdir, readFile, rm, symlink, writeFile} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {promisify} from 'node:util';
+import test from 'node:test';
+import {runScopedRepairFromConfig, scopedRepairArguments} from '../scripts/fusion-scoped-repair-cli.mjs';
+
+const execute = promisify(execFile);
+const cli = fileURLToPath(new URL('../scripts/fusion-scoped-repair-cli.mjs', import.meta.url));
+const json = async path => JSON.parse(await readFile(path, 'utf8'));
+const writeJson = (path, value) => writeFile(path, JSON.stringify(value));
+const price = {inputMicrosPerMillion: 1000000, outputMicrosPerMillion: 2000000,
+  cachedInputMicrosPerMillion: null, cacheWriteInputMicrosPerMillion: null,
+  cacheWrite5mInputMicrosPerMillion: null, cacheWrite1hInputMicrosPerMillion: null,
+  effectiveAt: '2026-12-17', source: 'https://provider.example/pricing', maxInputTokens: 10000,
+  maxRequestInputTokens: null, defaultMaxOutputTokens: 64, inputTokenOverhead: 0, longContext: null};
+const catalog = {version: 'clawrouter.client-catalog.v1', observedAt: '2026-12-17T00:00:00Z',
+  scope: {authType: 'proxy_key'}, providers: [{id: 'example', allowed: true, executable: true,
+    models: ['cheap', 'strong'].map(upstream => ({id: 'example/' + upstream, upstream, pricing_ref: upstream, pricing: price})),
+    routes: [{endpoint: 'chat', methods: ['POST'], requestFormat: 'openai.chat_completions', responseFormat: 'openai.chat_completions'}],
+    offers: ['cheap', 'strong'].map(model => ({modelId: 'example/' + model, endpoint: 'chat', route: '/v1/chat/completions',
+      routeKind: 'unified', transport: 'http', eligible: true}))}]};
+const verifier = `export async function verify(files, {signal, expectedTests}) {
+  signal?.throwIfAborted();
+  return {valid: true, passed: files.every(file => file.content === 'fixed\\n'), assertions: expectedTests};
+}`;
+
+async function fixture(t, verifySource = verifier) {
+  const root = await mkdtemp(join(tmpdir(), 'fusion-scoped-cli-'));
+  t.after(() => rm(root, {recursive: true, force: true}));
+  await mkdir(join(root, 'repo'));
+  for (const path of ['a.txt', 'b.txt']) await writeFile(join(root, 'repo', path), 'broken\n');
+  await writeFile(join(root, 'verify.mjs'), verifySource);
+  const config = {version: 1, root: './repo', files: ['a.txt', 'b.txt'], instruction: 'Replace broken with fixed in both files.',
+    workers: ['a.txt', 'b.txt'].map((path, i) => ({id: 'worker-' + i, path, model: 'example/cheap'})),
+    fallbackModel: 'example/strong', expectedTests: 2, verifierModule: './verify.mjs',
+    budget: {trialBudgetMicros: 100000, campaignBudgetMicros: 100100, priorCostMicros: 100},
+    options: {maxCompletionTokens: 32}};
+  const configPath = join(root, 'job.json'), catalogPath = join(root, 'catalog.json'), outputDirectory = join(root, 'result');
+  await writeJson(configPath, config); await writeJson(catalogPath, catalog);
+  return {root, config, configPath, catalogPath, outputDirectory, baseUrl: 'https://router.example', apiKey: 'private-test-key'};
+}
+
+function response(body, changes = {}) {
+  const prompt = JSON.parse(body.messages[1].content);
+  return {model: body.model.split('/')[1], service_tier: 'default',
+    choices: [{finish_reason: 'stop', message: {role: 'assistant', content: JSON.stringify({edits: prompt.editableFiles
+      .map(file => ({path: file.path, startLine: 1, search: 'broken\n', replace: 'fixed\n'}))})}}],
+    usage: {prompt_tokens: 10, completion_tokens: 5, total_tokens: 15}, ...changes};
+}
+
+const fetcher = async (_, options) => Response.json(response(JSON.parse(options.body)), {
+  headers: {'x-clawrouter-upstream-provider': 'example'}});
+
+test('CLI repairs through ordinary HTTP, persists reservations before dispatch and leaves source unchanged', async t => {
+  const f = await fixture(t), requests = [], errors = [];
+  const server = createServer(async (request, reply) => {
+    try {
+      const chunks = [];
+      for await (const chunk of request) chunks.push(chunk);
+      const body = JSON.parse(Buffer.concat(chunks));
+      requests.push({url: request.url, authorization: request.headers.authorization, body});
+      const ledger = await json(join(f.outputDirectory, 'ledger.json'));
+      assert.equal(ledger.attempts.length, 2);
+      assert.ok(ledger.attempts.every(row => row.reservationMicros > 0));
+      reply.writeHead(200, {'content-type': 'application/json', 'x-clawrouter-upstream-provider': 'example'});
+      reply.end(JSON.stringify(response(body)));
+    } catch (error) { errors.push(error); reply.writeHead(500); reply.end(); }
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  t.after(async () => { server.closeAllConnections(); await new Promise(resolve => server.close(resolve)); });
+  const baseUrl = `http://127.0.0.1:${server.address().port}`;
+  const {stdout, stderr} = await execute(process.execPath, [cli, '--config', f.configPath, '--catalog', f.catalogPath, '--out', f.outputDirectory],
+    {env: {...process.env, CLAWROUTER_API_KEY: f.apiKey, CLAWROUTER_BASE_URL: baseUrl}});
+  assert.deepEqual(errors, []); assert.equal(stderr, '');
+  const summary = JSON.parse(stdout);
+  assert.equal(summary.passed, true); assert.equal(summary.costMicros, 40); assert.equal(summary.spentOrReservedMicros, 140);
+  assert.equal(requests.length, 2);
+  assert.ok(requests.every(row => row.url === '/v1/chat/completions' && row.authorization === 'Bearer ' + f.apiKey));
+  assert.ok(requests.every(row => row.body.model === 'example/cheap'));
+  const result = await json(join(f.outputDirectory, 'result.json'));
+  assert.deepEqual(result.files.map(file => file.content), ['fixed\n', 'fixed\n']);
+  for (const path of f.config.files) assert.equal(await readFile(join(f.root, 'repo', path), 'utf8'), 'broken\n');
+  for (const name of ['ledger.json', 'inputs.json']) {
+    const value = await readFile(join(f.outputDirectory, name), 'utf8');
+    assert.ok(!value.includes(f.apiKey)); assert.ok(!value.includes('Replace broken')); assert.ok(!value.includes('broken\\n'));
+  }
+  const ledger = await json(join(f.outputDirectory, 'ledger.json'));
+  assert.equal(ledger.blocked, false); assert.deepEqual(ledger.attempts.map(row => row.costMicros), [20, 20]);
+});
+
+test('unknown usage retains reservations and redacts provider content', async t => {
+  const f = await fixture(t);
+  const brokenFetch = async (_, options) => Response.json(response(JSON.parse(options.body), {usage: undefined, secret: 'do-not-log-provider-body'}),
+    {headers: {'x-clawrouter-upstream-provider': 'example'}});
+  await assert.rejects(runScopedRepairFromConfig({...f, fetcher: brokenFetch}), /scoped_repair_failed/);
+  const ledger = await json(join(f.outputDirectory, 'ledger.json'));
+  assert.equal(ledger.blocked, true); assert.equal(ledger.attempts.length, 2);
+  assert.ok(ledger.attempts.every(row => row.costMicros === null));
+  assert.ok(ledger.spentOrReservedMicros > f.config.budget.priorCostMicros);
+  await assert.rejects(readFile(join(f.outputDirectory, 'result.json')), {code: 'ENOENT'});
+  for (const name of ['ledger.json', 'inputs.json', 'failure.json']) {
+    const value = await readFile(join(f.outputDirectory, name), 'utf8');
+    assert.ok(!value.includes(f.apiKey)); assert.ok(!value.includes('do-not-log-provider-body'));
+  }
+});
+
+test('incomplete verification never publishes accepted files or invokes fallback', async t => {
+  const f = await fixture(t, 'export const verify = () => ({valid: true, passed: true, assertions: 1});');
+  let calls = 0;
+  await assert.rejects(runScopedRepairFromConfig({...f, fetcher: (...args) => { calls++; return fetcher(...args); }}), /scoped_repair_failed/);
+  assert.equal(calls, 2);
+  await assert.rejects(readFile(join(f.outputDirectory, 'result.json')), {code: 'ENOENT'});
+  assert.equal((await json(join(f.outputDirectory, 'ledger.json'))).blocked, false);
+});
+
+test('complete failed verification exhausts one fallback and publishes no files', async t => {
+  const f = await fixture(t, 'export const verify = () => ({valid: true, passed: false, assertions: 2});');
+  let calls = 0;
+  const summary = await runScopedRepairFromConfig({...f, fetcher: (...args) => { calls++; return fetcher(...args); }});
+  assert.equal(summary.passed, false); assert.equal(calls, 3); assert.equal(summary.costMicros, 60);
+  assert.equal((await json(join(f.outputDirectory, 'result.json'))).files, null);
+  assert.equal((await json(join(f.outputDirectory, 'ledger.json'))).attempts.length, 3);
+});
+
+test('configured read-only context is snapshotted and sent only to selected workers', async t => {
+  const f = await fixture(t), requests = [];
+  await writeFile(join(f.root, 'repo', 'context.txt'), 'trusted context');
+  f.config.contextFiles = ['context.txt'];
+  f.config.workers.forEach(worker => { worker.readOnlyPaths = ['context.txt']; });
+  await writeJson(f.configPath, f.config);
+  await runScopedRepairFromConfig({...f, fetcher: (url, options) => {
+    requests.push(JSON.parse(JSON.parse(options.body).messages[1].content)); return fetcher(url, options);
+  }});
+  assert.ok(requests.every(request => request.readOnlyFiles.length === 1
+    && request.readOnlyFiles[0].path === 'context.txt' && request.readOnlyFiles[0].content === 'trusted context'));
+  assert.deepEqual(Object.keys((await json(join(f.outputDirectory, 'inputs.json'))).contextDigests), ['context.txt']);
+  assert.equal(await readFile(join(f.root, 'repo', 'context.txt'), 'utf8'), 'trusted context');
+});
+
+test('existing output is preserved and never used to retry inference', async t => {
+  const f = await fixture(t); await mkdir(f.outputDirectory); await writeFile(join(f.outputDirectory, 'keep'), 'original');
+  await assert.rejects(runScopedRepairFromConfig({...f, fetcher: () => assert.fail('unexpected inference')}), /scoped_output_exists/);
+  assert.equal(await readFile(join(f.outputDirectory, 'keep'), 'utf8'), 'original');
+});
+
+test('artifact publication failure retains settled accounting without a partial result', async t => {
+  const f = await fixture(t, `import {writeFile} from 'node:fs/promises';
+    import {resolve} from 'node:path';
+    export async function verify(files, {root}) {
+      await writeFile(resolve(root, '../result/result.json.next'), 'preserve this file', {flag: 'wx'});
+      return {valid: true, passed: true, assertions: 2};
+    }`);
+  await assert.rejects(runScopedRepairFromConfig({...f, fetcher}), /scoped_repair_failed/);
+  const ledger = await json(join(f.outputDirectory, 'ledger.json'));
+  assert.equal(ledger.blocked, false); assert.equal(ledger.spentOrReservedMicros, 140);
+  assert.deepEqual(ledger.attempts.map(row => row.costMicros), [20, 20]);
+  assert.equal((await json(join(f.outputDirectory, 'failure.json'))).error, 'scoped_repair_failed');
+  await assert.rejects(readFile(join(f.outputDirectory, 'result.json')), {code: 'ENOENT'});
+  assert.equal(await readFile(join(f.outputDirectory, 'result.json.next'), 'utf8'), 'preserve this file');
+});
+
+test('source symlink escapes, invalid configuration and insufficient budgets send no requests', async t => {
+  const escaped = await fixture(t); await writeFile(join(escaped.root, 'outside'), 'private');
+  await rm(join(escaped.root, 'repo', 'a.txt')); await symlink(join(escaped.root, 'outside'), join(escaped.root, 'repo', 'a.txt'));
+  await assert.rejects(runScopedRepairFromConfig({...escaped, fetcher: () => assert.fail('unexpected inference')}), /scoped_source_escape/);
+  for (const change of [config => { config.files[0] = '../outside'; }, config => { config.options.unknown = true; },
+    config => { config.workers[0].path = 'b.txt'; }, config => { config.budget.trialBudgetMicros = 1; }]) {
+    const f = await fixture(t); change(f.config); await writeJson(f.configPath, f.config);
+    await assert.rejects(runScopedRepairFromConfig({...f, fetcher: () => assert.fail('unexpected inference')}));
+  }
+});
+
+test('cancellation waits for attempted requests and retains unknown charges', async t => {
+  const f = await fixture(t), controller = new AbortController(); let started = 0, settled = 0;
+  const waitingFetch = (_, {signal}) => new Promise((resolve, reject) => {
+    const abort = () => { settled++; reject(new Error('aborted transport')); };
+    signal.addEventListener('abort', abort, {once: true});
+    if (++started === 2) controller.abort();
+    if (signal.aborted && settled === 0) abort();
+  });
+  await assert.rejects(runScopedRepairFromConfig({...f, fetcher: waitingFetch, signal: controller.signal}), /scoped_repair_aborted/);
+  assert.equal(started, 2); assert.equal(settled, 2);
+  const ledger = await json(join(f.outputDirectory, 'ledger.json'));
+  assert.equal(ledger.attempts.length, 2); assert.ok(ledger.attempts.every(row => row.costMicros === null));
+  assert.equal(ledger.blocked, true);
+});
+
+test('cancellation joins an already running verifier before recording failure', async t => {
+  const f = await fixture(t, `export function verify() {
+    process.emit('fusion-cli-verifier-started');
+    return new Promise(resolve => setTimeout(() => {
+      process.emit('fusion-cli-verifier-finished');
+      resolve({valid: true, passed: true, assertions: 2});
+    }, 30));
+  }`);
+  const controller = new AbortController(); let finished = false;
+  const abort = () => controller.abort(), complete = () => { finished = true; };
+  process.once('fusion-cli-verifier-started', abort);
+  process.once('fusion-cli-verifier-finished', complete);
+  t.after(() => {
+    process.removeListener('fusion-cli-verifier-started', abort);
+    process.removeListener('fusion-cli-verifier-finished', complete);
+  });
+  await assert.rejects(runScopedRepairFromConfig({...f, fetcher, signal: controller.signal}), /scoped_repair_aborted/);
+  assert.equal(finished, true);
+  await assert.rejects(readFile(join(f.outputDirectory, 'result.json')), {code: 'ENOENT'});
+});
+
+test('CLI arguments reject duplicates and missing or unknown options', () => {
+  assert.deepEqual(scopedRepairArguments(['--config', 'job.json', '--catalog', 'prices.json']), {configPath: 'job.json', catalogPath: 'prices.json'});
+  for (const args of [['--config'], ['--unknown', 'x'], ['--out', 'a', '--out', 'b'], ['--out', '--config']])
+    assert.throws(() => scopedRepairArguments(args), /invalid_scoped_config/);
+});

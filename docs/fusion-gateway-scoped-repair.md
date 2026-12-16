@@ -2,6 +2,8 @@
 
 `runGatewayScopedRepair` joins the gateway transport, catalog pricing, worker accounting and existing native cascade into one caller-side operation. Each initial worker owns one editable file. The complete combined patch must pass the caller's verifier; otherwise the runner can make one fresh whole-task fallback call.
 
+Use the [local-file CLI](fusion-scoped-repair-cli.md) to run this workflow without writing gateway transport and accounting glue.
+
 ```js
 import {runGatewayScopedRepair} from '../scripts/fusion-gateway-scoped-repair.mjs';
 
