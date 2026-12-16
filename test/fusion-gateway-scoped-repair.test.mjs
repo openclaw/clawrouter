@@ -49,6 +49,32 @@ test('composes useful scoped workers and verifies only the complete task', async
   assert.equal(result.costBasis, 'gateway_client_estimate');
 });
 
+test('line-range workers omit copied search text and still require complete-task verification', async () => {
+  const state = setup({ answer: ({ prompt }) => response(JSON.stringify({ edits: prompt.editableFiles.map(file => ({
+    path: file.path, startLine: 1, endLine: 1, replace: 'fixed',
+  })) })) });
+  const result = await runGatewayScopedRepair({ ...state.config, editFormat: 'line-range' });
+  assert.equal(result.passed, true); assert.equal(state.requests.length, 2);
+  assert.equal(state.checked.length, 1); assert.equal(result.costMicros, 10);
+  for (const { body } of state.requests) {
+    const properties = body.response_format.json_schema.schema.properties.edits.items.properties;
+    assert.equal(properties.search, undefined); assert.equal(properties.endLine.type, 'integer');
+    assert.match(body.messages[0].content, /including their line endings/);
+  }
+});
+
+for (const defect of ['range', 'scope', 'wrong-result']) test(`line-range ${defect} uses the same bounded fresh fallback`, async () => {
+  const state = setup({ answer: ({ body, prompt }, call) => response(JSON.stringify({ edits: prompt.editableFiles.map(file => ({
+    path: call === 1 && defect === 'scope' ? 'second.js' : file.path,
+    startLine: call === 1 && defect === 'range' ? 2 : 1, endLine: call === 1 && defect === 'range' ? 2 : 1,
+    replace: body.model !== 'example/strong' && defect === 'wrong-result' ? 'wrong' : 'fixed',
+  })) })) });
+  const result = await runGatewayScopedRepair({ ...state.config, editFormat: 'line-range' });
+  assert.equal(result.passed, true); assert.equal(state.requests.length, 3); assert.equal(result.costMicros, 15);
+  assert.deepEqual(state.checked.map(check => check.phase), defect === 'wrong-result' ? ['initial', 'fallback'] : ['fallback']);
+  assert.equal(state.requests[2].body.response_format.json_schema.schema.properties.edits.items.properties.search, undefined);
+});
+
 for (const defect of ['json', 'scope', 'wrong-edit']) test(`fresh fallback after ${defect} never receives failed draft content`, async () => {
   const state = setup({ answer: ({ body, prompt }, call) => {
     if (body.model === 'example/strong') return response(JSON.stringify({ edits: prompt.editableFiles.map(file => edit(file.path)) }));
@@ -105,6 +131,7 @@ test('preflights sources, ownership, model pins and fallback options before disp
     config => { config.contextFiles = [{ path: 'first.js', content: 'conflict' }]; },
     config => { config.fallbackModel = 'example/unpriced'; },
     config => { config.reasoningEffort = 'invalid'; },
+    config => { config.editFormat = 'unknown'; },
     config => { config.task.editPaths[0] = '../first.js'; },
     config => { config.goImportInspections = [{ path: 'a.go', sha256: 'bad', declarations: [] }]; },
   ];

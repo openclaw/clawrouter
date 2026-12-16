@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { anchoredSources, applyAnchoredEdits, createAnchoredEditSchema } from './fusion-anchored-edits.mjs';
+import { createLineEditSchema, resolveLineEdits } from './fusion-line-edits.mjs';
 import { recoverGoImportBlankLines } from './fusion-go-import-anchors.mjs';
 import { composeScopedEdits } from './fusion-verified-edit-union.mjs';
 import { runNativeCascade } from './fusion-native-cascade.mjs';
@@ -33,13 +34,13 @@ function verificationOutcome(value, expectedTests) {
 export async function runGatewayScopedRepair({ transport, pricing, ledger, trialId, task, originals,
   expectedDigests, instruction, workers, fallbackModel, verify, contextFiles = [], expectedTests,
   maxCompletionTokens = 8192, reasoningEffort = 'medium', deadlineMs = 300000,
-  relocateUniqueSearch = false, goImportInspections = [], signal }) {
+  relocateUniqueSearch = false, goImportInspections = [], editFormat = 'anchored', signal }) {
   if (typeof verify !== 'function' || !Number.isSafeInteger(expectedTests) || expectedTests < 1
     || typeof instruction !== 'string' || !instruction.trim() || Buffer.byteLength(instruction) > 32768
     || !Number.isSafeInteger(deadlineMs) || deadlineMs < 1 || deadlineMs > 1800000
     || signal !== undefined && !(signal instanceof AbortSignal)
     || typeof relocateUniqueSearch !== 'boolean' || pricing?.costBasis !== 'gateway_client_estimate'
-    || !Array.isArray(pricing.pins)) throw new Error('invalid_gateway_repair');
+    || !Array.isArray(pricing.pins) || !['anchored', 'line-range'].includes(editFormat)) throw new Error('invalid_gateway_repair');
   const snapshot = structuredClone({ task, originals, expectedDigests, workers, contextFiles, goImportInspections });
   const { task: frozenTask, originals: source, expectedDigests: digests, workers: roster,
     contextFiles: context, goImportInspections: inspections } = snapshot;
@@ -70,12 +71,14 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
     const editPaths = path ? [path] : frozenTask.editPaths;
     const editTask = { ...frozenTask, editPaths };
     const editable = source.filter(file => editPaths.includes(file.path));
-    const schema = createAnchoredEditSchema(editTask);
+    const schema = editFormat === 'line-range' ? createLineEditSchema(editTask) : createAnchoredEditSchema(editTask);
     schema.properties.edits.minItems = 0;
     return { id, body: { model, max_completion_tokens: maxCompletionTokens, reasoning_effort: effort,
       response_format: { type: 'json_schema', json_schema: { name: 'scoped_repair', strict: true, schema } },
       messages: [
-        { role: 'system', content: 'Return only JSON with anchored edits for the editable files. Use the frozen line numbers and exact search text. Copy search text verbatim after the N| prefix, including every leading tab and space: startLine begins at column 1. Preserve indentation in replacement text. Read-only files must not be edited. Return an empty edits array if no change is needed.' },
+        { role: 'system', content: editFormat === 'line-range'
+          ? 'Return only JSON with line-range edits for the editable files. startLine and endLine are inclusive, 1-based line numbers in the frozen original. Each replacement replaces those entire lines, including their line endings. Preserve indentation and include a trailing newline when the following original line must remain separate. All ranges use original coordinates and must not overlap. Read-only files must not be edited. Return an empty edits array if no change is needed.'
+          : 'Return only JSON with anchored edits for the editable files. Use the frozen line numbers and exact search text. Copy search text verbatim after the N| prefix, including every leading tab and space: startLine begins at column 1. Preserve indentation in replacement text. Read-only files must not be edited. Return an empty edits array if no change is needed.' },
         { role: 'user', content: JSON.stringify({ instruction, editableFiles: anchoredSources(editTask, editable),
           readOnlyFiles: [...source.filter(file => !editPaths.includes(file.path)), ...context] }) },
       ] } };
@@ -103,6 +106,10 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
     const files = scope ? source.filter(file => file.path === scope) : source;
     const expected = Object.fromEntries(files.map(file => [file.path, digests[file.path]]));
     let edits = body.edits;
+    if (editFormat === 'line-range') {
+      try { edits = resolveLineEdits({ task: editTask, originals: files, expectedDigests: expected, edits }).edits; }
+      catch (error) { if (!knownEditError(error)) throw error; return null; }
+    }
     if (edits.length) {
       try { applyAnchoredEdits(editTask, files, expected, edits, { relocateUniqueSearch }); }
       catch (error) {
