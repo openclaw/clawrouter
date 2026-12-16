@@ -1,0 +1,167 @@
+{
+  "classification": "Single two-step development chain on a previously exposed Mapstructure source, with a different rejected seed and an expanded public verifier.",
+  "steps": [
+    {
+      "id": "first",
+      "model": "openai/gpt-6-luna",
+      "costMicros": 4945,
+      "status": "accepted",
+      "quality": [
+        127,
+        487
+      ]
+    },
+    {
+      "id": "second",
+      "model": "openai/gpt-6-luna",
+      "costMicros": 3745,
+      "status": "accepted",
+      "quality": [
+        123,
+        471
+      ]
+    }
+  ],
+  "rows": [
+    {
+      "kind": "first",
+      "publicSelectionQuality": [
+        127,
+        487
+      ],
+      "costMicros": 4945,
+      "fullPassed": true,
+      "targetMet": false,
+      "metrics": [
+        {
+          "label": "public",
+          "size": 4,
+          "allocations": 127,
+          "bytes": 243,
+          "sha256": "3fbe9245fb5ac3eed02574ca0a2dbaa2d1e25da1ea93e5baf5e65866b956ae25"
+        },
+        {
+          "label": "public",
+          "size": 16,
+          "allocations": 487,
+          "bytes": 981,
+          "sha256": "bac1b4fbbf13d1771cf3222d2990ba9231f7224cbd636af19ae49ee302843bcc"
+        },
+        {
+          "label": "heldout",
+          "size": 8,
+          "allocations": 281,
+          "bytes": 529,
+          "sha256": "64e44480bd0f8ea464ee56f0f601bb1965c8cd401c381efb9b29daef20ea90c1"
+        },
+        {
+          "label": "heldout",
+          "size": 64,
+          "allocations": 2129,
+          "bytes": 4146,
+          "sha256": "4c7760c284f8fef3abbeac0b5ab092957bd10089eed4ce6eca0e50f5fca25961"
+        }
+      ],
+      "artifactSha256": "9eea2f0965e06b90c04b96bc73c935da0bf5eacf2c34d4eee011ba88f8c61676"
+    },
+    {
+      "kind": "final",
+      "publicSelectionQuality": [
+        123,
+        471
+      ],
+      "costMicros": 8690,
+      "fullPassed": true,
+      "targetMet": true,
+      "metrics": [
+        {
+          "label": "public",
+          "size": 4,
+          "allocations": 123,
+          "bytes": 243,
+          "sha256": "3fbe9245fb5ac3eed02574ca0a2dbaa2d1e25da1ea93e5baf5e65866b956ae25"
+        },
+        {
+          "label": "public",
+          "size": 16,
+          "allocations": 471,
+          "bytes": 981,
+          "sha256": "bac1b4fbbf13d1771cf3222d2990ba9231f7224cbd636af19ae49ee302843bcc"
+        },
+        {
+          "label": "heldout",
+          "size": 8,
+          "allocations": 272,
+          "bytes": 529,
+          "sha256": "64e44480bd0f8ea464ee56f0f601bb1965c8cd401c381efb9b29daef20ea90c1"
+        },
+        {
+          "label": "heldout",
+          "size": 64,
+          "allocations": 2064,
+          "bytes": 4146,
+          "sha256": "4c7760c284f8fef3abbeac0b5ab092957bd10089eed4ce6eca0e50f5fca25961"
+        }
+      ],
+      "artifactSha256": "7d45800bfa7cb14596b378d1c3a6ba751e1d9092b9654450171688fdaf0cee6e"
+    }
+  ],
+  "calls": 2,
+  "newCostMicros": 8690,
+  "normalizedMicros": 7454,
+  "maximumReservationMicros": 68849,
+  "newNativeRuns": 6,
+  "newProductionBuilds": 2,
+  "qualificationNativeRuns": 3,
+  "priorSeedSearchCostMicros": 21906,
+  "combinedSeedSearchAndRepairCostMicros": 30596,
+  "baselineMetrics": [
+    {
+      "label": "public",
+      "size": 4,
+      "allocations": 139,
+      "bytes": 243,
+      "sha256": "3fbe9245fb5ac3eed02574ca0a2dbaa2d1e25da1ea93e5baf5e65866b956ae25"
+    },
+    {
+      "label": "public",
+      "size": 16,
+      "allocations": 535,
+      "bytes": 981,
+      "sha256": "bac1b4fbbf13d1771cf3222d2990ba9231f7224cbd636af19ae49ee302843bcc"
+    },
+    {
+      "label": "heldout",
+      "size": 8,
+      "allocations": 307,
+      "bytes": 529,
+      "sha256": "64e44480bd0f8ea464ee56f0f601bb1965c8cd401c381efb9b29daef20ea90c1"
+    },
+    {
+      "label": "heldout",
+      "size": 64,
+      "allocations": 2323,
+      "bytes": 4146,
+      "sha256": "4c7760c284f8fef3abbeac0b5ab092957bd10089eed4ce6eca0e50f5fca25961"
+    }
+  ],
+  "configurationCases": 2048,
+  "publicTopLevelTests": 103,
+  "fullTopLevelTests": 104,
+  "sharedKeyFixtureSha256": "7bd111f46ac643d1ecf7cbbd9b40cf5de8d049bb762040a1b473020af44ede48",
+  "hashes": {
+    "protocol": "0ed5e14390476371d006a8edadf72b96c9786b55c3e439b9d172a40f041b6728",
+    "public-result": "b55344a8796707272e427a0ded0514ed21793a42eea7a176e21dc7f576739c04",
+    "result": "9ac4fce3993057ab3f201847baadf438d2568c2d72a8a8c7cc9ae651aaca1731",
+    "audit": "7ac932c6c83ca6cadda3366b533ec4eb4eb45e0ed0659a2110d3e297cbb8066a",
+    "physical-call-audit": "b3da7f55f7c1f58c8586e1857902397f3c5d13de7ff10230d59adf7db38957e8"
+  },
+  "qualificationHashes": {
+    "protocol": "72f042fbf7c93462c9d050c8b22467691129166d396fc0133dd104a63996c8bb",
+    "result": "6e4f39de8201e5503de357e04e5bdc76a3c49013c6c8fec552003a6da044db8b",
+    "audit": "a81d177564e656161a59056da6ed400cf2ec7023bec83443c2bf2eaa901cf79e"
+  },
+  "helperCommit": "73b9d66b8dfaaf80edaf310f590e74470da44dd6",
+  "helperSha256": "ba8141515e4b8a033f53ff2341ce58d0c9907dff162e86a49511e1c558711e77",
+  "productionQualified": false
+}
