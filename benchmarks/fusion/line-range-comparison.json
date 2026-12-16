@@ -1,0 +1,71 @@
+{
+  "version": "fusion.gateway-comparison.v1",
+  "protocolSha256": "8028df6eb50b6ba8adf201e6dbef7f5b2e3a2381b005ee7d3b181881dfec3bd1",
+  "pairs": 2,
+  "expectedTests": 32,
+  "rows": [
+    {
+      "pair": 1,
+      "arm": "candidate",
+      "publicPassed": true,
+      "passed": true,
+      "artifactSha256": "337e4932b484524131770721ac7c0da0b7e361d5e99b8a2e89b829f0ff265435",
+      "costMicros": 1094,
+      "normalizedMicros": 948,
+      "calls": 2,
+      "elapsedMs": 6289.175042000001
+    },
+    {
+      "pair": 1,
+      "arm": "control",
+      "publicPassed": true,
+      "passed": true,
+      "artifactSha256": "ef0764e8334cbcd16652fe441b7618e5e3f4222859c1d4bda772f0604e2b7204",
+      "costMicros": 29172,
+      "normalizedMicros": 36860,
+      "calls": 2,
+      "elapsedMs": 28858.092875
+    },
+    {
+      "pair": 2,
+      "arm": "candidate",
+      "publicPassed": true,
+      "passed": true,
+      "artifactSha256": "fec012876aa8e739a8b8ad3027668245f839e7fa67e94146091c3c3a5b7f293a",
+      "costMicros": 492,
+      "normalizedMicros": 1017,
+      "calls": 2,
+      "elapsedMs": 4900.356249999997
+    },
+    {
+      "pair": 2,
+      "arm": "control",
+      "publicPassed": false,
+      "passed": false,
+      "artifactSha256": null,
+      "costMicros": 13452,
+      "normalizedMicros": 34320,
+      "calls": 2,
+      "elapsedMs": 25356.366166999993
+    }
+  ],
+  "candidate": {
+    "costMicros": 1586,
+    "normalizedMicros": 1965,
+    "elapsedMs": 11189.531291999998,
+    "fullPassed": 2,
+    "calls": 4
+  },
+  "control": {
+    "costMicros": 42624,
+    "normalizedMicros": 71180,
+    "elapsedMs": 54214.45904199999,
+    "fullPassed": 1,
+    "calls": 4
+  },
+  "newCostMicros": 44210,
+  "spentOrReservedMicros": 355365821,
+  "remainingMicros": 44634179,
+  "fasterPairs": 2,
+  "smokeGatePassed": false
+}
