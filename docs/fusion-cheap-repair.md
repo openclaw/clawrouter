@@ -29,6 +29,21 @@ const result = await runVerifiedWorkflow({
 
 This policy can consume three model calls when cheap repair fails. Account for that ceiling before enabling it. The verification callback owns its own resource limits. This is an optional caller configuration, with no Worker default or deployment change.
 
+## Choose which failures receive a cheap repair
+
+An optional `shouldRepairDraft({artifact, verification, signal})` callback can skip a repair when the public diagnosis is outside the cheap model's intended scope. For example, callers handling the supported Go test-output format can restrict repairs to whitespace-only differences:
+
+```js
+import {isWhitespaceOutputFailure} from '../scripts/fusion-diagnostic-workflow.mjs';
+
+// Add to the cascade options above:
+shouldRepairDraft: ({verification}) => isWhitespaceOutputFailure(verification),
+```
+
+Without the callback, repair behavior is unchanged. With it, `false` goes straight to the configured strong fallback; skipping does not consume a model-call slot or charge. `true` permits the cheap repair. The callback runs only when that repair would otherwise be eligible, after artifact recovery and public verification. A successful draft, an exhausted call limit, or a missing draft with `repairMissingDraft: false` bypasses it.
+
+The callback may be async, receives isolated copies, and shares the workflow's cancellation signal and deadline. Its duration is included in total route time. Errors and non-boolean returns stop the workflow without another model call. The caller owns the diagnostic policy; this option does not establish that selective repair improves quality, cost or latency.
+
 ## Conditional repair study
 
 The [results and repair patches](fusion-cheap-repair-results.json) cover the two failed cheap drafts in the earlier [47-generation routing study](fusion-combined-routing-results.md): one structtag grammar failure and one backoff compiler failure. Their earlier strong fallbacks passed. The new experiment supplied each rejected batch and its visible diagnostics to Luna, retaining original source coordinates. Hidden tests were excluded from prompts and selection.

@@ -46,3 +46,5 @@ A [separate deterministic replay](../test/fixtures/fusion/challenger-complete-ca
 This replay attributes $0.045264 charged and $0.118328 normalized cost, versus direct strong's $0.049808 and $0.151442. Its summed component time is 183.4 seconds versus 114.6 seconds for direct strong; this is not a measured live-route latency. It improves correctness and cost on these saved draws by retaining the cheap TOML answer that the strong draft missed.
 
 This is post-hoc policy selection, not a new prospective result or evidence of collaborative repair. No model or native calls were made for the replay. It motivates a separately frozen live cascade comparison across the whole panel, with matched strong controls and explicit latency measurement. It does not rescue the failed cross-review smoke target.
+
+The [prospective live-cascade comparison](fusion-prospective-cascade.md) evaluates the routing candidate with fresh responses and actual route timing.

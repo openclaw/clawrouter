@@ -1,0 +1,51 @@
+# Run a verified scoped repair
+
+`runGatewayScopedRepair` joins the gateway transport, catalog pricing, worker accounting and existing native cascade into one caller-side operation. Each initial worker owns one editable file. The complete combined patch must pass the caller's verifier; otherwise the runner can make one fresh whole-task fallback call.
+
+```js
+import {runGatewayScopedRepair} from '../scripts/fusion-gateway-scoped-repair.mjs';
+
+const result = await runGatewayScopedRepair({
+  transport: gateway,
+  pricing, // createGatewayCatalogPricing({catalog, models})
+  ledger,
+  trialId: 'repair-1',
+  task: {editPaths: ['convert.go', 'translate.go']},
+  originals,
+  expectedDigests, // SHA-256 of each original file, captured before dispatch
+  contextFiles,
+  instruction: 'Fix the two described regressions while preserving existing behavior.',
+  workers: [
+    {id: 'case-worker', path: 'convert.go', model: 'openai/gpt-6-luna'},
+    {id: 'range-worker', path: 'translate.go', model: 'openai/gpt-6.1-sol'},
+  ],
+  fallbackModel: 'openai/gpt-6.1-sol',
+  expectedTests: 31,
+  verify: verifyIsolatedCompleteTask,
+});
+if (result.passed) useVerifiedFiles(result.files);
+```
+
+Create `gateway` with [the ordinary transport](fusion-gateway-transport.md), and `pricing` with [catalog-pinned estimates](fusion-gateway-pricing.md). `originals` and `contextFiles` are `{path, content}` arrays. They are copied before work begins. Paths must be relative and unique. Every editable file needs exactly one worker, with a unique ID and a pinned model. Source digests, import metadata, request sizes and both initial/fallback requests are checked before dispatch.
+
+The runner builds anchored-edit prompts and structured-output schemas. Workers must copy search text after the line-number prefix verbatim, including leading tabs and spaces, and preserve replacement indentation. Workers can read the original files and supplied read-only context, but admission permits edits only to the assigned file. Empty edit arrays are allowed. Individually valid edits are combined and verified once as a whole; no worker earns acceptance merely by passing a file-local check. A combined payload exceeding the shared edit limit rejects the draft and permits the same bounded fallback.
+
+Each worker may set `readOnlyPaths` to select which sibling source files and supplied context files it receives. Omit the field to include all of them, or use `[]` to send only the assigned editable file. Paths must exist in `originals` or `contextFiles`, be unique, and exclude that worker's editable file; invalid selections stop before any reservation or dispatch. The selection is copied before work begins. The fresh whole-task fallback always receives every editable file and all supplied context.
+
+This option bounds file context; it does not filter the shared `instruction` string or model reasoning. The caller must include every dependency needed to repair a file. A smaller prompt may omit useful information, and no performance gain is promised. Full-task verification remains mandatory.
+
+Set `editFormat: 'line-range'` to let workers return `{path, startLine, endLine, replace}` without copying original search text. Ranges are inclusive and use the frozen original's 1-based line numbers. Replacement text replaces complete lines, including their line endings: include a trailing newline when the following line must stay separate. The caller derives exact anchors from the source snapshot and checks its SHA-256, ranges, overlaps and expanded payload limits before composition. This supports replacement and deletion of existing lines; it does not insert into an empty file. The default remains `anchored`.
+
+The same format applies to the fresh fallback. Neither format permits editing another worker's file or accepting an unverified result. Line ranges avoid source-copy errors but can still identify the wrong code or supply incorrect replacements; full-task verification remains mandatory. No performance gain is established by this option alone.
+
+`verify(files, {phase, signal})` owns isolated execution and must return `{valid: true, passed: boolean, assertions: expectedTests}`. Optional `skipped`, `cancelled` and `todo` counts must be zero. Incomplete or invalid receipts and verifier exceptions stop the run; they do not authorize another model call. The callback must honor cancellation and clean up its own execution resources. The runner never executes generated code itself.
+
+For a conclusively classified compiler rejection, the verifier may instead return `{kind: 'compile-failed', valid: true, passed: false, assertions: 0}`. Here `valid` attests the compiler outcome, not test execution. This rejects the artifact and permits the existing single fallback; it never accepts files or claims that tests ran. The caller must distinguish source compilation errors from interrupted execution, infrastructure failures and unknown outcomes, which still stop the run. A compiler rejection of the fallback ends the run without another call.
+
+Initial parse/admission failures or a complete failed test run allow one fallback. Its prompt contains the original whole task and context, without failed worker answers or diagnostics. Refusal/safety stops, unknown accounting, invalid verification and cancellation stop dependent calls. Accounting is drained before returning from an aborted cascade.
+
+Defaults are 8,192 maximum completion tokens, medium reasoning and a five-minute workflow deadline. Individual workers can set `reasoningEffort`; `reasoningEffort` also sets the fallback default. Set `relocateUniqueSearch: true` only when unique exact-search relocation is appropriate. Optional `goImportInspections` enables the existing source-bound Go import blank-line recovery; it requires qualified parser declarations and matching source digests. It does not permit arbitrary fuzzy edits.
+
+The result contains `passed`, accepted `files` (otherwise `null`), total estimated `costMicros`, `costBasis`, stage steps, worker attempts, admission summaries, complete verification summaries and pricing pins. Prompts, raw responses and verifier output are not logged by the runner. The stage label `scoped-workers` names the coordinator step; actual called models are recorded per worker.
+
+This remains opt-in caller-side repair. It changes no Worker route, deployment or Fusion default. Mocked tests and replayed outputs establish integration behavior; fresh gateway calls and isolated runtime qualification are still needed before claiming a production gain.

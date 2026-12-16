@@ -4,6 +4,66 @@
 
 ## Unreleased
 
+- Report the two-pair line-range Fusion smoke win and its exposed-task qualification limits.
+
+- Let Fusion callers select each worker's read-only file context while preserving complete fallback context.
+
+
+- Add opt-in line-range Fusion edits derived from pinned source, avoiding copied-search text in worker responses.
+
+- Allow verified compiler rejections to trigger the existing Fusion fallback without claiming that tests executed.
+
+
+- Clarify leading-whitespace requirements in Fusion repair prompts.
+
+- Add an opt-in verified gateway repair runner with file-scoped workers, complete-task verification and one fresh fallback.
+
+- Pin Fusion gateway token-price estimates from eligible catalog offers, including service tiers and long-context rates.
+
+- Accept consistent nested cache-write token counts in Fusion gateway receipts while keeping tariff qualification with the caller.
+
+- Reserve complete Fusion gateway worker groups before dispatch and retain unknown-call costs while settling successful siblings.
+
+- Add a caller-side Fusion gateway transport with pre-dispatch preparation, bounded responses and explicit unknown-call outcomes.
+
+- Report the four-pair mixed-model replication, including its smaller usage-priced cost gain and per-pair variation.
+
+- Record the scoped mixed-model repair study, including lower cost on one qualified task and its limited timing evidence.
+
+- Add opt-in composition of file-scoped Fusion worker edits with one complete-task verification.
+
+- Record the targeted formatting-repair comparison and its no-reasoning quality regression.
+
+- Report the complete Go repair-cascade comparison, including failed repairs and the retained quality, cost and latency gate.
+
+- Let caller-side Fusion cascades skip cheap draft repairs based on verified diagnostics.
+
+- Record the complete Node repair-cascade check and its lack of repair-stage activation.
+
+- Report the repair-effort comparison, including faster no-reasoning repairs and the retained cost-gate failure.
+
+- Report the bounded media-parser repair probe, including successful cheap repairs and their higher latency.
+
+- Record the media-parser Fusion comparison, including a verified fallback rescue and its latency tradeoff.
+
+- Report the corrected emitter Fusion comparison, including cheap-model sufficiency and its failed latency gate.
+
+- Document cached-source qualification and an independently held-back preservation test for further Fusion evaluation.
+
+- Add an opt-in diagnostic repair workflow with bounded cheap attempts and an original-draft strong fallback.
+
+- Record a prospective two-block budget-repair comparison using public diagnostics and a faster strong-review control.
+
+- Compare low and medium reasoning effort for cheap and strong repairs of three frozen formatting failures.
+
+- Record the shared-strong-draft cheap-repair comparison, separating repair savings from early stopping and independent-draft variation.
+
+- Record the parallel-draft fusion comparison against conditional strong-only review, with measured API overlap and complete group costs.
+
+- Record the adaptive-cascade result: verified repairs restore correctness, but cost and latency miss the efficiency target.
+
+- Record the live verified-cascade comparison, including measured latency and its quality loss against strong self-review.
+
 - Record the complete challenger-panel review result and separately labelled post-hoc cheap-first routing replay.
 
 - Record the two-contract repr comparison with a local cross-review improvement and a failed primary cheap-repair gate.

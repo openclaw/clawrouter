@@ -1,0 +1,928 @@
+{
+  "protocolSha256": "fc7c412782839227945d713a830bb283ce36f72bd8e9cb001234cca64e33860d",
+  "privateResultSha256": "69bf6efe96a7f24ff03732a60f70747e4f0c3235777c2699ee8dc62bbc66eedf",
+  "scope": "Three distinct failed strong artifacts from one exposed TOML source and one formatting contract. Fixed cheap/strong by low/medium effort comparison. Each repair receives the original frozen prefix and public feedback. Same-effort pairs execute concurrently with full group reservation and settlement. All twelve outcomes selected before full grading. Incremental repair cost/time exclude historic prefix. Gate:cheaplow all3fullpasses and cost+normalized+repairtime<=bothstronglowandcheapmedium. Not independent tasks, routing qualification, or production.",
+  "sources": [
+    {
+      "label": "v526",
+      "sourceId": "github.com/pelletier/go-toml/v2@35f78d5908f1ccf0b5b3fd7927b3aeb538c352af",
+      "parentArtifactId": "toml-cascade-strong-fallback",
+      "parentArtifactSha256": "cce8ade0a8371bc007d4006aa8483a585b017e4cf87065c510281e6d198efcfd"
+    },
+    {
+      "label": "v527",
+      "sourceId": "github.com/pelletier/go-toml/v2@35f78d5908f1ccf0b5b3fd7927b3aeb538c352af",
+      "parentArtifactId": "toml-direct-strong-draft",
+      "parentArtifactSha256": "d0d81959b3d1873db5de4daf395b310563e3b519c0f76abd4444353ba14a42db"
+    },
+    {
+      "label": "v528",
+      "sourceId": "github.com/pelletier/go-toml/v2@35f78d5908f1ccf0b5b3fd7927b3aeb538c352af",
+      "parentArtifactId": "toml-strong-draft-draft",
+      "parentArtifactSha256": "0790bd36016b33fc00db9d452b42bbef59eb954d29f94dc6fe0bc51b2b436d07"
+    }
+  ],
+  "qualification": {
+    "file": "repr-zero-method-qualification.json",
+    "sha256": "3e6a896abfd041179b467b30f3c987fbd31d64465eb74faa656791320c62a14e"
+  },
+  "baseQualification": {
+    "file": "challenger-panel-qualification.json",
+    "sha256": "fcc340d12402a3d978a8746a41c8d010ea14087a2e6cc7f76400da3db3731e38"
+  },
+  "previousStudy": {
+    "file": "cheap-rescue-results.json",
+    "sha256": "d60910cabaf858297675d6fcbae9ff3f59f08dcf63051b285eecb89277982f82"
+  },
+  "publishedModules": {
+    "fusion-verified-workflow.mjs": "ce10ffe437e351229bb3469591a8e7868f49ba23c68ad47c603fa18d9522308d",
+    "fusion-go-import-anchors.mjs": "9c53e687c0b5ebec01283cc11bdbe6c4e7f14129628781446d29cc71b62e8b37",
+    "fusion-go-import-regions.go": "6f4410996ce59aabdc666809b0716661be1127a2a895d9643402eaef81994664",
+    "fusion-anchored-edits.mjs": "e032f3e9f25e2533d75f65e5451c4eb67bc63cd4edb767ee50b5ee5af4f1e94f",
+    "fusion-workloads.mjs": "4b9209125719ea3214383860fe007a4e0ed2934633d807bc24c4277c243d01eb",
+    "fusion-failure-stop.mjs": "d8ac67e33572a48baf6f9d8f2e735202eb0dab706ed3d37c52730fcaccbc1f2b"
+  },
+  "calls": [
+    {
+      "id": "v526-cheap-low-direct-review",
+      "task": "v526",
+      "branch": "cheap-low",
+      "stage": "direct-review",
+      "model": "openai/gpt-6-luna",
+      "groupId": "group-1",
+      "costMicros": 2524,
+      "normalizedMicros": 2082,
+      "elapsedMs": 8105.562209,
+      "transport": {
+        "startedAtMs": 1797442712311,
+        "headersAtMs": 1797442717315,
+        "finishedAtMs": 1797442717321
+      },
+      "recovery": {
+        "attempted": false,
+        "accepted": false,
+        "changedIndexes": []
+      },
+      "responseIdentitySha256": "1a37863602722be3fabc4cc9c370148282ec3df79648a10268c392e7b114c585",
+      "journalSha256": "d75058d932221eb4f0e5e4cdf3d3973a99646852804767fcc3c9d3b2d5641f89",
+      "requestSha256": "2eba62929a85230f5bf6c68fc33728cb23a586aa8fc1d7486f239bfe5982030d",
+      "modelElapsedMs": 5008.450208,
+      "patch": "repair-effort-patches/v526-cheap-low-direct-review.patch",
+      "artifactRejection": null,
+      "patchSha256": "894268d96e57700a28c9a8176cdcb6cd75210dafe731cba571f2a2e88dae0fa8",
+      "visible": {
+        "valid": true,
+        "passed": false,
+        "kind": null,
+        "receiptSha256": "08f9a325ef44fc411d0fd92f59a74329ff653706b1eedb53136a4d23f35f4369"
+      }
+    },
+    {
+      "id": "v526-strong-low-direct-review",
+      "task": "v526",
+      "branch": "strong-low",
+      "stage": "direct-review",
+      "model": "openai/gpt-6.1-sol",
+      "groupId": "group-1",
+      "costMicros": 48281,
+      "normalizedMicros": 39438,
+      "elapsedMs": 10572.580750000001,
+      "transport": {
+        "startedAtMs": 1797442712258,
+        "headersAtMs": 1797442719781,
+        "finishedAtMs": 1797442719787
+      },
+      "recovery": {
+        "attempted": false,
+        "accepted": false,
+        "changedIndexes": []
+      },
+      "responseIdentitySha256": "1788247b81145e565600724890d66f56d24eff86279bcc3634f3a2c91aeaf1ad",
+      "journalSha256": "b299577be3f95f08caa3be53d1f39e0ad2bcea233bf92cd6102c69f2fd87073c",
+      "requestSha256": "b104eec4c8ab54057480b47381cd2d56dc9fff88c1ee18f6af32653b12813645",
+      "modelElapsedMs": 7527.472333,
+      "patch": "repair-effort-patches/v526-strong-low-direct-review.patch",
+      "artifactRejection": null,
+      "patchSha256": "1d1737ef768a3840f95ca409af9f6b1bb63b40d62bb6361e9088a63fde1a0045",
+      "visible": {
+        "valid": true,
+        "passed": true,
+        "kind": null,
+        "receiptSha256": "65a0040f6494440e8c06a6cdb2ec49546a4ae2fe0b9016076ebc716399eb9310"
+      }
+    },
+    {
+      "id": "v526-cheap-medium-direct-review",
+      "task": "v526",
+      "branch": "cheap-medium",
+      "stage": "direct-review",
+      "model": "openai/gpt-6-luna",
+      "groupId": "group-2",
+      "costMicros": 1210,
+      "normalizedMicros": 2715,
+      "elapsedMs": 16472.9815,
+      "transport": {
+        "startedAtMs": 1797442727697,
+        "headersAtMs": 1797442741169,
+        "finishedAtMs": 1797442741175
+      },
+      "recovery": {
+        "attempted": false,
+        "accepted": false,
+        "changedIndexes": []
+      },
+      "responseIdentitySha256": "23f0a8bec8653113f2a93a4c1f284c8b002683cf9c23dd678bcfec2552b0e1cc",
+      "journalSha256": "466dd242bb197ac4fa00706e30fcef2ffdaa1ece9b6407ec8f557dbdc152a010",
+      "requestSha256": "a46e2ebe8abaed6accbcf18eab510b0e3416f65693004e5ca0d34ed62aaac15f",
+      "modelElapsedMs": 13477.112709,
+      "patch": "repair-effort-patches/v526-cheap-medium-direct-review.patch",
+      "artifactRejection": null,
+      "patchSha256": "09cfa2b644c37e7e03d653e2d87536c0341fcbdff4aedb85da0b4f7dd58b0951",
+      "visible": {
+        "valid": true,
+        "passed": true,
+        "kind": null,
+        "receiptSha256": "07922468762dd4141cf173884e6ac01ec13c13e2ee3a4b690be8fd6838e9b6b3"
+      }
+    },
+    {
+      "id": "v526-strong-medium-direct-review",
+      "task": "v526",
+      "branch": "strong-medium",
+      "stage": "direct-review",
+      "model": "openai/gpt-6.1-sol",
+      "groupId": "group-2",
+      "costMicros": 10865,
+      "normalizedMicros": 44468,
+      "elapsedMs": 18040.71075,
+      "transport": {
+        "startedAtMs": 1797442727697,
+        "headersAtMs": 1797442742738,
+        "finishedAtMs": 1797442742743
+      },
+      "recovery": {
+        "attempted": false,
+        "accepted": false,
+        "changedIndexes": []
+      },
+      "responseIdentitySha256": "ce5434f6a3b19df37ea854cd3b5c8e8cf7fdbd29520ada5e5748f801761d8d78",
+      "journalSha256": "533eec5eb8552b2890a413c8adbc3ec50022136da86e12ab6b46fc744e6341fc",
+      "requestSha256": "a157f69164d75b8284d000adb05e8d9f0e641a83232b481dbe6a36b27811bd79",
+      "modelElapsedMs": 15045.251791,
+      "patch": "repair-effort-patches/v526-strong-medium-direct-review.patch",
+      "artifactRejection": null,
+      "patchSha256": "677dd5595a5d8a9477818b0f091223873e9d2d43731a0cec9dce9c680fb6a30f",
+      "visible": {
+        "valid": true,
+        "passed": true,
+        "kind": null,
+        "receiptSha256": "8d0c345666e249196761f4259a713edef5f52e2f2af308cf846dd6643da63912"
+      }
+    },
+    {
+      "id": "v527-cheap-medium-direct-review",
+      "task": "v527",
+      "branch": "cheap-medium",
+      "stage": "direct-review",
+      "model": "openai/gpt-6-luna",
+      "groupId": "group-3",
+      "costMicros": 1752,
+      "normalizedMicros": 3257,
+      "elapsedMs": 23052.106709000007,
+      "transport": {
+        "startedAtMs": 1797442749939,
+        "headersAtMs": 1797442770158,
+        "finishedAtMs": 1797442770165
+      },
+      "recovery": {
+        "attempted": false,
+        "accepted": false,
+        "changedIndexes": []
+      },
+      "responseIdentitySha256": "51b7f8895ac634245bf90809a783ab4e11e26c606b817b651290a4c0323f31d2",
+      "journalSha256": "71ce591bedf69d902dcde079dd79625acfad578b1379b5f1f338862d66a3aee7",
+      "requestSha256": "2f03bbffdd5bc01e5cff5cffc2673f97a596b112fb8d40f2c21dadb146fe4c68",
+      "modelElapsedMs": 20225.186542000003,
+      "patch": "repair-effort-patches/v527-cheap-medium-direct-review.patch",
+      "artifactRejection": null,
+      "patchSha256": "552a02e09842625f1a032c4af3a5400b67686f60305b8a03b98a73d107bd4713",
+      "visible": {
+        "valid": true,
+        "passed": true,
+        "kind": null,
+        "receiptSha256": "79dcd01424977c066cc95d8b24d358a649531307db67632b8aabef6e9a17b07d"
+      }
+    },
+    {
+      "id": "v527-strong-medium-direct-review",
+      "task": "v527",
+      "branch": "strong-medium",
+      "stage": "direct-review",
+      "model": "openai/gpt-6.1-sol",
+      "groupId": "group-3",
+      "costMicros": 11416,
+      "normalizedMicros": 45036,
+      "elapsedMs": 19987.23925,
+      "transport": {
+        "startedAtMs": 1797442750045,
+        "headersAtMs": 1797442767096,
+        "finishedAtMs": 1797442767102
+      },
+      "recovery": {
+        "attempted": false,
+        "accepted": false,
+        "changedIndexes": []
+      },
+      "responseIdentitySha256": "78cf621ce567624eeb65cbe05295f4deb0340634ce29a2d76574d6cdb5f62c84",
+      "journalSha256": "e76a03ba7d8aff3fc06b4b5dd27053c48872ef9a4a173c9a39cdff8727b1c1a0",
+      "requestSha256": "c26b68802055344e18971a6d8543c569c37157f95bc1f627f4703adfcf426a5e",
+      "modelElapsedMs": 17054.837167,
+      "patch": "repair-effort-patches/v527-strong-medium-direct-review.patch",
+      "artifactRejection": null,
+      "patchSha256": "2106de19b0b9dc0cdc3cff744309c7d85cad29d963b82f1f3a999a6cfd6d4f51",
+      "visible": {
+        "valid": true,
+        "passed": true,
+        "kind": null,
+        "receiptSha256": "b550b33000f3d1ec6c4df3269ad67d250dfe33d1d270a36a0e1396eecd6ee497"
+      }
+    },
+    {
+      "id": "v527-cheap-low-direct-review",
+      "task": "v527",
+      "branch": "cheap-low",
+      "stage": "direct-review",
+      "model": "openai/gpt-6-luna",
+      "groupId": "group-4",
+      "costMicros": 2513,
+      "normalizedMicros": 2070,
+      "elapsedMs": 7886.672290999995,
+      "transport": {
+        "startedAtMs": 1797442777892,
+        "headersAtMs": 1797442782750,
+        "finishedAtMs": 1797442782755
+      },
+      "recovery": {
+        "attempted": false,
+        "accepted": false,
+        "changedIndexes": []
+      },
+      "responseIdentitySha256": "ab0081723811767fbee2dd5ee03cc759e8e8cc765b31a4f6ff87ecc4f1ff16e0",
+      "journalSha256": "976676376650f685dd5af539f858dbe7c1b192fa62dd76f453ea8f474e6e6c6a",
+      "requestSha256": "933635f51fc4ab4e4fb063c91e3c8506dab8b3bd90a32181ce5cccc42b086081",
+      "modelElapsedMs": 4863.20225,
+      "patch": "repair-effort-patches/v527-cheap-low-direct-review.patch",
+      "artifactRejection": null,
+      "patchSha256": "22e398790ef74268b352624b1da4edf321177aef8b5b92c790a76df8cb9bf211",
+      "visible": {
+        "valid": true,
+        "passed": true,
+        "kind": null,
+        "receiptSha256": "f5a57c4a169a9f5f13aee685a4212fdfd1add5cc121afac5a5b51f50aadf4bc5"
+      }
+    },
+    {
+      "id": "v527-strong-low-direct-review",
+      "task": "v527",
+      "branch": "strong-low",
+      "stage": "direct-review",
+      "model": "openai/gpt-6.1-sol",
+      "groupId": "group-4",
+      "costMicros": 48044,
+      "normalizedMicros": 39196,
+      "elapsedMs": 9679.740166000003,
+      "transport": {
+        "startedAtMs": 1797442777633,
+        "headersAtMs": 1797442784548,
+        "finishedAtMs": 1797442784553
+      },
+      "recovery": {
+        "attempted": false,
+        "accepted": false,
+        "changedIndexes": []
+      },
+      "responseIdentitySha256": "0fd432256def717071f2676e6e5834dd9d524d260f2e1a61caf78ff2ef949d86",
+      "journalSha256": "a5480d1f50150c3361e6f390280bb75a083de034d38455de1bbf4f7f93512c47",
+      "requestSha256": "7d253c24ceb0fba2b435ffda80b8742d60908c18bd4f9cd8487a2292f317a641",
+      "modelElapsedMs": 6919.077875,
+      "patch": "repair-effort-patches/v527-strong-low-direct-review.patch",
+      "artifactRejection": null,
+      "patchSha256": "992f5d6673e10380c7cbf2cfa5d3a03de82d6074804ecde7cdf1fb5fe22ef101",
+      "visible": {
+        "valid": true,
+        "passed": true,
+        "kind": null,
+        "receiptSha256": "0ae91b7d7fd06d1c912df6ee374fc1be855eb5937e98235e77c8525e03c364c2"
+      }
+    },
+    {
+      "id": "v528-cheap-low-direct-review",
+      "task": "v528",
+      "branch": "cheap-low",
+      "stage": "direct-review",
+      "model": "openai/gpt-6-luna",
+      "groupId": "group-5",
+      "costMicros": 2505,
+      "normalizedMicros": 2064,
+      "elapsedMs": 7472.593041999993,
+      "transport": {
+        "startedAtMs": 1797442792879,
+        "headersAtMs": 1797442797378,
+        "finishedAtMs": 1797442797396
+      },
+      "recovery": {
+        "attempted": false,
+        "accepted": false,
+        "changedIndexes": []
+      },
+      "responseIdentitySha256": "52c3f0453704eae7e54964a9f15627055a9fe8c6b6a68135a4de90653516ff4d",
+      "journalSha256": "98bf08f6d511fefccfaa0d1b0dc76b5d42ca46664add3a0fbd13963f840a6179",
+      "requestSha256": "f1ae1be357db5a9e6c1b8aea4c8ce84aec6ccd0a32ecb15fb41cc6df0f0a485a",
+      "modelElapsedMs": 4514.613625,
+      "patch": "repair-effort-patches/v528-cheap-low-direct-review.patch",
+      "artifactRejection": null,
+      "patchSha256": "cd5fc37edab289d845d6bc3ffea1f9374c26b6b268d9a8dc10829e3f0f3b89cc",
+      "visible": {
+        "valid": true,
+        "passed": true,
+        "kind": null,
+        "receiptSha256": "b3bf69d3201e3714c5abcc00a36058af9147a605291e487193e80c8e00f2c648"
+      }
+    },
+    {
+      "id": "v528-strong-low-direct-review",
+      "task": "v528",
+      "branch": "strong-low",
+      "stage": "direct-review",
+      "model": "openai/gpt-6.1-sol",
+      "groupId": "group-5",
+      "costMicros": 47806,
+      "normalizedMicros": 38992,
+      "elapsedMs": 9777.669458999997,
+      "transport": {
+        "startedAtMs": 1797442792733,
+        "headersAtMs": 1797442799699,
+        "finishedAtMs": 1797442799704
+      },
+      "recovery": {
+        "attempted": false,
+        "accepted": false,
+        "changedIndexes": []
+      },
+      "responseIdentitySha256": "2dd9ad88566a4777e35dbf4f88dfbff46b409fdb42a90d9f18be682b524e7f03",
+      "journalSha256": "b29044c959d3713af8839bfc16c495587a73ac79f86bf04106701244c40a4008",
+      "requestSha256": "4a02aace12459727a5336443a3e60e551f531dfe9a1eb734b5f5d135a826d460",
+      "modelElapsedMs": 6969.829958,
+      "patch": "repair-effort-patches/v528-strong-low-direct-review.patch",
+      "artifactRejection": null,
+      "patchSha256": "9b260c62955e315db378c6c41e8582e1a91b9dbd8f13722ae7d0a9e894bac533",
+      "visible": {
+        "valid": true,
+        "passed": true,
+        "kind": null,
+        "receiptSha256": "0e453a54316d0fff6fe6c43f77c9c5a4609ef756233be65de262f68ac436762d"
+      }
+    },
+    {
+      "id": "v528-cheap-medium-direct-review",
+      "task": "v528",
+      "branch": "cheap-medium",
+      "stage": "direct-review",
+      "model": "openai/gpt-6-luna",
+      "groupId": "group-6",
+      "costMicros": 1466,
+      "normalizedMicros": 3052,
+      "elapsedMs": 20725.80025,
+      "transport": {
+        "startedAtMs": 1797442806658,
+        "headersAtMs": 1797442824356,
+        "finishedAtMs": 1797442824370
+      },
+      "recovery": {
+        "attempted": false,
+        "accepted": false,
+        "changedIndexes": []
+      },
+      "responseIdentitySha256": "9d800906b24b8c5a28843eeff9687731dbd0e71c1e6036eb09a54426132fc832",
+      "journalSha256": "9f7a58855875c7faf952a6a1b70d1df8cbe778509805ddeaec6c079b477938f3",
+      "requestSha256": "eb4f24932443bb319cd1fd4431c183f998ae830c3b439b025902a12353ae585b",
+      "modelElapsedMs": 17707.659375,
+      "patch": "repair-effort-patches/v528-cheap-medium-direct-review.patch",
+      "artifactRejection": null,
+      "patchSha256": "a1df0b7f4c1f1b7f54d941d63fde0ca973ab91c9cfa957b0f1452527b49b7da2",
+      "visible": {
+        "valid": true,
+        "passed": true,
+        "kind": null,
+        "receiptSha256": "3306fd0053727eed844306a46a7f32153b215db3784d8ea1811d9f78fca4987f"
+      }
+    },
+    {
+      "id": "v528-strong-medium-direct-review",
+      "task": "v528",
+      "branch": "strong-medium",
+      "stage": "direct-review",
+      "model": "openai/gpt-6.1-sol",
+      "groupId": "group-6",
+      "costMicros": 10559,
+      "normalizedMicros": 44052,
+      "elapsedMs": 19086.836915999986,
+      "transport": {
+        "startedAtMs": 1797442806856,
+        "headersAtMs": 1797442822724,
+        "finishedAtMs": 1797442822729
+      },
+      "recovery": {
+        "attempted": false,
+        "accepted": false,
+        "changedIndexes": []
+      },
+      "responseIdentitySha256": "29be4eb863e0c127edb608305ab2f3ab3baf5677801256d1c1957a8a85006219",
+      "journalSha256": "f2a9d47812fe9fe18e64295ac82f1dac2d59a903c79f94a31d5675ed638061d3",
+      "requestSha256": "41532a5a50e439afee54f5f0039aa65cc93ffbac87258cd9e8ce94812519224f",
+      "modelElapsedMs": 15871.838042000001,
+      "patch": "repair-effort-patches/v528-strong-medium-direct-review.patch",
+      "artifactRejection": null,
+      "patchSha256": "fe1e4218a3cd8253c1d59ef91adb7adde41bf9a2bfc87e9414377149f3daa6cd",
+      "visible": {
+        "valid": true,
+        "passed": true,
+        "kind": null,
+        "receiptSha256": "13a1ae7855a5648cfea651bb370dfaf2027cb06211fefdc676722c4f98d409b6"
+      }
+    }
+  ],
+  "records": [
+    {
+      "task": "v526",
+      "arm": "cheap-low",
+      "publicPassed": false,
+      "costMicros": 2524,
+      "normalizedMicros": 2082,
+      "elapsedMs": 10714.408334,
+      "timingKind": "incremental-repair",
+      "transport": {
+        "startedAtMs": 1797442712311,
+        "headersAtMs": 1797442717315,
+        "finishedAtMs": 1797442717321
+      },
+      "hidden": {
+        "receiptId": "v526-cheap-low-hidden",
+        "passed": false,
+        "reused": false,
+        "valid": true,
+        "kind": null,
+        "receiptSha256": "cd56ae1f6916ca04ae0c86f7ba02c936687f4006807b85cd6708eee5a649df8c"
+      },
+      "passed": false,
+      "artifactId": "v526-cheap-low-direct-review"
+    },
+    {
+      "task": "v526",
+      "arm": "strong-low",
+      "publicPassed": true,
+      "costMicros": 48281,
+      "normalizedMicros": 39438,
+      "elapsedMs": 12848.500042,
+      "timingKind": "incremental-repair",
+      "transport": {
+        "startedAtMs": 1797442712258,
+        "headersAtMs": 1797442719781,
+        "finishedAtMs": 1797442719787
+      },
+      "hidden": {
+        "receiptId": "v526-strong-low-hidden",
+        "passed": true,
+        "reused": false,
+        "valid": true,
+        "kind": null,
+        "receiptSha256": "14d91261506cd30288d9ab266dfd238258f16660e1093242b3a52d9c790803e7"
+      },
+      "passed": true,
+      "artifactId": "v526-strong-low-direct-review"
+    },
+    {
+      "task": "v526",
+      "arm": "cheap-medium",
+      "publicPassed": true,
+      "costMicros": 1210,
+      "normalizedMicros": 2715,
+      "elapsedMs": 18538.412417,
+      "timingKind": "incremental-repair",
+      "transport": {
+        "startedAtMs": 1797442727697,
+        "headersAtMs": 1797442741169,
+        "finishedAtMs": 1797442741175
+      },
+      "hidden": {
+        "receiptId": "v526-cheap-medium-hidden",
+        "passed": true,
+        "reused": false,
+        "valid": true,
+        "kind": null,
+        "receiptSha256": "4db800062d3bbeb0c268d65c667682d5f7f4d8098146993438757434c4023354"
+      },
+      "passed": true,
+      "artifactId": "v526-cheap-medium-direct-review"
+    },
+    {
+      "task": "v526",
+      "arm": "strong-medium",
+      "publicPassed": true,
+      "costMicros": 10865,
+      "normalizedMicros": 44468,
+      "elapsedMs": 20315.391791999988,
+      "timingKind": "incremental-repair",
+      "transport": {
+        "startedAtMs": 1797442727697,
+        "headersAtMs": 1797442742738,
+        "finishedAtMs": 1797442742743
+      },
+      "hidden": {
+        "receiptId": "v526-strong-medium-hidden",
+        "passed": true,
+        "reused": false,
+        "valid": true,
+        "kind": null,
+        "receiptSha256": "630e8a780d9ab37ddd843a206cca5ee81b524784ffd254b26f7e4e35f1aff645"
+      },
+      "passed": true,
+      "artifactId": "v526-strong-medium-direct-review"
+    },
+    {
+      "task": "v527",
+      "arm": "cheap-medium",
+      "publicPassed": true,
+      "costMicros": 1752,
+      "normalizedMicros": 3257,
+      "elapsedMs": 25901.23862599999,
+      "timingKind": "incremental-repair",
+      "transport": {
+        "startedAtMs": 1797442749939,
+        "headersAtMs": 1797442770158,
+        "finishedAtMs": 1797442770165
+      },
+      "hidden": {
+        "receiptId": "v527-cheap-medium-hidden",
+        "passed": true,
+        "reused": false,
+        "valid": true,
+        "kind": null,
+        "receiptSha256": "7d0420a8f2eb75d4517dcf905394aca892d896280782030ae10f335fdc7dc6e8"
+      },
+      "passed": true,
+      "artifactId": "v527-cheap-medium-direct-review"
+    },
+    {
+      "task": "v527",
+      "arm": "strong-medium",
+      "publicPassed": true,
+      "costMicros": 11416,
+      "normalizedMicros": 45036,
+      "elapsedMs": 21804.724916000006,
+      "timingKind": "incremental-repair",
+      "transport": {
+        "startedAtMs": 1797442750045,
+        "headersAtMs": 1797442767096,
+        "finishedAtMs": 1797442767102
+      },
+      "hidden": {
+        "receiptId": "v527-strong-medium-hidden",
+        "passed": true,
+        "reused": false,
+        "valid": true,
+        "kind": null,
+        "receiptSha256": "350a360cfe1448e2c48d39b0940d4aab351dcd1e7a0ba3e94d7e3b800b714efb"
+      },
+      "passed": true,
+      "artifactId": "v527-strong-medium-direct-review"
+    },
+    {
+      "task": "v527",
+      "arm": "cheap-low",
+      "publicPassed": true,
+      "costMicros": 2513,
+      "normalizedMicros": 2070,
+      "elapsedMs": 10308.873956999989,
+      "timingKind": "incremental-repair",
+      "transport": {
+        "startedAtMs": 1797442777892,
+        "headersAtMs": 1797442782750,
+        "finishedAtMs": 1797442782755
+      },
+      "hidden": {
+        "receiptId": "v527-cheap-low-hidden",
+        "passed": true,
+        "reused": false,
+        "valid": true,
+        "kind": null,
+        "receiptSha256": "fa9bca71315567ddc6ce9255d6562163a7fba9a409e73be667cff292d293a94a"
+      },
+      "passed": true,
+      "artifactId": "v527-cheap-low-direct-review"
+    },
+    {
+      "task": "v527",
+      "arm": "strong-low",
+      "publicPassed": true,
+      "costMicros": 48044,
+      "normalizedMicros": 39196,
+      "elapsedMs": 12601.997332000014,
+      "timingKind": "incremental-repair",
+      "transport": {
+        "startedAtMs": 1797442777633,
+        "headersAtMs": 1797442784548,
+        "finishedAtMs": 1797442784553
+      },
+      "hidden": {
+        "receiptId": "v527-strong-low-hidden",
+        "passed": true,
+        "reused": false,
+        "valid": true,
+        "kind": null,
+        "receiptSha256": "60b8975b01a0f82cb5602f39baf05177d5e3d652610fc9ac7e91aa70b9657fe6"
+      },
+      "passed": true,
+      "artifactId": "v527-strong-low-direct-review"
+    },
+    {
+      "task": "v528",
+      "arm": "cheap-low",
+      "publicPassed": true,
+      "costMicros": 2505,
+      "normalizedMicros": 2064,
+      "elapsedMs": 9476.330625999995,
+      "timingKind": "incremental-repair",
+      "transport": {
+        "startedAtMs": 1797442792879,
+        "headersAtMs": 1797442797378,
+        "finishedAtMs": 1797442797396
+      },
+      "hidden": {
+        "receiptId": "v528-cheap-low-hidden",
+        "passed": true,
+        "reused": false,
+        "valid": true,
+        "kind": null,
+        "receiptSha256": "5022bfa001815238b17eb40ec7954e3ad2d082f996e54cb4f7cfe8bfea64c056"
+      },
+      "passed": true,
+      "artifactId": "v528-cheap-low-direct-review"
+    },
+    {
+      "task": "v528",
+      "arm": "strong-low",
+      "publicPassed": true,
+      "costMicros": 47806,
+      "normalizedMicros": 38992,
+      "elapsedMs": 11673.114625999995,
+      "timingKind": "incremental-repair",
+      "transport": {
+        "startedAtMs": 1797442792733,
+        "headersAtMs": 1797442799699,
+        "finishedAtMs": 1797442799704
+      },
+      "hidden": {
+        "receiptId": "v528-strong-low-hidden",
+        "passed": true,
+        "reused": false,
+        "valid": true,
+        "kind": null,
+        "receiptSha256": "e5c9c499a2306082d6d275f9995ff9ddd0d67bb2b171bce4796624ef4598473f"
+      },
+      "passed": true,
+      "artifactId": "v528-strong-low-direct-review"
+    },
+    {
+      "task": "v528",
+      "arm": "cheap-medium",
+      "publicPassed": true,
+      "costMicros": 1466,
+      "normalizedMicros": 3052,
+      "elapsedMs": 22920.691083000012,
+      "timingKind": "incremental-repair",
+      "transport": {
+        "startedAtMs": 1797442806658,
+        "headersAtMs": 1797442824356,
+        "finishedAtMs": 1797442824370
+      },
+      "hidden": {
+        "receiptId": "v528-cheap-medium-hidden",
+        "passed": true,
+        "reused": false,
+        "valid": true,
+        "kind": null,
+        "receiptSha256": "69cfb0dda280e1183e254d952f8b22c6f307c191e9d948970dc30f123927dc74"
+      },
+      "passed": true,
+      "artifactId": "v528-cheap-medium-direct-review"
+    },
+    {
+      "task": "v528",
+      "arm": "strong-medium",
+      "publicPassed": true,
+      "costMicros": 10559,
+      "normalizedMicros": 44052,
+      "elapsedMs": 21555.335708,
+      "timingKind": "incremental-repair",
+      "transport": {
+        "startedAtMs": 1797442806856,
+        "headersAtMs": 1797442822724,
+        "finishedAtMs": 1797442822729
+      },
+      "hidden": {
+        "receiptId": "v528-strong-medium-hidden",
+        "passed": true,
+        "reused": false,
+        "valid": true,
+        "kind": null,
+        "receiptSha256": "08118d37913b0686e5404554a906a1e83e923824a01763e65ab3d70524e6a3a5"
+      },
+      "passed": true,
+      "artifactId": "v528-strong-medium-direct-review"
+    }
+  ],
+  "comparisons": [],
+  "groups": [
+    {
+      "id": "group-1",
+      "workerIds": [
+        "v526-cheap-low-direct-review",
+        "v526-strong-low-direct-review"
+      ],
+      "account": {
+        "complete": true,
+        "additionalMicros": 50805,
+        "spentOrReservedMicros": 352366993
+      }
+    },
+    {
+      "id": "group-2",
+      "workerIds": [
+        "v526-cheap-medium-direct-review",
+        "v526-strong-medium-direct-review"
+      ],
+      "account": {
+        "complete": true,
+        "additionalMicros": 12075,
+        "spentOrReservedMicros": 352379068
+      }
+    },
+    {
+      "id": "group-3",
+      "workerIds": [
+        "v527-cheap-medium-direct-review",
+        "v527-strong-medium-direct-review"
+      ],
+      "account": {
+        "complete": true,
+        "additionalMicros": 13168,
+        "spentOrReservedMicros": 352392236
+      }
+    },
+    {
+      "id": "group-4",
+      "workerIds": [
+        "v527-cheap-low-direct-review",
+        "v527-strong-low-direct-review"
+      ],
+      "account": {
+        "complete": true,
+        "additionalMicros": 50557,
+        "spentOrReservedMicros": 352442793
+      }
+    },
+    {
+      "id": "group-5",
+      "workerIds": [
+        "v528-cheap-low-direct-review",
+        "v528-strong-low-direct-review"
+      ],
+      "account": {
+        "complete": true,
+        "additionalMicros": 50311,
+        "spentOrReservedMicros": 352493104
+      }
+    },
+    {
+      "id": "group-6",
+      "workerIds": [
+        "v528-cheap-medium-direct-review",
+        "v528-strong-medium-direct-review"
+      ],
+      "account": {
+        "complete": true,
+        "additionalMicros": 12025,
+        "spentOrReservedMicros": 352505129
+      }
+    }
+  ],
+  "summary": {
+    "totals": {
+      "cheap-low": {
+        "passed": 2,
+        "costMicros": 7542,
+        "normalizedMicros": 6216,
+        "elapsedMs": 30499.612916999984
+      },
+      "strong-low": {
+        "passed": 3,
+        "costMicros": 144131,
+        "normalizedMicros": 117626,
+        "elapsedMs": 37123.61200000001
+      },
+      "cheap-medium": {
+        "passed": 3,
+        "costMicros": 4428,
+        "normalizedMicros": 9024,
+        "elapsedMs": 67360.342126
+      },
+      "strong-medium": {
+        "passed": 3,
+        "costMicros": 32840,
+        "normalizedMicros": 133556,
+        "elapsedMs": 63675.45241599999
+      }
+    },
+    "comparisons": [
+      {
+        "arm": "strong-low",
+        "costRatio": 0.05232739660447787,
+        "normalizedCostRatio": 0.05284545933722136,
+        "elapsedRatio": 0.8215691112438083
+      },
+      {
+        "arm": "cheap-medium",
+        "costRatio": 1.7032520325203253,
+        "normalizedCostRatio": 0.6888297872340425,
+        "elapsedRatio": 0.452782927675001
+      }
+    ],
+    "lead": false,
+    "sourceCount": 1,
+    "artifactCount": 3,
+    "productionQualified": false
+  },
+  "modelCalls": 12,
+  "nativeRuns": 28,
+  "newCostMicros": 188941,
+  "priorSpentOrReservedMicros": 352316188,
+  "spentOrReservedMicros": 352505129,
+  "remainingMicros": 47494871,
+  "maximumReservationMicros": 3052212,
+  "receiptReplay": {
+    "status": "audited",
+    "resultSha256": "69bf6efe96a7f24ff03732a60f70747e4f0c3235777c2699ee8dc62bbc66eedf",
+    "generationReceipts": 12,
+    "nativeReceipts": 28,
+    "groups": 6,
+    "sourceCount": 1,
+    "artifactCount": 3,
+    "selectionCount": 12,
+    "newModelCalls": 0,
+    "newNativeRuns": 0
+  },
+  "prospective": true,
+  "productionQualified": false,
+  "heldOutEligible": false,
+  "rawReceiptsPublished": false,
+  "parentStudies": [
+    {
+      "file": "adaptive-cascade-results.json",
+      "sha256": "6affb4cfc738688f9ae8936e0eec1161d599caab81d94e961581f5291490dd62"
+    },
+    {
+      "file": "parallel-screen-results.json",
+      "sha256": "b38536328fc1e2a641203404632b0c1cfea69ffa391ea8b936e6f38a32a94906"
+    },
+    {
+      "file": "cheap-rescue-results.json",
+      "sha256": "d60910cabaf858297675d6fcbae9ff3f59f08dcf63051b285eecb89277982f82"
+    }
+  ],
+  "prefixQualifications": [
+    {
+      "task": "v526",
+      "valid": true,
+      "passed": false,
+      "receiptSha256": "4e7efd6b683229e6211ad0d1f62cb903a15090358a441d15d76449f1c5d321e2"
+    },
+    {
+      "task": "v527",
+      "valid": true,
+      "passed": false,
+      "receiptSha256": "45db5ce6c378dc0047cebb384055bac8e2249151b609bc2c6953c71e553c950e"
+    },
+    {
+      "task": "v528",
+      "valid": true,
+      "passed": false,
+      "receiptSha256": "5e49aca6112ef0ceb8fbdb017a546ef511dc35d0f2093f5621db3a02ce180be1"
+    }
+  ],
+  "referenceWarmup": {
+    "valid": true,
+    "passed": true,
+    "receiptSha256": "acc2d9e8893c0f5ac73fefaec52c751202d06764450161ee86eb3793a045c244"
+  }
+}

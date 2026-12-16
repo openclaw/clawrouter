@@ -1,0 +1,90 @@
+--- a/callbacks.go
++++ b/callbacks.go
+@@ -140,7 +140,9 @@
+ 	}
+ 
+ 	if method := getMethod(value, name); method.IsValid() {
+-		methods = append(methods, method)
++		// A promoted method already invokes the embedded implementation. Do not
++		// also discover and call that implementation while walking embedded fields.
++		return []reflect.Value{method}
+ 	}
+ 
+ 	if value.Kind() != reflect.Struct {
+--- a/context.go
++++ b/context.go
+@@ -232,13 +232,11 @@
+ 			value = node.Target
+ 			desc = node.Path()
+ 		}
+-		if validate := isValidatable(value); validate != nil {
+-			if err := validate.Validate(c); err != nil {
+-				if desc != "" {
+-					return fmt.Errorf("%s: %w", desc, err)
+-				}
+-				return err
+-			}
++		if _, err := validateEmbedded(value, c); err != nil {
++			if desc != "" {
++				return fmt.Errorf("%s: %w", desc, err)
++			}
++			return err
+ 		}
+ 	}
+ 	for _, resolver := range c.combineResolvers() {
+@@ -1162,6 +1160,55 @@
+ 
+ func (f validatableFunc) Validate(kctx *Context) error { return f() }
+ 
++// validateEmbedded validates a target and its embedded values. A validator promoted
++// from an embedded field is represented by that field's validator, so prefer the
++// deepest embedded validator and invoke each hook only once.
++func validateEmbedded(v reflect.Value, c *Context) (bool, error) {
++	if !v.IsValid() {
++		return false, nil
++	}
++	if v.Kind() == reflect.Interface || v.Kind() == reflect.Ptr {
++		if v.IsNil() {
++			return false, nil
++		}
++		return validateEmbedded(v.Elem(), c)
++	}
++
++	validated := false
++	if v.Kind() == reflect.Slice && v.Type() == reflect.TypeOf(Plugins{}) {
++		for i := 0; i < v.Len(); i++ {
++			ok, err := validateEmbedded(v.Index(i), c)
++			if err != nil {
++				return true, err
++			}
++			validated = validated || ok
++		}
++	}
++	if v.Kind() == reflect.Struct {
++		for i := 0; i < v.NumField(); i++ {
++			field := v.Type().Field(i)
++			if !field.IsExported() {
++				continue
++			}
++			_, taggedEmbed := field.Tag.Lookup("embed")
++			if !field.Anonymous && !taggedEmbed && v.Field(i).Type() != reflect.TypeOf(Plugins{}) {
++				continue
++			}
++			ok, err := validateEmbedded(v.Field(i), c)
++			if err != nil {
++				return true, err
++			}
++			validated = validated || ok
++		}
++	}
++	if !validated {
++		if validate := isValidatable(v); validate != nil {
++			return true, validate.Validate(c)
++		}
++	}
++	return validated, nil
++}
++
+ func isValidatable(v reflect.Value) extendedValidatable {
+ 	if !v.IsValid() || (v.Kind() == reflect.Ptr || v.Kind() == reflect.Slice || v.Kind() == reflect.Map) && v.IsNil() {
+ 		return nil

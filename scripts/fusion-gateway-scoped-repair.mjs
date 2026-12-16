@@ -1,0 +1,181 @@
+import assert from 'node:assert/strict';
+import { anchoredSources, applyAnchoredEdits, createAnchoredEditSchema } from './fusion-anchored-edits.mjs';
+import { createLineEditSchema, resolveLineEdits } from './fusion-line-edits.mjs';
+import { recoverGoImportBlankLines } from './fusion-go-import-anchors.mjs';
+import { composeScopedEdits } from './fusion-verified-edit-union.mjs';
+import { runNativeCascade } from './fusion-native-cascade.mjs';
+import { hasNativeSafetyNotice } from './fusion-native-provider.mjs';
+import { createGatewayWorkerInvoker, drainGatewayWorkers } from './fusion-gateway-workers.mjs';
+
+const relativePath = value => typeof value === 'string' && value.length > 0 && value.length <= 512
+  && !/^[A-Za-z]:/.test(value) && !/[\\\0\r\n]/.test(value) && value.split('/').every(part => part && part !== '.' && part !== '..');
+const knownEditError = error => error?.code === 'ERR_ASSERTION'
+  || ['invalid_edits', 'invalid_edit_path_or_size'].includes(error?.message);
+
+function verificationOutcome(value, expectedTests) {
+  if (value?.valid !== true || typeof value.passed !== 'boolean'
+    || ['skipped', 'cancelled', 'todo'].some(key => value[key] !== undefined && value[key] !== 0)) {
+    throw new Error('gateway_verification_incomplete');
+  }
+  // The verifier must explicitly attest a conclusive compiler rejection. No
+  // tests ran, so this can reject an artifact but can never accept one.
+  if (value.kind === 'compile-failed') {
+    if (value.passed !== false || value.assertions !== 0) throw new Error('gateway_verification_incomplete');
+    return { kind: 'compile-failed', valid: true, assertions: 0, passed: false };
+  }
+  if (value.assertions !== expectedTests) {
+    throw new Error('gateway_verification_incomplete');
+  }
+  return { valid: true, assertions: expectedTests, passed: value.passed };
+}
+
+/** A bounded file-worker draft plus one fresh fallback. The caller supplies an
+ * isolated whole-task verifier; no generated code executes in this module. */
+export async function runGatewayScopedRepair({ transport, pricing, ledger, trialId, task, originals,
+  expectedDigests, instruction, workers, fallbackModel, verify, contextFiles = [], expectedTests,
+  maxCompletionTokens = 8192, reasoningEffort = 'medium', deadlineMs = 300000,
+  relocateUniqueSearch = false, goImportInspections = [], editFormat = 'anchored', signal }) {
+  if (typeof verify !== 'function' || !Number.isSafeInteger(expectedTests) || expectedTests < 1
+    || typeof instruction !== 'string' || !instruction.trim() || Buffer.byteLength(instruction) > 32768
+    || !Number.isSafeInteger(deadlineMs) || deadlineMs < 1 || deadlineMs > 1800000
+    || signal !== undefined && !(signal instanceof AbortSignal)
+    || typeof relocateUniqueSearch !== 'boolean' || pricing?.costBasis !== 'gateway_client_estimate'
+    || !Array.isArray(pricing.pins) || !['anchored', 'line-range'].includes(editFormat)) throw new Error('invalid_gateway_repair');
+  const snapshot = structuredClone({ task, originals, expectedDigests, workers, contextFiles, goImportInspections });
+  const { task: frozenTask, originals: source, expectedDigests: digests, workers: roster,
+    contextFiles: context, goImportInspections: inspections } = snapshot;
+  if (!Array.isArray(source) || !source.length || !Array.isArray(context) || context.length > 32
+    || !Array.isArray(frozenTask?.editPaths) || !frozenTask.editPaths.every(relativePath)
+    || [...source, ...context].some(file => !relativePath(file?.path) || typeof file.content !== 'string')
+    || new Set([...source, ...context].map(file => file.path)).size !== source.length + context.length
+    || [...source, ...context].reduce((bytes, file) => bytes + Buffer.byteLength(file.content), 0) > 524288
+    || !Array.isArray(roster) || !Array.isArray(inspections)) throw new Error('invalid_gateway_repair_sources');
+  const pinned = new Set(pricing.pins.map(pin => pin.model));
+  if (!pinned.has(fallbackModel) || roster.some(worker => !pinned.has(worker?.model))) {
+    throw new Error('gateway_repair_model_unpinned');
+  }
+  // Reuse the composition contract to validate ownership and original digests
+  // before any provider work. Null edits perform no verification.
+  await composeScopedEdits({ task: frozenTask, originals: source, expectedDigests: digests,
+    workers: roster.map(worker => ({ id: worker.id, path: worker.path, edits: null })),
+    verify: () => assert.fail('preflight_must_not_verify') });
+  const availablePaths = new Set([...source, ...context].map(file => file.path));
+  for (const worker of roster) {
+    const paths = worker.readOnlyPaths;
+    if (paths !== undefined && (!Array.isArray(paths) || paths.length > availablePaths.size - 1
+      || new Set(paths).size !== paths.length
+      || paths.some(path => !relativePath(path) || path === worker.path || !availablePaths.has(path)))) {
+      throw new Error('invalid_gateway_worker_context');
+    }
+  }
+  if (inspections.length) {
+    if (inspections.some(item => !item?.path?.endsWith('.go'))) throw new Error('invalid_gateway_import_inspections');
+    const sample = source.find(file => file.content.length);
+    if (!sample) throw new Error('invalid_gateway_import_inspections');
+    const first = [...sample.content][0];
+    recoverGoImportBlankLines({ files: source, expectedDigests: digests, inspections,
+      edits: [{ path: sample.path, startLine: 1, search: first, replace: first }] });
+  }
+  const buildRequest = (id, model, path, effort = reasoningEffort, readOnlyPaths) => {
+    const editPaths = path ? [path] : frozenTask.editPaths;
+    const editTask = { ...frozenTask, editPaths };
+    const editable = source.filter(file => editPaths.includes(file.path));
+    const schema = editFormat === 'line-range' ? createLineEditSchema(editTask) : createAnchoredEditSchema(editTask);
+    schema.properties.edits.minItems = 0;
+    return { id, body: { model, max_completion_tokens: maxCompletionTokens, reasoning_effort: effort,
+      response_format: { type: 'json_schema', json_schema: { name: 'scoped_repair', strict: true, schema } },
+      messages: [
+        { role: 'system', content: editFormat === 'line-range'
+          ? 'Return only JSON with line-range edits for the editable files. startLine and endLine are inclusive, 1-based line numbers in the frozen original. Each replacement replaces those entire lines, including their line endings. Preserve indentation and include a trailing newline when the following original line must remain separate. All ranges use original coordinates and must not overlap. Read-only files must not be edited. Return an empty edits array if no change is needed.'
+          : 'Return only JSON with anchored edits for the editable files. Use the frozen line numbers and exact search text. Copy search text verbatim after the N| prefix, including every leading tab and space: startLine begins at column 1. Preserve indentation in replacement text. Read-only files must not be edited. Return an empty edits array if no change is needed.' },
+        { role: 'user', content: JSON.stringify({ instruction, editableFiles: anchoredSources(editTask, editable),
+          readOnlyFiles: [...source.filter(file => !editPaths.includes(file.path)), ...context]
+            .filter(file => readOnlyPaths === undefined || readOnlyPaths.includes(file.path)) }) },
+      ] } };
+  };
+  const initialRequests = roster.map(worker => buildRequest(worker.id, worker.model, worker.path, worker.reasoningEffort, worker.readOnlyPaths));
+  const fallbackRequests = [buildRequest('fusion-fallback', fallbackModel)];
+  const invoke = createGatewayWorkerInvoker({ transport, ledger, trialId, quote: pricing.quote, estimate: pricing.estimate });
+  // Check the fallback too: a malformed fallback must not waste draft calls.
+  for (const request of [...initialRequests, ...fallbackRequests]) {
+    const amount = pricing.quote(transport.prepare(request.body));
+    if (!Number.isSafeInteger(amount) || amount < 0) throw new Error('gateway_repair_quote_invalid');
+  }
+  const attempts = [], admissions = [], verifications = [];
+  const admit = (row, scope, phase) => {
+    const receipt = row.receipt;
+    if (receipt.disposition === 'refused' || hasNativeSafetyNotice(receipt.content)) throw new Error('provider_refused');
+    const record = { id: row.id, phase, path: scope, status: 'rejected', recoveredEdits: 0 };
+    admissions.push(record);
+    if (receipt.disposition !== 'complete') return null;
+    let body;
+    try { body = JSON.parse(receipt.content); } catch { return null; }
+    if (!body || typeof body !== 'object' || Array.isArray(body) || Object.keys(body).join(',') !== 'edits'
+      || !Array.isArray(body.edits) || body.edits.length > 8) return null;
+    const editTask = scope ? { ...frozenTask, editPaths: [scope] } : frozenTask;
+    const files = scope ? source.filter(file => file.path === scope) : source;
+    const expected = Object.fromEntries(files.map(file => [file.path, digests[file.path]]));
+    let edits = body.edits;
+    if (editFormat === 'line-range') {
+      try { edits = resolveLineEdits({ task: editTask, originals: files, expectedDigests: expected, edits }).edits; }
+      catch (error) { if (!knownEditError(error)) throw error; return null; }
+    }
+    if (edits.length) {
+      try { applyAnchoredEdits(editTask, files, expected, edits, { relocateUniqueSearch }); }
+      catch (error) {
+        if (!knownEditError(error)) throw error;
+        const code = error.message.split('\n')[0];
+        if (!['source_anchor_mismatch', 'source_anchor_not_unique'].includes(code) || !inspections.length) return null;
+        try {
+          const recovered = recoverGoImportBlankLines({ files, expectedDigests: expected, edits,
+            inspections: inspections.filter(item => files.some(file => file.path === item.path)) });
+          applyAnchoredEdits(editTask, files, expected, recovered.edits, { relocateUniqueSearch });
+          edits = recovered.edits; record.recoveredEdits = recovered.changedIndexes.length;
+        } catch (recoveryError) { if (!knownEditError(recoveryError)) throw recoveryError; return null; }
+      }
+    }
+    record.status = 'admitted';
+    return edits;
+  };
+  const check = async (files, phase, callSignal) => {
+    let result;
+    try { result = await verify(structuredClone(files), { phase, signal: callSignal }); }
+    catch { throw new Error('gateway_verification_failed'); }
+    const tests = verificationOutcome(result, expectedTests);
+    verifications.push({ phase, ...tests });
+    return tests;
+  };
+  try {
+    const result = await runNativeCascade({ draftModel: 'scoped-workers', fallbackModel, expectedTests,
+      deadlineMs, signal, fallbackMode: 'fresh', draftAttempts: 1, fallbackAttempts: 1,
+      invokeAndVerify: async ({ phase, signal: callSignal }) => {
+        const group = await invoke(phase === 'initial' ? initialRequests : fallbackRequests, { signal: callSignal });
+        attempts.push(...group.attempts.map(attempt => ({ phase, ...attempt })));
+        if (phase === 'initial') {
+          let combined;
+          try {
+            combined = await composeScopedEdits({ task: frozenTask, originals: source, expectedDigests: digests,
+              relocateUniqueSearch, workers: group.receipts.map((row, i) => ({ id: row.id, path: roster[i].path,
+                edits: admit(row, roster[i].path, phase) })),
+              verify: async files => (await check(files, phase, callSignal)).passed });
+          } catch (error) {
+            // Valid per-file batches can exceed the shared payload limit only
+            // when combined. This rejects the draft, not its paid accounting.
+            if (error?.code !== 'ERR_ASSERTION' || error.message.split('\n')[0] !== 'edit_payload_too_large') throw error;
+            return { artifact: null, tests: null, costMicros: group.costMicros };
+          }
+          return { artifact: combined.files ? { files: combined.files } : null,
+            tests: combined.files ? verifications.at(-1) : null, costMicros: group.costMicros };
+        }
+        const edits = admit(group.receipts[0], null, phase);
+        if (edits === null) return { artifact: null, tests: null, costMicros: group.costMicros };
+        const files = edits.length ? applyAnchoredEdits(frozenTask, source, digests, edits, { relocateUniqueSearch }) : source;
+        const tests = await check(files, phase, callSignal);
+        return tests.kind === 'compile-failed' ? { artifact: null, tests: null, costMicros: group.costMicros }
+          : { artifact: { files }, tests, costMicros: group.costMicros };
+      } });
+    return { passed: result.passed, files: result.passed ? result.artifact.files : null,
+      costMicros: result.costMicros, costBasis: 'gateway_client_estimate', steps: result.steps,
+      attempts, admissions, verifications, pricingPins: structuredClone(pricing.pins) };
+  } finally { await drainGatewayWorkers(ledger); }
+}

@@ -1,3 +1,4 @@
+import {readPublishedModule} from './helpers/fusion-published-modules.mjs';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
@@ -23,7 +24,7 @@ test('physical cost and shared attribution remain separate',()=>{
 });
 test('published artifacts and qualified dependencies match their pins',async()=>{
  for(const call of data.calls)if(call.patch)assert.equal(hash(await read(call.patch)),call.patchSha256);
- for(const[name,sha]of Object.entries(data.publishedModules))assert.equal(hash(await readFile(new URL('../scripts/'+name,import.meta.url))),sha);
+ for(const[name,sha]of Object.entries(data.publishedModules))assert.equal(hash(await readPublishedModule(name,sha)),sha);
  assert.equal(JSON.parse(await read('pgx-waiting-reader-qualification.json')).privateResultSha256,data.qualifications.waitingReaderResultSha256);
  assert.equal(JSON.parse(await read('import-anchor-recovery-qualification.json')).privateResultSha256,data.qualifications.importRecoveryResultSha256);
 });

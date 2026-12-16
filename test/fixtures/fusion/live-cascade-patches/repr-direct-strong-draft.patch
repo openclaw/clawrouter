@@ -1,0 +1,82 @@
+--- a/repr.go
++++ b/repr.go
+@@ -189,16 +189,35 @@
+ 
+ // showType is true if struct types should be shown. isAnyValue is true if the containing value is an "any" type.
+ func (p *Printer) reprValue(seen map[reflect.Value]bool, v reflect.Value, indent string, showStructType bool, isAnyValue bool) { // nolint: gocyclo
+-	if seen[v] {
+-		fmt.Fprint(p.w, "...")
++	if v.Kind() == reflect.Invalid || (v.Kind() == reflect.Ptr || v.Kind() == reflect.Map || v.Kind() == reflect.Chan || v.Kind() == reflect.Slice || v.Kind() == reflect.Func || v.Kind() == reflect.Interface) && v.IsNil() {
++		if v.IsValid() && isAnyValue {
++			fmt.Fprintf(p.w, "(%s)(nil)", substAny(v.Type()))
++		} else {
++			fmt.Fprint(p.w, "nil")
++		}
+ 		return
+ 	}
+-	seen[v] = true
+-	defer delete(seen, v)
+-
+-	if v.Kind() == reflect.Invalid || (v.Kind() == reflect.Ptr || v.Kind() == reflect.Map || v.Kind() == reflect.Chan || v.Kind() == reflect.Slice || v.Kind() == reflect.Func || v.Kind() == reflect.Interface) && v.IsNil() {
+-		fmt.Fprint(p.w, "nil")
+-		return
++
++	// Remember composite values across branches, but never scalar values.
++	// Pointers are tracked only on the active path: their composite targets
++	// retain shared-reference information and the pointer prints the '&'.
++	switch v.Kind() {
++	case reflect.Ptr:
++		if seen[v] {
++			if showStructType {
++				fmt.Fprint(p.w, "&")
++			}
++			fmt.Fprint(p.w, "...")
++			return
++		}
++		seen[v] = true
++		defer delete(seen, v)
++	case reflect.Struct, reflect.Array, reflect.Slice, reflect.Map:
++		if seen[v] {
++			fmt.Fprint(p.w, "...")
++			return
++		}
++		seen[v] = true
+ 	}
+ 	t := v.Type()
+ 
+@@ -299,7 +318,7 @@
+ 					continue
+ 				}
+ 
+-				if p.omitZero && ((ft.Implements(isZeroerType) && f.CanInterface() && f.Interface().(isZeroer).IsZero()) || f.IsZero()) {
++				if p.omitZero && isZeroValue(f) {
+ 					continue
+ 				}
+ 
+@@ -386,6 +405,26 @@
+ 	}
+ }
+ 
++// isZeroValue gives a custom method precedence over reflection, without
++// calling methods on nil pointers (including pointers held in interfaces).
++func isZeroValue(v reflect.Value) bool {
++	original := v
++	for v.Kind() == reflect.Interface {
++		if v.IsNil() {
++			return true
++		}
++		v = v.Elem()
++	}
++	if v.Kind() == reflect.Ptr && v.IsNil() {
++		// An interface containing a typed nil is itself nonzero.
++		return original.IsZero()
++	}
++	if v.CanInterface() && v.Type().Implements(isZeroerType) {
++		return v.Interface().(isZeroer).IsZero()
++	}
++	return original.IsZero()
++}
++
+ func asTime(v reflect.Value) (time.Time, bool) {
+ 	if !v.CanInterface() {
+ 		return time.Time{}, false
