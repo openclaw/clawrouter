@@ -9,6 +9,7 @@ import test from "node:test";
 import { types as nodeTypes } from "node:util";
 import snapshot from "../worker/generated/provider-snapshot.json" with { type: "json" };
 import { runOpenClawConsumer } from "./helpers/openclaw-consumer.mjs";
+import { cleanupFixture } from "./helpers/fixture-cleanup.mjs";
 
 const source = process.env.CLAWROUTER_OPENCLAW_CHECKOUT;
 const sourceHead = "d8bb939408aa4d2be7df0161748edb52ebf3b1fb";
@@ -138,6 +139,23 @@ function outerMetadata(marker, error, sdkRecords = null) {
   return { ...diagnostic.record(outerContext(operation), undefined), reasons: [{ kind: "unknown", depth: 0, actual: null, expected: null }], metadata };
 }
 
+async function provisionPolicies(mf, credentials, allowedModels) {
+  const kv = await mf.getKVNamespace("POLICY_KV", "router");
+  const secretSha256 = createHash("sha256").update("fixture-secret").digest("hex");
+  for (const id of credentials) {
+    await kv.put(`policies/${id}`, JSON.stringify({
+      enabled: true, generation: "fixture", tenantId: "fixture",
+      providers: [id === "abliteration_foreign" ? "openai" : "abliteration"],
+      models: allowedModels.map(model => `abliteration/${model}`),
+      monthlyBudgetMicros: 100, requestCostMicros: id === "abliteration_unpriced" ? null : 7,
+      budgetMode: "reserve", retainRequestContent: false,
+      grantRouting: { eligibleGrants: { abliteration: ["abliteration"] }, environmentFallback: false },
+    }));
+    await kv.put(`credentials/${id}`, JSON.stringify({ enabled: true, secretSha256, policyId: id, policyGeneration: "fixture" }));
+  }
+  await kv.put("connections/abliteration", JSON.stringify({ providerId: "abliteration", enabled: true }));
+}
+
 test("actual OpenClaw Abliteration configured native client through workerd and SQLite", { skip: !source, timeout: 300_000 }, async t => {
   let mf, origin, temporary;
   const failures = [], diagnosticFailures = [], localDiagnostics = diagnosticStore();
@@ -163,12 +181,7 @@ test("actual OpenClaw Abliteration configured native client through workerd and 
     mf = await startWorkerdFixture(temporary, routerFixture(), upstreamFixture(), { directRouter: true });
     recordMetadata("fixture_ready");
     phase = "provision";
-    const kv = await mf.getKVNamespace("POLICY_KV", "router");
-    for (const id of ids) {
-      await kv.put(`policies/${id}`, JSON.stringify({ enabled: true, generation: "fixture", providers: [id === "abliteration_foreign" ? "openai" : "abliteration"], models: models.map(id => `abliteration/${id}`), tenantId: "fixture", monthlyBudgetMicros: 100, requestCostMicros: id === "abliteration_unpriced" ? null : 7, budgetMode: "reserve", retainRequestContent: false, grantRouting: { eligibleGrants: { abliteration: ["abliteration"] }, environmentFallback: false } }));
-      await kv.put(`credentials/${id}`, JSON.stringify({ enabled: true, secretSha256: createHash("sha256").update("fixture-secret").digest("hex"), policyId: id, policyGeneration: "fixture" }));
-    }
-    await kv.put("connections/abliteration", JSON.stringify({ providerId: "abliteration", enabled: true }));
+    await provisionPolicies(mf, ids, models);
     origin = (await mf.unsafeGetDirectURL("router")).origin;
     assert.equal((await fetch(origin + "/fixture/grants", { method: "POST" })).status, 204);
     phase = "catalog_assert";
@@ -362,19 +375,17 @@ async function joinReaderOperations(operations) {
   if (failures.length) throw new AggregateError(failures, "original reader operations failed");
 }
 
-// Exercise the same functions embedded in the Worker and the actual TS fixture.
-// This is observer coverage, not execution of the native OpenClaw SDK.
-async function readerObservers() {
-  const text = await readFile(new URL("./fixtures/openclaw-abliteration-contract.test.ts", import.meta.url), "utf8");
-  const start = text.indexOf("type ReaderOperation = "), end = text.indexOf("\nbeforeEach(", start);
+function sdkSection(first, last) {
+  const start = sdkText.indexOf(first), end = sdkText.indexOf(last, start);
   assert.ok(start >= 0 && end > start);
-  const code = stripTypeScriptTypes(text.slice(start, end));
-  const sdk = new Function(code + "; return { observeReaderOperation, joinReaderOperations, acceptStoredSdkCancel };")();
-  return [["Worker", { observeReaderOperation, joinReaderOperations }], ["SDK fixture", sdk]];
+  return stripTypeScriptTypes(sdkText.slice(start, end));
 }
+const sdkHelpers = new Function(sdkSection("type ReaderOperation = ", "\nbeforeEach(") +
+  "; return { observeReaderOperation, joinReaderOperations, acceptStoredSdkCancel };")();
+const readerObservers = [["Worker", { observeReaderOperation, joinReaderOperations }], ["SDK fixture", sdkHelpers]];
 
 test("retirement observers retain rejecting cancellation and body failures until every original operation joins", async t => {
-  for (const [name, observer] of await readerObservers()) await t.test(name, async () => {
+  for (const [name, observer] of readerObservers) await t.test(name, async () => {
     const operations = [], bodyFailure = new Error("body read failed"), cancellationFailure = new Error("cancel failed");
     let body, rejectCancel;
     const broken = new ReadableStream({ start(controller) { body = controller; } }).getReader();
@@ -399,7 +410,7 @@ test("retirement observers retain rejecting cancellation and body failures until
   });
 });
 test("retirement observers accept only exact owned read aborts and never cancellation rejection", async t => {
-  for (const [name, observer] of await readerObservers()) await t.test(name, async () => {
+  for (const [name, observer] of readerObservers) await t.test(name, async () => {
     const controller = new AbortController(), reason = new Error("owned abort"), foreign = new Error("owned abort");
     const operations = []; controller.abort(reason);
     for (const [kind, value] of [["read", reason], ["read", foreign], ["cancel", reason], ["cancel", undefined]]) {
@@ -495,12 +506,9 @@ test("SDK afterEach snapshots settled original products without accepting failed
   operations[1].detail = () => trace.snapshot(canceledOp);
   await Promise.allSettled([reading, canceled]); trace.unlocking(); reader.releaseLock(); trace.unlocked();
   const context = { source: "sdk", test: "T26", scenario: "error", operation: "reader_join", ordinal: 1 };
-  const release = Promise.resolve(), records = diagnostic.store(); let cleanup;
+  const release = Promise.resolve();
   const acquisitions = [{ context, returned: Promise.resolve({}), released: release, releasePending: [release], releaseCalls: 1, releaseSettled: 1, releaseFulfilled: 1, body, readers: [{ pending: operations, unlocked: true, trace }] }];
-  const code = stripTypeScriptTypes(sdkText.slice(sdkText.indexOf("afterEach(async () => {"), sdkText.indexOf("\nasync function start(")));
-  new Function("afterEach", "acquisitions", "joinReaderOperations", "mark", "remember", "current", "observationErrors", "vi", "diagnostic", "failureRecords", "origin", "diagnosticFetch", "bodyPassed", "started", "acceptStoredSdkCancel", code)(
-    fn => { cleanup = fn; }, acquisitions, joinReaderOperations, () => {}, (ctx, error, observation) => { assert.equal(records.add(diagnostic.record(ctx, error, observation)), true); }, context, [],
-    { restoreAllMocks() {} }, diagnostic, records, "https://fixture.example", async () => new Response(null, { status: 204 }), true, 1, () => false);
+  const { cleanup, records } = sdkCleanupHarness(acquisitions);
   const result = await Promise.allSettled([cleanup()]);
   assert.equal(result[0].status, "rejected"); assert.equal(result[0].reason.errors[0].errors[0], undefined);
   const snapshot = records.values().find(record => record.observation?.site === "sdk_join");
@@ -510,19 +518,23 @@ test("SDK afterEach snapshots settled original products without accepting failed
   assert.equal(snapshot.observation.sameClosed, false); assert.equal(snapshot.observation.sameRead, false);
 });
 
-function sdkCleanupHarness(acquisitions, { bodyPassed = true, started = acquisitions.length, observationErrors = [], testId = "T26", restore = () => {}, send = async () => new Response(null, { status: 204 }), invocationCount = 1, invocation = { test: "T27", id: "cancel", signal: AbortSignal.abort() } } = {}, acceptStoredSdkCancel) {
+const registerCleanup = new Function("afterEach", "acquisitions", "joinReaderOperations", "mark", "remember", "current",
+  "observationErrors", "vi", "diagnostic", "failureRecords", "origin", "diagnosticFetch", "bodyPassed", "started",
+  "acceptStoredSdkCancel", "expect", "cancelInvocations", "cancelInvocation",
+  sdkSection("afterEach(async () => {", "\nasync function start("));
+function sdkCleanupHarness(acquisitions, {
+  bodyPassed = true, testId = "T26", restore = () => {}, send = diagnostic.relay(),
+  invocationCount = 1, invocation,
+} = {}) {
   const records = diagnostic.store(); let cleanup;
   const context = { source: "sdk", test: testId, scenario: testId === "T27" ? "cancel" : "error", operation: "reader_join", ordinal: 0 };
-  const code = stripTypeScriptTypes(sdkText.slice(sdkText.indexOf("afterEach(async () => {"), sdkText.indexOf("\nasync function start(")));
   const expect = value => ({ toBeGreaterThan(n) { assert.ok(value > n); }, toBe(other) { assert.equal(value, other); }, toEqual(other) { assert.deepEqual(value, other); }, toHaveLength(n) { assert.equal(value.length, n); } });
-  new Function("afterEach", "acquisitions", "joinReaderOperations", "mark", "remember", "current", "observationErrors", "vi", "diagnostic", "failureRecords", "origin", "diagnosticFetch", "bodyPassed", "started", "acceptStoredSdkCancel", "expect", "cancelInvocations", "cancelInvocation", code)(
-    fn => { cleanup = fn; }, acquisitions, sdkJoinForCleanup, () => {}, (ctx, reason, observation) => { assert.equal(records.add(diagnostic.record(ctx, reason, observation)), true); }, context, observationErrors,
-    { restoreAllMocks: restore }, diagnostic, records, "https://fixture.example", send, bodyPassed, started, acceptStoredSdkCancel, expect, invocationCount, invocation);
+  registerCleanup(fn => { cleanup = fn; }, acquisitions, sdkHelpers.joinReaderOperations, () => {},
+    (ctx, reason, observation) => { assert.equal(records.add(diagnostic.record(ctx, reason, observation)), true); },
+    context, [], { restoreAllMocks: restore }, diagnostic, records, "https://fixture.example", (url, init) => send(new Request(url, init)), bodyPassed,
+    acquisitions.length, sdkHelpers.acceptStoredSdkCancel, expect, invocationCount, invocation);
   return { cleanup, records };
 }
-// Bound once from the actual SDK helper source, never the Worker classifier.
-const sdkHelpers = new Function(stripTypeScriptTypes(sdkText.slice(sdkText.indexOf("type ReaderOperation = "), sdkText.indexOf("\nbeforeEach("))) + ";return { observeReaderOperation, joinReaderOperations, acceptStoredSdkCancel };")();
-const sdkJoinForCleanup = sdkHelpers.joinReaderOperations;
 async function nativeStoredErrorCase(options = {}) {
   const reason = options.undefinedReason ? undefined : new Error("fixed native stored error"), foreign = new Error("fixed native stored error");
   const guard = new AbortController(), caller = new AbortController(); let controller;
@@ -553,7 +565,7 @@ test("SDK stored-error classification accepts only original native identities af
   for (const t27 of [false, true]) await t.test(t27 ? "T27 caller abort" : "T26 guard finalization", async () => {
     const actual = await nativeStoredErrorCase({ t27 });
     try {
-      const { cleanup } = sdkCleanupHarness([actual.row], {}, sdkHelpers.acceptStoredSdkCancel);
+      const { cleanup } = sdkCleanupHarness([actual.row]);
       await cleanup();
       assert.equal(actual.trace.snapshot(actual.cancelOp).closedAfterUnlock, true);
       assert.equal(actual.trace.snapshot(actual.cancelOp).sameClosedFinal, true);
@@ -567,15 +579,11 @@ test("SDK stored-error classification rejects missing, foreign, late and incompl
   for (const options of [{ underlyingFailure: true }, { foreignStored: true }, { undefinedReason: true }, { missingWitness: true }, { afterUnlock: true }, { lateAbort: true }, { unrelatedRead: true }, { releaseFailure: true }, { locked: true }, { bodyPassed: false }]) await t.test(Object.keys(options)[0], async () => {
     const actual = await nativeStoredErrorCase(options);
     try {
-      const { cleanup } = sdkCleanupHarness([actual.row], { bodyPassed: options.bodyPassed !== false }, sdkHelpers.acceptStoredSdkCancel);
+      const { cleanup } = sdkCleanupHarness([actual.row], { bodyPassed: options.bodyPassed !== false });
       const result = await Promise.allSettled([cleanup()]);
       assert.equal(result[0].status, "rejected");
       if (options.unrelatedRead || options.releaseFailure || options.foreignStored) assert.ok(flattenedFailures(result[0].reason).includes(actual.foreign));
       if (options.undefinedReason) assert.ok(flattenedFailures(result[0].reason).includes(undefined));
-      if (options.bodyPassed === false) {
-        const primary = undefined, both = await Promise.allSettled([Promise.reject(primary), Promise.reject(result[0].reason)]);
-        assert.equal(both[0].status, "rejected"); assert.equal(both[0].reason, primary); assert.equal(both[1].reason, result[0].reason);
-      }
     } finally { actual.finish(); }
   });
 });
@@ -585,7 +593,7 @@ test("SDK stored-error admission waits for original release and operation joins"
   const heldRelease = new Promise(resolve => { release = resolve; }), heldRead = new Promise(resolve => { finishOperation = resolve; });
   actual.row.released = heldRelease; actual.row.releasePending = [heldRelease];
   sdkHelpers.observeReaderOperation(actual.operations, "read", heldRead, []);
-  const { cleanup } = sdkCleanupHarness([actual.row], {}, sdkHelpers.acceptStoredSdkCancel);
+  const { cleanup } = sdkCleanupHarness([actual.row]);
   let ended = false; const result = cleanup(); void result.then(() => { ended = true; }, () => { ended = true; });
   try {
     await new Promise(resolve => setImmediate(resolve)); assert.equal(ended, false);
@@ -774,8 +782,7 @@ test("Abliteration direct sink failures preserve original body and cleanup failu
 });
 
 function sdkDiagnosticHarness(send) {
-  const begin = sdkText.indexOf("const diagnostic = diagnosticProtocol(nodeTypes.isProxy);"), end = sdkText.indexOf("// Observe the shipped guard", begin);
-  const helpers = stripTypeScriptTypes(sdkText.slice(begin, end));
+  const helpers = sdkSection("const diagnostic = diagnosticProtocol(nodeTypes.isProxy);", "// Observe the shipped guard");
   return new Function("diagnosticProtocol", "nodeTypes", "globalThis", "it", helpers + `; return {
     caseBody, remember, mark,
     set(context) { current = context; },
@@ -810,15 +817,13 @@ test("Abliteration diagnostics join original cleanup before reporting and preser
   let release, readDone = false, restored = false, sent = 0;
   const held = new Promise(resolve => { release = () => { readDone = true; resolve(); }; });
   const canceled = Promise.reject(undefined); void canceled.catch(() => {});
-  const acquisitions = [{ returned: Promise.resolve({}), released: Promise.resolve(), releasePending: [], readers: [{ pending: [{ kind: "cancel", pending: canceled, expectedAbort: false }, { kind: "read", pending: held, expectedAbort: false }] }] }];
-  const records = diagnostic.store(); records.add(diagnostic.record(outerContext("assert"), bodyFailure));
-  const begin = sdkText.indexOf("afterEach(async () => {"), end = sdkText.indexOf("\nasync function start(", begin);
-  const code = stripTypeScriptTypes(sdkText.slice(begin, end));
-  let cleanup;
-  new Function("afterEach", "acquisitions", "joinReaderOperations", "mark", "remember", "current", "observationErrors", "vi", "diagnostic", "failureRecords", "origin", "diagnosticFetch", "bodyPassed", "started", "acceptStoredSdkCancel", code)(
-    callback => { cleanup = callback; }, acquisitions, joinReaderOperations, () => {}, () => {}, outerContext("reader_join"), [],
-    { restoreAllMocks() { restored = true; } }, diagnostic, records, "https://fixture.example",
-    async () => { sent++; assert.equal(readDone, true); assert.equal(restored, true); throw writerFailure; }, false, 1, () => false);
+  const acquisitions = [{ context: outerContext("reader_join"), returned: Promise.resolve({}), released: Promise.resolve(), releasePending: [], readers: [{ pending: [{ kind: "cancel", pending: canceled, expectedAbort: false }, { kind: "read", pending: held, expectedAbort: false }] }] }];
+  const { cleanup, records } = sdkCleanupHarness(acquisitions, {
+    bodyPassed: false,
+    restore() { restored = true; },
+    async send() { sent++; assert.equal(readDone, true); assert.equal(restored, true); throw writerFailure; },
+  });
+  records.add(diagnostic.record(outerContext("assert"), bodyFailure));
   let finished = false; const pending = cleanup().finally(() => { finished = true; }); void pending.catch(() => {});
   await new Promise(resolve => setImmediate(resolve)); assert.equal(sent, 0); assert.equal(finished, false);
   release();
@@ -841,13 +846,23 @@ test("Abliteration diagnostic reporting uses one two-second deadline and joins a
   assert.equal(signal.aborted, true); assert.equal(sent, 1); assert.equal(retired, true);
 });
 
-test("Abliteration diagnostic Worker control relay bypasses product dispatch and retains retirement", { timeout: 30_000 }, async () => {
-  const temporary = await mkdtemp(join(tmpdir(), "clawrouter-abliteration-diagnostic-"));
+async function withDiagnosticWorker(source, check) {
   const { startWorkerdFixture } = await import("./helpers/workerd.mjs");
-  let mf; const failures = [];
+  const temporary = await mkdtemp(join(tmpdir(), "clawrouter-abliteration-diagnostic-"));
+  let mf, primary;
   try {
-    mf = await startWorkerdFixture(temporary, routerFixture(), upstreamFixture());
-    const origin = String(await mf.ready).replace(/\/$/, "");
+    mf = await startWorkerdFixture(temporary, source, upstreamFixture());
+    await check(String(await mf.ready).replace(/\/$/, ""), mf);
+  } catch (error) {
+    primary = { failed: true, error };
+    throw error;
+  } finally {
+    await cleanupFixture([() => mf?.dispose(), () => rm(temporary, { recursive: true, force: true })], primary);
+  }
+}
+
+test("Abliteration diagnostic Worker control relay bypasses product dispatch and retains retirement", { timeout: 30_000 }, async () => {
+  await withDiagnosticWorker(routerFixture(), async (origin, mf) => {
     const record = diagnostic.record({ source: "sdk", test: "T01", scenario: "m0_off", operation: "catalog", ordinal: 0 }, undefined, { site: "sdk_join", input: 1, reader: 1, state: "rejected", allSettled: true, joinAccepted: false });
     await diagnostic.flush([record], origin, fetch);
     assert.deepEqual(await retrieveDiagnostics(origin), [record]);
@@ -855,36 +870,20 @@ test("Abliteration diagnostic Worker control relay bypasses product dispatch and
     assert.equal(retirement.status, 200); assert.deepEqual(await retirement.json(), { requests: 0, inputs: [], incoming: [], tasksFulfilled: true,
       sdkReceipt: { attempts: 0, valid: false, receipt: null }, cancellationBinding: { bound: false, responseAdmitted: false } });
     assert.deepEqual(await (await (await mf.getWorker("upstream")).fetch("https://fixture.example/state")).json(), []);
-  } catch (error) { failures.push(error); }
-  finally {
-    try { await mf?.dispose(); } catch (error) { failures.push(error); }
-    try { await rm(temporary, { recursive: true, force: true }); } catch (error) { failures.push(error); }
-  }
-  if (failures.length === 1) throw failures[0];
-  if (failures.length) throw new AggregateError(failures, "diagnostic relay or cleanup failed");
+  });
 });
 
 test("actual Worker waitUntil retirement failure retains its typed site through the existing control relay", { timeout: 30_000 }, async () => {
-  const temporary = await mkdtemp(join(tmpdir(), "clawrouter-abliteration-retire-site-"));
-  const { startWorkerdFixture } = await import("./helpers/workerd.mjs");
-  let mf; const failures = [];
-  try {
-    const source = routerFixture().replace("const records = [], inputs = [], rawFetch = globalThis.fetch;", "const failure = Promise.reject(undefined); void failure.catch(() => {}); const records = [{ errors: [], returned: { promise: Promise.resolve() }, pending: [failure] }], inputs = [], rawFetch = globalThis.fetch;");
-    mf = await startWorkerdFixture(temporary, source, upstreamFixture());
-    const origin = String(await mf.ready).replace(/\/$/, "");
+  const source = routerFixture().replace("const records = [], inputs = [], rawFetch = globalThis.fetch;", "const failure = Promise.reject(undefined); void failure.catch(() => {}); const records = [{ errors: [], returned: { promise: Promise.resolve() }, pending: [failure] }], inputs = [], rawFetch = globalThis.fetch;");
+  await withDiagnosticWorker(source, async origin => {
     const response = await fetch(origin + "/fixture/retire", { method: "POST" });
     assert.equal(response.status, 500); await response.arrayBuffer();
     const records = await retrieveDiagnostics(origin);
     assert.ok(records.some(record => record.observation?.site === "wait_until" && record.observation.input === 1 && record.observation.op === 1 && record.observation.reasonDefined === false && record.observation.joinAccepted === false));
-  } catch (error) { failures.push(error); }
-  finally { try { await mf?.dispose(); } catch (error) { failures.push(error); } try { await rm(temporary, { recursive: true, force: true }); } catch (error) { failures.push(error); } }
-  if (failures.length === 1) throw failures[0];
-  if (failures.length) throw new AggregateError(failures, "retirement site or cleanup failed");
+  });
 });
 
 test("native fulfilled sibling cancel survives the Worker failed-read branch and real control relay", { timeout: 30_000 }, async () => {
-  const temporary = await mkdtemp(join(tmpdir(), "clawrouter-abliteration-sibling-"));
-  const { startWorkerdFixture } = await import("./helpers/workerd.mjs");
   const body = new ReadableStream(), reader = body.getReader(), trace = diagnostic.readerTrace(reader, 1, 1, undefined, undefined, "fetch_input");
   const operand = {}, cancelOp = trace.begin("cancel", [operand]), canceled = trace.invoke(cancelOp, reader.cancel, reader, [operand]);
   const pending = []; observeReaderOperation(pending, "cancel", canceled, []); pending[0].detail = () => trace.snapshot(cancelOp);
@@ -897,12 +896,9 @@ test("native fulfilled sibling cancel survives the Worker failed-read branch and
   const retireCode = source.slice(source.indexOf("async function retire()"), source.indexOf("\nexport default", source.indexOf("async function retire()")));
   const retire = new Function("records", "inputs", "joinReaderOperations", "remember", "workerContext", "abliterationBindingFacts", retireCode + ";return retire;")([], [proof], joinReaderOperations,
     (context, observation) => records.push(opaque.record(context, undefined, observation)), (operation, ordinal) => ({ source: "worker", test: "T00", scenario: "none", operation, ordinal }), abliterationBindingFacts);
-  const retiring = retire(); let mf; const failures = [];
-  try {
-    await assert.rejects(retiring, AggregateError);
-    assert.equal(proof.readers[0].pendingSettled, true, "settled does not mean accepted");
-    mf = await startWorkerdFixture(temporary, routerFixture(), upstreamFixture());
-    const origin = String(await mf.ready).replace(/\/$/, "");
+  await assert.rejects(retire(), AggregateError);
+  assert.equal(proof.readers[0].pendingSettled, true, "settled does not mean accepted");
+  await withDiagnosticWorker(source, async origin => {
     await diagnostic.flush(records, origin, fetch);
     const arrived = await retrieveDiagnostics(origin), sibling = arrived.find(record => record.observation?.kind === "cancel");
     assert.ok(sibling); assert.equal(sibling.observation.state, "fulfilled"); assert.equal(sibling.observation.op, 1);
@@ -911,14 +907,7 @@ test("native fulfilled sibling cancel survives the Worker failed-read branch and
     assert.equal(sibling.observation.operandSameRead, false);
     assert.equal(sibling.observation.allUnlocked, true); assert.equal(sibling.observation.bodyLocked, false); assert.equal(sibling.observation.joinAccepted, false);
     assert.equal(arrived.find(record => record.observation?.kind === "read").observation.state, "rejected");
-  } catch (error) { failures.push(error); }
-  finally {
-    await Promise.allSettled([reading, canceled, retiring]);
-    try { await mf?.dispose(); } catch (error) { failures.push(error); }
-    try { await rm(temporary, { recursive: true, force: true }); } catch (error) { failures.push(error); }
-  }
-  if (failures.length === 1) throw failures[0];
-  if (failures.length) throw new AggregateError(failures, "sibling evidence or cleanup failed");
+  });
 });
 
 function sdkCancelReceiptStore() {
@@ -1044,18 +1033,19 @@ test("Abliteration actual request binding excludes duplicate ingress, wrong cred
 test("Abliteration T27 receipt is once-only after original retirement restoration and diagnostic success", async t => {
   for (const fault of [null, "body", "restore", "diagnostics", "delivery", "duplicate", "invocation", "caller"]) await t.test(fault ?? "joined", async () => {
     const actual = await nativeStoredErrorCase({ t27: true }), store = sdkCancelReceiptStore(); let restored = false, reporting = 0, receipts = 0;
-    const records = diagnostic.store();
+    const relay = diagnostic.relay();
     const options = { testId: "T27", bodyPassed: fault !== "body", invocationCount: fault === "invocation" ? 2 : 1,
       invocation: { test: "T27", id: "cancel", signal: fault === "caller" ? new AbortController().signal : AbortSignal.abort() },
-      restore() { restored = true; if (fault === "restore") throw undefined; }, send: async (url, init) => {
+      restore() { restored = true; if (fault === "restore") throw undefined; }, send: async request => {
         assert.equal(restored, true); assert.equal(actual.row.body.locked, false);
-        if (!url.endsWith("/fixture/sdk-cancel")) { reporting++; if (fault === "diagnostics") throw undefined; return new Response(null, { status: 204 }); }
+        if (!request.url.endsWith("/fixture/sdk-cancel")) { reporting++; if (fault === "diagnostics") throw undefined; return relay(request); }
         receipts++; if (fault === "delivery") throw undefined;
-        const response = await store.receive(new Request(url, init));
-        if (fault === "duplicate") return store.receive(new Request(url, init)); return response;
+        const duplicate = fault === "duplicate" && request.clone();
+        const response = await store.receive(request);
+        return duplicate ? store.receive(duplicate) : response;
       } };
     try {
-      const harness = sdkCleanupHarness([actual.row], options, sdkHelpers.acceptStoredSdkCancel);
+      const harness = sdkCleanupHarness([actual.row], options);
       if (fault === "diagnostics") harness.records.add(diagnostic.record(outerContext("assert"), undefined));
       if (fault) await assert.rejects(harness.cleanup()); else await harness.cleanup();
       assert.equal(store.snapshot().valid, fault === null);
@@ -1096,11 +1086,8 @@ test("real native Abliteration Worker control binds partial-stream cancellation 
   try {
     const { startWorkerdFixture } = await import("./helpers/workerd.mjs");
     mf = await startWorkerdFixture(temporary, routerFixture(), upstreamFixture(), { directRouter: true });
-    const kv = await mf.getKVNamespace("POLICY_KV", "router"), id = "abliteration_cancel";
-    await kv.put(`policies/${id}`, JSON.stringify({ enabled: true, generation: "fixture", tenantId: "fixture", providers: ["abliteration"], models: [`abliteration/${models[0]}`],
-      grantRouting: { eligibleGrants: { abliteration: ["abliteration"] }, environmentFallback: false }, monthlyBudgetMicros: 100, requestCostMicros: 7, budgetMode: "reserve", retainRequestContent: false }));
-    await kv.put(`credentials/${id}`, JSON.stringify({ enabled: true, secretSha256: createHash("sha256").update("fixture-secret").digest("hex"), policyId: id, policyGeneration: "fixture" }));
-    await kv.put("connections/abliteration", JSON.stringify({ providerId: "abliteration", enabled: true }));
+    const id = "abliteration_cancel";
+    await provisionPolicies(mf, [id], [models[0]]);
     const origin = (await mf.unsafeGetDirectURL("router")).origin;
     assert.equal((await fetch(origin + "/fixture/grants", { method: "POST" })).status, 204);
     const controller = new AbortController();

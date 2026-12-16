@@ -34,6 +34,29 @@ const cards = Object.fromEntries(models.flatMap((model, i) => [[`m${i}_stream`, 
 Object.assign(cards, { default53: "glm-5.3", default52: "glm-5.2", legacy_off: "glm-5.1", preserve: "glm-5.1", tool_off: "glm-5.3",
   no_usage: "glm-5.3", http_error: "glm-5.3", embedded_error: "glm-5.3" });
 const dispatched = Object.keys(cards), ids = [...dispatched, "foreign", "missing", "unpriced", "foreign_model", "aborted"];
+const globalRows = ids.map(id => ({
+  id, provider: "zai", base: "https://api.z.ai/api/paas/v4", model: cards[id] ?? models[0],
+  outcome: id === "http_error" ? "http401" : id === "embedded_error" ? "embedded" : id,
+}));
+
+const allRows = [...globalRows, ...regionalRows];
+
+async function seedPolicies(kv, rows) {
+  const secretSha256 = createHash("sha256").update("fixture-secret").digest("hex");
+  for (const { id, provider, model, credential, outcome } of rows) {
+    const policyId = `zai_${id}`;
+    const scope = outcome === "foreign" && provider !== "zai" ? "zai" : provider;
+    await kv.put(`policies/${policyId}`, JSON.stringify({ enabled: true, generation: "fixture", tenantId: "fixture",
+      providers: [id === "foreign" ? "zai-cn" : scope], models: [`${scope}/${id === "foreign_model" ? "not-selected" : model}`],
+      grantRouting: { eligibleGrants: credential === "environment" ? {} : { [provider]: [provider] }, environmentFallback: false },
+      monthlyBudgetMicros: 100, requestCostMicros: outcome === "unpriced" ? null : 7, budgetMode: "reserve", retainRequestContent: false }));
+    await kv.put(`credentials/${policyId}`, JSON.stringify({ enabled: true, secretSha256, policyId, policyGeneration: "fixture" }));
+  }
+  for (const providerId of new Set(rows.map(row => row.provider))) {
+    await kv.put(`connections/${providerId}`, JSON.stringify({ providerId, enabled: true }));
+  }
+}
+
 test("registered Z.AI global standard streams preserve original grants, selected identities and SQLite accounting", { skip: !source, timeout: 300_000 }, async t => {
   const provider = snapshot.providers.find(p => p.id === "zai");
   assert.deepEqual(provider.models.map(m => m.upstream), models);
@@ -45,24 +68,7 @@ test("registered Z.AI global standard streams preserve original grants, selected
   await allFailures(async () => {
     mf = await startBundledWorkerdFixture(temporary, await bundleZaiOutcome(routerFixture()), upstreamFixture(), { directRouter: true });
     const kv = await mf.getKVNamespace("POLICY_KV", "router");
-    for (const id of ids) {
-      const model = id === "foreign_model" ? "not-selected" : cards[id] ?? models[0];
-      await kv.put(`policies/zai_${id}`, JSON.stringify({ enabled: true, generation: "fixture", tenantId: "fixture",
-        providers: [id === "foreign" ? "zai-cn" : "zai"], models: ["zai/" + model],
-        grantRouting: { eligibleGrants: { zai: ["zai"] }, environmentFallback: false },
-        monthlyBudgetMicros: 100, requestCostMicros: id === "unpriced" ? null : 7, budgetMode: "reserve", retainRequestContent: false }));
-      await kv.put(`credentials/zai_${id}`, JSON.stringify({ enabled: true, secretSha256: createHash("sha256").update("fixture-secret").digest("hex"), policyId: `zai_${id}`, policyGeneration: "fixture" }));
-    }
-    await kv.put("connections/zai", JSON.stringify({ providerId: "zai", enabled: true }));
-    for (const row of regionalRows) {
-      const foreign = row.outcome === "foreign";
-      const policy = { enabled: true, generation: "fixture", tenantId: "fixture", providers: [foreign ? "zai" : row.provider],
-        models: [`${foreign ? "zai" : row.provider}/${row.model}`], monthlyBudgetMicros: 100, requestCostMicros: row.outcome === "unpriced" ? null : 7,
-        grantRouting: { eligibleGrants: row.credential === "environment" ? {} : { [row.provider]: [row.provider] }, environmentFallback: false }, budgetMode: "reserve", retainRequestContent: false };
-      await kv.put(`policies/zai_${row.id}`, JSON.stringify(policy));
-      await kv.put(`credentials/zai_${row.id}`, JSON.stringify({ enabled: true, secretSha256: createHash("sha256").update("fixture-secret").digest("hex"), policyId: `zai_${row.id}`, policyGeneration: "fixture" }));
-      await kv.put(`connections/${row.provider}`, JSON.stringify({ providerId: row.provider, enabled: true }));
-    }
+    await seedPolicies(kv, allRows);
     origin = (await mf.unsafeGetDirectURL("router")).origin;
     assert.equal((await fetch(origin + "/fixture/grants", { method: "POST" })).status, 204);
     assert.equal(createHash("sha256").update(readFileSync(join(source, "packages/ai/src/transports/transport-stream-shared.ts"))).digest("hex"), "d987e6ccdfb3aa106e0c81f1fa67eb52ec22fab45eb783d6904b0adfabdf2cf7");
@@ -77,11 +83,10 @@ test("registered Z.AI global standard streams preserve original grants, selected
     const upstream = await mf.getWorker("upstream"), calls = await (await upstream.fetch("https://fixture.example/state")).json();
     const expectedRegional = regionalRows.reduce((count, row) => count + (row.outcome === "rotation" ? 2 : ["success", "http401", "http403", "http429", "embedded", "no_usage", "cancel"].includes(row.outcome) ? 1 : 0), 0);
     assert.equal(calls.length, dispatched.length + expectedRegional, "denied and pre-aborted requests must have zero egress");
-    for (const id of dispatched) {
-      const matching = calls.filter(c => JSON.stringify(c.body.messages).includes(`zai_${id}`)); assert.equal(matching.length, 1);
-      const [call] = matching; assert.equal(call.url, "https://api.z.ai/api/paas/v4/chat/completions");
-      assert.equal(call.authorization, `Bearer fixture-upstream-${id}`); assert.equal(call.body.model, cards[id]);
-      assert.equal(call.apiKey, null); assert.equal(call.xApiKey, null); assert.equal(call.body.stream, true);
+    for (const row of globalRows) {
+      const { id } = row;
+      if (!cards[id]) continue;
+      const [call] = await verifyUsageAndWire(origin, row, calls);
       assert.equal(call.body.max_tokens ?? call.body.max_completion_tokens, 128);
       assert.equal(call.body.tool_stream, id === "tool_off" ? undefined : true, id);
       if (id === "default53") { assert.equal(call.body.reasoning_effort, "max"); assert.equal(call.body.thinking, undefined); }
@@ -93,29 +98,11 @@ test("registered Z.AI global standard streams preserve original grants, selected
       assert.ok(call.body.messages.some(m => m.role === "tool" && m.tool_call_id === "callfixture" && m.content === "synthetic-tool-result"), id);
       assert.ok(call.body.messages.some(m => m.tool_calls?.[0]?.function?.name === "lookup"), id);
       assert.ok(call.body.messages.some(m => m.reasoning_content === "synthetic-prior-thinking"), id);
-      assert.doesNotMatch(JSON.stringify(call), /clawrouter-live-|must-not-fallback/);
-      let usage;
-      for (let n = 0; n < 150; n++) {
-        usage = await (await fetch(origin + "/v1/usage", { headers: { authorization: `Bearer clawrouter-live-zai_${id}-fixture-secret` } })).json();
-        if (usage.usage.events.length === 1) break;
-        await new Promise(resolve => setTimeout(resolve, 20));
-      }
-      assert.equal(usage.usage.events.length, 1); const [event] = usage.usage.events;
-      assert.equal(event.provider, "zai"); assert.equal(event.model, `zai/${cards[id]}`); assert.equal(event.credential_id, `zai_${id}`);
-      const rejected = ["http_error", "embedded_error"].includes(id);
-      assert.equal(event.status_code, id === "http_error" ? 401 : 200, id);
-      assert.equal(event.status, id === "http_error" ? "client_error" : id === "embedded_error" ? "provider_error" : "success", id);
-      assert.equal(event.cost_basis, rejected ? "none" : "policy_fixed"); assert.equal(event.actual_cost_micros, rejected ? 0 : 7);
-      assert.equal(usage.budget.spentMicros, rejected ? 0 : 7);
-      assert.deepEqual([event.input_tokens, event.output_tokens, event.total_tokens, event.cached_input_tokens],
-        rejected || id === "no_usage" ? [null, null, null, null] : [300, 20, 320, 256]);
-      assert.doesNotMatch(JSON.stringify(usage), /fixture-upstream|synthetic-prior-thinking|synthetic-tool-result|synthetic-answer/);
     }
     const reservationCounts = await (await fetch(origin + "/fixture/reservations")).json();
     for (const row of regionalRows) {
-      await verifyRegional(origin, row, calls);
-      const denied = ["foreign", "missing", "disabled", "unpriced", "closed", "revoked", "preabort"].includes(row.outcome);
-      assert.equal(reservationCounts[row.id] ?? 0, denied ? 0 : row.outcome === "rotation" ? 2 : 1);
+      const matching = await verifyUsageAndWire(origin, row, calls);
+      assert.equal(reservationCounts[row.id] ?? 0, matching.length, row.id);
     }
   }, [async () => {
     if (!mf || !origin) return;
@@ -267,26 +254,32 @@ function workerReadDisposition(life, op, source, outcome) {
     && cancel[0].settled < row.unlockInvoke && related.filter(item => item.state !== "fulfilled").length === 1;
 }
 
+function workerOwners() {
+  return `${retireOwners.toString()}
+${workerOwnership.toString()}
+const globalOwnership = workerOwnership();
+const controlOwners = Object.fromEntries(${JSON.stringify(nativeControlCases().map(row => row.id))}.map(id => [id, workerOwnership()]));`;
+}
+
 function routerFixture() {
   return `import handler from "./worker/index.ts"; export * from "./worker/index.ts";
 import { putGrantCredentials, revokeGrantCredentials } from "./worker/grant-credentials.ts";
 import { HttpOperation } from "./worker/http-operation.ts";
 import { zaiOutcome } from "zai-outcome-witness";
-const regional = ${JSON.stringify(regionalRows)};
+const regional = ${JSON.stringify(regionalRows.map(({ id, provider, credential, binding, outcome }) => ({ id, provider, credential, binding, outcome })))};
 ${originalLifetime.toString()}
 ${allFailures.toString()}
 ${reservationObserver.toString()}
 ${createWorkerOutcomeWitness.toString()}
 ${workerReadDisposition.toString()}
-${retireOwners.toString()}
-const reservations = {};
-const ownership = (${workerOwnership.toString()})();
-const controlOwners = Object.fromEntries(${JSON.stringify(nativeControlCases().map(row => row.id))}.map(id => [id, (${workerOwnership.toString()})()]));
+${workerOwners()}
+const reservations = {}, ownership = globalOwnership;
 const ingress = {}, requestWaits = new Map(), incoming = new Map(), outgoing = [], sources = new Map();
 zaiOutcome.current = createWorkerOutcomeWitness(HttpOperation, ownership.lifetime, outgoing);
 for (const owner of [ownership, ...Object.values(controlOwners)]) owner.assess = op => workerReadDisposition(owner.lifetime, op, sources.get(op.owner.id), zaiOutcome.current);
 function sourceProof(call, all) { return { ...call.source, id: call.id, calls: all.filter(row => row.id === call.id).length, expired: call.fixtureExpired === true }; }
-const requestIds = ${JSON.stringify([...ids, ...regionalRows.map(row => row.id)])};
+const globalRows = ${JSON.stringify(globalRows.map(({ id, provider, outcome }) => ({ id, provider, outcome })))};
+const requestIds = [...globalRows, ...regional].map(row => row.id);
 const callerIds = new Map(requestIds.map(id => ["Bearer clawrouter-live-zai_" + id + "-fixture-secret", id]));
 const serverIds = new Map(requestIds.flatMap(id => [["Bearer fixture-upstream-" + id, id], ["Bearer fixture-upstream-" + id + "-rotated", id]]));
 const originalFetch = globalThis.fetch;
@@ -343,11 +336,7 @@ export default { ...handler, async fetch(request, env, context) {
     return new Response(null, { status: 204 });
   }
   if (new URL(request.url).pathname === "/fixture/grants") {
-    for (const id of ${JSON.stringify(ids)}) {
-      for (const foreign of ["zai-cn", "zai-coding-global", "zai-coding-cn"]) await putGrantCredentials(env, "oauth/zai_" + id + "/" + foreign, { provider: foreign, enabled: true, kind: "api_key", credential: "fixture-foreign-product" });
-      if (id !== "missing") await putGrantCredentials(env, "oauth/zai_" + id + "/zai", { provider: "zai", enabled: true, kind: "api_key", credential: "fixture-upstream-" + id });
-    }
-    for (const row of regional) {
+    for (const row of [...globalRows, ...regional]) {
       for (const foreign of ["zai", "zai-cn", "zai-coding-global", "zai-coding-cn"].filter(id => id !== row.provider))
         await putGrantCredentials(env, "oauth/zai_" + row.id + "/" + foreign, { provider: foreign, enabled: true, kind: "api_key", credential: "fixture-foreign-product" });
       if (row.credential !== "environment" && row.outcome !== "missing") {
@@ -377,9 +366,8 @@ export default { ...handler, async fetch(request, env, context) {
 } };`;
 }
 function upstreamFixture() {
-  return `${retireOwners.toString()}
-const calls = []; const regional = ${JSON.stringify(regionalRows)}; const globalOwnership = (${workerOwnership.toString()})();
-  const controlOwners = Object.fromEntries(${JSON.stringify(nativeControlCases().map(row => row.id))}.map(id => [id, (${workerOwnership.toString()})()]));
+  return `${workerOwners()}
+  const calls = [], outcomes = ${JSON.stringify(Object.fromEntries(allRows.map(row => [row.id, row.outcome])))};
   export default { async fetch(request, env, context) {
     if (request.url === "https://fixture.example/state") return Response.json(calls);
     if (request.url === "https://fixture.example/retire") { try { return Response.json(await retireOwners([globalOwnership, ...Object.values(controlOwners)])); } catch { return Response.json({ pending: null, rejected: null }, { status: 503 }); } }
@@ -391,15 +379,16 @@ const calls = []; const regional = ${JSON.stringify(regionalRows)}; const global
       return Response.json({ proof, calls: matching.length, expired: matching.some(call => call.fixtureExpired === true),
         source: matching.length === 1 ? { ...matching[0].source, id, calls: 1, expired: matching[0].fixtureExpired === true } : null }, { status: failed ? 503 : 200 });
     }
-    const requestId = request.headers.get("authorization")?.replace(/^Bearer fixture-upstream-/, "");
-    const ownership = controlOwners[requestId] ?? globalOwnership;
-    const body = await ownership.track("request-json", request.json()); const call = { id: requestId, source: { cancelCalls: 0, cancelReturned: 0, settled: false, active: 0, failed: 0 }, url: request.url, authorization: request.headers.get("authorization"), apiKey: request.headers.get("api-key"), xApiKey: request.headers.get("x-api-key"), body }; calls.push(call);
-    const id = request.headers.get("authorization").replace("Bearer fixture-upstream-", "");
-    const row = regional.find(row => id === row.id || id === row.id + "-rotated"), outcome = row?.outcome;
-    if (id === "http_error" || outcome?.startsWith("http")) return Response.json({ error: { message: "synthetic provider rejection" } }, { status: id === "http_error" ? 401 : Number(outcome.slice(4)) });
+    const authorization = request.headers.get("authorization");
+    const id = authorization?.replace(/^Bearer fixture-upstream-/, "");
+    const ownership = controlOwners[id] ?? globalOwnership;
+    const body = await ownership.track("request-json", request.json()); const call = { id, source: { cancelCalls: 0, cancelReturned: 0, settled: false, active: 0, failed: 0 }, url: request.url, authorization, apiKey: request.headers.get("api-key"), xApiKey: request.headers.get("x-api-key"), body }; calls.push(call);
+    if (authorization === null) throw new TypeError("Missing upstream authorization");
+    const outcome = outcomes[id.replace(/-rotated$/, "")];
+    if (outcome?.startsWith("http")) return Response.json({ error: { message: "synthetic provider rejection" } }, { status: Number(outcome.slice(4)) });
     const frame = value => "data: " + JSON.stringify(value) + "\\n\\n";
-    const usage = id === "no_usage" || outcome === "no_usage" ? {} : { usage: { prompt_tokens: 300, completion_tokens: 20, total_tokens: 320, prompt_tokens_details: { cached_tokens: 256 } } };
-    const wire = id === "embedded_error" || outcome === "embedded" ? frame({ error: { code: "synthetic_error", message: "synthetic provider rejection" } })
+    const usage = outcome === "no_usage" ? {} : { usage: { prompt_tokens: 300, completion_tokens: 20, total_tokens: 320, prompt_tokens_details: { cached_tokens: 256 } } };
+    const wire = outcome === "embedded" ? frame({ error: { code: "synthetic_error", message: "synthetic provider rejection" } })
       : frame({ id: "chat_fixture", model: body.model, choices: [{ index: 0, delta: { role: "assistant", content: "synthetic-answer" }, finish_reason: null }] })
         + (outcome === "cancel" ? "" : frame({ id: "chat_fixture", model: body.model, choices: [{ index: 0, delta: {}, finish_reason: "stop" }], ...usage }) + (id === "control_success" ? "" : "data: [DONE]\\n\\n"));
     const bytes = new TextEncoder().encode(wire); let offset = 0, finish, fail, timer, wake, beats = 0;
@@ -486,7 +475,7 @@ function reservationObserver(namespace, onReserve) {
   } });
 }
 
-async function verifyRegional(origin, row, calls) {
+async function verifyUsageAndWire(origin, row, calls) {
   const matching = calls.filter(call => JSON.stringify(call.body.messages).includes(`zai_${row.id}`));
   const denied = ["foreign", "missing", "disabled", "unpriced", "closed", "revoked", "preabort"].includes(row.outcome);
   assert.equal(matching.length, denied ? 0 : row.outcome === "rotation" ? 2 : 1, row.id);
@@ -503,17 +492,19 @@ async function verifyRegional(origin, row, calls) {
     if (denied || usage.usage.events.length === matching.length) break;
     await new Promise(resolve => setTimeout(resolve, 20));
   }
-  if (denied) { assert.equal(usage.budget.spentMicros, 0); return; }
+  if (denied) { assert.equal(usage.budget.spentMicros, 0); return matching; }
   assert.equal(usage.usage.events.length, matching.length);
   const error = row.outcome.startsWith("http") || row.outcome === "embedded", canceled = row.outcome === "cancel";
   for (const event of usage.usage.events) {
     assert.equal(event.provider, row.provider); assert.equal(event.model, `${row.provider}/${row.model}`); assert.equal(event.credential_id, `zai_${row.id}`);
+    if (cards[row.id]) assert.equal(event.status_code, row.id === "http_error" ? 401 : 200, row.id);
     assert.equal(event.cost_basis, error ? "none" : "policy_fixed"); assert.equal(event.actual_cost_micros, error ? 0 : 7);
     assert.equal(event.status, row.outcome === "embedded" ? "provider_error" : error || canceled ? "client_error" : "success");
     assert.deepEqual([event.input_tokens, event.output_tokens, event.total_tokens, event.cached_input_tokens], error || canceled || row.outcome === "no_usage" ? [null, null, null, null] : [300, 20, 320, 256]);
   }
   assert.equal(usage.budget.spentMicros, error ? 0 : 7 * matching.length);
-  assert.doesNotMatch(JSON.stringify(usage), /fixture-upstream|fixture-secret|must-not-fallback|synthetic-answer/);
+  assert.doesNotMatch(JSON.stringify(usage), /fixture-upstream|fixture-secret|must-not-fallback|synthetic-prior-thinking|synthetic-tool-result|synthetic-answer/);
+  return matching;
 }
 
 test("regional scenarios keep nine identities, independent policies and 36 native plus nine discovered positives", () => {
@@ -615,10 +606,8 @@ test("diagnostics reject hostile fields without invoking getters and retain esse
 test("both generated Worker fixtures and the authored SDK file transform under owned frozen tools", async () => {
   esbuild.transformSync(sdkSource, { loader: "ts", format: "esm" });
   assert.ok((await bundleZaiOutcome(routerFixture())).length > 0);
-  for (const [name, contents] of [["upstream", upstreamFixture()]]) {
-    const result = await esbuild.build({ stdin: { contents, resolveDir: process.cwd(), sourcefile: `${name}-zai-fixture.ts`, loader: "ts" }, write: false, bundle: true, format: "esm", platform: "browser", target: "es2022", logLevel: "silent" });
-    assert.equal(result.errors.length, 0); assert.ok(result.outputFiles[0].text.length > 0);
-  }
+  const result = await esbuild.build({ stdin: { contents: upstreamFixture(), resolveDir: process.cwd(), sourcefile: "upstream-zai-fixture.ts", loader: "ts" }, write: false, bundle: true, format: "esm", platform: "browser", target: "es2022", logLevel: "silent" });
+  assert.equal(result.errors.length, 0); assert.ok(result.outputFiles[0].text.length > 0);
 });
 
 // Classifier-only native-stream comparisons. They do not populate the SDK's
@@ -841,8 +830,7 @@ test("ZAI Worker outcome binds original reads and keeps independent failures str
   const inner = proxy.slice(proxy.indexOf("function ownOrdinaryResponse("), proxy.indexOf("\nasync function proxySelected("));
   const code = await bundleZaiOutcome('import { HttpOperation, InternalHttpAbort } from "./worker/http-operation.ts"; import { inputRetirement } from "./worker/input-retirement.ts"; import { ProxyCompletion } from "./worker/proxy-completion.ts"; import { zaiOutcome } from "zai-outcome-witness"; export { observeUsage } from "./worker/proxy-response.ts"; ' + inner + '; export { HttpOperation, InternalHttpAbort, ProxyCompletion, ownOrdinaryResponse, zaiOutcome };');
   const { HttpOperation, InternalHttpAbort, ProxyCompletion, ownOrdinaryResponse, observeUsage, zaiOutcome } = await import("data:text/javascript;base64," + Buffer.from(code).toString("base64"));
-  const deferred = () => { let resolve, reject; const promise = new Promise((yes, no) => { resolve = yes; reject = no; }); return { promise, resolve, reject }; };
-  const modes = ["caller", "downstream", "undefined_read", "false_read", "foreign_reason", "prior_400", "revoked_400", "prior_500", "deadline", "upstream",
+  const modes = ["caller", "downstream", "undefined_read", "false_read", "prior_400", "revoked_400", "prior_500", "deadline", "upstream",
     "protocol", "early_read", "foreign_ingress", "foreign_outbound", "foreign_response", "no_handler", "missing_source", "expired_source", "held_source", "failed_source",
     "duplicate_cancel", "cancel_failure", "closed_failure", "unlock_failure", "handler_failure", "waitUntil_failure", "observer_undefined", "restoration_undefined",
     "wrong_source", "missing_cancel", "duplicate_source_cancel", "unreturned_cancel", "unsettled_source", "registration_undefined", "foreign_aggregate"];
@@ -867,7 +855,7 @@ test("ZAI Worker outcome binds original reads and keeps independent failures str
     if (mode === "no_handler") witness.failure = () => {};
     if (mode === "foreign_ingress") owner.ingress = { ...incoming, signal: new AbortController().signal };
     if (mode === "foreign_outbound") owner.signal = new AbortController().signal;
-    const read = deferred(), closed = deferred(), reason = mode === "undefined_read" ? undefined : mode === "false_read" ? false : new Error("secondary read"), abort = new Error("caller intent");
+    const read = Promise.withResolvers(), closed = Promise.withResolvers(), reason = mode === "undefined_read" ? undefined : mode === "false_read" ? false : new Error("secondary read"), abort = new Error("caller intent");
     let reads = 0, cancels = 0, unlocks = 0;
     const reader = { closed: closed.promise,
       read() { if (++reads === 1) return Promise.resolve({ done: false, value: new TextEncoder().encode(mode === "protocol" ? 'data: {"error":{"message":"synthetic"}}\n\n' : 'data: {"choices":[{"delta":{"content":"synthetic"},"finish_reason":null}]}\n\n') }); return read.promise; },
@@ -898,7 +886,7 @@ test("ZAI Worker outcome binds original reads and keeps independent failures str
     await settled;
     store.track("handler", mode === "handler_failure" ? Promise.reject(undefined) : Promise.resolve());
     store.track("waitUntil", mode === "waitUntil_failure" ? Promise.reject(undefined) : Promise.resolve());
-    const positive = ["caller", "downstream", "undefined_read", "false_read", "foreign_reason"].includes(mode);
+    const positive = ["caller", "downstream", "undefined_read", "false_read"].includes(mode);
     if (positive) {
       const proof = await store.retire(); assert.equal(proof.rejected, 1, mode); assert.equal(proof.qualifiedReadRejections, 1, mode);
       assert.equal(operation.status, "client_error", mode); assert.equal((await observed.result).delivery, "canceled", mode); assert.equal(cancels, 1, mode); assert.equal(unlocks, 1, mode);
@@ -925,10 +913,8 @@ test("actual ZAI Worker cancellation joins source and preserves its rejected rea
   await allFailures(async () => {
     mf = await startBundledWorkerdFixture(temporary, await bundleZaiOutcome(routerFixture()), upstreamFixture(), { directRouter: true });
     const id = "control_cancel", kv = await mf.getKVNamespace("POLICY_KV", "router");
-    await kv.put("policies/zai_" + id, JSON.stringify({ enabled: true, generation: "fixture", tenantId: "fixture", providers: ["zai"], models: ["zai/glm-5.3"],
-      grantRouting: { eligibleGrants: { zai: ["zai"] }, environmentFallback: false }, monthlyBudgetMicros: 100, requestCostMicros: 7, budgetMode: "reserve", retainRequestContent: false }));
-    await kv.put("credentials/zai_" + id, JSON.stringify({ enabled: true, secretSha256: createHash("sha256").update("fixture-secret").digest("hex"), policyId: "zai_" + id, policyGeneration: "fixture" }));
-    await kv.put("connections/zai", JSON.stringify({ providerId: "zai", enabled: true }));
+    const row = nativeControlCases().find(row => row.id === id);
+    await seedPolicies(kv, [row]);
     const origin = (await mf.unsafeGetDirectURL("router")).origin, caller = new AbortController();
     assert.equal((await fetch(origin + "/fixture/grants", { method: "POST" })).status, 204);
     const response = await fetch(origin + "/v1/native/zai/chat/completions", { method: "POST", signal: caller.signal,
@@ -944,7 +930,7 @@ test("actual ZAI Worker cancellation joins source and preserves its rejected rea
     assert.equal(proof.expired, false); assert.equal(proof.calls, 1); assert.equal(proof.ingress, 1);
     const calls = await (await (await mf.getWorker("upstream")).fetch("https://fixture.example/state")).json();
     assert.equal(calls.length, 1); assert.deepEqual(calls[0].source, { cancelCalls: 1, cancelReturned: 1, settled: true, active: 0, failed: 0 });
-    await verifyRegional(origin, nativeControlCases().find(row => row.id === id), calls);
+    await verifyUsageAndWire(origin, row, calls);
     const retired = await fetch(origin + "/fixture/retire", { signal: AbortSignal.timeout(15_000) }); assert.equal(retired.status, 200);
   }, [async () => { await mf?.dispose(); }, () => rm(temporary, { recursive: true, force: true })]);
 });

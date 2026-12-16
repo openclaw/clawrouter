@@ -10,7 +10,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createRequire, stripTypeScriptTypes } from "node:module";
 import test from "node:test";
-import { runInNewContext } from "node:vm";
+import { runInNewContext, Script } from "node:vm";
 import { parse } from "yaml";
 import { compileProviderSnapshot } from "../scripts/provider-compiler.mjs";
 import snapshot from "../worker/generated/provider-snapshot.json" with { type: "json" };
@@ -47,8 +47,9 @@ export function assertBifrostFailedChatAccounting(row, proof) {
     assert.equal(event[field], null, "no terminal usage was received: " + field);
   assert.equal(proof.charged, 0, "retirement releases the body capacity reservation");
 }
-export function bifrostNativeEvaluator(){
- const source=readFileSync(new URL("./fixtures/openclaw-bifrost-contract.test.ts",import.meta.url),"utf8");
+const sdkSource=readFileSync(new URL("./fixtures/openclaw-bifrost-contract.test.ts",import.meta.url),"utf8");
+const nativeScript = (() => {
+ const source=sdkSource;
  const names=["createBifrostFetchObserver","createBifrostProviderErrorOrigin","createBifrostTransportWitness","createBifrostInvocationOwnership","bifrostInvocationBound","sameBifrostDescriptor","bifrostNativeContract","bifrostCancelOperand","bifrostStoredErrorVector","bifrostProviderErrorVector","evaluateBifrostNativeControl","bifrostQualification","bifrostProductExpected","bifrostProgressQualified","bifrostProgressWitness"];
  const start="export function createBifrostFetchObserver(",end="function emitControl(";
  assert.equal(source.split(start).length,2);assert.equal(source.split(end).length,2);
@@ -56,7 +57,10 @@ export function bifrostNativeEvaluator(){
  assert.deepEqual([...declarations.matchAll(/^export function (\w+)\(/gm)].map(m=>m[1]),names);
  assert.doesNotMatch(declarations,/\bimport\b|\brequire\s*\(/);
  const signals=source.slice(source.indexOf("export function bifrostSignalEvidence("),source.indexOf("export function bifrostOperationEvidence("));
- return runInNewContext('"use strict";\n'+stripTypeScriptTypes((signals+declarations).replace(/^export /gm,""),{mode:"strip"})+"\n({"+names.join(",")+"})",{AbortSignal}, {timeout:1000});
+ return new Script('"use strict";\n'+stripTypeScriptTypes((signals+declarations).replace(/^export /gm,""),{mode:"strip"})+"\n({"+names.join(",")+"})");
+})();
+export function bifrostNativeEvaluator(){
+ return nativeScript.runInNewContext({AbortSignal}, {timeout:1000});
 }
 // Fake public objects and already-returned bytes. No SDK, stream or native I/O.
 export function bifrostProviderOriginInertHarness(f, options={}) {
@@ -233,10 +237,10 @@ export async function bifrostPublicCreateInertCases(assert) {
  return passed;
 }
 test("Bifrost public create and authored iterator normalization (inert)",async()=>{assert.equal((await bifrostPublicCreateInertCases(assert)).length,9);});
+const deferred = () => Promise.withResolvers();
 export async function bifrostOriginJoinInertCases(assert, source) {
  const start=source.indexOf(" let at=0,seen=0,originAt=0;"),end=source.indexOf(' checkpoints.mark(caseIndex,"original_join","fulfilled");',start);
  assert.ok(start>=0&&end>start);const join=new Function("originals","w","providerOrigin","return (async()=>{"+source.slice(start,end)+"})();");
- const deferred=()=>{let resolve,reject;const promise=new Promise((yes,no)=>{resolve=yes;reject=no;});return {promise,resolve,reject};};
  const first=deferred(),late=deferred(),observer=deferred(),originals=[],w={observers:[],observerFailures:[]},origin={records:[{pending:first.promise}]};
  w.observers.push(first.promise.then(()=>{origin.records.push({pending:late.promise});w.observers.push(observer.promise);}));
  let done=false;const joined=join(originals,w,origin).then(()=>{done=true;});await Promise.resolve();assert.equal(done,false);
@@ -367,13 +371,16 @@ export function bifrostNativeDiagnosticRecords(error){
   assert.ok(Buffer.byteLength(JSON.stringify(record))<400);return record.api+":"+record.role;
  });
 }
-export function bifrostCheckpointFunctions(){
- const source=readFileSync(new URL("./fixtures/openclaw-bifrost-contract.test.ts",import.meta.url),"utf8");
+const checkpointScript = (() => {
+ const source=sdkSource;
  const start="export function bifrostSetupPhase(",end="const checkpoints=createBifrostCheckpointReporter(";
  assert.equal(source.split(start).length,2);assert.equal(source.split(end).length,2);
  const text=source.slice(source.indexOf(start),source.indexOf(end));assert.doesNotMatch(text,/\bimport\b|\brequire\s*\(/);
+ return new Script('"use strict";\n'+stripTypeScriptTypes(text.replace(/^export /gm,""),{mode:"strip"})+"\n({bifrostSetupPhase,bifrostSignalEvidence,bifrostOperationEvidence,bifrostReasonMetadata,bifrostCaseEvidence,validateBifrostEvidence,validateBifrostCheckpoint,createBifrostCheckpointReporter,finishBifrostCheckpointCase,createBifrostSetupBoundary,createBifrostRetirementReader,validateBifrostWorkerResidual,bifrostObserveRetirementVerdict,validateBifrostProducerSite,validateBifrostProducerObservation,validateBifrostSourceProof,validateBifrostRetirementProof,bifrostPostludeEvidence})");
+})();
+export function bifrostCheckpointFunctions(){
  const native=bifrostNativeEvaluator();
- return runInNewContext('"use strict";\n'+stripTypeScriptTypes(text.replace(/^export /gm,""),{mode:"strip"})+"\n({bifrostSetupPhase,bifrostSignalEvidence,bifrostOperationEvidence,bifrostReasonMetadata,bifrostCaseEvidence,validateBifrostEvidence,validateBifrostCheckpoint,createBifrostCheckpointReporter,finishBifrostCheckpointCase,createBifrostSetupBoundary,createBifrostRetirementReader,validateBifrostWorkerResidual,bifrostObserveRetirementVerdict,validateBifrostProducerSite,validateBifrostProducerObservation,validateBifrostSourceProof,validateBifrostRetirementProof,bifrostPostludeEvidence})",{AbortSignal,Buffer,bifrostInvocationBound:native.bifrostInvocationBound,bifrostCancelOperand:native.bifrostCancelOperand},{timeout:1000});
+ return checkpointScript.runInNewContext({AbortSignal,Buffer,bifrostInvocationBound:native.bifrostInvocationBound,bifrostCancelOperand:native.bifrostCancelOperand},{timeout:1000});
 }
 export function bifrostCheckpointRecords(error){
  const {validateBifrostCheckpoint}=bifrostCheckpointFunctions();
@@ -700,11 +707,11 @@ export async function finishBifrostRow(join, evidence, retirement, financial) {
 // END Bifrost owned producer/control retirement helpers.
 
 // BEGIN Bifrost inert retirement regressions (no native transports or timers).
+const outcome = async promise => { try { return { failed: false, value: await promise }; } catch (error) { return { failed: true, error }; } };
+
 export async function bifrostRetirementInertCases(assert) {
   const cases = [];
   const run = async (name, body) => { await body(); cases.push(name); };
-  const deferred = () => { let resolve, reject; const promise = new Promise((yes, no) => { resolve = yes; reject = no; }); return { promise, resolve, reject }; };
-  const outcome = async promise => { try { return { failed: false, value: await promise }; } catch (error) { return { failed: true, error }; } };
   const fixture = () => {
     const request = {}, call = {}, state = { id: "case", mode: "progress", calls: [call], settled: 0 };
     const owner = createBifrostProducerJoin(state, request, call), body = {}, response = { body };
@@ -836,8 +843,6 @@ export async function bifrostRetirementInertCases(assert) {
 }
 export async function bifrostFailureObservationInertCases(assert) {
   const names = [], run = async (name, body) => { await body(); names.push(name); };
-  const outcome = async p => { try { return {failed:false,value:await p}; } catch(error) { return {failed:true,error}; } };
-  const deferred = () => { let resolve, reject; const promise=new Promise((yes,no)=>{resolve=yes;reject=no;});return {promise,resolve,reject}; };
   const producer = () => {
     const request={},call={},s={id:"case",mode:"partial",calls:[call],held:1,canceled:0,expired:0,settled:0,completed:0,progressCalls:0,progressEnqueued:0,progressTerminal:false};
     const owner=createBifrostProducerJoin(s,request,call),body={},response={body};owner.attach(response,body);
@@ -1298,8 +1303,6 @@ export function assertBifrostRetired(proof, {workerDeadline=false, application, 
 
 export async function bifrostParentRelayInertCases(assert){
  const passed=[],run=async(name,fn)=>{await fn();passed.push(name);};
- const outcome=async p=>{try{return {failed:false,value:await p};}catch(error){return {failed:true,error};}};
- const deferred=()=>{let resolve,reject;const promise=new Promise((yes,no)=>{resolve=yes;reject=no;});return {promise,resolve,reject};};
  const f=bifrostCheckpointFunctions(),prefix="::notice title=Bifrost closed diagnostic::";
  const group=()=>f.bifrostCaseEvidence(2,{transports:[],acquisitions:[],originals:[],caller:{},failures:[],syncFailures:[],observerFailures:[],evidenceRestoreFailures:0,evidenceRestoreUndefined:0},undefined,false,[]);
  const coarse=i=>({v:1,pin:bifrostPin,lane:"outer",case:i,phase:"setup",state:"fulfilled",defined:null,acq:null,op:null,count:0});
@@ -1381,12 +1384,17 @@ export async function bifrostParentRelayInertCases(assert){
  return passed;
 }
 
+function workerRetirement(source) {
+  const anchor = "if(!s.retirement)s.retirement=(async()=>{";
+  const at = source.indexOf(anchor), start = at + anchor.length, end = source.indexOf("})();", start);
+  assert.ok(at >= 0 && end > start);
+  const AsyncFunction=Object.getPrototypeOf(async function(){}).constructor;
+  return new AsyncFunction("s","drain","control","invoke","usageSnapshot","bindings","bodyBudgetCharged","bifrostDeadlineWitness","bifrostDeadlineQualified","InternalHttpAbort","publicOperations","bifrostWorkerResidual","bifrostCanceledReadDisposition",source.slice(start,end));
+}
+
 export async function bifrostResidualInertCases(assert, source) {
   const names=[],groups=[],run=async(name,fn)=>{await fn();names.push(name);},f=bifrostCheckpointFunctions();
-  const start=source.indexOf("if(!s.retirement)s.retirement=(async()=>{")+"if(!s.retirement)s.retirement=(async()=>{".length;
-  const end=source.indexOf("})();",start);assert.ok(start>0&&end>start);
-  const AsyncFunction=Object.getPrototypeOf(async function(){}).constructor;
-  const retire=new AsyncFunction("s","drain","control","invoke","usageSnapshot","bindings","bodyBudgetCharged","bifrostDeadlineWitness","bifrostDeadlineQualified","InternalHttpAbort","publicOperations","bifrostWorkerResidual","bifrostCanceledReadDisposition",source.slice(start,end));
+  const retire = workerRetirement(source);
   const group=(proof,c={})=>f.bifrostCaseEvidence(proof?.owner==="bifrost_control_stream_partial"?2:30,{transports:[],acquisitions:[],originals:[],caller:{},failures:[],syncFailures:[],observerFailures:[],evidenceRestoreFailures:0,evidenceRestoreUndefined:0},proof,false,[],c);
   for(const mode of ["progress","partial"])for(const kind of ["healthy","same defined P/Q","undefined P/Q","sync only","observer only","mixed"]){
     await run(mode+": "+kind,async()=>{
@@ -1468,8 +1476,6 @@ test("Bifrost progress residual observations preserve strict failures (inert)",a
 
 export async function bifrostDemandProducerInertCases(assert, source) {
  const names=[],run=async(name,fn)=>{await fn();names.push(name);};
- const outcome=async p=>{try{return {failed:false,value:await p};}catch(error){return {failed:true,error};}};
- const deferred=()=>{let resolve,reject;const promise=new Promise((yes,no)=>{resolve=yes;reject=no;});return {promise,resolve,reject};};
  const prefix='data: {"choices":[{"delta":{"content":"synthetic-prefix"},"finish_reason":null}]}\n\n';
  function harness(options={}){
   const request={},call={},s={id:"case",mode:"partial",calls:[call],held:0,canceled:0,expired:0,settled:0,completed:0};
@@ -1507,10 +1513,7 @@ export async function bifrostDemandProducerInertCases(assert, source) {
 export async function bifrostProducerSiteInertCases(assert, source) {
  const passed=[],run=async(name,body)=>{await body();passed.push(name);};
  const outcome=async operation=>{try{return {failed:false,value:await operation()};}catch(error){return {failed:true,error};}};
- const start=source.indexOf("const upstream = `"),end=source.indexOf("export async function startBifrostFixture(",start);
- assert.ok(start>=0&&end>start);
- const generated=new Function("requestBifrostProgress","performBifrostProgress","createBifrostProducerJoin","createBifrostPartialProducer","bifrostProducerProof",
-  source.slice(start,end)+";return upstream;")(requestBifrostProgress,performBifrostProgress,createBifrostProducerJoin,createBifrostPartialProducer,bifrostProducerProof);
+ const generated=upstream;
  async function harness(options={}) {
   const calls=[],chunks=[],clears=[],errors=[],retained=[],handle={};let callbacks;
   const controller={enqueue(value){if(chunks.length&&options.enqueueFailure)throw options.reason;chunks.push(value);},error(value){errors.push(value);if(options.errorFailure)throw options.cleanup;},close(){assert.fail("unexpected EOF");}};
@@ -1683,7 +1686,7 @@ export async function bifrostDirectRouterInertCases(assert) {
   const helperBody = helper.slice(helper.indexOf("export function workerdRequestContext(")).replace(/^export /gm, "");
   const cases = [];
   for (const hotCache of [false, true]) {
-    const calls = [], requests = [], tickets = new Map(); let configured, instance;
+    const calls = [], requests = []; let configured, instance;
     const direct = Object.freeze({origin:"http://router.fixture:1234"});
     class Runtime {
       constructor(options) { configured = options; instance = this; calls.push("construct"); }
@@ -1691,24 +1694,18 @@ export async function bifrostDirectRouterInertCases(assert) {
       unsafeGetDirectURL(...args) { assert.equal(this, instance); assert.deepEqual(args, ["router"]); calls.push("direct"); return Promise.resolve(direct); }
       dispose() { assert.equal(this, instance); calls.push("dispose"); }
     }
-    const fetch = () => { throw Error("unexpected native fetch"); };
-    const control = async (owner, fn, receiver, args, method, observe, ticket) => {
-      assert.equal(fn, fetch); assert.equal(receiver, undefined); assert.equal(method, "text");
-      requests.push({owner, url:args[0], init:args[1]});
-      const result = {response:{status:200},value:"{}"}; if (ticket) tickets.set(ticket, {...result,owner,parsed:{owner:owner.id}}); return result;
-    };
-    control.capture = owner => Object.freeze({owner});
-    control.parse = ticket => tickets.get(ticket).parsed;
-    control.validate = (ticket, validate) => { const entry=tickets.get(ticket); entry.validated=true; return validate(entry.parsed); };
-    control.verdict = (ticket, check) => { const entry=tickets.get(ticket); check(entry.response,entry.parsed); };
-    control.inspect = ticket => ({...tickets.get(ticket), id:ticket.owner.id});
+    async function fetch(url,init) {
+      assert.equal(this,undefined);requests.push({url,init});
+      return Response.json({owner:"owned-case"});
+    }
     const context = {
       assert, router:"original-router", upstream:"original-upstream", deploymentRuntime:{compatibility_date:"fixture",compatibility_flags:[]},
       build:async options=>{calls.push("build");assert.equal(options.stdin.contents,"original-router");return {outputFiles:[{text:"bundled-router"}]};},
       convertV4MiniflareOptions:options=>options, Miniflare:Runtime, process:{cwd:()=>"/fixture-root"},
       mkdtemp:async prefix=>{assert.equal(prefix,"/fixture-root/bifrost-contract-");calls.push("directory");return "/fixture-root/owned";},
       tmpdir:()=>"/fixture-root", join:(...parts)=>parts.join("/"), rm:async(path,options)=>{assert.equal(path,"/fixture-root/owned");assert.equal(options.recursive,true);assert.equal(options.force,true);calls.push("rm");},
-      createBifrostControlReader:()=>control, bifrostCheckpointFunctions:()=>({validateBifrostRetirementProof:value=>value}), fetch,
+      createBifrostControlReader, fetch,
+      bifrostCheckpointFunctions:()=>({validateBifrostRetirementProof:(value,id)=>value.owner===id}),
     };
     const start = runInNewContext(helperBody+"\n"+finish+"\n"+fixture+"\nstartBifrostFixture", context, {timeout:1000});
     const f = await start({hotCache});
@@ -2304,13 +2301,11 @@ catch{process.exitCode=1;}finally{await r.drain();r.finish();}`;
   for(const api of ["stream","simple"])assert.deepEqual(bifrostControls.filter(r=>r.api===api).map(r=>r.control),["eof","preabort","partial","provider_error"]);
   assert.ok(bifrostCases.every(r=>r.control===undefined));
  });
- function actualBifrostAuthConfiguration(row){
-  const source=readFileSync(new URL("./fixtures/openclaw-bifrost-contract.test.ts",import.meta.url),"utf8");
-  const declarations=["const key = ","    const store:AuthProfileStore=","    const config:OpenClawConfig="].map(prefix=>{
-   const lines=source.split("\n").filter(line=>line.startsWith(prefix));assert.equal(lines.length,1);return lines[0];
-  }).join("\n");
-  return runInNewContext(stripTypeScriptTypes(declarations,{mode:"strip"})+"\n({store,config})",{row,origin:"https://router.fixture"},{timeout:1000});
- }
+ const authDeclarations=["const key = ","    const store:AuthProfileStore=","    const config:OpenClawConfig="].map(prefix=>{
+  const lines=sdkSource.split("\n").filter(line=>line.startsWith(prefix));assert.equal(lines.length,1);return lines[0];
+ }).join("\n");
+ const authScript=new Script(stripTypeScriptTypes(authDeclarations,{mode:"strip"})+"\n({store,config})");
+ const actualBifrostAuthConfiguration=row=>authScript.runInNewContext({row,origin:"https://router.fixture"},{timeout:1000});
  test("Bifrost SDK fixture explicitly selects inline auth despite the eligible poisoned profile",()=>{
   // D8 requires explicit api-key mode to prefer a literal config key over profiles.
   for(const row of [...bifrostControls,...bifrostCases,...bifrostProgressCases].filter(r=>r.mode!=="profile")){
@@ -2377,13 +2372,21 @@ catch{process.exitCode=1;}finally{await r.drain();r.finish();}`;
   return {s,read,observer,r,t,source,event,usage:{events:[event]},charged:0};
  }
  const progressReadResult=v=>bifrostCanceledReadDisposition(v.s,v.usage,v.charged,bifrostDeadlineWitness(v.s,Error,v.usage,v.charged));
- for(const reason of [undefined,{},false])test("Bifrost progress read outcome preserves "+(reason===undefined?"undefined":typeof reason),()=>{
-  const v=progressReadEvidence(reason),original=v.read.pending;
-  assert.deepEqual(progressReadResult(v),[1,2]);assert.equal(v.read.pending,original);assert.equal(v.read.error,reason);assert.equal(v.observer.error,reason);
+ const retire = workerRetirement(router);
+ function retireRead(v,original){
+  let n=0;v.s.roots=[];
+  return retire(v.s,async()=>{if(n++===0&&original)throw original.reason;},async()=>v.source,(_s,_k,fn)=>fn(),async()=>v.usage,{},()=>v.charged,
+   bifrostDeadlineWitness,bifrostDeadlineQualified,Error,s=>s.ops.map(o=>({kind:o.kind,state:o.state,ordinal:o.ordinal})),bifrostWorkerResidual,bifrostCanceledReadDisposition);
+ }
+ for(const [label,make,disposition,pairs] of [
+  ["progress read outcome preserves",progressReadEvidence,"owned_worker_progress_read",[[2,1],[1,1],[1,99],[]]],
+  ["partial read outcome retains original",partialReadEvidence,"owned_worker_partial_read",[[2,1]]]
+ ])for(const reason of [undefined,{},false])test("Bifrost "+label+" "+typeof reason,async()=>{
+  const v=make(reason),pending=v.read.pending,proof=await retireRead(v);
+  assert.deepEqual(proof.progressRead,[1,2]);assert.equal(proof.disposition,disposition);assertBifrostRetired(proof);
+  assert.equal(v.read.pending,pending);assert.equal(v.read.error,reason);assert.equal(v.observer.error,reason);
   assert.equal(v.read.state,"rejected");assert.equal(v.observer.state,"rejected");
-  const proof={owner:v.s.id,retired:true,disposition:"owned_worker_progress_read",progressRead:[1,2],operations:v.s.ops,readers:[{unlocks:1,locked:false}],
-   source:v.source,charged:0,events:v.usage.events,calls:v.s.calls};assertBifrostRetired(proof);
-  for(const pair of [[2,1],[1,1],[1,99],[]])assert.throws(()=>assertBifrostRetired({...proof,progressRead:pair}));
+  for(const pair of pairs)assert.throws(()=>assertBifrostRetired({...proof,progressRead:pair}));
  });
  const progressReadNegatives={
   "wrong mode":v=>{v.s.mode="provider_error";},"deadline":v=>{v.s.workerDeadline=true;},
@@ -2410,8 +2413,8 @@ catch{process.exitCode=1;}finally{await r.drain();r.finish();}`;
  for(const [name,change]of Object.entries(progressReadNegatives))test("Bifrost progress read outcome rejects "+name,()=>{
   const v=progressReadEvidence();change(v);assert.equal(progressReadResult(v),null);
  });
- function partialReadEvidence(reason={}) {
-  const v=progressReadEvidence(reason),caller=new AbortController(),upstream=new AbortController(),abort={};
+ function partialReadEvidence(...values) {
+  const v=progressReadEvidence(...values),caller=new AbortController(),upstream=new AbortController(),abort={};
   caller.abort(abort);upstream.abort(abort);
   v.s.id=v.source.owner=v.event.policy_id=v.event.credential_id="bifrost_stream_partial";
   v.s.mode="partial";v.s.api="stream";v.s.inboundChatAborted=true;
@@ -2423,15 +2426,6 @@ catch{process.exitCode=1;}finally{await r.drain();r.finish();}`;
   Object.assign(v.source.producer,{roles:[["producer","fulfilled",null]],site:[0,1,1024,7,0,0]});
   return v;
  }
- for(const reason of [undefined,{},false])test("Bifrost partial read outcome retains original "+typeof reason,()=>{
-  const v=partialReadEvidence();v.read.error=v.observer.error=reason;
-  const pending=v.read.pending;assert.deepEqual(progressReadResult(v),[1,2]);
-  assert.equal(v.read.pending,pending);assert.equal(v.read.error,reason);assert.equal(v.observer.error,reason);
-  assert.equal(v.read.state,"rejected");assert.equal(v.observer.state,"rejected");
-  const proof={owner:v.s.id,retired:true,disposition:"owned_worker_partial_read",progressRead:[1,2],operations:v.s.ops,readers:[{unlocks:1,locked:false}],source:v.source,charged:0,events:v.usage.events,calls:v.s.calls};
-  assertBifrostRetired(proof);
-  assert.throws(()=>assertBifrostRetired({...proof,progressRead:[2,1]}));
- });
  const partialReadNegatives={...Object.fromEntries(Object.entries(progressReadNegatives).filter(([name])=>name!=="progress absent")),
   "foreign case":v=>{v.s.id="foreign";},"foreign API":v=>{v.s.api="other";},
   "caller not observed":v=>{v.s.inboundChatAborted=false;},"unaborted request":v=>{v.t.request.signal=new AbortController().signal;},
@@ -2447,13 +2441,8 @@ catch{process.exitCode=1;}finally{await r.drain();r.finish();}`;
   const v=partialReadEvidence();change(v);assert.equal(progressReadResult(v),null);
  });
  test("Bifrost progress actual retirement retains independent failures",async()=>{
-  const text=readFileSync(new URL("./openclaw-bifrost.test.mjs",import.meta.url),"utf8"),anchor="if(!s.retirement)s.retirement=(async()=>{";
-  const start=text.indexOf(anchor)+anchor.length,end=text.indexOf("})();",start),AsyncFunction=Object.getPrototypeOf(async function(){}).constructor;
-  const retire=new AsyncFunction("s","drain","control","invoke","usageSnapshot","bindings","bodyBudgetCharged","bifrostDeadlineWitness","bifrostDeadlineQualified","InternalHttpAbort","publicOperations","bifrostWorkerResidual","bifrostCanceledReadDisposition",text.slice(start,end));
   for(const original of [null,{reason:undefined},{reason:new AggregateError([undefined,undefined])}]){
-   const v=progressReadEvidence(undefined);v.s.roots=[];let n=0;
-   const proof=await retire(v.s,async()=>{if(n++===0&&original)throw original.reason;},async()=>v.source,(_s,_k,fn)=>fn(),async()=>v.usage,{},()=>0,
-    bifrostDeadlineWitness,bifrostDeadlineQualified,Error,s=>s.ops.map(o=>({kind:o.kind,state:o.state,ordinal:o.ordinal})),bifrostWorkerResidual,bifrostCanceledReadDisposition);
+   const v=progressReadEvidence(undefined),proof=await retireRead(v,original);
    assert.equal(proof.retired,original===null);assert.equal(proof.operations.filter(o=>o.state==="rejected").length,2);
    assert.deepEqual(proof.progressRead,[1,2]);assert.equal(proof.disposition,"owned_worker_progress_read");
    assert.equal(v.s.retirementFailures.length,original?1:0);if(original)assert.equal(v.s.retirementFailures[0],original.reason);
@@ -2462,7 +2451,6 @@ catch{process.exitCode=1;}finally{await r.drain();r.finish();}`;
   }
  });
  test("Bifrost direct reader retirement preserves originals, pending work and independent failures",async()=>{
-  const deferred=()=>{let resolve,reject;const promise=new Promise((yes,no)=>{resolve=yes;reject=no;});return {promise,resolve,reject};};
   function owner(reason,options={}) {
    const read=deferred(),closed=deferred(),cancel=deferred(),order=[];
    const controller={signal:{aborted:false,reason:undefined},abort(value){order.push("abort");assert.equal(value,reason);this.signal.aborted=true;this.signal.reason=value;}};
