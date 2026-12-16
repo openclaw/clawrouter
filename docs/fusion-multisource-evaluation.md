@@ -67,3 +67,7 @@ That approach also targets planning and test coverage, beyond revising a finishe
 These results do not justify enabling edit union by default or presenting it as stronger than whole-answer selection. Public-test success was insufficient on one source, and the extra composition step did not repair that failure. The next development work should test stronger verification and deliberately complementary candidates on separately frozen tasks, while retaining whole-answer and cheap-model controls.
 
 The released helper remains opt-in. This report changes no Worker routing or deployment behavior. The small fixed sample, earlier exposure of the cached tasks, and incomplete test oracles limit generalization. It provides no training-data novelty claim or production-quality guarantee.
+
+## Planning follow-up
+
+An [independent five-file YAML planning trial](fusion-planning-evaluation.md) also missed its development criterion: stronger planning with a cheap implementer scored 2/3 and cost more than the direct stronger model, which scored 3/3.

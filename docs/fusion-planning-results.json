@@ -1,0 +1,188 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-16",
+  "source": {
+    "id": "github.com/pb33f/go-yaml@64b83dc9025af2e76932810a5fdf4e8b77d18b58",
+    "base": "399c002e75bdb91f07ff6b9438eecae7b69b8ad9",
+    "oracle": "64b83dc9025af2e76932810a5fdf4e8b77d18b58"
+  },
+  "scope": "Root public-API functional tests of one five-file repair; three repeated samples per arm. No whole-repository, race-detector, allocation or latency qualification. Raw responses and source capsules omitted; not a standalone reproduction package.",
+  "productionQualified": false,
+  "summary": {
+    "cheap-alone": {
+      "passed": 2,
+      "total": 3,
+      "costMicros": 8857,
+      "normalizedMicros": 15842
+    },
+    "strong-alone": {
+      "passed": 3,
+      "total": 3,
+      "costMicros": 142942,
+      "normalizedMicros": 291674
+    },
+    "strong-plan-to-cheap-worker": {
+      "passed": 2,
+      "total": 3,
+      "costMicros": 171899,
+      "normalizedMicros": 332620
+    },
+    "cheap-plan-to-cheap-worker": {
+      "passed": 2,
+      "total": 3,
+      "costMicros": 12714,
+      "normalizedMicros": 31876
+    }
+  },
+  "developmentLead": false,
+  "physicalModelCalls": 18,
+  "physicalGenerationCostMicros": 336412,
+  "qualifiedOriginalEntryPoints": 88,
+  "qualifiedOriginalTestEvents": 1004,
+  "fullEntryPoints": 91,
+  "fullTestEvents": 1022,
+  "nativeQualificationRuns": 6,
+  "nativeEvaluationRuns": 20,
+  "unretainedInitialEvaluationRuns": 1,
+  "rows": [
+    {
+      "repetition": 0,
+      "arm": "cheap-alone",
+      "publicPassed": false,
+      "fullPassed": false,
+      "costMicros": 6636,
+      "normalizedMicros": 5509
+    },
+    {
+      "repetition": 0,
+      "arm": "strong-alone",
+      "publicPassed": true,
+      "fullPassed": true,
+      "costMicros": 119304,
+      "normalizedMicros": 96768
+    },
+    {
+      "repetition": 0,
+      "arm": "strong-plan-to-cheap-worker",
+      "publicPassed": false,
+      "fullPassed": false,
+      "costMicros": 131067,
+      "normalizedMicros": 112567
+    },
+    {
+      "repetition": 0,
+      "arm": "cheap-plan-to-cheap-worker",
+      "publicPassed": true,
+      "fullPassed": true,
+      "costMicros": 7657,
+      "normalizedMicros": 10586
+    },
+    {
+      "repetition": 1,
+      "arm": "cheap-alone",
+      "publicPassed": true,
+      "fullPassed": true,
+      "costMicros": 998,
+      "normalizedMicros": 5054
+    },
+    {
+      "repetition": 1,
+      "arm": "strong-alone",
+      "publicPassed": true,
+      "fullPassed": true,
+      "costMicros": 12484,
+      "normalizedMicros": 98118
+    },
+    {
+      "repetition": 1,
+      "arm": "strong-plan-to-cheap-worker",
+      "publicPassed": true,
+      "fullPassed": true,
+      "costMicros": 20095,
+      "normalizedMicros": 109706
+    },
+    {
+      "repetition": 1,
+      "arm": "cheap-plan-to-cheap-worker",
+      "publicPassed": true,
+      "fullPassed": true,
+      "costMicros": 2702,
+      "normalizedMicros": 10819
+    },
+    {
+      "repetition": 2,
+      "arm": "cheap-alone",
+      "publicPassed": true,
+      "fullPassed": true,
+      "costMicros": 1223,
+      "normalizedMicros": 5279
+    },
+    {
+      "repetition": 2,
+      "arm": "strong-alone",
+      "publicPassed": true,
+      "fullPassed": true,
+      "costMicros": 11154,
+      "normalizedMicros": 96788
+    },
+    {
+      "repetition": 2,
+      "arm": "strong-plan-to-cheap-worker",
+      "publicPassed": true,
+      "fullPassed": true,
+      "costMicros": 20737,
+      "normalizedMicros": 110347
+    },
+    {
+      "repetition": 2,
+      "arm": "cheap-plan-to-cheap-worker",
+      "publicPassed": false,
+      "fullPassed": false,
+      "costMicros": 2355,
+      "normalizedMicros": 10471
+    }
+  ],
+  "plans": [
+    {
+      "id": "repeat-0/cheap-plan",
+      "valid": false,
+      "findingCount": 0
+    },
+    {
+      "id": "repeat-0/strong-plan",
+      "valid": true,
+      "findingCount": 6
+    },
+    {
+      "id": "repeat-1/strong-plan",
+      "valid": true,
+      "findingCount": 6
+    },
+    {
+      "id": "repeat-1/cheap-plan",
+      "valid": false,
+      "findingCount": 0
+    },
+    {
+      "id": "repeat-2/cheap-plan",
+      "valid": false,
+      "findingCount": 0
+    },
+    {
+      "id": "repeat-2/strong-plan",
+      "valid": true,
+      "findingCount": 6
+    }
+  ],
+  "receiptHashes": {
+    "source": "a26d752d78d31a578d7e7076a7b82f8537e606d8bd36d57777a09418491a7954",
+    "qualification": "717a675f20ae41bc0b526374009a22d0cd38b7237b28ebc3a997bcd1e6de88a8",
+    "qualificationAudit": "7511c787d5a88d381cd9b2b1cd0c93f9b066dcfbc9ad591087af8dbe24ff4514",
+    "inputExclusion": "f6446ae1ed439474a896d84d78592438e85ca091223048f0772a0d5b51fefa41",
+    "paidProtocol": "737156e08c16bc9d09f6d497bae31bffb38921538d01a08d553eefc25540314a",
+    "paidResult": "9cec4940ef7ead6606849055505aaf9d848db428b015a8356eb4e18174999dbe",
+    "evaluationProtocol": "2ca9f40a08b7afe7e77f465cd654ea830f8cba5ff2f0e0e5913a20031ac114fa",
+    "evaluationResult": "97471ae69934dcf4ce71b857662bcb51d12699529b3526df68fdcf83d4ae0a36",
+    "evaluationAudit": "134ec702835d15c95a8c3e50518587911fda7c525ef2aa8983f90807106a5930"
+  }
+}
