@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Report two successful localized Fusion repairs and lower model cost, while retaining the failed latency gate.
+
 - Allow an opt-in Fusion worker repair after complete failed public tests, sharing the existing one-repair limit.
 
 - Add a deterministic ordered-map move contract covering forward/backward moves, metadata and lookup consistency.
