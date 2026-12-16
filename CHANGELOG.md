@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Record the complete Node repair-cascade check and its lack of repair-stage activation.
+
 - Report the repair-effort comparison, including faster no-reasoning repairs and the retained cost-gate failure.
 
 - Report the bounded media-parser repair probe, including successful cheap repairs and their higher latency.
