@@ -21,6 +21,8 @@ source and tests at the revision you run. A merged change need not be deployed.
 [Workload qualification](fusion-workloads.md), [benchmark procedures](fusion-benchmark.md)
 and [evaluation](fusion-evaluation.md) describe experiments. They do not select
 production routes or establish a quality or cost advantage for a current model.
+The [six-source shared-draft comparison](fusion-broad-paired.md) separates cheap
+draft success from actual repair gains.
 
 ## Historical evidence
 

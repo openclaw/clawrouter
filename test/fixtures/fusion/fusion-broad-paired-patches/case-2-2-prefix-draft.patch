@@ -1,0 +1,23 @@
+--- a/jwt/claims.go
++++ b/jwt/claims.go
+@@ -69,7 +69,19 @@
+ 		return ErrUnmarshalNumericDate
+ 	}
+ 
+-	*n = NumericDate(f)
++	// Check the float range before converting to int64, then ensure the
++	// resulting seconds can be represented by time.Unix without overflow.
++	if !(f >= -0x1p63 && f < 0x1p63) {
++		return ErrUnmarshalNumericDate
++	}
++	seconds := int64(f)
++	const minUnixTime int64 = (-1 << 63) + 62135596800
++	const maxUnixTime int64 = (1 << 63) - 1 - 62135596800
++	if seconds < minUnixTime || seconds > maxUnixTime {
++		return ErrUnmarshalNumericDate
++	}
++
++	*n = NumericDate(seconds)
+ 	return nil
+ }
+ 

@@ -1,0 +1,38 @@
+--- a/pgconn/internal/bgreader/bgreader.go
++++ b/pgconn/internal/bgreader/bgreader.go
+@@ -2,7 +2,9 @@
+ package bgreader
+ 
+ import (
++	"errors"
+ 	"io"
++	"os"
+ 	"sync"
+ 
+ 	"github.com/jackc/pgx/v5/internal/iobufpool"
+@@ -75,9 +77,23 @@
+ 		n, err := r.r.Read(*buf)
+ 		*buf = (*buf)[:n]
+ 
++		timeout := false
++		if err != nil {
++			timeout = errors.Is(err, os.ErrDeadlineExceeded)
++			var timeoutErr interface{ Timeout() bool }
++			timeout = timeout || (errors.As(err, &timeoutErr) && timeoutErr.Timeout())
++		}
++
+ 		r.cond.L.Lock()
+-		r.readResults = append(r.readResults, readResult{buf: buf, err: err})
+-		if r.status == StatusStopping || err != nil {
++		if !timeout || n > 0 {
++			if timeout {
++				err = nil
++			}
++			r.readResults = append(r.readResults, readResult{buf: buf, err: err})
++		} else {
++			iobufpool.Put(buf)
++		}
++		if r.status == StatusStopping || err != nil || timeout {
+ 			r.status = StatusStopped
+ 			keepReading = false
+ 		}

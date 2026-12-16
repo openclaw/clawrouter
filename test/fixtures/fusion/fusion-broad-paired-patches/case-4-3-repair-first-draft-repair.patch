@@ -1,0 +1,55 @@
+--- a/pgconn/internal/bgreader/bgreader.go
++++ b/pgconn/internal/bgreader/bgreader.go
+@@ -2,7 +2,9 @@
+ package bgreader
+ 
+ import (
++	"errors"
+ 	"io"
++	"net"
+ 	"sync"
+ 
+ 	"github.com/jackc/pgx/v5/internal/iobufpool"
+@@ -75,14 +77,25 @@
+ 		n, err := r.r.Read(*buf)
+ 		*buf = (*buf)[:n]
+ 
++		var netErr net.Error
++		isTimeout := errors.As(err, &netErr) && netErr.Timeout()
++
+ 		r.cond.L.Lock()
+-		r.readResults = append(r.readResults, readResult{buf: buf, err: err})
++		if isTimeout {
++			if n == 0 {
++				iobufpool.Put(buf)
++			} else {
++				r.readResults = append(r.readResults, readResult{buf: buf})
++			}
++		} else {
++			r.readResults = append(r.readResults, readResult{buf: buf, err: err})
++		}
+ 		if r.status == StatusStopping || err != nil {
+ 			r.status = StatusStopped
+ 			keepReading = false
+ 		}
++		r.cond.Broadcast()
+ 		r.cond.L.Unlock()
+-		r.cond.Broadcast()
+ 	}
+ }
+ 
+@@ -100,9 +113,12 @@
+ 		return r.r.Read(p)
+ 	}
+ 
+-	// Wait for results from the background reader
+-	for len(r.readResults) == 0 {
++	// Wait for results from the background reader or for it to stop without producing a result.
++	for len(r.readResults) == 0 && r.status != StatusStopped {
+ 		r.cond.Wait()
++	}
++	if len(r.readResults) == 0 {
++		return r.r.Read(p)
+ 	}
+ 	return r.readFromReadResults(p)
+ }

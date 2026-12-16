@@ -1,0 +1,13 @@
+--- a/internal/jwt/jwt.go
++++ b/internal/jwt/jwt.go
+@@ -155,8 +155,8 @@
+ func DecodeJWS(payload string) (*Claims, error) {
+ 	// decode returned id token to get expiry
+ 	s := strings.Split(payload, ".")
+-	if len(s) < 2 {
+-		return nil, errors.New("invalid token received")
++	if len(s) != 3 {
++		return nil, errors.New("invalid token received, token must have 3 parts")
+ 	}
+ 	decoded, err := base64.RawURLEncoding.DecodeString(s[1])
+ 	if err != nil {
