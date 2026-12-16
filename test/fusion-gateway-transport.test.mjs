@@ -95,6 +95,35 @@ test('malformed response identity or choices is rejected even with valid usage',
   }
 });
 
+test('preserves qualified nested cache-write counts without inventing their tariff', async () => {
+  for (const details of [
+    { cached_tokens: 7033, cache_write_tokens: 0, cache_write_tokens_details: { ttl_12h_tokens: 0, ttl_30m_tokens: 0 } },
+    { cached_tokens: 3, cache_write_tokens: 10, cache_write_tokens_details: { ttl_12h_tokens: 4, ttl_30m_tokens: 6 } },
+  ]) {
+    const usage = { prompt_tokens: 7036, completion_tokens: 1465, total_tokens: 8501,
+      prompt_tokens_details: details, completion_tokens_details: { reasoning_tokens: 1399 } };
+    const transport = client({ fetcher: async () => response({ ...payload(), usage }) });
+    const receipt = await transport.send(transport.prepare(request()));
+    assert.deepEqual(receipt.usage, usage);
+  }
+});
+
+test('rejects inconsistent, overlapping and unrecognized nested cache-write counts', async () => {
+  for (const details of [
+    { cache_write_tokens: 10, cache_write_tokens_details: { ttl_12h_tokens: 4, ttl_30m_tokens: 5 } },
+    { cache_write_tokens_details: { ttl_12h_tokens: 0, ttl_30m_tokens: 0 } },
+    { cache_write_tokens: 1, cache_write_tokens_details: { ttl_12h_tokens: -1, ttl_30m_tokens: 2 } },
+    { cache_write_tokens: 1, cache_write_tokens_details: { ttl_1h_tokens: 1 } },
+    { cache_write_tokens: 1, cache_write_tokens_details: { ttl_30m_tokens: '1' } },
+    { cached_tokens: 20, cache_write_tokens: 1, cache_write_tokens_details: { ttl_30m_tokens: 1 } },
+    { cache_write_tokens: 0, cache_write_tokens_details: [] },
+  ]) {
+    const transport = client({ fetcher: async () => response({ ...payload(),
+      usage: { ...payload().usage, prompt_tokens_details: details } }) });
+    await assert.rejects(transport.send(transport.prepare(request())), /gateway_invalid_usage/);
+  }
+});
+
 test('HTTP and network errors are redacted and never retried', async () => {
   let calls = 0;
   const transport = client({ fetcher: async () => { calls++; return new Response('private prompt and key', {

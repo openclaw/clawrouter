@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Accept consistent nested cache-write token counts in Fusion gateway receipts while keeping tariff qualification with the caller.
+
 - Reserve complete Fusion gateway worker groups before dispatch and retain unknown-call costs while settling successful siblings.
 
 - Add a caller-side Fusion gateway transport with pre-dispatch preparation, bounded responses and explicit unknown-call outcomes.

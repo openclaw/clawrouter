@@ -33,6 +33,8 @@ The only retained headers are HTTP status, `x-clawrouter-request-id` and `x-claw
 
 Usage is not an authoritative gateway charge. This transport does not estimate or settle cost. The caller must qualify tariffs, cache/modalities and service tiers separately, and must keep the server's own proxy-key budget enforcement. Do not infer per-call charges from concurrent aggregate usage or arbitrary upstream cost headers.
 
+When present, `prompt_tokens_details.cache_write_tokens_details` can contain `ttl_12h_tokens` and `ttl_30m_tokens`. Their nonnegative integer counts must sum to `cache_write_tokens`; cache reads plus writes cannot exceed input tokens. The nested counts remain intact for caller-side tariff qualification. Accepting a count does not establish its price.
+
 For reservation and settlement across parallel workers, use the [gateway worker-group adapter](fusion-gateway-workers.md).
 
 HTTPS is required except for explicit loopback HTTP. Redirects are rejected. Default limits are 1 MiB request, 2 MiB response and 120 seconds, including body reads. Cancellation and response-limit failures cancel an unfinished reader; cleanup does not wait indefinitely. No retries, logs, catalog lookups or other background calls are performed.

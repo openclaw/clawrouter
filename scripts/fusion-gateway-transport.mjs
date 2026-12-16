@@ -72,7 +72,12 @@ function validateUsage(usage) {
   }
   for (const key of ['prompt_tokens_details', 'completion_tokens_details']) {
     if (usage[key] !== undefined && (!object(usage[key])
-      || Object.values(usage[key]).some(value => !count(value)))) throw new Error('gateway_invalid_usage');
+      || Object.entries(usage[key]).some(([name, value]) => {
+        if (key !== 'prompt_tokens_details' || name !== 'cache_write_tokens_details') return !count(value);
+        if (!object(value) || Object.keys(value).some(ttl => !['ttl_12h_tokens', 'ttl_30m_tokens'].includes(ttl))
+          || Object.values(value).some(tokens => !count(tokens))) return true;
+        return (value.ttl_12h_tokens ?? 0) + (value.ttl_30m_tokens ?? 0) !== usage[key].cache_write_tokens;
+      }))) throw new Error('gateway_invalid_usage');
   }
   const input = usage.prompt_tokens_details ?? {}, output = usage.completion_tokens_details ?? {};
   if ((input.cached_tokens ?? 0) + (input.cache_write_tokens ?? 0) > usage.prompt_tokens
