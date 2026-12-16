@@ -63,9 +63,58 @@ test('baseline and reservation validation precede every model call', async () =>
   for (const change of [{ budgetMicros: 9 }, { initialCostMicros: Number.MAX_SAFE_INTEGER }, { attempts: [attempt('same'), attempt('same')] },
     { attempts: [attempt('one', -1)] }, { attempts: [] }, { verify: async () => ({ passed: false }) },
     { verify: async () => passed([NaN]) }, { verify: async () => passed(Array(2)) },
-    { attempts: Array.from({ length: 9 }, (_, i) => attempt(String(i))) }, { artifact: null }])
+    { attempts: Array.from({ length: 9 }, (_, i) => attempt(String(i))) }, { artifact: null }, { includePreviousAttempt: 'yes' }])
     await assert.rejects(runVerifiedRefinement({ ...base, ...change }));
   assert.equal(calls, 0);
+});
+
+test('opt-in repair context keeps rejected proposals separate from the verified baseline', async () => {
+  const broken = { id: 'broken' };
+  const result = await runVerifiedRefinement({ artifact: { id: 'seed' }, includePreviousAttempt: true,
+    attempts: [attempt('draft'), attempt('repair')], budgetMicros: 20,
+    invoke: async ({ id, baseline, previousAttempt }) => {
+      assert.equal(baseline.artifact.id, 'seed');
+      if (id === 'draft') { assert.equal(previousAttempt, null); return { artifact: broken, costMicros: 1 }; }
+      assert.equal(previousAttempt.status, 'failed-verification');
+      assert.equal(previousAttempt.artifact.id, 'broken');
+      assert.deepEqual(previousAttempt.verification, { passed: false, feedback: { expected: 'new', observed: 'old' } });
+      previousAttempt.artifact.id = 'mutated'; previousAttempt.verification.feedback.expected = 'mutated';
+      assert.equal(baseline.artifact.id, 'seed');
+      return { artifact: { id: 'fixed' }, costMicros: 2 };
+    },
+    verify: async ({ artifact }) => artifact.id === 'broken'
+      ? { passed: false, feedback: { expected: 'new', observed: 'old' } } : passed([artifact.id === 'seed' ? 10 : 5]),
+  });
+  assert.deepEqual(broken, { id: 'broken' });
+  assert.equal(result.artifact.id, 'fixed'); assert.equal(result.costMicros, 3);
+  assert.deepEqual(result.steps.map(step => step.status), ['failed-verification', 'accepted']);
+});
+
+test('repair context represents unusable and non-improving proposals without promoting them', async () => {
+  const result = await runVerifiedRefinement({ artifact: 'seed', includePreviousAttempt: true,
+    attempts: [attempt('empty'), attempt('worse'), attempt('last')], budgetMicros: 30,
+    invoke: async ({ id, baseline, previousAttempt }) => {
+      assert.equal(baseline.artifact, 'seed');
+      if (id === 'empty') return { artifact: null, costMicros: 1, feedback: 'invalid edits' };
+      if (id === 'worse') {
+        assert.equal(previousAttempt.status, 'unusable'); assert.equal(previousAttempt.artifact, null);
+        return { artifact: 'worse', costMicros: 1 };
+      }
+      assert.equal(previousAttempt.status, 'not-improved'); assert.equal(previousAttempt.artifact, 'worse');
+      assert.deepEqual(previousAttempt.verification.quality, [12]);
+      return { artifact: 'seed', costMicros: 1 };
+    }, verify: async ({ artifact }) => passed([artifact === 'worse' ? 12 : 10]),
+  });
+  assert.equal(result.artifact, 'seed'); assert.equal(result.improved, false);
+});
+
+test('previous proposal artifacts are omitted from callback arguments by default', async () => {
+  await runVerifiedRefinement({ artifact: 'seed', attempts: [attempt('one'), attempt('two')], budgetMicros: 20,
+    invoke: async args => {
+      assert.equal(Object.hasOwn(args, 'previousAttempt'), false);
+      return { artifact: 'candidate', costMicros: 1 };
+    }, verify: async () => passed([1]),
+  });
 });
 
 test('bad generation or verification receipts and callback errors stop without fallback', async () => {

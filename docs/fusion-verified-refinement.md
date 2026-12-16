@@ -47,6 +47,17 @@ the first attempt. A rejected candidate never becomes the next baseline.
 Return `{ artifact, costMicros }`; explicit `artifact: null` is an unusable
 candidate and may include a cloneable `feedback` value. It remains charged.
 
+Set `includePreviousAttempt: true` to give the adapter a cloned `previousAttempt`
+alongside the verified baseline. It is `null` on the first call, then contains
+the preceding attempt's ID, model, cost, status, artifact and verification.
+This lets a worker repair a rejected proposal using its actual source and
+[counterexample feedback](fusion-counterexample-feedback.md). A failed or
+non-improving proposal remains unverified input; it never replaces `baseline`.
+An unusable proposal has `artifact: null`. This context is omitted by default,
+is not added to step logs or final results, and retains only the latest attempt.
+The adapter chooses how to present it and must return a complete candidate for
+the usual verification and quality checks.
+
 `budgetMicros` caps additional generation costs. The sum of all attempt bounds
 must fit before the baseline is checked or any model is invoked. The adapter
 must reserve its conservative bound before dispatch, report actual cost, and
