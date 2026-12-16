@@ -1,0 +1,550 @@
+{
+  "pin": "af62f6560f1f7c83c46b5fa8c8aa5d2868696ffe2a804bfd6cff2773f280c7b7",
+  "rows": [
+    {
+      "id": "original",
+      "passed": true,
+      "metrics": null,
+      "receiptSha256": "6b1f4c86ac6e41bd7133b8ea73cff99b31d6b673184d03e034dfbb09a64fd9cc"
+    },
+    {
+      "id": "public",
+      "passed": true,
+      "metrics": {
+        "actualSha256": "5799e9697bab158066592906cc23e71862b0073ef5aaef0524980916cd266102",
+        "cases": 4,
+        "expectedSha256": "5799e9697bab158066592906cc23e71862b0073ef5aaef0524980916cd266102",
+        "failures": [],
+        "mismatches": 0,
+        "split": "public"
+      },
+      "receiptSha256": "1fc23d689377c7e0770ca9e83d319c02b1dc6f0363df7479471e8d8b0457e9ce"
+    },
+    {
+      "id": "hidden",
+      "passed": true,
+      "metrics": {
+        "actualSha256": "c672a431f5eecb4a29ac0eb16c129bce86667139eae39c15e2e768eb72c500ab",
+        "cases": 14,
+        "expectedSha256": "c672a431f5eecb4a29ac0eb16c129bce86667139eae39c15e2e768eb72c500ab",
+        "failures": [],
+        "mismatches": 0,
+        "split": "hidden"
+      },
+      "receiptSha256": "81b6891066fe305bbfa1e1eee47f9941b9a0bc5af5028772eec0527733705bbc"
+    },
+    {
+      "id": "types",
+      "passed": true,
+      "metrics": {
+        "actualSha256": "e0e62f8b945fb2e0586e847e946d4b954d732c46755b0670bb141c4224ab2e21",
+        "cases": 3,
+        "expectedSha256": "e0e62f8b945fb2e0586e847e946d4b954d732c46755b0670bb141c4224ab2e21",
+        "failures": [],
+        "mismatches": 0
+      },
+      "receiptSha256": "592d4bf80d67ea0d6ddf0a1b1182b4ee070660abc1e27ca6ea5ddcb8ff665e58"
+    },
+    {
+      "id": "views",
+      "passed": true,
+      "metrics": {
+        "actualSha256": "07992e8cb501c42f56a579fa0818cbe8562cb6decffcfb6a6e122cb4d9084dcd",
+        "cases": 5,
+        "expectedSha256": "07992e8cb501c42f56a579fa0818cbe8562cb6decffcfb6a6e122cb4d9084dcd",
+        "failures": [],
+        "mismatches": 0
+      },
+      "receiptSha256": "83ad55d0492fd4d8df049c3195e5d84e55cfd8b9969d191ff175be63439c3a60"
+    },
+    {
+      "id": "revisit",
+      "passed": true,
+      "metrics": null,
+      "receiptSha256": "7c433f7a4599200cfd4db853cf4c819c97c1fd2fb03a1709c983355d3b63c60b"
+    },
+    {
+      "id": "normalization",
+      "passed": true,
+      "metrics": {
+        "actualSha256": "e0e62f8b945fb2e0586e847e946d4b954d732c46755b0670bb141c4224ab2e21",
+        "cases": 3,
+        "expectedSha256": "e0e62f8b945fb2e0586e847e946d4b954d732c46755b0670bb141c4224ab2e21",
+        "failures": [],
+        "mismatches": 0
+      },
+      "receiptSha256": "1cb122d73bbb1a7396c60c027e3be7009ec7d725447c96df8ee9dbdf98d1d8da"
+    }
+  ],
+  "performance": [
+    {
+      "id": "strong-before",
+      "metrics": {
+        "copiesPerSize": 4,
+        "rows": [
+          {
+            "medianNs": 86501,
+            "samplesNs": [
+              101084,
+              86501,
+              77875
+            ],
+            "size": 256
+          },
+          {
+            "medianNs": 160127,
+            "samplesNs": [
+              165793,
+              149043,
+              160127
+            ],
+            "size": 512
+          },
+          {
+            "medianNs": 296753,
+            "samplesNs": [
+              347837,
+              285004,
+              296753
+            ],
+            "size": 1024
+          },
+          {
+            "medianNs": 597424,
+            "samplesNs": [
+              621591,
+              597424,
+              572632
+            ],
+            "size": 2048
+          },
+          {
+            "medianNs": 1157431,
+            "samplesNs": [
+              1192097,
+              1153264,
+              1157431
+            ],
+            "size": 4096
+          }
+        ],
+        "samplesPerSize": 3,
+        "topology": "distinct nodes, two references per node"
+      },
+      "receiptSha256": "ef2b0192aa393aa0af4df82543d58216b7d111af52ae34cd95a31f73765fcc01"
+    },
+    {
+      "id": "repaired",
+      "metrics": {
+        "copiesPerSize": 4,
+        "rows": [
+          {
+            "medianNs": 67126,
+            "samplesNs": [
+              65793,
+              67126,
+              68709
+            ],
+            "size": 256
+          },
+          {
+            "medianNs": 109918,
+            "samplesNs": [
+              118252,
+              105668,
+              109918
+            ],
+            "size": 512
+          },
+          {
+            "medianNs": 205044,
+            "samplesNs": [
+              205044,
+              213045,
+              203378
+            ],
+            "size": 1024
+          },
+          {
+            "medianNs": 411338,
+            "samplesNs": [
+              411338,
+              420463,
+              399255
+            ],
+            "size": 2048
+          },
+          {
+            "medianNs": 815635,
+            "samplesNs": [
+              815635,
+              792718,
+              833635
+            ],
+            "size": 4096
+          }
+        ],
+        "samplesPerSize": 3,
+        "topology": "distinct nodes, two references per node"
+      },
+      "receiptSha256": "ba97ea31fc88a594c20237f1c8f7cb0005e1b0ed2a87e73b25e703982868f433"
+    },
+    {
+      "id": "strong-after",
+      "metrics": {
+        "copiesPerSize": 4,
+        "rows": [
+          {
+            "medianNs": 94168,
+            "samplesNs": [
+              96543,
+              80376,
+              94168
+            ],
+            "size": 256
+          },
+          {
+            "medianNs": 157252,
+            "samplesNs": [
+              160627,
+              157252,
+              142085
+            ],
+            "size": 512
+          },
+          {
+            "medianNs": 299128,
+            "samplesNs": [
+              286461,
+              299128,
+              302171
+            ],
+            "size": 1024
+          },
+          {
+            "medianNs": 589924,
+            "samplesNs": [
+              600799,
+              565924,
+              589924
+            ],
+            "size": 2048
+          },
+          {
+            "medianNs": 1146722,
+            "samplesNs": [
+              1146722,
+              1127805,
+              1148431
+            ],
+            "size": 4096
+          }
+        ],
+        "samplesPerSize": 3,
+        "topology": "distinct nodes, two references per node"
+      },
+      "receiptSha256": "4a7d515804aaee04afbbe28f1729617cb3e0f87d3ea81f3fe045aeb55be48815"
+    }
+  ],
+  "scaling": {
+    "rows": [
+      {
+        "size": 256,
+        "strongBeforeNs": 86501,
+        "strongAfterNs": 94168,
+        "candidateNs": 67126,
+        "slowdown": 0.7760141501254321,
+        "bracketRatio": 1.0886348134703645
+      },
+      {
+        "size": 512,
+        "strongBeforeNs": 160127,
+        "strongAfterNs": 157252,
+        "candidateNs": 109918,
+        "slowdown": 0.6989926996159032,
+        "bracketRatio": 1.018282756340142
+      },
+      {
+        "size": 1024,
+        "strongBeforeNs": 296753,
+        "strongAfterNs": 299128,
+        "candidateNs": 205044,
+        "slowdown": 0.6909584738823197,
+        "bracketRatio": 1.0080032889305248
+      },
+      {
+        "size": 2048,
+        "strongBeforeNs": 597424,
+        "strongAfterNs": 589924,
+        "candidateNs": 411338,
+        "slowdown": 0.6972728690475384,
+        "bracketRatio": 1.0127135020782339
+      },
+      {
+        "size": 4096,
+        "strongBeforeNs": 1157431,
+        "strongAfterNs": 1146722,
+        "candidateNs": 815635,
+        "slowdown": 0.711275269856164,
+        "bracketRatio": 1.0093387935349631
+      }
+    ],
+    "growth1024to4096": 3.9778535338756558,
+    "costRatio": 0.11151391448721268,
+    "qualified": true
+  },
+  "correctness": true,
+  "passed": true,
+  "newNativeRuns": 10,
+  "newModelCalls": 1,
+  "newCostMicros": 3151,
+  "spentOrReservedMicros": 349511353,
+  "lineageCostMicros": 7321,
+  "lineageNormalizedMicros": 6735,
+  "productionQualified": false,
+  "scope": "One Luna repair of the matched-information cheap draft using deterministic failed-check summaries, then all existing correctness gates. No new strong-model critique. Inherits the earlier public specification and its Sol-derived diagnostics. Exposed development only. Viability gate: full correctness, at most half direct Sol model cost, no more than 2x largest-graph median slowdown, growth<=8, strong bracket drift<=2.",
+  "sourceRevision": "c21a473bc69560e3112a7e28176fd9c8150bf08a",
+  "resultSha256": "ed544907de7d86a038a2c0f50d6e85b34ec692fc3c2ef36062692ea207e6e364",
+  "patches": [
+    {
+      "kind": "full",
+      "path": "fusion-graph-test-repair.patch",
+      "sha256": "9aa6e67655b2f29c97214b39d33a0b7636891b11d4fde5628b1a2ad6fb30f460",
+      "baseSha256": "d7e4d160271666fdaea91555b7bc96be1650e10f4221b304dbcfefd2949af112",
+      "candidateSha256": "4179b99964fa8d8056c35f71ffe9fa6920fc97f5649ca03547e808a209b34328"
+    },
+    {
+      "kind": "incremental",
+      "path": "fusion-graph-test-repair-delta.patch",
+      "sha256": "a05112578a52c420be4e4be9ec0128ff77696ab9188218cf857de62557ff8bdc",
+      "baseSha256": "7b20b431d3fbbb94122327863d4499be99c389c858030189a03f26bda3cb97a8",
+      "candidateSha256": "4179b99964fa8d8056c35f71ffe9fa6920fc97f5649ca03547e808a209b34328"
+    }
+  ],
+  "generationAudit": {
+    "pin": "295ea6115fa7bfdab052f1e1a9500057ca5b2edc4b7010d5d2c7300a8b034c35",
+    "status": "audited",
+    "records": [
+      {
+        "number": 1,
+        "id": "test-feedback-repair",
+        "arm": "test-feedback",
+        "model": "openai/gpt-6-luna",
+        "costMicros": 3151,
+        "normalizedMicros": 2823,
+        "usage": {
+          "uncachedInputTokens": 3,
+          "cacheReadInputTokens": 0,
+          "cacheWriteInputTokens": 13101,
+          "cacheWrite1hInputTokens": 0,
+          "outputTokens": 3025
+        },
+        "disposition": "complete",
+        "answer": null,
+        "elapsedMs": 22153.839208
+      }
+    ],
+    "newCostMicros": 3151,
+    "spentOrReservedMicros": 349511353,
+    "protocolSha256": "295ea6115fa7bfdab052f1e1a9500057ca5b2edc4b7010d5d2c7300a8b034c35",
+    "journalSha256": "fc48855b22b9875ef4961b787e6befa207ac0f49026c0cb2a769f14341c1d27b",
+    "stateSha256": "633ab72d6ecbd2279e8c0843775b176e39204c12c429f0022e198552be34b7e5"
+  },
+  "strongReference": {
+    "id": "direct-strong",
+    "model": "openai/gpt-6.1-sol",
+    "costMicros": 65651,
+    "normalizedMicros": 60498,
+    "checks": [
+      {
+        "id": "original",
+        "passed": true,
+        "metrics": null,
+        "receiptSha256": "c031d8b0ec6d25776123ba2dea42bcdf429281f54ef1bfeac19f7cd48b1776a9"
+      },
+      {
+        "id": "public",
+        "passed": true,
+        "metrics": {
+          "actualSha256": "5799e9697bab158066592906cc23e71862b0073ef5aaef0524980916cd266102",
+          "cases": 4,
+          "expectedSha256": "5799e9697bab158066592906cc23e71862b0073ef5aaef0524980916cd266102",
+          "failures": [],
+          "mismatches": 0,
+          "split": "public"
+        },
+        "receiptSha256": "2060fa74cae771056bd7701e56c0c710afcb5c2a59331551ad57893d5f8819e5"
+      },
+      {
+        "id": "hidden",
+        "passed": true,
+        "metrics": {
+          "actualSha256": "c672a431f5eecb4a29ac0eb16c129bce86667139eae39c15e2e768eb72c500ab",
+          "cases": 14,
+          "expectedSha256": "c672a431f5eecb4a29ac0eb16c129bce86667139eae39c15e2e768eb72c500ab",
+          "failures": [],
+          "mismatches": 0,
+          "split": "hidden"
+        },
+        "receiptSha256": "8cd2e6825af6e2feaad7dc1cc985dd51e4e3671823a37a7a04115bb3bd6ae8a2"
+      },
+      {
+        "id": "types",
+        "passed": true,
+        "metrics": {
+          "actualSha256": "e0e62f8b945fb2e0586e847e946d4b954d732c46755b0670bb141c4224ab2e21",
+          "cases": 3,
+          "expectedSha256": "e0e62f8b945fb2e0586e847e946d4b954d732c46755b0670bb141c4224ab2e21",
+          "failures": [],
+          "mismatches": 0
+        },
+        "receiptSha256": "c82f6c57550b70d458df84cf6689ed3eb5825db38489060c1345a06ee0e5e901"
+      },
+      {
+        "id": "views",
+        "passed": true,
+        "metrics": {
+          "actualSha256": "07992e8cb501c42f56a579fa0818cbe8562cb6decffcfb6a6e122cb4d9084dcd",
+          "cases": 5,
+          "expectedSha256": "07992e8cb501c42f56a579fa0818cbe8562cb6decffcfb6a6e122cb4d9084dcd",
+          "failures": [],
+          "mismatches": 0
+        },
+        "receiptSha256": "185fb5388a6a190a608109efa75c9770cb71babcb6926bcfa617bffa50f5a8b4"
+      },
+      {
+        "id": "revisit",
+        "passed": true,
+        "metrics": null,
+        "receiptSha256": "de80c91b96378f3dfcb243b97e61baa30639b201a43f2f835ef90533fcd0a291"
+      },
+      {
+        "id": "normalization",
+        "passed": true,
+        "metrics": {
+          "actualSha256": "e0e62f8b945fb2e0586e847e946d4b954d732c46755b0670bb141c4224ab2e21",
+          "cases": 3,
+          "expectedSha256": "e0e62f8b945fb2e0586e847e946d4b954d732c46755b0670bb141c4224ab2e21",
+          "failures": [],
+          "mismatches": 0
+        },
+        "receiptSha256": "e88a1332be60851fc0c0421f6eeabc6882d70c91f11b5817679c4185ddf346f0"
+      }
+    ],
+    "correctness": true,
+    "performance": {
+      "metrics": {
+        "copiesPerSize": 4,
+        "rows": [
+          {
+            "medianNs": 422081,
+            "samplesNs": [
+              426665,
+              120332,
+              422081
+            ],
+            "size": 256
+          },
+          {
+            "medianNs": 313748,
+            "samplesNs": [
+              313748,
+              215707,
+              648372
+            ],
+            "size": 512
+          },
+          {
+            "medianNs": 493581,
+            "samplesNs": [
+              459081,
+              493581,
+              625706
+            ],
+            "size": 1024
+          },
+          {
+            "medianNs": 1237952,
+            "samplesNs": [
+              1237952,
+              2014531,
+              1075120
+            ],
+            "size": 2048
+          },
+          {
+            "medianNs": 2594154,
+            "samplesNs": [
+              2363614,
+              2619237,
+              2594154
+            ],
+            "size": 4096
+          }
+        ],
+        "samplesPerSize": 3,
+        "topology": "distinct nodes, two references per node"
+      },
+      "receiptSha256": "10da235543fa82338f6766193070a853c8950b396eef0ef75126c422831f337a",
+      "gate": {
+        "rows": [
+          {
+            "size": 256,
+            "oldBeforeNs": 300373,
+            "oldAfterNs": 303665,
+            "optimizedNs": 422081,
+            "speedup": 0.7116477642916881,
+            "bracketRatio": 1.0109597067645895
+          },
+          {
+            "size": 512,
+            "oldBeforeNs": 1002328,
+            "oldAfterNs": 1033495,
+            "optimizedNs": 313748,
+            "speedup": 3.1946912809005954,
+            "bracketRatio": 1.0310946117438602
+          },
+          {
+            "size": 1024,
+            "oldBeforeNs": 4093063,
+            "oldAfterNs": 3797939,
+            "optimizedNs": 493581,
+            "speedup": 7.694662071676179,
+            "bracketRatio": 1.0777063559999251
+          },
+          {
+            "size": 2048,
+            "oldBeforeNs": 16582625,
+            "oldAfterNs": 14498510,
+            "optimizedNs": 1237952,
+            "speedup": 11.711689952437574,
+            "bracketRatio": 1.143746840192544
+          },
+          {
+            "size": 4096,
+            "oldBeforeNs": 62997809,
+            "oldAfterNs": 58542998,
+            "optimizedNs": 2594154,
+            "speedup": 22.567279351958287,
+            "bracketRatio": 1.076094685140655
+          }
+        ],
+        "growth1024to4096": 5.255781725795766,
+        "qualified": true
+      }
+    },
+    "passed": true
+  },
+  "image": "sha256:c59fe23cdf08e526f1fafc05c01fd8af7af45fabdd808faf9c3688299aeb6881",
+  "toolchain": {
+    "version": "go version go1.27.3 darwin/arm64",
+    "goSha256": "60fa7fbaac037e24462915e8c19a1c73b02f548df0098b323823d6fbcdd0c764",
+    "inspectorSha256": "ee7dbb15eb0673fea6599d60d0fcefee1816042ee511f356a6072daeb31a3578"
+  },
+  "limitations": [
+    "One exposed task; no general or prospective gain established.",
+    "Initial cheap draft inherited public diagnostics from prior mixed-model development, including a Sol critique.",
+    "One deterministic repair with failed-case summaries received after the draft. Direct Sol received no comparable second step.",
+    "Estimated marginal model costs exclude production of inherited specification, native execution, test development and independent review."
+  ]
+}

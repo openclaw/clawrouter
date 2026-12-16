@@ -30,6 +30,15 @@ export function graphScaleGate(before,optimized,after){
  return{rows,growth1024to4096:growth,qualified:largest.speedup>=2&&growth<=8&&largest.bracketRatio<=2};
 }
 
+export function graphRepairGate(before,candidate,after,lineageCostMicros,strongCostMicros){
+ assert.ok(Number.isSafeInteger(lineageCostMicros)&&lineageCostMicros>=0,'invalid workflow cost');
+ assert.ok(Number.isSafeInteger(strongCostMicros)&&strongCostMicros>0,'invalid control cost');
+ for(const value of [before,candidate,after])assert.deepEqual(value.rows.map(r=>r.size),graphScaleSizes);
+ const rows=graphScaleSizes.map((size,i)=>{const a=before.rows[i].medianNs,b=after.rows[i].medianNs,n=candidate.rows[i].medianNs;assert.ok([a,b,n].every(v=>Number.isSafeInteger(v)&&v>0));return{size,strongBeforeNs:a,strongAfterNs:b,candidateNs:n,slowdown:n/Math.min(a,b),bracketRatio:Math.max(a,b)/Math.min(a,b)};});
+ const largest=rows.at(-1),growth=largest.candidateNs/rows.find(r=>r.size===1024).candidateNs;
+ return{rows,growth1024to4096:growth,costRatio:lineageCostMicros/strongCostMicros,qualified:largest.slowdown<=2&&growth<=8&&largest.bracketRatio<=2&&lineageCostMicros<=strongCostMicros/2};
+}
+
 export function graphScaleInput(text){
  let parsed;
  try{parsed=JSON.parse(text);}catch(error){if(!(error instanceof SyntaxError))throw error;}
@@ -48,5 +57,6 @@ if(process.argv[1]===fileURLToPath(import.meta.url)){
  const [mode,...paths]=process.argv.slice(2);
  if(mode==="fixture"&&paths.length===0)process.stdout.write(graphScaleFixture.content);
  else if(mode==="compare"&&paths.length===3){const values=paths.map(path=>{assert.ok(statSync(path).size<=2*1024*1024,"receipt too large");return graphScaleInput(readFileSync(path,"utf8"));});process.stdout.write(JSON.stringify(graphScaleGate(...values),null,2)+"\n");}
- else{console.error("usage: node scripts/fusion-graph-scale.mjs fixture | compare <old-before.json> <optimized.json> <old-after.json>");process.exitCode=1;}
+ else if(mode==="compare-repair"&&paths.length===5){const values=paths.slice(0,3).map(path=>{assert.ok(statSync(path).size<=2*1024*1024,"receipt too large");return graphScaleInput(readFileSync(path,"utf8"));});assert.ok(paths.slice(3).every(value=>/^(0|[1-9][0-9]*)$/.test(value)),'costs must be integer microdollars');process.stdout.write(JSON.stringify(graphRepairGate(...values,...paths.slice(3).map(Number)),null,2)+"\n");}
+ else{console.error("usage: node scripts/fusion-graph-scale.mjs fixture | compare <old-before.json> <optimized.json> <old-after.json> | compare-repair <control-before.json> <candidate.json> <control-after.json> <workflow-microdollars> <control-microdollars>");process.exitCode=1;}
 }

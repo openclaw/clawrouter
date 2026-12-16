@@ -1,0 +1,309 @@
+--- a/copystructure.go
++++ b/copystructure.go
+@@ -94,39 +94,284 @@
+ }
+ 
+ func (c Config) Copy(v interface{}) (interface{}, error) {
+-	if c.Lock && reflect.ValueOf(v).Kind() != reflect.Ptr {
++	if c.Lock && (reflect.ValueOf(v).Kind() != reflect.Ptr) {
+ 		return nil, errPointerRequired
+ 	}
+-
+-	w := new(walker)
+-	if c.Lock {
+-		w.useLocks = true
+-	}
+-
+ 	if c.Copiers == nil {
+ 		c.Copiers = Copiers
+ 	}
+-	w.copiers = c.Copiers
+-
+ 	if c.ShallowCopiers == nil {
+ 		c.ShallowCopiers = ShallowCopiers
+ 	}
+-	w.shallowCopiers = c.ShallowCopiers
+-
+-	err := reflectwalk.Walk(v, w)
++	w := &graphCopier{
++		copiers: c.Copiers, shallowCopiers: c.ShallowCopiers,
++		useLocks: c.Lock, memo: make(map[graphRefKey][]graphMemo),
++		activeLocks: make(map[uintptr]bool),
++	}
++	out, err := w.copy(reflect.ValueOf(v))
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-
+-	// Get the result. If the result is nil, then we want to turn it
+-	// into a typed nil if we can.
+-	result := w.Result
+-	if result == nil {
+-		val := reflect.ValueOf(v)
+-		result = reflect.Indirect(reflect.New(val.Type())).Interface()
+-	}
+-
+-	return result, nil
++	if !out.IsValid() {
++		return nil, nil
++	}
++	return out.Interface(), nil
++}
++
++type graphRefKey struct {
++	kind reflect.Kind
++	addr uintptr
++	len  int
++	cap  int
++}
++
++type graphMemo struct {
++	typ reflect.Type
++	val reflect.Value
++}
++
++type graphCopier struct {
++	copiers        map[reflect.Type]CopierFunc
++	shallowCopiers map[reflect.Type]struct{}
++	useLocks       bool
++	memo           map[graphRefKey][]graphMemo
++	activeLocks    map[uintptr]bool
++}
++
++func (w *graphCopier) remembered(key graphRefKey, typ reflect.Type) (reflect.Value, bool) {
++	for _, entry := range w.memo[key] {
++		if entry.typ == typ {
++			return entry.val, true
++		}
++		if val, ok := convertReference(entry.val, typ); ok {
++			return val, true
++		}
++	}
++	return reflect.Value{}, false
++}
++
++func convertReference(v reflect.Value, typ reflect.Type) (reflect.Value, bool) {
++	if !v.IsValid() {
++		return reflect.Value{}, false
++	}
++	if v.Type().ConvertibleTo(typ) {
++		return v.Convert(typ), true
++	}
++	if v.Kind() != reflect.Ptr || typ.Kind() != reflect.Ptr {
++		return reflect.Value{}, false
++	}
++	// Normalize defined pointer types through their unnamed pointer views.
++	// This permits legal conversions between pointers to compatible defined
++	// element types without treating unrelated pointers as the same reference.
++	from := reflect.PtrTo(v.Type().Elem())
++	to := reflect.PtrTo(typ.Elem())
++	if !v.Type().ConvertibleTo(from) || !from.ConvertibleTo(to) || !to.ConvertibleTo(typ) {
++		return reflect.Value{}, false
++	}
++	return v.Convert(from).Convert(to).Convert(typ), true
++}
++
++func (w *graphCopier) remember(key graphRefKey, typ reflect.Type, val reflect.Value) {
++	w.memo[key] = append(w.memo[key], graphMemo{typ: typ, val: val})
++}
++
++func (w *graphCopier) referenceKey(v reflect.Value) graphRefKey {
++	key := graphRefKey{kind: v.Kind()}
++	switch v.Kind() {
++	case reflect.Ptr, reflect.Map, reflect.Slice:
++		if v.IsNil() {
++			return key
++		}
++		key.addr = v.Pointer()
++		if v.Kind() == reflect.Slice {
++			key.len, key.cap = v.Len(), v.Cap()
++		}
++	}
++	return key
++}
++
++func (w *graphCopier) acquire(v reflect.Value) func() {
++	if !w.useLocks || !v.IsValid() || !v.CanInterface() {
++		return func() {}
++	}
++	type rlocker interface{ RLocker() sync.Locker }
++	var locker sync.Locker
++	if v.Kind() == reflect.Ptr {
++		switch l := v.Interface().(type) {
++		case rlocker:
++			if _, ok := l.(*sync.RWMutex); !ok {
++				locker = l.RLocker()
++			}
++		case sync.Locker:
++			locker = l
++		}
++	} else if v.CanAddr() {
++		switch l := v.Addr().Interface().(type) {
++		case rlocker:
++			if _, ok := l.(*sync.RWMutex); !ok {
++				locker = l.RLocker()
++			}
++		case sync.Locker:
++			locker = l
++		}
++	}
++	if locker == nil {
++		return func() {}
++	}
++	switch locker.(type) {
++	case *sync.Mutex, *sync.RWMutex:
++		return func() {}
++	}
++	lv := reflect.ValueOf(locker)
++	if lv.Kind() == reflect.Ptr {
++		id := lv.Pointer()
++		if w.activeLocks[id] {
++			return func() {}
++		}
++		w.activeLocks[id] = true
++		locker.Lock()
++		return func() {
++			locker.Unlock()
++			delete(w.activeLocks, id)
++		}
++	}
++	locker.Lock()
++	return locker.Unlock
++}
++
++func (w *graphCopier) copy(v reflect.Value) (reflect.Value, error) {
++	if !v.IsValid() {
++		return reflect.Value{}, nil
++	}
++	switch v.Kind() {
++	case reflect.Interface:
++		if v.IsNil() {
++			return reflect.Zero(v.Type()), nil
++		}
++		inner, err := w.copy(v.Elem())
++		if err != nil {
++			return reflect.Value{}, err
++		}
++		out := reflect.New(v.Type()).Elem()
++		out.Set(inner)
++		return out, nil
++	case reflect.Ptr:
++		if v.IsNil() {
++			return reflect.Zero(v.Type()), nil
++		}
++		if _, ok := w.shallowCopiers[v.Type()]; ok {
++			return v, nil
++		}
++		key := w.referenceKey(v)
++		if old, ok := w.remembered(key, v.Type()); ok {
++			return old, nil
++		}
++		out := reflect.New(v.Type().Elem())
++		if out.Type() != v.Type() {
++			var ok bool
++			out, ok = convertReference(out, v.Type())
++			if !ok {
++				return reflect.Value{}, errors.New("Copy cannot preserve pointer type " + v.Type().String())
++			}
++		}
++		w.remember(key, v.Type(), out)
++		unlock := w.acquire(v)
++		defer unlock()
++		value, err := w.copy(v.Elem())
++		if err != nil {
++			return reflect.Value{}, err
++		}
++		out.Elem().Set(value)
++		return out, nil
++	case reflect.Map:
++		if v.IsNil() {
++			return reflect.Zero(v.Type()), nil
++		}
++		key := w.referenceKey(v)
++		if old, ok := w.remembered(key, v.Type()); ok {
++			return old, nil
++		}
++		out := reflect.MakeMapWithSize(v.Type(), v.Len())
++		w.remember(key, v.Type(), out)
++		unlock := w.acquire(v)
++		defer unlock()
++		iter := v.MapRange()
++		for iter.Next() {
++			key, err := w.copy(iter.Key())
++			if err != nil {
++				return reflect.Value{}, err
++			}
++			value, err := w.copy(iter.Value())
++			if err != nil {
++				return reflect.Value{}, err
++			}
++			out.SetMapIndex(key, value)
++		}
++		return out, nil
++	case reflect.Slice:
++		if v.IsNil() {
++			return reflect.Zero(v.Type()), nil
++		}
++		key := w.referenceKey(v)
++		if old, ok := w.remembered(key, v.Type()); ok {
++			return old, nil
++		}
++		out := reflect.MakeSlice(v.Type(), v.Len(), v.Cap())
++		w.remember(key, v.Type(), out)
++		unlock := w.acquire(v)
++		defer unlock()
++		for i := 0; i < v.Len(); i++ {
++			value, err := w.copy(v.Index(i))
++			if err != nil {
++				return reflect.Value{}, err
++			}
++			out.Index(i).Set(value)
++		}
++		return out, nil
++	case reflect.Struct:
++		unlock := w.acquire(v)
++		defer unlock()
++		if copier, ok := w.copiers[v.Type()]; ok {
++			dup, err := copier(v.Interface())
++			if err != nil {
++				return reflect.Value{}, err
++			}
++			return reflect.ValueOf(dup), nil
++		}
++		out := reflect.New(v.Type()).Elem()
++		for i := 0; i < v.NumField(); i++ {
++			field := v.Type().Field(i)
++			if field.PkgPath != "" || field.Tag.Get(tagKey) == "ignore" {
++				continue
++			}
++			if field.Tag.Get(tagKey) == "shallow" {
++				out.Field(i).Set(v.Field(i))
++				continue
++			}
++			value, err := w.copy(v.Field(i))
++			if err != nil {
++				return reflect.Value{}, err
++			}
++			out.Field(i).Set(value)
++		}
++		return out, nil
++	case reflect.Array:
++		unlock := w.acquire(v)
++		defer unlock()
++		out := reflect.New(v.Type()).Elem()
++		for i := 0; i < v.Len(); i++ {
++			value, err := w.copy(v.Index(i))
++			if err != nil {
++				return reflect.Value{}, err
++			}
++			out.Index(i).Set(value)
++		}
++		return out, nil
++	default:
++		unlock := w.acquire(v)
++		defer unlock()
++		return v, nil
++	}
+ }
+ 
+ // Return the key used to index interfaces types we've seen. Store the number
