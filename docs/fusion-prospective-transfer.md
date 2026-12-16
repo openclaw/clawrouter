@@ -419,3 +419,9 @@ A [fresh-sandbox lifecycle screen](fusion-sandbox-launch-screen.md) compared
 create/start with detached launch without model calls. Detached launch missed
 the fixed improvement thresholds. The verifier launch default remains unchanged;
 these timings do not qualify a faster repository-repair route.
+
+A separate [independent regression cohort](fusion-independent-regressions.md)
+adds Levenshtein overflow and Unicode environment expansion coverage. Its
+original/public/full suites contain 23/27/32 top-level tests. Baseline and
+reference qualification is complete; it contributes no new model comparison
+or latency result to the totals above.

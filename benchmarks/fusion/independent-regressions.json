@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "scope": "Prospective repair requirements on two cached modules. Preserve all original Test/Fuzz bodies. Full-only regressions are excluded from model prompts.",
+  "tasks": [
+    {
+      "id": "distance",
+      "module": "github.com/agnivade/levenshtein",
+      "version": "v1.2.1",
+      "archiveSha256": "26bdb12f38a5ca1c45a666e8dea1c409189a383443fa14f4ff04f75af7022534",
+      "moduleH1": "h1:EHBY3UOn1gwdy/VbFwgo4cxecRznFk7fKWN1KOX7eoM=",
+      "editPath": "levenshtein.go",
+      "instruction": "Fix ComputeDistance returning wrapped distances when a remaining input exceeds 65,535 Unicode code points. Return the exact Levenshtein distance, including asymmetric inputs, reversed arguments, Unicode and common prefixes/suffixes. Preserve existing public APIs, empty/equal handling and all original tests. Normalization is not requested.",
+      "testViewTransformations": [
+        {
+          "path": "levenshtein_test.go",
+          "sourceSha256": "1b01c3a4fd299e46048e6ab503273d20c3795a91e497a0b83e640d9b83d0724f",
+          "compiledSha256": "d96f638d22200c798c4d5e4da446f2f16acb0a22cc96f48716989566869e02bb",
+          "scope": "Remove BenchmarkSimple/BenchmarkAll region and their two imports; retain all Test/Fuzz bodies byte-for-byte."
+        }
+      ],
+      "publicRegression": {
+        "path": "fusion_public_test.go",
+        "content": "package levenshtein_test\nimport(\"strings\";\"testing\"; agnivade \"github.com/agnivade/levenshtein\")\nfunc TestFusionDistanceOverflow(t *testing.T){for _,n:=range []int{65535,65536,65537}{s:=strings.Repeat(\"b\",n);if got:=agnivade.ComputeDistance(\"a\",s);got!=n{t.Errorf(\"length %d: got %d\",n,got)}}}\nfunc TestFusionDistanceReverse(t *testing.T){s:=strings.Repeat(\"b\",65536);if got:=agnivade.ComputeDistance(s,\"a\");got!=65536{t.Fatal(got)}}\n"
+      },
+      "fullOnlyRegression": {
+        "path": "fusion_hidden_test.go",
+        "content": "package levenshtein_test\nimport(\"strings\";\"testing\"; agnivade \"github.com/agnivade/levenshtein\")\nfunc TestFusionDistanceUnicodeOverflow(t *testing.T){for _,n:=range []int{65536,65539,70000}{s:=strings.Repeat(\"\u754c\",n);for _,pair:=range [][2]string{{\"\u00e9\",s},{s,\"\u00e9\"}}{if got:=agnivade.ComputeDistance(pair[0],pair[1]);got!=n{t.Errorf(\"%d: got %d\",n,got)}}}}\nfunc TestFusionDistanceSharedEdges(t *testing.T){s:=strings.Repeat(\"b\",65536);for _,pair:=range [][2]string{{\"prefix-a-suffix\",\"prefix-\"+s+\"-suffix\"},{\"a-tail\",s+\"-tail\"},{\"lead-a\",\"lead-\"+s}}{if got:=agnivade.ComputeDistance(pair[0],pair[1]);got!=65536{t.Fatal(got)}}}\nfunc TestFusionDistanceEmptyLong(t *testing.T){s:=strings.Repeat(\"\u754c\",70000);if agnivade.ComputeDistance(\"\",s)!=70000||agnivade.ComputeDistance(s,\"\")!=70000||agnivade.ComputeDistance(s,s)!=0{t.Fatal(\"empty/equal long inputs\")}}\n"
+      },
+      "fixtureFiles": [],
+      "runtimeImage": "sha256:ca8be5ea0879c003d435a1e1b3dbad973a3b4c82fc863445b60060401374ac70",
+      "sourceExposure": "development; no unseen-source claim"
+    },
+    {
+      "id": "shellwords",
+      "module": "github.com/mattn/go-shellwords",
+      "version": "v1.0.12",
+      "archiveSha256": "6d35c3edc92e47a06988788d683c1ad389719b55ef19d5a7f239ab4708b6da11",
+      "moduleH1": "h1:M2zGm7EW6UQJvDeQxo4T51eKPurbeFbe8WtebGE2xrk=",
+      "editPath": "shellwords.go",
+      "instruction": "Fix environment-variable expansion with Unicode literals or Unicode variable names. Parser.Parse with ParseEnv enabled must use complete rune-based variable names for Getenv and preserve adjacent Unicode text, braced/unbraced expansion, quoted fields and existing invalid-brace behavior. Preserve all other parser APIs and tests; no command execution behavior changes requested.",
+      "testViewTransformations": [],
+      "publicRegression": {
+        "path": "fusion_public_test.go",
+        "content": "package shellwords\nimport(\"reflect\";\"testing\")\nfunc TestFusionUnicodeEnvPrefix(t *testing.T){p:=NewParser();p.ParseEnv=true;p.Getenv=func(k string)string{if k==\"FOO\"{return \"bar\"};return \"BADKEY:\"+k};got,err:=p.Parse(\"\u00e9$FOO\");if err!=nil||!reflect.DeepEqual(got,[]string{\"\u00e9bar\"}){t.Fatalf(\"%q %v\",got,err)}}\nfunc TestFusionUnicodeEnvBraces(t *testing.T){p:=NewParser();p.ParseEnv=true;p.Getenv=func(k string)string{if k==\"FOO\"{return \"bar\"};return \"BADKEY:\"+k};got,err:=p.Parse(\"\u754c${FOO}\");if err!=nil||!reflect.DeepEqual(got,[]string{\"\u754cbar\"}){t.Fatalf(\"%q %v\",got,err)}}\n"
+      },
+      "fullOnlyRegression": {
+        "path": "fusion_hidden_test.go",
+        "content": "package shellwords\nimport(\"reflect\";\"testing\")\nfunc TestFusionUnicodeEnvCases(t *testing.T){for _,v:=range []struct{input string;want []string}{{\"\u03c0\u754c$FOO/\u7d42\",[]string{\"\u03c0\u754cbar/\u7d42\"}},{\"\u754c${FOO}$BAR\",[]string{\"\u754cbarbaz\"}},{\"$\u540d\u524d\",[]string{\"value\"}},{\"\u524d${\u540d\u524d}\u5f8c\",[]string{\"\u524dvalue\u5f8c\"}},{`\"\u00e9$FOO\"`,[]string{\"\u00e9bar\"}},{\"$FOO tail\",[]string{\"bar\",\"tail\"}}}{p:=NewParser();p.ParseEnv=true;p.Getenv=func(k string)string{return map[string]string{\"FOO\":\"bar\",\"BAR\":\"baz\",\"\u540d\u524d\":\"value\"}[k]};got,err:=p.Parse(v.input);if err!=nil||!reflect.DeepEqual(got,v.want){t.Errorf(\"%q => %q %v, want %q\",v.input,got,err,v.want)}}}\nfunc TestFusionUnicodeEnvInvalidBrace(t *testing.T){for _,s:=range []string{\"\u754c${FOO\", \"\u524d${FOO!}\"}{if got:=replaceEnv(func(string)string{return \"bad\"},s);got!=s{t.Errorf(\"%q => %q\",s,got)}}}\n"
+      },
+      "fixtureFiles": [
+        {
+          "path": "_example/pipe.go",
+          "sha256": "1a5840c6f1f68a4a644e9de3a504c3e3525bff4e54099af343456ba68e2ae860"
+        }
+      ],
+      "runtimeImage": "sha256:c59fe23cdf08e526f1fafc05c01fd8af7af45fabdd808faf9c3688299aeb6881",
+      "sourceExposure": "development; no unseen-source claim"
+    }
+  ]
+}

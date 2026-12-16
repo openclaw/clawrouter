@@ -1,0 +1,256 @@
+{
+  "version": 1,
+  "status": "qualified-regressions",
+  "modelCalls": 0,
+  "newCostMicros": 0,
+  "nativeChecks": 11,
+  "qualificationChecks": 10,
+  "maxConcurrentContainers": 1,
+  "originalTests": 23,
+  "publicTests": 27,
+  "fullTests": 32,
+  "rows": [
+    {
+      "task": "distance",
+      "mode": "original",
+      "valid": true,
+      "passed": true,
+      "topLevelTests": 4,
+      "failed": [],
+      "receiptSha256": "c5f2081134faf5d7842cab46efd2df6ef3b9d98aea78f3721f21e03a264819d2",
+      "image": "sha256:ca8be5ea0879c003d435a1e1b3dbad973a3b4c82fc863445b60060401374ac70",
+      "timings": {
+        "prepareMs": 51.89512500000001,
+        "totalMs": 5017.8809169999995,
+        "compileMs": 3456.7199579999997,
+        "binaryPreparationMs": 0.18475000000034925,
+        "sandboxStartMs": 327.841042,
+        "binaryUploadMs": 54.89237499999945,
+        "testsMs": 34.2934580000001,
+        "receiptMs": 942.5987089999999,
+        "cleanupMs": 149.45550000000003
+      }
+    },
+    {
+      "task": "distance",
+      "mode": "baseline-public",
+      "valid": true,
+      "passed": false,
+      "topLevelTests": 6,
+      "failed": [
+        "TestFusionDistanceOverflow",
+        "TestFusionDistanceReverse"
+      ],
+      "receiptSha256": "7aa4fee0bb37f4571c3e99fcbeefea12f687411688effc8372ba6f550620f286",
+      "image": "sha256:ca8be5ea0879c003d435a1e1b3dbad973a3b4c82fc863445b60060401374ac70",
+      "timings": {
+        "prepareMs": 36.89904200000092,
+        "totalMs": 1325.837125,
+        "compileMs": 169.18224999999984,
+        "binaryPreparationMs": 0.08654099999876053,
+        "sandboxStartMs": 271.8445840000004,
+        "binaryUploadMs": 106.06766600000083,
+        "testsMs": 65.75429199999962,
+        "receiptMs": 517.9366250000003,
+        "cleanupMs": 158.06612499999937
+      }
+    },
+    {
+      "task": "distance",
+      "mode": "baseline-full",
+      "valid": true,
+      "passed": false,
+      "topLevelTests": 9,
+      "failed": [
+        "TestFusionDistanceUnicodeOverflow",
+        "TestFusionDistanceSharedEdges",
+        "TestFusionDistanceOverflow",
+        "TestFusionDistanceReverse"
+      ],
+      "receiptSha256": "95552c61701d6b898badbee103615595512ce4484f2aed3573d297622702ae90",
+      "image": "sha256:ca8be5ea0879c003d435a1e1b3dbad973a3b4c82fc863445b60060401374ac70",
+      "timings": {
+        "prepareMs": 40.39387499999975,
+        "totalMs": 1102.697709,
+        "compileMs": 203.76833400000032,
+        "binaryPreparationMs": 0.19737499999973807,
+        "sandboxStartMs": 318.97612499999923,
+        "binaryUploadMs": 65.18620800000099,
+        "testsMs": 43.79712499999914,
+        "receiptMs": 59.78870800000004,
+        "cleanupMs": 370.5899590000008
+      }
+    },
+    {
+      "task": "distance",
+      "mode": "reference-public",
+      "valid": true,
+      "passed": true,
+      "topLevelTests": 6,
+      "failed": [],
+      "receiptSha256": "d28f725709ac9027ccadbb33442fa0bb70cf5ecd69918b713dbd236182852cc4",
+      "image": "sha256:ca8be5ea0879c003d435a1e1b3dbad973a3b4c82fc863445b60060401374ac70",
+      "timings": {
+        "prepareMs": 48.998999999999796,
+        "totalMs": 847.8458750000009,
+        "compileMs": 193.43691600000056,
+        "binaryPreparationMs": 0.08866699999998673,
+        "sandboxStartMs": 238.04333299999962,
+        "binaryUploadMs": 77.19787499999984,
+        "testsMs": 43.81837500000074,
+        "receiptMs": 63.62212499999987,
+        "cleanupMs": 182.63958400000047
+      }
+    },
+    {
+      "task": "distance",
+      "mode": "reference-full",
+      "valid": true,
+      "passed": true,
+      "topLevelTests": 9,
+      "failed": [],
+      "receiptSha256": "61f04eeca0daba1b1d4a7bc6041a7df59ab17f861402925468d2e3684e5e4e44",
+      "image": "sha256:ca8be5ea0879c003d435a1e1b3dbad973a3b4c82fc863445b60060401374ac70",
+      "timings": {
+        "prepareMs": 36.27375000000029,
+        "totalMs": 933.4437909999997,
+        "compileMs": 202.75079099999857,
+        "binaryPreparationMs": 0.10708400000112306,
+        "sandboxStartMs": 332.8126659999998,
+        "binaryUploadMs": 64.84570899999926,
+        "testsMs": 45.23741599999994,
+        "receiptMs": 63.522000000000844,
+        "cleanupMs": 187.89437499999985
+      }
+    },
+    {
+      "task": "shellwords",
+      "mode": "original",
+      "valid": true,
+      "passed": true,
+      "topLevelTests": 19,
+      "failed": [],
+      "receiptSha256": "cb9c5b8802286df036f64d58f4f188b89199065d0afce6c77aa03fdb7093715b",
+      "image": "sha256:c59fe23cdf08e526f1fafc05c01fd8af7af45fabdd808faf9c3688299aeb6881",
+      "timings": {
+        "prepareMs": 181.93016700000044,
+        "totalMs": 7394.893834,
+        "compileMs": 4855.522875000001,
+        "binaryPreparationMs": 0.21124999999847205,
+        "sandboxStartMs": 1095.3858750000018,
+        "binaryUploadMs": 104.34004199999981,
+        "testsMs": 49.04212499999994,
+        "receiptMs": 790.5452909999985,
+        "cleanupMs": 317.9162090000009
+      }
+    },
+    {
+      "task": "shellwords",
+      "mode": "baseline-public",
+      "valid": true,
+      "passed": false,
+      "topLevelTests": 21,
+      "failed": [
+        "TestFusionUnicodeEnvPrefix",
+        "TestFusionUnicodeEnvBraces"
+      ],
+      "receiptSha256": "edb0f4d89b18472d9042f1b5bdf57adc918beecb06cb280cb87e83baaf928790",
+      "image": "sha256:c59fe23cdf08e526f1fafc05c01fd8af7af45fabdd808faf9c3688299aeb6881",
+      "timings": {
+        "prepareMs": 44.75920799999949,
+        "totalMs": 1765.1945830000004,
+        "compileMs": 210.59741700000086,
+        "binaryPreparationMs": 0.08300000000053842,
+        "sandboxStartMs": 332.94383299999936,
+        "binaryUploadMs": 108.35062499999913,
+        "testsMs": 48.06179200000042,
+        "receiptMs": 503.8535000000011,
+        "cleanupMs": 516.5452079999995
+      }
+    },
+    {
+      "task": "shellwords",
+      "mode": "baseline-full",
+      "valid": true,
+      "passed": false,
+      "topLevelTests": 23,
+      "failed": [
+        "TestFusionUnicodeEnvCases",
+        "TestFusionUnicodeEnvPrefix",
+        "TestFusionUnicodeEnvBraces"
+      ],
+      "receiptSha256": "2e0f1005f7268ac81288dc923305b13f7f78c2565e1ec88b51d09632527eb3ec",
+      "image": "sha256:c59fe23cdf08e526f1fafc05c01fd8af7af45fabdd808faf9c3688299aeb6881",
+      "timings": {
+        "prepareMs": 50.09870799999953,
+        "totalMs": 1463.976666999999,
+        "compileMs": 226.27070900000035,
+        "binaryPreparationMs": 0.08424999999988358,
+        "sandboxStartMs": 603.0105829999993,
+        "binaryUploadMs": 99.15404200000012,
+        "testsMs": 46.11962499999936,
+        "receiptMs": 65.42062500000065,
+        "cleanupMs": 373.8181249999998
+      }
+    },
+    {
+      "task": "shellwords",
+      "mode": "reference-public",
+      "valid": true,
+      "passed": true,
+      "topLevelTests": 21,
+      "failed": [],
+      "receiptSha256": "710fb568ef194488a72d317709a1c6af24d3586f764befb7bc30f18fd9e116f3",
+      "image": "sha256:c59fe23cdf08e526f1fafc05c01fd8af7af45fabdd808faf9c3688299aeb6881",
+      "timings": {
+        "prepareMs": 49.5262500000008,
+        "totalMs": 1137.133749999999,
+        "compileMs": 204.76574999999866,
+        "binaryPreparationMs": 0.09033400000043912,
+        "sandboxStartMs": 398.76245800000106,
+        "binaryUploadMs": 98.25437500000044,
+        "testsMs": 45.796166999996785,
+        "receiptMs": 53.8315410000032,
+        "cleanupMs": 286.1068749999977
+      }
+    },
+    {
+      "task": "shellwords",
+      "mode": "reference-full",
+      "valid": true,
+      "passed": true,
+      "topLevelTests": 23,
+      "failed": [],
+      "receiptSha256": "6bdee65204802af964249dc8d2e04290366f08e3c2271890ee3c48783f2e2121",
+      "image": "sha256:c59fe23cdf08e526f1fafc05c01fd8af7af45fabdd808faf9c3688299aeb6881",
+      "timings": {
+        "prepareMs": 42.304667000000336,
+        "totalMs": 1029.4647089999999,
+        "compileMs": 198.59370800000033,
+        "binaryPreparationMs": 0.10945899999933317,
+        "sandboxStartMs": 355.8562079999974,
+        "binaryUploadMs": 118.07579199999964,
+        "testsMs": 48.55287500000122,
+        "receiptMs": 62.147000000000844,
+        "cleanupMs": 203.82500000000073
+      }
+    }
+  ],
+  "excludedRuntimeCheck": {
+    "task": "shellwords",
+    "mode": "original",
+    "topLevelTests": 19,
+    "valid": true,
+    "passed": false,
+    "failed": [
+      "TestShellRun",
+      "TestShellRunNoEnv",
+      "TestBacktick",
+      "TestBacktickMulti"
+    ],
+    "receiptSha256": "046cc3a240ea852fc9b2e7a1d6727770accefe8b7d743a05cd2578d40cdf831c",
+    "reason": "missing _example fixture and real Go CLI in initial runtime"
+  },
+  "distanceInputSha256": "57a94bf3713f37e8e1d9a07c686b81eaef2ec848727daba85164d638f7565b6b",
+  "shellwordsInputSha256": "da2b78dd2ce50cc8db493754cf343d7f60d3d11dff6f2d8327e1e2dc3ac59708"
+}
