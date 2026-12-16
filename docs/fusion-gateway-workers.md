@@ -70,3 +70,7 @@ not proof of upstream execution or a billing receipt.
 Older persisted entries are preserved as-is. They do not gain identities when a
 new invoker starts; new attempts get independent IDs. Consumers requiring exact
 call correlation must treat missing old identities as unqualified evidence.
+
+Use the [offline comparison audit](fusion-comparison-audit.md) to reconcile these
+identities, settled prices and artifact-bound full-test results before publishing
+a paired benchmark summary.
