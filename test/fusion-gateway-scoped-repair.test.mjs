@@ -524,3 +524,55 @@ test('optionally recovers only source-bound Go import blank lines', async () => 
   assert.equal(result.passed, true); assert.equal(state.requests.length, 1);
   assert.equal(result.admissions[0].recoveredEdits, 1);
 });
+
+test('rejected worker responses expose bounded reasons while preserving fallback and accounting', async t => {
+  for (const [name, bad, reason] of [
+    ['truncated', () => response('partial private-output', {choices: [{message: {role: 'assistant', content: 'partial private-output'}, finish_reason: 'length'}]}), 'response_truncated'],
+    ['invalid JSON', () => response('private-output-not-json'), 'invalid_json'],
+    ['invalid envelope', () => response(JSON.stringify({edits: [], privateField: 'private-output'})), 'invalid_edit_payload'],
+    ['too many edits', () => response(JSON.stringify({edits: Array.from({length: 9}, () => edit('first.js'))})), 'too_many_edits'],
+    ['anchor mismatch', () => response(JSON.stringify({edits: [{...edit('first.js'), search: 'private-output'}]})), 'source_anchor_mismatch'],
+    ['invalid edit shape', () => response(JSON.stringify({edits: [{...edit('first.js'), extra: 'private-output'}]})), 'invalid_anchored_edit_keys'],
+  ]) await t.test(name, async () => {
+    const state = setup({answer: ({prompt}, call) => call === 1 ? bad()
+      : response(JSON.stringify({edits: prompt.editableFiles.map(file => edit(file.path))}))});
+    const result = await runGatewayScopedRepair(state.config);
+    assert.equal(result.passed, true); assert.equal(state.requests.length, 3); assert.equal(result.costMicros, 15);
+    assert.equal(result.admissions[0].status, 'rejected'); assert.equal(result.admissions[0].reason, reason);
+    assert.ok(result.admissions.filter(row => row.status === 'admitted').every(row => !Object.hasOwn(row, 'reason')));
+    assert.equal(JSON.stringify(result).includes('private-output'), false);
+  });
+});
+
+test('line-range validation exposes its reason without accepting an invalid worker range', async t => {
+  for (const [value, reason] of [
+    [{path: 'first.js', startLine: 1, endLine: 2, replace: 'fixed'}, 'invalid_line_range'],
+    [{path: 'first.js', startLine: 1, endLine: 1, replace: 'fixed', extra: true}, 'invalid_line_edit_keys'],
+  ]) await t.test(reason, async () => {
+    const state = setup({answer: ({prompt}, call) => response(JSON.stringify({edits: call === 1 ? [value]
+      : prompt.editableFiles.map(file => ({path: file.path, startLine: 1, endLine: 1, replace: 'fixed'}))}))});
+    const result = await runGatewayScopedRepair({...state.config, editFormat: 'line-range'});
+    assert.equal(result.passed, true); assert.equal(result.admissions[0].reason, reason);
+    assert.equal(state.requests.length, 3); assert.equal(state.checked.length, 1);
+  });
+});
+
+test('unknown response dispositions cannot become arbitrary diagnostic text', async () => {
+  const state = setup(), base = state.config.transport; let calls = 0;
+  state.config.transport = {prepare: base.prepare, send: async (...args) => {
+    const receipt = await base.send(...args);
+    return ++calls === 1 ? {...receipt, disposition: 'private arbitrary error', content: null} : receipt;
+  }};
+  const result = await runGatewayScopedRepair(state.config);
+  assert.equal(result.passed, true); assert.equal(result.admissions[0].reason, 'response_incomplete');
+  assert.equal(JSON.stringify(result).includes('private arbitrary error'), false);
+});
+
+test('a rejected local repair retains its reason and still permits only the existing fallback', async () => {
+  const state = workerRepairSetup({repair: () => response('private repair text')});
+  const result = await runGatewayScopedRepair({...state.config, repairWorkerOnCompileFailure: true});
+  assert.equal(result.passed, true); assert.equal(state.requests.length, 4);
+  const repair = result.admissions.find(row => row.phase === 'worker-repair');
+  assert.equal(repair.status, 'rejected'); assert.equal(repair.reason, 'invalid_json');
+  assert.equal(JSON.stringify(result).includes('private repair text'), false);
+});

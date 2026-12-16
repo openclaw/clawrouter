@@ -12,6 +12,17 @@ const relativePath = value => typeof value === 'string' && value.length > 0 && v
 const knownEditError = error => error?.code === 'ERR_ASSERTION'
   || ['invalid_edits', 'invalid_edit_path_or_size'].includes(error?.message);
 
+const editRejectionReasons = new Set(['invalid_edits', 'invalid_edit_path_or_size', 'invalid_line_edit',
+  'invalid_line_edit_keys', 'invalid_line_range', 'invalid_line_replacement', 'invalid_anchored_edit',
+  'invalid_anchored_edit_keys', 'invalid_anchored_edit_text', 'invalid_source_anchor', 'source_anchor_mismatch',
+  'source_anchor_not_unique', 'overlapping_anchored_edits', 'edit_payload_too_large']);
+const responseRejectionReasons = new Map(['truncated', 'paused', 'empty', 'context_limit', 'unknown_stop',
+  'invalid_schema', 'unknown_content'].map(reason => [reason, 'response_' + reason]));
+const editRejectionReason = error => {
+  const reason = typeof error?.message === 'string' ? error.message.split('\n', 1)[0] : '';
+  return editRejectionReasons.has(reason) ? reason : 'invalid_edits';
+};
+
 function verificationOutcome(value, expectedTests) {
   if (value?.valid !== true || typeof value.passed !== 'boolean'
     || ['skipped', 'cancelled', 'todo'].some(key => value[key] !== undefined && value[key] !== 0)) {
@@ -116,11 +127,13 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
     if (receipt.disposition === 'refused' || hasNativeSafetyNotice(receipt.content)) throw new Error('provider_refused');
     const record = { id: row.id, phase, path: scope, status: 'rejected', recoveredEdits: 0 };
     admissions.push(record);
-    if (receipt.disposition !== 'complete') return null;
+    const reject = reason => { record.reason = reason; return null; };
+    if (receipt.disposition !== 'complete') return reject(responseRejectionReasons.get(receipt.disposition) ?? 'response_incomplete');
     let body;
-    try { body = JSON.parse(receipt.content); } catch { return null; }
+    try { body = JSON.parse(receipt.content); } catch { return reject('invalid_json'); }
     if (!body || typeof body !== 'object' || Array.isArray(body) || Object.keys(body).join(',') !== 'edits'
-      || !Array.isArray(body.edits) || body.edits.length > 8) return null;
+      || !Array.isArray(body.edits)) return reject('invalid_edit_payload');
+    if (body.edits.length > 8) return reject('too_many_edits');
     const editTask = scope ? { ...frozenTask, editPaths: [scope] } : frozenTask;
     const files = scope ? source.filter(file => file.path === scope) : source;
     const expected = Object.fromEntries(files.map(file => [file.path, digests[file.path]]));
@@ -131,20 +144,20 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
         edits = resolved.edits;
         record.completedLineEndings = resolved.completedLineEndings.length;
       }
-      catch (error) { if (!knownEditError(error)) throw error; return null; }
+      catch (error) { if (!knownEditError(error)) throw error; return reject(editRejectionReason(error)); }
     }
     if (edits.length) {
       try { applyAnchoredEdits(editTask, files, expected, edits, { relocateUniqueSearch }); }
       catch (error) {
         if (!knownEditError(error)) throw error;
         const code = error.message.split('\n')[0];
-        if (!['source_anchor_mismatch', 'source_anchor_not_unique'].includes(code) || !inspections.length) return null;
+        if (!['source_anchor_mismatch', 'source_anchor_not_unique'].includes(code) || !inspections.length) return reject(editRejectionReason(error));
         try {
           const recovered = recoverGoImportBlankLines({ files, expectedDigests: expected, edits,
             inspections: inspections.filter(item => files.some(file => file.path === item.path)) });
           applyAnchoredEdits(editTask, files, expected, recovered.edits, { relocateUniqueSearch });
           edits = recovered.edits; record.recoveredEdits = recovered.changedIndexes.length;
-        } catch (recoveryError) { if (!knownEditError(recoveryError)) throw recoveryError; return null; }
+        } catch (recoveryError) { if (!knownEditError(recoveryError)) throw recoveryError; return reject('import_recovery_failed'); }
       }
     }
     record.status = 'admitted';
