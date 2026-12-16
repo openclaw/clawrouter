@@ -1,0 +1,59 @@
+--- a/semver/semver.go
++++ b/semver/semver.go
+@@ -220,18 +220,19 @@
+ 	a := versionA[0]
+ 	b := versionB[0]
+ 
+-	aInt := false
+-	bInt := false
+-
+-	aI, err := strconv.Atoi(versionA[0])
+-	if err == nil {
+-		aInt = true
+-	}
+-
+-	bI, err := strconv.Atoi(versionB[0])
+-	if err == nil {
+-		bInt = true
+-	}
++	isNumeric := func(identifier string) bool {
++		if identifier == "" {
++			return false
++		}
++		for i := 0; i < len(identifier); i++ {
++			if identifier[i] < '0' || identifier[i] > '9' {
++				return false
++			}
++		}
++		return true
++	}
++	aInt := isNumeric(a)
++	bInt := isNumeric(b)
+ 
+ 	// Numeric identifiers always have lower precedence than non-numeric identifiers.
+ 	if aInt && !bInt {
+@@ -240,13 +241,20 @@
+ 		return 1
+ 	}
+ 
+-	// Handle Integer Comparison
++	// Compare numeric identifiers by magnitude without limiting their length.
+ 	if aInt && bInt {
+-		if aI > bI {
++		aNumber := strings.TrimLeft(a, "0")
++		bNumber := strings.TrimLeft(b, "0")
++		if len(aNumber) > len(bNumber) {
+ 			return 1
+-		} else if aI < bI {
++		} else if len(aNumber) < len(bNumber) {
+ 			return -1
+-		}
++		} else if aNumber > bNumber {
++			return 1
++		} else if aNumber < bNumber {
++			return -1
++		}
++		return recursivePreReleaseCompare(versionA[1:], versionB[1:])
+ 	}
+ 
+ 	// Handle String Comparison

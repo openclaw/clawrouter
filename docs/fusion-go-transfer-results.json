@@ -1,0 +1,441 @@
+{
+  "scope": "Two previously input-excluded sources. Independent cheap and strong drafts; both repair arms run only after cheap public failure, with identical cheap artifact and public feedback. All generation decisions precede hidden grading. No production or population claim.",
+  "sources": [
+    {
+      "label": "shellwords",
+      "source": {
+        "id": "github.com/mattn/go-shellwords@973b9d5391598d4ee601db46fa32f6e186a356ac",
+        "base": "973b9d5391598d4ee601db46fa32f6e186a356ac",
+        "oracle": "973b9d5391598d4ee601db46fa32f6e186a356ac",
+        "kind": "repair",
+        "referenceRole": "original-with-explicit-contract-oracle"
+      },
+      "archive": {
+        "module": "github.com/mattn/go-shellwords",
+        "version": "v1.0.12",
+        "sha256": "6d35c3edc92e47a06988788d683c1ad389719b55ef19d5a7f239ab4708b6da11",
+        "h1": "h1:M2zGm7EW6UQJvDeQxo4T51eKPurbeFbe8WtebGE2xrk="
+      }
+    },
+    {
+      "label": "semver",
+      "source": {
+        "id": "github.com/coreos/go-semver@c16f28124668daf02b2a32a431dec2f183977ffc",
+        "base": "c16f28124668daf02b2a32a431dec2f183977ffc",
+        "oracle": "c16f28124668daf02b2a32a431dec2f183977ffc",
+        "kind": "repair",
+        "referenceRole": "original-with-explicit-contract-oracle"
+      },
+      "archive": {
+        "module": "github.com/coreos/go-semver",
+        "version": "v0.3.1",
+        "sha256": "e72820542b5913afe0a52e956e0b3834e9fbb080641fed183117f862fab74e8a",
+        "h1": "h1:yi21YpKnrx1gt5R+la8n5WgS0kCrsPp33dmEyHReZr4="
+      }
+    }
+  ],
+  "baseline": [
+    {
+      "label": "shellwords",
+      "stage": "original",
+      "passed": true,
+      "topLevelTests": 19,
+      "tests": 26,
+      "receiptSha256": "cd9857cde002d71d6e032262005298499207b97b4cda9f539da1a404e046f5b1"
+    },
+    {
+      "label": "shellwords",
+      "stage": "public",
+      "passed": false,
+      "topLevelTests": 1,
+      "tests": 1,
+      "metrics": {
+        "actualSha256": "4e387e287e08152601a9d999537bef3921a2682beac75069494f86634fa64428",
+        "cases": 4,
+        "expectedSha256": "b72a135c5bc49f62a18c8c671fa68a1ffb2f938167225aec889f31848330f999",
+        "label": "shellwords",
+        "mismatches": 3,
+        "preview": [
+          0,
+          1,
+          2
+        ],
+        "split": "public"
+      },
+      "receiptSha256": "f80fdd067b6dfd7e385923efd6173fee43ae46cd7591ebb6957c29d3ef5d1488"
+    },
+    {
+      "label": "shellwords",
+      "stage": "hidden",
+      "passed": false,
+      "topLevelTests": 1,
+      "tests": 1,
+      "metrics": {
+        "actualSha256": "601d62c0553941d2a936e51d0ede08823efa9b36fd2312544381f9d084d7e599",
+        "cases": 69,
+        "expectedSha256": "211858dde8b59d3d98b775a6197d44b8b82026fa3273f7a3cb02531ab896156e",
+        "label": "shellwords",
+        "mismatches": 64,
+        "preview": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "split": "hidden"
+      },
+      "receiptSha256": "5530883b240b411ff7a1db6127c739c3c7d8f6e25c8655c5d7095ae1aba91f8b"
+    },
+    {
+      "label": "semver",
+      "stage": "original",
+      "passed": true,
+      "topLevelTests": 12,
+      "tests": 12,
+      "receiptSha256": "ebd205c0edb7ee979791aad29a81f0969a2a6d24ac05af6b4bf993628224c2a6"
+    },
+    {
+      "label": "semver",
+      "stage": "public",
+      "passed": false,
+      "topLevelTests": 1,
+      "tests": 1,
+      "metrics": {
+        "actualSha256": "23e75b208b1c0346ea8aacd7f5335ccc01603271ad4ad3395ed52dbcb5254f09",
+        "cases": 3,
+        "expectedSha256": "50cdb22fecc4d830aab8dfb5280dca39a4e18974f0adbe1f68cfcf2ce4ac497b",
+        "label": "semver",
+        "mismatches": 2,
+        "preview": [
+          0,
+          1
+        ],
+        "split": "public"
+      },
+      "receiptSha256": "d17b644ee828a2e6a11b58da9daa123a3bb25e1b1c92327f88d6c8159a60a891"
+    },
+    {
+      "label": "semver",
+      "stage": "hidden",
+      "passed": false,
+      "topLevelTests": 1,
+      "tests": 1,
+      "metrics": {
+        "actualSha256": "17e321c903374c3121cdea2055a9cc89616f401baa0474abee27aee393aa839c",
+        "cases": 464,
+        "expectedSha256": "934437ba1264a02aa760b970a951cb07df6708df03d4c94e31ffa71323f4ef25",
+        "label": "semver",
+        "mismatches": 36,
+        "preview": [
+          113,
+          114,
+          117,
+          128,
+          129,
+          132,
+          141,
+          142
+        ],
+        "split": "hidden"
+      },
+      "receiptSha256": "ff650b686223fd317cce37a7a8d69e591c4efd3480ea0b6b8e198f6f37692f84"
+    }
+  ],
+  "rows": [
+    {
+      "id": "shellwords/cheap",
+      "publicPassed": true,
+      "originalPassed": true,
+      "hiddenPassed": true,
+      "passed": true,
+      "hidden": {
+        "actualSha256": "211858dde8b59d3d98b775a6197d44b8b82026fa3273f7a3cb02531ab896156e",
+        "cases": 69,
+        "expectedSha256": "211858dde8b59d3d98b775a6197d44b8b82026fa3273f7a3cb02531ab896156e",
+        "label": "shellwords",
+        "mismatches": 0,
+        "preview": [],
+        "split": "hidden"
+      },
+      "calls": [
+        "shellwords/cheap"
+      ],
+      "costMicros": 794,
+      "normalizedMicros": 673,
+      "patches": [
+        {
+          "path": "fusion-shellwords-cheap.patch",
+          "sha256": "6b1b77f964a44e1103850886debb912570b12ff05a74bb5eda41b9f24b8ba95f",
+          "sourcePath": "shellwords.go",
+          "originalSha256": "b3fb64a0dd40932fd529efe1260d645f74ff81dd4321fb3011dda0c871df3d18",
+          "candidateSha256": "2cfc8342c2491e1cfb7913cb1841e020bfe64b43af71fa8de03dc53294b33db9"
+        }
+      ]
+    },
+    {
+      "id": "shellwords/strong",
+      "publicPassed": true,
+      "originalPassed": true,
+      "hiddenPassed": true,
+      "passed": true,
+      "hidden": {
+        "actualSha256": "211858dde8b59d3d98b775a6197d44b8b82026fa3273f7a3cb02531ab896156e",
+        "cases": 69,
+        "expectedSha256": "211858dde8b59d3d98b775a6197d44b8b82026fa3273f7a3cb02531ab896156e",
+        "label": "shellwords",
+        "mismatches": 0,
+        "preview": [],
+        "split": "hidden"
+      },
+      "calls": [
+        "shellwords/strong"
+      ],
+      "costMicros": 14396,
+      "normalizedMicros": 11990,
+      "patches": [
+        {
+          "path": "fusion-shellwords-strong.patch",
+          "sha256": "6b1b77f964a44e1103850886debb912570b12ff05a74bb5eda41b9f24b8ba95f",
+          "sourcePath": "shellwords.go",
+          "originalSha256": "b3fb64a0dd40932fd529efe1260d645f74ff81dd4321fb3011dda0c871df3d18",
+          "candidateSha256": "2cfc8342c2491e1cfb7913cb1841e020bfe64b43af71fa8de03dc53294b33db9"
+        }
+      ]
+    },
+    {
+      "id": "semver/cheap",
+      "publicPassed": true,
+      "originalPassed": true,
+      "hiddenPassed": true,
+      "passed": true,
+      "hidden": {
+        "actualSha256": "934437ba1264a02aa760b970a951cb07df6708df03d4c94e31ffa71323f4ef25",
+        "cases": 464,
+        "expectedSha256": "934437ba1264a02aa760b970a951cb07df6708df03d4c94e31ffa71323f4ef25",
+        "label": "semver",
+        "mismatches": 0,
+        "preview": [],
+        "split": "hidden"
+      },
+      "calls": [
+        "semver/cheap"
+      ],
+      "costMicros": 1166,
+      "normalizedMicros": 1057,
+      "patches": [
+        {
+          "path": "fusion-semver-cheap.patch",
+          "sha256": "d1e54c37cf7b761aa796ab60e2e5b8b6a3a3fa2678e316bcfc23231692ee15b1",
+          "sourcePath": "semver/semver.go",
+          "originalSha256": "9a7b1ca44c7c92a65c9f33e4f58bfbc902dd7650545b9652d53ad4d1fa2e427d",
+          "candidateSha256": "f5ec6174f3a3c85eec088ba56e299adae867066b738e870f55cf855373a05841"
+        }
+      ]
+    },
+    {
+      "id": "semver/strong",
+      "publicPassed": true,
+      "originalPassed": true,
+      "hiddenPassed": true,
+      "passed": true,
+      "hidden": {
+        "actualSha256": "934437ba1264a02aa760b970a951cb07df6708df03d4c94e31ffa71323f4ef25",
+        "cases": 464,
+        "expectedSha256": "934437ba1264a02aa760b970a951cb07df6708df03d4c94e31ffa71323f4ef25",
+        "label": "semver",
+        "mismatches": 0,
+        "preview": [],
+        "split": "hidden"
+      },
+      "calls": [
+        "semver/strong"
+      ],
+      "costMicros": 17539,
+      "normalizedMicros": 15353,
+      "patches": [
+        {
+          "path": "fusion-semver-strong.patch",
+          "sha256": "fafbda5d565a976edca861f856d9f9baefc362f509959845dd95efc597564f50",
+          "sourcePath": "semver/semver.go",
+          "originalSha256": "9a7b1ca44c7c92a65c9f33e4f58bfbc902dd7650545b9652d53ad4d1fa2e427d",
+          "candidateSha256": "cf20701e62018e73aca7b87d1efd088225ed576dc6908acf26f464f1efe169d8"
+        }
+      ]
+    }
+  ],
+  "skipped": [
+    "shellwords/cheap-repair",
+    "shellwords/cross-repair",
+    "semver/cheap-repair",
+    "semver/cross-repair"
+  ],
+  "newModelCalls": 4,
+  "newCostMicros": 33895,
+  "nativeAttempts": 12,
+  "qualificationNewNativeRuns": 4,
+  "qualificationReusedNativeRuns": 3,
+  "productionQualified": false,
+  "toolchain": {
+    "version": "go version go1.27.3 darwin/arm64",
+    "goSha256": "60fa7fbaac037e24462915e8c19a1c73b02f548df0098b323823d6fbcdd0c764",
+    "inspectorSha256": "ee7dbb15eb0673fea6599d60d0fcefee1816042ee511f356a6072daeb31a3578"
+  },
+  "image": "sha256:c59fe23cdf08e526f1fafc05c01fd8af7af45fabdd808faf9c3688299aeb6881",
+  "proofs": {
+    "protocolSha256": "82b45f8a30d2b686999535398b76999e328b8395bca7e3708b20b78e9504d59d",
+    "resultSha256": "d166b71f3c1aaeb717e1c93092130769850ad90f94b348eaeef293d7bd7e3810",
+    "precallExclusionSha256": "1d840eba63266c3ef1932e4a92ddf30857da1ec7afb5060b669f31d0d32752d4",
+    "phases": [
+      {
+        "name": "shellwords/cheap-public",
+        "sha256": "d4438fbec9856d2547d17e5f896bf56dc513ce0cab2e289592ece81a04292835"
+      },
+      {
+        "name": "shellwords/strong-public",
+        "sha256": "5bfb87072614206858bf8ee8ddcd01cbaab7c25c9ab15e47683018f58139075b"
+      },
+      {
+        "name": "semver/cheap-public",
+        "sha256": "84a04b181a053871ac3c954ceb2490290c5b85d272da0de112f98b20adb060d4"
+      },
+      {
+        "name": "semver/strong-public",
+        "sha256": "7caa383218b60a038ea5f436c04a1538fcebe9b3cc26749d790234f3d94305a1"
+      },
+      {
+        "name": "shellwords/cheap-original",
+        "sha256": "3060c5e6bae69b8fce779366a64c00a2e8f1068ca2c27c2a1a3bd6bd0e1d40ae"
+      },
+      {
+        "name": "shellwords/cheap-hidden",
+        "sha256": "d3642204bd71061dc262da0f8746e83abfa5079b33b21e33d25fd22f2f4b4bfe"
+      },
+      {
+        "name": "shellwords/strong-original",
+        "sha256": "25b68cb6cf2f0bc9de18a357a4edbd8be88410f3d71721ad889e461fbc4348c3"
+      },
+      {
+        "name": "shellwords/strong-hidden",
+        "sha256": "4e2c93f601d39a5f9ada8009138e9a49cfd1f44e28ae52a064e1839d79e930f8"
+      },
+      {
+        "name": "semver/cheap-original",
+        "sha256": "c9b0ad7be906405984e035d12d4dc94f38c917e50867dee5f459a3200d366ab2"
+      },
+      {
+        "name": "semver/cheap-hidden",
+        "sha256": "2f7bbfc704f3115a3fef7fdc5e61d26c010d502bf03a64d774c35f3c49064908"
+      },
+      {
+        "name": "semver/strong-original",
+        "sha256": "a62e599a384c8d7a0261a88694005de61218898eaa50de183c2adef9dc59ed67"
+      },
+      {
+        "name": "semver/strong-hidden",
+        "sha256": "e8d6a518a409d09ffa26a195400f946c0196e90fae321c8fd448933a31cb8229"
+      }
+    ]
+  },
+  "calls": [
+    {
+      "id": "shellwords/cheap",
+      "pin": "50257f381fbe5be54a56b3caf28949288930588b57f6d766a223103f999621a8",
+      "records": [
+        {
+          "number": 1,
+          "id": "shellwords/cheap",
+          "arm": "shellwords/cheap",
+          "model": "openai/gpt-6-luna",
+          "costMicros": 794,
+          "normalizedMicros": 673,
+          "usage": {
+            "uncachedInputTokens": 3,
+            "cacheReadInputTokens": 0,
+            "cacheWriteInputTokens": 4812,
+            "cacheWrite1hInputTokens": 0,
+            "outputTokens": 383
+          },
+          "disposition": "complete",
+          "answer": null,
+          "elapsedMs": 3561.168749999997
+        }
+      ]
+    },
+    {
+      "id": "shellwords/strong",
+      "pin": "24c669eba371a5aaf75989d633b6a72efb3e81674f680c869b93b8f1178bd86b",
+      "records": [
+        {
+          "number": 1,
+          "id": "shellwords/strong",
+          "arm": "shellwords/strong",
+          "model": "openai/gpt-6.1-sol",
+          "costMicros": 14396,
+          "normalizedMicros": 11990,
+          "usage": {
+            "uncachedInputTokens": 3,
+            "cacheReadInputTokens": 0,
+            "cacheWriteInputTokens": 4812,
+            "cacheWrite1hInputTokens": 0,
+            "outputTokens": 236
+          },
+          "disposition": "complete",
+          "answer": null,
+          "elapsedMs": 5683.687332999994
+        }
+      ]
+    },
+    {
+      "id": "semver/cheap",
+      "pin": "4c04c2bc7b09bb9b198a886fb0b1be6427b4c18e64307562b66d8760ccdc253f",
+      "records": [
+        {
+          "number": 1,
+          "id": "semver/cheap",
+          "arm": "semver/cheap",
+          "model": "openai/gpt-6-luna",
+          "costMicros": 1166,
+          "normalizedMicros": 1057,
+          "usage": {
+            "uncachedInputTokens": 3,
+            "cacheReadInputTokens": 0,
+            "cacheWriteInputTokens": 4373,
+            "cacheWrite1hInputTokens": 0,
+            "outputTokens": 1238
+          },
+          "disposition": "complete",
+          "answer": null,
+          "elapsedMs": 8088.387542000011
+        }
+      ]
+    },
+    {
+      "id": "semver/strong",
+      "pin": "dc275991e97cc13a91bd864f7d466d2ed50949ebf6bf6333d29442e8f9a976a6",
+      "records": [
+        {
+          "number": 1,
+          "id": "semver/strong",
+          "arm": "semver/strong",
+          "model": "openai/gpt-6.1-sol",
+          "costMicros": 17539,
+          "normalizedMicros": 15353,
+          "usage": {
+            "uncachedInputTokens": 3,
+            "cacheReadInputTokens": 0,
+            "cacheWriteInputTokens": 4373,
+            "cacheWrite1hInputTokens": 0,
+            "outputTokens": 660
+          },
+          "disposition": "complete",
+          "answer": null,
+          "elapsedMs": 11029.982250000001
+        }
+      ]
+    }
+  ]
+}

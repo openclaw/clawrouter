@@ -1,0 +1,24 @@
+--- a/shellwords.go
++++ b/shellwords.go
+@@ -63,7 +63,7 @@
+ 					return s
+ 				}
+ 				if i > p {
+-					buf.WriteString(getenv(s[p:i]))
++					buf.WriteString(getenv(string(rs[p:i])))
+ 				}
+ 			} else {
+ 				p := i
+@@ -81,10 +81,10 @@
+ 					}
+ 				}
+ 				if i > p {
+-					buf.WriteString(getenv(s[p:i]))
++					buf.WriteString(getenv(string(rs[p:i])))
+ 					i--
+ 				} else {
+-					buf.WriteString(s[p:])
++					buf.WriteString(string(rs[p:]))
+ 				}
+ 			}
+ 		} else {
