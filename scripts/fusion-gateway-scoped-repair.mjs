@@ -93,7 +93,7 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
     recoverGoImportBlankLines({ files: source, expectedDigests: digests, inspections,
       edits: [{ path: sample.path, startLine: 1, search: first, replace: first }] });
   }
-  const buildRequest = (id, model, path, effort = reasoningEffort, readOnlyPaths) => {
+  const buildRequest = (id, model, path, effort = reasoningEffort, readOnlyPaths, sourceWindows) => {
     const editPaths = path ? [path] : frozenTask.editPaths;
     const editTask = { ...frozenTask, editPaths };
     const editable = source.filter(file => editPaths.includes(file.path));
@@ -102,15 +102,16 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
     return { id, body: { model, max_completion_tokens: maxCompletionTokens, reasoning_effort: effort,
       response_format: { type: 'json_schema', json_schema: { name: 'scoped_repair', strict: true, schema } },
       messages: [
-        { role: 'system', content: editFormat === 'line-range'
+        { role: 'system', content: (editFormat === 'line-range'
           ? 'Return only JSON with line-range edits for the editable files. startLine and endLine are inclusive, 1-based line numbers in the frozen original. Each replacement replaces those entire lines, including their line endings. Preserve indentation and include a trailing newline when the following original line must remain separate. All ranges use original coordinates and must not overlap. Read-only files must not be edited. Return an empty edits array if no change is needed.'
-          : 'Return only JSON with anchored edits for the editable files. Use the frozen line numbers and exact search text. Copy search text verbatim after the N| prefix, including every leading tab and space: startLine begins at column 1. Preserve indentation in replacement text. Read-only files must not be edited. Return an empty edits array if no change is needed.' },
-        { role: 'user', content: JSON.stringify({ instruction, editableFiles: anchoredSources(editTask, editable),
+          : 'Return only JSON with anchored edits for the editable files. Use the frozen line numbers and exact search text. Copy search text verbatim after the N| prefix, including every leading tab and space: startLine begins at column 1. Preserve indentation in replacement text. Read-only files must not be edited. Return an empty edits array if no change is needed.')
+          + (sourceWindows === undefined ? '' : ' Only the listed source windows are shown. Line numbers refer to the complete frozen original, not the concatenated view.') },
+        { role: 'user', content: JSON.stringify({ instruction, editableFiles: anchoredSources(editTask, editable, sourceWindows === undefined ? undefined : { windows: { [path]: sourceWindows } }),
           readOnlyFiles: [...source.filter(file => !editPaths.includes(file.path)), ...context]
             .filter(file => readOnlyPaths === undefined || readOnlyPaths.includes(file.path)) }) },
       ] } };
   };
-  const initialRequests = roster.map(worker => buildRequest(worker.id, worker.model, worker.path, worker.reasoningEffort, worker.readOnlyPaths));
+  const initialRequests = roster.map(worker => buildRequest(worker.id, worker.model, worker.path, worker.reasoningEffort, worker.readOnlyPaths, worker.sourceWindows));
   const fallbackRequests = [buildRequest('fusion-fallback', fallbackModel)];
   const repairRequests = workerRepairModel === undefined ? []
     : initialRequests.map(request => ({ ...request, body: { ...request.body, model: workerRepairModel } }));

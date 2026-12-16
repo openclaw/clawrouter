@@ -34,6 +34,20 @@ The runner builds anchored-edit prompts and structured-output schemas. Workers m
 
 Each worker may set `readOnlyPaths` to select which sibling source files and supplied context files it receives. Omit the field to include all of them, or use `[]` to send only the assigned editable file. Paths must exist in `originals` or `contextFiles`, be unique, and exclude that worker's editable file; invalid selections stop before any reservation or dispatch. The selection is copied before work begins. The fresh whole-task fallback always receives every editable file and all supplied context.
 
+A worker may also set `sourceWindows: [{startLine: 40, endLine: 75}]` to show
+selected portions of its own editable file. Ranges are inclusive, use the full
+original's 1-based line numbers, and must be nonempty, ordered, nonoverlapping
+and in bounds. Invalid windows fail before reservation or dispatch. The prompt
+keeps the full-file SHA-256 and line count and marks the visible windows; omitted
+lines are not renumbered. Local repair retains that view, while the whole-task
+fallback receives full source. Omit the field for the existing complete view.
+
+Windows select prompt visibility, not an additional edit-permission boundary.
+The worker still owns its original file, all edits must match the full frozen
+source, and the complete resulting files still require verification. Include
+needed imports, helpers and surrounding context; a smaller view can hide facts
+the worker needs. This option alone establishes no quality or latency gain.
+
 This option bounds file context; it does not filter the shared `instruction` string or model reasoning. The caller must include every dependency needed to repair a file. A smaller prompt may omit useful information, and no performance gain is promised. Full-task verification remains mandatory.
 
 Set `editFormat: 'line-range'` to let workers return `{path, startLine, endLine, replace}` without copying original search text. Ranges are inclusive and use the frozen original's 1-based line numbers. Replacement text replaces complete lines, including their line endings: include a trailing newline when the following line must stay separate. The caller derives exact anchors from the source snapshot and checks its SHA-256, ranges, overlaps and expanded payload limits before composition. This supports replacement and deletion of existing lines; it does not insert into an empty file. The default remains `anchored`.

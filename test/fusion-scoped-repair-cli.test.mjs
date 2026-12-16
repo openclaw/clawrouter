@@ -333,3 +333,29 @@ test('native refusal stops mixed execution without a fallback', async t => {
   assert.equal((await json(join(f.outputDirectory, 'ledger.json'))).blocked, false);
   await assert.rejects(readFile(join(f.outputDirectory, 'result.json')), {code: 'ENOENT'});
 });
+
+test('CLI forwards source windows while retaining and verifying complete files', async t => {
+  const f = await fixture(t, `export const verify = files => ({valid: true, assertions: 2,
+    passed: files.every(file => file.content === 'before\\nfixed\\nafter\\n')});`);
+  for (const path of f.config.files) await writeFile(join(f.root, 'repo', path), 'before\nbroken\nafter\n');
+  for (const worker of f.config.workers) {
+    worker.sourceWindows = [{startLine: 2, endLine: 2}]; worker.readOnlyPaths = [];
+  }
+  await writeJson(f.configPath, f.config);
+  let calls = 0;
+  const result = await runScopedRepairFromConfig({...f, fetcher: async (_url, options) => {
+    calls++;
+    const body = JSON.parse(options.body), prompt = JSON.parse(body.messages[1].content);
+    assert.equal(prompt.editableFiles[0].content, '2|broken\n');
+    assert.equal(prompt.editableFiles[0].lineCount, 3);
+    assert.deepEqual(prompt.editableFiles[0].windows, [{startLine: 2, endLine: 2}]);
+    const content = JSON.stringify({edits: prompt.editableFiles.map(file => ({path: file.path,
+      startLine: 2, search: 'broken\n', replace: 'fixed\n'}))});
+    return Response.json(response(body, {choices: [{finish_reason: 'stop', message: {role: 'assistant', content}}]}),
+      {headers: {'x-clawrouter-upstream-provider': 'example'}});
+  }});
+  assert.equal(result.passed, true); assert.equal(calls, 2);
+  for (const path of f.config.files) assert.equal(await readFile(join(f.root, 'repo', path), 'utf8'), 'before\nbroken\nafter\n');
+  assert.deepEqual((await json(join(f.outputDirectory, 'result.json'))).files.map(file => file.content),
+    ['before\nfixed\nafter\n', 'before\nfixed\nafter\n']);
+});
