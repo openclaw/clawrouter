@@ -100,7 +100,7 @@ test('interrupted turn may fail or retry; only a successful distinct context ans
   assert.equal(assertContextAnswer(client,{turn:{id:'new'}},'expected').answerSha256,'expected');
 });
 
-function resourceFixture({claimRefusals=0,claimStatus=404,loseCreate=false,foreign=false,failContainerDelete=false,containerResponse,containerDeleteReads=0,foreignConsumer=false,nonemptyDlq=false,usageBacklogReads=0,changeConsumerWhileDraining=false,hideQueueLists=false,queueReadDelays=0,loseQueueCreateAck=false,failQueueDelete=false}={}){
+function resourceFixture({claimRefusals=0,claimStatus=404,loseCreate=false,foreign=false,failWorkerDelete=false,failContainerDelete=false,containerResponse,containerDeleteReads=0,foreignConsumer=false,nonemptyDlq=false,usageBacklogReads=0,changeConsumerWhileDraining=false,hideQueueLists=false,queueReadDelays=0,loseQueueCreateAck=false,failQueueDelete=false}={}){
   const identity=qualificationIdentity(actionEnv),calls=[],operations=[],queues=[],queueReads=new Map();let kv=foreign?{id:'f'.repeat(32),title:identity.kv}:null,owner=null,bucket=null,worker=null,app=null,time=0,pendingContainerDeleteReads=null,consumer=false;
   const consumerValue=q=>({consumer_id:'fixture-consumer',type:'worker',script:foreignConsumer?'foreign-worker':identity.worker,dead_letter_queue:identity.dlq,...(q?{queue_id:q.queue_id,queue_name:q.queue_name}: {})});
   const response=value=>Response.json({success:true,result:value});
@@ -145,7 +145,7 @@ function resourceFixture({claimRefusals=0,claimStatus=404,loseCreate=false,forei
     if(p==='/r2/buckets'&&init.method==='POST'){bucket={name:body.name};return response(bucket);}
     if(p==='/r2/buckets/'+identity.bucket){if(init.method==='DELETE'){bucket=null;return response(null);}return bucket?response(bucket):new Response('',{status:404});}
     if(p==='/workers/scripts/'+identity.worker+'/settings')return worker?response(worker):new Response('',{status:404});
-    if(p==='/workers/scripts/'+identity.worker&&init.method==='DELETE'){if(consumer)return new Response('',{status:400});worker=null;return response(null);}
+    if(p==='/workers/scripts/'+identity.worker&&init.method==='DELETE'){if(failWorkerDelete)return new Response('',{status:500});if(consumer)return new Response('',{status:400});worker=null;return response(null);}
     if(p==='/containers/applications'){
       if(containerResponse!==undefined)return Response.json(containerResponse);
       const items=app?[app]:[];
@@ -156,7 +156,7 @@ function resourceFixture({claimRefusals=0,claimStatus=404,loseCreate=false,forei
     throw Error('Unexpected test resource path '+p);
   };
   const create=(options={})=>createIsolatedResources({env:actionEnv,identity,fetchImpl,now:()=>time,wait:async ms=>{time+=ms;},custody:operations.findLast(row=>row.custody)?.custody,save:async operation=>operations.push(operation),...options});
-  return {identity,calls,operations,create,get kv(){return kv;},revealQueues(){hideQueueLists=false;},finishQueueDeletes(){const j=operations.findLast(row=>row.custody).custody;for(let i=queues.length-1;i>=0;i--)if(j.queues[queues[i].queue_name]?.phase==='deleting')queues.splice(i,1);},setOwner(value){owner=value;},addWorker(){worker={bindings:[]};app={id:'owned-app',name:identity.container};consumer=true;}};
+  return {identity,calls,operations,create,get kv(){return kv;},finishWorkerDelete(){worker=null;},revealQueues(){hideQueueLists=false;},finishQueueDeletes(){const j=operations.findLast(row=>row.custody).custody;for(let i=queues.length-1;i>=0;i--)if(j.queues[queues[i].queue_name]?.phase==='deleting')queues.splice(i,1);},setOwner(value){owner=value;},addWorker(){worker={bindings:[]};app={id:'owned-app',name:identity.container};consumer=true;}};
 }
 test('isolated resource writes reconcile lost acknowledgments without retry; fresh-runner cleanup proves ownership',async()=>{
   const f=resourceFixture({loseCreate:true}),resources=f.create();assert.equal((await resources.target()).isolated,true);
@@ -266,6 +266,25 @@ test('a foreign queue custody handoff is rejected before any cleanup write',asyn
   assert.throws(()=>f.create({custody}),/Invalid queue custody handoff/);
   assert.equal(f.calls.length,before);assert(f.kv);
 });
+test('unconfirmed Worker removal preserves its dependencies and a fresh runner only observes the pending delete',async t=>{
+  const f=resourceFixture({failWorkerDelete:true});
+  await f.create().provision();f.addWorker();
+  assert.equal((await f.create().cleanup()).complete,false);
+  const deletes=()=>f.calls.filter(x=>x.method==='DELETE').map(x=>x.path);
+  const first=deletes();
+  assert.deepEqual(first.slice(-2),['/containers/applications/owned-app','/workers/scripts/'+f.identity.worker]);
+  assert(f.kv);
+  const directory=await mkdtemp(join(tmpdir(),'worker-custody-'));t.after(()=>rm(directory,{recursive:true,force:true}));
+  await writeFile(join(directory,'qualification-release.json'),JSON.stringify({source:actionEnv.GITHUB_SHA,worker:f.identity.worker,operations:f.operations}));
+  const custody=await loadQueueCustody({...actionEnv,QUALIFICATION_HANDOFF_DIRECTORY:directory},'release');
+  assert.equal((await f.create({custody}).cleanup()).complete,false);
+  assert.deepEqual(deletes(),first);
+  f.finishWorkerDelete();
+  assert.equal((await f.create({custody}).cleanup()).complete,true);
+  assert.equal(deletes().filter(x=>x==='/workers/scripts/'+f.identity.worker).length,1);
+  assert.equal(f.kv,null);
+});
+
 test('a fresh cleanup observes an uncertain queue deletion without replaying it',async()=>{
   const f=resourceFixture({failQueueDelete:true});await f.create().provision();
   assert.equal((await f.create().cleanup()).complete,false);const deletes=f.calls.filter(x=>x.method==='DELETE').length;
