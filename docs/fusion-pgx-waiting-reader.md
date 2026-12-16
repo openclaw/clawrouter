@@ -25,3 +25,5 @@ All three rejected sources failed both direct and wrapped cases of the added con
 The [qualification record](../test/fixtures/fusion/pgx-waiting-reader-qualification.json) binds the fixture, previous study and receipt identities. Independent replay checked all seven native receipts, original-file preservation and the complete added prompt context without executing new tests. There were no new model calls or charges. Raw receipts remain private; these public identities and consistency checks do not independently authenticate execution.
 
 This qualifies the verifier change against the known regression and retained controls. A fresh model comparison using the new public contract remains separate work; the earlier study's results are unchanged.
+
+The subsequent [fresh integrated comparison](fusion-pgx-integrated.md) evaluates new model draws with this contract and import recovery enabled.

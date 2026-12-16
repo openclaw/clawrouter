@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Record the fresh integrated pgx comparison with verified cheap successes and an unexercised fusion gate.
+
 - Add opt-in recovery for blank-line-only Go import anchors while preserving strict source binding and edit validation.
 
 - Add a bounded pgx waiting-reader contract for background timeout regressions missed by the public Fusion verifier.
