@@ -93,6 +93,21 @@ classifier retains its existing meaning.
 
 Set `repairWorkerOnTestFailure: true` to also permit a localized repair after a complete failed test run. Return the same `workerRepair: {path, feedback}` hint with `{valid: true, passed: false, assertions: expectedTests}`. The caller must attribute the failure to that worker and supply only public test feedback; deferred evaluation results must not influence the repair. Passing, incomplete, skipped or invalid test receipts cannot authorize a repair. The compiler and test options are independent and both default to `false`.
 
+Set `maxWorkerRepairs: 2` to allow two independent failures to be repaired in
+one parallel round. The default remains `1`; the limit must be an integer from
+1 through 8. A verifier may return `workerRepairs: [{path, feedback}, ...]`
+instead of `workerRepair`. Paths must be distinct assigned files, and the
+combined feedback must fit 12,000 bytes. The caller must establish each failure
+from its verifier; model output cannot provide these hints.
+
+The group uses each worker's own original source, previous response and edit
+quota. All repair reservations are persisted before any repair is dispatched.
+Unaffected siblings keep their edits. Admission repair can also group complete
+rejected responses up to this limit. There is still only one repair round and
+one fresh fallback; enabling a larger group does not add recursive retries.
+Budget for the whole repair group. In CLI configuration, set this limit under
+`options.maxWorkerRepairs`.
+
 The repair calls the same worker model by default. Set `workerRepairModel` to a model in `pricing.pins` to use a different model for that one localized repair, such as a stronger model after a small worker fails. This selection does not enable repair by itself: the compiler or test option and a valid verifier hint are still required. The model and its request shape are checked before initial workers dispatch; the actual repair is quoted and reserved with its feedback before dispatch.
 
 By default the repair preserves the original worker's effort, even when `workerRepairModel` selects a different model. Set `workerRepairReasoningEffort` independently to use `none`, `minimal`, `low`, `medium`, `high` or `xhigh` for that localized request. For example, low-effort workers can use a pinned stronger repair model at medium effort. The selected route must support the effort. The override is validated and its request shape is priced before the initial workers dispatch; the actual feedback-bearing repair is still quoted and reserved before it runs. Neither override enables repair by itself, and the whole-task fallback keeps its existing effort.

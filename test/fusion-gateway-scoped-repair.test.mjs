@@ -839,3 +839,86 @@ test('cancelling admission repair retains its reservation without fallback', asy
   assert.equal(state.requests.length, 3);
   assert.equal(state.ledger.attempts[2].costMicros, null);
 });
+
+test('two localized repairs run together after full reservation and preserve the passing sibling', {timeout: 3000}, async () => {
+  let release, pending = 0, state;
+  const ready = new Promise(resolve => { release = resolve; });
+  state = setup({answer: async ({body, prompt}) => {
+    const path = prompt.editableFiles[0].path;
+    if (body.messages.length === 4) {
+      assert.equal(state.ledger.attempts.length, 5);
+      if (++pending === 2) release();
+      await ready;
+      return response(JSON.stringify({edits: [edit(path)]}));
+    }
+    return response(JSON.stringify({edits: [edit(path, path === 'third.js' ? 'fixed' : 'bad')]}));
+  }, verify: (files, {phase}) => phase === 'initial'
+    ? {kind: 'compile-failed', valid: true, passed: false, assertions: 0,
+      workerRepairs: ['first.js', 'second.js'].map(path => ({path, feedback: `${path}: compiler rejection`}))}
+    : {valid: true, passed: files.every(file => file.content === 'fixed'), assertions: 3}});
+  state.config.task.editPaths.push('third.js');
+  state.config.originals.push({path: 'third.js', content: 'broken'});
+  state.config.expectedDigests['third.js'] = hash('broken');
+  state.config.workers.push({id: 'worker-2', path: 'third.js', model: 'example/cheap'});
+  state.config.expectedTests = 3;
+  const result = await runGatewayScopedRepair({...state.config, maxWorkerRepairs: 2, repairWorkerOnCompileFailure: true});
+  assert.equal(result.passed, true); assert.equal(state.requests.length, 5); assert.equal(state.ledger.total(), 25);
+  assert.deepEqual(result.verifications[0].repairPaths, ['first.js', 'second.js']);
+  assert.deepEqual(result.attempts.slice(3).map(row => row.id), ['fusion-worker-repair-0', 'fusion-worker-repair-1']);
+  assert.equal(state.checked[1].files[2].content, state.checked[0].files[2].content);
+  for (const [i, request] of state.requests.slice(3).entries()) assert.deepEqual(request.body.messages.slice(0, 2), state.requests[i].body.messages);
+});
+
+test('multiple complete admission rejections share one bounded repair batch', async () => {
+  const state = setup({answer: (request, call) => call <= 2 ? response('invalid')
+    : response(JSON.stringify({edits: [edit(request.prompt.editableFiles[0].path)]}))});
+  const result = await runGatewayScopedRepair({...state.config, maxWorkerRepairs: 2, repairWorkerOnAdmissionFailure: true});
+  assert.equal(result.passed, true); assert.equal(state.requests.length, 4);
+  assert.deepEqual(state.checked.map(row => row.phase), ['worker-repair']);
+  assert.deepEqual(result.admissions.map(row => row.status), ['rejected', 'rejected', 'admitted', 'admitted']);
+});
+
+test('multi-repair hints reject excess, duplicate, foreign and over-budget feedback before repair dispatch', async () => {
+  const hints = ['first.js', 'second.js'].map(path => ({path, feedback: 'compiler rejection'}));
+  for (const changes of [
+    {maxWorkerRepairs: 1, hints},
+    {hints: [hints[0], hints[0]]},
+    {hints: [hints[0], {...hints[1], path: 'other.js'}]},
+    {hints: hints.map(hint => ({...hint, feedback: 'x'.repeat(6001)}))},
+    {hints: [], single: hints[0]},
+  ]) {
+    const state = setup({verify: () => ({kind: 'compile-failed', valid: true, passed: false, assertions: 0,
+      workerRepairs: changes.hints, ...(changes.single ? {workerRepair: changes.single} : {})})});
+    await assert.rejects(runGatewayScopedRepair({...state.config, maxWorkerRepairs: changes.maxWorkerRepairs ?? 2,
+      repairWorkerOnCompileFailure: true}), /invalid_gateway_worker_repair/);
+    assert.equal(state.requests.length, 2);
+  }
+});
+
+test('a repair group that cannot fit its reservation dispatches neither repair', async () => {
+  const state = setup({verify: () => ({kind: 'compile-failed', valid: true, passed: false, assertions: 0,
+    workerRepairs: ['first.js', 'second.js'].map(path => ({path, feedback: 'compiler rejection'}))})});
+  const ledger = new SpendLedger({trialBudgetMicros: 205, campaignBudgetMicros: 205, priorCostMicros: 0}, async () => {});
+  await assert.rejects(runGatewayScopedRepair({...state.config, ledger, maxWorkerRepairs: 2,
+    repairWorkerOnCompileFailure: true}), /gateway_group_reservation_failed/);
+  assert.equal(state.requests.length, 2); assert.equal(ledger.total(), 10); assert.equal(ledger.blocked, false);
+});
+
+test('invalid repair group limits fail before any request', async () => {
+  for (const maxWorkerRepairs of [0, 9, -1, 1.5, '2', null]) {
+    const state = setup();
+    await assert.rejects(runGatewayScopedRepair({...state.config, maxWorkerRepairs}), /invalid_gateway_repair/);
+    assert.equal(state.requests.length, 0); assert.equal(state.ledger.total(), 0);
+  }
+});
+
+test('an unsuccessful repair group falls back once without another repair round', async () => {
+  const state = setup({answer: (request, call) => call <= 2 || call === 4 ? response('invalid')
+    : response(JSON.stringify({edits: request.prompt.editableFiles.map(file => edit(file.path))}))});
+  const result = await runGatewayScopedRepair({...state.config, maxWorkerRepairs: 2,
+    repairWorkerOnAdmissionFailure: true});
+  assert.equal(result.passed, true); assert.equal(state.requests.length, 5); assert.equal(result.costMicros, 25);
+  assert.equal(result.attempts.filter(row => row.phase === 'worker-repair').length, 2);
+  assert.deepEqual(state.checked.map(row => row.phase), ['fallback']);
+  assert.equal(state.requests.at(-1).body.model, 'example/strong');
+});
