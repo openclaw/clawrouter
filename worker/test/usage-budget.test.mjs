@@ -869,21 +869,27 @@ test("DeepSeek spellings preserve upstream identity and settle JSON/SSE peak-rat
   }
 });
 
+async function deepSeekRequest(t, body, { limit, providerLimit, fixedCost }) {
+  const events = [], pending = [];
+  const env = usageEnv([], { provider: "deepseek", limit, providerLimit, fixedCost, retainContent: false });
+  env.DEEPSEEK_API_KEY = "fixture-deepseek-key";
+  env.BUDGET_LEDGER = sqlBudgetNamespace(t);
+  env.USAGE_QUEUE = { send: async event => events.push(event) };
+  const upstream = t.mock.method(globalThis, "fetch", async (_url, init) => {
+    assert.deepEqual(JSON.parse(init.body), body);
+    return Response.json({ usage: { prompt_tokens: 10, completion_tokens: 1 } });
+  });
+  const response = await handler.fetch(new Request("https://clawrouter.example/v1/native/deepseek/chat/completions", {
+    method: "POST", headers: { authorization: `Bearer ${proxyKey()}`, "content-type": "application/json" }, body: JSON.stringify(body),
+  }), env, { waitUntil: promise => pending.push(promise) });
+  return { events, pending, upstream, response };
+}
+
 test("unknown DeepSeek models retain no-card passthrough and measured-budget denial", async (t) => {
   for (const [limit, providerLimit, fixedCost] of [[null, null, null], [1_000, null, null], [null, 1_000, null], [1_000, 1_000, 0]]) {
-    const events = [], pending = [], denied = fixedCost == null && (limit != null || providerLimit != null);
-    const env = usageEnv([], { provider: "deepseek", limit, providerLimit, fixedCost, retainContent: false });
-    env.DEEPSEEK_API_KEY = "fixture-deepseek-key";
-    env.BUDGET_LEDGER = sqlBudgetNamespace(t);
-    env.USAGE_QUEUE = { send: async event => events.push(event) };
+    const denied = fixedCost == null && (limit != null || providerLimit != null);
     const body = { model: "future-opaque-model", messages: [], max_tokens: 32 };
-    const upstream = t.mock.method(globalThis, "fetch", async (_url, init) => {
-      assert.deepEqual(JSON.parse(init.body), body);
-      return Response.json({ usage: { prompt_tokens: 10, completion_tokens: 1 } });
-    });
-    const response = await handler.fetch(new Request("https://clawrouter.example/v1/native/deepseek/chat/completions", {
-      method: "POST", headers: { authorization: `Bearer ${proxyKey()}`, "content-type": "application/json" }, body: JSON.stringify(body),
-    }), env, { waitUntil: promise => pending.push(promise) });
+    const { events, pending, upstream, response } = await deepSeekRequest(t, body, { limit, providerLimit, fixedCost });
     assert.equal(response.status, denied ? 400 : 200);
     const result = await response.json();
     if (denied) assert.equal(result.error.code, "pricing_required");
@@ -898,19 +904,8 @@ test("unknown DeepSeek models retain no-card passthrough and measured-budget den
 
 test("DeepSeek invalid limits reserve the full bound before either budget, while fixed zero preserves raw passthrough", async (t) => {
   for (const [limit, providerLimit] of [[1_000, null], [null, 1_000]]) for (const fixedCost of [null, 0]) for (const max_tokens of [undefined, null, 0, -1, "32", 393_217]) {
-    const events = [], pending = [];
-    const env = usageEnv([], { provider: "deepseek", limit, providerLimit, fixedCost, retainContent: false });
-    env.DEEPSEEK_API_KEY = "fixture-deepseek-key";
-    env.BUDGET_LEDGER = sqlBudgetNamespace(t);
-    env.USAGE_QUEUE = { send: async event => events.push(event) };
     const body = { model: "deepseek-v4-flash", messages: [], ...(max_tokens === undefined ? {} : { max_tokens }), max_output_tokens: 1 };
-    const upstream = t.mock.method(globalThis, "fetch", async (_url, init) => {
-      assert.deepEqual(JSON.parse(init.body), body);
-      return Response.json({ usage: { prompt_tokens: 10, completion_tokens: 1 } });
-    });
-    const response = await handler.fetch(new Request("https://clawrouter.example/v1/native/deepseek/chat/completions", {
-      method: "POST", headers: { authorization: `Bearer ${proxyKey()}`, "content-type": "application/json" }, body: JSON.stringify(body),
-    }), env, { waitUntil: promise => pending.push(promise) });
+    const { events, pending, upstream, response } = await deepSeekRequest(t, body, { limit, providerLimit, fixedCost });
     assert.equal(response.status, fixedCost === 0 ? 200 : 402);
     if (fixedCost == null) assert.equal((await response.json()).error.code, limit == null ? "provider_budget_exhausted" : "budget_exhausted");
     else await response.text();

@@ -396,16 +396,156 @@ export default {async fetch(request){const u=new URL(request.url);
  return fetch(ORIGIN+u.pathname+u.search,{method:request.method,body:request.body,headers:{'content-type':'application/json','x-fixture-video-origin':u.origin},signal:request.signal,redirect:'manual'});
 }};`.replaceAll('ORIGIN',JSON.stringify(origin)).replace('JWK',JSON.stringify(jwk));
 
-test("isolated workerd Hailuo original owner, restart/file, full charge and physical retirement", { timeout: 180000 }, async t => {
-  const directory = await mkdtemp(join(tmpdir(), "hailuo-owned-runtime-")); t.after(() => rm(directory, { recursive: true, force: true }));
-  const io = await external(t), access = await musicAccessFixture(), script = router.replace("ACCESS_ENV", JSON.stringify(access.env)); let runtime = await isolated(directory, script, upstream(io.origin, access.jwk));
+const native = "/v1/native/minimax/v1/video_generation", manifestPath = "/v1/proxy/minimax/video";
+
+async function videoRuntime(t, prefix) {
+  const directory = await mkdtemp(join(tmpdir(), prefix)); t.after(() => rm(directory, { recursive: true, force: true }));
+  const io = await external(t), access = await musicAccessFixture(), script = router.replace("ACCESS_ENV", JSON.stringify(access.env));
+  let runtime = await isolated(directory, script, upstream(io.origin, access.jwk));
   t.after(async () => { io.releaseAll(); await runtime.dispose(); });
+  async function restart() {
+    await runtime.dispose();
+    runtime = await isolated(directory, script, upstream(io.origin, access.jwk));
+  }
   const request = (path, init) => runtime.dispatchFetch("https://router.example" + path, { ...init, redirect: "manual" });
-  const json = async path => { const r = await request(path); assert.equal(r.status, 200, await r.clone().text()); return r.json(); };
-  const call = (target, body, headers = {}, kind = "call", mode = "") => request("/" + kind + "?mode=" + mode + "&target=" + encodeURIComponent(target), {
+  const json = async path => { const response = await request(path); assert.equal(response.status, 200, await response.clone().text()); return response.json(); };
+  const call = (target, body, headers = {}, kind = "call", mode = "", attempt = "") => request("/" + kind + "?mode=" + mode + "&target=" + encodeURIComponent(target) + (attempt ? "&attempt=" + attempt : ""), {
     ...(body == null ? {} : { method: "POST", body: typeof body === "string" || body instanceof Uint8Array ? body : JSON.stringify(body) }), headers: { "content-type": "application/json", ...headers } });
-  const idle = async () => { let s; for (let i = 0; i < 100; i++) { s = await json("/state"); if (!s.charged) return s; await delay(10); } assert.fail(JSON.stringify(s)); };
-  const native = "/v1/native/minimax/v1/video_generation";
+  const idle = async () => { let state; for (let i = 0; i < 100; i++) { state = await json("/state"); if (!state.charged) return state; await delay(10); } assert.fail(JSON.stringify(state)); };
+  const put = (mode, body) => request("/v1/admin/upstream-grants/policies/fixture/video-admin-" + mode, {
+    method: "PUT", headers: { ...access.headers, "content-type": "application/json" }, body: JSON.stringify(body) });
+  return { io, request, json, call, idle, put, restart };
+}
+
+async function checkHeldUploads(t, { io, json, call, idle }, config, region, lastBody) {
+  for (const [ordinal, mode] of ["upload", "inline-hash", "inline-upload", "inline-upload-reject", "inline-late"].entries()) {
+    await json("/setup?" + config); io.mode(mode.startsWith("inline-upload") ? "early" : "pending");
+    const posts = io.counts.post, started = mode.startsWith("inline-upload") ? io.nextPost() : undefined;
+    const attempt = region + ":" + mode + ":" + (ordinal + 1);
+    t.diagnostic(JSON.stringify({ phase: "held-request", mode, attempt, postsBefore: posts }));
+    let response;
+    try { response = await call(native, lastBody, {}, "held", mode, attempt); }
+    catch (error) { heldCallFailure(t, error, attempt, io.counts.post); throw error; }
+    let state = await response.json();
+    t.diagnostic(JSON.stringify({ phase: "held-entry", mode, postsBefore: posts, posts: io.counts.post,
+      charged: state.charged, reads: state.reads, cancels: state.cancels, results: state.results, status: state.status, error: state.error, failedControl: state.failedControl }));
+    assert.equal(state.charged, 96 * MiB, JSON.stringify(state));
+    if (mode === "upload") { assert.equal(state.inputEOF, true); assert.equal(state.providerAttempts, 0); assert.equal(io.counts.post, posts); }
+    if (started) { await started; assert.equal(io.counts.post, posts + 1, JSON.stringify(state));
+      t.diagnostic(JSON.stringify({ phase: "actual-post-started", mode, posts: io.counts.post })); io.replyEarly(); }
+    if (!mode.startsWith("inline-upload")) io.release(mode + "/abort");
+    if (mode === "inline-late") io.release(mode + "/execution-abort");
+    for (let i = 0; i < 100; i++) { state = await json("/state"); if (state.results === 1) break; await delay(10); }
+    assert.equal(state.results, 1, JSON.stringify(state)); assert.equal(state.charged, 96 * MiB, JSON.stringify(state)); assert.equal(state.releases, 0);
+    if (mode.startsWith("inline-upload")) {
+      assertInlineCreateCalls(state);
+      assert.equal(state.status, 200); assert.equal(state.actions.filter(action => action === "managed_bind").length, 1);
+      assert.equal(state.actions.filter(action => action === "managed_observe").length, 1);
+      assert.equal(state.exchanges.length, 1); assert.ok(state.exchanges[0].ordinary <= 16); assert.ok(state.exchanges[0].mandatory <= 5);
+      assert.equal(state.exchanges[0].ordinary + state.exchanges[0].mandatory, state.controls.length + 1);
+      io.release(mode + "/abort");
+    }
+    assert.deepEqual(await json("/contend"), { allowed: false, charged: 96 * MiB });
+    if (mode === "inline-hash") io.release(mode + "/hash");
+    else if (mode === "inline-late") {
+      io.release(mode + "/arrival");
+      for (let i = 0; i < 100; i++) { state = await json("/state"); if (state.cancels === 1) break; await delay(10); }
+      assert.equal(state.cancels, 1); assert.equal(state.reads, 0); assert.equal(state.locked, true); io.release(mode + "/cleanup");
+    } else {
+      for (let i = 0; i < 100; i++) { state = await json("/state"); if (state.cancels === 1) break; await delay(10); }
+      assert.equal(state.cancels, 1); assert.equal(state.locked, true);
+      io.release(mode + "/cleanup");
+      for (let i = 0; i < 100; i++) { state = await json("/state"); if (state.cleanup) break; await delay(10); }
+      assert.equal(state.cleanup, true, JSON.stringify(state)); assert.equal(state.charged, 96 * MiB); assert.equal(state.locked, true);
+      io.release(mode + "/read");
+    }
+    state = await idle(); assert.equal(state.releases, 1);
+    if (mode !== "inline-hash") { assert.equal(state.unlocks, 1); assert.equal(state.readRetired, mode !== "inline-late"); }
+    if (mode === "inline-upload-reject") assert.equal(state.cleanupFailure, "minimax_video_cleanup_failed");
+  }
+}
+
+async function checkInlineCatalog({ io, json, call }, configs) {
+  async function checkOffer(allowed) {
+    const r = await call("/v1/catalog", null); assert.equal(r.status, 200, await r.clone().text());
+    const view = (await r.json()).providers.find(row => row.id === "minimax");
+    assert.equal((view?.offers ?? []).some(offer => offer.modelId === "minimax/I2V-01-Director" && offer.eligible), allowed);
+    assert.equal((await json("/state")).materializations, 0); assert.equal(io.counts.post, 0);
+  }
+  for (const [config, allowed] of configs) {
+    await json("/setup?" + config);
+    await checkOffer(allowed);
+  }
+  for (const kind of ["missing", "duplicate", "ambiguous", "foreign"]) {
+    await json("/fixture/card?kind=" + kind);
+    await checkOffer(false);
+  }
+  await json("/fixture/card");
+}
+
+function* fullFrames() {
+  for (const mime of ["image/png", "image/jpeg", "image/webp"]) {
+    const bytes = inlineImage(mime);
+    yield { mime, image: uri(bytes, mime), digest: createHash("sha256").update(bytes).digest("hex") };
+  }
+}
+
+async function runInlineJobs({ io, json, call, idle, restart }, models, { checkForeignOwner = false } = {}) {
+  let previousFile, lastBody;
+  for (const { mime, image, digest } of fullFrames()) for (const model of models) for (const manifest of [false, true]) {
+    const input = { ...sixModelInput(model), first_frame_image: image };
+    if (model === "I2V-01") delete input.prompt;
+    const body = manifest ? { body: { ...input, model: "minimax/" + model } } : input, target = manifest ? manifestPath : native;
+    const key = mime.replace("/", "-") + model + manifest, before = io.counts.post;
+    const response = await call(target, body, { "idempotency-key": key }); assert.equal(response.status, 200, await response.clone().text());
+    const locator = response.headers.get("x-clawrouter-background-recovery"), created = await response.json();
+    let state = await idle(); assert.equal(state.releases, 1); assert.equal(state.charged, 0);
+    assert.equal(io.counts.post, before + 1); assert.equal(io.counts.model, model); assert.equal(io.counts.imageBytes, 8 * MiB); assert.equal(io.counts.imageDigest, digest);
+    assertInlineCreateCalls(state, { lookup: true }); assert.equal(state.nativeBytes, MiB); assert.ok(state.nativeMaxBacking <= 16384);
+    const repeat = await call(target, body, { "idempotency-key": key }); assert.equal(repeat.status, 303); await repeat.text(); await idle();
+    for (const changed of [{ ...input, first_frame_image: uri(inlineImage("image/png", 1024)) },
+      { ...sixModelInput(models[(models.indexOf(model) + 1) % models.length]), first_frame_image: input.first_frame_image }]) {
+      const r = await call(target, manifest ? { body: { ...changed, model: "minimax/" + changed.model } } : changed, { "idempotency-key": key });
+      assert.equal(r.status, 409, await r.clone().text()); await r.text(); await idle(); assert.equal(io.counts.post, before + 1);
+    }
+    if (mime === "image/png" && !manifest) {
+      // The CREATE owner and image have retired before a fresh owner reads the job.
+      await restart();
+      const gets = io.counts.poll;
+      const wrong = await json("/collect?locator=" + encodeURIComponent(locator) + "&version=" + encodeURIComponent(models[(models.indexOf(model) + 1) % models.length]));
+      assert.equal(wrong.accepted, 0); assert.ok(wrong.error); assert.equal(io.counts.poll, gets); assert.equal(wrong.charged, 0);
+      if (checkForeignOwner) {
+        const foreignOwner = await json("/collect?locator=" + encodeURIComponent(locator) + "&foreign-owner=1");
+        assert.equal(foreignOwner.accepted, 0); assert.ok(foreignOwner.error); assert.equal(io.counts.poll, gets); assert.equal(foreignOwner.charged, 0);
+      }
+      const collected = await json("/collect?locator=" + encodeURIComponent(locator));
+      assert.equal(collected.accepted, 1, JSON.stringify(collected)); assert.equal(collected.charged, 0);
+      assert.deepEqual(collected.exchanges, [{ kind: "collector", ordinary: 4, mandatory: 0 }]);
+    }
+    const polled = await call("/v1/native/minimax/v1/query/video_generation?task_id=" + created.task_id, null);
+    assert.equal(polled.status, 200, await polled.clone().text()); const terminal = await polled.json(); await idle(); assert.equal(terminal.status, "Success");
+    if (mime === "image/png") {
+      if (previousFile) {
+        const gets = io.counts.metadata + io.counts.download;
+        const foreign = await call(previousFile, null, { "x-clawrouter-job-id": created.task_id });
+        assert.ok(foreign.status >= 400); await foreign.text(); await idle(); assert.equal(io.counts.metadata + io.counts.download, gets);
+      }
+      const file = await call(terminal.video_url, null, { "x-clawrouter-job-id": created.task_id });
+      assert.equal(file.status, 200, await file.clone().text()); assert.deepEqual(new Uint8Array(await file.arrayBuffer()), mp4(16 * MiB));
+      state = await idle(); assert.equal(state.releases, 1); assert.equal(state.charged, 0); previousFile = terminal.video_url;
+    }
+    await json("/settle?locator=" + encodeURIComponent(locator));
+    let events;
+    for (let i = 0; i < 100; i++) { events = (await json("/events")).events; if (events.length === io.counts.post) break; await delay(10); }
+    assert.equal(events.length, io.counts.post); const event = events.at(-1);
+    assert.equal(event.cost_basis, "policy_fixed"); assert.equal(event.actual_cost_micros, 700); assert.equal(event.total_tokens, null);
+    lastBody = input;
+  }
+  return lastBody;
+}
+
+test("isolated workerd Hailuo original owner, restart/file, full charge and physical retirement", { timeout: 180000 }, async t => {
+  const { io, request, json, call, idle, put, restart } = await videoRuntime(t, "hailuo-owned-runtime-");
   let task, filePath, locator;
   for (const region of ["global", "cn"]) for (const model of hailuoModels) for (const manifest of [false, true]) {
     assert.deepEqual(await json("/setup?region=" + region), { ready: true }); io.mode("maximum");
@@ -415,7 +555,7 @@ test("isolated workerd Hailuo original owner, restart/file, full charge and phys
     assert.equal(counts.exchanges.length, 1); assert.equal(counts.exchanges[0].kind, "create");
     assert.ok(counts.exchanges[0].ordinary <= 16); assert.ok(counts.exchanges[0].mandatory <= 5);
     assert.equal(counts.exchanges[0].ordinary + counts.exchanges[0].mandatory, counts.controls.length + 1);
-    await runtime.dispose(); runtime = await isolated(directory, script, upstream(io.origin, access.jwk));
+    await restart();
     const pollPath = (manifest ? "/v1/proxy/minimax/task?task_id=" : "/v1/native/minimax/v1/query/video_generation?task_id=") + task;
     const p = await call(pollPath, null); assert.equal(p.status, 200, await p.clone().text()); const body = await p.json(); counts = await idle();
     assert.equal(counts.exchanges.length, 1); assert.equal(counts.exchanges[0].kind, "poll");
@@ -462,8 +602,6 @@ test("isolated workerd Hailuo original owner, restart/file, full charge and phys
     assert.equal(error.error.code, mode === "confirmed-revoke" ? "prediction_submission_unsent" : "prediction_submission_unknown"); await idle();
     const s = await json("/state"); assert.equal(io.counts.post, before); assert.equal(s.actions.filter(a => a === "freeze").length, mode === "confirmed-revoke" ? 1 : 0);
   }
-  const put = (mode, body) => request("/v1/admin/upstream-grants/policies/fixture/video-admin-" + mode, {
-    method: "PUT", headers: { ...access.headers, "content-type": "application/json" }, body: JSON.stringify(body) });
   for (const mode of ["admin-demote", "admin-disable"]) {
     await json("/fixture/user");
     const created = await put(mode, { provider: "minimax", kind: "api_key", enabled: false, accountId: "synthetic-old-account",
@@ -595,21 +733,12 @@ test("injected native partial input holds the owned read and rejected FIRST clea
 });
 
 test("isolated workerd full8MiB global inline frames, original receipts and physical upload/hash custody", { timeout: 180000 }, async t => {
-  const directory = await mkdtemp(join(tmpdir(), "hailuo-inline-runtime-")); t.after(() => rm(directory, { recursive: true, force: true }));
-  const io = await external(t), access = await musicAccessFixture(), script = router.replace("ACCESS_ENV", JSON.stringify(access.env));
-  const runtime = await isolated(directory, script, upstream(io.origin, access.jwk));
-  t.after(async () => { io.releaseAll(); await runtime.dispose(); });
-  const request = (path, init) => runtime.dispatchFetch("https://router.example" + path, { ...init, redirect: "manual" });
-  const json = async path => { const response = await request(path); assert.equal(response.status, 200, await response.clone().text()); return response.json(); };
-  const call = (target, body, headers = {}, kind = "call", mode = "", attempt = "") => request("/" + kind + "?mode=" + mode + "&target=" + encodeURIComponent(target) + (attempt ? "&attempt=" + attempt : ""), {
-    ...(body == null ? {} : { method: "POST", body: typeof body === "string" || body instanceof Uint8Array ? body : JSON.stringify(body) }), headers: { "content-type": "application/json", ...headers } });
-  const idle = async () => { let state; for (let i = 0; i < 100; i++) { state = await json("/state"); if (!state.charged) return state; await delay(10); } assert.fail(JSON.stringify(state)); };
-  const native = "/v1/native/minimax/v1/video_generation";
+  const fixture = await videoRuntime(t, "hailuo-inline-runtime-");
+  const { io, json, call, idle, put } = fixture;
   let last, lastBody, lastLocator;
-  for (const mime of ["image/png", "image/jpeg", "image/webp"]) for (const model of hailuoModels) for (const manifest of [false, true]) {
+  for (const { mime, image, digest } of fullFrames()) for (const model of hailuoModels) for (const manifest of [false, true]) {
     await json("/setup?inline=1"); io.mode("maximum");
-    const image = inlineImage(mime), digest = createHash("sha256").update(image).digest("hex");
-    const input = { ...videoInput(model), first_frame_image: uri(image, mime) };
+    const input = { ...videoInput(model), first_frame_image: image };
     const body = manifest ? { body: { ...input, model: "minimax/" + model } } : input;
     const target = manifest ? "/v1/proxy/minimax/video" : native;
     const key = mime.replace("/", "-") + model + manifest, before = io.counts.post;
@@ -716,51 +845,7 @@ test("isolated workerd full8MiB global inline frames, original receipts and phys
   }
 
   let state;
-  for (const [ordinal, mode] of ["upload", "inline-hash", "inline-upload", "inline-upload-reject", "inline-late"].entries()) {
-    await json("/setup?inline=1"); io.mode(mode.startsWith("inline-upload") ? "early" : "pending");
-    const posts = io.counts.post, started = mode.startsWith("inline-upload") ? io.nextPost() : undefined;
-    const attempt = "GLOBAL:" + mode + ":" + (ordinal + 1);
-    t.diagnostic(JSON.stringify({ phase: "held-request", mode, attempt, postsBefore: posts }));
-    let response;
-    try { response = await call(native, lastBody, {}, "held", mode, attempt); }
-    catch (error) { heldCallFailure(t, error, attempt, io.counts.post); throw error; }
-    state = await response.json();
-    t.diagnostic(JSON.stringify({ phase: "held-entry", mode, postsBefore: posts, posts: io.counts.post,
-      charged: state.charged, reads: state.reads, cancels: state.cancels, results: state.results, status: state.status, error: state.error, failedControl: state.failedControl }));
-    assert.equal(state.charged, 96 * MiB, JSON.stringify(state));
-    if (mode === "upload") { assert.equal(state.inputEOF, true); assert.equal(state.providerAttempts, 0); assert.equal(io.counts.post, posts); }
-    if (started) { await started; assert.equal(io.counts.post, posts + 1, JSON.stringify(state));
-      t.diagnostic(JSON.stringify({ phase: "actual-post-started", mode, posts: io.counts.post })); io.replyEarly(); }
-    if (!mode.startsWith("inline-upload")) io.release(mode + "/abort");
-    if (mode === "inline-late") io.release(mode + "/execution-abort");
-    for (let i = 0; i < 100; i++) { state = await json("/state"); if (state.results === 1) break; await delay(10); }
-    assert.equal(state.results, 1, JSON.stringify(state)); assert.equal(state.charged, 96 * MiB, JSON.stringify(state)); assert.equal(state.releases, 0);
-    if (mode.startsWith("inline-upload")) {
-      assertInlineCreateCalls(state);
-      assert.equal(state.status, 200); assert.equal(state.actions.filter(action => action === "managed_bind").length, 1);
-      assert.equal(state.actions.filter(action => action === "managed_observe").length, 1);
-      assert.equal(state.exchanges.length, 1); assert.ok(state.exchanges[0].ordinary <= 16); assert.ok(state.exchanges[0].mandatory <= 5);
-      assert.equal(state.exchanges[0].ordinary + state.exchanges[0].mandatory, state.controls.length + 1);
-      io.release(mode + "/abort");
-    }
-    assert.deepEqual(await json("/contend"), { allowed: false, charged: 96 * MiB });
-    if (mode === "inline-hash") io.release(mode + "/hash");
-    else if (mode === "inline-late") {
-      io.release(mode + "/arrival");
-      for (let i = 0; i < 100; i++) { state = await json("/state"); if (state.cancels === 1) break; await delay(10); }
-      assert.equal(state.cancels, 1); assert.equal(state.reads, 0); assert.equal(state.locked, true); io.release(mode + "/cleanup");
-    } else {
-      for (let i = 0; i < 100; i++) { state = await json("/state"); if (state.cancels === 1) break; await delay(10); }
-      assert.equal(state.cancels, 1); assert.equal(state.locked, true);
-      io.release(mode + "/cleanup");
-      for (let i = 0; i < 100; i++) { state = await json("/state"); if (state.cleanup) break; await delay(10); }
-      assert.equal(state.cleanup, true, JSON.stringify(state)); assert.equal(state.charged, 96 * MiB); assert.equal(state.locked, true);
-      io.release(mode + "/read");
-    }
-    state = await idle(); assert.equal(state.releases, 1);
-    if (mode !== "inline-hash") { assert.equal(state.unlocks, 1); assert.equal(state.readRetired, mode !== "inline-late"); }
-    if (mode === "inline-upload-reject") assert.equal(state.cleanupFailure, "minimax_video_cleanup_failed");
-  }
+  await checkHeldUploads(t, fixture, "inline=1", "GLOBAL", lastBody);
   for (const mode of ["inline-header-held", "inline-freeze-held"]) {
     await json("/setup?inline=1"); const posts = io.counts.post;
     const response = await call(native, small, mode === "inline-header-held" ? { "content-type": "text/plain" } : {}, "held", mode);
@@ -778,8 +863,6 @@ test("isolated workerd full8MiB global inline frames, original receipts and phys
     io.release(mode + "/abort"); io.release(mode + "/cleanup"); state = await idle();
     assert.equal(state.unlocks, 1); assert.equal(state.releases, 1); assert.equal(state.reads, 0);
   }
-  const put = (mode, body) => request("/v1/admin/upstream-grants/policies/fixture/video-admin-" + mode, {
-    method: "PUT", headers: { ...access.headers, "content-type": "application/json" }, body: JSON.stringify(body) });
   for (const mode of ["inline-admin-demote", "inline-admin-disable"]) {
     await json("/fixture/user");
     const created = await put(mode, { provider: "minimax", kind: "api_key", enabled: false, accountId: "synthetic-original-account",
@@ -814,78 +897,11 @@ test("isolated workerd full8MiB global inline frames, original receipts and phys
 });
 
 test("isolated workerd V3 four required-frame models, retired CREATE input and fresh original-job controls", { timeout: 180000 }, async t => {
-  const directory = await mkdtemp(join(tmpdir(), "hailuo-six-model-runtime-")); t.after(() => rm(directory, { recursive: true, force: true }));
-  const io = await external(t), access = await musicAccessFixture(), script = router.replace("ACCESS_ENV", JSON.stringify(access.env));
-  let runtime = await isolated(directory, script, upstream(io.origin, access.jwk));
-  t.after(async () => { io.releaseAll(); await runtime.dispose(); });
-  const request = (path, init) => runtime.dispatchFetch("https://router.example" + path, { ...init, redirect: "manual" });
-  const json = async path => { const r = await request(path); assert.equal(r.status, 200, await r.clone().text()); return r.json(); };
-  const call = (target, body, headers = {}, kind = "call", mode = "") => request("/" + kind + "?mode=" + mode + "&target=" + encodeURIComponent(target), {
-    ...(body == null ? {} : { method: "POST", body: typeof body === "string" ? body : JSON.stringify(body) }), headers: { "content-type": "application/json", ...headers } });
-  const idle = async () => { let state; for (let i = 0; i < 100; i++) { state = await json("/state"); if (!state.charged) return state; await delay(10); } assert.fail(JSON.stringify(state)); };
-  const native = "/v1/native/minimax/v1/video_generation", manifestPath = "/v1/proxy/minimax/video";
-  for (const [config, allowed] of [["", false], ["inline=1", false], ["region=cn", false], ["six=1", true]]) {
-    await json("/setup?" + config);
-    const r = await call("/v1/catalog", null); assert.equal(r.status, 200, await r.clone().text());
-    const view = (await r.json()).providers.find(row => row.id === "minimax");
-    assert.equal((view?.offers ?? []).some(offer => offer.modelId === "minimax/I2V-01-Director" && offer.eligible), allowed);
-    assert.equal((await json("/state")).materializations, 0); assert.equal(io.counts.post, 0);
-  }
-  for (const kind of ["missing", "duplicate", "ambiguous", "foreign"]) {
-    await json("/fixture/card?kind=" + kind);
-    const r = await call("/v1/catalog", null); assert.equal(r.status, 200, await r.clone().text());
-    const view = (await r.json()).providers.find(row => row.id === "minimax");
-    assert.equal((view?.offers ?? []).some(offer => offer.modelId === "minimax/I2V-01-Director" && offer.eligible), false);
-    assert.equal((await json("/state")).materializations, 0); assert.equal(io.counts.post, 0);
-  }
-  await json("/fixture/card");
+  const fixture = await videoRuntime(t, "hailuo-six-model-runtime-");
+  const { io, json, call, idle, put } = fixture;
+  await checkInlineCatalog(fixture, [["", false], ["inline=1", false], ["region=cn", false], ["six=1", true]]);
   await json("/setup?six=1"); io.mode("maximum");
-  let previousFile, lastBody;
-  for (const mime of ["image/png", "image/jpeg", "image/webp"]) for (const model of addedModels) for (const manifest of [false, true]) {
-    const bytes = inlineImage(mime), digest = createHash("sha256").update(bytes).digest("hex"), input = { ...sixModelInput(model), first_frame_image: uri(bytes, mime) };
-    if (model === "I2V-01") delete input.prompt;
-    const body = manifest ? { body: { ...input, model: "minimax/" + model } } : input, target = manifest ? manifestPath : native;
-    const key = mime.replace("/", "-") + model + manifest, before = io.counts.post;
-    const response = await call(target, body, { "idempotency-key": key }); assert.equal(response.status, 200, await response.clone().text());
-    const locator = response.headers.get("x-clawrouter-background-recovery"), created = await response.json();
-    let state = await idle(); assert.equal(state.releases, 1); assert.equal(state.charged, 0);
-    assert.equal(io.counts.post, before + 1); assert.equal(io.counts.model, model); assert.equal(io.counts.imageBytes, 8 * MiB); assert.equal(io.counts.imageDigest, digest);
-    assertInlineCreateCalls(state, { lookup: true }); assert.equal(state.nativeBytes, MiB); assert.ok(state.nativeMaxBacking <= 16384);
-    const repeat = await call(target, body, { "idempotency-key": key }); assert.equal(repeat.status, 303); await repeat.text(); await idle();
-    for (const changed of [{ ...input, first_frame_image: uri(inlineImage("image/png", 1024)) },
-      { ...sixModelInput(addedModels[(addedModels.indexOf(model) + 1) % addedModels.length]), first_frame_image: input.first_frame_image }]) {
-      const r = await call(target, manifest ? { body: { ...changed, model: "minimax/" + changed.model } } : changed, { "idempotency-key": key });
-      assert.equal(r.status, 409, await r.clone().text()); await r.text(); await idle(); assert.equal(io.counts.post, before + 1);
-    }
-    if (mime === "image/png" && !manifest) {
-      // The CREATE owner and image have retired before a fresh owner reads the job.
-      await runtime.dispose(); runtime = await isolated(directory, script, upstream(io.origin, access.jwk));
-      const gets = io.counts.poll;
-      const wrong = await json("/collect?locator=" + encodeURIComponent(locator) + "&version=" + encodeURIComponent(addedModels[(addedModels.indexOf(model) + 1) % addedModels.length]));
-      assert.equal(wrong.accepted, 0); assert.ok(wrong.error); assert.equal(io.counts.poll, gets); assert.equal(wrong.charged, 0);
-      const collected = await json("/collect?locator=" + encodeURIComponent(locator));
-      assert.equal(collected.accepted, 1, JSON.stringify(collected)); assert.equal(collected.charged, 0);
-      assert.deepEqual(collected.exchanges, [{ kind: "collector", ordinary: 4, mandatory: 0 }]);
-    }
-    const polled = await call("/v1/native/minimax/v1/query/video_generation?task_id=" + created.task_id, null);
-    assert.equal(polled.status, 200, await polled.clone().text()); const terminal = await polled.json(); await idle(); assert.equal(terminal.status, "Success");
-    if (mime === "image/png") {
-      if (previousFile) {
-        const gets = io.counts.metadata + io.counts.download;
-        const foreign = await call(previousFile, null, { "x-clawrouter-job-id": created.task_id });
-        assert.ok(foreign.status >= 400); await foreign.text(); await idle(); assert.equal(io.counts.metadata + io.counts.download, gets);
-      }
-      const file = await call(terminal.video_url, null, { "x-clawrouter-job-id": created.task_id });
-      assert.equal(file.status, 200, await file.clone().text()); assert.deepEqual(new Uint8Array(await file.arrayBuffer()), mp4(16 * MiB));
-      state = await idle(); assert.equal(state.releases, 1); assert.equal(state.charged, 0); previousFile = terminal.video_url;
-    }
-    await json("/settle?locator=" + encodeURIComponent(locator));
-    let events;
-    for (let i = 0; i < 100; i++) { events = (await json("/events")).events; if (events.length === io.counts.post) break; await delay(10); }
-    assert.equal(events.length, io.counts.post); const event = events.at(-1);
-    assert.equal(event.cost_basis, "policy_fixed"); assert.equal(event.actual_cost_micros, 700); assert.equal(event.total_tokens, null);
-    lastBody = input;
-  }
+  const lastBody = await runInlineJobs(fixture, addedModels);
   assert.equal(io.counts.post, 24);
   const small = { ...sixModelInput(addedModels[0]), first_frame_image: uri(inlineImage("image/png", 1024)) };
   for (const config of ["", "inline=1", "region=cn", "six=1&import=1", "six=1&unpriced=1"]) for (const manifest of [false, true]) {
@@ -909,8 +925,6 @@ test("isolated workerd V3 four required-frame models, retired CREATE input and f
     for (let i = 0; i < 100; i++) { state = await json("/state"); if (state.results === 1) break; await delay(10); }
     assert.equal(state.results, 1); assert.ok(state.status >= 400); assert.equal(io.counts.post, posts); io.release(mode + "/abort"); await idle();
   }
-  const put = (mode, body) => request("/v1/admin/upstream-grants/policies/fixture/video-admin-" + mode, {
-    method: "PUT", headers: { ...access.headers, "content-type": "application/json" }, body: JSON.stringify(body) });
   for (const mode of ["six-admin-demote", "six-admin-disable", "six-admin-success"]) {
     await json("/fixture/user");
     const created = await put(mode, { provider: "minimax", kind: "api_key", enabled: false, accountId: "synthetic-original-account",
@@ -942,16 +956,8 @@ test("isolated workerd V3 four required-frame models, retired CREATE input and f
 });
 
 test("actual isolated current-CN V4: exact host after restart, original files, SQL mutation and retirement", { timeout: 120_000 }, async t => {
-  const directory = await mkdtemp(join(tmpdir(), "hailuo-current-cn-")); t.after(() => rm(directory, { recursive: true, force: true }));
-  const io = await external(t), access = await musicAccessFixture(), script = router.replace("ACCESS_ENV", JSON.stringify(access.env));
-  let runtime = await isolated(directory, script, upstream(io.origin, access.jwk));
-  t.after(async () => { io.releaseAll(); await runtime.dispose(); });
-  const request = (path, init) => runtime.dispatchFetch("https://router.example" + path, { ...init, redirect: "manual" });
-  const json = async path => { const r = await request(path); assert.equal(r.status, 200, await r.clone().text()); return r.json(); };
-  const call = (target, body, headers = {}, kind = "call", mode = "") => request("/" + kind + "?mode=" + mode + "&target=" + encodeURIComponent(target), {
-    ...(body == null ? {} : { method: "POST", body: typeof body === "string" ? body : JSON.stringify(body) }), headers: { "content-type": "application/json", ...headers } });
-  const idle = async () => { let state; for (let i = 0; i < 100; i++) { state = await json("/state"); if (!state.charged) return state; await delay(10); } assert.fail(JSON.stringify(state)); };
-  const native = "/v1/native/minimax/v1/video_generation", manifestPath = "/v1/proxy/minimax/video", origin = "https://api.minimax.cn";
+  const { io, json, call, idle, put, restart } = await videoRuntime(t, "hailuo-current-cn-");
+  const origin = "https://api.minimax.cn";
   await json("/setup?currentcn=1"); io.mode("maximum"); let previousFile, task, filePath;
   for (const model of hailuoModels) for (const manifest of [false, true]) {
     const input = videoInput(model), body = manifest ? { body: { ...input, model: "minimax/" + model } } : input;
@@ -961,7 +967,7 @@ test("actual isolated current-CN V4: exact host after restart, original files, S
     let state = await idle(); assert.equal(io.counts.post, posts + 1); assert.equal(state.releases, 1); assert.equal(state.nativeBytes, MiB);
     assert.ok(state.nativeMaxBacking <= 16384); assert.ok(state.exchanges[0].ordinary <= 16); assert.ok(state.exchanges[0].mandatory <= 5);
     assert.equal(state.exchanges[0].ordinary + state.exchanges[0].mandatory, state.controls.length + 1);
-    await runtime.dispose(); runtime = await isolated(directory, script, upstream(io.origin, access.jwk));
+    await restart();
     const gets = io.counts.poll, wrong = await json("/collect?locator=" + encodeURIComponent(locator) + "&version=" + encodeURIComponent(hailuoModels.find(value => value !== model)));
     assert.equal(wrong.accepted, 0); assert.ok(wrong.error); assert.equal(io.counts.poll, gets); assert.equal(wrong.charged, 0);
     const foreignOwner = await json("/collect?locator=" + encodeURIComponent(locator) + "&foreign-owner=1");
@@ -1061,8 +1067,6 @@ test("actual isolated current-CN V4: exact host after restart, original files, S
     const denied = await call("/v1/native/minimax/v1/query/video_generation?task_id=" + oldTask, null);
     assert.ok(denied.status >= 400); await denied.text(); await idle(); assert.equal(io.counts.poll + io.counts.metadata + io.counts.download, gets);
   }
-  const put = (mode, body) => request("/v1/admin/upstream-grants/policies/fixture/video-admin-" + mode, {
-    method: "PUT", headers: { ...access.headers, "content-type": "application/json" }, body: JSON.stringify(body) });
   await json("/fixture/user");
   const legacy = await put("cn-retained", { provider: "minimax", kind: "api_key", enabled: false, accountId: "synthetic-retained-account",
     credential: "synthetic-retained-video-key", minimaxVideoAuthorization: "minimax-cn-video" });
@@ -1093,80 +1097,11 @@ test("actual isolated current-CN V4: exact host after restart, original files, S
 });
 
 test("isolated workerd V5 current-CN all six inline models, retired CREATE input and original-job controls", { timeout: 180000 }, async t => {
-  const directory = await mkdtemp(join(tmpdir(), "hailuo-cn-inline-runtime-")); t.after(() => rm(directory, { recursive: true, force: true }));
-  const io = await external(t), access = await musicAccessFixture(), script = router.replace("ACCESS_ENV", JSON.stringify(access.env));
-  let runtime = await isolated(directory, script, upstream(io.origin, access.jwk));
-  t.after(async () => { io.releaseAll(); await runtime.dispose(); });
-  const request = (path, init) => runtime.dispatchFetch("https://router.example" + path, { ...init, redirect: "manual" });
-  const json = async path => { const r = await request(path); assert.equal(r.status, 200, await r.clone().text()); return r.json(); };
-  const call = (target, body, headers = {}, kind = "call", mode = "", attempt = "") => request("/" + kind + "?mode=" + mode + "&target=" + encodeURIComponent(target) + (attempt ? "&attempt=" + attempt : ""), {
-    ...(body == null ? {} : { method: "POST", body: typeof body === "string" ? body : JSON.stringify(body) }), headers: { "content-type": "application/json", ...headers } });
-  const idle = async () => { let state; for (let i = 0; i < 100; i++) { state = await json("/state"); if (!state.charged) return state; await delay(10); } assert.fail(JSON.stringify(state)); };
-  const native = "/v1/native/minimax/v1/video_generation", manifestPath = "/v1/proxy/minimax/video";
-  for (const [config, allowed] of [["", false], ["inline=1", false], ["region=cn", false], ["currentcn=1", false], ["cninline=1", true]]) {
-    await json("/setup?" + config);
-    const r = await call("/v1/catalog", null); assert.equal(r.status, 200, await r.clone().text());
-    const view = (await r.json()).providers.find(row => row.id === "minimax");
-    assert.equal((view?.offers ?? []).some(offer => offer.modelId === "minimax/I2V-01-Director" && offer.eligible), allowed);
-    assert.equal((await json("/state")).materializations, 0); assert.equal(io.counts.post, 0);
-  }
-  for (const kind of ["missing", "duplicate", "ambiguous", "foreign"]) {
-    await json("/fixture/card?kind=" + kind);
-    const r = await call("/v1/catalog", null); assert.equal(r.status, 200, await r.clone().text());
-    const view = (await r.json()).providers.find(row => row.id === "minimax");
-    assert.equal((view?.offers ?? []).some(offer => offer.modelId === "minimax/I2V-01-Director" && offer.eligible), false);
-    assert.equal((await json("/state")).materializations, 0); assert.equal(io.counts.post, 0);
-  }
-  await json("/fixture/card");
+  const fixture = await videoRuntime(t, "hailuo-cn-inline-runtime-");
+  const { io, json, call, idle, put } = fixture;
+  await checkInlineCatalog(fixture, [["", false], ["inline=1", false], ["region=cn", false], ["currentcn=1", false], ["cninline=1", true]]);
   await json("/setup?cninline=1"); io.mode("maximum");
-  let previousFile, lastBody;
-  for (const mime of ["image/png", "image/jpeg", "image/webp"]) for (const model of miniMaxFrozenVideoModels) for (const manifest of [false, true]) {
-    const bytes = inlineImage(mime), digest = createHash("sha256").update(bytes).digest("hex"), input = { ...sixModelInput(model), first_frame_image: uri(bytes, mime) };
-    if (model === "I2V-01") delete input.prompt;
-    const body = manifest ? { body: { ...input, model: "minimax/" + model } } : input, target = manifest ? manifestPath : native;
-    const key = mime.replace("/", "-") + model + manifest, before = io.counts.post;
-    const response = await call(target, body, { "idempotency-key": key }); assert.equal(response.status, 200, await response.clone().text());
-    const locator = response.headers.get("x-clawrouter-background-recovery"), created = await response.json();
-    let state = await idle(); assert.equal(state.releases, 1); assert.equal(state.charged, 0);
-    assert.equal(io.counts.post, before + 1); assert.equal(io.counts.model, model); assert.equal(io.counts.imageBytes, 8 * MiB); assert.equal(io.counts.imageDigest, digest);
-    assertInlineCreateCalls(state, { lookup: true }); assert.equal(state.nativeBytes, MiB); assert.ok(state.nativeMaxBacking <= 16384);
-    const repeat = await call(target, body, { "idempotency-key": key }); assert.equal(repeat.status, 303); await repeat.text(); await idle();
-    for (const changed of [{ ...input, first_frame_image: uri(inlineImage("image/png", 1024)) },
-      { ...sixModelInput(miniMaxFrozenVideoModels[(miniMaxFrozenVideoModels.indexOf(model) + 1) % miniMaxFrozenVideoModels.length]), first_frame_image: input.first_frame_image }]) {
-      const r = await call(target, manifest ? { body: { ...changed, model: "minimax/" + changed.model } } : changed, { "idempotency-key": key });
-      assert.equal(r.status, 409, await r.clone().text()); await r.text(); await idle(); assert.equal(io.counts.post, before + 1);
-    }
-    if (mime === "image/png" && !manifest) {
-      // The CREATE owner and image have retired before a fresh owner reads the job.
-      await runtime.dispose(); runtime = await isolated(directory, script, upstream(io.origin, access.jwk));
-      const gets = io.counts.poll;
-      const wrong = await json("/collect?locator=" + encodeURIComponent(locator) + "&version=" + encodeURIComponent(miniMaxFrozenVideoModels[(miniMaxFrozenVideoModels.indexOf(model) + 1) % miniMaxFrozenVideoModels.length]));
-      assert.equal(wrong.accepted, 0); assert.ok(wrong.error); assert.equal(io.counts.poll, gets); assert.equal(wrong.charged, 0);
-      const foreignOwner = await json("/collect?locator=" + encodeURIComponent(locator) + "&foreign-owner=1");
-      assert.equal(foreignOwner.accepted, 0); assert.ok(foreignOwner.error); assert.equal(io.counts.poll, gets); assert.equal(foreignOwner.charged, 0);
-      const collected = await json("/collect?locator=" + encodeURIComponent(locator));
-      assert.equal(collected.accepted, 1, JSON.stringify(collected)); assert.equal(collected.charged, 0);
-      assert.deepEqual(collected.exchanges, [{ kind: "collector", ordinary: 4, mandatory: 0 }]);
-    }
-    const polled = await call("/v1/native/minimax/v1/query/video_generation?task_id=" + created.task_id, null);
-    assert.equal(polled.status, 200, await polled.clone().text()); const terminal = await polled.json(); await idle(); assert.equal(terminal.status, "Success");
-    if (mime === "image/png") {
-      if (previousFile) {
-        const gets = io.counts.metadata + io.counts.download;
-        const foreign = await call(previousFile, null, { "x-clawrouter-job-id": created.task_id });
-        assert.ok(foreign.status >= 400); await foreign.text(); await idle(); assert.equal(io.counts.metadata + io.counts.download, gets);
-      }
-      const file = await call(terminal.video_url, null, { "x-clawrouter-job-id": created.task_id });
-      assert.equal(file.status, 200, await file.clone().text()); assert.deepEqual(new Uint8Array(await file.arrayBuffer()), mp4(16 * MiB));
-      state = await idle(); assert.equal(state.releases, 1); assert.equal(state.charged, 0); previousFile = terminal.video_url;
-    }
-    await json("/settle?locator=" + encodeURIComponent(locator));
-    let events;
-    for (let i = 0; i < 100; i++) { events = (await json("/events")).events; if (events.length === io.counts.post) break; await delay(10); }
-    assert.equal(events.length, io.counts.post); const event = events.at(-1);
-    assert.equal(event.cost_basis, "policy_fixed"); assert.equal(event.actual_cost_micros, 700); assert.equal(event.total_tokens, null);
-    lastBody = input;
-  }
+  const lastBody = await runInlineJobs(fixture, miniMaxFrozenVideoModels, { checkForeignOwner: true });
   assert.equal(io.counts.post, 36);
   assert.ok(Object.keys(io.counts.destinations).every(url => url.startsWith("https://api.minimax.cn/")));
   const small = { ...sixModelInput(miniMaxFrozenVideoModels[2]), first_frame_image: uri(inlineImage("image/png", 1024)) };
@@ -1193,53 +1128,7 @@ test("isolated workerd V5 current-CN all six inline models, retired CREATE input
     for (let i = 0; i < 100; i++) { state = await json("/state"); if (state.results === 1) break; await delay(10); }
     assert.equal(state.results, 1); assert.ok(state.status >= 400); assert.equal(io.counts.post, posts); assert.equal(state.providerAttempts, 0); io.release(mode + "/abort"); await idle();
   }
-  for (const [ordinal, mode] of ["upload", "inline-hash", "inline-upload", "inline-upload-reject", "inline-late"].entries()) {
-    await json("/setup?cninline=1"); io.mode(mode.startsWith("inline-upload") ? "early" : "pending");
-    const posts = io.counts.post, started = mode.startsWith("inline-upload") ? io.nextPost() : undefined;
-    const attempt = "CN:" + mode + ":" + (ordinal + 1);
-    t.diagnostic(JSON.stringify({ phase: "held-request", mode, attempt, postsBefore: posts }));
-    let response;
-    try { response = await call(native, lastBody, {}, "held", mode, attempt); }
-    catch (error) { heldCallFailure(t, error, attempt, io.counts.post); throw error; }
-    let state = await response.json();
-    t.diagnostic(JSON.stringify({ phase: "held-entry", mode, postsBefore: posts, posts: io.counts.post,
-      charged: state.charged, reads: state.reads, cancels: state.cancels, results: state.results, status: state.status, error: state.error, failedControl: state.failedControl }));
-    assert.equal(state.charged, 96 * MiB, JSON.stringify(state));
-    if (mode === "upload") { assert.equal(state.inputEOF, true); assert.equal(state.providerAttempts, 0); assert.equal(io.counts.post, posts); }
-    if (started) { await started; assert.equal(io.counts.post, posts + 1, JSON.stringify(state));
-      t.diagnostic(JSON.stringify({ phase: "actual-post-started", mode, posts: io.counts.post })); io.replyEarly(); }
-    if (!mode.startsWith("inline-upload")) io.release(mode + "/abort");
-    if (mode === "inline-late") io.release(mode + "/execution-abort");
-    for (let i = 0; i < 100; i++) { state = await json("/state"); if (state.results === 1) break; await delay(10); }
-    assert.equal(state.results, 1, JSON.stringify(state)); assert.equal(state.charged, 96 * MiB, JSON.stringify(state)); assert.equal(state.releases, 0);
-    if (mode.startsWith("inline-upload")) {
-      assertInlineCreateCalls(state);
-      assert.equal(state.status, 200); assert.equal(state.actions.filter(action => action === "managed_bind").length, 1);
-      assert.equal(state.actions.filter(action => action === "managed_observe").length, 1);
-      assert.equal(state.exchanges.length, 1); assert.ok(state.exchanges[0].ordinary <= 16); assert.ok(state.exchanges[0].mandatory <= 5);
-      assert.equal(state.exchanges[0].ordinary + state.exchanges[0].mandatory, state.controls.length + 1);
-      io.release(mode + "/abort");
-    }
-    assert.deepEqual(await json("/contend"), { allowed: false, charged: 96 * MiB });
-    if (mode === "inline-hash") io.release(mode + "/hash");
-    else if (mode === "inline-late") {
-      io.release(mode + "/arrival");
-      for (let i = 0; i < 100; i++) { state = await json("/state"); if (state.cancels === 1) break; await delay(10); }
-      assert.equal(state.cancels, 1); assert.equal(state.reads, 0); assert.equal(state.locked, true); io.release(mode + "/cleanup");
-    } else {
-      for (let i = 0; i < 100; i++) { state = await json("/state"); if (state.cancels === 1) break; await delay(10); }
-      assert.equal(state.cancels, 1); assert.equal(state.locked, true);
-      io.release(mode + "/cleanup");
-      for (let i = 0; i < 100; i++) { state = await json("/state"); if (state.cleanup) break; await delay(10); }
-      assert.equal(state.cleanup, true, JSON.stringify(state)); assert.equal(state.charged, 96 * MiB); assert.equal(state.locked, true);
-      io.release(mode + "/read");
-    }
-    state = await idle(); assert.equal(state.releases, 1);
-    if (mode !== "inline-hash") { assert.equal(state.unlocks, 1); assert.equal(state.readRetired, mode !== "inline-late"); }
-    if (mode === "inline-upload-reject") assert.equal(state.cleanupFailure, "minimax_video_cleanup_failed");
-  }
-  const put = (mode, body) => request("/v1/admin/upstream-grants/policies/fixture/video-admin-" + mode, {
-    method: "PUT", headers: { ...access.headers, "content-type": "application/json" }, body: JSON.stringify(body) });
+  await checkHeldUploads(t, fixture, "cninline=1", "CN", lastBody);
   for (const mode of ["cn-inline-admin-demote", "cn-inline-admin-disable", "cn-inline-admin-success"]) {
     await json("/fixture/user");
     const created = await put(mode, { provider: "minimax", kind: "api_key", enabled: false, accountId: "synthetic-original-account",

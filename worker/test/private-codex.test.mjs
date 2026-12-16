@@ -501,27 +501,31 @@ test("SSE handles byte/chunk boundaries and preserves complete, done, tool and r
   });
 });
 
+async function rejectedStream(env, events, { chunkSize, ending, body = { model: alias, store: false, stream: true } } = {}) {
+  return withFetch(() => sse(events, chunkSize, ending), async () => {
+    const result = await run(request(undefined, { body }), env);
+    const text = await result.text();
+    assertContained(text);
+    assert.match(text, /private_upstream_error/);
+    return text;
+  });
+}
+
 test("SSE split text/tool leaks are held back across events, including interleaved logical streams", async () => {
   const { env } = await environment();
   for (let split = 1; split < target.length; split++) {
     const first = target.slice(0, split), rest = target.slice(split);
     const events = [textDelta("safe preface "), textDelta(first), textDelta("safe other item", { output_index: 1, item_id: "synthetic-other" }), textDelta(rest), completed()];
-    await withFetch(() => sse(events), async () => {
-      const result = await run(request(undefined, { body: { model: alias, store: false, stream: true } }), env);
-      const text = await result.text(); assertContained(text);
-      assert.match(text, /private_upstream_error/); assert.doesNotMatch(text, /response.completed/);
-      assert.equal(text.includes(JSON.stringify({ ...textDelta(first) }).slice(1, -1)), false);
-    });
+    const text = await rejectedStream(env, events);
+    assert.doesNotMatch(text, /response.completed/);
+    assert.equal(text.includes(JSON.stringify(textDelta(first)).slice(1, -1)), false);
   }
   const escaped = [...target].map((char) => `\\u${char.charCodeAt(0).toString(16).padStart(4, "0")}`).join("");
   for (const argumentsText of [`{"value":"${target}"}`, `{"value":"${escaped}"}`]) {
     const base = { item_id: "synthetic-tool", output_index: 0 };
     const events = [...argumentsText].map((delta) => ({ type: "response.function_call_arguments.delta", ...base, delta }));
     events.push({ type: "response.function_call_arguments.done", ...base, arguments: argumentsText }, completed());
-    await withFetch(() => sse(events), async () => {
-      const result = await run(request(undefined, { body: { model: alias, store: false, stream: true } }), env);
-      const text = await result.text(); assert.match(text, /private_upstream_error/); assert.doesNotMatch(text, /function_call_arguments.delta/); assertContained(text);
-    });
+    assert.doesNotMatch(await rejectedStream(env, events), /function_call_arguments.delta/);
   }
 });
 
@@ -539,10 +543,7 @@ test("SSE late errors, malformed/unsupported frames, mismatched identities and i
     [{ type: "response.unsupported.delta", delta: target.slice(0, 3) }],
     [completed(), { type: "error", message: target }],
   ];
-  for (const events of badStreams) await withFetch(() => sse(events, 19, false), async () => {
-    const result = await run(request(undefined, { body: { model: alias, store: false, stream: true } }), env);
-    const text = await result.text(); assertContained(text); assert.match(text, /private_upstream_error/);
-  });
+  for (const events of badStreams) await rejectedStream(env, events, { ending: false });
 });
 
 test("bounded JSON/SSE and unsupported content cancel upstream without exposure", async () => {
@@ -558,10 +559,8 @@ test("bounded JSON/SSE and unsupported content cancel upstream without exposure"
     () => new Response(target, { headers: { "content-type": "text/html" } }),
     () => jsonResponse({ output: ["x".repeat(4 * 1024 * 1024)] }),
   ]) await withFetch(make, async () => { const result = await run(request(), env); assert.equal(result.status, 502); assertContained(await result.text()); });
-  await withFetch(() => sse([textDelta("x".repeat(300 * 1024)), completed()]), async () => {
-    const result = await run(request(undefined, { body: { model: alias, store: false, stream: true } }), env);
-    const text = await result.text(); assert.match(text, /private_upstream_error/); assert.ok(text.length < 1024);
-  });
+  const text = await rejectedStream(env, [textDelta("x".repeat(300 * 1024)), completed()]);
+  assert.ok(text.length < 1024);
 });
 
 test("client cancellation and request abort cancel the provider stream", async () => {
@@ -710,11 +709,10 @@ test("logical stream and pending-event limits fail closed without flushing held 
     [textDelta(target.slice(0, 3)), ...Array.from({ length: 1024 }, () => ({ type: "response.in_progress", response: { model: target } }))],
     [{ type: "response.function_call_arguments.delta", item_id: "synthetic-tool", output_index: 0, delta: '{"value":1}' }, { type: "response.function_call_arguments.done", item_id: "synthetic-tool", output_index: 0, arguments: '{"value":2}' }],
   ];
-  for (const events of cases) await withFetch(() => sse([...events, completed()], 4096), async () => {
-    const result = await run(request(undefined, { body: { model: alias, store: false, stream: true } }), env);
-    const text = await result.text(); assert.match(text, /private_upstream_error/); assertContained(text);
+  for (const events of cases) {
+    const text = await rejectedStream(env, [...events, completed()], { chunkSize: 4096 });
     assert.doesNotMatch(text, /response.output_text.delta|response.function_call_arguments.delta/);
-  });
+  }
 });
 
 function nativeBody() {
@@ -932,9 +930,10 @@ test("new SSE protocol cannot leak via model headers, safety reroutes or sparse/
     [{ ...custom, delta: target.slice(0, 9) }, { ...custom, item_id: undefined, call_id: "synthetic-call", delta: target.slice(9) }],
     [{ ...custom, call_id: "synthetic-call", delta: target.slice(0, 9) }, { ...custom, call_id: "synthetic-call", item_id: "synthetic-spoof", delta: target.slice(9) }],
   ];
-  for (const events of cases) await withFetch(() => sse([...events, completed()]), async () => {
-    const result = await run(request(undefined, { body: nativeBody() }), env); const text = await result.text(); assertContained(text); assert.match(text, /private_upstream_error/); assert.doesNotMatch(text, /response.completed/);
-  });
+  for (const events of cases) {
+    const text = await rejectedStream(env, [...events, completed()], { body: nativeBody() });
+    assert.doesNotMatch(text, /response.completed/);
+  }
 });
 
 test("native SSE policy denials keep recognized failure semantics without leaking provider messages", async () => {
