@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Allow a pinned model to repair one failed Fusion worker while retaining verified sibling edits.
+
 - Add bounded parallel Fusion verification that joins active checks before reporting failure or cancellation.
 
 - Report three-repository Fusion cost gains, remaining verification latency, and an incomplete panic run.
