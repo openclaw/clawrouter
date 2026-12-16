@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { createServer } from 'node:http';
 import assert from 'node:assert/strict';
 import { readFile, mkdtemp, writeFile, rm, cp, realpath } from 'node:fs/promises';
 import { execFile } from 'node:child_process';
@@ -156,7 +157,7 @@ function resourceFixture({claimRefusals=0,claimStatus=404,loseCreate=false,forei
     throw Error('Unexpected test resource path '+p);
   };
   const create=(options={})=>createIsolatedResources({env:actionEnv,identity,fetchImpl,now:()=>time,wait:async ms=>{time+=ms;},custody:operations.findLast(row=>row.custody)?.custody,save:async operation=>operations.push(operation),...options});
-  return {identity,calls,operations,create,get kv(){return kv;},finishWorkerDelete(){worker=null;},revealQueues(){hideQueueLists=false;},finishQueueDeletes(){const j=operations.findLast(row=>row.custody).custody;for(let i=queues.length-1;i>=0;i--)if(j.queues[queues[i].queue_name]?.phase==='deleting')queues.splice(i,1);},setOwner(value){owner=value;},addWorker(){worker={bindings:[]};app={id:'owned-app',name:identity.container};consumer=true;}};
+  return {identity,calls,operations,create,fetchImpl,get kv(){return kv;},finishWorkerDelete(){worker=null;},revealQueues(){hideQueueLists=false;},finishQueueDeletes(){const j=operations.findLast(row=>row.custody).custody;for(let i=queues.length-1;i>=0;i--)if(j.queues[queues[i].queue_name]?.phase==='deleting')queues.splice(i,1);},setOwner(value){owner=value;},addWorker(){worker={bindings:[]};app={id:'owned-app',name:identity.container};consumer=true;}};
 }
 test('isolated resource writes reconcile lost acknowledgments without retry; fresh-runner cleanup proves ownership',async()=>{
   const f=resourceFixture({loseCreate:true}),resources=f.create();assert.equal((await resources.target()).isolated,true);
@@ -268,21 +269,39 @@ test('a foreign queue custody handoff is rejected before any cleanup write',asyn
 });
 test('unconfirmed Worker removal preserves its dependencies and a fresh runner only observes the pending delete',async t=>{
   const f=resourceFixture({failWorkerDelete:true});
+  const trace=[];
+  const server=createServer(async(req,res)=>{
+    const reply=await f.fetchImpl('https://api.cloudflare.com'+req.url,{method:req.method,headers:req.headers});
+    trace.push([req.method,req.url.split('/accounts/'+f.identity.account)[1],reply.status]);
+    res.writeHead(reply.status);res.end(await reply.text());
+  });
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  t.after(()=>{server.closeAllConnections();return new Promise(resolve=>server.close(resolve));});
+  const origin='http://127.0.0.1:'+server.address().port;
+  const fetchImpl=(url,init)=>fetch(origin+new URL(url).pathname+new URL(url).search,init);
   await f.create().provision();f.addWorker();
-  assert.equal((await f.create().cleanup()).complete,false);
+  assert.equal((await f.create({fetchImpl}).cleanup()).complete,false);
   const deletes=()=>f.calls.filter(x=>x.method==='DELETE').map(x=>x.path);
   const first=deletes();
+  const workerPath='/workers/scripts/'+f.identity.worker;
+  assert.deepEqual(trace.filter(([,path])=>path===workerPath),[['DELETE',workerPath,500]]);
+  const firstEnd=trace.length;
   assert.deepEqual(first.slice(-2),['/containers/applications/owned-app','/workers/scripts/'+f.identity.worker]);
   assert(f.kv);
   const directory=await mkdtemp(join(tmpdir(),'worker-custody-'));t.after(()=>rm(directory,{recursive:true,force:true}));
   await writeFile(join(directory,'qualification-release.json'),JSON.stringify({source:actionEnv.GITHUB_SHA,worker:f.identity.worker,operations:f.operations}));
   const custody=await loadQueueCustody({...actionEnv,QUALIFICATION_HANDOFF_DIRECTORY:directory},'release');
-  assert.equal((await f.create({custody}).cleanup()).complete,false);
+  assert.equal((await f.create({custody,fetchImpl}).cleanup()).complete,false);
   assert.deepEqual(deletes(),first);
+  const secondEnd=trace.length;
+  assert.ok(trace.slice(firstEnd).some(([method,path,status])=>method==='GET'&&path===workerPath+'/settings'&&status===200));
   f.finishWorkerDelete();
-  assert.equal((await f.create({custody}).cleanup()).complete,true);
+  assert.equal((await f.create({custody,fetchImpl}).cleanup()).complete,true);
   assert.equal(deletes().filter(x=>x==='/workers/scripts/'+f.identity.worker).length,1);
   assert.equal(f.kv,null);
+  const final=trace.slice(secondEnd);
+  assert.ok(final.some(([,path,status])=>path===workerPath+'/settings'&&status===404));
+  t.diagnostic(JSON.stringify([trace.slice(0,firstEnd),trace.slice(firstEnd,secondEnd),final].map(rows=>({requests:rows.length,deletes:rows.filter(([method])=>method==='DELETE').map(([,path,status])=>[path.split('/')[1],status]),workerReads:rows.filter(([,path])=>path===workerPath+'/settings').length}))));
 });
 
 test('a fresh cleanup observes an uncertain queue deletion without replaying it',async()=>{
