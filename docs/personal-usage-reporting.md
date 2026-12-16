@@ -33,7 +33,7 @@ Quota refreshes may use `GET /v1/session/usage?budgets_only=true`. The existing 
 - `GET /v1/session/usage/report` → `PersonalUsageReport`.
 - `GET /v1/session/usage/events` → `PersonalUsageEvents`.
 
-These unmarked requests retain the legacy bare responses and v1 cursor continuation contract. The complete reporting protocol opts in on the same report route with `intent=summary|browse|export`; complete events supply the returned `cut` (plus their opaque cursor when paging). `GET /v1/session/usage/validate` and `DELETE /v1/session/usage/report` are complete-protocol operations. Invalid explicit intents/cuts are rejected, never retried as legacy requests. The console supplies these markers for both home summaries and full reports.
+These unmarked requests retain the legacy bare responses and v1 cursor continuation contract. The complete reporting protocol opts in on the same report route with `intent=summary|browse|export`; complete events supply the returned `cut` (plus their opaque cursor when paging). `GET /v1/session/usage/validate` and `DELETE /v1/session/usage/report` are complete-protocol operations. Invalid explicit intents/cuts are rejected, never retried as legacy requests.
 
 See `shared/usage-report.ts` for the response allowlist. Existing usage APIs are unchanged. Neither endpoint accepts an owner, tenant, credential owner, or policy selector. The verified browser session supplies the principal and currently held enabled policies; SQL also requires the exact event tenant and policy. A proxy key alone cannot authenticate these endpoints. Responses are private/no-store. Reporting reads never contact providers or fetch retained content.
 

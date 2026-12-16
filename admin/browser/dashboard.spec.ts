@@ -591,7 +591,7 @@ async function expectA11yClean(page: Page) {
 }
 
 for (const role of ["user", "admin"] as const) {
-  test(`${role} Home and old usage bookmarks show existing keys without fetching reports`, async ({ page }) => {
+  test(`${role} Home and retired usage paths show existing keys without fetching reports`, async ({ page }) => {
     const { session, responses } = dashboardFixture();
     session.role = role;
     responses["/v1/session/credentials"] = { credentials: [{
@@ -605,7 +605,8 @@ for (const role of ["user", "admin"] as const) {
       await route.fulfill({ status: body ? 200 : 404, json: body ?? {} });
     });
     const nav = page.getByRole("navigation", { name: "console" });
-    for (const path of ["/dashboard/home", "/dashboard/usage", "/dashboard/my-usage", "/usage", "/my-usage"]) {
+    const clientOnlyAlias = "/my-usage";
+    for (const path of ["/dashboard/home", "/dashboard/usage", "/dashboard/my-usage", "/usage", clientOnlyAlias]) {
       reads.length = 0;
       await page.goto(path);
       await expect(page.locator(".connectionMeta strong")).toHaveText("Connected");
