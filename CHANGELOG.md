@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Let Fusion source discovery recover from oversized reads or selections by narrowing its next request within the existing call budget.
+
 - Run bounded, accounted Fusion source discovery through a gateway model before assigning repair workers.
 
 - Allow evaluator-declared canonical test changes during Fusion task qualification while retaining the original strict result.

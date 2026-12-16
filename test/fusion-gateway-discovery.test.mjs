@@ -92,3 +92,33 @@ test('a later prompt overflow preserves settled cost and prevents another dispat
   await assert.rejects(runGatewaySourceDiscovery(state.config), /discovery_prompt_limit/);
   assert.equal(state.requests.length, 1); assert.equal(state.ledger.total(), 5);
 });
+
+
+test('oversized reads return a bounded error and can recover within the same turn budget', async () => {
+  const state = setup([{action: 'read', selectors: ['src/value.go']},
+    {action: 'read', selectors: ['src/value.go:2-2']},
+    {...select, selectors: ['src/value.go:2-2']}], {maxTurns: 3, maxResultBytes: 1024});
+  state.config.files[0].content = 'x'.repeat(2000) + '\nsmall\n';
+  const result = await runGatewaySourceDiscovery(state.config);
+  assert.equal(state.requests.length, 3); assert.equal(state.ledger.total(), 15);
+  assert.equal(result.discovery.actions[0].ok, false);
+  assert.equal(result.discovery.actions[1].ok, true);
+  const feedback = JSON.parse(state.requests[1].messages.at(-1).content);
+  assert.equal(feedback.error, 'discovery_output_limit');
+  assert.doesNotMatch(JSON.stringify(feedback), /xxxx|AssertionError|stack/);
+  assert.deepEqual(result.selection.sourceWindows, [{path: 'src/value.go', startLine: 2, endLine: 2}]);
+});
+
+test('oversized selections can narrow windows, but cannot exceed the turn budget', async () => {
+  const state = setup([select, {...select, selectors: ['src/value.go:2-2']}], {maxTurns: 2, maxSelectedBytes: 1024});
+  state.config.files[0].content = 'x'.repeat(2000) + '\nsmall\n';
+  const result = await runGatewaySourceDiscovery(state.config);
+  assert.equal(result.discovery.actions.length, 2);
+  assert.equal(result.discovery.actions[0].ok, false);
+  assert.equal(result.discovery.closed, true);
+  assert.equal(JSON.parse(state.requests[1].messages.at(-1).content).error, 'discovery_selection_limit');
+  const exhausted = setup([{action: 'read', selectors: ['src/value.go']}], {maxTurns: 1, maxResultBytes: 1024});
+  exhausted.config.files[0].content = 'x'.repeat(2000) + '\n';
+  await assert.rejects(runGatewaySourceDiscovery(exhausted.config), /discovery_turn_limit/);
+  assert.equal(exhausted.requests.length, 1); assert.equal(exhausted.ledger.total(), 5);
+});
