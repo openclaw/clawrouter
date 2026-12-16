@@ -1,0 +1,81 @@
+--- a/bytes.go
++++ b/bytes.go
+@@ -3,6 +3,7 @@
+ import (
+ 	"fmt"
+ 	"math"
++	"math/big"
+ 	"math/bits"
+ 	"strconv"
+ 	"strings"
+@@ -152,6 +153,70 @@
+ 	return humanateBytes(s, 1024, n, sizes)
+ }
+ 
++// ParseBytesExact parses a decimal byte count with an optional size unit.
++// It uses exact arithmetic and floors fractional bytes before checking overflow.
++func ParseBytesExact(s string) (uint64, error) {
++	s = strings.TrimSpace(s)
++	invalid := func() (uint64, error) {
++		return 0, fmt.Errorf("invalid byte size: %q", s)
++	}
++
++	// The integer part is either ungrouped or comma-separated in groups
++	// of three, with one to three digits in the first group.
++	i := 0
++	for i < len(s) && s[i] >= '0' && s[i] <= '9' {
++		i++
++	}
++	if i == 0 {
++		return invalid()
++	}
++	if i < len(s) && s[i] == ',' {
++		if i > 3 {
++			return invalid()
++		}
++		for i < len(s) && s[i] == ',' {
++			i++
++			start := i
++			for i < len(s) && s[i] >= '0' && s[i] <= '9' {
++				i++
++			}
++			if i-start != 3 {
++				return invalid()
++			}
++		}
++	}
++	if i < len(s) && s[i] == '.' {
++		i++
++		start := i
++		for i < len(s) && s[i] >= '0' && s[i] <= '9' {
++			i++
++		}
++		if i == start {
++			return invalid()
++		}
++	}
++
++	unit := strings.ToLower(strings.TrimLeftFunc(s[i:], unicode.IsSpace))
++	multiplier, ok := bytesSizeTable[unit]
++	if !ok {
++		return invalid()
++	}
++
++	// The grammar has already been checked, so SetString receives only
++	// an unsigned decimal, without grouping separators.
++	number := strings.ReplaceAll(s[:i], ",", "")
++	value, ok := new(big.Rat).SetString(number)
++	if !ok {
++		return invalid()
++	}
++	whole := new(big.Int).Mul(value.Num(), new(big.Int).SetUint64(multiplier))
++	whole.Quo(whole, value.Denom())
++	if !whole.IsUint64() {
++		return 0, fmt.Errorf("too large: %v", s)
++	}
++	return whole.Uint64(), nil
++}
++
+ // ParseBytes parses a string representation of bytes into the number
+ // of bytes it represents.
+ //

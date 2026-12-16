@@ -1,0 +1,9 @@
+--- a/ordered_map.go
++++ b/ordered_map.go
+@@ -169,3 +169,6 @@
+ 	*m = *result
+ 	return nil
+ }
++
++func(m *OrderedMap)Rename(a,b string)bool{if m==nil{return false};i,ok:=m.index[a];if !ok{return false};if a==b{return true};if _,ok=m.index[b];ok{return false};delete(m.index,a);m.index[b]=i;m.entries[i].Key=b;return true}
++func(m *OrderedMap)MoveBefore(a,b string)bool{if m==nil{return false};i,ok:=m.index[a];if !ok{return false};j,ok:=m.index[b];if !ok{return false};if i==j{return true};e:=m.entries[i];next:=make([]Entry,0,len(m.entries));for k,v:=range m.entries{if k==j{next=append(next,e)};if k!=i{next=append(next,v)}};m.entries=next;for k,v:=range next{m.index[v.Key]=k};return true}

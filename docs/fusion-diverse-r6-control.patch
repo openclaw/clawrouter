@@ -1,0 +1,84 @@
+--- a/bytes.go
++++ b/bytes.go
+@@ -4,6 +4,7 @@
+ 	"fmt"
+ 	"math"
+ 	"math/bits"
++	"math/big"
+ 	"strconv"
+ 	"strings"
+ 	"unicode"
+@@ -205,3 +206,73 @@
+ 
+ 	return 0, fmt.Errorf("unhandled size name: %v", extra)
+ }
++
++// ParseBytesExact parses a decimal byte size without floating-point rounding.
++// Commas, when present, must separate groups of three integer digits.
++// The exact scaled value is floored before checking for uint64 overflow.
++func ParseBytesExact(s string) (uint64, error) {
++	s = strings.TrimSpace(s)
++	invalid := func() (uint64, error) {
++		return 0, fmt.Errorf("invalid byte size: %q", s)
++	}
++
++	i := 0
++	for i < len(s) && s[i] >= '0' && s[i] <= '9' {
++		i++
++	}
++	if i == 0 {
++		return invalid()
++	}
++	if i < len(s) && s[i] == ',' {
++		if i > 3 {
++			return invalid()
++		}
++		for i < len(s) && s[i] == ',' {
++			i++
++			start := i
++			for i < len(s) && s[i] >= '0' && s[i] <= '9' {
++				i++
++			}
++			if i-start != 3 {
++				return invalid()
++			}
++		}
++	}
++
++	fractionDigits := 0
++	if i < len(s) && s[i] == '.' {
++		i++
++		start := i
++		for i < len(s) && s[i] >= '0' && s[i] <= '9' {
++			i++
++		}
++		fractionDigits = i - start
++		if fractionDigits == 0 {
++			return invalid()
++		}
++	}
++
++	unit := strings.ToLower(strings.TrimSpace(s[i:]))
++	multiplier, ok := bytesSizeTable[unit]
++	if !ok {
++		return invalid()
++	}
++
++	// Treat all decimal digits as an integer, scale exactly, and only then
++	// discard the fractional bytes. This also permits MaxUint64 + a fraction.
++	digits := strings.ReplaceAll(s[:i], ",", "")
++	digits = strings.ReplaceAll(digits, ".", "")
++	value, ok := new(big.Int).SetString(digits, 10)
++	if !ok {
++		return invalid()
++	}
++	value.Mul(value, new(big.Int).SetUint64(multiplier))
++	if fractionDigits != 0 {
++		scale := new(big.Int).Exp(big.NewInt(10), big.NewInt(int64(fractionDigits)), nil)
++		value.Quo(value, scale)
++	}
++	if !value.IsUint64() {
++		return 0, fmt.Errorf("too large: %v", s)
++	}
++	return value.Uint64(), nil
++}

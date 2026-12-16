@@ -1,0 +1,71 @@
+--- a/base36.go
++++ b/base36.go
+@@ -141,3 +141,68 @@
+ 	// it's all zeroes
+ 	return binu[:outidx:outidx], nil
+ }
++
++// AppendDecode decodes s and appends the resulting bytes to dst.
++func AppendDecode(dst []byte, s string) ([]byte, error) {
++	if len(s) == 0 {
++		return dst, fmt.Errorf("can not decode zero-length string")
++	}
++
++	zcnt := 0
++	for zcnt < len(s) && s[zcnt] == '0' {
++		zcnt++
++	}
++
++	// Validate before touching dst's backing array so errors are atomic.
++	for i := 0; i < len(s); i++ {
++		b := s[i]
++		if b > maxDigitOrdinal || revAlphabet[b] > maxDigitValueB36 {
++			return dst, fmt.Errorf("invalid base36 character (%q)", b)
++		}
++	}
++
++	reuseWorkspace := cap(dst)-len(dst) >= len(s)
++	var work []byte
++	if reuseWorkspace {
++		work = dst[len(dst) : len(dst)+len(s)]
++	} else {
++		work = make([]byte, len(s))
++	}
++	for i := range work {
++		work[i] = 0
++	}
++
++	// Accumulate the base36 value in a fixed-width big-endian byte buffer.
++	for i := 0; i < len(s); i++ {
++		carry := uint32(revAlphabet[s[i]])
++		for j := len(work) - 1; j >= 0; j-- {
++			v := uint32(work[j])*36 + carry
++			work[j] = byte(v)
++			carry = v >> 8
++		}
++	}
++
++	outlen := zcnt
++	if zcnt < len(s) {
++		numstart := 0
++		for numstart < len(work) && work[numstart] == 0 {
++			numstart++
++		}
++		numlen := len(work) - numstart
++		outlen += numlen
++		for i := 0; i < zcnt; i++ {
++			work[i] = 0
++		}
++		copy(work[zcnt:outlen], work[numstart:])
++	}
++
++	if reuseWorkspace {
++		return dst[:len(dst)+outlen], nil
++	}
++	if outlen <= cap(dst)-len(dst) {
++		out := dst[:len(dst)+outlen]
++		copy(out[len(dst):], work[:outlen])
++		return out, nil
++	}
++	return append(dst, work[:outlen]...), nil
++}
