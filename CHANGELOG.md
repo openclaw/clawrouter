@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Allow verified compiler rejections to trigger the existing Fusion fallback without claiming that tests executed.
+
 - Clarify leading-whitespace requirements in Fusion repair prompts.
 
 - Add an opt-in verified gateway repair runner with file-scoped workers, complete-task verification and one fresh fallback.

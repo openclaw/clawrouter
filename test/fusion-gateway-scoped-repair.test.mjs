@@ -124,6 +124,40 @@ test('an incomplete verifier stops rather than buying a fallback', async () => {
   }
 });
 
+test('a conclusive compiler rejection permits one fallback without fabricating test results', async () => {
+  const state = setup({ verify: (_files, { phase }) => phase === 'initial'
+    ? { kind: 'compile-failed', valid: true, passed: false, assertions: 0 }
+    : { valid: true, passed: true, assertions: 2 } });
+  const result = await runGatewayScopedRepair(state.config);
+  assert.equal(result.passed, true); assert.equal(state.requests.length, 3); assert.equal(result.costMicros, 15);
+  assert.deepEqual(result.verifications, [
+    { phase: 'initial', kind: 'compile-failed', valid: true, passed: false, assertions: 0 },
+    { phase: 'fallback', valid: true, passed: true, assertions: 2 },
+  ]);
+});
+
+test('compiler rejection of the fallback ends the run without another model call', async () => {
+  const state = setup({ verify: (_files, { phase }) => phase === 'initial'
+    ? { valid: true, passed: false, assertions: 2 }
+    : { kind: 'compile-failed', valid: true, passed: false, assertions: 0 } });
+  const result = await runGatewayScopedRepair(state.config);
+  assert.equal(result.passed, false); assert.equal(result.files, null); assert.equal(state.requests.length, 3);
+  assert.equal(result.costMicros, 15); assert.equal(result.verifications[1].assertions, 0);
+});
+
+test('an unqualified or contradictory compiler receipt still stops before fallback', async () => {
+  for (const fields of [{ valid: false }, { passed: true }, { assertions: 2 }, { cancelled: 1 }, { skipped: 1 }]) {
+    const state = setup({ verify: () => ({ kind: 'compile-failed', valid: true, passed: false, assertions: 0, ...fields }) });
+    await assert.rejects(runGatewayScopedRepair(state.config), /gateway_verification_incomplete/);
+    assert.equal(state.requests.length, 2);
+  }
+});
+
+test('complete test receipts keep accepting unrelated verifier metadata', async () => {
+  const state = setup({ verify: () => ({ kind: 'native-test-suite', valid: true, passed: true, assertions: 2 }) });
+  assert.equal((await runGatewayScopedRepair(state.config)).passed, true);
+});
+
 test('refusal and safety notices stop after sibling settlement without another model', async () => {
   for (const notice of [false, true]) {
     const state = setup({ answer: (_, call) => call === 1

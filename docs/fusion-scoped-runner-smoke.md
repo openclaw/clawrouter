@@ -2,7 +2,7 @@
 
 The first fresh-response smoke test of the integrated scoped runner failed its cost and latency gate. Both arms solved both cases, but both mixed-worker drafts needed a strong fallback after a malformed search anchor. The follow-up changes the prompt to state that search anchors must preserve leading tabs and spaces; admission remains strict.
 
-Both tests use the same [already exposed, two-file xstrings task](fusion-mixed-file-confirmation.md) and two counterbalanced pairs. The candidate assigns the camel-case file to Luna (`openai/gpt-6-luna`) and the range file to Sol (`openai/gpt-6.1-sol`), with one fresh Sol fallback. The strong-only control uses the same whole-task prompt, with at most one public-feedback repair. Each selected patch must pass all 31 tests, including the 28 original tests. This is a small native-API smoke test, not a new-source evaluation or live ClawRouter gateway qualification.
+These studies use the same [already exposed, two-file xstrings task](fusion-mixed-file-confirmation.md) and two counterbalanced pairs. The candidate assigns the camel-case file to Luna (`openai/gpt-6-luna`) and the range file to Sol (`openai/gpt-6.1-sol`), with one fresh Sol fallback. The strong-only control uses the same whole-task prompt, with at most one public-feedback repair. Each selected patch must pass all 31 tests, including the 28 original tests. This is a small native-API smoke test, not a new-source evaluation or live ClawRouter gateway qualification.
 
 ## Original prompt
 
@@ -26,9 +26,39 @@ Both scoped drafts admitted and passed without fallback. Within this run, the ca
 
 Cache usage differed between the two studies. The original candidate had 34,744 cache-write and 34,744 cache-read input tokens; its control had no writes and 24,784 reads. In the corrected run, candidate totals were 22,416 writes and 22,416 reads, versus 12,424 of each for the control. Do not attribute the full before/after cost change solely to the prompt.
 
+## Low-effort simple-file worker
+
+A third two-pair run changed only Luna's reasoning effort from medium to low. Both routes again passed 2/2, and neither candidate required fallback.
+
+| Route | Full passes | Usage-priced estimate | Normalized cost | Complete-route time |
+| --- | ---: | ---: | ---: | ---: |
+| Scoped workers, Luna low | 2/2 | $0.012511 | $0.055523 | 35.902 s |
+| Strong-only | 2/2 | $0.012418 | $0.059628 | 30.224 s |
+
+Usage-priced cost was 0.75% higher, normalized cost 6.88% lower, and recorded route time 18.79% longer. The combined gate failed; lower reasoning effort alone did not establish a win.
+
+Inspection found a timing confound: only the second candidate arm executed fresh public compilation and tests. The other three public checks reused exact-bound receipts. Full grading was outside route timing. These are valid operational times for that harness, but they do not isolate the reasoning-effort change or constitute a matched end-to-end comparison. Subtracting a guessed verification duration would not repair the result.
+
+A fourth attempt used fresh public verification for every arm, an untimed native reference warmup, and separate generation/verification timing. It stopped after the first candidate produced a source compilation error. Two model calls settled for $0.006248; the reference passed all 31 tests, but no tests ran on the rejected candidate. No completed comparison or performance gate is reported for this attempt.
+
+The attempt exposed a runner contract gap: conclusive compiler rejection was treated like unknown or incomplete verification. The runner now accepts an explicit compiler-rejection outcome with zero assertions, allowing its existing bounded fallback without pretending that tests ran. Unknown, interrupted and contradictory verifier receipts still stop. An offline control-flow replay reaches a recorded passing fallback after the recorded compiler rejection; it is not a new model result.
+
+## Fresh verification with compiler fallback
+
+The completed retry kept the low/medium worker settings and ran fresh public verification for every admitted arm, following an untimed reference warmup. Both routes passed 2/2.
+
+| Route | Full passes | Usage-priced estimate | Normalized cost | Complete-route time |
+| --- | ---: | ---: | ---: | ---: |
+| Scoped workers, Luna low | 2/2 | $0.016677 | $0.084592 | 42.850 s |
+| Strong-only | 2/2 | $0.011878 | $0.059088 | 29.322 s |
+
+The candidate cost 40.4% more by usage, 43.2% more normalized, and took 46.1% longer. The first candidate needed a fresh fallback because a search string omitted `bool` from the original declaration. The second candidate admitted and passed without fallback; it was cheaper and faster than its paired control, but the aggregate gate failed. Seven model calls and six fresh native executions reconciled to $0.028555. No compiler rejection occurred in this completed retry, so compiler-fallback behavior remains supported by the recorded replay and unit tests, rather than newly exercised by this run.
+
+Generation occupied 39.717 s of candidate route time and 26.012 s of control time; public verification occupied 3.096 s and 3.304 s respectively. The failed candidate's additional model call explains the dominant time difference. These timings include the native adapter and are not gateway latency.
+
 ## Reproducibility
 
-The original run made eight fresh native Chat Completions calls and six new native test executions. The corrected run made six fresh calls and four new test executions. Identical file/test/toolchain receipts were reused, and all selections were written before full grading. No new source/model downloads or hosts were used.
+The original run made eight fresh native Chat Completions calls and six new native test executions. The corrected run made six fresh calls and four new test executions. The low-effort run made six fresh calls and two new test executions. Identical file/test/toolchain receipts were reused, and all selections were written before full grading. No new source/model downloads or hosts were used.
 
 - Original protocol SHA-256: `fdf43c95e7217177acce7bd8f8221377038f412d6e2983577ab66708facbd46e`.
 - Original result SHA-256: `2970c27289145ffacb76d8e38cb1503b90e10b5908c95c0c91461d47da143bb8`.
@@ -37,8 +67,17 @@ The original run made eight fresh native Chat Completions calls and six new nati
 
 Private raw receipts bind request bodies, response IDs, prices, stage-to-file hashes, complete test results and total spending. They are not bundled here; this report is not a public raw-receipt archive.
 
+- Low-effort protocol SHA-256: `698d7c444254c83ced60f2a0480612eef5ee5d34175444d1dbf2db483fd4d189`.
+- Low-effort result SHA-256: `f3898127ce1edb1a2bd0e5d100e1160386944cd467082ed126e9c2b323a189f6`.
+
+- Matched-verification attempt protocol SHA-256: `5183b2a660715da52947c7f003f5d60412f7231722416313ac13770641e133d5`.
+- Matched-verification failure SHA-256: `b61eeec21a8456158b2f6a771c980765134736ac24275d1bf28740eeeabd2c55`.
+
 ## Limits
 
 The only prompt change clarifies how to copy source text after the line-number label. It does not trim whitespace, weaken anchors, change the test suite, or add model calls. Native request planning, reservations, raw usage and terminal responses are retained in private receipts. Prices are published-tariff estimates, not invoice reconciliation.
 
 Complete-route timing includes the private native adapter's credential/process setup and verification, and is not deployed gateway latency. Reused verification receipts require identical source/test/toolchain bindings. Results from an already exposed task and two pairs do not establish broad superiority or justify changing deployment defaults.
+
+- Compiler-fallback retry protocol SHA-256: `eead8a4416814dc6bd9a79e2c17db432933b5d549c1c154b51917cd115bfae86`.
+- Compiler-fallback retry result SHA-256: `92f56378cb6feaf1338b5c75c89e6c02c03bc7dea6f47bf754b6e4f296494405`.
