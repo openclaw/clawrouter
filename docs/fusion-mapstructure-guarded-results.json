@@ -1,0 +1,160 @@
+{
+  "classification": "Development on previously exposed Mapstructure source; stronger verifier frozen before new generation.",
+  "newModelCalls": 6,
+  "newCostMicros": 21906,
+  "normalizedMicros": 23770,
+  "maximumReservationMicros": 206286,
+  "newNativeRuns": 9,
+  "newProductionBuilds": 5,
+  "configurationCases": 2048,
+  "chains": [
+    {
+      "id": "repeat-0/luna-luna",
+      "quality": [
+        139,
+        535
+      ],
+      "steps": [
+        {
+          "id": "repeat-0/luna-luna/first",
+          "model": "openai/gpt-6-luna",
+          "costMicros": 5357,
+          "status": "failed-verification"
+        },
+        {
+          "id": "repeat-0/luna-luna/second",
+          "model": "openai/gpt-6-luna",
+          "costMicros": 4370,
+          "status": "not-improved",
+          "quality": [
+            168,
+            647
+          ]
+        }
+      ],
+      "costMicros": 9727
+    },
+    {
+      "id": "repeat-1/luna-luna",
+      "quality": [
+        139,
+        535
+      ],
+      "steps": [
+        {
+          "id": "repeat-1/luna-luna/first",
+          "model": "openai/gpt-6-luna",
+          "costMicros": 1774,
+          "status": "failed-verification"
+        },
+        {
+          "id": "repeat-1/luna-luna/second",
+          "model": "openai/gpt-6-luna",
+          "costMicros": 4451,
+          "status": "not-improved",
+          "quality": [
+            158,
+            616
+          ]
+        }
+      ],
+      "costMicros": 6225
+    },
+    {
+      "id": "repeat-2/luna-luna",
+      "quality": [
+        139,
+        535
+      ],
+      "steps": [
+        {
+          "id": "repeat-2/luna-luna/first",
+          "model": "openai/gpt-6-luna",
+          "costMicros": 1584,
+          "status": "unusable"
+        },
+        {
+          "id": "repeat-2/luna-luna/second",
+          "model": "openai/gpt-6-luna",
+          "costMicros": 4370,
+          "status": "failed-verification"
+        }
+      ],
+      "costMicros": 5954
+    }
+  ],
+  "snapshots": [
+    {
+      "id": "repeat-0/luna-luna",
+      "kind": "direct",
+      "publicQuality": [
+        139,
+        535
+      ],
+      "costMicros": 5357,
+      "fullPassed": true,
+      "targetMet": false
+    },
+    {
+      "id": "repeat-0/luna-luna",
+      "kind": "refined",
+      "publicQuality": [
+        139,
+        535
+      ],
+      "costMicros": 9727,
+      "fullPassed": true,
+      "targetMet": false
+    },
+    {
+      "id": "repeat-1/luna-luna",
+      "kind": "direct",
+      "publicQuality": [
+        139,
+        535
+      ],
+      "costMicros": 1774,
+      "fullPassed": true,
+      "targetMet": false
+    },
+    {
+      "id": "repeat-1/luna-luna",
+      "kind": "refined",
+      "publicQuality": [
+        139,
+        535
+      ],
+      "costMicros": 6225,
+      "fullPassed": true,
+      "targetMet": false
+    },
+    {
+      "id": "repeat-2/luna-luna",
+      "kind": "direct",
+      "publicQuality": [
+        139,
+        535
+      ],
+      "costMicros": 1584,
+      "fullPassed": true,
+      "targetMet": false
+    },
+    {
+      "id": "repeat-2/luna-luna",
+      "kind": "refined",
+      "publicQuality": [
+        139,
+        535
+      ],
+      "costMicros": 5954,
+      "fullPassed": true,
+      "targetMet": false
+    }
+  ],
+  "protocolSha256": "612ef90a5156c8dee57f29eb8bd52fca434f9cfa2e302286da93970455eddedb",
+  "publicResultSha256": "da32be2834b3c65a796b21d4343b2bdaff19ed856e50f5576ec4122867e49620",
+  "resultSha256": "ce2d5e9d661339088e165c71b33e7624dd916d341913e045e201b6aeb1892fac",
+  "auditSha256": "99cc1285ba3f18a3de72822fde931506dca2cec417304d02b2a779452541e3c7",
+  "physicalCallAuditSha256": "6ab5daeb67044c55516227cc5c10847fa01a0da14322d8cca2c72ba7d938f66a",
+  "productionQualified": false
+}

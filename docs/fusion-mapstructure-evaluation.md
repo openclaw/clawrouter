@@ -6,6 +6,8 @@ A source-review follow-up found a behavior change in one cheap candidate that th
 
 A later [2,048-case configuration comparison](fusion-mapstructure-configuration-evaluation.md) retains that split: two cheap finals and all three strong-first finals match the baseline. The third cheap final differs in 72 metadata-disabled cases. This post-hoc evidence does not change the original trial scores.
 
+A subsequent [six-call development trial with that verifier active](fusion-mapstructure-guarded-refinement.md) retained the unchanged baseline in all three chains. It caught configuration regressions during selection but produced no new allocation gain.
+
 [Machine-readable results](fusion-mapstructure-results.json) retain the original trial scores, additional probe, per-sample costs and receipt hashes. Raw candidate sources and provider/native receipts remain private; this is not a standalone reproduction package.
 
 ## Source and verification
