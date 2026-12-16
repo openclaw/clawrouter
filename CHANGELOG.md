@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Fusion can optionally repair one rejected worker edit batch before falling back to the whole-task model.
+
 - Allow scoped Fusion workers to focus their source view on validated line windows.
 
 - Explain rejected Fusion worker edits with bounded admission reason codes.

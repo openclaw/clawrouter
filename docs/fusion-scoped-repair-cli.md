@@ -128,3 +128,8 @@ For example, `"sourceWindows": [{"startLine": 40, "endLine": 75}]` limits its
 editable-source view while retaining original line numbers and full-file
 verification. The original files and output artifacts remain complete. See
 [source-window semantics](fusion-gateway-scoped-repair.md) before omitting context.
+
+The `options.repairWorkerOnAdmissionFailure` boolean enables one localized
+correction for a single complete worker response rejected by edit admission.
+It shares the existing one-repair limit with compiler/test repair and remains
+disabled by default. See the [runner contract](fusion-gateway-scoped-repair.md).

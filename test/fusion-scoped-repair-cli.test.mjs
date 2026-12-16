@@ -359,3 +359,22 @@ test('CLI forwards source windows while retaining and verifying complete files',
   assert.deepEqual((await json(join(f.outputDirectory, 'result.json'))).files.map(file => file.content),
     ['before\nfixed\nafter\n', 'before\nfixed\nafter\n']);
 });
+
+test('CLI enables one admission repair and persists its settled cost', async t => {
+  const f = await fixture(t), calls = [];
+  f.config.options.repairWorkerOnAdmissionFailure = true;
+  await writeJson(f.configPath, f.config);
+  const summary = await runScopedRepairFromConfig({...f, fetcher: async (_url, options) => {
+    const body = JSON.parse(options.body); calls.push(body);
+    const value = response(body);
+    if (calls.length === 1) value.choices[0].message.content = 'invalid';
+    return Response.json(value, {headers: {'x-clawrouter-upstream-provider': 'example'}});
+  }});
+  assert.equal(summary.passed, true); assert.equal(calls.length, 3);
+  assert.ok(calls.every(body => body.model === 'example/cheap'));
+  assert.deepEqual(calls[2].messages.slice(0, 2), calls[0].messages);
+  const ledger = await json(join(f.outputDirectory, 'ledger.json'));
+  assert.equal(ledger.blocked, false); assert.deepEqual(ledger.attempts.map(row => row.costMicros), [20, 20, 20]);
+  const result = await json(join(f.outputDirectory, 'result.json'));
+  assert.deepEqual(result.files.map(file => file.content), ['fixed\n', 'fixed\n']);
+});
