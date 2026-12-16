@@ -25,6 +25,8 @@ const reservationLeaseMs = 15 * 60 * 1_000;
 const chargeRetentionMs = 45 * 86_400_000;
 const usageRetentionMs = reportRetentionMs;
 const usageWindowDays = usageRetentionMs / usageDayMs;
+const usageRetentionBatchSize = 2_000;
+const usageForegroundRetentionBatchSize = 4;
 const usageAttributionBatchSize = 250;
 const usageReportRetryMs = 60_000;
 
@@ -186,12 +188,14 @@ export class UsageLedgerObject implements DurableObject {
       const event = request.headers.get(musicCoverControlHeader) === musicCoverControlVersion
         ? await readCoverControlRequest(request) as UsageEvent : await request.json<UsageEvent>();
       if (typeof event?.id !== "string" || !event.id.length || !Number.isSafeInteger(event.occurred_at_ms) || event.occurred_at_ms < 0) return errorResponse("invalid_usage_event", "id must be a nonempty string and occurred_at_ms must be a nonnegative safe integer", 400);
-      const now = Date.now(), receipt = this.ingest(event, now);
+      const now = Date.now(), cutoff = now - usageRetentionMs;
+      const retentionPending = this.cleanup(cutoff, usageForegroundRetentionBatchSize, event.id);
+      const receipt = this.ingest(event, cutoff);
       // Drain the report arrival log at the rate it fills. Best effort: the canonical write has
       // committed, so a maintenance failure must not withhold its receipt.
       try { this.state.storage.transactionSync(() => maintainUsageVisibility(this.sql, now)); }
       catch { console.log(JSON.stringify({ event: "usage_visibility_maintenance_failed" })); }
-      await this.scheduleUsageAlarm(now, true);
+      await this.scheduleUsageAlarm(now, true, retentionPending);
       return json(receipt);
     }
     // Internal DO transport only; never forwarded from a public mutation route.
@@ -200,7 +204,7 @@ export class UsageLedgerObject implements DurableObject {
         const input = await readJson<unknown>(request, undefined, 1024 * 1024);
         const result = this.state.storage.transactionSync(() => dispatchCompleteUsageShard(this.sql, input));
         // A report read wakes an idle or newly upgraded shard so its cells catch up.
-        await this.scheduleUsageAlarm(Date.now(), true).catch(() => undefined);
+        this.wakeUsageAlarm(Date.now());
         return json(result);
       } catch (error) {
         const message = error instanceof Error ? error.message : "";
@@ -224,7 +228,9 @@ export class UsageLedgerObject implements DurableObject {
       const days = Number(url.searchParams.get("days"));
       const policyId = url.searchParams.get("policy_id");
       if (!policyId || !Number.isInteger(days) || days < 1 || days > 31) return errorResponse("invalid_usage_range", "policy_id and days from 1 to 31 are required", 400);
-      return this.grantUsage(policyId, days);
+      const now = Date.now();
+      if (this.cleanup(now - usageRetentionMs)) this.wakeUsageAlarm(now);
+      return this.grantUsage(policyId, days, now);
     }
     if (request.method === "POST" && url.pathname === "/credential-activity") {
       const { policyId, principal, credentialIds, now } = await request.json<{ policyId: string; principal: string; credentialIds: string[]; now: number }>();
@@ -255,15 +261,16 @@ export class UsageLedgerObject implements DurableObject {
       const kind = url.searchParams.get("events"), id = url.searchParams.get("event_owner");
       if (kind !== "admin" && !(kind === "principal" && id !== null) && !(kind === "credential" && id)) return errorResponse("invalid_usage_scope", "an explicit usage event scope is required", 400);
       const pending = this.backfillAttribution();
-      const snapshot = this.snapshot(url.searchParams.getAll("policy_id"), kind === "admin" ? { kind } : { kind, id: id! }, Math.min(100, Number(url.searchParams.get("limit")) || 100), pending);
-      await this.scheduleUsageAlarm();
+      const now = Date.now(), retentionPending = this.cleanup(now - usageRetentionMs);
+      const snapshot = this.snapshot(url.searchParams.getAll("policy_id"), kind === "admin" ? { kind } : { kind, id: id! }, Math.min(100, Number(url.searchParams.get("limit")) || 100), pending, now, retentionPending);
+      await this.scheduleUsageAlarm(now, false, retentionPending);
       return json(snapshot);
     }
     return errorResponse("route_not_found", "route not found", 404);
   }
 
   async alarm(): Promise<void> {
-    this.cleanup();
+    const retentionPending = this.cleanup(Date.now() - usageRetentionMs, usageRetentionBatchSize);
     this.state.storage.transactionSync(() => maintainUsageVisibility(this.sql));
     const attributionPending = this.backfillAttribution();
     const before = usageRollupProgress(this.sql).last_rowid;
@@ -292,26 +299,30 @@ export class UsageLedgerObject implements DurableObject {
       cells = now + usageReportRetryMs;
       console.log(JSON.stringify({ event: "usage_report_cells_failed" }));
     }
-    if (reclaim === "more" || repair === "more" || cells !== null && cells <= now) { await this.state.storage.setAlarm(now + usageRollupAlarmMs); return; }
+    if (retentionPending || reclaim === "more" || repair === "more" || cells !== null && cells <= now) { await this.state.storage.setAlarm(now + usageRollupAlarmMs); return; }
     const hasEvents = first(this.sql.exec("SELECT 1 FROM usage_events LIMIT 1")) !== undefined;
     console.log(JSON.stringify({ event: "usage_rollup_maintenance", hasEvents, databaseSize: this.sql.databaseSize, ...progress }));
     if (hasEvents) await this.state.storage.setAlarm(Math.min(now + 86_400_000, cells ?? Infinity));
   }
 
-  /** `cells`: also wake the report-cell fold (ingest and complete reads; legacy snapshots do not). */
-  private async scheduleUsageAlarm(now = Date.now(), cells = false): Promise<void> {
-    const progress = usageRollupProgress(this.sql);
-    const attribution = first<{ complete: number }>(this.sql.exec("SELECT complete FROM usage_attribution_migration WHERE id = 1"))!;
-    const due = !cells ? null : usageReportProjectionReclaimDue(this.sql) || usageReportProjectionRepairDue(this.sql) ? 0
-      : usageReportCellsDue(this.sql, Number(first<{ max: number }>(this.sql.exec("SELECT COALESCE(MAX(rowid), 0) AS max FROM usage_events"))!.max));
-    const next = Math.min(now + (!progress.complete || !attribution.complete ? usageRollupAlarmMs : 86_400_000), due === null ? Infinity : Math.max(due, now + usageRollupAlarmMs));
+  private wakeUsageAlarm(now: number): void {
+    const wake = this.scheduleUsageAlarm(now, true).catch(() => undefined);
+    this.state.waitUntil?.(wake);
+  }
+
+  private async scheduleUsageAlarm(now = Date.now(), cells = false, retentionPending?: boolean): Promise<void> {
     const alarm = await this.state.storage.getAlarm();
+    const soon = now + usageRollupAlarmMs;
+    if (alarm !== null && alarm <= soon) return;
+    const urgent = (retentionPending ?? this.retentionDue(now - usageRetentionMs)) || !usageRollupProgress(this.sql).complete
+      || !first<{ complete: number }>(this.sql.exec("SELECT complete FROM usage_attribution_migration WHERE id = 1"))!.complete
+      || cells && (usageReportProjectionReclaimDue(this.sql) || usageReportProjectionRepairDue(this.sql));
+    const due = !cells || urgent ? null : usageReportCellsDue(this.sql, Number(first<{ max: number }>(this.sql.exec("SELECT COALESCE(MAX(rowid), 0) AS max FROM usage_events"))!.max));
+    const next = urgent ? soon : Math.min(now + usageDayMs, Math.max(due ?? Infinity, soon));
     if (alarm === null || alarm > next) await this.state.storage.setAlarm(next);
   }
 
-  private ingest(event: UsageEvent, now: number): UsageIngestReceipt {
-    const cutoff = now - usageRetentionMs;
-    this.cleanup(cutoff);
+  private ingest(event: UsageEvent, cutoff: number): UsageIngestReceipt {
     // A retained ID owns its first payload and time, even if a replay carries an
     // expired timestamp. Cleanup and admission use the same retention boundary.
     if (first(this.sql.exec("SELECT id FROM usage_events WHERE id = ?", event.id))) return { eventId: event.id, outcome: "duplicate" };
@@ -332,9 +343,8 @@ export class UsageLedgerObject implements DurableObject {
     return { eventId: event.id, outcome: "stored" };
   }
 
-  private grantUsage(policyId: string, days: number): Response {
-    this.cleanup();
-    const until = Date.now(), since = until - days * usageDayMs;
+  private grantUsage(policyId: string, days: number, until: number): Response {
+    const since = until - days * usageDayMs, retainedSince = Math.max(since, until - usageRetentionMs);
     const grouped = new Map<string, GrantUsageRow>();
     // Bound SQLite's grouping sorter by input rows, not output groups. Rowid
     // seeks visit the retained table once, including gaps and out-of-range rows.
@@ -345,7 +355,7 @@ export class UsageLedgerObject implements DurableObject {
       const bindings: number[] = after === null ? [] : [after];
       const page = first<{ last: number | null; count: number }>(this.sql.exec(`SELECT MAX(rowid) AS last, COUNT(*) AS count FROM (
         SELECT rowid FROM usage_events NOT INDEXED WHERE ${lower}policy_id = ? AND occurred_at_ms >= ? AND occurred_at_ms <= ? ORDER BY rowid LIMIT ?
-      )`, ...bindings, policyId, since, until, batchSize));
+      )`, ...bindings, policyId, retainedSince, until, batchSize));
       if (page?.last == null) break;
       const partial = this.sql.exec(`SELECT
         strftime('%Y-%m-%d', occurred_at_ms / 1000, 'unixepoch') AS day,
@@ -357,7 +367,7 @@ export class UsageLedgerObject implements DurableObject {
         COALESCE(SUM(json_extract(event_json, '$.cache_write_input_tokens')), 0) AS cacheWriteTokens,
         COALESCE(SUM(actual_cost_micros), 0) AS costMicros
         FROM usage_events NOT INDEXED WHERE ${lower}rowid <= ? AND policy_id = ? AND occurred_at_ms >= ? AND occurred_at_ms <= ?
-        GROUP BY day, provider, grant_key, grant_lane, model`, ...bindings, page.last, policyId, since, until) as unknown as Iterable<GrantUsageRow>;
+        GROUP BY day, provider, grant_key, grant_lane, model`, ...bindings, page.last, policyId, retainedSince, until) as unknown as Iterable<GrantUsageRow>;
       for (const row of partial) {
         const id = JSON.stringify([row.day, row.provider, row.grantKey, row.grantLane, row.model]);
         const group = grouped.get(id);
@@ -394,9 +404,7 @@ export class UsageLedgerObject implements DurableObject {
   // Builds one shard's usage snapshot. Shared totals cover every event in the
   // requested policies; recent events and personal totals are limited to the
   // caller's own rows; the admin scope instead gets a per-principal breakdown.
-  private snapshot(policyIds: string[], scope: UsageEventScope, limit: number, pending: string | null): UsageSnapshot {
-    const now = Date.now();
-    this.cleanup(now - usageRetentionMs);
+  private snapshot(policyIds: string[], scope: UsageEventScope, limit: number, pending: string | null, now: number, retentionPending: boolean): UsageSnapshot {
     const cutoffs = usageCutoffs(now, usageWindowDays);
     const uniquePolicyIds = [...new Set(policyIds.filter(Boolean))];
     const policies = { where: uniquePolicyIds.length ? `policy_id IN (${uniquePolicyIds.map(() => "?").join(", ")})` : "1", params: uniquePolicyIds };
@@ -405,17 +413,26 @@ export class UsageLedgerObject implements DurableObject {
     // Ownership is filtered in SQL before LIMIT so other principals' rows never displace the caller's.
     const eventRange = owner ? restrict(range, owner) : range;
     const events = rows<{ event_json: string }>(this.sql.exec(`SELECT event_json FROM usage_events WHERE ${eventRange.where} ORDER BY occurred_at_ms DESC LIMIT ?`, ...eventRange.params, limit)).map((row) => JSON.parse(row.event_json));
-    // Cleanup above applies the rolling cutoff to rollups via the delete trigger.
-    // Until backfill completes, compact the same range directly from the ledger.
     const rolled = !!usageRollupProgress(this.sql).complete;
     const source = rolled ? policies : range;
     const personal = rolled ? rollupOwnerCondition(this.sql, scope) : owner;
     const columns = rolled ? rollupSummaryColumns : usageSummaryColumns(pending);
+    const table = (own = false) => {
+      if (!rolled) return "usage_events";
+      const rollups = `usage_rollups ${own ? "INDEXED BY usage_rollups_owner" : "NOT INDEXED"}`;
+      if (!retentionPending) return rollups;
+      return `(SELECT policy_id, day_start_ms, provider, principal_key, credential_key, principal_nontext,
+          request_count, success_count, error_count, total_tokens, actual_cost_micros, unpriced_request_count, input_tokens, output_tokens
+        FROM ${rollups} WHERE day_start_ms >= ${cutoffs.daily}
+        UNION ALL SELECT policy_id, ${cutoffs.daily - usageDayMs}, provider, json_quote(COALESCE(principal_key, principal_id)),
+          json_quote(credential_id), principal_nontext, ${usageSummaryColumns(null)}
+        FROM usage_events INDEXED BY usage_events_occurred_at WHERE occurred_at_ms >= ${cutoffs.rolling} AND occurred_at_ms < ${cutoffs.daily}
+        GROUP BY 1, 2, 3, 4, 5, 6)`;
+    };
     const totals = (filter: SqlRange, own = false): UsageTotals => {
-      const table = rolled ? `usage_rollups ${own ? "INDEXED BY usage_rollups_owner" : "NOT INDEXED"}` : "usage_events";
       const day = rolled ? "day_start_ms" : "CAST(occurred_at_ms / 86400000 AS INTEGER) * 86400000";
       const result = rows(this.sql.exec(`WITH compact AS MATERIALIZED (
-          SELECT ${day} AS day_start_ms, provider, ${columns} FROM ${table}
+          SELECT ${day} AS day_start_ms, provider, ${columns} FROM ${table(own)}
           WHERE ${filter.where} GROUP BY policy_id, day_start_ms, provider
         ) SELECT * FROM (
           SELECT 0 AS kind, NULL AS provider, NULL AS day_start_ms, ${rollupSummaryColumns} FROM compact
@@ -427,19 +444,19 @@ export class UsageLedgerObject implements DurableObject {
     };
     const snapshot: UsageSnapshot = { ledger: "durable_object", ...totals(source), events };
     if (personal) snapshot.personal = totals(restrict(source, personal), true);
-    else snapshot.principals = this.principalTotals(source, columns, rolled, pending);
+    else snapshot.principals = this.principalTotals(source, columns, rolled, pending, table());
     return snapshot;
   }
 
   // Group by historical owner, falling back to credentials only for unattributed rows.
-  private principalTotals(range: SqlRange, columns: string, rolled: boolean, pending: string | null): PrincipalUsage[] {
+  private principalTotals(range: SqlRange, columns: string, rolled: boolean, pending: string | null, table: string): PrincipalUsage[] {
     const principal = rolled ? "json_extract(principal_key, '$')" : pending
       ? `CASE WHEN ${pending} THEN CASE WHEN json_type(event_json, '$.principal_id') = 'text' THEN json_extract(event_json, '$.principal_id') END ELSE principal_id END` : "principal_id";
     const credential = rolled ? "json_extract(credential_key, '$')" : pending
       ? `CASE WHEN ${pending} THEN json_extract(event_json, '$.credential_id') ELSE credential_id END` : "credential_id";
     const grouped = rows<PrincipalRow>(this.sql.exec(`SELECT ${principal} AS principal_id,
       CASE WHEN (${principal}) IS NULL THEN ${credential} END AS credential_id,
-      ${columns} FROM ${rolled ? "usage_rollups" : "usage_events"} WHERE ${range.where} GROUP BY 1, 2`, ...range.params) as unknown as Iterable<PrincipalRow>);
+      ${columns} FROM ${table} WHERE ${range.where} GROUP BY 1, 2`, ...range.params) as unknown as Iterable<PrincipalRow>);
     return mergePrincipalUsage(grouped.map(({ principal_id, credential_id, ...summary }) => ({
       principalId: principal_id === null ? null : normalizeEmail(principal_id) ?? principal_id,
       credentialId: principal_id === null && typeof credential_id === "string" ? credential_id : null,
@@ -479,11 +496,26 @@ export class UsageLedgerObject implements DurableObject {
     return complete ? null : `(rowid > ${last} AND rowid <= ${migration.upper_rowid})`;
   }
 
-  private cleanup(cutoff = Date.now() - usageRetentionMs): void {
+  private retentionDue(cutoff: number): boolean {
+    return !!first(this.sql.exec("SELECT 1 FROM usage_events INDEXED BY usage_events_occurred_at WHERE occurred_at_ms < ? LIMIT 1", cutoff))
+      || !!first(this.sql.exec("SELECT 1 FROM usage_report_events INDEXED BY usage_report_retention WHERE occurred_at_ms < ? LIMIT 1", cutoff));
+  }
+
+  private cleanup(cutoff: number, batch = usageForegroundRetentionBatchSize, eventId?: string): boolean {
+    let more = false;
     this.state.storage.transactionSync(() => withUsageReportPair(this.sql, () => withUsageRetention(this.sql, cutoff, () => {
-      this.sql.exec("DELETE FROM usage_events WHERE occurred_at_ms < ?", cutoff);
-      this.sql.exec("DELETE FROM usage_report_events WHERE occurred_at_ms < ?", cutoff);
+      if (eventId !== undefined) {
+        this.sql.exec("DELETE FROM usage_events WHERE id = ? AND occurred_at_ms < ?", eventId, cutoff);
+        this.sql.exec("DELETE FROM usage_report_events WHERE id = ? AND occurred_at_ms < ?", eventId, cutoff);
+      }
+      const deleted = rows(this.sql.exec(`DELETE FROM usage_events WHERE rowid IN (
+        SELECT rowid FROM usage_events INDEXED BY usage_events_occurred_at WHERE occurred_at_ms < ? ORDER BY occurred_at_ms LIMIT ?
+      ) RETURNING 1`, cutoff, batch));
+      more = deleted.length === batch || rows(this.sql.exec(`DELETE FROM usage_report_events WHERE rowid IN (
+        SELECT rowid FROM usage_report_events INDEXED BY usage_report_retention WHERE occurred_at_ms < ? ORDER BY occurred_at_ms LIMIT ?
+      ) RETURNING 1`, cutoff, batch)).length === batch;
     })));
+    return more && this.retentionDue(cutoff);
   }
   private ensureSchema(): void {
     this.sql.exec("CREATE TABLE IF NOT EXISTS usage_events (id TEXT PRIMARY KEY, occurred_at_ms INTEGER NOT NULL, tenant_id TEXT NOT NULL, policy_id TEXT NOT NULL, provider TEXT NOT NULL, status TEXT NOT NULL, status_code INTEGER, input_tokens INTEGER, output_tokens INTEGER, total_tokens INTEGER, actual_cost_micros INTEGER NOT NULL, event_json TEXT NOT NULL)");
