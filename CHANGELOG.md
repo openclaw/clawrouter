@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Add caller-side Fusion operation timing that records ordinary failures and distinguishes measurement errors from unexecuted work.
+
 - Distinguish known Go source-closure and build-tag rejections from unexpected verifier infrastructure failures.
 
 - Record a held-out routing continuation with complete cost and correctness evidence, reused responses, and explicitly incomplete primary latency measurement.
