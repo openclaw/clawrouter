@@ -1,3 +1,4 @@
+import { createServer } from 'node:http';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
@@ -142,4 +143,30 @@ test('dispatch and workflow keep exact source and distinct recovery runner witho
     for(const value of Object.values(job.env).filter(x=>String(x).includes('secrets.')))assert.match(value,/secrets.NATIVE_QUALIFICATION_/);
     assert.equal(job.steps.some(s=>s.run?.includes('pnpm')),false);
   }
+});
+
+test('isolated release reconciles delayed HTTP 500 outcomes without replay or adoption of a foreign deployment',async t=>{
+  for(const scenario of ['late','foreign','unchanged'])await t.test(scenario,async t=>{
+    let posts=0,elapsed=0,requested;
+    const server=createServer(async(req,res)=>{
+      assert.equal(req.url,`/client/v4/accounts/${account}/workers/scripts/${worker}/deployments`);
+      if(req.method==='POST'){
+        posts++;let raw='';for await(const chunk of req)raw+=chunk;
+        requested=JSON.parse(raw);
+        res.writeHead(500);return res.end();
+      }
+      const actual=scenario==='foreign'&&posts?{id:'foreign'}:scenario==='late'&&elapsed>=30000?{id:'accepted',...requested}:{id:'initial'};
+      res.end(JSON.stringify({success:true,result:{deployments:[actual]}}));
+    });
+    await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+    t.after(()=>{server.closeAllConnections();return new Promise(resolve=>server.close(resolve));});
+    const origin='http://127.0.0.1:'+server.address().port;
+    const api=createApi({target,env:{CLOUDFLARE_ACCOUNT_ID:account,CLOUDFLARE_API_TOKEN:'synthetic'},wait:async ms=>{elapsed+=ms;},fetchImpl:(url,init)=>fetch(origin+new URL(url).pathname,init)});
+    const operation=api.deploy([{version_id:blue,percentage:100}],'clawrouter-qualification-start:123','initial',{immediate:true});
+    if(scenario==='late')assert.equal((await operation).id,'accepted');
+    else await assert.rejects(operation,/HTTP 500/);
+    assert.equal(posts,1);
+    if(scenario==='foreign')assert.equal(elapsed,0);
+    if(scenario==='unchanged')assert.equal(elapsed,60000);
+  });
 });

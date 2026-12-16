@@ -26,13 +26,24 @@ async function publishFixtureState(path,state){
  const next=path+'.server-'+randomUUID();await writeFile(next,JSON.stringify(state),{flag:'wx',mode:0o600});await rename(next,path);
 }
 async function entrypoint(t,mode,{setup=true}={}){
- const directory=await mkdtemp(join(tmpdir(),'native-client-cli-'));let server;const requests=[],observedVersions=[];let closed=false,transitionReads=0;
+ const directory=await mkdtemp(join(tmpdir(),'native-client-cli-'));let server;const requests=[],observedVersions=[];let closed=false,transitionReads=0,afterRelease=0;
  const modeFile=join(directory,'mode.json'),stateFile=join(directory,'fixture-state.json');await writeFile(modeFile,JSON.stringify(mode));await publishFixtureState(stateFile,{phase:'ready',cases:[],callbacks:[],replays:0,accounting:{events:[]}});
  t.after(async()=>{await new Promise(resolve=>server?.close(resolve)??resolve());await rm(directory,{recursive:true,force:true});});
  server=createServer(async(r,s)=>{
   requests.push(r.method+' '+r.url);let body='';for await(const chunk of r)body+=chunk;
   const state=JSON.parse(await readFile(stateFile,'utf8'));
   s.setHeader('content-type','application/json');s.setHeader('x-clawrouter-version-id',version);
+  if(mode.startsWith('after-')&&!closed&&state.cases.some(c=>c.mode==='hold'&&c.outcome==='completed')){
+   const ownership=r.url==='/__native_rehearsal/snapshot';
+   const control=r.url==='/v1/admin/large-http';
+   if(ownership)afterRelease++;
+   if((ownership&&mode==='after-ownership'&&afterRelease===3)||(control&&(transitionReads++===0||mode==='after-persistent'))){
+    if(mode==='after-foreign')s.setHeader('x-clawrouter-version-id',foreignVersion);
+    else s.removeHeader('x-clawrouter-version-id');
+    s.statusCode=500;return s.end('{}');
+   }
+   if(control)s.setHeader('x-clawrouter-version-id',greenVersion);
+  }
   if(r.url==='/__native_rehearsal/snapshot')return s.end(JSON.stringify(state));
   if(r.url==='/__native_rehearsal/release'){const c=state.cases.find(c=>c.id===JSON.parse(body).id);c.outcome='completed';c.releasedAt=Date.now();state.accounting.events.push({});state.callbacks.push({op:'finish',runtimeSha:runtime,at:Date.now(),status:200,clean:true});await publishFixtureState(stateFile,state);return s.end('{}');}
   if(r.url==='/__native_rehearsal/setup'){
@@ -256,4 +267,24 @@ for(const [direction,transition] of [['forward','old-before'],['forward','not-a-
 test('overlap CLI preserves old-before recovery compatibility',{timeout:30000},async t=>{
  const f=await entrypoint(t,'success');assert.equal((await f.run('seed')).code,0);assert.equal((await f.run('overlap','recovery',version,version,'old-before')).code,0);
  assert.equal((await f.run('cleanup')).code,0);
+});
+
+for(const mode of ['after-control','after-ownership','after-foreign','after-persistent'])test('overlap CLI rechecks only transient observations without repeating a turn: '+mode,{timeout:30000},async t=>{
+ const f=await entrypoint(t,mode);assert.equal((await f.run('seed')).code,0);
+ const result=await f.run('overlap','forward',version,greenVersion,recoveryVersion);
+ const pass=mode==='after-control'||mode==='after-ownership';
+ const release=f.requests.indexOf('POST /__native_rehearsal/release');
+ const reads=f.requests.slice(release+1);
+ const rpc=await readFile(join(f.directory,'rpc.log'),'utf8');
+ const receipt=JSON.parse(await readFile(join(f.client,'overlap-forward-diagnostic.json'),'utf8'));
+ t.diagnostic(JSON.stringify({mode,exit:result.code,stage:receipt.stage,reads,turns:rpc.split('turn/start').length-1}));
+ assert.equal(result.code,pass?0:1,result.stderr);
+ assert.equal(f.requests.filter(x=>x==='POST /__native_rehearsal/release').length,1);
+ assert.equal(rpc.split('turn/start').length-1,pass?3:2);
+ assert.equal(reads.filter(x=>x==='GET /v1/admin/large-http').length,pass?2:mode==='after-foreign'?1:4);
+ assert.equal(reads.filter(x=>x==='POST /__native_rehearsal/snapshot').length,pass?(mode==='after-ownership'?6:5):mode==='after-foreign'?3:6);
+ if(pass){
+  const {steps}=JSON.parse(await readFile(join(f.client,'evidence.json'),'utf8'));
+  assert.equal(steps[1].threadId,steps[0].threadId);assert.ok(steps[1].followup.answerSha256);
+ }else assert.equal(receipt.stage,'native_after_readiness');
 });
