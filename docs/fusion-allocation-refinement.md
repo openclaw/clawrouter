@@ -40,3 +40,5 @@ The benchmark counts allocations rather than elapsed time or allocated bytes. It
 ## Consequence
 
 Concrete runtime feedback can improve a passing repair, and exact unique-search recovery can prevent a usable response from being lost to a line-number error. Keep these as opt-in, verifier-bound mechanisms. This experiment does not justify default routing changes or a stronger-model-first policy: the cheap-seed control produced the only target-reaching result, and that result was identified in a post-hoc replay. A fresh task and fixed end-to-end policy are still needed to establish transfer and reliability.
+
+The opt-in [verified refinement workflow](fusion-verified-refinement.md) provides this selection rule while retaining a verified baseline through rejected or worse candidates.
