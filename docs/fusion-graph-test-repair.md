@@ -39,3 +39,5 @@ This result favors a verified cheap draft plus executable feedback as the next b
 The cheap draft already inherited public diagnostics from the earlier development, including a Sol critique. This is a marginal follow-up using that supplied specification, not an independent experiment with no strong-model knowledge. The direct Sol control did not receive this second-step feedback. The added repair is driven by deterministic tests, but the full history contains human test development and model advice.
 
 This is one exposed task and one repair. Costs use recorded token usage and pinned tariffs, exclude native execution and review, and are not verified invoices. No router default, deployment or production qualification changes.
+
+A [separate cached-codec trial](fusion-base36-append.md) applies the predeclared cheap-first policy without inherited graph diagnostics. Both drafts pass; the cheap path skips repair and lowers its recorded model cost.

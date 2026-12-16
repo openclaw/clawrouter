@@ -1,0 +1,341 @@
+{
+  "pin": "4dbda91f2b9942f51634d4d73bed909ec644e0267b8f9786580961e3999f1118",
+  "repairInvoked": false,
+  "newNativeRuns": 6,
+  "newModelCalls": 2,
+  "newCostMicros": 18796,
+  "spentOrReservedMicros": 349530149,
+  "localCostGain": true,
+  "productionQualified": false,
+  "rows": [
+    {
+      "id": "cheap-policy",
+      "costMicros": 2322,
+      "normalizedMicros": 2249,
+      "checks": [
+        {
+          "id": "original",
+          "passed": true,
+          "metrics": null,
+          "receiptSha256": "9cd319ab4930f328a4726cf1bb6a7b3cbd1c63e07044616e73d6a8b013e4d14b"
+        },
+        {
+          "id": "public",
+          "passed": true,
+          "metrics": {
+            "actualSha256": "42f2fb704694c58d27f72a1b8c0a5db0c358526b62affe9caa39876c0593fd5c",
+            "cases": 9,
+            "expectedSha256": "42f2fb704694c58d27f72a1b8c0a5db0c358526b62affe9caa39876c0593fd5c",
+            "failures": [],
+            "mismatches": 0,
+            "split": "public"
+          },
+          "receiptSha256": "35746486cbbdb923db162743aa6c0386f87d340c5e19e0184f61e674945fd268"
+        },
+        {
+          "id": "hidden",
+          "passed": true,
+          "metrics": {
+            "actualSha256": "7c6fc0bb28a9239d8aeea04f6215fce336987f8218c9131b0f0f6841f3350823",
+            "cases": 10,
+            "expectedSha256": "7c6fc0bb28a9239d8aeea04f6215fce336987f8218c9131b0f0f6841f3350823",
+            "failures": [],
+            "mismatches": 0,
+            "split": "hidden"
+          },
+          "receiptSha256": "0327acbaf7ff0adef19179657171116e70e06faa61c0daf32056fcc110a2a538"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "direct-strong",
+      "costMicros": 16474,
+      "normalizedMicros": 15018,
+      "stage": {
+        "pin": "31271c5243b2306fc37836a159c196327d0be2cf7ef0686eec1d7454ea98b40b",
+        "status": "audited",
+        "records": [
+          {
+            "number": 1,
+            "id": "strong",
+            "arm": "strong",
+            "model": "openai/gpt-6.1-sol",
+            "costMicros": 16474,
+            "normalizedMicros": 15018,
+            "usage": {
+              "uncachedInputTokens": 3,
+              "cacheReadInputTokens": 0,
+              "cacheWriteInputTokens": 2911,
+              "cacheWrite1hInputTokens": 0,
+              "outputTokens": 919
+            },
+            "disposition": "complete",
+            "answer": null,
+            "elapsedMs": 21271.046292
+          }
+        ],
+        "newCostMicros": 16474,
+        "spentOrReservedMicros": 349530149,
+        "protocolSha256": "31271c5243b2306fc37836a159c196327d0be2cf7ef0686eec1d7454ea98b40b",
+        "journalSha256": "5d2541ff98ea38bc0cf288332dbe3e9a1d007aa6ad86c618c228c5358f48b50b",
+        "stateSha256": "959bbc15f261d37d69ee72252475354566274dafc97d5af24362d1a304493c1d"
+      },
+      "checks": [
+        {
+          "id": "original",
+          "passed": true,
+          "metrics": null,
+          "receiptSha256": "f961970aec5bba9230f3934a1962604e8ed74112e88a1cbb0ca54d66916e2efb"
+        },
+        {
+          "id": "public",
+          "passed": true,
+          "metrics": {
+            "actualSha256": "42f2fb704694c58d27f72a1b8c0a5db0c358526b62affe9caa39876c0593fd5c",
+            "cases": 9,
+            "expectedSha256": "42f2fb704694c58d27f72a1b8c0a5db0c358526b62affe9caa39876c0593fd5c",
+            "failures": [],
+            "mismatches": 0,
+            "split": "public"
+          },
+          "receiptSha256": "6fe9a484085c43ae124bc8113e5811375523a8b2b03398520478b61102373bcb"
+        },
+        {
+          "id": "hidden",
+          "passed": true,
+          "metrics": {
+            "actualSha256": "7c6fc0bb28a9239d8aeea04f6215fce336987f8218c9131b0f0f6841f3350823",
+            "cases": 10,
+            "expectedSha256": "7c6fc0bb28a9239d8aeea04f6215fce336987f8218c9131b0f0f6841f3350823",
+            "failures": [],
+            "mismatches": 0,
+            "split": "hidden"
+          },
+          "receiptSha256": "f82dc173f4cfce87f34865c9e92f7571661168d2d070f7012b2a7d09ffa1884c"
+        }
+      ],
+      "passed": true
+    }
+  ],
+  "scope": "Previously unexposed cached codec task. Independent cheap and strong drafts precede native screening. One cheap repair only if original or public checks fail, using only those diagnostics. Hidden tests run after selection and never trigger repair. Success requires all original/public/hidden checks; local cost gain requires both final candidates pass and cheap workflow cost <=half direct strong. No population claim.",
+  "source": {
+    "id": "github.com/multiformats/go-base36@da52c98bb97cfaa321be04030bc97dcee7de63ff",
+    "base": "da52c98bb97cfaa321be04030bc97dcee7de63ff",
+    "oracle": "da52c98bb97cfaa321be04030bc97dcee7de63ff",
+    "kind": "feature",
+    "referenceRole": "original-with-explicit-contract-oracle"
+  },
+  "archive": {
+    "module": "github.com/multiformats/go-base36",
+    "version": "v0.2.0",
+    "sha256": "840d6b2b227070400f3ed016801aa2d9ee323dabae94cdf6427d03c47544ab61",
+    "h1": "h1:lFsAbNOGeKtuKozrtBsAkSVhv1p9D0/qedU9rQyccr0="
+  },
+  "sourceRevision": "1afa2a91dc9bc2e5eff1164ff154f6aa53d144ad",
+  "resultSha256": "cc4957a7628ad6fbd70e11b5baf06f92f5a8f45c324eb68ec1b122feae7e5e0b",
+  "qualification": {
+    "pin": "24b00db436766cecbc91f8a303ad67f2bf696d459e666f8a1be6269eda64e31b",
+    "resultSha256": "4d00774db99aa194a360eee068785844b7c2f29d40661c8af5966a46478f0a8b",
+    "rows": [
+      {
+        "id": "baseline-original",
+        "passed": true,
+        "metrics": null,
+        "receiptSha256": "c925eadad6008de931693fe1a26fc3a0836098965e3c68da43cbf2075567a277"
+      },
+      {
+        "id": "calibration-original",
+        "passed": true,
+        "metrics": null,
+        "receiptSha256": "635a64a1f2da6f3f795d63115e47721eb2027099ee050b1bda6fc5fab4d90db6"
+      },
+      {
+        "id": "calibration-public",
+        "passed": true,
+        "metrics": {
+          "actualSha256": "42f2fb704694c58d27f72a1b8c0a5db0c358526b62affe9caa39876c0593fd5c",
+          "cases": 9,
+          "expectedSha256": "42f2fb704694c58d27f72a1b8c0a5db0c358526b62affe9caa39876c0593fd5c",
+          "failures": [],
+          "mismatches": 0,
+          "split": "public"
+        },
+        "receiptSha256": "6414454cce91aa0ee44ffcda842730c0212bdab721444d3343f9e451ec306cf7"
+      },
+      {
+        "id": "calibration-hidden",
+        "passed": true,
+        "metrics": {
+          "actualSha256": "7c6fc0bb28a9239d8aeea04f6215fce336987f8218c9131b0f0f6841f3350823",
+          "cases": 10,
+          "expectedSha256": "7c6fc0bb28a9239d8aeea04f6215fce336987f8218c9131b0f0f6841f3350823",
+          "failures": [],
+          "mismatches": 0,
+          "split": "hidden"
+        },
+        "receiptSha256": "0dd279eaa12dedad581a298223b23aeda4bdd5ce411fd611ed6dc16124f53038"
+      },
+      {
+        "id": "allocating-public",
+        "passed": false,
+        "metrics": {
+          "actualSha256": "a763dde1b80bf4fd1df91475ef5a419cd09bb8c28d9737c75411e4d8abb7dbf7",
+          "cases": 9,
+          "expectedSha256": "42f2fb704694c58d27f72a1b8c0a5db0c358526b62affe9caa39876c0593fd5c",
+          "failures": [
+            "allocation"
+          ],
+          "mismatches": 1,
+          "split": "public"
+        },
+        "receiptSha256": "6432e8d60e213e11541c8c5507eb4b5be1ae83477e1434383c58ef5ea720b0c6"
+      }
+    ],
+    "newNativeRuns": 5
+  },
+  "patches": [
+    {
+      "id": "cheap",
+      "path": "fusion-base36-cheap.patch",
+      "sha256": "5d2d0844d1a32632b2f8f81d59059a81d31f74df72b6f483539e117b1500d53b",
+      "baseSha256": "174255a1bb9af42b869fa137610a874558acbe85fccbe1f6b4f64546573f92b6",
+      "candidateSha256": "471ef8a8e7c790b7998dc49d71e330aa53aa6a082869228aa598069d7485b0c1"
+    },
+    {
+      "id": "strong",
+      "path": "fusion-base36-strong.patch",
+      "sha256": "870e0b1b3df0de4e694f65fc697e5238c40aef8b2ba3bd5c721b721a403c830b",
+      "baseSha256": "174255a1bb9af42b869fa137610a874558acbe85fccbe1f6b4f64546573f92b6",
+      "candidateSha256": "615a9fd42d71cae7268e54ace7277662f06eb4b25973ef09c09bd980a528b225"
+    }
+  ],
+  "generationAudits": [
+    {
+      "pin": "86ada51e5bc0866b40b9e442f804772d48c147e69f64a2d22837e437831dc6cf",
+      "status": "audited",
+      "records": [
+        {
+          "number": 1,
+          "id": "cheap",
+          "arm": "cheap",
+          "model": "openai/gpt-6-luna",
+          "costMicros": 2322,
+          "normalizedMicros": 2249,
+          "usage": {
+            "uncachedInputTokens": 3,
+            "cacheReadInputTokens": 0,
+            "cacheWriteInputTokens": 2911,
+            "cacheWrite1hInputTokens": 0,
+            "outputTokens": 3914
+          },
+          "disposition": "complete",
+          "answer": null,
+          "elapsedMs": 28502.216540999998
+        }
+      ],
+      "newCostMicros": 2322,
+      "spentOrReservedMicros": 349513675,
+      "protocolSha256": "86ada51e5bc0866b40b9e442f804772d48c147e69f64a2d22837e437831dc6cf",
+      "journalSha256": "201988d69947b772ab6bb38b3afc1bf957c04e273fdfd51267df7be7a0295af5",
+      "stateSha256": "4d04ca70cc12231afd252bed98bba1951e0e03943d9e849619bc32e7795612c2"
+    },
+    {
+      "pin": "31271c5243b2306fc37836a159c196327d0be2cf7ef0686eec1d7454ea98b40b",
+      "status": "audited",
+      "records": [
+        {
+          "number": 1,
+          "id": "strong",
+          "arm": "strong",
+          "model": "openai/gpt-6.1-sol",
+          "costMicros": 16474,
+          "normalizedMicros": 15018,
+          "usage": {
+            "uncachedInputTokens": 3,
+            "cacheReadInputTokens": 0,
+            "cacheWriteInputTokens": 2911,
+            "cacheWrite1hInputTokens": 0,
+            "outputTokens": 919
+          },
+          "disposition": "complete",
+          "answer": null,
+          "elapsedMs": 21271.046292
+        }
+      ],
+      "newCostMicros": 16474,
+      "spentOrReservedMicros": 349530149,
+      "protocolSha256": "31271c5243b2306fc37836a159c196327d0be2cf7ef0686eec1d7454ea98b40b",
+      "journalSha256": "5d2541ff98ea38bc0cf288332dbe3e9a1d007aa6ad86c618c228c5358f48b50b",
+      "stateSha256": "959bbc15f261d37d69ee72252475354566274dafc97d5af24362d1a304493c1d"
+    }
+  ],
+  "runtime": {
+    "image": "sha256:c59fe23cdf08e526f1fafc05c01fd8af7af45fabdd808faf9c3688299aeb6881",
+    "toolchain": {
+      "version": "go version go1.27.3 darwin/arm64",
+      "goSha256": "60fa7fbaac037e24462915e8c19a1c73b02f548df0098b323823d6fbcdd0c764",
+      "inspectorSha256": "ee7dbb15eb0673fea6599d60d0fcefee1816042ee511f356a6072daeb31a3578"
+    }
+  },
+  "limits": [
+    "One selected task and one sample per arm.",
+    "Freshness means excluded from recorded campaign inputs, not from pretraining.",
+    "Only original/public failures can trigger one cheap repair; hidden failures cannot.",
+    "Prices are tariff estimates, not verified invoices, excluding test development, native execution and independent review."
+  ],
+  "combinedReproduction": {
+    "targetRuns": 2,
+    "fixtureChange": "Only split-specific global sink names; frozen study fixtures and results remain unchanged.",
+    "rows": [
+      {
+        "id": "cheap",
+        "passed": true,
+        "topLevelTests": 5,
+        "metrics": [
+          {
+            "actualSha256": "7c6fc0bb28a9239d8aeea04f6215fce336987f8218c9131b0f0f6841f3350823",
+            "cases": 10,
+            "expectedSha256": "7c6fc0bb28a9239d8aeea04f6215fce336987f8218c9131b0f0f6841f3350823",
+            "failures": [],
+            "mismatches": 0,
+            "split": "hidden"
+          },
+          {
+            "actualSha256": "42f2fb704694c58d27f72a1b8c0a5db0c358526b62affe9caa39876c0593fd5c",
+            "cases": 9,
+            "expectedSha256": "42f2fb704694c58d27f72a1b8c0a5db0c358526b62affe9caa39876c0593fd5c",
+            "failures": [],
+            "mismatches": 0,
+            "split": "public"
+          }
+        ],
+        "receiptSha256": "02b34093efb4a3bfd2bd3c77d280cede6c051a7642386a32132095ac2527c402"
+      },
+      {
+        "id": "strong",
+        "passed": true,
+        "topLevelTests": 5,
+        "metrics": [
+          {
+            "actualSha256": "7c6fc0bb28a9239d8aeea04f6215fce336987f8218c9131b0f0f6841f3350823",
+            "cases": 10,
+            "expectedSha256": "7c6fc0bb28a9239d8aeea04f6215fce336987f8218c9131b0f0f6841f3350823",
+            "failures": [],
+            "mismatches": 0,
+            "split": "hidden"
+          },
+          {
+            "actualSha256": "42f2fb704694c58d27f72a1b8c0a5db0c358526b62affe9caa39876c0593fd5c",
+            "cases": 9,
+            "expectedSha256": "42f2fb704694c58d27f72a1b8c0a5db0c358526b62affe9caa39876c0593fd5c",
+            "failures": [],
+            "mismatches": 0,
+            "split": "public"
+          }
+        ],
+        "receiptSha256": "03e2f5d53bb99773dd5bd5f3da506040d28121614a0fede1153d1d43dd10c7c4"
+      }
+    ]
+  }
+}

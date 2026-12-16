@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Add reproducible append-decoding fixtures and a separate-task cheap-first comparison covering buffer reuse, invalid-input atomicity and zero allocation.
+
 - Add a reproducible cost/latency comparison for a cheap graph-copy draft plus test-feedback repair that passes all 82 checks and a predeclared cost and latency gate against the direct strong control.
 
 - Record matched-feedback graph-copy controls, including the cheap control's failures and the fully informed strong control's passing result.
