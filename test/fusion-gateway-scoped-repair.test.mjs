@@ -104,6 +104,20 @@ test('line-range workers omit copied search text and still require complete-task
   }
 });
 
+test('optional whole-line boundary completion avoids joining a following statement', async () => {
+  for (const preserveLineBoundaries of [false, true]) {
+    const state = setup({ answer: ({ prompt }) => response(JSON.stringify({ edits: prompt.editableFiles.map(file => ({
+      path: file.path, startLine: 1, endLine: 1, replace: 'fixed',
+    })) })), verify: files => ({ valid: true, assertions: 2, passed: files.every(file => file.content === 'fixed\nnext') }) });
+    state.config.originals = state.config.task.editPaths.map(path => ({ path, content: 'broken\nnext' }));
+    state.config.expectedDigests = Object.fromEntries(state.config.originals.map(file => [file.path, hash(file.content)]));
+    const result = await runGatewayScopedRepair({ ...state.config, editFormat: 'line-range', preserveLineBoundaries });
+    assert.equal(result.passed, preserveLineBoundaries);
+    assert.equal(state.requests.length, preserveLineBoundaries ? 2 : 3);
+    assert.ok(result.admissions.every(row => row.completedLineEndings === Number(preserveLineBoundaries)));
+  }
+});
+
 for (const defect of ['range', 'scope', 'wrong-result']) test(`line-range ${defect} uses the same bounded fresh fallback`, async () => {
   const state = setup({ answer: ({ body, prompt }, call) => response(JSON.stringify({ edits: prompt.editableFiles.map(file => ({
     path: call === 1 && defect === 'scope' ? 'second.js' : file.path,
@@ -173,6 +187,8 @@ test('preflights sources, ownership, model pins and fallback options before disp
     config => { config.fallbackModel = 'example/unpriced'; },
     config => { config.reasoningEffort = 'invalid'; },
     config => { config.editFormat = 'unknown'; },
+    config => { config.preserveLineBoundaries = true; },
+    config => { config.editFormat = 'line-range'; config.preserveLineBoundaries = 'true'; },
     config => { config.task.editPaths[0] = '../first.js'; },
     config => { config.goImportInspections = [{ path: 'a.go', sha256: 'bad', declarations: [] }]; },
   ];

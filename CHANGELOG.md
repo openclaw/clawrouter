@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Add opt-in line-boundary preservation for Fusion replacements that omit a trailing newline before untouched source.
+
 - Report the shared-context Fusion smoke failure and fresh compiler-fallback verification.
 
 - Report the two-pair line-range Fusion smoke win and its exposed-task qualification limits.

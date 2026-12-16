@@ -86,6 +86,15 @@ Both second-pair worker edits admitted. The camel-case replacement omitted a tra
 
 The worker had both the relevant source and the newline instruction. This run does not establish that omitting sibling context caused the formatting error. Nor does it establish that smaller requests improve end-to-end cost: cache state and the additional fallback matter. The context selector remains opt-in, and the line-range win above is not replaced by a claim that every narrower configuration wins.
 
+## Recorded line-boundary repair
+
+An offline replay re-admitted the two original worker responses from the failed second shared-context pair. With `preserveLineBoundaries: true`, the caller completed exactly one missing newline. The original files again failed compilation; the corrected files passed all 31 full tests in a fresh native execution. No model response was regenerated and no model calls were made.
+
+This supports the bounded formatting repair and its full-task acceptance check. It does not establish a fresh success rate, cost saving or latency improvement. The option remains off by default and preserves caller-supplied joins between adjacent edited ranges.
+
+- Replay protocol SHA-256: `b1b363d92d17cd85fc3517aebde5ec9e8c55095f9a5738405056abc27c91a089`.
+- Replay result SHA-256: `5048556789128c78cc34661bc98baaae05f2aedd6143e03c9dd126fd5e14b707`.
+
 ## Reproducibility
 
 The original run made eight fresh native Chat Completions calls and six new native test executions. The corrected run made six fresh calls and four new test executions. The low-effort run made six fresh calls and two new test executions. Identical file/test/toolchain receipts were reused, and all selections were written before full grading. No new source/model downloads or hosts were used.
