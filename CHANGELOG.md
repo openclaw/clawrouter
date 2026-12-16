@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Report three-repository Fusion cost gains, remaining verification latency, and an incomplete panic run.
+
 - Bind native Go compiler syntax diagnostics to an editable candidate file for localized Fusion repair.
 
 - Report two successful localized Fusion repairs and lower model cost, while retaining the failed latency gate.
