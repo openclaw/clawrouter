@@ -438,3 +438,27 @@ test('unsupported native repair effort stops before any sibling dispatch', async
   assert.deepEqual(ledger.attempts, []);
   assert.equal(ledger.spentOrReservedMicros, f.config.budget.priorCostMicros);
 });
+
+test('CLI permits an explicitly bounded repair group and settles both calls', async t => {
+  const f = await fixture(t), calls = [];
+  Object.assign(f.config.options, {maxWorkerRepairs: 2, repairWorkerOnAdmissionFailure: true});
+  await writeJson(f.configPath, f.config);
+  const summary = await runScopedRepairFromConfig({...f, fetcher: async (_, options) => {
+    const body = JSON.parse(options.body); calls.push(body); const value = response(body);
+    if (calls.length <= 2) value.choices[0].message.content = 'invalid';
+    return Response.json(value, {headers: {'x-clawrouter-upstream-provider': 'example'}});
+  }});
+  assert.equal(summary.passed, true); assert.equal(calls.length, 4);
+  assert.equal(summary.costMicros, 80);
+  const result = await json(join(f.outputDirectory, 'result.json'));
+  assert.deepEqual(result.files.map(file => file.content), ['fixed\n', 'fixed\n']);
+});
+
+test('CLI rejects invalid repair group bounds before creating output', async t => {
+  for (const limit of [0, 9, 1.5, '2', null]) {
+    const f = await fixture(t); f.config.options.maxWorkerRepairs = limit;
+    await writeJson(f.configPath, f.config);
+    await assert.rejects(runScopedRepairFromConfig({...f, fetcher: () => assert.fail('dispatch')}), /invalid_scoped_config/);
+    await assert.rejects(readFile(join(f.outputDirectory, 'ledger.json')), {code: 'ENOENT'});
+  }
+});

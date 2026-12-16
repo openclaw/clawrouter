@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Allow opt-in bounded parallel Fusion repairs for independently identified worker failures.
+
 - Share Fusion’s eight-edit limit across workers and preserve it for localized repairs.
 
 - Keep mixed Go argument and assignment type errors eligible for scoped repair feedback.
