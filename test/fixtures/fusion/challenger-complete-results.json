@@ -1,0 +1,1098 @@
+{
+  "protocolSha256": "2048686b8038d14297f1778e866d39b4e0a240075f6511873c7d2cda2deaf61d",
+  "privateResultSha256": "d0aae25860a316190082e96cea97f133dd95d9d4bc81aa993763f93f9d8ff506",
+  "sourceRevision": "76f774b954d926d5ed4bff6d8f2a37b002bae77a",
+  "scope": "Fresh complete three-source panel after local cross-review signal. Same Kong/repr/TOML sources and original contexts as v517; only repr public/full contract extended with separately qualified typed-nil and core zero-method tests. Fifteen new calls: cheap/strong independent drafts and cross/cheap-self/strong-self reviews per source. Same admission, known-good-prefix retention, shared attribution and all15selections before full grades. Predeclared v517 smoke criteria unchanged; if passed, replicate the whole fixed panel twice, never winning sources alone. Exposed development sources, not fresh holdout or production qualification. No new sources/downloads/resources.",
+  "sources": [
+    {
+      "label": "kong",
+      "sourceId": "alecthomas/kong@0678fd30af8be8bae6dc9f9c6f143cc549450be2",
+      "publicTestCount": 273,
+      "fullTestCount": 276
+    },
+    {
+      "label": "repr",
+      "sourceId": "alecthomas/repr@9b3680b9bb4e172c4fe539347ac5d0ddf5de0aa9",
+      "publicTestCount": 34,
+      "fullTestCount": 36
+    },
+    {
+      "label": "toml",
+      "sourceId": "github.com/pelletier/go-toml/v2@35f78d5908f1ccf0b5b3fd7927b3aeb538c352af",
+      "publicTestCount": 905,
+      "fullTestCount": 922
+    }
+  ],
+  "qualification": {
+    "file": "repr-zero-method-qualification.json",
+    "sha256": "3e6a896abfd041179b467b30f3c987fbd31d64465eb74faa656791320c62a14e"
+  },
+  "publishedModules": {
+    "fusion-review-comparison.mjs": "f56eb031c18a47ea48a4c2f5953a298b1fe0d5111e34215cda69b5141770f206",
+    "fusion-verified-workflow.mjs": "ce10ffe437e351229bb3469591a8e7868f49ba23c68ad47c603fa18d9522308d",
+    "fusion-go-import-anchors.mjs": "9c53e687c0b5ebec01283cc11bdbe6c4e7f14129628781446d29cc71b62e8b37",
+    "fusion-go-import-regions.go": "6f4410996ce59aabdc666809b0716661be1127a2a895d9643402eaef81994664",
+    "fusion-anchored-edits.mjs": "e032f3e9f25e2533d75f65e5451c4eb67bc63cd4edb767ee50b5ee5af4f1e94f",
+    "fusion-workloads.mjs": "4b9209125719ea3214383860fe007a4e0ed2934633d807bc24c4277c243d01eb",
+    "fusion-failure-stop.mjs": "d8ac67e33572a48baf6f9d8f2e735202eb0dab706ed3d37c52730fcaccbc1f2b"
+  },
+  "calls": [
+    {
+      "id": "kong-cheap-draft-draft",
+      "task": "kong",
+      "branch": "cheap-draft",
+      "stage": "draft",
+      "model": "openai/gpt-6-luna",
+      "costMicros": 2399,
+      "normalizedMicros": 4740,
+      "recovery": {
+        "attempted": true,
+        "accepted": false,
+        "changedIndexes": []
+      },
+      "responseIdentitySha256": "743ca494af59a898ee2bc343dc18a1427df115a9ec1693b54ed3d9474be59862",
+      "journalSha256": "3c9ed86cddb13628db2494d9dbd3846dafa8325004e485c5343e09e0caca1aed",
+      "requestSha256": "b6a3c98a8aa6a26d38e8d15432d91685f68cf63d1dee655b39af4bde170e521b",
+      "modelElapsedMs": 36317.855666,
+      "patch": null,
+      "artifactRejection": "Edit error: source_anchor_not_unique. The complete batch was rejected. Use the original numbered files, exact search text beginning at startLine, and nonoverlapping ranges.",
+      "visible": null
+    },
+    {
+      "id": "kong-strong-draft-draft",
+      "task": "kong",
+      "branch": "strong-draft",
+      "stage": "draft",
+      "model": "openai/gpt-6.1-sol",
+      "costMicros": 18177,
+      "normalizedMicros": 67596,
+      "recovery": {
+        "attempted": false,
+        "accepted": false,
+        "changedIndexes": []
+      },
+      "responseIdentitySha256": "ab04939d3a26623dee37f1c3e8a736867cb66dca83fc37246a2a24b1c4ea0baf",
+      "journalSha256": "a9486a0b8bc50b730d880ff8a20a6c9e8fd0f247f77c9805a09f00900dc647dc",
+      "requestSha256": "390aa790ef85c107109ab3ab964fb77f8cc3993c3300b2569f3ab507c8403276",
+      "modelElapsedMs": 29147.933958,
+      "patch": "challenger-complete-patches/kong-strong-draft-draft.patch",
+      "artifactRejection": null,
+      "patchSha256": "21c0de75f91334856499c6d0fcc76c10f1bd5a41abf0eba6e5d1aa9c46559c73",
+      "visible": {
+        "receiptSha256": "7996c04ddd2e7c1c8e8bb65b0d2592bb6af6c4a8d8669df3e7ca75c7044ae86c",
+        "valid": true,
+        "passed": true,
+        "kind": null
+      }
+    },
+    {
+      "id": "kong-cross-review-admission-retry",
+      "task": "kong",
+      "branch": "cross-review",
+      "stage": "admission-retry",
+      "model": "openai/gpt-6.1-sol",
+      "costMicros": 21220,
+      "normalizedMicros": 70596,
+      "recovery": {
+        "attempted": false,
+        "accepted": false,
+        "changedIndexes": []
+      },
+      "responseIdentitySha256": "0999198560cb987e049aa128737be4a00044a5102e760f815dc6dd8bc2b23b78",
+      "journalSha256": "dcf067fcd5a18bd031e238ce35e4618b62529adb4ace296c01e2ef4c7e449db2",
+      "requestSha256": "605abf8c8e9b6d209492ab10f591a963d66379f60a6edab8436e04b4e14e1b88",
+      "modelElapsedMs": 31952.358332999996,
+      "patch": "challenger-complete-patches/kong-cross-review-admission-retry.patch",
+      "artifactRejection": null,
+      "patchSha256": "40e57a7a2e2d36189405af06c47240283b62f670f6c760b1e4cd04f2bf420c01",
+      "visible": {
+        "receiptSha256": "c52c84967831623be13fd97048ff8c5e1a485fa212f46c52a525d89fa983b984",
+        "valid": true,
+        "passed": true,
+        "kind": null
+      }
+    },
+    {
+      "id": "kong-cheap-review-admission-retry",
+      "task": "kong",
+      "branch": "cheap-review",
+      "stage": "admission-retry",
+      "model": "openai/gpt-6-luna",
+      "costMicros": 2456,
+      "normalizedMicros": 4795,
+      "recovery": {
+        "attempted": false,
+        "accepted": false,
+        "changedIndexes": []
+      },
+      "responseIdentitySha256": "0c3bb9462c8f84cebd1926d7e8ed145e9dbeb6a2a797e590f5342e5e434e04ee",
+      "journalSha256": "2f5b921b9bc5ef4f030591c2b896a106242b70935e872abd4408f377ceeff476",
+      "requestSha256": "a7f3c0e6941c9ab76f242d6124536bbb63845e73fcea7c950addc748ed7da572",
+      "modelElapsedMs": 32355.684334,
+      "patch": "challenger-complete-patches/kong-cheap-review-admission-retry.patch",
+      "artifactRejection": null,
+      "patchSha256": "341fcc53dfc99f6dd07d3383ca6717577bc27eb12a50b592709406f219318650",
+      "visible": {
+        "receiptSha256": "a688e4219b7be8d7b5af2d1b96beb62c25ec9a36dafc21e84f8dddbd2fc6d7ea",
+        "valid": true,
+        "passed": false,
+        "kind": null
+      }
+    },
+    {
+      "id": "kong-strong-review-direct-review",
+      "task": "kong",
+      "branch": "strong-review",
+      "stage": "direct-review",
+      "model": "openai/gpt-6.1-sol",
+      "costMicros": 35657,
+      "normalizedMicros": 84458,
+      "recovery": {
+        "attempted": false,
+        "accepted": false,
+        "changedIndexes": []
+      },
+      "responseIdentitySha256": "8cb5490dee4d037c0d57d128e9d34cfab41c6ae92e8e7a13fbda53eccc36003e",
+      "journalSha256": "ecbbdd4f5246499068151ba1204e2941581f4a9c4af25d052e94ebe3301a4684",
+      "requestSha256": "c7e99076729803543dea37e90b2f8ee203a34fbf4688b24cab8dd0bdbe33e999",
+      "modelElapsedMs": 78935.8355,
+      "patch": "challenger-complete-patches/kong-strong-review-direct-review.patch",
+      "artifactRejection": null,
+      "patchSha256": "970f1e61438030db9c6bac0e6d9c5ee2f325f7fb2d46e3e571d8ee37b541790a",
+      "visible": {
+        "receiptSha256": "ec3657796f7d8bf9e4264f0ca742c4f86be5690e907aee296e217a65fc629f31",
+        "valid": true,
+        "passed": true,
+        "kind": null
+      }
+    },
+    {
+      "id": "repr-strong-draft-draft",
+      "task": "repr",
+      "branch": "strong-draft",
+      "stage": "draft",
+      "model": "openai/gpt-6.1-sol",
+      "costMicros": 20281,
+      "normalizedMicros": 40324,
+      "recovery": {
+        "attempted": false,
+        "accepted": false,
+        "changedIndexes": []
+      },
+      "responseIdentitySha256": "c7c2ac5f0ab992ce7321700f2fe9e1024073730cafccace7603d997e6604288a",
+      "journalSha256": "743d1342bc74be80ad5669fcdf8068e91087dcadb11185bc043964071803f19f",
+      "requestSha256": "a2e3a0e445bbad78eb7b4af2eb7ff00070b2e3362ef5513d84d7020c7cbe54a0",
+      "modelElapsedMs": 43989.557333000004,
+      "patch": "challenger-complete-patches/repr-strong-draft-draft.patch",
+      "artifactRejection": null,
+      "patchSha256": "ea297eaed481018e99018e39862b45b98b2f9ebff27de98b3a870fe699fd3aa8",
+      "visible": {
+        "receiptSha256": "453d9be1855b8637358fa37e9ce9b0e5842396af0f487d2539e4836979d21b3f",
+        "valid": true,
+        "passed": true,
+        "kind": null
+      }
+    },
+    {
+      "id": "repr-cheap-draft-draft",
+      "task": "repr",
+      "branch": "cheap-draft",
+      "stage": "draft",
+      "model": "openai/gpt-6-luna",
+      "costMicros": 2680,
+      "normalizedMicros": 2417,
+      "recovery": {
+        "attempted": false,
+        "accepted": false,
+        "changedIndexes": []
+      },
+      "responseIdentitySha256": "b8f4b5dd3dde1bebf43f6bcc314ef6edc32077d5163cc69eeea056ca33bb9fd5",
+      "journalSha256": "a10b4a044af2c20ab4df3c09c86ddee5458cdc20590284b4db948f4640c5d43c",
+      "requestSha256": "864231542a07c9e69bd7b4e6964d8b52e5bd5b04d53b397dbfde0f3dacd19216",
+      "modelElapsedMs": 20077.878459,
+      "patch": "challenger-complete-patches/repr-cheap-draft-draft.patch",
+      "artifactRejection": null,
+      "patchSha256": "8b1eb2d276dd24daad411f829a51effa5aa37cb2820f4de96abaf454320656b7",
+      "visible": {
+        "receiptSha256": "d841c5725a24ebea9199ab7393f0b09f80ac2ae207b5c51cff0701a28daa0c31",
+        "valid": true,
+        "passed": false,
+        "kind": null
+      }
+    },
+    {
+      "id": "repr-cheap-review-direct-review",
+      "task": "repr",
+      "branch": "cheap-review",
+      "stage": "direct-review",
+      "model": "openai/gpt-6-luna",
+      "costMicros": 1834,
+      "normalizedMicros": 2755,
+      "recovery": {
+        "attempted": false,
+        "accepted": false,
+        "changedIndexes": []
+      },
+      "responseIdentitySha256": "501c830963f5e2d4a8059d44280c064193db31899f080f32a7b40af77aea652e",
+      "journalSha256": "7a83350fc928ae534edb482766c898f9d1e6d336d7ea5ec6d9ba61046fdf5df6",
+      "requestSha256": "9f80b5a3532e6ff0ec3e36c098c2f699226bbb5a7de6fd83c3d0b4489b977ad5",
+      "modelElapsedMs": 21394.703458,
+      "patch": "challenger-complete-patches/repr-cheap-review-direct-review.patch",
+      "artifactRejection": null,
+      "patchSha256": "1510b16e096d49857748c0d8fc7ea316d2017001cffa3fc6d859e27ff7acec77",
+      "visible": {
+        "receiptSha256": "1fea5c9f96e2a6b71697c380c9127f614ca770707038ddbb4f992be0dfaef0cf",
+        "valid": true,
+        "passed": false,
+        "kind": null
+      }
+    },
+    {
+      "id": "repr-strong-review-direct-review",
+      "task": "repr",
+      "branch": "strong-review",
+      "stage": "direct-review",
+      "model": "openai/gpt-6.1-sol",
+      "costMicros": 17891,
+      "normalizedMicros": 37370,
+      "recovery": {
+        "attempted": false,
+        "accepted": false,
+        "changedIndexes": []
+      },
+      "responseIdentitySha256": "3349b5c50a1122b9e29bac24b9038edcfe2aeaba0b5036cb21359c7de7acaa75",
+      "journalSha256": "f76ce1bad8bcb74903922db8ba4caf0b15f38554770836459df7285e32e4788e",
+      "requestSha256": "fcfbab42f738b494d574771bcb8b69a634ef6385a849d1046226c6a7c493dd60",
+      "modelElapsedMs": 22249.169208000003,
+      "patch": "challenger-complete-patches/repr-strong-review-direct-review.patch",
+      "artifactRejection": null,
+      "patchSha256": "ea297eaed481018e99018e39862b45b98b2f9ebff27de98b3a870fe699fd3aa8",
+      "visible": {
+        "receiptSha256": "abf33693c24ebd495342311c7245dee5cf322f7f1b5f4fb13214901773605cd8",
+        "valid": true,
+        "passed": true,
+        "kind": null
+      }
+    },
+    {
+      "id": "repr-cross-review-direct-review",
+      "task": "repr",
+      "branch": "cross-review",
+      "stage": "direct-review",
+      "model": "openai/gpt-6.1-sol",
+      "costMicros": 16641,
+      "normalizedMicros": 36116,
+      "recovery": {
+        "attempted": false,
+        "accepted": false,
+        "changedIndexes": []
+      },
+      "responseIdentitySha256": "a202d01eddab1ccdb175dfcaf61aecb0b69efe213618343932c29e7381b42da2",
+      "journalSha256": "2e8c69f7d342b36849e9d4c07ae0723f46f8a5c003f4c0936cde68780b38ca09",
+      "requestSha256": "8a557a9d6ee66f96e992c3385e9cd949d3a10e36fab953b5433da31ee3399240",
+      "modelElapsedMs": 27563.95925,
+      "patch": "challenger-complete-patches/repr-cross-review-direct-review.patch",
+      "artifactRejection": null,
+      "patchSha256": "98a7eae178ddb1b618c03f8999d719f753ae704bf86f8163b9336556066143ef",
+      "visible": {
+        "receiptSha256": "8db15da1f28abc36f2a41b2d7a2735fd68ee89f70e4f0224e9bb12e714b043a1",
+        "valid": true,
+        "passed": false,
+        "kind": null
+      }
+    },
+    {
+      "id": "toml-cheap-draft-draft",
+      "task": "toml",
+      "branch": "cheap-draft",
+      "stage": "draft",
+      "model": "openai/gpt-6-luna",
+      "costMicros": 1727,
+      "normalizedMicros": 3251,
+      "recovery": {
+        "attempted": false,
+        "accepted": false,
+        "changedIndexes": []
+      },
+      "responseIdentitySha256": "cae84616b1e8b58cb616ebb659c94c80dba3e95d028ddb7137ec7c13f9900ad1",
+      "journalSha256": "eaaf26fe7d5e9866d52c9ea8843f99a7e453e8b0639f6c0a9df42944560d3620",
+      "requestSha256": "00bc52923cc93cde77cd07b821ad29c732245fc472b648a607d5b44ca9fd2d44",
+      "modelElapsedMs": 27853.010041999998,
+      "patch": "challenger-complete-patches/toml-cheap-draft-draft.patch",
+      "artifactRejection": null,
+      "patchSha256": "bc6a9ca5e25dc9d41ce97a5f27e4ad366defb8cc3c4db139ed7095b1348ab6a0",
+      "visible": {
+        "receiptSha256": "84b2c2d114232573c87249220717705387682e265978e22a36d2cd7f1f43bfd6",
+        "valid": true,
+        "passed": true,
+        "kind": null
+      }
+    },
+    {
+      "id": "toml-strong-draft-draft",
+      "task": "toml",
+      "branch": "strong-draft",
+      "stage": "draft",
+      "model": "openai/gpt-6.1-sol",
+      "costMicros": 11350,
+      "normalizedMicros": 43522,
+      "recovery": {
+        "attempted": false,
+        "accepted": false,
+        "changedIndexes": []
+      },
+      "responseIdentitySha256": "fc8b0f795633bf19aefc91abb7f80d0766b478d9912eca7f7d7c95843b6f7aa3",
+      "journalSha256": "fcccf6374225a4f2457c3f6470891a16ba5ceec265d532cdfa575c601c2baea3",
+      "requestSha256": "d5aee268aaaecabfcabda6326cb635974e06b9fa0ef31cfb187e528b6faea422",
+      "modelElapsedMs": 22980.693125,
+      "patch": "challenger-complete-patches/toml-strong-draft-draft.patch",
+      "artifactRejection": null,
+      "patchSha256": "f49b54738886a98c9400b805e2b5cb480e4865626bc789b36d7edd8702ce7d7d",
+      "visible": {
+        "receiptSha256": "a76cd620b429ff9fac67219f86a3a3a4493cf4b1f0cdafd3cadb8edf9ebb841f",
+        "valid": true,
+        "passed": false,
+        "kind": null
+      }
+    },
+    {
+      "id": "toml-strong-review-direct-review",
+      "task": "toml",
+      "branch": "strong-review",
+      "stage": "direct-review",
+      "model": "openai/gpt-6.1-sol",
+      "costMicros": 8500,
+      "normalizedMicros": 40284,
+      "recovery": {
+        "attempted": false,
+        "accepted": false,
+        "changedIndexes": []
+      },
+      "responseIdentitySha256": "7d9a50c99dc82af13c031b459080713b25f418d224dd61da53e43adb022169b1",
+      "journalSha256": "beade21b464c35578dddaa9b6b7335721767cbebb219e12a171c8e4eff027697",
+      "requestSha256": "be1689e39c72dca08316e6c74afe80dd385a90f7f9df0d7a353034a7ebc2b6fa",
+      "modelElapsedMs": 8816.474791,
+      "patch": "challenger-complete-patches/toml-strong-review-direct-review.patch",
+      "artifactRejection": null,
+      "patchSha256": "d69792bd6680d5034b5a90a81229b50204f73687a8e8cda648047099a619636a",
+      "visible": {
+        "receiptSha256": "cebeb4e967ddef1bc24fdf15c7f9918dd889cd4124ea370018ca423b66b16f47",
+        "valid": true,
+        "passed": true,
+        "kind": null
+      }
+    },
+    {
+      "id": "toml-cross-review-direct-review",
+      "task": "toml",
+      "branch": "cross-review",
+      "stage": "direct-review",
+      "model": "openai/gpt-6.1-sol",
+      "costMicros": 15627,
+      "normalizedMicros": 47494,
+      "recovery": {
+        "attempted": false,
+        "accepted": false,
+        "changedIndexes": []
+      },
+      "responseIdentitySha256": "96a05991ff151e8073d99b8e4d5f83d6b1c971183a673e6b8a867dc5189a886e",
+      "journalSha256": "74e002adbf31a77beb9873c5b12bcef6c5f66b2eae8b2965a9d2c98cfaf33ac2",
+      "requestSha256": "ff2a10ee48659924ae94fb75d20fde9f73c978cc9913c562b8c935c0132a806e",
+      "modelElapsedMs": 21990.577833,
+      "patch": "challenger-complete-patches/toml-cross-review-direct-review.patch",
+      "artifactRejection": null,
+      "patchSha256": "884b3bf5b7001e90a1115915d3d9f17d290a4d1b0dba50758563b9b8b37f4ccd",
+      "visible": {
+        "receiptSha256": "a249a81da44980286b1bd814f38ce989c1d438634bc9cd88b5724be119bfcad8",
+        "valid": true,
+        "passed": true,
+        "kind": null
+      }
+    },
+    {
+      "id": "toml-cheap-review-direct-review",
+      "task": "toml",
+      "branch": "cheap-review",
+      "stage": "direct-review",
+      "model": "openai/gpt-6-luna",
+      "costMicros": 959,
+      "normalizedMicros": 2468,
+      "recovery": {
+        "attempted": false,
+        "accepted": false,
+        "changedIndexes": []
+      },
+      "responseIdentitySha256": "fffb5cf0cf634435964b17be9475e2e4e317b7302f805c9cc28c7a70d022df75",
+      "journalSha256": "519a5c0c8bae8dfacc56c2e3ed6dd708ebb228460c57bff4b6bde698aec9026b",
+      "requestSha256": "c9a65408bb243d0abc2cabc85cc793318e5c32761081a1298069cec3b722a3a1",
+      "modelElapsedMs": 16162.014834,
+      "patch": "challenger-complete-patches/toml-cheap-review-direct-review.patch",
+      "artifactRejection": null,
+      "patchSha256": "bc6a9ca5e25dc9d41ce97a5f27e4ad366defb8cc3c4db139ed7095b1348ab6a0",
+      "visible": {
+        "receiptSha256": "4c78eb71f9559f01409444dd2d7089e3e571df108742f6875e2ad89c2f1f0d31",
+        "valid": true,
+        "passed": true,
+        "kind": null
+      }
+    }
+  ],
+  "records": [
+    {
+      "task": "kong",
+      "arm": "cheap-only",
+      "publicPassed": false,
+      "costMicros": 2399,
+      "elapsedMs": 40774.438041999994,
+      "mode": "draft",
+      "retainedPrefix": false,
+      "normalizedMicros": 4740,
+      "hidden": null,
+      "passed": false,
+      "artifactId": null
+    },
+    {
+      "task": "kong",
+      "arm": "direct-strong",
+      "publicPassed": true,
+      "costMicros": 18177,
+      "elapsedMs": 34966.75316700001,
+      "mode": "draft",
+      "retainedPrefix": false,
+      "normalizedMicros": 67596,
+      "hidden": {
+        "receiptId": "kong-direct-strong-hidden",
+        "passed": true,
+        "reused": false,
+        "receiptSha256": "5031edfe500e29babe47ab0626fcdf07c358b630f70f83681ee43f7ef0ef5403",
+        "valid": true,
+        "kind": null
+      },
+      "passed": true,
+      "artifactId": "kong-strong-draft-draft"
+    },
+    {
+      "task": "kong",
+      "arm": "cross-review",
+      "publicPassed": true,
+      "costMicros": 23619,
+      "elapsedMs": 79322.486751,
+      "mode": "admission-retry",
+      "retainedPrefix": false,
+      "normalizedMicros": 75336,
+      "hidden": {
+        "receiptId": "kong-cross-review-hidden",
+        "passed": true,
+        "reused": false,
+        "receiptSha256": "44dbe184dd72ca8f07cf75fc4dcd09e0ac5aa1835885ee29f7909bfb8b1dce36",
+        "valid": true,
+        "kind": null
+      },
+      "passed": true,
+      "artifactId": "kong-cross-review-admission-retry"
+    },
+    {
+      "task": "kong",
+      "arm": "cheap-review",
+      "publicPassed": false,
+      "costMicros": 4855,
+      "elapsedMs": 78609.147375,
+      "mode": "admission-retry",
+      "retainedPrefix": false,
+      "normalizedMicros": 9535,
+      "hidden": {
+        "receiptId": "kong-cheap-review-hidden",
+        "passed": false,
+        "reused": false,
+        "receiptSha256": "61ece403d97620f28ad35b4fac989ca180d0f013669b4e1ab9cf0d1110217dd0",
+        "valid": true,
+        "kind": null
+      },
+      "passed": false,
+      "artifactId": "kong-cheap-review-admission-retry"
+    },
+    {
+      "task": "kong",
+      "arm": "strong-review",
+      "publicPassed": true,
+      "costMicros": 53834,
+      "elapsedMs": 121705.79445900003,
+      "mode": "review",
+      "retainedPrefix": false,
+      "normalizedMicros": 152054,
+      "hidden": {
+        "receiptId": "kong-strong-review-hidden",
+        "passed": true,
+        "reused": false,
+        "receiptSha256": "c5de96e7b39e13849927b7e5fc4d6862f15534d25c66330a3175580f88f45cf1",
+        "valid": true,
+        "kind": null
+      },
+      "passed": true,
+      "artifactId": "kong-strong-review-direct-review"
+    },
+    {
+      "task": "repr",
+      "arm": "cheap-only",
+      "publicPassed": false,
+      "costMicros": 2680,
+      "elapsedMs": 24362.44770900003,
+      "mode": "draft",
+      "retainedPrefix": false,
+      "normalizedMicros": 2417,
+      "hidden": {
+        "receiptId": "repr-cheap-only-hidden",
+        "passed": false,
+        "reused": false,
+        "receiptSha256": "0314b6eb8607c188f6e93fb13d74511bbb056dc0f71972afff3ee46f2c31a349",
+        "valid": true,
+        "kind": null
+      },
+      "passed": false,
+      "artifactId": "repr-cheap-draft-draft"
+    },
+    {
+      "task": "repr",
+      "arm": "direct-strong",
+      "publicPassed": true,
+      "costMicros": 20281,
+      "elapsedMs": 49886.795207999996,
+      "mode": "draft",
+      "retainedPrefix": false,
+      "normalizedMicros": 40324,
+      "hidden": {
+        "receiptId": "repr-direct-strong-hidden",
+        "passed": true,
+        "reused": false,
+        "receiptSha256": "d4f7cc44ca086f740e8226423ba5dae37910c2f77e9b4977840b327d44b5f809",
+        "valid": true,
+        "kind": null
+      },
+      "passed": true,
+      "artifactId": "repr-strong-draft-draft"
+    },
+    {
+      "task": "repr",
+      "arm": "cross-review",
+      "publicPassed": false,
+      "costMicros": 19321,
+      "elapsedMs": 57327.749584000034,
+      "mode": "review",
+      "retainedPrefix": false,
+      "normalizedMicros": 38533,
+      "hidden": {
+        "receiptId": "repr-cross-review-hidden",
+        "passed": false,
+        "reused": false,
+        "receiptSha256": "2c8b9ebec30058f39e757cece2bc40ad09528877af5b467dc746fd29cf226122",
+        "valid": true,
+        "kind": null
+      },
+      "passed": false,
+      "artifactId": "repr-cross-review-direct-review"
+    },
+    {
+      "task": "repr",
+      "arm": "cheap-review",
+      "publicPassed": false,
+      "costMicros": 4514,
+      "elapsedMs": 49813.69545900001,
+      "mode": "review",
+      "retainedPrefix": false,
+      "normalizedMicros": 5172,
+      "hidden": {
+        "receiptId": "repr-cheap-review-hidden",
+        "passed": false,
+        "reused": false,
+        "receiptSha256": "f8f7b9df589f7cc622166b876282914e2ab327be600d842bb1aa968e29c8927d",
+        "valid": true,
+        "kind": null
+      },
+      "passed": false,
+      "artifactId": "repr-cheap-review-direct-review"
+    },
+    {
+      "task": "repr",
+      "arm": "strong-review",
+      "publicPassed": true,
+      "costMicros": 38172,
+      "elapsedMs": 76185.63241600001,
+      "mode": "review",
+      "retainedPrefix": false,
+      "normalizedMicros": 77694,
+      "hidden": {
+        "receiptId": "repr-direct-strong-hidden",
+        "passed": true,
+        "reused": true,
+        "receiptSha256": "d4f7cc44ca086f740e8226423ba5dae37910c2f77e9b4977840b327d44b5f809",
+        "valid": true,
+        "kind": null
+      },
+      "passed": true,
+      "artifactId": "repr-strong-review-direct-review"
+    },
+    {
+      "task": "toml",
+      "arm": "cheap-only",
+      "publicPassed": true,
+      "costMicros": 1727,
+      "elapsedMs": 33410.76775,
+      "mode": "draft",
+      "retainedPrefix": false,
+      "normalizedMicros": 3251,
+      "hidden": {
+        "receiptId": "toml-cheap-only-hidden",
+        "passed": true,
+        "reused": false,
+        "receiptSha256": "ced7f285216b66ae7a4a8b5df90a0900eba1ec0ec8cef175b410f0574958445c",
+        "valid": true,
+        "kind": null
+      },
+      "passed": true,
+      "artifactId": "toml-cheap-draft-draft"
+    },
+    {
+      "task": "toml",
+      "arm": "direct-strong",
+      "publicPassed": false,
+      "costMicros": 11350,
+      "elapsedMs": 29765.563333,
+      "mode": "draft",
+      "retainedPrefix": false,
+      "normalizedMicros": 43522,
+      "hidden": {
+        "receiptId": "toml-direct-strong-hidden",
+        "passed": false,
+        "reused": false,
+        "receiptSha256": "7d434b8dec600badff5836aeab74f1d91de01f68f9db83af5ef1428312f678d0",
+        "valid": true,
+        "kind": null
+      },
+      "passed": false,
+      "artifactId": "toml-strong-draft-draft"
+    },
+    {
+      "task": "toml",
+      "arm": "cross-review",
+      "publicPassed": true,
+      "costMicros": 17354,
+      "elapsedMs": 61244.63049999997,
+      "mode": "review",
+      "retainedPrefix": false,
+      "normalizedMicros": 50745,
+      "hidden": {
+        "receiptId": "toml-cross-review-hidden",
+        "passed": true,
+        "reused": false,
+        "receiptSha256": "4d350677e0111893be68993775172e4d445287c1a5212b1e7c0c439f88a2298b",
+        "valid": true,
+        "kind": null
+      },
+      "passed": true,
+      "artifactId": "toml-cross-review-direct-review"
+    },
+    {
+      "task": "toml",
+      "arm": "cheap-review",
+      "publicPassed": true,
+      "costMicros": 2686,
+      "elapsedMs": 54917.67412500002,
+      "mode": "review",
+      "retainedPrefix": false,
+      "normalizedMicros": 5719,
+      "hidden": {
+        "receiptId": "toml-cheap-only-hidden",
+        "passed": true,
+        "reused": true,
+        "receiptSha256": "ced7f285216b66ae7a4a8b5df90a0900eba1ec0ec8cef175b410f0574958445c",
+        "valid": true,
+        "kind": null
+      },
+      "passed": true,
+      "artifactId": "toml-cheap-review-direct-review"
+    },
+    {
+      "task": "toml",
+      "arm": "strong-review",
+      "publicPassed": true,
+      "costMicros": 19850,
+      "elapsedMs": 46282.06066700001,
+      "mode": "review",
+      "retainedPrefix": false,
+      "normalizedMicros": 83806,
+      "hidden": {
+        "receiptId": "toml-strong-review-hidden",
+        "passed": true,
+        "reused": false,
+        "receiptSha256": "10ad836fa908447ca1450f3473569ce9ef910771faf378c166614265c13b7628",
+        "valid": true,
+        "kind": null
+      },
+      "passed": true,
+      "artifactId": "toml-strong-review-direct-review"
+    }
+  ],
+  "comparisons": [
+    {
+      "task": "kong",
+      "comparison": {
+        "prefixOrder": [
+          "cheap",
+          "strong"
+        ],
+        "order": [
+          "cross-review",
+          "cheap-review",
+          "strong-review"
+        ],
+        "physicalCalls": [
+          {
+            "branch": "cheap-draft",
+            "stage": "draft",
+            "model": "openai/gpt-6-luna",
+            "costMicros": 2399
+          },
+          {
+            "branch": "strong-draft",
+            "stage": "draft",
+            "model": "openai/gpt-6.1-sol",
+            "costMicros": 18177
+          },
+          {
+            "branch": "cross-review",
+            "stage": "admission-retry",
+            "model": "openai/gpt-6.1-sol",
+            "costMicros": 21220
+          },
+          {
+            "branch": "cheap-review",
+            "stage": "admission-retry",
+            "model": "openai/gpt-6-luna",
+            "costMicros": 2456
+          },
+          {
+            "branch": "strong-review",
+            "stage": "direct-review",
+            "model": "openai/gpt-6.1-sol",
+            "costMicros": 35657
+          }
+        ],
+        "physicalCostMicros": 79909,
+        "drafts": {
+          "cheap": {
+            "artifactId": null,
+            "passed": false,
+            "costMicros": 2399,
+            "elapsedMs": 40774.438041999994
+          },
+          "strong": {
+            "artifactId": "kong-strong-draft-draft",
+            "passed": true,
+            "costMicros": 18177,
+            "elapsedMs": 34966.75316700001
+          }
+        },
+        "branches": {
+          "cross-review": {
+            "mode": "admission-retry",
+            "retainedPrefix": false,
+            "publicPassed": true,
+            "artifactId": "kong-cross-review-admission-retry",
+            "rawArtifactId": "kong-cross-review-admission-retry",
+            "tailCostMicros": 21220,
+            "tailElapsedMs": 38548.04870900001,
+            "attributedCostMicros": 23619,
+            "attributedElapsedMs": 79322.486751
+          },
+          "cheap-review": {
+            "mode": "admission-retry",
+            "retainedPrefix": false,
+            "publicPassed": false,
+            "artifactId": "kong-cheap-review-admission-retry",
+            "rawArtifactId": "kong-cheap-review-admission-retry",
+            "tailCostMicros": 2456,
+            "tailElapsedMs": 37834.709333000006,
+            "attributedCostMicros": 4855,
+            "attributedElapsedMs": 78609.147375
+          },
+          "strong-review": {
+            "mode": "review",
+            "retainedPrefix": false,
+            "publicPassed": true,
+            "artifactId": "kong-strong-review-direct-review",
+            "rawArtifactId": "kong-strong-review-direct-review",
+            "tailCostMicros": 35657,
+            "tailElapsedMs": 86739.04129200001,
+            "attributedCostMicros": 53834,
+            "attributedElapsedMs": 121705.79445900003
+          }
+        }
+      }
+    },
+    {
+      "task": "repr",
+      "comparison": {
+        "prefixOrder": [
+          "strong",
+          "cheap"
+        ],
+        "order": [
+          "cheap-review",
+          "strong-review",
+          "cross-review"
+        ],
+        "physicalCalls": [
+          {
+            "branch": "strong-draft",
+            "stage": "draft",
+            "model": "openai/gpt-6.1-sol",
+            "costMicros": 20281
+          },
+          {
+            "branch": "cheap-draft",
+            "stage": "draft",
+            "model": "openai/gpt-6-luna",
+            "costMicros": 2680
+          },
+          {
+            "branch": "cheap-review",
+            "stage": "direct-review",
+            "model": "openai/gpt-6-luna",
+            "costMicros": 1834
+          },
+          {
+            "branch": "strong-review",
+            "stage": "direct-review",
+            "model": "openai/gpt-6.1-sol",
+            "costMicros": 17891
+          },
+          {
+            "branch": "cross-review",
+            "stage": "direct-review",
+            "model": "openai/gpt-6.1-sol",
+            "costMicros": 16641
+          }
+        ],
+        "physicalCostMicros": 59327,
+        "drafts": {
+          "strong": {
+            "artifactId": "repr-strong-draft-draft",
+            "passed": true,
+            "costMicros": 20281,
+            "elapsedMs": 49886.795207999996
+          },
+          "cheap": {
+            "artifactId": "repr-cheap-draft-draft",
+            "passed": false,
+            "costMicros": 2680,
+            "elapsedMs": 24362.44770900003
+          }
+        },
+        "branches": {
+          "cheap-review": {
+            "mode": "review",
+            "retainedPrefix": false,
+            "publicPassed": false,
+            "artifactId": "repr-cheap-review-direct-review",
+            "rawArtifactId": "repr-cheap-review-direct-review",
+            "tailCostMicros": 1834,
+            "tailElapsedMs": 25451.24774999998,
+            "attributedCostMicros": 4514,
+            "attributedElapsedMs": 49813.69545900001
+          },
+          "strong-review": {
+            "mode": "review",
+            "retainedPrefix": false,
+            "publicPassed": true,
+            "artifactId": "repr-strong-review-direct-review",
+            "rawArtifactId": "repr-strong-review-direct-review",
+            "tailCostMicros": 17891,
+            "tailElapsedMs": 26298.83720800001,
+            "attributedCostMicros": 38172,
+            "attributedElapsedMs": 76185.63241600001
+          },
+          "cross-review": {
+            "mode": "review",
+            "retainedPrefix": false,
+            "publicPassed": false,
+            "artifactId": "repr-cross-review-direct-review",
+            "rawArtifactId": "repr-cross-review-direct-review",
+            "tailCostMicros": 16641,
+            "tailElapsedMs": 32965.301875000005,
+            "attributedCostMicros": 19321,
+            "attributedElapsedMs": 57327.749584000034
+          }
+        }
+      }
+    },
+    {
+      "task": "toml",
+      "comparison": {
+        "prefixOrder": [
+          "cheap",
+          "strong"
+        ],
+        "order": [
+          "strong-review",
+          "cross-review",
+          "cheap-review"
+        ],
+        "physicalCalls": [
+          {
+            "branch": "cheap-draft",
+            "stage": "draft",
+            "model": "openai/gpt-6-luna",
+            "costMicros": 1727
+          },
+          {
+            "branch": "strong-draft",
+            "stage": "draft",
+            "model": "openai/gpt-6.1-sol",
+            "costMicros": 11350
+          },
+          {
+            "branch": "strong-review",
+            "stage": "direct-review",
+            "model": "openai/gpt-6.1-sol",
+            "costMicros": 8500
+          },
+          {
+            "branch": "cross-review",
+            "stage": "direct-review",
+            "model": "openai/gpt-6.1-sol",
+            "costMicros": 15627
+          },
+          {
+            "branch": "cheap-review",
+            "stage": "direct-review",
+            "model": "openai/gpt-6-luna",
+            "costMicros": 959
+          }
+        ],
+        "physicalCostMicros": 38163,
+        "drafts": {
+          "cheap": {
+            "artifactId": "toml-cheap-draft-draft",
+            "passed": true,
+            "costMicros": 1727,
+            "elapsedMs": 33410.76775
+          },
+          "strong": {
+            "artifactId": "toml-strong-draft-draft",
+            "passed": false,
+            "costMicros": 11350,
+            "elapsedMs": 29765.563333
+          }
+        },
+        "branches": {
+          "strong-review": {
+            "mode": "review",
+            "retainedPrefix": false,
+            "publicPassed": true,
+            "artifactId": "toml-strong-review-direct-review",
+            "rawArtifactId": "toml-strong-review-direct-review",
+            "tailCostMicros": 8500,
+            "tailElapsedMs": 16516.497334000014,
+            "attributedCostMicros": 19850,
+            "attributedElapsedMs": 46282.06066700001
+          },
+          "cross-review": {
+            "mode": "review",
+            "retainedPrefix": false,
+            "publicPassed": true,
+            "artifactId": "toml-cross-review-direct-review",
+            "rawArtifactId": "toml-cross-review-direct-review",
+            "tailCostMicros": 15627,
+            "tailElapsedMs": 27833.86274999997,
+            "attributedCostMicros": 17354,
+            "attributedElapsedMs": 61244.63049999997
+          },
+          "cheap-review": {
+            "mode": "review",
+            "retainedPrefix": false,
+            "publicPassed": true,
+            "artifactId": "toml-cheap-review-direct-review",
+            "rawArtifactId": "toml-cheap-review-direct-review",
+            "tailCostMicros": 959,
+            "tailElapsedMs": 21506.90637500002,
+            "attributedCostMicros": 2686,
+            "attributedElapsedMs": 54917.67412500002
+          }
+        }
+      }
+    }
+  ],
+  "summary": {
+    "totals": {
+      "cheap-only": {
+        "passed": 1,
+        "costMicros": 6806,
+        "normalizedMicros": 10408,
+        "elapsedMs": 98547.65350100002,
+        "medianElapsedMs": 33410.76775
+      },
+      "direct-strong": {
+        "passed": 2,
+        "costMicros": 49808,
+        "normalizedMicros": 151442,
+        "elapsedMs": 114619.11170800001,
+        "medianElapsedMs": 34966.75316700001
+      },
+      "cross-review": {
+        "passed": 2,
+        "costMicros": 60294,
+        "normalizedMicros": 164614,
+        "elapsedMs": 197894.866835,
+        "medianElapsedMs": 61244.63049999997
+      },
+      "cheap-review": {
+        "passed": 1,
+        "costMicros": 12055,
+        "normalizedMicros": 20426,
+        "elapsedMs": 183340.51695900003,
+        "medianElapsedMs": 54917.67412500002
+      },
+      "strong-review": {
+        "passed": 3,
+        "costMicros": 111856,
+        "normalizedMicros": 313554,
+        "elapsedMs": 244173.48754200005,
+        "medianElapsedMs": 76185.63241600001
+      }
+    },
+    "winsVsCheapSelf": 1,
+    "winsVsDirect": 1,
+    "lossesVsStrongSelf": 1,
+    "actualRescues": 0,
+    "costRatio": 0.5390323272779287,
+    "normalizedCostRatio": 0.5249940998998578,
+    "elapsedRatio": 0.8104682814957963,
+    "medianElapsedRatio": 0.8038868820512379,
+    "smokeLead": false,
+    "productionQualified": false
+  },
+  "modelCalls": 15,
+  "nativeRuns": 29,
+  "newCostMicros": 177399,
+  "priorSpentOrReservedMicros": 351477736,
+  "spentOrReservedMicros": 351655135,
+  "remainingMicros": 48344865,
+  "maximumReservationMicros": 3709154,
+  "receiptReplay": {
+    "status": "audited",
+    "resultSha256": "d0aae25860a316190082e96cea97f133dd95d9d4bc81aa993763f93f9d8ff506",
+    "generationReceipts": 15,
+    "nativeReceipts": 29,
+    "sourceCount": 3,
+    "selectionCount": 15,
+    "newModelCalls": 0,
+    "newNativeRuns": 0
+  },
+  "productionQualified": false,
+  "heldOutEligible": false,
+  "rawReceiptsPublished": false,
+  "baseQualification": {
+    "file": "challenger-panel-qualification.json",
+    "sha256": "fcc340d12402a3d978a8746a41c8d010ea14087a2e6cc7f76400da3db3731e38"
+  }
+}

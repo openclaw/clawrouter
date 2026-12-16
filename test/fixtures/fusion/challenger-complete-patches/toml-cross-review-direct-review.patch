@@ -1,0 +1,93 @@
+--- a/marshaler.go
++++ b/marshaler.go
+@@ -476,12 +476,12 @@
+ 
+ 	headerIndent := indent
+ 
+-	e.writeComment(comment, headerIndent)
+-
+-	e.writeIndent(headerIndent)
++	e.writeComment(comment, headerIndent, commented)
++
+ 	if commented {
+ 		e.buf = append(e.buf, "# "...)
+ 	}
++	e.writeIndent(headerIndent)
+ 	e.buf = append(e.buf, '[')
+ 	if array {
+ 		e.buf = append(e.buf, '[')
+@@ -510,13 +510,18 @@
+ }
+ 
+ // writeComment emits the comment lines attached to an entry.
+-func (e *encoderState) writeComment(comment string, indent int) {
++func (e *encoderState) writeComment(comment string, indent int, commented bool) {
+ 	if comment == "" {
+ 		return
+ 	}
+ 	for _, line := range strings.Split(comment, "\n") {
+-		e.writeIndent(indent)
++		if !commented {
++			e.writeIndent(indent)
++		}
+ 		e.buf = append(e.buf, "# "...)
++		if commented {
++			e.writeIndent(indent)
++		}
+ 		e.buf = append(e.buf, line...)
+ 		e.buf = append(e.buf, '\n')
+ 	}
+@@ -526,12 +531,12 @@
+ func (e *encoderState) encodeKeyValue(ent entry, commented bool, indent int) error {
+ 	commented = commented || ent.options.commented
+ 
+-	e.writeComment(ent.options.comment, indent)
+-
+-	e.writeIndent(indent)
++	e.writeComment(ent.options.comment, indent, commented)
++
+ 	if commented {
+ 		e.buf = append(e.buf, "# "...)
+ 	}
++	e.writeIndent(indent)
+ 	e.buf = e.appendKey(e.buf, ent.key)
+ 	e.buf = append(e.buf, " = "...)
+ 
+@@ -545,14 +550,37 @@
+ 		valueIndent = 0
+ 	}
+ 
++	valueStart := len(e.buf)
+ 	var err error
+ 	e.buf, err = e.appendValue(e.buf, ent.value, ent.options, valueIndent)
+ 	if err != nil {
+ 		return err
+ 	}
++	if commented {
++		e.buf = commentContinuationLines(e.buf, valueStart)
++	}
+ 	e.buf = append(e.buf, '\n')
+ 	e.lastWasHeader = false
+ 	return nil
++}
++
++// commentContinuationLines prefixes every physical continuation line with a
++// comment marker, keeping any value indentation after the marker.
++func commentContinuationLines(b []byte, start int) []byte {
++	value := b[start:]
++	newlines := bytes.Count(value, []byte{'\n'})
++	if newlines == 0 {
++		return b
++	}
++	out := make([]byte, 0, len(b)+2*newlines)
++	out = append(out, b[:start]...)
++	for _, c := range value {
++		out = append(out, c)
++		if c == '\n' {
++			out = append(out, "# "...)
++		}
++	}
++	return out
+ }
+ 
+ // collectEntries builds the ordered list of the entries of a table,

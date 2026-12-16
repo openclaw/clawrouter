@@ -1,0 +1,58 @@
+{
+  "scope": "Post-hoc deterministic replay of cheap-first fresh-strong fallback using already-generated independent v524 drafts. Selection uses public verdicts only. No new model/native execution; not a prospective routing or end-to-end latency result.",
+  "resultSha256": "d0aae25860a316190082e96cea97f133dd95d9d4bc81aa993763f93f9d8ff506",
+  "rows": [
+    {
+      "task": "kong",
+      "selectedArm": "direct-strong",
+      "selectedArtifactId": "kong-strong-draft-draft",
+      "publicPassed": true,
+      "fullPassed": true,
+      "attributedCostMicros": 20576,
+      "normalizedMicros": 72336,
+      "generationIds": [
+        "kong-cheap-draft-draft",
+        "kong-strong-draft-draft"
+      ],
+      "componentTimeMs": 75741.19120900001
+    },
+    {
+      "task": "repr",
+      "selectedArm": "direct-strong",
+      "selectedArtifactId": "repr-strong-draft-draft",
+      "publicPassed": true,
+      "fullPassed": true,
+      "attributedCostMicros": 22961,
+      "normalizedMicros": 42741,
+      "generationIds": [
+        "repr-cheap-draft-draft",
+        "repr-strong-draft-draft"
+      ],
+      "componentTimeMs": 74249.24291700003
+    },
+    {
+      "task": "toml",
+      "selectedArm": "cheap-only",
+      "selectedArtifactId": "toml-cheap-draft-draft",
+      "publicPassed": true,
+      "fullPassed": true,
+      "attributedCostMicros": 1727,
+      "normalizedMicros": 3251,
+      "generationIds": [
+        "toml-cheap-draft-draft"
+      ],
+      "componentTimeMs": 33410.76775
+    }
+  ],
+  "totals": {
+    "fullPassed": 3,
+    "attributedCostMicros": 45264,
+    "normalizedMicros": 118328,
+    "componentTimeMs": 183401.20187600004
+  },
+  "newModelCalls": 0,
+  "newNativeRuns": 0,
+  "prospective": false,
+  "productionQualified": false,
+  "sourceFixtureSha256": "fb747fd89698f5349065a6f3e17dfbeebabff227aa34dc3c52b1b7d2e8b09555"
+}
