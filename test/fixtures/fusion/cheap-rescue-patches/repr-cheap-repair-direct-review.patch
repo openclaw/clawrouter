@@ -1,0 +1,117 @@
+--- a/repr.go
++++ b/repr.go
+@@ -172,7 +172,7 @@
+ 		if i > 0 {
+ 			fmt.Fprint(p.w, " ")
+ 		}
+-		p.reprValue(map[reflect.Value]bool{}, reflect.ValueOf(v), "", true, false)
++		p.reprValue(map[reference]bool{}, reflect.ValueOf(v), "", true, false)
+ 	}
+ }
+ 
+@@ -182,22 +182,60 @@
+ 		if i > 0 {
+ 			fmt.Fprint(p.w, " ")
+ 		}
+-		p.reprValue(map[reflect.Value]bool{}, reflect.ValueOf(v), "", true, false)
++		p.reprValue(map[reference]bool{}, reflect.ValueOf(v), "", true, false)
+ 	}
+ 	fmt.Fprintln(p.w)
+ }
+ 
++// reference identifies a value's underlying storage while it is being printed.
++type reference struct {
++	typ  reflect.Type
++	ptr  uintptr
++	kind reflect.Kind
++	len  int
++	cap  int
++}
++
+ // showType is true if struct types should be shown. isAnyValue is true if the containing value is an "any" type.
+-func (p *Printer) reprValue(seen map[reflect.Value]bool, v reflect.Value, indent string, showStructType bool, isAnyValue bool) { // nolint: gocyclo
+-	if seen[v] {
+-		fmt.Fprint(p.w, "...")
+-		return
+-	}
+-	seen[v] = true
+-	defer delete(seen, v)
++func (p *Printer) reprValue(seen map[reference]bool, v reflect.Value, indent string, showStructType bool, isAnyValue bool) { // nolint: gocyclo
++	var key reference
++	hasKey := false
++	switch v.Kind() {
++	case reflect.Ptr:
++		if !v.IsNil() {
++			key = reference{typ: v.Type(), ptr: v.Pointer(), kind: v.Kind()}
++			hasKey = true
++		}
++	case reflect.Map:
++		if !v.IsNil() {
++			key = reference{typ: v.Type(), ptr: uintptr(v.UnsafePointer()), kind: v.Kind()}
++			hasKey = true
++		}
++	case reflect.Slice:
++		if !v.IsNil() && v.Len() != 0 {
++			key = reference{typ: v.Type(), ptr: v.Pointer(), kind: v.Kind(), len: v.Len(), cap: v.Cap()}
++			hasKey = true
++		}
++	}
++	if hasKey {
++		if seen[key] {
++			if key.kind == reflect.Ptr {
++				fmt.Fprint(p.w, "&...")
++			} else {
++				fmt.Fprint(p.w, "...")
++			}
++			return
++		}
++		seen[key] = true
++		defer delete(seen, key)
++	}
+ 
+ 	if v.Kind() == reflect.Invalid || (v.Kind() == reflect.Ptr || v.Kind() == reflect.Map || v.Kind() == reflect.Chan || v.Kind() == reflect.Slice || v.Kind() == reflect.Func || v.Kind() == reflect.Interface) && v.IsNil() {
+-		fmt.Fprint(p.w, "nil")
++		if v.Kind() == reflect.Ptr && isAnyValue {
++			fmt.Fprintf(p.w, "(%s)(nil)", substAny(v.Type()))
++		} else {
++			fmt.Fprint(p.w, "nil")
++		}
+ 		return
+ 	}
+ 	t := v.Type()
+@@ -299,7 +337,7 @@
+ 					continue
+ 				}
+ 
+-				if p.omitZero && ((ft.Implements(isZeroerType) && f.CanInterface() && f.Interface().(isZeroer).IsZero()) || f.IsZero()) {
++				if p.omitZero && isZeroValue(f) {
+ 					continue
+ 				}
+ 
+@@ -386,6 +424,26 @@
+ 	}
+ }
+ 
++// isZeroValue gives a custom method precedence over the reflective zero check,
++// while avoiding method calls through nil pointers and nil interfaces.
++func isZeroValue(v reflect.Value) bool {
++	dynamic := v
++	for dynamic.Kind() == reflect.Interface {
++		if dynamic.IsNil() {
++			return v.IsZero()
++		}
++		dynamic = dynamic.Elem()
++	}
++	if dynamic.Kind() == reflect.Ptr && dynamic.IsNil() {
++		// An interface containing a typed nil is itself nonzero.
++		return v.IsZero()
++	}
++	if v.CanInterface() && dynamic.Type().Implements(isZeroerType) {
++		return v.Interface().(isZeroer).IsZero()
++	}
++	return v.IsZero()
++}
++
+ func asTime(v reflect.Value) (time.Time, bool) {
+ 	if !v.CanInterface() {
+ 		return time.Time{}, false

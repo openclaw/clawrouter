@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Record the shared-strong-draft cheap-repair comparison, separating repair savings from early stopping and independent-draft variation.
+
 - Record the parallel-draft fusion comparison against conditional strong-only review, with measured API overlap and complete group costs.
 
 - Record the adaptive-cascade result: verified repairs restore correctness, but cost and latency miss the efficiency target.
