@@ -1,0 +1,47 @@
+--- a/varint.go
++++ b/varint.go
+@@ -113,3 +113,44 @@
+ func PutUvarint(buf []byte, x uint64) int {
+ 	return binary.PutUvarint(buf, x)
+ }
++
++// AppendUvarints appends the canonical unsigned varint encodings of values to dst.
++// If any value exceeds MaxValueUvarint63, it returns dst and ErrOverflow without
++// modifying dst or its backing array.
++func AppendUvarints(dst []byte, values ...uint64) ([]byte, error) {
++	for _, value := range values {
++		if value > MaxValueUvarint63 {
++			return dst, ErrOverflow
++		}
++	}
++	if len(values) == 0 {
++		return dst, nil
++	}
++
++	maxInt := int(^uint(0) >> 1)
++	total := 0
++	for _, value := range values {
++		size := UvarintSize(value)
++		if size > maxInt-total {
++			panic("varint: append length overflow")
++		}
++		total += size
++	}
++	if total > maxInt-len(dst) {
++		panic("varint: append length overflow")
++	}
++
++	out := dst
++	if total > cap(dst)-len(dst) {
++		out = make([]byte, len(dst)+total)
++		copy(out, dst)
++	} else {
++		out = out[:len(dst)+total]
++	}
++
++	offset := len(dst)
++	for _, value := range values {
++		offset += binary.PutUvarint(out[offset:], value)
++	}
++	return out, nil
++}

@@ -1,0 +1,42 @@
+--- a/exponential.go
++++ b/exponential.go
+@@ -1,6 +1,8 @@
+ package backoff
+ 
+ import (
++	"errors"
++	"math/bits"
+ 	"math/rand/v2"
+ 	"time"
+ )
+@@ -61,6 +63,30 @@
+ 	DefaultMaxInterval         = 60 * time.Second
+ )
+ 
++// ScaleInterval returns floor(base*numerator/denominator) using exact arithmetic.
++// It returns zero and an error if base is negative, denominator is zero, or
++// the floored result exceeds the maximum positive time.Duration.
++func ScaleInterval(base time.Duration, numerator, denominator uint64) (time.Duration, error) {
++	if base < 0 {
++		return 0, errors.New("backoff: negative base interval")
++	}
++	if denominator == 0 {
++		return 0, errors.New("backoff: zero interval denominator")
++	}
++
++	hi, lo := bits.Mul64(uint64(base), numerator)
++	// Div64 requires hi < denominator. Otherwise the quotient is at least
++	// 2^64, which also exceeds the maximum positive duration.
++	if hi >= denominator {
++		return 0, errors.New("backoff: scaled interval overflows time.Duration")
++	}
++	quotient, _ := bits.Div64(hi, lo, denominator)
++	if quotient > uint64(1<<63-1) {
++		return 0, errors.New("backoff: scaled interval overflows time.Duration")
++	}
++	return time.Duration(quotient), nil
++}
++
+ // NewExponentialBackOff creates an instance of ExponentialBackOff using default values.
+ func NewExponentialBackOff() *ExponentialBackOff {
+ 	return &ExponentialBackOff{

@@ -20,3 +20,5 @@ The fixed `routedGain` gate requires every outcome across all three arms to pass
 The cost-matched mixture uses one task-independent probability of choosing strong-only instead of uniform cascade. It matches the observed routed total separately on actual and normalized costs, then reports expected total passes and elapsed time. It does not run a randomized control, interpolate a median, or predict parallel throughput. Equal arm costs and budgets outside the mixture range are reported explicitly. A negative routed-minus-expected time means the observed routed total was faster than that descriptive mixture expectation.
 
 Unlike [shared-outcome replay](fusion-routing-mixtures.md), routed rows must come from separate executions. Rotating arm order within task can reduce order imbalance but does not remove shared-host or provider-load effects. Repeating a few exposed tasks does not establish performance on unseen requests.
+
+A [complete live replication](fusion-live-routing-results.md) records independent routed calls and all terminal timings, including its failed per-task latency gate.
