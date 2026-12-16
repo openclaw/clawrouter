@@ -95,12 +95,14 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
     recoverGoImportBlankLines({ files: source, expectedDigests: digests, inspections,
       edits: [{ path: sample.path, startLine: 1, search: first, replace: first }] });
   }
-  const buildRequest = (id, model, path, effort = reasoningEffort, readOnlyPaths, sourceWindows) => {
+  const workerEditLimits = roster.map((_, index) => Math.floor(8 / roster.length) + Number(index < 8 % roster.length));
+  const buildRequest = (id, model, path, effort = reasoningEffort, readOnlyPaths, sourceWindows, maxEdits = 8) => {
     const editPaths = path ? [path] : frozenTask.editPaths;
     const editTask = { ...frozenTask, editPaths };
     const editable = source.filter(file => editPaths.includes(file.path));
     const schema = editFormat === 'line-range' ? createLineEditSchema(editTask) : createAnchoredEditSchema(editTask);
     schema.properties.edits.minItems = 0;
+    schema.properties.edits.maxItems = maxEdits;
     return { id, body: { model, max_completion_tokens: maxCompletionTokens, reasoning_effort: effort,
       response_format: { type: 'json_schema', json_schema: { name: 'scoped_repair', strict: true, schema } },
       messages: [
@@ -113,7 +115,7 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
             .filter(file => readOnlyPaths === undefined || readOnlyPaths.includes(file.path)) }) },
       ] } };
   };
-  const initialRequests = roster.map(worker => buildRequest(worker.id, worker.model, worker.path, worker.reasoningEffort, worker.readOnlyPaths, worker.sourceWindows));
+  const initialRequests = roster.map((worker, index) => buildRequest(worker.id, worker.model, worker.path, worker.reasoningEffort, worker.readOnlyPaths, worker.sourceWindows, workerEditLimits[index]));
   const fallbackRequests = [buildRequest('fusion-fallback', fallbackModel)];
   const repairBody = body => ({ ...structuredClone(body),
     ...(workerRepairModel === undefined ? {} : { model: workerRepairModel }),
@@ -128,7 +130,7 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
   }
   const attempts = [], admissions = [], verifications = [];
   let workerRepairHint = null;
-  const admit = (row, scope, phase) => {
+  const admit = (row, scope, phase, maxEdits = 8) => {
     const receipt = row.receipt;
     if (receipt.disposition === 'refused' || hasNativeSafetyNotice(receipt.content)) throw new Error('provider_refused');
     const record = { id: row.id, phase, path: scope, status: 'rejected', recoveredEdits: 0 };
@@ -139,7 +141,7 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
     try { body = JSON.parse(receipt.content); } catch { return reject('invalid_json'); }
     if (!body || typeof body !== 'object' || Array.isArray(body) || Object.keys(body).join(',') !== 'edits'
       || !Array.isArray(body.edits)) return reject('invalid_edit_payload');
-    if (body.edits.length > 8) return reject('too_many_edits');
+    if (body.edits.length > maxEdits) return reject('too_many_edits');
     const editTask = scope ? { ...frozenTask, editPaths: [scope] } : frozenTask;
     const files = scope ? source.filter(file => file.path === scope) : source;
     const expected = Object.fromEntries(files.map(file => [file.path, digests[file.path]]));
@@ -199,7 +201,7 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
         if (phase === 'initial') {
           let costMicros = group.costMicros;
           const batches = group.receipts.map((row, i) => ({ id: row.id, path: roster[i].path,
-            edits: admit(row, roster[i].path, phase) }));
+            edits: admit(row, roster[i].path, phase, workerEditLimits[i]) }));
           const combine = async checkPhase => {
             try {
               return await composeScopedEdits({ task: frozenTask, originals: source, expectedDigests: digests,
@@ -231,7 +233,7 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
             const repaired = await invoke([{ id: 'fusion-worker-repair', body }], { signal: callSignal });
             attempts.push(...repaired.attempts.map(attempt => ({ phase: 'worker-repair', ...attempt })));
             costMicros += repaired.costMicros;
-            batches[index].edits = admit(repaired.receipts[0], roster[index].path, 'worker-repair');
+            batches[index].edits = admit(repaired.receipts[0], roster[index].path, 'worker-repair', workerEditLimits[index]);
             combined = await combine('worker-repair');
           }
           return { artifact: combined.files ? { files: combined.files } : null,
