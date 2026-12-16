@@ -227,3 +227,18 @@ for (const [label, change] of [['too few pairs', x => x.protocol.pairs = 1],
     const input = fixture(); change(input); assert.throws(() => auditGatewayComparison(input));
   });
 }
+
+test('aggregate speed improvement cannot hide one slower pair', () => {
+  const input = fixture(); input.rows[2].elapsedMs = 10;
+  const result = auditGatewayComparison(input);
+  assert.ok(result.candidate.elapsedMs < result.control.elapsedMs);
+  assert.equal(result.fasterPairs, 1); assert.equal(result.smokeGatePassed, false);
+});
+
+test('an actual-price saving cannot replace the cache-neutral cost gate', () => {
+  const input = fixture(); input.price = call => ({costMicros: call.usage.cost,
+    normalizedMicros: call.arm === 'candidate' ? 100 : 1});
+  const result = auditGatewayComparison(input);
+  assert.ok(result.candidate.costMicros < result.control.costMicros);
+  assert.equal(result.smokeGatePassed, false);
+});
