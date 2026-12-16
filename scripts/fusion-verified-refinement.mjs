@@ -24,12 +24,13 @@ function verdict(value, dimensions) {
 }
 
 export async function runVerifiedRefinement({ artifact, attempts, budgetMicros, initialCostMicros = 0,
-  invoke, verify, onStep = () => {}, deadlineMs = 900000, signal: callerSignal }) {
+  invoke, verify, onStep = () => {}, deadlineMs = 900000, signal: callerSignal, includePreviousAttempt = false }) {
   assert.ok(artifact !== null && artifact !== undefined, 'missing_refinement_baseline');
   assert.ok(Number.isSafeInteger(budgetMicros) && budgetMicros >= 0, 'invalid_refinement_budget');
   assert.ok(Number.isSafeInteger(initialCostMicros) && initialCostMicros >= 0, 'invalid_refinement_initial_cost');
   assert.ok(Number.isSafeInteger(deadlineMs) && deadlineMs >= 1 && deadlineMs <= 1800000, 'invalid_refinement_deadline');
   assert.ok(typeof invoke === 'function' && typeof verify === 'function' && typeof onStep === 'function', 'invalid_refinement_callback');
+  assert.equal(typeof includePreviousAttempt, 'boolean', 'invalid_refinement_previous_attempt_option');
   assert.ok(Array.isArray(attempts) && attempts.length >= 1 && attempts.length <= 8, 'invalid_refinement_attempts');
   const planned = structuredClone(attempts), ids = new Set();
   let maximumCostMicros = 0;
@@ -53,11 +54,12 @@ export async function runVerifiedRefinement({ artifact, attempts, budgetMicros, 
   let best = await check(bestArtifact, 'baseline', null, null);
   assert.ok(best.passed, 'unverified_refinement_baseline');
   const baselineQuality = [...best.quality], steps = [];
-  let feedback = structuredClone(best);
+  let feedback = structuredClone(best), previousAttempt = null;
   for (const attempt of planned) {
     const generated = structuredClone(await bounded(signal, () => invoke({ ...attempt,
       baseline: { artifact: structuredClone(bestArtifact), verification: structuredClone(best) },
-      feedback: structuredClone(feedback), signal })));
+      feedback: structuredClone(feedback), signal,
+      ...(includePreviousAttempt ? { previousAttempt: structuredClone(previousAttempt) } : {}) })));
     assert.ok(generated && Object.hasOwn(generated, 'artifact') && generated.artifact !== undefined
       && Number.isSafeInteger(generated.costMicros) && generated.costMicros >= 0
       && generated.costMicros <= attempt.maxCostMicros, 'invalid_refinement_generation');
@@ -79,6 +81,7 @@ export async function runVerifiedRefinement({ artifact, attempts, budgetMicros, 
     feedback = verification;
     const step = { id: attempt.id, model: attempt.model, costMicros: generated.costMicros, status,
       ...(verification.passed ? { quality: [...verification.quality] } : {}) };
+    if (includePreviousAttempt) previousAttempt = { ...step, artifact: generated.artifact, verification };
     steps.push(step);
     await bounded(signal, () => onStep(structuredClone(step)));
   }
