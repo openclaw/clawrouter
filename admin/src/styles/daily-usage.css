@@ -1,0 +1,31 @@
+.dailyUsage { padding: 16px 18px 0; }
+.dailyUsage header, .dailyRange, .usageDays { display: flex; align-items: center; gap: 10px; }
+.dailyUsage header { flex-wrap: wrap; }
+.dailyUsage h2 { margin: 0; font-size: 16px; }
+.dailyUsage select { width: auto; min-height: 30px; font-size: 12px; }
+.usageDays { margin-left: auto; padding: 3px; gap: 2px; background: var(--surface-muted); border-radius: 8px; }
+.usageDays button { border: 0; min-height: 30px; padding: 5px 12px; font-size: 12px; background: transparent; color: var(--text); }
+.usageDays button[aria-pressed="true"] { background: var(--action); color: var(--action-contrast); }
+.dailyUsage dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 14px 0 18px; gap: 12px; }
+.dailyUsage dt, .dailyRange, .dailyUsage p, .dailyUsage time { font-size: 12px; color: var(--muted); }
+.dailyUsage p { margin: 12px 0 16px; }
+.dailyUsage dd { margin: 3px 0 0; font-weight: 600; font-size: clamp(18px, 2.2vw, 28px); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.dailyBars { height: 74px; display: flex; gap: clamp(2px, .65vw, 10px); border-bottom: 1px solid var(--line-strong); }
+.dailyBars div { flex: 1; display: flex; align-items: end; }
+.dailyBars span { width: 100%; background: var(--accent); border-radius: 3px 3px 0 0; }
+.dailyBars div:last-child span { background: repeating-linear-gradient(135deg, var(--accent) 0 3px, var(--accent-wash) 3px 6px); }
+.dailyRange { margin: 7px 0 14px; justify-content: space-between; }
+.dailyUsage details { border-top: 1px solid var(--line); font-size: 12px; }
+.dailyUsage summary { cursor: pointer; padding: 12px 0; font-weight: 600; }
+.dailyUsage time { float: right; font-weight: 400; }
+.dailyUsage table { width: 100%; table-layout: fixed; border-collapse: collapse; text-align: right; font-variant-numeric: tabular-nums; }
+.dailyUsage td, .dailyUsage th { padding: 8px 0; overflow-wrap: anywhere; border-top: 1px solid var(--line); }
+.dailyUsage th:first-child { text-align: left; }
+@media (max-width: 600px) {
+  .dailyUsage { padding: 12px 10px 0; }
+  .dailyUsage header, .dailyRange { gap: 6px; }
+  .dailyUsage dl { grid-template-columns: 1fr 1fr; }
+  .dailyUsage dl > div:nth-child(2) { grid-column: 1 / -1; grid-row: 2; }
+  .dailyUsage dt, .dailyUsage time, .dailyUsage table, .dailyRange { font-size: 11px; }
+  .usageDays button { padding: 5px 8px; min-height: 34px; }
+}

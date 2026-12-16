@@ -81,7 +81,7 @@ const handler: ExportedHandler<Env, QueueMessage> = {
     if (env.LARGE_HTTP_TESTING === '1' && largeHttpRoute(correlated.request)) response.headers.set('x-large-http-route', largeHttpRoute(correlated.request)!);
     // The correlation wrapper makes a mutable copy without buffering streams.
     if (env.CF_VERSION_METADATA?.id) response.headers.set("x-clawrouter-version-id", env.CF_VERSION_METADATA.id);
-    if (/^\/v1\/(?:admin|session)\/usage\/(?:report|events|validate)$/.test(path)) {
+    if (/^\/v1\/(?:admin|session)\/usage\/(?:report|events|validate|daily)$/.test(path)) {
       response.headers.set("cache-control", "no-store");
       response.headers.set("x-content-type-options", "nosniff");
     }
@@ -128,6 +128,7 @@ async function route(request: Request, env: Env, context: ExecutionContext): Pro
   if (request.method === "POST" && path === "/v1/session/logout") return localLogout(request, env);
   if (request.method === "GET" && path === "/v1/session/avatar") return avatarResponse(request, env);
   if (request.method === "GET" && path === "/v1/entitlements") return entitlementResponse(request, env);
+  if (request.method === "GET" && path === "/v1/session/usage/daily") return sessionUsageReport(request, env, "daily");
   if (["GET","DELETE"].includes(request.method) && path === "/v1/session/usage/report") return sessionUsageReport(request, env, request.method === "DELETE" ? "release" : "report");
   if (request.method === "GET" && path === "/v1/session/usage/events") return sessionUsageReport(request, env, "events");
   if (request.method === "GET" && path === "/v1/session/usage/validate") return sessionUsageReport(request, env, "validate");

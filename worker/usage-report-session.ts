@@ -1,5 +1,5 @@
 import { authorizeAdmin, verifiedAccessSession, verifiedUsageBinding, sessionPolicies } from "./access.ts";
-import { readCompleteUsage, personalUsage, type UsageReadDiagnostic } from "./usage-report.ts";
+import { readCompleteUsage, readDailyUsage, personalUsage, type UsageReadDiagnostic } from "./usage-report.ts";
 import { parseUsageBounds, reportRetentionMs } from "./usage-report-range.ts";
 import { usageCostLanes, usageCostClasses } from "./usage-report-protocol.ts";
 import { sameOrigin } from "./request-origin.ts";
@@ -51,9 +51,8 @@ function outcomeResponse(outcome: CompleteUsageOutcome<unknown>): Response {
   return privateJson({...outcome,error:{code:'usage_'+outcome.kind,message}}, status);
 }
 /** Both route families use the existing verifier again at the final read boundary. */
-export async function completeUsageResponse(request: Request, env: Env, audience: 'admin'|'personal', kind: Kind, initial: AccessSession): Promise<Response> {
+export async function completeUsageResponse(request: Request, env: Env, audience: 'admin'|'personal', kind: Kind | 'daily', initial: AccessSession): Promise<Response> {
   if (kind === 'release' && !sameOrigin(request,env)) return errorResponse('access_csrf_required','same-origin browser request required',403);
-  const input = parseCompleteUsageRequest(request,kind,audience);
   let first: AccessSession | undefined = initial;
   const verify = async () => {
     const session = first ?? (audience === 'admin' ? await authorizeAdmin(request,env) : await verifiedAccessSession(request,env)); first = undefined;
@@ -61,6 +60,11 @@ export async function completeUsageResponse(request: Request, env: Env, audience
     const binding = await verifiedUsageBinding(session);
     return binding ? {session,...binding,audience} : null;
   };
+  if (kind === 'daily') {
+    if (new URL(request.url).search) invalid('daily usage has a fixed scope and period');
+    return outcomeResponse(await readDailyUsage(env, verify, request.signal));
+  }
+  const input = parseCompleteUsageRequest(request,kind,audience);
   const diagnostic: UsageReadDiagnostic = { stage: 'access' };
   const outcome = await readCompleteUsage(env,verify,input,request.signal,diagnostic);
   const response = outcomeResponse(outcome);
@@ -69,7 +73,7 @@ export async function completeUsageResponse(request: Request, env: Env, audience
   }
   return response;
 }
-export async function sessionUsageReport(request: Request, env: Env, kind: Kind = 'report'): Promise<Response> {
+export async function sessionUsageReport(request: Request, env: Env, kind: Kind | 'daily' = 'report'): Promise<Response> {
   const session = await verifiedAccessSession(request, env);
   if (!session || session.auth === 'admin_token') return errorResponse('access_session_required','a verified session is required',401);
   const params = new URL(request.url).searchParams;

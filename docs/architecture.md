@@ -131,8 +131,10 @@ login creation inserts only missing users. Both operations preserve intervening
 administrator changes to enabled state, tenant, manual groups, and retention.
 
 The browser loads immutable providers/routes once. Admin refreshes use
-`GET /v1/admin/bootstrap` for one coherent authority/readiness snapshot. Home reads personal key activity and member budgets independently. It does not
-fetch the full usage reports or the admin ledger. UI transport contracts live
+`GET /v1/admin/bootstrap` for one coherent authority/readiness snapshot. Home loads key activity,
+member budgets and [daily usage](personal-usage-reporting.md) independently.
+The daily read groups existing UTC rollups once per authorized policy, then
+rechecks access. It never opens a report snapshot or reads raw events. UI transport contracts live
 in `shared/contracts.ts`; forms and view models remain frontend-local. Local demo
 mode derives its catalog from the same generated provider snapshot to prevent
 provider and model drift.

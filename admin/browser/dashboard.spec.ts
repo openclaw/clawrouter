@@ -30,6 +30,7 @@ test("dashboard is WCAG AA clean and visually stable", async ({ page }) => {
   await expect(page.locator(".dashboardServiceGrid article strong")).toHaveText(providers.filter(provider => provider.id !== "perplexity").map(provider => provider.display_name));
   await expect(page.locator(".servicePanel").getByText("Perplexity", { exact: true })).toHaveCount(0);
   await page.evaluate(() => document.fonts.ready);
+  await expect(page.locator(".dailyUsage dd")).toHaveText(["1,890", "3,780", "7"]);
   await expect(page).toHaveScreenshot("dashboard.png", { animations: "disabled", fullPage: true });
   await expectA11yClean(page);
 });
@@ -510,6 +511,15 @@ async function openDemo(page: Page) {
 
 // Intentionally independent of the bundled manifests and product demo. Provider
 // additions should change semantic inventory checks, not these layout fixtures.
+function dailyUsage(owner: string | null) {
+  const readAt = Date.UTC(2026, 6, 6, 12);
+  const days = Array.from({ length: 30 }, (_, i) => {
+    const calls = (owner ? 1 : 10) * (i + 1);
+    return { dayStartMs: Date.UTC(2026, 6, i - 23), calls, successes: calls - 1, reportedTokens: calls * 2 };
+  });
+  return { kind: "complete", value: { owner, readAt, days } };
+}
+
 function dashboardFixture() {
   const providers: ProviderRow[] = [
     ["anthropic", "Anthropic", "llm"], ["aws-bedrock", "AWS Bedrock", "llm"],
@@ -554,6 +564,7 @@ function dashboardFixture() {
   const responses: Record<string, unknown> = {
     "/v1/providers": { providers },
     "/v1/routes": routes,
+    "/v1/session/usage/daily": dailyUsage(session.email), "/v1/admin/usage/daily": dailyUsage(null),
     "/v1/session": session, "/v1/session/credentials": { credentials: [] }, "/v1/session/usage": { policies: rows },
     "/v1/admin/bootstrap": {
       policies, credentials, fusion: { ...fusion, enabled: false }, bindings: [], grants: [], rules: [], providers: readiness,
@@ -591,7 +602,7 @@ async function expectA11yClean(page: Page) {
 }
 
 for (const role of ["user", "admin"] as const) {
-  test(`${role} Home and retired usage paths show existing keys without fetching reports`, async ({ page }) => {
+  test(`${role} Home and retired usage paths load daily totals and keys without full reports`, async ({ page }) => {
     const { session, responses } = dashboardFixture();
     session.role = role;
     responses["/v1/session/credentials"] = { credentials: [{
@@ -624,7 +635,49 @@ for (const role of ["user", "admin"] as const) {
       } else {
         await expect(page.locator(".quotaPanel")).toContainText("$200.00 remaining");
       }
-      expect(reads).toEqual(["/v1/session/usage?budgets_only=true"]);
+      const panel = page.getByRole("region", { name: "Usage summary" });
+      await expect(panel.locator("dd")).toHaveText(role === "admin" ? ["1,890", "3,780", "7"] : ["189", "378", "7"]);
+      if (path === "/dashboard/home") {
+        await panel.getByRole("button", { name: "30 days" }).click();
+        await expect(panel.locator("dd")).toHaveText(role === "admin" ? ["4,650", "9,300", "30"] : ["465", "930", "30"]);
+        await panel.locator("summary").press("Enter");
+        await expect(panel.getByRole("rowheader")).toHaveCount(30);
+        await expect(panel.getByRole("rowheader").first()).toHaveText("Jul 6");
+      }
+      expect(reads.sort()).toEqual(["/v1/session/usage?budgets_only=true", `/v1/${role === "admin" ? "admin" : "session"}/usage/daily`].sort());
     }
   });
 }
+
+test("a late gateway read cannot replace personal usage and a failed refresh recovers automatically", async ({ page }) => {
+  const { responses } = dashboardFixture();
+  const held = Promise.withResolvers<void>();
+  const started = Promise.withResolvers<void>();
+  const personal = "/v1/session/usage/daily";
+  await page.route("**/v1/**", async route => {
+    const path = new URL(route.request().url()).pathname;
+    if (path === "/v1/admin/usage/daily") { started.resolve(); await held.promise; }
+    const body = responses[path];
+    await route.fulfill({ status: body ? 200 : 503, json: body ?? {} });
+  });
+  await page.goto("/");
+  const panel = page.getByRole("region", { name: "Usage summary" });
+  try {
+    await started.promise;
+    await expect(page.locator(".myKeysPanel")).toBeVisible();
+    await panel.getByRole("combobox").selectOption("personal");
+    await expect(panel.locator("dd")).toHaveText(["189", "378", "7"]);
+  } finally { held.resolve(); }
+  const refresh = () => page.evaluate(() => window.dispatchEvent(new Event("online")));
+  delete responses[personal];
+  await refresh();
+  await expect(panel.getByRole("status")).toContainText("Usage unavailable");
+  await expect(panel.locator("dd")).toHaveCount(0);
+  responses[personal] = dailyUsage("admin@example.com");
+  await page.clock.runFor(30_000);
+  await expect(panel.locator("dd")).toHaveText(["189", "378", "7"]);
+  responses[personal] = { kind: "no_access" };
+  await refresh();
+  await expect(panel.getByRole("status")).toHaveText("No access policies assigned.");
+  await expect(panel.locator("dd")).toHaveCount(0);
+});

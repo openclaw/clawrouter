@@ -331,3 +331,53 @@ test('signed-in initial browse report and exact-cut activity at projected volume
    });
  }
 });
+
+test('daily usage reads only rollups for the authorized owner, including sessions and former keys',async t=>{
+ const now=Date.UTC(2026,11,16,12),day=86400000,today=now-day/2;
+ t.mock.method(Date,'now',()=>now);
+ const f=await fixture(t,['p0','p1']),path='/v1/session/usage/daily';
+ await f.ingest(0,f.event('expired-day',{occurred_at_ms:today-29*day-1}));
+ await f.ingest(0,f.event('former',{occurred_at_ms:today-29*day,credential_id:'retired',total_tokens:7}));
+ await f.ingest(0,f.event('session',{occurred_at_ms:today-6*day,credential_id:null,total_tokens:13}));
+ await f.ingest(1,f.event('mine',{status:'denied',total_tokens:null}));
+ await f.ingest(1,f.event('other',{principal_id:'bob@example.com'}));
+ await f.ingest(1,f.event('service',{principal_id:null}));
+ for(const {sql} of f.shards.values()){
+  sql.databaseSize=9.5*1024**3;
+  const exec=sql.exec;
+  sql.exec=(statement,...params)=>{
+   assert.doesNotMatch(statement,/\b(?:usage_events|usage_report_cells|usage_report_events|event_json)\b/i);
+   return exec(statement,...params);
+  };
+ }
+ f.calls.length=0;
+ const own=await value(await f.http(path,f.headers));
+ assert.equal(own.owner,'alice@example.com');assert.equal(own.days.length,30);
+ assert.deepEqual(own.days.filter(d=>d.calls),[
+  {dayStartMs:today-29*day,calls:1,successes:1,reportedTokens:7},
+  {dayStartMs:today-6*day,calls:1,successes:1,reportedTokens:13},
+  {dayStartMs:today,calls:1,successes:0,reportedTokens:0},
+ ]);
+ assert.deepEqual(f.calls.filter(c=>c.kind==='shard').map(c=>c.path),['/daily-usage','/daily-usage']);
+ const admin=await value(await f.http('/v1/admin/usage/daily',f.bearer));
+ assert.equal(admin.owner,null);assert.deepEqual(admin.days.at(-1),{dayStartMs:today,calls:3,successes:2,reportedTokens:6});
+ assert.equal((await f.http(path+'?user=bob@example.com',f.headers)).status,400);
+ assert.equal((await f.http(path,f.bearer)).status,401);
+ assert.equal((await f.http('/v1/admin/usage/daily')).status,401);
+});
+
+test('daily usage never publishes a partial total, stale grant or synthetic zero while history is incomplete',async t=>{
+ const f=await fixture(t,['p0','p1']),path='/v1/session/usage/daily',read=()=>f.http(path,f.headers);
+ assert.equal((await value(await read())).days.every(d=>d.calls===0),true);
+ await f.ingest(0,f.event('one'));
+ const sql=[...f.shards.values()][1].sql;
+ sql.exec('UPDATE usage_rollup_migration SET complete=0');
+ const unavailable=await read();assert.equal(unavailable.status,503);assert.equal('value' in await unavailable.json(),false);
+ sql.exec('UPDATE usage_rollup_migration SET complete=1');
+ assert.equal((await value(await read())).days.at(-1).calls,1);
+ let changed=false;
+ f.hook=async c=>{if(!changed&&c.path==='/daily-usage'){changed=true;await f.direct('/policies/put',{policyId:'p0',policy:{tenantId:'tenant',enabled:false,providers:[]}});}};
+ const lost=await read();assert.equal(changed,true);assert.equal(lost.status,409);assert.equal((await lost.json()).kind,'restart');
+ await f.direct('/policies/put',{policyId:'p1',policy:{tenantId:'tenant',enabled:false,providers:[]}});
+ assert.deepEqual(await (await read()).json(),{kind:'no_access'});
+});

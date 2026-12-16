@@ -1,5 +1,26 @@
 # Personal usage reporting
 
+## Home
+
+`GET /v1/session/usage/daily` counts the signed-in person's calls on policies
+they can access now, including sessions and former keys. Admins can switch
+between that view and `GET /v1/admin/usage/daily` for current and tracked former
+gateway policies. Neither endpoint takes parameters.
+
+One read covers 30 UTC calendar days including today. Home shows the last
+seven by default. Calls minus successes includes denials. Reported tokens sum
+recorded totals without estimating missing counts. The read time marks the
+start of the query, not a synchronized snapshot across ledgers. The current
+UTC bucket is still changing. Activity on individual keys has a narrower scope.
+
+Home refreshes every 30 seconds while visible and on return or reconnect.
+No assigned policies, unavailable data and known zero usage are distinct.
+A missing ledger response, incomplete rollup migration, insufficient retention,
+more than 64 policy locations or a failed access recheck prevents publication
+of totals. There is no fallback to scanning individual events.
+
+## Detailed API
+
 The personal reporting API supports `intent=summary` and `intent=browse`.
 The console does not request these reports. Key activity and policy budgets
 use separate reads. A capacity refusal is not zero usage.
