@@ -43,7 +43,15 @@ export function useConsoleController({ session, credentialOwner, request, scope,
     session.demoMode && session.value.role === "admin" ? readinessMap(demo.providers.map((provider) => demoReadiness(provider, demo.routes))) : {},
   );
   const usage = useUsage(session.demoMode && session.value.role === "admin", request);
-  const personalUsage = usePersonalUsage({ request, scope, active: session.view === "my-usage" || (session.view === "home" && session.value.role !== "admin"), full: session.view === "my-usage" });
+  const heldPolicies = (session.value.entitlements?.policies ?? catalog.entitlements?.policies)?.map(policy => policy.policyId).sort();
+  const quotaPolicies = session.value.role === "user" && usage.loaded
+    ? usage.rows.filter(row => row.enabled).map(row => [row.tenantId ?? session.value.tenantId, usagePolicyId(row)]).sort()
+    : heldPolicies?.map(id => [session.value.tenantId, id]);
+  const personalUsage = usePersonalUsage({
+    request, scope, policyScope: quotaPolicies ? JSON.stringify([heldPolicies, quotaPolicies]) : null,
+    active: session.view === "my-usage" || (session.view === "home" && session.value.role !== "admin"),
+    full: session.view === "my-usage",
+  });
   // Independent report instance and caches: the selected user is never the actor.
   const adminUsage = useUsageReport({ request, scope, active: session.view === "usage" && session.value.role === "admin", full: true }, "admin");
   const memberQuotaRead = useRef<{ generation: number; controller?: AbortController }>({ generation: 0 });

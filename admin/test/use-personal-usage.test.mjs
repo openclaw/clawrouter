@@ -187,8 +187,18 @@ for (const reason of ['cancel', 'validateFailure', 'navigation', 'auth', 'role']
  });
 }
 
-test('failed refinement retains a labelled old report and requires refresh instead of continuing old cut',async()=>{
- const f=mount();let h=await opened(f);h.refine({...h.query,filters:{model:'selected'}});f.render();f.tick();f.reads().at(-1).reject(Error('Refresh required (410)'));await flush();h=f.render();assert.match(h.report.error,/Refresh required/);assert.equal(h.report.value.query.filters.model,undefined);const count=f.reads().length;h.refine({...h.query,groupBy:'provider'});f.render();f.tick();assert.equal(f.reads().length,count);h.reload();f.render();f.tick();assert.equal(new URL(f.reads().at(-1).path,'https://console.example').searchParams.has('cut'),false);f.retire();
+test('a failed refinement keeps the requested filter without offering another query’s totals or cut', async () => {
+  const f = mount();
+  let h = await opened(f);
+  h.refine({...h.query, filters:{model:'selected'}}); f.render(); f.tick();
+  f.reads().at(-1).reject(new DashboardRequestError('Refresh required',410)); await flush(); h=f.render();
+  assert.equal(h.report.value, undefined);
+  assert.equal(h.controls.filters.model, 'selected');
+  h.refine({...h.requestedQuery,groupBy:'provider'}); f.render(); f.tick();
+  assert.equal(f.reads().length,2);
+  h.reload(); f.render(); f.tick();
+  assert.equal(new URL(f.reads().at(-1).path,'https://console.example').searchParams.has('cut'),false);
+  f.retire();
 });
 test('preset preserves draft exact filters/timezone, typed session key survives grouping; widening opens fresh base',async()=>{
  const f=mount();let h=await opened(f);assert.equal(h.controls.rollingDays,7);h.choosePreset(30,{...h.controls,timezone:'Pacific/Auckland',filters:{...h.controls.filters,model:'draft + exact',lane:'api'}});f.render();f.tick();let p=new URL(f.reads().at(-1).path,'https://console.example').searchParams;assert.equal(p.get('days'),'30');assert.equal(p.has('from'),false);assert.equal(p.has('cut'),false);assert.equal(p.get('model'),'draft + exact');assert.equal(p.get('timezone'),'Pacific/Auckland');

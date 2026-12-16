@@ -294,10 +294,10 @@ test('Activity distinguishes a pending page, a blocked report, and an independen
   await apply.click();
   const alert = summary.getByRole('alert');
   await expect(alert).toContainText('Injected report failure');
-  await expect(alert).toContainText('Last successful report');
-  await expect(summary).toContainText('Selected key = old-key');
+  await expect(page.locator('.connectionMeta strong')).toHaveText('Report unavailable');
+  await expect(summary.locator('time')).toHaveCount(0);
   release.resolve();
-  await expect(calls).toHaveText('1');
+  await expect(calls).toHaveCount(0);
   await expect(recent.getByRole('button')).toHaveCount(0);
   await expect(rows(page)).toHaveCount(0);
   expect(reads(f, 'events').filter(url => url.searchParams.get('key') === 'new-key')).toHaveLength(0);

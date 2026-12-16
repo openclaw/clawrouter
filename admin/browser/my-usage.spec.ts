@@ -236,6 +236,31 @@ test('member home uses only personal report; a slow legacy pool ledger does not 
   release();
 });
 
+test('Home distinguishes a failed report from a successful access refresh and retires it on policy loss', async ({page}) => {
+  let fail = false, held = true;
+  await mockUsage(page, (url, reply) => {
+    const policies = held ? [{policyId:'personal', enabled:true, providers:[], budget:{configured:false, ledger:'unmetered'}}] : [];
+    if (url.pathname === '/v1/session') return reply({...fixtureResponses[url.pathname] as object, entitlements:{providers:[], policies}});
+    if (url.pathname === '/v1/session/usage') return reply({...fixtureResponses[url.pathname] as object, policies});
+    if (fail && url.pathname.endsWith('/report')) return reply({error:{message:'Usage unavailable'}},503);
+  });
+  await page.goto('/dashboard/home');
+  const captured = summary(page).locator('time'), header = page.locator('.connectionMeta');
+  const stamp = new Date(fixtureNow).toISOString();
+  await expect(captured).toHaveAttribute('datetime', stamp);
+  fail = true;
+  await page.clock.setFixedTime(fixtureNow + 30_000);
+  await page.evaluate(() => window.dispatchEvent(new Event('online')));
+  await expect(header).toContainText('Report stale');
+  await expect(header.locator('time')).toHaveAttribute('datetime', new Date(fixtureNow + 30_000).toISOString());
+  await expect(captured).toHaveAttribute('datetime', stamp);
+  await expect(summary(page).getByRole('alert')).toContainText('Last successful report');
+  held = false;
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+  await expect(header).toContainText('Report unavailable');
+  await expect(summary(page).locator('.personalGlance')).toHaveCount(0);
+});
+
 test('Home keeps the inspected usage period open while its rolling summary refreshes', async ({ page }) => {
   await page.clock.install({ time: new Date(fixtureNow) });
   let reads = 0;
