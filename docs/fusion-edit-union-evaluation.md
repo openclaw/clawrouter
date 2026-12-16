@@ -98,3 +98,7 @@ repairs and misleading public tests. Preserve negative results alongside wins.
 A separate [function-transfer development experiment](fusion-function-graft-evaluation.md)
 examines the no-passing-draft case and incompatible helper signatures. It uses
 a different operator and must not be pooled with the edit-union results above.
+
+## Broader follow-up
+
+The [eight-source replay and generator-repair replication](fusion-multisource-evaluation.md) found no additional success over whole-answer selection. Both cached-pool union variants scored 7/8; the independent generator task scored 3/3 for both union and the stronger model. These remain development results.
