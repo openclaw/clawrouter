@@ -232,6 +232,26 @@ test('a narrow personal read while cells catch up takes the indexed raw plan, no
  for(const w of captured){assert.equal(w.plan,'raw');assert.equal(w.rows,1);assert.ok(w.probe.rows<100,JSON.stringify(w));}
 });
 
+test('retained personal reads skip the shared tail when no whole slot has a scoped cell',async t=>{
+ const c=clock(t,Date.UTC(2026,11,11,12,7)),f=await completeFixture(t,1),[s]=f.shards.values(),day=24*hour;
+ await f.personal();
+ await f.ingest(s,event(f,'foreign',f.now-hour/2,{principal_id:'bob@example.com'}));
+ await f.ingest(s,event(f,'edge',f.now-1000));
+ retained(s);await fold(c,s);
+ bulk(s,26000,f.now-hour/2,0,'bob@example.com','foreign-');
+ bulk(s,4500,f.now-hour/2,1700,'alice@example.com','recent-');
+ bulk(s,500,f.now-10*day,1700,'alice@example.com','older-');
+ const captured=capturedWork(f);
+ for(const span of [hour,7*day,30*day]){
+  const query={...f.query,from:f.now-span},r=complete(await f.read({intent:'browse',query})),w=captured.at(-1);
+  const calls=span===30*day?5001:4501;
+  assert.equal(r.metrics.calls,calls);assert.equal(w.plan,'raw');assert.equal(w.rows,calls);
+  assert.equal(w.bytes>limits.classifiedBytes/limits.shards,span===30*day);
+  assert.deepEqual(w.probe,{rows:calls,bytes:w.bytes});assert.equal(w.afterFold.rows,1);
+  complete(await f.continuation({kind:'release',query:r.query,cut:r.cut}));
+ }
+});
+
 test('while cells catch up, the raw plan never runs when it would read more raw rows than the cells plan',{timeout:60000},async t=>{
  const c=clock(t),f=await completeFixture(t,1),s=[...f.shards.values()][0];
  // 40,000 folded in-range rows that aggregate into one cell each, then a 30,000-row unfolded tail outside the range:
