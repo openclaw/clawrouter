@@ -202,10 +202,18 @@ class CompleteOperation {
   check(){if(performance.now()>=this.deadline)this.controller.abort();if(this.stopped||this.signal.aborted)failComplete('unavailable','cancelled');}
   charge(count=1){this.check();this.calls+=count;if(this.calls>limits.calls)failComplete('unavailable','capacity');}
   work(size:UsageCandidateSize){this.check();nonnegative(size.rows);nonnegative(size.bytes);nonnegative(size.cellRows??0);this.visits=safeSum(this.visits,safeSum(size.rows,size.cellRows??0));this.bytes=safeSum(this.bytes,size.bytes);if(this.visits>limits.visits||this.bytes>limits.classifiedBytes)failComplete('unavailable','capacity');}
-  async call<T>(stub:DurableObjectStub,path:string,input:unknown):Promise<T>{
+  async call<T>(stub:()=>DurableObjectStub,path:string,input:unknown):Promise<T>{
     this.charge();
     if(usageJsonBytes(input)>limits.pageBytes)failComplete('unavailable','capacity');
-    const response=await stub.fetch('https://clawrouter.internal'+path,{method:'POST',body:JSON.stringify(input),signal:this.signal});
+    try {
+      const response=await stub().fetch('https://clawrouter.internal'+path,{method:'POST',body:JSON.stringify(input),signal:this.signal});
+      return await this.read<T>(response);
+    } catch (error) {
+      if (error instanceof CompleteFailure || error instanceof UsageVisibilityError || error instanceof HttpError || this.signal.aborted) throw error;
+      throw new CompleteFailure({kind:'unavailable',reason:'source'}, usageTransportFailure(error));
+    }
+  }
+  private async read<T>(response:Response):Promise<T>{
     const reader=response.body?.getReader();if(!reader)failComplete('unavailable','source');
     let size=0;const chunks:Uint8Array[]=[];
     try{while(true){this.check();const part=await reader.read();if(part.done)break;size+=part.value.byteLength;if(size>limits.pageBytes)failComplete('unavailable','capacity');chunks.push(part.value);}}
@@ -238,7 +246,7 @@ async function resolveCompleteAuthority(env:Env,verify:UsageVerifier,op:Complete
   // policies (resolve, optional initialize, resolve); reserve all six first.
   if(personal)op.charge(6);
   const entries=personal?await (await import('./access.ts')).sessionPolicies(caller.session,env):null;op.check();
-  const inventory=await op.call<InventoryEvidence>(authorityStub(env),personal?'/usage-inventory-evidence':'/usage-inventory',{});
+  const inventory=await op.call<InventoryEvidence>(()=>authorityStub(env),personal?'/usage-inventory-evidence':'/usage-inventory',{});
   if(!inventory||!/^[a-f0-9]{32}$/.test(inventory.revision)||!inventory.captureAudit)failComplete('unavailable','source');
   nonnegative(inventory.captureAudit.startedAt);nonnegative(inventory.captureAudit.verifiedSince);
   if(typeof inventory.captureAudit.captureGapObserved!=='boolean')failComplete('unavailable','source');
@@ -251,13 +259,7 @@ async function resolveCompleteAuthority(env:Env,verify:UsageVerifier,op:Complete
   op.check();return {personal,owner:owner??undefined,addresses,inventory,binding:{actor:caller.actor,session:caller.sessionBinding,authority}};
 }
 async function shardCall<T>(env:Env,op:CompleteOperation,p:Policy,input:Omit<UsageShardInput,'tenantId'|'policyId'>):Promise<T>{
-  let result: UsageShardResult;
-  try {
-    result = await op.call<UsageShardResult>(usageStub(env,p.tenantId,p.policyId),'/complete-usage',{...input,...p});
-  } catch (error) {
-    if (error instanceof CompleteFailure || error instanceof UsageVisibilityError || error instanceof HttpError || op.signal.aborted) throw error;
-    throw new CompleteFailure({kind:'unavailable',reason:'source'}, usageTransportFailure(error));
-  }
+  const result = await op.call<UsageShardResult>(()=>usageStub(env,p.tenantId,p.policyId),'/complete-usage',{...input,...p});
   if (result?.kind === 'unavailable' && result.reason === 'source') {
     const category = 'category' in result ? result.category : null;
     throw new CompleteFailure({kind:'unavailable',reason:'source'},
@@ -362,7 +364,7 @@ export async function readCompleteUsage(env:Env,verify:UsageVerifier,input:Compl
     if(resolved.personal&&(!resolved.addresses.length))return {kind:'no_access'};
     let query:CompleteUsageQuery={...structuredClone(input.query),rankOffset:input.query.rankOffset??0};
     if(resolved.personal){if(query.groupBy==='user'||query.filters.user!==undefined&&query.filters.user!==resolved.owner)invalid('personal owner is fixed');query.filters.user=resolved.owner;}
-    const registry=<T>(action:string,body:unknown)=>op.call<T>(authorityStub(env),'/usage-cuts/'+action,body);
+    const registry=<T>(action:string,body:unknown)=>op.call<T>(()=>authorityStub(env),'/usage-cuts/'+action,body);
     if(input.kind==='release'){
       op.diagnostic.stage='release';
       return {kind:'complete',value:await registry<{released:true}>('release',{binding,cut:input.cut})};
@@ -464,7 +466,7 @@ export async function readCompleteUsage(env:Env,verify:UsageVerifier,input:Compl
     if(operation&&binding&&!published){
       // Cleanup gets its own bounded request even after work cancellation. Lost
       // cleanup still has admission-owned 20s pending / fixed root expiry.
-      const cleanup=new CompleteOperation();try{await cleanup.call(authorityStub(env),'/usage-cuts/release',{binding,operation});}catch{}finally{cleanup.close();}
+      const cleanup=new CompleteOperation();try{await cleanup.call(()=>authorityStub(env),'/usage-cuts/release',{binding,operation});}catch{}finally{cleanup.close();}
     }
   }
 }

@@ -216,7 +216,8 @@ export class UsageLedgerObject implements DurableObject {
     }
     if (request.method === "POST" && (url.pathname === "/personal-report" || url.pathname === "/personal-events")) {
       const body = await request.json<{ query: UsageReportQuery; limit: number; before?: UsageEventPosition; includeEqualId?: boolean }>();
-      body.query.range.from = Math.max(body.query.range.from, this.retentionCutoff(Date.now()));
+      const { range } = body.query;
+      range.from = Math.max(range.from, Math.min(range.to, this.retentionCutoff(Date.now())));
       return json(url.pathname === "/personal-report" ? queryUsageReport(this.sql, body.query) : queryUsageEvents(this.sql, body.query, body.limit, body.before, body.includeEqualId));
     }
     // Private object binding only. No public Worker route dispatches this operation.

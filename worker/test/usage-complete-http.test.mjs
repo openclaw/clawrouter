@@ -36,6 +36,11 @@ test('unavailable reports identify the failed stage without forwarding private e
   assert.equal(failed.headers.get('ClawRouter-Usage-Failure'),'capture-'+expected);
   assert.doesNotMatch(await failed.text(),/private detail/);
  }
+ f.hook=entry=>{
+  if(entry.path==='/usage-cuts/finalize')throw Object.assign(Error('private detail'),{overloaded:true});
+  if(entry.path==='/usage-cuts/observe')throw Error('lost response');
+ };
+ assert.equal((await f.http(path,f.headers)).headers.get('ClawRouter-Usage-Failure'),'publish-overloaded');
  f.hook=undefined;
  const ok=await f.http(path,f.headers);
  assert.equal(ok.status,200);

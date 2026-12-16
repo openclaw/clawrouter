@@ -47,6 +47,10 @@ test("expired backlog preserves receipts, rolling totals, projection coverage an
     const expected = legacySnapshot(f.db, scope, now);
     assert.deepEqual(await (await ledger.fetch(snapshotRequest(scope))).json(), expected);
   }
+  const query = f.query();
+  query.range = { ...query.range, from: cutoff - 2000, to: cutoff - 1 };
+  const page = await ledger.fetch(new Request("https://ledger/personal-events", { method: "POST", body: JSON.stringify({ query, limit: 1 }) }));
+  assert.deepEqual((await page.json()).events, []);
   const lookup = holdAlarmLookup(f);
   const grants = await (await ledger.fetch(new Request("https://ledger/grant-usage?policy_id=policy&days=31"))).json();
   assert.equal(grants.grants.reduce((sum, grant) => sum + grant.requests, 0), 4);
