@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Add a text-only, catalog-pinned native Claude Messages transport for Fusion workers.
+
 - Add catalog-pinned native Anthropic Messages cost estimates for scoped Fusion workers.
 
 - Record the scoped Fusion CLI's authenticated live gateway qualification and its limits.

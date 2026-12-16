@@ -40,3 +40,45 @@ For reservation and settlement across parallel workers, use the [gateway worker-
 HTTPS is required except for explicit loopback HTTP. Redirects are rejected. Default limits are 1 MiB request, 2 MiB response and 120 seconds, including body reads. Cancellation and response-limit failures cancel an unfinished reader; cleanup does not wait indefinitely. No retries, logs, catalog lookups or other background calls are performed.
 
 Validation uses mocked HTTP responses, including partial bodies and cancellation. This is not a live gateway, billing, or end-to-end repair qualification.
+
+## Native Claude Messages
+
+`createGatewayMessagesTransport` from
+`scripts/fusion-gateway-messages-transport.mjs` implements the same `prepare` and
+`send` interface for catalog-pinned Anthropic models. Pass `catalog` and `models`
+in addition to the ordinary gateway connection options. Pair it with
+`createGatewayMessagesPricing` and the existing worker-group ledger. This is a
+client module; the scoped CLI still requires separate opt-in integration.
+
+Preparation accepts string-only system/user/assistant messages, a positive
+`max_completion_tokens`, optional `low`, `medium` or `high` reasoning effort,
+and either text output or a strict JSON schema. System messages must precede
+conversation messages. The conversation must begin and end with a user message.
+Developer messages, media, tool options, assistant prefills and arbitrary native
+fields are rejected before dispatch. System strings become ordered native text
+blocks; the JSON schema becomes `output_config.format`, and effort becomes
+`output_config.effort`.
+
+Requests use the catalog's upstream model identity and native Messages route,
+`anthropic-version: 2023-06-01` (matching the bundled gateway manifest), explicit
+standard-only service, standard speed and global inference geography. The proxy
+key stays in the gateway Authorization header. Preparation freezes exact native
+request bytes and their hash; each handle can be sent once, by its creator.
+The pricing helper retains full-input-limit reservations despite this transport's
+text-only restriction.
+
+Responses retain the original native usage object, served model and gateway
+correlation metadata. Only complete text is exposed to the caller. Thinking and
+redacted-thinking blocks are omitted; tools and unknown block types withhold the
+answer. Refusal, truncation and pause reasons remain distinct. Unsupported
+billing fields remain visible to pricing and therefore retain the reservation.
+The existing response-size, abort, deadline and redacted-error helpers are shared
+with the ordinary chat transport.
+
+Offline tests cover request conversion, native usage preservation, response
+classification, limits, cancellation and ledger reservation retention. This does
+not yet establish live compatibility for every catalog model or mixed-provider
+quality gains. See [Claude effort](https://platform.claude.com/docs/en/build-with-claude/effort)
+and [structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs)
+for the native fields; gateway API-version compatibility remains part of live
+qualification.
