@@ -1,0 +1,14 @@
+package mergo
+import("reflect";"testing")
+func TestFusionNonPointerOptionOrder(t *testing.T) {
+ calls:=0;err:=Merge(1,1,func(*Config){calls++})
+ if err!=ErrNonPointerArgument || calls!=0 {t.Fatalf("changed non-pointer option order: calls=%d err=%v",calls,err)}
+}
+type fusionNestedCycleNode struct {Values []string;Next *fusionNestedCycleNode}
+type fusionNestedCycleOuter struct {Child fusionNestedCycleNode}
+func TestFusionNestedCycleAppend(t *testing.T) {
+ dst,src:=fusionNestedCycleOuter{},fusionNestedCycleOuter{}
+ dst.Child.Next=&dst.Child;src.Child.Next=&src.Child;src.Child.Values=[]string{"once"}
+ if err:=Merge(&dst,src,WithAppendSlice);err!=nil{t.Fatal(err)}
+ if dst.Child.Next!=&dst.Child || src.Child.Next!=&src.Child || !reflect.DeepEqual(dst.Child.Values,[]string{"once"}) || !reflect.DeepEqual(src.Child.Values,[]string{"once"}) {t.Fatalf("changed nested cycle append: dst=%#v src=%#v",dst.Child.Values,src.Child.Values)}
+}
