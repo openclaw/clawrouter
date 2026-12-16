@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "scope": "post-hoc one-case repair diagnostic; not a prospective policy comparison",
+  "protocolSha256": "6de0a5feb24b9ab06597844ca530c721dc5a8d72ca776b00ad4665ad91921121",
+  "startArtifactSha256": "0d6876a661f046744ff9ad492f4b4430ceac46d9ad509dc5fc2ffc44b4a5e2e5",
+  "artifactSha256": "559bdc50b060cc760019097a60472d242fb985ffdc70525de017073b13b94ab4",
+  "changedPaths": [
+    "distance/levenshtein.go"
+  ],
+  "unchangedPaths": [
+    "shellwords/shellwords.go"
+  ],
+  "publicPassed": true,
+  "fullPassed": true,
+  "fullTests": 32,
+  "modelCalls": 1,
+  "nativeChecks": 4,
+  "costMicros": 6244,
+  "spentOrReservedMicros": 355471422,
+  "remainingMicros": 44528578,
+  "resultSha256": "c6ec40b69fa5964f7f0283f4ea1797a9a943de5128320f4d59f051d68b9d78e5"
+}
