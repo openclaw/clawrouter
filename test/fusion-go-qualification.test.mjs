@@ -40,6 +40,33 @@ test('qualifies a target-package build failure with no invented failed-test coun
   assert.deepEqual(result.runs.empty.buildFailures, [pkg]);
 });
 
+test('qualifies the exact legacy Go build-failure marker with complete other packages', () => {
+  const input = fixture();
+  const other = run(['TestOther'], {packageName: 'example.test/other'});
+  for (const key of ['base', 'reference', 'original']) input[key].stdout += other.stdout;
+  input.empty = {exitCode: 1, stdout: `go version go1.21.13 linux/arm64\nFAIL\t${pkg} [build failed]\n${other.stdout}`};
+  const result = assessGoQualification(input);
+  assert.equal(result.qualified, true);
+  assert.equal(result.runs.empty.failed.length, 0);
+  assert.deepEqual(result.runs.empty.buildFailures, [pkg]);
+});
+
+test('legacy markers still reject unrelated failures and timeout exits', () => {
+  const input = fixture();
+  input.empty = {exitCode: 1, stdout: `FAIL\texample.test/other [build failed]\n`};
+  assert.equal(assessGoQualification(input).qualified, false);
+  input.empty = {exitCode: 124, stdout: `FAIL\t${pkg} [build failed]\n`};
+  assert.equal(assessGoQualification(input).qualified, false);
+});
+
+test('rejects approximate and duplicate legacy build markers', () => {
+  for (const stdout of [`FAIL ${pkg} [build failed]\n`, `FAIL\t${pkg} [build failed] ignored\n`, `FAIL\t${pkg}\n`,
+    `FAIL\t${pkg} [build failed]\nFAIL\t${pkg} [build failed]\n`,
+    `${encode([event('start')])}FAIL\t${pkg} [build failed]\n`]) {
+    assert.throws(() => parseGoTestRun(stdout, 1));
+  }
+});
+
 test('counts subtests separately and accepts skipped tests without inventing passes', () => {
   const value = run(['TestOld', 'TestOld/one', 'TestSkip'], {skipped: ['TestSkip']});
   value.stdout = 'go version go1.27.3 linux/arm64\n' + value.stdout;

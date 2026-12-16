@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Recognize legacy Go build-failure markers in Fusion task qualification.
+
 - Recognize failed regression panics when checking Go package test coverage for Fusion qualification.
 
 - Check full Go test events, original-test preservation and targeted regressions before qualifying Fusion benchmark tasks.

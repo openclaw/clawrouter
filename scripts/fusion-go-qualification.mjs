@@ -15,6 +15,14 @@ export function parseGoTestRun(stdout, exitCode) {
       preamble = true;
       continue;
     }
+    const legacyBuildFailure = /^FAIL\t(\S+) \[build failed\]$/.exec(line);
+    if (legacyBuildFailure) {
+      const pkg = legacyBuildFailure[1];
+      assert.ok(!packages.has(pkg), 'duplicate_go_package_result');
+      packages.set(pkg, 'fail');
+      buildFailures.add(pkg);
+      continue;
+    }
     let event;
     try { event = JSON.parse(line); } catch { throw new Error('invalid_go_event_json'); }
     assert.ok(event && !Array.isArray(event) && actions.has(event.Action), 'invalid_go_event');
