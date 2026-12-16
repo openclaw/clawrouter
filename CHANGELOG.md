@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Add catalog-pinned native Anthropic Messages cost estimates for scoped Fusion workers.
+
 - Record the scoped Fusion CLI's authenticated live gateway qualification and its limits.
 
 - Add an opt-in scoped Fusion CLI with catalog pricing, persistent accounting and verified output artifacts.
