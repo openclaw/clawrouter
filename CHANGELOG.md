@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Add a native-qualified repr zero-method precedence contract that preserves passing controls and rejects known repair regressions.
+
 - Record the explicit-feedback repr repair diagnostic, including full-test regressions missed by all public checks.
 
 - Add a native-qualified repr typed-nil contract to reject known public-verifier false acceptances.
