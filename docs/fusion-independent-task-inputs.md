@@ -74,6 +74,10 @@ from completing. Timeout and signal exit statuses cannot qualify. Target build e
 are reported separately from failed named tests. Skips remain visible and never
 count as passing tests.
 
+A failed regression can account for later unrun tests in its package when its
+output contains the recovered-panic header and corroborating Go test-runner
+stack. A printed `panic:` message alone grants no coverage exception.
+
 This is an event checker, not a process runner or provenance verifier. The caller
 must bind all four runs to the same task, source revision, environment, test
 contract and bounded execution policy, verify log hashes, and complete container
