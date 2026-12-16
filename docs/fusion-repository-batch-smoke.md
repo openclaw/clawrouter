@@ -1,0 +1,44 @@
+# Two-repository Fusion maintenance batch
+
+This development comparison moves beyond the single xstrings example to a batch of two independent feature requests. The candidate assigns one file to low-effort Luna and one to medium-effort Sol, then verifies the complete batch. The control asks medium-effort Sol to complete both requests. This is fixed mixed-model task decomposition, not weight merging or a trained coordinator.
+
+## Tasks and verification
+
+| Repository snapshot | Request | Original runnable tests | Contract group | Selected tests |
+| --- | --- | ---: | ---: | ---: |
+| humanize `40736da3e8ed16369b5e6f109548f243d43a7e34` | Add exact decimal byte parsing without changing the existing parser | 41 | 1 | 42 |
+| JSON5 `26d9d39d556a377e79fbaa9f2ed2816f1572833d` | Add ordered-map rename and move-before operations while preserving metadata and order | 78 | 1 | 79 |
+
+These are explicit feature contracts against cached source, not claims that the original releases contained those features. Both repositories were previously exposed in this research campaign. JSON5 retains the pre-existing `TestConformance` exclusion; it is not counted as passing. Public selection and later full grading each run 121 selected tests across two isolated repository executions. Full grading replaces the public contract group with a separate hidden contract group while retaining the original runnable suite.
+
+Before inference, eight fresh native checks qualified the batch: both missing implementations failed compilation, both reference implementations passed public and full checks, and both deliberately incorrect implementations failed the public checks. File closures and test counts were verified. This establishes these fixed contracts, not unseen-source generalization.
+
+## Comparison
+
+The candidate assigns ordered-map operations to `openai/gpt-6-luna` at low effort and exact decimal parsing to `openai/gpt-6.1-sol` at medium effort. It may use one fresh whole-batch Sol fallback. The control uses medium-effort Sol with at most one repair using its own public feedback. Both routes receive the same requirements and original source, use line-range edits with explicit line-boundary preservation, and must pass the complete public batch before selection.
+
+Two pairs run in opposite order. Every public verification executes fresh after an untimed reference warmup. All selections precede full grading. Identical full receipts may be reused only with exact source/test/toolchain bindings. Partial repository test execution is recorded separately; a compiler failure cannot earn a passing batch verdict. Every attempted model call is reserved and accounted for.
+
+## Results
+
+Both routes passed both complete batches, including the deferred full checks. The combined quality/cost/time gate failed.
+
+| Route | Complete batches | Usage-priced estimate | Normalized cost | Complete-route time |
+| --- | ---: | ---: | ---: | ---: |
+| Mixed workers | 2/2 | $0.047058 | $0.062752 | 76.638 s |
+| Single-model control | 2/2 | $0.044345 | $0.051105 | 64.114 s |
+
+The mixed route was 6.12% more expensive by usage, 22.79% more expensive normalized, and 19.53% slower. Its first pair passed without fallback and was cheaper and faster than its paired control. The second pair needed a fresh whole-batch fallback and lost those advantages. All seven model calls and 20 fresh native executions were retained and reconciled; new usage-priced spend was $0.091403.
+
+The second mixed draft's humanize output passed all 42 public tests. Its ordered-map edit admitted but began with an extra closing brace when inserting at a blank line after an already closed function. Compilation correctly rejected it; the batch could not pass on the successful sibling alone. The fresh fallback then passed complete verification. Line-boundary preservation did not introduce the extra brace.
+
+Generation occupied 69.390 s of mixed route time versus 58.996 s for the control. Public verification occupied 7.234 s and 5.109 s respectively. The additional model call and verification are part of the measured cost of this policy, not excluded overhead. The run does not establish a broadly viable mixed-worker policy.
+
+## Reproducibility and limits
+
+- Qualification result SHA-256: `9c51d0bc16d598b614a3adb159a34505ed6dc026ab0a0ca2047d2489d96842a1`.
+- Prepared batch input SHA-256: `5f5b3b0266b6735b2ea59f818190ff5c860784c5fa74b6258c2ddbce2c398396`.
+- Comparison result SHA-256: `f2eab13b13f7a450bac73ab61fcd4418516b00d10444f0f720b6202caaf4cdd7`.
+- Comparison protocol SHA-256: `0576bad3c19a9e71f4362d1bda07a29504eb5229974c66014dde15490442bbcf`.
+
+The run uses native API adapters around the published caller-side runner, not a deployed ClawRouter gateway. Route timing includes provider calls, credential/process setup and public verification; it excludes the untimed warmup and deferred full grading. Costs are usage-priced estimates, with normalized costs reported separately to expose cache effects. Raw receipts remain private. No production route or default changes follow from this small exposed-code batch alone.
