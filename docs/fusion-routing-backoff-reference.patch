@@ -1,0 +1,17 @@
+--- a/exponential.go
++++ b/exponential.go
+@@ -1,6 +1,8 @@
+ package backoff
+ 
+ import (
++"fmt"
++"math/big"
+ 	"math/rand/v2"
+ 	"time"
+ )
+@@ -116,3 +118,5 @@
+ 	// we want a 33% chance for selecting either 1, 2 or 3.
+ 	return time.Duration(minInterval + (random * (maxInterval - minInterval + 1)))
+ }
++
++func ScaleInterval(base time.Duration,n,d uint64)(time.Duration,error){if base<0||d==0{return 0,fmt.Errorf("invalid scale")};v:=new(big.Int).Mul(big.NewInt(int64(base)),new(big.Int).SetUint64(n));v.Quo(v,new(big.Int).SetUint64(d));if !v.IsInt64(){return 0,fmt.Errorf("overflow")};return time.Duration(v.Int64()),nil}

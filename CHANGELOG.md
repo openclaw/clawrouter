@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Record a held-out routing continuation with complete cost and correctness evidence, reused responses, and explicitly incomplete primary latency measurement.
+
 - Expose typed, source-bound Go parser failures so offline verifiers can reject malformed candidates without treating them as infrastructure outages.
 
 - Compare fixed Fusion routing policies with cost-matched random arm mixtures, including router overhead and empirical latency.

@@ -1,0 +1,8 @@
+--- a/varint.go
++++ b/varint.go
+@@ -113,3 +113,5 @@
+ func PutUvarint(buf []byte, x uint64) int {
+ 	return binary.PutUvarint(buf, x)
+ }
++
++func AppendUvarints(dst []byte,values ...uint64)([]byte,error){for _,v:=range values{if v>MaxValueUvarint63{return dst,ErrOverflow}};var scratch [10]byte;for _,v:=range values{n:=binary.PutUvarint(scratch[:],v);dst=append(dst,scratch[:n]...)};return dst,nil}
