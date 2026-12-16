@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Clarify leading-whitespace requirements in Fusion repair prompts.
+
 - Add an opt-in verified gateway repair runner with file-scoped workers, complete-task verification and one fresh fallback.
 
 - Pin Fusion gateway token-price estimates from eligible catalog offers, including service tiers and long-context rates.
