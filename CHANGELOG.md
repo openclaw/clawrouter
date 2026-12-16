@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Add opt-in composition of file-scoped Fusion worker edits with one complete-task verification.
+
 - Record the targeted formatting-repair comparison and its no-reasoning quality regression.
 
 - Report the complete Go repair-cascade comparison, including failed repairs and the retained quality, cost and latency gate.
