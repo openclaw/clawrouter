@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { setTimeout as delay } from 'node:timers/promises';
 
 // Native transports for the opt-in benchmark, not production gateway adapters.
 const rate = (input, cached, write, output) => ({ input: input / 1e6, cached: cached / 1e6, write: write / 1e6, output: output / 1e6, request: 0, tiers: [] });
@@ -170,6 +171,16 @@ export function requireCompleteResponse(result) {
   return result;
 }
 
+async function modelMetadata(url, headers, fetcher) {
+  const options = { method: 'GET', headers, signal: AbortSignal.timeout(30000) };
+  try { return await fetcher(url, options); }
+  catch (error) {
+    if (!(error instanceof TypeError) || options.signal.aborted) throw error;
+    await delay(100, undefined, { signal: options.signal });
+    return fetcher(url, options);
+  }
+}
+
 export async function nativePins(env, fetcher = fetch, selected = Object.keys(nativeModels)) {
   if (!Array.isArray(selected) || !selected.length || new Set(selected).size !== selected.length
     || selected.some(id => !Object.hasOwn(nativeModels, id))) throw new Error('native_model_unknown');
@@ -181,7 +192,7 @@ export async function nativePins(env, fetcher = fetch, selected = Object.keys(na
     const entry = nativeModels[id];
     const request = nativeRequest(id, { messages: [], max_tokens: 4096 }, env);
     const origin = entry.provider === 'openai' ? 'https://api.openai.com' : 'https://api.anthropic.com';
-    const response = await fetcher(`${origin}/v1/models/${entry.upstream}`, { headers: request.headers, signal: AbortSignal.timeout(30000) });
+    const response = await modelMetadata(`${origin}/v1/models/${entry.upstream}`, request.headers, fetcher);
     if (!response.ok) throw new Error(`native_model_preflight_http_${response.status}`);
     const result = await response.json();
     if (result.id !== entry.upstream) throw new Error('native_model_preflight_identity');
