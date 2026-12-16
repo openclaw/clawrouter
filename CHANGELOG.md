@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Record the scoped mixed-model repair study, including lower cost on one qualified task and its limited timing evidence.
+
 - Add opt-in composition of file-scoped Fusion worker edits with one complete-task verification.
 
 - Record the targeted formatting-repair comparison and its no-reasoning quality regression.
