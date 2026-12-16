@@ -35,3 +35,5 @@ The next useful comparison is a cheap draft plus deterministic test feedback. A 
 This is one exposed development task. The diagnostics include Sol critique and developer feedback from earlier work; marginal direct-call prices exclude the work that produced that information. Matching the supplied specification does not recreate the earlier discovery process. The older critique result did not bind its raw journal hash; this follow-up replays its native audit and checks the decoded response, while validating recorded predecessor hashes where available. These checks do not establish historical cryptographic authenticity for the legacy journal.
 
 No router default, deployment, provider configuration or production qualification changes.
+
+The [subsequent test-feedback repair](fusion-graph-test-repair.md) fixes the cheap draft's four failures in one additional Luna call and compares its cost and timing with the direct Sol reference.

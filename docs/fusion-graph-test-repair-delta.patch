@@ -1,0 +1,68 @@
+--- a/copystructure.go
++++ b/copystructure.go
+@@ -143,11 +143,32 @@
+ 		if entry.typ == typ {
+ 			return entry.val, true
+ 		}
+-		if entry.val.IsValid() && entry.val.Type().ConvertibleTo(typ) {
+-			return entry.val.Convert(typ), true
++		if val, ok := convertReference(entry.val, typ); ok {
++			return val, true
+ 		}
+ 	}
+ 	return reflect.Value{}, false
++}
++
++func convertReference(v reflect.Value, typ reflect.Type) (reflect.Value, bool) {
++	if !v.IsValid() {
++		return reflect.Value{}, false
++	}
++	if v.Type().ConvertibleTo(typ) {
++		return v.Convert(typ), true
++	}
++	if v.Kind() != reflect.Ptr || typ.Kind() != reflect.Ptr {
++		return reflect.Value{}, false
++	}
++	// Normalize defined pointer types through their unnamed pointer views.
++	// This permits legal conversions between pointers to compatible defined
++	// element types without treating unrelated pointers as the same reference.
++	from := reflect.PtrTo(v.Type().Elem())
++	to := reflect.PtrTo(typ.Elem())
++	if !v.Type().ConvertibleTo(from) || !from.ConvertibleTo(to) || !to.ConvertibleTo(typ) {
++		return reflect.Value{}, false
++	}
++	return v.Convert(from).Convert(to).Convert(typ), true
+ }
+ 
+ func (w *graphCopier) remember(key graphRefKey, typ reflect.Type, val reflect.Value) {
+@@ -247,10 +268,11 @@
+ 		}
+ 		out := reflect.New(v.Type().Elem())
+ 		if out.Type() != v.Type() {
+-			if !out.Type().ConvertibleTo(v.Type()) {
++			var ok bool
++			out, ok = convertReference(out, v.Type())
++			if !ok {
+ 				return reflect.Value{}, errors.New("Copy cannot preserve pointer type " + v.Type().String())
+ 			}
+-			out = out.Convert(v.Type())
+ 		}
+ 		w.remember(key, v.Type(), out)
+ 		unlock := w.acquire(v)
+@@ -275,11 +297,15 @@
+ 		defer unlock()
+ 		iter := v.MapRange()
+ 		for iter.Next() {
++			key, err := w.copy(iter.Key())
++			if err != nil {
++				return reflect.Value{}, err
++			}
+ 			value, err := w.copy(iter.Value())
+ 			if err != nil {
+ 				return reflect.Value{}, err
+ 			}
+-			out.SetMapIndex(iter.Key(), value)
++			out.SetMapIndex(key, value)
+ 		}
+ 		return out, nil
+ 	case reflect.Slice:
