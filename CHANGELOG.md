@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Allow scoped Fusion repairs to use the rejected candidate's source and coordinates.
+
 - Allow opt-in bounded parallel Fusion repairs for independently identified worker failures.
 
 - Share Fusion’s eight-edit limit across workers and preserve it for localized repairs.

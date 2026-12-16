@@ -462,3 +462,33 @@ test('CLI rejects invalid repair group bounds before creating output', async t =
     await assert.rejects(readFile(join(f.outputDirectory, 'ledger.json')), {code: 'ENOENT'});
   }
 });
+
+test('CLI forwards candidate-state repair and preserves source files', async t => {
+  const f = await fixture(t, `export async function verify(files, {phase, expectedTests}) {
+    if (phase === 'initial') return {kind:'compile-failed',valid:true,passed:false,assertions:0,workerRepair:{path:'a.txt',feedback:'a.txt:2: failed'}};
+    return {valid:true,passed:files[0].content==='head\\nfixed\\n'&&files[1].content==='fixed\\n',assertions:expectedTests};
+  }`);
+  Object.assign(f.config.options, {workerRepairSource: 'candidate', repairWorkerOnCompileFailure: true});
+  await writeJson(f.configPath, f.config); let calls = 0;
+  const result = await runScopedRepairFromConfig({...f, fetcher: async (_, options) => {
+    const body = JSON.parse(options.body), value = response(body); calls++;
+    if (calls === 1) value.choices[0].message.content = JSON.stringify({edits:[{path:'a.txt',startLine:1,search:'broken\n',replace:'head\nbad\n'}]});
+    if (calls === 3) {
+      assert.equal(body.messages.length, 3);
+      assert.equal(JSON.parse(body.messages[1].content).editableFiles[0].content, '1|head\n2|bad\n');
+      value.choices[0].message.content = JSON.stringify({edits:[{path:'a.txt',startLine:2,search:'bad\n',replace:'fixed\n'}]});
+    }
+    return Response.json(value, {headers: {'x-clawrouter-upstream-provider':'example'}});
+  }});
+  assert.equal(result.passed, true); assert.equal(calls, 3);
+  assert.equal(await readFile(join(f.root, 'repo', 'a.txt'), 'utf8'), 'broken\n');
+});
+
+test('CLI rejects unknown repair source before creating output', async t => {
+  for (const source of [null, false, 'current', '']) {
+    const f = await fixture(t); f.config.options.workerRepairSource = source;
+    await writeJson(f.configPath, f.config);
+    await assert.rejects(runScopedRepairFromConfig({...f, fetcher: () => assert.fail('dispatch')}), /invalid_scoped_config/);
+    await assert.rejects(readFile(join(f.outputDirectory, 'ledger.json')), {code:'ENOENT'});
+  }
+});
