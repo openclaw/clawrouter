@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Add opt-in recovery for blank-line-only Go import anchors while preserving strict source binding and edit validation.
+
 - Add a bounded pgx waiting-reader contract for background timeout regressions missed by the public Fusion verifier.
 
 - Validate shared-draft Fusion comparisons without counting cheap-only successes or duplicated repair calls as collaboration gains.
