@@ -122,3 +122,9 @@ trial and campaign headroom for every concurrent native worker even when the
 expected actual usage is small. This opt-in does not change the default route,
 server deployment or verification requirements. Mixed-provider live
 compatibility and benchmark quality are separate from the offline CLI tests.
+
+A worker's optional `sourceWindows` array is forwarded to the scoped runner.
+For example, `"sourceWindows": [{"startLine": 40, "endLine": 75}]` limits its
+editable-source view while retaining original line numbers and full-file
+verification. The original files and output artifacts remain complete. See
+[source-window semantics](fusion-gateway-scoped-repair.md) before omitting context.

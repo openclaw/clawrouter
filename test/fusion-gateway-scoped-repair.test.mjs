@@ -576,3 +576,48 @@ test('a rejected local repair retains its reason and still permits only the exis
   assert.equal(repair.status, 'rejected'); assert.equal(repair.reason, 'invalid_json');
   assert.equal(JSON.stringify(result).includes('private repair text'), false);
 });
+
+test('worker source windows retain original coordinates and full-file digests', async () => {
+  const state = setup({answer: ({prompt}) => response(JSON.stringify({edits: prompt.editableFiles.map(file => ({
+    path: file.path, startLine: 2, search: 'broken', replace: 'fixed',
+  }))})), verify: files => ({valid: true, assertions: 2, passed: files.every(file => file.content === 'before\nfixed\nafter\n')})});
+  state.config.originals = state.config.task.editPaths.map(path => ({path, content: 'before\nbroken\nafter\n'}));
+  state.config.expectedDigests = Object.fromEntries(state.config.originals.map(file => [file.path, hash(file.content)]));
+  state.config.workers[0].sourceWindows = [{startLine: 2, endLine: 2}];
+  state.config.workers[0].readOnlyPaths = [];
+  const pending = runGatewayScopedRepair(state.config);
+  state.config.workers[0].sourceWindows[0].endLine = 999;
+  const result = await pending;
+  assert.equal(result.passed, true); assert.equal(state.requests.length, 2);
+  const focused = state.requests[0].prompt.editableFiles[0], complete = state.requests[1].prompt.editableFiles[0];
+  assert.equal(focused.content, '2|broken\n'); assert.equal(focused.lineCount, 3);
+  assert.deepEqual(focused.windows, [{startLine: 2, endLine: 2}]);
+  assert.equal(focused.sha256, hash('before\nbroken\nafter\n'));
+  assert.equal(complete.content, '1|before\n2|broken\n3|after\n');
+  assert.ok(!Object.hasOwn(complete, 'windows'));
+  assert.match(state.requests[0].body.messages[0].content, /complete frozen original/);
+  assert.equal(state.config.originals[0].content, 'before\nbroken\nafter\n');
+});
+
+test('source windows survive local repair while the whole-task fallback keeps full source', async () => {
+  const state = workerRepairSetup({repair: () => response('invalid')});
+  state.config.workers[0].sourceWindows = [{startLine: 1, endLine: 1}];
+  const result = await runGatewayScopedRepair({...state.config, repairWorkerOnCompileFailure: true});
+  assert.equal(result.passed, true); assert.equal(state.requests.length, 4);
+  assert.deepEqual(state.requests[0].prompt.editableFiles, state.requests[2].prompt.editableFiles);
+  assert.deepEqual(state.requests[2].prompt.editableFiles[0].windows, [{startLine: 1, endLine: 1}]);
+  assert.ok(state.requests[3].prompt.editableFiles.every(file => !Object.hasOwn(file, 'windows')));
+  assert.equal(state.requests[3].prompt.editableFiles.length, 2);
+});
+
+test('invalid worker source windows fail before any reservation or request', async t => {
+  for (const windows of [[], null, {}, [{startLine: 0, endLine: 1}], [{startLine: 2, endLine: 1}],
+    [{startLine: 1, endLine: 2}], [{startLine: 1, endLine: 1, extra: true}],
+    [{startLine: 1, endLine: 1}, {startLine: 1, endLine: 1}]]) {
+    await t.test(JSON.stringify(windows), async () => {
+      const state = setup(); state.config.workers[0].sourceWindows = windows;
+      await assert.rejects(runGatewayScopedRepair(state.config), /invalid_source_window/);
+      assert.equal(state.requests.length, 0); assert.equal(state.ledger.attempts.length, 0);
+    });
+  }
+});
