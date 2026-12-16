@@ -1,0 +1,20 @@
+package globtest
+import("crypto/sha256";"encoding/hex";"encoding/json";"regexp";"strings";"testing";original "fusioncompare/original")
+type oracleMatcher interface{Match(string)bool}
+type oracleMismatch map[string]interface{}
+func TestFusionGlobOracle(t *testing.T){
+ patterns:=[]struct{pattern,expression string}{{"a?b","aQb"},{"?a?","QaQ"},{"??","QQ"},{"a??","aQQ"},{"?{b,é}","Q(?:b|é)"},{"{a,é}?b","(?:a|é)Qb"},{"*a?b{b,cd}","SaQb(?:b|cd)"},{"{a,é}??","(?:a|é)QQ"},{"?b*","QbS"},{"a*?","aSQ"},{"*?a","SQa"},{"a?*b","aQSb"},{"a[é😀]b","a[é😀]b"},{"[aé]?b","[aé]Qb"},{"a{é,😀}?b","a(?:é|😀)Qb"},{"{a?,é?}b","(?:aQ|éQ)b"},{"a??{b,cd}","aQQ(?:b|cd)"}}
+ inputs:=[]string{""};frontier:=[]string{""};alphabet:=[]string{"a","b","c","d","é","😀","/"}
+ for length:=1;length<=4;length++{next:=[]string{};for _,prefix:=range frontier{for _,symbol:=range alphabet{next=append(next,prefix+symbol)}};inputs=append(inputs,next...);frontier=next}
+ inputs=append(inputs,"aécd","aaécd","aaaébb","éa😀bb","a😀bcd","aébb","a/bcd","a😀😀b")
+ for _,check:=range []struct{expression,input string;want bool}{{"aQb","aéb",true},{"SaQb(?:b|cd)","aéb",false},{"SaQb(?:b|cd)","aébb",true},{"QQ","😀é",true}}{expression:=strings.NewReplacer("Q","(?s:.)","S","(?s:.*)").Replace(check.expression);if regexp.MustCompile("\\A"+expression+"\\z").MatchString(check.input)!=check.want{t.Fatal("oracle sanity check failed")}}
+ names:=[]string{"original"};compilers:=[]func(string,...rune)(oracleMatcher,error){func(p string,s ...rune)(oracleMatcher,error){return original.Compile(p,s...)}}
+ for variant,compile:=range compilers{t.Run(names[variant],func(t *testing.T){
+  comparisons,mismatches:=0,0;preview:=[]oracleMismatch{};actualHash,expectedHash:=sha256.New(),sha256.New()
+  for _,p:=range patterns{for _,separated:=range []bool{false,true}{question,star:="(?s:.)","(?s:.*)";separators:=[]rune{};if separated{question,star="[^/]","[^/]*";separators=[]rune{'/'}};expression:=strings.NewReplacer("Q",question,"S",star).Replace(p.expression);reference:=regexp.MustCompile("\\A"+expression+"\\z");matcher,err:=compile(p.pattern,separators...);if err!=nil{t.Fatal(err)}
+   for _,input:=range inputs{want,got:=reference.MatchString(input),matcher.Match(input);comparisons++;if got!=want{mismatches++;if len(preview)<6{preview=append(preview,oracleMismatch{"pattern":p.pattern,"input":input,"separated":separated,"want":want,"got":got})}};if got{actualHash.Write([]byte{1})}else{actualHash.Write([]byte{0})};if want{expectedHash.Write([]byte{1})}else{expectedHash.Write([]byte{0})}}
+  }}
+  result:=map[string]interface{}{"variant":names[variant],"patterns":len(patterns),"inputs":len(inputs),"comparisons":comparisons,"mismatches":mismatches,"actualSha256":hex.EncodeToString(actualHash.Sum(nil)),"expectedSha256":hex.EncodeToString(expectedHash.Sum(nil)),"preview":preview}
+  raw,err:=json.Marshal(result);if err!=nil{t.Fatal(err)};t.Logf("FUSION_GLOB_ORACLE %s",raw)
+ })}
+}

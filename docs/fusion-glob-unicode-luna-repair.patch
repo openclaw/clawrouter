@@ -1,0 +1,170 @@
+--- a/match/btree.go
++++ b/match/btree.go
+@@ -58,23 +58,38 @@
+ func (self BTree) Match(s string) bool {
+ 	inputLen := len(s)
+ 
+-	// self.Length, self.RLen and self.LLen are values meaning the length of runes for each part
+-	// here we manipulating byte length for better optimizations
+-	// but these checks still works, cause minLen of 1-rune string is 1 byte.
++	// Keep the byte-length check as a cheap lower-bound rejection, then
++	// translate the known rune lengths into byte offsets for slicing.
+ 	if self.LengthRunes != -1 && self.LengthRunes > inputLen {
+ 		return false
+ 	}
++	runeCount := utf8.RuneCountInString(s)
++	if self.LengthRunes != -1 && self.LengthRunes > runeCount {
++		return false
++	}
+ 
+-	// try to cut unnecessary parts
+-	// by knowledge of length of right and left part
+ 	var offset, limit int
+ 	if self.LeftLengthRunes >= 0 {
+-		offset = self.LeftLengthRunes
++		if self.LeftLengthRunes > runeCount {
++			return false
++		}
++		for i := 0; i < self.LeftLengthRunes; i++ {
++			_, width := utf8.DecodeRuneInString(s[offset:])
++			offset += width
++		}
+ 	}
++	limit = inputLen
+ 	if self.RightLengthRunes >= 0 {
+-		limit = inputLen - self.RightLengthRunes
+-	} else {
+-		limit = inputLen
++		if self.RightLengthRunes > runeCount {
++			return false
++		}
++		for i := 0; i < self.RightLengthRunes; i++ {
++			_, width := utf8.DecodeLastRuneInString(s[:limit])
++			limit -= width
++		}
++	}
++	if offset > limit {
++		return false
+ 	}
+ 
+ 	for offset < limit {
+--- a/match/row.go
++++ b/match/row.go
+@@ -2,6 +2,7 @@
+ 
+ import (
+ 	"fmt"
++	"unicode/utf8"
+ )
+ 
+ type Row struct {
+@@ -19,26 +20,28 @@
+ }
+ 
+ func (self Row) matchAll(s string) bool {
+-	var idx int
++	idx := 0
+ 	for _, m := range self.Matchers {
+ 		length := m.Len()
+-
+-		var next, i int
+-		for next = range s[idx:] {
+-			i++
+-			if i == length {
+-				break
+-			}
+-		}
+-
+-		if i < length || !m.Match(s[idx:idx+next+1]) {
++		if length < 0 {
+ 			return false
+ 		}
+ 
+-		idx += next + 1
++		start := idx
++		for i := 0; i < length; i++ {
++			if idx >= len(s) {
++				return false
++			}
++			_, width := utf8.DecodeRuneInString(s[idx:])
++			idx += width
++		}
++
++		if !m.Match(s[start:idx]) {
++			return false
++		}
+ 	}
+ 
+-	return true
++	return idx == len(s)
+ }
+ 
+ func (self Row) lenOk(s string) bool {
+@@ -53,6 +56,31 @@
+ }
+ 
+ func (self Row) Match(s string) bool {
++	// ASCII input has one byte per rune, so fixed-length matchers can be
++	// checked directly without repeatedly scanning rune boundaries.
++	if len(s) == self.RunesLength {
++		ascii := true
++		for i := 0; i < len(s); i++ {
++			if s[i] >= utf8.RuneSelf {
++				ascii = false
++				break
++			}
++		}
++		if ascii {
++			idx := 0
++			for _, m := range self.Matchers {
++				length := m.Len()
++				if length <= 0 {
++					return self.lenOk(s) && self.matchAll(s)
++				}
++				if length > len(s)-idx || !m.Match(s[idx:idx+length]) {
++					return false
++				}
++				idx += length
++			}
++			return idx == len(s)
++		}
++	}
+ 	return self.lenOk(s) && self.matchAll(s)
+ }
+ 
+@@ -61,12 +89,31 @@
+ }
+ 
+ func (self Row) Index(s string) (int, []int) {
++	if self.RunesLength == 0 {
++		if self.Match("") {
++			return 0, self.Segments
++		}
++		return -1, nil
++	}
++
+ 	for i := range s {
+-		if len(s[i:]) < self.RunesLength {
+-			break
++		end := i
++		for n := 0; n < self.RunesLength; n++ {
++			if end >= len(s) {
++				end = -1
++				break
++			}
++			_, width := utf8.DecodeRuneInString(s[end:])
++			end += width
+ 		}
+-		if self.matchAll(s[i:]) {
+-			return i, self.Segments
++		if end < 0 {
++			continue
++		}
++		if self.Match(s[i:end]) {
++			if end-i == self.RunesLength {
++				return i, self.Segments
++			}
++			return i, []int{end - i}
+ 		}
+ 	}
+ 	return -1, nil
