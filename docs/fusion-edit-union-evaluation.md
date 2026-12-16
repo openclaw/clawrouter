@@ -94,3 +94,7 @@ multi-source evaluation with equal generation budgets, whole-answer and
 same-model controls, hidden tests untouched by selection, and measured
 verification time. Include cases with no public-passing draft, overlapping
 repairs and misleading public tests. Preserve negative results alongside wins.
+
+A separate [function-transfer development experiment](fusion-function-graft-evaluation.md)
+examines the no-passing-draft case and incompatible helper signatures. It uses
+a different operator and must not be pooled with the edit-union results above.
