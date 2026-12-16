@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Report parallel Fusion verification results, the control timing outlier, and paired replication limits.
+
 - Allow a pinned model to repair one failed Fusion worker while retaining verified sibling edits.
 
 - Add bounded parallel Fusion verification that joins active checks before reporting failure or cancellation.
