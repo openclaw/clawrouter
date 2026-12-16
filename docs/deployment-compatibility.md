@@ -129,6 +129,15 @@ Cloudflare Ray ID when present, and allowlisted server/content-type categories;
 raw headers and response bodies are excluded. This does not establish who produced
 an unstamped response or automatically replay any mutation.
 
+Once the held turn has settled, the isolated overlap client can repeat the
+readiness observation at most twice after an HTTP 500 with no version header
+from the fixture snapshot or native control GET. The fixture snapshot uses POST
+but only reads the journal and accounting. Each additional observation waits
+500 ms, checks fixture ownership and replay count again and uses the remaining
+ten-minute budget. A failed read never establishes readiness. The saved thread
+resumes only after a successful, version-matched warm snapshot. This does not
+repeat release, inference or deployment operations or change production polling.
+
 When the initial production pool readiness guard fails, the action retains a
 sanitized summary of the snapshot it already read in the train-state artifact
 and Actions log. It includes admission, pool/slot phases, owner counts, identity
