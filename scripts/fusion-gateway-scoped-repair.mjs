@@ -59,6 +59,15 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
   await composeScopedEdits({ task: frozenTask, originals: source, expectedDigests: digests,
     workers: roster.map(worker => ({ id: worker.id, path: worker.path, edits: null })),
     verify: () => assert.fail('preflight_must_not_verify') });
+  const availablePaths = new Set([...source, ...context].map(file => file.path));
+  for (const worker of roster) {
+    const paths = worker.readOnlyPaths;
+    if (paths !== undefined && (!Array.isArray(paths) || paths.length > availablePaths.size - 1
+      || new Set(paths).size !== paths.length
+      || paths.some(path => !relativePath(path) || path === worker.path || !availablePaths.has(path)))) {
+      throw new Error('invalid_gateway_worker_context');
+    }
+  }
   if (inspections.length) {
     if (inspections.some(item => !item?.path?.endsWith('.go'))) throw new Error('invalid_gateway_import_inspections');
     const sample = source.find(file => file.content.length);
@@ -67,7 +76,7 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
     recoverGoImportBlankLines({ files: source, expectedDigests: digests, inspections,
       edits: [{ path: sample.path, startLine: 1, search: first, replace: first }] });
   }
-  const buildRequest = (id, model, path, effort = reasoningEffort) => {
+  const buildRequest = (id, model, path, effort = reasoningEffort, readOnlyPaths) => {
     const editPaths = path ? [path] : frozenTask.editPaths;
     const editTask = { ...frozenTask, editPaths };
     const editable = source.filter(file => editPaths.includes(file.path));
@@ -80,10 +89,11 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
           ? 'Return only JSON with line-range edits for the editable files. startLine and endLine are inclusive, 1-based line numbers in the frozen original. Each replacement replaces those entire lines, including their line endings. Preserve indentation and include a trailing newline when the following original line must remain separate. All ranges use original coordinates and must not overlap. Read-only files must not be edited. Return an empty edits array if no change is needed.'
           : 'Return only JSON with anchored edits for the editable files. Use the frozen line numbers and exact search text. Copy search text verbatim after the N| prefix, including every leading tab and space: startLine begins at column 1. Preserve indentation in replacement text. Read-only files must not be edited. Return an empty edits array if no change is needed.' },
         { role: 'user', content: JSON.stringify({ instruction, editableFiles: anchoredSources(editTask, editable),
-          readOnlyFiles: [...source.filter(file => !editPaths.includes(file.path)), ...context] }) },
+          readOnlyFiles: [...source.filter(file => !editPaths.includes(file.path)), ...context]
+            .filter(file => readOnlyPaths === undefined || readOnlyPaths.includes(file.path)) }) },
       ] } };
   };
-  const initialRequests = roster.map(worker => buildRequest(worker.id, worker.model, worker.path, worker.reasoningEffort));
+  const initialRequests = roster.map(worker => buildRequest(worker.id, worker.model, worker.path, worker.reasoningEffort, worker.readOnlyPaths));
   const fallbackRequests = [buildRequest('fusion-fallback', fallbackModel)];
   const invoke = createGatewayWorkerInvoker({ transport, ledger, trialId, quote: pricing.quote, estimate: pricing.estimate });
   // Check the fallback too: a malformed fallback must not waste draft calls.
