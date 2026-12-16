@@ -36,3 +36,5 @@ Every candidate that passed public tests also passed the held-out tests in this 
 This result rejects the proposed stronger-plan/cheap-implementation substitution for this source. It improves neither full-test success nor generation cost against direct Sol, and it does not beat the cheap-planner control. Keep this strategy out of default routing on the strength of this experiment.
 
 Three samples of one bug are not three independent bugs. All models here are from OpenAI, so this is not a cross-family review study. The evaluation also does not compare runtime allocations or serving latency: functionally passing repairs may differ in implementation quality and performance. Broader qualification remains required before any production claim.
+
+A [subsequent allocation audit](fusion-yaml-allocation-evaluation.md) found identical overhead in all nine passing repairs. It is separate from the functional comparison above.

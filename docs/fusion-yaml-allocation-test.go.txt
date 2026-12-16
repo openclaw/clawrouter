@@ -1,0 +1,29 @@
+package yaml_test
+import (
+ "bytes"
+ "crypto/sha256"
+ "fmt"
+ "testing"
+ yaml "github.com/pb33f/go-yaml"
+)
+func TestFusionAllocationProfile(t *testing.T) {
+ for _, size := range []int{16,128,1024} {
+  mapping := &yaml.Node{Kind: yaml.MappingNode, Tag: "!!map"}
+  shared := &yaml.Node{Kind: yaml.ScalarNode, Tag: "!!str", Value: "00123", Anchor: "shared"}
+  mapping.Content = append(mapping.Content, &yaml.Node{Kind: yaml.ScalarNode, Tag: "!!str", Value: "shared"}, shared)
+  for i := 0; i < size; i++ {
+   value := &yaml.Node{Kind: yaml.ScalarNode, Tag: "!!str", Value: fmt.Sprintf("%05d", i)}
+   if i % 4 == 0 { value = &yaml.Node{Kind: yaml.AliasNode, Value: "shared", Alias: shared} }
+   mapping.Content = append(mapping.Content, &yaml.Node{Kind: yaml.ScalarNode, Tag: "!!str", Value: fmt.Sprintf("key_%d", i)}, value)
+  }
+  doc := &yaml.Node{Kind: yaml.DocumentNode, Content: []*yaml.Node{mapping}}
+  baseline, err := yaml.Marshal(doc)
+  if err != nil { t.Fatal(err) }
+  allocations := testing.AllocsPerRun(20, func() {
+   output, err := yaml.Marshal(doc)
+   if err != nil { t.Fatal(err) }
+   if !bytes.Equal(output, baseline) { t.Fatal("unstable output") }
+  })
+  t.Logf("FUSION_ALLOCATION {\"size\":%d,\"allocations\":%g,\"bytes\":%d,\"sha256\":\"%x\"}", size, allocations, len(baseline), sha256.Sum256(baseline))
+ }
+}

@@ -1,0 +1,374 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-16",
+  "source": {
+    "repository": "https://github.com/pb33f/go-yaml",
+    "base": "399c002e75bdb91f07ff6b9438eecae7b69b8ad9",
+    "reference": "64b83dc9025af2e76932810a5fdf4e8b77d18b58"
+  },
+  "scope": "Secondary allocation audit of every distinct passing repair from the grounded-planning trial. Does not change primary functional outcomes or select a replacement policy. No latency, allocated-byte, race-detector or whole-repository claim. Raw candidate sources and native receipts omitted; not a standalone reproduction package.",
+  "metric": "Go testing.AllocsPerRun for yaml.Marshal of the same pre-built node graph; include output SHA256 and byte length to verify compared work. No wall-clock performance claim.",
+  "runsPerSize": 20,
+  "mappingEntryCounts": [
+    17,
+    129,
+    1025
+  ],
+  "variableEntryCounts": [
+    16,
+    128,
+    1024
+  ],
+  "nativeImage": "sha256:ca8be5ea0879c003d435a1e1b3dbad973a3b4c82fc863445b60060401374ac70",
+  "rows": [
+    {
+      "id": "original",
+      "key": null,
+      "valid": true,
+      "passed": true,
+      "metrics": [
+        {
+          "size": 16,
+          "allocations": 75,
+          "bytes": 270,
+          "sha256": "35af612a8e04fab1ff3ae05b63b6718d555c39fae7b255ab490eedca6764cd04"
+        },
+        {
+          "size": 128,
+          "allocations": 302,
+          "bytes": 2090,
+          "sha256": "3e727946bde3bbf45b7634e89308762afccdaab499747fe073eeda5988b31023"
+        },
+        {
+          "size": 1024,
+          "allocations": 2097,
+          "bytes": 17346,
+          "sha256": "e2cb99df9f3420356be966896cdfe39e1300cafe47c4f9209f9f5cb2f8a15d58"
+        }
+      ],
+      "receipt": "native-1",
+      "receiptSha256": "07d0148dcab22d23ccd122b590355f701689d7bbce6e7fd1a8d74d2019a1c96e",
+      "comparable": true
+    },
+    {
+      "id": "reference",
+      "key": null,
+      "valid": true,
+      "passed": true,
+      "metrics": [
+        {
+          "size": 16,
+          "allocations": 97,
+          "bytes": 270,
+          "sha256": "35af612a8e04fab1ff3ae05b63b6718d555c39fae7b255ab490eedca6764cd04"
+        },
+        {
+          "size": 128,
+          "allocations": 581,
+          "bytes": 2090,
+          "sha256": "3e727946bde3bbf45b7634e89308762afccdaab499747fe073eeda5988b31023"
+        },
+        {
+          "size": 1024,
+          "allocations": 5174,
+          "bytes": 17346,
+          "sha256": "e2cb99df9f3420356be966896cdfe39e1300cafe47c4f9209f9f5cb2f8a15d58"
+        }
+      ],
+      "receipt": "native-2",
+      "receiptSha256": "fed5f8ac534b507cf7270cb13c45abcb56bd19eb894e0f22301682eb16f2193e",
+      "comparable": true
+    },
+    {
+      "id": "repeat-0/strong-alone",
+      "key": "8208fad6a6e926b8ae5703e1ed83d129e1e741ef674a09096fb6b9fb67380389",
+      "valid": true,
+      "passed": true,
+      "metrics": [
+        {
+          "size": 16,
+          "allocations": 142,
+          "bytes": 270,
+          "sha256": "35af612a8e04fab1ff3ae05b63b6718d555c39fae7b255ab490eedca6764cd04"
+        },
+        {
+          "size": 128,
+          "allocations": 856,
+          "bytes": 2090,
+          "sha256": "3e727946bde3bbf45b7634e89308762afccdaab499747fe073eeda5988b31023"
+        },
+        {
+          "size": 1024,
+          "allocations": 7257,
+          "bytes": 17346,
+          "sha256": "e2cb99df9f3420356be966896cdfe39e1300cafe47c4f9209f9f5cb2f8a15d58"
+        }
+      ],
+      "receipt": "native-3",
+      "receiptSha256": "4dd4787bf3b68d3e69b4c97feec2f06fdb90fe637f9656341fd4d7c018ed292c",
+      "comparable": true
+    },
+    {
+      "id": "repeat-0/cheap-plan-to-cheap-worker",
+      "key": "a7376b4fa2baaa3d6a4bb8837a52a91e5f7552f2b1099eb7231c6f78002bcb84",
+      "valid": true,
+      "passed": true,
+      "metrics": [
+        {
+          "size": 16,
+          "allocations": 142,
+          "bytes": 270,
+          "sha256": "35af612a8e04fab1ff3ae05b63b6718d555c39fae7b255ab490eedca6764cd04"
+        },
+        {
+          "size": 128,
+          "allocations": 856,
+          "bytes": 2090,
+          "sha256": "3e727946bde3bbf45b7634e89308762afccdaab499747fe073eeda5988b31023"
+        },
+        {
+          "size": 1024,
+          "allocations": 7257,
+          "bytes": 17346,
+          "sha256": "e2cb99df9f3420356be966896cdfe39e1300cafe47c4f9209f9f5cb2f8a15d58"
+        }
+      ],
+      "receipt": "native-4",
+      "receiptSha256": "8cb8815be2020b30d9fe223ffc92cc74ebabe76c58a6cbb54443155705799409",
+      "comparable": true
+    },
+    {
+      "id": "repeat-1/cheap-alone",
+      "key": "5c409597296e97f6bb23b210c0997e9609c80ca2ace9bd3014bd5d32c7b02253",
+      "valid": true,
+      "passed": true,
+      "metrics": [
+        {
+          "size": 16,
+          "allocations": 142,
+          "bytes": 270,
+          "sha256": "35af612a8e04fab1ff3ae05b63b6718d555c39fae7b255ab490eedca6764cd04"
+        },
+        {
+          "size": 128,
+          "allocations": 856,
+          "bytes": 2090,
+          "sha256": "3e727946bde3bbf45b7634e89308762afccdaab499747fe073eeda5988b31023"
+        },
+        {
+          "size": 1024,
+          "allocations": 7257,
+          "bytes": 17346,
+          "sha256": "e2cb99df9f3420356be966896cdfe39e1300cafe47c4f9209f9f5cb2f8a15d58"
+        }
+      ],
+      "receipt": "native-5",
+      "receiptSha256": "302df487b069573aedd8c5bbfadbdb14394e97514fde12485da82e58ddd0c725",
+      "comparable": true
+    },
+    {
+      "id": "repeat-1/strong-alone",
+      "key": "b947a1e80660feb8385d0b81a89919175b71acee1f6ee5f877118f00a3c8e898",
+      "valid": true,
+      "passed": true,
+      "metrics": [
+        {
+          "size": 16,
+          "allocations": 142,
+          "bytes": 270,
+          "sha256": "35af612a8e04fab1ff3ae05b63b6718d555c39fae7b255ab490eedca6764cd04"
+        },
+        {
+          "size": 128,
+          "allocations": 856,
+          "bytes": 2090,
+          "sha256": "3e727946bde3bbf45b7634e89308762afccdaab499747fe073eeda5988b31023"
+        },
+        {
+          "size": 1024,
+          "allocations": 7257,
+          "bytes": 17346,
+          "sha256": "e2cb99df9f3420356be966896cdfe39e1300cafe47c4f9209f9f5cb2f8a15d58"
+        }
+      ],
+      "receipt": "native-6",
+      "receiptSha256": "1b54912599d6aba9170dcfef3e5df2aef5564e5693af64d294ead6ce03fa9625",
+      "comparable": true
+    },
+    {
+      "id": "repeat-1/strong-plan-to-cheap-worker",
+      "key": "6bc6ef5b1adc8dc6f3128a1f980be3608d5d00e4d6d83b73fc0a865d2af92fc9",
+      "valid": true,
+      "passed": true,
+      "metrics": [
+        {
+          "size": 16,
+          "allocations": 142,
+          "bytes": 270,
+          "sha256": "35af612a8e04fab1ff3ae05b63b6718d555c39fae7b255ab490eedca6764cd04"
+        },
+        {
+          "size": 128,
+          "allocations": 856,
+          "bytes": 2090,
+          "sha256": "3e727946bde3bbf45b7634e89308762afccdaab499747fe073eeda5988b31023"
+        },
+        {
+          "size": 1024,
+          "allocations": 7257,
+          "bytes": 17346,
+          "sha256": "e2cb99df9f3420356be966896cdfe39e1300cafe47c4f9209f9f5cb2f8a15d58"
+        }
+      ],
+      "receipt": "native-7",
+      "receiptSha256": "70dec48538910867dac2d4167b585fa82ddaef7898e0b2e4bb5964820924ad07",
+      "comparable": true
+    },
+    {
+      "id": "repeat-1/cheap-plan-to-cheap-worker",
+      "key": "569031de2493f604696ec29a6763ee2504a3710c9c0a86f06af850660476d462",
+      "valid": true,
+      "passed": true,
+      "metrics": [
+        {
+          "size": 16,
+          "allocations": 142,
+          "bytes": 270,
+          "sha256": "35af612a8e04fab1ff3ae05b63b6718d555c39fae7b255ab490eedca6764cd04"
+        },
+        {
+          "size": 128,
+          "allocations": 856,
+          "bytes": 2090,
+          "sha256": "3e727946bde3bbf45b7634e89308762afccdaab499747fe073eeda5988b31023"
+        },
+        {
+          "size": 1024,
+          "allocations": 7257,
+          "bytes": 17346,
+          "sha256": "e2cb99df9f3420356be966896cdfe39e1300cafe47c4f9209f9f5cb2f8a15d58"
+        }
+      ],
+      "receipt": "native-8",
+      "receiptSha256": "5e894e0eeb1fd20b091693b5fe177bcc7e712fef0857b8d1640911f5594869a3",
+      "comparable": true
+    },
+    {
+      "id": "repeat-2/cheap-alone",
+      "key": "c2bf79df0ca7b9ae1f800ae83359f31c279d5cc79fabec74682b92e0b9627fbf",
+      "valid": true,
+      "passed": true,
+      "metrics": [
+        {
+          "size": 16,
+          "allocations": 142,
+          "bytes": 270,
+          "sha256": "35af612a8e04fab1ff3ae05b63b6718d555c39fae7b255ab490eedca6764cd04"
+        },
+        {
+          "size": 128,
+          "allocations": 856,
+          "bytes": 2090,
+          "sha256": "3e727946bde3bbf45b7634e89308762afccdaab499747fe073eeda5988b31023"
+        },
+        {
+          "size": 1024,
+          "allocations": 7257,
+          "bytes": 17346,
+          "sha256": "e2cb99df9f3420356be966896cdfe39e1300cafe47c4f9209f9f5cb2f8a15d58"
+        }
+      ],
+      "receipt": "native-9",
+      "receiptSha256": "62fa8e8723bbc2b6823d64f3e532f9ff79f46f43f50673c467e95a9ec7d555f3",
+      "comparable": true
+    },
+    {
+      "id": "repeat-2/strong-alone",
+      "key": "51879828f30827d269cca9e6d43eeb6526b406003f5cd6b19f6dfa2160cda680",
+      "valid": true,
+      "passed": true,
+      "metrics": [
+        {
+          "size": 16,
+          "allocations": 142,
+          "bytes": 270,
+          "sha256": "35af612a8e04fab1ff3ae05b63b6718d555c39fae7b255ab490eedca6764cd04"
+        },
+        {
+          "size": 128,
+          "allocations": 856,
+          "bytes": 2090,
+          "sha256": "3e727946bde3bbf45b7634e89308762afccdaab499747fe073eeda5988b31023"
+        },
+        {
+          "size": 1024,
+          "allocations": 7257,
+          "bytes": 17346,
+          "sha256": "e2cb99df9f3420356be966896cdfe39e1300cafe47c4f9209f9f5cb2f8a15d58"
+        }
+      ],
+      "receipt": "native-10",
+      "receiptSha256": "ca98715024612cc11a482f3d22282bc9e5af0b58c0fa64a32bcd6937a63250b8",
+      "comparable": true
+    },
+    {
+      "id": "repeat-2/strong-plan-to-cheap-worker",
+      "key": "43ff592e101f964e3d8d2111362ad6491059b38032b054dd484aa2b9b41ad76a",
+      "valid": true,
+      "passed": true,
+      "metrics": [
+        {
+          "size": 16,
+          "allocations": 142,
+          "bytes": 270,
+          "sha256": "35af612a8e04fab1ff3ae05b63b6718d555c39fae7b255ab490eedca6764cd04"
+        },
+        {
+          "size": 128,
+          "allocations": 856,
+          "bytes": 2090,
+          "sha256": "3e727946bde3bbf45b7634e89308762afccdaab499747fe073eeda5988b31023"
+        },
+        {
+          "size": 1024,
+          "allocations": 7257,
+          "bytes": 17346,
+          "sha256": "e2cb99df9f3420356be966896cdfe39e1300cafe47c4f9209f9f5cb2f8a15d58"
+        }
+      ],
+      "receipt": "native-11",
+      "receiptSha256": "35272d55eac43c06487f7a6516b33bda76d1128a57df23f06ee45fc48a19be8a",
+      "comparable": true
+    }
+  ],
+  "newNativeRuns": 11,
+  "priorNativeRunsWithoutMetrics": 1,
+  "totalNativeRuns": 12,
+  "newModelCalls": 0,
+  "newCostMicros": 0,
+  "primaryOutcomeChanged": false,
+  "productionQualified": false,
+  "priorAttempt": {
+    "protocolSha256": "8edef70cb0bd35b1a9935c27ad954a31715212a9cd852bd9ef2faf8f7e1cbffa",
+    "receiptSha256": "0b769077e123131408ad1fd0a5fe9caa5cd1a1f1275453ebc35a6083df9925a4",
+    "failureSha256": "ff61393e5f626d215083253546bbce3b8384c795e9eed87198ee413555c58845",
+    "outcome": "Native test passed; allocation output unavailable due compaction. Not used in allocation comparisons."
+  },
+  "receiptHashes": {
+    "protocol": "03a80761cadad15cd1c11042a8094fc22d47108543bdf5e6df9c9a75a4581817",
+    "result": "acf4bc83b8c4d7b2c95b62aa2fba1f460745586486022a60996100ec848eec05",
+    "audit": "d501e5506f7c3d186f5eab66cebd6b34cca9d419fab4fb65eb10f24c84666215",
+    "priorFunctionalResult": "97471ae69934dcf4ce71b857662bcb51d12699529b3526df68fdcf83d4ae0a36",
+    "benchmarkTest": "b908ec9de04daf5a58078dcf566db04f0416ba620d8121c2585ae167cad11ad9"
+  },
+  "hostCompiler": {
+    "version": "go version go1.27.3 darwin/arm64",
+    "goSha256": "60fa7fbaac037e24462915e8c19a1c73b02f548df0098b323823d6fbcdd0c764",
+    "inspectorSha256": "ee7dbb15eb0673fea6599d60d0fcefee1816042ee511f356a6072daeb31a3578"
+  },
+  "benchmarkTarget": {
+    "goVersion": "go1.27.3",
+    "os": "linux",
+    "architecture": "arm64"
+  }
+}
