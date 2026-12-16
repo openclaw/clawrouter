@@ -1,0 +1,133 @@
+--- a/repr.go
++++ b/repr.go
+@@ -172,7 +172,7 @@
+ 		if i > 0 {
+ 			fmt.Fprint(p.w, " ")
+ 		}
+-		p.reprValue(map[reflect.Value]bool{}, reflect.ValueOf(v), "", true, false)
++		p.reprValue(map[any]bool{}, reflect.ValueOf(v), "", true, false)
+ 	}
+ }
+ 
+@@ -182,22 +182,63 @@
+ 		if i > 0 {
+ 			fmt.Fprint(p.w, " ")
+ 		}
+-		p.reprValue(map[reflect.Value]bool{}, reflect.ValueOf(v), "", true, false)
++		p.reprValue(map[any]bool{}, reflect.ValueOf(v), "", true, false)
+ 	}
+ 	fmt.Fprintln(p.w)
+ }
+ 
++// reference identifies storage rather than scalar contents.
++// Slice bounds distinguish different views of a backing array.
++type reference struct {
++	typ reflect.Type
++	ptr uintptr
++	len int
++	cap int
++}
++
++func referenceOf(v reflect.Value) any {
++	switch v.Kind() {
++	case reflect.Struct, reflect.Array:
++		if v.CanAddr() && v.Type().Size() != 0 {
++			return reference{typ: v.Type(), ptr: v.UnsafeAddr()}
++		}
++	case reflect.Map:
++		if !v.IsNil() {
++			return reference{typ: v.Type(), ptr: uintptr(v.UnsafePointer())}
++		}
++	case reflect.Slice:
++		if !v.IsNil() && v.Len() != 0 {
++			return reference{typ: v.Type(), ptr: v.Pointer(), len: v.Len(), cap: v.Cap()}
++		}
++	case reflect.Ptr:
++		// Containers are tracked at their contents. Pointer chains also
++		// need an identity to terminate cycles through interfaces.
++		if !v.IsNil() && (v.Elem().Kind() == reflect.Ptr || v.Elem().Kind() == reflect.Interface) {
++			return reference{typ: v.Type(), ptr: v.Pointer()}
++		}
++	}
++	return nil
++}
++
+ // showType is true if struct types should be shown. isAnyValue is true if the containing value is an "any" type.
+-func (p *Printer) reprValue(seen map[reflect.Value]bool, v reflect.Value, indent string, showStructType bool, isAnyValue bool) { // nolint: gocyclo
+-	if seen[v] {
+-		fmt.Fprint(p.w, "...")
+-		return
+-	}
+-	seen[v] = true
+-	defer delete(seen, v)
++func (p *Printer) reprValue(seen map[any]bool, v reflect.Value, indent string, showStructType bool, isAnyValue bool) { // nolint: gocyclo
++	if key := referenceOf(v); key != nil {
++		if seen[key] {
++			fmt.Fprint(p.w, "...")
++			return
++		}
++		seen[key] = true
++		if v.Kind() == reflect.Ptr {
++			defer delete(seen, key)
++		}
++	}
+ 
+ 	if v.Kind() == reflect.Invalid || (v.Kind() == reflect.Ptr || v.Kind() == reflect.Map || v.Kind() == reflect.Chan || v.Kind() == reflect.Slice || v.Kind() == reflect.Func || v.Kind() == reflect.Interface) && v.IsNil() {
+-		fmt.Fprint(p.w, "nil")
++		if v.Kind() == reflect.Ptr && isAnyValue {
++			fmt.Fprintf(p.w, "(%s)(nil)", substAny(v.Type()))
++		} else {
++			fmt.Fprint(p.w, "nil")
++		}
+ 		return
+ 	}
+ 	t := v.Type()
+@@ -299,7 +340,7 @@
+ 					continue
+ 				}
+ 
+-				if p.omitZero && ((ft.Implements(isZeroerType) && f.CanInterface() && f.Interface().(isZeroer).IsZero()) || f.IsZero()) {
++				if p.omitZero && isZeroValue(f) {
+ 					continue
+ 				}
+ 
+@@ -351,6 +392,12 @@
+ 			fmt.Fprintf(p.w, "nil")
+ 			return
+ 		}
++		// A repeated reference needs its pointer prefix even when Go would
++		// normally allow the pointer's type and ampersand to be elided.
++		if key := referenceOf(v.Elem()); key != nil && seen[key] {
++			fmt.Fprint(p.w, "&...")
++			return
++		}
+ 		if showStructType {
+ 			fmt.Fprintf(p.w, "&")
+ 		}
+@@ -384,6 +431,26 @@
+ 			fmt.Fprintf(p.w, "%s", value)
+ 		}
+ 	}
++}
++
++// isZeroValue gives a custom method precedence over the reflective zero
++// check, without invoking methods through nil pointers or nil interfaces.
++func isZeroValue(v reflect.Value) bool {
++	dynamic := v
++	for dynamic.Kind() == reflect.Interface {
++		if dynamic.IsNil() {
++			return v.IsZero()
++		}
++		dynamic = dynamic.Elem()
++	}
++	if dynamic.Kind() == reflect.Ptr && dynamic.IsNil() {
++		// An interface containing a typed nil is itself nonzero.
++		return v.IsZero()
++	}
++	if v.CanInterface() && dynamic.Type().Implements(isZeroerType) {
++		return v.Interface().(isZeroer).IsZero()
++	}
++	return v.IsZero()
+ }
+ 
+ func asTime(v reflect.Value) (time.Time, bool) {
