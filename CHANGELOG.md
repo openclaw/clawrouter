@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Record the controlled low-versus-medium initial-draft reasoning-effort study with complete correctness and cost gates.
+
 - Record the paired fresh-draft repair comparison with physical versus attributed costs and explicit shared outcomes.
 
 - Add caller-side shared-draft repair comparison with separate physical and attributed costs.
