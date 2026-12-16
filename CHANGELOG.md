@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Reserve complete Fusion gateway worker groups before dispatch and retain unknown-call costs while settling successful siblings.
+
 - Add a caller-side Fusion gateway transport with pre-dispatch preparation, bounded responses and explicit unknown-call outcomes.
 
 - Report the four-pair mixed-model replication, including its smaller usage-priced cost gain and per-pair variation.
