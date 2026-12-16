@@ -107,7 +107,7 @@ function completeData(extra={},audience='personal'){
 function personalData(extra={}){return data(completeData(extra).report.value);}
 test('new discovered-scope personal zero preserves zero chart values and never promises exhaustive history',()=>{
  const html=renderToStaticMarkup(createElement(MyUsageScreen,{data:personalData()}));
- assert.match(html,/<dt>Total tokens<\/dt><dd>0<\/dd>/);assert.match(html,/<title>idle: 0 tokens<\/title>/);assert.match(html,/For your current access/);assert.match(html,/No calls in discovered locations for this range/);assert.match(html,/Not all historical locations have been assessed/);assert.doesNotMatch(html,/History complete|Gaps: not reported/);assert.match(html,/Export refreshed snapshot/);
+ assert.match(html,/<dt>Total tokens<\/dt><dd>0<\/dd>/);assert.match(html,/<title>idle: 0 tokens<\/title>/);assert.match(html,/For your current access/);assert.match(html,/No calls in discovered locations for this range/);assert.match(html,/Not all historical locations have been assessed/);assert.doesNotMatch(html,/History complete|Gaps: not reported/);assert.doesNotMatch(html,/Export refreshed snapshot/);
 });
 test('new personal missing fields remain unknown, known zero money remains zero and clipping remains explicit',()=>{
  const m={...emptyMetrics,calls:1,generationCalls:1,successfulCalls:1};
@@ -144,14 +144,13 @@ for (const [timezone, start, end, startSuffix, endSuffix] of [
   Object.assign(d.query, { from: Date.parse(start), to: Date.parse(end), timezone, filters: { key: { kind: 'credential', id: 'laptop' } } });
   d.exportState.report = d.report.value;
   const memberData = data(d.report.value);
-  memberData.exportState.report = d.report.value;
   const member = renderToStaticMarkup(createElement(MyUsageScreen, { data: memberData }));
   const admin = renderToStaticMarkup(createElement(CompleteUsageScreen, { data: d }));
   for (const [iso, suffix] of [[start, startSuffix], [end, endSuffix]]) {
     for (const html of [member, admin]) {
       const instant = '<time dateTime="'+new Date(iso).toISOString()+'">';
       const endpoints = html.split(instant).slice(1).map(rest => rest.split('</time>')[0]);
-      assert.deepEqual(endpoints.map(text => text.endsWith(suffix)), [true, true], 'report and receipt: '+suffix);
+      assert.deepEqual(endpoints.map(text => text.endsWith(suffix)), html === member ? [true] : [true, true], 'report endpoints and admin receipt: '+suffix);
     }
   }
   assert.ok(member.includes(timezone+', end exclusive'));

@@ -100,7 +100,7 @@ async function verifyExport(file: Download, requestedFrom: string, to: string) {
 }
 
 for (const role of ['user', 'admin'] as const) {
-  test(role + ' keeps a retained owner and key scoped across a delayed export and activity response', async ({ page, isMobile }) => {
+  test(role + ' keeps a retained owner and key scoped across a delayed activity response', async ({ page, isMobile }) => {
     // Complement the configured light desktop with a dark mobile journey.
     await page.emulateMedia({ colorScheme: isMobile ? 'dark' : 'light' });
     await withHistory(page, role, async (from, to, gates) => {
@@ -154,20 +154,24 @@ for (const role of ['user', 'admin'] as const) {
         await expect(summary(page).getByLabel('Known API cost $0.025', { exact: true })).toBeVisible();
         await expect(events).toContainText('Price unknown');
       }
-      const validating = page.waitForRequest(request => new URL(request.url()).pathname.endsWith('/usage/validate'));
-      await page.getByRole('button', { name: 'Export refreshed snapshot JSON', exact: true }).click();
-      await validating;
+      if (role === 'admin') {
+        const validating = page.waitForRequest(request => new URL(request.url()).pathname.endsWith('/usage/validate'));
+        await page.getByRole('button', { name: 'Export refreshed snapshot JSON', exact: true }).click();
+        await validating;
+      }
       const clear = controls(page).getByRole('button', { name: role === 'admin' ? 'Clear key filter' : 'Show all keys', exact: true });
       await clear.click();
       // Clearing a credential does not discard the administrator's retained owner or the period.
       await expect(calls(page)).toHaveText('4');
       await expect(events.locator('tbody tr')).toHaveCount(4);
       await expect(events).not.toContainText(/colleague-only-model|next-day-model/);
-      const ready = page.waitForEvent('download');
-      gates.validation.resolve();
-      await verifyExport(await ready, requestedFrom, to);
-      await expect(page.getByRole('group', { name: 'Export snapshot scope' })).toContainText(historical);
-      await expect(calls(page)).toHaveText('4');
+      if (role === 'admin') {
+        const ready = page.waitForEvent('download');
+        gates.validation.resolve();
+        await verifyExport(await ready, requestedFrom, to);
+        await expect(page.getByRole('group', { name: 'Export snapshot scope' })).toContainText(historical);
+        await expect(calls(page)).toHaveText('4');
+      }
 
       // Switch away from a key while its event reply is in flight. A late row
       // must not overwrite the four rows of the restored owner-scoped report.
@@ -195,7 +199,7 @@ for (const role of ['user', 'admin'] as const) {
     });
   });
 
-  test(role + ' cannot act on stale ranks or start a fresh export until reconnection', async ({ page }) => {
+  test(role + ' cannot act on stale ranks until reconnection', async ({ page }) => {
     await withHistory(page, role, async (_from, _to, gates) => {
       gates.validation.resolve(); // This test does not delay the final export.
       const form = controls(page);
@@ -204,7 +208,7 @@ for (const role of ['user', 'admin'] as const) {
       const label = role === 'admin' ? owner + ' · ' + historical : historical;
       await form.getByRole('button', { name: role === 'admin' ? 'By key' : 'Compare keys', exact: true }).click();
       await expect(ranks.getByRole('button', { name: label, exact: true })).toBeEnabled();
-      await expect(page.getByRole('button', { ...exports, disabled: false })).toHaveCount(2);
+      await expect(page.getByRole('button', exports)).toHaveCount(role === 'admin' ? 2 : 0);
 
       async function download(format: 'CSV' | 'JSON') {
         const [file] = await Promise.all([page.waitForEvent('download'),
@@ -215,11 +219,15 @@ for (const role of ['user', 'admin'] as const) {
         for await (const chunk of stream) chunks.push(chunk);
         return Buffer.concat(chunks).toString();
       }
-      const original = JSON.parse(await download('JSON'));
-      expect(original.events).toHaveLength(role === 'admin' ? 6 : 5);
       const receipt = page.getByRole('group', { name: 'Export snapshot scope' });
-      await expect(receipt).toContainText('All keys');
-      const priorScope = await receipt.innerText();
+      let priorScope = '';
+      if (role === 'admin') {
+        await expect(page.getByRole('button', { ...exports, disabled: false })).toHaveCount(2);
+        const original = JSON.parse(await download('JSON'));
+        expect(original.events).toHaveLength(6);
+        await expect(receipt).toContainText('All keys');
+        priorScope = await receipt.innerText();
+      }
       const path = role === 'admin' ? '/v1/admin/usage/report' : '/v1/session/usage/report';
       await page.route(url => url.pathname === path && url.searchParams.get('intent') === 'browse',
         route => route.fulfill({ status: 503, json: { error: { message: 'Fixture report refresh failed' } } }), { times: 1 });
@@ -227,7 +235,7 @@ for (const role of ['user', 'admin'] as const) {
       const alert = summary(page).getByRole('alert');
       await expect(alert).toContainText('Last successful report');
       await expect(ranks.getByText(label, { exact: true })).toBeVisible();
-      await expect(receipt).toHaveText(priorScope, { useInnerText: true });
+      if (role === 'admin') await expect(receipt).toHaveText(priorScope, { useInnerText: true });
       await expect.soft(page.getByRole('button', { ...exports, disabled: false })).toHaveCount(0);
       await expect.soft(ranks.getByRole('button', { name: label, exact: true, disabled: false })).toHaveCount(0);
 
@@ -235,6 +243,7 @@ for (const role of ['user', 'admin'] as const) {
       await expect(alert).toHaveCount(0);
       await ranks.getByRole('button', { name: label, exact: true }).click();
       await expect(calls(page)).toHaveText('3');
+      if (role === 'user') return;
       await expect(page.getByRole('button', { ...exports, disabled: false })).toHaveCount(2);
       await expect(receipt).toHaveText(priorScope, { useInnerText: true });
       const csv = await download('CSV');

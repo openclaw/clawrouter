@@ -158,7 +158,7 @@ export function useUsageReport({request,scope,active,full}:UsageHookOptions,audi
   const shownEvents=events.key===eventKey&&scope.isCurrent()?events:{key:eventKey,loading:active&&eventsShown,error:''};
   const shownExport:typeof exportState=active&&scope.isCurrent()&&exportState.key===scopeKey?exportState:{key:scopeKey,busy:false,message:''};
   async function startExport(format:'csv'|'json'){
-    if (!visible.value || !selectedQuery || visible.error || exportController.current) return;
+    if (audience !== 'admin' || !visible.value || !selectedQuery || visible.error || exportController.current) return;
     const controller = new AbortController(), generation = lifetime.current;
     const current = () => generation === lifetime.current && scope.isCurrent();
     const previous = shownExport.report;

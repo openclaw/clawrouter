@@ -6,7 +6,6 @@ const first = 'build_alpha', second = 'build_bravo';
 const picker = (page: Page) => page.getByRole('combobox', { name: 'Current own-key selector' });
 const summary = (page: Page) => page.getByRole('region', { name: 'Your personal usage' });
 const calls = (page: Page) => summary(page).getByText('Model calls', { exact: true }).locator('+ dd');
-const download = (page: Page) => page.getByRole('button', { name: 'Export refreshed snapshot JSON' });
 
 async function withMember(page: Page, check: (f: {
   started: Promise<void>; release: () => void; fail: () => void; reportKeys: (string | null)[];
@@ -68,11 +67,11 @@ for (const outcome of ['success', 'failure', 'success after Tab', 'failure after
     await withMember(page, async f => {
       const select = picker(page), original = await select.elementHandle();
       if (outcome.startsWith('failure')) f.fail();
-      await page.keyboard.press('ArrowDown');
+      if (process.platform === 'darwin' && !isMobile) await page.keyboard.press('c');
+      else await page.keyboard.press('ArrowDown');
       await f.started;
       await expect(summary(page).getByRole('status')).toContainText('Loading your usage report');
       await expect(calls(page)).toHaveCount(0); // Never label the previous total with the requested key.
-      await expect(download(page)).toBeDisabled();
       expect(await original!.evaluate(el => el.isConnected && el === document.activeElement)).toBe(true);
       await expect(select).toHaveValue('key:' + second);
       await expect(select).toBeDisabled();
@@ -95,12 +94,10 @@ for (const outcome of ['success', 'failure', 'success after Tab', 'failure after
         await expect(select).toHaveValue('key:' + first);
         await expect(select).toBeDisabled();
         await expect(select.locator('option:enabled')).toHaveCount(0);
-        await expect(download(page)).toBeDisabled();
       } else {
         await expect(calls(page)).toHaveText('2');
         await expect(summary(page)).toContainText('Selected key = ' + second);
         await expect(select).toHaveValue('key:' + second);
-        await expect(download(page)).toBeEnabled();
       }
       await expect(destination).toBeFocused();
       expect(await original!.evaluate(el => el.isConnected)).toBe(true);
@@ -116,7 +113,6 @@ test('a member inventory-only refresh leaves the focused key selector and report
     expect(await original!.evaluate(el => el === document.activeElement)).toBe(true);
     await expect(picker(page)).toHaveValue('key:' + first);
     await expect(calls(page)).toHaveText('1');
-    await expect(download(page)).toBeEnabled();
     expect(f.reportKeys).toEqual([null, first]);
   });
 });

@@ -130,9 +130,6 @@
 .personalGroupButton { display: inline; min-height: 0; background: transparent; color: var(--text); border: 0; border-radius: 0; padding: 2px 0; text-align: left; text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; max-width: 260px; overflow-wrap: anywhere; }
 .personalGroupButton:hover { color: var(--accent); background: transparent; }
 .personalDetailsGrid { display: grid; gap: 14px; }
-.personalExportBar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
-.personalExportBar h2 { font-size: 15px; }
-.personalExportBar .personalNote { margin: 4px 0 0; }
 .personalTableWrap { overflow-x: auto; max-width: 100%; margin-top: 12px; }
 .personalTable { width: 100%; border-collapse: collapse; font-size: 12px; }
 .personalTable caption { text-align: left; font-size: 11px; color: var(--muted); padding: 0 0 10px; }

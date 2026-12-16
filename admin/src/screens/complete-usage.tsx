@@ -127,7 +127,7 @@ export function ExactRanking({data, inlineEvents = false}:{data:PersonalUsageDat
           <label>Rank&nbsp;by<select disabled={stale} value={q.rankBy} onChange={e => data.refine({...q, rankBy: e.target.value as CompleteUsageQuery['rankBy'], rankOffset: 0})}>
             <option value="calls">Calls</option><option value="tokens">Reported input + output tokens</option><option value="recordedAmount">Recorded accounting amount</option>
           </select></label>
-          <button type="button" className="buttonSecondary" disabled={stale} onClick={() => downloadUsageFile(prepareUsageGroupsFile(value,data.audience))}>Export current rank page CSV</button>
+          {data.audience === 'admin' && <button type="button" className="buttonSecondary" disabled={stale} onClick={() => downloadUsageFile(prepareUsageGroupsFile(value,data.audience))}>Export current rank page CSV</button>}
         </div>
       </header>
       <p className="personalNote">{filterDescription(q.filters)}{stale ? ' · Last successful report · Ranking paused.' : q.groupBy === 'key' && !q.filters.key ? ' · Select a key to filter the report and its events.' : ''}</p>
@@ -175,7 +175,7 @@ export function CompleteUsageScreen({data,onOpenPersonal}:{data:PersonalUsageDat
   </div>;
 }
 
-export function CompleteExport({data}: {data: PersonalUsageData}) {
+function CompleteExport({data}: {data: PersonalUsageData}) {
   const {busy, message, report: exported} = data.exportState;
   const stale = Boolean(data.report.error && data.report.value);
   const disabled = busy || !data.query || Boolean(data.report.error);

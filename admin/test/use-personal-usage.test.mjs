@@ -123,7 +123,7 @@ test('410 keeps old report labelled via event failure; refresh creates new root 
  const f=mount();let h=await opened(f);h.showEvents(true);f.render();f.reads().at(-1).reject(Error('Refresh required (410)'));await flush();h=f.render();assert.equal(h.report.value.metrics.calls,0);assert.match(h.events.error,/Refresh required/);h.reload();f.render();f.tick();assert.equal(new URL(f.reads().at(-1).path,'https://console.example').searchParams.has('cut'),false);assert.equal(f.render().page,1);f.retire();
 });
 
-async function exporting(f, fresh = report({cut: 'e'.repeat(43)})) {
+async function exporting(f, fresh = report({cut: 'e'.repeat(43)}, 'admin')) {
  const {exportState: {report: previous}, startExport} = f.render();
  const downloaded = f.downloads.length;
  const work = startExport('json');
@@ -143,10 +143,10 @@ async function exporting(f, fresh = report({cut: 'e'.repeat(43)})) {
  return {work, final, fresh, read, page};
 }
 test('hook downloads only after final validation and keeps fresh export totals separate from displayed snapshot',async()=>{
- const f=mount();await opened(f);const displayed=f.render().report.value,{work,final,fresh}=await exporting(f);assert.equal(f.render().report.value,displayed);final.resolve(outcome({valid:true}));await work;assert.equal(f.downloads.length,1);assert.equal(f.render().exportState.report,fresh);assert.match(f.render().exportState.message,/downloaded/);assert.ok(f.requests.some(r=>r.init.method==='DELETE'&&r.path.includes('e'.repeat(43))));f.retire();
+ const f=mount({audience:'admin'});await opened(f);const displayed=f.render().report.value,{work,final,fresh}=await exporting(f);assert.equal(f.render().report.value,displayed);final.resolve(outcome({valid:true}));await work;assert.equal(f.downloads.length,1);assert.equal(f.render().exportState.report,fresh);assert.match(f.render().exportState.message,/downloaded/);assert.ok(f.requests.some(r=>r.init.method==='DELETE'&&r.path.includes('e'.repeat(43))));f.retire();
 });
 test('an unsuccessful first export never shows a downloaded snapshot', async () => {
- const f = mount();
+ const f = mount({audience:'admin'});
  try {
   await opened(f);
   const {work, final} = await exporting(f);
@@ -159,7 +159,7 @@ test('an unsuccessful first export never shows a downloaded snapshot', async () 
 });
 for (const reason of ['cancel', 'validateFailure', 'navigation', 'auth', 'role']) {
  test('export keeps only the current session’s last download across ' + reason, async () => {
-  const f = mount();
+  const f = mount({audience:'admin'});
   try {
    await opened(f);
    const first = await exporting(f);
@@ -170,7 +170,7 @@ for (const reason of ['cancel', 'validateFailure', 'navigation', 'auth', 'role']
    if (reason === 'cancel') f.render().cancelExport();
    if (reason === 'navigation') { f.props.active = false; f.render(); f.props.active = true; }
    if (reason === 'auth') f.props.scope.epoch++;
-   if (reason === 'role') f.props.scope.session = {...f.props.scope.session, role: 'admin'};
+   if (reason === 'role') f.props.scope.session = {...f.props.scope.session, role: 'user'};
    const sameScope = reason === 'cancel' || reason === 'validateFailure';
    assert.equal(f.render().exportState.report, sameScope ? first.fresh : undefined);
    if (reason === 'validateFailure') second.final.reject(Error('validation failed'));
@@ -223,6 +223,7 @@ for(const audience of ['personal','admin'])test(audience+' clipped controls and 
   f.reads().at(-1).resolve(outcome(clipped));await flush();h=f.render();
   if(audience==='personal')assert.equal(h.controls.from,new Date(selected.from).toISOString());
   h.showEvents(true);f.render();let request=f.reads().at(-1);assert.equal(new URL(request.path,'https://console.example').searchParams.get('from'),new Date(clipped.query.from).toISOString());request.resolve(outcome({events:[],nextCursor:null}));await flush();h=f.render();
+  if(audience==='personal')return;
   const {work, read, page, final} = await exporting(f, {...clipped, cut: 'e'.repeat(43)});
   assert.equal(new URL(read.path, 'https://console.example').searchParams.get('from'), new Date(selected.from).toISOString());
   assert.equal(new URL(page.path, 'https://console.example').searchParams.get('from'), new Date(clipped.query.from).toISOString());
@@ -257,7 +258,8 @@ for(const audience of ['personal','admin'])test(audience+' clipped selection sur
 for(const audience of ['personal','admin'])test(audience+' clipped rolling selection stays absolute for filter-only refinement and export',async()=>{
  const f=mount({audience});try{const selectedFrom=now-2*3600000,clipped=report({coverage:{...report().coverage,clippedFrom:selectedFrom}});let h=await opened(f,clipped);
   h.refine({...clipped.query,filters:{...clipped.query.filters,model:'chosen'}});f.render();f.tick();f.reads().at(-1).resolve(outcome({...clipped,query:{...clipped.query,filters:{...clipped.query.filters,model:'chosen'}}}));await flush();h=f.render();
-  assert.equal(h.selectedQuery.from,selectedFrom);const work=h.startExport('json'),request=f.reads().at(-1),p=new URL(request.path,'https://console.example').searchParams;
+  assert.equal(h.selectedQuery.from,selectedFrom);if(audience==='personal')return;
+  const work=h.startExport('json'),request=f.reads().at(-1),p=new URL(request.path,'https://console.example').searchParams;
   assert.equal(p.get('from'),new Date(selectedFrom).toISOString());assert.equal(p.get('model'),'chosen');assert.equal(p.has('days'),false);assert.equal(p.has('cut'),false);
   request.reject(Error('stop after selected export boundary'));await work;
  }finally{f.retire();}
@@ -276,8 +278,8 @@ for(const audience of ['personal','admin'])test(audience+' invalid custom end is
  }finally{f.retire();}
 });
 test('invalid custom input cancels an in-flight export instead of downloading stale selection',async()=>{
- const f=mount();try{let h=await opened(f);const work=h.startExport('json'),r=f.reads().at(-1);
-  h.setControls({...h.controls,from:'2026-02-30',to:'2026-03-01'});f.render();assert.equal(r.init.signal.aborted,true);
+ const f=mount({audience:'admin'});try{let h=await opened(f);const work=h.startExport('json'),r=f.reads().at(-1);
+  h.customRange(h.query,{timezone:h.query.timezone,from:'2026-02-30',to:'2026-03-01'});f.render();assert.equal(r.init.signal.aborted,true);
   r.resolve(outcome(report({cut:'e'.repeat(43)})));await work;assert.equal(f.downloads.length,0);assert.match(f.render().report.error,/calendar/);assert.ok(f.requests.some(r=>r.init.method==='DELETE'&&r.path.includes('e'.repeat(43))));
  }finally{f.retire();}
 });
@@ -363,17 +365,19 @@ for(const audience of ['personal','admin'])test(audience+' calendar UI transport
    assert.equal(freshParams.get('from'),input.from);assert.equal(freshParams.has('cut'),false);if(full)assert.notEqual(data.report.value.cut,first.cut);
    data.customRange(data.query,input,true);f.render();f.tick();await settle();data=f.render();assert.equal(data.report.error,'');assert.equal(data.report.value.coverage.clippedFrom,selected.from);
    if(full){
-    const displayed=data.report.value;await server.ingest('late',{occurred_at_ms:selected.to-500,input_tokens:0,actual_cost_micros:0,cost_basis:'unpriced_usage'});
-    const before=requests.length;await data.startExport('json');await settle();data=f.render();assert.equal(f.downloads.length,1,data.exportState.message);
-    const exported=JSON.parse(f.downloads[0].content),steps=requests.slice(before);
-    assert.equal(data.report.value,displayed);assert.equal(displayed.metrics.calls,2);assert.equal(exported.metadata.totals.metrics.calls,3);assert.deepEqual(exported.events.map(e=>e.id),['late','recent','boundary']);
-    assert.equal(exported.metadata.range.from,floor);assert.equal(exported.metadata.coverage.effectiveFrom,floor);assert.equal(exported.metadata.coverage.clippedFrom,selected.from);
-    assert.deepEqual(steps.map(r=>r.init.method==='DELETE'?'release':r.path.split('?')[0].split('/').at(-1)),['report','events','validate','release']);
-    const exportParams=new URL(steps[0].path,'https://console.example').searchParams;assert.equal(exportParams.get('from'),input.from);assert.equal(exportParams.get('to'),input.to);assert.equal(exportParams.get('intent'),'export');assert.equal(exportParams.has('cut'),false);
-    for(const r of steps.slice(1,3)){const p=new URL(r.path,'https://console.example').searchParams;assert.equal(p.get('from'),new Date(floor).toISOString());assert.equal(p.get('to'),new Date(selected.to).toISOString());assert.notEqual(p.get('cut'),displayed.cut);assert.equal(p.get('model'),'cursor-model');assert.equal(p.get('provider'),'openai');}
-    assert.deepEqual(await steps.at(-1).work,outcome({released:true}));
+    if(audience==='admin'){
+     const displayed=data.report.value;await server.ingest('late',{occurred_at_ms:selected.to-500,input_tokens:0,actual_cost_micros:0,cost_basis:'unpriced_usage'});
+     const before=requests.length;await data.startExport('json');await settle();data=f.render();assert.equal(f.downloads.length,1,data.exportState.message);
+     const exported=JSON.parse(f.downloads[0].content),steps=requests.slice(before);
+     assert.equal(data.report.value,displayed);assert.equal(displayed.metrics.calls,2);assert.equal(exported.metadata.totals.metrics.calls,3);assert.deepEqual(exported.events.map(e=>e.id),['late','recent','boundary']);
+     assert.equal(exported.metadata.range.from,floor);assert.equal(exported.metadata.coverage.effectiveFrom,floor);assert.equal(exported.metadata.coverage.clippedFrom,selected.from);
+     assert.deepEqual(steps.map(r=>r.init.method==='DELETE'?'release':r.path.split('?')[0].split('/').at(-1)),['report','events','validate','release']);
+     const exportParams=new URL(steps[0].path,'https://console.example').searchParams;assert.equal(exportParams.get('from'),input.from);assert.equal(exportParams.get('to'),input.to);assert.equal(exportParams.get('intent'),'export');assert.equal(exportParams.has('cut'),false);
+     for(const r of steps.slice(1,3)){const p=new URL(r.path,'https://console.example').searchParams;assert.equal(p.get('from'),new Date(floor).toISOString());assert.equal(p.get('to'),new Date(selected.to).toISOString());assert.notEqual(p.get('cut'),displayed.cut);assert.equal(p.get('model'),'cursor-model');assert.equal(p.get('provider'),'openai');}
+     assert.deepEqual(await steps.at(-1).work,outcome({released:true}));
+    }
     const instantInput={...input,from:new Date(selected.from).toISOString(),to:new Date(selected.to).toISOString()};data.customRange(data.query,instantInput,true);f.render();f.tick();await settle();data=f.render();
-    assert.match(data.report.error,/range must be positive and at most 30 days/);assert.equal(lastParams().get('from'),instantInput.from);const count=requests.length;await data.startExport('json');assert.equal(requests.length,count);assert.equal(f.downloads.length,1);
+    assert.match(data.report.error,/range must be positive and at most 30 days/);assert.equal(lastParams().get('from'),instantInput.from);const count=requests.length;await data.startExport('json');assert.equal(requests.length,count);assert.equal(f.downloads.length,audience==='admin'?1:0);
    }
   }finally{f.retire();await settle();}
  }}finally{server.close();}
@@ -396,7 +400,7 @@ test('a failed 30-day read cannot label a previous week as 30 days', async () =>
 });
 
 test('capacity preserves the last labelled result and receipt but does not authorize export', async () => {
-  const f = mount(); const first = await opened(f); const file = await exporting(f);
+  const f = mount({audience:'admin'}); const first = await opened(f); const file = await exporting(f);
   file.final.resolve(outcome({valid:true})); await file.work;
   first.preset(30); f.render(); f.tick(); f.reads().at(-1).reject(new DashboardRequestError('Capacity',422)); await flush();
   const h = f.render(); assert.equal(h.report.value, first.report.value); assert.equal(h.report.state,'capacity');
@@ -404,7 +408,7 @@ test('capacity preserves the last labelled result and receipt but does not autho
   await h.startExport('json'); f.interval(); f.render(); f.tick(); assert.equal(f.reads().length,before); f.retire();
 });
 for (const reason of ['capture','validate','authority','forbidden']) test('export access loss retires reports and activity: '+reason, async () => {
-  const f=mount(); const first=await opened(f); first.showEvents(true); f.render();
+  const f=mount({audience:'admin'}); const first=await opened(f); first.showEvents(true); f.render();
   f.reads().at(-1).resolve(outcome({events:[{id:'previous'}],nextCursor:null})); await flush();
   const h=f.render(); assert.equal(h.events.value.events.length,1);
   if (reason==='capture') {

@@ -2,13 +2,13 @@
 
 The dashboard uses `GET /v1/session/usage/report` with `intent=summary` for
 Home and `intent=browse` for My usage. Activity reads a page of events only
-when needed. Exports capture and validate a separate snapshot before download.
+on the Activity tab. Downloads are available in the admin usage report, not My usage.
 The access refresh indicator is not a report timestamp.
 
 A transient failure is refreshed automatically while the page is visible or on
 reconnection. Previous figures show the scope of the last successful report.
 A capacity refusal is not zero usage: narrow the period or filters. Confirmed
-access loss clears the previous report, activity and export receipt.
+access loss clears the previous report and activity.
 
 ## Session APIs
 

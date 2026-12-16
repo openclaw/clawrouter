@@ -1,4 +1,4 @@
-import type { PersonalUsageReport, PersonalUsageEvent, UsageCostClass, UsageCostLane, UsageCostSummary, UsageGroupBy } from '../../shared/usage-report';
+import type { UsageCostClass, UsageCostLane, UsageCostSummary, UsageGroupBy } from '../../shared/usage-report';
 
 export const costClasses: UsageCostClass[] = ['calculated', 'fixed', 'estimated', 'upper_bound', 'partial', 'unknown', 'no_charge'];
 export const costLanes: UsageCostLane[] = ['api', 'subscription', 'unattributed'];
@@ -29,32 +29,4 @@ export function costCell(costs: UsageCostSummary[], lane: UsageCostLane, classes
   if (classes.includes('unknown')) return calls + ' calls · price unknown';
   if (classes.includes('no_charge')) return calls + ' calls · no charge';
   return usageMoney(values.reduce((sum, value) => sum + value.amountMicros, 0)) + ' · ' + calls + ' calls';
-}
-/** Quote every cell; neutralize spreadsheet formulas, including leading whitespace/control. */
-export function csvCell(value: unknown): string {
-  let text = value == null ? '' : String(value);
-  if (/^[\s\u0000-\u001f]*[=+@-]/.test(text) || /^[\t\r\n]/.test(text)) text = "'" + text;
-  return '"' + text.replaceAll('"', '""') + '"';
-}
-export function csvRows(rows: unknown[][]): string { return rows.map(row => row.map(csvCell).join(',')).join('\r\n'); }
-/** Exactly one row per group: metrics are additive across rows, never repeated per price class. */
-export function reportCsv(report: PersonalUsageReport): string {
-  const costColumns = costLanes.flatMap(lane => costClasses.map(costClass => ({ lane, costClass })));
-  const header = ['from', 'to_exclusive', 'timezone', 'group_by', 'group', 'model_calls', 'input_tokens', 'output_tokens', 'cache_read_tokens', 'cache_write_tokens', 'reasoning_tokens', 'input_reported_calls', 'output_reported_calls', 'cache_read_reported_calls', 'cache_write_reported_calls', 'reasoning_reported_calls', 'history_complete', 'groups_truncated',
-    ...costColumns.flatMap(({ lane, costClass }) => [lane + '_' + costClass + '_calls', lane + '_' + costClass + '_reporting_amount_usd'])];
-  const rows = report.groups.map(group => {
-    const m = group.metrics;
-    const costs = costColumns.flatMap(({ lane, costClass }) => {
-      const entries = group.costs.filter(cost => cost.lane === lane && cost.costClass === costClass);
-      return [entries.reduce((sum, cost) => sum + cost.calls, 0),
-        // Absence is not a zero-price claim; unknown prices never get numeric amounts.
-        !entries.length || costClass === 'unknown' ? null : entries.reduce((sum, cost) => sum + cost.amountMicros, 0) / 1_000_000];
-    });
-    return [new Date(report.range.from).toISOString(), new Date(report.range.to).toISOString(), report.range.timezone, report.groupBy, usageGroupLabel(report.groupBy, group.value), m.calls, m.inputTokens, m.outputTokens, m.cachedInputTokens, m.cacheWriteInputTokens, m.reasoningOutputTokens, m.inputReportedCalls, m.outputReportedCalls, m.cacheReadReportedCalls, m.cacheWriteReportedCalls, m.reasoningReportedCalls, report.historyComplete, report.groupsTruncated, ...costs];
-  });
-  return csvRows([header, ...rows]);
-}
-export function eventsCsv(events: PersonalUsageEvent[]): string {
-  const keys: Array<keyof PersonalUsageEvent> = ['id', 'occurredAt', 'provider', 'model', 'keyId', 'callKind', 'status', 'inputTokens', 'outputTokens', 'cachedInputTokens', 'cacheWriteInputTokens', 'reasoningOutputTokens', 'lane', 'costClass', 'reportingCostMicros', 'recordedChargeMicros', 'costBasis', 'estimateReason', 'pricingRef', 'compoundRequestId', 'compoundStage'];
-  return csvRows([keys, ...events.map(event => keys.map(key => key === 'reportingCostMicros' && event.costClass === 'unknown' ? null : event[key]))]);
 }
