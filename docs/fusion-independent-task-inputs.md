@@ -88,6 +88,30 @@ contract and bounded execution policy, verify log hashes, and complete container
 cleanup. A compatibility profile such as disabled vet remains a compatibility
 profile after these checks pass; it does not become official harness equivalence.
 
+### Declared canonical test changes
+
+Some fixes intentionally change behavior and the canonical test patch updates
+old expectations. Requiring the reference to pass those superseded expectations
+can reject a valid task even when the complete canonical suite passes.
+
+The default check remains strict. An evaluator may explicitly provide
+`originalContract: {superseded, preserved}`, with exact `{package, test}`
+identities in each array. Before evaluation, the caller must derive `superseded`
+from changed canonical test declarations, require fixed/F2P membership, and
+exclude every P2P identity. `preserved` supplies the declared P2P identities.
+Keep this contract evaluator-only; never derive it from model output or reveal
+hidden test identities as model feedback.
+
+With that opt-in contract, the original-test reference run may fail only those
+exact superseded tests. Each must have existed and passed in the base and must
+pass in the canonical reference suite. Every other original test and every
+declared preserved test must remain present and passing. Skips, missing tests,
+panics, build failures and timeout/signal exits receive no exception.
+
+Results retain `strictQualified` alongside `qualified`, plus the exact
+`supersededFailures`. Do not overwrite a previous strict result when applying a
+new canonical-contract profile.
+
 ```sh
 node --test test/fusion-go-qualification.test.mjs
 ```
