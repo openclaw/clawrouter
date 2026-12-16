@@ -62,3 +62,5 @@ The one observed rescue is useful evidence for cheap self-repair. It is not a re
 The [curated results and all 34 applicable patches](../test/fixtures/fusion/fusion-broad-paired-results.json) retain all outcomes, including the four rejected artifacts. Zero-call replay revalidated all 38 generation receipts, 58 native receipts and 72 selections. Every exported patch reapplied to byte-identical candidate files. The run used no new downloads or compute allocations, and made no Worker, deployment or routing-default change.
 
 The subsequent [waiting-reader contract qualification](fusion-pgx-waiting-reader.md) addresses the two public false acceptances without changing this study's recorded outcomes.
+
+The later [Go import-anchor qualification](fusion-go-import-anchors.md) recovered all four rejected strong outputs through a constrained blank-line correction. It is reported separately; these original scores are not revised.
