@@ -283,7 +283,7 @@ pnpm provider:compile -- --output worker/generated/provider-snapshot.json
 ```
 
 For a code-only checkout, push the source change to a draft PR and use the
-existing CI `worker-package` job. It compiles immediately after the frozen
+existing CI `worker-precheck` job. It compiles immediately after the frozen
 install and uploads only `provider-snapshot.json`, retained for three days.
 Compilation failures stop the job; a later test failure does not remove a
 successfully uploaded snapshot. The artifact is compiler output, not a passing

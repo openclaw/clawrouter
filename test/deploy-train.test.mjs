@@ -312,7 +312,7 @@ test('dispatch rejects short SHAs, non-main branches and stale expected SHA', ()
 });
 
 const run = (head, id, conclusion = 'success') => ({ id, head_sha: head, head_branch: 'main', event: 'push', run_attempt: 1, status: 'completed', conclusion });
-const jobs = ['native-codex (0.153.0)', 'native-codex (0.155.0)', 'native-codex (0.156.1)', 'self-host', 'admin', 'admin-fusion-macos', 'worker-package', 'script-tests'].map((name) => ({ name, status: 'completed', conclusion: 'success' }));
+const jobs = ['native-codex (0.153.0)', 'native-codex (0.155.0)', 'native-codex (0.156.1)', 'self-host', 'admin', 'admin-fusion-macos', 'worker-precheck', 'worker-package', 'script-tests', ...[1,2,3,4].map(i=>`worker-tests (${i}/4)`)].map((name) => ({ name, status: 'completed', conclusion: 'success' }));
 test('selection waits for only the frozen main SHA and never falls back to older green CI',async()=>{
   let reads=0,clock=0;
   const api={github:async path=>{
@@ -326,6 +326,16 @@ test('selection waits for only the frozen main SHA and never falls back to older
   const skipped={github:async path=>path.includes('/jobs')?{total_count:jobs.length,jobs:jobs.map(j=>({...j,conclusion:j.name==='worker-package'?'skipped':'success'}))}:{workflow_runs:[run(sha,1)]}};
   await assert.rejects(waitForSourceCI({api:skipped,sha}),/failed exact-source/);
   await assert.rejects(waitForSourceCI({api:{github:async()=>({workflow_runs:[]})},sha,now:()=>clock,wait:async ms=>{clock+=ms;},timeoutMs:2}),/within 15 minutes/);
+});
+
+test('deployment needs every distinct Worker shard in the exact main CI attempt',async()=>{
+  for (const shard of jobs.filter(job=>job.name==='worker-precheck'||job.name.startsWith('worker-tests ('))) {
+    for (const replacement of [jobs[0],{...shard,conclusion:'skipped'},{...shard,conclusion:'failure'}]) {
+      const listing=jobs.map(job=>job===shard?replacement:job);
+      const api={github:async path=>path.includes('/jobs')?{total_count:listing.length,jobs:listing}:{workflow_runs:[run(sha,3)]}};
+      await assert.rejects(waitForSourceCI({api,sha}),/failed exact-source/);
+    }
+  }
 });
 
 test('legacy source requires exact Cloudflare version plus successful attested historical run', async () => {

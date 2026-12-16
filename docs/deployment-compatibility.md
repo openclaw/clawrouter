@@ -14,6 +14,16 @@ merge-enforcement rule; main may advance while its CI is failed or incomplete.
 If the source and native artifact already run, the action is a no-op. A completed control bridge with the desired payload
 still pending is detected automatically on the next run, even at the same SHA.
 
+Worker validation runs once per CI revision. Four parallel jobs divide the same
+`worker/test/*.test.mjs` inventory, each using the bounded failure reporter.
+`worker-precheck` checks the provider snapshot and types before any shard or
+packaging job starts. `worker-package` runs end-to-end tests, the smoke plan and
+dry run. The release selector requires all four named shards, `worker-precheck`
+and `worker-package` to succeed in the same main push attempt for the exact event
+SHA. Missing, skipped or failed jobs stop selection. Local `pnpm worker:check`
+still checks the entire suite. Deployment retains its Cloudflare preflight,
+source verification, isolated qualification, smoke, rollout and recovery checks.
+
 ## Automatic release paths
 
 | Change | Behavior |
