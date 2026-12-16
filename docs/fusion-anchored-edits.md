@@ -1,5 +1,52 @@
 # Source-anchored Fusion edits
 
+## Combine edits with a caller-supplied verifier
+
+`mergeVerifiedEdits` from `scripts/fusion-verified-edit-union.mjs` combines
+complementary anchored edits without asking another model to rewrite the whole
+answer. This is an experimental caller-side operator. It does not change
+`clawrouter/fusion` routing or execute tests in the Worker.
+
+```js
+import { mergeVerifiedEdits } from './scripts/fusion-verified-edit-union.mjs';
+
+const merged = await mergeVerifiedEdits({
+  task,
+  originals,
+  candidates: [
+    { id: 'first', costMicros: 100, edits: firstEdits },
+    { id: 'second', costMicros: 200, edits: secondEdits },
+  ],
+  verify: async files => (await runPublicTests(files)).passed,
+  maxVerifications: 12,
+});
+```
+
+All candidates must contain valid edits against the same original files. The
+helper snapshots its inputs and verifies each complete candidate, then chooses
+the cheapest passing base. Equal costs use lexical candidate IDs. Other
+candidates contribute edits in the supplied candidate and edit order. Each
+addition must be non-overlapping, remain within the existing anchored-edit
+limits, and pass the verifier before it is retained. Donor edits are never
+rewritten or relocated.
+
+`maxVerifications` counts verifier calls, including complete candidates. It must
+cover the candidate count and cannot exceed 128; at most eight candidates are
+accepted. Exhausting the budget returns the last passing selection with
+`budgetExhausted: true`. If no complete candidate passes, `baseId` and `files`
+are `null`. `decisions` records accepted additions, rejected additions, overlaps
+and edit, payload or file limits. Verifier exceptions and non-boolean verdicts
+abort the operation. The helper performs no model calls or billing settlement.
+The caller owns verifier timeouts and resource limits.
+
+Use one consistent cost basis for all `costMicros` values. Supply a real public
+test verifier, and run held-out tests only after selection is fixed. Passing a
+partial verifier does not establish correctness. This operator needs prospective
+evaluation against direct models and same-model controls before any production
+quality or cost claim.
+
+## Anchored edit format
+
 `scripts/fusion-anchored-edits.mjs` is an opt-in caller-side edit format for
 repeated source snippets. Each edit supplies `path`, one-based `startLine`,
 nonempty `search`, and `replace`. The search starts at the beginning of that
