@@ -11,9 +11,18 @@ const relativePath = value => typeof value === 'string' && value.length > 0 && v
 const knownEditError = error => error?.code === 'ERR_ASSERTION'
   || ['invalid_edits', 'invalid_edit_path_or_size'].includes(error?.message);
 
-function completeVerification(value, expectedTests) {
-  if (value?.valid !== true || value.assertions !== expectedTests || typeof value.passed !== 'boolean'
+function verificationOutcome(value, expectedTests) {
+  if (value?.valid !== true || typeof value.passed !== 'boolean'
     || ['skipped', 'cancelled', 'todo'].some(key => value[key] !== undefined && value[key] !== 0)) {
+    throw new Error('gateway_verification_incomplete');
+  }
+  // The verifier must explicitly attest a conclusive compiler rejection. No
+  // tests ran, so this can reject an artifact but can never accept one.
+  if (value.kind === 'compile-failed') {
+    if (value.passed !== false || value.assertions !== 0) throw new Error('gateway_verification_incomplete');
+    return { kind: 'compile-failed', valid: true, assertions: 0, passed: false };
+  }
+  if (value.assertions !== expectedTests) {
     throw new Error('gateway_verification_incomplete');
   }
   return { valid: true, assertions: expectedTests, passed: value.passed };
@@ -115,7 +124,7 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
     let result;
     try { result = await verify(structuredClone(files), { phase, signal: callSignal }); }
     catch { throw new Error('gateway_verification_failed'); }
-    const tests = completeVerification(result, expectedTests);
+    const tests = verificationOutcome(result, expectedTests);
     verifications.push({ phase, ...tests });
     return tests;
   };
@@ -144,7 +153,9 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
         const edits = admit(group.receipts[0], null, phase);
         if (edits === null) return { artifact: null, tests: null, costMicros: group.costMicros };
         const files = edits.length ? applyAnchoredEdits(frozenTask, source, digests, edits, { relocateUniqueSearch }) : source;
-        return { artifact: { files }, tests: await check(files, phase, callSignal), costMicros: group.costMicros };
+        const tests = await check(files, phase, callSignal);
+        return tests.kind === 'compile-failed' ? { artifact: null, tests: null, costMicros: group.costMicros }
+          : { artifact: { files }, tests, costMicros: group.costMicros };
       } });
     return { passed: result.passed, files: result.passed ? result.artifact.files : null,
       costMicros: result.costMicros, costBasis: 'gateway_client_estimate', steps: result.steps,
