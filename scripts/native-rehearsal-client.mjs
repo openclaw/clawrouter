@@ -15,39 +15,30 @@ import {assertContextAnswer,observeInterruptedTurn} from './native-session-conti
 import {versionId} from './deploy-train-policy.mjs';
 import {fixtureSetupStages,fixtureSetupErrors,fixtureSetupStageHeader,fixtureSetupErrorHeader} from '../shared/native-rehearsal-setup.ts';
 const hash=x=>createHash('sha256').update(x).digest('hex'),id=()=>randomBytes(16).toString('hex');
+class UnstampedSnapshotFailure extends Error { status=500; }
+async function observeResumedControl(options){
+ const deadline=Date.now()+10*60000;
+ for(let retry=0;;retry++){
+  try{return await observeNativeControl({...options,timeoutMs:deadline-Date.now(),pollMs:500});}
+  catch(error){
+   const unstamped=error instanceof NativeControlHttpError&&error.method==='GET'&&error.status===500&&error.expected===options.version&&error.versionHeader==='missing';
+   if(!(unstamped||error instanceof UnstampedSnapshotFailure)||retry>=3||Date.now()+500>=deadline)throw error;
+   await sleep(500);
+  }
+ }
+}
 const caseText=(caseId,mode,direction)=>'NATIVE_REHEARSAL_CASE:'+caseId+':'+mode+':'+direction;
 const setupStages=new Set(['client_inputs','setup_prepare','setup_state_save','fixture_setup','fixture_decode','setup_commit']);
 const filesystemCodes=new Set(['ENOENT','EEXIST','EACCES','ENOSPC','EIO']);
 const transportCodes=new Set(['UND_ERR_SOCKET','ECONNRESET','EPIPE','UND_ERR_RES_CONTENT_LENGTH_MISMATCH','ENOTFOUND','EAI_AGAIN','ECONNREFUSED','ETIMEDOUT','UND_ERR_CONNECT_TIMEOUT','CERT_HAS_EXPIRED','UNABLE_TO_VERIFY_LEAF_SIGNATURE','DEPTH_ZERO_SELF_SIGNED_CERT']);
 const clientStages=new Set([...setupStages,'native_readiness','catalog_request','catalog_native_export','catalog_remote_request','catalog_decode','catalog_projection','catalog_write','codex_start','codex_initialize','codex_thread','session_save','turn_start','turn_complete','held_active','admission_close','held_release','native_after_readiness','followup_start','followup_complete','fixture_verification','evidence_save','client_close']);
-class FixtureSnapshotError extends Error {
- constructor(response){
-  super('Fixture snapshot HTTP '+response.status);
-  this.status=response.status;
-  this.unstamped=!response.headers.has('x-clawrouter-version-id');
- }
-}
-async function observeOverlap(options){
- const deadline=Date.now()+10*60000;
- for(let attempt=0;;attempt++){
-  const remaining=deadline-Date.now();
-  if(remaining<=0)throw Error('Native overlap observation deadline exceeded');
-  try{return await observeNativeControl({...options,timeoutMs:remaining,pollMs:500});}
-  catch(error){
-   const unstamped=error instanceof FixtureSnapshotError?error.unstamped:
-    error instanceof NativeControlHttpError&&error.method==='GET'&&error.expected===options.version&&error.versionHeader==='missing';
-   if(!unstamped||error.status!==500||attempt>=2||Date.now()+500>=deadline)throw error;
-   await sleep(500);
-  }
- }
-}
 function clientFailure(error,stage){
  const status=error?.status;
- if(Number.isInteger(status)&&status>=400&&status<=599){
-  if(stage==='native_after_readiness'&&error instanceof FixtureSnapshotError)return {kind:'http',status,read:'fixture_snapshot',versionHeader:error.unstamped?'missing':'present'};
-  if(stage==='native_after_readiness'&&error instanceof NativeControlHttpError&&error.method==='GET')return {kind:'http',status,read:'native_control',versionHeader:error.versionHeader};
-  return {kind:'http',status};
+ if(stage==='native_after_readiness'&&status===500){
+  if(error instanceof NativeControlHttpError&&error.method==='GET')return {kind:'http',status,read:'native_control',versionHeader:error.versionHeader==='missing'?'missing':'present'};
+  if(error instanceof UnstampedSnapshotFailure||error.fixtureSnapshot===true)return {kind:'http',status,read:'fixture_snapshot',versionHeader:error instanceof UnstampedSnapshotFailure?'missing':'present'};
  }
+ if(Number.isInteger(status)&&status>=400&&status<=599)return {kind:'http',status};
  if(error?.name==='AssertionError')return {kind:'assertion'};
  if(['AbortError','TimeoutError'].includes(error?.name))return {kind:'timeout'};
  if(filesystemCodes.has(error?.code))return {kind:'filesystem',code:error.code};
@@ -140,10 +131,13 @@ async function runClientOwned(command,preparation,directory,args,env,onStage=asy
  const api=async(op,body={})=>{
   const r=await fetch(target.origin+'/__native_rehearsal/'+op,{method:'POST',headers,body:JSON.stringify(body),redirect:'error',signal:AbortSignal.timeout(20000)});
   if(command==='setup')await onResponse(r.status,r.headers);
+  if(op==='snapshot'&&r.status===500&&!r.headers.has('x-clawrouter-version-id')){await r.body?.cancel();throw new UnstampedSnapshotFailure('Fixture snapshot HTTP 500');}
   if(!r.ok){
    await r.body?.cancel();
-   if(op==='snapshot')throw new FixtureSnapshotError(r);
-   const error=Error('Fixture '+op+' HTTP '+r.status+'; do not replay a mutation');error.status=r.status;throw error;
+   const error=Error('Fixture '+op+' HTTP '+r.status+'; do not replay a mutation');
+   error.status=r.status;
+   if(op==='snapshot')error.fixtureSnapshot=true;
+   throw error;
   }
   if(command==='setup')await onStage('fixture_decode');
   return r.json();
@@ -239,7 +233,7 @@ async function runClientOwned(command,preparation,directory,args,env,onStage=asy
    await client.close();
    await until(async()=>{const s=await api('snapshot');assert.equal(s.replays,0);return s.cases.find(x=>x.id===held&&x.outcome!=='active')&&s.accounting.events.length===s.cases.length;});
    await onStage('native_after_readiness');
-   const after=await observeOverlap({control,version:afterVersion,previousVersions,
+   const after=await observeResumedControl({control,version:afterVersion,previousVersions,
     assertOwnership:async()=>{const s=await api('snapshot');assert.equal(s.phase,'ready');assert.equal(s.replays,0);},
     validate:s=>assert(!s.slots.some(x=>x.phase==='blocked'),'blocked native slot'),isReady:s=>nativeWarm(s,afterRuntime)});
    // A DISTINCT follow-up, without repeating the seed, after durable resumption.

@@ -81,7 +81,9 @@ export function createIsolatedResources({ env = process.env, identity = qualific
   const kv = async () => one(await rows('/storage/kv/namespaces'), x => x.title === identity.kv);
   const queueNames = [identity.usage, identity.dlq];
   const queueId = value => typeof value === 'string' && value.length > 0 && value.length <= 128;
+  const orderedDeletes = ['container','worker'];
   const validJournal = value => value?.schema === 1 && JSON.stringify(value.owner) === JSON.stringify(owner) &&
+    (value.deleting === undefined || Array.isArray(value.deleting) && value.deleting.length <= orderedDeletes.length && value.deleting.every(label=>orderedDeletes.includes(label))) &&
     Number.isSafeInteger(value.revision) && value.revision > 0 && value.queues && typeof value.queues === 'object' && !Array.isArray(value.queues) &&
     Object.keys(value.queues).length === queueNames.length && Object.entries(value.queues).every(([name, entry]) => queueNames.includes(name) && entry &&
       ['creating','deleting','skipped'].includes(entry.phase) &&
@@ -302,10 +304,22 @@ export function createIsolatedResources({ env = process.env, identity = qualific
         try {
           // Keep the durable owner marker until every other resource is absent;
           // a fresh cleanup runner must retain authority after a partial failure.
-          if(label==='policy'&&outcomes.some(x=>x.outcome==='unresolved')){outcomes.push({resource:label,outcome:'unresolved'});continue;}
+          if (outcomes.some(x=>x.outcome==='unresolved' && (label==='policy'||orderedDeletes.includes(x.resource)))) {
+            outcomes.push({resource:label,outcome:'unresolved'});
+            continue;
+          }
+          if (orderedDeletes.includes(label) && journal?.deleting?.includes(label)) {
+            await observeResource(async()=>!await read(),{now,wait});
+            outcomes.push({resource:label,outcome:'absent'});
+            continue;
+          }
           const item = await read();
           const name=label==='usage'?identity.usage:label==='dlq'?identity.dlq:null;
           if (item) {
+            if (orderedDeletes.includes(label) && journal) {
+              journal={...journal,deleting:[...(journal.deleting??[]),label]};
+              await publishJournal();
+            }
             if(name&&journal)await rememberQueue(name,{phase:'deleting',id:item.queue_id});
             await mutation('delete-' + label, () => request(path(item), {method:'DELETE'}), async () => !await read());
           }

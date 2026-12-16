@@ -107,8 +107,10 @@ export function createApi({ env = process.env, fetchImpl = fetch, wait = sleep, 
       let actual = await this.latest();
       // The deployments list can trail an accepted POST. Re-read only while it
       // still shows the deployment that existed before; any other split fails now.
-      for (let attempt = 1; attempt <= READBACK_ATTEMPTS && !matches(actual) && actual?.id === before?.id; attempt++) {
-        await wait(READBACK_STEP_MS * attempt);
+      const isolatedServerError = selected.isolated && error?.status >= 500 && error.status < 600;
+      const attempts = isolatedServerError ? 12 : READBACK_ATTEMPTS;
+      for (let attempt = 1; attempt <= attempts && !matches(actual) && actual?.id === before?.id; attempt++) {
+        await wait(isolatedServerError ? 5_000 : READBACK_STEP_MS * attempt);
         actual = await this.latest();
       }
       if (!matches(actual)) throw error || new Error('Deployment readback differs from requested split');

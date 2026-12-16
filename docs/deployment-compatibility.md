@@ -129,15 +129,6 @@ Cloudflare Ray ID when present, and allowlisted server/content-type categories;
 raw headers and response bodies are excluded. This does not establish who produced
 an unstamped response or automatically replay any mutation.
 
-Once the held turn has settled, the isolated overlap client can repeat the
-readiness observation at most twice after an HTTP 500 with no version header
-from the fixture snapshot or native control GET. The fixture snapshot uses POST
-but only reads the journal and accounting. Each additional observation waits
-500 ms, checks fixture ownership and replay count again and uses the remaining
-ten-minute budget. A failed read never establishes readiness. The saved thread
-resumes only after a successful, version-matched warm snapshot. This does not
-repeat release, inference or deployment operations or change production polling.
-
 When the initial production pool readiness guard fails, the action retains a
 sanitized summary of the snapshot it already read in the train-state artifact
 and Actions log. It includes admission, pool/slot phases, owner counts, identity
@@ -153,6 +144,26 @@ is accepting traffic, the fixture reschedules maintenance once a second until
 admission closes, the fixture expires, or two minutes elapse, whichever comes
 first. The hold survives actor restart. It does not block request settlement,
 repeat a retirement, change the production controller or relax readiness checks.
+
+During the isolated saved-turn transition, an unstamped HTTP 500 on the
+read-only fixture snapshot or admin readiness GET can trigger up to three
+additional observations within the original deadline. Each starts with a fresh
+fixture ownership and replay check. Only the selected warm version can pass.
+Foreign or malformed version headers remain terminal. No turn, release, admission
+change or deployment write is retried by this observation loop. If an HTTP 500
+ends this check, the client receipt identifies the fixture snapshot or native
+control read and records whether the version header was present, never its value.
+
+After an isolated deployment POST returns HTTP 5xx, the coordinator observes
+only the previous deployment for up to 60 seconds of backoff. It accepts only
+the requested journal and version allocation. A foreign deployment stops the
+wait immediately. No POST is replayed. Production timing is unchanged.
+
+The isolated cleanup receipt saves container and Worker deletion intents before
+sending them. A fresh runner observes those intents without repeating the writes.
+Until both resources are confirmed absent, cleanup retains dependent queues,
+the bucket and the ownership marker. An unresolved delete needs reconciliation,
+not a new release.
 
 Blocked-state upgrade, deployment, continuity, payload, accounting, recovery and cleanup have separate
 outcomes. Cleanup is required before qualification authorizes production. An
