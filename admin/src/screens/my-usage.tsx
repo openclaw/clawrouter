@@ -198,6 +198,7 @@ function UsageControls({ query, appliedRange, onChange, onRefresh, onClear, onPr
   const rangeErrorId = useId();
   useEffect(() => { setDraft(query); setRangeError(''); }, [query]);
   function apply(next: PersonalUsageQuery) {
+    if (next.rollingDays && !next.from && !next.to) return onPreset(next.rollingDays, next);
     try {
       parseUsageRangeInput(next);
     } catch (error) {
