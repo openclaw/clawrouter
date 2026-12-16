@@ -41,6 +41,27 @@ A separate public [HTTPSnoop repair](https://github.com/felixge/httpsnoop/commit
 
 Six physical calls cost $0.055165. One unusable Luna generation was retained as a failure. The evaluation used 20 generator executions and 15 native checks. The original six tests were retained; full grading ran eight top-level tests. All three pair selections preceded hidden grading. A separately predeclared stronger-base control reused 16 exact measurements and made no additional model, generator or native calls. These are three samples of one source, not three independent bugs.
 
+## Small-model cross-critique
+
+A further development experiment used the same eight sources. Both arms asked Luna to review the same incumbent files from strongest-public-passing whole-answer selection, with the original source and public test prompt. When both original models produced identical files, the first recorded matching candidate supplied the provenance label; this occurred on two sources. Self-critique saw the incumbent patch alone. Paired critique also saw the other candidate's patch. The critic model, reasoning effort and output limit matched; arm order alternated by source. No hidden tests, hidden failures or full-suite outcomes entered either prompt.
+
+A new repair replaced its incumbent only after passing public tests; otherwise the policy retained the incumbent. All 16 choices were saved before hidden grading. Every response yielded a valid, public-passing repair, but both policies still failed the same Kong case. Neither added a win or loss against the incumbent. The development criterion of at least one paired-only win without additional losses was not met.
+
+| Policy | Full-suite successes | New critic charge | Attributed generation total |
+| --- | ---: | ---: | ---: |
+| Existing pooled selection | 7/8 | $0 | $0.085462 |
+| Self-critique | 7/8 | $0.011996 | $0.097458 |
+| Paired critique | 7/8 | $0.011727 | $0.097189 |
+
+The 16 new calls cost $0.023723 in total; the frozen maximum reservation was $0.109033. Evaluation used 26 native checks with identical candidates deduplicated by task and suite. Each attributed total includes the same already-paid pool used to obtain the incumbent. These totals overlap and must not be summed as physical spend. The paired arm's $0.000269 smaller critic charge in this single matched sample does not establish a pricing advantage.
+
+This is a retrospective test of additional candidate context, not a fresh-source replication. It provides no evidence that another critique pass improves this pool. Further work should use independently frozen sources and stronger verification instead of repeatedly revising these eight tasks.
+
+All models in these experiments are from OpenAI. These results do not test
+cross-family review, such as [GitHub's Rubber Duck](https://github.blog/ai-and-ml/github-copilot/github-copilot-cli-combines-model-families-for-a-second-opinion/),
+which pairs a Claude orchestrator with a GPT reviewer at selected checkpoints.
+That approach also targets planning and test coverage, beyond revising a finished patch.
+
 ## Consequence
 
 These results do not justify enabling edit union by default or presenting it as stronger than whole-answer selection. Public-test success was insufficient on one source, and the extra composition step did not repair that failure. The next development work should test stronger verification and deliberately complementary candidates on separately frozen tasks, while retaining whole-answer and cheap-model controls.

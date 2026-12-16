@@ -472,5 +472,201 @@
     "strongBaseAuditSha256": "06344c0d974f389a81c466120036616dfcc9a176cdb84464805db4e5578a8be9",
     "strongBaseNewModelCalls": 0,
     "strongBaseNewNativeRuns": 0
+  },
+  "crossCritique": {
+    "model": "openai/gpt-6-luna",
+    "scope": "Retrospective development on exposed tasks. No fresh-source or training novelty claim. Do not include hidden tests, hidden failure names, native full receipts or prior full outcomes in model inputs.",
+    "summary": {
+      "self-critique": {
+        "passed": 7,
+        "total": 8,
+        "criticCostMicros": 11996
+      },
+      "paired-critique": {
+        "passed": 7,
+        "total": 8,
+        "criticCostMicros": 11727
+      }
+    },
+    "nativeRuns": 26,
+    "newModelCalls": 16,
+    "newCostMicros": 23723,
+    "sharedHistoricalPoolCostMicros": 85462,
+    "selfTotalAttributedCostMicros": 97458,
+    "pairedTotalAttributedCostMicros": 97189,
+    "resultSha256": "e51141552c84403470496cfe4817559771ce99145ccdee3afd972a4e7cd40dc4",
+    "auditSha256": "3333e3d0b810b4ed915471cf3d0080676ae2aef6318a3c3c6092d002e14b7b9e",
+    "incumbents": [
+      {
+        "sourceId": "lucasb-eyer/go-colorful@315b48282c63bac7b48ba128d0c87b7f827b2285",
+        "model": "openai/gpt-6-luna",
+        "role": "cheap"
+      },
+      {
+        "sourceId": "go-jose/go-jose@b10771e937ddcce419e30fc0c2b9e38464a333d0",
+        "model": "openai/gpt-6.1-terra",
+        "role": "strong"
+      },
+      {
+        "sourceId": "googleapis/google-cloud-go@8fe9ce5f2c48535e8a7d4c7145c53dd56b8037e0",
+        "model": "openai/gpt-6-luna",
+        "role": "cheap"
+      },
+      {
+        "sourceId": "jackc/pgx@1e38d71d74e94fd3b35cbe5b3415109a870d5b91",
+        "model": "openai/gpt-6.1-terra",
+        "role": "strong"
+      },
+      {
+        "sourceId": "slack-go/slack@87465ce41c12245ce2de639ad9cfe5fd827bf6a6",
+        "model": "openai/gpt-6.1-terra",
+        "role": "strong"
+      },
+      {
+        "sourceId": "protocolbuffers/protobuf-go@cdd4c5f7406e82462949c7a65defa9f3029c162d",
+        "model": "openai/gpt-6.1-terra",
+        "role": "strong"
+      },
+      {
+        "sourceId": "alecthomas/kong@0678fd30af8be8bae6dc9f9c6f143cc549450be2",
+        "model": "openai/gpt-6.1-terra",
+        "role": "strong"
+      },
+      {
+        "sourceId": "golang.org/x/sync@1eb64d4bc0cde6da1bb8ebc7f178bb577508e5d0",
+        "model": "openai/gpt-6.1-terra",
+        "role": "strong"
+      }
+    ],
+    "rows": [
+      {
+        "sourceId": "lucasb-eyer/go-colorful@315b48282c63bac7b48ba128d0c87b7f827b2285",
+        "arm": "self-critique",
+        "accepted": true,
+        "artifactUsable": true,
+        "fullPassed": true,
+        "criticCostMicros": 769
+      },
+      {
+        "sourceId": "lucasb-eyer/go-colorful@315b48282c63bac7b48ba128d0c87b7f827b2285",
+        "arm": "paired-critique",
+        "accepted": true,
+        "artifactUsable": true,
+        "fullPassed": true,
+        "criticCostMicros": 783
+      },
+      {
+        "sourceId": "go-jose/go-jose@b10771e937ddcce419e30fc0c2b9e38464a333d0",
+        "arm": "self-critique",
+        "accepted": true,
+        "artifactUsable": true,
+        "fullPassed": true,
+        "criticCostMicros": 1197
+      },
+      {
+        "sourceId": "go-jose/go-jose@b10771e937ddcce419e30fc0c2b9e38464a333d0",
+        "arm": "paired-critique",
+        "accepted": true,
+        "artifactUsable": true,
+        "fullPassed": true,
+        "criticCostMicros": 980
+      },
+      {
+        "sourceId": "googleapis/google-cloud-go@8fe9ce5f2c48535e8a7d4c7145c53dd56b8037e0",
+        "arm": "self-critique",
+        "accepted": true,
+        "artifactUsable": true,
+        "fullPassed": true,
+        "criticCostMicros": 539
+      },
+      {
+        "sourceId": "googleapis/google-cloud-go@8fe9ce5f2c48535e8a7d4c7145c53dd56b8037e0",
+        "arm": "paired-critique",
+        "accepted": true,
+        "artifactUsable": true,
+        "fullPassed": true,
+        "criticCostMicros": 514
+      },
+      {
+        "sourceId": "jackc/pgx@1e38d71d74e94fd3b35cbe5b3415109a870d5b91",
+        "arm": "self-critique",
+        "accepted": true,
+        "artifactUsable": true,
+        "fullPassed": true,
+        "criticCostMicros": 1274
+      },
+      {
+        "sourceId": "jackc/pgx@1e38d71d74e94fd3b35cbe5b3415109a870d5b91",
+        "arm": "paired-critique",
+        "accepted": true,
+        "artifactUsable": true,
+        "fullPassed": true,
+        "criticCostMicros": 1106
+      },
+      {
+        "sourceId": "slack-go/slack@87465ce41c12245ce2de639ad9cfe5fd827bf6a6",
+        "arm": "self-critique",
+        "accepted": true,
+        "artifactUsable": true,
+        "fullPassed": true,
+        "criticCostMicros": 1263
+      },
+      {
+        "sourceId": "slack-go/slack@87465ce41c12245ce2de639ad9cfe5fd827bf6a6",
+        "arm": "paired-critique",
+        "accepted": true,
+        "artifactUsable": true,
+        "fullPassed": true,
+        "criticCostMicros": 1193
+      },
+      {
+        "sourceId": "protocolbuffers/protobuf-go@cdd4c5f7406e82462949c7a65defa9f3029c162d",
+        "arm": "self-critique",
+        "accepted": true,
+        "artifactUsable": true,
+        "fullPassed": true,
+        "criticCostMicros": 1071
+      },
+      {
+        "sourceId": "protocolbuffers/protobuf-go@cdd4c5f7406e82462949c7a65defa9f3029c162d",
+        "arm": "paired-critique",
+        "accepted": true,
+        "artifactUsable": true,
+        "fullPassed": true,
+        "criticCostMicros": 1413
+      },
+      {
+        "sourceId": "alecthomas/kong@0678fd30af8be8bae6dc9f9c6f143cc549450be2",
+        "arm": "self-critique",
+        "accepted": true,
+        "artifactUsable": true,
+        "fullPassed": false,
+        "criticCostMicros": 4979
+      },
+      {
+        "sourceId": "alecthomas/kong@0678fd30af8be8bae6dc9f9c6f143cc549450be2",
+        "arm": "paired-critique",
+        "accepted": true,
+        "artifactUsable": true,
+        "fullPassed": false,
+        "criticCostMicros": 4922
+      },
+      {
+        "sourceId": "golang.org/x/sync@1eb64d4bc0cde6da1bb8ebc7f178bb577508e5d0",
+        "arm": "self-critique",
+        "accepted": true,
+        "artifactUsable": true,
+        "fullPassed": true,
+        "criticCostMicros": 904
+      },
+      {
+        "sourceId": "golang.org/x/sync@1eb64d4bc0cde6da1bb8ebc7f178bb577508e5d0",
+        "arm": "paired-critique",
+        "accepted": true,
+        "artifactUsable": true,
+        "fullPassed": true,
+        "criticCostMicros": 816
+      }
+    ]
   }
 }
