@@ -43,9 +43,12 @@ export function resolveLineEdits({ task, originals, expectedDigests, edits, pres
       && edit.startLine >= 1 && edit.endLine >= edit.startLine && edit.endLine <= lines.length, 'invalid_line_range');
     assert.ok(typeof edit.replace === 'string' && edit.replace.length <= 16000, 'invalid_line_replacement');
     let replace = edit.replace;
+    const followingEdited = snapshot.edits.some(other => other?.path === edit.path
+      && Number.isSafeInteger(other.startLine) && Number.isSafeInteger(other.endLine)
+      && other.startLine <= edit.endLine + 1 && other.endLine >= edit.endLine + 1);
     // A whole-line replacement before untouched source must leave a boundary.
     // Empty replacements delete lines; EOF replacements retain their exact bytes.
-    if (preserveLineBoundaries && edit.endLine < lines.length && replace && !replace.endsWith('\n')) {
+    if (preserveLineBoundaries && edit.endLine < lines.length && !followingEdited && replace && !replace.endsWith('\n')) {
       const ending = lines[edit.endLine - 1].endsWith('\r\n') && !replace.endsWith('\r') ? '\r\n' : '\n';
       replace += ending;
       completedLineEndings.push(index);

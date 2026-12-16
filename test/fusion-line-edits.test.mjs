@@ -98,3 +98,12 @@ test('completed endings must still fit the original edit limits', () => {
   assert.throws(() => resolveLineEdits({ ...input(), preserveLineBoundaries: true,
     edits: [edit({ replace: 'x'.repeat(16000) })] }), /invalid_anchored_edit_text/);
 });
+
+test('boundary completion leaves joins between adjacent edited ranges to the caller', () => {
+  for (const replace of ['tail', '']) {
+    const result = resolveLineEdits({ ...input('first\nbroken\nlast\n'), preserveLineBoundaries: true,
+      edits: [edit({ replace: 'fixed' }), edit({ startLine: 3, endLine: 3, replace })] });
+    assert.equal(result.files[0].content, 'first\nfixed' + replace);
+    assert.deepEqual(result.completedLineEndings, []);
+  }
+});
