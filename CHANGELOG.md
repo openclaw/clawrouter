@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Add a caller-side Fusion comparison gate that requires complete paired samples and repeatable improvement against every selected control.
+
 - Name and label every Fusion benchmark sandbox before creation so a lost create response can clean up its exact container, including with the default runner.
 
 - Allow Fusion refinement to stop at a caller-defined verified quality target before dispatching remaining attempts.
