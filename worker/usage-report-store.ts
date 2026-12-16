@@ -345,10 +345,19 @@ const identityOrder = '(owner IS NOT NULL), owner COLLATE BINARY, (value IS NOT 
 function sameIdentity(a: UsageGroupIdentity, b: UsageGroupIdentity): boolean { return a.owner === b.owner && a.value === b.value; }
 const cap = completeUsageLimits.candidateRows + 1;
 /** Rows/bytes a scan visits, capped at the limit + 1, including rows later rejected by filters or the cut. */
-function gross(sql: ReportSql, selects: string[], bindings: Array<string | number | null>, limit = cap, split = false): UsageCandidateSize {
+function gross(sql: ReportSql, selects: string[], bindings: Array<string | number | null>, limit = cap, split = false, byteLimit?: number): UsageCandidateSize {
   if (!selects.length) return { rows: 0, bytes: 0 };
+  const input = selects.join(' UNION ALL ') + ' LIMIT ' + limit;
+  if (byteLimit !== undefined) {
+    const seen = {rows: 0, bytes: 0};
+    for (const row of sql.exec(input, ...bindings)) {
+      exact(row.bytes); seen.rows++; seen.bytes += Number(row.bytes);
+      if (seen.bytes > byteLimit) break;
+    }
+    return seen;
+  }
   const edges = split ? ', COUNT(*) FILTER (WHERE edge) AS edgeRows, COALESCE(SUM(bytes) FILTER (WHERE edge),0) AS edgeBytes' : '';
-  const row = [...sql.exec('SELECT COUNT(*) AS rows, COALESCE(SUM(bytes), 0) AS bytes' + edges + ' FROM (' + selects.join(' UNION ALL ') + ' LIMIT ' + limit + ')', ...bindings)][0];
+  const row = [...sql.exec('SELECT COUNT(*) AS rows, COALESCE(SUM(bytes), 0) AS bytes' + edges + ' FROM (' + input + ')', ...bindings)][0];
   exact(row.rows); exact(row.bytes);
   if (!split) return { rows: row.rows, bytes: row.bytes };
   exact(row.edgeRows); exact(row.edgeBytes);
@@ -374,7 +383,7 @@ function cellParts(q: UsageReportQuery, layout: ReturnType<typeof cellLayout>, f
     cells: 'blocks AS b CROSS JOIN usage_report_cells AS c' + (owner ? ' INDEXED BY usage_report_cells_owner' : '') + ' ON c.tenant_id = ? AND c.policy_id = ?' + (owner ? ' AND c.principal_key = ?' : '') + ' AND c.slot_ms >= b.lo AND c.slot_ms < b.hi' };
 }
 /** Gross physical work of one negotiated report plan, measured in the caller's transaction. */
-function measurePlan(sql: ReportSql, x: UsageShardInput, q: UsageReportQuery, cut: UsageVisibilityCut, plan: 'cells' | 'raw', rawLimit = cap, pending?: ReturnType<typeof cellLayout>): UsageCandidateSize {
+function measurePlan(sql: ReportSql, x: UsageShardInput, q: UsageReportQuery, cut: UsageVisibilityCut, plan: 'cells' | 'raw', rawLimit = cap, pending?: ReturnType<typeof cellLayout>, byteLimit?: number): UsageCandidateSize {
   if (plan === 'raw') {
     const n = sourceNames(q, cut.source), r = reportWhere({ ...q, filters: {} });
     const bytes = cut.source === 'projection' ? projectedAggregateBytes : 'octet_length(event_json)';
@@ -382,13 +391,13 @@ function measurePlan(sql: ReportSql, x: UsageShardInput, q: UsageReportQuery, cu
     // the canonical edge width, so do not use it to promise a smaller cells plan.
     const split = !!pending && cut.source === 'retained_ledger';
     const edge = split ? ', (' + (pending.edges.map(([a,b]) => `(occurred_at_ms >= ${a} AND occurred_at_ms < ${b})`).join(' OR ') || '0') + ') AS edge' : '';
-    return { ...gross(sql, ['SELECT ' + bytes + ' AS bytes' + edge + ' FROM ' + n.table + ' INDEXED BY ' + n.index + ' WHERE ' + r.where], r.bindings, rawLimit, split), plan };
+    return { ...gross(sql, ['SELECT ' + bytes + ' AS bytes' + edge + ' FROM ' + n.table + ' INDEXED BY ' + n.index + ' WHERE ' + r.where], r.bindings, rawLimit, split, byteLimit), plan };
   }
   const cells = x.query.grain === 'day' ? usableCells(sql) : null;
   if (!cells) throw new UsageVisibilityError('unavailable', 'migration');
   const layout = cellLayout(x, q), parts = cellParts(q, layout, cells.folded), cellRows = countCells(sql, layout, parts), tail = tailCharge(q, layout, parts);
   const raw = gross(sql, parts.raw.map(p => 'SELECT '+(p.scoped ? tail.bytes : 'octet_length(event_json)')+' AS bytes' + (pending ? `, ${p.scoped ? 0 : 1} AS edge` : '') + ' FROM '+p.from),
-    parts.raw.flatMap(p => p.scoped ? [...tail.bindings,...p.bindings] : p.bindings), cap, !!pending);
+    parts.raw.flatMap(p => p.scoped ? [...tail.bindings,...p.bindings] : p.bindings), cap, !!pending, byteLimit);
   return { ...raw, cellRows, plan };
 }
 function countCells(sql: ReportSql, layout: ReturnType<typeof cellLayout>, parts: ReturnType<typeof cellParts>, limit = completeUsageLimits.cellRows + 1): number {
@@ -402,15 +411,6 @@ function tailCharge(q: UsageReportQuery, layout: ReturnType<typeof cellLayout>, 
   const tailScope = 'tenant_id = ? AND policy_id = ?' + (q.principal === undefined ? '' : ' AND principal_key = ?') + ' AND occurred_at_ms >= ? AND occurred_at_ms < ?';
   return { bytes: '32 + '+byteLengths(['tenant_id','policy_id','principal_key'])+' + CASE WHEN '+tailScope+' THEN octet_length(event_json) ELSE 0 END',
     bindings: [...parts.scope, layout.blocks[0]?.[0] ?? q.range.to, layout.blocks.at(-1)?.[1] ?? q.range.to] };
-}
-function rawProbe(sql: ReportSql, q: UsageReportQuery, cut: UsageVisibilityCut, rows: number, bytes: number): UsageCandidateSize {
-  const n = sourceNames(q, cut.source), r = reportWhere({ ...q, filters: {} });
-  const seen: UsageCandidateSize = { rows: 0, bytes: 0, plan: 'raw' };
-  for (const row of sql.exec('SELECT octet_length(event_json) AS bytes FROM ' + n.table + ' INDEXED BY ' + n.index + ' WHERE ' + r.where + ' LIMIT ?', ...r.bindings, rows + 1)) {
-    exact(row.bytes); seen.rows++; seen.bytes += Number(row.bytes);
-    if (seen.rows > rows || seen.bytes > bytes) break;
-  }
-  return seen;
 }
 /** The cells plan measured against a fitting raw plan without rescanning: its edges, then the unfolded tail in rowid
  * chunks growing from the raw plan's row count. Returns `raw` as soon as that raw part reads more rows and at least as
@@ -440,10 +440,11 @@ function measureReport(sql: ReportSql, x: UsageShardInput, q: UsageReportQuery, 
   const probe = { rows: 0, bytes: 0 }, charge = (w: UsageCandidateSize) => { probe.rows += w.rows + (w.cellRows ?? 0); probe.bytes += w.bytes; return w; };
   const layout = cellLayout(x, q), eligible = x.query.grain === 'day' && layout.blocks.length > 0;
   let cells = eligible ? usableCells(sql) : null;
-  const mayFold = !cells || cells.folding;
-  const paused = mayFold && (eligible || cut.source === 'retained_ledger') ? cellPauseReason(sql) : undefined;
-  const pending = eligible && mayFold && !paused ? layout : undefined;
-  const done = ({afterFold,...w}: UsageCandidateSize): UsageCandidateSize => ({ ...w, probe, ...(pending && afterFold ? {afterFold} : {}) });
+  const paused = cellPauseReason(sql);
+  const byteLimit = paused ? completeUsageLimits.inputBytes : undefined;
+  const pending = eligible && (!cells || cells.folding) && !paused ? layout : undefined;
+  const done = ({afterFold,...w}: UsageCandidateSize): UsageCandidateSize => ({ ...w, probe,
+    ...(pending && afterFold ? {afterFold} : {}), ...(paused && !fits(w) ? {paused} : {}) });
   function measureEdges() {
     const edges = cellParts(q, layout, 0).raw.slice(1);
     return charge(gross(sql, edges.map(p => 'SELECT octet_length(event_json) AS bytes FROM ' + p.from), edges.flatMap(p => p.bindings)));
@@ -463,7 +464,7 @@ function measureReport(sql: ReportSql, x: UsageShardInput, q: UsageReportQuery, 
     // that prefix costs more than the complete cells plan, stop probing. It
     // never supplies totals or authorizes execution of a truncated raw plan.
     const limit = cells && cells.tailUpperBound < 8192 ? 8192 : cap;
-    let raw = charge(measurePlan(sql, x, q, cut, 'raw', limit));
+    let raw = charge(measurePlan(sql, x, q, cut, 'raw', limit, undefined, byteLimit));
     const prefix = limit < cap && raw.rows === limit;
     if (!cells || (!prefix && fits(raw) && raw.rows <= 512 && raw.bytes <= 1024 * 1024)) return projected(raw);
     // Rowid gaps can make the span much larger than the actual tail. Prove
@@ -472,10 +473,10 @@ function measureReport(sql: ReportSql, x: UsageShardInput, q: UsageReportQuery, 
       const tail = charge(gross(sql, ['SELECT 8 AS bytes FROM usage_events NOT INDEXED WHERE rowid > ?'], [cells.folded], raw.rows));
       if (tail.rows === raw.rows) return projected(raw);
     }
-    const folded = charge(measurePlan(sql, x, q, cut, 'cells', cap, pending));
+    const folded = charge(measurePlan(sql, x, q, cut, 'cells', cap, pending, byteLimit));
     const cheaper = () => folded.rows + (folded.cellRows ?? 0) <= raw.rows && folded.bytes <= raw.bytes;
     if (fits(folded) && cheaper()) return done(folded);
-    if (prefix) raw = charge(measurePlan(sql, x, q, cut, 'raw'));
+    if (prefix) raw = charge(measurePlan(sql, x, q, cut, 'raw', cap, undefined, byteLimit));
     return fits(folded) && (!fits(raw) || cheaper()) ? done(folded) : projected(raw, folded);
   }
   const lag = completeUsageLimits.candidateRows / 10, share = completeUsageLimits.classifiedBytes / completeUsageLimits.shards;
@@ -488,13 +489,9 @@ function measureReport(sql: ReportSql, x: UsageShardInput, q: UsageReportQuery, 
   // lag and one shard's share of the classified-byte budget: rowid gaps can make the span wide while the real tail is
   // small, and a discarded probe must not exhaust the budget. A raw plan within both is set against the cells plan
   // without rescanning, which stops once raw provably reads fewer rows and no more bytes; otherwise the steps below decide.
-  if (paused && !cells) {
-    const measured = charge(rawProbe(sql, q, cut, completeUsageLimits.candidateRows, completeUsageLimits.inputBytes));
-    return done(fits(measured) ? measured : { ...measured, paused });
-  }
-  const prefix = cells && cells.tailUpperBound > lag ? charge(rawProbe(sql, q, cut, lag, share)) : null;
+  const prefix = !paused && cells && cells.tailUpperBound > lag ? charge(measurePlan(sql, x, q, cut, 'raw', lag + 1, undefined, share)) : null;
   let raw = prefix && prefix.rows <= lag && prefix.bytes <= share ? prefix : null;
-  const viaCells = !cells ? null : raw ? cellsUnlessRawCheaper(sql, x, q, cells.folded, raw, charge) : charge(measurePlan(sql, x, q, cut, 'cells', cap, pending));
+  const viaCells = !cells ? null : raw ? cellsUnlessRawCheaper(sql, x, q, cells.folded, raw, charge) : charge(measurePlan(sql, x, q, cut, 'cells', cap, pending, byteLimit));
   if (viaCells?.plan === 'raw') return done(viaCells);
   if (viaCells && !cells?.tailUpperBound && (viaCells.cellRows ?? 0) <= completeUsageLimits.cellRows) return done(viaCells);
   const cellsFit = viaCells && fits(viaCells) ? viaCells : null;
@@ -502,9 +499,10 @@ function measureReport(sql: ReportSql, x: UsageShardInput, q: UsageReportQuery, 
   if (cellsFit && cellsFit.rows <= completeUsageLimits.totalRows / completeUsageLimits.shards && cellsFit.bytes <= completeUsageLimits.inputBytes / completeUsageLimits.shards) return done(cellsFit);
   // Raw wins only on strictly fewer rows and no more bytes. Reaching
   // the cells row count proves it cannot win; never execute that prefix.
-  raw ??= charge(measurePlan(sql, x, q, cut, 'raw', cellsFit ? cellsFit.rows : cap, pending));
+  raw ??= charge(measurePlan(sql, x, q, cut, 'raw', cellsFit ? cellsFit.rows : cap, pending, byteLimit));
   if (fits(raw) && (!cellsFit || raw.rows < cellsFit.rows && raw.bytes <= cellsFit.bytes)) return done({ ...raw, afterFold: raw.afterFold ?? viaCells?.afterFold });
   if (cellsFit) return done(cellsFit);
+  if (paused) return done(raw);
   if (viaCells && (viaCells.cellRows ?? 0) > completeUsageLimits.cellRows) return done(viaCells);
   // Retryable only while folding can still shrink the work: cells not yet built or rows left to
   // fold, and the partial-slot edges that always stay raw fit on their own. A storage pause or

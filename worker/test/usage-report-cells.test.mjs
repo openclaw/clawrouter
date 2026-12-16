@@ -209,6 +209,18 @@ test('a paused personal report stops at the first excess byte and never publishe
  }
 });
 
+test('a paused mixed plan bounds both probes and keeps a fitting owner range',async t=>{
+ const c=clock(t),f=await completeFixture(t,1),[s]=f.shards.values();await f.personal();
+ bulk(s,1,f.now-hour/2);await fold(c,s);s.sql.databaseSize=9.5*1024**3;
+ const captured=capturedWork(f);
+ bulk(s,16000,f.now-hour/2,0,'bob@example.com','other-');
+ assert.equal(complete(await f.read()).metrics.calls,1);assert.equal(captured[0].plan,'raw');
+ bulk(s,1400,f.now-hour/2,65536,'alice@example.com','mine-');
+ assert.deepEqual(await f.read(),{kind:'unavailable',reason:'capacity'});
+ const w=captured.at(-1);assert.equal(w.paused,'storage');
+ assert.ok(w.probe.bytes>limits.inputBytes&&w.probe.bytes<=2*(limits.inputBytes+66000),JSON.stringify(w));
+});
+
 test('a rejected cells probe is charged to the report even when the raw plan is chosen',{timeout:60000},async t=>{
  const c=clock(t),f=await completeFixture(t,1),s=[...f.shards.values()][0];
  await f.ingest(0,event(f,'a',c.now-hour/2));retained(s);await fold(c,s);
