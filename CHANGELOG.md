@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Bind discovered Fusion sources and read-only policy to scoped repair workers before any repair calls.
+
 - Preserve caller-declared read-only files during Fusion source discovery and bind the policy into selection receipts.
 
 - Give Fusion discovery models bounded validation feedback and retain sanitized tool-failure receipts.
