@@ -168,7 +168,7 @@ test('filters, grouping and 30d range use exact bounded query parameters', async
   await expect(page.getByLabel('Model (exact)', { exact: true })).toHaveValue('');
 });
 
-for (const change of ['tenant move', 'unlocated grant change', 'failed bootstrap', 'conflicting quota', 'failed quota']) test('administrator My usage discards previous data on ' + change, async ({page}) => {
+for (const change of ['tenant move', 'unlocated grant change', 'failed bootstrap', 'conflicting quota', 'moved quota', 'failed quota']) test('administrator My usage discards previous data on ' + change, async ({page}) => {
   let changed = false;
   const fallback = change.endsWith('quota');
   await mockUsage(page, (url, reply) => {
@@ -181,7 +181,8 @@ for (const change of ['tenant move', 'unlocated grant change', 'failed bootstrap
     if (url.pathname === '/v1/entitlements') return reply(entitlements);
     if (url.pathname === '/v1/session/usage') {
       if (changed && change === 'failed quota') return reply({error:{message:'Quota unavailable'}}, 503);
-      return reply({policies:changed ? [] : [{policyId, tenantId, budget, enabled:true}]});
+      if (changed && change === 'conflicting quota') return reply({policies:[]});
+      return reply({policies:[{policyId, tenantId:changed ? 'second' : tenantId, budget, enabled:true}]});
     }
     if (url.pathname === '/v1/admin/bootstrap') {
       if (changed && change === 'failed bootstrap') return reply({error:{message:'Bootstrap unavailable'}}, 503);

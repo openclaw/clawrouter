@@ -30,6 +30,10 @@ import type {
 
 type ManualRetry = { quota?: Promise<void> };
 
+function quotaLocations(rows: AdminUsageRow[]) {
+  return rows.filter(row => row.enabled).map(row => [row.tenantId ?? "default", usagePolicyId(row)]).sort();
+}
+
 export function useConsoleController({ session, credentialOwner, request, scope, verifySession }: {
   session: ReturnType<typeof useSession> & { setValue: (value: SessionResponse) => void };
   credentialOwner: CredentialOperations;
@@ -88,6 +92,7 @@ export function useConsoleController({ session, credentialOwner, request, scope,
     syncDemoAdmin: usage.syncDemoAdmin,
   });
   const [adminPoliciesVerified, setAdminPoliciesVerified] = useState(false);
+  const [adminQuota, setAdminQuota] = useState<string[][]>();
   const personalActive = session.view === "my-usage" || (session.view === "home" && session.value.role !== "admin");
   function personalPolicyScope() {
     if (!personalActive) return;
@@ -98,11 +103,13 @@ export function useConsoleController({ session, credentialOwner, request, scope,
       const locations = adminPoliciesVerified && ids ? access.policies.items
         .filter(policy => policy.enabled && granted.has(policy.policyId))
         .map(policy => [policy.tenantId ?? "default", policy.policyId]).sort() : undefined;
-      const confirmed = locations?.length === granted.size && (!held || (held.length === granted.size && held.every(id => granted.has(id))));
-      return {key: JSON.stringify([held, ids, locations]), confirmed};
+      const confirmed = locations?.length === granted.size
+        && (!held || (held.length === granted.size && held.every(id => granted.has(id))))
+        && (!adminQuota || JSON.stringify(adminQuota) === JSON.stringify(locations));
+      return {key: JSON.stringify([held, ids, locations, adminQuota]), confirmed};
     }
     const locations = usage.loaded && !usage.error
-      ? usage.rows.filter(row => row.enabled).map(row => [row.tenantId ?? "default", usagePolicyId(row)]).sort()
+      ? quotaLocations(usage.rows)
       : held?.length === 0 ? [] : undefined;
     const granted = new Set(held);
     const confirmed = locations !== undefined && (!held || (locations.length === granted.size && locations.every(([, id]) => granted.has(id))));
@@ -284,15 +291,16 @@ export function useConsoleController({ session, credentialOwner, request, scope,
     return request<{ policies: AdminUsageRow[]; usage: UsageSnapshot }>(session.gatewayOrigin, "/v1/session/usage?budgets_only=true", { signal });
   }
 
-  async function personalPolicyIds({ entitlements, entitlementsError, email }: SessionResponse) {
+  async function readPersonalPolicies({ entitlements, entitlementsError, email }: SessionResponse) {
     // Admin key creation only needs held policy IDs. The full session projects the
     // same enabled bindings; older or incomplete projections still need the read.
     if (!entitlementsError && Array.isArray(entitlements?.policies)
       && entitlements.policies.every(policy => typeof policy?.policyId === "string" && policy.policyId.length > 0)
       && browserCatalog(entitlements.catalog, email)) {
-      return entitlements.policies.map(policy => policy.policyId);
+      return {ids: entitlements.policies.map(policy => policy.policyId), quota: undefined};
     }
-    return (await readQuota()).policies.filter(policy => policy.enabled).map(usagePolicyId);
+    const quota = quotaLocations((await readQuota()).policies);
+    return {ids: quota.map(([, id]) => id), quota};
   }
 
   async function loadAdminData(sessionData: SessionResponse, providerData: ProviderResponse, background: boolean, initialWarnings: string[], keySnapshot: number, accessSnapshot: ReturnType<typeof access.captureHydration>) {
@@ -302,15 +310,18 @@ export function useConsoleController({ session, credentialOwner, request, scope,
     const operation = refreshPromiseRef.current;
     const ownsRead = () => scope.isCurrent() && refreshPromiseRef.current === operation;
     let pendingKeys = true, pendingPolicies = true;
-    const [data, policyIds, sessionCredentialsResult] = await Promise.all([
+    const [data, personalPolicies, sessionCredentialsResult] = await Promise.all([
       request<AdminBootstrapResponse>(session.gatewayOrigin, "/v1/admin/bootstrap").catch(error => {
         // A rejected bootstrap retires the operation before pending reads can publish.
         if (ownsRead()) credentialOwner.reportPersonal(keySnapshot, pendingKeys ? null : undefined, pendingPolicies ? null : undefined);
         throw error;
       }),
-      settled(() => personalPolicyIds(sessionData)).then(result => {
+      settled(() => readPersonalPolicies(sessionData)).then(result => {
         pendingPolicies = false;
-        if (ownsRead()) credentialOwner.reportPersonal(keySnapshot, undefined, result.ok ? result.value : null);
+        if (ownsRead()) {
+          setAdminQuota(result.ok ? result.value.quota : undefined);
+          credentialOwner.reportPersonal(keySnapshot, undefined, result.ok ? result.value.ids : null);
+        }
         return result;
       }),
       readPersonalCredentials().then(result => {
@@ -321,13 +332,13 @@ export function useConsoleController({ session, credentialOwner, request, scope,
     ]);
     if (!ownsRead()) return { warnings, complete: false };
     access.hydrateAdmin(data, background, sessionData, providerData.providers, keySnapshot, accessSnapshot);
-    setAdminPoliciesVerified(policyIds.ok);
+    setAdminPoliciesVerified(personalPolicies.ok);
     setGatewayReadiness(readinessMap(data.providers));
     catalog.mergeReadiness(data.providers);
     usage.setAdminOverview(data.overview);
     usage.setTenantSummaries(data.tenants);
     if (!sessionCredentialsResult.ok) warnings = [...warnings, "personal credentials unavailable"];
-    if (!policyIds.ok) warnings = [...warnings, "personal policies unavailable"];
+    if (!personalPolicies.ok) warnings = [...warnings, "personal policies unavailable"];
     const includeUsage = session.view === "home" || session.view === "usage" || Boolean(usage.error);
     const usageFresh = includeUsage ? await usage.refreshLedger(session.gatewayOrigin) : true;
     return { warnings, complete: !warnings.length && usageFresh };
