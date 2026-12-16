@@ -1,0 +1,45 @@
+package repr
+
+import (
+	"strings"
+	"testing"
+	"time"
+)
+
+func TestFusionTypedNilInterface(t *testing.T) {
+	var pointer *time.Time
+	cases := []struct {
+		name         string
+		value        any
+		wantField    bool
+		wantTypedNil bool
+	}{
+		{"typed-zeroer", struct{ Value interface{ IsZero() bool } }{pointer}, true, true},
+		{"typed-any", struct{ Value any }{pointer}, true, true},
+		{"nil-zeroer", struct{ Value interface{ IsZero() bool } }{}, false, false},
+		{"nil-any", struct{ Value any }{}, false, false},
+		{"nil-pointer", struct{ Value *time.Time }{}, false, false},
+		{"zero-time", struct{ Value time.Time }{}, false, false},
+		{"nonzero-time", struct{ Value time.Time }{time.Unix(1, 0).UTC()}, true, false},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			defer func() {
+				if failure := recover(); failure != nil {
+					t.Fatalf("printer panicked: %v", failure)
+				}
+			}()
+			got := String(tc.value, OmitZero(true), NoIndent())
+			if strings.Contains(got, "Value:") != tc.wantField {
+				t.Fatalf("field presence = %v, want %v: %s", strings.Contains(got, "Value:"), tc.wantField, got)
+			}
+			if tc.wantTypedNil && !strings.Contains(got, "Value: (*time.Time)(nil)") {
+				t.Fatalf("typed nil lost: %s", got)
+			}
+			included := String(tc.value, OmitZero(false), OmitEmpty(false), NoIndent())
+			if !strings.Contains(included, "Value:") {
+				t.Fatalf("disabled omission lost field: %s", included)
+			}
+		})
+	}
+}

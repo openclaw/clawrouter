@@ -64,3 +64,5 @@ The next change is a separately qualified public regression contract for repr's 
 [RefineBench (ICLR 2026)](https://proceedings.iclr.cc/paper_files/paper/2026/hash/835b6c04ca2daaa1a682c2eaad4a70ea-Abstract-Conference.html) reports that targeted feedback helps refinement more reliably than unguided self-refinement. Its open-ended checklist tasks differ from these executable Go tasks, so its scores are not a baseline here. It motivates giving every reviewer the same actual verifier feedback.
 
 [WILC (July 2026 preprint)](https://arxiv.org/abs/2607.29087) proposes selecting successor models for the current bottleneck and checking whether each transition improves the solution. Its reported gains do not establish gains for this implementation. The relevant next hypothesis is conditional escalation based on observable failure evidence, after the fixed-policy controls establish whether useful complementarity exists.
+
+The [typed-nil contract qualification](fusion-repr-typed-nil.md) implements the subsequent repr verifier improvement.
