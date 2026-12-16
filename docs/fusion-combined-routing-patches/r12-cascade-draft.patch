@@ -1,0 +1,34 @@
+--- a/exponential.go
++++ b/exponential.go
+@@ -1,6 +1,9 @@
+ package backoff
+ 
+ import (
++	"errors"
++	"math/big"
++
+ 	"math/rand/v2"
+ 	"time"
+ )
+@@ -116,3 +119,21 @@
+ 	// we want a 33% chance for selecting either 1, 2 or 3.
+ 	return time.Duration(minInterval + (random * (maxInterval - minInterval + 1)))
+ }
++
++// ScaleInterval computes floor(base*numerator/denominator) exactly.
++func ScaleInterval(base time.Duration, numerator, denominator uint64) (time.Duration, error) {
++	if base < 0 {
++		return 0, errors.New("base must be nonnegative")
++	}
++	if denominator == 0 {
++		return 0, errors.New("denominator must be nonzero")
++	}
++
++	result := new(big.Int).SetInt64(int64(base))
++	result.Mul(result, new(big.Int).SetUint64(numerator))
++	result.Quo(result, new(big.Int).SetUint64(denominator))
++	if result.Cmp(big.NewInt(1<<63-1)) > 0 {
++		return 0, errors.New("scaled interval exceeds maximum time.Duration")
++	}
++	return time.Duration(result.Int64()), nil
++}

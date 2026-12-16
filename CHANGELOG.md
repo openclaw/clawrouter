@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Publish the five-repeat Fusion routing study with combined visible verification, complete timing and explicit uniform-cascade and cost-matched controls.
+
 - Add an opt-in helper for combining qualified original and public Fusion test suites while keeping hidden grading separate.
 
 - Publish the complete three-arm Fusion routing replication, including hidden outcomes, independent model artifacts and its failed per-task latency gate.
