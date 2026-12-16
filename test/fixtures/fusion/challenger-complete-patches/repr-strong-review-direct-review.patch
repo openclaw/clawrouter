@@ -1,0 +1,110 @@
+--- a/repr.go
++++ b/repr.go
+@@ -152,6 +152,33 @@
+ 
+ var isZeroerType = reflect.TypeFor[isZeroer]()
+ 
++// reference identifies references without confusing equal scalar values with aliases.
++type reference struct {
++	typ reflect.Type
++	ptr uintptr
++	len int
++	cap int
++}
++
++func isZeroValue(v reflect.Value) bool {
++	original := v
++	for v.Kind() == reflect.Interface {
++		if v.IsNil() {
++			return original.IsZero()
++		}
++		v = v.Elem()
++	}
++	// Never invoke a method through a nil pointer, including a typed nil
++	// held in a non-nil interface. The latter is not itself a zero value.
++	if v.Kind() == reflect.Ptr && v.IsNil() {
++		return original.IsZero()
++	}
++	if v.CanInterface() && v.Type().Implements(isZeroerType) {
++		return v.Interface().(isZeroer).IsZero()
++	}
++	return original.IsZero()
++}
++
+ func (p *Printer) nextIndent(indent string) string {
+ 	if p.indent != "" {
+ 		return indent + p.indent
+@@ -172,7 +199,7 @@
+ 		if i > 0 {
+ 			fmt.Fprint(p.w, " ")
+ 		}
+-		p.reprValue(map[reflect.Value]bool{}, reflect.ValueOf(v), "", true, false)
++		p.reprValue(map[reference]bool{}, reflect.ValueOf(v), "", true, false)
+ 	}
+ }
+ 
+@@ -182,25 +209,44 @@
+ 		if i > 0 {
+ 			fmt.Fprint(p.w, " ")
+ 		}
+-		p.reprValue(map[reflect.Value]bool{}, reflect.ValueOf(v), "", true, false)
++		p.reprValue(map[reference]bool{}, reflect.ValueOf(v), "", true, false)
+ 	}
+ 	fmt.Fprintln(p.w)
+ }
+ 
+ // showType is true if struct types should be shown. isAnyValue is true if the containing value is an "any" type.
+-func (p *Printer) reprValue(seen map[reflect.Value]bool, v reflect.Value, indent string, showStructType bool, isAnyValue bool) { // nolint: gocyclo
+-	if seen[v] {
+-		fmt.Fprint(p.w, "...")
++func (p *Printer) reprValue(seen map[reference]bool, v reflect.Value, indent string, showStructType bool, isAnyValue bool) { // nolint: gocyclo
++	if v.Kind() == reflect.Invalid || (v.Kind() == reflect.Ptr || v.Kind() == reflect.Map || v.Kind() == reflect.Chan || v.Kind() == reflect.Slice || v.Kind() == reflect.Func || v.Kind() == reflect.Interface) && v.IsNil() {
++		if v.IsValid() && v.Kind() != reflect.Interface && isAnyValue {
++			fmt.Fprintf(p.w, "(%s)(nil)", substAny(v.Type()))
++		} else {
++			fmt.Fprint(p.w, "nil")
++		}
+ 		return
+ 	}
+-	seen[v] = true
+-	defer delete(seen, v)
+-
+-	if v.Kind() == reflect.Invalid || (v.Kind() == reflect.Ptr || v.Kind() == reflect.Map || v.Kind() == reflect.Chan || v.Kind() == reflect.Slice || v.Kind() == reflect.Func || v.Kind() == reflect.Interface) && v.IsNil() {
+-		fmt.Fprint(p.w, "nil")
+-		return
+-	}
+ 	t := v.Type()
++
++	var ref reference
++	switch v.Kind() {
++	case reflect.Ptr:
++		ref = reference{typ: t, ptr: v.Pointer()}
++	case reflect.Map:
++		ref = reference{typ: t, ptr: uintptr(v.UnsafePointer())}
++	case reflect.Slice:
++		if v.Len() > 0 {
++			ref = reference{typ: t, ptr: v.Pointer(), len: v.Len(), cap: v.Cap()}
++		}
++	}
++	if ref.typ != nil {
++		if seen[ref] {
++			if v.Kind() == reflect.Ptr {
++				fmt.Fprint(p.w, "&")
++			}
++			fmt.Fprint(p.w, "...")
++			return
++		}
++		seen[ref] = true
++	}
+ 
+ 	if t == byteSliceType {
+ 		fmt.Fprintf(p.w, "[]byte(%q)", v.Bytes())
+@@ -299,7 +345,7 @@
+ 					continue
+ 				}
+ 
+-				if p.omitZero && ((ft.Implements(isZeroerType) && f.CanInterface() && f.Interface().(isZeroer).IsZero()) || f.IsZero()) {
++				if p.omitZero && isZeroValue(f) {
+ 					continue
+ 				}
+ 

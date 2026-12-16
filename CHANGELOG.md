@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Record the complete challenger-panel review result and separately labelled post-hoc cheap-first routing replay.
+
 - Record the two-contract repr comparison with a local cross-review improvement and a failed primary cheap-repair gate.
 
 - Add a native-qualified repr zero-method precedence contract that preserves passing controls and rejects known repair regressions.

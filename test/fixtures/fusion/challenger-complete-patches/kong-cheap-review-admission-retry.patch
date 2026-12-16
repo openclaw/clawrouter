@@ -1,0 +1,138 @@
+--- a/callbacks.go
++++ b/callbacks.go
+@@ -139,33 +139,38 @@
+ 		return
+ 	}
+ 
+-	if method := getMethod(value, name); method.IsValid() {
+-		methods = append(methods, method)
+-	}
+-
+ 	if value.Kind() != reflect.Struct {
++		if method := getMethod(value, name); method.IsValid() {
++			methods = append(methods, method)
++		}
+ 		return
+ 	}
+-	// If the current value is a struct, also consider embedded fields.
+-	// Two kinds of embedded fields are considered if they're exported:
+-	//
+-	//   - standard Go embedded fields
+-	//   - fields tagged with `embed:""`
++
++	// Collect embedded methods first so a method promoted from an embedded
++	// field is not also invoked through the outer value.
+ 	t := value.Type()
+ 	for i := 0; i < value.NumField(); i++ {
+ 		fieldValue := value.Field(i)
+ 		field := t.Field(i)
+-
+ 		if !field.IsExported() {
+ 			continue
+ 		}
+-
+-		// Consider a field embedded if it's actually embedded
+-		// or if it's tagged with `embed:""`.
+ 		_, isEmbedded := field.Tag.Lookup("embed")
+-		isEmbedded = isEmbedded || field.Anonymous
+-		if isEmbedded {
++		if isEmbedded || field.Anonymous {
+ 			methods = append(methods, getMethods(fieldValue, name)...)
++		}
++	}
++
++	if method := getMethod(value, name); method.IsValid() {
++		promoted := false
++		for _, embedded := range methods {
++			if method.Pointer() == embedded.Pointer() {
++				promoted = true
++				break
++			}
++		}
++		if !promoted {
++			methods = append([]reflect.Value{method}, methods...)
+ 		}
+ 	}
+ 	return
+--- a/context.go
++++ b/context.go
+@@ -232,7 +232,7 @@
+ 			value = node.Target
+ 			desc = node.Path()
+ 		}
+-		if validate := isValidatable(value); validate != nil {
++		for _, validate := range embeddedValidatables(value) {
+ 			if err := validate.Validate(c); err != nil {
+ 				if desc != "" {
+ 					return fmt.Errorf("%s: %w", desc, err)
+@@ -1178,6 +1178,70 @@
+ 	return nil
+ }
+ 
++func validationMethodPointer(v reflect.Value) uintptr {
++	if !v.IsValid() {
++		return 0
++	}
++	if validate, ok := v.Interface().(validatable); ok {
++		return reflect.ValueOf(validate.Validate).Pointer()
++	}
++	if validate, ok := v.Interface().(extendedValidatable); ok {
++		return reflect.ValueOf(validate.Validate).Pointer()
++	}
++	if v.CanAddr() {
++		return validationMethodPointer(v.Addr())
++	}
++	return 0
++}
++
++func embeddedValidatables(v reflect.Value) []extendedValidatable {
++	if !v.IsValid() || (v.Kind() == reflect.Ptr && v.IsNil()) {
++		return nil
++	}
++	validate := isValidatable(v)
++	methodPointer := validationMethodPointer(v)
++	value := v
++	if value.Kind() == reflect.Ptr {
++		value = value.Elem()
++	}
++
++	var children []extendedValidatable
++	if value.IsValid() && value.Kind() == reflect.Struct {
++		t := value.Type()
++		for i := 0; i < value.NumField(); i++ {
++			field := t.Field(i)
++			if !field.IsExported() {
++				continue
++			}
++			fieldValue := value.Field(i)
++			if field.Type == reflect.TypeOf(Plugins{}) {
++				for j := 0; j < fieldValue.Len(); j++ {
++					plugin := fieldValue.Index(j)
++					if plugin.Kind() == reflect.Interface && !plugin.IsNil() {
++						plugin = plugin.Elem()
++					}
++					children = append(children, embeddedValidatables(plugin)...)
++				}
++				continue
++			}
++			_, taggedEmbed := field.Tag.Lookup("embed")
++			if field.Anonymous || taggedEmbed {
++				children = append(children, embeddedValidatables(fieldValue)...)
++			}
++		}
++	}
++
++	if validate == nil {
++		return children
++	}
++	for _, child := range children {
++		if childPointer := reflect.ValueOf(child).Pointer(); childPointer == methodPointer && methodPointer != 0 {
++			return children
++		}
++	}
++	return append([]extendedValidatable{validate}, children...)
++}
++
+ func atLeastOneEnvSet(envs []string) bool {
+ 	for _, env := range envs {
+ 		if _, ok := os.LookupEnv(env); ok {

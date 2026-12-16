@@ -29,3 +29,5 @@ This is a local cross-review improvement over both cheap self-review and the fre
 The primary cheap-repair continuation target failed because cheap self-review and direct strong did not pass. The separately reported cross-review improvement is positive. It motivates a newly frozen comparison on the whole fixed challenger panel, including the sources that did not improve earlier; it does not qualify a default routing change.
 
 The run used four new model calls and ten native checks, including fresh public checks of both saved prefixes. Physical estimated model spending was $0.133763, leaving $48.522264 in the campaign. The [result fixture](../test/fixtures/fusion/repr-complete-feedback-results.json) retains all four attempts, current prefix verdicts, selected outcomes, costs, timing fields and patches. All four patches reapplied byte-identically. Private replay verified all four generation receipts, ten native receipts and the controller decisions without new execution.
+
+The [fresh whole-panel follow-up](fusion-challenger-complete.md) did not reproduce this local cross-review gain.

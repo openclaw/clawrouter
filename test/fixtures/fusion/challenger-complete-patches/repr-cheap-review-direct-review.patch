@@ -1,0 +1,85 @@
+--- a/repr.go
++++ b/repr.go
+@@ -152,6 +152,43 @@
+ 
+ var isZeroerType = reflect.TypeFor[isZeroer]()
+ 
++func zeroValue(v reflect.Value) bool {
++	if v.Kind() == reflect.Interface {
++		if v.IsNil() {
++			return true
++		}
++		dynamic := v.Elem()
++		// A typed nil inside an interface is not a zero interface value.
++		if dynamic.Kind() == reflect.Ptr && dynamic.IsNil() {
++			return false
++		}
++		if dynamic.CanInterface() && dynamic.Type().Implements(isZeroerType) {
++			return dynamic.Interface().(isZeroer).IsZero()
++		}
++		return v.IsZero()
++	}
++	// Do not invoke methods on nil pointers: their receiver methods may panic.
++	if v.Kind() == reflect.Ptr && v.IsNil() {
++		return true
++	}
++	if v.CanInterface() && v.Type().Implements(isZeroerType) {
++		return v.Interface().(isZeroer).IsZero()
++	}
++	return v.IsZero()
++}
++
++func tracksIdentity(v reflect.Value) bool {
++	if !v.IsValid() {
++		return false
++	}
++	switch v.Kind() {
++	case reflect.Ptr, reflect.Map, reflect.Chan, reflect.Slice, reflect.Func:
++		return !v.IsNil()
++	default:
++		return false
++	}
++}
++
+ func (p *Printer) nextIndent(indent string) string {
+ 	if p.indent != "" {
+ 		return indent + p.indent
+@@ -189,15 +226,22 @@
+ 
+ // showType is true if struct types should be shown. isAnyValue is true if the containing value is an "any" type.
+ func (p *Printer) reprValue(seen map[reflect.Value]bool, v reflect.Value, indent string, showStructType bool, isAnyValue bool) { // nolint: gocyclo
+-	if seen[v] {
+-		fmt.Fprint(p.w, "...")
+-		return
+-	}
+-	seen[v] = true
+-	defer delete(seen, v)
++	if tracksIdentity(v) {
++		if seen[v] {
++			fmt.Fprint(p.w, "...")
++			return
++		}
++		// Keep identities for the whole representation so repeated references
++		// are rendered as shared, as well as preventing recursive traversal.
++		seen[v] = true
++	}
+ 
+ 	if v.Kind() == reflect.Invalid || (v.Kind() == reflect.Ptr || v.Kind() == reflect.Map || v.Kind() == reflect.Chan || v.Kind() == reflect.Slice || v.Kind() == reflect.Func || v.Kind() == reflect.Interface) && v.IsNil() {
+-		fmt.Fprint(p.w, "nil")
++		if isAnyValue && v.Kind() == reflect.Ptr {
++			fmt.Fprintf(p.w, "(%s)(nil)", substAny(v.Type()))
++		} else {
++			fmt.Fprint(p.w, "nil")
++		}
+ 		return
+ 	}
+ 	t := v.Type()
+@@ -299,7 +343,7 @@
+ 					continue
+ 				}
+ 
+-				if p.omitZero && ((ft.Implements(isZeroerType) && f.CanInterface() && f.Interface().(isZeroer).IsZero()) || f.IsZero()) {
++				if p.omitZero && zeroValue(f) {
+ 					continue
+ 				}
+ 
