@@ -168,22 +168,26 @@ test('filters, grouping and 30d range use exact bounded query parameters', async
   await expect(page.getByLabel('Model (exact)', { exact: true })).toHaveValue('');
 });
 
-for (const change of ['tenant under the same ID', 'grant without a known location']) test('administrator My usage retires a changed ' + change, async ({page}) => {
+for (const change of ['tenant move', 'unlocated grant change', 'failed bootstrap']) test('administrator My usage discards previous data on ' + change, async ({page}) => {
   let tenantId = 'first';
-  const located = change === 'tenant under the same ID';
+  const located = change !== 'unlocated grant change';
   await mockUsage(page, (url, reply) => {
     const policyId = located ? 'held' : tenantId;
     if (url.pathname === '/v1/session') return reply({...fixtureResponses[url.pathname] as object, role:'admin',
       entitlements:{providers:[], policies:[{policyId, budget:{configured:false, ledger:'unmetered'}}],
         catalog:{version:'clawrouter.client-catalog.v1', scope:{authType:'access', credentialId:null, principalId:'member@example.com'}, providers:[]}}});
+    if (url.pathname === '/v1/admin/bootstrap' && change === 'failed bootstrap' && tenantId === 'second') {
+      return reply({error:{message:'Bootstrap unavailable'}}, 503);
+    }
     if (url.pathname === '/v1/admin/bootstrap') return reply({policies:located ? [{policyId, tenantId, enabled:true, providers:[],
       grantRouting:{strategy:'priority', stickiness:'none', failover:true, staleState:'allow', staleAfterSeconds:300, eligibleGrants:{}}}] : [],
       credentials:[], users:[], bindings:[], grants:[], rules:[], providers:[], connections:[], tenants:[], overview:{}, fusion:{enabled:false, adviserModels:[]}});
     if (url.pathname.endsWith('/report') && tenantId === 'second') return reply({error:{message:'Usage unavailable'}}, 503);
   });
   await page.goto('/dashboard/my-usage');
-  await expect(summary(page).locator('.personalGlance')).toBeVisible();
   await expect(page.locator('.connectionMeta strong')).toHaveText('Connected');
+  await page.getByRole('button', {name:'Refresh report', exact:true}).click();
+  await expect(summary(page).locator('.personalGlance')).toBeVisible();
   tenantId = 'second';
   await page.evaluate(() => window.dispatchEvent(new Event('focus')));
   await expect(page.locator('.connectionMeta strong')).toHaveText('Report unavailable');

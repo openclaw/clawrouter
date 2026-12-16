@@ -87,6 +87,7 @@ export function useConsoleController({ session, credentialOwner, request, scope,
     },
     syncDemoAdmin: usage.syncDemoAdmin,
   });
+  const [adminPoliciesVerified, setAdminPoliciesVerified] = useState(false);
   const personalActive = session.view === "my-usage" || (session.view === "home" && session.value.role !== "admin");
   function personalPolicyScope() {
     if (!personalActive) return;
@@ -95,11 +96,12 @@ export function useConsoleController({ session, credentialOwner, request, scope,
       const ids = held ?? (credentialOwner.rows.policyRead === "ready" ? selfServiceKeys.policyIds : undefined);
       if (!ids) return;
       const granted = new Set(ids);
-      const locations = access.policies.items.filter(policy => policy.enabled && granted.has(policy.policyId))
-        .map(policy => [policy.tenantId ?? "default", policy.policyId]).sort();
-      return {key: JSON.stringify([ids, locations]), confirmed: locations.length === granted.size};
+      const locations = adminPoliciesVerified ? access.policies.items
+        .filter(policy => policy.enabled && granted.has(policy.policyId))
+        .map(policy => [policy.tenantId ?? "default", policy.policyId]).sort() : undefined;
+      return {key: JSON.stringify([ids, locations]), confirmed: locations?.length === granted.size};
     }
-    const locations = usage.loaded
+    const locations = usage.loaded && !usage.error
       ? usage.rows.filter(row => row.enabled).map(row => [row.tenantId ?? "default", usagePolicyId(row)]).sort()
       : held?.length === 0 ? [] : undefined;
     const granted = new Set(held);
@@ -262,6 +264,7 @@ export function useConsoleController({ session, credentialOwner, request, scope,
       publishStatus?.(oauthCallbackStatus() ?? "connected");
     } catch (caught) {
       if (!scope.isCurrent()) return;
+      if (session.value.role === "admin") setAdminPoliciesVerified(false);
       if (!catalogVerified) catalog.markUnavailable();
       const message = errorMessage(caught);
       if (!catalogVerified) credentialOwner.reportPersonal(keySnapshot, null, null);
@@ -318,6 +321,7 @@ export function useConsoleController({ session, credentialOwner, request, scope,
     ]);
     if (!ownsRead()) return { warnings, complete: false };
     access.hydrateAdmin(data, background, sessionData, providerData.providers, keySnapshot, accessSnapshot);
+    setAdminPoliciesVerified(true);
     setGatewayReadiness(readinessMap(data.providers));
     catalog.mergeReadiness(data.providers);
     usage.setAdminOverview(data.overview);
