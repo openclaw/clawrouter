@@ -1,0 +1,145 @@
+package toml_test
+
+import (
+	"bytes"
+	"fmt"
+	"reflect"
+	"strings"
+	"testing"
+
+	"github.com/pelletier/go-toml/v2"
+)
+
+func TestFusionCommentedValueContract(t *testing.T) {
+	type leaf struct {
+		Label string
+		Items []int
+	}
+	type branch struct{ Child leaf }
+
+	cases := []struct {
+		name      string
+		commented interface{}
+		plain     interface{}
+	}{
+		{"string", struct {
+			Value string `toml:"value,commented,multiline"`
+		}{"first\nsecond"}, struct {
+			Value string `toml:"value,multiline"`
+		}{"first\nsecond"}},
+		{"trailing_newline", struct {
+			Value string `toml:"value,commented,multiline"`
+		}{"first\nsecond\n"}, struct {
+			Value string `toml:"value,multiline"`
+		}{"first\nsecond\n"}},
+		{"tag_array", struct {
+			Value []int `toml:"value,commented,multiline"`
+		}{[]int{3, 5, 8}}, struct {
+			Value []int `toml:"value,multiline"`
+		}{[]int{3, 5, 8}}},
+		{"option_array", struct {
+			Value []string `toml:"value,commented"`
+		}{[]string{"first", "second"}}, struct {
+			Value []string `toml:"value"`
+		}{[]string{"first", "second"}}},
+		{"commented_table", struct {
+			Value leaf `toml:"value,commented"`
+		}{leaf{"alpha", []int{2, 4}}}, struct {
+			Value leaf `toml:"value"`
+		}{leaf{"alpha", []int{2, 4}}}},
+		{"commented_nested_table", struct {
+			Value branch `toml:"value,commented"`
+		}{branch{leaf{"beta", []int{6, 8}}}}, struct {
+			Value branch `toml:"value"`
+		}{branch{leaf{"beta", []int{6, 8}}}}},
+	}
+	for _, tc := range cases {
+		for _, nested := range []bool{false, true} {
+			for _, tables := range []bool{false, true} {
+				for _, arrays := range []bool{false, true} {
+					for indentIndex, indent := range []string{"  ", "    ", "\t"} {
+						t.Run(fmt.Sprintf("%s/nested_%t/tables_%t/arrays_%t/indent_%d", tc.name, nested, tables, arrays, indentIndex), func(t *testing.T) {
+							value := tc.commented
+							if nested {
+								value = struct {
+									Container interface{} `toml:"container"`
+								}{value}
+							}
+							var buf bytes.Buffer
+							enc := toml.NewEncoder(&buf).SetArraysMultiline(arrays).SetIndentTables(tables).SetIndentSymbol(indent)
+							if err := enc.Encode(value); err != nil {
+								t.Fatal(err)
+							}
+							out := buf.String()
+							plain := tc.plain
+							if nested {
+								plain = struct {
+									Container interface{} `toml:"container"`
+								}{plain}
+							}
+							var plainBuf bytes.Buffer
+							plainEnc := toml.NewEncoder(&plainBuf).SetArraysMultiline(arrays).SetIndentTables(tables).SetIndentSymbol(indent)
+							if err := plainEnc.Encode(plain); err != nil {
+								t.Fatal(err)
+							}
+							var projected, expected []string
+							for _, line := range strings.Split(out, "\n") {
+								line = strings.TrimPrefix(line, "# ")
+								if strings.TrimSpace(line) != "" {
+									projected = append(projected, line)
+								}
+							}
+							for _, line := range strings.Split(plainBuf.String(), "\n") {
+								if strings.TrimSpace(line) != "" {
+									expected = append(expected, line)
+								}
+							}
+							if !reflect.DeepEqual(projected, expected) {
+								t.Fatalf("comment projection changed rendering: got %q want %q", projected, expected)
+							}
+							found := false
+							for _, line := range strings.Split(out, "\n") {
+								trimmed := strings.TrimSpace(line)
+								if trimmed == "" || (nested && trimmed == "[container]") {
+									continue
+								}
+								found = true
+								if !strings.HasPrefix(line, "#") {
+									t.Fatalf("value line is not a column-zero comment: %q in %q", line, out)
+								}
+							}
+							if !found {
+								t.Fatalf("commented value disappeared: %q", out)
+							}
+							var decoded map[string]interface{}
+							if err := toml.Unmarshal(buf.Bytes(), &decoded); err != nil {
+								t.Fatalf("commented output is invalid TOML: %v in %q", err, out)
+							}
+							if nested {
+								container, ok := decoded["container"].(map[string]interface{})
+								if !ok || len(decoded) != 1 || len(container) != 0 {
+									t.Fatalf("commented value remained active: %#v", decoded)
+								}
+							} else if len(decoded) != 0 {
+								t.Fatalf("commented value remained active: %#v", decoded)
+							}
+						})
+					}
+				}
+			}
+		}
+		t.Run(tc.name+"/uncommented_roundtrip", func(t *testing.T) {
+			var buf bytes.Buffer
+			if err := toml.NewEncoder(&buf).SetArraysMultiline(true).Encode(tc.plain); err != nil {
+				t.Fatal(err)
+			}
+			target := reflect.New(reflect.TypeOf(tc.plain))
+			if err := toml.Unmarshal(buf.Bytes(), target.Interface()); err != nil {
+				t.Fatal(err)
+			}
+			if !reflect.DeepEqual(target.Elem().Interface(), tc.plain) {
+				t.Fatalf("uncommented value changed: got %#v want %#v", target.Elem().Interface(), tc.plain)
+			}
+		})
+	}
+}

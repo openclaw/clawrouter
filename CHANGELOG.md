@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Add a native-qualified TOML commented-value contract that detects a known public-verifier false acceptance.
+
 - Record the complete low-effort draft, verified repair and fresh-fallback comparison against current routing and direct strong controls.
 
 - Record the controlled low-versus-medium initial-draft reasoning-effort study with complete correctness and cost gates.
