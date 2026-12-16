@@ -1,0 +1,221 @@
+{
+  "protocolSha256": "9ff54365374cc41e07c580f989368e8c2bada1238fff2b487d2f625db1845158",
+  "events": [
+    {
+      "pair": 1,
+      "arm": "candidate",
+      "repairCalls": 1,
+      "models": [
+        "openai/gpt-6.1-sol"
+      ],
+      "workerIds": [
+        "fusion-worker-repair"
+      ],
+      "configuredEffort": "medium",
+      "repairPublicPassed": true,
+      "admissions": [
+        {
+          "id": "distance",
+          "phase": "initial",
+          "path": "distance/levenshtein.go",
+          "status": "admitted",
+          "recoveredEdits": 0,
+          "completedLineEndings": 4
+        },
+        {
+          "id": "shellwords",
+          "phase": "initial",
+          "path": "shellwords/shellwords.go",
+          "status": "admitted",
+          "recoveredEdits": 0,
+          "completedLineEndings": 0
+        },
+        {
+          "id": "fusion-worker-repair",
+          "phase": "worker-repair",
+          "path": "shellwords/shellwords.go",
+          "status": "admitted",
+          "recoveredEdits": 0,
+          "completedLineEndings": 0,
+          "repairSource": "candidate",
+          "sourceSha256": "bee916eda399d3336f548d495d4f967edbdfc029424546ff0c5a25f1d48a4474"
+        }
+      ],
+      "repairSources": [
+        "candidate"
+      ]
+    },
+    {
+      "pair": 1,
+      "arm": "control",
+      "repairCalls": 0,
+      "models": [],
+      "workerIds": [],
+      "configuredEffort": "medium",
+      "repairPublicPassed": null,
+      "admissions": [
+        {
+          "id": "distance",
+          "phase": "initial",
+          "path": "distance/levenshtein.go",
+          "status": "admitted",
+          "recoveredEdits": 0,
+          "completedLineEndings": 1
+        },
+        {
+          "id": "shellwords",
+          "phase": "initial",
+          "path": "shellwords/shellwords.go",
+          "status": "admitted",
+          "recoveredEdits": 0,
+          "completedLineEndings": 0
+        },
+        {
+          "id": "fusion-fallback",
+          "phase": "fallback",
+          "path": null,
+          "status": "admitted",
+          "recoveredEdits": 0,
+          "completedLineEndings": 1
+        }
+      ],
+      "repairSources": []
+    },
+    {
+      "pair": 2,
+      "arm": "control",
+      "repairCalls": 0,
+      "models": [],
+      "workerIds": [],
+      "configuredEffort": "medium",
+      "repairPublicPassed": null,
+      "admissions": [
+        {
+          "id": "distance",
+          "phase": "initial",
+          "path": "distance/levenshtein.go",
+          "status": "admitted",
+          "recoveredEdits": 0,
+          "completedLineEndings": 1
+        },
+        {
+          "id": "shellwords",
+          "phase": "initial",
+          "path": "shellwords/shellwords.go",
+          "status": "admitted",
+          "recoveredEdits": 0,
+          "completedLineEndings": 0
+        },
+        {
+          "id": "fusion-fallback",
+          "phase": "fallback",
+          "path": null,
+          "status": "admitted",
+          "recoveredEdits": 0,
+          "completedLineEndings": 0
+        }
+      ],
+      "repairSources": []
+    },
+    {
+      "pair": 2,
+      "arm": "candidate",
+      "repairCalls": 0,
+      "models": [],
+      "workerIds": [],
+      "configuredEffort": "medium",
+      "repairPublicPassed": null,
+      "admissions": [
+        {
+          "id": "distance",
+          "phase": "initial",
+          "path": "distance/levenshtein.go",
+          "status": "admitted",
+          "recoveredEdits": 0,
+          "completedLineEndings": 0
+        },
+        {
+          "id": "shellwords",
+          "phase": "initial",
+          "path": "shellwords/shellwords.go",
+          "status": "admitted",
+          "recoveredEdits": 0,
+          "completedLineEndings": 3
+        }
+      ],
+      "repairSources": []
+    },
+    {
+      "pair": 3,
+      "arm": "candidate",
+      "repairCalls": 1,
+      "models": [
+        "openai/gpt-6.1-sol"
+      ],
+      "workerIds": [
+        "fusion-worker-repair"
+      ],
+      "configuredEffort": "medium",
+      "repairPublicPassed": true,
+      "admissions": [
+        {
+          "id": "distance",
+          "phase": "initial",
+          "path": "distance/levenshtein.go",
+          "status": "admitted",
+          "recoveredEdits": 0,
+          "completedLineEndings": 0
+        },
+        {
+          "id": "shellwords",
+          "phase": "initial",
+          "path": "shellwords/shellwords.go",
+          "status": "admitted",
+          "recoveredEdits": 0,
+          "completedLineEndings": 3
+        },
+        {
+          "id": "fusion-worker-repair",
+          "phase": "worker-repair",
+          "path": "distance/levenshtein.go",
+          "status": "admitted",
+          "recoveredEdits": 0,
+          "completedLineEndings": 0,
+          "repairSource": "candidate",
+          "sourceSha256": "dd8cb889aa8177ac731573902c7c759b53966331d7d6031e1fb8105266503750"
+        }
+      ],
+      "repairSources": [
+        "candidate"
+      ]
+    },
+    {
+      "pair": 3,
+      "arm": "control",
+      "repairCalls": 0,
+      "models": [],
+      "workerIds": [],
+      "configuredEffort": "medium",
+      "repairPublicPassed": null,
+      "admissions": [
+        {
+          "id": "distance",
+          "phase": "initial",
+          "path": "distance/levenshtein.go",
+          "status": "admitted",
+          "recoveredEdits": 0,
+          "completedLineEndings": 0
+        },
+        {
+          "id": "shellwords",
+          "phase": "initial",
+          "path": "shellwords/shellwords.go",
+          "status": "admitted",
+          "recoveredEdits": 0,
+          "completedLineEndings": 0
+        }
+      ],
+      "repairSources": []
+    }
+  ]
+}
