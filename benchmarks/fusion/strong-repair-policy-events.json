@@ -1,0 +1,73 @@
+{
+  "protocolSha256": "ac55092725bd21a98c24a15b58e474f5abb6815cc48401a356af3bcdbd111148",
+  "events": [
+    {
+      "pair": 1,
+      "repairCalls": 0,
+      "models": [],
+      "configuredEffort": "medium",
+      "repairPublicPassed": null,
+      "admissions": [
+        {
+          "id": "distance",
+          "phase": "initial",
+          "path": "distance/levenshtein.go",
+          "status": "admitted",
+          "recoveredEdits": 0,
+          "completedLineEndings": 1
+        },
+        {
+          "id": "shellwords",
+          "phase": "initial",
+          "path": "shellwords/shellwords.go",
+          "status": "admitted",
+          "recoveredEdits": 0,
+          "completedLineEndings": 2
+        },
+        {
+          "id": "fusion-fallback",
+          "phase": "fallback",
+          "path": null,
+          "status": "admitted",
+          "recoveredEdits": 0,
+          "completedLineEndings": 1
+        }
+      ]
+    },
+    {
+      "pair": 2,
+      "repairCalls": 1,
+      "models": [
+        "openai/gpt-6.1-sol"
+      ],
+      "configuredEffort": "medium",
+      "repairPublicPassed": true,
+      "admissions": [
+        {
+          "id": "distance",
+          "phase": "initial",
+          "path": "distance/levenshtein.go",
+          "status": "admitted",
+          "recoveredEdits": 0,
+          "completedLineEndings": 3
+        },
+        {
+          "id": "shellwords",
+          "phase": "initial",
+          "path": "shellwords/shellwords.go",
+          "status": "admitted",
+          "recoveredEdits": 0,
+          "completedLineEndings": 2
+        },
+        {
+          "id": "fusion-worker-repair",
+          "phase": "worker-repair",
+          "path": "distance/levenshtein.go",
+          "status": "admitted",
+          "recoveredEdits": 0,
+          "completedLineEndings": 0
+        }
+      ]
+    }
+  ]
+}
