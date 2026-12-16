@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Record the failed five-pair codec repeatability gate, preserving rejected attempts and correcting the scope of the initial cheap-first result.
+
 - Add complete paired cost-replication summaries that reject missing outcomes and retain failed-sample spend.
 
 - Add reproducible append-decoding fixtures and a separate-task cheap-first comparison covering buffer reuse, invalid-input atomicity and zero allocation.

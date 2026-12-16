@@ -1,0 +1,83 @@
+--- a/base36.go
++++ b/base36.go
+@@ -141,3 +141,80 @@
+ 	// it's all zeroes
+ 	return binu[:outidx:outidx], nil
+ }
++
++// AppendDecode appends the bytes represented by s to dst.
++func AppendDecode(dst []byte, s string) ([]byte, error) {
++	if len(s) == 0 {
++		return dst, fmt.Errorf("can not decode zero-length string")
++	}
++
++	zcnt := 0
++	for zcnt < len(s) && s[zcnt] == '0' {
++		zcnt++
++	}
++	for i := 0; i < len(s); i++ {
++		b := s[i]
++		if b > maxDigitOrdinal || revAlphabet[b] > maxDigitValueB36 {
++			return dst, fmt.Errorf("invalid base36 character (%q)", b)
++		}
++	}
++
++	available := cap(dst) - len(dst)
++	if available > len(s) {
++		available = len(s)
++	}
++	scratch := dst[len(dst):cap(dst)][:available]
++	for i := range scratch {
++		scratch[i] = 0
++	}
++
++	overflow := false
++	for i := zcnt; i < len(s); i++ {
++		carry := uint16(revAlphabet[s[i]])
++		for j := len(scratch) - 1; j >= 0; j-- {
++			t := uint16(scratch[j])*36 + carry
++			scratch[j] = byte(t)
++			carry = t >> 8
++		}
++		if carry != 0 {
++			overflow = true
++			break
++		}
++	}
++
++	first := 0
++	for first < len(scratch) && scratch[first] == 0 {
++		first++
++	}
++	valueLen := len(scratch) - first
++	outLen := zcnt + valueLen
++	if !overflow && outLen <= available {
++		copy(scratch[zcnt:zcnt+valueLen], scratch[first:])
++		for i := 0; i < zcnt; i++ {
++			scratch[i] = 0
++		}
++		return dst[:len(dst)+outLen], nil
++	}
++
++	// The result cannot fit in dst's remaining capacity. Use a full-width
++	// temporary area, then return only the significant bytes and leading zeros.
++	out := make([]byte, len(dst)+len(s))
++	copy(out, dst)
++	work := out[len(dst):]
++	for i := zcnt; i < len(s); i++ {
++		carry := uint16(revAlphabet[s[i]])
++		for j := len(work) - 1; j >= 0; j-- {
++			t := uint16(work[j])*36 + carry
++			work[j] = byte(t)
++			carry = t >> 8
++		}
++	}
++	first = 0
++	for first < len(work) && work[first] == 0 {
++		first++
++	}
++	valueLen = len(work) - first
++	copy(work[zcnt:zcnt+valueLen], work[first:])
++	outLen = zcnt + valueLen
++	return out[:len(dst)+outLen], nil
++}

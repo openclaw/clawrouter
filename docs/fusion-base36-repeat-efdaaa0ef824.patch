@@ -1,0 +1,52 @@
+--- a/base36.go
++++ b/base36.go
+@@ -141,3 +141,49 @@
+ 	// it's all zeroes
+ 	return binu[:outidx:outidx], nil
+ }
++
++// AppendDecode appends the bytes represented by s to dst. Each leading ASCII
++// zero represents one zero byte. On invalid input, dst and its backing array
++// are left unchanged.
++func AppendDecode(dst []byte, s string) ([]byte, error) {
++	if len(s) == 0 {
++		return dst, fmt.Errorf("can not decode zero-length string")
++	}
++
++	// Validate before writing anything, including beyond the original length.
++	// Checking bytes also rejects all non-ASCII and malformed UTF-8 input.
++	for i := 0; i < len(s); i++ {
++		c := s[i]
++		if c > maxDigitOrdinal || revAlphabet[c] > maxDigitValueB36 {
++			return dst, fmt.Errorf("invalid base36 character (%q)", c)
++		}
++	}
++
++	zcnt := 0
++	for zcnt < len(s) && s[zcnt] == '0' {
++		dst = append(dst, 0)
++		zcnt++
++	}
++
++	// Build the numeric portion little-endian directly in the destination.
++	// Its length only grows toward the final decoded size, so append reuses
++	// the original backing array whenever that final size fits.
++	start := len(dst)
++	for i := zcnt; i < len(s); i++ {
++		carry := int(revAlphabet[s[i]])
++		for j := start; j < len(dst); j++ {
++			carry += int(dst[j]) * 36
++			dst[j] = byte(carry)
++			carry >>= 8
++		}
++		if carry != 0 {
++			dst = append(dst, byte(carry))
++		}
++	}
++
++	// Restore big-endian byte order without touching the prefix or zeroes.
++	for i, j := start, len(dst)-1; i < j; i, j = i+1, j-1 {
++		dst[i], dst[j] = dst[j], dst[i]
++	}
++	return dst, nil
++}
