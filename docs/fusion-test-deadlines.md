@@ -21,3 +21,17 @@ failure-stop sandboxes before reuse.
 Choose deadlines in the experiment protocol and validate passing controls.
 Changing a deadline changes the acceptance policy; do not alter one during a
 frozen trial or infer quality or latency improvements from this helper alone.
+
+## Container creation
+
+Every `sandbox()` call generates a unique container name and matching
+`org.openclaw.fusion.sandbox` label before sending `docker create`. If creation
+fails or its response is lost, cleanup targets that name even when the caller
+uses the default runner. It never searches by image or deletes earlier unnamed
+containers. Once Docker returns an ID, normal cleanup uses that ID.
+
+If cleanup also fails, `sandbox_cleanup_failed:<name>` identifies the retained
+container and keeps the original failure as its cause. Callers with a cancelled
+or exhausted runner can still supply a separate `cleanupRun` with its own
+bounded allowance. This change does not extend test deadlines or retry model
+requests.
