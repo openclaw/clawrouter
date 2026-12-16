@@ -90,3 +90,7 @@ fresh tasks or production performance.
 A [prospective Mapstructure study](fusion-mapstructure-evaluation.md) measured
 transfer to another source and documented an additional compatibility failure
 that the frozen verifier missed.
+
+The [Mergo transfer study](fusion-mergo-refinement.md) found allocation gains
+that failed added aliasing and callback checks. Its unchanged baseline remains
+the qualified result; passing the initial suite did not establish equivalence.

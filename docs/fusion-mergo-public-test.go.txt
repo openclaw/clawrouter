@@ -1,0 +1,36 @@
+package mergo
+import (
+ "bytes"
+ "crypto/sha256"
+ "encoding/json"
+ "fmt"
+ "reflect"
+ "testing"
+)
+func fusionMergeAllocation(t *testing.T,label string,size int,input,expected interface{},merge func()(interface{},error)) {
+ before,err:=json.Marshal(input);if err!=nil {t.Fatal(err)}
+ output,err:=merge();if err!=nil {t.Fatal(err)}
+ if !reflect.DeepEqual(output,expected) {t.Fatalf("incorrect initial merge: %#v",output)}
+ allocations:=testing.AllocsPerRun(20,func(){output,err=merge();if err!=nil {t.Fatal(err)}})
+ if !reflect.DeepEqual(output,expected) {t.Fatal("incorrect measured merge")}
+ after,err:=json.Marshal(input);if err!=nil {t.Fatal(err)}
+ if !bytes.Equal(before,after) {t.Fatal("merge mutated source")}
+ encoded,err:=json.Marshal(output);if err!=nil {t.Fatal(err)}
+ t.Logf("FUSION_MERGO {\"label\":%q,\"size\":%d,\"allocations\":%g,\"bytes\":%d,\"sha256\":\"%x\"}",label,size,allocations,len(encoded),sha256.Sum256(encoded))
+}
+type fusionMergePublicRow struct {Label string;Count int;Enabled bool;Tags []string}
+func TestFusionMergePublic(t *testing.T) {
+ for _,size:=range []int{4,16} {
+  input:=make([]fusionMergePublicRow,size);expected:=make([]fusionMergePublicRow,size)
+  for i:=range input {
+   label:=fmt.Sprintf("row-%d",i)
+   input[i]=fusionMergePublicRow{Label:label,Count:i+1,Enabled:i%2==0,Tags:[]string{"a","b"}}
+   expected[i]=fusionMergePublicRow{Label:label,Count:i+1,Enabled:i%2==0,Tags:[]string{"a","b"}}
+  }
+  fusionMergeAllocation(t,"public",size,input,expected,func()(interface{},error){
+   result:=make([]fusionMergePublicRow,size)
+   for i:=range result {if err:=Merge(&result[i],input[i]);err!=nil {return nil,err}}
+   return result,nil
+  })
+ }
+}
