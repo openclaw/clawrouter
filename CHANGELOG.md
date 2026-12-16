@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Require qualified public feature contracts alongside original Go tests before accepting Fusion repairs.
+
 - Bind discovered Fusion sources and read-only policy to scoped repair workers before any repair calls.
 
 - Preserve caller-declared read-only files during Fusion source discovery and bind the policy into selection receipts.
