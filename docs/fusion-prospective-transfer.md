@@ -180,19 +180,54 @@ and both compiler workspaces closed before result publication.
 | Focused-view protocol | `94210fe51f00dc4a416b0d5c3ae76c4c701dfa5f7e444144bc4f2fca718a1cda` |
 | Focused-view result | `29ba0cdea2fbf67dd3faef9cd330d4bda6b8ff2f48409aea3c4e361613e46863` |
 
+## Admission repair enabled
+
+The next frozen comparison enabled the single-worker admission correction.
+Initial worker, fallback and control requests stayed byte-identical to the
+focused-view run. All four initial worker batches admitted and passed public
+verification, so neither correction nor fallback was used. This run measures
+the successful small-worker path; it cannot attribute improvement to the new
+repair option.
+
+| Pair | Arm | Full tests | Model calls | Cost (microUSD) | Cache-neutral cost | Route time (ms) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| 1 | Candidate | 49/49 | 2 | 488 | 488 | 6,365.314 |
+| 1 | Control | 49/49 | 1 | 3,842 | 17,060 | 8,208.039 |
+| 2 | Control | 49/49 | 1 | 4,082 | 17,300 | 9,185.775 |
+| 2 | Candidate | 49/49 | 2 | 537 | 537 | 5,453.644 |
+
+Candidate totals were 1,025 microUSD and 11,818.958 ms, versus 7,924 microUSD
+and 17,393.814 ms for the control. Cache-neutral costs were 1,025 versus 34,360.
+The strict smoke gate passed: both candidates passed all full tests, cost less
+and finished faster than their paired controls. Aggregate observed cost fell
+87.1%, cache-neutral cost 97.0%, and route time 32.1%. Six calls and eighteen
+native checks completed; all charges settled and both workspaces closed.
+
+This is a development win on two repeated tasks, not stable generalization.
+Across the two focused-view runs together, only two of four candidates avoided
+fallback and finished faster than the control. Their combined route time was
+45,808.381 ms versus 37,766.448 ms for the controls. The pooled latency result
+still loses. Keep this policy opt-in until broader fixed-task qualification
+establishes a reliable gain.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| Admission-repair policy protocol | `f456aec5c7755edca4b9402a948ebed6b338e456bcdec2e37ef580429a0cd2d8` |
+| Admission-repair policy result | `db989e7565482ecb9f2b78587f5f2f4c0e4ff8368a7f158f8601fb48a7cf7cc3` |
+
 ## Interpretation and limits
 
-The two revised policies preserved the observed full-test quality and reduced
-cache-neutral cost. Neither demonstrated a latency win, and neither was
-reliably completed by small workers alone. No default routing change follows
-from these results. Focused source windows also failed the cost and latency gate. The next useful
-work is recovering a single rejected worker batch without discarding its
-admitted sibling, before another performance claim.
+The low-effort and anchored policies reduced observed cache-neutral cost but
+failed their latency gates. Focused source windows first lost, then completed a
+small paired win without repair or fallback. No default routing change follows
+from these results. Admission correction is implemented and tested, but its
+live contribution remains unmeasured. Next qualification needs additional
+fixed tasks and should retain all completed runs, including failures.
 
-Across the four comparisons, 32 model calls cost 91,583 microUSD ($0.091583).
-There were 82 native repository checks, separate from ten initial qualification
+Across the five comparisons, 38 model calls cost 100,532 microUSD ($0.100532).
+There were 100 native repository checks, separate from ten initial qualification
 checks and the rejected two-repository warm-up. These are repeated draws on two
-fixed tasks, not 32 independent tasks.
+fixed tasks, not 38 independent tasks.
 
 Runtime and request sources, input hashes, native receipts, usage records and
 results are retained in private study artifacts. The source snapshots are
