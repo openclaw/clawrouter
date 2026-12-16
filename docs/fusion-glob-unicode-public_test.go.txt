@@ -1,0 +1,8 @@
+package globtest
+import("testing";original "fusioncompare/original")
+type oracleMatcher interface{Match(string)bool}
+func TestFusionGlobOraclePublic(t *testing.T){
+ cases:=[]struct{pattern,input string;want bool}{{"a?b","aéb",true},{"*a?b{b,cd}","aéb",false},{"*a?b{b,cd}","aébb",true},{"??","😀é",true}}
+ compilers:=[]func(string,...rune)(oracleMatcher,error){func(p string,s ...rune)(oracleMatcher,error){return original.Compile(p,s...)}}
+ for _,compile:=range compilers{for _,c:=range cases{m,err:=compile(c.pattern);if err!=nil{t.Fatal(err)};if got:=m.Match(c.input);got!=c.want{t.Errorf("pattern=%q input=%q got=%t want=%t",c.pattern,c.input,got,c.want)}}}
+}

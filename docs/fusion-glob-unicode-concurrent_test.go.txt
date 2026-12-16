@@ -1,0 +1,10 @@
+package globtest
+import("fmt";"runtime";"sync";"testing"; original "fusioncompare/original")
+func TestFusionGlobConcurrent(t *testing.T){
+ previous:=runtime.GOMAXPROCS(2);defer runtime.GOMAXPROCS(previous)
+ matcher,err:=original.Compile("*a?b{b,cd}");if err!=nil{t.Fatal(err)}
+ cases:=[]struct{input string;want bool}{{"aéb",false},{"aébb",true},{"a😀bcd",true},{"xa😀bb",true},{"abbb",true},{"a😀b",false}}
+ var workers sync.WaitGroup;var once sync.Once;failure:=""
+ for worker:=0;worker<8;worker++{workers.Add(1);go func(worker int){defer workers.Done();for i:=0;i<1000;i++{c:=cases[(i+worker)%len(cases)];if got:=matcher.Match(c.input);got!=c.want{once.Do(func(){failure=fmt.Sprintf("shared matcher input=%q got=%t want=%t",c.input,got,c.want)})}}}(worker)}
+ workers.Wait();if failure!=""{t.Error(failure)}
+}

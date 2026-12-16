@@ -1,0 +1,220 @@
+{
+  "classification": "post-hoc-unicode-correctness-repair",
+  "baselineMismatches": {
+    "original": 491,
+    "seed": 491,
+    "cheap": 85,
+    "mixed": 491,
+    "solo": 491
+  },
+  "oracleComparisonsPerVariant": 95506,
+  "initialRepairs": [
+    {
+      "id": "luna-repair",
+      "initialGatesPassed": true,
+      "oracleMismatches": 0,
+      "expandedContractsPassed": false,
+      "constructorOutcomes": {
+        "both-unicode": false,
+        "empty-input": false,
+        "left-unicode": false,
+        "nonempty-value": true,
+        "right-ascii": false,
+        "right-unicode": false,
+        "wrong-suffix": false
+      },
+      "costMicros": 5383
+    },
+    {
+      "id": "sol-repair",
+      "initialGatesPassed": true,
+      "oracleMismatches": 0,
+      "expandedContractsPassed": false,
+      "constructorOutcomes": {
+        "both-unicode": false,
+        "empty-input": false,
+        "left-unicode": false,
+        "nonempty-value": true,
+        "right-ascii": false,
+        "right-unicode": false,
+        "wrong-suffix": false
+      },
+      "costMicros": 71796
+    }
+  ],
+  "diagnosticScaling": [
+    {
+      "repetitions": 3,
+      "size": 512,
+      "totalNs": 8083,
+      "variant": "original"
+    },
+    {
+      "repetitions": 3,
+      "size": 1024,
+      "totalNs": 17456,
+      "variant": "original"
+    },
+    {
+      "repetitions": 3,
+      "size": 2048,
+      "totalNs": 39121,
+      "variant": "original"
+    },
+    {
+      "repetitions": 3,
+      "size": 512,
+      "totalNs": 793539,
+      "variant": "luna"
+    },
+    {
+      "repetitions": 3,
+      "size": 1024,
+      "totalNs": 3156076,
+      "variant": "luna"
+    },
+    {
+      "repetitions": 3,
+      "size": 2048,
+      "totalNs": 11010436,
+      "variant": "luna"
+    },
+    {
+      "repetitions": 3,
+      "size": 512,
+      "totalNs": 7750,
+      "variant": "sol"
+    },
+    {
+      "repetitions": 3,
+      "size": 1024,
+      "totalNs": 15457,
+      "variant": "sol"
+    },
+    {
+      "repetitions": 3,
+      "size": 2048,
+      "totalNs": 30539,
+      "variant": "sol"
+    }
+  ],
+  "expectedContracts": {
+    "right-unicode": true,
+    "right-ascii": true,
+    "left-unicode": true,
+    "both-unicode": true,
+    "empty-input": true,
+    "wrong-suffix": false,
+    "nonempty-value": true
+  },
+  "final": {
+    "id": "luna-boundary-fix",
+    "passed": true,
+    "oracle": {
+      "actualSha256": "dabfd26378f4d3bc975d149c1ec3faea0a1dfb7a5f2af6bf80cd7448f4bb430f",
+      "comparisons": 95506,
+      "expectedSha256": "dabfd26378f4d3bc975d149c1ec3faea0a1dfb7a5f2af6bf80cd7448f4bb430f",
+      "inputs": 2809,
+      "mismatches": 0,
+      "patterns": 17,
+      "preview": [],
+      "variant": "original"
+    },
+    "contracts": {
+      "rows": [
+        {
+          "outcomes": {
+            "both-unicode": true,
+            "empty-input": true,
+            "left-unicode": true,
+            "nonempty-value": true,
+            "right-ascii": true,
+            "right-unicode": true,
+            "wrong-suffix": false
+          },
+          "variant": "original"
+        }
+      ],
+      "timings": [
+        {
+          "repetitions": 3,
+          "size": 512,
+          "totalNs": 9082,
+          "variant": "original"
+        },
+        {
+          "repetitions": 3,
+          "size": 1024,
+          "totalNs": 22914,
+          "variant": "original"
+        },
+        {
+          "repetitions": 3,
+          "size": 2048,
+          "totalNs": 40412,
+          "variant": "original"
+        }
+      ],
+      "expected": {
+        "right-unicode": true,
+        "right-ascii": true,
+        "left-unicode": true,
+        "both-unicode": true,
+        "empty-input": true,
+        "wrong-suffix": false,
+        "nonempty-value": true
+      }
+    },
+    "costMicros": 3852,
+    "sourceFiles": [
+      {
+        "path": "match/btree.go",
+        "sha256": "d27e26400b210589d46fb943d869c4b23235b95926102e76bd83f0d540c90645"
+      },
+      {
+        "path": "match/row.go",
+        "sha256": "e61c3a282a4fea4979beeee1a1dcf618182e3dd1b238905fada579d88d5f31d6"
+      },
+      {
+        "path": "match/segments.go",
+        "sha256": "efcad259e25ad67fc75bc0cbbe376a3a85cb614d80cc461dfd54a163a3a8f422"
+      }
+    ],
+    "rowMatchesSolParent": true
+  },
+  "newModelCalls": 3,
+  "newCostMicros": 81031,
+  "includedBaselineGenerationCostMicros": 8151,
+  "finalLineageCostMicros": 83799,
+  "productionQualified": false,
+  "hostPlatform": "darwin/arm64",
+  "targetPlatform": "linux/arm64",
+  "image": "sha256:ca8be5ea0879c003d435a1e1b3dbad973a3b4c82fc863445b60060401374ac70",
+  "toolchain": {
+    "version": "go version go1.27.3 darwin/arm64",
+    "goSha256": "60fa7fbaac037e24462915e8c19a1c73b02f548df0098b323823d6fbcdd0c764",
+    "inspectorSha256": "ee7dbb15eb0673fea6599d60d0fcefee1816042ee511f356a6072daeb31a3578"
+  },
+  "hashes": {
+    "cached-glob-oracle-baseline-v422": {
+      "protocol": "ac0e825f605a61b5c9593e6aa35bc9981e0cfff9fee3abd486cf4ee2252911f7",
+      "result": "36b8cf8d61d1a3d5fa0f8835196fda1c11565f4859d4404021994f6d91b03e89",
+      "audit": "1812cb5826261dae6366a5403f356bb073656bad67db6a51143bb702b57bd3c4"
+    },
+    "cached-glob-repair-v423": {
+      "protocol": "7fd2c94a0b3b1a32a39a366f22dae8fbb27e5f33289ff61911e70f03f2baf3c5",
+      "result": "e8d2b2f713712843d489334b986090ac54e315d4839affa298261ee861ae3e3d",
+      "audit": "ace8ad05ca42cdd3370fe0c52c61a2378041ed1cdd0f63a41eb1902dae810969"
+    },
+    "cached-glob-contracts-v424": {
+      "protocol": "d603575b1943d1c2d70c0d1f66076e924634c288f53bcf4fd35dc9a904758914",
+      "result": "2bce3ec1b847345bd15eb0e0d69280b551feb72049888a980c6e7aa5cdf7e7e7",
+      "audit": "5751d03d26e307728fa26dda1b63475010cd9b4b894dc0912e03242e97318d54"
+    },
+    "cached-glob-boundary-repair-v425": {
+      "protocol": "a77df73d1b384967ab4a8332ac7365545c47421ec7d489a8851448ca05e4a2f5",
+      "result": "08d3748744ae27bb9e96ef2e29bf999c3dc661d600f31af044bcfca10e727b89",
+      "audit": "19cab45cd0d8eba1c7075c3b83bcbdbdb2e319de5b58218b89b6939e90386055"
+    }
+  }
+}
