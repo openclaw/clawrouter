@@ -1,0 +1,121 @@
+{
+  "version": "fusion.discovered-repair-pilot.v1",
+  "protocolSha256": "6a8c2d2b46f944edb308180f8ac4c2602e0ddc7cab01740407685af134ffb374",
+  "task": "cli__cli-7560",
+  "cohortTasks": 20,
+  "comparedTasks": 1,
+  "selectedBeforeCanonicalGrading": true,
+  "rows": [
+    {
+      "arm": "cheap",
+      "publicPassed": true,
+      "canonicalPassed": false,
+      "failureKind": "canonical-build-failure",
+      "artifactSha256": "9413ebb2bb9630fdd5349615aaa60bc88fba893f47909a5a619bf4345718487d",
+      "calls": 1,
+      "repairCostMicros": 2326,
+      "cacheNeutralRepairCostMicros": 2080,
+      "repairRouteMs": 37068,
+      "workflowCostMicros": 4435,
+      "workflowRouteMs": 52113,
+      "inputTokens": 9860,
+      "outputTokens": 2187
+    },
+    {
+      "arm": "control",
+      "publicPassed": true,
+      "canonicalPassed": false,
+      "failureKind": "canonical-test-failure",
+      "artifactSha256": "81bd42d28a5450eae115d9fda3b7ac10d69d02b929835ac53fa849c0a867af1f",
+      "calls": 1,
+      "repairCostMicros": 32149,
+      "cacheNeutralRepairCostMicros": 27220,
+      "repairRouteMs": 33209,
+      "workflowCostMicros": 34258,
+      "workflowRouteMs": 48254,
+      "inputTokens": 9860,
+      "outputTokens": 750
+    }
+  ],
+  "sharedDiscovery": {
+    "model": "openai/gpt-6-luna",
+    "calls": 9,
+    "costMicros": 2109,
+    "elapsedMs": 15045,
+    "includedOnceInEachWorkflowTotal": true,
+    "cacheNeutralCostAvailable": false
+  },
+  "newModelCostMicros": 34475,
+  "totalCampaignUsedReservedMicros": 356051003,
+  "remainingCampaignMicros": 43948997,
+  "nativeRuns": [
+    {
+      "id": "baseline",
+      "exitCode": 0,
+      "receiptSha256": "879a91b5161e29f9a5ffa5014b6a4d2f9651f9c5e77954d8957ef982457042c6",
+      "sourceReadOnly": false,
+      "cleanupVerified": true
+    },
+    {
+      "id": "baseline-readonly",
+      "exitCode": 0,
+      "receiptSha256": "7e43a7749c2dcc62ecfec1d83a576be87927b8ba36b32048e14ce34d3823a71e",
+      "sourceReadOnly": true,
+      "cleanupVerified": true
+    },
+    {
+      "id": "cheap-grade",
+      "exitCode": 1,
+      "receiptSha256": "966ca3720540716a34b0767a67858407dbb0cde0ed72aa05b82ded558e5d0e47",
+      "sourceReadOnly": true,
+      "cleanupVerified": true
+    },
+    {
+      "id": "cheap-public-1",
+      "exitCode": 0,
+      "receiptSha256": "bf133414132c67fa3700afa7a0b9ed5259d1cc06b70f3a29a8393f9cf8c85cf6",
+      "sourceReadOnly": true,
+      "cleanupVerified": true
+    },
+    {
+      "id": "control-grade",
+      "exitCode": 1,
+      "receiptSha256": "3e886e8ec47bceb1a457172e0950e1d045f73afee9d187ae81f6b7150ea9f835",
+      "sourceReadOnly": true,
+      "cleanupVerified": true
+    },
+    {
+      "id": "control-public-1",
+      "exitCode": 0,
+      "receiptSha256": "d249396028514f51be869bb61cb1dbe7abc77e8eb6bf57270965de5c254074f2",
+      "sourceReadOnly": true,
+      "cleanupVerified": true
+    },
+    {
+      "id": "reference",
+      "exitCode": 0,
+      "receiptSha256": "ef82d233cc32298ea1acd3860a5effc8505a853a198598c3ece87010f2099ce6",
+      "sourceReadOnly": false,
+      "cleanupVerified": true
+    },
+    {
+      "id": "reference-readonly",
+      "exitCode": 0,
+      "receiptSha256": "c461b97cd04ea6f7648139de07ad2674d1fdfe5199ebb4d07f1168103b7f3802",
+      "sourceReadOnly": true,
+      "cleanupVerified": true
+    }
+  ],
+  "limitations": [
+    "One exposed, post-qualification pilot from the fixed 20-task cohort; not a random held-out estimate.",
+    "Both arms share cheap-model discovery; the control uses large models only for repair.",
+    "Both repairs failed the frozen canonical oracle; this does not alone prove end-user behavior incorrect or establish a useful quality gain.",
+    "Original tests use 3153 required identities and 2 fixed skips; canonical reference uses3158 required identities.",
+    "Test identities include parent and nested subtests; they are not independent statistical samples.",
+    "Published-tariff client cost estimates, not invoice reconciliation.",
+    "Fixed cheap-first order and one pair do not establish a stable latency effect.",
+    "Cache-neutral costs cover repair calls only; historical discovery usage was not recorded.",
+    "No production routing/default change; historical gates remain unchanged.",
+    "Canonical tests require an internal option field and an exact PATCH payload; GitHub documents preservation of omitted files, so behavioral correctness needs separate assessment."
+  ]
+}
