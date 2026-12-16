@@ -1,0 +1,93 @@
+{
+  "version": "fusion.gateway-comparison.v1",
+  "protocolSha256": "fc9eb3d4fe73c044896c104c5b427575b4ef3133e20bdedda258b1fcdfe61c90",
+  "pairs": 3,
+  "expectedTests": 32,
+  "rows": [
+    {
+      "pair": 1,
+      "arm": "candidate",
+      "publicPassed": true,
+      "passed": true,
+      "artifactSha256": "3dff298dd70fabdf73aac5871afe14f89da450f75e7e79645dd52b44dcf50b1f",
+      "costMicros": 1402,
+      "normalizedMicros": 1256,
+      "calls": 2,
+      "elapsedMs": 10207.899958999998
+    },
+    {
+      "pair": 1,
+      "arm": "control",
+      "publicPassed": false,
+      "passed": false,
+      "artifactSha256": null,
+      "costMicros": 13883,
+      "normalizedMicros": 35412,
+      "calls": 3,
+      "elapsedMs": 24234.82620799999
+    },
+    {
+      "pair": 2,
+      "arm": "candidate",
+      "publicPassed": true,
+      "passed": true,
+      "artifactSha256": "337e4932b484524131770721ac7c0da0b7e361d5e99b8a2e89b829f0ff265435",
+      "costMicros": 668,
+      "normalizedMicros": 1193,
+      "calls": 2,
+      "elapsedMs": 7934.973542000007
+    },
+    {
+      "pair": 2,
+      "arm": "control",
+      "publicPassed": false,
+      "passed": false,
+      "artifactSha256": null,
+      "costMicros": 15733,
+      "normalizedMicros": 37262,
+      "calls": 3,
+      "elapsedMs": 30989.407875000004
+    },
+    {
+      "pair": 3,
+      "arm": "candidate",
+      "publicPassed": false,
+      "passed": false,
+      "artifactSha256": null,
+      "costMicros": 6935,
+      "normalizedMicros": 17895,
+      "calls": 3,
+      "elapsedMs": 15708.155874999997
+    },
+    {
+      "pair": 3,
+      "arm": "control",
+      "publicPassed": false,
+      "passed": false,
+      "artifactSha256": null,
+      "costMicros": 14193,
+      "normalizedMicros": 35722,
+      "calls": 3,
+      "elapsedMs": 23875.457958
+    }
+  ],
+  "candidate": {
+    "costMicros": 9005,
+    "normalizedMicros": 20344,
+    "elapsedMs": 33851.029376000006,
+    "fullPassed": 2,
+    "calls": 7
+  },
+  "control": {
+    "costMicros": 43809,
+    "normalizedMicros": 108396,
+    "elapsedMs": 79099.692041,
+    "fullPassed": 0,
+    "calls": 9
+  },
+  "newCostMicros": 52814,
+  "spentOrReservedMicros": 355753748,
+  "remainingMicros": 44246252,
+  "fasterPairs": 3,
+  "smokeGatePassed": false
+}
