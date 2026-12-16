@@ -1,0 +1,258 @@
+{
+  "sourceId": "alecthomas/repr@9b3680b9bb4e172c4fe539347ac5d0ddf5de0aa9",
+  "protocolSha256": "6180f12baf3aceee16e6007bafdedccaec19b8212f6a5287a5cb5e5ce86b6652",
+  "privateResultSha256": "cbefe06602836eb59ae19dcdc87dd8596405ebc82e3f11adccfd979104b8e0e1",
+  "scope": "One exposed repr feedback diagnostic after typed-nil public contract qualification. Reuse two exact v517 drafts and their v519 public verdicts; new Luna self-review, Sol cross-review, Sol self-review and independent fresh Sol draft, in that order. Charge old prefix to each review policy, but only four new calls to physical campaign spend. No extra retries; all selections fixed before full grading. Cached-prefix latency is not fresh end-to-end latency. Cheap-repair lead requires full pass for cheap repair/direct strong/strong self, and cheap attributed actual+normalized cost at most half direct strong; a lead permits later replication, not deployment. No new source/download/resource or fresh-holdout claim.",
+  "previousStudy": {
+    "file": "challenger-review-results.json",
+    "sha256": "61cdfec0529aa875e5e0fcf461e39738dd3209285ba27123d0478f569c1c2451"
+  },
+  "qualification": {
+    "file": "repr-typed-nil-qualification.json",
+    "sha256": "bc8f36fb584a420cf2b2e429b3207b0806fc06729d4e65be23b6679807f82192"
+  },
+  "reusedPrefixes": {
+    "cheap": {
+      "artifactId": "repr-cheap-draft-draft",
+      "costMicros": 2490,
+      "normalizedMicros": 2252,
+      "publicPassed": false,
+      "expandedPublicReceiptSha256": "b73bac4b220dc2e813fa8e79f3cb2f14aa69167a45c24e87534ce82c497e2b96"
+    },
+    "strong": {
+      "artifactId": "repr-strong-draft-draft",
+      "costMicros": 42509,
+      "normalizedMicros": 37750,
+      "publicPassed": false,
+      "expandedPublicReceiptSha256": "8047ea3062ad49eb2d6b206393b06c9f699f684ce18b0e2aaa07f46206417161"
+    }
+  },
+  "publishedModules": {
+    "fusion-verified-workflow.mjs": "ce10ffe437e351229bb3469591a8e7868f49ba23c68ad47c603fa18d9522308d",
+    "fusion-go-import-anchors.mjs": "9c53e687c0b5ebec01283cc11bdbe6c4e7f14129628781446d29cc71b62e8b37",
+    "fusion-anchored-edits.mjs": "e032f3e9f25e2533d75f65e5451c4eb67bc63cd4edb767ee50b5ee5af4f1e94f",
+    "fusion-workloads.mjs": "4b9209125719ea3214383860fe007a4e0ed2934633d807bc24c4277c243d01eb",
+    "fusion-failure-stop.mjs": "d8ac67e33572a48baf6f9d8f2e735202eb0dab706ed3d37c52730fcaccbc1f2b"
+  },
+  "calls": [
+    {
+      "id": "cheap-review-direct-review",
+      "arm": "cheap-review",
+      "stage": "direct-review",
+      "model": "openai/gpt-6-luna",
+      "costMicros": 3672,
+      "normalizedMicros": 3395,
+      "modelElapsedMs": 34796.425083,
+      "recovery": {
+        "attempted": false,
+        "accepted": false,
+        "changedIndexes": []
+      },
+      "responseIdentitySha256": "5c7b2307b18503c7a2906b3481d8e924241cf0915dc8dab8475cb6746c5f621a",
+      "journalSha256": "59236b958354f097cb3303d2e3a58a16d66155c13593e17f954b88f18fef9d3a",
+      "requestSha256": "d42134dcdbce001a6776b2e938f6a8ae9718969673c0ff50d35f603fa4462949",
+      "patch": "repr-feedback-patches/cheap-review-direct-review.patch",
+      "artifactRejection": null,
+      "patchSha256": "8cd544676f64368ee356fe5a864a19fc70058f391b45894ad549355d4e75e2c9",
+      "visible": {
+        "valid": true,
+        "passed": true,
+        "kind": null,
+        "receiptSha256": "c1c1ff1fb587a9aba251d196b85b5e2b8632bcc9520d6f7ae37927f537a90563"
+      }
+    },
+    {
+      "id": "cross-review-direct-review",
+      "arm": "cross-review",
+      "stage": "direct-review",
+      "model": "openai/gpt-6.1-sol",
+      "costMicros": 44041,
+      "normalizedMicros": 38504,
+      "modelElapsedMs": 31059.156791,
+      "recovery": {
+        "attempted": false,
+        "accepted": false,
+        "changedIndexes": []
+      },
+      "responseIdentitySha256": "a82a6aa41a0bbb58ffe9666d4a8f694e47baec789210ada3bc6ae2f8dda890d0",
+      "journalSha256": "39bc4fc13d8a1cf209678c09e41e3730656eaa151153861b78b030be2feb9e90",
+      "requestSha256": "847c1c9b5893be703dfbd9fed34bf278eba1b9474f1aa48d0e8087bd3287d90d",
+      "patch": "repr-feedback-patches/cross-review-direct-review.patch",
+      "artifactRejection": null,
+      "patchSha256": "6c2eedf09e7b82e5af212e019b71353d0753979763b9c1bf1837a2a7f030f202",
+      "visible": {
+        "valid": true,
+        "passed": true,
+        "kind": null,
+        "receiptSha256": "38be504b0b48caebcce9b84d932736fea8ca02f0845e73ec163cc774f8c3e29a"
+      }
+    },
+    {
+      "id": "strong-review-direct-review",
+      "arm": "strong-review",
+      "stage": "direct-review",
+      "model": "openai/gpt-6.1-sol",
+      "costMicros": 45169,
+      "normalizedMicros": 39510,
+      "modelElapsedMs": 26528.637459,
+      "recovery": {
+        "attempted": false,
+        "accepted": false,
+        "changedIndexes": []
+      },
+      "responseIdentitySha256": "b0d3db9948cdad2c6e5b26c8b410c5bba4262a60e15fad04b72ba7dd9fdcd82a",
+      "journalSha256": "195b954d858b781f97e7fa66a73e37fa37d5f5bd59daedde330128708d3d50e8",
+      "requestSha256": "481a08a957e86c72e9e292a6d1d032257132adb55821b809438eba96bd477fa8",
+      "patch": "repr-feedback-patches/strong-review-direct-review.patch",
+      "artifactRejection": null,
+      "patchSha256": "708618f9eaa7cf7b7450005bd232007ab986155100ff9835c3448920164afbf1",
+      "visible": {
+        "valid": true,
+        "passed": true,
+        "kind": null,
+        "receiptSha256": "96990e729486ab3f348f4174dc8d667d0d78914be9962a115af3364684555f49"
+      }
+    },
+    {
+      "id": "direct-strong-draft",
+      "arm": "direct-strong",
+      "stage": "draft",
+      "model": "openai/gpt-6.1-sol",
+      "costMicros": 43414,
+      "normalizedMicros": 38400,
+      "modelElapsedMs": 40480.530917,
+      "recovery": {
+        "attempted": false,
+        "accepted": false,
+        "changedIndexes": []
+      },
+      "responseIdentitySha256": "909c04e4aad3d12b197406767fb711e7f875d535b4bb9a57e4feefe069f57c04",
+      "journalSha256": "6e59442f4bef5e5a64af15c27bb017175f96c5bab167d6426d13bace25dd49b6",
+      "requestSha256": "00f9b86544c3ff5c7407c29dc533cb46deef96ac8af37fa7d227dcf9f2bf4446",
+      "patch": "repr-feedback-patches/direct-strong-draft.patch",
+      "artifactRejection": null,
+      "patchSha256": "c3e1cd4c3db16bb10e224f93bf71c442dac96698d962adecd6ee992294da91fd",
+      "visible": {
+        "valid": true,
+        "passed": true,
+        "kind": null,
+        "receiptSha256": "2c2d6f43a7d107a27823b3b8ee4c14b6bb67ff49e09bf3240bee363cd879bf16"
+      }
+    }
+  ],
+  "records": [
+    {
+      "arm": "cheap-review",
+      "publicPassed": true,
+      "costMicros": 6162,
+      "normalizedMicros": 5647,
+      "newCostMicros": 3672,
+      "reusedPrefixId": "repr-cheap-draft-draft",
+      "modelElapsedMs": 34796.425083,
+      "publicElapsedMs": 10572.686084,
+      "artifactId": "cheap-review-direct-review",
+      "hidden": {
+        "receiptId": "cheap-review-hidden",
+        "passed": false,
+        "reused": false,
+        "valid": true,
+        "kind": null,
+        "receiptSha256": "c2824e14a4f9b0dd72c8058d904ec05ab018693c1cf8e1372b0bf1ca30d96ced"
+      },
+      "passed": false
+    },
+    {
+      "arm": "cross-review",
+      "publicPassed": true,
+      "costMicros": 46531,
+      "normalizedMicros": 40756,
+      "newCostMicros": 44041,
+      "reusedPrefixId": "repr-cheap-draft-draft",
+      "modelElapsedMs": 31059.156791,
+      "publicElapsedMs": 2181.3188329999975,
+      "artifactId": "cross-review-direct-review",
+      "hidden": {
+        "receiptId": "cross-review-hidden",
+        "passed": false,
+        "reused": false,
+        "valid": true,
+        "kind": null,
+        "receiptSha256": "f75eafc51eb90c970a32f4b710049d26399deddf8ca0fb366473f019f0df234a"
+      },
+      "passed": false
+    },
+    {
+      "arm": "strong-review",
+      "publicPassed": true,
+      "costMicros": 87678,
+      "normalizedMicros": 77260,
+      "newCostMicros": 45169,
+      "reusedPrefixId": "repr-strong-draft-draft",
+      "modelElapsedMs": 26528.637459,
+      "publicElapsedMs": 1177.3197919999948,
+      "artifactId": "strong-review-direct-review",
+      "hidden": {
+        "receiptId": "strong-review-hidden",
+        "passed": true,
+        "reused": false,
+        "valid": true,
+        "kind": null,
+        "receiptSha256": "09cb747b4887e653a529361f6ab07e9199c3a7ee22d30fe27722a6102ff4cb59"
+      },
+      "passed": true
+    },
+    {
+      "arm": "direct-strong",
+      "publicPassed": true,
+      "costMicros": 43414,
+      "normalizedMicros": 38400,
+      "newCostMicros": 43414,
+      "reusedPrefixId": null,
+      "modelElapsedMs": 40480.530917,
+      "publicElapsedMs": 3007.9006660000014,
+      "artifactId": "direct-strong-draft",
+      "hidden": {
+        "receiptId": "direct-strong-hidden",
+        "passed": true,
+        "reused": false,
+        "valid": true,
+        "kind": null,
+        "receiptSha256": "2b89f48642bcd98a9e8918a533bf504f2a6081e589f0fa628d29bd06217b0458"
+      },
+      "passed": true
+    }
+  ],
+  "summary": {
+    "passed": {
+      "cheap-review": false,
+      "cross-review": false,
+      "strong-review": true,
+      "direct-strong": true
+    },
+    "cheapCostRatio": 0.1419357810844428,
+    "cheapNormalizedRatio": 0.14705729166666667,
+    "cheapRepairLead": false,
+    "crossRepairGain": false,
+    "productionQualified": false
+  },
+  "modelCalls": 4,
+  "nativeRuns": 8,
+  "newCostMicros": 136296,
+  "priorSpentOrReservedMicros": 351207677,
+  "spentOrReservedMicros": 351343973,
+  "remainingMicros": 48656027,
+  "maximumReservationMicros": 1477658,
+  "receiptReplay": {
+    "status": "audited",
+    "resultSha256": "cbefe06602836eb59ae19dcdc87dd8596405ebc82e3f11adccfd979104b8e0e1",
+    "generationReceipts": 4,
+    "nativeReceipts": 8,
+    "reusedPrefixReceipts": 2,
+    "sourceCount": 1,
+    "newModelCalls": 0,
+    "newNativeRuns": 0
+  },
+  "productionQualified": false,
+  "heldOutEligible": false,
+  "rawReceiptsPublished": false
+}

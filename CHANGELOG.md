@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Record the explicit-feedback repr repair diagnostic, including full-test regressions missed by all public checks.
+
 - Add a native-qualified repr typed-nil contract to reject known public-verifier false acceptances.
 
 - Record the three-source cross-model review smoke, including failed qualification, complete costs and public-verifier false acceptances.
