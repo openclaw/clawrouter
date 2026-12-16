@@ -37,21 +37,13 @@ export function compileProviderSnapshot(manifests) {
       });
     }
     for (const model of provider.models) {
-      if (model_index[model.id]) throw new Error(`duplicate model id ${model.id}`);
-      model_index[model.id] = {
+      const { id, ...facts } = model;
+      if (model_index[id]) throw new Error(`duplicate model id ${id}`);
+      model_index[id] = {
         provider: provider.id,
-        upstream: model.upstream,
+        ...facts,
         ...(model.catalogRef ? { catalogRef: { ...model.catalogRef } } : {}),
-        ...(model.displayName ? { displayName: model.displayName } : {}),
-        capabilities: model.capabilities,
         ...(model.availability ? { availability: structuredClone(model.availability) } : {}),
-        ...(model.codexModel ? { codexModel: model.codexModel } : {}),
-        ...(model.supportedReasoningEfforts ? { supportedReasoningEfforts: model.supportedReasoningEfforts } : {}),
-        ...(model.requestParameters ? { requestParameters: model.requestParameters } : {}),
-        ...(model.nativeCapabilities ? { nativeCapabilities: model.nativeCapabilities } : {}),
-        ...(model.endpointPricing ? { endpointPricing: model.endpointPricing } : {}),
-        pricing_ref: model.pricing_ref,
-        pricing: model.pricing,
       };
     }
   }

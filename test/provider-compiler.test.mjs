@@ -95,6 +95,8 @@ test("availability errors identify the malformed source URL", () => {
   };
   const snapshot = compileProviderSnapshot([manifest]);
   assert.deepEqual(snapshot.model_index[model.id].availability.sources, model.availability.sources);
+  snapshot.providers[0].models[0].availability.sources.push("https://example.org/updated");
+  assert.deepEqual(snapshot.model_index[model.id].availability.sources, model.availability.sources);
 
   model.availability.sources[0] = "https://example.org:abc/models";
   assert.throws(() => compileProviderSnapshot([manifest]), /invalid manifest: .*availability\/sources\/0/);
