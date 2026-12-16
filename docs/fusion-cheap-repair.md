@@ -58,3 +58,5 @@ The [full-workflow follow-up](fusion-full-repair.md) retained a latency regressi
 The [low-effort full-workflow study](fusion-low-effort-workflow.md) changes the initial draft effort and measures the complete configured repair/fallback path on two exposed tasks.
 
 Before testing further repair on the exposed TOML case, use the [expanded commented-value contract](fusion-commented-toml-contract.md). It catches a retained draft that the earlier one-case public gate accepted.
+
+The [qualified-contract TOML cascade](fusion-toml-cascade.md) exercised three actual cheap repairs. All three selected outputs passed full grading, with lower model cost but higher latency than direct Sol. Its strict all-control gate failed.

@@ -1,0 +1,30 @@
+--- a/marshaler.go
++++ b/marshaler.go
+@@ -528,10 +528,8 @@
+ 
+ 	e.writeComment(ent.options.comment, indent)
+ 
++	start := len(e.buf)
+ 	e.writeIndent(indent)
+-	if commented {
+-		e.buf = append(e.buf, "# "...)
+-	}
+ 	e.buf = e.appendKey(e.buf, ent.key)
+ 	e.buf = append(e.buf, " = "...)
+ 
+@@ -551,6 +549,15 @@
+ 		return err
+ 	}
+ 	e.buf = append(e.buf, '\n')
++	if commented {
++		rendered := string(e.buf[start:])
++		e.buf = e.buf[:start]
++		for _, line := range strings.Split(strings.TrimSuffix(rendered, "\n"), "\n") {
++			e.buf = append(e.buf, "# "...)
++			e.buf = append(e.buf, line...)
++			e.buf = append(e.buf, '\n')
++		}
++	}
+ 	e.lastWasHeader = false
+ 	return nil
+ }

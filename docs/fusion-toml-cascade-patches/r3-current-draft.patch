@@ -1,0 +1,56 @@
+--- a/marshaler.go
++++ b/marshaler.go
+@@ -478,10 +478,10 @@
+ 
+ 	e.writeComment(comment, headerIndent)
+ 
+-	e.writeIndent(headerIndent)
+ 	if commented {
+ 		e.buf = append(e.buf, "# "...)
+ 	}
++	e.writeIndent(headerIndent)
+ 	e.buf = append(e.buf, '[')
+ 	if array {
+ 		e.buf = append(e.buf, '[')
+@@ -528,10 +528,8 @@
+ 
+ 	e.writeComment(ent.options.comment, indent)
+ 
++	valueStart := len(e.buf)
+ 	e.writeIndent(indent)
+-	if commented {
+-		e.buf = append(e.buf, "# "...)
+-	}
+ 	e.buf = e.appendKey(e.buf, ent.key)
+ 	e.buf = append(e.buf, " = "...)
+ 
+@@ -551,8 +549,29 @@
+ 		return err
+ 	}
+ 	e.buf = append(e.buf, '\n')
++	if commented {
++		e.buf = prefixCommentLines(e.buf, valueStart)
++	}
+ 	e.lastWasHeader = false
+ 	return nil
++}
++
++// prefixCommentLines prefixes every physical line in b[start:] with a TOML
++// comment marker, keeping any existing indentation after the marker.
++func prefixCommentLines(b []byte, start int) []byte {
++	line := b[start:]
++	commented := make([]byte, 0, len(line)+2*bytes.Count(line, []byte{'\n'}))
++	for len(line) > 0 {
++		commented = append(commented, "# "...)
++		if end := bytes.IndexByte(line, '\n'); end >= 0 {
++			commented = append(commented, line[:end+1]...)
++			line = line[end+1:]
++		} else {
++			commented = append(commented, line...)
++			break
++		}
++	}
++	return append(b[:start], commented...)
+ }
+ 
+ // collectEntries builds the ordered list of the entries of a table,
