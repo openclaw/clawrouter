@@ -37,8 +37,9 @@ async function entrypoint(t,mode,{setup=true}={}){
    const ownership=r.url==='/__native_rehearsal/snapshot';
    const control=r.url==='/v1/admin/large-http';
    if(ownership)afterRelease++;
-   if((ownership&&mode==='after-ownership'&&afterRelease===3)||(control&&(transitionReads++===0||mode==='after-persistent'))){
-    if(mode==='after-foreign')s.setHeader('x-clawrouter-version-id',foreignVersion);
+   const fixtureFailure=ownership&&afterRelease>=3&&(mode.startsWith('after-fixture-')||mode==='after-ownership'&&afterRelease===3);
+   if(fixtureFailure||(control&&(transitionReads++===0||mode==='after-persistent'))){
+    if(mode.endsWith('-foreign'))s.setHeader('x-clawrouter-version-id',foreignVersion);
     else s.removeHeader('x-clawrouter-version-id');
     s.statusCode=500;return s.end('{}');
    }
@@ -269,7 +270,7 @@ test('overlap CLI preserves old-before recovery compatibility',{timeout:30000},a
  assert.equal((await f.run('cleanup')).code,0);
 });
 
-for(const mode of ['after-control','after-ownership','after-foreign','after-persistent'])test('overlap CLI rechecks only transient observations without repeating a turn: '+mode,{timeout:30000},async t=>{
+for(const mode of ['after-control','after-ownership','after-foreign','after-persistent','after-fixture-foreign','after-fixture-persistent'])test('overlap CLI rechecks only transient observations without repeating a turn: '+mode,{timeout:30000},async t=>{
  const f=await entrypoint(t,mode);assert.equal((await f.run('seed')).code,0);
  const result=await f.run('overlap','forward',version,greenVersion,recoveryVersion);
  const pass=mode==='after-control'||mode==='after-ownership';
@@ -281,10 +282,15 @@ for(const mode of ['after-control','after-ownership','after-foreign','after-pers
  assert.equal(result.code,pass?0:1,result.stderr);
  assert.equal(f.requests.filter(x=>x==='POST /__native_rehearsal/release').length,1);
  assert.equal(rpc.split('turn/start').length-1,pass?3:2);
- assert.equal(reads.filter(x=>x==='GET /v1/admin/large-http').length,pass?2:mode==='after-foreign'?1:4);
- assert.equal(reads.filter(x=>x==='POST /__native_rehearsal/snapshot').length,pass?(mode==='after-ownership'?6:5):mode==='after-foreign'?3:6);
+ const fixture=mode.startsWith('after-fixture-'),foreign=mode.endsWith('-foreign');
+ assert.equal(reads.filter(x=>x==='GET /v1/admin/large-http').length,fixture?0:pass?2:foreign?1:4);
+ assert.equal(reads.filter(x=>x==='POST /__native_rehearsal/snapshot').length,pass?(mode==='after-ownership'?6:5):foreign?3:6);
  if(pass){
   const {steps}=JSON.parse(await readFile(join(f.client,'evidence.json'),'utf8'));
   assert.equal(steps[1].threadId,steps[0].threadId);assert.ok(steps[1].followup.answerSha256);
- }else assert.equal(receipt.stage,'native_after_readiness');
+ }else{
+  assert.equal(receipt.stage,'native_after_readiness');
+  assert.deepEqual(receipt.failure,{kind:'http',status:500,read:fixture?'fixture_snapshot':'native_control',versionHeader:foreign?'present':'missing'});
+  assert(!JSON.stringify(receipt).includes(foreignVersion));
+ }
 });

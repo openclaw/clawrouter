@@ -160,7 +160,9 @@ read-only fixture snapshot or admin readiness GET can trigger up to three
 additional observations within the original deadline. Each starts with a fresh
 fixture ownership and replay check. Only the selected warm version can pass.
 Foreign or malformed version headers remain terminal. No turn, release, admission
-change or deployment write is retried by this observation loop.
+change or deployment write is retried by this observation loop. If an HTTP 500
+ends this check, the client receipt identifies the fixture snapshot or native
+control read and records whether the version header was present, never its value.
 
 After an isolated deployment POST returns HTTP 5xx, the coordinator observes
 only the previous deployment for up to 60 seconds of backoff. It accepts only

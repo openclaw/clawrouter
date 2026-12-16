@@ -32,8 +32,12 @@ const setupStages=new Set(['client_inputs','setup_prepare','setup_state_save','f
 const filesystemCodes=new Set(['ENOENT','EEXIST','EACCES','ENOSPC','EIO']);
 const transportCodes=new Set(['UND_ERR_SOCKET','ECONNRESET','EPIPE','UND_ERR_RES_CONTENT_LENGTH_MISMATCH','ENOTFOUND','EAI_AGAIN','ECONNREFUSED','ETIMEDOUT','UND_ERR_CONNECT_TIMEOUT','CERT_HAS_EXPIRED','UNABLE_TO_VERIFY_LEAF_SIGNATURE','DEPTH_ZERO_SELF_SIGNED_CERT']);
 const clientStages=new Set([...setupStages,'native_readiness','catalog_request','catalog_native_export','catalog_remote_request','catalog_decode','catalog_projection','catalog_write','codex_start','codex_initialize','codex_thread','session_save','turn_start','turn_complete','held_active','admission_close','held_release','native_after_readiness','followup_start','followup_complete','fixture_verification','evidence_save','client_close']);
-function clientFailure(error){
+function clientFailure(error,stage){
  const status=error?.status;
+ if(stage==='native_after_readiness'&&status===500){
+  if(error instanceof NativeControlHttpError&&error.method==='GET')return {kind:'http',status,read:'native_control',versionHeader:error.versionHeader==='missing'?'missing':'present'};
+  if(error instanceof UnstampedSnapshotFailure||error.fixtureSnapshot===true)return {kind:'http',status,read:'fixture_snapshot',versionHeader:error instanceof UnstampedSnapshotFailure?'missing':'present'};
+ }
  if(Number.isInteger(status)&&status>=400&&status<=599)return {kind:'http',status};
  if(error?.name==='AssertionError')return {kind:'assertion'};
  if(['AbortError','TimeoutError'].includes(error?.name))return {kind:'timeout'};
@@ -72,7 +76,7 @@ function clientDiagnostic(root,command,args){
   async stage(stage){assert(clientStages.has(stage));receipt.stage=stage;await persist();},
   async response(status,headers){assert.equal(command,'setup');receipt.response={status,fixtureStage:headers?.get(fixtureSetupStageHeader),fixtureError:headers?.get(fixtureSetupErrorHeader)};await persist();},
   async complete(){receipt.outcome='completed';await persist();},
-  async failed(error){if(!created)return;receipt.outcome='failed';receipt.failure=clientFailure(error);await persist();},
+  async failed(error){if(!created)return;receipt.outcome='failed';receipt.failure=clientFailure(error,receipt.stage);await persist();},
  };
 }
 export function workloadBody({caseId,mode,seed}){
@@ -128,7 +132,13 @@ async function runClientOwned(command,preparation,directory,args,env,onStage=asy
   const r=await fetch(target.origin+'/__native_rehearsal/'+op,{method:'POST',headers,body:JSON.stringify(body),redirect:'error',signal:AbortSignal.timeout(20000)});
   if(command==='setup')await onResponse(r.status,r.headers);
   if(op==='snapshot'&&r.status===500&&!r.headers.has('x-clawrouter-version-id')){await r.body?.cancel();throw new UnstampedSnapshotFailure('Fixture snapshot HTTP 500');}
-  if(!r.ok){await r.body?.cancel();const error=Error('Fixture '+op+' HTTP '+r.status+'; do not replay a mutation');error.status=r.status;throw error;}
+  if(!r.ok){
+   await r.body?.cancel();
+   const error=Error('Fixture '+op+' HTTP '+r.status+'; do not replay a mutation');
+   error.status=r.status;
+   if(op==='snapshot')error.fixtureSnapshot=true;
+   throw error;
+  }
   if(command==='setup')await onStage('fixture_decode');
   return r.json();
  };
