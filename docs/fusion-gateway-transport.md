@@ -82,3 +82,18 @@ quality gains. See [Claude effort](https://platform.claude.com/docs/en/build-wit
 and [structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs)
 for the native fields; gateway API-version compatibility remains part of live
 qualification.
+
+Native strict schemas use a bounded subset: closed objects with named properties,
+required fields, homogeneous arrays, strings, numbers, integers, booleans, null,
+and primitive enum/const values. Unsupported schema keywords fail preparation.
+Numeric minimum/maximum, string length bounds, and array size bounds are enforced
+locally against the original schema. Constraints unsupported by Anthropic's wire
+format move into field descriptions; `minItems` of 0 or 1 remains on the wire.
+The original schema is snapshotted, and a complete response that violates it
+returns `invalid_schema` with no usable content while preserving its billable
+usage. Native string length validation counts Unicode code points.
+
+This follows [Anthropic's documented schema transformation](https://platform.claude.com/docs/en/build-with-claude/structured-outputs#how-sdk-transformation-works).
+The first mixed live qualification returned HTTP 400 for Claude with these
+unsupported constraints present. Its provider error body was not retained, so
+that specific error's cause is not established by the HTTP status alone.
