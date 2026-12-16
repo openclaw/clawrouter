@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Report small-worker Fusion cost savings and the failed paired latency gate.
+
 - Report stronger-model Fusion repair results and the failed cost/time gate.
 
 - Report parallel Fusion verification results, the control timing outlier, and paired replication limits.
