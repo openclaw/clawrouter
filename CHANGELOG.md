@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Expose bounded Go assignment-type feedback for optional scoped Fusion worker repairs.
+
 - Audit saved Fusion comparisons offline with pinned chat/native pricing, cache-neutral costs and atomic report publication.
 
 - Audit paired Fusion results against exact call IDs, selected artifacts, complete verification and settled costs before reporting a smoke gain.

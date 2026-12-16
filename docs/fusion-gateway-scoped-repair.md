@@ -73,6 +73,17 @@ return {
 
 The caller must establish the failing file from its verified compiler result; model responses do not supply this hint. Its path must match one worker, and feedback must be nonempty and at most 12,000 UTF-8 bytes. Invalid hints stop the run. An absent hint takes the ordinary fresh fallback path.
 
+For a confirmed Go compiler rejection, `goTypeMismatchRepairHint` from
+`scripts/fusion-go-failure-feedback.mjs` can produce this two-field hint from
+`{files, editPaths, diagnostics}`. Pass the exact current candidate files and
+compiler output. It accepts up to eight located `cannot use … as … value in
+assignment` diagnostics in one declared editable Go source. It rejects mixed
+error classes, test files, other paths and out-of-range byte locations; `null`
+keeps the existing fallback path. It does not attest a compiler exit, edit
+source, invoke a model or accept a repair. The caller still establishes the
+compiler failure and recompiles/tests the repaired candidate. The syntax-only
+classifier retains its existing meaning.
+
 Set `repairWorkerOnTestFailure: true` to also permit a localized repair after a complete failed test run. Return the same `workerRepair: {path, feedback}` hint with `{valid: true, passed: false, assertions: expectedTests}`. The caller must attribute the failure to that worker and supply only public test feedback; deferred evaluation results must not influence the repair. Passing, incomplete, skipped or invalid test receipts cannot authorize a repair. The compiler and test options are independent and both default to `false`.
 
 The repair calls the same worker model by default. Set `workerRepairModel` to a model in `pricing.pins` to use a different model for that one localized repair, such as a stronger model after a small worker fails. This selection does not enable repair by itself: the compiler or test option and a valid verifier hint are still required. The model and its request shape are checked before initial workers dispatch; the actual repair is quoted and reserved with its feedback before dispatch.
