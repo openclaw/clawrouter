@@ -4,6 +4,8 @@ Cheap-only refinement transferred allocation improvements to a source absent fro
 
 A source-review follow-up found a behavior change in one cheap candidate that the frozen tests missed. The separate compatibility probe passed **2/3** cheap-only finals and **3/3** Sol→Luna finals. The cheaper sequence therefore has a promising allocation result, not a demonstrated safe default policy.
 
+A later [2,048-case configuration comparison](fusion-mapstructure-configuration-evaluation.md) retains that split: two cheap finals and all three strong-first finals match the baseline. The third cheap final differs in 72 metadata-disabled cases. This post-hoc evidence does not change the original trial scores.
+
 [Machine-readable results](fusion-mapstructure-results.json) retain the original trial scores, additional probe, per-sample costs and receipt hashes. Raw candidate sources and provider/native receipts remain private; this is not a standalone reproduction package.
 
 ## Source and verification

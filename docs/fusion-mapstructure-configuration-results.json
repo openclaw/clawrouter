@@ -1,0 +1,184 @@
+{
+  "scope": "Post-hoc configuration comparison; original prospective trial scores unchanged.",
+  "source": "github.com/mitchellh/mapstructure@v1.5.0",
+  "casesPerArtifact": 2048,
+  "nativeRuns": 8,
+  "newModelCalls": 0,
+  "newCostMicros": 0,
+  "productionQualified": false,
+  "baselineRepeated": true,
+  "rows": [
+    {
+      "ids": [
+        "baseline"
+      ],
+      "artifactSha256": "4e905edc465b0294e81a2f75e687f81779b7a8c58640980a36d7e2e6c0b0a9ef",
+      "cases": 2048,
+      "passed": true,
+      "mismatches": [],
+      "snapshotsSha256": "95851e7f439e2457a144175de5307c5e9694ef297448407eb5fc633a49436762",
+      "receiptSha256": "740ed68b6c25d1ba65bed83f575fff722ab1ee53d78ff777fe0ad3dfd247a4a1"
+    },
+    {
+      "ids": [
+        "baseline-repeat"
+      ],
+      "artifactSha256": "4e905edc465b0294e81a2f75e687f81779b7a8c58640980a36d7e2e6c0b0a9ef",
+      "cases": 2048,
+      "passed": true,
+      "mismatches": [],
+      "snapshotsSha256": "95851e7f439e2457a144175de5307c5e9694ef297448407eb5fc633a49436762",
+      "receiptSha256": "d533c94ddc9ad11c5054482e307fee80c599ee6113e7625b982390f5c8036e52"
+    },
+    {
+      "ids": [
+        "repeat-0/luna-luna"
+      ],
+      "artifactSha256": "20f6ceb48f48a8413e9756c24d30c96e0ac093af409bdaea65f1346ecee983bd",
+      "cases": 2048,
+      "passed": true,
+      "mismatches": [],
+      "snapshotsSha256": "95851e7f439e2457a144175de5307c5e9694ef297448407eb5fc633a49436762",
+      "receiptSha256": "34e9184b65b0a1a5533be9d712bf5e3423722059ad10801e50e35d401969e007"
+    },
+    {
+      "ids": [
+        "repeat-0/sol-luna"
+      ],
+      "artifactSha256": "eb7f6b23d05cc662a1114a28b078c75627aa4d3dafddfe40b0f2dd4bce406858",
+      "cases": 2048,
+      "passed": true,
+      "mismatches": [],
+      "snapshotsSha256": "95851e7f439e2457a144175de5307c5e9694ef297448407eb5fc633a49436762",
+      "receiptSha256": "6249b248e9b043551a5193942bf4e6d0dcfb62ce2375d84c14e9c4e38dbe02b1"
+    },
+    {
+      "ids": [
+        "repeat-1/sol-luna"
+      ],
+      "artifactSha256": "fb16e4b9a7a93add0490ea153a9390ecd74f4317668e8c5eac3bba48ccf8c99c",
+      "cases": 2048,
+      "passed": true,
+      "mismatches": [],
+      "snapshotsSha256": "95851e7f439e2457a144175de5307c5e9694ef297448407eb5fc633a49436762",
+      "receiptSha256": "9cee91d4c5ea69731303f23488e7e567ad359c98db7d5ebf8dfe9ed8bfa848ea"
+    },
+    {
+      "ids": [
+        "repeat-1/luna-luna"
+      ],
+      "artifactSha256": "420ec13405159bd08fec6851e737ae8f778587fa8414bc68f88ff5bef6da684e",
+      "cases": 2048,
+      "passed": true,
+      "mismatches": [],
+      "snapshotsSha256": "95851e7f439e2457a144175de5307c5e9694ef297448407eb5fc633a49436762",
+      "receiptSha256": "d5bfc85eff4b8ff581aafc43a858c9fde3afbd9be32579f1ba08c5477e94f5e3"
+    },
+    {
+      "ids": [
+        "repeat-2/luna-luna"
+      ],
+      "artifactSha256": "7832e7478fd1e193a6a117268c7b0ff25d9d04d402003322091a07a23489f6fb",
+      "cases": 2048,
+      "passed": false,
+      "mismatches": [
+        "0/32/0/0",
+        "0/32/1/0",
+        "0/36/0/0",
+        "0/36/1/0",
+        "0/40/0/0",
+        "0/40/1/0",
+        "0/44/0/0",
+        "0/44/1/0",
+        "0/48/0/0",
+        "0/48/1/0",
+        "0/52/0/0",
+        "0/52/1/0",
+        "0/56/0/0",
+        "0/56/1/0",
+        "0/60/0/0",
+        "0/60/1/0",
+        "1/32/0/0",
+        "1/32/1/0",
+        "1/36/0/0",
+        "1/36/1/0",
+        "1/40/0/0",
+        "1/40/1/0",
+        "1/44/0/0",
+        "1/44/1/0",
+        "1/48/0/0",
+        "1/48/1/0",
+        "1/52/0/0",
+        "1/52/1/0",
+        "1/56/0/0",
+        "1/56/1/0",
+        "1/60/0/0",
+        "1/60/1/0",
+        "2/32/0/0",
+        "2/32/1/0",
+        "2/36/0/0",
+        "2/36/1/0",
+        "2/40/0/0",
+        "2/40/1/0",
+        "2/44/0/0",
+        "2/44/1/0",
+        "2/48/0/0",
+        "2/48/1/0",
+        "2/52/0/0",
+        "2/52/1/0",
+        "2/56/0/0",
+        "2/56/1/0",
+        "2/60/0/0",
+        "2/60/1/0",
+        "6/32/0/0",
+        "6/32/1/0",
+        "6/36/0/0",
+        "6/36/1/0",
+        "6/40/0/0",
+        "6/40/1/0",
+        "6/44/0/0",
+        "6/44/1/0",
+        "6/48/0/0",
+        "6/48/1/0",
+        "6/52/0/0",
+        "6/52/1/0",
+        "6/56/0/0",
+        "6/56/1/0",
+        "6/60/0/0",
+        "6/60/1/0",
+        "7/36/0/0",
+        "7/36/1/0",
+        "7/44/0/0",
+        "7/44/1/0",
+        "7/52/0/0",
+        "7/52/1/0",
+        "7/60/0/0",
+        "7/60/1/0"
+      ],
+      "snapshotsSha256": "cb8da10e1673c5ff97a383041220de3122636a6702e1a44e5fceb08ed778f284",
+      "receiptSha256": "ce50f376a1711ea14b2b19401bf0d88e7d6d89d7a26dc0dee638f5b88a121f85"
+    },
+    {
+      "ids": [
+        "repeat-2/sol-luna"
+      ],
+      "artifactSha256": "90f2151bf3f7def33fa476e845df188441de6aedfb914b0e3c8274e15ef486ef",
+      "cases": 2048,
+      "passed": true,
+      "mismatches": [],
+      "snapshotsSha256": "95851e7f439e2457a144175de5307c5e9694ef297448407eb5fc633a49436762",
+      "receiptSha256": "86baf3e84797f1880a63dab5039c3cd460ddbd2c52a528dfdaf87b7285fd56a9"
+    }
+  ],
+  "protocolSha256": "3905f35df73ad38289b3100fb8938229305501db80bd9bad0c7dd05b1f9199ae",
+  "resultSha256": "ac784cf5ab34e5084d5a4ddbe8816fda814fa8991629a692df6a54c616be60c4",
+  "auditSha256": "b792c3c82e4313102dba939fb2cf19bf869d97f6693dd99011f10297e61f1818",
+  "fixtureSha256": "cdd694f5383bb6e718ba93df269905871e0f07448e306841291836203326cbaa",
+  "limitations": [
+    "Finite fixed input/configuration grid, not general equivalence.",
+    "Error and metadata ordering canonicalized intentionally.",
+    "No race or multi-platform qualification.",
+    "Raw candidate sources, snapshots and native receipts remain private.",
+    "Known regression used to validate this post-hoc verifier."
+  ]
+}

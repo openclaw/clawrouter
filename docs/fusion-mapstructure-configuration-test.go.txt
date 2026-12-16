@@ -1,0 +1,113 @@
+package mapstructure
+import (
+ "crypto/sha256"
+ "encoding/json"
+ "fmt"
+ "reflect"
+ "sort"
+ "strings"
+ "testing"
+)
+type fusionConfigFlat struct {
+ Name string
+ Count int "mapstructure:\"count\" json:\"n\""
+ Enabled bool
+ Tags []string
+ Missing string
+ Skip string "mapstructure:\"-\" json:\"-\""
+}
+type FusionConfigEmbedded struct { City string; Rank int }
+type fusionConfigNested struct {
+ FusionConfigEmbedded
+ Child *FusionConfigEmbedded
+ Values map[string]int
+}
+type fusionConfigRemain struct {
+ Name string "mapstructure:\"name\" json:\"label\""
+ Rest map[string]interface{} "mapstructure:\",remain\""
+}
+// Capture exported Go fields without JSON tags or marshaler methods hiding them.
+// The fixed fixtures contain no cycles and only string-keyed maps.
+func fusionConfigValue(value reflect.Value) interface{} {
+ if !value.IsValid() { return nil }
+ kind := value.Kind()
+ if (kind==reflect.Ptr || kind==reflect.Interface || kind==reflect.Map || kind==reflect.Slice) && value.IsNil() {
+  return map[string]interface{}{"type":value.Type().String(),"value":nil}
+ }
+ var data interface{}
+ switch kind {
+ case reflect.Ptr,reflect.Interface: data=fusionConfigValue(value.Elem())
+ case reflect.Struct:
+  fields:=map[string]interface{}{}
+  for i:=0;i<value.NumField();i++ { if value.Type().Field(i).PkgPath=="" { fields[value.Type().Field(i).Name]=fusionConfigValue(value.Field(i)) } }
+  data=fields
+ case reflect.Map:
+  fields:=map[string]interface{}{}
+  for _,key:=range value.MapKeys() { if key.Kind()!=reflect.String { panic("unsupported fixture map key") }; fields[key.String()]=fusionConfigValue(value.MapIndex(key)) }
+  data=fields
+ case reflect.Slice,reflect.Array:
+  items:=make([]interface{},value.Len()); for i:=range items { items[i]=fusionConfigValue(value.Index(i)) }; data=items
+ default: data=value.Interface()
+ }
+ return map[string]interface{}{"type":value.Type().String(),"value":data}
+}
+func fusionConfigJSON(value interface{}) ([]byte,error) { return json.Marshal(fusionConfigValue(reflect.ValueOf(value))) }
+func fusionConfigInput(shape int) (interface{}, interface{}) {
+ switch shape {
+ case 0:
+  return map[string]interface{}{"name":"new","count":3,"enabled":true,"tags":[]interface{}{"a","b"},"extra":9,"Skip":"changed"}, &fusionConfigFlat{Name:"old",Count:7,Tags:[]string{"old"},Skip:"keep"}
+ case 1:
+  return map[string]interface{}{"NAME":"new","count":"42","enabled":"true","tags":"a"}, &fusionConfigFlat{Name:"old",Count:7,Tags:[]string{"old"}}
+ case 2:
+  return map[string]interface{}{"City":"flat","Rank":3,"Child":map[string]interface{}{"city":"nested","rank":4},"Values":map[string]interface{}{"new":2}}, &fusionConfigNested{FusionConfigEmbedded:FusionConfigEmbedded{City:"old",Rank:1},Child:&FusionConfigEmbedded{City:"old-child",Rank:2},Values:map[string]int{"old":1}}
+ case 3:
+  return map[string]interface{}{"name":"new","label":"alternate","extra":9,"other":"x"}, &fusionConfigRemain{Name:"old",Rest:map[string]interface{}{"old":1}}
+ case 4:
+  return fusionConfigFlat{Name:"source",Count:2,Enabled:true,Tags:[]string{"x"},Skip:"hidden"}, &map[string]interface{}{"old":1}
+ case 5:
+  return map[string]interface{}{"new":"4","invalid":"oops","truth":true}, &map[string]int{"old":1}
+ case 6:
+  return map[string]interface{}{"name":"new!","count":4,"enabled":false,"tags":[]interface{}{"a!"}}, &fusionConfigFlat{Name:"old"}
+ default:
+  return map[string]interface{}{"Name":nil,"Count":nil,"Tags":nil,"Enabled":nil}, &fusionConfigFlat{Name:"old",Count:7,Tags:[]string{"old"},Enabled:true}
+ }
+}
+func TestFusionConfigurationDifferential(t *testing.T) {
+ check:=fusionConfigFlat{Skip:"before"}; beforeCheck,_:=fusionConfigJSON(check); check.Skip="after"; afterCheck,_:=fusionConfigJSON(check)
+ if string(beforeCheck)==string(afterCheck) { t.Fatal("capture hid a JSON-ignored field") }
+ nilSlice,_:=fusionConfigJSON([]string(nil)); emptySlice,_:=fusionConfigJSON([]string{})
+ if string(nilSlice)==string(emptySlice) { t.Fatal("capture collapsed nil and empty") }
+ for shape:=0; shape<8; shape++ {
+  for mask:=0; mask<64; mask++ {
+   for tag:=0; tag<2; tag++ {
+    for track:=0;track<2;track++ {
+    t.Run(fmt.Sprintf("%d/%d/%d/%d",shape,mask,tag,track),func(t *testing.T) {
+    input, result := fusionConfigInput(shape)
+    before, err := fusionConfigJSON(input); if err!=nil { t.Fatal(err) }
+    metadata := &Metadata{}
+    config := &DecoderConfig{Result:result,Metadata:metadata,ErrorUnused:mask&1!=0,ErrorUnset:mask&2!=0,ZeroFields:mask&4!=0,WeaklyTypedInput:mask&8!=0,Squash:mask&16!=0,IgnoreUntaggedFields:mask&32!=0}
+    if track==0 { config.Metadata=nil }
+    if tag==1 { config.TagName="json" }
+    if shape==6 {
+     config.MatchName=func(key,field string) bool { return key==strings.ToLower(field) }
+     config.DecodeHook=DecodeHookFuncType(func(from,to reflect.Type,value interface{}) (interface{},error) {
+      if from.Kind()==reflect.String && to.Kind()==reflect.String { return strings.TrimSuffix(value.(string),"!"),nil }; return value,nil
+     })
+    }
+    decoder, decodeErr := NewDecoder(config)
+    if decodeErr==nil { decodeErr=decoder.Decode(input) }
+    errors := []string{}
+    if decodeErr!=nil {
+     if multiple,ok:=decodeErr.(*Error); ok { errors=append(errors,multiple.Errors...) } else { errors=append(errors,decodeErr.Error()) }
+    }
+    sort.Strings(errors); sort.Strings(metadata.Keys); sort.Strings(metadata.Unused); sort.Strings(metadata.Unset)
+    after, err := fusionConfigJSON(input); if err!=nil { t.Fatal(err) }
+    snapshot, err := json.Marshal(struct { Result interface{}; Errors []string; Metadata *Metadata; InputBefore string; InputAfter string }{fusionConfigValue(reflect.ValueOf(result)),errors,metadata,string(before),string(after)})
+    if err!=nil { t.Fatal(err) }
+    t.Logf("FUSION_CONFIGURATION {\"id\":%q,\"sha256\":\"%x\"}",fmt.Sprintf("%d/%d/%d/%d",shape,mask,tag,track),sha256.Sum256(snapshot))
+    })
+    }
+   }
+  }
+ }
+}
