@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Expose typed, source-bound Go parser failures so offline verifiers can reject malformed candidates without treating them as infrastructure outages.
+
 - Compare fixed Fusion routing policies with cost-matched random arm mixtures, including router overhead and empirical latency.
 
 - Record a three-task verified cascade study with complete paired costs, timing, failure artifacts and explicit per-task gains and regressions.
