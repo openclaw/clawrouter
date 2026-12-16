@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { SpendLedger } from './fusion-agent-benchmark.mjs';
 
 const queues = new WeakMap();
@@ -52,7 +53,7 @@ export function createGatewayWorkerInvoker({ transport, ledger, trialId, quote, 
       if (signal?.aborted) throw failure('gateway_group_aborted');
       let workers;
       try {
-        workers = snapshot.map(worker => ({ id: worker.id, call: transport.prepare(worker.body) }));
+        workers = snapshot.map(worker => ({ id: worker.id, attemptId: randomUUID(), call: transport.prepare(worker.body) }));
         for (const worker of workers) {
           if (signal?.aborted) throw new Error('aborted');
           worker.reservationMicros = await boundedPrice(() => quote(worker.call, worker.id), signal, pricingTimeoutMs);
@@ -67,7 +68,7 @@ export function createGatewayWorkerInvoker({ transport, ledger, trialId, quote, 
           if (signal?.aborted) throw new Error('aborted');
           const attempt = await ledger.reserve(trialId, worker.call.model, worker.reservationMicros);
           attempt.costBasis = 'gateway_client_estimate';
-          attempt.gateway = { workerId: worker.id, requestSha256: worker.call.requestSha256 };
+          attempt.gateway = { attemptId: worker.attemptId, workerId: worker.id, requestSha256: worker.call.requestSha256 };
         }
         // Persist request bindings as well as every reservation before dispatch.
         await ledger.persist();
@@ -75,7 +76,9 @@ export function createGatewayWorkerInvoker({ transport, ledger, trialId, quote, 
         let failed = false;
         // Nothing was dispatched. Undo only this group's reservations, including
         // an entry appended by reserve() before a failed persistence callback.
-        for (const attempt of ledger.attempts.slice(start)) {
+        for (const [index, attempt] of ledger.attempts.slice(start).entries()) {
+          const worker = workers[index];
+          attempt.gateway = { attemptId: worker.attemptId, workerId: worker.id, requestSha256: worker.call.requestSha256, attempted: false };
           try { await ledger.settle(attempt, 0, null); } catch { failed = true; }
         }
         if (failed) { ledger.blocked = true; try { await ledger.persist(); } catch {} }
@@ -83,7 +86,7 @@ export function createGatewayWorkerInvoker({ transport, ledger, trialId, quote, 
       }
 
       const attempts = ledger.attempts.slice(start);
-      const outcomes = await Promise.allSettled(workers.map(worker => Promise.resolve().then(() => transport.send(worker.call, { signal }))));
+      const outcomes = await Promise.allSettled(workers.map(worker => Promise.resolve().then(() => transport.send(worker.call, { signal, attemptId: worker.attemptId }))));
       // Start independent estimates together, so one stalled callback cannot
       // prevent a successful sibling from reaching its own settlement.
       const prices = outcomes.map((outcome, index) => outcome.status === 'fulfilled'
@@ -100,16 +103,18 @@ export function createGatewayWorkerInvoker({ transport, ledger, trialId, quote, 
         let cost = null, status = null;
         if (outcome.status === 'fulfilled') {
           const receipt = outcome.value;
-          attempt.gateway = { ...attempt.gateway, ...receipt.metadata, serviceTier: receipt.serviceTier };
+          attempt.gateway = { ...attempt.gateway, ...receipt.metadata, serviceTier: receipt.serviceTier,
+            attemptId: worker.attemptId, workerId: worker.id, requestSha256: worker.call.requestSha256, attempted: true };
           status = receipt.metadata.httpStatus;
           const price = await prices[index];
           if (price.ok) {
             cost = price.value;
-            receipts.push({ id: worker.id, receipt, costMicros: cost, costBasis: 'gateway_client_estimate' });
+            receipts.push({ id: worker.id, attemptId: worker.attemptId, receipt, costMicros: cost, costBasis: 'gateway_client_estimate' });
           } else unknown = true;
         } else {
           failed = true;
           const error = outcome.reason;
+          attempt.gateway = { ...attempt.gateway, attempted: error?.attempted !== false };
           // Only the known transport's explicit no-dispatch result is free.
           if (error?.attempted === false) cost = 0;
           else unknown = true;

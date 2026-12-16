@@ -231,3 +231,62 @@ for (const failInitial of [false, true]) test(`connects scoped workers to the ex
   if (failInitial) assert.equal(seen[2].messages[0].content, 'original whole task');
   assert.equal(state.ledger.total(), failInitial ? 15 : 10);
 });
+
+test('attempt IDs correlate repeated requests completed in reverse order', async () => {
+  const pending = [], dispatched = [], snapshots = [];
+  const state = setup({persist: () => snapshots.push(structuredClone(state.ledger.attempts))});
+  const transport = {...state.transport, send(handle, options) {
+    dispatched.push(options.attemptId);
+    const saved = snapshots.at(-1).find(row => row.gateway.attemptId === options.attemptId);
+    assert.ok(saved); assert.equal(saved.gateway.requestSha256, handle.requestSha256);
+    return new Promise(resolve => pending.push(() => resolve({model: handle.model, reportedModel: 'upstream',
+      serviceTier: 'default', usage: {total_tokens: 5}, disposition: 'complete', content: 'fixed', metadata: {httpStatus: 200}})));
+  }};
+  const invoke = createGatewayWorkerInvoker({transport, ledger: state.ledger, trialId: 'trial', quote: () => 20,
+    estimate: () => 5});
+  const running = invoke([request('left'), request('right')]);
+  await tick(); assert.equal(pending.length, 2); pending[1](); pending[0]();
+  const result = await running;
+  assert.equal(new Set(dispatched).size, 2);
+  assert.equal(state.ledger.attempts[0].gateway.requestSha256, state.ledger.attempts[1].gateway.requestSha256);
+  assert.deepEqual(result.receipts.map(row => row.attemptId), dispatched);
+  assert.deepEqual(result.attempts.map(row => row.metadata.attemptId), dispatched);
+  assert.deepEqual(state.ledger.attempts.map(row => row.gateway.attemptId), dispatched);
+});
+
+test('provider metadata cannot overwrite local reservation identity', async () => {
+  const state = setup(); let supplied;
+  const invoke = createGatewayWorkerInvoker({ledger: state.ledger, trialId: 'trial', quote: () => 20, estimate: () => 5,
+    transport: {...state.transport, send: async (handle, options) => {
+      supplied = options.attemptId;
+      return {model: handle.model, reportedModel: 'upstream', serviceTier: null, usage: {}, content: '',
+        metadata: {httpStatus: 200, attempted: false, attemptId: 'foreign', workerId: 'foreign', requestSha256: 'foreign'}};
+    }}});
+  const result = await invoke([request()]);
+  assert.equal(result.receipts[0].attemptId, supplied);
+  assert.equal(state.ledger.attempts[0].gateway.attemptId, supplied);
+  assert.equal(state.ledger.attempts[0].gateway.workerId, 'first');
+  assert.equal(state.ledger.attempts[0].gateway.attempted, true);
+  assert.notEqual(state.ledger.attempts[0].gateway.requestSha256, 'foreign');
+});
+
+test('fresh IDs preserve old ledger entries and remain distinct across invokers', async () => {
+  const state = setup();
+  state.ledger.attempts.push({trialId: 'old', model: 'example/cheap', reservationMicros: 20, costMicros: 0, httpStatus: null});
+  const old = structuredClone(state.ledger.attempts[0]);
+  const first = await state.invoke([request()]);
+  const other = createGatewayWorkerInvoker({transport: state.transport, ledger: state.ledger, trialId: 'other', quote: () => 20, estimate: () => 5});
+  const second = await other([request()]);
+  assert.deepEqual(state.ledger.attempts[0], old);
+  assert.notEqual(first.receipts[0].attemptId, second.receipts[0].attemptId);
+});
+
+test('rolled-back undispatched reservations retain IDs after persistence fails', async () => {
+  let saves = 0;
+  const state = setup({persist: () => { if (++saves === 1) throw Error('write failed'); }, fetcher: () => assert.fail('no dispatch')});
+  await assert.rejects(state.invoke([request()]), /gateway_group_reservation_failed/);
+  const [attempt] = state.ledger.attempts;
+  assert.equal(attempt.costMicros, 0); assert.equal(attempt.httpStatus, null);
+  assert.equal(attempt.gateway.attempted, false);
+  assert.match(attempt.gateway.attemptId, /^[0-9a-f-]{36}$/);
+});
