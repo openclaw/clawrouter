@@ -1,0 +1,2427 @@
+{
+  "protocolSha256": "a7caf8018bd3c2c00ec80e0e6937cc5c24b3ce245e0652dc5fa477b4ad0ef1d8",
+  "privateResultSha256": "ee245b04db1af8515589fe4f70f28dbc5608434610e0b3dc34e67d032f71faba",
+  "sourceRevision": "20ed8b0fa06527f8f5a31454a0f2fd332ed66ceb",
+  "workflowRevision": "323f011070fe9de4ec611d57339a5947a87fe778",
+  "workflowSha256": "2676eacd68a858a3ab1db37cdd319d587321180a0039d55c00f7ced93d57e13c",
+  "timingHelperSha256": "6de86e2d016e620194c48bdf244d4f96c9ba4dc19160b5e0bd8fbfb264b0ca80",
+  "design": {
+    "taskIds": [
+      "structtag",
+      "varint",
+      "backoff"
+    ],
+    "repeats": [
+      1,
+      2,
+      3
+    ]
+  },
+  "exposure": "exposed-replication",
+  "scope": "Exposed-task replication, three tasks x three repeats x three independently executed arms. Direct strong, uniform cheap cascade, actual request-routed workflow; no model output reused across arms. Rotate arm order within each task. Choice and public verification are inside the terminal measured operation; final timing-receipt write and hidden grading are outside. One cheap draft and at most one fresh strong fallback; direct-strong routes use one strong attempt. All original/public checks determine selection; hidden after every selection. Primary routed gate: all27outcomes pass, aggregate actual/normalized cost<=0.8 ofstrong, aggregate andeverytask total/median time<=1.1. Per-taskcostratios retained but not required to save20% where route deliberately choosesstrong. Random-mixture total-time expectations matched separately on observed routed actual/normalized costs are descriptive, not significance. Failed operations retain timing and spending; no retry on infrastructure/provider failure. No production qualification.",
+  "qualification": {
+    "file": "fusion-routing-holdout-results.json",
+    "sha256": "b0a08ead3751b725a13cb488784b4b89fb0173216235d997f663ce60e905627f",
+    "taskIds": [
+      "structtag",
+      "varint",
+      "backoff"
+    ]
+  },
+  "nativeRuntime": {
+    "image": "sha256:c59fe23cdf08e526f1fafc05c01fd8af7af45fabdd808faf9c3688299aeb6881",
+    "toolchain": {
+      "version": "go version go1.27.3 darwin/arm64",
+      "goSha256": "60fa7fbaac037e24462915e8c19a1c73b02f548df0098b323823d6fbcdd0c764",
+      "inspectorSha256": "ee7dbb15eb0673fea6599d60d0fcefee1816042ee511f356a6072daeb31a3578"
+    }
+  },
+  "tariffs": {
+    "openai/gpt-6-luna": {
+      "provider": "openai",
+      "upstream": "gpt-6-luna",
+      "price": {
+        "input": 1.0000000000000001e-07,
+        "cached": 1e-08,
+        "write": 1.25e-07,
+        "output": 5e-07,
+        "request": 0,
+        "tiers": []
+      },
+      "source": "https://developers.openai.com/api/docs/models/gpt-6-luna"
+    },
+    "openai/gpt-6.1-sol": {
+      "provider": "openai",
+      "upstream": "gpt-6.1-sol",
+      "price": {
+        "input": 2e-06,
+        "cached": 1.0000000000000001e-07,
+        "write": 2.5e-06,
+        "output": 1e-05,
+        "request": 0,
+        "tiers": []
+      },
+      "source": "https://developers.openai.com/api/docs/models/gpt-6.1-sol"
+    }
+  },
+  "records": [
+    {
+      "round": 1,
+      "task": "structtag",
+      "repeat": 1,
+      "arm": "direct-strong",
+      "passed": true,
+      "publicPassed": true,
+      "elapsedMs": 25761.521625,
+      "costMicros": 4865,
+      "normalizedMicros": 9206,
+      "selectedId": "r1-direct-strong-draft",
+      "callIds": [
+        "r1-direct-strong-draft"
+      ],
+      "recipe": {
+        "decision": null,
+        "draftModel": "openai/gpt-6.1-sol",
+        "options": {
+          "strategy": "cascade",
+          "draftAttempts": 1,
+          "fallbackAttempts": 1,
+          "fallbackMode": "fresh",
+          "repairMissingDraft": false,
+          "maxAttempts": 1
+        }
+      },
+      "timingStatus": "completed",
+      "timingSha256": "3b1809f059b1aa441da71fb1c14accb0c4e7b5f17261e73c97f99e9e6e892377",
+      "hidden": {
+        "id": "hidden",
+        "passed": true,
+        "metrics": {
+          "actualSha256": "5799e9697bab158066592906cc23e71862b0073ef5aaef0524980916cd266102",
+          "cases": 4,
+          "failures": [],
+          "mismatches": 0,
+          "split": "hidden"
+        },
+        "receiptSha256": "a5f062091f180c4554eadce7a72638fccbc702d79c28b2fbffe3a66fd3e24c37"
+      }
+    },
+    {
+      "round": 1,
+      "task": "structtag",
+      "repeat": 1,
+      "arm": "cascade",
+      "passed": true,
+      "publicPassed": true,
+      "elapsedMs": 12192.741375000001,
+      "costMicros": 433,
+      "normalizedMicros": 638,
+      "selectedId": "r1-cascade-draft",
+      "callIds": [
+        "r1-cascade-draft"
+      ],
+      "recipe": {
+        "decision": null,
+        "draftModel": "openai/gpt-6-luna",
+        "options": {
+          "strategy": "cascade",
+          "draftAttempts": 1,
+          "fallbackAttempts": 1,
+          "fallbackMode": "fresh",
+          "repairMissingDraft": false,
+          "maxAttempts": 2
+        }
+      },
+      "timingStatus": "completed",
+      "timingSha256": "9f0202e3e41b2f82566bef009756808affe81dcd1c5db1c5b8aeff47bdab9acf",
+      "hidden": {
+        "id": "hidden",
+        "passed": true,
+        "metrics": {
+          "actualSha256": "5799e9697bab158066592906cc23e71862b0073ef5aaef0524980916cd266102",
+          "cases": 4,
+          "failures": [],
+          "mismatches": 0,
+          "split": "hidden"
+        },
+        "receiptSha256": "dd5e730481210afd0810663cc924e9fd186d33a06f16ba4270aab7db8a035331"
+      }
+    },
+    {
+      "round": 1,
+      "task": "structtag",
+      "repeat": 1,
+      "arm": "routed",
+      "passed": true,
+      "publicPassed": true,
+      "elapsedMs": 12937.049334000003,
+      "costMicros": 457,
+      "normalizedMicros": 662,
+      "selectedId": "r1-routed-draft",
+      "callIds": [
+        "r1-routed-draft"
+      ],
+      "recipe": {
+        "decision": {
+          "strategy": "cheap-cascade",
+          "numericRisk": false,
+          "allocationBound": false,
+          "version": "request-risk-v1"
+        },
+        "draftModel": "openai/gpt-6-luna",
+        "options": {
+          "strategy": "cascade",
+          "draftAttempts": 1,
+          "fallbackAttempts": 1,
+          "fallbackMode": "fresh",
+          "repairMissingDraft": false,
+          "maxAttempts": 2
+        }
+      },
+      "timingStatus": "completed",
+      "timingSha256": "665918b74fd51a494787bd8d9631343b28db09a149853c95397bca24c35d704b",
+      "hidden": {
+        "id": "hidden",
+        "passed": true,
+        "metrics": {
+          "actualSha256": "5799e9697bab158066592906cc23e71862b0073ef5aaef0524980916cd266102",
+          "cases": 4,
+          "failures": [],
+          "mismatches": 0,
+          "split": "hidden"
+        },
+        "receiptSha256": "0595badea366b84184b2a19bb3aa9fcd332e93a9116c178c7ff207e54e2f72fa"
+      }
+    },
+    {
+      "round": 2,
+      "task": "structtag",
+      "repeat": 2,
+      "arm": "cascade",
+      "passed": true,
+      "publicPassed": true,
+      "elapsedMs": 15126.645333,
+      "costMicros": 590,
+      "normalizedMicros": 796,
+      "selectedId": "r2-cascade-draft",
+      "callIds": [
+        "r2-cascade-draft"
+      ],
+      "recipe": {
+        "decision": null,
+        "draftModel": "openai/gpt-6-luna",
+        "options": {
+          "strategy": "cascade",
+          "draftAttempts": 1,
+          "fallbackAttempts": 1,
+          "fallbackMode": "fresh",
+          "repairMissingDraft": false,
+          "maxAttempts": 2
+        }
+      },
+      "timingStatus": "completed",
+      "timingSha256": "ede2a48238ec1946b5a6702b136d4ade2ba5b0c5050d45cf564cc13398776c11",
+      "hidden": {
+        "id": "hidden",
+        "passed": true,
+        "metrics": {
+          "actualSha256": "5799e9697bab158066592906cc23e71862b0073ef5aaef0524980916cd266102",
+          "cases": 4,
+          "failures": [],
+          "mismatches": 0,
+          "split": "hidden"
+        },
+        "receiptSha256": "3901f6c8e82bf64141deebb464221a9501c5b65460e8535b00373dc5ec388271"
+      }
+    },
+    {
+      "round": 2,
+      "task": "structtag",
+      "repeat": 2,
+      "arm": "routed",
+      "passed": true,
+      "publicPassed": true,
+      "elapsedMs": 11107.87675000001,
+      "costMicros": 390,
+      "normalizedMicros": 595,
+      "selectedId": "r2-routed-draft",
+      "callIds": [
+        "r2-routed-draft"
+      ],
+      "recipe": {
+        "decision": {
+          "strategy": "cheap-cascade",
+          "numericRisk": false,
+          "allocationBound": false,
+          "version": "request-risk-v1"
+        },
+        "draftModel": "openai/gpt-6-luna",
+        "options": {
+          "strategy": "cascade",
+          "draftAttempts": 1,
+          "fallbackAttempts": 1,
+          "fallbackMode": "fresh",
+          "repairMissingDraft": false,
+          "maxAttempts": 2
+        }
+      },
+      "timingStatus": "completed",
+      "timingSha256": "d9f51c849ae7e20bab4df22b030fb116faf90f62d426e82a1a8194de935cca74",
+      "hidden": {
+        "id": "hidden",
+        "passed": true,
+        "metrics": {
+          "actualSha256": "5799e9697bab158066592906cc23e71862b0073ef5aaef0524980916cd266102",
+          "cases": 4,
+          "failures": [],
+          "mismatches": 0,
+          "split": "hidden"
+        },
+        "receiptSha256": "88938899eac13808dfe78f5d16f5f52afb3c05ff41fe2bc42f886874acf91a46"
+      }
+    },
+    {
+      "round": 2,
+      "task": "structtag",
+      "repeat": 2,
+      "arm": "direct-strong",
+      "passed": true,
+      "publicPassed": true,
+      "elapsedMs": 14067.713042000003,
+      "costMicros": 4735,
+      "normalizedMicros": 9076,
+      "selectedId": "r2-direct-strong-draft",
+      "callIds": [
+        "r2-direct-strong-draft"
+      ],
+      "recipe": {
+        "decision": null,
+        "draftModel": "openai/gpt-6.1-sol",
+        "options": {
+          "strategy": "cascade",
+          "draftAttempts": 1,
+          "fallbackAttempts": 1,
+          "fallbackMode": "fresh",
+          "repairMissingDraft": false,
+          "maxAttempts": 1
+        }
+      },
+      "timingStatus": "completed",
+      "timingSha256": "268e41cf1f8bc30fc9953d1197494085b64214bb1f47f577099ec6a3d8c29181",
+      "hidden": {
+        "id": "hidden",
+        "passed": true,
+        "metrics": {
+          "actualSha256": "5799e9697bab158066592906cc23e71862b0073ef5aaef0524980916cd266102",
+          "cases": 4,
+          "failures": [],
+          "mismatches": 0,
+          "split": "hidden"
+        },
+        "receiptSha256": "a08116ed55eb449a5669acb2301bd3aee2bf7d503a6e38317903629dbfbd0535"
+      }
+    },
+    {
+      "round": 3,
+      "task": "structtag",
+      "repeat": 3,
+      "arm": "routed",
+      "passed": true,
+      "publicPassed": true,
+      "elapsedMs": 12851.637084000002,
+      "costMicros": 372,
+      "normalizedMicros": 578,
+      "selectedId": "r3-routed-draft",
+      "callIds": [
+        "r3-routed-draft"
+      ],
+      "recipe": {
+        "decision": {
+          "strategy": "cheap-cascade",
+          "numericRisk": false,
+          "allocationBound": false,
+          "version": "request-risk-v1"
+        },
+        "draftModel": "openai/gpt-6-luna",
+        "options": {
+          "strategy": "cascade",
+          "draftAttempts": 1,
+          "fallbackAttempts": 1,
+          "fallbackMode": "fresh",
+          "repairMissingDraft": false,
+          "maxAttempts": 2
+        }
+      },
+      "timingStatus": "completed",
+      "timingSha256": "63f684e3ccecf82fae1e3d7a3ca279bdda81767a1ff18e655bdbc9527b6e4e0d",
+      "hidden": {
+        "id": "hidden",
+        "passed": true,
+        "metrics": {
+          "actualSha256": "5799e9697bab158066592906cc23e71862b0073ef5aaef0524980916cd266102",
+          "cases": 4,
+          "failures": [],
+          "mismatches": 0,
+          "split": "hidden"
+        },
+        "receiptSha256": "742f6b700ba8ad4e83aefe9692e112d1ce02199906d576c568ba275c0872c4d4"
+      }
+    },
+    {
+      "round": 3,
+      "task": "structtag",
+      "repeat": 3,
+      "arm": "direct-strong",
+      "passed": true,
+      "publicPassed": true,
+      "elapsedMs": 16262.376458000013,
+      "costMicros": 5125,
+      "normalizedMicros": 9466,
+      "selectedId": "r3-direct-strong-draft",
+      "callIds": [
+        "r3-direct-strong-draft"
+      ],
+      "recipe": {
+        "decision": null,
+        "draftModel": "openai/gpt-6.1-sol",
+        "options": {
+          "strategy": "cascade",
+          "draftAttempts": 1,
+          "fallbackAttempts": 1,
+          "fallbackMode": "fresh",
+          "repairMissingDraft": false,
+          "maxAttempts": 1
+        }
+      },
+      "timingStatus": "completed",
+      "timingSha256": "d623748738b23f3702cf04dd9cc6923b4bf736f254e106ac75f726506fa0f55b",
+      "hidden": {
+        "id": "hidden",
+        "passed": true,
+        "metrics": {
+          "actualSha256": "5799e9697bab158066592906cc23e71862b0073ef5aaef0524980916cd266102",
+          "cases": 4,
+          "failures": [],
+          "mismatches": 0,
+          "split": "hidden"
+        },
+        "receiptSha256": "fd0b8dd4e97937a56d21fbf7f830402c6c32f66169049e6884f7125b96f62d8b"
+      }
+    },
+    {
+      "round": 3,
+      "task": "structtag",
+      "repeat": 3,
+      "arm": "cascade",
+      "passed": true,
+      "publicPassed": true,
+      "elapsedMs": 15256.870166999986,
+      "costMicros": 528,
+      "normalizedMicros": 734,
+      "selectedId": "r3-cascade-draft",
+      "callIds": [
+        "r3-cascade-draft"
+      ],
+      "recipe": {
+        "decision": null,
+        "draftModel": "openai/gpt-6-luna",
+        "options": {
+          "strategy": "cascade",
+          "draftAttempts": 1,
+          "fallbackAttempts": 1,
+          "fallbackMode": "fresh",
+          "repairMissingDraft": false,
+          "maxAttempts": 2
+        }
+      },
+      "timingStatus": "completed",
+      "timingSha256": "973fd710248f91e9e8e1251ee4a591f5301b59e7e48f3eabd64ea2e8d3d2b8c7",
+      "hidden": {
+        "id": "hidden",
+        "passed": true,
+        "metrics": {
+          "actualSha256": "5799e9697bab158066592906cc23e71862b0073ef5aaef0524980916cd266102",
+          "cases": 4,
+          "failures": [],
+          "mismatches": 0,
+          "split": "hidden"
+        },
+        "receiptSha256": "bbcf2931fb7dc0e50e1aa4356d0932abe0bf1b2da6fe3541ec04b8ac92ef6693"
+      }
+    },
+    {
+      "round": 4,
+      "task": "varint",
+      "repeat": 1,
+      "arm": "direct-strong",
+      "passed": true,
+      "publicPassed": true,
+      "elapsedMs": 17050.62187500001,
+      "costMicros": 4183,
+      "normalizedMicros": 8670,
+      "selectedId": "r4-direct-strong-draft",
+      "callIds": [
+        "r4-direct-strong-draft"
+      ],
+      "recipe": {
+        "decision": null,
+        "draftModel": "openai/gpt-6.1-sol",
+        "options": {
+          "strategy": "cascade",
+          "draftAttempts": 1,
+          "fallbackAttempts": 1,
+          "fallbackMode": "fresh",
+          "repairMissingDraft": false,
+          "maxAttempts": 1
+        }
+      },
+      "timingStatus": "completed",
+      "timingSha256": "f2dd1d53efe7f1a95e080a8e0bc78ffce94ca9112bb4eee4e37464ceb3f69c91",
+      "hidden": {
+        "id": "hidden",
+        "passed": true,
+        "metrics": {
+          "actualSha256": "5799e9697bab158066592906cc23e71862b0073ef5aaef0524980916cd266102",
+          "cases": 4,
+          "failures": [],
+          "mismatches": 0,
+          "split": "hidden"
+        },
+        "receiptSha256": "d8da7b75cbb0825d6d32c534617e1f82e8553406ce3844f1646ad2f03d46ff1d"
+      }
+    },
+    {
+      "round": 4,
+      "task": "varint",
+      "repeat": 1,
+      "arm": "cascade",
+      "passed": true,
+      "publicPassed": true,
+      "elapsedMs": 23049.897499999992,
+      "costMicros": 827,
+      "normalizedMicros": 1040,
+      "selectedId": "r4-cascade-draft",
+      "callIds": [
+        "r4-cascade-draft"
+      ],
+      "recipe": {
+        "decision": null,
+        "draftModel": "openai/gpt-6-luna",
+        "options": {
+          "strategy": "cascade",
+          "draftAttempts": 1,
+          "fallbackAttempts": 1,
+          "fallbackMode": "fresh",
+          "repairMissingDraft": false,
+          "maxAttempts": 2
+        }
+      },
+      "timingStatus": "completed",
+      "timingSha256": "ab97438c4ec30a438e403850dc0b50b2657928010752aa79e7935897dde15a78",
+      "hidden": {
+        "id": "hidden",
+        "passed": true,
+        "metrics": {
+          "actualSha256": "5799e9697bab158066592906cc23e71862b0073ef5aaef0524980916cd266102",
+          "cases": 4,
+          "failures": [],
+          "mismatches": 0,
+          "split": "hidden"
+        },
+        "receiptSha256": "4afce7acb678e01c752bb5d1b140cff6e91a3d8c82a1c0ce5a23ae0c86aec7ed"
+      }
+    },
+    {
+      "round": 4,
+      "task": "varint",
+      "repeat": 1,
+      "arm": "routed",
+      "passed": true,
+      "publicPassed": true,
+      "elapsedMs": 14575.854167000012,
+      "costMicros": 3733,
+      "normalizedMicros": 8220,
+      "selectedId": "r4-routed-draft",
+      "callIds": [
+        "r4-routed-draft"
+      ],
+      "recipe": {
+        "decision": {
+          "strategy": "strong-only",
+          "numericRisk": true,
+          "allocationBound": true,
+          "version": "request-risk-v1"
+        },
+        "draftModel": "openai/gpt-6.1-sol",
+        "options": {
+          "strategy": "cascade",
+          "draftAttempts": 1,
+          "fallbackAttempts": 1,
+          "fallbackMode": "fresh",
+          "repairMissingDraft": false,
+          "maxAttempts": 1
+        }
+      },
+      "timingStatus": "completed",
+      "timingSha256": "dfd8bb05849ea0f9d2b9d1b85a411856db864e7519cb13fbf48a5abb9df95f86",
+      "hidden": {
+        "id": "hidden",
+        "passed": true,
+        "metrics": {
+          "actualSha256": "5799e9697bab158066592906cc23e71862b0073ef5aaef0524980916cd266102",
+          "cases": 4,
+          "failures": [],
+          "mismatches": 0,
+          "split": "hidden"
+        },
+        "receiptSha256": "44e967143945840fd953a0b14e849de1f181b0fa9bcafa5c355ed2cbddc8d4dd"
+      }
+    },
+    {
+      "round": 5,
+      "task": "varint",
+      "repeat": 2,
+      "arm": "cascade",
+      "passed": true,
+      "publicPassed": true,
+      "elapsedMs": 11480.40304199999,
+      "costMicros": 434,
+      "normalizedMicros": 646,
+      "selectedId": "r5-cascade-draft",
+      "callIds": [
+        "r5-cascade-draft"
+      ],
+      "recipe": {
+        "decision": null,
+        "draftModel": "openai/gpt-6-luna",
+        "options": {
+          "strategy": "cascade",
+          "draftAttempts": 1,
+          "fallbackAttempts": 1,
+          "fallbackMode": "fresh",
+          "repairMissingDraft": false,
+          "maxAttempts": 2
+        }
+      },
+      "timingStatus": "completed",
+      "timingSha256": "4885e121df3354f88460ffa2f611f9ae00696d966d1855d53d4818064e36e1a7",
+      "hidden": {
+        "id": "hidden",
+        "passed": true,
+        "metrics": {
+          "actualSha256": "5799e9697bab158066592906cc23e71862b0073ef5aaef0524980916cd266102",
+          "cases": 4,
+          "failures": [],
+          "mismatches": 0,
+          "split": "hidden"
+        },
+        "receiptSha256": "290cd0a342ae5fcf3b26b31c55ca7fff96b7c07f501f1502ff23ac8567e03569"
+      }
+    },
+    {
+      "round": 5,
+      "task": "varint",
+      "repeat": 2,
+      "arm": "routed",
+      "passed": true,
+      "publicPassed": true,
+      "elapsedMs": 14414.578833999985,
+      "costMicros": 4063,
+      "normalizedMicros": 8550,
+      "selectedId": "r5-routed-draft",
+      "callIds": [
+        "r5-routed-draft"
+      ],
+      "recipe": {
+        "decision": {
+          "strategy": "strong-only",
+          "numericRisk": true,
+          "allocationBound": true,
+          "version": "request-risk-v1"
+        },
+        "draftModel": "openai/gpt-6.1-sol",
+        "options": {
+          "strategy": "cascade",
+          "draftAttempts": 1,
+          "fallbackAttempts": 1,
+          "fallbackMode": "fresh",
+          "repairMissingDraft": false,
+          "maxAttempts": 1
+        }
+      },
+      "timingStatus": "completed",
+      "timingSha256": "05e53443452e30c66c1a9f73b24f35ba9570b81255ef7a0b0b0c5bd637b5418a",
+      "hidden": {
+        "id": "hidden",
+        "passed": true,
+        "metrics": {
+          "actualSha256": "5799e9697bab158066592906cc23e71862b0073ef5aaef0524980916cd266102",
+          "cases": 4,
+          "failures": [],
+          "mismatches": 0,
+          "split": "hidden"
+        },
+        "receiptSha256": "fa286723f10ece707eb623a5911b0395d0389b48de6017307a5fa27750cf4100"
+      }
+    },
+    {
+      "round": 5,
+      "task": "varint",
+      "repeat": 2,
+      "arm": "direct-strong",
+      "passed": true,
+      "publicPassed": true,
+      "elapsedMs": 11940.897499999992,
+      "costMicros": 3613,
+      "normalizedMicros": 8100,
+      "selectedId": "r5-direct-strong-draft",
+      "callIds": [
+        "r5-direct-strong-draft"
+      ],
+      "recipe": {
+        "decision": null,
+        "draftModel": "openai/gpt-6.1-sol",
+        "options": {
+          "strategy": "cascade",
+          "draftAttempts": 1,
+          "fallbackAttempts": 1,
+          "fallbackMode": "fresh",
+          "repairMissingDraft": false,
+          "maxAttempts": 1
+        }
+      },
+      "timingStatus": "completed",
+      "timingSha256": "935cc7511b3039c2ecbada190e04c318a17c70593cfc71b5431900d396e20b83",
+      "hidden": {
+        "id": "hidden",
+        "passed": true,
+        "metrics": {
+          "actualSha256": "5799e9697bab158066592906cc23e71862b0073ef5aaef0524980916cd266102",
+          "cases": 4,
+          "failures": [],
+          "mismatches": 0,
+          "split": "hidden"
+        },
+        "receiptSha256": "7c04c8e747e4ecc13a238f8c6c60d3d02283a18ad8bb505ac318bff9d88febd1"
+      }
+    },
+    {
+      "round": 6,
+      "task": "varint",
+      "repeat": 3,
+      "arm": "routed",
+      "passed": true,
+      "publicPassed": true,
+      "elapsedMs": 13292.513792000012,
+      "costMicros": 3643,
+      "normalizedMicros": 8130,
+      "selectedId": "r6-routed-draft",
+      "callIds": [
+        "r6-routed-draft"
+      ],
+      "recipe": {
+        "decision": {
+          "strategy": "strong-only",
+          "numericRisk": true,
+          "allocationBound": true,
+          "version": "request-risk-v1"
+        },
+        "draftModel": "openai/gpt-6.1-sol",
+        "options": {
+          "strategy": "cascade",
+          "draftAttempts": 1,
+          "fallbackAttempts": 1,
+          "fallbackMode": "fresh",
+          "repairMissingDraft": false,
+          "maxAttempts": 1
+        }
+      },
+      "timingStatus": "completed",
+      "timingSha256": "1e51cb85e35ad59a404b292a4c4155da76cf49f78c6632c914cdc97bb7fbf260",
+      "hidden": {
+        "id": "hidden",
+        "passed": true,
+        "metrics": {
+          "actualSha256": "5799e9697bab158066592906cc23e71862b0073ef5aaef0524980916cd266102",
+          "cases": 4,
+          "failures": [],
+          "mismatches": 0,
+          "split": "hidden"
+        },
+        "receiptSha256": "166fae435e6e371ed492254016a8687f8c5e0213f42269665ef7b87588c3c667"
+      }
+    },
+    {
+      "round": 6,
+      "task": "varint",
+      "repeat": 3,
+      "arm": "direct-strong",
+      "passed": true,
+      "publicPassed": true,
+      "elapsedMs": 11999.377000000008,
+      "costMicros": 3543,
+      "normalizedMicros": 8031,
+      "selectedId": "r6-direct-strong-draft",
+      "callIds": [
+        "r6-direct-strong-draft"
+      ],
+      "recipe": {
+        "decision": null,
+        "draftModel": "openai/gpt-6.1-sol",
+        "options": {
+          "strategy": "cascade",
+          "draftAttempts": 1,
+          "fallbackAttempts": 1,
+          "fallbackMode": "fresh",
+          "repairMissingDraft": false,
+          "maxAttempts": 1
+        }
+      },
+      "timingStatus": "completed",
+      "timingSha256": "ce6d0118de551ac38898c030fadd767c9ebde49e774af789e643140830407f0b",
+      "hidden": {
+        "id": "hidden",
+        "passed": true,
+        "metrics": {
+          "actualSha256": "5799e9697bab158066592906cc23e71862b0073ef5aaef0524980916cd266102",
+          "cases": 4,
+          "failures": [],
+          "mismatches": 0,
+          "split": "hidden"
+        },
+        "receiptSha256": "adb9dfe8d73277c0f0918506bb7c6b9fb1e4a9fa1befd4f71ffe1393d6108768"
+      }
+    },
+    {
+      "round": 6,
+      "task": "varint",
+      "repeat": 3,
+      "arm": "cascade",
+      "passed": true,
+      "publicPassed": true,
+      "elapsedMs": 16383.150250000035,
+      "costMicros": 512,
+      "normalizedMicros": 724,
+      "selectedId": "r6-cascade-draft",
+      "callIds": [
+        "r6-cascade-draft"
+      ],
+      "recipe": {
+        "decision": null,
+        "draftModel": "openai/gpt-6-luna",
+        "options": {
+          "strategy": "cascade",
+          "draftAttempts": 1,
+          "fallbackAttempts": 1,
+          "fallbackMode": "fresh",
+          "repairMissingDraft": false,
+          "maxAttempts": 2
+        }
+      },
+      "timingStatus": "completed",
+      "timingSha256": "0a7d1dff2b5066cb3f0c6d43f33738dd5da5d63f07cbed19e0997916cb2e9bba",
+      "hidden": {
+        "id": "hidden",
+        "passed": true,
+        "metrics": {
+          "actualSha256": "5799e9697bab158066592906cc23e71862b0073ef5aaef0524980916cd266102",
+          "cases": 4,
+          "failures": [],
+          "mismatches": 0,
+          "split": "hidden"
+        },
+        "receiptSha256": "5e8cf7b82f1b852e6eac94ce5c4f4f96d41d596bda65524138a7f26d1b4accb0"
+      }
+    },
+    {
+      "round": 7,
+      "task": "backoff",
+      "repeat": 1,
+      "arm": "direct-strong",
+      "passed": true,
+      "publicPassed": true,
+      "elapsedMs": 21017.20775,
+      "costMicros": 5013,
+      "normalizedMicros": 9324,
+      "selectedId": "r7-direct-strong-draft",
+      "callIds": [
+        "r7-direct-strong-draft"
+      ],
+      "recipe": {
+        "decision": null,
+        "draftModel": "openai/gpt-6.1-sol",
+        "options": {
+          "strategy": "cascade",
+          "draftAttempts": 1,
+          "fallbackAttempts": 1,
+          "fallbackMode": "fresh",
+          "repairMissingDraft": false,
+          "maxAttempts": 1
+        }
+      },
+      "timingStatus": "completed",
+      "timingSha256": "9aa54a20889d1a915b732ecd82c0c4779eb01b1977416bd8d6e8cbcb38d6ef88",
+      "hidden": {
+        "id": "hidden",
+        "passed": true,
+        "metrics": {
+          "actualSha256": "5799e9697bab158066592906cc23e71862b0073ef5aaef0524980916cd266102",
+          "cases": 4,
+          "failures": [],
+          "mismatches": 0,
+          "split": "hidden"
+        },
+        "receiptSha256": "b15080bf7f14657baefa071b579d62847342eafcd27502321beee2a3d8687538"
+      }
+    },
+    {
+      "round": 7,
+      "task": "backoff",
+      "repeat": 1,
+      "arm": "cascade",
+      "passed": true,
+      "publicPassed": true,
+      "elapsedMs": 19605.911125000042,
+      "costMicros": 379,
+      "normalizedMicros": 584,
+      "selectedId": "r7-cascade-draft",
+      "callIds": [
+        "r7-cascade-draft"
+      ],
+      "recipe": {
+        "decision": null,
+        "draftModel": "openai/gpt-6-luna",
+        "options": {
+          "strategy": "cascade",
+          "draftAttempts": 1,
+          "fallbackAttempts": 1,
+          "fallbackMode": "fresh",
+          "repairMissingDraft": false,
+          "maxAttempts": 2
+        }
+      },
+      "timingStatus": "completed",
+      "timingSha256": "3af2112a761b15fc17ceba2a6d21d94ed1995b6c57c0ae768b2f0759b263ce84",
+      "hidden": {
+        "id": "hidden",
+        "passed": true,
+        "metrics": {
+          "actualSha256": "5799e9697bab158066592906cc23e71862b0073ef5aaef0524980916cd266102",
+          "cases": 4,
+          "failures": [],
+          "mismatches": 0,
+          "split": "hidden"
+        },
+        "receiptSha256": "63adedc66c1cc39d379dc42d15f5713ee8d52dd088345cf13eeddd0464336f26"
+      }
+    },
+    {
+      "round": 7,
+      "task": "backoff",
+      "repeat": 1,
+      "arm": "routed",
+      "passed": true,
+      "publicPassed": true,
+      "elapsedMs": 15731.911250000005,
+      "costMicros": 5093,
+      "normalizedMicros": 9404,
+      "selectedId": "r7-routed-draft",
+      "callIds": [
+        "r7-routed-draft"
+      ],
+      "recipe": {
+        "decision": {
+          "strategy": "strong-only",
+          "numericRisk": true,
+          "allocationBound": false,
+          "version": "request-risk-v1"
+        },
+        "draftModel": "openai/gpt-6.1-sol",
+        "options": {
+          "strategy": "cascade",
+          "draftAttempts": 1,
+          "fallbackAttempts": 1,
+          "fallbackMode": "fresh",
+          "repairMissingDraft": false,
+          "maxAttempts": 1
+        }
+      },
+      "timingStatus": "completed",
+      "timingSha256": "5a3bf0d20a521158c575f723acceb7a91e2a7be5b333d7268433dcef85acd651",
+      "hidden": {
+        "id": "hidden",
+        "passed": true,
+        "metrics": {
+          "actualSha256": "5799e9697bab158066592906cc23e71862b0073ef5aaef0524980916cd266102",
+          "cases": 4,
+          "failures": [],
+          "mismatches": 0,
+          "split": "hidden"
+        },
+        "receiptSha256": "966207036e07b391ca1d29e9c019bd2830adeadf9fd12c8438b0f1dd17edf4b1"
+      }
+    },
+    {
+      "round": 8,
+      "task": "backoff",
+      "repeat": 2,
+      "arm": "cascade",
+      "passed": true,
+      "publicPassed": true,
+      "elapsedMs": 31033.62933299999,
+      "costMicros": 5711,
+      "normalizedMicros": 10227,
+      "selectedId": "r8-cascade-strong-fallback",
+      "callIds": [
+        "r8-cascade-draft",
+        "r8-cascade-strong-fallback"
+      ],
+      "recipe": {
+        "decision": null,
+        "draftModel": "openai/gpt-6-luna",
+        "options": {
+          "strategy": "cascade",
+          "draftAttempts": 1,
+          "fallbackAttempts": 1,
+          "fallbackMode": "fresh",
+          "repairMissingDraft": false,
+          "maxAttempts": 2
+        }
+      },
+      "timingStatus": "completed",
+      "timingSha256": "ab013b63cf346d3b362821d19cc6ca572a99be34ec59a21dac3ea54a290fb3d2",
+      "hidden": {
+        "id": "hidden",
+        "passed": true,
+        "metrics": {
+          "actualSha256": "5799e9697bab158066592906cc23e71862b0073ef5aaef0524980916cd266102",
+          "cases": 4,
+          "failures": [],
+          "mismatches": 0,
+          "split": "hidden"
+        },
+        "receiptSha256": "76564dc0a094d19be80bed376ef949eb736771bf4329256c9222d25c305838f5"
+      }
+    },
+    {
+      "round": 8,
+      "task": "backoff",
+      "repeat": 2,
+      "arm": "routed",
+      "passed": true,
+      "publicPassed": true,
+      "elapsedMs": 16291.163208000013,
+      "costMicros": 5083,
+      "normalizedMicros": 9394,
+      "selectedId": "r8-routed-draft",
+      "callIds": [
+        "r8-routed-draft"
+      ],
+      "recipe": {
+        "decision": {
+          "strategy": "strong-only",
+          "numericRisk": true,
+          "allocationBound": false,
+          "version": "request-risk-v1"
+        },
+        "draftModel": "openai/gpt-6.1-sol",
+        "options": {
+          "strategy": "cascade",
+          "draftAttempts": 1,
+          "fallbackAttempts": 1,
+          "fallbackMode": "fresh",
+          "repairMissingDraft": false,
+          "maxAttempts": 1
+        }
+      },
+      "timingStatus": "completed",
+      "timingSha256": "7afe23d170d90f6a1e0cef4c4e38e05b1770a08e56d641c61a81367f25770d3d",
+      "hidden": {
+        "id": "hidden",
+        "passed": true,
+        "metrics": {
+          "actualSha256": "5799e9697bab158066592906cc23e71862b0073ef5aaef0524980916cd266102",
+          "cases": 4,
+          "failures": [],
+          "mismatches": 0,
+          "split": "hidden"
+        },
+        "receiptSha256": "bf6b9d36e2f8dbed3fd6b86d8a3577840de3227f8e7f792c02ed0c0d75d2c80c"
+      }
+    },
+    {
+      "round": 8,
+      "task": "backoff",
+      "repeat": 2,
+      "arm": "direct-strong",
+      "passed": true,
+      "publicPassed": true,
+      "elapsedMs": 17083.624750000017,
+      "costMicros": 5183,
+      "normalizedMicros": 9494,
+      "selectedId": "r8-direct-strong-draft",
+      "callIds": [
+        "r8-direct-strong-draft"
+      ],
+      "recipe": {
+        "decision": null,
+        "draftModel": "openai/gpt-6.1-sol",
+        "options": {
+          "strategy": "cascade",
+          "draftAttempts": 1,
+          "fallbackAttempts": 1,
+          "fallbackMode": "fresh",
+          "repairMissingDraft": false,
+          "maxAttempts": 1
+        }
+      },
+      "timingStatus": "completed",
+      "timingSha256": "f96c11e3783161017ed83edfcc488104eade3c1a89f2cf807457ea2f691caf5a",
+      "hidden": {
+        "id": "hidden",
+        "passed": true,
+        "metrics": {
+          "actualSha256": "5799e9697bab158066592906cc23e71862b0073ef5aaef0524980916cd266102",
+          "cases": 4,
+          "failures": [],
+          "mismatches": 0,
+          "split": "hidden"
+        },
+        "receiptSha256": "6c96b3523e5525638493a934c80581c0af7191aac3a5c080f729968925d11cc1"
+      }
+    },
+    {
+      "round": 9,
+      "task": "backoff",
+      "repeat": 3,
+      "arm": "routed",
+      "passed": true,
+      "publicPassed": true,
+      "elapsedMs": 16629.884875000047,
+      "costMicros": 5313,
+      "normalizedMicros": 9624,
+      "selectedId": "r9-routed-draft",
+      "callIds": [
+        "r9-routed-draft"
+      ],
+      "recipe": {
+        "decision": {
+          "strategy": "strong-only",
+          "numericRisk": true,
+          "allocationBound": false,
+          "version": "request-risk-v1"
+        },
+        "draftModel": "openai/gpt-6.1-sol",
+        "options": {
+          "strategy": "cascade",
+          "draftAttempts": 1,
+          "fallbackAttempts": 1,
+          "fallbackMode": "fresh",
+          "repairMissingDraft": false,
+          "maxAttempts": 1
+        }
+      },
+      "timingStatus": "completed",
+      "timingSha256": "bb277279a54e830bc304b8594d40f0c008c89f7a5f03f9a739b54e42b12335af",
+      "hidden": {
+        "id": "hidden",
+        "passed": true,
+        "metrics": {
+          "actualSha256": "5799e9697bab158066592906cc23e71862b0073ef5aaef0524980916cd266102",
+          "cases": 4,
+          "failures": [],
+          "mismatches": 0,
+          "split": "hidden"
+        },
+        "receiptSha256": "18d62f8c1cdfaf6aaf56e3793f64b9ba97bfd5112f88ee7e6043fcdecbcda8c7"
+      }
+    },
+    {
+      "round": 9,
+      "task": "backoff",
+      "repeat": 3,
+      "arm": "direct-strong",
+      "passed": true,
+      "publicPassed": true,
+      "elapsedMs": 15268.435583000013,
+      "costMicros": 5503,
+      "normalizedMicros": 9814,
+      "selectedId": "r9-direct-strong-draft",
+      "callIds": [
+        "r9-direct-strong-draft"
+      ],
+      "recipe": {
+        "decision": null,
+        "draftModel": "openai/gpt-6.1-sol",
+        "options": {
+          "strategy": "cascade",
+          "draftAttempts": 1,
+          "fallbackAttempts": 1,
+          "fallbackMode": "fresh",
+          "repairMissingDraft": false,
+          "maxAttempts": 1
+        }
+      },
+      "timingStatus": "completed",
+      "timingSha256": "ce1b1ac8147337f0a54876c5ee47b3935019be5ef186821c3c0b1da90625fbf0",
+      "hidden": {
+        "id": "hidden",
+        "passed": true,
+        "metrics": {
+          "actualSha256": "5799e9697bab158066592906cc23e71862b0073ef5aaef0524980916cd266102",
+          "cases": 4,
+          "failures": [],
+          "mismatches": 0,
+          "split": "hidden"
+        },
+        "receiptSha256": "fdc9d1a01786d652128eb767d8a2f36f48a4b1e6c4f791cbd8dd6fe1f1a6bee7"
+      }
+    },
+    {
+      "round": 9,
+      "task": "backoff",
+      "repeat": 3,
+      "arm": "cascade",
+      "passed": true,
+      "publicPassed": true,
+      "elapsedMs": 14205.71862499998,
+      "costMicros": 411,
+      "normalizedMicros": 615,
+      "selectedId": "r9-cascade-draft",
+      "callIds": [
+        "r9-cascade-draft"
+      ],
+      "recipe": {
+        "decision": null,
+        "draftModel": "openai/gpt-6-luna",
+        "options": {
+          "strategy": "cascade",
+          "draftAttempts": 1,
+          "fallbackAttempts": 1,
+          "fallbackMode": "fresh",
+          "repairMissingDraft": false,
+          "maxAttempts": 2
+        }
+      },
+      "timingStatus": "completed",
+      "timingSha256": "5558c70d32ec733c3bb554763d89afce55d961e8d097db53b4cfefc0aa1811ba",
+      "hidden": {
+        "id": "hidden",
+        "passed": true,
+        "metrics": {
+          "actualSha256": "5799e9697bab158066592906cc23e71862b0073ef5aaef0524980916cd266102",
+          "cases": 4,
+          "failures": [],
+          "mismatches": 0,
+          "split": "hidden"
+        },
+        "receiptSha256": "41aaba5743e578f9b7514306b197a40c5a0854d2ab47df6910c64bb814a6204a"
+      }
+    }
+  ],
+  "summary": {
+    "arms": {
+      "direct-strong": {
+        "samples": 9,
+        "passed": 9,
+        "costMicros": 41763,
+        "normalizedMicros": 81181,
+        "elapsedMs": 150451.77558300007,
+        "medianMs": 16262.376458000013
+      },
+      "cascade": {
+        "samples": 9,
+        "passed": 9,
+        "costMicros": 9825,
+        "normalizedMicros": 16004,
+        "elapsedMs": 158334.96675000002,
+        "medianMs": 15256.870166999986
+      },
+      "routed": {
+        "samples": 9,
+        "passed": 9,
+        "costMicros": 28147,
+        "normalizedMicros": 55157,
+        "elapsedMs": 127832.4692940001,
+        "medianMs": 14414.578833999985
+      }
+    },
+    "ratios": {
+      "cascade": {
+        "costRatio": 0.23525608792471805,
+        "normalizedCostRatio": 0.19713972481245612,
+        "totalTimeRatio": 1.0523967971561161,
+        "medianTimeRatio": 0.9381697814217439
+      },
+      "routed": {
+        "costRatio": 0.6739697818643297,
+        "normalizedCostRatio": 0.6794323794976657,
+        "totalTimeRatio": 0.8496574320818067,
+        "medianTimeRatio": 0.886375916289219
+      }
+    },
+    "perTask": {
+      "structtag": {
+        "arms": {
+          "direct-strong": {
+            "samples": 3,
+            "passed": 3,
+            "costMicros": 14725,
+            "normalizedMicros": 27748,
+            "elapsedMs": 56091.61112500002,
+            "medianMs": 16262.376458000013
+          },
+          "cascade": {
+            "samples": 3,
+            "passed": 3,
+            "costMicros": 1551,
+            "normalizedMicros": 2168,
+            "elapsedMs": 42576.25687499999,
+            "medianMs": 15126.645333
+          },
+          "routed": {
+            "samples": 3,
+            "passed": 3,
+            "costMicros": 1219,
+            "normalizedMicros": 1835,
+            "elapsedMs": 36896.563168000015,
+            "medianMs": 12851.637084000002
+          }
+        },
+        "ratios": {
+          "cascade": {
+            "costRatio": 0.10533106960950764,
+            "normalizedCostRatio": 0.07813175724376531,
+            "totalTimeRatio": 0.7590485639665244,
+            "medianTimeRatio": 0.9301620444014929
+          },
+          "routed": {
+            "costRatio": 0.08278438030560271,
+            "normalizedCostRatio": 0.06613089231656336,
+            "totalTimeRatio": 0.6577911104349653,
+            "medianTimeRatio": 0.7902680839538582
+          }
+        }
+      },
+      "varint": {
+        "arms": {
+          "direct-strong": {
+            "samples": 3,
+            "passed": 3,
+            "costMicros": 11339,
+            "normalizedMicros": 24801,
+            "elapsedMs": 40990.89637500001,
+            "medianMs": 11999.377000000008
+          },
+          "cascade": {
+            "samples": 3,
+            "passed": 3,
+            "costMicros": 1773,
+            "normalizedMicros": 2410,
+            "elapsedMs": 50913.45079200002,
+            "medianMs": 16383.150250000035
+          },
+          "routed": {
+            "samples": 3,
+            "passed": 3,
+            "costMicros": 11439,
+            "normalizedMicros": 24900,
+            "elapsedMs": 42282.94679300001,
+            "medianMs": 14414.578833999985
+          }
+        },
+        "ratios": {
+          "cascade": {
+            "costRatio": 0.1563629949731017,
+            "normalizedCostRatio": 0.09717350106850531,
+            "totalTimeRatio": 1.2420672708941218,
+            "medianTimeRatio": 1.36533340439258
+          },
+          "routed": {
+            "costRatio": 1.0088191198518388,
+            "normalizedCostRatio": 1.0039917745252207,
+            "totalTimeRatio": 1.0315204236125954,
+            "medianTimeRatio": 1.2012772691448879
+          }
+        }
+      },
+      "backoff": {
+        "arms": {
+          "direct-strong": {
+            "samples": 3,
+            "passed": 3,
+            "costMicros": 15699,
+            "normalizedMicros": 28632,
+            "elapsedMs": 53369.26808300003,
+            "medianMs": 17083.624750000017
+          },
+          "cascade": {
+            "samples": 3,
+            "passed": 3,
+            "costMicros": 6501,
+            "normalizedMicros": 11426,
+            "elapsedMs": 64845.25908300001,
+            "medianMs": 19605.911125000042
+          },
+          "routed": {
+            "samples": 3,
+            "passed": 3,
+            "costMicros": 15489,
+            "normalizedMicros": 28422,
+            "elapsedMs": 48652.959333000064,
+            "medianMs": 16291.163208000013
+          }
+        },
+        "ratios": {
+          "cascade": {
+            "costRatio": 0.4141028090961208,
+            "normalizedCostRatio": 0.39906398435317125,
+            "totalTimeRatio": 1.2150299491113965,
+            "medianTimeRatio": 1.1476435131250482
+          },
+          "routed": {
+            "costRatio": 0.9866233518058475,
+            "normalizedCostRatio": 0.9926655490360435,
+            "totalTimeRatio": 0.9116287534116985,
+            "medianTimeRatio": 0.953612798595333
+          }
+        }
+      }
+    },
+    "allPassed": true,
+    "routedGain": false,
+    "mixtures": [
+      {
+        "basis": "costMicros",
+        "status": "matched",
+        "controlProbability": 0.5736739933621391,
+        "expectedPassed": 9,
+        "expectedElapsedMs": 153812.58499279,
+        "observedMinusExpectedPassed": 0,
+        "observedMinusExpectedElapsedMs": -25980.115698789916
+      },
+      {
+        "basis": "normalizedMicros",
+        "status": "matched",
+        "controlProbability": 0.6007180447090231,
+        "expectedPassed": 9,
+        "expectedElapsedMs": 153599.39156609238,
+        "observedMinusExpectedPassed": 0,
+        "observedMinusExpectedElapsedMs": -25766.922272092284
+      }
+    ],
+    "productionQualified": false
+  },
+  "artifacts": [
+    {
+      "id": "r1-direct-strong-draft",
+      "model": "openai/gpt-6.1-sol",
+      "costMicros": 4865,
+      "normalizedMicros": 9206,
+      "patch": "fusion-live-routing-patches/r1-direct-strong-draft.patch",
+      "patchSha256": "19135ba1287e8cb203584236acd229c348f2459461182bcd642ef822510dd4cf",
+      "files": [
+        {
+          "path": "tags.go",
+          "beforeSha256": "e024cba5ca5221f47f4a4790612fa90b88021a98b011842e567a4e3b90fce77d",
+          "afterSha256": "dbd636ef5b5e16b0e9ebe47745e2a339e2c1d52a23cd964d5d521d3038fbb8f4"
+        }
+      ],
+      "visibleChecks": [
+        {
+          "stage": "original",
+          "passed": true,
+          "metrics": null,
+          "receiptSha256": "4da298f1cb00e517fd01a6a4c7852fe0f842736114b1ba04113679fdbf71f665"
+        },
+        {
+          "stage": "public",
+          "passed": true,
+          "metrics": {
+            "actualSha256": "e0e62f8b945fb2e0586e847e946d4b954d732c46755b0670bb141c4224ab2e21",
+            "cases": 3,
+            "failures": [],
+            "mismatches": 0,
+            "split": "public"
+          },
+          "receiptSha256": "9a299587cb197e270e89e0472a051ad43e7ba76dfed545f3f76bfc6989b61471"
+        }
+      ],
+      "stageProtocolSha256": "e881eda5d55bc909c25fd4cb784bb611a4f692d0190b5f3fcbbb347ec3c454ea"
+    },
+    {
+      "id": "r1-cascade-draft",
+      "model": "openai/gpt-6-luna",
+      "costMicros": 433,
+      "normalizedMicros": 638,
+      "patch": "fusion-live-routing-patches/r1-cascade-draft.patch",
+      "patchSha256": "6e35aeccbf1e5a85c89fc3b3d1ddb5d01801daf71c45f0d893c2961f8153fa78",
+      "files": [
+        {
+          "path": "tags.go",
+          "beforeSha256": "e024cba5ca5221f47f4a4790612fa90b88021a98b011842e567a4e3b90fce77d",
+          "afterSha256": "d68e3d3e872d0c8d06c96893414223733e449e14ac0712f6f517914fe88f879e"
+        }
+      ],
+      "visibleChecks": [
+        {
+          "stage": "original",
+          "passed": true,
+          "metrics": null,
+          "receiptSha256": "175e9ae8fb225fe9b28d4e4c9db5435e13e6687ff20944928b24740be96579a4"
+        },
+        {
+          "stage": "public",
+          "passed": true,
+          "metrics": {
+            "actualSha256": "e0e62f8b945fb2e0586e847e946d4b954d732c46755b0670bb141c4224ab2e21",
+            "cases": 3,
+            "failures": [],
+            "mismatches": 0,
+            "split": "public"
+          },
+          "receiptSha256": "99f8ddc718a2787ac8726238185c7d48b66d81b81c444c2110edd9ecd0d6331d"
+        }
+      ],
+      "stageProtocolSha256": "b453f17020ab55cca332b1f13b0e370c02fcc553f2c826ddb6b17b85fd924740"
+    },
+    {
+      "id": "r1-routed-draft",
+      "model": "openai/gpt-6-luna",
+      "costMicros": 457,
+      "normalizedMicros": 662,
+      "patch": "fusion-live-routing-patches/r1-routed-draft.patch",
+      "patchSha256": "0d425c9c691a11bdaad7b1444a2bfb80a8fc5858a6b4f51c4ec304f7f6ee970e",
+      "files": [
+        {
+          "path": "tags.go",
+          "beforeSha256": "e024cba5ca5221f47f4a4790612fa90b88021a98b011842e567a4e3b90fce77d",
+          "afterSha256": "5c17412a2ad360c06b05debabea1a48115d5ff208d7d8af28b50aa8c24b6a91b"
+        }
+      ],
+      "visibleChecks": [
+        {
+          "stage": "original",
+          "passed": true,
+          "metrics": null,
+          "receiptSha256": "7239417ca6954add46275dcdd6cd35d14c67b7c2a5ebc1ee2f2eb82f97028a73"
+        },
+        {
+          "stage": "public",
+          "passed": true,
+          "metrics": {
+            "actualSha256": "e0e62f8b945fb2e0586e847e946d4b954d732c46755b0670bb141c4224ab2e21",
+            "cases": 3,
+            "failures": [],
+            "mismatches": 0,
+            "split": "public"
+          },
+          "receiptSha256": "88d9555e868f542150cb27f97fbe39555c3a5003ae44e8195f302fad5d531d8b"
+        }
+      ],
+      "stageProtocolSha256": "5776b845819106b7043f6ddb8276983004ad4932095bd8368e4d10591f3529d2"
+    },
+    {
+      "id": "r2-cascade-draft",
+      "model": "openai/gpt-6-luna",
+      "costMicros": 590,
+      "normalizedMicros": 796,
+      "patch": "fusion-live-routing-patches/r2-cascade-draft.patch",
+      "patchSha256": "a908181aafff4b13bd31eca2a97a6bef3003e10fb13e22e7977b5a779fc73c35",
+      "files": [
+        {
+          "path": "tags.go",
+          "beforeSha256": "e024cba5ca5221f47f4a4790612fa90b88021a98b011842e567a4e3b90fce77d",
+          "afterSha256": "f5225df8a5ad53673a1c7ae65b96bbc138e98f9b6ece15f7a012417f98f8b6a8"
+        }
+      ],
+      "visibleChecks": [
+        {
+          "stage": "original",
+          "passed": true,
+          "metrics": null,
+          "receiptSha256": "d6585a251ff9bfa2e5471d33d529a4c79dc1a53dcf914d33d97200482aec8e5a"
+        },
+        {
+          "stage": "public",
+          "passed": true,
+          "metrics": {
+            "actualSha256": "e0e62f8b945fb2e0586e847e946d4b954d732c46755b0670bb141c4224ab2e21",
+            "cases": 3,
+            "failures": [],
+            "mismatches": 0,
+            "split": "public"
+          },
+          "receiptSha256": "233569fc5a4e0d6f5fe67bb9bc71d75c51e7786d207f4b5b72e8a66821da2b97"
+        }
+      ],
+      "stageProtocolSha256": "6eb1c56643016a0d0871654e14ae35fa14178d0bb67082af92de1c3669295e45"
+    },
+    {
+      "id": "r2-routed-draft",
+      "model": "openai/gpt-6-luna",
+      "costMicros": 390,
+      "normalizedMicros": 595,
+      "patch": "fusion-live-routing-patches/r2-routed-draft.patch",
+      "patchSha256": "7c19b1a65c1b7e33a874742701c7b5eaee58feb671c23ff7053db51663631508",
+      "files": [
+        {
+          "path": "tags.go",
+          "beforeSha256": "e024cba5ca5221f47f4a4790612fa90b88021a98b011842e567a4e3b90fce77d",
+          "afterSha256": "117be5d67165f5b89b499bc6a4761d5ff8a24de9592b8de35340276dac703fa2"
+        }
+      ],
+      "visibleChecks": [
+        {
+          "stage": "original",
+          "passed": true,
+          "metrics": null,
+          "receiptSha256": "ad0d722d438608672d23efdb3b19e2fcc4d5bd9490276e4acccec4214d3823a8"
+        },
+        {
+          "stage": "public",
+          "passed": true,
+          "metrics": {
+            "actualSha256": "e0e62f8b945fb2e0586e847e946d4b954d732c46755b0670bb141c4224ab2e21",
+            "cases": 3,
+            "failures": [],
+            "mismatches": 0,
+            "split": "public"
+          },
+          "receiptSha256": "7a84463f8e5d762c8bf245cfe1d66586fd1118c4bfc8e615a8ab2b3eb833e84a"
+        }
+      ],
+      "stageProtocolSha256": "41dcca702561defcec62336a02aa298e6657a316358525954a54bdea2487cfaa"
+    },
+    {
+      "id": "r2-direct-strong-draft",
+      "model": "openai/gpt-6.1-sol",
+      "costMicros": 4735,
+      "normalizedMicros": 9076,
+      "patch": "fusion-live-routing-patches/r2-direct-strong-draft.patch",
+      "patchSha256": "3780c5ce8dc981b6f8860620365c0cb7258f6f4de9b01513a856cec2d8cfd193",
+      "files": [
+        {
+          "path": "tags.go",
+          "beforeSha256": "e024cba5ca5221f47f4a4790612fa90b88021a98b011842e567a4e3b90fce77d",
+          "afterSha256": "1d4f510b13bd526c7c9ba8f84c7497e99f7ac9084a19568722783ab3d840ff4a"
+        }
+      ],
+      "visibleChecks": [
+        {
+          "stage": "original",
+          "passed": true,
+          "metrics": null,
+          "receiptSha256": "821b2bf81fbfb6f469ef08908382f0349bd513fc567bd746828ad0591bf4fe32"
+        },
+        {
+          "stage": "public",
+          "passed": true,
+          "metrics": {
+            "actualSha256": "e0e62f8b945fb2e0586e847e946d4b954d732c46755b0670bb141c4224ab2e21",
+            "cases": 3,
+            "failures": [],
+            "mismatches": 0,
+            "split": "public"
+          },
+          "receiptSha256": "0ed4450bbdebf334c071e4b2fd0f10e7378d302b45b36db22ee2824587094673"
+        }
+      ],
+      "stageProtocolSha256": "077519fc549b236b70eed8aa953aafaa19d58fa6dca6eeeb9a0d46570a9d91c0"
+    },
+    {
+      "id": "r3-routed-draft",
+      "model": "openai/gpt-6-luna",
+      "costMicros": 372,
+      "normalizedMicros": 578,
+      "patch": "fusion-live-routing-patches/r3-routed-draft.patch",
+      "patchSha256": "c7b3226fca83437403c656e557a634d0b2643770d4955ae82b88dd0f416d9ad0",
+      "files": [
+        {
+          "path": "tags.go",
+          "beforeSha256": "e024cba5ca5221f47f4a4790612fa90b88021a98b011842e567a4e3b90fce77d",
+          "afterSha256": "0383f5b1c4823108241a63291c29d7f6fa16db28dab863a480f42c4d80d15a8d"
+        }
+      ],
+      "visibleChecks": [
+        {
+          "stage": "original",
+          "passed": true,
+          "metrics": null,
+          "receiptSha256": "91bc06d68eb5ac17bd7195596226b5621502456bb4a50d738135047ac0141604"
+        },
+        {
+          "stage": "public",
+          "passed": true,
+          "metrics": {
+            "actualSha256": "e0e62f8b945fb2e0586e847e946d4b954d732c46755b0670bb141c4224ab2e21",
+            "cases": 3,
+            "failures": [],
+            "mismatches": 0,
+            "split": "public"
+          },
+          "receiptSha256": "5320058e6e8f9a1db454acb8f8d9864bf4eeea1704c9d21ff069105ea6bdbaf0"
+        }
+      ],
+      "stageProtocolSha256": "6d78db3a533b672e21447c8f20e89a9474bedcf65a4e8fb48de5a81a31a7d089"
+    },
+    {
+      "id": "r3-direct-strong-draft",
+      "model": "openai/gpt-6.1-sol",
+      "costMicros": 5125,
+      "normalizedMicros": 9466,
+      "patch": "fusion-live-routing-patches/r3-direct-strong-draft.patch",
+      "patchSha256": "747f39215c73fb6a1e8fb99129c654592143254ca19bb84ecd79188fc0e2b4b1",
+      "files": [
+        {
+          "path": "tags.go",
+          "beforeSha256": "e024cba5ca5221f47f4a4790612fa90b88021a98b011842e567a4e3b90fce77d",
+          "afterSha256": "32a236a0107bcf566dba70e23fd61477521a1fe906a471dc860ff1c5f7ee1d36"
+        }
+      ],
+      "visibleChecks": [
+        {
+          "stage": "original",
+          "passed": true,
+          "metrics": null,
+          "receiptSha256": "5b9316f1281078ee4e66a1e3ec4f2fcbe33a74402584af7c98dbd2e4c6c91ecc"
+        },
+        {
+          "stage": "public",
+          "passed": true,
+          "metrics": {
+            "actualSha256": "e0e62f8b945fb2e0586e847e946d4b954d732c46755b0670bb141c4224ab2e21",
+            "cases": 3,
+            "failures": [],
+            "mismatches": 0,
+            "split": "public"
+          },
+          "receiptSha256": "774a6858a203f93f6698e0eb88431702c6f35ad7b5744006626ee1c3722449ec"
+        }
+      ],
+      "stageProtocolSha256": "0f4ec637ada74c514f1b801dced576fdaf827b40cf8d523ad67286ab28154894"
+    },
+    {
+      "id": "r3-cascade-draft",
+      "model": "openai/gpt-6-luna",
+      "costMicros": 528,
+      "normalizedMicros": 734,
+      "patch": "fusion-live-routing-patches/r3-cascade-draft.patch",
+      "patchSha256": "4f47400b4311b7f212293cf30f397dbcf9439c7515e0827bbac5668f09dddc1a",
+      "files": [
+        {
+          "path": "tags.go",
+          "beforeSha256": "e024cba5ca5221f47f4a4790612fa90b88021a98b011842e567a4e3b90fce77d",
+          "afterSha256": "c3e1bc2ad7ce1158ed7c2076eb74f5c2654740232ebe3b48b4bc83516a21dc73"
+        }
+      ],
+      "visibleChecks": [
+        {
+          "stage": "original",
+          "passed": true,
+          "metrics": null,
+          "receiptSha256": "6ad183324660d8f187a610c22675c9880d82145a12fdb8d75febd2e1d7521163"
+        },
+        {
+          "stage": "public",
+          "passed": true,
+          "metrics": {
+            "actualSha256": "e0e62f8b945fb2e0586e847e946d4b954d732c46755b0670bb141c4224ab2e21",
+            "cases": 3,
+            "failures": [],
+            "mismatches": 0,
+            "split": "public"
+          },
+          "receiptSha256": "8f08b1b4ffaffc25fedee1660ed61e1ddcc94fd6d8d4e58b1c5b53716d0f6b13"
+        }
+      ],
+      "stageProtocolSha256": "f27693a3506279fe0917423f7f8a6d5467343195e3f46522a20bcc64532515ad"
+    },
+    {
+      "id": "r4-direct-strong-draft",
+      "model": "openai/gpt-6.1-sol",
+      "costMicros": 4183,
+      "normalizedMicros": 8670,
+      "patch": "fusion-live-routing-patches/r4-direct-strong-draft.patch",
+      "patchSha256": "e3628000700e81771e1307dd9713617a5bf93790bd4debfed7f6b1218f471df2",
+      "files": [
+        {
+          "path": "varint.go",
+          "beforeSha256": "30d3f9cd73f5b39f2dc425922bdf01fe026f0b515ca185528109382edeb11804",
+          "afterSha256": "81e5426eed0931aadc9a84ebc0c45e78b088fb9ea928ec6fa4ebe6fb1b0082c3"
+        }
+      ],
+      "visibleChecks": [
+        {
+          "stage": "original",
+          "passed": true,
+          "metrics": null,
+          "receiptSha256": "0cd585a6af8e2e6b9969a7d5d2bdec231791248758b94831978008a0279c2e69"
+        },
+        {
+          "stage": "public",
+          "passed": true,
+          "metrics": {
+            "actualSha256": "e0e62f8b945fb2e0586e847e946d4b954d732c46755b0670bb141c4224ab2e21",
+            "cases": 3,
+            "failures": [],
+            "mismatches": 0,
+            "split": "public"
+          },
+          "receiptSha256": "1715dafbe457ac7b332348a77198a3c852bf99ab4920884c60a904edac34d39b"
+        }
+      ],
+      "stageProtocolSha256": "4eb18d424ec2ea473c72dfd95dbc0a7c0c4f6f43d3308b265f6988145cf6c418"
+    },
+    {
+      "id": "r4-cascade-draft",
+      "model": "openai/gpt-6-luna",
+      "costMicros": 827,
+      "normalizedMicros": 1040,
+      "patch": "fusion-live-routing-patches/r4-cascade-draft.patch",
+      "patchSha256": "cd039b239cffb987e4f0d18eb43fab39d90283d46d7772e3e1c39134172dd854",
+      "files": [
+        {
+          "path": "varint.go",
+          "beforeSha256": "30d3f9cd73f5b39f2dc425922bdf01fe026f0b515ca185528109382edeb11804",
+          "afterSha256": "e7fa6de4f666ebf80540fd8f41ae3a2879d36266c182f55b61d201ab4ad15ff6"
+        }
+      ],
+      "visibleChecks": [
+        {
+          "stage": "original",
+          "passed": true,
+          "metrics": null,
+          "receiptSha256": "6b0eb25207c4ece5ef6057f82e021a7fe81e5f6cae07c818860c31a55269ed29"
+        },
+        {
+          "stage": "public",
+          "passed": true,
+          "metrics": {
+            "actualSha256": "e0e62f8b945fb2e0586e847e946d4b954d732c46755b0670bb141c4224ab2e21",
+            "cases": 3,
+            "failures": [],
+            "mismatches": 0,
+            "split": "public"
+          },
+          "receiptSha256": "502b7cc331629178196d2e615a58976a9a68e397d7a53b69af9b4c20053ab830"
+        }
+      ],
+      "stageProtocolSha256": "8f8c2e688b3c7bd6ee2beb3ded82e4da69465c0e4f0bdb30d74cae77a390b0f5"
+    },
+    {
+      "id": "r4-routed-draft",
+      "model": "openai/gpt-6.1-sol",
+      "costMicros": 3733,
+      "normalizedMicros": 8220,
+      "patch": "fusion-live-routing-patches/r4-routed-draft.patch",
+      "patchSha256": "9d5b339fbaddc624b7fb272f14f2e1aa60889515db016b1cc86811e9d1d29940",
+      "files": [
+        {
+          "path": "varint.go",
+          "beforeSha256": "30d3f9cd73f5b39f2dc425922bdf01fe026f0b515ca185528109382edeb11804",
+          "afterSha256": "74106af118504a818a5b047c92145a4f37a79f6eeb57911b2b1a9683064a7bbb"
+        }
+      ],
+      "visibleChecks": [
+        {
+          "stage": "original",
+          "passed": true,
+          "metrics": null,
+          "receiptSha256": "2514fa63228c8ed4cdc2703d509552ec2bc5d63c0d0dba64d52f9d9900a245eb"
+        },
+        {
+          "stage": "public",
+          "passed": true,
+          "metrics": {
+            "actualSha256": "e0e62f8b945fb2e0586e847e946d4b954d732c46755b0670bb141c4224ab2e21",
+            "cases": 3,
+            "failures": [],
+            "mismatches": 0,
+            "split": "public"
+          },
+          "receiptSha256": "79a90e7b36e10c7696cfcb15445700aa4d0ad98c9b8875887e6e45fcf0883c8f"
+        }
+      ],
+      "stageProtocolSha256": "84aa17e91fcb48d34314ff0003eeac3c4efb89bad09ad58594762fccbdc32741"
+    },
+    {
+      "id": "r5-cascade-draft",
+      "model": "openai/gpt-6-luna",
+      "costMicros": 434,
+      "normalizedMicros": 646,
+      "patch": "fusion-live-routing-patches/r5-cascade-draft.patch",
+      "patchSha256": "25d717e9f956957252f5f6598b8ca592c6801ac66c35ffecf805e580c1bac65c",
+      "files": [
+        {
+          "path": "varint.go",
+          "beforeSha256": "30d3f9cd73f5b39f2dc425922bdf01fe026f0b515ca185528109382edeb11804",
+          "afterSha256": "78446bc2a6e07234beb5ea776748c0cecb983488759d5ac149b912457b643eae"
+        }
+      ],
+      "visibleChecks": [
+        {
+          "stage": "original",
+          "passed": true,
+          "metrics": null,
+          "receiptSha256": "e86987be7a196b262ee1d230966c37f91ac7ad6be3920e712ce4755b1b469181"
+        },
+        {
+          "stage": "public",
+          "passed": true,
+          "metrics": {
+            "actualSha256": "e0e62f8b945fb2e0586e847e946d4b954d732c46755b0670bb141c4224ab2e21",
+            "cases": 3,
+            "failures": [],
+            "mismatches": 0,
+            "split": "public"
+          },
+          "receiptSha256": "fb26b5383dc841d3a2d1dc3f62ac072e93d91bb4b5378059b5c60106c366c772"
+        }
+      ],
+      "stageProtocolSha256": "efda2a64df19ca6dbaf9884e9306c0797e775439a7e28c24fb858661ab6606ed"
+    },
+    {
+      "id": "r5-routed-draft",
+      "model": "openai/gpt-6.1-sol",
+      "costMicros": 4063,
+      "normalizedMicros": 8550,
+      "patch": "fusion-live-routing-patches/r5-routed-draft.patch",
+      "patchSha256": "43783fa1af799aac6525fb8a6710facf302af2bcded089c016ef5b4edf3302d9",
+      "files": [
+        {
+          "path": "varint.go",
+          "beforeSha256": "30d3f9cd73f5b39f2dc425922bdf01fe026f0b515ca185528109382edeb11804",
+          "afterSha256": "9f8f6dc5604c456356b1e77b281f41188b4761c24a3f565f7f4439e497026d78"
+        }
+      ],
+      "visibleChecks": [
+        {
+          "stage": "original",
+          "passed": true,
+          "metrics": null,
+          "receiptSha256": "88d95d93d973b322865569cd9321ba07a4c8590cb752e0062767d57281d65aa4"
+        },
+        {
+          "stage": "public",
+          "passed": true,
+          "metrics": {
+            "actualSha256": "e0e62f8b945fb2e0586e847e946d4b954d732c46755b0670bb141c4224ab2e21",
+            "cases": 3,
+            "failures": [],
+            "mismatches": 0,
+            "split": "public"
+          },
+          "receiptSha256": "58e78b09a8f1822c7d2ad0d4ad87da6baeda7ecd9abf3d47cb14a032c1018452"
+        }
+      ],
+      "stageProtocolSha256": "2431e169b6ce66c8f3790550845a2d8b8d84d10fcfeed6f37fc9f2c375b2f0cc"
+    },
+    {
+      "id": "r5-direct-strong-draft",
+      "model": "openai/gpt-6.1-sol",
+      "costMicros": 3613,
+      "normalizedMicros": 8100,
+      "patch": "fusion-live-routing-patches/r5-direct-strong-draft.patch",
+      "patchSha256": "19a896af59a1ffec5814e448655c68492fe7012074ab154ea8f3ff38c677f045",
+      "files": [
+        {
+          "path": "varint.go",
+          "beforeSha256": "30d3f9cd73f5b39f2dc425922bdf01fe026f0b515ca185528109382edeb11804",
+          "afterSha256": "8234bad38788753fc57dccb6ccb683aafb7e67c8f8f568ea14f3005f112e5416"
+        }
+      ],
+      "visibleChecks": [
+        {
+          "stage": "original",
+          "passed": true,
+          "metrics": null,
+          "receiptSha256": "572a7df034d629e05f944037a5282c0bdc81c591363b6c1bc811934d81ea55e1"
+        },
+        {
+          "stage": "public",
+          "passed": true,
+          "metrics": {
+            "actualSha256": "e0e62f8b945fb2e0586e847e946d4b954d732c46755b0670bb141c4224ab2e21",
+            "cases": 3,
+            "failures": [],
+            "mismatches": 0,
+            "split": "public"
+          },
+          "receiptSha256": "20fda3fe4bfc33a8b533bfb348bbee2f2734a2f19b9eb3158f80549ad4579349"
+        }
+      ],
+      "stageProtocolSha256": "c820a9b9cb76a61ad853425db754751f243d79e011423407c370138543d6316c"
+    },
+    {
+      "id": "r6-routed-draft",
+      "model": "openai/gpt-6.1-sol",
+      "costMicros": 3643,
+      "normalizedMicros": 8130,
+      "patch": "fusion-live-routing-patches/r6-routed-draft.patch",
+      "patchSha256": "7de916db4717c45e8a927d0b2089c26aaed4976a92d95521baf5dba57c4b0183",
+      "files": [
+        {
+          "path": "varint.go",
+          "beforeSha256": "30d3f9cd73f5b39f2dc425922bdf01fe026f0b515ca185528109382edeb11804",
+          "afterSha256": "58970189b8050c88cef82319f9047e99134eb2295229854e3c855dcf12af384e"
+        }
+      ],
+      "visibleChecks": [
+        {
+          "stage": "original",
+          "passed": true,
+          "metrics": null,
+          "receiptSha256": "4f01760ee43dba628e32ed079030b0c563c1f0a25eee924c1b3b095aef77f8bb"
+        },
+        {
+          "stage": "public",
+          "passed": true,
+          "metrics": {
+            "actualSha256": "e0e62f8b945fb2e0586e847e946d4b954d732c46755b0670bb141c4224ab2e21",
+            "cases": 3,
+            "failures": [],
+            "mismatches": 0,
+            "split": "public"
+          },
+          "receiptSha256": "4fd4f495e8ee9843afdc8c3fe9ce5616669f74ec08c1b32f5705c446ba4ad09d"
+        }
+      ],
+      "stageProtocolSha256": "221422baa179929efabf500bb367cb33639dfdae3988aad70f1a2f44d5b1fd85"
+    },
+    {
+      "id": "r6-direct-strong-draft",
+      "model": "openai/gpt-6.1-sol",
+      "costMicros": 3543,
+      "normalizedMicros": 8031,
+      "patch": "fusion-live-routing-patches/r6-direct-strong-draft.patch",
+      "patchSha256": "e704e01a251a334e5280f5c66a20f39a7b2f78ff03aae56c381c3d6452d7e843",
+      "files": [
+        {
+          "path": "varint.go",
+          "beforeSha256": "30d3f9cd73f5b39f2dc425922bdf01fe026f0b515ca185528109382edeb11804",
+          "afterSha256": "6d625602930ce4b1f3daaa31b3035f5a3db8d7b71a3a58b6146fcc06b58acbf2"
+        }
+      ],
+      "visibleChecks": [
+        {
+          "stage": "original",
+          "passed": true,
+          "metrics": null,
+          "receiptSha256": "e1075379cb3b75853e34c57f945203e7183ffe0f3f0932418ff50b114021933f"
+        },
+        {
+          "stage": "public",
+          "passed": true,
+          "metrics": {
+            "actualSha256": "e0e62f8b945fb2e0586e847e946d4b954d732c46755b0670bb141c4224ab2e21",
+            "cases": 3,
+            "failures": [],
+            "mismatches": 0,
+            "split": "public"
+          },
+          "receiptSha256": "cac83875e9f9d05d12c8b73679c7687d71be271adcb9fb3b5c2b53884f2afb1f"
+        }
+      ],
+      "stageProtocolSha256": "74941eb588d608a0440860f7067d568fa11733eb87293797bcc40a063e8d4911"
+    },
+    {
+      "id": "r6-cascade-draft",
+      "model": "openai/gpt-6-luna",
+      "costMicros": 512,
+      "normalizedMicros": 724,
+      "patch": "fusion-live-routing-patches/r6-cascade-draft.patch",
+      "patchSha256": "bec8a0498b4930b043053f5faf7eaf8c8fcca08f165e6f5f72d7b11fad173880",
+      "files": [
+        {
+          "path": "varint.go",
+          "beforeSha256": "30d3f9cd73f5b39f2dc425922bdf01fe026f0b515ca185528109382edeb11804",
+          "afterSha256": "27d2e59f7fec22578fc3d347a6f9724b491f64c8c2945aafbdce94f442fd0cb3"
+        }
+      ],
+      "visibleChecks": [
+        {
+          "stage": "original",
+          "passed": true,
+          "metrics": null,
+          "receiptSha256": "10fbfcbcaa7e9ffc36490b287fe2644a326fb76dd992ffa0d933ccb7dcb337e6"
+        },
+        {
+          "stage": "public",
+          "passed": true,
+          "metrics": {
+            "actualSha256": "e0e62f8b945fb2e0586e847e946d4b954d732c46755b0670bb141c4224ab2e21",
+            "cases": 3,
+            "failures": [],
+            "mismatches": 0,
+            "split": "public"
+          },
+          "receiptSha256": "090ba6b15b16854593ce7f5899a5f50fe52ecbc18b7b18c37439d9a0d1a8e5db"
+        }
+      ],
+      "stageProtocolSha256": "042fb2fe7826de6a2291e4f667814160c659ccadbfd67bb31cfd30b8af7cfdf6"
+    },
+    {
+      "id": "r7-direct-strong-draft",
+      "model": "openai/gpt-6.1-sol",
+      "costMicros": 5013,
+      "normalizedMicros": 9324,
+      "patch": "fusion-live-routing-patches/r7-direct-strong-draft.patch",
+      "patchSha256": "34716416c9d13d27cb8d8ec446dbc28952a2526c1c797612737e355938847227",
+      "files": [
+        {
+          "path": "exponential.go",
+          "beforeSha256": "ffa32dba2fff0f530241a9404aeaec97d7e1e0d81c690f711f84c6cd9489e19d",
+          "afterSha256": "58caf0deaf88438c8a62bffe6249ebb952acd4082be374be71fddf62a802731d"
+        }
+      ],
+      "visibleChecks": [
+        {
+          "stage": "original",
+          "passed": true,
+          "metrics": null,
+          "receiptSha256": "6782d8307a732bbddf899f91c1fe4e1a144dd9b9620b6e38ebc507bfc3acebcb"
+        },
+        {
+          "stage": "public",
+          "passed": true,
+          "metrics": {
+            "actualSha256": "e0e62f8b945fb2e0586e847e946d4b954d732c46755b0670bb141c4224ab2e21",
+            "cases": 3,
+            "failures": [],
+            "mismatches": 0,
+            "split": "public"
+          },
+          "receiptSha256": "e210f7599732ae0b47a1e2b48cb978601cf53a45789508f15369f233efeb3185"
+        }
+      ],
+      "stageProtocolSha256": "65c3e18cd942026aeaf9d22348b519ca49010fe7dd757b9c50061b48fcd1717b"
+    },
+    {
+      "id": "r7-cascade-draft",
+      "model": "openai/gpt-6-luna",
+      "costMicros": 379,
+      "normalizedMicros": 584,
+      "patch": "fusion-live-routing-patches/r7-cascade-draft.patch",
+      "patchSha256": "af3ee0920fc7310f0eb834d2746f030be12cc2cb1f330dd49ef76c4c1359317c",
+      "files": [
+        {
+          "path": "exponential.go",
+          "beforeSha256": "ffa32dba2fff0f530241a9404aeaec97d7e1e0d81c690f711f84c6cd9489e19d",
+          "afterSha256": "d3c5895d6028e07cb110667979efe74aac881c5c263902eefa3b4036109ca9ca"
+        }
+      ],
+      "visibleChecks": [
+        {
+          "stage": "original",
+          "passed": true,
+          "metrics": null,
+          "receiptSha256": "c41d1f8e03af637a8bbc7493ce5b5223a9acc72dbd24f572ce21d121366435db"
+        },
+        {
+          "stage": "public",
+          "passed": true,
+          "metrics": {
+            "actualSha256": "e0e62f8b945fb2e0586e847e946d4b954d732c46755b0670bb141c4224ab2e21",
+            "cases": 3,
+            "failures": [],
+            "mismatches": 0,
+            "split": "public"
+          },
+          "receiptSha256": "297760c4053f7e55cce64c2965a6e3d03eb86e6195fa832042310bd864cc237c"
+        }
+      ],
+      "stageProtocolSha256": "4511293a3938a5e1f660ab36f690f31c4239f80133dad9dc9c9b1556c826a042"
+    },
+    {
+      "id": "r7-routed-draft",
+      "model": "openai/gpt-6.1-sol",
+      "costMicros": 5093,
+      "normalizedMicros": 9404,
+      "patch": "fusion-live-routing-patches/r7-routed-draft.patch",
+      "patchSha256": "077834c54ee68dd474de423633834b2cb8aef138fca1031785832dd389f27670",
+      "files": [
+        {
+          "path": "exponential.go",
+          "beforeSha256": "ffa32dba2fff0f530241a9404aeaec97d7e1e0d81c690f711f84c6cd9489e19d",
+          "afterSha256": "143510a10b90a20f89ea8cd2174524dd8bd6f1c1a3eb720287fdfa4b1492f648"
+        }
+      ],
+      "visibleChecks": [
+        {
+          "stage": "original",
+          "passed": true,
+          "metrics": null,
+          "receiptSha256": "58758969969d3ac07c7b6693f2068c53a91eaaf7067a44dbd6b0c175ad2e4608"
+        },
+        {
+          "stage": "public",
+          "passed": true,
+          "metrics": {
+            "actualSha256": "e0e62f8b945fb2e0586e847e946d4b954d732c46755b0670bb141c4224ab2e21",
+            "cases": 3,
+            "failures": [],
+            "mismatches": 0,
+            "split": "public"
+          },
+          "receiptSha256": "68d3dfdf0eee51c566e949cc977ebc394f264004af67d216d7e4713a44a22823"
+        }
+      ],
+      "stageProtocolSha256": "98affaecf5d1493a8ccaa13ba2607da1180adaf0c91fd622adf1cecea1d41a45"
+    },
+    {
+      "id": "r8-cascade-draft",
+      "model": "openai/gpt-6-luna",
+      "costMicros": 368,
+      "normalizedMicros": 573,
+      "patch": "fusion-live-routing-patches/r8-cascade-draft.patch",
+      "patchSha256": "a9655e9b12a6e46766bdd335ddb9dd28859f3b7c4482a6fc47849d08943f88bd",
+      "files": [
+        {
+          "path": "exponential.go",
+          "beforeSha256": "ffa32dba2fff0f530241a9404aeaec97d7e1e0d81c690f711f84c6cd9489e19d",
+          "afterSha256": "d6fcdb7dac2efb850ea04ac6c0b8aa6d83286fa47f3463038a6028b929e7d4b4"
+        }
+      ],
+      "visibleChecks": [
+        {
+          "stage": "original",
+          "passed": false,
+          "metrics": null,
+          "receiptSha256": "7681937ba6738333f2cabe1ea154c8147d9e2c29522265994d30a3a0b500b916"
+        },
+        {
+          "stage": "public",
+          "passed": false,
+          "metrics": null,
+          "receiptSha256": "7681937ba6738333f2cabe1ea154c8147d9e2c29522265994d30a3a0b500b916"
+        }
+      ],
+      "stageProtocolSha256": "d6716b09c2a65fd3b89366574eb15da9db4a87c7c9eeea15971b54a244c26298"
+    },
+    {
+      "id": "r8-cascade-strong-fallback",
+      "model": "openai/gpt-6.1-sol",
+      "costMicros": 5343,
+      "normalizedMicros": 9654,
+      "patch": "fusion-live-routing-patches/r8-cascade-strong-fallback.patch",
+      "patchSha256": "c4ac511076426b185a90f35c6d170b868ec097ae63d14c2e2ebae4405556b5c0",
+      "files": [
+        {
+          "path": "exponential.go",
+          "beforeSha256": "ffa32dba2fff0f530241a9404aeaec97d7e1e0d81c690f711f84c6cd9489e19d",
+          "afterSha256": "fd0955a98aeca154329c38323df8086ffba5bc14ab87e562f16741f9dcd91771"
+        }
+      ],
+      "visibleChecks": [
+        {
+          "stage": "original",
+          "passed": true,
+          "metrics": null,
+          "receiptSha256": "50c09e07c7945245bc54d4e4a5b6a75127b313a2260166a58c7fc21a30275e52"
+        },
+        {
+          "stage": "public",
+          "passed": true,
+          "metrics": {
+            "actualSha256": "e0e62f8b945fb2e0586e847e946d4b954d732c46755b0670bb141c4224ab2e21",
+            "cases": 3,
+            "failures": [],
+            "mismatches": 0,
+            "split": "public"
+          },
+          "receiptSha256": "36930de3275f82f1ad03cae63be3823213fbb8386836a0922051128284c71b32"
+        }
+      ],
+      "stageProtocolSha256": "d7328fb6074d15603d88cbf6ed53da1a7652b4e464238f003c4f084406a86177"
+    },
+    {
+      "id": "r8-routed-draft",
+      "model": "openai/gpt-6.1-sol",
+      "costMicros": 5083,
+      "normalizedMicros": 9394,
+      "patch": "fusion-live-routing-patches/r8-routed-draft.patch",
+      "patchSha256": "518019052e9bfbf6075ea52e8d6169badbb09f5fda6ba0cc0398b6c6cc592fad",
+      "files": [
+        {
+          "path": "exponential.go",
+          "beforeSha256": "ffa32dba2fff0f530241a9404aeaec97d7e1e0d81c690f711f84c6cd9489e19d",
+          "afterSha256": "66ae3613713ef3a0fa2d629429fe087c35816321ab4b47a74784d901ba7cac9c"
+        }
+      ],
+      "visibleChecks": [
+        {
+          "stage": "original",
+          "passed": true,
+          "metrics": null,
+          "receiptSha256": "87857626d75ed1ab36b2cff919b676cd3c2d21edb0be34d5c5f61c69ab6ce863"
+        },
+        {
+          "stage": "public",
+          "passed": true,
+          "metrics": {
+            "actualSha256": "e0e62f8b945fb2e0586e847e946d4b954d732c46755b0670bb141c4224ab2e21",
+            "cases": 3,
+            "failures": [],
+            "mismatches": 0,
+            "split": "public"
+          },
+          "receiptSha256": "368edb734fbc5b1b44db6d24c1fdb6c91407b169f47d06e225fb8ee96247a022"
+        }
+      ],
+      "stageProtocolSha256": "a6203970a34571a6e6092e05cf3bf136d6c50fd0a30b49f7c83574d225c0e096"
+    },
+    {
+      "id": "r8-direct-strong-draft",
+      "model": "openai/gpt-6.1-sol",
+      "costMicros": 5183,
+      "normalizedMicros": 9494,
+      "patch": "fusion-live-routing-patches/r8-direct-strong-draft.patch",
+      "patchSha256": "280501f62f69fbe27bc2cab2334cd4e0e64b6b040ac8eda3e173d7e5d109aa6d",
+      "files": [
+        {
+          "path": "exponential.go",
+          "beforeSha256": "ffa32dba2fff0f530241a9404aeaec97d7e1e0d81c690f711f84c6cd9489e19d",
+          "afterSha256": "59e19c9aa03c45b29b3a4d5af648d2cb7b26c35e05260b3c397f970b7589a1e0"
+        }
+      ],
+      "visibleChecks": [
+        {
+          "stage": "original",
+          "passed": true,
+          "metrics": null,
+          "receiptSha256": "5aedaf044e6fb8bf41dc789ae2e1f01ad79dca4097d37c70bc5a3223a29a4433"
+        },
+        {
+          "stage": "public",
+          "passed": true,
+          "metrics": {
+            "actualSha256": "e0e62f8b945fb2e0586e847e946d4b954d732c46755b0670bb141c4224ab2e21",
+            "cases": 3,
+            "failures": [],
+            "mismatches": 0,
+            "split": "public"
+          },
+          "receiptSha256": "d1321342f94bef5bf20ab408486801d9abf09ff14aa35f98a591473e06515b05"
+        }
+      ],
+      "stageProtocolSha256": "d8e92f1fe36d4f6fdc01f735e474f39d85c08a7d1c9916c6fc036e39146b1828"
+    },
+    {
+      "id": "r9-routed-draft",
+      "model": "openai/gpt-6.1-sol",
+      "costMicros": 5313,
+      "normalizedMicros": 9624,
+      "patch": "fusion-live-routing-patches/r9-routed-draft.patch",
+      "patchSha256": "162aa13798730291ce22e120705c961de476a638342346b0b6d6457845d260af",
+      "files": [
+        {
+          "path": "exponential.go",
+          "beforeSha256": "ffa32dba2fff0f530241a9404aeaec97d7e1e0d81c690f711f84c6cd9489e19d",
+          "afterSha256": "aff06e2679ed23a2c6915e2c51306291a43d6d1ac0f6f6a8cf19bff12af65e26"
+        }
+      ],
+      "visibleChecks": [
+        {
+          "stage": "original",
+          "passed": true,
+          "metrics": null,
+          "receiptSha256": "e9016866c4b42df9f932e6e0a357b57e08376f745fbd7351a7a13239dc859129"
+        },
+        {
+          "stage": "public",
+          "passed": true,
+          "metrics": {
+            "actualSha256": "e0e62f8b945fb2e0586e847e946d4b954d732c46755b0670bb141c4224ab2e21",
+            "cases": 3,
+            "failures": [],
+            "mismatches": 0,
+            "split": "public"
+          },
+          "receiptSha256": "e280f19e32c6f334f9a2a8f38a1648ea27384df5ab8c074a987f1762c2579d34"
+        }
+      ],
+      "stageProtocolSha256": "6f0c4910bf308803bc098b3373a1558a7367e5da9b9a3365b104f212b41f7582"
+    },
+    {
+      "id": "r9-direct-strong-draft",
+      "model": "openai/gpt-6.1-sol",
+      "costMicros": 5503,
+      "normalizedMicros": 9814,
+      "patch": "fusion-live-routing-patches/r9-direct-strong-draft.patch",
+      "patchSha256": "35d37bda465bc9f2ef9b49f73fbabb49ee502b6c5e454efd5bd3770cc64a61ce",
+      "files": [
+        {
+          "path": "exponential.go",
+          "beforeSha256": "ffa32dba2fff0f530241a9404aeaec97d7e1e0d81c690f711f84c6cd9489e19d",
+          "afterSha256": "74f52719a840420278314da8c2656073eea6eba43ba413e2a2e342b0e01ae008"
+        }
+      ],
+      "visibleChecks": [
+        {
+          "stage": "original",
+          "passed": true,
+          "metrics": null,
+          "receiptSha256": "29887f0dd88d26dccda1b32c1832a673b87e387c004c15b3f33a819d5dd6fff8"
+        },
+        {
+          "stage": "public",
+          "passed": true,
+          "metrics": {
+            "actualSha256": "e0e62f8b945fb2e0586e847e946d4b954d732c46755b0670bb141c4224ab2e21",
+            "cases": 3,
+            "failures": [],
+            "mismatches": 0,
+            "split": "public"
+          },
+          "receiptSha256": "69e21af2688367688a6b54385209709524b534e43fb366620e70a9dbf1112e6b"
+        }
+      ],
+      "stageProtocolSha256": "494ae2ea8b10bb54fd1b0182cf7e6bd7f9c5fa498b919439a6bc982556c5dd6f"
+    },
+    {
+      "id": "r9-cascade-draft",
+      "model": "openai/gpt-6-luna",
+      "costMicros": 411,
+      "normalizedMicros": 615,
+      "patch": "fusion-live-routing-patches/r9-cascade-draft.patch",
+      "patchSha256": "eaadc0c381e94f6a21b9380fd31b745de1fe4a8dad2b486475446dd9df9bdb2d",
+      "files": [
+        {
+          "path": "exponential.go",
+          "beforeSha256": "ffa32dba2fff0f530241a9404aeaec97d7e1e0d81c690f711f84c6cd9489e19d",
+          "afterSha256": "d1df8e14196961fa8b8a357de929a91669cc29d9bf54f8a368517d9c73e0ebfa"
+        }
+      ],
+      "visibleChecks": [
+        {
+          "stage": "original",
+          "passed": true,
+          "metrics": null,
+          "receiptSha256": "0a52ba8a1a00c351d1d5332e7bd338f949fb193f276efa507e21c56a5bc6700a"
+        },
+        {
+          "stage": "public",
+          "passed": true,
+          "metrics": {
+            "actualSha256": "e0e62f8b945fb2e0586e847e946d4b954d732c46755b0670bb141c4224ab2e21",
+            "cases": 3,
+            "failures": [],
+            "mismatches": 0,
+            "split": "public"
+          },
+          "receiptSha256": "699ca8ca09d739d6bb6e726c0525b612cecbf4ab0945db94625f223fadc4f5b5"
+        }
+      ],
+      "stageProtocolSha256": "79ae935e0af791eda8054d2d291ca3ddb8157a3b82bbddf921c9dc1df2046c9e"
+    }
+  ],
+  "modelCalls": 28,
+  "nativeRuns": 83,
+  "newCostMicros": 79735,
+  "priorSpentOrReservedMicros": 349859969,
+  "spentOrReservedMicros": 349939704,
+  "remainingMicros": 50060296,
+  "maximumReservationMicros": 7851594,
+  "productionQualified": false
+}

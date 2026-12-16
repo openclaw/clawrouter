@@ -1,0 +1,53 @@
+--- a/tags.go
++++ b/tags.go
+@@ -5,6 +5,7 @@
+ 	"errors"
+ 	"fmt"
+ 	"strconv"
++	"unicode/utf8"
+ )
+ 
+ var (
+@@ -136,3 +137,42 @@
+ func (t *Tags) Len() int {
+ 	return len(t.tags)
+ }
++
++// RenameKey renames the unique tag with oldKey to newKey.
++func (t *Tags) RenameKey(oldKey, newKey string) bool {
++	if t == nil {
++		return false
++	}
++
++	index := -1
++	count := 0
++	for i, tag := range t.tags {
++		if tag != nil && tag.Key == oldKey {
++			index = i
++			count++
++		}
++	}
++	if count != 1 {
++		return false
++	}
++	if oldKey == newKey {
++		return true
++	}
++	if newKey == "" || !utf8.ValidString(newKey) {
++		return false
++	}
++	for i := 0; i < len(newKey); i++ {
++		b := newKey[i]
++		if b <= 0x20 || b == 0x7f || b == ':' || b == '"' {
++			return false
++		}
++	}
++	for i, tag := range t.tags {
++		if i != index && tag != nil && tag.Key == newKey {
++			return false
++		}
++	}
++
++	t.tags[index].Key = newKey
++	return true
++}
