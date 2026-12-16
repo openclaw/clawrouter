@@ -649,5 +649,6 @@
       "audit": "4d4c20a26aa27162d137c1675ea50e4c60da06abf61db1cb7a689fb7ef67d809"
     }
   },
-  "sampleCsvSha256": "9a381219bf95fe19fd9de204d13fd0747543c14a35a792ee9066c3fde723c3ca"
+  "sampleCsvSha256": "9a381219bf95fe19fd9de204d13fd0747543c14a35a792ee9066c3fde723c3ca",
+  "moduleGoDirective": "1.27.0"
 }

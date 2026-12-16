@@ -31,7 +31,7 @@ Lower ratios favor mixed. The primary criterion fails; the public/16 condition a
 
 The cheap/original comparison is descriptive, not the predeclared primary test. On the larger workload, the cheap/original median within-round ratios are 0.748 and 0.721: about 25% and 28% lower, respectively. Its generation cost remains the earlier **$0.012295**; this timing experiment incurred no new model cost.
 
-The common function-value call path, shorter benchmark target and single-thread setting differ from the earlier timing study. Compare variants within this study; do not interpret differences between the two studies as speedups. Shared-host noise, thermal state and runtime effects remain possible. Five rounds and two processes do not establish a population-wide latency distribution.
+The common function-value call path, Go 1.27.0 module language declaration, shorter benchmark target and single-thread setting differ from the earlier timing study. Compare variants within this study; do not interpret differences between the two studies as speedups. Shared-host noise, thermal state and runtime effects remain possible. Five rounds and two processes do not establish a population-wide latency distribution.
 
 ## Checks and retained evidence
 
