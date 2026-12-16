@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Report stronger-model Fusion repair results and the failed cost/time gate.
+
 - Report parallel Fusion verification results, the control timing outlier, and paired replication limits.
 
 - Allow a pinned model to repair one failed Fusion worker while retaining verified sibling edits.
