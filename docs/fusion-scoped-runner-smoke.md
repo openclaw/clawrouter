@@ -56,6 +56,21 @@ The candidate cost 40.4% more by usage, 43.2% more normalized, and took 46.1% lo
 
 Generation occupied 39.717 s of candidate route time and 26.012 s of control time; public verification occupied 3.096 s and 3.304 s respectively. The failed candidate's additional model call explains the dominant time difference. These timings include the native adapter and are not gateway latency.
 
+## Line-range format
+
+The next frozen comparison used the opt-in line-range response format for both scoped workers and the strong-only control. It kept the low/medium worker settings, medium control, same task, two counterbalanced pairs, fresh public verification and untimed reference warmup. Both candidate drafts passed without fallback.
+
+| Route | Full passes | Usage-priced estimate | Normalized cost | Complete-route time |
+| --- | ---: | ---: | ---: | ---: |
+| Scoped workers, line ranges | 2/2 | $0.036208 | $0.052540 | 26.843 s |
+| Strong-only, line ranges | 2/2 | $0.041886 | $0.059302 | 46.661 s |
+
+The candidate was 13.56% cheaper by usage, 11.40% cheaper normalized, and 42.47% faster. Both individual pairs favored it on all three measures, and the frozen quality/cost/time gate passed. Six model calls and seven new native executions reconciled to $0.078094. All four public checks executed fresh; any full-receipt reuse happened after selection.
+
+Candidate route time contained 23.259 s of generation and 3.540 s of public verification, versus 41.555 s and 5.097 s for the control. The observed advantage is for this complete native route, not deployed gateway latency. Cache state affects usage-priced estimates; normalized cost also favored the candidate.
+
+This is a useful smoke-test win on one already exposed source, not broad qualification. It does not isolate the causal effect of changing from anchored to line-range prompts: the earlier anchored runs used different fresh responses and cache states. No production defaults are changed on this evidence.
+
 ## Reproducibility
 
 The original run made eight fresh native Chat Completions calls and six new native test executions. The corrected run made six fresh calls and four new test executions. The low-effort run made six fresh calls and two new test executions. Identical file/test/toolchain receipts were reused, and all selections were written before full grading. No new source/model downloads or hosts were used.
@@ -75,9 +90,12 @@ Private raw receipts bind request bodies, response IDs, prices, stage-to-file ha
 
 ## Limits
 
-The only prompt change clarifies how to copy source text after the line-number label. It does not trim whitespace, weaken anchors, change the test suite, or add model calls. Native request planning, reservations, raw usage and terminal responses are retained in private receipts. Prices are published-tariff estimates, not invoice reconciliation.
+The indentation clarification and opt-in line-range format retain exact source binding, complete-task verification and the existing call limits. They do not trim source whitespace or change the test suite. Native request planning, reservations, raw usage and terminal responses are retained in private receipts. Prices are published-tariff estimates, not invoice reconciliation.
 
 Complete-route timing includes the private native adapter's credential/process setup and verification, and is not deployed gateway latency. Reused verification receipts require identical source/test/toolchain bindings. Results from an already exposed task and two pairs do not establish broad superiority or justify changing deployment defaults.
 
 - Compiler-fallback retry protocol SHA-256: `eead8a4416814dc6bd9a79e2c17db432933b5d549c1c154b51917cd115bfae86`.
 - Compiler-fallback retry result SHA-256: `92f56378cb6feaf1338b5c75c89e6c02c03bc7dea6f47bf754b6e4f296494405`.
+
+- Line-range protocol SHA-256: `5abf178da05b62db2789387755f2bdf089973e9b195a9861740f7f3cb8728363`.
+- Line-range result SHA-256: `edade4ad5e5c47ec3c5db1b877501f251232a8250e524aa169c709bee72ccc87`.
