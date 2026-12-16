@@ -2,6 +2,8 @@
 
 A six-call development trial put the stronger configuration verifier into candidate selection. **None of the three Luna→Luna chains improved on the unchanged baseline.** All three retained it. The run cost **$0.021906** and rejected two proposals for configuration changes before they could be accepted as optimizations.
 
+A later [matched repair comparison](fusion-counterexample-repair.md) recovered valid allocation gains from one of those rejected proposals in all four calls. Both feedback variants succeeded; the original trial scores remain unchanged.
+
 This follows the [initial allocation trial](fusion-mapstructure-evaluation.md) and its [configuration follow-up](fusion-mapstructure-configuration-evaluation.md). It uses the same previously exposed Mapstructure v1.5.0 source. The verifier was frozen before these six new calls, but this is development evidence, not a fresh-source transfer test. [Machine-readable results](fusion-mapstructure-guarded-results.json) include costs, step outcomes and receipt hashes. Raw candidates and execution receipts remain private.
 
 ## Fixed protocol
