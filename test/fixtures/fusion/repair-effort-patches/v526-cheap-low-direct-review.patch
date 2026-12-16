@@ -1,0 +1,29 @@
+--- a/marshaler.go
++++ b/marshaler.go
+@@ -528,10 +528,8 @@
+ 
+ 	e.writeComment(ent.options.comment, indent)
+ 
++	start := len(e.buf)
+ 	e.writeIndent(indent)
+-	if commented {
+-		e.buf = append(e.buf, "# "...)
+-	}
+ 	e.buf = e.appendKey(e.buf, ent.key)
+ 	e.buf = append(e.buf, " = "...)
+ 
+@@ -549,6 +547,14 @@
+ 	e.buf, err = e.appendValue(e.buf, ent.value, ent.options, valueIndent)
+ 	if err != nil {
+ 		return err
++	}
++	if commented {
++		// Prefix every physical line of the key-value with a comment marker.
++		// Keeping indentation after the marker preserves the plain rendering
++		// while ensuring continuation lines cannot become active TOML.
++		text := strings.ReplaceAll(string(e.buf[start:]), "\n", "\n# ")
++		e.buf = append(e.buf[:start], "# "...)
++		e.buf = append(e.buf, text...)
+ 	}
+ 	e.buf = append(e.buf, '\n')
+ 	e.lastWasHeader = false

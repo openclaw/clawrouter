@@ -1,0 +1,69 @@
+--- a/marshaler.go
++++ b/marshaler.go
+@@ -476,12 +476,12 @@
+ 
+ 	headerIndent := indent
+ 
+-	e.writeComment(comment, headerIndent)
+-
+-	e.writeIndent(headerIndent)
++	e.writeComment(comment, headerIndent, commented)
++
+ 	if commented {
+ 		e.buf = append(e.buf, "# "...)
+ 	}
++	e.writeIndent(headerIndent)
+ 	e.buf = append(e.buf, '[')
+ 	if array {
+ 		e.buf = append(e.buf, '[')
+@@ -510,13 +510,18 @@
+ }
+ 
+ // writeComment emits the comment lines attached to an entry.
+-func (e *encoderState) writeComment(comment string, indent int) {
++func (e *encoderState) writeComment(comment string, indent int, commented bool) {
+ 	if comment == "" {
+ 		return
+ 	}
+ 	for _, line := range strings.Split(comment, "\n") {
+-		e.writeIndent(indent)
++		if !commented {
++			e.writeIndent(indent)
++		}
+ 		e.buf = append(e.buf, "# "...)
++		if commented {
++			e.writeIndent(indent)
++		}
+ 		e.buf = append(e.buf, line...)
+ 		e.buf = append(e.buf, '\n')
+ 	}
+@@ -526,12 +531,10 @@
+ func (e *encoderState) encodeKeyValue(ent entry, commented bool, indent int) error {
+ 	commented = commented || ent.options.commented
+ 
+-	e.writeComment(ent.options.comment, indent)
+-
++	e.writeComment(ent.options.comment, indent, commented)
++
++	start := len(e.buf)
+ 	e.writeIndent(indent)
+-	if commented {
+-		e.buf = append(e.buf, "# "...)
+-	}
+ 	e.buf = e.appendKey(e.buf, ent.key)
+ 	e.buf = append(e.buf, " = "...)
+ 
+@@ -549,6 +552,13 @@
+ 	e.buf, err = e.appendValue(e.buf, ent.value, ent.options, valueIndent)
+ 	if err != nil {
+ 		return err
++	}
++	if commented {
++		// Comment the complete rendering so continuation lines retain their
++		// formatting, with indentation inside the column-zero comment marker.
++		value := strings.ReplaceAll(string(e.buf[start:]), "\n", "\n# ")
++		e.buf = append(e.buf[:start], "# "...)
++		e.buf = append(e.buf, value...)
+ 	}
+ 	e.buf = append(e.buf, '\n')
+ 	e.lastWasHeader = false
