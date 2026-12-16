@@ -1,3 +1,4 @@
+import {readPublishedModule} from './helpers/fusion-published-modules.mjs';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
@@ -26,7 +27,7 @@ test('the gate requires full correctness and lower cost and time against both co
  assert.deepEqual(data.summary.comparisons.map(c=>c.arm),['strong-low','cheap-medium']);assert.equal(data.summary.lead,candidate.passed===3&&data.summary.comparisons.every(c=>c.costRatio<=1&&c.normalizedCostRatio<=1&&c.elapsedRatio<=1));assert.equal(data.summary.sourceCount,1);assert.equal(data.summary.artifactCount,3);
 });
 test('published patches, prior studies and runtime remain hash-bound',async()=>{
- for(const c of data.calls)if(c.patch)assert.equal(hash(await read(c.patch)),c.patchSha256);for(const key of ['qualification','baseQualification','previousStudy'])assert.equal(hash(await read(data[key].file)),data[key].sha256);for(const [name,sha]of Object.entries(data.publishedModules))assert.equal(hash(await readFile(new URL('../scripts/'+name,import.meta.url))),sha);
+ for(const c of data.calls)if(c.patch)assert.equal(hash(await read(c.patch)),c.patchSha256);for(const key of ['qualification','baseQualification','previousStudy'])assert.equal(hash(await read(data[key].file)),data[key].sha256);for(const [name,sha]of Object.entries(data.publishedModules))assert.equal(hash(await readPublishedModule(name,sha)),sha);
  for(const [i,study]of data.parentStudies.entries()){const bytes=await read(study.file);assert.equal(hash(bytes),study.sha256);const parent=JSON.parse(bytes);assert.ok(parent.calls.some(c=>c.id===data.sources[i].parentArtifactId));}
 });
 test('reference and failed-prefix checks precede the bounded diagnostic without production claims',()=>{

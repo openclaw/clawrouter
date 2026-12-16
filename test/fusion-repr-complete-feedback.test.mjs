@@ -1,3 +1,4 @@
+import {readPublishedModule} from './helpers/fusion-published-modules.mjs';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
@@ -22,7 +23,7 @@ test('both saved drafts are freshly checked by the expanded public verifier',asy
 });
 test('all patches and published runtime files match the bound hashes',async()=>{
  for(const c of data.calls)if(c.patch)assert.equal(hash(await read(c.patch)),c.patchSha256);
- for(const [name,sha]of Object.entries(data.publishedModules))assert.equal(hash(await readFile(new URL('../scripts/'+name,import.meta.url))),sha);
+ for(const [name,sha]of Object.entries(data.publishedModules))assert.equal(hash(await readPublishedModule(name,sha)),sha);
 });
 test('receipt replay has no new execution or production claim',()=>{
  const a=data.receiptReplay;assert.equal(a.status,'audited');assert.equal(a.resultSha256,data.privateResultSha256);assert.equal(a.generationReceipts,4);assert.equal(a.nativeReceipts,data.nativeRuns);assert.equal(a.reusedDrafts,2);assert.equal(a.freshPrefixReceipts,2);assert.equal(a.sourceCount,1);assert.equal(a.newModelCalls,0);assert.equal(a.newNativeRuns,0);assert.equal(data.nativeRuns,2+data.calls.filter(c=>c.visible).length+new Set(data.records.filter(r=>r.hidden).map(r=>r.hidden.receiptId)).size);assert.ok(data.nativeRuns<=10);

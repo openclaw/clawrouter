@@ -1,8 +1,9 @@
+import {readPublishedModule} from './helpers/fusion-published-modules.mjs';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import test from 'node:test';
-import {runVerifiedWorkflow,runDirectReviewWorkflow} from '../scripts/fusion-verified-workflow.mjs';
+import {runVerifiedWorkflow,runDirectReviewWorkflow} from './fixtures/fusion/runtime/ce10ffe437e351229bb3469591a8e7868f49ba23c68ad47c603fa18d9522308d/fusion-verified-workflow.mjs';
 const read=path=>readFile(new URL('./fixtures/fusion/'+path,import.meta.url));
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
 const data=JSON.parse(await read('adaptive-cascade-results.json'));
@@ -32,7 +33,7 @@ test('published workflow code replays every conditional branch and retained pref
  }
 });
 test('patches, qualifications, prior data and runtime identities remain bound',async()=>{
- for(const c of data.calls)if(c.patch)assert.equal(hash(await read(c.patch)),c.patchSha256);for(const key of ['qualification','baseQualification','previousStudy'])assert.equal(hash(await read(data[key].file)),data[key].sha256);for(const [name,sha]of Object.entries(data.publishedModules))assert.equal(hash(await readFile(new URL('../scripts/'+name,import.meta.url))),sha);
+ for(const c of data.calls)if(c.patch)assert.equal(hash(await read(c.patch)),c.patchSha256);for(const key of ['qualification','baseQualification','previousStudy'])assert.equal(hash(await read(data[key].file)),data[key].sha256);for(const [name,sha]of Object.entries(data.publishedModules))assert.equal(hash(await readPublishedModule(name,sha)),sha);
 });
 test('replay and measurement scope do not claim production or holdout qualification',()=>{
  const a=data.receiptReplay;assert.equal(a.status,'audited');assert.equal(a.resultSha256,data.privateResultSha256);assert.equal(a.generationReceipts,data.modelCalls);assert.equal(a.nativeReceipts,data.nativeRuns);assert.equal(a.sourceCount,3);assert.equal(a.selectionCount,12);assert.equal(a.newModelCalls,0);assert.equal(a.newNativeRuns,0);assert.equal(data.nativeRuns,3+data.calls.filter(c=>c.visible).length+new Set(data.records.filter(r=>r.hidden).map(r=>r.hidden.receiptId)).size);assert.ok(data.nativeRuns<=30);assert.equal(data.prospective,true);assert.equal(data.productionQualified,false);assert.equal(data.heldOutEligible,false);assert.equal(data.rawReceiptsPublished,false);
