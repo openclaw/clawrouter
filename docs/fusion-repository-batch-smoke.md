@@ -43,6 +43,39 @@ The runner requested only the failing worker, recomposed the batch and passed al
 - Replay protocol SHA-256: `342ea45b09c4f8d042181d297178f159eb84abbbfb5aa9ebb65884b6e1d875f7`.
 - Replay result SHA-256: `2a486099275a5dcb9ca9191ea79fc25c98d1a3a14984e4200d046de78c7a8169`.
 
+## Fresh localized-repair comparison
+
+The follow-up keeps the same sources, roles, efforts, initial prompts and single-model control. It enables one localized repair only when exactly one repository has a structured compiler location in the cheap worker's file and every sibling passed. Other failures still use the ordinary fresh fallback. Both initial and fallback request bodies are identical to the preceding comparison.
+
+The prospective gate requires complete candidate correctness, no paired quality loss, lower aggregate usage-priced cost, normalized cost and route time, and at least one localized repair that produces a full-passing batch. A route that wins without exercising repair does not qualify the repair policy. All selections still precede full grading.
+
+The localized-repair policy failed its primary gate because one candidate batch failed full grading despite passing the public checks.
+
+| Route | Full batches | Usage-priced estimate | Normalized cost | Complete-route time |
+| --- | ---: | ---: | ---: | ---: |
+| Mixed workers with localized repair | 1/2 | $0.023040 | $0.041140 | 71.287 s |
+| Single-model control | 2/2 | $0.032658 | $0.051004 | 73.177 s |
+
+Costs fell 29.45% by usage and 19.34% normalized, and measured route time fell 2.58%, but those improvements do not compensate for the quality loss. Seven fresh model calls and 20 fresh native executions reconciled to $0.055698. The first candidate used one localized repair, retained the humanize sibling and passed full grading. That repair call cost $0.000378 by the pinned usage estimate. The second candidate needed no public repair but failed the hidden ordered-map contract.
+
+The rejected implementation handled backward and adjacent moves but put an earlier entry after a later destination when moving forward across more than one position. Existing public cases did not detect that semantic error. Full grading rejected it in both all-pairs and interleaved-operation groups. The error belongs to the generated ordered-map method; the humanize part passed. This is a public-verifier coverage gap to address separately, not a reason to rescore this run or accept the candidate.
+
+The localized repair was exercised successfully once, but the broader quality gate and therefore the route gate both remain false. This run does not qualify the policy for default use.
+
+- Localized-repair result SHA-256: `05b8450924b581bf5ec459601722dc4e8d08e6f6fe3ce2c79291264ea56de18d`.
+- Localized-repair protocol SHA-256: `b1bd0f885ac30d2698a0e2ea54b755c66b116d580bcf46e2291e1d3d611d6de8`.
+
+## Forward-move verifier follow-up
+
+The public verifier now has a reusable [ordered-move contract](../scripts/fusion-ordered-move-contract.mjs). It checks all source/destination pairs in maps of zero through six entries, plus missing-key cases: 112 cases covering forward, backward, adjacent and self moves. An independent remove-then-find-destination model supplies the expected order. Each case also checks return status, map length, lookup consistency, values and both comment fields.
+
+Seven fresh native checks qualified the new contract alongside the original runnable suite and existing public/full contract groups (80 top-level tests in each run). The reference, the previously passing mixed output, and the single-model control passed public and full qualification. The recorded false acceptance failed 20 new cases. The existing `TestConformance` exclusion remains explicit.
+
+This contract was developed after observing the failure. It closes that demonstrated class of public-check gap but does not turn the failed comparison into a success, establish coverage of all operation sequences, or provide new unseen-source evidence. No new model calls or model-spend changes were involved.
+
+- Verifier qualification protocol SHA-256: `55e50813449e443caefbf7b233e2679416d1f2d91353668e34bcf130ee4f73a4`.
+- Verifier qualification result SHA-256: `1b3bebc30d9b443deb8e0818dbc57be4310b9052ebbc1027bc233f0cf7d0f8dd`.
+
 ## Reproducibility and limits
 
 - Qualification result SHA-256: `9c51d0bc16d598b614a3adb159a34505ed6dc026ab0a0ca2047d2489d96842a1`.
