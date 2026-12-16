@@ -1,3 +1,4 @@
+import { UsagePanel } from "../daily-usage";
 import { GrantExpiryPools } from "../grant-expiry";
 import { useConsole } from "../console-controller-context";
 import { OfferPicker } from "../offer-picker";
@@ -111,6 +112,7 @@ export function DashboardScreen() {
         <DashboardStat label="active policies" value={String(overview?.policiesActive ?? activePolicies)} note={`${overview?.tenantsTotal ?? new Set(policies.map(policy => policy.tenantId ?? "default")).size} tenants`} />
       </section> : null}
 
+      <UsagePanel />
       <div className={isAdmin ? "dashboardGrid adminHome" : "dashboardGrid"}>
         <MyKeysCard key={credentialOwner.scopeEpoch} policies={catalog.entitlements?.policies ?? session.entitlements?.policies}
           credentials={selfServiceKeys.items} policyIds={selfServiceKeys.policyIds} feedback={credentialOwner.forSurface("personal")}
