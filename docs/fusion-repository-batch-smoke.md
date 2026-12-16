@@ -76,6 +76,38 @@ This contract was developed after observing the failure. It closes that demonstr
 - Verifier qualification protocol SHA-256: `55e50813449e443caefbf7b233e2679416d1f2d91353668e34bcf130ee4f73a4`.
 - Verifier qualification result SHA-256: `1b3bebc30d9b443deb8e0818dbc57be4310b9052ebbc1027bc233f0cf7d0f8dd`.
 
+## Fresh repair with stronger public tests
+
+A new prospective comparison includes the 112-case ordered-move contract in both public and full grading. The batch now selects 122 top-level tests (humanize 42, ordered-map 80). It enables one localized repair after either a conclusive compiler rejection or a complete failed public test run. Only the initial cheap-worker failure can supply a hint, and all sibling repositories must pass. Test feedback contains output from failed public tests only. The two options share one repair attempt; full grading still happens after every route has selected its output.
+
+The original prompt bodies, source snapshots, worker roles, efforts and single-model control remain unchanged. The public test roster and repair policy both changed, so differences from earlier runs cannot be attributed to either change alone. The preceding failed quality result remains unchanged.
+
+Both routes passed both full batches. The candidate was cheaper in each pair, but slower in each pair. The predeclared combined quality/cost/time gate remains **false**.
+
+| Route | Full batches | Usage-priced estimate | Normalized cost | Complete-route time |
+| --- | ---: | ---: | ---: | ---: |
+| Mixed workers with public-test/compiler repair | 2/2 | $0.021886 | $0.040351 | 74.017 s |
+| Single-model control | 2/2 | $0.031068 | $0.049414 | 66.140 s |
+
+Usage-priced cost fell 29.55% and normalized cost fell 18.34%; route time increased 11.91%. These are observed cost gains on the exposed batch, not a cost-and-speed win or evidence for default adoption.
+
+| Pair | Candidate cost / time | Control cost / time | Candidate repair |
+| --- | ---: | ---: | --- |
+| 1 | $0.011858 / 39.323 s | $0.015749 / 32.249 s | Complete failed public tests |
+| 2 | $0.010028 / 34.694 s | $0.015319 / 33.892 s | Compiler rejection |
+
+The first candidate completed 122 public tests but failed 20 forward-move cases. Public feedback drove a fresh same-worker repair, costing $0.000502, that passed public and full grading. The second candidate had an extra closing brace at line 92 of its ordered-map file. Its compiler-localized repair cost $0.000385 and also passed both checks. Both repairs kept the successful humanize sibling unchanged; neither candidate used the whole-batch fallback. Each control passed on its initial call.
+
+All eight model calls, 22 native repository executions and 11 aggregate verification stages were reconciled. Total new usage-priced spend was $0.052954. Generation occupied 62.355 s of candidate route time versus 58.143 s for the control; public verification occupied 11.630 s versus 7.979 s. Reverification is part of the measured policy cost. These two successes demonstrate useful localized repairs, while the small exposed workload and slower route limit the conclusion.
+
+Before the fresh run, a zero-model replay verified the new test-failure path: a recorded bad draft failed the stronger public suite, a recorded replacement preserved its sibling, and public/full grading passed all 122 tests. Three mock requests and six native executions established control flow only; they are not included as fresh repair successes.
+
+- Fresh comparison protocol SHA-256: `8781eb91fe512339a54b362f485a3a36a84d571ef5fd7628cc78d6872bdd5af4`.
+- Fresh comparison result SHA-256: `0f3d4e27fef4a3a08b292851f6f3cd1d60406b9b873d50f4b520b3ff7e59bf11`.
+- Strengthened batch input SHA-256: `250550612c9e2a795be7dd7de765dd22f2dbd9fd5f1042d557d0375951c83a4e`.
+- Test-repair replay result SHA-256: `d4108ad99aab02cba7b4ea4d9250c8c2c3baca735c088716391094168bfdd842`.
+- Evaluated runner commit: `17a1a626e734edceb74c70272805dcf456c3cf74`, subsequently published in [the localized public-test repair change](https://github.com/openclaw/clawrouter/pull/1815).
+
 ## Reproducibility and limits
 
 - Qualification result SHA-256: `9c51d0bc16d598b614a3adb159a34505ed6dc026ab0a0ca2047d2489d96842a1`.
