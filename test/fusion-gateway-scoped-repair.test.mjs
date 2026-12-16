@@ -74,6 +74,17 @@ test('does not return failed fallback files or dispatch a fourth request', async
   assert.equal(state.requests.length, 3); assert.equal(result.costMicros, 15);
 });
 
+test('missing indentation stays rejected and the fallback must preserve the exact source anchor', async () => {
+  const state = setup({ answer: ({ body, prompt }) => response(JSON.stringify({ edits: prompt.editableFiles.map(file => ({
+    path: file.path, startLine: 1, search: body.model === 'example/strong' ? '\tbroken' : 'broken', replace: '\tfixed',
+  })) })), verify: files => ({ valid: true, assertions: 2, passed: files.every(file => file.content === '\tfixed') }) });
+  state.config.originals = state.config.task.editPaths.map(path => ({ path, content: '\tbroken' }));
+  state.config.expectedDigests = Object.fromEntries(state.config.originals.map(file => [file.path, hash(file.content)]));
+  const result = await runGatewayScopedRepair({ ...state.config, relocateUniqueSearch: true });
+  assert.equal(result.passed, true); assert.equal(state.requests.length, 3);
+  assert.deepEqual(result.admissions.map(row => row.status), ['rejected', 'rejected', 'admitted']);
+});
+
 test('individually valid batches exceeding the union payload limit get one fresh fallback', async () => {
   const original = 'a'.repeat(12000);
   const state = setup({ answer: ({ body, prompt }) => response(JSON.stringify({ edits: prompt.editableFiles.map(file => ({

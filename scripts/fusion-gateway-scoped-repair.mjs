@@ -66,7 +66,7 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
     return { id, body: { model, max_completion_tokens: maxCompletionTokens, reasoning_effort: effort,
       response_format: { type: 'json_schema', json_schema: { name: 'scoped_repair', strict: true, schema } },
       messages: [
-        { role: 'system', content: 'Return only JSON with anchored edits for the editable files. Use the frozen line numbers and exact search text. Read-only files must not be edited. Return an empty edits array if no change is needed.' },
+        { role: 'system', content: 'Return only JSON with anchored edits for the editable files. Use the frozen line numbers and exact search text. Copy search text verbatim after the N| prefix, including every leading tab and space: startLine begins at column 1. Preserve indentation in replacement text. Read-only files must not be edited. Return an empty edits array if no change is needed.' },
         { role: 'user', content: JSON.stringify({ instruction, editableFiles: anchoredSources(editTask, editable),
           readOnlyFiles: [...source.filter(file => !editPaths.includes(file.path)), ...context] }) },
       ] } };
