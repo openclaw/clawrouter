@@ -5,10 +5,13 @@ import { mergeUsageSnapshots, usageShardName, type UsageSnapshot } from "./usage
 
 export function usageTransportFailure(error: unknown) {
   if (error instanceof Error) {
+    if (/SQLITE_FULL|database or disk is full|storage limit|exceeded .*storage (?:capacity|quota)/i.test(error.message)) return 'storage_full';
+    if (/SQLITE_IOERR|disk I\/O error/i.test(error.message)) return 'io';
+    if (/SQLITE_NOMEM|out of memory|exceeded (?:its )?memory limit/i.test(error.message)) return 'memory';
+    if (/exceeded (?:its )?CPU time/i.test(error.message)) return 'cpu';
+    if (/storage operation timed out|storage timeout/i.test(error.message)) return 'storage_timeout';
     if ('overloaded' in error && error.overloaded === true) return 'overloaded';
     if ('durableObjectReset' in error && error.durableObjectReset === true) return 'reset';
-    if (/SQLITE_FULL|database or disk is full|storage limit/i.test(error.message)) return 'storage_full';
-    if (/exceeded (?:its )?CPU time/i.test(error.message)) return 'cpu';
     if (error instanceof SyntaxError) return 'invalid';
   }
   return 'transport';

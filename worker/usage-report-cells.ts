@@ -67,7 +67,10 @@ function pauseUntil(sql: ReportSql): number {
   if (growth.resume_at && size > Number(growth.resume_at)) return Number(growth.resume_at);
   return size >= emergency ? 9 * 1024 ** 3 : 0;
 }
-export const cellsPaused = (sql: ReportSql) => pauseUntil(sql) !== 0;
+export function cellPauseReason(sql: ReportSql) {
+  const resumeAt = pauseUntil(sql);
+  return !resumeAt ? undefined : resumeAt === 9 * 1024 ** 3 ? 'storage' : 'growth';
+}
 
 interface CellState { folded_rowid: number; target_rowid: number; target_at: number; healthy: number; definition: string }
 function read(sql: ReportSql): CellState | undefined { return [...sql.exec("SELECT * FROM usage_report_cell_state WHERE id = 1")][0] as unknown as CellState | undefined; }
@@ -161,7 +164,7 @@ export function usageReportCellsDue(sql: ReportSql, latestRowid: number): number
   if (s?.healthy === 2) return 0;
   // A paused shard cannot fold; leave it on the ordinary maintenance cadence.
   if (!s) return null;
-  if (cellsPaused(sql)) return s.target_rowid ? 0 : null;
+  if (cellPauseReason(sql)) return s.target_rowid ? 0 : null;
   // Flagged by a canonical rewrite or reused rowid: the next step drops and refolds them.
   if (s.healthy !== 1) return 0;
   if (s.folded_rowid < s.target_rowid) return s.target_at + reportCutTtlMs;

@@ -23,6 +23,14 @@ policy names, disaggregated counts or customer identifiers.
 The optional key activity read can return HTTP 200 with missing activity.
 `activity-deadline` means the existing 750 ms limit expired. Missing activity is
 not zero. The key inventory and any successful activity results remain available.
+A reset marked retryable can reopen that activity read once on a fresh connection
+within the original deadline. Overload and resource failures are not replayed.
+
+`raw-limit-storage` and `raw-limit-growth` mean a retained report exceeded its
+raw work allowance while aggregation was paused by the database or cache growth
+limit, respectively. These labels include the saved pause while waiting for
+space to recover. Under pressure or on an alarm retry, expiry yields after 128
+rows per batch rather than 2,000. The retention period and work limits do not change.
 
 ## Session APIs
 

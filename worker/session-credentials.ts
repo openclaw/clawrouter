@@ -66,12 +66,16 @@ async function credentialActivity(env: Env, policies: AccessPolicyEntry[], keys:
           controller.abort();
         }, activityDeadlineMs);
       });
-      const read = usageStub(env, tenantId, policyId).fetch("https://clawrouter.internal/credential-activity", {
+      const read = () => usageStub(env, tenantId, policyId).fetch("https://clawrouter.internal/credential-activity", {
         method: "POST", body: JSON.stringify({ policyId, principal, credentialIds, now }), signal: controller.signal,
       }).then(response => response.ok
         ? response.json<{ from: number; activity: Array<Omit<Activity, "from"> & { credentialId: string }> }>()
         : undefined);
-      const data = await Promise.race([read, deadline]);
+      const pending = read().catch((error: unknown) => {
+        if (controller.signal.aborted || !(error instanceof Error) || !("retryable" in error) || error.retryable !== true || usageTransportFailure(error) !== "reset") throw error;
+        return read();
+      });
+      const data = await Promise.race([pending, deadline]);
       if (!data) { failure ??= "ledger"; return; }
       const { from, activity } = data;
       for (const { credentialId, calls, tokens, lastActiveAt } of activity) {
