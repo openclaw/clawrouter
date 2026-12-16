@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Report the four-pair mixed-model replication, including its smaller usage-priced cost gain and per-pair variation.
+
 - Record the scoped mixed-model repair study, including lower cost on one qualified task and its limited timing evidence.
 
 - Add opt-in composition of file-scoped Fusion worker edits with one complete-task verification.
