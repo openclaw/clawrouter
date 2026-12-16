@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Record the three-source cross-model review smoke, including failed qualification, complete costs and public-verifier false acceptances.
+
 - Add a bounded cross-model versus self-review comparison with explicit shared-draft costs and qualified challenger inputs.
 
 - Record the fresh integrated pgx comparison with verified cheap successes and an unexercised fusion gate.
