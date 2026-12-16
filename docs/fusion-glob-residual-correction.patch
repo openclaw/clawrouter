@@ -1,0 +1,24 @@
+--- a/match/single.go
++++ b/match/single.go
+@@ -17,7 +17,7 @@
+ 
+ func (self Single) Match(s string) bool {
+ 	r, w := utf8.DecodeRuneInString(s)
+-	if len(s) > w {
++	if w == 0 || len(s) > w {
+ 		return false
+ 	}
+ 
+--- a/match/prefix_suffix.go
++++ b/match/prefix_suffix.go
+@@ -54,7 +54,9 @@
+ }
+ 
+ func (self PrefixSuffix) Match(s string) bool {
+-	return strings.HasPrefix(s, self.Prefix) && strings.HasSuffix(s, self.Suffix)
++	return strings.HasPrefix(s, self.Prefix) &&
++		strings.HasSuffix(s, self.Suffix) &&
++		len(s)-len(self.Prefix) >= len(self.Suffix)
+ }
+ 
+ func (self PrefixSuffix) String() string {

@@ -1,0 +1,172 @@
+{
+  "classification": "post-hoc-residual-repair",
+  "productionQualified": false,
+  "result": {
+    "id": "residual",
+    "passed": true,
+    "originalPassed": true,
+    "publicPassed": true,
+    "oracle": {
+      "actualSha256": "dabfd26378f4d3bc975d149c1ec3faea0a1dfb7a5f2af6bf80cd7448f4bb430f",
+      "comparisons": 95506,
+      "expectedSha256": "dabfd26378f4d3bc975d149c1ec3faea0a1dfb7a5f2af6bf80cd7448f4bb430f",
+      "inputs": 2809,
+      "mismatches": 0,
+      "patterns": 17,
+      "preview": [],
+      "variant": "original"
+    },
+    "contracts": {
+      "rows": [
+        {
+          "outcomes": {
+            "both-unicode": true,
+            "empty-input": true,
+            "left-unicode": true,
+            "nonempty-value": true,
+            "right-ascii": true,
+            "right-unicode": true,
+            "wrong-suffix": false
+          },
+          "variant": "original"
+        }
+      ],
+      "timings": [
+        {
+          "repetitions": 3,
+          "size": 512,
+          "totalNs": 26499,
+          "variant": "original"
+        },
+        {
+          "repetitions": 3,
+          "size": 1024,
+          "totalNs": 46123,
+          "variant": "original"
+        },
+        {
+          "repetitions": 3,
+          "size": 2048,
+          "totalNs": 96454,
+          "variant": "original"
+        }
+      ],
+      "expected": {
+        "right-unicode": true,
+        "right-ascii": true,
+        "left-unicode": true,
+        "both-unicode": true,
+        "empty-input": true,
+        "wrong-suffix": false,
+        "nonempty-value": true
+      }
+    },
+    "reason": "qualified-correctness-repair",
+    "publicScaling": [
+      {
+        "repetitions": 3,
+        "size": 512,
+        "totalNs": 19249,
+        "variant": "original"
+      },
+      {
+        "repetitions": 3,
+        "size": 1024,
+        "totalNs": 37290,
+        "variant": "original"
+      },
+      {
+        "repetitions": 3,
+        "size": 2048,
+        "totalNs": 74372,
+        "variant": "original"
+      }
+    ],
+    "rejectScalingPassed": true,
+    "broad": {
+      "actualSha256": "777416d3c7e3d36f6add7c5fae23e2c9e67ea0728c0ab7f83e0a4936d9803a39",
+      "comparisons": 887216,
+      "compileErrors": 0,
+      "expectedSha256": "777416d3c7e3d36f6add7c5fae23e2c9e67ea0728c0ab7f83e0a4936d9803a39",
+      "inputs": 781,
+      "mismatches": 0,
+      "patterns": 568,
+      "preview": [],
+      "variant": "original",
+      "passed": true
+    },
+    "anyof": {
+      "outcomes": {
+        "super-first-long": true,
+        "super-first-unicode": true,
+        "super-last-long": true,
+        "super-last-unicode": true
+      },
+      "variant": "original",
+      "passed": true
+    },
+    "sourceFiles": [
+      {
+        "path": "match/btree.go",
+        "sha256": "76f00bfc5cb6752ee1b74502d13173b06c02add46e2138284d25106d8e111102"
+      },
+      {
+        "path": "match/row.go",
+        "sha256": "53e0587b5e279506f2182cb53f8eb674b2722ccbd00976ff82b20b0cc0cc2b02"
+      },
+      {
+        "path": "match/segments.go",
+        "sha256": "efcad259e25ad67fc75bc0cbbe376a3a85cb614d80cc461dfd54a163a3a8f422"
+      },
+      {
+        "path": "match/single.go",
+        "sha256": "38219b860e5753d0cb2418186da79c94add6cf61c411e9ebaa5b3e5152a6f53b"
+      },
+      {
+        "path": "match/prefix_suffix.go",
+        "sha256": "36790117c360e1e5eec92f6be314c92e8a801175a5036cd164d874f05f410bba"
+      }
+    ]
+  },
+  "newModelCalls": 1,
+  "newCostMicros": 1875,
+  "lineageCostMicros": 10094,
+  "lineageNormalizedMicros": 11087,
+  "nativeAttempts": 7,
+  "generation": {
+    "number": 1,
+    "id": "residual-repair",
+    "arm": "residual-repair",
+    "model": "openai/gpt-6-luna",
+    "costMicros": 1875,
+    "normalizedMicros": 1548,
+    "usage": {
+      "uncachedInputTokens": 3,
+      "cacheReadInputTokens": 0,
+      "cacheWriteInputTokens": 13080,
+      "cacheWrite1hInputTokens": 0,
+      "outputTokens": 479
+    },
+    "disposition": "complete",
+    "answer": null,
+    "elapsedMs": 3687.9425829999996
+  },
+  "hashes": {
+    "protocol": "564be8493f48b30afdc28b48118ca724fc17f4fa38c2ba13926f38e4ed38311c",
+    "generation": "b9c7fd74c7fe0a17e0d13aa9d346833c102a3b123b5d6b997b333eaf0e77994a",
+    "result": "0315a46c259cffec54f0696a5c47646ef02db172280b2c71417be4e16e1062a2",
+    "audit": "370164d86770b002544325a2b92cdc880a7e35e30bf2c189c752c48f8213a5a5"
+  },
+  "patches": {
+    "fusion-glob-residual-correction.patch": "786b355d5d934e86e4de01e1319ebef292cfa50643795d8167f52d9506081785",
+    "fusion-glob-final-repair.patch": "a138b99aa63f93e1cd83e865bc920ce706fe2c409041dffec413bb2dccc6a500"
+  },
+  "hostPlatform": "darwin/arm64",
+  "targetPlatform": "linux/arm64",
+  "image": "sha256:ca8be5ea0879c003d435a1e1b3dbad973a3b4c82fc863445b60060401374ac70",
+  "toolchain": {
+    "version": "go version go1.27.3 darwin/arm64",
+    "goSha256": "60fa7fbaac037e24462915e8c19a1c73b02f548df0098b323823d6fbcdd0c764",
+    "inspectorSha256": "ee7dbb15eb0673fea6599d60d0fcefee1816042ee511f356a6072daeb31a3578"
+  }
+}

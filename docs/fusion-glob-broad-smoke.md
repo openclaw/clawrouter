@@ -1,5 +1,7 @@
 # Expanded Glob grammar smoke
 
+A later [targeted repair](fusion-glob-final-repair.md) fixes the six recorded mismatches and passes this same frozen corpus. The results below preserve the earlier artifacts and their failures.
+
 This follow-up tests the immutable mixed-model and import-corrected cheap patches from the [complete-requirements control panel](fusion-glob-controls.md) against a larger generated grammar. It adds no model calls and changes neither patch.
 
 The corpus contains 568 distinct patterns made by concatenating one to three tokens from `a`, `b`, `é`, `/`, `?`, `*`, `[ab]` and `{a,é}`. Adjacent stars are excluded because `**` has separate path semantics. Inputs enumerate zero to four characters from `a`, `b`, `é`, `😀` and `/`: 781 strings. Each pattern is evaluated with unrestricted matching and with `/` as a separator, yielding **887,216 comparisons per variant**.
