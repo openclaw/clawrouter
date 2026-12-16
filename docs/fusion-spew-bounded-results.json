@@ -1,0 +1,609 @@
+{
+  "classification": "matched-development-synthesis",
+  "qualifiedLatencyGain": false,
+  "productionQualified": false,
+  "newModelCalls": 1,
+  "newCostMicros": 8046,
+  "newNativeRuns": 7,
+  "samples": 144,
+  "samplesPerVariantProfileRun": 6,
+  "benchmarkTargetMs": 50,
+  "GOMAXPROCS": 1,
+  "targetPlatform": "linux/arm64",
+  "toolchain": {
+    "version": "go version go1.27.3 darwin/arm64",
+    "goSha256": "60fa7fbaac037e24462915e8c19a1c73b02f548df0098b323823d6fbcdd0c764",
+    "inspectorSha256": "ee7dbb15eb0673fea6599d60d0fcefee1816042ee511f356a6072daeb31a3578"
+  },
+  "image": "sha256:ca8be5ea0879c003d435a1e1b3dbad973a3b4c82fc863445b60060401374ac70",
+  "criterion": "Fusion/each parent median within-round latency ratio <=0.95 on each heldout profile and <=1.05 on each public profile independently in both processes.",
+  "primaryComparisons": [
+    [
+      {
+        "label": "public",
+        "size": 4,
+        "parent": "mixed",
+        "medianPairedRatio": 1.0129674233711645,
+        "passed": true
+      },
+      {
+        "label": "public",
+        "size": 4,
+        "parent": "solo",
+        "medianPairedRatio": 0.9760551341494237,
+        "passed": true
+      },
+      {
+        "label": "public",
+        "size": 16,
+        "parent": "mixed",
+        "medianPairedRatio": 0.9222689904324579,
+        "passed": true
+      },
+      {
+        "label": "public",
+        "size": 16,
+        "parent": "solo",
+        "medianPairedRatio": 0.9143821208266399,
+        "passed": true
+      },
+      {
+        "label": "heldout",
+        "size": 8,
+        "parent": "mixed",
+        "medianPairedRatio": 1.066145377621415,
+        "passed": false
+      },
+      {
+        "label": "heldout",
+        "size": 8,
+        "parent": "solo",
+        "medianPairedRatio": 1.0656509591707823,
+        "passed": false
+      },
+      {
+        "label": "heldout",
+        "size": 64,
+        "parent": "mixed",
+        "medianPairedRatio": 0.9422595525263306,
+        "passed": true
+      },
+      {
+        "label": "heldout",
+        "size": 64,
+        "parent": "solo",
+        "medianPairedRatio": 1.045400187444339,
+        "passed": false
+      }
+    ],
+    [
+      {
+        "label": "public",
+        "size": 4,
+        "parent": "mixed",
+        "medianPairedRatio": 1.008668242710796,
+        "passed": true
+      },
+      {
+        "label": "public",
+        "size": 4,
+        "parent": "solo",
+        "medianPairedRatio": 0.9392729178982377,
+        "passed": true
+      },
+      {
+        "label": "public",
+        "size": 16,
+        "parent": "mixed",
+        "medianPairedRatio": 0.9494229265798262,
+        "passed": true
+      },
+      {
+        "label": "public",
+        "size": 16,
+        "parent": "solo",
+        "medianPairedRatio": 1.074756398871754,
+        "passed": false
+      },
+      {
+        "label": "heldout",
+        "size": 8,
+        "parent": "mixed",
+        "medianPairedRatio": 0.9225907337682812,
+        "passed": true
+      },
+      {
+        "label": "heldout",
+        "size": 8,
+        "parent": "solo",
+        "medianPairedRatio": 0.9462335859354921,
+        "passed": true
+      },
+      {
+        "label": "heldout",
+        "size": 64,
+        "parent": "mixed",
+        "medianPairedRatio": 0.8965662465022011,
+        "passed": true
+      },
+      {
+        "label": "heldout",
+        "size": 64,
+        "parent": "solo",
+        "medianPairedRatio": 1.0586264143475166,
+        "passed": false
+      }
+    ]
+  ],
+  "summary": [
+    {
+      "run": 1,
+      "label": "public",
+      "size": 4,
+      "variant": "mixed",
+      "medianNs": 4398.0,
+      "medianAllocationsPerOp": 9.0,
+      "medianBytesPerOp": 2952.0
+    },
+    {
+      "run": 1,
+      "label": "public",
+      "size": 4,
+      "variant": "solo",
+      "medianNs": 4837.0,
+      "medianAllocationsPerOp": 14.0,
+      "medianBytesPerOp": 3624.0
+    },
+    {
+      "run": 1,
+      "label": "public",
+      "size": 4,
+      "variant": "fusion",
+      "medianNs": 4854.5,
+      "medianAllocationsPerOp": 13.0,
+      "medianBytesPerOp": 3560.0
+    },
+    {
+      "run": 1,
+      "label": "public",
+      "size": 16,
+      "variant": "mixed",
+      "medianNs": 12925.5,
+      "medianAllocationsPerOp": 12.0,
+      "medianBytesPerOp": 11672.0
+    },
+    {
+      "run": 1,
+      "label": "public",
+      "size": 16,
+      "variant": "solo",
+      "medianNs": 13334.5,
+      "medianAllocationsPerOp": 16.0,
+      "medianBytesPerOp": 12328.0
+    },
+    {
+      "run": 1,
+      "label": "public",
+      "size": 16,
+      "variant": "fusion",
+      "medianNs": 12296.0,
+      "medianAllocationsPerOp": 15.0,
+      "medianBytesPerOp": 12264.0
+    },
+    {
+      "run": 1,
+      "label": "heldout",
+      "size": 8,
+      "variant": "mixed",
+      "medianNs": 22931.0,
+      "medianAllocationsPerOp": 118.0,
+      "medianBytesPerOp": 25801.0
+    },
+    {
+      "run": 1,
+      "label": "heldout",
+      "size": 8,
+      "variant": "solo",
+      "medianNs": 23280.5,
+      "medianAllocationsPerOp": 123.0,
+      "medianBytesPerOp": 27077.0
+    },
+    {
+      "run": 1,
+      "label": "heldout",
+      "size": 8,
+      "variant": "fusion",
+      "medianNs": 24461.5,
+      "medianAllocationsPerOp": 121.0,
+      "medianBytesPerOp": 26937.0
+    },
+    {
+      "run": 1,
+      "label": "heldout",
+      "size": 64,
+      "variant": "mixed",
+      "medianNs": 147893.0,
+      "medianAllocationsPerOp": 850.0,
+      "medianBytesPerOp": 207074.0
+    },
+    {
+      "run": 1,
+      "label": "heldout",
+      "size": 64,
+      "variant": "solo",
+      "medianNs": 139540.5,
+      "medianAllocationsPerOp": 854.0,
+      "medianBytesPerOp": 212354.0
+    },
+    {
+      "run": 1,
+      "label": "heldout",
+      "size": 64,
+      "variant": "fusion",
+      "medianNs": 139449.0,
+      "medianAllocationsPerOp": 852.0,
+      "medianBytesPerOp": 212226.0
+    },
+    {
+      "run": 2,
+      "label": "public",
+      "size": 4,
+      "variant": "mixed",
+      "medianNs": 4046.0,
+      "medianAllocationsPerOp": 9.0,
+      "medianBytesPerOp": 2952.0
+    },
+    {
+      "run": 2,
+      "label": "public",
+      "size": 4,
+      "variant": "solo",
+      "medianNs": 4345.5,
+      "medianAllocationsPerOp": 14.0,
+      "medianBytesPerOp": 3624.0
+    },
+    {
+      "run": 2,
+      "label": "public",
+      "size": 4,
+      "variant": "fusion",
+      "medianNs": 3938.0,
+      "medianAllocationsPerOp": 13.0,
+      "medianBytesPerOp": 3560.0
+    },
+    {
+      "run": 2,
+      "label": "public",
+      "size": 16,
+      "variant": "mixed",
+      "medianNs": 12176.5,
+      "medianAllocationsPerOp": 12.0,
+      "medianBytesPerOp": 11672.0
+    },
+    {
+      "run": 2,
+      "label": "public",
+      "size": 16,
+      "variant": "solo",
+      "medianNs": 11469.5,
+      "medianAllocationsPerOp": 16.0,
+      "medianBytesPerOp": 12328.0
+    },
+    {
+      "run": 2,
+      "label": "public",
+      "size": 16,
+      "variant": "fusion",
+      "medianNs": 12187.5,
+      "medianAllocationsPerOp": 15.0,
+      "medianBytesPerOp": 12264.0
+    },
+    {
+      "run": 2,
+      "label": "heldout",
+      "size": 8,
+      "variant": "mixed",
+      "medianNs": 22324.0,
+      "medianAllocationsPerOp": 118.0,
+      "medianBytesPerOp": 25801.0
+    },
+    {
+      "run": 2,
+      "label": "heldout",
+      "size": 8,
+      "variant": "solo",
+      "medianNs": 22256.5,
+      "medianAllocationsPerOp": 123.0,
+      "medianBytesPerOp": 27076.5
+    },
+    {
+      "run": 2,
+      "label": "heldout",
+      "size": 8,
+      "variant": "fusion",
+      "medianNs": 20716.0,
+      "medianAllocationsPerOp": 121.0,
+      "medianBytesPerOp": 26937.0
+    },
+    {
+      "run": 2,
+      "label": "heldout",
+      "size": 64,
+      "variant": "mixed",
+      "medianNs": 153655.0,
+      "medianAllocationsPerOp": 850.0,
+      "medianBytesPerOp": 207074.0
+    },
+    {
+      "run": 2,
+      "label": "heldout",
+      "size": 64,
+      "variant": "solo",
+      "medianNs": 141120.5,
+      "medianAllocationsPerOp": 854.0,
+      "medianBytesPerOp": 212354.0
+    },
+    {
+      "run": 2,
+      "label": "heldout",
+      "size": 64,
+      "variant": "fusion",
+      "medianNs": 147565.0,
+      "medianAllocationsPerOp": 852.0,
+      "medianBytesPerOp": 212226.0
+    }
+  ],
+  "sourceManifests": {
+    "forward": [
+      {
+        "path": "go.mod",
+        "sha256": "a5e6cc30f60b5d9271d18db0d773f5995e935b63e92cad2af1f11aaec8ae30d4"
+      },
+      {
+        "path": "comparison.go",
+        "sha256": "5a1bbbda3c8f399bb60d4676aa1958387cf2f5975906315362747078f4de2570"
+      },
+      {
+        "path": "mixed/bypass.go",
+        "sha256": "2703ee123fee0581e5d142d4e493cb83869a60bc2faa43502c2b5c448d5906f1"
+      },
+      {
+        "path": "mixed/common.go",
+        "sha256": "64de13c617b1d327cd8f8ca10f630c54fd49e74cabb611fedc06956a6d4fcd61"
+      },
+      {
+        "path": "mixed/config.go",
+        "sha256": "13338e0275c2acda68b73a755fe09677e9b878d090e01d700b1162e19bb1e66f"
+      },
+      {
+        "path": "mixed/doc.go",
+        "sha256": "b28885f61e7032d7996e1d4152a0fd3b508a23d7d14c1428400d7524081854e0"
+      },
+      {
+        "path": "mixed/dump.go",
+        "sha256": "9559b584a3b972947e71df395e0aa93463ef2dd7c9ec3b77e86babced17fa06d"
+      },
+      {
+        "path": "mixed/format.go",
+        "sha256": "ccdd3c12d3a06acb5c3579a6c252bbfba7d72604123b9b8b718cf95b5f8098ff"
+      },
+      {
+        "path": "mixed/spew.go",
+        "sha256": "abb3ec05a83d6a4a9e82e57b860af6a0014eb89bc40f9d234b83cbf69cb132dc"
+      },
+      {
+        "path": "solo/bypass.go",
+        "sha256": "2703ee123fee0581e5d142d4e493cb83869a60bc2faa43502c2b5c448d5906f1"
+      },
+      {
+        "path": "solo/common.go",
+        "sha256": "3cd4b58e28710635c494515dba8c6a4ae1945a69ed004603aa7d93d15f5cf51a"
+      },
+      {
+        "path": "solo/config.go",
+        "sha256": "13338e0275c2acda68b73a755fe09677e9b878d090e01d700b1162e19bb1e66f"
+      },
+      {
+        "path": "solo/doc.go",
+        "sha256": "b28885f61e7032d7996e1d4152a0fd3b508a23d7d14c1428400d7524081854e0"
+      },
+      {
+        "path": "solo/dump.go",
+        "sha256": "6449bec00b36954baea73e1ed45891801d45d2c5f82fb6dc659054d0e1f316a6"
+      },
+      {
+        "path": "solo/format.go",
+        "sha256": "f2bb8777293f2600e1201ce81edc32647d5b33af97592fc01f1125b74f799cbd"
+      },
+      {
+        "path": "solo/spew.go",
+        "sha256": "abb3ec05a83d6a4a9e82e57b860af6a0014eb89bc40f9d234b83cbf69cb132dc"
+      },
+      {
+        "path": "fusion/bypass.go",
+        "sha256": "2703ee123fee0581e5d142d4e493cb83869a60bc2faa43502c2b5c448d5906f1"
+      },
+      {
+        "path": "fusion/common.go",
+        "sha256": "3cd4b58e28710635c494515dba8c6a4ae1945a69ed004603aa7d93d15f5cf51a"
+      },
+      {
+        "path": "fusion/config.go",
+        "sha256": "13338e0275c2acda68b73a755fe09677e9b878d090e01d700b1162e19bb1e66f"
+      },
+      {
+        "path": "fusion/doc.go",
+        "sha256": "b28885f61e7032d7996e1d4152a0fd3b508a23d7d14c1428400d7524081854e0"
+      },
+      {
+        "path": "fusion/dump.go",
+        "sha256": "f8dd59422c442f25f6a38b08af9c1147bfe1ed642d56d9f932b76fc3a8d41b04"
+      },
+      {
+        "path": "fusion/format.go",
+        "sha256": "f2bb8777293f2600e1201ce81edc32647d5b33af97592fc01f1125b74f799cbd"
+      },
+      {
+        "path": "fusion/spew.go",
+        "sha256": "abb3ec05a83d6a4a9e82e57b860af6a0014eb89bc40f9d234b83cbf69cb132dc"
+      },
+      {
+        "path": "comparison_test.go",
+        "sha256": "d6be18a84a7e98b03497838ece75533a14a0b2265dfd501e30eb5d50913262fb"
+      }
+    ],
+    "reverse": [
+      {
+        "path": "go.mod",
+        "sha256": "a5e6cc30f60b5d9271d18db0d773f5995e935b63e92cad2af1f11aaec8ae30d4"
+      },
+      {
+        "path": "comparison.go",
+        "sha256": "5a1bbbda3c8f399bb60d4676aa1958387cf2f5975906315362747078f4de2570"
+      },
+      {
+        "path": "mixed/bypass.go",
+        "sha256": "2703ee123fee0581e5d142d4e493cb83869a60bc2faa43502c2b5c448d5906f1"
+      },
+      {
+        "path": "mixed/common.go",
+        "sha256": "64de13c617b1d327cd8f8ca10f630c54fd49e74cabb611fedc06956a6d4fcd61"
+      },
+      {
+        "path": "mixed/config.go",
+        "sha256": "13338e0275c2acda68b73a755fe09677e9b878d090e01d700b1162e19bb1e66f"
+      },
+      {
+        "path": "mixed/doc.go",
+        "sha256": "b28885f61e7032d7996e1d4152a0fd3b508a23d7d14c1428400d7524081854e0"
+      },
+      {
+        "path": "mixed/dump.go",
+        "sha256": "9559b584a3b972947e71df395e0aa93463ef2dd7c9ec3b77e86babced17fa06d"
+      },
+      {
+        "path": "mixed/format.go",
+        "sha256": "ccdd3c12d3a06acb5c3579a6c252bbfba7d72604123b9b8b718cf95b5f8098ff"
+      },
+      {
+        "path": "mixed/spew.go",
+        "sha256": "abb3ec05a83d6a4a9e82e57b860af6a0014eb89bc40f9d234b83cbf69cb132dc"
+      },
+      {
+        "path": "solo/bypass.go",
+        "sha256": "2703ee123fee0581e5d142d4e493cb83869a60bc2faa43502c2b5c448d5906f1"
+      },
+      {
+        "path": "solo/common.go",
+        "sha256": "3cd4b58e28710635c494515dba8c6a4ae1945a69ed004603aa7d93d15f5cf51a"
+      },
+      {
+        "path": "solo/config.go",
+        "sha256": "13338e0275c2acda68b73a755fe09677e9b878d090e01d700b1162e19bb1e66f"
+      },
+      {
+        "path": "solo/doc.go",
+        "sha256": "b28885f61e7032d7996e1d4152a0fd3b508a23d7d14c1428400d7524081854e0"
+      },
+      {
+        "path": "solo/dump.go",
+        "sha256": "6449bec00b36954baea73e1ed45891801d45d2c5f82fb6dc659054d0e1f316a6"
+      },
+      {
+        "path": "solo/format.go",
+        "sha256": "f2bb8777293f2600e1201ce81edc32647d5b33af97592fc01f1125b74f799cbd"
+      },
+      {
+        "path": "solo/spew.go",
+        "sha256": "abb3ec05a83d6a4a9e82e57b860af6a0014eb89bc40f9d234b83cbf69cb132dc"
+      },
+      {
+        "path": "fusion/bypass.go",
+        "sha256": "2703ee123fee0581e5d142d4e493cb83869a60bc2faa43502c2b5c448d5906f1"
+      },
+      {
+        "path": "fusion/common.go",
+        "sha256": "3cd4b58e28710635c494515dba8c6a4ae1945a69ed004603aa7d93d15f5cf51a"
+      },
+      {
+        "path": "fusion/config.go",
+        "sha256": "13338e0275c2acda68b73a755fe09677e9b878d090e01d700b1162e19bb1e66f"
+      },
+      {
+        "path": "fusion/doc.go",
+        "sha256": "b28885f61e7032d7996e1d4152a0fd3b508a23d7d14c1428400d7524081854e0"
+      },
+      {
+        "path": "fusion/dump.go",
+        "sha256": "f8dd59422c442f25f6a38b08af9c1147bfe1ed642d56d9f932b76fc3a8d41b04"
+      },
+      {
+        "path": "fusion/format.go",
+        "sha256": "f2bb8777293f2600e1201ce81edc32647d5b33af97592fc01f1125b74f799cbd"
+      },
+      {
+        "path": "fusion/spew.go",
+        "sha256": "abb3ec05a83d6a4a9e82e57b860af6a0014eb89bc40f9d234b83cbf69cb132dc"
+      },
+      {
+        "path": "comparison_test.go",
+        "sha256": "513e46be1888ec395148c1246ef15093aa1de9296cda021d82bb7b649dd50355"
+      }
+    ]
+  },
+  "capacity": [
+    {
+      "generatedTypes": 512,
+      "capacity": 256,
+      "observedEntries": 256,
+      "workers": 8
+    }
+  ],
+  "allocationQualification": [
+    {
+      "label": "public",
+      "size": 4,
+      "allocations": 12,
+      "bytes": 882,
+      "sha256": "970d3f84cb44a40683ace7b54bca90af02702cc6c86d5a7d32b08971692db199"
+    },
+    {
+      "label": "public",
+      "size": 16,
+      "allocations": 14,
+      "bytes": 3422,
+      "sha256": "29a4b005813e709e42cb8bfdff48c42083bffaf033ad2094bfcce9751fc67fe0"
+    },
+    {
+      "label": "heldout",
+      "size": 8,
+      "allocations": 120,
+      "bytes": 4385,
+      "sha256": "af899d0b85dcbfaafbae2b72c9dfded58019902a400d97f953385f4b55f9675d"
+    },
+    {
+      "label": "heldout",
+      "size": 64,
+      "allocations": 851,
+      "bytes": 35123,
+      "sha256": "e11c56d5a1f08fd0803054ac9adfe4ecaf07f97d3b006aa683738d4b2dc59cc9"
+    }
+  ],
+  "hashes": {
+    "cached-spew-synthesis-v411": {
+      "protocol": "f3f38a2a2c03e5244c9dd4c03890a6e2ac78129c0425059df7d4c36df0449465",
+      "result": "53a02c34b74ce0b255d3613a82bceeea5d07b3f5b81cc9b13ed8b067c8e41325",
+      "audit": "81691af0e87467e04cddce205d52c80381e43240a1e3af8a40458087b847703e"
+    },
+    "cached-spew-cache-capacity-v412": {
+      "protocol": "9cdcce122b184626035ede6e080537389b48fb88d3e60d6ef4ac8dc413c9aa6e",
+      "result": "25c9330c81e739318018ab17218502482bd1bdb745e0d74fe14d082f0fcbfaca",
+      "audit": "3dc4cc0d71bd26872ee7d7611e56d6a186a6a7d59c39fb85107cdf0de65d00e7"
+    },
+    "cached-spew-parent-latency-v413": {
+      "protocol": "2fcf8ef6804d3cf4c22bf0536ece4b809135c8f14d9b40f003dd7cbb9467e68d",
+      "result": "fd484f5f9ea60df3d51f7fb0a7eff4cfce646367d0add02af69d23cf252435d9",
+      "audit": "db9e1d9833daf0588b61f550ec65c4128cb01a1277da939515b942bdd059b5a2"
+    }
+  }
+}

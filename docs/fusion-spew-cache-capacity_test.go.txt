@@ -1,0 +1,17 @@
+package spew
+import("fmt";"reflect";"strings";"sync";"testing")
+func TestFusionMetadataCapacity(t *testing.T){
+ if maxCachedStructTypes!=256{t.Fatal("unexpected metadata capacity")}
+ structFieldNamesMu.Lock();structFieldNames=make(map[reflect.Type][]string);structFieldNamesMu.Unlock()
+ failures:=make(chan string,1024);var workers sync.WaitGroup
+ for worker:=0;worker<8;worker++{workers.Add(1);go func(worker int){defer workers.Done()
+  cfg:=ConfigState{Indent:"  ",SortKeys:true,DisablePointerAddresses:true,DisableMethods:true}
+  for i:=0;i<64;i++{number:=worker*64+i;name:=fmt.Sprintf("Field%d",number);kind:=reflect.StructOf([]reflect.StructField{{Name:name,Type:reflect.TypeOf(int(0))}});value:=reflect.New(kind).Elem();value.Field(0).SetInt(int64(number))
+   output:=cfg.Sdump(value.Interface());if !strings.Contains(output,fmt.Sprintf("%s: (int) %d",name,number))||value.Field(0).Int()!=int64(number){failures<-name}
+   structFieldNamesMu.RLock();size:=len(structFieldNames);structFieldNamesMu.RUnlock();if size>maxCachedStructTypes{failures<-"capacity exceeded"}
+  }
+ }(worker)}
+ workers.Wait();close(failures);for failure:=range failures{t.Error(failure)}
+ structFieldNamesMu.RLock();size:=len(structFieldNames);structFieldNamesMu.RUnlock();if size!=256{t.Fatalf("cache size %d",size)}
+ t.Logf("FUSION_CACHE_CAPACITY {\"generatedTypes\":512,\"capacity\":256,\"observedEntries\":%d,\"workers\":8}",size)
+}
