@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Record the targeted formatting-repair comparison and its no-reasoning quality regression.
+
 - Report the complete Go repair-cascade comparison, including failed repairs and the retained quality, cost and latency gate.
 
 - Let caller-side Fusion cascades skip cheap draft repairs based on verified diagnostics.
