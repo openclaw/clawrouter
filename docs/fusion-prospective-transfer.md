@@ -353,13 +353,44 @@ and both compiler workspaces closed before result publication.
 | Matched-view protocol | `cecfaf1e02ba43fee0b7d838652e530a5fcb9f0a21cc277009d2552ddc6a1fb0` |
 | Matched-view result | `0c4061dc4c1863aaa94a2a6818de707ebd9ebe4f68762bccbecfd211d76fc0f3` |
 
+### Receipt-bound follow-up
+
+A fresh run keeps the matched-view policy while adding unique local attempt IDs
+and full-verification digests bound to each selected artifact. The new
+[public audit](fusion-comparison-audit.md) checks complete row coverage, exact
+call occurrences, settled prices and the artifact/verdict association after
+all compiler workspaces close. Earlier reports do not satisfy this stronger
+receipt contract and are not retroactively certified by it.
+
+| Pair | Arm | Full tests | Model calls | Cost (microUSD) | Cache-neutral cost | Route time (ms) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| 1 | Candidate | 119/119 | 2 | 2,614 | 5,650 | 13,831.314 |
+| 1 | Focused control | 119/119 | 1 | 4,187 | 9,702 | 17,492.167 |
+| 2 | Focused control | 119/119 | 1 | 3,987 | 9,502 | 13,156.043 |
+| 2 | Candidate | 119/119 | 2 | 2,629 | 5,665 | 14,115.871 |
+
+All four selections passed the full suite. Candidate totals were 5,243
+microUSD, 11,315 cache-neutral microUSD and 27,947.185 ms; control totals were
+8,174, 19,204 and 30,648.210 ms. The candidate cost less and was faster in
+aggregate, but the second pair was slower. The strict smoke gate failed.
+This repeat tempers the earlier latency win; it does not justify changing
+defaults. Six calls and eighteen native checks completed, charges settled,
+and the receipt audit accepted the complete evidence while retaining the
+failed performance gate.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| Receipt-bound protocol | `a4c19dbccd34c09b6264d3c8185c39a77a99cebf761cfc1d0b2b99f038b9d54c` |
+| Receipt-bound result | `953a1955dae98e14f1af284aaa9e72a2cfe4689df5bd1a951c35adc39850ad53` |
+| Receipt audit | `27c489b6bfa098c0248683daecc1843ac99e84f7ccc75ec7d1fdd1c9071053e2` |
+
 ## Interpretation and limits
 
 Using tiny models for every worker preserved tested correctness and reduced
 cost, but failed the aggregate latency gate on the additional tasks. Assigning
 the stronger model to Decimal passed a narrow efficiency gate against both
-full-source and matched-view controls. The matched-view comparison is the
-stronger evidence because prompt volume is no longer the main confounder.
+full-source and matched-view controls. The matched-view comparison removes prompt volume as the main confounder,
+but its receipt-bound repeat failed the per-pair latency gate.
 
 These are development results on four selected tasks with repeated draws.
 They support further fixed-task qualification of heterogeneous worker pools;
@@ -367,8 +398,8 @@ they do not justify a default routing change. Admission correction is
 implemented and tested, but its live contribution remains unmeasured in these
 runs because all the later initial worker batches admitted successfully.
 
-Across all eight comparisons, 56 model calls cost 232,577 microUSD ($0.232577).
-They used 154 native repository checks, separate from twenty unique initial
+Across all nine comparisons, 62 model calls cost 245,994 microUSD ($0.245994).
+They used 172 native repository checks, separate from twenty unique initial
 qualification checks and the earlier rejected two-repository warm-up. Two of
 the new qualification receipts were validated and reused after the runner fix;
 they are counted once. Model calls and paired repeats are not independent tasks.

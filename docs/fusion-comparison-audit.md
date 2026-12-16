@@ -103,3 +103,37 @@ policy calls for repeated ratio/median tests rather than this strict smoke gate.
 Historical reports may remain useful without satisfying this stronger contract.
 In particular, request-hash multisets alone do not establish occurrence-level
 pair attribution. Do not relabel those reports as audited by this helper.
+
+## Live qualification method
+
+A follow-up to the [matched-context comparison](fusion-prospective-transfer.md)
+keeps the same two repository tasks, worker models, focused control and test
+suites while adding the stronger receipt contract. The instrumented transport
+records the adapter's attempt ID in each response capture and checks that the
+reservation identity was persisted before dispatch. Each row records its exact
+attempt IDs and selected-artifact digest. Full grading uses the same artifact
+and creates the matching verification record.
+
+The public audit runs only after all model accounting has settled and both
+compiler workspaces have closed. The experiment retains failures and verifies
+its original summary against the independently derived audit. This qualifies
+the receipt path for that experiment; it does not authenticate arbitrary user
+supplied reports or establish generalization.
+
+The live run completed six model calls and eighteen native checks. Three
+request payloads each occurred twice, but all six attempts had distinct IDs.
+All four selected artifacts passed 119 full tests, and their verification
+digests matched. The audit accepted the receipt set and reported
+`smokeGatePassed: false`: one candidate pair was slower despite lower aggregate
+cost and time. Two regression tests preserve that strict per-pair speed rule
+and the separate cache-neutral cost requirement.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| protocol | `a4c19dbccd34c09b6264d3c8185c39a77a99cebf761cfc1d0b2b99f038b9d54c` |
+| result | `953a1955dae98e14f1af284aaa9e72a2cfe4689df5bd1a951c35adc39850ad53` |
+| audit | `27c489b6bfa098c0248683daecc1843ac99e84f7ccc75ec7d1fdd1c9071053e2` |
+
+The detailed [follow-up measurements](fusion-prospective-transfer.md#receipt-bound-follow-up)
+retain this failed performance gate. The run qualifies use of the audit with
+those receipts, not production performance or arbitrary external records.
