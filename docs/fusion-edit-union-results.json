@@ -1,0 +1,127 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-16",
+  "models": [
+    {
+      "id": "openai/gpt-6-luna",
+      "reasoning": "medium"
+    },
+    {
+      "id": "openai/gpt-6.1-sol",
+      "reasoning": "medium"
+    }
+  ],
+  "transport": "Responses API, standard service tier",
+  "maxOutputTokens": 8192,
+  "currency": "USD",
+  "costUnit": "microUSD",
+  "selection": "Cheapest complete candidate passing public tests, then nonoverlapping donor edits in generation order if public tests still pass. All selections saved before hidden grading.",
+  "cases": [
+    {
+      "id": "toml-development-replication",
+      "source": "github.com/pelletier/go-toml/v2@35f78d5908f1ccf0b5b3fd7927b3aeb538c352af",
+      "base": "25fc13019c367a8ea52cd47afa862a7a60025d26",
+      "reference": "35f78d5908f1ccf0b5b3fd7927b3aeb538c352af",
+      "qualification": "Previously exposed development case; fresh paired calls",
+      "physicalCalls": 8,
+      "nativeEvaluations": 28,
+      "actualCostMicros": 79449,
+      "cacheNeutralCostMicros": 160719,
+      "trials": 4,
+      "policies": {
+        "cheap": {
+          "passed": 0,
+          "trials": 4,
+          "actualCostMicros": 6251,
+          "cacheNeutralCostMicros": 9906
+        },
+        "strong": {
+          "passed": 0,
+          "trials": 4,
+          "actualCostMicros": 73198,
+          "cacheNeutralCostMicros": 150813
+        },
+        "whole-selection": {
+          "passed": 0,
+          "trials": 4,
+          "actualCostMicros": 79449,
+          "cacheNeutralCostMicros": 160719
+        },
+        "edit-union": {
+          "passed": 4,
+          "trials": 4,
+          "actualCostMicros": 79449,
+          "cacheNeutralCostMicros": 160719
+        }
+      },
+      "receipts": {
+        "protocolSha256": "92a956c2f8af88951a1ebc2ebc65d0dadfc94f11c4a00f74d4b689cffd11662d",
+        "resultSha256": "af5d5cade19a4928128059bc117c9bebc99033e229e24f638d902e67353a60b7",
+        "auditSha256": "4d44945fd653da351eed9943478a504d5bce8805e2cf8df16b83d5482ff6d983"
+      }
+    },
+    {
+      "id": "ssh-prospective-source-check",
+      "source": "github.com/kevinburke/ssh_config@04e0fd693c75ffbe3377458a77e19c414b11193c",
+      "base": "568811ae7cc1ae0265dcc717bcf5a3f6e416a2b6",
+      "reference": "04e0fd693c75ffbe3377458a77e19c414b11193c",
+      "qualification": "Recorded-input-excluded source; predates model cutoffs",
+      "physicalCalls": 5,
+      "nativeEvaluations": 10,
+      "actualCostMicros": 50628,
+      "cacheNeutralCostMicros": 92989,
+      "trials": 1,
+      "policies": {
+        "cheap": {
+          "passed": 1,
+          "trials": 1,
+          "actualCostMicros": 1926,
+          "cacheNeutralCostMicros": 1609
+        },
+        "strong": {
+          "passed": 1,
+          "trials": 1,
+          "actualCostMicros": 35864,
+          "cacheNeutralCostMicros": 29520
+        },
+        "cheap-review": {
+          "passed": 1,
+          "trials": 1,
+          "actualCostMicros": 2784,
+          "cacheNeutralCostMicros": 3601
+        },
+        "cross-review": {
+          "passed": 1,
+          "trials": 1,
+          "actualCostMicros": 7736,
+          "cacheNeutralCostMicros": 31369
+        },
+        "strong-self-review": {
+          "passed": 1,
+          "trials": 1,
+          "actualCostMicros": 42034,
+          "cacheNeutralCostMicros": 59628
+        },
+        "whole-selection": {
+          "passed": 1,
+          "trials": 1,
+          "actualCostMicros": 37790,
+          "cacheNeutralCostMicros": 31129
+        },
+        "edit-union": {
+          "passed": 1,
+          "trials": 1,
+          "actualCostMicros": 37790,
+          "cacheNeutralCostMicros": 31129
+        }
+      },
+      "receipts": {
+        "protocolSha256": "0b484fb203c173b173c5693ad72d59de3a1372869219d4b6fe8311d487bf7ad6",
+        "resultSha256": "963eb9aaaa8f13aebe7ddfac00b9a81aac2d946bdfc1b1d24340322193a1354d",
+        "auditSha256": "b6a4f7599093671786a53aef7200909f46b321e7ace9e52ebab9dd32ce00ec64"
+      }
+    }
+  ],
+  "productionQualified": false,
+  "cacheNeutralDefinition": "All input tokens at the ordinary input rate; removes cache-read discounts and cache-write premiums. Output rates unchanged. Not additional charges."
+}
