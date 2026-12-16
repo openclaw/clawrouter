@@ -1,0 +1,38 @@
+{
+  "version": "fusion.discovered-repair-protocol.v1",
+  "protocolSha256": "6a8c2d2b46f944edb308180f8ac4c2602e0ddc7cab01740407685af134ffb374",
+  "task": "cli__cli-7560",
+  "baseCommit": "ddfe476ff903cf6bfe742ef033642eebbd014579",
+  "datasetRevision": "56ff018c04a38e27ada1e9d0a6d5839a51f88f0d",
+  "cohortSize": 20,
+  "comparedTasks": 1,
+  "sourceSelectionSha256": "17831fb2851f017e8a0f56fc3c5dacfb26bfe15d5a740bc3f581c379b744efcd",
+  "runtimeSha256": "c92e98d56b5a7175c839806e00d03055390a0ecc7fdf889b112f37754b3b92aa",
+  "runnerSha256": "fa90bebfaf07839e6192cd38089d1d6e8e04470a968c5790e68333888ec32823",
+  "nativeSha256": "9ee27c69f0fe49f843a7de2a93f112eb74d9c69ac38d9576aa475e89f95025bd",
+  "assessmentSha256": "63e34fcaaff0b8ef68a53dddfd4024be0fae35217b476ee163edf30ec1d5b3df",
+  "models": [
+    "openai/gpt-6-luna",
+    "openai/gpt-6.1-sol"
+  ],
+  "initialEffort": "medium",
+  "fallbackEffort": "medium",
+  "maxCalls": 4,
+  "jointReservationBoundMicros": 7135744,
+  "stageCapMicros": 8000000,
+  "sourceReadOnly": true,
+  "image": "sha256:c59fe23cdf08e526f1fafc05c01fd8af7af45fabdd808faf9c3688299aeb6881",
+  "nativeCpu": 2,
+  "nativeMemoryBytes": 2147483648,
+  "nativeTimeoutSeconds": 300,
+  "originalRequiredTestIdentities": 3153,
+  "referenceRequiredTestIdentities": 3158,
+  "knownSkippedTestIdentities": 2,
+  "qualification": {
+    "originalPassed": true,
+    "referencePassed": true,
+    "sourceUnchanged": true
+  },
+  "selectionRule": "same issue-only discovery selection for both arms; test and fixture files read-only; both artifacts sealed before canonical grading",
+  "scope": "one exposed pilot selected after environment qualification; not a random held-out performance estimate"
+}
