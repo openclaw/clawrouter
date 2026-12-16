@@ -1,0 +1,50 @@
+--- a/marshaler.go
++++ b/marshaler.go
+@@ -478,10 +478,10 @@
+ 
+ 	e.writeComment(comment, headerIndent)
+ 
+-	e.writeIndent(headerIndent)
+ 	if commented {
+ 		e.buf = append(e.buf, "# "...)
+ 	}
++	e.writeIndent(headerIndent)
+ 	e.buf = append(e.buf, '[')
+ 	if array {
+ 		e.buf = append(e.buf, '[')
+@@ -528,10 +528,10 @@
+ 
+ 	e.writeComment(ent.options.comment, indent)
+ 
+-	e.writeIndent(indent)
+ 	if commented {
+ 		e.buf = append(e.buf, "# "...)
+ 	}
++	e.writeIndent(indent)
+ 	e.buf = e.appendKey(e.buf, ent.key)
+ 	e.buf = append(e.buf, " = "...)
+ 
+@@ -545,10 +545,23 @@
+ 		valueIndent = 0
+ 	}
+ 
++	valueStart := len(e.buf)
+ 	var err error
+ 	e.buf, err = e.appendValue(e.buf, ent.value, ent.options, valueIndent)
+ 	if err != nil {
+ 		return err
++	}
++	if commented {
++		// Prefix each continuation line while preserving the value's original
++		// indentation inside the comment.
++		value := append([]byte(nil), e.buf[valueStart:]...)
++		e.buf = e.buf[:valueStart]
++		for _, c := range value {
++			e.buf = append(e.buf, c)
++			if c == '\n' {
++				e.buf = append(e.buf, "# "...)
++			}
++		}
+ 	}
+ 	e.buf = append(e.buf, '\n')
+ 	e.lastWasHeader = false
