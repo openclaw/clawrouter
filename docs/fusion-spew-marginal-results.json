@@ -1,0 +1,1055 @@
+{
+  "classification": "development-on-previously-exposed-source",
+  "source": {
+    "module": "github.com/davecgh/go-spew",
+    "version": "v1.1.1",
+    "commit": "8991bc29aa16c548c550c7ff78260e27b9ab7c73"
+  },
+  "productionQualified": false,
+  "broadFusionSuperiorityEstablished": false,
+  "replicationsPerCondition": 1,
+  "newGenerationCalls": 3,
+  "newGenerationCostMicros": 256571,
+  "sharedSeedGenerationCostMicros": 6487,
+  "allSpewGenerationCostMicros": 263058,
+  "originalMetrics": [
+    {
+      "label": "public",
+      "size": 4,
+      "allocations": 130,
+      "bytes": 882,
+      "sha256": "970d3f84cb44a40683ace7b54bca90af02702cc6c86d5a7d32b08971692db199"
+    },
+    {
+      "label": "public",
+      "size": 16,
+      "allocations": 492,
+      "bytes": 3422,
+      "sha256": "29a4b005813e709e42cb8bfdff48c42083bffaf033ad2094bfcce9751fc67fe0"
+    },
+    {
+      "label": "heldout",
+      "size": 8,
+      "allocations": 622,
+      "bytes": 4385,
+      "sha256": "af899d0b85dcbfaafbae2b72c9dfded58019902a400d97f953385f4b55f9675d"
+    },
+    {
+      "label": "heldout",
+      "size": 64,
+      "allocations": 4881,
+      "bytes": 35123,
+      "sha256": "e11c56d5a1f08fd0803054ac9adfe4ecaf07f97d3b006aa683738d4b2dc59cc9"
+    }
+  ],
+  "seedMetrics": [
+    {
+      "label": "public",
+      "size": 4,
+      "allocations": 73,
+      "bytes": 882,
+      "sha256": "970d3f84cb44a40683ace7b54bca90af02702cc6c86d5a7d32b08971692db199"
+    },
+    {
+      "label": "public",
+      "size": 16,
+      "allocations": 267,
+      "bytes": 3422,
+      "sha256": "29a4b005813e709e42cb8bfdff48c42083bffaf033ad2094bfcce9751fc67fe0"
+    },
+    {
+      "label": "heldout",
+      "size": 8,
+      "allocations": 365,
+      "bytes": 4385,
+      "sha256": "af899d0b85dcbfaafbae2b72c9dfded58019902a400d97f953385f4b55f9675d"
+    },
+    {
+      "label": "heldout",
+      "size": 64,
+      "allocations": 2832,
+      "bytes": 35123,
+      "sha256": "e11c56d5a1f08fd0803054ac9adfe4ecaf07f97d3b006aa683738d4b2dc59cc9"
+    }
+  ],
+  "targetPublicQuality": [
+    65,
+    240
+  ],
+  "rows": [
+    {
+      "chainId": "marginal/luna-luna",
+      "arm": "luna-luna",
+      "kind": "refined",
+      "publicQuality": [
+        28,
+        90
+      ],
+      "stepStatus": "accepted",
+      "costMicros": 5808,
+      "fullPassed": true,
+      "metrics": [
+        {
+          "label": "public",
+          "size": 4,
+          "allocations": 28,
+          "bytes": 882,
+          "sha256": "970d3f84cb44a40683ace7b54bca90af02702cc6c86d5a7d32b08971692db199"
+        },
+        {
+          "label": "public",
+          "size": 16,
+          "allocations": 90,
+          "bytes": 3422,
+          "sha256": "29a4b005813e709e42cb8bfdff48c42083bffaf033ad2094bfcce9751fc67fe0"
+        },
+        {
+          "label": "heldout",
+          "size": 8,
+          "allocations": 172,
+          "bytes": 4385,
+          "sha256": "af899d0b85dcbfaafbae2b72c9dfded58019902a400d97f953385f4b55f9675d"
+        },
+        {
+          "label": "heldout",
+          "size": 64,
+          "allocations": 1295,
+          "bytes": 35123,
+          "sha256": "e11c56d5a1f08fd0803054ac9adfe4ecaf07f97d3b006aa683738d4b2dc59cc9"
+        }
+      ],
+      "targetMet": true,
+      "chainGenerationCostMicros": 12295,
+      "patch": "fusion-spew-luna-continuation.patch",
+      "artifactKey": "f883d6b58611e6f6a008d5ea668066b41d02c54c497cef3874700ce9dc71d361",
+      "patchSha256": "fab037803bba595550e64c610365d2ec4c436ab2162f4fe6b19177675c8fc2db"
+    },
+    {
+      "chainId": "marginal/luna-sol",
+      "arm": "luna-sol",
+      "kind": "refined",
+      "publicQuality": [
+        8,
+        11
+      ],
+      "stepStatus": "accepted",
+      "costMicros": 121469,
+      "fullPassed": true,
+      "metrics": [
+        {
+          "label": "public",
+          "size": 4,
+          "allocations": 8,
+          "bytes": 882,
+          "sha256": "970d3f84cb44a40683ace7b54bca90af02702cc6c86d5a7d32b08971692db199"
+        },
+        {
+          "label": "public",
+          "size": 16,
+          "allocations": 11,
+          "bytes": 3422,
+          "sha256": "29a4b005813e709e42cb8bfdff48c42083bffaf033ad2094bfcce9751fc67fe0"
+        },
+        {
+          "label": "heldout",
+          "size": 8,
+          "allocations": 117,
+          "bytes": 4385,
+          "sha256": "af899d0b85dcbfaafbae2b72c9dfded58019902a400d97f953385f4b55f9675d"
+        },
+        {
+          "label": "heldout",
+          "size": 64,
+          "allocations": 849,
+          "bytes": 35123,
+          "sha256": "e11c56d5a1f08fd0803054ac9adfe4ecaf07f97d3b006aa683738d4b2dc59cc9"
+        }
+      ],
+      "targetMet": true,
+      "chainGenerationCostMicros": 127956,
+      "patch": "fusion-spew-mixed-continuation.patch",
+      "artifactKey": "1e52a95aa2f81ef1d15082f123f7d3462af255a637a79d925e9f2436d8581d2b",
+      "patchSha256": "abdc85f892b7f079e3b89edb102b91c6f3c519083fc0b0551870cd0d00f2f288"
+    },
+    {
+      "chainId": "control/sol-only",
+      "repetition": 0,
+      "arm": "sol-only",
+      "kind": "refined",
+      "publicQuality": [
+        13,
+        15
+      ],
+      "costMicros": 129294,
+      "fullPassed": true,
+      "metrics": [
+        {
+          "label": "public",
+          "size": 4,
+          "allocations": 13,
+          "bytes": 882,
+          "sha256": "970d3f84cb44a40683ace7b54bca90af02702cc6c86d5a7d32b08971692db199"
+        },
+        {
+          "label": "public",
+          "size": 16,
+          "allocations": 15,
+          "bytes": 3422,
+          "sha256": "29a4b005813e709e42cb8bfdff48c42083bffaf033ad2094bfcce9751fc67fe0"
+        },
+        {
+          "label": "heldout",
+          "size": 8,
+          "allocations": 122,
+          "bytes": 4385,
+          "sha256": "af899d0b85dcbfaafbae2b72c9dfded58019902a400d97f953385f4b55f9675d"
+        },
+        {
+          "label": "heldout",
+          "size": 64,
+          "allocations": 853,
+          "bytes": 35123,
+          "sha256": "e11c56d5a1f08fd0803054ac9adfe4ecaf07f97d3b006aa683738d4b2dc59cc9"
+        }
+      ],
+      "targetMet": true,
+      "chainGenerationCostMicros": 129294,
+      "patch": "fusion-spew-solo-control.patch",
+      "patchSha256": "658b39c5be987ee6331097b3c89a3056c12cec564d363b07bd8fc6977fb6ec97",
+      "artifactKey": "d0bafa29aeb5cd27822270f931c32f29a838f3b3665c4e1e06fe40b9ef931be4"
+    }
+  ],
+  "originalTopLevelTestsAndExamples": 15,
+  "configurationCases": 1536,
+  "pointerWriterCases": 36,
+  "initialRecordedNativeChecks": 3,
+  "initialIncompleteNativeWork": "unknown; Docker-create timeout before a complete Sol receipt was written",
+  "recoveryNativeChecks": 5,
+  "recoveryNewGenerationCalls": 0,
+  "soloNativeChecks": 4,
+  "receipts": {
+    "initial": {
+      "design": "ba69c47028b9c4d937698315b49aea18068a21b0036495efa17ced108ca21db5",
+      "protocol": "fcaf69a7c14ab3fdf4639e3c81fdb0967dc1f77a51a194bb51ddf8e25b45f0f3",
+      "failure": "6c527d114ed58190f091494eb58709e5a9cf7f19b521119098bd5ff96031ad25"
+    },
+    "recovery": {
+      "design": "b8498bd963840e9108db2c4c192255a577593ae9df570e136fde2c99cff5857b",
+      "protocol": "782273bb36fb66211a6544ec4edfddd3b62b068c283a4bc405e64681fbe85737",
+      "result": "ce3ddd3ce9a86b1f1e5a45013225d44545be75614675ea3f948e85254dac4cbb",
+      "audit": "8b5d7667a28fb7b99f48f76c7b687e28fed3425ef4f9efce1a1e2aaeeb3e04fd"
+    },
+    "solo": {
+      "design": "6655c6a0ac675dfb8e03304540046f2f555498c9451c382b3ea7c0ab351491d8",
+      "protocol": "e086b37e06cdfe6a3dff092ed67fa484beb35468eac92a93ee0dcfd9fe86919e",
+      "result": "8fcc9f17612a5630336375815faf682ca06051f0029b33c64e95c3cc30c1a713",
+      "audit": "0d1b032ec74a06e48cb6a53f6aa1e143615f038781b68ba4cfe6722259eee992"
+    },
+    "physicalAudit": "38fae3d6e7c0c193f3208412593204ab153d9cd898da8bf564688f6f63318831",
+    "targetReplay": "e0b5cda3e37bec250be52894bcbe86fb4d8664b6e401b58bd7a60d53920d06fa",
+    "timingFailure": {
+      "protocol": "bbafc29ff9c8ef47dd7632de07a522d0f76f701d3b9e28d10f00087d1697d743",
+      "failure": "cd2cbc53d0db5d588a039e635279b3d434e01fd61259c754225f1d6399960583"
+    },
+    "timingRecovery": {
+      "protocol": "e4b263638499bf4f7eadba7fe506aa2fbfe7d1f289c533c01e656709cfe1a478",
+      "result": "fcbe6ebd4498f40d58435f21876923c48544827e278b2bc0f65b5668b5100d42",
+      "audit": "b368dff864b33d6fd4b48fe70d872c0aa77191822bfb0fd7d2fbe03cfc1d804e"
+    }
+  },
+  "targetReplay": {
+    "classification": "offline-replay-of-recorded-verdicts",
+    "newModelCalls": 0,
+    "newNativeRuns": 0,
+    "targetQuality": [
+      65,
+      240
+    ],
+    "quality": [
+      28,
+      90
+    ],
+    "stopReason": "target-reached",
+    "skippedAttempts": 1,
+    "replayedCostMicros": 5808,
+    "actualRefundMicros": 0
+  },
+  "timing": {
+    "scope": "three warm samples per profile/artifact on one shared host; earlier original/seed receipts reused; descriptive only",
+    "originalAttemptCompletedNewRuns": 2,
+    "recoveryNewRuns": 1,
+    "recoveryReusedRows": 4,
+    "newModelCalls": 0,
+    "rows": [
+      {
+        "key": "011c4571eee8b0b89730e5392ae0dd514243858a306ad21d00c98489f84c85cd",
+        "ids": [
+          "baseline/baseline"
+        ],
+        "passed": true,
+        "reused": true,
+        "metrics": [
+          {
+            "label": "public",
+            "size": 4,
+            "sample": 0,
+            "nsPerOp": 8560,
+            "bytesPerOp": 4107,
+            "allocationsPerOp": 130,
+            "sha256": "970d3f84cb44a40683ace7b54bca90af02702cc6c86d5a7d32b08971692db199"
+          },
+          {
+            "label": "public",
+            "size": 4,
+            "sample": 1,
+            "nsPerOp": 8872,
+            "bytesPerOp": 4104,
+            "allocationsPerOp": 130,
+            "sha256": "970d3f84cb44a40683ace7b54bca90af02702cc6c86d5a7d32b08971692db199"
+          },
+          {
+            "label": "public",
+            "size": 4,
+            "sample": 2,
+            "nsPerOp": 7832,
+            "bytesPerOp": 4103,
+            "allocationsPerOp": 130,
+            "sha256": "970d3f84cb44a40683ace7b54bca90af02702cc6c86d5a7d32b08971692db199"
+          },
+          {
+            "label": "public",
+            "size": 16,
+            "sample": 0,
+            "nsPerOp": 30492,
+            "bytesPerOp": 16056,
+            "allocationsPerOp": 492,
+            "sha256": "29a4b005813e709e42cb8bfdff48c42083bffaf033ad2094bfcce9751fc67fe0"
+          },
+          {
+            "label": "public",
+            "size": 16,
+            "sample": 1,
+            "nsPerOp": 24976,
+            "bytesPerOp": 16052,
+            "allocationsPerOp": 492,
+            "sha256": "29a4b005813e709e42cb8bfdff48c42083bffaf033ad2094bfcce9751fc67fe0"
+          },
+          {
+            "label": "public",
+            "size": 16,
+            "sample": 2,
+            "nsPerOp": 27966,
+            "bytesPerOp": 16041,
+            "allocationsPerOp": 492,
+            "sha256": "29a4b005813e709e42cb8bfdff48c42083bffaf033ad2094bfcce9751fc67fe0"
+          },
+          {
+            "label": "heldout",
+            "size": 8,
+            "sample": 0,
+            "nsPerOp": 40875,
+            "bytesPerOp": 31443,
+            "allocationsPerOp": 622,
+            "sha256": "af899d0b85dcbfaafbae2b72c9dfded58019902a400d97f953385f4b55f9675d"
+          },
+          {
+            "label": "heldout",
+            "size": 8,
+            "sample": 1,
+            "nsPerOp": 46434,
+            "bytesPerOp": 31456,
+            "allocationsPerOp": 622,
+            "sha256": "af899d0b85dcbfaafbae2b72c9dfded58019902a400d97f953385f4b55f9675d"
+          },
+          {
+            "label": "heldout",
+            "size": 8,
+            "sample": 2,
+            "nsPerOp": 41298,
+            "bytesPerOp": 31445,
+            "allocationsPerOp": 622,
+            "sha256": "af899d0b85dcbfaafbae2b72c9dfded58019902a400d97f953385f4b55f9675d"
+          },
+          {
+            "label": "heldout",
+            "size": 64,
+            "sample": 0,
+            "nsPerOp": 330418,
+            "bytesPerOp": 252232,
+            "allocationsPerOp": 4881,
+            "sha256": "e11c56d5a1f08fd0803054ac9adfe4ecaf07f97d3b006aa683738d4b2dc59cc9"
+          },
+          {
+            "label": "heldout",
+            "size": 64,
+            "sample": 1,
+            "nsPerOp": 321552,
+            "bytesPerOp": 252300,
+            "allocationsPerOp": 4881,
+            "sha256": "e11c56d5a1f08fd0803054ac9adfe4ecaf07f97d3b006aa683738d4b2dc59cc9"
+          },
+          {
+            "label": "heldout",
+            "size": 64,
+            "sample": 2,
+            "nsPerOp": 321004,
+            "bytesPerOp": 252451,
+            "allocationsPerOp": 4881,
+            "sha256": "e11c56d5a1f08fd0803054ac9adfe4ecaf07f97d3b006aa683738d4b2dc59cc9"
+          }
+        ],
+        "receiptSha256": "1f1088c0da23cd2d01f834efff38a5819afb589052ae0ab6c21a164d46d8a0ee"
+      },
+      {
+        "key": "39ed04151b52b986ee4ffed088d3b361fd4b9b05f4da2fca877cac706134a092",
+        "ids": [
+          "repeat-0/luna-luna/direct",
+          "repeat-0/luna-luna/refined"
+        ],
+        "passed": true,
+        "reused": true,
+        "metrics": [
+          {
+            "label": "public",
+            "size": 4,
+            "sample": 0,
+            "nsPerOp": 6209,
+            "bytesPerOp": 3633,
+            "allocationsPerOp": 73,
+            "sha256": "970d3f84cb44a40683ace7b54bca90af02702cc6c86d5a7d32b08971692db199"
+          },
+          {
+            "label": "public",
+            "size": 4,
+            "sample": 1,
+            "nsPerOp": 6138,
+            "bytesPerOp": 3634,
+            "allocationsPerOp": 73,
+            "sha256": "970d3f84cb44a40683ace7b54bca90af02702cc6c86d5a7d32b08971692db199"
+          },
+          {
+            "label": "public",
+            "size": 4,
+            "sample": 2,
+            "nsPerOp": 6124,
+            "bytesPerOp": 3638,
+            "allocationsPerOp": 73,
+            "sha256": "970d3f84cb44a40683ace7b54bca90af02702cc6c86d5a7d32b08971692db199"
+          },
+          {
+            "label": "public",
+            "size": 16,
+            "sample": 0,
+            "nsPerOp": 21346,
+            "bytesPerOp": 14213,
+            "allocationsPerOp": 267,
+            "sha256": "29a4b005813e709e42cb8bfdff48c42083bffaf033ad2094bfcce9751fc67fe0"
+          },
+          {
+            "label": "public",
+            "size": 16,
+            "sample": 1,
+            "nsPerOp": 21730,
+            "bytesPerOp": 14211,
+            "allocationsPerOp": 267,
+            "sha256": "29a4b005813e709e42cb8bfdff48c42083bffaf033ad2094bfcce9751fc67fe0"
+          },
+          {
+            "label": "public",
+            "size": 16,
+            "sample": 2,
+            "nsPerOp": 23783,
+            "bytesPerOp": 14219,
+            "allocationsPerOp": 267,
+            "sha256": "29a4b005813e709e42cb8bfdff48c42083bffaf033ad2094bfcce9751fc67fe0"
+          },
+          {
+            "label": "heldout",
+            "size": 8,
+            "sample": 0,
+            "nsPerOp": 34203,
+            "bytesPerOp": 28650,
+            "allocationsPerOp": 365,
+            "sha256": "af899d0b85dcbfaafbae2b72c9dfded58019902a400d97f953385f4b55f9675d"
+          },
+          {
+            "label": "heldout",
+            "size": 8,
+            "sample": 1,
+            "nsPerOp": 36384,
+            "bytesPerOp": 28640,
+            "allocationsPerOp": 365,
+            "sha256": "af899d0b85dcbfaafbae2b72c9dfded58019902a400d97f953385f4b55f9675d"
+          },
+          {
+            "label": "heldout",
+            "size": 8,
+            "sample": 2,
+            "nsPerOp": 34853,
+            "bytesPerOp": 28602,
+            "allocationsPerOp": 365,
+            "sha256": "af899d0b85dcbfaafbae2b72c9dfded58019902a400d97f953385f4b55f9675d"
+          },
+          {
+            "label": "heldout",
+            "size": 64,
+            "sample": 0,
+            "nsPerOp": 311533,
+            "bytesPerOp": 230143,
+            "allocationsPerOp": 2832,
+            "sha256": "e11c56d5a1f08fd0803054ac9adfe4ecaf07f97d3b006aa683738d4b2dc59cc9"
+          },
+          {
+            "label": "heldout",
+            "size": 64,
+            "sample": 1,
+            "nsPerOp": 307457,
+            "bytesPerOp": 230279,
+            "allocationsPerOp": 2832,
+            "sha256": "e11c56d5a1f08fd0803054ac9adfe4ecaf07f97d3b006aa683738d4b2dc59cc9"
+          },
+          {
+            "label": "heldout",
+            "size": 64,
+            "sample": 2,
+            "nsPerOp": 297505,
+            "bytesPerOp": 230204,
+            "allocationsPerOp": 2832,
+            "sha256": "e11c56d5a1f08fd0803054ac9adfe4ecaf07f97d3b006aa683738d4b2dc59cc9"
+          }
+        ],
+        "receiptSha256": "8d8bd491f46b282cc545891772d875edc9ab7404753ccc57d1a01986bc2188d9"
+      },
+      {
+        "key": "f883d6b58611e6f6a008d5ea668066b41d02c54c497cef3874700ce9dc71d361",
+        "ids": [
+          "marginal/marginal/luna-luna/refined"
+        ],
+        "passed": true,
+        "reused": true,
+        "metrics": [
+          {
+            "label": "public",
+            "size": 4,
+            "sample": 0,
+            "nsPerOp": 8837,
+            "bytesPerOp": 3175,
+            "allocationsPerOp": 28,
+            "sha256": "970d3f84cb44a40683ace7b54bca90af02702cc6c86d5a7d32b08971692db199"
+          },
+          {
+            "label": "public",
+            "size": 4,
+            "sample": 1,
+            "nsPerOp": 7040,
+            "bytesPerOp": 3174,
+            "allocationsPerOp": 28,
+            "sha256": "970d3f84cb44a40683ace7b54bca90af02702cc6c86d5a7d32b08971692db199"
+          },
+          {
+            "label": "public",
+            "size": 4,
+            "sample": 2,
+            "nsPerOp": 6924,
+            "bytesPerOp": 3182,
+            "allocationsPerOp": 28,
+            "sha256": "970d3f84cb44a40683ace7b54bca90af02702cc6c86d5a7d32b08971692db199"
+          },
+          {
+            "label": "public",
+            "size": 16,
+            "sample": 0,
+            "nsPerOp": 17613,
+            "bytesPerOp": 12473,
+            "allocationsPerOp": 90,
+            "sha256": "29a4b005813e709e42cb8bfdff48c42083bffaf033ad2094bfcce9751fc67fe0"
+          },
+          {
+            "label": "public",
+            "size": 16,
+            "sample": 1,
+            "nsPerOp": 17072,
+            "bytesPerOp": 12469,
+            "allocationsPerOp": 90,
+            "sha256": "29a4b005813e709e42cb8bfdff48c42083bffaf033ad2094bfcce9751fc67fe0"
+          },
+          {
+            "label": "public",
+            "size": 16,
+            "sample": 2,
+            "nsPerOp": 18641,
+            "bytesPerOp": 12482,
+            "allocationsPerOp": 90,
+            "sha256": "29a4b005813e709e42cb8bfdff48c42083bffaf033ad2094bfcce9751fc67fe0"
+          },
+          {
+            "label": "heldout",
+            "size": 8,
+            "sample": 0,
+            "nsPerOp": 48866,
+            "bytesPerOp": 26579,
+            "allocationsPerOp": 172,
+            "sha256": "af899d0b85dcbfaafbae2b72c9dfded58019902a400d97f953385f4b55f9675d"
+          },
+          {
+            "label": "heldout",
+            "size": 8,
+            "sample": 1,
+            "nsPerOp": 33660,
+            "bytesPerOp": 26564,
+            "allocationsPerOp": 172,
+            "sha256": "af899d0b85dcbfaafbae2b72c9dfded58019902a400d97f953385f4b55f9675d"
+          },
+          {
+            "label": "heldout",
+            "size": 8,
+            "sample": 2,
+            "nsPerOp": 39548,
+            "bytesPerOp": 26509,
+            "allocationsPerOp": 172,
+            "sha256": "af899d0b85dcbfaafbae2b72c9dfded58019902a400d97f953385f4b55f9675d"
+          },
+          {
+            "label": "heldout",
+            "size": 64,
+            "sample": 0,
+            "nsPerOp": 298106,
+            "bytesPerOp": 214036,
+            "allocationsPerOp": 1295,
+            "sha256": "e11c56d5a1f08fd0803054ac9adfe4ecaf07f97d3b006aa683738d4b2dc59cc9"
+          },
+          {
+            "label": "heldout",
+            "size": 64,
+            "sample": 1,
+            "nsPerOp": 334948,
+            "bytesPerOp": 213507,
+            "allocationsPerOp": 1295,
+            "sha256": "e11c56d5a1f08fd0803054ac9adfe4ecaf07f97d3b006aa683738d4b2dc59cc9"
+          },
+          {
+            "label": "heldout",
+            "size": 64,
+            "sample": 2,
+            "nsPerOp": 303435,
+            "bytesPerOp": 213783,
+            "allocationsPerOp": 1295,
+            "sha256": "e11c56d5a1f08fd0803054ac9adfe4ecaf07f97d3b006aa683738d4b2dc59cc9"
+          }
+        ],
+        "receiptSha256": "708bc01c6c3a1e402e820ea960266cf28f022edd66717c937e1e5db072e65ad2"
+      },
+      {
+        "key": "1e52a95aa2f81ef1d15082f123f7d3462af255a637a79d925e9f2436d8581d2b",
+        "ids": [
+          "marginal/marginal/luna-sol/refined"
+        ],
+        "passed": true,
+        "reused": true,
+        "metrics": [
+          {
+            "label": "public",
+            "size": 4,
+            "sample": 0,
+            "nsPerOp": 5051,
+            "bytesPerOp": 2976,
+            "allocationsPerOp": 8,
+            "sha256": "970d3f84cb44a40683ace7b54bca90af02702cc6c86d5a7d32b08971692db199"
+          },
+          {
+            "label": "public",
+            "size": 4,
+            "sample": 1,
+            "nsPerOp": 5292,
+            "bytesPerOp": 2981,
+            "allocationsPerOp": 8,
+            "sha256": "970d3f84cb44a40683ace7b54bca90af02702cc6c86d5a7d32b08971692db199"
+          },
+          {
+            "label": "public",
+            "size": 4,
+            "sample": 2,
+            "nsPerOp": 4967,
+            "bytesPerOp": 2977,
+            "allocationsPerOp": 8,
+            "sha256": "970d3f84cb44a40683ace7b54bca90af02702cc6c86d5a7d32b08971692db199"
+          },
+          {
+            "label": "public",
+            "size": 16,
+            "sample": 0,
+            "nsPerOp": 15058,
+            "bytesPerOp": 11814,
+            "allocationsPerOp": 11,
+            "sha256": "29a4b005813e709e42cb8bfdff48c42083bffaf033ad2094bfcce9751fc67fe0"
+          },
+          {
+            "label": "public",
+            "size": 16,
+            "sample": 1,
+            "nsPerOp": 14190,
+            "bytesPerOp": 11786,
+            "allocationsPerOp": 11,
+            "sha256": "29a4b005813e709e42cb8bfdff48c42083bffaf033ad2094bfcce9751fc67fe0"
+          },
+          {
+            "label": "public",
+            "size": 16,
+            "sample": 2,
+            "nsPerOp": 16251,
+            "bytesPerOp": 11824,
+            "allocationsPerOp": 11,
+            "sha256": "29a4b005813e709e42cb8bfdff48c42083bffaf033ad2094bfcce9751fc67fe0"
+          },
+          {
+            "label": "heldout",
+            "size": 8,
+            "sample": 0,
+            "nsPerOp": 32926,
+            "bytesPerOp": 26176,
+            "allocationsPerOp": 117,
+            "sha256": "af899d0b85dcbfaafbae2b72c9dfded58019902a400d97f953385f4b55f9675d"
+          },
+          {
+            "label": "heldout",
+            "size": 8,
+            "sample": 1,
+            "nsPerOp": 35688,
+            "bytesPerOp": 26187,
+            "allocationsPerOp": 117,
+            "sha256": "af899d0b85dcbfaafbae2b72c9dfded58019902a400d97f953385f4b55f9675d"
+          },
+          {
+            "label": "heldout",
+            "size": 8,
+            "sample": 2,
+            "nsPerOp": 33354,
+            "bytesPerOp": 26136,
+            "allocationsPerOp": 117,
+            "sha256": "af899d0b85dcbfaafbae2b72c9dfded58019902a400d97f953385f4b55f9675d"
+          },
+          {
+            "label": "heldout",
+            "size": 64,
+            "sample": 0,
+            "nsPerOp": 237532,
+            "bytesPerOp": 209572,
+            "allocationsPerOp": 849,
+            "sha256": "e11c56d5a1f08fd0803054ac9adfe4ecaf07f97d3b006aa683738d4b2dc59cc9"
+          },
+          {
+            "label": "heldout",
+            "size": 64,
+            "sample": 1,
+            "nsPerOp": 270726,
+            "bytesPerOp": 209638,
+            "allocationsPerOp": 849,
+            "sha256": "e11c56d5a1f08fd0803054ac9adfe4ecaf07f97d3b006aa683738d4b2dc59cc9"
+          },
+          {
+            "label": "heldout",
+            "size": 64,
+            "sample": 2,
+            "nsPerOp": 247500,
+            "bytesPerOp": 209333,
+            "allocationsPerOp": 849,
+            "sha256": "e11c56d5a1f08fd0803054ac9adfe4ecaf07f97d3b006aa683738d4b2dc59cc9"
+          }
+        ],
+        "receiptSha256": "56b8e2fc4dbfe9a67f12d379aa6c58f66dd814d5a1e6223dd16007d3ef219fd5"
+      },
+      {
+        "key": "d0bafa29aeb5cd27822270f931c32f29a838f3b3665c4e1e06fe40b9ef931be4",
+        "ids": [
+          "solo/control/sol-only/direct",
+          "solo/control/sol-only/refined"
+        ],
+        "passed": true,
+        "reused": false,
+        "metrics": [
+          {
+            "label": "public",
+            "size": 4,
+            "sample": 0,
+            "nsPerOp": 4961,
+            "bytesPerOp": 3650,
+            "allocationsPerOp": 13,
+            "sha256": "970d3f84cb44a40683ace7b54bca90af02702cc6c86d5a7d32b08971692db199"
+          },
+          {
+            "label": "public",
+            "size": 4,
+            "sample": 1,
+            "nsPerOp": 4523,
+            "bytesPerOp": 3650,
+            "allocationsPerOp": 13,
+            "sha256": "970d3f84cb44a40683ace7b54bca90af02702cc6c86d5a7d32b08971692db199"
+          },
+          {
+            "label": "public",
+            "size": 4,
+            "sample": 2,
+            "nsPerOp": 4313,
+            "bytesPerOp": 3645,
+            "allocationsPerOp": 13,
+            "sha256": "970d3f84cb44a40683ace7b54bca90af02702cc6c86d5a7d32b08971692db199"
+          },
+          {
+            "label": "public",
+            "size": 16,
+            "sample": 0,
+            "nsPerOp": 12984,
+            "bytesPerOp": 12445,
+            "allocationsPerOp": 15,
+            "sha256": "29a4b005813e709e42cb8bfdff48c42083bffaf033ad2094bfcce9751fc67fe0"
+          },
+          {
+            "label": "public",
+            "size": 16,
+            "sample": 1,
+            "nsPerOp": 15159,
+            "bytesPerOp": 12452,
+            "allocationsPerOp": 15,
+            "sha256": "29a4b005813e709e42cb8bfdff48c42083bffaf033ad2094bfcce9751fc67fe0"
+          },
+          {
+            "label": "public",
+            "size": 16,
+            "sample": 2,
+            "nsPerOp": 12665,
+            "bytesPerOp": 12443,
+            "allocationsPerOp": 15,
+            "sha256": "29a4b005813e709e42cb8bfdff48c42083bffaf033ad2094bfcce9751fc67fe0"
+          },
+          {
+            "label": "heldout",
+            "size": 8,
+            "sample": 0,
+            "nsPerOp": 28956,
+            "bytesPerOp": 27419,
+            "allocationsPerOp": 122,
+            "sha256": "af899d0b85dcbfaafbae2b72c9dfded58019902a400d97f953385f4b55f9675d"
+          },
+          {
+            "label": "heldout",
+            "size": 8,
+            "sample": 1,
+            "nsPerOp": 27488,
+            "bytesPerOp": 27390,
+            "allocationsPerOp": 122,
+            "sha256": "af899d0b85dcbfaafbae2b72c9dfded58019902a400d97f953385f4b55f9675d"
+          },
+          {
+            "label": "heldout",
+            "size": 8,
+            "sample": 2,
+            "nsPerOp": 28093,
+            "bytesPerOp": 27325,
+            "allocationsPerOp": 122,
+            "sha256": "af899d0b85dcbfaafbae2b72c9dfded58019902a400d97f953385f4b55f9675d"
+          },
+          {
+            "label": "heldout",
+            "size": 64,
+            "sample": 0,
+            "nsPerOp": 223131,
+            "bytesPerOp": 214466,
+            "allocationsPerOp": 853,
+            "sha256": "e11c56d5a1f08fd0803054ac9adfe4ecaf07f97d3b006aa683738d4b2dc59cc9"
+          },
+          {
+            "label": "heldout",
+            "size": 64,
+            "sample": 1,
+            "nsPerOp": 189752,
+            "bytesPerOp": 214189,
+            "allocationsPerOp": 853,
+            "sha256": "e11c56d5a1f08fd0803054ac9adfe4ecaf07f97d3b006aa683738d4b2dc59cc9"
+          },
+          {
+            "label": "heldout",
+            "size": 64,
+            "sample": 2,
+            "nsPerOp": 204099,
+            "bytesPerOp": 214169,
+            "allocationsPerOp": 853,
+            "sha256": "e11c56d5a1f08fd0803054ac9adfe4ecaf07f97d3b006aa683738d4b2dc59cc9"
+          }
+        ],
+        "receiptSha256": "99380b8e51ce22f0c90e99d0630aefb20764a9dff5a09b25d98fb2c62cc42e87"
+      }
+    ],
+    "summary": [
+      {
+        "name": "original",
+        "artifactKey": "011c4571eee8b0b89730e5392ae0dd514243858a306ad21d00c98489f84c85cd",
+        "summary": [
+          {
+            "label": "public",
+            "size": 4,
+            "medianNs": 8560,
+            "medianBytesPerOp": 4104,
+            "allocationsPerOp": 130
+          },
+          {
+            "label": "public",
+            "size": 16,
+            "medianNs": 27966,
+            "medianBytesPerOp": 16052,
+            "allocationsPerOp": 492
+          },
+          {
+            "label": "heldout",
+            "size": 8,
+            "medianNs": 41298,
+            "medianBytesPerOp": 31445,
+            "allocationsPerOp": 622
+          },
+          {
+            "label": "heldout",
+            "size": 64,
+            "medianNs": 321552,
+            "medianBytesPerOp": 252300,
+            "allocationsPerOp": 4881
+          }
+        ]
+      },
+      {
+        "name": "seed",
+        "artifactKey": "39ed04151b52b986ee4ffed088d3b361fd4b9b05f4da2fca877cac706134a092",
+        "summary": [
+          {
+            "label": "public",
+            "size": 4,
+            "medianNs": 6138,
+            "medianBytesPerOp": 3634,
+            "allocationsPerOp": 73
+          },
+          {
+            "label": "public",
+            "size": 16,
+            "medianNs": 21730,
+            "medianBytesPerOp": 14213,
+            "allocationsPerOp": 267
+          },
+          {
+            "label": "heldout",
+            "size": 8,
+            "medianNs": 34853,
+            "medianBytesPerOp": 28640,
+            "allocationsPerOp": 365
+          },
+          {
+            "label": "heldout",
+            "size": 64,
+            "medianNs": 307457,
+            "medianBytesPerOp": 230204,
+            "allocationsPerOp": 2832
+          }
+        ]
+      },
+      {
+        "name": "luna-luna",
+        "artifactKey": "f883d6b58611e6f6a008d5ea668066b41d02c54c497cef3874700ce9dc71d361",
+        "summary": [
+          {
+            "label": "public",
+            "size": 4,
+            "medianNs": 7040,
+            "medianBytesPerOp": 3175,
+            "allocationsPerOp": 28
+          },
+          {
+            "label": "public",
+            "size": 16,
+            "medianNs": 17613,
+            "medianBytesPerOp": 12473,
+            "allocationsPerOp": 90
+          },
+          {
+            "label": "heldout",
+            "size": 8,
+            "medianNs": 39548,
+            "medianBytesPerOp": 26564,
+            "allocationsPerOp": 172
+          },
+          {
+            "label": "heldout",
+            "size": 64,
+            "medianNs": 303435,
+            "medianBytesPerOp": 213783,
+            "allocationsPerOp": 1295
+          }
+        ]
+      },
+      {
+        "name": "luna-sol",
+        "artifactKey": "1e52a95aa2f81ef1d15082f123f7d3462af255a637a79d925e9f2436d8581d2b",
+        "summary": [
+          {
+            "label": "public",
+            "size": 4,
+            "medianNs": 5051,
+            "medianBytesPerOp": 2977,
+            "allocationsPerOp": 8
+          },
+          {
+            "label": "public",
+            "size": 16,
+            "medianNs": 15058,
+            "medianBytesPerOp": 11814,
+            "allocationsPerOp": 11
+          },
+          {
+            "label": "heldout",
+            "size": 8,
+            "medianNs": 33354,
+            "medianBytesPerOp": 26176,
+            "allocationsPerOp": 117
+          },
+          {
+            "label": "heldout",
+            "size": 64,
+            "medianNs": 247500,
+            "medianBytesPerOp": 209572,
+            "allocationsPerOp": 849
+          }
+        ]
+      },
+      {
+        "name": "sol-only",
+        "artifactKey": "d0bafa29aeb5cd27822270f931c32f29a838f3b3665c4e1e06fe40b9ef931be4",
+        "summary": [
+          {
+            "label": "public",
+            "size": 4,
+            "medianNs": 4523,
+            "medianBytesPerOp": 3650,
+            "allocationsPerOp": 13
+          },
+          {
+            "label": "public",
+            "size": 16,
+            "medianNs": 12984,
+            "medianBytesPerOp": 12445,
+            "allocationsPerOp": 15
+          },
+          {
+            "label": "heldout",
+            "size": 8,
+            "medianNs": 28093,
+            "medianBytesPerOp": 27390,
+            "allocationsPerOp": 122
+          },
+          {
+            "label": "heldout",
+            "size": 64,
+            "medianNs": 204099,
+            "medianBytesPerOp": 214189,
+            "allocationsPerOp": 853
+          }
+        ]
+      }
+    ]
+  }
+}

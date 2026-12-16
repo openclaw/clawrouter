@@ -124,3 +124,8 @@ with one cheap-model call and skipped the second planned call. The selected
 artifact also improved both held-out profiles and passed additional pointer/writer
 checks. This validates bounded target stopping on another library; it does not
 establish a multi-model advantage.
+
+The [Spew continuation comparison](fusion-spew-marginal.md) starts Luna and Sol
+from the same qualified seed and includes a Sol-from-original control. It separates
+cheap refinement gains from the smaller marginal advantage of the mixed chain,
+with exact patches, costs and warm measurements.
