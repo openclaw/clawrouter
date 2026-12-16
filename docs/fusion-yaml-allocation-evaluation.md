@@ -29,3 +29,5 @@ Eleven retained native runs measured the two controls and nine candidates. One p
 Functional success alone did not distinguish the implementations' allocation cost. Both direct and planned repairs shared the measured overhead, so this audit establishes no fusion advantage. It also does not establish statistical equivalence outside these deterministic inputs, latency, total allocated bytes, race safety or generalization to another bug.
 
 Use allocation feedback as a development constraint for the next refinement experiment, while retaining all correctness tests and an unchanged-candidate control. Any gains on this already-exposed task must be reported as development results. A separate, prospectively selected task is still needed to qualify a routing policy.
+
+A [subsequent refinement experiment](fusion-allocation-refinement.md) tested allocation feedback and separately replayed rejected line anchors using exact unique-search recovery.

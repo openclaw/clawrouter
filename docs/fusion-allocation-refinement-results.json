@@ -1,0 +1,582 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-16",
+  "scope": "Development-only refinement of two existing passing YAML repairs on an already exposed task. Strict anchoring is the original experiment; unique-search relocation is a separately frozen post-hoc replay. No prospective policy or production qualification. Raw responses, candidate source and native receipts omitted.",
+  "primaryOutcomeChanged": false,
+  "productionQualified": false,
+  "source": {
+    "repository": "https://github.com/pb33f/go-yaml",
+    "base": "399c002e75bdb91f07ff6b9438eecae7b69b8ad9",
+    "reference": "64b83dc9025af2e76932810a5fdf4e8b77d18b58"
+  },
+  "worker": "openai/gpt-6-luna",
+  "seeds": [
+    {
+      "arm": "strong-to-cheap",
+      "id": "repeat-1/strong-alone",
+      "seedCostMicros": 12484,
+      "seedNormalizedMicros": 98118,
+      "metrics": [
+        {
+          "size": 16,
+          "allocations": 142,
+          "bytes": 270,
+          "sha256": "35af612a8e04fab1ff3ae05b63b6718d555c39fae7b255ab490eedca6764cd04"
+        },
+        {
+          "size": 128,
+          "allocations": 856,
+          "bytes": 2090,
+          "sha256": "3e727946bde3bbf45b7634e89308762afccdaab499747fe073eeda5988b31023"
+        },
+        {
+          "size": 1024,
+          "allocations": 7257,
+          "bytes": 17346,
+          "sha256": "e2cb99df9f3420356be966896cdfe39e1300cafe47c4f9209f9f5cb2f8a15d58"
+        }
+      ]
+    },
+    {
+      "arm": "cheap-to-cheap-control",
+      "id": "repeat-1/cheap-alone",
+      "seedCostMicros": 998,
+      "seedNormalizedMicros": 5054,
+      "metrics": [
+        {
+          "size": 16,
+          "allocations": 142,
+          "bytes": 270,
+          "sha256": "35af612a8e04fab1ff3ae05b63b6718d555c39fae7b255ab490eedca6764cd04"
+        },
+        {
+          "size": 128,
+          "allocations": 856,
+          "bytes": 2090,
+          "sha256": "3e727946bde3bbf45b7634e89308762afccdaab499747fe073eeda5988b31023"
+        },
+        {
+          "size": 1024,
+          "allocations": 7257,
+          "bytes": 17346,
+          "sha256": "e2cb99df9f3420356be966896cdfe39e1300cafe47c4f9209f9f5cb2f8a15d58"
+        }
+      ]
+    }
+  ],
+  "referenceMetrics": [
+    {
+      "size": 16,
+      "allocations": 97,
+      "bytes": 270,
+      "sha256": "35af612a8e04fab1ff3ae05b63b6718d555c39fae7b255ab490eedca6764cd04"
+    },
+    {
+      "size": 128,
+      "allocations": 581,
+      "bytes": 2090,
+      "sha256": "3e727946bde3bbf45b7634e89308762afccdaab499747fe073eeda5988b31023"
+    },
+    {
+      "size": 1024,
+      "allocations": 5174,
+      "bytes": 17346,
+      "sha256": "e2cb99df9f3420356be966896cdfe39e1300cafe47c4f9209f9f5cb2f8a15d58"
+    }
+  ],
+  "target": {
+    "fullFunctionalPass": true,
+    "outputBytesUnchanged": true,
+    "allocationsAtMost": [
+      97,
+      581,
+      5174
+    ],
+    "sizes": [
+      16,
+      128,
+      1024
+    ]
+  },
+  "hostCompiler": {
+    "version": "go version go1.27.3 darwin/arm64",
+    "goSha256": "60fa7fbaac037e24462915e8c19a1c73b02f548df0098b323823d6fbcdd0c764",
+    "inspectorSha256": "ee7dbb15eb0673fea6599d60d0fcefee1816042ee511f356a6072daeb31a3578"
+  },
+  "benchmarkTarget": {
+    "goVersion": "go1.27.3",
+    "os": "linux",
+    "architecture": "arm64",
+    "image": "sha256:ca8be5ea0879c003d435a1e1b3dbad973a3b4c82fc863445b60060401374ac70"
+  },
+  "strict": {
+    "summary": {
+      "strong-to-cheap": {
+        "fullPassed": 1,
+        "targetMet": 0,
+        "samples": 3,
+        "newWorkerCostMicros": 10906,
+        "newWorkerNormalizedMicros": 18085
+      },
+      "cheap-to-cheap-control": {
+        "fullPassed": 2,
+        "targetMet": 0,
+        "samples": 3,
+        "newWorkerCostMicros": 11692,
+        "newWorkerNormalizedMicros": 18865
+      }
+    },
+    "rows": [
+      {
+        "id": "repeat-0/strong-to-cheap",
+        "arm": "strong-to-cheap",
+        "publicPassed": true,
+        "workerCostMicros": 6944,
+        "workerNormalizedMicros": 5786,
+        "seedCostMicros": 12484,
+        "seedNormalizedMicros": 98118,
+        "chainCostMicros": 19428,
+        "chainNormalizedMicros": 103904,
+        "fullPassed": true,
+        "metrics": [
+          {
+            "size": 16,
+            "allocations": 110,
+            "bytes": 270,
+            "sha256": "35af612a8e04fab1ff3ae05b63b6718d555c39fae7b255ab490eedca6764cd04"
+          },
+          {
+            "size": 128,
+            "allocations": 602,
+            "bytes": 2090,
+            "sha256": "3e727946bde3bbf45b7634e89308762afccdaab499747fe073eeda5988b31023"
+          },
+          {
+            "size": 1024,
+            "allocations": 5215,
+            "bytes": 17346,
+            "sha256": "e2cb99df9f3420356be966896cdfe39e1300cafe47c4f9209f9f5cb2f8a15d58"
+          }
+        ],
+        "targetMet": false,
+        "artifactSha256": "bdf5b3863ef597013cc49095adf47c69f353ffe61e445d6d1d18b51a88c0c785"
+      },
+      {
+        "id": "repeat-0/cheap-to-cheap-control",
+        "arm": "cheap-to-cheap-control",
+        "publicPassed": false,
+        "workerCostMicros": 7379,
+        "workerNormalizedMicros": 6222,
+        "seedCostMicros": 998,
+        "seedNormalizedMicros": 5054,
+        "chainCostMicros": 8377,
+        "chainNormalizedMicros": 11276,
+        "fullPassed": false,
+        "metrics": null,
+        "targetMet": false,
+        "artifactSha256": null
+      },
+      {
+        "id": "repeat-1/cheap-to-cheap-control",
+        "arm": "cheap-to-cheap-control",
+        "publicPassed": true,
+        "workerCostMicros": 1552,
+        "workerNormalizedMicros": 5717,
+        "seedCostMicros": 998,
+        "seedNormalizedMicros": 5054,
+        "chainCostMicros": 2550,
+        "chainNormalizedMicros": 10771,
+        "fullPassed": true,
+        "metrics": [
+          {
+            "size": 16,
+            "allocations": 113,
+            "bytes": 270,
+            "sha256": "35af612a8e04fab1ff3ae05b63b6718d555c39fae7b255ab490eedca6764cd04"
+          },
+          {
+            "size": 128,
+            "allocations": 605,
+            "bytes": 2090,
+            "sha256": "3e727946bde3bbf45b7634e89308762afccdaab499747fe073eeda5988b31023"
+          },
+          {
+            "size": 1024,
+            "allocations": 5218,
+            "bytes": 17346,
+            "sha256": "e2cb99df9f3420356be966896cdfe39e1300cafe47c4f9209f9f5cb2f8a15d58"
+          }
+        ],
+        "targetMet": false,
+        "artifactSha256": "97e85750e7a7eb9478e5df1b8d5c225c5b9c11a133dcb857d92441e9c107ad14"
+      },
+      {
+        "id": "repeat-1/strong-to-cheap",
+        "arm": "strong-to-cheap",
+        "publicPassed": false,
+        "workerCostMicros": 1787,
+        "workerNormalizedMicros": 5955,
+        "seedCostMicros": 12484,
+        "seedNormalizedMicros": 98118,
+        "chainCostMicros": 14271,
+        "chainNormalizedMicros": 104073,
+        "fullPassed": false,
+        "metrics": null,
+        "targetMet": false,
+        "artifactSha256": null
+      },
+      {
+        "id": "repeat-2/strong-to-cheap",
+        "arm": "strong-to-cheap",
+        "publicPassed": false,
+        "workerCostMicros": 2175,
+        "workerNormalizedMicros": 6344,
+        "seedCostMicros": 12484,
+        "seedNormalizedMicros": 98118,
+        "chainCostMicros": 14659,
+        "chainNormalizedMicros": 104462,
+        "fullPassed": false,
+        "metrics": null,
+        "targetMet": false,
+        "artifactSha256": null
+      },
+      {
+        "id": "repeat-2/cheap-to-cheap-control",
+        "arm": "cheap-to-cheap-control",
+        "publicPassed": true,
+        "workerCostMicros": 2761,
+        "workerNormalizedMicros": 6926,
+        "seedCostMicros": 998,
+        "seedNormalizedMicros": 5054,
+        "chainCostMicros": 3759,
+        "chainNormalizedMicros": 11980,
+        "fullPassed": true,
+        "metrics": [
+          {
+            "size": 16,
+            "allocations": 112,
+            "bytes": 270,
+            "sha256": "35af612a8e04fab1ff3ae05b63b6718d555c39fae7b255ab490eedca6764cd04"
+          },
+          {
+            "size": 128,
+            "allocations": 604,
+            "bytes": 2090,
+            "sha256": "3e727946bde3bbf45b7634e89308762afccdaab499747fe073eeda5988b31023"
+          },
+          {
+            "size": 1024,
+            "allocations": 5217,
+            "bytes": 17346,
+            "sha256": "e2cb99df9f3420356be966896cdfe39e1300cafe47c4f9209f9f5cb2f8a15d58"
+          }
+        ],
+        "targetMet": false,
+        "artifactSha256": "19ef3778b1b56166aa11e7e49f82ff93b2d297948567c33d75e7023b35e81bfd"
+      }
+    ],
+    "nativeRuns": 9,
+    "measures": [
+      {
+        "key": "1840fdafd9cab2dc4e1b0b1aa5cdabf9a0adb81d783bdd04aed1d71afbff1fac",
+        "scope": "public",
+        "name": "native-1",
+        "sha256": "8c322d633ef6b503e1f4552cc0d9420a69037eb45823a1278839fb4ad1bd83ba"
+      },
+      {
+        "key": "e019488ae89e860c07649b21706ca93691e9da004aaa8c571a66f83437c324c3",
+        "scope": "public",
+        "name": "native-2",
+        "sha256": "b5d34f87ece38a0d5a3e8e000a39e8281c613a6c499576fae1688e2132f21f96"
+      },
+      {
+        "key": "76c532d213903a810b5065730bc27c8cac03cd4ef01f875fbce337170f0cecf9",
+        "scope": "public",
+        "name": "native-3",
+        "sha256": "8c9ba3ed10243980d6cf94c46417c0e90a42901d222b712ab4470318bba554e8"
+      },
+      {
+        "key": "84e1a05ff83e8fc99b1bc562f150ac265f605f1c1993c938e8b81c158ea33055",
+        "scope": "full",
+        "name": "native-4",
+        "sha256": "7793c9a5add44f74481156d57ab66b6435764d0f27c099143ec9ff676b80fa93"
+      },
+      {
+        "key": "0db5a8c149d179ba35f151ef8dbec81f1d6655b7764a70b9598b430958e1a012",
+        "scope": "allocation",
+        "name": "native-5",
+        "sha256": "060c140c8f5596890285b15ab34e6872e106f6b34f5348b473f793672b702884"
+      },
+      {
+        "key": "42ad4ac7dddfc752e0c98ceaed00370ba0de783838ba9c451927a3bc6395fdc7",
+        "scope": "full",
+        "name": "native-6",
+        "sha256": "ce875d1779e0dc88516cd9bb11de8e479f244fdcfd20d6390a2063dd9927801e"
+      },
+      {
+        "key": "be4005d0ddc1edd7c77ec2b2c4164d437314ec0aaac0efe75acfdab86dff1a2c",
+        "scope": "allocation",
+        "name": "native-7",
+        "sha256": "556846f6753e6865d53a40f23d103839c2cc2a956aecddae98499b5e65965405"
+      },
+      {
+        "key": "7838cca128f40631a73d6fa275614a7c2b67e35d949d5455b5945fc924b8a7c7",
+        "scope": "full",
+        "name": "native-8",
+        "sha256": "36c3b76cc23cd8ddf7b688083cf9890a6887fdab2c903eca3fee2724a59f18c8"
+      },
+      {
+        "key": "11c0432c19da7cc6f2a62a9d713bee51774949f18f07ed635d9e3870f0feab9d",
+        "scope": "allocation",
+        "name": "native-9",
+        "sha256": "08bd91e2a6358102de727599ba175d72376a413fbcfc79f000e5ebecbb71eebf"
+      }
+    ]
+  },
+  "uniqueSearchReplay": {
+    "summary": {
+      "strong-to-cheap": {
+        "fullPassed": 1,
+        "targetMet": 0,
+        "samples": 3,
+        "newWorkerCostMicros": 10906,
+        "newWorkerNormalizedMicros": 18085
+      },
+      "cheap-to-cheap-control": {
+        "fullPassed": 3,
+        "targetMet": 1,
+        "samples": 3,
+        "newWorkerCostMicros": 11692,
+        "newWorkerNormalizedMicros": 18865
+      }
+    },
+    "rows": [
+      {
+        "id": "repeat-0/strong-to-cheap",
+        "arm": "strong-to-cheap",
+        "publicPassed": true,
+        "workerCostMicros": 6944,
+        "workerNormalizedMicros": 5786,
+        "seedCostMicros": 12484,
+        "seedNormalizedMicros": 98118,
+        "chainCostMicros": 19428,
+        "chainNormalizedMicros": 103904,
+        "fullPassed": true,
+        "metrics": [
+          {
+            "size": 16,
+            "allocations": 110,
+            "bytes": 270,
+            "sha256": "35af612a8e04fab1ff3ae05b63b6718d555c39fae7b255ab490eedca6764cd04"
+          },
+          {
+            "size": 128,
+            "allocations": 602,
+            "bytes": 2090,
+            "sha256": "3e727946bde3bbf45b7634e89308762afccdaab499747fe073eeda5988b31023"
+          },
+          {
+            "size": 1024,
+            "allocations": 5215,
+            "bytes": 17346,
+            "sha256": "e2cb99df9f3420356be966896cdfe39e1300cafe47c4f9209f9f5cb2f8a15d58"
+          }
+        ],
+        "targetMet": false,
+        "reused": true,
+        "artifactSha256": "bdf5b3863ef597013cc49095adf47c69f353ffe61e445d6d1d18b51a88c0c785"
+      },
+      {
+        "id": "repeat-0/cheap-to-cheap-control",
+        "arm": "cheap-to-cheap-control",
+        "publicPassed": true,
+        "workerCostMicros": 7379,
+        "workerNormalizedMicros": 6222,
+        "seedCostMicros": 998,
+        "seedNormalizedMicros": 5054,
+        "chainCostMicros": 8377,
+        "chainNormalizedMicros": 11276,
+        "fullPassed": true,
+        "metrics": [
+          {
+            "size": 16,
+            "allocations": 97,
+            "bytes": 270,
+            "sha256": "35af612a8e04fab1ff3ae05b63b6718d555c39fae7b255ab490eedca6764cd04"
+          },
+          {
+            "size": 128,
+            "allocations": 581,
+            "bytes": 2090,
+            "sha256": "3e727946bde3bbf45b7634e89308762afccdaab499747fe073eeda5988b31023"
+          },
+          {
+            "size": 1024,
+            "allocations": 5174,
+            "bytes": 17346,
+            "sha256": "e2cb99df9f3420356be966896cdfe39e1300cafe47c4f9209f9f5cb2f8a15d58"
+          }
+        ],
+        "targetMet": true,
+        "reused": false,
+        "artifactSha256": "3e57a8e7f38ddd66ea06520f55b971d3d56524522d1a92643e56a241dcb4c5f4"
+      },
+      {
+        "id": "repeat-1/cheap-to-cheap-control",
+        "arm": "cheap-to-cheap-control",
+        "publicPassed": true,
+        "workerCostMicros": 1552,
+        "workerNormalizedMicros": 5717,
+        "seedCostMicros": 998,
+        "seedNormalizedMicros": 5054,
+        "chainCostMicros": 2550,
+        "chainNormalizedMicros": 10771,
+        "fullPassed": true,
+        "metrics": [
+          {
+            "size": 16,
+            "allocations": 113,
+            "bytes": 270,
+            "sha256": "35af612a8e04fab1ff3ae05b63b6718d555c39fae7b255ab490eedca6764cd04"
+          },
+          {
+            "size": 128,
+            "allocations": 605,
+            "bytes": 2090,
+            "sha256": "3e727946bde3bbf45b7634e89308762afccdaab499747fe073eeda5988b31023"
+          },
+          {
+            "size": 1024,
+            "allocations": 5218,
+            "bytes": 17346,
+            "sha256": "e2cb99df9f3420356be966896cdfe39e1300cafe47c4f9209f9f5cb2f8a15d58"
+          }
+        ],
+        "targetMet": false,
+        "reused": true,
+        "artifactSha256": "97e85750e7a7eb9478e5df1b8d5c225c5b9c11a133dcb857d92441e9c107ad14"
+      },
+      {
+        "id": "repeat-1/strong-to-cheap",
+        "arm": "strong-to-cheap",
+        "publicPassed": false,
+        "workerCostMicros": 1787,
+        "workerNormalizedMicros": 5955,
+        "seedCostMicros": 12484,
+        "seedNormalizedMicros": 98118,
+        "chainCostMicros": 14271,
+        "chainNormalizedMicros": 104073,
+        "fullPassed": false,
+        "metrics": null,
+        "targetMet": false,
+        "reused": false,
+        "artifactSha256": "3777b21b10690a1ce2850c1a31174ba5f3022001a92326f8c73c8ece8c7c590a"
+      },
+      {
+        "id": "repeat-2/strong-to-cheap",
+        "arm": "strong-to-cheap",
+        "publicPassed": false,
+        "workerCostMicros": 2175,
+        "workerNormalizedMicros": 6344,
+        "seedCostMicros": 12484,
+        "seedNormalizedMicros": 98118,
+        "chainCostMicros": 14659,
+        "chainNormalizedMicros": 104462,
+        "fullPassed": false,
+        "metrics": null,
+        "targetMet": false,
+        "reused": false,
+        "artifactSha256": "6d3becfce97f0c3d09700838ff34de06d97d80958fc566f5cbdfd92c1f2c469a"
+      },
+      {
+        "id": "repeat-2/cheap-to-cheap-control",
+        "arm": "cheap-to-cheap-control",
+        "publicPassed": true,
+        "workerCostMicros": 2761,
+        "workerNormalizedMicros": 6926,
+        "seedCostMicros": 998,
+        "seedNormalizedMicros": 5054,
+        "chainCostMicros": 3759,
+        "chainNormalizedMicros": 11980,
+        "fullPassed": true,
+        "metrics": [
+          {
+            "size": 16,
+            "allocations": 112,
+            "bytes": 270,
+            "sha256": "35af612a8e04fab1ff3ae05b63b6718d555c39fae7b255ab490eedca6764cd04"
+          },
+          {
+            "size": 128,
+            "allocations": 604,
+            "bytes": 2090,
+            "sha256": "3e727946bde3bbf45b7634e89308762afccdaab499747fe073eeda5988b31023"
+          },
+          {
+            "size": 1024,
+            "allocations": 5217,
+            "bytes": 17346,
+            "sha256": "e2cb99df9f3420356be966896cdfe39e1300cafe47c4f9209f9f5cb2f8a15d58"
+          }
+        ],
+        "targetMet": false,
+        "reused": true,
+        "artifactSha256": "19ef3778b1b56166aa11e7e49f82ff93b2d297948567c33d75e7023b35e81bfd"
+      }
+    ],
+    "newNativeRuns": 5,
+    "reusedNativeRuns": 9,
+    "measures": [
+      {
+        "id": "repeat-0/cheap-to-cheap-control",
+        "scope": "public",
+        "name": "native-1",
+        "sha256": "0af1b5fa924bd833eeffc6cf6d20ddda79d6aae6eaf58cce5cbbc2b49f868d46"
+      },
+      {
+        "id": "repeat-1/strong-to-cheap",
+        "scope": "public",
+        "name": "native-2",
+        "sha256": "e344b79a58f6d90b1142736f1a9671c878ab0a4569f64eac5c09c55fff8a54b0"
+      },
+      {
+        "id": "repeat-2/strong-to-cheap",
+        "scope": "public",
+        "name": "native-3",
+        "sha256": "8ab2af71cc563a8ba678778340b759b263d514a8e26a8e29b22d6457eb3be38d"
+      },
+      {
+        "id": "repeat-0/cheap-to-cheap-control",
+        "scope": "full",
+        "name": "native-4",
+        "sha256": "ba44d233cf33ed1b26095d69ea58bf71680b2b9556593ce7f71b9010ce3cce35"
+      },
+      {
+        "id": "repeat-0/cheap-to-cheap-control",
+        "scope": "allocation",
+        "name": "native-5",
+        "sha256": "e9c5b5f78160a0d7112085a8258a3cf5484166d1de5537f79303299ed0a20159"
+      }
+    ],
+    "newModelCalls": 0,
+    "newCostMicros": 0
+  },
+  "newModelCalls": 6,
+  "newCostMicros": 22598,
+  "newNativeRunsTotal": 14,
+  "includedHistoricalSeedCostMicros": 13482,
+  "includedGenerationCostMicros": 36080,
+  "costInterpretation": "Each row chain cost includes its seed cost. The experiment reused each seed across three refinements, so sum of row chain costs is not actual physical spend. Historical seed cost is counted once per seed in includedGenerationCostMicros.",
+  "receiptHashes": {
+    "strict": {
+      "protocol": "b2a12d21ec22ecb6ddd489277cccfb5fd9049a1ec335ac4a677d95243f006645",
+      "result": "f9569a49323bd3a742aebef5993c10217ae99a32af2624652387b0555b1635be",
+      "audit": "728ae3588561b98c4e3657dca4ab6b99a06a3107dfe9933a977e9b96d297b95c"
+    },
+    "uniqueSearchReplay": {
+      "protocol": "7661e05b04bb033aa9ca489fe63dc0581cb544b5d60c89078772df14191812dc",
+      "result": "ff8974f37e4d555384afc4999af5667d419a97d952d3649e68cbf8fa4b106ecd",
+      "audit": "c1be9a61693a20bb0851f0b8d93a053ef754ddbecdc1476b3e33b6c2ae8c9226"
+    }
+  }
+}
