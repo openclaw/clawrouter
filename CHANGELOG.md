@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Pin Fusion gateway token-price estimates from eligible catalog offers, including service tiers and long-context rates.
+
 - Accept consistent nested cache-write token counts in Fusion gateway receipts while keeping tariff qualification with the caller.
 
 - Reserve complete Fusion gateway worker groups before dispatch and retain unknown-call costs while settling successful siblings.
