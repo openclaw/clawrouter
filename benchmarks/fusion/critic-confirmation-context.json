@@ -1,0 +1,35 @@
+{
+  "protocolSha256": "2e636d3ae297023898f050a6b865296d4c39c052a8f0689f114e802d686caed0",
+  "componentOnly": true,
+  "requiredCandidateFullPasses": 3,
+  "maximumRegressions": 0,
+  "componentPassed": false,
+  "additionalSolvedCases": 1,
+  "regressedCases": 0,
+  "observedQualityGain": true,
+  "newModelCalls": 9,
+  "newNativeChecks": 16,
+  "cases": [
+    {
+      "case": 1,
+      "sourceStudy": "prospective-line-range-confirmation-v624",
+      "sourcePair": 3,
+      "path": "distance/levenshtein.go",
+      "sourceArtifactSha256": "0d6876a661f046744ff9ad492f4b4430ceac46d9ad509dc5fc2ffc44b4a5e2e5"
+    },
+    {
+      "case": 2,
+      "sourceStudy": "prospective-edit-budget-comparison-v632",
+      "sourcePair": 2,
+      "path": "distance/levenshtein.go",
+      "sourceArtifactSha256": "d35b9f3365caa00be368029c2330d60f60a8db9193f7fdc3141c84f63071df47"
+    },
+    {
+      "case": 3,
+      "sourceStudy": "prospective-group-repair-v638",
+      "sourcePair": 1,
+      "path": "distance/levenshtein.go",
+      "sourceArtifactSha256": "7288f96ed6886add00fca82ccbfe3a6321cf37ea0fda3acccffcbf70798905ae"
+    }
+  ]
+}
