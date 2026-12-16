@@ -28,3 +28,13 @@ throw error;
 This is an opt-in adapter API. It does not catch arbitrary provider failures, retry inference, modify candidate code or change Worker defaults. It does not authenticate logs from untrusted processes. The source binding is meaningful only when the caller supplies the trusted inspector and its actual input path.
 
 The motivating malformed-import candidate was reproduced with the native inspector and changed from a thrown parser exception to a compiler rejection. Its already-settled model response was reused. A resumed experiment must separately preserve prior spending and report missing timing measurements honestly; recognizing a syntax error cannot reconstruct a lost timer.
+
+## Source-closure constraints
+
+`GoSourceConstraintError` carries a relative source path and an explicit reason: `external-import`, `cgo-import`, `embedded-files`, `missing-local-package` or `invalid-build-tag`. A verifier can raise it when a candidate violates the declared source closure. These are policy constraints, not claims that the corresponding features are invalid Go. Apply them only when the workload contract actually excludes those features.
+
+`identifyGoBuildConstraintError(error, path)` recognizes the trusted inspector's path-bound `parsing //go:build line` failure. Other command failures remain unclassified. It does not infer a source failure from a timeout, permission error, missing tool or arbitrary panic.
+
+At the candidate boundary, the caller can map a `GoSourceConstraintError` to `valid: false`, `passed: false`, `kind: 'compile-failed'`, with `sourceConstraint: {path, reason}` and its diagnostic. Keep missing root-module metadata and malformed verifier setup as infrastructure failures. A rejection must not authorize a retry of an already completed model request.
+
+The build-tag classifier accepts the exact requested path or its basename, because Go’s `MatchFile` diagnostic uses the basename. The returned error always retains the full requested relative path. A diagnostic naming another directory is not accepted as a suffix match.

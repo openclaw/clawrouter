@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Distinguish known Go source-closure and build-tag rejections from unexpected verifier infrastructure failures.
+
 - Record a held-out routing continuation with complete cost and correctness evidence, reused responses, and explicitly incomplete primary latency measurement.
 
 - Expose typed, source-bound Go parser failures so offline verifiers can reject malformed candidates without treating them as infrastructure outages.
