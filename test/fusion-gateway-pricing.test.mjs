@@ -1,0 +1,174 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { readFile } from 'node:fs/promises';
+import { createGatewayCatalogPricing } from '../scripts/fusion-gateway-pricing.mjs';
+import { createGatewayTransport } from '../scripts/fusion-gateway-transport.mjs';
+import { createGatewayWorkerInvoker } from '../scripts/fusion-gateway-workers.mjs';
+import { SpendLedger } from '../scripts/fusion-agent-benchmark.mjs';
+
+const base = (multiplier = 1) => ({ inputMicrosPerMillion: 1000000 * multiplier, outputMicrosPerMillion: 2000000 * multiplier,
+  cachedInputMicrosPerMillion: 100000 * multiplier, cacheWriteInputMicrosPerMillion: 1250000 * multiplier,
+  cacheWrite5mInputMicrosPerMillion: null, cacheWrite1hInputMicrosPerMillion: null });
+const long = (multiplier = 1) => ({ ...base(3 * multiplier), outputMicrosPerMillion: 4000000 * multiplier, thresholdInputTokens: 100 });
+const pricing = () => ({ ...base(), effectiveAt: '2026-10-18', source: 'https://provider.example/pricing', maxInputTokens: 1000,
+  maxRequestInputTokens: null, defaultMaxOutputTokens: 200, inputTokenOverhead: 10, longContext: long(),
+  serviceTiers: [{ ...base(), id: 'default', aliases: [], maxInputTokens: null, longContext: long() },
+    { ...base(2), id: 'priority', aliases: ['fast'], maxInputTokens: null, longContext: long(2) }] });
+const catalog = () => ({ version: 'clawrouter.client-catalog.v1', observedAt: '2026-12-17T00:00:00Z',
+  scope: { authType: 'proxy_key' }, providers: [{ id: 'example', allowed: true, executable: true,
+    models: [{ id: 'example/model', upstream: 'model', pricing_ref: 'model-v1', pricing: pricing() }],
+    routes: [{ endpoint: 'chat', methods: ['POST'], requestFormat: 'openai.chat_completions', responseFormat: 'openai.chat_completions' }],
+    offers: [{ modelId: 'example/model', endpoint: 'chat', route: '/v1/chat/completions', routeKind: 'unified', transport: 'http', eligible: true }] }] });
+const pin = value => createGatewayCatalogPricing({ catalog: value ?? catalog(), models: ['example/model'] });
+const receipt = (input = 80, output = 20, cached = 10, write = 4) => ({ model: 'example/model', reportedModel: 'model', serviceTier: 'default',
+  metadata: { provider: 'example' }, usage: { prompt_tokens: input, completion_tokens: output, total_tokens: input + output,
+    prompt_tokens_details: { cached_tokens: cached, cache_write_tokens: write }, completion_tokens_details: { reasoning_tokens: 5 } } });
+
+test('pins eligible chat pricing and snapshots provenance without retaining caller mutations', () => {
+  const source = catalog(), estimator = pin(source);
+  source.providers[0].models[0].pricing.serviceTiers[0].inputMicrosPerMillion = 0;
+  assert.equal(estimator.estimate(receipt()), 112);
+  assert.equal(estimator.costBasis, 'gateway_client_estimate');
+  assert.equal(estimator.pins[0].pricingRef, 'model-v1');
+  assert.match(estimator.pins[0].sha256, /^[a-f0-9]{64}$/);
+  assert.ok(Object.isFrozen(estimator.pins) && Object.isFrozen(estimator.pins[0]));
+});
+
+test('reserves every declared tier, context and cache rate before the served tier is known', () => {
+  const estimator = pin();
+  assert.equal(estimator.quote({ model: 'example/model', requestBytes: 200, maxCompletionTokens: 30 }), 1815);
+  for (const tier of ['default', 'priority', 'fast']) {
+    for (const input of [0, 100, 101, 1000]) {
+      const used = receipt(input, 20, Math.min(10, input), 0); used.serviceTier = tier;
+      assert.ok(estimator.estimate(used) <= estimator.quote({ model: 'example/model', requestBytes: 1000, maxCompletionTokens: 20 }));
+    }
+  }
+});
+
+test('uses the reported tier and exact long-context boundary, including cached input', () => {
+  const estimator = pin();
+  assert.equal(estimator.estimate(receipt(100, 20, 1, 0)), 140);
+  assert.equal(estimator.estimate(receipt(101, 20, 1, 0)), 381);
+  assert.equal(estimator.estimate({ ...receipt(), serviceTier: 'fast' }), 224);
+  assert.throws(() => estimator.estimate({ ...receipt(), serviceTier: null }), /tier_unqualified/);
+  assert.throws(() => estimator.estimate({ ...receipt(), serviceTier: 'auto' }), /tier_unqualified/);
+});
+
+test('endpoint overrides win without silently falling back when an override is unpriced', () => {
+  const source = catalog(), model = source.providers[0].models[0];
+  model.endpointPricing = { chat: { pricing_ref: 'chat-v2', pricing: pricing() } };
+  model.pricing = null;
+  assert.equal(pin(source).pins[0].pricingRef, 'chat-v2');
+  model.endpointPricing.chat.pricing = null;
+  assert.throws(() => pin(source), /pricing_unsupported/);
+});
+
+test('declines missing or ambiguous models, offers, protocols and request fees', () => {
+  const mutations = [
+    c => { c.providers[0].models = []; },
+    c => { c.providers.push(structuredClone(c.providers[0])); },
+    c => { c.providers[0].allowed = false; },
+    c => { c.providers[0].offers[0].eligible = false; },
+    c => { c.providers[0].offers[0].routeKind = 'native'; },
+    c => { c.providers[0].offers.push({ ...c.providers[0].offers[0], endpoint: 'other' }); },
+    c => { c.providers[0].offers[0].requestPricing = { unit: 'request' }; },
+    c => { c.providers[0].routes[0].requestPricing = { unit: 'request' }; },
+    c => { c.providers[0].routes[0].requestFormat = 'llm.messages'; },
+    c => { c.scope.authType = 'access'; },
+  ];
+  for (const mutate of mutations) { const source = catalog(); mutate(source); assert.throws(() => pin(source), /gateway_/); }
+});
+
+test('rejects unsupported prices, invalid integer rates and ambiguous tier aliases', () => {
+  const mutations = [
+    p => { p.unit = 'image_token'; }, p => { p.unpricedCosts = ['request_fee']; },
+    p => { p.anthropicModifiers = {}; }, p => { p.outputMicrosPerMillion = 0.5; },
+    p => { p.serviceTiers[0].aliases = ['priority']; }, p => { p.longContext.thresholdInputTokens = 0; },
+    p => { p.serviceTiers[0].cachedInputMicrosPerMillion = undefined; },
+  ];
+  for (const mutate of mutations) {
+    const source = catalog(); mutate(source.providers[0].models[0].pricing);
+    assert.throws(() => pin(source), /gateway_pricing_/);
+  }
+});
+
+test('never prices an unknown served identity or exceeds a tier context limit', () => {
+  const source = catalog(); source.providers[0].models[0].pricing.serviceTiers[1].maxInputTokens = 50;
+  const estimator = pin(source);
+  for (const value of [{ ...receipt(), reportedModel: 'other' }, { ...receipt(), metadata: { provider: 'other' } },
+    { ...receipt(), serviceTier: 'fast' }]) assert.throws(() => estimator.estimate(value), /unqualified/);
+  assert.throws(() => estimator.quote({ model: 'example/model', requestBytes: 200, maxCompletionTokens: 201 }), /request_unqualified/);
+});
+
+test('requires cache-write evidence and rejects unsupported usage rather than making it free', () => {
+  const estimator = pin();
+  const mutations = [
+    r => { delete r.usage.prompt_tokens_details.cache_write_tokens; },
+    r => { r.usage.prompt_tokens_details.audio_tokens = 1; },
+    r => { r.usage.completion_tokens_details.accepted_prediction_tokens = 1; },
+    r => { r.usage.prompt_tokens_details.cache_write_tokens_details = { ttl_12h_tokens: 4, ttl_30m_tokens: 0 }; },
+    r => { r.usage.prompt_tokens_details.cache_write_tokens_details = { ttl_30m_tokens: 3 }; },
+    r => { r.usage.prompt_tokens_details.cached_tokens = 80; },
+    r => { r.usage.total_tokens = 0; }, r => { r.usage.cost = 0.01; },
+  ];
+  for (const mutate of mutations) { const used = receipt(); mutate(used); assert.throws(() => estimator.estimate(used), /usage_unqualified/); }
+  const valid = receipt(); valid.usage.prompt_tokens_details.cache_write_tokens_details = { ttl_12h_tokens: 0, ttl_30m_tokens: 4 };
+  assert.equal(estimator.estimate(valid), 112);
+});
+
+test('supports explicit flat cards without guessing an unlisted premium tier', () => {
+  for (const tiers of [undefined, []]) {
+    const source = catalog(); source.providers[0].models[0].pricing.serviceTiers = tiers;
+    const estimator = pin(source);
+    assert.equal(estimator.estimate({ ...receipt(), serviceTier: null }), 112);
+    assert.throws(() => estimator.estimate({ ...receipt(), serviceTier: 'priority' }), /tier_unqualified/);
+    assert.ok(estimator.quote({ model: 'example/model', requestBytes: 200, maxCompletionTokens: 30 }) > 0);
+  }
+});
+
+test('rounds a combined integer sum exactly even when intermediate products exceed 2^53', () => {
+  const source = catalog(), price = source.providers[0].models[0].pricing;
+  Object.assign(price, { inputMicrosPerMillion: 123456789, outputMicrosPerMillion: 987654321,
+    maxInputTokens: 100000000, serviceTiers: undefined, longContext: null });
+  const used = receipt(99999999, 20, 0, 0);
+  assert.equal(pin(source).estimate(used), Number((99999999n * 123456789n + 20n * 987654321n + 999999n) / 1000000n));
+});
+
+test('rejects costs that cannot be represented as safe microUSD integers', () => {
+  const source = catalog(), price = source.providers[0].models[0].pricing;
+  Object.assign(price, { inputMicrosPerMillion: Number.MAX_SAFE_INTEGER,
+    maxInputTokens: Number.MAX_SAFE_INTEGER, serviceTiers: undefined, longContext: null });
+  assert.throws(() => pin(source).estimate(receipt(Number.MAX_SAFE_INTEGER - 1000, 20, 0, 0)), /pricing_overflow/);
+});
+
+test('prices the bundled Luna and Sol cards against recorded-shaped usage', async () => {
+  const snapshot = JSON.parse(await readFile(new URL('../worker/generated/provider-snapshot.json', import.meta.url)));
+  const source = catalog(), provider = snapshot.providers.find(p => p.id === 'openai');
+  source.providers[0].id = 'openai';
+  source.providers[0].models = provider.models.filter(model => ['openai/gpt-6-luna', 'openai/gpt-6.1-sol'].includes(model.id));
+  source.providers[0].offers = source.providers[0].models.map(model => ({ ...source.providers[0].offers[0], modelId: model.id }));
+  const estimator = createGatewayCatalogPricing({ catalog: source, models: source.providers[0].models.map(model => model.id) });
+  const usage = { prompt_tokens: 7036, completion_tokens: 1465, total_tokens: 8501,
+    prompt_tokens_details: { cached_tokens: 7033, cache_write_tokens: 0,
+      cache_write_tokens_details: { ttl_12h_tokens: 0, ttl_30m_tokens: 0 } }, completion_tokens_details: { reasoning_tokens: 1399 } };
+  assert.equal(estimator.estimate({ model: 'openai/gpt-6-luna', reportedModel: 'gpt-6-luna-2026-09-25',
+    serviceTier: 'default', usage, metadata: { provider: 'openai' } }), 804);
+  assert.ok(estimator.quote({ model: 'openai/gpt-6.1-sol', requestBytes: 15000, maxCompletionTokens: 8192 }) > 804);
+});
+
+test('connects pinned pricing to group accounting and holds an unrecognized tier', async () => {
+  const estimator = pin(); let unknown = false;
+  const gateway = createGatewayTransport({ baseUrl: 'https://router.example', apiKey: 'fake-key', fetcher: async () => {
+    const used = receipt(); return Response.json({ model: 'model', service_tier: unknown ? 'unlisted' : 'default',
+      usage: used.usage, choices: [{ message: { role: 'assistant', content: 'answer' }, finish_reason: 'stop' }] },
+    { headers: { 'x-clawrouter-upstream-provider': 'example' } });
+  } });
+  const ledger = new SpendLedger({ trialBudgetMicros: 100000, campaignBudgetMicros: 100000, priorCostMicros: 0 }, async () => {});
+  const invoke = createGatewayWorkerInvoker({ transport: gateway, ledger, trialId: 'priced', ...estimator });
+  const request = id => [{ id, body: { model: 'example/model', messages: [{ role: 'user', content: 'fix' }], max_completion_tokens: 100 } }];
+  assert.equal((await invoke(request('first'))).costMicros, 112);
+  unknown = true;
+  await assert.rejects(invoke(request('second')), /accounting_failed/);
+  assert.equal(ledger.attempts[1].costMicros, null);
+  assert.equal(ledger.blocked, true);
+});
