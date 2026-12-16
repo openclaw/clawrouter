@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Record the complete low-effort draft, verified repair and fresh-fallback comparison against current routing and direct strong controls.
+
 - Record the controlled low-versus-medium initial-draft reasoning-effort study with complete correctness and cost gates.
 
 - Record the paired fresh-draft repair comparison with physical versus attributed costs and explicit shared outcomes.

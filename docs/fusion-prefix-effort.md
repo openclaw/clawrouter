@@ -26,3 +26,5 @@ Against Sol alone, low effort met every frozen paired gate: 93.8% less model cos
 The experiment made 9 physical model calls and 19 native checks for $0.023825 in new model usage. Costs are computed from frozen tariffs and recorded provider usage; they are not a billing invoice audit. The [results and all decoded output patches](fusion-prefix-effort-results.json) retain every trial outcome. Deterministic replay checked every generation and native receipt without new calls. Published hashes identify the private evidence but do not make the raw receipts publicly verifiable.
 
 This is an initial-draft comparison on one exposed task with three draws per arm. It does not establish full repair-workflow improvement or population performance. No routing default, numeric guard, Worker path or deployment changed. A full-workflow follow-up must include any repairs and fallback costs before considering promotion.
+
+The [complete low-effort workflow comparison](fusion-low-effort-workflow.md) follows up with independent initial drafts, any required repairs and fresh fallback, retaining the unchanged route and direct Sol controls.

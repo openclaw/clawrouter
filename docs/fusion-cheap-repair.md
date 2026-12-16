@@ -54,3 +54,5 @@ Raw provider/native receipts remain private. The published hashes and patches su
 The [timed comparison with matched strong controls](fusion-repair-timing.md) follows up with fresh strong responses and measures the complete conditional repair stage.
 
 The [full-workflow follow-up](fusion-full-repair.md) retained a latency regression despite all 27 outputs passing. Its candidate had different initial failure frequencies from the independent controls. Keep that limitation separate from the conditional repair result above.
+
+The [low-effort full-workflow study](fusion-low-effort-workflow.md) changes the initial draft effort and measures the complete configured repair/fallback path on two exposed tasks.
