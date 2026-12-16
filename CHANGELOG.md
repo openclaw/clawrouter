@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Report the two-repository Fusion batch comparison, including its failed cost/time gate and complete verification.
+
 - Add opt-in line-boundary preservation for Fusion replacements that omit a trailing newline before untouched source.
 
 - Report the shared-context Fusion smoke failure and fresh compiler-fallback verification.
