@@ -18,7 +18,7 @@ function verificationOutcome(value, expectedTests) {
     throw new Error('gateway_verification_incomplete');
   }
   // The verifier must explicitly attest a conclusive compiler rejection. No
-  // tests ran, so this can reject an artifact but can never accept one.
+  // complete suite passed, so this can reject an artifact but never accept one.
   if (value.kind === 'compile-failed') {
     if (value.passed !== false || value.assertions !== 0) throw new Error('gateway_verification_incomplete');
     return { kind: 'compile-failed', valid: true, assertions: 0, passed: false };
@@ -29,19 +29,21 @@ function verificationOutcome(value, expectedTests) {
   return { valid: true, assertions: expectedTests, passed: value.passed };
 }
 
-/** A bounded file-worker draft plus one fresh fallback. The caller supplies an
+/** A bounded file-worker draft, optional localized repair and one fresh fallback. The caller supplies an
  * isolated whole-task verifier; no generated code executes in this module. */
 export async function runGatewayScopedRepair({ transport, pricing, ledger, trialId, task, originals,
   expectedDigests, instruction, workers, fallbackModel, verify, contextFiles = [], expectedTests,
   maxCompletionTokens = 8192, reasoningEffort = 'medium', deadlineMs = 300000,
-  relocateUniqueSearch = false, goImportInspections = [], editFormat = 'anchored', preserveLineBoundaries = false, signal }) {
+  relocateUniqueSearch = false, goImportInspections = [], editFormat = 'anchored', preserveLineBoundaries = false,
+  repairWorkerOnCompileFailure = false, signal }) {
   if (typeof verify !== 'function' || !Number.isSafeInteger(expectedTests) || expectedTests < 1
     || typeof instruction !== 'string' || !instruction.trim() || Buffer.byteLength(instruction) > 32768
     || !Number.isSafeInteger(deadlineMs) || deadlineMs < 1 || deadlineMs > 1800000
     || signal !== undefined && !(signal instanceof AbortSignal)
     || typeof relocateUniqueSearch !== 'boolean' || pricing?.costBasis !== 'gateway_client_estimate'
     || !Array.isArray(pricing.pins) || !['anchored', 'line-range'].includes(editFormat)
-    || typeof preserveLineBoundaries !== 'boolean' || preserveLineBoundaries && editFormat !== 'line-range') {
+    || typeof preserveLineBoundaries !== 'boolean' || preserveLineBoundaries && editFormat !== 'line-range'
+    || typeof repairWorkerOnCompileFailure !== 'boolean') {
     throw new Error('invalid_gateway_repair');
   }
   const snapshot = structuredClone({ task, originals, expectedDigests, workers, contextFiles, goImportInspections });
@@ -105,6 +107,7 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
     if (!Number.isSafeInteger(amount) || amount < 0) throw new Error('gateway_repair_quote_invalid');
   }
   const attempts = [], admissions = [], verifications = [];
+  let workerRepairHint = null;
   const admit = (row, scope, phase) => {
     const receipt = row.receipt;
     if (receipt.disposition === 'refused' || hasNativeSafetyNotice(receipt.content)) throw new Error('provider_refused');
@@ -149,7 +152,18 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
     try { result = await verify(structuredClone(files), { phase, signal: callSignal }); }
     catch { throw new Error('gateway_verification_failed'); }
     const tests = verificationOutcome(result, expectedTests);
-    verifications.push({ phase, ...tests });
+    if (phase === 'initial' && repairWorkerOnCompileFailure && result.workerRepair !== undefined) {
+      const hint = result.workerRepair;
+      if (tests.kind !== 'compile-failed' || !hint || typeof hint !== 'object' || Array.isArray(hint)
+        || Object.keys(hint).sort().join(',') !== 'feedback,path'
+        || !roster.some(worker => worker.path === hint.path)
+        || typeof hint.feedback !== 'string' || !hint.feedback.trim() || Buffer.byteLength(hint.feedback) > 12000) {
+        throw new Error('invalid_gateway_worker_repair');
+      }
+      workerRepairHint = { path: hint.path, feedback: hint.feedback };
+    }
+    verifications.push({ phase, ...tests,
+      ...(phase === 'initial' && workerRepairHint ? { repairPath: workerRepairHint.path } : {}) });
     return tests;
   };
   try {
@@ -159,20 +173,34 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
         const group = await invoke(phase === 'initial' ? initialRequests : fallbackRequests, { signal: callSignal });
         attempts.push(...group.attempts.map(attempt => ({ phase, ...attempt })));
         if (phase === 'initial') {
-          let combined;
-          try {
-            combined = await composeScopedEdits({ task: frozenTask, originals: source, expectedDigests: digests,
-              relocateUniqueSearch, workers: group.receipts.map((row, i) => ({ id: row.id, path: roster[i].path,
-                edits: admit(row, roster[i].path, phase) })),
-              verify: async files => (await check(files, phase, callSignal)).passed });
-          } catch (error) {
-            // Valid per-file batches can exceed the shared payload limit only
-            // when combined. This rejects the draft, not its paid accounting.
-            if (error?.code !== 'ERR_ASSERTION' || error.message.split('\n')[0] !== 'edit_payload_too_large') throw error;
-            return { artifact: null, tests: null, costMicros: group.costMicros };
+          let costMicros = group.costMicros;
+          const batches = group.receipts.map((row, i) => ({ id: row.id, path: roster[i].path,
+            edits: admit(row, roster[i].path, phase) }));
+          const combine = async checkPhase => {
+            try {
+              return await composeScopedEdits({ task: frozenTask, originals: source, expectedDigests: digests,
+                relocateUniqueSearch, workers: batches,
+                verify: async files => (await check(files, checkPhase, callSignal)).passed });
+            } catch (error) {
+              // Shared payload overflow rejects the batch, not its paid accounting.
+              if (error?.code !== 'ERR_ASSERTION' || error.message.split('\n')[0] !== 'edit_payload_too_large') throw error;
+              return { files: null };
+            }
+          };
+          let combined = await combine(phase);
+          if (!combined.files && workerRepairHint) {
+            const index = roster.findIndex(worker => worker.path === workerRepairHint.path);
+            const body = structuredClone(initialRequests[index].body);
+            body.messages.push({ role: 'assistant', content: group.receipts[index].receipt.content },
+              { role: 'user', content: 'Correct your previous edit batch using this public compiler feedback. Return a complete replacement edit batch for your assigned file. All edit coordinates still refer to the frozen original; the diagnostic refers to the rejected candidate.\n' + workerRepairHint.feedback });
+            const repaired = await invoke([{ id: 'fusion-worker-repair', body }], { signal: callSignal });
+            attempts.push(...repaired.attempts.map(attempt => ({ phase: 'worker-repair', ...attempt })));
+            costMicros += repaired.costMicros;
+            batches[index].edits = admit(repaired.receipts[0], roster[index].path, 'worker-repair');
+            combined = await combine('worker-repair');
           }
           return { artifact: combined.files ? { files: combined.files } : null,
-            tests: combined.files ? verifications.at(-1) : null, costMicros: group.costMicros };
+            tests: combined.files ? verifications.at(-1) : null, costMicros };
         }
         const edits = admit(group.receipts[0], null, phase);
         if (edits === null) return { artifact: null, tests: null, costMicros: group.costMicros };
