@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Run bounded, accounted Fusion source discovery through a gateway model before assigning repair workers.
+
 - Allow evaluator-declared canonical test changes during Fusion task qualification while retaining the original strict result.
 
 - Discover and select existing Fusion source files through bounded read-only tools before assigning workers.
