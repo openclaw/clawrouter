@@ -1,0 +1,62 @@
+--- a/repr.go
++++ b/repr.go
+@@ -189,16 +189,20 @@
+ 
+ // showType is true if struct types should be shown. isAnyValue is true if the containing value is an "any" type.
+ func (p *Printer) reprValue(seen map[reflect.Value]bool, v reflect.Value, indent string, showStructType bool, isAnyValue bool) { // nolint: gocyclo
+-	if seen[v] {
+-		fmt.Fprint(p.w, "...")
+-		return
+-	}
+-	seen[v] = true
+-	defer delete(seen, v)
+-
+ 	if v.Kind() == reflect.Invalid || (v.Kind() == reflect.Ptr || v.Kind() == reflect.Map || v.Kind() == reflect.Chan || v.Kind() == reflect.Slice || v.Kind() == reflect.Func || v.Kind() == reflect.Interface) && v.IsNil() {
+ 		fmt.Fprint(p.w, "nil")
+ 		return
++	}
++	if v.Kind() == reflect.Ptr || v.Kind() == reflect.Map || v.Kind() == reflect.Slice {
++		if seen[v] {
++			if v.Kind() == reflect.Ptr {
++				fmt.Fprint(p.w, "&...")
++			} else {
++				fmt.Fprint(p.w, "...")
++			}
++			return
++		}
++		seen[v] = true
+ 	}
+ 	t := v.Type()
+ 
+@@ -299,7 +303,7 @@
+ 					continue
+ 				}
+ 
+-				if p.omitZero && ((ft.Implements(isZeroerType) && f.CanInterface() && f.Interface().(isZeroer).IsZero()) || f.IsZero()) {
++				if p.omitZero && (customIsZero(f) || f.IsZero()) {
+ 					continue
+ 				}
+ 
+@@ -386,6 +390,22 @@
+ 	}
+ }
+ 
++func customIsZero(v reflect.Value) bool {
++	for v.IsValid() && v.Kind() == reflect.Interface {
++		if v.IsNil() {
++			return false
++		}
++		v = v.Elem()
++	}
++	if !v.IsValid() || !v.CanInterface() || !v.Type().Implements(isZeroerType) {
++		return false
++	}
++	if v.Kind() == reflect.Ptr && v.IsNil() {
++		return true
++	}
++	return v.Interface().(isZeroer).IsZero()
++}
++
+ func asTime(v reflect.Value) (time.Time, bool) {
+ 	if !v.CanInterface() {
+ 		return time.Time{}, false

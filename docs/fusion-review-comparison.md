@@ -39,3 +39,5 @@ Before using this controller for paid comparisons, the [challenger qualification
 The public/full source projections and existing prompt context were preserved. Kong includes its previously omitted original `build.go`; repr includes its original regression test file. These are already-exposed development tasks, not new holdouts. Nine native checks and receipt replay establish current fixture validity, not new model performance or a collaboration gain. No model calls were made for qualification.
 
 Raw qualification receipts remain private; the published hashes identify them but do not independently authenticate execution.
+
+The [three-source smoke result](fusion-challenger-review.md) reports the first fresh comparison with these qualified inputs and its failed continuation target.

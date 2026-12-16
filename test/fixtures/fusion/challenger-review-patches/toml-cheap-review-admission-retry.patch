@@ -1,0 +1,49 @@
+--- a/marshaler.go
++++ b/marshaler.go
+@@ -478,10 +478,10 @@
+ 
+ 	e.writeComment(comment, headerIndent)
+ 
+-	e.writeIndent(headerIndent)
+ 	if commented {
+ 		e.buf = append(e.buf, "# "...)
+ 	}
++	e.writeIndent(headerIndent)
+ 	e.buf = append(e.buf, '[')
+ 	if array {
+ 		e.buf = append(e.buf, '[')
+@@ -528,10 +528,10 @@
+ 
+ 	e.writeComment(ent.options.comment, indent)
+ 
+-	e.writeIndent(indent)
+ 	if commented {
+ 		e.buf = append(e.buf, "# "...)
+ 	}
++	e.writeIndent(indent)
+ 	e.buf = e.appendKey(e.buf, ent.key)
+ 	e.buf = append(e.buf, " = "...)
+ 
+@@ -545,10 +545,22 @@
+ 		valueIndent = 0
+ 	}
+ 
++	valueStart := len(e.buf)
+ 	var err error
+ 	e.buf, err = e.appendValue(e.buf, ent.value, ent.options, valueIndent)
+ 	if err != nil {
+ 		return err
++	}
++	if commented {
++		valueEnd := len(e.buf)
++		commentedValue := make([]byte, 0, valueEnd-valueStart+8)
++		for i := valueStart; i < valueEnd; i++ {
++			if i > valueStart && e.buf[i-1] == '\n' {
++				commentedValue = append(commentedValue, "# "...)
++			}
++			commentedValue = append(commentedValue, e.buf[i])
++		}
++		e.buf = append(e.buf[:valueStart], commentedValue...)
+ 	}
+ 	e.buf = append(e.buf, '\n')
+ 	e.lastWasHeader = false

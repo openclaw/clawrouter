@@ -1,0 +1,147 @@
+--- a/callbacks.go
++++ b/callbacks.go
+@@ -133,39 +133,45 @@
+ // Returns a slice of bound methods that can be called directly.
+ func getMethods(value reflect.Value, name string) (methods []reflect.Value) {
+ 	if value.Kind() == reflect.Ptr {
++		if value.IsNil() {
++			return
++		}
+ 		value = value.Elem()
+ 	}
+ 	if !value.IsValid() {
+ 		return
+ 	}
+ 
+-	if method := getMethod(value, name); method.IsValid() {
++	method := getMethod(value, name)
++	if method.IsValid() {
+ 		methods = append(methods, method)
++	}
++	var methodPointer uintptr
++	if method.IsValid() {
++		methodPointer = method.Pointer()
+ 	}
+ 
+ 	if value.Kind() != reflect.Struct {
+ 		return
+ 	}
+-	// If the current value is a struct, also consider embedded fields.
+-	// Two kinds of embedded fields are considered if they're exported:
+-	//
+-	//   - standard Go embedded fields
+-	//   - fields tagged with `embed:""`
++	// Also consider exported embedded fields, including fields tagged with `embed:""`.
+ 	t := value.Type()
+ 	for i := 0; i < value.NumField(); i++ {
+ 		fieldValue := value.Field(i)
+ 		field := t.Field(i)
+-
+ 		if !field.IsExported() {
+ 			continue
+ 		}
+-
+-		// Consider a field embedded if it's actually embedded
+-		// or if it's tagged with `embed:""`.
+ 		_, isEmbedded := field.Tag.Lookup("embed")
+-		isEmbedded = isEmbedded || field.Anonymous
+-		if isEmbedded {
+-			methods = append(methods, getMethods(fieldValue, name)...)
++		if !field.Anonymous && !isEmbedded {
++			continue
++		}
++		for _, embeddedMethod := range getMethods(fieldValue, name) {
++			// A promoted method is already invoked through the enclosing value.
++			if methodPointer != 0 && embeddedMethod.Pointer() == methodPointer {
++				continue
++			}
++			methods = append(methods, embeddedMethod)
+ 		}
+ 	}
+ 	return
+--- a/context.go
++++ b/context.go
+@@ -232,13 +232,11 @@
+ 			value = node.Target
+ 			desc = node.Path()
+ 		}
+-		if validate := isValidatable(value); validate != nil {
+-			if err := validate.Validate(c); err != nil {
+-				if desc != "" {
+-					return fmt.Errorf("%s: %w", desc, err)
+-				}
+-				return err
+-			}
++		if err := validateEmbedded(value, c, 0); err != nil {
++			if desc != "" {
++				return fmt.Errorf("%s: %w", desc, err)
++			}
++			return err
+ 		}
+ 	}
+ 	for _, resolver := range c.combineResolvers() {
+@@ -1178,6 +1176,64 @@
+ 	return nil
+ }
+ 
++func validateEmbedded(value reflect.Value, c *Context, inheritedMethod uintptr) error {
++	if !value.IsValid() {
++		return nil
++	}
++	if value.Kind() == reflect.Interface {
++		if value.IsNil() {
++			return nil
++		}
++		value = value.Elem()
++	}
++
++	method := getMethod(value, "Validate")
++	methodPointer := uintptr(0)
++	if method.IsValid() {
++		methodPointer = method.Pointer()
++	}
++	if validate := isValidatable(value); validate != nil && methodPointer != inheritedMethod {
++		if err := validate.Validate(c); err != nil {
++			return err
++		}
++	}
++	if methodPointer == 0 {
++		methodPointer = inheritedMethod
++	}
++
++	for value.Kind() == reflect.Ptr {
++		if value.IsNil() {
++			return nil
++		}
++		value = value.Elem()
++	}
++	if value.Kind() == reflect.Slice && value.Type() == reflect.TypeOf(Plugins{}) {
++		for i := 0; i < value.Len(); i++ {
++			if err := validateEmbedded(value.Index(i), c, 0); err != nil {
++				return err
++			}
++		}
++		return nil
++	}
++	if value.Kind() != reflect.Struct {
++		return nil
++	}
++	for i := 0; i < value.NumField(); i++ {
++		field := value.Type().Field(i)
++		if !field.IsExported() {
++			continue
++		}
++		_, isEmbedded := field.Tag.Lookup("embed")
++		if !field.Anonymous && !isEmbedded {
++			continue
++		}
++		if err := validateEmbedded(value.Field(i), c, methodPointer); err != nil {
++			return err
++		}
++	}
++	return nil
++}
++
+ func atLeastOneEnvSet(envs []string) bool {
+ 	for _, env := range envs {
+ 		if _, ok := os.LookupEnv(env); ok {
