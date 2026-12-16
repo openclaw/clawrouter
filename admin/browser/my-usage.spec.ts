@@ -168,6 +168,30 @@ test('filters, grouping and 30d range use exact bounded query parameters', async
   await expect(page.getByLabel('Model (exact)', { exact: true })).toHaveValue('');
 });
 
+test('a failed rolling preset keeps only matching totals and can clear a failed filter', async ({ page }) => {
+  let fail = false;
+  const queries = await mockUsage(page, (url, reply) => {
+    if (fail && url.pathname.endsWith('/report')) return reply({error:{message:'Usage unavailable'}}, 503);
+  });
+  await page.goto('/dashboard/my-usage');
+  const week = page.getByRole('button', {name:'Last 7 days'});
+  const header = page.locator('.connectionMeta strong');
+  await expect(summary(page).locator('time')).toBeVisible();
+  fail = true;
+  await week.click();
+  await expect(header).toHaveText('Report stale');
+  await advanced(page);
+  await page.getByLabel('Model (exact)', {exact:true}).fill('other-model');
+  await week.click();
+  await expect(header).toHaveText('Report unavailable');
+  fail = false;
+  await page.getByRole('button', {name:'Clear filters'}).click();
+  await expect(summary(page).locator('.personalGlance')).toBeVisible();
+  const params = queries.filter(url => url.pathname.endsWith('/report')).at(-1)!.searchParams;
+  expect(params.get('days')).toBe('7');
+  expect(params.has('model')).toBe(false);
+});
+
 test('loading, report error, retry and empty coverage never imply zero price', async ({ page }) => {
   let attempt = 0;
   const { promise: gate, resolve: release } = Promise.withResolvers<void>();

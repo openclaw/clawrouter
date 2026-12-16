@@ -30,8 +30,20 @@ export function useUsageReport({request,scope,active,full,policyScope}:UsageHook
   const roots=useRef(new Set<string>()),cache=useRef(new Map<string,CompleteUsageReport>()),pages=useRef(new Map<string,CompleteUsageEvents>()),exportController=useRef<AbortController|null>(null),base=useRef<CompleteUsageQuery|null>(null);
   const scopeKey=JSON.stringify([audience,scope.origin,scope.epoch,scope.session.auth,scope.session.role,scope.session.email,scope.session.subject,scope.session.tenantId,policyScope]);
   const params=selection.query?completeQueryString(selection.query,audience,selection.cut?undefined:selection.rangeInput):new URLSearchParams({days:String(selection.days),groupBy:audience==='admin'?'user':'model'});
-  if(!selection.query&&selection.presetQuery){const exact=completeQueryString({...selection.presetQuery,from:0,to:0},audience);for(const [key,value]of exact)if(key!=='from'&&key!=='to')params.set(key,value);}
-  const selectionKey = selection.query ? JSON.stringify({...selection.query, ...selection.rangeInput}) : params.toString();
+  const selected = new URLSearchParams(params);
+  if (!selection.query) {
+    const preset = selection.presetQuery ?? usageQueryTemplate(audience);
+    for (const [key, value] of completeQueryString({...preset, from:0, to:0}, audience)) {
+      if (key === 'from' || key === 'to') continue;
+      selected.set(key, value);
+      if (selection.presetQuery) params.set(key, value);
+    }
+  } else if (selection.rangeInput) {
+    selected.set('from', selection.rangeInput.from);
+    selected.set('to', selection.rangeInput.to);
+  }
+  selected.sort();
+  const selectionKey = selected.toString();
   params.set('intent',full?'browse':'summary');if(full&&selection.cut)params.set('cut',selection.cut);
   const queryKey=scopeKey+':'+params.toString()+':'+revision,endpoint=usageEndpoint(audience);
   const visible:ReadState<CompleteUsageReport>=rangeError?{key:queryKey,loading:false,error:rangeError,state:'invalid_range'}:active&&report.key===queryKey&&scope.isCurrent()?report:{key:queryKey,loading:active,error:''};
@@ -221,7 +233,11 @@ export function usePersonalUsage(options:UsageHookOptions){
     if(days){complete.preset(days,{...template,timezone:next.timezone,groupBy:next.groupBy,filters});return;}
     complete.customRange({...template,groupBy:next.groupBy,filters},{from:next.from,to:next.to,timezone:next.timezone});
   }
-  function clearFilters(){complete.customRange({...template,filters:{},rankOffset:0},{from:controls.from,to:controls.to,timezone:controls.timezone},Boolean(complete.report.error));}
+  function clearFilters() {
+    const cleared = {...template, filters:{}, rankOffset:0};
+    if (complete.rollingDays && !complete.rangeInput && !v) return complete.preset(complete.rollingDays, cleared);
+    complete.customRange(cleared, {from:controls.from, to:controls.to, timezone:controls.timezone}, Boolean(complete.report.error));
+  }
   return {...complete,active:options.active,controls,clearFilters,setControls:(next:PersonalUsageQuery)=>change(next),choosePreset:(days:7|30,next:PersonalUsageQuery)=>change(next,days)};
 }
 export type PersonalUsageData=ReturnType<typeof usePersonalUsage>;
