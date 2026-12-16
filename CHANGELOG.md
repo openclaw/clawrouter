@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Add an opt-in scoped Fusion CLI with catalog pricing, persistent accounting and verified output artifacts.
+
 - Report small-worker Fusion cost savings and the failed paired latency gate.
 
 - Report stronger-model Fusion repair results and the failed cost/time gate.
