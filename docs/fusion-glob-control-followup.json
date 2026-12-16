@@ -1,0 +1,194 @@
+{
+  "classification": "post-hoc-import-recovery-and-constructor-diagnostic",
+  "productionQualified": false,
+  "recovery": {
+    "id": "cheap-self-import",
+    "passed": true,
+    "originalPassed": true,
+    "publicPassed": true,
+    "oracle": {
+      "actualSha256": "dabfd26378f4d3bc975d149c1ec3faea0a1dfb7a5f2af6bf80cd7448f4bb430f",
+      "comparisons": 95506,
+      "expectedSha256": "dabfd26378f4d3bc975d149c1ec3faea0a1dfb7a5f2af6bf80cd7448f4bb430f",
+      "inputs": 2809,
+      "mismatches": 0,
+      "patterns": 17,
+      "preview": [],
+      "variant": "original"
+    },
+    "contracts": {
+      "rows": [
+        {
+          "outcomes": {
+            "both-unicode": true,
+            "empty-input": true,
+            "left-unicode": true,
+            "nonempty-value": true,
+            "right-ascii": true,
+            "right-unicode": true,
+            "wrong-suffix": false
+          },
+          "variant": "original"
+        }
+      ],
+      "timings": [
+        {
+          "repetitions": 3,
+          "size": 512,
+          "totalNs": 17165,
+          "variant": "original"
+        },
+        {
+          "repetitions": 3,
+          "size": 1024,
+          "totalNs": 34207,
+          "variant": "original"
+        },
+        {
+          "repetitions": 3,
+          "size": 2048,
+          "totalNs": 82247,
+          "variant": "original"
+        }
+      ],
+      "expected": {
+        "right-unicode": true,
+        "right-ascii": true,
+        "left-unicode": true,
+        "both-unicode": true,
+        "empty-input": true,
+        "wrong-suffix": false,
+        "nonempty-value": true
+      }
+    },
+    "reason": "qualified-correctness-repair",
+    "publicScaling": [
+      {
+        "repetitions": 3,
+        "size": 512,
+        "totalNs": 17082,
+        "variant": "original"
+      },
+      {
+        "repetitions": 3,
+        "size": 1024,
+        "totalNs": 35998,
+        "variant": "original"
+      },
+      {
+        "repetitions": 3,
+        "size": 2048,
+        "totalNs": 68246,
+        "variant": "original"
+      }
+    ],
+    "rejectScalingPassed": true,
+    "sourceFiles": [
+      {
+        "path": "match/btree.go",
+        "sha256": "76f00bfc5cb6752ee1b74502d13173b06c02add46e2138284d25106d8e111102"
+      },
+      {
+        "path": "match/row.go",
+        "sha256": "53e0587b5e279506f2182cb53f8eb674b2722ccbd00976ff82b20b0cc0cc2b02"
+      },
+      {
+        "path": "match/segments.go",
+        "sha256": "efcad259e25ad67fc75bc0cbbe376a3a85cb614d80cc461dfd54a163a3a8f422"
+      }
+    ],
+    "patch": {
+      "path": "fusion-glob-control-recovered.patch",
+      "sha256": "d90f4bedf3cad7041ae2c55018014c23e79b476eb27882f9a15e36ffec3e8032"
+    }
+  },
+  "recoveryLineageCostMicros": 8219,
+  "recoveryLineageNormalizedMicros": 9539,
+  "constructorRows": [
+    {
+      "outcomes": {
+        "super-first-long": true,
+        "super-first-unicode": true,
+        "super-last-long": true,
+        "super-last-unicode": true
+      },
+      "variant": "original",
+      "passed": true
+    },
+    {
+      "outcomes": {
+        "super-first-long": true,
+        "super-first-unicode": true,
+        "super-last-long": true,
+        "super-last-unicode": true
+      },
+      "variant": "cheap",
+      "passed": true
+    },
+    {
+      "outcomes": {
+        "super-first-long": false,
+        "super-first-unicode": false,
+        "super-last-long": true,
+        "super-last-unicode": true
+      },
+      "variant": "strong",
+      "passed": false
+    },
+    {
+      "outcomes": {
+        "super-first-long": true,
+        "super-first-unicode": true,
+        "super-last-long": true,
+        "super-last-unicode": true
+      },
+      "variant": "cross",
+      "passed": true
+    },
+    {
+      "outcomes": {
+        "super-first-long": false,
+        "super-first-unicode": false,
+        "super-last-long": true,
+        "super-last-unicode": true
+      },
+      "variant": "strongself",
+      "passed": false
+    },
+    {
+      "outcomes": {
+        "super-first-long": true,
+        "super-first-unicode": true,
+        "super-last-long": true,
+        "super-last-unicode": true
+      },
+      "variant": "recovered",
+      "passed": true
+    }
+  ],
+  "constructorExpected": {
+    "super-first-long": true,
+    "super-first-unicode": true,
+    "super-last-long": true,
+    "super-last-unicode": true
+  },
+  "newModelCalls": 0,
+  "newCostMicros": 0,
+  "newNativeRuns": 6,
+  "fixture": {
+    "path": "fusion-glob-anyof_test.go.txt",
+    "sha256": "43cad096f4af048d408de6f5e01e898ce4ab3adddad08efc9357114b4522f983"
+  },
+  "hashes": {
+    "cached-glob-import-recovery-v427": {
+      "protocol": "0a850d86943fb78023d244df59c4cdd97998d2e176fb79258f3e51074a89a0f5",
+      "result": "4a100441bc2cf8afef20963944916eb047233d19d198d3cad7311151c23d14be",
+      "audit": "93a86d2234582bf219008cd43fc6aa9c70a8256a7ec1d395ee5e34b0be501e28"
+    },
+    "cached-glob-anyof-v428": {
+      "protocol": "c2ad1a586d29c65332dd5d3ec4cdf2af9a11a8c230a3a14df3c45fc1bef62f54",
+      "result": "6a3f3d00baeb931e786dea935319bd26788c67bbc3bf8a0b0acee33fc1a521e6",
+      "audit": "a83b155be479481ff5ed74f58a3622fe679d98a02db3c4a2672c82f5c45b5dc7"
+    }
+  }
+}

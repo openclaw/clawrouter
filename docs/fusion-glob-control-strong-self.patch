@@ -1,0 +1,203 @@
+--- a/match/btree.go
++++ b/match/btree.go
+@@ -57,74 +57,65 @@
+ 
+ func (self BTree) Match(s string) bool {
+ 	inputLen := len(s)
+-
+-	// self.Length, self.RLen and self.LLen are values meaning the length of runes for each part
+-	// here we manipulating byte length for better optimizations
+-	// but these checks still works, cause minLen of 1-rune string is 1 byte.
+-	if self.LengthRunes != -1 && self.LengthRunes > inputLen {
++	if self.LengthRunes >= 0 && utf8.RuneCountInString(s) != self.LengthRunes {
+ 		return false
+ 	}
+ 
+-	// try to cut unnecessary parts
+-	// by knowledge of length of right and left part
+-	var offset, limit int
+-	if self.LeftLengthRunes >= 0 {
+-		offset = self.LeftLengthRunes
++	// Reserve fixed branches in runes, converting their boundaries to bytes.
++	offset, limit := 0, inputLen
++	for i := 0; i < self.LeftLengthRunes; i++ {
++		if offset == limit {
++			return false
++		}
++		_, width := utf8.DecodeRuneInString(s[offset:limit])
++		offset += width
+ 	}
+-	if self.RightLengthRunes >= 0 {
+-		limit = inputLen - self.RightLengthRunes
+-	} else {
+-		limit = inputLen
++	for i := 0; i < self.RightLengthRunes; i++ {
++		if limit == offset {
++			return false
++		}
++		_, width := utf8.DecodeLastRuneInString(s[offset:limit])
++		limit -= width
+ 	}
+ 
+-	for offset < limit {
+-		// search for matching part in substring
++	// Include the terminal boundary: Value may match an empty slice.
++	for offset <= limit {
+ 		index, segments := self.Value.Index(s[offset:limit])
+-		if index == -1 {
++		if index < 0 || index > limit-offset {
+ 			releaseSegments(segments)
+ 			return false
+ 		}
+-
+-		l := s[:offset+index]
+-		var left bool
++		start := offset + index
++		left := start == 0
+ 		if self.Left != nil {
+-			left = self.Left.Match(l)
+-		} else {
+-			left = l == ""
++			left = self.Left.Match(s[:start])
+ 		}
+ 
+ 		if left {
+ 			for i := len(segments) - 1; i >= 0; i-- {
+ 				length := segments[i]
+-
+-				var right bool
+-				var r string
+-				// if there is no string for the right branch
+-				if inputLen <= offset+index+length {
+-					r = ""
+-				} else {
+-					r = s[offset+index+length:]
++				if length < 0 || length > limit-start {
++					continue
+ 				}
+-
++				end := start + length
++				right := end == inputLen
+ 				if self.Right != nil {
+-					right = self.Right.Match(r)
+-				} else {
+-					right = r == ""
++					right = self.Right.Match(s[end:])
+ 				}
+-
+ 				if right {
+ 					releaseSegments(segments)
+ 					return true
+ 				}
+ 			}
+ 		}
++		releaseSegments(segments)
+ 
+-		_, step := utf8.DecodeRuneInString(s[offset+index:])
+-		offset += index + step
+-
+-		releaseSegments(segments)
++		if start == limit {
++			break
++		}
++		_, width := utf8.DecodeRuneInString(s[start:limit])
++		offset = start + width
+ 	}
+-
+ 	return false
+ }
+ 
+--- a/match/row.go
++++ b/match/row.go
+@@ -2,6 +2,7 @@
+ 
+ import (
+ 	"fmt"
++	"unicode/utf8"
+ )
+ 
+ type Row struct {
+@@ -18,27 +19,35 @@
+ 	}
+ }
+ 
+-func (self Row) matchAll(s string) bool {
++// matchPrefix tests components incrementally and returns the bytes consumed.
++// A failed first component must not require scanning the rest of the row.
++func (self Row) matchPrefix(s string) (int, bool) {
+ 	var idx int
+ 	for _, m := range self.Matchers {
+ 		length := m.Len()
+-
+-		var next, i int
+-		for next = range s[idx:] {
+-			i++
+-			if i == length {
+-				break
+-			}
++		if length < 0 {
++			return 0, false
+ 		}
+ 
+-		if i < length || !m.Match(s[idx:idx+next+1]) {
+-			return false
++		next := idx
++		for i := 0; i < length; i++ {
++			if next == len(s) {
++				return 0, false
++			}
++			_, width := utf8.DecodeRuneInString(s[next:])
++			next += width
+ 		}
++		if !m.Match(s[idx:next]) {
++			return 0, false
++		}
++		idx = next
++	}
++	return idx, true
++}
+ 
+-		idx += next + 1
+-	}
+-
+-	return true
++func (self Row) matchAll(s string) bool {
++	_, ok := self.matchPrefix(s)
++	return ok
+ }
+ 
+ func (self Row) lenOk(s string) bool {
+@@ -53,7 +62,8 @@
+ }
+ 
+ func (self Row) Match(s string) bool {
+-	return self.lenOk(s) && self.matchAll(s)
++	n, ok := self.matchPrefix(s)
++	return ok && n == len(s) && self.lenOk(s)
+ }
+ 
+ func (self Row) Len() (l int) {
+@@ -61,13 +71,19 @@
+ }
+ 
+ func (self Row) Index(s string) (int, []int) {
+-	for i := range s {
+-		if len(s[i:]) < self.RunesLength {
++	for i := 0; ; {
++		if len(s)-i < self.RunesLength {
+ 			break
+ 		}
+-		if self.matchAll(s[i:]) {
+-			return i, self.Segments
++		if n, ok := self.matchPrefix(s[i:]); ok {
++			// Index lengths are bytes. Do not mutate a shared row's Segments.
++			return i, []int{n}
+ 		}
++		if i == len(s) {
++			break
++		}
++		_, width := utf8.DecodeRuneInString(s[i:])
++		i += width
+ 	}
+ 	return -1, nil
+ }
