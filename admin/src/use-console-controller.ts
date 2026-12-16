@@ -89,20 +89,22 @@ export function useConsoleController({ session, credentialOwner, request, scope,
   });
   const personalActive = session.view === "my-usage" || (session.view === "home" && session.value.role !== "admin");
   function personalPolicyScope() {
-    if (!personalActive) return null;
+    if (!personalActive) return;
     const held = (session.value.entitlements?.policies ?? catalog.entitlements?.policies)?.map(policy => policy.policyId).sort();
     if (session.value.role === "admin") {
       const ids = held ?? (credentialOwner.rows.policyRead === "ready" ? selfServiceKeys.policyIds : undefined);
-      if (!ids) return null;
+      if (!ids) return;
       const granted = new Set(ids);
       const locations = access.policies.items.filter(policy => policy.enabled && granted.has(policy.policyId))
         .map(policy => [policy.tenantId ?? "default", policy.policyId]).sort();
-      return locations.length === granted.size ? JSON.stringify(locations) : null;
+      return {key: JSON.stringify([ids, locations]), confirmed: locations.length === granted.size};
     }
     const locations = usage.loaded
-      ? usage.rows.filter(row => row.enabled).map(row => [row.tenantId ?? session.value.tenantId, usagePolicyId(row)]).sort()
-      : held?.map(id => [session.value.tenantId, id]);
-    return locations ? JSON.stringify([held, locations]) : null;
+      ? usage.rows.filter(row => row.enabled).map(row => [row.tenantId ?? "default", usagePolicyId(row)]).sort()
+      : held?.length === 0 ? [] : undefined;
+    const granted = new Set(held);
+    const confirmed = locations !== undefined && (!held || (locations.length === granted.size && locations.every(([, id]) => granted.has(id))));
+    return {key: JSON.stringify([held, locations]), confirmed};
   }
   const personalUsage = usePersonalUsage({ request, scope, policyScope: personalPolicyScope(), active: personalActive, full: session.view === "my-usage" });
   const subscriptions = useSubscriptions({ request, isCurrent: scope.isCurrent, gatewayOrigin: session.gatewayOrigin,

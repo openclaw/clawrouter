@@ -14,7 +14,7 @@ function readFailure(error: unknown) {
     : !status || status === 408 || status >= 500 ? 'transient' : 'invalid';
   return {state, error: error instanceof Error ? error.message : String(error)};
 }
-export interface UsageHookOptions {request:ConsoleRequest;scope:CapturedSessionScope;active:boolean;full:boolean;policyScope?:string|null}
+export interface UsageHookOptions {request:ConsoleRequest;scope:CapturedSessionScope;active:boolean;full:boolean;policyScope?:{key:string;confirmed:boolean}}
 /** Shared computation, instance-owned caches. Admin and personal never share roots/data. */
 export function useUsageReport({request,scope,active,full,policyScope}:UsageHookOptions,audience:UsageAudience) {
   const [selection,setSelection]=useState<{query?:CompleteUsageQuery;days:7|30;cut?:string;presetQuery?:UsageQueryTemplate;rangeInput?:UsageRangeInput}>({days:7});
@@ -45,7 +45,7 @@ export function useUsageReport({request,scope,active,full,policyScope}:UsageHook
   selected.sort();
   const selectionKey = selected.toString();
   params.set('intent',full?'browse':'summary');if(full&&selection.cut)params.set('cut',selection.cut);
-  const queryKey=JSON.stringify([scopeKey,policyScope,params.toString(),revision]),endpoint=usageEndpoint(audience);
+  const queryKey=JSON.stringify([scopeKey,policyScope?.key,params.toString(),revision]),endpoint=usageEndpoint(audience);
   const visible:ReadState<CompleteUsageReport>=rangeError?{key:queryKey,loading:false,error:rangeError,state:'invalid_range'}:active&&report.key===queryKey&&scope.isCurrent()?report:{key:queryKey,loading:active,error:''};
   function invalidate() {
     lastReport.current = undefined;
@@ -59,7 +59,7 @@ export function useUsageReport({request,scope,active,full,policyScope}:UsageHook
     const keep = failure.state === 'capacity' || failure.state === 'expired' ||
       (failure.state === 'transient' && (selection.query || lastReport.current?.days === selection.days));
     const previous = lastReport.current;
-    const sameSelection = audience === 'admin' || (policyScope !== null && previous?.selectionKey === selectionKey);
+    const sameSelection = audience === 'admin' || (policyScope?.confirmed && previous?.selectionKey === selectionKey);
     setReport({key:queryKey, loading:false, ...failure, value:keep && sameSelection ? previous?.value : undefined});
   }
   function refusal(outcome: Exclude<CompleteUsageOutcome<unknown>, {kind:'complete'}>) {
@@ -81,7 +81,7 @@ export function useUsageReport({request,scope,active,full,policyScope}:UsageHook
   useEffect(()=>{
     invalidate(); resetSnapshot(); setReport({key:'',loading:false,error:''});
     return ()=>{lifetime.current++;for(const cut of roots.current)void releaseUsage(request,scope.origin,audience,cut);roots.current.clear();cache.current.clear();pages.current.clear();exportController.current?.abort();exportController.current=null;};
-  },[scopeKey,policyScope,active,full]);
+  },[scopeKey,policyScope?.key,active,full]);
   useEffect(()=>{
     if(!active||rangeError)return;
     const controller=new AbortController();let current=true;

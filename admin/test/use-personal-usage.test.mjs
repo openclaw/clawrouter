@@ -34,7 +34,7 @@ function report(extra={},audience='personal'){return {query:{from:now-3600000,to
 const outcome=value=>({kind:'complete',value});
 function mount({full=true,audience='personal',controls=false}={}){
  const slots=[],effects=[],pending=[],requests=[],downloads=[],timeouts=new Map(),intervals=new Map();let cursor=0,alive=true,id=0,tree;
- const props={active:true,full,scope:{origin:'https://console.example',epoch:1,session:{auth:'local',role:audience==='admin'?'admin':'user',tenantId:'tenant',email:'alice@example.com'},isCurrent:()=>alive},request:(_origin,path,init={})=>{if(init.method==='DELETE'){requests.push({path,init});return Promise.resolve(outcome({released:true}));}return new Promise((resolve,reject)=>requests.push({path,init,resolve,reject}));}};
+ const props={active:true,full,policyScope:{key:'fixture',confirmed:true},scope:{origin:'https://console.example',epoch:1,session:{auth:'local',role:audience==='admin'?'admin':'user',tenantId:'tenant',email:'alice@example.com'},isCurrent:()=>alive},request:(_origin,path,init={})=>{if(init.method==='DELETE'){requests.push({path,init});return Promise.resolve(outcome({released:true}));}return new Promise((resolve,reject)=>requests.push({path,init,resolve,reject}));}};
  const useState=initial=>{const i=cursor++;if(!(i in slots))slots[i]=typeof initial==='function'?initial():initial;return [slots[i],next=>{slots[i]=typeof next==='function'?next(slots[i]):next;}];};
  const useRef=initial=>useState(()=>({current:initial}))[0];
  const useEffect=(setup,deps)=>{const i=cursor++,old=effects[i];if(!old||deps.some((v,j)=>!Object.is(v,old.deps[j])))pending.push(()=>{old?.cleanup?.();effects[i]={deps,cleanup:setup()};});};

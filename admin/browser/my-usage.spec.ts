@@ -168,15 +168,16 @@ test('filters, grouping and 30d range use exact bounded query parameters', async
   await expect(page.getByLabel('Model (exact)', { exact: true })).toHaveValue('');
 });
 
-test('administrator My usage retires a held policy when its tenant changes under the same ID', async ({page}) => {
+for (const change of ['tenant under the same ID', 'grant without a known location']) test('administrator My usage retires a changed ' + change, async ({page}) => {
   let tenantId = 'first';
-  const policyId = 'held';
+  const located = change === 'tenant under the same ID';
   await mockUsage(page, (url, reply) => {
+    const policyId = located ? 'held' : tenantId;
     if (url.pathname === '/v1/session') return reply({...fixtureResponses[url.pathname] as object, role:'admin',
       entitlements:{providers:[], policies:[{policyId, budget:{configured:false, ledger:'unmetered'}}],
         catalog:{version:'clawrouter.client-catalog.v1', scope:{authType:'access', credentialId:null, principalId:'member@example.com'}, providers:[]}}});
-    if (url.pathname === '/v1/admin/bootstrap') return reply({policies:[{policyId, tenantId, enabled:true, providers:[],
-      grantRouting:{strategy:'priority', stickiness:'none', failover:true, staleState:'allow', staleAfterSeconds:300, eligibleGrants:{}}}],
+    if (url.pathname === '/v1/admin/bootstrap') return reply({policies:located ? [{policyId, tenantId, enabled:true, providers:[],
+      grantRouting:{strategy:'priority', stickiness:'none', failover:true, staleState:'allow', staleAfterSeconds:300, eligibleGrants:{}}}] : [],
       credentials:[], users:[], bindings:[], grants:[], rules:[], providers:[], connections:[], tenants:[], overview:{}, fusion:{enabled:false, adviserModels:[]}});
     if (url.pathname.endsWith('/report') && tenantId === 'second') return reply({error:{message:'Usage unavailable'}}, 503);
   });
