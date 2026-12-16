@@ -46,6 +46,45 @@ function workerRepairSetup({ hint = { path: 'first.js', feedback: 'first.js: une
     : { valid: true, assertions: 2, passed: files[0].content === 'fixed' && files[1].content === 'peer-fixed' } });
 }
 
+test('worker schemas share the eight-edit limit while the fallback retains all eight', async () => {
+  for (const count of [1, 3, 8]) {
+    const state = setup();
+    const paths = Array.from({length: count}, (_, i) => `file-${i}.js`);
+    state.config.task = {editPaths: paths};
+    state.config.originals = paths.map(path => ({path, content: 'broken'}));
+    state.config.expectedDigests = Object.fromEntries(paths.map(path => [path, hash('broken')]));
+    state.config.workers = paths.map((path, i) => ({id: `worker-${i}`, path, model: 'example/cheap'}));
+    const prepared = [], base = state.config.transport;
+    state.config.transport = {...base, prepare: body => { prepared.push(body); return base.prepare(body); }};
+    assert.equal((await runGatewayScopedRepair(state.config)).passed, true);
+    const limits = state.requests.map(r => r.body.response_format.json_schema.schema.properties.edits.maxItems);
+    assert.equal(limits.reduce((sum, limit) => sum + limit, 0), 8);
+    assert.ok(Math.max(...limits) - Math.min(...limits) <= 1);
+    assert.equal(prepared.find(body => body.model === 'example/strong').response_format.json_schema.schema.properties.edits.maxItems, 8);
+  }
+});
+
+for (const rejectRepair of [false, true]) test(`worker edit quota applies to initial and repair batches (${rejectRepair})`, async () => {
+  const original = Array.from({length: 5}, (_, i) => `broken${i}\n`).join('');
+  const fixed = 'fixed\n'.repeat(5);
+  const edits = Array.from({length: 5}, (_, i) => ({path: 'first.js', startLine: i + 1, search: `broken${i}\n`, replace: 'fixed\n'}));
+  const whole = {path: 'first.js', startLine: 1, search: original, replace: fixed};
+  const state = setup({answer: (request, call) => {
+    if (call === 1 || call === 3 && rejectRepair) return response(JSON.stringify({edits}));
+    if (call === 2) return response(JSON.stringify({edits: [edit('second.js')]}));
+    return response(JSON.stringify({edits: call === 3 ? [whole] : [whole, edit('second.js')]}));
+  }, verify: files => ({valid: true, assertions: 2, passed: files[0].content === fixed && files[1].content === 'fixed'})});
+  state.config.originals[0].content = original;
+  state.config.expectedDigests['first.js'] = hash(original);
+  const result = await runGatewayScopedRepair({...state.config, repairWorkerOnAdmissionFailure: true});
+  assert.equal(result.passed, true);
+  assert.equal(state.requests.length, rejectRepair ? 4 : 3);
+  assert.equal(result.admissions[0].reason, 'too_many_edits');
+  assert.equal(state.requests[2].body.response_format.json_schema.schema.properties.edits.maxItems, 4);
+  assert.deepEqual(state.checked.map(row => row.phase), [rejectRepair ? 'fallback' : 'worker-repair']);
+  if (rejectRepair) assert.equal(result.admissions[2].reason, 'too_many_edits');
+});
+
 for (const failureKind of ['compile', 'test']) test(`a pinned repair model preserves scope after ${failureKind} failure`, async () => {
   const state = workerRepairSetup({ failureKind });
   state.config.workers[0].reasoningEffort = 'low';

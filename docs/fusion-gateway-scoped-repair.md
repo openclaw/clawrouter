@@ -32,6 +32,12 @@ Create `gateway` with [the ordinary transport](fusion-gateway-transport.md), and
 
 The runner builds anchored-edit prompts and structured-output schemas. Workers must copy search text after the line-number prefix verbatim, including leading tabs and spaces, and preserve replacement indentation. Workers can read the original files and supplied read-only context, but admission permits edits only to the assigned file. Empty edit arrays are allowed. Individually valid edits are combined and verified once as a whole; no worker earns acceptance merely by passing a file-local check. A combined payload exceeding the shared edit limit rejects the draft and permits the same bounded fallback.
 
+The eight-edit batch limit is shared across initial workers. Each worker receives
+an even share, with any remainder assigned in roster order; its response schema
+and admission check use that limit. A localized repair keeps the same share.
+The single whole-task fallback retains all eight edits. This prevents individually
+valid worker batches from exceeding the combined edit count.
+
 Each worker may set `readOnlyPaths` to select which sibling source files and supplied context files it receives. Omit the field to include all of them, or use `[]` to send only the assigned editable file. Paths must exist in `originals` or `contextFiles`, be unique, and exclude that worker's editable file; invalid selections stop before any reservation or dispatch. The selection is copied before work begins. The fresh whole-task fallback always receives every editable file and all supplied context.
 
 A worker may also set `sourceWindows: [{startLine: 40, endLine: 75}]` to show
