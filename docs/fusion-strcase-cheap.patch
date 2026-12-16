@@ -1,0 +1,50 @@
+--- a/split.go
++++ b/split.go
+@@ -34,6 +34,24 @@
+ 	}
+ 
+ 	return func(prev, curr, next rune) SplitAction {
++		if preserveNumberFormatting {
++			if (curr == '.' || curr == ',') &&
++				isNumber(prev) && isNumber(next) {
++				return Noop
++			}
++		}
++
++		// Check delimiters before the letter fast paths so letter delimiters
++		// are honored regardless of their case.
++		if unicode.IsSpace(curr) {
++			return SkipSplit
++		}
++		for _, d := range delimiters {
++			if curr == d {
++				return SkipSplit
++			}
++		}
++
+ 		// The most common case will be that it's just a letter
+ 		// There are safe cases to process
+ 		if isLower(curr) && !isNumber(prev) {
+@@ -41,22 +59,6 @@
+ 		}
+ 		if isUpper(prev) && isUpper(curr) && isUpper(next) {
+ 			return Noop
+-		}
+-
+-		if preserveNumberFormatting {
+-			if (curr == '.' || curr == ',') &&
+-				isNumber(prev) && isNumber(next) {
+-				return Noop
+-			}
+-		}
+-
+-		if unicode.IsSpace(curr) {
+-			return SkipSplit
+-		}
+-		for _, d := range delimiters {
+-			if curr == d {
+-				return SkipSplit
+-			}
+ 		}
+ 
+ 		if splitBeforeNumber {

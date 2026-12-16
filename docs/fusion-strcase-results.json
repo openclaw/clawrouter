@@ -1,0 +1,161 @@
+{
+  "classification": "single-task-prospective-conditional-repair",
+  "productionQualified": false,
+  "source": {
+    "id": "github.com/ettle/strcase@38713c761e5266d3f216d955c109504e01feb8d9",
+    "base": "38713c761e5266d3f216d955c109504e01feb8d9",
+    "oracle": "38713c761e5266d3f216d955c109504e01feb8d9",
+    "kind": "repair",
+    "referenceRole": "unchanged-original-with-explicit-contract-oracle"
+  },
+  "rows": [
+    {
+      "id": "cheap",
+      "publicPassed": true,
+      "originalPassed": true,
+      "hiddenPassed": true,
+      "passed": true,
+      "hidden": {
+        "actualSha256": "af8535afd0d1aa4e4618e0b8867928c2b9ef1796971b9d46522b4984eccfb676",
+        "cases": 81,
+        "expectedSha256": "af8535afd0d1aa4e4618e0b8867928c2b9ef1796971b9d46522b4984eccfb676",
+        "kind": "hidden",
+        "mismatches": 0,
+        "preview": []
+      },
+      "calls": [
+        "cheap"
+      ],
+      "costMicros": 1515,
+      "normalizedMicros": 1279,
+      "patch": {
+        "path": "fusion-strcase-cheap.patch",
+        "sha256": "be205dc31d3f902c93de7f82c26db8d02835fdef66eec1627d6a3280dd82ab6e"
+      },
+      "sourceSha256": "95f893411986e15bc793dc96b9a8d97f9b05f73727bb5877fd1df0a9524965d6"
+    },
+    {
+      "id": "strong",
+      "publicPassed": true,
+      "originalPassed": true,
+      "hiddenPassed": true,
+      "passed": true,
+      "hidden": {
+        "actualSha256": "af8535afd0d1aa4e4618e0b8867928c2b9ef1796971b9d46522b4984eccfb676",
+        "cases": 81,
+        "expectedSha256": "af8535afd0d1aa4e4618e0b8867928c2b9ef1796971b9d46522b4984eccfb676",
+        "kind": "hidden",
+        "mismatches": 0,
+        "preview": []
+      },
+      "calls": [
+        "strong"
+      ],
+      "costMicros": 26844,
+      "normalizedMicros": 22114,
+      "patch": {
+        "path": "fusion-strcase-strong.patch",
+        "sha256": "883248af98822ab94766b0c304145e52a4f8238d33ce5a20c64d68a104d78b2b"
+      },
+      "sourceSha256": "dddcfd2e207152bd722f17cfaddb538ece8428ae5c357c5b16cf96e62be96e36"
+    }
+  ],
+  "calls": [
+    {
+      "number": 1,
+      "id": "cheap",
+      "arm": "cheap",
+      "model": "openai/gpt-6-luna",
+      "costMicros": 1515,
+      "normalizedMicros": 1279,
+      "usage": {
+        "uncachedInputTokens": 3,
+        "cacheReadInputTokens": 0,
+        "cacheWriteInputTokens": 9459,
+        "cacheWrite1hInputTokens": 0,
+        "outputTokens": 664
+      },
+      "disposition": "complete",
+      "answer": null,
+      "elapsedMs": 5660.855083000002
+    },
+    {
+      "number": 1,
+      "id": "strong",
+      "arm": "strong",
+      "model": "openai/gpt-6.1-sol",
+      "costMicros": 26844,
+      "normalizedMicros": 22114,
+      "usage": {
+        "uncachedInputTokens": 3,
+        "cacheReadInputTokens": 0,
+        "cacheWriteInputTokens": 9459,
+        "cacheWrite1hInputTokens": 0,
+        "outputTokens": 319
+      },
+      "disposition": "complete",
+      "answer": null,
+      "elapsedMs": 6582.99775000001
+    }
+  ],
+  "skipped": [
+    "cheap-repair",
+    "cross-repair"
+  ],
+  "newModelCalls": 2,
+  "newCostMicros": 28359,
+  "nativeAttempts": 6,
+  "independentLibraryBuilds": 2,
+  "precallExclusion": {
+    "evidenceFiles": 30505,
+    "proofs": [
+      {
+        "method": "recorded-input-repository-boundaries-and-32-tokens-v2",
+        "excludedLegacyCohorts": 203,
+        "allocationOnlyCohorts": 3,
+        "opaqueInputs": 4212,
+        "uniqueStrings": 21734,
+        "dependencyCoordinates": [
+          {
+            "module": "github.com/ettle/strcase",
+            "version": "v0.2.0"
+          }
+        ],
+        "ignoredCoordinates": 0
+      }
+    ],
+    "sha256": "ff069bd493d07414a508a3fd76b5fbb475b30b908d45cbceaf503d73aed4835d"
+  },
+  "hostPlatform": "darwin/arm64",
+  "targetPlatform": "linux/arm64",
+  "toolchain": {
+    "version": "go version go1.27.3 darwin/arm64",
+    "goSha256": "60fa7fbaac037e24462915e8c19a1c73b02f548df0098b323823d6fbcdd0c764",
+    "inspectorSha256": "ee7dbb15eb0673fea6599d60d0fcefee1816042ee511f356a6072daeb31a3578"
+  },
+  "image": "sha256:ca8be5ea0879c003d435a1e1b3dbad973a3b4c82fc863445b60060401374ac70",
+  "fixtureSha256": {
+    "fusion-strcase-public_test.go.txt": "1e22b462b32345ca97911898fe96c4b0109b2e5bc6f4b049c27a938714fabf05",
+    "fusion-strcase-hidden_test.go.txt": "fa6b310f0b1b7e9cd86a7c3b0ebc97760832d5d7788c732ba71c0e4fe2bc7646"
+  },
+  "hashes": {
+    "cached-strcase-source-v431": {
+      "protocol": "40edc2fa2730e7b869c8389f131873621eccd6fda2e9ffb674e9e59583acafe3"
+    },
+    "cached-strcase-exclusion-v432": {
+      "input-exclusion": "a96f0bf7f046c4e532ef507ee26bfe0eecd805105249decc04c1e1e45a3f5dc1"
+    },
+    "cached-strcase-qualification-v433": {
+      "protocol": "c16a6b924ff9a8c0a44c6cb86803dafc3f2d1803d8975d3368a76f0ba469e192",
+      "result": "36a33cecf91fd8537668081ed2db226ae90a6a198e9f174b440a8169861c7638",
+      "audit": "56361205f9ae407074d078c7dbb79f26848eaae55ef50a5f7784f52867af3b58",
+      "execution-exclusion": "cd35c6c11057b12c742526e0ff7d0a5c715e39e1aba76e4efc46df92d86fe503"
+    },
+    "cached-strcase-trial-v434": {
+      "protocol": "4ef715e7dc07dbbb7ea9457b8cdc7d7e543645695ca32b5b43ee0aea012694d5",
+      "generations": "ecb024e08245d070bd5f4d1a84f3bf3c1656c0aac56ba553a016011f42f2166a",
+      "result": "34fdfd8f40cd1c3183c58904ffb9a07a5238db7203dba0d95ee3c9d9b426fd69",
+      "audit": "6c9a702bf87044456d1f62363a1f9538ac3d96480598f6973ed31b6a8169a0e3"
+    }
+  }
+}
