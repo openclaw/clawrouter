@@ -1,0 +1,301 @@
+{
+  "classification": "Small development comparison on one previously exposed rejected optimization; not a fresh-source transfer test.",
+  "calls": 4,
+  "newCostMicros": 8942,
+  "maximumReservationMicros": 61592,
+  "arms": {
+    "hash": {
+      "calls": 2,
+      "costMicros": 4237,
+      "normalizedMicros": 5994
+    },
+    "semantic": {
+      "calls": 2,
+      "costMicros": 4705,
+      "normalizedMicros": 6477
+    }
+  },
+  "rows": [
+    {
+      "id": "repeat-0/hash",
+      "arm": "hash",
+      "repetition": 0,
+      "costMicros": 3672,
+      "publicSelectionQuality": [
+        116,
+        440
+      ],
+      "steps": [
+        {
+          "id": "repeat-0/hash",
+          "model": "openai/gpt-6-luna",
+          "costMicros": 3672,
+          "status": "accepted",
+          "quality": [
+            116,
+            440
+          ]
+        }
+      ],
+      "artifactSha256": "55050528b30569202ea34538e3709e38b8bca87453603e81e6924c32df43e96b",
+      "fullPassed": true,
+      "metrics": [
+        {
+          "label": "public",
+          "size": 4,
+          "allocations": 113,
+          "bytes": 243,
+          "sha256": "3fbe9245fb5ac3eed02574ca0a2dbaa2d1e25da1ea93e5baf5e65866b956ae25"
+        },
+        {
+          "label": "public",
+          "size": 16,
+          "allocations": 438,
+          "bytes": 981,
+          "sha256": "bac1b4fbbf13d1771cf3222d2990ba9231f7224cbd636af19ae49ee302843bcc"
+        },
+        {
+          "label": "heldout",
+          "size": 8,
+          "allocations": 173,
+          "bytes": 529,
+          "sha256": "64e44480bd0f8ea464ee56f0f601bb1965c8cd401c381efb9b29daef20ea90c1"
+        },
+        {
+          "label": "heldout",
+          "size": 64,
+          "allocations": 1293,
+          "bytes": 4146,
+          "sha256": "4c7760c284f8fef3abbeac0b5ab092957bd10089eed4ce6eca0e50f5fca25961"
+        }
+      ],
+      "targetMet": true
+    },
+    {
+      "id": "repeat-0/semantic",
+      "arm": "semantic",
+      "repetition": 0,
+      "costMicros": 3800,
+      "publicSelectionQuality": [
+        116,
+        440
+      ],
+      "steps": [
+        {
+          "id": "repeat-0/semantic",
+          "model": "openai/gpt-6-luna",
+          "costMicros": 3800,
+          "status": "accepted",
+          "quality": [
+            116,
+            440
+          ]
+        }
+      ],
+      "artifactSha256": "55050528b30569202ea34538e3709e38b8bca87453603e81e6924c32df43e96b",
+      "fullPassed": true,
+      "metrics": [
+        {
+          "label": "public",
+          "size": 4,
+          "allocations": 113,
+          "bytes": 243,
+          "sha256": "3fbe9245fb5ac3eed02574ca0a2dbaa2d1e25da1ea93e5baf5e65866b956ae25"
+        },
+        {
+          "label": "public",
+          "size": 16,
+          "allocations": 438,
+          "bytes": 981,
+          "sha256": "bac1b4fbbf13d1771cf3222d2990ba9231f7224cbd636af19ae49ee302843bcc"
+        },
+        {
+          "label": "heldout",
+          "size": 8,
+          "allocations": 173,
+          "bytes": 529,
+          "sha256": "64e44480bd0f8ea464ee56f0f601bb1965c8cd401c381efb9b29daef20ea90c1"
+        },
+        {
+          "label": "heldout",
+          "size": 64,
+          "allocations": 1293,
+          "bytes": 4146,
+          "sha256": "4c7760c284f8fef3abbeac0b5ab092957bd10089eed4ce6eca0e50f5fca25961"
+        }
+      ],
+      "targetMet": true
+    },
+    {
+      "id": "repeat-1/semantic",
+      "arm": "semantic",
+      "repetition": 1,
+      "costMicros": 905,
+      "publicSelectionQuality": [
+        116,
+        439
+      ],
+      "steps": [
+        {
+          "id": "repeat-1/semantic",
+          "model": "openai/gpt-6-luna",
+          "costMicros": 905,
+          "status": "accepted",
+          "quality": [
+            116,
+            439
+          ]
+        }
+      ],
+      "artifactSha256": "7ee660668782a74f0c3597bce74eba5d6242acdd101d998b3692710fc8dee5a0",
+      "fullPassed": true,
+      "metrics": [
+        {
+          "label": "public",
+          "size": 4,
+          "allocations": 114,
+          "bytes": 243,
+          "sha256": "3fbe9245fb5ac3eed02574ca0a2dbaa2d1e25da1ea93e5baf5e65866b956ae25"
+        },
+        {
+          "label": "public",
+          "size": 16,
+          "allocations": 438,
+          "bytes": 981,
+          "sha256": "bac1b4fbbf13d1771cf3222d2990ba9231f7224cbd636af19ae49ee302843bcc"
+        },
+        {
+          "label": "heldout",
+          "size": 8,
+          "allocations": 173,
+          "bytes": 529,
+          "sha256": "64e44480bd0f8ea464ee56f0f601bb1965c8cd401c381efb9b29daef20ea90c1"
+        },
+        {
+          "label": "heldout",
+          "size": 64,
+          "allocations": 1293,
+          "bytes": 4146,
+          "sha256": "4c7760c284f8fef3abbeac0b5ab092957bd10089eed4ce6eca0e50f5fca25961"
+        }
+      ],
+      "targetMet": true
+    },
+    {
+      "id": "repeat-1/hash",
+      "arm": "hash",
+      "repetition": 1,
+      "costMicros": 565,
+      "publicSelectionQuality": [
+        116,
+        440
+      ],
+      "steps": [
+        {
+          "id": "repeat-1/hash",
+          "model": "openai/gpt-6-luna",
+          "costMicros": 565,
+          "status": "accepted",
+          "quality": [
+            116,
+            440
+          ]
+        }
+      ],
+      "artifactSha256": "55050528b30569202ea34538e3709e38b8bca87453603e81e6924c32df43e96b",
+      "fullPassed": true,
+      "metrics": [
+        {
+          "label": "public",
+          "size": 4,
+          "allocations": 113,
+          "bytes": 243,
+          "sha256": "3fbe9245fb5ac3eed02574ca0a2dbaa2d1e25da1ea93e5baf5e65866b956ae25"
+        },
+        {
+          "label": "public",
+          "size": 16,
+          "allocations": 438,
+          "bytes": 981,
+          "sha256": "bac1b4fbbf13d1771cf3222d2990ba9231f7224cbd636af19ae49ee302843bcc"
+        },
+        {
+          "label": "heldout",
+          "size": 8,
+          "allocations": 173,
+          "bytes": 529,
+          "sha256": "64e44480bd0f8ea464ee56f0f601bb1965c8cd401c381efb9b29daef20ea90c1"
+        },
+        {
+          "label": "heldout",
+          "size": 64,
+          "allocations": 1293,
+          "bytes": 4146,
+          "sha256": "4c7760c284f8fef3abbeac0b5ab092957bd10089eed4ce6eca0e50f5fca25961"
+        }
+      ],
+      "targetMet": true
+    }
+  ],
+  "distinctArtifacts": 2,
+  "newNativeRuns": 6,
+  "newProductionBuilds": 2,
+  "configurationCases": 2048,
+  "priorSeedSearchCostMicros": 21906,
+  "combinedSeedSearchAndRepairCostMicros": 30848,
+  "baselineMetrics": [
+    {
+      "label": "public",
+      "size": 4,
+      "allocations": 139,
+      "bytes": 243,
+      "sha256": "3fbe9245fb5ac3eed02574ca0a2dbaa2d1e25da1ea93e5baf5e65866b956ae25"
+    },
+    {
+      "label": "public",
+      "size": 16,
+      "allocations": 535,
+      "bytes": 981,
+      "sha256": "bac1b4fbbf13d1771cf3222d2990ba9231f7224cbd636af19ae49ee302843bcc"
+    },
+    {
+      "label": "heldout",
+      "size": 8,
+      "allocations": 307,
+      "bytes": 529,
+      "sha256": "64e44480bd0f8ea464ee56f0f601bb1965c8cd401c381efb9b29daef20ea90c1"
+    },
+    {
+      "label": "heldout",
+      "size": 64,
+      "allocations": 2323,
+      "bytes": 4146,
+      "sha256": "4c7760c284f8fef3abbeac0b5ab092957bd10089eed4ce6eca0e50f5fca25961"
+    }
+  ],
+  "seedPublicMetrics": [
+    {
+      "label": "public",
+      "size": 4,
+      "allocations": 115,
+      "bytes": 243,
+      "sha256": "3fbe9245fb5ac3eed02574ca0a2dbaa2d1e25da1ea93e5baf5e65866b956ae25"
+    },
+    {
+      "label": "public",
+      "size": 16,
+      "allocations": 437,
+      "bytes": 981,
+      "sha256": "bac1b4fbbf13d1771cf3222d2990ba9231f7224cbd636af19ae49ee302843bcc"
+    }
+  ],
+  "hashes": {
+    "protocol": "aec2b017085c7bbba31e6823c49fd4c5de0831a7296445af5d072d0d01440786",
+    "public-result": "4d41b9645f978e29a4350e6ff0704104254590bbb08ace348155513a0a7e2d4c",
+    "result": "f16775005df01f5ac3d7b40ef31f7208d75b7d345488dfaf9760deca7b008866",
+    "audit": "fc002cee892117d75d71d5ed8b84ba9cd4de56a37f158becc3e172560ef6def9",
+    "physical-call-audit": "d194b180cd0cdd6b6624449ee88b26062be4b0f273475a60c990cf092e4fcf4a",
+    "repair-context-replay": "c680eada7547c55b4441e522c487184ff1bce1ddf47efecb70927f4e087815ee"
+  },
+  "productionQualified": false
+}
