@@ -137,3 +137,74 @@ and the separate cache-neutral cost requirement.
 The detailed [follow-up measurements](fusion-prospective-transfer.md#receipt-bound-follow-up)
 retain this failed performance gate. The run qualifies use of the audit with
 those receipts, not production performance or arbitrary external records.
+
+## Offline command
+
+Saved evidence can be audited without writing JavaScript or supplying provider
+credentials:
+
+```sh
+node scripts/fusion-comparison-audit-cli.mjs \
+  --input comparison.json --catalog catalog.json --out summary.json
+```
+
+`comparison.json` has exactly these fields:
+
+```json
+{
+  "version": 1,
+  "catalogSha256": "SHA-256 of the exact catalog.json bytes",
+  "pricingFormats": {
+    "provider/first-model": "openai.chat_completions",
+    "anthropic/second-model": "anthropic.messages"
+  },
+  "protocol": {},
+  "rows": [],
+  "ledger": {},
+  "calls": [],
+  "verifications": []
+}
+```
+
+The empty objects and arrays above stand for the evidence described earlier.
+The format map must name exactly the models present in `calls`, with one of the
+two shown formats. Each call additionally carries its observed `provider`,
+`reportedModel`, `serviceTier` when applicable, and original `usage`. Capture
+provider identity from the receipt or its matching persisted attempt; do not
+guess it from a model name.
+
+The command uses the existing catalog pricing validators. Original usage and
+identity must price successfully before normalization. For chat receipts,
+`prompt_tokens` already includes cached input; normalization preserves that
+total while zeroing cache read/write buckets. For native Messages receipts,
+normalization adds the disjoint uncached, cache-read and cache-write counts into
+`input_tokens`, then zeros cache buckets. Both preserve output tokens, the total
+context used to select a price tier, and supported billing modifiers. Unknown
+usage dimensions or unsupported modifiers remain errors. Native pricing retains
+the existing standard-global, text-only contract.
+
+The JSON report contains the core comparison plus input, catalog and pricing-pin
+hashes and `costBasis: "gateway_client_estimate"`. It includes no source text,
+completions, raw usage or pricing-source URLs. Catalog hashes bind supplied bytes;
+they do not prove freshness, account scope or authoritative billing.
+
+| Exit | Meaning |
+| --- | --- |
+| 0 | Complete audited comparison; smoke gate passed. |
+| 1 | Complete audited comparison; smoke gate failed. The report is still written. |
+| 2 | Invalid arguments, unreadable/unqualified evidence or publication failure. |
+
+Input is limited to 16 MiB and catalog data to 8 MiB. Both must be regular files,
+not symlinks. The output parent must exist. Publication creates a fresh private
+file atomically and refuses to overwrite an existing file, symlink or input
+alias. Input/validation failures publish no new report; existing outputs remain
+untouched. Errors contain fixed codes rather than paths or provider text.
+The command reads no credentials, makes no network requests and retries nothing.
+Controllers should retain complete failed-gate reports rather than retrying them
+as if the measurement had not occurred.
+
+This command re-audits supplied receipts. It does not rerun the original models
+or independently reproduce their grading.
+
+An offline replay of the live receipt qualification reproduced the same core
+audit, including its rejected speed gate, without repeating inference.
