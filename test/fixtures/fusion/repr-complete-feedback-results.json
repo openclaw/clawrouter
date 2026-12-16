@@ -1,0 +1,273 @@
+{
+  "prefixReceipts": [
+    {
+      "role": "cheap",
+      "valid": true,
+      "passed": false,
+      "receiptSha256": "2d892d281a0f83502e7e5e1e18cf781bb8fc4c10f3706a5959adea05ba242e1a"
+    },
+    {
+      "role": "strong",
+      "valid": true,
+      "passed": false,
+      "receiptSha256": "aa1161067c0c1ad1f6b84b3a6e045c9b2e899171aa16e1af075d65e2d128514b"
+    }
+  ],
+  "sourceId": "alecthomas/repr@9b3680b9bb4e172c4fe539347ac5d0ddf5de0aa9",
+  "protocolSha256": "97aa5a7b0bf6306d93fe79f39528c04f730fab74625f025038185196c4b3197a",
+  "privateResultSha256": "7948220aa27574ab5ff946c5d1c488bc60ab4a84c485fe0f118f9f77f24518d2",
+  "scope": "One exposed repr feedback diagnostic after typed-nil and core custom-zero public contract qualification. Reuse two exact v517 drafts but measure both against the expanded public contract before any inference; new Luna self-review, Sol cross-review, Sol self-review and independent fresh Sol draft, in that order. Charge old prefix to each review policy, but only four new calls to physical campaign spend. No extra retries; all selections fixed before full grading. Cached-prefix latency is not fresh end-to-end latency. Cheap-repair lead requires full pass for cheap repair/direct strong/strong self, and cheap attributed actual+normalized cost at most half direct strong; a lead permits later replication, not deployment. No new source/download/resource or fresh-holdout claim.",
+  "previousStudy": {
+    "file": "challenger-review-results.json",
+    "sha256": "61cdfec0529aa875e5e0fcf461e39738dd3209285ba27123d0478f569c1c2451"
+  },
+  "qualification": {
+    "file": "repr-zero-method-qualification.json",
+    "sha256": "3e6a896abfd041179b467b30f3c987fbd31d64465eb74faa656791320c62a14e"
+  },
+  "reusedPrefixes": {
+    "cheap": {
+      "artifactId": "repr-cheap-draft-draft",
+      "costMicros": 2490,
+      "normalizedMicros": 2252,
+      "publicPassed": false,
+      "expandedPublicReceiptSha256": "2d892d281a0f83502e7e5e1e18cf781bb8fc4c10f3706a5959adea05ba242e1a"
+    },
+    "strong": {
+      "artifactId": "repr-strong-draft-draft",
+      "costMicros": 42509,
+      "normalizedMicros": 37750,
+      "publicPassed": false,
+      "expandedPublicReceiptSha256": "aa1161067c0c1ad1f6b84b3a6e045c9b2e899171aa16e1af075d65e2d128514b"
+    }
+  },
+  "publishedModules": {
+    "fusion-verified-workflow.mjs": "ce10ffe437e351229bb3469591a8e7868f49ba23c68ad47c603fa18d9522308d",
+    "fusion-go-import-anchors.mjs": "9c53e687c0b5ebec01283cc11bdbe6c4e7f14129628781446d29cc71b62e8b37",
+    "fusion-anchored-edits.mjs": "e032f3e9f25e2533d75f65e5451c4eb67bc63cd4edb767ee50b5ee5af4f1e94f",
+    "fusion-workloads.mjs": "4b9209125719ea3214383860fe007a4e0ed2934633d807bc24c4277c243d01eb",
+    "fusion-failure-stop.mjs": "d8ac67e33572a48baf6f9d8f2e735202eb0dab706ed3d37c52730fcaccbc1f2b"
+  },
+  "calls": [
+    {
+      "id": "cheap-review-direct-review",
+      "arm": "cheap-review",
+      "stage": "direct-review",
+      "model": "openai/gpt-6-luna",
+      "costMicros": 3301,
+      "normalizedMicros": 3009,
+      "modelElapsedMs": 25471.700957999998,
+      "recovery": {
+        "attempted": false,
+        "accepted": false,
+        "changedIndexes": []
+      },
+      "responseIdentitySha256": "96f0d98f4e4e9aa90b149616f0e3bc067b84f5d5824e4d404432285b8cd416fd",
+      "journalSha256": "f9db036defc50ecd976e635cdabf8f1a614312d213493b267b9e1f9486f7c383",
+      "requestSha256": "26b34fde73ea748833d5ece2385e17ef17726f64b09a1fb96416b6892982b091",
+      "patch": "repr-complete-feedback-patches/cheap-review-direct-review.patch",
+      "artifactRejection": null,
+      "patchSha256": "7f88295f86976c8d9339bb795850038a98ea7bdb4d29e9106f57583ada276836",
+      "visible": {
+        "valid": false,
+        "passed": false,
+        "kind": "compile-failed",
+        "receiptSha256": "7f8a654db2c88f783bf6b70b6a8f20a2598ce2a520310471334e38c6a4f0a079"
+      }
+    },
+    {
+      "id": "cross-review-direct-review",
+      "arm": "cross-review",
+      "stage": "direct-review",
+      "model": "openai/gpt-6.1-sol",
+      "costMicros": 45529,
+      "normalizedMicros": 39686,
+      "modelElapsedMs": 31272.708791999998,
+      "recovery": {
+        "attempted": false,
+        "accepted": false,
+        "changedIndexes": []
+      },
+      "responseIdentitySha256": "2e3cd0f9d463a6040c2c6997a0fbc0e364d0a26a12420c1272505a37acc853ad",
+      "journalSha256": "9943c42c5a5ab4308cecc55984cdad01fe3d70c38ba0c68095f5917495025ffd",
+      "requestSha256": "737b4d45a44bd876cba6e6fcc5d2403403ad2b01c943fdba78d483b8c3faeaef",
+      "patch": "repr-complete-feedback-patches/cross-review-direct-review.patch",
+      "artifactRejection": null,
+      "patchSha256": "3662ac13270062fcdcf0e804071e237b34235b230f5e80f4d70da47ec22cf2b1",
+      "visible": {
+        "valid": true,
+        "passed": true,
+        "kind": null,
+        "receiptSha256": "689483ef41b059ca3867d86f21803b5ffed4522bbdd1497bc907f78397c9bb3e"
+      }
+    },
+    {
+      "id": "strong-review-direct-review",
+      "arm": "strong-review",
+      "stage": "direct-review",
+      "model": "openai/gpt-6.1-sol",
+      "costMicros": 43494,
+      "normalizedMicros": 37574,
+      "modelElapsedMs": 27144.618749999998,
+      "recovery": {
+        "attempted": false,
+        "accepted": false,
+        "changedIndexes": []
+      },
+      "responseIdentitySha256": "e92c30fe777f39a91ffa1318be255caa602890aa701f064a424da19020ff6ed3",
+      "journalSha256": "aa9f7d22d9e4929267340616c11e65767f701dff087e684b4fc55d5da75c1b51",
+      "requestSha256": "58f85a04761bebbb3e03e7e606e16260ac209278903dcea73c4e16cb4de968ea",
+      "patch": "repr-complete-feedback-patches/strong-review-direct-review.patch",
+      "artifactRejection": null,
+      "patchSha256": "b4bd49019ebc3bc6bd824cc0691e1d5391266b57daee8948ce369eb517785c72",
+      "visible": {
+        "valid": true,
+        "passed": true,
+        "kind": null,
+        "receiptSha256": "bd9736fd262adf7c1d9593cb64d752ec939876c3f2db73a28158aa8e9d29fa0a"
+      }
+    },
+    {
+      "id": "direct-strong-draft",
+      "arm": "direct-strong",
+      "stage": "draft",
+      "model": "openai/gpt-6.1-sol",
+      "costMicros": 41439,
+      "normalizedMicros": 36164,
+      "modelElapsedMs": 43014.13875,
+      "recovery": {
+        "attempted": false,
+        "accepted": false,
+        "changedIndexes": []
+      },
+      "responseIdentitySha256": "a40775774681ad4031726abb2248f1689fd661791173502a6f61d21c67a1e7b3",
+      "journalSha256": "34cb0004ee9b55f6a4d00a083fafd533aa93ef0e3656b7439aa575e9c3faa217",
+      "requestSha256": "a2e3a0e445bbad78eb7b4af2eb7ff00070b2e3362ef5513d84d7020c7cbe54a0",
+      "patch": "repr-complete-feedback-patches/direct-strong-draft.patch",
+      "artifactRejection": null,
+      "patchSha256": "d5170bb6d03a1eb4d94c499385618a80ecb480597532f42ae28dee313ff3eb1a",
+      "visible": {
+        "valid": true,
+        "passed": false,
+        "kind": null,
+        "receiptSha256": "0e1daf087b705396cdd9685afa38647276a8a357cba0686795f001cddf2e38a0"
+      }
+    }
+  ],
+  "records": [
+    {
+      "arm": "cheap-review",
+      "publicPassed": false,
+      "costMicros": 5791,
+      "normalizedMicros": 5261,
+      "newCostMicros": 3301,
+      "reusedPrefixId": "repr-cheap-draft-draft",
+      "modelElapsedMs": 25471.700957999998,
+      "publicElapsedMs": 174.53408300000592,
+      "artifactId": "cheap-review-direct-review",
+      "hidden": {
+        "receiptId": "cheap-review-hidden",
+        "passed": false,
+        "reused": false,
+        "valid": false,
+        "kind": "compile-failed",
+        "receiptSha256": "7f8a654db2c88f783bf6b70b6a8f20a2598ce2a520310471334e38c6a4f0a079"
+      },
+      "passed": false
+    },
+    {
+      "arm": "cross-review",
+      "publicPassed": true,
+      "costMicros": 48019,
+      "normalizedMicros": 41938,
+      "newCostMicros": 45529,
+      "reusedPrefixId": "repr-cheap-draft-draft",
+      "modelElapsedMs": 31272.708791999998,
+      "publicElapsedMs": 2017.2254580000008,
+      "artifactId": "cross-review-direct-review",
+      "hidden": {
+        "receiptId": "cross-review-hidden",
+        "passed": true,
+        "reused": false,
+        "valid": true,
+        "kind": null,
+        "receiptSha256": "5715f0bc17b3dd17517fe69975b8b2da5bcd065ea3fc22a15128848d1fcb0e8e"
+      },
+      "passed": true
+    },
+    {
+      "arm": "strong-review",
+      "publicPassed": true,
+      "costMicros": 86003,
+      "normalizedMicros": 75324,
+      "newCostMicros": 43494,
+      "reusedPrefixId": "repr-strong-draft-draft",
+      "modelElapsedMs": 27144.618749999998,
+      "publicElapsedMs": 1364.9567499999976,
+      "artifactId": "strong-review-direct-review",
+      "hidden": {
+        "receiptId": "strong-review-hidden",
+        "passed": true,
+        "reused": false,
+        "valid": true,
+        "kind": null,
+        "receiptSha256": "d706fd49f3ef2a2d39407fed7d661e29d3a2a6c8ac0b5e7de3e30e705a15fcd4"
+      },
+      "passed": true
+    },
+    {
+      "arm": "direct-strong",
+      "publicPassed": false,
+      "costMicros": 41439,
+      "normalizedMicros": 36164,
+      "newCostMicros": 41439,
+      "reusedPrefixId": null,
+      "modelElapsedMs": 43014.13875,
+      "publicElapsedMs": 1745.252708999993,
+      "artifactId": "direct-strong-draft",
+      "hidden": {
+        "receiptId": "direct-strong-hidden",
+        "passed": false,
+        "reused": false,
+        "valid": true,
+        "kind": null,
+        "receiptSha256": "008cb5e24045f14f9a59e5d521bcee2ea0acb886820ead9d5fa56991deee1b0f"
+      },
+      "passed": false
+    }
+  ],
+  "summary": {
+    "passed": {
+      "cheap-review": false,
+      "cross-review": true,
+      "strong-review": true,
+      "direct-strong": false
+    },
+    "cheapCostRatio": 0.13974758078138952,
+    "cheapNormalizedRatio": 0.14547616414113482,
+    "cheapRepairLead": false,
+    "crossRepairGain": true,
+    "productionQualified": false
+  },
+  "modelCalls": 4,
+  "nativeRuns": 10,
+  "newCostMicros": 133763,
+  "priorSpentOrReservedMicros": 351343973,
+  "spentOrReservedMicros": 351477736,
+  "remainingMicros": 48522264,
+  "maximumReservationMicros": 1477658,
+  "receiptReplay": {
+    "status": "audited",
+    "resultSha256": "7948220aa27574ab5ff946c5d1c488bc60ab4a84c485fe0f118f9f77f24518d2",
+    "generationReceipts": 4,
+    "nativeReceipts": 10,
+    "reusedDrafts": 2,
+    "freshPrefixReceipts": 2,
+    "sourceCount": 1,
+    "newModelCalls": 0,
+    "newNativeRuns": 0
+  },
+  "productionQualified": false,
+  "heldOutEligible": false,
+  "rawReceiptsPublished": false
+}

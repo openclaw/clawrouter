@@ -24,3 +24,5 @@ Both failed repairs are rejected by the new `value-false-zero` case. The existin
 An earlier ten-case probe also tested `any` dispatch and custom nil receivers. That broader proposal failed its preservation gate: both previously passing strong controls failed those additional cases. Its nine outcomes remain in the [qualification record](../test/fixtures/fusion/repr-zero-method-qualification.json), explicitly unqualified. This six-case contract is a separate protocol limited to the observed precedence regression; it does not claim to qualify the broader probe.
 
 Receipt replay verifies the nine qualified checks and nine rejected-probe checks without new execution. The public record contains identities and consistency checks, not independently authenticated native execution. This is an exposed development contract, not a fresh holdout or a new model-performance gain.
+
+The [two-contract comparison](fusion-repr-complete-feedback.md) reports new review attempts with both qualified contracts.

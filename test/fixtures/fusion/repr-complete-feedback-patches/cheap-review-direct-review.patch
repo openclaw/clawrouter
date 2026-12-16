@@ -1,0 +1,87 @@
+--- a/repr.go
++++ b/repr.go
+@@ -189,16 +189,20 @@
+ 
+ // showType is true if struct types should be shown. isAnyValue is true if the containing value is an "any" type.
+ func (p *Printer) reprValue(seen map[reflect.Value]bool, v reflect.Value, indent string, showStructType bool, isAnyValue bool) { // nolint: gocyclo
+-	if seen[v] {
+-		fmt.Fprint(p.w, "...")
+-		return
+-	}
+-	seen[v] = true
+-	defer delete(seen, v)
+-
+ 	if v.Kind() == reflect.Invalid || (v.Kind() == reflect.Ptr || v.Kind() == reflect.Map || v.Kind() == reflect.Chan || v.Kind() == reflect.Slice || v.Kind() == reflect.Func || v.Kind() == reflect.Interface) && v.IsNil() {
+ 		fmt.Fprint(p.w, "nil")
+ 		return
++	}
++	if v.Kind() == reflect.Ptr || v.Kind() == reflect.Map || v.Kind() == reflect.Slice && v.Len() != 0 {
++		if seen[v] {
++			if v.Kind() == reflect.Ptr {
++				fmt.Fprint(p.w, "&...")
++			} else {
++				fmt.Fprint(p.w, "...")
++			}
++			return
++		}
++		seen[v] = true
+ 	}
+ 	t := v.Type()
+ 
+@@ -299,7 +303,12 @@
+ 					continue
+ 				}
+ 
+-				if p.omitZero && ((ft.Implements(isZeroerType) && f.CanInterface() && f.Interface().(isZeroer).IsZero()) || f.IsZero()) {
++				if p.omitZero {
++					zero, hasCustomZero := customIsZero(f)
++					if hasCustomZero && zero || !hasCustomZero && f.IsZero() {
++						continue
++					}
++				}
+ 					continue
+ 				}
+ 
+@@ -367,7 +376,12 @@
+ 		if v.IsNil() {
+ 			fmt.Fprintf(p.w, "%s(nil)", substAny(v.Type()))
+ 		} else {
+-			p.reprValue(seen, v.Elem(), indent, true, true)
++			dynamic := v.Elem()
++			if (dynamic.Kind() == reflect.Ptr || dynamic.Kind() == reflect.Map || dynamic.Kind() == reflect.Slice || dynamic.Kind() == reflect.Chan || dynamic.Kind() == reflect.Func) && dynamic.IsNil() {
++				fmt.Fprintf(p.w, "(%s)(nil)", substAny(dynamic.Type()))
++			} else {
++				p.reprValue(seen, dynamic, indent, true, true)
++			}
+ 		}
+ 
+ 	case reflect.Func:
+@@ -384,6 +398,28 @@
+ 			fmt.Fprintf(p.w, "%s", value)
+ 		}
+ 	}
++}
++
++func customIsZero(v reflect.Value) (bool, bool) {
++	if !v.CanInterface() {
++		return false, false
++	}
++	if v.Kind() == reflect.Interface {
++		if v.IsNil() {
++			return false, false
++		}
++		v = v.Elem()
++	}
++	if (v.Kind() == reflect.Ptr || v.Kind() == reflect.Map || v.Kind() == reflect.Slice || v.Kind() == reflect.Chan || v.Kind() == reflect.Func) && v.IsNil() {
++		return false, false
++	}
++	if v.Type().Implements(isZeroerType) {
++		return v.Interface().(isZeroer).IsZero(), true
++	}
++	if v.CanAddr() && v.Addr().CanInterface() && v.Addr().Type().Implements(isZeroerType) {
++		return v.Addr().Interface().(isZeroer).IsZero(), true
++	}
++	return false, false
+ }
+ 
+ func asTime(v reflect.Value) (time.Time, bool) {
