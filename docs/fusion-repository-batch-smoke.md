@@ -116,3 +116,5 @@ Before the fresh run, a zero-model replay verified the new test-failure path: a 
 - Comparison protocol SHA-256: `0576bad3c19a9e71f4362d1bda07a29504eb5229974c66014dde15490442bbcf`.
 
 The run uses native API adapters around the published caller-side runner, not a deployed ClawRouter gateway. Route timing includes provider calls, credential/process setup and public verification; it excludes the untimed warmup and deferred full grading. Costs are usage-priced estimates, with normalized costs reported separately to expose cache effects. Raw receipts remain private. No production route or default changes follow from this small exposed-code batch alone.
+
+A [three-repository follow-up](fusion-three-repository-smoke.md) adds semver, records the native-verifier failure, and compares workers with only their own repository context.
