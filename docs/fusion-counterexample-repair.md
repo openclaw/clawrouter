@@ -2,6 +2,8 @@
 
 All four cheap-model repair calls recovered a valid allocation improvement from one rejected Mapstructure optimization. Both feedback variants passed the original tests, all **2,048 configuration cases**, and the original allocation holdout. The repaired artifacts used **173/1,293 allocations** on the two holdout profiles, versus **307/2,323** for the unchanged release: reductions of **43.6% and 44.3%**.
 
+A later [two-step pilot on a different panicking proposal](fusion-panic-repair.md) added a shared-input-key regression check and reached a smaller qualified allocation gain. It extends defect coverage within this library, not source diversity.
+
 This is a small development result on one previously exposed seed. It does not establish broad repair reliability or a benefit from richer feedback. The hash-only and semantic-feedback arms both succeeded **2/2** times and had identical holdout allocation counts.
 
 [Machine-readable results](fusion-counterexample-repair-results.json) include selection-time and final metrics, costs, artifact hashes and receipt hashes. Candidate source, requests and raw execution receipts remain private; this is not a standalone reproduction package.

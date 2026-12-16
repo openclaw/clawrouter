@@ -1,0 +1,13 @@
+package mapstructure
+import "testing"
+func TestFusionSharedInputKey(t *testing.T) {
+ for _, key := range []string{"label","LaBeL"} {
+  t.Run(key,func(t *testing.T) {
+   var result struct { First string "mapstructure:\"label\""; Second string "mapstructure:\"label\"" }
+   decoder, err := NewDecoder(&DecoderConfig{Result:&result,ErrorUnset:true})
+   if err!=nil { t.Fatal(err) }
+   if err:=decoder.Decode(map[string]interface{}{key:"both"});err!=nil { t.Error(err) }
+   if result.First!="both" || result.Second!="both" { t.Errorf("shared input key lost: first=%q second=%q",result.First,result.Second) }
+  })
+ }
+}
