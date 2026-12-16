@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Document cached-source qualification and an independently held-back preservation test for further Fusion evaluation.
+
 - Add an opt-in diagnostic repair workflow with bounded cheap attempts and an original-draft strong fallback.
 
 - Record a prospective two-block budget-repair comparison using public diagnostics and a faster strong-review control.
