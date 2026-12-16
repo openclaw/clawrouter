@@ -2,6 +2,8 @@
 
 `createGatewayWorkerInvoker` connects the [ordinary gateway transport](fusion-gateway-transport.md) to the existing `SpendLedger`. It prepares every request, obtains every reservation estimate, persists the whole group's reservations, and then sends workers concurrently. All started siblings finish and reach accounting before the group returns or fails.
 
+For a complete file-scoped repair operation, use the [verified scoped-repair runner](fusion-gateway-scoped-repair.md).
+
 ```js
 import {createGatewayWorkerInvoker, drainGatewayWorkers} from '../scripts/fusion-gateway-workers.mjs';
 import {runNativeCascade} from '../scripts/fusion-native-cascade.mjs';

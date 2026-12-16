@@ -1,0 +1,173 @@
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import test from 'node:test';
+import { runGatewayScopedRepair } from '../scripts/fusion-gateway-scoped-repair.mjs';
+import { createGatewayTransport } from '../scripts/fusion-gateway-transport.mjs';
+import { SpendLedger } from '../scripts/fusion-agent-benchmark.mjs';
+
+const hash = value => createHash('sha256').update(value).digest('hex');
+const edit = (path, replace = 'fixed') => ({ path, startLine: 1, search: 'broken', replace });
+const response = (content, changes = {}) => Response.json({ model: 'upstream', service_tier: 'default',
+  choices: [{ message: { role: 'assistant', content }, finish_reason: 'stop' }],
+  usage: { prompt_tokens: 2, completion_tokens: 3, total_tokens: 5 }, ...changes });
+
+function setup({ answer, verify } = {}) {
+  const requests = [], checked = [];
+  const task = { editPaths: ['first.js', 'second.js'] };
+  const originals = task.editPaths.map(path => ({ path, content: 'broken' }));
+  const ledger = new SpendLedger({ trialBudgetMicros: 1000, campaignBudgetMicros: 1000, priorCostMicros: 0 }, async () => {});
+  const transport = createGatewayTransport({ baseUrl: 'https://router.example', apiKey: 'fake-key', fetcher: async (_, options) => {
+    const body = JSON.parse(options.body), prompt = JSON.parse(body.messages[1].content);
+    const request = { body, prompt }; requests.push(request);
+    return answer ? answer(request, requests.length) : response(JSON.stringify({ edits: prompt.editableFiles.map(file => edit(file.path)) }));
+  } });
+  const pricing = { costBasis: 'gateway_client_estimate', pins: ['example/cheap', 'example/strong'].map(model => ({ model })),
+    quote: () => 100, estimate: () => 5 };
+  const config = { transport, pricing, ledger, trialId: 'repair', task, originals,
+    expectedDigests: Object.fromEntries(originals.map(file => [file.path, hash(file.content)])),
+    instruction: 'repair both functions', workers: task.editPaths.map((path, i) => ({ id: 'worker-' + i, path, model: 'example/cheap' })),
+    fallbackModel: 'example/strong', expectedTests: 2,
+    verify: async (files, context) => {
+      checked.push({ files: structuredClone(files), phase: context.phase });
+      return verify ? verify(files, context) : { valid: true, assertions: 2, passed: files.every(file => file.content === 'fixed') };
+    } };
+  return { config, requests, checked, ledger };
+}
+
+test('composes useful scoped workers and verifies only the complete task', async () => {
+  const state = setup();
+  const result = await runGatewayScopedRepair(state.config);
+  assert.equal(result.passed, true); assert.equal(result.costMicros, 10);
+  assert.deepEqual(result.files, state.config.originals.map(file => ({ ...file, content: 'fixed' })));
+  assert.equal(state.requests.length, 2); assert.equal(state.checked.length, 1);
+  assert.equal(result.attempts.length, 2); assert.equal(result.admissions.length, 2);
+  for (const request of state.requests) {
+    assert.equal(request.prompt.editableFiles.length, 1);
+    assert.equal(request.prompt.readOnlyFiles.length, 1);
+    assert.equal(request.body.response_format.json_schema.schema.properties.edits.minItems, 0);
+  }
+  assert.equal(result.costBasis, 'gateway_client_estimate');
+});
+
+for (const defect of ['json', 'scope', 'wrong-edit']) test(`fresh fallback after ${defect} never receives failed draft content`, async () => {
+  const state = setup({ answer: ({ body, prompt }, call) => {
+    if (body.model === 'example/strong') return response(JSON.stringify({ edits: prompt.editableFiles.map(file => edit(file.path)) }));
+    if (call === 1) {
+      if (defect === 'json') return response('private_failed_draft');
+      if (defect === 'scope') return response(JSON.stringify({ edits: [edit('second.js', 'private_failed_draft')] }));
+      return response(JSON.stringify({ edits: [edit('first.js', 'private_failed_draft')] }));
+    }
+    return response(JSON.stringify({ edits: [edit('second.js')] }));
+  } });
+  const result = await runGatewayScopedRepair(state.config);
+  assert.equal(result.passed, true); assert.equal(result.costMicros, 15);
+  assert.equal(state.requests.length, 3); assert.equal(state.requests[2].body.model, 'example/strong');
+  assert.equal(state.requests[2].prompt.editableFiles.length, 2);
+  assert.doesNotMatch(state.requests[2].body.messages[1].content, /private_failed_draft/);
+  assert.deepEqual(state.checked.map(item => item.phase), defect === 'wrong-edit' ? ['initial', 'fallback'] : ['fallback']);
+});
+
+test('does not return failed fallback files or dispatch a fourth request', async () => {
+  const state = setup({ answer: ({ prompt }) => response(JSON.stringify({ edits: prompt.editableFiles.map(file => edit(file.path, 'wrong')) })) });
+  const result = await runGatewayScopedRepair(state.config);
+  assert.equal(result.passed, false); assert.equal(result.files, null);
+  assert.equal(state.requests.length, 3); assert.equal(result.costMicros, 15);
+});
+
+test('individually valid batches exceeding the union payload limit get one fresh fallback', async () => {
+  const original = 'a'.repeat(12000);
+  const state = setup({ answer: ({ body, prompt }) => response(JSON.stringify({ edits: prompt.editableFiles.map(file => ({
+    path: file.path, startLine: 1, search: original, replace: body.model === 'example/strong' ? 'fixed' : 'b'.repeat(12000),
+  })) })) });
+  state.config.originals = state.config.task.editPaths.map(path => ({ path, content: original }));
+  state.config.expectedDigests = Object.fromEntries(state.config.originals.map(file => [file.path, hash(file.content)]));
+  const result = await runGatewayScopedRepair(state.config);
+  assert.equal(result.passed, true); assert.equal(result.costMicros, 15);
+  assert.equal(state.requests.length, 3); assert.deepEqual(state.checked.map(check => check.phase), ['fallback']);
+});
+
+test('preflights sources, ownership, model pins and fallback options before dispatch', async () => {
+  const mutations = [
+    config => { config.workers.pop(); },
+    config => { config.workers[0].path = 'second.js'; },
+    config => { config.expectedDigests['first.js'] = '0'.repeat(64); },
+    config => { config.contextFiles = [{ path: 'first.js', content: 'conflict' }]; },
+    config => { config.fallbackModel = 'example/unpriced'; },
+    config => { config.reasoningEffort = 'invalid'; },
+    config => { config.task.editPaths[0] = '../first.js'; },
+    config => { config.goImportInspections = [{ path: 'a.go', sha256: 'bad', declarations: [] }]; },
+  ];
+  for (const mutate of mutations) {
+    const state = setup(); mutate(state.config);
+    await assert.rejects(runGatewayScopedRepair(state.config));
+    assert.equal(state.requests.length, 0); assert.equal(state.ledger.attempts.length, 0);
+  }
+});
+
+test('an incomplete verifier stops rather than buying a fallback', async () => {
+  for (const tests of [{ valid: false, assertions: 2, passed: false }, { valid: true, assertions: 1, passed: false },
+    { valid: true, assertions: 2, passed: false, skipped: 1 }]) {
+    const state = setup({ verify: () => tests });
+    await assert.rejects(runGatewayScopedRepair(state.config), /gateway_verification_incomplete/);
+    assert.equal(state.requests.length, 2); assert.equal(state.ledger.total(), 10);
+  }
+});
+
+test('refusal and safety notices stop after sibling settlement without another model', async () => {
+  for (const notice of [false, true]) {
+    const state = setup({ answer: (_, call) => call === 1
+      ? response(notice ? "This content can't be shown" : 'refused', notice ? {} : {
+        choices: [{ message: { role: 'assistant', refusal: 'refused' }, finish_reason: 'stop' }],
+      }) : response(JSON.stringify({ edits: [edit('second.js')] })) });
+    await assert.rejects(runGatewayScopedRepair(state.config), /provider_refused/);
+    assert.equal(state.requests.length, 2); assert.equal(state.ledger.total(), 10);
+    assert.equal(state.checked.length, 0);
+  }
+});
+
+test('unknown usage stays reserved and forbids verification and fallback', async () => {
+  const state = setup({ answer: (_, call) => call === 1 ? response('bad', { usage: null })
+    : response(JSON.stringify({ edits: [edit('second.js')] })) });
+  await assert.rejects(runGatewayScopedRepair(state.config), /gateway_group_accounting_failed/);
+  assert.equal(state.requests.length, 2); assert.equal(state.checked.length, 0);
+  assert.equal(state.ledger.total(), 105); assert.equal(state.ledger.blocked, true);
+});
+
+test('drains both attempted reservations before returning a cancelled run', async () => {
+  const state = setup(); const controller = new AbortController(); let ready;
+  const started = new Promise(resolve => { ready = resolve; });
+  let calls = 0;
+  state.config.transport = createGatewayTransport({ baseUrl: 'https://router.example', apiKey: 'fake-key', fetcher: () => {
+    if (++calls === 2) ready(); return new Promise(() => {});
+  } });
+  const run = runGatewayScopedRepair({ ...state.config, signal: controller.signal });
+  await started; controller.abort(new Error('cancelled'));
+  await assert.rejects(run);
+  assert.equal(state.ledger.total(), 200); assert.equal(state.ledger.blocked, true);
+});
+
+test('isolates original and verifier mutations from the accepted result', async () => {
+  const state = setup({ verify: files => {
+    files[0].content = 'verifier mutation'; return { valid: true, assertions: 2, passed: true };
+  } });
+  const run = runGatewayScopedRepair(state.config);
+  state.config.originals[0].content = 'caller mutation';
+  const result = await run;
+  assert.equal(result.files[0].content, 'fixed');
+  assert.match(state.requests[0].prompt.editableFiles[0].content, /broken/);
+});
+
+test('optionally recovers only source-bound Go import blank lines', async () => {
+  const source = 'package p\n\nimport (\n\t"io"\n\t"sync"\n)\n\nfunc f() {}\n';
+  const state = setup({ answer: () => response(JSON.stringify({ edits: [{ path: 'a.go', startLine: 3,
+    search: 'import (\n\t"io"\n\n\t"sync"', replace: 'import (\n\t"errors"\n\t"io"\n\t"sync"' }] })),
+  verify: files => ({ valid: true, assertions: 2, passed: files[0].content.includes('"errors"') }) });
+  Object.assign(state.config, { task: { editPaths: ['a.go'] }, originals: [{ path: 'a.go', content: source }],
+    expectedDigests: { 'a.go': hash(source) }, workers: [{ id: 'imports', path: 'a.go', model: 'example/cheap' }],
+    relocateUniqueSearch: true, goImportInspections: [{ path: 'a.go', sha256: hash(source),
+      declarations: [{ start: Buffer.byteLength(source.slice(0, source.indexOf('import ('))),
+        end: Buffer.byteLength(source.slice(0, source.indexOf(')', source.indexOf('import (')) + 1)) }] }] });
+  const result = await runGatewayScopedRepair(state.config);
+  assert.equal(result.passed, true); assert.equal(state.requests.length, 1);
+  assert.equal(result.admissions[0].recoveredEdits, 1);
+});
