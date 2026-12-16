@@ -1,10 +1,10 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type FormEvent, type KeyboardEvent, type ReactNode } from 'react';
 import { Info } from 'lucide-react';
 import type { PersonalUsageEvent, UsageCostSummary, UsageMetrics } from '../../../shared/usage-report';
-import { UsageCoverage, CompleteExport, ExactRanking, UsageStatus } from './complete-usage';
+import { UsageCoverage, ExactRanking, UsageStatus } from './complete-usage';
 import { UsagePeriod } from '../usage-period';
 import { parseUsageRangeInput } from '../usage-range';
-import { usageCaveats, prepareUsageFile, downloadUsageFile } from '../complete-usage';
+import { usageCaveats } from '../complete-usage';
 import type { CompleteUsageQuery, CompleteUsageReport } from '../../../shared/usage-report';
 import type { PersonalUsageData } from '../hooks/use-personal-usage';
 import type { CredentialOperations } from '../hooks/use-credential-operations';
@@ -450,13 +450,8 @@ function UsageActivity({ data }: { data: PersonalUsageData }) {
 }
 
 function UsageDetails({ value, data }: { value: CompleteUsageReport; data: PersonalUsageData }) {
-  const page = data.events.value;
   const complete = personalHistoryComplete(value);
   return <div className="personalDetailsGrid">
-    <div className="personalExportBar">
-      <div><h2>Report details</h2><p className="personalNote">CSV exports use the exact report scope and the currently loaded activity page.</p></div>
-      <button type="button" className="buttonSecondary" disabled={!page?.events.length || data.events.loading} onClick={() => data.report.value && downloadUsageFile(prepareUsageFile(data.report.value, data.events.value!.events, 'personal', 'csv', 'current page '+data.page))}>Export activity page {data.page} CSV</button>
-    </div>
     <section className="dashboardPanel personalSection">
       <header className="personalSectionHeader"><div><h2>Costs & field coverage</h2><p>Reporting values, not an invoice. No grand total across lanes.</p></div></header>
       <Costs costs={value.costs} />
@@ -586,8 +581,7 @@ export function MyUsageScreen({ data, keys: currentKeys = [], keyRead = 'ready' 
   const [metric, setMetric] = useState<PersonalUsageMetric>('tokens');
   const tabs = useRef<Array<HTMLButtonElement | null>>([]);
   const id = useId();
-  // Event pages are read only for the views that display or export them.
-  useEffect(() => { showEvents(panel !== 'overview'); }, [panel, showEvents]);
+  useEffect(() => { showEvents(panel === 'activity'); }, [panel, showEvents]);
   useEffect(() => () => showEvents(false), [showEvents]);
   function moveFocus(event: KeyboardEvent<HTMLDivElement>) {
     const current = tabs.current.indexOf(document.activeElement as HTMLButtonElement);
@@ -597,8 +591,6 @@ export function MyUsageScreen({ data, keys: currentKeys = [], keyRead = 'ready' 
     tabs.current[next]?.focus();
   }
   const q = data.query, selectedKey = q?.filters.key;
-  // Keep the native picker mounted while the report switches. Only the picker uses the requested query;
-  // summaries, actions and exports continue to use the confirmed report.
   const pickerQuery = q ?? (report.loading ? data.requestedQuery : undefined);
   const pickerKey = pickerQuery?.filters.key;
   // Disable the choices, not the select: a natively disabled select drops keyboard focus.
@@ -675,6 +667,5 @@ export function MyUsageScreen({ data, keys: currentKeys = [], keyRead = 'ready' 
     {panels.map(name => <div key={name} role="tabpanel" id={id + '-panel-' + name} aria-labelledby={id + '-tab-' + name} hidden={panel !== name} tabIndex={0}>
       {panel === name ? panelContent(name) : null}
     </div>)}
-    {(value || report.loading || data.exportState.message) && <CompleteExport data={data}/>}
   </div>;
 }

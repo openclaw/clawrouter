@@ -140,11 +140,6 @@ test('personal report is accessible, price-safe and responsive with independent 
   await expect(summary(page).locator('.personalGlance > div:nth-child(3) > dd:not(.personalGlanceMeta)')).toHaveText('42');
   expect(queries.filter(url => url.pathname.endsWith('/report'))).toHaveLength(1);
   expect(queries.filter(url => url.pathname.endsWith('/events')).every(url => url.searchParams.get('limit') === '100')).toBe(true);
-  await details(page);
-  await expect(page.getByRole('button', { name: 'Export activity page 2 CSV', exact: true })).toBeEnabled();
-  const download = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Export current rank page CSV' }).click();
-  expect((await download).suggestedFilename()).toBe('usage-current-rank-page-model-by-calls.csv');
 });
 
 test('filters, grouping and 30d range use exact bounded query parameters', async ({ page }) => {
@@ -194,7 +189,7 @@ test('loading, report error, retry and empty coverage never imply zero price', a
   await expect(summary(page)).toContainText('Not reported');
 });
 
-test('slow event reads never block reports, exports or navigation and cannot restore a former query', async ({ page }, testInfo) => {
+test('slow event reads never block reports or navigation and cannot restore a former query', async ({ page }, testInfo) => {
   const { promise: gate, resolve: release } = Promise.withResolvers<void>();
   const queries = await mockUsage(page, (url, reply) => {
     if (url.pathname.endsWith('/events') && !url.searchParams.has('model')) {
@@ -205,7 +200,7 @@ test('slow event reads never block reports, exports or navigation and cannot res
   await activity(page);
   await expect(page.getByText('Loading recent model calls…', { exact: true })).toBeVisible();
   await details(page);
-  await expect(page.getByRole('button', { name: 'Export current rank page CSV' })).toBeEnabled();
+  await expect(page.getByRole('region', { name: 'Retained usage ranking' })).toBeVisible();
   await page.getByRole('tab', { name: 'Overview', exact: true }).click();
   await page.getByRole('button', { name: 'openai/gpt-5-mini', exact: true }).click();
   await activity(page);
@@ -268,7 +263,7 @@ test('Home keeps the inspected usage period open while its rolling summary refre
   expect(queries.filter(url => url.pathname.endsWith('/report')).map(url => url.searchParams.get('intent'))).toEqual(['summary', 'summary']);
 });
 
-test('event errors retry independently without removing the report or its export', async ({ page }) => {
+test('event errors retry independently without removing the report', async ({ page }) => {
   let reads = 0;
   const queries = await mockUsage(page, (url, reply) => {
     if (!url.pathname.endsWith('/events')) return;
@@ -280,7 +275,7 @@ test('event errors retry independently without removing the report or its export
   await expect(page.getByRole('alert')).toContainText('Recent calls unavailable');
   await expect(summary(page).locator('.personalGlance > div:nth-child(3) > dd:not(.personalGlanceMeta)').first()).toHaveText('42');
   await details(page);
-  await expect(page.getByRole('button', { name: 'Export current rank page CSV' })).toBeEnabled();
+  await expect(page.getByRole('region', { name: 'Retained usage ranking' })).toBeVisible();
   await activity(page);
   await page.evaluate(() => { window.dispatchEvent(new Event('online')); });
   await expect(page.getByText('No recent model calls for these filters.')).toBeVisible();

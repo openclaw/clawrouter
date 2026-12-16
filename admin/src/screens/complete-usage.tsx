@@ -112,7 +112,15 @@ function Controls({data}:{data:PersonalUsageData}) {
 function selectGroup(data:PersonalUsageData,group:CompleteUsageGroup) {
   const q=data.query;if(!q || data.report.error)return;const filters={...q.filters};
   if(q.groupBy==='user'){if(group.identity.value===null)return;filters.user=group.identity.value;data.refine({...q,filters,groupBy:'key',rankOffset:0});}
-  else if(q.groupBy==='key'){if(data.audience==='admin'){if(group.identity.owner===null)return;filters.user=group.identity.owner;}filters.key=group.identity.value===null?{kind:'session'}:{kind:'credential',id:group.identity.value};data.refine({...q,filters,rankOffset:0});data.showEvents(true);}
+  else if(q.groupBy==='key'){
+    if(data.audience==='admin'){
+      if(group.identity.owner===null)return;
+      filters.user=group.identity.owner;
+      data.showEvents(true);
+    }
+    filters.key=group.identity.value===null?{kind:'session'}:{kind:'credential',id:group.identity.value};
+    data.refine({...q,filters,rankOffset:0});
+  }
   else if(group.identity.value!==null){filters[q.groupBy]=group.identity.value;data.refine({...q,filters,rankOffset:0});}
 }
 function DetailTotals({value}:{value:UsageAdditives}) {return <><dl className="personalTokenStats">{usageTokenFields.map(([k,presenceKey])=>{const present=value.metrics[presenceKey];return <div key={k}><dt>{k}</dt><dd>{present?count(value.metrics[k]):'Not reported'}</dd><dd>{count(present)}/{count(value.metrics.calls)} calls with field</dd></div>;})}</dl><ul>{value.costs.map(c=><li key={c.lane+':'+c.costClass}>{c.lane} · {c.costClass}: {c.costClass==='unknown'?'Price unknown':usageMoney(c.amountMicros)} · {count(c.calls)} calls</li>)}</ul><p>{usageCaveats.missingness} Subscription amounts are usage equivalents, not additional charges.</p></>;}
@@ -127,7 +135,7 @@ export function ExactRanking({data, inlineEvents = false}:{data:PersonalUsageDat
           <label>Rank&nbsp;by<select disabled={stale} value={q.rankBy} onChange={e => data.refine({...q, rankBy: e.target.value as CompleteUsageQuery['rankBy'], rankOffset: 0})}>
             <option value="calls">Calls</option><option value="tokens">Reported input + output tokens</option><option value="recordedAmount">Recorded accounting amount</option>
           </select></label>
-          <button type="button" className="buttonSecondary" disabled={stale} onClick={() => downloadUsageFile(prepareUsageGroupsFile(value,data.audience))}>Export current rank page CSV</button>
+          {data.audience === 'admin' && <button type="button" className="buttonSecondary" disabled={stale} onClick={() => downloadUsageFile(prepareUsageGroupsFile(value,data.audience))}>Export current rank page CSV</button>}
         </div>
       </header>
       <p className="personalNote">{filterDescription(q.filters)}{stale ? ' · Last successful report · Ranking paused.' : q.groupBy === 'key' && !q.filters.key ? ' · Select a key to filter the report and its events.' : ''}</p>
@@ -175,7 +183,7 @@ export function CompleteUsageScreen({data,onOpenPersonal}:{data:PersonalUsageDat
   </div>;
 }
 
-export function CompleteExport({data}: {data: PersonalUsageData}) {
+function CompleteExport({data}: {data: PersonalUsageData}) {
   const {busy, message, report: exported} = data.exportState;
   const stale = Boolean(data.report.error && data.report.value);
   const disabled = busy || !data.query || Boolean(data.report.error);

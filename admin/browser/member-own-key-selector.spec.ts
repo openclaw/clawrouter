@@ -72,12 +72,6 @@ for (const colliding of [false, true]) test('closed same-name choices stay disti
       await page.getByRole('tab', {name: 'Activity', exact: true}).click();
       const rows = page.getByRole('region', {name: 'Recent calls table'}).locator('tbody tr');
       await expect(rows).toHaveCount(1); await expect(rows.getByText('Key: ' + id, {exact: true})).toBeVisible();
-      const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', {name: 'Export refreshed snapshot JSON', exact: true}).click()]);
-      const stream = await file.createReadStream(); if (!stream) throw Error('No export stream');
-      const bytes: Buffer[] = []; for await (const chunk of stream) bytes.push(chunk);
-      const snapshot = JSON.parse(Buffer.concat(bytes).toString());
-      expect(snapshot.metadata.filters.key).toEqual({kind: 'credential', id});
-      expect(snapshot.events).toEqual([expect.objectContaining({id: 'own-call-' + i, keyId: id})]);
     }
     await select.selectOption('session'); await expect(scope(page)).toContainText('Dashboard session');
     await expect(select).not.toHaveAttribute('aria-describedby');

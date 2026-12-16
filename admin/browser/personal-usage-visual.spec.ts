@@ -72,12 +72,12 @@ test('clicking or tapping a date label inspects that bucket and anchors keyboard
   await expect(readout).toContainText('2026-10-14');
 });
 
-test('Activity and Details progressively disclose paging, metadata and exports with keyboard tabs',async({page})=>{
+test('Activity and Details progressively disclose paging and metadata with keyboard tabs',async({page})=>{
  const q=await story(page);await page.goto('/dashboard/my-usage');await expect(page.getByRole('heading',{name:'Tokens over time',exact:true})).toBeVisible();
  const tabs=page.getByRole('tablist',{name:'Personal usage views',exact:true});await tabs.getByRole('tab',{name:'Overview',exact:true}).focus();await page.keyboard.press('ArrowRight');await expect(tabs.getByRole('tab',{name:'Activity',exact:true})).toBeFocused();await expect(tabs.getByRole('tab',{name:'Overview',exact:true})).toHaveAttribute('aria-selected','true');expect(eventReads(q)).toBe(0);await page.keyboard.press('Enter');await expect(rows(page)).toHaveCount(25);expect(eventReads(q)).toBe(1);
  const r=reports(q);await page.getByRole('button',{name:'Next page',exact:true}).click();await expect(rows(page)).toHaveCount(5);await expect(page.getByText('Page 2',{exact:true})).toBeVisible();expect(reports(q)).toBe(r);
  await page.getByRole('tab',{name:'Details',exact:true}).click();await expect(page.getByRole('region',{name:'Costs by billing lane',exact:true})).toBeVisible();await expect(page.getByRole('region',{name:'Time bucket data',exact:true})).toBeVisible();
- const download=page.waitForEvent('download');await page.getByRole('button',{name:'Export activity page 2 CSV',exact:true}).click();expect((await download).suggestedFilename()).toBe('usage-current-page-2.csv');
+ expect(eventReads(q)).toBe(2);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);const axe=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();expect(axe.violations).toEqual([]);
 });
 

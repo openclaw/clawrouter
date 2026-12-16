@@ -1,13 +1,6 @@
-import { text } from 'node:stream/consumers';
 import { expect, test, type Page } from '@playwright/test';
 import { cursorUsageFixture } from '../test/helpers/personal-usage-cursor.mjs';
 import { fixtureResponses } from './fixtures/personal-usage';
-
-async function downloadSnapshot(page: Page) {
- const pending = page.waitForEvent('download');
- await page.getByRole('button', { name: 'Export refreshed snapshot JSON', exact: true }).click();
- return text(await (await pending).createReadStream());
-}
 
 async function cursorUsage(page: Page, options?: { rows: number }) {
  const server=await cursorUsageFixture(options);let now=server.now,failReport=false,failEvents=false;
@@ -119,14 +112,6 @@ test('partial recorded accounting is visible before expanding the member summary
   await headline.focus();
   await page.keyboard.press('Enter');
   await expect(accounting.getByText('2/3 rows with a valid recorded accounting field.')).toBeVisible();
-  const file = JSON.parse(await downloadSnapshot(page));
-  expect(file.metadata.totals).toMatchObject({ recordedChargeMicros: 0, chargeReportedCalls: 2, metrics: { calls: 3 } });
-  expect(file.events).toEqual(expect.arrayContaining([
-   expect.objectContaining({ id: 'free', costClass: 'no_charge', reportingCostMicros: 0, recordedChargeMicros: 0 }),
-   expect.objectContaining({ id: 'estimate', costClass: 'estimated', reportingCostMicros: 25_000, recordedChargeMicros: 0 }),
-   expect.objectContaining({ id: 'unreported', costClass: 'unknown', reportingCostMicros: null, recordedChargeMicros: null }),
-  ]));
-
   const form = page.getByRole('form', { name: 'Usage filters' });
   await form.getByText('Custom dates & exact filters').click();
   const quality = form.getByLabel('Price quality');
@@ -202,11 +187,6 @@ test('members compare keys, inspect one and return to all keys in the same perio
   await expect(rows(page).getByText('Key: build-key', { exact: true })).toBeVisible();
   const events = reads(f, 'events').at(-1)!.searchParams;
   expect([events.get('key'), events.get('from'), events.get('to'), events.get('cut')]).toEqual(['build-key', from, to, cut]);
-  const file = JSON.parse(await downloadSnapshot(page));
-  expect(file.metadata.filters.key).toEqual({ kind: 'credential', id: 'build-key' });
-  expect(file.metadata.range).toMatchObject({ from: Date.parse(from), to: Date.parse(to) });
-  expect(file.events).toHaveLength(1);
-  expect(file.events[0]).toMatchObject({ user: 'member@example.com', keyId: 'build-key', reportingCostMicros: null, recordedChargeMicros: 15 });
 
   await page.getByRole('button', { name: 'Show all keys', exact: true }).click();
   await expect(calls).toHaveText('144');
@@ -300,7 +280,6 @@ test('Activity distinguishes a pending page, a blocked report, and an independen
   const key = form.getByLabel('Key ID (exact)', { exact: true });
   const apply = form.getByRole('button', { name: 'Apply filters' });
   const recent = page.getByRole('region', { name: 'Recent model calls' });
-  const download = page.getByRole('button', { name: 'Export refreshed snapshot JSON' });
   await expect(calls).toHaveText('3');
   await form.getByText('Custom dates & exact filters').click();
   await key.fill('old-key');
@@ -309,7 +288,6 @@ test('Activity distinguishes a pending page, a blocked report, and an independen
   await activity(page);
   await started.promise;
   await expect(recent.getByRole('status')).toHaveText('Loading recent model calls…');
-  await expect(download).toBeEnabled();
 
   f.failReport();
   await key.fill('new-key');
@@ -320,7 +298,6 @@ test('Activity distinguishes a pending page, a blocked report, and an independen
   await expect(summary).toContainText('Selected key = old-key');
   release.resolve();
   await expect(calls).toHaveText('1');
-  await expect(download).toBeDisabled();
   await expect(recent.getByRole('button')).toHaveCount(0);
   await expect(rows(page)).toHaveCount(0);
   expect(reads(f, 'events').filter(url => url.searchParams.get('key') === 'new-key')).toHaveLength(0);
@@ -332,7 +309,6 @@ test('Activity distinguishes a pending page, a blocked report, and an independen
   await page.evaluate(() => { window.dispatchEvent(new Event('online')); });
   await expect(calls).toHaveText('2');
   await expect(summary).toContainText('Selected key = new-key');
-  await expect(download).toBeEnabled();
   await expect(recent.getByRole('alert')).toContainText('Injected event failure');
   const reportReads = reads(f, 'report').length;
   const failedPage = reads(f, 'events').at(-1)!.search;
@@ -362,7 +338,7 @@ test('same-root retries preserve exact cursor; navigation retires roots and reen
   await expect(page.getByRole('button',{name:'Previous page',exact:true})).toBeDisabled();expect(f.invalid).toEqual([]);
  }finally{f.close();}
 });
-test('invalid custom dates leave the last applied period, events and export intact', async ({ page }) => {
+test('invalid custom dates leave the last applied period and events intact', async ({ page }) => {
  const f = await cursorUsage(page);
  try {
   const day = 86_400_000, start = Math.floor(f.now / day) * day - 3 * day;
@@ -407,11 +383,6 @@ test('invalid custom dates leave the last applied period, events and export inta
   await expect(error).toContainText('Invalid calendar date');
   await expect(form.getByRole('combobox', { name: 'Group by' })).toHaveValue('model');
   expect(f.queries.filter(url => url.pathname.startsWith('/v1/session/usage/'))).toHaveLength(priorReads);
-
-  const file = JSON.parse(await downloadSnapshot(page));
-  expect(file.metadata.range).toMatchObject({ from: start, to: start + day, timezone: 'UTC' });
-  expect(file.metadata.filters.model).toBe('period-test');
-  expect(file.events.map((event: { id: string }) => event.id)).toEqual(['last', 'first']);
   await expect(from).toHaveValue('2026-02-30');
   await expect(model).toHaveValue('unapplied');
 
@@ -498,12 +469,3 @@ for(const timezone of ['UTC','America/Los_Angeles']){
   }finally{f.close();}
  });
 }
-test('fresh JSON export reconciles a new capture, all pages, final validation and cleanup',async({page})=>{
- const f=await cursorUsage(page);try{
-  await page.goto('/dashboard/my-usage');await pageTwo(page);const browse=reads(f,'events').at(-1)!.searchParams.get('cut');await f.ingest('late');
-  const content = await downloadSnapshot(page);
-  const parsed = JSON.parse(content);
-  expect(parsed.events).toHaveLength(143);expect(parsed.metadata.totals.metrics.calls).toBe(143);expect(parsed.metadata.coverage.historicalLocations).toBe('not_exhaustively_assessed');expect(content).not.toContain(browse);
-  const fresh=reads(f,'report').find(u=>u.searchParams.get('intent')==='export')!;expect(fresh.searchParams.has('cut')).toBe(false);expect(fresh.searchParams.has('days')).toBe(false);expect(reads(f,'validate')).toHaveLength(1);expect(f.invalid).toEqual([]);
- }finally{f.close();}
-});

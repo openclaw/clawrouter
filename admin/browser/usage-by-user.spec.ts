@@ -39,11 +39,10 @@ async function expectAccountingBoundary(page:Page,amount:string,calls:number,sco
   expect.soft(box.x+box.width,scope+': accounting text must not clip horizontally').toBeLessThanOrEqual(metricBox.x+metricBox.width);
  }
 }
-test('member Details exports its activity page without offering an inline events toggle', async ({page, isMobile}) => {
- const f = await serve(page, 'user'), release = Promise.withResolvers<void>();
+test('member Details keeps ranking controls without exports and defers calls until Activity', async ({page, isMobile}) => {
+ const f = await serve(page, 'user');
  try {
   await page.emulateMedia({colorScheme: isMobile ? 'dark' : 'light'});
-  await page.route('**/v1/session/usage/events?**', async route => { await release.promise; await route.fallback(); });
   await page.goto('/dashboard/my-usage');
   const details = page.getByRole('tab', {name: 'Details', exact: true});
   await page.getByRole('tab', {name: 'Overview'}).focus();
@@ -53,57 +52,56 @@ test('member Details exports its activity page without offering an inline events
   const pane = page.getByRole('tabpanel', {name: 'Details'});
   await expect(pane.getByRole('region', {name: 'Retained usage ranking'})).toBeVisible();
   await expect(pane.getByRole('button', {name: /^(Hide|Show) events$/})).toHaveCount(0);
-  const csv = pane.getByRole('button', {name: 'Export activity page 1 CSV'});
-  await expect(csv).toBeDisabled();
-  release.resolve();
-  await expect(csv).toBeEnabled();
-  const download = page.waitForEvent('download');
-  await csv.press('Space');
-  const file = await download;
-  expect(file.suggestedFilename()).toBe('usage-current-page-1.csv');
-  const rows = (await text(await file.createReadStream())).trimEnd().split('\r\n').slice(2);
-  expect(rows).toHaveLength(6);
-  expect(rows.every(row => row.includes('"member@example.com"'))).toBe(true);
+  const exports = page.getByRole('button', {name: /^Export /});
+  await expect(exports).toHaveCount(0);
+  await expect(page.getByRole('heading', {name: 'Exact ranking by model'})).toBeVisible();
+  await page.getByRole('combobox', {name: 'Group by', exact: true}).selectOption('provider');
+  await expect(page.getByRole('heading', {name: 'Exact ranking by provider'})).toBeVisible();
+  const rankBy = pane.getByRole('combobox', {name: 'Rank by', exact: true});
+  await rankBy.selectOption('tokens');
+  await expect(rankBy).toHaveValue('tokens');
+  await page.getByRole('combobox', {name: 'Group by', exact: true}).selectOption('key');
+  await pane.getByRole('button', {name: 'member@example.com · retained-key', exact: true}).click();
+  await expect(page.getByRole('button', {name: 'Show all keys'})).toBeVisible();
+  const eventReads = () => f.queries.filter((url: URL) => url.pathname.endsWith('/usage/events'));
+  expect(eventReads()).toHaveLength(0);
   await details.focus();
   await page.keyboard.press('ArrowLeft');
   await page.keyboard.press('Enter');
   await expect(page.getByRole('region', {name: 'Recent calls table'}).locator('tbody tr')).toHaveCount(6);
- } finally { release.resolve(); await page.unrouteAll({behavior: 'wait'}); f.close(); }
+  expect(eventReads()).toHaveLength(1);
+  await expect(exports).toHaveCount(0);
+ } finally { await page.unrouteAll({behavior: 'wait'}); f.close(); }
 });
 
-for (const role of ['user', 'admin'] as const) {
- test(role + ' can identify successive rank CSVs by grouping and rank metric', async ({page}, testInfo) => {
-  const f = await serve(page, role);
-  try {
-   const member = role === 'user';
-   await page.goto(member ? '/dashboard/my-usage' : '/dashboard/usage');
-   if (member) await page.getByRole('tab', {name: 'Details'}).click();
-   async function exportRanking(groupBy: string, rankBy: string, identity: string) {
-    await expect(page.getByRole('heading', {name: 'Exact ranking by ' + groupBy, exact: true})).toBeVisible();
-    await expect(page.getByRole('combobox', {name: 'Rank by', exact: true})).toHaveValue(rankBy);
-    const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', {name: 'Export current rank page CSV'}).click()]);
-    const csv = await text(await file.createReadStream());
-    await testInfo.attach(groupBy + '-' + rankBy + '-' + file.suggestedFilename(), {body: csv, contentType: 'text/csv'});
-    const [first, headers, ...rows] = csv.trimEnd().split('\r\n');
-    const meta = first.match(/^"metadata","(.*)"$/);
-    expect(meta).not.toBeNull();
-    const metadata = JSON.parse(meta![1].replaceAll('""', '"'));
-    expect(metadata).toMatchObject({kind: 'current rank page', range: {from: f.now - 7 * 86400000, to: f.now, timezone: 'UTC'},
-     coverage: {scope: member ? 'personal_current_access' : 'admin_current_plus_tracked_retired'}});
-    expect(headers).toMatch(/^"owner","identity",/);
-    expect(rows.some(row => row.split(',')[1] === '"' + identity + '"')).toBe(true);
-    expect.soft(metadata.rank).toMatchObject({groupBy, rankBy});
-    expect.soft(file.suggestedFilename()).toBe('usage-current-rank-page-' + groupBy + '-by-' + rankBy + '.csv');
-   }
-   await exportRanking(member ? 'model' : 'user', 'calls', member ? 'cursor-model' : 'bob@example.test');
-   if (member) await page.getByRole('combobox', {name: 'Group by', exact: true}).selectOption('provider');
-   else await page.getByRole('button', {name: 'By provider', exact: true}).click();
-   await exportRanking('provider', 'calls', 'openai');
-   await page.getByRole('combobox', {name: 'Rank by', exact: true}).selectOption('tokens');
-   await exportRanking('provider', 'tokens', 'openai');
-  } finally { await page.unrouteAll({behavior: 'wait'}); f.close(); }
- });
-}
+test('admin can identify successive rank CSVs by grouping and rank metric', async ({page}, testInfo) => {
+ const f = await serve(page, 'admin');
+ try {
+  await page.goto('/dashboard/usage');
+  async function exportRanking(groupBy: string, rankBy: string, identity: string) {
+   await expect(page.getByRole('heading', {name: 'Exact ranking by ' + groupBy, exact: true})).toBeVisible();
+   await expect(page.getByRole('combobox', {name: 'Rank by', exact: true})).toHaveValue(rankBy);
+   const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', {name: 'Export current rank page CSV'}).click()]);
+   const csv = await text(await file.createReadStream());
+   await testInfo.attach(groupBy + '-' + rankBy + '-' + file.suggestedFilename(), {body: csv, contentType: 'text/csv'});
+   const [first, headers, ...rows] = csv.trimEnd().split('\r\n');
+   const meta = first.match(/^"metadata","(.*)"$/);
+   expect(meta).not.toBeNull();
+   const metadata = JSON.parse(meta![1].replaceAll('""', '"'));
+   expect(metadata).toMatchObject({kind: 'current rank page', range: {from: f.now - 7 * 86400000, to: f.now, timezone: 'UTC'},
+    coverage: {scope: 'admin_current_plus_tracked_retired'}});
+   expect(headers).toMatch(/^"owner","identity",/);
+   expect(rows.some(row => row.split(',')[1] === '"' + identity + '"')).toBe(true);
+   expect.soft(metadata.rank).toMatchObject({groupBy, rankBy});
+   expect.soft(file.suggestedFilename()).toBe('usage-current-rank-page-' + groupBy + '-by-' + rankBy + '.csv');
+  }
+  await exportRanking('user', 'calls', 'bob@example.test');
+  await page.getByRole('button', {name: 'By provider', exact: true}).click();
+  await exportRanking('provider', 'calls', 'openai');
+  await page.getByRole('combobox', {name: 'Rank by', exact: true}).selectOption('tokens');
+  await exportRanking('provider', 'tokens', 'openai');
+ } finally { await page.unrouteAll({behavior: 'wait'}); f.close(); }
+});
 
 test('admin ranking toggles its inline events table from the keyboard', async ({page, isMobile}) => {
  const f = await serve(page, 'admin');
@@ -174,11 +172,13 @@ for (const action of ['Refresh report', 'Apply refinement'] as const) {
    const button = (name: string) => page.getByRole('button', {name, exact:true});
    const download = () => downloadSnapshot(page, true);
    await button('By key').click();
+   await expect(page.getByRole('heading', {name:'Exact ranking by key'})).toBeVisible();
    await form.getByText('Custom interval and exact filters').click();
    const owner = form.getByLabel('user (exact)', {exact:true}), model = form.getByLabel('model (exact)', {exact:true});
    const from = form.getByLabel('Start', {exact:true}), to = form.getByLabel('End', {exact:true});
    await owner.fill(previous); await from.fill(date(-6)); await to.fill(date(-4));
    await button('Apply refinement').click();
+   await expect(scope).toContainText('User: ' + previous);
    await ranks.getByRole('button', {name:previous + ' · ' + sharedKey, exact:true}).click();
    await expect(calls).toHaveText('1'); await expect(events).toContainText('earlier');
    const original = await download(); expect(original.events.map((e: {id:string}) => e.id)).toEqual(['old-row']);
@@ -494,27 +494,26 @@ test('displayed key report uses retained bounds and never labels pending results
  } finally { release.resolve(); f.close(); }
 });
 
-for (const role of ['admin', 'user'] as const) test(role + ' keeps the last downloaded scope when a different export fails validation', async ({page, isMobile}) => {
- const f = await serve(page, role), release = Promise.withResolvers<void>();
+test('admin keeps the last downloaded scope when a different export fails validation', async ({page, isMobile}) => {
+ const f = await serve(page, 'admin'), release = Promise.withResolvers<void>();
  const files: string[] = [];
  page.on('download', file => files.push(file.suggestedFilename()));
  try {
   await f.ingest('sibling-key', {credential_id: 'weekend-key'});
   await page.emulateMedia({colorScheme: isMobile ? 'dark' : 'light'});
-  await page.goto(role === 'admin' ? '/dashboard/usage' : '/dashboard/my-usage');
+  await page.goto('/dashboard/usage');
   const button = page.getByRole('button', {name: 'Export refreshed snapshot JSON', exact: true});
   const receipt = page.getByRole('group', {name: 'Export snapshot scope'});
   const download = () => downloadSnapshot(page);
   const original = await download();
   expect(original.metadata.filters.key).toBeUndefined();
-  expect(original.events).toHaveLength(role === 'admin' ? 121 : 7);
+  expect(original.events).toHaveLength(121);
   await expect(receipt).toContainText('All keys');
   const originalScope = await receipt.innerText();
 
-  await page.getByRole('button', {name: role === 'admin' ? 'By key' : 'Compare keys', exact: true}).click();
-  if (role === 'user') await page.getByRole('tab', {name: 'Details', exact: true}).click();
+  await page.getByRole('button', {name: 'By key', exact: true}).click();
   await page.getByRole('region', {name: 'Retained usage ranking'}).getByRole('button', {name: 'member@example.com · retained-key', exact: true}).click();
-  const displayed = role === 'admin' ? page.getByRole('group', {name: 'Displayed report scope'}) : page.locator('.personalUsageSummary .personalActiveFilters');
+  const displayed = page.getByRole('group', {name: 'Displayed report scope'});
   await expect(displayed).toContainText('retained-key');
   await expect(button).toBeEnabled();
   const validation = (url: URL) => url.pathname.endsWith('/usage/validate');
@@ -542,7 +541,7 @@ for (const role of ['admin', 'user'] as const) test(role + ' keeps the last down
  } finally { release.resolve(); await page.unrouteAll({behavior: 'wait'}); f.close(); }
 });
 
-for (const role of ['admin','user'] as const) test(role + ' keeps a completed export receipt but locks stale ranking and export actions until retry succeeds', async ({page}) => {
+for (const role of ['admin','user'] as const) test(role + ' locks stale ranking actions until retry succeeds', async ({page}) => {
  const f = await serve(page, role);
  try {
   await page.goto(role === 'admin' ? '/dashboard/usage' : '/dashboard/my-usage');
@@ -555,10 +554,14 @@ for (const role of ['admin','user'] as const) test(role + ' keeps a completed ex
   const rankCsv = ranking.getByRole('button', {name:'Export current rank page CSV'});
   const order = ranking.getByRole('combobox');
   await expect(row).toBeEnabled();
-  const original = page.waitForEvent('download');
-  await json.click(); await original;
   const receipt = exports.getByRole('group', {name:'Export snapshot scope'});
-  const originalScope = (await receipt.textContent())!;
+  let originalScope = '';
+  if (role === 'admin') {
+   const original = page.waitForEvent('download');
+   await json.click(); await original;
+   originalScope = (await receipt.textContent())!;
+  }
+  const actions = role === 'admin' ? [row, order, rankCsv, json, csv] : [row, order];
 
   const path = '/v1/' + (role === 'admin' ? 'admin' : 'session') + '/usage/report';
   await page.route('**' + path + '?**', async route => {
@@ -569,21 +572,24 @@ for (const role of ['admin','user'] as const) test(role + ' keeps a completed ex
   await page.getByRole('button', {name:'Refresh report',exact:true}).click();
   await expect(page.getByRole('alert')).toContainText('Report temporarily unavailable');
   await expect(row).toBeVisible();
-  await expect(receipt).toHaveText(originalScope);
-  for (const control of [row, order, rankCsv, json, csv]) await expect(control).toBeDisabled();
-  await expect(exports).toContainText('Last successful report');
+  if (role === 'admin') await expect(receipt).toHaveText(originalScope);
+  for (const control of actions) await expect(control).toBeDisabled();
+  if (role === 'admin') await expect(exports).toContainText('Last successful report');
   await expect(ranking).toContainText('Last successful report');
 
   await page.unroute('**' + path + '?**');
   await page.evaluate(() => { window.dispatchEvent(new Event('online')); });
   await expect(page.getByRole('alert')).toHaveCount(0);
-  for (const control of [row, order, rankCsv, json, csv]) await expect(control).toBeEnabled();
-  await expect(receipt).toHaveText(originalScope);
+  for (const control of actions) await expect(control).toBeEnabled();
+  if (role === 'admin') await expect(receipt).toHaveText(originalScope);
   await row.click();
-  if (role === 'admin') await expect(page.getByRole('heading', {name:'Exact ranking by key'})).toBeVisible();
-  else await expect(ranking).toContainText('Model: cursor-model');
+  if (role === 'user') {
+   await expect(ranking).toContainText('Model: cursor-model');
+   return;
+  }
+  await expect(page.getByRole('heading', {name:'Exact ranking by key'})).toBeVisible();
   const recovered = page.waitForEvent('download');
   await json.click(); await recovered;
-  await expect(receipt).toContainText(role === 'admin' ? 'User: bob@example.test' : 'Model: cursor-model');
+  await expect(receipt).toContainText('User: bob@example.test');
  } finally { f.close(); }
 });
