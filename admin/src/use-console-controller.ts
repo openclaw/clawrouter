@@ -91,26 +91,23 @@ export function useConsoleController({ session, credentialOwner, request, scope,
     },
     syncDemoAdmin: usage.syncDemoAdmin,
   });
-  const [adminPoliciesVerified, setAdminPoliciesVerified] = useState(false);
-  const [adminQuota, setAdminQuota] = useState<string[][]>();
+  const [adminLocations, setAdminLocations] = useState<string[][]>();
+  const [adminGrants, setAdminGrants] = useState<Awaited<ReturnType<typeof readPersonalPolicies>>>();
   const personalActive = session.view === "my-usage" || (session.view === "home" && session.value.role !== "admin");
   function personalPolicyScope() {
     if (!personalActive) return;
     const held = (session.value.entitlements?.policies ?? catalog.entitlements?.policies)?.map(policy => policy.policyId).sort();
     if (session.value.role === "admin") {
-      const ids = credentialOwner.rows.policyRead === "ready" ? selfServiceKeys.policyIds : undefined;
-      const granted = new Set(ids);
-      const locations = adminPoliciesVerified && ids ? access.policies.items
-        .filter(policy => policy.enabled && granted.has(policy.policyId))
-        .map(policy => [policy.tenantId ?? "default", policy.policyId]).sort() : undefined;
-      const confirmed = locations?.length === granted.size
+      const granted = new Set(adminGrants?.ids ?? held);
+      const locations = adminLocations?.filter(([, id]) => granted.has(id));
+      const confirmed = adminGrants !== undefined && locations?.length === granted.size
         && (!held || (held.length === granted.size && held.every(id => granted.has(id))))
-        && (!adminQuota || JSON.stringify(adminQuota) === JSON.stringify(locations));
-      return {key: JSON.stringify([held, ids, locations, adminQuota]), confirmed};
+        && (!adminGrants.quota || JSON.stringify(adminGrants.quota) === JSON.stringify(locations));
+      return {key: JSON.stringify([held, adminGrants, locations]), confirmed};
     }
     const locations = usage.loaded && !usage.error
       ? quotaLocations(usage.rows)
-      : held?.length === 0 ? [] : undefined;
+      : !usage.error && held?.length === 0 ? [] : undefined;
     const granted = new Set(held);
     const confirmed = locations !== undefined && (!held || (locations.length === granted.size && locations.every(([, id]) => granted.has(id))));
     return {key: JSON.stringify([held, locations]), confirmed};
@@ -271,7 +268,7 @@ export function useConsoleController({ session, credentialOwner, request, scope,
       publishStatus?.(oauthCallbackStatus() ?? "connected");
     } catch (caught) {
       if (!scope.isCurrent()) return;
-      if (session.value.role === "admin") setAdminPoliciesVerified(false);
+      if (session.value.role === "admin") setAdminLocations(undefined);
       if (!catalogVerified) catalog.markUnavailable();
       const message = errorMessage(caught);
       if (!catalogVerified) credentialOwner.reportPersonal(keySnapshot, null, null);
@@ -297,7 +294,7 @@ export function useConsoleController({ session, credentialOwner, request, scope,
     if (!entitlementsError && Array.isArray(entitlements?.policies)
       && entitlements.policies.every(policy => typeof policy?.policyId === "string" && policy.policyId.length > 0)
       && browserCatalog(entitlements.catalog, email)) {
-      return {ids: entitlements.policies.map(policy => policy.policyId), quota: undefined};
+      return {ids: entitlements.policies.map(policy => policy.policyId).sort(), quota: undefined};
     }
     const quota = quotaLocations((await readQuota()).policies);
     return {ids: quota.map(([, id]) => id), quota};
@@ -311,7 +308,11 @@ export function useConsoleController({ session, credentialOwner, request, scope,
     const ownsRead = () => scope.isCurrent() && refreshPromiseRef.current === operation;
     let pendingKeys = true, pendingPolicies = true;
     const [data, personalPolicies, sessionCredentialsResult] = await Promise.all([
-      request<AdminBootstrapResponse>(session.gatewayOrigin, "/v1/admin/bootstrap").catch(error => {
+      request<AdminBootstrapResponse>(session.gatewayOrigin, "/v1/admin/bootstrap").then(data => {
+        if (ownsRead()) setAdminLocations(data.policies.filter(policy => policy.enabled)
+          .map(policy => [policy.tenantId ?? "default", policy.policyId]).sort());
+        return data;
+      }).catch(error => {
         // A rejected bootstrap retires the operation before pending reads can publish.
         if (ownsRead()) credentialOwner.reportPersonal(keySnapshot, pendingKeys ? null : undefined, pendingPolicies ? null : undefined);
         throw error;
@@ -319,7 +320,7 @@ export function useConsoleController({ session, credentialOwner, request, scope,
       settled(() => readPersonalPolicies(sessionData)).then(result => {
         pendingPolicies = false;
         if (ownsRead()) {
-          setAdminQuota(result.ok ? result.value.quota : undefined);
+          setAdminGrants(result.ok ? result.value : undefined);
           credentialOwner.reportPersonal(keySnapshot, undefined, result.ok ? result.value.ids : null);
         }
         return result;
@@ -332,7 +333,6 @@ export function useConsoleController({ session, credentialOwner, request, scope,
     ]);
     if (!ownsRead()) return { warnings, complete: false };
     access.hydrateAdmin(data, background, sessionData, providerData.providers, keySnapshot, accessSnapshot);
-    setAdminPoliciesVerified(personalPolicies.ok);
     setGatewayReadiness(readinessMap(data.providers));
     catalog.mergeReadiness(data.providers);
     usage.setAdminOverview(data.overview);
@@ -353,7 +353,13 @@ export function useConsoleController({ session, credentialOwner, request, scope,
     const generation = memberQuotaRead.current.generation + 1;
     memberQuotaRead.current = { generation, controller };
     const ownsQuota = () => scope.isCurrent() && memberQuotaRead.current.generation === generation;
-    const quotaRead = settled(() => readQuota(controller.signal));
+    const quotaRead = settled(() => readQuota(controller.signal)).then(result => {
+      if (ownsQuota()) {
+        if (result.ok) usage.hydrate(result.value.policies, result.value.usage);
+        else usage.fail("Quota status unavailable: " + result.error);
+      }
+      return result;
+    });
     const credentialResult = await readPersonalCredentials();
     if (!scope.isCurrent()) return { warnings, complete: false };
     const inlinePolicies = sessionData.entitlements?.policies?.map(policy => policy.policyId);
@@ -361,13 +367,8 @@ export function useConsoleController({ session, credentialOwner, request, scope,
     if (!credentialResult.ok) warnings = [...warnings, "personal credentials unavailable: " + credentialResult.error];
     const quotaPublished = quotaRead.then(result => {
       if (!ownsQuota()) return;
-      if (result.ok) {
-        usage.hydrate(result.value.policies, result.value.usage);
-        credentialOwner.reportPersonal(keySnapshot, undefined, result.value.policies.filter(policy => policy.enabled).map(usagePolicyId));
-      } else {
-        if (!inlinePolicies) credentialOwner.reportPersonal(keySnapshot, undefined, null);
-        usage.fail("Quota status unavailable: " + result.error);
-      }
+      if (result.ok) credentialOwner.reportPersonal(keySnapshot, undefined, result.value.policies.filter(policy => policy.enabled).map(usagePolicyId));
+      else if (!inlinePolicies) credentialOwner.reportPersonal(keySnapshot, undefined, null);
     });
     // Only a manual retry waiting for quota/policy recovery owns this extra wait.
     // Keep metadata, navigation and ordinary background refresh independent of it.

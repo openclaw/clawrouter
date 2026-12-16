@@ -170,6 +170,7 @@ test('filters, grouping and 30d range use exact bounded query parameters', async
 
 for (const change of ['tenant move', 'unlocated grant change', 'failed bootstrap', 'conflicting quota', 'moved quota', 'failed quota']) test('administrator My usage discards previous data on ' + change, async ({page}) => {
   let changed = false;
+  const credentials = Promise.withResolvers<void>();
   const fallback = change.endsWith('quota');
   await mockUsage(page, (url, reply) => {
     const policyId = changed && change === 'unlocated grant change' ? 'replacement' : 'held';
@@ -178,6 +179,7 @@ for (const change of ['tenant move', 'unlocated grant change', 'failed bootstrap
     const entitlements = {providers:[], policies:[{policyId, budget}], catalog:{version:'clawrouter.client-catalog.v1',
       observedAt:new Date(fixtureNow).toISOString(), scope:{authType:'access', credentialId:null, principalId:'member@example.com'}, providers:[]}};
     if (url.pathname === '/v1/session') return reply({...fixtureResponses[url.pathname] as object, role:'admin', entitlements:fallback ? undefined : entitlements});
+    if (changed && url.pathname === '/v1/session/credentials') return credentials.promise.then(() => reply({credentials:[]}));
     if (url.pathname === '/v1/entitlements') return reply(entitlements);
     if (url.pathname === '/v1/session/usage') {
       if (changed && change === 'failed quota') return reply({error:{message:'Quota unavailable'}}, 503);
@@ -198,9 +200,11 @@ for (const change of ['tenant move', 'unlocated grant change', 'failed bootstrap
   await page.getByRole('button', {name:'Refresh report', exact:true}).click();
   await expect(summary(page).locator('.personalGlance')).toBeVisible();
   changed = true;
-  await page.evaluate(() => window.dispatchEvent(new Event('focus')));
-  await expect(page.locator('.connectionMeta strong')).toHaveText('Report unavailable');
-  await expect(summary(page).locator('.personalGlance')).toHaveCount(0);
+  try {
+    await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+    await expect(page.locator('.connectionMeta strong')).toHaveText('Report unavailable');
+    await expect(summary(page).locator('.personalGlance')).toHaveCount(0);
+  } finally { credentials.resolve(); }
 });
 
 test('late policy details refresh the selected rolling query instead of resetting it', async ({page}) => {
