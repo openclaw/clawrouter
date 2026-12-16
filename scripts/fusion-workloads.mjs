@@ -135,30 +135,27 @@ export function sandboxArgs(image) {
 export async function sandbox(image, run = command, options = {}) {
   const cleanup = options.cleanupRun ?? run;
   const args = sandboxArgs(image, options);
-  const name = options.cleanupRun ? `fusion-sandbox-${randomUUID()}` : null;
-  if (name) args.splice(1, 0, '--name', name);
+  const name = `fusion-sandbox-${randomUUID()}`;
+  args.splice(1, 0, '--name', name, '--label', `org.openclaw.fusion.sandbox=${name}`);
   let id;
   try {
     id = (await run('docker', args)).stdout.toString().trim();
     if (!/^[a-f0-9]{64}$/.test(id)) throw new Error('invalid_container_id');
   }
   catch (error) {
-    if (name) {
-      try {
-        const result = await cleanup('docker', ['rm', '-f', name], { allowFailure: true });
-        const absent = result.code === 1 && result.stdout.toString().trim() === ''
-          && result.stderr.toString().trim() === `Error response from daemon: No such container: ${name}`;
-        if (result.code !== 0 && !absent) throw new Error('sandbox_cleanup_rejected');
-      }
-      catch { throw new Error(`sandbox_cleanup_failed:${name}`, { cause: error }); }
+    try {
+      const result = await cleanup('docker', ['rm', '-f', name], { allowFailure: true });
+      const absent = result.code === 1 && result.stdout.toString().trim() === ''
+        && result.stderr.toString().trim() === `Error response from daemon: No such container: ${name}`;
+      if (result.code !== 0 && !absent) throw new Error('sandbox_cleanup_rejected');
     }
+    catch { throw new Error(`sandbox_cleanup_failed:${name}`, { cause: error }); }
     throw error;
   }
   const close = async () => {
     try { return await cleanup('docker', ['rm', '-f', id]); }
     catch (error) {
-      if (name) throw new Error(`sandbox_cleanup_failed:${name}`, { cause: error });
-      throw error;
+      throw new Error(`sandbox_cleanup_failed:${name}`, { cause: error });
     }
   };
   const exec = (args, options = {}) => run('docker', ['exec', '-i', id, ...args], options);

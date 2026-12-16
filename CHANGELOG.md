@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Name and label every Fusion benchmark sandbox before creation so a lost create response can clean up its exact container, including with the default runner.
+
 - Allow Fusion refinement to stop at a caller-defined verified quality target before dispatching remaining attempts.
 
 - Allow Fusion refinement adapters to opt into the previous proposal and verification when repairing rejected candidates, while preserving the verified baseline.
