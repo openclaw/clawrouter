@@ -1,0 +1,177 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-16",
+  "sourceVisibility": "Private terminal-output repair fixture; source and raw responses omitted. These hashes do not make this a standalone reproduction package.",
+  "productionQualified": false,
+  "newArchiveDownloads": 0,
+  "originalTopLevelTests": 22,
+  "fullTopLevelTests": 25,
+  "fullTerminalEvents": 56,
+  "savedPool": {
+    "models": [
+      "openai/gpt-6-luna",
+      "openai/gpt-6.1-terra"
+    ],
+    "pairs": [
+      {
+        "pair": 0,
+        "originalGenerationCostMicros": 9006,
+        "cacheNeutralGenerationCostMicros": 16176,
+        "cheapUsable": false,
+        "wholeSelectionPassed": false,
+        "graftPolicyPassed": false,
+        "graftRequired": false
+      },
+      {
+        "pair": 1,
+        "originalGenerationCostMicros": 10052,
+        "cacheNeutralGenerationCostMicros": 17223,
+        "cheapUsable": true,
+        "wholeSelectionPassed": true,
+        "graftPolicyPassed": true,
+        "graftRequired": false
+      },
+      {
+        "pair": 2,
+        "originalGenerationCostMicros": 10829,
+        "cacheNeutralGenerationCostMicros": 17999,
+        "cheapUsable": true,
+        "wholeSelectionPassed": false,
+        "graftPolicyPassed": true,
+        "graftRequired": true
+      }
+    ],
+    "newModelCalls": 0,
+    "nativeEvaluations": 13,
+    "wholeSelectionPasses": 1,
+    "graftPolicyPasses": 2,
+    "trials": 3,
+    "receipts": {
+      "fileCrossover": {
+        "protocolSha256": "97836c799de08500772cd1b11649784fe365f0e9947b6e409840510822ceb780",
+        "resultSha256": "c5475562f81301ef429bb61594fe8d6db50c23ba9e5c6c2c82e3dba71935481f",
+        "auditSha256": "fe01eb1b5e5c3dcc42739003bc984d6f308531ba439c2c58d36ede4053f2ad0a"
+      },
+      "discovery": {
+        "protocolSha256": "f8f02245a20c97b1d630c3490c22c0a8590255a2fdb73b1acf0dc5d27dbecfaf",
+        "resultSha256": "b1fa6b626772dd1d5d7917ce8710e0477ea5b3d28d862e03e74c083662a041a3",
+        "auditSha256": "53752714ffc4dd7e6cbd6013900fb95c7dd0b79b67318927c35ddc0e56888d75"
+      },
+      "remainingPairs": {
+        "protocolSha256": "f576a2c17eaac8b1e302666ceb0ae52455f085aed81891f54210fa451aa0f7eb",
+        "resultSha256": "c8c5f3f2309207c83dfe1f251b553a288b3a4128e0ca48e7213b47d65a6ed952",
+        "auditSha256": "85f7f0b9831024d09712270e654da3db7b3038d211d52891ea01be1847e17127"
+      }
+    }
+  },
+  "freshReplication": {
+    "status": "audited",
+    "models": [
+      "openai/gpt-6-luna",
+      "openai/gpt-6.1-sol"
+    ],
+    "maximumModelCalls": 6,
+    "maximumCostMicros": 445656,
+    "successCriterion": "At least two incremental full-suite rescues in three pairs, and no losses.",
+    "physicalModelCalls": 6,
+    "nativeEvaluations": 8,
+    "actualCostMicros": 92459,
+    "cacheNeutralCostMicros": 116277,
+    "outcomes": [
+      {
+        "pair": 0,
+        "baselineFullPassed": true,
+        "fullPassed": true,
+        "individualFull": [
+          {
+            "name": "strong",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "pair": 1,
+        "baselineFullPassed": true,
+        "fullPassed": true,
+        "individualFull": [
+          {
+            "name": "strong",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "pair": 2,
+        "baselineFullPassed": true,
+        "fullPassed": true,
+        "individualFull": [
+          {
+            "name": "strong",
+            "passed": true
+          }
+        ]
+      }
+    ],
+    "summary": {
+      "pairs": 3,
+      "baselinePasses": 3,
+      "fusionPasses": 3,
+      "wins": 0,
+      "losses": 0
+    },
+    "criterionMet": false,
+    "receipts": {
+      "protocolSha256": "c3c67cb3cd4d2d9a267c800b778ed33296138cce1c28af27e4974954c557a718",
+      "resultSha256": "51cf98f861971e5a8933b16a66ca0b421795d8324c133d40d97dc79303a39c80",
+      "auditSha256": "0fc58c29524bc8554760b451fa3aea853a7f512002faa8e1fa4e5eb782759641"
+    }
+  },
+  "currency": "USD",
+  "costUnit": "microUSD",
+  "sameModelControl": {
+    "models": [
+      "openai/gpt-6-luna"
+    ],
+    "newModelCalls": 0,
+    "nativeEvaluations": 2,
+    "sharedPhysicalGenerationCostMicros": 5756,
+    "pairCostDefinition": "Each pair includes both original Luna generations. Pairs share samples; summing pair costs double-counts physical generation spend.",
+    "outcomes": [
+      {
+        "pair": 0,
+        "modelCostMicros": 3864,
+        "baselineFullPassed": false,
+        "fullPassed": false,
+        "publicSelection": false
+      },
+      {
+        "pair": 1,
+        "modelCostMicros": 3965,
+        "baselineFullPassed": false,
+        "fullPassed": false,
+        "publicSelection": true
+      },
+      {
+        "pair": 2,
+        "modelCostMicros": 3683,
+        "baselineFullPassed": false,
+        "fullPassed": false,
+        "publicSelection": false
+      }
+    ],
+    "summary": {
+      "pairs": 3,
+      "baselinePasses": 0,
+      "fusionPasses": 0,
+      "wins": 0,
+      "losses": 0
+    },
+    "receipts": {
+      "planSha256": "eba5c78c4ec13a13f4f00cf84a94756e6013260032e2a947ebc2c8cb00effa0c",
+      "protocolSha256": "0db88c086a6e77f4419bdd15b757d7d28dbe24c357e81d60d66b291c4a13f042",
+      "resultSha256": "6e7adeb168729a7aee6f59d6d0d19c9f85930c2fc91346960eba7af83738d434",
+      "auditSha256": "6a669e28de5ad6ad34d793c733359f9df852a07b7c70f3ddb713c2f6ae109d8f"
+    },
+    "scope": "Three overlapping pairs from the same three fresh Luna samples; dependent same-source development controls."
+  }
+}
