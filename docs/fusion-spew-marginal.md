@@ -52,3 +52,5 @@ A second cheap call can add substantial value after a passing first answer; stop
 GitHub's [December 2026 engineering account](https://blog.github.com/ai-and-ml/copilot-fusion-1-among-coding-agents-at-one-third-the-cost/) describes routing among single-model, cascade and critique workflows while preserving a stable root conversation to protect prompt-cache reuse. This experiment tests bounded source handoffs. It does not establish those long-conversation cache savings, train a routing policy or reproduce Copilot Fusion.
 
 [Machine-readable results](fusion-spew-marginal-results.json) include physical generation costs, selected-source keys, complete warm timing samples and receipt hashes. Raw model responses and full native receipts remain private. No Clawrouter default or upstream Spew release changed.
+
+The [matched same-process follow-up](fusion-spew-matched-latency.md) reduces the earlier cross-batch timing confound. The mixed path fails its predeclared latency criterion in both processes; the earlier observations above remain unchanged.
