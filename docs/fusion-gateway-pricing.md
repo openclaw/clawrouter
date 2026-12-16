@@ -34,3 +34,39 @@ Missing or unknown tier information on a tiered card, unknown served identities,
 These values have `costBasis: 'gateway_client_estimate'`. They estimate published token tariffs; they do not reproduce policy-fixed charges, invoices or asynchronous server settlement. Request limits and a conservative estimate do not replace server budget enforcement.
 
 Tests cover tier aliases, long-context boundaries, endpoint overrides, integer rounding, rejection cases, bundled model cards and worker-group accounting. Offline replay can qualify the calculations against retained responses; live gateway and billing qualification are separate checks.
+
+## Native Anthropic Messages pricing
+
+`createGatewayMessagesPricing` from `scripts/fusion-gateway-messages-pricing.mjs`
+provides the same `quote`, `estimate`, `pins` and `costBasis` interface for one to
+eight selected Anthropic models. It requires an eligible native
+`/v1/native/anthropic/v1/messages` offer, a matching Messages protocol and a
+catalog card with qualified Anthropic modifiers. Endpoint overrides remain
+binding. This helper does not send requests or enable native Messages in the CLI.
+
+Quotes require `requestFormat: 'anthropic.messages'` and
+`requestMode: 'standard-global'`, plus serialized native `requestBytes`, `model`
+and `maxCompletionTokens`. Callers must enforce that mode when preparing the
+request. Reservations cover the full catalog input limit at the maximum input/cache-write
+rate across ordinary and long-context pricing, regardless of serialized request
+size. Native content can expand beyond its wire size (for example, URL-referenced
+media). A byte-based discount needs a separately qualified text-only transport. Fast, regional and priority requests are outside this
+contract, even if the catalog lists their multipliers.
+
+Pass the original native `usage` object to `estimate`, along with the requested
+`model`, exact served `reportedModel` and `metadata.provider: 'anthropic'`.
+Usage must explicitly report `service_tier: 'standard'` and
+`inference_geo: 'global'`; an optional `speed` must be `standard`. Missing mode
+information retains the worker reservation rather than guessing a tariff.
+Uncached input, cache reads and cache creations are separate buckets. Their sum
+selects the strict long-context threshold and validates input limits. Cache
+creations require consistent 5-minute/1-hour counts and a price for every positive
+bucket. The combined integer cost is rounded once. Unknown usage fields,
+iterations, positive server-tool usage and an unrecognized served model remain
+unpriced. Output tokens already include thinking; no separate thinking charge
+is added.
+
+These are published-tariff client estimates, not invoice or server-settlement
+receipts. The current helper is covered by offline contract tests; native
+transport and mixed-provider live qualification remain separate work.
+See [Anthropic's cache usage definitions](https://platform.claude.com/docs/en/build-with-claude/prompt-caching#tracking-cache-performance).
