@@ -2,6 +2,8 @@
 
 The known TOML development case retains its mixed-model advantage under an exhaustive same-model pairing control. All six Luna/Luna pools and all six Sol/Sol pools fail full grading; all four original Luna/Sol pools pass. Each pool contains two distinct saved responses. This is a retrospective result on one exposed case, not a general model-fusion advantage.
 
+A subsequent [verified edit-subset experiment](fusion-verified-edit-subset.md) recovered all four Sol drafts by removing one damaging edit. The comparison below remains valid for its add-only operator; it does not establish that mixed models were inherently necessary.
+
 | Candidate pool | Full-suite passes | Mean attributed model cost per pool | Mean cache-neutral cost per pool |
 | --- | ---: | ---: | ---: |
 | Luna + Luna | 0/6 | $0.003126 | $0.004953 |

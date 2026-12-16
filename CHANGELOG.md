@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Add opt-in verified edit-subset recovery with bounded search over source-valid proposals and an explicit exhausted-search outcome.
+
 - Record exhaustive same-model controls and published-operator compatibility for the known Fusion edit-union case.
 
 - Publish the five-repeat Fusion routing study with combined visible verification, complete timing and explicit uniform-cascade and cost-matched controls.
