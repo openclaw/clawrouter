@@ -1,0 +1,33 @@
+--- a/exponential.go
++++ b/exponential.go
+@@ -1,6 +1,8 @@
+ package backoff
+ 
+ import (
++	"errors"
++	"math/bits"
+ 	"math/rand/v2"
+ 	"time"
+ )
+@@ -116,3 +118,21 @@
+ 	// we want a 33% chance for selecting either 1, 2 or 3.
+ 	return time.Duration(minInterval + (random * (maxInterval - minInterval + 1)))
+ }
++
++// ScaleInterval returns floor(base*numerator/denominator) without intermediate
++// overflow. It returns an error if base is negative, denominator is zero, or
++// the result exceeds the maximum positive time.Duration.
++func ScaleInterval(base time.Duration, numerator, denominator uint64) (time.Duration, error) {
++	if base < 0 || denominator == 0 {
++		return 0, errors.New("backoff: invalid interval scaling arguments")
++	}
++
++	hi, lo := bits.Mul64(uint64(base), numerator)
++	limitHi, limitLo := bits.Mul64(uint64(1)<<63, denominator)
++	if hi > limitHi || (hi == limitHi && lo >= limitLo) {
++		return 0, errors.New("backoff: scaled interval exceeds maximum time.Duration")
++	}
++
++	quotient, _ := bits.Div64(hi, lo, denominator)
++	return time.Duration(quotient), nil
++}

@@ -50,3 +50,5 @@ These are two already exposed tasks and two reused initial drafts. The old stron
 The [bounded subset check](fusion-verified-edit-subset.md) remains a different option: it removes existing edits without another generation. On this routing panel, one complete proposal failed strict anchor admission and the other needed both edits; neither single-edit subset passed. That negative result is retained alongside the successful TOML recovery evidence. More subset search is not a substitute for semantic repair on these coupled edits.
 
 Raw provider/native receipts remain private. The published hashes and patches support identity and integrity checks but do not independently prove execution. No production qualification or default-policy promotion follows from this study.
+
+The [timed comparison with matched strong controls](fusion-repair-timing.md) follows up with fresh strong responses and measures the complete conditional repair stage.

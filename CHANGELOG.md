@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Record the timed cheap-repair comparison against matched-feedback strong repair and fresh fallback controls.
+
 - Document verified cheap-repair fallback configuration and publish its conditional cost study on two saved routing failures.
 
 - Allow caller-side Fusion workflows to recover failed artifacts with bounded local verification before another model call.
