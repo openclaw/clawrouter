@@ -34,6 +34,134 @@ function setup({ answer, verify } = {}) {
   return { config, requests, checked, ledger };
 }
 
+function workerRepairSetup({ hint = { path: 'first.js', feedback: 'first.js: unexpected closing brace' }, repair } = {}) {
+  return setup({ answer: (request, call) => {
+    if (call === 1) return response(JSON.stringify({ edits: [edit('first.js', 'bad-first')] }));
+    if (call === 2) return response(JSON.stringify({ edits: [edit('second.js', 'peer-fixed')] }));
+    if (call === 3 && repair) return repair(request);
+    return response(JSON.stringify({ edits: request.prompt.editableFiles.map(file => edit(file.path, file.path === 'first.js' ? 'fixed' : 'peer-fixed')) }));
+  }, verify: (files, { phase }) => phase === 'initial'
+    ? { kind: 'compile-failed', valid: true, passed: false, assertions: 0, ...(hint === undefined ? {} : { workerRepair: hint }) }
+    : { valid: true, assertions: 2, passed: files[0].content === 'fixed' && files[1].content === 'peer-fixed' } });
+}
+
+test('one compiler-localized repair preserves the successful sibling and original coordinates', async () => {
+  const state = workerRepairSetup();
+  const result = await runGatewayScopedRepair({ ...state.config, repairWorkerOnCompileFailure: true });
+  assert.equal(result.passed, true); assert.equal(result.costMicros, 15);
+  assert.deepEqual(state.checked.map(check => check.phase), ['initial', 'worker-repair']);
+  assert.deepEqual(state.checked[1].files.map(file => file.content), ['fixed', 'peer-fixed']);
+  assert.deepEqual(result.attempts.map(attempt => attempt.phase), ['initial', 'initial', 'worker-repair']);
+  assert.equal(result.verifications[0].repairPath, 'first.js');
+  const request = state.requests[2];
+  assert.equal(request.body.model, state.requests[0].body.model);
+  assert.deepEqual(request.body.messages.slice(0, 2), state.requests[0].body.messages);
+  assert.deepEqual(request.body.response_format, state.requests[0].body.response_format);
+  assert.match(request.body.messages[2].content, /bad-first/);
+  assert.doesNotMatch(request.body.messages[2].content, /peer-fixed/);
+  assert.match(request.body.messages[3].content, /frozen original/);
+});
+
+test('compiler hints do not change default behavior and absent hints use the fresh fallback', async () => {
+  const disabled = workerRepairSetup();
+  await runGatewayScopedRepair(disabled.config);
+  assert.equal(disabled.requests[2].body.model, 'example/strong');
+  const absent = workerRepairSetup();
+  const verify = absent.config.verify;
+  absent.config.verify = async (...args) => { const result = await verify(...args); delete result.workerRepair; return result; };
+  await runGatewayScopedRepair({ ...absent.config, repairWorkerOnCompileFailure: true });
+  assert.equal(absent.requests[2].body.model, 'example/strong');
+});
+
+for (const defect of ['bad-result', 'foreign-edit', 'invalid-json']) test(`failed localized ${defect} gets only one fresh fallback`, async () => {
+  const state = workerRepairSetup({ repair: () => response(defect === 'invalid-json' ? 'invalid'
+    : JSON.stringify({ edits: [edit(defect === 'foreign-edit' ? 'second.js' : 'first.js', 'wrong')] })) });
+  const result = await runGatewayScopedRepair({ ...state.config, repairWorkerOnCompileFailure: true });
+  assert.equal(result.passed, true); assert.equal(result.costMicros, 20); assert.equal(state.requests.length, 4);
+  assert.equal(state.requests[3].body.model, 'example/strong');
+  assert.equal(state.requests[3].body.messages.length, 2);
+  assert.doesNotMatch(state.requests[3].body.messages[1].content, /bad-first|peer-fixed|unexpected closing/);
+});
+
+test('a repeated compiler rejection cannot start another worker repair', async () => {
+  const state = workerRepairSetup();
+  const initialVerify = state.config.verify;
+  state.config.verify = async (files, context) => {
+    const result = await initialVerify(files, context);
+    return context.phase === 'worker-repair'
+      ? { kind: 'compile-failed', valid: true, passed: false, assertions: 0, workerRepair: { path: 'first.js', feedback: 'still bad' } }
+      : result;
+  };
+  const result = await runGatewayScopedRepair({ ...state.config, repairWorkerOnCompileFailure: true });
+  assert.equal(result.passed, true); assert.equal(state.requests.length, 4);
+  assert.deepEqual(state.checked.map(check => check.phase), ['initial', 'worker-repair', 'fallback']);
+  assert.equal(result.verifications.filter(check => check.phase === 'worker-repair').length, 1);
+});
+
+test('invalid localized compiler hints stop before another paid request', async () => {
+  for (const hint of [null, [], { path: 'missing.js', feedback: 'bad' }, { path: 'first.js', feedback: '' },
+    { path: 'first.js', feedback: 'x'.repeat(12001) }, { path: 'first.js', feedback: 'bad', extra: true }]) {
+    const state = workerRepairSetup({ hint });
+    await assert.rejects(runGatewayScopedRepair({ ...state.config, repairWorkerOnCompileFailure: true }), /invalid_gateway_worker_repair/);
+    assert.equal(state.requests.length, 2); assert.equal(state.ledger.total(), 10);
+  }
+  const state = workerRepairSetup();
+  state.config.verify = () => ({ valid: true, passed: true, assertions: 2, workerRepair: { path: 'first.js', feedback: 'bad' } });
+  await assert.rejects(runGatewayScopedRepair({ ...state.config, repairWorkerOnCompileFailure: true }), /invalid_gateway_worker_repair/);
+  assert.equal(state.requests.length, 2);
+});
+
+test('localized refusal and unknown usage stop after settling the repair attempt', async () => {
+  for (const unknown of [false, true]) {
+    const state = workerRepairSetup({ repair: () => unknown ? response('bad', { usage: null }) : response('refused', {
+      choices: [{ message: { role: 'assistant', refusal: 'refused' }, finish_reason: 'stop' }],
+    }) });
+    await assert.rejects(runGatewayScopedRepair({ ...state.config, repairWorkerOnCompileFailure: true }),
+      unknown ? /gateway_group_accounting_failed/ : /provider_refused/);
+    assert.equal(state.requests.length, 3); assert.equal(state.ledger.total(), unknown ? 110 : 15);
+    assert.equal(state.ledger.blocked, unknown);
+  }
+});
+
+test('cancelling a localized repair retains its reservation and does not invoke fallback', async () => {
+  let ready; const started = new Promise(resolve => { ready = resolve; });
+  const controller = new AbortController();
+  const state = workerRepairSetup({ repair: () => { ready(); return new Promise(() => {}); } });
+  const running = runGatewayScopedRepair({ ...state.config, repairWorkerOnCompileFailure: true, signal: controller.signal });
+  await started; controller.abort(new Error('cancelled'));
+  await assert.rejects(running); assert.equal(state.requests.length, 3);
+  assert.equal(state.ledger.total(), 110); assert.equal(state.ledger.blocked, true);
+});
+
+test('a localized repair still requires a reservation before dispatch', async () => {
+  const state = workerRepairSetup();
+  state.config.ledger = new SpendLedger({ trialBudgetMicros: 205, campaignBudgetMicros: 205, priorCostMicros: 0 }, async () => {});
+  // Initial group reserves 200, settles for 10; a 200 repair quote no longer fits.
+  const bodies = new WeakMap(), transport = state.config.transport;
+  state.config.transport = { ...transport, prepare: body => {
+    const handle = transport.prepare(body); bodies.set(handle, body); return handle;
+  } };
+  state.config.pricing = { ...state.config.pricing, quote: handle => bodies.get(handle).messages.length > 2 ? 200 : 100 };
+  await assert.rejects(runGatewayScopedRepair({ ...state.config, repairWorkerOnCompileFailure: true }));
+  assert.equal(state.requests.length, 2); assert.equal(state.config.ledger.total(), 10);
+});
+
+test('oversized recomposed repair batches fall through without a second repair', async () => {
+  const original = 'x'.repeat(12000);
+  const state = setup({ answer: ({ prompt }, call) => response(JSON.stringify({ edits: prompt.editableFiles.map(file => ({
+    path: file.path, startLine: 1, search: original,
+    replace: call === 1 ? 'bad-first' : call <= 3 ? 'y'.repeat(12000) : 'fixed',
+  })) })), verify: (_, { phase }) => phase === 'initial'
+    ? { kind: 'compile-failed', valid: true, passed: false, assertions: 0, workerRepair: { path: 'first.js', feedback: 'bad syntax' } }
+    : { valid: true, passed: true, assertions: 2 } });
+  state.config.originals = state.config.task.editPaths.map(path => ({ path, content: original }));
+  state.config.expectedDigests = Object.fromEntries(state.config.originals.map(file => [file.path, hash(file.content)]));
+  const result = await runGatewayScopedRepair({ ...state.config, repairWorkerOnCompileFailure: true });
+  assert.equal(result.passed, true); assert.equal(state.requests.length, 4);
+  assert.deepEqual(state.checked.map(check => check.phase), ['initial', 'fallback']);
+  assert.equal(result.costMicros, 20); assert.equal(state.ledger.total(), 20);
+});
+
 test('composes useful scoped workers and verifies only the complete task', async () => {
   const state = setup();
   const result = await runGatewayScopedRepair(state.config);
@@ -187,6 +315,7 @@ test('preflights sources, ownership, model pins and fallback options before disp
     config => { config.fallbackModel = 'example/unpriced'; },
     config => { config.reasoningEffort = 'invalid'; },
     config => { config.editFormat = 'unknown'; },
+    config => { config.repairWorkerOnCompileFailure = 'true'; },
     config => { config.preserveLineBoundaries = true; },
     config => { config.editFormat = 'line-range'; config.preserveLineBoundaries = 'true'; },
     config => { config.task.editPaths[0] = '../first.js'; },

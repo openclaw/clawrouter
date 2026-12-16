@@ -46,6 +46,21 @@ For a conclusively classified compiler rejection, the verifier may instead retur
 
 Initial parse/admission failures or a complete failed test run allow one fallback. Its prompt contains the original whole task and context, without failed worker answers or diagnostics. Refusal/safety stops, unknown accounting, invalid verification and cancellation stop dependent calls. Accounting is drained before returning from an aborted cascade.
 
+Set `repairWorkerOnCompileFailure: true` to permit one localized worker repair before that fallback. After both initial batches admit, the caller's verifier may return a conclusive compiler rejection with a source-bound hint:
+
+```js
+return {
+  kind: 'compile-failed', valid: true, passed: false, assertions: 0,
+  workerRepair: {path: 'convert.go', feedback: 'convert.go:58: unexpected closing brace'},
+};
+```
+
+The caller must establish the failing file from its verified compiler result; model responses do not supply this hint. Its path must match one worker, and feedback must be nonempty and at most 12,000 UTF-8 bytes. Invalid hints stop the run. An absent hint takes the ordinary fresh fallback path.
+
+The repair calls the same worker model with its original schema, effort, source and context, its own previous response, and the public feedback. It returns a replacement edit batch against the frozen original coordinates. Successful sibling batches are retained. The complete combined result must pass verification again; an invalid or failing repair permits the existing single fresh whole-task fallback. There is no second localized repair. The verifier receives the additional `worker-repair` phase when this option is enabled.
+
+This permits at most two calls beyond the initial worker group: one localized repair and one fresh fallback. Both groups are reserved before dispatch and fully accounted. Attempts/admissions/verifications expose the repair phase; the outer draft step's cost includes it. Defaults remain unchanged, and no cost or latency gain is promised.
+
 Defaults are 8,192 maximum completion tokens, medium reasoning and a five-minute workflow deadline. Individual workers can set `reasoningEffort`; `reasoningEffort` also sets the fallback default. Set `relocateUniqueSearch: true` only when unique exact-search relocation is appropriate. Optional `goImportInspections` enables the existing source-bound Go import blank-line recovery; it requires qualified parser declarations and matching source digests. It does not permit arbitrary fuzzy edits.
 
 The result contains `passed`, accepted `files` (otherwise `null`), total estimated `costMicros`, `costBasis`, stage steps, worker attempts, admission summaries, complete verification summaries and pricing pins. Prompts, raw responses and verifier output are not logged by the runner. The stage label `scoped-workers` names the coordinator step; actual called models are recorded per worker.
