@@ -59,6 +59,10 @@ tests. Each input contains `stdout` from `go test -json` and its integer exit co
 An optional `go version` preamble is accepted. Truncated, out-of-order or duplicate
 test events cannot produce a passing run.
 
+Older Go releases emit package build failures as exact
+`FAIL\t<import-path> [build failed]` lines outside the JSON stream. These are
+recognized as package build failures; arbitrary non-JSON diagnostics still fail.
+
 `assessGoQualification` also takes evaluator-only `regressionTests`, each with an
 exact Go import `package` and full `test` name. Resolve these from the declared
 test contract before evaluation; do not select only names that happened to pass.
