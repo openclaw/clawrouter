@@ -1,3 +1,4 @@
+export {goTypeMismatchRepairHint} from './fusion-go-type-feedback.mjs';
 export {GoSourceConstraintError, GoSourceSyntaxError, identifyGoBuildConstraintError, identifyGoCompilerSyntaxError, identifyGoSourceSyntaxError} from './fusion-go-source-error.mjs';
 import assert from 'node:assert/strict';
 
