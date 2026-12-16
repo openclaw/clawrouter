@@ -108,11 +108,26 @@ one fresh fallback; enabling a larger group does not add recursive retries.
 Budget for the whole repair group. In CLI configuration, set this limit under
 `options.maxWorkerRepairs`.
 
+Set `workerRepairSource: 'candidate'` to build compiler/test repair prompts from
+the rejected combined candidate. Line numbers, anchors and source digests then
+refer to that candidate, matching the verifier's diagnostic locations. The
+repair sees its full assigned file even if its initial request used source
+windows; `readOnlyPaths` still selects the visible context, using current
+candidate siblings. It receives fresh candidate context instead of the prior
+original-coordinate edit response. The default is `'original'`.
+
+Each returned patch is checked against that candidate, then converted back to
+an original-coordinate edit before composition. Passing siblings keep their
+edits. The conversion uses one changed span; if it exceeds the existing anchor
+text or shared payload limit, the local repair is rejected and the existing
+fallback remains available. Admission failures without a combined candidate
+still use original-source repair. CLI users set `options.workerRepairSource`.
+
 The repair calls the same worker model by default. Set `workerRepairModel` to a model in `pricing.pins` to use a different model for that one localized repair, such as a stronger model after a small worker fails. This selection does not enable repair by itself: the compiler or test option and a valid verifier hint are still required. The model and its request shape are checked before initial workers dispatch; the actual repair is quoted and reserved with its feedback before dispatch.
 
 By default the repair preserves the original worker's effort, even when `workerRepairModel` selects a different model. Set `workerRepairReasoningEffort` independently to use `none`, `minimal`, `low`, `medium`, `high` or `xhigh` for that localized request. For example, low-effort workers can use a pinned stronger repair model at medium effort. The selected route must support the effort. The override is validated and its request shape is priced before the initial workers dispatch; the actual feedback-bearing repair is still quoted and reserved before it runs. Neither override enables repair by itself, and the whole-task fallback keeps its existing effort.
 
-The repair preserves the original worker's schema, source and context, its own previous response, and the public feedback. It returns a replacement edit batch against the frozen original coordinates. Successful sibling batches are retained. The complete combined result must pass verification again; an invalid or failing repair permits the existing single fresh whole-task fallback. There is at most one localized repair total, even with both failure options enabled. The verifier receives the additional `worker-repair` phase when either option is enabled.
+By default, the repair preserves the original worker's schema, source and context, its own previous response, and the public feedback. It returns a replacement edit batch against the frozen original coordinates. Successful sibling batches are retained. The complete combined result must pass verification again; an invalid or failing repair permits the existing single fresh whole-task fallback. There is at most one localized repair total, even with both failure options enabled. The verifier receives the additional `worker-repair` phase when either option is enabled.
 
 This permits at most two calls beyond the initial worker group: one localized repair and one fresh fallback. Both groups are reserved before dispatch and fully accounted. Attempts/admissions/verifications expose the repair phase; the outer draft step's cost includes it. Defaults remain unchanged, and no cost or latency gain is promised.
 

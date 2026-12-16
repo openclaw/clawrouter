@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { anchoredSources, applyAnchoredEdits, createAnchoredEditSchema } from './fusion-anchored-edits.mjs';
 import { createLineEditSchema, resolveLineEdits } from './fusion-line-edits.mjs';
+import { rebaseRepairedSource } from './fusion-repair-rebase.mjs';
+import { hash } from './fusion-workloads.mjs';
 import { recoverGoImportBlankLines } from './fusion-go-import-anchors.mjs';
 import { composeScopedEdits } from './fusion-verified-edit-union.mjs';
 import { runNativeCascade } from './fusion-native-cascade.mjs';
@@ -47,7 +49,7 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
   maxCompletionTokens = 8192, reasoningEffort = 'medium', deadlineMs = 300000,
   relocateUniqueSearch = false, goImportInspections = [], editFormat = 'anchored', preserveLineBoundaries = false,
   repairWorkerOnCompileFailure = false, repairWorkerOnTestFailure = false,
-  repairWorkerOnAdmissionFailure = false, workerRepairModel, workerRepairReasoningEffort, maxWorkerRepairs = 1, signal }) {
+  repairWorkerOnAdmissionFailure = false, workerRepairModel, workerRepairReasoningEffort, maxWorkerRepairs = 1, workerRepairSource = 'original', signal }) {
   if (typeof verify !== 'function' || !Number.isSafeInteger(expectedTests) || expectedTests < 1
     || typeof instruction !== 'string' || !instruction.trim() || Buffer.byteLength(instruction) > 32768
     || !Number.isSafeInteger(deadlineMs) || deadlineMs < 1 || deadlineMs > 1800000
@@ -56,6 +58,7 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
     || !Array.isArray(pricing.pins) || !['anchored', 'line-range'].includes(editFormat)
     || typeof preserveLineBoundaries !== 'boolean' || preserveLineBoundaries && editFormat !== 'line-range'
     || typeof repairWorkerOnCompileFailure !== 'boolean' || typeof repairWorkerOnTestFailure !== 'boolean' || typeof repairWorkerOnAdmissionFailure !== 'boolean'
+    || !['original', 'candidate'].includes(workerRepairSource)
     || !Number.isSafeInteger(maxWorkerRepairs) || maxWorkerRepairs < 1 || maxWorkerRepairs > 8
     || workerRepairReasoningEffort !== undefined && !['none', 'minimal', 'low', 'medium', 'high', 'xhigh'].includes(workerRepairReasoningEffort)) {
     throw new Error('invalid_gateway_repair');
@@ -97,10 +100,10 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
       edits: [{ path: sample.path, startLine: 1, search: first, replace: first }] });
   }
   const workerEditLimits = roster.map((_, index) => Math.floor(8 / roster.length) + Number(index < 8 % roster.length));
-  const buildRequest = (id, model, path, effort = reasoningEffort, readOnlyPaths, sourceWindows, maxEdits = 8) => {
+  const buildRequest = (id, model, path, effort = reasoningEffort, readOnlyPaths, sourceWindows, maxEdits = 8, requestSources = source) => {
     const editPaths = path ? [path] : frozenTask.editPaths;
     const editTask = { ...frozenTask, editPaths };
-    const editable = source.filter(file => editPaths.includes(file.path));
+    const editable = requestSources.filter(file => editPaths.includes(file.path));
     const schema = editFormat === 'line-range' ? createLineEditSchema(editTask) : createAnchoredEditSchema(editTask);
     schema.properties.edits.minItems = 0;
     schema.properties.edits.maxItems = maxEdits;
@@ -112,7 +115,7 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
           : 'Return only JSON with anchored edits for the editable files. Use the frozen line numbers and exact search text. Copy search text verbatim after the N| prefix, including every leading tab and space: startLine begins at column 1. Preserve indentation in replacement text. Read-only files must not be edited. Return an empty edits array if no change is needed.')
           + (sourceWindows === undefined ? '' : ' Only the listed source windows are shown. Line numbers refer to the complete frozen original, not the concatenated view.') },
         { role: 'user', content: JSON.stringify({ instruction, editableFiles: anchoredSources(editTask, editable, sourceWindows === undefined ? undefined : { windows: { [path]: sourceWindows } }),
-          readOnlyFiles: [...source.filter(file => !editPaths.includes(file.path)), ...context]
+          readOnlyFiles: [...requestSources.filter(file => !editPaths.includes(file.path)), ...context]
             .filter(file => readOnlyPaths === undefined || readOnlyPaths.includes(file.path)) }) },
       ] } };
   };
@@ -130,8 +133,8 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
     if (!Number.isSafeInteger(amount) || amount < 0) throw new Error('gateway_repair_quote_invalid');
   }
   const attempts = [], admissions = [], verifications = [];
-  let workerRepairHints = [];
-  const admit = (row, scope, phase, maxEdits = 8) => {
+  let workerRepairHints = [], initialCandidateSources;
+  const admit = (row, scope, phase, maxEdits = 8, candidateSources) => {
     const receipt = row.receipt;
     if (receipt.disposition === 'refused' || hasNativeSafetyNotice(receipt.content)) throw new Error('provider_refused');
     const record = { id: row.id, phase, path: scope, status: 'rejected', recoveredEdits: 0 };
@@ -144,8 +147,9 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
       || !Array.isArray(body.edits)) return reject('invalid_edit_payload');
     if (body.edits.length > maxEdits) return reject('too_many_edits');
     const editTask = scope ? { ...frozenTask, editPaths: [scope] } : frozenTask;
-    const files = scope ? source.filter(file => file.path === scope) : source;
-    const expected = Object.fromEntries(files.map(file => [file.path, digests[file.path]]));
+    const inputs = candidateSources ?? source;
+    const files = scope ? inputs.filter(file => file.path === scope) : inputs;
+    const expected = Object.fromEntries(files.map(file => [file.path, candidateSources ? hash(file.content) : digests[file.path]]));
     let edits = body.edits;
     if (editFormat === 'line-range') {
       try {
@@ -160,7 +164,7 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
       catch (error) {
         if (!knownEditError(error)) throw error;
         const code = error.message.split('\n')[0];
-        if (!['source_anchor_mismatch', 'source_anchor_not_unique'].includes(code) || !inspections.length) return reject(editRejectionReason(error));
+        if (candidateSources || !['source_anchor_mismatch', 'source_anchor_not_unique'].includes(code) || !inspections.length) return reject(editRejectionReason(error));
         try {
           const recovered = recoverGoImportBlankLines({ files, expectedDigests: expected, edits,
             inspections: inspections.filter(item => files.some(file => file.path === item.path)) });
@@ -168,6 +172,13 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
           edits = recovered.edits; record.recoveredEdits = recovered.changedIndexes.length;
         } catch (recoveryError) { if (!knownEditError(recoveryError)) throw recoveryError; return reject('import_recovery_failed'); }
       }
+    }
+    if (candidateSources) {
+      try {
+        const repaired = edits.length ? applyAnchoredEdits(editTask, files, expected, edits, {relocateUniqueSearch}) : files;
+        edits = rebaseRepairedSource({path: scope, original: source.find(file => file.path === scope).content, repaired: repaired[0].content});
+        record.repairSource = 'candidate'; record.sourceSha256 = expected[scope];
+      } catch (error) { if (!knownEditError(error)) throw error; return reject(editRejectionReason(error)); }
     }
     record.status = 'admitted';
     return edits;
@@ -177,6 +188,7 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
     try { result = await verify(structuredClone(files), { phase, signal: callSignal }); }
     catch { throw new Error('gateway_verification_failed'); }
     const tests = verificationOutcome(result, expectedTests);
+    if (phase === 'initial') initialCandidateSources = structuredClone(files);
     if (phase === 'initial' && (repairWorkerOnCompileFailure || repairWorkerOnTestFailure)
       && (result.workerRepair !== undefined || result.workerRepairs !== undefined)) {
       const hints = result.workerRepair !== undefined ? [result.workerRepair] : result.workerRepairs;
@@ -230,18 +242,24 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
           if (!combined.files && workerRepairHints.length) {
             const repairs = workerRepairHints.map(hint => {
               const index = roster.findIndex(worker => worker.path === hint.path);
-              const body = repairBody(initialRequests[index].body);
+              const candidateSources = workerRepairSource === 'candidate' && hint.kind !== 'admission' ? initialCandidateSources : undefined;
+              const body = repairBody(candidateSources
+                ? buildRequest(roster[index].id, roster[index].model, roster[index].path, roster[index].reasoningEffort, roster[index].readOnlyPaths, undefined, workerEditLimits[index], candidateSources).body
+                : initialRequests[index].body);
               const feedbackKind = hint.kind === 'admission' ? 'edit admission'
                 : hint.kind === 'compile-failed' ? 'compiler' : 'test';
-              body.messages.push({ role: 'assistant', content: group.receipts[index].receipt.content },
+              if (candidateSources) {
+                body.messages[0].content = body.messages[0].content.replaceAll('original', 'candidate');
+                body.messages.push({role: 'user', content: `Correct this rejected candidate using public ${feedbackKind} feedback. Return edits only for your assigned file. All coordinates refer to the candidate source shown above.\n` + hint.feedback});
+              } else body.messages.push({ role: 'assistant', content: group.receipts[index].receipt.content },
                 { role: 'user', content: `Correct your previous edit batch using this public ${feedbackKind} feedback. Return a complete replacement edit batch for your assigned file. All edit coordinates still refer to the frozen original; the diagnostic refers to the rejected candidate.\n` + hint.feedback });
-              return {index, id: workerRepairHints.length === 1 ? 'fusion-worker-repair' : `fusion-worker-repair-${index}`, body};
+              return {index, candidateSources, id: workerRepairHints.length === 1 ? 'fusion-worker-repair' : `fusion-worker-repair-${index}`, body};
             });
             const repaired = await invoke(repairs.map(({id, body}) => ({id, body})), { signal: callSignal });
             attempts.push(...repaired.attempts.map(attempt => ({ phase: 'worker-repair', ...attempt })));
             costMicros += repaired.costMicros;
             for (const [i, repair] of repairs.entries()) {
-              batches[repair.index].edits = admit(repaired.receipts[i], roster[repair.index].path, 'worker-repair', workerEditLimits[repair.index]);
+              batches[repair.index].edits = admit(repaired.receipts[i], roster[repair.index].path, 'worker-repair', workerEditLimits[repair.index], repair.candidateSources);
             }
             combined = await combine('worker-repair');
           }

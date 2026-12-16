@@ -14,7 +14,7 @@ const hash = value => createHash('sha256').update(value).digest('hex');
 const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const count = value => Number.isSafeInteger(value) && value >= 0;
 const optionNames = ['maxCompletionTokens', 'reasoningEffort', 'deadlineMs', 'relocateUniqueSearch',
-  'editFormat', 'preserveLineBoundaries', 'repairWorkerOnCompileFailure', 'repairWorkerOnTestFailure', 'repairWorkerOnAdmissionFailure', 'maxWorkerRepairs'];
+  'editFormat', 'preserveLineBoundaries', 'repairWorkerOnCompileFailure', 'repairWorkerOnTestFailure', 'repairWorkerOnAdmissionFailure', 'maxWorkerRepairs', 'workerRepairSource'];
 const configNames = ['version', 'root', 'files', 'contextFiles', 'workers', 'fallbackModel', 'workerRepairModel', 'workerRepairReasoningEffort',
   'instruction', 'expectedTests', 'budget', 'verifierModule', 'options', 'nativeMessages'];
 const fail = code => { throw new Error(code); };
@@ -43,6 +43,7 @@ function validateConfig(config) {
     || !object(config.budget) || Object.keys(config.budget).sort().join(',') !== 'campaignBudgetMicros,priorCostMicros,trialBudgetMicros'
     || !Object.values(config.budget).every(count) || !config.budget.trialBudgetMicros
     || config.budget.trialBudgetMicros > config.budget.campaignBudgetMicros - config.budget.priorCostMicros
+    || config.options?.workerRepairSource !== undefined && !['original', 'candidate'].includes(config.options.workerRepairSource)
     || config.options?.maxWorkerRepairs !== undefined && (!Number.isSafeInteger(config.options.maxWorkerRepairs)
       || config.options.maxWorkerRepairs < 1 || config.options.maxWorkerRepairs > 8)
     || config.options !== undefined && (!object(config.options) || Object.keys(config.options).some(key => !optionNames.includes(key)))) {

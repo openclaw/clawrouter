@@ -922,3 +922,88 @@ test('an unsuccessful repair group falls back once without another repair round'
   assert.deepEqual(state.checked.map(row => row.phase), ['fallback']);
   assert.equal(state.requests.at(-1).body.model, 'example/strong');
 });
+
+for (const editFormat of ['anchored', 'line-range']) test(`candidate-state ${editFormat} repair uses current coordinates and rebases before composition`, async () => {
+  const state = setup({answer: ({body, prompt}, call) => {
+    const path = prompt.editableFiles[0].path;
+    if (call === 3) {
+      assert.equal(body.messages.length, 3);
+      assert.equal(body.model, 'example/strong'); assert.equal(body.reasoning_effort, 'medium');
+      assert.ok(body.messages.every(message => message.role !== 'assistant'));
+      assert.equal(prompt.editableFiles[0].sha256, hash('header\nbad\n'));
+      assert.equal(prompt.editableFiles[0].content, '1|header\n2|bad\n');
+      assert.equal(prompt.editableFiles[0].windows, undefined);
+      assert.equal(prompt.readOnlyFiles[0].content, 'fixed');
+      assert.match(body.messages[2].content, /coordinates refer to the candidate source/);
+    }
+    const replace = call === 1 ? 'header\nbad\n' : call === 2 ? 'fixed' : 'fixed\n';
+    const startLine = call === 3 ? 2 : 1;
+    return response(JSON.stringify({edits: [editFormat === 'anchored'
+      ? {path, startLine, search: call === 1 ? 'broken\n' : call === 2 ? 'broken' : 'bad\n', replace}
+      : {path, startLine, endLine: startLine, replace}]}));
+  }, verify: (files, {phase}) => phase === 'initial'
+    ? {kind: 'compile-failed', valid: true, passed: false, assertions: 0, workerRepair: {path: 'first.js', feedback: 'first.js:2: error'}}
+    : {valid: true, assertions: 2, passed: files[0].content === 'header\nfixed\n' && files[1].content === 'fixed'}});
+  state.config.originals[0].content = 'broken\n'; state.config.expectedDigests['first.js'] = hash('broken\n');
+  state.config.workers[0].sourceWindows = [{startLine: 1, endLine: 1}];
+  state.config.workers[0].reasoningEffort = 'low';
+  const result = await runGatewayScopedRepair({...state.config, editFormat, workerRepairSource: 'candidate', workerRepairModel: 'example/strong', workerRepairReasoningEffort: 'medium', repairWorkerOnCompileFailure: true});
+  assert.equal(result.passed, true); assert.equal(state.requests.length, 3); assert.equal(result.costMicros, 15);
+  assert.equal(result.admissions[2].repairSource, 'candidate');
+  assert.equal(result.admissions[2].sourceSha256, hash('header\nbad\n'));
+  assert.deepEqual(state.checked.map(row => row.phase), ['initial', 'worker-repair']);
+});
+
+test('candidate source option leaves admission repair on the original source', async () => {
+  const state = admissionRepairSetup();
+  const result = await runGatewayScopedRepair({...state.config, workerRepairSource: 'candidate', repairWorkerOnAdmissionFailure: true});
+  assert.equal(result.passed, true); assert.equal(state.requests[2].body.messages.length, 4);
+  assert.deepEqual(state.requests[2].body.messages.slice(0, 2), state.requests[0].body.messages);
+  assert.equal(result.admissions[2].repairSource, undefined);
+});
+
+test('invalid candidate source options reject before requests or reservations', async () => {
+  for (const workerRepairSource of [null, 0, '', 'current', {}, []]) {
+    const state = setup();
+    await assert.rejects(runGatewayScopedRepair({...state.config, workerRepairSource}), /invalid_gateway_repair/);
+    assert.equal(state.requests.length, 0); assert.equal(state.ledger.total(), 0);
+  }
+});
+
+test('parallel candidate repairs use one frozen failed state for both workers', async () => {
+  const state = setup({answer: ({prompt}, call) => {
+    const path = prompt.editableFiles[0].path;
+    if (call > 2) {
+      assert.equal(prompt.editableFiles[0].sha256, hash('head\nbad\n'));
+      assert.equal(prompt.readOnlyFiles[0].content, 'head\nbad\n');
+    }
+    return response(JSON.stringify({edits: [{path, startLine: call <= 2 ? 1 : 2,
+      search: call <= 2 ? 'broken\n' : 'bad\n', replace: call <= 2 ? 'head\nbad\n' : 'fixed\n'}]}));
+  }, verify: (files, {phase}) => phase === 'initial'
+    ? {kind: 'compile-failed', valid: true, passed: false, assertions: 0,
+      workerRepairs: files.map(file => ({path: file.path, feedback: 'line 2 failed'}))}
+    : {valid: true, passed: files.every(file => file.content === 'head\nfixed\n'), assertions: 2}});
+  state.config.originals.forEach(file => { file.content = 'broken\n'; state.config.expectedDigests[file.path] = hash(file.content); });
+  const result = await runGatewayScopedRepair({...state.config, maxWorkerRepairs: 2, workerRepairSource: 'candidate', repairWorkerOnCompileFailure: true});
+  assert.equal(result.passed, true); assert.equal(state.requests.length, 4);
+  assert.ok(result.admissions.slice(2).every(row => row.repairSource === 'candidate'));
+});
+
+test('a candidate repair that cannot rebase within anchor bounds uses the single fallback', async () => {
+  const middle = 'x'.repeat(25000) + '\n', original = 'first\n' + middle + 'last\n';
+  const final = 'fixed-first\n' + middle + 'fixed-last\n';
+  const state = setup({answer: ({prompt}, call) => {
+    if (call === 1) return response(JSON.stringify({edits: [{path: 'first.js', startLine: 1, search: 'first\n', replace: 'bad\n'}]}));
+    if (call === 2) return response(JSON.stringify({edits: [edit('second.js')]}));
+    const first = {path: 'first.js', startLine: 1, search: call === 3 ? 'bad\n' : 'first\n', replace: 'fixed-first\n'};
+    const last = {path: 'first.js', startLine: 3, search: 'last\n', replace: 'fixed-last\n'};
+    return response(JSON.stringify({edits: call === 3 ? [first, last] : [first, last, edit('second.js')]}));
+  }, verify: (files, {phase}) => phase === 'initial'
+    ? {kind: 'compile-failed', valid: true, passed: false, assertions: 0, workerRepair: {path: 'first.js', feedback: 'bad boundaries'}}
+    : {valid: true, passed: files[0].content === final && files[1].content === 'fixed', assertions: 2}});
+  state.config.originals[0].content = original; state.config.expectedDigests['first.js'] = hash(original);
+  const result = await runGatewayScopedRepair({...state.config, workerRepairSource: 'candidate', repairWorkerOnCompileFailure: true});
+  assert.equal(result.passed, true); assert.equal(state.requests.length, 4);
+  assert.equal(result.admissions[2].reason, 'invalid_anchored_edit_text');
+  assert.deepEqual(state.checked.map(row => row.phase), ['initial', 'fallback']);
+});
