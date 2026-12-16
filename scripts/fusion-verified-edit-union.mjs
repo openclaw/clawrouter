@@ -1,5 +1,51 @@
 import assert from 'node:assert/strict';
 import { applyAnchoredEdits } from './fusion-anchored-edits.mjs';
+import { hash, validateEdits } from './fusion-workloads.mjs';
+
+// Compose one worker per file before checking the complete task.
+export async function composeScopedEdits({ task, originals, expectedDigests, workers, verify,
+  relocateUniqueSearch = false }) {
+  assert.equal(typeof verify, 'function', 'missing_edit_verifier');
+  assert.equal(typeof relocateUniqueSearch, 'boolean', 'invalid_anchor_relocation_option');
+  const snapshot = structuredClone({ task, originals, expectedDigests, workers });
+  assert.ok(Array.isArray(snapshot.task?.editPaths) && snapshot.task.editPaths.length > 0
+    && snapshot.task.editPaths.length <= 8, 'invalid_worker_roster');
+  validateEdits(snapshot.task, snapshot.originals);
+  assert.deepEqual(snapshot.originals.map(file => file.path).sort(), [...snapshot.task.editPaths].sort(),
+    'source_file_inventory');
+  assert.ok(snapshot.expectedDigests && typeof snapshot.expectedDigests === 'object'
+    && !Array.isArray(snapshot.expectedDigests), 'invalid_source_digests');
+  assert.deepEqual(Object.keys(snapshot.expectedDigests).sort(), snapshot.originals.map(file => file.path).sort(),
+    'source_digest_inventory');
+  for (const file of snapshot.originals) assert.equal(hash(file.content), snapshot.expectedDigests[file.path],
+    'source_digest_mismatch');
+  assert.ok(Array.isArray(snapshot.workers) && snapshot.workers.length === snapshot.task.editPaths.length,
+    'invalid_worker_roster');
+  const ids = new Set(), byPath = new Map();
+  for (const worker of snapshot.workers) {
+    assert.ok(worker && typeof worker.id === 'string' && worker.id.length > 0 && worker.id.length <= 128
+      && !ids.has(worker.id), 'invalid_edit_candidate_id');
+    ids.add(worker.id);
+    assert.ok(snapshot.task.editPaths.includes(worker.path) && !byPath.has(worker.path), 'invalid_worker_roster');
+    assert.ok(worker.edits === null || Array.isArray(worker.edits), 'invalid_worker_edits');
+    if (worker.edits) assert.ok(worker.edits.every(edit => edit?.path === worker.path), 'worker_scope_escape');
+    byPath.set(worker.path, worker);
+  }
+  const rejected = (reason, checks = 0) => ({ passed: false, files: null, edits: [], contributors: [], checks, reason });
+  if (snapshot.workers.some(worker => worker.edits === null)) return rejected('incomplete-workers');
+  const edits = snapshot.task.editPaths.flatMap(path => byPath.get(path).edits);
+  if (edits.length > 8) return rejected('edit-limit');
+  const files = edits.length
+    ? applyAnchoredEdits(snapshot.task, snapshot.originals, snapshot.expectedDigests, edits, { relocateUniqueSearch })
+    : snapshot.originals;
+  const passed = await verify(structuredClone(files));
+  assert.equal(typeof passed, 'boolean', 'invalid_edit_verdict');
+  if (!passed) return rejected('verification-failed', 1);
+  const changed = new Set(files.filter(file => file.content !== snapshot.originals.find(original =>
+    original.path === file.path).content).map(file => file.path));
+  return { passed: true, files, edits, contributors: snapshot.task.editPaths.filter(path => changed.has(path))
+    .map(path => byPath.get(path).id), checks: 1, reason: null };
+}
 
 export async function mergeVerifiedEdits({ task, originals, expectedDigests, candidates, verify, maxVerifications = 32 }) {
   assert.equal(typeof verify, 'function', 'missing_edit_verifier');
