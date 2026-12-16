@@ -199,12 +199,14 @@ const capturedWork=f=>{const captured=[];f.hook=async(call,response)=>{if(call.b
 test('a paused personal report stops at the first excess byte and never publishes its prefix',async t=>{
  const f=await completeFixture(t,1),[s]=f.shards.values();await f.personal();
  s.sql.databaseSize=9.5*1024**3;
- bulk(s,1300,f.now-hour/2,65536);
+ bulk(s,1300,f.now-1000,65536);
  const captured=capturedWork(f);
- assert.deepEqual(await f.read({intent:'browse'}),{kind:'unavailable',reason:'capacity'});
- const [w]=captured;assert.equal(w.paused,'storage');
- assert.equal(w.plan,'raw');assert.ok(w.bytes>limits.inputBytes&&w.bytes<=limits.inputBytes+66000,JSON.stringify(w));
- assert.deepEqual(w.probe,{rows:w.rows,bytes:w.bytes});assert.equal(plans(f).length,0);assert.equal(f.owner.usageCuts.roots.size,0);
+ for (const query of [f.query, {...f.query,grain:'minute'}, {...f.query,from:f.now-60000}]) {
+  assert.deepEqual(await f.read({intent:'browse',query}),{kind:'unavailable',reason:'capacity'});
+  const w=captured.at(-1);assert.equal(w.paused,'storage');
+  assert.equal(w.plan,'raw');assert.ok(w.bytes>limits.inputBytes&&w.bytes<=limits.inputBytes+66000,JSON.stringify(w));
+  assert.deepEqual(w.probe,{rows:w.rows,bytes:w.bytes});assert.equal(plans(f).length,0);assert.equal(f.owner.usageCuts.roots.size,0);
+ }
 });
 
 test('a rejected cells probe is charged to the report even when the raw plan is chosen',{timeout:60000},async t=>{

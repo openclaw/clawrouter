@@ -440,9 +440,9 @@ function measureReport(sql: ReportSql, x: UsageShardInput, q: UsageReportQuery, 
   const probe = { rows: 0, bytes: 0 }, charge = (w: UsageCandidateSize) => { probe.rows += w.rows + (w.cellRows ?? 0); probe.bytes += w.bytes; return w; };
   const layout = cellLayout(x, q), eligible = x.query.grain === 'day' && layout.blocks.length > 0;
   let cells = eligible ? usableCells(sql) : null;
-  const needsFold = eligible && (!cells || cells.folding);
-  const paused = needsFold ? cellPauseReason(sql) : undefined;
-  const pending = needsFold && !paused ? layout : undefined;
+  const mayFold = !cells || cells.folding;
+  const paused = mayFold && (eligible || cut.source === 'retained_ledger') ? cellPauseReason(sql) : undefined;
+  const pending = eligible && mayFold && !paused ? layout : undefined;
   const done = ({afterFold,...w}: UsageCandidateSize): UsageCandidateSize => ({ ...w, probe, ...(pending && afterFold ? {afterFold} : {}) });
   function measureEdges() {
     const edges = cellParts(q, layout, 0).raw.slice(1);
