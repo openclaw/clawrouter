@@ -56,3 +56,5 @@ The [timed comparison with matched strong controls](fusion-repair-timing.md) fol
 The [full-workflow follow-up](fusion-full-repair.md) retained a latency regression despite all 27 outputs passing. Its candidate had different initial failure frequencies from the independent controls. Keep that limitation separate from the conditional repair result above.
 
 The [low-effort full-workflow study](fusion-low-effort-workflow.md) changes the initial draft effort and measures the complete configured repair/fallback path on two exposed tasks.
+
+Before testing further repair on the exposed TOML case, use the [expanded commented-value contract](fusion-commented-toml-contract.md). It catches a retained draft that the earlier one-case public gate accepted.

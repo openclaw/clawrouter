@@ -1,0 +1,181 @@
+{
+  "protocolSha256": "18d91375bd86d31f704cfc6e5c6eee3260cd3c288e9188172da771fc2b1f8589",
+  "privateResultSha256": "10e2aa0411293476004266f67e51e598985c8c978e0f16f7d5c62f74020be365",
+  "sourceRevision": "0939c8de0c413f75733e149b0621158cc039e60e",
+  "task": {
+    "id": "github.com/pelletier/go-toml/v2@35f78d5908f1ccf0b5b3fd7927b3aeb538c352af",
+    "base": "25fc13019c367a8ea52cd47afa862a7a60025d26",
+    "oracle": "35f78d5908f1ccf0b5b3fd7927b3aeb538c352af",
+    "editPaths": [
+      "marshaler.go"
+    ],
+    "instruction": "Fix commented TOML output when values span multiple physical lines. Every line of a commented value must remain a comment, including multiline strings and arrays. With table indentation, keep the comment marker at column zero and indentation inside the comment. Preserve normal un-commented output and existing encoder options; do not change exported APIs or add dependencies."
+  },
+  "fixture": {
+    "file": "../test/fixtures/fusion/commented-toml-contract.go.txt",
+    "sha256": "2010b6e7de96458b174d725ef83e78675173459d86854836a54ec18680a4f328",
+    "name": "TestFusionCommentedValueContract",
+    "commentedCases": 144,
+    "uncommentedRoundtrips": 6
+  },
+  "failedQualifications": [
+    {
+      "protocolSha256": "16cd48aeddf55e89f466dedb80a92da7f599a5c7692b2f8f689c3c29ffa95c9d",
+      "failureSha256": "61af446418f0f7d7010dcccd7298717c9cee8db6c5735e5fd7674d56f976dc3c",
+      "newNativeRuns": 6,
+      "retainedDraftPassed": true
+    },
+    {
+      "protocolSha256": "2909b821a97267010aa8bbe936ae6578995e3bc921c1b3231937bd7bdb084d7d",
+      "failureSha256": "63b8fb2f872f9f27c55b3c864ccf0eb29900b02921230472f57494f3688cffaa",
+      "newNativeRuns": 6,
+      "retainedDraftPassed": true
+    }
+  ],
+  "weakContractAcceptedRetainedDraft": true,
+  "originalSuitesPreserved": true,
+  "originalTestNamesPreserved": true,
+  "originalSkipAllowance": [
+    "FuzzUnmarshal/seed#0"
+  ],
+  "heldOutEligible": false,
+  "rawReceiptsPublished": false,
+  "productionQualified": false,
+  "priorQualification": {
+    "protocolSha256": "424fc8d044c64493282122a858f206b04e9b98277a81b526661af59b5aa572e6",
+    "privateResultSha256": "37e5167472473caa0e1f6f9797082e19cda4c21046bebd0a5a139fea7ad9f5a3",
+    "rows": [
+      {
+        "id": "reference-public",
+        "valid": true,
+        "passed": true,
+        "receiptSha256": "9cb6c6524dde41f82c9f8f65363f81baeadc23d46b5d835065592da0dd1ba7d7"
+      },
+      {
+        "id": "reference-full",
+        "valid": true,
+        "passed": true,
+        "receiptSha256": "c739951b5087b7eb8a94f2970e39870766c7643bf0f6597df1a5b59510d0c165"
+      },
+      {
+        "id": "original-public",
+        "valid": true,
+        "passed": false,
+        "receiptSha256": "cfa6c5d391d2de3a0c5752d777af05f1ad2b1d341bd92eef2c052cade4141949"
+      },
+      {
+        "id": "original-full",
+        "valid": true,
+        "passed": false,
+        "receiptSha256": "0991f7d117d85a58b749fb7ae7e2ddecf8014cc55e3330ed50da071ee38d341c"
+      }
+    ]
+  },
+  "priorModelPublicResults": [
+    {
+      "id": "old-draft-public",
+      "previousPublicPassed": true
+    },
+    {
+      "id": "old-strong-public",
+      "previousPublicPassed": false
+    }
+  ],
+  "rows": [
+    {
+      "id": "reference-public",
+      "valid": true,
+      "passed": true,
+      "receiptSha256": "a72d56b768639249a5c73718ec7d7093078a5c6d1669825348f87397ea0c8d91",
+      "failedRootTests": [],
+      "contractPassedCases": 150,
+      "contractFailedCases": 0,
+      "topLevelTests": 905,
+      "testEvents": 2883
+    },
+    {
+      "id": "reference-full",
+      "valid": true,
+      "passed": true,
+      "receiptSha256": "c46bd2b9670474665b3c75a56baedc7a3ae9b6914af8e115fa3cae38ce7dc378",
+      "failedRootTests": [],
+      "contractPassedCases": 150,
+      "contractFailedCases": 0,
+      "topLevelTests": 922,
+      "testEvents": 2928
+    },
+    {
+      "id": "original-public",
+      "valid": true,
+      "passed": false,
+      "receiptSha256": "fa4919d5cb13391f5d1b6f9385c90dd919bfbafee755e7db5f36381c2e228163",
+      "failedRootTests": [
+        "TestFusionCommentedMultilineString",
+        "TestFusionCommentedValueContract"
+      ],
+      "contractPassedCases": 27,
+      "contractFailedCases": 123,
+      "topLevelTests": 905,
+      "testEvents": 2883
+    },
+    {
+      "id": "original-full",
+      "valid": true,
+      "passed": false,
+      "receiptSha256": "bf276e92d384b58fe7ffb770cdfe0b023417e7d42a0e7d5870cac692f0b5b197",
+      "failedRootTests": [
+        "TestAuditCommentedIndentLayout",
+        "TestAuditCommentedMultilineValue",
+        "TestFusionCommentedMultilineString",
+        "TestFusionCommentedValueContract"
+      ],
+      "contractPassedCases": 27,
+      "contractFailedCases": 123,
+      "topLevelTests": 922,
+      "testEvents": 2928
+    },
+    {
+      "id": "old-draft-public",
+      "valid": true,
+      "passed": false,
+      "receiptSha256": "d6ccaeb8912e2fbde16552331db6c69ab3a1fa739b11d25a2bf62ed5ca592052",
+      "failedRootTests": [
+        "TestFusionCommentedValueContract"
+      ],
+      "contractPassedCases": 132,
+      "contractFailedCases": 18,
+      "topLevelTests": 905,
+      "testEvents": 2883
+    },
+    {
+      "id": "old-strong-public",
+      "valid": true,
+      "passed": false,
+      "receiptSha256": "6465aa1e70ad337d6b3d54eafa85ed41b71543a5f9e43219a7f809d929a4100d",
+      "failedRootTests": [
+        "TestMarshalIssue888"
+      ],
+      "contractPassedCases": 150,
+      "contractFailedCases": 0,
+      "topLevelTests": 905,
+      "testEvents": 2883
+    }
+  ],
+  "qualified": true,
+  "newModelCalls": 0,
+  "newNativeRuns": 6,
+  "priorRequalificationNativeRuns": 4,
+  "failedQualificationNativeRuns": 12,
+  "totalNewNativeRuns": 22,
+  "newCostMicros": 0,
+  "spentOrReservedMicros": 350401151,
+  "remainingMicros": 49598849,
+  "receiptReplay": {
+    "status": "audited",
+    "resultSha256": "10e2aa0411293476004266f67e51e598985c8c978e0f16f7d5c62f74020be365",
+    "nativeReceipts": 6,
+    "originalSuitesPreserved": true,
+    "newNativeRuns": 0,
+    "newModelCalls": 0
+  }
+}
