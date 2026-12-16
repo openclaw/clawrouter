@@ -1,7 +1,7 @@
 import { authorizeAdmin, verifiedAccessSession, verifiedUsageBinding, sessionPolicies } from "./access.ts";
 import { readCompleteUsage, readDailyUsage, personalUsage, type UsageReadDiagnostic } from "./usage-report.ts";
 import { parseUsageBounds, reportRetentionMs } from "./usage-report-range.ts";
-import { usageCostLanes, usageCostClasses } from "./usage-report-protocol.ts";
+import { completeUsageLimits, usageCostLanes, usageCostClasses } from "./usage-report-protocol.ts";
 import { sameOrigin } from "./request-origin.ts";
 import { privateJson, errorResponse } from "./utils.ts";
 import { HttpError } from "./http-error.ts";
@@ -43,10 +43,10 @@ export function parseCompleteUsageRequest(request: Request, kind: Kind, audience
   const query: CompleteUsageQuery = {from,to:range.to,timezone:range.timezone,grain:grain as CompleteUsageQuery['grain'],groupBy:groupBy as CompleteUsageQuery['groupBy'],rankBy:rankBy as CompleteUsageQuery['rankBy'],rankOffset,filters};
   return {kind,query,...(from !== requestedFrom ? {requestedFrom} : {}),...(kind === 'report' ? {intent:intent as 'summary'|'browse'|'export'} : {}),...(cut ? {cut} : {}),...(cursor ? {cursor} : {}),...(kind === 'events' ? {pageSize} : {})};
 }
-function outcomeResponse(outcome: CompleteUsageOutcome<unknown>): Response {
+function outcomeResponse(outcome: CompleteUsageOutcome<unknown>, capacityMessage = 'Usage report exceeds per-request limits; choose a shorter range, or export in smaller ranges'): Response {
   if (outcome.kind === 'complete' || outcome.kind === 'no_access' || outcome.kind === 'outside_retained_range') return privateJson(outcome);
   const status = outcome.kind === 'restart' ? (['expired','evicted'].includes(outcome.reason) ? 410 : 409) : outcome.reason === 'capacity' ? 422 : 503;
-  const message = outcome.kind === 'restart' ? 'Refresh required' : outcome.reason === 'capacity' ? 'Usage report exceeds per-request limits; choose a shorter range, or export in smaller ranges'
+  const message = outcome.kind === 'restart' ? 'Refresh required' : outcome.reason === 'capacity' ? capacityMessage
     : outcome.reason === 'migration' ? 'Usage history is being prepared' : 'Usage unavailable; no complete result';
   return privateJson({...outcome,error:{code:'usage_'+outcome.kind,message}}, status);
 }
@@ -62,7 +62,8 @@ export async function completeUsageResponse(request: Request, env: Env, audience
   };
   if (kind === 'daily') {
     if (new URL(request.url).search) invalid('daily usage has a fixed scope and period');
-    return outcomeResponse(await readDailyUsage(env, verify, request.signal));
+    return outcomeResponse(await readDailyUsage(env, verify, request.signal),
+      `Daily usage exceeds read limits. This fixed view supports up to ${completeUsageLimits.shards} policy locations.`);
   }
   const input = parseCompleteUsageRequest(request,kind,audience);
   const diagnostic: UsageReadDiagnostic = { stage: 'access' };

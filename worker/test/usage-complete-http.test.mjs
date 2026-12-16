@@ -8,8 +8,8 @@ const {default:handler}=await import('../index.ts');
 const {exportRefreshedUsage}=await import('../../admin/src/complete-usage.ts');
 perRequestAuthority();
 const token='synthetic-report-token',hash=s=>createHash('sha256').update(s).digest('hex');
-async function fixture(t,policyIds){
- const f=await completeFixture(t),kv=new Map();
+async function fixture(t,policyIds,locations){
+ const f=await completeFixture(t,locations),kv=new Map();
  Object.assign(f.env,{CLAWROUTER_LOCAL_AUTH:'enabled',CLAWROUTER_LOCAL_ADMIN_EMAIL:'alice@example.com',CLAWROUTER_ADMIN_TOKEN_SHA256:hash(token)});
  f.env.POLICY_KV={get:async(k,kind)=>{const v=kv.get(k);return v===undefined?null:kind==='json'?JSON.parse(v):v;},put:async(k,v)=>kv.set(k,v),delete:async k=>kv.delete(k),list:async()=>({keys:[],list_complete:true})};
  const http=async(path,headers={},method='GET',body)=>{const response=await handler.fetch(new Request('https://console.example'+path,{method,headers,body}),f.env,{waitUntil(){}});if(path.includes('/usage/')){assert.equal(response.headers.get('cache-control'),'no-store');assert.equal(response.headers.get('x-content-type-options'),'nosniff');}return response;};
@@ -380,4 +380,19 @@ test('daily usage never publishes a partial total, stale grant or synthetic zero
  const lost=await read();assert.equal(changed,true);assert.equal(lost.status,409);assert.equal((await lost.json()).kind,'restart');
  await f.direct('/policies/put',{policyId:'p1',policy:{tenantId:'tenant',enabled:false,providers:[]}});
  assert.deepEqual(await (await read()).json(),{kind:'no_access'});
+});
+
+test('daily capacity describes the fixed policy limit without suggesting unsupported ranges',async t=>{
+ const f=await fixture(t,undefined,64),path='/v1/admin/usage/';
+ assert.equal((await value(await f.http(path+'daily',f.bearer))).days.length,30);
+ assert.equal(f.calls.filter(c=>c.path==='/daily-usage').length,64);
+ await f.direct('/policies/put',{policyId:'p64',policy:{tenantId:'tenant',enabled:true,providers:[]}});
+ f.calls.length=0;
+ const daily=await f.http(path+'daily',f.bearer);
+ assert.equal(daily.status,422);
+ const {reason,error}=await daily.json();
+ assert.equal(reason,'capacity');assert.match(error.message,/64 policy locations/);assert.doesNotMatch(error.message,/shorter|export/);
+ assert.equal(f.calls.some(c=>c.kind==='shard'),false);
+ const detailed=await f.http(path+'report?'+f.p,f.bearer);
+ assert.equal(detailed.status,422);assert.match((await detailed.json()).error.message,/shorter range/);
 });
