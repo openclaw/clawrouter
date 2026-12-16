@@ -169,11 +169,13 @@ for (const action of ['Refresh report', 'Apply refinement'] as const) {
    const button = (name: string) => page.getByRole('button', {name, exact:true});
    const download = () => downloadSnapshot(page, true);
    await button('By key').click();
+   await expect(page.getByRole('heading', {name:'Exact ranking by key'})).toBeVisible();
    await form.getByText('Custom interval and exact filters').click();
    const owner = form.getByLabel('user (exact)', {exact:true}), model = form.getByLabel('model (exact)', {exact:true});
    const from = form.getByLabel('Start', {exact:true}), to = form.getByLabel('End', {exact:true});
    await owner.fill(previous); await from.fill(date(-6)); await to.fill(date(-4));
    await button('Apply refinement').click();
+   await expect(scope).toContainText('User: ' + previous);
    await ranks.getByRole('button', {name:previous + ' · ' + sharedKey, exact:true}).click();
    await expect(calls).toHaveText('1'); await expect(events).toContainText('earlier');
    const original = await download(); expect(original.events.map((e: {id:string}) => e.id)).toEqual(['old-row']);
