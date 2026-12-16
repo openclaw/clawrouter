@@ -63,7 +63,7 @@ The ordinary gateway transport ignores this local option; it adds no upstream
 header or request field. Provider metadata cannot replace the persisted attempt
 ID, worker ID or request digest. Zero-cost reservations cancelled before
 dispatch also retain their local identity and `metadata.attempted: false`.
-Successful receipts carry `metadata.attempted: true`; an uncertain failed send
+Successful attempt summaries carry `metadata.attempted: true`; an uncertain failed send
 stays reserved and blocks the ledger. An ID identifies a local attempt,
 not proof of upstream execution or a billing receipt.
 
