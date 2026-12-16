@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Add bounded parallel Fusion verification that joins active checks before reporting failure or cancellation.
+
 - Report three-repository Fusion cost gains, remaining verification latency, and an incomplete panic run.
 
 - Bind native Go compiler syntax diagnostics to an editable candidate file for localized Fusion repair.
