@@ -63,3 +63,38 @@ test('empty edits validate the complete source pin and return an independent sna
   assert.equal(original.originals[0].content, '');
   assert.throws(() => resolveLineEdits({ ...original, edits: [edit({ startLine: 1, endLine: 1 })] }), /line_range/);
 });
+
+test('optional boundary completion keeps the following statement on its own line', () => {
+  const original = input('first\n\tbroken\n\tnext()\n'), edits = [edit({ replace: '\tfixed()' })];
+  const exact = resolveLineEdits({ ...original, edits });
+  assert.equal(exact.files[0].content, 'first\n\tfixed()\tnext()\n');
+  assert.deepEqual(exact.completedLineEndings, []);
+  const completed = resolveLineEdits({ ...original, edits, preserveLineBoundaries: true });
+  assert.equal(completed.files[0].content, 'first\n\tfixed()\n\tnext()\n');
+  assert.deepEqual(completed.completedLineEndings, [0]);
+  assert.equal(edits[0].replace, '\tfixed()');
+});
+
+test('boundary completion follows source CRLF and leaves deletion, EOF and complete endings alone', () => {
+  for (const replace of ['fixed', 'fixed\r']) {
+    const result = resolveLineEdits({ ...input('first\r\nbroken\r\nlast'),
+      edits: [edit({ replace })], preserveLineBoundaries: true });
+    assert.equal(result.files[0].content, 'first\r\nfixed\r\nlast');
+  }
+  for (const [replace, expected] of [['', 'first\nlast'], ['fixed\n', 'first\nfixed\nlast']]) {
+    const result = resolveLineEdits({ ...input('first\nbroken\nlast'),
+      edits: [edit({ replace })], preserveLineBoundaries: true });
+    assert.equal(result.files[0].content, expected);
+    assert.deepEqual(result.completedLineEndings, []);
+  }
+  const eof = resolveLineEdits({ ...input('first\nlast\n'),
+    edits: [edit({ replace: 'final' })], preserveLineBoundaries: true });
+  assert.equal(eof.files[0].content, 'first\nfinal');
+  assert.deepEqual(eof.completedLineEndings, []);
+});
+
+test('completed endings must still fit the original edit limits', () => {
+  assert.throws(() => resolveLineEdits({ ...input(), preserveLineBoundaries: 'true', edits: [] }), /boundary_option/);
+  assert.throws(() => resolveLineEdits({ ...input(), preserveLineBoundaries: true,
+    edits: [edit({ replace: 'x'.repeat(16000) })] }), /invalid_anchored_edit_text/);
+});

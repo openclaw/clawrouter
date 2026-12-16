@@ -34,13 +34,16 @@ function verificationOutcome(value, expectedTests) {
 export async function runGatewayScopedRepair({ transport, pricing, ledger, trialId, task, originals,
   expectedDigests, instruction, workers, fallbackModel, verify, contextFiles = [], expectedTests,
   maxCompletionTokens = 8192, reasoningEffort = 'medium', deadlineMs = 300000,
-  relocateUniqueSearch = false, goImportInspections = [], editFormat = 'anchored', signal }) {
+  relocateUniqueSearch = false, goImportInspections = [], editFormat = 'anchored', preserveLineBoundaries = false, signal }) {
   if (typeof verify !== 'function' || !Number.isSafeInteger(expectedTests) || expectedTests < 1
     || typeof instruction !== 'string' || !instruction.trim() || Buffer.byteLength(instruction) > 32768
     || !Number.isSafeInteger(deadlineMs) || deadlineMs < 1 || deadlineMs > 1800000
     || signal !== undefined && !(signal instanceof AbortSignal)
     || typeof relocateUniqueSearch !== 'boolean' || pricing?.costBasis !== 'gateway_client_estimate'
-    || !Array.isArray(pricing.pins) || !['anchored', 'line-range'].includes(editFormat)) throw new Error('invalid_gateway_repair');
+    || !Array.isArray(pricing.pins) || !['anchored', 'line-range'].includes(editFormat)
+    || typeof preserveLineBoundaries !== 'boolean' || preserveLineBoundaries && editFormat !== 'line-range') {
+    throw new Error('invalid_gateway_repair');
+  }
   const snapshot = structuredClone({ task, originals, expectedDigests, workers, contextFiles, goImportInspections });
   const { task: frozenTask, originals: source, expectedDigests: digests, workers: roster,
     contextFiles: context, goImportInspections: inspections } = snapshot;
@@ -117,7 +120,11 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
     const expected = Object.fromEntries(files.map(file => [file.path, digests[file.path]]));
     let edits = body.edits;
     if (editFormat === 'line-range') {
-      try { edits = resolveLineEdits({ task: editTask, originals: files, expectedDigests: expected, edits }).edits; }
+      try {
+        const resolved = resolveLineEdits({ task: editTask, originals: files, expectedDigests: expected, edits, preserveLineBoundaries });
+        edits = resolved.edits;
+        record.completedLineEndings = resolved.completedLineEndings.length;
+      }
       catch (error) { if (!knownEditError(error)) throw error; return null; }
     }
     if (edits.length) {

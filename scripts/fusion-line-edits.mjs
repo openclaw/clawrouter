@@ -20,7 +20,8 @@ export function createLineEditSchema(task) {
 
 // Resolve inclusive line ranges against a caller-pinned original. Models need
 // not reproduce source text; hash, overlap and payload guards still apply.
-export function resolveLineEdits({ task, originals, expectedDigests, edits }) {
+export function resolveLineEdits({ task, originals, expectedDigests, edits, preserveLineBoundaries = false }) {
+  assert.equal(typeof preserveLineBoundaries, 'boolean', 'invalid_line_boundary_option');
   const snapshot = structuredClone({ task, originals, expectedDigests, edits });
   createLineEditSchema(snapshot.task);
   validateEdits(snapshot.task, snapshot.originals);
@@ -33,18 +34,27 @@ export function resolveLineEdits({ task, originals, expectedDigests, edits }) {
     return [file.path, linesOf(file.content)];
   }));
   assert.ok(Array.isArray(snapshot.edits) && snapshot.edits.length <= 8, 'invalid_line_edits');
-  const anchored = snapshot.edits.map(edit => {
+  const completedLineEndings = [];
+  const anchored = snapshot.edits.map((edit, index) => {
     assert.ok(edit && typeof edit === 'object' && !Array.isArray(edit), 'invalid_line_edit');
     assert.deepEqual(Object.keys(edit).sort(), ['endLine', 'path', 'replace', 'startLine'], 'invalid_line_edit_keys');
     const lines = sources.get(edit.path);
     assert.ok(lines && Number.isSafeInteger(edit.startLine) && Number.isSafeInteger(edit.endLine)
       && edit.startLine >= 1 && edit.endLine >= edit.startLine && edit.endLine <= lines.length, 'invalid_line_range');
     assert.ok(typeof edit.replace === 'string' && edit.replace.length <= 16000, 'invalid_line_replacement');
+    let replace = edit.replace;
+    // A whole-line replacement before untouched source must leave a boundary.
+    // Empty replacements delete lines; EOF replacements retain their exact bytes.
+    if (preserveLineBoundaries && edit.endLine < lines.length && replace && !replace.endsWith('\n')) {
+      const ending = lines[edit.endLine - 1].endsWith('\r\n') && !replace.endsWith('\r') ? '\r\n' : '\n';
+      replace += ending;
+      completedLineEndings.push(index);
+    }
     return { path: edit.path, startLine: edit.startLine,
-      search: lines.slice(edit.startLine - 1, edit.endLine).join(''), replace: edit.replace };
+      search: lines.slice(edit.startLine - 1, edit.endLine).join(''), replace };
   });
   const files = anchored.length
     ? applyAnchoredEdits(snapshot.task, snapshot.originals, snapshot.expectedDigests, anchored)
     : snapshot.originals;
-  return { edits: anchored, files };
+  return { edits: anchored, files, completedLineEndings };
 }
