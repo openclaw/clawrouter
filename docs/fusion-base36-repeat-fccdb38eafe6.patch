@@ -1,0 +1,75 @@
+--- a/base36.go
++++ b/base36.go
+@@ -141,3 +141,72 @@
+ 	// it's all zeroes
+ 	return binu[:outidx:outidx], nil
+ }
++
++// AppendDecode appends the bytes represented by the base36 string s to dst.
++// It accepts both uppercase and lowercase ASCII digits.
++func AppendDecode(dst []byte, s string) ([]byte, error) {
++	if len(s) == 0 {
++		return dst, fmt.Errorf("can not decode zero-length string")
++	}
++
++	zcnt := 0
++	for zcnt < len(s) && s[zcnt] == '0' {
++		zcnt++
++	}
++	for i := 0; i < len(s); i++ {
++		c := s[i]
++		if c > maxDigitOrdinal || revAlphabet[c] > maxDigitValueB36 {
++			return dst, fmt.Errorf("invalid base36 character (%q)", c)
++		}
++	}
++
++	oldLen := len(dst)
++	available := cap(dst) - oldLen
++	if zcnt <= available {
++		work := dst[:oldLen+available]
++		area := work[oldLen+zcnt:]
++		for i := range area {
++			area[i] = 0
++		}
++		if decodeDigitsInto(area, s[zcnt:]) {
++			first := 0
++			for first < len(area) && area[first] == 0 {
++				first++
++			}
++			for i := oldLen; i < oldLen+zcnt; i++ {
++				work[i] = 0
++			}
++			return work[:oldLen+zcnt+len(area)-first], nil
++		}
++	}
++
++	out := make([]byte, oldLen+len(s))
++	copy(out, dst)
++	area := out[oldLen+zcnt:]
++	for i := range area {
++		area[i] = 0
++	}
++	decodeDigitsInto(area, s[zcnt:])
++	first := 0
++	for first < len(area) && area[first] == 0 {
++		first++
++	}
++	return out[:oldLen+zcnt+len(area)-first], nil
++}
++
++// decodeDigitsInto converts validated base36 digits into a big-endian byte
++// buffer. It reports whether the value fits in the buffer.
++func decodeDigitsInto(buf []byte, digits string) bool {
++	for i := 0; i < len(digits); i++ {
++		carry := uint32(revAlphabet[digits[i]])
++		for j := len(buf) - 1; j >= 0; j-- {
++			v := uint32(buf[j])*36 + carry
++			buf[j] = byte(v)
++			carry = v >> 8
++		}
++		if carry != 0 {
++			return false
++		}
++	}
++	return true
++}

@@ -1,0 +1,73 @@
+--- a/base36.go
++++ b/base36.go
+@@ -141,3 +141,70 @@
+ 	// it's all zeroes
+ 	return binu[:outidx:outidx], nil
+ }
++
++// AppendDecode decodes s and appends the resulting bytes to dst.
++func AppendDecode(dst []byte, s string) ([]byte, error) {
++	if len(s) == 0 {
++		return dst, fmt.Errorf("can not decode zero-length string")
++	}
++
++	zcnt := 0
++	for zcnt < len(s) && s[zcnt] == '0' {
++		zcnt++
++	}
++
++	// Validate before using any spare destination capacity as workspace, so an
++	// error cannot modify the destination's backing array.
++	for i := 0; i < len(s); i++ {
++		c := s[i]
++		if c > maxDigitOrdinal || revAlphabet[c] > maxDigitValueB36 {
++			return dst, fmt.Errorf("invalid base36 character (%q)", c)
++		}
++	}
++
++	prefixLen := len(dst)
++	workInDst := cap(dst)-prefixLen >= len(s)
++	var work []byte
++	if workInDst {
++		dst = dst[:prefixLen+len(s)]
++		work = dst[prefixLen:]
++	} else {
++		work = make([]byte, len(s))
++	}
++	for i := range work {
++		work[i] = 0
++	}
++
++	// Accumulate the value as a big-endian base-256 number in the workspace.
++	for i := 0; i < len(s); i++ {
++		carry := uint32(revAlphabet[s[i]])
++		for j := len(work) - 1; j >= 0; j-- {
++			v := uint32(work[j])*36 + carry
++			work[j] = byte(v)
++			carry = v >> 8
++		}
++	}
++
++	start := 0
++	for start < len(work) && work[start] == 0 {
++		start++
++	}
++	numLen := len(work) - start
++	resultLen := zcnt + numLen
++	copy(work[zcnt:resultLen], work[start:])
++	for i := 0; i < zcnt; i++ {
++		work[i] = 0
++	}
++	if !workInDst {
++		if resultLen <= cap(dst)-prefixLen {
++			dst = dst[:prefixLen+resultLen]
++			copy(dst[prefixLen:], work[:resultLen])
++		} else {
++			out := make([]byte, prefixLen+resultLen)
++			copy(out, dst)
++			copy(out[prefixLen:], work[:resultLen])
++			return out, nil
++		}
++	}
++	return dst[:prefixLen+resultLen], nil
++}

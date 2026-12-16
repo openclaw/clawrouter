@@ -1,0 +1,55 @@
+--- a/base36.go
++++ b/base36.go
+@@ -84,6 +84,52 @@
+ 	return string(out[:bufsz])
+ }
+ 
++// AppendDecode appends the bytes represented by s to dst. It accepts mixed-case
++// ASCII base36 digits and preserves one zero byte for each leading '0'.
++// On error, dst and its backing array are unchanged. On success, the backing
++// array is reused whenever the decoded bytes fit in its remaining capacity.
++func AppendDecode(dst []byte, s string) ([]byte, error) {
++	if len(s) == 0 {
++		return dst, fmt.Errorf("can not decode zero-length string")
++	}
++
++	// Validate before writing anything, including bytes beyond len(dst).
++	// Checking bytes also rejects all non-ASCII and malformed UTF-8 input.
++	for i := 0; i < len(s); i++ {
++		c := s[i]
++		if c > maxDigitOrdinal || revAlphabet[c] > maxDigitValueB36 {
++			return dst, fmt.Errorf("invalid base36 character (%q)", c)
++		}
++	}
++
++	zcnt := 0
++	for zcnt < len(s) && s[zcnt] == '0' {
++		dst = append(dst, 0)
++		zcnt++
++	}
++
++	// Build the magnitude little-endian directly in the destination tail.
++	// Its length grows monotonically to the exact output size, so no scratch
++	// space is needed, even when only that exact size fits in dst.
++	start := len(dst)
++	for i := zcnt; i < len(s); i++ {
++		carry := uint32(revAlphabet[s[i]])
++		for j := start; j < len(dst); j++ {
++			carry += uint32(dst[j]) * 36
++			dst[j] = byte(carry)
++			carry >>= 8
++		}
++		if carry != 0 {
++			dst = append(dst, byte(carry))
++		}
++	}
++
++	for i, j := start, len(dst)-1; i < j; i, j = i+1, j-1 {
++		dst[i], dst[j] = dst[j], dst[i]
++	}
++	return dst, nil
++}
++
+ // DecodeString takes a base36 encoded string and returns a slice of the decoded
+ // bytes.
+ func DecodeString(s string) ([]byte, error) {

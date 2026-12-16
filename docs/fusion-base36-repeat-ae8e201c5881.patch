@@ -1,0 +1,62 @@
+--- a/base36.go
++++ b/base36.go
+@@ -141,3 +141,59 @@
+ 	// it's all zeroes
+ 	return binu[:outidx:outidx], nil
+ }
++
++// AppendDecode appends the bytes represented by the base36 string s to dst.
++// It returns dst unchanged if s is empty or contains an invalid character.
++func AppendDecode(dst []byte, s string) ([]byte, error) {
++	if len(s) == 0 {
++		return dst, fmt.Errorf("can not decode zero-length string")
++	}
++
++	// Validate before writing so errors leave dst and its backing array untouched.
++	for i := 0; i < len(s); i++ {
++		b := s[i]
++		if b > maxDigitOrdinal || revAlphabet[b] > maxDigitValueB36 {
++			return dst, fmt.Errorf("invalid base36 character (%q)", b)
++		}
++	}
++
++	zcnt := 0
++	for zcnt < len(s) && s[zcnt] == '0' {
++		zcnt++
++	}
++
++	oldLen := len(dst)
++	var work []byte
++	if len(s) <= cap(dst)-oldLen {
++		work = dst[:oldLen+len(s)]
++	} else {
++		work = make([]byte, oldLen+len(s))
++		copy(work, dst)
++	}
++
++	out := work[oldLen:]
++	for i := range out {
++		out[i] = 0
++	}
++	for i := 0; i < len(s); i++ {
++		carry := int(revAlphabet[s[i]])
++		for j := len(out) - 1; j >= 0; j-- {
++			v := int(out[j])*36 + carry
++			out[j] = byte(v)
++			carry = v >> 8
++		}
++	}
++
++	first := zcnt
++	for first < len(out) && out[first] == 0 {
++		first++
++	}
++	if first == len(out) {
++		// DecodeString preserves the full digit-width for an all-zero value.
++		return work[:oldLen+len(out)], nil
++	}
++
++	start := first - zcnt
++	copy(out[start:], out[first:])
++	return work[:oldLen+len(out)-start], nil
++}

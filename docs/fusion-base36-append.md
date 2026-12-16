@@ -47,3 +47,5 @@ node scripts/fusion-base36-append.mjs hidden > /path/to/go-base36/fusion_append_
 Apply a published candidate patch and run `go test -count=1 -v ./...` in the upstream checkout. The recorded run uses Go 1.27.3 targeting Linux arm64, with the module's Go 1.18 language setting preserved. The published generator uses separate global sink names so the public and hidden files compile together. Both candidates were also rerun successfully with the two generated files and original tests installed together; those two reproduction runs are recorded separately from the frozen comparison. Allocation results can depend on compiler behavior; the public fixtures expose the checks for independent reproduction.
 
 No router default or production deployment changes. This is one selected task with one sample per arm; broader cost or success-rate claims require repetition and more tasks.
+
+A [five-pair replication](fusion-codec-replications.md) did not reproduce reliable cheap-first success: the policy passed 3/5 versus direct Sol's 5/5. The pilot above remains its original single-run observation.
