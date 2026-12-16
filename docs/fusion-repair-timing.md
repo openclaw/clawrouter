@@ -31,3 +31,5 @@ The [complete results and output patches](fusion-repair-timing-results.json) ret
 These are repeated repairs of two known failures, not eighteen new tasks. No population, production or general heterogeneous-fusion superiority claim follows. The original prefix costs are reused for comparison and are not paid again. New spend counts only the eighteen new generations. Costs use frozen provider tariffs and recorded usage, not an invoice audit. Local verification and credential overhead affect measured latency; model-only time is reported separately for diagnosis.
 
 Raw provider/native receipts remain private. Public hashes and patches identify the evidence and detect changes but cannot independently prove execution. No Worker default, provider configuration or deployment changes.
+
+The [complete-workflow follow-up](fusion-full-repair.md) adds fresh initial drafts. All 27 outputs passed, but its routing-plus-repair policy failed the latency gate. The conditional-stage saving above is therefore not a demonstrated complete-workflow saving.

@@ -52,3 +52,5 @@ The [bounded subset check](fusion-verified-edit-subset.md) remains a different o
 Raw provider/native receipts remain private. The published hashes and patches support identity and integrity checks but do not independently prove execution. No production qualification or default-policy promotion follows from this study.
 
 The [timed comparison with matched strong controls](fusion-repair-timing.md) follows up with fresh strong responses and measures the complete conditional repair stage.
+
+The [full-workflow follow-up](fusion-full-repair.md) retained a latency regression despite all 27 outputs passing. Its candidate had different initial failure frequencies from the independent controls. Keep that limitation separate from the conditional repair result above.

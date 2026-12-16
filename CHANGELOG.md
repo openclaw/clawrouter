@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Record the complete verified-repair workflow comparison with unchanged routing and direct-strong controls.
+
 - Record the timed cheap-repair comparison against matched-feedback strong repair and fresh fallback controls.
 
 - Document verified cheap-repair fallback configuration and publish its conditional cost study on two saved routing failures.
