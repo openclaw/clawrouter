@@ -1,0 +1,34 @@
+--- a/split.go
++++ b/split.go
+@@ -34,15 +34,6 @@
+ 	}
+ 
+ 	return func(prev, curr, next rune) SplitAction {
+-		// The most common case will be that it's just a letter
+-		// There are safe cases to process
+-		if isLower(curr) && !isNumber(prev) {
+-			return Noop
+-		}
+-		if isUpper(prev) && isUpper(curr) && isUpper(next) {
+-			return Noop
+-		}
+-
+ 		if preserveNumberFormatting {
+ 			if (curr == '.' || curr == ',') &&
+ 				isNumber(prev) && isNumber(next) {
+@@ -57,6 +48,15 @@
+ 			if curr == d {
+ 				return SkipSplit
+ 			}
++		}
++
++		// Only take letter fast paths after checking custom delimiters,
++		// since a delimiter may itself be a lowercase or uppercase letter.
++		if isLower(curr) && !isNumber(prev) {
++			return Noop
++		}
++		if isUpper(prev) && isUpper(curr) && isUpper(next) {
++			return Noop
+ 		}
+ 
+ 		if splitBeforeNumber {
