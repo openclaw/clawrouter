@@ -35,7 +35,7 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
   expectedDigests, instruction, workers, fallbackModel, verify, contextFiles = [], expectedTests,
   maxCompletionTokens = 8192, reasoningEffort = 'medium', deadlineMs = 300000,
   relocateUniqueSearch = false, goImportInspections = [], editFormat = 'anchored', preserveLineBoundaries = false,
-  repairWorkerOnCompileFailure = false, repairWorkerOnTestFailure = false, signal }) {
+  repairWorkerOnCompileFailure = false, repairWorkerOnTestFailure = false, workerRepairModel, signal }) {
   if (typeof verify !== 'function' || !Number.isSafeInteger(expectedTests) || expectedTests < 1
     || typeof instruction !== 'string' || !instruction.trim() || Buffer.byteLength(instruction) > 32768
     || !Number.isSafeInteger(deadlineMs) || deadlineMs < 1 || deadlineMs > 1800000
@@ -56,7 +56,8 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
     || [...source, ...context].reduce((bytes, file) => bytes + Buffer.byteLength(file.content), 0) > 524288
     || !Array.isArray(roster) || !Array.isArray(inspections)) throw new Error('invalid_gateway_repair_sources');
   const pinned = new Set(pricing.pins.map(pin => pin.model));
-  if (!pinned.has(fallbackModel) || roster.some(worker => !pinned.has(worker?.model))) {
+  if (!pinned.has(fallbackModel) || roster.some(worker => !pinned.has(worker?.model))
+    || workerRepairModel !== undefined && !pinned.has(workerRepairModel)) {
     throw new Error('gateway_repair_model_unpinned');
   }
   // Reuse the composition contract to validate ownership and original digests
@@ -100,9 +101,11 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
   };
   const initialRequests = roster.map(worker => buildRequest(worker.id, worker.model, worker.path, worker.reasoningEffort, worker.readOnlyPaths));
   const fallbackRequests = [buildRequest('fusion-fallback', fallbackModel)];
+  const repairRequests = workerRepairModel === undefined ? []
+    : initialRequests.map(request => ({ ...request, body: { ...request.body, model: workerRepairModel } }));
   const invoke = createGatewayWorkerInvoker({ transport, ledger, trialId, quote: pricing.quote, estimate: pricing.estimate });
   // Check the fallback too: a malformed fallback must not waste draft calls.
-  for (const request of [...initialRequests, ...fallbackRequests]) {
+  for (const request of [...initialRequests, ...fallbackRequests, ...repairRequests]) {
     const amount = pricing.quote(transport.prepare(request.body));
     if (!Number.isSafeInteger(amount) || amount < 0) throw new Error('gateway_repair_quote_invalid');
   }
@@ -193,6 +196,7 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
           if (!combined.files && workerRepairHint) {
             const index = roster.findIndex(worker => worker.path === workerRepairHint.path);
             const body = structuredClone(initialRequests[index].body);
+            if (workerRepairModel !== undefined) body.model = workerRepairModel;
             const feedbackKind = workerRepairHint.kind === 'compile-failed' ? 'compiler' : 'test';
             body.messages.push({ role: 'assistant', content: group.receipts[index].receipt.content },
               { role: 'user', content: `Correct your previous edit batch using this public ${feedbackKind} feedback. Return a complete replacement edit batch for your assigned file. All edit coordinates still refer to the frozen original; the diagnostic refers to the rejected candidate.\n` + workerRepairHint.feedback });

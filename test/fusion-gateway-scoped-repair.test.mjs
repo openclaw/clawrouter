@@ -46,6 +46,53 @@ function workerRepairSetup({ hint = { path: 'first.js', feedback: 'first.js: une
     : { valid: true, assertions: 2, passed: files[0].content === 'fixed' && files[1].content === 'peer-fixed' } });
 }
 
+for (const failureKind of ['compile', 'test']) test(`a pinned repair model preserves scope after ${failureKind} failure`, async () => {
+  const state = workerRepairSetup({ failureKind });
+  state.config.workers[0].reasoningEffort = 'low';
+  state.config.workers[0].readOnlyPaths = [];
+  state.config.pricing.estimate = receipt => receipt.model === 'example/strong' ? 17 : 5;
+  const result = await runGatewayScopedRepair({ ...state.config, workerRepairModel: 'example/strong',
+    repairWorkerOnCompileFailure: true, repairWorkerOnTestFailure: true });
+  assert.equal(result.passed, true); assert.equal(result.costMicros, 27); assert.equal(state.ledger.total(), 27);
+  assert.equal(state.requests.length, 3);
+  const initial = state.requests[0].body, repair = state.requests[2].body;
+  assert.equal(repair.model, 'example/strong'); assert.equal(repair.reasoning_effort, 'low');
+  assert.deepEqual(repair.messages.slice(0, 2), initial.messages);
+  assert.deepEqual(repair.response_format, initial.response_format);
+  assert.deepEqual(state.requests[2].prompt.readOnlyFiles, []);
+  assert.deepEqual(state.checked[1].files.map(file => file.content), ['fixed', 'peer-fixed']);
+  assert.deepEqual(result.attempts.map(row => [row.phase, row.model]),
+    [['initial', 'example/cheap'], ['initial', 'example/cheap'], ['worker-repair', 'example/strong']]);
+});
+
+test('a repair model cannot expand file ownership or buy a second repair', async () => {
+  const state = workerRepairSetup({ repair: () => response(JSON.stringify({ edits: [edit('second.js', 'foreign')] })) });
+  const result = await runGatewayScopedRepair({ ...state.config, workerRepairModel: 'example/strong', repairWorkerOnCompileFailure: true });
+  assert.equal(result.passed, true); assert.equal(state.requests.length, 4);
+  assert.deepEqual(state.checked.map(row => row.phase), ['initial', 'fallback']);
+  assert.equal(result.attempts.filter(row => row.phase === 'worker-repair').length, 1);
+  assert.equal(result.costMicros, 20);
+});
+
+test('a configured repair model does not enable localized repair', async () => {
+  const state = workerRepairSetup();
+  await runGatewayScopedRepair({ ...state.config, workerRepairModel: 'example/strong' });
+  assert.deepEqual(state.checked.map(row => row.phase), ['initial', 'fallback']);
+  assert.equal(state.requests.length, 3);
+});
+
+test('repair model pins and quotes are checked before any dispatch', async () => {
+  for (const defect of ['unpinned', 'invalid-model', 'invalid-quote']) {
+    const state = workerRepairSetup();
+    let model = 'example/repair';
+    if (defect === 'invalid-model') model = 'invalid model';
+    if (defect !== 'unpinned') state.config.pricing.pins.push({ model });
+    if (defect === 'invalid-quote') state.config.pricing.quote = call => call.model === model ? NaN : 100;
+    await assert.rejects(runGatewayScopedRepair({ ...state.config, workerRepairModel: model, repairWorkerOnCompileFailure: true }));
+    assert.equal(state.requests.length, 0); assert.equal(state.ledger.total(), 0);
+  }
+});
+
 test('a complete failed test suite can trigger one opt-in localized repair', async () => {
   const state = workerRepairSetup({ failureKind: 'test', hint: {path: 'first.js', feedback: 'expected the item before the destination'} });
   const result = await runGatewayScopedRepair({ ...state.config, repairWorkerOnTestFailure: true });
