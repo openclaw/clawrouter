@@ -1,11 +1,11 @@
 # Prospective repository repair comparison
 
-This comparison tests scoped Fusion on two concrete bug fixes, preserving the
-original repository tests and adding separate public and full-grading regressions.
-It uses the existing OpenAI gateway route while the configured native Anthropic
-account lacks API credits. It does not qualify the native Claude path.
+These comparisons test scoped Fusion across four repository repair tasks,
+preserving original package tests and adding separate public and full-grading
+regressions. They use the OpenAI gateway route and do not qualify the native
+Claude path.
 
-## Tasks and qualification
+## Initial tasks and qualification
 
 | Repository snapshot | Requested correction | Original / public / full tests |
 | --- | --- | ---: |
@@ -215,19 +215,163 @@ establishes a reliable gain.
 | Admission-repair policy protocol | `f456aec5c7755edca4b9402a948ebed6b338e456bcdec2e37ef580429a0cd2d8` |
 | Admission-repair policy result | `db989e7565482ecb9f2b78587f5f2f4c0e4ff8368a7f158f8601fb48a7cf7cc3` |
 
+## Additional repository tasks
+
+The next comparison keeps the successful-path policy fixed and changes the task
+batch. Both archives were already cached and checked against their module ZIP
+checksums; no source, model or container image download was needed. The recorded
+checksums also match the public Go checksum database over HTTPS:
+[go-humanize](https://sum.golang.org/lookup/github.com/dustin/go-humanize@v1.1.0)
+and [decimal](https://sum.golang.org/lookup/github.com/shopspring/decimal@v1.4.0).
+This cross-check did not independently verify the database signatures.
+
+| Repository snapshot | Requested correction | Original / public / full tests |
+| --- | --- | ---: |
+| [go-humanize v1.1.0](https://github.com/dustin/go-humanize/tree/40736da3e8ed16369b5e6f109548f243d43a7e34), English package | Pluralize regular `-nch` words without changing singular quantities, explicit plurals or non-sibilant `-ch` words. | 4 / 6 / 8 |
+| [decimal v1.4.0](https://github.com/shopspring/decimal/tree/a2e78c6cff3451d68a784428ce443e5a9021a89f) | Make cash rounding independent of global division precision and clear nullable validity after failed Scan/JSON conversion. | 106 / 108 / 111 |
+
+The requirements come from [go-humanize issue 196](https://github.com/dustin/go-humanize/issues/196)
+and [Decimal PR 443](https://github.com/shopspring/decimal/pull/443). The English
+source file matches the issue's snapshot by Git blob hash. The Decimal snapshot
+predates `DecodeSpanner`, so that API is outside this task. Module origin Git
+revisions remain metadata; the complete checkouts were not independently
+reconstructed. go-humanize appeared earlier in the campaign, and no unseen-source
+claim is made for either repository.
+
+All original selected-package tests and runnable examples are retained. Both
+original suites pass. Both baselines fail only the added regressions, and both
+reference fixes pass their complete suites. Ten unique native checks establish
+these facts. A qualification-runner receipt-field mismatch interrupted the first
+attempt after two checks; their saved results were validated against source
+closures, events, test names, image and toolchain, then reused. Only the eight
+remaining checks ran on resume. No model calls were made during qualification.
+
+The batch has 114 public and 119 full tests. The worker views cover the complete
+98-line English file and the original Decimal cash/nullable method windows;
+whole-task control and fallback receive complete editable source. Original
+package tests run in verification but do not enter the prompts. Separate full
+regressions remain withheld until all four arm selections are fixed.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| Additional-task input | `43f80fc6bca2ccc942185dc996a33113f6ad4fb9b5d7b948c486a005ac2c683a` |
+| Qualification result | `3c47a2673dd3415fc362e6ca2205ca73ae4cf19bf145105516132f29b20cf477` |
+| Expanded comparison protocol | `044e29a673b467f54da3c47d1afafb843f70d66cae3ac9795c20924c3b89b7ee` |
+
+### Small-worker result on the added tasks
+
+| Pair | Arm | Full tests | Model calls | Cost (microUSD) | Cache-neutral cost | Route time (ms) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| 1 | Candidate | 119/119 | 2 | 1,213 | 1,132 | 26,214.289 |
+| 1 | Control | 119/119 | 1 | 81,274 | 65,688 | 13,601.593 |
+| 2 | Control | 119/119 | 1 | 7,074 | 66,298 | 15,016.675 |
+| 2 | Candidate | 119/119 | 2 | 516 | 808 | 12,153.419 |
+
+All four initial small-worker batches admitted and passed public verification;
+no local repair or fallback ran. All four selected artifacts passed the 119-test
+full suite. Candidate totals were 1,729 microUSD and 38,367.707 ms, versus 88,348
+microUSD and 28,618.267 ms for the control. Cache-neutral totals were 1,940 versus
+131,986 microUSD, a 98.5% reduction. The candidate was faster in only one pair
+and was 34.1% slower in aggregate, so the strict gate failed.
+
+The first Decimal worker call took 19,540.461 ms, versus 3,306.211 ms for its
+English sibling. This identifies an observed bottleneck; it does not establish
+that a different worker model will improve it. The large difference between
+control costs reflects cache creation and reuse, so the normalized estimate
+remains necessary alongside actual usage pricing.
+
+Six calls and eighteen native checks completed. Every charge settled and both
+compiler workspaces closed before result publication.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| Expanded small-worker result | `eeaa5c8d64bd2ba6f7dc0564c83abdf9eb054cefd98f9ca6419a46f078e249ce` |
+
+### Mixed worker pool
+
+A further comparison assigned English to Luna and Decimal to Sol. Prompts,
+source views, effort, token caps, tests and the full-source control stayed fixed.
+Local corrections explicitly used Luna to bound reservation cost. The existing
+compiler-hint selector still targeted Luna workers; a Sol compiler failure would
+use the fresh fallback. Neither correction nor fallback occurred in this run.
+
+| Pair | Arm | Full tests | Model calls | Cost (microUSD) | Cache-neutral cost | Route time (ms) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| 1 | Candidate | 119/119 | 2 | 6,314 | 5,712 | 13,553.276 |
+| 1 | Control | 119/119 | 1 | 6,784 | 66,008 | 13,877.068 |
+| 2 | Control | 119/119 | 1 | 6,724 | 65,948 | 13,581.518 |
+| 2 | Candidate | 119/119 | 2 | 2,611 | 5,648 | 11,385.651 |
+
+Candidate totals were 8,925 microUSD and 24,938.927 ms, versus 13,508 microUSD
+and 27,458.586 ms. Cache-neutral totals were 11,360 versus 131,956 microUSD.
+Both candidates passed full grading and were faster than their controls, so the
+strict smoke gate passed. Aggregate latency improved 9.2%, observed cost 33.9%,
+and cache-neutral cost 91.4%. The first pair's latency margin was only 324 ms;
+this is not evidence of a stable production speedup.
+
+This comparison still gives the candidate much less source than the control.
+A focused single-model control is needed to distinguish model composition from
+context reduction. Six calls and eighteen native checks completed; charges
+settled and compiler workspaces closed before result publication.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| Mixed-pool protocol | `0233fe58d01dca4186161291131b44a442a90b058829f4e25faf5b308be66535` |
+| Mixed-pool result | `6a184318f2f27337bb0a638b9ce30f5e41393b1ce75f2189d57c27aa97d5f983` |
+
+### Single-model control with matched source views
+
+The final comparison keeps the mixed candidate unchanged and gives the single
+Sol control exactly the union of worker source windows, public tests, module
+context and task requirements. The control's schema permits edits to both
+files. Candidate fallback still receives full original source. This removes
+full-source prompt volume as the explanation for any observed advantage.
+
+| Pair | Arm | Full tests | Model calls | Cost (microUSD) | Cache-neutral cost | Route time (ms) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| 1 | Candidate | 119/119 | 2 | 2,637 | 5,674 | 11,971.177 |
+| 1 | Focused control | 119/119 | 1 | 10,684 | 9,232 | 12,486.545 |
+| 2 | Focused control | 119/119 | 1 | 3,627 | 9,142 | 12,813.476 |
+| 2 | Candidate | 119/119 | 2 | 2,587 | 5,623 | 11,668.954 |
+
+All four selections passed all 119 full tests. Candidate totals were 5,224
+microUSD and 23,640.131 ms; focused control totals were 14,311 microUSD and
+25,300.022 ms. Cache-neutral costs were 11,297 versus 18,374 microUSD. The strict
+smoke gate passed: the candidate cost less and finished faster in both pairs.
+Aggregate cache-neutral cost fell 38.5% and route time 6.6%. Observed usage cost
+fell 63.5%, with cache order still affecting that larger difference.
+
+Neither candidate used local repair or fallback. The result supports a narrow
+efficiency gain from this mixed worker assignment under matched information,
+not an improvement in tested accuracy or proof of generalization. Latency
+margins were 515 ms and 1,145 ms; two pairs are too few for a stable production
+latency claim. Six calls and eighteen native checks completed, charges settled,
+and both compiler workspaces closed before result publication.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| Matched-view protocol | `cecfaf1e02ba43fee0b7d838652e530a5fcb9f0a21cc277009d2552ddc6a1fb0` |
+| Matched-view result | `0c4061dc4c1863aaa94a2a6818de707ebd9ebe4f68762bccbecfd211d76fc0f3` |
+
 ## Interpretation and limits
 
-The low-effort and anchored policies reduced observed cache-neutral cost but
-failed their latency gates. Focused source windows first lost, then completed a
-small paired win without repair or fallback. No default routing change follows
-from these results. Admission correction is implemented and tested, but its
-live contribution remains unmeasured. Next qualification needs additional
-fixed tasks and should retain all completed runs, including failures.
+Using tiny models for every worker preserved tested correctness and reduced
+cost, but failed the aggregate latency gate on the additional tasks. Assigning
+the stronger model to Decimal passed a narrow efficiency gate against both
+full-source and matched-view controls. The matched-view comparison is the
+stronger evidence because prompt volume is no longer the main confounder.
 
-Across the five comparisons, 38 model calls cost 100,532 microUSD ($0.100532).
-There were 100 native repository checks, separate from ten initial qualification
-checks and the rejected two-repository warm-up. These are repeated draws on two
-fixed tasks, not 38 independent tasks.
+These are development results on four selected tasks with repeated draws.
+They support further fixed-task qualification of heterogeneous worker pools;
+they do not justify a default routing change. Admission correction is
+implemented and tested, but its live contribution remains unmeasured in these
+runs because all the later initial worker batches admitted successfully.
+
+Across all eight comparisons, 56 model calls cost 232,577 microUSD ($0.232577).
+They used 154 native repository checks, separate from twenty unique initial
+qualification checks and the earlier rejected two-repository warm-up. Two of
+the new qualification receipts were validated and reused after the runner fix;
+they are counted once. Model calls and paired repeats are not independent tasks.
 
 Runtime and request sources, input hashes, native receipts, usage records and
 results are retained in private study artifacts. The source snapshots are
