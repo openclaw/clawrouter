@@ -1,0 +1,454 @@
+{
+  "scope": "Three exposed routing tasks; opt-in combined visible-suite verification only. No end-to-end routing or production qualification.",
+  "helperSha256": "199ce4914829e60b546e84f9dbb8be18528dcd386e5ce3254423ffd818563509",
+  "sourceQualification": {
+    "file": "fusion-routing-holdout-results.json",
+    "sha256": "b0a08ead3751b725a13cb488784b4b89fb0173216235d997f663ce60e905627f"
+  },
+  "runtime": {
+    "image": "sha256:c59fe23cdf08e526f1fafc05c01fd8af7af45fabdd808faf9c3688299aeb6881",
+    "toolchain": {
+      "version": "go version go1.27.3 darwin/arm64",
+      "goSha256": "60fa7fbaac037e24462915e8c19a1c73b02f548df0098b323823d6fbcdd0c764",
+      "inspectorSha256": "ee7dbb15eb0673fea6599d60d0fcefee1816042ee511f356a6072daeb31a3578"
+    }
+  },
+  "qualification": {
+    "protocolSha256": "2737aaffc2999fd9c3cf31142ef46bcb73276815204f161fa935eada8917a33c",
+    "resultSha256": "a4c6d41b4d1e5583beb5294fb7c1925b31aba23ceb9b6719e92d5d8ff5975015",
+    "sourceRevision": "140df4e9a160dd4bb524b200dbdd085b313b713c",
+    "rows": [
+      {
+        "id": "structtag-reference",
+        "passed": true,
+        "expected": true,
+        "kind": "test-result",
+        "receiptSha256": "805d95c25443e10941d40425addadd915f11abbca28e88a35c257bf72a99f2e5"
+      },
+      {
+        "id": "structtag-mutant",
+        "passed": false,
+        "expected": false,
+        "kind": "test-result",
+        "receiptSha256": "34e07943fe5e4ef3525a239bf74044442038b483e0186fff5a0fe43142cf6e67"
+      },
+      {
+        "id": "varint-reference",
+        "passed": true,
+        "expected": true,
+        "kind": "test-result",
+        "receiptSha256": "150136d39a1da8d899f4c5b59e6d9618717269e7d33ec8aaa0708bad6c2c4aef"
+      },
+      {
+        "id": "varint-mutant",
+        "passed": false,
+        "expected": false,
+        "kind": "test-result",
+        "receiptSha256": "ad3d0d0c71351e8514f60b98e7ce31eaa8a7cd0bf042c50f8ae2f6cfcd3cc5c5"
+      },
+      {
+        "id": "backoff-reference",
+        "passed": true,
+        "expected": true,
+        "kind": "test-result",
+        "receiptSha256": "2d991d5b151bf6329aa394dd8982e24ed9798a5c815c2612b3530665c1b91ad4"
+      },
+      {
+        "id": "backoff-mutant",
+        "passed": false,
+        "expected": false,
+        "kind": "test-result",
+        "receiptSha256": "e18c35a4af6dde9285f7fa83738b953b592510be0577765e59a644412ada85e0"
+      },
+      {
+        "id": "r1-direct-strong-draft",
+        "passed": true,
+        "expected": true,
+        "kind": "test-result",
+        "receiptSha256": "505cb5b82996b623498ee5a5dce47d162e07ac9fc12a26b5aab671a4619caa33"
+      },
+      {
+        "id": "r1-cascade-draft",
+        "passed": true,
+        "expected": true,
+        "kind": "test-result",
+        "receiptSha256": "94c4f9bc96ceec9c28da8be2c1a3c1394089166175ac7e037910f49cbb1f7efc"
+      },
+      {
+        "id": "r1-routed-draft",
+        "passed": true,
+        "expected": true,
+        "kind": "test-result",
+        "receiptSha256": "53954f4ab2036d8f63d2b6c26fd73ff573a375ceaefac3fbdba369667b524c86"
+      },
+      {
+        "id": "r2-cascade-draft",
+        "passed": true,
+        "expected": true,
+        "kind": "test-result",
+        "receiptSha256": "273151a34c18bae66d2f125b4e8755fc9a3ba28d4254b55630185ff3b7a5d916"
+      },
+      {
+        "id": "r2-routed-draft",
+        "passed": true,
+        "expected": true,
+        "kind": "test-result",
+        "receiptSha256": "bab93f1e4b427e18b1798caa1180d3b998b6b41a43430fe53704efaa80b2a28d"
+      },
+      {
+        "id": "r2-direct-strong-draft",
+        "passed": true,
+        "expected": true,
+        "kind": "test-result",
+        "receiptSha256": "73c3e11b04cd96c8f47278ba40e8405c1faa14fd52d57bfd79e9cc9daf354bcf"
+      },
+      {
+        "id": "r3-routed-draft",
+        "passed": true,
+        "expected": true,
+        "kind": "test-result",
+        "receiptSha256": "020b0bd773a7a95e2f12647c7604c2694de067ef471dd99762dbf847c15a8d67"
+      },
+      {
+        "id": "r3-direct-strong-draft",
+        "passed": true,
+        "expected": true,
+        "kind": "test-result",
+        "receiptSha256": "0ac6b43a4f5f103bcc6a8be13dfdf21b41f7dc9e87bcb7a78bc3a2449f623668"
+      },
+      {
+        "id": "r3-cascade-draft",
+        "passed": true,
+        "expected": true,
+        "kind": "test-result",
+        "receiptSha256": "6b2cbcbc3cfd9bd61c3394837522490fe49c260f9eb4456a7f26068dd982d2c5"
+      },
+      {
+        "id": "r4-direct-strong-draft",
+        "passed": true,
+        "expected": true,
+        "kind": "test-result",
+        "receiptSha256": "2b44eb8521a775bb442659932db8c97420af472548a49fbfef2ac7888b9d27ea"
+      },
+      {
+        "id": "r4-cascade-draft",
+        "passed": true,
+        "expected": true,
+        "kind": "test-result",
+        "receiptSha256": "9829b00cd6d4f60eeda0616d1885355a2c97d14fcff173d40e694f33c76a4d89"
+      },
+      {
+        "id": "r4-routed-draft",
+        "passed": true,
+        "expected": true,
+        "kind": "test-result",
+        "receiptSha256": "df727c06814363bc3ca42e73c0939854f890971e8daf4215fffd61796567c089"
+      },
+      {
+        "id": "r5-cascade-draft",
+        "passed": true,
+        "expected": true,
+        "kind": "test-result",
+        "receiptSha256": "05df437d74fb701c5c622865d7623fa291d72ecbc1edd0742980665174f7b641"
+      },
+      {
+        "id": "r5-routed-draft",
+        "passed": true,
+        "expected": true,
+        "kind": "test-result",
+        "receiptSha256": "5a1e2fa25f3fb85b09b89e223a26c21952419b5212c6e50514278c0671343986"
+      },
+      {
+        "id": "r5-direct-strong-draft",
+        "passed": true,
+        "expected": true,
+        "kind": "test-result",
+        "receiptSha256": "e3784e5e5c3d60c7587ce08feac1a0df398129826c6ab27ad96f354e53d62bf1"
+      },
+      {
+        "id": "r6-routed-draft",
+        "passed": true,
+        "expected": true,
+        "kind": "test-result",
+        "receiptSha256": "0a30d98fb2c9416183e5c2ac8055570f6858a861ce3678bd888bcc6a70f0016c"
+      },
+      {
+        "id": "r6-direct-strong-draft",
+        "passed": true,
+        "expected": true,
+        "kind": "test-result",
+        "receiptSha256": "bb97c82eb61906f8ba6cc2b0c380c2fea9a8e81518b2a2bdfbd0b570c945d6a0"
+      },
+      {
+        "id": "r6-cascade-draft",
+        "passed": true,
+        "expected": true,
+        "kind": "test-result",
+        "receiptSha256": "13e55cd52e81b1f7b9ba18963d1dd9655ccd8358654d3e88d83589b2095016eb"
+      },
+      {
+        "id": "r7-direct-strong-draft",
+        "passed": true,
+        "expected": true,
+        "kind": "test-result",
+        "receiptSha256": "b1e499ba4d1b1e143d9152f896ef48eefd1c451b5dea5143fe04eccf771b7abc"
+      },
+      {
+        "id": "r7-cascade-draft",
+        "passed": true,
+        "expected": true,
+        "kind": "test-result",
+        "receiptSha256": "22431cea669926634b05c3dac49a42f494784a4d5a9ba33a77d7f59e82569a36"
+      },
+      {
+        "id": "r7-routed-draft",
+        "passed": true,
+        "expected": true,
+        "kind": "test-result",
+        "receiptSha256": "45d60626953f50ce8263a6325796fa8cd671aa3213fc00a1e82f5c464f5ddc5f"
+      },
+      {
+        "id": "r8-cascade-draft",
+        "passed": false,
+        "expected": false,
+        "kind": "compile-failed",
+        "receiptSha256": "7681937ba6738333f2cabe1ea154c8147d9e2c29522265994d30a3a0b500b916"
+      },
+      {
+        "id": "r8-cascade-strong-fallback",
+        "passed": true,
+        "expected": true,
+        "kind": "test-result",
+        "receiptSha256": "3e3e2f97c773f4c802b4f5629211f1420a798871e1abf7a79e374b0667ab70ba"
+      },
+      {
+        "id": "r8-routed-draft",
+        "passed": true,
+        "expected": true,
+        "kind": "test-result",
+        "receiptSha256": "64613a9a8eb1906370caf83ac3d7fe2d34a27b19ed0b892db35d331bf77720d2"
+      },
+      {
+        "id": "r8-direct-strong-draft",
+        "passed": true,
+        "expected": true,
+        "kind": "test-result",
+        "receiptSha256": "0f2d00a7864a11b752cfbc75e290be47e72b42ee0d24e4b5af5877931f7aef95"
+      },
+      {
+        "id": "r9-routed-draft",
+        "passed": true,
+        "expected": true,
+        "kind": "test-result",
+        "receiptSha256": "f75d0714a8c3a3ca5daad9ad84f7fb7d6ee08de59a553335124a5a3bcb216de8"
+      },
+      {
+        "id": "r9-direct-strong-draft",
+        "passed": true,
+        "expected": true,
+        "kind": "test-result",
+        "receiptSha256": "964d92be3d71a31435fbe913b0d4688cd9b303a57456714d6967ce985b50cd41"
+      },
+      {
+        "id": "r9-cascade-draft",
+        "passed": true,
+        "expected": true,
+        "kind": "test-result",
+        "receiptSha256": "fdca9b49cf6152e69c27f845a0f7c2bc68734f96279a645a8daa0c158e50fd8c"
+      }
+    ],
+    "newNativeRuns": 34,
+    "newModelCalls": 0,
+    "newCostMicros": 0
+  },
+  "timing": {
+    "protocolSha256": "43197c030c4b34be4cb1729b0acc398ba12667722e5807b96ec7804baf5523b2",
+    "resultSha256": "65f6c5567cb9888d96d115dbdc79cf2b07143953ed54024e8ceab5de7a6aff2d",
+    "sourceRevision": "064d0371df1d228daefe835272b9df75625af693",
+    "scope": "Zero-model-call paired native verification benchmark on three qualified calibration artifacts, three repeats each. Warm both combined and separate paths per task first; alternate order by task/repeat. Time all native verification and receipt validation/writes. Require all checks pass and combined median/total time <=0.85 of separate on every task. No end-to-end routing or production claim.",
+    "rows": [
+      {
+        "task": "structtag",
+        "repeat": 1,
+        "arm": "combined",
+        "elapsedMs": 750.0654159999976,
+        "passed": true
+      },
+      {
+        "task": "structtag",
+        "repeat": 1,
+        "arm": "separate",
+        "elapsedMs": 1482.4649590000008,
+        "passed": true
+      },
+      {
+        "task": "structtag",
+        "repeat": 2,
+        "arm": "separate",
+        "elapsedMs": 1336.3009579999998,
+        "passed": true
+      },
+      {
+        "task": "structtag",
+        "repeat": 2,
+        "arm": "combined",
+        "elapsedMs": 855.3205000000016,
+        "passed": true
+      },
+      {
+        "task": "structtag",
+        "repeat": 3,
+        "arm": "combined",
+        "elapsedMs": 757.6530419999981,
+        "passed": true
+      },
+      {
+        "task": "structtag",
+        "repeat": 3,
+        "arm": "separate",
+        "elapsedMs": 1534.1333330000016,
+        "passed": true
+      },
+      {
+        "task": "varint",
+        "repeat": 1,
+        "arm": "separate",
+        "elapsedMs": 1386.1841669999994,
+        "passed": true
+      },
+      {
+        "task": "varint",
+        "repeat": 1,
+        "arm": "combined",
+        "elapsedMs": 842.0246669999979,
+        "passed": true
+      },
+      {
+        "task": "varint",
+        "repeat": 2,
+        "arm": "combined",
+        "elapsedMs": 696.9308329999985,
+        "passed": true
+      },
+      {
+        "task": "varint",
+        "repeat": 2,
+        "arm": "separate",
+        "elapsedMs": 1481.4659170000014,
+        "passed": true
+      },
+      {
+        "task": "varint",
+        "repeat": 3,
+        "arm": "separate",
+        "elapsedMs": 1601.219459,
+        "passed": true
+      },
+      {
+        "task": "varint",
+        "repeat": 3,
+        "arm": "combined",
+        "elapsedMs": 822.705750000001,
+        "passed": true
+      },
+      {
+        "task": "backoff",
+        "repeat": 1,
+        "arm": "combined",
+        "elapsedMs": 1036.013500000001,
+        "passed": true
+      },
+      {
+        "task": "backoff",
+        "repeat": 1,
+        "arm": "separate",
+        "elapsedMs": 1641.1812500000015,
+        "passed": true
+      },
+      {
+        "task": "backoff",
+        "repeat": 2,
+        "arm": "separate",
+        "elapsedMs": 1791.169084000001,
+        "passed": true
+      },
+      {
+        "task": "backoff",
+        "repeat": 2,
+        "arm": "combined",
+        "elapsedMs": 983.664334000001,
+        "passed": true
+      },
+      {
+        "task": "backoff",
+        "repeat": 3,
+        "arm": "combined",
+        "elapsedMs": 968.5532920000041,
+        "passed": true
+      },
+      {
+        "task": "backoff",
+        "repeat": 3,
+        "arm": "separate",
+        "elapsedMs": 1750.813000000002,
+        "passed": true
+      }
+    ],
+    "summary": {
+      "perTask": {
+        "structtag": {
+          "arms": {
+            "combined": {
+              "medianMs": 757.6530419999981,
+              "totalMs": 2363.0389579999974
+            },
+            "separate": {
+              "medianMs": 1482.4649590000008,
+              "totalMs": 4352.899250000002
+            }
+          },
+          "medianRatio": 0.5110765265649679,
+          "totalRatio": 0.542865529910897
+        },
+        "varint": {
+          "arms": {
+            "combined": {
+              "medianMs": 822.705750000001,
+              "totalMs": 2361.6612499999974
+            },
+            "separate": {
+              "medianMs": 1481.4659170000014,
+              "totalMs": 4468.869543000001
+            }
+          },
+          "medianRatio": 0.5553322155841404,
+          "totalRatio": 0.5284694993388839
+        },
+        "backoff": {
+          "arms": {
+            "combined": {
+              "medianMs": 983.664334000001,
+              "totalMs": 2988.231126000006
+            },
+            "separate": {
+              "medianMs": 1750.813000000002,
+              "totalMs": 5183.163334000004
+            }
+          },
+          "medianRatio": 0.5618328936328436,
+          "totalRatio": 0.5765265212458388
+        }
+      },
+      "allPassed": true,
+      "localVerificationGain": true,
+      "endToEndRoutingQualified": false
+    },
+    "newNativeRuns": 36,
+    "newModelCalls": 0,
+    "newCostMicros": 0
+  },
+  "candidateSource": {
+    "file": "fusion-live-routing-results.json",
+    "sha256": "b144e81d8747042c0fa54790e9f0ffc8111a205728b30bc4bcbb50d768d69220"
+  }
+}
