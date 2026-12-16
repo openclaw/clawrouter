@@ -1,5 +1,7 @@
 # Glob repair with complete-requirements controls
 
+A later [expanded grammar smoke test](fusion-glob-broad-smoke.md) found six remaining wrong answers in both surviving repairs. They pass the finite checks below but do not qualify under that broader gate.
+
 The earlier [Unicode repair sequence](fusion-glob-unicode-repair.md) produced a working patch, but its final worker received extra counterexamples. That result did not establish whether mixing models helped beyond giving a direct model the complete requirements. This control panel supplies those requirements from the start.
 
 ## Fixed comparison
