@@ -227,3 +227,81 @@ test('rejects empty, duplicate and malformed expected regressions', () => {
     assert.throws(() => assessGoQualification({...fixture(), regressionTests}));
   }
 });
+
+function changedContractFixture() {
+  const input = fixture();
+  input.base = run(['TestOld', 'TestRegression']);
+  input.original = run(['TestOld', 'TestRegression'], {failed: ['TestRegression']});
+  input.originalContract = {
+    superseded: [{package: pkg, test: 'TestRegression'}],
+    preserved: [{package: pkg, test: 'TestOld'}],
+  };
+  return input;
+}
+
+test('opt-in canonical contract changes retain the strict-gate result', () => {
+  const input = changedContractFixture();
+  assert.equal(assessGoQualification({...input, originalContract: undefined}).qualified, false);
+  const result = assessGoQualification(input);
+  assert.equal(result.qualified, true);
+  assert.equal(result.strictQualified, false);
+  assert.equal(result.originalAccepted, true);
+  assert.deepEqual(result.supersededFailures, [{package: pkg, test: 'TestRegression'}]);
+});
+
+test('contract exceptions cannot excuse unrelated original failures', () => {
+  const input = changedContractFixture();
+  input.original = run(['TestOld', 'TestRegression'], {failed: ['TestOld', 'TestRegression']});
+  const result = assessGoQualification(input);
+  assert.equal(result.qualified, false);
+  assert.ok(result.reasons.includes('preserved_tests_missing'));
+  assert.ok(result.reasons.includes('original_tests_not_passing'));
+});
+
+test('superseded tests must still occur and cannot be skipped', () => {
+  for (const original of [run(['TestOld']), run(['TestOld', 'TestRegression'], {skipped: ['TestRegression']})]) {
+    const result = assessGoQualification({...changedContractFixture(), original});
+    assert.equal(result.qualified, false);
+    assert.ok(result.reasons.includes('original_tests_missing'));
+  }
+});
+
+test('rejects exceptions outside the regression contract or overlapping preservation', () => {
+  for (const originalContract of [
+    {superseded: [{package: pkg, test: 'TestOther'}], preserved: []},
+    {superseded: [{package: pkg, test: 'TestRegression'}], preserved: [{package: pkg, test: 'TestRegression'}]},
+    {superseded: [{package: pkg, test: 'TestRegression'}, {package: pkg, test: 'TestRegression'}], preserved: []},
+    {superseded: []},
+  ]) assert.throws(() => assessGoQualification({...changedContractFixture(), originalContract}));
+  const input = changedContractFixture();
+  input.base = run(['TestOld']);
+  assert.throws(() => assessGoQualification(input), /invalid_go_superseded_test/);
+});
+
+test('contract exceptions do not excuse timeouts, builds or panics', () => {
+  const timed = changedContractFixture();
+  timed.original.exitCode = 137;
+  assert.equal(assessGoQualification(timed).qualified, false);
+  const built = changedContractFixture();
+  built.original = {exitCode: 1, stdout: `FAIL\t${pkg} [build failed]\n`};
+  assert.equal(assessGoQualification(built).qualified, false);
+  const panicked = changedContractFixture();
+  panicked.original = {exitCode: 1, stdout: encode([
+    event('start'), event('run', 'TestOld'), event('pass', 'TestOld'), event('run', 'TestRegression'),
+    {...event('output', 'TestRegression'), Output: 'panic: bounds error [recovered]\n'},
+    {...event('output', 'TestRegression'), Output: 'goroutine 7 [running]:\n'},
+    {...event('output', 'TestRegression'), Output: 'testing.tRunner.func1.2({0x123})\n'},
+    {...event('output', 'TestRegression'), Output: '\t/toolchain/src/testing/testing.go:100 +0x12\n'},
+    event('fail', 'TestRegression'), event('fail'),
+  ])};
+  assert.equal(assessGoQualification(panicked).qualified, false);
+});
+
+test('canonical reference and every explicitly preserved test must pass', () => {
+  const input = changedContractFixture();
+  input.reference = run(['TestOld', 'TestRegression'], {failed: ['TestRegression']});
+  assert.equal(assessGoQualification(input).qualified, false);
+  const missing = changedContractFixture();
+  missing.originalContract.preserved.push({package: pkg, test: 'TestAbsent'});
+  assert.ok(assessGoQualification(missing).reasons.includes('preserved_tests_missing'));
+});

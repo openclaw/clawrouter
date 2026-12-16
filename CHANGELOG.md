@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Allow evaluator-declared canonical test changes during Fusion task qualification while retaining the original strict result.
+
 - Discover and select existing Fusion source files through bounded read-only tools before assigning workers.
 
 - Recognize legacy Go build-failure markers in Fusion task qualification.

@@ -86,7 +86,7 @@ export function parseGoTestRun(stdout, exitCode) {
 }
 
 /** Compare four independent runs whose inputs the caller has already bound. */
-export function assessGoQualification({base, empty, reference, original, regressionTests}) {
+export function assessGoQualification({base, empty, reference, original, regressionTests, originalContract}) {
   assert.ok(Array.isArray(regressionTests) && regressionTests.length > 0, 'missing_go_regressions');
   const regressions = new Set();
   for (const item of regressionTests) {
@@ -101,8 +101,31 @@ export function assessGoQualification({base, empty, reference, original, regress
   }));
   const asSet = items => new Set(items.map(item => identity(item.package, item.test)));
   const before = asSet(runs.base.passed), after = asSet(runs.reference.passed), originals = asSet(runs.original.passed);
+  const superseded = new Set(), preserved = new Set();
+  if (originalContract !== undefined) {
+    assert.ok(originalContract && typeof originalContract === 'object' && !Array.isArray(originalContract)
+      && JSON.stringify(Object.keys(originalContract).sort()) === JSON.stringify(['preserved', 'superseded']), 'invalid_go_original_contract');
+    for (const [field, target] of [['superseded', superseded], ['preserved', preserved]]) {
+      assert.ok(Array.isArray(originalContract[field]), 'invalid_go_original_contract');
+      for (const item of originalContract[field]) {
+        assert.ok(item && name(item.package) && name(item.test), 'invalid_go_original_contract');
+        const key = identity(item.package, item.test);
+        assert.ok(!target.has(key), 'duplicate_go_original_contract_test');
+        target.add(key);
+      }
+    }
+    assert.ok([...superseded].every(key => regressions.has(key) && before.has(key) && !preserved.has(key)), 'invalid_go_superseded_test');
+  }
+  const originalFailures = asSet(runs.original.failed);
+  const originalAccepted = runs.original.passedRun || (runs.original.exitCode === 1 && runs.original.complete
+    && originalFailures.size > 0 && [...originalFailures].every(key => superseded.has(key))
+    && runs.original.interrupted.length === 0 && runs.original.panicked.length === 0 && runs.original.buildFailures.length === 0
+    && runs.original.packageFailures.every(pkg => runs.original.failed.some(item => item.package === pkg)));
   const emptyPassed = asSet(runs.empty.passed), emptyFailed = asSet(runs.empty.failed);
-  const missingOriginal = [...before].filter(key => !after.has(key) || !originals.has(key)).map(key => JSON.parse(key));
+  const strictMissingOriginal = [...before].filter(key => !after.has(key) || !originals.has(key)).map(key => JSON.parse(key));
+  const missingOriginal = [...before].filter(key => !after.has(key)
+    || !originals.has(key) && !(superseded.has(key) && originalFailures.has(key))).map(key => JSON.parse(key));
+  const missingPreserved = [...preserved].filter(key => !before.has(key) || !after.has(key) || !originals.has(key)).map(key => JSON.parse(key));
   const missingRegression = [...regressions].filter(key => !after.has(key)).map(key => JSON.parse(key));
   const targetPackages = new Set(regressionTests.map(item => item.package));
   const failingPackages = new Set([...runs.empty.packageFailures, ...runs.empty.buildFailures,
@@ -129,13 +152,19 @@ export function assessGoQualification({base, empty, reference, original, regress
   const reasons = [];
   if (!runs.base.passedRun) reasons.push('base_not_passing');
   if (!runs.reference.passedRun) reasons.push('reference_not_passing');
-  if (!runs.original.passedRun) reasons.push('original_tests_not_passing');
+  if (!originalAccepted) reasons.push('original_tests_not_passing');
   if (!validEmptyFailure) reasons.push('empty_patch_did_not_isolate_regression');
   if (missingOriginal.length) reasons.push('original_tests_missing');
   if (missingEmptyTests.length) reasons.push('empty_original_tests_missing');
   if (missingPackages.length) reasons.push('base_packages_missing');
   if (missingRegression.length) reasons.push('regression_tests_missing');
+  if (missingPreserved.length) reasons.push('preserved_tests_missing');
+  const strictQualified = runs.base.passedRun && runs.reference.passedRun && runs.original.passedRun
+    && validEmptyFailure && strictMissingOriginal.length === 0 && missingEmptyTests.length === 0
+    && missingPackages.length === 0 && missingRegression.length === 0;
   return {qualified: reasons.length === 0, reasons, originalPassingTests: before.size,
     referencePassingTests: after.size, regressionTests: regressions.size,
-    missingOriginal, missingEmptyTests, missingPackages, missingRegression, runs};
+    strictQualified, originalAccepted, supersededFailures: [...originalFailures].filter(key => superseded.has(key))
+      .map(key => { const [pkg, test] = JSON.parse(key); return {package: pkg, test}; }),
+    missingOriginal, missingEmptyTests, missingPackages, missingRegression, missingPreserved, runs};
 }
