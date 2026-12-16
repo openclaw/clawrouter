@@ -1,0 +1,576 @@
+{
+  "classification": "post-hoc-complete-requirements-control-panel",
+  "productionQualified": false,
+  "source": {
+    "repository": "https://github.com/gobwas/glob",
+    "commit": "5ccd90ef52e1e632236f7326478d4faa74f99438"
+  },
+  "design": {
+    "maximumModelCalls": 5,
+    "maximumNativeRuns": 25,
+    "maximumNewCostMicros": 1500000,
+    "rejectionBudgetNs": 1000000,
+    "scope": "Complete-requirements control panel on exposed source. Original source for every edit; independent Luna/Sol drafts, Luna-self and Sol-cross reviews of same Luna draft, Sol-self review of Sol draft. No native grader feedback before all five outputs. Same full verifier for every output. All outputs and failed attempts remain charged.",
+    "acceptance": "Original affected-package tests, public Unicode/constructor cases, full 95506 regex comparisons, shared-matcher concurrency, and 2048-size rejection probe <=1ms in at least one of two measurements. Posthoc development controls, no new-source or production claim."
+  },
+  "rows": [
+    {
+      "id": "cheap",
+      "passed": false,
+      "originalPassed": true,
+      "publicPassed": true,
+      "oracle": {
+        "actualSha256": "dabfd26378f4d3bc975d149c1ec3faea0a1dfb7a5f2af6bf80cd7448f4bb430f",
+        "comparisons": 95506,
+        "expectedSha256": "dabfd26378f4d3bc975d149c1ec3faea0a1dfb7a5f2af6bf80cd7448f4bb430f",
+        "inputs": 2809,
+        "mismatches": 0,
+        "patterns": 17,
+        "preview": [],
+        "variant": "original"
+      },
+      "contracts": {
+        "rows": [
+          {
+            "outcomes": {
+              "both-unicode": true,
+              "empty-input": true,
+              "left-unicode": true,
+              "nonempty-value": true,
+              "right-ascii": true,
+              "right-unicode": true,
+              "wrong-suffix": false
+            },
+            "variant": "original"
+          }
+        ],
+        "timings": [
+          {
+            "repetitions": 3,
+            "size": 512,
+            "totalNs": 673261,
+            "variant": "original"
+          },
+          {
+            "repetitions": 3,
+            "size": 1024,
+            "totalNs": 2690252,
+            "variant": "original"
+          },
+          {
+            "repetitions": 3,
+            "size": 2048,
+            "totalNs": 11296815,
+            "variant": "original"
+          }
+        ],
+        "expected": {
+          "right-unicode": true,
+          "right-ascii": true,
+          "left-unicode": true,
+          "both-unicode": true,
+          "empty-input": true,
+          "wrong-suffix": false,
+          "nonempty-value": true
+        }
+      },
+      "reason": "rejection-budget-exceeded",
+      "publicScaling": [
+        {
+          "repetitions": 3,
+          "size": 512,
+          "totalNs": 786506,
+          "variant": "original"
+        },
+        {
+          "repetitions": 3,
+          "size": 1024,
+          "totalNs": 3344055,
+          "variant": "original"
+        },
+        {
+          "repetitions": 3,
+          "size": 2048,
+          "totalNs": 12737291,
+          "variant": "original"
+        }
+      ],
+      "rejectScalingPassed": false,
+      "calls": [
+        "cheap"
+      ],
+      "costMicros": 5071,
+      "normalizedMicros": 4538,
+      "sourceFiles": [
+        {
+          "path": "match/btree.go",
+          "sha256": "313f9fde2e8031a8e5da6c36f5492c981fca3b99734af253b4c469a3c0d81eff"
+        },
+        {
+          "path": "match/row.go",
+          "sha256": "2d7c76df8f5b327de981c085b4999a87e698e5c1bb11f440743584d08fe92824"
+        },
+        {
+          "path": "match/segments.go",
+          "sha256": "efcad259e25ad67fc75bc0cbbe376a3a85cb614d80cc461dfd54a163a3a8f422"
+        }
+      ],
+      "patch": {
+        "path": "fusion-glob-control-cheap.patch",
+        "sha256": "6979aba70fb51c93dceecf2a78f7ab85d847c91da636ab49ab771ef227bdd99f"
+      }
+    },
+    {
+      "id": "strong",
+      "passed": true,
+      "originalPassed": true,
+      "publicPassed": true,
+      "oracle": {
+        "actualSha256": "dabfd26378f4d3bc975d149c1ec3faea0a1dfb7a5f2af6bf80cd7448f4bb430f",
+        "comparisons": 95506,
+        "expectedSha256": "dabfd26378f4d3bc975d149c1ec3faea0a1dfb7a5f2af6bf80cd7448f4bb430f",
+        "inputs": 2809,
+        "mismatches": 0,
+        "patterns": 17,
+        "preview": [],
+        "variant": "original"
+      },
+      "contracts": {
+        "rows": [
+          {
+            "outcomes": {
+              "both-unicode": true,
+              "empty-input": true,
+              "left-unicode": true,
+              "nonempty-value": true,
+              "right-ascii": true,
+              "right-unicode": true,
+              "wrong-suffix": false
+            },
+            "variant": "original"
+          }
+        ],
+        "timings": [
+          {
+            "repetitions": 3,
+            "size": 512,
+            "totalNs": 9000,
+            "variant": "original"
+          },
+          {
+            "repetitions": 3,
+            "size": 1024,
+            "totalNs": 17874,
+            "variant": "original"
+          },
+          {
+            "repetitions": 3,
+            "size": 2048,
+            "totalNs": 43040,
+            "variant": "original"
+          }
+        ],
+        "expected": {
+          "right-unicode": true,
+          "right-ascii": true,
+          "left-unicode": true,
+          "both-unicode": true,
+          "empty-input": true,
+          "wrong-suffix": false,
+          "nonempty-value": true
+        }
+      },
+      "reason": "qualified-correctness-repair",
+      "publicScaling": [
+        {
+          "repetitions": 3,
+          "size": 512,
+          "totalNs": 9541,
+          "variant": "original"
+        },
+        {
+          "repetitions": 3,
+          "size": 1024,
+          "totalNs": 18999,
+          "variant": "original"
+        },
+        {
+          "repetitions": 3,
+          "size": 2048,
+          "totalNs": 41456,
+          "variant": "original"
+        }
+      ],
+      "rejectScalingPassed": true,
+      "calls": [
+        "strong"
+      ],
+      "costMicros": 83774,
+      "normalizedMicros": 73130,
+      "sourceFiles": [
+        {
+          "path": "match/btree.go",
+          "sha256": "cdd6e7e6669bfbcc1c4dd26f7ef578ae9172775a388b42f71c228d2fd87926d7"
+        },
+        {
+          "path": "match/row.go",
+          "sha256": "79c87afc19b15df12be9ea221676f3a2b6a722cd5f538938e716acec570431de"
+        },
+        {
+          "path": "match/segments.go",
+          "sha256": "efcad259e25ad67fc75bc0cbbe376a3a85cb614d80cc461dfd54a163a3a8f422"
+        }
+      ],
+      "patch": {
+        "path": "fusion-glob-control-strong.patch",
+        "sha256": "ced31513d9da8b6dc99807f961bc9dde06a8374a5eb4cb0eb3256fbcb78f9c2e"
+      }
+    },
+    {
+      "id": "cheap-self",
+      "passed": false,
+      "originalPassed": false,
+      "publicPassed": false,
+      "oracle": null,
+      "contracts": null,
+      "reason": "library-build-failed",
+      "calls": [
+        "cheap",
+        "cheap-self"
+      ],
+      "costMicros": 8219,
+      "normalizedMicros": 9539,
+      "sourceFiles": [
+        {
+          "path": "match/btree.go",
+          "sha256": "76f00bfc5cb6752ee1b74502d13173b06c02add46e2138284d25106d8e111102"
+        },
+        {
+          "path": "match/row.go",
+          "sha256": "dfd74c3136b29c2be2bcc4692f9427735ad4d7ce705ee5814481884838a0d366"
+        },
+        {
+          "path": "match/segments.go",
+          "sha256": "efcad259e25ad67fc75bc0cbbe376a3a85cb614d80cc461dfd54a163a3a8f422"
+        }
+      ],
+      "patch": {
+        "path": "fusion-glob-control-cheap-self.patch",
+        "sha256": "02f1b6d2bb5e814a60a06af69efbe799871fa8f53881e4f2180813d72f5bd683"
+      }
+    },
+    {
+      "id": "cross",
+      "passed": true,
+      "originalPassed": true,
+      "publicPassed": true,
+      "oracle": {
+        "actualSha256": "dabfd26378f4d3bc975d149c1ec3faea0a1dfb7a5f2af6bf80cd7448f4bb430f",
+        "comparisons": 95506,
+        "expectedSha256": "dabfd26378f4d3bc975d149c1ec3faea0a1dfb7a5f2af6bf80cd7448f4bb430f",
+        "inputs": 2809,
+        "mismatches": 0,
+        "patterns": 17,
+        "preview": [],
+        "variant": "original"
+      },
+      "contracts": {
+        "rows": [
+          {
+            "outcomes": {
+              "both-unicode": true,
+              "empty-input": true,
+              "left-unicode": true,
+              "nonempty-value": true,
+              "right-ascii": true,
+              "right-unicode": true,
+              "wrong-suffix": false
+            },
+            "variant": "original"
+          }
+        ],
+        "timings": [
+          {
+            "repetitions": 3,
+            "size": 512,
+            "totalNs": 9583,
+            "variant": "original"
+          },
+          {
+            "repetitions": 3,
+            "size": 1024,
+            "totalNs": 18915,
+            "variant": "original"
+          },
+          {
+            "repetitions": 3,
+            "size": 2048,
+            "totalNs": 37873,
+            "variant": "original"
+          }
+        ],
+        "expected": {
+          "right-unicode": true,
+          "right-ascii": true,
+          "left-unicode": true,
+          "both-unicode": true,
+          "empty-input": true,
+          "wrong-suffix": false,
+          "nonempty-value": true
+        }
+      },
+      "reason": "qualified-correctness-repair",
+      "publicScaling": [
+        {
+          "repetitions": 3,
+          "size": 512,
+          "totalNs": 9833,
+          "variant": "original"
+        },
+        {
+          "repetitions": 3,
+          "size": 1024,
+          "totalNs": 19540,
+          "variant": "original"
+        },
+        {
+          "repetitions": 3,
+          "size": 2048,
+          "totalNs": 39123,
+          "variant": "original"
+        }
+      ],
+      "rejectScalingPassed": true,
+      "calls": [
+        "cheap",
+        "cross"
+      ],
+      "costMicros": 36169,
+      "normalizedMicros": 74814,
+      "sourceFiles": [
+        {
+          "path": "match/btree.go",
+          "sha256": "39a4f2192341eb3a963cd84fd43ca0ab3efd8adf0660e70a9a21e81b2296a111"
+        },
+        {
+          "path": "match/row.go",
+          "sha256": "f71c2e32a4fb85300b6f65bda866955a57129f442badd9f1880c15f38bc0913c"
+        },
+        {
+          "path": "match/segments.go",
+          "sha256": "efcad259e25ad67fc75bc0cbbe376a3a85cb614d80cc461dfd54a163a3a8f422"
+        }
+      ],
+      "patch": {
+        "path": "fusion-glob-control-cross.patch",
+        "sha256": "bf44c5626c5fd0f761a1b6cd9d28ec521043b66770754605ea0ac4d26789fce9"
+      }
+    },
+    {
+      "id": "strong-self",
+      "passed": true,
+      "originalPassed": true,
+      "publicPassed": true,
+      "oracle": {
+        "actualSha256": "dabfd26378f4d3bc975d149c1ec3faea0a1dfb7a5f2af6bf80cd7448f4bb430f",
+        "comparisons": 95506,
+        "expectedSha256": "dabfd26378f4d3bc975d149c1ec3faea0a1dfb7a5f2af6bf80cd7448f4bb430f",
+        "inputs": 2809,
+        "mismatches": 0,
+        "patterns": 17,
+        "preview": [],
+        "variant": "original"
+      },
+      "contracts": {
+        "rows": [
+          {
+            "outcomes": {
+              "both-unicode": true,
+              "empty-input": true,
+              "left-unicode": true,
+              "nonempty-value": true,
+              "right-ascii": true,
+              "right-unicode": true,
+              "wrong-suffix": false
+            },
+            "variant": "original"
+          }
+        ],
+        "timings": [
+          {
+            "repetitions": 3,
+            "size": 512,
+            "totalNs": 9541,
+            "variant": "original"
+          },
+          {
+            "repetitions": 3,
+            "size": 1024,
+            "totalNs": 18916,
+            "variant": "original"
+          },
+          {
+            "repetitions": 3,
+            "size": 2048,
+            "totalNs": 37832,
+            "variant": "original"
+          }
+        ],
+        "expected": {
+          "right-unicode": true,
+          "right-ascii": true,
+          "left-unicode": true,
+          "both-unicode": true,
+          "empty-input": true,
+          "wrong-suffix": false,
+          "nonempty-value": true
+        }
+      },
+      "reason": "qualified-correctness-repair",
+      "publicScaling": [
+        {
+          "repetitions": 3,
+          "size": 512,
+          "totalNs": 8583,
+          "variant": "original"
+        },
+        {
+          "repetitions": 3,
+          "size": 1024,
+          "totalNs": 16958,
+          "variant": "original"
+        },
+        {
+          "repetitions": 3,
+          "size": 2048,
+          "totalNs": 36124,
+          "variant": "original"
+        }
+      ],
+      "rejectScalingPassed": true,
+      "calls": [
+        "strong",
+        "strong-self"
+      ],
+      "costMicros": 114649,
+      "normalizedMicros": 143234,
+      "sourceFiles": [
+        {
+          "path": "match/btree.go",
+          "sha256": "537d17a653b027da1a5280cef74b0cccdc819759b5995dfda761bed5487a34b7"
+        },
+        {
+          "path": "match/row.go",
+          "sha256": "4ce597ef833e05a00b871cb92ec1c41170bd22b8ec9d105aeac26051a4c5353e"
+        },
+        {
+          "path": "match/segments.go",
+          "sha256": "efcad259e25ad67fc75bc0cbbe376a3a85cb614d80cc461dfd54a163a3a8f422"
+        }
+      ],
+      "patch": {
+        "path": "fusion-glob-control-strong-self.patch",
+        "sha256": "2d098e10367c587394d38f4751d075c62140b82e811ca2864bee03b9f8ff05e2"
+      }
+    }
+  ],
+  "calls": [
+    {
+      "id": "cheap",
+      "model": "openai/gpt-6-luna",
+      "costMicros": 5071,
+      "normalizedMicros": 4538,
+      "usage": {
+        "uncachedInputTokens": 3,
+        "cacheReadInputTokens": 0,
+        "cacheWriteInputTokens": 21287,
+        "cacheWrite1hInputTokens": 0,
+        "outputTokens": 4818
+      },
+      "elapsedMs": 32846.793000000005,
+      "protocolSha256": "0a293c4f49cd1d5b1cdac2c5f884bf420bd604708ea84dca6195bb8b2cab3a2b",
+      "requestBodySha256": "78464e1ab46b8baa896edb1d68bd3bf78439b80eee97973d230bdf10e9dc02cd"
+    },
+    {
+      "id": "strong",
+      "model": "openai/gpt-6.1-sol",
+      "costMicros": 83774,
+      "normalizedMicros": 73130,
+      "usage": {
+        "uncachedInputTokens": 3,
+        "cacheReadInputTokens": 0,
+        "cacheWriteInputTokens": 21287,
+        "cacheWrite1hInputTokens": 0,
+        "outputTokens": 3055
+      },
+      "elapsedMs": 50613.067958,
+      "protocolSha256": "b6ff6f8844ba1bf7b5fb681a9a8e7f7c775b8ce5bfc23e14346b9af0efd4d1eb",
+      "requestBodySha256": "457d59fe02d93e353e72da5018a5460ee107446f9b3feadbcdf901220d460987"
+    },
+    {
+      "id": "cheap-self",
+      "model": "openai/gpt-6-luna",
+      "costMicros": 3148,
+      "normalizedMicros": 5001,
+      "usage": {
+        "uncachedInputTokens": 3,
+        "cacheReadInputTokens": 21287,
+        "cacheWriteInputTokens": 2533,
+        "cacheWrite1hInputTokens": 0,
+        "outputTokens": 5236
+      },
+      "elapsedMs": 36067.03008299999,
+      "protocolSha256": "167706865bbdd8491fca76165f5621eee18d7c8bc486e3fe0510e19c1f07a1d5",
+      "requestBodySha256": "b5628422759f12b1070c15f12211fbc90dc498c14bb89b7b52a3dae732ed3a79"
+    },
+    {
+      "id": "cross",
+      "model": "openai/gpt-6.1-sol",
+      "costMicros": 31098,
+      "normalizedMicros": 70276,
+      "usage": {
+        "uncachedInputTokens": 3,
+        "cacheReadInputTokens": 21287,
+        "cacheWriteInputTokens": 2533,
+        "cacheWrite1hInputTokens": 0,
+        "outputTokens": 2263
+      },
+      "elapsedMs": 36363.497667,
+      "protocolSha256": "dfbb6c78d155d5922af8cef1b50d1d1f32105acaf63fddece7cd4270f2482495",
+      "requestBodySha256": "d889d00d45a7c67543d202a5a340542fb1b56efaf5923b41ad8b87f9446fc1bf"
+    },
+    {
+      "id": "strong-self",
+      "model": "openai/gpt-6.1-sol",
+      "costMicros": 30875,
+      "normalizedMicros": 70104,
+      "usage": {
+        "uncachedInputTokens": 3,
+        "cacheReadInputTokens": 21287,
+        "cacheWriteInputTokens": 2432,
+        "cacheWrite1hInputTokens": 0,
+        "outputTokens": 2266
+      },
+      "elapsedMs": 35916.33549999999,
+      "protocolSha256": "e631a08501161e67e29648f17103200f7a5096729b83b1373ec91be4fda56402",
+      "requestBodySha256": "d57f6c792b733b877178da9d19fb44ff88584c3fb82d83638082243d18b9033f"
+    }
+  ],
+  "newModelCalls": 5,
+  "newCostMicros": 153966,
+  "nativeAttempts": 20,
+  "hostPlatform": "darwin/arm64",
+  "targetPlatform": "linux/arm64",
+  "image": "sha256:ca8be5ea0879c003d435a1e1b3dbad973a3b4c82fc863445b60060401374ac70",
+  "toolchain": {
+    "version": "go version go1.27.3 darwin/arm64",
+    "goSha256": "60fa7fbaac037e24462915e8c19a1c73b02f548df0098b323823d6fbcdd0c764",
+    "inspectorSha256": "ee7dbb15eb0673fea6599d60d0fcefee1816042ee511f356a6072daeb31a3578"
+  },
+  "hashes": {
+    "protocol": "e73b7186d9dbd3d040a53e5a301872916a682918ee8ebb94d02a844da5f67f0e",
+    "generations": "bf298d4cb563619c69dba2e8e1a161c9bee2295701d2c6e40260b5fbb308c082",
+    "result": "6ee18482f846efa5de15db89a568641e7e580a5a0e3d9905030465cbca8272d3",
+    "audit": "fedb1d343654bcf0208381fa2a6562347af267f5c22057ff54b23485c7453566"
+  }
+}
