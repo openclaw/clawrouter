@@ -654,11 +654,12 @@ test("a late gateway read cannot replace personal usage and a failed refresh rec
   const held = Promise.withResolvers<void>();
   const started = Promise.withResolvers<void>();
   const personal = "/v1/session/usage/daily";
+  const capacity = { kind: "unavailable", reason: "capacity", error: { code: "usage_unavailable", message: "Daily usage exceeds read limits. This fixed view supports up to 64 policy locations." } };
   await page.route("**/v1/**", async route => {
     const path = new URL(route.request().url()).pathname;
     if (path === "/v1/admin/usage/daily") { started.resolve(); await held.promise; }
     const body = responses[path];
-    await route.fulfill({ status: body ? 200 : 503, json: body ?? {} });
+    await route.fulfill({ status: body === capacity ? 422 : body ? 200 : 503, json: body ?? {} });
   });
   await page.goto("/");
   const panel = page.getByRole("region", { name: "Usage summary" });
@@ -676,6 +677,10 @@ test("a late gateway read cannot replace personal usage and a failed refresh rec
   responses[personal] = dailyUsage("admin@example.com");
   await page.clock.runFor(30_000);
   await expect(panel.locator("dd")).toHaveText(["189", "378", "7"]);
+  responses[personal] = capacity;
+  await refresh();
+  await expect(panel.getByRole("status")).toContainText(capacity.error.message);
+  await expect(panel.locator("dd")).toHaveCount(0);
   responses[personal] = { kind: "no_access" };
   await refresh();
   await expect(panel.getByRole("status")).toHaveText("No access policies assigned.");

@@ -80,10 +80,13 @@ or `off`. Browsers may read this header through CORS.
 
 ## Administration
 
-Admins configure retention in Access → Policies and exemptions in Users. The Usage
-screen marks events whose request content was retained and can load the archived
-body through its server-generated, collision-resistant content reference. Admin
-content reads require administrator authorization and return `Cache-Control: no-store`.
+Admins configure retention in Access → Policies and exemptions in Users. Home
+shows daily totals, not request bodies. To inspect a retained request, use
+`GET /v1/admin/usage` and find the event in `usage.events` (up to 100 recent
+events). If it has a `content_ref`, URL-encode that value and the same event’s
+`tenant_id` separately and request `GET /v1/admin/content?tenant=<tenant_id>&ref=<content_ref>`.
+The recent audit is not an index of all archived requests. Both endpoints require
+administrator authorization. Content reads return `Cache-Control: no-store`.
 Only v1 records matching the requested tenant and reference with a finite, future
 expiry are readable. Missing, expired, malformed, or mismatched records return the
 same `404 content_not_found` response with no archived content and the same cache

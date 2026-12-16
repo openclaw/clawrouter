@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import type { CompleteUsageOutcome, DailyUsage } from "../../shared/usage-report";
+import { DashboardRequestError } from "./dashboard-fetch";
 import { installAutoRefresh } from "./auto-refresh";
 import { useConsole } from "./console-controller-context";
 
@@ -51,8 +52,10 @@ function DailyTotals({ owner, period }: { owner: string | null; period: number }
         if (result.kind === "no_access") setData("No access policies assigned.");
         else if (result.kind === "complete" && valid(result.value, owner)) setData(result.value);
         else throw new Error("Incomplete usage");
-      } catch {
-        if (!controller.signal.aborted) setData("Usage unavailable. This panel refreshes automatically.");
+      } catch (error) {
+        if (controller.signal.aborted) return;
+        setData(error instanceof DashboardRequestError && error.status === 422 && error.code === "usage_unavailable"
+          ? error.message : "Usage unavailable. This panel refreshes automatically.");
       } finally { reading = false; }
     }
     void refresh();
