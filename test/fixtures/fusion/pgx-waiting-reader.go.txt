@@ -1,0 +1,96 @@
+package bgreader
+
+import (
+	"fmt"
+	"io"
+	"os"
+	"sync"
+	"sync/atomic"
+	"testing"
+	"time"
+)
+
+type fusionWaitingLock struct {
+	sync.Mutex
+	armed   atomic.Bool
+	once    sync.Once
+	waiting chan struct{}
+}
+
+func (l *fusionWaitingLock) Unlock() {
+	if l.armed.Load() {
+		l.once.Do(func() { close(l.waiting) })
+	}
+	l.Mutex.Unlock()
+}
+
+type fusionTimeoutReader struct {
+	calls   atomic.Int32
+	started chan struct{}
+	release chan struct{}
+	err     error
+}
+
+func (r *fusionTimeoutReader) Read(p []byte) (int, error) {
+	switch r.calls.Add(1) {
+	case 1:
+		close(r.started)
+		<-r.release
+		return 0, r.err
+	case 2:
+		return copy(p, "next"), nil
+	default:
+		return 0, io.EOF
+	}
+}
+
+func TestFusionTimeoutWakesWaitingReader(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		err  error
+	}{
+		{"direct", os.ErrDeadlineExceeded},
+		{"wrapped", fmt.Errorf("read: %w", os.ErrDeadlineExceeded)},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			r := &fusionTimeoutReader{started: make(chan struct{}), release: make(chan struct{}), err: tc.err}
+			var release sync.Once
+			unblock := func() { release.Do(func() { close(r.release) }) }
+			defer unblock()
+			bgr := New(r)
+			lock := &fusionWaitingLock{waiting: make(chan struct{})}
+			bgr.cond.L = lock
+			bgr.Start()
+			select {
+			case <-r.started:
+			case <-time.After(time.Second):
+				t.Fatal("background read did not start")
+			}
+			lock.armed.Store(true)
+			type result struct {
+				data string
+				err  error
+			}
+			finished := make(chan result, 1)
+			go func() {
+				buf := make([]byte, 4)
+				n, err := bgr.Read(buf)
+				finished <- result{data: string(buf[:n]), err: err}
+			}()
+			select {
+			case <-lock.waiting:
+			case <-time.After(time.Second):
+				t.Fatal("consumer did not reach the waiting read")
+			}
+			unblock()
+			select {
+			case got := <-finished:
+				if got.err != nil || got.data != "next" {
+					t.Fatalf("waiting read returned %q, %v; want next data without the expired timeout", got.data, got.err)
+				}
+			case <-time.After(time.Second):
+				t.Fatal("waiting read did not resume after the background timeout")
+			}
+		})
+	}
+}

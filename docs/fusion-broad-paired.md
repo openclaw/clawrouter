@@ -60,3 +60,5 @@ All failures were on pgx. Two cheap drafts passed public checks but their full r
 The one observed rescue is useful evidence for cheap self-repair. It is not a replicated gain or proof that combining different models improves capability. The public verifier's two false acceptances are the more immediate constraint: fixing its coverage matters before expanding orchestration.
 
 The [curated results and all 34 applicable patches](../test/fixtures/fusion/fusion-broad-paired-results.json) retain all outcomes, including the four rejected artifacts. Zero-call replay revalidated all 38 generation receipts, 58 native receipts and 72 selections. Every exported patch reapplied to byte-identical candidate files. The run used no new downloads or compute allocations, and made no Worker, deployment or routing-default change.
+
+The subsequent [waiting-reader contract qualification](fusion-pgx-waiting-reader.md) addresses the two public false acceptances without changing this study's recorded outcomes.
