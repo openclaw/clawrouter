@@ -1,0 +1,16 @@
+--- a/jwt/claims.go
++++ b/jwt/claims.go
+@@ -69,6 +69,13 @@
+ 		return ErrUnmarshalNumericDate
+ 	}
+ 
++	// time.Unix stores seconds relative to year 1, so its internal offset
++	// reduces the largest representable Unix timestamp.
++	const maxUnixSeconds int64 = 1<<63 - 1 - 62135596800
++	if f > float64(maxUnixSeconds) || f < -float64(1<<63) {
++		return ErrUnmarshalNumericDate
++	}
++
+ 	*n = NumericDate(f)
+ 	return nil
+ }

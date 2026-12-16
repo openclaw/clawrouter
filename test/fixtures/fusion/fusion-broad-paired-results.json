@@ -1,0 +1,4164 @@
+{
+  "protocolSha256": "9832583ada50b1241b3ec38e95b7eddd81cd34d28c204253f46fdfe5abe6409b",
+  "privateResultSha256": "38aa3f963c959afe85c26923f328a75b87cdaa8a422c9b93e3c5da3e2614f974",
+  "sourceRevision": "dce17ff23eb6b3d797a1e4b039eb99bc7f7e0336",
+  "scope": "All six current-qualified archived tasks, three fresh cheap prefixes and independent direct-Sol controls each. Cheap-only, repair-first and immediate-strong-fallback share the same newly generated prefix; retain every prefix, failure and cost. Medium effort throughout. Fork only after public failure, cheap repair once then fresh Sol if needed. Counterfactual branch timing/attribution is explicit, not independent full-request replication. Hidden after all72 selections; identical hidden receipt reuse explicit. Physical spend counts each prefix once. Development gate:all18repair-firstfullpass,>=2repaircalls,>=1successfulcheaprepair,>=1qualitywinvscheap-only; actual/normalizedcost<=current fallback and<=.8directStrong, total/median time<=1.1both, per-task no cost regression and<=1.1time. Baseline failures retained, no prior gate rewritten. No source/download/resource allocation, provider retries or production/generalization claim.",
+  "sources": [
+    {
+      "task": "case-1",
+      "id": "lucasb-eyer/go-colorful@315b48282c63bac7b48ba128d0c87b7f827b2285",
+      "sourceId": "lucasb-eyer/go-colorful@315b48282c63bac7b48ba128d0c87b7f827b2285",
+      "module": "github.com/lucasb-eyer/go-colorful",
+      "sourceSha": "338a8099e8fb9e2e2598af73c6266c1022e46e12",
+      "publicTestNames": 72,
+      "fullTestNames": 73,
+      "originalDigests": {
+        "widegamut.go": "8841c33cc21808cc30e0c4a8835ee93da4c5d35b51fe0f682a8ae55a8ef77be8"
+      }
+    },
+    {
+      "task": "case-2",
+      "id": "go-jose/go-jose@b10771e937ddcce419e30fc0c2b9e38464a333d0",
+      "sourceId": "go-jose/go-jose@b10771e937ddcce419e30fc0c2b9e38464a333d0",
+      "module": "github.com/go-jose/go-jose/v4",
+      "sourceSha": "8f85e1f4f92107009d0be861d1d05ffec3375e87",
+      "publicTestNames": 23,
+      "fullTestNames": 24,
+      "originalDigests": {
+        "jwt/claims.go": "f997999b82aa44bfc8d30948c0b425a96c0202f567d41fdc6dfa7022266dac47"
+      }
+    },
+    {
+      "task": "case-3",
+      "id": "googleapis/google-cloud-go@8fe9ce5f2c48535e8a7d4c7145c53dd56b8037e0",
+      "sourceId": "googleapis/google-cloud-go@8fe9ce5f2c48535e8a7d4c7145c53dd56b8037e0",
+      "module": "cloud.google.com/go/auth",
+      "sourceSha": "b02df69b4e94107e797ad646bc106806c7368603",
+      "publicTestNames": 4,
+      "fullTestNames": 4,
+      "originalDigests": {
+        "internal/jwt/jwt.go": "b05647805bfb39c6426f7061a9e1fab2b777c29a8d7855c8a0587d51241704a4"
+      }
+    },
+    {
+      "task": "case-4",
+      "id": "jackc/pgx@1e38d71d74e94fd3b35cbe5b3415109a870d5b91",
+      "sourceId": "jackc/pgx@1e38d71d74e94fd3b35cbe5b3415109a870d5b91",
+      "module": "github.com/jackc/pgx/v5",
+      "sourceSha": null,
+      "publicTestNames": 8,
+      "fullTestNames": 10,
+      "originalDigests": {
+        "pgconn/internal/bgreader/bgreader.go": "ef9caff5cfc6d7aa1f396aa89a6a8b086ad0580d05a9cb40a7f3e0a985431a00"
+      }
+    },
+    {
+      "task": "case-5",
+      "id": "slack-go/slack@87465ce41c12245ce2de639ad9cfe5fd827bf6a6",
+      "sourceId": "slack-go/slack@87465ce41c12245ce2de639ad9cfe5fd827bf6a6",
+      "module": "github.com/slack-go/slack",
+      "sourceSha": null,
+      "publicTestNames": 109,
+      "fullTestNames": 109,
+      "originalDigests": {
+        "slackevents/parsers.go": "b2e9107ec8734e917011c68eba3263cbab20c3865cf6fed16f6b41ee659ad813"
+      }
+    },
+    {
+      "task": "case-6",
+      "id": "protocolbuffers/protobuf-go@cdd4c5f7406e82462949c7a65defa9f3029c162d",
+      "sourceId": "protocolbuffers/protobuf-go@cdd4c5f7406e82462949c7a65defa9f3029c162d",
+      "module": "google.golang.org/protobuf",
+      "sourceSha": null,
+      "publicTestNames": 2,
+      "fullTestNames": 2,
+      "originalDigests": {
+        "internal/encoding/defval/default.go": "77f51515320585c92346f76e6849d94035e21f08b6dd60d186f509ae852cfa01"
+      }
+    }
+  ],
+  "publishedModules": {
+    "fusion-shared-prefix.mjs": "55dbc69bf7fbf657b98c8046e745bb6f5f9c4e54adb5bcf5f86f71cbba5ee467",
+    "fusion-verified-workflow.mjs": "ce10ffe437e351229bb3469591a8e7868f49ba23c68ad47c603fa18d9522308d",
+    "fusion-paired-efficiency-summary.mjs": "3bfb830a801773be9444158e07475c24b36a9782fa079fcb672b53d95915963a",
+    "fusion-repeatability-summary.mjs": "6da301369f8634940765f01db7db6ee9a0a78cbf51335d19601503234c4619ee"
+  },
+  "records": [
+    {
+      "task": "case-1",
+      "repeat": 1,
+      "arm": "direct-strong",
+      "publicPassed": true,
+      "costMicros": 14001,
+      "normalizedMicros": 11654,
+      "elapsedMs": 14857.861374999993,
+      "hidden": {
+        "receiptId": "case-1-1-direct-strong-hidden",
+        "passed": true,
+        "reused": false,
+        "receiptSha256": "072c47e9a6df3fe2bb914f7da37a12d85b94e40706963170c31742191c1b2d5c",
+        "valid": true,
+        "kind": null
+      },
+      "passed": true,
+      "artifactId": "case-1-1-direct-strong-draft"
+    },
+    {
+      "task": "case-1",
+      "repeat": 1,
+      "arm": "cheap-only",
+      "publicPassed": true,
+      "costMicros": 725,
+      "normalizedMicros": 607,
+      "elapsedMs": 13482.630209000003,
+      "hidden": {
+        "receiptId": "case-1-1-direct-strong-hidden",
+        "passed": true,
+        "reused": true,
+        "receiptSha256": "072c47e9a6df3fe2bb914f7da37a12d85b94e40706963170c31742191c1b2d5c",
+        "valid": true,
+        "kind": null
+      },
+      "passed": true,
+      "artifactId": "case-1-1-prefix-draft"
+    },
+    {
+      "task": "case-1",
+      "repeat": 1,
+      "arm": "repair-first",
+      "publicPassed": true,
+      "costMicros": 725,
+      "normalizedMicros": 607,
+      "elapsedMs": 13482.630209000003,
+      "tailCostMicros": 0,
+      "tailElapsedMs": 0,
+      "hidden": {
+        "receiptId": "case-1-1-direct-strong-hidden",
+        "passed": true,
+        "reused": true,
+        "receiptSha256": "072c47e9a6df3fe2bb914f7da37a12d85b94e40706963170c31742191c1b2d5c",
+        "valid": true,
+        "kind": null
+      },
+      "passed": true,
+      "artifactId": "case-1-1-prefix-draft"
+    },
+    {
+      "task": "case-1",
+      "repeat": 1,
+      "arm": "strong-fallback",
+      "publicPassed": true,
+      "costMicros": 725,
+      "normalizedMicros": 607,
+      "elapsedMs": 13482.630209000003,
+      "tailCostMicros": 0,
+      "tailElapsedMs": 0,
+      "hidden": {
+        "receiptId": "case-1-1-direct-strong-hidden",
+        "passed": true,
+        "reused": true,
+        "receiptSha256": "072c47e9a6df3fe2bb914f7da37a12d85b94e40706963170c31742191c1b2d5c",
+        "valid": true,
+        "kind": null
+      },
+      "passed": true,
+      "artifactId": "case-1-1-prefix-draft"
+    },
+    {
+      "task": "case-2",
+      "repeat": 1,
+      "arm": "cheap-only",
+      "publicPassed": true,
+      "costMicros": 1271,
+      "normalizedMicros": 1225,
+      "elapsedMs": 23958.037417,
+      "hidden": {
+        "receiptId": "case-2-1-cheap-only-hidden",
+        "passed": true,
+        "reused": false,
+        "receiptSha256": "ea3e57fea1abadab118e80dc2c1b339c3f90a7ca29b4454ae13df7c1b7181dfb",
+        "valid": true,
+        "kind": null
+      },
+      "passed": true,
+      "artifactId": "case-2-1-prefix-draft"
+    },
+    {
+      "task": "case-2",
+      "repeat": 1,
+      "arm": "repair-first",
+      "publicPassed": true,
+      "costMicros": 1271,
+      "normalizedMicros": 1225,
+      "elapsedMs": 23958.037417,
+      "tailCostMicros": 0,
+      "tailElapsedMs": 0,
+      "hidden": {
+        "receiptId": "case-2-1-cheap-only-hidden",
+        "passed": true,
+        "reused": true,
+        "receiptSha256": "ea3e57fea1abadab118e80dc2c1b339c3f90a7ca29b4454ae13df7c1b7181dfb",
+        "valid": true,
+        "kind": null
+      },
+      "passed": true,
+      "artifactId": "case-2-1-prefix-draft"
+    },
+    {
+      "task": "case-2",
+      "repeat": 1,
+      "arm": "strong-fallback",
+      "publicPassed": true,
+      "costMicros": 1271,
+      "normalizedMicros": 1225,
+      "elapsedMs": 23958.037417,
+      "tailCostMicros": 0,
+      "tailElapsedMs": 0,
+      "hidden": {
+        "receiptId": "case-2-1-cheap-only-hidden",
+        "passed": true,
+        "reused": true,
+        "receiptSha256": "ea3e57fea1abadab118e80dc2c1b339c3f90a7ca29b4454ae13df7c1b7181dfb",
+        "valid": true,
+        "kind": null
+      },
+      "passed": true,
+      "artifactId": "case-2-1-prefix-draft"
+    },
+    {
+      "task": "case-2",
+      "repeat": 1,
+      "arm": "direct-strong",
+      "publicPassed": true,
+      "costMicros": 12389,
+      "normalizedMicros": 11472,
+      "elapsedMs": 27851.367583,
+      "hidden": {
+        "receiptId": "case-2-1-direct-strong-hidden",
+        "passed": true,
+        "reused": false,
+        "receiptSha256": "e7e5904af484093b09dbbf98e38b1394efaaaf120c22c56de3ca7dc047a39a88",
+        "valid": true,
+        "kind": null
+      },
+      "passed": true,
+      "artifactId": "case-2-1-direct-strong-draft"
+    },
+    {
+      "task": "case-3",
+      "repeat": 1,
+      "arm": "direct-strong",
+      "publicPassed": true,
+      "costMicros": 8811,
+      "normalizedMicros": 7164,
+      "elapsedMs": 6383.236917000002,
+      "hidden": {
+        "receiptId": "case-3-1-direct-strong-hidden",
+        "passed": true,
+        "reused": false,
+        "receiptSha256": "cd4fd41c6adea1589c8629beb506052d7119d6dde5b6b951c714479d83b04ca8",
+        "valid": true,
+        "kind": null
+      },
+      "passed": true,
+      "artifactId": "case-3-1-direct-strong-draft"
+    },
+    {
+      "task": "case-3",
+      "repeat": 1,
+      "arm": "cheap-only",
+      "publicPassed": true,
+      "costMicros": 502,
+      "normalizedMicros": 419,
+      "elapsedMs": 6027.945958000011,
+      "hidden": {
+        "receiptId": "case-3-1-direct-strong-hidden",
+        "passed": true,
+        "reused": true,
+        "receiptSha256": "cd4fd41c6adea1589c8629beb506052d7119d6dde5b6b951c714479d83b04ca8",
+        "valid": true,
+        "kind": null
+      },
+      "passed": true,
+      "artifactId": "case-3-1-prefix-draft"
+    },
+    {
+      "task": "case-3",
+      "repeat": 1,
+      "arm": "repair-first",
+      "publicPassed": true,
+      "costMicros": 502,
+      "normalizedMicros": 419,
+      "elapsedMs": 6027.945958000011,
+      "tailCostMicros": 0,
+      "tailElapsedMs": 0,
+      "hidden": {
+        "receiptId": "case-3-1-direct-strong-hidden",
+        "passed": true,
+        "reused": true,
+        "receiptSha256": "cd4fd41c6adea1589c8629beb506052d7119d6dde5b6b951c714479d83b04ca8",
+        "valid": true,
+        "kind": null
+      },
+      "passed": true,
+      "artifactId": "case-3-1-prefix-draft"
+    },
+    {
+      "task": "case-3",
+      "repeat": 1,
+      "arm": "strong-fallback",
+      "publicPassed": true,
+      "costMicros": 502,
+      "normalizedMicros": 419,
+      "elapsedMs": 6027.945958000011,
+      "tailCostMicros": 0,
+      "tailElapsedMs": 0,
+      "hidden": {
+        "receiptId": "case-3-1-direct-strong-hidden",
+        "passed": true,
+        "reused": true,
+        "receiptSha256": "cd4fd41c6adea1589c8629beb506052d7119d6dde5b6b951c714479d83b04ca8",
+        "valid": true,
+        "kind": null
+      },
+      "passed": true,
+      "artifactId": "case-3-1-prefix-draft"
+    },
+    {
+      "task": "case-4",
+      "repeat": 1,
+      "arm": "cheap-only",
+      "publicPassed": true,
+      "costMicros": 786,
+      "normalizedMicros": 730,
+      "elapsedMs": 14029.70537499999,
+      "hidden": {
+        "receiptId": "case-4-1-cheap-only-hidden",
+        "passed": false,
+        "reused": false,
+        "receiptSha256": "cc7dee167fc1c8924252f735c0e465a2d8b2255dc0d96d14a0180642c798c5a6",
+        "valid": false,
+        "kind": "test-timeout"
+      },
+      "passed": false,
+      "artifactId": "case-4-1-prefix-draft"
+    },
+    {
+      "task": "case-4",
+      "repeat": 1,
+      "arm": "repair-first",
+      "publicPassed": true,
+      "costMicros": 786,
+      "normalizedMicros": 730,
+      "elapsedMs": 14029.70537499999,
+      "tailCostMicros": 0,
+      "tailElapsedMs": 0,
+      "hidden": {
+        "receiptId": "case-4-1-cheap-only-hidden",
+        "passed": false,
+        "reused": true,
+        "receiptSha256": "cc7dee167fc1c8924252f735c0e465a2d8b2255dc0d96d14a0180642c798c5a6",
+        "valid": false,
+        "kind": "test-timeout"
+      },
+      "passed": false,
+      "artifactId": "case-4-1-prefix-draft"
+    },
+    {
+      "task": "case-4",
+      "repeat": 1,
+      "arm": "strong-fallback",
+      "publicPassed": true,
+      "costMicros": 786,
+      "normalizedMicros": 730,
+      "elapsedMs": 14029.70537499999,
+      "tailCostMicros": 0,
+      "tailElapsedMs": 0,
+      "hidden": {
+        "receiptId": "case-4-1-cheap-only-hidden",
+        "passed": false,
+        "reused": true,
+        "receiptSha256": "cc7dee167fc1c8924252f735c0e465a2d8b2255dc0d96d14a0180642c798c5a6",
+        "valid": false,
+        "kind": "test-timeout"
+      },
+      "passed": false,
+      "artifactId": "case-4-1-prefix-draft"
+    },
+    {
+      "task": "case-4",
+      "repeat": 1,
+      "arm": "direct-strong",
+      "publicPassed": false,
+      "costMicros": 13114,
+      "normalizedMicros": 11998,
+      "elapsedMs": 16995.33129100001,
+      "hidden": null,
+      "passed": false,
+      "artifactId": null
+    },
+    {
+      "task": "case-5",
+      "repeat": 1,
+      "arm": "direct-strong",
+      "publicPassed": true,
+      "costMicros": 12349,
+      "normalizedMicros": 10464,
+      "elapsedMs": 15590.151375000016,
+      "hidden": {
+        "receiptId": "case-5-1-direct-strong-hidden",
+        "passed": true,
+        "reused": false,
+        "receiptSha256": "89e129b4b509d5d265182b150479fc7d38afbe7db6a77d6d154dfd44262d4c71",
+        "valid": true,
+        "kind": null
+      },
+      "passed": true,
+      "artifactId": "case-5-1-direct-strong-draft"
+    },
+    {
+      "task": "case-5",
+      "repeat": 1,
+      "arm": "cheap-only",
+      "publicPassed": true,
+      "costMicros": 938,
+      "normalizedMicros": 844,
+      "elapsedMs": 16620.799249999982,
+      "hidden": {
+        "receiptId": "case-5-1-cheap-only-hidden",
+        "passed": true,
+        "reused": false,
+        "receiptSha256": "b6d3b9f63b5e4aa2f180a01a14184595d5b9b5723b40b52c1eb8ac268f074416",
+        "valid": true,
+        "kind": null
+      },
+      "passed": true,
+      "artifactId": "case-5-1-prefix-draft"
+    },
+    {
+      "task": "case-5",
+      "repeat": 1,
+      "arm": "repair-first",
+      "publicPassed": true,
+      "costMicros": 938,
+      "normalizedMicros": 844,
+      "elapsedMs": 16620.799249999982,
+      "tailCostMicros": 0,
+      "tailElapsedMs": 0,
+      "hidden": {
+        "receiptId": "case-5-1-cheap-only-hidden",
+        "passed": true,
+        "reused": true,
+        "receiptSha256": "b6d3b9f63b5e4aa2f180a01a14184595d5b9b5723b40b52c1eb8ac268f074416",
+        "valid": true,
+        "kind": null
+      },
+      "passed": true,
+      "artifactId": "case-5-1-prefix-draft"
+    },
+    {
+      "task": "case-5",
+      "repeat": 1,
+      "arm": "strong-fallback",
+      "publicPassed": true,
+      "costMicros": 938,
+      "normalizedMicros": 844,
+      "elapsedMs": 16620.799249999982,
+      "tailCostMicros": 0,
+      "tailElapsedMs": 0,
+      "hidden": {
+        "receiptId": "case-5-1-cheap-only-hidden",
+        "passed": true,
+        "reused": true,
+        "receiptSha256": "b6d3b9f63b5e4aa2f180a01a14184595d5b9b5723b40b52c1eb8ac268f074416",
+        "valid": true,
+        "kind": null
+      },
+      "passed": true,
+      "artifactId": "case-5-1-prefix-draft"
+    },
+    {
+      "task": "case-6",
+      "repeat": 1,
+      "arm": "cheap-only",
+      "publicPassed": true,
+      "costMicros": 823,
+      "normalizedMicros": 729,
+      "elapsedMs": 10542.273625000002,
+      "hidden": {
+        "receiptId": "case-6-1-cheap-only-hidden",
+        "passed": true,
+        "reused": false,
+        "receiptSha256": "6076b5278553f9f6ba9ee6f3ed340c14f8e86778c259a20eeff9711a2f5c3a1c",
+        "valid": true,
+        "kind": null
+      },
+      "passed": true,
+      "artifactId": "case-6-1-prefix-draft"
+    },
+    {
+      "task": "case-6",
+      "repeat": 1,
+      "arm": "repair-first",
+      "publicPassed": true,
+      "costMicros": 823,
+      "normalizedMicros": 729,
+      "elapsedMs": 10542.273625000002,
+      "tailCostMicros": 0,
+      "tailElapsedMs": 0,
+      "hidden": {
+        "receiptId": "case-6-1-cheap-only-hidden",
+        "passed": true,
+        "reused": true,
+        "receiptSha256": "6076b5278553f9f6ba9ee6f3ed340c14f8e86778c259a20eeff9711a2f5c3a1c",
+        "valid": true,
+        "kind": null
+      },
+      "passed": true,
+      "artifactId": "case-6-1-prefix-draft"
+    },
+    {
+      "task": "case-6",
+      "repeat": 1,
+      "arm": "strong-fallback",
+      "publicPassed": true,
+      "costMicros": 823,
+      "normalizedMicros": 729,
+      "elapsedMs": 10542.273625000002,
+      "tailCostMicros": 0,
+      "tailElapsedMs": 0,
+      "hidden": {
+        "receiptId": "case-6-1-cheap-only-hidden",
+        "passed": true,
+        "reused": true,
+        "receiptSha256": "6076b5278553f9f6ba9ee6f3ed340c14f8e86778c259a20eeff9711a2f5c3a1c",
+        "valid": true,
+        "kind": null
+      },
+      "passed": true,
+      "artifactId": "case-6-1-prefix-draft"
+    },
+    {
+      "task": "case-6",
+      "repeat": 1,
+      "arm": "direct-strong",
+      "publicPassed": true,
+      "costMicros": 12561,
+      "normalizedMicros": 10701,
+      "elapsedMs": 14387.851124999986,
+      "hidden": {
+        "receiptId": "case-6-1-direct-strong-hidden",
+        "passed": true,
+        "reused": false,
+        "receiptSha256": "d6fd41640c90fa7cc5cb400672cdc4f3eb221ef37733f642e77f3b3a1b1f9e60",
+        "valid": true,
+        "kind": null
+      },
+      "passed": true,
+      "artifactId": "case-6-1-direct-strong-draft"
+    },
+    {
+      "task": "case-1",
+      "repeat": 2,
+      "arm": "cheap-only",
+      "publicPassed": true,
+      "costMicros": 183,
+      "normalizedMicros": 606,
+      "elapsedMs": 12915.841584000009,
+      "hidden": {
+        "receiptId": "case-1-1-direct-strong-hidden",
+        "passed": true,
+        "reused": true,
+        "receiptSha256": "072c47e9a6df3fe2bb914f7da37a12d85b94e40706963170c31742191c1b2d5c",
+        "valid": true,
+        "kind": null
+      },
+      "passed": true,
+      "artifactId": "case-1-2-prefix-draft"
+    },
+    {
+      "task": "case-1",
+      "repeat": 2,
+      "arm": "repair-first",
+      "publicPassed": true,
+      "costMicros": 183,
+      "normalizedMicros": 606,
+      "elapsedMs": 12915.841584000009,
+      "tailCostMicros": 0,
+      "tailElapsedMs": 0,
+      "hidden": {
+        "receiptId": "case-1-1-direct-strong-hidden",
+        "passed": true,
+        "reused": true,
+        "receiptSha256": "072c47e9a6df3fe2bb914f7da37a12d85b94e40706963170c31742191c1b2d5c",
+        "valid": true,
+        "kind": null
+      },
+      "passed": true,
+      "artifactId": "case-1-2-prefix-draft"
+    },
+    {
+      "task": "case-1",
+      "repeat": 2,
+      "arm": "strong-fallback",
+      "publicPassed": true,
+      "costMicros": 183,
+      "normalizedMicros": 606,
+      "elapsedMs": 12915.841584000009,
+      "tailCostMicros": 0,
+      "tailElapsedMs": 0,
+      "hidden": {
+        "receiptId": "case-1-1-direct-strong-hidden",
+        "passed": true,
+        "reused": true,
+        "receiptSha256": "072c47e9a6df3fe2bb914f7da37a12d85b94e40706963170c31742191c1b2d5c",
+        "valid": true,
+        "kind": null
+      },
+      "passed": true,
+      "artifactId": "case-1-2-prefix-draft"
+    },
+    {
+      "task": "case-1",
+      "repeat": 2,
+      "arm": "direct-strong",
+      "publicPassed": true,
+      "costMicros": 2736,
+      "normalizedMicros": 11654,
+      "elapsedMs": 14689.51225,
+      "hidden": {
+        "receiptId": "case-1-1-direct-strong-hidden",
+        "passed": true,
+        "reused": true,
+        "receiptSha256": "072c47e9a6df3fe2bb914f7da37a12d85b94e40706963170c31742191c1b2d5c",
+        "valid": true,
+        "kind": null
+      },
+      "passed": true,
+      "artifactId": "case-1-2-direct-strong-draft"
+    },
+    {
+      "task": "case-2",
+      "repeat": 2,
+      "arm": "direct-strong",
+      "publicPassed": true,
+      "costMicros": 7850,
+      "normalizedMicros": 11333,
+      "elapsedMs": 23809.24745799997,
+      "hidden": {
+        "receiptId": "case-2-2-direct-strong-hidden",
+        "passed": true,
+        "reused": false,
+        "receiptSha256": "0f177abce15dbe700091aa22816f9903dd932f2a7a26552cbca5ba056e3585ac",
+        "valid": true,
+        "kind": null
+      },
+      "passed": true,
+      "artifactId": "case-2-2-direct-strong-draft"
+    },
+    {
+      "task": "case-2",
+      "repeat": 2,
+      "arm": "cheap-only",
+      "publicPassed": true,
+      "costMicros": 1347,
+      "normalizedMicros": 1512,
+      "elapsedMs": 25738.839290999982,
+      "hidden": {
+        "receiptId": "case-2-2-cheap-only-hidden",
+        "passed": true,
+        "reused": false,
+        "receiptSha256": "49589690380bef63493d57249c53c78273f4d48a296b31344b6e9e8a18695eef",
+        "valid": true,
+        "kind": null
+      },
+      "passed": true,
+      "artifactId": "case-2-2-prefix-draft"
+    },
+    {
+      "task": "case-2",
+      "repeat": 2,
+      "arm": "repair-first",
+      "publicPassed": true,
+      "costMicros": 1347,
+      "normalizedMicros": 1512,
+      "elapsedMs": 25738.839290999982,
+      "tailCostMicros": 0,
+      "tailElapsedMs": 0,
+      "hidden": {
+        "receiptId": "case-2-2-cheap-only-hidden",
+        "passed": true,
+        "reused": true,
+        "receiptSha256": "49589690380bef63493d57249c53c78273f4d48a296b31344b6e9e8a18695eef",
+        "valid": true,
+        "kind": null
+      },
+      "passed": true,
+      "artifactId": "case-2-2-prefix-draft"
+    },
+    {
+      "task": "case-2",
+      "repeat": 2,
+      "arm": "strong-fallback",
+      "publicPassed": true,
+      "costMicros": 1347,
+      "normalizedMicros": 1512,
+      "elapsedMs": 25738.839290999982,
+      "tailCostMicros": 0,
+      "tailElapsedMs": 0,
+      "hidden": {
+        "receiptId": "case-2-2-cheap-only-hidden",
+        "passed": true,
+        "reused": true,
+        "receiptSha256": "49589690380bef63493d57249c53c78273f4d48a296b31344b6e9e8a18695eef",
+        "valid": true,
+        "kind": null
+      },
+      "passed": true,
+      "artifactId": "case-2-2-prefix-draft"
+    },
+    {
+      "task": "case-3",
+      "repeat": 2,
+      "arm": "cheap-only",
+      "publicPassed": true,
+      "costMicros": 144,
+      "normalizedMicros": 441,
+      "elapsedMs": 9358.861833999981,
+      "hidden": {
+        "receiptId": "case-3-2-cheap-only-hidden",
+        "passed": true,
+        "reused": false,
+        "receiptSha256": "99582e183bc7876c0294bea74555bfac2419c3e4c74d10c4dd5dfe3341f6b1c0",
+        "valid": true,
+        "kind": null
+      },
+      "passed": true,
+      "artifactId": "case-3-2-prefix-draft"
+    },
+    {
+      "task": "case-3",
+      "repeat": 2,
+      "arm": "repair-first",
+      "publicPassed": true,
+      "costMicros": 144,
+      "normalizedMicros": 441,
+      "elapsedMs": 9358.861833999981,
+      "tailCostMicros": 0,
+      "tailElapsedMs": 0,
+      "hidden": {
+        "receiptId": "case-3-2-cheap-only-hidden",
+        "passed": true,
+        "reused": true,
+        "receiptSha256": "99582e183bc7876c0294bea74555bfac2419c3e4c74d10c4dd5dfe3341f6b1c0",
+        "valid": true,
+        "kind": null
+      },
+      "passed": true,
+      "artifactId": "case-3-2-prefix-draft"
+    },
+    {
+      "task": "case-3",
+      "repeat": 2,
+      "arm": "strong-fallback",
+      "publicPassed": true,
+      "costMicros": 144,
+      "normalizedMicros": 441,
+      "elapsedMs": 9358.861833999981,
+      "tailCostMicros": 0,
+      "tailElapsedMs": 0,
+      "hidden": {
+        "receiptId": "case-3-2-cheap-only-hidden",
+        "passed": true,
+        "reused": true,
+        "receiptSha256": "99582e183bc7876c0294bea74555bfac2419c3e4c74d10c4dd5dfe3341f6b1c0",
+        "valid": true,
+        "kind": null
+      },
+      "passed": true,
+      "artifactId": "case-3-2-prefix-draft"
+    },
+    {
+      "task": "case-3",
+      "repeat": 2,
+      "arm": "direct-strong",
+      "publicPassed": true,
+      "costMicros": 906,
+      "normalizedMicros": 7164,
+      "elapsedMs": 12109.479708999977,
+      "hidden": {
+        "receiptId": "case-3-1-direct-strong-hidden",
+        "passed": true,
+        "reused": true,
+        "receiptSha256": "cd4fd41c6adea1589c8629beb506052d7119d6dde5b6b951c714479d83b04ca8",
+        "valid": true,
+        "kind": null
+      },
+      "passed": true,
+      "artifactId": "case-3-2-direct-strong-draft"
+    },
+    {
+      "task": "case-4",
+      "repeat": 2,
+      "arm": "direct-strong",
+      "publicPassed": false,
+      "costMicros": 8570,
+      "normalizedMicros": 12808,
+      "elapsedMs": 18148.718082999985,
+      "hidden": null,
+      "passed": false,
+      "artifactId": null
+    },
+    {
+      "task": "case-4",
+      "repeat": 2,
+      "arm": "cheap-only",
+      "publicPassed": true,
+      "costMicros": 748,
+      "normalizedMicros": 949,
+      "elapsedMs": 21896.801750000042,
+      "hidden": {
+        "receiptId": "case-4-2-cheap-only-hidden",
+        "passed": false,
+        "reused": false,
+        "receiptSha256": "4e09bc4833f2175bcd8ae6c601d44936dee6bd1d841d9bd27793f8033b26db84",
+        "valid": false,
+        "kind": "test-timeout"
+      },
+      "passed": false,
+      "artifactId": "case-4-2-prefix-draft"
+    },
+    {
+      "task": "case-4",
+      "repeat": 2,
+      "arm": "repair-first",
+      "publicPassed": true,
+      "costMicros": 748,
+      "normalizedMicros": 949,
+      "elapsedMs": 21896.801750000042,
+      "tailCostMicros": 0,
+      "tailElapsedMs": 0,
+      "hidden": {
+        "receiptId": "case-4-2-cheap-only-hidden",
+        "passed": false,
+        "reused": true,
+        "receiptSha256": "4e09bc4833f2175bcd8ae6c601d44936dee6bd1d841d9bd27793f8033b26db84",
+        "valid": false,
+        "kind": "test-timeout"
+      },
+      "passed": false,
+      "artifactId": "case-4-2-prefix-draft"
+    },
+    {
+      "task": "case-4",
+      "repeat": 2,
+      "arm": "strong-fallback",
+      "publicPassed": true,
+      "costMicros": 748,
+      "normalizedMicros": 949,
+      "elapsedMs": 21896.801750000042,
+      "tailCostMicros": 0,
+      "tailElapsedMs": 0,
+      "hidden": {
+        "receiptId": "case-4-2-cheap-only-hidden",
+        "passed": false,
+        "reused": true,
+        "receiptSha256": "4e09bc4833f2175bcd8ae6c601d44936dee6bd1d841d9bd27793f8033b26db84",
+        "valid": false,
+        "kind": "test-timeout"
+      },
+      "passed": false,
+      "artifactId": "case-4-2-prefix-draft"
+    },
+    {
+      "task": "case-5",
+      "repeat": 2,
+      "arm": "cheap-only",
+      "publicPassed": true,
+      "costMicros": 415,
+      "normalizedMicros": 754,
+      "elapsedMs": 15508.260791000037,
+      "hidden": {
+        "receiptId": "case-5-2-cheap-only-hidden",
+        "passed": true,
+        "reused": false,
+        "receiptSha256": "a3fe7c5a7da82b299d00e324b53ab78d8276b2195192879ae6d607c0c1c8f40c",
+        "valid": true,
+        "kind": null
+      },
+      "passed": true,
+      "artifactId": "case-5-2-prefix-draft"
+    },
+    {
+      "task": "case-5",
+      "repeat": 2,
+      "arm": "repair-first",
+      "publicPassed": true,
+      "costMicros": 415,
+      "normalizedMicros": 754,
+      "elapsedMs": 15508.260791000037,
+      "tailCostMicros": 0,
+      "tailElapsedMs": 0,
+      "hidden": {
+        "receiptId": "case-5-2-cheap-only-hidden",
+        "passed": true,
+        "reused": true,
+        "receiptSha256": "a3fe7c5a7da82b299d00e324b53ab78d8276b2195192879ae6d607c0c1c8f40c",
+        "valid": true,
+        "kind": null
+      },
+      "passed": true,
+      "artifactId": "case-5-2-prefix-draft"
+    },
+    {
+      "task": "case-5",
+      "repeat": 2,
+      "arm": "strong-fallback",
+      "publicPassed": true,
+      "costMicros": 415,
+      "normalizedMicros": 754,
+      "elapsedMs": 15508.260791000037,
+      "tailCostMicros": 0,
+      "tailElapsedMs": 0,
+      "hidden": {
+        "receiptId": "case-5-2-cheap-only-hidden",
+        "passed": true,
+        "reused": true,
+        "receiptSha256": "a3fe7c5a7da82b299d00e324b53ab78d8276b2195192879ae6d607c0c1c8f40c",
+        "valid": true,
+        "kind": null
+      },
+      "passed": true,
+      "artifactId": "case-5-2-prefix-draft"
+    },
+    {
+      "task": "case-5",
+      "repeat": 2,
+      "arm": "direct-strong",
+      "publicPassed": true,
+      "costMicros": 2883,
+      "normalizedMicros": 10044,
+      "elapsedMs": 11763.674667000014,
+      "hidden": {
+        "receiptId": "case-5-1-direct-strong-hidden",
+        "passed": true,
+        "reused": true,
+        "receiptSha256": "89e129b4b509d5d265182b150479fc7d38afbe7db6a77d6d154dfd44262d4c71",
+        "valid": true,
+        "kind": null
+      },
+      "passed": true,
+      "artifactId": "case-5-2-direct-strong-draft"
+    },
+    {
+      "task": "case-6",
+      "repeat": 2,
+      "arm": "direct-strong",
+      "publicPassed": true,
+      "costMicros": 3609,
+      "normalizedMicros": 10680,
+      "elapsedMs": 12648.583374999987,
+      "hidden": {
+        "receiptId": "case-6-1-direct-strong-hidden",
+        "passed": true,
+        "reused": true,
+        "receiptSha256": "d6fd41640c90fa7cc5cb400672cdc4f3eb221ef37733f642e77f3b3a1b1f9e60",
+        "valid": true,
+        "kind": null
+      },
+      "passed": true,
+      "artifactId": "case-6-2-direct-strong-draft"
+    },
+    {
+      "task": "case-6",
+      "repeat": 2,
+      "arm": "cheap-only",
+      "publicPassed": true,
+      "costMicros": 375,
+      "normalizedMicros": 709,
+      "elapsedMs": 10217.147708000033,
+      "hidden": {
+        "receiptId": "case-6-1-cheap-only-hidden",
+        "passed": true,
+        "reused": true,
+        "receiptSha256": "6076b5278553f9f6ba9ee6f3ed340c14f8e86778c259a20eeff9711a2f5c3a1c",
+        "valid": true,
+        "kind": null
+      },
+      "passed": true,
+      "artifactId": "case-6-2-prefix-draft"
+    },
+    {
+      "task": "case-6",
+      "repeat": 2,
+      "arm": "repair-first",
+      "publicPassed": true,
+      "costMicros": 375,
+      "normalizedMicros": 709,
+      "elapsedMs": 10217.147708000033,
+      "tailCostMicros": 0,
+      "tailElapsedMs": 0,
+      "hidden": {
+        "receiptId": "case-6-1-cheap-only-hidden",
+        "passed": true,
+        "reused": true,
+        "receiptSha256": "6076b5278553f9f6ba9ee6f3ed340c14f8e86778c259a20eeff9711a2f5c3a1c",
+        "valid": true,
+        "kind": null
+      },
+      "passed": true,
+      "artifactId": "case-6-2-prefix-draft"
+    },
+    {
+      "task": "case-6",
+      "repeat": 2,
+      "arm": "strong-fallback",
+      "publicPassed": true,
+      "costMicros": 375,
+      "normalizedMicros": 709,
+      "elapsedMs": 10217.147708000033,
+      "tailCostMicros": 0,
+      "tailElapsedMs": 0,
+      "hidden": {
+        "receiptId": "case-6-1-cheap-only-hidden",
+        "passed": true,
+        "reused": true,
+        "receiptSha256": "6076b5278553f9f6ba9ee6f3ed340c14f8e86778c259a20eeff9711a2f5c3a1c",
+        "valid": true,
+        "kind": null
+      },
+      "passed": true,
+      "artifactId": "case-6-2-prefix-draft"
+    },
+    {
+      "task": "case-1",
+      "repeat": 3,
+      "arm": "direct-strong",
+      "publicPassed": true,
+      "costMicros": 2736,
+      "normalizedMicros": 11654,
+      "elapsedMs": 14887.989415999968,
+      "hidden": {
+        "receiptId": "case-1-1-direct-strong-hidden",
+        "passed": true,
+        "reused": true,
+        "receiptSha256": "072c47e9a6df3fe2bb914f7da37a12d85b94e40706963170c31742191c1b2d5c",
+        "valid": true,
+        "kind": null
+      },
+      "passed": true,
+      "artifactId": "case-1-3-direct-strong-draft"
+    },
+    {
+      "task": "case-1",
+      "repeat": 3,
+      "arm": "cheap-only",
+      "publicPassed": true,
+      "costMicros": 180,
+      "normalizedMicros": 603,
+      "elapsedMs": 9051.736124999996,
+      "hidden": {
+        "receiptId": "case-1-1-direct-strong-hidden",
+        "passed": true,
+        "reused": true,
+        "receiptSha256": "072c47e9a6df3fe2bb914f7da37a12d85b94e40706963170c31742191c1b2d5c",
+        "valid": true,
+        "kind": null
+      },
+      "passed": true,
+      "artifactId": "case-1-3-prefix-draft"
+    },
+    {
+      "task": "case-1",
+      "repeat": 3,
+      "arm": "repair-first",
+      "publicPassed": true,
+      "costMicros": 180,
+      "normalizedMicros": 603,
+      "elapsedMs": 9051.736124999996,
+      "tailCostMicros": 0,
+      "tailElapsedMs": 0,
+      "hidden": {
+        "receiptId": "case-1-1-direct-strong-hidden",
+        "passed": true,
+        "reused": true,
+        "receiptSha256": "072c47e9a6df3fe2bb914f7da37a12d85b94e40706963170c31742191c1b2d5c",
+        "valid": true,
+        "kind": null
+      },
+      "passed": true,
+      "artifactId": "case-1-3-prefix-draft"
+    },
+    {
+      "task": "case-1",
+      "repeat": 3,
+      "arm": "strong-fallback",
+      "publicPassed": true,
+      "costMicros": 180,
+      "normalizedMicros": 603,
+      "elapsedMs": 9051.736124999996,
+      "tailCostMicros": 0,
+      "tailElapsedMs": 0,
+      "hidden": {
+        "receiptId": "case-1-1-direct-strong-hidden",
+        "passed": true,
+        "reused": true,
+        "receiptSha256": "072c47e9a6df3fe2bb914f7da37a12d85b94e40706963170c31742191c1b2d5c",
+        "valid": true,
+        "kind": null
+      },
+      "passed": true,
+      "artifactId": "case-1-3-prefix-draft"
+    },
+    {
+      "task": "case-2",
+      "repeat": 3,
+      "arm": "cheap-only",
+      "publicPassed": true,
+      "costMicros": 1233,
+      "normalizedMicros": 1398,
+      "elapsedMs": 23472.058042000048,
+      "hidden": {
+        "receiptId": "case-2-3-cheap-only-hidden",
+        "passed": true,
+        "reused": false,
+        "receiptSha256": "13a1f5dc456efcc62278280625d77a72c75a584e84f02fb318f095b055433211",
+        "valid": true,
+        "kind": null
+      },
+      "passed": true,
+      "artifactId": "case-2-3-prefix-draft"
+    },
+    {
+      "task": "case-2",
+      "repeat": 3,
+      "arm": "repair-first",
+      "publicPassed": true,
+      "costMicros": 1233,
+      "normalizedMicros": 1398,
+      "elapsedMs": 23472.058042000048,
+      "tailCostMicros": 0,
+      "tailElapsedMs": 0,
+      "hidden": {
+        "receiptId": "case-2-3-cheap-only-hidden",
+        "passed": true,
+        "reused": true,
+        "receiptSha256": "13a1f5dc456efcc62278280625d77a72c75a584e84f02fb318f095b055433211",
+        "valid": true,
+        "kind": null
+      },
+      "passed": true,
+      "artifactId": "case-2-3-prefix-draft"
+    },
+    {
+      "task": "case-2",
+      "repeat": 3,
+      "arm": "strong-fallback",
+      "publicPassed": true,
+      "costMicros": 1233,
+      "normalizedMicros": 1398,
+      "elapsedMs": 23472.058042000048,
+      "tailCostMicros": 0,
+      "tailElapsedMs": 0,
+      "hidden": {
+        "receiptId": "case-2-3-cheap-only-hidden",
+        "passed": true,
+        "reused": true,
+        "receiptSha256": "13a1f5dc456efcc62278280625d77a72c75a584e84f02fb318f095b055433211",
+        "valid": true,
+        "kind": null
+      },
+      "passed": true,
+      "artifactId": "case-2-3-prefix-draft"
+    },
+    {
+      "task": "case-2",
+      "repeat": 3,
+      "arm": "direct-strong",
+      "publicPassed": true,
+      "costMicros": 9820,
+      "normalizedMicros": 13303,
+      "elapsedMs": 30524.827374999993,
+      "hidden": {
+        "receiptId": "case-2-3-direct-strong-hidden",
+        "passed": true,
+        "reused": false,
+        "receiptSha256": "a2d81e86eaf115caf1ed6038c6e7fcc1a087af74902eb1694860b2a93a95ded7",
+        "valid": true,
+        "kind": null
+      },
+      "passed": true,
+      "artifactId": "case-2-3-direct-strong-draft"
+    },
+    {
+      "task": "case-3",
+      "repeat": 3,
+      "arm": "direct-strong",
+      "publicPassed": true,
+      "costMicros": 906,
+      "normalizedMicros": 7164,
+      "elapsedMs": 9711.213707999967,
+      "hidden": {
+        "receiptId": "case-3-1-direct-strong-hidden",
+        "passed": true,
+        "reused": true,
+        "receiptSha256": "cd4fd41c6adea1589c8629beb506052d7119d6dde5b6b951c714479d83b04ca8",
+        "valid": true,
+        "kind": null
+      },
+      "passed": true,
+      "artifactId": "case-3-3-direct-strong-draft"
+    },
+    {
+      "task": "case-3",
+      "repeat": 3,
+      "arm": "cheap-only",
+      "publicPassed": true,
+      "costMicros": 108,
+      "normalizedMicros": 405,
+      "elapsedMs": 7452.895790999988,
+      "hidden": {
+        "receiptId": "case-3-1-direct-strong-hidden",
+        "passed": true,
+        "reused": true,
+        "receiptSha256": "cd4fd41c6adea1589c8629beb506052d7119d6dde5b6b951c714479d83b04ca8",
+        "valid": true,
+        "kind": null
+      },
+      "passed": true,
+      "artifactId": "case-3-3-prefix-draft"
+    },
+    {
+      "task": "case-3",
+      "repeat": 3,
+      "arm": "repair-first",
+      "publicPassed": true,
+      "costMicros": 108,
+      "normalizedMicros": 405,
+      "elapsedMs": 7452.895790999988,
+      "tailCostMicros": 0,
+      "tailElapsedMs": 0,
+      "hidden": {
+        "receiptId": "case-3-1-direct-strong-hidden",
+        "passed": true,
+        "reused": true,
+        "receiptSha256": "cd4fd41c6adea1589c8629beb506052d7119d6dde5b6b951c714479d83b04ca8",
+        "valid": true,
+        "kind": null
+      },
+      "passed": true,
+      "artifactId": "case-3-3-prefix-draft"
+    },
+    {
+      "task": "case-3",
+      "repeat": 3,
+      "arm": "strong-fallback",
+      "publicPassed": true,
+      "costMicros": 108,
+      "normalizedMicros": 405,
+      "elapsedMs": 7452.895790999988,
+      "tailCostMicros": 0,
+      "tailElapsedMs": 0,
+      "hidden": {
+        "receiptId": "case-3-1-direct-strong-hidden",
+        "passed": true,
+        "reused": true,
+        "receiptSha256": "cd4fd41c6adea1589c8629beb506052d7119d6dde5b6b951c714479d83b04ca8",
+        "valid": true,
+        "kind": null
+      },
+      "passed": true,
+      "artifactId": "case-3-3-prefix-draft"
+    },
+    {
+      "task": "case-4",
+      "repeat": 3,
+      "arm": "cheap-only",
+      "publicPassed": false,
+      "costMicros": 767,
+      "normalizedMicros": 968,
+      "elapsedMs": 47907.310457999934,
+      "hidden": {
+        "receiptId": "case-4-3-cheap-only-hidden",
+        "passed": false,
+        "reused": false,
+        "receiptSha256": "0221437744a2f46a611d774f44e4fbf32997cbe80691db29b4b1eab8a6b1a7fc",
+        "valid": false,
+        "kind": "test-timeout"
+      },
+      "passed": false,
+      "artifactId": "case-4-3-prefix-draft"
+    },
+    {
+      "task": "case-4",
+      "repeat": 3,
+      "arm": "repair-first",
+      "publicPassed": true,
+      "costMicros": 1933,
+      "normalizedMicros": 2290,
+      "elapsedMs": 68831.41333300003,
+      "tailCostMicros": 1166,
+      "tailElapsedMs": 20924.1028750001,
+      "hidden": {
+        "receiptId": "case-4-3-repair-first-hidden",
+        "passed": true,
+        "reused": false,
+        "receiptSha256": "9e2dfd17d17d670ebab2dc78fbe2c08c94f9293b3ce088615b150ad283fb3c22",
+        "valid": true,
+        "kind": null
+      },
+      "passed": true,
+      "artifactId": "case-4-3-repair-first-draft-repair"
+    },
+    {
+      "task": "case-4",
+      "repeat": 3,
+      "arm": "strong-fallback",
+      "publicPassed": false,
+      "costMicros": 9637,
+      "normalizedMicros": 14076,
+      "elapsedMs": 69105.48908299988,
+      "tailCostMicros": 8870,
+      "tailElapsedMs": 21198.178624999942,
+      "hidden": null,
+      "passed": false,
+      "artifactId": null
+    },
+    {
+      "task": "case-4",
+      "repeat": 3,
+      "arm": "direct-strong",
+      "publicPassed": false,
+      "costMicros": 8740,
+      "normalizedMicros": 12978,
+      "elapsedMs": 20001.07491700002,
+      "hidden": null,
+      "passed": false,
+      "artifactId": null
+    },
+    {
+      "task": "case-5",
+      "repeat": 3,
+      "arm": "direct-strong",
+      "publicPassed": true,
+      "costMicros": 2723,
+      "normalizedMicros": 9884,
+      "elapsedMs": 15106.365875000018,
+      "hidden": {
+        "receiptId": "case-5-1-direct-strong-hidden",
+        "passed": true,
+        "reused": true,
+        "receiptSha256": "89e129b4b509d5d265182b150479fc7d38afbe7db6a77d6d154dfd44262d4c71",
+        "valid": true,
+        "kind": null
+      },
+      "passed": true,
+      "artifactId": "case-5-3-direct-strong-draft"
+    },
+    {
+      "task": "case-5",
+      "repeat": 3,
+      "arm": "cheap-only",
+      "publicPassed": true,
+      "costMicros": 407,
+      "normalizedMicros": 746,
+      "elapsedMs": 12372.353125000023,
+      "hidden": {
+        "receiptId": "case-5-2-cheap-only-hidden",
+        "passed": true,
+        "reused": true,
+        "receiptSha256": "a3fe7c5a7da82b299d00e324b53ab78d8276b2195192879ae6d607c0c1c8f40c",
+        "valid": true,
+        "kind": null
+      },
+      "passed": true,
+      "artifactId": "case-5-3-prefix-draft"
+    },
+    {
+      "task": "case-5",
+      "repeat": 3,
+      "arm": "repair-first",
+      "publicPassed": true,
+      "costMicros": 407,
+      "normalizedMicros": 746,
+      "elapsedMs": 12372.353125000023,
+      "tailCostMicros": 0,
+      "tailElapsedMs": 0,
+      "hidden": {
+        "receiptId": "case-5-2-cheap-only-hidden",
+        "passed": true,
+        "reused": true,
+        "receiptSha256": "a3fe7c5a7da82b299d00e324b53ab78d8276b2195192879ae6d607c0c1c8f40c",
+        "valid": true,
+        "kind": null
+      },
+      "passed": true,
+      "artifactId": "case-5-3-prefix-draft"
+    },
+    {
+      "task": "case-5",
+      "repeat": 3,
+      "arm": "strong-fallback",
+      "publicPassed": true,
+      "costMicros": 407,
+      "normalizedMicros": 746,
+      "elapsedMs": 12372.353125000023,
+      "tailCostMicros": 0,
+      "tailElapsedMs": 0,
+      "hidden": {
+        "receiptId": "case-5-2-cheap-only-hidden",
+        "passed": true,
+        "reused": true,
+        "receiptSha256": "a3fe7c5a7da82b299d00e324b53ab78d8276b2195192879ae6d607c0c1c8f40c",
+        "valid": true,
+        "kind": null
+      },
+      "passed": true,
+      "artifactId": "case-5-3-prefix-draft"
+    },
+    {
+      "task": "case-6",
+      "repeat": 3,
+      "arm": "cheap-only",
+      "publicPassed": true,
+      "costMicros": 314,
+      "normalizedMicros": 648,
+      "elapsedMs": 12849.782875000034,
+      "hidden": {
+        "receiptId": "case-6-1-direct-strong-hidden",
+        "passed": true,
+        "reused": true,
+        "receiptSha256": "d6fd41640c90fa7cc5cb400672cdc4f3eb221ef37733f642e77f3b3a1b1f9e60",
+        "valid": true,
+        "kind": null
+      },
+      "passed": true,
+      "artifactId": "case-6-3-prefix-draft"
+    },
+    {
+      "task": "case-6",
+      "repeat": 3,
+      "arm": "repair-first",
+      "publicPassed": true,
+      "costMicros": 314,
+      "normalizedMicros": 648,
+      "elapsedMs": 12849.782875000034,
+      "tailCostMicros": 0,
+      "tailElapsedMs": 0,
+      "hidden": {
+        "receiptId": "case-6-1-direct-strong-hidden",
+        "passed": true,
+        "reused": true,
+        "receiptSha256": "d6fd41640c90fa7cc5cb400672cdc4f3eb221ef37733f642e77f3b3a1b1f9e60",
+        "valid": true,
+        "kind": null
+      },
+      "passed": true,
+      "artifactId": "case-6-3-prefix-draft"
+    },
+    {
+      "task": "case-6",
+      "repeat": 3,
+      "arm": "strong-fallback",
+      "publicPassed": true,
+      "costMicros": 314,
+      "normalizedMicros": 648,
+      "elapsedMs": 12849.782875000034,
+      "tailCostMicros": 0,
+      "tailElapsedMs": 0,
+      "hidden": {
+        "receiptId": "case-6-1-direct-strong-hidden",
+        "passed": true,
+        "reused": true,
+        "receiptSha256": "d6fd41640c90fa7cc5cb400672cdc4f3eb221ef37733f642e77f3b3a1b1f9e60",
+        "valid": true,
+        "kind": null
+      },
+      "passed": true,
+      "artifactId": "case-6-3-prefix-draft"
+    },
+    {
+      "task": "case-6",
+      "repeat": 3,
+      "arm": "direct-strong",
+      "publicPassed": true,
+      "costMicros": 3609,
+      "normalizedMicros": 10680,
+      "elapsedMs": 13603.05012499995,
+      "hidden": {
+        "receiptId": "case-6-1-direct-strong-hidden",
+        "passed": true,
+        "reused": true,
+        "receiptSha256": "d6fd41640c90fa7cc5cb400672cdc4f3eb221ef37733f642e77f3b3a1b1f9e60",
+        "valid": true,
+        "kind": null
+      },
+      "passed": true,
+      "artifactId": "case-6-3-direct-strong-draft"
+    }
+  ],
+  "calls": [
+    {
+      "id": "case-1-1-direct-strong-draft",
+      "branch": "direct-strong",
+      "stage": "draft",
+      "model": "openai/gpt-6.1-sol",
+      "costMicros": 14001,
+      "normalizedMicros": 11654,
+      "responseIdentitySha256": "19f8b3deecba4d1d92aa0b1d3589e3bff4e28ae3cfade586bb3897bf9e85f3ef",
+      "journalSha256": "0b756060e38a49319dd555077aaae0b8c80ff38717b3e3e4540a43c6e0fc45a0",
+      "requestSha256": "b4bc112a27d660498e92b087129de432aa07200051ba130008b99e45083cae7a",
+      "filesSha256": {
+        "widegamut.go": "9349895b90e4733a2415c9042d7fbed4ef5d9c491a6125162b053f44b2f314e4"
+      },
+      "patch": "fusion-broad-paired-patches/case-1-1-direct-strong-draft.patch",
+      "patchSha256": "68c10f3178045de7460305006a9d81a53e7594b0506b747d25772622d37cfe97",
+      "artifactRejection": null,
+      "visible": {
+        "receiptSha256": "3c9723a04c5cf42cecb0e9521b7ee1a541ef9e139ced7df7f645c6a707e68233",
+        "valid": true,
+        "passed": true,
+        "kind": null
+      }
+    },
+    {
+      "id": "case-1-1-prefix-draft",
+      "branch": "prefix",
+      "stage": "draft",
+      "model": "openai/gpt-6-luna",
+      "costMicros": 725,
+      "normalizedMicros": 607,
+      "responseIdentitySha256": "3103e67d6dda667c153d06331520da6223e9ce42cee25af13355dcbf6ef7e75d",
+      "journalSha256": "20071ef4d651354ef9072cc0a31ecbbbc675e49c3baf69f9013d1247ad0634ae",
+      "requestSha256": "aa1d660990cd4aa305fdc3aa1032001bc4d8297465df623a6a97e29f9344872b",
+      "filesSha256": {
+        "widegamut.go": "9349895b90e4733a2415c9042d7fbed4ef5d9c491a6125162b053f44b2f314e4"
+      },
+      "patch": "fusion-broad-paired-patches/case-1-1-prefix-draft.patch",
+      "patchSha256": "68c10f3178045de7460305006a9d81a53e7594b0506b747d25772622d37cfe97",
+      "artifactRejection": null,
+      "visible": {
+        "receiptSha256": "dfd59efb0449a836fde69221d963f106ef705c18bc3d348146027e95652a7005",
+        "valid": true,
+        "passed": true,
+        "kind": null
+      }
+    },
+    {
+      "id": "case-2-1-prefix-draft",
+      "branch": "prefix",
+      "stage": "draft",
+      "model": "openai/gpt-6-luna",
+      "costMicros": 1271,
+      "normalizedMicros": 1225,
+      "responseIdentitySha256": "7ea394442f4e07304a06a518e2698c82a0ec6883252f1be969582b8780e6e289",
+      "journalSha256": "61c070e555ddc5e0d778dd180195b1cf654a7812901a3675f9ff60a1a8061f98",
+      "requestSha256": "54c8e8b73f75a17e1069e8d6f40437941e8dc6b62ec8120b583405f2f9e3dcfc",
+      "filesSha256": {
+        "jwt/claims.go": "64ecad66064528358772614a9754484db9b542a6f41634a622f8dc09e861ce04"
+      },
+      "patch": "fusion-broad-paired-patches/case-2-1-prefix-draft.patch",
+      "patchSha256": "16d6f338b4398b9dbabe3df008959369c7f96d28429a53553cf6c7850b52d437",
+      "artifactRejection": null,
+      "visible": {
+        "receiptSha256": "aab5555a530a67d2b06d768784f05f7a8d00b50aa7386e4d3597924c25aaa9d6",
+        "valid": true,
+        "passed": true,
+        "kind": null
+      }
+    },
+    {
+      "id": "case-2-1-direct-strong-draft",
+      "branch": "direct-strong",
+      "stage": "draft",
+      "model": "openai/gpt-6.1-sol",
+      "costMicros": 12389,
+      "normalizedMicros": 11472,
+      "responseIdentitySha256": "6a82f0cf5978e999f3d270d1e7fb5b6b6183618a2f74ee616dddd31d1bc442d1",
+      "journalSha256": "b525fc7d55fb660d9b51ae66624432f19981ccf60ce7bbc85705da615f51f70f",
+      "requestSha256": "9690b3450721cc933fb540e5b3f55f583a696c321dcd5039bee6bdfc6f7dca36",
+      "filesSha256": {
+        "jwt/claims.go": "f836cbe16e46b3c8cdb26e735b53dab3636244c1563635ee9831cfbe248895e0"
+      },
+      "patch": "fusion-broad-paired-patches/case-2-1-direct-strong-draft.patch",
+      "patchSha256": "1cdd2c898e07ef3cc0ae556c2c3afbf01311e0dbf1cdc8c8e734f0766c891cff",
+      "artifactRejection": null,
+      "visible": {
+        "receiptSha256": "d9fddfc6b51245932e957a1ecd6b1ad5b5b8b904f735a6c444fb3f44fc38b9da",
+        "valid": true,
+        "passed": true,
+        "kind": null
+      }
+    },
+    {
+      "id": "case-3-1-direct-strong-draft",
+      "branch": "direct-strong",
+      "stage": "draft",
+      "model": "openai/gpt-6.1-sol",
+      "costMicros": 8811,
+      "normalizedMicros": 7164,
+      "responseIdentitySha256": "bbbc8d0f7a95bfb99cccce5a3a4ad862bf775d3c920c1154dcd3472ce3cc3941",
+      "journalSha256": "ae74b84e570f21d26358ac28841599d179e465cbc9c3d9041fe546c03a8e4c90",
+      "requestSha256": "fcb9a25d6bdaa068d5de0753fe1757b30174e7e4ff1891ddef0e1c4e29f07b1e",
+      "filesSha256": {
+        "internal/jwt/jwt.go": "453941f588b6a831fa2d200c5ca664aee19589a554f7564dbcd54f35ab35ae93"
+      },
+      "patch": "fusion-broad-paired-patches/case-3-1-direct-strong-draft.patch",
+      "patchSha256": "24a33c42472583a2906a7e1eee7008ea0020c4c59cd90e480f02683f04007695",
+      "artifactRejection": null,
+      "visible": {
+        "receiptSha256": "aec3d6d0977a50043533109ae2c83fde15bf938fe84db97efe0402ab6eaf92ca",
+        "valid": true,
+        "passed": true,
+        "kind": null
+      }
+    },
+    {
+      "id": "case-3-1-prefix-draft",
+      "branch": "prefix",
+      "stage": "draft",
+      "model": "openai/gpt-6-luna",
+      "costMicros": 502,
+      "normalizedMicros": 419,
+      "responseIdentitySha256": "c4e92e9caadbca5ec79cfc10bd4e84fd07d604c625566e16652c7ec7d99a2be7",
+      "journalSha256": "28708bbbdbd2683e4621b83f7bf1f5f1c1c056fa3686531b8a7aa1202435f3c1",
+      "requestSha256": "b847192c493a3be11f467f0a690b2c7c93474fa8d138da46617a5e97d9e1a3a9",
+      "filesSha256": {
+        "internal/jwt/jwt.go": "453941f588b6a831fa2d200c5ca664aee19589a554f7564dbcd54f35ab35ae93"
+      },
+      "patch": "fusion-broad-paired-patches/case-3-1-prefix-draft.patch",
+      "patchSha256": "24a33c42472583a2906a7e1eee7008ea0020c4c59cd90e480f02683f04007695",
+      "artifactRejection": null,
+      "visible": {
+        "receiptSha256": "e96285947eb93a596ac0b7ebf1df91df97565299a7578f17be413b26cb368e47",
+        "valid": true,
+        "passed": true,
+        "kind": null
+      }
+    },
+    {
+      "id": "case-4-1-prefix-draft",
+      "branch": "prefix",
+      "stage": "draft",
+      "model": "openai/gpt-6-luna",
+      "costMicros": 786,
+      "normalizedMicros": 730,
+      "responseIdentitySha256": "5cda48c9e90ba1c06309a642c87b9635bc5e537e462cafcd69295ce5a8bde6d1",
+      "journalSha256": "5c7ce3afd1136b172d6487b83cf31d3a74a126b3d7c519bd18368c7b1b991b44",
+      "requestSha256": "11891ec141cbbb74ea2dec065935a4be6da643601441e6be7be954bddac34a72",
+      "filesSha256": {
+        "pgconn/internal/bgreader/bgreader.go": "24f6478446d28f0e2d8b589a7fa52ddc0fcecaa8a41043995e4081ea21444a32"
+      },
+      "patch": "fusion-broad-paired-patches/case-4-1-prefix-draft.patch",
+      "patchSha256": "dea1918a1507d64c730484e9bbff3f579ecee06bb0390459a31019f8b67026e2",
+      "artifactRejection": null,
+      "visible": {
+        "receiptSha256": "c492a6b221852b62f42e1216ece2876834111b971799e59e4d15c8512d519ee9",
+        "valid": true,
+        "passed": true,
+        "kind": null
+      }
+    },
+    {
+      "id": "case-4-1-direct-strong-draft",
+      "branch": "direct-strong",
+      "stage": "draft",
+      "model": "openai/gpt-6.1-sol",
+      "costMicros": 13114,
+      "normalizedMicros": 11998,
+      "responseIdentitySha256": "c9f0a925cdc0b029af0d442ec6708aa4d6b3628333dfc561fb111084c388f23e",
+      "journalSha256": "2464a6ac14674b90dfe98cd8a4e4e6c78cf2cdc2f954aaf682c1afa8475c1b6e",
+      "requestSha256": "4005e4d543424b49d104d7694eb85f86043efc4118f17f1f62ba0484110a8ea9",
+      "filesSha256": null,
+      "patch": null,
+      "artifactRejection": "Edit error: source_anchor_not_unique. The complete batch was rejected. Use the original numbered files, exact search text beginning at startLine, and nonoverlapping ranges.",
+      "visible": null
+    },
+    {
+      "id": "case-5-1-direct-strong-draft",
+      "branch": "direct-strong",
+      "stage": "draft",
+      "model": "openai/gpt-6.1-sol",
+      "costMicros": 12349,
+      "normalizedMicros": 10464,
+      "responseIdentitySha256": "342343caf73c1c1f9e9a11e1524807fccda9dbd05b14674f00facb59f4ec9a39",
+      "journalSha256": "db9f7a1ae2bae73183b84c754e7385b2706a8c03a5302a23efc779901d1069f0",
+      "requestSha256": "f5998cae7e0892b0e1d78498691877eaf00910ee85585b5b60559bce1fd5dfd7",
+      "filesSha256": {
+        "slackevents/parsers.go": "e2f9ead08d39928fcfb574643ef9a2c1d0a7f8a5df2f32e86290a0d90fb48ac2"
+      },
+      "patch": "fusion-broad-paired-patches/case-5-1-direct-strong-draft.patch",
+      "patchSha256": "b1906a0571a556905aa30b312130048f83e08ca2ada5cb187975f7014388baa3",
+      "artifactRejection": null,
+      "visible": {
+        "receiptSha256": "96bc2d463897f5193b253ccb63abaeb96b791e32432c9399375a0475fefb95a1",
+        "valid": true,
+        "passed": true,
+        "kind": null
+      }
+    },
+    {
+      "id": "case-5-1-prefix-draft",
+      "branch": "prefix",
+      "stage": "draft",
+      "model": "openai/gpt-6-luna",
+      "costMicros": 938,
+      "normalizedMicros": 844,
+      "responseIdentitySha256": "175b81ae7b154987724150d997100bc2aa7c9feaf16af60427606dfc8e3d70f2",
+      "journalSha256": "265467bf40303dafa76ff215e42ecc7458d8df2125f3d218fc3dabdc8c18b481",
+      "requestSha256": "aaaa4464d8ad4c3eb25da11373273c44fac3146989e26a4c74391d9bc715dd54",
+      "filesSha256": {
+        "slackevents/parsers.go": "2a0e76cb9d7fae081deff7ccc4db8abad51553b039d48a3631ffa4f64bf37218"
+      },
+      "patch": "fusion-broad-paired-patches/case-5-1-prefix-draft.patch",
+      "patchSha256": "91ae199b149d6def51d4375bfc2df9c37bf1fafb46134886e6e2a426d5a1fab6",
+      "artifactRejection": null,
+      "visible": {
+        "receiptSha256": "0af9efa7bb5c96f22ab19607f5e0e6ce3695d7ed4304c67866170fe448338f4e",
+        "valid": true,
+        "passed": true,
+        "kind": null
+      }
+    },
+    {
+      "id": "case-6-1-prefix-draft",
+      "branch": "prefix",
+      "stage": "draft",
+      "model": "openai/gpt-6-luna",
+      "costMicros": 823,
+      "normalizedMicros": 729,
+      "responseIdentitySha256": "6db0331531db40eaf0fc3d3d8ab4ce76a396e77bf6607aea4fbc219094198425",
+      "journalSha256": "d09cd590563f5fcb161417ab648de5c479fbd2a580ba9d40477e72d1a76d7d5a",
+      "requestSha256": "e663acf48bb71965f49507a6d05aa0512ec81077b479d1baba1a430e37e40f9e",
+      "filesSha256": {
+        "internal/encoding/defval/default.go": "af103abf59da68594a04ccf333179a5005fe5f895ca0c333c188b3294b1bd902"
+      },
+      "patch": "fusion-broad-paired-patches/case-6-1-prefix-draft.patch",
+      "patchSha256": "547fe5883d347a2d4160571c21d125a49ad707a265f01b022771234fa7600610",
+      "artifactRejection": null,
+      "visible": {
+        "receiptSha256": "612ba0c0c469c9a7ebba1c895b866210479d7d2ac79b0b558da16b3f9d1c220f",
+        "valid": true,
+        "passed": true,
+        "kind": null
+      }
+    },
+    {
+      "id": "case-6-1-direct-strong-draft",
+      "branch": "direct-strong",
+      "stage": "draft",
+      "model": "openai/gpt-6.1-sol",
+      "costMicros": 12561,
+      "normalizedMicros": 10701,
+      "responseIdentitySha256": "5fe721f52b98127b9aafdc401fd4afb78266933c631bafe34a7c428acd78e719",
+      "journalSha256": "5eb2c0f9367bcde5d43e28826c28a339809a6d8e5869e3951ecfe43bf4fc6028",
+      "requestSha256": "b2854a0c9b837da60e2c47c885a47416bd99a05a2aa921af9c1c50db86591c6e",
+      "filesSha256": {
+        "internal/encoding/defval/default.go": "2ec7a1ef4aa6710853d0f7003310f6808ea804adc0c495021814ca7541cdbb80"
+      },
+      "patch": "fusion-broad-paired-patches/case-6-1-direct-strong-draft.patch",
+      "patchSha256": "cbec81813cfb4b74aa7a33ea4ee92a734431b9a8e7c03e7e470d661d72f6c972",
+      "artifactRejection": null,
+      "visible": {
+        "receiptSha256": "386ef20193ee877b40a7f6905783cc0303a8c02db8b46a9ae1373aae22ce511b",
+        "valid": true,
+        "passed": true,
+        "kind": null
+      }
+    },
+    {
+      "id": "case-1-2-prefix-draft",
+      "branch": "prefix",
+      "stage": "draft",
+      "model": "openai/gpt-6-luna",
+      "costMicros": 183,
+      "normalizedMicros": 606,
+      "responseIdentitySha256": "80a3f502cc1163f3ec9c251afb19aa0793d1fff8087bcc1e939ab4f46058604a",
+      "journalSha256": "4edf4c8ce0d1ea62b1e489731b780d40e01cb7ca159a6df25c97e7caf5eaeeb8",
+      "requestSha256": "aa1d660990cd4aa305fdc3aa1032001bc4d8297465df623a6a97e29f9344872b",
+      "filesSha256": {
+        "widegamut.go": "9349895b90e4733a2415c9042d7fbed4ef5d9c491a6125162b053f44b2f314e4"
+      },
+      "patch": "fusion-broad-paired-patches/case-1-2-prefix-draft.patch",
+      "patchSha256": "68c10f3178045de7460305006a9d81a53e7594b0506b747d25772622d37cfe97",
+      "artifactRejection": null,
+      "visible": {
+        "receiptSha256": "514bd59cf713e96b155cb1dc7c941fa1579f0eace5716b7cb27c23b1e543f9c1",
+        "valid": true,
+        "passed": true,
+        "kind": null
+      }
+    },
+    {
+      "id": "case-1-2-direct-strong-draft",
+      "branch": "direct-strong",
+      "stage": "draft",
+      "model": "openai/gpt-6.1-sol",
+      "costMicros": 2736,
+      "normalizedMicros": 11654,
+      "responseIdentitySha256": "4c60cdb0fef6a244e3fd2f49c46eab48e98c0d2a83c70fc57d432156cdf0bb2f",
+      "journalSha256": "71a1317c6f23172a71e5ab6d9eaa25e078ae321a804fc115a6dc20adfd92f719",
+      "requestSha256": "b4bc112a27d660498e92b087129de432aa07200051ba130008b99e45083cae7a",
+      "filesSha256": {
+        "widegamut.go": "9349895b90e4733a2415c9042d7fbed4ef5d9c491a6125162b053f44b2f314e4"
+      },
+      "patch": "fusion-broad-paired-patches/case-1-2-direct-strong-draft.patch",
+      "patchSha256": "68c10f3178045de7460305006a9d81a53e7594b0506b747d25772622d37cfe97",
+      "artifactRejection": null,
+      "visible": {
+        "receiptSha256": "f43704461d6fc8473783655c9c4a34478ede003d697ae4b75fed6cfdd84414fb",
+        "valid": true,
+        "passed": true,
+        "kind": null
+      }
+    },
+    {
+      "id": "case-2-2-direct-strong-draft",
+      "branch": "direct-strong",
+      "stage": "draft",
+      "model": "openai/gpt-6.1-sol",
+      "costMicros": 7850,
+      "normalizedMicros": 11333,
+      "responseIdentitySha256": "412fc294ab9c408f40f06db85f612b6231f14fc5a06ef676124850c33b0d5ee1",
+      "journalSha256": "b835554bd9b219dc2dea9a01b720e9eff2106b0f048ce79e9435109f58e9e6e8",
+      "requestSha256": "9690b3450721cc933fb540e5b3f55f583a696c321dcd5039bee6bdfc6f7dca36",
+      "filesSha256": {
+        "jwt/claims.go": "1db94a943e9a8b14d3bfb96e097e81b3ea15c06988c6662f9a35a5f2e37d1f2e"
+      },
+      "patch": "fusion-broad-paired-patches/case-2-2-direct-strong-draft.patch",
+      "patchSha256": "eb167fb0839d24ae123569bff476ce421361143ee63c4d11e5eb2bb5c82dca1a",
+      "artifactRejection": null,
+      "visible": {
+        "receiptSha256": "b3fd7c0c3f3d23629826105595c749e08075c25b92d86abdf6780c6b6f4f1d19",
+        "valid": true,
+        "passed": true,
+        "kind": null
+      }
+    },
+    {
+      "id": "case-2-2-prefix-draft",
+      "branch": "prefix",
+      "stage": "draft",
+      "model": "openai/gpt-6-luna",
+      "costMicros": 1347,
+      "normalizedMicros": 1512,
+      "responseIdentitySha256": "46dab856244199387e09bbecda33a48574da3922752e9ea192b53d39eab2eaa9",
+      "journalSha256": "b73c09d00bc73c492d5d9214149dcc98b448983a5dcf703bb45d74fe9a1331da",
+      "requestSha256": "54c8e8b73f75a17e1069e8d6f40437941e8dc6b62ec8120b583405f2f9e3dcfc",
+      "filesSha256": {
+        "jwt/claims.go": "28f6d179eee62eed454075f9443e8095b124ddfe390ab776cfcf035ea1792173"
+      },
+      "patch": "fusion-broad-paired-patches/case-2-2-prefix-draft.patch",
+      "patchSha256": "7b8e62428f8d560f95b64d687954942ea1a851071c75b7a7938ac809dc7dfc6a",
+      "artifactRejection": null,
+      "visible": {
+        "receiptSha256": "59d45f709ee78d3bc671f49ef91f14da7f850a295fab27e79806e2a83af7c6c7",
+        "valid": true,
+        "passed": true,
+        "kind": null
+      }
+    },
+    {
+      "id": "case-3-2-prefix-draft",
+      "branch": "prefix",
+      "stage": "draft",
+      "model": "openai/gpt-6-luna",
+      "costMicros": 144,
+      "normalizedMicros": 441,
+      "responseIdentitySha256": "9321a5c31f25ea7a7bea28f002bc42b89028d0d550bb1f2aa6c57ec707a15d09",
+      "journalSha256": "7a729583d078bee60929f2ae2680c100a317405c56a6f39b764cd0589b3d5ba5",
+      "requestSha256": "b847192c493a3be11f467f0a690b2c7c93474fa8d138da46617a5e97d9e1a3a9",
+      "filesSha256": {
+        "internal/jwt/jwt.go": "8fcdfc8023d9ece7670ae2f21b0c5baea6a61e9b57469299e856de7402adc02a"
+      },
+      "patch": "fusion-broad-paired-patches/case-3-2-prefix-draft.patch",
+      "patchSha256": "0823f21dbde8b682714d7db229d5851730669e2bd6407aa0c6178f4c02dcbc5b",
+      "artifactRejection": null,
+      "visible": {
+        "receiptSha256": "fbbe62fe6cafffe33d2aab598b20822959c1bf7f8e590112396b58749fbe0dff",
+        "valid": true,
+        "passed": true,
+        "kind": null
+      }
+    },
+    {
+      "id": "case-3-2-direct-strong-draft",
+      "branch": "direct-strong",
+      "stage": "draft",
+      "model": "openai/gpt-6.1-sol",
+      "costMicros": 906,
+      "normalizedMicros": 7164,
+      "responseIdentitySha256": "a0cbf1f4ccee349ec5eb54e4b54cc0225531ee6a009ad1bf49db86cb6cdebf46",
+      "journalSha256": "5cc7a7f8b9adbcacd39e3ea46db9d26e98d3716a941adf75052bc37829c0103a",
+      "requestSha256": "fcb9a25d6bdaa068d5de0753fe1757b30174e7e4ff1891ddef0e1c4e29f07b1e",
+      "filesSha256": {
+        "internal/jwt/jwt.go": "453941f588b6a831fa2d200c5ca664aee19589a554f7564dbcd54f35ab35ae93"
+      },
+      "patch": "fusion-broad-paired-patches/case-3-2-direct-strong-draft.patch",
+      "patchSha256": "24a33c42472583a2906a7e1eee7008ea0020c4c59cd90e480f02683f04007695",
+      "artifactRejection": null,
+      "visible": {
+        "receiptSha256": "c2574fb3eb3d76ec1fe3222a1c4f0ac6045635bb21e3a9a466e10e210ba1ad51",
+        "valid": true,
+        "passed": true,
+        "kind": null
+      }
+    },
+    {
+      "id": "case-4-2-direct-strong-draft",
+      "branch": "direct-strong",
+      "stage": "draft",
+      "model": "openai/gpt-6.1-sol",
+      "costMicros": 8570,
+      "normalizedMicros": 12808,
+      "responseIdentitySha256": "445c5a2de27eee824bc2e410519a1386a8b69a2f3b93e414ff789daf506a1d08",
+      "journalSha256": "7239f1f9a5e49e85500dab9baac74f93341eeec5b41a55571e1d7a3e78ed4e4e",
+      "requestSha256": "4005e4d543424b49d104d7694eb85f86043efc4118f17f1f62ba0484110a8ea9",
+      "filesSha256": null,
+      "patch": null,
+      "artifactRejection": "Edit error: source_anchor_not_unique. The complete batch was rejected. Use the original numbered files, exact search text beginning at startLine, and nonoverlapping ranges.",
+      "visible": null
+    },
+    {
+      "id": "case-4-2-prefix-draft",
+      "branch": "prefix",
+      "stage": "draft",
+      "model": "openai/gpt-6-luna",
+      "costMicros": 748,
+      "normalizedMicros": 949,
+      "responseIdentitySha256": "34595ea717fbf5dfa5e806cc5e91e6f8ba04d7b3d62b3abd920e3c416b9811ff",
+      "journalSha256": "264a0d89393b0965ef7b2a4c33fe45f18537d042626a82104f6e79a11b5dad75",
+      "requestSha256": "11891ec141cbbb74ea2dec065935a4be6da643601441e6be7be954bddac34a72",
+      "filesSha256": {
+        "pgconn/internal/bgreader/bgreader.go": "b8f5026a7efed7e17a9f6dae541a437ee70e4f33aeaa88651f5ecbec9aa8b5c8"
+      },
+      "patch": "fusion-broad-paired-patches/case-4-2-prefix-draft.patch",
+      "patchSha256": "07e1b7bc87113aa1e5c513cf67264c580f93375e8512def01e12e19ec974314b",
+      "artifactRejection": null,
+      "visible": {
+        "receiptSha256": "37acaff15ad4782c1fd1f3aa20ec904a378687383eebd79e9425b8cd9a4bab4b",
+        "valid": true,
+        "passed": true,
+        "kind": null
+      }
+    },
+    {
+      "id": "case-5-2-prefix-draft",
+      "branch": "prefix",
+      "stage": "draft",
+      "model": "openai/gpt-6-luna",
+      "costMicros": 415,
+      "normalizedMicros": 754,
+      "responseIdentitySha256": "5c562e170dae9f8ff3fad43c54ae1c45b63e55c004db1f2b87c34a794d322142",
+      "journalSha256": "9e93fbddbfa557cb68d119ab64c291a338b88c581b67af2ba0f51d997f07f5f9",
+      "requestSha256": "aaaa4464d8ad4c3eb25da11373273c44fac3146989e26a4c74391d9bc715dd54",
+      "filesSha256": {
+        "slackevents/parsers.go": "5bdb331cff93a2e3dffdfbcdca97581ca917b82042fad42d1d7e5a1c9ba23a39"
+      },
+      "patch": "fusion-broad-paired-patches/case-5-2-prefix-draft.patch",
+      "patchSha256": "441b83040fcdc87eb29330ce217aae44c0d02ab6d244e766a680335d2f27ee14",
+      "artifactRejection": null,
+      "visible": {
+        "receiptSha256": "df4f36bd0a932ffa7d1afbf1672ea79874d71903af6f5efc1d07c10670d3b0c5",
+        "valid": true,
+        "passed": true,
+        "kind": null
+      }
+    },
+    {
+      "id": "case-5-2-direct-strong-draft",
+      "branch": "direct-strong",
+      "stage": "draft",
+      "model": "openai/gpt-6.1-sol",
+      "costMicros": 2883,
+      "normalizedMicros": 10044,
+      "responseIdentitySha256": "0331bf2c30083eb372b5b92996207989111ef8ddd47b8bd3f136f140c1e53cc1",
+      "journalSha256": "b9639e6f31157069147391ce445d457319303a5a97b84cd6d48548063863b05c",
+      "requestSha256": "f5998cae7e0892b0e1d78498691877eaf00910ee85585b5b60559bce1fd5dfd7",
+      "filesSha256": {
+        "slackevents/parsers.go": "e2f9ead08d39928fcfb574643ef9a2c1d0a7f8a5df2f32e86290a0d90fb48ac2"
+      },
+      "patch": "fusion-broad-paired-patches/case-5-2-direct-strong-draft.patch",
+      "patchSha256": "b1906a0571a556905aa30b312130048f83e08ca2ada5cb187975f7014388baa3",
+      "artifactRejection": null,
+      "visible": {
+        "receiptSha256": "49c61e0bc1e4d978f1910eec8da991c6d4cbb6c1281ffcbb3935ac38d967c4e8",
+        "valid": true,
+        "passed": true,
+        "kind": null
+      }
+    },
+    {
+      "id": "case-6-2-direct-strong-draft",
+      "branch": "direct-strong",
+      "stage": "draft",
+      "model": "openai/gpt-6.1-sol",
+      "costMicros": 3609,
+      "normalizedMicros": 10680,
+      "responseIdentitySha256": "91861a1c1ea43c5d6a6e3b1abf0de97a7dcbb319afb396e724dcf1a79e5221dd",
+      "journalSha256": "7b07514aaf73e82547ef81295df390fa59e791af6f736e7fdb0e01abb6753a46",
+      "requestSha256": "b2854a0c9b837da60e2c47c885a47416bd99a05a2aa921af9c1c50db86591c6e",
+      "filesSha256": {
+        "internal/encoding/defval/default.go": "2ec7a1ef4aa6710853d0f7003310f6808ea804adc0c495021814ca7541cdbb80"
+      },
+      "patch": "fusion-broad-paired-patches/case-6-2-direct-strong-draft.patch",
+      "patchSha256": "cbec81813cfb4b74aa7a33ea4ee92a734431b9a8e7c03e7e470d661d72f6c972",
+      "artifactRejection": null,
+      "visible": {
+        "receiptSha256": "cf28cbe6929fd5ae7787fd4a9b689edd9359d05a3601fce5e748725d2d0cc504",
+        "valid": true,
+        "passed": true,
+        "kind": null
+      }
+    },
+    {
+      "id": "case-6-2-prefix-draft",
+      "branch": "prefix",
+      "stage": "draft",
+      "model": "openai/gpt-6-luna",
+      "costMicros": 375,
+      "normalizedMicros": 709,
+      "responseIdentitySha256": "4cdc742d76994abf4e5c2da049f8d3089b3f15709a293ee66023f2083f857145",
+      "journalSha256": "61f77c3f1ab35f0d195c9ad12abab22908e9f0cf85daecc55ba96299820faf6d",
+      "requestSha256": "e663acf48bb71965f49507a6d05aa0512ec81077b479d1baba1a430e37e40f9e",
+      "filesSha256": {
+        "internal/encoding/defval/default.go": "af103abf59da68594a04ccf333179a5005fe5f895ca0c333c188b3294b1bd902"
+      },
+      "patch": "fusion-broad-paired-patches/case-6-2-prefix-draft.patch",
+      "patchSha256": "547fe5883d347a2d4160571c21d125a49ad707a265f01b022771234fa7600610",
+      "artifactRejection": null,
+      "visible": {
+        "receiptSha256": "2f5af66ef881e29761c739044da407a602b83b8b5e9e4b9f9f4339651b01a428",
+        "valid": true,
+        "passed": true,
+        "kind": null
+      }
+    },
+    {
+      "id": "case-1-3-direct-strong-draft",
+      "branch": "direct-strong",
+      "stage": "draft",
+      "model": "openai/gpt-6.1-sol",
+      "costMicros": 2736,
+      "normalizedMicros": 11654,
+      "responseIdentitySha256": "e01b82e0053f67a770c6775459572bc904db07597dceb7ef7de585c47874f0ff",
+      "journalSha256": "581c4fd69f63791edafcabdf68aa1073ee29822b1b3f9ab5e73ed67dfa60711d",
+      "requestSha256": "b4bc112a27d660498e92b087129de432aa07200051ba130008b99e45083cae7a",
+      "filesSha256": {
+        "widegamut.go": "9349895b90e4733a2415c9042d7fbed4ef5d9c491a6125162b053f44b2f314e4"
+      },
+      "patch": "fusion-broad-paired-patches/case-1-3-direct-strong-draft.patch",
+      "patchSha256": "68c10f3178045de7460305006a9d81a53e7594b0506b747d25772622d37cfe97",
+      "artifactRejection": null,
+      "visible": {
+        "receiptSha256": "38db7a010f6f477b0895477bb686e02cefd4c49b1997571f9a9bf1d0701fc87f",
+        "valid": true,
+        "passed": true,
+        "kind": null
+      }
+    },
+    {
+      "id": "case-1-3-prefix-draft",
+      "branch": "prefix",
+      "stage": "draft",
+      "model": "openai/gpt-6-luna",
+      "costMicros": 180,
+      "normalizedMicros": 603,
+      "responseIdentitySha256": "f3205f0c3b9bc533c3728ca74dd82c6b079049fd3f21ed2b3908e1f4afd56f9d",
+      "journalSha256": "17cad9145c1abcb1681be31251a362fddbc3fe08e72a26f0b0a388920fe1171a",
+      "requestSha256": "aa1d660990cd4aa305fdc3aa1032001bc4d8297465df623a6a97e29f9344872b",
+      "filesSha256": {
+        "widegamut.go": "9349895b90e4733a2415c9042d7fbed4ef5d9c491a6125162b053f44b2f314e4"
+      },
+      "patch": "fusion-broad-paired-patches/case-1-3-prefix-draft.patch",
+      "patchSha256": "68c10f3178045de7460305006a9d81a53e7594b0506b747d25772622d37cfe97",
+      "artifactRejection": null,
+      "visible": {
+        "receiptSha256": "46778720052df4fdbd66d972712176ed5559a5c8a06305f99564aa16655fe544",
+        "valid": true,
+        "passed": true,
+        "kind": null
+      }
+    },
+    {
+      "id": "case-2-3-prefix-draft",
+      "branch": "prefix",
+      "stage": "draft",
+      "model": "openai/gpt-6-luna",
+      "costMicros": 1233,
+      "normalizedMicros": 1398,
+      "responseIdentitySha256": "7afebb226c5f33232c8281e65f0078fcdcfcd479c7d19f153fa19f5707915e0d",
+      "journalSha256": "0477c6b83c65534611e82a4c8930e8c06980eaf7954b3a2f6ca1c623f0da6c8b",
+      "requestSha256": "54c8e8b73f75a17e1069e8d6f40437941e8dc6b62ec8120b583405f2f9e3dcfc",
+      "filesSha256": {
+        "jwt/claims.go": "ba44262fc2a8074c4b234139b55418586c91346cb364434c89267ad9d1ae142e"
+      },
+      "patch": "fusion-broad-paired-patches/case-2-3-prefix-draft.patch",
+      "patchSha256": "3ae365dba6d507ec177d3253961d4cb4a67a1cb6f6932a2b96b66aa2013827c3",
+      "artifactRejection": null,
+      "visible": {
+        "receiptSha256": "0fe21504cf59bdcba0d69f71bbb2e4c34563a92d493868ccd15b15c4d8405605",
+        "valid": true,
+        "passed": true,
+        "kind": null
+      }
+    },
+    {
+      "id": "case-2-3-direct-strong-draft",
+      "branch": "direct-strong",
+      "stage": "draft",
+      "model": "openai/gpt-6.1-sol",
+      "costMicros": 9820,
+      "normalizedMicros": 13303,
+      "responseIdentitySha256": "def67efbb969d5b67ebe18ca3b0656dc23db31b8404d0a610a2d9edcb2c051d8",
+      "journalSha256": "f6f20823d4330fe9ba4fed6ec45c84b1401905b7a0b010d60f05ce6e8d590033",
+      "requestSha256": "9690b3450721cc933fb540e5b3f55f583a696c321dcd5039bee6bdfc6f7dca36",
+      "filesSha256": {
+        "jwt/claims.go": "dbde1c338183606d8d0dc7aa3faa40f0360d3dfd8a5ed211f45b94ea87942362"
+      },
+      "patch": "fusion-broad-paired-patches/case-2-3-direct-strong-draft.patch",
+      "patchSha256": "23211f3904f476cbdc36316db245270937a33ebf83f5662661224258c24e6ee8",
+      "artifactRejection": null,
+      "visible": {
+        "receiptSha256": "7cd22d0f68174db19fe4f1ec4f98c531649fa4c8aad34e5eadd1cc9b2c8d9dc4",
+        "valid": true,
+        "passed": true,
+        "kind": null
+      }
+    },
+    {
+      "id": "case-3-3-direct-strong-draft",
+      "branch": "direct-strong",
+      "stage": "draft",
+      "model": "openai/gpt-6.1-sol",
+      "costMicros": 906,
+      "normalizedMicros": 7164,
+      "responseIdentitySha256": "7aef2454b96d001f0e0019d0f75a82662cf02d5e79afb33d15478ea0c57b6533",
+      "journalSha256": "9de4295c568f3faeacdafcc534f489c87c4616c430b909be359843832970baed",
+      "requestSha256": "fcb9a25d6bdaa068d5de0753fe1757b30174e7e4ff1891ddef0e1c4e29f07b1e",
+      "filesSha256": {
+        "internal/jwt/jwt.go": "453941f588b6a831fa2d200c5ca664aee19589a554f7564dbcd54f35ab35ae93"
+      },
+      "patch": "fusion-broad-paired-patches/case-3-3-direct-strong-draft.patch",
+      "patchSha256": "24a33c42472583a2906a7e1eee7008ea0020c4c59cd90e480f02683f04007695",
+      "artifactRejection": null,
+      "visible": {
+        "receiptSha256": "66998351cdf2ada1af85289ac732a2ea94d28c05c5b99ad6b4aaac24f29a4987",
+        "valid": true,
+        "passed": true,
+        "kind": null
+      }
+    },
+    {
+      "id": "case-3-3-prefix-draft",
+      "branch": "prefix",
+      "stage": "draft",
+      "model": "openai/gpt-6-luna",
+      "costMicros": 108,
+      "normalizedMicros": 405,
+      "responseIdentitySha256": "a7e9e17c0d74bbf5232197433ccd4d66efbb08ecb878004d24cdfb5115db6526",
+      "journalSha256": "dd0dec47080f18dab5ada53c0f3a6a9e76487ac2ac94f3c9b0f31b36a64fbcf3",
+      "requestSha256": "b847192c493a3be11f467f0a690b2c7c93474fa8d138da46617a5e97d9e1a3a9",
+      "filesSha256": {
+        "internal/jwt/jwt.go": "453941f588b6a831fa2d200c5ca664aee19589a554f7564dbcd54f35ab35ae93"
+      },
+      "patch": "fusion-broad-paired-patches/case-3-3-prefix-draft.patch",
+      "patchSha256": "24a33c42472583a2906a7e1eee7008ea0020c4c59cd90e480f02683f04007695",
+      "artifactRejection": null,
+      "visible": {
+        "receiptSha256": "e37ec6250f4c4fbfc390e50d4af9a0fa7db30d4874cab080acfaaf25c1115534",
+        "valid": true,
+        "passed": true,
+        "kind": null
+      }
+    },
+    {
+      "id": "case-4-3-prefix-draft",
+      "branch": "prefix",
+      "stage": "draft",
+      "model": "openai/gpt-6-luna",
+      "costMicros": 767,
+      "normalizedMicros": 968,
+      "responseIdentitySha256": "b5c1a68864e83a1001824fb0450fb39ff10c54902728977e3d36e6d674757dff",
+      "journalSha256": "01a92ff9aacf5fef4ac6e8d22a93355f2f269f605f59704e5dad58658ef71ef5",
+      "requestSha256": "11891ec141cbbb74ea2dec065935a4be6da643601441e6be7be954bddac34a72",
+      "filesSha256": {
+        "pgconn/internal/bgreader/bgreader.go": "1a10cb396befdb53b3d84acb02033ca03af76d197e82aa61ff548484f888657b"
+      },
+      "patch": "fusion-broad-paired-patches/case-4-3-prefix-draft.patch",
+      "patchSha256": "e55612f74ffbbb7188beb54d0f81db14075961690421d6b9ee24ca531da65cd3",
+      "artifactRejection": null,
+      "visible": {
+        "receiptSha256": "428f13e61e5203b59765281fdc177cd5e952bdf434874665332a86b0772b5f45",
+        "valid": false,
+        "passed": false,
+        "kind": "test-timeout"
+      }
+    },
+    {
+      "id": "case-4-3-strong-fallback-strong-fallback",
+      "branch": "strong-fallback",
+      "stage": "strong-fallback",
+      "model": "openai/gpt-6.1-sol",
+      "costMicros": 8870,
+      "normalizedMicros": 13108,
+      "responseIdentitySha256": "ccfe64136753f1835200d2957a2cc0b242af8c602cca4c24a0f499d4cbc30cef",
+      "journalSha256": "e6efcb1052463dd1c516c3f284db7ec65b2fed7b53ef44e5b3fb59e406a9ad3c",
+      "requestSha256": "4005e4d543424b49d104d7694eb85f86043efc4118f17f1f62ba0484110a8ea9",
+      "filesSha256": null,
+      "patch": null,
+      "artifactRejection": "Edit error: source_anchor_not_unique. The complete batch was rejected. Use the original numbered files, exact search text beginning at startLine, and nonoverlapping ranges.",
+      "visible": null
+    },
+    {
+      "id": "case-4-3-repair-first-draft-repair",
+      "branch": "repair-first",
+      "stage": "draft-repair",
+      "model": "openai/gpt-6-luna",
+      "costMicros": 1166,
+      "normalizedMicros": 1322,
+      "responseIdentitySha256": "d45427053ff268a2cdc10f69625105738fbef4c69e580a0abc73da2e49ce46fb",
+      "journalSha256": "a4a3d8cbca1686142d5e53771b2e9aab1f0869cb3536010a7a53e20a2ff9583f",
+      "requestSha256": "c2347e29790d12f8fc27e1f084a4e2140eda503b69d049e2f347b0f0c2a46d59",
+      "filesSha256": {
+        "pgconn/internal/bgreader/bgreader.go": "abf9d60b3cb371ca5148dd53e84c514cdbc111ee458acf2bdd3b43a8007a9202"
+      },
+      "patch": "fusion-broad-paired-patches/case-4-3-repair-first-draft-repair.patch",
+      "patchSha256": "7713836f47364a3df22af3dd878d641efacfe364c29616ddc0b336522b0763bd",
+      "artifactRejection": null,
+      "visible": {
+        "receiptSha256": "abd227d7b485155bf5c5c09e768389032feb564fab2c83ce7d73ab185250da1e",
+        "valid": true,
+        "passed": true,
+        "kind": null
+      }
+    },
+    {
+      "id": "case-4-3-direct-strong-draft",
+      "branch": "direct-strong",
+      "stage": "draft",
+      "model": "openai/gpt-6.1-sol",
+      "costMicros": 8740,
+      "normalizedMicros": 12978,
+      "responseIdentitySha256": "70fa3b83e8afa1e25b066bb8f7cdfd8a643cd15212c8729e23ede6f9984c1777",
+      "journalSha256": "d2b49dd10d8dd315f456a12c6da5187304436fb3a55ecc13e68a75ae662757b9",
+      "requestSha256": "4005e4d543424b49d104d7694eb85f86043efc4118f17f1f62ba0484110a8ea9",
+      "filesSha256": null,
+      "patch": null,
+      "artifactRejection": "Edit error: source_anchor_not_unique. The complete batch was rejected. Use the original numbered files, exact search text beginning at startLine, and nonoverlapping ranges.",
+      "visible": null
+    },
+    {
+      "id": "case-5-3-direct-strong-draft",
+      "branch": "direct-strong",
+      "stage": "draft",
+      "model": "openai/gpt-6.1-sol",
+      "costMicros": 2723,
+      "normalizedMicros": 9884,
+      "responseIdentitySha256": "8fb75834ccd4f747ca9c5daa7a7681ad09f8002eac4125b9eef03a4058394f60",
+      "journalSha256": "77654e3d697a765244cd91306a90b2ef87416df817a4217e32e3225cf9e761e4",
+      "requestSha256": "f5998cae7e0892b0e1d78498691877eaf00910ee85585b5b60559bce1fd5dfd7",
+      "filesSha256": {
+        "slackevents/parsers.go": "e2f9ead08d39928fcfb574643ef9a2c1d0a7f8a5df2f32e86290a0d90fb48ac2"
+      },
+      "patch": "fusion-broad-paired-patches/case-5-3-direct-strong-draft.patch",
+      "patchSha256": "b1906a0571a556905aa30b312130048f83e08ca2ada5cb187975f7014388baa3",
+      "artifactRejection": null,
+      "visible": {
+        "receiptSha256": "906f9aa7d2856bd598e22feb536bd1aeb6ea1beea557c532085e69f3acbe13bf",
+        "valid": true,
+        "passed": true,
+        "kind": null
+      }
+    },
+    {
+      "id": "case-5-3-prefix-draft",
+      "branch": "prefix",
+      "stage": "draft",
+      "model": "openai/gpt-6-luna",
+      "costMicros": 407,
+      "normalizedMicros": 746,
+      "responseIdentitySha256": "0e2b3d806b0baac920f12a3f999f19ef32d114fdb7c8aa26f25369e5d7427cf8",
+      "journalSha256": "de4d6a1fd894cfd63374f369e320b56fa169d2ee31bfe27d3361d05e60308b90",
+      "requestSha256": "aaaa4464d8ad4c3eb25da11373273c44fac3146989e26a4c74391d9bc715dd54",
+      "filesSha256": {
+        "slackevents/parsers.go": "5bdb331cff93a2e3dffdfbcdca97581ca917b82042fad42d1d7e5a1c9ba23a39"
+      },
+      "patch": "fusion-broad-paired-patches/case-5-3-prefix-draft.patch",
+      "patchSha256": "441b83040fcdc87eb29330ce217aae44c0d02ab6d244e766a680335d2f27ee14",
+      "artifactRejection": null,
+      "visible": {
+        "receiptSha256": "39f1a788a186d75c0502516466d438da685e3a47e704cd6386f7cea8940d9ebf",
+        "valid": true,
+        "passed": true,
+        "kind": null
+      }
+    },
+    {
+      "id": "case-6-3-prefix-draft",
+      "branch": "prefix",
+      "stage": "draft",
+      "model": "openai/gpt-6-luna",
+      "costMicros": 314,
+      "normalizedMicros": 648,
+      "responseIdentitySha256": "205c78b0a7284a9ab0c76dd84aa7758985c9b2ebb9596a7a3ad60ba3d7e62075",
+      "journalSha256": "8d7d98e0593eb8abdb7ad3f4f660fd2bfabfd8195b900b6b16c83c54a7614f64",
+      "requestSha256": "e663acf48bb71965f49507a6d05aa0512ec81077b479d1baba1a430e37e40f9e",
+      "filesSha256": {
+        "internal/encoding/defval/default.go": "2ec7a1ef4aa6710853d0f7003310f6808ea804adc0c495021814ca7541cdbb80"
+      },
+      "patch": "fusion-broad-paired-patches/case-6-3-prefix-draft.patch",
+      "patchSha256": "cbec81813cfb4b74aa7a33ea4ee92a734431b9a8e7c03e7e470d661d72f6c972",
+      "artifactRejection": null,
+      "visible": {
+        "receiptSha256": "177df603c572c0578de41056f7cd677bb070ad8b9bcaff9ff1622610e09783b6",
+        "valid": true,
+        "passed": true,
+        "kind": null
+      }
+    },
+    {
+      "id": "case-6-3-direct-strong-draft",
+      "branch": "direct-strong",
+      "stage": "draft",
+      "model": "openai/gpt-6.1-sol",
+      "costMicros": 3609,
+      "normalizedMicros": 10680,
+      "responseIdentitySha256": "dfdbc6968a8b701da60b53becbf14ca8f9c38cc9893792f0d41f320a0833a683",
+      "journalSha256": "9cfc04db0775edba4fc7f90db9a054f2b98aa8576400dab8f1c0ee0a3f1408d7",
+      "requestSha256": "b2854a0c9b837da60e2c47c885a47416bd99a05a2aa921af9c1c50db86591c6e",
+      "filesSha256": {
+        "internal/encoding/defval/default.go": "2ec7a1ef4aa6710853d0f7003310f6808ea804adc0c495021814ca7541cdbb80"
+      },
+      "patch": "fusion-broad-paired-patches/case-6-3-direct-strong-draft.patch",
+      "patchSha256": "cbec81813cfb4b74aa7a33ea4ee92a734431b9a8e7c03e7e470d661d72f6c972",
+      "artifactRejection": null,
+      "visible": {
+        "receiptSha256": "798377f406b3879158916a0466d490d8852bfe07184196024c2a23c7edaf99e0",
+        "valid": true,
+        "passed": true,
+        "kind": null
+      }
+    }
+  ],
+  "comparisons": [
+    {
+      "task": "case-1",
+      "repeat": 1,
+      "order": [
+        "repair-first",
+        "strong-fallback"
+      ],
+      "directFirst": true,
+      "physicalCalls": [
+        {
+          "branch": "prefix",
+          "stage": "draft",
+          "model": "openai/gpt-6-luna",
+          "costMicros": 725
+        }
+      ],
+      "physicalCostMicros": 725,
+      "prefixPassed": true,
+      "prefixElapsedMs": 13482.630209000003,
+      "branches": {
+        "repair-first": {
+          "lastStage": "draft",
+          "tailCostMicros": 0,
+          "tailElapsedMs": 0,
+          "attributedCostMicros": 725,
+          "attributedElapsedMs": 13482.630209000003
+        },
+        "strong-fallback": {
+          "lastStage": "draft",
+          "tailCostMicros": 0,
+          "tailElapsedMs": 0,
+          "attributedCostMicros": 725,
+          "attributedElapsedMs": 13482.630209000003
+        }
+      }
+    },
+    {
+      "task": "case-2",
+      "repeat": 1,
+      "order": [
+        "strong-fallback",
+        "repair-first"
+      ],
+      "directFirst": false,
+      "physicalCalls": [
+        {
+          "branch": "prefix",
+          "stage": "draft",
+          "model": "openai/gpt-6-luna",
+          "costMicros": 1271
+        }
+      ],
+      "physicalCostMicros": 1271,
+      "prefixPassed": true,
+      "prefixElapsedMs": 23958.037417,
+      "branches": {
+        "strong-fallback": {
+          "lastStage": "draft",
+          "tailCostMicros": 0,
+          "tailElapsedMs": 0,
+          "attributedCostMicros": 1271,
+          "attributedElapsedMs": 23958.037417
+        },
+        "repair-first": {
+          "lastStage": "draft",
+          "tailCostMicros": 0,
+          "tailElapsedMs": 0,
+          "attributedCostMicros": 1271,
+          "attributedElapsedMs": 23958.037417
+        }
+      }
+    },
+    {
+      "task": "case-3",
+      "repeat": 1,
+      "order": [
+        "repair-first",
+        "strong-fallback"
+      ],
+      "directFirst": true,
+      "physicalCalls": [
+        {
+          "branch": "prefix",
+          "stage": "draft",
+          "model": "openai/gpt-6-luna",
+          "costMicros": 502
+        }
+      ],
+      "physicalCostMicros": 502,
+      "prefixPassed": true,
+      "prefixElapsedMs": 6027.945958000011,
+      "branches": {
+        "repair-first": {
+          "lastStage": "draft",
+          "tailCostMicros": 0,
+          "tailElapsedMs": 0,
+          "attributedCostMicros": 502,
+          "attributedElapsedMs": 6027.945958000011
+        },
+        "strong-fallback": {
+          "lastStage": "draft",
+          "tailCostMicros": 0,
+          "tailElapsedMs": 0,
+          "attributedCostMicros": 502,
+          "attributedElapsedMs": 6027.945958000011
+        }
+      }
+    },
+    {
+      "task": "case-4",
+      "repeat": 1,
+      "order": [
+        "strong-fallback",
+        "repair-first"
+      ],
+      "directFirst": false,
+      "physicalCalls": [
+        {
+          "branch": "prefix",
+          "stage": "draft",
+          "model": "openai/gpt-6-luna",
+          "costMicros": 786
+        }
+      ],
+      "physicalCostMicros": 786,
+      "prefixPassed": true,
+      "prefixElapsedMs": 14029.70537499999,
+      "branches": {
+        "strong-fallback": {
+          "lastStage": "draft",
+          "tailCostMicros": 0,
+          "tailElapsedMs": 0,
+          "attributedCostMicros": 786,
+          "attributedElapsedMs": 14029.70537499999
+        },
+        "repair-first": {
+          "lastStage": "draft",
+          "tailCostMicros": 0,
+          "tailElapsedMs": 0,
+          "attributedCostMicros": 786,
+          "attributedElapsedMs": 14029.70537499999
+        }
+      }
+    },
+    {
+      "task": "case-5",
+      "repeat": 1,
+      "order": [
+        "repair-first",
+        "strong-fallback"
+      ],
+      "directFirst": true,
+      "physicalCalls": [
+        {
+          "branch": "prefix",
+          "stage": "draft",
+          "model": "openai/gpt-6-luna",
+          "costMicros": 938
+        }
+      ],
+      "physicalCostMicros": 938,
+      "prefixPassed": true,
+      "prefixElapsedMs": 16620.799249999982,
+      "branches": {
+        "repair-first": {
+          "lastStage": "draft",
+          "tailCostMicros": 0,
+          "tailElapsedMs": 0,
+          "attributedCostMicros": 938,
+          "attributedElapsedMs": 16620.799249999982
+        },
+        "strong-fallback": {
+          "lastStage": "draft",
+          "tailCostMicros": 0,
+          "tailElapsedMs": 0,
+          "attributedCostMicros": 938,
+          "attributedElapsedMs": 16620.799249999982
+        }
+      }
+    },
+    {
+      "task": "case-6",
+      "repeat": 1,
+      "order": [
+        "strong-fallback",
+        "repair-first"
+      ],
+      "directFirst": false,
+      "physicalCalls": [
+        {
+          "branch": "prefix",
+          "stage": "draft",
+          "model": "openai/gpt-6-luna",
+          "costMicros": 823
+        }
+      ],
+      "physicalCostMicros": 823,
+      "prefixPassed": true,
+      "prefixElapsedMs": 10542.273625000002,
+      "branches": {
+        "strong-fallback": {
+          "lastStage": "draft",
+          "tailCostMicros": 0,
+          "tailElapsedMs": 0,
+          "attributedCostMicros": 823,
+          "attributedElapsedMs": 10542.273625000002
+        },
+        "repair-first": {
+          "lastStage": "draft",
+          "tailCostMicros": 0,
+          "tailElapsedMs": 0,
+          "attributedCostMicros": 823,
+          "attributedElapsedMs": 10542.273625000002
+        }
+      }
+    },
+    {
+      "task": "case-1",
+      "repeat": 2,
+      "order": [
+        "strong-fallback",
+        "repair-first"
+      ],
+      "directFirst": false,
+      "physicalCalls": [
+        {
+          "branch": "prefix",
+          "stage": "draft",
+          "model": "openai/gpt-6-luna",
+          "costMicros": 183
+        }
+      ],
+      "physicalCostMicros": 183,
+      "prefixPassed": true,
+      "prefixElapsedMs": 12915.841584000009,
+      "branches": {
+        "strong-fallback": {
+          "lastStage": "draft",
+          "tailCostMicros": 0,
+          "tailElapsedMs": 0,
+          "attributedCostMicros": 183,
+          "attributedElapsedMs": 12915.841584000009
+        },
+        "repair-first": {
+          "lastStage": "draft",
+          "tailCostMicros": 0,
+          "tailElapsedMs": 0,
+          "attributedCostMicros": 183,
+          "attributedElapsedMs": 12915.841584000009
+        }
+      }
+    },
+    {
+      "task": "case-2",
+      "repeat": 2,
+      "order": [
+        "repair-first",
+        "strong-fallback"
+      ],
+      "directFirst": true,
+      "physicalCalls": [
+        {
+          "branch": "prefix",
+          "stage": "draft",
+          "model": "openai/gpt-6-luna",
+          "costMicros": 1347
+        }
+      ],
+      "physicalCostMicros": 1347,
+      "prefixPassed": true,
+      "prefixElapsedMs": 25738.839290999982,
+      "branches": {
+        "repair-first": {
+          "lastStage": "draft",
+          "tailCostMicros": 0,
+          "tailElapsedMs": 0,
+          "attributedCostMicros": 1347,
+          "attributedElapsedMs": 25738.839290999982
+        },
+        "strong-fallback": {
+          "lastStage": "draft",
+          "tailCostMicros": 0,
+          "tailElapsedMs": 0,
+          "attributedCostMicros": 1347,
+          "attributedElapsedMs": 25738.839290999982
+        }
+      }
+    },
+    {
+      "task": "case-3",
+      "repeat": 2,
+      "order": [
+        "strong-fallback",
+        "repair-first"
+      ],
+      "directFirst": false,
+      "physicalCalls": [
+        {
+          "branch": "prefix",
+          "stage": "draft",
+          "model": "openai/gpt-6-luna",
+          "costMicros": 144
+        }
+      ],
+      "physicalCostMicros": 144,
+      "prefixPassed": true,
+      "prefixElapsedMs": 9358.861833999981,
+      "branches": {
+        "strong-fallback": {
+          "lastStage": "draft",
+          "tailCostMicros": 0,
+          "tailElapsedMs": 0,
+          "attributedCostMicros": 144,
+          "attributedElapsedMs": 9358.861833999981
+        },
+        "repair-first": {
+          "lastStage": "draft",
+          "tailCostMicros": 0,
+          "tailElapsedMs": 0,
+          "attributedCostMicros": 144,
+          "attributedElapsedMs": 9358.861833999981
+        }
+      }
+    },
+    {
+      "task": "case-4",
+      "repeat": 2,
+      "order": [
+        "repair-first",
+        "strong-fallback"
+      ],
+      "directFirst": true,
+      "physicalCalls": [
+        {
+          "branch": "prefix",
+          "stage": "draft",
+          "model": "openai/gpt-6-luna",
+          "costMicros": 748
+        }
+      ],
+      "physicalCostMicros": 748,
+      "prefixPassed": true,
+      "prefixElapsedMs": 21896.801750000042,
+      "branches": {
+        "repair-first": {
+          "lastStage": "draft",
+          "tailCostMicros": 0,
+          "tailElapsedMs": 0,
+          "attributedCostMicros": 748,
+          "attributedElapsedMs": 21896.801750000042
+        },
+        "strong-fallback": {
+          "lastStage": "draft",
+          "tailCostMicros": 0,
+          "tailElapsedMs": 0,
+          "attributedCostMicros": 748,
+          "attributedElapsedMs": 21896.801750000042
+        }
+      }
+    },
+    {
+      "task": "case-5",
+      "repeat": 2,
+      "order": [
+        "strong-fallback",
+        "repair-first"
+      ],
+      "directFirst": false,
+      "physicalCalls": [
+        {
+          "branch": "prefix",
+          "stage": "draft",
+          "model": "openai/gpt-6-luna",
+          "costMicros": 415
+        }
+      ],
+      "physicalCostMicros": 415,
+      "prefixPassed": true,
+      "prefixElapsedMs": 15508.260791000037,
+      "branches": {
+        "strong-fallback": {
+          "lastStage": "draft",
+          "tailCostMicros": 0,
+          "tailElapsedMs": 0,
+          "attributedCostMicros": 415,
+          "attributedElapsedMs": 15508.260791000037
+        },
+        "repair-first": {
+          "lastStage": "draft",
+          "tailCostMicros": 0,
+          "tailElapsedMs": 0,
+          "attributedCostMicros": 415,
+          "attributedElapsedMs": 15508.260791000037
+        }
+      }
+    },
+    {
+      "task": "case-6",
+      "repeat": 2,
+      "order": [
+        "repair-first",
+        "strong-fallback"
+      ],
+      "directFirst": true,
+      "physicalCalls": [
+        {
+          "branch": "prefix",
+          "stage": "draft",
+          "model": "openai/gpt-6-luna",
+          "costMicros": 375
+        }
+      ],
+      "physicalCostMicros": 375,
+      "prefixPassed": true,
+      "prefixElapsedMs": 10217.147708000033,
+      "branches": {
+        "repair-first": {
+          "lastStage": "draft",
+          "tailCostMicros": 0,
+          "tailElapsedMs": 0,
+          "attributedCostMicros": 375,
+          "attributedElapsedMs": 10217.147708000033
+        },
+        "strong-fallback": {
+          "lastStage": "draft",
+          "tailCostMicros": 0,
+          "tailElapsedMs": 0,
+          "attributedCostMicros": 375,
+          "attributedElapsedMs": 10217.147708000033
+        }
+      }
+    },
+    {
+      "task": "case-1",
+      "repeat": 3,
+      "order": [
+        "repair-first",
+        "strong-fallback"
+      ],
+      "directFirst": true,
+      "physicalCalls": [
+        {
+          "branch": "prefix",
+          "stage": "draft",
+          "model": "openai/gpt-6-luna",
+          "costMicros": 180
+        }
+      ],
+      "physicalCostMicros": 180,
+      "prefixPassed": true,
+      "prefixElapsedMs": 9051.736124999996,
+      "branches": {
+        "repair-first": {
+          "lastStage": "draft",
+          "tailCostMicros": 0,
+          "tailElapsedMs": 0,
+          "attributedCostMicros": 180,
+          "attributedElapsedMs": 9051.736124999996
+        },
+        "strong-fallback": {
+          "lastStage": "draft",
+          "tailCostMicros": 0,
+          "tailElapsedMs": 0,
+          "attributedCostMicros": 180,
+          "attributedElapsedMs": 9051.736124999996
+        }
+      }
+    },
+    {
+      "task": "case-2",
+      "repeat": 3,
+      "order": [
+        "strong-fallback",
+        "repair-first"
+      ],
+      "directFirst": false,
+      "physicalCalls": [
+        {
+          "branch": "prefix",
+          "stage": "draft",
+          "model": "openai/gpt-6-luna",
+          "costMicros": 1233
+        }
+      ],
+      "physicalCostMicros": 1233,
+      "prefixPassed": true,
+      "prefixElapsedMs": 23472.058042000048,
+      "branches": {
+        "strong-fallback": {
+          "lastStage": "draft",
+          "tailCostMicros": 0,
+          "tailElapsedMs": 0,
+          "attributedCostMicros": 1233,
+          "attributedElapsedMs": 23472.058042000048
+        },
+        "repair-first": {
+          "lastStage": "draft",
+          "tailCostMicros": 0,
+          "tailElapsedMs": 0,
+          "attributedCostMicros": 1233,
+          "attributedElapsedMs": 23472.058042000048
+        }
+      }
+    },
+    {
+      "task": "case-3",
+      "repeat": 3,
+      "order": [
+        "repair-first",
+        "strong-fallback"
+      ],
+      "directFirst": true,
+      "physicalCalls": [
+        {
+          "branch": "prefix",
+          "stage": "draft",
+          "model": "openai/gpt-6-luna",
+          "costMicros": 108
+        }
+      ],
+      "physicalCostMicros": 108,
+      "prefixPassed": true,
+      "prefixElapsedMs": 7452.895790999988,
+      "branches": {
+        "repair-first": {
+          "lastStage": "draft",
+          "tailCostMicros": 0,
+          "tailElapsedMs": 0,
+          "attributedCostMicros": 108,
+          "attributedElapsedMs": 7452.895790999988
+        },
+        "strong-fallback": {
+          "lastStage": "draft",
+          "tailCostMicros": 0,
+          "tailElapsedMs": 0,
+          "attributedCostMicros": 108,
+          "attributedElapsedMs": 7452.895790999988
+        }
+      }
+    },
+    {
+      "task": "case-4",
+      "repeat": 3,
+      "order": [
+        "strong-fallback",
+        "repair-first"
+      ],
+      "directFirst": false,
+      "physicalCalls": [
+        {
+          "branch": "prefix",
+          "stage": "draft",
+          "model": "openai/gpt-6-luna",
+          "costMicros": 767
+        },
+        {
+          "branch": "strong-fallback",
+          "stage": "strong-fallback",
+          "model": "openai/gpt-6.1-sol",
+          "costMicros": 8870
+        },
+        {
+          "branch": "repair-first",
+          "stage": "draft-repair",
+          "model": "openai/gpt-6-luna",
+          "costMicros": 1166
+        }
+      ],
+      "physicalCostMicros": 10803,
+      "prefixPassed": false,
+      "prefixElapsedMs": 47907.310457999934,
+      "branches": {
+        "strong-fallback": {
+          "lastStage": "strong-fallback",
+          "tailCostMicros": 8870,
+          "tailElapsedMs": 21198.178624999942,
+          "attributedCostMicros": 9637,
+          "attributedElapsedMs": 69105.48908299988
+        },
+        "repair-first": {
+          "lastStage": "draft-repair",
+          "tailCostMicros": 1166,
+          "tailElapsedMs": 20924.1028750001,
+          "attributedCostMicros": 1933,
+          "attributedElapsedMs": 68831.41333300003
+        }
+      }
+    },
+    {
+      "task": "case-5",
+      "repeat": 3,
+      "order": [
+        "repair-first",
+        "strong-fallback"
+      ],
+      "directFirst": true,
+      "physicalCalls": [
+        {
+          "branch": "prefix",
+          "stage": "draft",
+          "model": "openai/gpt-6-luna",
+          "costMicros": 407
+        }
+      ],
+      "physicalCostMicros": 407,
+      "prefixPassed": true,
+      "prefixElapsedMs": 12372.353125000023,
+      "branches": {
+        "repair-first": {
+          "lastStage": "draft",
+          "tailCostMicros": 0,
+          "tailElapsedMs": 0,
+          "attributedCostMicros": 407,
+          "attributedElapsedMs": 12372.353125000023
+        },
+        "strong-fallback": {
+          "lastStage": "draft",
+          "tailCostMicros": 0,
+          "tailElapsedMs": 0,
+          "attributedCostMicros": 407,
+          "attributedElapsedMs": 12372.353125000023
+        }
+      }
+    },
+    {
+      "task": "case-6",
+      "repeat": 3,
+      "order": [
+        "strong-fallback",
+        "repair-first"
+      ],
+      "directFirst": false,
+      "physicalCalls": [
+        {
+          "branch": "prefix",
+          "stage": "draft",
+          "model": "openai/gpt-6-luna",
+          "costMicros": 314
+        }
+      ],
+      "physicalCostMicros": 314,
+      "prefixPassed": true,
+      "prefixElapsedMs": 12849.782875000034,
+      "branches": {
+        "strong-fallback": {
+          "lastStage": "draft",
+          "tailCostMicros": 0,
+          "tailElapsedMs": 0,
+          "attributedCostMicros": 314,
+          "attributedElapsedMs": 12849.782875000034
+        },
+        "repair-first": {
+          "lastStage": "draft",
+          "tailCostMicros": 0,
+          "tailElapsedMs": 0,
+          "attributedCostMicros": 314,
+          "attributedElapsedMs": 12849.782875000034
+        }
+      }
+    }
+  ],
+  "summary": {
+    "controls": {
+      "strong-fallback": {
+        "aggregate": {
+          "cost": {
+            "uniqueTasks": 6,
+            "repeatsPerTask": 3,
+            "pairedSamples": 18,
+            "outcomes": 36,
+            "arms": {
+              "repair-first": {
+                "attempts": 18,
+                "passed": 16,
+                "costMicros": 12432,
+                "normalizedMicros": 15615
+              },
+              "strong-fallback": {
+                "attempts": 18,
+                "passed": 15,
+                "costMicros": 20136,
+                "normalizedMicros": 27401
+              }
+            },
+            "pairs": [
+              {
+                "caseId": "case-1",
+                "repeat": 1,
+                "candidatePassed": true,
+                "controlPassed": true
+              },
+              {
+                "caseId": "case-1",
+                "repeat": 2,
+                "candidatePassed": true,
+                "controlPassed": true
+              },
+              {
+                "caseId": "case-1",
+                "repeat": 3,
+                "candidatePassed": true,
+                "controlPassed": true
+              },
+              {
+                "caseId": "case-2",
+                "repeat": 1,
+                "candidatePassed": true,
+                "controlPassed": true
+              },
+              {
+                "caseId": "case-2",
+                "repeat": 2,
+                "candidatePassed": true,
+                "controlPassed": true
+              },
+              {
+                "caseId": "case-2",
+                "repeat": 3,
+                "candidatePassed": true,
+                "controlPassed": true
+              },
+              {
+                "caseId": "case-3",
+                "repeat": 1,
+                "candidatePassed": true,
+                "controlPassed": true
+              },
+              {
+                "caseId": "case-3",
+                "repeat": 2,
+                "candidatePassed": true,
+                "controlPassed": true
+              },
+              {
+                "caseId": "case-3",
+                "repeat": 3,
+                "candidatePassed": true,
+                "controlPassed": true
+              },
+              {
+                "caseId": "case-4",
+                "repeat": 1,
+                "candidatePassed": false,
+                "controlPassed": false
+              },
+              {
+                "caseId": "case-4",
+                "repeat": 2,
+                "candidatePassed": false,
+                "controlPassed": false
+              },
+              {
+                "caseId": "case-4",
+                "repeat": 3,
+                "candidatePassed": true,
+                "controlPassed": false
+              },
+              {
+                "caseId": "case-5",
+                "repeat": 1,
+                "candidatePassed": true,
+                "controlPassed": true
+              },
+              {
+                "caseId": "case-5",
+                "repeat": 2,
+                "candidatePassed": true,
+                "controlPassed": true
+              },
+              {
+                "caseId": "case-5",
+                "repeat": 3,
+                "candidatePassed": true,
+                "controlPassed": true
+              },
+              {
+                "caseId": "case-6",
+                "repeat": 1,
+                "candidatePassed": true,
+                "controlPassed": true
+              },
+              {
+                "caseId": "case-6",
+                "repeat": 2,
+                "candidatePassed": true,
+                "controlPassed": true
+              },
+              {
+                "caseId": "case-6",
+                "repeat": 3,
+                "candidatePassed": true,
+                "controlPassed": true
+              }
+            ],
+            "costRatio": 0.6174016686531585,
+            "normalizedCostRatio": 0.569869712784205,
+            "falseAccepts": 2,
+            "controlWins": 0,
+            "allPairedPass": false,
+            "localCostGain": false,
+            "qualifiedProductionGain": false
+          },
+          "timing": {
+            "arms": {
+              "repair-first": {
+                "elapsedMs": 314327.3840830002,
+                "medianElapsedMs": 13199.235896500006
+              },
+              "strong-fallback": {
+                "elapsedMs": 314601.45983300003,
+                "medianElapsedMs": 13199.235896500006
+              }
+            },
+            "elapsedRatio": 0.9991288160260117,
+            "medianElapsedRatio": 1
+          },
+          "latencyGate": true,
+          "efficiencyGate": false
+        },
+        "perTask": [
+          {
+            "caseId": "case-1",
+            "cost": {
+              "uniqueTasks": 1,
+              "repeatsPerTask": 3,
+              "pairedSamples": 3,
+              "outcomes": 6,
+              "arms": {
+                "repair-first": {
+                  "attempts": 3,
+                  "passed": 3,
+                  "costMicros": 1088,
+                  "normalizedMicros": 1816
+                },
+                "strong-fallback": {
+                  "attempts": 3,
+                  "passed": 3,
+                  "costMicros": 1088,
+                  "normalizedMicros": 1816
+                }
+              },
+              "pairs": [
+                {
+                  "caseId": "case-1",
+                  "repeat": 1,
+                  "candidatePassed": true,
+                  "controlPassed": true
+                },
+                {
+                  "caseId": "case-1",
+                  "repeat": 2,
+                  "candidatePassed": true,
+                  "controlPassed": true
+                },
+                {
+                  "caseId": "case-1",
+                  "repeat": 3,
+                  "candidatePassed": true,
+                  "controlPassed": true
+                }
+              ],
+              "costRatio": 1,
+              "normalizedCostRatio": 1,
+              "falseAccepts": 0,
+              "controlWins": 0,
+              "allPairedPass": true,
+              "localCostGain": true,
+              "qualifiedProductionGain": false
+            },
+            "timing": {
+              "arms": {
+                "repair-first": {
+                  "elapsedMs": 35450.20791800001,
+                  "medianElapsedMs": 12915.841584000009
+                },
+                "strong-fallback": {
+                  "elapsedMs": 35450.20791800001,
+                  "medianElapsedMs": 12915.841584000009
+                }
+              },
+              "elapsedRatio": 1,
+              "medianElapsedRatio": 1
+            },
+            "latencyGate": true,
+            "efficiencyGate": true
+          },
+          {
+            "caseId": "case-2",
+            "cost": {
+              "uniqueTasks": 1,
+              "repeatsPerTask": 3,
+              "pairedSamples": 3,
+              "outcomes": 6,
+              "arms": {
+                "repair-first": {
+                  "attempts": 3,
+                  "passed": 3,
+                  "costMicros": 3851,
+                  "normalizedMicros": 4135
+                },
+                "strong-fallback": {
+                  "attempts": 3,
+                  "passed": 3,
+                  "costMicros": 3851,
+                  "normalizedMicros": 4135
+                }
+              },
+              "pairs": [
+                {
+                  "caseId": "case-2",
+                  "repeat": 1,
+                  "candidatePassed": true,
+                  "controlPassed": true
+                },
+                {
+                  "caseId": "case-2",
+                  "repeat": 2,
+                  "candidatePassed": true,
+                  "controlPassed": true
+                },
+                {
+                  "caseId": "case-2",
+                  "repeat": 3,
+                  "candidatePassed": true,
+                  "controlPassed": true
+                }
+              ],
+              "costRatio": 1,
+              "normalizedCostRatio": 1,
+              "falseAccepts": 0,
+              "controlWins": 0,
+              "allPairedPass": true,
+              "localCostGain": true,
+              "qualifiedProductionGain": false
+            },
+            "timing": {
+              "arms": {
+                "repair-first": {
+                  "elapsedMs": 73168.93475000003,
+                  "medianElapsedMs": 23958.037417
+                },
+                "strong-fallback": {
+                  "elapsedMs": 73168.93475000003,
+                  "medianElapsedMs": 23958.037417
+                }
+              },
+              "elapsedRatio": 1,
+              "medianElapsedRatio": 1
+            },
+            "latencyGate": true,
+            "efficiencyGate": true
+          },
+          {
+            "caseId": "case-3",
+            "cost": {
+              "uniqueTasks": 1,
+              "repeatsPerTask": 3,
+              "pairedSamples": 3,
+              "outcomes": 6,
+              "arms": {
+                "repair-first": {
+                  "attempts": 3,
+                  "passed": 3,
+                  "costMicros": 754,
+                  "normalizedMicros": 1265
+                },
+                "strong-fallback": {
+                  "attempts": 3,
+                  "passed": 3,
+                  "costMicros": 754,
+                  "normalizedMicros": 1265
+                }
+              },
+              "pairs": [
+                {
+                  "caseId": "case-3",
+                  "repeat": 1,
+                  "candidatePassed": true,
+                  "controlPassed": true
+                },
+                {
+                  "caseId": "case-3",
+                  "repeat": 2,
+                  "candidatePassed": true,
+                  "controlPassed": true
+                },
+                {
+                  "caseId": "case-3",
+                  "repeat": 3,
+                  "candidatePassed": true,
+                  "controlPassed": true
+                }
+              ],
+              "costRatio": 1,
+              "normalizedCostRatio": 1,
+              "falseAccepts": 0,
+              "controlWins": 0,
+              "allPairedPass": true,
+              "localCostGain": true,
+              "qualifiedProductionGain": false
+            },
+            "timing": {
+              "arms": {
+                "repair-first": {
+                  "elapsedMs": 22839.70358299998,
+                  "medianElapsedMs": 7452.895790999988
+                },
+                "strong-fallback": {
+                  "elapsedMs": 22839.70358299998,
+                  "medianElapsedMs": 7452.895790999988
+                }
+              },
+              "elapsedRatio": 1,
+              "medianElapsedRatio": 1
+            },
+            "latencyGate": true,
+            "efficiencyGate": true
+          },
+          {
+            "caseId": "case-4",
+            "cost": {
+              "uniqueTasks": 1,
+              "repeatsPerTask": 3,
+              "pairedSamples": 3,
+              "outcomes": 6,
+              "arms": {
+                "repair-first": {
+                  "attempts": 3,
+                  "passed": 1,
+                  "costMicros": 3467,
+                  "normalizedMicros": 3969
+                },
+                "strong-fallback": {
+                  "attempts": 3,
+                  "passed": 0,
+                  "costMicros": 11171,
+                  "normalizedMicros": 15755
+                }
+              },
+              "pairs": [
+                {
+                  "caseId": "case-4",
+                  "repeat": 1,
+                  "candidatePassed": false,
+                  "controlPassed": false
+                },
+                {
+                  "caseId": "case-4",
+                  "repeat": 2,
+                  "candidatePassed": false,
+                  "controlPassed": false
+                },
+                {
+                  "caseId": "case-4",
+                  "repeat": 3,
+                  "candidatePassed": true,
+                  "controlPassed": false
+                }
+              ],
+              "costRatio": 0.31035717482767883,
+              "normalizedCostRatio": 0.25192002538876546,
+              "falseAccepts": 2,
+              "controlWins": 0,
+              "allPairedPass": false,
+              "localCostGain": false,
+              "qualifiedProductionGain": false
+            },
+            "timing": {
+              "arms": {
+                "repair-first": {
+                  "elapsedMs": 104757.92045800007,
+                  "medianElapsedMs": 21896.801750000042
+                },
+                "strong-fallback": {
+                  "elapsedMs": 105031.99620799991,
+                  "medianElapsedMs": 21896.801750000042
+                }
+              },
+              "elapsedRatio": 0.997390549928642,
+              "medianElapsedRatio": 1
+            },
+            "latencyGate": true,
+            "efficiencyGate": false
+          },
+          {
+            "caseId": "case-5",
+            "cost": {
+              "uniqueTasks": 1,
+              "repeatsPerTask": 3,
+              "pairedSamples": 3,
+              "outcomes": 6,
+              "arms": {
+                "repair-first": {
+                  "attempts": 3,
+                  "passed": 3,
+                  "costMicros": 1760,
+                  "normalizedMicros": 2344
+                },
+                "strong-fallback": {
+                  "attempts": 3,
+                  "passed": 3,
+                  "costMicros": 1760,
+                  "normalizedMicros": 2344
+                }
+              },
+              "pairs": [
+                {
+                  "caseId": "case-5",
+                  "repeat": 1,
+                  "candidatePassed": true,
+                  "controlPassed": true
+                },
+                {
+                  "caseId": "case-5",
+                  "repeat": 2,
+                  "candidatePassed": true,
+                  "controlPassed": true
+                },
+                {
+                  "caseId": "case-5",
+                  "repeat": 3,
+                  "candidatePassed": true,
+                  "controlPassed": true
+                }
+              ],
+              "costRatio": 1,
+              "normalizedCostRatio": 1,
+              "falseAccepts": 0,
+              "controlWins": 0,
+              "allPairedPass": true,
+              "localCostGain": true,
+              "qualifiedProductionGain": false
+            },
+            "timing": {
+              "arms": {
+                "repair-first": {
+                  "elapsedMs": 44501.41316600004,
+                  "medianElapsedMs": 15508.260791000037
+                },
+                "strong-fallback": {
+                  "elapsedMs": 44501.41316600004,
+                  "medianElapsedMs": 15508.260791000037
+                }
+              },
+              "elapsedRatio": 1,
+              "medianElapsedRatio": 1
+            },
+            "latencyGate": true,
+            "efficiencyGate": true
+          },
+          {
+            "caseId": "case-6",
+            "cost": {
+              "uniqueTasks": 1,
+              "repeatsPerTask": 3,
+              "pairedSamples": 3,
+              "outcomes": 6,
+              "arms": {
+                "repair-first": {
+                  "attempts": 3,
+                  "passed": 3,
+                  "costMicros": 1512,
+                  "normalizedMicros": 2086
+                },
+                "strong-fallback": {
+                  "attempts": 3,
+                  "passed": 3,
+                  "costMicros": 1512,
+                  "normalizedMicros": 2086
+                }
+              },
+              "pairs": [
+                {
+                  "caseId": "case-6",
+                  "repeat": 1,
+                  "candidatePassed": true,
+                  "controlPassed": true
+                },
+                {
+                  "caseId": "case-6",
+                  "repeat": 2,
+                  "candidatePassed": true,
+                  "controlPassed": true
+                },
+                {
+                  "caseId": "case-6",
+                  "repeat": 3,
+                  "candidatePassed": true,
+                  "controlPassed": true
+                }
+              ],
+              "costRatio": 1,
+              "normalizedCostRatio": 1,
+              "falseAccepts": 0,
+              "controlWins": 0,
+              "allPairedPass": true,
+              "localCostGain": true,
+              "qualifiedProductionGain": false
+            },
+            "timing": {
+              "arms": {
+                "repair-first": {
+                  "elapsedMs": 33609.20420800007,
+                  "medianElapsedMs": 10542.273625000002
+                },
+                "strong-fallback": {
+                  "elapsedMs": 33609.20420800007,
+                  "medianElapsedMs": 10542.273625000002
+                }
+              },
+              "elapsedRatio": 1,
+              "medianElapsedRatio": 1
+            },
+            "latencyGate": true,
+            "efficiencyGate": true
+          }
+        ],
+        "maximumCostRatio": 1,
+        "maximumElapsedRatio": 1.1,
+        "localEfficiencyGain": false,
+        "qualifiedProductionGain": false
+      },
+      "direct-strong": {
+        "aggregate": {
+          "cost": {
+            "uniqueTasks": 6,
+            "repeatsPerTask": 3,
+            "pairedSamples": 18,
+            "outcomes": 36,
+            "arms": {
+              "repair-first": {
+                "attempts": 18,
+                "passed": 16,
+                "costMicros": 12432,
+                "normalizedMicros": 15615
+              },
+              "direct-strong": {
+                "attempts": 18,
+                "passed": 15,
+                "costMicros": 128313,
+                "normalizedMicros": 192799
+              }
+            },
+            "pairs": [
+              {
+                "caseId": "case-1",
+                "repeat": 1,
+                "candidatePassed": true,
+                "controlPassed": true
+              },
+              {
+                "caseId": "case-1",
+                "repeat": 2,
+                "candidatePassed": true,
+                "controlPassed": true
+              },
+              {
+                "caseId": "case-1",
+                "repeat": 3,
+                "candidatePassed": true,
+                "controlPassed": true
+              },
+              {
+                "caseId": "case-2",
+                "repeat": 1,
+                "candidatePassed": true,
+                "controlPassed": true
+              },
+              {
+                "caseId": "case-2",
+                "repeat": 2,
+                "candidatePassed": true,
+                "controlPassed": true
+              },
+              {
+                "caseId": "case-2",
+                "repeat": 3,
+                "candidatePassed": true,
+                "controlPassed": true
+              },
+              {
+                "caseId": "case-3",
+                "repeat": 1,
+                "candidatePassed": true,
+                "controlPassed": true
+              },
+              {
+                "caseId": "case-3",
+                "repeat": 2,
+                "candidatePassed": true,
+                "controlPassed": true
+              },
+              {
+                "caseId": "case-3",
+                "repeat": 3,
+                "candidatePassed": true,
+                "controlPassed": true
+              },
+              {
+                "caseId": "case-4",
+                "repeat": 1,
+                "candidatePassed": false,
+                "controlPassed": false
+              },
+              {
+                "caseId": "case-4",
+                "repeat": 2,
+                "candidatePassed": false,
+                "controlPassed": false
+              },
+              {
+                "caseId": "case-4",
+                "repeat": 3,
+                "candidatePassed": true,
+                "controlPassed": false
+              },
+              {
+                "caseId": "case-5",
+                "repeat": 1,
+                "candidatePassed": true,
+                "controlPassed": true
+              },
+              {
+                "caseId": "case-5",
+                "repeat": 2,
+                "candidatePassed": true,
+                "controlPassed": true
+              },
+              {
+                "caseId": "case-5",
+                "repeat": 3,
+                "candidatePassed": true,
+                "controlPassed": true
+              },
+              {
+                "caseId": "case-6",
+                "repeat": 1,
+                "candidatePassed": true,
+                "controlPassed": true
+              },
+              {
+                "caseId": "case-6",
+                "repeat": 2,
+                "candidatePassed": true,
+                "controlPassed": true
+              },
+              {
+                "caseId": "case-6",
+                "repeat": 3,
+                "candidatePassed": true,
+                "controlPassed": true
+              }
+            ],
+            "costRatio": 0.09688807837085876,
+            "normalizedCostRatio": 0.08099108397865135,
+            "falseAccepts": 2,
+            "controlWins": 0,
+            "allPairedPass": false,
+            "localCostGain": false,
+            "qualifiedProductionGain": false
+          },
+          "timing": {
+            "arms": {
+              "repair-first": {
+                "elapsedMs": 314327.3840830002,
+                "medianElapsedMs": 13199.235896500006
+              },
+              "direct-strong": {
+                "elapsedMs": 293069.5366239998,
+                "medianElapsedMs": 14872.92539549998
+              }
+            },
+            "elapsedRatio": 1.0725351658991211,
+            "medianElapsedRatio": 0.8874673640529136
+          },
+          "latencyGate": true,
+          "efficiencyGate": false
+        },
+        "perTask": [
+          {
+            "caseId": "case-1",
+            "cost": {
+              "uniqueTasks": 1,
+              "repeatsPerTask": 3,
+              "pairedSamples": 3,
+              "outcomes": 6,
+              "arms": {
+                "repair-first": {
+                  "attempts": 3,
+                  "passed": 3,
+                  "costMicros": 1088,
+                  "normalizedMicros": 1816
+                },
+                "direct-strong": {
+                  "attempts": 3,
+                  "passed": 3,
+                  "costMicros": 19473,
+                  "normalizedMicros": 34962
+                }
+              },
+              "pairs": [
+                {
+                  "caseId": "case-1",
+                  "repeat": 1,
+                  "candidatePassed": true,
+                  "controlPassed": true
+                },
+                {
+                  "caseId": "case-1",
+                  "repeat": 2,
+                  "candidatePassed": true,
+                  "controlPassed": true
+                },
+                {
+                  "caseId": "case-1",
+                  "repeat": 3,
+                  "candidatePassed": true,
+                  "controlPassed": true
+                }
+              ],
+              "costRatio": 0.05587223334873928,
+              "normalizedCostRatio": 0.051942108575024314,
+              "falseAccepts": 0,
+              "controlWins": 0,
+              "allPairedPass": true,
+              "localCostGain": true,
+              "qualifiedProductionGain": false
+            },
+            "timing": {
+              "arms": {
+                "repair-first": {
+                  "elapsedMs": 35450.20791800001,
+                  "medianElapsedMs": 12915.841584000009
+                },
+                "direct-strong": {
+                  "elapsedMs": 44435.36304099996,
+                  "medianElapsedMs": 14857.861374999993
+                }
+              },
+              "elapsedRatio": 0.7977926923943558,
+              "medianElapsedRatio": 0.8692934506531573
+            },
+            "latencyGate": true,
+            "efficiencyGate": true
+          },
+          {
+            "caseId": "case-2",
+            "cost": {
+              "uniqueTasks": 1,
+              "repeatsPerTask": 3,
+              "pairedSamples": 3,
+              "outcomes": 6,
+              "arms": {
+                "repair-first": {
+                  "attempts": 3,
+                  "passed": 3,
+                  "costMicros": 3851,
+                  "normalizedMicros": 4135
+                },
+                "direct-strong": {
+                  "attempts": 3,
+                  "passed": 3,
+                  "costMicros": 30059,
+                  "normalizedMicros": 36108
+                }
+              },
+              "pairs": [
+                {
+                  "caseId": "case-2",
+                  "repeat": 1,
+                  "candidatePassed": true,
+                  "controlPassed": true
+                },
+                {
+                  "caseId": "case-2",
+                  "repeat": 2,
+                  "candidatePassed": true,
+                  "controlPassed": true
+                },
+                {
+                  "caseId": "case-2",
+                  "repeat": 3,
+                  "candidatePassed": true,
+                  "controlPassed": true
+                }
+              ],
+              "costRatio": 0.12811470774144182,
+              "normalizedCostRatio": 0.1145175584358037,
+              "falseAccepts": 0,
+              "controlWins": 0,
+              "allPairedPass": true,
+              "localCostGain": true,
+              "qualifiedProductionGain": false
+            },
+            "timing": {
+              "arms": {
+                "repair-first": {
+                  "elapsedMs": 73168.93475000003,
+                  "medianElapsedMs": 23958.037417
+                },
+                "direct-strong": {
+                  "elapsedMs": 82185.44241599996,
+                  "medianElapsedMs": 27851.367583
+                }
+              },
+              "elapsedRatio": 0.8902906962481157,
+              "medianElapsedRatio": 0.860210449113586
+            },
+            "latencyGate": true,
+            "efficiencyGate": true
+          },
+          {
+            "caseId": "case-3",
+            "cost": {
+              "uniqueTasks": 1,
+              "repeatsPerTask": 3,
+              "pairedSamples": 3,
+              "outcomes": 6,
+              "arms": {
+                "repair-first": {
+                  "attempts": 3,
+                  "passed": 3,
+                  "costMicros": 754,
+                  "normalizedMicros": 1265
+                },
+                "direct-strong": {
+                  "attempts": 3,
+                  "passed": 3,
+                  "costMicros": 10623,
+                  "normalizedMicros": 21492
+                }
+              },
+              "pairs": [
+                {
+                  "caseId": "case-3",
+                  "repeat": 1,
+                  "candidatePassed": true,
+                  "controlPassed": true
+                },
+                {
+                  "caseId": "case-3",
+                  "repeat": 2,
+                  "candidatePassed": true,
+                  "controlPassed": true
+                },
+                {
+                  "caseId": "case-3",
+                  "repeat": 3,
+                  "candidatePassed": true,
+                  "controlPassed": true
+                }
+              ],
+              "costRatio": 0.07097806645956886,
+              "normalizedCostRatio": 0.05885911036664806,
+              "falseAccepts": 0,
+              "controlWins": 0,
+              "allPairedPass": true,
+              "localCostGain": true,
+              "qualifiedProductionGain": false
+            },
+            "timing": {
+              "arms": {
+                "repair-first": {
+                  "elapsedMs": 22839.70358299998,
+                  "medianElapsedMs": 7452.895790999988
+                },
+                "direct-strong": {
+                  "elapsedMs": 28203.930333999946,
+                  "medianElapsedMs": 9711.213707999967
+                }
+              },
+              "elapsedRatio": 0.8098057012808115,
+              "medianElapsedRatio": 0.7674525569198826
+            },
+            "latencyGate": true,
+            "efficiencyGate": true
+          },
+          {
+            "caseId": "case-4",
+            "cost": {
+              "uniqueTasks": 1,
+              "repeatsPerTask": 3,
+              "pairedSamples": 3,
+              "outcomes": 6,
+              "arms": {
+                "repair-first": {
+                  "attempts": 3,
+                  "passed": 1,
+                  "costMicros": 3467,
+                  "normalizedMicros": 3969
+                },
+                "direct-strong": {
+                  "attempts": 3,
+                  "passed": 0,
+                  "costMicros": 30424,
+                  "normalizedMicros": 37784
+                }
+              },
+              "pairs": [
+                {
+                  "caseId": "case-4",
+                  "repeat": 1,
+                  "candidatePassed": false,
+                  "controlPassed": false
+                },
+                {
+                  "caseId": "case-4",
+                  "repeat": 2,
+                  "candidatePassed": false,
+                  "controlPassed": false
+                },
+                {
+                  "caseId": "case-4",
+                  "repeat": 3,
+                  "candidatePassed": true,
+                  "controlPassed": false
+                }
+              ],
+              "costRatio": 0.1139560872995004,
+              "normalizedCostRatio": 0.10504446326487402,
+              "falseAccepts": 2,
+              "controlWins": 0,
+              "allPairedPass": false,
+              "localCostGain": false,
+              "qualifiedProductionGain": false
+            },
+            "timing": {
+              "arms": {
+                "repair-first": {
+                  "elapsedMs": 104757.92045800007,
+                  "medianElapsedMs": 21896.801750000042
+                },
+                "direct-strong": {
+                  "elapsedMs": 55145.124291000015,
+                  "medianElapsedMs": 18148.718082999985
+                }
+              },
+              "elapsedRatio": 1.8996769307326982,
+              "medianElapsedRatio": 1.2065205735115203
+            },
+            "latencyGate": false,
+            "efficiencyGate": false
+          },
+          {
+            "caseId": "case-5",
+            "cost": {
+              "uniqueTasks": 1,
+              "repeatsPerTask": 3,
+              "pairedSamples": 3,
+              "outcomes": 6,
+              "arms": {
+                "repair-first": {
+                  "attempts": 3,
+                  "passed": 3,
+                  "costMicros": 1760,
+                  "normalizedMicros": 2344
+                },
+                "direct-strong": {
+                  "attempts": 3,
+                  "passed": 3,
+                  "costMicros": 17955,
+                  "normalizedMicros": 30392
+                }
+              },
+              "pairs": [
+                {
+                  "caseId": "case-5",
+                  "repeat": 1,
+                  "candidatePassed": true,
+                  "controlPassed": true
+                },
+                {
+                  "caseId": "case-5",
+                  "repeat": 2,
+                  "candidatePassed": true,
+                  "controlPassed": true
+                },
+                {
+                  "caseId": "case-5",
+                  "repeat": 3,
+                  "candidatePassed": true,
+                  "controlPassed": true
+                }
+              ],
+              "costRatio": 0.09802283486494012,
+              "normalizedCostRatio": 0.07712555935772572,
+              "falseAccepts": 0,
+              "controlWins": 0,
+              "allPairedPass": true,
+              "localCostGain": true,
+              "qualifiedProductionGain": false
+            },
+            "timing": {
+              "arms": {
+                "repair-first": {
+                  "elapsedMs": 44501.41316600004,
+                  "medianElapsedMs": 15508.260791000037
+                },
+                "direct-strong": {
+                  "elapsedMs": 42460.19191700005,
+                  "medianElapsedMs": 15106.365875000018
+                }
+              },
+              "elapsedRatio": 1.0480737640797788,
+              "medianElapsedRatio": 1.0266043414627688
+            },
+            "latencyGate": true,
+            "efficiencyGate": true
+          },
+          {
+            "caseId": "case-6",
+            "cost": {
+              "uniqueTasks": 1,
+              "repeatsPerTask": 3,
+              "pairedSamples": 3,
+              "outcomes": 6,
+              "arms": {
+                "repair-first": {
+                  "attempts": 3,
+                  "passed": 3,
+                  "costMicros": 1512,
+                  "normalizedMicros": 2086
+                },
+                "direct-strong": {
+                  "attempts": 3,
+                  "passed": 3,
+                  "costMicros": 19779,
+                  "normalizedMicros": 32061
+                }
+              },
+              "pairs": [
+                {
+                  "caseId": "case-6",
+                  "repeat": 1,
+                  "candidatePassed": true,
+                  "controlPassed": true
+                },
+                {
+                  "caseId": "case-6",
+                  "repeat": 2,
+                  "candidatePassed": true,
+                  "controlPassed": true
+                },
+                {
+                  "caseId": "case-6",
+                  "repeat": 3,
+                  "candidatePassed": true,
+                  "controlPassed": true
+                }
+              ],
+              "costRatio": 0.07644471409070226,
+              "normalizedCostRatio": 0.06506347275506066,
+              "falseAccepts": 0,
+              "controlWins": 0,
+              "allPairedPass": true,
+              "localCostGain": true,
+              "qualifiedProductionGain": false
+            },
+            "timing": {
+              "arms": {
+                "repair-first": {
+                  "elapsedMs": 33609.20420800007,
+                  "medianElapsedMs": 10542.273625000002
+                },
+                "direct-strong": {
+                  "elapsedMs": 40639.484624999925,
+                  "medianElapsedMs": 13603.05012499995
+                }
+              },
+              "elapsedRatio": 0.8270086227256168,
+              "medianElapsedRatio": 0.7749933675260966
+            },
+            "latencyGate": true,
+            "efficiencyGate": true
+          }
+        ],
+        "maximumCostRatio": 0.8,
+        "maximumElapsedRatio": 1.1,
+        "localEfficiencyGain": false,
+        "qualifiedProductionGain": false
+      }
+    },
+    "repairAttempts": 1,
+    "successfulRepairs": 1,
+    "cheapWins": 1,
+    "gate": false,
+    "productionQualified": false
+  },
+  "modelCalls": 38,
+  "nativeRuns": 58,
+  "newCostMicros": 149615,
+  "priorSpentOrReservedMicros": 350712256,
+  "spentOrReservedMicros": 350861871,
+  "remainingMicros": 49138129,
+  "maximumReservationMicros": 6523470,
+  "preservedHistoricalHoldMicros": 211598,
+  "receiptReplay": {
+    "status": "audited",
+    "resultSha256": "38aa3f963c959afe85c26923f328a75b87cdaa8a422c9b93e3c5da3e2614f974",
+    "generationReceipts": 38,
+    "nativeReceipts": 58,
+    "sourceCount": 6,
+    "selectionCount": 72,
+    "newModelCalls": 0,
+    "newNativeRuns": 0
+  },
+  "productionQualified": false,
+  "heldOutEligible": false,
+  "rawReceiptsPublished": false,
+  "qualification": {
+    "protocolSha256": "7b5f4864907ba4c6d9659a2c7982a19d9dcd855b9275af2ecb441fdc9300f86f",
+    "resultSha256": "7b829e6af7caee0fd3f1cf5098a6db3715ff41f8ee573896f6c6666ad1576c7b",
+    "sourceCount": 6,
+    "nativeRuns": 18,
+    "referencePublicPasses": 6,
+    "referenceFullPasses": 6,
+    "originalPublicFailures": 6,
+    "projectionsUnchanged": true
+  }
+}

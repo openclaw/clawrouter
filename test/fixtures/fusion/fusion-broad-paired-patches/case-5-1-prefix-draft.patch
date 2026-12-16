@@ -1,0 +1,17 @@
+--- a/slackevents/parsers.go
++++ b/slackevents/parsers.go
+@@ -93,7 +93,13 @@
+ func parseInnerEvent(e *EventsAPICallbackEvent) (EventsAPIEvent, error) {
+ 	iE := &slack.Event{}
+ 	rawInnerJSON := e.InnerEvent
+-	err := json.Unmarshal(*rawInnerJSON, iE)
++	err := errors.New("inner Event is missing")
++	if rawInnerJSON != nil {
++		err = json.Unmarshal(*rawInnerJSON, iE)
++	}
++	if err == nil && iE.Type == "" {
++		err = errors.New("inner Event type is missing")
++	}
+ 	if err != nil {
+ 		return EventsAPIEvent{
+ 			e.Token,

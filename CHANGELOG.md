@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Validate shared-draft Fusion comparisons without counting cheap-only successes or duplicated repair calls as collaboration gains.
+
 - Record the incremental repair-context comparison with explicit edit baselines, quality regression and cache-sensitive cost estimates.
 
 - Record the failed TOML repair-effort replication and the instability of the earlier three successful repair draws.

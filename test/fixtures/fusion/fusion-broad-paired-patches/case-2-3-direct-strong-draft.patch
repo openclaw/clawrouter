@@ -1,0 +1,35 @@
+--- a/jwt/claims.go
++++ b/jwt/claims.go
+@@ -18,6 +18,7 @@
+ package jwt
+ 
+ import (
++	"math"
+ 	"strconv"
+ 	"time"
+ 
+@@ -65,11 +66,22 @@
+ 	s := string(b)
+ 
+ 	f, err := strconv.ParseFloat(s, 64)
+-	if err != nil {
++	// Check before converting: out-of-range float-to-integer conversions
++	// are implementation-dependent. The upper bound is exclusive because
++	// float64 cannot distinguish MaxInt64 from 1<<63.
++	if err != nil || math.IsNaN(f) || f < -(1<<63) || f >= 1<<63 {
+ 		return ErrUnmarshalNumericDate
+ 	}
+ 
+-	*n = NumericDate(f)
++	seconds := int64(f)
++	// time.Unix adds the offset from year 1 to the Unix epoch to its
++	// seconds argument. Reject values that would overflow that addition.
++	const unixToInternal = 62135596800
++	if seconds > (1<<63-1)-unixToInternal {
++		return ErrUnmarshalNumericDate
++	}
++
++	*n = NumericDate(seconds)
+ 	return nil
+ }
+ 
