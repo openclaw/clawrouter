@@ -189,7 +189,7 @@ export async function runDirectReviewWorkflow({ model, artifact, initialCostMicr
  * budget before dispatch, report the actual cost, and honor signal. Errors stop
  * the workflow; they never authorize another provider call or a model fallback.
  */
-export async function runVerifiedWorkflow({ models, invoke, verify, recoverArtifact, onStep = () => {}, strategy = 'fusion',
+export async function runVerifiedWorkflow({ models, invoke, verify, recoverArtifact, shouldRepairDraft, onStep = () => {}, strategy = 'fusion',
   fallbackMode = 'fresh', fallbackAttempts = 1, draftAttempts = 1, repairMissingDraft = true, maxAttempts,
   deadlineMs = 900000, signal: callerSignal }) {
   const requiredModels = strategy === 'cascade' ? ['draft', 'repair'] : ['draft', 'repair', 'compiler'];
@@ -202,6 +202,7 @@ export async function runVerifiedWorkflow({ models, invoke, verify, recoverArtif
     || ![1, 2].includes(fallbackAttempts) || (fallbackAttempts !== 1 && strategy !== 'cascade')
     || typeof invoke !== 'function' || typeof verify !== 'function' || typeof onStep !== 'function'
     || (recoverArtifact !== undefined && typeof recoverArtifact !== 'function')
+    || (shouldRepairDraft !== undefined && (typeof shouldRepairDraft !== 'function' || strategy !== 'cascade'))
     || !models || requiredModels.some(k => !validModel(models[k]))
     || (models.compiler !== undefined && !validModel(models.compiler))
     || (models.runtimeRepair !== undefined && !validModel(models.runtimeRepair))
@@ -271,7 +272,13 @@ export async function runVerifiedWorkflow({ models, invoke, verify, recoverArtif
   if (strategy === 'cascade') {
     let first = await attempt('draft', models.draft);
     if (acceptsDraft(first) || steps.length === callLimit) return finish(first, acceptsDraft(first));
-    if (draftAttempts === 2 && (repairMissingDraft || first.artifact !== null)) {
+    let repairDraft = draftAttempts === 2 && (repairMissingDraft || first.artifact !== null);
+    if (repairDraft && shouldRepairDraft !== undefined) {
+      repairDraft = await bounded(signal, () => shouldRepairDraft({ artifact: structuredClone(first.artifact),
+        verification: structuredClone(first.verification), signal }));
+      if (typeof repairDraft !== 'boolean') throw new Error('invalid_draft_repair_decision');
+    }
+    if (repairDraft) {
       first = await attempt('draft-repair', models.draft, first);
       if (acceptsDraft(first) || steps.length === callLimit) return finish(first, acceptsDraft(first));
     }
