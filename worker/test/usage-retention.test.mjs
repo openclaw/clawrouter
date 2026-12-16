@@ -35,13 +35,12 @@ test("expired backlog preserves receipts, rolling totals, projection coverage an
   }));
   const ledger = f.open(), cut = openUsageReportCut(sql, now - day, now);
   const expired = () => f.db.prepare("SELECT COUNT(*) AS n FROM usage_events WHERE occurred_at_ms < ?").get(cutoff).n;
-  // Commit the retention floor, then reopen the ledger with a clock behind it.
-  await ledger.fetch(snapshotRequest({ kind: "admin" }));
+  // Roll back after capture, before cleanup has persisted a retention cutoff.
   Date.now.mock.mockImplementation(() => now - 1000);
-  const replacement = event(1, now - 1000);
+  const replacement = event(500, now - 1000);
   assert.equal((await (await f.ingest(f.open(), replacement)).json()).outcome, "stored");
-  assert.equal(expired(), 4_032);
-  assert.equal((await (await f.ingest(ledger, event(1, cutoff - 1))).json()).outcome, "duplicate");
+  assert.equal(expired(), 4_036);
+  assert.equal((await (await f.ingest(ledger, event(500, cutoff - 500))).json()).outcome, "duplicate");
   assert.equal((await (await f.ingest(ledger, event(2, cutoff - 2))).json()).outcome, "expired_by_retention");
   for (const scope of [{ kind: "admin" }, { kind: "principal", id: "alice@example.com" }, { kind: "credential", id: "key-a" }]) {
     const expected = legacySnapshot(f.db, scope, now);
