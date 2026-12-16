@@ -621,3 +621,118 @@ test('invalid worker source windows fail before any reservation or request', asy
     });
   }
 });
+
+function admissionRepairSetup({ initial, repair, verify } = {}) {
+  return setup({ answer: (request, call) => {
+    if (call <= 2) return initial ? initial(request, call)
+      : call === 1 ? response('invalid') : response(JSON.stringify({edits: [edit('second.js', 'peer-fixed')]}));
+    if (request.body.model === 'example/cheap' && repair) return repair(request);
+    return response(JSON.stringify({edits: request.prompt.editableFiles.map(file =>
+      edit(file.path, file.path === 'first.js' ? 'fixed' : 'peer-fixed'))}));
+  }, verify: verify ?? (files => ({valid: true, assertions: 2,
+    passed: files[0].content === 'fixed' && files[1].content === 'peer-fixed'})) });
+}
+
+test('one complete rejected batch can be repaired while preserving its sibling and source view', async () => {
+  const state = admissionRepairSetup();
+  state.config.workers[0].sourceWindows = [{startLine: 1, endLine: 1}];
+  state.config.workers[0].readOnlyPaths = [];
+  state.config.workers[0].reasoningEffort = 'low';
+  const result = await runGatewayScopedRepair({...state.config, repairWorkerOnAdmissionFailure: true});
+  assert.equal(result.passed, true); assert.equal(result.costMicros, 15); assert.equal(state.requests.length, 3);
+  assert.deepEqual(state.requests[2].body.messages.slice(0, 2), state.requests[0].body.messages);
+  assert.equal(state.requests[2].body.reasoning_effort, 'low');
+  assert.match(state.requests[2].body.messages[3].content, /Edit admission rejected the batch: invalid_json/);
+  assert.deepEqual(state.checked.map(row => row.phase), ['worker-repair']);
+  assert.deepEqual(state.checked[0].files.map(file => file.content), ['fixed', 'peer-fixed']);
+  assert.deepEqual(result.admissions.map(row => row.status), ['rejected', 'admitted', 'admitted']);
+});
+
+test('admission repair is opt-in and skips multiple rejections and incomplete responses', async () => {
+  const disabled = admissionRepairSetup();
+  await runGatewayScopedRepair(disabled.config);
+  assert.equal(disabled.requests.length, 3); assert.equal(disabled.requests[2].body.model, 'example/strong');
+  for (const defect of ['multiple', 'truncated', 'empty']) {
+    const state = admissionRepairSetup({initial: (_, call) => call === 2 && defect !== 'multiple'
+      ? response(JSON.stringify({edits: [edit('second.js', 'peer-fixed')]}))
+      : defect === 'truncated' ? response('invalid', {choices: [{message: {role: 'assistant', content: 'invalid'}, finish_reason: 'length'}]})
+        : response(defect === 'empty' ? '' : 'invalid')});
+    await runGatewayScopedRepair({...state.config, repairWorkerOnAdmissionFailure: true});
+    assert.equal(state.requests.length, 3); assert.equal(state.requests[2].body.model, 'example/strong');
+  }
+});
+
+test('admission repair shares the single attempt with compiler and test repair', async () => {
+  for (const defect of ['foreign', 'invalid', 'compile', 'test']) {
+    const state = admissionRepairSetup({repair: () => response(defect === 'invalid' ? 'invalid'
+      : JSON.stringify({edits: [edit(defect === 'foreign' ? 'second.js' : 'first.js')]})),
+    verify: (_, {phase}) => phase === 'worker-repair'
+      ? {...(defect === 'compile' ? {kind: 'compile-failed'} : {}), valid: true, passed: false,
+        assertions: defect === 'compile' ? 0 : 2, workerRepair: {path: 'first.js', feedback: 'still broken'}}
+      : {valid: true, assertions: 2, passed: true}});
+    const result = await runGatewayScopedRepair({...state.config, repairWorkerOnAdmissionFailure: true,
+      repairWorkerOnCompileFailure: true, repairWorkerOnTestFailure: true});
+    assert.equal(result.passed, true); assert.equal(state.requests.length, 4);
+    assert.equal(result.attempts.filter(row => row.phase === 'worker-repair').length, 1);
+    assert.equal(state.requests[3].body.model, 'example/strong');
+  }
+});
+
+test('admission repair supports a pinned replacement model', async () => {
+  const state = admissionRepairSetup();
+  const result = await runGatewayScopedRepair({...state.config, repairWorkerOnAdmissionFailure: true,
+    workerRepairModel: 'example/strong'});
+  assert.equal(result.passed, true); assert.equal(state.requests.length, 3);
+  assert.equal(state.requests[2].body.model, 'example/strong');
+  assert.equal(state.requests[2].prompt.editableFiles.length, 1);
+});
+
+test('admission repair preserves reservation, refusal and unknown-usage stops', async () => {
+  for (const defect of ['budget', 'refusal', 'usage']) {
+    const state = admissionRepairSetup({repair: () => defect === 'usage' ? response('invalid', {usage: null})
+      : response('', {choices: [{message: {role: 'assistant', content: null, refusal: 'refused'}, finish_reason: 'stop'}]})});
+    if (defect === 'budget') {
+      state.config.ledger = new SpendLedger({trialBudgetMicros: 205, campaignBudgetMicros: 205, priorCostMicros: 0}, async () => {});
+      const bodies = new WeakMap(), transport = state.config.transport;
+      state.config.transport = {...transport, prepare: body => {
+        const handle = transport.prepare(body); bodies.set(handle, body); return handle;
+      }};
+      state.config.pricing.quote = handle => bodies.get(handle).messages.length > 2 ? 200 : 100;
+    }
+    await assert.rejects(runGatewayScopedRepair({...state.config, repairWorkerOnAdmissionFailure: true}));
+    assert.equal(state.requests.length, defect === 'budget' ? 2 : 3);
+    assert.equal(state.requests.some(row => row.body.model === 'example/strong'), false);
+    assert.equal(state.config.ledger.attempts.length, defect === 'budget' ? 2 : 3);
+  }
+});
+
+test('admission repair option is validated before dispatch', async () => {
+  const state = admissionRepairSetup();
+  await assert.rejects(runGatewayScopedRepair({...state.config, repairWorkerOnAdmissionFailure: 'true'}), /invalid_gateway_repair/);
+  assert.equal(state.requests.length, 0);
+});
+
+test('an ambiguous anchor gets bounded correction guidance rather than verifier feedback', async () => {
+  const state = admissionRepairSetup({initial: (_, call) => response(JSON.stringify({edits: [
+    call === 1 ? {path: 'first.js', startLine: 2, search: 'broken', replace: 'fixed'} : edit('second.js', 'peer-fixed')]}))});
+  state.config.originals[0].content = 'broken\nx\nbroken';
+  state.config.expectedDigests['first.js'] = hash('broken\nx\nbroken');
+  state.config.relocateUniqueSearch = true;
+  state.config.verify = files => ({valid: true, assertions: 2, passed: files[0].content === 'fixed\nx\nbroken'});
+  const result = await runGatewayScopedRepair({...state.config, repairWorkerOnAdmissionFailure: true});
+  assert.equal(result.passed, true);
+  assert.equal(result.admissions[0].reason, 'source_anchor_not_unique');
+  assert.match(state.requests[2].body.messages[3].content, /source_anchor_not_unique/);
+});
+
+test('cancelling admission repair retains its reservation without fallback', async () => {
+  const controller = new AbortController();
+  let ready;
+  const started = new Promise(resolve => { ready = resolve; });
+  const state = admissionRepairSetup({repair: () => { ready(); return new Promise(() => {}); }});
+  const running = runGatewayScopedRepair({...state.config, repairWorkerOnAdmissionFailure: true, signal: controller.signal});
+  await started; controller.abort();
+  await assert.rejects(running);
+  assert.equal(state.requests.length, 3);
+  assert.equal(state.ledger.attempts[2].costMicros, null);
+});

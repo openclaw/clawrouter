@@ -105,3 +105,13 @@ change the existing repair and fallback limits.
  Prompts, raw responses and verifier output are not logged by the runner. The stage label `scoped-workers` names the coordinator step; actual called models are recorded per worker.
 
 This remains opt-in caller-side repair. It changes no Worker route, deployment or Fusion default. Mocked tests and replayed outputs establish integration behavior; fresh gateway calls and isolated runtime qualification are still needed before claiming a production gain.
+
+Set `repairWorkerOnAdmissionFailure: true` to permit the same single localized
+repair when exactly one worker returns a complete response that fails edit
+admission. Every sibling must have an admitted batch. The runner supplies a
+bounded rejection reason and asks for corrected anchors against the frozen
+original. Truncated, incomplete and refused responses do not qualify. The
+repair preserves the worker's source windows and read-only context, and uses
+`workerRepairModel` when configured. Admission, compiler and test repair share
+one attempt; a failed repair goes to the existing fresh fallback. Successful
+admission still requires whole-task verification. The option is off by default.
