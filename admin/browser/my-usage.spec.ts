@@ -168,27 +168,35 @@ test('filters, grouping and 30d range use exact bounded query parameters', async
   await expect(page.getByLabel('Model (exact)', { exact: true })).toHaveValue('');
 });
 
-for (const change of ['tenant move', 'unlocated grant change', 'failed bootstrap']) test('administrator My usage discards previous data on ' + change, async ({page}) => {
-  let tenantId = 'first';
-  const located = change !== 'unlocated grant change';
+for (const change of ['tenant move', 'unlocated grant change', 'failed bootstrap', 'conflicting quota', 'failed quota']) test('administrator My usage discards previous data on ' + change, async ({page}) => {
+  let changed = false;
+  const fallback = change.endsWith('quota');
   await mockUsage(page, (url, reply) => {
-    const policyId = located ? 'held' : tenantId;
-    if (url.pathname === '/v1/session') return reply({...fixtureResponses[url.pathname] as object, role:'admin',
-      entitlements:{providers:[], policies:[{policyId, budget:{configured:false, ledger:'unmetered'}}],
-        catalog:{version:'clawrouter.client-catalog.v1', scope:{authType:'access', credentialId:null, principalId:'member@example.com'}, providers:[]}}});
-    if (url.pathname === '/v1/admin/bootstrap' && change === 'failed bootstrap' && tenantId === 'second') {
-      return reply({error:{message:'Bootstrap unavailable'}}, 503);
+    const policyId = changed && change === 'unlocated grant change' ? 'replacement' : 'held';
+    const tenantId = changed && change === 'tenant move' ? 'second' : 'first';
+    const budget = {configured:false, ledger:'unmetered'};
+    const entitlements = {providers:[], policies:[{policyId, budget}], catalog:{version:'clawrouter.client-catalog.v1',
+      observedAt:new Date(fixtureNow).toISOString(), scope:{authType:'access', credentialId:null, principalId:'member@example.com'}, providers:[]}};
+    if (url.pathname === '/v1/session') return reply({...fixtureResponses[url.pathname] as object, role:'admin', entitlements:fallback ? undefined : entitlements});
+    if (url.pathname === '/v1/entitlements') return reply(entitlements);
+    if (url.pathname === '/v1/session/usage') {
+      if (changed && change === 'failed quota') return reply({error:{message:'Quota unavailable'}}, 503);
+      return reply({policies:changed ? [] : [{policyId, tenantId, budget, enabled:true}]});
     }
-    if (url.pathname === '/v1/admin/bootstrap') return reply({policies:located ? [{policyId, tenantId, enabled:true, providers:[],
-      grantRouting:{strategy:'priority', stickiness:'none', failover:true, staleState:'allow', staleAfterSeconds:300, eligibleGrants:{}}}] : [],
-      credentials:[], users:[], bindings:[], grants:[], rules:[], providers:[], connections:[], tenants:[], overview:{}, fusion:{enabled:false, adviserModels:[]}});
-    if (url.pathname.endsWith('/report') && tenantId === 'second') return reply({error:{message:'Usage unavailable'}}, 503);
+    if (url.pathname === '/v1/admin/bootstrap') {
+      if (changed && change === 'failed bootstrap') return reply({error:{message:'Bootstrap unavailable'}}, 503);
+      const policy = {policyId, tenantId, enabled:true, providers:[], grantRouting:{strategy:'priority', stickiness:'none',
+        failover:true, staleState:'allow', staleAfterSeconds:300, eligibleGrants:{}}};
+      return reply({policies:change === 'unlocated grant change' ? [] : [policy], credentials:[], users:[], bindings:[], grants:[],
+        rules:[], providers:[], connections:[], tenants:[], overview:{}, fusion:{enabled:false, adviserModels:[]}});
+    }
+    if (url.pathname.endsWith('/report') && changed) return reply({error:{message:'Usage unavailable'}}, 503);
   });
   await page.goto('/dashboard/my-usage');
   await expect(page.locator('.connectionMeta strong')).toHaveText('Connected');
   await page.getByRole('button', {name:'Refresh report', exact:true}).click();
   await expect(summary(page).locator('.personalGlance')).toBeVisible();
-  tenantId = 'second';
+  changed = true;
   await page.evaluate(() => window.dispatchEvent(new Event('focus')));
   await expect(page.locator('.connectionMeta strong')).toHaveText('Report unavailable');
   await expect(summary(page).locator('.personalGlance')).toHaveCount(0);

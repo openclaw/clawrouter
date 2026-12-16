@@ -93,13 +93,13 @@ export function useConsoleController({ session, credentialOwner, request, scope,
     if (!personalActive) return;
     const held = (session.value.entitlements?.policies ?? catalog.entitlements?.policies)?.map(policy => policy.policyId).sort();
     if (session.value.role === "admin") {
-      const ids = held ?? (credentialOwner.rows.policyRead === "ready" ? selfServiceKeys.policyIds : undefined);
-      if (!ids) return;
+      const ids = credentialOwner.rows.policyRead === "ready" ? selfServiceKeys.policyIds : undefined;
       const granted = new Set(ids);
-      const locations = adminPoliciesVerified ? access.policies.items
+      const locations = adminPoliciesVerified && ids ? access.policies.items
         .filter(policy => policy.enabled && granted.has(policy.policyId))
         .map(policy => [policy.tenantId ?? "default", policy.policyId]).sort() : undefined;
-      return {key: JSON.stringify([ids, locations]), confirmed: locations?.length === granted.size};
+      const confirmed = locations?.length === granted.size && (!held || (held.length === granted.size && held.every(id => granted.has(id))));
+      return {key: JSON.stringify([held, ids, locations]), confirmed};
     }
     const locations = usage.loaded && !usage.error
       ? usage.rows.filter(row => row.enabled).map(row => [row.tenantId ?? "default", usagePolicyId(row)]).sort()
@@ -321,7 +321,7 @@ export function useConsoleController({ session, credentialOwner, request, scope,
     ]);
     if (!ownsRead()) return { warnings, complete: false };
     access.hydrateAdmin(data, background, sessionData, providerData.providers, keySnapshot, accessSnapshot);
-    setAdminPoliciesVerified(true);
+    setAdminPoliciesVerified(policyIds.ok);
     setGatewayReadiness(readinessMap(data.providers));
     catalog.mergeReadiness(data.providers);
     usage.setAdminOverview(data.overview);
