@@ -43,6 +43,28 @@ The runner requested only the failing worker, recomposed the batch and passed al
 - Replay protocol SHA-256: `342ea45b09c4f8d042181d297178f159eb84abbbfb5aa9ebb65884b6e1d875f7`.
 - Replay result SHA-256: `2a486099275a5dcb9ca9191ea79fc25c98d1a3a14984e4200d046de78c7a8169`.
 
+## Fresh localized-repair comparison
+
+The follow-up keeps the same sources, roles, efforts, initial prompts and single-model control. It enables one localized repair only when exactly one repository has a structured compiler location in the cheap worker's file and every sibling passed. Other failures still use the ordinary fresh fallback. Both initial and fallback request bodies are identical to the preceding comparison.
+
+The prospective gate requires complete candidate correctness, no paired quality loss, lower aggregate usage-priced cost, normalized cost and route time, and at least one localized repair that produces a full-passing batch. A route that wins without exercising repair does not qualify the repair policy. All selections still precede full grading.
+
+The localized-repair policy failed its primary gate because one candidate batch failed full grading despite passing the public checks.
+
+| Route | Full batches | Usage-priced estimate | Normalized cost | Complete-route time |
+| --- | ---: | ---: | ---: | ---: |
+| Mixed workers with localized repair | 1/2 | $0.023040 | $0.041140 | 71.287 s |
+| Single-model control | 2/2 | $0.032658 | $0.051004 | 73.177 s |
+
+Costs fell 29.45% by usage and 19.34% normalized, and measured route time fell 2.58%, but those improvements do not compensate for the quality loss. Seven fresh model calls and 20 fresh native executions reconciled to $0.055698. The first candidate used one localized repair, retained the humanize sibling and passed full grading. That repair call cost $0.000378 by the pinned usage estimate. The second candidate needed no public repair but failed the hidden ordered-map contract.
+
+The rejected implementation handled backward and adjacent moves but put an earlier entry after a later destination when moving forward across more than one position. Existing public cases did not detect that semantic error. Full grading rejected it in both all-pairs and interleaved-operation groups. The error belongs to the generated ordered-map method; the humanize part passed. This is a public-verifier coverage gap to address separately, not a reason to rescore this run or accept the candidate.
+
+The localized repair was exercised successfully once, but the broader quality gate and therefore the route gate both remain false. This run does not qualify the policy for default use.
+
+- Localized-repair result SHA-256: `05b8450924b581bf5ec459601722dc4e8d08e6f6fe3ce2c79291264ea56de18d`.
+- Localized-repair protocol SHA-256: `b1bd0f885ac30d2698a0e2ea54b755c66b116d580bcf46e2291e1d3d611d6de8`.
+
 ## Reproducibility and limits
 
 - Qualification result SHA-256: `9c51d0bc16d598b614a3adb159a34505ed6dc026ab0a0ca2047d2489d96842a1`.

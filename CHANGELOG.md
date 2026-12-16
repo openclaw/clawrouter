@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Report the localized Fusion repair comparison, including its successful repair and full-quality regression.
+
 - Add an opt-in, compiler-localized Fusion worker repair before the existing whole-task fallback.
 
 - Report the two-repository Fusion batch comparison, including its failed cost/time gate and complete verification.
