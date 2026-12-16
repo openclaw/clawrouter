@@ -48,6 +48,8 @@ if (syntax) {
 
 This only supplies a source-bound location. It does not authenticate compiler output, modify code, accept the candidate or authorize inference by itself. The caller still owns provenance, failure classification, repair budgets and complete re-verification.
 
+A retained cached-module compilation failure exercised this path: the candidate bytes matched the verifier's recorded source hash, and the classifier recovered the reported line 254, column 2 in the editable file without changing the source. This replay used no new model calls or native executions. It verifies classification, not repair success or performance.
+
 ## Source-closure constraints
 
 `GoSourceConstraintError` carries a relative source path and an explicit reason: `external-import`, `cgo-import`, `embedded-files`, `missing-local-package` or `invalid-build-tag`. A verifier can raise it when a candidate violates the declared source closure. These are policy constraints, not claims that the corresponding features are invalid Go. Apply them only when the workload contract actually excludes those features.
