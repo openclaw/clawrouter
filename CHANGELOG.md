@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Compare low and medium reasoning effort for cheap and strong repairs of three frozen formatting failures.
+
 - Record the shared-strong-draft cheap-repair comparison, separating repair savings from early stopping and independent-draft variation.
 
 - Record the parallel-draft fusion comparison against conditional strong-only review, with measured API overlap and complete group costs.

@@ -1,0 +1,40 @@
+--- a/marshaler.go
++++ b/marshaler.go
+@@ -478,10 +478,10 @@
+ 
+ 	e.writeComment(comment, headerIndent)
+ 
+-	e.writeIndent(headerIndent)
+ 	if commented {
+ 		e.buf = append(e.buf, "# "...)
+ 	}
++	e.writeIndent(headerIndent)
+ 	e.buf = append(e.buf, '[')
+ 	if array {
+ 		e.buf = append(e.buf, '[')
+@@ -528,10 +528,8 @@
+ 
+ 	e.writeComment(ent.options.comment, indent)
+ 
++	start := len(e.buf)
+ 	e.writeIndent(indent)
+-	if commented {
+-		e.buf = append(e.buf, "# "...)
+-	}
+ 	e.buf = e.appendKey(e.buf, ent.key)
+ 	e.buf = append(e.buf, " = "...)
+ 
+@@ -549,6 +547,13 @@
+ 	e.buf, err = e.appendValue(e.buf, ent.value, ent.options, valueIndent)
+ 	if err != nil {
+ 		return err
++	}
++	if commented {
++		// Prefix every physical line, keeping any indentation inside the
++		// comment so the marker itself stays at column zero.
++		value := strings.ReplaceAll(string(e.buf[start:]), "\n", "\n# ")
++		e.buf = append(e.buf[:start], "# "...)
++		e.buf = append(e.buf, value...)
+ 	}
+ 	e.buf = append(e.buf, '\n')
+ 	e.lastWasHeader = false
