@@ -168,6 +168,99 @@ test('filters, grouping and 30d range use exact bounded query parameters', async
   await expect(page.getByLabel('Model (exact)', { exact: true })).toHaveValue('');
 });
 
+for (const change of ['tenant move', 'unlocated grant change', 'failed bootstrap', 'conflicting quota', 'moved quota', 'failed quota']) test('administrator My usage discards previous data on ' + change, async ({page}) => {
+  let changed = false;
+  const credentials = Promise.withResolvers<void>();
+  const fallback = change.endsWith('quota');
+  await mockUsage(page, (url, reply) => {
+    const policyId = changed && change === 'unlocated grant change' ? 'replacement' : 'held';
+    const tenantId = changed && change === 'tenant move' ? 'second' : 'first';
+    const budget = {configured:false, ledger:'unmetered'};
+    const entitlements = {providers:[], policies:[{policyId, budget}], catalog:{version:'clawrouter.client-catalog.v1',
+      observedAt:new Date(fixtureNow).toISOString(), scope:{authType:'access', credentialId:null, principalId:'member@example.com'}, providers:[]}};
+    if (url.pathname === '/v1/session') return reply({...fixtureResponses[url.pathname] as object, role:'admin', entitlements:fallback ? undefined : entitlements});
+    if (changed && url.pathname === '/v1/session/credentials') return credentials.promise.then(() => reply({credentials:[]}));
+    if (url.pathname === '/v1/entitlements') return reply(entitlements);
+    if (url.pathname === '/v1/session/usage') {
+      if (changed && change === 'failed quota') return reply({error:{message:'Quota unavailable'}}, 503);
+      if (changed && change === 'conflicting quota') return reply({policies:[]});
+      return reply({policies:[{policyId, tenantId:changed ? 'second' : tenantId, budget, enabled:true}]});
+    }
+    if (url.pathname === '/v1/admin/bootstrap') {
+      if (changed && change === 'failed bootstrap') return reply({error:{message:'Bootstrap unavailable'}}, 503);
+      const policy = {policyId, tenantId, enabled:true, providers:[], grantRouting:{strategy:'priority', stickiness:'none',
+        failover:true, staleState:'allow', staleAfterSeconds:300, eligibleGrants:{}}};
+      return reply({policies:change === 'unlocated grant change' ? [] : [policy], credentials:[], users:[], bindings:[], grants:[],
+        rules:[], providers:[], connections:[], tenants:[], overview:{}, fusion:{enabled:false, adviserModels:[]}});
+    }
+    if (url.pathname.endsWith('/report') && changed) return reply({error:{message:'Usage unavailable'}}, 503);
+  });
+  await page.goto('/dashboard/my-usage');
+  await expect(page.locator('.connectionMeta strong')).toHaveText('Connected');
+  await page.getByRole('button', {name:'Refresh report', exact:true}).click();
+  await expect(summary(page).locator('.personalGlance')).toBeVisible();
+  changed = true;
+  try {
+    await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+    await expect(page.locator('.connectionMeta strong')).toHaveText('Report unavailable');
+    await expect(summary(page).locator('.personalGlance')).toHaveCount(0);
+  } finally { credentials.resolve(); }
+});
+
+test('late policy details refresh the selected rolling query instead of resetting it', async ({page}) => {
+  const details = Promise.withResolvers<void>();
+  const queries = await mockUsage(page, (url, reply) => {
+    if (url.pathname !== '/v1/session') return;
+    const session = fixtureResponses[url.pathname] as object;
+    if (url.searchParams.has('view')) return reply({...session, entitlements:undefined, accessView:{defaultRetentionEnabled:false}});
+    return details.promise.then(() => reply(session));
+  });
+  const reports = () => queries.filter(url => url.pathname.endsWith('/report'));
+  await page.goto('/dashboard/my-usage');
+  try {
+    await expect(summary(page).locator('time')).toBeVisible();
+    await advanced(page);
+    await page.getByLabel('Model (exact)', {exact:true}).fill('selected-model');
+    await page.getByRole('button', {name:'Last 30 days'}).click();
+    await expect(summary(page)).toContainText('model = selected-model');
+  } finally { details.resolve(); }
+  await expect.poll(() => reports().length).toBe(3);
+  const request = reports().at(-1)!.searchParams;
+  expect([request.get('days'), request.get('model')]).toEqual(['30','selected-model']);
+});
+
+test('a failed rolling preset keeps only matching totals and can clear a failed filter', async ({ page }) => {
+  let fail = false;
+  const queries = await mockUsage(page, (url, reply) => {
+    if (fail && url.pathname.endsWith('/report')) return reply({error:{message:'Usage unavailable'}}, 503);
+  });
+  await page.goto('/dashboard/my-usage');
+  const week = page.getByRole('button', {name:'Last 7 days'});
+  const header = page.locator('.connectionMeta strong');
+  await expect(summary(page).locator('time')).toBeVisible();
+  fail = true;
+  await week.click();
+  await expect(header).toHaveText('Report stale');
+  await advanced(page);
+  const model = page.getByLabel('Model (exact)', {exact:true});
+  const lastReport = () => queries.filter(url => url.pathname.endsWith('/report')).at(-1)!.searchParams;
+  await model.fill('other-model');
+  await week.click();
+  await expect(header).toHaveText('Report unavailable');
+  await model.fill('corrected-model');
+  await page.getByRole('button', {name:'Apply filters'}).click();
+  await expect.poll(() => lastReport().get('model')).toBe('corrected-model');
+  await page.getByRole('combobox', {name:'Group by'}).selectOption('provider');
+  await expect.poll(() => lastReport().get('groupBy')).toBe('provider');
+  await expect(header).toHaveText('Report unavailable');
+  fail = false;
+  await page.getByRole('button', {name:'Clear filters'}).click();
+  await expect(summary(page).locator('.personalGlance')).toBeVisible();
+  const params = lastReport();
+  expect(params.get('days')).toBe('7');
+  expect(params.has('model')).toBe(false);
+});
+
 test('loading, report error, retry and empty coverage never imply zero price', async ({ page }) => {
   let attempt = 0;
   const { promise: gate, resolve: release } = Promise.withResolvers<void>();
@@ -234,6 +327,37 @@ test('member home uses only personal report; a slow legacy pool ledger does not 
   await page.getByRole('button', { name: 'Open My usage', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'My usage', exact: true })).toBeVisible();
   release();
+});
+
+test('Home distinguishes a failed report from a successful access refresh and retires it on policy loss', async ({page}) => {
+  const capturedAt = fixtureNow + 250;
+  let fail = false, held = true;
+  await mockUsage(page, (url, reply) => {
+    const policies = held ? [{policyId:'personal', budget:{configured:false, ledger:'unmetered'}}] : [];
+    if (url.pathname === '/v1/session') return reply({...fixtureResponses[url.pathname] as object, entitlements:{providers:[], policies}});
+    if (url.pathname === '/v1/session/usage') return reply({...fixtureResponses[url.pathname] as object,
+      policies:policies.map(policy => ({...policy, enabled:true, providers:[], tenantId:'personal-fixture'}))});
+    if (!url.pathname.endsWith('/report')) return;
+    if (fail) return reply({error:{message:'Usage unavailable'}},503);
+    const value = completeDisplayReport(fixtureReport(url.searchParams), url.searchParams);
+    value.coverage.capturedBetween.to = capturedAt;
+    return reply({kind:'complete', value});
+  });
+  await page.goto('/dashboard/home');
+  const captured = summary(page).locator('time'), header = page.locator('.connectionMeta');
+  const stamp = new Date(capturedAt).toISOString();
+  await expect(captured).toHaveAttribute('datetime', stamp);
+  fail = true;
+  await page.clock.setFixedTime(fixtureNow + 30_000);
+  await page.evaluate(() => window.dispatchEvent(new Event('online')));
+  await expect(header).toContainText('Report stale');
+  await expect(header.locator('time')).toHaveAttribute('datetime', new Date(fixtureNow + 30_000).toISOString());
+  await expect(captured).toHaveAttribute('datetime', stamp);
+  await expect(summary(page).getByRole('alert')).toContainText('Last successful report');
+  held = false;
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+  await expect(header).toContainText('Report unavailable');
+  await expect(summary(page).locator('.personalGlance')).toHaveCount(0);
 });
 
 test('Home keeps the inspected usage period open while its rolling summary refreshes', async ({ page }) => {

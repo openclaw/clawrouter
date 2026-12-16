@@ -14,9 +14,9 @@ function readFailure(error: unknown) {
     : !status || status === 408 || status >= 500 ? 'transient' : 'invalid';
   return {state, error: error instanceof Error ? error.message : String(error)};
 }
-export interface UsageHookOptions {request:ConsoleRequest;scope:CapturedSessionScope;active:boolean;full:boolean}
+export interface UsageHookOptions {request:ConsoleRequest;scope:CapturedSessionScope;active:boolean;full:boolean;policyScope?:{key:string;confirmed:boolean}}
 /** Shared computation, instance-owned caches. Admin and personal never share roots/data. */
-export function useUsageReport({request,scope,active,full}:UsageHookOptions,audience:UsageAudience) {
+export function useUsageReport({request,scope,active,full,policyScope}:UsageHookOptions,audience:UsageAudience) {
   const [selection,setSelection]=useState<{query?:CompleteUsageQuery;days:7|30;cut?:string;presetQuery?:UsageQueryTemplate;rangeInput?:UsageRangeInput}>({days:7});
   const [rangeError,setRangeError]=useState('');
   const reading = useRef(false);
@@ -26,13 +26,26 @@ export function useUsageReport({request,scope,active,full}:UsageHookOptions,audi
   const [events,setEvents]=useState<ReadState<CompleteUsageEvents>>({key:'',loading:false,error:''});
   const [page,setPage]=useState({cursor:null as string|null,previous:[] as Array<string|null>,number:1});
   const [exportState,setExportState]=useState<{key:string;busy:boolean;message:string;report?:CompleteUsageReport}>({key:'',busy:false,message:''});
-  const lifetime=useRef(0),lastReport=useRef<{value: CompleteUsageReport; days?: number}|undefined>(undefined),baseInput=useRef<UsageRangeInput|undefined>(undefined);
+  const lifetime=useRef(0),lastReport=useRef<{value: CompleteUsageReport; selectionKey:string; days?: number}|undefined>(undefined),baseInput=useRef<UsageRangeInput|undefined>(undefined);
   const roots=useRef(new Set<string>()),cache=useRef(new Map<string,CompleteUsageReport>()),pages=useRef(new Map<string,CompleteUsageEvents>()),exportController=useRef<AbortController|null>(null),base=useRef<CompleteUsageQuery|null>(null);
   const scopeKey=JSON.stringify([audience,scope.origin,scope.epoch,scope.session.auth,scope.session.role,scope.session.email,scope.session.subject,scope.session.tenantId]);
   const params=selection.query?completeQueryString(selection.query,audience,selection.cut?undefined:selection.rangeInput):new URLSearchParams({days:String(selection.days),groupBy:audience==='admin'?'user':'model'});
-  if(!selection.query&&selection.presetQuery){const exact=completeQueryString({...selection.presetQuery,from:0,to:0},audience);for(const [key,value]of exact)if(key!=='from'&&key!=='to')params.set(key,value);}
+  const selected = new URLSearchParams(params);
+  if (!selection.query) {
+    const preset = selection.presetQuery ?? usageQueryTemplate(audience);
+    for (const [key, value] of completeQueryString({...preset, from:0, to:0}, audience)) {
+      if (key === 'from' || key === 'to') continue;
+      selected.set(key, value);
+      if (selection.presetQuery) params.set(key, value);
+    }
+  } else if (selection.rangeInput) {
+    selected.set('from', selection.rangeInput.from);
+    selected.set('to', selection.rangeInput.to);
+  }
+  selected.sort();
+  const selectionKey = selected.toString();
   params.set('intent',full?'browse':'summary');if(full&&selection.cut)params.set('cut',selection.cut);
-  const queryKey=scopeKey+':'+params.toString()+':'+revision,endpoint=usageEndpoint(audience);
+  const queryKey=JSON.stringify([scopeKey,policyScope?.key,params.toString(),revision]),endpoint=usageEndpoint(audience);
   const visible:ReadState<CompleteUsageReport>=rangeError?{key:queryKey,loading:false,error:rangeError,state:'invalid_range'}:active&&report.key===queryKey&&scope.isCurrent()?report:{key:queryKey,loading:active,error:''};
   function invalidate() {
     lastReport.current = undefined;
@@ -45,7 +58,9 @@ export function useUsageReport({request,scope,active,full}:UsageHookOptions,audi
     if (failure.state === 'no_access' || failure.state === 'changed') invalidate();
     const keep = failure.state === 'capacity' || failure.state === 'expired' ||
       (failure.state === 'transient' && (selection.query || lastReport.current?.days === selection.days));
-    setReport({key:queryKey, loading:false, ...failure, value:keep ? lastReport.current?.value : undefined});
+    const previous = lastReport.current;
+    const sameSelection = audience === 'admin' || (policyScope?.confirmed && previous?.selectionKey === selectionKey);
+    setReport({key:queryKey, loading:false, ...failure, value:keep && sameSelection ? previous?.value : undefined});
   }
   function refusal(outcome: Exclude<CompleteUsageOutcome<unknown>, {kind:'complete'}>) {
     switch (outcome.kind) {
@@ -55,11 +70,18 @@ export function useUsageReport({request,scope,active,full}:UsageHookOptions,audi
       case 'unavailable': return {state:outcome.reason==='capacity'?'capacity':'transient',error:'Usage unavailable'};
     }
   }
+  function resetSnapshot() {
+    setPage({cursor:null, previous:[], number:1});
+    setSelection(s => s.cut ? {...s, query:s.query && s.rangeInput ? {...s.query, ...parseUsageRangeInput(s.rangeInput)} : s.query, cut:undefined} : s);
+  }
+  useEffect(() => {
+    setSelection({days:7});
+    setRangeError('');
+  }, [scopeKey, active, full]);
   useEffect(()=>{
-    // Retire navigation/auth lifetime, not each refinement. Cleanup uses captured origin.
-    invalidate(); setSelection({days:7}); setRangeError(''); setReport({key:'',loading:false,error:''});
+    invalidate(); resetSnapshot(); setReport({key:'',loading:false,error:''});
     return ()=>{lifetime.current++;for(const cut of roots.current)void releaseUsage(request,scope.origin,audience,cut);roots.current.clear();cache.current.clear();pages.current.clear();exportController.current?.abort();exportController.current=null;};
-  },[scopeKey,active,full]);
+  },[scopeKey,policyScope?.key,active,full]);
   useEffect(()=>{
     if(!active||rangeError)return;
     const controller=new AbortController();let current=true;
@@ -67,7 +89,7 @@ export function useUsageReport({request,scope,active,full}:UsageHookOptions,audi
     const publish=()=>current && generation === lifetime.current && !controller.signal.aborted && scope.isCurrent();
     if(scope.demo){setReport({key:queryKey,loading:false,error:'Usage reporting is not connected in demo mode. No live usage is shown.'});return;}
     const cached=cache.current.get(queryKey);
-    if(cached){lastReport.current={value:cached,days:selection.query?undefined:selection.days};setReport({key:queryKey,value:cached,loading:false,error:''});return;}
+    if(cached){lastReport.current={value:cached,selectionKey,days:selection.query?undefined:selection.days};setReport({key:queryKey,value:cached,loading:false,error:''});return;}
     // Only the same selection can keep its last successful reading during refresh.
     reading.current = true;
     setReport(old => {
@@ -79,7 +101,7 @@ export function useUsageReport({request,scope,active,full}:UsageHookOptions,audi
       if(outcome.kind==='complete'&&outcome.value.cut&&!publish()){void releaseUsage(request,scope.origin,audience,outcome.value.cut);return;}
       if(!publish())return;
       if (outcome.kind !== 'complete') return rejectReport(refusal(outcome));
-      const value=outcome.value;lastReport.current={value,days:selection.query?undefined:selection.days};
+      const value=outcome.value;lastReport.current={value,selectionKey,days:selection.query?undefined:selection.days};
       if(value.cut){roots.current.add(value.cut);if(!selection.cut){for(const old of roots.current)if(old!==value.cut){void releaseUsage(request,scope.origin,audience,old);roots.current.delete(old);}base.current=value.query;baseInput.current=selection.rangeInput??rangeControls({...value.query,from:selection.query?.from??value.coverage.clippedFrom??value.query.from});cache.current.clear();}}
       if(cache.current.size>=8)cache.current.delete(cache.current.keys().next().value!);cache.current.set(queryKey,value);
       pages.current.clear();setPage({cursor:null,previous:[],number:1});setReport({key:queryKey,value,loading:false,error:''});
@@ -110,7 +132,10 @@ export function useUsageReport({request,scope,active,full}:UsageHookOptions,audi
     });
     return ()=>{current=false;controller.abort();};
   },[active,full,eventsShown,eventKey,visible.value,visible.error,eventsRevision]);
-  function reload(){if(rangeError)return;cache.current.clear();pages.current.clear();setPage({cursor:null,previous:[],number:1});setSelection(s=>({...s,query:s.query&&s.rangeInput?{...s.query,...parseUsageRangeInput(s.rangeInput)}:s.query,cut:undefined}));setRevision(r=>r+1);}
+  function reload() {
+    if (rangeError) return;
+    cache.current.clear(); pages.current.clear(); resetSnapshot(); setRevision(r => r + 1);
+  }
   // Never advance a healthy paged view or replay exports. Failed event reads
   // keep their cursor; expired snapshots must start again at the first page.
   const failedPage = eventsShown && events.key === eventKey && !visible.error ? events.state : undefined;
@@ -218,7 +243,11 @@ export function usePersonalUsage(options:UsageHookOptions){
     if(days){complete.preset(days,{...template,timezone:next.timezone,groupBy:next.groupBy,filters});return;}
     complete.customRange({...template,groupBy:next.groupBy,filters},{from:next.from,to:next.to,timezone:next.timezone});
   }
-  function clearFilters(){complete.customRange({...template,filters:{},rankOffset:0},{from:controls.from,to:controls.to,timezone:controls.timezone},Boolean(complete.report.error));}
-  return {...complete,controls,clearFilters,setControls:(next:PersonalUsageQuery)=>change(next),choosePreset:(days:7|30,next:PersonalUsageQuery)=>change(next,days)};
+  function clearFilters() {
+    const cleared = {...template, filters:{}, rankOffset:0};
+    if (complete.rollingDays && !complete.rangeInput && !v) return complete.preset(complete.rollingDays, cleared);
+    complete.customRange(cleared, {from:controls.from, to:controls.to, timezone:controls.timezone}, Boolean(complete.report.error));
+  }
+  return {...complete,active:options.active,controls,clearFilters,setControls:(next:PersonalUsageQuery)=>change(next),choosePreset:(days:7|30,next:PersonalUsageQuery)=>change(next,days)};
 }
 export type PersonalUsageData=ReturnType<typeof usePersonalUsage>;

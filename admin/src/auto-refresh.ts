@@ -4,12 +4,12 @@ type RefreshWindow = Pick<Window, "addEventListener" | "removeEventListener" | "
 type RefreshDocument = Pick<Document, "addEventListener" | "removeEventListener" | "visibilityState">;
 
 export function installAutoRefresh(
-  refresh: () => void,
+  refresh: (event?: Event) => void,
   windowTarget: RefreshWindow = window,
   documentTarget: RefreshDocument = document,
 ) {
-  const refreshWhenVisible = () => {
-    if (documentTarget.visibilityState === "visible") refresh();
+  const refreshWhenVisible = (event?: Event) => {
+    if (documentTarget.visibilityState === "visible") refresh(event);
   };
   const interval = windowTarget.setInterval(refreshWhenVisible, AUTO_REFRESH_INTERVAL_MS);
   windowTarget.addEventListener("focus", refreshWhenVisible);

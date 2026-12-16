@@ -55,6 +55,8 @@ export function AppShell() {
   const usageLabel = session.role === "admin" ? "Usage" : "Quota";
   const statusPresentation = consoleStatusPresentation(status, demoMode, Boolean(refreshError), shell.refreshing);
   const statusTone = statusPresentation.tone;
+  const personalReport = personalUsage.active && !demoMode ? personalUsage.report : null;
+  const reportStatus = personalReport?.error ? (personalReport.value ? "Report stale" : "Report unavailable") : null;
   const { setForm: setPolicyForm, edit: editPolicy } = access.policies;
   const openAccessTab = (resource: AccessTab) => navigateTo("policies", { resource });
   const retentionLabel = session.contentRetention ? session.contentRetention.enabled ? `${session.contentRetention.retentionDays}d` : "off" : "pending";
@@ -99,11 +101,11 @@ export function AppShell() {
           <h1 id="console-page-title">{pageTitle}</h1>
         </div>
         <div className="topActions">
-          <span className={`connectionMeta connectionMeta-${statusTone}`} title="Last successful access-data refresh. While visible, this tab refreshes every 30 seconds, on focus, and when the browser comes back online.">
+          <span className={`connectionMeta connectionMeta-${reportStatus ? "error" : statusTone}`} title="Last successful access-data refresh. Access refreshes every 30 seconds while visible, on focus, and when the browser comes back online.">
             <span className="connectionDot" aria-hidden="true" />
-            <strong>{statusPresentation.label}</strong>
+            <strong>{reportStatus ?? statusPresentation.label}</strong>
             <span className="connectionSeparator" aria-hidden="true">·</span>
-            <span>Updated</span>
+            <span>{personalReport ? "Access" : "Updated"}</span>
             {lastUpdatedAt ? <time dateTime={new Date(lastUpdatedAt).toISOString()}>{formatTimestamp(lastUpdatedAt)}</time> : <span>pending</span>}
           </span>
           <ThemeToggle value={theme} onChange={setTheme} />

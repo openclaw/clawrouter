@@ -9,7 +9,7 @@ import type { CompleteUsageQuery, CompleteUsageReport } from '../../../shared/us
 import type { PersonalUsageData } from '../hooks/use-personal-usage';
 import type { CredentialOperations } from '../hooks/use-credential-operations';
 import { PersonalUsageTimeSeries } from '../analytics-charts';
-import { formatCount } from '../ui-helpers';
+import { formatCount, formatTimestamp } from '../ui-helpers';
 import { knownLaneCost, personalHistoryComplete, personalGlanceMoney, personalSuccessCaption, personalMetricLabels, personalPeak, personalRankedGroups, personalTrendRows, safeUsageSum, tokenTotal, type PersonalUsageMetric } from '../personal-usage-view';
 import { usageEventAnchor, costCell, costClasses, costClassLabel, costLanes, laneLabel, usageGroupLabel, usageMoney, type PersonalUsageQuery, type UsageKeyName } from '../personal-usage';
 
@@ -105,6 +105,7 @@ function MoneyValue({ label, micros }: { label: string; micros: number | null })
 
 export function PersonalUsageSummary({ data, onOpen, comparison }: { data: PersonalUsageData; onOpen?: () => void; keys?: readonly UsageKeyName[]; comparison?: ReactNode }) {
   const { report } = data, value = report.value;
+  const capturedAt = value?.coverage.capturedBetween.to;
   const complete = value ? personalHistoryComplete(value) : false;
   const tokens = value ? tokenTotal(value.metrics, complete) : null;
   const api = value ? knownLaneCost(value.costs, 'api', complete ? value.metrics.calls : undefined) : null;
@@ -116,6 +117,7 @@ export function PersonalUsageSummary({ data, onOpen, comparison }: { data: Perso
     <header className="personalSectionHeader">
       <div className="personalSummaryHeading">
         <h2>{onOpen ? "Your usage" : "Usage summary"}</h2>
+        {capturedAt !== undefined && <span className="personalNote">Report captured <time dateTime={iso(capturedAt)}>{formatTimestamp(capturedAt, true)}</time></span>}
         {value ? <UsageCoverage value={value} /> : <p>Only your signed-in identity</p>}
       </div>
       {onOpen ? <button type="button" className="buttonSecondary" onClick={onOpen}>Open My usage</button> : null}
@@ -196,6 +198,7 @@ function UsageControls({ query, appliedRange, onChange, onRefresh, onClear, onPr
   const rangeErrorId = useId();
   useEffect(() => { setDraft(query); setRangeError(''); }, [query]);
   function apply(next: PersonalUsageQuery) {
+    if (next.rollingDays && !next.from && !next.to) return onPreset(next.rollingDays, next);
     try {
       parseUsageRangeInput(next);
     } catch (error) {
@@ -376,7 +379,7 @@ function UsageRanking({ value, query, setQuery, canRefine, onKey, metric }: { va
 const activityColumns = { time: 'Time', model: 'Model / key', outcome: 'Outcome', tokens: 'Input / output', price: 'Reporting cost' } as const;
 
 function UsageActivity({ data }: { data: PersonalUsageData }) {
-  const { events, firstEventPage } = data, page = events.value;
+  const { events, firstEventPage } = data, page = data.report.error ? undefined : events.value;
   const heading = useRef<HTMLHeadingElement>(null);
   const [expanded, setExpanded] = useState(() => new Set<string>());
   const keys = useMemo(() => {
@@ -406,8 +409,8 @@ function UsageActivity({ data }: { data: PersonalUsageData }) {
       return next;
     });
   }
-  if (!data.report.value) return null;
-  const timezone = data.report.value.query.timezone;
+  if (!data.report.value && !data.report.error) return null;
+  const timezone = data.report.value?.query.timezone ?? data.controls.timezone;
   const time = (at: number) => new Date(at).toLocaleString('en-US', { timeZone: timezone, month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
   return <section className="dashboardPanel personalSection" aria-label="Recent model calls">
     <header className="personalSectionHeader"><div><h2 ref={heading} tabIndex={-1}>Recent model calls</h2><p>100 per page · metadata only · {timezone}</p></div></header>
@@ -591,7 +594,7 @@ export function MyUsageScreen({ data, keys: currentKeys = [], keyRead = 'ready' 
     tabs.current[next]?.focus();
   }
   const q = data.query, selectedKey = q?.filters.key;
-  const pickerQuery = q ?? (report.loading ? data.requestedQuery : undefined);
+  const pickerQuery = q ?? data.requestedQuery;
   const pickerKey = pickerQuery?.filters.key;
   // Disable the choices, not the select: a natively disabled select drops keyboard focus.
   const pickerLocked = !q || Boolean(report.error);
