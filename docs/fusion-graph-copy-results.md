@@ -40,6 +40,8 @@ These estimates use recorded token usage and pinned tariffs, not verified provid
 
 The final lookup scans stored memo entries when resolving aliases. Large-graph performance remains unqualified. Interior-pointer topology and overlapping slice views with different bounds also remain outside the established coverage. Validation used Go 1.27.3; compatibility with older Go versions was not established. No router default or deployment changed.
 
+A [subsequent indexed-memo candidate](fusion-graph-scale.md) retains these correctness checks and measures scaling on a bounded repeated-reference workload. The candidate and timings above remain the original recorded result.
+
 ## Reproduce
 
 Apply the final patch to the pinned source and retain its [license](fusion-graph-copy-LICENSE.txt), original tests, `go.mod`, `go.sum` and `reflectwalk` dependency. Generate the public and hidden graph fixtures using [these instructions](fusion-graph-copy-study.md). Add the [named-pointer fixture](fusion-graph-copy-named-pointer_test.go.txt), [typed-view fixture](fusion-graph-copy-typed-views_test.go.txt), [revisit fixture](fusion-graph-copy-revisit_test.go.txt), and [pointer-normalization fixture](fusion-graph-copy-normalization_test.go.txt) as `_test.go` files in the package.

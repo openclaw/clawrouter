@@ -1,0 +1,82 @@
+--- a/copystructure.go
++++ b/copystructure.go
+@@ -110,6 +110,7 @@
+ 		shallowCopiers: c.ShallowCopiers,
+ 		useLocks:       c.Lock,
+ 		seen:           make(map[graphKey]reflect.Value),
++		buckets:        make(map[graphAddress][]graphEntry),
+ 		locked:         make(map[lockKey]bool),
+ 	}
+ 	result, err := copier.copy(reflect.ValueOf(v))
+@@ -631,6 +632,18 @@
+ 	capacity int
+ }
+ 
++type graphAddress struct {
++	kind     reflect.Kind
++	ptr      uintptr
++	length   int
++	capacity int
++}
++
++type graphEntry struct {
++	key   graphKey
++	value reflect.Value
++}
++
+ type lockKey struct {
+ 	typ reflect.Type
+ 	ptr uintptr
+@@ -641,6 +654,7 @@
+ 	shallowCopiers map[reflect.Type]struct{}
+ 	useLocks       bool
+ 	seen           map[graphKey]reflect.Value
++	buckets        map[graphAddress][]graphEntry
+ 	locked         map[lockKey]bool
+ }
+ 
+@@ -679,7 +693,7 @@
+ 		if out.Type() != v.Type() {
+ 			out = out.Convert(v.Type())
+ 		}
+-		c.seen[key] = out
++		c.remember(key, out)
+ 		elem, err := c.copy(v.Elem())
+ 		if err != nil {
+ 			return reflect.Value{}, err
+@@ -696,7 +710,7 @@
+ 			return prior, nil
+ 		}
+ 		out := reflect.MakeMapWithSize(v.Type(), v.Len())
+-		c.seen[key] = out
++		c.remember(key, out)
+ 		iter := v.MapRange()
+ 		for iter.Next() {
+ 			k, err := c.copy(iter.Key())
+@@ -720,7 +734,7 @@
+ 			return prior, nil
+ 		}
+ 		out := reflect.MakeSlice(v.Type(), v.Len(), v.Cap())
+-		c.seen[key] = out
++		c.remember(key, out)
+ 		for i := 0; i < v.Len(); i++ {
+ 			elem, err := c.copy(v.Index(i))
+ 			if err != nil {
+@@ -779,8 +793,16 @@
+ 	return v.Convert(typ)
+ }
+ 
++func (c *graphCopier) remember(key graphKey, value reflect.Value) {
++	c.seen[key] = value
++	address := graphAddress{kind: key.kind, ptr: key.ptr, length: key.length, capacity: key.capacity}
++	c.buckets[address] = append(c.buckets[address], graphEntry{key: key, value: value})
++}
++
+ func (c *graphCopier) prior(key graphKey, typ reflect.Type) (reflect.Value, bool) {
+-	for seenKey, value := range c.seen {
++	address := graphAddress{kind: key.kind, ptr: key.ptr, length: key.length, capacity: key.capacity}
++	for _, entry := range c.buckets[address] {
++		seenKey, value := entry.key, entry.value
+ 		if seenKey.kind != key.kind || seenKey.ptr != key.ptr ||
+ 			seenKey.length != key.length || seenKey.capacity != key.capacity {
+ 			continue
