@@ -391,8 +391,8 @@ function measurePlan(sql: ReportSql, x: UsageShardInput, q: UsageReportQuery, cu
     parts.raw.flatMap(p => p.scoped ? [...tail.bindings,...p.bindings] : p.bindings), cap, !!pending);
   return { ...raw, cellRows, plan };
 }
-function countCells(sql: ReportSql, layout: ReturnType<typeof cellLayout>, parts: ReturnType<typeof cellParts>): number {
-  const n = layout.blocks.length ? Number([...sql.exec('WITH ' + parts.blocks + ' SELECT COUNT(*) AS n FROM (SELECT 1 FROM ' + parts.cells + ' LIMIT ' + (completeUsageLimits.cellRows + 1) + ')', ...parts.scope)][0].n) : 0;
+function countCells(sql: ReportSql, layout: ReturnType<typeof cellLayout>, parts: ReturnType<typeof cellParts>, limit = completeUsageLimits.cellRows + 1): number {
+  const n = layout.blocks.length ? Number([...sql.exec('WITH ' + parts.blocks + ' SELECT COUNT(*) AS n FROM (SELECT 1 FROM ' + parts.cells + ' LIMIT ' + limit + ')', ...parts.scope)][0].n) : 0;
   exact(n); return n;
 }
 /** Bytes charged per unfolded-tail row. The rowid tail visits all owners, but SQLite evaluates the scope/time
@@ -440,7 +440,8 @@ function cellsUnlessRawCheaper(sql: ReportSql, x: UsageShardInput, q: UsageRepor
  * The result carries every row and cell its measurements visited, so the service charges rejected probes too. */
 function measureReport(sql: ReportSql, x: UsageShardInput, q: UsageReportQuery, cut: UsageVisibilityCut): UsageCandidateSize {
   const probe = { rows: 0, bytes: 0 }, charge = (w: UsageCandidateSize) => { probe.rows += w.rows + (w.cellRows ?? 0); probe.bytes += w.bytes; return w; };
-  const layout = cellLayout(x, q), eligible = x.query.grain === 'day' && layout.blocks.length > 0, cells = eligible ? usableCells(sql) : null;
+  const layout = cellLayout(x, q), eligible = x.query.grain === 'day' && layout.blocks.length > 0;
+  let cells = eligible ? usableCells(sql) : null;
   const pending = eligible && (!cells || cells.folding) && !cellsPaused(sql) ? layout : undefined;
   const done = ({afterFold,...w}: UsageCandidateSize): UsageCandidateSize => ({ ...w, probe, ...(pending && afterFold ? {afterFold} : {}) });
   function measureEdges() {
@@ -478,6 +479,11 @@ function measureReport(sql: ReportSql, x: UsageShardInput, q: UsageReportQuery, 
     return fits(folded) && (!fits(raw) || cheaper()) ? done(folded) : projected(raw, folded);
   }
   const lag = completeUsageLimits.candidateRows / 10, share = completeUsageLimits.classifiedBytes / completeUsageLimits.shards;
+  if (cells && q.principal !== undefined && cells.tailUpperBound > lag) {
+    const cellRows = countCells(sql, layout, cellParts(q, layout, cells.folded), 1);
+    charge({ rows: 0, bytes: 0, cellRows });
+    if (!cellRows) cells = null;
+  }
   // While a tail wider than the fold lag catches up, the scoped raw range is measured first, while it stays within that
   // lag and one shard's share of the classified-byte budget: rowid gaps can make the span wide while the real tail is
   // small, and a discarded probe must not exhaust the budget. A raw plan within both is set against the cells plan

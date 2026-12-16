@@ -184,6 +184,7 @@ test("stalled activity fetch and body reads abort without hiding keys or healthy
   const path = "/v1/session/credentials";
   const response = await sessionCredentialsRequest(new Request(`https://clawrouter.example${path}?activity=1`), env, path, session);
   assert.equal(response.status, 200);
+  assert.equal(response.headers.get("ClawRouter-Usage-Failure"), "activity-deadline");
   const { credentials } = await response.json();
   assert.deepEqual(Object.fromEntries(credentials.map(key => [key.credentialId, key.activity])), {
     live: { from: 1, calls: 2, tokens: 10, lastActiveAt: 42 }, slow_fetch: undefined, slow_body: undefined,

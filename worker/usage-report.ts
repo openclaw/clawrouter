@@ -1,6 +1,6 @@
 import { emptyUsageMetrics, usageMetricKeys } from "../shared/usage-report.ts";
 import type { PersonalUsageEvents, PersonalUsageReport, PersonalUsageEvent, UsageCostSummary, UsageGroupBy, UsageMetrics, UsageReportGroup } from "../shared/usage-report.ts";
-import { usageStub } from "./usage-ledger-client.ts";
+import { usageStub, usageTransportFailure } from "./usage-ledger-client.ts";
 import type { AccessSession, Env } from "./types.ts";
 import { normalizeEmail, sha256Hex } from "./utils.ts";
 import { HttpError } from "./http-error.ts";
@@ -147,7 +147,15 @@ interface CompleteRead {
 interface InventoryEvidence { revision: string; captureAudit: UsageCoverage['captureAudit']; addresses?: Policy[] }
 interface ResolvedUsage { binding: PrivateBinding; addresses: Policy[]; inventory: InventoryEvidence; personal: boolean; owner?: string }
 type Failure = Exclude<CompleteUsageOutcome<never>,{kind:'complete'}>;
-class CompleteFailure extends Error { readonly outcome: Failure; constructor(outcome: Failure) { super(outcome.kind); this.outcome=outcome; } }
+class CompleteFailure extends Error {
+  readonly outcome: Failure;
+  readonly category?: UsageReadDiagnostic['category'];
+  constructor(outcome: Failure, category?: UsageReadDiagnostic['category']) {
+    super(outcome.kind);
+    this.outcome = outcome;
+    this.category = category;
+  }
+}
 function failComplete(kind: 'restart' | 'unavailable', reason: string): never { throw new CompleteFailure({kind,reason} as Failure); }
 function identityCompare(a: UsageGroupIdentity, b: UsageGroupIdentity): number {
   return compareUsageIds(a.owner, b.owner) || compareUsageIds(a.value, b.value);
@@ -173,10 +181,10 @@ function remainderOf(total: UsageAdditives, selected: UsageAdditives[]): UsageAd
   remainder.costs=remainder.costs.filter(c=>c.calls!==0||c.amountMicros!==0);return remainder;
 }
 function equalAdditives(a: UsageAdditives,b: UsageAdditives): boolean { return stable(a)===stable(b); }
-export type UsageReadStage = 'access' | 'release' | 'resume' | 'capture' | 'plan' | 'raw-limit' | 'cells-limit' | 'aggregate' | 'events' | 'validate' | 'publish';
+export type UsageReadStage = 'access' | 'reserve' | 'recheck' | 'release' | 'resume' | 'capture' | 'plan' | 'raw-limit' | 'cells-limit' | 'aggregate' | 'events' | 'validate' | 'publish';
 export interface UsageReadDiagnostic {
   stage: UsageReadStage;
-  category?: 'sql' | 'storage_full';
+  category?: ReturnType<typeof usageTransportFailure> | 'sql' | 'ledger' | 'http' | 'deadline' | 'aborted';
 }
 /** One request-local budget. Reservations happen synchronously before fan-out;
  * a failed peer stops new calls, then every already-issued peer is collected. */
@@ -194,15 +202,28 @@ class CompleteOperation {
   check(){if(performance.now()>=this.deadline)this.controller.abort();if(this.stopped||this.signal.aborted)failComplete('unavailable','cancelled');}
   charge(count=1){this.check();this.calls+=count;if(this.calls>limits.calls)failComplete('unavailable','capacity');}
   work(size:UsageCandidateSize){this.check();nonnegative(size.rows);nonnegative(size.bytes);nonnegative(size.cellRows??0);this.visits=safeSum(this.visits,safeSum(size.rows,size.cellRows??0));this.bytes=safeSum(this.bytes,size.bytes);if(this.visits>limits.visits||this.bytes>limits.classifiedBytes)failComplete('unavailable','capacity');}
-  async call<T>(stub:DurableObjectStub,path:string,input:unknown):Promise<T>{
+  async call<T>(stub:()=>DurableObjectStub,path:string,input:unknown):Promise<T>{
     this.charge();
     if(usageJsonBytes(input)>limits.pageBytes)failComplete('unavailable','capacity');
-    const response=await stub.fetch('https://clawrouter.internal'+path,{method:'POST',body:JSON.stringify(input),signal:this.signal});
+    try {
+      const response=await stub().fetch('https://clawrouter.internal'+path,{method:'POST',body:JSON.stringify(input),signal:this.signal});
+      return await this.read<T>(response);
+    } catch (error) {
+      if (error instanceof CompleteFailure || error instanceof UsageVisibilityError || error instanceof HttpError || this.signal.aborted) throw error;
+      throw new CompleteFailure({kind:'unavailable',reason:'source'}, usageTransportFailure(error));
+    }
+  }
+  private async read<T>(response:Response):Promise<T>{
     const reader=response.body?.getReader();if(!reader)failComplete('unavailable','source');
     let size=0;const chunks:Uint8Array[]=[];
     try{while(true){this.check();const part=await reader.read();if(part.done)break;size+=part.value.byteLength;if(size>limits.pageBytes)failComplete('unavailable','capacity');chunks.push(part.value);}}
     finally{await reader.cancel().catch(()=>undefined);reader.releaseLock();}
-    this.check();if(!response.ok){if(response.status===409||response.status===410)failComplete('restart','evicted');if(response.status===422)failComplete('unavailable','capacity');failComplete('unavailable','source');}
+    this.check();
+    if(!response.ok){
+      if(response.status===409||response.status===410)failComplete('restart','evicted');
+      if(response.status===422)failComplete('unavailable','capacity');
+      throw new CompleteFailure({kind:'unavailable',reason:'source'},'http');
+    }
     const bytes=new Uint8Array(size);let offset=0;for(const c of chunks){bytes.set(c,offset);offset+=c.byteLength;}
     return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes)) as T;
   }
@@ -225,7 +246,7 @@ async function resolveCompleteAuthority(env:Env,verify:UsageVerifier,op:Complete
   // policies (resolve, optional initialize, resolve); reserve all six first.
   if(personal)op.charge(6);
   const entries=personal?await (await import('./access.ts')).sessionPolicies(caller.session,env):null;op.check();
-  const inventory=await op.call<InventoryEvidence>(authorityStub(env),personal?'/usage-inventory-evidence':'/usage-inventory',{});
+  const inventory=await op.call<InventoryEvidence>(()=>authorityStub(env),personal?'/usage-inventory-evidence':'/usage-inventory',{});
   if(!inventory||!/^[a-f0-9]{32}$/.test(inventory.revision)||!inventory.captureAudit)failComplete('unavailable','source');
   nonnegative(inventory.captureAudit.startedAt);nonnegative(inventory.captureAudit.verifiedSince);
   if(typeof inventory.captureAudit.captureGapObserved!=='boolean')failComplete('unavailable','source');
@@ -238,10 +259,15 @@ async function resolveCompleteAuthority(env:Env,verify:UsageVerifier,op:Complete
   op.check();return {personal,owner:owner??undefined,addresses,inventory,binding:{actor:caller.actor,session:caller.sessionBinding,authority}};
 }
 async function shardCall<T>(env:Env,op:CompleteOperation,p:Policy,input:Omit<UsageShardInput,'tenantId'|'policyId'>):Promise<T>{
-  const r=await op.call<UsageShardResult>(usageStub(env,p.tenantId,p.policyId),'/complete-usage',{...input,...p});
-  if(r?.kind==='unavailable' && 'category' in r && (r.category==='sql'||r.category==='storage_full'))op.diagnostic.category=r.category;
-  if(r?.kind==='restart'||r?.kind==='unavailable')failComplete(r.kind,r.reason);
-  if(r?.kind!=='complete')failComplete('unavailable','source');return r.value as T;
+  const result = await op.call<UsageShardResult>(()=>usageStub(env,p.tenantId,p.policyId),'/complete-usage',{...input,...p});
+  if (result?.kind === 'unavailable' && result.reason === 'source') {
+    const category = 'category' in result ? result.category : null;
+    throw new CompleteFailure({kind:'unavailable',reason:'source'},
+      category === 'sql' || category === 'storage_full' ? category : 'ledger');
+  }
+  if (result?.kind === 'restart' || result?.kind === 'unavailable') failComplete(result.kind,result.reason);
+  if (result?.kind !== 'complete') throw new CompleteFailure({kind:'unavailable',reason:'source'},'invalid');
+  return result.value as T;
 }
 function checkSize(sizes:UsageCandidateSize[]){
   let rows=0,bytes=0;for(const size of sizes){nonnegative(size.rows);nonnegative(size.bytes);nonnegative(size.cellRows??0);if(!fitsShard(size))failComplete('unavailable','capacity');rows=safeSum(rows,size.rows);bytes=safeSum(bytes,size.bytes);}
@@ -267,6 +293,7 @@ function allowances(sizes:UsageCandidateSize[]):UsageCandidateSize[]{
 }
 async function finalValidation(env:Env,verify:UsageVerifier,op:CompleteOperation,resolved:ResolvedUsage,capture:PrivateCapture,query:CompleteUsageQuery){
   await op.map(capture.vector,p=>shardCall<{valid:true}>(env,op,p,{action:'validate',query,cut:p.cut}).then(r=>{if(r.valid!==true)failComplete('unavailable','source');}));
+  op.diagnostic.stage='recheck';
   const current=await resolveCompleteAuthority(env,verify,op);
   if(stable(current.binding)!==stable(resolved.binding))failComplete('restart','authority');
 }
@@ -337,21 +364,26 @@ export async function readCompleteUsage(env:Env,verify:UsageVerifier,input:Compl
     if(resolved.personal&&(!resolved.addresses.length))return {kind:'no_access'};
     let query:CompleteUsageQuery={...structuredClone(input.query),rankOffset:input.query.rankOffset??0};
     if(resolved.personal){if(query.groupBy==='user'||query.filters.user!==undefined&&query.filters.user!==resolved.owner)invalid('personal owner is fixed');query.filters.user=resolved.owner;}
-    const registry=<T>(action:string,body:unknown)=>op.call<T>(authorityStub(env),'/usage-cuts/'+action,body);
+    const registry=<T>(action:string,body:unknown)=>op.call<T>(()=>authorityStub(env),'/usage-cuts/'+action,body);
     if(input.kind==='release'){
       op.diagnostic.stage='release';
       return {kind:'complete',value:await registry<{released:true}>('release',{binding,cut:input.cut})};
     }
-    op.diagnostic.stage=input.cut?'resume':'capture';
     let capture:PrivateCapture,base=query,sizes:UsageCandidateSize[],purpose=intent;
     if(input.cut){
+      op.diagnostic.stage='resume';
       const root=await registry<{purpose:'browse'|'export';base:CompleteUsageQuery;capture:PrivateCapture}>('read',{binding,cut:input.cut,query});
       capture=root.capture;base=root.base;purpose=root.purpose;
       if(!capture||!Array.isArray(capture.vector)||stable(capture.vector.map(({tenantId,policyId})=>({tenantId,policyId})))!==stable(resolved.addresses))failComplete('restart','authority');
       op.diagnostic.stage='plan';
       sizes=input.kind!=='report'?[]:await op.map(capture.vector,p=>shardCall<UsageCandidateSize>(env,op,p,{action:'preflight',query,cut:p.cut,allowance:negotiate}).then(probed));
     }else{
-      if(intent!=='summary'){const reserved=await registry<{operation:string}>('reserve',{binding,purpose:intent,base:query});operation=reserved.operation;}
+      if(intent!=='summary'){
+        op.diagnostic.stage='reserve';
+        const reserved=await registry<{operation:string}>('reserve',{binding,purpose:intent,base:query});
+        operation=reserved.operation;
+      }
+      op.diagnostic.stage='capture';
       const from=Date.now();
       const cuts=await op.map(resolved.addresses,p=>shardCall<{cut:UsageVisibilityCut;work:UsageCandidateSize}>(env,op,p,{action:'capture',query,allowance:negotiate}).then(c=>{probed(c?.work);return c;}));
       capture={...(input.requestedFrom!==undefined?{requestedFrom:input.requestedFrom}:{}),vector:resolved.addresses.map((p,i)=>({...p,cut:cuts[i].cut})),effectiveFrom:Math.max(query.from,...cuts.map(c=>c.cut.floor)),capturedBetween:{from,to:Math.max(from,Date.now())}};
@@ -406,17 +438,26 @@ export async function readCompleteUsage(env:Env,verify:UsageVerifier,input:Compl
       try{receipt=await registry<{cut:string}>('finalize',{binding,operation,capture});}
       catch(error){
         // Unknown finalize outcome: observe SAME operation, never allocate again.
-        const observed=await registry<{state:string;cut?:string}>('observe',{binding,operation});
-        if(observed.state!=='ready'||!observed.cut)throw error;receipt={cut:observed.cut};
+        const observed=await registry<{state:string;cut?:string}>('observe',{binding,operation}).catch(()=>null);
+        if(observed?.state!=='ready'||!observed.cut)throw error;receipt={cut:observed.cut};
       }
       (value as CompleteUsageReport).cut=receipt.cut;
     }
     op.check();if(usageJsonBytes(value)>limits.pageBytes)failComplete('unavailable','capacity');published=true;
     return {kind:'complete',value};
   }catch(error){
-    if(error instanceof CompleteFailure)return error.outcome;
+    if (error instanceof CompleteFailure) {
+      op.diagnostic.category = error.category;
+      if (error.outcome.kind === 'unavailable' && error.outcome.reason === 'cancelled') {
+        op.diagnostic.category = signal?.aborted ? 'aborted' : 'deadline';
+      }
+      return error.outcome;
+    }
     if(error instanceof UsageVisibilityError)return {kind:error.kind,reason:error.reason} as Failure;
-    if(signal?.aborted||op.signal.aborted)return {kind:'unavailable',reason:'cancelled'};
+    if(signal?.aborted||op.signal.aborted){
+      op.diagnostic.category = signal?.aborted ? 'aborted' : 'deadline';
+      return {kind:'unavailable',reason:'cancelled'};
+    }
     if(error instanceof HttpError&&error.status===422)return {kind:'unavailable',reason:'capacity'};
     if(error instanceof HttpError&&error.status===400)throw error;
     return {kind:'unavailable',reason:'source'};
@@ -425,7 +466,7 @@ export async function readCompleteUsage(env:Env,verify:UsageVerifier,input:Compl
     if(operation&&binding&&!published){
       // Cleanup gets its own bounded request even after work cancellation. Lost
       // cleanup still has admission-owned 20s pending / fixed root expiry.
-      const cleanup=new CompleteOperation();try{await cleanup.call(authorityStub(env),'/usage-cuts/release',{binding,operation});}catch{}finally{cleanup.close();}
+      const cleanup=new CompleteOperation();try{await cleanup.call(()=>authorityStub(env),'/usage-cuts/release',{binding,operation});}catch{}finally{cleanup.close();}
     }
   }
 }

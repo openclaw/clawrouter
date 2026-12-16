@@ -127,6 +127,8 @@ test('cancel/outage releases pending, never partial; uncertain finalize observes
  assert.equal((await f.read({intent:'browse'})).kind,'unavailable');assert.equal(f.owner.usageCuts.roots.size,0);
  let uncertain=true;f.hook=(call,response)=>{if(uncertain&&call.path==='/usage-cuts/finalize'){uncertain=false;throw Error('lost receipt');}return response;};
  const r=complete(await f.read({intent:'browse'}));assert.equal(r.metrics.calls,1);assert.equal(f.calls.filter(c=>c.path==='/usage-cuts/observe').length,1);assert.equal(f.owner.usageCuts.roots.size,1);
+ f.hook=(call,response)=>call.path==='/usage-cuts/finalize'?new Response('{}',{status:422}):call.path==='/usage-cuts/observe'?new Response('{}',{status:410}):response;
+ assert.deepEqual(await f.read({intent:'browse'}),{kind:'unavailable',reason:'capacity'});
 });
 
 test('disabled visibility maintenance commits drain on unavailable reads; attribution migration is unavailable',async t=>{
