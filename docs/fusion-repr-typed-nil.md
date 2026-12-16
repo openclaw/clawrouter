@@ -23,3 +23,5 @@ All three earlier false acceptances now fail both typed-nil preservation cases. 
 The [qualification record](../test/fixtures/fusion/repr-typed-nil-qualification.json) binds the fixture and prior result. Receipt replay verifies source/context preservation, all eight native receipts and model-visible inclusion without new execution. Public hashes and consistency checks identify the private receipts; they are not independent proof of native execution.
 
 This is an exposed development regression and a verifier improvement, not a fresh holdout or a model-performance gain. The original smoke remains failed. A subsequent model experiment must declare the expanded contract and rerun matched controls.
+
+The [explicit-feedback diagnostic](fusion-repr-feedback.md) reports the subsequent four-call comparison and the remaining custom-zero precedence gap.
