@@ -9,10 +9,17 @@ answer. This is an experimental caller-side operator. It does not change
 
 ```js
 import { mergeVerifiedEdits } from './scripts/fusion-verified-edit-union.mjs';
+import { anchoredSources } from './scripts/fusion-anchored-edits.mjs';
+
+const presented = anchoredSources(task, originals);
+const expectedDigests = Object.fromEntries(
+  presented.map(({ path, sha256 }) => [path, sha256]),
+);
 
 const merged = await mergeVerifiedEdits({
   task,
   originals,
+  expectedDigests,
   candidates: [
     { id: 'first', costMicros: 100, edits: firstEdits },
     { id: 'second', costMicros: 200, edits: secondEdits },
@@ -22,8 +29,13 @@ const merged = await mergeVerifiedEdits({
 });
 ```
 
-All candidates must contain valid edits against the same original files. The
-helper snapshots its inputs and verifies each complete candidate, then chooses
+Retain `expectedDigests` when presenting the source to the models, before
+generating candidates. Never recompute them from a later source reread or take
+them from model output. All candidates must contain valid edits against those
+same original files. Missing digests, changed files (including unedited lines),
+and mismatched inventories fail before any verifier call.
+
+The helper snapshots its inputs and verifies each complete candidate, then chooses
 the cheapest passing base. Equal costs use lexical candidate IDs. Other
 candidates contribute edits in the supplied candidate and edit order. Each
 addition must be non-overlapping, remain within the existing anchored-edit

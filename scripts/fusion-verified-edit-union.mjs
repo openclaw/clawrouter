@@ -1,16 +1,13 @@
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
 import { applyAnchoredEdits } from './fusion-anchored-edits.mjs';
 
-export async function mergeVerifiedEdits({ task, originals, candidates, verify, maxVerifications = 32 }) {
+export async function mergeVerifiedEdits({ task, originals, expectedDigests, candidates, verify, maxVerifications = 32 }) {
   assert.equal(typeof verify, 'function', 'missing_edit_verifier');
   assert.ok(Array.isArray(candidates) && candidates.length > 0 && candidates.length <= 8, 'invalid_edit_candidates');
   assert.ok(Number.isSafeInteger(maxVerifications) && maxVerifications >= candidates.length && maxVerifications <= 128,
     'invalid_verification_limit');
-  const snapshot = structuredClone({ task, originals, candidates });
-  const digests = Object.fromEntries(snapshot.originals.map(file =>
-    [file.path, createHash('sha256').update(file.content).digest('hex')]));
-  const apply = edits => applyAnchoredEdits(snapshot.task, snapshot.originals, digests, edits);
+  const snapshot = structuredClone({ task, originals, expectedDigests, candidates });
+  const apply = edits => applyAnchoredEdits(snapshot.task, snapshot.originals, snapshot.expectedDigests, edits);
   const ids = new Set();
   const prepared = snapshot.candidates.map(candidate => {
     assert.ok(candidate && typeof candidate.id === 'string' && candidate.id.length > 0 && candidate.id.length <= 128
