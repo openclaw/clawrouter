@@ -1,0 +1,17 @@
+package copystructure
+import("crypto/sha256";"encoding/hex";"encoding/json";"testing")
+type fusionViewMap map[string]int
+type fusionViewSlice []int
+type fusionViewNode struct{Value int}
+type fusionViewPointer *fusionViewNode
+func fusionViewCase(which int)(ok bool){
+ defer func(){if recover()!=nil{ok=false}}()
+ switch which{
+ case 0:type holder struct{A map[string]int;B fusionViewMap};m:=map[string]int{"x":7};raw,err:=Copy(holder{m,fusionViewMap(m)});if err!=nil{return false};dst:=raw.(holder);dst.A["x"]=9;return dst.B["x"]==9&&m["x"]==7
+ case 1:type holder struct{A []int;B fusionViewSlice};s:=[]int{7};raw,err:=Copy(holder{s,fusionViewSlice(s)});if err!=nil{return false};dst:=raw.(holder);dst.A[0]=9;return dst.B[0]==9&&s[0]==7
+ case 2:type holder struct{A *fusionViewNode;B fusionViewPointer};n:=&fusionViewNode{Value:7};raw,err:=Copy(holder{n,fusionViewPointer(n)});if err!=nil{return false};dst:=raw.(holder);return dst.A!=n&&dst.A==(*fusionViewNode)(dst.B)&&dst.A.Value==7
+ case 3:type holder struct{Whole *fusionViewNode;Field *int};n:=&fusionViewNode{Value:7};raw,err:=Copy(holder{n,&n.Value});if err!=nil{return false};dst:=raw.(holder);return dst.Whole!=n&&dst.Field!=&n.Value&&dst.Whole.Value==7&&*dst.Field==7
+ case 4:type holder struct{A []int;B []string};raw,err:=Copy(holder{[]int{},[]string{}});if err!=nil{return false};dst:=raw.(holder);return dst.A!=nil&&dst.B!=nil&&len(dst.A)==0&&len(dst.B)==0
+ };return false
+}
+func TestFusionTypedViews(t *testing.T){values:=[]bool{};failures:=[]int{};for i:=0;i<5;i++{ok:=fusionViewCase(i);values=append(values,ok);if !ok{failures=append(failures,i)}};a,_:=json.Marshal(values);b:=[]byte("[true,true,true,true,true]");ah,bh:=sha256.Sum256(a),sha256.Sum256(b);raw,_:=json.Marshal(map[string]interface{}{"cases":5,"mismatches":len(failures),"failures":failures,"actualSha256":hex.EncodeToString(ah[:]),"expectedSha256":hex.EncodeToString(bh[:])});t.Logf("FUSION_GRAPH_VIEWS %s",raw);if len(failures)>0{t.Errorf("%d typed-view failures",len(failures))}}

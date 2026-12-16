@@ -1,0 +1,772 @@
+{
+  "scope": "One input-excluded graph-copy capability task. Independent cheap and strong drafts; only cheap public failure enables cheap repair, cheap regeneration, strong patch repair, and strong diagnosis followed by cheap repair. All decisions precede hidden grading. Every lineage charged, no matched-cost or production claim.",
+  "source": {
+    "id": "github.com/mitchellh/copystructure@d4ce1f938f7a7ea2a40bff4544b56be9c00b5e84",
+    "base": "d4ce1f938f7a7ea2a40bff4544b56be9c00b5e84",
+    "oracle": "d4ce1f938f7a7ea2a40bff4544b56be9c00b5e84",
+    "kind": "feature",
+    "referenceRole": "original-with-explicit-contract-oracle"
+  },
+  "archive": {
+    "module": "github.com/mitchellh/copystructure",
+    "version": "v1.2.0",
+    "sha256": "4a1ce1f3c66bf99883e55da50fe1b3122299b79ad1d11c5407abbd74ace12550",
+    "h1": "h1:vpKXTN4ewci03Vljg/q9QvCGUDttBOGBIa15WveJJGw="
+  },
+  "baseline": [
+    {
+      "label": "copystructure",
+      "stage": "original",
+      "passed": true,
+      "topLevelTests": 52,
+      "tests": 52,
+      "receiptSha256": "773e27d6963c650b1e04afc47ee911d35dce5a7b2639e87c5f855fc8b5cce83d"
+    },
+    {
+      "label": "copystructure",
+      "stage": "public",
+      "passed": false,
+      "topLevelTests": 1,
+      "tests": 1,
+      "metrics": {
+        "actualSha256": "abee4685db983388503b64b44c516731ca96719dc90f97a9c1d2b50c18ae01d6",
+        "cases": 4,
+        "expectedSha256": "5799e9697bab158066592906cc23e71862b0073ef5aaef0524980916cd266102",
+        "failures": [
+          "pointer_diamond",
+          "map_alias",
+          "slice_alias",
+          "pointer_cycle"
+        ],
+        "mismatches": 4,
+        "split": "public"
+      },
+      "receiptSha256": "87ce2edc91d2fd5a395e1a9c8980d425cd04bd3a8ab65342e9800c0d38fbe4ba"
+    },
+    {
+      "label": "copystructure",
+      "stage": "hidden",
+      "passed": false,
+      "topLevelTests": 1,
+      "tests": 1,
+      "metrics": {
+        "actualSha256": "203bc4ecc7afbdb9923a5a6fd7ad9f99eb430665250b9a1a7bf5852fa0751586",
+        "cases": 14,
+        "expectedSha256": "c672a431f5eecb4a29ac0eb16c129bce86667139eae39c15e2e768eb72c500ab",
+        "failures": [
+          "typed_nil",
+          "interface_alias",
+          "mutual_cycle",
+          "map_cycle",
+          "slice_cycle",
+          "interface_cycle",
+          "map_pointer_keys",
+          "mixed_graph",
+          "array_alias",
+          "copy_tags",
+          "custom_copier",
+          "locked_cycle"
+        ],
+        "mismatches": 12,
+        "split": "hidden"
+      },
+      "receiptSha256": "d1e46adbcb1d7e9fedf690f97978c022118d3ead1fbcf52844d396e23642db66"
+    }
+  ],
+  "rows": [
+    {
+      "id": "copystructure/cheap",
+      "publicPassed": true,
+      "originalPassed": true,
+      "hiddenPassed": true,
+      "passed": true,
+      "hidden": {
+        "actualSha256": "c672a431f5eecb4a29ac0eb16c129bce86667139eae39c15e2e768eb72c500ab",
+        "cases": 14,
+        "expectedSha256": "c672a431f5eecb4a29ac0eb16c129bce86667139eae39c15e2e768eb72c500ab",
+        "failures": [],
+        "mismatches": 0,
+        "split": "hidden"
+      },
+      "calls": [
+        "copystructure/cheap"
+      ],
+      "costMicros": 3252,
+      "normalizedMicros": 3053,
+      "patches": [
+        {
+          "path": "fusion-graph-copy-cheap.patch",
+          "sha256": "411d7c1017f01244fd52778a17d854851d5033adaff8773c7e8254033881ed3c",
+          "sourcePath": "copystructure.go",
+          "originalSha256": "d7e4d160271666fdaea91555b7bc96be1650e10f4221b304dbcfefd2949af112",
+          "candidateSha256": "46a7ce8f07a932bc9d5474bf58221568d7bdbd4918983f0ccfa66e326e1e19df"
+        }
+      ]
+    },
+    {
+      "id": "copystructure/strong",
+      "publicPassed": true,
+      "originalPassed": true,
+      "hiddenPassed": true,
+      "passed": true,
+      "hidden": {
+        "actualSha256": "c672a431f5eecb4a29ac0eb16c129bce86667139eae39c15e2e768eb72c500ab",
+        "cases": 14,
+        "expectedSha256": "c672a431f5eecb4a29ac0eb16c129bce86667139eae39c15e2e768eb72c500ab",
+        "failures": [],
+        "mismatches": 0,
+        "split": "hidden"
+      },
+      "calls": [
+        "copystructure/strong"
+      ],
+      "costMicros": 54229,
+      "normalizedMicros": 50253,
+      "patches": [
+        {
+          "path": "fusion-graph-copy-strong.patch",
+          "sha256": "655ffef7323435bf8344bf53fa4252e920ca3df50f11d4f7eea5bbad027c35b1",
+          "sourcePath": "copystructure.go",
+          "originalSha256": "d7e4d160271666fdaea91555b7bc96be1650e10f4221b304dbcfefd2949af112",
+          "candidateSha256": "2b580f80900f64fdb56e37c247ee5ed7214de08e3a35716cb7878b2ab93a2eb4"
+        }
+      ]
+    }
+  ],
+  "skipped": [
+    "copystructure/cheap-repair",
+    "copystructure/cheap-regenerate",
+    "copystructure/cross-repair",
+    "copystructure/diagnose",
+    "copystructure/diagnose-repair"
+  ],
+  "notInvoked": [],
+  "newModelCalls": 2,
+  "newCostMicros": 57481,
+  "nativeAttempts": 6,
+  "pricing": {
+    "openai/gpt-6-luna": {
+      "provider": "openai",
+      "upstream": "gpt-6-luna",
+      "price": {
+        "input": 1.0000000000000001e-07,
+        "cached": 1e-08,
+        "write": 1.25e-07,
+        "output": 5e-07,
+        "request": 0,
+        "tiers": []
+      },
+      "source": "https://developers.openai.com/api/docs/models/gpt-6-luna"
+    },
+    "openai/gpt-6.1-sol": {
+      "provider": "openai",
+      "upstream": "gpt-6.1-sol",
+      "price": {
+        "input": 2e-06,
+        "cached": 1.0000000000000001e-07,
+        "write": 2.5e-06,
+        "output": 1e-05,
+        "request": 0,
+        "tiers": []
+      },
+      "source": "https://developers.openai.com/api/docs/models/gpt-6.1-sol"
+    }
+  },
+  "toolchain": {
+    "version": "go version go1.27.3 darwin/arm64",
+    "goSha256": "60fa7fbaac037e24462915e8c19a1c73b02f548df0098b323823d6fbcdd0c764",
+    "inspectorSha256": "ee7dbb15eb0673fea6599d60d0fcefee1816042ee511f356a6072daeb31a3578"
+  },
+  "image": "sha256:c59fe23cdf08e526f1fafc05c01fd8af7af45fabdd808faf9c3688299aeb6881",
+  "productionQualified": false,
+  "proofs": {
+    "protocolSha256": "9dbe34ae62746c74b21891c121822e122dc9aace6c8f7a6d58b1cc667254970d",
+    "resultSha256": "5aa4f956954354909de4152005651dc3beb8dc105660f18a963e3b1041401122",
+    "precallExclusionSha256": "03bcc1f0fadc3240e133abc0fdef2fc112a08e636b30ea231f12f432256b3f3b",
+    "phases": [
+      {
+        "name": "copystructure/cheap-public",
+        "sha256": "6da6de6ff42c13f58448969011c3263ed911abf0d7bb6144444b76ddcbc2d3c1"
+      },
+      {
+        "name": "copystructure/strong-public",
+        "sha256": "dfa0d5c087167c7e71bbb09c666fbbb6b963dc179258e1af910ea993c1b1afae"
+      },
+      {
+        "name": "copystructure/cheap-original",
+        "sha256": "4ad61ab44215f6aa69dcf4618c5ec040ca3f7ea3663a6800d0324f43a77be5e2"
+      },
+      {
+        "name": "copystructure/cheap-hidden",
+        "sha256": "f0f4843f4ada320f8f72a51fb514160138f9821d7a78a1027884536ff389c77e"
+      },
+      {
+        "name": "copystructure/strong-original",
+        "sha256": "52a17926d78b69ec18538b6d1c4f7cbc49c92e92ba464e817ed044c27121b579"
+      },
+      {
+        "name": "copystructure/strong-hidden",
+        "sha256": "2dc5fdf0e1904c4b63d9b898e8dd9fabaa3a74ecf6ebf32622aa2aa9f9e9dde0"
+      }
+    ]
+  },
+  "calls": [
+    {
+      "id": "copystructure/cheap",
+      "pin": "347cbe757346a93985928126b3ff0ddfe53b4ae383e83f9e73c05412b87663b4",
+      "records": [
+        {
+          "number": 1,
+          "id": "copystructure/cheap",
+          "arm": "copystructure/cheap",
+          "model": "openai/gpt-6-luna",
+          "costMicros": 3252,
+          "normalizedMicros": 3053,
+          "usage": {
+            "uncachedInputTokens": 3,
+            "cacheReadInputTokens": 0,
+            "cacheWriteInputTokens": 7953,
+            "cacheWrite1hInputTokens": 0,
+            "outputTokens": 4514
+          },
+          "disposition": "complete",
+          "answer": null,
+          "elapsedMs": 28647.675291
+        }
+      ]
+    },
+    {
+      "id": "copystructure/strong",
+      "pin": "118405d3393be980c3edb575d48f00029fb81fe9e23869203684311312c577bc",
+      "records": [
+        {
+          "number": 1,
+          "id": "copystructure/strong",
+          "arm": "copystructure/strong",
+          "model": "openai/gpt-6.1-sol",
+          "costMicros": 54229,
+          "normalizedMicros": 50253,
+          "usage": {
+            "uncachedInputTokens": 3,
+            "cacheReadInputTokens": 0,
+            "cacheWriteInputTokens": 7953,
+            "cacheWrite1hInputTokens": 0,
+            "outputTokens": 3434
+          },
+          "disposition": "complete",
+          "answer": null,
+          "elapsedMs": 75262.882167
+        }
+      ]
+    }
+  ],
+  "posthocNamedPointers": {
+    "scope": "Post-hoc requirement check; initial matrix outcomes above are unchanged.",
+    "rows": [
+      {
+        "id": "original",
+        "passed": false,
+        "metrics": {
+          "actualSha256": "1b2008461df8f2170b3ceeeaf888c58a3c9bdcdd803c96b42cbfa16ee61801c6",
+          "cases": 3,
+          "expectedSha256": "e0e62f8b945fb2e0586e847e946d4b954d732c46755b0670bb141c4224ab2e21",
+          "failures": [
+            0,
+            1,
+            2
+          ],
+          "mismatches": 3
+        },
+        "receiptSha256": "6dd9694e63dda64b23a36cab33fd6a2d84d37fc620f93ea40adf9a4d85c54788"
+      },
+      {
+        "id": "cheap",
+        "passed": false,
+        "metrics": {
+          "actualSha256": "02e449eb61268c7909802c393ce9dd57c1d74e3973052a7f191d715a15f81e77",
+          "cases": 3,
+          "expectedSha256": "e0e62f8b945fb2e0586e847e946d4b954d732c46755b0670bb141c4224ab2e21",
+          "failures": [
+            0
+          ],
+          "mismatches": 1
+        },
+        "receiptSha256": "c82c2ec48c504cef75679c7558fede759db1e6abdcf92f7db99bce2829679d47"
+      },
+      {
+        "id": "strong",
+        "passed": true,
+        "metrics": {
+          "actualSha256": "e0e62f8b945fb2e0586e847e946d4b954d732c46755b0670bb141c4224ab2e21",
+          "cases": 3,
+          "expectedSha256": "e0e62f8b945fb2e0586e847e946d4b954d732c46755b0670bb141c4224ab2e21",
+          "failures": [],
+          "mismatches": 0
+        },
+        "receiptSha256": "a3cc2b2758f5487179764a53f8fc6a097413d7eb08c04d6e1a5b3ec32787f756"
+      }
+    ],
+    "resultSha256": "ff9df567c40869f7a0e7deb06ccbe089d2d853cff5a7c3f2c80f305fd419cb86"
+  },
+  "critique": {
+    "scope": "Exposed post-hoc development comparison. Critics do not receive the new named-pointer checks.",
+    "rows": [
+      {
+        "id": "self",
+        "reviewVerdict": "invalid",
+        "originalPassed": false,
+        "publicPassed": false,
+        "hiddenPassed": false,
+        "typesPassed": false,
+        "passed": false,
+        "calls": [
+          "self-review"
+        ],
+        "costMicros": 5526,
+        "normalizedMicros": 5077,
+        "patches": []
+      },
+      {
+        "id": "cross",
+        "reviewVerdict": "revise",
+        "originalPassed": true,
+        "publicPassed": true,
+        "hiddenPassed": true,
+        "typesPassed": true,
+        "passed": true,
+        "publicMetrics": {
+          "actualSha256": "5799e9697bab158066592906cc23e71862b0073ef5aaef0524980916cd266102",
+          "cases": 4,
+          "expectedSha256": "5799e9697bab158066592906cc23e71862b0073ef5aaef0524980916cd266102",
+          "failures": [],
+          "mismatches": 0,
+          "split": "public"
+        },
+        "hiddenMetrics": {
+          "actualSha256": "c672a431f5eecb4a29ac0eb16c129bce86667139eae39c15e2e768eb72c500ab",
+          "cases": 14,
+          "expectedSha256": "c672a431f5eecb4a29ac0eb16c129bce86667139eae39c15e2e768eb72c500ab",
+          "failures": [],
+          "mismatches": 0,
+          "split": "hidden"
+        },
+        "typesMetrics": {
+          "actualSha256": "e0e62f8b945fb2e0586e847e946d4b954d732c46755b0670bb141c4224ab2e21",
+          "cases": 3,
+          "expectedSha256": "e0e62f8b945fb2e0586e847e946d4b954d732c46755b0670bb141c4224ab2e21",
+          "failures": [],
+          "mismatches": 0
+        },
+        "calls": [
+          "cross-review",
+          "cross-repair"
+        ],
+        "costMicros": 41009,
+        "normalizedMicros": 35554,
+        "patches": [
+          {
+            "path": "fusion-graph-copy-cross-critique.patch",
+            "sha256": "57947fea6e0ab362672b975207726ff7a6e9b6d5d81283405e2e47ea3979bb92",
+            "candidateSha256": "5c11a5518f9beaf37b56e24b05add10a8c41b317a8811b9ef60db8e9ad42cdb3"
+          }
+        ]
+      }
+    ],
+    "resultSha256": "3010894d6b8aa0a34ef0be3759b757b81d6a2c9888c26baedd699e23c02db38f",
+    "phases": [
+      {
+        "name": "cross-original",
+        "sha256": "2e72307f4a12c0e186b41efcd5b10d132d0735a7c202a3bea99985804dcd4a82"
+      },
+      {
+        "name": "cross-public",
+        "sha256": "da479dbe78e03655127db994ff5e0b7ed0bdede89ae59f78376f00f1f164f386"
+      },
+      {
+        "name": "cross-hidden",
+        "sha256": "fbf0c9e1610a2b68bb770008e62d38f60517868d7df7f2cabc2d498789534e24"
+      },
+      {
+        "name": "cross-types",
+        "sha256": "013143cf62f2fdfd7719738e51820b26b869416b31dadebbb2bf338a2b18e39f"
+      }
+    ],
+    "newCostMicros": 40031,
+    "newModelCalls": 3,
+    "newNativeRuns": 4,
+    "calls": [
+      {
+        "id": "self-review",
+        "pin": "e45ecb5ad43fee4a4e16ef12122973ea6c019ea54e4b3d35ee3fdc36f000f5aa",
+        "records": [
+          {
+            "number": 1,
+            "id": "self-review",
+            "arm": "self",
+            "model": "openai/gpt-6-luna",
+            "costMicros": 2274,
+            "normalizedMicros": 2024,
+            "usage": {
+              "uncachedInputTokens": 3,
+              "cacheReadInputTokens": 0,
+              "cacheWriteInputTokens": 9997,
+              "cacheWrite1hInputTokens": 0,
+              "outputTokens": 2048
+            },
+            "disposition": "truncated",
+            "answer": null,
+            "elapsedMs": 16821.640334
+          }
+        ]
+      },
+      {
+        "id": "cross-review",
+        "pin": "e75841ec3286cf7831c96192ac95cd66cd5bcc457c6fa008e801b3c93d6ab002",
+        "records": [
+          {
+            "number": 1,
+            "id": "cross-review",
+            "arm": "cross",
+            "model": "openai/gpt-6.1-sol",
+            "costMicros": 35469,
+            "normalizedMicros": 30470,
+            "usage": {
+              "uncachedInputTokens": 3,
+              "cacheReadInputTokens": 0,
+              "cacheWriteInputTokens": 9997,
+              "cacheWrite1hInputTokens": 0,
+              "outputTokens": 1047
+            },
+            "disposition": "complete",
+            "answer": null,
+            "elapsedMs": 32878.924875
+          }
+        ]
+      },
+      {
+        "id": "cross-repair",
+        "pin": "c32e165f94bad5f2f3dedfb3c186d583773fe20c6eee35afeccdca92005ed6b4",
+        "records": [
+          {
+            "number": 1,
+            "id": "cross-repair",
+            "arm": "cross",
+            "model": "openai/gpt-6-luna",
+            "costMicros": 2288,
+            "normalizedMicros": 2031,
+            "usage": {
+              "uncachedInputTokens": 3,
+              "cacheReadInputTokens": 0,
+              "cacheWriteInputTokens": 10250,
+              "cacheWrite1hInputTokens": 0,
+              "outputTokens": 2011
+            },
+            "disposition": "complete",
+            "answer": null,
+            "elapsedMs": 13831.115833000003
+          }
+        ]
+      }
+    ]
+  },
+  "totalExperimentCostMicros": 101555,
+  "posthocTypedViews": {
+    "scope": "Converted-view aliases and distinct-type collision checks after the first critique repair.",
+    "rows": [
+      {
+        "id": "original",
+        "passed": false,
+        "metrics": {
+          "actualSha256": "262b5e72f009bf13fe0578bb41e287548fe3588f3e648f59f19596a155f29770",
+          "cases": 5,
+          "expectedSha256": "07992e8cb501c42f56a579fa0818cbe8562cb6decffcfb6a6e122cb4d9084dcd",
+          "failures": [
+            0,
+            1,
+            2
+          ],
+          "mismatches": 3
+        },
+        "receiptSha256": "aa1c1a911bb0c846a12761a9d22fbf30b4cac1b40c1ad898257fb9cf1ee9d1bd"
+      },
+      {
+        "id": "cheap",
+        "passed": false,
+        "metrics": {
+          "actualSha256": "262b5e72f009bf13fe0578bb41e287548fe3588f3e648f59f19596a155f29770",
+          "cases": 5,
+          "expectedSha256": "07992e8cb501c42f56a579fa0818cbe8562cb6decffcfb6a6e122cb4d9084dcd",
+          "failures": [
+            0,
+            1,
+            2
+          ],
+          "mismatches": 3
+        },
+        "receiptSha256": "513234a98cb3035c050627bd84f31785950fe259e418122d45b3419de3bfbb30"
+      },
+      {
+        "id": "strong",
+        "passed": false,
+        "metrics": {
+          "actualSha256": "262b5e72f009bf13fe0578bb41e287548fe3588f3e648f59f19596a155f29770",
+          "cases": 5,
+          "expectedSha256": "07992e8cb501c42f56a579fa0818cbe8562cb6decffcfb6a6e122cb4d9084dcd",
+          "failures": [
+            0,
+            1,
+            2
+          ],
+          "mismatches": 3
+        },
+        "receiptSha256": "759a73cb8d142ec561a9f155733fcfe27fc6a0ffc3b02ef41bd54a031a1f1b3b"
+      },
+      {
+        "id": "cross-critique",
+        "passed": false,
+        "metrics": {
+          "actualSha256": "05c89d55675f17674d49a84fa240cb36630749085c7efa71243a9a98c614d8a2",
+          "cases": 5,
+          "expectedSha256": "07992e8cb501c42f56a579fa0818cbe8562cb6decffcfb6a6e122cb4d9084dcd",
+          "failures": [
+            3,
+            4
+          ],
+          "mismatches": 2
+        },
+        "receiptSha256": "8a53787ee682754fea3853f7c9e9875a0675f20dafbedea8590cd2fa94a13df4"
+      }
+    ],
+    "resultSha256": "a6c70b8c029ab8ade6d0f455a37d55a4536b5b0843d982758d29eb91dc03332c"
+  },
+  "closure": {
+    "pin": "2fedf18723a971b4a442f0fa15aa9118bfa362bfad08a5b242be438175ec6029",
+    "rows": [
+      {
+        "id": "original",
+        "passed": true,
+        "metrics": null,
+        "receiptSha256": "b8875f1a6a2218670a6bc1c3dc63c65aa3192135254fb62f2493c189d5490323"
+      },
+      {
+        "id": "public",
+        "passed": true,
+        "metrics": {
+          "actualSha256": "5799e9697bab158066592906cc23e71862b0073ef5aaef0524980916cd266102",
+          "cases": 4,
+          "expectedSha256": "5799e9697bab158066592906cc23e71862b0073ef5aaef0524980916cd266102",
+          "failures": [],
+          "mismatches": 0,
+          "split": "public"
+        },
+        "receiptSha256": "79bd2eda6c71dfe41ff17e682b0af9e02390f619f8fb0169678ff0af17da4495"
+      },
+      {
+        "id": "hidden",
+        "passed": true,
+        "metrics": {
+          "actualSha256": "c672a431f5eecb4a29ac0eb16c129bce86667139eae39c15e2e768eb72c500ab",
+          "cases": 14,
+          "expectedSha256": "c672a431f5eecb4a29ac0eb16c129bce86667139eae39c15e2e768eb72c500ab",
+          "failures": [],
+          "mismatches": 0,
+          "split": "hidden"
+        },
+        "receiptSha256": "c87ea0e05f99a4fd7f58546adc5489a08b7b737b4934029e62f6c1d3faf8381f"
+      },
+      {
+        "id": "types",
+        "passed": true,
+        "metrics": {
+          "actualSha256": "e0e62f8b945fb2e0586e847e946d4b954d732c46755b0670bb141c4224ab2e21",
+          "cases": 3,
+          "expectedSha256": "e0e62f8b945fb2e0586e847e946d4b954d732c46755b0670bb141c4224ab2e21",
+          "failures": [],
+          "mismatches": 0
+        },
+        "receiptSha256": "032d3444f4ca26bf65872fc17b377ae79656274cc44c0dea07f0c4c4477add11"
+      },
+      {
+        "id": "views",
+        "passed": true,
+        "metrics": {
+          "actualSha256": "07992e8cb501c42f56a579fa0818cbe8562cb6decffcfb6a6e122cb4d9084dcd",
+          "cases": 5,
+          "expectedSha256": "07992e8cb501c42f56a579fa0818cbe8562cb6decffcfb6a6e122cb4d9084dcd",
+          "failures": [],
+          "mismatches": 0
+        },
+        "receiptSha256": "e74ece5f73ac378297a7e7d34151a91ad97bac9cfb8ccaf5b66b5054c360dce7"
+      },
+      {
+        "id": "revisit",
+        "passed": true,
+        "metrics": null,
+        "receiptSha256": "41d9c6b30df1d2423efc46e9d3caac188f5b7e0567e9ad7c7e73e88f7ccd29c9"
+      }
+    ],
+    "passed": true,
+    "newNativeRuns": 6,
+    "newModelCalls": 1,
+    "newCostMicros": 2065,
+    "spentOrReservedMicros": 349433896,
+    "lineageCostMicros": 43074,
+    "lineageNormalizedMicros": 37370,
+    "productionQualified": false,
+    "patches": [
+      {
+        "path": "fusion-graph-copy-pre-normalization.patch",
+        "sha256": "15e346f76fdcba696edfbb255d1dbd039327bf46c8db12be142d8c1e1f9f5281",
+        "candidateSha256": "701286d7692a2137c5c6b4c23231c6806cd6851afee5819e9e0f0cd712dd4bc3"
+      }
+    ],
+    "resultSha256": "c442102b56c76cd4b4e0cf20805facd573e877ce8e8e9b9c3cfc854430af262f",
+    "records": [
+      {
+        "number": 1,
+        "id": "closure-repair",
+        "arm": "closure",
+        "model": "openai/gpt-6-luna",
+        "costMicros": 2065,
+        "normalizedMicros": 1816,
+        "usage": {
+          "uncachedInputTokens": 3,
+          "cacheReadInputTokens": 0,
+          "cacheWriteInputTokens": 9977,
+          "cacheWrite1hInputTokens": 0,
+          "outputTokens": 1634
+        },
+        "disposition": "complete",
+        "answer": null,
+        "elapsedMs": 12095.511625000001
+      }
+    ]
+  },
+  "pointerNormalization": {
+    "pin": "08f5f3fdd702a8fea4eba182aa5aa0d00c9cbda459424c5135e819188b37f522",
+    "baselineSha256": "00cacc30a2d71694d390826a31612ef30b63f0cdb80a67bdf31a441b0a59bb6a",
+    "rows": [
+      {
+        "id": "original",
+        "passed": true,
+        "metrics": null,
+        "receiptSha256": "6b829a6e142dc43191d5d2205ba49af7f9dfca9fc914d26bfc7221d9e5db3060"
+      },
+      {
+        "id": "public",
+        "passed": true,
+        "metrics": {
+          "actualSha256": "5799e9697bab158066592906cc23e71862b0073ef5aaef0524980916cd266102",
+          "cases": 4,
+          "expectedSha256": "5799e9697bab158066592906cc23e71862b0073ef5aaef0524980916cd266102",
+          "failures": [],
+          "mismatches": 0,
+          "split": "public"
+        },
+        "receiptSha256": "120116ec4705eded18f8f4bfdd11d4727e3f43b1361b8526e5540d14b5fe6dfd"
+      },
+      {
+        "id": "hidden",
+        "passed": true,
+        "metrics": {
+          "actualSha256": "c672a431f5eecb4a29ac0eb16c129bce86667139eae39c15e2e768eb72c500ab",
+          "cases": 14,
+          "expectedSha256": "c672a431f5eecb4a29ac0eb16c129bce86667139eae39c15e2e768eb72c500ab",
+          "failures": [],
+          "mismatches": 0,
+          "split": "hidden"
+        },
+        "receiptSha256": "8a596bbd91fb82ad7f68b7e6d8bc4dae46ea32ff897a0c50e94e98164c04a5d1"
+      },
+      {
+        "id": "types",
+        "passed": true,
+        "metrics": {
+          "actualSha256": "e0e62f8b945fb2e0586e847e946d4b954d732c46755b0670bb141c4224ab2e21",
+          "cases": 3,
+          "expectedSha256": "e0e62f8b945fb2e0586e847e946d4b954d732c46755b0670bb141c4224ab2e21",
+          "failures": [],
+          "mismatches": 0
+        },
+        "receiptSha256": "bf275bf9520b5e15c8cef4af4434b74368c286bc72920000ee5fdc9df2375453"
+      },
+      {
+        "id": "views",
+        "passed": true,
+        "metrics": {
+          "actualSha256": "07992e8cb501c42f56a579fa0818cbe8562cb6decffcfb6a6e122cb4d9084dcd",
+          "cases": 5,
+          "expectedSha256": "07992e8cb501c42f56a579fa0818cbe8562cb6decffcfb6a6e122cb4d9084dcd",
+          "failures": [],
+          "mismatches": 0
+        },
+        "receiptSha256": "81e76b938101625d6f6d2222bd1f47dd6840d1e4f89623cf5b230efe4b7a0d22"
+      },
+      {
+        "id": "revisit",
+        "passed": true,
+        "metrics": null,
+        "receiptSha256": "12cc6bd13fa1283fe3a0ecb21e86ef16a76b0546a3515f11b9c70ca88b309934"
+      },
+      {
+        "id": "normalization",
+        "passed": true,
+        "metrics": {
+          "actualSha256": "e0e62f8b945fb2e0586e847e946d4b954d732c46755b0670bb141c4224ab2e21",
+          "cases": 3,
+          "expectedSha256": "e0e62f8b945fb2e0586e847e946d4b954d732c46755b0670bb141c4224ab2e21",
+          "failures": [],
+          "mismatches": 0
+        },
+        "receiptSha256": "32e34181cd5dfb5a97741c7d6ec6dade30699f07165bce75930f608c68f04e68"
+      }
+    ],
+    "passed": true,
+    "newNativeRuns": 8,
+    "newModelCalls": 1,
+    "newCostMicros": 1978,
+    "spentOrReservedMicros": 349435874,
+    "lineageCostMicros": 45052,
+    "lineageNormalizedMicros": 39083,
+    "productionQualified": false,
+    "baselineMetrics": {
+      "actualSha256": "1b2008461df8f2170b3ceeeaf888c58a3c9bdcdd803c96b42cbfa16ee61801c6",
+      "cases": 3,
+      "expectedSha256": "e0e62f8b945fb2e0586e847e946d4b954d732c46755b0670bb141c4224ab2e21",
+      "failures": [
+        0,
+        1,
+        2
+      ],
+      "mismatches": 3
+    },
+    "patches": [
+      {
+        "path": "fusion-graph-copy-final.patch",
+        "sha256": "1c1c79f30355d90685234d9fa63e2edfe30228f69397f05db1ab7f5b41850853",
+        "candidateSha256": "6bbeb757baeb7fed7c427f28af5824639fc76c62bb95c7c549af62765ced3cb1"
+      }
+    ],
+    "resultSha256": "ab257f42ffbdd618ab3c889ee7b5bc43ebfe56e1cb1302bc9ddb3c1e3f8767a1",
+    "records": [
+      {
+        "number": 1,
+        "id": "normalization-repair",
+        "arm": "normalization",
+        "model": "openai/gpt-6-luna",
+        "costMicros": 1978,
+        "normalizedMicros": 1713,
+        "usage": {
+          "uncachedInputTokens": 3,
+          "cacheReadInputTokens": 0,
+          "cacheWriteInputTokens": 10578,
+          "cacheWrite1hInputTokens": 0,
+          "outputTokens": 1309
+        },
+        "disposition": "complete",
+        "answer": null,
+        "elapsedMs": 8903.539708999999
+      }
+    ]
+  }
+}

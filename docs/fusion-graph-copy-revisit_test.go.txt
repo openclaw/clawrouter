@@ -1,0 +1,3 @@
+package copystructure
+import "testing"
+func TestFusionViewRevisit(t *testing.T){defer func(){if p:=recover();p!=nil{t.Errorf("copy panic: %v",p)}}();type node struct{Value int};type holder struct{First *node;Field *int;Again *node};n:=&node{Value:7};raw,err:=Copy(holder{n,&n.Value,n});if err!=nil{t.Fatal(err)};dst:=raw.(holder);if dst.First==nil||dst.Field==nil||dst.First==n||dst.Field==&n.Value||dst.First!=dst.Again||dst.First.Value!=7||*dst.Field!=7{t.Fatal("incompatible reference overwrote a prior copy")}}
