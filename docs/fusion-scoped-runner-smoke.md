@@ -43,6 +43,19 @@ A fourth attempt used fresh public verification for every arm, an untimed native
 
 The attempt exposed a runner contract gap: conclusive compiler rejection was treated like unknown or incomplete verification. The runner now accepts an explicit compiler-rejection outcome with zero assertions, allowing its existing bounded fallback without pretending that tests ran. Unknown, interrupted and contradictory verifier receipts still stop. An offline control-flow replay reaches a recorded passing fallback after the recorded compiler rejection; it is not a new model result.
 
+## Fresh verification with compiler fallback
+
+The completed retry kept the low/medium worker settings and ran fresh public verification for every admitted arm, following an untimed reference warmup. Both routes passed 2/2.
+
+| Route | Full passes | Usage-priced estimate | Normalized cost | Complete-route time |
+| --- | ---: | ---: | ---: | ---: |
+| Scoped workers, Luna low | 2/2 | $0.016677 | $0.084592 | 42.850 s |
+| Strong-only | 2/2 | $0.011878 | $0.059088 | 29.322 s |
+
+The candidate cost 40.4% more by usage, 43.2% more normalized, and took 46.1% longer. The first candidate needed a fresh fallback because a search string omitted `bool` from the original declaration. The second candidate admitted and passed without fallback; it was cheaper and faster than its paired control, but the aggregate gate failed. Seven model calls and six fresh native executions reconciled to $0.028555. No compiler rejection occurred in this completed retry, so compiler-fallback behavior remains supported by the recorded replay and unit tests, rather than newly exercised by this run.
+
+Generation occupied 39.717 s of candidate route time and 26.012 s of control time; public verification occupied 3.096 s and 3.304 s respectively. The failed candidate's additional model call explains the dominant time difference. These timings include the native adapter and are not gateway latency.
+
 ## Reproducibility
 
 The original run made eight fresh native Chat Completions calls and six new native test executions. The corrected run made six fresh calls and four new test executions. The low-effort run made six fresh calls and two new test executions. Identical file/test/toolchain receipts were reused, and all selections were written before full grading. No new source/model downloads or hosts were used.
@@ -65,3 +78,6 @@ Private raw receipts bind request bodies, response IDs, prices, stage-to-file ha
 The only prompt change clarifies how to copy source text after the line-number label. It does not trim whitespace, weaken anchors, change the test suite, or add model calls. Native request planning, reservations, raw usage and terminal responses are retained in private receipts. Prices are published-tariff estimates, not invoice reconciliation.
 
 Complete-route timing includes the private native adapter's credential/process setup and verification, and is not deployed gateway latency. Reused verification receipts require identical source/test/toolchain bindings. Results from an already exposed task and two pairs do not establish broad superiority or justify changing deployment defaults.
+
+- Compiler-fallback retry protocol SHA-256: `eead8a4416814dc6bd9a79e2c17db432933b5d549c1c154b51917cd115bfae86`.
+- Compiler-fallback retry result SHA-256: `92f56378cb6feaf1338b5c75c89e6c02c03bc7dea6f47bf754b6e4f296494405`.
