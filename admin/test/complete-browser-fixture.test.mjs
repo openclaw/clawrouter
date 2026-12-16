@@ -2,11 +2,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {cursorUsageFixture} from './helpers/personal-usage-cursor.mjs';
 const {exportRefreshedUsage,completeQueryString}=await import('../src/complete-usage.ts');
-const {completeDisplayOutcome}=await import('../browser/fixtures/complete-usage.ts');
-const {fixtureReport}=await import('../browser/fixtures/personal-usage.ts');
-test('browser display scenario exposes complete envelope without exhaustive-history assertions',()=>{
- const url=new URL('https://console.example/v1/session/usage/report?intent=browse');const o=completeDisplayOutcome(fixtureReport(),url);assert.equal(o.kind,'complete');assert.equal(o.value.coverage.historicalLocations,'not_exhaustively_assessed');assert.equal(o.value.metrics.calls,42);assert.equal('historyComplete' in o.value,false);
-});
 test('browser runtime fixture executes parser, stable 100-row paging, fresh export and final validation',async()=>{
  const f=await cursorUsageFixture();try{
   const r=await f.read('/v1/session/usage/report?intent=browse');assert.equal(r.kind,'complete');assert.equal(r.value.metrics.calls,142);

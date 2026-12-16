@@ -126,10 +126,10 @@ org. Supplying only teams creates no implicit org rule.
 
 ## Reading costs and budgets
 
-Dashboard and Usage show **accounted spend** for the last 30 days. This total
+Usage snapshots report **accounted spend** for the last 30 days. This total
 can include token-based estimates, fixed policy tariffs, and retained
 reservation estimates; it is not a provider invoice. Unpriced calls are counted
-separately. Recent request rows label their recorded accounting basis:
+separately. Interpret recorded accounting bases as follows:
 
 | Label | Meaning |
 | --- | --- |
@@ -140,8 +140,7 @@ separately. Recent request rows label their recorded accounting basis:
 | Price unavailable | No complete price is available; the call is excluded from accounted spend. |
 | Accounting basis unavailable | A historical or unknown basis; the recorded amount is preserved. |
 
-Fusion detail covers the calls visible in the recent-event window. Partial
-groups stay labeled partial; their sum does not replace the 30-day totals.
+Fusion calls from a recent-event sample can be incomplete. Their sum does not replace the 30-day totals.
 Budget balances use the **UTC calendar month**, with an optional independent **UTC calendar day** cap. **Used** includes outstanding
 reservations, and **remaining** is the capacity reported by that budget ledger.
 Shared policy pools, per-principal balances, and provider-wide budgets stay

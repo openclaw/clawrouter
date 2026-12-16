@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { fixtureNow, fixtureResponses } from "./fixtures/personal-usage";
+import { fixtureNow, fixtureResponses } from "./fixtures/session";
 
 async function expectReadableHeader(page: Page) {
   const labels = [page.locator(".pageTitle h1")];

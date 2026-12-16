@@ -234,6 +234,23 @@ export class UsageLedgerObject implements DurableObject {
       if (this.cleanup(cutoff)) this.wakeUsageAlarm(now);
       return this.grantUsage(policyId, days, now, cutoff);
     }
+    if (request.method === "POST" && url.pathname === "/daily-usage") {
+      const { policyId, scope, now } = await request.json<{ policyId: string; scope: UsageEventScope; now: number }>();
+      if (!policyId || !Number.isSafeInteger(now) || !(scope?.kind === "admin" || (scope?.kind === "principal" && normalizeEmail(scope.id)))) {
+        return errorResponse("invalid_usage_scope", "invalid daily read", 400);
+      }
+      const { daily: from } = usageCutoffs(now);
+      if (this.retentionCutoff(Date.now()) > from || !usageRollupProgress(this.sql).complete) {
+        this.wakeUsageAlarm(Date.now());
+        return errorResponse("usage_unavailable", "daily totals unavailable", 503);
+      }
+      const owner = rollupOwnerCondition(this.sql, scope);
+      return json(rows(this.sql.exec(`SELECT day_start_ms AS dayStartMs, SUM(request_count) AS calls,
+        SUM(success_count) AS successes, SUM(total_tokens) AS reportedTokens
+        FROM usage_rollups ${owner ? "INDEXED BY usage_rollups_owner" : "NOT INDEXED"}
+        WHERE policy_id = ? AND day_start_ms >= ? AND day_start_ms < ? ${owner ? "AND " + owner.where : ""}
+        GROUP BY day_start_ms ORDER BY day_start_ms`, policyId, from, from + 30 * usageDayMs, ...(owner?.params ?? []))));
+    }
     if (request.method === "POST" && url.pathname === "/credential-activity") {
       const { policyId, principal, credentialIds, now } = await request.json<{ policyId: string; principal: string; credentialIds: string[]; now: number }>();
       const owner = normalizeEmail(principal);

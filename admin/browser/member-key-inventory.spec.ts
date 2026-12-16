@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-import { fixtureResponses } from "./fixtures/personal-usage";
+import { fixtureResponses } from "./fixtures/session";
 import type { ProxyCredential } from "../src/ui-types";
 
 const policyId = "studio";
@@ -36,9 +36,8 @@ async function member(page: Page) {
     }
     if (path === "/v1/session/usage") {
       await state.policyGate?.wait;
-      return route.fulfill(state.failPolicies ? { status: 503, json: { error: { message: "Allowance read unavailable" } } } : { json: { ...fixtureResponses[path] as object, policies: state.held ? [row] : [] } });
+      return route.fulfill(state.failPolicies ? { status: 503, json: { error: { message: "Allowance read unavailable" } } } : { json: { policies: state.held ? [row] : [] } });
     }
-    if (path === "/v1/session/usage/report") return route.fulfill({ json: { kind: "no_access" } });
     const json = fixtureResponses[path]; return route.fulfill({ status: json ? 200 : 404, json: json ?? {} });
   });
   return state;

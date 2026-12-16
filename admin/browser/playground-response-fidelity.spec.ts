@@ -1,6 +1,6 @@
 import { addFixtureSessionCatalog } from "./catalog-fixture";
 import { expect, test } from "@playwright/test";
-import { fixtureResponses } from "./fixtures/personal-usage";
+import { fixtureResponses } from "./fixtures/session";
 
 const model = "fixture/inventory";
 const url = "/v1/playground/v1/chat/completions";

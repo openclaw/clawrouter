@@ -1,3 +1,5 @@
+import { usageCutoffs, usageDayMs } from "./usage-sharding.ts";
+import type { DailyUsage, UsageDay } from "../shared/usage-report.ts";
 import { emptyUsageMetrics, usageMetricKeys } from "../shared/usage-report.ts";
 import type { PersonalUsageEvents, PersonalUsageReport, PersonalUsageEvent, UsageCostSummary, UsageGroupBy, UsageMetrics, UsageReportGroup } from "../shared/usage-report.ts";
 import { usageStub, usageTransportFailure } from "./usage-ledger-client.ts";
@@ -293,10 +295,42 @@ function allowances(sizes:UsageCandidateSize[]):UsageCandidateSize[]{
 }
 async function finalValidation(env:Env,verify:UsageVerifier,op:CompleteOperation,resolved:ResolvedUsage,capture:PrivateCapture,query:CompleteUsageQuery){
   await op.map(capture.vector,p=>shardCall<{valid:true}>(env,op,p,{action:'validate',query,cut:p.cut}).then(r=>{if(r.valid!==true)failComplete('unavailable','source');}));
+  await recheckUsageAuthority(env,verify,op,resolved);
+}
+async function recheckUsageAuthority(env:Env,verify:UsageVerifier,op:CompleteOperation,resolved:ResolvedUsage){
   op.diagnostic.stage='recheck';
   const current=await resolveCompleteAuthority(env,verify,op);
   if(stable(current.binding)!==stable(resolved.binding))failComplete('restart','authority');
 }
+
+export async function readDailyUsage(env: Env, verify: UsageVerifier, signal: AbortSignal): Promise<CompleteUsageOutcome<DailyUsage>> {
+  const op = new CompleteOperation(signal);
+  try {
+    const access = await resolveCompleteAuthority(env, verify, op);
+    if (access.personal && !access.addresses.length) return { kind: "no_access" };
+    const readAt = Date.now(), { daily: from } = usageCutoffs(readAt);
+    const days = Array.from({ length: 30 }, (_, i) => ({ dayStartMs: from + i * usageDayMs, calls: 0, successes: 0, reportedTokens: 0 }));
+    const scope = access.personal ? { kind: "principal", id: access.owner } : { kind: "admin" };
+    await op.map(access.addresses, async ({ tenantId, policyId }) => {
+      const rows = await op.call<UsageDay[]>(() => usageStub(env, tenantId, policyId), "/daily-usage", { policyId, scope, now: readAt });
+      if (!Array.isArray(rows) || rows.length > days.length) failComplete("unavailable", "source");
+      let previous = -1;
+      for (const row of rows) {
+        const index = (row.dayStartMs - from) / usageDayMs, day = days[index];
+        if (!day || day.dayStartMs !== row.dayStartMs || index <= previous || row.successes > row.calls) failComplete("unavailable", "source");
+        previous = index;
+        day.calls = safeSum(day.calls, row.calls);
+        day.successes = safeSum(day.successes, row.successes);
+        day.reportedTokens = safeSum(day.reportedTokens, row.reportedTokens);
+      }
+    });
+    await recheckUsageAuthority(env, verify, op, access);
+    return { kind: "complete", value: { owner: access.owner ?? null, readAt, days } };
+  } catch (error) {
+    return error instanceof CompleteFailure ? error.outcome : { kind: "unavailable", reason: "source" };
+  } finally { op.close(); }
+}
+
 function coverageFor(r:ResolvedUsage,c:PrivateCapture,base:CompleteUsageQuery):UsageCoverage{
   const requestedFrom=c.requestedFrom??base.from;
   return {authority:r.personal?'current_access':'admin_retained',scope:r.personal?'personal_current_access':'admin_current_plus_tracked_retired',

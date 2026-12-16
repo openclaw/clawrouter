@@ -10,7 +10,6 @@ import type {
   RouteCatalog,
   SessionResponse,
   UpstreamGrantForm,
-  UsageSnapshot,
   View,
 } from "./ui-types";
 
@@ -25,15 +24,15 @@ export const pathViews: Record<string, View> = {
   "/dashboard/access": "policies",
   "/dashboard/catalog": "catalog",
   "/dashboard/playground": "playground",
-  "/dashboard/usage": "usage",
-  "/dashboard/my-usage": "my-usage",
-  "/my-usage": "my-usage",
+  "/dashboard/usage": "home",
+  "/dashboard/my-usage": "home",
+  "/my-usage": "home",
   "/dashboard/users": "users",
   "/policies": "policies",
   "/playground": "playground",
   "/routes": "catalog",
   "/account": "users",
-  "/usage": "usage",
+  "/usage": "home",
   "/subscriptions": "subscriptions",
   "/dashboard/subscriptions": "subscriptions",
   "/users": "users",
@@ -41,12 +40,10 @@ export const pathViews: Record<string, View> = {
 
 export const viewPaths: Record<View, string> = {
   home: "/dashboard/home",
-  "my-usage": "/dashboard/my-usage",
   catalog: "/dashboard/catalog",
   playground: "/dashboard/playground",
   policies: "/dashboard/access",
   users: "/dashboard/users",
-  usage: "/dashboard/usage",
   subscriptions: "/dashboard/subscriptions",
 };
 
@@ -62,12 +59,6 @@ export function initialAccessTab(): AccessTab {
 export const demo = demoData();
 export const emptyRoutes: RouteCatalog = { openaiCompatible: [], manifestProxy: [] };
 export const emptySession: SessionResponse = { authenticated: false, auth: "access", role: "user", email: null, tenantId: "default" };
-export const emptyUsageSnapshot: UsageSnapshot = {
-  ledger: "unavailable",
-  summary: { requestCount: 0, successCount: 0, errorCount: 0, inputTokens: 0, outputTokens: 0, totalTokens: 0, actualCostMicros: 0 },
-  providers: [],
-  events: [],
-};
 
 export const defaultPolicy: PolicyForm = {
   policyId: "svc_docs",
@@ -131,4 +122,4 @@ export const rolePresets = {
   ops: { budget: "", request: "0", providers: [] },
 };
 
-export const adminViews = new Set<View>(["policies", "users", "usage", "subscriptions"]);
+export const adminViews = new Set<View>(["policies", "users", "subscriptions"]);

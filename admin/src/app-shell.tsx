@@ -1,4 +1,3 @@
-import { MyUsageScreen } from "./screens/my-usage";
 import { ConsoleRetryButton } from "./console-retry-button";
 import { SubscriptionsScreen } from "./screens/subscriptions";
 import React from "react";
@@ -7,9 +6,7 @@ import { ThemeToggle, navItems, viewTitle } from "./components";
 import { DashboardScreen, CatalogScreen } from "./screens/dashboard-catalog";
 import { PlaygroundScreen } from "./screens/playground";
 import { PoliciesScreen } from "./screens/access";
-import { UsageScreen } from "./screens/users-usage";
 import { UsersScreen } from "./screens/users";
-import { CompleteUsageScreen } from "./screens/complete-usage";
 import { applyTheme, readTheme } from "./theme";
 import { formatTimestamp } from "./ui-helpers";
 import { useConsole } from "./console-controller-context";
@@ -19,7 +16,7 @@ import type { AccessPolicy, AccessTab } from "./ui-types";
 export function AppShell() {
   const [theme, setTheme] = React.useState(readTheme);
   React.useEffect(() => { applyTheme(theme); }, [theme]);
-  const { session: shell, request, catalog, access, usage, personalUsage, adminUsage, selfServiceKeys, credentialOwner, playground } = useConsole();
+  const { session: shell, access, quota, playground } = useConsole();
   const { view, value: session, status, lastUpdatedAt, demoMode, navigateTo } = shell;
   const pageTitle = viewTitle(view);
   React.useLayoutEffect(() => {
@@ -51,12 +48,9 @@ export function AppShell() {
     document.fonts.addEventListener("loadingdone", afterFonts, { once: true });
     return () => document.fonts.removeEventListener("loadingdone", afterFonts);
   }, [view, session.role]);
-  const refreshError = [shell.refreshError, usage.error].filter(Boolean).join("; ");
-  const usageLabel = session.role === "admin" ? "Usage" : "Quota";
+  const refreshError = [shell.refreshError, quota.error].filter(Boolean).join("; ");
   const statusPresentation = consoleStatusPresentation(status, demoMode, Boolean(refreshError), shell.refreshing);
   const statusTone = statusPresentation.tone;
-  const personalReport = personalUsage.active && !demoMode ? personalUsage.report : null;
-  const reportStatus = personalReport?.error ? (personalReport.value ? "Report stale" : "Report unavailable") : null;
   const { setForm: setPolicyForm, edit: editPolicy } = access.policies;
   const openAccessTab = (resource: AccessTab) => navigateTo("policies", { resource });
   const retentionLabel = session.contentRetention ? session.contentRetention.enabled ? `${session.contentRetention.retentionDays}d` : "off" : "pending";
@@ -65,9 +59,7 @@ export function AppShell() {
     openAccessTab("policies");
   }
   function navButton({ id, label, icon: Icon }: (typeof navItems)[number]) {
-    // Administrators reach personal usage inside Usage, not from a second sidebar item.
-    const inUsageSection = session.role === "admin" && view === "my-usage" && id === "usage";
-    const current = view === id ? "page" : inUsageSection ? "location" : undefined;
+    const current = view === id ? "page" : undefined;
     return (
       <button key={id} data-console-view={id} aria-current={current} className={current ? "active" : ""} type="button" onClick={() => navigateTo(id)}>
         <Icon className="navIcon" aria-hidden="true" />
@@ -85,7 +77,7 @@ export function AppShell() {
         </div>
       </div>
       <nav className="navTabs" aria-label="console" ref={navRef}>
-        {navItems.filter(item => session.role === "admin" ? item.id !== "my-usage" : item.section === "workspace").map(navButton)}
+        {navItems.filter(item => session.role === "admin" || item.section === "workspace").map(navButton)}
       </nav>
       <div className="tenantSwitch" title={`${session.tenantId ?? "default"} tenant · ${session.role} · retention ${retentionLabel}`}>
         <div>
@@ -101,11 +93,11 @@ export function AppShell() {
           <h1 id="console-page-title">{pageTitle}</h1>
         </div>
         <div className="topActions">
-          <span className={`connectionMeta connectionMeta-${reportStatus ? "error" : statusTone}`} title="Last successful access-data refresh. Access refreshes every 30 seconds while visible, on focus, and when the browser comes back online.">
+          <span className={`connectionMeta connectionMeta-${statusTone}`} title="Last successful access-data refresh. Access refreshes every 30 seconds while visible, on focus, and when the browser comes back online.">
             <span className="connectionDot" aria-hidden="true" />
-            <strong>{reportStatus ?? statusPresentation.label}</strong>
+            <strong>{statusPresentation.label}</strong>
             <span className="connectionSeparator" aria-hidden="true">·</span>
-            <span>{personalReport ? "Access" : "Updated"}</span>
+            <span>Updated</span>
             {lastUpdatedAt ? <time dateTime={new Date(lastUpdatedAt).toISOString()}>{formatTimestamp(lastUpdatedAt)}</time> : <span>pending</span>}
           </span>
           <ThemeToggle value={theme} onChange={setTheme} />
@@ -119,7 +111,7 @@ export function AppShell() {
               <div className="refreshNoticeCopy">
                 <strong className="refreshNoticeCaption">Refresh failed</strong>
                 {shell.refreshError ? <p className="refreshNoticeImpact">{lastUpdatedAt === null ? "Some console data is unavailable." : "Displayed data may be out of date."}</p> : null}
-                {usage.error ? <p className="refreshNoticeImpact">{usageLabel} data {usage.loaded ? "may be out of date." : "is unavailable."}</p> : null}
+                {quota.error ? <p className="refreshNoticeImpact">Quota data {quota.loaded ? "may be out of date." : "is unavailable."}</p> : null}
               </div>
               <ConsoleRetryButton label="Retry refresh" />
               <div className="refreshNoticeDetail">
@@ -135,8 +127,6 @@ export function AppShell() {
         ) : null}
 
         {view === "home" ? <DashboardScreen /> : null}
-
-        {view === "my-usage" ? <MyUsageScreen data={personalUsage} keys={selfServiceKeys.items} keyRead={credentialOwner.forSurface("personal").inventory?.keys} /> : null}
 
         {view === "catalog" ? (
           <CatalogScreen
@@ -163,16 +153,6 @@ export function AppShell() {
 
         {view === "subscriptions" && session.role === "admin" ? <SubscriptionsScreen /> : null}
 
-        {view === "usage" && session.role === "admin" ? <>
-          <CompleteUsageScreen data={adminUsage} onOpenPersonal={() => navigateTo("my-usage")} />
-          <details className="usageDiagnostics">
-            <summary>Authoritative allowances and legacy diagnostics</summary>
-            <UsageScreen request={request} keys={access.policies.items} credentials={access.credentials.items}
-              services={catalog.inventory} overview={usage.adminOverview} tenants={usage.tenantSummaries}
-              usageRows={usage.rows} usage={usage.snapshot} usageLoaded={usage.loaded} usageStale={usage.stale}
-              usageError={usage.error} usageUpdatedAt={usage.updatedAt} />
-          </details>
-        </> : null}
       </main>
     </div>
   </div>;

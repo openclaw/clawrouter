@@ -1,7 +1,7 @@
 import { personalFixtureCatalog } from "./catalog-fixture";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page, type Route } from "@playwright/test";
-import type { AccessPolicy, AccessRole, AdminBootstrapResponse, ProviderReadiness, UsageSnapshot } from "../src/ui-types";
+import type { AccessPolicy, AccessRole, AdminBootstrapResponse, ProviderReadiness } from "../src/ui-types";
 
 for (const surface of ["Catalog", "Users"] as const) {
   test(`${surface} policy links respect cancelled discard and preserve the same dirty policy`, async ({ page }) => {
@@ -194,7 +194,6 @@ async function open(page: Page, role: AccessRole = "admin") {
     oauthGrantRequired: false, oauthGrantCount: 0, upstreamGrantCount: 0, openaiCompatible: false,
     manifestRoutes: 0, modelCount: 0, executable: false, verified: false, status: "missing_config", reasons: ["Missing TEST_PROVIDER_API_KEY."],
   };
-  const usage: UsageSnapshot = { ledger: "ready", summary: { requestCount: 0, successCount: 0, errorCount: 0, inputTokens: 0, outputTokens: 0, totalTokens: 0, actualCostMicros: 0 }, providers: [], daily: [], events: [] };
   await page.route("**/v1/**", async (route) => {
     const path = new URL(route.request().url()).pathname;
     if (route.request().method() !== "GET") {
@@ -214,8 +213,7 @@ async function open(page: Page, role: AccessRole = "admin") {
     const responses: Record<string, unknown> = {
       "/v1/providers": { providers: [provider] }, "/v1/routes": { openaiCompatible: [], manifestProxy: [] },
       "/v1/session": { authenticated: true, auth: "cloudflare_access", role, email: "operator@example.com", tenantId: "default", entitlements: { catalog: personalFixtureCatalog("operator@example.com", [], { openaiCompatible: [], manifestProxy: [] }), providers: [{ provider: provider.id, displayName: provider.display_name, serviceKind: provider.service_kind, allowed: true, policies: ["policy_a", "policy_b", "missing_policy"], readiness }] } },
-      "/v1/session/credentials": { credentials: [] }, "/v1/session/usage": { policies: [], usage }, "/v1/admin/bootstrap": bootstrap,
-      "/v1/admin/usage": { policies: state.policies.map((policy) => ({ ...policy, kid: policy.policyId, tenantId: "default", budget: { configured: false, ledger: "ready", limitMicros: null, spentMicros: 0, remainingMicros: null } })), usage },
+      "/v1/session/credentials": { credentials: [] }, "/v1/session/usage": { policies: [] }, "/v1/admin/bootstrap": bootstrap,
     };
     await route.fulfill({ status: responses[path] ? 200 : 404, json: responses[path] ?? {} });
   });

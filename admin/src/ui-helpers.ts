@@ -24,7 +24,6 @@ import type {
   AssignmentRule,
   AssignmentRuleForm,
   BrandIcon,
-  OutcomeTone,
   PlaygroundForm,
   PlaygroundTurn,
   PolicyForm,
@@ -36,7 +35,6 @@ import type {
   ServiceItem,
   UpstreamGrant,
   UpstreamGrantForm,
-  UsageAuditEvent,
 } from "./ui-types";
 
 export function oauthCallbackStatus() {
@@ -240,12 +238,6 @@ export function formatRelativeTime(value: string | null | undefined) {
   if (elapsed < 60_000) return "checked just now";
   if (elapsed < 3_600_000) return `checked ${Math.floor(elapsed / 60_000)}m ago`;
   return `checked ${Math.floor(elapsed / 3_600_000)}h ago`;
-}
-
-export function usageEventTone(event: UsageAuditEvent): OutcomeTone {
-  if (event.status === "success" || (event.status_code !== undefined && event.status_code !== null && event.status_code < 400)) return "active";
-  if (event.status === "denied" || event.status === "provider_error" || event.status === "client_error" || event.status === "timeout" || (event.status_code !== undefined && event.status_code !== null && event.status_code >= 400)) return "revoked";
-  return "neutral";
 }
 
 export { credentialOutcome } from "./domain";

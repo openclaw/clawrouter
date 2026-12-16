@@ -1,6 +1,6 @@
 import { addFixtureSessionCatalog } from "./catalog-fixture";
 import { expect, test } from "@playwright/test";
-import { fixtureResponses } from "./fixtures/personal-usage";
+import { fixtureResponses } from "./fixtures/session";
 
 const provider = { id: "fixture", class: "test", display_name: "Fixture", service_kind: "model_provider", capabilities: [{ id: "llm.chat" }] };
 const model = { id: "fixture/status", capabilities: ["llm.chat"], endpoints: ["/v1/chat/completions"] };

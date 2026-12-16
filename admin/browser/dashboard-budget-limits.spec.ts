@@ -1,7 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import type { AdminUsageRow, BudgetStatus } from '../src/ui-types';
-import { fixtureReport, fixtureResponses } from './fixtures/personal-usage';
-import { completeDisplayOutcome } from './fixtures/complete-usage';
+import { fixtureResponses } from './fixtures/session';
 
 // Synthetic, read-only inventory. A configured limit is exact even when balances are missing.
 for (const role of ['admin', 'user'] as const) test(role + ' sees exact limits without turning missing or rounded balances into configured amounts', async ({page}) => {
@@ -12,27 +11,29 @@ for (const role of ['admin', 'user'] as const) test(role + ' sees exact limits w
     weekly: {configured:false, override:true, ledger:'unmetered', limitMicros:null, spentMicros:15_001, remainingMicros:null, resetsAt:'2026-11-30T00:00:00Z'},
   };
   const row: AdminUsageRow = {kid:policyId, policyId, enabled:true, tenantId:'synthetic', providers:[], budgetScope:'principal', monthlyBudgetMicros:15_001, budget};
-  const usage = {ledger:'ready', daily:[], providers:[], events:[], summary:{requestCount:1,successCount:1,errorCount:0,inputTokens:1,outputTokens:1,totalTokens:2,actualCostMicros:15_001}};
   const payloads: Record<string, unknown> = {
     '/v1/session': {authenticated:true, auth:'cloudflare_access', role, email:'viewer@example.test', tenantId:'synthetic', entitlements:{providers:[], policies:[{policyId,budget}]}},
     '/v1/providers': {providers:[]}, '/v1/routes': {openaiCompatible:[],manifestProxy:[]}, '/v1/session/credentials': {credentials:[]},
-    '/v1/session/usage': {policies:[row],usage}, '/v1/admin/usage': {policies:[row],usage},
+    '/v1/session/usage': {policies:[row]},
     '/v1/admin/bootstrap': {policies:[{...row,grantRouting:{eligibleGrants:{}}}],credentials:[],connections:[],users:[],bindings:[],grants:[],rules:[],providers:[],tenants:[],overview:null,fusion:{enabled:false,adviserModels:[],aggregatorModel:''}},
   };
   await page.route('**/v1/**', async route => {
-    expect(route.request().method()).toBe('GET'); const path = new URL(route.request().url()).pathname;
+    expect(route.request().method()).toBe('GET');
+    const { pathname: path, search } = new URL(route.request().url());
+    if (path === '/v1/session/usage') expect(search).toBe('?budgets_only=true');
     if (role === 'user') expect(path).not.toMatch(/^\/v1\/admin\//);
     await route.fulfill({status:path in payloads ? 200 : 404,json:payloads[path] ?? {}});
   });
   await page.goto('/dashboard/home');
   const quota = page.locator('.quotaPanel'), keys = page.locator('.myKeysPanel');
-  await expect(quota.getByText(policyId, {exact:true})).toBeVisible();
-  const monthly = role === 'admin' ? quota : quota.getByRole('group', {name:'Monthly', exact:true});
-  await expect(monthly.locator('.quotaNumbers strong')).toHaveText('Remaining unavailable');
-  await expect.soft(monthly.locator('.quotaNumbers small')).toHaveText('$0.015001 monthly limit · Used amount unavailable');
+  await expect(keys).toBeVisible();
   if (role === 'admin') {
-    await expect(quota.getByRole('group', {name:/Daily|Weekly/})).toHaveCount(0);
+    await expect(quota).toHaveCount(0);
   } else {
+    await expect(quota.getByText(policyId, {exact:true})).toBeVisible();
+    const monthly = quota.getByRole('group', {name:'Monthly', exact:true});
+    await expect(monthly.locator('.quotaNumbers strong')).toHaveText('Remaining unavailable');
+    await expect.soft(monthly.locator('.quotaNumbers small')).toHaveText('$0.015001 monthly limit · Used amount unavailable');
     const daily = quota.getByRole('group', {name:'Daily', exact:true});
     await expect(daily).toContainText('$0.00 remaining');
     await expect(daily.locator('time')).toHaveAttribute('datetime', budget.daily!.resetsAt);
@@ -57,9 +58,7 @@ async function openMemberBudgets(page: Page, rows: AdminUsageRow[]) {
       body = { ...body as object, entitlements: { providers: [], policies: rows.map(({ policyId, budget }) => ({ policyId, budget })) } };
     } else if (url.pathname === '/v1/session/usage') {
       expect(url.searchParams.get('budgets_only')).toBe('true');
-      body = { ...body as object, policies: rows };
-    } else if (url.pathname.endsWith('/usage/report')) {
-      body = completeDisplayOutcome(fixtureReport(url.searchParams), url);
+      body = { policies: rows };
     }
     await route.fulfill({ status: body ? 200 : 404, json: body ?? {} });
   });
@@ -135,9 +134,7 @@ test('member budgets distinguish spent, missing and positive weekly balances aft
       expect(url.searchParams.get('budgets_only')).toBe('true');
       reads++;
       await pending;
-      body = {...body as object, policies:rows};
-    } else if (url.pathname.endsWith('/usage/report')) {
-      body = completeDisplayOutcome(fixtureReport(url.searchParams), url);
+      body = {policies:rows};
     }
     await route.fulfill({status:body ? 200 : 404, json:body ?? {}});
   });

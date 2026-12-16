@@ -1,6 +1,5 @@
-import { openLegacyUsage } from "./fixtures/legacy-usage";
 import { expect, test, type Page, type Route } from "@playwright/test";
-import type { AccessPolicy, AdminBootstrapResponse, AdminUsageRow, PolicyBinding, UsageSnapshot } from "../src/ui-types";
+import type { AccessPolicy, AdminBootstrapResponse, PolicyBinding } from "../src/ui-types";
 
 for (const existing of [true, false]) {
   test(`keyboard discard returns to the ${existing ? "selected" : "new"} policy editor`, async ({ page }) => {
@@ -773,10 +772,10 @@ test("sibling saves, failures and refreshes preserve the policy draft and its ow
   state.failBootstrap = false;
   state.policies[0] = { ...state.policies[0], tenantId: "latest-server" };
   state.groups = ["refreshed-group"];
-  expect(state.usageReads).toBe(0);
+  const beforeRetry = state.bootstrapReads;
   await page.getByRole("button", { name: "Retry refresh", exact: true }).click();
   await expect(page.locator(".connectionMeta strong")).toHaveText("Connected");
-  expect(state.usageReads).toBe(1);
+  expect(state.bootstrapReads).toBe(beforeRetry + 1);
   await expect(page.getByRole("button", { name: "Retry refresh", exact: true })).toHaveCount(0);
   await expect(tenant(page)).toHaveValue("policy-draft");
   await page.getByRole("button", { name: "Discard changes", exact: true }).focus();
@@ -811,7 +810,7 @@ for (const order of ["write fails first", "refresh finishes first"] as const) {
     await state.reads[0].route.fulfill({ json: state.reads[0].body });
     await expect(page.locator(".connectionMeta time")).toHaveAttribute("datetime", "2026-09-01T00:02:00.000Z");
     await expect(page.getByRole("button", { name: "Retry refresh", exact: true })).toHaveCount(0);
-    expect(state.usageReads).toBe(1);
+    expect(state.reads).toHaveLength(1);
     if (order === "refresh finishes first") {
       await expect(page.locator(".statusBar")).toContainText("saving policy");
       await rejectWrite();
@@ -838,119 +837,39 @@ for (const outcome of ["connected", "failed"] as const) {
   });
 }
 
-for (const action of ["Save", "Disable"] as const) {
-  for (const order of ["old first", "old last"] as const) {
-    test(`${action} retires a pre-commit lazy ledger on ${action === "Save" ? "Usage" : "Home"} with ${order}`, async ({ page }) => {
-      const state = await fixture(page);
-      state.policies[0].monthlyBudgetMicros = 10_000_000;
-      await open(page);
-      state.holdBootstrap = true;
-      await focus(page, state);
-      await expect.poll(() => state.reads.length).toBe(1);
-      if (action === "Save") await page.getByRole("textbox", { name: "monthly budget ($)", exact: true }).fill("20");
-      await page.getByRole("button", { name: `${action} policy`, exact: true }).click();
-      await expect.poll(() => state.writes.length).toBe(1);
-      state.holdUsage = true;
-      await page.getByRole("button", { name: action === "Save" ? "Usage" : "Dashboard", exact: true }).click();
-      if (action === "Save") await openLegacyUsage(page);
-      await expect.poll(() => state.ledgers.length).toBe(1);
-      expect(state.ledgers[0].body.policies[0]).toMatchObject({ enabled: true, monthlyBudgetMicros: 10_000_000 });
-      await page.clock.setFixedTime(new Date("2026-09-01T00:02:00.000Z"));
-      await state.commit(0);
-      // The existing metadata read is still held: commit must retire the old ledger before waiting.
-      await expect.poll(() => state.ledgers.length).toBe(2);
-      expect(state.reads).toHaveLength(1);
-      expect(state.ledgers[1].body.policies[0]).toMatchObject({ enabled: action === "Save", monthlyBudgetMicros: action === "Save" ? 20_000_000 : 10_000_000 });
-      if (order === "old first") {
-        await releaseLedger(page, state.ledgers[0]);
-        await expect(page.locator(".usageFreshness")).toBeVisible();
-        await expect(page.getByText("live ledger", { exact: true })).toHaveCount(0);
-      }
-      await state.reads[0].route.fulfill({ json: state.reads[0].body });
-      await expect.poll(() => state.reads.length).toBe(2);
-      state.holdBootstrap = false;
-      await state.reads[1].route.fulfill({ json: state.reads[1].body });
-      await releaseLedger(page, state.ledgers[1]);
-      await expect(page.locator(".usageFreshness")).toHaveCount(0);
-      await expect(page.locator(".connectionMeta time")).toHaveAttribute("datetime", "2026-09-01T00:02:00.000Z");
-      if (order === "old last") await releaseLedger(page, state.ledgers[0]);
-      await expect(page.locator(".usageFreshness")).toHaveCount(0);
-      if (action === "Save") {
-        await expect(row(page, "policy_a").locator(".budgetUsage > span > small")).toHaveText(/^\$20\.00(?:\s|$)/);
-        await expect(row(page, "policy_a").locator('[data-label="health"]')).toHaveText("healthy");
-      } else {
-        await expect(page.locator(".quotaRow").filter({ has: page.getByText("policy_a", { exact: true }) })).toHaveCount(0);
-        await page.getByRole("button", { name: "Usage", exact: true }).click();
-        await openLegacyUsage(page);
-        await expect(row(page, "policy_a").locator('[data-label="health"]')).toHaveText("revoked");
-      }
-      expect(state.usageReads).toBe(2);
-      expect(state.writes).toHaveLength(1);
-    });
-  }
-}
-
 for (const outcome of ["success", "bootstrap failure"] as const) {
-  test(`a policy commit marks an already completed pre-commit snapshot stale through ${outcome}`, async ({ page }) => {
+  test(`a committed monthly limit survives navigation and follow-up ${outcome}`, async ({ page }) => {
     const state = await fixture(page);
     state.policies[0].monthlyBudgetMicros = 10_000_000;
     await open(page);
-    await page.getByRole("textbox", { name: "monthly budget ($)", exact: true }).fill("20");
+    const limit = page.getByRole("textbox", { name: "monthly budget ($)", exact: true });
+    await limit.fill("20");
     await save(page).click();
     await expect.poll(() => state.writes.length).toBe(1);
-    await page.getByRole("button", { name: "Usage", exact: true }).click();
-    await openLegacyUsage(page);
-    await expect(row(page, "policy_a").locator(".budgetUsage > span > small")).toHaveText(/^\$10\.00(?:\s|$)/);
-    await expect(page.locator(".usageFreshness")).toHaveCount(0);
-    state.holdUsage = true;
+    await page.getByRole("button", { name: "Dashboard", exact: true }).click();
     state.holdBootstrap = true;
     await page.clock.setFixedTime(new Date("2026-09-01T00:01:00.000Z"));
     await state.commit(0);
     await expect.poll(() => state.reads.length).toBe(1);
-    await expect.poll(() => state.ledgers.length).toBe(1);
-    await expect(page.locator(".usageFreshness")).toContainText("Showing last known usage");
-    await expect(page.locator(".usageFreshness time")).toHaveAttribute("datetime", "2026-09-01T00:00:00.000Z");
-    await expect(row(page, "policy_a").locator(".budgetUsage > span > small")).toHaveText(/^\$10\.00(?:\s|$)/);
+    expect(state.reads[0].body.policies[0].monthlyBudgetMicros).toBe(20_000_000);
+    const updated = page.locator(".connectionMeta time");
+    await expect(updated).toHaveAttribute("datetime", "2026-09-01T00:00:00.000Z");
     state.holdBootstrap = false;
     if (outcome === "bootstrap failure") {
       await state.reads[0].route.fulfill({ status: 503, body: "reporting unavailable" });
       await expect(page.locator(".statusBar")).toContainText("reporting unavailable");
-      await state.ledgers[0].route.fulfill({ status: 503, body: "ledger unavailable" });
-      await expect(page.locator(".statusBar")).toContainText("Usage ledger unavailable");
-      await expect(page.locator(".usageFreshness")).toContainText("Showing last known usage");
-      await expect(page.locator(".connectionMeta time")).toHaveAttribute("datetime", "2026-09-01T00:00:00.000Z");
+      await expect(updated).toHaveAttribute("datetime", "2026-09-01T00:00:00.000Z");
     } else {
       await state.reads[0].route.fulfill({ json: state.reads[0].body });
-      await releaseLedger(page, state.ledgers[0]);
-      await expect(row(page, "policy_a").locator(".budgetUsage > span > small")).toHaveText(/^\$20\.00(?:\s|$)/);
-      await expect(page.locator(".usageFreshness")).toHaveCount(0);
-      await expect(page.locator(".connectionMeta time")).toHaveAttribute("datetime", "2026-09-01T00:01:00.000Z");
+      await expect(updated).toHaveAttribute("datetime", "2026-09-01T00:01:00.000Z");
     }
-    expect(state.usageReads).toBe(2);
+    await page.getByRole("button", { name: "Access", exact: true }).click();
+    await expect(policyId(page)).toHaveValue("policy_a");
+    await expect(limit).toHaveValue("20");
+    await expect(page.getByText("Unsaved policy changes.", { exact: true })).toHaveCount(0);
     expect(state.writes).toHaveLength(1);
   });
 }
-
-test("a rejected policy write keeps the pending ledger read and its successful freshness", async ({ page }) => {
-  const state = await fixture(page);
-  state.policies[0].monthlyBudgetMicros = 10_000_000;
-  await open(page);
-  await page.getByRole("textbox", { name: "monthly budget ($)", exact: true }).fill("20");
-  await save(page).click();
-  await expect.poll(() => state.writes.length).toBe(1);
-  state.holdUsage = true;
-  await page.getByRole("button", { name: "Usage", exact: true }).click();
-  await openLegacyUsage(page);
-  await expect.poll(() => state.ledgers.length).toBe(1);
-  await state.writes[0].fulfill({ status: 503, body: "policy unavailable" });
-  await expect(page.locator(".statusBar")).toContainText("policy save failed");
-  await releaseLedger(page, state.ledgers[0]);
-  await expect(page.locator(".usageFreshness")).toHaveCount(0);
-  await expect(row(page, "policy_a").locator(".budgetUsage > span > small")).toHaveText(/^\$10\.00(?:\s|$)/);
-  expect(state.usageReads).toBe(1);
-  expect(state.reads).toHaveLength(0);
-  expect(state.writes).toHaveLength(1);
-});
 
 test("a selected policy deleted by refresh stays visible as missing until explicit New", async ({ page }) => {
   const state = await fixture(page);
@@ -1134,13 +1053,6 @@ async function focus(page: Page, state: { refreshes: number }) {
   await page.clock.setFixedTime(new Date(Date.UTC(2026, 8, 1, 0, state.refreshes)));
   await page.evaluate(() => window.dispatchEvent(new Event("focus")));
 }
-async function releaseLedger(page: Page, read: { route: Route; body: unknown }) {
-  const response = page.waitForResponse("**/v1/admin/usage");
-  await read.route.fulfill({ json: read.body });
-  await (await response).finished();
-  await page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 0)));
-}
-
 async function fixture(page: Page) {
   await page.clock.setFixedTime(new Date("2026-09-01T00:00:00.000Z"));
   const policies: AccessPolicy[] = ["policy_a", "policy_b"].map((policyId) => ({
@@ -1148,13 +1060,11 @@ async function fixture(page: Page) {
     grantRouting: { strategy: "priority", stickiness: "none", failover: true, staleState: "allow", staleAfterSeconds: 300, switchAtUsedPercent: 90, hysteresisPercent: 10, eligibleGrants: {} },
   }));
   const providers = [{ id: "test-provider", display_name: "Test provider", class: "test", service_kind: "model_provider", capabilities: [] }];
-  const usage: UsageSnapshot = { ledger: "ready", summary: { requestCount: 0, successCount: 0, errorCount: 0, inputTokens: 0, outputTokens: 0, totalTokens: 0, actualCostMicros: 0 }, providers: [], daily: [], events: [] };
   const state = {
-    policies, providers, groups: [] as string[], failBinding: false, failBootstrap: false, holdBootstrap: false, holdUsage: false, refreshes: 0, usageReads: 0,
+    policies, providers, groups: [] as string[], failBinding: false, failBootstrap: false, holdBootstrap: false, refreshes: 0, bootstrapReads: 0,
     bindings: [{ policyId: "policy_b", principalType: "group", principalId: "maintainers", enabled: true, priority: 100 }] as PolicyBinding[],
     bindingWrites: [] as PolicyBinding[],
     writes: [] as Route[], reads: [] as { route: Route; body: AdminBootstrapResponse }[],
-    ledgers: [] as { route: Route; body: { policies: AdminUsageRow[]; usage: UsageSnapshot } }[],
     async commit(index: number, overrides: Partial<AccessPolicy> = {}) {
       const request = state.writes[index].request();
       const policy = { ...(request.method() === "POST" ? { ...state.policies.find((item) => item.policyId === new URL(request.url()).pathname.split("/").at(-2)), enabled: false } : request.postDataJSON()), ...overrides } as AccessPolicy & { allProviders?: boolean };
@@ -1165,13 +1075,6 @@ async function fixture(page: Page) {
   };
   await page.route("**/v1/**", async (route) => {
     const path = new URL(route.request().url()).pathname;
-    if (path === "/v1/admin/usage") {
-      state.usageReads += 1;
-      const body = { policies: state.policies.map((policy) => ({ ...policy, kid: policy.policyId, tenantId: policy.tenantId ?? "default", budget: { configured: policy.monthlyBudgetMicros != null, ledger: "ready", limitMicros: policy.monthlyBudgetMicros, spentMicros: 0, remainingMicros: policy.monthlyBudgetMicros } })), usage };
-      if (state.holdUsage) { state.ledgers.push({ route, body: structuredClone(body) }); return; }
-      await route.fulfill({ json: body });
-      return;
-    }
     if (path.startsWith("/v1/admin/policies/") && (route.request().method() === "PUT" || (route.request().method() === "POST" && path.endsWith("/revoke")))) { state.writes.push(route); return; }
     if (route.request().method() === "PUT" && path === "/v1/admin/policy-bindings") {
       const binding = route.request().postDataJSON() as PolicyBinding;
@@ -1188,6 +1091,7 @@ async function fixture(page: Page) {
       fusion: { version: 1, modelId: "clawrouter/fusion", enabled: false, adviserModels: [], aggregatorModel: "", adviserTimeoutMs: 10_000, maxOutputTokens: 100, maxInputChars: 1000, maxProposalChars: 1000, temperature: 0.7 },
     };
     if (path === "/v1/admin/bootstrap") {
+      state.bootstrapReads += 1;
       if (state.failBootstrap) { await route.fulfill({ status: 503, body: "reporting unavailable" }); return; }
       if (state.holdBootstrap) { state.reads.push({ route, body: structuredClone(bootstrap) }); return; }
     }

@@ -1,4 +1,3 @@
-import { usePersonalUsage, useUsageReport } from "./hooks/use-personal-usage";
 import { useSubscriptions } from "./hooks/use-subscriptions";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { errorMessage, readinessMap } from "./domain";
@@ -7,7 +6,6 @@ import { browserCatalog } from "./catalog-offers";
 import { useCatalog } from "./hooks/use-catalog";
 import { usePlayground } from "./hooks/use-playground";
 import type { useSession } from "./hooks/use-session";
-import { useUsage } from "./hooks/use-usage";
 import { useSelfServiceKeys } from "./hooks/use-self-service-keys";
 import type { CredentialOperations } from "./hooks/use-credential-operations";
 import type { ConsoleRequest } from "./dashboard-fetch";
@@ -15,9 +13,10 @@ import type { CapturedSessionScope } from "./session-scope";
 import { installAutoRefresh } from "./auto-refresh";
 import { demo } from "./ui-config";
 import { demoReadiness, projectUserDemo } from "./demo-data";
-import { oauthCallbackStatus, settled, usagePolicyId } from "./ui-helpers";
+import { adminOverviewFromPolicies, oauthCallbackStatus, settled, usagePolicyId } from "./ui-helpers";
 import type {
   AdminBootstrapResponse,
+  AdminOverview,
   AdminUsageRow,
   EntitlementsResponse,
   ProviderReadiness,
@@ -25,14 +24,11 @@ import type {
   RefreshOptions,
   RouteCatalog,
   SessionResponse,
-  UsageSnapshot,
 } from "./ui-types";
 
 type ManualRetry = { quota?: Promise<void> };
 
-function quotaLocations(rows: AdminUsageRow[]) {
-  return rows.filter(row => row.enabled).map(row => [row.tenantId ?? "default", usagePolicyId(row)]).sort();
-}
+type Quota = { rows: AdminUsageRow[]; loaded: boolean; error: string; updatedAt: number | null };
 
 export function useConsoleController({ session, credentialOwner, request, scope, verifySession }: {
   session: ReturnType<typeof useSession> & { setValue: (value: SessionResponse) => void };
@@ -46,9 +42,11 @@ export function useConsoleController({ session, credentialOwner, request, scope,
   const [gatewayReadiness, setGatewayReadiness] = useState<Record<string, ProviderReadiness>>(() =>
     session.demoMode && session.value.role === "admin" ? readinessMap(demo.providers.map((provider) => demoReadiness(provider, demo.routes))) : {},
   );
-  const usage = useUsage(session.demoMode && session.value.role === "admin", request);
-  // Independent report instance and caches: the selected user is never the actor.
-  const adminUsage = useUsageReport({ request, scope, active: session.view === "usage" && session.value.role === "admin", full: true }, "admin");
+  const [overview, setOverview] = useState<AdminOverview | null>(session.demoMode && session.value.role === "admin" ? demo.overview : null);
+  const [quota, setQuota] = useState<Quota>({ rows: [], loaded: false, error: "", updatedAt: null });
+  function publishQuota(rows: AdminUsageRow[]) {
+    setQuota({ rows, loaded: true, error: "", updatedAt: Date.now() });
+  }
   const memberQuotaRead = useRef<{ generation: number; controller?: AbortController }>({ generation: 0 });
   useEffect(() => () => memberQuotaRead.current.controller?.abort(), []);
   const refreshPromiseRef = useRef<Promise<void> | null>(null);
@@ -83,36 +81,9 @@ export function useConsoleController({ session, credentialOwner, request, scope,
     },
     refresh: refreshCurrent,
     refreshUpstreamMetadata: refreshMetadataAfterMutation,
-    refreshPolicyMetadata: async () => {
-      if (!scope.isCurrent()) return;
-      // Retire pre-commit ledger reads before waiting for metadata already in flight.
-      usage.invalidate();
-      await refreshMetadataAfterMutation(scope.isCurrent);
-    },
-    syncDemoAdmin: usage.syncDemoAdmin,
+    refreshPolicyMetadata: () => refreshMetadataAfterMutation(scope.isCurrent),
+    syncDemoAdmin: (...args) => setOverview(adminOverviewFromPolicies(...args)),
   });
-  const [adminLocations, setAdminLocations] = useState<string[][]>();
-  const [adminGrants, setAdminGrants] = useState<Awaited<ReturnType<typeof readPersonalPolicies>>>();
-  const personalActive = session.view === "my-usage" || (session.view === "home" && session.value.role !== "admin");
-  function personalPolicyScope() {
-    if (!personalActive) return;
-    const held = (session.value.entitlements?.policies ?? catalog.entitlements?.policies)?.map(policy => policy.policyId).sort();
-    if (session.value.role === "admin") {
-      const granted = new Set(adminGrants?.ids ?? held);
-      const locations = adminLocations?.filter(([, id]) => granted.has(id));
-      const confirmed = adminGrants !== undefined && locations?.length === granted.size
-        && (!held || (held.length === granted.size && held.every(id => granted.has(id))))
-        && (!adminGrants.quota || JSON.stringify(adminGrants.quota) === JSON.stringify(locations));
-      return {key: JSON.stringify([held, adminGrants, locations]), confirmed};
-    }
-    const locations = usage.loaded && !usage.error
-      ? quotaLocations(usage.rows)
-      : !usage.error && held?.length === 0 ? [] : undefined;
-    const granted = new Set(held);
-    const confirmed = locations !== undefined && (!held || (locations.length === granted.size && locations.every(([, id]) => granted.has(id))));
-    return {key: JSON.stringify([held, locations]), confirmed};
-  }
-  const personalUsage = usePersonalUsage({ request, scope, policyScope: personalPolicyScope(), active: personalActive, full: session.view === "my-usage" });
   const subscriptions = useSubscriptions({ request, isCurrent: scope.isCurrent, gatewayOrigin: session.gatewayOrigin,
     active: session.view === "subscriptions" && session.value.role === "admin", demoMode: session.demoMode,
     policies: access.policies.items, grants: access.upstream.items });
@@ -164,12 +135,6 @@ export function useConsoleController({ session, credentialOwner, request, scope,
     session.enforceRoleView();
   }, [session.value.authenticated, session.value.role, session.view]);
 
-  useEffect(() => {
-    if ((session.view === "home" || session.view === "usage") && session.value.role === "admin" && access.loaded && !session.demoMode && (!usage.loaded || usage.stale) && !usage.error) {
-      void usage.refreshLedger(session.gatewayOrigin);
-    }
-  }, [access.loaded, session.demoMode, session.value.role, session.view, usage.loaded, usage.stale, usage.error, usage.revision]);
-
   async function retryRefresh() {
     if (manualRetry.current || !scope.isCurrent()) return;
     const retry: ManualRetry = {};
@@ -212,9 +177,6 @@ export function useConsoleController({ session, credentialOwner, request, scope,
       session.setRefreshing(true);
       access.setLoaded(false);
     }
-    // Invalidate before reads begin so later navigation keeps its new ledger read.
-    if (!background || (session.view !== "home" && session.view !== "usage" && !usage.error)) usage.invalidate();
-    const failUsageRefresh = usage.captureRefreshFailure();
     const keySnapshot = credentialOwner.captureHydration();
     const accessSnapshot = session.value.role === "admin" ? access.captureHydration() : null;
     let catalogVerified = false;
@@ -268,13 +230,12 @@ export function useConsoleController({ session, credentialOwner, request, scope,
       publishStatus?.(oauthCallbackStatus() ?? "connected");
     } catch (caught) {
       if (!scope.isCurrent()) return;
-      if (session.value.role === "admin") setAdminLocations(undefined);
       if (!catalogVerified) catalog.markUnavailable();
       const message = errorMessage(caught);
       if (!catalogVerified) credentialOwner.reportPersonal(keySnapshot, null, null);
       // Refresh health is separate from the mutation result that the caller reports.
       session.setRefreshError(`Console data refresh failed: ${message}`);
-      failUsageRefresh(`Usage was not refreshed: ${message}`);
+      if (session.value.role === "user") setQuota(old => ({ ...old, error: `Quota was not refreshed: ${message}` }));
     } finally {
       if (!background) session.setRefreshing(false);
     }
@@ -285,7 +246,7 @@ export function useConsoleController({ session, credentialOwner, request, scope,
   }
 
   function readQuota(signal?: AbortSignal) {
-    return request<{ policies: AdminUsageRow[]; usage: UsageSnapshot }>(session.gatewayOrigin, "/v1/session/usage?budgets_only=true", { signal });
+    return request<{ policies: AdminUsageRow[] }>(session.gatewayOrigin, "/v1/session/usage?budgets_only=true", { signal });
   }
 
   async function readPersonalPolicies({ entitlements, entitlementsError, email }: SessionResponse) {
@@ -294,10 +255,9 @@ export function useConsoleController({ session, credentialOwner, request, scope,
     if (!entitlementsError && Array.isArray(entitlements?.policies)
       && entitlements.policies.every(policy => typeof policy?.policyId === "string" && policy.policyId.length > 0)
       && browserCatalog(entitlements.catalog, email)) {
-      return {ids: entitlements.policies.map(policy => policy.policyId).sort(), quota: undefined};
+      return entitlements.policies.map(policy => policy.policyId).sort();
     }
-    const quota = quotaLocations((await readQuota()).policies);
-    return {ids: quota.map(([, id]) => id), quota};
+    return (await readQuota()).policies.filter(row => row.enabled).map(usagePolicyId).sort();
   }
 
   async function loadAdminData(sessionData: SessionResponse, providerData: ProviderResponse, background: boolean, initialWarnings: string[], keySnapshot: number, accessSnapshot: ReturnType<typeof access.captureHydration>) {
@@ -308,11 +268,7 @@ export function useConsoleController({ session, credentialOwner, request, scope,
     const ownsRead = () => scope.isCurrent() && refreshPromiseRef.current === operation;
     let pendingKeys = true, pendingPolicies = true;
     const [data, personalPolicies, sessionCredentialsResult] = await Promise.all([
-      request<AdminBootstrapResponse>(session.gatewayOrigin, "/v1/admin/bootstrap").then(data => {
-        if (ownsRead()) setAdminLocations(data.policies.filter(policy => policy.enabled)
-          .map(policy => [policy.tenantId ?? "default", policy.policyId]).sort());
-        return data;
-      }).catch(error => {
+      request<AdminBootstrapResponse>(session.gatewayOrigin, "/v1/admin/bootstrap").catch(error => {
         // A rejected bootstrap retires the operation before pending reads can publish.
         if (ownsRead()) credentialOwner.reportPersonal(keySnapshot, pendingKeys ? null : undefined, pendingPolicies ? null : undefined);
         throw error;
@@ -320,8 +276,7 @@ export function useConsoleController({ session, credentialOwner, request, scope,
       settled(() => readPersonalPolicies(sessionData)).then(result => {
         pendingPolicies = false;
         if (ownsRead()) {
-          setAdminGrants(result.ok ? result.value : undefined);
-          credentialOwner.reportPersonal(keySnapshot, undefined, result.ok ? result.value.ids : null);
+          credentialOwner.reportPersonal(keySnapshot, undefined, result.ok ? result.value : null);
         }
         return result;
       }),
@@ -335,19 +290,14 @@ export function useConsoleController({ session, credentialOwner, request, scope,
     access.hydrateAdmin(data, background, sessionData, providerData.providers, keySnapshot, accessSnapshot);
     setGatewayReadiness(readinessMap(data.providers));
     catalog.mergeReadiness(data.providers);
-    usage.setAdminOverview(data.overview);
-    usage.setTenantSummaries(data.tenants);
+    setOverview(data.overview);
     if (!sessionCredentialsResult.ok) warnings = [...warnings, "personal credentials unavailable"];
     if (!personalPolicies.ok) warnings = [...warnings, "personal policies unavailable"];
-    const includeUsage = session.view === "home" || session.view === "usage" || Boolean(usage.error);
-    const usageFresh = includeUsage ? await usage.refreshLedger(session.gatewayOrigin) : true;
-    return { warnings, complete: !warnings.length && usageFresh };
+    return { warnings, complete: !warnings.length };
   }
 
   async function loadUserData(sessionData: SessionResponse, initialWarnings: string[], keySnapshot: number, retry: ManualRetry | null) {
     let warnings = initialWarnings;
-    // Budget-only metadata explicitly skips legacy usage snapshot scans. It cannot
-    // gate personal reports, navigation, credential metadata or member refresh completion.
     memberQuotaRead.current.controller?.abort();
     const controller = new AbortController();
     const generation = memberQuotaRead.current.generation + 1;
@@ -355,8 +305,8 @@ export function useConsoleController({ session, credentialOwner, request, scope,
     const ownsQuota = () => scope.isCurrent() && memberQuotaRead.current.generation === generation;
     const quotaRead = settled(() => readQuota(controller.signal)).then(result => {
       if (ownsQuota()) {
-        if (result.ok) usage.hydrate(result.value.policies, result.value.usage);
-        else usage.fail("Quota status unavailable: " + result.error);
+        if (result.ok) publishQuota(result.value.policies);
+        else setQuota(old => ({ ...old, error: "Quota status unavailable: " + result.error }));
       }
       return result;
     });
@@ -372,7 +322,7 @@ export function useConsoleController({ session, credentialOwner, request, scope,
     });
     // Only a manual retry waiting for quota/policy recovery owns this extra wait.
     // Keep metadata, navigation and ordinary background refresh independent of it.
-    if (retry && (!inlinePolicies || usage.error)) retry.quota = quotaPublished;
+    if (retry && (!inlinePolicies || quota.error)) retry.quota = quotaPublished;
     return { warnings, complete: !warnings.length };
   }
 
@@ -389,7 +339,7 @@ export function useConsoleController({ session, credentialOwner, request, scope,
     const personal = projectUserDemo(demo, user);
     session.setValue(personal.entitlements.session);
     catalog.setEntitlements(personal.entitlements);
-    usage.hydrate(personal.usageRows, personal.usage);
+    publishQuota(personal.usageRows);
     credentialOwner.hydrate("personal", personal.credentials, credentialOwner.captureHydration(), personal.policyIds);
     session.setRefreshError("");
     session.setLastUpdatedAt(Date.now());
@@ -401,7 +351,7 @@ export function useConsoleController({ session, credentialOwner, request, scope,
     session.navigateTo(...args);
   }
 
-  return { session: { ...session, navigateTo }, catalog: { ...catalog, gatewayReadiness }, access, usage, personalUsage, adminUsage, subscriptions, selfServiceKeys, credentialOwner, playground, request, retryRefresh, retryPending, refreshMetadataAfterMutation };
+  return { session: { ...session, navigateTo }, catalog: { ...catalog, gatewayReadiness }, access, overview, quota, subscriptions, selfServiceKeys, credentialOwner, playground, request, retryRefresh, retryPending, refreshMetadataAfterMutation };
 }
 
 export type ConsoleController = ReturnType<typeof useConsoleController>;

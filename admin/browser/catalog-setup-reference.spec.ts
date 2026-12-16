@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { fixtureResponses } from "./fixtures/personal-usage";
+import { fixtureResponses } from "./fixtures/session";
 
 const reference = "https://github.com/openclaw/clawrouter/blob/main/docs/api-reference.md#proxy-routes";
 

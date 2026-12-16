@@ -153,3 +153,6 @@ export type CompleteUsageOutcome<T> = { kind: 'complete'; value: T } | { kind: '
   | { kind: 'outside_retained_range'; effectiveFrom: number; requestedTo: number }
   | { kind: 'restart'; reason: 'authority' | 'mutation' | 'source' | 'expired' | 'evicted' }
   | { kind: 'unavailable'; reason: 'capacity' | 'source' | 'migration' | 'cancelled' };
+
+export interface UsageDay { dayStartMs: number; calls: number; successes: number; reportedTokens: number }
+export interface DailyUsage { owner: string | null; readAt: number; days: UsageDay[] }

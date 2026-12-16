@@ -1,43 +1,50 @@
 import { expect, test, type Page } from "@playwright/test";
-import { fixtureNow, fixtureResponses } from "./fixtures/personal-usage";
+import { fixtureNow, fixtureResponses } from "./fixtures/session";
 
 const nav = (page: Page) => page.getByRole("navigation", { name: "console" });
 const item = (page: Page, name: string) => nav(page).getByRole("button", { name, exact: true });
 
-test("the navigation rail reveals the current destination reached outside the rail", async ({ page }) => {
+test("the navigation rail reveals the current destination reached outside the rail", async ({ page, isMobile }) => {
+  if (isMobile) await page.setViewportSize({ width: 320, height: 720 });
   await page.goto("/dashboard/home?demo=1");
   await expect(item(page, "Dashboard")).toHaveAttribute("aria-current", "page");
   await page.evaluate(() => document.fonts.ready);
-  await page.getByRole("button", { name: "Open usage", exact: true }).focus();
+  if (isMobile) {
+    await nav(page).evaluate(el => { el.scrollLeft = el.scrollWidth; });
+    await expect(item(page, "Catalog")).not.toBeInViewport({ ratio: 1 });
+  }
+  await page.getByRole("button", { name: "View catalog", exact: true }).focus();
   const sourceScroll = await page.evaluate(() => window.scrollY);
   await page.keyboard.press("Enter");
-  await expect(item(page, "Usage")).toHaveAttribute("aria-current", "page");
-  await expect(item(page, "Usage")).toBeInViewport({ ratio: 1 });
-  await expect(item(page, "Usage")).not.toBeFocused();
+  await expect(item(page, "Catalog")).toHaveAttribute("aria-current", "page");
+  await expect(item(page, "Catalog")).toBeInViewport({ ratio: 1 });
+  await expect(item(page, "Catalog")).not.toBeFocused();
 
   await page.goBack();
   await expect(item(page, "Dashboard")).toHaveAttribute("aria-current", "page");
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(sourceScroll);
   await page.keyboard.press("Control+Home");
   await expect(item(page, "Dashboard")).toBeInViewport({ ratio: 1 });
-  // A keyboard user can explore the rail without activating another destination.
   await item(page, "Dashboard").press("Tab");
   await expect(item(page, "Catalog")).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(item(page, "Playground")).toBeFocused();
   await page.goForward();
-  await expect(item(page, "Usage")).toHaveAttribute("aria-current", "page");
-  await expect(item(page, "Catalog")).toBeFocused();
-  await expect(item(page, "Catalog")).toBeInViewport({ ratio: 1 });
+  await expect(item(page, "Catalog")).toHaveAttribute("aria-current", "page");
+  await expect(item(page, "Playground")).toBeFocused();
+  await expect(item(page, "Playground")).toBeInViewport({ ratio: 1 });
 });
 
 for (const scrollAway of [false, true]) {
   test(`font swap keeps ${scrollAway ? "the user's scroll position" : "the current section visible"} in narrow navigation`, async ({ page, isMobile }) => {
     test.skip(!isMobile, "Only narrow navigation scrolls horizontally");
+    await page.setViewportSize({ width: 320, height: 720 });
     const font = Promise.withResolvers<void>();
     await page.route("**/archivo-*.woff2", async route => { await font.promise; await route.continue(); });
-    const current = item(page, "Usage");
+    const current = item(page, "Subscriptions");
     try {
-      await page.goto("/dashboard/my-usage?demo=1", { waitUntil: "domcontentloaded" });
-      await expect(current).toHaveAttribute("aria-current", "location");
+      await page.goto("/dashboard/subscriptions?demo=1", { waitUntil: "domcontentloaded" });
+      await expect(current).toHaveAttribute("aria-current", "page");
       await expect(current).toBeInViewport({ ratio: 1 });
       await expect.poll(() => page.evaluate(() => document.fonts.status)).toBe("loading");
       if (scrollAway) {
@@ -57,8 +64,8 @@ for (const scrollAway of [false, true]) {
 for (const role of ["user", "admin"] as const) {
   test(role + " navigation keeps the current page and keyboard focus together through history", async ({ page }) => {
     const demo = role === "user" ? "?demo=user" : "?demo=1";
-    const end = role === "user" ? "My usage" : "Access";
-    const lastPath = role === "user" ? "my-usage" : "access";
+    const end = role === "user" ? "Dashboard" : "Access";
+    const lastPath = role === "user" ? "home" : "access";
     async function expectPage(name: string, path: string) {
       await expect(page).toHaveURL(url => url.pathname === "/dashboard/" + path && url.search === demo);
       await expect(page.getByRole("heading", { name, level: 1, exact: true })).toBeVisible();
@@ -95,12 +102,14 @@ for (const role of ["user", "admin"] as const) {
 }
 
 for (const role of ["user", "admin"] as const) {
-  test(role + " personal usage restores its page or section when keyboard focus follows history", async ({ page }) => {
+  test(role + " keyboard history restores the last navigation item on the rail", async ({ page }) => {
     const demo = role === "user" ? "?demo=user" : "?demo=1";
-    const personal = item(page, role === "user" ? "My usage" : "Usage");
+    const name = role === "user" ? "Playground" : "Subscriptions";
+    const destination = item(page, name);
+    const path = "/dashboard/" + name.toLowerCase();
     const dashboard = item(page, "Dashboard");
-    await page.goto("/dashboard/my-usage" + demo);
-    await expect(personal).toHaveAttribute("aria-current", role === "user" ? "page" : "location");
+    await page.goto(path + demo);
+    await expect(destination).toHaveAttribute("aria-current", "page");
     await page.keyboard.press("Tab");
     await expect(page.getByRole("button", { name: "Skip to main content" })).toBeFocused();
     await page.keyboard.press("Tab");
@@ -110,10 +119,10 @@ for (const role of ["user", "admin"] as const) {
 
     for (let visit = 0; visit < 2; visit++) {
       await page.goBack();
-      await expect(page).toHaveTitle("My usage · ClawRouter Console");
-      await expect(personal).toHaveAttribute("aria-current", role === "user" ? "page" : "location");
-      await expect(personal).toBeFocused();
-      await expect(personal).toBeInViewport({ ratio: 1 });
+      await expect(page).toHaveTitle(`${name} · ClawRouter Console`);
+      await expect(destination).toHaveAttribute("aria-current", "page");
+      await expect(destination).toBeFocused();
+      await expect(destination).toBeInViewport({ ratio: 1 });
       if (visit === 0) {
         await page.goForward();
         await expect(dashboard).toBeFocused();
@@ -121,20 +130,21 @@ for (const role of ["user", "admin"] as const) {
       }
     }
     await page.keyboard.press("Enter");
-    await expect(page).toHaveURL(url => url.pathname === (role === "user" ? "/dashboard/my-usage" : "/dashboard/usage"));
-    await expect(personal).toHaveAttribute("aria-current", "page");
+    await expect(page).toHaveURL(url => url.pathname === path && url.search === demo);
+    await expect(destination).toHaveAttribute("aria-current", "page");
   });
 }
 
 test("Back does not move pointer focus or undo independent rail scrolling", async ({ page, isMobile }) => {
   test.skip(!isMobile, "Only the narrow rail scrolls horizontally");
+  await page.setViewportSize({ width: 320, height: 720 });
   const dashboard = item(page, "Dashboard");
-  await page.goto("/dashboard/my-usage?demo=1");
+  await page.goto("/dashboard/subscriptions?demo=1");
   await page.evaluate(() => document.fonts.ready);
   await dashboard.tap();
   await expect(dashboard).toBeFocused();
   await page.goBack();
-  await expect(item(page, "Usage")).toHaveAttribute("aria-current", "location");
+  await expect(item(page, "Subscriptions")).toHaveAttribute("aria-current", "page");
   await expect(dashboard).toBeFocused();
 
   for (const delta of [50, 800]) {
@@ -150,7 +160,7 @@ test("Back does not move pointer focus or undo independent rail scrolling", asyn
     }
     const offset = await nav(page).evaluate(el => el.scrollLeft);
     await page.goBack();
-    await expect(item(page, "Usage")).toHaveAttribute("aria-current", "location");
+    await expect(item(page, "Subscriptions")).toHaveAttribute("aria-current", "page");
     await expect(dashboard).toBeFocused();
     expect(await nav(page).evaluate(el => el.scrollLeft)).toBe(offset);
   }

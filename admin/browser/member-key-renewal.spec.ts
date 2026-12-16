@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { fixtureResponses } from "./fixtures/personal-usage";
+import { fixtureResponses } from "./fixtures/session";
 
 const recovery = "This key could not be renewed. If you hold a policy, create a replacement key under it and update your client to use the new key.";
 const keyId = "studio_key", policyId = "studio";
@@ -22,8 +22,7 @@ for (const [scenario, action, status, code, expected] of [
     const responses: Record<string, unknown> = { ...fixtureResponses,
       "/v1/session": { ...fixtureResponses["/v1/session"] as object, entitlements: { providers: [], policies: [{ policyId, budget }] } },
       "/v1/session/credentials": { credentials: [key] },
-      "/v1/session/usage": { ...fixtureResponses["/v1/session/usage"] as object, policies: [{ kid: policyId, policyId, enabled: true, providers: [], budget }] },
-      "/v1/session/usage/report": { kind: "no_access" },
+      "/v1/session/usage": { policies: [{ kid: policyId, policyId, enabled: true, providers: [], budget }] },
     };
     const mutation = `/v1/session/credentials/${keyId}/${action === "Renew" ? "rotate" : "revoke"}`;
     const writes: string[] = [], forbidden: string[] = [];

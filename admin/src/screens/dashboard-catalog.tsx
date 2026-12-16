@@ -1,5 +1,5 @@
+import { UsagePanel } from "../daily-usage";
 import { GrantExpiryPools } from "../grant-expiry";
-import { PersonalUsageSummary } from "./my-usage";
 import { useConsole } from "../console-controller-context";
 import { OfferPicker } from "../offer-picker";
 import { resolveCatalogTarget, targetBlocker, type CatalogTarget } from "../catalog-offers";
@@ -26,7 +26,6 @@ import {
   grantNamesForService,
   kindLabel,
   policyCoversProvider,
-  policyUsageFallback,
   readinessLabel,
   serviceOutcome,
 } from "../domain";
@@ -42,15 +41,14 @@ import {
   Status,
   kindIcon,
 } from "../components";
-import { formatConfiguredLimit, presentAccountedSpend, presentAllowanceWindows, presentPolicyBudget, presentProviderBudget } from "../cost-presentation";
+import { formatConfiguredLimit, presentAllowanceWindows, presentPolicyBudget, presentProviderBudget } from "../cost-presentation";
 import { dollarInputFromMicros, parsePolicyBudget } from "../request-price-input";
-import { ProviderUsageChart, TrafficAreaChart, UsageFreshness } from "../analytics-charts";
 import {
   catalogLaunchOffer, catalogPlaygroundTarget,
   effectiveProviderCount,
-  formatCount,
   formatDuration,
   formatRelativeTime,
+  formatTimestamp,
   matchesServiceQuery,
   usagePolicyId,
 } from "../ui-helpers";
@@ -64,11 +62,9 @@ import type {
 } from "../ui-types";
 
 export function DashboardScreen() {
-  const { session: shell, access, catalog, usage: ledger, personalUsage, selfServiceKeys, credentialOwner } = useConsole();
+  const { session: shell, access, catalog, overview, quota, selfServiceKeys, credentialOwner } = useConsole();
   const { value: session, navigateTo } = shell;
   const { services, catalogNotice, inventory, catalogAvailable, entitlementsAvailable, gatewayReadiness } = catalog;
-  const { adminOverview: overview, tenantSummaries: tenants, rows: usageRows, snapshot: usage, loaded: usageLoaded,
-    stale: usageStale, error: usageError, updatedAt: usageUpdatedAt } = ledger;
   const policies = access.policies.items;
   const { items: grants, ready, edit } = access.upstream;
   function onOpenGrant(grant: UpstreamGrant) {
@@ -103,42 +99,21 @@ export function DashboardScreen() {
   const unknownReadinessCount = inventory.length - executableCount - blockedCount;
   const scopeNote = accessIncomplete ? " · partial" : "";
   const accessMeta = isAdmin ? `${services.length} in catalog` : unknownAccess ? "Access unknown" : `${usableCount} of ${grantedServices.length} usable${scopeNote}`;
-  const rows = (usageRows.length ? usageRows : isAdmin ? policies.map(policyUsageFallback) : []).filter((row) => row.enabled);
-  // Only administrators can continue to the full usage ledger.
-  const visibleBudgetRows = isAdmin ? rows.slice(0, 6) : rows;
-  const successRate = usage.summary.requestCount ? Math.round((usage.summary.successCount / usage.summary.requestCount) * 100) : null;
+  const rows = quota.rows.filter(row => row.enabled);
   const activePolicies = policies.filter((policy) => policy.enabled).length;
-  const spend = presentAccountedSpend(usage.summary);
 
   return (
     <>
     {isAdmin ? <GrantExpiryPools {...grantProps} /> : null}
     <div className="dashboardCanvas">
       {isAdmin ? <GrantPoolIncidents {...grantProps} /> : null}
-      {isAdmin ? <>
-      <UsageFreshness loaded={usageLoaded} stale={usageStale} error={usageError} updatedAt={usageUpdatedAt} />
-      <section className="dashboardStats" aria-label="access overview">
+      {isAdmin ? <section className="dashboardStats" aria-label="access overview">
         <DashboardStat label="Catalog readiness" value={catalogReadinessKnown ? `${executableCount}/${inventory.length}` : "—"} note={!catalogReadinessKnown ? "Readiness unavailable" : unknownReadinessCount ? `Executable services · ${unknownReadinessCount} unknown` : "Executable services in the catalog"} />
-        <DashboardStat label="requests" value={usageLoaded ? formatCount(usage.summary.requestCount) : "—"} note={usageLoaded ? `${formatCount(usage.summary.totalTokens)} tokens in 30 days` : "Usage unavailable"} />
-        <DashboardStat label="success rate" value={successRate === null ? "—" : `${successRate}%`} note={!usageLoaded ? "Usage unavailable" : successRate === null ? "No requests in this period" : `${formatCount(usage.summary.successCount)} successful`} />
-        <DashboardStat label="active policies" value={String(overview?.policiesActive ?? activePolicies)} note={`${overview?.tenantsTotal ?? tenants.length} tenants`} />
-        <DashboardStat label={spend.label} value={usageLoaded ? spend.value : "—"} note={usageLoaded ? `Last 30 days · ${spend.note}` : "Usage unavailable"} />
-      </section>
+        <DashboardStat label="active policies" value={String(overview?.policiesActive ?? activePolicies)} note={`${overview?.tenantsTotal ?? new Set(policies.map(policy => policy.tenantId ?? "default")).size} tenants`} />
+      </section> : null}
 
-      <div className="dashboardAnalyticsGrid">
-        <section className="dashboardPanel dashboardTrafficPanel">
-          <DashboardPanelHeader title="Request activity" meta="Last 30 days · UTC" action="Open usage" onAction={() => navigateTo("usage")} />
-          <div className="dashboardChartBody">{usageLoaded ? <TrafficAreaChart usage={usage} compact /> : <InlineNote>Request activity unavailable.</InlineNote>}</div>
-        </section>
-        <section className="dashboardPanel dashboardProviderPanel">
-          <DashboardPanelHeader title="Traffic distribution" meta={usageLoaded ? `${usage.providers.length} active` : "unavailable"} />
-          {usageLoaded ? <ProviderUsageChart providers={usage.providers} services={services} limit={5} /> : <InlineNote>Provider usage unavailable.</InlineNote>}
-        </section>
-      </div>
-
-      </> : <PersonalUsageSummary data={personalUsage} keys={selfServiceKeys.items} onOpen={() => navigateTo("my-usage")} />}
-
-      <div className="dashboardGrid">
+      <UsagePanel />
+      <div className={isAdmin ? "dashboardGrid adminHome" : "dashboardGrid"}>
         <MyKeysCard key={credentialOwner.scopeEpoch} policies={catalog.entitlements?.policies ?? session.entitlements?.policies}
           credentials={selfServiceKeys.items} policyIds={selfServiceKeys.policyIds} feedback={credentialOwner.forSurface("personal")}
           onDraftChange={credentialOwner.invalidatePresentation} busy={shell.busy || credentialOwner.busy}
@@ -167,13 +142,15 @@ export function DashboardScreen() {
           {visibleServices.length > (isAdmin ? 10 : 8) ? <button className="dashboardTextAction" type="button" data-return-focus={isAdmin ? undefined : "more-granted-services"} onClick={() => navigateTo("catalog")}>Show {visibleServices.length - (isAdmin ? 10 : 8)} more services <ChevronRight aria-hidden="true" /></button> : null}
         </section>
 
-        <section className="dashboardPanel quotaPanel">
-          <DashboardPanelHeader title={isAdmin ? "Budget posture" : "Your policy budgets"} meta={usageStale && usageLoaded ? "last known ledger" : usageLoaded ? "live ledger" : "policy limits only"} />
-          {!isAdmin ? <UsageFreshness loaded={usageLoaded} stale={usageStale} error={usageError} updatedAt={usageUpdatedAt} /> : null}
-          <p className="panelIntro">{isAdmin ? "UTC calendar month" : "Budget windows reset in UTC"} · Used includes reservations. {isAdmin ? "Balances follow each policy's shared or per-principal scope." : "Shared pools include other users; per-principal balances apply to your identity."} Other policy or provider limits still apply.</p>
+        {!isAdmin && <section className="dashboardPanel quotaPanel">
+          <DashboardPanelHeader title="Your policy budgets" meta={quota.error && quota.loaded ? "last known ledger" : quota.loaded ? "live ledger" : "policy limits only"} />
+          {(!quota.loaded || quota.error) && <div className="usageFreshness" role="status"><InlineNote>{quota.loaded && quota.updatedAt !== null
+            ? <>Showing last known budgets from <time dateTime={new Date(quota.updatedAt).toISOString()}>{formatTimestamp(quota.updatedAt, true)}</time>. Balances may have changed.</>
+            : quota.error ? "Spend and remaining balances are unknown." : "Loading usage for this budget…"}</InlineNote></div>}
+          <p className="panelIntro">Budget windows reset in UTC · Used includes reservations. Shared pools include other users; per-principal balances apply to your identity. Other policy or provider limits still apply.</p>
           <div className="quotaList">
-            {visibleBudgetRows.map((row) => {
-              if (!isAdmin && hasShortBudgetWindow(row.budget)) {
+            {rows.map((row) => {
+              if (hasShortBudgetWindow(row.budget)) {
                 return <MemberBudgetWindows key={usagePolicyId(row)} row={row} serviceCount={effectiveProviderCount(row.providers, services)} />;
               }
               const budget = presentPolicyBudget(row, formatConfiguredLimit);
@@ -186,11 +163,9 @@ export function DashboardScreen() {
                 </article>
               );
             })}
-            {!rows.length ? <div className="dashboardEmpty"><Activity aria-hidden="true" /><strong>{usageLoaded ? "No quota pools assigned" : "Quota status unavailable"}</strong><p>{usageLoaded ? "Usage will appear when an access policy is bound to your account." : "Wait for usage to load, or retry the refresh."}</p></div> : null}
+            {!rows.length ? <div className="dashboardEmpty"><Activity aria-hidden="true" /><strong>{quota.loaded ? "No quota pools assigned" : "Quota status unavailable"}</strong><p>{quota.loaded ? "Budgets appear when an access policy is bound to your account." : "Waiting for budget data."}</p></div> : null}
           </div>
-          {isAdmin ? <button className="dashboardTextAction" type="button" onClick={() => navigateTo("usage")}>Open full usage ledger <ChevronRight aria-hidden="true" /></button> : null}
-        </section>
-
+        </section>}
       </div>
     </div>
     </>

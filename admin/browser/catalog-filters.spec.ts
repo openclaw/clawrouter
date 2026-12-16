@@ -1,7 +1,7 @@
 import { addFixtureSessionCatalog } from "./catalog-fixture";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import type { AccessRole, AdminBootstrapResponse, ProviderReadiness, ProviderRow, UsageSnapshot } from "../src/ui-types";
+import type { AccessRole, AdminBootstrapResponse, ProviderReadiness, ProviderRow } from "../src/ui-types";
 
 for (const role of ["admin", "user"] as const) {
   test(`${role} can filter Catalog by keyboard without losing search or service selection`, async ({ page }) => {
@@ -267,10 +267,6 @@ async function openCatalog(page: Page, role: AccessRole) {
     executable: provider.id !== "beta-model", verified: false, status: provider.id === "beta-model" ? "disabled" : "configured",
     reasons: provider.id === "beta-model" ? ["The provider connection is disabled."] : [],
   }));
-  const usage: UsageSnapshot = {
-    ledger: "ready", summary: { requestCount: 0, successCount: 0, errorCount: 0, inputTokens: 0, outputTokens: 0, totalTokens: 0, actualCostMicros: 0 },
-    providers: [], daily: [], events: [],
-  };
   const bootstrap: AdminBootstrapResponse = {
     policies: [], credentials: [], connections: [], users: [], bindings: [], providers: readiness, grants: [], rules: [], tenants: [],
     overview: { policiesTotal: 0, policiesActive: 0, tenantsTotal: 0, keysTotal: 0, keysActive: 0, providerCount: 3, openaiCompatibleProviders: 2, manifestRoutes: 1, monthlyBudgetMicros: 0, requestCostMicros: 0 },
@@ -293,7 +289,7 @@ async function openCatalog(page: Page, role: AccessRole) {
       })) },
     },
     "/v1/session/credentials": { credentials: [] },
-    "/v1/session/usage": { policies: [], usage },
+    "/v1/session/usage": { policies: [] },
     "/v1/admin/bootstrap": bootstrap,
   };
   const catalog = addFixtureSessionCatalog(responses);

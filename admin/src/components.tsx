@@ -61,18 +61,16 @@ export function ReadinessStatus({ readiness }: { readiness?: ProviderReadiness }
 }
 
 export function viewTitle(view: View) {
-  return ({ "my-usage": "My usage", home: "Dashboard", catalog: "Catalog", playground: "Playground", policies: "Access", users: "Users", usage: "Usage", subscriptions: "Subscriptions" } as const)[view];
+  return ({ home: "Dashboard", catalog: "Catalog", playground: "Playground", policies: "Access", users: "Users", subscriptions: "Subscriptions" } as const)[view];
 }
 
 export const navItems: Array<{ id: View; label: string; icon: IconComponent; section: "workspace" | "admin" }> = [
   { id: "home", label: "Dashboard", icon: LayoutDashboard, section: "workspace" },
-  { id: "my-usage", label: "My usage", icon: BarChart3, section: "workspace" },
   { id: "catalog", label: "Catalog", icon: Boxes, section: "workspace" },
   { id: "playground", label: "Playground", icon: FlaskConical, section: "workspace" },
   { id: "policies", label: "Access", icon: KeyRound, section: "admin" },
   { id: "users", label: "Users", icon: Users, section: "admin" },
   { id: "subscriptions", label: "Subscriptions", icon: Boxes, section: "admin" },
-  { id: "usage", label: "Usage", icon: BarChart3, section: "admin" },
 ];
 
 export function kindIcon(kind: string): IconComponent {
@@ -81,28 +79,21 @@ export function kindIcon(kind: string): IconComponent {
   return Boxes;
 }
 import React from "react";
-import { BarChart3, Boxes, CheckCircle2, CircleSlash2, FlaskConical, KeyRound, LayoutDashboard, Moon, ServerCog, Sun, Users } from "lucide-react";
+import { Boxes, CheckCircle2, CircleSlash2, FlaskConical, KeyRound, LayoutDashboard, Moon, ServerCog, Sun, Users } from "lucide-react";
 import { readinessLabel, readinessTone } from "./domain";
 import type { BrandIcon, IconComponent, OutcomeTone, ProviderReadiness, ServiceOutcome, Theme, View } from "./ui-types";
 
-export function EntityTable({ columns, columnTemplate, rows }: { columns: string[]; columnTemplate?: string; rows: Array<{ id: string; active?: boolean; onClick?: () => void; cells: React.ReactNode[]; detail?: React.ReactNode }> }) {
+export function EntityTable({ columns, columnTemplate, rows }: { columns: string[]; columnTemplate?: string; rows: Array<{ id: string; active?: boolean; onClick?: () => void; cells: React.ReactNode[] }> }) {
   return (
     <div className="entityTable" style={{ "--cols": columns.length, "--columns": columnTemplate } as React.CSSProperties}>
       <div className="tableHead">{columns.map((column) => <span key={column}>{column}</span>)}</div>
       <div className="tableBody">{rows.map((row) => {
         const content = row.cells.map((cell, index) => <span key={index} data-label={columns[index]}>{cell}</span>);
         const className = `tableRow${row.active ? " selected" : ""}${row.onClick ? " interactive" : ""}`;
-        return <React.Fragment key={row.id}>
-          {row.onClick
-            ? <button type="button" className={className} onClick={row.onClick}>{content}</button>
-            : <div className={className}>{content}</div>}
-          {row.detail ? <div className="tableRowDetail">{row.detail}</div> : null}
-        </React.Fragment>;
+        return row.onClick
+          ? <button key={row.id} type="button" className={className} onClick={row.onClick}>{content}</button>
+          : <div key={row.id} className={className}>{content}</div>;
       })}</div>
     </div>
   );
-}
-
-export function Metric({ label, value, meta }: { label: string; value: string; meta: string }) {
-  return <div className="metric"><span>{label}</span><strong>{value}</strong><small>{meta}</small></div>;
 }

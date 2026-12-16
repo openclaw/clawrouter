@@ -462,51 +462,6 @@
   }
 }
 
-.metric {
-  display: grid;
-  gap: 3px;
-  min-width: 0;
-  border-right: 1px solid var(--line);
-  padding: 12px 16px;
-}
-
-.metric:last-child {
-  border-right: 0;
-}
-
-.metric span,
-.metric small {
-  overflow: hidden;
-  color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  text-overflow: ellipsis;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-.metric strong {
-  overflow: hidden;
-  color: var(--ink);
-  font-family: var(--font-mono);
-  font-size: 20px;
-  font-weight: 480;
-  font-variant-numeric: tabular-nums;
-  line-height: 1.15;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.metric small {
-  font-size: 10.5px;
-  font-weight: 440;
-  letter-spacing: 0;
-  text-transform: none;
-  font-family: var(--font-sans);
-}
-
 .tableSectionHeader,
 .editorSectionHeader,
 .grantEditorHeader {
@@ -553,11 +508,6 @@
   font-size: 9.5px;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-}
-
-.secondaryTableHeader {
-  margin-top: 18px;
-  border-top: 1px solid var(--line);
 }
 
 .inlineActions {
@@ -921,15 +871,6 @@
   .presetRow,
   .grantEditor .serviceMatrix {
     grid-template-columns: 1fr;
-  }
-
-  .metric {
-    border-right: 0;
-    border-bottom: 1px solid var(--line);
-  }
-
-  .metric:last-child {
-    border-bottom: 0;
   }
 
   .tableSectionHeader,
