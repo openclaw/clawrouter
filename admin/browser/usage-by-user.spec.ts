@@ -60,6 +60,9 @@ test('member Details keeps ranking controls without exports and defers calls unt
   const rankBy = pane.getByRole('combobox', {name: 'Rank by', exact: true});
   await rankBy.selectOption('tokens');
   await expect(rankBy).toHaveValue('tokens');
+  await page.getByRole('combobox', {name: 'Group by', exact: true}).selectOption('key');
+  await pane.getByRole('button', {name: 'member@example.com · retained-key', exact: true}).click();
+  await expect(page.getByRole('button', {name: 'Show all keys'})).toBeVisible();
   const eventReads = () => f.queries.filter((url: URL) => url.pathname.endsWith('/usage/events'));
   expect(eventReads()).toHaveLength(0);
   await details.focus();

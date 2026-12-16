@@ -112,7 +112,15 @@ function Controls({data}:{data:PersonalUsageData}) {
 function selectGroup(data:PersonalUsageData,group:CompleteUsageGroup) {
   const q=data.query;if(!q || data.report.error)return;const filters={...q.filters};
   if(q.groupBy==='user'){if(group.identity.value===null)return;filters.user=group.identity.value;data.refine({...q,filters,groupBy:'key',rankOffset:0});}
-  else if(q.groupBy==='key'){if(data.audience==='admin'){if(group.identity.owner===null)return;filters.user=group.identity.owner;}filters.key=group.identity.value===null?{kind:'session'}:{kind:'credential',id:group.identity.value};data.refine({...q,filters,rankOffset:0});data.showEvents(true);}
+  else if(q.groupBy==='key'){
+    if(data.audience==='admin'){
+      if(group.identity.owner===null)return;
+      filters.user=group.identity.owner;
+      data.showEvents(true);
+    }
+    filters.key=group.identity.value===null?{kind:'session'}:{kind:'credential',id:group.identity.value};
+    data.refine({...q,filters,rankOffset:0});
+  }
   else if(group.identity.value!==null){filters[q.groupBy]=group.identity.value;data.refine({...q,filters,rankOffset:0});}
 }
 function DetailTotals({value}:{value:UsageAdditives}) {return <><dl className="personalTokenStats">{usageTokenFields.map(([k,presenceKey])=>{const present=value.metrics[presenceKey];return <div key={k}><dt>{k}</dt><dd>{present?count(value.metrics[k]):'Not reported'}</dd><dd>{count(present)}/{count(value.metrics.calls)} calls with field</dd></div>;})}</dl><ul>{value.costs.map(c=><li key={c.lane+':'+c.costClass}>{c.lane} · {c.costClass}: {c.costClass==='unknown'?'Price unknown':usageMoney(c.amountMicros)} · {count(c.calls)} calls</li>)}</ul><p>{usageCaveats.missingness} Subscription amounts are usage equivalents, not additional charges.</p></>;}
