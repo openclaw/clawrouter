@@ -1,0 +1,62 @@
+--- a/base36.go
++++ b/base36.go
+@@ -141,3 +141,59 @@
+ 	// it's all zeroes
+ 	return binu[:outidx:outidx], nil
+ }
++
++// AppendDecode appends the bytes represented by s to dst.
++func AppendDecode(dst []byte, s string) ([]byte, error) {
++	if len(s) == 0 {
++		return dst, fmt.Errorf("can not decode zero-length string")
++	}
++
++	zcnt := 0
++	for zcnt < len(s) && s[zcnt] == '0' {
++		zcnt++
++	}
++	for i := 0; i < len(s); i++ {
++		c := s[i]
++		if c > maxDigitOrdinal || revAlphabet[c] > maxDigitValueB36 {
++			return dst, fmt.Errorf("invalid base36 character (%q)", c)
++		}
++	}
++
++	// A len(s)-byte workspace is sufficient for every len(s)-digit base36
++	// number. Use the destination's spare capacity as that workspace when
++	// possible, so the common capacity-sized case does not allocate.
++	var work []byte
++	direct := cap(dst)-len(dst) >= len(s)
++	if direct {
++		work = dst[len(dst) : len(dst)+len(s)]
++	} else {
++		work = make([]byte, len(s))
++	}
++	for i := range work {
++		work[i] = 0
++	}
++
++	for i := zcnt; i < len(s); i++ {
++		carry := uint64(revAlphabet[s[i]])
++		for j := len(work) - 1; j >= 0; j-- {
++			v := uint64(work[j])*36 + carry
++			work[j] = byte(v)
++			carry = v >> 8
++		}
++	}
++
++	first := 0
++	for first < len(work) && work[first] == 0 {
++		first++
++	}
++	significant := work[first:]
++	outLen := zcnt + len(significant)
++	for i := 0; i < zcnt; i++ {
++		work[i] = 0
++	}
++	copy(work[zcnt:], significant)
++	if direct {
++		return dst[:len(dst)+outLen], nil
++	}
++	return append(dst, work[:outLen]...), nil
++}

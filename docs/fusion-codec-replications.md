@@ -45,3 +45,5 @@ console.log(summarizePairedCostReplications(data.records, data.design));
 ```
 
 The frozen experiment's local gate requires every pair to pass and aggregate cheap cost to be at most half the direct strong cost. The public summary additionally applies that cost ceiling to cache-normalized prices. Neither result authenticates supplied measurements or proves production reliability. Pricing uses pinned tariff estimates, not verified invoices; native execution, test development and independent review are excluded.
+
+A [prospectively frozen follow-up using the existing verified cascade](fusion-codec-cascade.md) exercises a fresh strong fallback after unresolved visible failures. Its new generations and results remain separate from this failed qualification.

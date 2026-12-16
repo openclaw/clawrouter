@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Record a five-pair live verified-cascade comparison with an exercised strong fallback, complete cost accounting and explicit latency limits.
+
 - Record the failed five-pair codec repeatability gate, preserving rejected attempts and correcting the scope of the initial cheap-first result.
 
 - Add complete paired cost-replication summaries that reject missing outcomes and retain failed-sample spend.
