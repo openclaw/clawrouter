@@ -1,0 +1,108 @@
+--- a/repr.go
++++ b/repr.go
+@@ -150,7 +150,34 @@
+ 	IsZero() bool
+ }
+ 
+-var isZeroerType = reflect.TypeFor[isZeroer]()
++// reference identifies shared storage, rather than equal scalar values.
++type reference struct {
++	typ reflect.Type
++	ptr unsafe.Pointer
++	len int
++	cap int
++}
++
++func isZeroValue(v reflect.Value) bool {
++	value := v
++	for value.Kind() == reflect.Interface {
++		if value.IsNil() {
++			return v.IsZero()
++		}
++		value = value.Elem()
++	}
++	// A nil pointer is zero, but an interface containing one is not.
++	// Neither case should invoke a potentially unsafe method on nil.
++	if value.Kind() == reflect.Ptr && value.IsNil() {
++		return v.IsZero()
++	}
++	if value.CanInterface() {
++		if z, ok := value.Interface().(isZeroer); ok {
++			return z.IsZero()
++		}
++	}
++	return v.IsZero()
++}
+ 
+ func (p *Printer) nextIndent(indent string) string {
+ 	if p.indent != "" {
+@@ -172,7 +199,7 @@
+ 		if i > 0 {
+ 			fmt.Fprint(p.w, " ")
+ 		}
+-		p.reprValue(map[reflect.Value]bool{}, reflect.ValueOf(v), "", true, false)
++		p.reprValue(map[reference]bool{}, reflect.ValueOf(v), "", true, false)
+ 	}
+ }
+ 
+@@ -182,23 +209,41 @@
+ 		if i > 0 {
+ 			fmt.Fprint(p.w, " ")
+ 		}
+-		p.reprValue(map[reflect.Value]bool{}, reflect.ValueOf(v), "", true, false)
++		p.reprValue(map[reference]bool{}, reflect.ValueOf(v), "", true, false)
+ 	}
+ 	fmt.Fprintln(p.w)
+ }
+ 
+ // showType is true if struct types should be shown. isAnyValue is true if the containing value is an "any" type.
+-func (p *Printer) reprValue(seen map[reflect.Value]bool, v reflect.Value, indent string, showStructType bool, isAnyValue bool) { // nolint: gocyclo
+-	if seen[v] {
+-		fmt.Fprint(p.w, "...")
++func (p *Printer) reprValue(seen map[reference]bool, v reflect.Value, indent string, showStructType bool, isAnyValue bool) { // nolint: gocyclo
++	if v.Kind() == reflect.Invalid || (v.Kind() == reflect.Ptr || v.Kind() == reflect.Map || v.Kind() == reflect.Chan || v.Kind() == reflect.Slice || v.Kind() == reflect.Func || v.Kind() == reflect.Interface) && v.IsNil() {
++		if isAnyValue && v.IsValid() && v.Kind() != reflect.Interface {
++			fmt.Fprintf(p.w, "(%s)(nil)", substAny(v.Type()))
++		} else {
++			fmt.Fprint(p.w, "nil")
++		}
+ 		return
+ 	}
+-	seen[v] = true
+-	defer delete(seen, v)
+-
+-	if v.Kind() == reflect.Invalid || (v.Kind() == reflect.Ptr || v.Kind() == reflect.Map || v.Kind() == reflect.Chan || v.Kind() == reflect.Slice || v.Kind() == reflect.Func || v.Kind() == reflect.Interface) && v.IsNil() {
+-		fmt.Fprint(p.w, "nil")
+-		return
++
++	// Keep reference identities for the entire print operation, but never
++	// treat repeated scalar values as shared references.
++	switch v.Kind() {
++	case reflect.Ptr, reflect.Map, reflect.Slice:
++		key := reference{typ: v.Type(), ptr: v.UnsafePointer()}
++		if v.Kind() == reflect.Slice {
++			if v.Len() == 0 {
++				break
++			}
++			key.len, key.cap = v.Len(), v.Cap()
++		}
++		if seen[key] {
++			if v.Kind() == reflect.Ptr {
++				fmt.Fprint(p.w, "&")
++			}
++			fmt.Fprint(p.w, "...")
++			return
++		}
++		seen[key] = true
+ 	}
+ 	t := v.Type()
+ 
+@@ -299,7 +344,7 @@
+ 					continue
+ 				}
+ 
+-				if p.omitZero && ((ft.Implements(isZeroerType) && f.CanInterface() && f.Interface().(isZeroer).IsZero()) || f.IsZero()) {
++				if p.omitZero && isZeroValue(f) {
+ 					continue
+ 				}
+ 

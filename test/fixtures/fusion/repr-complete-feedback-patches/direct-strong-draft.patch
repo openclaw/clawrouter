@@ -1,0 +1,73 @@
+--- a/repr.go
++++ b/repr.go
+@@ -189,15 +189,27 @@
+ 
+ // showType is true if struct types should be shown. isAnyValue is true if the containing value is an "any" type.
+ func (p *Printer) reprValue(seen map[reflect.Value]bool, v reflect.Value, indent string, showStructType bool, isAnyValue bool) { // nolint: gocyclo
+-	if seen[v] {
+-		fmt.Fprint(p.w, "...")
+-		return
+-	}
+-	seen[v] = true
+-	defer delete(seen, v)
++	switch v.Kind() {
++	case reflect.Struct, reflect.Array, reflect.Map, reflect.Slice, reflect.Ptr, reflect.Interface:
++		if seen[v] {
++			fmt.Fprint(p.w, "...")
++			return
++		}
++		seen[v] = true
++		// Keep composite values marked so shared references are abbreviated.
++		// Pointer and interface wrappers only need protection against cycles;
++		// their contents determine whether a reference has already been printed.
++		if v.Kind() == reflect.Ptr || v.Kind() == reflect.Interface {
++			defer delete(seen, v)
++		}
++	}
+ 
+ 	if v.Kind() == reflect.Invalid || (v.Kind() == reflect.Ptr || v.Kind() == reflect.Map || v.Kind() == reflect.Chan || v.Kind() == reflect.Slice || v.Kind() == reflect.Func || v.Kind() == reflect.Interface) && v.IsNil() {
+-		fmt.Fprint(p.w, "nil")
++		if isAnyValue && v.IsValid() && v.Kind() != reflect.Interface {
++			fmt.Fprintf(p.w, "(%s)(nil)", substAny(v.Type()))
++		} else {
++			fmt.Fprint(p.w, "nil")
++		}
+ 		return
+ 	}
+ 	t := v.Type()
+@@ -299,7 +311,7 @@
+ 					continue
+ 				}
+ 
+-				if p.omitZero && ((ft.Implements(isZeroerType) && f.CanInterface() && f.Interface().(isZeroer).IsZero()) || f.IsZero()) {
++				if p.omitZero && isZeroValue(f) {
+ 					continue
+ 				}
+ 
+@@ -386,6 +398,26 @@
+ 	}
+ }
+ 
++// isZeroValue gives custom methods precedence over reflection, without
++// invoking methods through nil pointers or nil interfaces.
++func isZeroValue(v reflect.Value) bool {
++	original := v
++	for v.Kind() == reflect.Interface {
++		if v.IsNil() {
++			return original.IsZero()
++		}
++		v = v.Elem()
++	}
++	if v.Kind() == reflect.Ptr && v.IsNil() {
++		// A non-nil interface containing a nil pointer is not itself zero.
++		return original.IsZero()
++	}
++	if v.CanInterface() && v.Type().Implements(isZeroerType) {
++		return v.Interface().(isZeroer).IsZero()
++	}
++	return original.IsZero()
++}
++
+ func asTime(v reflect.Value) (time.Time, bool) {
+ 	if !v.CanInterface() {
+ 		return time.Time{}, false

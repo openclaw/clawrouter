@@ -1,0 +1,105 @@
+--- a/repr.go
++++ b/repr.go
+@@ -172,7 +172,7 @@
+ 		if i > 0 {
+ 			fmt.Fprint(p.w, " ")
+ 		}
+-		p.reprValue(map[reflect.Value]bool{}, reflect.ValueOf(v), "", true, false)
++		p.reprValue(map[reference]bool{}, reflect.ValueOf(v), "", true, false)
+ 	}
+ }
+ 
+@@ -182,23 +182,47 @@
+ 		if i > 0 {
+ 			fmt.Fprint(p.w, " ")
+ 		}
+-		p.reprValue(map[reflect.Value]bool{}, reflect.ValueOf(v), "", true, false)
++		p.reprValue(map[reference]bool{}, reflect.ValueOf(v), "", true, false)
+ 	}
+ 	fmt.Fprintln(p.w)
+ }
+ 
++// reference identifies reference values independently of reflection's access flags.
++type reference struct {
++	typ reflect.Type
++	ptr unsafe.Pointer
++	len int
++	cap int
++}
++
+ // showType is true if struct types should be shown. isAnyValue is true if the containing value is an "any" type.
+-func (p *Printer) reprValue(seen map[reflect.Value]bool, v reflect.Value, indent string, showStructType bool, isAnyValue bool) { // nolint: gocyclo
+-	if seen[v] {
+-		fmt.Fprint(p.w, "...")
+-		return
+-	}
+-	seen[v] = true
+-	defer delete(seen, v)
+-
+-	if v.Kind() == reflect.Invalid || (v.Kind() == reflect.Ptr || v.Kind() == reflect.Map || v.Kind() == reflect.Chan || v.Kind() == reflect.Slice || v.Kind() == reflect.Func || v.Kind() == reflect.Interface) && v.IsNil() {
++func (p *Printer) reprValue(seen map[reference]bool, v reflect.Value, indent string, showStructType bool, isAnyValue bool) { // nolint: gocyclo
++	if !v.IsValid() {
+ 		fmt.Fprint(p.w, "nil")
+ 		return
++	}
++	if (v.Kind() == reflect.Ptr || v.Kind() == reflect.Map || v.Kind() == reflect.Chan || v.Kind() == reflect.Slice || v.Kind() == reflect.Func || v.Kind() == reflect.Interface) && v.IsNil() {
++		if isAnyValue && v.Kind() != reflect.Interface {
++			fmt.Fprintf(p.w, "(%s)(nil)", substAny(v.Type()))
++		} else {
++			fmt.Fprint(p.w, "nil")
++		}
++		return
++	}
++	if v.Kind() == reflect.Ptr || v.Kind() == reflect.Map || v.Kind() == reflect.Slice {
++		key := reference{typ: v.Type(), ptr: v.UnsafePointer()}
++		if v.Kind() == reflect.Slice {
++			key.len, key.cap = v.Len(), v.Cap()
++		}
++		if seen[key] {
++			if v.Kind() == reflect.Ptr {
++				fmt.Fprint(p.w, "&...")
++			} else {
++				fmt.Fprint(p.w, "...")
++			}
++			return
++		}
++		seen[key] = true
+ 	}
+ 	t := v.Type()
+ 
+@@ -299,7 +323,7 @@
+ 					continue
+ 				}
+ 
+-				if p.omitZero && ((ft.Implements(isZeroerType) && f.CanInterface() && f.Interface().(isZeroer).IsZero()) || f.IsZero()) {
++				if p.omitZero && fieldIsZero(f) {
+ 					continue
+ 				}
+ 
+@@ -386,6 +410,26 @@
+ 	}
+ }
+ 
++// fieldIsZero gives a custom method precedence over the reflected zero value.
++// Nil pointers must not invoke methods, including promoted value methods.
++func fieldIsZero(v reflect.Value) bool {
++	methodValue := v
++	for methodValue.Kind() == reflect.Interface {
++		if methodValue.IsNil() {
++			return v.IsZero()
++		}
++		methodValue = methodValue.Elem()
++	}
++	if methodValue.Kind() == reflect.Ptr && methodValue.IsNil() {
++		// A non-nil interface containing a nil pointer is not itself zero.
++		return v.IsZero()
++	}
++	if methodValue.CanInterface() && methodValue.Type().Implements(isZeroerType) {
++		return methodValue.Interface().(isZeroer).IsZero()
++	}
++	return v.IsZero()
++}
++
+ func asTime(v reflect.Value) (time.Time, bool) {
+ 	if !v.CanInterface() {
+ 		return time.Time{}, false
