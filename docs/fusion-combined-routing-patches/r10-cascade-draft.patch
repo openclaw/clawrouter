@@ -1,0 +1,41 @@
+--- a/varint.go
++++ b/varint.go
+@@ -42,6 +42,38 @@
+ 	buf := make([]byte, UvarintSize(num))
+ 	n := binary.PutUvarint(buf, uint64(num))
+ 	return buf[:n]
++}
++
++// AppendUvarints appends the canonical unsigned varint encodings of values to dst.
++// If any value exceeds MaxValueUvarint63, it returns ErrOverflow without changing dst.
++func AppendUvarints(dst []byte, values ...uint64) ([]byte, error) {
++	if len(values) == 0 {
++		return dst, nil
++	}
++
++	// Validate the entire batch and determine its encoded size before modifying dst.
++	needed := 0
++	for _, value := range values {
++		if value > MaxValueUvarint63 {
++			return dst, ErrOverflow
++		}
++		needed += UvarintSize(value)
++	}
++
++	outLen := len(dst) + needed
++	out := dst
++	if outLen > cap(dst) {
++		out = make([]byte, outLen)
++		copy(out, dst)
++	} else {
++		out = out[:outLen]
++	}
++
++	pos := len(dst)
++	for _, value := range values {
++		pos += binary.PutUvarint(out[pos:], value)
++	}
++	return out, nil
+ }
+ 
+ // FromUvarint reads an unsigned varint from the beginning of buf, returns the

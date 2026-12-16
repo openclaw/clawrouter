@@ -1,0 +1,54 @@
+--- a/tags.go
++++ b/tags.go
+@@ -5,6 +5,7 @@
+ 	"errors"
+ 	"fmt"
+ 	"strconv"
++	"unicode/utf8"
+ )
+ 
+ var (
+@@ -107,6 +108,43 @@
+ }
+ 
+ // Tags returns a slice of tags. The order is the original tag order.
++func (t *Tags) RenameKey(oldKey, newKey string) bool {
++	if t == nil {
++		return false
++	}
++
++	var target *Tag
++	count := 0
++	for _, tag := range t.tags {
++		if tag != nil && tag.Key == oldKey {
++			target = tag
++			count++
++		}
++	}
++	if count != 1 {
++		return false
++	}
++	if oldKey == newKey {
++		return true
++	}
++	if newKey == "" || !utf8.ValidString(newKey) {
++		return false
++	}
++	for i := 0; i < len(newKey); i++ {
++		b := newKey[i]
++		if b <= 0x20 || b == 0x7f || b == ':' || b == '"' {
++			return false
++		}
++	}
++	for _, tag := range t.tags {
++		if tag != nil && tag != target && tag.Key == newKey {
++			return false
++		}
++	}
++
++	target.Key = newKey
++	return true
++}
+ func (t *Tags) Tags() []*Tag {
+ 	return t.tags
+ }

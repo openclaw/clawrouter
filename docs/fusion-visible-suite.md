@@ -29,3 +29,5 @@ The combined suite matched all 34 expected accept/reject outcomes: 28 saved mode
 The prospective local gate required at least 15% improvement in both median and total verification time on every task. It passed. Measurements include native verification, source-closure/receipt validation and receipt writes; shared workspace setup and the final timing-record write are excluded. The timing run used 36 native invocations including warmups. Qualification used another 34; neither used model calls.
 
 This compares cached calibration code on one shared host and pinned runtime. It does not predict how much model-call latency or total request latency will improve. The earlier [live routing replication](fusion-live-routing-results.md) still fails its per-task latency gate. Requalify suites after source, fixture, toolchain or execution-contract changes.
+
+A [five-repeat live routing comparison](fusion-combined-routing-results.md) uses this verifier for every arm and reports the strong-baseline gate alongside uniform-cascade and cost-matched controls.

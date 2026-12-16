@@ -1,0 +1,33 @@
+--- a/exponential.go
++++ b/exponential.go
+@@ -1,10 +1,30 @@
+ package backoff
+ 
+ import (
++	"errors"
++	"math/bits"
+ 	"math/rand/v2"
+ 	"time"
+ )
+ 
++
++// ScaleInterval computes floor(base*numerator/denominator) exactly.
++func ScaleInterval(base time.Duration, numerator, denominator uint64) (time.Duration, error) {
++	if base < 0 {
++		return 0, errors.New("base duration must not be negative")
++	}
++	if denominator == 0 {
++		return 0, errors.New("denominator must not be zero")
++	}
++
++	hi, lo := bits.Mul64(uint64(base), numerator)
++	limitHi, limitLo := bits.Mul64(uint64(1)<<63, denominator)
++	if hi > limitHi || (hi == limitHi && lo >= limitLo) {
++		return 0, errors.New("scaled duration exceeds maximum time.Duration")
++	}
++	quotient, _ := bits.Div64(hi, lo, denominator)
++	return time.Duration(quotient), nil
++}
+ /*
+ ExponentialBackOff is a backoff implementation that increases the backoff
+ period for each retry attempt using a randomization function that grows exponentially.

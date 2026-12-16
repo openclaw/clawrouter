@@ -1,0 +1,38 @@
+--- a/exponential.go
++++ b/exponential.go
+@@ -1,9 +1,35 @@
+ package backoff
+ 
+ import (
++	"errors"
++	"math/bits"
+ 	"math/rand/v2"
+ 	"time"
+ )
++
++// ScaleInterval returns floor(base*numerator/denominator) without intermediate overflow.
++// It returns zero and an error if base is negative, denominator is zero,
++// or the floored result exceeds the maximum positive time.Duration.
++func ScaleInterval(base time.Duration, numerator, denominator uint64) (time.Duration, error) {
++	if base < 0 {
++		return 0, errors.New("backoff: negative base interval")
++	}
++	if denominator == 0 {
++		return 0, errors.New("backoff: zero interval denominator")
++	}
++
++	// Keep the full 128-bit product. Div64 requires high < denominator;
++	// otherwise the quotient overflows uint64 and cannot fit a Duration.
++	high, low := bits.Mul64(uint64(base), numerator)
++	if high >= denominator {
++		return 0, errors.New("backoff: scaled interval overflows time.Duration")
++	}
++	quotient, _ := bits.Div64(high, low, denominator)
++	if quotient > uint64(1<<63-1) {
++		return 0, errors.New("backoff: scaled interval overflows time.Duration")
++	}
++	return time.Duration(quotient), nil
++}
+ 
+ /*
+ ExponentialBackOff is a backoff implementation that increases the backoff
