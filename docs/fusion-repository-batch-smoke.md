@@ -65,6 +65,17 @@ The localized repair was exercised successfully once, but the broader quality ga
 - Localized-repair result SHA-256: `05b8450924b581bf5ec459601722dc4e8d08e6f6fe3ce2c79291264ea56de18d`.
 - Localized-repair protocol SHA-256: `b1bd0f885ac30d2698a0e2ea54b755c66b116d580bcf46e2291e1d3d611d6de8`.
 
+## Forward-move verifier follow-up
+
+The public verifier now has a reusable [ordered-move contract](../scripts/fusion-ordered-move-contract.mjs). It checks all source/destination pairs in maps of zero through six entries, plus missing-key cases: 112 cases covering forward, backward, adjacent and self moves. An independent remove-then-find-destination model supplies the expected order. Each case also checks return status, map length, lookup consistency, values and both comment fields.
+
+Seven fresh native checks qualified the new contract alongside the original runnable suite and existing public/full contract groups (80 top-level tests in each run). The reference, the previously passing mixed output, and the single-model control passed public and full qualification. The recorded false acceptance failed 20 new cases. The existing `TestConformance` exclusion remains explicit.
+
+This contract was developed after observing the failure. It closes that demonstrated class of public-check gap but does not turn the failed comparison into a success, establish coverage of all operation sequences, or provide new unseen-source evidence. No new model calls or model-spend changes were involved.
+
+- Verifier qualification protocol SHA-256: `55e50813449e443caefbf7b233e2679416d1f2d91353668e34bcf130ee4f73a4`.
+- Verifier qualification result SHA-256: `1b3bebc30d9b443deb8e0818dbc57be4310b9052ebbc1027bc233f0cf7d0f8dd`.
+
 ## Reproducibility and limits
 
 - Qualification result SHA-256: `9c51d0bc16d598b614a3adb159a34505ed6dc026ab0a0ca2047d2489d96842a1`.
