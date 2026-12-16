@@ -149,3 +149,14 @@ test('model getters cannot change the reservation identity after serialization',
   await api.send(prepared);
   assert.equal(reads, 1); assert.equal(prepared.model, model); assert.equal(sent.model, selected.upstream);
 });
+
+test('enforces original constraints locally after sending a compatible wire schema', async () => {
+  const input=body();
+  input.response_format.json_schema.schema.properties.answer.maxLength=2;
+  let sent;
+  const api=gateway({fetcher:async(_url,options)=>{sent=JSON.parse(options.body);return response(result());}});
+  const receipt=await api.send(api.prepare(input));
+  assert.equal(sent.output_config.format.schema.properties.answer.maxLength,undefined);
+  assert.equal(receipt.disposition,'invalid_schema'); assert.equal(receipt.content,null);
+  assert.deepEqual(receipt.usage,result().usage);
+});

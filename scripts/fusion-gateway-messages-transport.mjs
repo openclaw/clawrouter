@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { responseDisposition } from './fusion-native-provider.mjs';
+import { compileGatewayMessagesSchema } from './fusion-gateway-messages-schema.mjs';
 import { createGatewayMessagesPricing } from './fusion-gateway-messages-pricing.mjs';
 import { errorCodes, failure, metadataFor, discardBody, abortable, readJson } from './fusion-gateway-http.mjs';
 
@@ -25,6 +26,7 @@ function nativeBody(input, models) {
   }
   if (!messages.length || messages[0].role !== 'user' || messages.at(-1).role !== 'user') throw new Error('invalid_gateway_request');
   const output = {};
+  let schema;
   if (body.reasoning_effort !== undefined) output.effort = body.reasoning_effort;
   const format = body.response_format;
   if (format !== undefined) {
@@ -34,15 +36,16 @@ function nativeBody(input, models) {
     } else {
       if (!keys(format.json_schema, ['name', 'strict', 'schema']) || !object(format.json_schema.schema)
         || !token(format.json_schema.name) || format.json_schema.strict !== true) throw new Error('invalid_gateway_request');
-      output.format = { type: 'json_schema', schema: format.json_schema.schema };
+      schema = compileGatewayMessagesSchema(format.json_schema.schema);
+      output.format = { type: 'json_schema', schema: schema.wire };
     }
   }
-  return { requestedModel: body.model, payload: { model: models.get(body.model), max_tokens: body.max_completion_tokens, stream: false,
+  return { requestedModel: body.model, schema, payload: { model: models.get(body.model), max_tokens: body.max_completion_tokens, stream: false,
     service_tier: 'standard_only', speed: 'standard', inference_geo: 'global',
     ...(system.length ? { system } : {}), messages, ...(Object.keys(output).length ? { output_config: output } : {}) } };
 }
 
-function nativeReceipt(result, model, metadata) {
+function nativeReceipt(result, model, metadata, schema) {
   if (!object(result) || result.type !== 'message' || result.role !== 'assistant' || !token(result.model)
     || !Array.isArray(result.content) || !object(result.usage) || !count(result.usage.input_tokens)
     || !count(result.usage.output_tokens)) throw new Error('gateway_invalid_response');
@@ -54,7 +57,11 @@ function nativeReceipt(result, model, metadata) {
     else blocked = true;
   }
   const classified = responseDisposition({ choices: [{ message: { content: text }, finish_reason: result.stop_reason }] });
-  const disposition = blocked && classified === 'complete' ? 'unknown_content' : classified;
+  let disposition = blocked && classified === 'complete' ? 'unknown_content' : classified;
+  if (disposition === 'complete' && schema) {
+    try { if (!schema.accepts(JSON.parse(text))) disposition = 'invalid_schema'; }
+    catch { disposition = 'invalid_schema'; }
+  }
   return { model, reportedModel: result.model, serviceTier: result.usage.service_tier ?? null,
     usage: structuredClone(result.usage), disposition, content: disposition === 'complete' ? text : null,
     metadata: Object.freeze(metadata) };
@@ -74,7 +81,7 @@ export function createGatewayMessagesTransport({ baseUrl, apiKey, catalog, model
     || [maxRequestBytes, maxResponseBytes].some(n => !Number.isSafeInteger(n) || n < 1 || n > 16777216)) throw new Error('invalid_gateway_limits');
   const prepared = new WeakMap();
   const prepare = input => {
-    const { requestedModel, payload: body } = nativeBody(input, selected);
+    const { requestedModel, schema, payload: body } = nativeBody(input, selected);
     let serialized;
     try { serialized = JSON.stringify(body); } catch { throw new Error('invalid_gateway_request'); }
     const requestBytes = Buffer.byteLength(serialized);
@@ -83,12 +90,13 @@ export function createGatewayMessagesTransport({ baseUrl, apiKey, catalog, model
       requestFormat: 'anthropic.messages', requestMode: 'standard-global',
       requestSha256: createHash('sha256').update(serialized).digest('hex') });
     pricing.quote(handle);
-    prepared.set(handle, serialized);
+    prepared.set(handle, { serialized, schema });
     return handle;
   };
   const send = async (handle, { signal } = {}) => {
-    const serialized = prepared.get(handle);
-    if (serialized === undefined) throw new Error('invalid_gateway_prepared_call');
+    const entry = prepared.get(handle);
+    if (entry === undefined) throw new Error('invalid_gateway_prepared_call');
+    const { serialized, schema } = entry;
     if (signal !== undefined && !(signal instanceof AbortSignal)) throw new Error('invalid_gateway_signal');
     prepared.delete(handle);
     const deadline = new AbortController(), timer = setTimeout(() => deadline.abort(), timeoutMs);
@@ -104,7 +112,7 @@ export function createGatewayMessagesTransport({ baseUrl, apiKey, catalog, model
       }, combined);
       metadata = metadataFor(response);
       if (!response.ok) { discardBody(response); throw new Error('gateway_http_error'); }
-      return nativeReceipt(await readJson(response, maxResponseBytes, combined), handle.model, metadata);
+      return nativeReceipt(await readJson(response, maxResponseBytes, combined), handle.model, metadata, schema);
     } catch (error) {
       const code = combined.aborted ? (signal?.aborted ? 'gateway_aborted' : 'gateway_timeout')
         : errorCodes.has(error?.message) ? error.message : 'gateway_transport_failed';

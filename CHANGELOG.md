@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Translate native Claude output-schema bounds and enforce the original constraints locally.
+
 - Allow opt-in native Claude and ordinary chat workers in one scoped Fusion CLI job.
 
 - Add a text-only, catalog-pinned native Claude Messages transport for Fusion workers.
