@@ -1,0 +1,32 @@
+package spew
+import("bytes";"crypto/sha256";"encoding/json";"flag";"fmt";"runtime";"testing";
+mixed "fusioncompare/mixed";solo "fusioncompare/solo";fusion "fusioncompare/fusion")
+type fusionSpewPublicRow struct{Name string;Count int;Enabled bool;Tags []string}
+type fusionSpewInner struct{Zone string;Retries int}
+type fusionSpewHeldoutRow struct{Name string;Count int;Meta map[string]int;Inner fusionSpewInner;Payload []byte;Reference *fusionSpewInner}
+func input(label string,size int)interface{}{
+ if label=="public"{values:=make([]fusionSpewPublicRow,size);for i:=range values{values[i]=fusionSpewPublicRow{fmt.Sprintf("row-%d",i),i+1,i%2==0,[]string{"a","b"}}};return values}
+ values:=make([]fusionSpewHeldoutRow,size);for i:=range values{inner:=fusionSpewInner{fmt.Sprintf("zone-%d",i),i+1};values[i]=fusionSpewHeldoutRow{"source",i+1,map[string]int{"new":i+2,"old":1},inner,[]byte{0,1,127,255},&inner}};return values
+}
+func TestFusionMatched(t *testing.T){
+ if err:=flag.Set("test.benchtime","50ms");err!=nil{t.Fatal(err)}
+ old:=runtime.GOMAXPROCS(1);defer runtime.GOMAXPROCS(old)
+ mixedConfig:=mixed.ConfigState{Indent:"  ",SortKeys:true,DisablePointerAddresses:true,DisableCapacities:true,DisableMethods:true}
+ soloConfig:=solo.ConfigState{Indent:"  ",SortKeys:true,DisablePointerAddresses:true,DisableCapacities:true,DisableMethods:true}
+ fusionConfig:=fusion.ConfigState{Indent:"  ",SortKeys:true,DisablePointerAddresses:true,DisableCapacities:true,DisableMethods:true}
+ names:=[]string{"mixed","solo","fusion"}
+ runners:=[]func(...interface{})string{mixedConfig.Sdump,soloConfig.Sdump,fusionConfig.Sdump}
+ cases:=[]struct{label string;size int}{{"public",4},{"public",16},{"heldout",8},{"heldout",64}}
+ for _,c:=range cases{
+  value:=input(c.label,c.size);before,err:=json.Marshal(value);if err!=nil{t.Fatal(err)}
+  expected:=runners[0](value);if expected==""{t.Fatal("empty baseline")}
+  for _,run:=range runners{if run(value)!=expected{t.Fatal("warmup output mismatch")}}
+  for round:=0;round<6;round++{t.Run(fmt.Sprintf("%s/%d/%d",c.label,c.size,round),func(t *testing.T){for position:=0;position<3;position++{
+   index:=(round+position)%3;run:=runners[index];output:=""
+   result:=testing.Benchmark(func(b *testing.B){b.ReportAllocs();for n:=0;n<b.N;n++{output=run(value)}})
+   if result.N<=0||result.NsPerOp()<=0||output!=expected{t.Fatal("benchmark or output mismatch")}
+   after,err:=json.Marshal(value);if err!=nil||!bytes.Equal(before,after){t.Fatal("source changed")}
+   t.Logf("FUSION_MATCHED {\"label\":%q,\"size\":%d,\"round\":%d,\"position\":%d,\"variant\":%q,\"nsPerOp\":%d,\"bytesPerOp\":%d,\"allocationsPerOp\":%d,\"sha256\":\"%x\"}",c.label,c.size,round,position,names[index],result.NsPerOp(),result.AllocedBytesPerOp(),result.AllocsPerOp(),sha256.Sum256([]byte(output)))
+  }})}
+ }
+}

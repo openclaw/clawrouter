@@ -58,3 +58,5 @@ At the module root, add `matched.go` containing `package spew`. Copy the [forwar
 The `FUSION_MATCHED` rows expose all sample identities, timing, allocation counts and output hashes. Check the complete ordered census and all original output hashes before interpreting performance. The [recorded CSV](fusion-spew-matched-samples.csv) contains every retained sample. Raw native receipts remain private; their hashes are included in the JSON.
 
 No cold-start, race-detector, concurrent-load or production-rollout claim is made. The mixed implementation still retains its global type metadata cache; the solo implementation's cache ends with each dump.
+
+The [bounded metadata synthesis follow-up](fusion-spew-bounded-synthesis.md) combines the parent strategies, checks concurrent cache capacity, and compares the resulting candidate against both parents. It fails the predeclared latency threshold despite passing behavior and allocation checks.
