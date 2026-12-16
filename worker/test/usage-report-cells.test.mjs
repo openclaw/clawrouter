@@ -250,11 +250,15 @@ test('a narrow personal read while cells catch up takes the indexed raw plan, no
  // 210,000 unfolded rows of another user per shard: each cells plan fits alone, all five exceed the 1,000,000 shared rows.
  for(const s of shards)bulk(s,210000,c.now-5*60000,0,'bob@example.com');
  const captured=capturedWork(f);
- await f.personal(shards.map(s=>s.policyId));f.calls.length=0;
- const r=complete(await f.read(recent(f,c)));
- assert.equal(r.metrics.calls,5);assert.deepEqual(plans(f),Array(5).fill('raw'));
- // The scoped raw range is measured first; a short prefix of each 210,000-row tail already reads more rows and bytes.
- for(const w of captured){assert.equal(w.plan,'raw');assert.equal(w.rows,1);assert.ok(w.probe.rows<100,JSON.stringify(w));}
+ await f.personal(shards.map(s=>s.policyId));
+ for(const size of [0,9.5*1024**3]){
+  for(const s of shards)s.sql.databaseSize=size;
+  f.calls.length=0;captured.length=0;
+  const r=complete(await f.read(recent(f,c)));
+  assert.equal(r.metrics.calls,5);assert.deepEqual(plans(f),Array(5).fill('raw'));
+  assert.equal(captured.length,5);
+  for(const w of captured){assert.equal(w.plan,'raw');assert.equal(w.rows,1);assert.ok(w.probe.rows<100,JSON.stringify(w));}
+ }
 });
 
 test('retained personal reads skip the shared tail when no whole slot has a scoped cell',async t=>{

@@ -412,21 +412,16 @@ function tailCharge(q: UsageReportQuery, layout: ReturnType<typeof cellLayout>, 
   return { bytes: '32 + '+byteLengths(['tenant_id','policy_id','principal_key'])+' + CASE WHEN '+tailScope+' THEN octet_length(event_json) ELSE 0 END',
     bindings: [...parts.scope, layout.blocks[0]?.[0] ?? q.range.to, layout.blocks.at(-1)?.[1] ?? q.range.to] };
 }
-/** The cells plan measured against a fitting raw plan without rescanning: its edges, then the unfolded tail in rowid
- * chunks growing from the raw plan's row count. Returns `raw` as soon as that raw part reads more rows and at least as
- * many bytes; otherwise what measurePlan(cells) measures, having visited no more. `charge` receives every scan. */
 function cellsUnlessRawCheaper(sql: ReportSql, x: UsageShardInput, q: UsageReportQuery, folded: number, raw: UsageCandidateSize, charge: (w: UsageCandidateSize) => UsageCandidateSize): UsageCandidateSize {
   const layout = cellLayout(x, q), parts = cellParts(q, layout, folded), tail = tailCharge(q, layout, parts), edges = parts.raw.filter(p => !p.scoped);
-  const seen = { ...charge(gross(sql, edges.map(p => 'SELECT octet_length(event_json) AS bytes FROM ' + p.from), edges.flatMap(p => p.bindings))) };
+  const seen = gross(sql, edges.map(p => 'SELECT octet_length(event_json) AS bytes FROM ' + p.from), edges.flatMap(p => p.bindings));
   const afterFold = { rows: seen.rows, bytes: seen.bytes };
-  const cheaper = () => seen.rows > raw.rows && seen.bytes >= raw.bytes;
-  for (let after = folded, chunk = raw.rows + 1; !cheaper() && seen.rows < cap; chunk *= 2) {
-    const want = Math.min(chunk, cap - seen.rows), page = [...sql.exec('SELECT COUNT(*) AS rows, COALESCE(SUM(b), 0) AS bytes, MAX(r) AS last FROM (SELECT rowid AS r, ' + tail.bytes + ' AS b FROM usage_events NOT INDEXED WHERE rowid > ? ORDER BY rowid LIMIT ?)', ...tail.bindings, after, want)][0];
-    exact(page.rows); exact(page.bytes); charge({ rows: page.rows, bytes: page.bytes });
-    seen.rows += page.rows; seen.bytes += page.bytes;
-    if (page.rows < want) break;
-    after = Number(page.last);
+  const cheaper = () => !fits(seen) || seen.rows > raw.rows && seen.bytes >= raw.bytes;
+  for (const row of sql.exec('SELECT ' + tail.bytes + ' AS bytes FROM usage_events NOT INDEXED WHERE rowid > ? ORDER BY rowid LIMIT ?', ...tail.bindings, folded, cap - seen.rows)) {
+    exact(row.bytes); seen.rows++; seen.bytes += Number(row.bytes);
+    if (cheaper()) break;
   }
+  charge(seen);
   if (cheaper()) return { ...raw, afterFold };
   const cellRows = countCells(sql, layout, parts);
   charge({ rows: 0, bytes: 0, cellRows });
@@ -489,7 +484,7 @@ function measureReport(sql: ReportSql, x: UsageShardInput, q: UsageReportQuery, 
   // lag and one shard's share of the classified-byte budget: rowid gaps can make the span wide while the real tail is
   // small, and a discarded probe must not exhaust the budget. A raw plan within both is set against the cells plan
   // without rescanning, which stops once raw provably reads fewer rows and no more bytes; otherwise the steps below decide.
-  const prefix = !paused && cells && cells.tailUpperBound > lag ? charge(measurePlan(sql, x, q, cut, 'raw', lag + 1, undefined, share)) : null;
+  const prefix = cells && cells.tailUpperBound > lag ? charge(measurePlan(sql, x, q, cut, 'raw', lag + 1, undefined, share)) : null;
   let raw = prefix && prefix.rows <= lag && prefix.bytes <= share ? prefix : null;
   const viaCells = !cells ? null : raw ? cellsUnlessRawCheaper(sql, x, q, cells.folded, raw, charge) : charge(measurePlan(sql, x, q, cut, 'cells', cap, pending, byteLimit));
   if (viaCells?.plan === 'raw') return done(viaCells);
