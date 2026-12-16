@@ -1,0 +1,545 @@
+{
+  "scope": "Two one-call controls from original source with identical accumulated public fixtures and diagnostics. Diagnostics include earlier Sol critique and developer feedback; this is an exposed matched-specification control, not an unassisted or prospective whole-workflow counterfactual. Later test outcomes are withheld until both calls finish.",
+  "source": {
+    "id": "github.com/mitchellh/copystructure@d4ce1f938f7a7ea2a40bff4544b56be9c00b5e84",
+    "base": "d4ce1f938f7a7ea2a40bff4544b56be9c00b5e84",
+    "oracle": "d4ce1f938f7a7ea2a40bff4544b56be9c00b5e84",
+    "kind": "feature",
+    "referenceRole": "original-with-explicit-contract-oracle"
+  },
+  "protocolSha256": "a65149de3822a705ee013ab6517769df3e96293a5a72a5ba82270698b9ec82b9",
+  "resultSha256": "ceed062fb59865921dd901831785b0682db9d73dbca2423327f0c89c94dd80ea",
+  "sourceRevision": "759a491f24f551bd3c48d19181e8620982e3d1cc",
+  "patches": [
+    {
+      "id": "direct-cheap",
+      "path": "fusion-graph-direct-cheap-matched.patch",
+      "sha256": "db3bc0f2c9d75d86c3fe7077fabc4fce06ee8e9682bb0069331ef1befb71b31c",
+      "baseSha256": "d7e4d160271666fdaea91555b7bc96be1650e10f4221b304dbcfefd2949af112",
+      "candidateSha256": "7b20b431d3fbbb94122327863d4499be99c389c858030189a03f26bda3cb97a8"
+    },
+    {
+      "id": "direct-strong",
+      "path": "fusion-graph-direct-strong-matched.patch",
+      "sha256": "d95bf8a27f7bfcbec87664c9ae94c65f3f1df93fb9caa3059ab48af28e0f5098",
+      "baseSha256": "d7e4d160271666fdaea91555b7bc96be1650e10f4221b304dbcfefd2949af112",
+      "candidateSha256": "7b4c2c72c6d4dcf0cbe96282b9d6e6739cc907142e043b198c10c6ef45967c91"
+    }
+  ],
+  "controls": [
+    {
+      "id": "direct-cheap",
+      "model": "openai/gpt-6-luna",
+      "costMicros": 4170,
+      "normalizedMicros": 3912,
+      "checks": [
+        {
+          "id": "original",
+          "passed": true,
+          "metrics": null,
+          "receiptSha256": "4884dfe9fefb76436f1efb491cd4bd82d89c52794cff9a401fd0ee8acb1f81e1"
+        },
+        {
+          "id": "public",
+          "passed": true,
+          "metrics": {
+            "actualSha256": "5799e9697bab158066592906cc23e71862b0073ef5aaef0524980916cd266102",
+            "cases": 4,
+            "expectedSha256": "5799e9697bab158066592906cc23e71862b0073ef5aaef0524980916cd266102",
+            "failures": [],
+            "mismatches": 0,
+            "split": "public"
+          },
+          "receiptSha256": "b873acf870881ead0f050abec32d73ead4afad0ec6f09a15f1f790c4984368d4"
+        },
+        {
+          "id": "hidden",
+          "passed": false,
+          "metrics": {
+            "actualSha256": "7df1f8ecbd184f7cccba28cfbd4296dfa54ca4ec6b224887a26a3c11fda00481",
+            "cases": 14,
+            "expectedSha256": "c672a431f5eecb4a29ac0eb16c129bce86667139eae39c15e2e768eb72c500ab",
+            "failures": [
+              "map_pointer_keys"
+            ],
+            "mismatches": 1,
+            "split": "hidden"
+          },
+          "receiptSha256": "39571f939f1ee0242c46455602d5d2ada4312f738a67a82bc23a8d02b72590d8"
+        },
+        {
+          "id": "types",
+          "passed": true,
+          "metrics": {
+            "actualSha256": "e0e62f8b945fb2e0586e847e946d4b954d732c46755b0670bb141c4224ab2e21",
+            "cases": 3,
+            "expectedSha256": "e0e62f8b945fb2e0586e847e946d4b954d732c46755b0670bb141c4224ab2e21",
+            "failures": [],
+            "mismatches": 0
+          },
+          "receiptSha256": "b5b972fe6ecf4563e181134a7a176968a2ed6264c5e23b50cc04a2175b580c16"
+        },
+        {
+          "id": "views",
+          "passed": true,
+          "metrics": {
+            "actualSha256": "07992e8cb501c42f56a579fa0818cbe8562cb6decffcfb6a6e122cb4d9084dcd",
+            "cases": 5,
+            "expectedSha256": "07992e8cb501c42f56a579fa0818cbe8562cb6decffcfb6a6e122cb4d9084dcd",
+            "failures": [],
+            "mismatches": 0
+          },
+          "receiptSha256": "bee09f422a735d6c0c06085a0f53b66b219a42fc44cb79c9f2d4c688dee8c215"
+        },
+        {
+          "id": "revisit",
+          "passed": true,
+          "metrics": null,
+          "receiptSha256": "4ebde2a75348245bc5046446a83fd5b59cd69fb9604b587e2810625d248d9fc0"
+        },
+        {
+          "id": "normalization",
+          "passed": false,
+          "metrics": {
+            "actualSha256": "1b2008461df8f2170b3ceeeaf888c58a3c9bdcdd803c96b42cbfa16ee61801c6",
+            "cases": 3,
+            "expectedSha256": "e0e62f8b945fb2e0586e847e946d4b954d732c46755b0670bb141c4224ab2e21",
+            "failures": [
+              0,
+              1,
+              2
+            ],
+            "mismatches": 3
+          },
+          "receiptSha256": "605a1452ad3986f85fc67aae577f6499282661552f2139369086865b5cb12b9a"
+        }
+      ],
+      "correctness": false,
+      "performance": null,
+      "passed": false
+    },
+    {
+      "id": "direct-strong",
+      "model": "openai/gpt-6.1-sol",
+      "costMicros": 65651,
+      "normalizedMicros": 60498,
+      "checks": [
+        {
+          "id": "original",
+          "passed": true,
+          "metrics": null,
+          "receiptSha256": "c031d8b0ec6d25776123ba2dea42bcdf429281f54ef1bfeac19f7cd48b1776a9"
+        },
+        {
+          "id": "public",
+          "passed": true,
+          "metrics": {
+            "actualSha256": "5799e9697bab158066592906cc23e71862b0073ef5aaef0524980916cd266102",
+            "cases": 4,
+            "expectedSha256": "5799e9697bab158066592906cc23e71862b0073ef5aaef0524980916cd266102",
+            "failures": [],
+            "mismatches": 0,
+            "split": "public"
+          },
+          "receiptSha256": "2060fa74cae771056bd7701e56c0c710afcb5c2a59331551ad57893d5f8819e5"
+        },
+        {
+          "id": "hidden",
+          "passed": true,
+          "metrics": {
+            "actualSha256": "c672a431f5eecb4a29ac0eb16c129bce86667139eae39c15e2e768eb72c500ab",
+            "cases": 14,
+            "expectedSha256": "c672a431f5eecb4a29ac0eb16c129bce86667139eae39c15e2e768eb72c500ab",
+            "failures": [],
+            "mismatches": 0,
+            "split": "hidden"
+          },
+          "receiptSha256": "8cd2e6825af6e2feaad7dc1cc985dd51e4e3671823a37a7a04115bb3bd6ae8a2"
+        },
+        {
+          "id": "types",
+          "passed": true,
+          "metrics": {
+            "actualSha256": "e0e62f8b945fb2e0586e847e946d4b954d732c46755b0670bb141c4224ab2e21",
+            "cases": 3,
+            "expectedSha256": "e0e62f8b945fb2e0586e847e946d4b954d732c46755b0670bb141c4224ab2e21",
+            "failures": [],
+            "mismatches": 0
+          },
+          "receiptSha256": "c82f6c57550b70d458df84cf6689ed3eb5825db38489060c1345a06ee0e5e901"
+        },
+        {
+          "id": "views",
+          "passed": true,
+          "metrics": {
+            "actualSha256": "07992e8cb501c42f56a579fa0818cbe8562cb6decffcfb6a6e122cb4d9084dcd",
+            "cases": 5,
+            "expectedSha256": "07992e8cb501c42f56a579fa0818cbe8562cb6decffcfb6a6e122cb4d9084dcd",
+            "failures": [],
+            "mismatches": 0
+          },
+          "receiptSha256": "185fb5388a6a190a608109efa75c9770cb71babcb6926bcfa617bffa50f5a8b4"
+        },
+        {
+          "id": "revisit",
+          "passed": true,
+          "metrics": null,
+          "receiptSha256": "de80c91b96378f3dfcb243b97e61baa30639b201a43f2f835ef90533fcd0a291"
+        },
+        {
+          "id": "normalization",
+          "passed": true,
+          "metrics": {
+            "actualSha256": "e0e62f8b945fb2e0586e847e946d4b954d732c46755b0670bb141c4224ab2e21",
+            "cases": 3,
+            "expectedSha256": "e0e62f8b945fb2e0586e847e946d4b954d732c46755b0670bb141c4224ab2e21",
+            "failures": [],
+            "mismatches": 0
+          },
+          "receiptSha256": "e88a1332be60851fc0c0421f6eeabc6882d70c91f11b5817679c4185ddf346f0"
+        }
+      ],
+      "correctness": true,
+      "performance": {
+        "metrics": {
+          "copiesPerSize": 4,
+          "rows": [
+            {
+              "medianNs": 422081,
+              "samplesNs": [
+                426665,
+                120332,
+                422081
+              ],
+              "size": 256
+            },
+            {
+              "medianNs": 313748,
+              "samplesNs": [
+                313748,
+                215707,
+                648372
+              ],
+              "size": 512
+            },
+            {
+              "medianNs": 493581,
+              "samplesNs": [
+                459081,
+                493581,
+                625706
+              ],
+              "size": 1024
+            },
+            {
+              "medianNs": 1237952,
+              "samplesNs": [
+                1237952,
+                2014531,
+                1075120
+              ],
+              "size": 2048
+            },
+            {
+              "medianNs": 2594154,
+              "samplesNs": [
+                2363614,
+                2619237,
+                2594154
+              ],
+              "size": 4096
+            }
+          ],
+          "samplesPerSize": 3,
+          "topology": "distinct nodes, two references per node"
+        },
+        "receiptSha256": "10da235543fa82338f6766193070a853c8950b396eef0ef75126c422831f337a",
+        "gate": {
+          "rows": [
+            {
+              "size": 256,
+              "oldBeforeNs": 300373,
+              "oldAfterNs": 303665,
+              "optimizedNs": 422081,
+              "speedup": 0.7116477642916881,
+              "bracketRatio": 1.0109597067645895
+            },
+            {
+              "size": 512,
+              "oldBeforeNs": 1002328,
+              "oldAfterNs": 1033495,
+              "optimizedNs": 313748,
+              "speedup": 3.1946912809005954,
+              "bracketRatio": 1.0310946117438602
+            },
+            {
+              "size": 1024,
+              "oldBeforeNs": 4093063,
+              "oldAfterNs": 3797939,
+              "optimizedNs": 493581,
+              "speedup": 7.694662071676179,
+              "bracketRatio": 1.0777063559999251
+            },
+            {
+              "size": 2048,
+              "oldBeforeNs": 16582625,
+              "oldAfterNs": 14498510,
+              "optimizedNs": 1237952,
+              "speedup": 11.711689952437574,
+              "bracketRatio": 1.143746840192544
+            },
+            {
+              "size": 4096,
+              "oldBeforeNs": 62997809,
+              "oldAfterNs": 58542998,
+              "optimizedNs": 2594154,
+              "speedup": 22.567279351958287,
+              "bracketRatio": 1.076094685140655
+            }
+          ],
+          "growth1024to4096": 5.255781725795766,
+          "qualified": true
+        }
+      },
+      "passed": true
+    }
+  ],
+  "bracket": [
+    {
+      "id": "old-before",
+      "metrics": {
+        "copiesPerSize": 4,
+        "rows": [
+          {
+            "medianNs": 300373,
+            "samplesNs": [
+              306499,
+              282457,
+              300373
+            ],
+            "size": 256
+          },
+          {
+            "medianNs": 1002328,
+            "samplesNs": [
+              1002328,
+              1007245,
+              971954
+            ],
+            "size": 512
+          },
+          {
+            "medianNs": 4093063,
+            "samplesNs": [
+              4093063,
+              5454056,
+              4029105
+            ],
+            "size": 1024
+          },
+          {
+            "medianNs": 16582625,
+            "samplesNs": [
+              16204627,
+              16582625,
+              16676625
+            ],
+            "size": 2048
+          },
+          {
+            "medianNs": 62997809,
+            "samplesNs": [
+              63541515,
+              62997809,
+              61922564
+            ],
+            "size": 4096
+          }
+        ],
+        "samplesPerSize": 3,
+        "topology": "distinct nodes, two references per node"
+      },
+      "receiptSha256": "c25ce9ab98da07b293947f79e81d769bf95f1ec3feecdd75e48dcc43b757ca8c"
+    },
+    {
+      "id": "old-after",
+      "metrics": {
+        "copiesPerSize": 4,
+        "rows": [
+          {
+            "medianNs": 303665,
+            "samplesNs": [
+              309041,
+              303665,
+              283831
+            ],
+            "size": 256
+          },
+          {
+            "medianNs": 1033495,
+            "samplesNs": [
+              1084245,
+              1033495,
+              998245
+            ],
+            "size": 512
+          },
+          {
+            "medianNs": 3797939,
+            "samplesNs": [
+              3797939,
+              3999938,
+              3728398
+            ],
+            "size": 1024
+          },
+          {
+            "medianNs": 14498510,
+            "samplesNs": [
+              14498510,
+              14559761,
+              14492719
+            ],
+            "size": 2048
+          },
+          {
+            "medianNs": 58542998,
+            "samplesNs": [
+              58045834,
+              58542998,
+              70289647
+            ],
+            "size": 4096
+          }
+        ],
+        "samplesPerSize": 3,
+        "topology": "distinct nodes, two references per node"
+      },
+      "receiptSha256": "aa31242ece8f62bc81d69a5312ed6c0d4370806e56138fc789c99fa4fa97732e"
+    }
+  ],
+  "reference": {
+    "lineageCostMicros": 47559,
+    "lineageNormalizedMicros": 41329,
+    "scaling": {
+      "rows": [
+        {
+          "size": 256,
+          "oldBeforeNs": 342172,
+          "oldAfterNs": 371421,
+          "optimizedNs": 125293,
+          "speedup": 2.7309745955480356,
+          "bracketRatio": 1.0854804016693358
+        },
+        {
+          "size": 512,
+          "oldBeforeNs": 1219016,
+          "oldAfterNs": 1180390,
+          "optimizedNs": 239462,
+          "speedup": 4.929341607436671,
+          "bracketRatio": 1.0327230830488228
+        },
+        {
+          "size": 1024,
+          "oldBeforeNs": 4416725,
+          "oldAfterNs": 4472767,
+          "optimizedNs": 427464,
+          "speedup": 10.332390563883742,
+          "bracketRatio": 1.012688587131868
+        },
+        {
+          "size": 2048,
+          "oldBeforeNs": 17473437,
+          "oldAfterNs": 17590981,
+          "optimizedNs": 922887,
+          "speedup": 18.93345230781233,
+          "bracketRatio": 1.0067270108336441
+        },
+        {
+          "size": 4096,
+          "oldBeforeNs": 70566675,
+          "oldAfterNs": 67672179,
+          "optimizedNs": 1934776,
+          "speedup": 34.97675131384718,
+          "bracketRatio": 1.042772318591958
+        }
+      ],
+      "growth1024to4096": 4.526172964273015,
+      "qualified": true
+    }
+  },
+  "generationAudits": [
+    {
+      "id": "direct-cheap",
+      "pin": "bc89c3512be4aee5dd9020acc0e22280af63952cc233484cf568ac5cdfe5f279",
+      "status": "audited",
+      "records": [
+        {
+          "number": 1,
+          "id": "direct-cheap",
+          "arm": "direct-cheap",
+          "model": "openai/gpt-6-luna",
+          "costMicros": 4170,
+          "normalizedMicros": 3912,
+          "usage": {
+            "uncachedInputTokens": 3,
+            "cacheReadInputTokens": 0,
+            "cacheWriteInputTokens": 10306,
+            "cacheWrite1hInputTokens": 0,
+            "outputTokens": 5761
+          },
+          "disposition": "complete",
+          "answer": null,
+          "elapsedMs": 40271.023208
+        }
+      ],
+      "newCostMicros": 4170,
+      "spentOrReservedMicros": 349442551,
+      "protocolSha256": "bc89c3512be4aee5dd9020acc0e22280af63952cc233484cf568ac5cdfe5f279",
+      "journalSha256": "62e10b51acb65d2ffc5978a11085c25577503c7a6529b66951fc74c2158cf425",
+      "stateSha256": "ffc4b9e8ceca71fcf1acc2d23afb39103b3f347ee8eadd790f574cf5efef3dd8"
+    },
+    {
+      "id": "direct-strong",
+      "pin": "a6bb0181a65d71445ab7c3055adeaf910157a5ab1cdcd642670d46b34c2f5e9c",
+      "status": "audited",
+      "records": [
+        {
+          "number": 1,
+          "id": "direct-strong",
+          "arm": "direct-strong",
+          "model": "openai/gpt-6.1-sol",
+          "costMicros": 65651,
+          "normalizedMicros": 60498,
+          "usage": {
+            "uncachedInputTokens": 3,
+            "cacheReadInputTokens": 0,
+            "cacheWriteInputTokens": 10306,
+            "cacheWrite1hInputTokens": 0,
+            "outputTokens": 3988
+          },
+          "disposition": "complete",
+          "answer": null,
+          "elapsedMs": 83668.119875
+        }
+      ],
+      "newCostMicros": 65651,
+      "spentOrReservedMicros": 349508202,
+      "protocolSha256": "a6bb0181a65d71445ab7c3055adeaf910157a5ab1cdcd642670d46b34c2f5e9c",
+      "journalSha256": "6a83898cef64f91504285b4b232738a4dd836f7cdd02ac5982ed03dbd7103293",
+      "stateSha256": "3683b069071e61f1fb0b2e0852e8a804078cfb88a54713c16f0e5fddac298e0b"
+    }
+  ],
+  "newModelCalls": 2,
+  "newNativeRuns": 17,
+  "newCostMicros": 69821,
+  "spentOrReservedMicros": 349508202,
+  "productionQualified": false,
+  "limitations": [
+    "One exposed task; no population or causal fusion advantage established.",
+    "Both controls received diagnostics produced during previous Sol-assisted development; prior knowledge creation cost is excluded from marginal control prices.",
+    "Original, hidden, named-pointer and revisit test contents were not included in control requests; public graph, typed-view, pointer-normalization and scaling fixtures were included.",
+    "Historical protocol bindings were verified; the legacy critique journal was replayed but its old result did not bind the raw journal hash.",
+    "Provider tariff estimates, not verified invoices; exclude native execution, test development and independent review."
+  ]
+}

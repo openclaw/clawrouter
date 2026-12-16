@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Record matched-feedback graph-copy controls, including the cheap control's failures and the fully informed strong control's passing result.
+
 - Add a caller-side Fusion comparison gate that requires complete paired samples and repeatable improvement against every selected control.
 
 - Name and label every Fusion benchmark sandbox before creation so a lost create response can clean up its exact container, including with the default runner.

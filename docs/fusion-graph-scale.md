@@ -55,3 +55,5 @@ node scripts/fusion-graph-scale.mjs compare old-before.jsonl indexed.jsonl old-a
 The helper accepts complete Go JSON streams or native receipt objects and validates the case dimensions, samples, medians and successful test outcome. It does not independently authenticate supplied files or bind them to source commits. The published experiment used the pinned native harness for that binding.
 
 Run the original suite and all fixtures from the [correctness report](fusion-graph-copy-results.md) separately. The timing gate does not replace those checks. Allocation counts, contention, deep recursion, different reference distributions and other machines remain unmeasured. No router default or production deployment changed.
+
+A [matched-feedback follow-up](fusion-graph-matched-results.md) gives direct Luna and Sol the accumulated public specification. Direct Sol closes the earlier correctness gap; direct Luna still fails four checks. The recorded cost comparison remains limited to this exposed development task.
