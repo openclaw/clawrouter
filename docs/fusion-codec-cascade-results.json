@@ -1,0 +1,1519 @@
+{
+  "pin": "712e76139733d9912b166367bad64d2941d7efdd38aac5ffd4b9f2dfd171c32d",
+  "summary": {
+    "arms": {
+      "cascade": {
+        "attempts": 5,
+        "passed": 5,
+        "costMicros": 18781,
+        "normalizedMicros": 25423
+      },
+      "direct-strong": {
+        "attempts": 5,
+        "passed": 5,
+        "costMicros": 48500,
+        "normalizedMicros": 76152
+      }
+    },
+    "costRatio": 0.38723711340206185,
+    "normalizedCostRatio": 0.3338454669608152,
+    "allPairedPass": true,
+    "establishedFallbackGate": true,
+    "halfCostReferenceGate": true
+  },
+  "newModelCalls": 13,
+  "newNativeRuns": 36,
+  "newCostMicros": 67281,
+  "spentOrReservedMicros": 349660352,
+  "productionQualified": false,
+  "source": {
+    "id": "github.com/multiformats/go-base36@da52c98bb97cfaa321be04030bc97dcee7de63ff",
+    "base": "da52c98bb97cfaa321be04030bc97dcee7de63ff",
+    "oracle": "da52c98bb97cfaa321be04030bc97dcee7de63ff",
+    "kind": "feature",
+    "referenceRole": "original-with-explicit-contract-oracle"
+  },
+  "sourceRevision": "4404618eac841787532a2a7e49b24c406c608e6b",
+  "resultSha256": "da866721c11fa594c1b39eddde0260a9d5bf3bd7de4f827cd6abb9a631ce8f19",
+  "scope": "Five exposed-task repetitions exercising the pinned public runVerifiedWorkflow cascade. One cheap draft, at most one cheap visible-check repair, then at most one fresh strong fallback. Independent strong controls, alternating whether control precedes policy. All policy selection uses original/public checks; hidden evaluation only after every policy finishes. All model calls including failed paths charged. Established fallback cost gate <=0.8 on actual and normalized prices, with the previous <=0.5 target retained as a separate reference. No production or cross-task claim.",
+  "workflowRevision": "323f011070fe9de4ec611d57339a5947a87fe778",
+  "workflowSha256": "2676eacd68a858a3ab1db37cdd319d587321180a0039d55c00f7ced93d57e13c",
+  "costGateSourceSha256": "9a0ae0f9687aca0ecbccd8260da3bee5edc61b921e76dea91324ad97169ef005",
+  "cascadeOptions": {
+    "strategy": "cascade",
+    "draftAttempts": 2,
+    "fallbackAttempts": 1,
+    "fallbackMode": "fresh",
+    "repairMissingDraft": false,
+    "maxAttempts": 3
+  },
+  "artifacts": [
+    {
+      "path": "fusion-base36-cascade-567fec1f7bc2.patch",
+      "patchSha256": "0a1b2c7944fa498d41b1e44ea2c0a7a93b12de254813fed2818b4ddf24e70e54",
+      "baseSha256": "174255a1bb9af42b869fa137610a874558acbe85fccbe1f6b4f64546573f92b6",
+      "candidateSha256": "567fec1f7bc233afa22c8cea157a75fac6cf38f430fb225942be1ddab49c7c47"
+    },
+    {
+      "path": "fusion-base36-cascade-225d583dcf48.patch",
+      "patchSha256": "c500a28529647f35e22838ef54b5aecfa24c7439e1b6ed67ff2dd0feb9875fb9",
+      "baseSha256": "174255a1bb9af42b869fa137610a874558acbe85fccbe1f6b4f64546573f92b6",
+      "candidateSha256": "225d583dcf4868dafdb4c9d40380bc9e6963dc14bdc2b96122e3d23474d70193"
+    },
+    {
+      "path": "fusion-base36-cascade-5f301b7c3d92.patch",
+      "patchSha256": "6f2599903f942e34b4240f0f2129a6290f73ecbc33727fd00e4764601f1997df",
+      "baseSha256": "174255a1bb9af42b869fa137610a874558acbe85fccbe1f6b4f64546573f92b6",
+      "candidateSha256": "5f301b7c3d92021e02783efda451df261e6bdf4090f6c05b6fc03608d61b4183"
+    },
+    {
+      "path": "fusion-base36-cascade-fa4e026d76a5.patch",
+      "patchSha256": "b93250f66b0b921644ecd914cb085ae0a3ac57b077f22dadc757f070de29bb61",
+      "baseSha256": "174255a1bb9af42b869fa137610a874558acbe85fccbe1f6b4f64546573f92b6",
+      "candidateSha256": "fa4e026d76a523f33a490a87f6846c5612777996d3762c50c6de80f6c087d774"
+    },
+    {
+      "path": "fusion-base36-cascade-8b7050b6a6bf.patch",
+      "patchSha256": "4cf9066d65df86bbad54a732053fe9cae9cc4a783734a3f40b49e3214e695ca0",
+      "baseSha256": "174255a1bb9af42b869fa137610a874558acbe85fccbe1f6b4f64546573f92b6",
+      "candidateSha256": "8b7050b6a6bf8b234be5da8ef1018369a37253c1bf851284cdc848255341db07"
+    },
+    {
+      "path": "fusion-base36-cascade-6c6bfa2d99a0.patch",
+      "patchSha256": "e22e98d50b68d5725884beabafc016fde5d4524163dc2f2dfb63028e151ce7fa",
+      "baseSha256": "174255a1bb9af42b869fa137610a874558acbe85fccbe1f6b4f64546573f92b6",
+      "candidateSha256": "6c6bfa2d99a067791a81e3e5e788158b8d501c81195e4a7c0ada8b6f3c155e82"
+    },
+    {
+      "path": "fusion-base36-cascade-b1efcea1c377.patch",
+      "patchSha256": "258ea688707e7beabea31b1d69eac907f9ed0777b7b7544a2645fc5ecdc762da",
+      "baseSha256": "174255a1bb9af42b869fa137610a874558acbe85fccbe1f6b4f64546573f92b6",
+      "candidateSha256": "b1efcea1c377734f0c45d1dadb9997ccc637393bf5bbd447f881056d9965d405"
+    },
+    {
+      "path": "fusion-base36-cascade-09acd6fe9335.patch",
+      "patchSha256": "1cb8315d383e5789793baa51a80f37a2dc624bee9345c109f99fa34f15d9dd80",
+      "baseSha256": "174255a1bb9af42b869fa137610a874558acbe85fccbe1f6b4f64546573f92b6",
+      "candidateSha256": "09acd6fe9335552cc8f78a9c66a3a7abbe12558464b520991af10e228932e919"
+    },
+    {
+      "path": "fusion-base36-cascade-af2128865425.patch",
+      "patchSha256": "01a39c8652e876ab1b61ac045175499da27882c8e86f3e12f2225b5df4cb8f39",
+      "baseSha256": "174255a1bb9af42b869fa137610a874558acbe85fccbe1f6b4f64546573f92b6",
+      "candidateSha256": "af2128865425d1dccf6ef0017b69e937e8da3db18fb49342c2f23c40776f9224"
+    },
+    {
+      "path": "fusion-base36-cascade-4508d55f7367.patch",
+      "patchSha256": "93648f5f75d4d46c9083b4583e3589d961cb93e91a34d67836f3f1707e69367c",
+      "baseSha256": "174255a1bb9af42b869fa137610a874558acbe85fccbe1f6b4f64546573f92b6",
+      "candidateSha256": "4508d55f73676fb085cc18d1f19897effcc607e697c569bb8de3c948c0fee767"
+    },
+    {
+      "path": "fusion-base36-cascade-81628382c471.patch",
+      "patchSha256": "14688e587f956c1e3f5dd18be2a1729819dcd21fcc0837d10c71cc8b914dc285",
+      "baseSha256": "174255a1bb9af42b869fa137610a874558acbe85fccbe1f6b4f64546573f92b6",
+      "candidateSha256": "81628382c47176fb2bbd8d0330e9558f44a69b67935603b4436fcd211b6fdea3"
+    },
+    {
+      "path": "fusion-base36-cascade-c1b8eda696ba.patch",
+      "patchSha256": "f118f6455dc82092d2d3c949d706f9604d5657bb917a5107d9142fdc09edf0a1",
+      "baseSha256": "174255a1bb9af42b869fa137610a874558acbe85fccbe1f6b4f64546573f92b6",
+      "candidateSha256": "c1b8eda696baeeadb79ab3dbe47fe791593e60dcc85d1801752f75aea23a330e"
+    },
+    {
+      "path": "fusion-base36-cascade-4a607f2b6f2f.patch",
+      "patchSha256": "e27065bba0d561023efe3ac71ec04d95e1063859bbd2175e1139bb8f82ec849a",
+      "baseSha256": "174255a1bb9af42b869fa137610a874558acbe85fccbe1f6b4f64546573f92b6",
+      "candidateSha256": "4a607f2b6f2f6f5c362e9048a4c17d5353eadc3dc24f9590cfd670c35224d192"
+    }
+  ],
+  "rows": [
+    {
+      "round": 1,
+      "arm": "cascade",
+      "selectedId": "r1-draft",
+      "publicPassed": true,
+      "passed": true,
+      "costMicros": 1444,
+      "normalizedMicros": 1706,
+      "artifactSha256": "567fec1f7bc233afa22c8cea157a75fac6cf38f430fb225942be1ddab49c7c47",
+      "hidden": {
+        "id": "hidden",
+        "passed": true,
+        "metrics": {
+          "actualSha256": "7c6fc0bb28a9239d8aeea04f6215fce336987f8218c9131b0f0f6841f3350823",
+          "cases": 10,
+          "expectedSha256": "7c6fc0bb28a9239d8aeea04f6215fce336987f8218c9131b0f0f6841f3350823",
+          "failures": [],
+          "mismatches": 0,
+          "split": "hidden"
+        },
+        "receiptSha256": "f7f103be8d68e08046eac937c896f71908296e2d1f9d5ddb806c6d311f8e1bd3"
+      }
+    },
+    {
+      "round": 2,
+      "arm": "cascade",
+      "selectedId": "r2-draft",
+      "publicPassed": true,
+      "passed": true,
+      "costMicros": 1138,
+      "normalizedMicros": 1400,
+      "artifactSha256": "fa4e026d76a523f33a490a87f6846c5612777996d3762c50c6de80f6c087d774",
+      "hidden": {
+        "id": "hidden",
+        "passed": true,
+        "metrics": {
+          "actualSha256": "7c6fc0bb28a9239d8aeea04f6215fce336987f8218c9131b0f0f6841f3350823",
+          "cases": 10,
+          "expectedSha256": "7c6fc0bb28a9239d8aeea04f6215fce336987f8218c9131b0f0f6841f3350823",
+          "failures": [],
+          "mismatches": 0,
+          "split": "hidden"
+        },
+        "receiptSha256": "475766b17db322d7226afb2425fb2c012a9e8b80a2f2edb8871aee229107219c"
+      }
+    },
+    {
+      "round": 3,
+      "arm": "cascade",
+      "selectedId": "r3-draft-repair",
+      "publicPassed": true,
+      "passed": true,
+      "costMicros": 3358,
+      "normalizedMicros": 3519,
+      "artifactSha256": "6c6bfa2d99a067791a81e3e5e788158b8d501c81195e4a7c0ada8b6f3c155e82",
+      "hidden": {
+        "id": "hidden",
+        "passed": true,
+        "metrics": {
+          "actualSha256": "7c6fc0bb28a9239d8aeea04f6215fce336987f8218c9131b0f0f6841f3350823",
+          "cases": 10,
+          "expectedSha256": "7c6fc0bb28a9239d8aeea04f6215fce336987f8218c9131b0f0f6841f3350823",
+          "failures": [],
+          "mismatches": 0,
+          "split": "hidden"
+        },
+        "receiptSha256": "82652152033bd914cf4927af2c2177bc238a83c19243c42b6c2ca06fd00c9b28"
+      }
+    },
+    {
+      "round": 4,
+      "arm": "cascade",
+      "selectedId": "r4-strong-fallback",
+      "publicPassed": true,
+      "passed": true,
+      "costMicros": 10814,
+      "normalizedMicros": 16509,
+      "artifactSha256": "81628382c47176fb2bbd8d0330e9558f44a69b67935603b4436fcd211b6fdea3",
+      "hidden": {
+        "id": "hidden",
+        "passed": true,
+        "metrics": {
+          "actualSha256": "7c6fc0bb28a9239d8aeea04f6215fce336987f8218c9131b0f0f6841f3350823",
+          "cases": 10,
+          "expectedSha256": "7c6fc0bb28a9239d8aeea04f6215fce336987f8218c9131b0f0f6841f3350823",
+          "failures": [],
+          "mismatches": 0,
+          "split": "hidden"
+        },
+        "receiptSha256": "2d418492a21b5a02ee928966bc573d7535645ecb5617b55fb8ce06496c10efa8"
+      }
+    },
+    {
+      "round": 5,
+      "arm": "cascade",
+      "selectedId": "r5-draft",
+      "publicPassed": true,
+      "passed": true,
+      "costMicros": 2027,
+      "normalizedMicros": 2289,
+      "artifactSha256": "c1b8eda696baeeadb79ab3dbe47fe791593e60dcc85d1801752f75aea23a330e",
+      "hidden": {
+        "id": "hidden",
+        "passed": true,
+        "metrics": {
+          "actualSha256": "7c6fc0bb28a9239d8aeea04f6215fce336987f8218c9131b0f0f6841f3350823",
+          "cases": 10,
+          "expectedSha256": "7c6fc0bb28a9239d8aeea04f6215fce336987f8218c9131b0f0f6841f3350823",
+          "failures": [],
+          "mismatches": 0,
+          "split": "hidden"
+        },
+        "receiptSha256": "b7991203eac24457e337d8d16524c13812dfed10c9db6115186762728f730200"
+      }
+    },
+    {
+      "round": 1,
+      "arm": "direct-strong",
+      "publicPassed": true,
+      "passed": true,
+      "costMicros": 9478,
+      "normalizedMicros": 15008,
+      "artifactSha256": "225d583dcf4868dafdb4c9d40380bc9e6963dc14bdc2b96122e3d23474d70193",
+      "checks": [
+        {
+          "id": "original",
+          "passed": true,
+          "metrics": null,
+          "receiptSha256": "6a4c578a21652799c66ef261a5adcf7106a4aafe1f055b9432e9adb3fa71e803"
+        },
+        {
+          "id": "public",
+          "passed": true,
+          "metrics": {
+            "actualSha256": "42f2fb704694c58d27f72a1b8c0a5db0c358526b62affe9caa39876c0593fd5c",
+            "cases": 9,
+            "expectedSha256": "42f2fb704694c58d27f72a1b8c0a5db0c358526b62affe9caa39876c0593fd5c",
+            "failures": [],
+            "mismatches": 0,
+            "split": "public"
+          },
+          "receiptSha256": "9d1f7b9588c11a38169c58041ba8dc80baf615d86b93d2c56aa84719a333bf9c"
+        },
+        {
+          "id": "hidden",
+          "passed": true,
+          "metrics": {
+            "actualSha256": "7c6fc0bb28a9239d8aeea04f6215fce336987f8218c9131b0f0f6841f3350823",
+            "cases": 10,
+            "expectedSha256": "7c6fc0bb28a9239d8aeea04f6215fce336987f8218c9131b0f0f6841f3350823",
+            "failures": [],
+            "mismatches": 0,
+            "split": "hidden"
+          },
+          "receiptSha256": "79a710e57d053426f99a9dc53bf51f21db4c997c6bda50a4e9d5eadfcf8c7bbb"
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "arm": "direct-strong",
+      "publicPassed": true,
+      "passed": true,
+      "costMicros": 10248,
+      "normalizedMicros": 15778,
+      "artifactSha256": "5f301b7c3d92021e02783efda451df261e6bdf4090f6c05b6fc03608d61b4183",
+      "checks": [
+        {
+          "id": "original",
+          "passed": true,
+          "metrics": null,
+          "receiptSha256": "261ec5a39f1e65ccc8c948dc39ba2e7f94332a02ec276021dcae44e0770de1d6"
+        },
+        {
+          "id": "public",
+          "passed": true,
+          "metrics": {
+            "actualSha256": "42f2fb704694c58d27f72a1b8c0a5db0c358526b62affe9caa39876c0593fd5c",
+            "cases": 9,
+            "expectedSha256": "42f2fb704694c58d27f72a1b8c0a5db0c358526b62affe9caa39876c0593fd5c",
+            "failures": [],
+            "mismatches": 0,
+            "split": "public"
+          },
+          "receiptSha256": "1ecff7e48e2f675f1d7887f06c63b99c738fccd58accf852abb71e4f15a6399f"
+        },
+        {
+          "id": "hidden",
+          "passed": true,
+          "metrics": {
+            "actualSha256": "7c6fc0bb28a9239d8aeea04f6215fce336987f8218c9131b0f0f6841f3350823",
+            "cases": 10,
+            "expectedSha256": "7c6fc0bb28a9239d8aeea04f6215fce336987f8218c9131b0f0f6841f3350823",
+            "failures": [],
+            "mismatches": 0,
+            "split": "hidden"
+          },
+          "receiptSha256": "658b71d8732e2cde1d9865d24b5a7f0a4e80509592547307b439242644ae450e"
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "arm": "direct-strong",
+      "publicPassed": true,
+      "passed": true,
+      "costMicros": 9268,
+      "normalizedMicros": 14798,
+      "artifactSha256": "b1efcea1c377734f0c45d1dadb9997ccc637393bf5bbd447f881056d9965d405",
+      "checks": [
+        {
+          "id": "original",
+          "passed": true,
+          "metrics": null,
+          "receiptSha256": "f069a2c50478a0736b873948309139659cf2c49bfcb256effa8cea6417260094"
+        },
+        {
+          "id": "public",
+          "passed": true,
+          "metrics": {
+            "actualSha256": "42f2fb704694c58d27f72a1b8c0a5db0c358526b62affe9caa39876c0593fd5c",
+            "cases": 9,
+            "expectedSha256": "42f2fb704694c58d27f72a1b8c0a5db0c358526b62affe9caa39876c0593fd5c",
+            "failures": [],
+            "mismatches": 0,
+            "split": "public"
+          },
+          "receiptSha256": "9b22301434213120d037bdcb74144e3d60a37199d8fdb37a796769d08a1db3f8"
+        },
+        {
+          "id": "hidden",
+          "passed": true,
+          "metrics": {
+            "actualSha256": "7c6fc0bb28a9239d8aeea04f6215fce336987f8218c9131b0f0f6841f3350823",
+            "cases": 10,
+            "expectedSha256": "7c6fc0bb28a9239d8aeea04f6215fce336987f8218c9131b0f0f6841f3350823",
+            "failures": [],
+            "mismatches": 0,
+            "split": "hidden"
+          },
+          "receiptSha256": "d5bc6007f1ce810b5b717f12d283cfdbbb177ffe7c624d26501abc21986f733f"
+        }
+      ]
+    },
+    {
+      "round": 4,
+      "arm": "direct-strong",
+      "publicPassed": true,
+      "passed": true,
+      "costMicros": 8818,
+      "normalizedMicros": 14349,
+      "artifactSha256": "09acd6fe9335552cc8f78a9c66a3a7abbe12558464b520991af10e228932e919",
+      "checks": [
+        {
+          "id": "original",
+          "passed": true,
+          "metrics": null,
+          "receiptSha256": "73130a20e5357765ff01069ad6c6bd2fac3b979c7490ed3608fdedbb9b04a86c"
+        },
+        {
+          "id": "public",
+          "passed": true,
+          "metrics": {
+            "actualSha256": "42f2fb704694c58d27f72a1b8c0a5db0c358526b62affe9caa39876c0593fd5c",
+            "cases": 9,
+            "expectedSha256": "42f2fb704694c58d27f72a1b8c0a5db0c358526b62affe9caa39876c0593fd5c",
+            "failures": [],
+            "mismatches": 0,
+            "split": "public"
+          },
+          "receiptSha256": "99337f7bfd739a8d42e012db180844e56f659eaaabaf96fd29b568ad6c4aff2f"
+        },
+        {
+          "id": "hidden",
+          "passed": true,
+          "metrics": {
+            "actualSha256": "7c6fc0bb28a9239d8aeea04f6215fce336987f8218c9131b0f0f6841f3350823",
+            "cases": 10,
+            "expectedSha256": "7c6fc0bb28a9239d8aeea04f6215fce336987f8218c9131b0f0f6841f3350823",
+            "failures": [],
+            "mismatches": 0,
+            "split": "hidden"
+          },
+          "receiptSha256": "f53b6019fc962776bf7da11788fe5d2c1ed9e1536c7d6e3b26d66928c6afb1c8"
+        }
+      ]
+    },
+    {
+      "round": 5,
+      "arm": "direct-strong",
+      "publicPassed": true,
+      "passed": true,
+      "costMicros": 10688,
+      "normalizedMicros": 16219,
+      "artifactSha256": "4a607f2b6f2f6f5c362e9048a4c17d5353eadc3dc24f9590cfd670c35224d192",
+      "checks": [
+        {
+          "id": "original",
+          "passed": true,
+          "metrics": null,
+          "receiptSha256": "6b4ad430690d48e5d368a194c3e022095ed3ddef8ff11a31bd3b619e03650e66"
+        },
+        {
+          "id": "public",
+          "passed": true,
+          "metrics": {
+            "actualSha256": "42f2fb704694c58d27f72a1b8c0a5db0c358526b62affe9caa39876c0593fd5c",
+            "cases": 9,
+            "expectedSha256": "42f2fb704694c58d27f72a1b8c0a5db0c358526b62affe9caa39876c0593fd5c",
+            "failures": [],
+            "mismatches": 0,
+            "split": "public"
+          },
+          "receiptSha256": "e92d7b199ed8ae905524f4a7ed02a2a528d8b00fb263c57a436bd01f84935aac"
+        },
+        {
+          "id": "hidden",
+          "passed": true,
+          "metrics": {
+            "actualSha256": "7c6fc0bb28a9239d8aeea04f6215fce336987f8218c9131b0f0f6841f3350823",
+            "cases": 10,
+            "expectedSha256": "7c6fc0bb28a9239d8aeea04f6215fce336987f8218c9131b0f0f6841f3350823",
+            "failures": [],
+            "mismatches": 0,
+            "split": "hidden"
+          },
+          "receiptSha256": "cf4b19740c8ca7cfe4b1dd9c2822932a5a098d081b88037d2dbaccc808599320"
+        }
+      ]
+    }
+  ],
+  "policies": [
+    {
+      "round": 1,
+      "publicPassed": true,
+      "costMicros": 1444,
+      "normalizedMicros": 1706,
+      "callIds": [
+        "r1-draft"
+      ],
+      "steps": [
+        {
+          "stage": "draft",
+          "model": "openai/gpt-6-luna",
+          "costMicros": 1444,
+          "runtimePassed": true,
+          "compilerPassed": true
+        }
+      ],
+      "artifactSha256": "567fec1f7bc233afa22c8cea157a75fac6cf38f430fb225942be1ddab49c7c47",
+      "checks": [
+        {
+          "id": "r1-draft",
+          "checks": [
+            {
+              "id": "original",
+              "passed": true,
+              "metrics": null,
+              "receiptSha256": "a40e2d997ac0636c0a1918abe15e03ff55b603b768429887bbcc60c01b462204"
+            },
+            {
+              "id": "public",
+              "passed": true,
+              "metrics": {
+                "actualSha256": "42f2fb704694c58d27f72a1b8c0a5db0c358526b62affe9caa39876c0593fd5c",
+                "cases": 9,
+                "expectedSha256": "42f2fb704694c58d27f72a1b8c0a5db0c358526b62affe9caa39876c0593fd5c",
+                "failures": [],
+                "mismatches": 0,
+                "split": "public"
+              },
+              "receiptSha256": "2e018c7cb4bc937658cbde7a68dc4e469cb8f8358c555872a1483d1feab0fba4"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "publicPassed": true,
+      "costMicros": 1138,
+      "normalizedMicros": 1400,
+      "callIds": [
+        "r2-draft"
+      ],
+      "steps": [
+        {
+          "stage": "draft",
+          "model": "openai/gpt-6-luna",
+          "costMicros": 1138,
+          "runtimePassed": true,
+          "compilerPassed": true
+        }
+      ],
+      "artifactSha256": "fa4e026d76a523f33a490a87f6846c5612777996d3762c50c6de80f6c087d774",
+      "checks": [
+        {
+          "id": "r2-draft",
+          "checks": [
+            {
+              "id": "original",
+              "passed": true,
+              "metrics": null,
+              "receiptSha256": "e2bf72e8a1b2c198dd40635de5cd9278bbb9f85578f68dd276f847c9360484ed"
+            },
+            {
+              "id": "public",
+              "passed": true,
+              "metrics": {
+                "actualSha256": "42f2fb704694c58d27f72a1b8c0a5db0c358526b62affe9caa39876c0593fd5c",
+                "cases": 9,
+                "expectedSha256": "42f2fb704694c58d27f72a1b8c0a5db0c358526b62affe9caa39876c0593fd5c",
+                "failures": [],
+                "mismatches": 0,
+                "split": "public"
+              },
+              "receiptSha256": "87e4a7ead670f3b23458ef9c507f877ed80ed35ac2191914579474591eff7063"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "publicPassed": true,
+      "costMicros": 3358,
+      "normalizedMicros": 3519,
+      "callIds": [
+        "r3-draft",
+        "r3-draft-repair"
+      ],
+      "steps": [
+        {
+          "stage": "draft",
+          "model": "openai/gpt-6-luna",
+          "costMicros": 1742,
+          "runtimePassed": false,
+          "compilerPassed": true
+        },
+        {
+          "stage": "draft-repair",
+          "model": "openai/gpt-6-luna",
+          "costMicros": 1616,
+          "runtimePassed": true,
+          "compilerPassed": true
+        }
+      ],
+      "artifactSha256": "6c6bfa2d99a067791a81e3e5e788158b8d501c81195e4a7c0ada8b6f3c155e82",
+      "checks": [
+        {
+          "id": "r3-draft",
+          "checks": [
+            {
+              "id": "original",
+              "passed": true,
+              "metrics": null,
+              "receiptSha256": "460c47a485219cbd4da4a658d879767d0ece5760c8399153ce40dd69021555a6"
+            },
+            {
+              "id": "public",
+              "passed": false,
+              "metrics": {
+                "actualSha256": "0c432b044ceb0511dda6d5f6c35ab3d6a368ab3724a78670448e4d229e192930",
+                "cases": 9,
+                "expectedSha256": "42f2fb704694c58d27f72a1b8c0a5db0c358526b62affe9caa39876c0593fd5c",
+                "failures": [
+                  "prefix",
+                  "leading_zero"
+                ],
+                "mismatches": 2,
+                "split": "public"
+              },
+              "receiptSha256": "d297f33de47cc39c239d7c02ffcc12a189c85165cdd69d14c1a371e7c174651b",
+              "rejectionKind": "test-failed"
+            }
+          ]
+        },
+        {
+          "id": "r3-draft-repair",
+          "checks": [
+            {
+              "id": "original",
+              "passed": true,
+              "metrics": null,
+              "receiptSha256": "c87ff5f4d27da8679ecb2e92c7a02cfc9147354cded9e932ec38e2d414484903"
+            },
+            {
+              "id": "public",
+              "passed": true,
+              "metrics": {
+                "actualSha256": "42f2fb704694c58d27f72a1b8c0a5db0c358526b62affe9caa39876c0593fd5c",
+                "cases": 9,
+                "expectedSha256": "42f2fb704694c58d27f72a1b8c0a5db0c358526b62affe9caa39876c0593fd5c",
+                "failures": [],
+                "mismatches": 0,
+                "split": "public"
+              },
+              "receiptSha256": "1164afdebe8168a1a91fdfc4d3f1d9f3c296294453dd74f7083d429a0a2ba154"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "round": 4,
+      "publicPassed": true,
+      "costMicros": 10814,
+      "normalizedMicros": 16509,
+      "callIds": [
+        "r4-draft",
+        "r4-draft-repair",
+        "r4-strong-fallback"
+      ],
+      "steps": [
+        {
+          "stage": "draft",
+          "model": "openai/gpt-6-luna",
+          "costMicros": 941,
+          "runtimePassed": false,
+          "compilerPassed": true
+        },
+        {
+          "stage": "draft-repair",
+          "model": "openai/gpt-6-luna",
+          "costMicros": 1155,
+          "runtimePassed": false,
+          "compilerPassed": true
+        },
+        {
+          "stage": "strong-fallback",
+          "model": "openai/gpt-6.1-sol",
+          "costMicros": 8718,
+          "runtimePassed": true,
+          "compilerPassed": true
+        }
+      ],
+      "artifactSha256": "81628382c47176fb2bbd8d0330e9558f44a69b67935603b4436fcd211b6fdea3",
+      "checks": [
+        {
+          "id": "r4-draft",
+          "checks": [
+            {
+              "id": "original",
+              "passed": true,
+              "metrics": null,
+              "receiptSha256": "fbe7faacccf8bb3cce2a6abf80b057ba1daa36bc42c1e97495f19a0232e6b3b3"
+            },
+            {
+              "id": "public",
+              "passed": false,
+              "metrics": {
+                "actualSha256": "7ad3e668c7bb549bb0d1feef9a51c72134fb0fd6755fb6b8ae0d0d702627bdc2",
+                "cases": 9,
+                "expectedSha256": "42f2fb704694c58d27f72a1b8c0a5db0c358526b62affe9caa39876c0593fd5c",
+                "failures": [
+                  "prefix",
+                  "leading_zero",
+                  "mixed_case",
+                  "all_zero",
+                  "smaller_capacity"
+                ],
+                "mismatches": 5,
+                "split": "public"
+              },
+              "receiptSha256": "4dfd9122491a1f7cc8652c41f64f484f7ff4f730da23b1a8700eecdcb6bd4994",
+              "rejectionKind": "test-failed"
+            }
+          ]
+        },
+        {
+          "id": "r4-draft-repair",
+          "checks": [
+            {
+              "id": "original",
+              "passed": true,
+              "metrics": null,
+              "receiptSha256": "927bb6f21bbfdc8d9779c96ff7345bad45fa7a39850c4549da8755d65744ff47"
+            },
+            {
+              "id": "public",
+              "passed": false,
+              "metrics": {
+                "actualSha256": "666db6b5dcddc2396d5e01b3f5db87ec4201258506f050448b55b39b7a8f16d1",
+                "cases": 9,
+                "expectedSha256": "42f2fb704694c58d27f72a1b8c0a5db0c358526b62affe9caa39876c0593fd5c",
+                "failures": [
+                  "smaller_capacity"
+                ],
+                "mismatches": 1,
+                "split": "public"
+              },
+              "receiptSha256": "62033968d89cffb1f401c61fbf2e205c405143cb221447f3ec3b3990f3cd1c84",
+              "rejectionKind": "test-failed"
+            }
+          ]
+        },
+        {
+          "id": "r4-strong-fallback",
+          "checks": [
+            {
+              "id": "original",
+              "passed": true,
+              "metrics": null,
+              "receiptSha256": "69fea8b7a1e1af8f0ff7a5d58bc2f3431266fec28c272f5783da5b605f348527"
+            },
+            {
+              "id": "public",
+              "passed": true,
+              "metrics": {
+                "actualSha256": "42f2fb704694c58d27f72a1b8c0a5db0c358526b62affe9caa39876c0593fd5c",
+                "cases": 9,
+                "expectedSha256": "42f2fb704694c58d27f72a1b8c0a5db0c358526b62affe9caa39876c0593fd5c",
+                "failures": [],
+                "mismatches": 0,
+                "split": "public"
+              },
+              "receiptSha256": "7636926f206d947c3d169c2b552809fd2a11af8c28827166e4f60b66271005ab"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "round": 5,
+      "publicPassed": true,
+      "costMicros": 2027,
+      "normalizedMicros": 2289,
+      "callIds": [
+        "r5-draft"
+      ],
+      "steps": [
+        {
+          "stage": "draft",
+          "model": "openai/gpt-6-luna",
+          "costMicros": 2027,
+          "runtimePassed": true,
+          "compilerPassed": true
+        }
+      ],
+      "artifactSha256": "c1b8eda696baeeadb79ab3dbe47fe791593e60dcc85d1801752f75aea23a330e",
+      "checks": [
+        {
+          "id": "r5-draft",
+          "checks": [
+            {
+              "id": "original",
+              "passed": true,
+              "metrics": null,
+              "receiptSha256": "fa44208cb427e340f72040465da986f336b9353c10838db444902e9176588785"
+            },
+            {
+              "id": "public",
+              "passed": true,
+              "metrics": {
+                "actualSha256": "42f2fb704694c58d27f72a1b8c0a5db0c358526b62affe9caa39876c0593fd5c",
+                "cases": 9,
+                "expectedSha256": "42f2fb704694c58d27f72a1b8c0a5db0c358526b62affe9caa39876c0593fd5c",
+                "failures": [],
+                "mismatches": 0,
+                "split": "public"
+              },
+              "receiptSha256": "c24a2725afe88ac1bbaf864f99ebc5beaf8efa204fad52d897ebdd995f13b84d"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "calls": [
+    {
+      "id": "r1-draft",
+      "model": "openai/gpt-6-luna",
+      "costMicros": 1444,
+      "normalizedMicros": 1706,
+      "stage": {
+        "pin": "3e57de2eeb916887c7983808be5c9fd5cd21f922c0f536dec02aed1f96fbb5b3",
+        "status": "audited",
+        "records": [
+          {
+            "number": 1,
+            "id": "r1-draft",
+            "arm": "r1-draft",
+            "model": "openai/gpt-6-luna",
+            "costMicros": 1444,
+            "normalizedMicros": 1706,
+            "usage": {
+              "uncachedInputTokens": 3,
+              "cacheReadInputTokens": 2911,
+              "cacheWriteInputTokens": 0,
+              "cacheWrite1hInputTokens": 0,
+              "outputTokens": 2828
+            },
+            "disposition": "complete",
+            "answer": null,
+            "elapsedMs": 21028.655625
+          }
+        ],
+        "newCostMicros": 1444,
+        "spentOrReservedMicros": 349594515,
+        "protocolSha256": "3e57de2eeb916887c7983808be5c9fd5cd21f922c0f536dec02aed1f96fbb5b3",
+        "journalSha256": "ef3af6624201c6b038651317d17d6d0c8e8039dfabbee94bf7aeed7364292513",
+        "stateSha256": "08ffea27210adeeec75ad76f7dda712531ff83403ee377a1d8649c036c3e0b2f"
+      },
+      "artifactSha256": "567fec1f7bc233afa22c8cea157a75fac6cf38f430fb225942be1ddab49c7c47"
+    },
+    {
+      "id": "r1-control",
+      "model": "openai/gpt-6.1-sol",
+      "costMicros": 9478,
+      "normalizedMicros": 15008,
+      "stage": {
+        "pin": "b19f0417f035032f0d2eaa2ac870c27a7f66a5da3cdec33d16d2c616c1a4bcc0",
+        "status": "audited",
+        "records": [
+          {
+            "number": 1,
+            "id": "r1-control",
+            "arm": "r1-control",
+            "model": "openai/gpt-6.1-sol",
+            "costMicros": 9478,
+            "normalizedMicros": 15008,
+            "usage": {
+              "uncachedInputTokens": 3,
+              "cacheReadInputTokens": 2911,
+              "cacheWriteInputTokens": 0,
+              "cacheWrite1hInputTokens": 0,
+              "outputTokens": 918
+            },
+            "disposition": "complete",
+            "answer": null,
+            "elapsedMs": 24239.198292
+          }
+        ],
+        "newCostMicros": 9478,
+        "spentOrReservedMicros": 349603993,
+        "protocolSha256": "b19f0417f035032f0d2eaa2ac870c27a7f66a5da3cdec33d16d2c616c1a4bcc0",
+        "journalSha256": "ef8f79625fe6e74e1bdd57b1fde493be9054a2a149eddbd51b56967186a8f995",
+        "stateSha256": "c4da5f5e782d2eff6ac49eac10c61c2190a65c61d8ba6c8f433dcbc4aceace73"
+      },
+      "artifactSha256": "225d583dcf4868dafdb4c9d40380bc9e6963dc14bdc2b96122e3d23474d70193"
+    },
+    {
+      "id": "r2-control",
+      "model": "openai/gpt-6.1-sol",
+      "costMicros": 10248,
+      "normalizedMicros": 15778,
+      "stage": {
+        "pin": "5641c5cd02a3e0ba87fe82e1c05a6c58d18b262c704ee19912593a2a29ca86ee",
+        "status": "audited",
+        "records": [
+          {
+            "number": 1,
+            "id": "r2-control",
+            "arm": "r2-control",
+            "model": "openai/gpt-6.1-sol",
+            "costMicros": 10248,
+            "normalizedMicros": 15778,
+            "usage": {
+              "uncachedInputTokens": 3,
+              "cacheReadInputTokens": 2911,
+              "cacheWriteInputTokens": 0,
+              "cacheWrite1hInputTokens": 0,
+              "outputTokens": 995
+            },
+            "disposition": "complete",
+            "answer": null,
+            "elapsedMs": 25023.587499999998
+          }
+        ],
+        "newCostMicros": 10248,
+        "spentOrReservedMicros": 349614241,
+        "protocolSha256": "5641c5cd02a3e0ba87fe82e1c05a6c58d18b262c704ee19912593a2a29ca86ee",
+        "journalSha256": "7ffa5e7d121b53d922c0ffcc228500685e6cd479308292ccdef827cc043eb387",
+        "stateSha256": "12aed63510eb475a2075474dd947f7ae1a2534e2d05784f289bb8b8e5ba42d92"
+      },
+      "artifactSha256": "5f301b7c3d92021e02783efda451df261e6bdf4090f6c05b6fc03608d61b4183"
+    },
+    {
+      "id": "r2-draft",
+      "model": "openai/gpt-6-luna",
+      "costMicros": 1138,
+      "normalizedMicros": 1400,
+      "stage": {
+        "pin": "0896864f0d8f51fee0f437535c7f53d87867105d87c8ed5da5e101ae4fe9aae9",
+        "status": "audited",
+        "records": [
+          {
+            "number": 1,
+            "id": "r2-draft",
+            "arm": "r2-draft",
+            "model": "openai/gpt-6-luna",
+            "costMicros": 1138,
+            "normalizedMicros": 1400,
+            "usage": {
+              "uncachedInputTokens": 3,
+              "cacheReadInputTokens": 2911,
+              "cacheWriteInputTokens": 0,
+              "cacheWrite1hInputTokens": 0,
+              "outputTokens": 2216
+            },
+            "disposition": "complete",
+            "answer": null,
+            "elapsedMs": 16598.555791
+          }
+        ],
+        "newCostMicros": 1138,
+        "spentOrReservedMicros": 349615379,
+        "protocolSha256": "0896864f0d8f51fee0f437535c7f53d87867105d87c8ed5da5e101ae4fe9aae9",
+        "journalSha256": "226357d7ae5a12f9711473f62d981e2fe7485dabfed71ea50c7be4a0939f3807",
+        "stateSha256": "860b7ab10d66fd008d51f05072d4000f470d845cd7d352b0fe5098b3a9d02bb1"
+      },
+      "artifactSha256": "fa4e026d76a523f33a490a87f6846c5612777996d3762c50c6de80f6c087d774"
+    },
+    {
+      "id": "r3-draft",
+      "model": "openai/gpt-6-luna",
+      "costMicros": 1742,
+      "normalizedMicros": 2004,
+      "stage": {
+        "pin": "985dac3d9ed1f563010468c9b5bbe6c747b1cb8944fd6ee418934d2848af4851",
+        "status": "audited",
+        "records": [
+          {
+            "number": 1,
+            "id": "r3-draft",
+            "arm": "r3-draft",
+            "model": "openai/gpt-6-luna",
+            "costMicros": 1742,
+            "normalizedMicros": 2004,
+            "usage": {
+              "uncachedInputTokens": 3,
+              "cacheReadInputTokens": 2911,
+              "cacheWriteInputTokens": 0,
+              "cacheWrite1hInputTokens": 0,
+              "outputTokens": 3425
+            },
+            "disposition": "complete",
+            "answer": null,
+            "elapsedMs": 27267.87025
+          }
+        ],
+        "newCostMicros": 1742,
+        "spentOrReservedMicros": 349617121,
+        "protocolSha256": "985dac3d9ed1f563010468c9b5bbe6c747b1cb8944fd6ee418934d2848af4851",
+        "journalSha256": "57cf109fd830a32a80855d87fd59e8645852a53a719abd4bfadb1b408fc24fae",
+        "stateSha256": "f73c1b85af1d6dba2f14517be18396e40595e88542d7c905e4eeaedef0baf023"
+      },
+      "artifactSha256": "8b7050b6a6bf8b234be5da8ef1018369a37253c1bf851284cdc848255341db07"
+    },
+    {
+      "id": "r3-draft-repair",
+      "model": "openai/gpt-6-luna",
+      "costMicros": 1616,
+      "normalizedMicros": 1515,
+      "stage": {
+        "pin": "fba4147316129dfe6d824e989114de39ce02a621ee4e31914efb8a0554761f01",
+        "status": "audited",
+        "records": [
+          {
+            "number": 1,
+            "id": "r3-draft-repair",
+            "arm": "r3-draft-repair",
+            "model": "openai/gpt-6-luna",
+            "costMicros": 1616,
+            "normalizedMicros": 1515,
+            "usage": {
+              "uncachedInputTokens": 3,
+              "cacheReadInputTokens": 0,
+              "cacheWriteInputTokens": 4058,
+              "cacheWrite1hInputTokens": 0,
+              "outputTokens": 2216
+            },
+            "disposition": "complete",
+            "answer": null,
+            "elapsedMs": 17584.911042
+          }
+        ],
+        "newCostMicros": 1616,
+        "spentOrReservedMicros": 349618737,
+        "protocolSha256": "fba4147316129dfe6d824e989114de39ce02a621ee4e31914efb8a0554761f01",
+        "journalSha256": "91d9d1db4a00b8aae95c0e508ca8b83306c83df2be5e5504fd0df52be971efbb",
+        "stateSha256": "8cf7672a41f6e7601ea5421f9eab73725f942b5399a2fb878ec682769ac6d490"
+      },
+      "artifactSha256": "6c6bfa2d99a067791a81e3e5e788158b8d501c81195e4a7c0ada8b6f3c155e82"
+    },
+    {
+      "id": "r3-control",
+      "model": "openai/gpt-6.1-sol",
+      "costMicros": 9268,
+      "normalizedMicros": 14798,
+      "stage": {
+        "pin": "f94860c6c20e0a5f04a6fa9c3b2e49586c6ec0323dc9cb5b51c147ebdde4c0b6",
+        "status": "audited",
+        "records": [
+          {
+            "number": 1,
+            "id": "r3-control",
+            "arm": "r3-control",
+            "model": "openai/gpt-6.1-sol",
+            "costMicros": 9268,
+            "normalizedMicros": 14798,
+            "usage": {
+              "uncachedInputTokens": 3,
+              "cacheReadInputTokens": 2911,
+              "cacheWriteInputTokens": 0,
+              "cacheWrite1hInputTokens": 0,
+              "outputTokens": 897
+            },
+            "disposition": "complete",
+            "answer": null,
+            "elapsedMs": 23013.406542
+          }
+        ],
+        "newCostMicros": 9268,
+        "spentOrReservedMicros": 349628005,
+        "protocolSha256": "f94860c6c20e0a5f04a6fa9c3b2e49586c6ec0323dc9cb5b51c147ebdde4c0b6",
+        "journalSha256": "4e10d7eb05b73114e5b97b2487bf6e6c0548c0dd2220ca2f5af377a5c52564dd",
+        "stateSha256": "7924bc9b378e57038640065226228fbfd8bfbd97fe71c04e0da79e632b514f17"
+      },
+      "artifactSha256": "b1efcea1c377734f0c45d1dadb9997ccc637393bf5bbd447f881056d9965d405"
+    },
+    {
+      "id": "r4-control",
+      "model": "openai/gpt-6.1-sol",
+      "costMicros": 8818,
+      "normalizedMicros": 14349,
+      "stage": {
+        "pin": "22f8c004908361fd554fa08e5621e76811bd4c6f8b065dd1082dbf1f5bce5fdb",
+        "status": "audited",
+        "records": [
+          {
+            "number": 1,
+            "id": "r4-control",
+            "arm": "r4-control",
+            "model": "openai/gpt-6.1-sol",
+            "costMicros": 8818,
+            "normalizedMicros": 14349,
+            "usage": {
+              "uncachedInputTokens": 3,
+              "cacheReadInputTokens": 2911,
+              "cacheWriteInputTokens": 0,
+              "cacheWrite1hInputTokens": 0,
+              "outputTokens": 852
+            },
+            "disposition": "complete",
+            "answer": null,
+            "elapsedMs": 21236.98575
+          }
+        ],
+        "newCostMicros": 8818,
+        "spentOrReservedMicros": 349636823,
+        "protocolSha256": "22f8c004908361fd554fa08e5621e76811bd4c6f8b065dd1082dbf1f5bce5fdb",
+        "journalSha256": "ace1661208cdc35038155b3696c6dfbb8fb92d400cc5998a2f0d9995dedbb71e",
+        "stateSha256": "37eb92b33dcdb0e476ed3b4e0291f4ed7236adf0bc73b0052256c43179e12c51"
+      },
+      "artifactSha256": "09acd6fe9335552cc8f78a9c66a3a7abbe12558464b520991af10e228932e919"
+    },
+    {
+      "id": "r4-draft",
+      "model": "openai/gpt-6-luna",
+      "costMicros": 941,
+      "normalizedMicros": 1203,
+      "stage": {
+        "pin": "26de518309ce0f46b2c94b7ecf446d952025ff93123cb98422f0fbd5cacca075",
+        "status": "audited",
+        "records": [
+          {
+            "number": 1,
+            "id": "r4-draft",
+            "arm": "r4-draft",
+            "model": "openai/gpt-6-luna",
+            "costMicros": 941,
+            "normalizedMicros": 1203,
+            "usage": {
+              "uncachedInputTokens": 3,
+              "cacheReadInputTokens": 2911,
+              "cacheWriteInputTokens": 0,
+              "cacheWrite1hInputTokens": 0,
+              "outputTokens": 1822
+            },
+            "disposition": "complete",
+            "answer": null,
+            "elapsedMs": 13849.619125000001
+          }
+        ],
+        "newCostMicros": 941,
+        "spentOrReservedMicros": 349637764,
+        "protocolSha256": "26de518309ce0f46b2c94b7ecf446d952025ff93123cb98422f0fbd5cacca075",
+        "journalSha256": "a63afeb854b9de02cc24c33cf8f2aa4cd6a4a024a193c2e0758d18496d7f5c20",
+        "stateSha256": "67f5482d1af4b97b09ed4f4d0f56845b76a1fac6b8a53e0e1b07a8f0c78b00c5"
+      },
+      "artifactSha256": "af2128865425d1dccf6ef0017b69e937e8da3db18fb49342c2f23c40776f9224"
+    },
+    {
+      "id": "r4-draft-repair",
+      "model": "openai/gpt-6-luna",
+      "costMicros": 1155,
+      "normalizedMicros": 1058,
+      "stage": {
+        "pin": "74f9db2b47ac3ee4ff5b7bc0c4c6556eaf9d1edcc5d44e4121208b34c4804dda",
+        "status": "audited",
+        "records": [
+          {
+            "number": 1,
+            "id": "r4-draft-repair",
+            "arm": "r4-draft-repair",
+            "model": "openai/gpt-6-luna",
+            "costMicros": 1155,
+            "normalizedMicros": 1058,
+            "usage": {
+              "uncachedInputTokens": 3,
+              "cacheReadInputTokens": 0,
+              "cacheWriteInputTokens": 3913,
+              "cacheWrite1hInputTokens": 0,
+              "outputTokens": 1331
+            },
+            "disposition": "complete",
+            "answer": null,
+            "elapsedMs": 9937.244125000001
+          }
+        ],
+        "newCostMicros": 1155,
+        "spentOrReservedMicros": 349638919,
+        "protocolSha256": "74f9db2b47ac3ee4ff5b7bc0c4c6556eaf9d1edcc5d44e4121208b34c4804dda",
+        "journalSha256": "525f4b6067c425a7b8039f7464daa838f0d1e7186a49b26a1f3a3be2ae4f73b5",
+        "stateSha256": "3e8c89cd2c810ad39c539ba103de1795adbfc60c64fa36ae8e9bef9f9c290d5b"
+      },
+      "artifactSha256": "4508d55f73676fb085cc18d1f19897effcc607e697c569bb8de3c948c0fee767"
+    },
+    {
+      "id": "r4-strong-fallback",
+      "model": "openai/gpt-6.1-sol",
+      "costMicros": 8718,
+      "normalizedMicros": 14248,
+      "stage": {
+        "pin": "27c0d539d5a7fcd4342d91442e2d0fbcaa454fd15e85a6ad4543302e0e8d2dcf",
+        "status": "audited",
+        "records": [
+          {
+            "number": 1,
+            "id": "r4-strong-fallback",
+            "arm": "r4-strong-fallback",
+            "model": "openai/gpt-6.1-sol",
+            "costMicros": 8718,
+            "normalizedMicros": 14248,
+            "usage": {
+              "uncachedInputTokens": 3,
+              "cacheReadInputTokens": 2911,
+              "cacheWriteInputTokens": 0,
+              "cacheWrite1hInputTokens": 0,
+              "outputTokens": 842
+            },
+            "disposition": "complete",
+            "answer": null,
+            "elapsedMs": 19240.1545
+          }
+        ],
+        "newCostMicros": 8718,
+        "spentOrReservedMicros": 349647637,
+        "protocolSha256": "27c0d539d5a7fcd4342d91442e2d0fbcaa454fd15e85a6ad4543302e0e8d2dcf",
+        "journalSha256": "ccbb2eb0400f199f96cf096a1d11127f097313cdffe24d6e6861acc4a603e4fa",
+        "stateSha256": "185b7724702dd6a97a598a03050a8ec6cfd64f7a6a9de2c762da90552ebee772"
+      },
+      "artifactSha256": "81628382c47176fb2bbd8d0330e9558f44a69b67935603b4436fcd211b6fdea3"
+    },
+    {
+      "id": "r5-draft",
+      "model": "openai/gpt-6-luna",
+      "costMicros": 2027,
+      "normalizedMicros": 2289,
+      "stage": {
+        "pin": "46c1f881e64902646c476d82799ec2d76f7e8c7581bed02c6cb16b6b071829f3",
+        "status": "audited",
+        "records": [
+          {
+            "number": 1,
+            "id": "r5-draft",
+            "arm": "r5-draft",
+            "model": "openai/gpt-6-luna",
+            "costMicros": 2027,
+            "normalizedMicros": 2289,
+            "usage": {
+              "uncachedInputTokens": 3,
+              "cacheReadInputTokens": 2911,
+              "cacheWriteInputTokens": 0,
+              "cacheWrite1hInputTokens": 0,
+              "outputTokens": 3995
+            },
+            "disposition": "complete",
+            "answer": null,
+            "elapsedMs": 30055.756041999997
+          }
+        ],
+        "newCostMicros": 2027,
+        "spentOrReservedMicros": 349649664,
+        "protocolSha256": "46c1f881e64902646c476d82799ec2d76f7e8c7581bed02c6cb16b6b071829f3",
+        "journalSha256": "a887eca22d4a47f9ea9ac2a90ce711aa04d32177efc58f0c37286e4c2c699b39",
+        "stateSha256": "c8bf383682d0bc9f54cd4f8e4c14edd35ed141757024126d79e299881c27ba20"
+      },
+      "artifactSha256": "c1b8eda696baeeadb79ab3dbe47fe791593e60dcc85d1801752f75aea23a330e"
+    },
+    {
+      "id": "r5-control",
+      "model": "openai/gpt-6.1-sol",
+      "costMicros": 10688,
+      "normalizedMicros": 16219,
+      "stage": {
+        "pin": "1dac1d55585ada6cf9b623c7808be3344f19b956bd194e5401df22093e9b47dc",
+        "status": "audited",
+        "records": [
+          {
+            "number": 1,
+            "id": "r5-control",
+            "arm": "r5-control",
+            "model": "openai/gpt-6.1-sol",
+            "costMicros": 10688,
+            "normalizedMicros": 16219,
+            "usage": {
+              "uncachedInputTokens": 3,
+              "cacheReadInputTokens": 2911,
+              "cacheWriteInputTokens": 0,
+              "cacheWrite1hInputTokens": 0,
+              "outputTokens": 1039
+            },
+            "disposition": "complete",
+            "answer": null,
+            "elapsedMs": 28616.868666
+          }
+        ],
+        "newCostMicros": 10688,
+        "spentOrReservedMicros": 349660352,
+        "protocolSha256": "1dac1d55585ada6cf9b623c7808be3344f19b956bd194e5401df22093e9b47dc",
+        "journalSha256": "c7d442bdca001c6449ed2cbfedb450d3757cb302a1de7a6bab8a0892e92e19dc",
+        "stateSha256": "fc7ac3c8e73399109b8c11f5d46b71cf29118dea11eea55abea724020b9187df"
+      },
+      "artifactSha256": "4a607f2b6f2f6f5c362e9048a4c17d5353eadc3dc24f9590cfd670c35224d192"
+    }
+  ],
+  "records": [
+    {
+      "caseId": "github.com/multiformats/go-base36@da52c98bb97cfaa321be04030bc97dcee7de63ff",
+      "repeat": 1,
+      "arm": "cascade",
+      "passed": true,
+      "publicPassed": true,
+      "costMicros": 1444,
+      "normalizedMicros": 1706
+    },
+    {
+      "caseId": "github.com/multiformats/go-base36@da52c98bb97cfaa321be04030bc97dcee7de63ff",
+      "repeat": 2,
+      "arm": "cascade",
+      "passed": true,
+      "publicPassed": true,
+      "costMicros": 1138,
+      "normalizedMicros": 1400
+    },
+    {
+      "caseId": "github.com/multiformats/go-base36@da52c98bb97cfaa321be04030bc97dcee7de63ff",
+      "repeat": 3,
+      "arm": "cascade",
+      "passed": true,
+      "publicPassed": true,
+      "costMicros": 3358,
+      "normalizedMicros": 3519
+    },
+    {
+      "caseId": "github.com/multiformats/go-base36@da52c98bb97cfaa321be04030bc97dcee7de63ff",
+      "repeat": 4,
+      "arm": "cascade",
+      "passed": true,
+      "publicPassed": true,
+      "costMicros": 10814,
+      "normalizedMicros": 16509
+    },
+    {
+      "caseId": "github.com/multiformats/go-base36@da52c98bb97cfaa321be04030bc97dcee7de63ff",
+      "repeat": 5,
+      "arm": "cascade",
+      "passed": true,
+      "publicPassed": true,
+      "costMicros": 2027,
+      "normalizedMicros": 2289
+    },
+    {
+      "caseId": "github.com/multiformats/go-base36@da52c98bb97cfaa321be04030bc97dcee7de63ff",
+      "repeat": 1,
+      "arm": "direct-strong",
+      "passed": true,
+      "publicPassed": true,
+      "costMicros": 9478,
+      "normalizedMicros": 15008
+    },
+    {
+      "caseId": "github.com/multiformats/go-base36@da52c98bb97cfaa321be04030bc97dcee7de63ff",
+      "repeat": 2,
+      "arm": "direct-strong",
+      "passed": true,
+      "publicPassed": true,
+      "costMicros": 10248,
+      "normalizedMicros": 15778
+    },
+    {
+      "caseId": "github.com/multiformats/go-base36@da52c98bb97cfaa321be04030bc97dcee7de63ff",
+      "repeat": 3,
+      "arm": "direct-strong",
+      "passed": true,
+      "publicPassed": true,
+      "costMicros": 9268,
+      "normalizedMicros": 14798
+    },
+    {
+      "caseId": "github.com/multiformats/go-base36@da52c98bb97cfaa321be04030bc97dcee7de63ff",
+      "repeat": 4,
+      "arm": "direct-strong",
+      "passed": true,
+      "publicPassed": true,
+      "costMicros": 8818,
+      "normalizedMicros": 14349
+    },
+    {
+      "caseId": "github.com/multiformats/go-base36@da52c98bb97cfaa321be04030bc97dcee7de63ff",
+      "repeat": 5,
+      "arm": "direct-strong",
+      "passed": true,
+      "publicPassed": true,
+      "costMicros": 10688,
+      "normalizedMicros": 16219
+    }
+  ],
+  "design": {
+    "taskIds": [
+      "github.com/multiformats/go-base36@da52c98bb97cfaa321be04030bc97dcee7de63ff"
+    ],
+    "repeats": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "candidate": "cascade"
+  },
+  "requestElapsedMs": [
+    {
+      "round": 1,
+      "cascadeRequestMs": 21028.655625,
+      "controlRequestMs": 24239.198292
+    },
+    {
+      "round": 2,
+      "cascadeRequestMs": 16598.555791,
+      "controlRequestMs": 25023.587499999998
+    },
+    {
+      "round": 3,
+      "cascadeRequestMs": 44852.781292,
+      "controlRequestMs": 23013.406542
+    },
+    {
+      "round": 4,
+      "cascadeRequestMs": 43027.01775,
+      "controlRequestMs": 21236.98575
+    },
+    {
+      "round": 5,
+      "cascadeRequestMs": 30055.756041999997,
+      "controlRequestMs": 28616.868666
+    }
+  ],
+  "fallbackSummary": {
+    "uniqueTasks": 1,
+    "repeatsPerTask": 5,
+    "pairedSamples": 5,
+    "outcomes": 10,
+    "arms": {
+      "cascade": {
+        "attempts": 5,
+        "passed": 5,
+        "costMicros": 18781,
+        "normalizedMicros": 25423
+      },
+      "direct-strong": {
+        "attempts": 5,
+        "passed": 5,
+        "costMicros": 48500,
+        "normalizedMicros": 76152
+      }
+    },
+    "pairs": [
+      {
+        "caseId": "github.com/multiformats/go-base36@da52c98bb97cfaa321be04030bc97dcee7de63ff",
+        "repeat": 1,
+        "candidatePassed": true,
+        "controlPassed": true
+      },
+      {
+        "caseId": "github.com/multiformats/go-base36@da52c98bb97cfaa321be04030bc97dcee7de63ff",
+        "repeat": 2,
+        "candidatePassed": true,
+        "controlPassed": true
+      },
+      {
+        "caseId": "github.com/multiformats/go-base36@da52c98bb97cfaa321be04030bc97dcee7de63ff",
+        "repeat": 3,
+        "candidatePassed": true,
+        "controlPassed": true
+      },
+      {
+        "caseId": "github.com/multiformats/go-base36@da52c98bb97cfaa321be04030bc97dcee7de63ff",
+        "repeat": 4,
+        "candidatePassed": true,
+        "controlPassed": true
+      },
+      {
+        "caseId": "github.com/multiformats/go-base36@da52c98bb97cfaa321be04030bc97dcee7de63ff",
+        "repeat": 5,
+        "candidatePassed": true,
+        "controlPassed": true
+      }
+    ],
+    "costRatio": 0.38723711340206185,
+    "normalizedCostRatio": 0.3338454669608152,
+    "falseAccepts": 0,
+    "controlWins": 0,
+    "allPairedPass": true,
+    "localCostGain": true,
+    "qualifiedProductionGain": false
+  },
+  "halfCostSummary": {
+    "uniqueTasks": 1,
+    "repeatsPerTask": 5,
+    "pairedSamples": 5,
+    "outcomes": 10,
+    "arms": {
+      "cascade": {
+        "attempts": 5,
+        "passed": 5,
+        "costMicros": 18781,
+        "normalizedMicros": 25423
+      },
+      "direct-strong": {
+        "attempts": 5,
+        "passed": 5,
+        "costMicros": 48500,
+        "normalizedMicros": 76152
+      }
+    },
+    "pairs": [
+      {
+        "caseId": "github.com/multiformats/go-base36@da52c98bb97cfaa321be04030bc97dcee7de63ff",
+        "repeat": 1,
+        "candidatePassed": true,
+        "controlPassed": true
+      },
+      {
+        "caseId": "github.com/multiformats/go-base36@da52c98bb97cfaa321be04030bc97dcee7de63ff",
+        "repeat": 2,
+        "candidatePassed": true,
+        "controlPassed": true
+      },
+      {
+        "caseId": "github.com/multiformats/go-base36@da52c98bb97cfaa321be04030bc97dcee7de63ff",
+        "repeat": 3,
+        "candidatePassed": true,
+        "controlPassed": true
+      },
+      {
+        "caseId": "github.com/multiformats/go-base36@da52c98bb97cfaa321be04030bc97dcee7de63ff",
+        "repeat": 4,
+        "candidatePassed": true,
+        "controlPassed": true
+      },
+      {
+        "caseId": "github.com/multiformats/go-base36@da52c98bb97cfaa321be04030bc97dcee7de63ff",
+        "repeat": 5,
+        "candidatePassed": true,
+        "controlPassed": true
+      }
+    ],
+    "costRatio": 0.38723711340206185,
+    "normalizedCostRatio": 0.3338454669608152,
+    "falseAccepts": 0,
+    "controlWins": 0,
+    "allPairedPass": true,
+    "localCostGain": true,
+    "qualifiedProductionGain": false
+  }
+}
