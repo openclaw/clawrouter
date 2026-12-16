@@ -140,18 +140,59 @@ eighteen native checks. All costs settled and both workspaces closed.
 | Anchored policy protocol | `ed2e6176b8496051836c094ed39128dbf2454080ba3e22807ac3da665b73bd2b` |
 | Anchored policy result | `a287f9923f6c7bf608efdbc3e7e25852733ece108fd2427f22836251708fc27a` |
 
+## Focused source windows
+
+An optional worker source view now limits a prompt to selected original line
+ranges. It preserves the full-file digest and original coordinates; edits still
+pass whole-file admission and repository verification. The whole-task fallback
+continues to receive the complete source.
+
+For the same two tasks, the selected windows cover `Scrub` lines 134–175 and
+`valueString` lines 278–312. Serialized worker request sizes fall from 8,795 to
+3,915 bytes and from 16,698 to 4,267 bytes. These are byte counts, not token or
+latency measurements. The fallback request is byte-identical to the previous
+anchored comparison.
+
+The focused-view comparison kept the previous anchored policy's models,
+low effort, 4,096-token cap and compiler-repair setting. Only the worker source
+views changed; the control and fallback requests remained byte-identical.
+
+| Pair | Arm | Full tests | Model calls | Cost (microUSD) | Cache-neutral cost | Route time (ms) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| 1 | Candidate | 49/49 | 3 | 4,762 | 17,980 | 17,834.211 |
+| 1 | Control | 49/49 | 1 | 4,212 | 17,430 | 10,224.803 |
+| 2 | Control | 49/49 | 1 | 3,982 | 17,200 | 10,147.830 |
+| 2 | Candidate | 49/49 | 3 | 4,453 | 17,671 | 16,155.212 |
+
+Both candidates needed the whole-task fallback. In the first pair, xstrings
+failed admission with `source_anchor_not_unique`; querystring admitted. In the
+second pair both initial batches admitted, but the public verifier rejected the
+combined result. Admission alone does not establish correctness.
+
+Candidate totals were 9,215 microUSD, 35,651 cache-neutral microUSD and
+33,989.423 ms, versus 8,194, 34,630 and 20,372.634 ms for the control. The strict
+gate failed. Smaller requests did not produce a cost or latency win in this
+sample. Eight model calls and twenty native checks completed, all calls settled,
+and both compiler workspaces closed before result publication.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| Focused-view protocol | `94210fe51f00dc4a416b0d5c3ae76c4c701dfa5f7e444144bc4f2fca718a1cda` |
+| Focused-view result | `29ba0cdea2fbf67dd3faef9cd330d4bda6b8ff2f48409aea3c4e361613e46863` |
+
 ## Interpretation and limits
 
 The two revised policies preserved the observed full-test quality and reduced
 cache-neutral cost. Neither demonstrated a latency win, and neither was
 reliably completed by small workers alone. No default routing change follows
-from these results. The next useful work is diagnosing admission failures and
-reducing unnecessary worker context before another performance claim.
+from these results. Focused source windows also failed the cost and latency gate. The next useful
+work is recovering a single rejected worker batch without discarding its
+admitted sibling, before another performance claim.
 
-Across the three comparisons, 24 model calls cost 74,174 microUSD ($0.074174).
-There were 62 native repository checks, separate from ten initial qualification
+Across the four comparisons, 32 model calls cost 91,583 microUSD ($0.091583).
+There were 82 native repository checks, separate from ten initial qualification
 checks and the rejected two-repository warm-up. These are repeated draws on two
-fixed tasks, not 24 independent tasks.
+fixed tasks, not 32 independent tasks.
 
 Runtime and request sources, input hashes, native receipts, usage records and
 results are retained in private study artifacts. The source snapshots are
