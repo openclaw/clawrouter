@@ -119,3 +119,24 @@ test('empty files are listed but cannot supply anchored read or edit windows', (
   assert.throws(() => discovery.execute({action: 'read', selectors: ['empty.go']}), /empty_discovery_source/);
   assert.throws(() => discovery.execute({action: 'select', editPaths: ['empty.go']}), /empty_discovery_source/);
 });
+
+
+test('freezes and advertises read-only policy before accepting a selection', () => {
+  const policy = ['src/parser_test.go'];
+  const discovery = session({readOnlyPaths: policy});
+  policy.length = 0;
+  const listed = discovery.execute({action: 'list'});
+  assert.equal(listed.matches.find(file => file.path === 'src/parser_test.go').readOnly, true);
+  assert.equal(discovery.execute({action: 'search', query: 'TestParse'}).matches[0].readOnly, true);
+  assert.equal(discovery.execute({action: 'read', selectors: ['src/parser_test.go']}).views[0].readOnly, true);
+  assert.throws(() => discovery.execute({action: 'select', editPaths: ['src/parser_test.go']}), /discovery_readonly_path/);
+  assert.equal(discovery.receipt().closed, false);
+  const selection = discovery.execute({action: 'select', editPaths: ['src/parser.go'], readOnlyPaths: ['src/parser_test.go']});
+  assert.equal(selection.sourcePolicySha256, discovery.receipt().sourcePolicySha256);
+  assert.notEqual(selection.sourcePolicySha256, session().receipt().sourcePolicySha256);
+});
+
+test('rejects unknown or duplicate read-only policy paths', () => {
+  assert.throws(() => session({readOnlyPaths: ['missing.go']}), /invalid_discovery_readonly_policy/);
+  assert.throws(() => session({readOnlyPaths: ['src/parser.go', 'src/parser.go']}), /invalid_discovery_readonly_policy/);
+});

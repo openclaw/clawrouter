@@ -149,3 +149,16 @@ test('exhausted validation errors retain a sanitized failure receipt', async () 
   });
   assert.equal(state.requests.length, 1); assert.equal(state.ledger.total(), 5);
 });
+
+
+test('a model cannot override caller-declared read-only files', async () => {
+  const state = setup([select, {action: 'select', editPaths: ['src/other.go'], readOnlyPaths: ['src/value.go']}],
+    {readOnlyPaths: ['src/value.go'], maxTurns: 2});
+  state.config.files.push({path: 'src/other.go', content: 'package other\n'});
+  const result = await runGatewaySourceDiscovery(state.config);
+  assert.deepEqual(result.selection.editPaths, ['src/other.go']);
+  assert.deepEqual(result.selection.readOnlyPaths, ['src/value.go']);
+  assert.deepEqual(result.toolErrors, [{turn: 1, code: 'discovery_readonly_path'}]);
+  assert.equal(state.ledger.total(), 10);
+  assert.equal(result.selection.sourcePolicySha256, result.discovery.sourcePolicySha256);
+});

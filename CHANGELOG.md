@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Preserve caller-declared read-only files during Fusion source discovery and bind the policy into selection receipts.
+
 - Give Fusion discovery models bounded validation feedback and retain sanitized tool-failure receipts.
 
 - Let Fusion source discovery recover from oversized reads or selections by narrowing its next request within the existing call budget.

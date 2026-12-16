@@ -15,9 +15,9 @@ const integer = (value, min, max) => Number.isSafeInteger(value) && value >= min
 
 /** Read-only discovery over a caller-verified base snapshot. No provider or executor. */
 export class SourceDiscovery {
-  #files; #byPath; #manifest; #revision; #trace = []; #closed = false; #limits;
+  #files; #byPath; #manifest; #readOnly; #policyHash; #revision; #trace = []; #closed = false; #limits;
 
-  constructor({files, sourceRevision, maxActions = 12, maxResultBytes = 16384, maxSelectedBytes = 65536}) {
+  constructor({files, sourceRevision, readOnlyPaths = [], maxActions = 12, maxResultBytes = 16384, maxSelectedBytes = 65536}) {
     assert.ok(typeof sourceRevision === 'string' && /^[a-f0-9]{40}$/.test(sourceRevision), 'invalid_discovery_revision');
     assert.ok(Array.isArray(files) && files.length > 0 && files.length <= 10000, 'invalid_discovery_files');
     assert.ok(integer(maxActions, 1, 32) && integer(maxResultBytes, 1024, 65536)
@@ -31,13 +31,18 @@ export class SourceDiscovery {
     }).sort((a, b) => a.path < b.path ? -1 : a.path > b.path ? 1 : 0);
     this.#byPath = new Map(this.#files.map(file => [file.path, file]));
     assert.equal(this.#byPath.size, files.length, 'duplicate_discovery_path');
+    assert.ok(Array.isArray(readOnlyPaths) && readOnlyPaths.length <= files.length
+      && new Set(readOnlyPaths).size === readOnlyPaths.length
+      && readOnlyPaths.every(path => this.#byPath.has(path)), 'invalid_discovery_readonly_policy');
+    this.#readOnly = new Set(readOnlyPaths);
+    this.#policyHash = hash(JSON.stringify([...readOnlyPaths].sort()));
     this.#revision = sourceRevision;
     this.#manifest = hash(JSON.stringify(this.#files.map(({path, sha256}) => ({path, sha256}))));
     this.#limits = {maxActions, maxResultBytes, maxSelectedBytes};
   }
 
   receipt() {
-    return freeze({sourceRevision: this.#revision, sourceManifestSha256: this.#manifest,
+    return freeze({sourceRevision: this.#revision, sourceManifestSha256: this.#manifest, sourcePolicySha256: this.#policyHash,
       closed: this.#closed, actions: this.#trace.map(item => ({...item}))});
   }
 
@@ -67,6 +72,7 @@ export class SourceDiscovery {
         && request.query.length <= 200 && !/[\r\n\0]/.test(request.query), 'invalid_discovery_query');
       const matches = this.#files.filter(file => request.action === 'list' ? file.path.startsWith(prefix) : file.content.includes(request.query));
       output = {matches: matches.slice(offset, offset + limit).map(file => ({path: file.path,
+        ...(this.#readOnly.has(file.path) ? {readOnly: true} : {}),
         ...(request.action === 'list' ? {bytes: Buffer.byteLength(file.content), sha256: file.sha256}
           : {line: file.content.slice(0, file.content.indexOf(request.query)).split('\n').length})})),
         nextOffset: offset + limit < matches.length ? offset + limit : null};
@@ -75,6 +81,7 @@ export class SourceDiscovery {
       assert.ok(integer(pageLines, 1, 400), 'invalid_discovery_page');
       const windows = this.#selectors(request.selectors);
       output = {views: sourceView(this.#files, request.selectors, '', pageLines).map((view, i) => ({...view,
+        ...(this.#readOnly.has(view.path) ? {readOnly: true} : {}),
         totalLines: anchoredSourceLines(this.#byPath.get(view.path).content).length,
         truncated: Math.min(windows[i].endLine, windows[i].startLine + pageLines - 1) < windows[i].endLine}))};
     } else {
@@ -83,6 +90,7 @@ export class SourceDiscovery {
         && Array.isArray(reads) && reads.length <= 12, 'invalid_discovery_selection');
       const paths = [...edits, ...reads];
       assert.ok(new Set(paths).size === paths.length && paths.every(path => this.#byPath.has(path)), 'invalid_discovery_selection');
+      assert.ok(edits.every(path => !this.#readOnly.has(path)), 'discovery_readonly_path');
       const selectors = request.selectors ?? paths;
       const windows = this.#selectors(selectors, false);
       assert.ok(paths.every(path => windows.some(window => window.path === path))
@@ -94,7 +102,7 @@ export class SourceDiscovery {
       const bytes = windows.reduce((sum, window) => sum + Buffer.byteLength(anchoredSourceLines(this.#byPath.get(window.path).content)
         .slice(window.startLine - 1, window.endLine).join('')), 0);
       assert.ok(bytes <= this.#limits.maxSelectedBytes, 'discovery_selection_limit');
-      output = {sourceRevision: this.#revision, sourceManifestSha256: this.#manifest,
+      output = {sourceRevision: this.#revision, sourceManifestSha256: this.#manifest, sourcePolicySha256: this.#policyHash,
         editPaths: [...edits], readOnlyPaths: [...reads], sourceWindows: windows,
         sourceHashes: Object.fromEntries(paths.map(path => [path, this.#byPath.get(path).sha256]))};
     }
