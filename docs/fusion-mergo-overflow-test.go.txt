@@ -1,0 +1,24 @@
+package mergo
+import("fmt";"reflect";"testing")
+type fusionOverflowHook struct{calls *int}
+func(h fusionOverflowHook)Transformer(typ reflect.Type)func(reflect.Value,reflect.Value)error{
+ if typ.Kind()!=reflect.Int{return nil}
+ return func(dst,src reflect.Value)error{*h.calls++;if dst.CanSet(){dst.SetInt(src.Int())};return nil}
+}
+func TestFusionVisitedOverflow(t *testing.T){
+ for _,size:=range []int{1,30,31,32,33,64,128}{for _,hook:=range []bool{false,true}{
+  t.Run(fmt.Sprintf("%d/%t",size,hook),func(t *testing.T){
+   fields:=make([]reflect.StructField,0,size+1)
+   for i:=0;i<size;i++{fields=append(fields,reflect.StructField{Name:fmt.Sprintf("F%03d",i),Type:reflect.TypeOf(int(0))})}
+   fields=append(fields,reflect.StructField{Name:"Pointer",Type:reflect.TypeOf((*int)(nil))})
+   typ:=reflect.StructOf(fields);dst,src:=reflect.New(typ),reflect.New(typ)
+   for i:=0;i<size;i++{src.Elem().Field(i).SetInt(int64(i+1))}
+   dst.Elem().Field(size).Set(dst.Elem().Field(0).Addr());other:=999;src.Elem().Field(size).Set(reflect.ValueOf(&other))
+   calls:=0;options:=[]func(*Config){WithOverride};if hook{options=append(options,WithTransformers(fusionOverflowHook{&calls}))}
+   if err:=Merge(dst.Interface(),src.Interface(),options...);err!=nil{t.Fatal(err)}
+   for i:=0;i<size;i++{if dst.Elem().Field(i).Int()!=int64(i+1)||src.Elem().Field(i).Int()!=int64(i+1){t.Fatalf("field %d changed",i)}}
+   pointer:=dst.Elem().Field(size);if pointer.Pointer()!=dst.Elem().Field(0).Addr().Pointer()||pointer.Elem().Int()!=1||other!=999{t.Fatal("alias or source changed across visited capacity")}
+   if hook&&calls!=size{t.Fatalf("transformer calls %d want %d",calls,size)}
+  })
+ }}
+}
