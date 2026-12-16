@@ -300,3 +300,54 @@ for (const [upstream, costMicros, reserveInput] of [
   assert.throws(() => nativeResult(model, { ...raw, service_tier: 'priority' }, 'responses'), /tier_unqualified/);
   assert.throws(() => nativeResult(model, { ...raw, usage: { ...raw.usage, input_tokens: 200001, total_tokens: 200501 } }, 'responses'), /usage_invalid/);
 });
+
+test('model metadata retries one transient transport failure with the same bounded GET', async () => {
+  const calls = [];
+  const pins = await nativePins(env, async (url, options) => {
+    calls.push({ url, options });
+    if (calls.length === 1) throw new TypeError('fetch failed');
+    return Response.json({ id: 'gpt-6-luna' });
+  }, ['openai/gpt-6-luna']);
+  assert.deepEqual(Object.keys(pins), ['openai/gpt-6-luna']);
+  assert.equal(calls.length, 2);
+  assert.equal(calls[0].url, 'https://api.openai.com/v1/models/gpt-6-luna');
+  assert.equal(calls[1].url, calls[0].url);
+  assert.equal(calls[0].options.method, 'GET');
+  assert.equal(calls[1].options, calls[0].options);
+  assert.ok(calls[0].options.signal instanceof AbortSignal);
+});
+
+test('model metadata stops after a second transport failure', async () => {
+  let calls = 0;
+  const failure = new TypeError('transport unavailable');
+  await assert.rejects(nativePins(env, async () => { calls++; throw failure; }, ['openai/gpt-6-luna']), error => error === failure);
+  assert.equal(calls, 2);
+});
+
+test('model metadata does not retry HTTP failures, timeouts or invalid model identity', async () => {
+  for (const status of [401, 403, 429, 503]) {
+    let calls = 0;
+    await assert.rejects(nativePins(env, async () => { calls++; return new Response(null, { status }); }, ['openai/gpt-6-luna']), new RegExp('preflight_http_' + status));
+    assert.equal(calls, 1);
+  }
+  for (const name of ['AbortError', 'TimeoutError']) {
+    let calls = 0;
+    await assert.rejects(nativePins(env, async () => { calls++; throw new DOMException('stopped', name); }, ['openai/gpt-6-luna']), { name });
+    assert.equal(calls, 1);
+  }
+  let calls = 0;
+  await assert.rejects(nativePins(env, async () => { calls++; return Response.json({ id: 'wrong-model' }); }, ['openai/gpt-6-luna']), /preflight_identity/);
+  assert.equal(calls, 1);
+});
+
+test('model metadata deadline cancels the retry delay before another request', async t => {
+  const controller = new AbortController();
+  t.mock.method(AbortSignal, 'timeout', () => controller.signal);
+  let calls = 0;
+  await assert.rejects(nativePins(env, async () => {
+    calls++;
+    setImmediate(() => controller.abort());
+    throw new TypeError('fetch failed');
+  }, ['openai/gpt-6-luna']), { name: 'AbortError' });
+  assert.equal(calls, 1);
+});

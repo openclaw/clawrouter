@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Retry a transient transport failure once during Fusion model metadata lookup, without retrying inference requests or extending the lookup deadline.
+
 - Add an opt-in Fusion workflow that generates a bounded independent candidate pool and merges edits through a caller-supplied verifier.
 
 - Add an experimental caller-side Fusion edit merge that admits non-overlapping proposals through a bounded verifier while preserving a passing base.
