@@ -129,3 +129,7 @@ The [Spew continuation comparison](fusion-spew-marginal.md) starts Luna and Sol
 from the same qualified seed and includes a Sol-from-original control. It separates
 cheap refinement gains from the smaller marginal advantage of the mixed chain,
 with exact patches, costs and warm measurements.
+
+A [matched latency follow-up](fusion-spew-matched-latency.md) checks all five Spew
+variants in balanced order within each process. It retains the cheap refinement
+result while rejecting a latency-based promotion of the mixed path.
