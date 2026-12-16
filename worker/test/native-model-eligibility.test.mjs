@@ -40,4 +40,8 @@ test("the shared manifest catalog binds one capability to the qualified model tr
   assert.deepEqual(rows(), [[], provider.models.slice(3).map(model => model.id)]);
   assert.equal(modelSupportsEndpoint(provider, provider.models[0], provider.endpoints[0]), false);
   assert.equal(modelSupportsEndpoint(provider, { ...provider.models[3], availability: { version: "clawrouter.model-availability.v1", status: "stopped" } }, provider.endpoints[1]), false);
+  let clockReads = 0;
+  t.mock.method(Date, "now", () => clockReads++ === 0 ? before : cutoff);
+  const crossing = createRouteCatalog([provider]).manifestProxy[0];
+  assert.equal(crossing.sampleModel, crossing.models[0]?.id ?? null);
 });

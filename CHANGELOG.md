@@ -20,6 +20,7 @@
 - Retry transient Worker version-override fallbacks during deploy smoke reads and require stable version proof before POSTs, without replaying paid requests.
 - Match explicitly declared skipped tests by name in Fusion benchmark feedback, regardless of receipt order. Unexpected or all-skipped runs are rejected.
 
+- Keep route catalog samples consistent with their eligible model lists when eligibility changes during projection.
 - Add scoped LM Studio native model inventory through `/api/v1/models`, preserving native metadata while filtering canonical keys and revalidating the original caller and destination.
 
 - Accept Llama.cpp and oMLX data-only model catalogs with managed or keyless connections while retaining model filtering and zero discovery charge.

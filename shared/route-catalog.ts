@@ -64,18 +64,21 @@ export function createRouteCatalog(providers: CatalogProvider[]): RouteCatalog {
     endpoints: provider.capabilities.filter(capability => legacyUnifiedCapability(provider, capability.id))
       .map((capability) => unifiedPathForCapability(capability.id)).filter(Boolean),
   }));
-  const manifestProxy = providers.flatMap((provider) => provider.endpoints.filter(endpoint => endpoint.inputProfile === undefined).map((endpoint) => ({
-    provider: provider.id,
-    endpoint: endpoint.id,
-    route: `/v1/proxy/${provider.id}/${endpoint.id}`,
-    methods: endpoint.methods,
-    pathParams: endpoint.path_params,
-    requestFormat: endpoint.request_format,
-    responseFormat: endpoint.response_format,
-    sampleModel: provider.models.find((model) => modelSupportsEndpoint(provider, model, endpoint))?.id ?? null,
-    models: provider.models.filter((model) => modelSupportsEndpoint(provider, model, endpoint)).map((model) => ({ id: model.id, ...(model.availability ? { availability: model.availability } : {}), capabilities: model.capabilities })),
-    streaming: endpoint.streaming != null,
-  })));
+  const manifestProxy = providers.flatMap((provider) => provider.endpoints.filter(endpoint => endpoint.inputProfile === undefined).map((endpoint) => {
+    const models = provider.models.filter((model) => modelSupportsEndpoint(provider, model, endpoint)).map((model) => ({ id: model.id, ...(model.availability ? { availability: model.availability } : {}), capabilities: model.capabilities }));
+    return {
+      provider: provider.id,
+      endpoint: endpoint.id,
+      route: `/v1/proxy/${provider.id}/${endpoint.id}`,
+      methods: endpoint.methods,
+      pathParams: endpoint.path_params,
+      requestFormat: endpoint.request_format,
+      responseFormat: endpoint.response_format,
+      sampleModel: models[0]?.id ?? null,
+      models,
+      streaming: endpoint.streaming != null,
+    };
+  }));
   return { openaiCompatible, manifestProxy };
 }
 
