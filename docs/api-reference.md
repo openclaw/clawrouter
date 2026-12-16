@@ -38,7 +38,7 @@ principal sees only events with its exact credential ID and no principal.
 Unattributed historical events without that credential ID remain admin-only;
 reassigning a credential does not transfer a previous principal's event history.
 This tightens earlier releases' policy-wide recent-event visibility. Administrators
-use `/v1/admin/usage` for the complete audit; their personal session endpoint
+use `/v1/admin/usage` for the recent audit across owners; their personal session endpoint
 still returns only their own events. Retained request content remains admin-only.
 
 `GET /v1/catalog` is the client integration contract. It reports `scope`
@@ -584,6 +584,7 @@ See the upstream [Responses WebSocket contract](https://developers.openai.com/ap
 | `GET` | `/v1/session?view=access` | Same verified browser identity and configured new-policy retention default, without effective retention, catalog, grant readiness or budget discovery |
 | `GET` | `/v1/session/avatar` | Proxied user avatar |
 | `GET` | `/v1/session/usage` | Session quota and legacy shared-policy usage summary; `?budgets_only=true` skips usage ledger reads |
+| `GET` | `/v1/session/usage/daily` | [30 UTC days of personal totals](personal-usage-reporting.md#home) on currently accessible policies; no parameters |
 | `GET` | `/v1/session/usage/report` | Bounded personal-only tokens, price coverage, daily trend and model/provider/key groups |
 | `GET` | `/v1/session/usage/events` | Metadata-only personal event pages with a query-bound cursor |
 | `GET` | `/v1/entitlements` | Compatibility entitlement response |
@@ -607,6 +608,7 @@ The Worker redirects `/` to `/dashboard`, and `/dashboard` to `/dashboard/home`.
 | `GET` | `/v1/admin/overview` | Policy, credential, tenant, provider, and budget totals |
 | `GET` | `/v1/admin/tenants` | Tenant summaries |
 | `GET` | `/v1/admin/usage` | Budget rows, aggregate usage, and recent request audit |
+| `GET` | `/v1/admin/usage/daily` | [30 UTC days of gateway totals](personal-usage-reporting.md#home) for current and tracked former policies; no parameters |
 | `GET` | `/v1/admin/content?tenant=<id>&ref=<ref>` | Retained request content from the separate archive |
 | `GET` | `/v1/admin/policies` | Access policies |
 | `GET` | `/v1/admin/credentials` | Issued proxy credentials without raw secrets |

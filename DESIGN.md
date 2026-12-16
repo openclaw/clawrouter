@@ -26,12 +26,12 @@ and workflows.
 ## Screen structure
 
 The shell keeps navigation and session posture visible. Dashboard presents
-scoped traffic, budgets, readiness, and personal credentials. Catalog groups
+daily usage, budgets, readiness, and personal credentials. Catalog groups
 models under their provider service and pairs the service table with an
 inspector. Access owns policies, credentials, upstream grants, connections,
 assignment rules, and Fusion configuration. Users manages identity and direct
 policy bindings. Users → Caps lets administrators edit policy defaults and member
-overrides (amount, unlimited, inherit), with current-window spend and audit metadata. Usage combines aggregate charts with request-level audit.
+overrides (amount, unlimited, inherit), with current-window spend and audit metadata.
 
 Playground is conversation-first, with a transcript, composer, model/service
 selection, and a request/response inspector. It exercises the same policy and
@@ -77,16 +77,15 @@ retires only its enabled-state edit. Later edits and edits after a lost response
 survive refreshes until their own successful write or an explicit draft reset.
 
 Protected console data belongs to one verified browser session. Confirmed sign-in
-loss clears editors, one-time secrets, Playground history and retained request
-content. Sign in locally or reload through managed Access, then verify the session
+loss clears editors, one-time secrets, Playground history and usage totals. Sign in locally or reload through managed Access, then verify the session
 before showing protected data again. Reauthentication starts a fresh draft lifetime;
 ordinary reporting failures retain the current identity and show refresh errors.
 Already-sent key operations keep admission until they settle and are never replayed
 by sign-in recovery.
 
-Retained-request inspection follows the latest selected call. Selecting another
-call clears the previous content; Close dismisses loading, errors and content.
-Late replies cannot replace a newer selection or reopen a closed inspector.
+Home uses one daily summary for both periods. Changing scope clears the previous
+figures. The daily table provides the values behind the chart. Request-level
+inspection stays in the [administrator API](docs/content-retention.md#administration).
 
 ## Accessibility and validation
 
