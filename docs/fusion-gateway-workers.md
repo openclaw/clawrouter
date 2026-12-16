@@ -49,3 +49,24 @@ A surrounding workflow can return an abort before its in-flight adapter finishes
 Successful results contain ordered `receipts`, safe `attempts` summaries, summed `costMicros` and the cost basis. Failure throws a fixed error code and safe `attempts` summaries, without generated content or provider exception text. Summaries retain request hashes, router correlation IDs and the known/unknown cost state. No retry occurs inside the adapter.
 
 Tests exercise mocked gateway calls, actual anchored-edit composition, a complete-task verifier and the existing cascade's fresh fallback. They do not establish live gateway billing, process isolation, a general repair success rate or a production performance gain.
+
+## Attempt identity
+
+Each reserved worker receives a fresh local `attemptId`. The invoker persists
+it in `attempt.gateway.attemptId` before dispatch, supplies it to
+`transport.send(handle, {signal, attemptId})`, and returns it on the matching
+entry in `group.receipts`. Attempt summaries retain it in `metadata`. Custom
+transport instrumentation can use this value to bind completion-order events
+to reservation-order ledger entries, even when request bodies repeat.
+
+The ordinary gateway transport ignores this local option; it adds no upstream
+header or request field. Provider metadata cannot replace the persisted attempt
+ID, worker ID or request digest. Zero-cost reservations cancelled before
+dispatch also retain their local identity and `metadata.attempted: false`.
+Successful attempt summaries carry `metadata.attempted: true`; an uncertain failed send
+stays reserved and blocks the ledger. An ID identifies a local attempt,
+not proof of upstream execution or a billing receipt.
+
+Older persisted entries are preserved as-is. They do not gain identities when a
+new invoker starts; new attempts get independent IDs. Consumers requiring exact
+call correlation must treat missing old identities as unqualified evidence.
