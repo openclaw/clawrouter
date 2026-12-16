@@ -1,0 +1,58 @@
+{
+  "version": "fusion.public-contract-repair-protocol.v1",
+  "protocolSha256": "3062687ea82eb0ef1729f2319573a28e5e5cfec040024290a783b7d079fd9880",
+  "decision": {
+    "version": "fusion.public-contract-cost-decision.v1",
+    "protocolSha256": "3062687ea82eb0ef1729f2319573a28e5e5cfec040024290a783b7d079fd9880",
+    "declaredAt": "2026-12-16T23:46:02.798692+00:00",
+    "requiresBothPublicContractPass": true,
+    "maxCandidateActualRepairCostRatio": 0.5,
+    "maxCandidateNeutralRepairCostRatio": 0.5,
+    "latencyIsReportedNotGated": true,
+    "canonicalReportedSeparately": true,
+    "generalizationClaim": false,
+    "defaultPromotion": false
+  },
+  "task": "cli__cli-7560",
+  "datasetRevision": "56ff018c04a38e27ada1e9d0a6d5839a51f88f0d",
+  "baseCommit": "ddfe476ff903cf6bfe742ef033642eebbd014579",
+  "sourceSelectionSha256": "17831fb2851f017e8a0f56fc3c5dacfb26bfe15d5a740bc3f581c379b744efcd",
+  "runtimeSha256": "bb57d7813a71613d782bdbcb945e17de0dd5c6d678e4eb0e64fff9ccea5f7f8e",
+  "nativeSha256": "58dc00d12e5cf3a9f09669a94a57bbc6e299742be26fe6c7dc03bb32d1bb3093",
+  "probeSha256": "c31a754a8a1cf740d072da3e106b166bae25ea44703f271a12c90606382adcaa",
+  "originalRequiredTestIdentities": 3153,
+  "publicContractTests": [
+    "existing_flags",
+    "delete_target",
+    "missing_target"
+  ],
+  "knownOriginalSkips": 2,
+  "publicPredicateQualification": {
+    "referencePasses": true,
+    "originalFailsFeature": true
+  },
+  "excludedDimension": "Documented PATCH method conformance remains a separate pre-existing historical-client limitation.",
+  "models": [
+    "openai/gpt-6-luna",
+    "openai/gpt-6.1-sol"
+  ],
+  "effort": "medium",
+  "localRepairsPerArm": 1,
+  "admissionRepair": false,
+  "testAndCompileRepair": true,
+  "repairSource": "candidate",
+  "freshFallbackModel": "openai/gpt-6.1-sol",
+  "maxModelCalls": 6,
+  "worstCaseMicros": 9540608,
+  "stageCapMicros": 10000000,
+  "order": [
+    "cheap",
+    "control"
+  ],
+  "sourceReadOnly": true,
+  "nativeCpu": 2,
+  "nativeMemoryBytes": 2147483648,
+  "nativeTimeoutSeconds": 300,
+  "maxConcurrentNative": 1,
+  "scope": "Fresh development pair on a previously exposed task; not a held-out or causal policy estimate."
+}

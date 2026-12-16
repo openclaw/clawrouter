@@ -1,0 +1,243 @@
+{
+  "version": "fusion.public-contract-repair-study.v1",
+  "task": "cli__cli-7560",
+  "comparedTasks": 1,
+  "cohortTasks": 20,
+  "rows": [
+    {
+      "version": "v658",
+      "policy": "public-contract gate",
+      "arm": "cheap",
+      "publicContractPassed": true,
+      "canonicalPassed": false,
+      "artifactSha256": "645454b226d9bbc46a4ff8183777348ac917639fa2d52b6e648d84e8d85c6a98",
+      "calls": 2,
+      "repairCostMicros": 38473,
+      "cacheNeutralRepairCostMicros": 33300,
+      "routeMs": 94109,
+      "workflowCostMicros": 40582,
+      "workflowRouteMs": 109154,
+      "rejectedAdmissions": [
+        {
+          "phase": "initial",
+          "reason": "source_anchor_mismatch"
+        }
+      ],
+      "localRepairCalls": 0,
+      "fallbackCalls": 1
+    },
+    {
+      "version": "v658",
+      "policy": "public-contract gate",
+      "arm": "control",
+      "publicContractPassed": true,
+      "canonicalPassed": false,
+      "artifactSha256": "7deb7bad4e7e5e61363525db0b4f168b1ee0da8e3f5bd0d429832bc94210763b",
+      "calls": 1,
+      "repairCostMicros": 31374,
+      "cacheNeutralRepairCostMicros": 26428,
+      "routeMs": 44690,
+      "workflowCostMicros": 33483,
+      "workflowRouteMs": 59735,
+      "rejectedAdmissions": [],
+      "localRepairCalls": 0,
+      "fallbackCalls": 0
+    },
+    {
+      "version": "v659",
+      "policy": "gate plus admission correction",
+      "arm": "cheap",
+      "publicContractPassed": true,
+      "canonicalPassed": false,
+      "artifactSha256": "684cd71702dc375fda53d9d0710745dd4be8f67179ca64a06f18c2bfcfc59779",
+      "calls": 1,
+      "repairCostMicros": 956,
+      "cacheNeutralRepairCostMicros": 1846,
+      "routeMs": 46525,
+      "workflowCostMicros": 3065,
+      "workflowRouteMs": 61570,
+      "rejectedAdmissions": [],
+      "localRepairCalls": 0,
+      "fallbackCalls": 0
+    },
+    {
+      "version": "v659",
+      "policy": "gate plus admission correction",
+      "arm": "control",
+      "publicContractPassed": true,
+      "canonicalPassed": false,
+      "artifactSha256": "d89077c0b3dae50e086ba32a73dc07b160126c59153054b3b48a5cb4caedde1e",
+      "calls": 1,
+      "repairCostMicros": 9656,
+      "cacheNeutralRepairCostMicros": 28448,
+      "routeMs": 47354,
+      "workflowCostMicros": 11765,
+      "workflowRouteMs": 62399,
+      "rejectedAdmissions": [],
+      "localRepairCalls": 0,
+      "fallbackCalls": 0
+    }
+  ],
+  "studies": [
+    {
+      "version": "v658",
+      "protocolSha256": "3062687ea82eb0ef1729f2319573a28e5e5cfec040024290a783b7d079fd9880",
+      "decisionSha256": "308b1c39602ca630edbb14e9996accdc75606029d5fc5249ae3cc513652a1c39",
+      "decision": {
+        "version": "fusion.public-contract-cost-decision.v1",
+        "protocolSha256": "3062687ea82eb0ef1729f2319573a28e5e5cfec040024290a783b7d079fd9880",
+        "declaredAt": "2026-12-16T23:46:02.798692+00:00",
+        "requiresBothPublicContractPass": true,
+        "maxCandidateActualRepairCostRatio": 0.5,
+        "maxCandidateNeutralRepairCostRatio": 0.5,
+        "latencyIsReportedNotGated": true,
+        "canonicalReportedSeparately": true,
+        "generalizationClaim": false,
+        "defaultPromotion": false
+      },
+      "publicCostDecisionPassed": false,
+      "newCostMicros": 69847,
+      "nativeRuns": [
+        {
+          "id": "cheap-contract-1",
+          "mode": "contract",
+          "exitCode": 0,
+          "receiptSha256": "5928c1b46e0c936eabede0b9a885b90dbef147101c478b028c05e68c228afa79",
+          "cleanupVerified": true
+        },
+        {
+          "id": "cheap-grade",
+          "mode": "grade",
+          "exitCode": 1,
+          "receiptSha256": "ba735995c88429471c791e77bc7c3bffc87b1eca009c203958722b1552836bab",
+          "cleanupVerified": true
+        },
+        {
+          "id": "cheap-public-1",
+          "mode": "public",
+          "exitCode": 0,
+          "receiptSha256": "8317c6f46d35992c5868060c6ddfadebc408f7240305d30ed58dc66ca641af33",
+          "cleanupVerified": true
+        },
+        {
+          "id": "contract-negative",
+          "mode": "contract-negative",
+          "exitCode": 1,
+          "receiptSha256": "7f8d23f45c62742329e0e97fdd07284c4569387cbf0422e0307b7fc577715049",
+          "cleanupVerified": true
+        },
+        {
+          "id": "contract-reference",
+          "mode": "contract-reference",
+          "exitCode": 0,
+          "receiptSha256": "8ad25118533cf753eb8dec038fb92885bbe110038eba0a0b6c6b003f43287402",
+          "cleanupVerified": true
+        },
+        {
+          "id": "control-contract-1",
+          "mode": "contract",
+          "exitCode": 0,
+          "receiptSha256": "68d685f57d554bdad910caf030488bb24d97f7e40741ace7d5515b1e61b926c8",
+          "cleanupVerified": true
+        },
+        {
+          "id": "control-grade",
+          "mode": "grade",
+          "exitCode": 1,
+          "receiptSha256": "005d9e6d411c7f7c4d87fd34d31649974f0fd9234806233e580b315ad5694a71",
+          "cleanupVerified": true
+        },
+        {
+          "id": "control-public-1",
+          "mode": "public",
+          "exitCode": 0,
+          "receiptSha256": "98815bb3671b9e2ab35c1cea69f2b79ed1fb258beff2a1359e9b08105419c30f",
+          "cleanupVerified": true
+        }
+      ],
+      "qualificationReused": false
+    },
+    {
+      "version": "v659",
+      "protocolSha256": "c1ae91c93ea517632f087eebc28b4f175343448fe90a4450edcc180587e6da43",
+      "decisionSha256": "333ae9c152104b7bf1725c2a1a3adbbcfbc783bcf171b90df17cf77828bcc634",
+      "decision": {
+        "version": "fusion.public-contract-cost-decision.v1",
+        "protocolSha256": "c1ae91c93ea517632f087eebc28b4f175343448fe90a4450edcc180587e6da43",
+        "declaredAt": "2026-12-16T23:49:42.385944+00:00",
+        "requiresBothPublicContractPass": true,
+        "maxCandidateActualRepairCostRatio": 0.5,
+        "maxCandidateNeutralRepairCostRatio": 0.5,
+        "latencyIsReportedNotGated": true,
+        "canonicalReportedSeparately": true,
+        "generalizationClaim": false,
+        "defaultPromotion": false,
+        "onlyPolicyChange": "repairWorkerOnAdmissionFailure=true",
+        "stopTuningThisTaskAfterTrial": true
+      },
+      "publicCostDecisionPassed": true,
+      "newCostMicros": 10612,
+      "nativeRuns": [
+        {
+          "id": "cheap-contract-1",
+          "mode": "contract",
+          "exitCode": 0,
+          "receiptSha256": "212584243fd4cb06638a70421eb778920f263f7afae4836301dfd35f6111ea42",
+          "cleanupVerified": true
+        },
+        {
+          "id": "cheap-grade",
+          "mode": "grade",
+          "exitCode": 1,
+          "receiptSha256": "45ecc116495ec7cd07aab1091c5ca8f3350e8ddff47311f95a6f4595673da42e",
+          "cleanupVerified": true
+        },
+        {
+          "id": "cheap-public-1",
+          "mode": "public",
+          "exitCode": 0,
+          "receiptSha256": "3087e9533ba29da05fb1f8899059cc618ad618a56704d7eb48c785811df6d6af",
+          "cleanupVerified": true
+        },
+        {
+          "id": "control-contract-1",
+          "mode": "contract",
+          "exitCode": 0,
+          "receiptSha256": "dde7248ffac953ccbec8ef7dabd614e74133ead180ae586b47f9b8710cc7c271",
+          "cleanupVerified": true
+        },
+        {
+          "id": "control-grade",
+          "mode": "grade",
+          "exitCode": 1,
+          "receiptSha256": "19d97c4f9c01a50cb072f1bb49609ab36c3bd2bb4666ea980b9c395ce99e5d67",
+          "cleanupVerified": true
+        },
+        {
+          "id": "control-public-1",
+          "mode": "public",
+          "exitCode": 0,
+          "receiptSha256": "00c04305f03f3b12ef2e50d82e65e74bd7a6cce838c977fb09d2dedc88d66d42",
+          "cleanupVerified": true
+        }
+      ],
+      "qualificationReused": true
+    }
+  ],
+  "sharedDiscovery": {
+    "costMicros": 2109,
+    "elapsedMs": 15045,
+    "cacheNeutralUsageAvailable": false
+  },
+  "newCostMicros": 80459,
+  "usedReservedMicros": 356131462,
+  "remainingMicros": 43868538,
+  "limitations": [
+    "Both studies use one exposed development task and fresh draws; no causal effect or generalization is established.",
+    "The feature predicates check legacy-method payload behavior and existing flags, not full documented HTTP-method conformance.",
+    "Canonical results remain separately reported without changing the oracle.",
+    "Every policy failure and fallback is included; no best-of selection.",
+    "Cache-neutral figures cover repair calls only; costs are published-tariff client estimates, not invoices.",
+    "One local repair is shared among enabled failure classes; the global call bound did not increase."
+  ]
+}
