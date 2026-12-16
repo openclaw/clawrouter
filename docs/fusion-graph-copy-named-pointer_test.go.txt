@@ -1,0 +1,14 @@
+package copystructure
+import("crypto/sha256";"encoding/hex";"encoding/json";"testing")
+type fusionNamedNode struct{Value int}
+type fusionNamedPointer *fusionNamedNode
+func fusionNamedCase(which int)(ok bool){
+ defer func(){if recover()!=nil{ok=false}}()
+ n:=&fusionNamedNode{Value:7};p:=fusionNamedPointer(n)
+ switch which{
+ case 0:raw,err:=Copy(p);if err!=nil{return false};dst,valid:=raw.(fusionNamedPointer);return valid&&dst!=p&&dst.Value==7
+ case 1:type holder struct{A,B fusionNamedPointer};raw,err:=Copy(holder{p,p});if err!=nil{return false};dst:=raw.(holder);return dst.A!=p&&dst.A==dst.B&&dst.A.Value==7
+ case 2:raw,err:=Copy(map[string]fusionNamedPointer{"a":p,"b":p});if err!=nil{return false};dst:=raw.(map[string]fusionNamedPointer);return dst["a"]!=p&&dst["a"]==dst["b"]&&dst["a"].Value==7
+ };return false
+}
+func TestFusionNamedPointers(t *testing.T){values:=[]bool{};failures:=[]int{};for i:=0;i<3;i++{ok:=fusionNamedCase(i);values=append(values,ok);if !ok{failures=append(failures,i)}};a,_:=json.Marshal(values);b:=[]byte("[true,true,true]");ah,bh:=sha256.Sum256(a),sha256.Sum256(b);raw,_:=json.Marshal(map[string]interface{}{"cases":3,"mismatches":len(failures),"failures":failures,"actualSha256":hex.EncodeToString(ah[:]),"expectedSha256":hex.EncodeToString(bh[:])});t.Logf("FUSION_GRAPH_TYPES %s",raw);if len(failures)>0{t.Errorf("%d named pointer failures",len(failures))}}
