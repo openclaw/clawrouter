@@ -1,0 +1,476 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-16",
+  "productionQualified": false,
+  "scope": "Retrospective fixed-pool study; private raw responses and source capsules are omitted. This is not a standalone reproduction package.",
+  "cachedPool": {
+    "sources": [
+      {
+        "source": "lucasb-eyer/go-colorful@315b48282c63bac7b48ba128d0c87b7f827b2285",
+        "originalEntryPoints": 71,
+        "models": [
+          {
+            "role": "cheap",
+            "model": "openai/gpt-6-luna",
+            "costMicros": 733
+          },
+          {
+            "role": "strong",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 7001
+          }
+        ],
+        "policies": {
+          "cheapest-public-whole": {
+            "fullPassed": true,
+            "baseId": null,
+            "contributors": [],
+            "acceptedDonorEdits": 0
+          },
+          "strongest-public-whole": {
+            "fullPassed": true,
+            "baseId": null,
+            "contributors": [],
+            "acceptedDonorEdits": 0
+          },
+          "published-edit-union": {
+            "fullPassed": true,
+            "baseId": "cheap",
+            "contributors": [
+              "cheap"
+            ],
+            "acceptedDonorEdits": 0
+          },
+          "strong-base-edit-union": {
+            "fullPassed": true,
+            "baseId": "strong",
+            "contributors": [
+              "strong"
+            ],
+            "acceptedDonorEdits": 0
+          }
+        }
+      },
+      {
+        "source": "go-jose/go-jose@b10771e937ddcce419e30fc0c2b9e38464a333d0",
+        "originalEntryPoints": 22,
+        "models": [
+          {
+            "role": "cheap",
+            "model": "openai/gpt-6-luna",
+            "costMicros": 1165
+          },
+          {
+            "role": "strong",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 5095
+          }
+        ],
+        "policies": {
+          "cheapest-public-whole": {
+            "fullPassed": true,
+            "baseId": null,
+            "contributors": [],
+            "acceptedDonorEdits": 0
+          },
+          "strongest-public-whole": {
+            "fullPassed": true,
+            "baseId": null,
+            "contributors": [],
+            "acceptedDonorEdits": 0
+          },
+          "published-edit-union": {
+            "fullPassed": true,
+            "baseId": "cheap",
+            "contributors": [
+              "cheap"
+            ],
+            "acceptedDonorEdits": 0
+          },
+          "strong-base-edit-union": {
+            "fullPassed": true,
+            "baseId": "strong",
+            "contributors": [
+              "strong"
+            ],
+            "acceptedDonorEdits": 0
+          }
+        }
+      },
+      {
+        "source": "googleapis/google-cloud-go@8fe9ce5f2c48535e8a7d4c7145c53dd56b8037e0",
+        "originalEntryPoints": 3,
+        "models": [
+          {
+            "role": "cheap",
+            "model": "openai/gpt-6-luna",
+            "costMicros": 96
+          },
+          {
+            "role": "strong",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 4406
+          }
+        ],
+        "policies": {
+          "cheapest-public-whole": {
+            "fullPassed": true,
+            "baseId": null,
+            "contributors": [],
+            "acceptedDonorEdits": 0
+          },
+          "strongest-public-whole": {
+            "fullPassed": true,
+            "baseId": null,
+            "contributors": [],
+            "acceptedDonorEdits": 0
+          },
+          "published-edit-union": {
+            "fullPassed": true,
+            "baseId": "cheap",
+            "contributors": [
+              "cheap"
+            ],
+            "acceptedDonorEdits": 0
+          },
+          "strong-base-edit-union": {
+            "fullPassed": true,
+            "baseId": "strong",
+            "contributors": [
+              "strong"
+            ],
+            "acceptedDonorEdits": 0
+          }
+        }
+      },
+      {
+        "source": "jackc/pgx@1e38d71d74e94fd3b35cbe5b3415109a870d5b91",
+        "originalEntryPoints": 6,
+        "models": [
+          {
+            "role": "cheap",
+            "model": "openai/gpt-6-luna",
+            "costMicros": 852
+          },
+          {
+            "role": "strong",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 5557
+          }
+        ],
+        "policies": {
+          "cheapest-public-whole": {
+            "fullPassed": true,
+            "baseId": null,
+            "contributors": [],
+            "acceptedDonorEdits": 0
+          },
+          "strongest-public-whole": {
+            "fullPassed": true,
+            "baseId": null,
+            "contributors": [],
+            "acceptedDonorEdits": 0
+          },
+          "published-edit-union": {
+            "fullPassed": true,
+            "baseId": "strong",
+            "contributors": [
+              "strong"
+            ],
+            "acceptedDonorEdits": 0
+          },
+          "strong-base-edit-union": {
+            "fullPassed": true,
+            "baseId": "strong",
+            "contributors": [
+              "strong"
+            ],
+            "acceptedDonorEdits": 0
+          }
+        }
+      },
+      {
+        "source": "slack-go/slack@87465ce41c12245ce2de639ad9cfe5fd827bf6a6",
+        "originalEntryPoints": 108,
+        "models": [
+          {
+            "role": "cheap",
+            "model": "openai/gpt-6-luna",
+            "costMicros": 341
+          },
+          {
+            "role": "strong",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 6285
+          }
+        ],
+        "policies": {
+          "cheapest-public-whole": {
+            "fullPassed": true,
+            "baseId": null,
+            "contributors": [],
+            "acceptedDonorEdits": 0
+          },
+          "strongest-public-whole": {
+            "fullPassed": true,
+            "baseId": null,
+            "contributors": [],
+            "acceptedDonorEdits": 0
+          },
+          "published-edit-union": {
+            "fullPassed": true,
+            "baseId": "cheap",
+            "contributors": [
+              "cheap",
+              "strong"
+            ],
+            "acceptedDonorEdits": 2
+          },
+          "strong-base-edit-union": {
+            "fullPassed": true,
+            "baseId": "strong",
+            "contributors": [
+              "strong",
+              "cheap"
+            ],
+            "acceptedDonorEdits": 1
+          }
+        }
+      },
+      {
+        "source": "protocolbuffers/protobuf-go@cdd4c5f7406e82462949c7a65defa9f3029c162d",
+        "originalEntryPoints": 1,
+        "models": [
+          {
+            "role": "cheap",
+            "model": "openai/gpt-6-luna",
+            "costMicros": 323
+          },
+          {
+            "role": "strong",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 6571
+          }
+        ],
+        "policies": {
+          "cheapest-public-whole": {
+            "fullPassed": true,
+            "baseId": null,
+            "contributors": [],
+            "acceptedDonorEdits": 0
+          },
+          "strongest-public-whole": {
+            "fullPassed": true,
+            "baseId": null,
+            "contributors": [],
+            "acceptedDonorEdits": 0
+          },
+          "published-edit-union": {
+            "fullPassed": true,
+            "baseId": "cheap",
+            "contributors": [
+              "cheap"
+            ],
+            "acceptedDonorEdits": 0
+          },
+          "strong-base-edit-union": {
+            "fullPassed": true,
+            "baseId": "strong",
+            "contributors": [
+              "strong",
+              "cheap"
+            ],
+            "acceptedDonorEdits": 1
+          }
+        }
+      },
+      {
+        "source": "alecthomas/kong@0678fd30af8be8bae6dc9f9c6f143cc549450be2",
+        "originalEntryPoints": 270,
+        "models": [
+          {
+            "role": "cheap",
+            "model": "openai/gpt-6-luna",
+            "costMicros": 4234
+          },
+          {
+            "role": "strong",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 36772
+          }
+        ],
+        "policies": {
+          "cheapest-public-whole": {
+            "fullPassed": false,
+            "baseId": null,
+            "contributors": [],
+            "acceptedDonorEdits": 0
+          },
+          "strongest-public-whole": {
+            "fullPassed": false,
+            "baseId": null,
+            "contributors": [],
+            "acceptedDonorEdits": 0
+          },
+          "published-edit-union": {
+            "fullPassed": false,
+            "baseId": "strong",
+            "contributors": [
+              "strong",
+              "cheap"
+            ],
+            "acceptedDonorEdits": 1
+          },
+          "strong-base-edit-union": {
+            "fullPassed": false,
+            "baseId": "strong",
+            "contributors": [
+              "strong",
+              "cheap"
+            ],
+            "acceptedDonorEdits": 1
+          }
+        }
+      },
+      {
+        "source": "golang.org/x/sync@1eb64d4bc0cde6da1bb8ebc7f178bb577508e5d0",
+        "originalEntryPoints": 9,
+        "models": [
+          {
+            "role": "cheap",
+            "model": "openai/gpt-6-luna",
+            "costMicros": 525
+          },
+          {
+            "role": "strong",
+            "model": "openai/gpt-6.1-terra",
+            "costMicros": 5506
+          }
+        ],
+        "policies": {
+          "cheapest-public-whole": {
+            "fullPassed": true,
+            "baseId": null,
+            "contributors": [],
+            "acceptedDonorEdits": 0
+          },
+          "strongest-public-whole": {
+            "fullPassed": true,
+            "baseId": null,
+            "contributors": [],
+            "acceptedDonorEdits": 0
+          },
+          "published-edit-union": {
+            "fullPassed": true,
+            "baseId": "cheap",
+            "contributors": [
+              "cheap",
+              "strong"
+            ],
+            "acceptedDonorEdits": 1
+          },
+          "strong-base-edit-union": {
+            "fullPassed": true,
+            "baseId": "strong",
+            "contributors": [
+              "strong"
+            ],
+            "acceptedDonorEdits": 0
+          }
+        }
+      }
+    ],
+    "summary": {
+      "cheapest-public-whole": {
+        "passed": 7,
+        "total": 8
+      },
+      "strongest-public-whole": {
+        "passed": 7,
+        "total": 8
+      },
+      "published-edit-union": {
+        "passed": 7,
+        "total": 8
+      },
+      "strong-base-edit-union": {
+        "passed": 7,
+        "total": 8
+      }
+    },
+    "nativeRuns": 45,
+    "originalEntryPoints": 490,
+    "historicalModelCalls": 16,
+    "historicalGenerationCostMicros": 85462,
+    "newModelCalls": 0,
+    "newCostMicros": 0,
+    "protocolSha256": "73d6f156b1756c4f97370366bca58658ba371b92fcc283045daa765e51ee3c97",
+    "resultSha256": "95e4a180d8d155df607419f4818d55e8c41e5ea6f610892e5ba1b31274f8c76c",
+    "auditSha256": "e5d29a065b9ccd20dd96bd2c8ae07449e5154ddda387ad165e7991552e6b3249",
+    "publicOperatorCommit": "29065ed07823c948e89a63c6e1a823f4673abf37"
+  },
+  "generatorRepair": {
+    "source": "felixge/httpsnoop@0fc9006be0bfd68ee14bc3db0d58f7c7241892e0",
+    "pairs": 3,
+    "models": [
+      "openai/gpt-6-luna",
+      "openai/gpt-6.1-sol"
+    ],
+    "summary": {
+      "cheap": {
+        "passed": 2,
+        "trials": 3,
+        "costMicros": 2891
+      },
+      "strong": {
+        "passed": 3,
+        "trials": 3,
+        "costMicros": 52274
+      },
+      "whole-selection": {
+        "passed": 3,
+        "trials": 3,
+        "costMicros": 55165
+      },
+      "edit-union": {
+        "passed": 3,
+        "trials": 3,
+        "costMicros": 55165
+      }
+    },
+    "strongBaseSummary": {
+      "cheap": {
+        "passed": 2,
+        "trials": 3,
+        "costMicros": 2891
+      },
+      "strong": {
+        "passed": 3,
+        "trials": 3,
+        "costMicros": 52274
+      },
+      "whole-selection": {
+        "passed": 3,
+        "trials": 3,
+        "costMicros": 55165
+      },
+      "strong-base-edit-union": {
+        "passed": 3,
+        "trials": 3,
+        "costMicros": 55165
+      }
+    },
+    "physicalModelCalls": 6,
+    "physicalGenerationCostMicros": 55165,
+    "nativeRuns": 15,
+    "generatorRuns": 20,
+    "originalEntryPoints": 6,
+    "fullEntryPoints": 8,
+    "resultSha256": "01708bd7b8d2331a1fcff26110b991c21543ab2468d1a03eed5b967f385381d6",
+    "auditSha256": "598f518dfece85ac6e91caa5965c9f6b2e4dd26cf42c6be2703467740db8c54d",
+    "strongBaseResultSha256": "de3942938fb1c8d92ddece6ce4febc757a528709cbded035fd2e3250cd97c375",
+    "strongBaseAuditSha256": "06344c0d974f389a81c466120036616dfcc9a176cdb84464805db4e5578a8be9",
+    "strongBaseNewModelCalls": 0,
+    "strongBaseNewNativeRuns": 0
+  }
+}
