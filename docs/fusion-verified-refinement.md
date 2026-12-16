@@ -2,7 +2,7 @@
 
 `runVerifiedRefinement` in `scripts/fusion-verified-refinement.mjs` optimizes an
 existing artifact while retaining the best verified result. It checks the
-baseline first, runs a fixed sequence of at most eight model attempts, and
+baseline first, runs an ordered plan of at most eight model attempts, and
 replaces the current artifact only when the candidate passes verification,
 does not worsen any reported quality metric, and improves at least one metric.
 Lower values are better. Equal results and tradeoffs keep the current artifact.
@@ -64,7 +64,28 @@ must reserve its conservative bound before dispatch, report actual cost, and
 honor cancellation. The helper does not make provider calls or manage a ledger.
 `initialCostMicros` records already-incurred generation costs without charging
 them again. The result reports new `costMicros`, `totalCostMicros` including the
-initial cost, and the reserved `maximumCostMicros` for new attempts.
+initial cost, and the planned `maximumCostMicros` for new attempts.
+
+Set `targetQuality` to an optional vector of acceptable maximum values, with the
+same dimensions as the verifier's quality vector. The helper skips remaining
+attempts once the current verified artifact meets every target component. A
+baseline that already meets the target needs no model call. Rejected candidates
+cannot satisfy the target, and target values are copied before callbacks run.
+The default still runs every planned attempt.
+
+```js
+const result = await runVerifiedRefinement({
+  ...options,
+  targetQuality: [10, 34],
+});
+```
+
+With this option, the result adds `stopReason` (`target-reached` or
+`attempts-exhausted`) and `skippedAttempts`. The complete plan must still fit the
+budget before baseline verification; `maximumCostMicros` remains that plan's
+bound. Only invoked attempts contribute to actual cost. Choose the target from
+available selection metrics before the run; hidden evaluation results must not
+be used to set it.
 
 The result also includes the selected `artifact` and `verification`, original
 `baselineQuality`, selected `quality`, `improved`, `steps`, and verification
@@ -91,6 +112,9 @@ A [prospective Mapstructure study](fusion-mapstructure-evaluation.md) measured
 transfer to another source and documented an additional compatibility failure
 that the frozen verifier missed.
 
-The [Mergo transfer study](fusion-mergo-refinement.md) found allocation gains
-that failed added aliasing and callback checks. Its unchanged baseline remains
-the qualified result; passing the initial suite did not establish equivalence.
+The [initial Mergo study](fusion-mergo-refinement.md) found allocation gains
+that failed added aliasing and callback checks. A [later repair](fusion-mergo-qualified-repair.md)
+passed the expanded checks; its final Luna step added no quality improvement.
+An offline replay of those recorded verdicts verifies that a declared target
+would skip that step. It is a control-flow test, not a new model benchmark or
+an actual refund of the earlier call.

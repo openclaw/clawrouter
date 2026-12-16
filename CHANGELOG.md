@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Allow Fusion refinement to stop at a caller-defined verified quality target before dispatching remaining attempts.
+
 - Allow Fusion refinement adapters to opt into the previous proposal and verification when repairing rejected candidates, while preserving the verified baseline.
 
 - Add bounded expected/observed counterexample feedback for Fusion workers while retaining full baseline checks as the acceptance gate.
