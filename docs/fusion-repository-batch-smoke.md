@@ -34,6 +34,15 @@ The second mixed draft's humanize output passed all 42 public tests. Its ordered
 
 Generation occupied 69.390 s of mixed route time versus 58.996 s for the control. Public verification occupied 7.234 s and 5.109 s respectively. The additional model call and verification are part of the measured cost of this policy, not excluded overhead. The run does not establish a broadly viable mixed-worker policy.
 
+## Localized repair control-flow replay
+
+A subsequent offline replay fed the failed second-pair draft through the opt-in localized-repair runner. The repair position used the already-recorded passing ordered-map response from the first pair; it was not a newly generated response to the diagnostic. The humanize sibling stayed byte-identical to its passing second-pair draft.
+
+The runner requested only the failing worker, recomposed the batch and passed all 121 full tests. Three mock requests and six fresh native repository checks were observed, with zero new model calls. This qualifies the integration and sibling preservation, not a fresh repair success rate or cost/latency gain.
+
+- Replay protocol SHA-256: `342ea45b09c4f8d042181d297178f159eb84abbbfb5aa9ebb65884b6e1d875f7`.
+- Replay result SHA-256: `2a486099275a5dcb9ca9191ea79fc25c98d1a3a14984e4200d046de78c7a8169`.
+
 ## Reproducibility and limits
 
 - Qualification result SHA-256: `9c51d0bc16d598b614a3adb159a34505ed6dc026ab0a0ca2047d2489d96842a1`.
