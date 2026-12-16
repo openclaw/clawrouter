@@ -1,22 +1,28 @@
-import { readFile } from 'node:fs/promises';
+import { text } from 'node:stream/consumers';
 import { expect, test, type Page } from '@playwright/test';
 import {cursorUsageFixture} from '../test/helpers/personal-usage-cursor.mjs';
 import {fixtureResponses} from './fixtures/personal-usage';
+
+async function downloadSnapshot(page: Page, keyboard = false) {
+ const button = page.getByRole('button', { name: 'Export refreshed snapshot JSON', exact: true });
+ const [file] = await Promise.all([page.waitForEvent('download'), keyboard ? button.press('Enter') : button.click()]);
+ return JSON.parse(await text(await file.createReadStream()));
+}
 
 async function serve(page:Page,role:'admin'|'user'){
  const f=await cursorUsageFixture({audience:role==='admin'?'admin':'personal',rows:6});
  for(let i=0;i<113;i++)await f.ingest('bob-'+i,{principal_id:'bob@example.test',credential_id:'removed-key'});
  await f.ingest('unattributed',{principal_id:null,credential_id:'svc_123'});
+ const bodies:Record<string,unknown>={...fixtureResponses,
+  '/v1/session':{...(fixtureResponses['/v1/session'] as object),role},
+  '/v1/admin/usage':{policies:[],usage:{ledger:'ready',summary:{requestCount:999999,totalTokens:999999,actualCostMicros:999999000000},providers:[],daily:[],events:[]}},
+  '/v1/admin/bootstrap':{policies:[],credentials:[],users:[],bindings:[],grants:[],rules:[],providers:[],connections:[],fusion:{enabled:false,adviserModels:[],aggregatorModel:''},overview:null,tenants:[]},
+ };
  const queries:URL[]=[];await page.clock.setFixedTime(new Date(f.now));
  await page.route('**/v1/**',async route=>{
   const url=new URL(route.request().url());queries.push(url);
   if(url.pathname==='/v1/session/avatar'){await route.fulfill({status:204});return;}
   if(url.pathname.startsWith('/v1/'+(role==='admin'?'admin':'session')+'/usage/')){const body=await f.read(url.href,f.now,route.request().method());await route.fulfill({json:body});return;}
-  const bodies:Record<string,unknown>={...fixtureResponses,
-   '/v1/session':{...(fixtureResponses['/v1/session'] as object),role},
-   '/v1/admin/usage':{policies:[],usage:{ledger:'ready',summary:{requestCount:999999,totalTokens:999999,actualCostMicros:999999000000},providers:[],daily:[],events:[]}},
-   '/v1/admin/bootstrap':{policies:[],credentials:[],users:[],bindings:[],grants:[],rules:[],providers:[],connections:[],fusion:{enabled:false,adviserModels:[],aggregatorModel:''},overview:null,tenants:[]},
-  };
   await route.fulfill({status:url.pathname in bodies?200:404,json:bodies[url.pathname]??{}});
  });return {...f,queries};
 }
@@ -55,11 +61,7 @@ test('member Details exports its activity page without offering an inline events
   await csv.press('Space');
   const file = await download;
   expect(file.suggestedFilename()).toBe('usage-current-page-1.csv');
-  const stream = await file.createReadStream();
-  if (!stream) throw Error('No activity CSV stream');
-  const bytes: Buffer[] = [];
-  for await (const chunk of stream) bytes.push(chunk);
-  const rows = Buffer.concat(bytes).toString().trimEnd().split('\r\n').slice(2);
+  const rows = (await text(await file.createReadStream())).trimEnd().split('\r\n').slice(2);
   expect(rows).toHaveLength(6);
   expect(rows.every(row => row.includes('"member@example.com"'))).toBe(true);
   await details.focus();
@@ -80,7 +82,7 @@ for (const role of ['user', 'admin'] as const) {
     await expect(page.getByRole('heading', {name: 'Exact ranking by ' + groupBy, exact: true})).toBeVisible();
     await expect(page.getByRole('combobox', {name: 'Rank by', exact: true})).toHaveValue(rankBy);
     const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', {name: 'Export current rank page CSV'}).click()]);
-    const csv = await readFile(await file.path(), 'utf8');
+    const csv = await text(await file.createReadStream());
     await testInfo.attach(groupBy + '-' + rankBy + '-' + file.suggestedFilename(), {body: csv, contentType: 'text/csv'});
     const [first, headers, ...rows] = csv.trimEnd().split('\r\n');
     const meta = first.match(/^"metadata","(.*)"$/);
@@ -140,7 +142,7 @@ test('admins refine retained user to deleted key, page events, and export the sa
   await page.getByRole('button',{name:'bob@example.test · removed-key',exact:true}).click();const events=page.getByRole('region',{name:'Retained events',exact:true});await expect(events.locator('tbody > tr')).toHaveCount(100);await expect(events).not.toContainText('member@example.com');
   await expectAccountingBoundary(page,'$0.000791',113,'selected key');
   await page.getByRole('button',{name:'Next page',exact:true}).click();await expect(events.locator('tbody > tr')).toHaveCount(13);
-  const download=page.waitForEvent('download');await page.getByRole('button',{name:'Export refreshed snapshot JSON',exact:true}).click();const stream=await(await download).createReadStream();let text='';for await(const chunk of stream!)text+=chunk.toString();const file=JSON.parse(text);
+  const file = await downloadSnapshot(page);
   expect(file.events).toHaveLength(113);expect(file.events.every((e:{user:string;keyId:string})=>e.user==='bob@example.test'&&e.keyId==='removed-key')).toBe(true);expect(file.metadata.filters.user).toBe('bob@example.test');expect(file.metadata.totals.metrics.calls).toBe(113);
   expect(file.metadata.filters.key).toEqual({kind:'credential',id:'removed-key'});
   await page.getByRole('button',{name:'Clear key filter',exact:true}).click();
@@ -170,12 +172,7 @@ for (const action of ['Refresh report', 'Apply refinement'] as const) {
    const summary = page.locator('.personalUsageSummary'), calls = summary.getByText('Model calls', {exact:true}).locator('+ dd');
    const ranks = page.getByRole('region', {name:'Retained usage ranking'}), events = page.getByRole('region', {name:'Retained events'});
    const button = (name: string) => page.getByRole('button', {name, exact:true});
-   const download = async () => {
-    const [file] = await Promise.all([page.waitForEvent('download'), button('Export refreshed snapshot JSON').press('Enter')]);
-    const stream = await file.createReadStream(); if (!stream) throw Error('No export stream');
-    const chunks: Buffer[] = []; for await (const chunk of stream) chunks.push(chunk);
-    return JSON.parse(Buffer.concat(chunks).toString());
-   };
+   const download = () => downloadSnapshot(page, true);
    await button('By key').click();
    await form.getByText('Custom interval and exact filters').click();
    const owner = form.getByLabel('user (exact)', {exact:true}), model = form.getByLabel('model (exact)', {exact:true});
@@ -258,16 +255,13 @@ for (const field of ['Group by', 'Rank by'] as const) {
    const from = date(matching ? -4 : -5), to = date(matching ? -2 : -4);
    const expectedIds = matching ? ['in-range'] : [];
    await start.fill(from); await stop.fill(to); await form.getByLabel('user (exact)').fill(owner);
-   await form.getByRole('combobox', {name: field, exact: true}).press('ArrowDown');
+   await form.getByRole('combobox', {name: field, exact: true}).pressSequentially(matching ? 'key' : 'reported');
    // The displayed report stays on the applied scope while all four fields are drafted.
    await expect(calls).toHaveText('3');
    await expect(form.getByRole('group', {name: 'Displayed report scope'})).not.toContainText(owner);
    await form.getByRole('button', {name: 'Apply refinement'}).press('Enter');
    await expect(form.getByRole('group', {name: 'Displayed report scope'})).toContainText(owner);
-   const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', {name: 'Export refreshed snapshot JSON'}).press('Enter')]);
-   const stream = await download.createReadStream(); if (!stream) throw Error('No usage export');
-   const chunks: Buffer[] = []; for await (const chunk of stream) chunks.push(chunk);
-   const file = JSON.parse(Buffer.concat(chunks).toString());
+   const file = await downloadSnapshot(page, true);
    const receipt = page.getByRole('group', {name:'Export snapshot scope'});
    await expect(receipt).toContainText(owner);
    expect(file.events.map((e: {id:string}) => e.id)).toEqual(expectedIds);
@@ -510,14 +504,7 @@ for (const role of ['admin', 'user'] as const) test(role + ' keeps the last down
   await page.goto(role === 'admin' ? '/dashboard/usage' : '/dashboard/my-usage');
   const button = page.getByRole('button', {name: 'Export refreshed snapshot JSON', exact: true});
   const receipt = page.getByRole('group', {name: 'Export snapshot scope'});
-  async function download() {
-   const [file] = await Promise.all([page.waitForEvent('download'), button.click()]);
-   const stream = await file.createReadStream();
-   if (!stream) throw Error('No download stream');
-   const bytes: Buffer[] = [];
-   for await (const chunk of stream) bytes.push(chunk);
-   return JSON.parse(Buffer.concat(bytes).toString());
-  }
+  const download = () => downloadSnapshot(page);
   const original = await download();
   expect(original.metadata.filters.key).toBeUndefined();
   expect(original.events).toHaveLength(role === 'admin' ? 121 : 7);
