@@ -27,3 +27,5 @@ For each cost basis, the helper solves a single control-selection probability th
 Latency `p50Ms` is the lower weighted empirical median of individual recorded durations. It is not an interpolation of the two arm medians and is not the distribution of sample medians over repeated randomized trials. For an even unweighted sample count this lower median differs from the average-of-two convention used by some other summaries.
 
 `routedMinusExpected` reports differences in passing samples, total time and this latency quantile. Negative time means the routed policy is faster in this empirical comparison. These are counterfactual estimates using shared samples, not independent live replications. Freeze task selection, the rule, timing boundaries and cost conventions before evaluation; keep task-level failures and repeat the eventual live policy separately before any deployment claim.
+
+The [held-out continuation](fusion-routing-holdout.md) applies this baseline while preserving the distinction between complete cost/correctness data and an interrupted wall-time measurement.
