@@ -126,3 +126,5 @@ Complete-route timing includes the private native adapter's credential/process s
 
 - Shared-context protocol SHA-256: `db26439967fbe7f18bcbe4c76d971d6b35ce1a74dd38bc7f415a000a0de30826`.
 - Shared-context result SHA-256: `f23fd84a6fc204db97be0fdc684197f9e736a7c77e06a91d53bf5c6f45d8d1e3`.
+
+The [prospective repository repair comparison](fusion-prospective-transfer.md) adds two concrete regression tasks, retains full native grading, and separates cost gains from failed latency gates.
