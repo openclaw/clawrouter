@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Report the complete Go repair-cascade comparison, including failed repairs and the retained quality, cost and latency gate.
+
 - Let caller-side Fusion cascades skip cheap draft repairs based on verified diagnostics.
 
 - Record the complete Node repair-cascade check and its lack of repair-stage activation.
