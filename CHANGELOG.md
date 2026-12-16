@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Add an opt-in Fusion workflow that generates a bounded independent candidate pool and merges edits through a caller-supplied verifier.
+
 - Add an experimental caller-side Fusion edit merge that admits non-overlapping proposals through a bounded verifier while preserving a passing base.
 
 - Add opt-in provider-specific conversation cache reuse for Fusion while preserving legacy placement, original request fields and reservation bounds.
