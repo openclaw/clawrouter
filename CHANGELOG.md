@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Audit saved Fusion comparisons offline with pinned chat/native pricing, cache-neutral costs and atomic report publication.
+
 - Audit paired Fusion results against exact call IDs, selected artifacts, complete verification and settled costs before reporting a smoke gain.
 
 - Bind Fusion worker receipts and ledger reservations with local attempt IDs, including concurrent repeated requests.
