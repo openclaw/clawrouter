@@ -1,4 +1,4 @@
-export {GoSourceConstraintError, GoSourceSyntaxError, identifyGoBuildConstraintError, identifyGoSourceSyntaxError} from './fusion-go-source-error.mjs';
+export {GoSourceConstraintError, GoSourceSyntaxError, identifyGoBuildConstraintError, identifyGoCompilerSyntaxError, identifyGoSourceSyntaxError} from './fusion-go-source-error.mjs';
 import assert from 'node:assert/strict';
 
 // The roster must describe only the public tests actually executed, including

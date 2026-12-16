@@ -27,6 +27,34 @@ const relativeGoPath = path => typeof path === 'string'
   && /^(?:[A-Za-z0-9_.-]+\/)*[A-Za-z0-9_.-]+\.go$/.test(path)
   && !path.split('/').some(part => part === '.' || part === '..');
 
+export function identifyGoCompilerSyntaxError({diagnostics, files, editPaths} = {}) {
+  if (typeof diagnostics !== 'string' || Buffer.byteLength(diagnostics) > 12000
+    || !Array.isArray(files) || !Array.isArray(editPaths) || editPaths.length === 0
+    || !editPaths.every(path => relativeGoPath(path) && !path.endsWith('_test.go'))
+    || new Set(editPaths).size !== editPaths.length) return null;
+  const byPath = new Map();
+  for (const file of files) {
+    if (!file || typeof file.path !== 'string' || typeof file.content !== 'string' || byPath.has(file.path)) return null;
+    byPath.set(file.path, file.content);
+  }
+  if (!editPaths.every(path => byPath.has(path))) return null;
+  const allowed = new Set(editPaths);
+  let first = null, header = false;
+  for (const diagnostic of diagnostics.split(/\r?\n/)) {
+    if (diagnostic === '') continue;
+    if (diagnostic.startsWith('# ') && !header && !first) { header = true; continue; }
+    const match = /^([^:\r\n]+):([1-9]\d*):([1-9]\d*): (syntax error: .+)$/.exec(diagnostic);
+    if (!match) return null;
+    const path = match[1].replace(/^\.\//, ''), line = Number(match[2]), column = Number(match[3]);
+    if (!allowed.has(path) || !Number.isSafeInteger(line) || !Number.isSafeInteger(column)
+      || first && first.path !== path) return null;
+    const lines = byPath.get(path).split(/\r?\n/);
+    if (line > lines.length || column > Buffer.byteLength(lines[line - 1]) + 1) return null;
+    first ??= new GoSourceSyntaxError(path, line, column, match[4]);
+  }
+  return first;
+}
+
 export class GoSourceConstraintError extends Error {
   constructor(path, reason, description = reason) {
     if (!relativeGoPath(path) || !constraintReasons.has(reason) || typeof description !== 'string'
