@@ -1,0 +1,9 @@
+{
+  "protocolSha256": "abe6cd65fda0e7aef00d76f39866e28980ec7ae6189134346b40b898418bf34f",
+  "diagnosticOnly": true,
+  "normalizedPreviousResponse": true,
+  "fixedCase": "group-repair-pair-1-initial",
+  "criticFindingCount": 2,
+  "newModelCalls": 3,
+  "newNativeChecks": 8
+}
