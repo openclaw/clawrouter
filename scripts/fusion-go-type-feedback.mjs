@@ -22,7 +22,7 @@ export function goTypeMismatchRepairHint(input) {
   for (const row of diagnostics.split(/\r?\n/)) {
     if (row === '') continue;
     if (row.startsWith('# ') && !header && feedback.length === 0) { header = true; continue; }
-    const match = /^([^:\r\n]+):([1-9]\d*):([1-9]\d*): (cannot use .+ as .+ value in assignment)$/.exec(row);
+    const match = /^([^:\r\n]+):([1-9]\d*):([1-9]\d*): (cannot use .+ as .+ value in assignment|invalid argument: mismatched types .+ \(previous argument\) and .+)$/.exec(row);
     if (!match || feedback.length === 8) return null;
     const current = match[1].replace(/^\.\//, ''), line = Number(match[2]), column = Number(match[3]);
     if (!allowed.has(current) || path && path !== current

@@ -76,8 +76,9 @@ The caller must establish the failing file from its verified compiler result; mo
 For a confirmed Go compiler rejection, `goTypeMismatchRepairHint` from
 `scripts/fusion-go-failure-feedback.mjs` can produce this two-field hint from
 `{files, editPaths, diagnostics}`. Pass the exact current candidate files and
-compiler output. It accepts up to eight located `cannot use … as … value in
-assignment` diagnostics in one declared editable Go source. It rejects mixed
+compiler output. It accepts up to eight located assignment type mismatches or `invalid argument:
+mismatched types … (previous argument) and …` diagnostics in one declared
+editable Go source. These two type-error forms may appear together. It rejects mixed
 error classes, test files, other paths and out-of-range byte locations; `null`
 keeps the existing fallback path. It does not attest a compiler exit, edit
 source, invoke a model or accept a repair. The caller still establishes the

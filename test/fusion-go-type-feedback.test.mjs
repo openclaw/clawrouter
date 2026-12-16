@@ -67,3 +67,19 @@ test('source columns count UTF-8 bytes and accept CRLF without changing input', 
   value.diagnostics = value.diagnostics.replace(':12:', ':13:');
   assert.equal(goTypeMismatchRepairHint(value), null);
 });
+
+
+test('argument and assignment mismatches share one source-bound repair hint', () => {
+  const value = {files: [{path: 'value.go', content: 'package value\nfunc f(a int, b uint16) {\n c := min(a, b)\n var d int\n d = b\n _ = c; _ = d\n}\n'}],
+    editPaths: ['value.go'], diagnostics: '# example\n./value.go:3:14: invalid argument: mismatched types int (previous argument) and uint16 (type of b)\n./value.go:5:6: cannot use b (variable of type uint16) as int value in assignment\n'};
+  const before = structuredClone(value), hint = goTypeMismatchRepairHint(value);
+  assert.equal(hint.path, 'value.go'); assert.equal(hint.feedback.split('\n').length, 2);
+  assert.match(hint.feedback, /^value.go:3:14: invalid argument:/);
+  assert.deepEqual(value, before); assert.equal(identifyGoCompilerSyntaxError(value), null);
+  for (const change of [
+    text => text.replace('mismatched types int (previous argument) and uint16 (type of b)', 'index out of bounds'),
+    text => text.replace('(previous argument)', '(unrecognized)'),
+    text => text.replace('value.go:3:14', 'value.go:30:14'),
+    text => text.replace('value.go:3:14', 'other.go:3:14'),
+  ]) assert.equal(goTypeMismatchRepairHint({...value, diagnostics: change(value.diagnostics)}), null);
+});
