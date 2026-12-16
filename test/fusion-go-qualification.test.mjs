@@ -94,6 +94,49 @@ test('accepts an interrupted target only when its package reports failure', () =
   assert.equal(assessGoQualification(input).qualified, false);
 });
 
+test('accepts a target panic with a fail event when it stops later package tests', () => {
+  const input = fixture();
+  input.empty = {exitCode: 1, stdout: encode([
+    event('start'), event('run', 'TestRegression'),
+    {...event('output', 'TestRegression'), Output: 'panic: bounds out of range [recovered, repanicked]\n'},
+    {...event('output', 'TestRegression'), Output: 'goroutine 7 [running]:\n'},
+    {...event('output', 'TestRegression'), Output: 'testing.tRunner.func1.2({0x123, 0x456})\n'},
+    {...event('output', 'TestRegression'), Output: '\t/toolchain/src/testing/testing.go:100 +0x12\n'},
+    event('fail', 'TestRegression'), event('fail'),
+  ])};
+  const result = assessGoQualification(input);
+  assert.equal(result.qualified, true);
+  assert.deepEqual(result.runs.empty.panicked, [{package: pkg, test: 'TestRegression'}]);
+  input.empty.exitCode = 137;
+  assert.equal(assessGoQualification(input).qualified, false);
+});
+
+test('panic text from a passing test cannot excuse missing original tests', () => {
+  const input = fixture();
+  input.empty = {exitCode: 1, stdout: encode([
+    event('start'), event('run', 'TestRegression'),
+    {...event('output', 'TestRegression'), Output: 'panic: quoted diagnostic\n'},
+    event('pass', 'TestRegression'), event('fail'),
+  ])};
+  const result = assessGoQualification(input);
+  assert.equal(result.qualified, false);
+  assert.deepEqual(result.runs.empty.panicked, []);
+  assert.ok(result.reasons.includes('empty_original_tests_missing'));
+});
+
+test('a failed test merely printing panic text cannot excuse missing original tests', () => {
+  const input = fixture();
+  input.empty = {exitCode: 1, stdout: encode([
+    event('start'), event('run', 'TestRegression'),
+    {...event('output', 'TestRegression'), Output: 'panic: reported error [recovered]\n'},
+    event('fail', 'TestRegression'), event('fail'),
+  ])};
+  const result = assessGoQualification(input);
+  assert.equal(result.qualified, false);
+  assert.deepEqual(result.runs.empty.panicked, []);
+  assert.ok(result.reasons.includes('empty_original_tests_missing'));
+});
+
 test('rejects timeouts, truncated streams and inconsistent package results', () => {
   assert.equal(parseGoTestRun('', 0).passedRun, false);
   assert.equal(parseGoTestRun(encode([event('start'), event('run', 'TestOld')]), 124).complete, false);

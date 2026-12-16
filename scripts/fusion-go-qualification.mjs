@@ -7,7 +7,7 @@ const name = value => typeof value === 'string' && value.length > 0 && !/[\r\n\0
 /** Assess go test -json output, not the authenticity of its source or runner. */
 export function parseGoTestRun(stdout, exitCode) {
   assert.ok(typeof stdout === 'string' && Number.isInteger(exitCode), 'invalid_go_run');
-  const packages = new Map(), tests = new Map(), buildFailures = new Set();
+  const packages = new Map(), tests = new Map(), buildFailures = new Set(), panicTraces = new Map();
   let preamble = false;
   for (const line of stdout.split('\n')) {
     if (!line.trim()) continue;
@@ -45,6 +45,13 @@ export function parseGoTestRun(stdout, exitCode) {
     } else {
       assert.ok(tests.has(key) && tests.get(key) === null, 'go_event_outside_test');
       assert.ok(['pause', 'cont', 'output', 'bench', 'pass', 'fail', 'skip'].includes(event.Action), 'invalid_go_test_action');
+      if (event.Action === 'output' && typeof event.Output === 'string') {
+        const output = event.Output;
+        if (/^panic: .+ \[recovered(?:, repanicked)?\]\n$/.test(output)) panicTraces.set(key, 1);
+        else if (panicTraces.get(key) === 1 && /^goroutine [1-9]\d* \[running\]:\n$/.test(output)) panicTraces.set(key, 2);
+        else if (panicTraces.get(key) === 2 && /^testing\.tRunner\.func1(?:\.\d+)?\(.*\)\n$/.test(output)) panicTraces.set(key, 3);
+        else if (panicTraces.get(key) === 3 && /^\t[^\n]*\/src\/testing\/testing\.go:\d+(?: \+0x[0-9a-f]+)?\n$/.test(output)) panicTraces.set(key, 4);
+      }
       if (['pass', 'fail', 'skip'].includes(event.Action)) tests.set(key, event.Action);
     }
   }
@@ -63,6 +70,9 @@ export function parseGoTestRun(stdout, exitCode) {
   const passedRun = exitCode === 0 && complete && passed.length > 0 && failed.length === 0
     && interrupted.length === 0 && packageFailures.length === 0 && buildFailures.size === 0;
   return {exitCode, complete, passedRun, passed, failed, skipped, interrupted,
+    panicked: [...panicTraces].filter(([key, stage]) => stage === 4 && (tests.get(key) === 'fail' || tests.get(key) === null))
+      .map(([key]) => key)
+      .map(key => { const [pkg, test] = JSON.parse(key); return {package: pkg, test}; }),
     packageFailures, buildFailures: [...buildFailures],
     packageResults: [...packages].map(([pkg, status]) => ({package: pkg, status}))};
 }
@@ -95,7 +105,8 @@ export function assessGoQualification({base, empty, reference, original, regress
   const validEmptyFailure = runs.empty.exitCode === 1 && runs.empty.complete && targetFailure
     && failingPackages.size > 0 && [...failingPackages].every(pkg => targetPackages.has(pkg));
   const stoppedPackages = new Set([...runs.empty.buildFailures,
-    ...runs.empty.interrupted.filter(item => regressions.has(identity(item.package, item.test))).map(item => item.package)]);
+    ...[...runs.empty.interrupted, ...runs.empty.panicked]
+      .filter(item => regressions.has(identity(item.package, item.test))).map(item => item.package)]);
   const missingEmptyTests = [...before].filter(key => {
     const [pkg] = JSON.parse(key);
     return !emptyPassed.has(key) && !(regressions.has(key) && emptyFailed.has(key)) && !stoppedPackages.has(pkg);
