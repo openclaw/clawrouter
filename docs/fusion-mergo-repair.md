@@ -24,3 +24,5 @@ The [528-case fixture](fusion-mergo-alias-test.go.txt) was designed and hash-fro
 Two baseline runs matched all 528 snapshots. Because all repair selections were the baseline, this checks repeatability rather than generalization by a new repair. A third run used the previously rejected fast seed as a negative control, selected after the repair outcome. It executed successfully but differed in **58 cases**, including a default merge where the first shared destination remains zero and a later source is nonzero. The challenge cost no model calls or inference spend.
 
 The fixture is a finite behavioral challenge, not a proof of equivalence. The failed seed and the absence of an accepted repair remain visible in the [machine-readable results](fusion-mergo-repair-results.json). Raw model outputs and native receipts remain private; the published fixture and hashes do not constitute a standalone reproduction package.
+
+The [next repair study](fusion-mergo-expanded-checks.md) records a larger allocation gain rejected by the broader behavioral checks.
