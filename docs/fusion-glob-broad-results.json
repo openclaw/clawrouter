@@ -1,0 +1,227 @@
+{
+  "classification": "expanded-grammar-development-smoke",
+  "productionQualified": false,
+  "corpus": {
+    "tokens": [
+      "a",
+      "b",
+      "\u00e9",
+      "/",
+      "?",
+      "*",
+      "[ab]",
+      "{a,\u00e9}"
+    ],
+    "maximumPatternTokens": 3,
+    "excludeAdjacentStars": true,
+    "inputAlphabet": [
+      "a",
+      "b",
+      "\u00e9",
+      "\ud83d\ude00",
+      "/"
+    ],
+    "maximumInputCharacters": 4,
+    "patterns": 568,
+    "inputs": 781,
+    "comparisonsPerVariant": 887216,
+    "expectedSha256": "777416d3c7e3d36f6add7c5fae23e2c9e67ea0728c0ab7f83e0a4936d9803a39"
+  },
+  "rows": [
+    {
+      "actualSha256": "5df3befc93fa466092fc1753a12e6f7f094c46576103832ac5305c236a2f123d",
+      "comparisons": 887216,
+      "compileErrors": 0,
+      "expectedSha256": "777416d3c7e3d36f6add7c5fae23e2c9e67ea0728c0ab7f83e0a4936d9803a39",
+      "inputs": 781,
+      "mismatches": 7018,
+      "patterns": 568,
+      "preview": [
+        {
+          "got": false,
+          "input": "/\u00e9",
+          "pattern": "*/?",
+          "separated": false,
+          "want": true
+        },
+        {
+          "got": false,
+          "input": "/\ud83d\ude00",
+          "pattern": "*/?",
+          "separated": false,
+          "want": true
+        },
+        {
+          "got": false,
+          "input": "a/\u00e9",
+          "pattern": "*/?",
+          "separated": false,
+          "want": true
+        },
+        {
+          "got": false,
+          "input": "a/\ud83d\ude00",
+          "pattern": "*/?",
+          "separated": false,
+          "want": true
+        },
+        {
+          "got": false,
+          "input": "b/\u00e9",
+          "pattern": "*/?",
+          "separated": false,
+          "want": true
+        },
+        {
+          "got": false,
+          "input": "b/\ud83d\ude00",
+          "pattern": "*/?",
+          "separated": false,
+          "want": true
+        },
+        {
+          "got": false,
+          "input": "\u00e9/\u00e9",
+          "pattern": "*/?",
+          "separated": false,
+          "want": true
+        },
+        {
+          "got": false,
+          "input": "\u00e9/\ud83d\ude00",
+          "pattern": "*/?",
+          "separated": false,
+          "want": true
+        }
+      ],
+      "variant": "original",
+      "passed": false
+    },
+    {
+      "actualSha256": "8a1bd4b45e94ce4a41db26a631dbfab77b3a6490b147effce0f8e7ea805f0d2b",
+      "comparisons": 887216,
+      "compileErrors": 0,
+      "expectedSha256": "777416d3c7e3d36f6add7c5fae23e2c9e67ea0728c0ab7f83e0a4936d9803a39",
+      "inputs": 781,
+      "mismatches": 6,
+      "patterns": 568,
+      "preview": [
+        {
+          "got": true,
+          "input": "/",
+          "pattern": "/*/",
+          "separated": false,
+          "want": false
+        },
+        {
+          "got": true,
+          "input": "",
+          "pattern": "?",
+          "separated": false,
+          "want": false
+        },
+        {
+          "got": true,
+          "input": "a",
+          "pattern": "a*a",
+          "separated": false,
+          "want": false
+        },
+        {
+          "got": true,
+          "input": "b",
+          "pattern": "b*b",
+          "separated": false,
+          "want": false
+        },
+        {
+          "got": true,
+          "input": "\u00e9",
+          "pattern": "\u00e9*\u00e9",
+          "separated": false,
+          "want": false
+        },
+        {
+          "got": true,
+          "input": "",
+          "pattern": "?",
+          "separated": true,
+          "want": false
+        }
+      ],
+      "variant": "cross",
+      "passed": false
+    },
+    {
+      "actualSha256": "8a1bd4b45e94ce4a41db26a631dbfab77b3a6490b147effce0f8e7ea805f0d2b",
+      "comparisons": 887216,
+      "compileErrors": 0,
+      "expectedSha256": "777416d3c7e3d36f6add7c5fae23e2c9e67ea0728c0ab7f83e0a4936d9803a39",
+      "inputs": 781,
+      "mismatches": 6,
+      "patterns": 568,
+      "preview": [
+        {
+          "got": true,
+          "input": "/",
+          "pattern": "/*/",
+          "separated": false,
+          "want": false
+        },
+        {
+          "got": true,
+          "input": "",
+          "pattern": "?",
+          "separated": false,
+          "want": false
+        },
+        {
+          "got": true,
+          "input": "a",
+          "pattern": "a*a",
+          "separated": false,
+          "want": false
+        },
+        {
+          "got": true,
+          "input": "b",
+          "pattern": "b*b",
+          "separated": false,
+          "want": false
+        },
+        {
+          "got": true,
+          "input": "\u00e9",
+          "pattern": "\u00e9*\u00e9",
+          "separated": false,
+          "want": false
+        },
+        {
+          "got": true,
+          "input": "",
+          "pattern": "?",
+          "separated": true,
+          "want": false
+        }
+      ],
+      "variant": "recovered",
+      "passed": false
+    }
+  ],
+  "newModelCalls": 0,
+  "newCostMicros": 0,
+  "newNativeRuns": 1,
+  "hostPlatform": "darwin/arm64",
+  "targetPlatform": "linux/arm64",
+  "image": "sha256:ca8be5ea0879c003d435a1e1b3dbad973a3b4c82fc863445b60060401374ac70",
+  "toolchain": {
+    "version": "go version go1.27.3 darwin/arm64",
+    "goSha256": "60fa7fbaac037e24462915e8c19a1c73b02f548df0098b323823d6fbcdd0c764",
+    "inspectorSha256": "ee7dbb15eb0673fea6599d60d0fcefee1816042ee511f356a6072daeb31a3578"
+  },
+  "hashes": {
+    "protocol": "e92db5eaa16793966345ae50b4abeadefa751747bcd063dcdad66f32c7891138",
+    "result": "61773a67292cdc203dc758570cc212acc1a505d784cb82b4534654cfa43f8835",
+    "audit": "dea73d2515d5b4b429e87bbf44bfb15da2399e000a78b8034be1486fcc52ca6f"
+  }
+}
