@@ -118,3 +118,9 @@ passed the expanded checks; its final Luna step added no quality improvement.
 An offline replay of those recorded verdicts verifies that a declared target
 would skip that step. It is a control-flow test, not a new model benchmark or
 an actual refund of the earlier call.
+
+The [Spew transfer](fusion-spew-refinement.md) reached its public allocation target
+with one cheap-model call and skipped the second planned call. The selected
+artifact also improved both held-out profiles and passed additional pointer/writer
+checks. This validates bounded target stopping on another library; it does not
+establish a multi-model advantage.

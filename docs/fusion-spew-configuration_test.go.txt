@@ -1,0 +1,30 @@
+package spew
+import("crypto/sha256";"encoding/json";"fmt";"reflect";"testing")
+type fusionSpewConfigValue struct{Name string;Count int;hidden string}
+type fusionSpewMethodValue struct{N int;calls *int}
+func(v *fusionSpewMethodValue)String()string{*v.calls++;return fmt.Sprintf("method:%d",v.N)}
+type fusionSpewCycle struct{Name string;Next *fusionSpewCycle}
+func fusionSpewConfigInput(shape int,calls *int)(interface{},func()bool){
+ switch shape{
+ case 0:v:=fusionSpewConfigValue{"value",7,"private"};return v,func()bool{return v.Name=="value"&&v.Count==7&&v.hidden=="private"}
+ case 1:v:=[]interface{}{nil,true,complex(2,-3),[]byte{0,1,255},[]int{2,4}};want:=[]interface{}{nil,true,complex(2,-3),[]byte{0,1,255},[]int{2,4}};return v,func()bool{return reflect.DeepEqual(v,want)}
+ case 2:v:=map[string]interface{}{"only":&fusionSpewConfigValue{"nested",3,"private"}};return v,func()bool{return reflect.DeepEqual(v,map[string]interface{}{"only":&fusionSpewConfigValue{"nested",3,"private"}})}
+ case 3:v:=map[string]int{"c":3,"a":1,"b":2};return v,func()bool{return reflect.DeepEqual(v,map[string]int{"c":3,"a":1,"b":2})}
+ case 4:v:=&fusionSpewMethodValue{7,calls};return struct{Value fusionSpewMethodValue;Pointer *fusionSpewMethodValue}{*v,v},func()bool{return v.N==7&&v.calls==calls}
+ default:v:=&fusionSpewCycle{Name:"cycle"};v.Next=v;return v,func()bool{return v.Name=="cycle"&&v.Next==v}
+ }
+}
+func TestFusionSpewConfiguration(t *testing.T){
+ for shape:=0;shape<6;shape++{for mask:=0;mask<64;mask++{for _,depth:=range []int{0,2}{for indent:=0;indent<2;indent++{
+  id:=fmt.Sprintf("%d/%d/%d/%d",shape,mask,depth,indent)
+  t.Run(id,func(t *testing.T){
+   cfg:=ConfigState{MaxDepth:depth,DisablePointerAddresses:true,DisableMethods:mask&1!=0,DisablePointerMethods:mask&2!=0,DisableCapacities:mask&4!=0,ContinueOnMethod:mask&8!=0,SortKeys:mask&16!=0,SpewKeys:mask&32!=0}
+   if indent!=0{cfg.Indent="  "};if shape==3{cfg.SortKeys=true};original:=cfg
+   calls:=0;input,unchanged:=fusionSpewConfigInput(shape,&calls);dump:=cfg.Sdump(input);dumpCalls:=calls;formatted:=cfg.Sprintf("%#v",input)
+   if !unchanged()||!reflect.DeepEqual(cfg,original){t.Fatal("source or configuration changed")}
+   encoded,err:=json.Marshal(struct{Dump string;Formatted string;DumpCalls int;TotalCalls int}{dump,formatted,dumpCalls,calls});if err!=nil{t.Fatal(err)}
+   preview:=dump;if len(preview)>160{preview=preview[:160]}
+   t.Logf("FUSION_SPEW_CONFIGURATION {\"id\":%q,\"sha256\":\"%x\",\"preview\":%q,\"dumpCalls\":%d,\"totalCalls\":%d}",id,sha256.Sum256(encoded),preview,dumpCalls,calls)
+  })
+ }}}}
+}
