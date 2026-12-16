@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Add a native-qualified repr typed-nil contract to reject known public-verifier false acceptances.
+
 - Record the three-source cross-model review smoke, including failed qualification, complete costs and public-verifier false acceptances.
 
 - Add a bounded cross-model versus self-review comparison with explicit shared-draft costs and qualified challenger inputs.

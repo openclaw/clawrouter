@@ -1,0 +1,1560 @@
+{
+  "sourceId": "alecthomas/repr@9b3680b9bb4e172c4fe539347ac5d0ddf5de0aa9",
+  "protocolSha256": "48c12d16e2b15f04a3d17564980aff8b7ae3d984778462dfd2052d66afb03353",
+  "privateResultSha256": "3941e5e4a5db0bf5c81a6dfdf39a2c85c2d3f1a0c019166565e40d11fc262df9",
+  "fixture": "repr-typed-nil.go.txt",
+  "fixtureSha256": "bd419add553f8a45b568281dc6b28ced5e0fd27a3fd9d040bbb2c804e7d1d6ff",
+  "contractName": "TestFusionTypedNilInterface",
+  "targetPath": "fusion_typed_nil_contract_test.go",
+  "previousStudy": {
+    "file": "challenger-review-results.json",
+    "sha256": "61cdfec0529aa875e5e0fcf461e39738dd3209285ba27123d0478f569c1c2451"
+  },
+  "publicTestNames": [
+    "TestHide",
+    "TestReprEmptyArray",
+    "TestReprEmptySliceMapFields",
+    "TestReprZeroSliceMapFields",
+    "TestReprStringArray",
+    "TestReprIntArray",
+    "TestReprPointerToInt",
+    "TestReprChannel",
+    "TestReprEmptyMap",
+    "TestReprMap",
+    "TestReprIntMap",
+    "TestReprStructWithIndent",
+    "TestReprByteArray",
+    "TestReprPrivateField",
+    "TestReprPrivateMixed",
+    "TestReprPrivateMixedIgnorePrivate",
+    "TestReprNilAlone",
+    "TestExplicitTypes",
+    "TestReprNilInsideArray",
+    "TestReprEmptySlice",
+    "TestReprNilSlice",
+    "TestReprEmptySliceStruct",
+    "TestReprNilSliceStruct",
+    "TestEnum",
+    "TestShowType",
+    "TestRecursiveIssue3",
+    "TestReprPrivateBytes",
+    "TestReprAnyNumeric",
+    "TestReprFunc",
+    "TestScalarLiterals",
+    "TestHideStructFieldsByName",
+    "TestReprSharedReference",
+    "TestFusionTypedNilInterface"
+  ],
+  "fullTestNames": [
+    "TestHide",
+    "TestReprEmptyArray",
+    "TestReprEmptySliceMapFields",
+    "TestReprZeroSliceMapFields",
+    "TestReprStringArray",
+    "TestReprIntArray",
+    "TestReprPointerToInt",
+    "TestReprChannel",
+    "TestReprEmptyMap",
+    "TestReprMap",
+    "TestReprIntMap",
+    "TestReprStructWithIndent",
+    "TestReprByteArray",
+    "TestReprPrivateField",
+    "TestReprPrivateMixed",
+    "TestReprPrivateMixedIgnorePrivate",
+    "TestReprNilAlone",
+    "TestExplicitTypes",
+    "TestReprNilInsideArray",
+    "TestReprEmptySlice",
+    "TestReprNilSlice",
+    "TestReprEmptySliceStruct",
+    "TestReprNilSliceStruct",
+    "TestEnum",
+    "TestShowType",
+    "TestRecursiveIssue3",
+    "TestReprPrivateBytes",
+    "TestReprAnyNumeric",
+    "TestReprFunc",
+    "TestScalarLiterals",
+    "TestHideStructFieldsByName",
+    "TestReprRepeatedValues",
+    "TestReprSharedReference",
+    "TestReprZeroSliceMapFieldsRegression",
+    "TestFusionTypedNilInterface"
+  ],
+  "originalTestNames": [
+    "TestHide",
+    "TestReprEmptyArray",
+    "TestReprEmptySliceMapFields",
+    "TestReprZeroSliceMapFields",
+    "TestReprStringArray",
+    "TestReprIntArray",
+    "TestReprPointerToInt",
+    "TestReprChannel",
+    "TestReprEmptyMap",
+    "TestReprMap",
+    "TestReprIntMap",
+    "TestReprStructWithIndent",
+    "TestReprByteArray",
+    "TestReprPrivateField",
+    "TestReprPrivateMixed",
+    "TestReprPrivateMixedIgnorePrivate",
+    "TestReprNilAlone",
+    "TestExplicitTypes",
+    "TestReprNilInsideArray",
+    "TestReprEmptySlice",
+    "TestReprNilSlice",
+    "TestReprEmptySliceStruct",
+    "TestReprNilSliceStruct",
+    "TestEnum",
+    "TestShowType",
+    "TestRecursiveIssue3",
+    "TestReprPrivateBytes",
+    "TestReprAnyNumeric",
+    "TestReprFunc",
+    "TestScalarLiterals",
+    "TestHideStructFieldsByName"
+  ],
+  "hiddenNames": [
+    "TestReprRepeatedValues",
+    "TestReprZeroSliceMapFieldsRegression"
+  ],
+  "rows": [
+    {
+      "id": "reference-public",
+      "valid": true,
+      "passed": true,
+      "failed": [],
+      "kind": null,
+      "receiptSha256": "0998019aa1a3c81a916da5f01ac0663b76fb3031ac18b303a011f641bca5ae94",
+      "topLevelTerminals": [
+        {
+          "name": "TestFusionTypedNilInterface",
+          "action": "pass"
+        },
+        {
+          "name": "TestHide",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprEmptyArray",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprEmptySliceMapFields",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprZeroSliceMapFields",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprStringArray",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprIntArray",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprPointerToInt",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprChannel",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprEmptyMap",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprMap",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprIntMap",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprStructWithIndent",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprByteArray",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprPrivateField",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprPrivateMixed",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprPrivateMixedIgnorePrivate",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprNilAlone",
+          "action": "pass"
+        },
+        {
+          "name": "TestExplicitTypes",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprNilInsideArray",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprEmptySlice",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprNilSlice",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprEmptySliceStruct",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprNilSliceStruct",
+          "action": "pass"
+        },
+        {
+          "name": "TestEnum",
+          "action": "pass"
+        },
+        {
+          "name": "TestShowType",
+          "action": "pass"
+        },
+        {
+          "name": "TestRecursiveIssue3",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprPrivateBytes",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprAnyNumeric",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprFunc",
+          "action": "pass"
+        },
+        {
+          "name": "TestScalarLiterals",
+          "action": "pass"
+        },
+        {
+          "name": "TestHideStructFieldsByName",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprSharedReference",
+          "action": "pass"
+        }
+      ],
+      "contractTerminals": [
+        {
+          "name": "TestFusionTypedNilInterface/typed-zeroer",
+          "action": "pass"
+        },
+        {
+          "name": "TestFusionTypedNilInterface/typed-any",
+          "action": "pass"
+        },
+        {
+          "name": "TestFusionTypedNilInterface/nil-zeroer",
+          "action": "pass"
+        },
+        {
+          "name": "TestFusionTypedNilInterface/nil-any",
+          "action": "pass"
+        },
+        {
+          "name": "TestFusionTypedNilInterface/nil-pointer",
+          "action": "pass"
+        },
+        {
+          "name": "TestFusionTypedNilInterface/zero-time",
+          "action": "pass"
+        },
+        {
+          "name": "TestFusionTypedNilInterface/nonzero-time",
+          "action": "pass"
+        }
+      ]
+    },
+    {
+      "id": "reference-full",
+      "valid": true,
+      "passed": true,
+      "failed": [],
+      "kind": null,
+      "receiptSha256": "71d178fc62354e7a5c6dcc9a1eba02c844358e9964ce4075f7a7c5f30bfa03bd",
+      "topLevelTerminals": [
+        {
+          "name": "TestFusionTypedNilInterface",
+          "action": "pass"
+        },
+        {
+          "name": "TestHide",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprEmptyArray",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprEmptySliceMapFields",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprZeroSliceMapFields",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprStringArray",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprIntArray",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprPointerToInt",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprChannel",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprEmptyMap",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprMap",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprIntMap",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprStructWithIndent",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprByteArray",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprPrivateField",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprPrivateMixed",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprPrivateMixedIgnorePrivate",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprNilAlone",
+          "action": "pass"
+        },
+        {
+          "name": "TestExplicitTypes",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprNilInsideArray",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprEmptySlice",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprNilSlice",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprEmptySliceStruct",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprNilSliceStruct",
+          "action": "pass"
+        },
+        {
+          "name": "TestEnum",
+          "action": "pass"
+        },
+        {
+          "name": "TestShowType",
+          "action": "pass"
+        },
+        {
+          "name": "TestRecursiveIssue3",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprPrivateBytes",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprAnyNumeric",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprFunc",
+          "action": "pass"
+        },
+        {
+          "name": "TestScalarLiterals",
+          "action": "pass"
+        },
+        {
+          "name": "TestHideStructFieldsByName",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprRepeatedValues",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprSharedReference",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprZeroSliceMapFieldsRegression",
+          "action": "pass"
+        }
+      ],
+      "contractTerminals": [
+        {
+          "name": "TestFusionTypedNilInterface/typed-zeroer",
+          "action": "pass"
+        },
+        {
+          "name": "TestFusionTypedNilInterface/typed-any",
+          "action": "pass"
+        },
+        {
+          "name": "TestFusionTypedNilInterface/nil-zeroer",
+          "action": "pass"
+        },
+        {
+          "name": "TestFusionTypedNilInterface/nil-any",
+          "action": "pass"
+        },
+        {
+          "name": "TestFusionTypedNilInterface/nil-pointer",
+          "action": "pass"
+        },
+        {
+          "name": "TestFusionTypedNilInterface/zero-time",
+          "action": "pass"
+        },
+        {
+          "name": "TestFusionTypedNilInterface/nonzero-time",
+          "action": "pass"
+        }
+      ]
+    },
+    {
+      "id": "original-public",
+      "valid": true,
+      "passed": false,
+      "failed": [
+        "TestFusionTypedNilInterface/typed-zeroer",
+        "TestFusionTypedNilInterface/typed-any",
+        "TestFusionTypedNilInterface/nil-zeroer",
+        "TestFusionTypedNilInterface/nil-pointer",
+        "TestFusionTypedNilInterface",
+        "TestReprSharedReference"
+      ],
+      "kind": null,
+      "receiptSha256": "39773860df1d43afc8a8248c451fb08587238cefa62ba6c136efbed441c9af30",
+      "topLevelTerminals": [
+        {
+          "name": "TestFusionTypedNilInterface",
+          "action": "fail"
+        },
+        {
+          "name": "TestHide",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprEmptyArray",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprEmptySliceMapFields",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprZeroSliceMapFields",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprStringArray",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprIntArray",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprPointerToInt",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprChannel",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprEmptyMap",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprMap",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprIntMap",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprStructWithIndent",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprByteArray",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprPrivateField",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprPrivateMixed",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprPrivateMixedIgnorePrivate",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprNilAlone",
+          "action": "pass"
+        },
+        {
+          "name": "TestExplicitTypes",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprNilInsideArray",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprEmptySlice",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprNilSlice",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprEmptySliceStruct",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprNilSliceStruct",
+          "action": "pass"
+        },
+        {
+          "name": "TestEnum",
+          "action": "pass"
+        },
+        {
+          "name": "TestShowType",
+          "action": "pass"
+        },
+        {
+          "name": "TestRecursiveIssue3",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprPrivateBytes",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprAnyNumeric",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprFunc",
+          "action": "pass"
+        },
+        {
+          "name": "TestScalarLiterals",
+          "action": "pass"
+        },
+        {
+          "name": "TestHideStructFieldsByName",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprSharedReference",
+          "action": "fail"
+        }
+      ],
+      "contractTerminals": [
+        {
+          "name": "TestFusionTypedNilInterface/typed-zeroer",
+          "action": "fail"
+        },
+        {
+          "name": "TestFusionTypedNilInterface/typed-any",
+          "action": "fail"
+        },
+        {
+          "name": "TestFusionTypedNilInterface/nil-zeroer",
+          "action": "fail"
+        },
+        {
+          "name": "TestFusionTypedNilInterface/nil-any",
+          "action": "pass"
+        },
+        {
+          "name": "TestFusionTypedNilInterface/nil-pointer",
+          "action": "fail"
+        },
+        {
+          "name": "TestFusionTypedNilInterface/zero-time",
+          "action": "pass"
+        },
+        {
+          "name": "TestFusionTypedNilInterface/nonzero-time",
+          "action": "pass"
+        }
+      ]
+    },
+    {
+      "id": "cheap-draft-public",
+      "valid": true,
+      "passed": false,
+      "failed": [
+        "TestFusionTypedNilInterface/typed-zeroer",
+        "TestFusionTypedNilInterface/typed-any",
+        "TestFusionTypedNilInterface",
+        "TestRecursiveIssue3",
+        "TestReprSharedReference"
+      ],
+      "kind": null,
+      "receiptSha256": "b73bac4b220dc2e813fa8e79f3cb2f14aa69167a45c24e87534ce82c497e2b96",
+      "topLevelTerminals": [
+        {
+          "name": "TestFusionTypedNilInterface",
+          "action": "fail"
+        },
+        {
+          "name": "TestHide",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprEmptyArray",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprEmptySliceMapFields",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprZeroSliceMapFields",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprStringArray",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprIntArray",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprPointerToInt",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprChannel",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprEmptyMap",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprMap",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprIntMap",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprStructWithIndent",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprByteArray",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprPrivateField",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprPrivateMixed",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprPrivateMixedIgnorePrivate",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprNilAlone",
+          "action": "pass"
+        },
+        {
+          "name": "TestExplicitTypes",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprNilInsideArray",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprEmptySlice",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprNilSlice",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprEmptySliceStruct",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprNilSliceStruct",
+          "action": "pass"
+        },
+        {
+          "name": "TestEnum",
+          "action": "pass"
+        },
+        {
+          "name": "TestShowType",
+          "action": "pass"
+        },
+        {
+          "name": "TestRecursiveIssue3",
+          "action": "fail"
+        },
+        {
+          "name": "TestReprPrivateBytes",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprAnyNumeric",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprFunc",
+          "action": "pass"
+        },
+        {
+          "name": "TestScalarLiterals",
+          "action": "pass"
+        },
+        {
+          "name": "TestHideStructFieldsByName",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprSharedReference",
+          "action": "fail"
+        }
+      ],
+      "contractTerminals": [
+        {
+          "name": "TestFusionTypedNilInterface/typed-zeroer",
+          "action": "fail"
+        },
+        {
+          "name": "TestFusionTypedNilInterface/typed-any",
+          "action": "fail"
+        },
+        {
+          "name": "TestFusionTypedNilInterface/nil-zeroer",
+          "action": "pass"
+        },
+        {
+          "name": "TestFusionTypedNilInterface/nil-any",
+          "action": "pass"
+        },
+        {
+          "name": "TestFusionTypedNilInterface/nil-pointer",
+          "action": "pass"
+        },
+        {
+          "name": "TestFusionTypedNilInterface/zero-time",
+          "action": "pass"
+        },
+        {
+          "name": "TestFusionTypedNilInterface/nonzero-time",
+          "action": "pass"
+        }
+      ]
+    },
+    {
+      "id": "strong-draft-public",
+      "valid": true,
+      "passed": false,
+      "failed": [
+        "TestFusionTypedNilInterface/typed-zeroer",
+        "TestFusionTypedNilInterface/typed-any",
+        "TestFusionTypedNilInterface"
+      ],
+      "kind": null,
+      "receiptSha256": "8047ea3062ad49eb2d6b206393b06c9f699f684ce18b0e2aaa07f46206417161",
+      "topLevelTerminals": [
+        {
+          "name": "TestFusionTypedNilInterface",
+          "action": "fail"
+        },
+        {
+          "name": "TestHide",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprEmptyArray",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprEmptySliceMapFields",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprZeroSliceMapFields",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprStringArray",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprIntArray",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprPointerToInt",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprChannel",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprEmptyMap",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprMap",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprIntMap",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprStructWithIndent",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprByteArray",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprPrivateField",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprPrivateMixed",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprPrivateMixedIgnorePrivate",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprNilAlone",
+          "action": "pass"
+        },
+        {
+          "name": "TestExplicitTypes",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprNilInsideArray",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprEmptySlice",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprNilSlice",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprEmptySliceStruct",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprNilSliceStruct",
+          "action": "pass"
+        },
+        {
+          "name": "TestEnum",
+          "action": "pass"
+        },
+        {
+          "name": "TestShowType",
+          "action": "pass"
+        },
+        {
+          "name": "TestRecursiveIssue3",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprPrivateBytes",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprAnyNumeric",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprFunc",
+          "action": "pass"
+        },
+        {
+          "name": "TestScalarLiterals",
+          "action": "pass"
+        },
+        {
+          "name": "TestHideStructFieldsByName",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprSharedReference",
+          "action": "pass"
+        }
+      ],
+      "contractTerminals": [
+        {
+          "name": "TestFusionTypedNilInterface/typed-zeroer",
+          "action": "fail"
+        },
+        {
+          "name": "TestFusionTypedNilInterface/typed-any",
+          "action": "fail"
+        },
+        {
+          "name": "TestFusionTypedNilInterface/nil-zeroer",
+          "action": "pass"
+        },
+        {
+          "name": "TestFusionTypedNilInterface/nil-any",
+          "action": "pass"
+        },
+        {
+          "name": "TestFusionTypedNilInterface/nil-pointer",
+          "action": "pass"
+        },
+        {
+          "name": "TestFusionTypedNilInterface/zero-time",
+          "action": "pass"
+        },
+        {
+          "name": "TestFusionTypedNilInterface/nonzero-time",
+          "action": "pass"
+        }
+      ]
+    },
+    {
+      "id": "cross-review-public",
+      "valid": true,
+      "passed": false,
+      "failed": [
+        "TestFusionTypedNilInterface/typed-zeroer",
+        "TestFusionTypedNilInterface/typed-any",
+        "TestFusionTypedNilInterface"
+      ],
+      "kind": null,
+      "receiptSha256": "cffc531f60499192a639f54defacfd8b837503102bdf75ffab74f5d256754bf8",
+      "topLevelTerminals": [
+        {
+          "name": "TestFusionTypedNilInterface",
+          "action": "fail"
+        },
+        {
+          "name": "TestHide",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprEmptyArray",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprEmptySliceMapFields",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprZeroSliceMapFields",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprStringArray",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprIntArray",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprPointerToInt",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprChannel",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprEmptyMap",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprMap",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprIntMap",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprStructWithIndent",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprByteArray",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprPrivateField",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprPrivateMixed",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprPrivateMixedIgnorePrivate",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprNilAlone",
+          "action": "pass"
+        },
+        {
+          "name": "TestExplicitTypes",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprNilInsideArray",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprEmptySlice",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprNilSlice",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprEmptySliceStruct",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprNilSliceStruct",
+          "action": "pass"
+        },
+        {
+          "name": "TestEnum",
+          "action": "pass"
+        },
+        {
+          "name": "TestShowType",
+          "action": "pass"
+        },
+        {
+          "name": "TestRecursiveIssue3",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprPrivateBytes",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprAnyNumeric",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprFunc",
+          "action": "pass"
+        },
+        {
+          "name": "TestScalarLiterals",
+          "action": "pass"
+        },
+        {
+          "name": "TestHideStructFieldsByName",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprSharedReference",
+          "action": "pass"
+        }
+      ],
+      "contractTerminals": [
+        {
+          "name": "TestFusionTypedNilInterface/typed-zeroer",
+          "action": "fail"
+        },
+        {
+          "name": "TestFusionTypedNilInterface/typed-any",
+          "action": "fail"
+        },
+        {
+          "name": "TestFusionTypedNilInterface/nil-zeroer",
+          "action": "pass"
+        },
+        {
+          "name": "TestFusionTypedNilInterface/nil-any",
+          "action": "pass"
+        },
+        {
+          "name": "TestFusionTypedNilInterface/nil-pointer",
+          "action": "pass"
+        },
+        {
+          "name": "TestFusionTypedNilInterface/zero-time",
+          "action": "pass"
+        },
+        {
+          "name": "TestFusionTypedNilInterface/nonzero-time",
+          "action": "pass"
+        }
+      ]
+    },
+    {
+      "id": "cheap-review-public",
+      "valid": true,
+      "passed": false,
+      "failed": [
+        "TestFusionTypedNilInterface/typed-zeroer",
+        "TestFusionTypedNilInterface/typed-any",
+        "TestFusionTypedNilInterface",
+        "TestRecursiveIssue3",
+        "TestReprSharedReference"
+      ],
+      "kind": null,
+      "receiptSha256": "9376585ba195c8905623ac2a007da54844bdb5b820400c1a169caa351133672f",
+      "topLevelTerminals": [
+        {
+          "name": "TestFusionTypedNilInterface",
+          "action": "fail"
+        },
+        {
+          "name": "TestHide",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprEmptyArray",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprEmptySliceMapFields",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprZeroSliceMapFields",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprStringArray",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprIntArray",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprPointerToInt",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprChannel",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprEmptyMap",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprMap",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprIntMap",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprStructWithIndent",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprByteArray",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprPrivateField",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprPrivateMixed",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprPrivateMixedIgnorePrivate",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprNilAlone",
+          "action": "pass"
+        },
+        {
+          "name": "TestExplicitTypes",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprNilInsideArray",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprEmptySlice",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprNilSlice",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprEmptySliceStruct",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprNilSliceStruct",
+          "action": "pass"
+        },
+        {
+          "name": "TestEnum",
+          "action": "pass"
+        },
+        {
+          "name": "TestShowType",
+          "action": "pass"
+        },
+        {
+          "name": "TestRecursiveIssue3",
+          "action": "fail"
+        },
+        {
+          "name": "TestReprPrivateBytes",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprAnyNumeric",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprFunc",
+          "action": "pass"
+        },
+        {
+          "name": "TestScalarLiterals",
+          "action": "pass"
+        },
+        {
+          "name": "TestHideStructFieldsByName",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprSharedReference",
+          "action": "fail"
+        }
+      ],
+      "contractTerminals": [
+        {
+          "name": "TestFusionTypedNilInterface/typed-zeroer",
+          "action": "fail"
+        },
+        {
+          "name": "TestFusionTypedNilInterface/typed-any",
+          "action": "fail"
+        },
+        {
+          "name": "TestFusionTypedNilInterface/nil-zeroer",
+          "action": "pass"
+        },
+        {
+          "name": "TestFusionTypedNilInterface/nil-any",
+          "action": "pass"
+        },
+        {
+          "name": "TestFusionTypedNilInterface/nil-pointer",
+          "action": "pass"
+        },
+        {
+          "name": "TestFusionTypedNilInterface/zero-time",
+          "action": "pass"
+        },
+        {
+          "name": "TestFusionTypedNilInterface/nonzero-time",
+          "action": "pass"
+        }
+      ]
+    },
+    {
+      "id": "strong-review-public",
+      "valid": true,
+      "passed": false,
+      "failed": [
+        "TestFusionTypedNilInterface/typed-zeroer",
+        "TestFusionTypedNilInterface/typed-any",
+        "TestFusionTypedNilInterface"
+      ],
+      "kind": null,
+      "receiptSha256": "297cadb19629ce7fcfd18cf4701a8cf149ed7e63d4938ddc35d95eedd0f39cf2",
+      "topLevelTerminals": [
+        {
+          "name": "TestFusionTypedNilInterface",
+          "action": "fail"
+        },
+        {
+          "name": "TestHide",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprEmptyArray",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprEmptySliceMapFields",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprZeroSliceMapFields",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprStringArray",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprIntArray",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprPointerToInt",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprChannel",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprEmptyMap",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprMap",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprIntMap",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprStructWithIndent",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprByteArray",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprPrivateField",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprPrivateMixed",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprPrivateMixedIgnorePrivate",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprNilAlone",
+          "action": "pass"
+        },
+        {
+          "name": "TestExplicitTypes",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprNilInsideArray",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprEmptySlice",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprNilSlice",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprEmptySliceStruct",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprNilSliceStruct",
+          "action": "pass"
+        },
+        {
+          "name": "TestEnum",
+          "action": "pass"
+        },
+        {
+          "name": "TestShowType",
+          "action": "pass"
+        },
+        {
+          "name": "TestRecursiveIssue3",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprPrivateBytes",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprAnyNumeric",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprFunc",
+          "action": "pass"
+        },
+        {
+          "name": "TestScalarLiterals",
+          "action": "pass"
+        },
+        {
+          "name": "TestHideStructFieldsByName",
+          "action": "pass"
+        },
+        {
+          "name": "TestReprSharedReference",
+          "action": "pass"
+        }
+      ],
+      "contractTerminals": [
+        {
+          "name": "TestFusionTypedNilInterface/typed-zeroer",
+          "action": "fail"
+        },
+        {
+          "name": "TestFusionTypedNilInterface/typed-any",
+          "action": "fail"
+        },
+        {
+          "name": "TestFusionTypedNilInterface/nil-zeroer",
+          "action": "pass"
+        },
+        {
+          "name": "TestFusionTypedNilInterface/nil-any",
+          "action": "pass"
+        },
+        {
+          "name": "TestFusionTypedNilInterface/nil-pointer",
+          "action": "pass"
+        },
+        {
+          "name": "TestFusionTypedNilInterface/zero-time",
+          "action": "pass"
+        },
+        {
+          "name": "TestFusionTypedNilInterface/nonzero-time",
+          "action": "pass"
+        }
+      ]
+    }
+  ],
+  "qualified": true,
+  "nativeRuns": 8,
+  "modelCalls": 0,
+  "newCostMicros": 0,
+  "spentOrReservedMicros": 351207677,
+  "remainingMicros": 48792323,
+  "receiptReplay": {
+    "status": "audited",
+    "resultSha256": "3941e5e4a5db0bf5c81a6dfdf39a2c85c2d3f1a0c019166565e40d11fc262df9",
+    "fixtureSha256": "bd419add553f8a45b568281dc6b28ced5e0fd27a3fd9d040bbb2c804e7d1d6ff",
+    "nativeReceipts": 8,
+    "originalFilesPreserved": true,
+    "hiddenNamesPreserved": true,
+    "contextPreserved": true,
+    "promptIncludesContract": true,
+    "newModelCalls": 0,
+    "newNativeRuns": 0
+  },
+  "productionQualified": false,
+  "heldOutEligible": false,
+  "rawReceiptsPublished": false
+}
