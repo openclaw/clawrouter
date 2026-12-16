@@ -1,0 +1,80 @@
+--- a/repr.go
++++ b/repr.go
+@@ -152,6 +152,29 @@
+ 
+ var isZeroerType = reflect.TypeFor[isZeroer]()
+ 
++// customIsZero reports whether v has a usable IsZero method and, if so, its result.
++// Nil pointers (including pointers held in interfaces) are left to reflect's IsZero
++// handling rather than invoking a method on a nil receiver.
++func customIsZero(v reflect.Value) (bool, bool) {
++	original := v
++	for v.IsValid() && v.Kind() == reflect.Interface {
++		if v.IsNil() {
++			return false, false
++		}
++		v = v.Elem()
++	}
++	if !v.IsValid() || (v.Kind() == reflect.Ptr && v.IsNil()) {
++		return false, false
++	}
++	if v.Type().Implements(isZeroerType) && v.CanInterface() {
++		return v.Interface().(isZeroer).IsZero(), true
++	}
++	if v.CanAddr() && v.Addr().Type().Implements(isZeroerType) && v.Addr().CanInterface() {
++		return v.Addr().Interface().(isZeroer).IsZero(), true
++	}
++	return original.IsZero(), false
++}
++
+ func (p *Printer) nextIndent(indent string) string {
+ 	if p.indent != "" {
+ 		return indent + p.indent
+@@ -189,14 +212,24 @@
+ 
+ // showType is true if struct types should be shown. isAnyValue is true if the containing value is an "any" type.
+ func (p *Printer) reprValue(seen map[reflect.Value]bool, v reflect.Value, indent string, showStructType bool, isAnyValue bool) { // nolint: gocyclo
+-	if seen[v] {
+-		fmt.Fprint(p.w, "...")
++	if v.Kind() == reflect.Invalid || (v.Kind() == reflect.Ptr || v.Kind() == reflect.Map || v.Kind() == reflect.Chan || v.Kind() == reflect.Slice || v.Kind() == reflect.Func || v.Kind() == reflect.Interface) && v.IsNil() {
++		fmt.Fprint(p.w, "nil")
+ 		return
+ 	}
+-	seen[v] = true
+-	defer delete(seen, v)
+-
+-	if v.Kind() == reflect.Invalid || (v.Kind() == reflect.Ptr || v.Kind() == reflect.Map || v.Kind() == reflect.Chan || v.Kind() == reflect.Slice || v.Kind() == reflect.Func || v.Kind() == reflect.Interface) && v.IsNil() {
++	// Track references, not scalar values, and keep them seen for the whole
++	// print so repeated references are represented rather than expanded again.
++	if v.Kind() == reflect.Ptr || v.Kind() == reflect.Map || v.Kind() == reflect.Chan || v.Kind() == reflect.Slice || v.Kind() == reflect.Func {
++		if seen[v] {
++			if v.Kind() == reflect.Ptr {
++				fmt.Fprint(p.w, "&...")
++			} else {
++				fmt.Fprint(p.w, "...")
++			}
++			return
++		}
++		seen[v] = true
++	}
++
+ 		fmt.Fprint(p.w, "nil")
+ 		return
+ 	}
+@@ -299,8 +332,14 @@
+ 					continue
+ 				}
+ 
+-				if p.omitZero && ((ft.Implements(isZeroerType) && f.CanInterface() && f.Interface().(isZeroer).IsZero()) || f.IsZero()) {
+-					continue
++				if p.omitZero {
++					zero, hasCustomZero := customIsZero(f)
++					if !hasCustomZero {
++						zero = f.IsZero()
++					}
++					if zero {
++						continue
++					}
+ 				}
+ 
+ 				if p.omitEmpty && (f.IsZero() ||

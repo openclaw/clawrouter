@@ -37,3 +37,5 @@ The cascade used 11.9% less charged and 22.2% less normalized cost than direct s
 The run made 11 new calls and 25 native checks. Physical estimated model spend was $0.145079, leaving $48.199786. The [result fixture](../test/fixtures/fusion/live-cascade-results.json) retains every executed attempt and the skipped-fallback evidence. Its private receipt replay covers all generation receipts, native checks and controller decisions without new execution; public consistency tests reproduce the recorded policy choices.
 
 The next hypothesis is a bounded strong repair only after a fallback fails public verification, compared with the quality-matched strong self-review control. That is a separate future protocol. This run receives no extra retry, and its failed gate remains unchanged.
+
+The [adaptive-cascade follow-up](fusion-adaptive-cascade.md) tests the bounded repair stage and reports its failed efficiency gate.

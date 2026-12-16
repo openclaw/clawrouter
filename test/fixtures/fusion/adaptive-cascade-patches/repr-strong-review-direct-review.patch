@@ -1,0 +1,90 @@
+--- a/repr.go
++++ b/repr.go
+@@ -152,6 +152,25 @@
+ 
+ var isZeroerType = reflect.TypeFor[isZeroer]()
+ 
++func fieldIsZero(v reflect.Value) bool {
++	original := v
++	// Do not invoke methods on nil interfaces or nil pointers, including
++	// pointers whose method set contains promoted value-receiver methods.
++	for v.Kind() == reflect.Interface {
++		if v.IsNil() {
++			return original.IsZero()
++		}
++		v = v.Elem()
++	}
++	if v.Kind() == reflect.Ptr && v.IsNil() {
++		return original.IsZero()
++	}
++	if v.CanInterface() && v.Type().Implements(isZeroerType) {
++		return v.Interface().(isZeroer).IsZero()
++	}
++	return original.IsZero()
++}
++
+ func (p *Printer) nextIndent(indent string) string {
+ 	if p.indent != "" {
+ 		return indent + p.indent
+@@ -189,16 +208,35 @@
+ 
+ // showType is true if struct types should be shown. isAnyValue is true if the containing value is an "any" type.
+ func (p *Printer) reprValue(seen map[reflect.Value]bool, v reflect.Value, indent string, showStructType bool, isAnyValue bool) { // nolint: gocyclo
+-	if seen[v] {
+-		fmt.Fprint(p.w, "...")
++	if v.Kind() == reflect.Invalid || (v.Kind() == reflect.Ptr || v.Kind() == reflect.Map || v.Kind() == reflect.Chan || v.Kind() == reflect.Slice || v.Kind() == reflect.Func || v.Kind() == reflect.Interface) && v.IsNil() {
++		if isAnyValue && v.Kind() != reflect.Invalid && v.Kind() != reflect.Interface {
++			fmt.Fprintf(p.w, "(%s)(nil)", substAny(v.Type()))
++		} else {
++			fmt.Fprint(p.w, "nil")
++		}
+ 		return
+ 	}
+-	seen[v] = true
+-	defer delete(seen, v)
+-
+-	if v.Kind() == reflect.Invalid || (v.Kind() == reflect.Ptr || v.Kind() == reflect.Map || v.Kind() == reflect.Chan || v.Kind() == reflect.Slice || v.Kind() == reflect.Func || v.Kind() == reflect.Interface) && v.IsNil() {
+-		fmt.Fprint(p.w, "nil")
+-		return
++
++	switch v.Kind() {
++	case reflect.Struct, reflect.Array, reflect.Slice, reflect.Map:
++		if seen[v] {
++			fmt.Fprint(p.w, "...")
++			return
++		}
++		// Retain composite values to recognize shared references, but never
++		// abbreviate repeated scalar values or nil values.
++		seen[v] = true
++	case reflect.Ptr, reflect.Interface:
++		if seen[v] {
++			if v.Kind() == reflect.Ptr {
++				fmt.Fprint(p.w, "&")
++			}
++			fmt.Fprint(p.w, "...")
++			return
++		}
++		// Wrappers also need protection against cycles along the current path.
++		seen[v] = true
++		defer delete(seen, v)
+ 	}
+ 	t := v.Type()
+ 
+@@ -299,7 +337,7 @@
+ 					continue
+ 				}
+ 
+-				if p.omitZero && ((ft.Implements(isZeroerType) && f.CanInterface() && f.Interface().(isZeroer).IsZero()) || f.IsZero()) {
++				if p.omitZero && fieldIsZero(f) {
+ 					continue
+ 				}
+ 
+@@ -351,7 +389,7 @@
+ 			fmt.Fprintf(p.w, "nil")
+ 			return
+ 		}
+-		if showStructType {
++		if showStructType || seen[v.Elem()] {
+ 			fmt.Fprintf(p.w, "&")
+ 		}
+ 		p.reprValue(seen, v.Elem(), indent, showStructType, false)

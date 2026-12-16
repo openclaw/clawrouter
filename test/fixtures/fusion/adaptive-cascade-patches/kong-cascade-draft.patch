@@ -1,0 +1,190 @@
+--- a/callbacks.go
++++ b/callbacks.go
+@@ -132,43 +132,41 @@
+ //
+ // Returns a slice of bound methods that can be called directly.
+ func getMethods(value reflect.Value, name string) (methods []reflect.Value) {
+-	if value.Kind() == reflect.Ptr {
+-		value = value.Elem()
+-	}
+-	if !value.IsValid() {
+-		return
+-	}
+-
+-	if method := getMethod(value, name); method.IsValid() {
+-		methods = append(methods, method)
+-	}
+-
+-	if value.Kind() != reflect.Struct {
+-		return
+-	}
+-	// If the current value is a struct, also consider embedded fields.
+-	// Two kinds of embedded fields are considered if they're exported:
+-	//
+-	//   - standard Go embedded fields
+-	//   - fields tagged with `embed:""`
+-	t := value.Type()
+-	for i := 0; i < value.NumField(); i++ {
+-		fieldValue := value.Field(i)
+-		field := t.Field(i)
+-
+-		if !field.IsExported() {
+-			continue
+-		}
+-
+-		// Consider a field embedded if it's actually embedded
+-		// or if it's tagged with `embed:""`.
+-		_, isEmbedded := field.Tag.Lookup("embed")
+-		isEmbedded = isEmbedded || field.Anonymous
+-		if isEmbedded {
+-			methods = append(methods, getMethods(fieldValue, name)...)
+-		}
+-	}
+-	return
++	seen := map[uintptr]bool{}
++	var visit func(reflect.Value)
++	visit = func(value reflect.Value) {
++		if value.Kind() == reflect.Ptr {
++			if value.IsNil() {
++				return
++			}
++			value = value.Elem()
++		}
++		if !value.IsValid() {
++			return
++		}
++		if value.Kind() == reflect.Struct {
++			t := value.Type()
++			for i := 0; i < value.NumField(); i++ {
++				field := t.Field(i)
++				if !field.IsExported() {
++					continue
++				}
++				_, taggedEmbedded := field.Tag.Lookup("embed")
++				if field.Anonymous || taggedEmbedded {
++					visit(value.Field(i))
++				}
++			}
++		}
++		if method := getMethod(value, name); method.IsValid() {
++			ptr := method.Pointer()
++			if !seen[ptr] {
++				seen[ptr] = true
++				methods = append(methods, method)
++			}
++		}
++	}
++	visit(value)
++	return methods
+ }
+ 
+ func callFunction(f reflect.Value, bindings bindings) error {
+--- a/context.go
++++ b/context.go
+@@ -210,6 +210,7 @@
+ 	if err != nil {
+ 		return err
+ 	}
++	validated := map[uintptr]bool{}
+ 	for _, el := range c.Path {
+ 		var (
+ 			value reflect.Value
+@@ -232,13 +233,11 @@
+ 			value = node.Target
+ 			desc = node.Path()
+ 		}
+-		if validate := isValidatable(value); validate != nil {
+-			if err := validate.Validate(c); err != nil {
+-				if desc != "" {
+-					return fmt.Errorf("%s: %w", desc, err)
+-				}
+-				return err
+-			}
++		if _, err := validateEmbedded(c, value, validated); err != nil {
++			if desc != "" {
++				return fmt.Errorf("%s: %w", desc, err)
++			}
++			return err
+ 		}
+ 	}
+ 	for _, resolver := range c.combineResolvers() {
+@@ -1178,6 +1177,79 @@
+ 	return nil
+ }
+ 
++// validateEmbedded finds validators in embedded grammar values and plugins. A
++// promoted validator is supplied by the embedded value itself, so prefer the
++// embedded validator instead of invoking that promoted method a second time.
++func validateEmbedded(c *Context, v reflect.Value, seen map[uintptr]bool) (bool, error) {
++	if !v.IsValid() {
++		return false, nil
++	}
++	if v.Kind() == reflect.Interface {
++		if v.IsNil() {
++			return false, nil
++		}
++		v = v.Elem()
++	}
++	if v.Kind() == reflect.Ptr {
++		if v.IsNil() {
++			return false, nil
++		}
++		if v.Type().Elem().Kind() == reflect.Struct {
++			ptr := v.Pointer()
++			if seen[ptr] {
++				return false, nil
++			}
++			seen[ptr] = true
++		}
++		v = v.Elem()
++	}
++	if !v.IsValid() {
++		return false, nil
++	}
++	if v.Kind() == reflect.Slice && v.Type() == reflect.TypeOf(Plugins{}) {
++		found := false
++		for i := 0; i < v.Len(); i++ {
++			childFound, err := validateEmbedded(c, v.Index(i), seen)
++			if err != nil {
++				return true, err
++			}
++			found = found || childFound
++		}
++		return found, nil
++	}
++	if v.Kind() != reflect.Struct {
++		if validate := isValidatable(v); validate != nil {
++			return true, validate.Validate(c)
++		}
++		return false, nil
++	}
++
++	foundEmbedded := false
++	t := v.Type()
++	for i := 0; i < v.NumField(); i++ {
++		field := t.Field(i)
++		if !field.IsExported() {
++			continue
++		}
++		_, taggedEmbedded := field.Tag.Lookup("embed")
++		if !field.Anonymous && !taggedEmbedded {
++			continue
++		}
++		found, err := validateEmbedded(c, v.Field(i), seen)
++		if err != nil {
++			return true, err
++		}
++		foundEmbedded = foundEmbedded || found
++	}
++	if foundEmbedded {
++		return true, nil
++	}
++	if validate := isValidatable(v); validate != nil {
++		return true, validate.Validate(c)
++	}
++	return false, nil
++}
++
+ func atLeastOneEnvSet(envs []string) bool {
+ 	for _, env := range envs {
+ 		if _, ok := os.LookupEnv(env); ok {
