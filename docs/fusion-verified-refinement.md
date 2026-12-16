@@ -36,6 +36,9 @@ and meaning must stay fixed across the run. Failed verdicts need no quality
 vector. Include all correctness, output-equivalence and performance
 qualification checks in the verifier; a lower number alone proves none of them.
 Hidden evaluation results must not guide an experiment's selection or feedback.
+For code artifacts, also compile the production library independently of the
+augmented test package. A test build alone can admit accidental dependencies
+on declarations that exist only in fixture files.
 
 The adapter receives `{ id, model, maxCostMicros, baseline, feedback, signal }`.
 `baseline` contains the current verified artifact and its verification result.
@@ -72,3 +75,7 @@ allocations while preserving the qualified tests. The library test replays
 that report's recorded verdicts and costs without calling models or rerunning
 native measurements. It validates selection and accounting, not transfer to
 fresh tasks or production performance.
+
+A [prospective Mapstructure study](fusion-mapstructure-evaluation.md) measured
+transfer to another source and documented an additional compatibility failure
+that the frozen verifier missed.

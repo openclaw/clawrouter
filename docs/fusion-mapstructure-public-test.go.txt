@@ -1,0 +1,44 @@
+package mapstructure
+import (
+ "bytes"
+ "crypto/sha256"
+ "encoding/json"
+ "fmt"
+ "reflect"
+ "testing"
+)
+func fusionAllocation(t *testing.T, label string, size int, input, expected interface{}, decode func() (interface{}, error)) {
+ before, err := json.Marshal(input)
+ if err != nil { t.Fatal(err) }
+ output, err := decode()
+ if err != nil { t.Fatal(err) }
+ if !reflect.DeepEqual(output, expected) { t.Fatal("incorrect initial decode") }
+ allocations := testing.AllocsPerRun(20, func() {
+  output, err = decode()
+  if err != nil { t.Fatal(err) }
+ })
+ if !reflect.DeepEqual(output, expected) { t.Fatal("incorrect measured decode") }
+ after, err := json.Marshal(input)
+ if err != nil { t.Fatal(err) }
+ if !bytes.Equal(before, after) { t.Fatal("input mutated") }
+ encoded, err := json.Marshal(output)
+ if err != nil { t.Fatal(err) }
+ t.Logf("FUSION_MAPSTRUCTURE {\"label\":%q,\"size\":%d,\"allocations\":%g,\"bytes\":%d,\"sha256\":\"%x\"}", label, size, allocations, len(encoded), sha256.Sum256(encoded))
+}
+type fusionPublicRow struct { Label string; Count int; Enabled bool; Tags []string }
+func TestFusionAllocationPublic(t *testing.T) {
+ for _, size := range []int{4, 16} {
+  input := make([]map[string]interface{}, size)
+  expected := make([]fusionPublicRow, size)
+  for i := range input {
+   label := fmt.Sprintf("row-%d", i)
+   input[i] = map[string]interface{}{"label":label,"count":i,"enabled":i%2==0,"tags":[]interface{}{"a","b"}}
+   expected[i] = fusionPublicRow{Label:label,Count:i,Enabled:i%2==0,Tags:[]string{"a","b"}}
+  }
+  fusionAllocation(t,"public",size,input,expected,func() (interface{},error) {
+   var result []fusionPublicRow
+   err := Decode(input,&result)
+   return result,err
+  })
+ }
+}

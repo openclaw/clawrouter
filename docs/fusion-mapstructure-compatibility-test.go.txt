@@ -1,0 +1,9 @@
+package mapstructure
+import "testing"
+func TestFusionIgnoreUntaggedCompatibility(t *testing.T) {
+ var result struct { Name string; Tagged string "mapstructure:\"tagged\"" }
+ decoder, err := NewDecoder(&DecoderConfig{Result:&result,IgnoreUntaggedFields:true})
+ if err != nil { t.Fatal(err) }
+ if err := decoder.Decode(map[string]interface{}{"Name":"kept","tagged":"tagged"}); err != nil { t.Fatal(err) }
+ if result.Name != "kept" || result.Tagged != "tagged" { t.Fatalf("changed baseline behavior: %#v",result) }
+}

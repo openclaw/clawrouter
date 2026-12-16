@@ -1,0 +1,30 @@
+package mapstructure
+import (
+ "fmt"
+ "testing"
+)
+type fusionHiddenRow struct {
+ Name string "mapstructure:\"label\""
+ Number int64 "mapstructure:\"count\""
+ Active *bool "mapstructure:\"enabled\""
+ Values [2]string "mapstructure:\"tags\""
+}
+type fusionHiddenBatch struct { Rows []fusionHiddenRow; Stamp string }
+func TestFusionAllocationHeldout(t *testing.T) {
+ for _, size := range []int{8, 64} {
+  rows := make([]map[string]interface{},size)
+  expected := fusionHiddenBatch{Rows:make([]fusionHiddenRow,size),Stamp:"heldout"}
+  for i := range rows {
+   label := fmt.Sprintf("held-%d",i)
+   enabled := i%3==0
+   rows[i] = map[string]interface{}{"label":label,"count":float64(i),"enabled":enabled,"tags":[]string{"x","y"}}
+   expected.Rows[i] = fusionHiddenRow{Name:label,Number:int64(i),Active:&enabled,Values:[2]string{"x","y"}}
+  }
+  input := map[string]interface{}{"rows":rows,"stamp":"heldout"}
+  fusionAllocation(t,"heldout",size,input,expected,func() (interface{},error) {
+   var result fusionHiddenBatch
+   err := Decode(input,&result)
+   return result,err
+  })
+ }
+}

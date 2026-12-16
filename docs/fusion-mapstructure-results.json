@@ -1,0 +1,885 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-16",
+  "source": {
+    "id": "github.com/mitchellh/mapstructure@ab69d8d93410fce4361f4912bb1ff88110a81311",
+    "base": "ab69d8d93410fce4361f4912bb1ff88110a81311",
+    "oracle": "ab69d8d93410fce4361f4912bb1ff88110a81311",
+    "kind": "optimization",
+    "referenceRole": "unchanged-behavior-preservation-baseline",
+    "editPaths": [
+      "decode_hooks.go",
+      "error.go",
+      "mapstructure.go"
+    ],
+    "instruction": "Reduce allocations in Mapstructure Decode while preserving the complete existing library behavior."
+  },
+  "scope": "Prospective public-feedback optimization on one source excluded from recorded campaign inputs. Three repetitions per model sequence. The separate compatibility probe is post-hoc and does not alter original target scores. Candidate source and raw provider/native receipts omitted; not a standalone reproduction package.",
+  "productionQualified": false,
+  "models": {
+    "cheap": "openai/gpt-6-luna",
+    "strong": "openai/gpt-6.1-sol"
+  },
+  "selection": "Use landed runVerifiedRefinement. Each independent chain begins with the unchanged qualified baseline. Public verifier runs original tests plus public allocation cases; only componentwise non-regressing improvements replace current artifact. Capture first-step selected artifacts as direct-model controls. Second call always runs from the selected public baseline.",
+  "target": "All original and added correctness checks pass, output matches, and allocations on each held-out profile are at least 10% lower than original baseline. Keep full vectors and costs; report failures and unchanged fallbacks. Compare Sol-to-Luna against Luna-to-Luna and the reused direct-model first steps.",
+  "summary": {
+    "luna-luna/direct": {
+      "samples": 3,
+      "fullPassed": 3,
+      "targetMet": 2,
+      "costMicros": 8370,
+      "normalizedMicros": 11886
+    },
+    "luna-luna/refined": {
+      "samples": 3,
+      "fullPassed": 3,
+      "targetMet": 3,
+      "costMicros": 18533,
+      "normalizedMicros": 22925
+    },
+    "sol-luna/direct": {
+      "samples": 3,
+      "fullPassed": 3,
+      "targetMet": 3,
+      "costMicros": 119964,
+      "normalizedMicros": 194831
+    },
+    "sol-luna/refined": {
+      "samples": 3,
+      "fullPassed": 3,
+      "targetMet": 3,
+      "costMicros": 133126,
+      "normalizedMicros": 206263
+    }
+  },
+  "rows": [
+    {
+      "chainId": "repeat-0/luna-luna",
+      "repetition": 0,
+      "arm": "luna-luna",
+      "kind": "direct",
+      "publicQuality": [
+        131,
+        503
+      ],
+      "costMicros": 4490,
+      "fullPassed": true,
+      "metrics": [
+        {
+          "label": "public",
+          "size": 4,
+          "allocations": 131,
+          "bytes": 243,
+          "sha256": "3fbe9245fb5ac3eed02574ca0a2dbaa2d1e25da1ea93e5baf5e65866b956ae25"
+        },
+        {
+          "label": "public",
+          "size": 16,
+          "allocations": 503,
+          "bytes": 981,
+          "sha256": "bac1b4fbbf13d1771cf3222d2990ba9231f7224cbd636af19ae49ee302843bcc"
+        },
+        {
+          "label": "heldout",
+          "size": 8,
+          "allocations": 250,
+          "bytes": 529,
+          "sha256": "64e44480bd0f8ea464ee56f0f601bb1965c8cd401c381efb9b29daef20ea90c1"
+        },
+        {
+          "label": "heldout",
+          "size": 64,
+          "allocations": 1874,
+          "bytes": 4146,
+          "sha256": "4c7760c284f8fef3abbeac0b5ab092957bd10089eed4ce6eca0e50f5fca25961"
+        }
+      ],
+      "targetMet": true,
+      "artifactSha256": "50ad1f5176887d9a88b6704ee033043c70e652cb462d97cfd4743207d51d51eb"
+    },
+    {
+      "chainId": "repeat-0/luna-luna",
+      "repetition": 0,
+      "arm": "luna-luna",
+      "kind": "refined",
+      "publicQuality": [
+        95,
+        359
+      ],
+      "costMicros": 8538,
+      "fullPassed": true,
+      "metrics": [
+        {
+          "label": "public",
+          "size": 4,
+          "allocations": 95,
+          "bytes": 243,
+          "sha256": "3fbe9245fb5ac3eed02574ca0a2dbaa2d1e25da1ea93e5baf5e65866b956ae25"
+        },
+        {
+          "label": "public",
+          "size": 16,
+          "allocations": 359,
+          "bytes": 981,
+          "sha256": "bac1b4fbbf13d1771cf3222d2990ba9231f7224cbd636af19ae49ee302843bcc"
+        },
+        {
+          "label": "heldout",
+          "size": 8,
+          "allocations": 173,
+          "bytes": 529,
+          "sha256": "64e44480bd0f8ea464ee56f0f601bb1965c8cd401c381efb9b29daef20ea90c1"
+        },
+        {
+          "label": "heldout",
+          "size": 64,
+          "allocations": 1293,
+          "bytes": 4146,
+          "sha256": "4c7760c284f8fef3abbeac0b5ab092957bd10089eed4ce6eca0e50f5fca25961"
+        }
+      ],
+      "targetMet": true,
+      "artifactSha256": "20f6ceb48f48a8413e9756c24d30c96e0ac093af409bdaea65f1346ecee983bd",
+      "postHocCompatibilityPassed": true
+    },
+    {
+      "chainId": "repeat-0/sol-luna",
+      "repetition": 0,
+      "arm": "sol-luna",
+      "kind": "direct",
+      "publicQuality": [
+        99,
+        375
+      ],
+      "costMicros": 76624,
+      "fullPassed": true,
+      "metrics": [
+        {
+          "label": "public",
+          "size": 4,
+          "allocations": 99,
+          "bytes": 243,
+          "sha256": "3fbe9245fb5ac3eed02574ca0a2dbaa2d1e25da1ea93e5baf5e65866b956ae25"
+        },
+        {
+          "label": "public",
+          "size": 16,
+          "allocations": 375,
+          "bytes": 981,
+          "sha256": "bac1b4fbbf13d1771cf3222d2990ba9231f7224cbd636af19ae49ee302843bcc"
+        },
+        {
+          "label": "heldout",
+          "size": 8,
+          "allocations": 222,
+          "bytes": 529,
+          "sha256": "64e44480bd0f8ea464ee56f0f601bb1965c8cd401c381efb9b29daef20ea90c1"
+        },
+        {
+          "label": "heldout",
+          "size": 64,
+          "allocations": 1678,
+          "bytes": 4146,
+          "sha256": "4c7760c284f8fef3abbeac0b5ab092957bd10089eed4ce6eca0e50f5fca25961"
+        }
+      ],
+      "targetMet": true,
+      "artifactSha256": "eb7f6b23d05cc662a1114a28b078c75627aa4d3dafddfe40b0f2dd4bce406858"
+    },
+    {
+      "chainId": "repeat-0/sol-luna",
+      "repetition": 0,
+      "arm": "sol-luna",
+      "kind": "refined",
+      "publicQuality": [
+        99,
+        375
+      ],
+      "costMicros": 80911,
+      "fullPassed": true,
+      "metrics": [
+        {
+          "label": "public",
+          "size": 4,
+          "allocations": 99,
+          "bytes": 243,
+          "sha256": "3fbe9245fb5ac3eed02574ca0a2dbaa2d1e25da1ea93e5baf5e65866b956ae25"
+        },
+        {
+          "label": "public",
+          "size": 16,
+          "allocations": 375,
+          "bytes": 981,
+          "sha256": "bac1b4fbbf13d1771cf3222d2990ba9231f7224cbd636af19ae49ee302843bcc"
+        },
+        {
+          "label": "heldout",
+          "size": 8,
+          "allocations": 222,
+          "bytes": 529,
+          "sha256": "64e44480bd0f8ea464ee56f0f601bb1965c8cd401c381efb9b29daef20ea90c1"
+        },
+        {
+          "label": "heldout",
+          "size": 64,
+          "allocations": 1678,
+          "bytes": 4146,
+          "sha256": "4c7760c284f8fef3abbeac0b5ab092957bd10089eed4ce6eca0e50f5fca25961"
+        }
+      ],
+      "targetMet": true,
+      "artifactSha256": "eb7f6b23d05cc662a1114a28b078c75627aa4d3dafddfe40b0f2dd4bce406858",
+      "postHocCompatibilityPassed": true
+    },
+    {
+      "chainId": "repeat-1/sol-luna",
+      "repetition": 1,
+      "arm": "sol-luna",
+      "kind": "direct",
+      "publicQuality": [
+        99,
+        375
+      ],
+      "costMicros": 21865,
+      "fullPassed": true,
+      "metrics": [
+        {
+          "label": "public",
+          "size": 4,
+          "allocations": 99,
+          "bytes": 243,
+          "sha256": "3fbe9245fb5ac3eed02574ca0a2dbaa2d1e25da1ea93e5baf5e65866b956ae25"
+        },
+        {
+          "label": "public",
+          "size": 16,
+          "allocations": 375,
+          "bytes": 981,
+          "sha256": "bac1b4fbbf13d1771cf3222d2990ba9231f7224cbd636af19ae49ee302843bcc"
+        },
+        {
+          "label": "heldout",
+          "size": 8,
+          "allocations": 222,
+          "bytes": 529,
+          "sha256": "64e44480bd0f8ea464ee56f0f601bb1965c8cd401c381efb9b29daef20ea90c1"
+        },
+        {
+          "label": "heldout",
+          "size": 64,
+          "allocations": 1678,
+          "bytes": 4146,
+          "sha256": "4c7760c284f8fef3abbeac0b5ab092957bd10089eed4ce6eca0e50f5fca25961"
+        }
+      ],
+      "targetMet": true,
+      "artifactSha256": "fb16e4b9a7a93add0490ea153a9390ecd74f4317668e8c5eac3bba48ccf8c99c"
+    },
+    {
+      "chainId": "repeat-1/sol-luna",
+      "repetition": 1,
+      "arm": "sol-luna",
+      "kind": "refined",
+      "publicQuality": [
+        99,
+        375
+      ],
+      "costMicros": 26170,
+      "fullPassed": true,
+      "metrics": [
+        {
+          "label": "public",
+          "size": 4,
+          "allocations": 99,
+          "bytes": 243,
+          "sha256": "3fbe9245fb5ac3eed02574ca0a2dbaa2d1e25da1ea93e5baf5e65866b956ae25"
+        },
+        {
+          "label": "public",
+          "size": 16,
+          "allocations": 375,
+          "bytes": 981,
+          "sha256": "bac1b4fbbf13d1771cf3222d2990ba9231f7224cbd636af19ae49ee302843bcc"
+        },
+        {
+          "label": "heldout",
+          "size": 8,
+          "allocations": 222,
+          "bytes": 529,
+          "sha256": "64e44480bd0f8ea464ee56f0f601bb1965c8cd401c381efb9b29daef20ea90c1"
+        },
+        {
+          "label": "heldout",
+          "size": 64,
+          "allocations": 1678,
+          "bytes": 4146,
+          "sha256": "4c7760c284f8fef3abbeac0b5ab092957bd10089eed4ce6eca0e50f5fca25961"
+        }
+      ],
+      "targetMet": true,
+      "artifactSha256": "fb16e4b9a7a93add0490ea153a9390ecd74f4317668e8c5eac3bba48ccf8c99c",
+      "postHocCompatibilityPassed": true
+    },
+    {
+      "chainId": "repeat-1/luna-luna",
+      "repetition": 1,
+      "arm": "luna-luna",
+      "kind": "direct",
+      "publicQuality": [
+        139,
+        535
+      ],
+      "costMicros": 2243,
+      "fullPassed": true,
+      "metrics": [
+        {
+          "label": "public",
+          "size": 4,
+          "allocations": 139,
+          "bytes": 243,
+          "sha256": "3fbe9245fb5ac3eed02574ca0a2dbaa2d1e25da1ea93e5baf5e65866b956ae25"
+        },
+        {
+          "label": "public",
+          "size": 16,
+          "allocations": 535,
+          "bytes": 981,
+          "sha256": "bac1b4fbbf13d1771cf3222d2990ba9231f7224cbd636af19ae49ee302843bcc"
+        },
+        {
+          "label": "heldout",
+          "size": 8,
+          "allocations": 307,
+          "bytes": 529,
+          "sha256": "64e44480bd0f8ea464ee56f0f601bb1965c8cd401c381efb9b29daef20ea90c1"
+        },
+        {
+          "label": "heldout",
+          "size": 64,
+          "allocations": 2323,
+          "bytes": 4146,
+          "sha256": "4c7760c284f8fef3abbeac0b5ab092957bd10089eed4ce6eca0e50f5fca25961"
+        }
+      ],
+      "targetMet": false,
+      "artifactSha256": "4e905edc465b0294e81a2f75e687f81779b7a8c58640980a36d7e2e6c0b0a9ef"
+    },
+    {
+      "chainId": "repeat-1/luna-luna",
+      "repetition": 1,
+      "arm": "luna-luna",
+      "kind": "refined",
+      "publicQuality": [
+        95,
+        359
+      ],
+      "costMicros": 4319,
+      "fullPassed": true,
+      "metrics": [
+        {
+          "label": "public",
+          "size": 4,
+          "allocations": 95,
+          "bytes": 243,
+          "sha256": "3fbe9245fb5ac3eed02574ca0a2dbaa2d1e25da1ea93e5baf5e65866b956ae25"
+        },
+        {
+          "label": "public",
+          "size": 16,
+          "allocations": 359,
+          "bytes": 981,
+          "sha256": "bac1b4fbbf13d1771cf3222d2990ba9231f7224cbd636af19ae49ee302843bcc"
+        },
+        {
+          "label": "heldout",
+          "size": 8,
+          "allocations": 213,
+          "bytes": 529,
+          "sha256": "64e44480bd0f8ea464ee56f0f601bb1965c8cd401c381efb9b29daef20ea90c1"
+        },
+        {
+          "label": "heldout",
+          "size": 64,
+          "allocations": 1613,
+          "bytes": 4146,
+          "sha256": "4c7760c284f8fef3abbeac0b5ab092957bd10089eed4ce6eca0e50f5fca25961"
+        }
+      ],
+      "targetMet": true,
+      "artifactSha256": "420ec13405159bd08fec6851e737ae8f778587fa8414bc68f88ff5bef6da684e",
+      "postHocCompatibilityPassed": true
+    },
+    {
+      "chainId": "repeat-2/luna-luna",
+      "repetition": 2,
+      "arm": "luna-luna",
+      "kind": "direct",
+      "publicQuality": [
+        114,
+        437
+      ],
+      "costMicros": 1637,
+      "fullPassed": true,
+      "metrics": [
+        {
+          "label": "public",
+          "size": 4,
+          "allocations": 114,
+          "bytes": 243,
+          "sha256": "3fbe9245fb5ac3eed02574ca0a2dbaa2d1e25da1ea93e5baf5e65866b956ae25"
+        },
+        {
+          "label": "public",
+          "size": 16,
+          "allocations": 440,
+          "bytes": 981,
+          "sha256": "bac1b4fbbf13d1771cf3222d2990ba9231f7224cbd636af19ae49ee302843bcc"
+        },
+        {
+          "label": "heldout",
+          "size": 8,
+          "allocations": 173,
+          "bytes": 529,
+          "sha256": "64e44480bd0f8ea464ee56f0f601bb1965c8cd401c381efb9b29daef20ea90c1"
+        },
+        {
+          "label": "heldout",
+          "size": 64,
+          "allocations": 1292,
+          "bytes": 4146,
+          "sha256": "4c7760c284f8fef3abbeac0b5ab092957bd10089eed4ce6eca0e50f5fca25961"
+        }
+      ],
+      "targetMet": true,
+      "artifactSha256": "7832e7478fd1e193a6a117268c7b0ff25d9d04d402003322091a07a23489f6fb"
+    },
+    {
+      "chainId": "repeat-2/luna-luna",
+      "repetition": 2,
+      "arm": "luna-luna",
+      "kind": "refined",
+      "publicQuality": [
+        114,
+        437
+      ],
+      "costMicros": 5676,
+      "fullPassed": true,
+      "metrics": [
+        {
+          "label": "public",
+          "size": 4,
+          "allocations": 114,
+          "bytes": 243,
+          "sha256": "3fbe9245fb5ac3eed02574ca0a2dbaa2d1e25da1ea93e5baf5e65866b956ae25"
+        },
+        {
+          "label": "public",
+          "size": 16,
+          "allocations": 440,
+          "bytes": 981,
+          "sha256": "bac1b4fbbf13d1771cf3222d2990ba9231f7224cbd636af19ae49ee302843bcc"
+        },
+        {
+          "label": "heldout",
+          "size": 8,
+          "allocations": 173,
+          "bytes": 529,
+          "sha256": "64e44480bd0f8ea464ee56f0f601bb1965c8cd401c381efb9b29daef20ea90c1"
+        },
+        {
+          "label": "heldout",
+          "size": 64,
+          "allocations": 1292,
+          "bytes": 4146,
+          "sha256": "4c7760c284f8fef3abbeac0b5ab092957bd10089eed4ce6eca0e50f5fca25961"
+        }
+      ],
+      "targetMet": true,
+      "artifactSha256": "7832e7478fd1e193a6a117268c7b0ff25d9d04d402003322091a07a23489f6fb",
+      "postHocCompatibilityPassed": false
+    },
+    {
+      "chainId": "repeat-2/sol-luna",
+      "repetition": 2,
+      "arm": "sol-luna",
+      "kind": "direct",
+      "publicQuality": [
+        99,
+        375
+      ],
+      "costMicros": 21475,
+      "fullPassed": true,
+      "metrics": [
+        {
+          "label": "public",
+          "size": 4,
+          "allocations": 99,
+          "bytes": 243,
+          "sha256": "3fbe9245fb5ac3eed02574ca0a2dbaa2d1e25da1ea93e5baf5e65866b956ae25"
+        },
+        {
+          "label": "public",
+          "size": 16,
+          "allocations": 375,
+          "bytes": 981,
+          "sha256": "bac1b4fbbf13d1771cf3222d2990ba9231f7224cbd636af19ae49ee302843bcc"
+        },
+        {
+          "label": "heldout",
+          "size": 8,
+          "allocations": 222,
+          "bytes": 529,
+          "sha256": "64e44480bd0f8ea464ee56f0f601bb1965c8cd401c381efb9b29daef20ea90c1"
+        },
+        {
+          "label": "heldout",
+          "size": 64,
+          "allocations": 1678,
+          "bytes": 4146,
+          "sha256": "4c7760c284f8fef3abbeac0b5ab092957bd10089eed4ce6eca0e50f5fca25961"
+        }
+      ],
+      "targetMet": true,
+      "artifactSha256": "90f2151bf3f7def33fa476e845df188441de6aedfb914b0e3c8274e15ef486ef"
+    },
+    {
+      "chainId": "repeat-2/sol-luna",
+      "repetition": 2,
+      "arm": "sol-luna",
+      "kind": "refined",
+      "publicQuality": [
+        99,
+        375
+      ],
+      "costMicros": 26045,
+      "fullPassed": true,
+      "metrics": [
+        {
+          "label": "public",
+          "size": 4,
+          "allocations": 99,
+          "bytes": 243,
+          "sha256": "3fbe9245fb5ac3eed02574ca0a2dbaa2d1e25da1ea93e5baf5e65866b956ae25"
+        },
+        {
+          "label": "public",
+          "size": 16,
+          "allocations": 375,
+          "bytes": 981,
+          "sha256": "bac1b4fbbf13d1771cf3222d2990ba9231f7224cbd636af19ae49ee302843bcc"
+        },
+        {
+          "label": "heldout",
+          "size": 8,
+          "allocations": 222,
+          "bytes": 529,
+          "sha256": "64e44480bd0f8ea464ee56f0f601bb1965c8cd401c381efb9b29daef20ea90c1"
+        },
+        {
+          "label": "heldout",
+          "size": 64,
+          "allocations": 1678,
+          "bytes": 4146,
+          "sha256": "4c7760c284f8fef3abbeac0b5ab092957bd10089eed4ce6eca0e50f5fca25961"
+        }
+      ],
+      "targetMet": true,
+      "artifactSha256": "90f2151bf3f7def33fa476e845df188441de6aedfb914b0e3c8274e15ef486ef",
+      "postHocCompatibilityPassed": true
+    }
+  ],
+  "steps": [
+    {
+      "id": "repeat-0/luna-luna",
+      "steps": [
+        {
+          "id": "repeat-0/luna-luna/first",
+          "model": "openai/gpt-6-luna",
+          "costMicros": 4490,
+          "status": "accepted",
+          "quality": [
+            131,
+            503
+          ]
+        },
+        {
+          "id": "repeat-0/luna-luna/second",
+          "model": "openai/gpt-6-luna",
+          "costMicros": 4048,
+          "status": "accepted",
+          "quality": [
+            95,
+            359
+          ]
+        }
+      ]
+    },
+    {
+      "id": "repeat-0/sol-luna",
+      "steps": [
+        {
+          "id": "repeat-0/sol-luna/first",
+          "model": "openai/gpt-6.1-sol",
+          "costMicros": 76624,
+          "status": "accepted",
+          "quality": [
+            99,
+            375
+          ]
+        },
+        {
+          "id": "repeat-0/sol-luna/second",
+          "model": "openai/gpt-6-luna",
+          "costMicros": 4287,
+          "status": "not-improved",
+          "quality": [
+            117,
+            456
+          ]
+        }
+      ]
+    },
+    {
+      "id": "repeat-1/sol-luna",
+      "steps": [
+        {
+          "id": "repeat-1/sol-luna/first",
+          "model": "openai/gpt-6.1-sol",
+          "costMicros": 21865,
+          "status": "accepted",
+          "quality": [
+            99,
+            375
+          ]
+        },
+        {
+          "id": "repeat-1/sol-luna/second",
+          "model": "openai/gpt-6-luna",
+          "costMicros": 4305,
+          "status": "not-improved",
+          "quality": [
+            115,
+            452
+          ]
+        }
+      ]
+    },
+    {
+      "id": "repeat-1/luna-luna",
+      "steps": [
+        {
+          "id": "repeat-1/luna-luna/first",
+          "model": "openai/gpt-6-luna",
+          "costMicros": 2243,
+          "status": "not-improved",
+          "quality": [
+            139,
+            535
+          ]
+        },
+        {
+          "id": "repeat-1/luna-luna/second",
+          "model": "openai/gpt-6-luna",
+          "costMicros": 2076,
+          "status": "accepted",
+          "quality": [
+            95,
+            359
+          ]
+        }
+      ]
+    },
+    {
+      "id": "repeat-2/luna-luna",
+      "steps": [
+        {
+          "id": "repeat-2/luna-luna/first",
+          "model": "openai/gpt-6-luna",
+          "costMicros": 1637,
+          "status": "accepted",
+          "quality": [
+            114,
+            437
+          ]
+        },
+        {
+          "id": "repeat-2/luna-luna/second",
+          "model": "openai/gpt-6-luna",
+          "costMicros": 4039,
+          "status": "not-improved",
+          "quality": [
+            115,
+            440
+          ]
+        }
+      ]
+    },
+    {
+      "id": "repeat-2/sol-luna",
+      "steps": [
+        {
+          "id": "repeat-2/sol-luna/first",
+          "model": "openai/gpt-6.1-sol",
+          "costMicros": 21475,
+          "status": "accepted",
+          "quality": [
+            99,
+            375
+          ]
+        },
+        {
+          "id": "repeat-2/sol-luna/second",
+          "model": "openai/gpt-6-luna",
+          "costMicros": 4570,
+          "status": "not-improved",
+          "quality": [
+            113,
+            438
+          ]
+        }
+      ]
+    }
+  ],
+  "baselineMetrics": [
+    {
+      "label": "public",
+      "size": 4,
+      "allocations": 139,
+      "bytes": 243,
+      "sha256": "3fbe9245fb5ac3eed02574ca0a2dbaa2d1e25da1ea93e5baf5e65866b956ae25"
+    },
+    {
+      "label": "public",
+      "size": 16,
+      "allocations": 535,
+      "bytes": 981,
+      "sha256": "bac1b4fbbf13d1771cf3222d2990ba9231f7224cbd636af19ae49ee302843bcc"
+    },
+    {
+      "label": "heldout",
+      "size": 8,
+      "allocations": 307,
+      "bytes": 529,
+      "sha256": "64e44480bd0f8ea464ee56f0f601bb1965c8cd401c381efb9b29daef20ea90c1"
+    },
+    {
+      "label": "heldout",
+      "size": 64,
+      "allocations": 2323,
+      "bytes": 4146,
+      "sha256": "4c7760c284f8fef3abbeac0b5ab092957bd10089eed4ce6eca0e50f5fca25961"
+    }
+  ],
+  "originalEntryPoints": 101,
+  "originalTestEvents": 136,
+  "fullEntryPoints": 103,
+  "baselineNativeRuns": 3,
+  "trialNativeRuns": 19,
+  "compatibilityNativeRuns": 7,
+  "candidateProductionBuilds": 12,
+  "baselineProductionBuilds": 1,
+  "physicalModelCalls": 12,
+  "physicalGenerationCostMicros": 151659,
+  "conservativeReservationMicros": 1187004,
+  "hostCompiler": {
+    "version": "go version go1.27.3 darwin/arm64",
+    "goSha256": "60fa7fbaac037e24462915e8c19a1c73b02f548df0098b323823d6fbcdd0c764",
+    "inspectorSha256": "ee7dbb15eb0673fea6599d60d0fcefee1816042ee511f356a6072daeb31a3578"
+  },
+  "benchmarkTarget": {
+    "goVersion": "go1.27.3",
+    "os": "linux",
+    "architecture": "arm64",
+    "image": "sha256:ca8be5ea0879c003d435a1e1b3dbad973a3b4c82fc863445b60060401374ac70"
+  },
+  "compatibility": {
+    "scope": "Additional baseline-behavior probe after source review; final artifacts only. Not a prospective test in the original trial.",
+    "rows": [
+      {
+        "key": "4e905edc465b0294e81a2f75e687f81779b7a8c58640980a36d7e2e6c0b0a9ef",
+        "ids": [
+          "baseline"
+        ],
+        "passed": true,
+        "valid": true,
+        "receipt": "native-1",
+        "receiptSha256": "267a06d103398e640aa3a198ca027389dc5c134b05f8add30c5aeb71909f5890"
+      },
+      {
+        "key": "20f6ceb48f48a8413e9756c24d30c96e0ac093af409bdaea65f1346ecee983bd",
+        "ids": [
+          "repeat-0/luna-luna"
+        ],
+        "passed": true,
+        "valid": true,
+        "receipt": "native-2",
+        "receiptSha256": "06c1d82d783f20a3934f194710daab455ae64ba9be1b9c49dbf788651e779238"
+      },
+      {
+        "key": "eb7f6b23d05cc662a1114a28b078c75627aa4d3dafddfe40b0f2dd4bce406858",
+        "ids": [
+          "repeat-0/sol-luna"
+        ],
+        "passed": true,
+        "valid": true,
+        "receipt": "native-3",
+        "receiptSha256": "534c33d8f340e12372443c88e5bad2576232939503dc2772d557324e75cab5b1"
+      },
+      {
+        "key": "fb16e4b9a7a93add0490ea153a9390ecd74f4317668e8c5eac3bba48ccf8c99c",
+        "ids": [
+          "repeat-1/sol-luna"
+        ],
+        "passed": true,
+        "valid": true,
+        "receipt": "native-4",
+        "receiptSha256": "230b7fcc33402a2d4f5200bf47bc3d00c4308964f864449d9e72a27679997ce1"
+      },
+      {
+        "key": "420ec13405159bd08fec6851e737ae8f778587fa8414bc68f88ff5bef6da684e",
+        "ids": [
+          "repeat-1/luna-luna"
+        ],
+        "passed": true,
+        "valid": true,
+        "receipt": "native-5",
+        "receiptSha256": "05a0ee2cfdb5ebacad7182e790804ae08bc6f0e5ffc52847ce9efb4fdef6e396"
+      },
+      {
+        "key": "7832e7478fd1e193a6a117268c7b0ff25d9d04d402003322091a07a23489f6fb",
+        "ids": [
+          "repeat-2/luna-luna"
+        ],
+        "passed": false,
+        "valid": true,
+        "receipt": "native-6",
+        "receiptSha256": "2ce6ffe7a6f4d2b6464a1c7e4bc162c58ca141d5274123e820612ec820de9189"
+      },
+      {
+        "key": "90f2151bf3f7def33fa476e845df188441de6aedfb914b0e3c8274e15ef486ef",
+        "ids": [
+          "repeat-2/sol-luna"
+        ],
+        "passed": true,
+        "valid": true,
+        "receipt": "native-7",
+        "receiptSha256": "c76ac95125405e6d003c22ccc5ec6ee4ed8793021df177d787df26815f79c5ac"
+      }
+    ]
+  },
+  "costInterpretation": "Direct rows reuse each sequence first step. Refined rows include both calls. Summing direct and refined rows double counts shared first steps. Costs follow recorded native usage and the frozen price schedule; normalized costs reprice all input at the ordinary input rate. Local validation costs are not provider charges.",
+  "receiptHashes": {
+    "source": "63628d51fe7be27e9a8634261896c82b067accce7e699d57e148cb9dedf1145d",
+    "inputExclusion": "59c661b061270df06a7b067ba01b5d8d63b6f8571f45ba356433936cc178b42e",
+    "qualification": "a73f7cddbfb8f38629157c4c247bed1b2e0af4396f854d5dbb215b765b01253e",
+    "qualificationAudit": "d78a7a30dc6274d00ad739a429f1395bb0e146ebc8a7651c0d0f3f1ce2f0efcb",
+    "trialProtocol": "fb26d73033a7c594b4f667df0fc36731afbd35ff2b6abea52e8202238012fa59",
+    "publicResult": "29b7f0d6e4244bb97406775f2cec7e4121f3b97b863c66e1f3e1062c2d1b8ac4",
+    "trialResult": "49e0d4a34d99a974420f459a53d5d5e6a78894b79665ca30a09b2f7386e0732d",
+    "trialAudit": "45fb0b3620df7c4c677f1ae8da551428158d8ce7f5341b42d94adf1892ba5f1d",
+    "physicalCallAudit": "8aff0eb1b292179aceaca6c62d543240e0b94f350f3169a7eaf215aa8931eb13",
+    "compatibilityProtocol": "8ef3bb5b075cb2fb02902295abf86baa10a3341b36326d1873f12571e1c79d6c",
+    "compatibilityResult": "866b761bdf17b2f0b2af99d3919675871efad7620f9a362532f638cf94612970",
+    "compatibilityAudit": "ee0cd61b16ced9ea0e9486fb357f957de688bdb959cf13b801b1f919525c9671"
+  }
+}
