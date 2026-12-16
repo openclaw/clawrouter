@@ -71,6 +71,23 @@ A recorded-output replay exercised the test-failure path against two Go reposito
 
 Defaults are 8,192 maximum completion tokens, medium reasoning and a five-minute workflow deadline. Individual workers can set `reasoningEffort`; `reasoningEffort` also sets the fallback default. Set `relocateUniqueSearch: true` only when unique exact-search relocation is appropriate. Optional `goImportInspections` enables the existing source-bound Go import blank-line recovery; it requires qualified parser declarations and matching source digests. It does not permit arbitrary fuzzy edits.
 
-The result contains `passed`, accepted `files` (otherwise `null`), total estimated `costMicros`, `costBasis`, stage steps, worker attempts, admission summaries, complete verification summaries and pricing pins. Prompts, raw responses and verifier output are not logged by the runner. The stage label `scoped-workers` names the coordinator step; actual called models are recorded per worker.
+The result contains `passed`, accepted `files` (otherwise `null`), total estimated `costMicros`, `costBasis`, stage steps, worker attempts, admission summaries, complete verification summaries and pricing pins.
+
+Rejected admission summaries include a `reason` code. Response failures use
+`response_truncated`, `response_paused`, `response_empty`,
+`response_context_limit`, `response_unknown_stop`, `response_invalid_schema`,
+`response_unknown_content`, or `response_incomplete` for an unrecognized
+non-complete disposition. Invalid JSON, envelope shape and batch count use
+`invalid_json`, `invalid_edit_payload` and `too_many_edits`.
+
+Edit validation exposes only allow-listed validator codes, such as
+`source_anchor_mismatch`, `source_anchor_not_unique`, `invalid_line_range`,
+`overlapping_anchored_edits` and `edit_payload_too_large`. Other recognized
+validation failures fall back to `invalid_edits`; failed import recovery uses
+`import_recovery_failed`. Successful admissions have no `reason` field.
+These codes contain no provider text, search/replacement content or raw error
+diagnostics. They explain rejection; they do not authorize another retry or
+change the existing repair and fallback limits.
+ Prompts, raw responses and verifier output are not logged by the runner. The stage label `scoped-workers` names the coordinator step; actual called models are recorded per worker.
 
 This remains opt-in caller-side repair. It changes no Worker route, deployment or Fusion default. Mocked tests and replayed outputs establish integration behavior; fresh gateway calls and isolated runtime qualification are still needed before claiming a production gain.

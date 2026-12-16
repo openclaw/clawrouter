@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Explain rejected Fusion worker edits with bounded admission reason codes.
+
 - Report prospective Fusion repair cost improvements, full-test results, and failed latency gates.
 
 - Translate native Claude output-schema bounds and enforce the original constraints locally.
