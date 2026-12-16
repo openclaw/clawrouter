@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Report the corrected emitter Fusion comparison, including cheap-model sufficiency and its failed latency gate.
+
 - Document cached-source qualification and an independently held-back preservation test for further Fusion evaluation.
 
 - Add an opt-in diagnostic repair workflow with bounded cheap attempts and an original-draft strong fallback.
