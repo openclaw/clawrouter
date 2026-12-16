@@ -237,16 +237,22 @@ test('member home uses only personal report; a slow legacy pool ledger does not 
 });
 
 test('Home distinguishes a failed report from a successful access refresh and retires it on policy loss', async ({page}) => {
+  const capturedAt = fixtureNow + 250;
   let fail = false, held = true;
   await mockUsage(page, (url, reply) => {
-    const policies = held ? [{policyId:'personal', enabled:true, providers:[], budget:{configured:false, ledger:'unmetered'}}] : [];
+    const policies = held ? [{policyId:'personal', budget:{configured:false, ledger:'unmetered'}}] : [];
     if (url.pathname === '/v1/session') return reply({...fixtureResponses[url.pathname] as object, entitlements:{providers:[], policies}});
-    if (url.pathname === '/v1/session/usage') return reply({...fixtureResponses[url.pathname] as object, policies});
-    if (fail && url.pathname.endsWith('/report')) return reply({error:{message:'Usage unavailable'}},503);
+    if (url.pathname === '/v1/session/usage') return reply({...fixtureResponses[url.pathname] as object,
+      policies:policies.map(policy => ({...policy, enabled:true, providers:[], tenantId:'personal-fixture'}))});
+    if (!url.pathname.endsWith('/report')) return;
+    if (fail) return reply({error:{message:'Usage unavailable'}},503);
+    const value = completeDisplayReport(fixtureReport(url.searchParams), url.searchParams);
+    value.coverage.capturedBetween.to = capturedAt;
+    return reply({kind:'complete', value});
   });
   await page.goto('/dashboard/home');
   const captured = summary(page).locator('time'), header = page.locator('.connectionMeta');
-  const stamp = new Date(fixtureNow).toISOString();
+  const stamp = new Date(capturedAt).toISOString();
   await expect(captured).toHaveAttribute('datetime', stamp);
   fail = true;
   await page.clock.setFixedTime(fixtureNow + 30_000);
