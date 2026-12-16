@@ -1,0 +1,121 @@
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import test from 'node:test';
+import {SourceDiscovery} from '../scripts/fusion-source-discovery.mjs';
+import {anchoredSources} from '../scripts/fusion-anchored-edits.mjs';
+
+const hash = value => createHash('sha256').update(value).digest('hex');
+const revision = 'a'.repeat(40);
+const files = [
+  {path: 'README.md', content: 'base documentation'},
+  {path: 'src/parser.go', content: 'package parser\nfunc Parse() {}\nfunc Format() {}'},
+  {path: 'src/parser_test.go', content: 'package parser\nfunc TestParse() {}'},
+  {path: 'src/util.go', content: 'package parser\nfunc Helper() {}'},
+];
+const session = options => new SourceDiscovery({files, sourceRevision: revision, ...options});
+
+test('discovers files, searches and reads before freezing a worker handoff', () => {
+  const discovery = session();
+  const listing = discovery.execute({action: 'list', prefix: 'src/', limit: 2});
+  assert.deepEqual(listing.matches.map(file => file.path), ['src/parser.go', 'src/parser_test.go']);
+  assert.equal(listing.nextOffset, 2);
+  const search = discovery.execute({action: 'search', query: 'func Parse'});
+  assert.deepEqual(search.matches, [{path: 'src/parser.go', line: 2}]);
+  const read = discovery.execute({action: 'read', selectors: ['src/parser.go:2-3'], pageLines: 1});
+  assert.equal(read.views[0].content, 'func Parse() {}');
+  assert.equal(read.views[0].truncated, true);
+  const selection = discovery.execute({action: 'select', editPaths: ['src/parser.go'],
+    readOnlyPaths: ['src/parser_test.go'], selectors: ['src/parser.go:2-3', 'src/parser_test.go']});
+  assert.equal(selection.sourceRevision, revision);
+  assert.equal(selection.sourceHashes['src/parser.go'], hash(files[1].content));
+  assert.deepEqual(selection.sourceWindows[0], {path: 'src/parser.go', startLine: 2, endLine: 3});
+  assert.ok(discovery.receipt().closed);
+  assert.throws(() => discovery.execute({action: 'list'}), /discovery_closed/);
+});
+
+test('captures immutable source and deterministic manifests', () => {
+  const mutable = files.map(file => ({...file}));
+  const a = new SourceDiscovery({files: mutable, sourceRevision: revision});
+  const b = new SourceDiscovery({files: [...files].reverse(), sourceRevision: revision});
+  assert.equal(a.receipt().sourceManifestSha256, b.receipt().sourceManifestSha256);
+  mutable[1].content = 'changed';
+  assert.equal(a.execute({action: 'read', selectors: ['src/parser.go']}).views[0].content, files[1].content);
+});
+
+test('receipts retain hashes, not source or search text', () => {
+  const discovery = session();
+  discovery.execute({action: 'search', query: 'base documentation'});
+  discovery.execute({action: 'read', selectors: ['README.md']});
+  const receipt = discovery.receipt();
+  assert.doesNotMatch(JSON.stringify(receipt), /documentation|README|query/);
+  assert.equal(receipt.actions.length, 2);
+  assert.ok(receipt.actions.every(action => /^[a-f0-9]{64}$/.test(action.outputSha256)));
+  assert.throws(() => { receipt.actions.push({}); }, TypeError);
+});
+
+test('invalid actions and unserializable inputs consume the action budget', () => {
+  const discovery = session({maxActions: 2});
+  assert.throws(() => discovery.execute({action: 'execute', command: 'anything'}), /invalid_discovery_action/);
+  const circular = {action: 'list'};
+  circular.self = circular;
+  assert.throws(() => discovery.execute(circular), /invalid_discovery_request/);
+  assert.equal(discovery.receipt().actions.length, 2);
+  assert.throws(() => discovery.execute({action: 'list'}), /discovery_action_limit/);
+});
+
+test('rejects traversal, duplicate paths and unpinned sources', () => {
+  for (const path of ['/x', '../x', 'a/../x', '.git/config', 'a\\x', 'a:x']) {
+    assert.throws(() => new SourceDiscovery({files: [{path, content: ''}], sourceRevision: revision}), /invalid_discovery_file/);
+  }
+  assert.throws(() => session({sourceRevision: 'main'}), /invalid_discovery_revision/);
+  assert.throws(() => session({files: [files[0], files[0]]}), /duplicate_discovery_path/);
+  assert.throws(() => session({files: [{path: 'x', content: Buffer.from('x')}]}), /invalid_discovery_file/);
+});
+
+test('rejects unknown inputs, selectors and overlapping windows', () => {
+  const discovery = session();
+  for (const request of [
+    {action: 'list', extra: true}, {action: 'search', query: ''}, {action: 'list', prefix: '../'},
+    {action: 'read', selectors: ['missing.go']}, {action: 'read', selectors: ['src/parser.go:4-5']},
+    {action: 'select', editPaths: ['src/parser.go'], readOnlyPaths: ['src/parser.go']},
+    {action: 'select', editPaths: ['src/parser.go'], selectors: ['README.md']},
+    {action: 'select', editPaths: ['src/parser.go'], selectors: ['src/parser.go:1-2', 'src/parser.go:2-3']},
+  ]) assert.throws(() => discovery.execute(request));
+  assert.equal(discovery.receipt().closed, false);
+});
+
+test('supports explicit source windows without weakening full-source hashes', () => {
+  const content = 'x'.repeat(3000) + '\nsmall\n' + 'y'.repeat(3000);
+  const discovery = session({files: [{path: 'large.go', content}], maxSelectedBytes: 1024});
+  assert.throws(() => discovery.execute({action: 'select', editPaths: ['large.go']}), /discovery_selection_limit/);
+  const selected = discovery.execute({action: 'select', editPaths: ['large.go'], selectors: ['large.go:2-2']});
+  assert.equal(selected.sourceHashes['large.go'], hash(content));
+  assert.deepEqual(selected.sourceWindows, [{path: 'large.go', startLine: 2, endLine: 2}]);
+  assert.throws(() => { selected.editPaths[0] = 'changed'; }, TypeError);
+});
+
+test('bounds tool output and allows a narrower retry', () => {
+  const discovery = session({files: [{path: 'large.go', content: 'x'.repeat(3000) + '\nsmall'}], maxResultBytes: 1024});
+  assert.throws(() => discovery.execute({action: 'read', selectors: ['large.go']}), /discovery_output_limit/);
+  assert.equal(discovery.execute({action: 'read', selectors: ['large.go:2-2']}).views[0].content, 'small');
+});
+
+test('newline-terminated windows feed the anchored worker without a phantom line', () => {
+  const source = [{path: 'x.go', content: 'package p\n'}];
+  const discovery = session({files: source});
+  const read = discovery.execute({action: 'read', selectors: ['x.go'], pageLines: 1});
+  assert.equal(read.views[0].totalLines, 1);
+  assert.equal(read.views[0].truncated, false);
+  const selection = discovery.execute({action: 'select', editPaths: ['x.go']});
+  assert.deepEqual(selection.sourceWindows, [{path: 'x.go', startLine: 1, endLine: 1}]);
+  const worker = anchoredSources({editPaths: ['x.go']}, source, {windows: { 'x.go': selection.sourceWindows.map(({startLine, endLine}) => ({startLine, endLine})) }});
+  assert.equal(worker[0].lineCount, 1);
+  assert.equal(worker[0].content, '1|package p\n');
+});
+
+test('empty files are listed but cannot supply anchored read or edit windows', () => {
+  const discovery = session({files: [{path: 'empty.go', content: ''}]});
+  assert.equal(discovery.execute({action: 'list'}).matches[0].bytes, 0);
+  assert.throws(() => discovery.execute({action: 'read', selectors: ['empty.go']}), /empty_discovery_source/);
+  assert.throws(() => discovery.execute({action: 'select', editPaths: ['empty.go']}), /empty_discovery_source/);
+});

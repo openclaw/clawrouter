@@ -1,0 +1,59 @@
+# Source discovery before scoped Fusion repairs
+
+`SourceDiscovery` in `scripts/fusion-source-discovery.mjs` provides read-only
+tools for choosing worker files from a caller-verified base snapshot. It does
+not require known edit paths, call a model, execute repository code, or modify
+files. Supply only base-revision text files. Keep evaluator patches, added tests,
+reference paths and recorded outcomes outside this input.
+
+```js
+const discovery = new SourceDiscovery({files: baseFiles, sourceRevision});
+const candidates = discovery.execute({action: 'search', query: 'Parse'});
+const context = discovery.execute({action: 'read', selectors: ['src/parser.go:1-100']});
+const selection = discovery.execute({
+  action: 'select',
+  editPaths: ['src/parser.go'],
+  readOnlyPaths: ['src/parser_test.go'],
+  selectors: ['src/parser.go:1-100', 'src/parser_test.go'],
+});
+```
+
+The caller supplies the issue text to its discovery model and relays these tool
+results. Model calls still need the existing transport's pricing, reservations,
+timeout and usage settlement. This helper's byte ceilings are source-content
+bounds, not complete wire-request cost estimates.
+
+Supported actions:
+
+- `list`: optional path prefix, result offset and limit. Returns sorted file
+  paths, byte sizes and source hashes, with a next-page offset.
+- `search`: a nonempty literal query, result offset and limit. Searches the full
+  supplied snapshot and returns each matching file's first matching line. It is
+  case-sensitive and does not accept executable patterns.
+- `read`: at most three paths and twelve selectors, with an optional page size
+  up to 400 lines. Selectors use `path` or `path:start-end`. This reuses the
+  existing bounded source viewer. Oversized output fails so the caller can ask
+  for a narrower range.
+- `select`: up to eight existing edit paths and twelve read-only paths. Optional
+  selectors bind nonoverlapping source windows, at most three per file. Every
+  selected path must have a view; no view may name an unselected file.
+
+By default a session permits twelve attempted actions, 16 KiB per result and
+64 KiB of selected source. A successful selection closes the session. Its
+immutable result includes the base revision, deterministic manifest hash, full
+original-file hashes, selected paths and source windows. Use those fields to
+construct a scoped worker roster, while keeping the original complete files
+for anchored-edit validation. The worker adapter remains responsible for
+enforcing edit/read-only roles and its own input limits.
+
+`receipt()` returns action kinds and input/output hashes, without raw queries or
+source text. The helper makes an immutable copy of the supplied strings; later
+mutations to the caller's file array cannot change discovery results. It does
+not authenticate the claimed Git revision or isolate an incorrectly supplied
+snapshot. Creating new files is outside this existing-file selection helper.
+Empty files appear in listings but cannot supply anchored read/edit windows.
+Window line counts and byte accounting use the same line representation as the
+anchored worker, including original line endings and excluding a phantom final
+line after a trailing newline.
+
+Validation: `node --test test/fusion-source-discovery.test.mjs`.
