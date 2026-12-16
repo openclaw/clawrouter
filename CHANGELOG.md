@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Add a caller-side Fusion gateway transport with pre-dispatch preparation, bounded responses and explicit unknown-call outcomes.
+
 - Report the four-pair mixed-model replication, including its smaller usage-priced cost gain and per-pair variation.
 
 - Record the scoped mixed-model repair study, including lower cost on one qualified task and its limited timing evidence.
