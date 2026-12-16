@@ -1,7 +1,7 @@
 import { personalFixtureCatalog } from "./catalog-fixture";
 import { expect, test } from "@playwright/test";
 import type { ProviderAccess } from "../src/ui-types";
-import { fixtureResponses } from "./fixtures/personal-usage";
+import { fixtureResponses } from "./fixtures/session";
 
 for (const allowed of [false, true]) {
   test(`an unavailable member access check recovers to ${allowed ? "granted" : "denied"} without sending the draft`, async ({ page }) => {

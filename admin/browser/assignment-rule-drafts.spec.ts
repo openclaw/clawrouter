@@ -27,7 +27,6 @@ async function fixture(page: Page, additionalRules: AssignmentRule[] = []) {
     const bodies: Record<string, unknown> = {
       "/v1/providers": { providers: [] }, "/v1/routes": { openaiCompatible: [], manifestProxy: [] },
       "/v1/session": { authenticated: true, auth: "cloudflare_access", role: "admin", email: state.email, entitlements: { providers: [] } },
-      "/v1/admin/usage": { policies: [], usage: { ledger: "ready", summary: { requestCount: 0, successCount: 0, errorCount: 0, inputTokens: 0, outputTokens: 0, totalTokens: 0, actualCostMicros: 0 }, providers: [], daily: [], events: [] } },
       "/v1/session/credentials": { credentials: [] }, "/v1/session/usage": { policies: [] }, "/v1/admin/bootstrap": state.bootstrap(),
     };
     await route.fulfill({ status: path in bodies ? 200 : 404, json: bodies[path] ?? {} });

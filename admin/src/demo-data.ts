@@ -1,12 +1,10 @@
 import { accessMap, effectiveAccess, policyCoversProvider, policyUsageFallback, readinessMap, tenantSummaryFallback } from "./domain";
 import { demoCatalog, demoModel } from "./demo-catalog";
 import { adminOverviewFromPolicies, serviceItems } from "./ui-helpers";
-import { addUsageCounters, usageDayMs } from "./usage-analytics";
 import type { ClientCatalog } from "../../shared/contracts";
 import type {
   AccessPolicy, AccessRole, AccessUser, AssignmentRule, EntitlementsResponse, FusionConfig, PolicyBinding,
   ProviderAccess, ProviderConnection, ProviderReadiness, ProviderRow, ProxyCredential, RouteCatalog, UpstreamGrant,
-  UsageAuditEvent, UsageDailySummary, UsageSnapshot, UsageSummary,
 } from "./ui-types";
 
 const demoDisabledProviderIds = new Set(["aws-bedrock", "cloudflare-ai-gateway"]);
@@ -41,102 +39,6 @@ export function demoClientCatalog(principalId: string, access: ProviderAccess[])
     });
     return { id: row.provider, displayName: row.displayName, allowed: true, executable: row.readiness.executable, openaiCompatible: row.readiness.openaiCompatible, nativeBaseUrl: null, policies: row.policies, readiness: row.readiness, connectionTypes: [], routes: [], models, offers };
   }) };
-}
-
-export function demoUsageSnapshot(): UsageSnapshot {
-  const now = Date.now();
-  const summary = { requestCount: 1284, successCount: 1247, errorCount: 37, inputTokens: 1_482_402, outputTokens: 382_151, totalTokens: 1_864_553, actualCostMicros: 8_432_100 };
-  const events: UsageAuditEvent[] = [
-    demoUsageEvent("usage_fusion_final", now - 18_000, "admin@example.com", "maintainer_models", "openai", "llm.chat", "openai/gpt-4.1-mini", 200, 690, 1900, "success", 1512, {
-      request_id: "req_fusion_7",
-      compound_request_id: "req_fusion_7",
-      compound_request_stage: "fusion_synthesizer",
-      compound_request_index: null,
-      compound_request_size: 3,
-      compound_request_started_at_ms: now - 19_100,
-      cost_basis: "manifest_pricing",
-    }),
-    demoUsageEvent("usage_fusion_adviser_2", now - 18_420, "admin@example.com", "maintainer_models", "openai", "llm.chat", "openai/gpt-4.1-mini", 503, 244, 0, "provider_error", 0, {
-      request_id: "fusion-adviser-2-demo",
-      compound_request_id: "req_fusion_7",
-      compound_request_stage: "fusion_adviser",
-      compound_request_index: 2,
-      compound_request_size: 3,
-      compound_request_started_at_ms: now - 19_100,
-      cost_basis: "manifest_pricing",
-    }),
-    demoUsageEvent("usage_fusion_adviser_1", now - 18_510, "admin@example.com", "maintainer_models", "local-openai", "llm.chat", "local/qwen3:8b", 200, 410, 0, "success", 846, {
-      request_id: "fusion-adviser-1-demo",
-      compound_request_id: "req_fusion_7",
-      compound_request_stage: "fusion_adviser",
-      compound_request_index: 1,
-      compound_request_size: 3,
-      compound_request_started_at_ms: now - 19_100,
-      cost_basis: "manifest_pricing",
-    }),
-    demoUsageEvent("usage_6", now - 26_000, "admin@example.com", "maintainer_models", "openai", "llm.responses", "gpt-5.4", 200, 842, 1000, "success", 1814, {
-      agent_id: "codex/reviewer",
-      parent_agent_id: "codex/orchestrator",
-      project_id: "clawrouter",
-      client: "codex",
-      session_id: "session_7fa2",
-      cost_basis: "model_pricing",
-      pricing_ref: "openai-gpt-5.4-standard-2026-06-19",
-    }),
-    demoUsageEvent("usage_5", now - 74_000, "maintainer@example.com", "maintainer_models", "anthropic", "llm.messages", "claude-sonnet-4-5", 200, 1180, 1000, "success", 2631, {
-      agent_id: "claude/refactor",
-      parent_agent_id: "claude/orchestrator",
-      project_id: "clawrouter",
-      client: "claude-code",
-      session_id: "session_293b",
-      cost_basis: "model_pricing",
-      pricing_ref: "anthropic-claude-sonnet-4-5-standard-2026-06-19",
-    }),
-    demoUsageEvent("usage_4", now - 146_000, "admin@example.com", "openclaw_tools", "tavily", "web.search", null, 200, 436, 500, "success", 0),
-    demoUsageEvent("usage_3", now - 318_000, "research@example.com", "user_research", "google-gemini", "llm.generate", "gemini-default", 429, 218, 0, "provider_error", 0),
-    demoUsageEvent("usage_2", now - 522_000, "admin@example.com", "maintainer_models", "openrouter", "llm.chat", "openrouter/auto", 200, 1640, 1000, "success", 3250),
-    demoUsageEvent("usage_1", now - 816_000, "maintainer@example.com", "openclaw_tools", "replicate", "media.predict", null, 502, 904, 0, "provider_error", 0),
-  ];
-  return {
-    ledger: "ready",
-    summary,
-    providers: [
-      { provider: "openai", requestCount: 604, successCount: 596, errorCount: 8, totalTokens: 904_814, actualCostMicros: 3_904_000 },
-      { provider: "anthropic", requestCount: 382, successCount: 374, errorCount: 8, totalTokens: 612_201, actualCostMicros: 3_120_000 },
-      { provider: "tavily", requestCount: 174, successCount: 170, errorCount: 4, totalTokens: 0, actualCostMicros: 870_000 },
-      { provider: "openrouter", requestCount: 88, successCount: 82, errorCount: 6, totalTokens: 347_538, actualCostMicros: 538_100 },
-      { provider: "replicate", requestCount: 36, successCount: 25, errorCount: 11, totalTokens: 0, actualCostMicros: 0 },
-    ],
-    daily: syntheticUsageTimeline(now, summary),
-    events,
-  };
-}
-
-export function demoUsageEvent(id: string, occurredAt: number, principal: string, policy: string, providerId: string, capability: string, model: string | null, statusCode: number, durationMs: number, cost: number, status: string, tokens: number, attribution: Partial<UsageAuditEvent> = {}): UsageAuditEvent {
-  return {
-    id,
-    type: "clawrouter.usage.v1",
-    occurred_at_ms: occurredAt,
-    tenant_id: principal === "research@example.com" ? "research" : "openclaw",
-    policy_id: policy,
-    credential_id: null,
-    principal_id: principal,
-    auth_type: "access",
-    key_id: "",
-    request_id: `req_${id.slice(-1)}`,
-    provider: providerId,
-    capability,
-    model,
-    input_tokens: tokens ? Math.round(tokens * 0.7) : null,
-    output_tokens: tokens ? Math.round(tokens * 0.3) : null,
-    total_tokens: tokens,
-    reserved_cost_micros: cost,
-    actual_cost_micros: cost,
-    status_code: statusCode,
-    duration_ms: durationMs,
-    status,
-    ...attribution,
-  };
 }
 
 export function demoData() {
@@ -219,18 +121,14 @@ export function demoData() {
   entitlements.catalog = demoClientCatalog(session.email, entitlements.providers);
   const accessByProvider = accessMap(entitlements);
   const readinessByProvider = readinessMap(entitlements.providers.map((item) => item.readiness));
-  const usageRows = keys.map(policyUsageFallback);
-  const usage = demoUsageSnapshot();
   const tenants = tenantSummaryFallback(keys, credentials);
   const overview = adminOverviewFromPolicies(keys, credentials, providers, routes);
-  return { session, providers, routes, keys, credentials, connections, upstreamGrants, assignmentRules, fusion, users, bindings, overview, tenants, usageRows, usage, entitlements, services: serviceItems(providers, routes, readinessByProvider, accessByProvider), models };
+  return { session, providers, routes, keys, credentials, connections, upstreamGrants, assignmentRules, fusion, users, bindings, overview, tenants, entitlements, services: serviceItems(providers, routes, readinessByProvider, accessByProvider), models };
 }
 
-export function projectUserDemo(data: Pick<ReturnType<typeof demoData>, "keys" | "bindings" | "services" | "usage" | "session" | "entitlements" | "credentials">, user: AccessUser) {
+export function projectUserDemo(data: Pick<ReturnType<typeof demoData>, "keys" | "bindings" | "services" | "session" | "entitlements" | "credentials">, user: AccessUser) {
   const effective = effectiveAccess(user, data.keys, data.bindings, data.services);
   const providerIds = new Set(effective.services.map((service) => service.provider));
-  const providerUsage = data.usage.providers.filter((provider) => providerIds.has(provider.provider));
-  const summary = providerUsage.reduce<UsageSummary>(addUsageCounters, { requestCount: 0, successCount: 0, errorCount: 0, inputTokens: 0, outputTokens: 0, totalTokens: 0, actualCostMicros: 0 });
   const contentRetention = {
     enabled: !user.contentRetentionDisabled && effective.policies.some((policy) => policy.retainRequestContent),
     retentionDays: 30,
@@ -251,7 +149,6 @@ export function projectUserDemo(data: Pick<ReturnType<typeof demoData>, "keys" |
   return {
     entitlements,
     usageRows: effective.policies.map(policyUsageFallback),
-    usage: { ...data.usage, summary, providers: providerUsage, daily: syntheticUsageTimeline(Date.now(), summary), events: [] },
     credentials: data.credentials.filter((credential) => credential.principalId === user.email),
     policyIds: effective.policies.filter((policy) => policy.enabled).map((policy) => policy.policyId),
   };
@@ -288,34 +185,4 @@ export function demoReadiness(provider: ProviderRow, routes: RouteCatalog): Prov
     status,
     reasons: status === "verified" ? [] : status === "disabled" ? ["Provider connection is disabled by an administrator."] : status === "grant_required" ? ["OAuth grant required before service calls can run."] : status === "missing_config" ? ["Provider config is not present in the runtime environment."] : ["Provider is declared but has no executable route."],
   };
-}
-
-function syntheticUsageTimeline(now: number, summary: UsageSummary): UsageDailySummary[] {
-  const today = Math.floor(now / usageDayMs) * usageDayMs;
-  const weights = [31, 34, 29, 36, 39, 33, 27, 41, 44, 38, 46, 49, 43, 35, 52, 55, 48, 58, 62, 54, 47, 64, 69, 61, 73, 67, 76, 81, 72, 88];
-  const requestSeries = distributeTotal(summary.requestCount, weights);
-  const errorSeries = distributeTotal(summary.errorCount, weights.map((weight, index) => weight * (index % 7 === 2 ? 2 : 1)));
-  const tokenSeries = distributeTotal(summary.totalTokens, weights.map((weight, index) => weight * (index % 5 === 0 ? 1.18 : 1)));
-  const costSeries = distributeTotal(summary.actualCostMicros, weights.map((weight, index) => weight * (index % 6 === 4 ? 1.25 : 1)));
-  const unpricedSeries = distributeTotal(summary.unpricedRequestCount ?? 0, weights);
-  return weights.map((_, index) => ({
-    dayStartMs: today - (weights.length - index - 1) * usageDayMs,
-    requestCount: requestSeries[index],
-    successCount: requestSeries[index] - errorSeries[index],
-    errorCount: errorSeries[index],
-    totalTokens: tokenSeries[index],
-    actualCostMicros: costSeries[index],
-    unpricedRequestCount: unpricedSeries[index],
-  }));
-}
-
-function distributeTotal(total: number, weights: number[]) {
-  const sum = weights.reduce((value, weight) => value + weight, 0);
-  const values = weights.map((weight) => Math.floor((total * weight) / sum));
-  let remainder = total - values.reduce((value, amount) => value + amount, 0);
-  for (let index = values.length - 1; remainder > 0; index = (index - 1 + values.length) % values.length) {
-    values[index] += 1;
-    remainder -= 1;
-  }
-  return values;
 }

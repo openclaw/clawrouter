@@ -1,6 +1,6 @@
 import { addFixtureSessionCatalog } from "./catalog-fixture";
 import { expect, test, type Page } from "@playwright/test";
-import { fixtureResponses } from "./fixtures/personal-usage";
+import { fixtureResponses } from "./fixtures/session";
 
 const voice = "mixed/voice-studio", firstChat = "mixed/chat-default", secondChat = "mixed/chat-pro";
 const fallbackLabel = "Open " + firstChat + " in Playground";

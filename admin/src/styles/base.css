@@ -145,21 +145,6 @@ button.consoleRetry[aria-disabled="true"],
   color: var(--bad);
 }
 
-.tableAction {
-  min-height: 28px;
-  border-color: var(--line);
-  background: var(--surface-raised);
-  color: var(--ink);
-  padding: 4px 10px;
-  font-size: 11.5px;
-}
-
-.tableAction:hover:not(:disabled) {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-  color: var(--accent);
-}
-
 .iconButton {
   width: 28px;
   min-width: 28px;

@@ -25,7 +25,7 @@ interface Dependencies {
   refresh: () => Promise<void>;
   refreshPolicyMetadata: () => Promise<void>;
   refreshUpstreamMetadata: (ownsOperation: () => boolean) => Promise<void>;
-  syncDemoAdmin: (policies: AccessPolicy[], credentials: ProxyCredential[], providers: ProviderRow[], routes: RouteCatalog, syncRows?: boolean) => void;
+  syncDemoAdmin: (policies: AccessPolicy[], credentials: ProxyCredential[], providers: ProviderRow[], routes: RouteCatalog) => void;
 }
 
 type AdminRecords = Omit<AdminBootstrapResponse, "providers" | "overview" | "tenants">;

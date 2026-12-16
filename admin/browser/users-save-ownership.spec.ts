@@ -37,7 +37,6 @@ async function openUsers(page: Page, owners = [ada, bea]) {
       '/v1/session': {authenticated:true, role:'admin', auth:'cloudflare_access', email:state.admin, tenantId:'default', entitlements:{providers:[]}},
       '/v1/providers': {providers:[]}, '/v1/routes': {openaiCompatible:[],manifestProxy:[]},
       '/v1/session/credentials': {credentials:[]}, '/v1/session/usage': {policies:[]},
-      '/v1/admin/usage': {policies:[], usage:{ledger:'ready', providers:[], daily:[], events:[], summary:{requestCount:0, totalTokens:0, actualCostMicros:0}}},
       '/v1/admin/bootstrap': {policies:[{policyId:'team_policy',tenantId:'default',enabled:true,providers:[],grantRouting:{eligibleGrants:{}}}],
         credentials:[], connections:[], users:state.users, bindings:state.bindings, grants:[], rules:[], providers:[], tenants:[], overview:null,
         fusion:{enabled:false,adviserModels:[],aggregatorModel:''}},

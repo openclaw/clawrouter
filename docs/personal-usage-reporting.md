@@ -1,14 +1,8 @@
 # Personal usage reporting
 
-The dashboard uses `GET /v1/session/usage/report` with `intent=summary` for
-Home and `intent=browse` for My usage. Activity reads a page of events only
-on the Activity tab. Downloads are available in the admin usage report, not My usage.
-The access refresh indicator is not a report timestamp.
-
-A transient failure is refreshed automatically while the page is visible or on
-reconnection. Previous figures show the scope of the last successful report.
-A capacity refusal is not zero usage: narrow the period or filters. Confirmed
-access loss clears the previous report and activity.
+The personal reporting API supports `intent=summary` and `intent=browse`.
+The console does not request these reports. Key activity and policy budgets
+use separate reads. A capacity refusal is not zero usage.
 
 When a complete read is unavailable, `ClawRouter-Usage-Failure` identifies the
 stage. `reserve` is the browse/export reservation, `capture` opens and measures
@@ -39,7 +33,7 @@ Quota refreshes may use `GET /v1/session/usage?budgets_only=true`. The existing 
 - `GET /v1/session/usage/report` → `PersonalUsageReport`.
 - `GET /v1/session/usage/events` → `PersonalUsageEvents`.
 
-These unmarked requests retain the legacy bare responses and v1 cursor continuation contract. The complete dashboard protocol opts in on the same report route with `intent=summary|browse|export`; complete events supply the returned `cut` (plus their opaque cursor when paging). `GET /v1/session/usage/validate` and `DELETE /v1/session/usage/report` are complete-protocol operations. Invalid explicit intents/cuts are rejected, never retried as legacy requests. The console supplies these markers for both home summaries and full reports.
+These unmarked requests retain the legacy bare responses and v1 cursor continuation contract. The complete reporting protocol opts in on the same report route with `intent=summary|browse|export`; complete events supply the returned `cut` (plus their opaque cursor when paging). `GET /v1/session/usage/validate` and `DELETE /v1/session/usage/report` are complete-protocol operations. Invalid explicit intents/cuts are rejected, never retried as legacy requests. The console supplies these markers for both home summaries and full reports.
 
 See `shared/usage-report.ts` for the response allowlist. Existing usage APIs are unchanged. Neither endpoint accepts an owner, tenant, credential owner, or policy selector. The verified browser session supplies the principal and currently held enabled policies; SQL also requires the exact event tenant and policy. A proxy key alone cannot authenticate these endpoints. Responses are private/no-store. Reporting reads never contact providers or fetch retained content.
 
@@ -124,10 +118,3 @@ Limits still apply to the aggregate itself. A shard whose 30-day range needs mor
     node --test worker/test/usage-report.test.mjs worker/test/usage-report-runtime.test.mjs worker/test/usage-report-migrate.test.mjs worker/test/usage-report-transition.test.mjs
 
 `worker/test/usage-report-fixture.mjs` exports `usageReportFixture` (in-memory Node SQLite, synthetic-only metadata), query/ingest/migrate/report/events helpers and SQL query capture. `queryUsageReport`, `queryUsageEvents`, `parseUsageReportQuery`, `mergeUsageReports` and `mapUsageShards` are exported for repeatable cardinality/EXPLAIN/timing harnesses. Benchmark both immediate baseline-to-candidate read-through **before any apply** and the fully projected typed path after separately explicit local migration. Include owner cardinality, non-owner cardinality, selected range, dimensions, result count, cold/warm timing and index-plan evidence. Do not benchmark historical JSON migration as report latency. `worker/test/usage-report-transition.test.mjs` proves an indexed owner/time SEARCH, a single canonical owner scan unaffected by 12,000 non-owner rows (including malformed unrelated JSON), bounded selected raw event pages, sparse-projection exact-once behavior, and SQL/JavaScript projection parity across cost classes and invalid/missing token counters.
-
-
-## Console behavior
-
-Members see **My usage** in the console and the same personal summary on their home dashboard. Administrators open **My usage** from the existing administration Usage page; their gateway overview/navigation stays unchanged. Pool usage does not appear in member analytics; only the explicitly labeled budget panel contains shared-pool context. The quota request uses `budgets_only=true`. Key activity is a separate owner-scoped read: calls and tokens cover seven UTC calendar days including today. Last activity checks at most 64 recent events per key in its current policy and location. Unknown does not mean unused.
-
-Home refreshes its visible personal report every 30 seconds; inactive/hidden pages do no periodic reporting work. Seven/30-day presets advance their end instant on Refresh. A custom range is pinned and preserved on Refresh. Full report/detail pagination stays on its displayed range until explicit refresh, so inspection does not jump between periods. Summary, events and export work remain independent. The displayed report-generation timestamp is separate from the access-metadata refresh timestamp.

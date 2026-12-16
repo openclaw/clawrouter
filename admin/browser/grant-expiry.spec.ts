@@ -1,5 +1,4 @@
 import snapshot from "../../worker/generated/provider-snapshot.json" with { type: "json" };
-import { emptyUsageSnapshot } from "../../worker/usage-sharding";
 import { expect, test, type Page } from "@playwright/test";
 
 const now = new Date("2030-01-01T00:00:00Z");
@@ -13,7 +12,7 @@ async function fixture(page: Page, fields: Record<string, unknown> | Record<stri
     const url = new URL(route.request().url());
     const path = url.pathname;
     if (path === "/v1/session/usage" && url.search === "?budgets_only=true") {
-      await route.fulfill({ json: { session, policies: [], usage: emptyUsageSnapshot("not_requested") } });
+      await route.fulfill({ json: { session, policies: [] } });
       return;
     }
     if (failed && path === "/v1/admin/bootstrap") { await route.fulfill({ status: 503, json: { error: { message: "fixture read unavailable" } } }); return; }
@@ -21,7 +20,6 @@ async function fixture(page: Page, fields: Record<string, unknown> | Record<stri
       "/v1/providers": { providers: snapshot.providers.filter(provider => provider.id === "anthropic") }, "/v1/routes": { openaiCompatible: [], manifestProxy: [] },
       "/v1/session": { ...session, entitlements: { providers: [] } },
       "/v1/session/credentials": { credentials: [] },
-      "/v1/admin/usage": { policies: [], usage: emptyUsageSnapshot() },
       "/v1/admin/bootstrap": { policies: [policy], credentials: [], users: [], bindings: [], grants: [...logins, { ...grant, key: "oauth/pool/setup", tokenRef: "setup", label: "Healthy fallback", hasRefreshToken: false }], rules: [], providers: [], connections: [], fusion: { enabled: false, adviserModels: [], aggregatorModel: "" }, overview: null, tenants: [] },
       "/v1/admin/upstream-grants/usage": { days: 7, retentionDays: 30, grants: [], lanes: [], daily: [] },
     };

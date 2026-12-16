@@ -135,9 +135,7 @@ export function useSession() {
     const source = focused.getBoundingClientRect();
     // A clipped source is no longer tracking the keyboard: preserve the independently scrolled rail.
     if (source.left < rail.left || source.right > rail.right || source.top < rail.top || source.bottom > rail.bottom) return;
-    const target = nav.querySelector<HTMLButtonElement>(`button[data-console-view="${next}"]`)
-      // Administrators reach personal usage through Usage; members have a direct item.
-      ?? (next === "my-usage" ? nav.querySelector<HTMLButtonElement>('button[data-console-view="usage"]') : null);
+    const target = nav.querySelector<HTMLButtonElement>(`button[data-console-view="${next}"]`);
     // The shell reveals the current item in a horizontal rail without moving the document.
     if (target && target !== focused) target.focus({ preventScroll: nav.scrollWidth > nav.clientWidth });
   }

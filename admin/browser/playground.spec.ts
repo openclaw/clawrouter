@@ -592,12 +592,7 @@ const bootstrap: Record<string, unknown> = {
     authenticated: true, auth: "cloudflare_access", role: "user", email: "user@example.com", entitlements: { providers: entitlements },
   },
   "/v1/session/credentials": { credentials: [] },
-  "/v1/session/usage": {
-    policies: [], usage: {
-      ledger: "ready", providers: [], daily: [], events: [],
-      summary: { requestCount: 0, successCount: 0, errorCount: 0, inputTokens: 0, outputTokens: 0, totalTokens: 0, actualCostMicros: 0 },
-    },
-  },
+  "/v1/session/usage": { policies: [] },
 };
 
 addFixtureSessionCatalog(bootstrap);

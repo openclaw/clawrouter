@@ -1,5 +1,4 @@
 import { fixtureCatalog, chooseFixtureOffer } from "./catalog-fixture";
-import { openLegacyUsage } from "./fixtures/legacy-usage";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
@@ -18,13 +17,12 @@ test("bootstrap authentication loss removes protected data before siblings or lo
   sibling.release(); login.release();
 });
 
-for (const operation of ["create", "rotate", "revoke", "policy", "content"] as const) {
+for (const operation of ["create", "rotate", "revoke", "policy"] as const) {
   test(`admin ${operation} authentication loss uses the same gate without replay`, async ({ page }) => {
     const state = await fixture(page);
-    await open(page, operation === "content" ? "/dashboard/usage" : "/dashboard/access?resource=credentials");
+    await open(page, "/dashboard/access?resource=credentials");
     const path = operation === "create" ? "/v1/admin/credentials"
       : operation === "policy" ? "/v1/admin/policies/team_policy"
-      : operation === "content" ? "/v1/admin/content"
       : `/v1/admin/credentials/owned_key/${operation}`;
     state.replies.set(path, authError("admin_unauthorized"));
     if (operation === "create") {
@@ -34,8 +32,7 @@ for (const operation of ["create", "rotate", "revoke", "policy", "content"] as c
     } else if (operation === "policy") {
       await page.getByRole("tab", { name: /^Policies/ }).click();
       await page.getByRole("button", { name: "Save policy", exact: true }).click();
-    } else if (operation === "content") await page.getByRole("button", { name: "View", exact: true }).click();
-    else {
+    } else {
       await page.getByRole("button", { name: /\bowned_key\b/ }).click();
       await page.getByRole("button", { name: operation === "rotate" ? "Renew credential" : "Revoke credential", exact: true }).click();
     }
@@ -163,20 +160,6 @@ for (const replacement of ["same", "other"] as const) {
     });
   }
 }
-
-test("retained request content is destroyed by identity replacement despite a failed new bootstrap", async ({ page }) => {
-  const state = await fixture(page);
-  await open(page, "/dashboard/usage");
-  await page.getByRole("button", { name: "View", exact: true }).click();
-  await expect(page.locator(".retainedContentPanel")).toContainText("private-request-body");
-  state.email = "second@example.com";
-  state.replies.set("/v1/admin/bootstrap", { status: 503, body: "reporting unavailable" });
-  await focus(page);
-  await expect(page.locator(".tenantSwitch strong")).toHaveText(state.email);
-  await expect(page.locator(".statusBar")).toContainText("reporting unavailable");
-  await expect(page.locator(".retainedContentPanel")).toHaveCount(0);
-  await expect(page.locator("body")).not.toContainText("private-request-body");
-});
 
 for (const mode of ["model", "service"] as const) {
   for (const replacement of ["same", "other"] as const) {
@@ -473,32 +456,28 @@ for (const scenario of ["Back before retry", "Forward during retry", "no travers
 }
 
 for (const role of ["user", "admin"] as const) {
-  test(`verified ${role} remount does not read the usage page left during sign-in`, async ({ page }) => {
+  test(`verified ${role} remount follows Back from the Dashboard while signed out`, async ({ page }) => {
     const state = await fixture(page, role);
-    await page.clock.install();
-    const nav = page.getByRole("navigation", { name: "console" });
-    const usageTitle = role === "admin" ? "Usage" : "My usage";
-    const report = role === "admin" ? "/v1/admin/usage/report" : "/v1/session/usage/report";
-    state.replies.set(report, { status: 200, json: { kind: "no_access" } });
     await open(page, "/dashboard/catalog");
-    const firstReport = page.waitForResponse(r => new URL(r.url()).pathname === report);
-    await nav.getByRole("button", { name: usageTitle, exact: true }).click();
-    await firstReport;
+    const nav = page.getByRole("navigation", { name: "console" });
+    await nav.getByRole("button", { name: "Dashboard", exact: true }).click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Dashboard");
     state.replies.set("/v1/session", authError("access_session_required"));
     await focus(page);
     await signedOut(page);
     await page.goBack();
     await expect(page).toHaveURL(url => url.pathname === "/dashboard/catalog");
+    await signedOut(page);
     state.replies.delete("/v1/session");
     const start = state.requests.length;
     await page.getByRole("button", { name: "Retry access" }).press("Enter");
     await connected(page);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Catalog");
-    // Include deferred report reads as well as the bootstrap's immediate ledger read.
-    await page.clock.runFor(300);
+    await expect(nav.locator('[aria-current="page"]')).toHaveText("Catalog");
     const readPaths = state.requests.slice(start).map(r => r.path);
-    expect(readPaths).not.toContain(report);
-    if (role === "admin") expect(readPaths).not.toContain("/v1/admin/usage");
+    expect(readPaths.filter(path => path === "/v1/session/credentials")).toHaveLength(1);
+    expect(readPaths.filter(path => path === "/v1/admin/bootstrap")).toHaveLength(role === "admin" ? 1 : 0);
+    expect(state.writes).toEqual([]);
   });
 }
 
@@ -609,7 +588,7 @@ function deferred() { let release!: () => void; const promise = new Promise<void
 async function focus(page: Page) { await page.evaluate(() => window.dispatchEvent(new Event("focus"))); }
 async function flush(page: Page) { await page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())))); }
 async function connected(page: Page) { await expect(page.locator(".connectionMeta strong")).toHaveText("Connected"); }
-async function open(page: Page, path = "/dashboard/access") { await page.goto(path); await connected(page); if (path === "/dashboard/usage") await openLegacyUsage(page); }
+async function open(page: Page, path = "/dashboard/access") { await page.goto(path); await connected(page); }
 async function signedOut(page: Page) { await expect(page.locator(".loginShell")).toContainText("Sign-in required"); await expect(page.locator(".appShell")).toHaveCount(0); }
 async function completePlayground(page: Page, index: number, text: string) {
   await page.evaluate(({ index, text }) => (window as TestWindow).playgroundRequests![index].resolve(new Response(JSON.stringify({ output_text: text }), { headers: { "content-type": "application/json" } })), { index, text });
@@ -627,7 +606,6 @@ async function fixture(page: Page, role: "admin" | "user" = "admin") {
   const readiness = { id: "test-model", displayName: "Test model", class: "test", serviceKind: "model_provider", requiredConfig: [], optionalConfig: [], missingConfig: [], configPresent: true, oauthGrantRequired: false, oauthGrantCount: 0, openaiCompatible: true, manifestRoutes: 0, modelCount: 1, executable: true, verified: true, status: "verified", reasons: [] };
   const access = providers.map((provider) => ({ provider: provider.id, displayName: provider.display_name, serviceKind: provider.service_kind, allowed: true, policies: [policy.policyId], readiness: { ...readiness, id: provider.id, displayName: provider.display_name, serviceKind: provider.service_kind } }));
   const fusion = { version: 1, modelId: "clawrouter/fusion", enabled: false, adviserModels: ["test-model/example"], aggregatorModel: "test-model/example", adviserTimeoutMs: 10000, maxOutputTokens: 100, maxInputChars: 1000, maxProposalChars: 1000, temperature: 0.7 };
-  const usage = { ledger: "ready", providers: [], daily: [], summary: { requestCount: 1, successCount: 1, errorCount: 0, inputTokens: 0, outputTokens: 0, totalTokens: 0, actualCostMicros: 0 }, events: [{ id: "event", type: "request", request_id: "retained", occurred_at_ms: Date.now(), tenant_id: "default", provider: "test-model", capability: "llm.chat", status: "success", status_code: 200, reserved_cost_micros: 0, actual_cost_micros: 0, content_retained: true, content_ref: "request-content" }] };
   const credentials = [{ credentialId: "owned_key", policyId: policy.policyId, principalId: state.email, enabled: true, active: true }];
   await page.route("**/v1**", async (route) => {
     const request = route.request(), path = new URL(request.url()).pathname, method = request.method();
@@ -640,12 +618,10 @@ async function fixture(page: Page, role: "admin" | "user" = "admin") {
       "/v1/providers": { providers },
       "/v1/routes": { openaiCompatible: [{ provider: "test-model", endpoints: ["/v1/chat/completions"], models: [{ id: "test-model/example", capabilities: ["llm.chat"], endpoints: ["/v1/chat/completions"] }] }], manifestProxy: [{ provider: "test-service", endpoint: "search", route: "/v1/proxy/test-service/search", methods: ["POST"] }] },
       "/v1/session/credentials": { credentials },
-      "/v1/session/usage": { policies: [{ ...policy, budget: { configured: false, ledger: "ready" } }], usage },
-      "/v1/admin/usage": { policies: [{ ...policy, budget: { configured: false, ledger: "ready" } }], usage },
+      "/v1/session/usage": { policies: [{ ...policy, budget: { configured: false, ledger: "ready" } }] },
       "/v1/admin/bootstrap": { policies: [policy], credentials, connections: [], users: [], bindings: [], grants: [], rules: [], providers: access.map((item) => item.readiness), tenants: [], overview: null, fusion },
       "/v1/admin/fusion/preview": { executable: true, calls: [], policyId: policy.policyId },
       "/v1/admin/upstream-grants/policies/team_policy/test-model/authorize": { authorizationUrl: "https://provider.example/authorize" },
-      "/v1/admin/content": { requestId: "retained", occurredAtMs: Date.now(), expiresAtMs: Date.now() + 60000, provider: "test-model", capability: "llm.chat", body: { input: "private-request-body" } },
     };
     if (method === "POST" && path === "/v1/admin/credentials") {
       const body = request.postDataJSON();

@@ -1,6 +1,6 @@
 import { chooseFixtureOffer, personalFixtureCatalog } from "./catalog-fixture";
 import { expect, test, type Page } from "@playwright/test";
-import { fixtureResponses } from "./fixtures/personal-usage";
+import { fixtureResponses } from "./fixtures/session";
 import { demoCatalog } from "../src/demo-catalog";
 import type { ProviderAccess, ProviderReadiness, RouteCatalog } from "../src/ui-types";
 

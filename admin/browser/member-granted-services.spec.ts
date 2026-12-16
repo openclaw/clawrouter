@@ -3,8 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 import type { ProviderAccess, ProviderRow } from '../src/ui-types';
 import { demoCatalog } from '../src/demo-catalog';
 import { personalFixtureCatalog } from './catalog-fixture';
-import { completeDisplayOutcome } from './fixtures/complete-usage';
-import { fixtureNow, fixtureReport, fixtureResponses } from './fixtures/personal-usage';
+import { fixtureNow, fixtureResponses } from './fixtures/session';
 
 // Session-scoped synthetic inventory. Failed or stale checks do not remove a callable route.
 const inventory = [
@@ -53,7 +52,6 @@ async function member(page: Page) {
       };
     }
     else if (url.pathname === '/v1/providers') body = { providers };
-    else if (url.pathname.endsWith('/usage/report')) body = completeDisplayOutcome(fixtureReport(url.searchParams), url);
     await route.fulfill({ status: body ? 200 : 404, json: body ?? {} });
   });
   return { providers, grants };

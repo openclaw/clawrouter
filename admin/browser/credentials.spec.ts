@@ -747,7 +747,6 @@ async function fixture(page: Page) {
     reject: "", rejectStatus: 409, failBootstrap: false, loseResponse: false, held: true, authLost: false, authLostPath: "", authLossReads: 0, omitEntitlements: false, holdReadPath: "", email: "admin@example.com", role: "admin", keyReads: 0, sessionReads: 0, loginReads: 0,
     holdMutation: null as Promise<void> | null, holdKeys: null as Promise<void> | null, holdSession: null as Promise<void> | null, holdLogin: null as Promise<void> | null, holdRead: null as Promise<void> | null, holdAuthLoss: null as Promise<void> | null,
   };
-  const usage = { ledger: "ready", providers: [], daily: [], events: [], summary: { requestCount: 0, successCount: 0, errorCount: 0, inputTokens: 0, outputTokens: 0, totalTokens: 0, actualCostMicros: 0 } };
   await page.route("**/v1**", async (route) => {
     const request = route.request(), path = new URL(request.url()).pathname;
     if (request.method() === "POST" || request.method() === "PUT") {
@@ -795,9 +794,8 @@ async function fixture(page: Page) {
       "/v1/routes": { openaiCompatible: [], manifestProxy: [] },
       "/v1/session": { authenticated: true, auth: "cloudflare_access", role: state.role, email: state.email, tenantId: "default", ...(!state.omitEntitlements ? { entitlements: { providers: [], policies: [{ ...policy, budget: { configured: false, ledger: "unmetered", daily: { configured: policy.dailyBudgetMicros != null, limitMicros: policy.dailyBudgetMicros ?? null, spentMicros: 2_000_000, remainingMicros: 18_000_000, resetsAt: "2026-10-19T00:00:00Z" }, weekly: { configured: policy.weeklyBudgetMicros != null, limitMicros: policy.weeklyBudgetMicros ?? null, spentMicros: 2_000_000, remainingMicros: 4_998_000_000, resetsAt: "2026-10-19T00:00:00Z" } } }] } } : {}) },
       "/v1/entitlements": { session: { authenticated: true, auth: "cloudflare_access", role: state.role, email: state.email, tenantId: "default" }, providers: [], contentRetention: { enabled: false, retentionDays: 30, policyEnabled: false, userExempt: false } },
-      "/v1/session/usage": { policies: policies.map((item) => ({ ...item, budget: { configured: false, ledger: "ready" } })), usage },
+      "/v1/session/usage": { policies: policies.map((item) => ({ ...item, budget: { configured: false, ledger: "ready" } })) },
       "/v1/session/credentials": { credentials: state.credentials.filter((item) => item.principalId === state.email) },
-      "/v1/admin/usage": { policies: [], usage },
       "/v1/admin/bootstrap": { policies: [policy, { ...policy, policyId: "another_policy" }], credentials: state.credentials, connections: [], users: [], bindings: [], grants: [], rules: [], providers: [], tenants: [], overview: null, fusion: { version: 1, modelId: "clawrouter/fusion", enabled: false, adviserModels: [], aggregatorModel: "", adviserTimeoutMs: 10000, maxOutputTokens: 100, maxInputChars: 1000, maxProposalChars: 1000, temperature: 0.7 } },
     };
     const snapshot = structuredClone(responses[path]);

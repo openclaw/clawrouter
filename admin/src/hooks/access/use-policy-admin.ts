@@ -18,7 +18,7 @@ interface Dependencies {
   routes: RouteCatalog;
   setStatus: (status: string) => void;
   refresh: () => Promise<void>;
-  syncDemoAdmin: (policies: AccessPolicy[], credentials: ProxyCredential[], providers: ProviderRow[], routes: RouteCatalog, syncRows?: boolean) => void;
+  syncDemoAdmin: (policies: AccessPolicy[], credentials: ProxyCredential[], providers: ProviderRow[], routes: RouteCatalog) => void;
 }
 
 interface PolicyDraft { selection: string; value: PolicyForm; dirty: boolean; initialized: boolean }
@@ -136,7 +136,7 @@ export function usePolicyAdmin({ request, allowDemo, gatewayOrigin, session, dem
         // A committed create owns this New draft's identity, never a replacement.
         rebaseDraft(canonical, { ...current, selection: saved.policyId });
       }
-      if (demoMode) syncDemoAdmin(rows.current, credentials, providers, routes, true);
+      if (demoMode) syncDemoAdmin(rows.current, credentials, providers, routes);
       committed = true;
       setStatus(action === "save" ? "saved policy" : "disabled policy");
     } catch (caught) {
