@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Keep mixed Go argument and assignment type errors eligible for scoped repair feedback.
+
 - Configure localized Fusion repair effort independently of the draft workers and whole-task fallback.
 
 - Expose bounded Go assignment-type feedback for optional scoped Fusion worker repairs.
