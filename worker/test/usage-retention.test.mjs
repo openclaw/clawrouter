@@ -35,7 +35,6 @@ test("expired backlog preserves receipts, rolling totals, projection coverage an
   }));
   const ledger = f.open(), cut = openUsageReportCut(sql, now - day, now);
   const expired = () => f.db.prepare("SELECT COUNT(*) AS n FROM usage_events WHERE occurred_at_ms < ?").get(cutoff).n;
-  // Roll back after capture, before cleanup has persisted a retention cutoff.
   Date.now.mock.mockImplementation(() => now - 1000);
   const replacement = event(500, now - 1000);
   assert.equal((await (await f.ingest(f.open(), replacement)).json()).outcome, "stored");

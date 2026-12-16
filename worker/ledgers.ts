@@ -499,7 +499,6 @@ export class UsageLedgerObject implements DurableObject {
     return complete ? null : `(rowid > ${last} AND rowid <= ${migration.upper_rowid})`;
   }
 
-  // Physical deletion can lag expiry. A clock rollback must not revive an expired ID.
   private retentionCutoff(now: number): number {
     const floor = first<{ retention_cutoff: number; observed_clock: number }>(this.sql.exec("SELECT retention_cutoff, observed_clock FROM usage_report_visibility WHERE id = 1"))!;
     return Math.max(Math.max(now, floor.observed_clock) - usageRetentionMs, floor.retention_cutoff);
