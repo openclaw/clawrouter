@@ -1,0 +1,12 @@
+package copystructure
+import("crypto/sha256";"encoding/hex";"encoding/json";"testing")
+type fusionNormalN struct{V int}
+type fusionNormalM fusionNormalN
+type fusionNormalP *fusionNormalN
+type fusionNormalQ *fusionNormalM
+func fusionNormalCase(which int)(ok bool){defer func(){if recover()!=nil{ok=false}}();n:=&fusionNormalN{V:7};switch which{
+case 0:type holder struct{A fusionNormalP;B *fusionNormalM};raw,err:=Copy(holder{fusionNormalP(n),(*fusionNormalM)(n)});if err!=nil{return false};dst:=raw.(holder);dst.A.V=9;return dst.B.V==9&&n.V==7
+case 1:type holder struct{A *fusionNormalM;B fusionNormalP};raw,err:=Copy(holder{(*fusionNormalM)(n),fusionNormalP(n)});if err!=nil{return false};dst:=raw.(holder);dst.A.V=9;return dst.B.V==9&&n.V==7
+case 2:type holder struct{A fusionNormalP;B fusionNormalQ};raw,err:=Copy(holder{fusionNormalP(n),fusionNormalQ((*fusionNormalM)(n))});if err!=nil{return false};dst:=raw.(holder);dst.A.V=9;return dst.B.V==9&&n.V==7
+};return false}
+func TestFusionPointerNormalization(t *testing.T){values:=[]bool{};failures:=[]int{};for i:=0;i<3;i++{ok:=fusionNormalCase(i);values=append(values,ok);if !ok{failures=append(failures,i)}};a,_:=json.Marshal(values);b:=[]byte("[true,true,true]");ah,bh:=sha256.Sum256(a),sha256.Sum256(b);raw,_:=json.Marshal(map[string]interface{}{"cases":3,"mismatches":len(failures),"failures":failures,"actualSha256":hex.EncodeToString(ah[:]),"expectedSha256":hex.EncodeToString(bh[:])});t.Logf("FUSION_POINTER_NORMALIZATION %s",raw);if len(failures)>0{t.Errorf("%d pointer normalization failures",len(failures))}}

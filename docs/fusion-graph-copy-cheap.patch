@@ -1,0 +1,259 @@
+--- a/copystructure.go
++++ b/copystructure.go
+@@ -98,35 +98,28 @@
+ 		return nil, errPointerRequired
+ 	}
+ 
+-	w := new(walker)
+-	if c.Lock {
+-		w.useLocks = true
+-	}
+-
+ 	if c.Copiers == nil {
+ 		c.Copiers = Copiers
+ 	}
+-	w.copiers = c.Copiers
+-
+ 	if c.ShallowCopiers == nil {
+ 		c.ShallowCopiers = ShallowCopiers
+ 	}
+-	w.shallowCopiers = c.ShallowCopiers
+-
+-	err := reflectwalk.Walk(v, w)
++
++	copier := &graphCopier{
++		copiers:        c.Copiers,
++		shallowCopiers: c.ShallowCopiers,
++		useLocks:       c.Lock,
++		seen:           make(map[graphKey]reflect.Value),
++		locked:         make(map[lockKey]bool),
++	}
++	result, err := copier.copy(reflect.ValueOf(v))
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-
+-	// Get the result. If the result is nil, then we want to turn it
+-	// into a typed nil if we can.
+-	result := w.Result
+-	if result == nil {
+-		val := reflect.ValueOf(v)
+-		result = reflect.Indirect(reflect.New(val.Type())).Interface()
+-	}
+-
+-	return result, nil
++	if !result.IsValid() {
++		return nil, nil
++	}
++	return result.Interface(), nil
+ }
+ 
+ // Return the key used to index interfaces types we've seen. Store the number
+@@ -629,3 +622,207 @@
+ 	vPtr.Elem().Set(v)
+ 	return vPtr
+ }
++
++type graphKey struct {
++	typ      reflect.Type
++	kind     reflect.Kind
++	ptr      uintptr
++	length   int
++	capacity int
++}
++
++type lockKey struct {
++	typ reflect.Type
++	ptr uintptr
++}
++
++type graphCopier struct {
++	copiers        map[reflect.Type]CopierFunc
++	shallowCopiers map[reflect.Type]struct{}
++	useLocks       bool
++	seen           map[graphKey]reflect.Value
++	locked         map[lockKey]bool
++}
++
++func (c *graphCopier) copy(v reflect.Value) (reflect.Value, error) {
++	if !v.IsValid() {
++		return v, nil
++	}
++	unlock := c.lock(v)
++	defer unlock()
++
++	switch v.Kind() {
++	case reflect.Interface:
++		if v.IsNil() {
++			return reflect.Zero(v.Type()), nil
++		}
++		elem, err := c.copy(v.Elem())
++		if err != nil {
++			return reflect.Value{}, err
++		}
++		out := reflect.New(v.Type()).Elem()
++		out.Set(elem)
++		return out, nil
++
++	case reflect.Ptr:
++		if v.IsNil() {
++			return reflect.Zero(v.Type()), nil
++		}
++		if _, ok := c.shallowCopiers[v.Type()]; ok {
++			return v, nil
++		}
++		key := graphKey{typ: v.Type(), kind: v.Kind(), ptr: v.Pointer()}
++		if prior, ok := c.seen[key]; ok {
++			return prior, nil
++		}
++		out := reflect.New(v.Type().Elem())
++		c.seen[key] = out
++		elem, err := c.copy(v.Elem())
++		if err != nil {
++			return reflect.Value{}, err
++		}
++		out.Elem().Set(elem)
++		return out, nil
++
++	case reflect.Map:
++		if v.IsNil() {
++			return reflect.Zero(v.Type()), nil
++		}
++		key := graphKey{typ: v.Type(), kind: v.Kind(), ptr: uintptr(v.UnsafePointer())}
++		if prior, ok := c.seen[key]; ok {
++			return prior, nil
++		}
++		out := reflect.MakeMapWithSize(v.Type(), v.Len())
++		c.seen[key] = out
++		iter := v.MapRange()
++		for iter.Next() {
++			k, err := c.copy(iter.Key())
++			if err != nil {
++				return reflect.Value{}, err
++			}
++			value, err := c.copy(iter.Value())
++			if err != nil {
++				return reflect.Value{}, err
++			}
++			out.SetMapIndex(k, value)
++		}
++		return out, nil
++
++	case reflect.Slice:
++		if v.IsNil() {
++			return reflect.Zero(v.Type()), nil
++		}
++		key := graphKey{typ: v.Type(), kind: v.Kind(), ptr: v.Pointer(), length: v.Len(), capacity: v.Cap()}
++		if prior, ok := c.seen[key]; ok {
++			return prior, nil
++		}
++		out := reflect.MakeSlice(v.Type(), v.Len(), v.Cap())
++		c.seen[key] = out
++		for i := 0; i < v.Len(); i++ {
++			elem, err := c.copy(v.Index(i))
++			if err != nil {
++				return reflect.Value{}, err
++			}
++			out.Index(i).Set(elem)
++		}
++		return out, nil
++
++	case reflect.Struct:
++		if copier, ok := c.copiers[v.Type()]; ok {
++			dup, err := copier(v.Interface())
++			if err != nil {
++				return reflect.Value{}, err
++			}
++			return reflect.ValueOf(dup), nil
++		}
++		out := reflect.New(v.Type()).Elem()
++		for i := 0; i < v.NumField(); i++ {
++			field := v.Type().Field(i)
++			if field.PkgPath != "" || field.Tag.Get(tagKey) == "ignore" {
++				continue
++			}
++			if field.Tag.Get(tagKey) == "shallow" {
++				out.Field(i).Set(v.Field(i))
++				continue
++			}
++			value, err := c.copy(v.Field(i))
++			if err != nil {
++				return reflect.Value{}, err
++			}
++			out.Field(i).Set(value)
++		}
++		return out, nil
++
++	case reflect.Array:
++		out := reflect.New(v.Type()).Elem()
++		for i := 0; i < v.Len(); i++ {
++			elem, err := c.copy(v.Index(i))
++			if err != nil {
++				return reflect.Value{}, err
++			}
++			out.Index(i).Set(elem)
++		}
++		return out, nil
++
++	default:
++		return v, nil
++	}
++}
++
++func (c *graphCopier) lock(v reflect.Value) func() {
++	if !c.useLocks || v.Kind() == reflect.Ptr || v.Kind() == reflect.Interface {
++		return func() {}
++	}
++	var candidate reflect.Value
++	if v.CanInterface() {
++		candidate = v
++	} else if v.CanAddr() && v.Addr().CanInterface() {
++		candidate = v.Addr()
++	}
++	if !candidate.IsValid() {
++		return func() {}
++	}
++	type rlocker interface{ RLocker() sync.Locker }
++	var locker sync.Locker
++	if candidate.Kind() == reflect.Ptr {
++		switch l := candidate.Interface().(type) {
++		case rlocker:
++			if _, ok := l.(*sync.RWMutex); !ok {
++				locker = l.RLocker()
++			}
++		case sync.Locker:
++			locker = l
++		}
++	} else if candidate.CanAddr() && candidate.Addr().CanInterface() {
++		switch l := candidate.Addr().Interface().(type) {
++		case rlocker:
++			if _, ok := l.(*sync.RWMutex); !ok {
++				locker = l.RLocker()
++			}
++		case sync.Locker:
++			locker = l
++		}
++	}
++	if locker == nil {
++		return func() {}
++	}
++	switch locker.(type) {
++	case *sync.Mutex, *sync.RWMutex:
++		return func() {}
++	}
++	lv := reflect.ValueOf(locker)
++	if lv.Kind() != reflect.Ptr {
++		locker.Lock()
++		return locker.Unlock
++	}
++	key := lockKey{typ: lv.Type(), ptr: lv.Pointer()}
++	if c.locked[key] {
++		return func() {}
++	}
++	c.locked[key] = true
++	locker.Lock()
++	return func() {
++		locker.Unlock()
++		delete(c.locked, key)
++	}
++}

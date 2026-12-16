@@ -42,3 +42,5 @@ Run `go test -count=1 -v ./...` there with Go 1.27.3. After candidate generation
 The generator and both splits are public. Once supplied to a model, they no longer constitute unseen evaluation material. Passing this finite matrix does not establish correctness for all Go values, every graph topology, concurrent input mutation or all custom copier implementations.
 
 The separate [named-pointer fixture](fusion-graph-copy-named-pointer_test.go.txt) checks that named pointer types survive at the root and inside structs and maps. Copy it into the upstream package as a `_test.go` file to run its three checks. It is a later addition to the contract set; do not treat it as part of an earlier frozen evaluation.
+
+The [recorded results and subsequent critique study](fusion-graph-copy-results.md) preserve the initial outcomes and distinguish the later validators and repairs.

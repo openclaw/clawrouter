@@ -1,0 +1,230 @@
+--- a/copystructure.go
++++ b/copystructure.go
+@@ -97,36 +97,206 @@
+ 	if c.Lock && reflect.ValueOf(v).Kind() != reflect.Ptr {
+ 		return nil, errPointerRequired
+ 	}
+-
+-	w := new(walker)
+-	if c.Lock {
+-		w.useLocks = true
+-	}
+-
+ 	if c.Copiers == nil {
+ 		c.Copiers = Copiers
+ 	}
+-	w.copiers = c.Copiers
+-
+ 	if c.ShallowCopiers == nil {
+ 		c.ShallowCopiers = ShallowCopiers
+ 	}
+-	w.shallowCopiers = c.ShallowCopiers
+-
+-	err := reflectwalk.Walk(v, w)
++	g := graphCopy{
++		config: c,
++		seen: make(map[graphReference]reflect.Value),
++		locking: make(map[graphReference]bool),
++	}
++	result, err := g.copy(reflect.ValueOf(v))
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-
+-	// Get the result. If the result is nil, then we want to turn it
+-	// into a typed nil if we can.
+-	result := w.Result
+-	if result == nil {
+-		val := reflect.ValueOf(v)
+-		result = reflect.Indirect(reflect.New(val.Type())).Interface()
+-	}
+-
+-	return result, nil
++	if !result.IsValid() {
++		return nil, nil
++	}
++	return result.Interface(), nil
++}
++
++// A reference identifies a source allocation, rather than the location of a
++// field holding that reference. Slice length and capacity identify the view;
++// overlapping, nonidentical views are deliberately independent.
++type graphReference struct {
++	typ reflect.Type
++	ptr uintptr
++	length, capacity int
++	mapping reflect.Value
++}
++
++type graphCopy struct {
++	config Config
++	seen map[graphReference]reflect.Value
++	locking map[graphReference]bool
++}
++
++func graphIdentity(v reflect.Value) graphReference {
++	k := graphReference{typ: v.Type()}
++	switch v.Kind() {
++	case reflect.Map:
++		// Normalize away addressable field/map-entry wrappers. A map stored
++		// directly in an interface holds the map reference itself, so these
++		// Values are comparable without comparing the map's contents.
++		k.mapping = reflect.ValueOf(v.Interface())
++	case reflect.Slice:
++		k.ptr = v.Pointer()
++		k.length, k.capacity = v.Len(), v.Cap()
++	case reflect.Ptr:
++		k.ptr = v.Pointer()
++	}
++	return k
++}
++
++// Lock only while visiting a value's contents. Keep the identity of active
++// receivers as well as the copy memo: an addressable value can also be reached
++// through a pointer while its lock is already held.
++func (g *graphCopy) lock(v reflect.Value) func() {
++	if !g.config.Lock || !v.CanInterface() {
++		return func() {}
++	}
++	receiver := v
++	if receiver.Kind() != reflect.Ptr {
++		if !receiver.CanAddr() {
++			return func() {}
++		}
++		receiver = receiver.Addr()
++	}
++	if receiver.IsNil() {
++		return func() {}
++	}
++	key := graphIdentity(receiver)
++	if g.locking[key] {
++		return func() {}
++	}
++	w := walker{useLocks: true, locks: make([]sync.Locker, 1)}
++	w.lock(v)
++	if w.locks[0] == nil {
++		return func() {}
++	}
++	g.locking[key] = true
++	return func() {
++		delete(g.locking, key)
++		w.locks[0].Unlock()
++	}
++}
++
++func (g *graphCopy) copy(v reflect.Value) (reflect.Value, error) {
++	if !v.IsValid() {
++		return reflect.Value{}, nil
++	}
++	t := v.Type()
++	if v.Kind() == reflect.Ptr {
++		if _, shallow := g.config.ShallowCopiers[t]; shallow {
++			defer g.lock(v)()
++			return v, nil
++		}
++	}
++
++	var key graphReference
++	switch v.Kind() {
++	case reflect.Ptr, reflect.Map, reflect.Slice:
++		if v.IsNil() {
++			return reflect.Zero(t), nil
++		}
++		key = graphIdentity(v)
++		if previous, ok := g.seen[key]; ok {
++			return previous, nil
++		}
++	}
++
++	// Pointers and interfaces are traversed without acquiring a second lock
++	// on their contents. Addressable terminal values acquire the lock below.
++	if v.Kind() != reflect.Ptr && v.Kind() != reflect.Interface {
++		defer g.lock(v)()
++	}
++
++	switch v.Kind() {
++	case reflect.Ptr:
++		out := reflect.New(t.Elem())
++		if out.Type() != t {
++			out = out.Convert(t)
++		}
++		g.seen[key] = out
++		elem, err := g.copy(v.Elem())
++		if err != nil {
++			return reflect.Value{}, err
++		}
++		out.Elem().Set(elem)
++		return out, nil
++	case reflect.Interface:
++		out := reflect.New(t).Elem()
++		if !v.IsNil() {
++			elem, err := g.copy(v.Elem())
++			if err != nil {
++				return reflect.Value{}, err
++			}
++			out.Set(elem)
++		}
++		return out, nil
++	case reflect.Map:
++		out := reflect.MakeMapWithSize(t, v.Len())
++		g.seen[key] = out
++		for _, k := range v.MapKeys() {
++			newKey, err := g.copy(k)
++			if err != nil {
++				return reflect.Value{}, err
++			}
++			newValue, err := g.copy(v.MapIndex(k))
++			if err != nil {
++				return reflect.Value{}, err
++			}
++			out.SetMapIndex(newKey, newValue)
++		}
++		return out, nil
++	case reflect.Slice, reflect.Array:
++		var out reflect.Value
++		if v.Kind() == reflect.Slice {
++			out = reflect.MakeSlice(t, v.Len(), v.Cap())
++			g.seen[key] = out
++		} else {
++			out = reflect.New(t).Elem()
++		}
++		for i := 0; i < v.Len(); i++ {
++			elem, err := g.copy(v.Index(i))
++			if err != nil {
++				return reflect.Value{}, err
++			}
++			out.Index(i).Set(elem)
++		}
++		return out, nil
++	case reflect.Struct:
++		out := reflect.New(t).Elem()
++		if copier, ok := g.config.Copiers[t]; ok {
++			dup, err := copier(v.Interface())
++			if err != nil {
++				return reflect.Value{}, err
++			}
++			out.Set(reflect.ValueOf(dup))
++			return out, nil
++		}
++		for i := 0; i < t.NumField(); i++ {
++			field := t.Field(i)
++			if field.PkgPath != "" || field.Tag.Get(tagKey) == "ignore" {
++				continue
++			}
++			if field.Tag.Get(tagKey) == "shallow" {
++				out.Field(i).Set(v.Field(i))
++				continue
++			}
++			elem, err := g.copy(v.Field(i))
++			if err != nil {
++				return reflect.Value{}, err
++			}
++			out.Field(i).Set(elem)
++		}
++		return out, nil
++	default:
++		return v, nil
++	}
+ }
+ 
+ // Return the key used to index interfaces types we've seen. Store the number
