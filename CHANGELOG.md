@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Record exhaustive same-model controls and published-operator compatibility for the known Fusion edit-union case.
+
 - Publish the five-repeat Fusion routing study with combined visible verification, complete timing and explicit uniform-cascade and cost-matched controls.
 
 - Add an opt-in helper for combining qualified original and public Fusion test suites while keeping hidden grading separate.

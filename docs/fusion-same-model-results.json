@@ -1,0 +1,892 @@
+{
+  "protocolSha256": "e17234b1178f12921e025bc76a163c589e74f011f7ca7aef63c11284a06ad27e",
+  "privateResultSha256": "59d7b3c335a3152a9ef07436813c9a45f702f9bdecdd940536f324b78ac17774",
+  "sourceRevision": "94db2281f3b65d01cccdb206038ef9e050b71b50",
+  "operator": {
+    "revision": "81f733c7ca1328db3fdb197c33e6d62f767e21f3",
+    "files": [
+      {
+        "path": "scripts/fusion-verified-edit-union.mjs",
+        "sha256": "796a169f1fbf1e91ea977b506e3b49c361a20f3767d88011b43cade5714504d2"
+      },
+      {
+        "path": "scripts/fusion-anchored-edits.mjs",
+        "sha256": "e032f3e9f25e2533d75f65e5451c4eb67bc63cd4edb767ee50b5ee5af4f1e94f"
+      },
+      {
+        "path": "scripts/fusion-workloads.mjs",
+        "sha256": "4b9209125719ea3214383860fe007a4e0ed2934633d807bc24c4277c243d01eb"
+      },
+      {
+        "path": "scripts/fusion-failure-stop.mjs",
+        "sha256": "d8ac67e33572a48baf6f9d8f2e735202eb0dab706ed3d37c52730fcaccbc1f2b"
+      }
+    ]
+  },
+  "source": "github.com/pelletier/go-toml/v2@35f78d5908f1ccf0b5b3fd7927b3aeb538c352af",
+  "historicalReport": {
+    "file": "fusion-edit-union-results.json",
+    "sha256": "3cc48682a97247a4eb83f7f8c471d9f5ea876b99542778adfd6226454f095e1f"
+  },
+  "scope": "Exhaustive within-model pair controls from the eight previously audited TOML drafts. Six Luna/Luna, six Sol/Sol and four original Luna/Sol pools through the pinned currently published operator with retained source digests; each uses two distinct responses, the same unchanged public edit-union operator, and frozen original/public/full suites. Four historical Luna/Sol results are checked for exact output equivalence under the current API. Every new selection precedes all new full grading. Exact previously checked task/candidate/suite receipts may be reused. This is an exposed single-case retrospective control, with shared generations and unequal costs, not independent trials, cost matching, fresh replication, or production qualification.",
+  "candidates": [
+    {
+      "id": "pair-0-cheap",
+      "role": "cheap",
+      "model": "openai/gpt-6-luna",
+      "costMicros": 2845,
+      "normalizedMicros": 2471,
+      "publicPassed": true,
+      "fullPassed": false,
+      "patch": "fusion-same-model-patches/pair-0-cheap.patch",
+      "patchSha256": "abb55e20bd0e94022d38c48aff5ac5e4f33c8b8c95e687e360ad07a1a2e37768",
+      "files": [
+        {
+          "path": "marshaler.go",
+          "beforeSha256": "9f0e7debebd33de545dd828663dcd703416170772db235854c4f26c10ff0b696",
+          "afterSha256": "3e9e7db3cea7932b8a59e179b857074eecdc91b8f4b98d55110325a5cc704141"
+        }
+      ]
+    },
+    {
+      "id": "pair-0-strong",
+      "role": "strong",
+      "model": "openai/gpt-6.1-sol",
+      "costMicros": 45461,
+      "normalizedMicros": 37999,
+      "publicPassed": false,
+      "fullPassed": false,
+      "patch": "fusion-same-model-patches/pair-0-strong.patch",
+      "patchSha256": "7124c0c0aa02108271961144e5154a1ea3026d8e8fbec16b669c595ff8649167",
+      "files": [
+        {
+          "path": "marshaler.go",
+          "beforeSha256": "9f0e7debebd33de545dd828663dcd703416170772db235854c4f26c10ff0b696",
+          "afterSha256": "84ff24d4b8b442a438a498e02149ac7af483934f9b1ed382fafadf7866bc32b1"
+        }
+      ]
+    },
+    {
+      "id": "pair-1-cheap",
+      "role": "cheap",
+      "model": "openai/gpt-6-luna",
+      "costMicros": 1047,
+      "normalizedMicros": 2390,
+      "publicPassed": true,
+      "fullPassed": false,
+      "patch": "fusion-same-model-patches/pair-1-cheap.patch",
+      "patchSha256": "c5e194557c2f3caaac3ccce48794a8ff182a2727597cdb29d7e62d7c529c3767",
+      "files": [
+        {
+          "path": "marshaler.go",
+          "beforeSha256": "9f0e7debebd33de545dd828663dcd703416170772db235854c4f26c10ff0b696",
+          "afterSha256": "ccead3f91ec6223e9d8669df81a7dd99bfd0ac33f3654226a5b8df1fce787da6"
+        }
+      ]
+    },
+    {
+      "id": "pair-1-strong",
+      "role": "strong",
+      "model": "openai/gpt-6.1-sol",
+      "costMicros": 7889,
+      "normalizedMicros": 36248,
+      "publicPassed": false,
+      "fullPassed": false,
+      "patch": "fusion-same-model-patches/pair-1-strong.patch",
+      "patchSha256": "4b2e55fa0e58cdc47371354f11b61eac8b015563fe1f5beae9debc4133991398",
+      "files": [
+        {
+          "path": "marshaler.go",
+          "beforeSha256": "9f0e7debebd33de545dd828663dcd703416170772db235854c4f26c10ff0b696",
+          "afterSha256": "b279a45fbfe6b742bdda9f798dbbc9b739c7eea5af508c40a466242ac0386f57"
+        }
+      ]
+    },
+    {
+      "id": "pair-2-cheap",
+      "role": "cheap",
+      "model": "openai/gpt-6-luna",
+      "costMicros": 1036,
+      "normalizedMicros": 2379,
+      "publicPassed": true,
+      "fullPassed": false,
+      "patch": "fusion-same-model-patches/pair-2-cheap.patch",
+      "patchSha256": "652420bee92d661ff92396de7d2185553324dd6f903c4a96d55534be8e41cc99",
+      "files": [
+        {
+          "path": "marshaler.go",
+          "beforeSha256": "9f0e7debebd33de545dd828663dcd703416170772db235854c4f26c10ff0b696",
+          "afterSha256": "fb97421554b4c3aef098064a7168bbc736d822fd174426ddc32c509b37c8de6e"
+        }
+      ]
+    },
+    {
+      "id": "pair-2-strong",
+      "role": "strong",
+      "model": "openai/gpt-6.1-sol",
+      "costMicros": 9669,
+      "normalizedMicros": 38028,
+      "publicPassed": false,
+      "fullPassed": false,
+      "patch": "fusion-same-model-patches/pair-2-strong.patch",
+      "patchSha256": "ffeb76bb68302a2233e745a87eae5fe9bd3b043f4b55ca4d67281e6b660bcadc",
+      "files": [
+        {
+          "path": "marshaler.go",
+          "beforeSha256": "9f0e7debebd33de545dd828663dcd703416170772db235854c4f26c10ff0b696",
+          "afterSha256": "0126fb284360284271d44a65e65522bb020ed30a25d6ec4858178559d4de4c9f"
+        }
+      ]
+    },
+    {
+      "id": "pair-3-cheap",
+      "role": "cheap",
+      "model": "openai/gpt-6-luna",
+      "costMicros": 1323,
+      "normalizedMicros": 2666,
+      "publicPassed": true,
+      "fullPassed": false,
+      "patch": "fusion-same-model-patches/pair-3-cheap.patch",
+      "patchSha256": "e8e131b1f7838c787e3c652d3f6b63f583270f7dff97223dbf62233dc16aee31",
+      "files": [
+        {
+          "path": "marshaler.go",
+          "beforeSha256": "9f0e7debebd33de545dd828663dcd703416170772db235854c4f26c10ff0b696",
+          "afterSha256": "817bf454d74b0d7ff001225745e359174c6fe03dc4970895e16a621f4901f2e9"
+        }
+      ]
+    },
+    {
+      "id": "pair-3-strong",
+      "role": "strong",
+      "model": "openai/gpt-6.1-sol",
+      "costMicros": 10179,
+      "normalizedMicros": 38538,
+      "publicPassed": false,
+      "fullPassed": false,
+      "patch": "fusion-same-model-patches/pair-3-strong.patch",
+      "patchSha256": "857c5afc94e9b4c5b0a75e27117bfa35908f1c7db020cafacf77752688c4e75e",
+      "files": [
+        {
+          "path": "marshaler.go",
+          "beforeSha256": "9f0e7debebd33de545dd828663dcd703416170772db235854c4f26c10ff0b696",
+          "afterSha256": "3a629914ac061eee854eb32eee30850ab510380479281ad5fe6982daba704a83"
+        }
+      ]
+    }
+  ],
+  "pools": [
+    {
+      "id": "cheap-0-1",
+      "role": "cheap",
+      "members": [
+        "pair-0-cheap",
+        "pair-1-cheap"
+      ],
+      "baseId": "pair-1-cheap",
+      "contributors": [
+        "pair-1-cheap"
+      ],
+      "passed": false,
+      "costMicros": 3892,
+      "normalizedMicros": 4861,
+      "receiptSource": {
+        "artifact": "result.json",
+        "sha256": "af5d5cade19a4928128059bc117c9bebc99033e229e24f638d902e67353a60b7",
+        "field": "rows",
+        "pair": 1,
+        "mode": "cheap"
+      },
+      "decisions": [
+        {
+          "donorId": "pair-0-cheap",
+          "editIndex": 0,
+          "status": "overlap"
+        }
+      ],
+      "checks": 2,
+      "verifiedCandidates": [
+        {
+          "id": "pair-0-cheap",
+          "passed": true
+        },
+        {
+          "id": "pair-1-cheap",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "cheap-0-2",
+      "role": "cheap",
+      "members": [
+        "pair-0-cheap",
+        "pair-2-cheap"
+      ],
+      "baseId": "pair-2-cheap",
+      "contributors": [
+        "pair-2-cheap"
+      ],
+      "passed": false,
+      "costMicros": 3881,
+      "normalizedMicros": 4850,
+      "receiptSource": {
+        "artifact": "result.json",
+        "sha256": "af5d5cade19a4928128059bc117c9bebc99033e229e24f638d902e67353a60b7",
+        "field": "rows",
+        "pair": 2,
+        "mode": "cheap"
+      },
+      "decisions": [
+        {
+          "donorId": "pair-0-cheap",
+          "editIndex": 0,
+          "status": "overlap"
+        }
+      ],
+      "checks": 2,
+      "verifiedCandidates": [
+        {
+          "id": "pair-0-cheap",
+          "passed": true
+        },
+        {
+          "id": "pair-2-cheap",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "cheap-0-3",
+      "role": "cheap",
+      "members": [
+        "pair-0-cheap",
+        "pair-3-cheap"
+      ],
+      "baseId": "pair-3-cheap",
+      "contributors": [
+        "pair-3-cheap"
+      ],
+      "passed": false,
+      "costMicros": 4168,
+      "normalizedMicros": 5137,
+      "receiptSource": {
+        "artifact": "result.json",
+        "sha256": "af5d5cade19a4928128059bc117c9bebc99033e229e24f638d902e67353a60b7",
+        "field": "rows",
+        "pair": 3,
+        "mode": "cheap"
+      },
+      "decisions": [
+        {
+          "donorId": "pair-0-cheap",
+          "editIndex": 0,
+          "status": "overlap"
+        }
+      ],
+      "checks": 2,
+      "verifiedCandidates": [
+        {
+          "id": "pair-0-cheap",
+          "passed": true
+        },
+        {
+          "id": "pair-3-cheap",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "cheap-1-2",
+      "role": "cheap",
+      "members": [
+        "pair-1-cheap",
+        "pair-2-cheap"
+      ],
+      "baseId": "pair-2-cheap",
+      "contributors": [
+        "pair-2-cheap"
+      ],
+      "passed": false,
+      "costMicros": 2083,
+      "normalizedMicros": 4769,
+      "receiptSource": {
+        "artifact": "result.json",
+        "sha256": "af5d5cade19a4928128059bc117c9bebc99033e229e24f638d902e67353a60b7",
+        "field": "rows",
+        "pair": 2,
+        "mode": "cheap"
+      },
+      "decisions": [
+        {
+          "donorId": "pair-1-cheap",
+          "editIndex": 0,
+          "status": "overlap"
+        }
+      ],
+      "checks": 2,
+      "verifiedCandidates": [
+        {
+          "id": "pair-1-cheap",
+          "passed": true
+        },
+        {
+          "id": "pair-2-cheap",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "cheap-1-3",
+      "role": "cheap",
+      "members": [
+        "pair-1-cheap",
+        "pair-3-cheap"
+      ],
+      "baseId": "pair-1-cheap",
+      "contributors": [
+        "pair-1-cheap"
+      ],
+      "passed": false,
+      "costMicros": 2370,
+      "normalizedMicros": 5056,
+      "receiptSource": {
+        "artifact": "result.json",
+        "sha256": "af5d5cade19a4928128059bc117c9bebc99033e229e24f638d902e67353a60b7",
+        "field": "rows",
+        "pair": 1,
+        "mode": "cheap"
+      },
+      "decisions": [
+        {
+          "donorId": "pair-3-cheap",
+          "editIndex": 0,
+          "status": "overlap"
+        }
+      ],
+      "checks": 2,
+      "verifiedCandidates": [
+        {
+          "id": "pair-1-cheap",
+          "passed": true
+        },
+        {
+          "id": "pair-3-cheap",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "cheap-2-3",
+      "role": "cheap",
+      "members": [
+        "pair-2-cheap",
+        "pair-3-cheap"
+      ],
+      "baseId": "pair-2-cheap",
+      "contributors": [
+        "pair-2-cheap"
+      ],
+      "passed": false,
+      "costMicros": 2359,
+      "normalizedMicros": 5045,
+      "receiptSource": {
+        "artifact": "result.json",
+        "sha256": "af5d5cade19a4928128059bc117c9bebc99033e229e24f638d902e67353a60b7",
+        "field": "rows",
+        "pair": 2,
+        "mode": "cheap"
+      },
+      "decisions": [
+        {
+          "donorId": "pair-3-cheap",
+          "editIndex": 0,
+          "status": "overlap"
+        }
+      ],
+      "checks": 2,
+      "verifiedCandidates": [
+        {
+          "id": "pair-2-cheap",
+          "passed": true
+        },
+        {
+          "id": "pair-3-cheap",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "strong-0-1",
+      "role": "strong",
+      "members": [
+        "pair-0-strong",
+        "pair-1-strong"
+      ],
+      "baseId": null,
+      "contributors": [],
+      "passed": false,
+      "costMicros": 53350,
+      "normalizedMicros": 74247,
+      "receiptSource": null,
+      "decisions": [],
+      "checks": 2,
+      "verifiedCandidates": [
+        {
+          "id": "pair-0-strong",
+          "passed": false
+        },
+        {
+          "id": "pair-1-strong",
+          "passed": false
+        }
+      ]
+    },
+    {
+      "id": "strong-0-2",
+      "role": "strong",
+      "members": [
+        "pair-0-strong",
+        "pair-2-strong"
+      ],
+      "baseId": null,
+      "contributors": [],
+      "passed": false,
+      "costMicros": 55130,
+      "normalizedMicros": 76027,
+      "receiptSource": null,
+      "decisions": [],
+      "checks": 2,
+      "verifiedCandidates": [
+        {
+          "id": "pair-0-strong",
+          "passed": false
+        },
+        {
+          "id": "pair-2-strong",
+          "passed": false
+        }
+      ]
+    },
+    {
+      "id": "strong-0-3",
+      "role": "strong",
+      "members": [
+        "pair-0-strong",
+        "pair-3-strong"
+      ],
+      "baseId": null,
+      "contributors": [],
+      "passed": false,
+      "costMicros": 55640,
+      "normalizedMicros": 76537,
+      "receiptSource": null,
+      "decisions": [],
+      "checks": 2,
+      "verifiedCandidates": [
+        {
+          "id": "pair-0-strong",
+          "passed": false
+        },
+        {
+          "id": "pair-3-strong",
+          "passed": false
+        }
+      ]
+    },
+    {
+      "id": "strong-1-2",
+      "role": "strong",
+      "members": [
+        "pair-1-strong",
+        "pair-2-strong"
+      ],
+      "baseId": null,
+      "contributors": [],
+      "passed": false,
+      "costMicros": 17558,
+      "normalizedMicros": 74276,
+      "receiptSource": null,
+      "decisions": [],
+      "checks": 2,
+      "verifiedCandidates": [
+        {
+          "id": "pair-1-strong",
+          "passed": false
+        },
+        {
+          "id": "pair-2-strong",
+          "passed": false
+        }
+      ]
+    },
+    {
+      "id": "strong-1-3",
+      "role": "strong",
+      "members": [
+        "pair-1-strong",
+        "pair-3-strong"
+      ],
+      "baseId": null,
+      "contributors": [],
+      "passed": false,
+      "costMicros": 18068,
+      "normalizedMicros": 74786,
+      "receiptSource": null,
+      "decisions": [],
+      "checks": 2,
+      "verifiedCandidates": [
+        {
+          "id": "pair-1-strong",
+          "passed": false
+        },
+        {
+          "id": "pair-3-strong",
+          "passed": false
+        }
+      ]
+    },
+    {
+      "id": "strong-2-3",
+      "role": "strong",
+      "members": [
+        "pair-2-strong",
+        "pair-3-strong"
+      ],
+      "baseId": null,
+      "contributors": [],
+      "passed": false,
+      "costMicros": 19848,
+      "normalizedMicros": 76566,
+      "receiptSource": null,
+      "decisions": [],
+      "checks": 2,
+      "verifiedCandidates": [
+        {
+          "id": "pair-2-strong",
+          "passed": false
+        },
+        {
+          "id": "pair-3-strong",
+          "passed": false
+        }
+      ]
+    },
+    {
+      "id": "mixed-0",
+      "role": "mixed",
+      "members": [
+        "pair-0-cheap",
+        "pair-0-strong"
+      ],
+      "baseId": "pair-0-cheap",
+      "contributors": [
+        "pair-0-cheap",
+        "pair-0-strong"
+      ],
+      "passed": true,
+      "costMicros": 48306,
+      "normalizedMicros": 40470,
+      "receiptSource": {
+        "artifact": "result.json",
+        "sha256": "af5d5cade19a4928128059bc117c9bebc99033e229e24f638d902e67353a60b7",
+        "field": "rows",
+        "pair": 0,
+        "mode": "edit-union"
+      },
+      "decisions": [
+        {
+          "donorId": "pair-0-strong",
+          "editIndex": 0,
+          "status": "accepted"
+        },
+        {
+          "donorId": "pair-0-strong",
+          "editIndex": 1,
+          "status": "rejected"
+        },
+        {
+          "donorId": "pair-0-strong",
+          "editIndex": 2,
+          "status": "overlap"
+        },
+        {
+          "donorId": "pair-0-strong",
+          "editIndex": 3,
+          "status": "overlap"
+        }
+      ],
+      "checks": 4,
+      "verifiedCandidates": [
+        {
+          "id": "pair-0-cheap",
+          "passed": true
+        },
+        {
+          "id": "pair-0-strong",
+          "passed": false
+        }
+      ],
+      "patch": "fusion-same-model-patches/mixed-0.patch",
+      "patchSha256": "37a0ec30bc1da9146ae621c5177ca3e24a9db14978225af48a50a4636fe78558",
+      "files": [
+        {
+          "path": "marshaler.go",
+          "beforeSha256": "9f0e7debebd33de545dd828663dcd703416170772db235854c4f26c10ff0b696",
+          "afterSha256": "625465a2293578b1d380dc10b7253509b528a8a6d205ee574ea641d9c53a0327"
+        }
+      ]
+    },
+    {
+      "id": "mixed-1",
+      "role": "mixed",
+      "members": [
+        "pair-1-cheap",
+        "pair-1-strong"
+      ],
+      "baseId": "pair-1-cheap",
+      "contributors": [
+        "pair-1-cheap",
+        "pair-1-strong"
+      ],
+      "passed": true,
+      "costMicros": 8936,
+      "normalizedMicros": 38638,
+      "receiptSource": {
+        "artifact": "result.json",
+        "sha256": "af5d5cade19a4928128059bc117c9bebc99033e229e24f638d902e67353a60b7",
+        "field": "rows",
+        "pair": 1,
+        "mode": "edit-union"
+      },
+      "decisions": [
+        {
+          "donorId": "pair-1-strong",
+          "editIndex": 0,
+          "status": "accepted"
+        },
+        {
+          "donorId": "pair-1-strong",
+          "editIndex": 1,
+          "status": "rejected"
+        },
+        {
+          "donorId": "pair-1-strong",
+          "editIndex": 2,
+          "status": "overlap"
+        },
+        {
+          "donorId": "pair-1-strong",
+          "editIndex": 3,
+          "status": "overlap"
+        }
+      ],
+      "checks": 4,
+      "verifiedCandidates": [
+        {
+          "id": "pair-1-cheap",
+          "passed": true
+        },
+        {
+          "id": "pair-1-strong",
+          "passed": false
+        }
+      ],
+      "patch": "fusion-same-model-patches/mixed-1.patch",
+      "patchSha256": "6414bf73e77415e8d56544035ca82fe2f0f42a7803c00e0612eb60997b0efbf9",
+      "files": [
+        {
+          "path": "marshaler.go",
+          "beforeSha256": "9f0e7debebd33de545dd828663dcd703416170772db235854c4f26c10ff0b696",
+          "afterSha256": "f2cddb50d3c7fc03e5e400af3c14ef2a861ede7381bf98eb8c9adfce95c2ccb3"
+        }
+      ]
+    },
+    {
+      "id": "mixed-2",
+      "role": "mixed",
+      "members": [
+        "pair-2-cheap",
+        "pair-2-strong"
+      ],
+      "baseId": "pair-2-cheap",
+      "contributors": [
+        "pair-2-cheap",
+        "pair-2-strong"
+      ],
+      "passed": true,
+      "costMicros": 10705,
+      "normalizedMicros": 40407,
+      "receiptSource": {
+        "artifact": "result.json",
+        "sha256": "af5d5cade19a4928128059bc117c9bebc99033e229e24f638d902e67353a60b7",
+        "field": "rows",
+        "pair": 2,
+        "mode": "edit-union"
+      },
+      "decisions": [
+        {
+          "donorId": "pair-2-strong",
+          "editIndex": 0,
+          "status": "accepted"
+        },
+        {
+          "donorId": "pair-2-strong",
+          "editIndex": 1,
+          "status": "rejected"
+        },
+        {
+          "donorId": "pair-2-strong",
+          "editIndex": 2,
+          "status": "overlap"
+        },
+        {
+          "donorId": "pair-2-strong",
+          "editIndex": 3,
+          "status": "overlap"
+        }
+      ],
+      "checks": 4,
+      "verifiedCandidates": [
+        {
+          "id": "pair-2-cheap",
+          "passed": true
+        },
+        {
+          "id": "pair-2-strong",
+          "passed": false
+        }
+      ],
+      "patch": "fusion-same-model-patches/mixed-2.patch",
+      "patchSha256": "2f51ffe2710bb61629d882f0d08197fa6a1d8263069d68e262c75b0615681a2c",
+      "files": [
+        {
+          "path": "marshaler.go",
+          "beforeSha256": "9f0e7debebd33de545dd828663dcd703416170772db235854c4f26c10ff0b696",
+          "afterSha256": "91c1ffce0e9634f6bd78d44297c72ada83127f1c54afb107d80cd664b44f2ab8"
+        }
+      ]
+    },
+    {
+      "id": "mixed-3",
+      "role": "mixed",
+      "members": [
+        "pair-3-cheap",
+        "pair-3-strong"
+      ],
+      "baseId": "pair-3-cheap",
+      "contributors": [
+        "pair-3-cheap",
+        "pair-3-strong"
+      ],
+      "passed": true,
+      "costMicros": 11502,
+      "normalizedMicros": 41204,
+      "receiptSource": {
+        "artifact": "result.json",
+        "sha256": "af5d5cade19a4928128059bc117c9bebc99033e229e24f638d902e67353a60b7",
+        "field": "rows",
+        "pair": 3,
+        "mode": "edit-union"
+      },
+      "decisions": [
+        {
+          "donorId": "pair-3-strong",
+          "editIndex": 0,
+          "status": "accepted"
+        },
+        {
+          "donorId": "pair-3-strong",
+          "editIndex": 1,
+          "status": "rejected"
+        },
+        {
+          "donorId": "pair-3-strong",
+          "editIndex": 2,
+          "status": "overlap"
+        },
+        {
+          "donorId": "pair-3-strong",
+          "editIndex": 3,
+          "status": "overlap"
+        }
+      ],
+      "checks": 4,
+      "verifiedCandidates": [
+        {
+          "id": "pair-3-cheap",
+          "passed": true
+        },
+        {
+          "id": "pair-3-strong",
+          "passed": false
+        }
+      ],
+      "patch": "fusion-same-model-patches/mixed-3.patch",
+      "patchSha256": "21862f7d16e12a4b0f04090342cd93ebff333d8ce6a1af5256023e78557e76e3",
+      "files": [
+        {
+          "path": "marshaler.go",
+          "beforeSha256": "9f0e7debebd33de545dd828663dcd703416170772db235854c4f26c10ff0b696",
+          "afterSha256": "b832075dcdd08f9f90dfaa4ab93083aa02329818923fb499f14123ae9c8d977e"
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "cheap": {
+      "pools": 6,
+      "passed": 0,
+      "costMicros": 18753,
+      "normalizedMicros": 29718
+    },
+    "strong": {
+      "pools": 6,
+      "passed": 0,
+      "costMicros": 219594,
+      "normalizedMicros": 452439
+    },
+    "mixed": {
+      "pools": 4,
+      "passed": 4,
+      "costMicros": 79449,
+      "normalizedMicros": 160719
+    }
+  },
+  "historical": [
+    {
+      "pair": 0,
+      "passed": true,
+      "costMicros": 48306,
+      "normalizedMicros": 40470
+    },
+    {
+      "pair": 1,
+      "passed": true,
+      "costMicros": 8936,
+      "normalizedMicros": 38638
+    },
+    {
+      "pair": 2,
+      "passed": true,
+      "costMicros": 10705,
+      "normalizedMicros": 40407
+    },
+    {
+      "pair": 3,
+      "passed": true,
+      "costMicros": 11502,
+      "normalizedMicros": 41204
+    }
+  ],
+  "priorPhysicalCalls": 8,
+  "priorPhysicalCostMicros": 79449,
+  "priorPhysicalNormalizedMicros": 160719,
+  "reusedChecks": 50,
+  "newNativeRuns": 0,
+  "newModelCalls": 0,
+  "newCostMicros": 0,
+  "sharedCandidatePool": true,
+  "heldOutEligible": false,
+  "productionQualified": false
+}
