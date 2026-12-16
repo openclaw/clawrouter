@@ -252,6 +252,23 @@ test('retained personal reads skip the shared tail when no whole slot has a scop
  }
 });
 
+test('a winning personal raw plan only probes one matching cell before rejecting a wide tail',async t=>{
+ const c=clock(t,Date.UTC(2026,11,11,12,7)),f=await completeFixture(t,1),[s]=f.shards.values();
+ await f.personal();
+ bulk(s,5000,f.now-hour);
+ s.sql.exec("UPDATE usage_events SET event_json=json_object('model',id)");
+ await fold(c,s);
+ assert.equal(s.sql.exec('SELECT COUNT(*) AS n FROM usage_report_cells')[0].n,5000);
+ bulk(s,26000,f.now-hour,0,'bob@example.com','foreign-');
+ const captured=capturedWork(f);
+ for(const days of [7,30]){
+  const query={...f.query,from:f.now-days*24*hour,groupBy:'provider'};
+  const r=complete(await f.read({query})),w=captured.at(-1);
+  assert.equal(r.metrics.calls,5000);assert.equal(w.plan,'raw');assert.equal(w.rows,5000);
+  assert.equal(w.probe.rows,5000+5001+1);
+ }
+});
+
 test('while cells catch up, the raw plan never runs when it would read more raw rows than the cells plan',{timeout:60000},async t=>{
  const c=clock(t),f=await completeFixture(t,1),s=[...f.shards.values()][0];
  // 40,000 folded in-range rows that aggregate into one cell each, then a 30,000-row unfolded tail outside the range:
