@@ -2115,12 +2115,19 @@ test("a broken actual output pipe cannot turn the failing native child into succ
 
 test("workflow preserves typecheck order, script phases and downstream gates", () => {
   const workflow = parse(readFileSync(".github/workflows/ci.yml", "utf8")), job = workflow.jobs["worker-package"];
-  const index = job.steps.findIndex(step => step.name === "Worker typecheck");
+  const precheck = workflow.jobs["worker-precheck"];
+  assert.deepEqual(precheck.steps.slice(-3).map(step=>step.name), ["Upload provider snapshot", "Check committed provider snapshot", "Worker typecheck"]);
+  assert.equal(precheck.steps.at(-1).run, "pnpm exec tsc -p worker/tsconfig.json --noEmit");
+  for (const gate of [precheck, ...precheck.steps.slice(-3)]) {
+    assert.equal(gate.if, undefined);
+    assert.equal(gate["continue-on-error"], undefined);
+  }
+  assert.equal(job.needs, "worker-precheck");
+  assert.equal(workflow.jobs["worker-tests"].needs, "worker-precheck");
+  const index = job.steps.findIndex(step => step.run === "pnpm worker:e2e");
   assert.ok(index >= 0); assert.equal(job["timeout-minutes"], 20);
-  assert.equal(job.steps[index].run, "pnpm exec tsc -p worker/tsconfig.json --noEmit");
-  assert.equal(job.steps[index + 1].run, "pnpm worker:e2e");
-  assert.equal(job.steps[index + 2].run, "pnpm provider:smoke-plan");
-  for (const step of job.steps.slice(index, index + 3)) assert.equal(step.if, undefined);
+  assert.equal(job.steps[index + 1].run, "pnpm provider:smoke-plan");
+  for (const step of job.steps.slice(index, index + 2)) assert.equal(step.if, undefined);
   assert.equal(JSON.parse(readFileSync("package.json", "utf8")).scripts["worker:check"], "tsc -p worker/tsconfig.json --noEmit && node --test worker/test/*.test.mjs");
   const scripts = workflow.jobs["script-tests"], step = scripts.steps.find(step => step.name === "Script tests with bounded failure identities");
   assert.equal(scripts["timeout-minutes"], 10);

@@ -312,7 +312,7 @@ test('dispatch rejects short SHAs, non-main branches and stale expected SHA', ()
 });
 
 const run = (head, id, conclusion = 'success') => ({ id, head_sha: head, head_branch: 'main', event: 'push', run_attempt: 1, status: 'completed', conclusion });
-const jobs = ['native-codex (0.153.0)', 'native-codex (0.155.0)', 'native-codex (0.156.1)', 'self-host', 'admin', 'admin-fusion-macos', 'worker-package', 'script-tests', ...[1,2,3,4].map(i=>`worker-tests (${i}/4)`)].map((name) => ({ name, status: 'completed', conclusion: 'success' }));
+const jobs = ['native-codex (0.153.0)', 'native-codex (0.155.0)', 'native-codex (0.156.1)', 'self-host', 'admin', 'admin-fusion-macos', 'worker-precheck', 'worker-package', 'script-tests', ...[1,2,3,4].map(i=>`worker-tests (${i}/4)`)].map((name) => ({ name, status: 'completed', conclusion: 'success' }));
 test('selection waits for only the frozen main SHA and never falls back to older green CI',async()=>{
   let reads=0,clock=0;
   const api={github:async path=>{
@@ -329,7 +329,7 @@ test('selection waits for only the frozen main SHA and never falls back to older
 });
 
 test('deployment needs every distinct Worker shard in the exact main CI attempt',async()=>{
-  for (const shard of jobs.filter(job=>job.name.startsWith('worker-tests ('))) {
+  for (const shard of jobs.filter(job=>job.name==='worker-precheck'||job.name.startsWith('worker-tests ('))) {
     for (const replacement of [jobs[0],{...shard,conclusion:'skipped'},{...shard,conclusion:'failure'}]) {
       const listing=jobs.map(job=>job===shard?replacement:job);
       const api={github:async path=>path.includes('/jobs')?{total_count:listing.length,jobs:listing}:{workflow_runs:[run(sha,3)]}};

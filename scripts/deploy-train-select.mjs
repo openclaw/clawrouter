@@ -15,7 +15,7 @@ export async function successfulJobs(api, run) {
     if (jobs.length >= result.total_count) break;
     if (!result.jobs.length) throw new Error('Incomplete CI job listing');
   }
-  const required = ['native-codex', 'self-host', 'admin', 'admin-fusion-macos', 'worker-package', 'script-tests'];
+  const required = ['native-codex', 'self-host', 'admin', 'admin-fusion-macos', 'worker-precheck', 'worker-package', 'script-tests'];
   return jobs.length > 0 && jobs.every((j) => j.status === 'completed' && j.conclusion === 'success') &&
     [1, 2, 3, 4].every(shard => jobs.some(job => job.name === `worker-tests (${shard}/4)`)) &&
     required.every((name) => jobs.some((j) => j.name === name || j.name.startsWith(`${name} (`)));
