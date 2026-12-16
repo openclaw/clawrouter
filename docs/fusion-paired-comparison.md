@@ -29,3 +29,5 @@ The caller owns measurement and experimental validity: freeze the policy before 
 Use this result as an additional candidate-verification condition in a [verified refinement](fusion-verified-refinement.md) workflow, after the existing behavior checks. Keep baseline verification distinct from a candidate's improvement requirement. Account for generation and measurement costs separately; this helper neither invokes models nor changes budgets or retry behavior.
 
 The test suite replays all 144 samples from the [bounded Spew synthesis](fusion-spew-bounded-synthesis.md). It reproduces the rejection and every reported paired ratio. Synthetic cases cover passing policies and malformed inputs. This is an opt-in caller-side utility; it changes no Worker path or default routing policy.
+
+The [Glob continuation study](fusion-glob-comparison.md) applies this gate after full correctness checks and preserves a rejected cheap control. Its follow-up comparisons remain explicitly post hoc.

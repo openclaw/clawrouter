@@ -1,0 +1,78 @@
+--- a/match/btree.go
++++ b/match/btree.go
+@@ -85,6 +85,13 @@
+ 			return false
+ 		}
+ 
++		// With no left branch, only a value starting at byte zero
++		// can match. Later search results cannot repair this.
++		if self.Left == nil && offset+index != 0 {
++			releaseSegments(segments)
++			return false
++		}
++
+ 		l := s[:offset+index]
+ 		var left bool
+ 		if self.Left != nil {
+@@ -119,10 +126,13 @@
+ 			}
+ 		}
+ 
++		releaseSegments(segments)
++		if self.Left == nil {
++			return false
++		}
++
+ 		_, step := utf8.DecodeRuneInString(s[offset+index:])
+ 		offset += index + step
+-
+-		releaseSegments(segments)
+ 	}
+ 
+ 	return false
+--- a/match/row.go
++++ b/match/row.go
+@@ -2,6 +2,7 @@
+ 
+ import (
+ 	"fmt"
++	"unicode/utf8"
+ )
+ 
+ type Row struct {
+@@ -23,6 +24,16 @@
+ 	for _, m := range self.Matchers {
+ 		length := m.Len()
+ 
++		// A one-rune component uses the first byte in the general
++		// loop below as well; avoid setting up that loop.
++		if length == 1 {
++			if idx >= len(s) || !m.Match(s[idx:idx+1]) {
++				return false
++			}
++			idx++
++			continue
++		}
++
+ 		var next, i int
+ 		for next = range s[idx:] {
+ 			i++
+@@ -42,14 +53,11 @@
+ }
+ 
+ func (self Row) lenOk(s string) bool {
+-	var i int
+-	for range s {
+-		i++
+-		if i > self.RunesLength {
+-			return false
+-		}
++	// Each rune occupies at least one byte.
++	if self.RunesLength < 0 || self.RunesLength > len(s) {
++		return false
+ 	}
+-	return self.RunesLength == i
++	return utf8.RuneCountInString(s) == self.RunesLength
+ }
+ 
+ func (self Row) Match(s string) bool {

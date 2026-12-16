@@ -1,0 +1,76 @@
+--- a/match/row.go
++++ b/match/row.go
+@@ -2,6 +2,7 @@
+ 
+ import (
+ 	"fmt"
++	"unicode/utf8"
+ )
+ 
+ type Row struct {
+@@ -53,6 +54,65 @@
+ }
+ 
+ func (self Row) Match(s string) bool {
++	// ASCII input has one byte per rune, so fixed-length matchers can be
++	// checked directly without repeatedly scanning rune boundaries.
++	if len(s) == self.RunesLength {
++		ascii := true
++		for i := 0; i < len(s); i++ {
++			if s[i] >= utf8.RuneSelf {
++				ascii = false
++				break
++			}
++		}
++		if ascii {
++			idx := 0
++			for _, m := range self.Matchers {
++				// These concrete matchers have fixed lengths. On ASCII
++				// input, avoid interface calls and redundant rune decoding.
++				switch v := m.(type) {
++				case Range:
++					if idx == len(s) {
++						return false
++					}
++					r := rune(s[idx])
++					if (r >= v.Lo && r <= v.Hi) == v.Not {
++						return false
++					}
++					idx++
++				case Single:
++					if idx == len(s) {
++						return false
++					}
++					r := rune(s[idx])
++					for _, separator := range v.Separators {
++						if r == separator {
++							return false
++						}
++					}
++					idx++
++				case Text:
++					length := v.RunesLength
++					if length <= 0 {
++						return self.lenOk(s) && self.matchAll(s)
++					}
++					if length > len(s)-idx || s[idx:idx+length] != v.Str {
++						return false
++					}
++					idx += length
++				default:
++					length := m.Len()
++					if length <= 0 {
++						return self.lenOk(s) && self.matchAll(s)
++					}
++					if length > len(s)-idx || !m.Match(s[idx:idx+length]) {
++						return false
++					}
++					idx += length
++				}
++			}
++			return true
++		}
++	}
+ 	return self.lenOk(s) && self.matchAll(s)
+ }
+ 
