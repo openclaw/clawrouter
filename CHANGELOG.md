@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Record the failed TOML repair-effort replication and the instability of the earlier three successful repair draws.
+
 - Record the qualified-contract TOML cascade with exercised cheap repairs, full outcomes and its cost/latency tradeoff.
 
 - Add a native-qualified TOML commented-value contract that detects a known public-verifier false acceptance.

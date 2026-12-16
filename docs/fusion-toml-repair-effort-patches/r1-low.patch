@@ -1,0 +1,60 @@
+--- a/marshaler.go
++++ b/marshaler.go
+@@ -478,9 +478,11 @@
+ 
+ 	e.writeComment(comment, headerIndent)
+ 
+-	e.writeIndent(headerIndent)
+ 	if commented {
+ 		e.buf = append(e.buf, "# "...)
++		e.writeIndent(headerIndent)
++	} else {
++		e.writeIndent(headerIndent)
+ 	}
+ 	e.buf = append(e.buf, '[')
+ 	if array {
+@@ -528,28 +530,31 @@
+ 
+ 	e.writeComment(ent.options.comment, indent)
+ 
+-	e.writeIndent(indent)
+ 	if commented {
+ 		e.buf = append(e.buf, "# "...)
+ 	}
++	e.writeIndent(indent)
+ 	e.buf = e.appendKey(e.buf, ent.key)
+ 	e.buf = append(e.buf, " = "...)
+ 
+-	// When tables are not indented, the key is emitted at column zero
+-	// regardless of its nesting depth. Value continuation lines (most
+-	// notably the elements of a multiline array) must line up with that key,
+-	// so the value indentation starts from zero as well rather than from the
+-	// table nesting depth.
+-	valueIndent := indent
+-	if !e.indentTables {
+-		valueIndent = 0
+-	}
+-
+-	var err error
+-	e.buf, err = e.appendValue(e.buf, ent.value, ent.options, valueIndent)
++	valueStart := len(e.buf)
++	value, err := e.appendValue(nil, ent.value, ent.options, indent)
+ 	if err != nil {
+ 		return err
+ 	}
++	if commented {
++		// Prefix every continuation line so no physical part of the value
++		// becomes active TOML. Keep the rendered indentation after the marker.
++		for i := 0; i < len(value); i++ {
++			e.buf = append(e.buf, value[i])
++			if value[i] == '\n' && i+1 < len(value) {
++				e.buf = append(e.buf, "# "...)
++			}
++		}
++	} else {
++		e.buf = append(e.buf, value...)
++	}
++	_ = valueStart
+ 	e.buf = append(e.buf, '\n')
+ 	e.lastWasHeader = false
+ 	return nil

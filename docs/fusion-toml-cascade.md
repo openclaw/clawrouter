@@ -34,3 +34,5 @@ The candidate executed 3 cheap repairs and 0 strong fallbacks. The complete expe
 The [complete results and generated patches](fusion-toml-cascade-results.json) preserve every outcome. Deterministic replay reproduced all nine controller paths and checked all generation and native receipts without new calls. Public hashes identify the private receipts but do not make their execution independently verifiable.
 
 Three repetitions of one exposed task do not establish population performance or deployment readiness. No Worker, routing default or provider configuration changed.
+
+The [fresh repair-effort replication](fusion-toml-repair-effort.md) did not reproduce the three successful medium repairs: identical request contents produced only one full pass in three new draws. Keep that instability with the original result; lowering effort did not fix it.

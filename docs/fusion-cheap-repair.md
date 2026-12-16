@@ -60,3 +60,5 @@ The [low-effort full-workflow study](fusion-low-effort-workflow.md) changes the 
 Before testing further repair on the exposed TOML case, use the [expanded commented-value contract](fusion-commented-toml-contract.md). It catches a retained draft that the earlier one-case public gate accepted.
 
 The [qualified-contract TOML cascade](fusion-toml-cascade.md) exercised three actual cheap repairs. All three selected outputs passed full grading, with lower model cost but higher latency than direct Sol. Its strict all-control gate failed.
+
+On the exposed TOML case, the [repair-effort follow-up](fusion-toml-repair-effort.md) found that successful medium repair draws were not stable under fresh sampling. It provides no support for lowering repair effort.
