@@ -1,0 +1,266 @@
+{
+  "protocolSha256": "914e8acb1238da2de7cb3f77ac2df50626c4a421eecc9c7eeb276fddb0d18bc4",
+  "privateResultSha256": "b5d61538eca93b972f8b63c5ebbd7c905b7a144414302194dd663f5f3cae04c8",
+  "sourceRevision": "03d408cf09682bc37873b4249dfc19217a977829",
+  "sourceTaskId": "jackc/pgx@1e38d71d74e94fd3b35cbe5b3415109a870d5b91",
+  "scope": "All four retained v512 Sol artifacts rejected for unmatched import search. Recover only blank-line differences inside trusted Go AST import declarations, preserve replacements and all other edits, then strict ordinary admission. Freeze all recovered selections before native grading. Current v513 strengthened public/full suites and existing references; exact-file duplicate receipts may be reused explicitly. At most ten native checks and zero model calls/downloads/new resources. Exposed post-hoc admission repair, not fresh model evidence or an alteration of v512 scores.",
+  "importRegion": {
+    "content": "import (\n\t\"io\"\n\t\"sync\"\n\n\t\"github.com/jackc/pgx/v5/internal/iobufpool\"\n)",
+    "startLine": 4
+  },
+  "originalDigests": {
+    "pgconn/internal/bgreader/bgreader.go": "ef9caff5cfc6d7aa1f396aa89a6a8b086ad0580d05a9cb40a7f3e0a985431a00"
+  },
+  "previousStudy": {
+    "file": "fusion-broad-paired-results.json",
+    "sha256": "46057518551cc35dbd1be54413008c31e49477db4e78a2f3794c1ee87be582e7"
+  },
+  "contractQualification": {
+    "file": "pgx-waiting-reader-qualification.json",
+    "sha256": "379f2d4e2bcadab7690a347c363000af3fe0e53b5691f57947ef849c4890c520"
+  },
+  "qualificationModules": {
+    "fusion-go-import-anchors.mjs": "3c42dbab05fa732c6affc22c1e0ce79cc6ab098f93b8f94ef64562d6fe64cc12",
+    "fusion-go-import-regions.go": "6f4410996ce59aabdc666809b0716661be1127a2a895d9643402eaef81994664",
+    "fusion-anchored-edits.mjs": "e032f3e9f25e2533d75f65e5451c4eb67bc63cd4edb767ee50b5ee5af4f1e94f",
+    "fusion-workloads.mjs": "4b9209125719ea3214383860fe007a4e0ed2934633d807bc24c4277c243d01eb",
+    "fusion-failure-stop.mjs": "d8ac67e33572a48baf6f9d8f2e735202eb0dab706ed3d37c52730fcaccbc1f2b"
+  },
+  "publishedModules": {
+    "fusion-go-import-anchors.mjs": "9c53e687c0b5ebec01283cc11bdbe6c4e7f14129628781446d29cc71b62e8b37",
+    "fusion-go-import-regions.go": "6f4410996ce59aabdc666809b0716661be1127a2a895d9643402eaef81994664",
+    "fusion-anchored-edits.mjs": "e032f3e9f25e2533d75f65e5451c4eb67bc63cd4edb767ee50b5ee5af4f1e94f",
+    "fusion-workloads.mjs": "4b9209125719ea3214383860fe007a4e0ed2934633d807bc24c4277c243d01eb",
+    "fusion-failure-stop.mjs": "d8ac67e33572a48baf6f9d8f2e735202eb0dab706ed3d37c52730fcaccbc1f2b"
+  },
+  "helperEquivalence": {
+    "status": "audited",
+    "resultSha256": "b5d61538eca93b972f8b63c5ebbd7c905b7a144414302194dd663f5f3cae04c8",
+    "oldHelperSha256": "3c42dbab05fa732c6affc22c1e0ce79cc6ab098f93b8f94ef64562d6fe64cc12",
+    "newHelperSha256": "9c53e687c0b5ebec01283cc11bdbe6c4e7f14129628781446d29cc71b62e8b37",
+    "cases": [
+      {
+        "id": "case-4-1-direct-strong-draft",
+        "editsSha256": "3f3f41f1424b6a920a6fe6c4fece86a58c473c37d97e7cccf983d91b16175976",
+        "filesSha256": "121d948f4d64bca8508d4af10cfc2d4f601f91a2554855aae30f49cad830843b"
+      },
+      {
+        "id": "case-4-2-direct-strong-draft",
+        "editsSha256": "af285d2079c87c5421470eb0a3ae21d24403701f79066a524c85a865ba1cb636",
+        "filesSha256": "0ffc6fbce5f73ca599e5cf04f090a37c0fd9e9c84fa7209dede7e7e83139c112"
+      },
+      {
+        "id": "case-4-3-strong-fallback-strong-fallback",
+        "editsSha256": "f47dae19629c0fe5f12cb430c37a4b77326851c2d6340016846c7e704ad930de",
+        "filesSha256": "a8ee659c250e531ee14bb8c49b13707e51ece7549e1baa0497ac040c4e49d454"
+      },
+      {
+        "id": "case-4-3-direct-strong-draft",
+        "editsSha256": "a21d4a6cc3efa2c89707b42b8aa50e9e3d902620375b63a2c248699d95178fc6",
+        "filesSha256": "46a604e5c561e90890fdfa13af98de9dcb38460d5ea095a726d80046dfb6bd33"
+      }
+    ],
+    "outputsUnchanged": true,
+    "newModelCalls": 0,
+    "newNativeRuns": 0
+  },
+  "rows": [
+    {
+      "id": "case-4-1-direct-strong-draft",
+      "public": {
+        "receiptId": "case-4-1-direct-strong-draft-public",
+        "receiptSha256": "ce8e09a0863119e722b466ee0a645bbeb26072ff8e9a9d3eef1f113f5bfabaee",
+        "valid": true,
+        "passed": true,
+        "reused": false,
+        "kind": null,
+        "topLevelTests": 9
+      },
+      "full": {
+        "receiptId": "case-4-1-direct-strong-draft-full",
+        "receiptSha256": "f38ee5243f883269c259edcb3a8ef18de8841bb12c1058fa64016671698e698a",
+        "valid": true,
+        "passed": true,
+        "reused": false,
+        "kind": null,
+        "topLevelTests": 11
+      },
+      "changedIndexes": [
+        0
+      ],
+      "originalFirstEdit": {
+        "path": "pgconn/internal/bgreader/bgreader.go",
+        "startLine": 4,
+        "search": "import (\n\t\"io\"\n\n\t\"sync\"",
+        "replace": "import (\n\t\"errors\"\n\t\"io\"\n\t\"net\"\n\t\"sync\""
+      },
+      "normalizedFirstEdit": {
+        "path": "pgconn/internal/bgreader/bgreader.go",
+        "startLine": 4,
+        "search": "import (\n\t\"io\"\n\t\"sync\"",
+        "replace": "import (\n\t\"errors\"\n\t\"io\"\n\t\"net\"\n\t\"sync\""
+      },
+      "otherEditsPreserved": true,
+      "lineageCostMicros": 13114,
+      "patch": "import-anchor-recovery-patches/case-4-1-direct-strong-draft.patch",
+      "patchSha256": "6c8ca67bc8aef3c49ffe045b96f3385d2251e7e58c097bff839af5afd01c57c3"
+    },
+    {
+      "id": "case-4-2-direct-strong-draft",
+      "public": {
+        "receiptId": "case-4-2-direct-strong-draft-public",
+        "receiptSha256": "65dacb17d3ecac642601ba5e8b165db33101b3e6f515da8c5fa9243970bc4133",
+        "valid": true,
+        "passed": true,
+        "reused": false,
+        "kind": null,
+        "topLevelTests": 9
+      },
+      "full": {
+        "receiptId": "case-4-2-direct-strong-draft-full",
+        "receiptSha256": "71d69cca9f14ccdf27c536379a89b7b45eaf1f413910a0eccf9900c668a2532b",
+        "valid": true,
+        "passed": true,
+        "reused": false,
+        "kind": null,
+        "topLevelTests": 11
+      },
+      "changedIndexes": [
+        0
+      ],
+      "originalFirstEdit": {
+        "path": "pgconn/internal/bgreader/bgreader.go",
+        "startLine": 4,
+        "search": "import (\n\t\"io\"\n\n\t\"sync\"",
+        "replace": "import (\n\t\"errors\"\n\t\"io\"\n\t\"net\"\n\t\"sync\""
+      },
+      "normalizedFirstEdit": {
+        "path": "pgconn/internal/bgreader/bgreader.go",
+        "startLine": 4,
+        "search": "import (\n\t\"io\"\n\t\"sync\"",
+        "replace": "import (\n\t\"errors\"\n\t\"io\"\n\t\"net\"\n\t\"sync\""
+      },
+      "otherEditsPreserved": true,
+      "lineageCostMicros": 8570,
+      "patch": "import-anchor-recovery-patches/case-4-2-direct-strong-draft.patch",
+      "patchSha256": "801a0ef4588602fe9a9ab231555125c4c23b028206581854d8301be7f2fc51fa"
+    },
+    {
+      "id": "case-4-3-strong-fallback-strong-fallback",
+      "public": {
+        "receiptId": "case-4-3-strong-fallback-strong-fallback-public",
+        "receiptSha256": "ec6284d464c926c63044febe975ad4ec4f39a72f7e3a25bb397a33b641c06985",
+        "valid": true,
+        "passed": true,
+        "reused": false,
+        "kind": null,
+        "topLevelTests": 9
+      },
+      "full": {
+        "receiptId": "case-4-3-strong-fallback-strong-fallback-full",
+        "receiptSha256": "9c398859ccdae519f7daff5accc65e1b0b03c351f9e0d7e841b91cd62e505c7f",
+        "valid": true,
+        "passed": true,
+        "reused": false,
+        "kind": null,
+        "topLevelTests": 11
+      },
+      "changedIndexes": [
+        0
+      ],
+      "originalFirstEdit": {
+        "path": "pgconn/internal/bgreader/bgreader.go",
+        "startLine": 4,
+        "search": "import (\n\t\"io\"\n\n\t\"sync\"",
+        "replace": "import (\n\t\"errors\"\n\t\"io\"\n\t\"net\"\n\t\"sync\""
+      },
+      "normalizedFirstEdit": {
+        "path": "pgconn/internal/bgreader/bgreader.go",
+        "startLine": 4,
+        "search": "import (\n\t\"io\"\n\t\"sync\"",
+        "replace": "import (\n\t\"errors\"\n\t\"io\"\n\t\"net\"\n\t\"sync\""
+      },
+      "otherEditsPreserved": true,
+      "lineageCostMicros": 8870,
+      "patch": "import-anchor-recovery-patches/case-4-3-strong-fallback-strong-fallback.patch",
+      "patchSha256": "d41b2ae5cf52d184df22202425bba8117ceb3886ebe0bbdd6696e67c098e69b4"
+    },
+    {
+      "id": "case-4-3-direct-strong-draft",
+      "public": {
+        "receiptId": "case-4-3-direct-strong-draft-public",
+        "receiptSha256": "de0fa2bd70581453be9b429b9381e77828f88920d3c12fb4d0257d6f3ec74c15",
+        "valid": true,
+        "passed": true,
+        "reused": false,
+        "kind": null,
+        "topLevelTests": 9
+      },
+      "full": {
+        "receiptId": "case-4-3-direct-strong-draft-full",
+        "receiptSha256": "227e10d08d6b4a00150ddeab28c23cd5fdd4386b8e9df3ab3241340c04aa0eea",
+        "valid": true,
+        "passed": true,
+        "reused": false,
+        "kind": null,
+        "topLevelTests": 11
+      },
+      "changedIndexes": [
+        0
+      ],
+      "originalFirstEdit": {
+        "path": "pgconn/internal/bgreader/bgreader.go",
+        "startLine": 4,
+        "search": "import (\n\t\"io\"\n\n\t\"sync\"",
+        "replace": "import (\n\t\"errors\"\n\t\"io\"\n\t\"net\"\n\t\"sync\""
+      },
+      "normalizedFirstEdit": {
+        "path": "pgconn/internal/bgreader/bgreader.go",
+        "startLine": 4,
+        "search": "import (\n\t\"io\"\n\t\"sync\"",
+        "replace": "import (\n\t\"errors\"\n\t\"io\"\n\t\"net\"\n\t\"sync\""
+      },
+      "otherEditsPreserved": true,
+      "lineageCostMicros": 8740,
+      "patch": "import-anchor-recovery-patches/case-4-3-direct-strong-draft.patch",
+      "patchSha256": "eaed242d797be83c7fb67919665f2faf6eba2633eed26deacac0ddf9a851f09d"
+    }
+  ],
+  "reference": {
+    "public": {
+      "receiptId": "reference-public",
+      "receiptSha256": "73e44b30b1e7fc8264802f7d1459d4f53648418ee574f5d1c890f7f55643873c",
+      "valid": true,
+      "passed": true,
+      "reused": false
+    },
+    "full": {
+      "receiptId": "reference-full",
+      "receiptSha256": "4c66dcefeed35029bee4e5574e13b0e0034a1c8062fa5de5d975bbe0ee43d651",
+      "valid": true,
+      "passed": true,
+      "reused": false
+    }
+  },
+  "qualified": true,
+  "accepted": 4,
+  "nativeRuns": 10,
+  "newModelCalls": 0,
+  "newCostMicros": 0,
+  "spentOrReservedMicros": 350861871,
+  "remainingMicros": 49138129,
+  "receiptReplay": {
+    "status": "audited",
+    "resultSha256": "b5d61538eca93b972f8b63c5ebbd7c905b7a144414302194dd663f5f3cae04c8",
+    "recoveredArtifacts": 4,
+    "publishedPriorSha256": "46057518551cc35dbd1be54413008c31e49477db4e78a2f3794c1ee87be582e7",
+    "nativeReceipts": 10,
+    "replacementTextPreserved": true,
+    "otherEditsPreserved": true,
+    "newModelCalls": 0,
+    "newNativeRuns": 0
+  },
+  "productionQualified": false,
+  "heldOutEligible": false,
+  "rawReceiptsPublished": false
+}

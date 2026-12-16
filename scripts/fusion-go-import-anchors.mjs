@@ -42,9 +42,10 @@ export function recoverGoImportBlankLines({files, expectedDigests, edits, inspec
       let previous = 0;
       for (const {start, end} of inspection.declarations) {
         assert.ok(Number.isSafeInteger(start) && Number.isSafeInteger(end) && start >= previous && end > start && end <= bytes.length, 'invalid_import_region');
-        const prefix = bytes.subarray(0, start).toString(), text = bytes.subarray(start, end).toString();
+        const terminator = /^[\t ]*\r?\n/.exec(bytes.subarray(end).toString())?.[0] ?? '';
+        const prefix = bytes.subarray(0, start).toString(), text = bytes.subarray(start, end + Buffer.byteLength(terminator)).toString();
         assert.equal(Buffer.byteLength(prefix), start, 'split_import_character');
-        assert.equal(Buffer.byteLength(text), end - start, 'split_import_character');
+        assert.equal(Buffer.byteLength(text), end - start + Buffer.byteLength(terminator), 'split_import_character');
         if (groupedImports(text)) regions.push({offset: prefix.length, ...compact(text)});
         previous = end;
       }

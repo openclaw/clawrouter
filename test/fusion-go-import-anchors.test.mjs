@@ -42,3 +42,16 @@ test('blank edges and overlapping edits cannot produce an admitted batch',()=>{
  const blank=request();blank.edits[0].search='\n'+blank.edits[0].search;assert.throws(()=>recoverGoImportBlankLines(blank),/edge_blank/);
  const input=request();input.edits.push({path:'a.go',startLine:4,search:'\t"io"',replace:'\t"os"'});const result=recoverGoImportBlankLines(input);assert.throws(()=>applyAnchoredEdits({editPaths:['a.go']},input.files,input.expectedDigests,result.edits),/overlapping/);
 });
+
+test('full import blocks retain their existing closing LF or CRLF',()=>{
+ for(const ending of ['\n','\r\n']){
+  const content=source.replaceAll('\n',ending),input=request(content);
+  input.edits[0].search=['import (','\t"io"','','\t"sync"',')',''].join(ending);
+  input.edits[0].replace=input.edits[0].search.replace('\t"io"','\t"errors"'+ending+'\t"io"');
+  const result=recoverGoImportBlankLines(input);assert.deepEqual(result.changedIndexes,[0]);
+  assert.equal(result.edits[0].search,['import (','\t"io"','\t"sync"',')',''].join(ending));
+  assert.equal(result.edits[0].replace,input.edits[0].replace);
+  const applied=applyAnchoredEdits({editPaths:['a.go']},input.files,input.expectedDigests,result.edits);
+  assert.match(applied[0].content,/"errors"/);
+ }
+});

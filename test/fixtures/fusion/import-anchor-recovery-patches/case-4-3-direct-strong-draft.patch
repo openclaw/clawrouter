@@ -1,0 +1,61 @@
+--- a/pgconn/internal/bgreader/bgreader.go
++++ b/pgconn/internal/bgreader/bgreader.go
+@@ -2,7 +2,9 @@
+ package bgreader
+ 
+ import (
++	"errors"
+ 	"io"
++	"net"
+ 	"sync"
+ 
+ 	"github.com/jackc/pgx/v5/internal/iobufpool"
+@@ -76,7 +78,18 @@
+ 		*buf = (*buf)[:n]
+ 
+ 		r.cond.L.Lock()
+-		r.readResults = append(r.readResults, readResult{buf: buf, err: err})
++		var timeoutErr net.Error
++		if errors.As(err, &timeoutErr) && timeoutErr.Timeout() {
++			// A later read must consult the underlying reader's current deadline,
++			// rather than return a timeout from an earlier deadline.
++			if n > 0 {
++				r.readResults = append(r.readResults, readResult{buf: buf})
++			} else {
++				iobufpool.Put(buf)
++			}
++		} else {
++			r.readResults = append(r.readResults, readResult{buf: buf, err: err})
++		}
+ 		if r.status == StatusStopping || err != nil {
+ 			r.status = StatusStopped
+ 			keepReading = false
+@@ -91,20 +104,18 @@
+ 	r.cond.L.Lock()
+ 	defer r.cond.L.Unlock()
+ 
++	// Wait for results or for the background reader to stop. A timeout can
++	// stop it without leaving a buffered result.
++	for len(r.readResults) == 0 && r.status != StatusStopped {
++		r.cond.Wait()
++	}
+ 	if len(r.readResults) > 0 {
+ 		return r.readFromReadResults(p)
+ 	}
+ 
+-	// There are no unread background read results and the background reader is stopped.
+-	if r.status == StatusStopped {
+-		return r.r.Read(p)
+-	}
+-
+-	// Wait for results from the background reader
+-	for len(r.readResults) == 0 {
+-		r.cond.Wait()
+-	}
+-	return r.readFromReadResults(p)
++	// Consult the underlying reader so a cleared deadline does not leave a
++	// stale timeout, while a deadline still in effect is still reported.
++	return r.r.Read(p)
+ }
+ 
+ // readBackgroundResults reads a result previously read by the background reader. r.cond.L must be held.
