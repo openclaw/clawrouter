@@ -1,0 +1,84 @@
+package mergo
+import("crypto/sha256";"encoding/json";"fmt";"reflect";"testing")
+// Capture exported Go fields without JSON tags or marshaler methods hiding them.
+// The fixed fixtures contain no cycles and only string-keyed maps.
+func fusionConfigValue(value reflect.Value) interface{} {
+ if !value.IsValid() { return nil }
+ kind := value.Kind()
+ if (kind==reflect.Ptr || kind==reflect.Interface || kind==reflect.Map || kind==reflect.Slice) && value.IsNil() {
+  return map[string]interface{}{"type":value.Type().String(),"value":nil}
+ }
+ var data interface{}
+ switch kind {
+ case reflect.Ptr,reflect.Interface: data=fusionConfigValue(value.Elem())
+ case reflect.Struct:
+  fields:=map[string]interface{}{}
+  for i:=0;i<value.NumField();i++ { if value.Type().Field(i).PkgPath=="" { fields[value.Type().Field(i).Name]=fusionConfigValue(value.Field(i)) } }
+  data=fields
+ case reflect.Map:
+  fields:=map[string]interface{}{}
+  for _,key:=range value.MapKeys() { if key.Kind()!=reflect.String { panic("unsupported fixture map key") }; fields[key.String()]=fusionConfigValue(value.MapIndex(key)) }
+  data=fields
+ case reflect.Slice,reflect.Array:
+  items:=make([]interface{},value.Len()); for i:=range items { items[i]=fusionConfigValue(value.Index(i)) }; data=items
+ default: data=value.Interface()
+ }
+ return map[string]interface{}{"type":value.Type().String(),"value":data}
+}
+func fusionConfigJSON(value interface{}) ([]byte,error) { return json.Marshal(fusionConfigValue(reflect.ValueOf(value))) }
+
+type fusionMergeConfigChild struct {Name string;Count int}
+type fusionMergeConfigValue struct {Name string;Count int;Active bool;Values []int;Attrs map[string]int;Child *fusionMergeConfigChild}
+type fusionMergeHook struct {Calls *int}
+func (hook fusionMergeHook) Transformer(kind reflect.Type) func(reflect.Value,reflect.Value) error {
+ *hook.Calls++
+ if kind.Kind()!=reflect.String {return nil}
+ return func(dst,src reflect.Value) error {if dst.CanSet(){dst.SetString(src.String()+"/hook")};return nil}
+}
+func fusionMergeConfigInput(shape int)(interface{},interface{},bool) {
+ switch shape {
+ case 0:
+  return fusionMergeConfigValue{Name:"new",Count:7,Values:[]int{2,3}},&fusionMergeConfigValue{Name:"keep",Active:true,Values:[]int{1}},false
+ case 1:
+  return fusionMergeConfigValue{Child:&fusionMergeConfigChild{Name:"new",Count:2},Attrs:map[string]int{"new":2}},&fusionMergeConfigValue{Child:&fusionMergeConfigChild{Name:"keep"},Attrs:map[string]int{"old":1}},false
+ case 2:
+  dst:=map[string]interface{}{"name":"keep","count":0};src:=map[string]interface{}{"name":"new","count":2,"extra":true};return src,&dst,false
+ case 3:
+  var dst map[string]int;return map[string]int{"new":2},&dst,false
+ case 4:
+  dst:=map[string]interface{}{"name":"keep"};return fusionMergeConfigChild{Name:"new",Count:2},&dst,true
+ case 5:
+  return map[string]interface{}{"name":"new","count":2},&fusionMergeConfigChild{Name:"keep"},true
+ case 6:
+  return fusionMergeConfigValue{Name:"new",Count:7},&fusionMergeConfigValue{Name:"keep"},false
+ default:
+  return []int{1},&fusionMergeConfigValue{Name:"keep"},false
+ }
+}
+func TestFusionMergeConfiguration(t *testing.T) {
+ for shape:=0;shape<8;shape++ {for mask:=0;mask<128;mask++ {
+  t.Run(fmt.Sprintf("%d/%d",shape,mask),func(t *testing.T) {
+   src,dst,useMap:=fusionMergeConfigInput(shape);before,err:=fusionConfigJSON(src);if err!=nil{t.Fatal(err)}
+   options:=[]func(*Config){}
+   if mask&1!=0 {options=append(options,WithOverride)}
+   if mask&2!=0 {options=append(options,WithOverwriteWithEmptyValue)}
+   if mask&4!=0 {options=append(options,WithOverrideEmptySlice)}
+   if mask&8!=0 {options=append(options,WithoutDereference)}
+   if mask&16!=0 {options=append(options,WithAppendSlice)}
+   if mask&32!=0 {options=append(options,WithTypeCheck)}
+   if mask&64!=0 {options=append(options,WithSliceDeepCopy)}
+   calls:=0;if shape==6 {options=append(options,WithTransformers(fusionMergeHook{Calls:&calls}))}
+   var mergeErr error;if useMap {mergeErr=Map(dst,src,options...)}else{mergeErr=Merge(dst,src,options...)}
+   message:="";if mergeErr!=nil{message=mergeErr.Error()}
+   after,err:=fusionConfigJSON(src);if err!=nil{t.Fatal(err)}
+   encoded,err:=json.Marshal(struct{Result interface{};Error string;HookCalls int;InputBefore string;InputAfter string}{fusionConfigValue(reflect.ValueOf(dst)),message,calls,string(before),string(after)});if err!=nil{t.Fatal(err)}
+   t.Logf("FUSION_MERGO_CONFIGURATION {\"id\":%q,\"sha256\":\"%x\"}",fmt.Sprintf("%d/%d",shape,mask),sha256.Sum256(encoded))
+  })
+ }}
+}
+type fusionMergeCycleNode struct {Name string;Next *fusionMergeCycleNode}
+func TestFusionMergeCycle(t *testing.T) {
+ dst:=&fusionMergeCycleNode{};dst.Next=dst;src:=&fusionMergeCycleNode{Name:"new"};src.Next=src
+ if err:=Merge(dst,src);err!=nil{t.Fatal(err)}
+ if dst.Name!="new" || dst.Next!=dst || src.Name!="new" || src.Next!=src {t.Fatal("cycle identity or source changed")}
+}

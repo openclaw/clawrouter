@@ -1,0 +1,22 @@
+package mergo
+import ("fmt";"testing")
+type fusionMergeInner struct {Zone string;Retries int}
+type fusionMergeHiddenRow struct {Name string;Count int;Meta map[string]int;Inner fusionMergeInner;Tags []string}
+func TestFusionMergeHeldout(t *testing.T) {
+ for _,size:=range []int{8,64} {
+  input:=make([]fusionMergeHiddenRow,size);expected:=make([]fusionMergeHiddenRow,size)
+  for i:=range input {
+   zone:=fmt.Sprintf("zone-%d",i)
+   input[i]=fusionMergeHiddenRow{Name:"source",Count:i+1,Meta:map[string]int{"new":i+2},Inner:fusionMergeInner{Zone:zone,Retries:2},Tags:[]string{"source"}}
+   expected[i]=fusionMergeHiddenRow{Name:"kept",Count:i+1,Meta:map[string]int{"old":1,"new":i+2},Inner:fusionMergeInner{Zone:zone,Retries:2},Tags:[]string{"kept"}}
+  }
+  fusionMergeAllocation(t,"heldout",size,input,expected,func()(interface{},error){
+   result:=make([]fusionMergeHiddenRow,size)
+   for i:=range result {
+    result[i]=fusionMergeHiddenRow{Name:"kept",Meta:map[string]int{"old":1},Tags:[]string{"kept"}}
+    if err:=Merge(&result[i],input[i]);err!=nil {return nil,err}
+   }
+   return result,nil
+  })
+ }
+}

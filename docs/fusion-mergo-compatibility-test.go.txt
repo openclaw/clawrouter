@@ -1,0 +1,31 @@
+package mergo
+import("reflect";"testing")
+func TestFusionOptionFailureOrder(t *testing.T) {
+ calls:=0;err:=Merge(nil,nil,func(*Config){calls++})
+ if err!=ErrNilArguments || calls!=1 {t.Fatalf("changed invalid-input option behavior: calls=%d err=%v",calls,err)}
+}
+type fusionEmpty struct{}
+type fusionEmptyPair struct {A fusionEmpty;B fusionEmpty}
+type fusionEmptyHook struct {Calls *int}
+func(h fusionEmptyHook) Transformer(typ reflect.Type) func(reflect.Value,reflect.Value) error {
+ if typ!=reflect.TypeOf(fusionEmpty{}) {return nil}
+ return func(reflect.Value,reflect.Value)error{*h.Calls++;return nil}
+}
+func TestFusionZeroSizeTransformer(t *testing.T) {
+ calls:=0;var dst fusionEmptyPair
+ if err:=Merge(&dst,fusionEmptyPair{},WithTransformers(fusionEmptyHook{&calls}));err!=nil{t.Fatal(err)}
+ if calls!=1 {t.Fatalf("changed zero-sized callback count: %d",calls)}
+}
+func TestFusionSharedScalarPointer(t *testing.T) {
+ value,one,two:=0,1,2
+ dst:=struct{A *int;B *int}{&value,&value};src:=struct{A *int;B *int}{&one,&two}
+ if err:=Merge(&dst,src,WithOverride);err!=nil{t.Fatal(err)}
+ if dst.A!=dst.B || value!=1 || one!=1 || two!=2 {t.Fatalf("changed shared scalar behavior: %d %d %d",value,one,two)}
+}
+type fusionAppendCycle struct {Values []string;Next *fusionAppendCycle}
+func TestFusionCycleAppend(t *testing.T) {
+ dst:=&fusionAppendCycle{};dst.Next=dst
+ src:=&fusionAppendCycle{Values:[]string{"once"}};src.Next=src
+ if err:=Merge(dst,src,WithAppendSlice);err!=nil{t.Fatal(err)}
+ if dst.Next!=dst || !reflect.DeepEqual(dst.Values,[]string{"once"}) {t.Fatalf("changed cyclic append: %#v",dst.Values)}
+}

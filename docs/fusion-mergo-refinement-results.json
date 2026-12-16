@@ -1,0 +1,486 @@
+{
+  "source": {
+    "id": "dario.cat/mergo@7b33b2b01026fbbbbfcfbb1ee2c9c0a5e0c9a9f7",
+    "base": "7b33b2b01026fbbbbfcfbb1ee2c9c0a5e0c9a9f7",
+    "oracle": "7b33b2b01026fbbbbfcfbb1ee2c9c0a5e0c9a9f7",
+    "kind": "optimization",
+    "referenceRole": "unchanged-behavior-preservation-baseline"
+  },
+  "version": "v1.0.2",
+  "archiveSha256": "67d2e9d83ca57d3a8ce1a0e0e626a7c03753b3966b58b41b95e97ca4e7b2c640",
+  "sourceMetadataRequests": 2,
+  "sourceMetadataBytes": 8151,
+  "originalTests": 88,
+  "originalTerminalEvents": 98,
+  "baselineMetrics": [
+    {
+      "label": "public",
+      "size": 4,
+      "allocations": 30,
+      "bytes": 243,
+      "sha256": "76f2597a74ea970f3a747a9d0634b288771aa28c822ff9ae4715fc7e1d768cc5"
+    },
+    {
+      "label": "public",
+      "size": 16,
+      "allocations": 114,
+      "bytes": 982,
+      "sha256": "c06a4a1da25956dc6aa14531868a4c93569b8796709481bc47d8f671eb21fe1f"
+    },
+    {
+      "label": "heldout",
+      "size": 8,
+      "allocations": 130,
+      "bytes": 841,
+      "sha256": "cd377d72fda315dcef81afbdb744aca5c2bbb20db1fcb7732d7c9b632179a034"
+    },
+    {
+      "label": "heldout",
+      "size": 64,
+      "allocations": 1026,
+      "bytes": 6886,
+      "sha256": "f96f8d9963a3437e701bc0eb1ec70c9103b0bf2e10542dbc2b05a9f113ba9a66"
+    }
+  ],
+  "calls": 6,
+  "newCostMicros": 12784,
+  "normalizedMicros": 13647,
+  "maximumReservationMicros": 189255,
+  "newNativeRuns": 13,
+  "newProductionBuilds": 6,
+  "configurationCases": 1024,
+  "postHocNativeRuns": 4,
+  "qualificationNativeRuns": 6,
+  "rows": [
+    {
+      "chainId": "repeat-0/luna-luna",
+      "repetition": 0,
+      "arm": "luna-luna",
+      "kind": "direct",
+      "publicQuality": [
+        30,
+        114
+      ],
+      "costMicros": 2363,
+      "fullPassed": true,
+      "metrics": [
+        {
+          "label": "public",
+          "size": 4,
+          "allocations": 30,
+          "bytes": 243,
+          "sha256": "76f2597a74ea970f3a747a9d0634b288771aa28c822ff9ae4715fc7e1d768cc5"
+        },
+        {
+          "label": "public",
+          "size": 16,
+          "allocations": 114,
+          "bytes": 982,
+          "sha256": "c06a4a1da25956dc6aa14531868a4c93569b8796709481bc47d8f671eb21fe1f"
+        },
+        {
+          "label": "heldout",
+          "size": 8,
+          "allocations": 130,
+          "bytes": 841,
+          "sha256": "cd377d72fda315dcef81afbdb744aca5c2bbb20db1fcb7732d7c9b632179a034"
+        },
+        {
+          "label": "heldout",
+          "size": 64,
+          "allocations": 1026,
+          "bytes": 6886,
+          "sha256": "f96f8d9963a3437e701bc0eb1ec70c9103b0bf2e10542dbc2b05a9f113ba9a66"
+        }
+      ],
+      "targetMet": false,
+      "artifactSha256": "680534063ed026b4706ad254d8c4440c3e15ec2e5429fe11e5754b5256a186b8",
+      "postHocCompatibilityPassed": true,
+      "postHocFailed": []
+    },
+    {
+      "chainId": "repeat-0/luna-luna",
+      "repetition": 0,
+      "arm": "luna-luna",
+      "kind": "refined",
+      "publicQuality": [
+        30,
+        114
+      ],
+      "costMicros": 5576,
+      "fullPassed": true,
+      "metrics": [
+        {
+          "label": "public",
+          "size": 4,
+          "allocations": 30,
+          "bytes": 243,
+          "sha256": "76f2597a74ea970f3a747a9d0634b288771aa28c822ff9ae4715fc7e1d768cc5"
+        },
+        {
+          "label": "public",
+          "size": 16,
+          "allocations": 114,
+          "bytes": 982,
+          "sha256": "c06a4a1da25956dc6aa14531868a4c93569b8796709481bc47d8f671eb21fe1f"
+        },
+        {
+          "label": "heldout",
+          "size": 8,
+          "allocations": 130,
+          "bytes": 841,
+          "sha256": "cd377d72fda315dcef81afbdb744aca5c2bbb20db1fcb7732d7c9b632179a034"
+        },
+        {
+          "label": "heldout",
+          "size": 64,
+          "allocations": 1026,
+          "bytes": 6886,
+          "sha256": "f96f8d9963a3437e701bc0eb1ec70c9103b0bf2e10542dbc2b05a9f113ba9a66"
+        }
+      ],
+      "targetMet": false,
+      "artifactSha256": "680534063ed026b4706ad254d8c4440c3e15ec2e5429fe11e5754b5256a186b8",
+      "postHocCompatibilityPassed": true,
+      "postHocFailed": []
+    },
+    {
+      "chainId": "repeat-1/luna-luna",
+      "repetition": 1,
+      "arm": "luna-luna",
+      "kind": "direct",
+      "publicQuality": [
+        10,
+        34
+      ],
+      "costMicros": 1638,
+      "fullPassed": true,
+      "metrics": [
+        {
+          "label": "public",
+          "size": 4,
+          "allocations": 10,
+          "bytes": 243,
+          "sha256": "76f2597a74ea970f3a747a9d0634b288771aa28c822ff9ae4715fc7e1d768cc5"
+        },
+        {
+          "label": "public",
+          "size": 16,
+          "allocations": 34,
+          "bytes": 982,
+          "sha256": "c06a4a1da25956dc6aa14531868a4c93569b8796709481bc47d8f671eb21fe1f"
+        },
+        {
+          "label": "heldout",
+          "size": 8,
+          "allocations": 130,
+          "bytes": 841,
+          "sha256": "cd377d72fda315dcef81afbdb744aca5c2bbb20db1fcb7732d7c9b632179a034"
+        },
+        {
+          "label": "heldout",
+          "size": 64,
+          "allocations": 1026,
+          "bytes": 6886,
+          "sha256": "f96f8d9963a3437e701bc0eb1ec70c9103b0bf2e10542dbc2b05a9f113ba9a66"
+        }
+      ],
+      "targetMet": false,
+      "artifactSha256": "f8feb9c010a6d88ea8d0cd2b91b216774e1af42ef57ee29d507998be82448b10",
+      "postHocCompatibilityPassed": false,
+      "postHocFailed": [
+        "TestFusionZeroSizeTransformer"
+      ]
+    },
+    {
+      "chainId": "repeat-1/luna-luna",
+      "repetition": 1,
+      "arm": "luna-luna",
+      "kind": "refined",
+      "publicQuality": [
+        6,
+        18
+      ],
+      "costMicros": 4047,
+      "fullPassed": true,
+      "metrics": [
+        {
+          "label": "public",
+          "size": 4,
+          "allocations": 6,
+          "bytes": 243,
+          "sha256": "76f2597a74ea970f3a747a9d0634b288771aa28c822ff9ae4715fc7e1d768cc5"
+        },
+        {
+          "label": "public",
+          "size": 16,
+          "allocations": 18,
+          "bytes": 982,
+          "sha256": "c06a4a1da25956dc6aa14531868a4c93569b8796709481bc47d8f671eb21fe1f"
+        },
+        {
+          "label": "heldout",
+          "size": 8,
+          "allocations": 122,
+          "bytes": 841,
+          "sha256": "cd377d72fda315dcef81afbdb744aca5c2bbb20db1fcb7732d7c9b632179a034"
+        },
+        {
+          "label": "heldout",
+          "size": 64,
+          "allocations": 962,
+          "bytes": 6886,
+          "sha256": "f96f8d9963a3437e701bc0eb1ec70c9103b0bf2e10542dbc2b05a9f113ba9a66"
+        }
+      ],
+      "targetMet": false,
+      "artifactSha256": "1a55866d0bea968cc01cacea45d5dfe5c1f412923e9fcf83adc8628292116121",
+      "postHocCompatibilityPassed": false,
+      "postHocFailed": [
+        "TestFusionOptionFailureOrder",
+        "TestFusionZeroSizeTransformer"
+      ]
+    },
+    {
+      "chainId": "repeat-2/luna-luna",
+      "repetition": 2,
+      "arm": "luna-luna",
+      "kind": "direct",
+      "publicQuality": [
+        10,
+        34
+      ],
+      "costMicros": 1305,
+      "fullPassed": true,
+      "metrics": [
+        {
+          "label": "public",
+          "size": 4,
+          "allocations": 10,
+          "bytes": 243,
+          "sha256": "76f2597a74ea970f3a747a9d0634b288771aa28c822ff9ae4715fc7e1d768cc5"
+        },
+        {
+          "label": "public",
+          "size": 16,
+          "allocations": 34,
+          "bytes": 982,
+          "sha256": "c06a4a1da25956dc6aa14531868a4c93569b8796709481bc47d8f671eb21fe1f"
+        },
+        {
+          "label": "heldout",
+          "size": 8,
+          "allocations": 66,
+          "bytes": 841,
+          "sha256": "cd377d72fda315dcef81afbdb744aca5c2bbb20db1fcb7732d7c9b632179a034"
+        },
+        {
+          "label": "heldout",
+          "size": 64,
+          "allocations": 514,
+          "bytes": 6886,
+          "sha256": "f96f8d9963a3437e701bc0eb1ec70c9103b0bf2e10542dbc2b05a9f113ba9a66"
+        }
+      ],
+      "targetMet": true,
+      "artifactSha256": "4ce3aaab902cf22de9f7472419bbb7603b0348141aeee72c227fb5453b4238ae",
+      "postHocCompatibilityPassed": false,
+      "postHocFailed": [
+        "TestFusionZeroSizeTransformer",
+        "TestFusionSharedScalarPointer",
+        "TestFusionCycleAppend"
+      ]
+    },
+    {
+      "chainId": "repeat-2/luna-luna",
+      "repetition": 2,
+      "arm": "luna-luna",
+      "kind": "refined",
+      "publicQuality": [
+        10,
+        34
+      ],
+      "costMicros": 3161,
+      "fullPassed": true,
+      "metrics": [
+        {
+          "label": "public",
+          "size": 4,
+          "allocations": 10,
+          "bytes": 243,
+          "sha256": "76f2597a74ea970f3a747a9d0634b288771aa28c822ff9ae4715fc7e1d768cc5"
+        },
+        {
+          "label": "public",
+          "size": 16,
+          "allocations": 34,
+          "bytes": 982,
+          "sha256": "c06a4a1da25956dc6aa14531868a4c93569b8796709481bc47d8f671eb21fe1f"
+        },
+        {
+          "label": "heldout",
+          "size": 8,
+          "allocations": 66,
+          "bytes": 841,
+          "sha256": "cd377d72fda315dcef81afbdb744aca5c2bbb20db1fcb7732d7c9b632179a034"
+        },
+        {
+          "label": "heldout",
+          "size": 64,
+          "allocations": 514,
+          "bytes": 6886,
+          "sha256": "f96f8d9963a3437e701bc0eb1ec70c9103b0bf2e10542dbc2b05a9f113ba9a66"
+        }
+      ],
+      "targetMet": true,
+      "artifactSha256": "4ce3aaab902cf22de9f7472419bbb7603b0348141aeee72c227fb5453b4238ae",
+      "postHocCompatibilityPassed": false,
+      "postHocFailed": [
+        "TestFusionZeroSizeTransformer",
+        "TestFusionSharedScalarPointer",
+        "TestFusionCycleAppend"
+      ]
+    }
+  ],
+  "chains": [
+    {
+      "id": "repeat-0/luna-luna",
+      "steps": [
+        {
+          "id": "repeat-0/luna-luna/first",
+          "model": "openai/gpt-6-luna",
+          "costMicros": 2363,
+          "status": "failed-verification"
+        },
+        {
+          "id": "repeat-0/luna-luna/second",
+          "model": "openai/gpt-6-luna",
+          "costMicros": 3213,
+          "status": "failed-verification"
+        }
+      ],
+      "costMicros": 5576
+    },
+    {
+      "id": "repeat-1/luna-luna",
+      "steps": [
+        {
+          "id": "repeat-1/luna-luna/first",
+          "model": "openai/gpt-6-luna",
+          "costMicros": 1638,
+          "status": "accepted",
+          "quality": [
+            10,
+            34
+          ]
+        },
+        {
+          "id": "repeat-1/luna-luna/second",
+          "model": "openai/gpt-6-luna",
+          "costMicros": 2409,
+          "status": "accepted",
+          "quality": [
+            6,
+            18
+          ]
+        }
+      ],
+      "costMicros": 4047
+    },
+    {
+      "id": "repeat-2/luna-luna",
+      "steps": [
+        {
+          "id": "repeat-2/luna-luna/first",
+          "model": "openai/gpt-6-luna",
+          "costMicros": 1305,
+          "status": "accepted",
+          "quality": [
+            10,
+            34
+          ]
+        },
+        {
+          "id": "repeat-2/luna-luna/second",
+          "model": "openai/gpt-6-luna",
+          "costMicros": 1856,
+          "status": "not-improved",
+          "quality": [
+            10,
+            34
+          ]
+        }
+      ],
+      "costMicros": 3161
+    }
+  ],
+  "postHocRows": [
+    {
+      "key": "680534063ed026b4706ad254d8c4440c3e15ec2e5429fe11e5754b5256a186b8",
+      "ids": [
+        "baseline/baseline",
+        "repeat-0/luna-luna/direct",
+        "repeat-0/luna-luna/refined"
+      ],
+      "passed": true,
+      "failed": [],
+      "receipt": "native-1",
+      "receiptSha256": "2a1aa93c52c968628b016f8a17e057f5c67b6cdbb0cbd7f1ae3578ad1b6c4660"
+    },
+    {
+      "key": "f8feb9c010a6d88ea8d0cd2b91b216774e1af42ef57ee29d507998be82448b10",
+      "ids": [
+        "repeat-1/luna-luna/direct"
+      ],
+      "passed": false,
+      "failed": [
+        "TestFusionZeroSizeTransformer"
+      ],
+      "receipt": "native-2",
+      "receiptSha256": "553edb1c1b05d658e15076cbc3587c4b5cb3440277b01c34fe8ff65e5a571611"
+    },
+    {
+      "key": "1a55866d0bea968cc01cacea45d5dfe5c1f412923e9fcf83adc8628292116121",
+      "ids": [
+        "repeat-1/luna-luna/refined"
+      ],
+      "passed": false,
+      "failed": [
+        "TestFusionOptionFailureOrder",
+        "TestFusionZeroSizeTransformer"
+      ],
+      "receipt": "native-3",
+      "receiptSha256": "0a0f0edb696f829b07ee44b864f42fedd26407ac0d26302196e84d99731495a3"
+    },
+    {
+      "key": "4ce3aaab902cf22de9f7472419bbb7603b0348141aeee72c227fb5453b4238ae",
+      "ids": [
+        "repeat-2/luna-luna/direct",
+        "repeat-2/luna-luna/refined"
+      ],
+      "passed": false,
+      "failed": [
+        "TestFusionZeroSizeTransformer",
+        "TestFusionSharedScalarPointer",
+        "TestFusionCycleAppend"
+      ],
+      "receipt": "native-4",
+      "receiptSha256": "c162eef6934f85b22c19749750880023bd4738325d396b2e2c2a73af37c660b7"
+    }
+  ],
+  "hashes": {
+    "sourceProtocol": "e3409fba6d8eb4c5be24a7284c2d95c78cb155007a2cf93bf737032e65671ac5",
+    "exclusion": "f81014b27f166961296168f1d67708ebdb9e4e1ad3b4c67459281a033dce83ba",
+    "qualificationResult": "e9e59d4dd31a5e00e76f9aeea2cae19b6e49dde2985c4964e48c1d2df474fbbd",
+    "configurationResult": "df7b6b30955e0bfc9b82d74f56ac0bab2e8c8fcd1c9169d598bb050e307dd818",
+    "protocol": "207da3c0b8d7cdee39d4862f04d8e24fc9ef994c8eb5f077141edf90c314cfad",
+    "result": "965564d45f58ec8f77a60f97d949650d78683b14add6c4e32d0beb60094289f4",
+    "audit": "cde54de5c771b53c5265e8505afb95f6265518be9a47465ed44b29b6ac7427bc",
+    "physicalCallAudit": "702f6b3ef885d2f3832d6c1afb4c66877dfded4fd72e58add782506a3126d6e6",
+    "postHocProtocol": "cc5e1f480f3d5b44804b8bfa6896c838b02c3f79315b89315e2a430a8f99659b",
+    "postHocResult": "57f315007b8f32011e6bdc047f8015fbfeceac6236f38e047c786e2b17834a81",
+    "postHocAudit": "af5c8f702f82323fba6bba963f86aa95a530fd32b517cf15e1fd1210616148e8"
+  },
+  "productionQualified": false,
+  "scope": "Frozen trial scores remain separate from source-review compatibility probes. No improved selection survives all added probes."
+}
