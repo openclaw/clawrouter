@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Report the shared-context Fusion smoke failure and fresh compiler-fallback verification.
+
 - Report the two-pair line-range Fusion smoke win and its exposed-task qualification limits.
 
 - Let Fusion callers select each worker's read-only file context while preserving complete fallback context.

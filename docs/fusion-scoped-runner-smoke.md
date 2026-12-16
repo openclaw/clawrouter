@@ -71,6 +71,21 @@ Candidate route time contained 23.259 s of generation and 3.540 s of public veri
 
 This is a useful smoke-test win on one already exposed source, not broad qualification. It does not isolate the causal effect of changing from anchored to line-range prompts: the earlier anchored runs used different fresh responses and cache states. No production defaults are changed on this evidence.
 
+## Shared-only worker context
+
+A follow-up used the caller's read-only file selector to omit sibling editable files from the two worker prompts, retaining the three shared files. The control and fresh fallback prompts remained byte-identical to the preceding line-range run. Worker request sizes fell from 36,544/36,226 bytes to 21,385/20,022 bytes. Models, efforts, two-pair schedule and fresh verification policy stayed the same.
+
+| Route | Full passes | Usage-priced estimate | Normalized cost | Complete-route time |
+| --- | ---: | ---: | ---: | ---: |
+| Scoped workers, shared-only context | 2/2 | $0.030342 | $0.063053 | 49.126 s |
+| Strong-only, full context | 2/2 | $0.012450 | $0.059722 | 42.120 s |
+
+The gate failed: candidate cost was 143.71% higher by usage, 5.58% higher normalized, and time was 16.63% longer. The first candidate passed directly, but the second required a fresh fallback. Seven calls and eight new native executions reconciled to $0.042792. All public checks ran fresh; full-receipt reuse followed selection.
+
+Both second-pair worker edits admitted. The camel-case replacement omitted a trailing newline, joining an assignment to the following statement and causing compilation to fail. The explicit compiler-rejection path then reached a passing fresh fallback. No tests were counted as executed for that compiler rejection. This provides fresh execution evidence for the bounded compiler fallback added earlier.
+
+The worker had both the relevant source and the newline instruction. This run does not establish that omitting sibling context caused the formatting error. Nor does it establish that smaller requests improve end-to-end cost: cache state and the additional fallback matter. The context selector remains opt-in, and the line-range win above is not replaced by a claim that every narrower configuration wins.
+
 ## Reproducibility
 
 The original run made eight fresh native Chat Completions calls and six new native test executions. The corrected run made six fresh calls and four new test executions. The low-effort run made six fresh calls and two new test executions. Identical file/test/toolchain receipts were reused, and all selections were written before full grading. No new source/model downloads or hosts were used.
@@ -99,3 +114,6 @@ Complete-route timing includes the private native adapter's credential/process s
 
 - Line-range protocol SHA-256: `5abf178da05b62db2789387755f2bdf089973e9b195a9861740f7f3cb8728363`.
 - Line-range result SHA-256: `edade4ad5e5c47ec3c5db1b877501f251232a8250e524aa169c709bee72ccc87`.
+
+- Shared-context protocol SHA-256: `db26439967fbe7f18bcbe4c76d971d6b35ce1a74dd38bc7f415a000a0de30826`.
+- Shared-context result SHA-256: `f23fd84a6fc204db97be0fdc684197f9e736a7c77e06a91d53bf5c6f45d8d1e3`.
