@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Add a bounded pgx waiting-reader contract for background timeout regressions missed by the public Fusion verifier.
+
 - Validate shared-draft Fusion comparisons without counting cheap-only successes or duplicated repair calls as collaboration gains.
 
 - Record the incremental repair-context comparison with explicit edit baselines, quality regression and cache-sensitive cost estimates.

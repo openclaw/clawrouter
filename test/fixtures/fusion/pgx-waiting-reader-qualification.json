@@ -1,0 +1,494 @@
+{
+  "protocolSha256": "885983cb08f9428a4fec41c1c2f0db580ad7b59cf4ba07dc1f0a65b2ceb7165d",
+  "privateResultSha256": "db122a1213f22190a23932c3e21a13e956d81c04b32c58f6c00bcbb648efd072",
+  "sourceRevision": "e2eb42dea4cc5202e0b4f9a5703d080bd3ee74dc",
+  "sourceTaskId": "jackc/pgx@1e38d71d74e94fd3b35cbe5b3415109a870d5b91",
+  "fixture": "pgx-waiting-reader.go.txt",
+  "fixtureSha256": "74a09ea567f52287f0e0c4a1cce63d30697f59c8b25dae18f0ce3e9985cc8a16",
+  "runtimePath": "pgconn/internal/bgreader/fusion_waiting_contract_test.go",
+  "contractName": "TestFusionTimeoutWakesWaitingReader",
+  "scope": "Add a bounded waiting-reader timeout contract to pgx public and full checks. Observer mutex synchronizes consumer wait before releasing the background read, without sleeps. Direct and wrapped timeouts must yield next data. Original tests, hidden cases and source remain unchanged; public prompt includes fixture/helper definitions. Reference and saved successful repair must pass public/full; original and two public-false-accepted drafts must fail the added named contract with complete native receipts. Seven checks, zero new model calls/downloads/resources. Exposed development regression, not new holdout.",
+  "previousStudy": {
+    "file": "fusion-broad-paired-results.json",
+    "sha256": "46057518551cc35dbd1be54413008c31e49477db4e78a2f3794c1ee87be582e7"
+  },
+  "originalTestNames": [
+    "TestBGReaderReadWhenStopped",
+    "TestBGReaderReadWhenStarted",
+    "TestBGReaderReadWaitsForBackgroundRead",
+    "TestBGReaderErrorWhenStarted",
+    "TestBGReaderErrorWhenStopped",
+    "TestBGReaderStress"
+  ],
+  "hiddenNames": [
+    "TestBGReaderTimeoutWithDataIsNotBuffered",
+    "TestBGReaderTimeoutErrorWhileReadWaiting"
+  ],
+  "publicTestNames": [
+    "TestBGReaderReadWhenStopped",
+    "TestBGReaderReadWhenStarted",
+    "TestBGReaderReadWaitsForBackgroundRead",
+    "TestBGReaderErrorWhenStarted",
+    "TestBGReaderErrorWhenStopped",
+    "TestBGReaderStress",
+    "TestBGReaderTimeoutErrorIsNotBuffered",
+    "TestBGReaderTimeoutWithActiveDeadline",
+    "TestFusionTimeoutWakesWaitingReader"
+  ],
+  "fullTestNames": [
+    "TestBGReaderReadWhenStopped",
+    "TestBGReaderReadWhenStarted",
+    "TestBGReaderReadWaitsForBackgroundRead",
+    "TestBGReaderErrorWhenStarted",
+    "TestBGReaderErrorWhenStopped",
+    "TestBGReaderTimeoutErrorIsNotBuffered",
+    "TestBGReaderTimeoutWithDataIsNotBuffered",
+    "TestBGReaderTimeoutWithActiveDeadline",
+    "TestBGReaderTimeoutErrorWhileReadWaiting",
+    "TestBGReaderStress",
+    "TestFusionTimeoutWakesWaitingReader"
+  ],
+  "rows": [
+    {
+      "id": "reference-public",
+      "valid": true,
+      "passed": true,
+      "failed": [],
+      "kind": null,
+      "receiptSha256": "ced3ada661e6ce82839bff78fc6255ecfd2695fa374aca13fd375ff4ebbdb222",
+      "topLevelTerminals": [
+        {
+          "name": "TestFusionTimeoutWakesWaitingReader",
+          "action": "pass"
+        },
+        {
+          "name": "TestBGReaderReadWhenStopped",
+          "action": "pass"
+        },
+        {
+          "name": "TestBGReaderReadWhenStarted",
+          "action": "pass"
+        },
+        {
+          "name": "TestBGReaderReadWaitsForBackgroundRead",
+          "action": "pass"
+        },
+        {
+          "name": "TestBGReaderErrorWhenStarted",
+          "action": "pass"
+        },
+        {
+          "name": "TestBGReaderErrorWhenStopped",
+          "action": "pass"
+        },
+        {
+          "name": "TestBGReaderTimeoutErrorIsNotBuffered",
+          "action": "pass"
+        },
+        {
+          "name": "TestBGReaderTimeoutWithActiveDeadline",
+          "action": "pass"
+        },
+        {
+          "name": "TestBGReaderStress",
+          "action": "pass"
+        }
+      ],
+      "contractTerminals": [
+        {
+          "name": "TestFusionTimeoutWakesWaitingReader/direct",
+          "action": "pass"
+        },
+        {
+          "name": "TestFusionTimeoutWakesWaitingReader/wrapped",
+          "action": "pass"
+        }
+      ]
+    },
+    {
+      "id": "reference-full",
+      "valid": true,
+      "passed": true,
+      "failed": [],
+      "kind": null,
+      "receiptSha256": "6089fba9b1e4ba6efdad65343e882ca3571275e928178ba87a535362a2c69872",
+      "topLevelTerminals": [
+        {
+          "name": "TestFusionTimeoutWakesWaitingReader",
+          "action": "pass"
+        },
+        {
+          "name": "TestBGReaderReadWhenStopped",
+          "action": "pass"
+        },
+        {
+          "name": "TestBGReaderReadWhenStarted",
+          "action": "pass"
+        },
+        {
+          "name": "TestBGReaderReadWaitsForBackgroundRead",
+          "action": "pass"
+        },
+        {
+          "name": "TestBGReaderErrorWhenStarted",
+          "action": "pass"
+        },
+        {
+          "name": "TestBGReaderErrorWhenStopped",
+          "action": "pass"
+        },
+        {
+          "name": "TestBGReaderTimeoutErrorIsNotBuffered",
+          "action": "pass"
+        },
+        {
+          "name": "TestBGReaderTimeoutWithDataIsNotBuffered",
+          "action": "pass"
+        },
+        {
+          "name": "TestBGReaderTimeoutWithActiveDeadline",
+          "action": "pass"
+        },
+        {
+          "name": "TestBGReaderTimeoutErrorWhileReadWaiting",
+          "action": "pass"
+        },
+        {
+          "name": "TestBGReaderStress",
+          "action": "pass"
+        }
+      ],
+      "contractTerminals": [
+        {
+          "name": "TestFusionTimeoutWakesWaitingReader/direct",
+          "action": "pass"
+        },
+        {
+          "name": "TestFusionTimeoutWakesWaitingReader/wrapped",
+          "action": "pass"
+        }
+      ]
+    },
+    {
+      "id": "original-public",
+      "valid": true,
+      "passed": false,
+      "failed": [
+        "TestFusionTimeoutWakesWaitingReader/direct",
+        "TestFusionTimeoutWakesWaitingReader/wrapped",
+        "TestFusionTimeoutWakesWaitingReader",
+        "TestBGReaderTimeoutErrorIsNotBuffered"
+      ],
+      "kind": null,
+      "receiptSha256": "de8546d576e50443a2151f22b096ddfe21a7117d8e1503ddf19de7d222666c30",
+      "topLevelTerminals": [
+        {
+          "name": "TestFusionTimeoutWakesWaitingReader",
+          "action": "fail"
+        },
+        {
+          "name": "TestBGReaderReadWhenStopped",
+          "action": "pass"
+        },
+        {
+          "name": "TestBGReaderReadWhenStarted",
+          "action": "pass"
+        },
+        {
+          "name": "TestBGReaderReadWaitsForBackgroundRead",
+          "action": "pass"
+        },
+        {
+          "name": "TestBGReaderErrorWhenStarted",
+          "action": "pass"
+        },
+        {
+          "name": "TestBGReaderErrorWhenStopped",
+          "action": "pass"
+        },
+        {
+          "name": "TestBGReaderTimeoutErrorIsNotBuffered",
+          "action": "fail"
+        },
+        {
+          "name": "TestBGReaderTimeoutWithActiveDeadline",
+          "action": "pass"
+        },
+        {
+          "name": "TestBGReaderStress",
+          "action": "pass"
+        }
+      ],
+      "contractTerminals": [
+        {
+          "name": "TestFusionTimeoutWakesWaitingReader/direct",
+          "action": "fail"
+        },
+        {
+          "name": "TestFusionTimeoutWakesWaitingReader/wrapped",
+          "action": "fail"
+        }
+      ]
+    },
+    {
+      "id": "bad-1-public",
+      "valid": true,
+      "passed": false,
+      "failed": [
+        "TestFusionTimeoutWakesWaitingReader/direct",
+        "TestFusionTimeoutWakesWaitingReader/wrapped",
+        "TestFusionTimeoutWakesWaitingReader"
+      ],
+      "kind": null,
+      "receiptSha256": "a478265c6d05c9a0ab72281733d2965fb00e05815fba4f20fa765119a38f57b0",
+      "topLevelTerminals": [
+        {
+          "name": "TestFusionTimeoutWakesWaitingReader",
+          "action": "fail"
+        },
+        {
+          "name": "TestBGReaderReadWhenStopped",
+          "action": "pass"
+        },
+        {
+          "name": "TestBGReaderReadWhenStarted",
+          "action": "pass"
+        },
+        {
+          "name": "TestBGReaderReadWaitsForBackgroundRead",
+          "action": "pass"
+        },
+        {
+          "name": "TestBGReaderErrorWhenStarted",
+          "action": "pass"
+        },
+        {
+          "name": "TestBGReaderErrorWhenStopped",
+          "action": "pass"
+        },
+        {
+          "name": "TestBGReaderTimeoutErrorIsNotBuffered",
+          "action": "pass"
+        },
+        {
+          "name": "TestBGReaderTimeoutWithActiveDeadline",
+          "action": "pass"
+        },
+        {
+          "name": "TestBGReaderStress",
+          "action": "pass"
+        }
+      ],
+      "contractTerminals": [
+        {
+          "name": "TestFusionTimeoutWakesWaitingReader/direct",
+          "action": "fail"
+        },
+        {
+          "name": "TestFusionTimeoutWakesWaitingReader/wrapped",
+          "action": "fail"
+        }
+      ]
+    },
+    {
+      "id": "bad-2-public",
+      "valid": true,
+      "passed": false,
+      "failed": [
+        "TestFusionTimeoutWakesWaitingReader/direct",
+        "TestFusionTimeoutWakesWaitingReader/wrapped",
+        "TestFusionTimeoutWakesWaitingReader"
+      ],
+      "kind": null,
+      "receiptSha256": "3cdf1e0c394a4f22541a3d43b27416a8ca6b9e492a459e37a39182a4c4d045ac",
+      "topLevelTerminals": [
+        {
+          "name": "TestFusionTimeoutWakesWaitingReader",
+          "action": "fail"
+        },
+        {
+          "name": "TestBGReaderReadWhenStopped",
+          "action": "pass"
+        },
+        {
+          "name": "TestBGReaderReadWhenStarted",
+          "action": "pass"
+        },
+        {
+          "name": "TestBGReaderReadWaitsForBackgroundRead",
+          "action": "pass"
+        },
+        {
+          "name": "TestBGReaderErrorWhenStarted",
+          "action": "pass"
+        },
+        {
+          "name": "TestBGReaderErrorWhenStopped",
+          "action": "pass"
+        },
+        {
+          "name": "TestBGReaderTimeoutErrorIsNotBuffered",
+          "action": "pass"
+        },
+        {
+          "name": "TestBGReaderTimeoutWithActiveDeadline",
+          "action": "pass"
+        },
+        {
+          "name": "TestBGReaderStress",
+          "action": "pass"
+        }
+      ],
+      "contractTerminals": [
+        {
+          "name": "TestFusionTimeoutWakesWaitingReader/direct",
+          "action": "fail"
+        },
+        {
+          "name": "TestFusionTimeoutWakesWaitingReader/wrapped",
+          "action": "fail"
+        }
+      ]
+    },
+    {
+      "id": "repair-public",
+      "valid": true,
+      "passed": true,
+      "failed": [],
+      "kind": null,
+      "receiptSha256": "262397346f8dcd76e427e2163355c20abd835c8ae9a4d8d64a96171b78f4f96e",
+      "topLevelTerminals": [
+        {
+          "name": "TestFusionTimeoutWakesWaitingReader",
+          "action": "pass"
+        },
+        {
+          "name": "TestBGReaderReadWhenStopped",
+          "action": "pass"
+        },
+        {
+          "name": "TestBGReaderReadWhenStarted",
+          "action": "pass"
+        },
+        {
+          "name": "TestBGReaderReadWaitsForBackgroundRead",
+          "action": "pass"
+        },
+        {
+          "name": "TestBGReaderErrorWhenStarted",
+          "action": "pass"
+        },
+        {
+          "name": "TestBGReaderErrorWhenStopped",
+          "action": "pass"
+        },
+        {
+          "name": "TestBGReaderTimeoutErrorIsNotBuffered",
+          "action": "pass"
+        },
+        {
+          "name": "TestBGReaderTimeoutWithActiveDeadline",
+          "action": "pass"
+        },
+        {
+          "name": "TestBGReaderStress",
+          "action": "pass"
+        }
+      ],
+      "contractTerminals": [
+        {
+          "name": "TestFusionTimeoutWakesWaitingReader/direct",
+          "action": "pass"
+        },
+        {
+          "name": "TestFusionTimeoutWakesWaitingReader/wrapped",
+          "action": "pass"
+        }
+      ]
+    },
+    {
+      "id": "repair-full",
+      "valid": true,
+      "passed": true,
+      "failed": [],
+      "kind": null,
+      "receiptSha256": "492e2646cf91d27990fa09ed1261b37a562eb47dc0c4277aa3f1ff925f48d7f1",
+      "topLevelTerminals": [
+        {
+          "name": "TestFusionTimeoutWakesWaitingReader",
+          "action": "pass"
+        },
+        {
+          "name": "TestBGReaderReadWhenStopped",
+          "action": "pass"
+        },
+        {
+          "name": "TestBGReaderReadWhenStarted",
+          "action": "pass"
+        },
+        {
+          "name": "TestBGReaderReadWaitsForBackgroundRead",
+          "action": "pass"
+        },
+        {
+          "name": "TestBGReaderErrorWhenStarted",
+          "action": "pass"
+        },
+        {
+          "name": "TestBGReaderErrorWhenStopped",
+          "action": "pass"
+        },
+        {
+          "name": "TestBGReaderTimeoutErrorIsNotBuffered",
+          "action": "pass"
+        },
+        {
+          "name": "TestBGReaderTimeoutWithDataIsNotBuffered",
+          "action": "pass"
+        },
+        {
+          "name": "TestBGReaderTimeoutWithActiveDeadline",
+          "action": "pass"
+        },
+        {
+          "name": "TestBGReaderTimeoutErrorWhileReadWaiting",
+          "action": "pass"
+        },
+        {
+          "name": "TestBGReaderStress",
+          "action": "pass"
+        }
+      ],
+      "contractTerminals": [
+        {
+          "name": "TestFusionTimeoutWakesWaitingReader/direct",
+          "action": "pass"
+        },
+        {
+          "name": "TestFusionTimeoutWakesWaitingReader/wrapped",
+          "action": "pass"
+        }
+      ]
+    }
+  ],
+  "nativeRuns": 7,
+  "modelCalls": 0,
+  "newCostMicros": 0,
+  "spentOrReservedMicros": 350861871,
+  "remainingMicros": 49138129,
+  "receiptReplay": {
+    "status": "audited",
+    "resultSha256": "db122a1213f22190a23932c3e21a13e956d81c04b32c58f6c00bcbb648efd072",
+    "fixtureSha256": "74a09ea567f52287f0e0c4a1cce63d30697f59c8b25dae18f0ce3e9985cc8a16",
+    "nativeReceipts": 7,
+    "originalFilesPreserved": true,
+    "hiddenNamesPreserved": true,
+    "promptIncludesContract": true,
+    "newModelCalls": 0,
+    "newNativeRuns": 0
+  },
+  "qualified": true,
+  "productionQualified": false,
+  "heldOutEligible": false,
+  "rawReceiptsPublished": false
+}
