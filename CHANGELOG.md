@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Add an offline Fusion baseline-snapshot comparison helper that rejects incomplete behavior evidence before accepting performance improvements.
+
 - Add an opt-in verified refinement workflow that retains a passing baseline unless a candidate improves quality without regressing another measured metric.
 
 - Retry a transient transport failure once during Fusion model metadata lookup, without retrying inference requests or extending the lookup deadline.
