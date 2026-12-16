@@ -1,0 +1,86 @@
+--- a/bytes.go
++++ b/bytes.go
+@@ -2,6 +2,7 @@
+ 
+ import (
+ 	"fmt"
++	"math/big"
+ 	"math"
+ 	"math/bits"
+ 	"strconv"
+@@ -205,3 +206,75 @@
+ 
+ 	return 0, fmt.Errorf("unhandled size name: %v", extra)
+ }
++
++// ParseBytesExact parses a byte-size value using exact decimal arithmetic.
++func ParseBytesExact(s string) (uint64, error) {
++	invalid := func() (uint64, error) {
++		return 0, fmt.Errorf("invalid byte size: %q", s)
++	}
++
++	s = strings.TrimSpace(s)
++	end := 0
++	for end < len(s) {
++		c := s[end]
++		if (c >= '0' && c <= '9') || c == ',' || c == '.' {
++			end++
++		} else {
++			break
++		}
++	}
++	token := s[:end]
++	if token == "" {
++		return invalid()
++	}
++
++	integerPart, fractionPart := token, ""
++	if dot := strings.IndexByte(token, '.'); dot >= 0 {
++		if strings.IndexByte(token[dot+1:], '.') >= 0 {
++			return invalid()
++		}
++		integerPart, fractionPart = token[:dot], token[dot+1:]
++		if fractionPart == "" {
++			return invalid()
++		}
++		for i := 0; i < len(fractionPart); i++ {
++			if fractionPart[i] < '0' || fractionPart[i] > '9' {
++				return invalid()
++			}
++		}
++	}
++
++	groups := strings.Split(integerPart, ",")
++	for i, group := range groups {
++		if len(group) == 0 || (i == 0 && len(group) > 3) || (i > 0 && len(group) != 3) {
++			return invalid()
++		}
++		for j := 0; j < len(group); j++ {
++			if group[j] < '0' || group[j] > '9' {
++				return invalid()
++			}
++		}
++	}
++
++	unitText := strings.ToLower(strings.TrimSpace(s[end:]))
++	unit, ok := bytesSizeTable[unitText]
++	if !ok {
++		return invalid()
++	}
++
++	digits := strings.ReplaceAll(integerPart, ",", "") + fractionPart
++	numerator, ok := new(big.Int).SetString(digits, 10)
++	if !ok {
++		return invalid()
++	}
++	numerator.Mul(numerator, new(big.Int).SetUint64(unit))
++	if len(fractionPart) > 0 {
++		denominator := new(big.Int).Exp(big.NewInt(10), big.NewInt(int64(len(fractionPart))), nil)
++		numerator.Quo(numerator, denominator)
++	}
++	max := new(big.Int).SetUint64(math.MaxUint64)
++	if numerator.Cmp(max) > 0 {
++		return 0, fmt.Errorf("too large: %q", s)
++	}
++	return numerator.Uint64(), nil
++}

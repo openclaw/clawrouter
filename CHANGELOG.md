@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Record a three-task verified cascade study with complete paired costs, timing, failure artifacts and explicit per-task gains and regressions.
+
 - Evaluate paired Fusion cost and latency both overall and per task, preventing pooled results from hiding individual regressions.
 
 - Record a five-pair live verified-cascade comparison with an exercised strong fallback, complete cost accounting and explicit latency limits.

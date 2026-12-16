@@ -1,0 +1,78 @@
+--- a/bytes.go
++++ b/bytes.go
+@@ -3,6 +3,7 @@
+ import (
+ 	"fmt"
+ 	"math"
++	"math/big"
+ 	"math/bits"
+ 	"strconv"
+ 	"strings"
+@@ -205,3 +206,67 @@
+ 
+ 	return 0, fmt.Errorf("unhandled size name: %v", extra)
+ }
++
++// ParseBytesExact parses a byte size using exact decimal arithmetic.
++func ParseBytesExact(s string) (uint64, error) {
++	input := strings.TrimFunc(s, unicode.IsSpace)
++	if input == "" {
++		return 0, fmt.Errorf("invalid byte size: %q", s)
++	}
++
++	// The numeric portion ends at the first character that cannot be part of
++	// the decimal notation. Whitespace and the unit are handled separately.
++	numericEnd := 0
++	for numericEnd < len(input) {
++		c := input[numericEnd]
++		if (c >= '0' && c <= '9') || c == ',' || c == '.' {
++			numericEnd++
++			continue
++		}
++		break
++	}
++	numeric := input[:numericEnd]
++	unit := strings.ToLower(strings.TrimFunc(input[numericEnd:], unicode.IsSpace))
++	multiplier, ok := bytesSizeTable[unit]
++	if !ok {
++		return 0, fmt.Errorf("unhandled size name: %v", unit)
++	}
++
++	integerPart, fractionPart, hasDot := strings.Cut(numeric, ".")
++	if hasDot && (fractionPart == "" || strings.ContainsRune(fractionPart, '.')) {
++		return 0, fmt.Errorf("invalid byte size: %q", s)
++	}
++	if integerPart == "" {
++		return 0, fmt.Errorf("invalid byte size: %q", s)
++	}
++
++	groups := strings.Split(integerPart, ",")
++	for i, group := range groups {
++		if len(group) == 0 || (i == 0 && len(group) > 3) || (i > 0 && len(group) != 3) {
++			return 0, fmt.Errorf("invalid byte size: %q", s)
++		}
++		for j := 0; j < len(group); j++ {
++			if group[j] < '0' || group[j] > '9' {
++				return 0, fmt.Errorf("invalid byte size: %q", s)
++			}
++		}
++	}
++	for i := 0; i < len(fractionPart); i++ {
++		if fractionPart[i] < '0' || fractionPart[i] > '9' {
++			return 0, fmt.Errorf("invalid byte size: %q", s)
++		}
++	}
++
++	digits := strings.ReplaceAll(integerPart, ",", "") + fractionPart
++	numerator, ok := new(big.Int).SetString(digits, 10)
++	if !ok {
++		return 0, fmt.Errorf("invalid byte size: %q", s)
++	}
++	numerator.Mul(numerator, new(big.Int).SetUint64(multiplier))
++	denominator := new(big.Int).Exp(big.NewInt(10), big.NewInt(int64(len(fractionPart))), nil)
++	quotient := new(big.Int).Quo(numerator, denominator)
++	if quotient.BitLen() > 64 {
++		return 0, fmt.Errorf("too large: %v", s)
++	}
++	return quotient.Uint64(), nil
++}

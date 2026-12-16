@@ -1,0 +1,88 @@
+--- a/bytes.go
++++ b/bytes.go
+@@ -4,6 +4,7 @@
+ 	"fmt"
+ 	"math"
+ 	"math/bits"
++	"math/big"
+ 	"strconv"
+ 	"strings"
+ 	"unicode"
+@@ -152,6 +153,77 @@
+ 	return humanateBytes(s, 1024, n, sizes)
+ }
+ 
++// ParseBytesExact parses a decimal byte size without floating-point rounding.
++// It accepts optional comma grouping and a case-insensitive size suffix,
++// floors fractional bytes, and returns an error if the result exceeds uint64.
++func ParseBytesExact(s string) (uint64, error) {
++	s = strings.TrimSpace(s)
++	invalid := func() (uint64, error) {
++		return 0, fmt.Errorf("invalid byte size: %q", s)
++	}
++
++	// Read the integer part and validate comma groups before removing them.
++	i := 0
++	for i < len(s) && s[i] >= '0' && s[i] <= '9' {
++		i++
++	}
++	if i == 0 {
++		return invalid()
++	}
++	if i < len(s) && s[i] == ',' {
++		if i > 3 {
++			return invalid()
++		}
++		for i < len(s) && s[i] == ',' {
++			i++
++			start := i
++			for i < len(s) && s[i] >= '0' && s[i] <= '9' {
++				i++
++			}
++			if i-start != 3 {
++				return invalid()
++			}
++		}
++	}
++
++	fractionDigits := 0
++	if i < len(s) && s[i] == '.' {
++		i++
++		start := i
++		for i < len(s) && s[i] >= '0' && s[i] <= '9' {
++			i++
++		}
++		fractionDigits = i - start
++		if fractionDigits == 0 {
++			return invalid()
++		}
++	}
++
++	unit := strings.ToLower(strings.TrimSpace(s[i:]))
++	multiplier, ok := bytesSizeTable[unit]
++	if !ok {
++		return invalid()
++	}
++	// Treat the decimal as an integer numerator over a power of ten.
++	// Divide only after multiplying so that flooring is exact, including
++	// for values whose integer part is MaxUint64.
++	digits := strings.ReplaceAll(s[:i], ",", "")
++	digits = strings.ReplaceAll(digits, ".", "")
++	numerator, ok := new(big.Int).SetString(digits, 10)
++	if !ok {
++		return invalid()
++	}
++	numerator.Mul(numerator, new(big.Int).SetUint64(multiplier))
++	if fractionDigits > 0 {
++		denominator := new(big.Int).Exp(big.NewInt(10), big.NewInt(int64(fractionDigits)), nil)
++		numerator.Quo(numerator, denominator)
++	}
++	if !numerator.IsUint64() {
++		return 0, fmt.Errorf("too large: %v", s)
++	}
++	return numerator.Uint64(), nil
++}
++
+ // ParseBytes parses a string representation of bytes into the number
+ // of bytes it represents.
+ //

@@ -1,0 +1,98 @@
+--- a/bytes.go
++++ b/bytes.go
+@@ -5,6 +5,7 @@
+ 	"math"
+ 	"math/bits"
+ 	"strconv"
++	"math/big"
+ 	"strings"
+ 	"unicode"
+ )
+@@ -205,3 +206,87 @@
+ 
+ 	return 0, fmt.Errorf("unhandled size name: %v", extra)
+ }
++
++// ParseBytesExact parses a byte size using exact decimal arithmetic. It accepts
++// the same units as ParseBytes, but rejects malformed numbers and overflow.
++func ParseBytesExact(s string) (uint64, error) {
++	s = strings.TrimFunc(s, unicode.IsSpace)
++	invalid := func() (uint64, error) {
++		return 0, fmt.Errorf("invalid byte size: %q", s)
++	}
++	if s == "" {
++		return invalid()
++	}
++
++	isDigit := func(c byte) bool { return c >= '0' && c <= '9' }
++	i := 0
++	for i < len(s) && (isDigit(s[i]) || s[i] == ',') {
++		i++
++	}
++	integer := s[:i]
++	if i == 0 {
++		return invalid()
++	}
++	if strings.ContainsRune(integer, ',') {
++		groups := strings.Split(integer, ",")
++		if len(groups[0]) < 1 || len(groups[0]) > 3 {
++			return invalid()
++		}
++		for _, c := range groups[0] {
++			if c < '0' || c > '9' {
++				return invalid()
++			}
++		}
++		for _, group := range groups[1:] {
++			if len(group) != 3 {
++				return invalid()
++			}
++			for _, c := range group {
++				if c < '0' || c > '9' {
++					return invalid()
++				}
++			}
++		}
++	} else {
++		for j := 0; j < len(integer); j++ {
++			if !isDigit(integer[j]) {
++				return invalid()
++			}
++		}
++	}
++
++	fraction := ""
++	if i < len(s) && s[i] == '.' {
++		i++
++		start := i
++		for i < len(s) && isDigit(s[i]) {
++			i++
++		}
++		if i == start {
++			return invalid()
++		}
++		fraction = s[start:i]
++	}
++
++	unit := strings.ToLower(strings.TrimFunc(s[i:], unicode.IsSpace))
++	multiplier, ok := bytesSizeTable[unit]
++	if !ok {
++		return invalid()
++	}
++
++	whole := strings.ReplaceAll(integer, ",", "")
++	numerator, ok := new(big.Int).SetString(whole+fraction, 10)
++	if !ok {
++		return invalid()
++	}
++	numerator.Mul(numerator, new(big.Int).SetUint64(multiplier))
++	denominator := big.NewInt(1)
++	if len(fraction) > 0 {
++		denominator.Exp(big.NewInt(10), big.NewInt(int64(len(fraction))), nil)
++	}
++	result := new(big.Int).Quo(numerator, denominator)
++	if !result.IsUint64() {
++		return 0, fmt.Errorf("too large: %q", s)
++	}
++	return result.Uint64(), nil
++}

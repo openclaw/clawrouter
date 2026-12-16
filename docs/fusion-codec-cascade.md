@@ -58,3 +58,5 @@ Use the [published codec fixtures](fusion-base36-append.md#reproduce) and the se
 Recompute both summaries with `summarizePairedCostReplications` from [the summary helper](fusion-paired-cost-replication.md), passing the manifest's `records` and `design`, with `maximumCostRatio: 0.8` and then `0.5`. The helper verifies complete declared pairs and recorded price totals; it does not authenticate caller-supplied receipts.
 
 The prior 3/5 result and this 5/5 result use new generations. Their difference cannot be attributed solely to adding fallback. The within-round recovery above is the direct evidence for that path. Five repeats of one exposed task do not establish reliability or cost savings on other work. Prices are pinned tariff estimates, not verified invoices; native computation, test development and independent review are excluded.
+
+The [three-task follow-up](fusion-diverse-cascade.md) measures a one-draft cascade on codec, exact parsing and ordered-map mutations, with a predeclared cost and latency gate.

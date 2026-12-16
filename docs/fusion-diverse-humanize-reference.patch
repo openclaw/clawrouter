@@ -1,0 +1,19 @@
+--- a/bytes.go
++++ b/bytes.go
+@@ -1,6 +1,8 @@
+ package humanize
+ 
+ import (
++"math/big"
++"regexp"
+ 	"fmt"
+ 	"math"
+ 	"math/bits"
+@@ -205,3 +207,7 @@
+ 
+ 	return 0, fmt.Errorf("unhandled size name: %v", extra)
+ }
++
++func ParseBytesExact(s string)(uint64,error){
++ s=strings.TrimSpace(s);re:=regexp.MustCompile("^([0-9]{1,3}(,[0-9]{3})+|[0-9]+)(\\.[0-9]+)?");p:=re.FindString(s);if p==""{return 0,fmt.Errorf("number")};u:=strings.ToLower(strings.TrimSpace(s[len(p):]));m,ok:=bytesSizeTable[u];if !ok{return 0,fmt.Errorf("unit")};q,ok:=new(big.Rat).SetString(strings.ReplaceAll(p,",",""));if !ok{return 0,fmt.Errorf("number")};q.Mul(q,new(big.Rat).SetInt(new(big.Int).SetUint64(m)));z:=new(big.Int).Quo(q.Num(),q.Denom());if !z.IsUint64(){return 0,fmt.Errorf("overflow")};return z.Uint64(),nil
++}

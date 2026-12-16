@@ -1,0 +1,89 @@
+--- a/bytes.go
++++ b/bytes.go
+@@ -4,6 +4,7 @@
+ 	"fmt"
+ 	"math"
+ 	"math/bits"
++	"math/big"
+ 	"strconv"
+ 	"strings"
+ 	"unicode"
+@@ -152,6 +153,78 @@
+ 	return humanateBytes(s, 1024, n, sizes)
+ }
+ 
++// ParseBytesExact parses a decimal byte size exactly, flooring the result to
++// whole bytes. Comma-separated integers must use groups of three digits after
++// an initial group of one to three digits.
++func ParseBytesExact(s string) (uint64, error) {
++	original := s
++	s = strings.TrimSpace(s)
++	invalid := func() (uint64, error) {
++		return 0, fmt.Errorf("invalid byte size: %q", original)
++	}
++	isDigit := func(c byte) bool { return c >= '0' && c <= '9' }
++
++	i := 0
++	for i < len(s) && isDigit(s[i]) {
++		i++
++	}
++	if i == 0 {
++		return invalid()
++	}
++	if i < len(s) && s[i] == ',' {
++		if i > 3 {
++			return invalid()
++		}
++		for i < len(s) && s[i] == ',' {
++			i++
++			start := i
++			for i < len(s) && isDigit(s[i]) {
++				i++
++			}
++			if i-start != 3 {
++				return invalid()
++			}
++		}
++	}
++
++	fractionDigits := 0
++	if i < len(s) && s[i] == '.' {
++		i++
++		start := i
++		for i < len(s) && isDigit(s[i]) {
++			i++
++		}
++		fractionDigits = i - start
++		if fractionDigits == 0 {
++			return invalid()
++		}
++	}
++
++	unit := strings.ToLower(strings.TrimLeftFunc(s[i:], unicode.IsSpace))
++	multiplier, ok := bytesSizeTable[unit]
++	if !ok {
++		return invalid()
++	}
++
++	// Treat all decimal digits as an integer, multiply before dividing by
++	// the decimal scale, and check the range only after flooring.
++	digits := strings.ReplaceAll(s[:i], ",", "")
++	digits = strings.ReplaceAll(digits, ".", "")
++	value, ok := new(big.Int).SetString(digits, 10)
++	if !ok {
++		return invalid()
++	}
++	value.Mul(value, new(big.Int).SetUint64(multiplier))
++	if fractionDigits > 0 {
++		scale := new(big.Int).Exp(big.NewInt(10), big.NewInt(int64(fractionDigits)), nil)
++		value.Quo(value, scale)
++	}
++	if !value.IsUint64() {
++		return 0, fmt.Errorf("too large: %v", original)
++	}
++	return value.Uint64(), nil
++}
++
+ // ParseBytes parses a string representation of bytes into the number
+ // of bytes it represents.
+ //
