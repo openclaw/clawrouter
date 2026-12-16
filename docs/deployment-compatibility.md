@@ -145,6 +145,13 @@ admission closes, the fixture expires, or two minutes elapse, whichever comes
 first. The hold survives actor restart. It does not block request settlement,
 repeat a retirement, change the production controller or relax readiness checks.
 
+During the isolated saved-turn transition, an unstamped HTTP 500 on the
+read-only fixture snapshot or admin readiness GET can trigger up to three
+additional observations within the original deadline. Each starts with a fresh
+fixture ownership and replay check. Only the selected warm version can pass.
+Foreign or malformed version headers remain terminal. No turn, release, admission
+change or deployment write is retried by this observation loop.
+
 After an isolated deployment POST returns HTTP 5xx, the coordinator observes
 only the previous deployment for up to 60 seconds of backoff. It accepts only
 the requested journal and version allocation. A foreign deployment stops the

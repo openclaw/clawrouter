@@ -9,12 +9,24 @@ import {setTimeout as sleep} from 'node:timers/promises';
 import {nativeCodexClient} from './native-codex-client.mjs';
 import {readCodexCatalog} from './codex-catalog.mjs';
 import {isolatedNativeTarget} from './deploy-native-target.mjs';
-import {createNativeControl,nativeWarm,nativeDrained,observeNativeControl} from './deploy-native-cutover.mjs';
+import {createNativeControl,nativeWarm,nativeDrained,observeNativeControl,NativeControlHttpError} from './deploy-native-cutover.mjs';
 import {nativeControlDigest} from './deploy-native-qualification.mjs';
 import {assertContextAnswer,observeInterruptedTurn} from './native-session-continuity.mjs';
 import {versionId} from './deploy-train-policy.mjs';
 import {fixtureSetupStages,fixtureSetupErrors,fixtureSetupStageHeader,fixtureSetupErrorHeader} from '../shared/native-rehearsal-setup.ts';
 const hash=x=>createHash('sha256').update(x).digest('hex'),id=()=>randomBytes(16).toString('hex');
+class UnstampedSnapshotFailure extends Error { status=500; }
+async function observeResumedControl(options){
+ const deadline=Date.now()+10*60000;
+ for(let retry=0;;retry++){
+  try{return await observeNativeControl({...options,timeoutMs:deadline-Date.now(),pollMs:500});}
+  catch(error){
+   const unstamped=error instanceof NativeControlHttpError&&error.method==='GET'&&error.status===500&&error.expected===options.version&&error.versionHeader==='missing';
+   if(!(unstamped||error instanceof UnstampedSnapshotFailure)||retry>=3||Date.now()+500>=deadline)throw error;
+   await sleep(500);
+  }
+ }
+}
 const caseText=(caseId,mode,direction)=>'NATIVE_REHEARSAL_CASE:'+caseId+':'+mode+':'+direction;
 const setupStages=new Set(['client_inputs','setup_prepare','setup_state_save','fixture_setup','fixture_decode','setup_commit']);
 const filesystemCodes=new Set(['ENOENT','EEXIST','EACCES','ENOSPC','EIO']);
@@ -115,6 +127,7 @@ async function runClientOwned(command,preparation,directory,args,env,onStage=asy
  const api=async(op,body={})=>{
   const r=await fetch(target.origin+'/__native_rehearsal/'+op,{method:'POST',headers,body:JSON.stringify(body),redirect:'error',signal:AbortSignal.timeout(20000)});
   if(command==='setup')await onResponse(r.status,r.headers);
+  if(op==='snapshot'&&r.status===500&&!r.headers.has('x-clawrouter-version-id')){await r.body?.cancel();throw new UnstampedSnapshotFailure('Fixture snapshot HTTP 500');}
   if(!r.ok){await r.body?.cancel();const error=Error('Fixture '+op+' HTTP '+r.status+'; do not replay a mutation');error.status=r.status;throw error;}
   if(command==='setup')await onStage('fixture_decode');
   return r.json();
@@ -210,7 +223,7 @@ async function runClientOwned(command,preparation,directory,args,env,onStage=asy
    await client.close();
    await until(async()=>{const s=await api('snapshot');assert.equal(s.replays,0);return s.cases.find(x=>x.id===held&&x.outcome!=='active')&&s.accounting.events.length===s.cases.length;});
    await onStage('native_after_readiness');
-   const after=await observeNativeControl({control,version:afterVersion,previousVersions,timeoutMs:10*60000,pollMs:500,
+   const after=await observeResumedControl({control,version:afterVersion,previousVersions,
     assertOwnership:async()=>{const s=await api('snapshot');assert.equal(s.phase,'ready');assert.equal(s.replays,0);},
     validate:s=>assert(!s.slots.some(x=>x.phase==='blocked'),'blocked native slot'),isReady:s=>nativeWarm(s,afterRuntime)});
    // A DISTINCT follow-up, without repeating the seed, after durable resumption.
