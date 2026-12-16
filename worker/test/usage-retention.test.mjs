@@ -27,7 +27,7 @@ test("expired backlog preserves receipts, rolling totals, projection coverage an
   const event = (id, at, extra) => f.event(id, { occurred_at_ms: at, policy_id: "policy", ...extra });
   const insert = value => { f.insert(value); insertUsageReportEvent(sql, value); };
   transactionSync(() => withUsageReportPair(sql, () => {
-    for (let i = 1; i <= 4_031; i++) insert(event(i, cutoff - i));
+    for (let i = 1; i <= 4_041; i++) insert(event(i, cutoff - i));
     insert(event(5000, cutoff, { principal_id: " Alice@Example.com ", cost_basis: "unpriced_usage" }));
     insert(event(5001, cutoff + 1, { principal_id: null }));
     insert(event(5002, now - day, { principal_id: "bob@example.com" }));
@@ -35,9 +35,12 @@ test("expired backlog preserves receipts, rolling totals, projection coverage an
   }));
   const ledger = f.open(), cut = openUsageReportCut(sql, now - day, now);
   const expired = () => f.db.prepare("SELECT COUNT(*) AS n FROM usage_events WHERE occurred_at_ms < ?").get(cutoff).n;
-  const replacement = event(1, now - 1);
-  assert.equal((await (await f.ingest(ledger, replacement)).json()).outcome, "stored");
-  assert.equal(expired(), 4_026);
+  // Commit the retention floor, then reopen the ledger with a clock behind it.
+  await ledger.fetch(snapshotRequest({ kind: "admin" }));
+  Date.now.mock.mockImplementation(() => now - 1000);
+  const replacement = event(1, now - 1000);
+  assert.equal((await (await f.ingest(f.open(), replacement)).json()).outcome, "stored");
+  assert.equal(expired(), 4_032);
   assert.equal((await (await f.ingest(ledger, event(1, cutoff - 1))).json()).outcome, "duplicate");
   assert.equal((await (await f.ingest(ledger, event(2, cutoff - 2))).json()).outcome, "expired_by_retention");
   for (const scope of [{ kind: "admin" }, { kind: "principal", id: "alice@example.com" }, { kind: "credential", id: "key-a" }]) {
@@ -50,6 +53,7 @@ test("expired backlog preserves receipts, rolling totals, projection coverage an
   assert.ok(lookup.wake);
   lookup.reject(new Error("alarm unavailable"));
   await lookup.wake;
+  Date.now.mock.mockImplementation(() => now);
   const remaining = expired();
   assert.ok(remaining > 4000);
   f.db.exec("CREATE TRIGGER stop_expiry BEFORE DELETE ON usage_report_events BEGIN SELECT RAISE(ABORT, 'interrupted'); END");

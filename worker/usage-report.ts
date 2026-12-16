@@ -436,8 +436,8 @@ export async function readCompleteUsage(env:Env,verify:UsageVerifier,input:Compl
       try{receipt=await registry<{cut:string}>('finalize',{binding,operation,capture});}
       catch(error){
         // Unknown finalize outcome: observe SAME operation, never allocate again.
-        const observed=await registry<{state:string;cut?:string}>('observe',{binding,operation});
-        if(observed.state!=='ready'||!observed.cut)throw error;receipt={cut:observed.cut};
+        const observed=await registry<{state:string;cut?:string}>('observe',{binding,operation}).catch(()=>null);
+        if(observed?.state!=='ready'||!observed.cut)throw error;receipt={cut:observed.cut};
       }
       (value as CompleteUsageReport).cut=receipt.cut;
     }
