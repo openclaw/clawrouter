@@ -1,0 +1,126 @@
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {sourceReadPaths, sourceView} from './fusion-agent-benchmark.mjs';
+import {anchoredSourceLines} from './fusion-anchored-edits.mjs';
+
+const hash = value => createHash('sha256').update(value).digest('hex');
+const record = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+const pathOK = path => typeof path === 'string' && path.length > 0 && path.length <= 512
+  && !/[\\:\r\n\0]/.test(path) && path.split('/').every(part => part && !['.', '..', '.git'].includes(part));
+const freeze = value => {
+  if (value && typeof value === 'object') { for (const child of Object.values(value)) freeze(child); Object.freeze(value); }
+  return value;
+};
+const integer = (value, min, max) => Number.isSafeInteger(value) && value >= min && value <= max;
+
+/** Read-only discovery over a caller-verified base snapshot. No provider or executor. */
+export class SourceDiscovery {
+  #files; #byPath; #manifest; #revision; #trace = []; #closed = false; #limits;
+
+  constructor({files, sourceRevision, maxActions = 12, maxResultBytes = 16384, maxSelectedBytes = 65536}) {
+    assert.ok(typeof sourceRevision === 'string' && /^[a-f0-9]{40}$/.test(sourceRevision), 'invalid_discovery_revision');
+    assert.ok(Array.isArray(files) && files.length > 0 && files.length <= 10000, 'invalid_discovery_files');
+    assert.ok(integer(maxActions, 1, 32) && integer(maxResultBytes, 1024, 65536)
+      && integer(maxSelectedBytes, 1024, 256 * 1024), 'invalid_discovery_limits');
+    let bytes = 0;
+    this.#files = files.map(file => {
+      assert.ok(record(file) && pathOK(file.path) && typeof file.content === 'string', 'invalid_discovery_file');
+      bytes += Buffer.byteLength(file.content);
+      assert.ok(bytes <= 128 * 1024 * 1024 && Buffer.byteLength(file.content) <= 1024 * 1024, 'discovery_source_limit');
+      return {path: file.path, content: file.content, sha256: hash(file.content)};
+    }).sort((a, b) => a.path < b.path ? -1 : a.path > b.path ? 1 : 0);
+    this.#byPath = new Map(this.#files.map(file => [file.path, file]));
+    assert.equal(this.#byPath.size, files.length, 'duplicate_discovery_path');
+    this.#revision = sourceRevision;
+    this.#manifest = hash(JSON.stringify(this.#files.map(({path, sha256}) => ({path, sha256}))));
+    this.#limits = {maxActions, maxResultBytes, maxSelectedBytes};
+  }
+
+  receipt() {
+    return freeze({sourceRevision: this.#revision, sourceManifestSha256: this.#manifest,
+      closed: this.#closed, actions: this.#trace.map(item => ({...item}))});
+  }
+
+  execute(request) {
+    assert.ok(!this.#closed, 'discovery_closed');
+    assert.ok(this.#trace.length < this.#limits.maxActions, 'discovery_action_limit');
+    const trace = {action: 'invalid', ok: false};
+    this.#trace.push(trace);
+    let input;
+    try { input = JSON.stringify(request); } catch { input = undefined; }
+    assert.ok(typeof input === 'string' && Buffer.byteLength(input) <= 16384, 'invalid_discovery_request');
+    trace.inputSha256 = hash(input);
+    assert.ok(record(request) && ['list', 'search', 'read', 'select'].includes(request.action), 'invalid_discovery_action');
+    trace.action = request.action;
+    const keys = {
+      list: ['action', 'prefix', 'offset', 'limit'], search: ['action', 'query', 'offset', 'limit'],
+      read: ['action', 'selectors', 'pageLines'], select: ['action', 'editPaths', 'readOnlyPaths', 'selectors'],
+    };
+    assert.ok(Object.keys(request).every(key => keys[request.action].includes(key)), 'invalid_discovery_fields');
+    let output;
+    if (request.action === 'list' || request.action === 'search') {
+      const offset = request.offset ?? 0, limit = request.limit ?? 25;
+      assert.ok(integer(offset, 0, this.#files.length) && integer(limit, 1, 100), 'invalid_discovery_page');
+      const prefix = request.prefix ?? '';
+      assert.ok(typeof prefix === 'string' && (prefix === '' || pathOK(prefix.replace(/\/$/, ''))), 'invalid_discovery_prefix');
+      if (request.action === 'search') assert.ok(typeof request.query === 'string' && request.query.length > 0
+        && request.query.length <= 200 && !/[\r\n\0]/.test(request.query), 'invalid_discovery_query');
+      const matches = this.#files.filter(file => request.action === 'list' ? file.path.startsWith(prefix) : file.content.includes(request.query));
+      output = {matches: matches.slice(offset, offset + limit).map(file => ({path: file.path,
+        ...(request.action === 'list' ? {bytes: Buffer.byteLength(file.content), sha256: file.sha256}
+          : {line: file.content.slice(0, file.content.indexOf(request.query)).split('\n').length})})),
+        nextOffset: offset + limit < matches.length ? offset + limit : null};
+    } else if (request.action === 'read') {
+      const pageLines = request.pageLines ?? 100;
+      assert.ok(integer(pageLines, 1, 400), 'invalid_discovery_page');
+      const windows = this.#selectors(request.selectors);
+      output = {views: sourceView(this.#files, request.selectors, '', pageLines).map((view, i) => ({...view,
+        totalLines: anchoredSourceLines(this.#byPath.get(view.path).content).length,
+        truncated: Math.min(windows[i].endLine, windows[i].startLine + pageLines - 1) < windows[i].endLine}))};
+    } else {
+      const edits = request.editPaths, reads = request.readOnlyPaths ?? [];
+      assert.ok(Array.isArray(edits) && edits.length > 0 && edits.length <= 8
+        && Array.isArray(reads) && reads.length <= 12, 'invalid_discovery_selection');
+      const paths = [...edits, ...reads];
+      assert.ok(new Set(paths).size === paths.length && paths.every(path => this.#byPath.has(path)), 'invalid_discovery_selection');
+      const selectors = request.selectors ?? paths;
+      const windows = this.#selectors(selectors, false);
+      assert.ok(paths.every(path => windows.some(window => window.path === path))
+        && windows.every(window => paths.includes(window.path)), 'invalid_discovery_selection');
+      for (const path of paths) {
+        const scoped = windows.filter(window => window.path === path).sort((a, b) => a.startLine - b.startLine);
+        assert.ok(scoped.length <= 3 && scoped.every((window, i) => i === 0 || scoped[i - 1].endLine < window.startLine), 'invalid_discovery_windows');
+      }
+      const bytes = windows.reduce((sum, window) => sum + Buffer.byteLength(anchoredSourceLines(this.#byPath.get(window.path).content)
+        .slice(window.startLine - 1, window.endLine).join('')), 0);
+      assert.ok(bytes <= this.#limits.maxSelectedBytes, 'discovery_selection_limit');
+      output = {sourceRevision: this.#revision, sourceManifestSha256: this.#manifest,
+        editPaths: [...edits], readOnlyPaths: [...reads], sourceWindows: windows,
+        sourceHashes: Object.fromEntries(paths.map(path => [path, this.#byPath.get(path).sha256]))};
+    }
+    const encoded = JSON.stringify(output);
+    assert.ok(Buffer.byteLength(encoded) <= this.#limits.maxResultBytes, 'discovery_output_limit');
+    trace.ok = true; trace.outputSha256 = hash(encoded);
+    if (request.action === 'select') this.#closed = true;
+    return freeze(output);
+  }
+
+  #selectors(selectors, read = true) {
+    assert.ok(Array.isArray(selectors) && selectors.length > 0 && selectors.length <= 24
+      && new Set(selectors).size === selectors.length, 'invalid_discovery_selectors');
+    if (read) sourceReadPaths(selectors);
+    return selectors.map(selector => {
+      assert.ok(typeof selector === 'string', 'invalid_discovery_selectors');
+      const [path, range, extra] = selector.split(':');
+      const file = this.#byPath.get(path);
+      assert.ok(file && extra === undefined, 'invalid_discovery_selectors');
+      const total = anchoredSourceLines(file.content).length, match = range?.match(/^(\d+)-(\d+)$/);
+      assert.ok(total > 0, 'empty_discovery_source');
+      assert.ok(range === undefined || match, 'invalid_discovery_selectors');
+      const startLine = match ? Number(match[1]) : 1, endLine = match ? Number(match[2]) : total;
+      assert.ok(integer(startLine, 1, total) && integer(endLine, startLine, total)
+        && (!match || endLine - startLine < 400), 'invalid_discovery_selectors');
+      return {path, startLine, endLine};
+    });
+  }
+}

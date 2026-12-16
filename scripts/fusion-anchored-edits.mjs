@@ -2,7 +2,8 @@
 import assert from 'node:assert/strict';
 import { hash, validateEdits } from './fusion-workloads.mjs';
 
-const linesOf = text => text.match(/[^\n]*\n|[^\n]+$/g) ?? [];
+export const anchoredSourceLines = text => text.match(/[^\n]*\n|[^\n]+$/g) ?? [];
+const linesOf = anchoredSourceLines;
 
 export function anchoredSources(task, files, { windows } = {}) {
   validateEdits(task, files);

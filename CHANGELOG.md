@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Discover and select existing Fusion source files through bounded read-only tools before assigning workers.
+
 - Recognize legacy Go build-failure markers in Fusion task qualification.
 
 - Recognize failed regression panics when checking Go package test coverage for Fusion qualification.
