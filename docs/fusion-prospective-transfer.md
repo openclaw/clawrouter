@@ -412,3 +412,10 @@ local coordination and public native verification; it excludes the later full
 grading. These are harness measurements, not a deployed gateway latency SLO or
 invoice reconciliation. The private artifacts are not attached to this report,
 so this document alone does not provide an independently runnable benchmark.
+
+## Verifier launch follow-up
+
+A [fresh-sandbox lifecycle screen](fusion-sandbox-launch-screen.md) compared
+create/start with detached launch without model calls. Detached launch missed
+the fixed improvement thresholds. The verifier launch default remains unchanged;
+these timings do not qualify a faster repository-repair route.

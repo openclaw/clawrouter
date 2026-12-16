@@ -1,0 +1,409 @@
+{
+  "pairs": [
+    {
+      "pair": 1,
+      "readyRatio": 1.2043185883100218,
+      "lifecycleRatio": 1.1484309526491037,
+      "faster": false
+    },
+    {
+      "pair": 2,
+      "readyRatio": 1.0107713498919126,
+      "lifecycleRatio": 0.962572389578241,
+      "faster": true
+    },
+    {
+      "pair": 3,
+      "readyRatio": 0.9293422260187135,
+      "lifecycleRatio": 0.933875404149613,
+      "faster": true
+    },
+    {
+      "pair": 4,
+      "readyRatio": 0.8260045939285985,
+      "lifecycleRatio": 0.8871455454036868,
+      "faster": true
+    },
+    {
+      "pair": 5,
+      "readyRatio": 0.9590638617708017,
+      "lifecycleRatio": 0.970699078673365,
+      "faster": true
+    }
+  ],
+  "medianReadyRatio": 0.9590638617708017,
+  "medianLifecycleRatio": 0.962572389578241,
+  "fasterPairs": 4,
+  "created": 10,
+  "modelCalls": 0,
+  "gate": false,
+  "protocolSha256": "4b7f4b8c17de17b6ee88320088c8f6d412e691079213ebb637dd98d2ff826c7c",
+  "sourceResultSha256": "2789839fb169d957f981435ea57dd50df739e73e5ddb39851f7dab59c517d870",
+  "rows": [
+    {
+      "pair": 1,
+      "arm": "create-start",
+      "readyMs": 243.607708,
+      "workMs": 50.97287499999999,
+      "inspectMs": 21.461208,
+      "operations": [
+        {
+          "operation": "create",
+          "elapsedMs": 110.14241700000001,
+          "code": 0
+        },
+        {
+          "operation": "start",
+          "elapsedMs": 87.008333,
+          "code": 0
+        },
+        {
+          "operation": "exec",
+          "elapsedMs": 46.221749999999986,
+          "code": 0
+        },
+        {
+          "operation": "exec",
+          "elapsedMs": 50.96245899999997,
+          "code": 0
+        },
+        {
+          "operation": "rm",
+          "elapsedMs": 124.42225000000002,
+          "code": 0
+        }
+      ],
+      "passed": true,
+      "absent": true,
+      "cleanupMs": 124.488,
+      "absenceMs": 26.918082999999967,
+      "lifecycleMs": 419.068583
+    },
+    {
+      "pair": 1,
+      "arm": "detached",
+      "readyMs": 293.38129100000003,
+      "workMs": 50.60749999999996,
+      "inspectMs": 22.387249999999995,
+      "operations": [
+        {
+          "operation": "run",
+          "elapsedMs": 234.91762500000004,
+          "code": 0
+        },
+        {
+          "operation": "exec",
+          "elapsedMs": 58.30325000000005,
+          "code": 0
+        },
+        {
+          "operation": "exec",
+          "elapsedMs": 50.57983300000001,
+          "code": 0
+        },
+        {
+          "operation": "rm",
+          "elapsedMs": 137.26433299999997,
+          "code": 0
+        }
+      ],
+      "passed": true,
+      "absent": true,
+      "cleanupMs": 137.28254099999992,
+      "absenceMs": 28.530042000000094,
+      "lifecycleMs": 481.2713319999999
+    },
+    {
+      "pair": 2,
+      "arm": "detached",
+      "readyMs": 211.28216700000007,
+      "workMs": 46.47745799999984,
+      "inspectMs": 21.607874999999922,
+      "operations": [
+        {
+          "operation": "run",
+          "elapsedMs": 160.045208,
+          "code": 0
+        },
+        {
+          "operation": "exec",
+          "elapsedMs": 51.16574999999989,
+          "code": 0
+        },
+        {
+          "operation": "exec",
+          "elapsedMs": 46.467542000000094,
+          "code": 0
+        },
+        {
+          "operation": "rm",
+          "elapsedMs": 122.02708299999995,
+          "code": 0
+        }
+      ],
+      "passed": true,
+      "absent": true,
+      "cleanupMs": 122.03666700000008,
+      "absenceMs": 28.395042000000103,
+      "lifecycleMs": 379.796292
+    },
+    {
+      "pair": 2,
+      "arm": "create-start",
+      "readyMs": 209.03062499999987,
+      "workMs": 55.04024999999979,
+      "inspectMs": 22.12833300000011,
+      "operations": [
+        {
+          "operation": "create",
+          "elapsedMs": 77.86341700000003,
+          "code": 0
+        },
+        {
+          "operation": "start",
+          "elapsedMs": 79.45283300000006,
+          "code": 0
+        },
+        {
+          "operation": "exec",
+          "elapsedMs": 51.667875000000095,
+          "code": 0
+        },
+        {
+          "operation": "exec",
+          "elapsedMs": 55.02995800000008,
+          "code": 0
+        },
+        {
+          "operation": "rm",
+          "elapsedMs": 130.48462500000005,
+          "code": 0
+        }
+      ],
+      "passed": true,
+      "absent": true,
+      "cleanupMs": 130.49299999999994,
+      "absenceMs": 28.446542000000136,
+      "lifecycleMs": 394.5638749999996
+    },
+    {
+      "pair": 3,
+      "arm": "create-start",
+      "readyMs": 204.82766700000025,
+      "workMs": 47.202124999999796,
+      "inspectMs": 21.80941699999994,
+      "operations": [
+        {
+          "operation": "create",
+          "elapsedMs": 84.77008299999989,
+          "code": 0
+        },
+        {
+          "operation": "start",
+          "elapsedMs": 76.2019170000001,
+          "code": 0
+        },
+        {
+          "operation": "exec",
+          "elapsedMs": 43.79983399999992,
+          "code": 0
+        },
+        {
+          "operation": "exec",
+          "elapsedMs": 47.189792000000125,
+          "code": 0
+        },
+        {
+          "operation": "rm",
+          "elapsedMs": 131.99270799999977,
+          "code": 0
+        }
+      ],
+      "passed": true,
+      "absent": true,
+      "cleanupMs": 132.00404100000014,
+      "absenceMs": 31.718583000000308,
+      "lifecycleMs": 384.0338330000002
+    },
+    {
+      "pair": 3,
+      "arm": "detached",
+      "readyMs": 190.35500000000002,
+      "workMs": 51.946542000000136,
+      "inspectMs": 22.020500000000084,
+      "operations": [
+        {
+          "operation": "run",
+          "elapsedMs": 141.6664169999999,
+          "code": 0
+        },
+        {
+          "operation": "exec",
+          "elapsedMs": 48.61670800000002,
+          "code": 0
+        },
+        {
+          "operation": "exec",
+          "elapsedMs": 51.93341599999985,
+          "code": 0
+        },
+        {
+          "operation": "rm",
+          "elapsedMs": 116.32749999999987,
+          "code": 0
+        }
+      ],
+      "passed": true,
+      "absent": true,
+      "cleanupMs": 116.338209,
+      "absenceMs": 26.067417000000205,
+      "lifecycleMs": 358.63975100000016
+    },
+    {
+      "pair": 4,
+      "arm": "detached",
+      "readyMs": 185.62629100000004,
+      "workMs": 54.115291999999954,
+      "inspectMs": 21.288042000000132,
+      "operations": [
+        {
+          "operation": "run",
+          "elapsedMs": 135.440791,
+          "code": 0
+        },
+        {
+          "operation": "exec",
+          "elapsedMs": 50.12324999999964,
+          "code": 0
+        },
+        {
+          "operation": "exec",
+          "elapsedMs": 54.10308299999997,
+          "code": 0
+        },
+        {
+          "operation": "rm",
+          "elapsedMs": 118.87291600000026,
+          "code": 0
+        }
+      ],
+      "passed": true,
+      "absent": true,
+      "cleanupMs": 118.88341700000001,
+      "absenceMs": 28.389834000000064,
+      "lifecycleMs": 358.625
+    },
+    {
+      "pair": 4,
+      "arm": "create-start",
+      "readyMs": 224.72791599999982,
+      "workMs": 46.22137500000008,
+      "inspectMs": 22.043749999999818,
+      "operations": [
+        {
+          "operation": "create",
+          "elapsedMs": 87.1747919999998,
+          "code": 0
+        },
+        {
+          "operation": "start",
+          "elapsedMs": 87.66770799999995,
+          "code": 0
+        },
+        {
+          "operation": "exec",
+          "elapsedMs": 49.82604200000014,
+          "code": 0
+        },
+        {
+          "operation": "exec",
+          "elapsedMs": 46.20787500000006,
+          "code": 0
+        },
+        {
+          "operation": "rm",
+          "elapsedMs": 133.28545799999984,
+          "code": 0
+        }
+      ],
+      "passed": true,
+      "absent": true,
+      "cleanupMs": 133.29666599999973,
+      "absenceMs": 25.870499999999993,
+      "lifecycleMs": 404.24595699999963
+    },
+    {
+      "pair": 5,
+      "arm": "create-start",
+      "readyMs": 236.1585,
+      "workMs": 46.66062499999998,
+      "inspectMs": 19.91279200000008,
+      "operations": [
+        {
+          "operation": "create",
+          "elapsedMs": 92.85083299999997,
+          "code": 0
+        },
+        {
+          "operation": "start",
+          "elapsedMs": 92.13200000000006,
+          "code": 0
+        },
+        {
+          "operation": "exec",
+          "elapsedMs": 51.11637500000006,
+          "code": 0
+        },
+        {
+          "operation": "exec",
+          "elapsedMs": 46.64933400000018,
+          "code": 0
+        },
+        {
+          "operation": "rm",
+          "elapsedMs": 135.91395899999998,
+          "code": 0
+        }
+      ],
+      "passed": true,
+      "absent": true,
+      "cleanupMs": 135.92487500000016,
+      "absenceMs": 28.34429100000034,
+      "lifecycleMs": 418.74400000000014
+    },
+    {
+      "pair": 5,
+      "arm": "detached",
+      "readyMs": 226.4910829999999,
+      "workMs": 47.441665999999714,
+      "inspectMs": 20.56262499999957,
+      "operations": [
+        {
+          "operation": "run",
+          "elapsedMs": 176.65412500000002,
+          "code": 0
+        },
+        {
+          "operation": "exec",
+          "elapsedMs": 49.7807499999999,
+          "code": 0
+        },
+        {
+          "operation": "exec",
+          "elapsedMs": 47.42854199999965,
+          "code": 0
+        },
+        {
+          "operation": "rm",
+          "elapsedMs": 132.5296669999998,
+          "code": 0
+        }
+      ],
+      "passed": true,
+      "absent": true,
+      "cleanupMs": 132.54166600000008,
+      "absenceMs": 24.55199999999968,
+      "lifecycleMs": 406.4744149999997
+    }
+  ]
+}
