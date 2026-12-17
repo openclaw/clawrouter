@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Keep Fusion token accounting usable when providers include valid duration metadata, without accepting unknown usage charges.
+
 - Accept validated catalog pricing provenance and explicit Groq-style tier metadata in Fusion estimates while retaining holds for unpriced automatic tiers.
 
 - Exercise pending GET deadlines in Fusion candidate diagnostics and accept bounded gate failures without prescribing error wording.

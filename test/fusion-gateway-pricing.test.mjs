@@ -168,6 +168,37 @@ test('requires cache-write evidence and rejects unsupported usage rather than ma
   assert.equal(estimator.estimate(valid), 112);
 });
 
+test('accepts finite provider timing metadata without changing token costs', () => {
+  const estimator = pin(), used = receipt();
+  Object.assign(used.usage, { queue_time: 0.15, prompt_time: 0.018, completion_time: 0.068, total_time: 0.086 });
+  assert.equal(estimator.estimate(used), 112);
+  for (const key of ['queue_time', 'prompt_time', 'completion_time', 'total_time']) {
+    assert.equal(estimator.estimate({ ...receipt(), usage: { ...receipt().usage, [key]: 0 } }), 112);
+    for (const invalid of [-1, NaN, Infinity, null, '0.1', false]) {
+      const value = receipt(); value.usage[key] = invalid;
+      assert.throws(() => estimator.estimate(value), /usage_unqualified/);
+    }
+  }
+  for (const key of ['elapsed', 'latency', 'total_cost', 'queue_cost']) {
+    const value = receipt(); value.usage[key] = 0;
+    assert.throws(() => estimator.estimate(value), /usage_unqualified/);
+  }
+});
+
+test('prices recorded-shaped Groq usage including durations', async () => {
+  const snapshot = JSON.parse(await readFile(new URL('../worker/generated/provider-snapshot.json', import.meta.url)));
+  const source = catalog(), provider = source.providers[0];
+  provider.id = 'groq';
+  provider.models = snapshot.providers.find(p => p.id === 'groq').models.filter(m => m.id === 'groq/gpt-oss-20b');
+  provider.offers[0].modelId = 'groq/gpt-oss-20b';
+  const estimator = createGatewayCatalogPricing({ catalog: source, models: ['groq/gpt-oss-20b'] });
+  const used = { model: 'groq/gpt-oss-20b', reportedModel: 'openai/gpt-oss-20b', serviceTier: 'on_demand',
+    metadata: { provider: 'groq' }, usage: { queue_time: 0.15773976, prompt_tokens: 278, prompt_time: 0.01869277,
+      completion_tokens: 62, completion_time: 0.068450217, total_tokens: 340, total_time: 0.087142987,
+      completion_tokens_details: { reasoning_tokens: 22 } } };
+  assert.equal(estimator.estimate(used), 40);
+});
+
 test('supports explicit flat cards without guessing an unlisted premium tier', () => {
   for (const tiers of [undefined, []]) {
     const source = catalog(); source.providers[0].models[0].pricing.serviceTiers = tiers;
@@ -212,7 +243,8 @@ for (const unrecognized of ['unlisted', 'auto']) test(`holds an unrecognized ser
   const source = catalog(); source.providers[0].models[0].pricing.autoServiceTier = 'unpriced';
   const estimator = pin(source); let unknown = false;
   const gateway = createGatewayTransport({ baseUrl: 'https://router.example', apiKey: 'fake-key', fetcher: async () => {
-    const used = receipt(); return Response.json({ model: 'model', service_tier: unknown ? unrecognized : 'default',
+    const used = receipt(); used.usage.queue_time = 0.1;
+    return Response.json({ model: 'model', service_tier: unknown ? unrecognized : 'default',
       usage: used.usage, choices: [{ message: { role: 'assistant', content: 'answer' }, finish_reason: 'stop' }] },
     { headers: { 'x-clawrouter-upstream-provider': 'example' } });
   } });

@@ -5,6 +5,7 @@ const count = value => Number.isSafeInteger(value) && value >= 0;
 const token = value => typeof value === 'string' && /^[A-Za-z0-9_.:/-]{1,256}$/.test(value);
 const rateKeys = ['inputMicrosPerMillion', 'outputMicrosPerMillion', 'cachedInputMicrosPerMillion',
   'cacheWriteInputMicrosPerMillion', 'cacheWrite5mInputMicrosPerMillion', 'cacheWrite1hInputMicrosPerMillion'];
+const timingKeys = ['queue_time', 'prompt_time', 'completion_time', 'total_time'];
 const priceKeys = [...rateKeys, 'effectiveAt', 'checkedAt', 'source', 'maxInputTokens', 'maxRequestInputTokens',
   'defaultMaxOutputTokens', 'inputTokenOverhead', 'longContext', 'serviceTiers', 'unpricedCosts', 'settlementBasis', 'autoServiceTier'];
 const fail = code => { throw new Error(code); };
@@ -63,9 +64,13 @@ function cost(parts) {
 }
 
 function usageCounts(usage) {
-  if (!knownKeys(usage, ['prompt_tokens', 'completion_tokens', 'total_tokens', 'prompt_tokens_details', 'completion_tokens_details'])
+  if (!knownKeys(usage, ['prompt_tokens', 'completion_tokens', 'total_tokens', 'prompt_tokens_details', 'completion_tokens_details', ...timingKeys])
     || !count(usage.prompt_tokens) || !count(usage.completion_tokens) || !count(usage.total_tokens)
-    || usage.total_tokens !== usage.prompt_tokens + usage.completion_tokens) fail('gateway_pricing_usage_unqualified');
+    || usage.total_tokens !== usage.prompt_tokens + usage.completion_tokens
+    || timingKeys.some(key => Object.hasOwn(usage, key) && (!Number.isFinite(usage[key]) || usage[key] < 0))) {
+    fail('gateway_pricing_usage_unqualified');
+  }
+  // Provider durations are metadata, not additional billable quantities.
   const input = usage.prompt_tokens_details ?? {}, output = usage.completion_tokens_details ?? {};
   if (!knownKeys(input, ['cached_tokens', 'cache_write_tokens', 'cache_write_tokens_details', 'audio_tokens', 'image_tokens', 'text_tokens'])
     || !knownKeys(output, ['reasoning_tokens', 'audio_tokens', 'image_tokens', 'text_tokens', 'accepted_prediction_tokens', 'rejected_prediction_tokens'])) {
