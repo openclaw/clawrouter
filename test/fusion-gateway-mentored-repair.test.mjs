@@ -519,6 +519,40 @@ test('complete-file revisions expose only grounded files and preserve the remain
   assert.equal(requests.length, 2);
 });
 
+test('critic token cap is quoted independently without shrinking complete-file revisions', async () => {
+  const {config, requests} = setup({answer: (_, call) => call === 1
+    ? {findings: [{path: 'a.js', startLine: 1, quote: 'new', reason: 'Fix.'}]}
+    : {files: [{path: 'a.js', content: 'fixed'}]}});
+  const quotes = [];
+  config.ledger = new SpendLedger({trialBudgetMicros: 10000, campaignBudgetMicros: 10000, priorCostMicros: 0}, async () => {});
+  config.pricing.quote = call => { quotes.push(call.maxCompletionTokens); return call.maxCompletionTokens; };
+  const result = await runGatewayMentoredRepair({...config, editFormat: 'full-file',
+    maxCompletionTokens: 8192, maxMentorCompletionTokens: 1024});
+  assert.equal(result.passed, true);
+  assert.deepEqual(quotes, [1024, 8192]);
+  assert.deepEqual(requests.map(body => body.max_completion_tokens), [1024, 8192]);
+  assert.deepEqual(config.ledger.attempts.map(attempt => attempt.reservationMicros), [1024, 8192]);
+});
+
+test('omitted and null critic token caps preserve the shared limit', async () => {
+  for (const options of [{}, {maxMentorCompletionTokens: null}]) {
+    const {config, requests} = setup();
+    await runGatewayMentoredRepair({...config, maxCompletionTokens: 64, ...options});
+    assert.equal(requests[0].max_completion_tokens, 64);
+  }
+});
+
+test('invalid critic token caps fail before verification, quotes or requests', async () => {
+  for (const maxMentorCompletionTokens of [0, -1, 32769, 1.5, '1024', NaN, Infinity]) {
+    const {config, requests} = setup();
+    config.verify = () => assert.fail('verification');
+    config.pricing.quote = () => assert.fail('quote');
+    await assert.rejects(runGatewayMentoredRepair({...config, maxMentorCompletionTokens}), /invalid_gateway_mentor/);
+    assert.equal(requests.length, 0);
+    assert.equal(config.ledger.attempts.length, 0);
+  }
+});
+
 test('complete-file revisions reject missing, duplicate, ungrounded and oversized files', async () => {
   for (const payload of [
     {files: []}, {files: [{path: 'b.js', content: 'wrong'}]},

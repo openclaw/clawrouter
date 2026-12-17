@@ -148,3 +148,12 @@ One known-case diagnostic using a complete-file response passed compiler,
 original, public and official checks after a line-range candidate failed. It is
 not a fresh comparison or evidence of a general quality gain. This mode remains
 opt-in for further evaluation.
+
+## Separate critic output budget
+
+Set `maxMentorCompletionTokens` (1–32768) to limit the critic's output separately
+from the revision worker. For example, use 1024 for short grounded findings while
+keeping `maxCompletionTokens: 8192` for a complete-file revision. The scoped CLI
+accepts the same setting under `mentor`. Omission or `null` keeps the shared
+`maxCompletionTokens` limit. Both requests still receive their own budget quote
+before dispatch; this option does not change request-byte or spending limits.

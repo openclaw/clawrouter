@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Allow a separate Fusion critic output-token limit while retaining the worker's complete-file output allowance.
+
 - Allow opt-in complete-file Fusion mentor revisions while preserving grounded file scope and full-candidate verification.
 
 - Record the complete grounded-window Fusion cohort, including rejected revisions, official-check failures and an unresolved provider decoding error.
