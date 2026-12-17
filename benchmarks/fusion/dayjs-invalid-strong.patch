@@ -1,0 +1,11 @@
+--- a/src/index.js
++++ b/src/index.js
+@@ -251,7 +251,7 @@
+   }
+ 
+   format(formatStr) {
+-    if (!this.isValid()) return C.INVALID_DATE_STRING
++    if (!this.isValid()) return this.$locale().invalidDate || C.INVALID_DATE_STRING
+ 
+     const str = formatStr || C.FORMAT_DEFAULT
+     const zoneStr = Utils.z(this)

@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "kind": "completed-fixed-order-dayjs-critic-context-cohort",
+  "selected": 4,
+  "evaluated": 3,
+  "excludedBeforeInference": 1,
+  "selection": "dayjs-context-selection.json",
+  "reports": [
+    "dayjs-ordinal-report.json",
+    "dayjs-order-report.json",
+    "dayjs-timezone-exclusion.json",
+    "dayjs-invalid-report.json"
+  ],
+  "actualCalls": 12,
+  "actualCostMicros": 110323,
+  "logicalCostsMicros": {
+    "cheap": 4110,
+    "changedReview": 17661,
+    "fullReview": 30501,
+    "strong": 66271
+  },
+  "officialAccepted": {
+    "cheap": {
+      "pass": 2,
+      "total": 3
+    },
+    "changed": {
+      "pass": 2,
+      "total": 3
+    },
+    "full": {
+      "pass": 2,
+      "total": 3
+    },
+    "strong": {
+      "pass": 2,
+      "total": 3
+    }
+  },
+  "visiblePassed": {
+    "cheap": {
+      "pass": 3,
+      "total": 3
+    },
+    "changed": {
+      "pass": 3,
+      "total": 3
+    },
+    "full": {
+      "pass": 3,
+      "total": 3
+    },
+    "strong": {
+      "pass": 3,
+      "total": 3
+    }
+  },
+  "criticReviews": 6,
+  "emptyReviews": 6,
+  "revisionCalls": 0,
+  "defaultPromotion": false,
+  "freshFusionGainDemonstrated": false,
+  "firstCaseOfficialFailureRetained": true,
+  "case2AuditProbe": "secondary reference-audit selected; both candidates3/3, not fusion gain",
+  "methodChanges": [
+    "Reference semantic-scope audit added before case2 inference; case1 raw result unchanged.",
+    "Case4 cap rose from4M to4.1M using100k of excluded case3 allowance; cohort16M cap unchanged."
+  ],
+  "campaignRemainingMicros": 38345748,
+  "costBasis": "gateway_client_estimate"
+}
