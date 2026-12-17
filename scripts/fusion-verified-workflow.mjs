@@ -17,6 +17,56 @@ async function bounded(signal, operation) {
   finally { signal.removeEventListener('abort', abort); }
 }
 
+/** Ordered workers share only verified artifacts. Callers own provider admission,
+ * durable budget reservations, stage-specific checks and cancellation cleanup. */
+export async function runSequentialWorkflow({ stages, artifact, invoke, verify, onStep = () => {},
+  initialCostMicros = 0, deadlineMs = 900000, signal: callerSignal }) {
+  const plan = structuredClone(stages);
+  if (!Array.isArray(plan) || plan.length < 1 || plan.length > 8
+    || Array.from(plan).some(stage => !stage || typeof stage !== 'object' || Array.isArray(stage)
+      || Object.keys(stage).sort().join(',') !== 'id,model'
+      || typeof stage.id !== 'string' || !/^[a-z][a-z0-9_-]{0,63}$/.test(stage.id) || !validModel(stage.model))
+    || new Set(plan.map(stage => stage.id)).size !== plan.length
+    || artifact === undefined || !Number.isSafeInteger(initialCostMicros) || initialCostMicros < 0
+    || !Number.isSafeInteger(deadlineMs) || deadlineMs < 1 || deadlineMs > 1800000
+    || [invoke, verify, onStep].some(callback => typeof callback !== 'function')) {
+    throw new Error('invalid_sequential_workflow');
+  }
+  const started = performance.now(), steps = [];
+  const deadline = AbortSignal.timeout(deadlineMs);
+  const signal = callerSignal ? AbortSignal.any([callerSignal, deadline]) : deadline;
+  let current = structuredClone(artifact), verification = null, costMicros = initialCostMicros, completedStages = 0;
+  for (const [index, stage] of plan.entries()) {
+    const before = performance.now(), final = index === plan.length - 1;
+    const generated = structuredClone(await bounded(signal, () => invoke({ stage: stage.id, model: stage.model, index,
+      final, artifact: structuredClone(current), signal })));
+    if (!generated || !Object.hasOwn(generated, 'artifact') || generated.artifact === undefined
+      || !Number.isSafeInteger(generated.costMicros) || generated.costMicros < 0
+      || !Number.isSafeInteger(costMicros + generated.costMicros)) throw new Error('invalid_generation_receipt');
+    costMicros += generated.costMicros;
+    current = structuredClone(generated.artifact);
+    if (current === null) verification = {runtimePassed: false, compilerPassed: false};
+    else {
+      const receipt = structuredClone(await bounded(signal, () => verify({ stage: stage.id, model: stage.model, index,
+        final, artifact: structuredClone(current), signal })));
+      if (!receipt || typeof receipt.runtimePassed !== 'boolean' || typeof receipt.compilerPassed !== 'boolean'
+        || receipt.advisoryPassed !== undefined && typeof receipt.advisoryPassed !== 'boolean') {
+        throw new Error('invalid_verification_receipt');
+      }
+      verification = receipt;
+    }
+    const stagePassed = verification.runtimePassed && verification.compilerPassed && verification.advisoryPassed !== false;
+    if (stagePassed) completedStages++;
+    const step = {stage: stage.id, model: stage.model, index, final, stagePassed,
+      publicPassed: final && stagePassed, costMicros: generated.costMicros, elapsedMs: performance.now() - before};
+    steps.push(step);
+    await bounded(signal, () => onStep(structuredClone(step)));
+    if (!stagePassed) break;
+  }
+  return {artifact: current, verification, steps, completedStages,
+    publicPassed: completedStages === plan.length, costMicros, elapsedMs: performance.now() - started};
+}
+
 /**
  * Opt-in mentor review of an existing artifact, followed by one worker revision
  * and at most one public-check repair, with an optional artifact-admission retry.

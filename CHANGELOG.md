@@ -36,6 +36,8 @@
 
 - Let Fusion native workflows pass an explicitly compiler-rejected draft to a repair model while preserving zero executed tests and both model costs.
 
+- Add a caller-side sequential Fusion workflow with verified artifact handoff, bounded stages and cumulative cost reporting.
+
 - Document three paired Fusion repair runs comparing joint drafts with scoped workers, including fallback costs and held-out verification.
 
 - Include same-type Go receiver helper methods in bounded Fusion read-only context, while abstaining on ambiguous or shadowed receivers.
