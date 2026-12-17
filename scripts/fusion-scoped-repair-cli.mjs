@@ -148,7 +148,7 @@ function validateConfig(config) {
       || editFormat !== 'full-file' && config.options?.preserveLineBoundaries === true && editFormat !== 'line-range'
       || editFormat !== 'full-file' && config.options?.completeLineIndentation === true && editFormat !== 'anchored'
       || mentor.editFormat !== undefined && !['anchored', 'line-range', 'full-file'].includes(mentor.editFormat)
-      || mentor.editFormat === 'full-file' && mentor.revisionContextLines !== undefined && mentor.revisionContextLines !== null
+      || editFormat === 'full-file' && mentor.revisionContextLines !== undefined && mentor.revisionContextLines !== null
       || mentor.maxRevisionContextBytes !== undefined && mentor.maxRevisionContextBytes !== null
         && !integer(mentor.maxRevisionContextBytes, 512, 131072)
       || mentor.revisionContextLines !== undefined && mentor.revisionContextLines !== null

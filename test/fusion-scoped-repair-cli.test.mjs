@@ -1415,6 +1415,7 @@ test('CLI rejects invalid critic token caps before any dispatch', async t => {
 test('CLI rejects incompatible mentor edit overrides before output or spending', async t => {
   for (const options of [
     {mentor: {editFormat: 'full-file', revisionContextLines: 0}},
+    {mentor: {revisionContextLines: 0}, initial: {editFormat: 'full-file'}},
     {mentor: {editFormat: 'unknown'}},
     {mentor: {editFormat: 'anchored'}, initial: {editFormat: 'line-range', preserveLineBoundaries: true}},
     {mentor: {editFormat: 'line-range'}, initial: {completeLineIndentation: true}},
@@ -1732,4 +1733,22 @@ test('CLI rejects full-file discovery and line recovery options before dispatch'
     await assert.rejects(runScopedRepairFromConfig({...f, fetcher: async () => {calls++; throw new Error('unexpected');}}), /invalid_scoped_config/);
     assert.equal(calls, 0);
   }
+});
+
+test('CLI mentor inherits full-file mode for a verified revision', async t => {
+  const f = await mentorFixture(t), calls = [];
+  f.config.options.editFormat = 'full-file';
+  await writeJson(f.configPath, f.config);
+  const summary = await runScopedRepairFromConfig({...f, fetcher: async (_, options) => {
+    const body = JSON.parse(options.body), prompt = JSON.parse(body.messages[1].content);
+    const name = body.response_format.json_schema.name; calls.push(name);
+    const payload = name === 'grounded_review'
+      ? {findings: [{path: 'a.txt', startLine: 1, quote: 'fixed', reason: 'Use the better implementation.'}]}
+      : {files: prompt.editableFiles.map(file => ({path: file.path, content: name === 'mentor_revision' ? 'better\n' : 'fixed\n'}))};
+    if (name === 'mentor_revision') assert.ok(body.response_format.json_schema.schema.properties.files);
+    return Response.json(mentorResponse(body, payload), {headers: {'x-clawrouter-upstream-provider': 'example'}});
+  }});
+  assert.equal(summary.passed, true);
+  assert.deepEqual(calls, ['scoped_repair', 'scoped_repair', 'grounded_review', 'mentor_revision']);
+  assert.deepEqual((await json(join(f.outputDirectory, 'result.json'))).files.map(file => file.content), ['better\n', 'fixed\n']);
 });
