@@ -369,9 +369,9 @@
   },
   "pricingCatalogSha256": "41a6a9f17ba9a18b0a54b6e9e7b3c3a06ab6953b7fa8a489c079c26c11d6537b",
   "assets": {
-    "benchmarks/fusion/patches/ci-contract-initial-cheap.patch": "dd60ee0bf1166199f280406b0451a053a352db403dea3ea3a4f55c3f1a1db6a6",
-    "benchmarks/fusion/patches/ci-contract-strong.patch": "174761e9d340a3f00fd031e50a36d79a9adc6b2066de2d9a2b71c7d3450e6bbc",
-    "benchmarks/fusion/patches/ci-contract-recovered.patch": "025d9894dcca610782ccdd4f9c9b3911e6fb7608076508934e47fde296cecdf5",
+    "benchmarks/fusion/patches/ci-contract-initial-cheap.patch": "372f6e18987a013280bb5fb46ad3edf5fd96480a0c7a56022f9340094efb211f",
+    "benchmarks/fusion/patches/ci-contract-strong.patch": "42cab3481b7f36b79fa51f07be6881e91321ad29d4dd72c44487c5a797cb0544",
+    "benchmarks/fusion/patches/ci-contract-recovered.patch": "82e7923701394f6781aa2f80743502b4a623aca2f836b38d672c0bcaf5e84d6b",
     "benchmarks/fusion/probes/ci-contract-boundaries.test.mjs": "dce3e8a82f88c6bdf5e403d27b48cdf9e6226bcccff644ca572097cc531b5063"
   },
   "models": {
