@@ -1,0 +1,246 @@
+{
+  "schemaVersion": 1,
+  "kind": "two-worker-versus-joint-component-comparison",
+  "task": {
+    "commit": "2f768b87cec190e210c730a2fbaac1d0637d1280",
+    "baseCommit": "f7e73cfc0ebc93e24f5357e0ff0a74684488e147",
+    "title": "fix(smoke): own readiness request deadlines (#224)",
+    "files": [
+      ".github/workflows/ci.yml",
+      "CHANGELOG.md",
+      "docs/self-hosting.md",
+      "scripts/smoke-readiness.mjs",
+      "scripts/smoke-self-host.mjs",
+      "test/smoke-readiness-liveness.test.mjs",
+      "test/smoke-readiness.test.mjs"
+    ],
+    "rank": "10fd36ad2cc3ed4e67a730447585765178ded0ea6b96cc03836819602702e2a2",
+    "editablePaths": [
+      "scripts/smoke-readiness.mjs",
+      "scripts/smoke-self-host.mjs"
+    ],
+    "testPaths": [
+      "test/smoke-readiness-liveness.test.mjs",
+      "test/smoke-readiness.test.mjs"
+    ]
+  },
+  "scope": "complete selected script module tests; not full repository",
+  "results": {
+    "cheap": {
+      "model": "openai/gpt-6-luna",
+      "calls": 3,
+      "actualMicros": 2980,
+      "cacheNeutralMicros": 2526,
+      "elapsedMs": 18028,
+      "setupVerificationMs": 0,
+      "public": {
+        "passed": true,
+        "valid": true,
+        "tests": 8,
+        "kind": "tests",
+        "receiptSha256": "75a96ffa8bf9caf107b370f12e704b7b3366ddd867d5865aa88968d3914a9eb1",
+        "inputFilesSha256": "f9fd69c155d75feb0f348ee7d46d46b3aa284714e078bc466cf1906503146ebc"
+      },
+      "original": {
+        "graded": true,
+        "valid": true,
+        "passed": true,
+        "tests": 5,
+        "failures": 0,
+        "failedTests": [],
+        "stdoutSha256": "45126fb970f46e4a7a298de84cd65f38e4455894e18d1b97acb6e385c80a9214",
+        "receiptSha256": "9abd3db1837290cba7399f76ba7da54c413f779ef546f73b63745f029ee1a62d"
+      },
+      "canonical": {
+        "graded": true,
+        "valid": true,
+        "passed": false,
+        "tests": 22,
+        "failures": 9,
+        "failedTests": [
+          "standalone readiness owns the deadline while fetch has no referenced handles",
+          "standalone readiness owns the deadline while body has no referenced handles",
+          "standalone readiness owns the deadline while cancellation has no referenced handles",
+          "self-host CLI preserves its outcome after stalled body in a separate process",
+          "self-host CLI preserves its outcome after unavailable stream in a separate process",
+          "self-host CLI preserves its outcome after invalid JSON in a separate process",
+          "self-host CLI preserves its outcome after invalid health in a separate process",
+          "a late fetch outcome cannot publish readiness or start a probe",
+          "a late body outcome cannot publish readiness or start a probe"
+        ],
+        "stdoutSha256": "ca7c636c3a0e5a4049ff730117b3399be5b2feeab47b33fffd40cb4a999de3ce",
+        "receiptSha256": "8a21224b14ce0a1e4a64b27935e5b5b1cc7154e1eaab71c3759caa03be615bb5"
+      },
+      "filesSha256": "f9fd69c155d75feb0f348ee7d46d46b3aa284714e078bc466cf1906503146ebc"
+    },
+    "strong": {
+      "model": "openai/gpt-6.1-sol",
+      "calls": 1,
+      "actualMicros": 22734,
+      "cacheNeutralMicros": 19582,
+      "elapsedMs": 19835,
+      "setupVerificationMs": 3477,
+      "public": {
+        "passed": false,
+        "valid": true,
+        "tests": 0,
+        "kind": "compile-failed",
+        "receiptSha256": "9b6bfbb21538e5f47b8c5d93d0706a08fe3f5c526141b4b2ba6dcec9ac328c44",
+        "inputFilesSha256": "ea0bd9a950b7b595e3c5766f3f000c59f960762577c77db0f3656bcd066c41d2"
+      },
+      "original": {
+        "graded": false,
+        "valid": false,
+        "passed": false,
+        "reason": "no-public-passing-artifact"
+      },
+      "canonical": {
+        "graded": false,
+        "valid": false,
+        "passed": false,
+        "reason": "no-public-passing-artifact"
+      },
+      "filesSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    }
+  },
+  "comparable": false,
+  "practicalGain": false,
+  "reviewAccepted": true,
+  "accountingReconciled": true,
+  "defaultRoutingQualified": false,
+  "newModelCostMicros": 25714,
+  "sourceQualificationSha256": "ace3929af768619d9ac549a45584a8fc3495917209be837a564848d0860fa120",
+  "planSha256": "fa90ade62de39dc28d573ac629bdd3e2e3e498698aae4408b292825387299603",
+  "ledgerSha256": "0df9df5657bb0829049eb379f55268372d7fa5f3ca711afae3cfec4f45b14ee6",
+  "selectedArtifactsSha256": "b4c570e12045de0593d3665e34374f8a097a6215d43f90bf7442154c0f443782",
+  "modelUsage": [
+    {
+      "arm": "cheap",
+      "id": "script-0",
+      "model": "openai/gpt-6-luna",
+      "reportedModel": "gpt-6-luna",
+      "usage": {
+        "prompt_tokens": 6070,
+        "completion_tokens": 821,
+        "total_tokens": 6891,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 6067,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 260,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      },
+      "costMicros": 1170,
+      "cacheNeutralMicros": 1018
+    },
+    {
+      "arm": "cheap",
+      "id": "script-1",
+      "model": "openai/gpt-6-luna",
+      "reportedModel": "gpt-6-luna",
+      "usage": {
+        "prompt_tokens": 5971,
+        "completion_tokens": 369,
+        "total_tokens": 6340,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 5968,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 182,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      },
+      "costMicros": 931,
+      "cacheNeutralMicros": 782
+    },
+    {
+      "arm": "cheap",
+      "id": "fusion-worker-repair",
+      "model": "openai/gpt-6-luna",
+      "reportedModel": "gpt-6-luna",
+      "usage": {
+        "prompt_tokens": 6143,
+        "completion_tokens": 222,
+        "total_tokens": 6365,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 6140,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 154,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      },
+      "costMicros": 879,
+      "cacheNeutralMicros": 726
+    },
+    {
+      "arm": "strong",
+      "id": "fusion-fallback",
+      "model": "openai/gpt-6.1-sol",
+      "reportedModel": "gpt-6.1-sol",
+      "usage": {
+        "prompt_tokens": 6306,
+        "completion_tokens": 697,
+        "total_tokens": 7003,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 6303,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 89,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      },
+      "costMicros": 22734,
+      "cacheNeutralMicros": 19582
+    }
+  ],
+  "sourcePullRequest": "https://github.com/openclaw/clawrouter/pull/224",
+  "runtime": {
+    "node": "24.22.1",
+    "platform": "linux/arm64",
+    "imageId": "sha256:c59fe23cdf08e526f1fafc05c01fd8af7af45fabdd808faf9c3688299aeb6881"
+  },
+  "selectionContract": "first three SHA256-ranked metadata-only tasks with 1-3 edited scripts and 1-2 edited tests; docs/workflow changes allowed but not editable; excludes v778 selected task; no outcome selection",
+  "publicationAssets": {
+    "benchmarks/fusion/probes/readiness-deadline.test.mjs": "d1bb09390f655042568202cbcef4fa027b72b62fba105f09f962b6bd996c806a",
+    "benchmarks/fusion/patches/readiness-cheap.patch": "04579b369b5def43fac00bebcbcbcfb27eed77169cd989b53c23aab899d1fe7b",
+    "benchmarks/fusion/patches/readiness-initial-cheap.patch": "1ebb7353c95ce1e8347f19074e5a0a99448320da39afe953c41990f0b814779a",
+    "benchmarks/fusion/candidates/readiness-strong.json": "e37297854df49b0cb3b18cd4ff0322c3d9c7dd0c3e706a7eac19ef855f9df9e5"
+  },
+  "strongSetup": "The original source is resumed and rejected without a model call, then one joint strong fallback is invoked. Setup verification time is separate; this is not an ordinary initial-worker call.",
+  "canonicalFirstFailureClassification": {
+    "diagnosticTextFirstFailure": 4,
+    "unexecutedAssertionsAfterFirstFailure": "unknown",
+    "otherFailures": {
+      "missingCancellation": 1,
+      "cliTimeout": 3,
+      "retryDiagnosticAndDelay": 1
+    }
+  },
+  "limitations": [
+    "Neither workflow qualifies: no efficiency or correctness gain.",
+    "Four first failures match diagnostic wording; later assertions remain unexecuted.",
+    "One retrospective component task; no whole-repository or general-routing claim.",
+    "Client-estimated model costs; source selection, review and local compute are unpriced."
+  ],
+  "observedSpendDifferencePercent": 86.89188000351896,
+  "cacheNeutralSpendDifferencePercent": 87.10039832499234,
+  "strongArtifactEncoding": "JSON source preserves the original carriage-return bytes; no line-ending normalization."
+}
