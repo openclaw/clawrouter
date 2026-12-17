@@ -458,3 +458,39 @@ already displayed review window. It defaults to `false`. Duplicate matches,
 partial lines, changed text and hidden source remain rejected. Corrected
 locations are sent to the revision worker and counted in the mentor admission's
 `relocatedQuotes`; later stale revision findings are not relocated.
+
+
+## Keep a failed initial draft
+
+Set `options.initialOnly` to `true` to stop before the final fallback model. This
+works with scoped workers or `initialStrategy: "joint"`. Configured worker-repair
+attempts still run; the option disables the final fallback rather than those
+attempts. The default remains `false`.
+
+```json
+{
+  "options": {
+    "initialOnly": true
+  }
+}
+```
+
+For an unsuccessful run with a complete evaluated candidate, `result.json` keeps
+its files and verification receipt in `failedCandidate`, alongside the original
+`sourceDigests`. The summary reports `failedCandidateRetained: true`. The run
+still reports `passed: false` and leaves `files: null`; the retained candidate
+has not been accepted. Source files are never overwritten.
+
+Partial responses alone are not retained. With
+`verifyCompletedWorkersOnTruncation: true`, completed worker edits can be combined
+with unchanged files for a truncated peer. If that complete candidate is checked
+and rejected, it can be retained; its verification receipt lists
+`omittedWorkerIds`.
+
+Provider costs remain in `ledger.json`, and unknown charges keep the ledger
+blocked. Passing runs return their ordinary accepted files and report
+`failedCandidateRetained: false`.
+
+This option is not supported with discovery or mentor workflows. `fallbackModel`
+remains required by the job configuration and catalog validation, even though
+its final fallback request is not sent.
