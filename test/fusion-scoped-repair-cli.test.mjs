@@ -158,6 +158,35 @@ test('discovery cannot bypass the shared repair budget', async t => {
   await assert.rejects(readFile(join(f.outputDirectory, 'result.json')), {code: 'ENOENT'});
 });
 
+test('cumulative discovery and repair budget blocks dispatch above the job limit', async t => {
+  const control = await fixture(t);
+  discover(control.config, {maxTurns: 1});
+  control.config.options.maxCompletionTokens = 64;
+  await writeJson(control.configPath, control.config);
+  const respond = (url, options) => JSON.parse(options.body).response_format.type === 'json_object'
+    ? discoveryResponse(discovered) : fetcher(url, options);
+  await runScopedRepairFromConfig({...control, fetcher: respond});
+  const initial = await json(join(control.outputDirectory, 'ledger.json'));
+  const repairBound = initial.attempts.slice(1).reduce((sum, row) => sum + row.reservationMicros, 0);
+  assert.ok(repairBound > initial.attempts[0].reservationMicros);
+
+  const f = await fixture(t);
+  discover(f.config, {maxTurns: 1});
+  f.config.options.maxCompletionTokens = 64;
+  f.config.budget.trialBudgetMicros = repairBound;
+  await writeJson(f.configPath, f.config);
+  let calls = 0;
+  await assert.rejects(runScopedRepairFromConfig({...f, fetcher: (url, options) => {
+    calls++;
+    return respond(url, options);
+  }}), /scoped_repair_failed/);
+  assert.equal(calls, 1);
+  const ledger = await json(join(f.outputDirectory, 'ledger.json'));
+  assert.equal(ledger.blocked, false);
+  assert.equal(ledger.attempts.reduce((sum, row) => sum + row.costMicros, 0), 20);
+  assert.ok(ledger.attempts.slice(1).every(row => row.costMicros === 0 && row.gateway.attempted === false));
+});
+
 test('cancellation during discovery prevents repair', async t => {
   const f = await fixture(t), controller = new AbortController();
   discover(f.config, {maxTurns: 1});
@@ -749,6 +778,31 @@ function mentorFetcher(handler, calls) {
       ? await handler(body, name) : response(body), {headers: {'x-clawrouter-upstream-provider': 'example'}});
   };
 }
+
+test('cumulative repair and mentor budget blocks review above the job limit', async t => {
+  const control = await mentorFixture(t), f = await mentorFixture(t), controlCalls = [];
+  for (const fixture of [control, f]) {
+    fixture.config.mentor.maxCompletionTokens = 4096;
+    const prices = await json(fixture.catalogPath);
+    for (const model of prices.providers[0].models) model.pricing.defaultMaxOutputTokens = 4096;
+    await writeJson(fixture.catalogPath, prices);
+    await writeJson(fixture.configPath, fixture.config);
+  }
+  await runScopedRepairFromConfig({...control, fetcher: mentorFetcher(body => mentorResponse(body, {findings: []}), controlCalls)});
+  const initial = await json(join(control.outputDirectory, 'ledger.json'));
+  const reviewBound = initial.attempts[2].reservationMicros;
+  assert.ok(reviewBound > initial.attempts.slice(0, 2).reduce((sum, row) => sum + row.reservationMicros, 0));
+
+  const calls = [];
+  f.config.budget.trialBudgetMicros = reviewBound;
+  await writeJson(f.configPath, f.config);
+  await assert.rejects(runScopedRepairFromConfig({...f, fetcher: mentorFetcher(body => mentorResponse(body, {findings: []}), calls)}),
+    /scoped_repair_failed/);
+  assert.equal(calls.length, 2);
+  const ledger = await json(join(f.outputDirectory, 'ledger.json'));
+  assert.equal(ledger.blocked, false);
+  assert.equal(ledger.attempts.reduce((sum, row) => sum + row.costMicros, 0), 40);
+});
 
 test('empty grounded review skips revision and counts base cost exactly once', async t => {
   const f = await mentorFixture(t), calls = [];

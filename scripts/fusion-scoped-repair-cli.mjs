@@ -255,7 +255,7 @@ export async function runScopedRepairFromConfig({configPath, catalogPath, output
     let discovery;
     if (config.discovery) {
       const settings = config.discovery;
-      discovery = await runGatewaySourceDiscovery({transport, pricing, ledger, trialId: 'scoped-cli-discovery',
+      discovery = await runGatewaySourceDiscovery({transport, pricing, ledger, trialId: 'scoped-cli',
         model: settings.model, modelInput: settings.modelInput, files: originals, readOnlyPaths: settings.readOnlyPaths,
         maxTurns: settings.maxTurns, maxPromptBytes: settings.maxPromptBytes, maxCompletionTokens: settings.maxCompletionTokens,
         maxResultBytes: settings.maxResultBytes, maxSelectedBytes: settings.maxSelectedBytes, deadlineMs: settings.deadlineMs,
@@ -279,7 +279,7 @@ export async function runScopedRepairFromConfig({configPath, catalogPath, output
       expectedTests: config.expectedTests, verify, signal: executionSignal});
     if (config.mentor && result.passed) {
       const settings = config.mentor, fullFile = settings.editFormat === 'full-file';
-      const reviewed = await runGatewayMentoredRepair({transport, pricing, ledger, trialId: 'scoped-cli-mentor',
+      const reviewed = await runGatewayMentoredRepair({transport, pricing, ledger, trialId: 'scoped-cli',
         task: {editPaths}, originals, files: result.files, initialCostMicros: result.costMicros,
         instruction: config.instruction, models: {mentor: settings.model, worker: settings.workerModel},
         expectedTests: config.expectedTests, verify, signal: executionSignal, maxContextBytes: settings.maxContextBytes, contextMode: settings.contextMode,

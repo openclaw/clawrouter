@@ -92,7 +92,9 @@ discovery bounds are `maxPromptBytes`, `maxResultBytes`, `maxSelectedBytes` and
 `deadlineMs`; `reasoningEffort` defaults to `"low"`. Read results fit their byte
 limit, and each call reports its remaining discovery-call budget.
 
-Discovery, repair, fallback and any mentor share one ledger. The result cost
+Discovery, repair, fallback and any mentor share one ledger and one
+`trialBudgetMicros` limit for the whole job. Earlier settled costs and unresolved
+reservations reduce the allowance available to later stages. The result cost
 includes discovery exactly once, with `discoveryCostMicros` also reported
 separately. `discovery.json` records selection hashes, usage and handoff bindings,
 without raw source or model transcripts. Failed discovery prevents repair;
