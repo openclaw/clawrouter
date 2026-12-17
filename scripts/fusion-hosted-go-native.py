@@ -2,8 +2,10 @@
 import hashlib
 import json
 import os
+import re
 from pathlib import Path, PurePosixPath
 import shutil
+import shlex
 import subprocess
 import sys
 import tarfile
@@ -137,10 +139,17 @@ def prepare(stage, config):
     write_json(private / 'source-files.json', files)
     build = private / 'image'
     build.mkdir()
+    inspector = ROOT / 'scripts/fusion-go-trace-api.go'
+    if digest(inspector.read_bytes()) != config['publicContract']['inspectorSha256']:
+        raise ValueError('public_inspector_hash_mismatch')
+    (build / 'api-inspector.go').write_bytes(inspector.read_bytes())
     (build / 'Dockerfile').write_text('FROM ' + config['baseImage'] + '\n'
         'RUN apt-get update && apt-get install -y --no-install-recommends '
         'iproute2 openssh-client util-linux ca-certificates && rm -rf /var/lib/apt/lists/*\n'
         'COPY --from=toolchain /go /opt/go\n'
+        'COPY api-inspector.go /opt/api-inspector.go\n'
+        'RUN GOMAXPROCS=2 CGO_ENABLED=0 GOTOOLCHAIN=local GOPROXY=off /opt/go/bin/go build -p=1 '
+        '-o /usr/local/bin/fusion-api-inspector /opt/api-inspector.go\n'
         'ENV PATH=/opt/go/bin:$PATH\n')
     tag = 'fusion-hosted-go:' + uuid.uuid4().hex
     command(['docker', 'build', '--platform=linux/amd64', '--build-context',
@@ -186,8 +195,41 @@ def prepare(stage, config):
     })
 
 
+def install_probe(source, probe, expected):
+    data = probe.read_bytes()
+    if digest(data) != expected:
+        raise ValueError('public_probe_hash_mismatch')
+    target = source / 'rest/fusion_behavior_test.go'
+    if target.exists() or target.is_symlink():
+        raise ValueError('public_probe_already_exists')
+    target.write_bytes(data)
+
+
+def install_registration_bridge(source, names, mode='reference'):
+    if (not isinstance(names, list) or len(names) > 1
+            or any(not isinstance(name, str) or not re.fullmatch(r'[A-Z][A-Za-z0-9_]*', name) for name in names)):
+        raise ValueError('ambiguous_registration_api')
+    if not names:
+        return None
+    target = source / 'rest/fusion_registration_bridge_test.go'
+    if target.exists() or target.is_symlink():
+        raise ValueError('public_bridge_already_exists')
+    if mode not in ('reference', 'noop', 'broad'):
+        raise ValueError('invalid_bridge_mode')
+    if mode == 'noop':
+        content = 'package rest\nfunc init() { fusionIgnoreSpanName = func(name string) {} }\n'
+    else:
+        calls = 'fusionhandler.' + names[0] + '(name)'
+        if mode == 'broad':
+            calls += '; fusionhandler.' + names[0] + '("/orders"); fusionhandler.' + names[0] + '("/healthz/extra")'
+        content = ('package rest\nimport fusionhandler "github.com/zeromicro/go-zero/rest/handler"\n'
+                   'func init() { fusionIgnoreSpanName = func(name string) { ' + calls + ' } }\n')
+    target.write_text(content)
+    return digest(content.encode())
+
+
 def phase(stage, config, round_number, name):
-    if round_number not in ('1', '2') or name not in ('base', 'empty', 'reference', 'original'):
+    if round_number not in ('1', '2') or name not in ('base', 'empty', 'reference', 'original', 'contract-negative', 'contract-reference', 'contract-noop', 'contract-broad'):
         raise ValueError('invalid_phase')
     profile = json.loads((stage / 'profile.json').read_text())
     if profile['nativeSha256'] != digest(Path(__file__).read_bytes()) or profile['configSha256'] != digest(CONFIG.read_bytes()):
@@ -209,11 +251,30 @@ def phase(stage, config, round_number, name):
     for field, expected in config['patchSha256'].items():
         if digest(row[field].encode()) != expected:
             raise ValueError('patch_hash_mismatch')
-    for field in {'base': [], 'empty': ['test_patch'], 'reference': ['test_patch', 'fix_patch'], 'original': ['fix_patch']}[name]:
+    for field in {'base': [], 'empty': ['test_patch'], 'reference': ['test_patch', 'fix_patch'], 'original': ['fix_patch'], 'contract-negative': [], 'contract-reference': ['fix_patch'], 'contract-noop': ['fix_patch'], 'contract-broad': ['fix_patch']}[name]:
         patch = result / (field + '.patch')
         patch.write_text(row[field])
         command(['git', 'apply', '--check', str(patch)], cwd=source)
         command(['git', 'apply', str(patch)], cwd=source)
+    bridge_hash = None
+    api_hash = None
+    if name.startswith('contract-'):
+        install_probe(source, ROOT / 'benchmarks/fusion/probes/gozero-trace-ignore_test.go',
+                      config['publicContract']['sha256'])
+        api_output = result / 'api-inspection'
+        code = run_container(['--network=none', '--read-only', '--cap-drop=ALL',
+                              '--security-opt=no-new-privileges', '--cpus=2', '--memory=2g', '--pids-limit=256',
+                              '--user=' + str(os.getuid()) + ':' + str(os.getgid()), '-e', 'CGO_ENABLED=0',
+                              '--mount', 'type=bind,src=' + str(original) + ',dst=/base,readonly',
+                              '--mount', 'type=bind,src=' + str(source) + ',dst=/source,readonly',
+                              profile['image'], 'fusion-api-inspector', '/base/rest/handler', '/source/rest/handler'],
+                             api_output, 30, ['/base', '/source'])
+        data = (api_output / 'stdout').read_bytes()
+        if code != 0 or len(data) > 16384:
+            raise ValueError('public_api_inspection_failed')
+        api_hash = digest(data)
+        bridge_hash = install_registration_bridge(source, json.loads(data),
+            {'contract-noop': 'noop', 'contract-broad': 'broad'}.get(name, 'reference'))
     materialized = inventory(source)
     for path, expected in config['identitySourceFiles'].items():
         if materialized.get(path) != expected:
@@ -250,11 +311,13 @@ def phase(stage, config, round_number, name):
                        'GOMAXPROCS': '2', 'GOFLAGS': '-mod=readonly -p=1', 'GOPROXY': 'off', 'GOSUMDB': 'off',
                        'FIXTURE_UID': str(uid), 'FIXTURE_GID': str(gid)}.items():
         args += ['-e', key + '=' + value]
+    test_command = 'node /network.cjs; go version; timeout --signal=KILL 300s go test -json -v -vet=off -count=1 '
+    test_command += '-run ^TestFusionTraceIgnore$ ./rest' if name.startswith('contract-') else './...'
     args += [profile['image'], 'sh', '-ec',
              'ip link add dummy0 type dummy; ip addr add 192.0.2.1/32 dev dummy0; ip link set dummy0 up; '
              f'exec setpriv --reuid={uid} --regid={gid} --clear-groups --inh-caps=-all --ambient-caps=-all '
              '--bounding-set=-all --no-new-privs sh -ec '
-             "'node /network.cjs; go version; timeout --signal=KILL 300s go test -json -v -vet=off -count=1 ./...'"]
+             + shlex.quote(test_command)]
     started = time.monotonic()
     code = run_container(args, result, 330, ['/work/source', '/modules', '/network.cjs', '/etc/passwd'])
     if inventory(source) != materialized:
@@ -262,6 +325,7 @@ def phase(stage, config, round_number, name):
     write_json(result / 'receipt.json', {'round': int(round_number), 'phase': name,
                'exitCode': code, 'elapsedMs': round((time.monotonic() - started) * 1000),
                'profileSha256': digest((stage / 'profile.json').read_bytes()),
+               'apiInspectionSha256': api_hash, 'bridgeSha256': bridge_hash,
                'stdoutSha256': digest((result / 'stdout').read_bytes()),
                'stderrSha256': digest((result / 'stderr').read_bytes()),
                'sourceUnchanged': True, 'sourceReadOnly': True, 'network': 'none', 'cleanupVerified': True})

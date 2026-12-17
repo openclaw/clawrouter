@@ -24,7 +24,7 @@ with no supplementary groups or capabilities, then verifies those properties
 before running tests.
 
 Each profile requires two ordered rounds of `base`, `empty`, `reference` and
-`original`. Every phase has two CPUs, 2 GiB memory, 256 PIDs, `GOMAXPROCS=2`,
+`original`, followed by original, reference, no-op and overbroad-registration tracing probes. Every phase has two CPUs, 2 GiB memory, 256 PIDs, `GOMAXPROCS=2`,
 serial package execution and a 300-second test deadline. A failed positive phase,
 incomplete event stream or failed round assessment stops the job. No automatic
 retry or replacement task is allowed. The prior failed local profiles remain
@@ -53,3 +53,42 @@ node scripts/fusion-hosted-go-qualification.mjs /path/to/new-private-run
 The output path must not exist. The command downloads public inputs and builds
 an image during preparation. Do not run it on the local ARM host to retry the
 failed local profiles. Use the manual workflow for the new hosted profile.
+
+## Public behavior gate
+
+The first source-bound hosted profile passed both full rounds in
+[run 49943470079](https://github.com/openclaw/clawrouter/actions/runs/49943470079):
+2,195 original and 2,199 reference test identities per round, with all 63
+regressions present. Raw-name qualification remained false because random child
+labels differ between runs. This was environment qualification, not a model gain.
+
+A new profile also adds the hash-pinned `TestFusionTraceIgnore` probe only for
+its four separate behavior runs. The original implementation must fail an
+isolated required child; the reference implementation must pass both children.
+No-op and overbroad registration controls must also fail. The existing public
+contract assessor checks each contrast alongside the normalized original suite.
+A source-only pass cannot admit model work.
+
+This is an explicitly calibrated, name-neutral **registration API contract**.
+A Go AST inspector compares active, non-test source in the original and changed
+handler package. It selects exactly one newly added exported package function
+accepting `string` or `...string`, with no receiver, type parameters or results.
+Zero matches leave an absence stub for an explicit availability failure; multiple
+matches fail as ambiguous. The evaluator never tries functions until one passes.
+The inspector parses source; it does not execute project code.
+
+A generated evaluator-owned bridge calls the selected function. Names and source
+stay private to evaluation; only bridge/inspection hashes appear in receipts.
+Actors must be told the registration API shape, but must not receive the
+reference symbol name or implementation. This shape was selected after inspecting
+the reference API: it is a development contract, not a pristine held-out test or
+support for every possible trace-filtering API. The earlier path-list proposal
+was rejected before execution because it could not accept this reference.
+
+Default configuration must trace `/healthz`, `/orders` and `/healthz/extra`.
+Registering `/healthz` must suppress only that exact span name; the other two
+routes still produce one span. Status and body stay unchanged. Default behavior
+runs before registration, and each contrast has a fresh process because the
+registration API can maintain global state. The probe uses the original
+middleware's route-path span names and a synchronous in-memory OpenTelemetry
+exporter, with no telemetry service or modification of original tests.

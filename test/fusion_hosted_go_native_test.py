@@ -95,3 +95,56 @@ class ContainerCleanup(unittest.TestCase):
             self.assertTrue((output / 'creation-intent.json').exists())
             self.assertEqual(len(calls), 1)
             self.assertFalse((output / 'removed.json').exists())
+
+
+class PublicProbe(unittest.TestCase):
+    def test_exact_probe_is_added_without_changing_original_tests(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / 'source'
+            (source / 'rest').mkdir(parents=True)
+            original = source / 'rest/original_test.go'
+            original.write_bytes(b'original')
+            probe = Path(tmp) / 'probe.go'
+            probe.write_bytes(b'package rest\n')
+            native.install_probe(source, probe, native.digest(probe.read_bytes()))
+            self.assertEqual((source / 'rest/fusion_behavior_test.go').read_bytes(), probe.read_bytes())
+            self.assertEqual(original.read_bytes(), b'original')
+            with self.assertRaisesRegex(ValueError, 'public_probe_already_exists'):
+                native.install_probe(source, probe, native.digest(probe.read_bytes()))
+
+    def test_changed_probe_fails_before_writing_source(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / 'source'
+            (source / 'rest').mkdir(parents=True)
+            probe = Path(tmp) / 'probe.go'
+            probe.write_bytes(b'changed')
+            with self.assertRaisesRegex(ValueError, 'public_probe_hash_mismatch'):
+                native.install_probe(source, probe, '0' * 64)
+            self.assertFalse((source / 'rest/fusion_behavior_test.go').exists())
+
+
+class RegistrationBridge(unittest.TestCase):
+    def test_absence_and_ambiguity_do_not_guess_an_api(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'rest').mkdir()
+            self.assertIsNone(native.install_registration_bridge(root, []))
+            for names in [['One', 'Two'], ['Invalid();'], ['private'], 'Function']:
+                with self.assertRaisesRegex(ValueError, 'ambiguous_registration_api'):
+                    native.install_registration_bridge(root, names)
+            self.assertEqual(list((root / 'rest').iterdir()), [])
+
+    def test_reference_and_negative_control_bridges_are_distinct(self):
+        for mode in ['reference', 'noop', 'broad']:
+            with self.subTest(mode=mode), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                (root / 'rest').mkdir()
+                sha = native.install_registration_bridge(root, ['Quiet'], mode)
+                path = root / 'rest/fusion_registration_bridge_test.go'
+                source = path.read_text()
+                self.assertEqual(sha, native.digest(path.read_bytes()))
+                self.assertEqual('fusionhandler.Quiet(name)' in source, mode != 'noop')
+                self.assertEqual('"/orders"' in source, mode == 'broad')
+                self.assertEqual('"/healthz/extra"' in source, mode == 'broad')
+                with self.assertRaisesRegex(ValueError, 'public_bridge_already_exists'):
+                    native.install_registration_bridge(root, ['Quiet'], mode)
