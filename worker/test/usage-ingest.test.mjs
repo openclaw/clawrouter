@@ -262,6 +262,38 @@ test("direct and queue callers validate producer receipts without acknowledging 
   assert.deepEqual(f.rows().map(row => row.id), ["same"]);
 });
 
+test("a reset after commit backs off only the affected usage shard and redelivery accounts once", async t => {
+  const f = fixture(t), writes = [], acks = [], retries = [];
+  const message = (body, attempts = 1) => ({ body, attempts, ack() { acks.push(body.id); }, retry(options) { retries.push([body.id, options?.delaySeconds]); } });
+  const batch = [message(event("lost")), message(event("waiting")), message({ ...event("other"), tenant_id: "other" }),
+    message({ id: "budget", kind: "budget_settlement", ledger: { objectName: "tenant:policy" }, request: { reservationId: "r", actualCostMicros: 7 } }),
+    message(event("redelivery"), 2)];
+  let interrupted = true;
+  const env = {
+    USAGE_LEDGER: { idFromName: name => name, get: name => ({ fetch: async (url, init) => {
+      const body = JSON.parse(init.body);
+      writes.push(body.id);
+      if (name === "policy:other:policy") return Response.json({ eventId: body.id, outcome: "stored" });
+      const response = await f.ledger.fetch(new Request(url, init));
+      if (interrupted) throw Object.assign(new Error("reset"), { durableObjectReset: true });
+      return response;
+    } }) },
+    BUDGET_LEDGER: { idFromName: name => name, get: () => ({ fetch: async () => Response.json({ settled: true }) }) },
+  };
+  await queue({ messages: batch }, env);
+  assert.deepEqual(writes, ["lost", "other", "redelivery"]);
+  assert.deepEqual(acks, ["other", "budget"]);
+  assert.deepEqual(retries.map(([id]) => id), ["lost", "waiting", "redelivery"]);
+  assert.ok(retries.every(([, seconds]) => seconds > 0 && seconds <= 900));
+  assert.ok(retries[2][1] > retries[0][1]);
+  interrupted = false;
+  f.reconstruct();
+  await queue({ messages: [batch[0], batch[1], batch[4]].map(m => message(m.body, m.attempts + 1)) }, env);
+  assert.deepEqual(acks, ["other", "budget", "lost", "waiting", "redelivery"]);
+  assert.equal(f.rows().length, 3);
+  assert.equal(f.db.prepare("SELECT SUM(actual_cost_micros) AS cost FROM usage_rollups").get().cost, 21);
+});
+
 function event(id, occurred_at_ms = now) {
   return { id, type: "clawrouter.usage.v1", occurred_at_ms, tenant_id: "tenant", policy_id: "policy", key_id: "policy", provider: "openai", status: "success", status_code: 200, input_tokens: 3, output_tokens: 2, total_tokens: 5, actual_cost_micros: 7 };
 }
