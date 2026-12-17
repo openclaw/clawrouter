@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Fit candidate-localization read pages to byte limits while retaining exact line boundaries and continuation metadata.
+
 - Add accounted discovery of source-bound repair windows from verified candidates, with explicit planner costs and read-only context.
 
 - Record localized readiness-repair costs, interrupted configuration tests, native requalification and remaining provenance gaps.

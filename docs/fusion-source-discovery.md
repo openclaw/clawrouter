@@ -157,3 +157,20 @@ Failures retain a hash-only candidate binding in `error.localization`; existing
 discovery evidence and unknown-charge reservations remain intact. Successful
 discovery evidence is also retained if the final handoff fails. This API changes
 no routing default and promises no quality or cost improvement by itself.
+
+## Fitting read pages to the result budget
+
+`SourceDiscovery` and `runGatewaySourceDiscovery` accept
+`fitReadResults: true`. A read that exceeds the configured result-byte limit
+then reduces its page length locally until the complete JSON result fits.
+It preserves whole source lines and the requested start position. The result
+includes each view's actual `endLine` and, when that requested range remains
+incomplete, `nextLine`. `truncated` and `totalLines` retain their normal meanings.
+No extra model call or discovery action is consumed by fitting.
+
+The generic discovery default remains strict rejection. Candidate localization
+enables fitting by default; pass `fitReadResults: false` to keep strict behavior.
+The discovery receipt records enabled fitting. A single source line or the
+combined view metadata can still exceed the budget, in which case the read
+fails rather than silently cutting text. Selected-source and full-prompt limits
+remain separate and unchanged.

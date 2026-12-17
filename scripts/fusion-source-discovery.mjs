@@ -17,11 +17,11 @@ const integer = (value, min, max) => Number.isSafeInteger(value) && value >= min
 export class SourceDiscovery {
   #files; #byPath; #manifest; #readOnly; #policyHash; #revision; #trace = []; #closed = false; #limits;
 
-  constructor({files, sourceRevision, readOnlyPaths = [], maxActions = 12, maxResultBytes = 16384, maxSelectedBytes = 65536}) {
+  constructor({files, sourceRevision, readOnlyPaths = [], maxActions = 12, maxResultBytes = 16384, maxSelectedBytes = 65536, fitReadResults = false}) {
     assert.ok(typeof sourceRevision === 'string' && /^[a-f0-9]{40}$/.test(sourceRevision), 'invalid_discovery_revision');
     assert.ok(Array.isArray(files) && files.length > 0 && files.length <= 10000, 'invalid_discovery_files');
     assert.ok(integer(maxActions, 1, 32) && integer(maxResultBytes, 1024, 65536)
-      && integer(maxSelectedBytes, 1024, 256 * 1024), 'invalid_discovery_limits');
+      && integer(maxSelectedBytes, 1024, 256 * 1024) && typeof fitReadResults === 'boolean', 'invalid_discovery_limits');
     let bytes = 0;
     this.#files = files.map(file => {
       assert.ok(record(file) && pathOK(file.path) && typeof file.content === 'string', 'invalid_discovery_file');
@@ -39,12 +39,13 @@ export class SourceDiscovery {
     this.#policyHash = hash(JSON.stringify([...readOnlyPaths].sort()));
     this.#revision = sourceRevision;
     this.#manifest = hash(JSON.stringify(this.#files.map(({path, sha256}) => ({path, sha256}))));
-    this.#limits = {maxActions, maxResultBytes, maxSelectedBytes};
+    this.#limits = {maxActions, maxResultBytes, maxSelectedBytes, fitReadResults};
   }
 
   receipt() {
     return freeze({sourceRevision: this.#revision, sourceManifestSha256: this.#manifest, sourcePolicySha256: this.#policyHash,
-      closed: this.#closed, actions: this.#trace.map(item => ({...item}))});
+      closed: this.#closed, actions: this.#trace.map(item => ({...item})),
+      ...(this.#limits.fitReadResults ? {fitReadResults: true} : {})});
   }
 
   execute(request) {
@@ -100,10 +101,24 @@ export class SourceDiscovery {
       const pageLines = request.pageLines ?? 100;
       assert.ok(integer(pageLines, 1, 400), 'invalid_discovery_page');
       const windows = this.#selectors(request.selectors);
-      output = {views: sourceView(this.#files, request.selectors, '', pageLines).map((view, i) => ({...view,
-        ...(this.#readOnly.has(view.path) ? {readOnly: true} : {}),
-        totalLines: this.#byPath.get(view.path).totalLines,
-        truncated: Math.min(windows[i].endLine, windows[i].startLine + pageLines - 1) < windows[i].endLine}))};
+      const render = count => ({views: sourceView(this.#files, request.selectors, '', count).map((view, i) => {
+        const endLine = Math.min(windows[i].endLine, windows[i].startLine + count - 1);
+        const truncated = endLine < windows[i].endLine;
+        return {...view, ...(this.#readOnly.has(view.path) ? {readOnly: true} : {}),
+          totalLines: this.#byPath.get(view.path).totalLines, truncated,
+          ...(this.#limits.fitReadResults ? {endLine, ...(truncated ? {nextLine: endLine + 1} : {})} : {})};
+      })});
+      let count = pageLines;
+      for (;;) {
+        try {
+          output = render(count);
+          if (!this.#limits.fitReadResults || Buffer.byteLength(JSON.stringify(output)) <= this.#limits.maxResultBytes) break;
+        } catch (error) {
+          if (!this.#limits.fitReadResults || error?.message !== 'source_view_too_large') throw error;
+        }
+        assert.ok(count > 1, 'discovery_output_limit');
+        count = Math.max(1, Math.floor(count / 2));
+      }
     } else {
       const edits = request.editPaths, reads = request.readOnlyPaths ?? [];
       assert.ok(Array.isArray(edits) && edits.length > 0 && edits.length <= 8
