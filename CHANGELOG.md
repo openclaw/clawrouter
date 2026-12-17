@@ -10,6 +10,8 @@
 
 - Retain bounded native Fusion HTTP error types and request-field hints without recording raw provider error text.
 
+- Record a snapshot-metadata repair comparison with exact patches, native regression checks and complete model costs.
+
 - Record the Fusion visibility recovery comparison with complete costs and retained canonical failures.
 
 - Add opt-in Go baseline-failure contracts that check unchanged assertion evidence without granting benchmark acceptance.
