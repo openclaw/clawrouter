@@ -1,0 +1,151 @@
+{
+  "schema": 1,
+  "kind": "post-failure-windowed-repair-diagnostic",
+  "task": "https://github.com/iamkun/dayjs/pull/1023",
+  "base": "a09d259a407b81d1cb6bb5623fad551c775d8674",
+  "runtimeCommit": "8ad4565053445fb88e8f1b607687d05f42ca8021",
+  "promotion": false,
+  "generalCapabilityGainDemonstrated": false,
+  "causalWindowEffectIsolated": false,
+  "manualWindowSelection": true,
+  "events": [
+    {
+      "stage": "frozen-full-control",
+      "calls": 1,
+      "model": "groq/gpt-oss-20b",
+      "requestBytes": 20629,
+      "status": 400,
+      "providerErrorType": "invalid_request_error",
+      "settledCostMicros": null,
+      "unknownReservationMicros": 5156,
+      "candidateProduced": false
+    },
+    {
+      "stage": "minimal-protocol-check",
+      "calls": 1,
+      "model": "groq/gpt-oss-20b",
+      "requestBytes": 368,
+      "status": 200,
+      "settledCostMicros": 60,
+      "validBooleanResponse": true
+    },
+    {
+      "stage": "previously-unexecuted-windowed-diagnostic",
+      "calls": 1,
+      "model": "groq/gpt-oss-20b",
+      "requestBytes": 7942,
+      "status": 200,
+      "settledCostMicros": 1350,
+      "unknownReservationMicros": 0,
+      "passed": true
+    }
+  ],
+  "calls": 3,
+  "settledCostMicros": 1410,
+  "unknownReservationMicros": 5156,
+  "spentOrReservedMicros": 6566,
+  "costBasis": "gateway_client_estimate_using_conservative_Groq_public_upper_bound",
+  "priceSource": "https://console.groq.com/docs/models",
+  "ratesMicrosPerMillion": {
+    "input": 170000,
+    "output": 360000,
+    "cachedInput": 170000
+  },
+  "modelEffort": "provider default; not explicitly set",
+  "usage": {
+    "queue_time": 0.154812786,
+    "prompt_tokens": 2576,
+    "prompt_time": 0.147719841,
+    "completion_tokens": 2532,
+    "completion_time": 2.644387256,
+    "total_tokens": 5108,
+    "total_time": 2.792107097,
+    "completion_tokens_details": {
+      "reasoning_tokens": 2295
+    }
+  },
+  "verified": {
+    "compiler": {
+      "exitCode": 0
+    },
+    "original": {
+      "testCount": 19,
+      "pass": 19,
+      "fail": 0,
+      "skip": 0
+    },
+    "public": {
+      "testCount": 12,
+      "pass": 12,
+      "fail": 0,
+      "skip": 0
+    },
+    "official": {
+      "testCount": 20,
+      "pass": 20,
+      "fail": 0,
+      "skip": 0
+    }
+  },
+  "baseline": {
+    "compiler": {
+      "exitCode": 0
+    },
+    "original": {
+      "testCount": 19,
+      "pass": 19,
+      "fail": 0,
+      "skip": 0
+    },
+    "public": {
+      "testCount": 12,
+      "pass": 1,
+      "fail": 11,
+      "skip": 0
+    }
+  },
+  "selection": "sealed after original/public validation and before official test execution",
+  "candidateSha256": "39899c9d956b9fa55b079fca893680bd5e6609d50f247bc452d10bf16840e1f9",
+  "sourceAudit": "no P0-P2 within task; clone both month-difference anchors, remaining changes are formatting",
+  "publicContract": {
+    "base": "a09d259a407b81d1cb6bb5623fad551c775d8674",
+    "repository": "iamkun/dayjs",
+    "instanceId": "iamkun__dayjs-1023",
+    "editPaths": [
+      "src/plugin/badMutable/index.js",
+      "src/utils.js",
+      "src/index.js"
+    ],
+    "instruction": "Fix diff and RelativeTime calculations when the BadMutable plugin is active. The reported May 1 to August 22 example should produce 4 months ago, not infinity years. Numeric diffs must agree with normal calendar arithmetic and queries must preserve their input instances; retain intentional add/startOf/set mutation behavior.",
+    "preservationFiles": [
+      "test/plugin/badMutable.test.js",
+      "test/plugin/relativeTime.test.js",
+      "test/query.test.js"
+    ],
+    "publicTests": 12,
+    "publicFixtureSha256": "d0834d6d3d92e7076427f82b9ef95843c256a6a522afb6308993234c86ac04a6",
+    "scope": "BadMutable numeric diff and relative time calculations; intentional mutators preserved",
+    "referenceInspected": false,
+    "fullRepositorySuite": false
+  },
+  "assets": {
+    "dayjs-mutable-windowed-candidate.patch": "c367528e8399849329d103d192f6f252ee8108c202d6fd2c82422b956f32426c",
+    "dayjs-mutable-windowed-reference.patch": "95023eb547112b81b506f73d7ba415b337d9a0d047177be970f5654dcfb669b4",
+    "dayjs-mutable-windowed-public.test.js": "d0834d6d3d92e7076427f82b9ef95843c256a6a522afb6308993234c86ac04a6",
+    "dayjs-mutable-windows.json": "56cd72ba4f836f8ac59cb80c8e60669ac53188ceed481acc8915864b22a7fc0f",
+    "dayjs-mutable-windowed-official-tests.patch": "eaf824729c1d21f9995f7d9748a90764136d07b054c0507f343434a2774a3b3d"
+  },
+  "dependencies": {
+    "manifest": "dayjs-ordinal-deps.package.json",
+    "lock": "dayjs-ordinal-deps.package-lock.json",
+    "lockSha256": "79382382f9514aeabff76866e0a1ae85e1236efd42c0745ef039df80c25e9037"
+  },
+  "limits": [
+    "One post-failure component diagnostic, not a fresh end-to-end policy win.",
+    "The rejected full-control trial remains failed; no unexecuted arm is retrospectively scored there.",
+    "Source windows were selected manually from the task and baseline before reference inspection.",
+    "No critic or independent Luna/Sol control ran in this recovery diagnostic.",
+    "The HTTP400 cause remains unknown; shorter prompt success does not isolate prompt size as its cause.",
+    "Pricing uses a conservative public bound, not provider invoices; exclude operator and qualification costs."
+  ]
+}
