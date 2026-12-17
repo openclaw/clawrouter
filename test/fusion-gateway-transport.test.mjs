@@ -189,3 +189,64 @@ test('pre-abort avoids dispatch; in-flight abort and stalled body obey the deadl
   await assert.rejects(stalled.send(stalled.prepare(request())), /gateway_timeout/);
   assert.equal(cancelled, true);
 });
+
+test('chat HTTP failures retain only recognized error categories and field prefixes', async () => {
+  for (const [details, expected] of [
+    [{type:'invalid_request_error',param:'response_format.json_schema.schema.properties.private_field',message:'private prompt'},
+      {providerErrorType:'invalid_request_error',providerErrorField:'response_format.json_schema',providerErrorFieldSource:'param'}],
+    [{type:'invalid_request_error',message:'Unsupported parameter: reasoning_effort contains private data'},
+      {providerErrorType:'invalid_request_error',providerErrorField:'reasoning_effort',providerErrorFieldSource:'message-prefix'}],
+    [{type:'invalid_request_error',param:'max_completion_tokens',failed_generation:'private output'},
+      {providerErrorType:'invalid_request_error',providerErrorField:'max_completion_tokens',providerErrorFieldSource:'param'}],
+    [{type:'private_error',param:'private_field',message:'private prompt',failed_generation:'private output'},{}],
+  ]) {
+    let calls=0;
+    const transport=client({fetcher:async()=>{calls++;return response({error:details},{status:400});}});
+    await assert.rejects(transport.send(transport.prepare(request())),error=>{
+      assert.equal(error.message,'gateway_http_error');assert.equal(error.attempted,true);
+      assert.deepEqual(error.metadata,{httpStatus:400,...expected});assert.doesNotMatch(JSON.stringify(error),/private|failed_generation/);return true;
+    });
+    assert.equal(calls,1);
+  }
+});
+
+test('chat diagnostics preserve HTTP failure for absent, malformed and oversized bodies', async () => {
+  for(const body of [null,'{broken',JSON.stringify({error:{type:'invalid_request_error',message:'x'.repeat(17000)}})]) {
+    const transport=client({fetcher:async()=>new Response(body,{status:400})});
+    await assert.rejects(transport.send(transport.prepare(request())),error=>error.message==='gateway_http_error'
+      && error.attempted===true && JSON.stringify(error.metadata)==='{"httpStatus":400}');
+  }
+});
+
+test('chat diagnostic timeout cancels stalled bodies without waiting for cancellation', async () => {
+  let cancelled=false;
+  const transport=client({fetcher:async()=>new Response(new ReadableStream({
+    pull:()=>new Promise(()=>{}),cancel(){cancelled=true;return new Promise(()=>{});},
+  }),{status:400})});
+  await assert.rejects(transport.send(transport.prepare(request())),error=>error.message==='gateway_http_error'
+    && error.attempted===true && error.metadata.httpStatus===400);
+  assert.equal(cancelled,true);
+});
+
+test('caller cancellation during chat diagnostics preserves attempted HTTP metadata', async () => {
+  const controller=new AbortController();
+  const transport=client({fetcher:async()=>new Response(new ReadableStream({
+    pull(){controller.abort();return new Promise(()=>{});},
+  },{highWaterMark:0}),{status:400})});
+  await assert.rejects(transport.send(transport.prepare(request()),{signal:controller.signal}),error=>error.message==='gateway_aborted'
+    && error.attempted===true && error.metadata.httpStatus===400);
+});
+
+test('chat diagnostics reach the ledger without making an unknown HTTP charge free', async () => {
+  const {SpendLedger}=await import('../scripts/fusion-agent-benchmark.mjs');
+  const {createGatewayWorkerInvoker}=await import('../scripts/fusion-gateway-workers.mjs');
+  const ledger=new SpendLedger({trialBudgetMicros:100,campaignBudgetMicros:100,priorCostMicros:0},async()=>{});
+  const transport=client({fetcher:async()=>response({error:{type:'invalid_request_error',param:'response_format',message:'private prompt'}},{status:400})});
+  const invoke=createGatewayWorkerInvoker({transport,ledger,trialId:'chat-error',quote:()=>10,estimate:()=>assert.fail('failed HTTP has no priced usage')});
+  await assert.rejects(invoke([{id:'worker',body:request()}]),error=>{
+    assert.equal(error.message,'gateway_group_accounting_failed');
+    assert.equal(error.attempts[0].metadata.providerErrorField,'response_format');
+    assert.equal(error.attempts[0].costMicros,null);assert.doesNotMatch(JSON.stringify(error),/private prompt/);return true;
+  });
+  assert.equal(ledger.total(),10);assert.equal(ledger.blocked,true);assert.equal(ledger.attempts[0].costMicros,null);
+});

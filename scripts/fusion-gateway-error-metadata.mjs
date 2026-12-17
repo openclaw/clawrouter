@@ -1,6 +1,8 @@
+import {readJson} from './fusion-gateway-http.mjs';
+
 const types = new Set(['invalid_request_error', 'authentication_error', 'permission_error',
   'not_found_error', 'request_too_large', 'rate_limit_error', 'api_error', 'overloaded_error']);
-const fields = ['output_config.format.schema', 'output_config.format', 'output_config.effort',
+const fields = ['response_format.json_schema', 'response_format', 'reasoning_effort', 'max_completion_tokens', 'output_config.format.schema', 'output_config.format', 'output_config.effort',
   'output_config', 'inference_geo', 'service_tier', 'max_tokens', 'messages', 'system', 'stream', 'speed', 'model'];
 
 function requestField(value) {
@@ -42,4 +44,13 @@ export function extractProviderErrorMetadata(body) {
   }
   if (field) { metadata.providerErrorField = field; metadata.providerErrorFieldSource = source; }
   return safeProviderErrorMetadata(metadata);
+}
+
+/** Read a small error envelope without exposing provider prose or delaying failure. */
+export async function readProviderErrorMetadata(response, limit, signal) {
+  let body;
+  try {
+    body = await readJson(response, Math.min(limit, 16384), AbortSignal.any([signal, AbortSignal.timeout(250)]));
+  } catch { return {}; }
+  return extractProviderErrorMetadata(body);
 }
