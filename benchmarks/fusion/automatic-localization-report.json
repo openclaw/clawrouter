@@ -1,0 +1,424 @@
+{
+  "schema": 1,
+  "kind": "automatic-localization-development-and-fresh-cheap-stop",
+  "productionDefaultChanged": false,
+  "knownCase": {
+    "task": "https://github.com/openclaw/clawrouter/pull/1689",
+    "sourceRevision": "951be0c6a7f9156d985de4706fee29fd434412cc",
+    "postHoc": true,
+    "humanFunctionOrWindowHint": false,
+    "localizationStages": [
+      {
+        "stage": "automatic-localization-v814",
+        "configuration": "three-turn low",
+        "calls": 3,
+        "observedMicros": 252,
+        "unknownMicros": 0,
+        "completedSelection": false,
+        "failure": "discovery_turn_limit",
+        "toolErrors": [
+          {
+            "turn": 3,
+            "code": "discovery_output_limit"
+          }
+        ],
+        "targets": [],
+        "planSha256": "cf90934197da96c4358caf87836ef0b65c66125512d614fc7e3540fc2cacf921",
+        "ledgerSha256": "ca0d2dc87be37dca31e84e2b289986dc9959cc3f6ad93828745f265ff9b30c7c",
+        "resultSha256": "48394d5ce1a6aec5f0d2055cae81b0b8ff750c072f1b69811ed0db7e8dbc957f",
+        "attempts": [
+          {
+            "model": "openai/gpt-6-luna",
+            "requestSha256": "0fc998adbaa26538159c8eb50a25a2b955849bbd7741a04d4006f9f89bebff9b",
+            "costMicros": 75,
+            "reservationMicros": 3497
+          },
+          {
+            "model": "openai/gpt-6-luna",
+            "requestSha256": "d1687703bc44a772c860ec015f0672060dbd77212b6af205668a46124a630365",
+            "costMicros": 77,
+            "reservationMicros": 3590
+          },
+          {
+            "model": "openai/gpt-6-luna",
+            "requestSha256": "930369d06bcb47693013ddbe36dddbdd1556f5ea2383b4284dbfb363a2880f7f",
+            "costMicros": 100,
+            "reservationMicros": 3848
+          }
+        ]
+      },
+      {
+        "stage": "automatic-localization-v815",
+        "configuration": "fitted six-turn low",
+        "calls": 6,
+        "observedMicros": 1398,
+        "unknownMicros": 0,
+        "completedSelection": false,
+        "failure": "discovery_turn_limit",
+        "toolErrors": [
+          {
+            "turn": 5,
+            "code": "invalid_discovery_windows"
+          },
+          {
+            "turn": 6,
+            "code": "invalid_discovery_windows"
+          }
+        ],
+        "targets": [],
+        "planSha256": "4ab89365a596f6b8f5a02c7e080370a2a6d850cb2e75741c1d4a99a83286a001",
+        "ledgerSha256": "bbdcb54a1aeefcc96bca1ca77d897c8e2d0536fcbb4970f6c5cc700ec9d6aa17",
+        "resultSha256": "f8bf8bbfd7c228f57644631956fcab5975be61f6df0ea51c38a009812464527e",
+        "attempts": [
+          {
+            "model": "openai/gpt-6-luna",
+            "requestSha256": "24b3888fafc7b686cf0bbca9dc5cc97dcb83b6c7ff4bc8be84fbe289d9e081d4",
+            "costMicros": 74,
+            "reservationMicros": 3580
+          },
+          {
+            "model": "openai/gpt-6-luna",
+            "requestSha256": "15a2ac5f4478197dcdd0c7bbc0c2efd784a469c0c28ed1ef7201cf32c1df37c0",
+            "costMicros": 99,
+            "reservationMicros": 3838
+          },
+          {
+            "model": "openai/gpt-6-luna",
+            "requestSha256": "2a8a7a45e230b371b937502dffef9f9f820362514e539ec6ab25198bf5247472",
+            "costMicros": 294,
+            "reservationMicros": 6773
+          },
+          {
+            "model": "openai/gpt-6-luna",
+            "requestSha256": "e9aae6793f7530ef8bb60afbc49fbde76d5dd0ee0c49bb67acc2467b0edb3031",
+            "costMicros": 246,
+            "reservationMicros": 9871
+          },
+          {
+            "model": "openai/gpt-6-luna",
+            "requestSha256": "76d5cff8f99fb4c5d02b49fb93c3398ec6bce305eb63a5475f93b71e4062e718",
+            "costMicros": 551,
+            "reservationMicros": 17353
+          },
+          {
+            "model": "openai/gpt-6-luna",
+            "requestSha256": "5e0e1a15c3251aee8eb3a05bf4abc728b183fbd7ff4282cf1c3be57fcdc809da",
+            "costMicros": 134,
+            "reservationMicros": 17597
+          }
+        ]
+      },
+      {
+        "stage": "automatic-localization-v816",
+        "configuration": "fitted six-turn medium",
+        "calls": 6,
+        "observedMicros": 1825,
+        "unknownMicros": 0,
+        "completedSelection": false,
+        "failure": "discovery_turn_limit",
+        "toolErrors": [],
+        "targets": [],
+        "planSha256": "6ea24647e61ff0a3cc279cc2d9c672832a4acf4ae8309c541f4a4935c3552051",
+        "ledgerSha256": "0968fa1b69a2d230e069090d117109232b87dfd1901d87fd5eb82d75e3745aeb",
+        "resultSha256": "12ebfeaba23e925bf94d993780fb0c0768a6b42c1a387f091998f83aaf2c2b29",
+        "attempts": [
+          {
+            "model": "openai/gpt-6-luna",
+            "requestSha256": "e587572060c26f1e1835d8ceb708d8b7d8e8fa71bd90c0a8ea21afbb86997961",
+            "costMicros": 85,
+            "reservationMicros": 3582
+          },
+          {
+            "model": "openai/gpt-6-luna",
+            "requestSha256": "302ceda849976fa723efc732baaf8d7f6a24cdbd552986659090b1b9f6408a8f",
+            "costMicros": 101,
+            "reservationMicros": 3840
+          },
+          {
+            "model": "openai/gpt-6-luna",
+            "requestSha256": "a710a5b61482664f4b14fe303702af04bf1d0b627b0e2cc98e9bef27ce9ca02e",
+            "costMicros": 430,
+            "reservationMicros": 8782
+          },
+          {
+            "model": "openai/gpt-6-luna",
+            "requestSha256": "3b4621ffe7d13c1dd0aff5411ba133be5c3dcce6c11586c5a1405ff82a164d86",
+            "costMicros": 566,
+            "reservationMicros": 16278
+          },
+          {
+            "model": "openai/gpt-6-luna",
+            "requestSha256": "ae73532892ac9167f2f70111bc42232847de2fff86460f24cc1ee657c85149bc",
+            "costMicros": 408,
+            "reservationMicros": 20525
+          },
+          {
+            "model": "openai/gpt-6-luna",
+            "requestSha256": "8f64f10986508ded29b7a25a11c37a00f459b6e4776c9bdd69e22f154aad9e18",
+            "costMicros": 235,
+            "reservationMicros": 21371
+          }
+        ]
+      },
+      {
+        "stage": "automatic-localization-v818",
+        "configuration": "explicit-budget six-turn medium",
+        "calls": 6,
+        "observedMicros": 4180,
+        "unknownMicros": 0,
+        "completedSelection": true,
+        "failure": null,
+        "toolErrors": [],
+        "targets": [
+          {
+            "path": "scripts/native-rehearsal-client.mjs",
+            "sourceWindows": [
+              {
+                "startLine": 17,
+                "endLine": 30
+              },
+              {
+                "startLine": 35,
+                "endLine": 65
+              },
+              {
+                "startLine": 103,
+                "endLine": 125
+              }
+            ]
+          }
+        ],
+        "planSha256": "6ce347e517a03097b1b0a2bb695ad1c8df33287d4cbd8155a4e23ee573980fcf",
+        "ledgerSha256": "629d8ed5ed41d43600dd32ad9644de62a0dd1db3257ec766e10b53147a2b4cb7",
+        "resultSha256": "40fab4e305bf62814c9d7f0a3f4f1758aa6e3367034afcb5fc97997da08fcc6c",
+        "attempts": [
+          {
+            "model": "openai/gpt-6-luna",
+            "requestSha256": "d24dc0f1567e4f02ba2eab8536edd3ba01eb22104fa4646bbaf4be131b6f6707",
+            "costMicros": 87,
+            "reservationMicros": 3757
+          },
+          {
+            "model": "openai/gpt-6-luna",
+            "requestSha256": "1d1bb1004563d576f1fe1108e87eb5f374bfe41966af283fe8c1ad61f60a75be",
+            "costMicros": 102,
+            "reservationMicros": 3938
+          },
+          {
+            "model": "openai/gpt-6-luna",
+            "requestSha256": "5d6ef8fef4a1298516bcb4d20684a960c4f08005439f77b914074a9ea7a59f9e",
+            "costMicros": 402,
+            "reservationMicros": 8354
+          },
+          {
+            "model": "openai/gpt-6-luna",
+            "requestSha256": "9d550dad5a4828819d02fe21c3d197615fe74f4531a6c8b399a2de42e71707fb",
+            "costMicros": 829,
+            "reservationMicros": 15090
+          },
+          {
+            "model": "openai/gpt-6-luna",
+            "requestSha256": "4c5f04a78ecc504aad293b2160aebddf8da75edae1f5a420ec668b0236bf43c9",
+            "costMicros": 1339,
+            "reservationMicros": 20624
+          },
+          {
+            "model": "openai/gpt-6-luna",
+            "requestSha256": "b61f8437dbc70f0a6a4f9114ffa2b3329b14d36b2832f23a0be60254de83ff88",
+            "costMicros": 1421,
+            "reservationMicros": 20805
+          }
+        ]
+      }
+    ],
+    "repair": {
+      "calls": 1,
+      "observedMicros": 687,
+      "cacheNeutralMicros": 639,
+      "unknownMicros": 0,
+      "public": {
+        "id": "automatic-v819-public",
+        "preservation": false,
+        "exitCode": 0,
+        "tests": 8,
+        "pass": 8,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "verdict": {
+          "valid": true,
+          "passed": true,
+          "assertions": 8
+        },
+        "candidateSha256": "506eafee5b8ced399a82a689842b71b2f75ad689c774cde7e98b17534f787443",
+        "stdoutSha256": "5856c64f1afb7d6b61a723b3598f49da464bcc0ed0082871e7e2b218f9d897c1",
+        "stderrSha256": "20c3c6e0f1817fea3174224ff887dd0c3d519e7bd37365351c0e3773d69c28bc",
+        "sourceUnchanged": true,
+        "containerAbsent": true
+      },
+      "preservation": {
+        "id": "automatic-v819-preservation",
+        "preservation": true,
+        "exitCode": 0,
+        "tests": 58,
+        "pass": 58,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "verdict": {
+          "valid": true,
+          "passed": true,
+          "assertions": 58
+        },
+        "candidateSha256": "506eafee5b8ced399a82a689842b71b2f75ad689c774cde7e98b17534f787443",
+        "stdoutSha256": "5a7214d630e5732426ef9a18359f75bc9c56ec82d02da1d6700565e94ff22e29",
+        "stderrSha256": "20c3c6e0f1817fea3174224ff887dd0c3d519e7bd37365351c0e3773d69c28bc",
+        "sourceUnchanged": true,
+        "containerAbsent": true
+      },
+      "planSha256": "b8e6fb32282974af9d5ec596b4e7bd33f7774c796e851279912f71657228de1f",
+      "ledgerSha256": "0b3bd4ac0542b96d4352ac6df2585b928384ff356d824653016310fe62dd58e1",
+      "attempts": [
+        {
+          "model": "openai/gpt-6-luna",
+          "costMicros": 687,
+          "requestSha256": "c27caeabf2d45539b21b3c39b02b54ffb5a6d3bd0b1585ec57d533e1a5452766"
+        }
+      ]
+    },
+    "successfulLineage": {
+      "calls": 8,
+      "observedMicros": 7161,
+      "includes": "one original Luna draft, successful six-turn planner, one Luna repair"
+    },
+    "allLocalizationAndRepairExploration": {
+      "calls": 22,
+      "observedMicros": 8342,
+      "excludes": "original draft and older task experiments"
+    },
+    "expandedScopeAccepted": false,
+    "sourceReviewFindings": [
+      "HTTP200 empty-version failure loses metadata when classified as unexpected.",
+      "Version mismatch, transport and malformed JSON exceptions can escape without origin."
+    ],
+    "expandedNativeDiagnosticsRerun": false
+  },
+  "freshCase": {
+    "task": "https://github.com/openclaw/clawrouter/pull/1685",
+    "sourceRevision": "baa9d2d806c7ef3dfdae5609b23a7afec6a55e78",
+    "referenceRevision": "a5149c64e815e18799daf1bcafe7ee8f9a46e747",
+    "publicFreezeSha256": "21ccf8261ad05c5f56d5f96800c61205dd70b2064a4c69f78f0d72b9d892f390",
+    "executionFreezeSha256": "d4e476c801099d8836672c21accd6d1656add0de689edb827ed4eccf10c43a19",
+    "planSha256": "b49f8a8f0fbf053d13cb05e4678df66e003af02b95a2b71954348b8290b8dc18",
+    "ledgerSha256": "26bee9329c0ce85c1dccab7bd087a211d924fee02d4b09bb328d79b86374ce7d",
+    "policy": "Fresh case1685 frozen policy v820. Three reported arms: direct Luna, adaptive Fusion, independent direct Sol. Direct Luna draft is generated once and reused as the identical Fusion prefix; both arms are charged its full measured/neutral cost and latency. If public10 passes, Fusion stops. Otherwise six medium Luna localization calls maximum (1024 completion tokens, fitted pages, explicit call budget), one low Luna repair using those exact windows, then at most one original-source Sol fallback. Direct Sol is an independent call, not reused as fallback. Maximum10 paid calls, $5 conservative cap. Both direct models use low effort/4096 tokens. Repair1024tokens. All calls metered, all failures/unknown reservations retained. No reference source, reference tests, hidden outcomes or manual function/window hints in prompts. Model source contains only allowed editable file; task is original public contract. Public fail feedback is frozen failed public test identities only, not test bodies or stack traces. At most public gating for adaptation, then seal all candidates before original36 hidden grades. No hidden-result-driven reselection. This one small task can establish a narrow conditional-cost result, not a general default-policy win. No downloads/new compute.",
+    "result": {
+      "calls": 2,
+      "sharedPrefix": true,
+      "grades": {
+        "luna": {
+          "publicPassed": true,
+          "accepted": true,
+          "originalPass": 36,
+          "originalTests": 36
+        },
+        "fusion": {
+          "publicPassed": true,
+          "accepted": true,
+          "originalPass": 36,
+          "originalTests": 36
+        },
+        "sol": {
+          "publicPassed": true,
+          "accepted": true,
+          "originalPass": 36,
+          "originalTests": 36
+        }
+      },
+      "costs": {
+        "luna": {
+          "observedMicros": 531,
+          "neutralMicros": 470,
+          "calls": 1
+        },
+        "fusion": {
+          "observedMicros": 531,
+          "neutralMicros": 470,
+          "calls": 1
+        },
+        "sol": {
+          "observedMicros": 9061,
+          "neutralMicros": 7848,
+          "calls": 1
+        }
+      },
+      "elapsedMs": {
+        "luna": 5395.162417,
+        "fusion": 5395.1639589999995,
+        "sol": 7207.339458
+      },
+      "localizationFailure": null
+    },
+    "totalCampaignCostMicros": 9592,
+    "unknownMicros": 0,
+    "publicBaseline": {
+      "pass": 6,
+      "tests": 10
+    },
+    "reference": {
+      "publicPass": 10,
+      "originalPass": 36
+    },
+    "multiModelRepairExercised": false,
+    "claim": "The cheap-first stop matched all46checks at lower model cost on one new small task; it did not demonstrate a repair advantage over standalone Luna.",
+    "publicReceipts": {
+      "luna": {
+        "id": "fresh-luna-1",
+        "pass": 10,
+        "tests": 10,
+        "candidateSha256": "cb4059ffb378b20eb6d16e4cba10475afb993eeec2fc1eae91bd9ed7519edd06"
+      },
+      "sol": {
+        "id": "fresh-sol-2",
+        "pass": 10,
+        "tests": 10,
+        "candidateSha256": "e30c5c181a4f0d51ebe44e1e32b9c72e159046fdee7f649601f58b9c717a8c30"
+      }
+    },
+    "attempts": [
+      {
+        "model": "openai/gpt-6-luna",
+        "costMicros": 531,
+        "requestSha256": "97144838c13850ebfeaaa882cb5c861ba08bbfcecfdefc4de491af393b289423"
+      },
+      {
+        "model": "openai/gpt-6.1-sol",
+        "costMicros": 9061,
+        "requestSha256": "88fe1ec99b979c48cc561f29289c1209c06ef5736dd83930a83bf271a88638a0"
+      }
+    ],
+    "originalTests": [
+      "worker/test/native-model-eligibility.test.mjs",
+      "worker/test/legacy-speech-catalog.test.mjs",
+      "worker/test/legacy-transcription-catalog.test.mjs",
+      "admin/test/route-catalog.test.mjs"
+    ]
+  },
+  "accounting": {
+    "newCalls": 24,
+    "newObservedMicros": 17934,
+    "remainingCampaignMicros": 39659650,
+    "unknownHistoricalHoldsRetained": true,
+    "invoiceVerified": false
+  },
+  "artifacts": {
+    "benchmarks/fusion/candidates/automatic-readiness-luna.json": "09b47706793b56be94950c362e2b2d63fab425e66a45b88c207b5e42be2dcb81",
+    "benchmarks/fusion/candidates/automatic-route-catalog-luna.json": "58fab42df32a646bdbd5e8b81c22e9cdb867c8acce474da90b39aaae823e817a",
+    "benchmarks/fusion/candidates/automatic-route-catalog-sol.json": "7349524337bc58c6bc23006d8fce694733fc13f0b1b55eaf691ed92a5f968dd3",
+    "benchmarks/fusion/probes/automatic-localization/route-consistency.test.mjs": "280273fd9eb0881c215da74df0ee7a504ccf32a4dc060c30c5cf5b70fe2ec31f",
+    "benchmarks/fusion/probes/automatic-localization/route-catalog-contract.json": "7fe5a5f89626addd865e16dfbd0c49da719545f1be1cd74dd75a6333abbd942b",
+    "benchmarks/fusion/probes/automatic-localization/canonical-loader.mjs": "d56685e64ea9c9f0a0d989f37a76f741e30c5529d33c0565cb5fa31f45e2c122"
+  }
+}

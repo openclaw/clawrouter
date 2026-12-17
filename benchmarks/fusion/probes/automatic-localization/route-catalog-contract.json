@@ -1,0 +1,8 @@
+{
+  "id": "fresh-route-catalog-1685",
+  "sourceRevision": "baa9d2d806c7ef3dfdae5609b23a7afec6a55e78",
+  "editPaths": [
+    "shared/route-catalog.ts"
+  ],
+  "instruction": "Route catalog construction can return a sampleModel absent from its returned models list when eligibility changes between those decisions. Make every manifest route use the first eligible model it actually returns, or null when none. Preserve provider order, model order, model metadata, stopped-identity policy, native protocol/clock eligibility, managed input-profile exclusions, legacy unified projections, and input immutability. Avoid duplicated eligibility work for choosing the sample. Edit only shared/route-catalog.ts."
+}
