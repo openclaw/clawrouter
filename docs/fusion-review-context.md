@@ -133,3 +133,17 @@ definitions and possible local shadowing. Selector and explicit generic calls ar
 not resolved. `exhaustive` is always false; `unresolved` includes at most 256 entries,
 with the full count in `unresolvedCount`. Keep the returned provenance with the
 experiment rather than treating an empty result as proof that no dependency exists.
+
+For a scoped CLI job with discovery enabled, set `goDependencyContext` to
+`true` to add helper context before the first cheap worker call and refresh it
+from the current candidate if mentor review runs. The CLI reuses its loaded
+source inventory and writes `go-discovery-context.json` and, when reviewed,
+`go-context.json` with provenance.
+The switch defaults to off and requires discovery; it performs no filesystem
+traversal and grants no additional edit authority. During mentor refresh, `maxContextBytes` also bounds retrieval. Worker and mentor
+complete serialized request limits still apply.
+
+Enabled CLI jobs preflight the entire loaded inventory before inference: up to
+4,096 files, 32 MiB total and 256 KiB per file. The combined production Go inventory
+must fit 256 files and 8 MiB, conservatively bounding any selected directories. This conservative check also covers unselected
+source, preventing known inventory-limit failures after paid discovery.

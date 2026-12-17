@@ -107,6 +107,16 @@ function snapshot(files, limit) {
   return result;
 }
 
+export function validateGoContextInventory(files) {
+  const repository = snapshot(files, 4096);
+  let packageFiles = 0, packageBytes = 0;
+  for (const file of repository.values()) {
+    if (!production(file.path)) continue;
+    packageFiles++; packageBytes += Buffer.byteLength(file.content);
+    assert(packageFiles <= 256 && packageBytes <= 8388608, 'go_context_package_limit');
+  }
+}
+
 export function goDependencyContext({repositoryFiles, originals, files, contextFiles = [], maxFiles = 32, maxBytes = 524288}) {
   assert(Number.isSafeInteger(maxFiles) && maxFiles >= 0 && maxFiles <= 32
     && Number.isSafeInteger(maxBytes) && maxBytes >= 0 && maxBytes <= 524288, 'invalid_go_context_limits');

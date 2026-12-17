@@ -7,6 +7,7 @@ import {createGatewayCatalogPricing} from './fusion-gateway-pricing.mjs';
 import {createGatewayMessagesPricing} from './fusion-gateway-messages-pricing.mjs';
 import {createGatewayMessagesTransport} from './fusion-gateway-messages-transport.mjs';
 import {runGatewayMentoredRepair} from './fusion-gateway-mentored-repair.mjs';
+import {goDependencyContext, validateGoContextInventory} from './fusion-go-context.mjs';
 import {runGatewayScopedRepair} from './fusion-gateway-scoped-repair.mjs';
 import {runGatewaySourceDiscovery} from './fusion-gateway-discovery.mjs';
 import {createDiscoveryRepairPlan} from './fusion-discovery-handoff.mjs';
@@ -19,12 +20,17 @@ const count = value => Number.isSafeInteger(value) && value >= 0;
 const optionNames = ['maxCompletionTokens', 'reasoningEffort', 'deadlineMs', 'relocateUniqueSearch', 'completeLineIndentation',
   'editFormat', 'preserveLineBoundaries', 'repairWorkerOnCompileFailure', 'repairWorkerOnTestFailure', 'repairWorkerOnAdmissionFailure', 'maxWorkerRepairs', 'workerRepairSource', 'requireCompilerVerification'];
 const configNames = ['version', 'root', 'files', 'contextFiles', 'workers', 'fallbackModel', 'workerRepairModel', 'workerRepairReasoningEffort',
-  'instruction', 'expectedTests', 'budget', 'verifierModule', 'options', 'nativeMessages', 'mentor', 'discovery', 'outputTokenFields'];
+  'instruction', 'expectedTests', 'budget', 'verifierModule', 'options', 'nativeMessages', 'mentor', 'discovery', 'outputTokenFields', 'goDependencyContext'];
 const fail = code => { throw new Error(code); };
 const relative = path => typeof path === 'string' && path.length > 0 && !isAbsolute(path)
   && !/^[A-Za-z]:|[\\\0\r\n]/.test(path) && path.split('/').every(part => part && part !== '.' && part !== '..');
 const safeErrors = new Set(['invalid_scoped_config', 'scoped_input_too_large', 'scoped_source_escape',
   'invalid_scoped_catalog', 'invalid_scoped_gateway', 'invalid_scoped_verifier', 'scoped_output_exists', 'scoped_repair_aborted']);
+
+function goContextReceipt({contextFiles, added, ...selection}) {
+  return {...selection, contextDigests: Object.fromEntries(contextFiles.map(file => [file.path, hash(file.content)])),
+    added: added.map(({path, sha256, matchedNames}) => ({path, sha256, matchedNames}))};
+}
 
 async function bytes(path, limit) {
   const info = await stat(path);
@@ -120,6 +126,8 @@ function validateConfig(config) {
     || config.options !== undefined && (!object(config.options) || Object.keys(config.options).some(key => !optionNames.includes(key)))) {
     fail('invalid_scoped_config');
   }
+  if (config.goDependencyContext !== undefined && typeof config.goDependencyContext !== 'boolean'
+    || config.goDependencyContext === true && !config.discovery) fail('invalid_scoped_config');
   if (config.mentor !== undefined) {
     const mentor = config.mentor;
     const names = ['model', 'workerModel', 'when', 'editFormat', 'maxContextBytes', 'contextMode', 'normalizeFindingIndentation', 'revisionContextLines', 'maxRevisionContextBytes', 'maxCompletionTokens', 'maxMentorCompletionTokens', 'reasoningEffort', 'workerReasoningEffort', 'maxRepairAttempts'];
@@ -181,6 +189,8 @@ export async function runScopedRepairFromConfig({configPath, catalogPath, output
   };
   let originals = [];
   for (const path of config.files) originals.push(await readSource(path));
+  const repositoryFiles = originals;
+  if (config.goDependencyContext) validateGoContextInventory(repositoryFiles);
   let contextFiles = [];
   for (const path of config.contextFiles ?? []) contextFiles.push(await readSource(path));
   const models = [...new Set([...(config.discovery ? [config.discovery.model, config.discovery.workerModel] : config.workers.map(worker => worker?.model)), config.fallbackModel,
@@ -289,6 +299,15 @@ export async function runScopedRepairFromConfig({configPath, catalogPath, output
       workers = handoff.workers.map(worker => ({...worker,
         ...(config.options?.reasoningEffort === null ? {reasoningEffort: null} : {})}));
       await save('discovery.json', {...discovery, binding: handoff.binding});
+      if (config.goDependencyContext) {
+        const augmentation = goDependencyContext({repositoryFiles, originals, files: originals, contextFiles});
+        contextFiles = augmentation.contextFiles;
+        workers = workers.map(worker => ({...worker,
+          ...(worker.readOnlyPaths === undefined ? {} : {readOnlyPaths: [...new Set([
+            ...worker.readOnlyPaths, ...augmentation.added.map(file => file.path),
+          ])]})}));
+        await save('go-discovery-context.json', goContextReceipt(augmentation));
+      }
     }
     const failedOnlyMentor = config.mentor?.when === 'failed';
     let result = await runGatewayScopedRepair({...(config.options ?? {}), transport, pricing, ledger, trialId: 'scoped-cli',
@@ -303,8 +322,16 @@ export async function runScopedRepairFromConfig({configPath, catalogPath, output
     }
     if (config.mentor && (failedOnlyMentor ? !result.passed && failedCandidate : result.passed)) {
       const settings = config.mentor, fullFile = settings.editFormat === 'full-file';
+      const candidate = failedOnlyMentor ? failedCandidate.files : result.files;
+      let reviewContextFiles = contextFiles;
+      if (config.goDependencyContext) {
+        const augmentation = goDependencyContext({repositoryFiles, originals, files: candidate, contextFiles,
+          maxBytes: settings.maxContextBytes ?? 32768});
+        reviewContextFiles = augmentation.contextFiles;
+        await save('go-context.json', goContextReceipt(augmentation));
+      }
       const reviewed = await runGatewayMentoredRepair({transport, pricing, ledger, trialId: 'scoped-cli',
-        task: {editPaths}, originals, files: failedOnlyMentor ? failedCandidate.files : result.files, contextFiles, initialCostMicros: result.costMicros,
+        task: {editPaths}, originals, files: candidate, contextFiles: reviewContextFiles, initialCostMicros: result.costMicros,
         reviewFailedCandidate: failedOnlyMentor,
         instruction: config.instruction, models: {mentor: settings.model, worker: settings.workerModel},
         expectedTests: config.expectedTests, verify, signal: executionSignal, maxContextBytes: settings.maxContextBytes, contextMode: settings.contextMode,

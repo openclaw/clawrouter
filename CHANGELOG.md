@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Let discovery-based Fusion CLI jobs optionally retrieve Go helper context for the candidate being reviewed.
+
 - Add optional, bounded Go helper-source retrieval for read-only Fusion review context without additional model calls.
 
 - Price Mistral Fusion calls using their nested standard-tier usage metadata while retaining unpriced or conflicting tier holds.
