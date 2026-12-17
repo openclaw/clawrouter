@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {readFile} from 'node:fs/promises';
 import test from 'node:test';
+import {readPublishedModule} from './helpers/fusion-published-modules.mjs';
 import {recoverGoImportBlankLines} from '../scripts/fusion-go-import-anchors.mjs';
 import {applyAnchoredEdits} from '../scripts/fusion-anchored-edits.mjs';
 const read=name=>readFile(new URL('./fixtures/fusion/'+name,import.meta.url));
@@ -23,7 +24,7 @@ test('published import fragments reproduce the normalization without changing re
 });
 test('patches and every frozen public runtime module match their recorded identities',async()=>{
  for(const row of data.rows)assert.equal(hash(await read(row.patch)),row.patchSha256);
- for(const[name,sha]of Object.entries(data.publishedModules))assert.equal(hash(await readFile(new URL('../scripts/'+name,import.meta.url))),sha);
+ for(const[name,sha]of Object.entries(data.publishedModules))assert.equal(hash(await readPublishedModule(name,sha)),sha);
 });
 test('receipt reuse and accounting remain explicit',()=>{
  const receipts=new Set();for(const row of [...data.rows,data.reference])for(const view of ['public','full']){assert.equal(row[view].valid,true);assert.equal(row[view].passed,true);if(!row[view].reused)receipts.add(row[view].receiptId);}
