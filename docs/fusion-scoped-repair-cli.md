@@ -40,6 +40,73 @@ A job names the source root relative to its JSON file, editable files, optional 
 
 Existing editable files must be nonempty when using line-range edits. Source and context paths must remain inside `root`, including after resolving symlinks. Their combined input is limited to 512 KiB. The job can also set the top-level fields `workerRepairModel` and `workerRepairReasoningEffort`, plus the documented scoped-runner options in `options`: completion limit, reasoning effort, deadline, unique-search relocation, edit format, line-boundary preservation and compiler/test repair flags. `workerRepairReasoningEffort` changes only an enabled localized repair; omitting it preserves that worker's effort. For example, set it to `"medium"` alongside a stronger `workerRepairModel` while the initial workers remain at `"low"`.
 
+## Discover files before repairing
+
+An optional `discovery` block lets a model inspect a larger candidate inventory
+and select the repair files. In this mode, `files` is the verified source
+inventory, not the editable scope. Omit `workers` and `contextFiles`; the
+discovery handoff supplies both. For example:
+
+```json
+{
+  "version": 1,
+  "root": ".",
+  "files": ["src/format.js", "src/caller.js", "test/format.test.js"],
+  "instruction": "Fix formatting in the shared helper and preserve its callers.",
+  "discovery": {
+    "model": "provider/small-model",
+    "workerModel": "provider/small-model",
+    "modelInput": {
+      "instanceId": "example-format-fix",
+      "repository": "example/project",
+      "baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "issues": [{"number": 1, "title": "Formatting fails", "body": "Fix the shared formatting behavior and its callers."}]
+    },
+    "readOnlyPaths": ["test/format.test.js"],
+    "maxTurns": 8,
+    "maxCompletionTokens": 1024,
+    "maxSourceBytes": 65536
+  },
+  "fallbackModel": "provider/strong-model",
+  "expectedTests": 4,
+  "verifierModule": "./verify.mjs",
+  "budget": {"trialBudgetMicros": 1000000, "campaignBudgetMicros": 1000000, "priorCostMicros": 0},
+  "options": {"maxCompletionTokens": 4096, "deadlineMs": 300000}
+}
+```
+
+Use the actual source revision for `baseCommit` and keep the issue text aligned
+with `instruction`. Only the issue allowlist reaches discovery; unrelated
+evaluation fields are not forwarded. Discovery can list, search and read the
+supplied files, then select at most eight editable files and twelve read-only
+context files. Mark tests and other protected inputs in `readOnlyPaths`.
+The CLI does not walk directories automatically or expose files outside the
+supplied inventory. Discovered scope is bounded and may still be incomplete.
+
+The candidate inventory supports up to 10,000 files, 512 KiB per file and 128 MiB
+total. The configuration file can be up to 1 MiB in discovery mode. The verified
+handoff must fit `maxSourceBytes` (default 64 KiB); selected editable files remain
+complete, while read-only context uses selected windows by default. Set
+`readOnlyContext` to `"full"` to request complete read-only files. Other optional
+discovery bounds are `maxPromptBytes`, `maxResultBytes`, `maxSelectedBytes` and
+`deadlineMs`; `reasoningEffort` defaults to `"low"`. Read results fit their byte
+limit, and each call reports its remaining discovery-call budget.
+
+Discovery, repair, fallback and any mentor share one ledger. The result cost
+includes discovery exactly once, with `discoveryCostMicros` also reported
+separately. `discovery.json` records selection hashes, usage and handoff bindings,
+without raw source or model transcripts. Failed discovery prevents repair;
+unknown usage retains its reservation. There is no automatic resume or retry.
+The overall `options.deadlineMs` covers discovery and later stages; discovery
+also has its own stage deadline. A source or request limit failure stops the run
+rather than silently shrinking the task.
+
+The discovery model needs an ordinary chat route with JSON-object output.
+With `nativeMessages: true`, Anthropic models can serve as workers or later
+repair roles, but cannot serve as the discovery model. Their effective effort
+must be `"low"`, `"medium"`, `"high"` or `null`; incompatible native settings are
+rejected before discovery makes any call.
+
 Set a reasoning-effort option to `null` to omit it from the upstream request.
 This applies to `options.reasoningEffort`, per-worker `reasoningEffort`,
 `workerRepairReasoningEffort`, and the mentor's `reasoningEffort` and
