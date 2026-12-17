@@ -1,0 +1,39 @@
+--- a/lib/application.js
++++ b/lib/application.js
+@@ -535,6 +535,7 @@
+   var opts = options;
+   var renderOptions = {};
+   var view;
++  var cacheKey;
+ 
+   // support callback function as second arg
+   if (typeof options === 'function') {
+@@ -558,9 +559,13 @@
+     renderOptions.cache = this.enabled('view cache');
+   }
+ 
++  cacheKey = renderOptions.cacheKey == null ? name : renderOptions.cacheKey;
++
+   // primed cache
+   if (renderOptions.cache) {
+-    view = cache[name];
++    if (Object.prototype.hasOwnProperty.call(cache, cacheKey)) {
++      view = cache[cacheKey];
++    }
+   }
+ 
+   // view
+@@ -584,7 +589,12 @@
+ 
+     // prime the cache
+     if (renderOptions.cache) {
+-      cache[name] = view;
++      Object.defineProperty(cache, cacheKey, {
++        configurable: true,
++        enumerable: true,
++        value: view,
++        writable: true
++      });
+     }
+   }
+ 

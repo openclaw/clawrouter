@@ -1,0 +1,152 @@
+{
+  "schema": 1,
+  "kind": "post-outcome-full-candidate-context-diagnostic",
+  "task": "https://github.com/expressjs/express/pull/3870",
+  "base": "dc538f6e810bd462c98ee7e6aae24c64d4b1da93",
+  "runtimeCommit": "1e63c57c920db1acc64345215d15437c3c5cc5b8",
+  "originalReport": "express-view-cache-report.json",
+  "originalScoresUnchanged": true,
+  "freshProspectiveResult": false,
+  "causalContextGainEstablished": false,
+  "promotion": false,
+  "policy": {
+    "kind": "post-outcome-full-after-context-diagnostic",
+    "historicalCase": "expressjs__express-3870",
+    "maxModelCalls": 2,
+    "criticModel": "openai/gpt-6.1-sol",
+    "workerModel": "openai/gpt-6-luna",
+    "criticEffort": "low",
+    "workerEffort": "medium",
+    "contextMode": "prefer-full-after",
+    "maxContextBytes": 32768,
+    "maxCompletionTokens": 2048,
+    "maxRepairAttempts": 0,
+    "stageBudgetMicros": 1300000,
+    "priorBudget": "budget-reconciliation-20261217-express-visible-critic-v895.json",
+    "originalScoreUnchanged": true,
+    "originalCandidateReused": true,
+    "freshGeneralizationClaim": false,
+    "rerolls": false,
+    "modelInputExclusions": [
+      "human finding",
+      "posthoc test",
+      "official test",
+      "reference",
+      "strong candidate"
+    ],
+    "initialCostMicros": 0,
+    "historicalCheapCostMicros": 2062
+  },
+  "contextComparison": {
+    "earlierChangedRegions": {
+      "status": "ready",
+      "bytes": 3594,
+      "requestBytes": 9855,
+      "wireBytes": 9876,
+      "maxBytes": 32768,
+      "coverage": {
+        "scope": "editable-candidate-only",
+        "kind": "all-changed-regions",
+        "changedPaths": [
+          "lib/application.js"
+        ],
+        "omittedUnchangedPaths": []
+      }
+    },
+    "diagnostic": {
+      "status": "ready",
+      "bytes": 19448,
+      "requestBytes": 26352,
+      "wireBytes": 26373,
+      "maxBytes": 32768,
+      "selection": {
+        "requestedMode": "prefer-full-after",
+        "selectedMode": "full-after"
+      },
+      "coverage": {
+        "scope": "editable-candidate-only",
+        "kind": "full-candidate",
+        "changedPaths": [
+          "lib/application.js"
+        ],
+        "omittedUnchangedPaths": []
+      }
+    }
+  },
+  "criticFindings": [
+    {
+      "path": "lib/application.js",
+      "startLine": 566,
+      "quote": "    view = cache[cacheKey];",
+      "reason": "Custom keys that match Object.prototype properties (for example, 'constructor', 'toString', or '__proto__') retrieve inherited values from this.cache, which is initialized as {}. Those truthy values skip view construction, so rendering fails with view.render is not a function instead of caching and reusing the requested variant. Use an own-property lookup and storage that safely supports '__proto__', or a prototype-free cache."
+    }
+  ],
+  "calls": 2,
+  "incrementalCostMicros": 22207,
+  "historicalCheapCostMicros": 2062,
+  "cheapPlusDiagnosticCostMicros": 24269,
+  "usage": [
+    {
+      "id": "mentor-review",
+      "costMicros": 21069,
+      "cacheNeutralMicros": 17176
+    },
+    {
+      "id": "worker-revision",
+      "costMicros": 1138,
+      "cacheNeutralMicros": 956
+    }
+  ],
+  "verification": {
+    "original": 20,
+    "public": 10,
+    "official": 22,
+    "reservedKeyDiagnostic": 3,
+    "allPassed": true,
+    "countsOverlap": true,
+    "initialVerificationReused": true
+  },
+  "originalReservedKeyPasses": {
+    "cheap": 0,
+    "strong": 0,
+    "reference": 0
+  },
+  "reviewStatus": "findings",
+  "findingCount": 1,
+  "candidateBundleSha256": "63e4646973cea755785e18d1409962680f96cdadd563213fcd029bffe6608aa0",
+  "artifacts": [
+    {
+      "path": "express-full-context-candidate.patch",
+      "sha256": "8743a06020032a14f8c31d36cc783322add42eb7aca6c3bb5c774686cfa4ea3c"
+    }
+  ],
+  "sourceReview": {
+    "complete": true,
+    "type": "independent read-only source review",
+    "candidateBundleSha256": "63e4646973cea755785e18d1409962680f96cdadd563213fcd029bffe6608aa0",
+    "finding": "Prior inherited-cache-key P2 closed; no new P0-P2 issue within the custom-key contract."
+  },
+  "unknownMicros": 0,
+  "campaignRemainingMicros": 38456071,
+  "nativeRuns": 5,
+  "nativeCleanupVerified": true,
+  "evidenceHashes": {
+    "freeze.json": "36555fef0c0e97104e82ef28830508b7ac97cc87ea937c2ef5bc49ff793f482e",
+    "plan.json": "9186fe25171c24ef62405f66a22328f839d0c43d3491912e6a6c40066b4de3f5",
+    "policy.json": "8af70f3f3b1b59ac703d05e748520428bdbe9ceca29098fd566999f327493b02",
+    "trial/result.json": "31bbb40bf93cfb3e656eea8d353ad8b7060620977192ced59d54178cc9a7b2a4",
+    "trial/ledger.json": "f8fd89e6632452e13ec1e6f7aa83fa8c2a09c10e536ce2b424fe4ef36e48b7c8",
+    "trial/selection.json": "2e078a8d6ecfc8c73da4d0bab3f9e9117be1ab2fa56e2f417e42f474763b61c1",
+    "trial/selection-seal.json": "85543a6b907f2761527070453b7b4f3c6c18b7f973229b5263c64e6224892d5c",
+    "trial/requests.jsonl": "a1ff8d5cf33d6d4f103aa6c01994c6f66866b24c3a9a7af099ee771f8d7aa59b",
+    "trial/responses.jsonl": "2786c99e907dfc73d81d218f5908e93464364df78f61a3259e138920c0d76eae"
+  },
+  "costBasis": "gateway_client_estimate",
+  "limitations": [
+    "Post-outcome case chosen after its defect was known to the experimenter; no fresh benchmark credit.",
+    "Single later stochastic review; not an isolated causal estimate of context change.",
+    "Human finding, official tests, posthoc tests and reference were excluded from model input.",
+    "No full Express suite, latency measurement or training-contamination guarantee.",
+    "Raw model and native captures remain private; hashes do not reproduce billing."
+  ]
+}
