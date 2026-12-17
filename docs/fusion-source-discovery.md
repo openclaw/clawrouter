@@ -67,6 +67,20 @@ reads and anchored edits. Bound explicit ranges by that count; a bare-path read
 starts at the beginning without guessing the file length. Empty files report
 zero lines and remain unavailable for anchored selection.
 
+## Authored task hints for gateway discovery
+
+`runGatewaySourceDiscovery` defaults to issue-only input. Set
+`taskHints: 'include'` to project an optional string `modelInput.hints` alongside
+the issues. This is separate from the dataset decoder's opt-in; enable both
+when using the [hint-aware dataset mode](fusion-independent-task-inputs.md#authored-task-hints).
+
+Missing or blank hints add no prompt field. Other hint types fail before any
+reservation. Hints share the existing prompt, turn and spend limits and remain
+task data under the read-only discovery protocol. Success and failure receipts
+record `taskHints: 'include'` and `taskHintsSha256`, never the raw hint text.
+Register this input mode before inference; evaluator patches, hidden test names
+and outcomes remain outside the input allowlist.
+
 ## Public requirements for gateway discovery
 
 `runGatewaySourceDiscovery` accepts optional `publicRequirements: string[]` when

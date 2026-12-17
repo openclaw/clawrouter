@@ -12,7 +12,7 @@ const freeze = (value) => {
 };
 const testGroups = ['fixed_tests', 'p2p_tests', 'f2p_tests', 's2p_tests', 'n2p_tests'];
 
-function partition(row, binding) {
+function partition(row, binding, taskHints) {
   assert.ok(isRecord(row), 'invalid_multi_swe_row');
   assert.ok(typeof row.org === 'string' && /^[A-Za-z0-9_.-]+$/.test(row.org)
     && typeof row.repo === 'string' && /^[A-Za-z0-9_.-]+$/.test(row.repo)
@@ -35,17 +35,22 @@ function partition(row, binding) {
     return [group, Object.keys(row[group]).sort()];
   }));
 
-  // Never spread a dataset row into model input. PR descriptions, hints,
-  // patches, test names and recorded results belong only to the evaluator.
+  if (taskHints === 'include') {
+    assert.ok(row.hints === undefined || typeof row.hints === 'string', 'invalid_multi_swe_task_hints');
+  }
+  // Never spread a dataset row into model input. Only the explicit option
+  // admits authored task hints; patches, test names and results stay sealed.
   return freeze({
-    binding: {...binding, instanceId},
-    modelInput: {instanceId, repository: `${row.org}/${row.repo}`, baseCommit: row.base.sha, issues},
+    binding: {...binding, instanceId, ...(taskHints === 'include' ? {taskHints} : {})},
+    modelInput: {instanceId, repository: `${row.org}/${row.repo}`, baseCommit: row.base.sha, issues,
+      ...(taskHints === 'include' && row.hints?.trim() ? {hints: row.hints} : {})},
     evaluation: {referencePatch: row.fix_patch, testPatch: row.test_patch, tests},
   });
 }
 
 /** Load one already-downloaded artifact. The trusted expected hash is mandatory. */
-export function decodeMultiSweDataset(bytes, {revision, sha256}) {
+export function decodeMultiSweDataset(bytes, {revision, sha256, taskHints = 'exclude'}) {
+  assert.ok(['exclude', 'include'].includes(taskHints), 'invalid_multi_swe_task_hints_policy');
   assert.ok(Buffer.isBuffer(bytes), 'invalid_multi_swe_bytes');
   assert.ok(typeof revision === 'string' && /^[a-f0-9]{40}$/.test(revision), 'invalid_multi_swe_revision');
   assert.ok(typeof sha256 === 'string' && /^[a-f0-9]{64}$/.test(sha256), 'invalid_multi_swe_hash');
@@ -56,7 +61,7 @@ export function decodeMultiSweDataset(bytes, {revision, sha256}) {
   const entries = lines.map(line => {
     let row;
     try { row = JSON.parse(line); } catch { throw new Error('invalid_multi_swe_json'); }
-    return partition(row, {revision, artifactSha256: sha256, rowSha256: digest(line)});
+    return partition(row, {revision, artifactSha256: sha256, rowSha256: digest(line)}, taskHints);
   });
   assert.equal(new Set(entries.map(entry => entry.binding.instanceId)).size, entries.length, 'duplicate_multi_swe_instance');
   return freeze(entries);
@@ -69,18 +74,22 @@ export function selectMultiSweCohort(entries, {seed, quotas}) {
   assert.ok(isRecord(quotas) && Object.keys(quotas).length > 0, 'invalid_multi_swe_quotas');
   const ids = new Set();
   const revisions = new Set();
+  const hintPolicies = new Set();
   for (const entry of entries) {
     assert.ok(isRecord(entry) && isRecord(entry.modelInput) && isRecord(entry.binding)
       && entry.modelInput.instanceId === entry.binding.instanceId
       && typeof entry.modelInput.repository === 'string'
       && /^[a-f0-9]{40}$/.test(entry.binding.revision)
       && /^[a-f0-9]{64}$/.test(entry.binding.artifactSha256)
-      && /^[a-f0-9]{64}$/.test(entry.binding.rowSha256), 'invalid_multi_swe_entry');
+      && /^[a-f0-9]{64}$/.test(entry.binding.rowSha256)
+      && [undefined, 'include'].includes(entry.binding.taskHints), 'invalid_multi_swe_entry');
     assert.ok(!ids.has(entry.binding.instanceId), 'duplicate_multi_swe_instance');
     ids.add(entry.binding.instanceId);
     revisions.add(entry.binding.revision);
+    hintPolicies.add(entry.binding.taskHints ?? 'exclude');
   }
   assert.equal(revisions.size, 1, 'mixed_multi_swe_revisions');
+  assert.equal(hintPolicies.size, 1, 'mixed_multi_swe_task_hints');
   const selected = [];
   for (const repository of Object.keys(quotas).sort()) {
     const count = quotas[repository];
@@ -93,6 +102,7 @@ export function selectMultiSweCohort(entries, {seed, quotas}) {
     selected.push(...candidates.slice(0, count).map(({entry}) => ({
       repository, instanceId: entry.binding.instanceId, revision: entry.binding.revision,
       artifactSha256: entry.binding.artifactSha256, rowSha256: entry.binding.rowSha256,
+      ...(entry.binding.taskHints === 'include' ? {taskHints: 'include'} : {}),
     })));
   }
   const manifest = {schema: 'fusion-multi-swe-cohort.v1', seed, quotas: Object.fromEntries(Object.keys(quotas).sort().map(key => [key, quotas[key]])), selected};

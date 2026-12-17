@@ -14,9 +14,9 @@ const fixture = (number = 1, org = 'example', repo = 'widget') => ({
   fixed_tests: {DO_NOT_SHOW_TEST: {}}, p2p_tests: {DO_NOT_SHOW_P2P: {}}, f2p_tests: {}, s2p_tests: {}, n2p_tests: {},
   run_result: {output: 'DO_NOT_SHOW_RESULT'}, future_solution_field: 'DO_NOT_SHOW_FUTURE',
 });
-function load(rows, suffix = '\n') {
+function load(rows, suffix = '\n', options = {}) {
   const bytes = Buffer.from(rows.map(row => JSON.stringify(row)).join('\n') + suffix);
-  return decodeMultiSweDataset(bytes, {revision, sha256: hash(bytes)});
+  return decodeMultiSweDataset(bytes, {revision, sha256: hash(bytes), ...options});
 }
 
 test('only issue text, identity and base commit reach the model surface', () => {
@@ -37,6 +37,53 @@ test('only issue text, identity and base commit reach the model surface', () => 
   assert.throws(() => { entry.binding.rowSha256 = 'changed'; }, TypeError);
   row.resolved_issues[0].body = 'changed';
   assert.equal(entry.modelInput.issues[0].body, 'empty values disappear');
+});
+
+test('task hints are explicit, immutable input without opening other sealed fields', () => {
+  const row = {...fixture(), hints: 'Use a WidgetRouter wrapper for the new API.\n'};
+  const [entry] = load([row], '\n', {taskHints: 'include'});
+  assert.equal(entry.modelInput.hints, row.hints);
+  assert.equal(entry.binding.taskHints, 'include');
+  assert.doesNotMatch(JSON.stringify(entry.modelInput), /DO_NOT_SHOW/);
+  assert.equal(entry.evaluation.referencePatch, row.fix_patch);
+  assert.throws(() => { entry.modelInput.hints = 'changed'; }, TypeError);
+  assert.throws(() => { entry.binding.taskHints = 'exclude'; }, TypeError);
+  row.hints = 'changed';
+  assert.equal(entry.modelInput.hints, 'Use a WidgetRouter wrapper for the new API.\n');
+  assert.equal(load([row])[0].modelInput.hints, undefined);
+});
+
+test('optional task hints validate only the opted-in surface and never echo content', () => {
+  for (const hints of ['', ' \n', undefined]) {
+    const [entry] = load([{...fixture(), hints}], '\n', {taskHints: 'include'});
+    assert.equal(Object.hasOwn(entry.modelInput, 'hints'), false);
+    assert.equal(entry.binding.taskHints, 'include');
+  }
+  for (const hints of [null, 12, ['DO_NOT_SHOW'], {text: 'DO_NOT_SHOW'}]) {
+    const row = {...fixture(), hints};
+    assert.equal(load([row])[0].modelInput.hints, undefined);
+    assert.throws(() => load([row], '\n', {taskHints: 'include'}), error => {
+      assert.match(error.message, /invalid_multi_swe_task_hints/);
+      assert.doesNotMatch(error.message, /DO_NOT_SHOW/);
+      return true;
+    });
+  }
+  for (const taskHints of ['auto', true, null]) {
+    assert.throws(() => load([fixture()], '\n', {taskHints}), /invalid_multi_swe_task_hints_policy/);
+  }
+});
+
+test('hint-aware cohort identity stays distinct without changing task selection', () => {
+  const rows = [1, 2, 3].map(n => fixture(n));
+  const options = {seed: 'same-draw', quotas: {'example/widget': 2}};
+  const issueOnly = selectMultiSweCohort(load(rows), options);
+  const withHints = selectMultiSweCohort(load(rows, '\n', {taskHints: 'include'}), options);
+  assert.deepEqual(withHints.selected.map(row => row.instanceId), issueOnly.selected.map(row => row.instanceId));
+  assert.notEqual(withHints.sha256, issueOnly.sha256);
+  assert.ok(withHints.selected.every(row => row.taskHints === 'include'));
+  assert.ok(issueOnly.selected.every(row => !Object.hasOwn(row, 'taskHints')));
+  const mixed = [load([rows[0]])[0], load([rows[1]], '\n', {taskHints: 'include'})[0]];
+  assert.throws(() => selectMultiSweCohort(mixed, options), /mixed_multi_swe_task_hints/);
 });
 
 test('checksum verifies exact artifact bytes before JSON parsing', () => {

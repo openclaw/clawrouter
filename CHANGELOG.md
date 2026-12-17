@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Allow explicitly declared Multi-SWE task hints in Fusion benchmark inputs while preserving issue-only defaults and distinct cohort identities.
+
 - Retain bounded native Fusion HTTP error types and request-field hints without recording raw provider error text.
 
 - Record the Fusion visibility recovery comparison with complete costs and retained canonical failures.
