@@ -10,11 +10,12 @@ import { hash } from './fusion-workloads.mjs';
 import { createLineEditSchema, resolveLineEdits } from './fusion-line-edits.mjs';
 
 function operationSchema(editPaths, createPaths, limit, editFormat) {
+  assert.ok(createPaths.length <= limit, 'invalid_gateway_operation_budget');
   const editTask = { editPaths: editPaths.length ? editPaths : createPaths };
   const schema = editFormat === 'line-range' ? createLineEditSchema(editTask) : createAnchoredEditSchema(editTask);
   schema.required = ['edits', 'creations'];
   schema.properties.edits.minItems = 0;
-  schema.properties.edits.maxItems = editPaths.length ? limit : 0;
+  schema.properties.edits.maxItems = editPaths.length ? limit - createPaths.length : 0;
   schema.properties.creations = { type: 'array', minItems: createPaths.length, maxItems: createPaths.length,
     items: { type: 'object', required: ['path', 'content'], additionalProperties: false,
       properties: { path: { type: 'string', enum: createPaths.length ? createPaths : editPaths },
@@ -74,7 +75,7 @@ export async function runGatewayFileRepair({ transport, pricing, ledger, trialId
       messages: [{ role: 'system', content: (editFormat === 'line-range'
           ? 'Return only JSON with edits and creations arrays. Existing files use inclusive, 1-based startLine and endLine ranges from the frozen original. Each replacement replaces whole selected lines, including their line endings. Preserve indentation and a trailing newline when untouched source follows. All ranges use original coordinates and must not overlap.'
           : 'Return only JSON with edits and creations arrays. Existing files use anchored edits: startLine is the 1-based original line, and search must match verbatim at column 1. All coordinates refer to the frozen original.')
-          + ' For every declared absent path, return exactly one creation with its complete UTF-8 content. Do not create other paths, invent empty originals, or edit read-only files. Return empty edits when no existing-file change is needed.' },
+          + ` For every declared absent path, return exactly one creation with its complete UTF-8 content. Return at most ${limit} operations across edits and creations combined; ${createPaths.length} slots are reserved for creations. Do not create other paths, invent empty originals, or edit read-only files. Return empty edits when no existing-file change is needed.` },
         { role: 'user', content: JSON.stringify({ instruction,
           editableFiles: editPaths.length ? anchoredSources({ editPaths }, source.filter(file => editPaths.includes(file.path))) : [],
           createPaths, creationContract: frozen.creationContract,
