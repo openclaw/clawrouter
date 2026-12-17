@@ -1,0 +1,152 @@
+{
+  "schema": 1,
+  "kind": "fresh creation-aware paired correction; feature-only reference subset with fixture correction",
+  "instanceId": "cli__cli-10362",
+  "base": "0a05012ca6d6afc95f4d4ab63be0ceb0d99dfe0c",
+  "task": "https://github.com/cli/cli/pull/10362",
+  "runtime": {
+    "go": "1.23.5",
+    "os": "linux",
+    "architecture": "arm64",
+    "network": "none",
+    "cpus": 2,
+    "memoryBytes": 2147483648,
+    "independentBuildCaches": true,
+    "seed": "original source only",
+    "execution": "compiled Go package tests with mocked HTTP"
+  },
+  "calls": 2,
+  "costMicros": 34730,
+  "costBasis": "gateway_client_estimate",
+  "usage": [
+    {
+      "phase": "initial",
+      "model": "openai/gpt-6-luna",
+      "costMicros": 1964
+    },
+    {
+      "phase": "strong",
+      "model": "openai/gpt-6.1-sol",
+      "costMicros": 32766
+    }
+  ],
+  "costs": {
+    "initial": 1964,
+    "direct": 1964,
+    "revised": 1964,
+    "strong": 32766
+  },
+  "official": {
+    "initial": {
+      "accepted": false,
+      "compilerPassed": false,
+      "testCount": 0,
+      "pass": 0,
+      "fail": 0,
+      "skip": 0
+    },
+    "direct": null,
+    "revised": null,
+    "strong": {
+      "accepted": false,
+      "compilerPassed": false,
+      "testCount": 0,
+      "pass": 0,
+      "fail": 0,
+      "skip": 0
+    },
+    "policy": {
+      "accepted": false,
+      "compilerPassed": false,
+      "testCount": 0,
+      "pass": 0,
+      "fail": 0,
+      "skip": 0
+    }
+  },
+  "visible": {
+    "initial": {
+      "passed": true,
+      "events": 55
+    },
+    "strong": {
+      "passed": true,
+      "events": 55
+    }
+  },
+  "repairInvoked": false,
+  "criticInvoked": false,
+  "fusionSpecificGain": false,
+  "latencyClaim": false,
+  "selectionBeforeOfficial": true,
+  "elapsedMs": 112053.180875,
+  "timingBasis": "local wall time includes native verification",
+  "evaluationScope": "feature-only official subset; not an unmodified whole-PR SWE score",
+  "scope": {
+    "existingFiles": [
+      "pkg/cmd/repo/autolink/autolink.go"
+    ],
+    "createdFiles": [
+      "pkg/cmd/repo/autolink/delete/delete.go",
+      "pkg/cmd/repo/autolink/delete/http.go"
+    ],
+    "originalEvents": 46,
+    "publicLeafCases": 8,
+    "publicEvents": 9,
+    "officialEvents": 19
+  },
+  "referenceFilter": {
+    "fix": {
+      "included": [
+        "pkg/cmd/repo/autolink/autolink.go",
+        "pkg/cmd/repo/autolink/delete/delete.go",
+        "pkg/cmd/repo/autolink/delete/http.go"
+      ],
+      "excluded": [
+        "pkg/cmd/repo/autolink/create/create.go",
+        "pkg/cmd/repo/autolink/create/http.go",
+        "pkg/cmd/repo/autolink/list/list.go",
+        "pkg/cmd/repo/autolink/view/http.go",
+        "pkg/cmd/repo/autolink/view/view.go"
+      ]
+    },
+    "test": {
+      "included": [
+        "pkg/cmd/repo/autolink/delete/delete_test.go",
+        "pkg/cmd/repo/autolink/delete/http_test.go"
+      ],
+      "excluded": [
+        "pkg/cmd/repo/autolink/create/create_test.go",
+        "pkg/cmd/repo/autolink/create/http_test.go",
+        "pkg/cmd/repo/autolink/list/http_test.go",
+        "pkg/cmd/repo/autolink/list/list_test.go",
+        "pkg/cmd/repo/autolink/view/http_test.go",
+        "pkg/cmd/repo/autolink/view/view_test.go"
+      ]
+    }
+  },
+  "fixtureCorrection": {
+    "phase": "after reference, before inference",
+    "change": "require success output only for interactive runs; retain noninteractive deletion and no-prompt assertions"
+  },
+  "provenanceSha256": {
+    "inference-freeze.json": "2bd2c1d2ebb4d97812192fd898718916ccaa1c1e1fcbc9125413da309db62b0b",
+    "runtime-provenance.json": "2b9e5e6f698fa0d55f962dca9f19c9ddbbe7ee5180f4e86da1030d3d9bdc121b",
+    "trial/result.json": "338e4f69ee78c9e38b18a17bf06c19f7e1a46c360a6fcf67b0e149b2f68fff37",
+    "trial/ledger.json": "4e228301a46cdefa4c996fde4ef255f8d27c4f3bb30024b68d0741c3fffb385c",
+    "trial/responses.json": "6be91d615551c2349162d7c30b7010275ecb607c493e344597d8e2fd492b0988",
+    "trial/selection.json": "7846d2178a76a573899f0a61643e4fbd6763c8c3736aac5122b11268d6ef9fd2",
+    "trial/selection-seal.json": "8e4c389e422029570673a8ef2ae98984ec3823e5c918fc1b083171eb121c8ae8",
+    "qualification-v2.json": "a6a94b1498b4bbd6fbf1b73b8f0cf30fb3d86b372c18e214829d2ba78929281c",
+    "fixture-correction.json": "5f892cb35d1855efeddba455e2671074d0f597ff5aaaadf4a6cb358c94b0c679",
+    "creation-contract.json": "5c3561304349263a8746fcd6da57fdd6f15152fa6a111dea69f8ec8328e2a275"
+  },
+  "artifactSha256": {
+    "cli-autolink-public_test.go": "1a5d6779e2ea6100b7198fd7f7f1861e9508c039bb51abea154e93b1692e8dec",
+    "cli-autolink-reference.patch": "1b69680a38641c19d090cc891fb3531cb66d2602ca697be008c6affa1bb2196f",
+    "cli-autolink-official-tests.patch": "18630d07692eb1a5d1afa2719ab82bf1e65a2e7b8a3cabe89831595972c655ba",
+    "cli-autolink-initial.patch": "7b8c469a3a108708c810e31eed675c302933d80bde56581205408a9dd313b27a",
+    "cli-autolink-strong.patch": "c6b76d8d02b345996e76466640d4a45d890497f04278b930de9912ba4b57b646"
+  },
+  "rawReceiptsPublished": false
+}

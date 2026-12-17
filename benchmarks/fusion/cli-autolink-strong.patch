@@ -1,0 +1,181 @@
+--- a/pkg/cmd/repo/autolink/autolink.go
++++ b/pkg/cmd/repo/autolink/autolink.go
+@@ -3,6 +3,7 @@
+ import (
+ 	"github.com/MakeNowJust/heredoc"
+ 	cmdCreate "github.com/cli/cli/v2/pkg/cmd/repo/autolink/create"
++	cmdDelete "github.com/cli/cli/v2/pkg/cmd/repo/autolink/delete"
+ 	cmdList "github.com/cli/cli/v2/pkg/cmd/repo/autolink/list"
+ 	cmdView "github.com/cli/cli/v2/pkg/cmd/repo/autolink/view"
+ 	"github.com/cli/cli/v2/pkg/cmdutil"
+@@ -26,6 +27,7 @@
+ 	cmd.AddCommand(cmdList.NewCmdList(f, nil))
+ 	cmd.AddCommand(cmdCreate.NewCmdCreate(f, nil))
+ 	cmd.AddCommand(cmdView.NewCmdView(f, nil))
++	cmd.AddCommand(cmdDelete.NewCmdDelete(f, nil))
+ 
+ 	return cmd
+ }
+--- /dev/null
++++ b/pkg/cmd/repo/autolink/delete/delete.go
+@@ -0,0 +1,94 @@
++package delete
++
++import (
++	"fmt"
++
++	"github.com/cli/cli/v2/internal/ghrepo"
++	"github.com/cli/cli/v2/pkg/cmd/repo/autolink/shared"
++	"github.com/cli/cli/v2/pkg/cmdutil"
++	"github.com/cli/cli/v2/pkg/iostreams"
++	"github.com/spf13/cobra"
++)
++
++type iprompter interface {
++	ConfirmDeletion(string) error
++}
++
++type AutolinkDeleteClient interface {
++	View(ghrepo.Interface, string) (*shared.Autolink, error)
++	Delete(ghrepo.Interface, string) error
++}
++
++type deleteOptions struct {
++	BaseRepo       func() (ghrepo.Interface, error)
++	AutolinkClient AutolinkDeleteClient
++	IO             *iostreams.IOStreams
++	Prompter       iprompter
++	ID             string
++	Confirmed      bool
++}
++
++func NewCmdDelete(f *cmdutil.Factory, runF func(*deleteOptions) error) *cobra.Command {
++	opts := &deleteOptions{
++		IO:       f.IOStreams,
++		Prompter: f.Prompter,
++	}
++
++	cmd := &cobra.Command{
++		Use:   "delete <id>",
++		Short: "Delete an autolink reference",
++		Long:  "Delete an autolink reference for a repository by ID.",
++		Args:  cobra.ExactArgs(1),
++		RunE: func(cmd *cobra.Command, args []string) error {
++			if !opts.IO.CanPrompt() && !opts.Confirmed {
++				return cmdutil.FlagErrorf("--yes required when not running interactively")
++			}
++
++			httpClient, err := f.HttpClient()
++			if err != nil {
++				return err
++			}
++
++			opts.BaseRepo = f.BaseRepo
++			opts.ID = args[0]
++			opts.AutolinkClient = &AutolinkDeleter{HTTPClient: httpClient}
++
++			if runF != nil {
++				return runF(opts)
++			}
++			return deleteRun(opts)
++		},
++	}
++
++	cmd.Flags().BoolVar(&opts.Confirmed, "yes", false, "Skip the deletion confirmation prompt")
++	return cmd
++}
++
++func deleteRun(opts *deleteOptions) error {
++	repo, err := opts.BaseRepo()
++	if err != nil {
++		return err
++	}
++
++	if !opts.Confirmed {
++		autolink, err := opts.AutolinkClient.View(repo, opts.ID)
++		if err != nil {
++			return fmt.Errorf("error deleting autolink: %w", err)
++		}
++
++		fmt.Fprintf(opts.IO.Out, "Autolink %s has key prefix %s.\n", opts.ID, autolink.KeyPrefix)
++		if err := opts.Prompter.ConfirmDeletion(autolink.KeyPrefix); err != nil {
++			return err
++		}
++	}
++
++	if err := opts.AutolinkClient.Delete(repo, opts.ID); err != nil {
++		return fmt.Errorf("error deleting autolink: %w", err)
++	}
++
++	if opts.IO.IsStdoutTTY() {
++		cs := opts.IO.ColorScheme()
++		fmt.Fprintf(opts.IO.Out, "%s Autolink %s deleted from %s\n", cs.SuccessIcon(), opts.ID, ghrepo.FullName(repo))
++	}
++	return nil
++}
+--- /dev/null
++++ b/pkg/cmd/repo/autolink/delete/http.go
+@@ -0,0 +1,63 @@
++package delete
++
++import (
++	"encoding/json"
++	"fmt"
++	"net/http"
++	"net/url"
++
++	"github.com/cli/cli/v2/api"
++	"github.com/cli/cli/v2/internal/ghinstance"
++	"github.com/cli/cli/v2/internal/ghrepo"
++	"github.com/cli/cli/v2/pkg/cmd/repo/autolink/shared"
++)
++
++type AutolinkDeleter struct {
++	HTTPClient *http.Client
++}
++
++func (a *AutolinkDeleter) request(method string, repo ghrepo.Interface, id string) (*http.Response, error) {
++	path := fmt.Sprintf("repos/%s/%s/autolinks/%s", url.PathEscape(repo.RepoOwner()), url.PathEscape(repo.RepoName()), url.PathEscape(id))
++	endpoint := ghinstance.RESTPrefix(repo.RepoHost()) + path
++	req, err := http.NewRequest(method, endpoint, nil)
++	if err != nil {
++		return nil, err
++	}
++
++	resp, err := a.HTTPClient.Do(req)
++	if err != nil {
++		return nil, err
++	}
++	if resp.StatusCode == http.StatusNotFound {
++		defer resp.Body.Close()
++		return nil, fmt.Errorf("HTTP 404: Perhaps you are missing admin rights to the repository? (%s)", endpoint)
++	}
++	if resp.StatusCode > 299 {
++		defer resp.Body.Close()
++		return nil, api.HandleHTTPError(resp)
++	}
++	return resp, nil
++}
++
++func (a *AutolinkDeleter) View(repo ghrepo.Interface, id string) (*shared.Autolink, error) {
++	resp, err := a.request(http.MethodGet, repo, id)
++	if err != nil {
++		return nil, err
++	}
++	defer resp.Body.Close()
++
++	var autolink shared.Autolink
++	if err := json.NewDecoder(resp.Body).Decode(&autolink); err != nil {
++		return nil, err
++	}
++	return &autolink, nil
++}
++
++func (a *AutolinkDeleter) Delete(repo ghrepo.Interface, id string) error {
++	resp, err := a.request(http.MethodDelete, repo, id)
++	if err != nil {
++		return err
++	}
++	defer resp.Body.Close()
++	return nil
++}
