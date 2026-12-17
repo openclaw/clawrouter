@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Allow optional lossless splitting of long Fusion source-selection ranges while preserving source, window and byte limits.
+
 - Allow optional case-insensitive Fusion source searches while preserving original source text and line coordinates.
 
 - Let Fusion review planning add missing source files within an explicit protected-file policy while preserving the existing draft.

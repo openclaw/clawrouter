@@ -87,14 +87,14 @@ export async function runGatewaySourceDiscovery({transport, pricing, ledger, tri
   taskHints = 'exclude',
   maxTurns = 12, maxPromptBytes = 65536, maxCompletionTokens = 1024, deadlineMs = 120000,
   reasoningEffort = 'low', maxResultBytes = 16384, maxSelectedBytes = 65536, fitReadResults = false, includeCallBudget = false,
-  fitTranscriptBudget = false, caseSensitiveSearch = true, signal}) {
+  fitTranscriptBudget = false, caseSensitiveSearch = true, splitSelectionWindows = false, signal}) {
   assert.ok(integer(maxTurns, 1, 32) && integer(maxPromptBytes, 1024, 256 * 1024)
     && integer(maxCompletionTokens, 1, 8192) && integer(deadlineMs, 1, 1800000)
     && ['none', 'minimal', 'low', 'medium', 'high', 'xhigh'].includes(reasoningEffort)
     && ['exclude', 'include'].includes(taskHints)
     && typeof includeCallBudget === 'boolean' && typeof fitReadResults === 'boolean'
     && typeof fitTranscriptBudget === 'boolean' && (!fitTranscriptBudget || fitReadResults)
-    && typeof caseSensitiveSearch === 'boolean'
+    && typeof caseSensitiveSearch === 'boolean' && typeof splitSelectionWindows === 'boolean'
     && pricing?.costBasis === 'gateway_client_estimate'
     && (signal === undefined || signal instanceof AbortSignal), 'invalid_gateway_discovery');
   assert.ok(Array.isArray(publicRequirements), 'invalid_discovery_public_requirements');
@@ -111,9 +111,10 @@ export async function runGatewaySourceDiscovery({transport, pricing, ledger, tri
   const taskHintsMeta = taskHints === 'include' ? {taskHints,
     taskHintsSha256: createHash('sha256').update(input.hints ?? '').digest('hex')} : {};
   const discovery = new SourceDiscovery({files, sourceRevision: input.baseCommit, readOnlyPaths,
-    maxActions: maxTurns, maxResultBytes, maxSelectedBytes, fitReadResults, caseSensitiveSearch});
+    maxActions: maxTurns, maxResultBytes, maxSelectedBytes, fitReadResults, caseSensitiveSearch, splitSelectionWindows});
   const invoke = createGatewayWorkerInvoker({transport, ledger, trialId, quote: pricing.quote, estimate: pricing.estimate});
   const messages = [{role: 'system', content: system}, {role: 'user', content: JSON.stringify(input)}];
+  if (splitSelectionWindows) messages[0].content += ' Select ranges longer than 400 lines are split into adjacent windows without dropping lines. The same limit of three windows per file and the selected-source byte budget still apply. Read ranges must still be at most 400 lines.';
   if (!caseSensitiveSearch) messages[0].content += ' Literal content search is case-insensitive. Returned source spelling and line numbers are unchanged.';
   if (fitReadResults) messages[0].content += ' Read pages shrink to fit the response byte limit. Use endLine and nextLine from each returned view; truncated views contain only a prefix of the requested range.';
   if (fitTranscriptBudget) messages[0].content += ' Tool results also shrink to leave room in the transcript. When remainingPromptBytes is low, select from the source already inspected instead of requesting more context.';
