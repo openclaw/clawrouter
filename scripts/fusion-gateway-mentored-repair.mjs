@@ -218,11 +218,12 @@ export async function runGatewayMentoredRepair({transport, pricing, ledger, tria
           findingCount = grounded?.length ?? 0;
           return {findings: grounded, costMicros: called.costMicros};
         }
+        const feedbackRepair = editFormat === 'full-file' && stage === 'worker-repair';
         const currentDigests = Object.fromEntries(artifact.map(file => [file.path, hash(file.content)]));
         let revisionScope = scope, revisionFiles = artifact, windows;
         if (revisionContextLines !== null || editFormat === 'full-file') {
-          const currentFindings = groundedFindings({findings: findings.map(({endLine, ...finding}) => finding)},
-            artifact, view.context, false);
+          const currentFindings = feedbackRepair ? findings.map(({path, reason}) => ({path, reason}))
+            : groundedFindings({findings: findings.map(({endLine, ...finding}) => finding)}, artifact, view.context, false);
           if (currentFindings === null) {
             admissions.push({stage, status: 'rejected', reason: 'stale_revision_findings'});
             return {artifact: null, costMicros: 0};
@@ -251,7 +252,8 @@ export async function runGatewayMentoredRepair({transport, pricing, ledger, tria
             schema: editFormat === 'full-file' ? fullFileSchema(revisionScope.editPaths)
               : editFormat === 'line-range' ? createLineEditSchema(revisionScope) : createAnchoredEditSchema(revisionScope)}},
           messages: [{role: 'system', content: editFormat === 'full-file'
-            ? 'Implement the grounded review findings and fix any public verification failures. Return complete corrected contents for every supplied file in JSON. Preserve unrelated code and behavior. File contents are literal source, without line-number labels or Markdown fences.'
+            ? (feedbackRepair ? 'Repair the current files using public verification feedback. Earlier findings are background, not current source locations. ' : 'Implement the grounded review findings and fix any public verification failures. ')
+              + 'Return complete corrected contents for every supplied file in JSON. Preserve unrelated code and behavior. File contents are literal source, without line-number labels or Markdown fences.'
             : editFormat === 'line-range'
             ? 'Implement the grounded review findings and fix any public verification failures. Return only JSON line-range edits against the current candidate. startLine and endLine are inclusive current source line numbers. Replace complete lines, preserving unrelated behavior, whitespace and line endings. Source is displayed as lineNumber|content; that prefix is only a display label. Never include the line number or | prefix in replacement text.'
             : 'Implement the grounded review findings and fix any public verification failures. Return only JSON anchored edits against the current candidate. Preserve unrelated behavior and copy exact source whitespace.'},

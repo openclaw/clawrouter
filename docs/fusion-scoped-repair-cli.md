@@ -387,7 +387,7 @@ coverage. The stdout summary exposes `reviewStatus` (`not-run`, `empty`,
 `rejected` or `findings`). Provider refusals, transport failures and unknown
 charges stop the run rather than becoming rejected reviews.
 
-Grounded findings authorize one anchored revision and at most one further
+Grounded findings authorize one revision and at most one further
 public-check repair (`maxRepairAttempts` is 0 or 1, default 1). Both use the current
 candidate and the same persistent budget ledger. `mentor.costMicros` and the
 top-level cost include base repair cost exactly once. Completion limits and
@@ -395,6 +395,15 @@ reasoning efforts above apply only to mentor-stage calls; its deadline uses the
 configured `options.deadlineMs` afresh, defaulting to five minutes. Existing jobs
 without `mentor` keep their current behavior. This option has offline integration
 coverage; no live quality or cost improvement is claimed by these tests.
+
+
+For complete-file revisions, the further repair keeps the original reviewed-file
+scope but uses the latest file contents and public verification feedback. Earlier
+findings are included only as path/reason background; stale quotes and line
+numbers are omitted. The initial review still requires exact grounded quotes.
+Anchored and windowed revisions retain their current-source grounding checks.
+The repair still needs its own budget reservation and must pass the complete
+compiler/test checks before output is accepted.
 
 
 ### Critic quote indentation
