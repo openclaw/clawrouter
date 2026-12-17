@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Record the complete native CLI comparison, including operational failures, ordering compatibility and zero-call anchor recovery.
+
 - Preserve configured and discovery-selected read-only context through Fusion mentor review and revision, with content hashes and complete-request size checks.
 
 - Fit Fusion discovery reads to the remaining transcript budget so long reads leave room for final source selection.

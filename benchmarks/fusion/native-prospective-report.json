@@ -1,9 +1,8 @@
 {
-  "schema": 1,
-  "kind": "partial fixed native cohort and separate known-case development",
+  "schema": 2,
+  "kind": "complete four-task native cohort with separate development runs",
   "cohort": {
     "plannedTasks": 4,
-    "completedTasks": 2,
     "replacementsAllowed": false,
     "selectionSeed": "fusion-native-discovery-v969",
     "datasetSha256": "18abaac48227bf15a64bcf649a4fcdb34ea8148962f371241ea2bb91608cf4b1",
@@ -46,11 +45,59 @@
         "unionAccepted": false,
         "acceptanceGain": 0,
         "strictComplementarityGain": false
+      },
+      {
+        "instanceId": "cli__cli-4904",
+        "status": "verification-interrupted",
+        "reason": "native_verification_incomplete after known-test panic and roster mismatch",
+        "calls": 10,
+        "costMicros": 43753,
+        "pipelineCompleted": false,
+        "candidateQualityUnscored": true,
+        "continuation": "native-failure-continuation-v982",
+        "replacesOriginal": false
+      },
+      {
+        "instanceId": "cli__cli-5675",
+        "status": "complete",
+        "calls": 9,
+        "costMicros": 13517,
+        "discoveryCostMicros": 3932,
+        "baselineId": "luna",
+        "baselineAccepted": false,
+        "unionAccepted": false,
+        "acceptanceGain": 0,
+        "strictComplementarityGain": false,
+        "secondaryRecoveries": 0,
+        "candidateCosts": {
+          "luna": 481,
+          "sol": 9104
+        },
+        "failureClass": "upstream assertion requires CREATED_AT while both candidates use NAME",
+        "evidence": {
+          "trial/result.json": "5130720e555b11ab6c6eee3e12f1b9683290e3f0da6e6d9332af3c25b11ea91c",
+          "trial/ledger.json": "eca8b7f187e75a17ab328de33fd2579760f30755deb8c777391bfbe7a2ea703a",
+          "trial/selection-seal.json": "05f5f6e2f89486171e3dc98e118fe84ac73f2c14a1e6f491463e146ddbbe8a3f",
+          "trial/secondary-selection-seal.json": "3f7bc4b0535cd59b52f330dd696615d753d8b0594a69d419f5cf34d51c6153f9",
+          "trial/secondary.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+          "trial/verifications.json": "22abb53221104b13b60eab12b19e0cb32dd190843da2057cc1413bcad7a8da78",
+          "inference-freeze.json": "86f73425d4c8dfe37c6f6300b661080c07a188ca05c0cfb6288ce12df62301e4"
+        }
       }
     ],
-    "pending": [
-      "cli__cli-4904",
-      "cli__cli-5675"
+    "pending": [],
+    "attemptedTasks": 4,
+    "completedComparisons": 2,
+    "operationalFailures": 2,
+    "deliveredAcceptance": {
+      "baseline": 1,
+      "union": 1,
+      "denominator": 4,
+      "gain": 0
+    },
+    "runtimeChanges": [
+      "Transcript fitting enabled after retained CLI9477 failure",
+      "Known-test early failure rejection enabled after retained CLI4904 verifier interruption"
     ]
   },
   "development": [
@@ -108,12 +155,53 @@
           "upstreamEvents": 26
         }
       ]
+    },
+    {
+      "kind": "offline reject-only verifier continuation",
+      "knownCase": true,
+      "replacesPrimary": false,
+      "calls": 0,
+      "physicalCostMicros": 0,
+      "evidence": {
+        "trial/result.json": "0a04fd2d81aa4dd83db2879c7dabbc05d8a04cc0929b1e3b500c21c2c892dcc5",
+        "trial/terminal.json": "074bbcec6ffef24e90f417517c958582dba3eb47a10c40152b0ffa67ade2d0bb",
+        "freeze.json": "d363c390b56fa37a5c718513aecfceb2f20f705ee2f8e7f7944f834bac294439"
+      },
+      "admitted": [
+        "sol"
+      ],
+      "rejected": [
+        {
+          "id": "luna",
+          "reason": "invalid_edits"
+        }
+      ],
+      "baseline": null,
+      "unionSelected": false
+    },
+    {
+      "kind": "post-hoc unique-anchor admission recovery",
+      "knownCase": true,
+      "replacesPrimary": false,
+      "calls": 0,
+      "physicalCostMicros": 0,
+      "evidence": {
+        "trial/result.json": "5432c22ea929f685b8b0ca6521374a429acb5567703d4f7633866cf38cc8676b",
+        "trial/terminal.json": "2b6a21d78f8b76816574560453cfc90858846d2bf229d3f28b359025ed6e5d69",
+        "freeze.json": "8420a4e06d4460d137c3017e07856af3794e9b79096d17b3189c2824e584df60"
+      },
+      "unchangedEdits": 6,
+      "originalPassed": 28,
+      "originalEvents": 28,
+      "officialPassed": 31,
+      "officialEvents": 31,
+      "logicalSeedCostMicros": 7232
     }
   ],
   "costBasis": "gateway_client_estimate",
   "productionPolicyChanged": false,
-  "totalPhysicalCalls": 28,
-  "totalPhysicalCostMicros": 66894,
+  "totalPhysicalCalls": 47,
+  "totalPhysicalCostMicros": 124164,
   "probeQualification": {
     "classification": "known-case probe machinery qualification; not fusion efficacy",
     "apiCalls": 0,
