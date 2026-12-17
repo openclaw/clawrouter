@@ -16,7 +16,7 @@ export async function runGatewayCandidateLocalization({transport, pricing, ledge
   task, files, expectedDigests, contextFiles = [], modelInput, publicFeedback,
   maxTurns = 3, maxPromptBytes = 65536, maxCompletionTokens = 1024,
   deadlineMs = 120000, reasoningEffort = 'low', maxResultBytes = 16384,
-  maxSelectedBytes = 16384, maxSourceBytes = 524288, fitReadResults = true, signal}) {
+  maxSelectedBytes = 16384, maxSourceBytes = 524288, fitReadResults = true, includeCallBudget = true, signal}) {
   let input;
   try { input = structuredClone({task, files, expectedDigests, contextFiles, modelInput, publicFeedback}); }
   catch { throw new Error('invalid_candidate_localization'); }
@@ -53,7 +53,7 @@ export async function runGatewayCandidateLocalization({transport, pricing, ledge
         'The source view is a verified current candidate, not the unchanged base revision. Select context for correcting its public verification failure; do not edit or execute it.',
         input.publicFeedback,
       ], taskHints: 'exclude', maxTurns, maxPromptBytes, maxCompletionTokens,
-      deadlineMs, reasoningEffort, maxResultBytes, maxSelectedBytes, fitReadResults, signal});
+      deadlineMs, reasoningEffort, maxResultBytes, maxSelectedBytes, fitReadResults, includeCallBudget, signal});
     signal?.throwIfAborted();
     const handoff = createDiscoveryRepairPlan({selection: discovered.selection, files: source,
       sourceRevision: binding.baseRevision, readOnlyPaths: context.map(file => file.path),

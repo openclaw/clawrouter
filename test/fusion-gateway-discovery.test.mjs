@@ -384,3 +384,48 @@ test('unrecognized or nonnumeric usage stays unavailable instead of copying arbi
     assert.doesNotMatch(JSON.stringify(result), /private-completion|private-source/);
   }
 });
+
+
+test('opted-in call budget counts down once per request and preserves accounting', async () => {
+  const state = setup([{action: 'execute'}, {action: 'read', selectors: ['src/value.go']}, select],
+    {maxTurns: 3, includeCallBudget: true, maxSelectedBytes: 2048});
+  const result = await runGatewaySourceDiscovery(state.config);
+  assert.equal(result.includeCallBudget, true);
+  assert.equal(result.costMicros, 15);
+  assert.deepEqual(result.toolErrors, [{turn: 1, code: 'invalid_discovery_action'}]);
+  for (const [index, request] of state.requests.entries()) {
+    const budgets = request.messages.filter(message => message.role === 'user')
+      .map(message => JSON.parse(message.content)).filter(value => value.discoveryBudget);
+    assert.deepEqual(budgets, [{discoveryBudget: {remainingModelCalls: 3 - index,
+      finalCall: index === 2, maxSelectedBytes: 2048, maxWindowsPerFile: 3}}]);
+    assert.match(request.messages[0].content, /Reserve the final call/);
+  }
+});
+
+test('call-budget guidance never forces selection or permits another call', async () => {
+  for (const action of [{action: 'list'}, {...select, selectors: ['src/value.go:1-200']}]) {
+    const state = setup([action], {maxTurns: 1, includeCallBudget: true});
+    await assert.rejects(runGatewaySourceDiscovery(state.config), error => {
+      assert.equal(error.message, 'discovery_turn_limit');
+      assert.equal(error.discovery.includeCallBudget, true);
+      return true;
+    });
+    assert.equal(state.requests.length, 1);
+    assert.equal(state.ledger.total(), 5);
+  }
+});
+
+test('call-budget mode is opt-in, validated, and included in the full prompt bound', async () => {
+  const legacy = setup([select]);
+  const result = await runGatewaySourceDiscovery(legacy.config);
+  assert.equal(result.includeCallBudget, undefined);
+  assert.doesNotMatch(JSON.stringify(legacy.requests), /discoveryBudget|Reserve the final call/);
+  const exactSize = Buffer.byteLength(JSON.stringify(legacy.requests[0].messages));
+  const limited = setup([select], {includeCallBudget: true, maxPromptBytes: exactSize});
+  await assert.rejects(runGatewaySourceDiscovery(limited.config), /discovery_prompt_limit/);
+  assert.equal(limited.requests.length, 0);
+  assert.equal(limited.ledger.total(), 0);
+  const invalid = setup([select], {includeCallBudget: 'yes'});
+  await assert.rejects(runGatewaySourceDiscovery(invalid.config), /invalid_gateway_discovery/);
+  assert.equal(invalid.ledger.total(), 0);
+});

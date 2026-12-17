@@ -121,7 +121,7 @@ test('automatic targets drive candidate repair while planner and editor costs st
 
 test('candidate localization fits source pages without spending a turn on an output-limit error', async()=>{
   const state=setup([{action:'read',selectors:['src/main.js']},body=>{
-    const result=JSON.parse(body.messages.at(-1).content);
+    const result=JSON.parse(body.messages.at(-2).content);
     assert.equal(result.error,undefined);assert.equal(result.views[0].truncated,true);
     assert.ok(result.views[0].nextLine>1);assert.ok(result.views[0].endLine<60);
     return response({...select,readOnlyPaths:[],selectors:['src/main.js:1-2']});
@@ -142,4 +142,16 @@ test('candidate callers may retain strict read rejection and invalid fitting fai
   });
   const invalid=setup();await assert.rejects(runGatewayCandidateLocalization({...invalid.config,fitReadResults:'yes'}));
   assert.equal(invalid.requests.length,0);
+});
+
+
+test('candidate localization supplies the current call budget by default and can opt out', async()=>{
+  for(const includeCallBudget of [undefined,false]) {
+    const state=setup();
+    if(includeCallBudget!==undefined)state.config.includeCallBudget=includeCallBudget;
+    const result=await runGatewayCandidateLocalization(state.config);
+    assert.equal(result.includeCallBudget,includeCallBudget===false?undefined:true);
+    const budget=JSON.parse(state.requests[0].messages.at(-1).content).discoveryBudget;
+    assert.deepEqual(budget,includeCallBudget===false?undefined:{remainingModelCalls:3,finalCall:false,maxSelectedBytes:16384,maxWindowsPerFile:3});
+  }
 });
