@@ -73,6 +73,8 @@ test('admin addition pins the exact membership change, preserves recovery and re
   const boundary = 'a'.repeat(308) + '@example.com';
   assert.equal(boundary.length, 320);
   assert.doesNotThrow(() => adminAdditionDigest(prior, `${prior},${boundary}`));
+  for (const bad of ['example.com', '*,person@example.com', '*@example.com', `${prior},`, `x${boundary}`])
+    assert.throws(() => adminAdditionDigest(bad, `${bad},new@example.com`), /exactly one/);
   for (const invalid of [undefined, 'first@example.com', 'added@example.com,' + prior,
     prior + ',second@example.com', prior + ',*@example.com', next + ',another@example.com',
     `${prior},x${boundary}`, prior + ',with space@example.com', prior + ',example.com'])
