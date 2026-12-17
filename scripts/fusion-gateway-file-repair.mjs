@@ -26,7 +26,7 @@ function operationSchema(editPaths, createPaths, limit, editFormat) {
 export async function runGatewayFileRepair({ transport, pricing, ledger, trialId, task, originals, expectedDigests,
   sourceRevision, inventory, creationContract, instruction, workers, fallbackModel, verify, expectedTests,
   contextFiles = [], maxCompletionTokens = 8192, reasoningEffort = 'medium', deadlineMs = 300000,
-  repairWorkerOnFailure = false, maxWorkerRepairs = 1, maxWorkerRepairRounds = 1, repairFallbackOnFailure = false,
+  repairWorkerOnFailure = false, maxWorkerRepairs = 1, maxWorkerRepairRounds = 1, repairPeerContext = false, repairFallbackOnFailure = false,
   strategy = 'scoped', resumeInitialOperations, editFormat = 'anchored', preserveLineBoundaries = false, signal }) {
   assert.ok(typeof verify === 'function' && Number.isSafeInteger(expectedTests) && expectedTests > 0
     && typeof instruction === 'string' && instruction.trim() && Buffer.byteLength(instruction) <= 32768
@@ -34,6 +34,7 @@ export async function runGatewayFileRepair({ transport, pricing, ledger, trialId
     && typeof repairWorkerOnFailure === 'boolean' && typeof repairFallbackOnFailure === 'boolean'
     && Number.isSafeInteger(maxWorkerRepairs) && maxWorkerRepairs >= 1 && maxWorkerRepairs <= 8
     && Number.isSafeInteger(maxWorkerRepairRounds) && maxWorkerRepairRounds >= 1 && maxWorkerRepairRounds <= 3
+    && typeof repairPeerContext === 'boolean'
     && ['scoped', 'joint'].includes(strategy) && ['anchored', 'line-range'].includes(editFormat)
     && typeof preserveLineBoundaries === 'boolean' && (!preserveLineBoundaries || editFormat === 'line-range')
     && (signal === undefined || signal instanceof AbortSignal), 'invalid_gateway_file_repair');
@@ -88,7 +89,7 @@ export async function runGatewayFileRepair({ transport, pricing, ledger, trialId
     assert.ok(Number.isSafeInteger(amount) && amount >= 0, 'gateway_repair_quote_invalid');
   }
   const invoke = createGatewayWorkerInvoker({ transport, ledger, trialId, quote: pricing.quote, estimate: pricing.estimate });
-  const attempts = [], admissions = [], verifications = [];
+  const attempts = [], admissions = [], verifications = [], repairPeerSnapshots = [];
   let hints = [], fallbackHint, workerRepairRounds = 0;
   const admit = (row, ownedPath, phase, limit = 8) => {
     const receipt = row.receipt;
@@ -163,6 +164,27 @@ export async function runGatewayFileRepair({ transport, pricing, ledger, trialId
   const track = (group, phase) => attempts.push(...group.attempts.map(attempt => ({ phase, ...attempt })));
   const candidateFor = operations => ({ files: [...(operations.edits.length ? applyAnchoredEdits(scope, source, digests, operations.edits) : source), ...operations.creations],
     ...operations, creationContract: frozen.creationContract });
+  const peerSnapshot = batches => {
+    const files = [], unavailablePaths = [];
+    for (const batch of batches) {
+      if (batch.operations === null) { unavailablePaths.push(batch.path); continue; }
+      const original = source.find(file => file.path === batch.path);
+      if (original) {
+        const current = batch.operations.edits.length
+          ? applyAnchoredEdits({ editPaths: [batch.path] }, [original], { [batch.path]: digests[batch.path] }, batch.operations.edits)[0]
+          : original;
+        files.push({ path: batch.path, content: current.content });
+      } else {
+        const current = batch.operations.creations.find(file => file.path === batch.path);
+        assert.ok(current, 'missing_admitted_peer_creation');
+        files.push({ path: batch.path, content: current.content });
+      }
+    }
+    files.sort((a, b) => a.path < b.path ? -1 : a.path > b.path ? 1 : 0);
+    unavailablePaths.sort();
+    const manifest = { sourceRevision: frozen.sourceRevision, files: files.map(file => ({ path: file.path, sha256: hash(file.content) })), unavailablePaths };
+    return { files, manifest, sha256: hash(JSON.stringify(manifest)) };
+  };
   try {
     const result = await runNativeCascade({ draftModel: 'scoped-workers', fallbackModel, expectedTests,
       deadlineMs, signal, fallbackMode: 'fresh', draftAttempts: 1, fallbackAttempts: 1,
@@ -195,12 +217,19 @@ export async function runGatewayFileRepair({ transport, pricing, ledger, trialId
           }
           while (!combined.passed && hints.length && workerRepairRounds < maxWorkerRepairRounds) {
             workerRepairRounds++;
+            const peers = repairPeerContext ? peerSnapshot(batches) : null;
+            if (peers) repairPeerSnapshots.push({ round: workerRepairRounds, sha256: peers.sha256, manifest: peers.manifest });
             const repairs = hints.map(item => {
               const index = roster.findIndex(worker => worker.path === item.path), repair = structuredClone(initial[index]);
               repair.id = `fusion-worker-repair-${index}${workerRepairRounds > 1 ? `-${workerRepairRounds}` : ''}`;
               if (savedContext[index]) repair.body.messages.push({ role: 'user', content: 'Previously admitted saved operation batch (no new model response):\n' + latest[index]
                 + (editFormat === 'line-range' ? '\nSaved edits are normalized anchors for context only. Return line ranges against the numbered original source.' : '') });
               else repair.body.messages.push({ role: 'assistant', content: latest[index] });
+              if (peers) repair.body.messages.push({ role: 'user', content: JSON.stringify({
+                instruction: 'These are current admitted but unverified peer files. Use them only as read-only context. Return operations only for your assigned path, using its frozen original coordinates.',
+                repairPeerSnapshot: { round: workerRepairRounds, sha256: peers.sha256, manifest: peers.manifest,
+                  readOnlyFiles: peers.files.filter(file => file.path !== item.path) },
+              }) });
               repair.body.messages.push({ role: 'user', content: 'Correct your complete operation batch using this public feedback. Coordinates still refer to the frozen original.\n' + item.feedback });
               return { index, request: repair };
             });
@@ -233,6 +262,7 @@ export async function runGatewayFileRepair({ transport, pricing, ledger, trialId
     return { passed: result.passed, candidate: result.passed ? result.artifact : null,
       costMicros: result.costMicros, costBasis: 'gateway_client_estimate', steps: result.steps,
       attempts, admissions, verifications, pricingPins: structuredClone(pricing.pins),
+      ...(repairPeerContext ? { repairPeerSnapshots } : {}),
       ...(resumed ? { resumedInitialOperations: { sourceRevision: frozen.sourceRevision, creationContractSha256: frozen.creationContract.sha256,
         expectedDigests: structuredClone(digests), sha256: hash(JSON.stringify(frozen.resumeInitialOperations)) } } : {}) };
   } finally { await drainGatewayWorkers(ledger); }
