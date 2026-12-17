@@ -16,6 +16,8 @@
 
 - Let complete-file Fusion repairs use current verification feedback after the first revision changes a reviewed line.
 
+- Document the costs, failed branches and one successful original-context recovery of a saved Fusion worker pool.
+
 - Let scoped Fusion workers return complete small files while retaining source-bound admission, ownership and verification.
 
 - Let scoped Fusion repairs opt into verifying completed workers' edits after a peer reaches its output limit, while preserving whole-task checks and every call's cost.
