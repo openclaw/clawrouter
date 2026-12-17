@@ -86,3 +86,13 @@ test('verification cannot mutate the returned candidate or original inputs', asy
   assert.equal(result.files[0].content, 'fixed'); assert.equal(result.files[1].content, 'new');
   assert.deepEqual(result.creationContract.createPaths, ['src/new.js']);
 });
+
+test('eight creation workers compose in task order regardless of arrival order', async () => {
+  const sourceRevision = 'a'.repeat(40), inventory = [], createPaths = Array.from({ length: 8 }, (_, i) => `new-${i}.js`);
+  const result = await composeFileOperations({ task: { editPaths: [], createPaths }, sourceRevision, inventory,
+    creationContract: createFileCreationContract({ sourceRevision, inventory, createPaths }), originals: [], expectedDigests: {},
+    workers: createPaths.map((path, i) => ({ id: `worker-${i}`, path, operations: { edits: [], creations: [{ path, content: `${i}` }] } })).reverse(),
+    verify: async candidate => candidate.files.length === 8 });
+  assert.equal(result.passed, true); assert.deepEqual(result.files.map(file => file.path), createPaths);
+  assert.deepEqual(result.contributors, createPaths.map((_, i) => `worker-${i}`));
+});
