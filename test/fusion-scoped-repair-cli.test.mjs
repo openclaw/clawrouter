@@ -1969,3 +1969,139 @@ test('CLI counts repair retries without implying a changed final artifact', asyn
     beforePassed: true, afterPassed: true, artifactChanged: false});
   assert.equal(calls.length, 5);
 });
+
+
+test('CLI retains a complete failed initial candidate without paying for fallback', async t => {
+  const f = await fixture(t, `export const verify = (_files, {expectedTests}) => ({valid:true, passed:false, assertions:expectedTests});`);
+  f.config.options.initialOnly = true;
+  await writeJson(f.configPath, f.config);
+  const models = [];
+  const summary = await runScopedRepairFromConfig({...f, fetcher: async (url, options) => {
+    models.push(JSON.parse(options.body).model);
+    return fetcher(url, options);
+  }});
+  assert.equal(summary.passed, false);
+  assert.equal(summary.failedCandidateRetained, true);
+  assert.deepEqual(models, ['example/cheap', 'example/cheap']);
+  const result = await json(join(f.outputDirectory, 'result.json'));
+  assert.equal(result.files, null);
+  assert.deepEqual(result.failedCandidate.files, f.config.files.map(path => ({path, content:'fixed\n'})));
+  assert.equal(result.failedCandidate.verification.passed, false);
+  assert.deepEqual(Object.keys(result.sourceDigests), f.config.files);
+  assert.deepEqual(result.sourceDigests, (await json(join(f.outputDirectory, 'inputs.json'))).sourceDigests);
+  const ledger = await json(join(f.outputDirectory, 'ledger.json'));
+  assert.equal(ledger.attempts.length, 2);
+  assert.equal(ledger.blocked, false);
+  assert.equal(summary.costMicros, ledger.attempts.reduce((sum, attempt) => sum + attempt.costMicros, 0));
+  for (const path of f.config.files) assert.equal(await readFile(join(f.root, 'repo', path), 'utf8'), 'broken\n');
+});
+
+test('CLI initial-only mode preserves a failed joint draft and reports passing drafts normally', async t => {
+  for (const passed of [false, true]) {
+    const f = await fixture(t, `export const verify = (_files, {expectedTests}) => ({valid:true, passed:${passed}, assertions:expectedTests});`);
+    Object.assign(f.config.options, {initialOnly:true, initialStrategy:'joint'});
+    await writeJson(f.configPath, f.config);
+    let calls = 0;
+    const summary = await runScopedRepairFromConfig({...f, fetcher: async (url, options) => {
+      calls++; return fetcher(url, options);
+    }});
+    assert.equal(calls, 1);
+    assert.equal(summary.passed, passed);
+    assert.equal(summary.failedCandidateRetained, !passed);
+    const result = await json(join(f.outputDirectory, 'result.json'));
+    assert.equal(Boolean(result.failedCandidate), !passed);
+    assert.equal(Array.isArray(result.files), passed);
+  }
+});
+
+test('CLI initial-only mode keeps configured worker repairs within the same paid draft', async t => {
+  const f = await fixture(t, `export const verify = (_files, {phase, expectedTests}) => ({valid:true, passed:phase==='worker-repair', assertions:expectedTests,
+    ...(phase==='initial'?{workerRepair:{path:'a.txt',feedback:'check the candidate again'}}:{})});`);
+  Object.assign(f.config.options, {initialOnly:true, repairWorkerOnTestFailure:true, workerRepairSource:'candidate'});
+  await writeJson(f.configPath, f.config);
+  const models = [];
+  const summary = await runScopedRepairFromConfig({...f, fetcher: async (_, options) => {
+    const body = JSON.parse(options.body); models.push(body.model);
+    const payload = response(body);
+    if (models.length === 3) payload.choices[0].message.content = '{"edits":[]}';
+    return Response.json(payload, {headers:{'x-clawrouter-upstream-provider':'example'}});
+  }});
+  assert.deepEqual(models, ['example/cheap', 'example/cheap', 'example/cheap']);
+  assert.equal(summary.passed, true);
+  assert.equal(summary.failedCandidateRetained, false);
+});
+
+test('CLI initial-only mode never persists a partial or unaccounted candidate', async t => {
+  for (const unknown of [false, true]) {
+    const f = await fixture(t);
+    f.config.options.initialOnly = true;
+    await writeJson(f.configPath, f.config);
+    let calls = 0;
+    const run = runScopedRepairFromConfig({...f, fetcher: async (_, options) => {
+      calls++; const payload = response(JSON.parse(options.body));
+      if (unknown) delete payload.usage;
+      else if (calls === 1) payload.choices[0] = {finish_reason:'length', message:{role:'assistant',content:''}};
+      return Response.json(payload, {headers:{'x-clawrouter-upstream-provider':'example'}});
+    }});
+    if (unknown) {
+      await assert.rejects(run, /scoped_repair_failed/);
+      assert.equal((await json(join(f.outputDirectory, 'ledger.json'))).blocked, true);
+      await assert.rejects(readFile(join(f.outputDirectory, 'result.json')), /ENOENT/);
+    } else {
+      const summary = await run;
+      assert.equal(summary.passed, false);
+      assert.equal(summary.failedCandidateRetained, false);
+      assert.equal((await json(join(f.outputDirectory, 'result.json'))).failedCandidate, undefined);
+    }
+    assert.equal(calls, 2);
+  }
+});
+
+test('CLI rejects invalid initial-only values and incompatible workflows before spending', async t => {
+  for (const value of ['true', 1, null, {}]) {
+    const f = await fixture(t);
+    f.config.options.initialOnly = value;
+    await writeJson(f.configPath, f.config);
+    await assert.rejects(runScopedRepairFromConfig({...f, fetcher:()=>assert.fail('unexpected dispatch')}), /invalid_scoped_config/);
+    await assert.rejects(readFile(join(f.outputDirectory, 'ledger.json')), /ENOENT/);
+  }
+  for (const mode of ['discovery','mentor']) {
+    const f = mode === 'mentor' ? await mentorFixture(t) : await fixture(t);
+    if (mode === 'discovery') discover(f.config);
+    f.config.options.initialOnly = true;
+    await writeJson(f.configPath, f.config);
+    await assert.rejects(runScopedRepairFromConfig({...f, fetcher:()=>assert.fail('unexpected dispatch')}), /invalid_scoped_config/);
+  }
+});
+
+test('explicitly disabling initial-only preserves the existing fallback result', async t => {
+  const f = await fixture(t, `export const verify = (_files, {expectedTests}) => ({valid:true, passed:false, assertions:expectedTests});`);
+  f.config.options.initialOnly = false;
+  await writeJson(f.configPath, f.config);
+  let calls = 0;
+  const summary = await runScopedRepairFromConfig({...f, fetcher:async (url, options)=>{calls++;return fetcher(url,options);}});
+  assert.equal(calls, 3);
+  assert.equal(summary.passed, false);
+  assert.equal(summary.failedCandidateRetained, undefined);
+  assert.equal((await json(join(f.outputDirectory, 'result.json'))).failedCandidate, undefined);
+});
+
+
+test('CLI retains a verified complete candidate assembled after a truncated peer', async t => {
+  const f = await fixture(t, `export const verify = (_files, {expectedTests}) => ({valid:true, passed:false, assertions:expectedTests});`);
+  Object.assign(f.config.options, {initialOnly:true, verifyCompletedWorkersOnTruncation:true});
+  await writeJson(f.configPath, f.config);
+  let calls = 0;
+  const summary = await runScopedRepairFromConfig({...f, fetcher: async (_, options) => {
+    const payload = response(JSON.parse(options.body));
+    if (++calls === 1) payload.choices[0] = {finish_reason:'length', message:{role:'assistant',content:''}};
+    return Response.json(payload, {headers:{'x-clawrouter-upstream-provider':'example'}});
+  }});
+  assert.equal(calls, 2);
+  assert.equal(summary.passed, false);
+  assert.equal(summary.failedCandidateRetained, true);
+  const result = await json(join(f.outputDirectory, 'result.json'));
+  assert.deepEqual(result.failedCandidate.files, [{path:'a.txt',content:'broken\n'},{path:'b.txt',content:'fixed\n'}]);
+  assert.deepEqual(result.failedCandidate.verification.omittedWorkerIds, ['worker-0']);
+  assert.equal(result.failedCandidate.verification.passed, false);
+});

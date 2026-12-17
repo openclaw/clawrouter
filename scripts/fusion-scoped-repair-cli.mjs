@@ -18,7 +18,7 @@ const hash = value => createHash('sha256').update(value).digest('hex');
 const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const count = value => Number.isSafeInteger(value) && value >= 0;
 const optionNames = ['maxCompletionTokens', 'reasoningEffort', 'deadlineMs', 'relocateUniqueSearch', 'completeLineIndentation', 'completePartialLineIndentation', 'recoverSearchLabels',
-  'editFormat', 'initialStrategy', 'preserveLineBoundaries', 'repairWorkerOnCompileFailure', 'repairWorkerOnTestFailure', 'repairWorkerOnAdmissionFailure', 'verifyCompletedWorkersOnTruncation', 'maxWorkerRepairs', 'workerRepairSource', 'workerRepairOriginalContext', 'requireCompilerVerification'];
+  'editFormat', 'initialStrategy', 'initialOnly', 'preserveLineBoundaries', 'repairWorkerOnCompileFailure', 'repairWorkerOnTestFailure', 'repairWorkerOnAdmissionFailure', 'verifyCompletedWorkersOnTruncation', 'maxWorkerRepairs', 'workerRepairSource', 'workerRepairOriginalContext', 'requireCompilerVerification'];
 const configNames = ['version', 'root', 'files', 'contextFiles', 'workers', 'fallbackModel', 'workerRepairModel', 'workerRepairReasoningEffort',
   'instruction', 'expectedTests', 'budget', 'verifierModule', 'options', 'nativeMessages', 'mentor', 'discovery', 'outputTokenFields', 'goDependencyContext'];
 const fail = code => { throw new Error(code); };
@@ -101,6 +101,9 @@ function validateDiscovery(config) {
 function validateConfig(config) {
   if (!object(config)) fail('invalid_scoped_config');
   const discovering = config.discovery !== undefined;
+  if (config.options?.initialOnly !== undefined
+    && (typeof config.options.initialOnly !== 'boolean'
+      || config.options.initialOnly && (discovering || config.mentor !== undefined))) fail('invalid_scoped_config');
   if (config.options?.initialStrategy !== undefined
     && (!['scoped', 'joint'].includes(config.options.initialStrategy)
       || config.options.initialStrategy === 'joint' && (discovering || config.mentor !== undefined))) fail('invalid_scoped_config');
@@ -329,7 +332,7 @@ export async function runScopedRepairFromConfig({configPath, catalogPath, output
       task: {editPaths}, originals, contextFiles, expectedDigests, instruction: config.instruction,
       workers, fallbackModel: config.fallbackModel, workerRepairModel: config.workerRepairModel,
       workerRepairReasoningEffort: config.workerRepairReasoningEffort,
-      expectedTests: config.expectedTests, verify, signal: executionSignal, initialOnly: failedOnlyMentor});
+      expectedTests: config.expectedTests, verify, signal: executionSignal, initialOnly: failedOnlyMentor || config.options?.initialOnly === true});
     const failedCandidate = result.failedCandidate;
     const beforeMentor = config.mentor ? {passed: result.passed,
       files: structuredClone(failedOnlyMentor && !result.passed ? failedCandidate?.files : result.files)} : null;
@@ -388,6 +391,7 @@ export async function runScopedRepairFromConfig({configPath, catalogPath, output
     return {passed: result.passed, costMicros: result.costMicros,
       spentOrReservedMicros: config.budget.priorCostMicros + ledger.total(), attempts: ledger.attempts.length,
       costBasis: result.costBasis,
+      ...(config.options?.initialOnly ? {failedCandidateRetained: Boolean(result.failedCandidate)} : {}),
       ...(result.mentor?.budgetBlocked ? {budgetBlocked: true, unknownCostMicros: result.mentor.unknownCostMicros} : {}),
       ...(config.mentor ? {reviewStatus: result.mentor?.reviewStatus ?? 'not-run', mentorSummary: result.mentor.summary} : {}),
       ...(discovery ? {discoveryCostMicros: discovery.costMicros, discoveredFiles: editPaths} : {})};
