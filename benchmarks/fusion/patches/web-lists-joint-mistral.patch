@@ -1,0 +1,67 @@
+--- a/command/issue.go
++++ b/command/issue.go
+@@ -39,7 +39,7 @@
+ 	issueCmd.AddCommand(issueListCmd)
+ 	issueListCmd.Flags().StringP("assignee", "a", "", "Filter by assignee")
+ 	issueListCmd.Flags().StringSliceP("label", "l", nil, "Filter by labels")
+-	issueListCmd.Flags().StringP("state", "s", "open", "Filter by state: {open|closed|all}")
++issueListCmd.Flags().BoolP("web", "w", false, "Open the browser to list issues")
+ 	issueListCmd.Flags().IntP("limit", "L", 30, "Maximum number of issues to fetch")
+ 	issueListCmd.Flags().StringP("author", "A", "", "Filter by author")
+ 	issueListCmd.Flags().String("mention", "", "Filter by mention")
+@@ -130,6 +130,17 @@
+ 		return err
+ 	}
+ 
++	web, err := cmd.Flags().GetBool("web")
++	if err != nil {
++		return err
++	}
++
++	if web {
++		openURL := generateRepoURL(baseRepo, "issues")
++		cmd.Printf("Opening %s in your browser.\n", displayURL(openURL))
++		return utils.OpenInBrowser(openURL)
++	}
++
+ 	state, err := cmd.Flags().GetString("state")
+ 	if err != nil {
+ 		return err
+--- a/command/pr.go
++++ b/command/pr.go
+@@ -40,7 +40,7 @@
+ 
+ 	prCmd.AddCommand(prListCmd)
+ 	prListCmd.Flags().IntP("limit", "L", 30, "Maximum number of items to fetch")
+-	prListCmd.Flags().StringP("state", "s", "open", "Filter by state: {open|closed|merged|all}")
++prListCmd.Flags().BoolP("web", "w", false, "Open the browser to list pull requests")
+ 	prListCmd.Flags().StringP("base", "B", "", "Filter by base branch")
+ 	prListCmd.Flags().StringSliceP("label", "l", nil, "Filter by label")
+ 	prListCmd.Flags().StringP("assignee", "a", "", "Filter by assignee")
+@@ -191,7 +191,7 @@
+ }
+ 
+ func prList(cmd *cobra.Command, args []string) error {
+-	ctx := contextForCommand(cmd)
++	ctx := contextForCommand(ctx)
+ 	apiClient, err := apiClientForContext(ctx)
+ 	if err != nil {
+ 		return err
+@@ -200,6 +200,17 @@
+ 	baseRepo, err := determineBaseRepo(apiClient, cmd, ctx)
+ 	if err != nil {
+ 		return err
++	}
++
++	web, err := cmd.Flags().GetBool("web")
++	if err != nil {
++		return err
++	}
++
++	if web {
++		openURL := generateRepoURL(baseRepo, "pulls")
++		cmd.Printf("Opening %s in your browser.\n", displayURL(openURL))
++		return utils.OpenInBrowser(openURL)
+ 	}
+ 
+ 	limit, err := cmd.Flags().GetInt("limit")
