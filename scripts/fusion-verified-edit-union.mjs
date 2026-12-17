@@ -47,8 +47,16 @@ export async function composeScopedEdits({ task, originals, expectedDigests, wor
     .map(path => byPath.get(path).id), checks: 1, reason: null };
 }
 
-export async function mergeVerifiedEdits({ task, originals, expectedDigests, candidates, verify, maxVerifications = 32 }) {
+function editRejectionStatus(error) {
+  return error instanceof assert.AssertionError && error.message === 'overlapping_anchored_edits' ? 'overlap'
+    : error instanceof assert.AssertionError && error.message === 'edit_payload_too_large' ? 'payload-limit'
+    : error.message === 'invalid_edit_path_or_size' ? 'file-limit' : null;
+}
+
+export async function mergeVerifiedEdits({ task, originals, expectedDigests, candidates, verify, maxVerifications = 32,
+  tryUnionWithoutBase = false }) {
   assert.equal(typeof verify, 'function', 'missing_edit_verifier');
+  assert.equal(typeof tryUnionWithoutBase, 'boolean', 'invalid_union_without_base_option');
   assert.ok(Array.isArray(candidates) && candidates.length > 0 && candidates.length <= 8, 'invalid_edit_candidates');
   assert.ok(Number.isSafeInteger(maxVerifications) && maxVerifications >= candidates.length && maxVerifications <= 128,
     'invalid_verification_limit');
@@ -74,8 +82,34 @@ export async function mergeVerifiedEdits({ task, originals, expectedDigests, can
   for (const candidate of prepared) verifiedCandidates.push({ id: candidate.id, passed: await check(candidate.files) });
   const passing = prepared.filter(candidate => verifiedCandidates.find(row => row.id === candidate.id).passed)
     .sort((a, b) => a.costMicros - b.costMicros || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
-  if (!passing.length) return { baseId: null, files: null, edits: [], contributors: [], decisions: [], checks,
-    verifiedCandidates, budgetExhausted: false };
+  if (!passing.length) {
+    const empty = () => ({ baseId: null, files: null, edits: [], contributors: [], decisions: [], checks,
+      verifiedCandidates, budgetExhausted: false });
+    if (!tryUnionWithoutBase) return empty();
+    const edits = [], contributors = [], seen = new Set();
+    for (const candidate of prepared) {
+      for (const edit of candidate.edits) {
+        const identity = JSON.stringify([edit.path, edit.startLine, edit.search, edit.replace]);
+        if (seen.has(identity)) continue;
+        seen.add(identity);
+        edits.push(edit);
+        if (!contributors.includes(candidate.id)) contributors.push(candidate.id);
+      }
+    }
+    const rejected = status => ({ ...empty(), unionAttempt: { status, contributors } });
+    if (contributors.length < 2) return rejected('insufficient-contributors');
+    if (edits.length > 8) return rejected('edit-limit');
+    let files;
+    try { files = apply(edits); }
+    catch (error) {
+      const status = editRejectionStatus(error);
+      if (!status) throw error;
+      return rejected(status);
+    }
+    if (checks === maxVerifications) return { ...rejected('budget-exhausted'), budgetExhausted: true };
+    if (!await check(files)) return rejected('verification-failed');
+    return { ...empty(), files, edits, contributors, unionAttempt: { status: 'accepted', contributors } };
+  }
   const base = passing[0], contributors = [base.id], decisions = [];
   let edits = base.edits, files = base.files, budgetExhausted = false;
   donors: for (const donor of prepared) {
@@ -86,9 +120,7 @@ export async function mergeVerifiedEdits({ task, originals, expectedDigests, can
       let next;
       try { next = apply(proposed); }
       catch (error) {
-        const status = error instanceof assert.AssertionError && error.message === 'overlapping_anchored_edits' ? 'overlap'
-          : error instanceof assert.AssertionError && error.message === 'edit_payload_too_large' ? 'payload-limit'
-          : error.message === 'invalid_edit_path_or_size' ? 'file-limit' : null;
+        const status = editRejectionStatus(error);
         if (!status) throw error;
         decisions.push({ ...identity, status }); continue;
       }

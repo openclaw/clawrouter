@@ -57,6 +57,27 @@ partial verifier does not establish correctness. This operator needs prospective
 evaluation against direct models and same-model controls before any production
 quality or cost claim.
 
+### Try a complete union without a passing draft
+
+Set `tryUnionWithoutBase: true` on `mergeVerifiedEdits` or
+`runEditUnionWorkflow` to try one additional candidate when every complete
+draft fails the public verifier. The default remains `false`.
+
+This path combines all supplied edits in their original order, deduplicates
+identical edits, and requires distinct contributions from at least two drafts.
+Conflicting edits or combined edit, payload and file limits reject the union
+before verification. The helper does not search subsets, rewrite edits, or make
+another model call. The single union verification counts against
+`maxVerifications`; an exhausted budget returns no candidate.
+
+An accepted union has non-null `files`, `baseId: null` and
+`unionAttempt.status: 'accepted'`. Inspect `files` to determine whether there is
+a selected candidate; a null `baseId` alone no longer means failure when this
+option is enabled. `unionAttempt` also records rejection reasons and the draft
+IDs contributing distinct edits. With a passing original draft, the normal
+base-and-donor algorithm is unchanged. This capability has focused contract
+tests, not a demonstrated fresh benchmark gain.
+
 ## Generate a bounded candidate pool
 
 `runEditUnionWorkflow` from `scripts/fusion-edit-union-workflow.mjs` connects

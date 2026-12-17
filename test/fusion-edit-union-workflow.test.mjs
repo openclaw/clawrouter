@@ -40,6 +40,22 @@ test('generates an independent pool and charges both candidates before combining
   assert.equal(result.checks, 4);
 });
 
+test('can combine two failing drafts without another generation or charge', async () => {
+  let calls = 0;
+  const result = await runEditUnionWorkflow(options({ tryUnionWithoutBase: true,
+    invoke: async ({ id }) => {
+      calls++;
+      return { edits: id === 'small' ? small : [edit(2, 'b=0;', 'b=2;')], costMicros: 2 };
+    },
+    verify: async ({ files }) => files[0].content === 'a=1;\nb=2;\nc=0;\n',
+  }));
+  assert.equal(calls, 2);
+  assert.equal(result.costMicros, 4);
+  assert.equal(result.files[0].content, 'a=1;\nb=2;\nc=0;\n');
+  assert.equal(result.checks, 3);
+  assert.equal(result.unionAttempt.status, 'accepted');
+});
+
 test('rejects stale source and inadmissible model budgets before calling a model', async () => {
   let calls = 0;
   const invoke = async () => { calls++; throw Error('unexpected call'); };
@@ -49,6 +65,7 @@ test('rejects stale source and inadmissible model budgets before calling a model
   await assert.rejects(runEditUnionWorkflow(options({ budgetMicros: 9, invoke })), /candidate_pool_over_budget/);
   await assert.rejects(runEditUnionWorkflow(options({ models: [options().models[0], options().models[0]], invoke })), /invalid_candidate_id/);
   await assert.rejects(runEditUnionWorkflow(options({ maxVerifications: 1, invoke })), /invalid_verification_limit/);
+  await assert.rejects(runEditUnionWorkflow(options({ tryUnionWithoutBase: 'true', invoke })), /invalid_union_without_base_option/);
   assert.equal(calls, 0);
 });
 

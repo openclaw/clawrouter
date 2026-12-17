@@ -39,6 +39,95 @@ test('returns no source when every complete candidate fails verification', async
   assert.equal(result.checks, 2);
 });
 
+test('optionally verifies one complete union when only complementary drafts fail', async () => {
+  const candidates = [base(), { id: 'other', costMicros: 3, edits: [edit(2, 'b=0;', 'b=2;')] }];
+  const result = await mergeVerifiedEdits({ task, originals, expectedDigests, candidates, tryUnionWithoutBase: true,
+    verify: async files => files[0].content === 'a=1;\nb=2;\nc=0;\n' });
+  assert.equal(result.baseId, null);
+  assert.equal(result.files[0].content, 'a=1;\nb=2;\nc=0;\n');
+  assert.equal(result.checks, 3);
+  assert.deepEqual(result.verifiedCandidates, [{ id: 'small', passed: false }, { id: 'other', passed: false }]);
+  assert.deepEqual(result.unionAttempt, { status: 'accepted', contributors: ['small', 'other'] });
+});
+
+test('does not accept or retry a complete union that fails its verifier', async () => {
+  const result = await mergeVerifiedEdits({ task, originals, expectedDigests, candidates: [base(), donor()],
+    tryUnionWithoutBase: true, verify: async () => false });
+  assert.equal(result.files, null);
+  assert.equal(result.checks, 2);
+  assert.equal(result.unionAttempt.status, 'overlap');
+  const compatible = await mergeVerifiedEdits({ task, originals, expectedDigests,
+    candidates: [base(), { id: 'other', costMicros: 3, edits: [edit(2, 'b=0;', 'b=2;')] }],
+    tryUnionWithoutBase: true, verify: async () => false });
+  assert.equal(compatible.files, null);
+  assert.equal(compatible.checks, 3);
+  assert.equal(compatible.unionAttempt.status, 'verification-failed');
+});
+
+test('deduplicates shared edits and requires a distinct contribution from two drafts', async () => {
+  const checked = [];
+  const result = await mergeVerifiedEdits({ task, originals, expectedDigests, tryUnionWithoutBase: true,
+    candidates: [base(), { id: 'other', costMicros: 3, edits: [...base().edits, edit(2, 'b=0;', 'b=2;')] }],
+    verify: async files => { checked.push(files[0].content); return false; } });
+  assert.equal(result.checks, 3);
+  assert.equal(checked[2], 'a=1;\nb=2;\nc=0;\n');
+  assert.equal(result.unionAttempt.status, 'verification-failed');
+  for (const candidates of [[base()], [base(), { ...base(), id: 'duplicate' }]]) {
+    const identical = await mergeVerifiedEdits({ task, originals, expectedDigests, candidates,
+      tryUnionWithoutBase: true, verify: async () => false });
+    assert.equal(identical.checks, candidates.length);
+    assert.equal(identical.unionAttempt.status, 'insufficient-contributors');
+  }
+});
+
+test('keeps the normal passing-base path when the option is enabled', async () => {
+  const result = await mergeVerifiedEdits({ task, originals, expectedDigests, candidates: [base(), donor()],
+    tryUnionWithoutBase: true,
+    verify: async files => files[0].content.includes('a=1;') && files[0].content.includes('c=0;') });
+  assert.equal(result.baseId, 'small');
+  assert.equal(result.files[0].content, 'a=1;\nb=2;\nc=0;\n');
+  assert.equal(result.unionAttempt, undefined);
+});
+
+test('enforces combined edit, payload and file limits before verifying a no-base union', async () => {
+  for (const kind of ['edit', 'payload', 'file']) {
+    const lines = kind === 'edit' ? Array.from({ length: 9 }, (_, i) => `v${i}=0;`)
+      : kind === 'payload' ? ['a'.repeat(15000), 'b'.repeat(15000)] : ['a', 'b', 'x'.repeat(250000)];
+    const source = [{ path: 'src/value.js', content: lines.join('\n') + '\n' }];
+    const candidates = kind === 'edit' ? [
+      { id: 'first', costMicros: 1, edits: lines.slice(0, 8).map((line, i) => edit(i + 1, line, `v${i}=1;`)) },
+      { id: 'second', costMicros: 1, edits: [edit(9, lines[8], 'v8=1;')] },
+    ] : [
+      { id: 'first', costMicros: 1, edits: [edit(1, lines[0], 'c'.repeat(kind === 'payload' ? 15000 : 8000))] },
+      { id: 'second', costMicros: 1, edits: [edit(2, lines[1], 'd'.repeat(kind === 'payload' ? 15000 : 8000))] },
+    ];
+    const result = await mergeVerifiedEdits({ task, originals: source, expectedDigests: sourceDigests(source), candidates,
+      tryUnionWithoutBase: true, verify: async () => false });
+    assert.equal(result.files, null);
+    assert.equal(result.checks, 2);
+    assert.equal(result.unionAttempt.status, `${kind}-limit`);
+  }
+});
+
+test('does not exceed the verifier budget for a union without a passing base', async () => {
+  const result = await mergeVerifiedEdits({ task, originals, expectedDigests,
+    candidates: [base(), { id: 'other', costMicros: 3, edits: [edit(2, 'b=0;', 'b=2;')] }],
+    tryUnionWithoutBase: true, maxVerifications: 2, verify: async () => false });
+  assert.equal(result.files, null);
+  assert.equal(result.checks, 2);
+  assert.equal(result.budgetExhausted, true);
+  assert.equal(result.unionAttempt.status, 'budget-exhausted');
+});
+
+test('validates the union option before verification', async () => {
+  let checks = 0;
+  for (const tryUnionWithoutBase of [null, 1, 'true']) {
+    await assert.rejects(mergeVerifiedEdits({ task, originals, expectedDigests, candidates: [base()],
+      tryUnionWithoutBase, verify: async () => { checks++; return true; } }), /invalid_union_without_base_option/);
+  }
+  assert.equal(checks, 0);
+});
+
 test('stops at the verifier budget and retains the passing base', async () => {
   let calls = 0;
   const result = await mergeVerifiedEdits({ task, originals, expectedDigests, candidates: [base(), donor()], maxVerifications: 2,
