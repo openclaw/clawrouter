@@ -1,0 +1,238 @@
+{
+  "schema": 1,
+  "kind": "fresh-fixed-order-dayjs-context-comparison",
+  "task": "https://github.com/iamkun/dayjs/pull/938",
+  "issue": "https://github.com/iamkun/dayjs/issues/936",
+  "base": "72cdb20552dd5af6c2295bf52075ba19cceb000f",
+  "ordinalInCohort": 2,
+  "runtimeCommit": "1e63c57c920db1acc64345215d15437c3c5cc5b8",
+  "promotion": false,
+  "generalCapabilityGainDemonstrated": false,
+  "calls": 4,
+  "costMicros": 33220,
+  "usage": [
+    {
+      "id": "cheap-initial",
+      "costMicros": 1507,
+      "cacheNeutralMicros": 1384
+    },
+    {
+      "id": "mentor-review",
+      "costMicros": 6671,
+      "cacheNeutralMicros": 5366
+    },
+    {
+      "id": "mentor-review",
+      "costMicros": 6676,
+      "cacheNeutralMicros": 5370
+    },
+    {
+      "id": "strong-initial",
+      "costMicros": 18366,
+      "cacheNeutralMicros": 15904
+    }
+  ],
+  "policy": {
+    "cheapModel": "openai/gpt-6-luna",
+    "criticModel": "openai/gpt-6.1-sol",
+    "strongModel": "openai/gpt-6.1-sol",
+    "maximumModelCalls": 6,
+    "outputTokens": 4096,
+    "criticOutputTokens": 2048,
+    "criticContextBytes": 32768,
+    "stageBudgetMicros": 4000000,
+    "priorBudget": "budget-reconciliation-20261217-dayjs-context-v898.json",
+    "criticOrder": [
+      "full",
+      "changed"
+    ],
+    "contextModes": {
+      "changed": "changed-regions",
+      "full": "prefer-full-after"
+    },
+    "deduplication": "identical initial context projections and review settings share one result; record overlapping logical costs",
+    "caseOrdinal": 2
+  },
+  "context": {
+    "full": {
+      "status": "ready",
+      "bytes": 5368,
+      "requestBytes": 9466,
+      "wireBytes": 9487,
+      "maxBytes": 32768,
+      "selection": {
+        "requestedMode": "prefer-full-after",
+        "selectedMode": "full-after"
+      },
+      "coverage": {
+        "scope": "editable-candidate-only",
+        "kind": "full-candidate",
+        "changedPaths": [
+          "src/plugin/localeData/index.js"
+        ],
+        "omittedUnchangedPaths": []
+      }
+    },
+    "changed": {
+      "status": "ready",
+      "bytes": 5373,
+      "requestBytes": 9471,
+      "wireBytes": 9492,
+      "maxBytes": 32768,
+      "coverage": {
+        "scope": "editable-candidate-only",
+        "kind": "all-changed-regions",
+        "changedPaths": [
+          "src/plugin/localeData/index.js"
+        ],
+        "omittedUnchangedPaths": []
+      }
+    }
+  },
+  "reviews": {
+    "full": {
+      "status": "empty",
+      "findingCount": 0,
+      "costIncludingSharedCheapMicros": 8178
+    },
+    "changed": {
+      "status": "empty",
+      "findingCount": 0,
+      "costIncludingSharedCheapMicros": 8183
+    }
+  },
+  "scope": {
+    "untouchedOriginalTests": 152,
+    "publicTests": 13,
+    "officialAndOriginalTests": 153,
+    "secondaryAuditTests": 3,
+    "countsOverlap": true,
+    "fullRepositorySuite": false
+  },
+  "scores": {
+    "cheap": {
+      "publicAndOriginalPassed": true,
+      "officialPass": 153,
+      "officialFail": 0,
+      "officialAccepted": true,
+      "secondaryAuditPass": 3
+    },
+    "changed": {
+      "publicAndOriginalPassed": true,
+      "officialPass": 153,
+      "officialFail": 0,
+      "officialAccepted": true,
+      "secondaryAuditPass": 3
+    },
+    "full": {
+      "publicAndOriginalPassed": true,
+      "officialPass": 153,
+      "officialFail": 0,
+      "officialAccepted": true,
+      "secondaryAuditPass": 3
+    },
+    "strong": {
+      "publicAndOriginalPassed": true,
+      "officialPass": 153,
+      "officialFail": 0,
+      "officialAccepted": true,
+      "secondaryAuditPass": 3
+    },
+    "changedPolicy": {
+      "publicAndOriginalPassed": true,
+      "officialPass": 153,
+      "officialFail": 0,
+      "officialAccepted": true,
+      "secondaryAuditPass": 3
+    },
+    "fullPolicy": {
+      "publicAndOriginalPassed": true,
+      "officialPass": 153,
+      "officialFail": 0,
+      "officialAccepted": true,
+      "secondaryAuditPass": 3
+    },
+    "failureOnly": {
+      "publicAndOriginalPassed": true,
+      "officialPass": 153,
+      "officialFail": 0,
+      "officialAccepted": true,
+      "secondaryAuditPass": 3
+    }
+  },
+  "logicalCostsMicros": {
+    "cheap": 1507,
+    "changedReview": 8183,
+    "fullReview": 8178,
+    "strong": 18366
+  },
+  "secondaryAudit": {
+    "timing": "after reference source audit, before model inference",
+    "selectionBasis": "reference omitted fallback for a locale without weekStart",
+    "modelFeedback": false,
+    "officialScoreUnaffected": true,
+    "independentlySampled": false,
+    "referencePass": 0,
+    "referenceTotal": 3,
+    "cheapPass": 3,
+    "strongPass": 3
+  },
+  "sourceReview": {
+    "complete": true,
+    "finding": "No relevant P0-P2 in either candidate; nonmutating rotation, missing-start fallback, default/month APIs preserved.",
+    "cheapExtraInstanceBooleanSupport": "outside frozen global API scope; not counted as a gain"
+  },
+  "dependencies": {
+    "reuses": "dayjs-ordinal-deps.package-lock.json",
+    "reason": "same original compiler/test ranges and Babel config; pinned Moment2.27 satisfies source ^2.22",
+    "newInstall": false
+  },
+  "native": {
+    "testContainers": 19,
+    "allRetired": true,
+    "allTestWorkspacesRemoved": true
+  },
+  "artifacts": [
+    {
+      "path": "dayjs-order-cheap.patch",
+      "sha256": "b1e69b5c42f13a2d445e0d4555070c1716de120d6f434dce528ac2b6c97a3a9e"
+    },
+    {
+      "path": "dayjs-order-strong.patch",
+      "sha256": "76441c851aaffbdf641d89fa2b02924c7824b610fba9c6a72a7e6038a77c6197"
+    },
+    {
+      "path": "dayjs-order-reference.patch",
+      "sha256": "961aca79906c72e424a19a85dbcd1a0f6ee2a4c89afa4e52ce327d22034580f7"
+    },
+    {
+      "path": "dayjs-order-public.test.js",
+      "sha256": "581d3b3987f79ac5394e6e968bfbd5e77b9234a37d581d14c535aefa5c7674f6"
+    },
+    {
+      "path": "dayjs-order-audit.test.js",
+      "sha256": "1a5782bfd2bc44ee70383378963b2b12ee84df2762295cedba9cb4ec69fbad8f"
+    },
+    {
+      "path": "dayjs-order-official-tests.patch",
+      "sha256": "d71605ad2e54126bd424857d4d3135390ee989bf91afe8fe7aabd9642373f2a3"
+    }
+  ],
+  "evidenceHashes": {
+    "inference-freeze-v899.json": "5fc0a7066bcdf4342abe699e1c6e18bf1bd7d196f7e7fbc20f96acc623353b50",
+    "trial-v899/result.json": "44b9d0c8ea036b6edd8ef6e08eb5b666038ce3397172ac5c5a8289be7fe59efe",
+    "trial-v899/ledger.json": "5521a264cc97271764e04d71e3f09158e5849837129bd87d2fbee335c0c3d160",
+    "trial-v899/responses.jsonl": "3e9b0dde1991b70d59ba3ce5170f50ae68531c2ee7146b5b49d90791308be3ca",
+    "trial-v899/selection.json": "afce2af67b39358f8071aa8c60be9f23024d9865fbcaa5919eb8dd9d37221fc1",
+    "trial-v899/selection-seal.json": "d3e29e8c6d46fa71fc011c4a27e1294651d20bd4e1c4376fa8f5e6d2256f3073",
+    "audit-policy.json": "9df1ab2800a97bdc87ef50ac2582c19e53bfed19f6528362018d763f090b8c29"
+  },
+  "unknownMicros": 0,
+  "campaignRemainingMicros": 38398753,
+  "costBasis": "gateway_client_estimate",
+  "limitations": [
+    "Neither critic changed the candidate; no collaboration-quality gain.",
+    "Secondary probe was selected after reference audit; it is not a new independently sampled task.",
+    "Raw captures private; hashes do not reproduce billing."
+  ]
+}
