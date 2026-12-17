@@ -6,6 +6,7 @@ import { useConsole } from "./console-controller-context";
 
 const day = 86_400_000;
 const date = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+const weekday = new Intl.DateTimeFormat("en-US", { weekday: "short", timeZone: "UTC" });
 const count = (n: number) => n.toLocaleString("en-US");
 
 function valid(value: DailyUsage, owner: string | null) {
@@ -80,6 +81,7 @@ function DailyTotals({ owner, period }: { owner: string | null; period: number }
         <span style={{ height: `${100 * d.calls / peak}%`, minHeight: d.calls ? 2 : 0 }} />
       </div>)}
     </div>
+    {period === 7 && <div className="dayLabels" aria-hidden="true">{days.map(row => <span key={row.dayStartMs}>{weekday.format(row.dayStartMs)}</span>)}</div>}
     <div className="dailyRange"><span>{date.format(days[0].dayStartMs)}</span><span>Calls per day · UTC</span><span>Today so far</span></div>
     <details>
       <summary>Daily totals <time dateTime={new Date(data.readAt).toISOString()}>Read {new Date(data.readAt).toISOString().slice(11, 16)} UTC</time></summary>

@@ -1,50 +1,45 @@
-/* Patchboard design tokens: copper signal accent on graphite ink (dark)
-   and blueprint-paper porcelain (light). Archivo Variable carries the UI
-   voice (width axis: condensed labels, extended display); Spline Sans Mono
-   carries every numeral, code path, and stencil label. */
-
 :root {
   color-scheme: light dark;
 
   --font-sans: "Archivo Variable", "Archivo", "Helvetica Neue", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Spline Sans Mono Variable", "Spline Sans Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
-  --canvas: #f2f0ea;
-  --panel: #fbfaf7;
+  --canvas: #f6f7fb;
+  --panel: #ffffff;
   --surface-raised: #ffffff;
-  --surface-muted: #f0ede5;
-  --surface-hover: #ebe7dd;
-  --surface-translucent: rgb(251 250 247 / 0.94);
+  --surface-muted: #f5f6fa;
+  --surface-hover: #edf0f6;
+  --surface-translucent: rgb(246 247 251 / .97);
 
-  --ink: #1b1d20;
-  --text: #43474c;
-  --muted: #62666c;
-  --faint: #9599a0;
+  --ink: #151b2b;
+  --text: #384357;
+  --muted: #59667b;
+  --faint: #69758b;
 
-  --line: #ded9cd;
-  --line-strong: #b5afa0;
+  --line: #e1e5ed;
+  --line-strong: #bfc7d6;
 
-  --accent: #bc3c08;
-  --accent-hover: #98300a;
+  --accent: #5143cf;
+  --accent-hover: #3d32b3;
   --accent-contrast: #ffffff;
-  --accent-wash: #f5e3d3;
-  --accent-soft: #f8efe4;
+  --accent-wash: #e7e5ff;
+  --accent-soft: #f1efff;
 
-  --action: #1b1d20;
-  --action-hover: #34383f;
-  --action-contrast: #f7f5f0;
+  --action: var(--accent);
+  --action-hover: var(--accent-hover);
+  --action-contrast: var(--accent-contrast);
 
-  --ok: #17734a;
-  --ok-wash: #e0efe4;
-  --warn: #8f5f06;
-  --warn-wash: #f7eed2;
-  --bad: #b3341f;
-  --bad-wash: #f8e7e1;
-  --info-wash: #e9ecf1;
+  --ok: #087557;
+  --ok-wash: #e3f7ef;
+  --warn: #8a4c08;
+  --warn-wash: #fff3da;
+  --bad: #b12d3c;
+  --bad-wash: #fff0f0;
+  --info-wash: #edf1f8;
 
   --code-bg: #17191d;
   --code-fg: #edeee9;
-  --track: #e1dcd0;
+  --track: #e6e9f2;
   --shadow: rgb(27 29 32 / 0.09);
 
   --hero-ink: #17191d;
@@ -52,12 +47,14 @@
   --hero-text: #f0eee8;
   --hero-muted: #a3a7ad;
 
-  --composer-bg: #faf9f5;
+  --composer-bg: #ffffff;
 
-  --radius: 4px;
-  --radius-tag: 2px;
-  --header-height: 48px;
-  --sidebar-width: 216px;
+  --radius: 8px;
+  --panel-radius: 15px;
+  --gutter: clamp(16px, 2vw, 32px);
+  --radius-tag: 6px;
+  --header-height: 76px;
+  --sidebar-width: 232px;
 
   color: var(--text);
   background: var(--canvas);
@@ -73,42 +70,42 @@
 :root[data-theme="dark"] {
   color-scheme: dark;
 
-  --canvas: #0c0e11;
-  --panel: #121418;
-  --surface-raised: #191c21;
-  --surface-muted: #16181d;
-  --surface-hover: #1e2127;
-  --surface-translucent: rgb(18 20 24 / 0.92);
+  --canvas: #101218;
+  --panel: #191c24;
+  --surface-raised: #202430;
+  --surface-muted: #161922;
+  --surface-hover: #272c38;
+  --surface-translucent: rgb(16 18 24 / .97);
 
-  --ink: #ecede9;
-  --text: #c2c5c9;
-  --muted: #8e9298;
-  --faint: #63676d;
+  --ink: #f1f3fa;
+  --text: #cdd3e1;
+  --muted: #a6b0c3;
+  --faint: #97a3bc;
 
-  --line: #24272d;
-  --line-strong: #3c4048;
+  --line: #313745;
+  --line-strong: #485264;
 
-  --accent: #ff7847;
-  --accent-hover: #ff9066;
-  --accent-contrast: #1c0e07;
-  --accent-wash: rgb(255 120 71 / 0.16);
-  --accent-soft: rgb(255 120 71 / 0.08);
+  --accent: #afa6ff;
+  --accent-hover: #c6c1ff;
+  --accent-contrast: #191438;
+  --accent-wash: #36315d;
+  --accent-soft: #292648;
 
-  --action: #ecede9;
-  --action-hover: #ffffff;
-  --action-contrast: #101216;
+  --action: var(--accent);
+  --action-hover: var(--accent-hover);
+  --action-contrast: var(--accent-contrast);
 
-  --ok: #4cc98a;
-  --ok-wash: rgb(76 201 138 / 0.14);
-  --warn: #e3b25c;
-  --warn-wash: rgb(227 178 92 / 0.14);
-  --bad: #f0705a;
-  --bad-wash: rgb(240 112 90 / 0.14);
-  --info-wash: rgb(126 156 216 / 0.14);
+  --ok: #6ee1ba;
+  --ok-wash: #133c33;
+  --warn: #ffcc82;
+  --warn-wash: #402e1c;
+  --bad: #ff9a9f;
+  --bad-wash: #49232f;
+  --info-wash: #282e3c;
 
   --code-bg: #08090b;
   --code-fg: #e6e7e3;
-  --track: #23262c;
+  --track: #303745;
   --shadow: rgb(0 0 0 / 0.5);
 
   --hero-ink: #101216;
@@ -116,13 +113,7 @@
   --hero-text: #f0eee8;
   --hero-muted: #9da1a7;
 
-  --composer-bg: #101216;
+  --composer-bg: #202430;
 }
 
-:root[data-theme="dark"] ::selection {
-  background: rgb(255 120 71 / 0.32);
-}
-
-::selection {
-  background: rgb(194 65 12 / 0.22);
-}
+::selection { background: var(--accent-wash); color: var(--ink); }

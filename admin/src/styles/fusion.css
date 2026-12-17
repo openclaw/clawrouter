@@ -43,7 +43,7 @@
 
 .fusionPresets span, .fusionPresets small {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.4;
 }
 
@@ -66,7 +66,7 @@
   gap: 4px;
   padding: 14px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .fusionReadiness-empty strong {
@@ -94,14 +94,14 @@
 .fusionReadinessHeader strong,
 .fusionReadinessEstimate strong {
   color: var(--ink);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .fusionReadinessHeader span,
 .fusionReadinessEstimate span,
 .fusionReadinessEstimate small {
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .fusionReadinessHeader code,
@@ -128,7 +128,7 @@
 .fusionReadinessCalls article > b {
   color: var(--muted);
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: 12px;
 }
 
 .fusionReadinessCalls article.ready > span {
@@ -149,7 +149,7 @@
 .fusionReadinessCalls strong {
   overflow: hidden;
   color: var(--ink);
-  font-size: 10px;
+  font-size: 12px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -157,7 +157,7 @@
 .fusionReadinessCalls small,
 .fusionReadinessCalls em {
   color: var(--muted);
-  font-size: 9px;
+  font-size: 12px;
   font-style: normal;
 }
 
@@ -174,7 +174,7 @@
 .fusionInspector textarea {
   min-height: 92px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 @media (max-width: 760px) {

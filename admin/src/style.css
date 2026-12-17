@@ -9,17 +9,24 @@
 @import "./styles/fusion.css";
 
 /* Subscription quota uses the same semantic surfaces in both themes. */
-.subscriptionsScreen { display: grid; gap: 12px; }
-.subscriptionSummary, .subscriptionCard { padding: 16px; min-width: 0; background: var(--panel); border: 1px solid var(--line); }
+.subscriptionSummary, .subscriptionCard { padding: 20px; }
+.subscriptionsScreen > .panel:not(.subscriptionSummary) { padding-inline: 6px; }
+.subscriptionCard { display: flex; flex-direction: column; gap: 8px; align-items: stretch; }
+.subscriptionCard > button { align-self: flex-start; }
+.subscriptionCard .subscriptionMetrics { margin-top: auto; }
+.subscriptionCard header { padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.subscriptionSearch { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.subscriptionSearch small { color: var(--muted); margin-left: 6px; font-size: 12px; }
+.subscriptionSearch input { max-width: 320px; }
 .subscriptionSummary h2, .subscriptionCard h2 { margin-bottom: 8px; }
 .subscriptionToolbar, .subscriptionMetrics, .subscriptionHeadroom { display: flex; flex-wrap: wrap; gap: 12px; }
-.subscriptionToolbar { align-items: end; margin-bottom: 12px; }
+.subscriptionToolbar { align-items: end; margin-bottom: 18px; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
 .subscriptionToolbar label:not(.checkLabel) { display: grid; gap: 6px; }
 .subscriptionHeadroom { margin: 12px 0; }
-.subscriptionHeadroom > div { flex: 1 1 140px; border-left: 3px solid var(--accent); padding: 4px 12px; display: grid; gap: 5px; }
+.subscriptionHeadroom > div { flex: 1 1 140px; background: var(--accent-soft); border-radius: var(--radius); padding: 12px; display: grid; gap: 5px; }
 .subscriptionMetrics { padding: 14px 0; border-top: 1px solid var(--line); }
-.subscriptionMetrics span { flex: 1 1 120px; font-size: 12px; }
-.subscriptionMetrics strong { display: block; font-size: 20px; font-variant-numeric: tabular-nums; }
+.subscriptionMetrics span { flex: 1 1 105px; font-size: 12px; color: var(--muted); }
+.subscriptionMetrics strong { display: block; overflow-wrap: anywhere; color: var(--ink); font-size: 22px; font-variant-numeric: tabular-nums; }
 .subscriptionGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 12px; }
 .subscriptionCard header, .quotaLabel { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
 .subscriptionCard h2 { margin: 0; overflow-wrap: anywhere; }
@@ -30,15 +37,16 @@
 .subscriptionEligibility { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 12px; }
 @media (max-width: 600px) { .subscriptionToolbar label:not(.checkLabel) { width: 100%; } .subscriptionCard header { align-items: start; flex-wrap: wrap; } }
 
-.capsView { padding: 20px; min-width: 0; }
-.capsTable { overflow-x: auto; }
+.capsView { margin: 0 var(--gutter) var(--gutter); padding: 0 18px 18px; }
+.capsTable { overflow-x: auto; margin-top: 18px; }
+.capsTable th { font-size: 12px; color: var(--muted); background: var(--surface-muted); }
 .capsTable table { width: 100%; border-collapse: collapse; }
 .capsTable th, .capsTable td { padding: 12px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
 .capEditor { display: grid; gap: 8px; min-width: 150px; }
 .capEditor label { display: grid; gap: 4px; }
 .capEditor label span { font-size: 12px; }
 .capEditor .inlineError { grid-column: 1 / -1; scroll-margin: 8px; }
-.capsDefaults { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.capsDefaults { padding: 18px; margin: 16px 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .capsDefaults .capEditor { align-content: start; }
 .capsTable .capEditor { grid-template-columns: minmax(100px, 1fr) auto; align-items: end; }
 .capsTable .capEditor input { grid-column: 1; }
@@ -47,7 +55,7 @@
   .capsDefaults { grid-template-columns: 1fr; }
   .capsTable table, .capsTable tbody, .capsTable tr, .capsTable th, .capsTable td { display: block; }
   .capsTable thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .capsTable tr { margin-top: 16px; border: 1px solid var(--line); }
+  .capsTable tr + tr { border-top: 4px solid var(--surface-muted); }
   .capsTable td::before { content: attr(data-label); font-size: 12px; text-transform: capitalize; }
   .capsTable td:last-child { overflow-wrap: anywhere; border-bottom: 0; }
 }

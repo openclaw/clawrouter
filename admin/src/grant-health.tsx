@@ -1,3 +1,5 @@
+import { refreshExpiryWarning } from "../../shared/refresh-expiry";
+import { warningLabels } from "./grant-expiry";
 import { modelEligibility, policyGrants } from "../../shared/subscription-pool";
 import type { AccessPolicy, UpstreamGrant } from "./ui-types";
 
@@ -20,7 +22,7 @@ export function degradedPools(policies: AccessPolicy[], grants: UpstreamGrant[])
   });
 }
 
-export function GrantRefreshHealth({ grant }: { grant: UpstreamGrant }) {
+export function GrantRefreshHealth({ grant, compact = false }: { grant: UpstreamGrant; compact?: boolean }) {
   const diagnosis = grant.refreshDiagnosis;
   if (!diagnosis && grant.credentialStatus !== "reauth_required" && !grant.hasRefreshToken) return null;
   const failure = diagnosis?.failure;
@@ -29,6 +31,7 @@ export function GrantRefreshHealth({ grant }: { grant: UpstreamGrant }) {
     : settling ? "Local settlement pending — provider refresh will not be replayed"
     : refreshAtRisk(grant) ? "Refresh at risk — automatic replay stopped"
     : !grant.usable ? "Refresh unavailable" : failure ? "Refresh delayed" : null;
+  if (compact) return <p>{status}{failure && <> · {failure.oauthError} · <time dateTime={failure.lastFailureAt}>{new Date(failure.lastFailureAt).toLocaleString()}</time></>}</p>;
   const lastGood = diagnosis?.lastSuccessfulRefreshAt;
   return <div aria-label="Refresh ownership and health">
     {grant.hasRefreshToken ? <p>Login provenance: {grant.credentialProvenance === "clawrouter_oauth" ? "Minted by ClawRouter OAuth" : "Imported"}.
@@ -47,15 +50,58 @@ export function GrantPoolIncidents({ policies, grants, ready, error, onOpenGrant
   policies: AccessPolicy[]; grants: UpstreamGrant[]; ready: boolean; error: string; onOpenGrant: (grant: UpstreamGrant) => void;
 }) {
   const incidents = degradedPools(policies, grants);
-  if (ready && !error && !incidents.length) return null;
-  return <section className="dashboardPanel" aria-label="Credential maintenance incidents">
-    <h2>Credential maintenance · degraded pools</h2>
-    {!ready || error ? <p role="status">Pool health unavailable or stale. Last known incidents are retained; refresh access data before treating the pool as healthy.</p> : null}
-    {incidents.map(incident => <article key={`${incident.policyId}/${incident.provider}`}>
-      <h3>{incident.policyId} · {incident.provider}</h3>
-      <p>{incident.usable}/{incident.total} grants eligible in the least-available model lane · {incident.blocked.length} refresh-blocked · {incident.reauth.length} require reauthorization. Fallback serving traffic does not resolve this incident.</p>
-      {[...incident.reauth, ...incident.blocked].map(grant => <div key={grant.key}><button type="button" className="buttonSecondary" onClick={() => onOpenGrant(grant)}>Repair {grant.label || grant.tokenRef}</button><GrantRefreshHealth grant={grant} /></div>)}
-    </article>)}
+  const now = Date.now();
+  const issues = new Map<string, { grant: UpstreamGrant; policies: Set<string>; failed: boolean }>();
+  function include(grant: UpstreamGrant, policyId: string, failed: boolean) {
+    const row = issues.get(grant.key) ?? { grant, policies: new Set<string>(), failed: false };
+    row.policies.add(policyId);
+    row.failed ||= failed;
+    issues.set(grant.key, row);
+  }
+  for (const incident of incidents) {
+    for (const grant of [...incident.reauth, ...incident.blocked]) include(grant, incident.policyId, true);
+  }
+  function deadline(grant: UpstreamGrant) {
+    if (!grant.enabled || grant.revokedAt || !grant.hasRefreshToken) return;
+    const warning = refreshExpiryWarning(grant.refreshTokenExpiresAt, now);
+    if (warning !== "unknown" && warning !== "none") return warning;
+  }
+  const expiring = grants.filter(deadline);
+  for (const policy of policies) {
+    if (!policy.enabled) continue;
+    for (const grant of policyGrants(policy, expiring)) include(grant, policy.policyId, false);
+  }
+  const stale = !ready || !!error;
+  if (!stale && !issues.size && !incidents.length) return null;
+  const rows = [...issues.values()].map(row => ({ ...row, warning: deadline(row.grant) }));
+  const reached = rows.filter(row => row.warning === "expired").length;
+  const approaching = rows.filter(row => row.warning && row.warning !== "expired").length;
+  const count = (n: number, label: string) => n ? `${n} deadline${n === 1 ? "" : "s"} ${label}. ` : "";
+  const list = rows.map(({ grant, policies, warning, failed }) => <article key={grant.key} className="loginIssue">
+    <div>
+      <strong>{grant.label || grant.tokenRef}</strong>
+      <p>{[...policies].join(" · ")}</p>
+      {warning && grant.refreshTokenExpiresAt && <div aria-label="Refresh session lifetime">
+        <strong>{warningLabels[warning]}</strong> · <time dateTime={grant.refreshTokenExpiresAt}>{new Date(grant.refreshTokenExpiresAt).toLocaleString()}</time>
+      </div>}
+      {failed && <GrantRefreshHealth grant={grant} compact />}
+    </div>
+    <button type="button" className="buttonSecondary" onClick={() => onOpenGrant(grant)}>
+      {failed ? "Repair" : "Renew"}<span className="srOnly"> {grant.label || grant.tokenRef}</span>
+    </button>
+  </article>);
+  const deadlines = reached + approaching > 0;
+  return <section className="dashboardPanel poolHealth" aria-label="Credential maintenance incidents">
+    <section aria-label={deadlines || stale ? "Pool refresh expiry health" : undefined}>
+      <h2>{deadlines ? "Pool health · login deadlines" : "Credential maintenance · degraded pools"}</h2>
+      {stale && <p role="status">Pool health unavailable or stale. Last known incidents and deadlines may have changed.</p>}
+      {deadlines && <p>{count(reached, "reached")}{count(approaching, "approaching")}Shared logins count once. Fallback does not extend these sessions.</p>}
+      {incidents.map(incident => <p className="poolSummary" key={`${incident.policyId}/${incident.provider}`}>
+        <strong>{incident.policyId} · {incident.provider}</strong> {incident.usable}/{incident.total} grants eligible in the least-available model lane · {incident.blocked.length} refresh-blocked · {incident.reauth.length} require reauthorization
+      </p>)}
+      {incidents.length > 0 && <p>Fallback serving traffic does not resolve this incident.</p>}
+      {list.length > 3 ? <details><summary>Review {list.length} logins</summary>{list}</details> : list}
+    </section>
   </section>;
 }
 

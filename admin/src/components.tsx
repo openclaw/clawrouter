@@ -70,7 +70,7 @@ export const navItems: Array<{ id: View; label: string; icon: IconComponent; sec
   { id: "playground", label: "Playground", icon: FlaskConical, section: "workspace" },
   { id: "policies", label: "Access", icon: KeyRound, section: "admin" },
   { id: "users", label: "Users", icon: Users, section: "admin" },
-  { id: "subscriptions", label: "Subscriptions", icon: Boxes, section: "admin" },
+  { id: "subscriptions", label: "Subscriptions", icon: CreditCard, section: "admin" },
 ];
 
 export function kindIcon(kind: string): IconComponent {
@@ -79,7 +79,7 @@ export function kindIcon(kind: string): IconComponent {
   return Boxes;
 }
 import React from "react";
-import { Boxes, CheckCircle2, CircleSlash2, FlaskConical, KeyRound, LayoutDashboard, Moon, ServerCog, Sun, Users } from "lucide-react";
+import { Boxes, CreditCard, CheckCircle2, CircleSlash2, FlaskConical, KeyRound, LayoutDashboard, Moon, ServerCog, Sun, Users } from "lucide-react";
 import { readinessLabel, readinessTone } from "./domain";
 import type { BrandIcon, IconComponent, OutcomeTone, ProviderReadiness, ServiceOutcome, Theme, View } from "./ui-types";
 

@@ -392,3 +392,18 @@ test("current keys show seven-day activity and disclose IDs on demand", async ({
   await expect(id).toBeHidden();
   expectReadsOnly(state.requests);
 });
+
+test("key search filters names and policies without revealing revoked keys or writing", async ({ page }) => {
+  const state = await member(page);
+  state.keys = Array.from({ length: 7 }, (_, i) => ({ credentialId: `fixture-${i}`, policyId, principalId: "member@example.com", name: `Laptop ${i}`, enabled: i !== 6, active: i !== 6 }));
+  await page.goto("/dashboard/home");
+  const search = page.getByRole("searchbox", { name: "Search keys by name or policy" });
+  await search.fill("laptop 6");
+  await expect(page.getByText("No matching keys.", { exact: false })).toBeVisible();
+  await page.getByLabel(/Show revoked/).check();
+  await expect(page.locator(".myKeysList article")).toHaveCount(1);
+  await expect(page.locator(".myKeysList article")).toContainText("Laptop 6");
+  await search.fill("STUDIO");
+  await expect(page.locator(".myKeysList article")).toHaveCount(7);
+  expectReadsOnly(state.requests);
+});
