@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Preserve configured and discovery-selected read-only context through Fusion mentor review and revision, with content hashes and complete-request size checks.
+
 - Fit Fusion discovery reads to the remaining transcript budget so long reads leave room for final source selection.
 
 - Enforce the Fusion CLI job budget across discovery, repair and mentor calls, instead of resetting the allowance for each stage.
