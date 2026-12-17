@@ -55,6 +55,34 @@ the complete task must pass the trusted local verifier. This may avoid a fallbac
 call; it does not erase the truncated call's cost or change the default behavior.
 Verification receipts identify the omitted workers.
 
+## Resume a retained failed draft
+
+After an explicit `options.initialOnly:true` run retains a complete failed
+candidate, set `resumeFrom` to that output directory (relative to the new job
+file). Keep `options.initialOnly:true`, set `options.workerRepairSource` to
+`"candidate"`, and enable the desired worker repair flags. Use a new output
+directory and carry at least the previous ledger's entire
+`spentOrReservedMicros` into `budget.priorCostMicros`.
+
+Use a trusted local output bundle; hashes record provenance rather than authenticate
+its author. The CLI reads its `inputs.json`, `result.json` and `ledger.json`. Editable
+source and read-only context must match their recorded hashes. Unknown costs,
+blocked ledgers, inconsistent accounting, incomplete candidates and escaped
+file links stop before output creation or model calls. Each saved JSON file is
+limited to 8 MiB; candidate contents together are limited to 512 KiB.
+
+The current verifier checks the retained candidate again before any repair.
+A passing candidate needs no model call; a failed candidate can use the newly
+configured repair model. Initial workers are not called again, and saved pass
+flags never establish acceptance. The new ledger carries prior spend as its
+prefix and records only new attempts. `inputs.json` records saved-file hashes,
+candidate hashes and prior spend; the summary adds `resumed:true`.
+
+This first continuation mode supports explicit scoped workers only. It rejects
+joint, discovery and mentor workflows. The previous bundle and source files stay
+unchanged. A rejected complete candidate can be retained for another explicit
+continuation; an unknown-cost attempt cannot be resumed through this option.
+
 ## Discover files before repairing
 
 An optional `discovery` block lets a model inspect a larger candidate inventory

@@ -2105,3 +2105,161 @@ test('CLI retains a verified complete candidate assembled after a truncated peer
   assert.deepEqual(result.failedCandidate.verification.omittedWorkerIds, ['worker-0']);
   assert.equal(result.failedCandidate.verification.passed, false);
 });
+
+async function retainedResumeFixture(t) {
+  const f = await fixture(t, `export function verify(files, {expectedTests}) {
+    return {valid: true, passed: false, assertions: expectedTests};
+  }`);
+  f.config.options.initialOnly = true;
+  await writeJson(f.configPath, f.config);
+  await runScopedRepairFromConfig({...f, fetcher});
+  const savedDirectory = f.outputDirectory;
+  const savedLedger = await json(join(savedDirectory, 'ledger.json'));
+  f.config.resumeFrom = './result';
+  f.config.options.workerRepairSource = 'candidate';
+  f.config.budget.priorCostMicros = savedLedger.spentOrReservedMicros;
+  f.config.budget.campaignBudgetMicros = f.config.budget.priorCostMicros + f.config.budget.trialBudgetMicros;
+  f.outputDirectory = join(f.root, 'resumed');
+  await writeJson(f.configPath, f.config);
+  return {...f, savedDirectory};
+}
+
+test('CLI resumes a retained draft with fresh verification and no generation calls', async t => {
+  const f = await retainedResumeFixture(t);
+  const prior = await readFile(join(f.savedDirectory, 'result.json'));
+  await writeFile(join(f.root, 'verify.mjs'), verifier);
+  const summary = await runScopedRepairFromConfig({...f, fetcher: () => assert.fail('unexpected generation')});
+  assert.equal(summary.passed, true);
+  assert.equal(summary.resumed, true);
+  assert.equal(summary.costMicros, 0);
+  assert.equal(summary.spentOrReservedMicros, f.config.budget.priorCostMicros);
+  assert.equal(summary.attempts, 0);
+  const inputs = await json(join(f.outputDirectory, 'inputs.json'));
+  const result = await json(join(f.outputDirectory, 'result.json'));
+  assert.equal(inputs.resume.spentOrReservedMicros, f.config.budget.priorCostMicros);
+  assert.deepEqual(inputs.resume.candidateDigests, result.resumedInitialCandidate.expectedDigests);
+  assert.deepEqual(await readFile(join(f.savedDirectory, 'result.json')), prior);
+  assert.equal(await readFile(join(f.root, 'repo/a.txt'), 'utf8'), 'broken\n');
+});
+
+test('CLI repairs a resumed failed draft without regenerating initial workers', async t => {
+  const f = await retainedResumeFixture(t);
+  f.config.options.repairWorkerOnTestFailure = true;
+  await writeJson(f.configPath, f.config);
+  await writeFile(join(f.root, 'verify.mjs'), `export function verify(files, {phase, expectedTests}) {
+    return {valid: true, passed: phase === 'worker-repair', assertions: expectedTests,
+      ...(phase === 'initial' ? {workerRepair: {path: 'a.txt', feedback: 'repair this retained draft'}} : {})};
+  }`);
+  let calls = 0;
+  const summary = await runScopedRepairFromConfig({...f, fetcher: async (_, options) => {
+    calls++;
+    const body = JSON.parse(options.body);
+    assert.match(JSON.stringify(body), /fixed/);
+    const payload = response(body);
+    payload.choices[0].message.content = '{"edits":[]}';
+    return Response.json(payload, {headers: {'x-clawrouter-upstream-provider': 'example'}});
+  }});
+  assert.equal(calls, 1);
+  assert.equal(summary.passed, true);
+  assert.equal(summary.resumed, true);
+  assert.equal(summary.spentOrReservedMicros, f.config.budget.priorCostMicros + summary.costMicros);
+});
+
+test('CLI rejects incompatible resume options before dispatch', async t => {
+  for (const change of [config => {config.resumeFrom = 4;}, config => {delete config.options.initialOnly;},
+    config => {config.options.workerRepairSource = 'original';}, config => {config.options.initialStrategy = 'joint';},
+    config => {config.discovery = {};}, config => {config.mentor = {};}]) {
+    const f = await retainedResumeFixture(t);
+    change(f.config);
+    await writeJson(f.configPath, f.config);
+    await assert.rejects(runScopedRepairFromConfig({...f, fetcher: () => assert.fail('unexpected dispatch')}), /invalid_scoped_config/);
+    await assert.rejects(readFile(join(f.outputDirectory, 'ledger.json')), {code: 'ENOENT'});
+  }
+});
+
+test('CLI rejects stale or incomplete saved drafts before output creation', async t => {
+  const changes = [
+    async f => writeFile(join(f.root, 'repo/a.txt'), 'changed\n'),
+    async f => {const v = await json(join(f.savedDirectory, 'inputs.json')); v.contextDigests = {'foreign.txt': 'bad'}; await writeJson(join(f.savedDirectory, 'inputs.json'), v);},
+    async f => {const v = await json(join(f.savedDirectory, 'result.json')); v.sourceDigests['a.txt'] = 'bad'; await writeJson(join(f.savedDirectory, 'result.json'), v);},
+    async f => {const v = await json(join(f.savedDirectory, 'result.json')); v.passed = true; await writeJson(join(f.savedDirectory, 'result.json'), v);},
+    async f => {const v = await json(join(f.savedDirectory, 'result.json')); v.failedCandidate.files.pop(); await writeJson(join(f.savedDirectory, 'result.json'), v);},
+    async f => {const v = await json(join(f.savedDirectory, 'result.json')); v.failedCandidate.files[1] = v.failedCandidate.files[0]; await writeJson(join(f.savedDirectory, 'result.json'), v);},
+    async f => {const v = await json(join(f.savedDirectory, 'result.json')); v.failedCandidate.files[0].path = '../foreign'; await writeJson(join(f.savedDirectory, 'result.json'), v);},
+    async f => {const v = await json(join(f.savedDirectory, 'result.json')); v.failedCandidate.files[0].content = 'x'.repeat(524289); await writeJson(join(f.savedDirectory, 'result.json'), v);},
+    async f => writeFile(join(f.savedDirectory, 'result.json'), '{'),
+    async f => writeFile(join(f.savedDirectory, 'result.json'), Buffer.from([0xff])),
+    async f => writeFile(join(f.savedDirectory, 'result.json'), 'x'.repeat(8 * 1024 * 1024 + 1)),
+    async f => {await rm(join(f.savedDirectory, 'result.json')); await symlink(join(f.root, 'job.json'), join(f.savedDirectory, 'result.json'));},
+  ];
+  for (const change of changes) {
+    const f = await retainedResumeFixture(t);
+    await change(f);
+    await assert.rejects(runScopedRepairFromConfig({...f, fetcher: () => assert.fail('unexpected dispatch')}), /invalid_scoped_resume/);
+    await assert.rejects(readFile(join(f.outputDirectory, 'ledger.json')), {code: 'ENOENT'});
+  }
+});
+
+test('CLI rejects unknown, undercounted and inconsistent prior spend before dispatch', async t => {
+  const changes = [ledger => {ledger.blocked = true;}, ledger => {ledger.version = 2;},
+    ledger => {ledger.attempts[0].costMicros = null;}, ledger => {ledger.attempts[0].reservationMicros = 0;},
+    ledger => {ledger.spentOrReservedMicros--;}, ledger => {ledger.budget.priorCostMicros--;},
+    ledger => {ledger.attempts[0].costMicros--;}, ledger => {ledger.attempts[0].costMicros = -1;},
+    ledger => {ledger.budget.trialBudgetMicros = 0;}];
+  for (const change of changes) {
+    const f = await retainedResumeFixture(t);
+    const ledger = await json(join(f.savedDirectory, 'ledger.json'));
+    change(ledger);
+    await writeJson(join(f.savedDirectory, 'ledger.json'), ledger);
+    await assert.rejects(runScopedRepairFromConfig({...f, fetcher: () => assert.fail('unexpected dispatch')}), /invalid_scoped_resume/);
+    await assert.rejects(readFile(join(f.outputDirectory, 'ledger.json')), {code: 'ENOENT'});
+  }
+  const f = await retainedResumeFixture(t);
+  f.config.budget.priorCostMicros--;
+  await writeJson(f.configPath, f.config);
+  await assert.rejects(runScopedRepairFromConfig({...f, fetcher: () => assert.fail('unexpected dispatch')}), /invalid_scoped_resume/);
+});
+
+test('CLI resume binds the actual read-only context bytes', async t => {
+  const f = await fixture(t, `export function verify(files, {expectedTests}) {
+    return {valid: true, passed: false, assertions: expectedTests};
+  }`);
+  await writeFile(join(f.root, 'repo/context.txt'), 'first context\n');
+  f.config.contextFiles = ['context.txt'];
+  f.config.options.initialOnly = true;
+  await writeJson(f.configPath, f.config);
+  await runScopedRepairFromConfig({...f, fetcher});
+  const ledger = await json(join(f.outputDirectory, 'ledger.json'));
+  f.config.resumeFrom = './result';
+  f.config.options.workerRepairSource = 'candidate';
+  f.config.budget.priorCostMicros = ledger.spentOrReservedMicros;
+  f.config.budget.campaignBudgetMicros += ledger.spentOrReservedMicros;
+  await writeJson(f.configPath, f.config);
+  await writeFile(join(f.root, 'repo/context.txt'), 'changed context\n');
+  f.outputDirectory = join(f.root, 'resumed');
+  await assert.rejects(runScopedRepairFromConfig({...f, fetcher: () => assert.fail('unexpected dispatch')}), /invalid_scoped_resume/);
+  await assert.rejects(readFile(join(f.outputDirectory, 'ledger.json')), {code: 'ENOENT'});
+});
+
+test('CLI drains a cancelled resumed repair and preserves its uncertain cost', async t => {
+  const f = await retainedResumeFixture(t);
+  f.config.options.repairWorkerOnTestFailure = true;
+  await writeJson(f.configPath, f.config);
+  await writeFile(join(f.root, 'verify.mjs'), `export function verify(files, {expectedTests}) {
+    return {valid: true, passed: false, assertions: expectedTests,
+      workerRepair: {path: 'a.txt', feedback: 'repair the retained draft'}};
+  }`);
+  const controller = new AbortController();
+  let calls = 0;
+  await assert.rejects(runScopedRepairFromConfig({...f, signal: controller.signal, fetcher: async () => {
+    calls++;
+    controller.abort();
+    throw new Error('connection lost after dispatch');
+  }}), /scoped_repair_aborted/);
+  assert.equal(calls, 1);
+  const ledger = await json(join(f.outputDirectory, 'ledger.json'));
+  assert.equal(ledger.blocked, true);
+  assert.equal(ledger.attempts.length, 1);
+  assert.equal(ledger.attempts[0].costMicros, null);
+  assert.equal(ledger.spentOrReservedMicros, f.config.budget.priorCostMicros + ledger.attempts[0].reservationMicros);
+});
