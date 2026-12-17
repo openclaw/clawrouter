@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Let the Fusion repair CLI discover editable files from a larger source inventory, with shared accounting and a verified handoff.
+
 - Record the native CLI file-creation comparison, including passing behavior checks and retained official-test compilation failures.
 
 - Allow opt-in Fusion edit composition when neither complete draft passes, with one bounded verification and no additional model call.

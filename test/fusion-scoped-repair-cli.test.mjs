@@ -56,6 +56,157 @@ function response(body, changes = {}) {
 const fetcher = async (_, options) => Response.json(response(JSON.parse(options.body)), {
   headers: {'x-clawrouter-upstream-provider': 'example'}});
 
+function discover(config, changes = {}) {
+  delete config.workers;
+  config.discovery = {model: 'example/cheap', workerModel: 'example/cheap', maxTurns: 3, maxCompletionTokens: 32,
+    modelInput: {instanceId: 'example__repo-1', repository: 'example/repo', baseCommit: 'a'.repeat(40),
+      issues: [{number: 1, title: 'Fix both values', body: config.instruction}]}, ...changes};
+}
+
+const discovered = {action: 'select', editPaths: ['a.txt', 'b.txt'], readOnlyPaths: [], selectors: ['a.txt', 'b.txt']};
+function discoveryResponse(action) {
+  return Response.json({model: 'cheap', choices: [{finish_reason: 'stop', message: {role: 'assistant', content: JSON.stringify(action)}}],
+    usage: {prompt_tokens: 10, completion_tokens: 5, total_tokens: 15}}, {headers: {'x-clawrouter-upstream-provider': 'example'}});
+}
+
+test('discovers a repair scope from a larger inventory and charges every stage once', async t => {
+  const f = await fixture(t);
+  for (let i = 0; i < 8; i++) {
+    const name = `context-${i}.txt`;
+    await writeFile(join(f.root, 'repo', name), 'keep\n');
+    f.config.files.push(name);
+  }
+  discover(f.config, {readOnlyPaths: f.config.files.slice(2)});
+  await writeJson(f.configPath, f.config);
+  const actions = [{action: 'list'}, {action: 'read', selectors: ['a.txt', 'b.txt']}, discovered];
+  const requests = [];
+  const summary = await runScopedRepairFromConfig({...f, fetcher: async (url, options) => {
+    const body = JSON.parse(options.body);
+    const ledger = await json(join(f.outputDirectory, 'ledger.json'));
+    assert.ok(ledger.attempts.some(row => row.costMicros === null && row.reservationMicros > 0));
+    requests.push(body);
+    return body.response_format.type === 'json_object' ? discoveryResponse(actions.shift()) : fetcher(url, options);
+  }});
+  assert.equal(summary.passed, true);
+  assert.equal(summary.costMicros, 100);
+  assert.equal(summary.discoveryCostMicros, 60);
+  assert.equal(summary.spentOrReservedMicros, 200);
+  assert.deepEqual(summary.discoveredFiles, ['a.txt', 'b.txt']);
+  assert.equal(requests.length, 5);
+  assert.deepEqual(requests.map(r => r.response_format.type), ['json_object', 'json_object', 'json_object', 'json_schema', 'json_schema']);
+  assert.equal((await json(join(f.outputDirectory, 'ledger.json'))).attempts.length, 5);
+  const selection = await json(join(f.outputDirectory, 'discovery.json'));
+  assert.equal(selection.discovery.closed, true);
+  assert.equal(selection.binding.sourceRevision, 'a'.repeat(40));
+  const result = await json(join(f.outputDirectory, 'result.json'));
+  assert.deepEqual(Object.keys(result.sourceDigests), ['a.txt', 'b.txt']);
+  assert.deepEqual(result.files.map(file => file.content), ['fixed\n', 'fixed\n']);
+  assert.equal(Object.keys((await json(join(f.outputDirectory, 'inputs.json'))).sourceDigests).length, 10);
+  for (const path of f.config.files) assert.equal(await readFile(join(f.root, 'repo', path), 'utf8'), path.startsWith('context') ? 'keep\n' : 'broken\n');
+  assert.ok(!(await readFile(join(f.outputDirectory, 'discovery.json'), 'utf8')).includes(f.apiKey));
+  assert.ok(!(await readFile(join(f.outputDirectory, 'discovery.json'), 'utf8')).includes('broken'));
+});
+
+test('discovery configuration errors fail before model calls', async t => {
+  for (const change of [config => { delete config.discovery.workerModel; },
+    config => { config.discovery.modelInput.baseCommit = 'invalid'; },
+    config => { config.discovery.readOnlyPaths = ['outside.txt']; },
+    config => { config.discovery.maxTurns = 0; },
+    config => { config.options.maxCompletionTokens = 0; },
+    config => { config.options.deadlineMs = 0; },
+    config => { config.workers = []; },
+    config => { config.files = {}; }]) {
+    const f = await fixture(t);
+    discover(f.config);
+    change(f.config);
+    await writeJson(f.configPath, f.config);
+    await assert.rejects(runScopedRepairFromConfig({...f, fetcher: () => assert.fail('unexpected model call')}), /invalid_scoped_config/);
+  }
+});
+
+test('rejected read-only selection stops without repair and retains discovery costs', async t => {
+  const f = await fixture(t);
+  discover(f.config, {readOnlyPaths: ['a.txt'], maxTurns: 1});
+  await writeJson(f.configPath, f.config);
+  let calls = 0;
+  await assert.rejects(runScopedRepairFromConfig({...f, fetcher: () => {
+    calls++;
+    return discoveryResponse(discovered);
+  }}), /scoped_repair_failed/);
+  assert.equal(calls, 1);
+  const ledger = await json(join(f.outputDirectory, 'ledger.json'));
+  assert.equal(ledger.attempts[0].costMicros, 20);
+  assert.equal(ledger.blocked, false);
+  const failure = await json(join(f.outputDirectory, 'discovery-failure.json'));
+  assert.equal(failure.toolErrors[0].code, 'discovery_readonly_path');
+  await assert.rejects(readFile(join(f.outputDirectory, 'result.json')), {code: 'ENOENT'});
+});
+
+test('discovery cannot bypass the shared repair budget', async t => {
+  const f = await fixture(t);
+  discover(f.config, {maxTurns: 1});
+  f.config.options.maxCompletionTokens = 20000;
+  f.config.budget.trialBudgetMicros = 30000;
+  await writeJson(f.configPath, f.config);
+  let calls = 0;
+  await assert.rejects(runScopedRepairFromConfig({...f, fetcher: () => {
+    calls++;
+    return discoveryResponse(discovered);
+  }}), /scoped_repair_failed/);
+  assert.equal(calls, 1);
+  assert.equal((await json(join(f.outputDirectory, 'ledger.json'))).attempts.length, 1);
+  await assert.rejects(readFile(join(f.outputDirectory, 'result.json')), {code: 'ENOENT'});
+});
+
+test('cancellation during discovery prevents repair', async t => {
+  const f = await fixture(t), controller = new AbortController();
+  discover(f.config, {maxTurns: 1});
+  await writeJson(f.configPath, f.config);
+  let calls = 0;
+  await assert.rejects(runScopedRepairFromConfig({...f, signal: controller.signal, fetcher: () => {
+    calls++;
+    controller.abort();
+    return discoveryResponse(discovered);
+  }}), /scoped_repair_aborted/);
+  assert.equal(calls, 1);
+  await assert.rejects(readFile(join(f.outputDirectory, 'result.json')), {code: 'ENOENT'});
+});
+
+test('unknown discovery usage keeps its reservation and never starts repair', async t => {
+  const f = await fixture(t);
+  discover(f.config, {maxTurns: 1});
+  await writeJson(f.configPath, f.config);
+  let calls = 0;
+  await assert.rejects(runScopedRepairFromConfig({...f, fetcher: () => {
+    calls++;
+    return Response.json({model: 'cheap', choices: [{finish_reason: 'stop', message: {role: 'assistant',
+      content: JSON.stringify(discovered)}}], secret: 'private-provider-content'});
+  }}), /scoped_repair_failed/);
+  assert.equal(calls, 1);
+  const ledger = await json(join(f.outputDirectory, 'ledger.json'));
+  assert.equal(ledger.blocked, true);
+  assert.equal(ledger.attempts[0].costMicros, null);
+  assert.ok(ledger.attempts[0].reservationMicros > 0);
+  assert.ok(!(await readFile(join(f.outputDirectory, 'failure.json'), 'utf8')).includes('private-provider-content'));
+  await assert.rejects(readFile(join(f.outputDirectory, 'result.json')), {code: 'ENOENT'});
+});
+
+test('discovered workers retain explicit reasoning-effort omission', async t => {
+  const f = await fixture(t);
+  discover(f.config, {maxTurns: 1});
+  f.config.options.reasoningEffort = null;
+  await writeJson(f.configPath, f.config);
+  let repairs = 0;
+  await runScopedRepairFromConfig({...f, fetcher: (url, options) => {
+    const body = JSON.parse(options.body);
+    if (body.response_format.type === 'json_object') return discoveryResponse(discovered);
+    assert.ok(!Object.hasOwn(body, 'reasoning_effort'));
+    repairs++;
+    return fetcher(url, options);
+  }});
+  assert.equal(repairs, 2);
+});
+
 test('CLI repairs through ordinary HTTP, persists reservations before dispatch and leaves source unchanged', async t => {
   const f = await fixture(t), requests = [], errors = [];
   const server = createServer(async (request, reply) => {
@@ -243,6 +394,41 @@ function nativeResponse(body, usageChanges = {}) {
 const mixedFetch = async (url, options, usageChanges) => url.endsWith('/v1/native/anthropic/v1/messages')
   ? Response.json(nativeResponse(JSON.parse(options.body), usageChanges), {headers: {'x-clawrouter-upstream-provider': 'anthropic'}})
   : fetcher(url, options);
+
+test('invalid native discovery and repair routes fail before discovery spends a call', async t => {
+  for (const change of [config => { config.discovery.model = 'anthropic/native'; },
+    config => { config.discovery.workerModel = 'anthropic/native'; config.options.reasoningEffort = 'none'; },
+    config => { config.fallbackModel = 'anthropic/native'; config.options.reasoningEffort = 'minimal'; },
+    config => { config.workerRepairModel = 'anthropic/native'; config.workerRepairReasoningEffort = 'xhigh'; }]) {
+    const f = await nativeFixture(t);
+    discover(f.config, {maxTurns: 1});
+    change(f.config);
+    await writeJson(f.configPath, f.config);
+    await assert.rejects(runScopedRepairFromConfig({...f, fetcher: () => assert.fail('unexpected model call')}), /invalid_scoped_config/);
+    await assert.rejects(readFile(join(f.outputDirectory, 'ledger.json')), {code: 'ENOENT'});
+  }
+});
+
+test('ordinary discovery hands off to supported native workers on the same ledger', async t => {
+  const f = await nativeFixture(t);
+  discover(f.config, {maxTurns: 1, workerModel: 'anthropic/native'});
+  f.config.options.reasoningEffort = null;
+  await writeJson(f.configPath, f.config);
+  const routes = [];
+  const summary = await runScopedRepairFromConfig({...f, fetcher: (url, options) => {
+    const body = JSON.parse(options.body);
+    routes.push(url);
+    if (body.response_format?.type === 'json_object') return discoveryResponse(discovered);
+    assert.ok(!Object.hasOwn(body.output_config ?? {}, 'effort'));
+    return mixedFetch(url, options);
+  }});
+  assert.equal(summary.passed, true);
+  assert.equal(routes.filter(url => url.endsWith('/v1/chat/completions')).length, 1);
+  assert.equal(routes.filter(url => url.endsWith('/v1/native/anthropic/v1/messages')).length, 2);
+  const ledger = await json(join(f.outputDirectory, 'ledger.json'));
+  assert.equal(ledger.attempts.length, 3);
+  assert.equal(ledger.attempts.reduce((total, row) => total + row.costMicros, 0), summary.costMicros);
+});
 
 test('opt-in CLI routes mixed workers through one reserved ledger and publishes verified edits', async t => {
   const f = await nativeFixture(t), calls = [];

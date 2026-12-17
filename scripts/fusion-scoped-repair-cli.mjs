@@ -8,6 +8,8 @@ import {createGatewayMessagesPricing} from './fusion-gateway-messages-pricing.mj
 import {createGatewayMessagesTransport} from './fusion-gateway-messages-transport.mjs';
 import {runGatewayMentoredRepair} from './fusion-gateway-mentored-repair.mjs';
 import {runGatewayScopedRepair} from './fusion-gateway-scoped-repair.mjs';
+import {runGatewaySourceDiscovery} from './fusion-gateway-discovery.mjs';
+import {createDiscoveryRepairPlan} from './fusion-discovery-handoff.mjs';
 import {createGatewayTransport} from './fusion-gateway-transport.mjs';
 import {drainGatewayWorkers} from './fusion-gateway-workers.mjs';
 
@@ -17,7 +19,7 @@ const count = value => Number.isSafeInteger(value) && value >= 0;
 const optionNames = ['maxCompletionTokens', 'reasoningEffort', 'deadlineMs', 'relocateUniqueSearch', 'completeLineIndentation',
   'editFormat', 'preserveLineBoundaries', 'repairWorkerOnCompileFailure', 'repairWorkerOnTestFailure', 'repairWorkerOnAdmissionFailure', 'maxWorkerRepairs', 'workerRepairSource', 'requireCompilerVerification'];
 const configNames = ['version', 'root', 'files', 'contextFiles', 'workers', 'fallbackModel', 'workerRepairModel', 'workerRepairReasoningEffort',
-  'instruction', 'expectedTests', 'budget', 'verifierModule', 'options', 'nativeMessages', 'mentor'];
+  'instruction', 'expectedTests', 'budget', 'verifierModule', 'options', 'nativeMessages', 'mentor', 'discovery'];
 const fail = code => { throw new Error(code); };
 const relative = path => typeof path === 'string' && path.length > 0 && !isAbsolute(path)
   && !/^[A-Za-z]:|[\\\0\r\n]/.test(path) && path.split('/').every(part => part && part !== '.' && part !== '..');
@@ -32,14 +34,73 @@ async function bytes(path, limit) {
   return value;
 }
 
+function validateDiscovery(config) {
+  const discovery = config.discovery;
+  const names = ['model', 'workerModel', 'modelInput', 'readOnlyPaths', 'maxTurns', 'maxPromptBytes',
+    'maxCompletionTokens', 'maxResultBytes', 'maxSelectedBytes', 'deadlineMs', 'maxSourceBytes', 'readOnlyContext', 'reasoningEffort'];
+  const model = value => typeof value === 'string' && /^[A-Za-z0-9_.:-]+\/[A-Za-z0-9_./:-]+$/.test(value) && value.length <= 256;
+  const input = discovery?.modelInput;
+  if (!object(discovery) || !Array.isArray(config.files) || Object.keys(discovery).some(key => !names.includes(key))
+    || !model(discovery.model) || !model(discovery.workerModel) || config.workers !== undefined
+    || config.contextFiles !== undefined && (!Array.isArray(config.contextFiles) || config.contextFiles.length)
+    || !object(input) || typeof input.instanceId !== 'string' || !input.instanceId.length || input.instanceId.length > 256
+    || typeof input.repository !== 'string' || !input.repository.length || input.repository.length > 256
+    || typeof input.baseCommit !== 'string' || !/^[a-f0-9]{40}$/.test(input.baseCommit)
+    || !Array.isArray(input.issues) || !input.issues.length || input.issues.length > 100
+    || input.issues.some(issue => !object(issue) || !Number.isSafeInteger(issue.number) || issue.number < 1
+      || typeof issue.title !== 'string' || typeof issue.body !== 'string')
+    || discovery.readOnlyPaths !== undefined && (!Array.isArray(discovery.readOnlyPaths)
+      || new Set(discovery.readOnlyPaths).size !== discovery.readOnlyPaths.length
+      || discovery.readOnlyPaths.some(path => !relative(path) || !config.files?.includes(path)))
+    || discovery.readOnlyContext !== undefined && !['full', 'selected-windows'].includes(discovery.readOnlyContext)
+    || discovery.reasoningEffort !== undefined && !['none', 'minimal', 'low', 'medium', 'high', 'xhigh'].includes(discovery.reasoningEffort)
+    || !Number.isSafeInteger(config.expectedTests) || config.expectedTests < 1
+    || typeof config.instruction !== 'string' || !config.instruction.trim() || Buffer.byteLength(config.instruction) > 32768) {
+    fail('invalid_scoped_config');
+  }
+  for (const [name, min, max] of [['maxTurns', 1, 32], ['maxPromptBytes', 1024, 262144],
+    ['maxCompletionTokens', 1, 8192], ['maxResultBytes', 1024, 65536], ['maxSelectedBytes', 1024, 262144],
+    ['deadlineMs', 1, 1800000], ['maxSourceBytes', 1024, 524288]]) {
+    if (discovery[name] !== undefined && (!Number.isSafeInteger(discovery[name]) || discovery[name] < min || discovery[name] > max)) {
+      fail('invalid_scoped_config');
+    }
+  }
+  const options = config.options ?? {};
+  for (const name of ['relocateUniqueSearch', 'completeLineIndentation', 'preserveLineBoundaries',
+    'repairWorkerOnCompileFailure', 'repairWorkerOnTestFailure', 'repairWorkerOnAdmissionFailure', 'requireCompilerVerification']) {
+    if (options[name] !== undefined && typeof options[name] !== 'boolean') fail('invalid_scoped_config');
+  }
+  if (options.maxCompletionTokens !== undefined && (!Number.isSafeInteger(options.maxCompletionTokens)
+      || options.maxCompletionTokens < 1 || options.maxCompletionTokens > 32768)
+    || options.deadlineMs !== undefined && (!Number.isSafeInteger(options.deadlineMs) || options.deadlineMs < 1 || options.deadlineMs > 1800000)
+    || options.reasoningEffort !== undefined && options.reasoningEffort !== null
+      && !['none', 'minimal', 'low', 'medium', 'high', 'xhigh'].includes(options.reasoningEffort)
+    || options.editFormat !== undefined && !['anchored', 'line-range'].includes(options.editFormat)
+    || options.preserveLineBoundaries === true && options.editFormat !== 'line-range'
+    || options.completeLineIndentation === true && options.editFormat === 'line-range') fail('invalid_scoped_config');
+  if (config.nativeMessages === true) {
+    if (discovery.model.startsWith('anthropic/')) fail('invalid_scoped_config');
+    const initialEffort = options.reasoningEffort === undefined ? 'medium' : options.reasoningEffort;
+    const repairEffort = config.workerRepairReasoningEffort === undefined ? initialEffort : config.workerRepairReasoningEffort;
+    for (const [id, effort] of [[discovery.workerModel, initialEffort], [config.fallbackModel, initialEffort],
+      [config.workerRepairModel ?? discovery.workerModel, repairEffort]]) {
+      if (typeof id === 'string' && id.startsWith('anthropic/') && effort !== null
+        && !['low', 'medium', 'high'].includes(effort)) fail('invalid_scoped_config');
+    }
+  }
+}
+
 function validateConfig(config) {
-  if (!object(config) || Object.keys(config).some(key => !configNames.includes(key)) || config.version !== 1
+  if (!object(config)) fail('invalid_scoped_config');
+  const discovering = config.discovery !== undefined;
+  if (discovering) validateDiscovery(config);
+  if (Object.keys(config).some(key => !configNames.includes(key)) || config.version !== 1
     || config.root !== undefined && typeof config.root !== 'string'
     || config.nativeMessages !== undefined && typeof config.nativeMessages !== 'boolean'
     || config.workerRepairReasoningEffort !== undefined && config.workerRepairReasoningEffort !== null && !['none', 'minimal', 'low', 'medium', 'high', 'xhigh'].includes(config.workerRepairReasoningEffort)
-    || !Array.isArray(config.files) || !config.files.length || config.files.length > 8 || !config.files.every(relative)
+    || !Array.isArray(config.files) || !config.files.length || config.files.length > (discovering ? 10000 : 8) || !config.files.every(relative)
     || config.contextFiles !== undefined && (!Array.isArray(config.contextFiles) || config.contextFiles.length > 32
-      || !config.contextFiles.every(relative)) || !Array.isArray(config.workers) || !config.workers.length
+      || !config.contextFiles.every(relative)) || !discovering && (!Array.isArray(config.workers) || !config.workers.length)
     || typeof config.verifierModule !== 'string' || !config.verifierModule.endsWith('.mjs')
     || !object(config.budget) || Object.keys(config.budget).sort().join(',') !== 'campaignBudgetMicros,priorCostMicros,trialBudgetMicros'
     || !Object.values(config.budget).every(count) || !config.budget.trialBudgetMicros
@@ -90,12 +151,15 @@ export async function runScopedRepairFromConfig({configPath, catalogPath, output
   signal, fetcher = fetch}) {
   signal?.throwIfAborted();
   if (![configPath, catalogPath, outputDirectory].every(path => typeof path === 'string' && path.length)) fail('invalid_scoped_config');
-  const configFile = await realpath(configPath), configBytes = await bytes(configFile, 65536);
+  const configFile = await realpath(configPath), configBytes = await bytes(configFile, 1048576);
   const catalogBytes = await bytes(catalogPath, 8 * 1024 * 1024);
   let config;
   try { config = JSON.parse(new TextDecoder('utf-8', {fatal: true}).decode(configBytes)); }
   catch { fail('invalid_scoped_config'); }
   validateConfig(config);
+  if (!config.discovery && configBytes.length > 65536) fail('scoped_input_too_large');
+  const executionSignal = config.discovery
+    ? AbortSignal.any([...(signal ? [signal] : []), AbortSignal.timeout(config.options?.deadlineMs ?? 300000)]) : signal;
   const root = await realpath(resolve(dirname(configFile), config.root ?? '.'));
   if (!(await stat(root)).isDirectory()) fail('invalid_scoped_config');
   let sourceBytes = 0;
@@ -104,14 +168,14 @@ export async function runScopedRepairFromConfig({configPath, catalogPath, output
     if (!file.startsWith(root.endsWith(sep) ? root : root + sep)) fail('scoped_source_escape');
     const value = await bytes(file, 524288);
     sourceBytes += value.length;
-    if (sourceBytes > 524288) fail('scoped_input_too_large');
+    if (sourceBytes > (config.discovery ? 128 * 1024 * 1024 : 524288)) fail('scoped_input_too_large');
     return {path, content: new TextDecoder('utf-8', {fatal: true}).decode(value)};
   };
-  const originals = [];
+  let originals = [];
   for (const path of config.files) originals.push(await readSource(path));
-  const contextFiles = [];
+  let contextFiles = [];
   for (const path of config.contextFiles ?? []) contextFiles.push(await readSource(path));
-  const models = [...new Set([...config.workers.map(worker => worker?.model), config.fallbackModel,
+  const models = [...new Set([...(config.discovery ? [config.discovery.model, config.discovery.workerModel] : config.workers.map(worker => worker?.model)), config.fallbackModel,
     ...(config.workerRepairModel === undefined ? [] : [config.workerRepairModel]),
     ...(config.mentor ? [config.mentor.model, config.mentor.workerModel] : [])])];
   let pricing, transport, catalog, nativeModels, ordinaryModels;
@@ -166,7 +230,8 @@ export async function runScopedRepairFromConfig({configPath, catalogPath, output
     await writeFile(next, JSON.stringify(value, null, 2) + '\n', {flag: 'wx', mode: 0o600});
     await rename(next, resolve(output, name));
   };
-  const expectedDigests = Object.fromEntries(originals.map(file => [file.path, hash(file.content)]));
+  let expectedDigests = Object.fromEntries(originals.map(file => [file.path, hash(file.content)]));
+  let editPaths = config.files, workers = config.workers;
   let ledger;
   const persist = async () => {
     await writeFile(resolve(output, 'ledger.next'), JSON.stringify({version: 1, budget: config.budget,
@@ -187,17 +252,37 @@ export async function runScopedRepairFromConfig({configPath, catalogPath, output
     await save('inputs.json', {version: 1, configSha256: hash(configBytes), catalogSha256: hash(catalogBytes),
       verifierSha256: verifierHash, sourceDigests: expectedDigests,
       contextDigests: Object.fromEntries(contextFiles.map(file => [file.path, hash(file.content)])), pricingPins: pricing.pins});
+    let discovery;
+    if (config.discovery) {
+      const settings = config.discovery;
+      discovery = await runGatewaySourceDiscovery({transport, pricing, ledger, trialId: 'scoped-cli-discovery',
+        model: settings.model, modelInput: settings.modelInput, files: originals, readOnlyPaths: settings.readOnlyPaths,
+        maxTurns: settings.maxTurns, maxPromptBytes: settings.maxPromptBytes, maxCompletionTokens: settings.maxCompletionTokens,
+        maxResultBytes: settings.maxResultBytes, maxSelectedBytes: settings.maxSelectedBytes, deadlineMs: settings.deadlineMs,
+        reasoningEffort: settings.reasoningEffort, fitReadResults: true, includeCallBudget: true, signal: executionSignal});
+      const handoff = createDiscoveryRepairPlan({selection: discovery.selection, files: originals,
+        sourceRevision: settings.modelInput.baseCommit, readOnlyPaths: settings.readOnlyPaths,
+        workerModel: settings.workerModel, reasoningEffort: config.options?.reasoningEffort ?? 'medium',
+        maxSourceBytes: settings.maxSourceBytes, readOnlyContext: settings.readOnlyContext ?? 'selected-windows'});
+      originals = handoff.originals;
+      contextFiles = handoff.contextFiles;
+      expectedDigests = handoff.expectedDigests;
+      editPaths = handoff.task.editPaths;
+      workers = handoff.workers.map(worker => ({...worker,
+        ...(config.options?.reasoningEffort === null ? {reasoningEffort: null} : {})}));
+      await save('discovery.json', {...discovery, binding: handoff.binding});
+    }
     let result = await runGatewayScopedRepair({...(config.options ?? {}), transport, pricing, ledger, trialId: 'scoped-cli',
-      task: {editPaths: config.files}, originals, contextFiles, expectedDigests, instruction: config.instruction,
-      workers: config.workers, fallbackModel: config.fallbackModel, workerRepairModel: config.workerRepairModel,
+      task: {editPaths}, originals, contextFiles, expectedDigests, instruction: config.instruction,
+      workers, fallbackModel: config.fallbackModel, workerRepairModel: config.workerRepairModel,
       workerRepairReasoningEffort: config.workerRepairReasoningEffort,
-      expectedTests: config.expectedTests, verify, signal});
+      expectedTests: config.expectedTests, verify, signal: executionSignal});
     if (config.mentor && result.passed) {
       const settings = config.mentor, fullFile = settings.editFormat === 'full-file';
       const reviewed = await runGatewayMentoredRepair({transport, pricing, ledger, trialId: 'scoped-cli-mentor',
-        task: {editPaths: config.files}, originals, files: result.files, initialCostMicros: result.costMicros,
+        task: {editPaths}, originals, files: result.files, initialCostMicros: result.costMicros,
         instruction: config.instruction, models: {mentor: settings.model, worker: settings.workerModel},
-        expectedTests: config.expectedTests, verify, signal, maxContextBytes: settings.maxContextBytes, contextMode: settings.contextMode,
+        expectedTests: config.expectedTests, verify, signal: executionSignal, maxContextBytes: settings.maxContextBytes, contextMode: settings.contextMode,
         normalizeFindingIndentation: settings.normalizeFindingIndentation, revisionContextLines: settings.revisionContextLines,
         maxRevisionContextBytes: settings.maxRevisionContextBytes,
         editFormat: settings.editFormat ?? config.options?.editFormat,
@@ -210,18 +295,22 @@ export async function runScopedRepairFromConfig({configPath, catalogPath, output
       const {files, ...mentor} = reviewed;
       result = {...result, passed: reviewed.passed, files, costMicros: reviewed.costMicros, mentor};
     }
+    if (discovery) result = {...result, costMicros: result.costMicros + discovery.costMicros,
+      discoveryCostMicros: discovery.costMicros, discoveryActions: discovery.discovery.actions.length};
     await drainGatewayWorkers(ledger);
     await Promise.allSettled([...pending]);
     await persist();
     await save('result.json', {...result, sourceDigests: expectedDigests});
     return {passed: result.passed, costMicros: result.costMicros,
       spentOrReservedMicros: config.budget.priorCostMicros + ledger.total(), attempts: ledger.attempts.length,
-      costBasis: result.costBasis, ...(config.mentor ? {reviewStatus: result.mentor?.reviewStatus ?? 'not-run'} : {})};
+      costBasis: result.costBasis, ...(config.mentor ? {reviewStatus: result.mentor?.reviewStatus ?? 'not-run'} : {}),
+      ...(discovery ? {discoveryCostMicros: discovery.costMicros, discoveredFiles: editPaths} : {})};
   } catch (error) {
     await drainGatewayWorkers(ledger);
     await Promise.allSettled([...pending]);
     await persist();
-    const code = signal?.aborted ? 'scoped_repair_aborted' : safeErrors.has(error?.message) ? error.message : 'scoped_repair_failed';
+    const code = executionSignal?.aborted ? 'scoped_repair_aborted' : safeErrors.has(error?.message) ? error.message : 'scoped_repair_failed';
+    if (error?.discovery) await save('discovery-failure.json', error.discovery);
     await save('failure.json', {error: code, blocked: ledger.blocked,
       spentOrReservedMicros: config.budget.priorCostMicros + ledger.total()});
     throw new Error(code);
