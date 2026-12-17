@@ -12,6 +12,8 @@
 
 - Record the Fusion queue-observer creation and recovery study, including preserved failures, CLI regression checks and full model-call costs.
 
+- Record the CLI lifecycle Fusion comparison, including the rejected fallback, full workflow cost and unchanged final checks.
+
 - Support line-range edits alongside explicit creations in gateway Fusion, normalizing them against frozen source before verification.
 
 - Resume admitted Fusion file operations for verification and scoped corrections without repeating draft model calls.
