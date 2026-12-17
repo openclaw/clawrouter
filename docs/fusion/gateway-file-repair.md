@@ -1,0 +1,52 @@
+# Gateway repair with explicit file creation
+
+`runGatewayFileRepair` is an opt-in gateway workflow for tasks that add files.
+Use the existing `runGatewayScopedRepair` for its existing edit-only API.
+
+Inputs include `task: { editPaths, createPaths }`, immutable `originals` and
+`expectedDigests` for existing editable files, `sourceRevision`, the complete
+source `inventory`, and its `creationContract`. Assign one `{ id, path, model }`
+worker to each editable or creatable path, and pin all worker/fallback models in
+the supplied gateway pricing object. The invocation uses the existing spend
+ledger and gateway transport; it does not select a provider or allocate compute.
+
+Each worker receives existing editable source with original line anchors or an
+explicit absent creation path. Every response contains `edits` and `creations`.
+A worker may operate only on its assigned path. The eight-operation allowance is
+divided by task path order; total serialized operations remain bounded by the
+creation admission contract. Existing source and absent targets are never
+represented as interchangeable empty files.
+
+The verifier receives the whole `{ files, edits, creations, creationContract }`
+candidate, plus `{ phase, signal }`. It must return a complete verdict with
+`valid`, `passed`, and exactly the configured `expectedTests` assertion count.
+Explicit compiler failures use `kind: 'compile-failed'`, `passed: false` and zero
+assertions. Missing/incomplete evidence stops execution. For native tests,
+materialize this candidate with [the native workspace factory](file-workspace.md)
+inside the verifier, then close that workspace after the test runner exits.
+The caller owns sandboxing and test isolation.
+
+Failed composition or verification invokes one fresh joint fallback. Optional
+`repairWorkerOnFailure` enables one correction round for rejected worker payloads
+or verifier hints (`workerRepair: { path, feedback }`, or `workerRepairs`).
+`maxWorkerRepairs` bounds the number of corrected workers (default one). Optional
+`repairFallbackOnFailure` enables one correction when failed fallback verification
+returns `fallbackRepair: { feedback }`. Feedback totals are bounded to 12 KB.
+Corrections replace complete operation batches against the same frozen source
+and absence contract. They cannot authorize new paths.
+
+Every model call, including a rejected response or correction, passes through
+reservation and settlement. Unknown costs retain reservations and stop the run;
+refusals stop without retry. Successful results expose `candidate`, gateway cost
+estimates, attempts, admission outcomes, and complete verification verdicts.
+These are client estimates, not provider billing receipts.
+
+This API supports anchored edits and original-coordinate corrections. It does
+not enable source windows, line-range edits, saved-candidate resume, automatic
+directory creation, or a production routing default.
+
+For a costed control on the same task, `strategy: 'joint'` skips every worker
+call and sends one complete request to the fallback model. It uses the same
+source contract, verifier, accounting and optional fallback correction.
+`strategy: 'scoped'` is the default. Compare actual attempt costs; the joint
+control's skipped initial phase has zero model calls and zero cost.

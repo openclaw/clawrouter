@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Add an opt-in gateway Fusion workflow for explicit file creations, complete-candidate verification and bounded corrections.
+
 - Materialize complete Fusion edit and creation candidates in isolated native workspaces with explicit cleanup outcomes.
 
 - Add explicit absence-bound file-creation admission for Fusion, sharing existing edit operation and payload limits.

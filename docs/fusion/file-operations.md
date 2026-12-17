@@ -34,3 +34,6 @@ schema does not automatically use this API.
 
 For native verification, [materialize the complete candidate](file-workspace.md)
 in a task-owned source copy before running its checks.
+
+Use the opt-in [gateway file-repair workflow](gateway-file-repair.md) to produce
+these operations with scoped workers and a joint fallback.

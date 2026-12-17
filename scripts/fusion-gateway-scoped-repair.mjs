@@ -25,7 +25,7 @@ const editRejectionReason = error => {
   return editRejectionReasons.has(reason) ? reason : 'invalid_edits';
 };
 
-function verificationOutcome(value, expectedTests) {
+export function verificationOutcome(value, expectedTests) {
   if (value?.valid !== true || typeof value.passed !== 'boolean'
     || ['skipped', 'cancelled', 'todo'].some(key => value[key] !== undefined && value[key] !== 0)) {
     throw new Error('gateway_verification_incomplete');

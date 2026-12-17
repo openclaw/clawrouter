@@ -1,0 +1,192 @@
+import assert from 'node:assert/strict';
+import { anchoredSources, applyAnchoredEdits, createAnchoredEditSchema } from './fusion-anchored-edits.mjs';
+import { admitFileCreations } from './fusion-file-creations.mjs';
+import { composeFileOperations } from './fusion-file-operations.mjs';
+import { verificationOutcome } from './fusion-gateway-scoped-repair.mjs';
+import { createGatewayWorkerInvoker, drainGatewayWorkers } from './fusion-gateway-workers.mjs';
+import { runNativeCascade } from './fusion-native-cascade.mjs';
+import { hasNativeSafetyNotice } from './fusion-native-provider.mjs';
+
+function operationSchema(editPaths, createPaths, limit) {
+  const schema = createAnchoredEditSchema({ editPaths: editPaths.length ? editPaths : createPaths });
+  schema.required = ['edits', 'creations'];
+  schema.properties.edits.minItems = 0;
+  schema.properties.edits.maxItems = editPaths.length ? limit : 0;
+  schema.properties.creations = { type: 'array', minItems: createPaths.length, maxItems: createPaths.length,
+    items: { type: 'object', required: ['path', 'content'], additionalProperties: false,
+      properties: { path: { type: 'string', enum: createPaths.length ? createPaths : editPaths },
+        content: { type: 'string', maxLength: 16000 } } } };
+  return schema;
+}
+
+export async function runGatewayFileRepair({ transport, pricing, ledger, trialId, task, originals, expectedDigests,
+  sourceRevision, inventory, creationContract, instruction, workers, fallbackModel, verify, expectedTests,
+  contextFiles = [], maxCompletionTokens = 8192, reasoningEffort = 'medium', deadlineMs = 300000,
+  repairWorkerOnFailure = false, maxWorkerRepairs = 1, repairFallbackOnFailure = false, strategy = 'scoped', signal }) {
+  assert.ok(typeof verify === 'function' && Number.isSafeInteger(expectedTests) && expectedTests > 0
+    && typeof instruction === 'string' && instruction.trim() && Buffer.byteLength(instruction) <= 32768
+    && Number.isSafeInteger(deadlineMs) && deadlineMs > 0 && deadlineMs <= 1800000
+    && typeof repairWorkerOnFailure === 'boolean' && typeof repairFallbackOnFailure === 'boolean'
+    && Number.isSafeInteger(maxWorkerRepairs) && maxWorkerRepairs >= 1 && maxWorkerRepairs <= 8
+    && ['scoped', 'joint'].includes(strategy)
+    && (signal === undefined || signal instanceof AbortSignal), 'invalid_gateway_file_repair');
+  const frozen = structuredClone({ task, originals, expectedDigests, sourceRevision, inventory, creationContract, workers, contextFiles });
+  const { task: scope, originals: source, expectedDigests: digests, workers: roster, contextFiles: context } = frozen;
+  assert.ok(pricing?.costBasis === 'gateway_client_estimate' && Array.isArray(pricing.pins), 'invalid_gateway_file_pricing');
+  const pinned = new Set(pricing.pins.map(pin => pin.model));
+  assert.ok(pinned.has(fallbackModel) && Array.isArray(roster) && roster.every(worker => pinned.has(worker?.model)), 'gateway_repair_model_unpinned');
+  await composeFileOperations({ ...frozen, workers: roster.map(worker => ({ id: worker.id, path: worker.path, operations: null })),
+    verify: () => assert.fail('preflight_must_not_verify') });
+  assert.ok(Array.isArray(context) && context.length <= 32 && context.every(file => file && typeof file.path === 'string'
+    && file.path && typeof file.content === 'string') && new Set([...source, ...context].map(file => file.path)).size === source.length + context.length
+    && !context.some(file => scope.createPaths.includes(file.path))
+    && [...source, ...context].reduce((bytes, file) => bytes + Buffer.byteLength(file.content), 0) <= 524288,
+  'invalid_gateway_file_context');
+  const paths = [...scope.editPaths, ...scope.createPaths];
+  const limits = roster.map(worker => Math.floor(8 / roster.length) + Number(paths.indexOf(worker.path) < 8 % roster.length));
+  const request = (id, model, ownedPath, limit = 8) => {
+    const editPaths = ownedPath ? scope.editPaths.filter(path => path === ownedPath) : scope.editPaths;
+    const createPaths = ownedPath ? scope.createPaths.filter(path => path === ownedPath) : scope.createPaths;
+    const schema = operationSchema(editPaths, createPaths, limit);
+    return { id, body: { model, max_completion_tokens: maxCompletionTokens, reasoning_effort: reasoningEffort,
+      response_format: { type: 'json_schema', json_schema: { name: 'file_repair', strict: true, schema } },
+      messages: [{ role: 'system', content: 'Return only JSON with edits and creations arrays. Existing files use anchored edits: startLine is the 1-based original line, and search must match verbatim at column 1. All coordinates refer to the frozen original. For every declared absent path, return exactly one creation with its complete UTF-8 content. Do not create other paths, invent empty originals, or edit read-only files. Return empty edits when no existing-file change is needed.' },
+        { role: 'user', content: JSON.stringify({ instruction,
+          editableFiles: editPaths.length ? anchoredSources({ editPaths }, source.filter(file => editPaths.includes(file.path))) : [],
+          createPaths, creationContract: frozen.creationContract,
+          readOnlyFiles: [...source.filter(file => !editPaths.includes(file.path)), ...context] }) }] } };
+  };
+  const initial = roster.map((worker, index) => request(worker.id, worker.model, worker.path, limits[index]));
+  const fallback = request('fusion-fallback', fallbackModel);
+  for (const item of [...(strategy === 'scoped' ? initial : []), fallback]) {
+    const amount = pricing.quote(transport.prepare(item.body));
+    assert.ok(Number.isSafeInteger(amount) && amount >= 0, 'gateway_repair_quote_invalid');
+  }
+  const invoke = createGatewayWorkerInvoker({ transport, ledger, trialId, quote: pricing.quote, estimate: pricing.estimate });
+  const attempts = [], admissions = [], verifications = [];
+  let hints = [], fallbackHint;
+  const admit = (row, ownedPath, phase, limit = 8) => {
+    const receipt = row.receipt;
+    if (receipt.disposition === 'refused' || hasNativeSafetyNotice(receipt.content)) throw new Error('provider_refused');
+    const record = { id: row.id, phase, path: ownedPath, status: 'rejected' }; admissions.push(record);
+    if (receipt.disposition !== 'complete') { record.reason = 'response_incomplete'; return null; }
+    let body;
+    try { body = JSON.parse(receipt.content); } catch { record.reason = 'invalid_json'; return null; }
+    try {
+      assert.ok(body && Object.keys(body).sort().join(',') === 'creations,edits'
+        && Array.isArray(body.edits) && Array.isArray(body.creations), 'invalid_file_operations');
+      const editPaths = ownedPath ? scope.editPaths.filter(path => path === ownedPath) : scope.editPaths;
+      const createPaths = ownedPath ? scope.createPaths.filter(path => path === ownedPath) : scope.createPaths;
+      assert.ok(body.edits.every(edit => editPaths.includes(edit?.path))
+        && body.creations.every(creation => createPaths.includes(creation?.path)), 'worker_scope_escape');
+      const admitted = admitFileCreations({ contract: frozen.creationContract, sourceRevision: frozen.sourceRevision,
+        inventory: frozen.inventory, ...body, maxOperations: limit });
+      assert.equal(admitted.creations.length, createPaths.length, 'incomplete_creations');
+      if (body.edits.length) applyAnchoredEdits({ editPaths }, source.filter(file => editPaths.includes(file.path)),
+        Object.fromEntries(editPaths.map(path => [path, digests[path]])), body.edits);
+      record.status = 'admitted';
+      return { edits: body.edits, creations: admitted.creations };
+    } catch (error) {
+      if (error.code !== 'ERR_ASSERTION' && !['invalid_edits', 'invalid_edit_path_or_size'].includes(error.message)) throw error;
+      record.reason = 'invalid_file_operations'; return null;
+    }
+  };
+  const hint = value => value && typeof value === 'object' && !Array.isArray(value)
+    && Object.keys(value).sort().join(',') === 'feedback,path' && paths.includes(value.path)
+    && typeof value.feedback === 'string' && value.feedback.trim() && Buffer.byteLength(value.feedback) <= 12000;
+  const check = async (candidate, phase, callSignal) => {
+    let outcome;
+    try { outcome = await verify(structuredClone(candidate), { phase, signal: callSignal }); }
+    catch { throw new Error('gateway_verification_failed'); }
+    const tests = verificationOutcome(outcome, expectedTests);
+    if (phase === 'initial' && repairWorkerOnFailure) {
+      const single = outcome.workerRepair, multiple = outcome.workerRepairs;
+      if (single !== undefined || multiple !== undefined) {
+        let requested;
+        try { requested = structuredClone(single !== undefined ? [single] : multiple); }
+        catch { throw new Error('invalid_gateway_worker_repair'); }
+        assert.ok(!tests.passed && !(single !== undefined && multiple !== undefined)
+          && Array.isArray(requested) && requested.length && requested.length <= maxWorkerRepairs && requested.every(hint)
+          && new Set(requested.map(item => item.path)).size === requested.length
+          && requested.reduce((bytes, item) => bytes + Buffer.byteLength(item.feedback), 0) <= 12000, 'invalid_gateway_worker_repair');
+        hints = requested;
+      }
+    }
+    if (phase === 'fallback' && repairFallbackOnFailure) {
+      const raw = outcome.fallbackRepair;
+      if (raw !== undefined) {
+        let value;
+        try { value = structuredClone(raw); }
+        catch { throw new Error('invalid_gateway_fallback_repair'); }
+        assert.ok(!tests.passed && value && Object.keys(value).join(',') === 'feedback'
+          && typeof value.feedback === 'string' && value.feedback.trim() && Buffer.byteLength(value.feedback) <= 12000,
+        'invalid_gateway_fallback_repair');
+        fallbackHint = value.feedback;
+      }
+    }
+    verifications.push({ phase, ...tests });
+    return tests;
+  };
+  const track = (group, phase) => attempts.push(...group.attempts.map(attempt => ({ phase, ...attempt })));
+  const candidateFor = operations => ({ files: [...(operations.edits.length ? applyAnchoredEdits(scope, source, digests, operations.edits) : source), ...operations.creations],
+    ...operations, creationContract: frozen.creationContract });
+  try {
+    const result = await runNativeCascade({ draftModel: 'scoped-workers', fallbackModel, expectedTests,
+      deadlineMs, signal, fallbackMode: 'fresh', draftAttempts: 1, fallbackAttempts: 1,
+      invokeAndVerify: async ({ phase, signal: callSignal }) => {
+        if (phase === 'initial' && strategy === 'joint') return { artifact: null, tests: null, costMicros: 0 };
+        const group = await invoke(phase === 'initial' ? initial : [fallback], { signal: callSignal });
+        track(group, phase); let costMicros = group.costMicros;
+        if (phase === 'initial') {
+          const latest = [...group.receipts];
+          const batches = group.receipts.map((row, index) => ({ id: roster[index].id, path: roster[index].path,
+            operations: admit(row, roster[index].path, phase, limits[index]) }));
+          const combine = async checkPhase => {
+            try { return await composeFileOperations({ ...frozen, workers: batches,
+              verify: async candidate => (await check(candidate, checkPhase, callSignal)).passed }); }
+            catch (error) {
+              if (error.code !== 'ERR_ASSERTION' || error.message.split('\n')[0] !== 'creation_payload_limit') throw error;
+              return { passed: false, files: null };
+            }
+          };
+          const rejected = batches.flatMap((batch, index) => batch.operations === null ? [index] : []);
+          if (repairWorkerOnFailure && rejected.length && rejected.length <= maxWorkerRepairs
+            && rejected.every(index => group.receipts[index].receipt.disposition === 'complete')) {
+            hints = rejected.map(index => ({ path: roster[index].path, feedback: 'Your operation batch was rejected. Return the complete exact edits/creations schema for your assigned path, within its operation quota.' }));
+          }
+          let combined = await combine(phase);
+          if (!combined.passed && hints.length) {
+            const repairs = hints.map(item => {
+              const index = roster.findIndex(worker => worker.path === item.path), repair = structuredClone(initial[index]);
+              repair.id = `fusion-worker-repair-${index}`;
+              repair.body.messages.push({ role: 'assistant', content: latest[index].receipt.content },
+                { role: 'user', content: 'Correct your complete operation batch using this public feedback. Coordinates still refer to the frozen original.\n' + item.feedback });
+              return { index, request: repair };
+            });
+            const repaired = await invoke(repairs.map(item => item.request), { signal: callSignal });
+            track(repaired, 'worker-repair'); costMicros += repaired.costMicros;
+            for (const [i, repair] of repairs.entries()) batches[repair.index].operations = admit(repaired.receipts[i], roster[repair.index].path, 'worker-repair', limits[repair.index]);
+            combined = await combine('worker-repair');
+          }
+          return { artifact: combined.passed ? { files: combined.files, edits: combined.edits, creations: combined.creations, creationContract: combined.creationContract } : null,
+            tests: combined.passed ? verifications.at(-1) : null, costMicros };
+        }
+        let operations = admit(group.receipts[0], null, phase);
+        if (!operations) return { artifact: null, tests: null, costMicros };
+        let candidate = candidateFor(operations), tests = await check(candidate, phase, callSignal);
+        if (!tests.passed && repairFallbackOnFailure && fallbackHint !== undefined) {
+          const repair = structuredClone(fallback); repair.id = 'fusion-fallback-repair';
+          repair.body.messages.push({ role: 'assistant', content: group.receipts[0].receipt.content },
+            { role: 'user', content: 'Correct your complete operation batch using this public feedback. Coordinates still refer to the frozen original.\n' + fallbackHint });
+          const repaired = await invoke([repair], { signal: callSignal }); track(repaired, 'fallback-repair'); costMicros += repaired.costMicros;
+          operations = admit(repaired.receipts[0], null, 'fallback-repair');
+          if (!operations) return { artifact: null, tests: null, costMicros };
+          candidate = candidateFor(operations); tests = await check(candidate, 'fallback-repair', callSignal);
+        }
+        return tests.kind === 'compile-failed' ? { artifact: null, tests: null, costMicros } : { artifact: candidate, tests, costMicros };
+      } });
+    return { passed: result.passed, candidate: result.passed ? result.artifact : null,
+      costMicros: result.costMicros, costBasis: 'gateway_client_estimate', steps: result.steps,
+      attempts, admissions, verifications, pricingPins: structuredClone(pricing.pins) };
+  } finally { await drainGatewayWorkers(ledger); }
+}
