@@ -1,0 +1,375 @@
+{
+  "version": "fusion.cli-discovery-trials.v1",
+  "cohortSha256": "3226e2af806cf106604318d174dd86aecdbd578378276bbdde51e5ce2d0e713d",
+  "cohortSize": 20,
+  "cohortIds": [
+    "cli__cli-1766",
+    "cli__cli-7185",
+    "cli__cli-495",
+    "cli__cli-3924",
+    "cli__cli-7879",
+    "cli__cli-7560",
+    "grpc__grpc-go-2951",
+    "grpc__grpc-go-2996",
+    "grpc__grpc-go-2735",
+    "grpc__grpc-go-3258",
+    "grpc__grpc-go-2744",
+    "grpc__grpc-go-3361",
+    "grpc__grpc-go-2371",
+    "zeromicro__go-zero-2116",
+    "zeromicro__go-zero-1456",
+    "zeromicro__go-zero-2363",
+    "zeromicro__go-zero-1969",
+    "zeromicro__go-zero-2463",
+    "zeromicro__go-zero-2537",
+    "zeromicro__go-zero-1964"
+  ],
+  "discoveryFailure": {
+    "task": "cli__cli-1766",
+    "reason": "discovery_turn_limit",
+    "calls": 12,
+    "invalidSelectorActions": 6,
+    "costMicros": 1175
+  },
+  "lineBoundDiscovery": {
+    "runtimeCommit": "4576e870544f921820a937aae3385ff6e3dca8b1",
+    "rows": [
+      {
+        "instanceId": "cli__cli-1766",
+        "calls": 7,
+        "costMicros": 1248,
+        "elapsedMs": 11684,
+        "editPaths": [
+          "pkg/cmd/repo/view/view.go",
+          "pkg/cmd/repo/view/http.go"
+        ],
+        "readOnlyPaths": [
+          "pkg/cmd/repo/view/view_test.go"
+        ]
+      },
+      {
+        "instanceId": "cli__cli-7185",
+        "calls": 7,
+        "costMicros": 1621,
+        "elapsedMs": 12440,
+        "editPaths": [
+          "pkg/cmd/issue/create/create.go"
+        ],
+        "readOnlyPaths": [
+          "pkg/cmd/pr/shared/templates.go",
+          "pkg/cmd/issue/create/create_test.go"
+        ]
+      },
+      {
+        "instanceId": "cli__cli-495",
+        "calls": 5,
+        "costMicros": 734,
+        "elapsedMs": 7839,
+        "editPaths": [
+          "utils/table_printer.go"
+        ],
+        "readOnlyPaths": []
+      }
+    ],
+    "costMicros": 3603,
+    "scope": "Changed-policy development follow-up, not a causal or generalization estimate."
+  },
+  "publicGateRows": [
+    {
+      "instanceId": "cli__cli-1766",
+      "status": "qualified",
+      "reason": null,
+      "probeSha256": "4ffb8334252f33c382d24a17e2284f73193f7643455d3d47fc809d8e053eadf8"
+    },
+    {
+      "instanceId": "cli__cli-7185",
+      "status": "qualified",
+      "reason": null,
+      "probeSha256": "2e279cf31183668de0d69b02a7479a4f61d0abc7bcc9600cc4a304d5fbd24cab"
+    },
+    {
+      "instanceId": "cli__cli-495",
+      "status": "unqualified",
+      "reason": "public_contract_reference_not_passing",
+      "probeSha256": "b1a9a7fcd40f02c58fae74a890540e9d4e07486ad56aea6ce1ea7f89c9ac344a"
+    }
+  ],
+  "stoppedBranchPair": {
+    "status": "stopped-before-pair-completion",
+    "failure": "gateway_verification_incomplete",
+    "reconciled": true,
+    "blocked": false,
+    "totalCostMicros": 3699,
+    "modelCalls": 3,
+    "armStatus": {
+      "cheap": "verification-incomplete",
+      "control": "not-run"
+    },
+    "nativeRunIds": [
+      "cheap-1-public"
+    ],
+    "allNativeCleanupVerified": true,
+    "canonicalGradingPerformed": false,
+    "comparisonAvailable": false,
+    "ledgerSha256": "385fa13866cf2493fe6c151e8ff9f9fe98b512e33a80c54ff7851f57019f9696",
+    "scope": "No completed pair, control or canonical result; not a scored comparison."
+  },
+  "templatePair": {
+    "task": "cli__cli-7185",
+    "planSha256": "3b1f495d7143ecfd2514d62da22b349d177d3d6699bbe446e464e74447773380",
+    "selectedBeforeCanonicalGrading": true,
+    "arms": [
+      {
+        "arm": "cheap",
+        "publicPassed": true,
+        "canonicalPassed": false,
+        "canonical": {
+          "passed": false,
+          "assertions": 2622,
+          "skipped": 2,
+          "requiredRegressions": 124
+        },
+        "repairCalls": 2,
+        "repairCostMicros": 4984,
+        "cacheNeutralRepairCostMicros": 5945,
+        "repairElapsedMs": 76182,
+        "workflowCostMicros": 6605,
+        "workflowElapsedMs": 88622,
+        "selectedFilesSha256": "6ee8b4bff986be56e2a2868fde3a817af9a5935e1b4e9f3336131515cc63e3dc"
+      },
+      {
+        "arm": "control",
+        "publicPassed": false,
+        "canonicalPassed": false,
+        "canonical": {
+          "passed": false,
+          "reason": "no_selected_artifact"
+        },
+        "repairCalls": 2,
+        "repairCostMicros": 130302,
+        "cacheNeutralRepairCostMicros": 114748,
+        "repairElapsedMs": 130807,
+        "workflowCostMicros": 131923,
+        "workflowElapsedMs": 143247,
+        "selectedFilesSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      }
+    ],
+    "decision": {
+      "bothPublicMustPass": true,
+      "maxActualRepairCostRatio": 0.5,
+      "maxNeutralRepairCostRatio": 0.5,
+      "canonicalReportedSeparately": true,
+      "latencyReportedNotGated": true,
+      "generalizationClaim": false,
+      "passed": false
+    },
+    "sharedDiscoveryCostMicros": 1621,
+    "sharedDiscoveryElapsedMs": 12440,
+    "newCostMicros": 135286
+  },
+  "nativeRuns": [
+    {
+      "stage": "cohort-requalification-v660",
+      "id": "cli__cli-1766-base",
+      "receiptSha256": "da7e9aefbde1d8c7b934808e50903f9d504681a7f16da298cc35622a340d9705",
+      "exitCode": 0,
+      "sourceUnchanged": true,
+      "cleanupVerified": true
+    },
+    {
+      "stage": "cohort-requalification-v660",
+      "id": "cli__cli-1766-empty",
+      "receiptSha256": "3a819c96fcc4d6b045b323ecb49ce3428425d65b7c02597357b809d438fe5b10",
+      "exitCode": 1,
+      "sourceUnchanged": true,
+      "cleanupVerified": true
+    },
+    {
+      "stage": "cohort-requalification-v660",
+      "id": "cli__cli-1766-original",
+      "receiptSha256": "465a0aee97ea601dbaf5331254f390d15202d5f02a282560d9f8d91d62c9de86",
+      "exitCode": 0,
+      "sourceUnchanged": true,
+      "cleanupVerified": true
+    },
+    {
+      "stage": "cohort-requalification-v660",
+      "id": "cli__cli-1766-reference",
+      "receiptSha256": "4e3aabaaa3d088298a6e40ff81c179fa890e854fdbe7f0d4b457a82fb06e404a",
+      "exitCode": 0,
+      "sourceUnchanged": true,
+      "cleanupVerified": true
+    },
+    {
+      "stage": "cohort-requalification-v660",
+      "id": "cli__cli-495-base",
+      "receiptSha256": "f8687d15fd181206183c8fd0e43a3cb082b3e5c8c4a53edc5c9d92a66b8aded6",
+      "exitCode": 0,
+      "sourceUnchanged": true,
+      "cleanupVerified": true
+    },
+    {
+      "stage": "cohort-requalification-v660",
+      "id": "cli__cli-495-empty",
+      "receiptSha256": "43fac6b3a4bc98587f2a56a16f602eb383f7f659672afe525f9541e5692a2d21",
+      "exitCode": 1,
+      "sourceUnchanged": true,
+      "cleanupVerified": true
+    },
+    {
+      "stage": "cohort-requalification-v660",
+      "id": "cli__cli-495-original",
+      "receiptSha256": "0e3404df1152a81a719cddcc992c12cf128e667abc070fdb92a19a34a6096b30",
+      "exitCode": 0,
+      "sourceUnchanged": true,
+      "cleanupVerified": true
+    },
+    {
+      "stage": "cohort-requalification-v660",
+      "id": "cli__cli-495-reference",
+      "receiptSha256": "dd09baf58052a9bb433a3920252ed22679853898d1e5f7ec722169704b2dbdfa",
+      "exitCode": 0,
+      "sourceUnchanged": true,
+      "cleanupVerified": true
+    },
+    {
+      "stage": "cohort-requalification-v660",
+      "id": "cli__cli-7185-base",
+      "receiptSha256": "eb02a32fcc7d093654efd42552d1129cedbe7491c746289a276270483e989d38",
+      "exitCode": 0,
+      "sourceUnchanged": true,
+      "cleanupVerified": true
+    },
+    {
+      "stage": "cohort-requalification-v660",
+      "id": "cli__cli-7185-empty",
+      "receiptSha256": "5883104e66b3407eb65ab2b0673c03a73aad09ecdbd99352e2d24cc0fbfc9890",
+      "exitCode": 1,
+      "sourceUnchanged": true,
+      "cleanupVerified": true
+    },
+    {
+      "stage": "cohort-requalification-v660",
+      "id": "cli__cli-7185-original",
+      "receiptSha256": "952b60fe772391f73d08c22aaaf726f6a335c286c27f9d877d62c5b0782585aa",
+      "exitCode": 0,
+      "sourceUnchanged": true,
+      "cleanupVerified": true
+    },
+    {
+      "stage": "cohort-requalification-v660",
+      "id": "cli__cli-7185-reference",
+      "receiptSha256": "39a3d42d60b17c5b038381042b04f0ec789ed88a2f8da10b067760a257fa2119",
+      "exitCode": 0,
+      "sourceUnchanged": true,
+      "cleanupVerified": true
+    },
+    {
+      "stage": "cohort-public-contracts-v662",
+      "id": "cli__cli-1766-negative",
+      "receiptSha256": "3769e54dd7f42b39b1ee1508a3784b3b1ea1da16a6bed42e459188a2e19f8eb4",
+      "exitCode": 1,
+      "sourceUnchanged": true,
+      "cleanupVerified": true
+    },
+    {
+      "stage": "cohort-public-contracts-v662",
+      "id": "cli__cli-1766-reference",
+      "receiptSha256": "28f8ac9ce8da1175d05e7aba18a9a86c43e2b34a59aad81156c6142e624d7eb3",
+      "exitCode": 0,
+      "sourceUnchanged": true,
+      "cleanupVerified": true
+    },
+    {
+      "stage": "cohort-public-contracts-v662",
+      "id": "cli__cli-7185-negative",
+      "receiptSha256": "2a191c1dfc21304143e07c1dbf701a91f93516bf25dee986ba0a5db6638f8c2e",
+      "exitCode": 1,
+      "sourceUnchanged": true,
+      "cleanupVerified": true
+    },
+    {
+      "stage": "cohort-public-contracts-v664",
+      "id": "cli__cli-495-negative",
+      "receiptSha256": "58e99314d96b1216cf97c925e98af6e502486dccb50a1982d843ef6b77c939f1",
+      "exitCode": 1,
+      "sourceUnchanged": true,
+      "cleanupVerified": true
+    },
+    {
+      "stage": "cohort-public-contracts-v664",
+      "id": "cli__cli-495-reference",
+      "receiptSha256": "f3560e8bad7a0c3c236c5fb5c75922a8d2f08f46db346060b86d189cfc8d20db",
+      "exitCode": 1,
+      "sourceUnchanged": true,
+      "cleanupVerified": true
+    },
+    {
+      "stage": "cohort-public-contracts-v664",
+      "id": "cli__cli-7185-negative",
+      "receiptSha256": "7b2f64bb945eda41ca2c5af1ef156857a46fce0572f5bef7fc017584ca069d77",
+      "exitCode": 1,
+      "sourceUnchanged": true,
+      "cleanupVerified": true
+    },
+    {
+      "stage": "cohort-public-contracts-v664",
+      "id": "cli__cli-7185-reference",
+      "receiptSha256": "c735f33ed7818753a053a5ccbb09be646e333241cff666672cf5425d2914b315",
+      "exitCode": 0,
+      "sourceUnchanged": true,
+      "cleanupVerified": true
+    },
+    {
+      "stage": "paired-branch-repair-v666",
+      "id": "cheap-1-public",
+      "receiptSha256": "26501af04e14e2e7f28dfe08403937847ff852ce67d8ba951f25724ee0558318",
+      "exitCode": 1,
+      "sourceUnchanged": true,
+      "cleanupVerified": true
+    },
+    {
+      "stage": "paired-template-repair-v667",
+      "id": "cheap-1-contract",
+      "receiptSha256": "c6adc5ca48f30f50e2feecbbc8362b6b37c295e88cfb2f903a7bc74cfed546ac",
+      "exitCode": 0,
+      "sourceUnchanged": true,
+      "cleanupVerified": true
+    },
+    {
+      "stage": "paired-template-repair-v667",
+      "id": "cheap-1-public",
+      "receiptSha256": "350b34e3c9c4c46291e94a3fa60b5c98702e60c51a554e0f9d0df8d501984da8",
+      "exitCode": 0,
+      "sourceUnchanged": true,
+      "cleanupVerified": true
+    },
+    {
+      "stage": "paired-template-repair-v667",
+      "id": "cheap-grade",
+      "receiptSha256": "8d346d0a9e121f8159a147df1bdb22abd2e890a1c82c1c0ff18368e05ea7b8c9",
+      "exitCode": 1,
+      "sourceUnchanged": true,
+      "cleanupVerified": true
+    },
+    {
+      "stage": "paired-template-repair-v667",
+      "id": "control-1-public",
+      "receiptSha256": "5ae11127ce557213bdd04b8ae0e1e13a98fa37e1fa3fb45b8558639ff0173fe3",
+      "exitCode": 1,
+      "sourceUnchanged": true,
+      "cleanupVerified": true
+    }
+  ],
+  "newModelCostMicros": 143763,
+  "totalCampaignUsedReservedMicros": 356275225,
+  "remainingCampaignMicros": 43724775,
+  "priorUnknownReservationMicros": 211598,
+  "limitations": [
+    "One completed development pair, conditioned on strict native and public-contract qualification.",
+    "The fixed 20-task denominator is preserved; no failed task was replaced.",
+    "Both repair arms share small-model discovery; large-first refers to repair only.",
+    "No stable latency, causal policy effect, training-unseen status, official leaderboard score or default-promotion claim.",
+    "Published-tariff client estimates, not invoice reconciliation."
+  ]
+}
