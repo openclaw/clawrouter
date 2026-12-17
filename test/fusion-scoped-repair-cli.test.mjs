@@ -2341,6 +2341,8 @@ test('sequential CLI rejects incompatible modes and malformed later stages befor
     c => { c.workerRepairModel = 'example/strong'; },
     c => { c.options.initialStrategy = 'joint'; },
     c => { c.options.initialStrategy = 'scoped'; },
+    c => { c.options.initialOnly = true; },
+    c => { c.options.initialOnly = false; },
     c => { c.options.repairWorkerOnTestFailure = true; },
     c => { c.options.workerRepairSource = 'candidate'; },
     c => { c.options.verifyCompletedWorkersOnTruncation = true; },
