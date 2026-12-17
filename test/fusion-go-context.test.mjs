@@ -156,3 +156,91 @@ test('preflight bounds bytes independently from file counts across selectable di
   files.push(file('package0/extra.go', content));
   assert.throws(() => validateGoContextInventory(files), /go_context_package_limit/);
 });
+
+
+test('retrieves a direct helper method on the named enclosing receiver', () => {
+  const source = selected('type balancer struct {}\nfunc (lb *balancer) update() { lb.refresh() }');
+  const helper = file('command/remote.go', 'package command\nfunc (lb *balancer) refresh() {}\n');
+  const result = run(source, [helper]);
+  assert.deepEqual(result.contextFiles, [helper]);
+  assert.deepEqual(result.added[0].matchedNames, ['balancer.refresh']);
+});
+
+test('receiver method lookup normalizes pointers but keeps named types separate', () => {
+  for (const receiver of ['balancer', '*balancer']) {
+    const source = selected(`func (lb ${receiver}) update() { lb.refresh() }`);
+    const helper = file('command/remote.go', 'package command\nfunc (other balancer) refresh() {}');
+    const unrelated = file('command/other.go', 'package command\nfunc (other another) refresh() {}');
+    assert.deepEqual(run(source, [unrelated, helper]).contextFiles, [helper]);
+  }
+});
+
+test('receiver shadowing in parameters, locals and nested functions abstains conservatively', () => {
+  const helper = file('command/remote.go', 'package command\nfunc (lb balancer) refresh() {}');
+  for (const method of [
+    'func (lb balancer) update(lb another) { lb.refresh() }',
+    'func (lb balancer) update() { lb := another{}; lb.refresh() }',
+    'func (lb balancer) update() { var lb another; lb.refresh() }',
+    'func (lb balancer) update() { f := func(lb another) { lb.refresh() }; _ = f }',
+  ]) {
+    const result = run(selected(method), [helper]);
+    assert.deepEqual(result.added, []);
+    assert.equal(result.unresolved[0].reason, 'possible-shadowing');
+  }
+});
+
+test('an independently bound receiver call survives another method shadowing the same name', () => {
+  const source = selected('func (lb balancer) first() { lb := another{}; lb.refresh() }\nfunc (lb balancer) second() { lb.refresh() }');
+  const helper = file('command/remote.go', 'package command\nfunc (lb balancer) refresh() {}');
+  assert.deepEqual(run(source, [helper]).contextFiles, [helper]);
+});
+
+test('receiver lookup excludes unrelated selectors, chains, expressions and generic receivers', () => {
+  const helper = file('command/remote.go', 'package command\nfunc (lb balancer) refresh() {}');
+  for (const method of [
+    'func (lb balancer) update() { other.refresh(); lb.child.refresh(); (lb).refresh(); balancer.refresh(lb) }',
+    'func (lb balancer[T]) update() { lb.refresh() }',
+    'func (lb pkg.balancer) update() { lb.refresh() }',
+    'func update() { lb.refresh() }',
+    'func (lb balancer) update() { lb.refresh[int]() }',
+    'func (lb balancer) update( { lb.refresh() }',
+  ]) assert.deepEqual(run(selected(method), [helper]).added, []);
+});
+
+test('receiver lookup rejects build variants and retains directory and package bounds', () => {
+  const source = selected('func (lb balancer) update() { lb.refresh() }');
+  const helpers = [file('command/linux.go', '//go:build linux\npackage command\nfunc (lb balancer) refresh() {}'),
+    file('command/windows.go', '//go:build windows\npackage command\nfunc (lb *balancer) refresh() {}')];
+  const result = run(source, helpers);
+  assert.deepEqual(result.added, []);
+  assert.equal(result.unresolved[0].name, 'balancer.refresh');
+  assert.equal(result.unresolved[0].reason, 'ambiguous-definition');
+  assert.deepEqual(run(source, [file('other/helper.go', helpers[0].content),
+    file('command/helper.go', 'package other\nfunc (lb balancer) refresh() {}')]).added, []);
+});
+
+test('method calls in comments and literals do not add context or shadow a receiver', () => {
+  const source = selected('func (lb balancer) update() { /* lb := another{} */ _ = "lb.refresh()"; lb.refresh() }');
+  const helper = file('command/remote.go', 'package command\nfunc (lb balancer) refresh() {}');
+  assert.deepEqual(run(source, [helper]).contextFiles, [helper]);
+  assert.deepEqual(run(selected('func (lb balancer) update() { /* lb.refresh() */ _ = "lb.refresh()" }'), [helper]).added, []);
+});
+
+test('receiver method context keeps whole-file byte limits and original hashes', () => {
+  const source = selected('func (lb balancer) update() { lb.refresh() }');
+  const helper = file('command/remote.go', 'package command\nfunc (lb balancer) refresh() {}');
+  const result = run(source, [helper], {maxBytes: Buffer.byteLength(helper.content) - 1});
+  assert.deepEqual(result.added, []);
+  assert.deepEqual(result.omitted, [{path: helper.path, reason: 'byte-limit'}]);
+  assert.equal(run(source, [helper]).added[0].sha256, hash(helper.content));
+});
+
+
+test('an incompletely scanned nested signature cannot hide a receiver shadow', () => {
+  const helper = file('command/remote.go', 'package command\nfunc (lb balancer) refresh() {}');
+  const shadowed = 'func (lb balancer) update() { f := func(_ struct{}, lb another) { lb.refresh() }; _ = f }';
+  const result = run(selected(shadowed), [helper]);
+  assert.deepEqual(result.added, []);
+  assert.equal(result.unresolved[0].reason, 'possible-shadowing');
+  assert.deepEqual(run(selected(shadowed + '\nfunc (lb balancer) other() { lb.refresh() }'), [helper]).contextFiles, [helper]);
+});

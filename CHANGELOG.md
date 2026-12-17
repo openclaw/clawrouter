@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Include same-type Go receiver helper methods in bounded Fusion read-only context, while abstaining on ambiguous or shadowed receivers.
+
 - Let Fusion discovery optionally show previously seen file paths on its final call to reduce invalid selections without extra model calls.
 
 - Admit larger multi-package Go inventories while preserving Fusion helper-context scan limits.

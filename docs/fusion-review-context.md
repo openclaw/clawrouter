@@ -102,8 +102,8 @@ before promoting a new review policy.
 ## Optional Go helper context
 
 `goDependencyContext` from `scripts/fusion-go-context.mjs` can add read-only
-source for direct, unqualified calls to named functions in the same Go package
-and directory. It makes no model or filesystem calls and does not expand the
+source for direct, unqualified calls to named functions and calls on a named
+enclosing method receiver in the same Go package and directory. It makes no model or filesystem calls and does not expand the
 editable scope.
 
 ```js
@@ -129,8 +129,13 @@ still apply in the receiving workflow.
 
 This is best-effort lexical retrieval, not a Go dependency graph. It ignores
 comments and literals, excludes tests and fixture directories, and skips ambiguous
-definitions and possible local shadowing. Selector and explicit generic calls are
-not resolved. `exhaustive` is always false; `unresolved` includes at most 256 entries,
+definitions and possible local shadowing. For `func (lb *Balancer) Update()`,
+a call to `lb.refresh()` can resolve a unique `Balancer.refresh` method in a
+sibling file; pointer and value receivers share the same named type. Receiver
+parameters, local declarations and nested-function bindings can cause abstention.
+A nested signature with unsupported type braces also causes abstention.
+Arbitrary selectors, selector chains, method expressions, qualified receiver types
+and explicit generic calls are not resolved. `exhaustive` is always false; `unresolved` includes at most 256 entries,
 with the full count in `unresolvedCount`. Keep the returned provenance with the
 experiment rather than treating an empty result as proof that no dependency exists.
 
