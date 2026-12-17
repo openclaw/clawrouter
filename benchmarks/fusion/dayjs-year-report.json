@@ -1,0 +1,202 @@
+{
+  "schema": 1,
+  "kind": "fresh-fixed-order-small-provider-year-comparison",
+  "task": "https://github.com/iamkun/dayjs/pull/1953",
+  "base": "cbe91fd1087767337ff1089325c96bf2a1915eac",
+  "cohortOrdinal": 7,
+  "runtimeCommit": "153f958255ad7b3a6b11430ab6fabd71075afad6",
+  "promotion": false,
+  "generalCapabilityGainDemonstrated": false,
+  "calls": 5,
+  "costMicros": 42329,
+  "costBasis": "gateway_client_estimate",
+  "usage": [
+    {
+      "id": "cheap-initial",
+      "costMicros": 1652,
+      "cacheNeutralMicros": 1652
+    },
+    {
+      "id": "mentor-review",
+      "costMicros": 929,
+      "cacheNeutralMicros": 756
+    },
+    {
+      "id": "worker-revision",
+      "costMicros": 1099,
+      "cacheNeutralMicros": 1099
+    },
+    {
+      "id": "luna-initial",
+      "costMicros": 1910,
+      "cacheNeutralMicros": 1549
+    },
+    {
+      "id": "strong-initial",
+      "costMicros": 36739,
+      "cacheNeutralMicros": 29512
+    }
+  ],
+  "review": {
+    "status": "findings",
+    "findingCount": 1,
+    "admissions": [
+      {
+        "stage": "mentor-review",
+        "status": "admitted",
+        "findings": 1
+      },
+      {
+        "stage": "worker-revision",
+        "status": "admitted"
+      }
+    ],
+    "context": {
+      "status": "ready",
+      "bytes": 16364,
+      "requestBytes": 20618,
+      "wireBytes": 20639,
+      "maxBytes": 32768,
+      "selection": {
+        "requestedMode": "prefer-full-after",
+        "selectedMode": "full-after"
+      },
+      "coverage": {
+        "scope": "editable-candidate-only",
+        "kind": "full-candidate",
+        "changedPaths": [
+          "src/index.js"
+        ],
+        "omittedUnchangedPaths": []
+      }
+    }
+  },
+  "verification": [
+    {
+      "phase": "cheap-initial",
+      "candidateSha256": "9a4cebb377754eef077b8c58cae840164c0c4d1107d5066770b45ff0d46fb9bb",
+      "compilerPassed": false
+    },
+    {
+      "phase": "fusion-mentor-initial",
+      "candidateSha256": "9a4cebb377754eef077b8c58cae840164c0c4d1107d5066770b45ff0d46fb9bb",
+      "compilerPassed": false
+    },
+    {
+      "phase": "fusion-mentor-worker-revision",
+      "candidateSha256": "375ebddfb1802ad89c3fbc1a15f3d448ca1bd028c25b74e990b2721e3ab99382",
+      "compilerPassed": false
+    },
+    {
+      "phase": "luna-initial",
+      "candidateSha256": "61d6b8a0dedfa0cef14a7b5ac100aa7391f6844bd29f56d75c1671c1657daecc",
+      "compilerPassed": true,
+      "original": {
+        "testCount": 74,
+        "pass": 74,
+        "fail": 0,
+        "skip": 0
+      },
+      "public": {
+        "testCount": 15,
+        "pass": 15,
+        "fail": 0,
+        "skip": 0
+      }
+    },
+    {
+      "phase": "strong-initial",
+      "candidateSha256": "db9935859b76ed48881ce7c99e355a6eb555f7c90ad2bdbb59b2373fe335257e",
+      "compilerPassed": true,
+      "original": {
+        "testCount": 74,
+        "pass": 74,
+        "fail": 0,
+        "skip": 0
+      },
+      "public": {
+        "testCount": 15,
+        "pass": 15,
+        "fail": 0,
+        "skip": 0
+      }
+    }
+  ],
+  "logicalCostsMicros": {
+    "cheap": 1652,
+    "fusion": 3680,
+    "luna": 1910,
+    "strong": 36739,
+    "policy": 5590
+  },
+  "official": {
+    "cheap": "not graded: compiler failure",
+    "fusion": "not graded: compiler failure",
+    "luna": {
+      "testCount": 74,
+      "pass": 74,
+      "fail": 0,
+      "skip": 0
+    },
+    "strong": {
+      "testCount": 74,
+      "pass": 74,
+      "fail": 0,
+      "skip": 0
+    },
+    "policy": "same Luna candidate"
+  },
+  "selection": "sealed before official test execution",
+  "patches": {
+    "dayjs-year-cheap.patch": "b27d76c50bc3f19c867155dd40f82b3c57a68c7ea49beeadd5b098b2c070cf4c",
+    "dayjs-year-luna.patch": "35d7f734b4c872f23b892504d78319f8fc7b135073e1c39f7a4a5f89b1105865",
+    "dayjs-year-strong.patch": "d732c141391ba1379a38f6028318e129163fc102ac047f1093ba5d4ceeec19a5",
+    "dayjs-year-revision.patch": "07078c68832941d74eb858b5b0177a005a691bc7a4d37a65bfe905dd0d96d997",
+    "dayjs-year-reference.patch": "22395b1f45f583621866fb8e4188a94d2f51df7a44e1ad55f1b46843cb127677",
+    "dayjs-year-public.test.js": "9054e0370ddbef06eaf3fdb4e36bd4dc29c54af24f676284e45ecbc2f1aab7dc",
+    "dayjs-year-official-tests.patch": "e7b2c3dc7be3388ef035937193ad987ed48ac000f3c428a922b630373dc0fbd7",
+    "dayjs-year-deps.package.json": "c56ef3428b984c933c0a4d5c232be05f64bffbd48c2eb0d7504336b50afba154",
+    "dayjs-year-deps.package-lock.json": "b2f904d6428b1f3eae4f876d10805258a94f281c6907458b4788e469438ff274"
+  },
+  "sourceReceipt": {
+    "repository": "iamkun/dayjs",
+    "baseCommit": "cbe91fd1087767337ff1089325c96bf2a1915eac",
+    "archiveSha256": "381c6a7f9a59d14011f1681adba3535dc9826040c66759c12f715e0bdb01337c",
+    "archiveBytes": 419042,
+    "expandedBytes": 1909515,
+    "fileCount": 365
+  },
+  "publicContract": {
+    "base": "cbe91fd1087767337ff1089325c96bf2a1915eac",
+    "repository": "iamkun/dayjs",
+    "instanceId": "iamkun__dayjs-1953",
+    "editPaths": [
+      "src/index.js",
+      "src/utils.js",
+      "src/constant.js"
+    ],
+    "instruction": "Fix formatting of YYYY so nonnegative years below 1000 have four digits with leading zeroes. The reported dayjs('0202-01-01').format('YYYY-MM-DD') should return '0202-01-01'. Preserve larger years, other tokens, literals, invalid dates, and immutable input behavior. Do not redefine negative-year conventions.",
+    "preservationFiles": [
+      "test/display.test.js",
+      "test/parse.test.js",
+      "test/get-set.test.js"
+    ],
+    "publicTests": 15,
+    "publicFixtureSha256": "9054e0370ddbef06eaf3fdb4e36bd4dc29c54af24f676284e45ecbc2f1aab7dc",
+    "scope": "nonnegative YYYY padding and existing display/parse/get-set preservation",
+    "referenceInspected": false,
+    "fullRepositorySuite": false
+  },
+  "sourceAudit": {
+    "cheap": "compiler failure: removed matches object declaration and YY property",
+    "revision": "compiler failure: inserted object fragment at an unrelated line",
+    "luna": "no P0-P2 found within written scope",
+    "strong": "no P0-P2 found within written scope"
+  },
+  "limits": [
+    "One task, not a general quality conclusion.",
+    "All generation used the original strict-quote protocol; later normalization was not enabled retrospectively.",
+    "Model training overlap cannot be excluded.",
+    "Raw provider and verifier receipts remain private."
+  ]
+}

@@ -1,0 +1,11 @@
+--- a/src/index.js
++++ b/src/index.js
+@@ -280,7 +280,7 @@
+ 
+     const matches = {
+       YY: String(this.$y).slice(-2),
+-      YYYY: this.$y,
++      YYYY: this.$y >= 0 && this.$y < 1000 ? Utils.s(this.$y, 4, '0') : this.$y,
+       M: $M + 1,
+       MM: Utils.s($M + 1, 2, '0'),
+       MMM: getShort(locale.monthsShort, $M, months, 3),
