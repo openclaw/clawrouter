@@ -1,0 +1,3 @@
+import assert from 'node:assert/strict';import{performance}from'node:perf_hooks';import{createVersionFetch}from'../scripts/smoke-version.mjs';
+const keepAlive=setInterval(()=>{},1000),started=performance.now();
+try{const fetchImpl=async()=>new Promise(()=>{}),wrapped=createVersionFetch({baseUrl:'https://router.example',versionId:'22222222-2222-2222-2222-222222222222',workerName:'clawrouter-edge',fetchImpl});await assert.rejects(wrapped('https://router.example/v1/health'),error=>typeof error?.message==='string'&&error.message.trim().length>0);const elapsed=performance.now()-started;assert(elapsed<32500);console.log(JSON.stringify({elapsedMs:elapsed}));}finally{clearInterval(keepAlive);}

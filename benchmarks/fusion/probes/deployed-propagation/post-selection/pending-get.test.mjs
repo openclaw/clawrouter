@@ -1,0 +1,2 @@
+import test from'node:test';import{execFile}from'node:child_process';import{promisify}from'node:util';import{fileURLToPath}from'node:url';
+test('post-selection: a pending GET respects the shared retry deadline',{timeout:36000},async()=>{await promisify(execFile)(process.execPath,['--unhandled-rejections=strict',fileURLToPath(new URL('pending-driver.mjs',import.meta.url))],{timeout:34000,maxBuffer:65536});});

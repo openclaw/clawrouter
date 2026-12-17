@@ -1,15 +1,15 @@
 # Deployed propagation: a narrow robustness gain
 
 The frozen Fusion policy and one Sol call each passed all 42 planned checks.
-Fusion then passed two additional abort/deadline diagnostics that the Sol control
-failed. That is a concrete robustness improvement on this sample, at a 13.9%
-higher cache-neutral cost and 70.8% longer generation-and-verification time.
+Across three additional abort/deadline diagnostics, Fusion passed 3/3 and the Sol
+control passed 1/3. That is a concrete robustness improvement on this sample,
+at a 13.9% higher cache-neutral cost and 70.8% longer generation-and-verification time.
 It is not evidence for default routing or general superiority.
 
 | Arm | Calls | Observed estimate | Cache-neutral estimate | Frozen public + original | Later diagnostics | Generation + public verification |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Sol control | 1 | $0.016169 | $0.034656 | 42/42 | 0/2 | 90.4 s |
-| Three Luna drafts, one repair round, Sol fallback | 7 | $0.045796 | $0.039470 | 42/42 | 2/2 | 154.5 s |
+| Sol control | 1 | $0.016169 | $0.034656 | 42/42 | 1/3 | 90.4 s |
+| Three Luna drafts, one repair round, Sol fallback | 7 | $0.045796 | $0.039470 | 42/42 | 3/3 | 154.5 s |
 
 Both candidates remain available for inspection. The control is rejected after
 source review and the additional diagnostics; Fusion passes those checks. Neither
@@ -64,18 +64,33 @@ Independent source review found two defects in the control after public selectio
   inspection; the control never returns a bounded result. Fusion reaches its
   deadline and rejects without dispatching a provider call.
 
-Both diagnostics ran against both unchanged candidates. They were designed after
-reviewing the control and therefore remain separate from the prospective 42-check
-score. They corroborate specific defects; they are not an unbiased estimate of
-average quality. Source review reported no P0–P2 issue in the Fusion candidate.
+A later corrective variant exposed a third gap: a pending GET could outlive its
+retry deadline. A separate child-process test keeps the event loop active, as a
+real open request would, and requires bounded rejection. The control and original
+Fusion candidate pass this check; the corrective variant fails.
 
-## Cheap joint baseline and next step
+All three diagnostics ran against the unchanged candidates. They were designed
+after source review and remain separate from the prospective 42-check score.
+They corroborate specific defects; they are not an unbiased estimate of average
+quality. Source review reported no P0–P2 issue in the Fusion candidate.
+
+## Exploratory follow-ups
 
 A separate, exploratory Luna-only request reused the exact Sol control request,
 changing only the model. It cost $0.002252 observed ($0.002009 cache-neutral), but
 copied displayed line-number prefixes into its edits and failed admission. It is
 not part of the frozen two-arm result. A later mechanical decoding experiment
 also remains development evidence and does not revise that failed baseline.
+
+Another follow-up reused the exact six-call Luna checkpoint and asked Sol once
+to correct it, using current files, the task, public test names and compact public
+failures. This corrected candidate passed 42/42 but only 2/3 later diagnostics.
+Its pending-GET lifetime remains defective, so it is rejected. Including the
+shared prefix, its cache-neutral estimate is $0.042176, 6.9% above the original
+Fusion workflow. Reusing a checkpoint did not save cost in this experiment.
+The new stage cost $0.038151 observed; the campaign did not pay for the prefix
+a second time. Timing is a reused prefix plus a new stage, not a fresh
+end-to-end run.
 
 Keep the policy opt-in. The useful findings are narrower: verify abort and
 cancellation lifetimes, preserve cross-file helper contracts, and compare a cheap

@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Exercise pending GET deadlines in Fusion candidate diagnostics and accept bounded gate failures without prescribing error wording.
+
 - Record the deployed-propagation Fusion comparison, including preserved regressions, abort/deadline diagnostics and complete model costs.
 
 - Allow opt-in completion of omitted indentation in anchored Fusion edits while retaining exact source and payload checks.
