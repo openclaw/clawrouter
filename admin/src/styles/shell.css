@@ -112,7 +112,15 @@
   .tenantSwitch { justify-self: end; text-align: right; max-width: 100%; }
   .tenantSwitch span, .tenantSwitch strong { font-size: 11px; }
   .navTabs { grid-row: 2; grid-column: 1 / -1; border-top: 1px solid var(--line); }
-  .navTabs button { flex: none; font-size: 13px; gap: 6px; min-height: 38px; }
+  .navTabs button {
+    flex: 1 0 96px;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+    padding: 6px 4px;
+    gap: 4px;
+    font-size: 12px;
+  }
   .navIcon { width: 16px; height: 16px; }
   .topbar { position: static; flex-wrap: wrap; gap: 6px; }
   .pageTitle h1 { font-size: 21px; }
