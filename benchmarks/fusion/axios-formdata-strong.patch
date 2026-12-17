@@ -1,0 +1,19 @@
+--- a/lib/utils.js
++++ b/lib/utils.js
+@@ -188,11 +188,13 @@
+  * @returns {boolean} True if value is an FormData, otherwise false
+  */
+ const isFormData = (thing) => {
+-  const pattern = '[object FormData]';
++  let kind;
+   return thing && (
+     (typeof FormData === 'function' && thing instanceof FormData) ||
+-    toString.call(thing) === pattern ||
+-    (isFunction(thing.toString) && thing.toString() === pattern)
++    (isFunction(thing.append) && (
++      (kind = kindOf(thing)) === 'formdata' ||
++      (kind === 'object' && isFunction(thing.toString) && thing.toString() === '[object FormData]')
++    ))
+   );
+ }
+ 
