@@ -1,0 +1,167 @@
+{
+  "version": "fusion.original-context-recovery.v1",
+  "task": "cli__cli-1282",
+  "repository": "cli/cli",
+  "issue": "https://github.com/cli/cli/issues/1228",
+  "baseCommit": "4b87f5b18a22207fd0d66b7fb1d68576d5f4697d",
+  "classification": "Retrospective branched recovery of one saved failing pool; not fresh-task or matched-randomness evidence",
+  "model": "openai/gpt-6-luna",
+  "expectedTests": 410,
+  "originalTests": 398,
+  "publicTests": 12,
+  "seedCalls": 2,
+  "seedCostMicros": 7188,
+  "seedCacheNeutralMicros": 6085,
+  "newResearchCalls": 7,
+  "newResearchCostMicros": 3700,
+  "seedPlusAllResearchCostMicros": 10888,
+  "savedFallback": {
+    "callsIncludingSeed": 3,
+    "costMicros": 10529,
+    "cacheNeutralMicros": 8830,
+    "passed": true,
+    "kind": "Zero-new-call reconstruction from exact saved request-compatible responses"
+  },
+  "jointFirst": {
+    "calls": 1,
+    "costMicros": 3341,
+    "cacheNeutralMicros": 2745,
+    "passed": true
+  },
+  "successfulBranch": [
+    "seed",
+    "role-repair",
+    "flag-with-original"
+  ],
+  "successfulBranchCalls": 5,
+  "successfulBranchCostMicros": 8652,
+  "successfulBranchCacheNeutralMicros": 7379,
+  "alternatives": [
+    {
+      "id": "role-repair",
+      "passed": false,
+      "newCalls": 2,
+      "newCostMicros": 955,
+      "newCacheNeutralMicros": 864,
+      "prefixCostMicros": 7188,
+      "prefixCacheNeutralMicros": 6085,
+      "totalPolicyCostMicros": 8143,
+      "totalPolicyCacheNeutralMicros": 6949,
+      "compilerPassed": true,
+      "kind": null,
+      "certifiedAssertions": 410,
+      "observedAssertions": 410,
+      "passedAssertions": 405,
+      "failedAssertions": 5,
+      "patch": "patches/web-lists-role-repair.patch",
+      "patchSha256": "947665ec23efc86d2263d669333d9018d45af6754bfe9733596326d29b9886da",
+      "candidateSha256": "340edfcf1ce16e4b3271830ce34809243544de280cc8d9d0d8874841c7420fe0",
+      "requestSha256": [
+        "547dc2e4f72e7fe886740f23ac5950ccbeae4a61a9fddbba3f52be3516801a19",
+        "d50a75412cab2e3f15f9de8ba0a47a5cab2f4a4c7bbf2feefe9124ca5a1aa025"
+      ]
+    },
+    {
+      "id": "flag-without-original",
+      "passed": false,
+      "newCalls": 1,
+      "newCostMicros": 475,
+      "newCacheNeutralMicros": 430,
+      "prefixCostMicros": 8143,
+      "prefixCacheNeutralMicros": 6949,
+      "totalPolicyCostMicros": 8618,
+      "totalPolicyCacheNeutralMicros": 7379,
+      "compilerPassed": true,
+      "kind": null,
+      "certifiedAssertions": 410,
+      "observedAssertions": 410,
+      "passedAssertions": 405,
+      "failedAssertions": 5,
+      "patch": "patches/web-lists-flag-without-original.patch",
+      "patchSha256": "9066df5dd65f0c412dc7dd9b43badd42670169984aebc77e90277b68a0138232",
+      "candidateSha256": "5ffdda60bc098c152486faa7c04b0a6b56887521f74ac99be851251b58d36345",
+      "requestSha256": [
+        "796b25b08f857195d63bb324161596b6269fe72a6fb5378347bf29482c29b040"
+      ]
+    },
+    {
+      "id": "type-followup",
+      "passed": false,
+      "newCalls": 1,
+      "newCostMicros": 372,
+      "newCacheNeutralMicros": 327,
+      "prefixCostMicros": 8618,
+      "prefixCacheNeutralMicros": 7379,
+      "totalPolicyCostMicros": 8990,
+      "totalPolicyCacheNeutralMicros": 7706,
+      "compilerPassed": true,
+      "kind": "runtime-failed",
+      "certifiedAssertions": 0,
+      "observedAssertions": 169,
+      "passedAssertions": 169,
+      "failedAssertions": 0,
+      "patch": "patches/web-lists-type-followup.patch",
+      "patchSha256": "d8d9738f17a0d8d055c698843b7bcd8fca0375504547d64918336a70db8064fa",
+      "candidateSha256": "40f34bfb6ead0099903da173fb2a6f75ffb23476ee4530bfdfca7b68b78b6423",
+      "requestSha256": [
+        "d5beb613fc9dfe6aeb292419a182b9bf24841adf3e8e1bcb20f56a4c2635a45d"
+      ]
+    },
+    {
+      "id": "role-with-original",
+      "passed": false,
+      "newCalls": 2,
+      "newCostMicros": 1389,
+      "newCacheNeutralMicros": 1231,
+      "prefixCostMicros": 7188,
+      "prefixCacheNeutralMicros": 6085,
+      "totalPolicyCostMicros": 8577,
+      "totalPolicyCacheNeutralMicros": 7316,
+      "compilerPassed": true,
+      "kind": null,
+      "certifiedAssertions": 410,
+      "observedAssertions": 410,
+      "passedAssertions": 405,
+      "failedAssertions": 5,
+      "patch": "patches/web-lists-role-with-original.patch",
+      "patchSha256": "1942d8894ec4e57183ed52b8bc1c17b61c548eefa8a6a8021460a724853c87c3",
+      "candidateSha256": "438eb1435a4c6077277849b996215d9f3b3d0f887ab1deed8b7bbf1a291cfe6a",
+      "requestSha256": [
+        "5ba3c64fc25159f81af1d7bcc71931b03586e7f91d826cd2ca73b9efe78cc8f7",
+        "cc978eb72fe76c71285534ce7cd4a597bdb69134a6a89e967763459e14240d5a"
+      ]
+    },
+    {
+      "id": "flag-with-original",
+      "passed": true,
+      "newCalls": 1,
+      "newCostMicros": 509,
+      "newCacheNeutralMicros": 430,
+      "prefixCostMicros": 8143,
+      "prefixCacheNeutralMicros": 6949,
+      "totalPolicyCostMicros": 8652,
+      "totalPolicyCacheNeutralMicros": 7379,
+      "compilerPassed": true,
+      "kind": null,
+      "certifiedAssertions": 410,
+      "observedAssertions": 410,
+      "passedAssertions": 410,
+      "failedAssertions": 0,
+      "patch": "patches/web-lists-flag-with-original.patch",
+      "patchSha256": "0dcd25f43715d0bae672ed7051ec283b86045e146f8ca7c7a0e2e5ce3f880ae2",
+      "candidateSha256": "77c3bf91bb1fd0e621ac60523f4d787d62debe4338621eda5ac79b2e181f8d46",
+      "requestSha256": [
+        "1605f1d3f0b91552168a8b50138e33797498a5e7f6f124fed83b8946672a8c21"
+      ]
+    }
+  ],
+  "limitations": [
+    "Successful branch selected after observing exploratory failures; all research spend reported separately.",
+    "Same source task and saved candidate; response draws were not coupled or randomized.",
+    "Original context alone did not restore the omitted label flag.",
+    "Five policy calls and three model stages versus three calls and two stages for the fallback; latency was not measured.",
+    "Direct joint-first remains cheaper.",
+    "Custom original-plus-public acceptance only; upstream test patch requires unspecified private helpers.",
+    "Usage-priced estimates are not invoices."
+  ]
+}
