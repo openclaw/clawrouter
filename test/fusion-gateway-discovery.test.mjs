@@ -187,6 +187,42 @@ test('known tool validation errors recover with fixed feedback and no extra budg
   }
 });
 
+test('a rejected range gives the model exact bounds for its next charged action', async () => {
+  const state = setup([{action: 'read', selectors: ['path:src/value.go:1-900']}, options => {
+    const body = JSON.parse(options.body);
+    const feedback = JSON.parse(body.messages.at(-1).content);
+    assert.equal(feedback.error, 'invalid_discovery_selectors');
+    assert.deepEqual(feedback.selectorHints, [{path: 'src/value.go', totalLines: 2, readOnly: false}]);
+    assert.match(feedback.instruction, /bare path/);
+    assert.doesNotMatch(JSON.stringify(feedback), /func Value|1-900/);
+    return Response.json({model: 'example/small', choices: [{message: {role: 'assistant',
+      content: JSON.stringify({...select, selectors: [feedback.selectorHints[0].path]})}, finish_reason: 'stop'}],
+      usage: {prompt_tokens: 2, completion_tokens: 3, total_tokens: 5}});
+  }], {maxTurns: 2});
+  const result = await runGatewaySourceDiscovery(state.config);
+  assert.equal(state.requests.length, 2);
+  assert.equal(state.ledger.total(), 10);
+  assert.deepEqual(result.toolErrors, [{turn: 1, code: 'invalid_discovery_selectors'}]);
+  assert.equal(result.discovery.actions[0].ok, false);
+  assert.equal(result.discovery.actions[1].ok, true);
+});
+
+test('selector feedback stays inside the configured result byte budget', async () => {
+  const paths = ['a', 'b', 'c'].map(name => `src/${name.repeat(300)}.go`);
+  const state = setup([{action: 'read', selectors: paths.map(path => path + ':1-900')}, options => {
+    const body = JSON.parse(options.body), text = body.messages.at(-1).content;
+    const feedback = JSON.parse(text);
+    assert.ok(Buffer.byteLength(text) <= 1024);
+    assert.ok(feedback.selectorHints.length > 0 && feedback.selectorHints.length < 3);
+    return Response.json({model: 'example/small', choices: [{message: {role: 'assistant',
+      content: JSON.stringify({action: 'list', prefix: 'missing'})}, finish_reason: 'stop'}],
+      usage: {prompt_tokens: 2, completion_tokens: 3, total_tokens: 5}});
+  }], {maxTurns: 2, maxResultBytes: 1024, files: paths.map(path => ({path, content: 'package value\n'}))});
+  await assert.rejects(runGatewaySourceDiscovery(state.config), /discovery_turn_limit/);
+  assert.equal(state.requests.length, 2);
+  assert.equal(state.ledger.total(), 10);
+});
+
 test('exhausted validation errors retain a sanitized failure receipt', async () => {
   const state = setup([{action: 'execute', command: 'private-value'}], {maxTurns: 1});
   await assert.rejects(runGatewaySourceDiscovery(state.config), error => {

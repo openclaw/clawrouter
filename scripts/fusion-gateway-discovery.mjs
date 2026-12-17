@@ -49,7 +49,7 @@ const toolFeedback = new Map([
   ['invalid_discovery_prefix', 'Use a relative directory prefix returned by list.'],
   ['invalid_discovery_search_mode', 'Use search mode files or lines.'],
   ['invalid_discovery_query', 'Use a nonempty single-line literal query of at most 200 characters.'],
-  ['invalid_discovery_selectors', 'Use existing file paths. Read a bare path or use 1-based ranges of at most 400 lines within the returned totalLines.'],
+  ['invalid_discovery_selectors', 'Use exact existing paths without a path: prefix. For read, use a bare path with pageLines instead of guessing its length. For ranges, use 1-based bounds within totalLines, at most 400 lines.'],
   ['invalid_source_view', 'Read at most three existing files and twelve selectors per action.'],
   ['invalid_discovery_selection', 'Select one to eight existing editable files and up to twelve distinct read-only files; include windows for every selected file.'],
   ['invalid_discovery_windows', 'Use at most three non-overlapping windows per selected file.'],
@@ -155,9 +155,12 @@ export async function runGatewaySourceDiscovery({transport, pricing, ledger, tri
       catch (error) {
         const instruction = toolFeedback.get(error?.message);
         if (!instruction || error.code !== 'ERR_ASSERTION' && error.message !== 'invalid_source_view') throw error;
-        // Rejected tools still consume a turn. Fixed feedback lets the model
-        // correct its request without leaking exception details.
         result = {error: error.message, instruction};
+        for (const hint of error.selectorHints ?? []) {
+          const selectorHints = [...(result.selectorHints ?? []), hint];
+          if (Buffer.byteLength(JSON.stringify({...result, selectorHints})) > maxResultBytes) break;
+          result.selectorHints = selectorHints;
+        }
         toolErrors.push({turn: turn + 1, code: error.message});
       }
       if (accepted && action.action === 'select') return {selection: result, discovery: discovery.receipt(), attempts, toolErrors,

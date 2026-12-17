@@ -67,6 +67,13 @@ reads and anchored edits. Bound explicit ranges by that count; a bare-path read
 starts at the beginning without guessing the file length. Empty files report
 zero lines and remain unavailable for anchored selection.
 
+Invalid selector errors can carry `selectorHints` for up to three known files:
+their exact paths, `totalLines` and read-only status. No source content or
+unknown input path is included. The gateway fits these hints within
+`maxResultBytes` and explains how to request a bare-path read. It does not clamp
+a range or execute a corrected request automatically. The rejected action
+still consumes a turn; the model must choose its next action explicitly.
+
 ## Authored task hints for gateway discovery
 
 `runGatewaySourceDiscovery` defaults to issue-only input. Set

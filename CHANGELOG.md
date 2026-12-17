@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Give Fusion discovery exact file bounds after invalid selectors, without retrying requests or changing failed-turn accounting.
+
 - Let the Fusion repair CLI discover editable files from a larger source inventory, with shared accounting and a verified handoff.
 
 - Record the native CLI file-creation comparison, including passing behavior checks and retained official-test compilation failures.

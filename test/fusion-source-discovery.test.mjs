@@ -14,6 +14,30 @@ const files = [
 ];
 const session = options => new SourceDiscovery({files, sourceRevision: revision, ...options});
 
+test('invalid selectors report bounded source metadata without executing a corrected read', () => {
+  const discovery = session({readOnlyPaths: ['src/parser_test.go']});
+  assert.throws(() => discovery.execute({action: 'read', selectors: ['src/parser.go:1-900', 'path:src/parser_test.go:1-900']}), error => {
+    assert.equal(error.message, 'invalid_discovery_selectors');
+    assert.deepEqual(error.selectorHints, [
+      {path: 'src/parser.go', totalLines: 3, readOnly: false},
+      {path: 'src/parser_test.go', totalLines: 2, readOnly: true},
+    ]);
+    assert.ok(Object.isFrozen(error.selectorHints));
+    assert.doesNotMatch(JSON.stringify(error.selectorHints), /func Parse|func TestParse/);
+    return true;
+  });
+  assert.deepEqual(discovery.receipt().actions.map(action => action.ok), [false]);
+  assert.equal(discovery.execute({action: 'read', selectors: ['src/parser.go']}).views[0].content, files[1].content);
+});
+
+test('unknown selector paths are not reflected as hints', () => {
+  const discovery = session();
+  assert.throws(() => discovery.execute({action: 'read', selectors: ['private-missing.go:1-900']}), error => {
+    assert.deepEqual(error.selectorHints, []);
+    return true;
+  });
+});
+
 test('discovers files, searches and reads before freezing a worker handoff', () => {
   const discovery = session();
   const listing = discovery.execute({action: 'list', prefix: 'src/', limit: 2});
