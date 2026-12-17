@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Record paired source-discovery feedback results, including fewer selector errors, unchanged call counts and higher client-estimated cost.
+
 - Give Fusion discovery exact file bounds after invalid selectors, without retrying requests or changing failed-turn accounting.
 
 - Let the Fusion repair CLI discover editable files from a larger source inventory, with shared accounting and a verified handoff.
