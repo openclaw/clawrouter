@@ -152,6 +152,16 @@ test('does not qualify an unrelated failure or an empty patch that passes', () =
   }
 });
 
+test('rejects a passing regression suite with every original test preserved', () => {
+  const input = fixture();
+  input.empty = run(['TestOld', 'TestRegression']);
+  const result = assessGoQualification(input);
+  assert.equal(result.runs.empty.passedRun, true);
+  assert.equal(result.qualified, false);
+  assert.equal(result.strictQualified, false);
+  assert.deepEqual(result.reasons, ['empty_patch_did_not_isolate_regression']);
+});
+
 test('requires a target failure even when another test in the package fails', () => {
   const input = fixture();
   input.empty = run(['TestOld', 'TestRegression'], {failed: ['TestOld']});
