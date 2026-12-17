@@ -1,0 +1,4 @@
+--- a/api/queries_branch_issue_reference.go
++++ b/api/queries_branch_issue_reference.go
+@@ -139,0 +140 @@
++	branchID = query.Repository.DefaultBranchRef.Target.Oid

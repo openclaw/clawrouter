@@ -23,6 +23,8 @@ and [evaluation](fusion-evaluation.md) describe experiments. They do not select
 production routes or establish a quality or cost advantage for a current model.
 The [six-source shared-draft comparison](fusion-broad-paired.md) separates cheap
 draft success from actual repair gains.
+The [partial native CLI comparison](fusion/native-prospective-results.md) records
+neutral outcomes and separates fixed-cohort failures from development reruns.
 
 ## Historical evidence
 

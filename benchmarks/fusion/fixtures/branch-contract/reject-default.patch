@@ -1,0 +1,6 @@
+--- a/api/queries_branch_issue_reference.go
++++ b/api/queries_branch_issue_reference.go
+@@ -140,0 +141,3 @@
++		return "", "", fmt.Errorf("missing requested branch %q", ref)
++	}
++	if branchID == "" {
