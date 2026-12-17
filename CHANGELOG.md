@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Allow up to three opt-in, verifier-guided Fusion worker repair rounds while preserving accepted peer files and accounting for every attempt.
+
 - Record the Fusion queue-observer creation and recovery study, including preserved failures, CLI regression checks and full model-call costs.
 
 - Support line-range edits alongside explicit creations in gateway Fusion, normalizing them against frozen source before verification.
