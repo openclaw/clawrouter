@@ -97,3 +97,25 @@ revision worker. Nonempty, source-grounded findings can authorize the existing
 bounded revision workflow. Every revision must pass the complete compiler/test
 gates. Provider errors, unknown charges, context caps and cancellation retain
 their existing stop behavior; the flag does not authorize a fallback or retry.
+
+## Smaller revision context
+
+Set `revisionContextLines` to an integer from 0 to 20 in
+`runGatewayMentoredRepair`, or in the scoped CLI's `mentor` object, to show the
+revision worker only grounded findings and that many surrounding lines.
+Omission or `null` preserves full-file revision context. This is an experimental
+cost control; it has no measured quality improvement yet.
+
+The adapter merges overlapping windows, omits files without findings, and uses
+the existing numbered-source projection with complete file hashes and absolute
+line numbers. Each replaced span must fit entirely inside one displayed window.
+It applies accepted edits to the complete candidate and runs the usual full
+compiler/test verification. A window does not limit the verifier's coverage.
+
+The complete revision request, including transformed wire overhead, must fit
+`maxContextBytes` before reservation. Oversized context stops without a worker
+call. The result's `revisionContext` records windows and request sizes. If a
+failed revision changed the quoted lines, the original findings are stale and
+cannot authorize a further paid repair. Unique-search relocation is incompatible
+with this mode; use the displayed absolute coordinates. Other defaults and
+provider-error behavior are unchanged.

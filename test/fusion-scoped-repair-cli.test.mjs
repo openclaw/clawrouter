@@ -899,3 +899,32 @@ test('CLI forwards optional finding indentation normalization with canonical sou
   assert.equal(result.mentor.admissions[0].normalizedQuotes, 1);
   assert.equal(result.files[0].content, 'better\n');
 });
+
+test('CLI bounds mentor revisions to configured finding windows', async t => {
+  const f = await mentorFixture(t), calls = [];
+  f.config.mentor.revisionContextLines = 0;
+  await writeJson(f.configPath, f.config);
+  const summary = await runScopedRepairFromConfig({...f, fetcher: mentorFetcher((body, name) => {
+    if (name === 'grounded_review') return mentorResponse(body, {findings: [
+      {path: 'a.txt', startLine: 1, quote: 'fixed', reason: 'Use the better form.'},
+    ]});
+    const prompt = JSON.parse(body.messages[1].content);
+    assert.deepEqual(prompt.editableFiles.map(file => file.path), ['a.txt']);
+    assert.deepEqual(prompt.editableFiles[0].windows, [{startLine: 1, endLine: 1}]);
+    return mentorResponse(body, {edits: [{path: 'a.txt', startLine: 1, search: 'fixed\n', replace: 'better\n'}]});
+  }, calls)});
+  assert.equal(summary.passed, true);
+  assert.equal(calls.length, 4);
+  const result = await json(join(f.outputDirectory, 'result.json'));
+  assert.equal(result.mentor.revisionContext.contextLines, 0);
+});
+
+test('CLI rejects invalid finding windows before output or spending', async t => {
+  for (const value of [-1, 21, '0', 0.5]) {
+    const f = await mentorFixture(t);
+    f.config.mentor.revisionContextLines = value;
+    await writeJson(f.configPath, f.config);
+    await assert.rejects(runScopedRepairFromConfig({...f, fetcher: () => assert.fail('no dispatch')}), /invalid_scoped_config/);
+    await assert.rejects(readFile(join(f.outputDirectory, 'ledger.json')), /ENOENT/);
+  }
+});

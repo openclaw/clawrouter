@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {isAbsolute} from 'node:path';
-import {anchoredSources, applyAnchoredEdits, completeAnchoredIndentation, createAnchoredEditSchema} from './fusion-anchored-edits.mjs';
+import {anchoredSourceLines, anchoredSources, applyAnchoredEdits, completeAnchoredIndentation, createAnchoredEditSchema} from './fusion-anchored-edits.mjs';
 import {createLineEditSchema, resolveLineEdits} from './fusion-line-edits.mjs';
 import {boundedCandidateReviewContext} from './fusion-candidate-context.mjs';
 import {verificationOutcome} from './fusion-gateway-scoped-repair.mjs';
@@ -57,7 +57,7 @@ export async function runGatewayMentoredRepair({transport, pricing, ledger, tria
   initialCostMicros = 0, instruction, models, expectedTests, verify, maxContextBytes = 32768, contextMode = 'changed-regions',
   maxCompletionTokens = 8192, mentorReasoningEffort = 'low', workerReasoningEffort = 'medium',
   maxRepairAttempts = 1, relocateUniqueSearch = false, completeLineIndentation = false, reviewFailedCandidate = false,
-  editFormat = 'anchored', preserveLineBoundaries = false, normalizeFindingIndentation = false,
+  editFormat = 'anchored', preserveLineBoundaries = false, normalizeFindingIndentation = false, revisionContextLines = null,
   deadlineMs = 300000, signal}) {
   const source = structuredClone(originals), candidate = structuredClone(files), scope = structuredClone(task);
   if (typeof instruction !== 'string' || !instruction.trim() || Buffer.byteLength(instruction) > 32768
@@ -65,6 +65,8 @@ export async function runGatewayMentoredRepair({transport, pricing, ledger, tria
     || !Number.isSafeInteger(maxCompletionTokens) || maxCompletionTokens < 1 || maxCompletionTokens > 32768
     || ![mentorReasoningEffort, workerReasoningEffort].every(value => value === null || ['none', 'minimal', 'low', 'medium', 'high', 'xhigh'].includes(value))
     || typeof normalizeFindingIndentation !== 'boolean'
+    || revisionContextLines !== null && (!Number.isSafeInteger(revisionContextLines) || revisionContextLines < 0
+      || revisionContextLines > 20 || relocateUniqueSearch)
     || !['anchored', 'line-range'].includes(editFormat) || typeof preserveLineBoundaries !== 'boolean'
     || preserveLineBoundaries && editFormat !== 'line-range' || completeLineIndentation && editFormat !== 'anchored'
     || typeof relocateUniqueSearch !== 'boolean' || typeof completeLineIndentation !== 'boolean' || typeof reviewFailedCandidate !== 'boolean'
@@ -86,7 +88,7 @@ export async function runGatewayMentoredRepair({transport, pricing, ledger, tria
   let view = boundedCandidateReviewContext(source, candidate, {maxBytes: maxContextBytes, contextMode});
   const candidateDigests = Object.fromEntries(candidate.map(file => [file.path, hash(file.content)]));
   const attempts = [], admissions = [], verifications = [], pending = new Set();
-  let contextStatus = view.status, findingCount = 0, requestBytes, wireBytes, preparedHandle;
+  let contextStatus = view.status, findingCount = 0, requestBytes, wireBytes, preparedHandle, revisionContext;
   const invoke = createGatewayWorkerInvoker({transport: {
     prepare(body) {
       const handle = preparedHandle;
@@ -187,20 +189,61 @@ export async function runGatewayMentoredRepair({transport, pricing, ledger, tria
           return {findings: grounded, costMicros: called.costMicros};
         }
         const currentDigests = Object.fromEntries(artifact.map(file => [file.path, hash(file.content)]));
+        let revisionScope = scope, revisionFiles = artifact, windows;
+        if (revisionContextLines !== null) {
+          const currentFindings = groundedFindings({findings: findings.map(({endLine, ...finding}) => finding)},
+            artifact, view.context, false);
+          if (currentFindings === null) {
+            admissions.push({stage, status: 'rejected', reason: 'stale_revision_findings'});
+            return {artifact: null, costMicros: 0};
+          }
+          findings = currentFindings;
+          windows = Object.create(null);
+          for (const finding of [...findings].sort((a, b) => a.startLine - b.startLine)) {
+            const length = anchoredSourceLines(artifact.find(file => file.path === finding.path).content).length;
+            const range = {startLine: Math.max(1, finding.startLine - revisionContextLines),
+              endLine: Math.min(length, finding.endLine + revisionContextLines)};
+            const selected = windows[finding.path] ??= [], previous = selected.at(-1);
+            if (previous && range.startLine <= previous.endLine + 1) previous.endLine = Math.max(previous.endLine, range.endLine);
+            else selected.push(range);
+          }
+          revisionFiles = artifact.filter(file => Object.hasOwn(windows, file.path));
+          revisionScope = {...scope, editPaths: revisionFiles.map(file => file.path)};
+        }
         const body = {model, max_completion_tokens: maxCompletionTokens,
           ...(workerReasoningEffort === null ? {} : {reasoning_effort: workerReasoningEffort}),
           response_format: {type: 'json_schema', json_schema: {name: 'mentor_revision', strict: true,
-            schema: editFormat === 'line-range' ? createLineEditSchema(scope) : createAnchoredEditSchema(scope)}},
+            schema: editFormat === 'line-range' ? createLineEditSchema(revisionScope) : createAnchoredEditSchema(revisionScope)}},
           messages: [{role: 'system', content: editFormat === 'line-range'
             ? 'Implement the grounded review findings and fix any public verification failures. Return only JSON line-range edits against the current candidate. startLine and endLine are inclusive current source line numbers. Replace complete lines, preserving unrelated behavior, whitespace and line endings. Source is displayed as lineNumber|content; that prefix is only a display label. Never include the line number or | prefix in replacement text.'
             : 'Implement the grounded review findings and fix any public verification failures. Return only JSON anchored edits against the current candidate. Preserve unrelated behavior and copy exact source whitespace.'},
-            {role: 'user', content: JSON.stringify({instruction, editableFiles: anchoredSources(scope, artifact), findings, feedback})}]};
+            {role: 'user', content: JSON.stringify({instruction,
+              editableFiles: anchoredSources(revisionScope, revisionFiles, windows ? {windows} : undefined), findings, feedback,
+              ...(windows ? {editBoundary: 'Replace only spans contained entirely in one listed window. Line numbers refer to the complete current candidate.'} : {})})}]};
+        if (windows) {
+          revisionContext = {mode: 'finding-windows', contextLines: revisionContextLines, windows, requestBytes: bytes(body)};
+          if (revisionContext.requestBytes <= maxContextBytes) {
+            preparedHandle = transport.prepare(body);
+            revisionContext.wireBytes = preparedHandle.requestBytes;
+            if (!Number.isSafeInteger(revisionContext.wireBytes) || revisionContext.wireBytes < 1) throw new Error('invalid_gateway_mentor_request');
+          }
+          if (revisionContext.requestBytes > maxContextBytes || revisionContext.wireBytes > maxContextBytes) {
+            preparedHandle = undefined;
+            admissions.push({stage, status: 'rejected', reason: 'revision_context_too_large'});
+            return {artifact: null, costMicros: 0};
+          }
+        }
         const called = await call(stage, body, callSignal), parsed = decode(called.receipt, stage);
         try {
           assert.ok(object(parsed) && Object.keys(parsed).join(',') === 'edits', 'invalid_edit_payload');
           const edits = editFormat === 'line-range' ? resolveLineEdits({task: scope, originals: artifact, expectedDigests: currentDigests, edits: parsed.edits, preserveLineBoundaries}).edits
             : completeLineIndentation ? completeAnchoredIndentation({task: scope, originals: artifact,
             expectedDigests: currentDigests, edits: parsed.edits, relocateUniqueSearch}).edits : parsed.edits;
+          if (windows) for (const edit of edits) {
+            const endLine = edit.startLine + anchoredSourceLines(edit.search).length - 1;
+            assert.ok(windows[edit.path]?.some(range => edit.startLine >= range.startLine && endLine <= range.endLine),
+              'revision_outside_window');
+          }
           const revised = applyAnchoredEdits(scope, artifact, currentDigests, edits, {relocateUniqueSearch});
           admissions.push({stage, status: 'admitted'});
           return {artifact: revised, costMicros: called.costMicros};
@@ -214,7 +257,7 @@ export async function runGatewayMentoredRepair({transport, pricing, ledger, tria
       reviewStatus: result.reviewStatus, findingCount, costMicros: result.costMicros, costBasis: 'gateway_client_estimate',
       candidateDigests, context: {status: contextStatus, bytes: view.bytes, requestBytes, wireBytes, requiredBytes: view.requiredBytes,
         maxBytes: maxContextBytes, ...(view.selection ? {selection: view.selection} : {}), coverage: structuredClone(view.context?.coverage ?? view.coverage)},
-      steps: result.steps, attempts, admissions, verifications};
+      ...(revisionContext ? {revisionContext} : {}), steps: result.steps, attempts, admissions, verifications};
   } finally {
     preparedHandle = undefined;
     await drainGatewayWorkers(ledger);

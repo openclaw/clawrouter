@@ -355,3 +355,103 @@ test('invalid finding indentation option fails before spending', async () => {
   assert.equal(requests.length, 0);
   assert.equal(config.ledger.total(), 0);
 });
+
+test('finding windows preserve absolute coordinates and full-file hashes in both edit formats', async () => {
+  for (const editFormat of ['anchored', 'line-range']) {
+    const content = Array.from({length: 30}, (_, i) => `line-${i + 1}\n`).join('');
+    const {config, requests} = setup({answer: (body, call) => {
+      if (call === 1) return {findings: [{path: 'a.js', startLine: 15, quote: 'line-15', reason: 'Revise.'}]};
+      const prompt = JSON.parse(body.messages[1].content);
+      assert.deepEqual(prompt.editableFiles[0].windows, [{startLine: 14, endLine: 16}]);
+      assert.equal(prompt.editableFiles[0].lineCount, 30);
+      assert.equal(prompt.editableFiles[0].content, '14|line-14\n15|line-15\n16|line-16\n');
+      assert.equal(prompt.editableFiles[0].sha256, config.originalDigest);
+      return {edits: [{path: 'a.js', startLine: 15, ...(editFormat === 'anchored'
+        ? {search: 'line-15\n'} : {endLine: 15}), replace: 'fixed\n'}]};
+    }});
+    config.files = [{path: 'a.js', content}];
+    config.originals = structuredClone(config.files);
+    config.originalDigest = (await import('../scripts/fusion-workloads.mjs')).hash(content);
+    const result = await runGatewayMentoredRepair({...config, editFormat, revisionContextLines: 1});
+    assert.equal(result.passed, true);
+    assert.equal(result.files[0].content, content.replace('line-15\n', 'fixed\n'));
+    assert.equal(result.revisionContext.contextLines, 1);
+    assert.equal(requests.length, 2);
+  }
+});
+
+test('finding windows merge overlaps and omit files without findings', async () => {
+  const {config} = setup({answer: (body, call) => {
+    if (call === 1) return {findings: [
+      {path: 'a.js', startLine: 4, quote: 'four', reason: 'Revise.'},
+      {path: 'a.js', startLine: 2, quote: 'two', reason: 'Revise.'},
+    ]};
+    const prompt = JSON.parse(body.messages[1].content);
+    assert.deepEqual(prompt.editableFiles.map(file => file.path), ['a.js']);
+    assert.deepEqual(prompt.editableFiles[0].windows, [{startLine: 1, endLine: 5}]);
+    assert.deepEqual(body.response_format.json_schema.schema.properties.edits.items.properties.path.enum, ['a.js']);
+    return {edits: [{path: 'a.js', startLine: 2, search: 'two', replace: 'fixed'}]};
+  }});
+  config.task.editPaths.push('b.js');
+  config.files = [{path: 'a.js', content: 'one\ntwo\nthree\nfour\nfive\nsix\n'}, {path: 'b.js', content: 'unchanged\n'}];
+  config.originals = structuredClone(config.files);
+  const result = await runGatewayMentoredRepair({...config, revisionContextLines: 1});
+  assert.equal(result.passed, true);
+  assert.equal(result.files[1].content, 'unchanged\n');
+});
+
+test('finding windows reject hidden paths and spans crossing either boundary', async () => {
+  for (const edit of [
+    {path: 'b.js', startLine: 1, search: 'hidden', replace: 'fixed'},
+    {path: 'a.js', startLine: 1, search: 'one\ntwo', replace: 'fixed'},
+    {path: 'a.js', startLine: 2, search: 'two\nthree', replace: 'fixed'},
+  ]) {
+    const {config, requests} = setup({answer: (_, call) => call === 1
+      ? {findings: [{path: 'a.js', startLine: 2, quote: 'two', reason: 'Revise.'}]} : {edits: [edit]}});
+    config.task.editPaths.push('b.js');
+    config.files = [{path: 'a.js', content: 'one\ntwo\nthree\n'}, {path: 'b.js', content: 'hidden'}];
+    config.originals = structuredClone(config.files);
+    const result = await runGatewayMentoredRepair({...config, revisionContextLines: 0});
+    assert.equal(result.passed, false);
+    assert.equal(result.files, null);
+    assert.equal(result.admissions.at(-1).reason, 'invalid_edits');
+    assert.equal(requests.length, 2);
+  }
+});
+
+test('windowed revisions reject oversized wire requests before reservation', async () => {
+  const {config, requests} = setup({answer: () => ({findings: [{path: 'a.js', startLine: 1, quote: 'new', reason: 'Revise.'}]})});
+  const base = config.transport;
+  config.transport = {...base, prepare(body) {
+    const handle = base.prepare(body);
+    return body.response_format.json_schema.name === 'mentor_revision' ? {...handle, requestBytes: 131073} : handle;
+  }};
+  const result = await runGatewayMentoredRepair({...config, revisionContextLines: 0});
+  assert.equal(result.passed, false);
+  assert.equal(result.admissions.at(-1).reason, 'revision_context_too_large');
+  assert.equal(requests.length, 1);
+  assert.equal(config.ledger.attempts.length, 1);
+});
+
+test('invalid finding-window options fail before verification or spending', async () => {
+  for (const options of [{revisionContextLines: -1}, {revisionContextLines: 21},
+    {revisionContextLines: 1.5}, {revisionContextLines: '1'}, {revisionContextLines: 0, relocateUniqueSearch: true}]) {
+    const {config, requests} = setup();
+    config.verify = () => assert.fail('must reject before verification');
+    await assert.rejects(runGatewayMentoredRepair({...config, ...options}), /invalid_gateway_mentor/);
+    assert.equal(requests.length, 0);
+    assert.equal(config.ledger.total(), 0);
+  }
+});
+
+test('a failed windowed revision cannot reuse a stale finding for another paid repair', async () => {
+  const {config, requests} = setup({answer: (_, call) => call === 1
+    ? {findings: [{path: 'a.js', startLine: 1, quote: 'new', reason: 'Revise.'}]}
+    : {edits: [{path: 'a.js', startLine: 1, search: 'new', replace: 'still-wrong'}]}});
+  config.verify = async (_, {phase}) => ({valid: true, passed: phase === 'mentor-initial', compilerPassed: true, assertions: 1});
+  const result = await runGatewayMentoredRepair({...config, revisionContextLines: 0});
+  assert.equal(result.passed, false);
+  assert.equal(requests.length, 2);
+  assert.equal(result.admissions.at(-1).reason, 'stale_revision_findings');
+  assert.equal(config.ledger.attempts.length, 2);
+});

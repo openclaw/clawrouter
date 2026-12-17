@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Allow opt-in bounded context for Fusion mentor revisions, with full-file verification and edits restricted to displayed windows.
+
 - Record a fresh windowed reasoning-effort comparison, retaining failed low-effort revisions and cheaper passing controls.
 
 - Record a verified windowed small-model repair after a failed full-source control, with separate diagnostic costs and unresolved reservations.
