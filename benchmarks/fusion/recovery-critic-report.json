@@ -1,0 +1,212 @@
+{
+  "schema": 1,
+  "kind": "interrupted-prospective-recovery-critic-comparison",
+  "promotion": false,
+  "generalGainDemonstrated": false,
+  "task": "https://github.com/zeromicro/go-zero/pull/1821",
+  "issue": "https://github.com/zeromicro/go-zero/issues/1606",
+  "base": "ec3e02624c0b6ea726b34de08d9192d4edaacb6b",
+  "source": {
+    "archiveSha256": "9c3a470c064b4e693a8bf4d605a4806fcf13c72848c7622efd37c1d5c0785309",
+    "archiveBytes": 562879,
+    "fileCount": 939
+  },
+  "selection": {
+    "datasetSha256": "6047e4f92571292d8fa77bb866b875930c2aa600f46d408eb02bfc7ed3e48e0f",
+    "rowSha256": "8e0fdf516fb857f6b8d7000210c754b3973b29bf26dc8e46696855d614e772e9",
+    "ordinal": 2,
+    "order": [
+      "zeromicro__go-zero-2032",
+      "zeromicro__go-zero-1821",
+      "zeromicro__go-zero-1907"
+    ],
+    "rule": "Second entry in the previously frozen unused Go-zero order.",
+    "referenceInspectedBeforePolicy": false
+  },
+  "inputs": {
+    "productionFiles": [
+      "rest/handler/recoverhandler.go",
+      "rest/server.go",
+      "rest/engine.go",
+      "rest/types.go",
+      "rest/httpx/responses.go"
+    ],
+    "originalTestFiles": 14,
+    "issueTitleAndBody": true,
+    "datasetIdentifierHints": false,
+    "referenceAndHeldoutTests": false
+  },
+  "qualification": {
+    "compiler": true,
+    "original": {
+      "pass": 64,
+      "total": 64
+    },
+    "reference": {
+      "compiler": true,
+      "pass": 67,
+      "total": 67
+    },
+    "baselineHeldout": "test compilation failed"
+  },
+  "policy": {
+    "cheapRounds": 2,
+    "criticRounds": 1,
+    "fusionWorkerRounds": 2,
+    "strongRounds": 2,
+    "criticEffort": "low",
+    "workerEffort": "medium",
+    "maximumCalls": 7,
+    "selection": "First compiler/original-test passing candidate; seal all before heldout tests.",
+    "fallbackUsed": false
+  },
+  "calls": 4,
+  "costMicros": 119068,
+  "cacheNeutralMicros": 96828,
+  "unknownMicros": 0,
+  "campaignRemainingMicros": 38732850,
+  "costBasis": "Client-side provider usage estimates, not invoices. Review, local execution and orchestration excluded.",
+  "usage": [
+    {
+      "id": "cheap-0",
+      "costMicros": 3760,
+      "cacheNeutralMicros": 3234
+    },
+    {
+      "id": "critic",
+      "costMicros": 54119,
+      "cacheNeutralMicros": 43474
+    },
+    {
+      "id": "fusion-0",
+      "costMicros": 2950,
+      "cacheNeutralMicros": 2414
+    },
+    {
+      "id": "strong-0",
+      "costMicros": 58239,
+      "cacheNeutralMicros": 47706
+    }
+  ],
+  "arms": {
+    "cheap": {
+      "calls": 1,
+      "costMicros": 3760,
+      "cacheNeutralMicros": 3234,
+      "compilerPassed": true,
+      "originalTests": {
+        "pass": 64,
+        "total": 64
+      },
+      "heldout": {
+        "testCompilationPassed": false,
+        "testsExecuted": 0,
+        "exitCode": 1,
+        "accepted": false,
+        "stdoutSha256": "77fb09dc73ba2132b8c7076c7ce583515d96dd6fae39416ad6c99613e632701f",
+        "stderrSha256": "c3ad99373e53b3788f605fbc1a4db42efe131a11860508f00cb0a35d07dddbda"
+      },
+      "sourceReview": {
+        "finding": "No P0-P2 issue identified under the issue wording.",
+        "runtimeProof": false,
+        "type": "independent narrative source review"
+      }
+    },
+    "fusion": {
+      "calls": 3,
+      "costMicros": 60829,
+      "cacheNeutralMicros": 49122,
+      "compilerPassed": true,
+      "originalTests": {
+        "pass": 64,
+        "total": 64
+      },
+      "heldout": {
+        "testCompilationPassed": false,
+        "testsExecuted": 0,
+        "exitCode": 1,
+        "accepted": false,
+        "stdoutSha256": "77fb09dc73ba2132b8c7076c7ce583515d96dd6fae39416ad6c99613e632701f",
+        "stderrSha256": "c3ad99373e53b3788f605fbc1a4db42efe131a11860508f00cb0a35d07dddbda"
+      },
+      "sourceReview": {
+        "finding": "No P0-P2 issue identified under the issue wording.",
+        "runtimeProof": false,
+        "type": "independent narrative source review"
+      }
+    },
+    "strong": {
+      "calls": 1,
+      "costMicros": 58239,
+      "cacheNeutralMicros": 47706,
+      "compilerPassed": true,
+      "originalTests": {
+        "pass": 64,
+        "total": 64
+      },
+      "heldout": {
+        "testCompilationPassed": false,
+        "testsExecuted": 0,
+        "exitCode": 1,
+        "accepted": false,
+        "stdoutSha256": "77fb09dc73ba2132b8c7076c7ce583515d96dd6fae39416ad6c99613e632701f",
+        "stderrSha256": "c3ad99373e53b3788f605fbc1a4db42efe131a11860508f00cb0a35d07dddbda"
+      },
+      "sourceReview": {
+        "finding": "No P0-P2 issue identified under the issue wording.",
+        "runtimeProof": false,
+        "type": "independent narrative source review"
+      }
+    }
+  },
+  "models": {
+    "cheap": "openai/gpt-6-luna",
+    "critic": "openai/gpt-6.1-sol",
+    "fusionWorker": "openai/gpt-6-luna",
+    "strong": "openai/gpt-6.1-sol"
+  },
+  "critic": {
+    "requiredChanges": 0,
+    "fusionEqualsCheap": true
+  },
+  "interruption": {
+    "stage": "candidate sealing",
+    "cause": "source metadata and candidate selection used the same filename",
+    "originalExperimentValid": false,
+    "newModelCallsDuringRecovery": 0,
+    "replayedRequestHashes": 4,
+    "candidateBytesReconstructedAndChecked": true,
+    "allCandidatesSealedBeforeAnyCandidateHeldoutTest": true
+  },
+  "interpretation": "All candidates passed original tests but were incompatible with the withheld middleware-factory signature. No withheld assertions ran. This does not establish failure of the user-visible behavior or a Fusion gain.",
+  "artifacts": [
+    {
+      "path": "recovery-cheap.patch",
+      "sha256": "44d9fed6768ec8dbf35c9ec9c1ad970909a5f8d2d21152dbb811a4f09237dd84"
+    },
+    {
+      "path": "recovery-strong.patch",
+      "sha256": "ca98d47beadc88a952e40443b4366aec197b3de05b06f032ee363f70cc970d48"
+    },
+    {
+      "path": "recovery-reference.patch",
+      "sha256": "f25b0c884c2c6a96d50995dd7aa9bacff3b2815fcbeda1e2dd501770d9ce0e9f"
+    },
+    {
+      "path": "recovery-official-tests.patch",
+      "sha256": "9651d8b06d719b5fb20b2bb69e33f6bb3e3f7515b60be27d42f3e2db24df0d07"
+    }
+  ],
+  "privateEvidenceHashes": {
+    "policy": "33cb252d22e919d5127776889b8acb570e799dc2ebb05bf0c46fe2f8d7d17d43",
+    "profile": "b617c0d7abf01ef2853b00ab2b755909233dd0cd63561eec3c933546d12ba89a",
+    "qualification": "abd427d3065f6466bc0a48e2ced0ef303527f73bcc2e17cbb5adc597fe8a4b72",
+    "originalResult": "5219a0ede5a63ca8c2ccc426c52fa92afe1e9640cbb842eeb18415e340a0346c",
+    "ledger": "38b85ae3902511e648d178dfe19aea1347f75b4f0b5846d3fb125863f14b418a",
+    "providerResponses": "1ec9c37a8261b66852d790585984adee4b3107db8301467af7066680d4262b03",
+    "recoveryPlan": "565b33efc615acf9de3a8598dbb50ca3de94da61800284cfa25fd83a5cb96025",
+    "recoveryResult": "fc959676bfb994f12a2e9a65fd6f807493a645197b9368158d26d8f7b1741df3",
+    "recoveredSelection": "54db54e8c2bb3caddecfb2ffdda2ef364aa9fe41c85cb0588a17fdcd1e8d0b0d"
+  },
+  "reproducibility": "Published patches reproduce compilation and test behavior at the pinned base. Raw provider receipts and complete local execution captures remain private."
+}

@@ -1,0 +1,37 @@
+--- a/rest/server.go
++++ b/rest/server.go
+@@ -208,2 +208,12 @@
+ 
++// WithRecoverHandler returns a RunOption that replaces the default recovery middleware.
++// The middleware must recover panics and write the desired response. It runs in the
++// same position as the default recovery middleware, preserving the surrounding monitoring.
++// A nil middleware uses handler.RecoverHandler.
++func WithRecoverHandler(middleware func(http.Handler) http.Handler) RunOption {
++	return func(server *Server) {
++		server.ngin.recoverHandler = middleware
++	}
++}
++
+ // WithRouter returns a RunOption that make server run with given router.
+--- a/rest/engine.go
++++ b/rest/engine.go
+@@ -29,2 +29,3 @@
+ 	unauthorizedCallback handler.UnauthorizedCallback
++	recoverHandler       func(http.Handler) http.Handler
+ 	unsignedCallback     handler.UnsignedCallback
+@@ -94,3 +95,3 @@
+ 		handler.TimeoutHandler(ng.checkedTimeout(fr.timeout)),
+-		handler.RecoverHandler,
++		ng.getRecoverHandler(),
+ 		handler.MetricHandler(metrics),
+@@ -155,2 +156,10 @@
+ 	return handler.LogHandler
++}
++
++func (ng *engine) getRecoverHandler() func(http.Handler) http.Handler {
++	if ng.recoverHandler != nil {
++		return ng.recoverHandler
++	}
++
++	return handler.RecoverHandler
+ }

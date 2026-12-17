@@ -1,0 +1,46 @@
+--- a/rest/handler/recoverhandler.go
++++ b/rest/handler/recoverhandler.go
+@@ -7,2 +7,3 @@
+ 
++	"github.com/zeromicro/go-zero/rest/httpx"
+ 	"github.com/zeromicro/go-zero/rest/internal"
+@@ -16,3 +17,5 @@
+ 				internal.Error(r, fmt.Sprintf("%v\n%s", result, debug.Stack()))
+-				w.WriteHeader(http.StatusInternalServerError)
++				if !httpx.HandleRecover(w, r, result) {
++					w.WriteHeader(http.StatusInternalServerError)
++				}
+ 			}
+--- a/rest/httpx/responses.go
++++ b/rest/httpx/responses.go
+@@ -11,4 +11,5 @@
+ var (
+-	errorHandler func(error) (int, interface{})
+-	lock         sync.RWMutex
++	errorHandler   func(error) (int, interface{})
++	recoverHandler func(http.ResponseWriter, *http.Request, interface{})
++	lock           sync.RWMutex
+ )
+@@ -61,2 +62,22 @@
+ 
++// SetRecoverHandler sets the handler called when a panic is recovered.
++func SetRecoverHandler(handler func(http.ResponseWriter, *http.Request, interface{})) {
++	lock.Lock()
++	defer lock.Unlock()
++	recoverHandler = handler
++}
++
++// HandleRecover calls the customized recover handler, if one is set.
++func HandleRecover(w http.ResponseWriter, r *http.Request, value interface{}) bool {
++	lock.RLock()
++	handler := recoverHandler
++	lock.RUnlock()
++	if handler == nil {
++		return false
++	}
++
++	handler(w, r, value)
++	return true
++}
++
+ // WriteJson writes v as json string into w with code.
