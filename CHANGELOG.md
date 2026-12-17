@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Let Fusion discovery optionally show previously seen file paths on its final call to reduce invalid selections without extra model calls.
+
 - Admit larger multi-package Go inventories while preserving Fusion helper-context scan limits.
 
 - Let discovery-based Fusion CLI jobs optionally retrieve Go helper context for the candidate being reviewed.
