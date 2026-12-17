@@ -591,3 +591,22 @@ test('numeric provider cache aliases survive hash-only discovery usage receipts'
   assert.equal(result.usageReceipts[0].usage.prompt_cache_miss_tokens, 1);
   assert.equal(result.costMicros, 5);
 });
+
+test('gateway splits a long selection in one accounted call when enabled', async () => {
+  const action = {...select, selectors: ['src/value.go:1-456']};
+  const state = setup([action], {splitSelectionWindows: true,
+    files: [{path: 'src/value.go', content: 'value\n'.repeat(456)}]});
+  const result = await runGatewaySourceDiscovery(state.config);
+  assert.equal(result.selection.sourceWindows.length, 2);
+  assert.equal(result.discovery.splitSelectionWindows, true);
+  assert.match(result.discovery.actions[0].normalizedInputSha256, /^[a-f0-9]{64}$/);
+  assert.match(state.requests[0].messages[0].content, /split into adjacent windows/);
+  assert.equal(state.requests.length, 1);
+  assert.equal(state.ledger.total(), 5);
+});
+
+test('gateway rejects a nonboolean selection-splitting option before dispatch', async () => {
+  const state = setup([select], {splitSelectionWindows: 'true'});
+  await assert.rejects(runGatewaySourceDiscovery(state.config), /invalid_gateway_discovery/);
+  assert.equal(state.requests.length, 0);
+});

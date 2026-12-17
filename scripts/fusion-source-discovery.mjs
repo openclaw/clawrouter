@@ -17,12 +17,12 @@ const integer = (value, min, max) => Number.isSafeInteger(value) && value >= min
 export class SourceDiscovery {
   #files; #byPath; #manifest; #readOnly; #policyHash; #revision; #trace = []; #closed = false; #limits;
 
-  constructor({files, sourceRevision, readOnlyPaths = [], maxActions = 12, maxResultBytes = 16384, maxSelectedBytes = 65536, fitReadResults = false, caseSensitiveSearch = true}) {
+  constructor({files, sourceRevision, readOnlyPaths = [], maxActions = 12, maxResultBytes = 16384, maxSelectedBytes = 65536, fitReadResults = false, caseSensitiveSearch = true, splitSelectionWindows = false}) {
     assert.ok(typeof sourceRevision === 'string' && /^[a-f0-9]{40}$/.test(sourceRevision), 'invalid_discovery_revision');
     assert.ok(Array.isArray(files) && files.length > 0 && files.length <= 10000, 'invalid_discovery_files');
     assert.ok(integer(maxActions, 1, 32) && integer(maxResultBytes, 1024, 65536)
       && integer(maxSelectedBytes, 1024, 256 * 1024) && typeof fitReadResults === 'boolean'
-      && typeof caseSensitiveSearch === 'boolean', 'invalid_discovery_limits');
+      && typeof caseSensitiveSearch === 'boolean' && typeof splitSelectionWindows === 'boolean', 'invalid_discovery_limits');
     let bytes = 0;
     this.#files = files.map(file => {
       assert.ok(record(file) && pathOK(file.path) && typeof file.content === 'string', 'invalid_discovery_file');
@@ -40,14 +40,15 @@ export class SourceDiscovery {
     this.#policyHash = hash(JSON.stringify([...readOnlyPaths].sort()));
     this.#revision = sourceRevision;
     this.#manifest = hash(JSON.stringify(this.#files.map(({path, sha256}) => ({path, sha256}))));
-    this.#limits = {maxActions, maxResultBytes, maxSelectedBytes, fitReadResults, caseSensitiveSearch};
+    this.#limits = {maxActions, maxResultBytes, maxSelectedBytes, fitReadResults, caseSensitiveSearch, splitSelectionWindows};
   }
 
   receipt() {
     return freeze({sourceRevision: this.#revision, sourceManifestSha256: this.#manifest, sourcePolicySha256: this.#policyHash,
       closed: this.#closed, actions: this.#trace.map(item => ({...item})),
       ...(this.#limits.fitReadResults ? {fitReadResults: true} : {}),
-      ...(this.#limits.caseSensitiveSearch ? {} : {caseSensitiveSearch: false})});
+      ...(this.#limits.caseSensitiveSearch ? {} : {caseSensitiveSearch: false}),
+      ...(this.#limits.splitSelectionWindows ? {splitSelectionWindows: true} : {})});
   }
 
   execute(request, {maxResultBytes = this.#limits.maxResultBytes} = {}) {
@@ -138,6 +139,10 @@ export class SourceDiscovery {
       assert.ok(edits.every(path => !this.#readOnly.has(path)), 'discovery_readonly_path');
       const selectors = request.selectors ?? paths;
       const windows = this.#selectors(selectors, false);
+      if (windows.length !== selectors.length) {
+        trace.normalizedInputSha256 = hash(JSON.stringify({...request,
+          selectors: windows.map(({path, startLine, endLine}) => `${path}:${startLine}-${endLine}`)}));
+      }
       assert.ok(paths.every(path => windows.some(window => window.path === path))
         && windows.every(window => paths.includes(window.path)), 'invalid_discovery_selection');
       for (const path of paths) {
@@ -163,7 +168,7 @@ export class SourceDiscovery {
       && new Set(selectors).size === selectors.length, 'invalid_discovery_selectors');
     try {
       if (read) sourceReadPaths(selectors);
-      return selectors.map(selector => {
+      const windows = selectors.flatMap(selector => {
         assert.ok(typeof selector === 'string', 'invalid_discovery_selectors');
         const [path, range, extra] = selector.split(':');
         const file = this.#byPath.get(path);
@@ -173,9 +178,15 @@ export class SourceDiscovery {
         assert.ok(range === undefined || match, 'invalid_discovery_selectors');
         const startLine = match ? Number(match[1]) : 1, endLine = match ? Number(match[2]) : total;
         assert.ok(integer(startLine, 1, total) && integer(endLine, startLine, total)
-          && (!match || endLine - startLine < 400), 'invalid_discovery_selectors');
-        return {path, startLine, endLine};
+          && (!match || endLine - startLine < 400 || (!read && this.#limits.splitSelectionWindows)), 'invalid_discovery_selectors');
+        if (!match || read || !this.#limits.splitSelectionWindows) return [{path, startLine, endLine}];
+        assert.ok(endLine - startLine < 1200, 'invalid_discovery_windows');
+        return Array.from({length: Math.ceil((endLine - startLine + 1) / 400)}, (_, index) => ({
+          path, startLine: startLine + index * 400, endLine: Math.min(endLine, startLine + (index + 1) * 400 - 1),
+        }));
       });
+      assert.ok(windows.length <= 24, 'invalid_discovery_selectors');
+      return windows;
     } catch (error) {
       if (error?.message === 'invalid_discovery_selectors') {
         const hints = new Map();

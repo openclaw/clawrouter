@@ -165,3 +165,12 @@ test('caller cancellation after settlement returns no context and retains its ch
   assert.equal(state.ledger.total(), 5);
   assert.equal(state.requests.length, 1);
 });
+
+test('review discovery forwards lossless selection splitting', async () => {
+  const state = setup([{...select, selectors: ['a.js', 'helper.js:1-456']}]);
+  state.config.repositoryFiles[1].content = 'contract\n'.repeat(456);
+  const result = await runGatewayReviewContext({...state.config, splitSelectionWindows: true});
+  assert.equal(result.discovery.splitSelectionWindows, true);
+  assert.equal(result.selection.sourceWindows.length, 3);
+  assert.equal(state.requests.length, 1);
+});
