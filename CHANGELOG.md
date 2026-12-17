@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Publish a reproducible Fusion narrow-terminal probe and the small-model repair comparison, including native-provider failures.
+
 - Record the first bounded-round Fusion trial, including its public failure and canonical scope limits.
 
 - Let opt-in Fusion repair workflows use bounded additional feedback rounds before the existing fresh fallback.

@@ -1,0 +1,218 @@
+{
+  "schema": "fusion.terminal-provider-development.v1",
+  "instanceId": "cli__cli-495",
+  "issue": "https://github.com/cli/cli/issues/431",
+  "baseCommit": "02b4ab5be3d3c0002876a8be65186c0cc8f2a024",
+  "implementationCommit": "396a3c83471e331b43fbb00f8bfb2b75cda1cefa",
+  "costBasis": "gateway_client_estimate",
+  "modelOrder": [
+    "cheap",
+    "strong_low"
+  ],
+  "newModelCalls": 3,
+  "newSettledModelCostMicros": 10686,
+  "sharedDiscoveryCostMicrosPerArm": 734,
+  "discoveryReused": true,
+  "originalFullTests": 97,
+  "referenceFullTests": 98,
+  "publicCases": 8,
+  "publicProbeStrongerThanDatasetReference": true,
+  "arms": {
+    "cheap": {
+      "model": "openai/gpt-6-luna",
+      "reasoningEffort": "low",
+      "maximumRepairRounds": 1,
+      "workflowCostMicros": 1896,
+      "cacheNeutralWorkflowCostMicros": 1744,
+      "calls": 2,
+      "elapsedMs": 20656,
+      "repairCostMicros": 1162,
+      "publicPassed": true,
+      "originalAndCanonicalAccepted": true,
+      "candidateFilesSha256": "6f8d4520328111102cac92805098b9696177ab857210b5e08a9b2121ecac7c93",
+      "admissions": [
+        {
+          "id": "discovered-1",
+          "phase": "initial",
+          "path": "utils/table_printer.go",
+          "status": "admitted",
+          "recoveredEdits": 0,
+          "completedLineEndings": 2
+        },
+        {
+          "id": "fusion-worker-repair",
+          "phase": "worker-repair",
+          "path": "utils/table_printer.go",
+          "status": "admitted",
+          "recoveredEdits": 0,
+          "completedLineEndings": 0,
+          "repairSource": "candidate",
+          "sourceSha256": "77542f185e07afbf62b0da35b5ef1bf2b61382b0f31aabcc418081442beca60e"
+        }
+      ],
+      "verificationResults": [
+        {
+          "phase": "initial",
+          "kind": "compile-failed",
+          "valid": true,
+          "assertions": 0,
+          "passed": false
+        },
+        {
+          "phase": "worker-repair",
+          "valid": true,
+          "assertions": 8,
+          "passed": true
+        }
+      ],
+      "originalPassed": true,
+      "canonicalPassed": true,
+      "canonicalFailedTests": []
+    },
+    "strong_low": {
+      "model": "openai/gpt-6.1-sol",
+      "reasoningEffort": "low",
+      "maximumRepairRounds": 1,
+      "workflowCostMicros": 10258,
+      "cacheNeutralWorkflowCostMicros": 8766,
+      "calls": 1,
+      "elapsedMs": 11807,
+      "repairCostMicros": 9524,
+      "publicPassed": true,
+      "originalAndCanonicalAccepted": false,
+      "candidateFilesSha256": "e5167e8131fba9e84ef55cbce8fae705539cccb58adbd742a74a6943a5f5084f",
+      "admissions": [
+        {
+          "id": "discovered-1",
+          "phase": "initial",
+          "path": "utils/table_printer.go",
+          "status": "admitted",
+          "recoveredEdits": 0,
+          "completedLineEndings": 0
+        }
+      ],
+      "verificationResults": [
+        {
+          "phase": "initial",
+          "valid": true,
+          "assertions": 8,
+          "passed": true
+        }
+      ],
+      "originalPassed": true,
+      "canonicalPassed": false,
+      "canonicalFailedTests": [
+        "Test_ttyTablePrinter_truncate"
+      ]
+    }
+  },
+  "practicalGain": false,
+  "actualWorkflowCostRatio": 0.18483135114057322,
+  "cacheNeutralWorkflowCostRatio": 0.19895049053159936,
+  "generalizationClaim": false,
+  "defaultRoutingChanged": false,
+  "selectionSealSha256": "cd91a2374629f8cf88a709304f88bf6f7c79f21682e3cc310c4b874ec28ae508",
+  "fullGradingPlanSha256": "f599e4c1e32542ca0d0983bb2d9815b6101251ed0223cd888d3dcc413b4e766c",
+  "publicAdmissionSha256": "825140825db002465f0acb3cd4be2dd7bfc500806469db7452722b78369c84f2",
+  "freshReceipts": [
+    {
+      "phase": "cheap-original",
+      "exitCode": 0,
+      "sourceReceiptSha256": "3ea6862a414678a8e828f5bf8086b8c6ad1a6e22c4fd54f0cdc2c68be87378e2",
+      "selectionSha256": "cd91a2374629f8cf88a709304f88bf6f7c79f21682e3cc310c4b874ec28ae508",
+      "candidateFilesSha256": "6f8d4520328111102cac92805098b9696177ab857210b5e08a9b2121ecac7c93",
+      "sourceReadOnly": true,
+      "sourceUnchanged": true,
+      "cleanupVerified": true,
+      "stdoutSha256": "43b464d3aa89656334e8c28e9f925c7660f00ab26448567eae5222ce3dffb9ee",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "receiptSha256": "488d85c4dc854efa892df2e4c4f78fe3a02bbeb795138734f59114ab10fa5df5"
+    },
+    {
+      "phase": "cheap-canonical",
+      "exitCode": 0,
+      "sourceReceiptSha256": "3ea6862a414678a8e828f5bf8086b8c6ad1a6e22c4fd54f0cdc2c68be87378e2",
+      "selectionSha256": "cd91a2374629f8cf88a709304f88bf6f7c79f21682e3cc310c4b874ec28ae508",
+      "candidateFilesSha256": "6f8d4520328111102cac92805098b9696177ab857210b5e08a9b2121ecac7c93",
+      "sourceReadOnly": true,
+      "sourceUnchanged": true,
+      "cleanupVerified": true,
+      "stdoutSha256": "ee901b41834ef0e30f9b32c4bbd1f3cd00d1fc742da7c7319caa2fd4fca96497",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "receiptSha256": "e8c15e177e5e083bd779afd9df22e143bcc29cc7fdcf160ab68c3dea975efa4f"
+    },
+    {
+      "phase": "strong_low-original",
+      "exitCode": 0,
+      "sourceReceiptSha256": "3ea6862a414678a8e828f5bf8086b8c6ad1a6e22c4fd54f0cdc2c68be87378e2",
+      "selectionSha256": "cd91a2374629f8cf88a709304f88bf6f7c79f21682e3cc310c4b874ec28ae508",
+      "candidateFilesSha256": "e5167e8131fba9e84ef55cbce8fae705539cccb58adbd742a74a6943a5f5084f",
+      "sourceReadOnly": true,
+      "sourceUnchanged": true,
+      "cleanupVerified": true,
+      "stdoutSha256": "71f25a2659af7e0f993bf85f175ea0f8949dc559f3b6d9b685ab517e4f99a9f1",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "receiptSha256": "31a2d82beb92ebde2d1db941f98e0f0432d9c7b4cd0720b34070913f82cee167"
+    },
+    {
+      "phase": "strong_low-canonical",
+      "exitCode": 1,
+      "sourceReceiptSha256": "3ea6862a414678a8e828f5bf8086b8c6ad1a6e22c4fd54f0cdc2c68be87378e2",
+      "selectionSha256": "cd91a2374629f8cf88a709304f88bf6f7c79f21682e3cc310c4b874ec28ae508",
+      "candidateFilesSha256": "e5167e8131fba9e84ef55cbce8fae705539cccb58adbd742a74a6943a5f5084f",
+      "sourceReadOnly": true,
+      "sourceUnchanged": true,
+      "cleanupVerified": true,
+      "stdoutSha256": "e7be76a4dea1243e68df603d9be7d8229fac5f38fbe0c30f0db0728ebea615eb",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "receiptSha256": "3354ff0701d7e44eaca07568689392a7d254a72abdbc88fd8a50e9d0a569b6c2"
+    }
+  ],
+  "reusedQualification": {
+    "base": {
+      "receiptSha256": "f8687d15fd181206183c8fd0e43a3cb082b3e5c8c4a53edc5c9d92a66b8aded6",
+      "stdoutSha256": "4e4cc27863012dc4f4c023e11b1df6f3c796111a22a59e0d8b46304fe30720ed",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "empty": {
+      "receiptSha256": "43fac6b3a4bc98587f2a56a16f602eb383f7f659672afe525f9541e5692a2d21",
+      "stdoutSha256": "89d502f09238e4dddd5e580d85123ca2dbcff7761b8d86535a88b5f3ef48d35e",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "reference": {
+      "receiptSha256": "dd09baf58052a9bb433a3920252ed22679853898d1e5f7ec722169704b2dbdfa",
+      "stdoutSha256": "87290d2766a32830f8e76d4a7e10f9432d31ea2387443e91194102832d1a5207",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "original": {
+      "receiptSha256": "0e3404df1152a81a719cddcc992c12cf128e667abc070fdb92a19a34a6096b30",
+      "stdoutSha256": "a3ada2771b3490634f62bae1ba363161cd25aee60f15aa6a0240bf1ef6de3a90",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "abortedNativeComparison": {
+    "model": "anthropic/claude-haiku-5-5",
+    "benchmarkCalls": 1,
+    "minimalTransportSmokeCalls": 1,
+    "httpStatuses": [
+      400,
+      400
+    ],
+    "usageKnown": false,
+    "reservedMicros": 2005200,
+    "controlExecuted": false,
+    "modelQualityResult": null,
+    "retriedBenchmark": false
+  },
+  "limits": [
+    "One development task, one pair, no repeated draws.",
+    "The public probe exceeds the benchmark reference at widths1,2,3,5; an independent positive control qualified it.",
+    "Authors inspected the reference for qualification; neither its patch nor canonical tests entered model input.",
+    "Local verification compute is not included in API token estimates.",
+    "Two native HTTP400 requests have unknown usage; reservations are retained, not treated as zero."
+  ],
+  "publicProbeSha256": "a0a0477024ff9a6e0944794ad0fc3f5d5cbab37eb9c6e426602d9bdff634097a",
+  "comparisonOutcome": "cheap-accepted-control-canonical-failed",
+  "pairedQualityEquivalent": false,
+  "totalAttemptedCallsIncludingNative": 5
+}
