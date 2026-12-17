@@ -299,3 +299,59 @@ test('invalid mentor edit options fail before verification or spending', async (
     assert.equal(config.ledger.total(), 0);
   }
 });
+
+
+test('opt-in finding indentation normalization uses the exact declared source range', async () => {
+  const source = '    if (weeks) {\n      days += weeks * 7\n    }';
+  const quoted = '  if (weeks) {\n    days += weeks * 7\n  }';
+  for (const enabled of [false, true]) {
+    const {config, requests} = setup({answer: (body, call) => {
+      if (call === 1) return {findings: [{path: 'a.js', startLine: 1, quote: quoted, reason: 'Add numerically.'}]};
+      assert.equal(JSON.parse(body.messages[1].content).findings[0].quote, source);
+      return {edits: [{path: 'a.js', startLine: 1, search: source, replace: 'fixed'}]};
+    }});
+    config.files = [{path: 'a.js', content: source}];
+    const result = await runGatewayMentoredRepair({...config, normalizeFindingIndentation: enabled});
+    assert.equal(result.reviewStatus, enabled ? 'findings' : 'rejected');
+    assert.equal(requests.length, enabled ? 2 : 1);
+    if (enabled) assert.equal(result.admissions[0].normalizedQuotes, 1);
+  }
+});
+
+test('finding indentation normalization cannot change tokens, relocate, or quote blank lines', async () => {
+  for (const finding of [
+    {startLine: 1, quote: 'days += weeks * 8'},
+    {startLine: 1, quote: 'days +=  weeks * 7'},
+    {startLine: 2, quote: 'days += weeks * 7'},
+    {startLine: 2, quote: '  '},
+    {startLine: 1, quote: 'days += weeks * 7\nextra'},
+  ]) {
+    const {config, requests} = setup({answer: () => ({findings: [{path: 'a.js', reason: 'Fix.', ...finding}]})});
+    config.files = [{path: 'a.js', content: '      days += weeks * 7\n\n'}];
+    const result = await runGatewayMentoredRepair({...config, normalizeFindingIndentation: true});
+    assert.equal(result.reviewStatus, 'rejected');
+    assert.equal(requests.length, 1);
+  }
+});
+
+test('finding indentation normalization preserves CRLF and visible-window boundaries', async () => {
+  const source = '  old\r\n  new\r\n';
+  const {config, requests} = setup({answer: (body, call) => call === 1
+    ? {findings: [{path: 'a.js', startLine: 2, quote: 'new\r', reason: 'Fix.'}]}
+    : (assert.equal(JSON.parse(body.messages[1].content).findings[0].quote, '  new\r'), {edits: []})});
+  config.files = [{path: 'a.js', content: source}];
+  const result = await runGatewayMentoredRepair({...config, normalizeFindingIndentation: true});
+  assert.equal(result.reviewStatus, 'findings');
+  assert.equal(requests.length, 2);
+  const outside = setup({answer: () => ({findings: [{path: 'a.js', startLine: 1, quote: 'keep', reason: 'Fix.'}]})});
+  outside.config.originals = [{path: 'a.js', content: '  keep\n'.repeat(200) + 'old'}];
+  outside.config.files = [{path: 'a.js', content: '  keep\n'.repeat(200) + 'new'}];
+  assert.equal((await runGatewayMentoredRepair({...outside.config, normalizeFindingIndentation: true})).reviewStatus, 'rejected');
+});
+
+test('invalid finding indentation option fails before spending', async () => {
+  const {config, requests} = setup();
+  await assert.rejects(runGatewayMentoredRepair({...config, normalizeFindingIndentation: 'yes'}), /invalid_gateway_mentor/);
+  assert.equal(requests.length, 0);
+  assert.equal(config.ledger.total(), 0);
+});
