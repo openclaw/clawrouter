@@ -1,0 +1,283 @@
+{
+  "schema": 1,
+  "kind": "fresh-express-public-test-aware-review-comparison",
+  "promotion": false,
+  "generalCapabilityGainDemonstrated": false,
+  "task": "https://github.com/expressjs/express/pull/3495",
+  "issue": "https://github.com/expressjs/express/issues/3494",
+  "base": "8da51108e7bb501344c537d3f1f846a7477ae329",
+  "fixedOrdinal": 2,
+  "selection": {
+    "seed": "fusion-fresh-express-visible-critic-v891",
+    "rule": "all metadata rows sorted by SHA256(seed NUL instanceId), no outcome filtering; take first six, retain qualification failures",
+    "datasetRevision": "56ff018c04a38e27ada1e9d0a6d5839a51f88f0d",
+    "datasetGitBlob": "a5ebbb9a124738b0fb3c21d6e04c839cdce6c017",
+    "datasetSha256": "b409503d27b227982c8063b3735463899b7134afd7c3b712d75e04d50c442913",
+    "rowCount": 4,
+    "order": [
+      {
+        "instanceId": "expressjs__express-3695",
+        "base": "3ed5090ca91f6a387e66370d57ead94d886275e1",
+        "orderSha256": "2b91ff7e1caeac280cd701eea057be8765470a6550dd981a70239fca563f89c1",
+        "rowSha256": "f13b79051987d9b52033b19727b7da548d239e6e5a04a866dbfb4c74833d075c"
+      },
+      {
+        "instanceId": "expressjs__express-3495",
+        "base": "8da51108e7bb501344c537d3f1f846a7477ae329",
+        "orderSha256": "78c8b1b228751afc10310b0ff33db644b05215881a7e516be7ead1d07eeb96de",
+        "rowSha256": "27ff4e566d36e2ec30185939187cc54fa3f9dde53144cbc972f3ca534ffd7f53"
+      },
+      {
+        "instanceId": "expressjs__express-5555",
+        "base": "a1fa90fcea7d8e844e1c9938ad095d62669c3abd",
+        "orderSha256": "98b50e97e34179bb3d961196d735236571be5916738197a07ad59990c18f287b",
+        "rowSha256": "33a9b930591d66f076630afc8b3371684900bb696cb35c6557c89d391a7bbbf7"
+      },
+      {
+        "instanceId": "expressjs__express-3870",
+        "base": "dc538f6e810bd462c98ee7e6aae24c64d4b1da93",
+        "orderSha256": "d4499cbb4f78347496dc0d23fdbc0135a797b892e88a4f3a1c98df8d3ff91661",
+        "rowSha256": "3cf466f50567dfeb6a06d6b11bb53e7f29b0e88568dabc1d7fd37ad38c19a9e8"
+      }
+    ],
+    "frozenBeforeTaskContent": true
+  },
+  "priorCase": {
+    "instanceId": "expressjs__express-3695",
+    "status": "excluded-before-inference",
+    "reason": "Frozen contract extended async functions to general returned promises and thenables; reference only handles declared AsyncFunction values. Do not retrofit the contract after reference access.",
+    "modelCalls": 0,
+    "baselinePublic": {
+      "pass": 9,
+      "total": 14
+    },
+    "referencePublic": {
+      "pass": 11,
+      "total": 14
+    },
+    "originalTests": 47,
+    "officialTestsNotRun": "reference failed frozen public qualification"
+  },
+  "runtimeCommit": "8d95554e4393bfaaa0736f25a9a2e6d16f3c1136",
+  "policy": {
+    "kind": "fresh-express-public-test-aware-critic",
+    "selection": "fixed second row from four-row order before task or reference content",
+    "cheapModel": "openai/gpt-6-luna",
+    "criticModel": "openai/gpt-6.1-sol",
+    "strongModel": "openai/gpt-6.1-sol",
+    "cheapInitialAttempts": 1,
+    "criticAttempts": 1,
+    "workerRevisionAttempts": 1,
+    "strongIndependentAttempts": 1,
+    "maximumModelCalls": 4,
+    "outputTokens": 4096,
+    "criticOutputTokens": 2048,
+    "criticContextBytes": 32768,
+    "stageBudgetMicros": 4000000,
+    "priorBudget": "budget-reconciliation-20261217-blind-critic-v890.json",
+    "criticReceivesPublicTestSource": true,
+    "criticReceivesOriginalTestSource": false,
+    "criticOnEveryAdmittedCandidate": true,
+    "reviewFailedCandidate": true,
+    "criticModelInputExclusions": [
+      "reference patch",
+      "official tests",
+      "heldout output",
+      "human source findings",
+      "strong candidate"
+    ],
+    "invalidOrUnavailableReviewUsesStrongFallback": true,
+    "failureOnlyComparator": "If cheap passes all visible checks, select cheap; otherwise share the same admitted critique/revision or strong fallback.",
+    "alwaysReviewPolicy": "Select only admitted empty-review or visibly passing admitted revision; otherwise fallback to independently generated visibly passing strong control.",
+    "selectionBeforeHeldout": true,
+    "defaultPromotion": false,
+    "rerolls": false,
+    "feedback": "56 original and16 public checks; critic additionally receives frozen public test source; no oracle",
+    "sourcePolicySha256": "c4befc860ded94a9d577d7af29ffcb8b94a34256cc13f9d314a7d1ecc4eda2a6"
+  },
+  "scope": {
+    "originalTests": 56,
+    "publicTests": 16,
+    "officialAndOriginalTests": 59,
+    "officialNewTests": 3,
+    "fullRepositorySuite": false,
+    "editPaths": [
+      "lib/request.js"
+    ],
+    "originalFiles": [
+      "test/req.hostname.js",
+      "test/Router.js",
+      "test/Route.js"
+    ]
+  },
+  "qualification": {
+    "baseline": {
+      "syntaxPassed": true,
+      "originalPassed": 56,
+      "publicPassed": 8,
+      "officialAndOriginalPassed": 57
+    },
+    "reference": {
+      "syntaxPassed": true,
+      "originalPassed": 56,
+      "publicPassed": 16,
+      "officialAndOriginalPassed": 59
+    },
+    "referenceHistoryChangeExcludedFromRuntime": true
+  },
+  "calls": 3,
+  "costMicros": 43021,
+  "usage": [
+    {
+      "id": "cheap-initial",
+      "costMicros": 1971,
+      "cacheNeutralMicros": 1631
+    },
+    {
+      "id": "mentor-review",
+      "costMicros": 4619,
+      "cacheNeutralMicros": 3796
+    },
+    {
+      "id": "strong-initial",
+      "costMicros": 36431,
+      "cacheNeutralMicros": 29634
+    }
+  ],
+  "unknownMicros": 0,
+  "arms": {
+    "cheap": {
+      "callsOnPath": 1,
+      "costMicros": 1971,
+      "cacheNeutralMicros": 1631,
+      "syntaxPassed": true,
+      "originalPassed": 56,
+      "publicPassed": 16,
+      "officialAndOriginalPassed": 59,
+      "accepted": true,
+      "candidateBundleSha256": "c1b21c999e76bffc1a07573e2af6ca17cb91f6c08d490ac13b692cf46c6c194b",
+      "oracleStdoutSha256": "e10605cff48d86287268de88be8c552b57f8f557be1fc622574235c8eced9173"
+    },
+    "strong": {
+      "callsOnPath": 1,
+      "costMicros": 36431,
+      "cacheNeutralMicros": 29634,
+      "syntaxPassed": true,
+      "originalPassed": 56,
+      "publicPassed": 16,
+      "officialAndOriginalPassed": 59,
+      "accepted": true,
+      "candidateBundleSha256": "39e299f661f70560e9b95bf0dd0b3c5067d706e45b83e6ee70a292158e3ab023",
+      "oracleStdoutSha256": "4b7e44e7269ac6802cce7427479549210d6dbde2579f997914dc3e74f01af6d5"
+    },
+    "alwaysReview": {
+      "callsOnPath": 2,
+      "costMicros": 6590,
+      "cacheNeutralMicros": 5427,
+      "syntaxPassed": true,
+      "originalPassed": 56,
+      "publicPassed": 16,
+      "officialAndOriginalPassed": 59,
+      "accepted": true,
+      "candidateBundleSha256": "c1b21c999e76bffc1a07573e2af6ca17cb91f6c08d490ac13b692cf46c6c194b",
+      "oracleStdoutSha256": "e10605cff48d86287268de88be8c552b57f8f557be1fc622574235c8eced9173",
+      "reviewStatus": "empty"
+    },
+    "failureOnly": {
+      "callsOnPath": 1,
+      "costMicros": 1971,
+      "cacheNeutralMicros": 1631,
+      "syntaxPassed": true,
+      "originalPassed": 56,
+      "publicPassed": 16,
+      "officialAndOriginalPassed": 59,
+      "accepted": true,
+      "candidateBundleSha256": "c1b21c999e76bffc1a07573e2af6ca17cb91f6c08d490ac13b692cf46c6c194b",
+      "oracleStdoutSha256": "e10605cff48d86287268de88be8c552b57f8f557be1fc622574235c8eced9173"
+    }
+  },
+  "criticCalled": true,
+  "revisionCalled": false,
+  "reviewStatus": "empty",
+  "reviewFindings": 0,
+  "sourceReview": {
+    "type": "independent narrative review",
+    "complete": true,
+    "arms": {
+      "cheap": {
+        "status": "clear within frozen scope",
+        "bundleSha256": "c1b21c999e76bffc1a07573e2af6ca17cb91f6c08d490ac13b692cf46c6c194b"
+      },
+      "strong": {
+        "status": "clear within frozen scope",
+        "bundleSha256": "39e299f661f70560e9b95bf0dd0b3c5067d706e45b83e6ee70a292158e3ab023"
+      }
+    }
+  },
+  "observedAlwaysReviewReductionVersusStrong": 0.8191100985424501,
+  "neutralAlwaysReviewReductionVersusStrong": 0.8168657623000608,
+  "campaignRemainingMicros": 38562188,
+  "costBasis": "Client-side usage estimates, not invoices; excludes local execution, orchestration and independent source review. Shared attempts counted once in actual research spending.",
+  "artifacts": [
+    {
+      "path": "express-hostname-cheap.patch",
+      "sha256": "d6a1cdee4f4be25bcddaf12d056e0aaef9fd09e21eb971b0b256640fa3fcaab2"
+    },
+    {
+      "path": "express-hostname-strong.patch",
+      "sha256": "686b8a22c5a41123471e2fdf85dca1f8b1048b52db33069e7c4491f50e0661e3"
+    },
+    {
+      "path": "express-hostname-reference.patch",
+      "sha256": "edede9a6069e96466b089dc29be68f27700016027a12c58ca542282b811e69ad"
+    },
+    {
+      "path": "express-hostname-public.mjs",
+      "sha256": "ed0ede69c94545fff58fb8cbdc58c3237cce0efcdce5441cb5ab36bb94d52090"
+    },
+    {
+      "path": "express-hostname-official-tests.patch",
+      "sha256": "39e957bf5b5e1ee81555f0776e09eb7993b5d3ec2b4ab6a5cdc10d78ad7a41ae"
+    },
+    {
+      "path": "express-hostname-deps.package.json",
+      "sha256": "e51d3cfc5754065de037f6f480ed639211566752eb214f88047a15d09d75791d"
+    },
+    {
+      "path": "express-hostname-deps.package-lock.json",
+      "sha256": "ebee8712ebf85bf22b01a282ed68fa7dbe21c4830d10bad090199b2d1379074c"
+    }
+  ],
+  "evidenceHashes": {
+    "contract": "d23e6dcdc7882a71b4db126a80e76767647145089724ec813040928726023c72",
+    "preReferenceFreeze": "b0ca76b80f3cf79ae370c233d236579bd02ce0f9154d748b9383d0f3301cdd7d",
+    "inferenceFreeze": "f2cba6dc40c1e0e66af1aaddc08c05d1369093ff05fd9e3b5b3c5cc0a93d412e",
+    "executionPlan": "5daecfb9018da9673b1a29517a69ffab1bd7c0a1890353cf37b634c7179f28f1",
+    "baseline": "015a7d3bcf5d8079c57f05d7998d4417d6f8b513063b7cc9aa1137b8be8e9d43",
+    "oracleQualification": "af28f6c745665f493c90a8c96ee8bd5f76ef40bfa08a2b8e48f2e404eb185d6a",
+    "result": "e51d2426c50998f5dc51d8fed5033cabb401cf217f30530d5e8edcaceda3ede6",
+    "ledger": "7a327213ef6bd659ae7e70fd0d7d4303acb441b4ddd05fcc384fcad3f4012acb",
+    "responses": "60e4cd60167750864e983c1641ec310565134b3d990f6590204313e70086e8de",
+    "selection": "749adb90bd801816e5e9021fa0032a56c79ca02262ef7369ce8f00fb7f963bac",
+    "selectionSeal": "0b3d68dde5b4beb787b66cc00a486a3e97b48560e63baa631459a1b4d48e6e0a",
+    "sourceReview": "f9bd524fc0414b12f4db51abaf1f5e3abfbd19e50a60bba4414efcddef17f003"
+  },
+  "environment": {
+    "node": "v24.22.1",
+    "os": "linux/arm64",
+    "nativeContainersRetired": 17,
+    "nativeWorkspacesRemoved": 16,
+    "testNetwork": "none",
+    "sourceAndDependenciesReadOnly": true,
+    "dependencyLockSha256": "ebee8712ebf85bf22b01a282ed68fa7dbe21c4830d10bad090199b2d1379074c",
+    "mochaVersion": "10.0.0",
+    "upstreamMochaVersion": "5.2.0",
+    "sourceLockAvailable": false,
+    "dependencyResolution": "Declared runtime ranges and pinned test packages resolved once before baseline/reference, then frozen."
+  },
+  "freshnessAudit": {
+    "filesScanned": 106577,
+    "priorInstanceOrBaseMatches": 0,
+    "scope": "Known fusion-datasets metadata/artifacts up to2MB, excluding sources/runtime/raw datasets; live filesystem scan, not a snapshot or training-contamination check."
+  }
+}
