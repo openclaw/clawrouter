@@ -19,7 +19,7 @@ const count = value => Number.isSafeInteger(value) && value >= 0;
 const optionNames = ['maxCompletionTokens', 'reasoningEffort', 'deadlineMs', 'relocateUniqueSearch', 'completeLineIndentation',
   'editFormat', 'preserveLineBoundaries', 'repairWorkerOnCompileFailure', 'repairWorkerOnTestFailure', 'repairWorkerOnAdmissionFailure', 'maxWorkerRepairs', 'workerRepairSource', 'requireCompilerVerification'];
 const configNames = ['version', 'root', 'files', 'contextFiles', 'workers', 'fallbackModel', 'workerRepairModel', 'workerRepairReasoningEffort',
-  'instruction', 'expectedTests', 'budget', 'verifierModule', 'options', 'nativeMessages', 'mentor', 'discovery'];
+  'instruction', 'expectedTests', 'budget', 'verifierModule', 'options', 'nativeMessages', 'mentor', 'discovery', 'outputTokenFields'];
 const fail = code => { throw new Error(code); };
 const relative = path => typeof path === 'string' && path.length > 0 && !isAbsolute(path)
   && !/^[A-Za-z]:|[\\\0\r\n]/.test(path) && path.split('/').every(part => part && part !== '.' && part !== '..');
@@ -99,6 +99,11 @@ function validateConfig(config) {
   if (Object.keys(config).some(key => !configNames.includes(key)) || config.version !== 1
     || config.root !== undefined && typeof config.root !== 'string'
     || config.nativeMessages !== undefined && typeof config.nativeMessages !== 'boolean'
+    || config.outputTokenFields !== undefined && (!object(config.outputTokenFields)
+      || Object.keys(config.outputTokenFields).length > 8
+      || Object.entries(config.outputTokenFields).some(([model, field]) =>
+        !/^[A-Za-z0-9_.:-]+\/[A-Za-z0-9_./:-]+$/.test(model) || model.length > 256
+        || !['max_completion_tokens', 'max_tokens'].includes(field)))
     || config.workerRepairReasoningEffort !== undefined && config.workerRepairReasoningEffort !== null && !['none', 'minimal', 'low', 'medium', 'high', 'xhigh'].includes(config.workerRepairReasoningEffort)
     || !Array.isArray(config.files) || !config.files.length || config.files.length > (discovering ? 10000 : 8) || !config.files.every(relative)
     || config.contextFiles !== undefined && (!Array.isArray(config.contextFiles) || config.contextFiles.length > 32
@@ -181,6 +186,8 @@ export async function runScopedRepairFromConfig({configPath, catalogPath, output
   const models = [...new Set([...(config.discovery ? [config.discovery.model, config.discovery.workerModel] : config.workers.map(worker => worker?.model)), config.fallbackModel,
     ...(config.workerRepairModel === undefined ? [] : [config.workerRepairModel]),
     ...(config.mentor ? [config.mentor.model, config.mentor.workerModel] : [])])];
+  if (Object.keys(config.outputTokenFields ?? {}).some(model => !models.includes(model)
+    || config.nativeMessages && model.startsWith('anthropic/'))) fail('invalid_scoped_config');
   let pricing, transport, catalog, nativeModels, ordinaryModels;
   const modelPrices = new Map();
   try {
@@ -199,12 +206,18 @@ export async function runScopedRepairFromConfig({configPath, catalogPath, output
       estimate: receipt => modelPrices.get(receipt.model).estimate(receipt)};
   } catch { fail('invalid_scoped_catalog'); }
   try {
-    const ordinary = ordinaryModels.length ? createGatewayTransport({baseUrl, apiKey, fetcher}) : null;
+    const ordinary = new Map();
+    for (const model of ordinaryModels) {
+      const outputTokenField = config.outputTokenFields?.[model] ?? 'max_completion_tokens';
+      if (!ordinary.has(outputTokenField)) ordinary.set(outputTokenField,
+        createGatewayTransport({baseUrl, apiKey, fetcher, outputTokenField}));
+    }
     const native = nativeModels.length ? createGatewayMessagesTransport({baseUrl, apiKey, fetcher, catalog, models: nativeModels}) : null;
     const handles = new WeakMap();
     transport = {
       prepare(body) {
-        const adapter = nativeModels.includes(body.model) ? native : ordinary;
+        const adapter = nativeModels.includes(body.model) ? native
+          : ordinary.get(config.outputTokenFields?.[body.model] ?? 'max_completion_tokens');
         if (!adapter) fail('invalid_scoped_gateway');
         const handle = adapter.prepare(body);
         handles.set(handle, adapter);

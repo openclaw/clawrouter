@@ -461,6 +461,60 @@ test('CLI arguments reject duplicates and missing or unknown options', () => {
     assert.throws(() => scopedRepairArguments(args), /invalid_scoped_config/);
 });
 
+test('per-model output fields preserve mixed worker limits and one ledger', async t => {
+  const f = await fixture(t);
+  f.config.workers[1].model = 'example/strong';
+  f.config.outputTokenFields = {'example/strong': 'max_tokens'};
+  await writeJson(f.configPath, f.config);
+  const requests = [];
+  const summary = await runScopedRepairFromConfig({...f, fetcher: (url, options) => {
+    const body = JSON.parse(options.body);
+    requests.push(body);
+    const field = body.model === 'example/strong' ? 'max_tokens' : 'max_completion_tokens';
+    assert.equal(body[field], 32);
+    assert.equal(body[field === 'max_tokens' ? 'max_completion_tokens' : 'max_tokens'], undefined);
+    return fetcher(url, options);
+  }});
+  assert.equal(summary.passed, true);
+  assert.equal(requests.length, 2);
+  assert.equal((await json(join(f.outputDirectory, 'ledger.json'))).attempts.length, 2);
+  assert.equal(summary.costMicros, 40);
+});
+
+test('output field selection applies to discovery before worker handoff', async t => {
+  const f = await fixture(t);
+  discover(f.config, {maxTurns: 1, workerModel: 'example/strong'});
+  f.config.outputTokenFields = {'example/cheap': 'max_tokens'};
+  await writeJson(f.configPath, f.config);
+  const requests = [];
+  const summary = await runScopedRepairFromConfig({...f, fetcher: (url, options) => {
+    const body = JSON.parse(options.body);
+    requests.push(body);
+    if (body.response_format.type === 'json_object') {
+      assert.equal(body.max_tokens, 32);
+      assert.equal(body.max_completion_tokens, undefined);
+      return discoveryResponse(discovered);
+    }
+    assert.equal(body.max_tokens, undefined);
+    assert.equal(body.max_completion_tokens, 32);
+    return fetcher(url, options);
+  }});
+  assert.equal(summary.passed, true);
+  assert.equal(requests.length, 3);
+  assert.equal((await json(join(f.outputDirectory, 'ledger.json'))).attempts.length, 3);
+});
+
+test('invalid and unused output fields stop before any provider call', async t => {
+  for (const value of [null, [], 'max_tokens', {'example/cheap': null}, {'example/cheap': 'max_output_tokens'},
+    {'example/unused': 'max_tokens'}, {'anthropic/native': 'max_tokens'}]) {
+    const f = await nativeFixture(t);
+    f.config.outputTokenFields = value;
+    await writeJson(f.configPath, f.config);
+    await assert.rejects(runScopedRepairFromConfig({...f, fetcher: () => assert.fail('unexpected provider call')}), /invalid_scoped_config/);
+    await assert.rejects(readFile(join(f.outputDirectory, 'ledger.json')), {code: 'ENOENT'});
+  }
+});
+
 async function nativeFixture(t) {
   const f = await fixture(t), source = structuredClone(catalog);
   source.providers.push({id: 'anthropic', allowed: true, executable: true,
@@ -500,6 +554,25 @@ test('invalid native discovery and repair routes fail before discovery spends a 
     await assert.rejects(runScopedRepairFromConfig({...f, fetcher: () => assert.fail('unexpected model call')}), /invalid_scoped_config/);
     await assert.rejects(readFile(join(f.outputDirectory, 'ledger.json')), {code: 'ENOENT'});
   }
+});
+
+test('ordinary output field overrides coexist with native Messages workers', async t => {
+  const f = await nativeFixture(t);
+  f.config.outputTokenFields = {'example/cheap': 'max_tokens'};
+  await writeJson(f.configPath, f.config);
+  let ordinary = 0, native = 0;
+  const summary = await runScopedRepairFromConfig({...f, fetcher: (url, options) => {
+    const body = JSON.parse(options.body);
+    assert.equal(body.max_tokens, 32);
+    assert.equal(body.max_completion_tokens, undefined);
+    if (url.endsWith('/v1/native/anthropic/v1/messages')) native++;
+    else ordinary++;
+    return mixedFetch(url, options);
+  }});
+  assert.equal(summary.passed, true);
+  assert.equal(ordinary, 1);
+  assert.equal(native, 1);
+  assert.equal((await json(join(f.outputDirectory, 'ledger.json'))).attempts.length, 2);
 });
 
 test('ordinary discovery hands off to supported native workers on the same ledger', async t => {

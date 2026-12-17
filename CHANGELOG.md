@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Let Fusion CLI jobs choose the output-token field per chat model, so mixed-provider runs preserve each API's generation limit.
+
 - Expose optional case-insensitive discovery and long-selection splitting in Fusion CLI jobs.
 
 - Let the Fusion CLI review only rejected drafts, returning verified drafts without additional mentor calls and preserving failed draft context for repair.
