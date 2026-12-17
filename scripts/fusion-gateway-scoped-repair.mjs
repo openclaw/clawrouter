@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { anchoredSources, applyAnchoredEdits, createAnchoredEditSchema, completeAnchoredIndentation } from './fusion-anchored-edits.mjs';
+import { anchoredSources, applyAnchoredEdits, createAnchoredEditSchema, completeAnchoredIndentation, recoverAnchoredSearchLabels } from './fusion-anchored-edits.mjs';
 import { createLineEditSchema, resolveLineEdits } from './fusion-line-edits.mjs';
 import { rebaseRepairedSource } from './fusion-repair-rebase.mjs';
 import { hash } from './fusion-workloads.mjs';
@@ -56,6 +56,7 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
   expectedDigests, instruction, workers, fallbackModel, verify, contextFiles = [], expectedTests,
   maxCompletionTokens = 8192, reasoningEffort = 'medium', deadlineMs = 300000,
   relocateUniqueSearch = false, goImportInspections = [], editFormat = 'anchored', preserveLineBoundaries = false, completeLineIndentation = false,
+  recoverSearchLabels = false,
   repairWorkerOnCompileFailure = false, repairWorkerOnTestFailure = false,
   requireCompilerVerification = false, initialOnly = false,
   repairWorkerOnAdmissionFailure = false, repairFallbackOnFailure = false, workerRepairModel, workerRepairReasoningEffort, maxWorkerRepairs = 1, maxWorkerRepairRounds = 1, workerRepairSource = 'original', resumeInitialCandidate, signal }) {
@@ -66,6 +67,7 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
     || typeof relocateUniqueSearch !== 'boolean' || pricing?.costBasis !== 'gateway_client_estimate'
     || !Array.isArray(pricing.pins) || !['anchored', 'line-range'].includes(editFormat)
     || typeof completeLineIndentation !== 'boolean' || completeLineIndentation && editFormat !== 'anchored'
+    || typeof recoverSearchLabels !== 'boolean' || recoverSearchLabels && editFormat !== 'anchored'
     || typeof preserveLineBoundaries !== 'boolean' || preserveLineBoundaries && editFormat !== 'line-range'
     || typeof repairWorkerOnCompileFailure !== 'boolean' || typeof repairWorkerOnTestFailure !== 'boolean' || typeof repairWorkerOnAdmissionFailure !== 'boolean'
     || typeof requireCompilerVerification !== 'boolean' || typeof initialOnly !== 'boolean'
@@ -190,6 +192,12 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
     const files = scope ? inputs.filter(file => file.path === scope) : inputs;
     const expected = Object.fromEntries(files.map(file => [file.path, candidateSources ? hash(file.content) : digests[file.path]]));
     let edits = body.edits;
+    if (edits.length && recoverSearchLabels) {
+      try {
+        const recovered = recoverAnchoredSearchLabels({ task: editTask, originals: files, expectedDigests: expected, edits });
+        edits = recovered.edits; record.recoveredSearchLabels = recovered.recoveredSearchLabels.length;
+      } catch (error) { if (!knownEditError(error)) throw error; return reject(editRejectionReason(error)); }
+    }
     if (editFormat === 'line-range') {
       try {
         const resolved = resolveLineEdits({ task: editTask, originals: files, expectedDigests: expected, edits, preserveLineBoundaries });

@@ -56,6 +56,58 @@ function fallbackRepairSetup({ failureKind = 'compile', repaired = true, hint = 
       ...(phase === 'fallback-repair' ? { fallbackRepair: { feedback: 'do not start a second correction' } } : {}) } });
 }
 
+test('search-label recovery is opt-in and does not change requests or add model calls', async () => {
+  const answer = request => response(JSON.stringify({ edits: request.prompt.editableFiles.map(file =>
+    ({ ...edit(file.path), search: '1|broken' })) }));
+  const disabled = setup({ answer }), enabled = setup({ answer });
+  const rejected = await runGatewayScopedRepair({ ...disabled.config, initialOnly: true });
+  const accepted = await runGatewayScopedRepair({ ...enabled.config, initialOnly: true, recoverSearchLabels: true });
+  assert.equal(rejected.passed, false); assert.equal(disabled.checked.length, 0);
+  assert.equal(accepted.passed, true); assert.equal(accepted.costMicros, 10);
+  assert.equal(enabled.requests.length, 2);
+  assert.deepEqual(enabled.requests.map(x => x.body), disabled.requests.map(x => x.body));
+  assert.ok(accepted.admissions.every(row => row.recoveredSearchLabels === 1));
+});
+
+test('search-label recovery preserves replacement bytes and validates the resulting candidate', async () => {
+  const state = setup({ answer: request => response(JSON.stringify({ edits: request.prompt.editableFiles.map(file =>
+    ({ ...edit(file.path), search: '1|broken', replace: '1|fixed' })) })),
+    verify: () => ({kind: 'compile-failed', valid: true, passed: false, compilerPassed: false, assertions: 0}) });
+  const result = await runGatewayScopedRepair({ ...state.config, initialOnly: true, recoverSearchLabels: true });
+  assert.equal(result.passed, false);
+  assert.ok(state.checked[0].files.every(file => file.content === '1|fixed'));
+  assert.equal(state.requests.length, 2);
+});
+
+test('search-label recovery composes with exact leading-indentation completion', async () => {
+  const state = setup({ answer: request => response(JSON.stringify({ edits: request.prompt.editableFiles.map(file =>
+    ({ ...edit(file.path), search: file.path === 'first.js' ? '1|\tbroken' : 'broken',
+      replace: file.path === 'first.js' ? '\tfixed' : 'fixed' })) })),
+    verify: files => ({valid: true, passed: files.every(file => file.content === '\tfixed'), assertions: 2}) });
+  state.config.originals = state.config.originals.map(file => ({...file, content: '\tbroken'}));
+  state.config.expectedDigests = Object.fromEntries(state.config.originals.map(file => [file.path, hash(file.content)]));
+  assert.equal((await runGatewayScopedRepair({ ...state.config, initialOnly: true,
+    recoverSearchLabels: true, completeLineIndentation: true })).passed, true);
+});
+
+test('search labels are checked against the current candidate during worker repair', async () => {
+  const state = workerRepairSetup({repair: () => response(JSON.stringify({edits: [
+    {path: 'first.js', startLine: 1, search: '1|bad-first', replace: 'fixed'},
+  ]}))});
+  const result = await runGatewayScopedRepair({ ...state.config, recoverSearchLabels: true,
+    repairWorkerOnCompileFailure: true, workerRepairSource: 'candidate' });
+  assert.equal(result.passed, true); assert.equal(result.costMicros, 15);
+  assert.equal(result.admissions.find(row => row.phase === 'worker-repair').recoveredSearchLabels, 1);
+});
+
+test('invalid search-label recovery configuration stops before dispatch', async () => {
+  for (const options of [{recoverSearchLabels: 'yes'}, {recoverSearchLabels: true, editFormat: 'line-range'}]) {
+    const state = setup();
+    await assert.rejects(runGatewayScopedRepair({...state.config, ...options}), /invalid_gateway_repair/);
+    assert.equal(state.requests.length, 0);
+  }
+});
+
 for (const failureKind of ['compile', 'test']) test(`joint fallback can make one explicit ${failureKind} correction`, async () => {
   const state = fallbackRepairSetup({ failureKind });
   state.config.reasoningEffort = 'low';
