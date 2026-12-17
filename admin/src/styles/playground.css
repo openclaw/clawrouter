@@ -227,7 +227,7 @@
   min-height: 28px;
   border: 0;
   border-radius: 6px;
-  background: var(--surface-muted);
+  background-color: var(--surface-muted);
   padding: 4px 26px 4px 9px;
   font-size: 12px;
   font-weight: 620;
@@ -236,7 +236,7 @@
 .composerControls .providerPicker {
   flex: 0 1 150px;
   max-width: 34%;
-  background: var(--surface-hover);
+  background-color: var(--surface-hover);
 }
 
 .composerControls .modelPicker {
