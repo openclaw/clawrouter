@@ -1,0 +1,184 @@
+{
+  "schema": 1,
+  "kind": "fresh-express-public-test-aware-review-comparison",
+  "task": "https://github.com/expressjs/express/pull/5555",
+  "issue": "https://github.com/expressjs/express/issues/5554",
+  "base": "a1fa90fcea7d8e844e1c9938ad095d62669c3abd",
+  "fixedOrdinal": 3,
+  "runtimeCommit": "a54aa9f4363be38c057c1f01c2e09e7d241ac9cd",
+  "promotion": false,
+  "generalCapabilityGainDemonstrated": false,
+  "policy": {
+    "kind": "fresh-express-public-test-aware-critic",
+    "selection": "fixed third row from four-row order before task or reference content",
+    "cheapModel": "openai/gpt-6-luna",
+    "criticModel": "openai/gpt-6.1-sol",
+    "strongModel": "openai/gpt-6.1-sol",
+    "cheapInitialAttempts": 1,
+    "criticAttempts": 1,
+    "workerRevisionAttempts": 1,
+    "strongIndependentAttempts": 1,
+    "maximumModelCalls": 4,
+    "outputTokens": 4096,
+    "criticOutputTokens": 2048,
+    "criticContextBytes": 32768,
+    "stageBudgetMicros": 4000000,
+    "priorBudget": "budget-reconciliation-20261217-express-visible-critic-v892.json",
+    "criticReceivesPublicTestSource": true,
+    "criticReceivesOriginalTestSource": false,
+    "criticOnEveryAdmittedCandidate": true,
+    "reviewFailedCandidate": true,
+    "criticModelInputExclusions": [
+      "reference patch",
+      "official tests",
+      "heldout output",
+      "human source findings",
+      "strong candidate"
+    ],
+    "invalidOrUnavailableReviewUsesStrongFallback": true,
+    "failureOnlyComparator": "If cheap passes all visible checks, select cheap; otherwise share the same admitted critique/revision or strong fallback.",
+    "alwaysReviewPolicy": "Select only admitted empty-review or visibly passing admitted revision; otherwise fallback to independently generated visibly passing strong control.",
+    "selectionBeforeHeldout": true,
+    "defaultPromotion": false,
+    "rerolls": false,
+    "feedback": "22 original and11 public checks; critic additionally receives frozen public test source; no oracle",
+    "sourcePolicySha256": "d0972c265c63111f1bb047b3952619bff6767364336f9e51ec257a346fcd02e7"
+  },
+  "qualification": {
+    "baseline": {
+      "originalPassed": 22,
+      "publicPassed": 5,
+      "officialAndOriginalPassed": 22
+    },
+    "reference": {
+      "originalPassed": 22,
+      "publicPassed": 11,
+      "officialAndOriginalPassed": 23
+    }
+  },
+  "scope": {
+    "originalTests": 22,
+    "publicTests": 11,
+    "officialAndOriginalTests": 23,
+    "officialNewTests": 1,
+    "editPaths": [
+      "lib/response.js"
+    ],
+    "originalFiles": [
+      "test/res.location.js",
+      "test/res.redirect.js"
+    ],
+    "fullRepositorySuite": false,
+    "referenceHistoryEntryExcluded": true
+  },
+  "calls": 3,
+  "costMicros": 46743,
+  "usage": [
+    {
+      "id": "cheap-initial",
+      "costMicros": 2418,
+      "cacheNeutralMicros": 2026
+    },
+    {
+      "id": "mentor-review",
+      "costMicros": 4194,
+      "cacheNeutralMicros": 3430
+    },
+    {
+      "id": "strong-initial",
+      "costMicros": 40131,
+      "cacheNeutralMicros": 32294
+    }
+  ],
+  "reviewStatus": "empty",
+  "findingCount": 0,
+  "policyCostMicros": 6612,
+  "failureOnlyCostMicros": 2418,
+  "accepted": {
+    "cheap": true,
+    "fusion": true,
+    "strong": true,
+    "failureOnly": true,
+    "policy": true
+  },
+  "sourceReview": {
+    "status": "clear within frozen scope",
+    "candidateBundleSha256": "fe56b1a583cebcdd2cd8f9b5896f3deae3551f9077c36f71bd8aac810d481ea5",
+    "identicalCheapAndStrong": true
+  },
+  "identicalCheapAndStrong": true,
+  "verificationReuse": "One source-identical candidate was verified and graded once; independent model calls remain separately charged.",
+  "results": {
+    "cheap": {
+      "syntaxPassed": true,
+      "originalPassed": 22,
+      "publicPassed": 11,
+      "officialAndOriginalPassed": 23
+    },
+    "alwaysReview": {
+      "syntaxPassed": true,
+      "originalPassed": 22,
+      "publicPassed": 11,
+      "officialAndOriginalPassed": 23
+    },
+    "strong": {
+      "syntaxPassed": true,
+      "originalPassed": 22,
+      "publicPassed": 11,
+      "officialAndOriginalPassed": 23
+    }
+  },
+  "unknownMicros": 0,
+  "campaignRemainingMicros": 38515445,
+  "artifacts": [
+    {
+      "path": "express-location-candidate.patch",
+      "sha256": "0d0e3c5b154e077ac0e9dd1716b9d6041166cc051a49afa456860351b7816bd7"
+    },
+    {
+      "path": "express-location-reference.patch",
+      "sha256": "2dbaa9b58ec0b3eaa1ab0cc61576cfa2be8d847aabadbf429f1528a85b2e9d8f"
+    },
+    {
+      "path": "express-location-public.mjs",
+      "sha256": "1866e9ac505823c9cdd81ff83b22dc06d4d4171b5da184ba008f69347b52d2d5"
+    },
+    {
+      "path": "express-location-official-tests.patch",
+      "sha256": "665f26dcdc537b402ed9263b3a355f04d7c22e7f783b463c4050b3aaa098d54a"
+    },
+    {
+      "path": "express-location-deps.package.json",
+      "sha256": "a405a1a9d4f2491d50ef13b0e60a4b33b638aa2bada0ab93adb19c0073c90087"
+    },
+    {
+      "path": "express-location-deps.package-lock.json",
+      "sha256": "2708fdcc28fd9458ee29b2102c2dea6329963431d22f5848d553f2fe4076b0ca"
+    }
+  ],
+  "environment": {
+    "node": "v24.22.1",
+    "os": "linux/arm64",
+    "mocha": "10.2.0",
+    "dependencyLockSha256": "2708fdcc28fd9458ee29b2102c2dea6329963431d22f5848d553f2fe4076b0ca",
+    "sourceAndDependenciesReadOnly": true,
+    "testNetwork": "none",
+    "nativeCleanupFix": "https://github.com/openclaw/clawrouter/pull/1967",
+    "nativeContainersRetired": 13,
+    "nativeWorkspacesRemoved": 12
+  },
+  "evidenceHashes": {
+    "contract": "27f9f6ca7ed1cb5944c52d651825d52a5f2b1f99922a08fabd334443ce06f256",
+    "preReferenceFreeze": "c0b22f8531c4b49a67f2013ef361cf2dfbeb001851cc0219da93f37054091691",
+    "inferenceFreeze": "07637951e5d710138f693f6a9a2cd42a93823fcc62611936019b38dd01ef9794",
+    "result": "a2709453409c446e093d394023441caefe190314e4d62a22b206261757656b00",
+    "ledger": "a9895b42039b5b6b43752c76a06e3c5cb9c57e37be64b2703fa0a5f6252ad021",
+    "responses": "36cfa6a163531a5ea77842d494c899755cd57fdb118b4a33d83647038094504d",
+    "selection": "518e61bfed3745a632227eea876e5319bdff1620109f611ad736c75f907ec70e",
+    "selectionSeal": "770d55224cc31b5d67f0e8e79c70f69dd2bdb01b4badb6f7aaa5df838e2d7bee",
+    "sourceReview": "91f0a761a9fbe660de1610bc5ef8e1e085870896b9e39efed5667ff921d4c3ee",
+    "baseline": "c7e75477c70698b3d2f720d90af5e7b1a10f6fd193e7d304e023c55db611c2b9",
+    "oracleQualification": "9009d2caf7f3edc4d126e81e8bc73b3e19c8a1cb62d3f97eefc5248dd4e60d7a"
+  },
+  "costBasis": "Client-side usage estimates, not invoices; excludes local compute, orchestration and independent reviews."
+}

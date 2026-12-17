@@ -1,0 +1,194 @@
+{
+  "schema": 1,
+  "kind": "fresh-express-public-test-aware-review-comparison",
+  "task": "https://github.com/expressjs/express/pull/3870",
+  "issue": "https://github.com/expressjs/express/issues/3869",
+  "base": "dc538f6e810bd462c98ee7e6aae24c64d4b1da93",
+  "fixedOrdinal": 4,
+  "runtimeCommit": "a54aa9f4363be38c057c1f01c2e09e7d241ac9cd",
+  "promotion": false,
+  "generalCapabilityGainDemonstrated": false,
+  "policy": {
+    "kind": "fresh-express-public-test-aware-critic",
+    "selection": "fixed fourth row from four-row order before task or reference content",
+    "cheapModel": "openai/gpt-6-luna",
+    "criticModel": "openai/gpt-6.1-sol",
+    "strongModel": "openai/gpt-6.1-sol",
+    "cheapInitialAttempts": 1,
+    "criticAttempts": 1,
+    "workerRevisionAttempts": 1,
+    "strongIndependentAttempts": 1,
+    "maximumModelCalls": 4,
+    "outputTokens": 4096,
+    "criticOutputTokens": 2048,
+    "criticContextBytes": 32768,
+    "stageBudgetMicros": 4000000,
+    "priorBudget": "budget-reconciliation-20261217-express-visible-critic-v893.json",
+    "criticReceivesPublicTestSource": true,
+    "criticReceivesOriginalTestSource": false,
+    "criticOnEveryAdmittedCandidate": true,
+    "reviewFailedCandidate": true,
+    "criticModelInputExclusions": [
+      "reference patch",
+      "official tests",
+      "heldout output",
+      "human source findings",
+      "strong candidate"
+    ],
+    "invalidOrUnavailableReviewUsesStrongFallback": true,
+    "failureOnlyComparator": "If cheap passes all visible checks, select cheap; otherwise share the same admitted critique/revision or strong fallback.",
+    "alwaysReviewPolicy": "Select only admitted empty-review or visibly passing admitted revision; otherwise fallback to independently generated visibly passing strong control.",
+    "selectionBeforeHeldout": true,
+    "defaultPromotion": false,
+    "rerolls": false,
+    "feedback": "20 original and10 public checks; critic additionally receives frozen public test source; no oracle",
+    "sourcePolicySha256": "5c43367e1128c411f447430f9372abf356c95a50e8e8301ed8c6e3ec051f1991"
+  },
+  "scope": {
+    "originalTests": 20,
+    "publicTests": 10,
+    "officialAndOriginalTests": 22,
+    "officialAddedTests": 2,
+    "editPaths": [
+      "lib/application.js"
+    ],
+    "originalFiles": [
+      "test/app.render.js"
+    ],
+    "officialTestBodiesRefactored": true,
+    "originalPreservationRunSeparately": true,
+    "fullRepositorySuite": false
+  },
+  "qualification": {
+    "baseline": {
+      "originalPassed": 20,
+      "publicPassed": 7,
+      "officialAndOriginalPassed": 21
+    },
+    "reference": {
+      "originalPassed": 20,
+      "publicPassed": 10,
+      "officialAndOriginalPassed": 22
+    }
+  },
+  "calls": 3,
+  "costMicros": 37167,
+  "usage": [
+    {
+      "id": "cheap-initial",
+      "costMicros": 2062,
+      "cacheNeutralMicros": 1810
+    },
+    {
+      "id": "mentor-review",
+      "costMicros": 6716,
+      "cacheNeutralMicros": 5402
+    },
+    {
+      "id": "strong-initial",
+      "costMicros": 28389,
+      "cacheNeutralMicros": 23350
+    }
+  ],
+  "reviewStatus": "empty",
+  "findingCount": 0,
+  "policyCostMicros": 8778,
+  "failureOnlyCostMicros": 2062,
+  "acceptedByFrozenTests": {
+    "cheap": true,
+    "strong": true,
+    "fusion": true,
+    "policy": true,
+    "failureOnly": true
+  },
+  "posthocSourceAuditProbe": {
+    "cheap": {
+      "pass": 0,
+      "fail": 3,
+      "testCount": 3,
+      "stdoutSha256": "e2d40324e586c4f2d1285dcb870653514437fe96136964d84560cad4e6247dc4"
+    },
+    "strong": {
+      "pass": 0,
+      "fail": 3,
+      "testCount": 3,
+      "stdoutSha256": "af73dc7ad77239f3bd5ee60fec0115717a5922c5f2942b68a02780acb7d52cad"
+    },
+    "reference": {
+      "pass": 0,
+      "fail": 3,
+      "testCount": 3,
+      "stdoutSha256": "96335fd1e6bb9097e6fdb9d89e75fd8c57d2201a77a2dbf3d4354c5df41fdeda"
+    }
+  },
+  "posthocStatus": "Three reserved-key checks were added after sealing all selections and never supplied to models. They do not change the original benchmark score; cheap, strong and reference all fail.",
+  "sourceReview": {
+    "complete": true,
+    "type": "independent narrative source reviews",
+    "cheap": {
+      "bundleSha256": "c108977560648f52bf7ac2e9b831f015a033418396652053bb3e83070170cf57",
+      "finding": "P2: custom reserved keys can select inherited cache properties as Views."
+    },
+    "strong": {
+      "bundleSha256": "3ae800136563a889a26f1ec6a360e1e94c61506eae12c306bacbf8d2682339cc",
+      "finding": "P2: custom reserved keys can select inherited cache properties as Views."
+    }
+  },
+  "unknownMicros": 0,
+  "campaignRemainingMicros": 38478278,
+  "artifacts": [
+    {
+      "path": "express-view-cache-cheap.patch",
+      "sha256": "eb59690da9eed1744b38509046e769922cde69a8a95d32b6b88af37866ce0bea"
+    },
+    {
+      "path": "express-view-cache-strong.patch",
+      "sha256": "5132d1a7ef2176e7021f4e1f63c1c92afabd3cbd2969cac6174709384687935c"
+    },
+    {
+      "path": "express-view-cache-reference.patch",
+      "sha256": "c5f9a5e35641761ae90551f304fcae4b6679ecd30cd81e1eaa34cb78e4b10369"
+    },
+    {
+      "path": "express-view-cache-public.mjs",
+      "sha256": "8af6c0d390cbd5f63ef172dc8d27e40cbd039098a318ce18eef952b783c7a9e0"
+    },
+    {
+      "path": "express-view-cache-official-tests.patch",
+      "sha256": "082305cf2402f6a7a8d316ebae09b81cd9d2d7b57916612995c7f1b26785c1d7"
+    },
+    {
+      "path": "express-view-cache-posthoc.mjs",
+      "sha256": "fe8a333dddbbcaa6e0679879c36d0ed371c8d50cb65a823b42885a223c85a4b7"
+    }
+  ],
+  "candidateBundleSha256": {
+    "cheap": "c108977560648f52bf7ac2e9b831f015a033418396652053bb3e83070170cf57",
+    "strong": "3ae800136563a889a26f1ec6a360e1e94c61506eae12c306bacbf8d2682339cc"
+  },
+  "environment": {
+    "node": "v24.22.1",
+    "os": "linux/arm64",
+    "testNetwork": "none",
+    "sourceAndDependenciesReadOnly": true,
+    "nativeContainersRetired": 19,
+    "dependencyReuse": "express-hostname-deps.package.json and express-hostname-deps.package-lock.json",
+    "dependencyLockSha256": "ebee8712ebf85bf22b01a282ed68fa7dbe21c4830d10bad090199b2d1379074c",
+    "newDependencyInstall": false
+  },
+  "evidenceHashes": {
+    "contract": "be5224d1f35b6f8a126dcf374dcab50cb500dd7975820daa1f3ef3a955c4f519",
+    "preReferenceFreeze": "59852be7e92844159ce7eeb16d00d951dd00ff7f012d470a3984de8fac944539",
+    "inferenceFreeze": "151d7de9a0295178e38146f64fed916d940f9944cafd5cd23766951fd80e45f3",
+    "result": "5285cbe3c12d8a81c782da5286e53d16d8b15b058cb90950003a4b88f757b71b",
+    "ledger": "a16135b9055862e0202a368707eb339424e9cd6b7ac4da5f2a2961ddd6e37110",
+    "responses": "fbff0b6e1447ab8a1ada0e54fe63c0be0a2407e4f518e76de33dfde72a85be02",
+    "selection": "c4fc5590f63b1ecaf68d6351093beedc7b43ce675d946c8a9cfc6da322d46fbe",
+    "selectionSeal": "20bf6a8d4128bd1efec264239307d8aab5f7432639ffe03f4f605bf324e47016",
+    "baseline": "2b6882093db9eb6cb31163a1c44bd3b1eb69a4edc5b2a666cc098cff57b84f9a",
+    "oracleQualification": "1e60a2fafd998a0771b69ffe24a49ac1a508bfe86a7f06500156fc9832cc2ac7",
+    "posthocPolicy": "54997eda23edcedc8c1fa62237d333cc277bb246a5b185a825eb8bbf657f65f2",
+    "dependencyReuse": "0ebb0af272cd6fec4dd675659c57bd4438703a06ae39576864401b50044d9569"
+  },
+  "costBasis": "Client-side usage estimates, not invoices; excludes local execution, orchestration and independent source review."
+}

@@ -1,0 +1,32 @@
+--- a/lib/application.js
++++ b/lib/application.js
+@@ -535,6 +535,7 @@
+   var opts = options;
+   var renderOptions = {};
+   var view;
++  var cacheKey;
+ 
+   // support callback function as second arg
+   if (typeof options === 'function') {
+@@ -558,9 +559,11 @@
+     renderOptions.cache = this.enabled('view cache');
+   }
+ 
++  cacheKey = renderOptions.cacheKey == null ? name : renderOptions.cacheKey;
++
+   // primed cache
+   if (renderOptions.cache) {
+-    view = cache[name];
++    view = cache[cacheKey];
+   }
+ 
+   // view
+@@ -584,7 +587,7 @@
+ 
+     // prime the cache
+     if (renderOptions.cache) {
+-      cache[name] = view;
++      cache[cacheKey] = view;
+     }
+   }
+ 

@@ -1,0 +1,35 @@
+--- a/lib/application.js
++++ b/lib/application.js
+@@ -530,6 +530,7 @@
+ 
+ app.render = function render(name, options, callback) {
+   var cache = this.cache;
++  var cacheKey = name;
+   var done = callback;
+   var engines = this.engines;
+   var opts = options;
+@@ -558,9 +559,14 @@
+     renderOptions.cache = this.enabled('view cache');
+   }
+ 
++  // use custom cache key if provided
++  if (renderOptions.cacheKey) {
++    cacheKey = renderOptions.cacheKey;
++  }
++
+   // primed cache
+   if (renderOptions.cache) {
+-    view = cache[name];
++    view = cache[cacheKey];
+   }
+ 
+   // view
+@@ -584,7 +590,7 @@
+ 
+     // prime the cache
+     if (renderOptions.cache) {
+-      cache[name] = view;
++      cache[cacheKey] = view;
+     }
+   }
+ 

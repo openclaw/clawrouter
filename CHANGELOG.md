@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Record the completed Express critic cohort, including empty-review costs and a shared cache-key gap found after frozen scoring.
+
 - Retire owned Fusion test containers when writing their creation receipt fails.
 
 - Record a fresh Express public-test-aware critic comparison, including review overhead, a qualification exclusion and reproducible artifacts.
