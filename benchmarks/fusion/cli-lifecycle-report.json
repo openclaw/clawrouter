@@ -1,0 +1,325 @@
+{
+  "kind": "pre-outcome-local-component-pair",
+  "task": "https://github.com/openclaw/clawrouter/pull/319",
+  "sourceRevision": "445e4fa54897e1def200430abe4a21c67cfa7e0c",
+  "referenceRevision": "a191852cd61979def27e2ac08bc9af67b10050de",
+  "planSha256": "7ba8151302df2ddc8bbc696ac9b29c51b3cd52b092089e23a525f992204cc88a",
+  "policy": {
+    "models": [
+      "openai/gpt-6-luna",
+      "openai/gpt-6.1-sol"
+    ],
+    "scopedWorkerRepairRounds": 2,
+    "maxWorkerRepairsPerRound": 3,
+    "fallbackCorrections": 0,
+    "controlCorrections": 0,
+    "alwaysRunStrongControl": true,
+    "maxModelCalls": 11,
+    "maxCompletionTokens": 4096,
+    "stageCapMicros": 6000000,
+    "campaignRemainingBeforeMicros": 40144475
+  },
+  "decision": {
+    "candidateAcceptance": "complete final36 plus independent source review",
+    "localEfficiencyGain": "both arms pass final36, scoped arm has no strong fallback and costs below half the control in both observed and cache-neutral estimates",
+    "generalizationClaim": false,
+    "latencyClaim": false
+  },
+  "order": [
+    "scoped",
+    "strong-joint"
+  ],
+  "results": {
+    "scoped": {
+      "publicPassed": false,
+      "publicChecks": [
+        2,
+        1,
+        2
+      ],
+      "publicTotal": 6,
+      "canonicalGraded": false,
+      "canonicalReason": "no accepted public candidate",
+      "calls": 10,
+      "costMicros": 43830,
+      "cacheNeutralMicros": 43111,
+      "fallbackAdmission": "rejected: 8 edits plus 1 creation exceeds total limit of 8"
+    },
+    "strongJoint": {
+      "publicPassed": true,
+      "publicChecks": 6,
+      "canonicalPassed": 36,
+      "canonicalTotal": 36,
+      "calls": 1,
+      "costMicros": 11083,
+      "cacheNeutralMicros": 30596,
+      "sourceReview": "independent read-only review: no P1/P2 findings"
+    }
+  },
+  "totalCalls": 11,
+  "totalCostMicros": 54913,
+  "totalCacheNeutralMicros": 73707,
+  "usage": [
+    {
+      "arm": "scoped",
+      "id": "file-0",
+      "model": "openai/gpt-6-luna",
+      "usage": {
+        "prompt_tokens": 9862,
+        "completion_tokens": 559,
+        "total_tokens": 10421,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 9859,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 334,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      },
+      "costMicros": 1513,
+      "cacheNeutralMicros": 1266
+    },
+    {
+      "arm": "scoped",
+      "id": "file-1",
+      "model": "openai/gpt-6-luna",
+      "usage": {
+        "prompt_tokens": 10150,
+        "completion_tokens": 896,
+        "total_tokens": 11046,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 10147,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 513,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      },
+      "costMicros": 1717,
+      "cacheNeutralMicros": 1463
+    },
+    {
+      "arm": "scoped",
+      "id": "file-2",
+      "model": "openai/gpt-6-luna",
+      "usage": {
+        "prompt_tokens": 9755,
+        "completion_tokens": 781,
+        "total_tokens": 10536,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 9752,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 303,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      },
+      "costMicros": 1610,
+      "cacheNeutralMicros": 1366
+    },
+    {
+      "arm": "scoped",
+      "id": "fusion-worker-repair-0",
+      "model": "openai/gpt-6-luna",
+      "usage": {
+        "prompt_tokens": 11076,
+        "completion_tokens": 633,
+        "total_tokens": 11709,
+        "prompt_tokens_details": {
+          "cached_tokens": 9859,
+          "cache_write_tokens": 1214,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 546,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      },
+      "costMicros": 568,
+      "cacheNeutralMicros": 1425
+    },
+    {
+      "arm": "scoped",
+      "id": "fusion-worker-repair-2",
+      "model": "openai/gpt-6-luna",
+      "usage": {
+        "prompt_tokens": 11231,
+        "completion_tokens": 707,
+        "total_tokens": 11938,
+        "prompt_tokens_details": {
+          "cached_tokens": 9752,
+          "cache_write_tokens": 1476,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 244,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      },
+      "costMicros": 636,
+      "cacheNeutralMicros": 1477
+    },
+    {
+      "arm": "scoped",
+      "id": "fusion-worker-repair-1",
+      "model": "openai/gpt-6-luna",
+      "usage": {
+        "prompt_tokens": 11515,
+        "completion_tokens": 865,
+        "total_tokens": 12380,
+        "prompt_tokens_details": {
+          "cached_tokens": 10147,
+          "cache_write_tokens": 1365,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 497,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      },
+      "costMicros": 705,
+      "cacheNeutralMicros": 1584
+    },
+    {
+      "arm": "scoped",
+      "id": "fusion-worker-repair-0-2",
+      "model": "openai/gpt-6-luna",
+      "usage": {
+        "prompt_tokens": 10906,
+        "completion_tokens": 769,
+        "total_tokens": 11675,
+        "prompt_tokens_details": {
+          "cached_tokens": 9859,
+          "cache_write_tokens": 1044,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 455,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      },
+      "costMicros": 614,
+      "cacheNeutralMicros": 1476
+    },
+    {
+      "arm": "scoped",
+      "id": "fusion-worker-repair-2-2",
+      "model": "openai/gpt-6-luna",
+      "usage": {
+        "prompt_tokens": 11182,
+        "completion_tokens": 1069,
+        "total_tokens": 12251,
+        "prompt_tokens_details": {
+          "cached_tokens": 9752,
+          "cache_write_tokens": 1427,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 615,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      },
+      "costMicros": 811,
+      "cacheNeutralMicros": 1653
+    },
+    {
+      "arm": "scoped",
+      "id": "fusion-worker-repair-1-2",
+      "model": "openai/gpt-6-luna",
+      "usage": {
+        "prompt_tokens": 11481,
+        "completion_tokens": 972,
+        "total_tokens": 12453,
+        "prompt_tokens_details": {
+          "cached_tokens": 10147,
+          "cache_write_tokens": 1331,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 596,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      },
+      "costMicros": 755,
+      "cacheNeutralMicros": 1635
+    },
+    {
+      "arm": "scoped",
+      "id": "fusion-fallback",
+      "model": "openai/gpt-6.1-sol",
+      "usage": {
+        "prompt_tokens": 10273,
+        "completion_tokens": 922,
+        "total_tokens": 11195,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 10270,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 80,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      },
+      "costMicros": 34901,
+      "cacheNeutralMicros": 29766
+    },
+    {
+      "arm": "strong-joint",
+      "id": "fusion-fallback",
+      "model": "openai/gpt-6.1-sol",
+      "usage": {
+        "prompt_tokens": 10273,
+        "completion_tokens": 1005,
+        "total_tokens": 11278,
+        "prompt_tokens_details": {
+          "cached_tokens": 10270,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 74,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      },
+      "costMicros": 11083,
+      "cacheNeutralMicros": 30596
+    }
+  ],
+  "gainClaim": false,
+  "limitations": [
+    "single development task, fixed scoped-then-control order",
+    "control received a warm cache after identical fallback request",
+    "30 original tests withheld from prompts and public feedback, not inaccessible to native runtime",
+    "train CLI contract exercises no-op path; no post-deployment production qualification",
+    "client estimates, not invoices; local validation and review unpriced"
+  ]
+}
