@@ -31,6 +31,10 @@ Estimates select the **reported** service tier and use total input tokens, inclu
 
 Missing or unknown tier information on a tiered card, unknown served identities, inconsistent token counts, unqualified cache writes, nonzero media/prediction usage, unknown usage fields and 12-hour cache writes fail estimation. A card advertising a cache-write rate requires an explicit write count. The worker-group adapter retains the reservation and blocks further calls after such failures.
 
+For Mistral chat responses, the transport preserves `usage.service_tier` as the served tier. Conflicting top-level and nested values are rejected. A reported `standard` tier uses the flat standard tariff when no tier cards are declared; `priority` requires a matching priced card. Other providers do not inherit this nested-field exception. See [Mistral's response schema](https://docs.mistral.ai/api/endpoint/chat).
+
+Updating the parser does not release existing unknown reservations or replay their requests. Retained responses can be evaluated offline against the pinned catalog; any later accounting reconciliation must preserve the original ledger and receipt identity.
+
 These values have `costBasis: 'gateway_client_estimate'`. They estimate published token tariffs; they do not reproduce policy-fixed charges, invoices or asynchronous server settlement. Request limits and a conservative estimate do not replace server budget enforcement.
 
 Tests cover tier aliases, long-context boundaries, endpoint overrides, integer rounding, rejection cases, bundled model cards and worker-group accounting. Offline replay can qualify the calculations against retained responses; live gateway and billing qualification are separate checks.

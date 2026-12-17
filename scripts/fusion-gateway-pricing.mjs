@@ -65,7 +65,8 @@ function cost(parts) {
 
 function usageCounts(usage, provider) {
   if (!knownKeys(usage, ['prompt_tokens', 'completion_tokens', 'total_tokens', 'prompt_tokens_details', 'completion_tokens_details', ...timingKeys,
-    ...(provider === 'deepseek' ? ['prompt_cache_hit_tokens', 'prompt_cache_miss_tokens'] : [])])
+    ...(provider === 'deepseek' ? ['prompt_cache_hit_tokens', 'prompt_cache_miss_tokens'] : []),
+    ...(provider === 'mistral' ? ['service_tier'] : [])])
     || !count(usage.prompt_tokens) || !count(usage.completion_tokens) || !count(usage.total_tokens)
     || usage.total_tokens !== usage.prompt_tokens + usage.completion_tokens
     || timingKeys.some(key => Object.hasOwn(usage, key) && (!Number.isFinite(usage[key]) || usage[key] < 0))) {
@@ -165,12 +166,17 @@ export function createGatewayCatalogPricing({ catalog, models }) {
     const dated = pin.provider === 'openai' && typeof reported === 'string' && reported.startsWith(pin.upstream + '-')
       && /^\d{4}-?\d{2}-?\d{2}$/.test(reported.slice(pin.upstream.length + 1));
     if (receipt.metadata?.provider !== pin.provider || reported !== pin.upstream && !dated) fail('gateway_pricing_identity_unqualified');
+    if (pin.provider === 'mistral' && Object.hasOwn(receipt.usage ?? {}, 'service_tier')
+      && (!['standard', 'priority'].includes(receipt.usage.service_tier) || receipt.usage.service_tier !== receipt.serviceTier)) {
+      fail('gateway_pricing_tier_unqualified');
+    }
     const used = usageCounts(receipt.usage, pin.provider);
     if (used.input > Math.min(price.maxRequestInputTokens ?? price.maxInputTokens, price.maxInputTokens)
       || used.output > price.defaultMaxOutputTokens) fail('gateway_pricing_usage_unqualified');
     const hasTiers = Boolean(price.serviceTiers?.length);
     const tier = price.serviceTiers?.find(card => card.id === receipt.serviceTier || card.aliases.includes(receipt.serviceTier));
-    if (hasTiers && !tier || !hasTiers && receipt.serviceTier != null && receipt.serviceTier !== 'default') {
+    const flatStandard = pin.provider === 'mistral' && receipt.serviceTier === 'standard';
+    if (hasTiers && !tier || !hasTiers && receipt.serviceTier != null && receipt.serviceTier !== 'default' && !flatStandard) {
       fail('gateway_pricing_tier_unqualified');
     }
     const card = tier ?? price;

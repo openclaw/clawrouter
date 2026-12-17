@@ -109,14 +109,16 @@ export function createGatewayTransport({ baseUrl, apiKey, fetcher = fetch,
       }
       const result = await readJson(response, maxResponseBytes, combined);
       const usage = validateUsage(result?.usage);
+      const nestedTier = handle.model.startsWith('mistral/') ? usage.service_tier : undefined;
       if (!object(result) || !token(result.model) || !Array.isArray(result.choices) || result.choices.length !== 1
         || !object(result.choices[0]?.message) || result.choices[0].message.role !== 'assistant'
-        || result.service_tier != null && !token(result.service_tier)) {
+        || result.service_tier != null && !token(result.service_tier)
+        || nestedTier != null && (!token(nestedTier) || result.service_tier != null && result.service_tier !== nestedTier)) {
         throw new Error('gateway_invalid_response');
       }
       const message = result.choices[0].message;
       const disposition = message.tool_calls || message.function_call ? 'paused' : responseDisposition(result);
-      return { model: handle.model, reportedModel: result.model, serviceTier: result.service_tier ?? null, usage,
+      return { model: handle.model, reportedModel: result.model, serviceTier: result.service_tier ?? nestedTier ?? null, usage,
         disposition, content: disposition === 'complete' ? result.choices[0].message.content : null,
         metadata: Object.freeze(metadata) };
     } catch (error) {
