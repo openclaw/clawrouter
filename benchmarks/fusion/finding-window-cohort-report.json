@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "kind": "fixed-order-Luna-first-rescue-cohort",
+  "seed": "fusion-fresh-dayjs-context-v898",
+  "ordinals": [
+    13,
+    16
+  ],
+  "rows": [
+    {
+      "task": "https://github.com/iamkun/dayjs/pull/867",
+      "status": "evaluated",
+      "protocol": "shared8192-byte-cap",
+      "policyAccepted": true,
+      "baselineAccepted": true,
+      "policyCostMicros": 15002,
+      "baselineCostMicros": 15002
+    },
+    {
+      "task": "https://github.com/iamkun/dayjs/pull/882",
+      "status": "excluded-before-inference",
+      "reason": "reference/qualification mismatch with frozen source, type and preservation contract",
+      "modelCalls": 0,
+      "replacement": null
+    },
+    {
+      "task": "https://github.com/iamkun/dayjs/pull/1964",
+      "status": "evaluated",
+      "protocol": "critic32768-revision8192-window3",
+      "policyAccepted": false,
+      "baselineAccepted": false,
+      "policyCostMicros": 18982,
+      "baselineCostMicros": 17651
+    },
+    {
+      "task": "https://github.com/iamkun/dayjs/pull/873",
+      "status": "provider-failure",
+      "protocol": "critic32768-revision8192-window3",
+      "policyAccepted": null,
+      "baselineAccepted": null,
+      "committedCostMicros": 2991,
+      "unknownReservationMicros": 1654
+    }
+  ],
+  "physicalCalls": 9,
+  "settledCostMicros": 35321,
+  "unknownReservationMicros": 1654,
+  "committedCostMicros": 36975,
+  "collaborativeRepairAccepted": 0,
+  "defaultPromotion": false,
+  "notes": [
+    "protocol change is an explicit stratum; do not infer a randomized causal comparison",
+    "provider-failed row remains visible and was not replaced",
+    "official candidate grades were withheld from selection",
+    "a passing visible verifier did not ensure correct locale grammar"
+  ]
+}

@@ -1,0 +1,20 @@
+diff --git a/src/plugin/duration/index.js b/src/plugin/duration/index.js
+--- a/src/plugin/duration/index.js
++++ b/src/plugin/duration/index.js
+@@ -33,6 +33,7 @@
+       return wrapper(input * unitToMS[prettyUnit(unit)], this)
+     }
+     if (typeof input === 'number') {
++      this.$isNumeric = true
+       this.$ms = input
+       this.parseFromMilliseconds()
+       return this
+@@ -111,6 +112,8 @@
+     const pUnit = prettyUnit(unit)
+     if (pUnit === 'milliseconds') {
+       base %= 1000
++    } else if (this.$isNumeric && this.$ms >= 0 && pUnit !== 'weeks' && unitToMS[pUnit]) {
++      base = Math.floor(this.$d[pUnit])
+     } else {
+       base = Math.floor(base / unitToMS[pUnit])
+     }

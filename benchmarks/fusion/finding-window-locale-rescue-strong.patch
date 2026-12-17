@@ -1,0 +1,50 @@
+diff --git a/src/locale/ar-ly.js b/src/locale/ar-ly.js
+--- a/src/locale/ar-ly.js
++++ b/src/locale/ar-ly.js
+@@ -18,6 +18,21 @@
+     LL: 'D MMMM YYYY',
+     LLL: 'D MMMM YYYY HH:mm',
+     LLLL: 'dddd D MMMM YYYY HH:mm'
++  },
++  relativeTime: {
++    future: 'بعد %s',
++    past: 'منذ %s',
++    s: 'ثوان',
++    m: 'دقيقة',
++    mm: '%d دقائق',
++    h: 'ساعة',
++    hh: '%d ساعات',
++    d: 'يوم',
++    dd: '%d أيام',
++    M: 'شهر',
++    MM: '%d أشهر',
++    y: 'سنة',
++    yy: '%d سنوات'
+   }
+ }
+ 
+diff --git a/src/locale/mr.js b/src/locale/mr.js
+--- a/src/locale/mr.js
++++ b/src/locale/mr.js
+@@ -16,6 +16,21 @@
+     LL: 'D MMMM YYYY',
+     LLL: 'D MMMM YYYY, A h:mm वाजता',
+     LLLL: 'dddd, D MMMM YYYY, A h:mm वाजता'
++  },
++  relativeTime: {
++    future: '%sमध्ये',
++    past: '%sपूर्वी',
++    s: 'काही सेकंद',
++    m: 'एक मिनिट',
++    mm: '%d मिनिटे',
++    h: 'एक तास',
++    hh: '%d तास',
++    d: 'एक दिवस',
++    dd: '%d दिवस',
++    M: 'एक महिना',
++    MM: '%d महिने',
++    y: 'एक वर्ष',
++    yy: '%d वर्षे'
+   }
+ }
+ 

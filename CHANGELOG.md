@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Record the complete grounded-window Fusion cohort, including rejected revisions, official-check failures and an unresolved provider decoding error.
+
 - Let Fusion critics and revision workers use independent request-size limits, preserving pre-reservation checks.
 
 - Record a fresh six-file Fusion creation comparison, including runtime and TypeScript checks, candidate patches and independent model costs.

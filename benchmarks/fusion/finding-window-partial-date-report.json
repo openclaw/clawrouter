@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "kind": "fresh-fixed-row-provider-failure",
+  "instanceId": "iamkun__dayjs-873",
+  "base": "62b092d9f9a3db5506ef01f798bdf211f163f53f",
+  "task": "https://github.com/iamkun/dayjs/pull/873",
+  "calls": 3,
+  "settledCostMicros": 1337,
+  "unknownReservationMicros": 1654,
+  "committedCostMicros": 2991,
+  "costBasis": "gateway_client_estimate_with_conservative_Groq_bound",
+  "initial": "Luna candidate failed compilation",
+  "critic": "Luna returned a grounded finding",
+  "revision": {
+    "provider": "groq",
+    "httpStatus": 400,
+    "recognizedCode": "json_validate_failed",
+    "candidate": null
+  },
+  "controlDispatched": false,
+  "officialCandidateGradingPerformed": false,
+  "retryPerformed": false,
+  "usageLookup": "exact request match returned cost_basis none, null tokens and unknown reporting cost; numeric zero does not settle the reservation",
+  "artifactSha256": {
+    "finding-window-partial-date-luna.patch": "c9c9b1f5155aa12acebf8f769bf6f16ed57a21b7cb7a24e576da3a42e9fca25f",
+    "finding-window-partial-date-public.test.js": "9963b6909054074f1a851518e06501a819daf80a0848482867167375d84478f9",
+    "finding-window-partial-date-reference.patch": "090b8497b141a83bec8e1eb421d6d4107caa3f196d080d869cc2b050f13446c7",
+    "finding-window-partial-date-official-tests.patch": "d6be66181c5b9efa6a23af1c5f756799a48feab308b991617ab829e77e3701dc"
+  }
+}

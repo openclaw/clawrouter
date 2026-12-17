@@ -1,0 +1,276 @@
+{
+  "schema": 1,
+  "kind": "fresh fixed-order Luna-first windowed rescue",
+  "instanceId": "iamkun__dayjs-1964",
+  "base": "3d316117f04362d31f4e8bd349620b8414ce5d0c",
+  "task": "https://github.com/iamkun/dayjs/pull/1964",
+  "calls": 4,
+  "costMicros": 18982,
+  "costBasis": "gateway_client_estimate_with_conservative_Groq_bound",
+  "usage": [
+    {
+      "id": "luna-initial",
+      "costMicros": 1120,
+      "cacheNeutralMicros": 1015
+    },
+    {
+      "id": "mentor-review",
+      "costMicros": 833,
+      "cacheNeutralMicros": 706
+    },
+    {
+      "id": "worker-revision",
+      "costMicros": 498,
+      "cacheNeutralMicros": 498
+    },
+    {
+      "id": "strong-initial",
+      "costMicros": 16531,
+      "cacheNeutralMicros": 14438
+    }
+  ],
+  "tokens": [
+    {
+      "call": 1,
+      "model": "openai/gpt-6-luna",
+      "usage": {
+        "prompt_tokens": 4189,
+        "completion_tokens": 1191,
+        "total_tokens": 5380,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 4186,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 814,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      }
+    },
+    {
+      "call": 2,
+      "model": "openai/gpt-6-luna",
+      "usage": {
+        "prompt_tokens": 5066,
+        "completion_tokens": 398,
+        "total_tokens": 5464,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 5063,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 298,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      }
+    },
+    {
+      "call": 3,
+      "model": "groq/gpt-oss-20b",
+      "usage": {
+        "queue_time": 0.157079925,
+        "prompt_tokens": 1145,
+        "prompt_time": 0.070150274,
+        "completion_tokens": 842,
+        "completion_time": 0.861218193,
+        "total_tokens": 1987,
+        "total_time": 0.931368467,
+        "completion_tokens_details": {
+          "reasoning_tokens": 747
+        }
+      }
+    },
+    {
+      "call": 4,
+      "model": "openai/gpt-6.1-sol",
+      "usage": {
+        "prompt_tokens": 4189,
+        "completion_tokens": 606,
+        "total_tokens": 4795,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 4186,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 271,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      }
+    }
+  ],
+  "costs": {
+    "rescueCostMicros": 2451,
+    "policyCostMicros": 18982,
+    "baselineCostMicros": 17651,
+    "lunaCostMicros": 1120,
+    "strongCostMicros": 16531
+  },
+  "official": {
+    "luna": null,
+    "rescue": null,
+    "strong": {
+      "testCount": 27,
+      "pass": 24,
+      "fail": 3,
+      "skip": 0,
+      "accepted": false
+    },
+    "policy": {
+      "testCount": 27,
+      "pass": 24,
+      "fail": 3,
+      "skip": 0,
+      "accepted": false
+    }
+  },
+  "verification": [
+    {
+      "phase": "luna-initial",
+      "candidateSha256": "1df21be9764f38b0bf3d107b4a7d09f76d34cd468f2953c4c1a2d1bf18bc5628",
+      "checks": {
+        "compiler": {
+          "exitCode": 1,
+          "testCount": 0,
+          "pass": 0,
+          "fail": 0,
+          "skip": 0
+        }
+      }
+    },
+    {
+      "phase": "rescue-mentor-initial",
+      "candidateSha256": "1df21be9764f38b0bf3d107b4a7d09f76d34cd468f2953c4c1a2d1bf18bc5628",
+      "checks": {
+        "compiler": {
+          "exitCode": 1,
+          "testCount": 0,
+          "pass": 0,
+          "fail": 0,
+          "skip": 0
+        }
+      }
+    },
+    {
+      "phase": "rescue-mentor-worker-revision",
+      "candidateSha256": "dad7ea246789dd5f9be62ad204da8f30bb99363533ec0fbc0a3ea2a17cab8d90",
+      "checks": {
+        "compiler": {
+          "exitCode": 1,
+          "testCount": 0,
+          "pass": 0,
+          "fail": 0,
+          "skip": 0
+        }
+      }
+    },
+    {
+      "phase": "strong-initial",
+      "candidateSha256": "7e7512d04666469f8e4cd0d8d617f7081c1a56b59932c9ac644b06733dedf9c1",
+      "checks": {
+        "compiler": {
+          "exitCode": 0,
+          "testCount": 0,
+          "pass": 0,
+          "fail": 0,
+          "skip": 0
+        },
+        "original": {
+          "exitCode": 0,
+          "testCount": 22,
+          "pass": 22,
+          "fail": 0,
+          "skip": 0
+        },
+        "public": {
+          "exitCode": 0,
+          "testCount": 18,
+          "pass": 18,
+          "fail": 0,
+          "skip": 0
+        }
+      }
+    }
+  ],
+  "mentor": {
+    "reviewStatus": "findings",
+    "findingCount": 1,
+    "context": {
+      "status": "ready",
+      "bytes": 10438,
+      "requestBytes": 14606,
+      "wireBytes": 14627,
+      "maxBytes": 32768,
+      "selection": {
+        "requestedMode": "prefer-full-after",
+        "selectedMode": "full-after"
+      },
+      "coverage": {
+        "scope": "editable-candidate-only",
+        "kind": "full-candidate",
+        "changedPaths": [
+          "src/locale/ar-ly.js",
+          "src/locale/mr.js"
+        ],
+        "omittedUnchangedPaths": []
+      }
+    },
+    "admissions": [
+      {
+        "stage": "mentor-review",
+        "status": "admitted",
+        "findings": 1,
+        "normalizedQuotes": 0
+      },
+      {
+        "stage": "worker-revision",
+        "status": "admitted"
+      }
+    ],
+    "revisionContext": {
+      "mode": "finding-windows",
+      "contextLines": 3,
+      "windows": {
+        "src/locale/mr.js": [
+          {
+            "startLine": 24,
+            "endLine": 30
+          }
+        ]
+      },
+      "maxBytes": 8192,
+      "requestBytes": 4067,
+      "wireBytes": 4088
+    }
+  },
+  "sourceContract": {
+    "editPaths": [
+      "src/locale/ar-ly.js",
+      "src/locale/mr.js",
+      "src/locale/sl.js",
+      "src/locale/lv.js",
+      "src/locale/de-ch.js",
+      "src/locale/it-ch.js"
+    ],
+    "publicTests": 18,
+    "scope": "localized non-throwing relative-time support; public checks do not certify every grammatical form"
+  },
+  "noGain": true,
+  "selectionBeforeOfficial": true,
+  "artifactSha256": {
+    "finding-window-locale-rescue-luna.patch": "136d8cd68f38b81584db2d0462bc328acefc0581f42a27db7041a86feb9945cd",
+    "finding-window-locale-rescue-strong.patch": "5be6638e65325ba1d4ac0125498abd255932dadfdcd8a6b1ea44174e8f584c58",
+    "finding-window-locale-rescue-revision.patch": "e888b8c4bb94e4ebd49f0ce7da7d1f4d6824a67fc7da5f292b373eaa3bf524fc",
+    "finding-window-locale-rescue-public.test.js": "19d4f4a51c796c5014c8add642964ddc367c3ab747b0342cac47417a56c5588f",
+    "finding-window-locale-rescue-reference.patch": "511c190f78abd7674b2d63cef304c867f62abb84550e69ad3dbf1a64c3a6e84f",
+    "finding-window-locale-rescue-official-tests.patch": "7766721343d1e699a43a4a837d8fe4b6e63e2f89734bdd5790fc39dc4e4eade0"
+  }
+}

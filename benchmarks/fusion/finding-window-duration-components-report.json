@@ -1,0 +1,190 @@
+{
+  "schema": 1,
+  "kind": "fresh fixed-order Luna-first windowed rescue",
+  "instanceId": "iamkun__dayjs-867",
+  "base": "3188e158ed4ebca6669b5464ff7d3d85bf1c8615",
+  "task": "https://github.com/iamkun/dayjs/pull/867",
+  "calls": 2,
+  "costMicros": 15002,
+  "costBasis": "gateway_client_estimate_with_conservative_Groq_bound",
+  "usage": [
+    {
+      "id": "luna-initial",
+      "costMicros": 1183,
+      "cacheNeutralMicros": 1106
+    },
+    {
+      "id": "strong-initial",
+      "costMicros": 13819,
+      "cacheNeutralMicros": 12284
+    }
+  ],
+  "tokens": [
+    {
+      "call": 1,
+      "model": "openai/gpt-6-luna",
+      "usage": {
+        "prompt_tokens": 3072,
+        "completion_tokens": 1597,
+        "total_tokens": 4669,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 3069,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 1367,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      }
+    },
+    {
+      "call": 2,
+      "model": "openai/gpt-6.1-sol",
+      "usage": {
+        "prompt_tokens": 3072,
+        "completion_tokens": 614,
+        "total_tokens": 3686,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 3069,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 486,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      }
+    }
+  ],
+  "costs": {
+    "rescueCostMicros": 1183,
+    "policyCostMicros": 15002,
+    "baselineCostMicros": 15002,
+    "lunaCostMicros": 1183,
+    "strongCostMicros": 13819
+  },
+  "official": {
+    "luna": null,
+    "rescue": null,
+    "strong": {
+      "testCount": 20,
+      "pass": 20,
+      "fail": 0,
+      "skip": 0,
+      "accepted": true
+    },
+    "policy": {
+      "testCount": 20,
+      "pass": 20,
+      "fail": 0,
+      "skip": 0,
+      "accepted": true
+    }
+  },
+  "verification": [
+    {
+      "phase": "luna-initial",
+      "candidateSha256": "b33c108152e0fed049c07121b172f1bb521977881843702ffb1cc3e7b9494337",
+      "checks": {
+        "compiler": {
+          "exitCode": 1,
+          "testCount": 0,
+          "pass": 0,
+          "fail": 0,
+          "skip": 0
+        }
+      }
+    },
+    {
+      "phase": "rescue-mentor-initial",
+      "candidateSha256": "b33c108152e0fed049c07121b172f1bb521977881843702ffb1cc3e7b9494337",
+      "checks": {
+        "compiler": {
+          "exitCode": 1,
+          "testCount": 0,
+          "pass": 0,
+          "fail": 0,
+          "skip": 0
+        }
+      }
+    },
+    {
+      "phase": "strong-initial",
+      "candidateSha256": "79c484de581138b719ae47f38a1f964a09116f6f3888b66df81f6864b190b367",
+      "checks": {
+        "compiler": {
+          "exitCode": 0,
+          "testCount": 0,
+          "pass": 0,
+          "fail": 0,
+          "skip": 0
+        },
+        "original": {
+          "exitCode": 0,
+          "testCount": 20,
+          "pass": 20,
+          "fail": 0,
+          "skip": 0
+        },
+        "public": {
+          "exitCode": 0,
+          "testCount": 12,
+          "pass": 12,
+          "fail": 0,
+          "skip": 0
+        }
+      }
+    }
+  ],
+  "mentor": {
+    "reviewStatus": "rejected",
+    "findingCount": 0,
+    "context": {
+      "status": "too-large",
+      "bytes": 5932,
+      "requestBytes": 10132,
+      "maxBytes": 8192,
+      "selection": {
+        "requestedMode": "prefer-full-after",
+        "selectedMode": "changed-regions",
+        "fallbackReason": "context-too-large"
+      },
+      "coverage": {
+        "scope": "editable-candidate-only",
+        "kind": "all-changed-regions",
+        "changedPaths": [
+          "src/plugin/duration/index.js"
+        ],
+        "omittedUnchangedPaths": []
+      }
+    },
+    "admissions": [
+      {
+        "stage": "mentor-review",
+        "status": "rejected",
+        "reason": "context_too_large"
+      }
+    ]
+  },
+  "sourceContract": {
+    "editPaths": [
+      "src/plugin/duration/index.js"
+    ],
+    "publicTests": 12,
+    "scope": "nonnegative numeric duration components and total/serialization preservation; negative and overflowing object/ISO component normalization are not newly specified"
+  },
+  "noGain": true,
+  "selectionBeforeOfficial": true,
+  "artifactSha256": {
+    "finding-window-duration-components-luna.patch": "6c41d9259ed9e740749a5825937580becf397abc05cd9b9f8d84e587bfcc81fa",
+    "finding-window-duration-components-strong.patch": "46345c5269cd580897f922b622c18e5c1121a73cc611612e9a18ec80471f8cba",
+    "finding-window-duration-components-public.test.js": "456fa7a4d1743433533b719eb877e3b50db3d1e67c7cb52409253829e10b0c6f",
+    "finding-window-duration-components-reference.patch": "ea9ea7cd4d322cb3871dd1db0c1c62c08a244eb84237fedb8bada9e6a62d58df",
+    "finding-window-duration-components-official-tests.patch": "34d30a8147d346a849b29f800dfea5a49ebaa51396adac2f27375e88f90a1488"
+  }
+}
