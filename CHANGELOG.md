@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Support separately audited, source-bound identities for Go subtests whose names contain random labels, preserving raw results and all verdicts.
+
 - Let Fusion discovery inspect every matching source line before selecting shared-helper edit scope.
 
 - Recognize conclusive Fusion compiler failures when Go omits dependent packages with no baseline test identities, preserving full coverage for passing acceptance.
