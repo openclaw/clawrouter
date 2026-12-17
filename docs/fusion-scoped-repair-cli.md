@@ -269,8 +269,11 @@ only the content, without the label. The model returns `path`, `startLine`,
 `quote` and `reason`; the adapter derives the end line from the quote before
 checking the entire span against the visible candidate. Unchanged files and distant
 unchanged lines may be omitted. With no changes, it receives the complete editable
-candidate. This is partial source review: dependencies and read-only context are
-not included. By default, every finding must quote exact, visible candidate lines. There are
+candidate. The CLI also passes configured or discovery-selected `contextFiles`
+to the mentor and revision worker as read-only evidence. These files cannot
+become finding or edit targets. `result.mentor.contextDigests` records their
+content hashes; candidate coverage still describes only editable files. By
+default, every finding must quote exact, visible candidate lines. There are
 at most four findings; an ungrounded or malformed review is rejected. The full
 serialized mentor request, including instructions, schema and provider wire
 transformations, must fit
@@ -281,7 +284,12 @@ Set `mentor.contextMode` to `"prefer-full-after"` to try complete numbered
 candidate files, including unchanged editable files, while retaining focused
 before-change windows. This can expose distant state used by a small edit.
 The default `"changed-regions"` preserves the existing representation. Neither
-mode includes dependencies or read-only context files.
+mode discovers additional dependencies by itself; only the supplied
+`contextFiles` accompany the review. Their bytes count toward the full review
+and revision request limits, including provider wire transformations. Oversized
+reference context is rejected rather than silently removed. When reference
+context is present and no separate revision cap is configured, the revision
+uses `maxContextBytes` too.
 
 Full-after mode falls back to the existing complete changed-region view if the
 source projection, request body or prepared provider wire exceeds the same

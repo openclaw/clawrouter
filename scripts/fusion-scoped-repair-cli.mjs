@@ -282,7 +282,7 @@ export async function runScopedRepairFromConfig({configPath, catalogPath, output
     if (config.mentor && result.passed) {
       const settings = config.mentor, fullFile = settings.editFormat === 'full-file';
       const reviewed = await runGatewayMentoredRepair({transport, pricing, ledger, trialId: 'scoped-cli',
-        task: {editPaths}, originals, files: result.files, initialCostMicros: result.costMicros,
+        task: {editPaths}, originals, files: result.files, contextFiles, initialCostMicros: result.costMicros,
         instruction: config.instruction, models: {mentor: settings.model, worker: settings.workerModel},
         expectedTests: config.expectedTests, verify, signal: executionSignal, maxContextBytes: settings.maxContextBytes, contextMode: settings.contextMode,
         normalizeFindingIndentation: settings.normalizeFindingIndentation, revisionContextLines: settings.revisionContextLines,

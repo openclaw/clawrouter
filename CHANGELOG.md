@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Preserve configured and discovery-selected read-only context through Fusion mentor review and revision, with content hashes and complete-request size checks.
+
 - Fit Fusion discovery reads to the remaining transcript budget so long reads leave room for final source selection.
 
 - Add metered, read-only repository context discovery for reviewing a bound current candidate without changing its edit scope.

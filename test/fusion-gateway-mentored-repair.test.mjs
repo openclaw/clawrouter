@@ -21,6 +21,81 @@ function setup({answer} = {}) {
     verify: async () => ({valid: true, passed: true, compilerPassed: true, assertions: 1})}};
 }
 
+test('read-only context reaches both reviewer and revision without granting edit authority', async () => {
+  const contextFiles = [{path: 'helper.js', content: 'export const required = "fixed";'}];
+  const {config, requests} = setup({answer: (_, call) => call === 1
+    ? {findings: [{path: 'a.js', startLine: 1, quote: 'new', reason: 'Match helper.js.'}]}
+    : {edits: [{path: 'a.js', startLine: 1, search: 'new', replace: 'fixed'}]}});
+  const result = await runGatewayMentoredRepair({...config, contextFiles});
+  assert.equal(result.files[0].content, 'fixed');
+  for (const request of requests) {
+    assert.deepEqual(JSON.parse(request.messages[1].content).contextFiles, contextFiles);
+    assert.match(request.messages[0].content, /read-only/i);
+  }
+  assert.deepEqual(requests[0].response_format.json_schema.schema.properties.findings.items.properties.path.enum, ['a.js']);
+  assert.deepEqual(Object.keys(result.contextDigests), ['helper.js']);
+});
+
+test('invalid and overlapping context inventories fail before verification or spending', async () => {
+  for (const contextFiles of [
+    null, [{path: '../helper.js', content: 'x'}], [{path: 'a.js', content: 'x'}],
+    [{path: 'helper.js', content: 'x'}, {path: 'helper.js', content: 'y'}],
+    [{path: 'helper.js', content: 2}], [{path: 'helper.js', content: 'x', secret: 'discard me'}],
+  ]) {
+    const {config, requests} = setup();
+    config.verify = () => assert.fail('invalid context must fail before verification');
+    await assert.rejects(runGatewayMentoredRepair({...config, contextFiles}), /invalid_gateway_mentor_context/);
+    assert.equal(requests.length, 0);
+    assert.equal(config.ledger.total(), 0);
+  }
+});
+
+test('context bytes participate in the complete reviewer request limit', async () => {
+  const {config, requests} = setup();
+  const result = await runGatewayMentoredRepair({...config, maxContextBytes: 4096,
+    contextFiles: [{path: 'helper.js', content: 'x'.repeat(4096)}]});
+  assert.equal(result.reviewStatus, 'rejected');
+  assert.equal(result.context.status, 'too-large');
+  assert.equal(requests.length, 0);
+  assert.equal(config.ledger.total(), 0);
+});
+
+test('context is snapshotted before an asynchronous verifier can mutate caller input', async () => {
+  const contextFiles = [{path: 'helper.js', content: 'original context'}];
+  const {config, requests} = setup();
+  const originalVerify = config.verify;
+  config.verify = async (...args) => { contextFiles[0].content = 'mutated'; return originalVerify(...args); };
+  await runGatewayMentoredRepair({...config, contextFiles});
+  assert.equal(JSON.parse(requests[0].messages[1].content).contextFiles[0].content, 'original context');
+});
+
+test('context cannot authorize findings or revision edits outside the candidate', async () => {
+  const contextFiles = [{path: 'helper.js', content: 'reference'}];
+  const outsideFinding = setup({answer: () => ({findings: [
+    {path: 'helper.js', startLine: 1, quote: 'reference', reason: 'Change this.'},
+  ]})});
+  const reviewed = await runGatewayMentoredRepair({...outsideFinding.config, contextFiles});
+  assert.equal(reviewed.reviewStatus, 'rejected');
+  assert.equal(outsideFinding.requests.length, 1);
+  const outsideEdit = setup({answer: (_, call) => call === 1
+    ? {findings: [{path: 'a.js', startLine: 1, quote: 'new', reason: 'Fix this.'}]}
+    : {edits: [{path: 'helper.js', startLine: 1, search: 'reference', replace: 'changed'}]}});
+  const revised = await runGatewayMentoredRepair({...outsideEdit.config, contextFiles, maxRepairAttempts: 0});
+  assert.equal(revised.files, null);
+  assert.equal(revised.admissions.at(-1).reason, 'invalid_edits');
+});
+
+test('read-only context also counts toward a smaller revision cap', async () => {
+  const {config, requests} = setup({answer: () => ({findings: [
+    {path: 'a.js', startLine: 1, quote: 'new', reason: 'Fix this.'},
+  ]})});
+  const result = await runGatewayMentoredRepair({...config, maxContextBytes: 8192,
+    maxRevisionContextBytes: 1024, contextFiles: [{path: 'helper.js', content: 'x'.repeat(2048)}]});
+  assert.equal(requests.length, 1);
+  assert.equal(config.ledger.total(), 5);
+  assert.equal(result.admissions.at(-1).reason, 'revision_context_too_large');
+});
+
 test('verifier feedback is read and bounded exactly once', async () => {
   const {config} = setup();
   let reads = 0;

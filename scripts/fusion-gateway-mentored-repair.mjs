@@ -61,7 +61,7 @@ function groundedFindings(value, files, context, normalizeIndentation) {
 }
 
 /** Metered candidate review; conclusive initial failures require explicit opt-in. No provider error authorizes a retry. */
-export async function runGatewayMentoredRepair({transport, pricing, ledger, trialId, task, originals, files,
+export async function runGatewayMentoredRepair({transport, pricing, ledger, trialId, task, originals, files, contextFiles = [],
   initialCostMicros = 0, instruction, models, expectedTests, verify, maxContextBytes = 32768, contextMode = 'changed-regions',
   maxCompletionTokens = 8192, maxMentorCompletionTokens = null,
   mentorReasoningEffort = 'low', workerReasoningEffort = 'medium',
@@ -70,6 +70,7 @@ export async function runGatewayMentoredRepair({transport, pricing, ledger, tria
   maxRevisionContextBytes = null,
   deadlineMs = 300000, signal}) {
   const source = structuredClone(originals), candidate = structuredClone(files), scope = structuredClone(task);
+  const context = structuredClone(contextFiles);
   if (typeof instruction !== 'string' || !instruction.trim() || Buffer.byteLength(instruction) > 32768
     || !object(models) || typeof verify !== 'function' || !Number.isSafeInteger(expectedTests) || expectedTests < 1
     || !Number.isSafeInteger(maxCompletionTokens) || maxCompletionTokens < 1 || maxCompletionTokens > 32768
@@ -98,6 +99,19 @@ export async function runGatewayMentoredRepair({transport, pricing, ledger, tria
   }
   anchoredSources(scope, source);
   anchoredSources(scope, candidate);
+  if (!Array.isArray(context) || context.length > 32
+    || context.some(file => !object(file) || Object.keys(file).sort().join(',') !== 'content,path'
+      || typeof file.path !== 'string' || !file.path || file.path.length > 512 || isAbsolute(file.path)
+      || /^[A-Za-z]:|[\\\0\r\n]/.test(file.path) || file.path.split('/').some(part => !part || part === '.' || part === '..')
+      || scope.editPaths.includes(file.path) || typeof file.content !== 'string')
+    || new Set(context.map(file => file.path)).size !== context.length
+    || context.reduce((sum, file) => sum + Buffer.byteLength(file.content), 0) > 524288) {
+    throw new Error('invalid_gateway_mentor_context');
+  }
+  const contextDigests = Object.fromEntries(context.map(file => [file.path, hash(file.content)]));
+  const contextFields = context.length ? {contextFiles: context} : {};
+  const contextInstruction = context.length
+    ? ' Reference contextFiles are read-only evidence; they do not expand the editable or finding scope.' : '';
   const pinned = new Set(pricing.pins.map(pin => pin.model));
   if (!pinned.has(models.mentor) || !pinned.has(models.worker)) throw new Error('gateway_mentor_model_unpinned');
   let view = boundedCandidateReviewContext(source, candidate, {maxBytes: maxContextBytes, contextMode});
@@ -170,8 +184,9 @@ export async function runGatewayMentoredRepair({transport, pricing, ledger, tria
               ...(mentorReasoningEffort === null ? {} : {reasoning_effort: mentorReasoningEffort}),
               response_format: {type: 'json_schema', json_schema: {name: 'grounded_review', strict: true,
                 schema: findingsSchema(view.context.files.map(file => file.path))}},
-              messages: [{role: 'system', content: 'Review the candidate against the task. Return only grounded findings for candidate lines shown in the review windows. Empty findings means no defect found in this visible scope; do not infer coverage of omitted files. Each source line is shown as lineNumber|content. Use those line numbers for startLine and quote complete candidate lines exactly, excluding the lineNumber| prefixes.'},
+              messages: [{role: 'system', content: 'Review the candidate against the task. Return only grounded findings for candidate lines shown in the review windows. Empty findings means no defect found in this visible scope; do not infer coverage of omitted files. Each source line is shown as lineNumber|content. Use those line numbers for startLine and quote complete candidate lines exactly, excluding the lineNumber| prefixes.' + contextInstruction},
                 {role: 'user', content: JSON.stringify({instruction, candidateDigests, context: view.context,
+                  ...contextFields,
                   ...(reviewFailedCandidate ? {verification: feedback} : {})})}]};
             // This includes schema and instructions, not just the source projection.
             requestBytes = bytes(body);
@@ -244,8 +259,10 @@ export async function runGatewayMentoredRepair({transport, pricing, ledger, tria
               editableFiles: editFormat === 'full-file'
                 ? revisionFiles.map(file => ({...file, sha256: currentDigests[file.path]}))
                 : anchoredSources(revisionScope, revisionFiles, windows ? {windows} : undefined), findings, feedback,
+              ...contextFields,
               ...(windows ? {editBoundary: 'Replace only spans contained entirely in one listed window. Line numbers refer to the complete current candidate.'} : {})})}]};
-        if (windows || editFormat === 'full-file' || maxRevisionContextBytes !== null) {
+        body.messages[0].content += contextInstruction;
+        if (windows || editFormat === 'full-file' || maxRevisionContextBytes !== null || context.length) {
           const limit = maxRevisionContextBytes ?? maxContextBytes;
           revisionContext = {mode: windows ? 'finding-windows' : editFormat === 'full-file' ? 'full-file' : 'full', contextLines: revisionContextLines,
             ...(windows ? {windows} : {}), maxBytes: limit, requestBytes: bytes(body)};
@@ -293,7 +310,7 @@ export async function runGatewayMentoredRepair({transport, pricing, ledger, tria
       }});
     return {passed: result.publicPassed, files: result.publicPassed ? result.artifact : null,
       reviewStatus: result.reviewStatus, findingCount, costMicros: result.costMicros, costBasis: 'gateway_client_estimate',
-      candidateDigests, context: {status: contextStatus, bytes: view.bytes, requestBytes, wireBytes, requiredBytes: view.requiredBytes,
+      candidateDigests, ...(context.length ? {contextDigests} : {}), context: {status: contextStatus, bytes: view.bytes, requestBytes, wireBytes, requiredBytes: view.requiredBytes,
         maxBytes: maxContextBytes, ...(view.selection ? {selection: view.selection} : {}), coverage: structuredClone(view.context?.coverage ?? view.coverage)},
       ...(revisionContext ? {revisionContext} : {}), steps: result.steps, attempts, admissions, verifications};
   } finally {
