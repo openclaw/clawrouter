@@ -137,7 +137,7 @@ function validateConfig(config) {
     || config.goDependencyContext === true && !config.discovery) fail('invalid_scoped_config');
   if (config.mentor !== undefined) {
     const mentor = config.mentor;
-    const names = ['model', 'workerModel', 'when', 'editFormat', 'maxContextBytes', 'contextMode', 'normalizeFindingIndentation', 'revisionContextLines', 'maxRevisionContextBytes', 'maxCompletionTokens', 'maxMentorCompletionTokens', 'reasoningEffort', 'workerReasoningEffort', 'maxRepairAttempts', 'retainVerifiedOnCreditError'];
+    const names = ['model', 'workerModel', 'when', 'editFormat', 'maxContextBytes', 'contextMode', 'normalizeFindingIndentation', 'relocateUniqueFindingQuotes', 'revisionContextLines', 'maxRevisionContextBytes', 'maxCompletionTokens', 'maxMentorCompletionTokens', 'reasoningEffort', 'workerReasoningEffort', 'maxRepairAttempts', 'retainVerifiedOnCreditError'];
     const model = value => typeof value === 'string' && value.trim() && value.length <= 256;
     const integer = (value, min, max) => Number.isSafeInteger(value) && value >= min && value <= max;
     const effort = value => value === null || ['none', 'minimal', 'low', 'medium', 'high', 'xhigh'].includes(value);
@@ -154,6 +154,7 @@ function validateConfig(config) {
       || mentor.revisionContextLines !== undefined && mentor.revisionContextLines !== null
         && (!integer(mentor.revisionContextLines, 0, 20) || config.options?.relocateUniqueSearch === true)
       || mentor.retainVerifiedOnCreditError !== undefined && typeof mentor.retainVerifiedOnCreditError !== 'boolean'
+      || mentor.relocateUniqueFindingQuotes !== undefined && typeof mentor.relocateUniqueFindingQuotes !== 'boolean'
       || mentor.normalizeFindingIndentation !== undefined && typeof mentor.normalizeFindingIndentation !== 'boolean'
       || mentor.contextMode !== undefined && !['changed-regions', 'prefer-full-after', 'full-after-only'].includes(mentor.contextMode)
       || mentor.maxContextBytes !== undefined && !integer(mentor.maxContextBytes, 512, 131072)
@@ -343,7 +344,7 @@ export async function runScopedRepairFromConfig({configPath, catalogPath, output
         reviewFailedCandidate: failedOnlyMentor,
         instruction: config.instruction, models: {mentor: settings.model, worker: settings.workerModel},
         expectedTests: config.expectedTests, verify, signal: executionSignal, maxContextBytes: settings.maxContextBytes, contextMode: settings.contextMode,
-        normalizeFindingIndentation: settings.normalizeFindingIndentation, revisionContextLines: settings.revisionContextLines,
+        normalizeFindingIndentation: settings.normalizeFindingIndentation, relocateUniqueFindingQuotes: settings.relocateUniqueFindingQuotes, revisionContextLines: settings.revisionContextLines,
         maxRevisionContextBytes: settings.maxRevisionContextBytes,
         editFormat: settings.editFormat ?? config.options?.editFormat,
         preserveLineBoundaries: fullFile ? false : config.options?.preserveLineBoundaries,

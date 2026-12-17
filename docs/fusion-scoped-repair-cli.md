@@ -430,3 +430,10 @@ The reviewer did not approve the artifact. All unknown charges remain reserved;
 no retry or further call on the blocked ledger is authorized. Failed initial
 verification, revision failures, cancellation and other provider errors still
 stop the run. The option defaults to `false`.
+
+`mentor.relocateUniqueFindingQuotes: true` can recover an incorrect critic line
+number when its exact quote uniquely matches complete source lines inside the
+already displayed review window. It defaults to `false`. Duplicate matches,
+partial lines, changed text and hidden source remain rejected. Corrected
+locations are sent to the revision worker and counted in the mentor admission's
+`relocatedQuotes`; later stale revision findings are not relocated.

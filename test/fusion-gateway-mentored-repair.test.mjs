@@ -910,3 +910,96 @@ test('credit fallback observes cancellation during the final reservation write',
   assert.equal(config.ledger.attempts[0].costMicros, null);
   assert.equal(calls.length, 1);
 });
+
+for (const enabled of [false, true]) test(`exact review quote relocation is explicit: ${enabled}`, async () => {
+  const {config, requests} = setup({answer: (body, call) => {
+    if (call === 1) return {findings: [{path: 'a.js', startLine: 3, quote: 'needle', reason: 'Replace the value.'}]};
+    const finding = JSON.parse(body.messages[1].content).findings[0];
+    assert.equal(finding.startLine, 2);
+    assert.equal(finding.quote, 'needle');
+    return {files: [{path: 'a.js', content: 'lead\nfixed\nend'}]};
+  }});
+  config.originals = [{path: 'a.js', content: 'lead\nold\nend'}];
+  config.files = [{path: 'a.js', content: 'lead\nneedle\nend'}];
+  const result = await runGatewayMentoredRepair({...config, relocateUniqueFindingQuotes: enabled, editFormat: 'full-file'});
+  assert.equal(requests.length, enabled ? 2 : 1);
+  assert.equal(result.reviewStatus, enabled ? 'findings' : 'rejected');
+  assert.equal(result.files[0].content, enabled ? 'lead\nfixed\nend' : 'lead\nneedle\nend');
+  if (enabled) assert.equal(result.admissions[0].relocatedQuotes, 1);
+});
+
+for (const [content, quote] of [
+  ['needle\nmiddle\nneedle', 'needle'],
+  ['prefix needle suffix\nother', 'needle'],
+  ['needle\nother', 'Needle'],
+  ['\tneedle\nother', 'needle'],
+]) test(`review relocation refuses ambiguous or nonliteral anchors ${JSON.stringify(content)}`, async () => {
+  const {config, requests} = setup({answer: () => ({findings: [{path: 'a.js', startLine: 2, quote, reason: 'Fix it.'}]})});
+  config.originals = [{path: 'a.js', content: 'old'}];
+  config.files = [{path: 'a.js', content}];
+  const result = await runGatewayMentoredRepair({...config, relocateUniqueFindingQuotes: true, normalizeFindingIndentation: true});
+  assert.equal(result.reviewStatus, 'rejected');
+  assert.equal(requests.length, 1);
+});
+
+test('review relocation cannot reveal an exact quote outside the visible window', async () => {
+  const {config, requests} = setup({answer: () => ({findings: [{path: 'a.js', startLine: 61,
+    quote: 'const cache = {};', reason: 'Change the hidden declaration.'}]})});
+  const result = await runGatewayMentoredRepair({...distantState(config), contextMode: 'changed-regions', relocateUniqueFindingQuotes: true});
+  assert.equal(result.reviewStatus, 'rejected');
+  assert.equal(requests.length, 1);
+});
+
+test('review relocation rejects a duplicate quote even when the other match is hidden', async () => {
+  const {config, requests} = setup({answer: () => ({findings: [{path: 'a.js', startLine: 61,
+    quote: 'needle', reason: 'Change the visible occurrence.'}]})});
+  config.originals = [{path: 'a.js', content: 'needle\n' + 'unchanged\n'.repeat(60) + 'old'}];
+  config.files = [{path: 'a.js', content: config.originals[0].content.replace(/old$/, 'needle')}];
+  const result = await runGatewayMentoredRepair({...config, contextMode: 'changed-regions', relocateUniqueFindingQuotes: true});
+  assert.equal(result.reviewStatus, 'rejected');
+  assert.equal(requests.length, 1);
+});
+
+test('review relocation preserves exact CRLF source bytes', async () => {
+  const {config, requests} = setup({answer: (_, call) => call === 1
+    ? {findings: [{path: 'a.js', startLine: 3, quote: 'needle\r', reason: 'Replace this line.'}]}
+    : {files: [{path: 'a.js', content: 'lead\r\nfixed\r\nend'}]}});
+  config.originals = [{path: 'a.js', content: 'lead\r\nold\r\nend'}];
+  config.files = [{path: 'a.js', content: 'lead\r\nneedle\r\nend'}];
+  const result = await runGatewayMentoredRepair({...config, editFormat: 'full-file', relocateUniqueFindingQuotes: true});
+  assert.equal(result.admissions[0].relocatedQuotes, 1);
+  assert.equal(result.files[0].content, 'lead\r\nfixed\r\nend');
+  assert.equal(JSON.parse(requests[1].messages[1].content).findings[0].quote, 'needle\r');
+});
+
+test('review relocation cannot turn two findings into duplicate source ranges', async () => {
+  const {config, requests} = setup({answer: () => ({findings: [1, 3].map(startLine => ({path: 'a.js', startLine,
+    quote: 'needle', reason: 'Same source target.'}))})});
+  config.originals = [{path: 'a.js', content: 'lead\nold\nend'}];
+  config.files = [{path: 'a.js', content: 'lead\nneedle\nend'}];
+  const result = await runGatewayMentoredRepair({...config, relocateUniqueFindingQuotes: true});
+  assert.equal(result.reviewStatus, 'rejected');
+  assert.equal(requests.length, 1);
+});
+
+test('review relocation does not relocate a stale finding after a windowed revision', async () => {
+  const {config, requests} = setup({answer: (_, call) => call === 1
+    ? {findings: [{path: 'a.js', startLine: 1, quote: 'needle', reason: 'Fix the line.'}]}
+    : {edits: [{path: 'a.js', startLine: 2, search: 'needle', replace: 'fixed\nneedle'}]}});
+  config.originals = [{path: 'a.js', content: 'lead\nold\nend'}];
+  config.files = [{path: 'a.js', content: 'lead\nneedle\nend'}];
+  let verifications = 0;
+  config.verify = async () => ({valid: true, passed: ++verifications === 1, compilerPassed: true, assertions: 1});
+  const result = await runGatewayMentoredRepair({...config, relocateUniqueFindingQuotes: true, revisionContextLines: 1, maxRepairAttempts: 1});
+  assert.equal(result.passed, false);
+  assert.equal(requests.length, 2);
+  assert.equal(result.admissions.at(-1).reason, 'stale_revision_findings');
+});
+
+test('invalid review quote relocation option fails before verification or spending', async () => {
+  const {config, requests} = setup();
+  config.verify = () => assert.fail('invalid option must not verify');
+  await assert.rejects(runGatewayMentoredRepair({...config, relocateUniqueFindingQuotes: 'true'}), /invalid_gateway_mentor/);
+  assert.equal(requests.length, 0);
+  assert.equal(config.ledger.total(), 0);
+});

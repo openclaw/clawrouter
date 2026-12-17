@@ -174,3 +174,19 @@ reservation stays in the blocked ledger. `costMicros` includes that reservation,
 `unknownCostMicros` identifies it, and `budgetBlocked` is `true`. Reconcile the
 failed request before reusing that ledger; this option does not release money or
 permit another call on it.
+
+## Recovering an incorrect reviewer line hint
+
+Set `relocateUniqueFindingQuotes: true` on `runGatewayMentoredRepair`, or under
+`mentor` in the scoped CLI. When a finding's declared line does not match its
+quote, the adapter can locate that exact quote in the current candidate instead.
+The complete quote must match whole source lines, occur exactly once in the
+entire file, and remain entirely within the context already shown to the critic.
+No text is approximated or read-only context promoted into edit authority.
+
+Defaults stay strict. Ambiguous, changed, partial-line and out-of-window quotes
+remain rejected. Normal findings at their declared lines keep existing behavior.
+The revision receives the corrected line and unchanged quote; the review
+admission records `relocatedQuotes`. This recovery applies only to the initial
+critic response. It does not relocate stale findings after a worker changes the
+candidate, alter spending limits, or skip full verification.
