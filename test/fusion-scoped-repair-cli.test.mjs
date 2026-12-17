@@ -853,3 +853,29 @@ test('native CLI null effort omits the translated output effort', async t => {
   assert.equal(summary.passed, true);
   assert.equal(bodies.length, 2);
 });
+
+test('CLI line-range settings also apply to mentor revisions', async t => {
+  const f = await mentorFixture(t), calls = [];
+  f.config.options.editFormat = 'line-range';
+  f.config.options.preserveLineBoundaries = true;
+  await writeJson(f.configPath, f.config);
+  const summary = await runScopedRepairFromConfig({...f, fetcher: async (_, options) => {
+    const body = JSON.parse(options.body); calls.push(body);
+    const name = body.response_format.json_schema.name;
+    const reply = payload => Response.json(mentorResponse(body, payload), {headers: {'x-clawrouter-upstream-provider': 'example'}});
+    if (name === 'grounded_review') return reply({findings: [
+      {path: 'a.txt', startLine: 1, quote: 'fixed', reason: 'Use better.'},
+    ]});
+    const schema = body.response_format.json_schema.schema.properties.edits.items;
+    assert.ok(schema.required.includes('endLine'));
+    const prompt = JSON.parse(body.messages[1].content);
+    return reply({edits: prompt.editableFiles.filter(file => name !== 'mentor_revision' || file.path === 'a.txt').map(file => ({
+      path: file.path, startLine: 1, endLine: 1, replace: name === 'mentor_revision' ? 'better\n' : 'fixed\n',
+    }))});
+  }});
+  assert.equal(summary.passed, true);
+  assert.equal(calls.length, 4);
+  const result = await json(join(f.outputDirectory, 'result.json'));
+  assert.equal(result.files.find(file => file.path === 'a.txt').content, 'better\n');
+  assert.equal(result.files.find(file => file.path === 'b.txt').content, 'fixed\n');
+});

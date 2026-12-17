@@ -186,6 +186,7 @@ export async function runScopedRepairFromConfig({configPath, catalogPath, output
         task: {editPaths: config.files}, originals, files: result.files, initialCostMicros: result.costMicros,
         instruction: config.instruction, models: {mentor: settings.model, worker: settings.workerModel},
         expectedTests: config.expectedTests, verify, signal, maxContextBytes: settings.maxContextBytes, contextMode: settings.contextMode,
+        editFormat: config.options?.editFormat, preserveLineBoundaries: config.options?.preserveLineBoundaries,
         maxCompletionTokens: settings.maxCompletionTokens, mentorReasoningEffort: settings.reasoningEffort,
         workerReasoningEffort: settings.workerReasoningEffort, maxRepairAttempts: settings.maxRepairAttempts,
         deadlineMs: config.options?.deadlineMs, relocateUniqueSearch: config.options?.relocateUniqueSearch,

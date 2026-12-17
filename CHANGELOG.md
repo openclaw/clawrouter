@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Support line-range edits in Fusion mentor revisions, using the same validated boundaries as scoped drafts.
+
 - Complete the fresh Day.js critic-context cohort with unchanged candidates, explicit exclusions and shared-cost accounting.
 
 - Allow explicit null reasoning settings in Fusion callers to omit unsupported upstream fields while preserving existing defaults.
