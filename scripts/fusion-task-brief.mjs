@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 
 export const TASK_BRIEF_REVISION = 'external-task-brief-v1';
+export const FULL_TASK_INPUT_REVISION = 'external-task-full-v1';
 const sha256 = text => createHash('sha256').update(text).digest('hex');
 const excludedHeading = /^(?:tests?|testing|verification|validation|status|checklist|benchmarks?|benchmarking|screenshots?)(?:\b|$)/i;
 
@@ -78,7 +79,8 @@ export function localHistoryTaskBrief({ title, commit, before, after }, { allowR
 
 // Freeze public author narrative separately from executable acceptance tests.
 // This is Markdown section selection, not semantic proof that a task is complete.
-export function externalTaskBrief({ title, body, url }, { maxBytes = 16384 } = {}) {
+export function externalTaskBrief({ title, body, url }, { maxBytes = 16384, mode = 'narrative' } = {}) {
+  if (!['narrative', 'full'].includes(mode)) throw new Error('invalid_task_brief_mode');
   if (typeof title !== 'string' || !title.trim() || Buffer.byteLength(title) > 1024
     || typeof body !== 'string' || Buffer.byteLength(body) > 262144
     || typeof url !== 'string' || !/^https:\/\/github\.com\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+\/(?:issues|pull)\/[1-9][0-9]*$/.test(url)
@@ -86,6 +88,14 @@ export function externalTaskBrief({ title, body, url }, { maxBytes = 16384 } = {
     throw new Error('invalid_task_brief_input');
   }
   if (/[\x00-\x08\x0b\x0c\x0e-\x1f]/.test(title + body)) throw new Error('invalid_task_brief_text');
+  if (mode === 'full') {
+    if (!body.trim()) throw new Error('missing_task_brief_narrative');
+    const instruction = title.trim() + '\n\n' + body;
+    if (Buffer.byteLength(instruction) > maxBytes) throw new Error('task_brief_too_large');
+    return {instruction, provenance: {revision: FULL_TASK_INPUT_REVISION, mode,
+      url, titleSha256: sha256(title), bodySha256: sha256(body), instructionSha256: sha256(instruction),
+      omittedSections: [], fencedBlocksOmitted: 0}};
+  }
   const lines = body.replace(/\r\n?/g, '\n').replace(/<!--[\s\S]*?(?:-->|$)/g, '').split('\n');
   const selected = [], omittedSections = [];
   let excludedLevel = null, fence = null, fencedBlocksOmitted = 0;
