@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Record the interrupted three-arm readiness-diagnostic trial without treating a provider HTTP failure as a quality or cost result.
+
 - Retain bounded, allowlisted provider error diagnostics for Fusion Chat requests while preserving unknown-charge reservations.
 
 - Record the cheap-pool claim-propagation comparison, rejected fresh outputs, and separately qualified low-cost development repairs.
