@@ -47,7 +47,7 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
   maxCompletionTokens = 8192, reasoningEffort = 'medium', deadlineMs = 300000,
   relocateUniqueSearch = false, goImportInspections = [], editFormat = 'anchored', preserveLineBoundaries = false,
   repairWorkerOnCompileFailure = false, repairWorkerOnTestFailure = false,
-  repairWorkerOnAdmissionFailure = false, workerRepairModel, workerRepairReasoningEffort, maxWorkerRepairs = 1, maxWorkerRepairRounds = 1, workerRepairSource = 'original', signal }) {
+  repairWorkerOnAdmissionFailure = false, workerRepairModel, workerRepairReasoningEffort, maxWorkerRepairs = 1, maxWorkerRepairRounds = 1, workerRepairSource = 'original', resumeInitialCandidate, signal }) {
   if (typeof verify !== 'function' || !Number.isSafeInteger(expectedTests) || expectedTests < 1
     || typeof instruction !== 'string' || !instruction.trim() || Buffer.byteLength(instruction) > 32768
     || !Number.isSafeInteger(deadlineMs) || deadlineMs < 1 || deadlineMs > 1800000
@@ -62,9 +62,9 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
     || workerRepairReasoningEffort !== undefined && !['none', 'minimal', 'low', 'medium', 'high', 'xhigh'].includes(workerRepairReasoningEffort)) {
     throw new Error('invalid_gateway_repair');
   }
-  const snapshot = structuredClone({ task, originals, expectedDigests, workers, contextFiles, goImportInspections });
+  const snapshot = structuredClone({ task, originals, expectedDigests, workers, contextFiles, goImportInspections, resumeInitialCandidate });
   const { task: frozenTask, originals: source, expectedDigests: digests, workers: roster,
-    contextFiles: context, goImportInspections: inspections } = snapshot;
+    contextFiles: context, goImportInspections: inspections, resumeInitialCandidate: resumed } = snapshot;
   if (!Array.isArray(source) || !source.length || !Array.isArray(context) || context.length > 32
     || !Array.isArray(frozenTask?.editPaths) || !frozenTask.editPaths.every(relativePath)
     || [...source, ...context].some(file => !relativePath(file?.path) || typeof file.content !== 'string')
@@ -81,6 +81,29 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
   await composeScopedEdits({ task: frozenTask, originals: source, expectedDigests: digests,
     workers: roster.map(worker => ({ id: worker.id, path: worker.path, edits: null })),
     verify: () => assert.fail('preflight_must_not_verify') });
+  let resumedBatches;
+  if (resumed !== undefined) {
+    assert.ok(workerRepairSource === 'candidate' && resumed && typeof resumed === 'object' && !Array.isArray(resumed)
+      && Object.keys(resumed).sort().join(',') === 'expectedDigests,files'
+      && Array.isArray(resumed.files) && resumed.files.length === source.length
+      && resumed.expectedDigests && typeof resumed.expectedDigests === 'object' && !Array.isArray(resumed.expectedDigests),
+    'invalid_gateway_resume_candidate');
+    assert.deepEqual(Object.keys(resumed.expectedDigests).sort(), [...frozenTask.editPaths].sort(), 'resume_digest_inventory');
+    assert.deepEqual(resumed.files.map(file => file?.path).sort(), [...frozenTask.editPaths].sort(), 'resume_file_inventory');
+    const byPath = new Map();
+    for (const file of resumed.files) {
+      assert.ok(file && Object.keys(file).sort().join(',') === 'content,path' && typeof file.content === 'string', 'invalid_gateway_resume_candidate');
+      assert.equal(hash(file.content), resumed.expectedDigests[file.path], 'resume_digest_mismatch');
+      byPath.set(file.path, file);
+    }
+    resumedBatches = roster.map(worker => ({id: worker.id, path: worker.path,
+      edits: rebaseRepairedSource({path: worker.path,
+        original: source.find(file => file.path === worker.path).content, repaired: byPath.get(worker.path).content})}));
+    const edits = resumedBatches.flatMap(batch => batch.edits);
+    const materialized = edits.length ? applyAnchoredEdits(frozenTask, source, digests, edits) : source;
+    assert.deepEqual(materialized.map(file => ({path: file.path, sha256: hash(file.content)})),
+      source.map(file => ({path: file.path, sha256: resumed.expectedDigests[file.path]})), 'resume_candidate_mismatch');
+  }
   const availablePaths = new Set([...source, ...context].map(file => file.path));
   for (const worker of roster) {
     const paths = worker.readOnlyPaths;
@@ -215,13 +238,17 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
     const result = await runNativeCascade({ draftModel: 'scoped-workers', fallbackModel, expectedTests,
       deadlineMs, signal, fallbackMode: 'fresh', draftAttempts: 1, fallbackAttempts: 1,
       invokeAndVerify: async ({ phase, signal: callSignal }) => {
-        const group = await invoke(phase === 'initial' ? initialRequests : fallbackRequests, { signal: callSignal });
+        const group = phase === 'initial' && resumedBatches
+          ? {attempts: [], receipts: [], costMicros: 0}
+          : await invoke(phase === 'initial' ? initialRequests : fallbackRequests, { signal: callSignal });
         attempts.push(...group.attempts.map(attempt => ({ phase, ...attempt })));
         if (phase === 'initial') {
           let costMicros = group.costMicros;
           const latestReceipts = [...group.receipts];
-          const batches = group.receipts.map((row, i) => ({ id: row.id, path: roster[i].path,
+          const batches = resumedBatches ?? group.receipts.map((row, i) => ({ id: row.id, path: roster[i].path,
             edits: admit(row, roster[i].path, phase, workerEditLimits[i]) }));
+          if (resumedBatches) admissions.push(...resumedBatches.map(batch => ({id: batch.id, phase: 'resumed-initial',
+            path: batch.path, status: 'admitted', recoveredEdits: 0})));
           const combine = async checkPhase => {
             try {
               return await composeScopedEdits({ task: frozenTask, originals: source, expectedDigests: digests,
@@ -283,6 +310,7 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
       } });
     return { passed: result.passed, files: result.passed ? result.artifact.files : null,
       costMicros: result.costMicros, costBasis: 'gateway_client_estimate', steps: result.steps,
-      attempts, admissions, verifications, pricingPins: structuredClone(pricing.pins) };
+      attempts, admissions, verifications, pricingPins: structuredClone(pricing.pins),
+      ...(resumedBatches ? {resumedInitialCandidate: {expectedDigests: structuredClone(resumed.expectedDigests)}} : {}) };
   } finally { await drainGatewayWorkers(ledger); }
 }

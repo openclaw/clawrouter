@@ -65,3 +65,24 @@ a cheaper pair that fails canonical acceptance because of HEAD404 semantics.
 
 The [four-case prospective CLI follow-up](prospective-cli-results.md) retains
 canonical failure, verifier interruption and baseline rejections in its results.
+
+## Resuming an initial candidate
+
+`runGatewayScopedRepair` accepts an optional
+`resumeInitialCandidate: {files, expectedDigests}` with
+`workerRepairSource: 'candidate'`. It requires the exact editable-file roster,
+matching content hashes and the normal edit size limits. Original sources,
+their hashes and read-only context remain the inputs to the workflow.
+
+The invocation verifies the saved candidate before making any model call. A
+passing candidate costs no new calls. A conclusive failure can use the existing
+configured correction rounds; the fallback still starts from the frozen
+original sources. Invalid verification, refusal, cancellation and unknown usage
+retain their existing stop behavior.
+
+This option resumes an initial draft, not an arbitrary point in a previous
+repair sequence. The caller must preserve the prior attempt and its spend;
+`costMicros` and `attempts` count only calls made by this invocation. Carry prior
+spend into the ledger and include it in any complete workflow comparison. The
+result's `resumedInitialCandidate` field records the saved content hashes,
+without inventing a provider response or replaying a billing receipt.
