@@ -537,3 +537,243 @@ test('CLI rejects a non-boolean indentation option before dispatch', async t => 
   await assert.rejects(runScopedRepairFromConfig({...f, fetcher: async () => { called = true; throw Error('unexpected dispatch'); }}), /invalid_scoped_config/);
   assert.equal(called, false);
 });
+
+
+const compiledVerifier = `export const verify = (files, {expectedTests}) => ({valid: true,
+  passed: files.every(file => ['fixed\\n', 'better\\n'].includes(file.content)),
+  compilerPassed: true, assertions: expectedTests});`;
+async function mentorFixture(t) {
+  const f = await fixture(t, compiledVerifier);
+  f.config.options.requireCompilerVerification = true;
+  f.config.mentor = {model: 'example/strong', workerModel: 'example/cheap', maxCompletionTokens: 32, maxRepairAttempts: 0};
+  await writeJson(f.configPath, f.config);
+  return f;
+}
+function mentorResponse(body, payload, changes = {}) {
+  return {model: body.model.split('/')[1], service_tier: 'default',
+    choices: [{finish_reason: 'stop', message: {role: 'assistant', content: JSON.stringify(payload)}}],
+    usage: {prompt_tokens: 10, completion_tokens: 5, total_tokens: 15}, ...changes};
+}
+function mentorFetcher(handler, calls) {
+  return async (_, options) => {
+    const body = JSON.parse(options.body);
+    calls.push(body);
+    const name = body.response_format.json_schema.name;
+    return Response.json(name === 'grounded_review' || name === 'mentor_revision'
+      ? await handler(body, name) : response(body), {headers: {'x-clawrouter-upstream-provider': 'example'}});
+  };
+}
+
+test('empty grounded review skips revision and counts base cost exactly once', async t => {
+  const f = await mentorFixture(t), calls = [];
+  const summary = await runScopedRepairFromConfig({...f, fetcher: mentorFetcher(body => {
+    const prompt = JSON.parse(body.messages[1].content);
+    assert.equal(prompt.context.coverage.scope, 'editable-candidate-only');
+    assert.equal(prompt.candidateDigests['a.txt'].length, 64);
+    return mentorResponse(body, {findings: []});
+  }, calls)});
+  assert.equal(calls.length, 3);
+  assert.equal(summary.reviewStatus, 'empty');
+  assert.equal(summary.passed, true);
+  assert.equal(summary.costMicros, 60);
+  assert.equal(summary.spentOrReservedMicros, 160);
+  const result = await json(join(f.outputDirectory, 'result.json'));
+  assert.equal(result.mentor.verifications[0].compilerPassed, true);
+  assert.equal(result.mentor.attempts.length, 1);
+  assert.equal(result.files[0].content, 'fixed\n');
+});
+
+test('grounded findings revise the current candidate and require full verification', async t => {
+  const f = await mentorFixture(t), calls = [];
+  const summary = await runScopedRepairFromConfig({...f, fetcher: mentorFetcher((body, name) => {
+    if (name === 'grounded_review') return mentorResponse(body, {findings: [
+      {path: 'a.txt', startLine: 1, endLine: 1, quote: 'fixed', reason: 'Use the better form.'},
+    ]});
+    const prompt = JSON.parse(body.messages[1].content);
+    assert.equal(prompt.findings.length, 1);
+    return mentorResponse(body, {edits: [{path: 'a.txt', startLine: 1, search: 'fixed\n', replace: 'better\n'}]});
+  }, calls)});
+  assert.equal(calls.length, 4);
+  assert.equal(summary.costMicros, 80);
+  assert.equal(summary.reviewStatus, 'findings');
+  const result = await json(join(f.outputDirectory, 'result.json'));
+  assert.equal(result.files[0].content, 'better\n');
+  assert.equal(result.mentor.verifications.length, 2);
+  assert.equal(await readFile(join(f.root, 'repo', 'a.txt'), 'utf8'), 'broken\n');
+});
+
+test('ungrounded review is rejected without a revision or a false review pass', async t => {
+  const f = await mentorFixture(t), calls = [];
+  const summary = await runScopedRepairFromConfig({...f, fetcher: mentorFetcher(body => mentorResponse(body, {findings: [
+    {path: 'a.txt', startLine: 1, endLine: 1, quote: 'invented source', reason: 'invented defect'},
+  ]}), calls)});
+  assert.equal(calls.length, 3);
+  assert.equal(summary.passed, true);
+  assert.equal(summary.reviewStatus, 'rejected');
+  const result = await json(join(f.outputDirectory, 'result.json'));
+  assert.ok(result.mentor.admissions.some(row => row.reason === 'ungrounded_findings'));
+});
+
+test('complete request cap skips the mentor without charging for omitted context', async t => {
+  const f = await mentorFixture(t), calls = [];
+  f.config.mentor.maxContextBytes = 512;
+  await writeJson(f.configPath, f.config);
+  const summary = await runScopedRepairFromConfig({...f, fetcher: mentorFetcher(() => assert.fail('unexpected mentor'), calls)});
+  assert.equal(calls.length, 2);
+  assert.equal(summary.costMicros, 40);
+  assert.equal(summary.reviewStatus, 'rejected');
+  const result = await json(join(f.outputDirectory, 'result.json'));
+  assert.equal(result.mentor.context.status, 'too-large');
+  assert.ok(result.mentor.context.requestBytes > 512);
+  assert.equal(result.mentor.admissions[0].reason, 'context_too_large');
+});
+
+test('failed mentor revision does not restore a previously passing candidate', async t => {
+  const f = await mentorFixture(t), calls = [];
+  const summary = await runScopedRepairFromConfig({...f, fetcher: mentorFetcher((body, name) => mentorResponse(body,
+    name === 'grounded_review' ? {findings: [{path: 'a.txt', startLine: 1, endLine: 1, quote: 'fixed', reason: 'revise'}]}
+      : {edits: [{path: 'a.txt', startLine: 1, search: 'fixed\n', replace: 'wrong\n'}]}), calls)});
+  assert.equal(summary.passed, false);
+  assert.equal(summary.costMicros, 80);
+  assert.equal((await json(join(f.outputDirectory, 'result.json'))).files, null);
+});
+
+test('mentor unknown usage retains its reservation and stops before revision', async t => {
+  const f = await mentorFixture(t), calls = [];
+  await assert.rejects(runScopedRepairFromConfig({...f, fetcher: mentorFetcher(body =>
+    mentorResponse(body, {findings: []}, {usage: undefined}), calls)}), /scoped_repair_failed/);
+  assert.equal(calls.length, 3);
+  const ledger = await json(join(f.outputDirectory, 'ledger.json'));
+  assert.equal(ledger.blocked, true);
+  assert.equal(ledger.attempts[2].costMicros, null);
+  await assert.rejects(readFile(join(f.outputDirectory, 'result.json')), {code: 'ENOENT'});
+});
+
+test('mentor configuration and both model prices are checked before base spending', async t => {
+  for (const mutation of [
+    f => { f.config.options.requireCompilerVerification = false; },
+    f => { f.config.mentor.extra = true; },
+    f => { f.config.mentor.maxRepairAttempts = 2; },
+    f => { f.config.mentor.maxContextBytes = 511; },
+    f => { f.config.mentor.workerModel = 'example/unpriced'; },
+  ]) {
+    const f = await mentorFixture(t);
+    mutation(f); await writeJson(f.configPath, f.config);
+    let calls = 0;
+    await assert.rejects(runScopedRepairFromConfig({...f, fetcher: async () => { calls++; assert.fail('unexpected call'); }}),
+      /invalid_scoped_(config|catalog)/);
+    assert.equal(calls, 0);
+    await assert.rejects(readFile(join(f.outputDirectory, 'ledger.json')), {code: 'ENOENT'});
+  }
+});
+
+
+test('mentor refusal stops with settled cost and no accepted output or revision', async t => {
+  const f = await mentorFixture(t), calls = [];
+  await assert.rejects(runScopedRepairFromConfig({...f, fetcher: mentorFetcher(body => mentorResponse(body, {}, {
+    choices: [{finish_reason: 'content_filter', message: {role: 'assistant', content: null, refusal: 'declined'}}],
+  }), calls)}), /scoped_repair_failed/);
+  assert.equal(calls.length, 3);
+  const ledger = await json(join(f.outputDirectory, 'ledger.json'));
+  assert.equal(ledger.blocked, false);
+  assert.deepEqual(ledger.attempts.map(row => row.costMicros), [20, 20, 20]);
+  await assert.rejects(readFile(join(f.outputDirectory, 'result.json')), {code: 'ENOENT'});
+});
+
+test('incomplete mentor verification stops after base cost without a review call', async t => {
+  const f = await mentorFixture(t), calls = [];
+  await writeFile(join(f.root, 'verify.mjs'), `export const verify = (files, {phase, expectedTests}) => ({valid: true,
+    passed: true, compilerPassed: true, assertions: phase.startsWith('mentor-') ? 1 : expectedTests});`);
+  await assert.rejects(runScopedRepairFromConfig({...f, fetcher: mentorFetcher(() => assert.fail('unexpected mentor'), calls)}), /scoped_repair_failed/);
+  assert.equal(calls.length, 2);
+  assert.equal((await json(join(f.outputDirectory, 'ledger.json'))).blocked, false);
+});
+
+test('failed base repair reports mentor not-run and spends no review cost', async t => {
+  const f = await mentorFixture(t), calls = [];
+  await writeFile(join(f.root, 'verify.mjs'), `export const verify = (files, {expectedTests}) => ({valid: true,
+    passed: false, compilerPassed: true, assertions: expectedTests});`);
+  const summary = await runScopedRepairFromConfig({...f, fetcher: mentorFetcher(() => assert.fail('unexpected mentor'), calls)});
+  assert.equal(summary.passed, false);
+  assert.equal(summary.reviewStatus, 'not-run');
+  assert.equal(summary.costMicros, 60);
+  assert.equal(calls.length, 3);
+});
+
+
+test('one mentor repair edits the failed revision and includes every charge', async t => {
+  const f = await mentorFixture(t), calls = [];
+  f.config.mentor.maxRepairAttempts = 1;
+  await writeJson(f.configPath, f.config);
+  let revisions = 0;
+  const summary = await runScopedRepairFromConfig({...f, fetcher: mentorFetcher((body, name) => {
+    if (name === 'grounded_review') return mentorResponse(body, {findings: [
+      {path: 'a.txt', startLine: 1, endLine: 1, quote: 'fixed', reason: 'revise'},
+    ]});
+    revisions++;
+    const prompt = JSON.parse(body.messages[1].content);
+    if (revisions === 2) {
+      assert.equal(prompt.editableFiles[0].content, '1|wrong\n');
+      assert.equal(prompt.feedback.runtimePassed, false);
+    }
+    return mentorResponse(body, {edits: [{path: 'a.txt', startLine: 1,
+      search: revisions === 1 ? 'fixed\n' : 'wrong\n', replace: revisions === 1 ? 'wrong\n' : 'better\n'}]});
+  }, calls)});
+  assert.equal(summary.passed, true);
+  assert.equal(summary.costMicros, 100);
+  assert.equal(calls.length, 5);
+  assert.equal((await json(join(f.outputDirectory, 'result.json'))).files[0].content, 'better\n');
+});
+
+test('cancellation during mentor review joins accounting and withholds output', async t => {
+  const f = await mentorFixture(t), calls = [], controller = new AbortController();
+  let started;
+  const reviewing = new Promise(resolve => { started = resolve; });
+  const running = runScopedRepairFromConfig({...f, signal: controller.signal, fetcher: mentorFetcher(async body => {
+    started();
+    controller.abort();
+    return mentorResponse(body, {findings: []});
+  }, calls)});
+  await reviewing;
+  await assert.rejects(running, /scoped_repair_aborted/);
+  assert.equal(calls.length, 3);
+  await assert.rejects(readFile(join(f.outputDirectory, 'result.json')), {code: 'ENOENT'});
+  const ledger = await json(join(f.outputDirectory, 'ledger.json'));
+  assert.equal(ledger.blocked, true);
+  assert.equal(ledger.attempts[2].costMicros, null);
+});
+
+
+test('native mentor wire transformation is capped before reservation', async t => {
+  async function configured() {
+    const f = await nativeFixture(t);
+    f.config.workers.forEach(worker => { worker.model = 'example/cheap'; });
+    f.config.options.requireCompilerVerification = true;
+    f.config.mentor = {model: 'anthropic/native', workerModel: 'example/cheap', maxCompletionTokens: 32};
+    await writeJson(f.configPath, f.config);
+    await writeFile(join(f.root, 'verify.mjs'), compiledVerifier);
+    return f;
+  }
+  const fetchNative = async (url, options) => {
+    if (!url.includes('/native/')) return fetcher(url, options);
+    const body = JSON.parse(options.body);
+    return Response.json({type: 'message', role: 'assistant', model: body.model, stop_reason: 'end_turn',
+      content: [{type: 'text', text: '{"findings":[]}'}],
+      usage: {input_tokens: 10, output_tokens: 5, service_tier: 'standard', inference_geo: 'global'}},
+    {headers: {'x-clawrouter-upstream-provider': 'anthropic'}});
+  };
+  const first = await configured();
+  const summary = await runScopedRepairFromConfig({...first, fetcher: fetchNative});
+  assert.equal(summary.reviewStatus, 'empty');
+  const result = await json(join(first.outputDirectory, 'result.json'));
+  assert.ok(result.mentor.context.wireBytes > result.mentor.context.requestBytes);
+  const second = await configured();
+  second.config.mentor.maxContextBytes = result.mentor.context.wireBytes - 1;
+  await writeJson(second.configPath, second.config);
+  let calls = 0;
+  const rejected = await runScopedRepairFromConfig({...second, fetcher: (...args) => { calls++; return fetchNative(...args); }});
+  assert.equal(rejected.reviewStatus, 'rejected');
+  assert.equal(calls, 2);
+  assert.equal(rejected.costMicros, 40);
+  assert.equal((await json(join(second.outputDirectory, 'ledger.json'))).attempts.length, 2);
+});

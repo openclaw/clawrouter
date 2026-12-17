@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { compactCandidateContext } from '../scripts/fusion-candidate-context.mjs';
+import { boundedCandidateReviewContext, compactCandidateContext } from '../scripts/fusion-candidate-context.mjs';
 const file = content => ({ path: 'lib/example.js', content });
 function reconstruct(original, context) {
   if (Array.isArray(context)) return context;
@@ -46,4 +46,34 @@ test('compact before request admission to avoid duplicating large originals', ()
   const compact = compactCandidateContext(original, candidate);
   assert.ok(Buffer.byteLength(JSON.stringify(body(compact))) < limit);
   assert.deepEqual(reconstruct(original, compact), candidate);
+});
+
+
+test('bounded review includes complete changed lines and labels omitted scope', () => {
+  const padding = 'untouched\n'.repeat(100);
+  const before = [file(padding + 'old 🦊\r\n' + padding), {path: 'other.js', content: 'same'}];
+  const after = [file(padding + 'new 🦉\r\n' + padding), before[1]];
+  const result = boundedCandidateReviewContext(before, after, {maxBytes: 2000, contextLines: 1});
+  assert.equal(result.status, 'ready');
+  assert.deepEqual(result.context.coverage.omittedUnchangedPaths, ['other.js']);
+  assert.equal(result.context.coverage.scope, 'editable-candidate-only');
+  assert.deepEqual(result.context.files[0].after, {startLine: 100, endLine: 102, content: 'untouched\nnew 🦉\r\nuntouched'});
+  assert.ok(result.bytes <= 2000);
+});
+
+test('oversized changed regions abstain instead of dropping intermediate edits', () => {
+  const middle = 'unchanged\n'.repeat(1000);
+  const result = boundedCandidateReviewContext([file('old\n' + middle + 'old')], [file('new\n' + middle + 'new')], {maxBytes: 512});
+  assert.equal(result.status, 'too-large');
+  assert.equal(result.context, undefined);
+  assert.ok(result.requiredBytes > result.maxBytes);
+});
+
+test('unchanged review covers full candidate and rejects invalid limits', () => {
+  const original = [file('same\n')];
+  const result = boundedCandidateReviewContext(original, original);
+  assert.equal(result.context.coverage.kind, 'full-candidate');
+  assert.equal(result.context.files[0].after.content, 'same\n');
+  assert.throws(() => boundedCandidateReviewContext(original, original, {maxBytes: 511}), /invalid_review_context_limit/);
+  assert.throws(() => boundedCandidateReviewContext(original, original, {contextLines: -1}), /invalid_review_context_lines/);
 });

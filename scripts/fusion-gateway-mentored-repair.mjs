@@ -1,0 +1,183 @@
+import assert from 'node:assert/strict';
+import {isAbsolute} from 'node:path';
+import {anchoredSources, applyAnchoredEdits, completeAnchoredIndentation, createAnchoredEditSchema} from './fusion-anchored-edits.mjs';
+import {boundedCandidateReviewContext} from './fusion-candidate-context.mjs';
+import {verificationOutcome} from './fusion-gateway-scoped-repair.mjs';
+import {createGatewayWorkerInvoker, drainGatewayWorkers} from './fusion-gateway-workers.mjs';
+import {hasNativeSafetyNotice} from './fusion-native-provider.mjs';
+import {runMentoredWorkflow} from './fusion-verified-workflow.mjs';
+import {hash} from './fusion-workloads.mjs';
+
+const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+const bytes = value => Buffer.byteLength(JSON.stringify(value));
+const findingsSchema = paths => ({type: 'object', additionalProperties: false, required: ['findings'], properties: {
+  findings: {type: 'array', maxItems: 4, items: {type: 'object', additionalProperties: false,
+    required: ['path', 'startLine', 'endLine', 'quote', 'reason'], properties: {
+      path: {type: 'string', enum: paths}, startLine: {type: 'integer', minimum: 1},
+      endLine: {type: 'integer', minimum: 1}, quote: {type: 'string', maxLength: 8192},
+      reason: {type: 'string', minLength: 1, maxLength: 4096},
+    }}},
+}});
+
+function groundedFindings(value, files, context) {
+  if (!object(value) || Object.keys(value).join(',') !== 'findings' || !Array.isArray(value.findings)
+    || value.findings.length > 4) return null;
+  const seen = new Set();
+  for (const finding of value.findings) {
+    if (!object(finding) || Object.keys(finding).sort().join(',') !== 'endLine,path,quote,reason,startLine'
+      || !Number.isSafeInteger(finding.startLine) || !Number.isSafeInteger(finding.endLine)
+      || finding.startLine < 1 || finding.endLine < finding.startLine
+      || typeof finding.quote !== 'string' || Buffer.byteLength(finding.quote) > 8192
+      || typeof finding.reason !== 'string' || !finding.reason.trim() || Buffer.byteLength(finding.reason) > 4096) return null;
+    const file = files.find(file => file.path === finding.path);
+    const window = context.files.find(file => file.path === finding.path)?.after;
+    if (!file || !window || finding.startLine < window.startLine || finding.endLine > window.endLine) return null;
+    const lines = file.content.split('\n');
+    if (finding.endLine > lines.length || lines.slice(finding.startLine - 1, finding.endLine).join('\n') !== finding.quote
+      || !finding.quote.trim() && file.content !== '') return null;
+    const key = JSON.stringify([finding.path, finding.startLine, finding.endLine]);
+    if (seen.has(key)) return null;
+    seen.add(key);
+  }
+  return structuredClone(value.findings);
+}
+
+/** Metered, opt-in review of a verified candidate. No provider error authorizes a retry. */
+export async function runGatewayMentoredRepair({transport, pricing, ledger, trialId, task, originals, files,
+  initialCostMicros = 0, instruction, models, expectedTests, verify, maxContextBytes = 32768,
+  maxCompletionTokens = 8192, mentorReasoningEffort = 'low', workerReasoningEffort = 'medium',
+  maxRepairAttempts = 1, relocateUniqueSearch = false, completeLineIndentation = false,
+  deadlineMs = 300000, signal}) {
+  const source = structuredClone(originals), candidate = structuredClone(files), scope = structuredClone(task);
+  if (typeof instruction !== 'string' || !instruction.trim() || Buffer.byteLength(instruction) > 32768
+    || !object(models) || typeof verify !== 'function' || !Number.isSafeInteger(expectedTests) || expectedTests < 1
+    || !Number.isSafeInteger(maxCompletionTokens) || maxCompletionTokens < 1 || maxCompletionTokens > 32768
+    || ![mentorReasoningEffort, workerReasoningEffort].every(value => ['none', 'minimal', 'low', 'medium', 'high', 'xhigh'].includes(value))
+    || typeof relocateUniqueSearch !== 'boolean' || typeof completeLineIndentation !== 'boolean'
+    || pricing?.costBasis !== 'gateway_client_estimate' || !Array.isArray(pricing.pins)) {
+    throw new Error('invalid_gateway_mentor');
+  }
+  // Reuse the artifact contract before reserving or sending any request.
+  if (!Array.isArray(scope?.editPaths) || !scope.editPaths.length || scope.editPaths.length > 8
+    || new Set(scope.editPaths).size !== scope.editPaths.length
+    || scope.editPaths.some(path => typeof path !== 'string' || !path || isAbsolute(path)
+      || /^[A-Za-z]:|[\\\0\r\n]/.test(path) || path.split('/').some(part => !part || part === '.' || part === '..'))
+    || ![source, candidate].every(files => Array.isArray(files) && files.length === scope.editPaths.length)) {
+    throw new Error('invalid_gateway_mentor');
+  }
+  anchoredSources(scope, source);
+  anchoredSources(scope, candidate);
+  const pinned = new Set(pricing.pins.map(pin => pin.model));
+  if (!pinned.has(models.mentor) || !pinned.has(models.worker)) throw new Error('gateway_mentor_model_unpinned');
+  const view = boundedCandidateReviewContext(source, candidate, {maxBytes: maxContextBytes});
+  const candidateDigests = Object.fromEntries(candidate.map(file => [file.path, hash(file.content)]));
+  const attempts = [], admissions = [], verifications = [], pending = new Set();
+  let contextStatus = view.status, findingCount = 0, requestBytes, wireBytes, preparedHandle;
+  const invoke = createGatewayWorkerInvoker({transport: {
+    prepare(body) {
+      const handle = preparedHandle;
+      preparedHandle = undefined;
+      return handle ?? transport.prepare(body);
+    },
+    send: (handle, options) => transport.send(handle, options),
+  }, ledger, trialId, quote: pricing.quote, estimate: pricing.estimate});
+  const decode = (receipt, name) => {
+    if (receipt.disposition === 'refused' || hasNativeSafetyNotice(receipt.content)) throw new Error('gateway_provider_refused');
+    if (receipt.disposition !== 'complete') {
+      admissions.push({stage: name, status: 'rejected', reason: 'response_' + receipt.disposition});
+      return null;
+    }
+    try { return JSON.parse(receipt.content); }
+    catch { admissions.push({stage: name, status: 'rejected', reason: 'invalid_json'}); return null; }
+  };
+  const call = async (stage, body, callSignal) => {
+    const group = await invoke([{id: stage, body}], {signal: callSignal});
+    attempts.push(...group.attempts.map(attempt => ({phase: stage, ...attempt})));
+    return {receipt: group.receipts[0].receipt, costMicros: group.costMicros};
+  };
+  try {
+    const result = await runMentoredWorkflow({models, artifact: candidate, initialCostMicros, maxRepairAttempts,
+      deadlineMs, signal,
+      verify: async ({artifact, stage, signal: callSignal}) => {
+        const running = Promise.resolve().then(() => verify(artifact, {phase: 'mentor-' + stage, signal: callSignal}));
+        pending.add(running);
+        let raw;
+        try { raw = await running; } finally { pending.delete(running); }
+        const checked = verificationOutcome(raw, expectedTests, {requireCompilerVerification: true});
+        if (stage === 'initial' && (!checked.passed || !checked.compilerPassed)) {
+          throw new Error('gateway_mentor_initial_failed');
+        }
+        const feedback = raw.feedback;
+        if (feedback !== undefined && (typeof feedback !== 'string' || Buffer.byteLength(feedback) > 12000)) {
+          throw new Error('invalid_gateway_mentor_feedback');
+        }
+        verifications.push({phase: 'mentor-' + stage, ...checked});
+        return {compilerPassed: checked.compilerPassed, runtimePassed: checked.passed,
+          feedback: feedback ?? {kind: checked.kind ?? 'tests', passed: checked.passed, assertions: checked.assertions}};
+      },
+      invoke: async ({stage, model, artifact, feedback, findings, signal: callSignal}) => {
+        if (stage === 'mentor-review') {
+          if (view.status !== 'ready') {
+            admissions.push({stage, status: 'rejected', reason: 'context_too_large'});
+            return {findings: null, costMicros: 0};
+          }
+          const body = {model, max_completion_tokens: maxCompletionTokens, reasoning_effort: mentorReasoningEffort,
+            response_format: {type: 'json_schema', json_schema: {name: 'grounded_review', strict: true,
+              schema: findingsSchema(view.context.files.map(file => file.path))}},
+            messages: [{role: 'system', content: 'Review the candidate against the task. Return only grounded findings for candidate lines shown in the review windows. Empty findings means no defect found in this visible scope; do not infer coverage of omitted files. Quote complete candidate lines exactly.'},
+              {role: 'user', content: JSON.stringify({instruction, candidateDigests, context: view.context})}]};
+          // This includes schema and instructions, not just the source projection.
+          requestBytes = bytes(body);
+          if (requestBytes > maxContextBytes) {
+            contextStatus = 'too-large';
+            admissions.push({stage, status: 'rejected', reason: 'context_too_large'});
+            return {findings: null, costMicros: 0};
+          }
+          const handle = transport.prepare(body);
+          wireBytes = handle.requestBytes;
+          if (!Number.isSafeInteger(wireBytes) || wireBytes < 1) throw new Error('invalid_gateway_mentor_request');
+          if (wireBytes > maxContextBytes) {
+            contextStatus = 'too-large';
+            admissions.push({stage, status: 'rejected', reason: 'context_too_large'});
+            return {findings: null, costMicros: 0};
+          }
+          // Reuse this exact wire request after checking its size; do not prepare it twice.
+          preparedHandle = handle;
+          const called = await call(stage, body, callSignal), parsed = decode(called.receipt, stage);
+          const grounded = groundedFindings(parsed, artifact, view.context);
+          admissions.push({stage, status: grounded === null ? 'rejected' : 'admitted',
+            ...(grounded === null ? {reason: 'ungrounded_findings'} : {findings: grounded.length})});
+          findingCount = grounded?.length ?? 0;
+          return {findings: grounded, costMicros: called.costMicros};
+        }
+        const currentDigests = Object.fromEntries(artifact.map(file => [file.path, hash(file.content)]));
+        const body = {model, max_completion_tokens: maxCompletionTokens, reasoning_effort: workerReasoningEffort,
+          response_format: {type: 'json_schema', json_schema: {name: 'mentor_revision', strict: true,
+            schema: createAnchoredEditSchema(scope)}},
+          messages: [{role: 'system', content: 'Implement the grounded review findings and fix any public verification failures. Return only JSON anchored edits against the current candidate. Preserve unrelated behavior and copy exact source whitespace.'},
+            {role: 'user', content: JSON.stringify({instruction, editableFiles: anchoredSources(scope, artifact), findings, feedback})}]};
+        const called = await call(stage, body, callSignal), parsed = decode(called.receipt, stage);
+        try {
+          assert.ok(object(parsed) && Object.keys(parsed).join(',') === 'edits', 'invalid_edit_payload');
+          const edits = completeLineIndentation ? completeAnchoredIndentation({task: scope, originals: artifact,
+            expectedDigests: currentDigests, edits: parsed.edits, relocateUniqueSearch}).edits : parsed.edits;
+          const revised = applyAnchoredEdits(scope, artifact, currentDigests, edits, {relocateUniqueSearch});
+          admissions.push({stage, status: 'admitted'});
+          return {artifact: revised, costMicros: called.costMicros};
+        } catch (error) {
+          if (error?.code !== 'ERR_ASSERTION' && !['invalid_edits', 'invalid_edit_path_or_size'].includes(error?.message)) throw error;
+          admissions.push({stage, status: 'rejected', reason: 'invalid_edits'});
+          return {artifact: null, costMicros: called.costMicros};
+        }
+      }});
+    return {passed: result.publicPassed, files: result.publicPassed ? result.artifact : null,
+      reviewStatus: result.reviewStatus, findingCount, costMicros: result.costMicros, costBasis: 'gateway_client_estimate',
+      candidateDigests, context: {status: contextStatus, bytes: view.bytes, requestBytes, wireBytes, requiredBytes: view.requiredBytes,
+        maxBytes: maxContextBytes, coverage: structuredClone(view.context?.coverage ?? view.coverage)},
+      steps: result.steps, attempts, admissions, verifications};
+  } finally {
+    preparedHandle = undefined;
+    await drainGatewayWorkers(ledger);
+    await Promise.allSettled([...pending]);
+  }
+}

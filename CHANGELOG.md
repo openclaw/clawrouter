@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Add optional bounded, source-grounded mentor review to scoped Fusion repairs, with explicit review status, strict compiler/test verification and shared cost accounting.
+
 - Record a verified Fusion cheap-first stream-interceptor result, including skipped critic cost, complete test gates and reproducible artifacts.
 
 - Record the Fusion panic-recovery critic comparison, including unchanged output, API incompatibility, exact zero-call recovery and all model costs.

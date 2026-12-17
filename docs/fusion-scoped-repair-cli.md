@@ -145,3 +145,61 @@ missing leading indentation at the supplied source line. It can be combined
 with `options.relocateUniqueSearch`; relocation still requires a unique exact
 line-boundary match. Both options are boolean and default to false. A search
 that has both a wrong line number and missing indentation is not guessed.
+
+
+## Optional grounded mentor review
+
+To review a successful repair before accepting its artifact, add a top-level
+`mentor` object and enable `options.requireCompilerVerification`. Both mentor
+models must be priced in the same catalog before any base worker runs:
+
+```json
+{
+  "mentor": {
+    "model": "provider/reviewer",
+    "workerModel": "provider/small-model",
+    "maxContextBytes": 32768,
+    "maxCompletionTokens": 2048,
+    "reasoningEffort": "low",
+    "workerReasoningEffort": "medium",
+    "maxRepairAttempts": 1
+  },
+  "options": {"requireCompilerVerification": true}
+}
+```
+
+This is a review of a passing candidate, separate from the failure-only cheap
+cascade. The verifier must attest compiler success and the exact complete test
+count again before review and after every revision. A failed initial recheck
+stops before spending on review. A failed base repair skips
+the mentor. A failed revision withholds the final artifact; it does not restore
+the earlier passing candidate.
+
+The mentor receives original/current line windows around every changed region,
+with three surrounding lines and candidate digests. Unchanged files and distant
+unchanged lines may be omitted. With no changes, it receives the complete editable
+candidate. This is partial source review: dependencies and read-only context are
+not included. Every finding must quote exact, visible candidate lines. There are
+at most four findings; an ungrounded or malformed review is rejected. The full
+serialized mentor request, including instructions, schema and provider wire
+transformations, must fit
+`maxContextBytes` (512–131072, default 32768). Oversized context is rejected before
+a mentor call; it is never silently truncated.
+
+An empty review skips the revision worker. A rejected review also skips it, but
+is explicitly reported as `reviewStatus: "rejected"`, not review success. The
+candidate can still have `passed: true`, meaning its compiler/tests passed; an
+empty review means only that no defect was found in the visible scope. Inspect
+`result.json`'s `mentor.admissions` and `mentor.context` for rejection reasons and
+coverage. The stdout summary exposes `reviewStatus` (`not-run`, `empty`,
+`rejected` or `findings`). Provider refusals, transport failures and unknown
+charges stop the run rather than becoming rejected reviews.
+
+Grounded findings authorize one anchored revision and at most one further
+public-check repair (`maxRepairAttempts` is 0 or 1, default 1). Both use the current
+candidate and the same persistent budget ledger. `mentor.costMicros` and the
+top-level cost include base repair cost exactly once. Completion limits and
+reasoning efforts above apply only to mentor-stage calls; its deadline uses the
+configured `options.deadlineMs` afresh, defaulting to five minutes. Existing jobs
+without `mentor` keep their current behavior. This option has offline integration
+coverage; no live quality or cost improvement is claimed by these tests.
