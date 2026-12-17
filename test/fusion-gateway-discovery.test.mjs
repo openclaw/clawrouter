@@ -162,3 +162,20 @@ test('a model cannot override caller-declared read-only files', async () => {
   assert.equal(state.ledger.total(), 10);
   assert.equal(result.selection.sourcePolicySha256, result.discovery.sourcePolicySha256);
 });
+
+
+test('model can derive a valid short-file selection from advertised line bounds', async () => {
+  const state = setup([{action: 'search', query: 'Value'}, options => {
+    const request = JSON.parse(options.body);
+    const {matches} = JSON.parse(request.messages.at(-1).content);
+    assert.equal(matches[0].totalLines, 2);
+    return Response.json({model: 'example/small', choices: [{message: {role: 'assistant',
+      content: JSON.stringify({...select, selectors: [`${matches[0].path}:1-${matches[0].totalLines}`]})}, finish_reason: 'stop'}],
+      usage: {prompt_tokens: 2, completion_tokens: 3, total_tokens: 5}});
+  }], {maxTurns: 2});
+  const result = await runGatewaySourceDiscovery(state.config);
+  assert.equal(state.requests.length, 2);
+  assert.equal(state.ledger.total(), 10);
+  assert.deepEqual(result.toolErrors, []);
+  assert.deepEqual(result.selection.sourceWindows, [{path: 'src/value.go', startLine: 1, endLine: 2}]);
+});

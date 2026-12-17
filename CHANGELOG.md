@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Give Fusion discovery exact file line counts and selector guidance before reading or selecting source windows.
+
 - Require qualified public feature contracts alongside original Go tests before accepting Fusion repairs.
 
 - Bind discovered Fusion sources and read-only policy to scoped repair workers before any repair calls.

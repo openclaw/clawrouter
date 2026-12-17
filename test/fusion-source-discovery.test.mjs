@@ -20,7 +20,7 @@ test('discovers files, searches and reads before freezing a worker handoff', () 
   assert.deepEqual(listing.matches.map(file => file.path), ['src/parser.go', 'src/parser_test.go']);
   assert.equal(listing.nextOffset, 2);
   const search = discovery.execute({action: 'search', query: 'func Parse'});
-  assert.deepEqual(search.matches, [{path: 'src/parser.go', line: 2}]);
+  assert.deepEqual(search.matches, [{path: 'src/parser.go', totalLines: 3, line: 2}]);
   const read = discovery.execute({action: 'read', selectors: ['src/parser.go:2-3'], pageLines: 1});
   assert.equal(read.views[0].content, 'func Parse() {}');
   assert.equal(read.views[0].truncated, true);
@@ -139,4 +139,29 @@ test('freezes and advertises read-only policy before accepting a selection', () 
 test('rejects unknown or duplicate read-only policy paths', () => {
   assert.throws(() => session({readOnlyPaths: ['missing.go']}), /invalid_discovery_readonly_policy/);
   assert.throws(() => session({readOnlyPaths: ['src/parser.go', 'src/parser.go']}), /invalid_discovery_readonly_policy/);
+});
+
+
+test('listing and search expose exact bounds usable for short and newline-terminated files', () => {
+  const inputs = [
+    {path: 'short.go', content: 'first\r\nlast\r\n'},
+    {path: 'empty.go', content: ''},
+    {path: 'single.go', content: 'last'},
+  ];
+  const discovery = session({files: inputs});
+  const listed = discovery.execute({action: 'list'});
+  assert.deepEqual(listed.matches.map(({path, totalLines}) => ({path, totalLines})), [
+    {path: 'empty.go', totalLines: 0}, {path: 'short.go', totalLines: 2}, {path: 'single.go', totalLines: 1},
+  ]);
+  const found = discovery.execute({action: 'search', query: 'last'});
+  assert.deepEqual(found.matches, [
+    {path: 'short.go', totalLines: 2, line: 2}, {path: 'single.go', totalLines: 1, line: 1},
+  ]);
+  const selectors = found.matches.map(({path, totalLines}) => `${path}:1-${totalLines}`);
+  const views = discovery.execute({action: 'read', selectors}).views;
+  assert.deepEqual(views.map(view => view.truncated), [false, false]);
+  const selection = discovery.execute({action: 'select', editPaths: found.matches.map(file => file.path), selectors});
+  assert.deepEqual(selection.sourceWindows, [
+    {path: 'short.go', startLine: 1, endLine: 2}, {path: 'single.go', startLine: 1, endLine: 1},
+  ]);
 });
