@@ -1,0 +1,121 @@
+{
+  "version": "fusion.multi-command-comparison.v1",
+  "task": "cli__cli-1282",
+  "repository": "cli/cli",
+  "issue": "https://github.com/cli/cli/issues/1228",
+  "baseCommit": "4b87f5b18a22207fd0d66b7fb1d68576d5f4697d",
+  "classification": "One fixed custom public-behavior comparison, not a SWE-bench score",
+  "modelOrder": [
+    "joint-luna",
+    "scoped-luna",
+    "joint-mistral",
+    "scoped-mixed"
+  ],
+  "models": {
+    "luna": "openai/gpt-6-luna",
+    "mistral": "mistral/mistral-small-2603"
+  },
+  "options": {
+    "initialOnly": true,
+    "editFormat": "line-range",
+    "preserveLineBoundaries": true,
+    "maxCompletionTokens": 4096
+  },
+  "nativeQualification": {
+    "originalAssertions": 398,
+    "packages": 22,
+    "publicAssertions": 12,
+    "positiveControlAssertions": 410,
+    "partialControlsRejectBothIncompleteImplementations": true
+  },
+  "totalCalls": 6,
+  "totalCostMicros": 21155,
+  "arms": [
+    {
+      "id": "joint-luna",
+      "passed": true,
+      "calls": 1,
+      "costMicros": 3341,
+      "cacheNeutralMicros": 2745,
+      "verifications": [
+        {
+          "phase": "initial",
+          "valid": true,
+          "assertions": 410,
+          "passed": true,
+          "compilerPassed": true
+        }
+      ],
+      "candidateSha256": "6cde6a8f781af7be14dbe337d43211015e4a21e9eb58ac2645387221fcfbd638",
+      "patch": "patches/web-lists-joint-luna.patch",
+      "patchSha256": "79c9ea536d10040274fb646fdd9785252dafb02df61f409c346798bb83bc58e7"
+    },
+    {
+      "id": "scoped-luna",
+      "passed": false,
+      "calls": 2,
+      "costMicros": 7188,
+      "cacheNeutralMicros": 6085,
+      "verifications": [
+        {
+          "phase": "initial",
+          "kind": "runtime-failed",
+          "valid": true,
+          "assertions": 0,
+          "passed": false,
+          "compilerPassed": true
+        }
+      ],
+      "candidateSha256": "932918dee5c67cbe342c3123991143fc3b8ee5a6f42c2e51b27320f89a6c2e84",
+      "patch": "patches/web-lists-scoped-luna.patch",
+      "patchSha256": "b71d81839a5e0cfde846ece39755190f0c0ef41736e835b902605bed8b519ef8"
+    },
+    {
+      "id": "joint-mistral",
+      "passed": false,
+      "calls": 1,
+      "costMicros": 5348,
+      "cacheNeutralMicros": 5348,
+      "verifications": [
+        {
+          "phase": "initial",
+          "kind": "compile-failed",
+          "valid": true,
+          "assertions": 0,
+          "passed": false,
+          "compilerPassed": false
+        }
+      ],
+      "candidateSha256": "34e77ccd92262607635ac509a29fb11a98f49c16e8706b968c1f420aec35daf2",
+      "patch": "patches/web-lists-joint-mistral.patch",
+      "patchSha256": "212ff1ef11111ea93963a99be07ff05ab4f8be0d50d694ba773a2d4ad7c16606"
+    },
+    {
+      "id": "scoped-mixed",
+      "passed": false,
+      "calls": 2,
+      "costMicros": 5278,
+      "cacheNeutralMicros": 7279,
+      "verifications": [
+        {
+          "phase": "initial",
+          "kind": "compile-failed",
+          "valid": true,
+          "assertions": 0,
+          "passed": false,
+          "compilerPassed": false
+        }
+      ],
+      "candidateSha256": "2a96d01959040b356091b635032e6f772e50a5a719e69f2f96fb5f2be1df2cb3",
+      "patch": "patches/web-lists-scoped-mixed.patch",
+      "patchSha256": "d87ded2c4c969a2e6d6db2725ee3252d328abe5b766c3f23a24509feb381d8cc"
+    }
+  ],
+  "limitations": [
+    "One draw per arm on one task, not a general model ranking.",
+    "Upstream test patch requires unspecified private helpers; only original plus independently defined public behavior is scored.",
+    "A verifier correction classified the recorded startup failure before the final two arms ran; existing requests were replayed byte-for-byte with no reroll.",
+    "File ownership does not imply command or symbol ownership.",
+    "Prices are client estimates; raw receipts retained privately."
+  ]
+}
