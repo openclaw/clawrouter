@@ -42,6 +42,10 @@ export function verificationOutcome(value, expectedTests, { requireCompilerVerif
     return { kind: 'compile-failed', valid: true, assertions: 0, passed: false,
       ...(requireCompilerVerification || compilerPassed !== undefined ? { compilerPassed: false } : {}) };
   }
+  if (value.kind === 'runtime-failed') {
+    if (value.passed !== false || value.assertions !== 0 || compilerPassed !== true) throw new Error('gateway_verification_incomplete');
+    return { kind: 'runtime-failed', valid: true, assertions: 0, passed: false, compilerPassed: true };
+  }
   if (value.assertions !== expectedTests) {
     throw new Error('gateway_verification_incomplete');
   }
@@ -375,7 +379,7 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
                 ? buildRequest(roster[index].id, roster[index].model, roster[index].path, roster[index].reasoningEffort, roster[index].readOnlyPaths, hint.sourceWindows, workerEditLimits[index], candidateSources).body
                 : initialRequests[index].body);
               const feedbackKind = hint.kind === 'admission' ? 'edit admission'
-                : hint.kind === 'compile-failed' ? 'compiler' : 'test';
+                : hint.kind === 'compile-failed' ? 'compiler' : hint.kind === 'runtime-failed' ? 'runtime' : 'test';
               if (candidateSources) {
                 body.messages[0].content = body.messages[0].content.replaceAll('original', 'candidate');
                 body.messages.push({role: 'user', content: (editFormat === 'full-file'

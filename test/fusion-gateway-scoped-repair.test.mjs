@@ -34,6 +34,65 @@ function setup({ answer, verify } = {}) {
   return { config, requests, checked, ledger };
 }
 
+test('startup failure retains the initial candidate and its actual zero assertion count', async () => {
+  const state = setup({verify: () => ({kind: 'runtime-failed', valid: true, passed: false, compilerPassed: true, assertions: 0})});
+  const result = await runGatewayScopedRepair({...state.config, initialOnly: true, requireCompilerVerification: true});
+  assert.equal(result.passed, false);
+  assert.equal(result.costMicros, 10);
+  assert.equal(state.requests.length, 2);
+  assert.deepEqual(result.failedCandidate.files, state.config.originals.map(file => ({...file, content: 'fixed'})));
+  assert.deepEqual(result.failedCandidate.verification, {phase: 'initial', kind: 'runtime-failed', valid: true,
+    passed: false, compilerPassed: true, assertions: 0});
+});
+
+test('startup failure can reach fallback without pretending compilation failed', async () => {
+  const state = setup({verify: (_files, {phase}) => phase === 'initial'
+    ? {kind: 'runtime-failed', valid: true, passed: false, compilerPassed: true, assertions: 0}
+    : {valid: true, passed: true, compilerPassed: true, assertions: 2}});
+  const result = await runGatewayScopedRepair({...state.config, requireCompilerVerification: true});
+  assert.equal(result.passed, true);
+  assert.equal(result.costMicros, 15);
+  assert.equal(state.requests.length, 3);
+  assert.equal(result.verifications[0].compilerPassed, true);
+  assert.equal(result.verifications[0].assertions, 0);
+  assert.equal(result.verifications[1].assertions, 2);
+});
+
+test('compile-only worker repair does not repair a runtime failure', async () => {
+  const state = setup({verify: (_files, {phase}) => phase === 'initial'
+    ? {kind: 'runtime-failed', valid: true, passed: false, compilerPassed: true, assertions: 0}
+    : {valid: true, passed: true, compilerPassed: true, assertions: 2}});
+  const result = await runGatewayScopedRepair({...state.config, repairWorkerOnCompileFailure: true});
+  assert.equal(result.passed, true);
+  assert.deepEqual(result.verifications.map(v => v.phase), ['initial', 'fallback']);
+  assert.deepEqual(state.requests[2].prompt.editableFiles.map(file => file.path), state.config.task.editPaths);
+});
+
+test('runtime feedback uses test-repair permission and preserves the peer edit', async () => {
+  const state = setup({answer: (request, call) => response(JSON.stringify({edits: request.prompt.editableFiles.map(file =>
+    edit(file.path, call === 1 ? 'duplicate flag' : 'fixed'))})),
+    verify: (files, {phase}) => phase === 'initial'
+      ? {kind: 'runtime-failed', valid: true, passed: false, compilerPassed: true, assertions: 0,
+        workerRepair: {path: 'first.js', feedback: 'duplicate flag during startup'}}
+      : {valid: true, passed: files.every(file => file.content === 'fixed'), assertions: 2, compilerPassed: true}});
+  const result = await runGatewayScopedRepair({...state.config, repairWorkerOnTestFailure: true, requireCompilerVerification: true});
+  assert.equal(result.passed, true);
+  assert.equal(result.costMicros, 15);
+  assert.deepEqual(state.requests[2].prompt.editableFiles.map(file => file.path), ['first.js']);
+  assert.match(state.requests[2].body.messages.at(-1).content, /runtime feedback/);
+  assert.deepEqual(result.verifications.map(v => v.phase), ['initial', 'worker-repair']);
+});
+
+test('startup receipts require conclusive compiler evidence and cannot hide incomplete checks', async () => {
+  for (const fields of [{valid: false}, {passed: true}, {compilerPassed: false}, {compilerPassed: undefined},
+    {assertions: 1}, {skipped: 1}, {cancelled: 1}, {todo: 1}, {kind: 'unknown'}]) {
+    const state = setup({verify: () => ({kind: 'runtime-failed', valid: true, passed: false, compilerPassed: true, assertions: 0, ...fields})});
+    await assert.rejects(runGatewayScopedRepair({...state.config, repairWorkerOnTestFailure: true}), /gateway_verification_incomplete/);
+    assert.equal(state.requests.length, 2);
+    assert.equal(state.ledger.total(), 10);
+  }
+});
+
 function workerRepairSetup({ hint = { path: 'first.js', feedback: 'first.js: unexpected closing brace' }, repair, failureKind = 'compile' } = {}) {
   return setup({ answer: (request, call) => {
     if (call === 1) return response(JSON.stringify({ edits: [edit('first.js', 'bad-first')] }));

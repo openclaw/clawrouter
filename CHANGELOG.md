@@ -22,6 +22,8 @@
 
 - Let scoped Fusion repairs opt into removing copied line-number labels from search text only when it exactly matches the frozen source.
 
+- Let Fusion verifiers reject conclusive startup failures without inventing executed tests, preserving bounded repair and fallback.
+
 - Let Fusion native workflows pass an explicitly compiler-rejected draft to a repair model while preserving zero executed tests and both model costs.
 
 - Include same-type Go receiver helper methods in bounded Fusion read-only context, while abstaining on ambiguous or shadowed receivers.

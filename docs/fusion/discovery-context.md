@@ -27,6 +27,18 @@ these sizes are evidence from that task, not a general compression guarantee.
 
 ## Bounded additional repair rounds
 
+A verifier that proves compilation succeeded but an affected executable failed
+during startup before its assertions could run can return
+`{kind: 'runtime-failed', valid: true, passed: false, compilerPassed: true, assertions: 0}`.
+This rejection receipt certifies zero assertions; keep any partial results from
+other executables in the native evidence. It never accepts a partial test run. Timeouts, cancellation,
+missing package completion and harness errors must still produce incomplete
+verification. Successful candidates still require the complete assertion count.
+Runtime failures use the existing `repairWorkerOnTestFailure` option for bounded,
+path-owned repair feedback; `repairWorkerOnCompileFailure` does not enable them.
+Without repair, the normal fallback applies. `initialOnly` retains the failed
+candidate and its zero-assertion receipt without another model call.
+
 `runGatewayScopedRepair` accepts `maxWorkerRepairRounds` from 1 through 3.
 The default is 1. `maxWorkerRepairs` still limits the number of files repaired
 in each round; it does not count rounds. Existing repair-enabling flags remain

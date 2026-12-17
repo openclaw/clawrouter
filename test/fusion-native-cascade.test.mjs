@@ -7,6 +7,50 @@ const config = { draftModel: 'provider/cheap', fallbackModel: 'provider/strong',
 const receipt = passed => ({ artifact: { patch: 'source' }, costMicros: 7,
   tests: { valid: true, passed, assertions: 3 } });
 
+test('conclusive startup failure preserves compiled source for bounded repair', async () => {
+  const calls = [];
+  const result = await runNativeCascade({...config, fallbackMode: 'repair', requireCompilerVerification: true,
+    invokeAndVerify: async request => {
+      calls.push(request);
+      if (calls.length === 1) return {artifact: {patch: 'duplicate flag'}, costMicros: 7,
+        tests: {kind: 'runtime-failed', valid: true, passed: false, compilerPassed: true, assertions: 0}, publicFeedback: 'duplicate flag during initialization'};
+      assert.deepEqual(request.draft, {patch: 'duplicate flag'});
+      assert.equal(request.feedback, 'duplicate flag during initialization');
+      return {...receipt(true), tests: {...receipt(true).tests, compilerPassed: true}};
+    }});
+  assert.equal(result.passed, true);
+  assert.equal(result.costMicros, 14);
+  assert.equal(calls.length, 2);
+  assert.equal(result.checks[0].tests.assertions, 0);
+  assert.equal(result.steps[0].compilerPassed, true);
+  assert.equal(result.steps[0].runtimePassed, false);
+});
+
+test('contradictory or incomplete startup failures cannot trigger repair', async () => {
+  for (const fields of [{valid: false}, {passed: true}, {compilerPassed: false}, {compilerPassed: undefined},
+    {assertions: 1}, {skipped: 1}, {cancelled: 1}, {todo: 1}, {kind: 'unknown'}]) {
+    let calls = 0;
+    await assert.rejects(runNativeCascade({...config, fallbackMode: 'repair', invokeAndVerify: async () => {
+      calls++;
+      return {artifact: {patch: 'bad'}, costMicros: 7,
+        tests: {kind: 'runtime-failed', valid: true, passed: false, compilerPassed: true, assertions: 0, ...fields}};
+    }}));
+    assert.equal(calls, 1);
+  }
+});
+
+test('startup failure of the fallback remains a bounded runtime rejection', async () => {
+  let calls = 0;
+  const result = await runNativeCascade({...config, invokeAndVerify: async () => ++calls === 1 ? receipt(false)
+    : {artifact: {patch: 'startup failure'}, costMicros: 9,
+      tests: {kind: 'runtime-failed', valid: true, passed: false, compilerPassed: true, assertions: 0}}});
+  assert.equal(result.passed, false);
+  assert.equal(result.costMicros, 16);
+  assert.equal(result.verification.compilerPassed, true);
+  assert.equal(result.verification.runtimePassed, false);
+  assert.equal(calls, 2);
+});
+
 test('a conclusive compiler rejection retains source for a cheap repair without inventing tests', async () => {
   const initial = { artifact: { patch: 'strong source' }, costMicros: 70,
     tests: { kind: 'compile-failed', valid: true, passed: false, compilerPassed: false, assertions: 0 },
