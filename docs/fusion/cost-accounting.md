@@ -7,6 +7,15 @@ Cache-neutral estimates reprice every receipt with those cache buckets removed,
 including discovery. Charge reused discovery to each standalone workflow once;
 it is not a new campaign expense on every reuse.
 
+`runGatewaySourceDiscovery` returns `usageReceipts` for its successfully priced
+calls, including their model, served tier, supported token counts and estimate.
+The same receipts appear in `error.discovery` when a later action, response or
+cancellation ends discovery. Save them with the pinned catalog used to price
+the run. They exclude prompts, source text, completions and arbitrary provider
+fields. Unsupported usage shapes are represented by `usage: null`; do not
+interpret that as zero tokens or a complete neutral-cost estimate. Calls with
+unknown prices remain in the spend ledger and have no invented usage receipt.
+
 Keeping a shared discovery charge equal across arms does not make it irrelevant
 to a ratio. In the branch/README experiment, discovery cost $0.001248 observed
 and $0.002212 without caching. Repricing only repairs gave a ratio of about

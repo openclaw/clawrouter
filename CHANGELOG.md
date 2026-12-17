@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Retain bounded Fusion discovery token-usage receipts on success and failure for complete workflow cost analysis.
+
 - Record the qualified two-file Fusion branch README comparison and its complete cache-neutral cost target miss.
 
 - Include discovery in Fusion cache-neutral workflow costs and mark historical totals with missing discovery usage as unknown.
