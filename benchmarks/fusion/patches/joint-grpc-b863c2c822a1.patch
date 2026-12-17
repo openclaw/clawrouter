@@ -1,0 +1,28 @@
+--- a/balancer/grpclb/grpclb.go
++++ b/balancer/grpclb/grpclb.go
+@@ -391,6 +391,14 @@
+ 	lb.mu.Unlock()
+ }
+ 
++// processFallback switches to resolver-provided backends immediately when the
++// remote balancer explicitly requests fallback.
++func (lb *lbBalancer) processFallback() {
++	lb.mu.Lock()
++	defer lb.mu.Unlock()
++	lb.refreshSubConns(lb.resolvedBackendAddrs, true, lb.usePickFirst)
++}
++
+ // HandleResolvedAddrs sends the updated remoteLB addresses to remoteLB
+ // clientConn. The remoteLB clientConn will handle creating/removing remoteLB
+ // connections.
+--- a/balancer/grpclb/grpclb_remote_balancer.go
++++ b/balancer/grpclb/grpclb_remote_balancer.go
+@@ -277,6 +277,8 @@
+ 		}
+ 		if serverList := reply.GetServerList(); serverList != nil {
+ 			ccw.lb.processServerList(serverList)
++		} else if reply.GetFallbackResponse() != nil {
++			ccw.lb.processFallback()
+ 		}
+ 	}
+ }

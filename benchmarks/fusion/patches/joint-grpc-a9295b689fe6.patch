@@ -1,0 +1,14 @@
+--- a/balancer/grpclb/grpclb_remote_balancer.go
++++ b/balancer/grpclb/grpclb_remote_balancer.go
+@@ -278,6 +278,11 @@
+ 		if serverList := reply.GetServerList(); serverList != nil {
+ 			ccw.lb.processServerList(serverList)
+ 		}
++		if reply.GetFallbackResponse() != nil {
++			ccw.lb.mu.Lock()
++			ccw.lb.refreshSubConns(ccw.lb.resolvedBackendAddrs, true, ccw.lb.usePickFirst)
++			ccw.lb.mu.Unlock()
++		}
+ 	}
+ }
+ 

@@ -1,0 +1,27 @@
+--- a/balancer/grpclb/grpclb_remote_balancer.go
++++ b/balancer/grpclb/grpclb_remote_balancer.go
+@@ -93,6 +93,14 @@
+ 	lb.refreshSubConns(backendAddrs, false, lb.usePickFirst)
+ }
+ 
++// processFallbackResponse switches to resolver-provided backends immediately
++// when the remote balancer explicitly requests fallback.
++func (lb *lbBalancer) processFallbackResponse() {
++	lb.mu.Lock()
++	defer lb.mu.Unlock()
++	lb.refreshSubConns(lb.resolvedBackendAddrs, true, lb.usePickFirst)
++}
++
+ // refreshSubConns creates/removes SubConns with backendAddrs, and refreshes
+ // balancer state and picker.
+ //
+@@ -278,6 +286,9 @@
+ 		if serverList := reply.GetServerList(); serverList != nil {
+ 			ccw.lb.processServerList(serverList)
+ 		}
++		if reply.GetFallbackResponse() != nil {
++			ccw.lb.processFallbackResponse()
++		}
+ 	}
+ }
+ 
