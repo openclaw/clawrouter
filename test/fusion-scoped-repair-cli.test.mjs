@@ -56,6 +56,40 @@ function response(body, changes = {}) {
 const fetcher = async (_, options) => Response.json(response(JSON.parse(options.body)), {
   headers: {'x-clawrouter-upstream-provider': 'example'}});
 
+test('CLI forwards original context to candidate repairs without changing source files', async t => {
+  const f = await fixture(t, `export function verify(files, {phase, expectedTests}) {
+    return {valid: true, assertions: expectedTests, passed: phase === 'worker-repair',
+      ...(phase === 'initial' ? {workerRepair: {path: 'a.txt', feedback: 'preserve original behavior'}} : {})};
+  }`);
+  Object.assign(f.config.options, {workerRepairSource: 'candidate', workerRepairOriginalContext: true,
+    repairWorkerOnTestFailure: true});
+  await writeJson(f.configPath, f.config);
+  let calls = 0;
+  const summary = await runScopedRepairFromConfig({...f, fetcher: async (_, options) => {
+    const body = JSON.parse(options.body), payload = response(body);
+    if (++calls === 3) {
+      const originals = JSON.parse(body.messages[2].content).readOnlyOriginalFiles;
+      assert.equal(originals.length, 1);
+      assert.match(originals[0].content, /broken/);
+      assert.doesNotMatch(originals[0].content, /fixed/);
+      payload.choices[0].message.content = '{"edits":[]}';
+    }
+    return Response.json(payload, {headers: {'x-clawrouter-upstream-provider': 'example'}});
+  }});
+  assert.equal(summary.passed, true);
+  assert.equal(calls, 3);
+  assert.equal(await readFile(join(f.root, 'repo', 'a.txt'), 'utf8'), 'broken\n');
+});
+
+test('CLI rejects invalid original comparison options before dispatch', async t => {
+  for (const options of [{workerRepairOriginalContext: true}, {workerRepairOriginalContext: 'true'}]) {
+    const f = await fixture(t);
+    Object.assign(f.config.options, options);
+    await writeJson(f.configPath, f.config);
+    await assert.rejects(runScopedRepairFromConfig({...f, fetcher: () => assert.fail('unexpected dispatch')}), /invalid_scoped_config/);
+  }
+});
+
 test('CLI verifies completed workers before spending on a truncated peer fallback', async t => {
   const f = await fixture(t, `export function verify(files, {expectedTests}) {
     return {valid: true, assertions: expectedTests,
