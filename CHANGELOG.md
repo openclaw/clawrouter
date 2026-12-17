@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Record all four prospective Fusion CLI outcomes, including verifier interruption and baseline rejections.
+
 - Recognize JSON-wrapped Go compiler failures so Fusion can use bounded repair feedback instead of stopping verification.
 
 - Record the prospective Fusion HEAD comparison, complete workflow costs and shared canonical failure.

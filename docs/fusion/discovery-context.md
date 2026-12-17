@@ -62,3 +62,6 @@ workflows while retaining the complete cache-neutral cost target miss.
 
 The [prospective HEAD response comparison](head-response-results.md) records
 a cheaper pair that fails canonical acceptance because of HEAD404 semantics.
+
+The [four-case prospective CLI follow-up](prospective-cli-results.md) retains
+canonical failure, verifier interruption and baseline rejections in its results.

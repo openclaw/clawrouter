@@ -1,0 +1,147 @@
+{
+  "schema": "fusion.prospective-cli-cohort.v1",
+  "seed": "fusion-prospective-cli-followup-20261217",
+  "selectionRule": "first four SHA256-ranked CLI entries excluding all original cohort instances; no patch or test contents used",
+  "manifestSha256": "74fcf7cd9a3affb1cb4f99fb3bd23ffaa1acdf0a006a78584a2f100e9a70784d",
+  "cohortSize": 4,
+  "completedPairs": 1,
+  "verifierInterruptions": 1,
+  "baselineRejections": 2,
+  "qualifiedGains": 0,
+  "newModelCalls": 19,
+  "newSettledModelCostMicros": 16725,
+  "costBasis": "gateway_client_estimate",
+  "cases": [
+    {
+      "instanceId": "cli__cli-10388",
+      "issue": "https://github.com/cli/cli/issues/9927",
+      "status": "canonical_failed",
+      "pairedComparisonComplete": true,
+      "qualifiedGain": false,
+      "newModelCalls": 9,
+      "newSettledModelCostMicros": 14074,
+      "originalPassedTests": 4315,
+      "canonicalReferencePassedTests": 4316,
+      "originalSkippedTests": 5,
+      "arms": {
+        "strong_low": {
+          "repairCostMicros": 12251,
+          "workflowCostMicros": 13319,
+          "cacheNeutralWorkflowCostMicros": 12535,
+          "calls": 1,
+          "elapsedMs": 9581,
+          "originalAndCanonicalAccepted": false
+        },
+        "cheap": {
+          "repairCostMicros": 755,
+          "workflowCostMicros": 1823,
+          "cacheNeutralWorkflowCostMicros": 3174,
+          "calls": 1,
+          "elapsedMs": 9689,
+          "originalAndCanonicalAccepted": false
+        }
+      },
+      "failure": "Both candidates return nil for HEAD404; canonical Test_apiRun_HEAD expects an error. Original issue asks for exit zero.",
+      "assessmentSha256": "331931b21b2844b373f6db640823bed8b6b59f4fd57b168d8dbeba7c49e9a7ca"
+    },
+    {
+      "instanceId": "cli__cli-9845",
+      "issue": "https://github.com/cli/cli/issues/9807",
+      "status": "verifier_interrupted",
+      "pairedComparisonComplete": false,
+      "qualifiedGain": false,
+      "newModelCalls": 10,
+      "newSettledModelCostMicros": 2651,
+      "discoveryCostMicros": 1471,
+      "cheapInitialCostMicros": 1180,
+      "originalPassedTests": 4095,
+      "canonicalReferencePassedTests": 4103,
+      "originalSkippedTests": 11,
+      "publicCases": 8,
+      "controlStarted": false,
+      "failure": "One cheap candidate had a syntax error. The parser missed its JSON-wrapped compiler-failure marker, so verification interrupted the workflow before repair or control.",
+      "noRedraw": true,
+      "dispositionSha256": "de093462976ff76ca9e29f2ea2ad7ef6445573bca360e5c74544c1962e9c5606",
+      "candidateReceiptSha256": "162ff4825e0df5e25aba872eb4c620866502105d3d44a1d9298d2684ee778656",
+      "fix": "https://github.com/openclaw/clawrouter/pull/1901"
+    },
+    {
+      "instanceId": "cli__cli-8229",
+      "issue": "https://github.com/cli/cli/issues/8100",
+      "status": "baseline_failed",
+      "pairedComparisonComplete": false,
+      "qualifiedGain": false,
+      "newModelCalls": 0,
+      "newSettledModelCostMicros": 0,
+      "originalPassedTests": 3383,
+      "originalSkippedTests": 3,
+      "failedTests": [
+        {
+          "package": "github.com/cli/cli/v2/api",
+          "test": "TestHTTPClientSanitizeJSONControlCharactersC0"
+        },
+        {
+          "package": "github.com/cli/cli/v2/pkg/cmd/cache/list",
+          "test": "TestListRun/displays_results_tty"
+        },
+        {
+          "package": "github.com/cli/cli/v2/pkg/cmd/cache/list",
+          "test": "TestListRun"
+        },
+        {
+          "package": "github.com/cli/cli/v2/pkg/cmd/run/list",
+          "test": "TestListRun/default_arguments"
+        },
+        {
+          "package": "github.com/cli/cli/v2/pkg/cmd/run/list",
+          "test": "TestListRun/pagination"
+        },
+        {
+          "package": "github.com/cli/cli/v2/pkg/cmd/run/list",
+          "test": "TestListRun/workflow_selector"
+        },
+        {
+          "package": "github.com/cli/cli/v2/pkg/cmd/run/list",
+          "test": "TestListRun"
+        }
+      ],
+      "failure": "Untouched tests fail relative-date assertions and control-character sanitization.",
+      "baselineReceiptSha256": "63db344e46203e5d614c947d31336b58f81bdd851a598583f176c840d7817790"
+    },
+    {
+      "instanceId": "cli__cli-5671",
+      "issue": "https://github.com/cli/cli/issues/5670",
+      "status": "baseline_failed",
+      "pairedComparisonComplete": false,
+      "qualifiedGain": false,
+      "newModelCalls": 0,
+      "newSettledModelCostMicros": 0,
+      "originalPassedTests": 2310,
+      "originalSkippedTests": 0,
+      "failedTests": [
+        {
+          "package": "github.com/cli/cli/v2/pkg/cmd/search/shared",
+          "test": "TestSearchIssues/displays_results_tty"
+        },
+        {
+          "package": "github.com/cli/cli/v2/pkg/cmd/search/shared",
+          "test": "TestSearchIssues/displays_issues_and_pull_requests_tty"
+        },
+        {
+          "package": "github.com/cli/cli/v2/pkg/cmd/search/shared",
+          "test": "TestSearchIssues"
+        }
+      ],
+      "failure": "Untouched search-display tests expect about one year ago; runtime returns about five years ago.",
+      "baselineReceiptSha256": "3f40486986b29d53f486244a7b4c68d5df3e24bec47837a78eaa4ac9f17df029"
+    }
+  ],
+  "generalizationClaim": false,
+  "defaultRoutingChanged": false,
+  "limits": [
+    "No cases replaced or repeated after seeing results.",
+    "API estimates exclude local verification compute; no invoice claim.",
+    "New to the frozen manifests does not establish absence from model training.",
+    "This cohort provides no estimate of how successful pairs perform on the unqualified cases."
+  ]
+}
