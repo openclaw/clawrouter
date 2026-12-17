@@ -59,24 +59,43 @@ export class SourceDiscovery {
     assert.ok(record(request) && ['list', 'search', 'read', 'select'].includes(request.action), 'invalid_discovery_action');
     trace.action = request.action;
     const keys = {
-      list: ['action', 'prefix', 'offset', 'limit'], search: ['action', 'query', 'offset', 'limit'],
+      list: ['action', 'prefix', 'offset', 'limit'], search: ['action', 'query', 'offset', 'limit', 'mode'],
       read: ['action', 'selectors', 'pageLines'], select: ['action', 'editPaths', 'readOnlyPaths', 'selectors'],
     };
     assert.ok(Object.keys(request).every(key => keys[request.action].includes(key)), 'invalid_discovery_fields');
     let output;
     if (request.action === 'list' || request.action === 'search') {
+      const mode = request.mode === undefined ? 'files' : request.mode;
+      assert.ok(mode === 'files' || mode === 'lines', 'invalid_discovery_search_mode');
       const offset = request.offset ?? 0, limit = request.limit ?? 25;
-      assert.ok(integer(offset, 0, this.#files.length) && integer(limit, 1, 100), 'invalid_discovery_page');
+      assert.ok(integer(offset, 0, mode === 'lines' ? Number.MAX_SAFE_INTEGER - 100 : this.#files.length)
+        && integer(limit, 1, 100), 'invalid_discovery_page');
       const prefix = request.prefix ?? '';
       assert.ok(typeof prefix === 'string' && (prefix === '' || pathOK(prefix.replace(/\/$/, ''))), 'invalid_discovery_prefix');
       if (request.action === 'search') assert.ok(typeof request.query === 'string' && request.query.length > 0
         && request.query.length <= 200 && !/[\r\n\0]/.test(request.query), 'invalid_discovery_query');
-      const matches = this.#files.filter(file => request.action === 'list' ? file.path.startsWith(prefix) : file.content.includes(request.query));
-      output = {matches: matches.slice(offset, offset + limit).map(file => ({path: file.path, totalLines: file.totalLines,
-        ...(this.#readOnly.has(file.path) ? {readOnly: true} : {}),
-        ...(request.action === 'list' ? {bytes: Buffer.byteLength(file.content), sha256: file.sha256}
-          : {line: file.content.slice(0, file.content.indexOf(request.query)).split('\n').length})})),
-        nextOffset: offset + limit < matches.length ? offset + limit : null};
+      if (mode === 'lines') {
+        const matches = [];
+        let totalMatches = 0;
+        for (const file of this.#files) {
+          for (const [index, content] of anchoredSourceLines(file.content).entries()) {
+            if (!content.includes(request.query)) continue;
+            if (totalMatches >= offset && matches.length < limit) matches.push({path: file.path,
+              line: index + 1, totalLines: file.totalLines, content: content.replace(/\r?\n$/, ''),
+              ...(this.#readOnly.has(file.path) ? {readOnly: true} : {})});
+            totalMatches++;
+          }
+        }
+        assert.ok(offset <= totalMatches, 'invalid_discovery_page');
+        output = {matches, totalMatches, nextOffset: offset + limit < totalMatches ? offset + limit : null};
+      } else {
+        const matches = this.#files.filter(file => request.action === 'list' ? file.path.startsWith(prefix) : file.content.includes(request.query));
+        output = {matches: matches.slice(offset, offset + limit).map(file => ({path: file.path, totalLines: file.totalLines,
+          ...(this.#readOnly.has(file.path) ? {readOnly: true} : {}),
+          ...(request.action === 'list' ? {bytes: Buffer.byteLength(file.content), sha256: file.sha256}
+            : {line: file.content.slice(0, file.content.indexOf(request.query)).split('\n').length})})),
+          nextOffset: offset + limit < matches.length ? offset + limit : null};
+      }
     } else if (request.action === 'read') {
       const pageLines = request.pageLines ?? 100;
       assert.ok(integer(pageLines, 1, 400), 'invalid_discovery_page');

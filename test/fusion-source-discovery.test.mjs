@@ -165,3 +165,44 @@ test('listing and search expose exact bounds usable for short and newline-termin
     {path: 'short.go', startLine: 1, endLine: 2}, {path: 'single.go', startLine: 1, endLine: 1},
   ]);
 });
+
+
+test('line search paginates every matching line across shared callers', () => {
+  const discovery = session({files: [
+    {path: 'b.go', content: 'call Shared()\r\nShared() again\r\n'},
+    {path: 'a.go', content: 'Shared()\nignore\nShared(); Shared()\n'},
+  ], readOnlyPaths: ['b.go']});
+  const first = discovery.execute({action: 'search', mode: 'lines', query: 'Shared()', limit: 2});
+  assert.equal(first.totalMatches, 4);
+  assert.equal(first.nextOffset, 2);
+  assert.deepEqual(first.matches, [
+    {path: 'a.go', line: 1, totalLines: 3, content: 'Shared()'},
+    {path: 'a.go', line: 3, totalLines: 3, content: 'Shared(); Shared()'},
+  ]);
+  const second = discovery.execute({action: 'search', mode: 'lines', query: 'Shared()', offset: first.nextOffset, limit: 1});
+  assert.deepEqual(second.matches, [{path: 'b.go', line: 1, totalLines: 2, content: 'call Shared()', readOnly: true}]);
+  const last = discovery.execute({action: 'search', mode: 'lines', query: 'Shared()', offset: second.nextOffset, limit: 1});
+  assert.equal(last.nextOffset, null);
+  assert.deepEqual(last.matches, [{path: 'b.go', line: 2, totalLines: 2, content: 'Shared() again', readOnly: true}]);
+  assert.doesNotMatch(JSON.stringify(discovery.receipt()), /Shared|a.go|b.go/);
+});
+
+test('line search handles empty results and rejects invalid modes or out-of-range pages', () => {
+  const discovery = session();
+  assert.deepEqual(discovery.execute({action: 'search', mode: 'lines', query: 'missing'}),
+    {matches: [], totalMatches: 0, nextOffset: null});
+  for (const mode of ['regex', {}, null]) assert.throws(() => discovery.execute({action: 'search', mode, query: 'Parse'}), /invalid_discovery_search_mode/);
+  assert.throws(() => discovery.execute({action: 'search', mode: 'lines', query: 'Parse', offset: 3}), /invalid_discovery_page/);
+  assert.throws(() => discovery.execute({action: 'list', mode: 'lines'}), /invalid_discovery_fields/);
+});
+
+test('line search retains result bounds and supports narrower pages after overflow', () => {
+  const discovery = session({files: [{path: 'a.go', content: ('Match '+'x'.repeat(500)+'\n').repeat(4)}], maxResultBytes: 1024});
+  assert.throws(() => discovery.execute({action: 'search', mode: 'lines', query: 'Match'}), /discovery_output_limit/);
+  const page = discovery.execute({action: 'search', mode: 'lines', query: 'Match', limit: 1});
+  assert.equal(page.matches.length, 1);
+  assert.equal(page.totalMatches, 4);
+  assert.equal(page.nextOffset, 1);
+  assert.equal(discovery.receipt().actions[0].ok, false);
+  assert.equal(discovery.receipt().actions[1].ok, true);
+});

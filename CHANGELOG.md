@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Let Fusion discovery inspect every matching source line before selecting shared-helper edit scope.
+
 - Recognize conclusive Fusion compiler failures when Go omits dependent packages with no baseline test identities, preserving full coverage for passing acceptance.
 
 - Give Fusion discovery exact file line counts and selector guidance before reading or selecting source windows.
