@@ -264,3 +264,19 @@ needed, is a separate caller decision. The receipt records the enabled option,
 the original request hash, and a `normalizedInputSha256` when splitting occurs.
 This saves a repair turn for a valid source selection; it does not grant another
 model call or establish any model-quality gain.
+
+
+### Final-call path menu
+
+Set `finalSelectionMenu: true` on `runGatewaySourceDiscovery`, or
+`discovery.finalSelectionMenu: true` in a scoped CLI job, to repeat exact paths
+from successful list, search and read results on the final discovery call.
+The menu includes line counts and read-only flags. It offers at most 64 of the
+most recently observed files and shrinks to the remaining prompt-byte budget
+without removing history. It is omitted when no entry fits.
+
+The menu is guidance: selection validation and call limits stay the same.
+Misspelled paths still fail, and read-only files cannot become editable.
+Receipts record the included count, omitted count and a hash of included entries;
+they do not add source text. This option is off by default. A menu can reduce
+copying mistakes, but does not establish a benchmark improvement.

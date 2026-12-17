@@ -116,6 +116,7 @@ test('discovery configuration errors fail before model calls', async t => {
     config => { config.discovery.fitTranscriptBudget = 'yes'; },
     config => { config.discovery.caseSensitiveSearch = 'false'; },
     config => { config.discovery.splitSelectionWindows = 'true'; },
+    config => { config.discovery.finalSelectionMenu = 'true'; },
     config => { config.options.maxCompletionTokens = 0; },
     config => { config.options.deadlineMs = 0; },
     config => { config.workers = []; },
@@ -1595,4 +1596,24 @@ test('Go context rejects oversized unselected source before any spending', async
   await writeJson(f.configPath, f.config);
   await assert.rejects(runScopedRepairFromConfig({...f, fetcher:()=>assert.fail('unexpected dispatch')}), /invalid_go_context_file/);
   await assert.rejects(readFile(join(f.outputDirectory, 'ledger.json')), {code:'ENOENT'});
+});
+
+
+test('CLI discovery exposes the final selection menu only when opted in', async t => {
+  for (const enabled of [undefined, false, true]) {
+    const f = await fixture(t);
+    discover(f.config, {maxTurns: 2, ...(enabled === undefined ? {} : {finalSelectionMenu: enabled})});
+    await writeJson(f.configPath, f.config);
+    const requests = [], actions = [{action: 'list'}, discovered];
+    await runScopedRepairFromConfig({...f, fetcher: (url, options) => {
+      const body = JSON.parse(options.body);requests.push(body);
+      return body.response_format.type === 'json_object' ? discoveryResponse(actions.shift()) : fetcher(url, options);
+    }});
+    assert.equal(requests.length, 4);
+    const selection = await json(join(f.outputDirectory, 'discovery.json'));
+    assert.equal(selection.finalSelectionMenu, enabled === true ? true : undefined);
+    const last = JSON.parse(requests[1].messages.at(-1).content);
+    if (enabled) assert.deepEqual(last.finalSelectionMenu.files.map(file => file.path).sort(), ['a.txt', 'b.txt']);
+    else assert.equal(last.finalSelectionMenu, undefined);
+  }
 });

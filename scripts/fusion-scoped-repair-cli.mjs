@@ -43,7 +43,7 @@ async function bytes(path, limit) {
 function validateDiscovery(config) {
   const discovery = config.discovery;
   const names = ['model', 'workerModel', 'modelInput', 'readOnlyPaths', 'maxTurns', 'maxPromptBytes',
-    'maxCompletionTokens', 'maxResultBytes', 'maxSelectedBytes', 'deadlineMs', 'maxSourceBytes', 'readOnlyContext', 'reasoningEffort', 'fitTranscriptBudget', 'caseSensitiveSearch', 'splitSelectionWindows'];
+    'maxCompletionTokens', 'maxResultBytes', 'maxSelectedBytes', 'deadlineMs', 'maxSourceBytes', 'readOnlyContext', 'reasoningEffort', 'fitTranscriptBudget', 'caseSensitiveSearch', 'splitSelectionWindows', 'finalSelectionMenu'];
   const model = value => typeof value === 'string' && /^[A-Za-z0-9_.:-]+\/[A-Za-z0-9_./:-]+$/.test(value) && value.length <= 256;
   const input = discovery?.modelInput;
   if (!object(discovery) || !Array.isArray(config.files) || Object.keys(discovery).some(key => !names.includes(key))
@@ -59,7 +59,7 @@ function validateDiscovery(config) {
       || new Set(discovery.readOnlyPaths).size !== discovery.readOnlyPaths.length
       || discovery.readOnlyPaths.some(path => !relative(path) || !config.files?.includes(path)))
     || discovery.readOnlyContext !== undefined && !['full', 'selected-windows'].includes(discovery.readOnlyContext)
-    || ['fitTranscriptBudget', 'caseSensitiveSearch', 'splitSelectionWindows'].some(name =>
+    || ['fitTranscriptBudget', 'caseSensitiveSearch', 'splitSelectionWindows', 'finalSelectionMenu'].some(name =>
       discovery[name] !== undefined && typeof discovery[name] !== 'boolean')
     || discovery.reasoningEffort !== undefined && !['none', 'minimal', 'low', 'medium', 'high', 'xhigh'].includes(discovery.reasoningEffort)
     || !Number.isSafeInteger(config.expectedTests) || config.expectedTests < 1
@@ -287,7 +287,7 @@ export async function runScopedRepairFromConfig({configPath, catalogPath, output
         maxResultBytes: settings.maxResultBytes, maxSelectedBytes: settings.maxSelectedBytes, deadlineMs: settings.deadlineMs,
         reasoningEffort: settings.reasoningEffort, fitReadResults: true, includeCallBudget: true,
         fitTranscriptBudget: settings.fitTranscriptBudget ?? true, caseSensitiveSearch: settings.caseSensitiveSearch ?? true,
-        splitSelectionWindows: settings.splitSelectionWindows ?? false, signal: executionSignal});
+        splitSelectionWindows: settings.splitSelectionWindows ?? false, finalSelectionMenu: settings.finalSelectionMenu ?? false, signal: executionSignal});
       const handoff = createDiscoveryRepairPlan({selection: discovery.selection, files: originals,
         sourceRevision: settings.modelInput.baseCommit, readOnlyPaths: settings.readOnlyPaths,
         workerModel: settings.workerModel, reasoningEffort: config.options?.reasoningEffort ?? 'medium',

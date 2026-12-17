@@ -610,3 +610,74 @@ test('gateway rejects a nonboolean selection-splitting option before dispatch', 
   await assert.rejects(runGatewaySourceDiscovery(state.config), /invalid_gateway_discovery/);
   assert.equal(state.requests.length, 0);
 });
+
+
+test('final selection menu repeats exact observed paths and read-only policy without another call', async () => {
+  const nested = 'balancer/grpclb/grpc_lb_v1/load_balancer.pb.go';
+  const state = setup([{action: 'list'}, select], {maxTurns: 2, finalSelectionMenu: true,
+    files: [{path: 'src/value.go', content: 'package value\nfunc Value() int { return 1 }\n'},
+      {path: nested, content: 'package lb\n'}], readOnlyPaths: [nested]});
+  const result = await runGatewaySourceDiscovery(state.config);
+  assert.equal(state.requests.length, 2);
+  assert.equal(state.ledger.total(), 10);
+  const menu = JSON.parse(state.requests[1].messages.at(-1).content).finalSelectionMenu;
+  assert.deepEqual(menu.files.find(file => file.path === nested), {path: nested, totalLines: 1, readOnly: true});
+  assert.equal(result.finalSelectionMenuCount, 2);
+  assert.equal(result.finalSelectionMenuSha256, createHash('sha256').update(JSON.stringify(menu.files)).digest('hex'));
+  assert.ok(state.requests[0].messages.every(message => !message.content.includes('finalSelectionMenu')));
+});
+
+test('selection menu never repairs a misspelled selector or grants edit authority', async () => {
+  const nested = 'src/nested/helper.go';
+  for (const action of [
+    {...select, selectors: ['src/valeu.go:1-2']},
+    {action: 'select', editPaths: [nested], readOnlyPaths: [], selectors: [nested]},
+  ]) {
+    const state = setup([{action: 'list'}, action], {maxTurns: 2, finalSelectionMenu: true,
+      files: [{path: 'src/value.go', content: 'value\n'}, {path: nested, content: 'helper\n'}], readOnlyPaths: [nested]});
+    await assert.rejects(runGatewaySourceDiscovery(state.config), error => {
+      assert.equal(error.message, 'discovery_turn_limit');
+      assert.equal(error.discovery.finalSelectionMenuCount, 2);
+      assert.equal(error.discovery.toolErrors.length, 1);
+      assert.equal(error.discovery.toolErrors[0].code, action.editPaths[0] === nested ? 'discovery_readonly_path' : 'invalid_discovery_selectors');
+      return true;
+    });
+    assert.equal(state.requests.length, 2);
+    assert.equal(state.ledger.total(), 10);
+  }
+});
+
+test('selection menu fits remaining prompt space without dropping previous messages', async () => {
+  const files = [setup([]).config.files[0], ...Array.from({length: 70}, (_, i) => ({
+    path: `src/${'long-name-'.repeat(8)}${i}.go`, content: 'value\n',
+  }))];
+  const actions = [{action: 'list', limit: 100}, select];
+  const base = setup(actions, {files, maxTurns: 2, maxPromptBytes: 65536, maxResultBytes: 32768});
+  await runGatewaySourceDiscovery(base.config);
+  const limit = Buffer.byteLength(JSON.stringify(base.requests[1].messages)) + 700;
+  const state = setup(actions, {files, maxTurns: 2, maxPromptBytes: limit, maxResultBytes: 32768, finalSelectionMenu: true});
+  const result = await runGatewaySourceDiscovery(state.config);
+  const messages = state.requests[1].messages;
+  assert.deepEqual(messages.slice(0, -1), base.requests[1].messages);
+  assert.ok(Buffer.byteLength(JSON.stringify(messages)) <= limit);
+  assert.ok(result.finalSelectionMenuCount > 0 && result.finalSelectionMenuCount < 64);
+  assert.equal(result.finalSelectionMenuOmitted, files.length - result.finalSelectionMenuCount);
+  const tight = setup(actions, {files, maxTurns: 2, maxPromptBytes: limit - 700, maxResultBytes: 32768, finalSelectionMenu: true});
+  const omitted = await runGatewaySourceDiscovery(tight.config);
+  assert.equal(omitted.finalSelectionMenuCount, 0);
+  assert.equal(omitted.finalSelectionMenuSha256, undefined);
+  assert.deepEqual(tight.requests, base.requests);
+});
+
+test('disabled selection menu is byte-identical and invalid options send nothing', async () => {
+  const actions = [{action: 'read', selectors: ['src/value.go']}, select];
+  const base = setup(actions, {maxTurns: 2});
+  const disabled = setup(actions, {maxTurns: 2, finalSelectionMenu: false});
+  await runGatewaySourceDiscovery(base.config);
+  const result = await runGatewaySourceDiscovery(disabled.config);
+  assert.equal(JSON.stringify(disabled.requests), JSON.stringify(base.requests));
+  assert.equal(result.finalSelectionMenu, undefined);
+  const invalid = setup([select], {finalSelectionMenu: 'true'});
+  await assert.rejects(runGatewaySourceDiscovery(invalid.config), /invalid_gateway_discovery/);
+  assert.equal(invalid.requests.length, 0);
+});
