@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Record localized readiness-repair costs, interrupted configuration tests, native requalification and remaining provenance gaps.
+
 - Let Fusion verifiers narrow candidate-source repair context to validated line windows without changing edit ownership or verification.
 
 - Record the interrupted three-arm readiness-diagnostic trial without treating a provider HTTP failure as a quality or cost result.

@@ -1,0 +1,362 @@
+{
+  "schema": 1,
+  "kind": "post-hoc-localized-readiness-development",
+  "prospectiveResultUnchanged": "https://github.com/openclaw/clawrouter/pull/1938",
+  "task": "https://github.com/openclaw/clawrouter/pull/1689",
+  "sourceRevision": "951be0c6a7f9156d985de4706fee29fd434412cc",
+  "referenceRevision": "32b6b93ce7a918dc1b075fd21ab43fecbd87e8ca",
+  "protocol": {
+    "calls": 2,
+    "costMicros": 1094,
+    "requests": [
+      {
+        "id": "short",
+        "qualified": true,
+        "promptTokens": 247,
+        "completionTokens": 28,
+        "costMicros": 27
+      },
+      {
+        "id": "long",
+        "qualified": true,
+        "promptTokens": 14094,
+        "completionTokens": 31,
+        "costMicros": 1067
+      }
+    ],
+    "claim": "Short and realistic-size empty-edit requests worked; cause of the earlier task HTTP400 remains unknown."
+  },
+  "groqLocalized": {
+    "calls": 1,
+    "effort": "low",
+    "completionLimit": 1024,
+    "costMicros": 219,
+    "cacheNeutralMicros": 219,
+    "accepted": false,
+    "rejection": "source_anchor_mismatch"
+  },
+  "effortGrid": {
+    "plannedCells": [
+      "groq-low",
+      "groq-medium",
+      "groq-high",
+      "luna-low"
+    ],
+    "completionLimit": 2048,
+    "calls": 1,
+    "httpStatus": 400,
+    "providerErrorType": "invalid_request_error",
+    "retainedReservationMicros": 991,
+    "completed": false
+  },
+  "sol": {
+    "calls": 1,
+    "observedMicros": 41739,
+    "cacheNeutralMicros": 34744,
+    "publicPassed": 8,
+    "preservationPassed": 58,
+    "expandedDiagnostics": {
+      "exitCode": 1,
+      "removed": true,
+      "sourceUnchanged": true,
+      "candidateSha256": "090f6234470207c4ac028d006db4c3e8c04188240d35f4e42fe1052a4b8ccf31",
+      "tests": 3,
+      "pass": 0,
+      "fail": 3,
+      "skipped": 0,
+      "cancelled": 0,
+      "todo": 0
+    },
+    "acceptedExpandedScope": false,
+    "elapsedMs": 28825.412291,
+    "candidateSha256": "090f6234470207c4ac028d006db4c3e8c04188240d35f4e42fe1052a4b8ccf31"
+  },
+  "luna": {
+    "prefixCalls": 1,
+    "prefixObservedMicros": 2294,
+    "prefixCacheNeutralMicros": 1944,
+    "newCalls": 1,
+    "newObservedMicros": 350,
+    "newCacheNeutralMicros": 350,
+    "composedCalls": 2,
+    "composedObservedMicros": 2644,
+    "composedCacheNeutralMicros": 2294,
+    "humanLocalization": true,
+    "editWindow": {
+      "startLine": 36,
+      "endLine": 44
+    },
+    "publicPassed": 8,
+    "preservationPassed": 58,
+    "expandedDiagnostics": {
+      "exitCode": 1,
+      "removed": true,
+      "sourceUnchanged": true,
+      "candidateSha256": "357d42502f3fa4530f80342dbf93d7ede95117a2120b82a39aac031205fe8893",
+      "tests": 3,
+      "pass": 0,
+      "fail": 3,
+      "skipped": 0,
+      "cancelled": 0,
+      "todo": 0
+    },
+    "acceptedExpandedScope": false,
+    "initialQualification": "inconclusive: seven public passes, one cancelled fixture",
+    "isolatedRecheck": {
+      "passed": 1,
+      "total": 1
+    },
+    "fullRecheck": {
+      "newModelCalls": 0,
+      "initialRun": "inconclusive: one fixture cancelled",
+      "isolatedRetry": {
+        "pass": 1,
+        "tests": 1
+      },
+      "public": {
+        "pass": 8,
+        "tests": 8
+      },
+      "preservation": {
+        "pass": 58,
+        "tests": 58
+      },
+      "qualified": true,
+      "candidateSha256": "357d42502f3fa4530f80342dbf93d7ede95117a2120b82a39aac031205fe8893"
+    },
+    "candidateSha256": "357d42502f3fa4530f80342dbf93d7ede95117a2120b82a39aac031205fe8893"
+  },
+  "positiveControl": {
+    "origin": "manually constructed from Sol output; never a model input or model score",
+    "expandedDiagnostics": {
+      "exitCode": 0,
+      "removed": true,
+      "sourceUnchanged": true,
+      "candidateSha256": "ec0d7d754da178ff606042af7e7cbc316cd84d6a3655b2f6e84df537f76ac42d",
+      "tests": 3,
+      "pass": 3,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "todo": 0
+    }
+  },
+  "costAccounting": {
+    "newStudyCalls": 6,
+    "newStudyKnownMicros": 43402,
+    "newStudyHeldMicros": 991,
+    "newStudyUsedOrReservedMicros": 44393,
+    "includingPriorTrialCalls": 8,
+    "includingPriorTrialKnownMicros": 45696,
+    "includingPriorTrialHeldMicros": 6281,
+    "includingPriorTrialUsedOrReservedMicros": 51977,
+    "prefixChargedAgain": false
+  },
+  "receipts": {
+    "localized-sol-public": {
+      "id": "localized-sol-public",
+      "preservation": false,
+      "exitCode": 0,
+      "tests": 8,
+      "pass": 8,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "verdict": {
+        "valid": true,
+        "passed": true,
+        "assertions": 8
+      },
+      "candidateSha256": "090f6234470207c4ac028d006db4c3e8c04188240d35f4e42fe1052a4b8ccf31",
+      "stdoutSha256": "c4b2936fde273fbf1f3595b61789e113de509552f7775b166324247136b01afd",
+      "stderrSha256": "20c3c6e0f1817fea3174224ff887dd0c3d519e7bd37365351c0e3773d69c28bc",
+      "sourceUnchanged": true,
+      "containerAbsent": true
+    },
+    "localized-sol-preservation": {
+      "id": "localized-sol-preservation",
+      "preservation": true,
+      "exitCode": 0,
+      "tests": 58,
+      "pass": 58,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "verdict": {
+        "valid": true,
+        "passed": true,
+        "assertions": 58
+      },
+      "candidateSha256": "090f6234470207c4ac028d006db4c3e8c04188240d35f4e42fe1052a4b8ccf31",
+      "stdoutSha256": "af274067de0db5386e0b85edf1af5281535ad015e21825f317484e25ee011d82",
+      "stderrSha256": "20c3c6e0f1817fea3174224ff887dd0c3d519e7bd37365351c0e3773d69c28bc",
+      "sourceUnchanged": true,
+      "containerAbsent": true
+    },
+    "recovered-luna-public": {
+      "id": "recovered-luna-public",
+      "preservation": false,
+      "exitCode": 0,
+      "tests": 8,
+      "pass": 8,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "verdict": {
+        "valid": true,
+        "passed": true,
+        "assertions": 8
+      },
+      "candidateSha256": "357d42502f3fa4530f80342dbf93d7ede95117a2120b82a39aac031205fe8893",
+      "stdoutSha256": "0f89eab88c11ab9af993f8df7b138cb1b25375f7c55ba06ce2c9b9f107194b35",
+      "stderrSha256": "20c3c6e0f1817fea3174224ff887dd0c3d519e7bd37365351c0e3773d69c28bc",
+      "sourceUnchanged": true,
+      "containerAbsent": true
+    },
+    "recovered-luna-preservation": {
+      "id": "recovered-luna-preservation",
+      "preservation": true,
+      "exitCode": 0,
+      "tests": 58,
+      "pass": 58,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "verdict": {
+        "valid": true,
+        "passed": true,
+        "assertions": 58
+      },
+      "candidateSha256": "357d42502f3fa4530f80342dbf93d7ede95117a2120b82a39aac031205fe8893",
+      "stdoutSha256": "82b46df74bf2ae51010bc7cee09ece75800af62d3c60279dbb704ba5b3eb05e3",
+      "stderrSha256": "20c3c6e0f1817fea3174224ff887dd0c3d519e7bd37365351c0e3773d69c28bc",
+      "sourceUnchanged": true,
+      "containerAbsent": true
+    }
+  },
+  "artifacts": [
+    {
+      "path": "benchmarks/fusion/candidates/localized-readiness-luna.json",
+      "sha256": "34ca697d2705ddc24caac3b42cb5c54a77707c4675cb88edefa54d8dc0c41667"
+    },
+    {
+      "path": "benchmarks/fusion/candidates/localized-readiness-sol.json",
+      "sha256": "a27833213e7ab920e8228b98c7d74968f300d59deb86bec1ec0cc32f43459ba9"
+    },
+    {
+      "path": "benchmarks/fusion/candidates/localized-readiness-diagnostic-control.json",
+      "sha256": "8366ff0e61c9bcb77fa7ae03abc5b3838439c76e4537f2b4b9f17855f6b4570a"
+    },
+    {
+      "path": "benchmarks/fusion/probes/localized-readiness/postselection.test.mjs",
+      "sha256": "64f512df60b9a700fc9f67462af532833522dfd0481dfdfb200bf98a0d3550fa"
+    }
+  ],
+  "limits": [
+    "Post-hoc human-localized development, not a completed fresh three-arm comparison.",
+    "Original trial and grid remain interrupted; unknown costs remain fully reserved.",
+    "Model-call estimates exclude orchestration/reviewer work and are not invoices.",
+    "Additional diagnostics were designed after source review; the original reference also fails all three.",
+    "No default routing or production candidate promotion.",
+    "Canonical autoreview unavailable; separate bounded source/publication reviews only."
+  ],
+  "callLedger": [
+    {
+      "stage": "original-trial",
+      "model": "openai/gpt-6-luna",
+      "reservationMicros": 33215,
+      "costMicros": 2294,
+      "httpStatus": 200,
+      "requestSha256": "f42d840ba801b44cc4fb4f586a52541515c2c3c3de7c4bd3df718e81bfc2b927"
+    },
+    {
+      "stage": "original-trial",
+      "model": "groq/gpt-oss-20b",
+      "reservationMicros": 5290,
+      "costMicros": null,
+      "httpStatus": 400,
+      "requestSha256": "4a37730f98ce91b5d0ebd56b2cd7d9532d9730e183713dd6e6aa990576c86c50"
+    },
+    {
+      "stage": "protocol",
+      "model": "groq/gpt-oss-20b",
+      "reservationMicros": 222,
+      "costMicros": 27,
+      "httpStatus": 200,
+      "requestSha256": "bbc7ef0d812cca45ee336e3c17fd986b87793cd91f2855360c475a46c4fad122"
+    },
+    {
+      "stage": "protocol",
+      "model": "groq/gpt-oss-20b",
+      "reservationMicros": 4128,
+      "costMicros": 1067,
+      "httpStatus": 200,
+      "requestSha256": "59dc55b095c886a542bebd19cfc7fa6196ee5d2be46c10f5b48b6b03ea275e2e"
+    },
+    {
+      "stage": "localized-control",
+      "model": "groq/gpt-oss-20b",
+      "reservationMicros": 684,
+      "costMicros": 219,
+      "httpStatus": 200,
+      "requestSha256": "da0d564613b21b949bece55377a5fcc6e5755c2a2660c2e16bc926377f45e815"
+    },
+    {
+      "stage": "localized-control",
+      "model": "openai/gpt-6.1-sol",
+      "reservationMicros": 1992930,
+      "costMicros": 41739,
+      "httpStatus": 200,
+      "requestSha256": "2ef56de533edf30ee15154644fc161619cfa0ab8ecd908925a96d2d4285bf34c"
+    },
+    {
+      "stage": "effort-grid",
+      "model": "groq/gpt-oss-20b",
+      "reservationMicros": 991,
+      "costMicros": null,
+      "httpStatus": 400,
+      "requestSha256": "ddee06572962b5a3864911272206ec48383edb90131894b3e1ceaa009e52a20b"
+    },
+    {
+      "stage": "luna-correction",
+      "model": "openai/gpt-6-luna",
+      "reservationMicros": 5583,
+      "costMicros": 350,
+      "httpStatus": 200,
+      "requestSha256": "9abce7021b32473a4df9330d2d20a0625400a0f3e25b8796fea0027168b49c53"
+    }
+  ],
+  "stageBindings": [
+    {
+      "stage": "original-trial",
+      "ledgerSha256": "2cf4f5ee6dfd58a62dfd0a44b7bdce97a770ffbba20e369ca1003c1846dee8a8",
+      "planSha256": "84ccafec4dfcbff0cc0ba292a620fefc1221feb78b8884bd13299a8c6a8e064b"
+    },
+    {
+      "stage": "protocol",
+      "ledgerSha256": "4b93b7803d5b58d0c54ceaf749e43877ad6e84c0dd052494302a0e5bdc2b19f9",
+      "planSha256": "d6234f24d21e8219ec7d55b44f2379f84400344caa196e86fa579a8a3a4f7998"
+    },
+    {
+      "stage": "localized-control",
+      "ledgerSha256": "f1f30b227d385d57ba2bb0ac6d4f2c4c50e3bcf70714b81e07bb58c2d3ecad79",
+      "planSha256": "433c4b1e3fad78f43a343e0f3190760e4226bd4c6645c479369939f9cb98557d"
+    },
+    {
+      "stage": "effort-grid",
+      "ledgerSha256": "c0f5ef4877e8114a9d73719b1c736cea795e84881c204dec7f23b8571ad6f8a2",
+      "planSha256": "a63fd657a1f6aab76101848ac7ce331306ca95faf643a5706caabab2a28f0e5e"
+    },
+    {
+      "stage": "luna-correction",
+      "ledgerSha256": "9c9fe12683f8d6af17e74e8c57ad0dd80740e82670bfe5057b4b827b61689875",
+      "planSha256": "6c646b6397e388e601df6cfa1f7199fc54a1741c40bab771b1dedb7daa6a349c"
+    }
+  ],
+  "costUnit": "microUSD",
+  "nativeContainersAbsent": 18
+}
