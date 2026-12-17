@@ -1,0 +1,134 @@
+{
+  "schema": 1,
+  "task": "https://github.com/openclaw/clawrouter/pull/1134",
+  "sourceRevision": "52d8239cfe4a9de082b224c682a7c7fa1978c46c",
+  "referenceRevision": "5c8d2012eb7e047ca67e615839b5bc6fdb4b3223",
+  "kind": "posthoc-development-recovery",
+  "freshPolicyGain": false,
+  "defaultPolicyPromoted": false,
+  "costBasis": "gateway_client_estimate_not_invoice",
+  "recovery": {
+    "model": "openai/gpt-6-luna",
+    "calls": 21,
+    "observedMicros": 49104,
+    "cacheNeutralMicros": 40769,
+    "public": {
+      "passed": 22,
+      "total": 22
+    },
+    "preservation": {
+      "passed": 11,
+      "total": 11
+    },
+    "sourceReview": "accepted_no_remaining_P0_P2",
+    "candidate": "benchmarks/fusion/candidates/native-rehearsal-recovered.json",
+    "nativeCandidateSha256": "8f010f5fca7fd99535b3b2d63331939fa71c0c337742e27d19e8ac740b0f4819"
+  },
+  "control": {
+    "model": "openai/gpt-6.1-sol",
+    "calls": 1,
+    "observedMicros": 55369,
+    "cacheNeutralMicros": 48594,
+    "originalPublic": {
+      "passed": 18,
+      "total": 18
+    },
+    "preservation": {
+      "passed": 11,
+      "total": 11
+    },
+    "expandedPublic": {
+      "passed": 20,
+      "total": 22
+    },
+    "candidate": "benchmarks/fusion/candidates/native-rehearsal-control.json",
+    "nativeCandidateSha256": "560111281c2a786699dae7dbb160a08739e556c2c336fc6f46cc8b35edc4c4e0"
+  },
+  "stages": [
+    {
+      "stage": "V796",
+      "newCalls": 4,
+      "observedMicros": 10869,
+      "cacheNeutralMicros": 9302,
+      "outcome": "5/18 draft; joint compile failure"
+    },
+    {
+      "stage": "V797",
+      "newCalls": 1,
+      "observedMicros": 3626,
+      "cacheNeutralMicros": 2985,
+      "outcome": "compile failure"
+    },
+    {
+      "stage": "V798",
+      "newCalls": 1,
+      "observedMicros": 2577,
+      "cacheNeutralMicros": 2158,
+      "outcome": "3/18"
+    },
+    {
+      "stage": "V799",
+      "newCalls": 3,
+      "observedMicros": 6937,
+      "cacheNeutralMicros": 5671,
+      "outcome": "11/18 then15/18"
+    },
+    {
+      "stage": "V800",
+      "newCalls": 3,
+      "observedMicros": 5876,
+      "cacheNeutralMicros": 4789,
+      "outcome": "17/18; preservation0/11"
+    },
+    {
+      "stage": "V802",
+      "newCalls": 3,
+      "observedMicros": 6196,
+      "cacheNeutralMicros": 5093,
+      "outcome": "two compile failures"
+    },
+    {
+      "stage": "V803",
+      "newCalls": 3,
+      "observedMicros": 6457,
+      "cacheNeutralMicros": 5355,
+      "outcome": "anchor rejection; indentation replay19/19 and11/11"
+    },
+    {
+      "stage": "V804",
+      "newCalls": 2,
+      "observedMicros": 4283,
+      "cacheNeutralMicros": 3521,
+      "outcome": "22/22 and11/11; source-review stage defect"
+    },
+    {
+      "stage": "V805",
+      "newCalls": 1,
+      "observedMicros": 2283,
+      "cacheNeutralMicros": 1895,
+      "outcome": "22/22 and11/11; source review accepted"
+    }
+  ],
+  "limitations": [
+    "The task, public tests and policy were developed across iterations.",
+    "Public fixture corrections and new lifecycle probes were added after observing candidates.",
+    "Source-review feedback informed subsequent model calls.",
+    "No fresh held-out policy or latency gain is established.",
+    "Native qualification used disposable Node children with mocked RPC/control; no hosted deployment or actual native protocol qualification.",
+    "Local validation, fixture development and review are unpriced."
+  ],
+  "artifacts": {
+    "benchmarks/fusion/candidates/native-rehearsal-recovered.json": "ae053a861f89ce28a957534bd955d3810728d0023af18b04cbdaae2f9913f695",
+    "benchmarks/fusion/candidates/native-rehearsal-control.json": "253ce9e624b022aa4940feec8cbceaa4c77b6f43ea87d37b50ce161d83d0f6fd",
+    "benchmarks/fusion/probes/native-rehearsal/actions.test.mjs": "8e754abd772b8ed4eed94337fd526910b129821e6c128e3b8f234f693e466093",
+    "benchmarks/fusion/probes/native-rehearsal/canonical-loader.mjs": "d56685e64ea9c9f0a0d989f37a76f741e30c5529d33c0565cb5fa31f45e2c122",
+    "benchmarks/fusion/probes/native-rehearsal/client.test.mjs": "0de1e4b0f280d9ef29567f5856a5a0e7801fbaaecde53a4457f4fe00c24a3a12",
+    "benchmarks/fusion/probes/native-rehearsal/fixtures/catalog.mjs": "eb190ae38c2fecde1ba10f2ce6506b5bd6012518d0c606ad2739e446203ebe4b",
+    "benchmarks/fusion/probes/native-rehearsal/fixtures/control.mjs": "327c181ad11313f0bbef62e489fabc74a6cd6121986ed2ab2d0d1fc07ed8ea17",
+    "benchmarks/fusion/probes/native-rehearsal/fixtures/idle-peer.mjs": "3de5769d76b3642ef6e437d68d5b4e84e196dba7bfe4005b6032b1b23da31629",
+    "benchmarks/fusion/probes/native-rehearsal/fixtures/native-client.mjs": "8a6137e5cc02ea8be0325e28d7d09cf4670f83bf3aa7bfb93bed4681ef56e938",
+    "benchmarks/fusion/probes/native-rehearsal/fixtures/runtime.mjs": "dd4e5423e411ad9d590e178e215b5c1dccd32987fca4668a8706850fd283969d",
+    "benchmarks/fusion/probes/native-rehearsal/helpers/native-codex.mjs": "b879c072a03feeb06d949ba9ae59ec2499e5cbd30ba2d54cc1ce08415241514a",
+    "benchmarks/fusion/probes/native-rehearsal/loader.mjs": "52073188f00c74ecf1c7c3242d9dd7f1a56faa449030ba36b732108298984e23"
+  }
+}
