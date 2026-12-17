@@ -50,3 +50,17 @@ call and sends one complete request to the fallback model. It uses the same
 source contract, verifier, accounting and optional fallback correction.
 `strategy: 'scoped'` is the default. Compare actual attempt costs; the joint
 control's skipped initial phase has zero model calls and zero cost.
+
+To continue saved work, supply `resumeInitialOperations` with `sourceRevision`,
+`creationContractSha256`, `expectedDigests`, and `workers` containing each saved
+`{ id, path, operations: { edits, creations } }` batch. The complete saved
+transaction must still satisfy the current roster, anchors, absence contract and
+shared quotas. Validation happens before any model call; the real verifier runs
+once on the resumed candidate. This option requires the scoped strategy.
+
+A failed resumed candidate can use the same bounded worker corrections, keeping
+unaffected peer operations, then the normal joint fallback. Saved context is
+explicitly labeled in correction requests. The result includes a hash-bound
+`resumedInitialOperations` marker and reports only new-call costs. Callers must
+retain and attribute earlier usage separately; resuming never settles an old
+reservation or makes prior generation free.
