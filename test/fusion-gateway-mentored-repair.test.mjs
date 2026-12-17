@@ -497,3 +497,82 @@ test('invalid revision caps fail before verification or spending', async () => {
     assert.equal(config.ledger.total(), 0);
   }
 });
+
+test('complete-file revisions expose only grounded files and preserve the remaining candidate', async () => {
+  const {config, requests} = setup({answer: (body, call) => {
+    if (call === 1) return {findings: [{path: 'a.js', startLine: 1, quote: 'new', reason: 'Fix.'}]};
+    const prompt = JSON.parse(body.messages[1].content);
+    assert.deepEqual(prompt.editableFiles.map(file => file.path), ['a.js']);
+    assert.equal(prompt.editableFiles[0].content, 'new');
+    assert.match(prompt.editableFiles[0].sha256, /^[a-f0-9]{64}$/);
+    assert.equal(body.response_format.json_schema.schema.properties.files.minItems, 1);
+    assert.match(body.messages[0].content, /complete corrected contents/i);
+    return {files: [{path: 'a.js', content: 'fixed\nwith another line\n'}]};
+  }});
+  config.task.editPaths.push('b.js');
+  config.originals.push({path: 'b.js', content: 'preserved'});
+  config.files.push({path: 'b.js', content: 'preserved'});
+  const result = await runGatewayMentoredRepair({...config, editFormat: 'full-file'});
+  assert.equal(result.passed, true);
+  assert.deepEqual(result.files, [{path: 'a.js', content: 'fixed\nwith another line\n'}, {path: 'b.js', content: 'preserved'}]);
+  assert.equal(result.revisionContext.mode, 'full-file');
+  assert.equal(requests.length, 2);
+});
+
+test('complete-file revisions reject missing, duplicate, ungrounded and oversized files', async () => {
+  for (const payload of [
+    {files: []}, {files: [{path: 'b.js', content: 'wrong'}]},
+    {files: [{path: 'a.js', content: 'one'}, {path: 'a.js', content: 'two'}]},
+    {files: [{path: 'a.js', content: 'fixed', extra: true}]},
+    {files: [{path: 'a.js', content: 'x'.repeat(65537)}]},
+    {files: [{path: 'a.js', content: 'fixed'}], extra: true}, {edits: []},
+  ]) {
+    const {config, requests} = setup({answer: (_, call) => call === 1
+      ? {findings: [{path: 'a.js', startLine: 1, quote: 'new', reason: 'Fix.'}]} : payload});
+    config.task.editPaths.push('b.js');
+    config.originals.push({path: 'b.js', content: 'preserved'});
+    config.files.push({path: 'b.js', content: 'preserved'});
+    const result = await runGatewayMentoredRepair({...config, editFormat: 'full-file', maxRepairAttempts: 0});
+    assert.equal(result.passed, false);
+    assert.equal(result.files, null);
+    assert.equal(result.admissions.at(-1).reason, 'invalid_edits');
+    assert.equal(requests.length, 2);
+  }
+});
+
+test('complete-file revision wire overhead is capped before reservation', async () => {
+  const {config, requests} = setup({answer: () => ({findings: [{path: 'a.js', startLine: 1, quote: 'new', reason: 'Fix.'}]})});
+  const base = config.transport;
+  config.transport = {...base, prepare(body) {
+    const handle = base.prepare(body);
+    return body.response_format.json_schema.name === 'mentor_revision' ? {...handle, requestBytes: 32769} : handle;
+  }};
+  const result = await runGatewayMentoredRepair({...config, editFormat: 'full-file'});
+  assert.equal(result.passed, false);
+  assert.equal(result.admissions.at(-1).reason, 'revision_context_too_large');
+  assert.equal(requests.length, 1);
+  assert.equal(config.ledger.attempts.length, 1);
+});
+
+test('complete-file mode rejects incompatible edit mechanics before spending', async () => {
+  for (const option of [{revisionContextLines: 0}, {relocateUniqueSearch: true},
+    {preserveLineBoundaries: true}, {completeLineIndentation: true}]) {
+    const {config, requests} = setup();
+    config.verify = () => assert.fail('no verification');
+    await assert.rejects(runGatewayMentoredRepair({...config, editFormat: 'full-file', ...option}), /invalid_gateway_mentor/);
+    assert.equal(requests.length, 0);
+    assert.equal(config.ledger.total(), 0);
+  }
+});
+
+test('a failed complete-file revision cannot reuse its changed quote for another call', async () => {
+  const {config, requests} = setup({answer: (_, call) => call === 1
+    ? {findings: [{path: 'a.js', startLine: 1, quote: 'new', reason: 'Fix.'}]}
+    : {files: [{path: 'a.js', content: 'still wrong'}]}});
+  config.verify = async (_, {phase}) => ({valid: true, passed: phase === 'mentor-initial', compilerPassed: true, assertions: 1});
+  const result = await runGatewayMentoredRepair({...config, editFormat: 'full-file'});
+  assert.equal(result.passed, false);
+  assert.equal(result.files, null);
+  assert.equal(result.admissions.at(-1).reason, 'stale_revision_findings');
+  assert.equal(requests.length, 2);
+});

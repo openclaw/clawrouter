@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Allow opt-in complete-file Fusion mentor revisions while preserving grounded file scope and full-candidate verification.
+
 - Record the complete grounded-window Fusion cohort, including rejected revisions, official-check failures and an unresolved provider decoding error.
 
 - Let Fusion critics and revision workers use independent request-size limits, preserving pre-reservation checks.

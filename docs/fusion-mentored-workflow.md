@@ -127,3 +127,24 @@ worker request bounded. Both request and transformed wire sizes must fit before
 reservation. This also works for full-file revisions. Omission or `null` retains
 the existing behavior: windowed revisions inherit the critic cap and full-file
 revisions have no additional local cap.
+
+## Complete-file revisions
+
+Use `editFormat: 'full-file'` in `runGatewayMentoredRepair`, or
+`mentor.editFormat` in the scoped CLI, to return complete corrected files instead
+of line-range or search-based edits. The worker receives literal source only for
+files named by grounded findings, with each current file's hash. Its response
+must contain every requested file exactly once, with at most 64 KiB per file.
+Other candidate files are preserved and the complete candidate is verified.
+
+This mode does not accept `revisionContextLines` or line-edit mechanics. The CLI
+keeps those mechanics for its initial workers and disables them for complete-file
+revisions. The complete revision request, including transformed wire overhead,
+is bounded by `maxRevisionContextBytes`, or `maxContextBytes` when omitted. A
+failed revision cannot reuse a finding whose exact source quote has changed.
+Defaults remain search-based edits.
+
+One known-case diagnostic using a complete-file response passed compiler,
+original, public and official checks after a line-range candidate failed. It is
+not a fresh comparison or evidence of a general quality gain. This mode remains
+opt-in for further evaluation.
