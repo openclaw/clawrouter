@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Record a fresh Axios verification miss and a blind-critic repair that fixes one edge case but still fails full acceptance.
+
 - Record the third fixed Axios case as excluded before inference because its reference changes the frozen serializer interfaces.
 
 - Record a second fixed-order Axios cheap-first result with header-array regression checks, complete costs and reproducible patches.

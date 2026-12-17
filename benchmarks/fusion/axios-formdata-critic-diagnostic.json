@@ -1,0 +1,121 @@
+{
+  "schema": 1,
+  "kind": "post-outcome-blind-critic-diagnostic",
+  "prospective": false,
+  "promotion": false,
+  "initialTrial": "axios-formdata-report.json",
+  "policy": {
+    "kind": "post-outcome-blind-critic-diagnostic",
+    "selection": "Known V889 cheap candidate failed held-out qualification; not a fresh prospective comparison.",
+    "originalResultUnchanged": true,
+    "instructionSource": "unchanged pre-reference contract.json",
+    "modelInputExcludes": [
+      "official tests",
+      "reference patch",
+      "held-out output",
+      "independent source-audit findings",
+      "strong candidate"
+    ],
+    "mentor": "openai/gpt-6.1-sol",
+    "worker": "openai/gpt-6-luna",
+    "mentorReasoningEffort": "low",
+    "workerReasoningEffort": "medium",
+    "maxCompletionTokens": 2048,
+    "maxContextBytes": 32768,
+    "maxCalls": 2,
+    "stageBudgetMicros": 2000000,
+    "priorBudget": "budget-reconciliation-20261217-fresh-axios-v889.json",
+    "initialCostMicros": 0,
+    "allowRerolls": false,
+    "sealBeforeHeldout": true
+  },
+  "calls": 2,
+  "incrementalCostMicros": 5266,
+  "totalPathCostMicros": 7228,
+  "usage": [
+    {
+      "id": "mentor-review",
+      "costMicros": 4046,
+      "cacheNeutralMicros": 4046
+    },
+    {
+      "id": "worker-revision",
+      "costMicros": 1220,
+      "cacheNeutralMicros": 1040
+    }
+  ],
+  "unknownMicros": 0,
+  "reviewStatus": "findings",
+  "findingCount": 1,
+  "nativeEdge": {
+    "cheap": {
+      "pass": 0,
+      "fail": 1,
+      "testCount": 1,
+      "stdoutSha256": "0c0abfdb52b3926179269d4d47262ff046d0db3219ce5ac42c54c0fe8e5532be"
+    },
+    "revised": {
+      "pass": 1,
+      "fail": 0,
+      "testCount": 1,
+      "stdoutSha256": "00805ce4c86d4d5d7fe713b0329ddb7736894c65403d04d95a4b65107d2929db"
+    },
+    "strong": {
+      "pass": 1,
+      "fail": 0,
+      "testCount": 1,
+      "stdoutSha256": "9fc6968a47b7fd924427a38eaf5a8953eafe18f444536a3f1026e4f402ba34dc"
+    }
+  },
+  "syntaxPassed": true,
+  "originalPassed": 41,
+  "publicPassed": 14,
+  "officialAndOriginalPassed": 43,
+  "officialAndOriginalTotal": 44,
+  "accepted": false,
+  "candidateBundleSha256": "45bf43524056067d2f012a1cc6c8891b97b572e44862e5b8f6058a4fad8e8bee",
+  "fileSha256": {
+    "lib/utils.js": "f923e5604d69362b1898ad40e4d4c8ef92ca8131cb176d11b3d89a58526a94c4"
+  },
+  "conclusion": "Critic and worker repaired the native-instance edge case, confirmed by a post-outcome source-audit probe. The existing official failure remains, so full task acceptance and general fusion gain are not established.",
+  "modelInputBoundary": "Unchanged pre-reference task, original/cheap source windows and visible verification. No official tests, reference patch, held-out output, independent source finding or strong candidate supplied.",
+  "posthocProbeBoundary": "Authored after diagnosis; never supplied to the model; not counted as held-out benchmark success.",
+  "campaignRemainingMicros": 38605209,
+  "totalCaseResearchCostMicros": 40684,
+  "totalCohortAndDiagnosticResearchCostMicros": 91286,
+  "artifacts": [
+    {
+      "path": "axios-formdata-revised.patch",
+      "sha256": "5f0724bbbacbf80e2c36f3659ab98b64f436be546e3df98d21b801a472c24eec"
+    },
+    {
+      "path": "axios-formdata-native-edge.mjs",
+      "sha256": "59a6b003c83a3b4fba9535f60ffc1c049c3a3b5f66339530e63fe6359e1cd53d"
+    },
+    {
+      "path": "axios-formdata-critic-findings.json",
+      "sha256": "9c07bb8c917163101d85cbffde199b84dc1ffbfbca56159d0d9828c0604af071"
+    }
+  ],
+  "evidenceHashes": {
+    "policy": "e854b6e2d350987d27b0e22c9434b4747cec7bbb5491622d4fe2f3a46c36bcba",
+    "freeze": "c1884e021d3c37982d85638bf33ab92fa71131bac423607d92167679f055c95e",
+    "driver": "23742f100107cfb7ff4b4f75efeb11d68b879345afa50a1885b45dee1ad7d7d5",
+    "result": "63ccb4aa39118b788b9136e6e7a7c3357da5d066265aff28bcef271f0ea5690f",
+    "ledger": "7ffd0b789f563eac7ce2b8e86e2b237b188df444cfed3a575d15dc4cc4de8146",
+    "responses": "ce1ab9b69d053ae8d6ef43d88623ad792f3383f503af5b52a8a0ae330fa9a391",
+    "selection": "45bf43524056067d2f012a1cc6c8891b97b572e44862e5b8f6058a4fad8e8bee",
+    "selectionSeal": "819e52c159e0278319dc78c6656501f864b1299c5952c3c282fc445678e72895",
+    "edgeFreeze": "5635a818804c3d111b6346c97a4ade9bc9c6d7c27105927648182610ee3d7fad"
+  },
+  "environment": {
+    "allCaseNativeContainersRetired": 23,
+    "allCaseNativeWorkspacesRemoved": 23
+  },
+  "sourceReview": {
+    "complete": true,
+    "type": "independent narrative source review",
+    "fixed": "Native FormData recognition now precedes append gating.",
+    "remaining": "P2: binary values exposing append still reach their own toString; the legacy fallback lacks an object-kind restriction."
+  }
+}

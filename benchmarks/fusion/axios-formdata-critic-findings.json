@@ -1,0 +1,10 @@
+{
+  "findings": [
+    {
+      "path": "lib/utils.js",
+      "startLine": 192,
+      "quote": "  return thing && isFunction(thing.append) && (",
+      "reason": "This applies the append requirement to native FormData as well as duck-typed values. A native FormData instance with an overridden or shadowed append property (for example, `const data = new FormData(); data.append = undefined`) is now rejected even though it still passes `instanceof FormData` and remains valid for native dispatch. Keep the native-instance check outside the append-gated duck-typing branch to preserve native FormData detection as requested."
+    }
+  ]
+}

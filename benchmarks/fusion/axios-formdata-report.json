@@ -1,0 +1,174 @@
+{
+  "schema": 1,
+  "kind": "fresh-axios-cheap-conditional-critic",
+  "task": "https://github.com/axios/axios/pull/5661",
+  "issue": "https://github.com/axios/axios/issues/5659",
+  "base": "0abc70564746496eb211bbd951041b4655aec268",
+  "fixedOrdinal": 4,
+  "promotion": false,
+  "generalCapabilityGainDemonstrated": false,
+  "policy": {
+    "kind": "fresh-axios-cookie-cheap-critic-comparison",
+    "selection": "fixed ordinal4 before task/reference content; keep all outcomes",
+    "cheapModel": "openai/gpt-6-luna",
+    "criticModel": "openai/gpt-6.1-sol",
+    "strongModel": "openai/gpt-6.1-sol",
+    "cheapInitialAttempts": 1,
+    "criticAttempts": 1,
+    "workerOnlyForAdmittedNonemptyFindings": true,
+    "workerRevisionAttempts": 1,
+    "strongIndependentAttempts": 1,
+    "maximumModelCalls": 4,
+    "outputTokens": 4096,
+    "criticOutputTokens": 2048,
+    "criticContextBytes": 32768,
+    "stageBudgetMicros": 4000000,
+    "priorBudget": "budget-reconciliation-20261217-fresh-axios-v887.json",
+    "feedback": "compiler plus 41 original and 14 public checks; no oracle feedback",
+    "selectionBeforeHeldout": true,
+    "defaultPromotion": false,
+    "criticOnlyAfterConclusiveVisibleFailure": true,
+    "visibleFailureKinds": [
+      "compiler",
+      "original-tests",
+      "public-tests"
+    ],
+    "fixedOrdinal": 4,
+    "instanceId": "axios__axios-5661",
+    "clarifiesOriginalPolicySha256": "751e6b20f74e91bece38f3929081d25a79548f4fa01b96a0576eb4c0d591b9de"
+  },
+  "scope": {
+    "editPaths": [
+      "lib/utils.js"
+    ],
+    "originalTests": 41,
+    "publicTests": 14,
+    "officialAndOriginalTests": 44,
+    "officialNewTests": 3,
+    "fullRepositorySuite": false
+  },
+  "qualification": {
+    "baseline": {
+      "syntaxPassed": true,
+      "originalPassed": 41,
+      "publicPassed": 6,
+      "officialAndOriginalPassed": 42
+    },
+    "reference": {
+      "syntaxPassed": true,
+      "originalPassed": 41,
+      "publicPassed": 14,
+      "officialAndOriginalPassed": 44
+    }
+  },
+  "calls": 2,
+  "costMicros": 35418,
+  "usage": [
+    {
+      "id": "cheap-initial",
+      "costMicros": 1962,
+      "cacheNeutralMicros": 1658
+    },
+    {
+      "id": "strong-initial",
+      "costMicros": 33456,
+      "cacheNeutralMicros": 27370
+    }
+  ],
+  "unknownMicros": 0,
+  "arms": {
+    "cheap": {
+      "calls": 1,
+      "costMicros": 1962,
+      "cacheNeutralMicros": 1658,
+      "syntaxPassed": true,
+      "originalPassed": 41,
+      "publicPassed": 14,
+      "officialAndOriginalPassed": 43,
+      "officialAndOriginalTotal": 44,
+      "accepted": false,
+      "candidateBundleSha256": "8adc5eaddb1a7d3846f6ea7f7d9117df7b63dc23a56aeec8c87c41aa1e34e69c",
+      "fileSha256": {
+        "lib/utils.js": "650f7f12eb49082556a9da948996bef165a0ec57fd01275cf2022051231c39f3"
+      },
+      "oracleStdoutSha256": "af4884e6bff5e87ad949edad4e24fe8e4c5601206d86335de5b43fe97f7fd6ab"
+    },
+    "strong": {
+      "calls": 1,
+      "costMicros": 33456,
+      "cacheNeutralMicros": 27370,
+      "syntaxPassed": true,
+      "originalPassed": 41,
+      "publicPassed": 14,
+      "officialAndOriginalPassed": 44,
+      "officialAndOriginalTotal": 44,
+      "accepted": true,
+      "candidateBundleSha256": "9b8a2f42348de645aee73a6d2bb8b9f20d0c6b7550e9bb77099a39d7f4d71df7",
+      "fileSha256": {
+        "lib/utils.js": "1bf02d70d0bfe52571d783f6da560fb2c055df2388795db25549177b7aff7d9b"
+      },
+      "oracleStdoutSha256": "7ea3a0d01e58b739a722c0a14ce1dc89152e72866dfc121e4ab47a81c4e127eb"
+    }
+  },
+  "criticCalled": false,
+  "revisionCalled": false,
+  "fallbackUsed": false,
+  "selectedPolicy": "cheap",
+  "selectedPolicyAccepted": false,
+  "sourceReview": {
+    "complete": true,
+    "cheap": "P2: append check before native instanceof rejects a native FormData instance with non-callable append. Separate official failure also rejects cheap candidate.",
+    "strong": "No P0-P2 issue within fixed runtime scope."
+  },
+  "costBasis": "Client-side gateway usage estimates, not invoices; excludes local execution, orchestration and independent source review. Lower cost does not count as a quality-matched saving when acceptance fails.",
+  "campaignRemainingMicros": 38610475,
+  "artifacts": [
+    {
+      "path": "axios-formdata-cheap.patch",
+      "sha256": "729f9ff519b57e38e3669cffff879894f2ede0b2fe6b375c6bd44ddad7866b7a"
+    },
+    {
+      "path": "axios-formdata-strong.patch",
+      "sha256": "0c9013171f98698962426c16c1d08dfdfa037094f409adc17ebea882d7704971"
+    },
+    {
+      "path": "axios-formdata-reference.patch",
+      "sha256": "2146e1fedd07dfa06ef673bc20db3bc09fd71e79a7f68c1aaafcbd89adbc8b26"
+    },
+    {
+      "path": "axios-formdata-official-tests.patch",
+      "sha256": "c486f9ca4a546f9eecc91834da10e6bca7fa3e80bde43ef0fdfdbabafa3f6563"
+    },
+    {
+      "path": "axios-formdata-public.mjs",
+      "sha256": "904b3f22b7476da59796361e487cb50def5b0328b91facc14e9f7ea84ed8c7c4"
+    }
+  ],
+  "evidenceHashes": {
+    "contract": "0e6e09b897a1285d60d09f1bed174e76bad2c926b966f8c927edf004da0d9a53",
+    "preReferenceFreeze": "bf80be94a9c66af5f589347b467cdcb2bc4ac89947d5e7d4161efe9ef4a1319a",
+    "inferenceFreeze": "84b3d4d8d4769b442ca59dade0454be9c549d4948fe2af14161e7fe149372fd2",
+    "baseline": "c873aca48c90713de5fb6f97f6c26adde16a9bed7e093952ef5627f3265a8a8f",
+    "oracleQualification": "1e3bdc96465026c5481347074e79e0ec08e9c9dda615b032d06406b64202be63",
+    "result": "8b52809c0ac82ab0abbe297c486540b1267e26f07abd67a4e1c5a86f87777c48",
+    "ledger": "b3cb754891ce30684ea3ee59ac212247ec2851b58b27729a66b01f987f432c8e",
+    "responses": "8f545c754705c852c88c4a29ee52fde678b9c7542ebba2fb847a6485c5460514",
+    "selection": "c83025fc3c195f9281b069028b7959af400cfbf629efda0b38f14a5c3bdf24b0",
+    "selectionSeal": "6921efbbaed28089cca6b5bea4224aa0a37824691b99a89b2738a00073d98976",
+    "dependencyReuse": "22bdbfa859f6d880310001c29fc7acaac60914c4492d025b8fd98c169114771d"
+  },
+  "environment": {
+    "node": "v24.22.1",
+    "os": "linux/arm64",
+    "network": "none during test phases",
+    "sourceAndDependenciesReadOnly": true,
+    "dependencyReuse": "Existing 732-entry dependency inventory; same four roots, 95 dependency edges and 86 canonical package identities.",
+    "originalTrialNativeContainersRetired": 16
+  },
+  "postOutcomeDiagnostic": "axios-formdata-critic-diagnostic.json",
+  "source": {
+    "archiveSha256": "393422cbe4af21832042570fcbe77ab29b756586bfb313b3fd39062499be4efc",
+    "archiveBytes": 927040,
+    "fileCount": 222
+  }
+}

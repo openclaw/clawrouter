@@ -1,0 +1,15 @@
+--- a/lib/utils.js
++++ b/lib/utils.js
+@@ -191,8 +191,10 @@
+   const pattern = '[object FormData]';
+   return thing && (
+     (typeof FormData === 'function' && thing instanceof FormData) ||
+-    toString.call(thing) === pattern ||
+-    (isFunction(thing.toString) && thing.toString() === pattern)
++    (isFunction(thing.append) && (
++      toString.call(thing) === pattern ||
++      (isFunction(thing.toString) && thing.toString() === pattern)
++    ))
+   );
+ }
+ 
