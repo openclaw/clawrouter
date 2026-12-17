@@ -1,0 +1,231 @@
+{
+  "schema": 1,
+  "kind": "fresh-fixed-order-dayjs-context-comparison",
+  "task": "https://github.com/iamkun/dayjs/pull/1470",
+  "issue": "https://github.com/iamkun/dayjs/issues/1465",
+  "base": "0fdac93ff2531542301b76952be9b084b2e2dfa0",
+  "ordinalInCohort": 4,
+  "runtimeCommit": "1e63c57c920db1acc64345215d15437c3c5cc5b8",
+  "promotion": false,
+  "generalCapabilityGainDemonstrated": false,
+  "calls": 4,
+  "costMicros": 53005,
+  "usage": [
+    {
+      "id": "cheap-initial",
+      "costMicros": 1792,
+      "cacheNeutralMicros": 1479
+    },
+    {
+      "id": "mentor-review",
+      "costMicros": 15206,
+      "cacheNeutralMicros": 12192
+    },
+    {
+      "id": "mentor-review",
+      "costMicros": 3386,
+      "cacheNeutralMicros": 2736
+    },
+    {
+      "id": "strong-initial",
+      "costMicros": 32621,
+      "cacheNeutralMicros": 26378
+    }
+  ],
+  "policy": {
+    "cheapModel": "openai/gpt-6-luna",
+    "criticModel": "openai/gpt-6.1-sol",
+    "strongModel": "openai/gpt-6.1-sol",
+    "maximumModelCalls": 6,
+    "outputTokens": 4096,
+    "criticOutputTokens": 2048,
+    "criticContextBytes": 32768,
+    "stageBudgetMicros": 4100000,
+    "priorBudget": "budget-reconciliation-20261217-dayjs-order-v899.json",
+    "criticOrder": [
+      "full",
+      "changed"
+    ],
+    "contextModes": {
+      "changed": "changed-regions",
+      "full": "prefer-full-after"
+    },
+    "deduplication": "identical initial context projections and review settings share one result; record overlapping logical costs",
+    "caseOrdinal": 4,
+    "budgetReallocation": "Core-file request is larger; reuse part of the excluded third row allocation. Cohort remains capped at16000000 and existing campaign remainder; six-call limit unchanged."
+  },
+  "context": {
+    "full": {
+      "status": "ready",
+      "bytes": 13995,
+      "requestBytes": 18731,
+      "wireBytes": 18752,
+      "maxBytes": 32768,
+      "selection": {
+        "requestedMode": "prefer-full-after",
+        "selectedMode": "full-after"
+      },
+      "coverage": {
+        "scope": "editable-candidate-only",
+        "kind": "full-candidate",
+        "changedPaths": [
+          "src/index.js"
+        ],
+        "omittedUnchangedPaths": []
+      }
+    },
+    "changed": {
+      "status": "ready",
+      "bytes": 908,
+      "requestBytes": 5144,
+      "wireBytes": 5165,
+      "maxBytes": 32768,
+      "coverage": {
+        "scope": "editable-candidate-only",
+        "kind": "all-changed-regions",
+        "changedPaths": [
+          "src/index.js"
+        ],
+        "omittedUnchangedPaths": [
+          "src/locale/en.js",
+          "src/plugin/updateLocale/index.js"
+        ]
+      }
+    }
+  },
+  "reviews": {
+    "full": {
+      "status": "empty",
+      "findingCount": 0,
+      "costIncludingSharedCheapMicros": 16998
+    },
+    "changed": {
+      "status": "empty",
+      "findingCount": 0,
+      "costIncludingSharedCheapMicros": 5178
+    }
+  },
+  "scope": {
+    "untouchedOriginalTests": 58,
+    "publicTests": 10,
+    "officialAndOriginalTests": 59,
+    "countsOverlap": true,
+    "fullRepositorySuite": false,
+    "editPaths": [
+      "src/index.js",
+      "src/locale/en.js",
+      "src/plugin/updateLocale/index.js"
+    ],
+    "overrideDomain": "nonempty strings"
+  },
+  "scores": {
+    "cheap": {
+      "publicAndOriginalPassed": true,
+      "officialPass": 59,
+      "officialFail": 0,
+      "officialAccepted": true
+    },
+    "changed": {
+      "publicAndOriginalPassed": true,
+      "officialPass": 59,
+      "officialFail": 0,
+      "officialAccepted": true
+    },
+    "full": {
+      "publicAndOriginalPassed": true,
+      "officialPass": 59,
+      "officialFail": 0,
+      "officialAccepted": true
+    },
+    "strong": {
+      "publicAndOriginalPassed": true,
+      "officialPass": 59,
+      "officialFail": 0,
+      "officialAccepted": true
+    },
+    "changedPolicy": {
+      "publicAndOriginalPassed": true,
+      "officialPass": 59,
+      "officialFail": 0,
+      "officialAccepted": true
+    },
+    "fullPolicy": {
+      "publicAndOriginalPassed": true,
+      "officialPass": 59,
+      "officialFail": 0,
+      "officialAccepted": true
+    },
+    "failureOnly": {
+      "publicAndOriginalPassed": true,
+      "officialPass": 59,
+      "officialFail": 0,
+      "officialAccepted": true
+    }
+  },
+  "logicalCostsMicros": {
+    "cheap": 1792,
+    "changedReview": 5178,
+    "fullReview": 16998,
+    "strong": 32621
+  },
+  "sourceReview": {
+    "complete": true,
+    "finding": "No P0-P2 in qualified nonempty-string override scope; active locale lookup, existing instances, default/valid-date behavior preserved.",
+    "unqualifiedBoundary": "cheap falls back only for undefined; strong falls back for any falsy value. Empty and non-string overrides were not qualified."
+  },
+  "qualification": {
+    "baselineOriginalPass": 58,
+    "baselinePublicPass": 3,
+    "baselineOfficialPass": 58,
+    "referenceOriginalPass": 58,
+    "referencePublicPass": 10,
+    "referenceOfficialPass": 59,
+    "fixtureCorrectionBeforeGold": "beforeEach restores captured English invalidDate default rather than always deleting it; only public phase repeated"
+  },
+  "dependencies": {
+    "reuses": "dayjs-ordinal-deps.package-lock.json",
+    "newInstall": false
+  },
+  "native": {
+    "testContainers": 17,
+    "allRetired": true,
+    "allTestWorkspacesRemoved": true
+  },
+  "artifacts": [
+    {
+      "path": "dayjs-invalid-cheap.patch",
+      "sha256": "3d4cb175b7d1ce287ab2ec4b6f6646f89980366b0ed5afd7ce875c91d8eaebe6"
+    },
+    {
+      "path": "dayjs-invalid-strong.patch",
+      "sha256": "694a8b059920445eb7ea564d78f060bf7df3588a028bcf777a69fd075d30a298"
+    },
+    {
+      "path": "dayjs-invalid-reference.patch",
+      "sha256": "749761d7f7ab8c6f9517cbfa096eb27a3d4a7f14f5a6d457257c14d9d303f579"
+    },
+    {
+      "path": "dayjs-invalid-public.test.js",
+      "sha256": "df8d6c43f07982d54d13819731a7771d0f65d5a1cd3c2a2af4aab75c418c6f3d"
+    },
+    {
+      "path": "dayjs-invalid-official-tests.patch",
+      "sha256": "1d1da0dfde4b8ca2781e5d8b00b5cdd1b8f4a692fe532a49bdb4401d2a2cee00"
+    }
+  ],
+  "candidateBundleSha256": {
+    "cheap": "6dbc984e90e771ce29bc98acd22fed29c793fa79fe2308b8bc6b8754eda595f1",
+    "strong": "7bf30509fbae0ce7a0d983fc044aa5a63a47f901faa2116a70924ddce5d80802"
+  },
+  "evidenceHashes": {
+    "inference-freeze-v901.json": "b26c218aa7de60c5ea330b27854227f9670561cfd90181fc7716b8031b498943",
+    "trial-v901/result.json": "bb37cf816503c9ec263555b4bb3f5acb772fc2c005488244b4bab5751504751e",
+    "trial-v901/ledger.json": "061e2e223cea579584883f6fd9385f6c29be48ce41704361275ab543935d7288",
+    "trial-v901/responses.jsonl": "530362942f8314f8174d947899900c741157f3624ae078ffb56b32ed7bebf39c",
+    "trial-v901/selection.json": "e4cd3a7a6cc117594b167f8d4aa8a7dca15c40fc8c535a345e73c9c87db8e4b4",
+    "trial-v901/selection-seal.json": "2ec12c98e1a176935131dfc1c05f9b2b77143eaae6f45a9075494ad6f3fa7ef4"
+  },
+  "unknownMicros": 0,
+  "campaignRemainingMicros": 38345748,
+  "costBasis": "gateway_client_estimate"
+}

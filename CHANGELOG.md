@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Complete the fresh Day.js critic-context cohort with unchanged candidates, explicit exclusions and shared-cost accounting.
+
 - Allow explicit null reasoning settings in Fusion callers to omit unsupported upstream fields while preserving existing defaults.
 
 - Record a second fresh Day.js critic comparison with no review gain, plus the next row’s pre-inference scope exclusion.
