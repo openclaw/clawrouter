@@ -27,9 +27,19 @@ inside the verifier, then close that workspace after the test runner exits.
 The caller owns sandboxing and test isolation.
 
 Failed composition or verification invokes one fresh joint fallback. Optional
-`repairWorkerOnFailure` enables one correction round for rejected worker payloads
-or verifier hints (`workerRepair: { path, feedback }`, or `workerRepairs`).
-`maxWorkerRepairs` bounds the number of corrected workers (default one). Optional
+`repairWorkerOnFailure` enables corrections for rejected worker payloads or
+verifier hints (`workerRepair: { path, feedback }`, or `workerRepairs`).
+`maxWorkerRepairs` bounds corrected workers per round (default one).
+`maxWorkerRepairRounds` bounds rounds from one through three (default one).
+Set it to two to let a failed, admitted correction receive another targeted
+correction before replacing the complete candidate through fallback. Additional
+rounds require fresh hints from a complete failing verification; a rejected
+correction or missing hints goes to fallback. Unchanged peers remain intact.
+Each worker receives its latest response; saved batches are labeled as saved
+only until that worker returns a real response. Later rounds use distinct
+attempt IDs and share the original deadline and spend ledger.
+
+Optional
 `repairFallbackOnFailure` enables one correction when failed fallback verification
 returns `fallbackRepair: { feedback }`. Feedback totals are bounded to 12 KB.
 Corrections replace complete operation batches against the same frozen source

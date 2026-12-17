@@ -354,3 +354,143 @@ test('line-range-only options fail before any model calls when inconsistent', as
     assert.equal(state.requests.length, 0);
   }
 });
+
+test('two compiler-guided rounds preserve the peer and use the latest response', async () => {
+  const state = setup({ answer: (call, number) => response({ edits: call.prompt.editableFiles.length ? [edit] : [],
+    creations: call.prompt.createPaths.length ? [{ ...creation, content: number === 2 ? 'bad' : number === 3 ? 'still-bad' : 'new' }] : [] }),
+    verify: candidate => candidate.creations[0].content === 'new'
+      ? { valid: true, passed: true, assertions: 2 }
+      : { valid: true, passed: false, assertions: 0, kind: 'compile-failed', workerRepair: { path: creation.path, feedback: 'fix the syntax' } } });
+  const result = await runGatewayFileRepair({ ...state.config, repairWorkerOnFailure: true, maxWorkerRepairRounds: 2 });
+  assert.equal(result.passed, true); assert.equal(result.costMicros, 20);
+  assert.deepEqual(result.candidate.edits, [edit]); assert.equal(state.requests.length, 4);
+  assert.deepEqual(result.attempts.slice(2).map(row => row.id), ['fusion-worker-repair-1', 'fusion-worker-repair-1-2']);
+  assert.equal(state.requests[3].body.messages[2].role, 'assistant');
+  assert.equal(JSON.parse(state.requests[3].body.messages[2].content).creations[0].content, 'still-bad');
+});
+
+test('repeated native compiler failures repair only the helper and preserve the source', async t => {
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'fusion-gateway-rounds-')));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const sourceRoot = path.join(root, 'source'), parentDir = path.join(root, 'candidates');
+  fs.mkdirSync(sourceRoot); fs.mkdirSync(parentDir); fs.mkdirSync(path.join(sourceRoot, 'src'));
+  const original = 'export const broken = true;\n', replacement = 'export { value } from "./new.js";\n';
+  fs.writeFileSync(path.join(sourceRoot, edit.path), original);
+  const inventory = readFileOperationInventory(sourceRoot);
+  const state = setup({ answer: (call, number) => response({
+    edits: call.prompt.editableFiles.length ? [{ ...edit, search: original, replace: replacement }] : [],
+    creations: call.prompt.createPaths.length ? [{ ...creation, content: number === 2 ? 'export const = ;' : number === 3 ? 'export const value = ;' : 'export const value = 42;\n' }] : [],
+  }) });
+  state.config.inventory = inventory; state.config.originals[0].content = original;
+  state.config.expectedDigests[edit.path] = hash(original);
+  state.config.creationContract = createFileCreationContract({ sourceRevision: state.config.sourceRevision, inventory, createPaths: state.config.task.createPaths });
+  state.config.verify = async candidate => {
+    const workspace = createFileOperationWorkspace({ parentDir, sourceRoot, sourceRevision: state.config.sourceRevision, task: state.config.task, inventory, candidate });
+    try {
+      try { execFileSync(process.execPath, ['--check', path.join(workspace.path, creation.path)], { stdio: 'pipe' }); }
+      catch (error) {
+        assert.match(error.stderr.toString(), /SyntaxError/);
+        return { valid: true, passed: false, assertions: 0, kind: 'compile-failed', workerRepair: { path: creation.path, feedback: 'helper must compile' } };
+      }
+      const moduleUrl = pathToFileURL(path.join(workspace.path, edit.path)).href;
+      execFileSync(process.execPath, ['--input-type=module', '--eval', `import assert from 'node:assert/strict'; const m = await import(${JSON.stringify(moduleUrl)}); assert.equal(m.value,42); assert.equal(m.broken,undefined);`]);
+      return { valid: true, passed: true, assertions: 2 };
+    } finally { assert.equal(workspace.close().complete, true); }
+  };
+  const result = await runGatewayFileRepair({ ...state.config, repairWorkerOnFailure: true, maxWorkerRepairRounds: 2 });
+  assert.equal(result.passed, true); assert.equal(state.requests.length, 4);
+  assert.deepEqual(result.verifications.map(row => row.assertions), [0, 0, 2]);
+  assert.deepEqual(readFileOperationInventory(sourceRoot), inventory); assert.deepEqual(fs.readdirSync(parentDir), []);
+});
+
+test('alternating resumed repairs keep per-worker saved and real response context', async () => {
+  let checks = 0;
+  const state = setup({ answer: (call, number) => response({ edits: call.prompt.editableFiles.length ? [{ ...edit, replace: number === 1 ? 'intermediate-a' : 'fixed' }] : [],
+    creations: call.prompt.createPaths.length ? [creation] : [] }),
+    verify: candidate => {
+      checks++;
+      return { valid: true, passed: checks === 4, assertions: 2,
+        ...(checks < 4 ? { workerRepair: { path: checks === 2 ? creation.path : edit.path, feedback: 'fix this file' } } : {}) };
+    } });
+  const resume = resumeFor(state.config, 'bad-b'); resume.workers[0].operations.edits[0].replace = 'bad-a';
+  const result = await runGatewayFileRepair({ ...state.config, resumeInitialOperations: resume, repairWorkerOnFailure: true, maxWorkerRepairRounds: 3 });
+  assert.equal(result.passed, true); assert.equal(result.costMicros, 15); assert.equal(state.requests.length, 3);
+  assert.deepEqual(result.candidate.edits, [edit]); assert.deepEqual(result.candidate.creations, [creation]);
+  assert.ok(state.requests.slice(0, 2).every(row => row.body.messages[2].role === 'user' && row.body.messages[2].content.includes('saved operation batch')));
+  assert.equal(state.requests[2].body.messages[2].role, 'assistant');
+  assert.equal(JSON.parse(state.requests[2].body.messages[2].content).edits[0].replace, 'intermediate-a');
+  assert.deepEqual(result.attempts.map(row => row.id), ['fusion-worker-repair-0', 'fusion-worker-repair-1-2', 'fusion-worker-repair-0-3']);
+});
+
+test('missing fresh hints stop worker rounds before the normal fallback', async () => {
+  const state = setup({ verify: (_, { phase }) => ({ valid: true, passed: false, assertions: 2,
+    ...(phase === 'initial' ? { workerRepair: { path: creation.path, feedback: 'fix it' } } : {}) }) });
+  const result = await runGatewayFileRepair({ ...state.config, repairWorkerOnFailure: true, maxWorkerRepairRounds: 3 });
+  assert.equal(result.passed, false);
+  assert.deepEqual(result.attempts.map(row => row.phase), ['initial', 'initial', 'worker-repair', 'fallback']);
+});
+
+test('a rejected correction cannot reuse a previous round hint', async () => {
+  const state = setup({ answer: (call, number) => response({ edits: call.prompt.editableFiles.length ? [edit] : [],
+    creations: call.prompt.createPaths.length && number !== 3 ? [creation] : [] }),
+    verify: (_, { phase }) => ({ valid: true, passed: phase === 'fallback', assertions: 2,
+      ...(phase === 'initial' ? { workerRepair: { path: creation.path, feedback: 'fix it' } } : {}) }) });
+  const result = await runGatewayFileRepair({ ...state.config, repairWorkerOnFailure: true, maxWorkerRepairRounds: 3 });
+  assert.equal(result.passed, true); assert.equal(state.requests.length, 4);
+  assert.deepEqual(state.checked.map(row => row.phase), ['initial', 'fallback']);
+});
+
+test('the worker round cap still permits only one joint fallback', async () => {
+  const state = setup({ verify: (_, { phase }) => ({ valid: true, passed: false, assertions: 2,
+    ...(phase !== 'fallback' ? { workerRepair: { path: creation.path, feedback: 'try again' } } : {}) }) });
+  const result = await runGatewayFileRepair({ ...state.config, repairWorkerOnFailure: true, maxWorkerRepairRounds: 3 });
+  assert.equal(result.passed, false); assert.equal(result.costMicros, 30); assert.equal(state.requests.length, 6);
+  assert.deepEqual(result.attempts.slice(2).map(row => row.id), ['fusion-worker-repair-1', 'fusion-worker-repair-1-2', 'fusion-worker-repair-1-3', 'fusion-fallback']);
+});
+
+test('later repair groups reserve budget before sending', async () => {
+  const state = setup({ verify: () => ({ valid: true, passed: false, assertions: 2, workerRepair: { path: creation.path, feedback: 'try again' } }) });
+  state.config.ledger = new SpendLedger({ trialBudgetMicros: 350, campaignBudgetMicros: 350, priorCostMicros: 0 }, async () => {});
+  state.config.pricing.estimate = () => 100;
+  await assert.rejects(runGatewayFileRepair({ ...state.config, repairWorkerOnFailure: true, maxWorkerRepairRounds: 3 }), /gateway_group_reservation_failed/);
+  assert.equal(state.requests.length, 3); assert.equal(state.config.ledger.total(), 300);
+});
+
+test('later repair refusal stops without another round or fallback', async () => {
+  const state = setup({ answer: (call, number) => number === 4
+    ? Response.json({ model: 'upstream', choices: [{ message: { role: 'assistant', refusal: 'cannot comply' }, finish_reason: 'stop' }], usage: { prompt_tokens: 2, completion_tokens: 3, total_tokens: 5 } })
+    : response({ edits: call.prompt.editableFiles.length ? [edit] : [], creations: call.prompt.createPaths.length ? [creation] : [] }),
+    verify: () => ({ valid: true, passed: false, assertions: 2, workerRepair: { path: creation.path, feedback: 'try again' } }) });
+  await assert.rejects(runGatewayFileRepair({ ...state.config, repairWorkerOnFailure: true, maxWorkerRepairRounds: 3 }), /provider_refused/);
+  assert.equal(state.requests.length, 4); assert.equal(state.ledger.total(), 20);
+});
+
+test('unknown later repair usage retains its reservation and stops', async () => {
+  let estimates = 0;
+  const state = setup({ verify: () => ({ valid: true, passed: false, assertions: 2, workerRepair: { path: creation.path, feedback: 'try again' } }) });
+  state.config.pricing.estimate = () => ++estimates === 4 ? null : 5;
+  await assert.rejects(runGatewayFileRepair({ ...state.config, repairWorkerOnFailure: true, maxWorkerRepairRounds: 3 }), /gateway_group_accounting_failed/);
+  assert.equal(state.requests.length, 4); assert.equal(state.ledger.blocked, true); assert.equal(state.ledger.total(), 115);
+});
+
+test('abort after a correction prevents the next round', async () => {
+  const controller = new AbortController();
+  const state = setup({ verify: (_, { phase }) => {
+    if (phase === 'worker-repair') controller.abort();
+    return { valid: true, passed: false, assertions: 2, workerRepair: { path: creation.path, feedback: 'try again' } };
+  } });
+  await assert.rejects(runGatewayFileRepair({ ...state.config, signal: controller.signal, repairWorkerOnFailure: true, maxWorkerRepairRounds: 3 }), /aborted/);
+  assert.equal(state.requests.length, 3); assert.equal(state.ledger.total(), 15);
+});
+
+test('invalid later hints and round limits fail before another call', async () => {
+  const state = setup({ verify: (_, { phase }) => ({ valid: true, passed: false, assertions: 2,
+    workerRepair: { path: phase === 'initial' ? creation.path : 'foreign.js', feedback: 'try again' } }) });
+  await assert.rejects(runGatewayFileRepair({ ...state.config, repairWorkerOnFailure: true, maxWorkerRepairRounds: 3 }), /invalid_gateway_worker_repair/);
+  assert.equal(state.requests.length, 3);
+  for (const maxWorkerRepairRounds of [0, 4, 1.5, null]) {
+    const invalid = setup();
+    await assert.rejects(runGatewayFileRepair({ ...invalid.config, maxWorkerRepairRounds }), /invalid_gateway_file_repair/);
+    assert.equal(invalid.requests.length, 0); assert.equal(invalid.ledger.total(), 0);
+  }
+});

@@ -25,12 +25,14 @@ function operationSchema(editPaths, createPaths, limit, editFormat) {
 export async function runGatewayFileRepair({ transport, pricing, ledger, trialId, task, originals, expectedDigests,
   sourceRevision, inventory, creationContract, instruction, workers, fallbackModel, verify, expectedTests,
   contextFiles = [], maxCompletionTokens = 8192, reasoningEffort = 'medium', deadlineMs = 300000,
-  repairWorkerOnFailure = false, maxWorkerRepairs = 1, repairFallbackOnFailure = false, strategy = 'scoped', resumeInitialOperations, editFormat = 'anchored', preserveLineBoundaries = false, signal }) {
+  repairWorkerOnFailure = false, maxWorkerRepairs = 1, maxWorkerRepairRounds = 1, repairFallbackOnFailure = false,
+  strategy = 'scoped', resumeInitialOperations, editFormat = 'anchored', preserveLineBoundaries = false, signal }) {
   assert.ok(typeof verify === 'function' && Number.isSafeInteger(expectedTests) && expectedTests > 0
     && typeof instruction === 'string' && instruction.trim() && Buffer.byteLength(instruction) <= 32768
     && Number.isSafeInteger(deadlineMs) && deadlineMs > 0 && deadlineMs <= 1800000
     && typeof repairWorkerOnFailure === 'boolean' && typeof repairFallbackOnFailure === 'boolean'
     && Number.isSafeInteger(maxWorkerRepairs) && maxWorkerRepairs >= 1 && maxWorkerRepairs <= 8
+    && Number.isSafeInteger(maxWorkerRepairRounds) && maxWorkerRepairRounds >= 1 && maxWorkerRepairRounds <= 3
     && ['scoped', 'joint'].includes(strategy) && ['anchored', 'line-range'].includes(editFormat)
     && typeof preserveLineBoundaries === 'boolean' && (!preserveLineBoundaries || editFormat === 'line-range')
     && (signal === undefined || signal instanceof AbortSignal), 'invalid_gateway_file_repair');
@@ -86,7 +88,7 @@ export async function runGatewayFileRepair({ transport, pricing, ledger, trialId
   }
   const invoke = createGatewayWorkerInvoker({ transport, ledger, trialId, quote: pricing.quote, estimate: pricing.estimate });
   const attempts = [], admissions = [], verifications = [];
-  let hints = [], fallbackHint;
+  let hints = [], fallbackHint, workerRepairRounds = 0;
   const admit = (row, ownedPath, phase, limit = 8) => {
     const receipt = row.receipt;
     if (receipt.disposition === 'refused' || hasNativeSafetyNotice(receipt.content)) throw new Error('provider_refused');
@@ -128,7 +130,8 @@ export async function runGatewayFileRepair({ transport, pricing, ledger, trialId
     try { outcome = await verify(structuredClone(candidate), { phase, signal: callSignal }); }
     catch { throw new Error('gateway_verification_failed'); }
     const tests = verificationOutcome(outcome, expectedTests);
-    if (phase === 'initial' && repairWorkerOnFailure) {
+    if (repairWorkerOnFailure && (phase === 'initial'
+      || (phase === 'worker-repair' && workerRepairRounds < maxWorkerRepairRounds))) {
       const single = outcome.workerRepair, multiple = outcome.workerRepairs;
       if (single !== undefined || multiple !== undefined) {
         let requested;
@@ -170,10 +173,12 @@ export async function runGatewayFileRepair({ transport, pricing, ledger, trialId
         track(group, phase); let costMicros = group.costMicros;
         if (phase === 'initial') {
           const latest = usingResume ? resumed.map(worker => JSON.stringify(worker.operations)) : group.receipts.map(row => row.receipt.content);
+          const savedContext = roster.map(() => usingResume);
           const batches = usingResume ? structuredClone(resumed) : group.receipts.map((row, index) => ({ id: roster[index].id, path: roster[index].path,
             operations: admit(row, roster[index].path, phase, limits[index]) }));
           if (usingResume) admissions.push(...resumed.map(worker => ({ id: worker.id, path: worker.path, phase: 'resumed-initial', status: 'admitted' })));
           const combine = async checkPhase => {
+            hints = [];
             try { return await composeFileOperations({ ...frozen, workers: batches,
               verify: async candidate => (await check(candidate, checkPhase, callSignal)).passed }); }
             catch (error) {
@@ -182,16 +187,17 @@ export async function runGatewayFileRepair({ transport, pricing, ledger, trialId
             }
           };
           const rejected = batches.flatMap((batch, index) => batch.operations === null ? [index] : []);
+          let combined = await combine(phase);
           if (!usingResume && repairWorkerOnFailure && rejected.length && rejected.length <= maxWorkerRepairs
             && rejected.every(index => group.receipts[index].receipt.disposition === 'complete')) {
             hints = rejected.map(index => ({ path: roster[index].path, feedback: 'Your operation batch was rejected. Return the complete exact edits/creations schema for your assigned path, within its operation quota.' }));
           }
-          let combined = await combine(phase);
-          if (!combined.passed && hints.length) {
+          while (!combined.passed && hints.length && workerRepairRounds < maxWorkerRepairRounds) {
+            workerRepairRounds++;
             const repairs = hints.map(item => {
               const index = roster.findIndex(worker => worker.path === item.path), repair = structuredClone(initial[index]);
-              repair.id = `fusion-worker-repair-${index}`;
-              if (usingResume) repair.body.messages.push({ role: 'user', content: 'Previously admitted saved operation batch (no new model response):\n' + latest[index]
+              repair.id = `fusion-worker-repair-${index}${workerRepairRounds > 1 ? `-${workerRepairRounds}` : ''}`;
+              if (savedContext[index]) repair.body.messages.push({ role: 'user', content: 'Previously admitted saved operation batch (no new model response):\n' + latest[index]
                 + (editFormat === 'line-range' ? '\nSaved edits are normalized anchors for context only. Return line ranges against the numbered original source.' : '') });
               else repair.body.messages.push({ role: 'assistant', content: latest[index] });
               repair.body.messages.push({ role: 'user', content: 'Correct your complete operation batch using this public feedback. Coordinates still refer to the frozen original.\n' + item.feedback });
@@ -199,7 +205,11 @@ export async function runGatewayFileRepair({ transport, pricing, ledger, trialId
             });
             const repaired = await invoke(repairs.map(item => item.request), { signal: callSignal });
             track(repaired, 'worker-repair'); costMicros += repaired.costMicros;
-            for (const [i, repair] of repairs.entries()) batches[repair.index].operations = admit(repaired.receipts[i], roster[repair.index].path, 'worker-repair', limits[repair.index]);
+            for (const [i, repair] of repairs.entries()) {
+              latest[repair.index] = repaired.receipts[i].receipt.content;
+              savedContext[repair.index] = false;
+              batches[repair.index].operations = admit(repaired.receipts[i], roster[repair.index].path, 'worker-repair', limits[repair.index]);
+            }
             combined = await combine('worker-repair');
           }
           return { artifact: combined.passed ? { files: combined.files, edits: combined.edits, creations: combined.creations, creationContract: combined.creationContract } : null,
