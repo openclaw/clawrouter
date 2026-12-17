@@ -19,9 +19,9 @@
     "nativeContainersAbsent": true,
     "sourceUnchanged": true,
     "postSelectionDiagnostics": {
-      "pass": 0,
+      "pass": 1,
       "fail": 2,
-      "total": 2
+      "total": 3
     }
   },
   "fusion": {
@@ -39,9 +39,9 @@
     "nativeContainersAbsent": true,
     "sourceUnchanged": true,
     "postSelectionDiagnostics": {
-      "pass": 2,
+      "pass": 3,
       "fail": 0,
-      "total": 2
+      "total": 3
     }
   },
   "policy": {
@@ -87,14 +87,28 @@
     "Canonical autoreview could not start due to existing local configuration; bounded independent source and harness reviews were used."
   ],
   "postSelectionDiagnostics": {
-    "designedAfterControlSourceReview": true,
+    "designedAfterSourceReview": true,
     "modelCalls": 0,
     "frozenScoresUnchanged": true,
-    "entrypoint": "full deployed CLI with a stalled cancellation after credential inspection",
-    "controlFindings": [
-      "An already-aborted caller creates an orphan rejection.",
-      "Stability gating can hang awaiting response cancellation after its timeout."
-    ]
+    "challengeGroups": [
+      {
+        "tests": 2,
+        "discoveredFrom": "control",
+        "checks": [
+          "pre-aborted request orphan rejection",
+          "full deployed CLI stalled gate cancellation"
+        ]
+      },
+      {
+        "tests": 1,
+        "discoveredFrom": "corrective variant",
+        "checks": [
+          "pending GET lifetime"
+        ]
+      }
+    ],
+    "errorWordingRequired": false,
+    "minimumTimeoutDurationRequired": false
   },
   "exploratoryCheapJoint": {
     "kind": "post-hoc-cheap-joint-control",
@@ -117,8 +131,47 @@
     "benchmarks/fusion/probes/deployed-propagation/fixtures/deployed-driver.mjs": "4a7355722db2e8f6a01b2d7d6407bd0c3ecd6c1444c3f8f1c3077e1f989fbe21",
     "benchmarks/fusion/probes/deployed-propagation/contract.json": "ce5979ff36663265868f0e96683b727eb7a796e3829c2f44e3e633400e01b407",
     "benchmarks/fusion/probes/deployed-propagation/post-selection/abort-driver.mjs": "a92397bf3310fb71c7527a1957d7db072890b245563d6edf19266922f7fbaa48",
-    "benchmarks/fusion/probes/deployed-propagation/post-selection/abort-diagnostics.test.mjs": "9f749aa4334efefe578b33499c1281b2f4d664c9eb78bb3ce9b89d53e764652b",
+    "benchmarks/fusion/probes/deployed-propagation/post-selection/abort-diagnostics.test.mjs": "9329576c22c0e7a5467c00dd57248aa90cb6de5ecb68810c2d02619cd6c59950",
     "benchmarks/fusion/probes/deployed-propagation/post-selection/canonical-loader.mjs": "d56685e64ea9c9f0a0d989f37a76f741e30c5529d33c0565cb5fa31f45e2c122",
-    "benchmarks/fusion/probes/deployed-propagation/post-selection/fixtures/deployed-driver.mjs": "cfee062e6d4f02d3cebd981f397060d10f772984a456840ed71b1e2c170bf12f"
+    "benchmarks/fusion/probes/deployed-propagation/post-selection/fixtures/deployed-driver.mjs": "cfee062e6d4f02d3cebd981f397060d10f772984a456840ed71b1e2c170bf12f",
+    "benchmarks/fusion/candidates/deployed-propagation-correction.json": "670443149c4240fa6b542316ae605f52168760d49f9210a26c786f9cd322606f",
+    "benchmarks/fusion/probes/deployed-propagation/post-selection/pending-driver.mjs": "9c899da7193e8637480bdef867c256c60fbcae4d7c01dbbc2d14c09a7bf52c6e",
+    "benchmarks/fusion/probes/deployed-propagation/post-selection/pending-get.test.mjs": "87869a63cc48a1aa1439a61c41e3480599388b59663ff84991e8d05f6b62f020"
+  },
+  "exploratoryStrongCorrection": {
+    "kind": "post-hoc-cached-prefix-correction",
+    "calls": 1,
+    "costMicros": 38151,
+    "cacheNeutralMicros": 34162,
+    "public": {
+      "pass": 15,
+      "fail": 0,
+      "total": 15
+    },
+    "preservation": {
+      "pass": 27,
+      "fail": 0,
+      "total": 27
+    },
+    "accepted": false,
+    "elapsedMs": 95422.4575,
+    "rejection": null,
+    "selectionSha256": "607bb8e0a19a3713721003a9b3d79b8c4dab91fbd563499bf6eee44eccb7ecf3",
+    "candidateSha256": "4c5d55a5ea395bbd74a531f58dd24aea576505bd005d9c49d377998f95f6ec40",
+    "frozenSuitePassed": true,
+    "postSelectionDiagnostics": {
+      "pass": 2,
+      "fail": 1,
+      "total": 3
+    },
+    "prefixReused": true,
+    "prefixCalls": 6,
+    "prefixObservedMicros": 9475,
+    "prefixCacheNeutralMicros": 8014,
+    "composedPolicyCalls": 7,
+    "composedPolicyObservedMicros": 47626,
+    "composedPolicyCacheNeutralMicros": 42176,
+    "timingIsFreshEndToEnd": false,
+    "sourceFinding": "Pending GET or body cancellation can exceed the shared retry deadline."
   }
 }
