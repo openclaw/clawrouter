@@ -31,8 +31,11 @@ export function GrantRefreshHealth({ grant, compact = false }: { grant: Upstream
     : settling ? "Local settlement pending — provider refresh will not be replayed"
     : refreshAtRisk(grant) ? "Refresh at risk — automatic replay stopped"
     : !grant.usable ? "Refresh unavailable" : failure ? "Refresh delayed" : null;
-  if (compact) return <p>{status}{failure && <> · {failure.oauthError} · <time dateTime={failure.lastFailureAt}>{new Date(failure.lastFailureAt).toLocaleString()}</time></>}</p>;
   const lastGood = diagnosis?.lastSuccessfulRefreshAt;
+  if (compact) return <p>
+    {status}{failure && <> · {failure.oauthError} · <time dateTime={failure.lastFailureAt}>{new Date(failure.lastFailureAt).toLocaleString()}</time></>}
+    {lastGood && <> · Last good refresh: <time dateTime={lastGood}>{new Date(lastGood).toLocaleString()}</time></>}
+  </p>;
   return <div aria-label="Refresh ownership and health">
     {grant.hasRefreshToken ? <p>Login provenance: {grant.credentialProvenance === "clawrouter_oauth" ? "Minted by ClawRouter OAuth" : "Imported"}.
       {grant.credentialProvenance !== "clawrouter_oauth" ? " Imported refreshable tokens may also be refreshed by another program. Use a fresh dedicated login; never copy an active Claude Code login." : " ClawRouter owns refresh for this dedicated login."}</p> : null}

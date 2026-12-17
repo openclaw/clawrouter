@@ -171,6 +171,10 @@
   grid-column: 1 / -1;
 }
 
+@media (min-width: 761px) {
+  .fusionInspector .formGrid > label:nth-child(-n + 2) { grid-column: auto; }
+}
+
 .fusionInspector textarea {
   min-height: 92px;
   font-family: var(--font-mono);
