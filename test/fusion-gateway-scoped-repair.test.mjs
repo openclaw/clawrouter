@@ -1215,18 +1215,26 @@ test('an unsuccessful repair group falls back once without another repair round'
   assert.equal(state.requests.at(-1).body.model, 'example/strong');
 });
 
-for (const editFormat of ['anchored', 'line-range']) test(`candidate-state ${editFormat} repair uses current coordinates and rebases before composition`, async () => {
+for (const editFormat of ['anchored', 'line-range']) for (const workerRepairOriginalContext of [false, true]) test(`candidate-state ${editFormat} repair uses current coordinates with original context ${workerRepairOriginalContext}`, async () => {
   const state = setup({answer: ({body, prompt}, call) => {
     const path = prompt.editableFiles[0].path;
     if (call === 3) {
-      assert.equal(body.messages.length, 3);
+      assert.equal(body.messages.length, workerRepairOriginalContext ? 4 : 3);
+      if (workerRepairOriginalContext) {
+        const comparison = JSON.parse(body.messages[2].content);
+        assert.equal(comparison.readOnlyOriginalFiles.length, 1);
+        assert.equal(comparison.readOnlyOriginalFiles[0].sha256, hash('broken\n'));
+        assert.equal(comparison.readOnlyOriginalFiles[0].path, 'first.js');
+        assert.match(comparison.readOnlyOriginalFiles[0].content, /1\|broken/);
+        assert.deepEqual(comparison.readOnlyOriginalFiles[0].windows, [{startLine: 1, endLine: 1}]);
+      }
       assert.equal(body.model, 'example/strong'); assert.equal(body.reasoning_effort, 'medium');
       assert.ok(body.messages.every(message => message.role !== 'assistant'));
       assert.equal(prompt.editableFiles[0].sha256, hash('header\nbad\n'));
       assert.equal(prompt.editableFiles[0].content, '1|header\n2|bad\n');
       assert.equal(prompt.editableFiles[0].windows, undefined);
       assert.equal(prompt.readOnlyFiles[0].content, 'fixed');
-      assert.match(body.messages[2].content, /coordinates refer to the candidate source/);
+      assert.match(body.messages.at(-1).content, /coordinates refer to the candidate source/);
     }
     const replace = call === 1 ? 'header\nbad\n' : call === 2 ? 'fixed' : 'fixed\n';
     const startLine = call === 3 ? 2 : 1;
@@ -1239,7 +1247,7 @@ for (const editFormat of ['anchored', 'line-range']) test(`candidate-state ${edi
   state.config.originals[0].content = 'broken\n'; state.config.expectedDigests['first.js'] = hash('broken\n');
   state.config.workers[0].sourceWindows = [{startLine: 1, endLine: 1}];
   state.config.workers[0].reasoningEffort = 'low';
-  const result = await runGatewayScopedRepair({...state.config, editFormat, workerRepairSource: 'candidate', workerRepairModel: 'example/strong', workerRepairReasoningEffort: 'medium', repairWorkerOnCompileFailure: true});
+  const result = await runGatewayScopedRepair({...state.config, editFormat, workerRepairOriginalContext, workerRepairSource: 'candidate', workerRepairModel: 'example/strong', workerRepairReasoningEffort: 'medium', repairWorkerOnCompileFailure: true});
   assert.equal(result.passed, true); assert.equal(state.requests.length, 3); assert.equal(result.costMicros, 15);
   assert.equal(result.admissions[2].repairSource, 'candidate');
   assert.equal(result.admissions[2].sourceSha256, hash('header\nbad\n'));
@@ -1796,4 +1804,60 @@ test('initial-only mode does not prepare an unused fallback request', async () =
   const result = await runGatewayScopedRepair({...state.config, initialOnly: true});
   assert.equal(result.passed, true);
   assert.equal(state.requests.length, 2);
+});
+
+
+test('original comparison option requires candidate repair and a boolean before dispatch', async () => {
+  for (const options of [{workerRepairOriginalContext: true}, {workerRepairSource: 'candidate', workerRepairOriginalContext: 'true'}]) {
+    const state = setup();
+    await assert.rejects(runGatewayScopedRepair({...state.config, ...options}), /invalid_gateway_repair/);
+    assert.equal(state.requests.length, 0);
+    assert.equal(state.ledger.attempts.length, 0);
+  }
+});
+
+test('disabled original comparison preserves candidate repair wire bodies', async () => {
+  const bodies = [];
+  for (const option of [{}, {workerRepairOriginalContext: false}]) {
+    const state = setup({answer: ({prompt}, call) => response(JSON.stringify({edits: call === 3 ? []
+      : [edit(prompt.editableFiles[0].path)]})),
+    verify: (_, {phase}) => ({valid: true, assertions: 2, passed: phase === 'worker-repair',
+      ...(phase === 'initial' ? {workerRepair: {path: 'first.js', feedback: 'check original behavior'}} : {})})});
+    await runGatewayScopedRepair({...state.config, workerRepairSource: 'candidate', repairWorkerOnTestFailure: true, ...option});
+    bodies.push(state.requests.map(request => request.body));
+  }
+  assert.deepEqual(bodies[0], bodies[1]);
+});
+
+test('read-only original comparison cannot make an original anchor valid in the candidate', async () => {
+  const state = setup({answer: ({prompt}, call) => response(JSON.stringify({edits: [
+    call === 3 ? {path: 'first.js', startLine: 1, search: 'broken', replace: 'fixed'}
+      : edit(prompt.editableFiles[0].path, call === 1 ? 'changed' : 'fixed'),
+  ]})), verify: (_, {phase}) => ({valid: true, assertions: 2, passed: false,
+    ...(phase === 'initial' ? {workerRepair: {path: 'first.js', feedback: 'preserve the original API'}} : {})})});
+  const result = await runGatewayScopedRepair({...state.config, initialOnly: true, workerRepairSource: 'candidate',
+    workerRepairOriginalContext: true, repairWorkerOnTestFailure: true});
+  assert.equal(state.requests.length, 3);
+  assert.equal(result.passed, false);
+  assert.equal(result.admissions.at(-1).status, 'rejected');
+  assert.equal(state.checked.length, 1);
+});
+
+for (const limitedBy of ['comparison', 'transport']) test(`original comparison ${limitedBy} limit rejects before a repair reservation`, async () => {
+  const size = limitedBy === 'comparison' ? 40000 : 1000;
+  const state = setup({verify: () => ({valid: true, assertions: 2, passed: false,
+    workerRepair: {path: 'first.js', feedback: 'preserve existing behavior'}})});
+  state.config.originals[0].content = limitedBy === 'comparison' ? 'a\n' + 'x'.repeat(size) : 'a'.repeat(size);
+  state.config.expectedDigests['first.js'] = hash(state.config.originals[0].content);
+  const files = [{path: 'first.js', content: limitedBy === 'comparison' ? 'b\n' + 'x'.repeat(size) : 'b'.repeat(size)}, {path: 'second.js', content: 'broken'}];
+  if (limitedBy === 'transport') state.config.transport = createGatewayTransport({
+    baseUrl: 'https://router.example', apiKey: 'fake-key', maxRequestBytes: 3000,
+    fetcher: () => assert.fail('oversized repair must not dispatch'),
+  });
+  await assert.rejects(runGatewayScopedRepair({...state.config, initialOnly: true, workerRepairSource: 'candidate',
+    workerRepairOriginalContext: true, repairWorkerOnTestFailure: true,
+    resumeInitialCandidate: {files, expectedDigests: Object.fromEntries(files.map(file => [file.path, hash(file.content)]))}}),
+  limitedBy === 'comparison' ? /gateway_worker_original_context_too_large/ : /gateway_group_preflight_failed/);
+  assert.equal(state.requests.length, 0);
+  assert.equal(state.ledger.attempts.length, 0);
 });

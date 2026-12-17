@@ -18,7 +18,7 @@ const hash = value => createHash('sha256').update(value).digest('hex');
 const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const count = value => Number.isSafeInteger(value) && value >= 0;
 const optionNames = ['maxCompletionTokens', 'reasoningEffort', 'deadlineMs', 'relocateUniqueSearch', 'completeLineIndentation', 'completePartialLineIndentation', 'recoverSearchLabels',
-  'editFormat', 'preserveLineBoundaries', 'repairWorkerOnCompileFailure', 'repairWorkerOnTestFailure', 'repairWorkerOnAdmissionFailure', 'verifyCompletedWorkersOnTruncation', 'maxWorkerRepairs', 'workerRepairSource', 'requireCompilerVerification'];
+  'editFormat', 'preserveLineBoundaries', 'repairWorkerOnCompileFailure', 'repairWorkerOnTestFailure', 'repairWorkerOnAdmissionFailure', 'verifyCompletedWorkersOnTruncation', 'maxWorkerRepairs', 'workerRepairSource', 'workerRepairOriginalContext', 'requireCompilerVerification'];
 const configNames = ['version', 'root', 'files', 'contextFiles', 'workers', 'fallbackModel', 'workerRepairModel', 'workerRepairReasoningEffort',
   'instruction', 'expectedTests', 'budget', 'verifierModule', 'options', 'nativeMessages', 'mentor', 'discovery', 'outputTokenFields', 'goDependencyContext'];
 const fail = code => { throw new Error(code); };
@@ -122,6 +122,8 @@ function validateConfig(config) {
     || config.options?.editFormat === 'full-file' && (discovering || config.options?.relocateUniqueSearch === true
       || config.options?.completeLineIndentation === true || config.options?.preserveLineBoundaries === true)
     || config.options?.workerRepairSource !== undefined && !['original', 'candidate'].includes(config.options.workerRepairSource)
+    || config.options?.workerRepairOriginalContext !== undefined && typeof config.options.workerRepairOriginalContext !== 'boolean'
+    || config.options?.workerRepairOriginalContext === true && config.options?.workerRepairSource !== 'candidate'
     || config.options?.completeLineIndentation !== undefined && typeof config.options.completeLineIndentation !== 'boolean'
     || config.options?.completePartialLineIndentation !== undefined && typeof config.options.completePartialLineIndentation !== 'boolean'
     || config.options?.completePartialLineIndentation === true && config.options?.editFormat !== undefined && config.options?.editFormat !== 'anchored'

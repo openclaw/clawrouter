@@ -60,7 +60,7 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
   repairWorkerOnCompileFailure = false, repairWorkerOnTestFailure = false,
   verifyCompletedWorkersOnTruncation = false,
   requireCompilerVerification = false, initialOnly = false,
-  repairWorkerOnAdmissionFailure = false, repairFallbackOnFailure = false, workerRepairModel, workerRepairReasoningEffort, maxWorkerRepairs = 1, maxWorkerRepairRounds = 1, workerRepairSource = 'original', resumeInitialCandidate, signal }) {
+  repairWorkerOnAdmissionFailure = false, repairFallbackOnFailure = false, workerRepairModel, workerRepairReasoningEffort, maxWorkerRepairs = 1, maxWorkerRepairRounds = 1, workerRepairSource = 'original', workerRepairOriginalContext = false, resumeInitialCandidate, signal }) {
   if (typeof verify !== 'function' || !Number.isSafeInteger(expectedTests) || expectedTests < 1
     || typeof instruction !== 'string' || !instruction.trim() || Buffer.byteLength(instruction) > 32768
     || !Number.isSafeInteger(deadlineMs) || deadlineMs < 1 || deadlineMs > 1800000
@@ -77,6 +77,7 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
     || typeof requireCompilerVerification !== 'boolean' || typeof initialOnly !== 'boolean'
     || typeof repairFallbackOnFailure !== 'boolean'
     || !['original', 'candidate'].includes(workerRepairSource)
+    || typeof workerRepairOriginalContext !== 'boolean' || workerRepairOriginalContext && workerRepairSource !== 'candidate'
     || !Number.isSafeInteger(maxWorkerRepairs) || maxWorkerRepairs < 1 || maxWorkerRepairs > 8
     || !Number.isSafeInteger(maxWorkerRepairRounds) || maxWorkerRepairRounds < 1 || maxWorkerRepairRounds > 3
     || workerRepairReasoningEffort !== undefined && workerRepairReasoningEffort !== null && !['none', 'minimal', 'low', 'medium', 'high', 'xhigh'].includes(workerRepairReasoningEffort)) {
@@ -387,6 +388,17 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
                 : hint.kind === 'compile-failed' ? 'compiler' : 'test';
               if (candidateSources) {
                 body.messages[0].content = body.messages[0].content.replaceAll('original', 'candidate');
+                if (workerRepairOriginalContext) {
+                  const original = source.find(file => file.path === hint.path);
+                  const windows = roster[index].sourceWindows;
+                  const originalFiles = anchoredSources({editPaths: [hint.path]}, [original],
+                    windows === undefined ? undefined : {windows: {[hint.path]: windows}});
+                  if (Buffer.byteLength(JSON.stringify(originalFiles)) > 32768) throw new Error('gateway_worker_original_context_too_large');
+                  body.messages.push({role: 'user', content: JSON.stringify({
+                    instruction: 'Read-only frozen original source for preserving existing behavior. These line numbers refer to the original, independently of the candidate. Apply edits only to editableFiles in the current candidate.',
+                    readOnlyOriginalFiles: originalFiles,
+                  })});
+                }
                 body.messages.push({role: 'user', content: (editFormat === 'full-file'
                   ? `Correct this rejected candidate using public ${feedbackKind} feedback. Return complete source content only for your assigned file.\n`
                   : `Correct this rejected candidate using public ${feedbackKind} feedback. Return edits only for your assigned file. All coordinates refer to the candidate source shown above.\n`) + hint.feedback});

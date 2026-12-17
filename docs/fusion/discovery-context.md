@@ -46,6 +46,20 @@ are rebased onto the original snapshot before whole-task verification. With
 the most recent worker response plus the new feedback. Sibling file ownership
 and read-only context stay unchanged.
 
+Set `workerRepairOriginalContext: true` with candidate-source repair to include
+read-only numbered source from the frozen original for the assigned file. This preserves visibility of deleted declarations and original API types.
+Original line numbers stay separate from candidate coordinates; edits still
+target only the current candidate. Original context uses the worker’s initial
+`sourceWindows`, or its full original file when those are absent. Repair feedback
+windows in candidate coordinates never limit or renumber that original context.
+Peer files are not added.
+
+The option defaults to false and is available through the API and CLI options.
+It requires `workerRepairSource: 'candidate'`. The serialized original context is limited
+to 32 KiB; an oversized comparison or provider request stops before reserving
+the repair call. The extra context is included in the normal request quote.
+Initial requests and admission-failure repairs retain their existing context.
+
 The first repair retains the existing request IDs and `worker-repair` phase.
 Later rounds use unique request IDs and phases such as `worker-repair-2` for
 accounting and verifier observations. This option enables experiments; it does
