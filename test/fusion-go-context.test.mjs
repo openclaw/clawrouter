@@ -1,0 +1,129 @@
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import test from 'node:test';
+import {goDependencyContext} from '../scripts/fusion-go-context.mjs';
+
+const hash = value => createHash('sha256').update(value).digest('hex');
+const file = (path, content) => ({path, content});
+const selected = content => file('command/pr.go', `package command\n${content}\n`);
+const run = (source, other, options = {}) => goDependencyContext({repositoryFiles: [source, ...other], originals: [source], files: [source], ...options});
+
+test('adds exact same-package callee source without changing edit scope or caller inputs', () => {
+  const source = selected('func status() { determineBaseRepo() }');
+  const dependency = file('command/root.go', 'package command\nfunc determineBaseRepo() {}\n');
+  const inputs = [source, dependency], before = structuredClone(inputs);
+  const result = run(source, [dependency]);
+  assert.deepEqual(result.contextFiles, [dependency]);
+  assert.deepEqual(result.added, [{...dependency, sha256: hash(dependency.content), matchedNames: ['determineBaseRepo']}]);
+  assert.equal(result.bytes, Buffer.byteLength(dependency.content));
+  assert.equal(result.exhaustive, false);
+  assert.deepEqual(inputs, before);
+});
+
+test('requires both directory and package identity and excludes tests and fixture code', () => {
+  const source = selected('func status() { target() }');
+  const other = [file('other/root.go', 'package command\nfunc target() {}'),
+    file('command/different.go', 'package another\nfunc target() {}'),
+    file('command/root_test.go', 'package command\nfunc target() {}'),
+    file('command/testdata/root.go', 'package command\nfunc target() {}')];
+  assert.deepEqual(run(source, other).added, []);
+});
+
+test('ignores references inside comments, interpreted strings, raw strings and runes', () => {
+  const source = selected(String.raw`func status() {
+// target()
+/* target() */
+a := "escaped \" target()"
+b := ` + '`target()\nfunc phantom() {}`' + String.raw`
+c := '\''
+_ = a; _ = b; _ = c
+}`);
+  assert.deepEqual(run(source, [file('command/root.go', 'package command\nfunc target() {}')]).added, []);
+});
+
+test('handles Unicode declarations and calls', () => {
+  const source = selected('func status() { 查询(); 𐐀() }');
+  const dependency = file('command/unicode.go', 'package command\nfunc 查询() {}\nfunc 𐐀() {}');
+  assert.deepEqual(run(source, [dependency]).added[0].matchedNames, ['查询', '𐐀']);
+});
+
+test('abstains for duplicated definitions rather than choosing a build variant', () => {
+  const source = selected('func status() { target() }');
+  const result = run(source, [file('command/unix.go', '//go:build unix\npackage command\nfunc target() {}'),
+    file('command/windows.go', '//go:build windows\npackage command\nfunc target() {}')]);
+  assert.deepEqual(result.added, []);
+  assert.deepEqual(result.unresolved, [{path: source.path, name: 'target', reason: 'ambiguous-definition'}]);
+});
+
+test('abstains for parameter, short-declaration and variable shadowing', () => {
+  const dependency = file('command/root.go', 'package command\nfunc target() {}');
+  for (const body of ['func status(target func()) { target() }',
+    'func status() { target := func() {}; target() }', 'func status() { var target func(); target() }',
+    'func status() { var (\n target func()\n ); target() }',
+    'func status() { target,\n other := func(){}, 0; target(); _ = other }']) {
+    const result = run(selected(body), [dependency]);
+    assert.deepEqual(result.added, []);
+    assert.equal(result.unresolved[0].reason, 'possible-shadowing');
+  }
+});
+
+test('does not resolve selector calls, explicit generic calls or method declarations as direct calls', () => {
+  const source = selected('func (r receiver) target() {}\nfunc status() { receiver.target(); target[int]() }');
+  assert.deepEqual(run(source, [file('command/root.go', 'package command\nfunc target[T any]() {}')]).added, []);
+});
+
+test('keeps existing context, counts its bytes, and adds only whole files within both limits', () => {
+  const source = selected('func status() { alpha(); beta() }');
+  const alpha = file('command/a.go', 'package command\nfunc alpha() {}');
+  const beta = file('command/b.go', 'package command\nfunc beta() {}');
+  const existing = file('command/context.go', 'read-only excerpt');
+  const repositoryFiles = [source, alpha, beta, file(existing.path, 'package command\n')];
+  const options = {repositoryFiles, originals: [source], files: [source], contextFiles: [existing], maxFiles: 2,
+    maxBytes: Buffer.byteLength(existing.content) + Buffer.byteLength(alpha.content)};
+  const result = goDependencyContext(options);
+  assert.deepEqual(result.contextFiles, [existing, alpha]);
+  assert.deepEqual(result.omitted, [{path: beta.path, reason: 'file-limit'}]);
+  assert.deepEqual(goDependencyContext({...options, maxBytes: options.maxBytes - 1}).added.map(file => file.path), [beta.path]);
+  assert.throws(() => goDependencyContext({...options, maxBytes: 1}), /existing_limit/);
+});
+
+test('ranks distinct matched names deterministically and handles multibyte byte boundaries', () => {
+  const source = selected('func status() { alpha(); beta(); gamma(); gamma() }');
+  const first = file('command/z.go', 'package command\nfunc alpha() {}\nfunc beta() {}\n// λ');
+  const second = file('command/a.go', 'package command\nfunc gamma() {}');
+  const result = run(source, [second, first], {maxFiles: 1, maxBytes: Buffer.byteLength(first.content)});
+  assert.equal(result.added[0].path, first.path);
+  assert.equal(run(source, [first, second], {maxFiles: 1, maxBytes: Buffer.byteLength(first.content)}).added[0].path, first.path);
+  assert.equal(run(source, [first], {maxBytes: Buffer.byteLength(first.content) - 1}).added.length, 0);
+});
+
+test('rejects duplicate paths, changed original provenance and mismatched candidate sets', () => {
+  const source = selected('func status() {}');
+  assert.throws(() => run(source, [source]), /invalid_go_context_file/);
+  assert.throws(() => goDependencyContext({repositoryFiles: [source], originals: [{...source, content: 'changed'}], files: [source]}), /original_mismatch/);
+  assert.throws(() => goDependencyContext({repositoryFiles: [source], originals: [source], files: []}), /candidate_mismatch/);
+  assert.throws(() => run(file('../pr.go', 'package command'), []), /invalid_go_context_file/);
+});
+
+test('reports malformed candidates without guessing dependencies', () => {
+  const source = selected('func status() { target() }');
+  const result = run(source, [file('command/root.go', 'package command\nfunc target() {}')], {files: [{...source, content: 'package command\nfunc status() { "unterminated'}]});
+  assert.deepEqual(result.added, []);
+  assert.equal(result.unresolved[0].reason, 'unparsed-candidate');
+});
+
+
+test('does not index a function literal as a package function', () => {
+  const source = selected('func status() { target() }');
+  assert.deepEqual(run(source, [file('command/root.go', 'package command\nvar target = func() {}')]).added, []);
+});
+
+
+test('bounds repeated malformed declarations and literal-only token floods', {timeout: 2000}, () => {
+  const original = selected('func status() {}');
+  for (const content of ['package command\n' + 'func '.repeat(50000), 'package command\n' + '"" '.repeat(70000)]) {
+    const result = run(original, [], {files: [{...original, content}]});
+    assert.deepEqual(result.added, []);
+    assert.equal(result.unresolved[0].reason, 'unparsed-candidate');
+  }
+});

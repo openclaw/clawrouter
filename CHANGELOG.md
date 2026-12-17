@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Add optional, bounded Go helper-source retrieval for read-only Fusion review context without additional model calls.
+
 - Price Mistral Fusion calls using their nested standard-tier usage metadata while retaining unpriced or conflicting tier holds.
 
 - Let Fusion CLI jobs choose the output-token field per chat model, so mixed-provider runs preserve each API's generation limit.

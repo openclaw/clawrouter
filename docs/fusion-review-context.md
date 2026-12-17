@@ -98,3 +98,38 @@ additional discovery automatically. Use its normal discovery-selected context
 for the existing CLI path. This adapter makes no claim of a quality or cost gain;
 compare the complete workflow against a same-budget control on untouched tasks
 before promoting a new review policy.
+
+## Optional Go helper context
+
+`goDependencyContext` from `scripts/fusion-go-context.mjs` can add read-only
+source for direct, unqualified calls to named functions in the same Go package
+and directory. It makes no model or filesystem calls and does not expand the
+editable scope.
+
+```js
+const context = goDependencyContext({
+  repositoryFiles,
+  originals: plan.originals,
+  files: plan.files,
+  contextFiles: plan.contextFiles,
+  maxFiles: 8,
+  maxBytes: 60000,
+});
+
+const result = await runGatewayMentoredRepair({
+  ...options,
+  contextFiles: context.contextFiles,
+});
+```
+
+Existing context counts toward both limits. Added files retain their exact source
+bytes, with hashes and matched function names in `added`. Files that do not fit
+are listed in `omitted`; no file is truncated. Complete serialized request limits
+still apply in the receiving workflow.
+
+This is best-effort lexical retrieval, not a Go dependency graph. It ignores
+comments and literals, excludes tests and fixture directories, and skips ambiguous
+definitions and possible local shadowing. Selector and explicit generic calls are
+not resolved. `exhaustive` is always false; `unresolved` includes at most 256 entries,
+with the full count in `unresolvedCount`. Keep the returned provenance with the
+experiment rather than treating an empty result as proof that no dependency exists.
