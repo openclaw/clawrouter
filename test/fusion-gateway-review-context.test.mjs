@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {runGatewayReviewContext} from '../scripts/fusion-gateway-review-context.mjs';
+import {runGatewayMentoredRepair} from '../scripts/fusion-gateway-mentored-repair.mjs';
 import {createGatewayTransport} from '../scripts/fusion-gateway-transport.mjs';
 import {SpendLedger} from '../scripts/fusion-agent-benchmark.mjs';
 import {hash} from '../scripts/fusion-workloads.mjs';
@@ -46,6 +47,27 @@ test('discovers selected read-only windows from the current candidate and binds 
   assert.match(sent, /candidate/);
   assert.doesNotMatch(sent, /private-evaluator|private-hint|private-reference/);
   assert.deepEqual(state.config.files, [{path: 'a.js', content: 'candidate\n'}]);
+});
+
+test('discovery composes with grounded review and revision on one ledger', async () => {
+  const state = setup([select,
+    () => response({findings: [{path: 'a.js', startLine: 1, quote: 'candidate', reason: 'Follow the helper contract.'}]}),
+    () => response({edits: [{path: 'a.js', startLine: 1, search: 'candidate\n', replace: 'fixed\n'}]}),
+  ]);
+  const context = await runGatewayReviewContext(state.config);
+  const reviewed = await runGatewayMentoredRepair({...state.config,
+    instruction: 'Follow the helper contract.', models: {mentor: 'example/model', worker: 'example/model'},
+    contextFiles: context.contextFiles, initialCostMicros: context.costMicros, expectedTests: 1,
+    verify: async () => ({valid: true, passed: true, compilerPassed: true, assertions: 1})});
+  assert.equal(reviewed.files[0].content, 'fixed\n');
+  assert.equal(reviewed.costMicros, 15);
+  assert.equal(state.ledger.total(), 15);
+  assert.equal(state.requests.length, 3);
+  for (const request of state.requests.slice(1)) {
+    assert.deepEqual(JSON.parse(request.messages[1].content).contextFiles, context.contextFiles);
+  }
+  assert.deepEqual(reviewed.contextDigests, context.contextDigests);
+  assert.ok(state.ledger.attempts.every(attempt => attempt.trialId === 'review'));
 });
 
 test('rejects stale originals, incomplete candidates and invalid limits before dispatch', async () => {
