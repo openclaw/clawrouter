@@ -6,6 +6,7 @@ import {SpendLedger} from './fusion-agent-benchmark.mjs';
 import {createGatewayCatalogPricing} from './fusion-gateway-pricing.mjs';
 import {createGatewayMessagesPricing} from './fusion-gateway-messages-pricing.mjs';
 import {createGatewayMessagesTransport} from './fusion-gateway-messages-transport.mjs';
+import {runGatewayMentoredRepair} from './fusion-gateway-mentored-repair.mjs';
 import {runGatewayScopedRepair} from './fusion-gateway-scoped-repair.mjs';
 import {createGatewayTransport} from './fusion-gateway-transport.mjs';
 import {drainGatewayWorkers} from './fusion-gateway-workers.mjs';
@@ -16,7 +17,7 @@ const count = value => Number.isSafeInteger(value) && value >= 0;
 const optionNames = ['maxCompletionTokens', 'reasoningEffort', 'deadlineMs', 'relocateUniqueSearch', 'completeLineIndentation',
   'editFormat', 'preserveLineBoundaries', 'repairWorkerOnCompileFailure', 'repairWorkerOnTestFailure', 'repairWorkerOnAdmissionFailure', 'maxWorkerRepairs', 'workerRepairSource', 'requireCompilerVerification'];
 const configNames = ['version', 'root', 'files', 'contextFiles', 'workers', 'fallbackModel', 'workerRepairModel', 'workerRepairReasoningEffort',
-  'instruction', 'expectedTests', 'budget', 'verifierModule', 'options', 'nativeMessages'];
+  'instruction', 'expectedTests', 'budget', 'verifierModule', 'options', 'nativeMessages', 'mentor'];
 const fail = code => { throw new Error(code); };
 const relative = path => typeof path === 'string' && path.length > 0 && !isAbsolute(path)
   && !/^[A-Za-z]:|[\\\0\r\n]/.test(path) && path.split('/').every(part => part && part !== '.' && part !== '..');
@@ -51,6 +52,23 @@ function validateConfig(config) {
     || config.options !== undefined && (!object(config.options) || Object.keys(config.options).some(key => !optionNames.includes(key)))) {
     fail('invalid_scoped_config');
   }
+  if (config.mentor !== undefined) {
+    const mentor = config.mentor;
+    const names = ['model', 'workerModel', 'maxContextBytes', 'maxCompletionTokens', 'reasoningEffort', 'workerReasoningEffort', 'maxRepairAttempts'];
+    const model = value => typeof value === 'string' && value.trim() && value.length <= 256;
+    const integer = (value, min, max) => Number.isSafeInteger(value) && value >= min && value <= max;
+    const effort = value => ['none', 'minimal', 'low', 'medium', 'high', 'xhigh'].includes(value);
+    if (!object(mentor) || Object.keys(mentor).some(key => !names.includes(key))
+      || !model(mentor.model) || !model(mentor.workerModel) || config.options?.requireCompilerVerification !== true
+      || mentor.maxContextBytes !== undefined && !integer(mentor.maxContextBytes, 512, 131072)
+      || mentor.maxCompletionTokens !== undefined && !integer(mentor.maxCompletionTokens, 1, 32768)
+      || mentor.maxRepairAttempts !== undefined && ![0, 1].includes(mentor.maxRepairAttempts)
+      || mentor.reasoningEffort !== undefined && !effort(mentor.reasoningEffort)
+      || mentor.workerReasoningEffort !== undefined && !effort(mentor.workerReasoningEffort)
+      || config.nativeMessages && [[mentor.model, mentor.reasoningEffort ?? 'low'],
+        [mentor.workerModel, mentor.workerReasoningEffort ?? 'medium']].some(([id, value]) =>
+        id.startsWith('anthropic/') && !['low', 'medium', 'high'].includes(value))) fail('invalid_scoped_config');
+  }
   const paths = [...config.files, ...(config.contextFiles ?? [])];
   if (new Set(paths).size !== paths.length) fail('invalid_scoped_config');
 }
@@ -81,7 +99,8 @@ export async function runScopedRepairFromConfig({configPath, catalogPath, output
   const contextFiles = [];
   for (const path of config.contextFiles ?? []) contextFiles.push(await readSource(path));
   const models = [...new Set([...config.workers.map(worker => worker?.model), config.fallbackModel,
-    ...(config.workerRepairModel === undefined ? [] : [config.workerRepairModel])])];
+    ...(config.workerRepairModel === undefined ? [] : [config.workerRepairModel]),
+    ...(config.mentor ? [config.mentor.model, config.mentor.workerModel] : [])])];
   let pricing, transport, catalog, nativeModels, ordinaryModels;
   const modelPrices = new Map();
   try {
@@ -155,18 +174,31 @@ export async function runScopedRepairFromConfig({configPath, catalogPath, output
     await save('inputs.json', {version: 1, configSha256: hash(configBytes), catalogSha256: hash(catalogBytes),
       verifierSha256: verifierHash, sourceDigests: expectedDigests,
       contextDigests: Object.fromEntries(contextFiles.map(file => [file.path, hash(file.content)])), pricingPins: pricing.pins});
-    const result = await runGatewayScopedRepair({...(config.options ?? {}), transport, pricing, ledger, trialId: 'scoped-cli',
+    let result = await runGatewayScopedRepair({...(config.options ?? {}), transport, pricing, ledger, trialId: 'scoped-cli',
       task: {editPaths: config.files}, originals, contextFiles, expectedDigests, instruction: config.instruction,
       workers: config.workers, fallbackModel: config.fallbackModel, workerRepairModel: config.workerRepairModel,
       workerRepairReasoningEffort: config.workerRepairReasoningEffort,
       expectedTests: config.expectedTests, verify, signal});
+    if (config.mentor && result.passed) {
+      const settings = config.mentor;
+      const reviewed = await runGatewayMentoredRepair({transport, pricing, ledger, trialId: 'scoped-cli-mentor',
+        task: {editPaths: config.files}, originals, files: result.files, initialCostMicros: result.costMicros,
+        instruction: config.instruction, models: {mentor: settings.model, worker: settings.workerModel},
+        expectedTests: config.expectedTests, verify, signal, maxContextBytes: settings.maxContextBytes,
+        maxCompletionTokens: settings.maxCompletionTokens, mentorReasoningEffort: settings.reasoningEffort,
+        workerReasoningEffort: settings.workerReasoningEffort, maxRepairAttempts: settings.maxRepairAttempts,
+        deadlineMs: config.options?.deadlineMs, relocateUniqueSearch: config.options?.relocateUniqueSearch,
+        completeLineIndentation: config.options?.completeLineIndentation});
+      const {files, ...mentor} = reviewed;
+      result = {...result, passed: reviewed.passed, files, costMicros: reviewed.costMicros, mentor};
+    }
     await drainGatewayWorkers(ledger);
     await Promise.allSettled([...pending]);
     await persist();
     await save('result.json', {...result, sourceDigests: expectedDigests});
     return {passed: result.passed, costMicros: result.costMicros,
       spentOrReservedMicros: config.budget.priorCostMicros + ledger.total(), attempts: ledger.attempts.length,
-      costBasis: result.costBasis};
+      costBasis: result.costBasis, ...(config.mentor ? {reviewStatus: result.mentor?.reviewStatus ?? 'not-run'} : {})};
   } catch (error) {
     await drainGatewayWorkers(ledger);
     await Promise.allSettled([...pending]);

@@ -1,0 +1,93 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {SpendLedger} from '../scripts/fusion-agent-benchmark.mjs';
+import {runGatewayMentoredRepair} from '../scripts/fusion-gateway-mentored-repair.mjs';
+import {createGatewayTransport} from '../scripts/fusion-gateway-transport.mjs';
+
+function setup() {
+  const requests = [];
+  const ledger = new SpendLedger({trialBudgetMicros: 1000, campaignBudgetMicros: 1000, priorCostMicros: 0}, async () => {});
+  const transport = createGatewayTransport({baseUrl: 'https://router.example', apiKey: 'test-key', fetcher: async (_, options) => {
+    const body = JSON.parse(options.body);
+    requests.push(body);
+    return Response.json({model: 'upstream', service_tier: 'default',
+      choices: [{message: {role: 'assistant', content: '{"findings":[]}'}, finish_reason: 'stop'}],
+      usage: {prompt_tokens: 2, completion_tokens: 3, total_tokens: 5}});
+  }});
+  return {requests, config: {transport, ledger, trialId: 'mentor-test',
+    pricing: {costBasis: 'gateway_client_estimate', pins: [{model: 'example/model'}], quote: () => 100, estimate: () => 5},
+    task: {editPaths: ['a.js']}, originals: [{path: 'a.js', content: 'old'}], files: [{path: 'a.js', content: 'new'}],
+    instruction: 'repair a.js', models: {mentor: 'example/model', worker: 'example/model'}, expectedTests: 1,
+    verify: async () => ({valid: true, passed: true, compilerPassed: true, assertions: 1})}};
+}
+
+test('verifier feedback is read and bounded exactly once', async () => {
+  const {config} = setup();
+  let reads = 0;
+  config.verify = async () => ({valid: true, passed: true, compilerPassed: true, assertions: 1,
+    get feedback() { reads++; return reads === 1 ? undefined : {unvalidated: true}; }});
+  assert.equal((await runGatewayMentoredRepair(config)).passed, true);
+  assert.equal(reads, 1);
+});
+
+test('direct adapter waits for an aborted verifier to finish cleanup', async () => {
+  const {config, requests} = setup(), controller = new AbortController();
+  let started, release, cleaned = false, settled = false;
+  const active = new Promise(resolve => { started = resolve; });
+  const finish = new Promise(resolve => { release = resolve; });
+  config.verify = async () => {
+    started();
+    await finish;
+    cleaned = true;
+    return {valid: true, passed: true, compilerPassed: true, assertions: 1};
+  };
+  const running = runGatewayMentoredRepair({...config, signal: controller.signal});
+  running.then(() => { settled = true; }, () => { settled = true; });
+  await active;
+  controller.abort();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(settled, false);
+  assert.equal(requests.length, 0);
+  release();
+  await assert.rejects(running, /abort/i);
+  assert.equal(cleaned, true);
+});
+
+test('partial, escaped and duplicate inventories fail before dispatch', async () => {
+  for (const override of [
+    {task: {editPaths: ['a.js', 'b.js']}},
+    {task: {editPaths: ['../a.js']}},
+    {task: {editPaths: ['a.js', 'a.js']}},
+    {files: [{path: 'different.js', content: 'new'}]},
+  ]) {
+    const {config, requests} = setup();
+    await assert.rejects(runGatewayMentoredRepair({...config, ...override}));
+    assert.equal(requests.length, 0);
+    assert.equal(config.ledger.total(), 0);
+  }
+});
+
+
+test('ordinary wire fields count toward the cap before any reservation', async () => {
+  const first = setup(), result = await runGatewayMentoredRepair(first.config);
+  assert.ok(result.context.wireBytes > result.context.requestBytes);
+  const second = setup();
+  const rejected = await runGatewayMentoredRepair({...second.config, maxContextBytes: result.context.requestBytes});
+  assert.equal(rejected.reviewStatus, 'rejected');
+  assert.equal(rejected.context.wireBytes, result.context.wireBytes);
+  assert.equal(second.requests.length, 0);
+  assert.equal(second.config.ledger.attempts.length, 0);
+});
+
+
+test('conclusive failed initial recheck never spends on a mentor', async () => {
+  for (const receipt of [
+    {valid: true, passed: false, compilerPassed: true, assertions: 1},
+    {kind: 'compile-failed', valid: true, passed: false, compilerPassed: false, assertions: 0},
+  ]) {
+    const {config, requests} = setup();
+    await assert.rejects(runGatewayMentoredRepair({...config, verify: async () => receipt}), /gateway_mentor_initial_failed/);
+    assert.equal(requests.length, 0);
+    assert.equal(config.ledger.total(), 0);
+  }
+});

@@ -30,3 +30,40 @@ export function compactCandidateContext(original, candidate) {
   return Buffer.byteLength(JSON.stringify(compact)) < Buffer.byteLength(JSON.stringify(candidate))
     ? compact : structuredClone(candidate);
 }
+
+function lineWindow(source, offset, length, contextLines) {
+  const lines = source.split('\n');
+  const first = source.slice(0, offset).split('\n').length - 1;
+  const last = source.slice(0, offset + length).split('\n').length - 1;
+  const start = Math.max(0, first - contextLines), end = Math.min(lines.length, last + contextLines + 1);
+  return {startLine: start + 1, endLine: end, content: lines.slice(start, end).join('\n')};
+}
+
+/** Complete changed-region context or an explicit abstention; never truncate it. */
+export function boundedCandidateReviewContext(original, candidate, {maxBytes = 32768, contextLines = 3} = {}) {
+  assert.ok(Number.isSafeInteger(maxBytes) && maxBytes >= 512 && maxBytes <= 131072, 'invalid_review_context_limit');
+  assert.ok(Number.isSafeInteger(contextLines) && contextLines >= 0 && contextLines <= 20, 'invalid_review_context_lines');
+  const before = filesByPath(original), after = filesByPath(candidate);
+  assert.ok(before.size > 0 && before.size <= 8, 'invalid_review_source_count');
+  assert.deepEqual([...before.keys()].sort(), [...after.keys()].sort(), 'candidate_path_mismatch');
+  assert.ok([...before.values(), ...after.values()].reduce((n, text) => n + Buffer.byteLength(text), 0) <= 4194304,
+    'review_sources_too_large');
+  const changedPaths = [...after.keys()].filter(path => before.get(path) !== after.get(path));
+  const coverage = {scope: 'editable-candidate-only', kind: changedPaths.length ? 'all-changed-regions' : 'full-candidate', changedPaths,
+    omittedUnchangedPaths: changedPaths.length ? [...after.keys()].filter(path => !changedPaths.includes(path)) : []};
+  const compact = compactCandidateContext(original, candidate);
+  const changes = compact.format === 'original-relative-edits-v1'
+    ? new Map(compact.edits.map(edit => [edit.path, edit])) : null;
+  const files = (changedPaths.length ? changedPaths : [...after.keys()]).map(path => {
+    const old = before.get(path), current = after.get(path), edit = changes?.get(path);
+    return {path, ...(changedPaths.length ? {before: edit
+      ? lineWindow(old, edit.offsetUtf16, edit.search.length, contextLines)
+      : lineWindow(old, 0, old.length, 0)} : {}),
+    after: edit ? lineWindow(current, edit.offsetUtf16, edit.replace.length, contextLines)
+      : lineWindow(current, 0, current.length, 0)};
+  });
+  const context = {format: 'candidate-review-windows-v1', coverage, files};
+  const bytes = Buffer.byteLength(JSON.stringify(context));
+  return bytes <= maxBytes ? {status: 'ready', context, bytes}
+    : {status: 'too-large', requiredBytes: bytes, maxBytes, coverage};
+}
