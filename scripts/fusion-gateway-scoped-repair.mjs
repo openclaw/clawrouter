@@ -56,7 +56,15 @@ export function verificationOutcome(value, expectedTests, { requireCompilerVerif
     ...(compilerPassed !== undefined ? { compilerPassed } : {}) };
 }
 
-export async function runGatewayScopedRepair({ transport, pricing, ledger, trialId, task, originals,
+export async function preflightGatewayScopedRepair(options) {
+  return runScopedRepair(options, true);
+}
+
+export async function runGatewayScopedRepair(options) {
+  return runScopedRepair(options, false);
+}
+
+async function runScopedRepair({ transport, pricing, ledger, trialId, task, originals,
   expectedDigests, instruction, workers, fallbackModel, verify, contextFiles = [], expectedTests,
   maxCompletionTokens = 8192, reasoningEffort = 'medium', deadlineMs = 300000,
   relocateUniqueSearch = false, goImportInspections = [], editFormat = 'anchored', preserveLineBoundaries = false, completeLineIndentation = false,
@@ -64,7 +72,7 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
   repairWorkerOnCompileFailure = false, repairWorkerOnTestFailure = false,
   verifyCompletedWorkersOnTruncation = false,
   requireCompilerVerification = false, initialOnly = false, initialStrategy = 'scoped',
-  repairWorkerOnAdmissionFailure = false, repairFallbackOnFailure = false, workerRepairModel, workerRepairReasoningEffort, maxWorkerRepairs = 1, maxWorkerRepairRounds = 1, workerRepairSource = 'original', workerRepairOriginalContext = false, resumeInitialCandidate, signal }) {
+  repairWorkerOnAdmissionFailure = false, repairFallbackOnFailure = false, workerRepairModel, workerRepairReasoningEffort, maxWorkerRepairs = 1, maxWorkerRepairRounds = 1, workerRepairSource = 'original', workerRepairOriginalContext = false, resumeInitialCandidate, signal }, preflightOnly) {
   if (typeof verify !== 'function' || !Number.isSafeInteger(expectedTests) || expectedTests < 1
     || typeof instruction !== 'string' || !instruction.trim() || Buffer.byteLength(instruction) > 32768
     || !Number.isSafeInteger(deadlineMs) || deadlineMs < 1 || deadlineMs > 1800000
@@ -205,9 +213,25 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
     : initialRequests.map(request => ({ ...request, body: repairBody(request.body) }));
   const invoke = createGatewayWorkerInvoker({ transport, ledger, trialId, quote: pricing.quote, estimate: pricing.estimate });
   // Check the fallback too: a malformed fallback must not waste draft calls.
-  for (const request of [...initialRequests, ...fallbackRequests, ...repairRequests]) {
-    const amount = pricing.quote(transport.prepare(request.body));
-    if (!Number.isSafeInteger(amount) || amount < 0) throw new Error('gateway_repair_quote_invalid');
+  const plans = [];
+  for (const [phase, requests] of [['initial', initialRequests], ['fallback', fallbackRequests], ['repair', repairRequests]]) {
+    let reservationMicros = 0;
+    for (const request of requests) {
+      const prepared = transport.prepare(request.body);
+      const amount = pricing.quote(prepared);
+      if (!Number.isSafeInteger(amount) || amount < 0) throw new Error('gateway_repair_quote_invalid');
+      if (preflightOnly) {
+        reservationMicros += amount;
+        if (!Number.isSafeInteger(reservationMicros)) throw new Error('gateway_group_preflight_failed');
+        plans.push({ phase, id: request.id, model: prepared.model,
+          requestSha256: prepared.requestSha256, reservationMicros: amount });
+      }
+    }
+  }
+  if (preflightOnly) {
+    signal?.throwIfAborted();
+    if (plans.some(plan => !/^[A-Za-z0-9_.:/-]{1,128}$/.test(plan.id))) throw new Error('gateway_group_preflight_failed');
+    return { costBasis: 'gateway_client_estimate', requests: plans };
   }
   const attempts = [], admissions = [], verifications = [];
   let workerRepairHints = [], latestCandidateSources, latestVerifiedCandidate, repairRound = 0, fallbackRepairFeedback;

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
-import { runGatewayScopedRepair, verificationOutcome } from '../scripts/fusion-gateway-scoped-repair.mjs';
+import { preflightGatewayScopedRepair, runGatewayScopedRepair, verificationOutcome } from '../scripts/fusion-gateway-scoped-repair.mjs';
 import { createGatewayTransport } from '../scripts/fusion-gateway-transport.mjs';
 import { SpendLedger } from '../scripts/fusion-agent-benchmark.mjs';
 
@@ -2030,4 +2030,88 @@ for (const limitedBy of ['comparison', 'transport']) test(`original comparison $
   limitedBy === 'comparison' ? /gateway_worker_original_context_too_large/ : /gateway_group_preflight_failed/);
   assert.equal(state.requests.length, 0);
   assert.equal(state.ledger.attempts.length, 0);
+});
+
+test('standalone preflight binds all static requests without dispatch, verification or reservation', async () => {
+  const state = setup();
+  const result = await preflightGatewayScopedRepair(state.config);
+  assert.equal(result.costBasis, 'gateway_client_estimate');
+  assert.deepEqual(result.requests.map(({phase, id, model, reservationMicros}) => ({phase, id, model, reservationMicros})), [
+    {phase: 'initial', id: 'worker-0', model: 'example/cheap', reservationMicros: 100},
+    {phase: 'initial', id: 'worker-1', model: 'example/cheap', reservationMicros: 100},
+    {phase: 'fallback', id: 'fusion-fallback', model: 'example/strong', reservationMicros: 100},
+  ]);
+  for (const request of result.requests) assert.match(request.requestSha256, /^[a-f0-9]{64}$/);
+  assert.deepEqual(state.requests, []);
+  assert.deepEqual(state.checked, []);
+  assert.deepEqual(state.ledger.attempts, []);
+  await runGatewayScopedRepair(state.config);
+  assert.deepEqual(state.ledger.attempts.map(attempt => attempt.gateway.requestSha256),
+    result.requests.filter(request => request.phase === 'initial').map(request => request.requestSha256));
+});
+
+test('standalone preflight rejects a bad later worker and static fallback before spending', async () => {
+  for (const mutate of [
+    config => { config.workers[1].model = 'example/unpriced'; },
+    config => { config.workers[1].sourceWindows = [{startLine: 0, endLine: 1}]; },
+    config => { config.workers[1].id = 'invalid worker'; },
+    config => { config.workers[1].reasoningEffort = 'invalid'; },
+    config => { config.fallbackModel = 'example/unpriced'; },
+    config => { config.pricing.quote = () => NaN; },
+  ]) {
+    const state = setup();
+    mutate(state.config);
+    await assert.rejects(preflightGatewayScopedRepair(state.config));
+    assert.deepEqual(state.requests, []);
+    assert.deepEqual(state.checked, []);
+    assert.deepEqual(state.ledger.attempts, []);
+  }
+});
+
+test('standalone preflight includes overridden repair requests and excludes disabled fallback', async () => {
+  const state = setup();
+  const result = await preflightGatewayScopedRepair({...state.config, initialOnly: true,
+    workerRepairModel: 'example/strong', workerRepairReasoningEffort: 'high'});
+  assert.deepEqual(result.requests.map(({phase, model}) => ({phase, model})), [
+    {phase: 'initial', model: 'example/cheap'}, {phase: 'initial', model: 'example/cheap'},
+    {phase: 'repair', model: 'example/strong'}, {phase: 'repair', model: 'example/strong'},
+  ]);
+  assert.notEqual(result.requests[0].requestSha256, result.requests[2].requestSha256);
+  assert.deepEqual(state.ledger.attempts, []);
+});
+
+test('standalone preflight rejects an aborted workflow without touching its ledger', async () => {
+  const state = setup();
+  await assert.rejects(preflightGatewayScopedRepair({...state.config, signal: AbortSignal.abort(new Error('stopped'))}), /stopped/);
+  assert.deepEqual(state.requests, []);
+  assert.deepEqual(state.checked, []);
+  assert.deepEqual(state.ledger.attempts, []);
+});
+
+
+test('standalone preflight rejects a group whose individually valid quotes overflow', async () => {
+  const state = setup();
+  state.config.pricing.quote = () => Number.MAX_SAFE_INTEGER;
+  await assert.rejects(preflightGatewayScopedRepair(state.config), /gateway_group_preflight_failed/);
+  assert.deepEqual(state.requests, []);
+  assert.deepEqual(state.checked, []);
+  assert.deepEqual(state.ledger.attempts, []);
+});
+
+
+test('standalone preflight binds the joint request without dispatching or reserving', async () => {
+  const state = setup();
+  const config = {...state.config, initialStrategy: 'joint', initialOnly: true};
+  const preflight = await preflightGatewayScopedRepair(config);
+  assert.deepEqual(preflight.requests.map(({phase, id, model}) => ({phase, id, model})), [
+    {phase: 'initial', id: 'fusion-joint', model: 'example/cheap'},
+  ]);
+  assert.deepEqual(state.requests, []);
+  assert.deepEqual(state.checked, []);
+  assert.deepEqual(state.ledger.attempts, []);
+  const result = await runGatewayScopedRepair(config);
+  assert.equal(result.passed, true);
+  assert.equal(state.requests.length, 1);
+  assert.equal(state.ledger.attempts[0].gateway.requestSha256, preflight.requests[0].requestSha256);
+  assert.deepEqual(state.requests[0].prompt.editableFiles.map(file => file.path), state.config.task.editPaths);
 });
