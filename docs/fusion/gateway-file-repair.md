@@ -41,9 +41,9 @@ refusals stop without retry. Successful results expose `candidate`, gateway cost
 estimates, attempts, admission outcomes, and complete verification verdicts.
 These are client estimates, not provider billing receipts.
 
-This API supports anchored edits and original-coordinate corrections. It does
-not enable source windows, line-range edits, saved-candidate resume, automatic
-directory creation, or a production routing default.
+This API supports anchored or line-range edits and original-coordinate corrections.
+It does not enable source windows, automatic directory creation, or a production
+routing default.
 
 For a costed control on the same task, `strategy: 'joint'` skips every worker
 call and sends one complete request to the fallback model. It uses the same
@@ -64,3 +64,12 @@ explicitly labeled in correction requests. The result includes a hash-bound
 `resumedInitialOperations` marker and reports only new-call costs. Callers must
 retain and attribute earlier usage separately; resuming never settles an old
 reservation or makes prior generation free.
+
+Use `editFormat: 'line-range'` when existing-file workers should return inclusive
+`startLine`/`endLine` ranges instead of copying exact search text. The workflow
+resolves ranges against the frozen originals and returns canonical anchored
+edits, so native materialization and saved-operation resumption keep the same
+contract. Creations still contain whole-file text. Optional
+`preserveLineBoundaries: true` completes a missing newline before untouched
+source, using the original line ending. It is valid only with line-range edits.
+Raw and normalized operations both retain the shared payload limit.
