@@ -1172,3 +1172,116 @@ for (const sourceMode of ['candidate', 'original']) test(`three ${sourceMode} ro
   assert.deepEqual(result.files.map(file => file.content), ['fixed', 'fixed']);
   assert.deepEqual(result.attempts.slice(2).map(row => row.id), ['fusion-worker-repair', 'fusion-worker-repair-round-2-1', 'fusion-worker-repair-round-3-0']);
 });
+
+function initialCandidate(contents = ['fixed', 'fixed']) {
+  const files = ['first.js', 'second.js'].map((path, i) => ({path, content: contents[i]}));
+  return {files, expectedDigests: Object.fromEntries(files.map(file => [file.path, hash(file.content)]))};
+}
+
+test('resumes a passing initial candidate without provider calls or costs', async () => {
+  const state = setup();
+  const candidate = initialCandidate();
+  const result = await runGatewayScopedRepair({...state.config, workerRepairSource: 'candidate', resumeInitialCandidate: candidate});
+  assert.equal(result.passed, true);
+  assert.equal(result.costMicros, 0);
+  assert.equal(state.requests.length, 0);
+  assert.deepEqual(result.attempts, []);
+  assert.deepEqual(result.resumedInitialCandidate.expectedDigests, candidate.expectedDigests);
+  assert.equal(state.checked.length, 1);
+  assert.ok(result.admissions.every(row => row.phase === 'resumed-initial'));
+});
+
+test('resumed compiler failure uses one candidate-source correction with new-only accounting', async () => {
+  const state = setup({answer: request => {
+    assert.deepEqual(request.prompt.editableFiles.map(file => file.path), ['first.js']);
+    assert.match(request.prompt.editableFiles[0].content, /bad-first/);
+    return response(JSON.stringify({edits: [{...edit('first.js'), search: 'bad-first'}]}));
+  }, verify: (files, {phase}) => phase === 'initial'
+    ? {valid: true, kind: 'compile-failed', passed: false, assertions: 0,
+      workerRepair: {path: 'first.js', feedback: 'first.js: invalid token'}}
+    : {valid: true, assertions: 2, passed: files.every(file => file.content === 'fixed')} });
+  const result = await runGatewayScopedRepair({...state.config, workerRepairSource: 'candidate',
+    repairWorkerOnCompileFailure: true, resumeInitialCandidate: initialCandidate(['bad-first', 'fixed'])});
+  assert.equal(result.passed, true);
+  assert.equal(result.costMicros, 5);
+  assert.equal(result.attempts.length, 1);
+  assert.equal(result.attempts[0].phase, 'worker-repair');
+  assert.deepEqual(state.checked.map(row => row.phase), ['initial', 'worker-repair']);
+  assert.ok(state.config.originals.every(file => file.content === 'broken'));
+});
+
+test('exhausted resumed correction falls back from frozen originals', async () => {
+  const state = setup({answer: (request, call) => {
+    if (call === 1) return response(JSON.stringify({edits: [{...edit('first.js', 'still-bad'), search: 'bad-first'}]}));
+    assert.equal(request.body.model, 'example/strong');
+    assert.ok(request.prompt.editableFiles.every(file => /broken/.test(file.content)));
+    return response(JSON.stringify({edits: [edit('first.js'), edit('second.js')]}));
+  }, verify: (files, {phase}) => phase !== 'fallback'
+    ? {valid: true, kind: 'compile-failed', passed: false, assertions: 0,
+      workerRepair: {path: 'first.js', feedback: 'first.js: invalid token'}}
+    : {valid: true, assertions: 2, passed: files.every(file => file.content === 'fixed')} });
+  const result = await runGatewayScopedRepair({...state.config, workerRepairSource: 'candidate',
+    repairWorkerOnCompileFailure: true, resumeInitialCandidate: initialCandidate(['bad-first', 'fixed'])});
+  assert.equal(result.passed, true);
+  assert.equal(result.costMicros, 10);
+  assert.deepEqual(result.attempts.map(row => row.phase), ['worker-repair', 'fallback']);
+  assert.equal(state.requests.length, 2);
+});
+
+test('rejects changed resume hashes, inventory and repair mode before calls', async () => {
+  for (const change of [
+    value => {value.expectedDigests['first.js'] = '0'.repeat(64);},
+    value => {value.files.pop();},
+    value => {value.files[1].path = 'read-only.js';},
+    value => {value.files[1] = value.files[0];},
+    value => {value.expectedDigests['read-only.js'] = hash('fixed');},
+  ]) {
+    const state = setup(), candidate = initialCandidate(); change(candidate);
+    await assert.rejects(runGatewayScopedRepair({...state.config, workerRepairSource: 'candidate', resumeInitialCandidate: candidate}));
+    assert.equal(state.requests.length, 0);
+    assert.equal(state.checked.length, 0);
+  }
+  const state = setup();
+  await assert.rejects(runGatewayScopedRepair({...state.config, resumeInitialCandidate: initialCandidate()}), /invalid_gateway_resume_candidate/);
+  assert.equal(state.requests.length, 0);
+});
+
+test('resume validation keeps normal edit payload limits', async () => {
+  const state = setup();
+  state.config.originals[0].content = 'a'.repeat(17000);
+  state.config.expectedDigests['first.js'] = hash(state.config.originals[0].content);
+  await assert.rejects(runGatewayScopedRepair({...state.config, workerRepairSource: 'candidate', resumeInitialCandidate: initialCandidate()}), /invalid_anchored_edit_text/);
+  assert.equal(state.requests.length, 0);
+});
+
+test('snapshots the resumed candidate before verification', async () => {
+  const candidate = initialCandidate();
+  const state = setup({verify: files => {
+    candidate.files[0].content = 'changed-by-caller';
+    return {valid: true, assertions: 2, passed: files.every(file => file.content === 'fixed')};
+  }});
+  const result = await runGatewayScopedRepair({...state.config, workerRepairSource: 'candidate', resumeInitialCandidate: candidate});
+  assert.equal(result.passed, true);
+  assert.equal(result.files[0].content, 'fixed');
+  assert.equal(result.resumedInitialCandidate.expectedDigests['first.js'], hash('fixed'));
+});
+
+test('abort during resumed verification stops without dispatching a worker', async () => {
+  const controller = new AbortController();
+  const state = setup({verify: async (_, {signal}) => {
+    controller.abort(new Error('stopped'));
+    signal.throwIfAborted();
+  }});
+  await assert.rejects(runGatewayScopedRepair({...state.config, workerRepairSource: 'candidate',
+    resumeInitialCandidate: initialCandidate(), signal: controller.signal}));
+  assert.equal(state.requests.length, 0);
+  assert.equal(state.ledger.total(), 0);
+});
+
+test('incomplete resumed verification does not buy a fallback', async () => {
+  const state = setup({verify: () => ({valid: false, assertions: 2, passed: false})});
+  await assert.rejects(runGatewayScopedRepair({...state.config, workerRepairSource: 'candidate',
+    resumeInitialCandidate: initialCandidate()}), /gateway_verification_incomplete/);
+  assert.equal(state.requests.length, 0);
+  assert.equal(state.ledger.total(), 0);
+});

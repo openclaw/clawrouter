@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Let opt-in Fusion repairs resume a hash-bound initial candidate without another draft call, preserving the existing correction and fresh fallback limits.
+
 - Record all four prospective Fusion CLI outcomes, including verifier interruption and baseline rejections.
 
 - Recognize JSON-wrapped Go compiler failures so Fusion can use bounded repair feedback instead of stopping verification.
