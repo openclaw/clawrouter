@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import {createHash} from 'node:crypto';
 import { createGatewayTransport } from '../scripts/fusion-gateway-transport.mjs';
 
 const request = () => ({ model: 'example/worker', messages: [{ role: 'user', content: 'fix the function' }], max_completion_tokens: 4096 });
@@ -249,4 +250,35 @@ test('chat diagnostics reach the ledger without making an unknown HTTP charge fr
     assert.equal(error.attempts[0].costMicros,null);assert.doesNotMatch(JSON.stringify(error),/private prompt/);return true;
   });
   assert.equal(ledger.total(),10);assert.equal(ledger.blocked,true);assert.equal(ledger.attempts[0].costMicros,null);
+});
+
+
+test('explicit max_tokens endpoints receive one bounded output field with exact wire accounting', async () => {
+  const calls = [];
+  const transport = client({outputTokenField: 'max_tokens', fetcher: async (url, options) => {
+    calls.push({url, options}); return response();
+  }});
+  const input = request(), handle = transport.prepare(input);
+  input.max_completion_tokens = 99999;
+  await transport.send(handle);
+  const wire = calls[0].options.body, body = JSON.parse(wire);
+  assert.equal(body.max_tokens, 4096);
+  assert.equal(Object.hasOwn(body, 'max_completion_tokens'), false);
+  assert.equal(handle.maxCompletionTokens, 4096);
+  assert.equal(handle.requestBytes, Buffer.byteLength(wire));
+  assert.equal(handle.requestSha256, createHash('sha256').update(wire).digest('hex'));
+  assert.deepEqual(body.messages, request().messages);
+  assert.equal(calls.length, 1);
+});
+
+test('wire output field selection preserves the neutral input contract and actual byte bound', () => {
+  for (const outputTokenField of ['max_output_tokens', '', null, {}, 1]) {
+    assert.throws(() => client({outputTokenField}), /invalid_gateway_limits/);
+  }
+  const transport = client({outputTokenField: 'max_tokens'});
+  assert.throws(() => transport.prepare({...request(), max_tokens: 10}), /invalid_gateway_request/);
+  assert.throws(() => transport.prepare({...request(), max_completion_tokens: -1}), /invalid_gateway_request/);
+  const bytes = transport.prepare(request()).requestBytes;
+  assert.doesNotThrow(() => client({outputTokenField: 'max_tokens', maxRequestBytes: bytes}).prepare(request()));
+  assert.throws(() => client({outputTokenField: 'max_tokens', maxRequestBytes: bytes - 1}).prepare(request()), /gateway_request_limit/);
 });

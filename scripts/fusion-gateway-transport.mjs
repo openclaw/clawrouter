@@ -31,7 +31,8 @@ function validateUsage(usage) {
 /** Text-only, non-streaming transport. prepare() performs no network I/O so a
  * caller can reserve an entire worker group before send() dispatches any call. */
 export function createGatewayTransport({ baseUrl, apiKey, fetcher = fetch,
-  timeoutMs = 120000, maxRequestBytes = 1048576, maxResponseBytes = 2097152 }) {
+  timeoutMs = 120000, maxRequestBytes = 1048576, maxResponseBytes = 2097152,
+  outputTokenField = 'max_completion_tokens' }) {
   let url;
   try { url = new URL(baseUrl); } catch { throw new Error('invalid_gateway_url'); }
   if ((url.protocol !== 'https:' && !(url.protocol === 'http:'
@@ -44,7 +45,8 @@ export function createGatewayTransport({ baseUrl, apiKey, fetcher = fetch,
     throw new Error('invalid_gateway_key');
   }
   if (typeof fetcher !== 'function' || !Number.isSafeInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 3600000
-    || [maxRequestBytes, maxResponseBytes].some(n => !Number.isSafeInteger(n) || n < 1 || n > 16777216)) {
+    || [maxRequestBytes, maxResponseBytes].some(n => !Number.isSafeInteger(n) || n < 1 || n > 16777216)
+    || !['max_completion_tokens', 'max_tokens'].includes(outputTokenField)) {
     throw new Error('invalid_gateway_limits');
   }
   const prepared = new WeakMap();
@@ -61,8 +63,13 @@ export function createGatewayTransport({ baseUrl, apiKey, fetcher = fetch,
       || body.reasoning_effort !== undefined && !['none', 'minimal', 'low', 'medium', 'high', 'xhigh'].includes(body.reasoning_effort)
       || body.response_format !== undefined && (!object(body.response_format)
         || !['text', 'json_object', 'json_schema'].includes(body.response_format.type))) throw new Error('invalid_gateway_request');
+    const wire = { ...body, stream: false, n: 1 };
+    if (outputTokenField === 'max_tokens') {
+      wire.max_tokens = wire.max_completion_tokens;
+      delete wire.max_completion_tokens;
+    }
     let serialized;
-    try { serialized = JSON.stringify({ ...body, stream: false, n: 1 }); }
+    try { serialized = JSON.stringify(wire); }
     catch { throw new Error('invalid_gateway_request'); }
     const requestBytes = Buffer.byteLength(serialized);
     if (requestBytes > maxRequestBytes) throw new Error('gateway_request_limit');

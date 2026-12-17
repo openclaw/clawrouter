@@ -203,3 +203,16 @@ This is evidence for the caller's frozen fallback policy, not an automatic retry
 For example, a caller may handle settled `truncated` output within its remaining
 call budget. Refusals and unknown-charge transport failures do not receive this
 hint; their existing stop and reservation behavior remains unchanged.
+
+## Provider output-token field
+
+Fusion callers continue to supply `max_completion_tokens`. For an endpoint whose
+request contract requires `max_tokens`, construct its `createGatewayTransport`
+with `outputTokenField: 'max_tokens'`. The transport sends exactly one output
+limit field. Its prepared token limit, byte count and request hash describe the
+actual transmitted request. The default remains `max_completion_tokens`.
+
+Select this option from the provider endpoint contract; the transport does not
+infer it from a model name. It changes no model, route, output allowance or
+retry behavior. A caller-supplied `max_tokens` field is still rejected so two
+competing limits cannot enter the neutral request.
