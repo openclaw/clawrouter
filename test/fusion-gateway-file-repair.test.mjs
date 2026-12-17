@@ -611,3 +611,130 @@ test('peer context stays opt-in and rejects invalid configuration before calls',
   await assert.rejects(runGatewayFileRepair({ ...invalid.config, repairPeerContext: 'yes' }), /invalid_gateway_file_repair/);
   assert.equal(invalid.requests.length, 0);
 });
+
+function jointCheckpoint(config, operations = { edits: [edit], creations: [creation] }) {
+  return { sourceRevision: config.sourceRevision, creationContractSha256: config.creationContract.sha256,
+    expectedDigests: structuredClone(config.expectedDigests), operations: structuredClone(operations) };
+}
+
+function checkpointContext(request) {
+  return request.body.messages.map(message => {
+    try { return JSON.parse(message.content).jointCheckpoint; } catch { return undefined; }
+  }).find(Boolean);
+}
+
+test('joint checkpoint materializes admitted files while preserving original edit coordinates', async () => {
+  for (const editFormat of ['anchored', 'line-range']) {
+    const state = setup({ answer: () => response({ edits: editFormat === 'anchored' ? [edit]
+      : [{ path: edit.path, startLine: 1, endLine: 1, replace: 'fixed' }], creations: [creation] }) });
+    const saved = jointCheckpoint(state.config, { edits: [{ ...edit, replace: 'draft' }], creations: [{ ...creation, content: 'draft helper' }] });
+    const result = await runGatewayFileRepair({ ...state.config, strategy: 'joint', editFormat, jointCheckpoint: saved });
+    assert.equal(result.passed, true); assert.equal(state.requests.length, 1);
+    const context = checkpointContext(state.requests[0]);
+    assert.deepEqual(context.files, [{ ...creation, content: 'draft helper' }, { path: edit.path, content: 'draft' }]);
+    assert.equal(context.sha256, hash(JSON.stringify(context.manifest)));
+    assert.deepEqual(result.jointCheckpoint, { sha256: context.sha256, manifest: context.manifest });
+    assert.equal(JSON.stringify(result.jointCheckpoint).includes('draft'), false);
+    assert.equal(state.requests[0].prompt.editableFiles[0].content, '1|old');
+    assert.equal(state.checked[0].candidate.files.find(file => file.path === edit.path).content, 'fixed');
+    saved.operations.edits[0].replace = 'mutated';
+    assert.equal(context.files.find(file => file.path === edit.path).content, 'draft');
+  }
+});
+
+test('passing checkpoint bytes cannot substitute for a new admitted and verified answer', async () => {
+  const state = setup({ answer: () => response({ edits: [], creations: [] }) });
+  const result = await runGatewayFileRepair({ ...state.config, strategy: 'joint', jointCheckpoint: jointCheckpoint(state.config) });
+  assert.equal(result.passed, false); assert.equal(result.candidate, null);
+  assert.equal(state.checked.length, 0); assert.equal(state.requests.length, 1);
+  assert.equal(result.costMicros, 5);
+});
+
+test('joint correction retains the same checkpoint and original coordinates', async () => {
+  const state = setup({ answer: (_, number) => response({ edits: [edit], creations: [{ ...creation, content: number === 1 ? 'wrong' : 'new' }] }),
+    verify: candidate => ({ valid: true, assertions: 2, passed: candidate.creations[0].content === 'new',
+      ...(candidate.creations[0].content !== 'new' ? { fallbackRepair: { feedback: 'repair the helper' } } : {}) }) });
+  const result = await runGatewayFileRepair({ ...state.config, strategy: 'joint', repairFallbackOnFailure: true,
+    jointCheckpoint: jointCheckpoint(state.config) });
+  assert.equal(result.passed, true); assert.equal(result.costMicros, 10);
+  assert.equal(state.requests.length, 2);
+  assert.deepEqual(checkpointContext(state.requests[0]), checkpointContext(state.requests[1]));
+  assert.equal(state.requests[1].prompt.editableFiles[0].content, '1|old');
+});
+
+test('joint checkpoint rejects mismatched identity and inadmissible operations before calls', async () => {
+  const mutations = [
+    value => { value.sourceRevision = 'b'.repeat(40); },
+    value => { value.creationContractSha256 = 'b'.repeat(64); },
+    value => { value.expectedDigests[edit.path] = 'b'.repeat(64); },
+    value => { value.extra = true; },
+    value => { value.operations.extra = true; },
+    value => { value.operations.creations = []; },
+    value => { value.operations.creations.push(creation); },
+    value => { value.operations.creations[0].path = 'src/foreign.js'; },
+    value => { value.operations.edits[0].path = 'src/foreign.js'; },
+    value => { value.operations.edits[0].search = 'foreign'; },
+    value => { value.operations.edits = Array.from({ length: 8 }, () => ({ ...edit })); },
+    value => { value.operations.creations[0].content = 'x'.repeat(16001); },
+  ];
+  for (const mutate of mutations) {
+    const state = setup(), saved = jointCheckpoint(state.config); mutate(saved);
+    await assert.rejects(runGatewayFileRepair({ ...state.config, strategy: 'joint', jointCheckpoint: saved }));
+    assert.equal(state.requests.length, 0); assert.equal(state.checked.length, 0); assert.equal(state.ledger.total(), 0);
+  }
+  for (const saved of [null, [], 'checkpoint']) {
+    const state = setup();
+    await assert.rejects(runGatewayFileRepair({ ...state.config, strategy: 'joint', jointCheckpoint: saved }), /invalid_gateway_joint_checkpoint/);
+    assert.equal(state.requests.length, 0);
+  }
+  const scoped = setup();
+  await assert.rejects(runGatewayFileRepair({ ...scoped.config, jointCheckpoint: jointCheckpoint(scoped.config) }), /invalid_gateway_joint_checkpoint/);
+  assert.equal(scoped.requests.length, 0);
+});
+
+test('checkpoint bytes count toward request limits before any joint dispatch', async () => {
+  const state = setup(), saved = jointCheckpoint(state.config, { edits: [{ ...edit, replace: 'x'.repeat(9000) }], creations: [creation] });
+  let sent = 0;
+  state.config.transport = createGatewayTransport({ baseUrl: 'https://router.example', apiKey: 'fixture', maxRequestBytes: 8192,
+    fetcher: () => { sent++; throw Error('unexpected dispatch'); } });
+  await assert.rejects(runGatewayFileRepair({ ...state.config, strategy: 'joint', jointCheckpoint: saved }), /gateway_request_limit/);
+  assert.equal(sent, 0); assert.equal(state.ledger.total(), 0);
+});
+
+test('joint checkpoints accept empty edits and full creation-only checkpoints', async () => {
+  const state = setup({ verify: candidate => ({ valid: true, assertions: 2, passed: candidate.creations[0].content === 'new' }) });
+  state.config.task.editPaths = []; state.config.originals = []; state.config.expectedDigests = {}; state.config.workers.shift();
+  const result = await runGatewayFileRepair({ ...state.config, strategy: 'joint',
+    jointCheckpoint: jointCheckpoint(state.config, { edits: [], creations: [creation] }) });
+  assert.equal(result.passed, true);
+  assert.deepEqual(checkpointContext(state.requests[0]).files, [creation]);
+});
+
+test('joint checkpoint context and metadata remain absent unless requested', async () => {
+  const state = setup();
+  const result = await runGatewayFileRepair({ ...state.config, strategy: 'joint' });
+  assert.equal(result.passed, true); assert.equal(result.jointCheckpoint, undefined);
+  assert.equal(checkpointContext(state.requests[0]), undefined);
+});
+
+test('joint checkpoints use the shared quota rather than each worker quota', async () => {
+  const operations = { edits: 'abcde'.split('').map((line, index) => ({ path: edit.path, startLine: index + 1,
+    search: line + '\n', replace: line.toUpperCase() + '\n' })), creations: [creation] };
+  const state = setup({ answer: () => response(operations), verify: () => ({ valid: true, assertions: 2, passed: true }) });
+  state.config.originals[0].content = 'a\nb\nc\nd\ne\nf\n';
+  state.config.expectedDigests[edit.path] = hash(state.config.originals[0].content);
+  state.config.inventory[1].sha256 = state.config.expectedDigests[edit.path];
+  state.config.creationContract = createFileCreationContract({ sourceRevision: state.config.sourceRevision, inventory: state.config.inventory, createPaths: state.config.task.createPaths });
+  const result = await runGatewayFileRepair({ ...state.config, strategy: 'joint', jointCheckpoint: jointCheckpoint(state.config, operations) });
+  assert.equal(result.passed, true);
+  assert.equal(checkpointContext(state.requests[0]).files.find(file => file.path === edit.path).content, 'A\nB\nC\nD\nE\nf\n');
+});
+
+test('checkpoint edits cannot expand to an unassigned file in the inventory', async () => {
+  const state = setup();
+  state.config.inventory.push({ path: 'src/foreign.js', kind: 'file', sha256: hash('old') });
+  state.config.creationContract = createFileCreationContract({ sourceRevision: state.config.sourceRevision, inventory: state.config.inventory, createPaths: state.config.task.createPaths });
+  const saved = jointCheckpoint(state.config, { edits: [{ ...edit, path: 'src/foreign.js' }], creations: [creation] });
+  await assert.rejects(runGatewayFileRepair({ ...state.config, strategy: 'joint', jointCheckpoint: saved }));
+  assert.equal(state.requests.length, 0); assert.equal(state.ledger.total(), 0);
+});

@@ -27,7 +27,7 @@ export async function runGatewayFileRepair({ transport, pricing, ledger, trialId
   sourceRevision, inventory, creationContract, instruction, workers, fallbackModel, verify, expectedTests,
   contextFiles = [], maxCompletionTokens = 8192, reasoningEffort = 'medium', deadlineMs = 300000,
   repairWorkerOnFailure = false, maxWorkerRepairs = 1, maxWorkerRepairRounds = 1, repairPeerContext = false, repairFallbackOnFailure = false,
-  strategy = 'scoped', resumeInitialOperations, editFormat = 'anchored', preserveLineBoundaries = false, signal }) {
+  strategy = 'scoped', resumeInitialOperations, jointCheckpoint, editFormat = 'anchored', preserveLineBoundaries = false, signal }) {
   assert.ok(typeof verify === 'function' && Number.isSafeInteger(expectedTests) && expectedTests > 0
     && typeof instruction === 'string' && instruction.trim() && Buffer.byteLength(instruction) <= 32768
     && Number.isSafeInteger(deadlineMs) && deadlineMs > 0 && deadlineMs <= 1800000
@@ -38,7 +38,7 @@ export async function runGatewayFileRepair({ transport, pricing, ledger, trialId
     && ['scoped', 'joint'].includes(strategy) && ['anchored', 'line-range'].includes(editFormat)
     && typeof preserveLineBoundaries === 'boolean' && (!preserveLineBoundaries || editFormat === 'line-range')
     && (signal === undefined || signal instanceof AbortSignal), 'invalid_gateway_file_repair');
-  const frozen = structuredClone({ task, originals, expectedDigests, sourceRevision, inventory, creationContract, workers, contextFiles, resumeInitialOperations });
+  const frozen = structuredClone({ task, originals, expectedDigests, sourceRevision, inventory, creationContract, workers, contextFiles, resumeInitialOperations, jointCheckpoint });
   const { task: scope, originals: source, expectedDigests: digests, workers: roster, contextFiles: context } = frozen;
   assert.ok(pricing?.costBasis === 'gateway_client_estimate' && Array.isArray(pricing.pins), 'invalid_gateway_file_pricing');
   const pinned = new Set(pricing.pins.map(pin => pin.model));
@@ -59,6 +59,25 @@ export async function runGatewayFileRepair({ transport, pricing, ledger, trialId
     const admission = await composeFileOperations({ ...frozen, workers: value.workers, verify: () => false });
     assert.equal(admission.reason, 'verification-failed', 'incomplete_gateway_file_resume');
     resumed = roster.map(worker => value.workers.find(saved => saved.id === worker.id));
+  }
+  let checkpoint;
+  if (frozen.jointCheckpoint !== undefined) {
+    const value = frozen.jointCheckpoint;
+    assert.ok(strategy === 'joint' && value && typeof value === 'object' && !Array.isArray(value)
+      && Object.keys(value).sort().join(',') === 'creationContractSha256,expectedDigests,operations,sourceRevision', 'invalid_gateway_joint_checkpoint');
+    assert.equal(value.sourceRevision, frozen.sourceRevision, 'checkpoint_revision_mismatch');
+    assert.equal(value.creationContractSha256, frozen.creationContract.sha256, 'checkpoint_contract_mismatch');
+    assert.deepEqual(value.expectedDigests, digests, 'checkpoint_digest_mismatch');
+    assert.ok(value.operations && typeof value.operations === 'object' && !Array.isArray(value.operations)
+      && Object.keys(value.operations).sort().join(',') === 'creations,edits', 'invalid_checkpoint_operations');
+    const admitted = admitFileCreations({ contract: frozen.creationContract, sourceRevision: frozen.sourceRevision,
+      inventory: frozen.inventory, ...value.operations });
+    assert.equal(admitted.creations.length, scope.createPaths.length, 'incomplete_joint_checkpoint');
+    const files = [...(value.operations.edits.length ? applyAnchoredEdits(scope, source, digests, value.operations.edits) : source), ...admitted.creations]
+      .sort((a, b) => a.path < b.path ? -1 : a.path > b.path ? 1 : 0);
+    const manifest = { sourceRevision: frozen.sourceRevision, creationContractSha256: frozen.creationContract.sha256,
+      files: files.map(file => ({ path: file.path, sha256: hash(file.content) })) };
+    checkpoint = { files, metadata: { sha256: hash(JSON.stringify(manifest)), manifest } };
   }
   assert.ok(Array.isArray(context) && context.length <= 32 && context.every(file => file && typeof file.path === 'string'
     && file.path && typeof file.content === 'string') && new Set([...source, ...context].map(file => file.path)).size === source.length + context.length
@@ -84,6 +103,10 @@ export async function runGatewayFileRepair({ transport, pricing, ledger, trialId
   };
   const initial = roster.map((worker, index) => request(worker.id, worker.model, worker.path, limits[index]));
   const fallback = request('fusion-fallback', fallbackModel);
+  if (checkpoint) fallback.body.messages.push({ role: 'user', content: JSON.stringify({
+    instruction: 'This is an admitted but unverified checkpoint. Preserve useful behavior and repair it using the task and public feedback. Return a complete operation batch against the frozen ORIGINAL coordinates, not the checkpoint coordinates.',
+    jointCheckpoint: { ...checkpoint.metadata, files: checkpoint.files },
+  }) });
   for (const item of [...(strategy === 'scoped' ? initial : []), fallback]) {
     const amount = pricing.quote(transport.prepare(item.body));
     assert.ok(Number.isSafeInteger(amount) && amount >= 0, 'gateway_repair_quote_invalid');
@@ -263,6 +286,7 @@ export async function runGatewayFileRepair({ transport, pricing, ledger, trialId
       costMicros: result.costMicros, costBasis: 'gateway_client_estimate', steps: result.steps,
       attempts, admissions, verifications, pricingPins: structuredClone(pricing.pins),
       ...(repairPeerContext ? { repairPeerSnapshots } : {}),
+      ...(checkpoint ? { jointCheckpoint: checkpoint.metadata } : {}),
       ...(resumed ? { resumedInitialOperations: { sourceRevision: frozen.sourceRevision, creationContractSha256: frozen.creationContract.sha256,
         expectedDigests: structuredClone(digests), sha256: hash(JSON.stringify(frozen.resumeInitialOperations)) } } : {}) };
   } finally { await drainGatewayWorkers(ledger); }
