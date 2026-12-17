@@ -42,6 +42,8 @@
 
 - Add a caller-side sequential Fusion workflow with verified artifact handoff, bounded stages and cumulative cost reporting.
 
+- Connect ordered Fusion workers to gateway admission, per-stage verification and the spend ledger.
+
 - Document three paired Fusion repair runs comparing joint drafts with scoped workers, including fallback costs and held-out verification.
 
 - Include same-type Go receiver helper methods in bounded Fusion read-only context, while abstaining on ambiguous or shadowed receivers.
