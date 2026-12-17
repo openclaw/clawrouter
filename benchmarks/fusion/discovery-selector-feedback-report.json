@@ -1,0 +1,246 @@
+{
+  "schema": 1,
+  "kind": "known-task paired discovery-feedback diagnostic",
+  "task": "https://github.com/cli/cli/pull/3351",
+  "independentTasks": 1,
+  "pairs": 3,
+  "model": "openai/gpt-6-luna",
+  "runs": [
+    {
+      "pair": 0,
+      "arm": "before",
+      "calls": 8,
+      "costMicros": 3289,
+      "selectorErrors": 1,
+      "allToolErrors": 2,
+      "handoffComplete": true,
+      "selectedFiles": [
+        "pkg/cmd/pr/reopen/reopen.go"
+      ],
+      "elapsedMs": 14917.137208,
+      "failure": null
+    },
+    {
+      "pair": 0,
+      "arm": "after",
+      "calls": 8,
+      "costMicros": 4327,
+      "selectorErrors": 1,
+      "allToolErrors": 1,
+      "handoffComplete": true,
+      "selectedFiles": [
+        "pkg/cmd/pr/reopen/reopen.go",
+        "api/queries_pr.go"
+      ],
+      "elapsedMs": 15303.370708999999,
+      "failure": null
+    },
+    {
+      "pair": 1,
+      "arm": "after",
+      "calls": 8,
+      "costMicros": 3290,
+      "selectorErrors": 1,
+      "allToolErrors": 2,
+      "handoffComplete": true,
+      "selectedFiles": [
+        "api/queries_pr.go",
+        "pkg/cmd/pr/reopen/reopen.go"
+      ],
+      "elapsedMs": 15653.151,
+      "failure": null
+    },
+    {
+      "pair": 1,
+      "arm": "before",
+      "calls": 8,
+      "costMicros": 2829,
+      "selectorErrors": 3,
+      "allToolErrors": 3,
+      "handoffComplete": true,
+      "selectedFiles": [
+        "api/queries_pr.go"
+      ],
+      "elapsedMs": 17191.722334000002,
+      "failure": null
+    },
+    {
+      "pair": 2,
+      "arm": "before",
+      "calls": 8,
+      "costMicros": 2969,
+      "selectorErrors": 1,
+      "allToolErrors": 1,
+      "handoffComplete": true,
+      "selectedFiles": [
+        "api/queries_pr.go",
+        "pkg/cmd/pr/reopen/reopen.go"
+      ],
+      "elapsedMs": 14668.684166,
+      "failure": null
+    },
+    {
+      "pair": 2,
+      "arm": "after",
+      "calls": 8,
+      "costMicros": 4138,
+      "selectorErrors": 1,
+      "allToolErrors": 1,
+      "handoffComplete": true,
+      "selectedFiles": [
+        "pkg/cmd/pr/reopen/reopen.go"
+      ],
+      "elapsedMs": 15270.69425,
+      "failure": null
+    }
+  ],
+  "totals": {
+    "before": {
+      "calls": 24,
+      "costMicros": 9087,
+      "selectorErrors": 5,
+      "allToolErrors": 6,
+      "handoffComplete": 3,
+      "elapsedMs": 46777.543708
+    },
+    "after": {
+      "calls": 24,
+      "costMicros": 11755,
+      "selectorErrors": 3,
+      "allToolErrors": 4,
+      "handoffComplete": 3,
+      "elapsedMs": 46227.215959
+    }
+  },
+  "pairedDifferences": [
+    {
+      "pair": 0,
+      "afterMinusBefore": {
+        "calls": 0,
+        "costMicros": 1038,
+        "selectorErrors": 0,
+        "allToolErrors": -1,
+        "elapsedMs": 386.2335009999988
+      }
+    },
+    {
+      "pair": 1,
+      "afterMinusBefore": {
+        "calls": 0,
+        "costMicros": 461,
+        "selectorErrors": -2,
+        "allToolErrors": -1,
+        "elapsedMs": -1538.571334000002
+      }
+    },
+    {
+      "pair": 2,
+      "afterMinusBefore": {
+        "calls": 0,
+        "costMicros": 1169,
+        "selectorErrors": 0,
+        "allToolErrors": 0,
+        "elapsedMs": 602.0100840000014
+      }
+    }
+  ],
+  "physicalCalls": 48,
+  "physicalCostMicros": 20842,
+  "continuationCalls": 40,
+  "continuationCostMicros": 17553,
+  "costBasis": "gateway_client_estimate",
+  "repairCalls": 0,
+  "nativeTaskExecutions": 0,
+  "qualityGainEstablished": false,
+  "scopeCoverageEstablished": false,
+  "limits": [
+    "Three repeated pairs on one already inspected task, not six independent tasks.",
+    "Source handoff completion is not task correctness or complete file coverage.",
+    "Model nondeterminism, shared prompt caches and call ordering can affect comparisons.",
+    "The first before arm completed before a harness failure; its raw response bodies were not flushed. Only the five unstarted arms were continued.",
+    "Elapsed time includes local discovery processing and gateway latency; no native repair runs."
+  ],
+  "provenance": {
+    "sourceStage": "discovery-selector-pairs-v964",
+    "inputs": {
+      "files.json": "e5e0a562bd2a8e2c4ed132e6c1d3773e08d2996ed8b423cee8e5e5f62a790ddb",
+      "model-input.json": "f6b7b8d0c12984323fbcf52240d4dfd2f376119f0439bbd8764f3cc9766ea93a",
+      "readonly-paths.json": "7d41f97537f717a2ef869a9b3124b94cbdd9428595e3b1e4fb36c90efc94d2a4",
+      "catalog.json": "ba90d6dbc43067c39a7173cfde6017ae38da81988f267b471d49412a858faffe"
+    },
+    "priorRunsSha256": "f8dade97514d998f73248c55f2d3c71b3a6eb49d507fae06b6192cf35068bca6",
+    "priorLedgerSha256": "fa52cec552bb18fe10c0fc63b3ef7e5e490407467ef20c0e9c80dd20c4964d28",
+    "originalProtocolSha256": "231421f905c8d4f4ff8f10ed2f7acfbcb495148b09d5f35387518bbfbf93262b"
+  },
+  "runtimeDerivation": [
+    {
+      "arm": "before",
+      "file": "fusion-gateway-discovery.mjs",
+      "upstreamSha256": "bf529645540c09d180b0069744004c3dc80188520dc7e9435d8351e3f55655a2",
+      "derivedSha256": "e69af2975583e03d9bc4696ca0a15088feeac09fba6230d4ab3ea637239fb7d1",
+      "change": "shared dependency import specifiers only"
+    },
+    {
+      "arm": "before",
+      "file": "fusion-source-discovery.mjs",
+      "upstreamSha256": "17e8abba749e4dc25a5c1f351d6a168a83cef7fbfd273b66b70d36dc56cc89a9",
+      "derivedSha256": "92b69ce84b1f86e0bf778f155922e07c09dc7e1144b3a14a930ba6ce1a091ab9",
+      "change": "shared dependency import specifiers only"
+    },
+    {
+      "arm": "after",
+      "file": "fusion-gateway-discovery.mjs",
+      "upstreamSha256": "1df2bb265d3b0963b7b38b163ad1c8e0f30f846ce307abe38ddae2e823a72696",
+      "derivedSha256": "b0f4b80a8cf0458b4fe1cf852f00b91945e36347e43a97da39039220ab1f11b3",
+      "change": "shared dependency import specifiers only"
+    },
+    {
+      "arm": "after",
+      "file": "fusion-source-discovery.mjs",
+      "upstreamSha256": "8975baab71a16edc6791dfc948674f87e1b6257e75be7245f7cbb81a90ec26bd",
+      "derivedSha256": "bb4915cf36c050c08fe437982d92bf0695dbc39a0f3181548aa32ad659c1dbcc",
+      "change": "shared dependency import specifiers only"
+    }
+  ],
+  "receiptSha256": {
+    "protocol.md": "40f7ab04a925def1021cbf70d299be175490aa6440d0c3cc886361e8c6c70769",
+    "policy.json": "b664605e8ae86057cc2934d528fc665a7aa7e07f476e4b830d95b07c942b759a",
+    "inference-freeze.json": "ae5b7f7efc6c401dd36ab4a4f10c844d5ceb481793061e1d04e3774c42e0b33c",
+    "trial/ledger.json": "28bf9cb0ddf9b33df77128dd68941ab066e2669c26951d95eb166391786563de",
+    "trial/result.json": "13173a56702a68a40e4e6a6549ecc7bc5282bbddfb6d48aed34492fcf1995807",
+    "trial/responses.json": "33fbd2c5dc3da68cec0f03e7814bfe4b2bd73edb65d26674b5a0406a48a04a42"
+  },
+  "lastTwoPairs": {
+    "before": {
+      "calls": 16,
+      "costMicros": 5798,
+      "selectorErrors": 4,
+      "allToolErrors": 4,
+      "handoffComplete": 2,
+      "elapsedMs": 31860.4065
+    },
+    "after": {
+      "calls": 16,
+      "costMicros": 7428,
+      "selectorErrors": 2,
+      "allToolErrors": 3,
+      "handoffComplete": 2,
+      "elapsedMs": 30923.84525
+    }
+  },
+  "rawResponsesPublished": false,
+  "rawResponseRetention": {
+    "retained": 40,
+    "missingFirstBaseline": 8
+  },
+  "upstreamRuntime": {
+    "beforeCommit": "c308b0a8d111c22f69b700e0030bd6ff70895fea",
+    "afterCommit": "93237230881498f39c16c4a4c76b489f7958f05c",
+    "afterMergedPR": "https://github.com/openclaw/clawrouter/pull/1993",
+    "afterMerge": "c218476eca1db79c0c502096bc83ff8b8267f5b0",
+    "changedModules": [
+      "fusion-gateway-discovery.mjs",
+      "fusion-source-discovery.mjs"
+    ]
+  }
+}
