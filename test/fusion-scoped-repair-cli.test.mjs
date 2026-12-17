@@ -509,3 +509,31 @@ test('CLI forwards explicit compiler success and rejects a malformed option befo
   const bad = await fixture(t); bad.config.options.requireCompilerVerification = 'true'; await writeJson(bad.configPath, bad.config);
   await assert.rejects(runScopedRepairFromConfig({ ...bad, fetcher: () => assert.fail('unexpected dispatch') }), /invalid_scoped_config/);
 });
+
+test('CLI combines explicit indentation completion and exact relocation', async t => {
+  const f = await fixture(t, `export async function verify(files, {expectedTests}) {
+    return {valid: true, assertions: expectedTests,
+      passed: files[0].content === '  fixed\\n' && files[1].content === 'keep\\nfixed\\n'};
+  }`);
+  await writeFile(join(f.root, 'repo/a.txt'), '  broken\n');
+  await writeFile(join(f.root, 'repo/b.txt'), 'keep\nbroken\n');
+  f.config.options.completeLineIndentation = true;
+  f.config.options.relocateUniqueSearch = true;
+  await writeJson(f.configPath, f.config);
+  const result = await runScopedRepairFromConfig({...f, fetcher});
+  assert.equal(result.passed, true);
+  assert.equal(result.costMicros, 40);
+  assert.deepEqual((await json(join(f.outputDirectory, 'result.json'))).files.map(file => file.content),
+    ['  fixed\n', 'keep\nfixed\n']);
+  assert.equal(await readFile(join(f.root, 'repo/a.txt'), 'utf8'), '  broken\n');
+  assert.equal(await readFile(join(f.root, 'repo/b.txt'), 'utf8'), 'keep\nbroken\n');
+});
+
+test('CLI rejects a non-boolean indentation option before dispatch', async t => {
+  const f = await fixture(t);
+  f.config.options.completeLineIndentation = 'true';
+  await writeJson(f.configPath, f.config);
+  let called = false;
+  await assert.rejects(runScopedRepairFromConfig({...f, fetcher: async () => { called = true; throw Error('unexpected dispatch'); }}), /invalid_scoped_config/);
+  assert.equal(called, false);
+});

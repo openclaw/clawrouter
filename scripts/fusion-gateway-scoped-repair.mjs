@@ -65,7 +65,7 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
     || signal !== undefined && !(signal instanceof AbortSignal)
     || typeof relocateUniqueSearch !== 'boolean' || pricing?.costBasis !== 'gateway_client_estimate'
     || !Array.isArray(pricing.pins) || !['anchored', 'line-range'].includes(editFormat)
-    || typeof completeLineIndentation !== 'boolean' || completeLineIndentation && (editFormat !== 'anchored' || relocateUniqueSearch)
+    || typeof completeLineIndentation !== 'boolean' || completeLineIndentation && editFormat !== 'anchored'
     || typeof preserveLineBoundaries !== 'boolean' || preserveLineBoundaries && editFormat !== 'line-range'
     || typeof repairWorkerOnCompileFailure !== 'boolean' || typeof repairWorkerOnTestFailure !== 'boolean' || typeof repairWorkerOnAdmissionFailure !== 'boolean'
     || typeof requireCompilerVerification !== 'boolean'
@@ -197,7 +197,7 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
     }
     if (edits.length && completeLineIndentation) {
       try {
-        const resolved = completeAnchoredIndentation({ task: editTask, originals: files, expectedDigests: expected, edits });
+        const resolved = completeAnchoredIndentation({ task: editTask, originals: files, expectedDigests: expected, edits, relocateUniqueSearch });
         edits = resolved.edits; record.completedLineIndentations = resolved.completedLineIndentations.length;
       } catch (error) { if (!knownEditError(error)) throw error; return reject(editRejectionReason(error)); }
     }

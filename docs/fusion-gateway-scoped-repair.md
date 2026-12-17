@@ -198,3 +198,17 @@ against the exact candidate and retain its command/version, candidate digest,
 exit status and output receipt. This option enforces the verifier contract; it
 cannot prove that a plugin's assertion is truthful. Existing combined native
 compile-and-test verifiers, such as Go test suites, retain the default behavior.
+
+### Combining indentation completion and relocation
+
+For anchored edits, `completeLineIndentation: true` can be combined with
+`relocateUniqueSearch: true`. A batch can then contain an edit missing only its
+leading indentation at the supplied line and a separate exact search with an
+incorrect line number. Validation still uses the same original source digests,
+checks the final normalized payload limits and rejects overlapping edits.
+
+Relocation requires one exact, line-boundary match in the declared file. It does
+not guess a new location for a search that also omits indentation. Ambiguous
+searches remain rejected. Both options default to false; neither changes the
+compiler or test gate. Scoped CLI configurations accept both boolean options
+under `options`.

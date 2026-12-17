@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Allow opt-in Fusion indentation completion and exact anchor relocation together, including scoped CLI configuration.
+
 - Record compiler-first Fusion repairs, runtime false positives, unsuccessful fresh streaming trials and complete incremental costs.
 
 - Let Fusion workflows require explicit compiler verification instead of treating runtime tests as proof of compilation.

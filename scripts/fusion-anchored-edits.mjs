@@ -97,7 +97,8 @@ export function applyAnchoredEdits(task, files, expectedDigests, edits, { reloca
   }));
 }
 
-export function completeAnchoredIndentation({ task, originals, expectedDigests, edits }) {
+export function completeAnchoredIndentation({ task, originals, expectedDigests, edits, relocateUniqueSearch = false }) {
+  assert.equal(typeof relocateUniqueSearch, 'boolean', 'invalid_anchor_relocation_option');
   validateEdits(task, originals);
   assert.ok(Array.isArray(edits) && edits.length >= 1 && edits.length <= 8, 'invalid_anchored_edits');
   const normalized = structuredClone(edits), completed = [];
@@ -116,6 +117,6 @@ export function completeAnchoredIndentation({ task, originals, expectedDigests, 
     if (edit.replace) edit.replace = indentation + edit.replace;
     completed.push(index);
   }
-  applyAnchoredEdits(task, originals, expectedDigests, normalized);
+  applyAnchoredEdits(task, originals, expectedDigests, normalized, { relocateUniqueSearch });
   return { edits: normalized, completedLineIndentations: completed };
 }

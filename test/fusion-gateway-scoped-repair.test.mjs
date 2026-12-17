@@ -1523,3 +1523,17 @@ test('compiler evidence is read once when normalizing a verifier result', () => 
   assert.equal(outcome.compilerPassed, true);
   assert.equal(reads, 1);
 });
+
+test('combined indentation and relocation accepts worker edits without a fallback call', async () => {
+  const state = setup({ answer: ({ prompt }) => response(JSON.stringify({ edits: [{
+    path: prompt.editableFiles[0].path, startLine: 1, search: 'broken', replace: 'fixed',
+  }] })), verify: files => ({ valid: true, assertions: 2, passed: files[0].content === '  fixed\nkeep' && files[1].content === 'keep\nfixed' }) });
+  state.config.originals[0].content = '  broken\nkeep';
+  state.config.originals[1].content = 'keep\nbroken';
+  state.config.expectedDigests = Object.fromEntries(state.config.originals.map(file => [file.path, hash(file.content)]));
+  const result = await runGatewayScopedRepair({ ...state.config, completeLineIndentation: true, relocateUniqueSearch: true });
+  assert.equal(result.passed, true);
+  assert.equal(state.requests.length, 2);
+  assert.equal(result.costMicros, 10);
+  assert.deepEqual(result.admissions.map(row => row.completedLineIndentations), [1, 0]);
+});
