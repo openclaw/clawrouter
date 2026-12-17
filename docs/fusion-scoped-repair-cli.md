@@ -250,6 +250,15 @@ with `options.relocateUniqueSearch`; relocation still requires a unique exact
 line-boundary match. Both options are boolean and default to false. A search
 that has both a wrong line number and missing indentation is not guessed.
 
+For scoped workers, repairs and fallback calls,
+`options.completePartialLineIndentation: true` also completes an exact missing
+prefix when the search already includes some indentation. It prepends that
+same prefix to the replacement's first line, leaving an empty deletion
+unchanged. It requires an exact match at the supplied source line after
+completion and does not change internal whitespace. The boolean defaults to
+false and cannot be used with `editFormat: "line-range"`. It does not enable
+partial completion in the separate mentor workflow.
+
 
 For initial scoped workers and their repair/fallback calls,
 `options.recoverSearchLabels: true` removes copied `N|` display labels from

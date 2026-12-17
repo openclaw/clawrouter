@@ -56,7 +56,7 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
   expectedDigests, instruction, workers, fallbackModel, verify, contextFiles = [], expectedTests,
   maxCompletionTokens = 8192, reasoningEffort = 'medium', deadlineMs = 300000,
   relocateUniqueSearch = false, goImportInspections = [], editFormat = 'anchored', preserveLineBoundaries = false, completeLineIndentation = false,
-  recoverSearchLabels = false,
+  recoverSearchLabels = false, completePartialLineIndentation = false,
   repairWorkerOnCompileFailure = false, repairWorkerOnTestFailure = false,
   requireCompilerVerification = false, initialOnly = false,
   repairWorkerOnAdmissionFailure = false, repairFallbackOnFailure = false, workerRepairModel, workerRepairReasoningEffort, maxWorkerRepairs = 1, maxWorkerRepairRounds = 1, workerRepairSource = 'original', resumeInitialCandidate, signal }) {
@@ -67,6 +67,7 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
     || typeof relocateUniqueSearch !== 'boolean' || pricing?.costBasis !== 'gateway_client_estimate'
     || !Array.isArray(pricing.pins) || !['anchored', 'line-range'].includes(editFormat)
     || typeof completeLineIndentation !== 'boolean' || completeLineIndentation && editFormat !== 'anchored'
+    || typeof completePartialLineIndentation !== 'boolean' || completePartialLineIndentation && editFormat !== 'anchored'
     || typeof recoverSearchLabels !== 'boolean' || recoverSearchLabels && editFormat !== 'anchored'
     || typeof preserveLineBoundaries !== 'boolean' || preserveLineBoundaries && editFormat !== 'line-range'
     || typeof repairWorkerOnCompileFailure !== 'boolean' || typeof repairWorkerOnTestFailure !== 'boolean' || typeof repairWorkerOnAdmissionFailure !== 'boolean'
@@ -206,9 +207,10 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
       }
       catch (error) { if (!knownEditError(error)) throw error; return reject(editRejectionReason(error)); }
     }
-    if (edits.length && completeLineIndentation) {
+    if (edits.length && (completeLineIndentation || completePartialLineIndentation)) {
       try {
-        const resolved = completeAnchoredIndentation({ task: editTask, originals: files, expectedDigests: expected, edits, relocateUniqueSearch });
+        const resolved = completeAnchoredIndentation({ task: editTask, originals: files, expectedDigests: expected, edits,
+          relocateUniqueSearch, allowPartialIndentation: completePartialLineIndentation });
         edits = resolved.edits; record.completedLineIndentations = resolved.completedLineIndentations.length;
       } catch (error) { if (!knownEditError(error)) throw error; return reject(editRejectionReason(error)); }
     }

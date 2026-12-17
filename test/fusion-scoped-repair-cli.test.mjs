@@ -1663,3 +1663,37 @@ test('CLI rejects invalid label recovery before dispatch, including discovery jo
     }
   }
 });
+
+test('CLI forwards opt-in partial indentation completion to scoped workers', async t => {
+  const f = await fixture(t, `export const verify = (files, {expectedTests}) => ({valid: true,
+    passed: files.every(file => file.content === '    fixed\\n'), assertions: expectedTests});`);
+  for (const path of f.config.files) await writeFile(join(f.root, 'repo', path), '    broken\n');
+  f.config.options.completePartialLineIndentation = true;
+  await writeJson(f.configPath, f.config);
+  let calls = 0;
+  const result = await runScopedRepairFromConfig({...f, fetcher: async (_, options) => {
+    calls++;
+    const body = response(JSON.parse(options.body));
+    const edits = JSON.parse(body.choices[0].message.content).edits;
+    for (const edit of edits) {edit.search = '  broken\n'; edit.replace = '  fixed\n';}
+    body.choices[0].message.content = JSON.stringify({edits});
+    return Response.json(body, {headers: {'x-clawrouter-upstream-provider': 'example'}});
+  }});
+  assert.equal(result.passed, true);
+  assert.equal(calls, 2);
+  assert.equal(result.costMicros, 40);
+});
+
+test('CLI rejects invalid partial indentation options before dispatch', async t => {
+  for (const discovery of [false, true]) {
+    for (const options of [{completePartialLineIndentation: 'true'},
+      {completePartialLineIndentation: true, editFormat: 'line-range'}]) {
+      const f = await fixture(t);
+      if (discovery) discover(f.config);
+      Object.assign(f.config.options, options);
+      await writeJson(f.configPath, f.config);
+      await assert.rejects(runScopedRepairFromConfig({...f, fetcher: () => assert.fail('unexpected dispatch')}),
+        /invalid_scoped_config/);
+    }
+  }
+});
