@@ -1,0 +1,347 @@
+{
+  "schema": 1,
+  "kind": "fresh-fixed-row-complete-file-creation-comparison",
+  "task": "https://github.com/iamkun/dayjs/pull/857",
+  "base": "c39fb96e2a9102c14b004c14a6c073af9d266f2f",
+  "cohortOrdinal": 12,
+  "runtimeCommit": "6de50502c8e7ae02324f13ab5bffa47511a019a8",
+  "calls": 2,
+  "costMicros": 11522,
+  "costBasis": "gateway_client_estimate",
+  "logicalCostsMicros": {
+    "luna": 751,
+    "strong": 10771,
+    "lunaFirstPolicy": 751
+  },
+  "tokens": [
+    {
+      "model": "openai/gpt-6-luna",
+      "promptTokens": 2281,
+      "completionTokens": 931,
+      "reasoningTokens": 365,
+      "cacheWriteTokens": 2278
+    },
+    {
+      "model": "openai/gpt-6.1-sol",
+      "promptTokens": 2281,
+      "completionTokens": 507,
+      "reasoningTokens": 61,
+      "cacheWriteTokens": 2278
+    }
+  ],
+  "scope": {
+    "sourceRevision": "c39fb96e2a9102c14b004c14a6c073af9d266f2f",
+    "editPaths": [],
+    "createPaths": [
+      "src/plugin/isToday/index.js",
+      "src/plugin/isTomorrow/index.js",
+      "src/plugin/isYesterday/index.js",
+      "types/plugin/isToday.d.ts",
+      "types/plugin/isTomorrow.d.ts",
+      "types/plugin/isYesterday.d.ts"
+    ],
+    "precreatedDirectories": [
+      "src/plugin/isToday",
+      "src/plugin/isTomorrow",
+      "src/plugin/isYesterday"
+    ],
+    "scope": "Three independent current-local-calendar-day query plugins and their boolean TypeScript declarations; preserve originalsource.",
+    "originalSourceImmutable": true
+  },
+  "protocol": {
+    "strategy": "joint",
+    "maximumCalls": 2,
+    "repairRetries": 0,
+    "policy": "select Luna when all visible checks pass, else Sol",
+    "selectionSealedBeforeOfficialGrading": true,
+    "sameFrozenTaskAndContext": true,
+    "requestBytes": [
+      8870,
+      8871
+    ]
+  },
+  "verification": [
+    {
+      "candidateSha256": "57bb091f74d052f0bdd24aa602a76a52d16a0b3fb35c1757622af75e6bfa3812",
+      "passed": true,
+      "compilerPassed": true,
+      "assertions": 80,
+      "checks": [
+        {
+          "mode": "compiler",
+          "exitCode": 0,
+          "testCount": 0,
+          "pass": 0,
+          "fail": 0,
+          "skip": 0,
+          "sourceUnchanged": true,
+          "containerAbsent": true,
+          "tmpRemoved": true
+        },
+        {
+          "mode": "type-isToday-positive",
+          "exitCode": 0,
+          "testCount": 1,
+          "pass": 1,
+          "fail": 0,
+          "skip": 0,
+          "sourceUnchanged": true,
+          "containerAbsent": true,
+          "tmpRemoved": true
+        },
+        {
+          "mode": "type-isTomorrow-positive",
+          "exitCode": 0,
+          "testCount": 1,
+          "pass": 1,
+          "fail": 0,
+          "skip": 0,
+          "sourceUnchanged": true,
+          "containerAbsent": true,
+          "tmpRemoved": true
+        },
+        {
+          "mode": "type-isYesterday-positive",
+          "exitCode": 0,
+          "testCount": 1,
+          "pass": 1,
+          "fail": 0,
+          "skip": 0,
+          "sourceUnchanged": true,
+          "containerAbsent": true,
+          "tmpRemoved": true
+        },
+        {
+          "mode": "original",
+          "exitCode": 0,
+          "testCount": 8,
+          "pass": 8,
+          "fail": 0,
+          "skip": 0,
+          "sourceUnchanged": true,
+          "containerAbsent": true,
+          "tmpRemoved": true
+        },
+        {
+          "mode": "public",
+          "exitCode": 0,
+          "testCount": 66,
+          "pass": 66,
+          "fail": 0,
+          "skip": 0,
+          "sourceUnchanged": true,
+          "containerAbsent": true,
+          "tmpRemoved": true
+        },
+        {
+          "mode": "type-isToday-negative",
+          "exitCode": 1,
+          "testCount": 1,
+          "pass": 1,
+          "fail": 0,
+          "skip": 0,
+          "sourceUnchanged": true,
+          "containerAbsent": true,
+          "tmpRemoved": true
+        },
+        {
+          "mode": "type-isTomorrow-negative",
+          "exitCode": 1,
+          "testCount": 1,
+          "pass": 1,
+          "fail": 0,
+          "skip": 0,
+          "sourceUnchanged": true,
+          "containerAbsent": true,
+          "tmpRemoved": true
+        },
+        {
+          "mode": "type-isYesterday-negative",
+          "exitCode": 1,
+          "testCount": 1,
+          "pass": 1,
+          "fail": 0,
+          "skip": 0,
+          "sourceUnchanged": true,
+          "containerAbsent": true,
+          "tmpRemoved": true
+        }
+      ],
+      "workspaceRemoved": true
+    },
+    {
+      "candidateSha256": "a17ea8697cc515dd4c39cbfbecba5d81f3d0f03444cfb6e86c46d6db4d94561b",
+      "passed": true,
+      "compilerPassed": true,
+      "assertions": 80,
+      "checks": [
+        {
+          "mode": "compiler",
+          "exitCode": 0,
+          "testCount": 0,
+          "pass": 0,
+          "fail": 0,
+          "skip": 0,
+          "sourceUnchanged": true,
+          "containerAbsent": true,
+          "tmpRemoved": true
+        },
+        {
+          "mode": "type-isToday-positive",
+          "exitCode": 0,
+          "testCount": 1,
+          "pass": 1,
+          "fail": 0,
+          "skip": 0,
+          "sourceUnchanged": true,
+          "containerAbsent": true,
+          "tmpRemoved": true
+        },
+        {
+          "mode": "type-isTomorrow-positive",
+          "exitCode": 0,
+          "testCount": 1,
+          "pass": 1,
+          "fail": 0,
+          "skip": 0,
+          "sourceUnchanged": true,
+          "containerAbsent": true,
+          "tmpRemoved": true
+        },
+        {
+          "mode": "type-isYesterday-positive",
+          "exitCode": 0,
+          "testCount": 1,
+          "pass": 1,
+          "fail": 0,
+          "skip": 0,
+          "sourceUnchanged": true,
+          "containerAbsent": true,
+          "tmpRemoved": true
+        },
+        {
+          "mode": "original",
+          "exitCode": 0,
+          "testCount": 8,
+          "pass": 8,
+          "fail": 0,
+          "skip": 0,
+          "sourceUnchanged": true,
+          "containerAbsent": true,
+          "tmpRemoved": true
+        },
+        {
+          "mode": "public",
+          "exitCode": 0,
+          "testCount": 66,
+          "pass": 66,
+          "fail": 0,
+          "skip": 0,
+          "sourceUnchanged": true,
+          "containerAbsent": true,
+          "tmpRemoved": true
+        },
+        {
+          "mode": "type-isToday-negative",
+          "exitCode": 1,
+          "testCount": 1,
+          "pass": 1,
+          "fail": 0,
+          "skip": 0,
+          "sourceUnchanged": true,
+          "containerAbsent": true,
+          "tmpRemoved": true
+        },
+        {
+          "mode": "type-isTomorrow-negative",
+          "exitCode": 1,
+          "testCount": 1,
+          "pass": 1,
+          "fail": 0,
+          "skip": 0,
+          "sourceUnchanged": true,
+          "containerAbsent": true,
+          "tmpRemoved": true
+        },
+        {
+          "mode": "type-isYesterday-negative",
+          "exitCode": 1,
+          "testCount": 1,
+          "pass": 1,
+          "fail": 0,
+          "skip": 0,
+          "sourceUnchanged": true,
+          "containerAbsent": true,
+          "tmpRemoved": true
+        }
+      ],
+      "workspaceRemoved": true
+    }
+  ],
+  "official": {
+    "cheap": {
+      "testCount": 11,
+      "pass": 11,
+      "fail": 0,
+      "skip": 0,
+      "accepted": true,
+      "sourceUnchanged": true,
+      "containerAbsent": true,
+      "tmpRemoved": true,
+      "workspaceRemoved": true
+    },
+    "strong": {
+      "testCount": 11,
+      "pass": 11,
+      "fail": 0,
+      "skip": 0,
+      "accepted": true,
+      "sourceUnchanged": true,
+      "containerAbsent": true,
+      "tmpRemoved": true,
+      "workspaceRemoved": true
+    },
+    "policy": {
+      "testCount": 11,
+      "pass": 11,
+      "fail": 0,
+      "skip": 0,
+      "accepted": true,
+      "sourceUnchanged": true,
+      "containerAbsent": true,
+      "tmpRemoved": true,
+      "workspaceRemoved": true
+    }
+  },
+  "qualifications": {
+    "timezone": "America/New_York",
+    "originalTests": 8,
+    "publicRuntimeTests": 66,
+    "typeChecks": 6,
+    "typeCompiler": "TypeScript 3.0.3",
+    "typeCompilerDeviation": "TypeScript 2.9.2 could not parse unknown in the source declarations; positive and negative controls qualified 3.0.3 before inference.",
+    "baselineRuntime": {
+      "originalPass": 8,
+      "publicPass": 0,
+      "publicTotal": 66
+    },
+    "sourcePreparation": "three empty directories only; all existing source files unchanged",
+    "singleTaskNoGeneralization": true,
+    "collaborationGainDemonstrated": false
+  },
+  "artifactSha256": {
+    "dayjs-created-isToday-negative.ts": "a11df5508ced7ad1319ee8606b18d7a9dd8e7578825c84d85c3e84c7c452a185",
+    "dayjs-created-isToday-positive.ts": "f704496d7ad1ef6ec76b85a778ea3e0adc0535d68b7123d66baeb6d52c2b5164",
+    "dayjs-created-isTomorrow-negative.ts": "219f975c313970cfb69eaea6136e8d51172ad28487fb88e45023dfb14a12a055",
+    "dayjs-created-isTomorrow-positive.ts": "88d30ea39fdcb8f3391d90bda4e8b6ee26d680c4af7181defab5c714e46a3f04",
+    "dayjs-created-isYesterday-negative.ts": "82d05243138bbb4dd0b89447d6ceee1e13aef389def54b72a1db8d022393b3c3",
+    "dayjs-created-isYesterday-positive.ts": "bdec4dcdf0add0f4e269132c56b4be9fa7af56ffb918eb0f18699c91ad6f3298",
+    "dayjs-created-luna.patch": "1da6f57fda384061056bdf4bef903c2b54a02b24bcd39151ef55d32cc7658494",
+    "dayjs-created-official-tests.patch": "08a1b8d54b72c9e3fa1ed90d99f3beb475ce92b7686314b8ada4dff34f01436c",
+    "dayjs-created-public.test.js": "2be9629f0b00c99e493c3826fd4062be7e55e55811bc51b946d7df23533f89d7",
+    "dayjs-created-reference.patch": "72b4fdd77ba423f9afcb95d668b56004636310f675bd59aa2b122afb968d16eb",
+    "dayjs-created-strong.patch": "72a20deb3faca9a5ee0b9e631c72b191bf93e8f4ca07103679a6f5765e4f307b",
+    "dayjs-created-types.package-lock.json": "b54a8db498ae4d3ea827f4a6829b3b0fef18b5cb830ff9766665da937b177c4e",
+    "dayjs-created-types.package.json": "646ead7b12ded61347e2bd65052101e660b586fbec853278b5072c4ede7483fc"
+  }
+}

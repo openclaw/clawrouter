@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Record a fresh six-file Fusion creation comparison, including runtime and TypeScript checks, candidate patches and independent model costs.
+
 - Allow opt-in bounded context for Fusion mentor revisions, with full-file verification and edits restricted to displayed windows.
 
 - Record a fresh windowed reasoning-effort comparison, retaining failed low-effort revisions and cheaper passing controls.
