@@ -1307,3 +1307,85 @@ test('non-object mentor config is rejected before computing an edit override', a
   await writeJson(f.configPath, f.config);
   await assert.rejects(runScopedRepairFromConfig({...f, fetcher: () => assert.fail('no dispatch')}), /invalid_scoped_config/);
 });
+
+test('failed-only mentor skips review after a verified passing draft', async t => {
+  const f = await mentorFixture(t), calls = [];
+  f.config.mentor.when = 'failed';
+  await writeJson(f.configPath, f.config);
+  const summary = await runScopedRepairFromConfig({...f, fetcher: mentorFetcher(() => assert.fail('unexpected review'), calls)});
+  assert.equal(summary.passed, true);
+  assert.equal(summary.costMicros, 40);
+  assert.equal(calls.length, 2);
+  assert.equal(summary.reviewStatus, 'not-run');
+  const result = await json(join(f.outputDirectory, 'result.json'));
+  assert.equal(result.mentor.reason, 'initial-verification-passed');
+  assert.equal(result.failedCandidate, undefined);
+});
+
+for (const compilerFailure of [false, true]) test(`failed-only mentor repairs the admitted ${compilerFailure ? 'compiler' : 'test'} rejection directly`, async t => {
+  const f = await mentorFixture(t), calls = [];
+  f.config.mentor.when = 'failed';
+  await writeJson(f.configPath, f.config);
+  await writeFile(join(f.root, 'verify.mjs'), `export const verify = (files, {expectedTests}) => {
+    const passed = files.every(file => file.content === 'fixed\\n');
+    return passed ? {valid:true, passed:true, compilerPassed:true, assertions:expectedTests}
+      : {valid:true, passed:false, compilerPassed:${!compilerFailure}, assertions:${compilerFailure ? 0 : 'expectedTests'}${compilerFailure ? ",kind:'compile-failed'" : ''}};
+  };`);
+  const summary = await runScopedRepairFromConfig({...f, fetcher: async (_, options) => {
+    const body = JSON.parse(options.body), name = body.response_format.json_schema.name;calls.push(body);
+    let payload;
+    if (name === 'grounded_review') {
+      assert.equal(JSON.parse(body.messages[1].content).verification.runtimePassed, false);
+      payload = {findings: ['a.txt','b.txt'].map(path => ({path,startLine:1,quote:'draft',reason:'Use fixed.'}))};
+    } else if (name === 'mentor_revision') payload = {edits:['a.txt','b.txt'].map(path => ({path,startLine:1,search:'draft\n',replace:'fixed\n'}))};
+    else {
+      assert.equal(body.model,'example/cheap');
+      payload = {edits:JSON.parse(body.messages[1].content).editableFiles.map(file => ({path:file.path,startLine:1,search:'broken\n',replace:'draft\n'}))};
+    }
+    return Response.json(mentorResponse(body,payload),{headers:{'x-clawrouter-upstream-provider':'example'}});
+  }});
+  assert.equal(summary.passed,true);
+  assert.equal(summary.costMicros,80);
+  assert.equal(calls.length,4);
+  assert.equal(summary.reviewStatus,'findings');
+  const result=await json(join(f.outputDirectory,'result.json'));
+  assert.ok(result.files.every(file=>file.content==='fixed\n'));
+  assert.equal(result.failedCandidate,undefined);
+  assert.equal((await json(join(f.outputDirectory,'ledger.json'))).attempts.length,4);
+});
+
+test('failed-only mentor cannot review an unadmitted response', async t => {
+  const f = await mentorFixture(t), calls = [];
+  f.config.mentor.when = 'failed';await writeJson(f.configPath,f.config);
+  const summary = await runScopedRepairFromConfig({...f,fetcher:async(_,options)=>{
+    const body=JSON.parse(options.body);calls.push(body);
+    return Response.json(mentorResponse(body,{}, {choices:[{finish_reason:'length',message:{role:'assistant',content:null}}]}),{headers:{'x-clawrouter-upstream-provider':'example'}});
+  }});
+  assert.equal(summary.passed,false);
+  assert.equal(calls.length,2);
+  const result=await json(join(f.outputDirectory,'result.json'));
+  assert.equal(result.mentor.reason,'no-admitted-candidate');
+  assert.equal(result.files,null);
+});
+
+test('invalid mentor trigger fails before spending', async t => {
+  const f=await mentorFixture(t);f.config.mentor.when='always';await writeJson(f.configPath,f.config);
+  let calls=0;
+  await assert.rejects(runScopedRepairFromConfig({...f,fetcher:async()=>{calls++;assert.fail('unexpected call');}}),/invalid_scoped_config/);
+  assert.equal(calls,0);
+});
+
+test('failed-only mentor preserves an unknown review charge and stops', async t => {
+  const f = await mentorFixture(t), calls = [];
+  f.config.mentor.when = 'failed';
+  await writeJson(f.configPath, f.config);
+  await writeFile(join(f.root, 'verify.mjs'), `export const verify = (files, {expectedTests}) =>
+    ({valid:true, passed:false, compilerPassed:true, assertions:expectedTests});`);
+  await assert.rejects(runScopedRepairFromConfig({...f, fetcher: mentorFetcher(body =>
+    mentorResponse(body, {findings:[]}, {usage:undefined}), calls)}), /scoped_repair_failed/);
+  assert.equal(calls.length, 3);
+  const ledger = await json(join(f.outputDirectory, 'ledger.json'));
+  assert.equal(ledger.blocked, true);
+  assert.equal(ledger.attempts[2].costMicros, null);
+  await assert.rejects(readFile(join(f.outputDirectory, 'result.json')), {code:'ENOENT'});
+});

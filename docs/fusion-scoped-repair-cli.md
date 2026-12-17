@@ -280,6 +280,21 @@ transformations, must fit
 `maxContextBytes` (512–131072, default 32768). Oversized context is rejected before
 a mentor call; it is never silently truncated.
 
+Set `mentor.when` to `"failed"` for a verification-first route. The CLI runs the
+configured worker bundle and any configured worker repairs, then returns a
+passing draft without a mentor call. For a conclusive failure it sends the last
+admitted candidate to the mentor and revision worker, using the same ledger.
+The ordinary direct fallback is skipped in this mode; its configured model
+remains validated. An unadmitted response has no candidate to review and returns
+a failure without another call. Incomplete verification and unknown charges
+still stop execution.
+
+The default `"passed"` keeps the existing post-success review behavior. Choose
+`"failed"` when the verifier is sufficient to accept an initial draft: it removes
+discretionary review, so passing tests do not imply the mentor checked untested
+requirements. Skipped review is recorded as `reviewStatus: "not-run"` with reason
+`"initial-verification-passed"` or `"no-admitted-candidate"`.
+
 Set `mentor.contextMode` to `"prefer-full-after"` to try complete numbered
 candidate files, including unchanged editable files, while retaining focused
 before-change windows. This can expose distant state used by a small edit.

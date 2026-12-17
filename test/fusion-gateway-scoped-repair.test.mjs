@@ -1568,3 +1568,67 @@ test('null repair override removes inherited effort without changing initial req
   assert.equal(Object.hasOwn(state.requests[2].body, 'reasoning_effort'), false);
   assert.equal(state.ledger.total(), 15);
 });
+
+test('initial-only mode returns a verified failed draft without a fallback call', async () => {
+  const state = setup({verify: () => ({valid: true, passed: false, assertions: 2, compilerPassed: true})});
+  const result = await runGatewayScopedRepair({...state.config, initialOnly: true, requireCompilerVerification: true});
+  assert.equal(result.passed, false);
+  assert.equal(result.files, null);
+  assert.deepEqual(result.failedCandidate.files, state.config.originals.map(file => ({...file, content: 'fixed'})));
+  assert.equal(result.failedCandidate.verification.passed, false);
+  assert.equal(result.failedCandidate.verification.compilerPassed, true);
+  assert.equal(state.requests.length, 2);
+  assert.ok(state.requests.every(row => row.body.model === 'example/cheap'));
+  assert.equal(result.costMicros, 10);
+  assert.equal(state.ledger.total(), 10);
+});
+
+test('initial-only mode retains compiler-rejected source but not unadmitted output', async () => {
+  const compiled = setup({verify: () => ({valid: true, passed: false, assertions: 0, compilerPassed: false, kind: 'compile-failed'})});
+  const rejected = await runGatewayScopedRepair({...compiled.config, initialOnly: true, requireCompilerVerification: true});
+  assert.equal(rejected.failedCandidate.verification.kind, 'compile-failed');
+  assert.equal(rejected.failedCandidate.files.length, 2);
+  const invalid = setup({answer: () => response('{"edits":[{"path":"outside.js","startLine":1,"search":"broken","replace":"fixed"}]}')});
+  const result = await runGatewayScopedRepair({...invalid.config, initialOnly: true});
+  assert.equal(result.failedCandidate, undefined);
+  assert.equal(invalid.checked.length, 0);
+  assert.equal(invalid.requests.length, 2);
+});
+
+test('initial-only mode preserves passing output and rejects incomplete verification', async () => {
+  const passed = setup();
+  const result = await runGatewayScopedRepair({...passed.config, initialOnly: true});
+  assert.equal(result.passed, true);
+  assert.equal(result.failedCandidate, undefined);
+  const invalid = setup({verify: () => ({valid: true, passed: false, assertions: 1})});
+  await assert.rejects(runGatewayScopedRepair({...invalid.config, initialOnly: true}), /gateway_verification_incomplete/);
+  assert.equal(invalid.requests.length, 2);
+  const invalidOption = setup();
+  await assert.rejects(runGatewayScopedRepair({...invalidOption.config, initialOnly: 'true'}), /invalid_gateway_repair/);
+  assert.equal(invalidOption.requests.length, 0);
+});
+
+test('initial-only handoff pairs the final failed worker repair with its own verdict', async () => {
+  const state = setup({answer: (request, call) => response(JSON.stringify({edits:
+    request.prompt.editableFiles.map(file => edit(file.path, call === 3 ? 'last-failed' : 'draft'))})),
+  verify: (_, {phase}) => ({valid: true, passed: false, compilerPassed: true, assertions: 2,
+    ...(phase === 'initial' ? {workerRepair: {path: 'first.js', feedback: 'Repair this draft.'}} : {})})});
+  const result = await runGatewayScopedRepair({...state.config, initialOnly: true, repairWorkerOnTestFailure: true});
+  assert.equal(state.requests.length, 3);
+  assert.equal(result.failedCandidate.files[0].content, 'last-failed');
+  assert.equal(result.failedCandidate.files[1].content, 'draft');
+  assert.equal(result.failedCandidate.verification.phase, 'worker-repair');
+  assert.equal(result.failedCandidate.verification.passed, false);
+});
+
+test('initial-only mode does not prepare an unused fallback request', async () => {
+  const state = setup();
+  const transport = state.config.transport;
+  state.config.transport = {...transport, prepare(body) {
+    assert.notEqual(body.model, 'example/strong', 'unused fallback must not constrain the initial request');
+    return transport.prepare(body);
+  }};
+  const result = await runGatewayScopedRepair({...state.config, initialOnly: true});
+  assert.equal(result.passed, true);
+  assert.equal(state.requests.length, 2);
+});

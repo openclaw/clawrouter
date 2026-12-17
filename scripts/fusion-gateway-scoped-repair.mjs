@@ -57,7 +57,7 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
   maxCompletionTokens = 8192, reasoningEffort = 'medium', deadlineMs = 300000,
   relocateUniqueSearch = false, goImportInspections = [], editFormat = 'anchored', preserveLineBoundaries = false, completeLineIndentation = false,
   repairWorkerOnCompileFailure = false, repairWorkerOnTestFailure = false,
-  requireCompilerVerification = false,
+  requireCompilerVerification = false, initialOnly = false,
   repairWorkerOnAdmissionFailure = false, repairFallbackOnFailure = false, workerRepairModel, workerRepairReasoningEffort, maxWorkerRepairs = 1, maxWorkerRepairRounds = 1, workerRepairSource = 'original', resumeInitialCandidate, signal }) {
   if (typeof verify !== 'function' || !Number.isSafeInteger(expectedTests) || expectedTests < 1
     || typeof instruction !== 'string' || !instruction.trim() || Buffer.byteLength(instruction) > 32768
@@ -68,7 +68,7 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
     || typeof completeLineIndentation !== 'boolean' || completeLineIndentation && editFormat !== 'anchored'
     || typeof preserveLineBoundaries !== 'boolean' || preserveLineBoundaries && editFormat !== 'line-range'
     || typeof repairWorkerOnCompileFailure !== 'boolean' || typeof repairWorkerOnTestFailure !== 'boolean' || typeof repairWorkerOnAdmissionFailure !== 'boolean'
-    || typeof requireCompilerVerification !== 'boolean'
+    || typeof requireCompilerVerification !== 'boolean' || typeof initialOnly !== 'boolean'
     || typeof repairFallbackOnFailure !== 'boolean'
     || !['original', 'candidate'].includes(workerRepairSource)
     || !Number.isSafeInteger(maxWorkerRepairs) || maxWorkerRepairs < 1 || maxWorkerRepairs > 8
@@ -156,7 +156,7 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
       ] } };
   };
   const initialRequests = roster.map((worker, index) => buildRequest(worker.id, worker.model, worker.path, worker.reasoningEffort, worker.readOnlyPaths, worker.sourceWindows, workerEditLimits[index]));
-  const fallbackRequests = [buildRequest('fusion-fallback', fallbackModel)];
+  const fallbackRequests = initialOnly ? [] : [buildRequest('fusion-fallback', fallbackModel)];
   const repairBody = body => {
     const repaired = { ...structuredClone(body), ...(workerRepairModel === undefined ? {} : { model: workerRepairModel }) };
     if (workerRepairReasoningEffort === null) delete repaired.reasoning_effort;
@@ -172,7 +172,7 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
     if (!Number.isSafeInteger(amount) || amount < 0) throw new Error('gateway_repair_quote_invalid');
   }
   const attempts = [], admissions = [], verifications = [];
-  let workerRepairHints = [], latestCandidateSources, repairRound = 0, fallbackRepairFeedback;
+  let workerRepairHints = [], latestCandidateSources, latestVerifiedCandidate, repairRound = 0, fallbackRepairFeedback;
   const admit = (row, scope, phase, maxEdits = 8, candidateSources) => {
     const receipt = row.receipt;
     if (receipt.disposition === 'refused' || hasNativeSafetyNotice(receipt.content)) throw new Error('provider_refused');
@@ -277,12 +277,14 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
     verifications.push({ phase, ...tests,
       ...(canRepair && workerRepairHints.length === 1 ? { repairPath: workerRepairHints[0].path } : {}),
       ...(canRepair && workerRepairHints.length > 1 ? { repairPaths: workerRepairHints.map(hint => hint.path) } : {}) });
+    if (initialOnly) latestVerifiedCandidate = {files: structuredClone(files), verification: structuredClone(verifications.at(-1))};
     return tests;
   };
   try {
     const result = await runNativeCascade({ draftModel: 'scoped-workers', fallbackModel, expectedTests,
       requireCompilerVerification,
       deadlineMs, signal, fallbackMode: 'fresh', draftAttempts: 1, fallbackAttempts: 1,
+      ...(initialOnly ? {maxAttempts: 1} : {}),
       invokeAndVerify: async ({ phase, signal: callSignal }) => {
         const group = phase === 'initial' && resumedBatches
           ? {attempts: [], receipts: [], costMicros: 0}
@@ -369,6 +371,8 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
       } });
     return { passed: result.passed, files: result.passed ? result.artifact.files : null,
       costMicros: result.costMicros, costBasis: 'gateway_client_estimate', steps: result.steps,
+      ...(initialOnly && !result.passed && latestVerifiedCandidate?.verification.passed === false
+        ? {failedCandidate: structuredClone(latestVerifiedCandidate)} : {}),
       attempts, admissions, verifications, pricingPins: structuredClone(pricing.pins),
       ...(resumedBatches ? {resumedInitialCandidate: {expectedDigests: structuredClone(resumed.expectedDigests)}} : {}) };
   } finally { await drainGatewayWorkers(ledger); }

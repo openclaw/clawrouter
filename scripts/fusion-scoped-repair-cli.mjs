@@ -116,13 +116,14 @@ function validateConfig(config) {
   }
   if (config.mentor !== undefined) {
     const mentor = config.mentor;
-    const names = ['model', 'workerModel', 'editFormat', 'maxContextBytes', 'contextMode', 'normalizeFindingIndentation', 'revisionContextLines', 'maxRevisionContextBytes', 'maxCompletionTokens', 'maxMentorCompletionTokens', 'reasoningEffort', 'workerReasoningEffort', 'maxRepairAttempts'];
+    const names = ['model', 'workerModel', 'when', 'editFormat', 'maxContextBytes', 'contextMode', 'normalizeFindingIndentation', 'revisionContextLines', 'maxRevisionContextBytes', 'maxCompletionTokens', 'maxMentorCompletionTokens', 'reasoningEffort', 'workerReasoningEffort', 'maxRepairAttempts'];
     const model = value => typeof value === 'string' && value.trim() && value.length <= 256;
     const integer = (value, min, max) => Number.isSafeInteger(value) && value >= min && value <= max;
     const effort = value => value === null || ['none', 'minimal', 'low', 'medium', 'high', 'xhigh'].includes(value);
     const editFormat = mentor?.editFormat ?? config.options?.editFormat ?? 'anchored';
     if (!object(mentor) || Object.keys(mentor).some(key => !names.includes(key))
       || !model(mentor.model) || !model(mentor.workerModel) || config.options?.requireCompilerVerification !== true
+      || mentor.when !== undefined && !['passed', 'failed'].includes(mentor.when)
       || editFormat !== 'full-file' && config.options?.preserveLineBoundaries === true && editFormat !== 'line-range'
       || editFormat !== 'full-file' && config.options?.completeLineIndentation === true && editFormat !== 'anchored'
       || mentor.editFormat !== undefined && !['anchored', 'line-range', 'full-file'].includes(mentor.editFormat)
@@ -274,15 +275,22 @@ export async function runScopedRepairFromConfig({configPath, catalogPath, output
         ...(config.options?.reasoningEffort === null ? {reasoningEffort: null} : {})}));
       await save('discovery.json', {...discovery, binding: handoff.binding});
     }
+    const failedOnlyMentor = config.mentor?.when === 'failed';
     let result = await runGatewayScopedRepair({...(config.options ?? {}), transport, pricing, ledger, trialId: 'scoped-cli',
       task: {editPaths}, originals, contextFiles, expectedDigests, instruction: config.instruction,
       workers, fallbackModel: config.fallbackModel, workerRepairModel: config.workerRepairModel,
       workerRepairReasoningEffort: config.workerRepairReasoningEffort,
-      expectedTests: config.expectedTests, verify, signal: executionSignal});
-    if (config.mentor && result.passed) {
+      expectedTests: config.expectedTests, verify, signal: executionSignal, initialOnly: failedOnlyMentor});
+    const failedCandidate = result.failedCandidate;
+    if (failedOnlyMentor) {
+      result = {...result};
+      delete result.failedCandidate;
+    }
+    if (config.mentor && (failedOnlyMentor ? !result.passed && failedCandidate : result.passed)) {
       const settings = config.mentor, fullFile = settings.editFormat === 'full-file';
       const reviewed = await runGatewayMentoredRepair({transport, pricing, ledger, trialId: 'scoped-cli',
-        task: {editPaths}, originals, files: result.files, contextFiles, initialCostMicros: result.costMicros,
+        task: {editPaths}, originals, files: failedOnlyMentor ? failedCandidate.files : result.files, contextFiles, initialCostMicros: result.costMicros,
+        reviewFailedCandidate: failedOnlyMentor,
         instruction: config.instruction, models: {mentor: settings.model, worker: settings.workerModel},
         expectedTests: config.expectedTests, verify, signal: executionSignal, maxContextBytes: settings.maxContextBytes, contextMode: settings.contextMode,
         normalizeFindingIndentation: settings.normalizeFindingIndentation, revisionContextLines: settings.revisionContextLines,
@@ -297,6 +305,8 @@ export async function runScopedRepairFromConfig({configPath, catalogPath, output
       const {files, ...mentor} = reviewed;
       result = {...result, passed: reviewed.passed, files, costMicros: reviewed.costMicros, mentor};
     }
+    if (failedOnlyMentor && !result.mentor) result = {...result,
+      mentor: {reviewStatus: 'not-run', reason: result.passed ? 'initial-verification-passed' : 'no-admitted-candidate'}};
     if (discovery) result = {...result, costMicros: result.costMicros + discovery.costMicros,
       discoveryCostMicros: discovery.costMicros, discoveryActions: discovery.discovery.actions.length};
     await drainGatewayWorkers(ledger);
