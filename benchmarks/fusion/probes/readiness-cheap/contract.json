@@ -1,0 +1,9 @@
+{
+  "id": "fresh-readiness-origin-1689",
+  "instruction": "After releasing the held rehearsal turn, failures while checking the fixture snapshot versus the native control must retain a content-free origin and whether the version header was present. Record bounded origin/header-presence values in failure diagnostics, never raw header values, exception text, credentials or response bodies. Preserve current behavior: only absent-header HTTP500 may receive the existing bounded observation retries; empty or foreign version headers fail immediately; never repeat the held turn/release or start follow-up after failure. Transient absent-header failures still resume the same saved thread. Preserve all other command behavior. Edit only scripts/native-rehearsal-client.mjs.",
+  "editPaths": [
+    "scripts/native-rehearsal-client.mjs"
+  ],
+  "publicTests": 8,
+  "referenceRead": false
+}

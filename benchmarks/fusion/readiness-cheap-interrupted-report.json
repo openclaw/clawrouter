@@ -1,0 +1,117 @@
+{
+  "schema": 1,
+  "kind": "interrupted-three-arm-comparison",
+  "workflowCompleted": false,
+  "task": "https://github.com/openclaw/clawrouter/pull/1689",
+  "sourceRevision": "951be0c6a7f9156d985de4706fee29fd434412cc",
+  "referenceRevision": "32b6b93ce7a918dc1b075fd21ab43fecbd87e8ca",
+  "executionInputsSha256": "059c8903733214c14197e133d4ca23e083585c42501f2ad3b4ca40139220bd02",
+  "planSha256": "84ccafec4dfcbff0cc0ba292a620fefc1221feb78b8884bd13299a8c6a8e064b",
+  "policy": {
+    "armOrder": [
+      "luna",
+      "fusion",
+      "sol"
+    ],
+    "directModels": {
+      "luna": "openai/gpt-6-luna",
+      "sol": "openai/gpt-6.1-sol"
+    },
+    "worker": "groq/gpt-oss-20b",
+    "repairModel": "openai/gpt-6-luna",
+    "maxRepairRounds": 3,
+    "fallbackModel": "openai/gpt-6.1-sol",
+    "maxCalls": 7,
+    "completionTokenLimit": 4096,
+    "reasoningEffort": "low"
+  },
+  "qualification": {
+    "basePublic": 2,
+    "referencePublic": 8,
+    "basePreservation": 58,
+    "referencePreservation": 58,
+    "referenceAssistedFixtureCorrection": false,
+    "preOracleReviewCorrection": "Gate response injection on the recorded readiness stage; check child output as well as diagnostic privacy.",
+    "sourceFiles": 2809,
+    "sourceBytes": 32686005,
+    "nativeContainersAbsent": 8,
+    "downloads": 0
+  },
+  "luna": {
+    "calls": 1,
+    "publicPassed": 2,
+    "publicTotal": 8,
+    "preservationRun": false,
+    "accepted": false,
+    "observedMicros": 2294,
+    "cacheNeutralMicros": 1944,
+    "elapsedMs": 21843.366749999997,
+    "candidateSha256": "f7624733164e097198d0ffffaf101ee3a0e82b5f817d1150f5f86de907e493e4"
+  },
+  "fusion": {
+    "calls": 1,
+    "model": "groq/gpt-oss-20b",
+    "httpStatus": 400,
+    "completed": false,
+    "retainedReservationMicros": 5290,
+    "knownCostMicros": null,
+    "causeKnown": false,
+    "repairCalls": 0,
+    "fallbackCalls": 0
+  },
+  "sol": {
+    "calls": 0,
+    "run": false
+  },
+  "total": {
+    "calls": 2,
+    "knownObservedMicros": 2294,
+    "unknownReservationMicros": 5290,
+    "usedOrReservedMicros": 7584
+  },
+  "lunaNativeReceipt": {
+    "id": "luna-public-1",
+    "preservation": false,
+    "exitCode": 1,
+    "tests": 8,
+    "pass": 2,
+    "fail": 6,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "verdict": {
+      "valid": true,
+      "passed": false,
+      "assertions": 8
+    },
+    "candidateSha256": "f7624733164e097198d0ffffaf101ee3a0e82b5f817d1150f5f86de907e493e4",
+    "stdoutSha256": "508c1e7da3ed9fca62f9b9f9a84bb5e36b0bb2b166833f3afe54ff5793385297",
+    "stderrSha256": "20c3c6e0f1817fea3174224ff887dd0c3d519e7bd37365351c0e3773d69c28bc",
+    "sourceUnchanged": true,
+    "containerAbsent": true
+  },
+  "artifacts": [
+    {
+      "path": "benchmarks/fusion/candidates/readiness-cheap-luna.json",
+      "sha256": "74863ee7c7044e454c0cd0c83edfc8a4bee09f244a14e4d44aa13ff06f380de8"
+    },
+    {
+      "path": "benchmarks/fusion/probes/readiness-cheap/readiness-diagnostic.test.mjs",
+      "sha256": "92a925dad29ac010587076342c4f31ae84f47410a48a5fa25f9d551a459fd75c"
+    },
+    {
+      "path": "benchmarks/fusion/probes/readiness-cheap/contract.json",
+      "sha256": "703c9c20384cdbf5ecbea3c8a04fb982a94cc442a70057e692cc879257047afd"
+    },
+    {
+      "path": "benchmarks/fusion/probes/readiness-cheap/canonical-loader.mjs",
+      "sha256": "d56685e64ea9c9f0a0d989f37a76f741e30c5529d33c0565cb5fa31f45e2c122"
+    }
+  ],
+  "limitations": [
+    "The original transport discarded the provider error body, so HTTP400 does not establish its cause.",
+    "Retained reservation is not an invoice or proof of zero charge.",
+    "No completed three-arm cost or quality comparison; no default routing conclusion.",
+    "Canonical autoreview unavailable; separate source and publication reviews do not claim canonical certification."
+  ]
+}
