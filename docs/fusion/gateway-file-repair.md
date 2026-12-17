@@ -43,6 +43,15 @@ Each worker receives its latest response; saved batches are labeled as saved
 only until that worker returns a real response. Later rounds use distinct
 attempt IDs and share the original deadline and spend ledger.
 
+Optional `repairPeerContext: true` also sends each repairing worker the current
+admitted peer files, including new files. This is read-only, unverified context;
+the worker still edits only its assigned path against the frozen original.
+One snapshot is shared by every worker in a round, then refreshed after that
+round finishes. Rejected peer batches are marked unavailable. The returned
+`repairPeerSnapshots` records round numbers and hash manifests, not source text.
+The complete augmented requests remain subject to the transport byte cap and
+group reservation; an oversized round fails before any repair call is sent.
+
 Optional
 `repairFallbackOnFailure` enables one correction when failed fallback verification
 returns `fallbackRepair: { feedback }`. Feedback totals are bounded to 12 KB.

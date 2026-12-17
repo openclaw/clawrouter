@@ -520,3 +520,94 @@ test('joint schemas reserve required creation slots in the shared operation budg
     }
   }
 });
+
+function peerContext(request) {
+  for (const message of request.body.messages) {
+    try { const value = JSON.parse(message.content); if (value.repairPeerSnapshot) return value.repairPeerSnapshot; }
+    catch {}
+  }
+  return undefined;
+}
+
+test('repair context includes current peer edits without expanding edit authority', async () => {
+  const state = setup({ answer: (call, number) => response({ edits: call.prompt.editableFiles.length ? [edit] : [],
+    creations: call.prompt.createPaths.length ? [{ ...creation, content: number === 2 ? 'bad' : 'new' }] : [] }),
+    verify: candidate => ({ valid: true, passed: candidate.creations[0].content === 'new', assertions: 2,
+      ...(candidate.creations[0].content !== 'new' ? { workerRepair: { path: creation.path, feedback: 'match the peer interface' } } : {}) }) });
+  const result = await runGatewayFileRepair({ ...state.config, repairWorkerOnFailure: true, repairPeerContext: true });
+  assert.equal(result.passed, true);
+  const context = peerContext(state.requests[2]);
+  assert.deepEqual(context.readOnlyFiles, [{ path: edit.path, content: 'fixed' }]);
+  assert.equal(context.sha256, hash(JSON.stringify(context.manifest)));
+  assert.deepEqual(result.repairPeerSnapshots, [{ round: 1, sha256: context.sha256, manifest: context.manifest }]);
+  assert.deepEqual(context.manifest.files, state.checked[0].candidate.files.map(file => ({ path: file.path, sha256: hash(file.content) })).sort((a, b) => a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
+  assert.equal(state.requests[2].body.response_format.json_schema.schema.properties.edits.maxItems, 0);
+  assert.equal(state.config.originals[0].content, 'old');
+  assert.equal(JSON.stringify(result.repairPeerSnapshots).includes('fixed'), false);
+});
+
+test('repair context exposes an admitted new peer file', async () => {
+  const state = setup({ answer: (call, number) => response({ edits: call.prompt.editableFiles.length ? [{ ...edit, replace: number === 1 ? 'bad' : 'fixed' }] : [],
+    creations: call.prompt.createPaths.length ? [creation] : [] }),
+    verify: candidate => ({ valid: true, passed: candidate.files[0].content === 'fixed', assertions: 2,
+      ...(candidate.files[0].content !== 'fixed' ? { workerRepair: { path: edit.path, feedback: 'use the new helper' } } : {}) }) });
+  const result = await runGatewayFileRepair({ ...state.config, repairWorkerOnFailure: true, repairPeerContext: true });
+  assert.equal(result.passed, true);
+  assert.deepEqual(peerContext(state.requests[2]).readOnlyFiles, [creation]);
+  assert.deepEqual(state.requests[2].prompt.createPaths, []);
+});
+
+test('parallel repairs share one snapshot before either result changes peers', async () => {
+  const state = setup({ answer: (call, number) => response({ edits: call.prompt.editableFiles.length ? [{ ...edit, replace: number <= 2 ? 'bad-edit' : 'fixed' }] : [],
+    creations: call.prompt.createPaths.length ? [{ ...creation, content: number <= 2 ? 'bad-create' : 'new' }] : [] }),
+    verify: (candidate, { phase }) => ({ valid: true, passed: phase === 'worker-repair', assertions: 2,
+      ...(phase === 'initial' ? { workerRepairs: [{ path: edit.path, feedback: 'fix it' }, { path: creation.path, feedback: 'fix it' }] } : {}) }) });
+  const result = await runGatewayFileRepair({ ...state.config, repairWorkerOnFailure: true, maxWorkerRepairs: 2, repairPeerContext: true });
+  const first = peerContext(state.requests[2]), second = peerContext(state.requests[3]);
+  assert.equal(result.passed, true); assert.equal(first.sha256, second.sha256);
+  assert.deepEqual(first.readOnlyFiles, [{ ...creation, content: 'bad-create' }]);
+  assert.deepEqual(second.readOnlyFiles, [{ path: edit.path, content: 'bad-edit' }]);
+  assert.equal(result.repairPeerSnapshots.length, 1);
+});
+
+test('later peer snapshots reflect completed earlier repair rounds', async () => {
+  let checks = 0;
+  const state = setup({ verify: () => ({ valid: true, passed: ++checks === 3, assertions: 2,
+    ...(checks < 3 ? { workerRepair: { path: checks === 1 ? edit.path : creation.path, feedback: 'fix it' } } : {}) }) });
+  const resume = resumeFor(state.config, 'bad-create'); resume.workers[0].operations.edits[0].replace = 'bad-edit';
+  const result = await runGatewayFileRepair({ ...state.config, resumeInitialOperations: resume, repairWorkerOnFailure: true, maxWorkerRepairRounds: 2, repairPeerContext: true });
+  assert.equal(result.passed, true);
+  assert.deepEqual(peerContext(state.requests[0]).readOnlyFiles, [{ ...creation, content: 'bad-create' }]);
+  assert.deepEqual(peerContext(state.requests[1]).readOnlyFiles, [{ path: edit.path, content: 'fixed' }]);
+  assert.notEqual(result.repairPeerSnapshots[0].sha256, result.repairPeerSnapshots[1].sha256);
+});
+
+test('rejected peer batches are unavailable rather than fabricated source', async () => {
+  const state = setup({ answer: (call, number) => number <= 2 ? response({ edits: [], creations: [] })
+    : response({ edits: call.prompt.editableFiles.length ? [edit] : [], creations: call.prompt.createPaths.length ? [creation] : [] }) });
+  const result = await runGatewayFileRepair({ ...state.config, repairWorkerOnFailure: true, maxWorkerRepairs: 2, repairPeerContext: true });
+  assert.equal(result.passed, true);
+  assert.deepEqual(result.repairPeerSnapshots[0].manifest.unavailablePaths, [creation.path]);
+  assert.deepEqual(peerContext(state.requests[2]).readOnlyFiles, [{ path: edit.path, content: 'old' }]);
+});
+
+test('peer context respects the transport byte cap before repair dispatch', async () => {
+  const state = setup({ verify: () => ({ valid: true, passed: false, assertions: 2, workerRepair: { path: creation.path, feedback: 'fix it' } }) });
+  state.config.transport = createGatewayTransport({ baseUrl: 'https://router.example', apiKey: 'fake-key', maxRequestBytes: 8192, fetcher: async (_, options) => {
+    const body = JSON.parse(options.body), prompt = JSON.parse(body.messages[1].content); state.requests.push({ body, prompt });
+    return response({ edits: prompt.editableFiles.length ? [{ ...edit, replace: 'x'.repeat(9000) }] : [], creations: prompt.createPaths.length ? [{ ...creation, content: 'bad' }] : [] });
+  } });
+  await assert.rejects(runGatewayFileRepair({ ...state.config, repairWorkerOnFailure: true, repairPeerContext: true }), /gateway_group_preflight_failed/);
+  assert.equal(state.requests.length, 2); assert.equal(state.ledger.total(), 10);
+});
+
+test('peer context stays opt-in and rejects invalid configuration before calls', async () => {
+  const state = setup({ verify: (_, { phase }) => ({ valid: true, passed: phase === 'worker-repair', assertions: 2,
+    ...(phase === 'initial' ? { workerRepair: { path: creation.path, feedback: 'fix it' } } : {}) }) });
+  const result = await runGatewayFileRepair({ ...state.config, repairWorkerOnFailure: true });
+  assert.equal(result.passed, true); assert.equal(result.repairPeerSnapshots, undefined);
+  assert.ok(state.requests.every(request => peerContext(request) === undefined));
+  const invalid = setup();
+  await assert.rejects(runGatewayFileRepair({ ...invalid.config, repairPeerContext: 'yes' }), /invalid_gateway_file_repair/);
+  assert.equal(invalid.requests.length, 0);
+});

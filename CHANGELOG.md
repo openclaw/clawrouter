@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Offer opt-in read-only snapshots of admitted peer files during Fusion worker repairs.
+
 - Reserve required file-creation slots in Fusion response schemas so joint model outputs fit the shared operation limit.
 
 - Allow up to three opt-in, verifier-guided Fusion worker repair rounds while preserving accepted peer files and accounting for every attempt.
