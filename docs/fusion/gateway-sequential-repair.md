@@ -52,8 +52,8 @@ to editable paths and passed only to the owning stage. Token limits and reasonin
 effort can be set globally or per stage; source windows are per stage. Other
 workflow strategies, retries, discovery and mentor options are rejected.
 
-This is an opt-in JavaScript adapter. CLI configuration and gateway defaults do
-not change. Benchmark complete accepted tasks against a joint draft before
+This is an opt-in JavaScript adapter. The [sequential CLI job](sequential-cli.md)
+exposes the same stage contract; gateway defaults do not change. Benchmark complete accepted tasks against a joint draft before
 claiming a benefit from the extra calls.
 
 ## Recorded-response qualification

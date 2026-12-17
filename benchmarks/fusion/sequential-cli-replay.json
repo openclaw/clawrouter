@@ -1,0 +1,81 @@
+{
+  "version": "fusion.sequential-cli-replay.v1",
+  "classification": "Previously generated responses replayed through CLI configuration; not a new model-quality comparison",
+  "task": "cli__cli-5569",
+  "sourceCommit": "b352648259403c0b81dc969512354ec3cb64871e",
+  "newProviderCalls": 0,
+  "newNativeRuns": 0,
+  "reusedNativeProofs": 6,
+  "gatewayAdapterReport": "sequential-gateway-replay.json",
+  "results": [
+    {
+      "pair": "p1",
+      "replayedCalls": 2,
+      "newProviderCalls": 0,
+      "newNativeRuns": 0,
+      "reusedNativeProofs": 2,
+      "summary": {
+        "passed": true,
+        "costMicros": 820,
+        "spentOrReservedMicros": 820,
+        "attempts": 2,
+        "costBasis": "gateway_client_estimate",
+        "completedStages": 2,
+        "stageCount": 2
+      },
+      "requestHashes": [
+        "1ac7af8c607f902271a4303fd592fba2c441180238d375278f7e5da1a23d9b7b",
+        "70049ceb222b8a38fcd1f36170af5c18427175ba35e111d190d6f96992d86d4c"
+      ],
+      "outputSha256": "7adc53c49688e2344182fd20cf1133486140a5ac44a7fd744e78fcd817351e09",
+      "ledgerSha256": "198dbd1a671d873c6f2494fa6d230b7d78f14a3ac6228ab823c3ebd8bf1029b8",
+      "configSha256": "f7735d438c0adb77f5c6e0c6e4ac3591d93fee641a23e6a88e63762698825661"
+    },
+    {
+      "pair": "p2",
+      "replayedCalls": 2,
+      "newProviderCalls": 0,
+      "newNativeRuns": 0,
+      "reusedNativeProofs": 2,
+      "summary": {
+        "passed": false,
+        "costMicros": 2705,
+        "spentOrReservedMicros": 2705,
+        "attempts": 2,
+        "costBasis": "gateway_client_estimate",
+        "completedStages": 1,
+        "stageCount": 2
+      },
+      "requestHashes": [
+        "1ac7af8c607f902271a4303fd592fba2c441180238d375278f7e5da1a23d9b7b",
+        "b2df3df2a1d6ef577f162be82cadadbe0f34b9847b02d33c277921cd3dfcb9a6"
+      ],
+      "outputSha256": "a7873225e42bce80e5a7bf69974682e4699d8da8d227037459e988cebb2eb1e2",
+      "ledgerSha256": "bbcc4986f7afe45b828c8f755b2a27700c733b5011053096211d187acb9eed90",
+      "configSha256": "70976789c4a323588b21db0bc88fad3e8315145b8c54d999c2ffc14051dec110"
+    },
+    {
+      "pair": "p3",
+      "replayedCalls": 2,
+      "newProviderCalls": 0,
+      "newNativeRuns": 0,
+      "reusedNativeProofs": 2,
+      "summary": {
+        "passed": true,
+        "costMicros": 2893,
+        "spentOrReservedMicros": 2893,
+        "attempts": 2,
+        "costBasis": "gateway_client_estimate",
+        "completedStages": 2,
+        "stageCount": 2
+      },
+      "requestHashes": [
+        "1ac7af8c607f902271a4303fd592fba2c441180238d375278f7e5da1a23d9b7b",
+        "5a781a9bdcd22f6b3856459d8e7592aaf3732e00ce0d0d8b9ae7f6bd22a0207e"
+      ],
+      "outputSha256": "4daa37cc2e2b052ad4c467d14735677451dd070b382714b5dc31d5c954007a54",
+      "ledgerSha256": "1a043d888cea116f7b816db638bb9329e87a803d6f64bd218a5d67ed9fbb754b",
+      "configSha256": "86c0f03e96d5325db6360cde825db2b1c710c938740cbd8975704b5b35510074"
+    }
+  ]
+}
