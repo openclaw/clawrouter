@@ -29,7 +29,11 @@ Supported actions:
   paths, byte sizes and source hashes, with a next-page offset.
 - `search`: a nonempty literal query, result offset and limit. Searches the full
   supplied snapshot and returns each matching file's first matching line. It is
-  case-sensitive and does not accept executable patterns.
+  case-sensitive and does not accept executable patterns. Optional `mode: 'lines'`
+  returns every matching line with source `content`, line number and read-only
+  marker. Its offset counts matching lines, including multiple hits in one file;
+  `totalMatches` and `nextOffset` describe pagination. Matches are literal text,
+  including comments and strings; they do not establish semantic symbol binding.
 - `read`: at most three paths and twelve selectors, with an optional page size
   up to 400 lines. Selectors use `path` or `path:start-end`. This reuses the
   existing bounded source viewer. Oversized output fails so the caller can ask

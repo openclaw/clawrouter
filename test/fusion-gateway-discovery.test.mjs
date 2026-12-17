@@ -179,3 +179,25 @@ test('model can derive a valid short-file selection from advertised line bounds'
   assert.deepEqual(result.toolErrors, []);
   assert.deepEqual(result.selection.sourceWindows, [{path: 'src/value.go', startLine: 1, endLine: 2}]);
 });
+
+
+test('line-search context lets a model select shared helper and caller together', async () => {
+  const caller = {path: 'src/caller.go', content: 'package caller\nfunc Run() int { return helper.Value() }\n'};
+  const state = setup([{action: 'search', mode: 'lines', query: 'Value()'}, options => {
+    const request = JSON.parse(options.body);
+    const context = JSON.parse(request.messages.at(-1).content);
+    assert.equal(context.totalMatches, 2);
+    assert.deepEqual(context.matches.map(match => match.path), ['src/caller.go', 'src/value.go']);
+    assert.match(context.matches[0].content, /helper.Value/);
+    const paths = context.matches.map(match => match.path);
+    return Response.json({model: 'example/small', choices: [{message: {role: 'assistant',
+      content: JSON.stringify({action: 'select', editPaths: paths, selectors: paths})}, finish_reason: 'stop'}],
+      usage: {prompt_tokens: 2, completion_tokens: 3, total_tokens: 5}});
+  }], {maxTurns: 2});
+  state.config.files.push(caller);
+  const result = await runGatewaySourceDiscovery(state.config);
+  assert.deepEqual(result.selection.editPaths, ['src/caller.go', 'src/value.go']);
+  assert.equal(state.requests.length, 2);
+  assert.equal(state.ledger.total(), 10);
+  assert.doesNotMatch(JSON.stringify(result), /func Run|helper.Value/);
+});
