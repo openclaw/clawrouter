@@ -73,5 +73,5 @@ separately. Native runs used Linux ARM64, read-only source, no network and an
 isolated temporary directory for the synthetic Git repositories.
 
 This is the first evaluated case from two preselected local classifier fixes.
-The second case remains pending. The evidence covers this module and its
+The [second case](native-input-results.md) is now reported separately. The evidence covers this module and its
 synthetic merge behavior, not the whole repository or hosted CI execution.
