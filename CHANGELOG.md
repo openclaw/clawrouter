@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Record the deployed-propagation Fusion comparison, including preserved regressions, abort/deadline diagnostics and complete model costs.
+
 - Allow opt-in completion of omitted indentation in anchored Fusion edits while retaining exact source and payload checks.
 
 - Record the native-rehearsal Fusion development recovery, including rejected variants, lifecycle probes and complete model costs.

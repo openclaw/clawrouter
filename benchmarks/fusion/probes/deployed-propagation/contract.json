@@ -1,0 +1,10 @@
+{
+  "id": "deployed-version-propagation-951",
+  "base": "d49c284398ee4d51b4eb44108b37fff9f56ead78",
+  "editPaths": [
+    "scripts/smoke-deployed.mjs",
+    "scripts/smoke-readiness.mjs",
+    "scripts/smoke-version.mjs"
+  ],
+  "instruction": "Tolerate transient Worker version override propagation in deployed smoke. Retry only GET/HEAD responses carrying a well-formed different version ID, cancel discarded bodies, use bounded backoff for at most 30 seconds, and honor caller abort promptly. Every returned response must prove the selected version. Missing/malformed proof fails immediately; preserve protected Access challenges and off-origin behavior. Never replay POST requests. Before any live provider smoke POST, require five consecutive raw honored reads about one second apart within a 30-second bound; a fallback resets the streak. Hidden GET/HEAD retries must not inflate that streak. Preserve existing smoke/readiness/version interfaces and existing behavior outside this scope. Public tests and their complete CLI fixture are supplied. Edit only the three listed modules."
+}
