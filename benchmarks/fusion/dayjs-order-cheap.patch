@@ -1,0 +1,52 @@
+--- a/src/plugin/localeData/index.js
++++ b/src/plugin/localeData/index.js
+@@ -8,6 +8,11 @@
+     return targetLocale || fullLocale.map(f => f.substr(0, num))
+   }
+   const getDayjsLocaleObject = () => dayjs.Ls[dayjs.locale()]
++  const sortWeekdays = (weekdays, locale, localeOrder) => {
++    if (!localeOrder) return weekdays
++    const weekStart = locale.weekStart || 0
++    return weekdays.slice(weekStart).concat(weekdays.slice(0, weekStart))
++  }
+   const localeData = function () {
+     return {
+       months: instance =>
+@@ -16,9 +21,9 @@
+         (instance ? instance.format('MMM') : getShort(this, 'monthsShort', 'months', 3)),
+       firstDayOfWeek: () => this.$locale().weekStart || 0,
+       weekdaysMin: instance =>
+-        (instance ? instance.format('dd') : getShort(this, 'weekdaysMin', 'weekdays', 2)),
++        (instance && instance !== true ? instance.format('dd') : sortWeekdays(getShort(this, 'weekdaysMin', 'weekdays', 2), this.$locale(), instance === true)),
+       weekdaysShort: instance =>
+-        (instance ? instance.format('ddd') : getShort(this, 'weekdaysShort', 'weekdays', 3)),
++        (instance && instance !== true ? instance.format('ddd') : sortWeekdays(getShort(this, 'weekdaysShort', 'weekdays', 3), this.$locale(), instance === true)),
+       longDateFormat: format => this.$locale().formats[format]
+     }
+   }
+@@ -30,9 +35,9 @@
+     const localeObject = getDayjsLocaleObject()
+     return {
+       firstDayOfWeek: () => localeObject.weekStart || 0,
+-      weekdays: () => dayjs.weekdays(),
+-      weekdaysShort: () => dayjs.weekdaysShort(),
+-      weekdaysMin: () => dayjs.weekdaysMin(),
++      weekdays: localeOrder => dayjs.weekdays(localeOrder),
++      weekdaysShort: localeOrder => dayjs.weekdaysShort(localeOrder),
++      weekdaysMin: localeOrder => dayjs.weekdaysMin(localeOrder),
+       months: () => dayjs.months(),
+       monthsShort: () => dayjs.monthsShort()
+     }
+@@ -42,9 +47,9 @@
+ 
+   dayjs.monthsShort = () => getShort(getDayjsLocaleObject(), 'monthsShort', 'months', 3)
+ 
+-  dayjs.weekdays = () => getDayjsLocaleObject().weekdays
++  dayjs.weekdays = localeOrder => sortWeekdays(getDayjsLocaleObject().weekdays, getDayjsLocaleObject(), localeOrder)
+ 
+-  dayjs.weekdaysShort = () => getShort(getDayjsLocaleObject(), 'weekdaysShort', 'weekdays', 3)
++  dayjs.weekdaysShort = localeOrder => sortWeekdays(getShort(getDayjsLocaleObject(), 'weekdaysShort', 'weekdays', 3), getDayjsLocaleObject(), localeOrder)
+ 
+-  dayjs.weekdaysMin = () => getShort(getDayjsLocaleObject(), 'weekdaysMin', 'weekdays', 2)
++  dayjs.weekdaysMin = localeOrder => sortWeekdays(getShort(getDayjsLocaleObject(), 'weekdaysMin', 'weekdays', 2), getDayjsLocaleObject(), localeOrder)
+ }

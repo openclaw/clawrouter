@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Record a second fresh Day.js critic comparison with no review gain, plus the next row’s pre-inference scope exclusion.
+
 - Record the first fresh Day.js critic-context comparison, including unchanged results and an official task-scope mismatch.
 
 - Record a full-candidate Fusion critic diagnostic that repairs the missed Express cache-key edge cases without changing prior frozen scores.

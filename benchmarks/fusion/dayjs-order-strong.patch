@@ -1,0 +1,42 @@
+--- a/src/plugin/localeData/index.js
++++ b/src/plugin/localeData/index.js
+@@ -8,6 +8,11 @@
+     return targetLocale || fullLocale.map(f => f.substr(0, num))
+   }
+   const getDayjsLocaleObject = () => dayjs.Ls[dayjs.locale()]
++  const getWeekdays = (weekdays, localeOrder) => {
++    if (localeOrder !== true) return weekdays
++    const weekStart = getDayjsLocaleObject().weekStart || 0
++    return weekdays.slice(weekStart).concat(weekdays.slice(0, weekStart))
++  }
+   const localeData = function () {
+     return {
+       months: instance =>
+@@ -30,9 +35,9 @@
+     const localeObject = getDayjsLocaleObject()
+     return {
+       firstDayOfWeek: () => localeObject.weekStart || 0,
+-      weekdays: () => dayjs.weekdays(),
+-      weekdaysShort: () => dayjs.weekdaysShort(),
+-      weekdaysMin: () => dayjs.weekdaysMin(),
++      weekdays: localeOrder => dayjs.weekdays(localeOrder),
++      weekdaysShort: localeOrder => dayjs.weekdaysShort(localeOrder),
++      weekdaysMin: localeOrder => dayjs.weekdaysMin(localeOrder),
+       months: () => dayjs.months(),
+       monthsShort: () => dayjs.monthsShort()
+     }
+@@ -42,9 +47,11 @@
+ 
+   dayjs.monthsShort = () => getShort(getDayjsLocaleObject(), 'monthsShort', 'months', 3)
+ 
+-  dayjs.weekdays = () => getDayjsLocaleObject().weekdays
++  dayjs.weekdays = localeOrder => getWeekdays(getDayjsLocaleObject().weekdays, localeOrder)
+ 
+-  dayjs.weekdaysShort = () => getShort(getDayjsLocaleObject(), 'weekdaysShort', 'weekdays', 3)
++  dayjs.weekdaysShort = localeOrder =>
++    getWeekdays(getShort(getDayjsLocaleObject(), 'weekdaysShort', 'weekdays', 3), localeOrder)
+ 
+-  dayjs.weekdaysMin = () => getShort(getDayjsLocaleObject(), 'weekdaysMin', 'weekdays', 2)
++  dayjs.weekdaysMin = localeOrder =>
++    getWeekdays(getShort(getDayjsLocaleObject(), 'weekdaysMin', 'weekdays', 2), localeOrder)
+ }

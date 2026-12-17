@@ -1,0 +1,37 @@
+{
+  "status": "excluded-before-inference",
+  "instanceId": "iamkun__dayjs-2399",
+  "modelCalls": 0,
+  "reason": "Frozen editable scope contains src/plugin/timezone/index.js; the reference changes src/index.js. Reference cannot be qualified inside this allowed scope.",
+  "scopePlanningLimitation": "The public issue mentions cloning, but this experiment restricted edits to the timezone plugin before reading the reference.",
+  "publicContractUnchanged": true,
+  "rowReplaced": false,
+  "referenceDefectiveClaim": false,
+  "schema": 1,
+  "task": "https://github.com/iamkun/dayjs/pull/2399",
+  "base": "a9d7d0398d22ebd4bfc3812ca0134a97606d54d9",
+  "ordinalInCohort": 3,
+  "frozenEditPaths": [
+    "src/plugin/timezone/index.js"
+  ],
+  "referenceEditPaths": [
+    "src/index.js"
+  ],
+  "baseline": {
+    "originalPass": 76,
+    "originalTests": 76,
+    "publicPass": 6,
+    "publicTests": 15
+  },
+  "evidenceHashes": {
+    "pre-reference-freeze.json": "4e298c5ee63cfc15ebfc38cfeb5960a9de6ab356e143261ef24a22cb6c3b0ca9",
+    "contract.json": "b9273af9280a1325699a2180d1139b6e44865399f1b724fe95d6ef7bb43199ef",
+    "qualification.json": "4cb38f321860ecac3d3d91e7402ff7b9398f253e9a9bbf7e0ce10b669e4b3720",
+    "oracle/fix.patch": "d85f300bb28d4608918754d1e81c807faaba2f83789163019a1756ec9f07d08b"
+  },
+  "scopeWitnessPatch": "dayjs-timezone-scope-reference.patch",
+  "nativeContainers": 4,
+  "nativeCleanupVerified": true,
+  "referenceOfficialQualified": false,
+  "replacementSelected": false
+}
