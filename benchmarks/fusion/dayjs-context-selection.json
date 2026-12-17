@@ -1,0 +1,35 @@
+{
+  "seed": "fusion-fresh-dayjs-context-v898",
+  "rule": "all56 metadata rows sorted by SHA256(seed NUL instanceId); first4 retained with exclusions and no replacements",
+  "datasetRevision": "56ff018c04a38e27ada1e9d0a6d5839a51f88f0d",
+  "datasetGitBlob": "ed49ace984f9c2c94e2f1328007c0d290512aa1e",
+  "datasetSha256": "2385ad31059b7448d35aa2dba38c03c2cae9ed09f6e794d299649a22bef71c71",
+  "rowCount": 56,
+  "order": [
+    {
+      "instanceId": "iamkun__dayjs-1502",
+      "base": "06f88f425828b1ce96b737332d25145a95a4ee9d",
+      "orderSha256": "0d2dce3f686aded3b67da01c26dafdd3920837a2fe02213a3539062a91b1bedc",
+      "rowSha256": "14fc1c02342e2f42770f8f49f68eb1a2bb15b6901b574904703f506f4b7d88ac"
+    },
+    {
+      "instanceId": "iamkun__dayjs-938",
+      "base": "72cdb20552dd5af6c2295bf52075ba19cceb000f",
+      "orderSha256": "169bd95eb53d07f59e6cb2630a88eb744efd388ce2aa0eb12ffe168635e1802a",
+      "rowSha256": "bf53c5a3c4cb691230964bff79a8508759120532b2ae48665b938c3eee0e4139"
+    },
+    {
+      "instanceId": "iamkun__dayjs-2399",
+      "base": "a9d7d0398d22ebd4bfc3812ca0134a97606d54d9",
+      "orderSha256": "1a1d67d2ca3e7eeb108182680169455df192fc0f9ea4d3cad18cb6a10e485b2f",
+      "rowSha256": "e2bb49a57dc149256320d567e3bafd65479c0f4cbb1c03e74c3611ffb63cecf8"
+    },
+    {
+      "instanceId": "iamkun__dayjs-1470",
+      "base": "0fdac93ff2531542301b76952be9b084b2e2dfa0",
+      "orderSha256": "1a29b3a0ef97566b009b6f7d60e1cc3b44768537207b0268ac91efb3b4b2f53e",
+      "rowSha256": "65d844e314541b522603a9a8f82319ee1c94b3d3c85367742903385c482822b5"
+    }
+  ],
+  "contentInspected": false
+}
