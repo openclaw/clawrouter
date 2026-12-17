@@ -333,3 +333,6 @@ change internal/trailing whitespace. The default remains exact quote matching.
 
 Use this only to recover formatting errors in otherwise grounded findings.
 Compiler and test verification still decide whether the resulting repair passes.
+
+Programmatic callers can use [repository review context](fusion-review-context.md)
+to run a separate, metered read-only discovery stage against a current candidate.

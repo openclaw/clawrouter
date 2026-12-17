@@ -6,6 +6,8 @@
 
 - Fit Fusion discovery reads to the remaining transcript budget so long reads leave room for final source selection.
 
+- Add metered, read-only repository context discovery for reviewing a bound current candidate without changing its edit scope.
+
 - Enforce the Fusion CLI job budget across discovery, repair and mentor calls, instead of resetting the allowance for each stage.
 
 - Record paired source-discovery feedback results, including fewer selector errors, unchanged call counts and higher client-estimated cost.
