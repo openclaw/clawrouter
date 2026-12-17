@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Allow programmatic Fusion mentor reviews of conclusively failed candidates with explicit opt-in and bounded verification feedback.
+
 - Derive mentor finding end lines from exact quoted source instead of asking models to count the same range twice.
 
 - Label every source line in bounded Fusion mentor review windows so findings can cite exact file locations.
