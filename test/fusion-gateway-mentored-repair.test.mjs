@@ -455,3 +455,45 @@ test('a failed windowed revision cannot reuse a stale finding for another paid r
   assert.equal(result.admissions.at(-1).reason, 'stale_revision_findings');
   assert.equal(config.ledger.attempts.length, 2);
 });
+
+test('critic and windowed revision have independent complete-request limits', async () => {
+  for (const revisionBytes of [7000, 8001]) {
+    const {config, requests} = setup({answer: (_, call) => call === 1
+      ? {findings: [{path: 'a.js', startLine: 1, quote: 'new', reason: 'Revise.'}]}
+      : {edits: [{path: 'a.js', startLine: 1, search: 'new', replace: 'fixed'}]}});
+    const base = config.transport, handles = new Map();
+    config.transport = {...base, prepare(body) {
+      const handle = base.prepare(body);
+      handles.set(handle.requestSha256, handle);
+      return {...handle, requestBytes: body.response_format.json_schema.name === 'grounded_review' ? 20000 : revisionBytes};
+    }, send(handle, options) { return base.send(handles.get(handle.requestSha256), options); }};
+    const result = await runGatewayMentoredRepair({...config, revisionContextLines: 0,
+      maxContextBytes: 32768, maxRevisionContextBytes: 8000});
+    assert.equal(result.context.wireBytes, 20000);
+    assert.equal(result.revisionContext.maxBytes, 8000);
+    assert.equal(result.revisionContext.wireBytes, revisionBytes);
+    assert.equal(result.passed, revisionBytes <= 8000);
+    assert.equal(requests.length, revisionBytes <= 8000 ? 2 : 1);
+    assert.equal(config.ledger.attempts.length, requests.length);
+  }
+});
+
+test('an explicit revision cap also bounds full-source revisions', async () => {
+  const {config, requests} = setup({answer: () => ({findings: [{path: 'a.js', startLine: 1, quote: 'new', reason: 'Revise.'}]})});
+  const result = await runGatewayMentoredRepair({...config, maxRevisionContextBytes: 512});
+  assert.equal(result.revisionContext.mode, 'full');
+  assert.equal(result.revisionContext.maxBytes, 512);
+  assert.equal(result.admissions.at(-1).reason, 'revision_context_too_large');
+  assert.equal(requests.length, 1);
+  assert.equal(config.ledger.attempts.length, 1);
+});
+
+test('invalid revision caps fail before verification or spending', async () => {
+  for (const maxRevisionContextBytes of [511, 131073, 8192.5, '8192']) {
+    const {config, requests} = setup();
+    config.verify = () => assert.fail('no verification');
+    await assert.rejects(runGatewayMentoredRepair({...config, maxRevisionContextBytes}), /invalid_gateway_mentor/);
+    assert.equal(requests.length, 0);
+    assert.equal(config.ledger.total(), 0);
+  }
+});

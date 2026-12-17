@@ -58,6 +58,7 @@ export async function runGatewayMentoredRepair({transport, pricing, ledger, tria
   maxCompletionTokens = 8192, mentorReasoningEffort = 'low', workerReasoningEffort = 'medium',
   maxRepairAttempts = 1, relocateUniqueSearch = false, completeLineIndentation = false, reviewFailedCandidate = false,
   editFormat = 'anchored', preserveLineBoundaries = false, normalizeFindingIndentation = false, revisionContextLines = null,
+  maxRevisionContextBytes = null,
   deadlineMs = 300000, signal}) {
   const source = structuredClone(originals), candidate = structuredClone(files), scope = structuredClone(task);
   if (typeof instruction !== 'string' || !instruction.trim() || Buffer.byteLength(instruction) > 32768
@@ -65,6 +66,8 @@ export async function runGatewayMentoredRepair({transport, pricing, ledger, tria
     || !Number.isSafeInteger(maxCompletionTokens) || maxCompletionTokens < 1 || maxCompletionTokens > 32768
     || ![mentorReasoningEffort, workerReasoningEffort].every(value => value === null || ['none', 'minimal', 'low', 'medium', 'high', 'xhigh'].includes(value))
     || typeof normalizeFindingIndentation !== 'boolean'
+    || maxRevisionContextBytes !== null && (!Number.isSafeInteger(maxRevisionContextBytes)
+      || maxRevisionContextBytes < 512 || maxRevisionContextBytes > 131072)
     || revisionContextLines !== null && (!Number.isSafeInteger(revisionContextLines) || revisionContextLines < 0
       || revisionContextLines > 20 || relocateUniqueSearch)
     || !['anchored', 'line-range'].includes(editFormat) || typeof preserveLineBoundaries !== 'boolean'
@@ -220,14 +223,16 @@ export async function runGatewayMentoredRepair({transport, pricing, ledger, tria
             {role: 'user', content: JSON.stringify({instruction,
               editableFiles: anchoredSources(revisionScope, revisionFiles, windows ? {windows} : undefined), findings, feedback,
               ...(windows ? {editBoundary: 'Replace only spans contained entirely in one listed window. Line numbers refer to the complete current candidate.'} : {})})}]};
-        if (windows) {
-          revisionContext = {mode: 'finding-windows', contextLines: revisionContextLines, windows, requestBytes: bytes(body)};
-          if (revisionContext.requestBytes <= maxContextBytes) {
+        if (windows || maxRevisionContextBytes !== null) {
+          const limit = maxRevisionContextBytes ?? maxContextBytes;
+          revisionContext = {mode: windows ? 'finding-windows' : 'full', contextLines: revisionContextLines,
+            ...(windows ? {windows} : {}), maxBytes: limit, requestBytes: bytes(body)};
+          if (revisionContext.requestBytes <= limit) {
             preparedHandle = transport.prepare(body);
             revisionContext.wireBytes = preparedHandle.requestBytes;
             if (!Number.isSafeInteger(revisionContext.wireBytes) || revisionContext.wireBytes < 1) throw new Error('invalid_gateway_mentor_request');
           }
-          if (revisionContext.requestBytes > maxContextBytes || revisionContext.wireBytes > maxContextBytes) {
+          if (revisionContext.requestBytes > limit || revisionContext.wireBytes > limit) {
             preparedHandle = undefined;
             admissions.push({stage, status: 'rejected', reason: 'revision_context_too_large'});
             return {artifact: null, costMicros: 0};
