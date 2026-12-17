@@ -3,6 +3,11 @@ name: Fusion hosted Go qualification
 on:
   workflow_dispatch:
     inputs:
+      profile:
+        description: Frozen Go qualification profile
+        type: choice
+        options: [trace, mapping]
+        default: trace
       candidate_manifest:
         description: Optional sealed pair under benchmarks/fusion/candidates
         required: false
@@ -30,11 +35,12 @@ jobs:
           node-version: 24.22.1
       - name: Check runner and frozen qualification contracts
         run: |
-          node --test test/fusion-hosted-go-qualification.test.mjs test/fusion-hosted-go-candidates.test.mjs
+          node --test test/fusion-hosted-go-qualification.test.mjs test/fusion-hosted-go-candidates.test.mjs test/fusion-go-profiles.test.mjs
           python3 -m unittest discover -s test -p 'fusion_hosted_go_native_test.py'
           GOTOOLCHAIN=local GOPROXY=off go test scripts/fusion-go-trace-api.go scripts/fusion-go-trace-api_test.go
       - name: Qualify original tests and tracing behavior offline
         env:
+          FUSION_GO_PROFILE: ${{ inputs.profile || 'trace' }}
           CANDIDATE_MANIFEST: ${{ inputs.candidate_manifest }}
         run: |
           if [ -z "$CANDIDATE_MANIFEST" ]; then

@@ -189,3 +189,50 @@ class EvidenceIsolation(unittest.TestCase):
             evidence = result / name
             self.assertFalse(any(evidence.is_relative_to(Path(mount['src'])) for mount in writable))
         self.assertTrue(next(m for m in mounts if m['dst'] == '/work/source')['readonly'])
+
+
+class MappingProfile(unittest.TestCase):
+    def test_profile_selection_is_explicit(self):
+        from unittest.mock import patch
+        with patch.dict(native.os.environ, {'FUSION_GO_PROFILE': 'mapping'}):
+            module = importlib.util.module_from_spec(SPEC)
+            SPEC.loader.exec_module(module)
+            self.assertEqual(module.CONFIG.name, 'go-zero-options-qualification.json')
+        with patch.dict(native.os.environ, {'FUSION_GO_PROFILE': '../other'}):
+            module = importlib.util.module_from_spec(SPEC)
+            with self.assertRaisesRegex(ValueError, 'invalid_go_profile'):
+                SPEC.loader.exec_module(module)
+
+    def test_mapping_control_adapters_reject_opposite_behaviors(self):
+        for mode, expected in [('contract-noop', 'return nil'), ('contract-broad', 'return errors.New')]:
+            with self.subTest(mode=mode), tempfile.TemporaryDirectory() as tmp:
+                source = Path(tmp)
+                (source / 'core/mapping').mkdir(parents=True)
+                sha = native.install_mapping_control(source, mode)
+                content = (source / 'core/mapping/fusion_control_test.go').read_text()
+                self.assertIn(expected, content)
+                self.assertEqual(native.digest(content.encode()), sha)
+                with self.assertRaisesRegex(ValueError, 'mapping_control_already_exists'):
+                    native.install_mapping_control(source, mode)
+
+    def test_probe_path_stays_in_the_source_tree(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp)
+            probe = source / 'probe.go'
+            probe.write_text('package mapping_test\n')
+            for path in ['../outside_test.go', '/outside_test.go', 'not-go']:
+                with self.assertRaisesRegex(ValueError, 'invalid_probe_path'):
+                    native.install_probe(source, probe, native.digest(probe.read_bytes()), path)
+
+
+class CanonicalIdentity(unittest.TestCase):
+    def test_only_canonical_phases_use_the_pinned_patched_source(self):
+        config = {'identitySourceFiles': {'source_test.go': 'original'},
+                  'canonicalIdentitySourceFiles': {'source_test.go': 'patched'}}
+        self.assertEqual(native.identity_sources(config), {'source_test.go': 'original'})
+        self.assertEqual(native.identity_sources(config, True), {'source_test.go': 'patched'})
+        config['canonicalIdentitySourceFiles'] = {}
+        with self.assertRaisesRegex(ValueError, 'invalid_canonical_identity_contract'):
+            native.identity_sources(config, True)
+        del config['canonicalIdentitySourceFiles']
+        self.assertEqual(native.identity_sources(config, True), {'source_test.go': 'original'})

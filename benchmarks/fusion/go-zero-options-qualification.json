@@ -1,0 +1,891 @@
+{
+  "schema": "fusion.hosted-go-zero.v1",
+  "instanceId": "zeromicro__go-zero-1969",
+  "binding": {
+    "repository": "zeromicro/go-zero",
+    "instanceId": "zeromicro__go-zero-1969",
+    "revision": "56ff018c04a38e27ada1e9d0a6d5839a51f88f0d",
+    "artifactSha256": "6047e4f92571292d8fa77bb866b875930c2aa600f46d408eb02bfc7ed3e48e0f",
+    "rowSha256": "09fcb903ab056b622c63619e0be58e6a0831c273847e08961c8d2206240c4d32"
+  },
+  "baseCommit": "af05219b70c5e18542ebb499b18a1dff6ffacc6d",
+  "sourceArchiveSha256": "b95b6a4c182bade3639ee1705fb6665acc1811f9ac0d4cdd27865d9907eed0fb",
+  "patchSha256": {
+    "test_patch": "ff8db06b9e2353bc696db9a0c791d65fe8804c2e8e4e45f11cd5c3a4018c99fb",
+    "fix_patch": "9286b466e8369e276c5a3b101b988ef90c0c1c9009a9e3c54c3bdc20fccd315a"
+  },
+  "goArchiveSha256": "502fc16d5910562461e6a6631fb6377de2322aad7304bf2bcd23500ba9dab4a7",
+  "baseImage": "node:24.22.1-bookworm-slim@sha256:e1582112fb9f152ed38eefcd712efc93fee1becb519fdfa57574d5e07eaa5e7d",
+  "identitySourceFiles": {
+    "core/collection/rollingwindow_test.go": "f3e63eac7bb09d65ace335ad2da27059fa7251e5a29dd06aebcd338f617d397c",
+    "core/collection/safemap_test.go": "a7d46d3f1f5320cbdefe5218b4c4a96399a0e599375eab223525c63963fe2291",
+    "core/collection/timingwheel_test.go": "72f929a9490349b3ac8f13b10bad6b2a3e1252783033466923c4ecbd647e371d",
+    "core/discov/internal/registry_test.go": "b128d555d949f1eaf63455592cf8fc28efcc273a43e3e24e41e85ce6a823d082",
+    "core/fx/stream_test.go": "777db1b7f55fdf1fd044522e02b193a0283a9fd6b85b2dfedbcfbe82c2a4c57f",
+    "core/iox/read_test.go": "88ac81724c5fbe6c0b0d7d0894d402ac350987a4b744dd815852b3c6a6196650",
+    "core/mapping/unmarshaler_test.go": "95b1753750273e0cf62eda8ec4d9575406fd8d8c55c53bcda7d274c53478f4d7",
+    "core/mathx/int_test.go": "8a6e19cad8dd7201767cbe5ce11197c8a85a528e815adf089b83e2055344573f",
+    "core/stores/mon/collection_test.go": "9ae252190d731ccf56bddb73d87f3b8462ce8f9f13e68d97290e73b51f3faf5c",
+    "core/stores/mongo/collection_test.go": "d60179e12c50186562af68046c8430f15174c4e299be83baeea32ba78bebe367",
+    "core/stores/mongo/iter_test.go": "fa20da89f7b2ea1ffafe9acb34995a8f62d3949435037cb2bac635d4734f6452",
+    "core/stores/redis/conf_test.go": "0f33c1a80e89f2300cf3ef6368d137cdf6de69d10cb8c8d5fdb519ecc6653101",
+    "core/stringx/random.go": "4b117de74926b452f3f69b752042564410db00a8c701d538e97f2d4a10d475e7",
+    "core/stringx/strings_test.go": "8ed2e811403283d6ff004126485a3494c404058e8e1186695a11fd3b2705393e"
+  },
+  "entropyContract": {
+    "schema": "fusion.go-entropy-source-contract.v1",
+    "sourceRevision": "af05219b70c5e18542ebb499b18a1dff6ffacc6d",
+    "sourceReceiptSha256": "7fcbe167dd54cec4aab643fbfc947e60945a0b8965afa59c17ad1b2083640a8a",
+    "sources": [
+      {
+        "path": "core/collection/rollingwindow_test.go",
+        "sha256": "f3e63eac7bb09d65ace335ad2da27059fa7251e5a29dd06aebcd338f617d397c"
+      },
+      {
+        "path": "core/collection/safemap_test.go",
+        "sha256": "a7d46d3f1f5320cbdefe5218b4c4a96399a0e599375eab223525c63963fe2291"
+      },
+      {
+        "path": "core/collection/timingwheel_test.go",
+        "sha256": "72f929a9490349b3ac8f13b10bad6b2a3e1252783033466923c4ecbd647e371d"
+      },
+      {
+        "path": "core/discov/internal/registry_test.go",
+        "sha256": "b128d555d949f1eaf63455592cf8fc28efcc273a43e3e24e41e85ce6a823d082"
+      },
+      {
+        "path": "core/fx/stream_test.go",
+        "sha256": "777db1b7f55fdf1fd044522e02b193a0283a9fd6b85b2dfedbcfbe82c2a4c57f"
+      },
+      {
+        "path": "core/iox/read_test.go",
+        "sha256": "88ac81724c5fbe6c0b0d7d0894d402ac350987a4b744dd815852b3c6a6196650"
+      },
+      {
+        "path": "core/mapping/unmarshaler_test.go",
+        "sha256": "95b1753750273e0cf62eda8ec4d9575406fd8d8c55c53bcda7d274c53478f4d7"
+      },
+      {
+        "path": "core/mathx/int_test.go",
+        "sha256": "8a6e19cad8dd7201767cbe5ce11197c8a85a528e815adf089b83e2055344573f"
+      },
+      {
+        "path": "core/stores/mon/collection_test.go",
+        "sha256": "9ae252190d731ccf56bddb73d87f3b8462ce8f9f13e68d97290e73b51f3faf5c"
+      },
+      {
+        "path": "core/stores/mongo/collection_test.go",
+        "sha256": "d60179e12c50186562af68046c8430f15174c4e299be83baeea32ba78bebe367"
+      },
+      {
+        "path": "core/stores/mongo/iter_test.go",
+        "sha256": "fa20da89f7b2ea1ffafe9acb34995a8f62d3949435037cb2bac635d4734f6452"
+      },
+      {
+        "path": "core/stores/redis/conf_test.go",
+        "sha256": "0f33c1a80e89f2300cf3ef6368d137cdf6de69d10cb8c8d5fdb519ecc6653101"
+      },
+      {
+        "path": "core/stringx/random.go",
+        "sha256": "4b117de74926b452f3f69b752042564410db00a8c701d538e97f2d4a10d475e7"
+      },
+      {
+        "path": "core/stringx/strings_test.go",
+        "sha256": "8ed2e811403283d6ff004126485a3494c404058e8e1186695a11fd3b2705393e"
+      }
+    ],
+    "groups": [
+      {
+        "package": "github.com/zeromicro/go-zero/core/collection",
+        "parent": "TestRollingWindowReduce",
+        "sites": [
+          {
+            "file": "core/collection/rollingwindow_test.go",
+            "line": 89,
+            "count": 2,
+            "kind": "Rand"
+          }
+        ]
+      },
+      {
+        "package": "github.com/zeromicro/go-zero/core/collection",
+        "parent": "TestSafeMap",
+        "sites": [
+          {
+            "file": "core/collection/safemap_test.go",
+            "line": 25,
+            "count": 2,
+            "kind": "Rand"
+          }
+        ]
+      },
+      {
+        "package": "github.com/zeromicro/go-zero/core/collection",
+        "parent": "TestTimingWheel_SetTimer",
+        "sites": [
+          {
+            "file": "core/collection/timingwheel_test.go",
+            "line": 227,
+            "count": 7,
+            "kind": "RandId"
+          }
+        ]
+      },
+      {
+        "package": "github.com/zeromicro/go-zero/core/collection",
+        "parent": "TestTimingWheel_SetAndMoveThenStart",
+        "sites": [
+          {
+            "file": "core/collection/timingwheel_test.go",
+            "line": 308,
+            "count": 7,
+            "kind": "RandId"
+          }
+        ]
+      },
+      {
+        "package": "github.com/zeromicro/go-zero/core/collection",
+        "parent": "TestTimingWheel_SetAndMoveTwice",
+        "sites": [
+          {
+            "file": "core/collection/timingwheel_test.go",
+            "line": 396,
+            "count": 7,
+            "kind": "RandId"
+          }
+        ]
+      },
+      {
+        "package": "github.com/zeromicro/go-zero/core/collection",
+        "parent": "TestTimingWheel_ElapsedAndSet",
+        "sites": [
+          {
+            "file": "core/collection/timingwheel_test.go",
+            "line": 477,
+            "count": 7,
+            "kind": "RandId"
+          }
+        ]
+      },
+      {
+        "package": "github.com/zeromicro/go-zero/core/collection",
+        "parent": "TestTimingWheel_ElapsedAndSetThenMove",
+        "sites": [
+          {
+            "file": "core/collection/timingwheel_test.go",
+            "line": 568,
+            "count": 7,
+            "kind": "RandId"
+          }
+        ]
+      },
+      {
+        "package": "github.com/zeromicro/go-zero/core/discov/internal",
+        "parent": "TestClusterWatch_RespFailures",
+        "sites": [
+          {
+            "file": "core/discov/internal/registry_test.go",
+            "line": 200,
+            "count": 2,
+            "kind": "Rand"
+          }
+        ]
+      },
+      {
+        "package": "github.com/zeromicro/go-zero/core/fx",
+        "parent": "TestMap",
+        "sites": [
+          {
+            "file": "core/fx/stream_test.go",
+            "line": 278,
+            "count": 3,
+            "kind": "Rand"
+          }
+        ]
+      },
+      {
+        "package": "github.com/zeromicro/go-zero/core/iox",
+        "parent": "TestReadTextLines",
+        "sites": [
+          {
+            "file": "core/iox/read_test.go",
+            "line": 90,
+            "count": 5,
+            "kind": "Rand"
+          }
+        ]
+      },
+      {
+        "package": "github.com/zeromicro/go-zero/core/mapping",
+        "parent": "TestUnmarshalStructOptionalDepends",
+        "sites": [
+          {
+            "file": "core/mapping/unmarshaler_test.go",
+            "line": 538,
+            "count": 4,
+            "kind": "Rand"
+          }
+        ]
+      },
+      {
+        "package": "github.com/zeromicro/go-zero/core/mapping",
+        "parent": "TestUnmarshalStructOptionalDependsNot",
+        "sites": [
+          {
+            "file": "core/mapping/unmarshaler_test.go",
+            "line": 605,
+            "count": 4,
+            "kind": "Rand"
+          }
+        ]
+      },
+      {
+        "package": "github.com/zeromicro/go-zero/core/mapping",
+        "parent": "TestUnmarshalAnonymousStructOptionalDepends",
+        "sites": [
+          {
+            "file": "core/mapping/unmarshaler_test.go",
+            "line": 755,
+            "count": 4,
+            "kind": "Rand"
+          }
+        ]
+      },
+      {
+        "package": "github.com/zeromicro/go-zero/core/mathx",
+        "parent": "TestMaxInt",
+        "sites": [
+          {
+            "file": "core/mathx/int_test.go",
+            "line": 35,
+            "count": 3,
+            "kind": "Rand"
+          }
+        ]
+      },
+      {
+        "package": "github.com/zeromicro/go-zero/core/mathx",
+        "parent": "TestMinInt",
+        "sites": [
+          {
+            "file": "core/mathx/int_test.go",
+            "line": 66,
+            "count": 3,
+            "kind": "Rand"
+          }
+        ]
+      },
+      {
+        "package": "github.com/zeromicro/go-zero/core/stores/mon",
+        "parent": "TestKeepPromise_keep",
+        "sites": [
+          {
+            "file": "core/stores/mon/collection_test.go",
+            "line": 61,
+            "count": 3,
+            "kind": "RandId"
+          }
+        ]
+      },
+      {
+        "package": "github.com/zeromicro/go-zero/core/stores/mongo",
+        "parent": "TestKeepPromise_keep",
+        "sites": [
+          {
+            "file": "core/stores/mongo/collection_test.go",
+            "line": 58,
+            "count": 3,
+            "kind": "RandId"
+          }
+        ]
+      },
+      {
+        "package": "github.com/zeromicro/go-zero/core/stores/mongo",
+        "parent": "TestClosableIter_Close",
+        "sites": [
+          {
+            "file": "core/stores/mongo/iter_test.go",
+            "line": 22,
+            "count": 2,
+            "kind": "RandId"
+          }
+        ]
+      },
+      {
+        "package": "github.com/zeromicro/go-zero/core/stores/mongo",
+        "parent": "TestPromisedIter_AllAndClose",
+        "sites": [
+          {
+            "file": "core/stores/mongo/iter_test.go",
+            "line": 65,
+            "count": 3,
+            "kind": "RandId"
+          },
+          {
+            "file": "core/stores/mongo/iter_test.go",
+            "line": 86,
+            "count": 3,
+            "kind": "RandId"
+          }
+        ]
+      },
+      {
+        "package": "github.com/zeromicro/go-zero/core/stores/mongo",
+        "parent": "TestPromisedIter_Err",
+        "sites": [
+          {
+            "file": "core/stores/mongo/iter_test.go",
+            "line": 114,
+            "count": 2,
+            "kind": "RandId"
+          }
+        ]
+      },
+      {
+        "package": "github.com/zeromicro/go-zero/core/stores/mongo",
+        "parent": "TestPromisedIter_For",
+        "sites": [
+          {
+            "file": "core/stores/mongo/iter_test.go",
+            "line": 157,
+            "count": 3,
+            "kind": "RandId"
+          }
+        ]
+      },
+      {
+        "package": "github.com/zeromicro/go-zero/core/stores/redis",
+        "parent": "TestRedisConf",
+        "sites": [
+          {
+            "file": "core/stores/redis/conf_test.go",
+            "line": 46,
+            "count": 3,
+            "kind": "RandId"
+          }
+        ]
+      },
+      {
+        "package": "github.com/zeromicro/go-zero/core/stringx",
+        "parent": "TestTakeWithPriority",
+        "sites": [
+          {
+            "file": "core/stringx/strings_test.go",
+            "line": 356,
+            "count": 4,
+            "kind": "RandId"
+          }
+        ]
+      }
+    ],
+    "sha256": "877c88ae02c9c6d18632ec042170e7a3a62d0eb30c96108160d72e9ad6eff3e8"
+  },
+  "requiredRegressions": [
+    {
+      "package": "github.com/zeromicro/go-zero/core/mapping",
+      "test": "TestUnmarshalWithJsonNumberOptionsIncorrect"
+    }
+  ],
+  "rounds": 2,
+  "cpus": 2,
+  "memoryBytes": 2147483648,
+  "goMaxProcs": 2,
+  "packageParallelism": 1,
+  "publicContract": {
+    "id": "integer-options",
+    "kind": "mapping",
+    "sha256": "fb711150785adc76f5be05a30a9f7831c275258553dcbdf33260065dabf05020",
+    "testFile": "core/mapping/fusion_behavior_test.go",
+    "package": "./core/mapping",
+    "testPattern": "^TestFusionIntegerOptions$",
+    "requiredTests": [
+      {
+        "package": "github.com/zeromicro/go-zero/core/mapping",
+        "test": "TestFusionIntegerOptions/int/0"
+      },
+      {
+        "package": "github.com/zeromicro/go-zero/core/mapping",
+        "test": "TestFusionIntegerOptions/int/1"
+      },
+      {
+        "package": "github.com/zeromicro/go-zero/core/mapping",
+        "test": "TestFusionIntegerOptions/int/2"
+      },
+      {
+        "package": "github.com/zeromicro/go-zero/core/mapping",
+        "test": "TestFusionIntegerOptions/int8/0"
+      },
+      {
+        "package": "github.com/zeromicro/go-zero/core/mapping",
+        "test": "TestFusionIntegerOptions/int8/1"
+      },
+      {
+        "package": "github.com/zeromicro/go-zero/core/mapping",
+        "test": "TestFusionIntegerOptions/int8/2"
+      },
+      {
+        "package": "github.com/zeromicro/go-zero/core/mapping",
+        "test": "TestFusionIntegerOptions/int16/0"
+      },
+      {
+        "package": "github.com/zeromicro/go-zero/core/mapping",
+        "test": "TestFusionIntegerOptions/int16/1"
+      },
+      {
+        "package": "github.com/zeromicro/go-zero/core/mapping",
+        "test": "TestFusionIntegerOptions/int16/2"
+      },
+      {
+        "package": "github.com/zeromicro/go-zero/core/mapping",
+        "test": "TestFusionIntegerOptions/int32/0"
+      },
+      {
+        "package": "github.com/zeromicro/go-zero/core/mapping",
+        "test": "TestFusionIntegerOptions/int32/1"
+      },
+      {
+        "package": "github.com/zeromicro/go-zero/core/mapping",
+        "test": "TestFusionIntegerOptions/int32/2"
+      },
+      {
+        "package": "github.com/zeromicro/go-zero/core/mapping",
+        "test": "TestFusionIntegerOptions/int64/0"
+      },
+      {
+        "package": "github.com/zeromicro/go-zero/core/mapping",
+        "test": "TestFusionIntegerOptions/int64/1"
+      },
+      {
+        "package": "github.com/zeromicro/go-zero/core/mapping",
+        "test": "TestFusionIntegerOptions/int64/2"
+      },
+      {
+        "package": "github.com/zeromicro/go-zero/core/mapping",
+        "test": "TestFusionIntegerOptions/uint/0"
+      },
+      {
+        "package": "github.com/zeromicro/go-zero/core/mapping",
+        "test": "TestFusionIntegerOptions/uint/1"
+      },
+      {
+        "package": "github.com/zeromicro/go-zero/core/mapping",
+        "test": "TestFusionIntegerOptions/uint/2"
+      },
+      {
+        "package": "github.com/zeromicro/go-zero/core/mapping",
+        "test": "TestFusionIntegerOptions/uint8/0"
+      },
+      {
+        "package": "github.com/zeromicro/go-zero/core/mapping",
+        "test": "TestFusionIntegerOptions/uint8/1"
+      },
+      {
+        "package": "github.com/zeromicro/go-zero/core/mapping",
+        "test": "TestFusionIntegerOptions/uint8/2"
+      },
+      {
+        "package": "github.com/zeromicro/go-zero/core/mapping",
+        "test": "TestFusionIntegerOptions/uint16/0"
+      },
+      {
+        "package": "github.com/zeromicro/go-zero/core/mapping",
+        "test": "TestFusionIntegerOptions/uint16/1"
+      },
+      {
+        "package": "github.com/zeromicro/go-zero/core/mapping",
+        "test": "TestFusionIntegerOptions/uint16/2"
+      },
+      {
+        "package": "github.com/zeromicro/go-zero/core/mapping",
+        "test": "TestFusionIntegerOptions/uint32/0"
+      },
+      {
+        "package": "github.com/zeromicro/go-zero/core/mapping",
+        "test": "TestFusionIntegerOptions/uint32/1"
+      },
+      {
+        "package": "github.com/zeromicro/go-zero/core/mapping",
+        "test": "TestFusionIntegerOptions/uint32/2"
+      },
+      {
+        "package": "github.com/zeromicro/go-zero/core/mapping",
+        "test": "TestFusionIntegerOptions/uint64/0"
+      },
+      {
+        "package": "github.com/zeromicro/go-zero/core/mapping",
+        "test": "TestFusionIntegerOptions/uint64/1"
+      },
+      {
+        "package": "github.com/zeromicro/go-zero/core/mapping",
+        "test": "TestFusionIntegerOptions/uint64/2"
+      }
+    ],
+    "probeFile": "benchmarks/fusion/probes/gozero-options_test.go"
+  },
+  "candidateEditPath": "core/mapping/unmarshaler.go",
+  "canonicalIdentitySourceFiles": {
+    "core/collection/rollingwindow_test.go": "f3e63eac7bb09d65ace335ad2da27059fa7251e5a29dd06aebcd338f617d397c",
+    "core/collection/safemap_test.go": "a7d46d3f1f5320cbdefe5218b4c4a96399a0e599375eab223525c63963fe2291",
+    "core/collection/timingwheel_test.go": "72f929a9490349b3ac8f13b10bad6b2a3e1252783033466923c4ecbd647e371d",
+    "core/discov/internal/registry_test.go": "b128d555d949f1eaf63455592cf8fc28efcc273a43e3e24e41e85ce6a823d082",
+    "core/fx/stream_test.go": "777db1b7f55fdf1fd044522e02b193a0283a9fd6b85b2dfedbcfbe82c2a4c57f",
+    "core/iox/read_test.go": "88ac81724c5fbe6c0b0d7d0894d402ac350987a4b744dd815852b3c6a6196650",
+    "core/mapping/unmarshaler_test.go": "536572d311ed1102180529e0ec1faa1b4a0302964fcc2c18deb8ff56f1456155",
+    "core/mathx/int_test.go": "8a6e19cad8dd7201767cbe5ce11197c8a85a528e815adf089b83e2055344573f",
+    "core/stores/mon/collection_test.go": "9ae252190d731ccf56bddb73d87f3b8462ce8f9f13e68d97290e73b51f3faf5c",
+    "core/stores/mongo/collection_test.go": "d60179e12c50186562af68046c8430f15174c4e299be83baeea32ba78bebe367",
+    "core/stores/mongo/iter_test.go": "fa20da89f7b2ea1ffafe9acb34995a8f62d3949435037cb2bac635d4734f6452",
+    "core/stores/redis/conf_test.go": "0f33c1a80e89f2300cf3ef6368d137cdf6de69d10cb8c8d5fdb519ecc6653101",
+    "core/stringx/random.go": "4b117de74926b452f3f69b752042564410db00a8c701d538e97f2d4a10d475e7",
+    "core/stringx/strings_test.go": "8ed2e811403283d6ff004126485a3494c404058e8e1186695a11fd3b2705393e"
+  },
+  "canonicalEntropyContract": {
+    "schema": "fusion.go-entropy-source-contract.v1",
+    "sourceRevision": "af05219b70c5e18542ebb499b18a1dff6ffacc6d",
+    "sourceReceiptSha256": "7fcbe167dd54cec4aab643fbfc947e60945a0b8965afa59c17ad1b2083640a8a",
+    "sources": [
+      {
+        "path": "core/collection/rollingwindow_test.go",
+        "sha256": "f3e63eac7bb09d65ace335ad2da27059fa7251e5a29dd06aebcd338f617d397c"
+      },
+      {
+        "path": "core/collection/safemap_test.go",
+        "sha256": "a7d46d3f1f5320cbdefe5218b4c4a96399a0e599375eab223525c63963fe2291"
+      },
+      {
+        "path": "core/collection/timingwheel_test.go",
+        "sha256": "72f929a9490349b3ac8f13b10bad6b2a3e1252783033466923c4ecbd647e371d"
+      },
+      {
+        "path": "core/discov/internal/registry_test.go",
+        "sha256": "b128d555d949f1eaf63455592cf8fc28efcc273a43e3e24e41e85ce6a823d082"
+      },
+      {
+        "path": "core/fx/stream_test.go",
+        "sha256": "777db1b7f55fdf1fd044522e02b193a0283a9fd6b85b2dfedbcfbe82c2a4c57f"
+      },
+      {
+        "path": "core/iox/read_test.go",
+        "sha256": "88ac81724c5fbe6c0b0d7d0894d402ac350987a4b744dd815852b3c6a6196650"
+      },
+      {
+        "path": "core/mapping/unmarshaler_test.go",
+        "sha256": "536572d311ed1102180529e0ec1faa1b4a0302964fcc2c18deb8ff56f1456155"
+      },
+      {
+        "path": "core/mathx/int_test.go",
+        "sha256": "8a6e19cad8dd7201767cbe5ce11197c8a85a528e815adf089b83e2055344573f"
+      },
+      {
+        "path": "core/stores/mon/collection_test.go",
+        "sha256": "9ae252190d731ccf56bddb73d87f3b8462ce8f9f13e68d97290e73b51f3faf5c"
+      },
+      {
+        "path": "core/stores/mongo/collection_test.go",
+        "sha256": "d60179e12c50186562af68046c8430f15174c4e299be83baeea32ba78bebe367"
+      },
+      {
+        "path": "core/stores/mongo/iter_test.go",
+        "sha256": "fa20da89f7b2ea1ffafe9acb34995a8f62d3949435037cb2bac635d4734f6452"
+      },
+      {
+        "path": "core/stores/redis/conf_test.go",
+        "sha256": "0f33c1a80e89f2300cf3ef6368d137cdf6de69d10cb8c8d5fdb519ecc6653101"
+      },
+      {
+        "path": "core/stringx/random.go",
+        "sha256": "4b117de74926b452f3f69b752042564410db00a8c701d538e97f2d4a10d475e7"
+      },
+      {
+        "path": "core/stringx/strings_test.go",
+        "sha256": "8ed2e811403283d6ff004126485a3494c404058e8e1186695a11fd3b2705393e"
+      }
+    ],
+    "groups": [
+      {
+        "package": "github.com/zeromicro/go-zero/core/collection",
+        "parent": "TestRollingWindowReduce",
+        "sites": [
+          {
+            "file": "core/collection/rollingwindow_test.go",
+            "line": 89,
+            "count": 2,
+            "kind": "Rand"
+          }
+        ]
+      },
+      {
+        "package": "github.com/zeromicro/go-zero/core/collection",
+        "parent": "TestSafeMap",
+        "sites": [
+          {
+            "file": "core/collection/safemap_test.go",
+            "line": 25,
+            "count": 2,
+            "kind": "Rand"
+          }
+        ]
+      },
+      {
+        "package": "github.com/zeromicro/go-zero/core/collection",
+        "parent": "TestTimingWheel_SetTimer",
+        "sites": [
+          {
+            "file": "core/collection/timingwheel_test.go",
+            "line": 227,
+            "count": 7,
+            "kind": "RandId"
+          }
+        ]
+      },
+      {
+        "package": "github.com/zeromicro/go-zero/core/collection",
+        "parent": "TestTimingWheel_SetAndMoveThenStart",
+        "sites": [
+          {
+            "file": "core/collection/timingwheel_test.go",
+            "line": 308,
+            "count": 7,
+            "kind": "RandId"
+          }
+        ]
+      },
+      {
+        "package": "github.com/zeromicro/go-zero/core/collection",
+        "parent": "TestTimingWheel_SetAndMoveTwice",
+        "sites": [
+          {
+            "file": "core/collection/timingwheel_test.go",
+            "line": 396,
+            "count": 7,
+            "kind": "RandId"
+          }
+        ]
+      },
+      {
+        "package": "github.com/zeromicro/go-zero/core/collection",
+        "parent": "TestTimingWheel_ElapsedAndSet",
+        "sites": [
+          {
+            "file": "core/collection/timingwheel_test.go",
+            "line": 477,
+            "count": 7,
+            "kind": "RandId"
+          }
+        ]
+      },
+      {
+        "package": "github.com/zeromicro/go-zero/core/collection",
+        "parent": "TestTimingWheel_ElapsedAndSetThenMove",
+        "sites": [
+          {
+            "file": "core/collection/timingwheel_test.go",
+            "line": 568,
+            "count": 7,
+            "kind": "RandId"
+          }
+        ]
+      },
+      {
+        "package": "github.com/zeromicro/go-zero/core/discov/internal",
+        "parent": "TestClusterWatch_RespFailures",
+        "sites": [
+          {
+            "file": "core/discov/internal/registry_test.go",
+            "line": 200,
+            "count": 2,
+            "kind": "Rand"
+          }
+        ]
+      },
+      {
+        "package": "github.com/zeromicro/go-zero/core/fx",
+        "parent": "TestMap",
+        "sites": [
+          {
+            "file": "core/fx/stream_test.go",
+            "line": 278,
+            "count": 3,
+            "kind": "Rand"
+          }
+        ]
+      },
+      {
+        "package": "github.com/zeromicro/go-zero/core/iox",
+        "parent": "TestReadTextLines",
+        "sites": [
+          {
+            "file": "core/iox/read_test.go",
+            "line": 90,
+            "count": 5,
+            "kind": "Rand"
+          }
+        ]
+      },
+      {
+        "package": "github.com/zeromicro/go-zero/core/mapping",
+        "parent": "TestUnmarshalStructOptionalDepends",
+        "sites": [
+          {
+            "file": "core/mapping/unmarshaler_test.go",
+            "line": 538,
+            "count": 4,
+            "kind": "Rand"
+          }
+        ]
+      },
+      {
+        "package": "github.com/zeromicro/go-zero/core/mapping",
+        "parent": "TestUnmarshalStructOptionalDependsNot",
+        "sites": [
+          {
+            "file": "core/mapping/unmarshaler_test.go",
+            "line": 605,
+            "count": 4,
+            "kind": "Rand"
+          }
+        ]
+      },
+      {
+        "package": "github.com/zeromicro/go-zero/core/mapping",
+        "parent": "TestUnmarshalAnonymousStructOptionalDepends",
+        "sites": [
+          {
+            "file": "core/mapping/unmarshaler_test.go",
+            "line": 755,
+            "count": 4,
+            "kind": "Rand"
+          }
+        ]
+      },
+      {
+        "package": "github.com/zeromicro/go-zero/core/mathx",
+        "parent": "TestMaxInt",
+        "sites": [
+          {
+            "file": "core/mathx/int_test.go",
+            "line": 35,
+            "count": 3,
+            "kind": "Rand"
+          }
+        ]
+      },
+      {
+        "package": "github.com/zeromicro/go-zero/core/mathx",
+        "parent": "TestMinInt",
+        "sites": [
+          {
+            "file": "core/mathx/int_test.go",
+            "line": 66,
+            "count": 3,
+            "kind": "Rand"
+          }
+        ]
+      },
+      {
+        "package": "github.com/zeromicro/go-zero/core/stores/mon",
+        "parent": "TestKeepPromise_keep",
+        "sites": [
+          {
+            "file": "core/stores/mon/collection_test.go",
+            "line": 61,
+            "count": 3,
+            "kind": "RandId"
+          }
+        ]
+      },
+      {
+        "package": "github.com/zeromicro/go-zero/core/stores/mongo",
+        "parent": "TestKeepPromise_keep",
+        "sites": [
+          {
+            "file": "core/stores/mongo/collection_test.go",
+            "line": 58,
+            "count": 3,
+            "kind": "RandId"
+          }
+        ]
+      },
+      {
+        "package": "github.com/zeromicro/go-zero/core/stores/mongo",
+        "parent": "TestClosableIter_Close",
+        "sites": [
+          {
+            "file": "core/stores/mongo/iter_test.go",
+            "line": 22,
+            "count": 2,
+            "kind": "RandId"
+          }
+        ]
+      },
+      {
+        "package": "github.com/zeromicro/go-zero/core/stores/mongo",
+        "parent": "TestPromisedIter_AllAndClose",
+        "sites": [
+          {
+            "file": "core/stores/mongo/iter_test.go",
+            "line": 65,
+            "count": 3,
+            "kind": "RandId"
+          },
+          {
+            "file": "core/stores/mongo/iter_test.go",
+            "line": 86,
+            "count": 3,
+            "kind": "RandId"
+          }
+        ]
+      },
+      {
+        "package": "github.com/zeromicro/go-zero/core/stores/mongo",
+        "parent": "TestPromisedIter_Err",
+        "sites": [
+          {
+            "file": "core/stores/mongo/iter_test.go",
+            "line": 114,
+            "count": 2,
+            "kind": "RandId"
+          }
+        ]
+      },
+      {
+        "package": "github.com/zeromicro/go-zero/core/stores/mongo",
+        "parent": "TestPromisedIter_For",
+        "sites": [
+          {
+            "file": "core/stores/mongo/iter_test.go",
+            "line": 157,
+            "count": 3,
+            "kind": "RandId"
+          }
+        ]
+      },
+      {
+        "package": "github.com/zeromicro/go-zero/core/stores/redis",
+        "parent": "TestRedisConf",
+        "sites": [
+          {
+            "file": "core/stores/redis/conf_test.go",
+            "line": 46,
+            "count": 3,
+            "kind": "RandId"
+          }
+        ]
+      },
+      {
+        "package": "github.com/zeromicro/go-zero/core/stringx",
+        "parent": "TestTakeWithPriority",
+        "sites": [
+          {
+            "file": "core/stringx/strings_test.go",
+            "line": 356,
+            "count": 4,
+            "kind": "RandId"
+          }
+        ]
+      }
+    ],
+    "canonicalTestPatchSha256": "ff8db06b9e2353bc696db9a0c791d65fe8804c2e8e4e45f11cd5c3a4018c99fb",
+    "sha256": "f2be5ab97749a80640f94105379b8b24fbe554287ca290a897770e7231887190"
+  }
+}

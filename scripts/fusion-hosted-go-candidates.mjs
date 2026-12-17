@@ -5,6 +5,7 @@ import {readFile, writeFile} from 'node:fs/promises';
 import {dirname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {promisify} from 'node:util';
+import {readGoEntropyContext, resolveGoProfile} from './fusion-go-profiles.mjs';
 import {runHostedGoQualification} from './fusion-hosted-go-qualification.mjs';
 import {assessGoQualification, parseGoTestRun} from './fusion-go-qualification.mjs';
 import {assessGoPublicContracts} from './fusion-go-public-contracts.mjs';
@@ -27,7 +28,7 @@ export function validateCandidateManifest(value, config) {
     assert.equal(candidate.files.length, 1, 'invalid_candidate_files');
     const file = candidate.files[0];
     assert.deepEqual(Object.keys(file).sort(), ['content', 'path']);
-    assert.equal(file.path, 'rest/handler/tracinghandler.go', 'invalid_candidate_path');
+    assert.equal(file.path, config.candidateEditPath ?? 'rest/handler/tracinghandler.go', 'invalid_candidate_path');
     assert.equal(typeof file.content, 'string');
     assert.ok(Buffer.byteLength(file.content) <= 65536, 'candidate_too_large');
     assert.equal(hash(JSON.stringify(candidate.files)), candidate.filesSha256, 'candidate_hash_mismatch');
@@ -52,18 +53,18 @@ export function assessCandidateRuns({base, empty, original, canonical, negative,
   return {accepted: originalAndCanonical.qualified && publicContract.passed, originalAndCanonical, publicContract};
 }
 
-export async function runHostedGoCandidates(directory, manifestPath) {
+export async function runHostedGoCandidates(directory, manifestPath, {profile = 'trace'} = {}) {
+  const selectedProfile = resolveGoProfile(profile);
+  const nativeEnv = {...process.env, FUSION_GO_PROFILE: selectedProfile.id};
   // Freeze both actor outputs before opening any canonical tests.
   const stage = resolve(directory), manifestBytes = await readFile(manifestPath);
   assert.ok(manifestBytes.length <= 150000, 'manifest_too_large');
-  const config = JSON.parse(await readFile(join(root, 'benchmarks/fusion/go-zero-hosted-qualification.json')));
+  const config = JSON.parse(await readFile(join(root, 'benchmarks/fusion', selectedProfile.configFile)));
   const manifest = validateCandidateManifest(JSON.parse(manifestBytes), config), manifestSha256 = hash(manifestBytes);
-  const qualification = await runHostedGoQualification(stage);
+  const qualification = await runHostedGoQualification(stage, {profile: selectedProfile.id});
   const frozenPath = join(stage, 'private/sealed-candidates.json');
   await writeFile(frozenPath, manifestBytes, {flag: 'wx', mode: 0o600});
   const profileBytes = await readFile(join(stage, 'profile.json')), profileSha256 = hash(profileBytes);
-  const files = Object.fromEntries(await Promise.all(config.entropyContract.sources.map(async source =>
-    [source.path, await readFile(join(stage, 'private/source-archive/go-zero-' + config.baseCommit, source.path), 'utf8')])));
   const readRun = async name => {
     const path = join(stage, 'private', name), receiptBytes = await readFile(join(path, 'receipt.json'));
     const receipt = JSON.parse(receiptBytes), stdout = await readFile(join(path, 'stdout'));
@@ -76,11 +77,14 @@ export async function runHostedGoCandidates(directory, manifestPath) {
     assert.ok(parsed.complete && [0, 1].includes(run.exitCode), 'hosted_run_incomplete');
     return {run, receipt, receiptBytes};
   };
-  const normalize = run => normalizeGoEntropyGroups({run, contract: config.entropyContract, files}).run;
+  const normalize = async (run, directory, canonical) => {
+    const context = await readGoEntropyContext(stage, config, directory, canonical);
+    return normalizeGoEntropyGroups({run, ...context}).run;
+  };
   const controls = {};
   for (const [key, name] of Object.entries({base: '2-base', empty: '2-empty', negative: '1-contract-negative', reference: '1-contract-reference'})) {
     const {run} = await readRun(name);
-    controls[key] = key === 'base' || key === 'empty' ? normalize(run) : run;
+    controls[key] = key === 'base' || key === 'empty' ? await normalize(run, name, key === 'empty') : run;
   }
   const report = {schema: 'fusion.hosted-go-candidates.v1', manifestSha256,
     profileSha256, sourceQualified: qualification.qualified, modelCalls: 0, arms: {}, complete: false};
@@ -91,14 +95,18 @@ export async function runHostedGoCandidates(directory, manifestPath) {
         assert.equal(hash(await readFile(frozenPath)), manifestSha256, 'manifest_changed');
         const name = 'candidate-' + arm + '-' + kind;
         await execute('python3', [join(root, 'scripts/fusion-hosted-go-native.py'), 'candidate',
-          stage, arm, kind, frozenPath, manifestSha256], {maxBuffer: 1048576});
+          stage, arm, kind, frozenPath, manifestSha256], {maxBuffer: 1048576, env: nativeEnv});
         const {run, receipt, receiptBytes} = await readRun('1-' + name);
         assert.equal(receipt.phase, name); assert.equal(receipt.round, 1);
         const nativeHash = hash(JSON.stringify(manifest.artifacts[arm].files.map(file => ({content: file.content, path: file.path}))));
         assert.equal(receipt.candidateFilesSha256, nativeHash);
         assert.equal(receipt.sourceReadOnly, true); assert.equal(receipt.network, 'none');
         await writeFile(join(stage, 'report', name + '.json'), receiptBytes, {flag: 'wx'});
-        runs[kind] = kind === 'public' ? run : normalizeCandidateRun(run, config.entropyContract, files);
+        if (kind === 'public') runs[kind] = run;
+        else {
+          const context = await readGoEntropyContext(stage, config, '1-' + name, kind === 'canonical');
+          runs[kind] = normalizeCandidateRun(run, context.contract, context.files);
+        }
       }
       report.arms[arm] = assessCandidateRuns({...controls, ...runs, candidate: runs.public, config});
       console.log(JSON.stringify({arm, accepted: report.arms[arm].accepted}));
@@ -113,5 +121,5 @@ export async function runHostedGoCandidates(directory, manifestPath) {
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   assert.equal(process.argv.length, 4, 'usage: node scripts/fusion-hosted-go-candidates.mjs OUTPUT_DIRECTORY MANIFEST');
   assert.match(process.argv[3], /^benchmarks\/fusion\/candidates\/[a-z0-9-]+\.json$/, 'invalid_manifest_path');
-  await runHostedGoCandidates(process.argv[2], process.argv[3]);
+  await runHostedGoCandidates(process.argv[2], process.argv[3], {profile: process.env.FUSION_GO_PROFILE ?? 'trace'});
 }
