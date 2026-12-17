@@ -1,4 +1,4 @@
-import type { UsageEventScope } from "./usage-ledger-client.ts";
+import { usageTransportFailure, type UsageEventScope } from "./usage-ledger-client.ts";
 import { withUsageRetention, maintainUsageVisibility } from "./usage-report-visibility.ts";
 import { reportRetentionMs } from "./usage-report-range.ts";
 import { searchJsonBytes } from "./minimax-search-operation.ts";
@@ -589,18 +589,37 @@ function compareSqlText(left: string | null, right: string | null): number {
 const grantUsageMetrics = ["requests", "inputTokens", "outputTokens", "cacheReadTokens", "cacheWriteTokens", "costMicros"] as const;
 function emptyGrantUsage(): GrantUsageTotals { return { requests: 0, inputTokens: 0, outputTokens: 0, cacheReadTokens: 0, cacheWriteTokens: 0, costMicros: 0 }; }
 
+function deferUsage(message: Message<QueueMessage>) {
+  const delay = 30 * 2 ** Math.min((message.attempts ?? 1) - 1, 4);
+  message.retry({ delaySeconds: delay + Math.floor(Math.random() * delay / 2) });
+}
+
 export async function queue(batch: MessageBatch<QueueMessage>, env: Env): Promise<void> {
+  const paused = new Set<string>();
   for (const message of batch.messages) {
+    let shard: string | undefined;
     try {
-      if ("type" in message.body) await ingestUsage(env, message.body);
-      else {
+      if ("type" in message.body) {
+        shard = usageShardName(message.body.tenant_id, message.body.policy_id);
+        if (message.attempts === 1 && paused.has(shard)) {
+          deferUsage(message);
+          continue;
+        }
+        await ingestUsage(env, message.body);
+        paused.delete(shard);
+      } else {
         const job = message.body;
         const objectName = "ledger" in job ? job.ledger.objectName : `${job.tenant_id}:${job.policy_id}${job.principal_id ? `:${job.principal_id}` : ""}`;
         if (job.kind === "budget_charge") await chargeLedger(env, objectName, job.request);
         else await settleLedger(env, objectName, job.request);
       }
       message.ack();
-    } catch { message.retry(); }
+    } catch (error) {
+      if (shard && ["reset", "overloaded", "storage_timeout", "storage_full", "io"].includes(usageTransportFailure(error))) {
+        paused.add(shard);
+        deferUsage(message);
+      } else message.retry();
+    }
   }
 }
 
