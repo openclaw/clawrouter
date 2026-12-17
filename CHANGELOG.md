@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Add accounted discovery of source-bound repair windows from verified candidates, with explicit planner costs and read-only context.
+
 - Record localized readiness-repair costs, interrupted configuration tests, native requalification and remaining provenance gaps.
 
 - Let Fusion verifiers narrow candidate-source repair context to validated line windows without changing edit ownership or verification.

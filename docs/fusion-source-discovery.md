@@ -107,3 +107,53 @@ and `publicRequirementsSha256`, never raw requirement text. The caller must
 freeze and disclose the requirements before an experiment. This explicit field
 is for public acceptance criteria; it does not authorize forwarding canonical
 patches, hidden test names or evaluator outcomes.
+
+## Localizing a current candidate
+
+`runGatewayCandidateLocalization` from
+`scripts/fusion-gateway-candidate-localization.mjs` runs the same accounted
+read-only discovery against a verified current candidate. It returns repair
+`targets` containing `path` and `sourceWindows`; it neither edits code nor
+accepts a candidate.
+
+Pass the original `modelInput.baseCommit` as lineage, complete editable
+candidate `files`, their current `expectedDigests`, and the original
+`task.editPaths`. Optional `contextFiles` are always read-only. Candidate and
+context paths must be distinct. The result binds the current candidate hashes
+separately from the original revision, so it does not claim the candidate is
+an unchanged Git tree. Inputs are snapshotted before asynchronous work.
+
+```js
+const publicFeedback = 'Public verification failed: expected the saved origin field.';
+const localization = await runGatewayCandidateLocalization({
+  transport, pricing, ledger, trialId: 'locate-repair', model: plannerModel,
+  modelInput, task, files: candidate, expectedDigests: candidateDigests,
+  contextFiles, publicFeedback,
+  maxTurns: 3,
+});
+return {
+  valid: true, passed: false, assertions: expectedTests,
+  workerRepairs: localization.targets.map(target => ({...target, feedback: publicFeedback})),
+};
+```
+
+The default is three discovery turns. `publicFeedback` must be nonempty and at
+most 2 KiB. Supply public observations only; hidden test outcomes and reference
+patches must not enter this input. Existing prompt, response, selected-source,
+deadline, cancellation and ledger limits apply. The complete supplied sources
+are capped at 512 KiB by default. An invalid hash or colliding path fails before
+any model call.
+
+Use the targets only for the candidate that produced them, with
+`workerRepairSource: 'candidate'`. Re-localize after edits move line positions.
+The normal repair path still checks edits against full-file hashes and verifies
+the complete candidate.
+
+Planner calls have their own `costMicros`, attempts and usage receipts. If
+localization runs inside a repair verifier, include that planner cost alongside
+the repair result's model cost; the shared ledger accounts for both. A repair
+result alone does not include arbitrary model calls made by its verifier.
+Failures retain a hash-only candidate binding in `error.localization`; existing
+discovery evidence and unknown-charge reservations remain intact. Successful
+discovery evidence is also retained if the final handoff fails. This API changes
+no routing default and promises no quality or cost improvement by itself.
