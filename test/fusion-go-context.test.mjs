@@ -137,3 +137,22 @@ test('inventory preflight validates unselected files and the combined package sc
     Array.from({length: 130}, (_, i) => file(`b/f${i}.go`, '')))), /go_context_package_limit/);
   assert.throws(() => validateGoContextInventory(Array.from({length: 4097}, (_, i) => file(`other/f${i}.txt`, ''))), /invalid_go_context_files/);
 });
+
+
+test('inventory preflight bounds eight selectable directories rather than unrelated repository files', () => {
+  const files = Array.from({length: 300}, (_, i) => file(`package${i}/main.go`, 'package example\nfunc main() {}\n'));
+  assert.doesNotThrow(() => validateGoContextInventory(files));
+  const selected = files.slice(0, 8);
+  assert.doesNotThrow(() => goDependencyContext({repositoryFiles: files, originals: selected, files: selected}));
+  assert.throws(() => goDependencyContext({repositoryFiles: files, originals: files.slice(0, 9), files: files.slice(0, 9)}), /invalid_go_context_files/);
+  assert.throws(() => validateGoContextInventory(Array.from({length: 9}, (_, d) =>
+    Array.from({length: 33}, (_, i) => file(`package${d}/f${i}.go`, 'package example\n'))).flat()), /go_context_package_limit/);
+});
+
+test('preflight bounds bytes independently from file counts across selectable directories', () => {
+  const content = 'package example\n' + ' '.repeat(262100);
+  const files = Array.from({length: 9}, (_, d) => Array.from({length: 4}, (_, i) => file(`package${d}/f${i}.go`, content))).flat();
+  assert.doesNotThrow(() => validateGoContextInventory(files));
+  files.push(file('package0/extra.go', content));
+  assert.throws(() => validateGoContextInventory(files), /go_context_package_limit/);
+});

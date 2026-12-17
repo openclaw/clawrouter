@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Admit larger multi-package Go inventories while preserving Fusion helper-context scan limits.
+
 - Let discovery-based Fusion CLI jobs optionally retrieve Go helper context for the candidate being reviewed.
 
 - Add optional, bounded Go helper-source retrieval for read-only Fusion review context without additional model calls.

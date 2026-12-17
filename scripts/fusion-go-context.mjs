@@ -108,13 +108,16 @@ function snapshot(files, limit) {
 }
 
 export function validateGoContextInventory(files) {
-  const repository = snapshot(files, 4096);
-  let packageFiles = 0, packageBytes = 0;
+  const repository = snapshot(files, 4096), directories = new Map();
   for (const file of repository.values()) {
     if (!production(file.path)) continue;
-    packageFiles++; packageBytes += Buffer.byteLength(file.content);
-    assert(packageFiles <= 256 && packageBytes <= 8388608, 'go_context_package_limit');
+    const key = posix.dirname(file.path), entry = directories.get(key) ?? {files: 0, bytes: 0};
+    entry.files++; entry.bytes += Buffer.byteLength(file.content);
+    directories.set(key, entry);
   }
+  const largestSelection = key => [...directories.values()].map(entry => entry[key])
+    .sort((a, b) => b - a).slice(0, 8).reduce((sum, value) => sum + value, 0);
+  assert(largestSelection('files') <= 256 && largestSelection('bytes') <= 8388608, 'go_context_package_limit');
 }
 
 export function goDependencyContext({repositoryFiles, originals, files, contextFiles = [], maxFiles = 32, maxBytes = 524288}) {
