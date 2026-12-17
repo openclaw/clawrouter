@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Record the larger reserve-drain Fusion comparison, including failed localization, native harness recovery, rejected candidates and complete costs.
+
 - Preserve bounded response dispositions on incomplete Fusion discovery failures so callers can distinguish settled truncation from other failures.
 
 - Record automatic candidate localization and a fresh cheap-first comparison, including failed planner costs and remaining coverage gaps.
