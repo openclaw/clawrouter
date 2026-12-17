@@ -1,0 +1,293 @@
+{
+  "schemaVersion": 1,
+  "kind": "retrospective-queue-creation-development",
+  "task": {
+    "pullRequest": "https://github.com/openclaw/clawrouter/pull/318",
+    "sourceRevision": "517d2d432afab80a841098b340b82075d2c3d6c2",
+    "referenceRevision": "445e4fa54897e1def200430abe4a21c67cfa7e0c",
+    "editPaths": [
+      "scripts/deploy-queue-observation.mjs",
+      "scripts/deploy-train.mjs"
+    ],
+    "createPaths": [
+      "scripts/observe-deploy-queue.mjs"
+    ]
+  },
+  "costBasis": "gateway_client_estimate",
+  "generalizationClaim": false,
+  "latencyClaim": false,
+  "productionDefaultChanged": false,
+  "developmentStages": [
+    {
+      "id": "queue-creation-pair-v782",
+      "paidCalls": 8,
+      "newCostMicros": 9864,
+      "reportSha256": "60ea4b8c18cb491bf75bb716df46f33e7e9dfbda7f3c0a9f4db9ee486fe8c191",
+      "ledgerSha256": "783ced910f736161df04cbb3202ce4db6c0c4895ad45e1edba78c2f59516992a",
+      "selectionSha256": "16b5a70ea99a88adc8c8d7362d50f29142cba6d07b65dc3b60501422cc406a9c",
+      "arms": {
+        "cheap-joint": {
+          "publicPassed": false,
+          "skipped": false,
+          "costMicros": 2984
+        },
+        "scoped": {
+          "publicPassed": false,
+          "skipped": false,
+          "costMicros": 6880
+        },
+        "strong-joint": {
+          "publicPassed": null,
+          "skipped": true,
+          "costMicros": null
+        }
+      }
+    },
+    {
+      "id": "queue-creation-recovery-v783",
+      "paidCalls": 4,
+      "newCostMicros": 3617,
+      "reportSha256": "61171242e21c8ce30396818bd8f8318b11f0ac55baba4d19795fb7c8acaca282",
+      "ledgerSha256": "71d9cdf8ce4ecb7eb390f929fc6558736d366a8d7ac84dba82a54e7177a82cee",
+      "selectionSha256": "d23a1f9a373b83c986454c7fca320888da08c50831f083910fd36bc036f00176",
+      "arms": {
+        "recovery": {
+          "publicPassed": false,
+          "skipped": false,
+          "costMicros": 3617
+        },
+        "strong-joint": {
+          "publicPassed": null,
+          "skipped": true,
+          "costMicros": null
+        }
+      }
+    },
+    {
+      "id": "queue-line-pair-v784",
+      "paidCalls": 2,
+      "newCostMicros": 2936,
+      "reportSha256": "e99d15e27cda85f3a2a364833f0659ed39bc4981bc6067e2a57a0baa70cbd450",
+      "ledgerSha256": "d061bfaec19ac340230462b8be0029b4d69dd56f86e8fe325c47f9ad848cc80a",
+      "selectionSha256": "4198c0139e0faac616e42e99cc9c2415844075b453cf96767eaf35f5268e2ffb",
+      "arms": {
+        "cheap-joint": {
+          "publicPassed": false,
+          "skipped": false,
+          "costMicros": 2936
+        },
+        "strong-joint": {
+          "publicPassed": null,
+          "skipped": true,
+          "costMicros": null
+        }
+      }
+    },
+    {
+      "id": "queue-strong-control-v785",
+      "paidCalls": 2,
+      "newCostMicros": 51969,
+      "reportSha256": "54dad9ea1b097fa90fe5872ff3b277ac8a57e2c9a9f31cb220aab81e87d7a4cd",
+      "ledgerSha256": "6e5cdc2479156e746dab01bbb65dfc906430a238c9c1a1711f3ba54d6e489ba0",
+      "selectionSha256": "4b64d9390478b619b36f8b519409e30cea27a11cb696b46a302e08972b69299a",
+      "arms": {
+        "strong-joint": {
+          "publicPassed": false,
+          "skipped": false,
+          "costMicros": 51969
+        }
+      }
+    },
+    {
+      "id": "queue-public-context-v786",
+      "paidCalls": 3,
+      "newCostMicros": 38251,
+      "reportSha256": "ae16c1bd34382512beee33086e1dfc36a752fbba2540cc469fcdfd7a9bc94497",
+      "ledgerSha256": "01a1b5e7a990559cb2c2de1109be07131824bf11a2cb39e2f61bd33ce06f2610",
+      "selectionSha256": "eeab20dcd8aea977ca805fbdb7e886c33c97f82f6330c8a8d6a5bb86c7aa853f",
+      "arms": {
+        "cheap-joint": {
+          "publicPassed": true,
+          "skipped": false,
+          "costMicros": 3140
+        },
+        "strong-joint": {
+          "publicPassed": true,
+          "skipped": false,
+          "costMicros": 35111
+        }
+      }
+    },
+    {
+      "id": "queue-preservation-recovery-v787",
+      "paidCalls": 5,
+      "newCostMicros": 8990,
+      "reportSha256": "acf7796ee41afdcaa42ebabfaa3281fd1776f8da53131b29cbac74ee312e8a24",
+      "ledgerSha256": "57cf13ff9bf9e777769034f18f5ea3b59c670a2b52c811b9b76c484bbe68a42e",
+      "selectionSha256": "d23a1f9a373b83c986454c7fca320888da08c50831f083910fd36bc036f00176",
+      "arms": {
+        "recovery": {
+          "publicPassed": false,
+          "skipped": false,
+          "costMicros": 8990
+        },
+        "strong-joint": {
+          "publicPassed": null,
+          "skipped": true,
+          "costMicros": null
+        }
+      }
+    },
+    {
+      "id": "queue-timing-recovery-v788",
+      "paidCalls": 2,
+      "newCostMicros": 42135,
+      "reportSha256": "1da8ed706ff1dcdc5e8dd8d6ae441bc5971f6957236f9fea8e3165d044f5787f",
+      "ledgerSha256": "3c5fd7dce61875cb1905e3c3196d4ff2cf9769fd2f74967e137e8c0be109cba0",
+      "selectionSha256": "a20d987b7d7a4fa7d252b4acb28e16ff228f87b8ced90e612bbd24d717defc8b",
+      "arms": {
+        "recovery": {
+          "publicPassed": true,
+          "skipped": false,
+          "costMicros": 2179
+        },
+        "strong-joint": {
+          "publicPassed": true,
+          "skipped": false,
+          "costMicros": 39956
+        }
+      }
+    },
+    {
+      "id": "queue-interface-recovery-v789",
+      "paidCalls": 4,
+      "newCostMicros": 8240,
+      "reportSha256": "251899c35b5b22aa2402cf4d02c4dba1257a0caa9e86074c1c9e3afdcddc21ab",
+      "ledgerSha256": "15438f45ffc9c0396c9c8dda72b5fc920cb297dcaa8b3d51baa6dbffc24dc45a",
+      "selectionSha256": "fce1f334029953f11d8842016eb034158f53bc596bd675b2b31f8c831946fcdd",
+      "arms": {
+        "recovery": {
+          "publicPassed": false,
+          "costMicros": 8240
+        }
+      },
+      "finalTestPass": 38,
+      "finalTestTotal": 39
+    },
+    {
+      "id": "queue-stage-label-recovery-v790",
+      "paidCalls": 1,
+      "newCostMicros": 2311,
+      "reportSha256": "ccd1a362f1e45d325382a649292694d9a272496157044d83d6da6c015c749f17",
+      "ledgerSha256": "cb8537db48fd2e4907b3d024943a2ad18ea79a4366fdcd57a4055cd2615fa193",
+      "selectionSha256": "8ae44684613f7dba6d3fc3c457b45cdfef85dc26a62759399a63d1adc0522ccf",
+      "arms": {
+        "recovery": {
+          "publicPassed": true,
+          "costMicros": 2311
+        }
+      },
+      "finalTestPass": 39,
+      "finalTestTotal": 39,
+      "accepted": false,
+      "rejection": "outward original-error propagation"
+    },
+    {
+      "id": "queue-error-contract-recovery-v791",
+      "paidCalls": 1,
+      "newCostMicros": 2382,
+      "reportSha256": "086bedfc5266c755af3b8b71a62fe673052f9d70e42fc5ade356b6f0018a6620",
+      "ledgerSha256": "57c3ef6ad68c15de39f9cbb170d6ce69c7b5b9f030d9e5dd3eb65fd84e296aef",
+      "selectionSha256": "e48db43ef89f768e8b898f657c5f423ced642a90ad537c920a677f61612def8e",
+      "arms": {
+        "recovery": {
+          "publicPassed": true,
+          "costMicros": 2382
+        }
+      },
+      "finalTestPass": 40,
+      "finalTestTotal": 40,
+      "accepted": false,
+      "rejection": "prefix-trusted raw error and cause bypass"
+    },
+    {
+      "id": "queue-error-identity-recovery-v792",
+      "paidCalls": 1,
+      "newCostMicros": 2516,
+      "reportSha256": "070071151117dbfdaf47f98d696e9a764295190cc8bc677400c119c79b5e8c96",
+      "ledgerSha256": "ed63b270aae705d12307d3509b4127d54b278c8adb3fc4d744b0a5f8cc8ad792",
+      "selectionSha256": "43ab0aab47e5487957570d6f56c14429fd40546de588860bff281f14b0f17ab2",
+      "arms": {
+        "recovery": {
+          "publicPassed": true,
+          "costMicros": 2516
+        }
+      },
+      "finalTestPass": 41,
+      "finalTestTotal": 41,
+      "accepted": "reviewed component only"
+    }
+  ],
+  "observedNewCostMicros": 173211,
+  "observedCalls": 33,
+  "finalStatus": "reviewed component accepted; prospective efficiency unproved",
+  "scope": [
+    "Local script closure on Linux arm64 Node 24.22.1",
+    "No live deployment or provider workload",
+    "Legacy UUID-tail fixture excluded as incompatible with explicit 32-hex tail contract",
+    "All final 41 checks exposed; no untouched holdout remains",
+    "Model costs exclude local verification, human/agent review and fixture development"
+  ],
+  "finalResults": {
+    "recovery": {
+      "model": "openai/gpt-6-luna",
+      "paidCallsIncludingAncestors": 15,
+      "costMicrosIncludingAncestors": 29758,
+      "cacheNeutralMicrosIncludingAncestors": 28846,
+      "tests": 41,
+      "passed": 41,
+      "freshTask": false,
+      "candidatePath": "benchmarks/fusion/candidates/queue-creation-recovered.json",
+      "artifactSha256": "78b2c8022954378721561463d61a4708da87fe27bc03c181fa225c2911470a6c",
+      "candidateSha256": "d55c065b94f8b62498fb37294ef861dc936b4fa39117a3b759dba5f2c064c452",
+      "nativeReceiptSha256": "021fed22561f4bbb3bfffb14d503a88e3ebaa7220bdadafc3737984c54be399c"
+    },
+    "strong": {
+      "model": "openai/gpt-6.1-sol",
+      "paidCalls": 1,
+      "costMicros": 39956,
+      "cacheNeutralMicros": 34722,
+      "tests": 41,
+      "passed": 41,
+      "newCallsForRetest": 0,
+      "candidatePath": "benchmarks/fusion/candidates/queue-creation-strong.json",
+      "artifactSha256": "463868cab022082d2543325eed47b79da66158589fc90e699f8a886293ae8703",
+      "candidateSha256": "7de8b1881a7bdfa0cf81b84d050720b77de959436a8a1e6e998c6fd71715f99b",
+      "nativeReceiptSha256": "9471fa8090ecde1833fad2609a0d44db0a7b569641563800472e29e18d73ebcf"
+    }
+  },
+  "costTarget": {
+    "target": "less than half the strong control cost, both observed and cache neutral",
+    "met": false,
+    "observedRatio": 0.7447692461707879,
+    "cacheNeutralRatio": 0.8307701169287484
+  },
+  "acceptance": {
+    "independentComponentReview": "no remaining P1/P2 findings",
+    "allFinalChecksPublic": true,
+    "originalReferenceChecks": 39,
+    "strongPositiveControlChecks": 41,
+    "providerHeterogeneityTested": false,
+    "sharedAutoreview": "reviewer_unavailable: local Codex configuration rejected; no validated report"
+  },
+  "probeHashes": {
+    "benchmarks/fusion/probes/queue-creation/public.test.mjs": "6b1a8b589b116cd20f1f05a78876e3ddebb7762510114b8cdf5dd48556fa606f",
+    "benchmarks/fusion/probes/queue-creation/preservation.test.mjs": "b46b0f78516c42b96d64c43224d755ae591cdbbfb26c1110e02937e0d5360e83",
+    "benchmarks/fusion/probes/queue-creation/deploy-train.test.mjs": "3b0be1d307a79bdfd3e463f1f59045ba81c246f531cdd86308eccff69dcc4fff",
+    "benchmarks/fusion/probes/queue-creation/cli.test.mjs": "ba32414a4a6a6bc8801152392b9262a28e90328269e049bb03c791379c609630",
+    "benchmarks/fusion/probes/queue-creation/roster.json": "0cb11567203fd98180eb127fb4c2140b080d2d91acf60766b36dda04c87506ab",
+    "benchmarks/fusion/probes/queue-creation/deploy-queue-observation.test.mjs": "73b5838db3e42332771e5c4ddbad0b890aa0987ab3db9dc50f6c13d8c6653c1f",
+    "benchmarks/fusion/probes/queue-creation/heldout.test.mjs": "e4fa94ef87da0cf75d6ae7b2734e984a61ab635d74aeed6ce0108e50a7b5ed17",
+    "benchmarks/fusion/probes/queue-creation/error-contract.test.mjs": "0fb25d86ad01d638e56a2a0233a893dba9594e3e764e31fe3f5a31ec33cf54e6"
+  }
+}
