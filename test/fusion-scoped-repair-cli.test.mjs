@@ -809,6 +809,35 @@ test('CLI keeps configured read-only context through mentor review and revision'
   assert.deepEqual(result.files.map(file => file.path), ['a.txt', 'b.txt']);
 });
 
+test('CLI forwards discovery-selected source windows to the mentor', async t => {
+  const f = await mentorFixture(t), requests = [];
+  await writeFile(join(f.root, 'repo', 'helper.txt'), 'shared contract\nkeep private context outside this window\n');
+  f.config.files.push('helper.txt');
+  discover(f.config, {readOnlyPaths: ['helper.txt']});
+  await writeJson(f.configPath, f.config);
+  const summary = await runScopedRepairFromConfig({...f, fetcher: async (url, options) => {
+    const body = JSON.parse(options.body);
+    requests.push(body);
+    if (body.response_format.type === 'json_object') return discoveryResponse({
+      ...discovered, readOnlyPaths: ['helper.txt'], selectors: ['a.txt', 'b.txt', 'helper.txt:1-1'],
+    });
+    if (body.response_format.json_schema.name === 'grounded_review') {
+      const context = JSON.parse(body.messages[1].content).contextFiles;
+      assert.equal(context[0].path, 'helper.txt');
+      assert.match(context[0].content, /1\|shared contract/);
+      assert.ok(!context[0].content.includes('outside this window'));
+      return Response.json(mentorResponse(body, {findings: []}),
+        {headers: {'x-clawrouter-upstream-provider': 'example'}});
+    }
+    return fetcher(url, options);
+  }});
+  assert.equal(summary.passed, true);
+  assert.equal(requests.length, 4);
+  assert.equal(summary.costMicros, 80);
+  const result = await json(join(f.outputDirectory, 'result.json'));
+  assert.deepEqual(Object.keys(result.mentor.contextDigests), ['helper.txt']);
+});
+
 test('cumulative repair and mentor budget blocks review above the job limit', async t => {
   const control = await mentorFixture(t), f = await mentorFixture(t), controlCalls = [];
   for (const fixture of [control, f]) {
