@@ -429,3 +429,56 @@ test('call-budget mode is opt-in, validated, and included in the full prompt bou
   await assert.rejects(runGatewaySourceDiscovery(invalid.config), /invalid_gateway_discovery/);
   assert.equal(invalid.ledger.total(), 0);
 });
+
+test('incomplete responses retain a bounded disposition and their settled cost', async () => {
+  for (const [reason, content, disposition] of [['length', 'private-fragment', 'truncated'],
+    ['model_context_window_exceeded', null, 'context_limit'], ['tool_calls', null, 'paused'],
+    ['stop', '', 'empty'], ['private-finish-reason', null, 'unknown_stop']]) {
+    const state = setup([() => Response.json({model: 'example/small',
+      choices: [{message: {role: 'assistant', content}, finish_reason: reason}],
+      usage: {prompt_tokens: 2, completion_tokens: 3, total_tokens: 5}})]);
+    await assert.rejects(runGatewaySourceDiscovery(state.config), error => {
+      assert.equal(error.message, 'discovery_response_incomplete');
+      assert.equal(error.discovery.responseDisposition, disposition);
+      assert.equal(error.discovery.usageReceipts[0].costMicros, 5);
+      assert.doesNotMatch(JSON.stringify(error.discovery), /private-fragment|private-finish-reason/);
+      return true;
+    });
+    assert.equal(state.requests.length, 1);
+    assert.equal(state.ledger.total(), 5);
+    assert.equal(state.ledger.blocked, false);
+  }
+});
+
+test('refusal and unknown-charge failures never become incomplete-response fallback hints', async () => {
+  for (const [response, message] of [[Response.json({model: 'example/small',
+    choices: [{message: {role: 'assistant', content: null, refusal: 'declined'}, finish_reason: 'stop'}],
+    usage: {prompt_tokens: 2, completion_tokens: 3, total_tokens: 5}}), 'provider_refused'],
+  [new Response('', {status: 400}), 'gateway_group_accounting_failed']]) {
+    const state = setup([() => response]);
+    await assert.rejects(runGatewaySourceDiscovery(state.config), error => {
+      assert.equal(error.message, message);
+      assert.equal(error.discovery.responseDisposition, undefined);
+      return true;
+    });
+    assert.equal(state.requests.length, 1);
+  }
+});
+
+test('incomplete disposition is read once before validating and copying it', async () => {
+  const state = setup([]);
+  let reads = 0;
+  state.config.transport = {...state.config.transport, send: async () => ({
+    model: 'example/small', reportedModel: 'example/small', serviceTier: null,
+    usage: {prompt_tokens: 2, completion_tokens: 3, total_tokens: 5}, metadata: {httpStatus: 200},
+    content: null, get disposition() { return ++reads === 1 ? 'truncated' : 'private-custom-disposition'; },
+  })};
+  await assert.rejects(runGatewaySourceDiscovery(state.config), error => {
+    assert.equal(error.message, 'discovery_response_incomplete');
+    assert.equal(error.discovery.responseDisposition, 'truncated');
+    assert.doesNotMatch(JSON.stringify(error.discovery), /private-custom-disposition/);
+    return true;
+  });
+  assert.equal(reads, 1);
+  assert.equal(state.ledger.total(), 5);
+});

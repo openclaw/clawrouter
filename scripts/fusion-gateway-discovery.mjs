@@ -123,6 +123,7 @@ export async function runGatewaySourceDiscovery({transport, pricing, ledger, tri
   const timer = setTimeout(() => controller.abort(), deadlineMs);
   const combined = signal ? AbortSignal.any([signal, controller.signal]) : controller.signal;
   const attempts = [], toolErrors = [], usageReceipts = [];
+  let responseDisposition;
   try {
     for (let turn = 0; turn < maxTurns; turn++) {
       combined.throwIfAborted();
@@ -138,8 +139,13 @@ export async function runGatewaySourceDiscovery({transport, pricing, ledger, tri
       usageReceipts.push(...group.receipts.map(usageReceipt));
       combined.throwIfAborted();
       const receipt = group.receipts[0].receipt;
-      if (receipt.disposition === 'refused' || hasNativeSafetyNotice(receipt.content)) throw new Error('provider_refused');
-      if (receipt.disposition !== 'complete' || typeof receipt.content !== 'string') throw new Error('discovery_response_incomplete');
+      const disposition = receipt.disposition;
+      if (disposition === 'refused' || hasNativeSafetyNotice(receipt.content)) throw new Error('provider_refused');
+      if (disposition !== 'complete' || typeof receipt.content !== 'string') {
+        responseDisposition = ['complete', 'context_limit', 'truncated', 'paused', 'unknown_stop', 'empty'].includes(disposition)
+          ? disposition : null;
+        throw new Error('discovery_response_incomplete');
+      }
       if (Buffer.byteLength(receipt.content) > 16384) throw new Error('discovery_action_limit');
       let action;
       try { action = JSON.parse(receipt.content); } catch { throw new Error('discovery_invalid_json'); }
@@ -162,7 +168,8 @@ export async function runGatewaySourceDiscovery({transport, pricing, ledger, tri
   } catch (error) {
     // Only local hashes and fixed codes survive failure, never the transcript.
     if (error instanceof Error) error.discovery = {receipt: discovery.receipt(), toolErrors: structuredClone(toolErrors),
-      usageReceipts: structuredClone(usageReceipts), ...requirementsMeta, ...taskHintsMeta, ...budgetMeta};
+      usageReceipts: structuredClone(usageReceipts), ...requirementsMeta, ...taskHintsMeta, ...budgetMeta,
+      ...(responseDisposition === undefined ? {} : {responseDisposition})};
     throw error;
   } finally {
     clearTimeout(timer);

@@ -189,3 +189,17 @@ not force a selection, grant extra calls, or relax source validation. Success
 and failure receipts record `includeCallBudget: true` when enabled. Generic
 discovery keeps its previous default; candidate localization enables this
 guidance by default and accepts `includeCallBudget: false` to opt out.
+
+## Incomplete model responses
+
+A settled incomplete response still throws `discovery_response_incomplete`.
+Its `error.discovery.responseDisposition` distinguishes `truncated`,
+`context_limit`, `paused`, `unknown_stop`, `empty`, or malformed `complete`
+responses; an unrecognized transport disposition becomes `null`. Usage receipts
+and settled costs remain attached. Raw partial content and provider finish
+strings are never copied into this field.
+
+This is evidence for the caller's frozen fallback policy, not an automatic retry.
+For example, a caller may handle settled `truncated` output within its remaining
+call budget. Refusals and unknown-charge transport failures do not receive this
+hint; their existing stop and reservation behavior remains unchanged.
