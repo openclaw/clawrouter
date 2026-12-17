@@ -1,0 +1,91 @@
+--- a/shared/subscription-pool.ts
++++ b/shared/subscription-pool.ts
+@@ -43,7 +43,7 @@
+   if (!grant.usable) return "credential_unavailable";
+   const state = { observedAt: grant.quotaObservedAt ?? "", cooldownUntil: grant.cooldownUntil, windows: grant.quotaWindows };
+   if (grantCoolingDown(state, now)) return "cooldown";
+-  const quota = grantQuotaExclusionReason(state, model, grant.kind === "subscription" ? policy.grantRouting.includedQuotaReservePercent ?? 0 : 0, grant.kind === "subscription", now);
++  const quota = grantQuotaExclusionReason(state, model, 0, grant.kind === "subscription", now);
+   if (quota) return quota;
+   if (modelEligibility(grant, model, policy, now) === "stale") return grant.quotaWindows.some(window => windowApplies(window, model) && quotaFree(window, now) !== null) ? "stale_quota" : "quota_unknown";
+   return null;
+@@ -54,7 +54,7 @@
+   if (!grant.usable || grant.credentialStatus === "reauth_required") return "reauth_required";
+   if (policy.enabled === false || !grant.enabled) return "exhausted";
+   if (grantCoolingDown(state, now)) return "cooldown";
+-  if (grantQuotaExhausted(state, model, grant.kind === "subscription" ? policy.grantRouting.includedQuotaReservePercent ?? 0 : 0, grant.kind === "subscription", now)) return "exhausted";
++  if (grantQuotaExhausted(state, model, 0, grant.kind === "subscription", now)) return "exhausted";
+   if (policy.grantRouting.staleState === "deny" && !grantRuntimeFresh(state, policy.grantRouting.staleAfterSeconds * 1000, now, model)) return "stale";
+   return "eligible";
+ }
+--- a/worker/grant-eligibility.ts
++++ b/worker/grant-eligibility.ts
+@@ -1,4 +1,6 @@
+-import { grantQuotaExclusionReason, grantCoolingDown, grantQuotaExhausted, grantQuotaResetAt, grantRuntimeFresh } from "../shared/grant-quota.ts";
++import { grantQuotaExclusionReason, grantCoolingDown, grantQuotaExhausted, grantQuotaResetAt, grantRuntimeFresh, grantQuotaRatio, windowApplies } from "../shared/grant-quota.ts";
++import { quotaFree } from "../shared/subscription-pool.ts";
++import { rankingStaleAfterMs } from "./grant-routing.ts";
+ import { vertexSigningCredentialPresent } from "./vertex-anthropic-binding.ts";
+ import { validGrantSegment } from "./grant-routing.ts";
+ import { HttpError } from "./http-error.ts";
+@@ -10,6 +12,7 @@
+ const DEFAULT_GRANT_WEIGHT = 1;
+ export interface SelectedGrant {
+   authorityRevision?: number;
++  reserveDraining?: boolean;
+   key: string;
+   grant: UpstreamGrant;
+   runtimeState: GrantRuntimeState | null;
+@@ -61,10 +64,20 @@
+     && !grant.hasCredential && !grant.hasAccessToken && !grant.hasRefreshToken;
+ }
+ 
++export function grantRankingRatio(entry: SelectedGrant, routing: GrantRoutingPolicy, now: number, model?: string) {
++  const ratio = grantQuotaRatio(entry.runtimeState, now, rankingStaleAfterMs(routing), model);
++  return entry.reserveDraining && ratio !== null && routing.includedQuotaReservePercent > 0
++    ? Math.min(1, ratio * 100 / routing.includedQuotaReservePercent) : ratio;
++}
++
++export function preferAboveReserve<T extends SelectedGrant>(entries: T[]): T[] {
++  return entries.some(entry => !entry.reserveDraining) ? entries.filter(entry => !entry.reserveDraining) : entries;
++}
++
+ export function activeOperationCandidates(available: SelectedGrant[], env: Env, requirement?: GrantRequirement): SelectedGrant[] {
+   // Qualification follows policy choice. Preserve the original pool-presence
+   // fact so an unusable configured pool cannot fall back to environment auth.
+-  const configured = available.filter(({ grant }) => operationConfigured(grant, env, requirement));
++  const configured = preferAboveReserve(available.filter(({ grant }) => operationConfigured(grant, env, requirement)));
+   const priority = configured.length ? Math.min(...configured.map(({ grant }) => grantPriority(grant))) : null;
+   return configured.filter(({ grant }) => grantPriority(grant) === priority);
+ }
+@@ -101,14 +114,27 @@
+     if (routing.staleState === "deny" && !grantRuntimeFresh(entry.runtimeState, routing.staleAfterSeconds * 1_000, nowMs, requirement?.model)) { onExcluded?.("quota_not_fresh"); return false; }
+     const subscription = entry.grant.kind === "subscription", reserve = subscription ? routing.includedQuotaReservePercent : 0;
+     const cooling = grantCoolingDown(entry.runtimeState, nowMs);
+-    const exhausted = grantQuotaExhausted(entry.runtimeState, requirement?.model, reserve, subscription, nowMs);
+-    if (!cooling && !exhausted) return true;
++    const aboveReserve = !grantQuotaExhausted(entry.runtimeState, requirement?.model, reserve, subscription, nowMs);
++    const exhausted = grantQuotaExhausted(entry.runtimeState, requirement?.model, 0, subscription, nowMs);
++    if (!cooling && !exhausted) {
++      if (aboveReserve) return true;
++      const windows = entry.runtimeState?.windows.filter(window => windowApplies(window, requirement?.model)) ?? [];
++      const canDrain = windows.length > 0 && windows.every(window => {
++        const free = quotaFree(window, nowMs);
++        return free !== null && free > 0;
++      });
++      if (canDrain && !["true", "allow", "enabled"].includes(String(routing.environmentFallback))) {
++        entry.reserveDraining = true;
++        return true;
++      }
++      return false;
++    }
+     onExcluded?.(cooling ? entry.runtimeState!.lastSignal === "authentication" ? "authentication" : "cooldown" : grantQuotaExclusionReason(entry.runtimeState, requirement?.model, reserve, subscription, nowMs)!);
+     // Only time-limited exclusions remain. Record when the last one lifts;
+     // an exhausted window without a published reset has no known recovery.
+     // A failed credential (401/403) is not repaired by waiting out its cooldown.
+     if (cooling && entry.runtimeState!.lastSignal === "authentication") return false;
+-    const resetAt = exhausted ? grantQuotaResetAt(entry.runtimeState, requirement?.model, reserve, subscription, nowMs) : 0;
++    const resetAt = exhausted ? grantQuotaResetAt(entry.runtimeState, requirement?.model, 0, subscription, nowMs) : 0;
+     const atMs = resetAt == null ? null : Math.max(resetAt, cooling ? Date.parse(entry.runtimeState!.cooldownUntil!) : 0);
+     if (atMs != null && (routing.staleState !== "deny" || grantRuntimeFresh(entry.runtimeState, routing.staleAfterSeconds * 1_000, atMs, requirement?.model))) recovering.push({ entry, atMs });
+     return false;

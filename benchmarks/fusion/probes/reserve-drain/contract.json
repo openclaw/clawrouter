@@ -1,0 +1,12 @@
+{
+  "id": "fresh-reserve-drain-1349",
+  "sourceRevision": "3e7d86b80f5a775dc64e343c760f630dd01cfc61",
+  "editPaths": [
+    "shared/subscription-pool.ts",
+    "worker/authority-grant-selection.ts",
+    "worker/grant-eligibility.ts",
+    "worker/grant-selection.ts",
+    "worker/pool.ts"
+  ],
+  "instruction": "Treat included-quota reserve as a soft floor. Preserve normal grant selection while a usable grant is above its reserve; otherwise allow grants with real capacity in every applicable window to serve. Configured environment fallback takes precedence over reserve draining. Preserve priority classes and distribute draining with the configured strategy and hysteresis scaled to the reserve band. Do not bypass cooldown, authentication, stale-deny, model-specific exhaustion, eligibility or attempted-grant restrictions. Retry timing must reflect genuinely blocking conditions, not reserve-only resets. A principal policy with capacity above reserve takes precedence over one that would drain. The /v1/pool projection must show grants that can drain as eligible. Preserve unrelated behavior. Edit only the five supplied implementation files."
+}

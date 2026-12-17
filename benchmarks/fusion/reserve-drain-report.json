@@ -1,0 +1,402 @@
+{
+  "schema": 1,
+  "kind": "reserve-drain-fusion-development",
+  "task": "https://github.com/openclaw/clawrouter/pull/1349",
+  "sourceRevision": "3e7d86b80f5a775dc64e343c760f630dd01cfc61",
+  "referenceRevision": "2744972df409b3dce077e72442fbb9571f609a97",
+  "promotion": false,
+  "frozenPolicyCompletedWithoutInterruption": false,
+  "sourceBytes": 76905,
+  "editableFiles": [
+    "shared/subscription-pool.ts",
+    "worker/authority-grant-selection.ts",
+    "worker/grant-eligibility.ts",
+    "worker/grant-selection.ts",
+    "worker/pool.ts"
+  ],
+  "qualification": {
+    "public": {
+      "base": {
+        "id": "preload-base",
+        "tests": 20,
+        "pass": 5,
+        "fail": 15,
+        "candidateSha256": "c3f6afb05657cfa06e3b5cbda96e848c139c89bc574b365da714fc35599218db",
+        "stdoutSha256": "f4a51468acae53e4c8e3ed20e0de836607dbf41001374967cc842778872b0c6c",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "containerAbsent": true
+      },
+      "reference": {
+        "id": "preload-reference",
+        "tests": 20,
+        "pass": 20,
+        "fail": 0,
+        "candidateSha256": "d462513441e8ad78bd9e5246cebf96c5fadc26ebb76b92006229509e2314226f",
+        "stdoutSha256": "1dee1b4b11ae81121c609557aeecd3e325a47135ed9a78a6aa6122c9c4987861",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "containerAbsent": true
+      }
+    },
+    "preservation": {
+      "id": "preload-reference-original",
+      "tests": 67,
+      "pass": 67,
+      "fail": 0,
+      "candidateSha256": "d462513441e8ad78bd9e5246cebf96c5fadc26ebb76b92006229509e2314226f",
+      "stdoutSha256": "77cdd990ffaaf5d0aa789cc9e64ba395222ada91ef4845dbf74193672b5e9752",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "containerAbsent": true
+    },
+    "excludedSupersededTests": [
+      "combined pool cooldown returns 429 with the earliest recovery: subscription reserve exhaustion waits for its reset",
+      "legacy pool cooldown returns 429 with the earliest recovery: subscription reserve exhaustion waits for its reset"
+    ],
+    "preservationTests": [
+      "worker/test/grant-pool-retry-after.test.mjs",
+      "worker/test/grant-pool.test.mjs",
+      "worker/test/grant-threshold.test.mjs",
+      "worker/test/subscription-pool.test.mjs",
+      "worker/test/grant-routing.test.mjs"
+    ],
+    "initialPublicFreezeSha256": "c0fbc490c9be0b867d3ed06c75766d218f933f394d20b0c5be22f072a928826a",
+    "finalPublicFreezeSha256": "41365890407f8c439a4e432975e2a4be19aae03d9ae899cfa8ad2f774ae94945",
+    "corrections": [
+      "Declared manifest playground route and envelope fixed before reference access.",
+      "After reference access: removed unsupported missing-environment-key drain expectation; preserved configured fallback precedence.",
+      "After reference access: added missing pool listing and usage fixture dependencies.",
+      "After reference access: removed unsupported null exclusion-reason assertion; retained eligibility check and recorded reason as diagnostic."
+    ],
+    "preloadRecovery": "Static candidate imports linked before the in-test resolver registered. Successor profile preloads the repository resolver before the test graph. Earlier failed receipts retained."
+  },
+  "runtime": {
+    "node": "24.22.1",
+    "image": "sha256:c59fe23cdf08e526f1fafc05c01fd8af7af45fabdd808faf9c3688299aeb6881",
+    "resolver": "scripts/typescript-resolver.mjs",
+    "dependencies": {
+      "stream-chain": "4.4.1",
+      "stream-json": "3.8.0"
+    },
+    "downloads": 0,
+    "newComputeHosts": 0
+  },
+  "originalPolicy": {
+    "maxCalls": 16,
+    "maxSpendMicros": 12000000,
+    "worstQuoteMicros": 11377962,
+    "sharedLunaPrefix": true,
+    "plannerMaxTurns": 12,
+    "plannerEffort": "medium",
+    "plannerCompletionLimit": 1024,
+    "strongCompletionLimit": 8192,
+    "planSha256": "5e2a6ebff028902837c5b6391807dfe4ea2ccc5c732f97055ca1b3b36dea3a20",
+    "failure": {
+      "message": "discovery_response_incomplete",
+      "calls": 13
+    },
+    "usage": {
+      "luna": {
+        "calls": 1,
+        "observedMicros": 3424,
+        "neutralMicros": 2880
+      },
+      "fusion": {
+        "calls": 12,
+        "observedMicros": 13487,
+        "neutralMicros": 11039
+      }
+    },
+    "lunaPublic": {
+      "id": "preload-luna",
+      "tests": 20,
+      "pass": 16,
+      "fail": 4,
+      "candidateSha256": "efcc9c8f7a6b849104adbbdb5d0384330c59cf728865d4ef8dc1bf89380937e3",
+      "stdoutSha256": "c79fec6a540110d8d380076e3cdedd0b6654c0ebfcfaa03714e058ec3bc0aa0f",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "containerAbsent": true
+    }
+  },
+  "fallbackContinuation": {
+    "calls": 1,
+    "observedMicros": 67949,
+    "usage": [
+      {
+        "id": "fallback",
+        "costMicros": 67949,
+        "cacheNeutralMicros": 57066
+      }
+    ],
+    "initialHarnessFailure": {
+      "message": "Expected values to be strictly equal:\n\n1 !== 20\n",
+      "calls": 1
+    },
+    "replayedPublic": {
+      "id": "preload-fallback",
+      "tests": 20,
+      "pass": 16,
+      "fail": 4,
+      "candidateSha256": "c58023adc227d15e12ea8b64a7584f36ba7c1c7a623aaf761af720287f0c5281",
+      "stdoutSha256": "34da70e1af3ebe5ee1198e51fba748a9a0eb51a67651bbed0789d36f1e11738b",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "containerAbsent": true
+    },
+    "requestUnchanged": true
+  },
+  "independentSol": {
+    "calls": 1,
+    "observedMicros": 15193,
+    "usage": [
+      {
+        "id": "control",
+        "costMicros": 15193,
+        "cacheNeutralMicros": 56546
+      }
+    ],
+    "grades": {
+      "control": {
+        "publicPassed": false,
+        "originalPass": null,
+        "originalTests": null,
+        "accepted": false
+      }
+    },
+    "public": {
+      "id": "control-v825-control-public",
+      "tests": 20,
+      "pass": 17,
+      "fail": 3,
+      "candidateSha256": "cc0876b3b864767e087575e9b810f04a61b20a0a2a721731391819a0e3dd58c8",
+      "stdoutSha256": "764f6b7f9650f8a9f1c0a781e96862a0af5692f3439679dbc522508c17a9353c",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "containerAbsent": true
+    },
+    "elapsedMs": 23925.183042
+  },
+  "postHocFinalEffort": {
+    "calls": 1,
+    "observedMicros": 1994,
+    "replayedActions": 11,
+    "failure": {
+      "message": "invalid_discovery_selection"
+    },
+    "newModelChange": "final effort medium to low; completion limit unchanged",
+    "targetsAccepted": false
+  },
+  "postHocCheapFullRepair": {
+    "calls": 1,
+    "observedMicros": 3274,
+    "neutralMicros": 2726,
+    "rejection": "source_anchor_mismatch"
+  },
+  "postHocAnchorRepair": {
+    "calls": 1,
+    "observedMicros": 3175,
+    "neutralMicros": 2613,
+    "rejection": "source_anchor_mismatch",
+    "zeroCallRelocation": {
+      "relocations": [
+        {
+          "path": "worker/grant-selection.ts",
+          "proposedStartLine": 1,
+          "actualStartLine": 5
+        }
+      ],
+      "public": {
+        "id": "unique-anchor-v828-public",
+        "tests": 20,
+        "pass": 16,
+        "fail": 4,
+        "candidateSha256": "e63b4557fa5a0182e4384219d2cc066e7ca5d21053e4ad3fab0afdc582c76629",
+        "stdoutSha256": "2cb39fc7c51f6ecf47927391635b2137265e9faa8a17cc48e58d40bd52195ee2",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "containerAbsent": true
+      }
+    }
+  },
+  "postHocStrongFullRepair": {
+    "calls": 1,
+    "observedMicros": 63221,
+    "neutralMicros": 52252,
+    "public": {
+      "id": "strong-full-v829-public",
+      "tests": 20,
+      "pass": 16,
+      "fail": 4,
+      "candidateSha256": "0a458bf3c97805abba197af20d61f2c15477d6813e77bb71645c8f32b0136947",
+      "stdoutSha256": "a321909cb94fd60f016094a87eb72d4e9621df0e2a4a4c1191de5fff13f52856",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "containerAbsent": true
+    },
+    "preservation": null,
+    "rejection": null,
+    "failure": null
+  },
+  "accounting": {
+    "calls": 19,
+    "observedMicros": 171717,
+    "remainingCampaignMicros": 39487933,
+    "newUnknownMicros": 0,
+    "oldUnknownHoldsRetained": true,
+    "basis": "gateway client estimates, not invoices; reviewer/orchestration costs excluded"
+  },
+  "artifacts": {
+    "benchmarks/fusion/patches/reserve-drain-luna.patch": "cb592b86def42e5a52e095857f254b26612d793751e707f273cdfd6bc95d0c8c",
+    "benchmarks/fusion/patches/reserve-drain-fallback.patch": "c7cd646d468ff2a1269e0fd0cc6b671f36bb4f1f0f09aff07fc0faea95b308af",
+    "benchmarks/fusion/patches/reserve-drain-control.patch": "f16e1ec1c8d646645811ffd90451f8cd494cd20c702175394f044e94a25dbde8",
+    "benchmarks/fusion/patches/reserve-drain-relocated.patch": "8babd8ecca427012d85b00cfda4d6742319ecb4a1296c5894656c7da90ec232b",
+    "benchmarks/fusion/patches/reserve-drain-strong-repair.patch": "f9d791a0e8ec5a1b5e75a64d7c4dfe85f70703168e1298d1309ef694f0aff0bc",
+    "benchmarks/fusion/probes/reserve-drain/reserve-drain.test.mjs": "036687bfe56a9f1216e7331c58536707e7fffff98065156529e82b8b9f8df140",
+    "benchmarks/fusion/probes/reserve-drain/contract.json": "3c8e416586c55ad9c95d09596acd4569fbc6401b88a8d6c9799c85d3eac878d8"
+  },
+  "sourceReview": {
+    "initialCandidatesAccepted": false,
+    "findings": [
+      "Luna can bypass real shared-quota exhaustion by excluding unscoped windows.",
+      "All initial candidates omit reserve-scaled selection wiring and cross-policy precedence.",
+      "Fallback retains inconsistent pool eligibility.",
+      "Luna can suppress draining before operation qualification."
+    ],
+    "strongCorrection": [
+      "Real shared-quota exhaustion can still be admitted.",
+      "Draining remains suppressed before operation qualification.",
+      "Hysteresis scaling leaves the threshold cutoff unchanged.",
+      "Private streaming selection does not enforce above-reserve precedence."
+    ]
+  },
+  "attempts": [
+    {
+      "stage": "fresh-reserve-drain-v821",
+      "ordinal": 1,
+      "model": "openai/gpt-6-luna",
+      "requestSha256": "4ec3f01a45633cc42895fcac9f64ab4a93fb9ac9e4d3ce0baa92f290615da9c2",
+      "costMicros": 3424
+    },
+    {
+      "stage": "fresh-reserve-drain-v821",
+      "ordinal": 2,
+      "model": "openai/gpt-6-luna",
+      "requestSha256": "6de8037f070b01c337d9c715e5598c6811f3f9ae546135d8c342760a24be6889",
+      "costMicros": 91
+    },
+    {
+      "stage": "fresh-reserve-drain-v821",
+      "ordinal": 3,
+      "model": "openai/gpt-6-luna",
+      "requestSha256": "fff6173ede332d127ce28d6357a864bada0163f5e5d7cbab553956de4c6e6a7e",
+      "costMicros": 134
+    },
+    {
+      "stage": "fresh-reserve-drain-v821",
+      "ordinal": 4,
+      "model": "openai/gpt-6-luna",
+      "requestSha256": "77a0cf70ae3666b326c16600bf020ef25c9d7fe9b265eae5e34fa292a826f241",
+      "costMicros": 503
+    },
+    {
+      "stage": "fresh-reserve-drain-v821",
+      "ordinal": 5,
+      "model": "openai/gpt-6-luna",
+      "requestSha256": "abec9ebb9c073d7cd1f1c8cc85dfa78f38d4f85da0fb355c8bdd24a2581e6490",
+      "costMicros": 832
+    },
+    {
+      "stage": "fresh-reserve-drain-v821",
+      "ordinal": 6,
+      "model": "openai/gpt-6-luna",
+      "requestSha256": "d10305bb5914bf042d9d047204bded0c05884f292f5998ccd6c242776959092a",
+      "costMicros": 876
+    },
+    {
+      "stage": "fresh-reserve-drain-v821",
+      "ordinal": 7,
+      "model": "openai/gpt-6-luna",
+      "requestSha256": "32eb36916a41d515254f897f73230b97536f1fd5f13040fe19d1dfab2d7f1bda",
+      "costMicros": 1239
+    },
+    {
+      "stage": "fresh-reserve-drain-v821",
+      "ordinal": 8,
+      "model": "openai/gpt-6-luna",
+      "requestSha256": "fac50cc72c032be7a4d8a699ad0bfcfd73309c38780cb7f873d943f0146c6add",
+      "costMicros": 1249
+    },
+    {
+      "stage": "fresh-reserve-drain-v821",
+      "ordinal": 9,
+      "model": "openai/gpt-6-luna",
+      "requestSha256": "0dcd7feb7bdbda1a0f294b4e630f137703458cad7ea92d138c14ab6758944f2b",
+      "costMicros": 1258
+    },
+    {
+      "stage": "fresh-reserve-drain-v821",
+      "ordinal": 10,
+      "model": "openai/gpt-6-luna",
+      "requestSha256": "a27c4b1de37bdcc02dc4a39890d1a44825a657705a0981a304f5ebe8cb62bb02",
+      "costMicros": 1306
+    },
+    {
+      "stage": "fresh-reserve-drain-v821",
+      "ordinal": 11,
+      "model": "openai/gpt-6-luna",
+      "requestSha256": "7f8a8e54748853e1bc0ed0221ea2fd611f2bb35cbea1c90a056e41bb64437295",
+      "costMicros": 1608
+    },
+    {
+      "stage": "fresh-reserve-drain-v821",
+      "ordinal": 12,
+      "model": "openai/gpt-6-luna",
+      "requestSha256": "73cc923b4ce66c3fa1f35ede7fa1703ce1aefdfd26e90f7ab181a2e44d2aa9a3",
+      "costMicros": 1955
+    },
+    {
+      "stage": "fresh-reserve-drain-v821",
+      "ordinal": 13,
+      "model": "openai/gpt-6-luna",
+      "requestSha256": "2fac93d27cf4ed526d7d7cb651f04dab031f73d8ab2f7341e2a6a3e098cef3e0",
+      "costMicros": 2436
+    },
+    {
+      "stage": "reserve-drain-continuation-v822",
+      "ordinal": 1,
+      "model": "openai/gpt-6.1-sol",
+      "requestSha256": "868c9b582ae06eaad4d2ea34830bd151d42c38a908b59cfa61e554e3ab72f3bb",
+      "costMicros": 67949
+    },
+    {
+      "stage": "reserve-last-turn-v823",
+      "ordinal": 1,
+      "model": "openai/gpt-6-luna",
+      "requestSha256": "a5949f4e810b4957d11a39bbe95fab8e855a8a42bc5e92819f84792dc4c26b3d",
+      "costMicros": 1994
+    },
+    {
+      "stage": "reserve-control-v825",
+      "ordinal": 1,
+      "model": "openai/gpt-6.1-sol",
+      "requestSha256": "868c9b582ae06eaad4d2ea34830bd151d42c38a908b59cfa61e554e3ab72f3bb",
+      "costMicros": 15193
+    },
+    {
+      "stage": "reserve-cheap-joint-repair-v826",
+      "ordinal": 1,
+      "model": "openai/gpt-6-luna",
+      "requestSha256": "02644dd7ef367f351e3681c130ee0a324db9172c347fb1cd8d20e51a220042c1",
+      "costMicros": 3274
+    },
+    {
+      "stage": "reserve-cheap-anchor-repair-v827",
+      "ordinal": 1,
+      "model": "openai/gpt-6-luna",
+      "requestSha256": "9ae0d5d934c334a52fcd932d82d80194856c292e1db49023deba0e692155598a",
+      "costMicros": 3175
+    },
+    {
+      "stage": "reserve-strong-joint-repair-v829",
+      "ordinal": 1,
+      "model": "openai/gpt-6.1-sol",
+      "requestSha256": "7de3278d6b5d5735eeac69b40448985061afe5552c41b3756059906bcd5ec6da",
+      "costMicros": 63221
+    }
+  ],
+  "catalogSha256": "5789f031b895a93dacff9ee50360573948e16401e3854c6fb4f45d621aa3985f"
+}
