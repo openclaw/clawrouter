@@ -1,0 +1,49 @@
+--- a/worker/ledgers.ts
++++ b/worker/ledgers.ts
+@@ -1,2 +1,2 @@
+-import type { UsageEventScope } from "./usage-ledger-client.ts";
++import { usageTransportFailure, type UsageEventScope } from "./usage-ledger-client.ts";
+ import { withUsageRetention, maintainUsageVisibility } from "./usage-report-visibility.ts";
+@@ -592,7 +592,18 @@
+ export async function queue(batch: MessageBatch<QueueMessage>, env: Env): Promise<void> {
++  const pausedLedgers = new Set<string>();
+   for (const message of batch.messages) {
++    const body: unknown = message.body;
++    const usageEvent = body !== null && typeof body === "object" && "type" in body ? body as UsageEvent : undefined;
++    const ledgerName = usageEvent && typeof usageEvent.tenant_id === "string" && typeof usageEvent.policy_id === "string"
++      ? usageShardName(usageEvent.tenant_id, usageEvent.policy_id) : undefined;
++    if (usageEvent && ledgerName && message.attempts <= 1 && pausedLedgers.has(ledgerName)) {
++      retryUsageMessage(message, message.attempts);
++      continue;
++    }
+     try {
+-      if ("type" in message.body) await ingestUsage(env, message.body);
+-      else {
+-        const job = message.body;
++      if (usageEvent) {
++        await ingestUsage(env, usageEvent);
++        if (ledgerName) pausedLedgers.delete(ledgerName);
++      } else {
++        const job = message.body as Exclude<QueueMessage, UsageEvent>;
+         const objectName = "ledger" in job ? job.ledger.objectName : `${job.tenant_id}:${job.policy_id}${job.principal_id ? `:${job.principal_id}` : ""}`;
+@@ -602,4 +613,18 @@
+       message.ack();
+-    } catch { message.retry(); }
+-  }
++    } catch (error) {
++      if (usageEvent && transientUsageWriteFailure(error) && ledgerName) pausedLedgers.add(ledgerName);
++      if (usageEvent && transientUsageWriteFailure(error)) retryUsageMessage(message, message.attempts);
++      else message.retry();
++    }
++  }
++}
++
++function transientUsageWriteFailure(error: unknown): boolean {
++  if (error instanceof Error && /usage ledger did not acknowledge ingestion/.test(error.message)) return false;
++  return ["reset", "overloaded", "storage_timeout", "storage_full", "io"].includes(usageTransportFailure(error));
++}
++
++function retryUsageMessage(message: Message<QueueMessage>, attempts: number): void {
++  const delaySeconds = Math.min(705, 30 + Math.max(0, attempts - 1) * 60) + Math.floor(Math.random() * 15);
++  message.retry({ delaySeconds });
+ }

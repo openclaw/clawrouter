@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Record compiler-first Fusion repairs, runtime false positives, unsuccessful fresh streaming trials and complete incremental costs.
+
 - Let Fusion workflows require explicit compiler verification instead of treating runtime tests as proof of compilation.
 
 - Add opt-in composition of exact repair edits supported by distinct generation sources, with deterministic abstention and no test-based selection.

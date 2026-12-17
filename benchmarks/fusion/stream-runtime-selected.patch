@@ -1,0 +1,136 @@
+--- a/worker/proxy-response.ts
++++ b/worker/proxy-response.ts
+@@ -219,2 +219,5 @@
+     }
++    void reader.cancel().catch(() => undefined);
++    reader.releaseLock();
++    return { response };
+   }
+@@ -229,7 +232,19 @@
+       if (eventStream && response.body) return await normalizeFirstSseEvent(response, response.status, operation, native);
+-      const body = await readLimited(response, 64 * 1024, operation);
+-      // Valid native JSON errors are already the wire contract: preserve even
+-      // whitespace and extension fields instead of rebuilding their envelope.
+-      if (native && nativeJsonError(body, native)) return new Response(body, { status: response.status, statusText: response.statusText, headers: response.headers });
+-      return mappedUpstreamError(response, upstreamError(body), response.status, native);
++      const inspected = await inspectJsonError(response, operation);
++      response = inspected.response;
++      const body = inspected.body;
++      if (body === undefined) return native ? response : mappedUpstreamError(response, {}, response.status);
++      if (native && nativeJsonError(body, native)) {
++        const patched = fillNativeMessage(body, upstreamFallback(response));
++        if (patched === body) return response;
++        void response.body?.cancel().catch(() => undefined);
++        const headers = new Headers(response.headers);
++        headers.delete("content-length");
++        return new Response(patched, { status: response.status, statusText: response.statusText, headers });
++      }
++      const mime = response.headers.get("content-type")?.split(";")[0].trim().toLowerCase() ?? "";
++      const details = mime === "application/json" || mime.endsWith("+json") ? upstreamError(body)
++        : mime === "text/plain" ? { message: body.trim().slice(0, 1000) || undefined } : {};
++      void response.body?.cancel().catch(() => undefined);
++      return mappedUpstreamError(response, details, response.status, native);
+     } catch {
+@@ -403,3 +418,3 @@
+   headers.set("content-type", "application/json; charset=utf-8");
+-  const message = upstream.message ?? (response.ok ? "upstream request failed" : response.statusText || "upstream request failed");
++  const message = upstream.message?.trim() ? upstream.message : upstreamFallback(response);
+   const body = native ? nativeErrorEnvelope(native, status, {
+@@ -419,11 +434,49 @@
++function upstreamFallback(response: Response): string {
++  return response.ok ? "upstream sent an error event without error details"
++    : `upstream returned HTTP ${response.status}${response.statusText ? ` ${response.statusText}` : ""} without error details`;
++}
++
++// Locate the message token without serializing any upstream values. Duplicate
++// keys make the interpretation ambiguous, so leave those envelopes untouched.
++function fillNativeMessage(body: string, message: string): string {
++  try {
++    if (JSON.parse(body).error.message.trim()) return body;
++    const tokens = body.match(/"(?:[^"\\]|\\.)*"|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?|true|false|null|[{}\[\]:,]/g)!;
++    let index = 0, offset = 0, target: [number, number] | undefined;
++    function take(): { token: string; start: number } {
++      const token = tokens[index++], start = body.indexOf(token, offset);
++      offset = start + token.length;
++      return { token, start };
++    }
++    function visit(path: string[]): void {
++      const { token, start } = take();
++      if (token === "{" || token === "[") {
++        const close = token === "{" ? "}" : "]", keys = new Set<string>();
++        while (tokens[index] !== close) {
++          let key = "";
++          if (token === "{") {
++            key = JSON.parse(take().token);
++            if (keys.has(key)) throw new Error("duplicate key");
++            keys.add(key); take();
++          }
++          visit([...path, key]);
++          if (tokens[index] !== ",") break;
++          take();
++        }
++        take();
++      } else if (path.length === 2 && path[0] === "error" && path[1] === "message") target = [start, offset];
++    }
++    visit([]);
++    return target ? body.slice(0, target[0]) + JSON.stringify(message) + body.slice(target[1]) : body;
++  } catch { return body; }
++}
++
+ function upstreamError(body: string): NativeErrorDetails {
+   let value: unknown;
+-  try {
+-    const eventData = firstSseData(body);
+-    value = JSON.parse(eventData || body);
+-  } catch { return {}; }
++  try { value = JSON.parse(body); } catch { return {}; }
+   if (!value || typeof value !== "object" || Array.isArray(value)) return {};
+   const error = "error" in value && value.error && typeof value.error === "object" && !Array.isArray(value.error) ? value.error as Record<string, unknown> : value as Record<string, unknown>;
++  const message = "error" in value && typeof value.error === "string" ? value.error : error.message;
+   return {
+-    message: typeof error.message === "string" ? error.message : undefined,
++    message: typeof message === "string" && message.trim() ? message : undefined,
+     type: typeof error.type === "string" ? error.type : undefined,
+@@ -436,34 +489,1 @@
+-function firstSseData(body: string): string | null {
+-  const dataLines: string[] = [];
+-  for (const line of body.split(/\r\n|\r|\n/)) {
+-    if (!line) {
+-      if (dataLines.some((value) => value !== "")) break;
+-      dataLines.length = 0;
+-      continue;
+-    }
+-    if (line.startsWith(":")) continue;
+-    const colon = line.indexOf(":");
+-    const field = colon < 0 ? line : line.slice(0, colon);
+-    if (field !== "data") continue;
+-    let value = colon < 0 ? "" : line.slice(colon + 1);
+-    if (value.startsWith(" ")) value = value.slice(1);
+-    dataLines.push(value);
+-  }
+-  return dataLines.length > 0 ? dataLines.join("\n") : null;
+-}
+-
+-async function readLimited(response: Response, limit: number, operation: HttpOperation): Promise<string> {
+-  if (!response.body) return "";
+-  const reader = response.body.getReader(), decoder = new TextDecoder();
+-  let size = 0, text = "";
+-  try {
+-    while (true) {
+-      const { done, value } = await operation.wait(reader.read());
+-      if (done) break;
+-      size += value.byteLength;
+-      if (size > limit) return "";
+-      text += decoder.decode(value, { stream: true });
+-    }
+-    return text + decoder.decode();
+-  } finally { void reader.cancel(operation.signal.reason).catch(() => undefined); reader.releaseLock(); }
+-}
++
+--- a/worker/proxy.ts
++++ b/worker/proxy.ts
+@@ -1411,3 +1411,3 @@
+     if (isModelDiscovery(selection.endpoint) && error instanceof HttpError) return errorResponse(error.code, error.message, error.status, undefined, error.headers);
+-    return errorResponse("provider_unavailable", `upstream request to provider ${selection.provider.id} failed`, 502, undefined);
++    return errorResponse("provider_unavailable", `upstream request to provider ${selection.provider.id} ${operation.status === "timeout" || (signal.reason instanceof Error && /timeout|timed out|deadline/i.test(signal.reason.name + " " + signal.reason.message)) ? "timed out" : "failed"}`, 502, undefined);
+   }

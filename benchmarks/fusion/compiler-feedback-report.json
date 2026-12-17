@@ -1,0 +1,865 @@
+{
+  "schema": 1,
+  "kind": "compiler-feedback-research",
+  "promotion": false,
+  "prospectiveGainDemonstrated": false,
+  "costBasis": "client-side provider usage estimates, not invoices; excludes review, orchestration, CPU and inference latency",
+  "queue": {
+    "task": "https://github.com/openclaw/clawrouter/pull/1912",
+    "base": "e5d29587287e8f373d960d037fe1a3c0b366c083",
+    "reference": "e790fb357e1e515f1080122f67776f24182a8b9c",
+    "frozenPublic": 27,
+    "expandedPostselectionPublic": 32,
+    "original": 59,
+    "compilerAddedPostselection": true,
+    "compilerFirstFinal": {
+      "compiler": true,
+      "public": 32,
+      "original": 59,
+      "independentSourceAudit": "no P0-P2 findings",
+      "logicalObservedMicros": 9169,
+      "logicalCacheNeutralMicros": 7717,
+      "strongObservedMicros": 55879,
+      "strongCacheNeutralMicros": 46434,
+      "fresh": false
+    },
+    "selectedPatch": "queue-compiler-selected.patch",
+    "selectedPatchSha256": "e5c001779a2c0d68b4a21560875e994be82e67b49cf788579ebc3d838bdc04f4",
+    "strongCompilerQualification": {
+      "exitCode": 0,
+      "passed": true,
+      "candidateSha256": "2c8fee83566b93ca14139a08c86bcb75672e747178710c8b776c431fc6b82c24",
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceResultSha256": "5be5e9df8af7a492e278f49010b9590430d91690a753334406f0011c7405c05f",
+      "addedPostselection": true
+    }
+  },
+  "stream": {
+    "task": "https://github.com/openclaw/clawrouter/pull/1678",
+    "base": "a09c6e1dbdd38cec94ba928cc489e47ecbb56bd8",
+    "reference": "a5bd92ea07f2795e805918f92b2511f424a9971f",
+    "public": 30,
+    "original": 36,
+    "baselinePublic": 10,
+    "referencePublic": 30,
+    "referenceOriginal": 36,
+    "referenceCompiler": true,
+    "profileSha256": "a3fdcc0b15935b6a315636c7414b260b6c9323f5701b7f6e6566be97331064b7",
+    "preservationExclusions": [
+      {
+        "name": "unreadable known HTTP error details keep their generic envelope through the same operation observer",
+        "reason": "The task explicitly changes missing-detail fallback wording; the new fallback is covered by public cases.",
+        "replacement": "All non-wording assertions restored in public test before final freeze"
+      }
+    ],
+    "referenceAccess": "after fixture review and freeze; no reference content sent to models",
+    "freshCascadeAccepted": false,
+    "posthocRepairAccepted": false,
+    "remainingPublicFailure": null,
+    "posthocRuntimePair": {
+      "luna": {
+        "observedMicros": 152550,
+        "cacheNeutralMicros": 129855,
+        "sharedDraftObservedMicros": 150822,
+        "repairObservedMicros": 1728
+      },
+      "sol": {
+        "observedMicros": 178038,
+        "cacheNeutralMicros": 150752,
+        "sharedDraftObservedMicros": 150822,
+        "repairObservedMicros": 27216
+      }
+    },
+    "selectedPatch": "stream-runtime-selected.patch",
+    "selectedPatchSha256": "47217923e913e0845d5fdd453f67d4daa01173235636e3e6f1a0dcb1dc91c01b",
+    "remainingSourceAuditFindings": [
+      "Malformed UTF-8 in native error bodies can be rewritten lossily.",
+      "Timeout-like error text can misclassify caller/upstream failures as a deadline."
+    ],
+    "postselectionAuditDiagnostics": {
+      "tests": 3,
+      "passes": {
+        "base": 1,
+        "luna": 0,
+        "sol": 0,
+        "reference": 1
+      },
+      "resultSha256": "bca64893388491688e350162dc4fc89529fe5eecef453b5eb05e313a5afc65d1",
+      "fixtureSha256": "f256e710d8e3b7b56d3a7c2253b41c586feb307c805759c336048de46318f50d",
+      "originalFrozenScoresUnchanged": true
+    }
+  },
+  "runtime": {
+    "compiler": "TypeScript 7.0.2, Darwin/arm64",
+    "tests": "Node24.22.1, Linux/arm64",
+    "containerImage": "sha256:c59fe23cdf08e526f1fafc05c01fd8af7af45fabdd808faf9c3688299aeb6881",
+    "newModelDownloads": 0,
+    "newComputeAllocations": 0
+  },
+  "stages": [
+    {
+      "kind": "fresh-queue-two-cheap-consensus-and-strong-control",
+      "calls": 3,
+      "costMicros": 65942,
+      "usage": [
+        {
+          "id": "luna",
+          "costMicros": 2967,
+          "cacheNeutralMicros": 2495
+        },
+        {
+          "id": "deepseek",
+          "costMicros": 7096,
+          "cacheNeutralMicros": 7096
+        },
+        {
+          "id": "sol",
+          "costMicros": 55879,
+          "cacheNeutralMicros": 46434
+        }
+      ],
+      "unknownMicros": 0,
+      "failure": null,
+      "stage": "fresh-queue-consensus-v844",
+      "resultSha256": "c12431d66a9179297b7605fe03127cc40047ca74d2fe3a11124dd89083a38fb6",
+      "planSha256": "0641b7d3e8e46fd332688f51491ff45233982354331029585bfeeddc6323a8a7",
+      "ledgerSha256": "8216e084e2ddacb23c6a331121facd73d7b18ebc9570b02e5dcac72598d68790",
+      "grades": {
+        "luna": {
+          "public": 27,
+          "original": 59
+        },
+        "deepseek": null,
+        "sol": {
+          "public": 27,
+          "original": 59
+        },
+        "consensus": null
+      },
+      "consensusReason": "no-supported-edits"
+    },
+    {
+      "kind": "post-hoc-cheap-repair-after-source-audit-diagnostics",
+      "calls": 1,
+      "costMicros": 2892,
+      "usage": [
+        {
+          "id": "worker",
+          "costMicros": 2892,
+          "cacheNeutralMicros": 2397
+        }
+      ],
+      "unknownMicros": 0,
+      "failure": null,
+      "stage": "queue-cheap-repair-v847",
+      "resultSha256": "c6a05dfedc6e7b7b9ba70010bef61329bb8ed0b8e4aa7d049fc4f487808df06c",
+      "planSha256": "24161fdcfe578210dc1ed47cd6f3cbf47d615b6d7720aacaf805c1bc097d06a4",
+      "ledgerSha256": "15009b754925bacae0b78c80507684b5c8c7f242b50b16e784823aa25e3f3655",
+      "public": {
+        "id": "queue-cheap-v847-diagnostic",
+        "tests": 30,
+        "pass": 30,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "candidateSha256": "bdbb68150cfb8e80ed8147b28cb178656b006df22adb0ab69d0db93450bb4006",
+        "stdoutSha256": "3b406ffc97a4c144a4b1227c0f2a6a238a6e8172d780d91873191673ed3c36a9",
+        "containerAbsent": true,
+        "verdict": {
+          "valid": true,
+          "passed": true,
+          "assertions": 30
+        }
+      },
+      "original": {
+        "id": "queue-cheap-v847-original",
+        "preservation": true,
+        "exitCode": 0,
+        "tests": 59,
+        "pass": 59,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "verdict": {
+          "valid": true,
+          "passed": true,
+          "assertions": 59
+        },
+        "candidateSha256": "bdbb68150cfb8e80ed8147b28cb178656b006df22adb0ab69d0db93450bb4006",
+        "stdoutSha256": "b23533824f0945816304fe263220ac82858fae3474bce9546fc8054385ab494c",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceUnchanged": true,
+        "containerAbsent": true
+      },
+      "rejection": null
+    },
+    {
+      "kind": "post-hoc-metered-short-review-cheap-repair",
+      "calls": 2,
+      "costMicros": 53746,
+      "usage": [
+        {
+          "id": "critic",
+          "costMicros": 51224,
+          "cacheNeutralMicros": 41652
+        },
+        {
+          "id": "worker",
+          "costMicros": 2522,
+          "cacheNeutralMicros": 2036
+        }
+      ],
+      "unknownMicros": 0,
+      "failure": null,
+      "stage": "queue-metered-review-v848",
+      "resultSha256": "fe9f0c086c230ab2467cf47d6d02228442d5a58a79bae5bdabd2d981594221cd",
+      "planSha256": "254e2ceb424ee8a58590090e7b7c8d4dc1daa6475b677d6fd011f8849460961e",
+      "ledgerSha256": "984c68e330f5164827e1bcc05e8aff6a78b9647b667e5c3e8c90b29c4acd8040",
+      "public": {
+        "id": "queue-review-v848-diagnostic",
+        "tests": 30,
+        "pass": 28,
+        "fail": 2,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "candidateSha256": "e76d0163c5c64f032f5989629006c7771eb9adb2efaef5d1c8482c5625926126",
+        "stdoutSha256": "fcdd70ac380f8f6d81c37c02d2ee53b98af43cfdbd37d6d5cff642d27f7b34cc",
+        "containerAbsent": true,
+        "verdict": {
+          "valid": true,
+          "passed": false,
+          "assertions": 30
+        }
+      },
+      "original": null,
+      "rejection": null
+    },
+    {
+      "kind": "post-hoc-focused-metered-review-cheap-repair",
+      "calls": 2,
+      "costMicros": 13346,
+      "usage": [
+        {
+          "id": "critic",
+          "costMicros": 10884,
+          "cacheNeutralMicros": 8980
+        },
+        {
+          "id": "worker",
+          "costMicros": 2462,
+          "cacheNeutralMicros": 1981
+        }
+      ],
+      "unknownMicros": 0,
+      "failure": null,
+      "stage": "queue-focused-review-v852",
+      "resultSha256": "fe70590bf277802e8a2f5344fe3616bc4ec54187dc0c9c8267f71c8bc9690153",
+      "planSha256": "3ed35a1bec55cc61c03b2c8fecbc1b8587260d7f4622d465dd943387f3ad298a",
+      "ledgerSha256": "452fb2df87596169f46a802e4e8d252bea51b9e326e2d78ac019aa37e35cf9b2",
+      "public": null,
+      "original": null,
+      "rejection": "source_anchor_not_unique"
+    },
+    {
+      "kind": "post-hoc-focused-medium-review-cheap-repair",
+      "calls": 2,
+      "costMicros": 14417,
+      "usage": [
+        {
+          "id": "critic",
+          "costMicros": 11954,
+          "cacheNeutralMicros": 10050
+        },
+        {
+          "id": "worker",
+          "costMicros": 2463,
+          "cacheNeutralMicros": 1982
+        }
+      ],
+      "unknownMicros": 0,
+      "failure": null,
+      "stage": "queue-focused-medium-v853",
+      "resultSha256": "6c46d489a0421741e184eacb0d3a1a8ef94dc61240f6d4ff884b4aed8f9e47db",
+      "planSha256": "9f4d777e9aff1db7f37d4650eaf017cc22f3b5f37758dc1766de6d77ee7582c3",
+      "ledgerSha256": "ecdf60ef052edbdeec33b3c1e91d0b6e5c189dfba2d901c6ff5c9aea6ff4c874",
+      "public": {
+        "id": "queue-focused-medium-v853-diagnostic",
+        "tests": 32,
+        "pass": 28,
+        "fail": 4,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "candidateSha256": "e76d0163c5c64f032f5989629006c7771eb9adb2efaef5d1c8482c5625926126",
+        "stdoutSha256": "b535f2a54c467b370c79dbf75e62efd9d77ba22b4a08a55e7624fbdd05c7b41d",
+        "containerAbsent": true,
+        "verdict": {
+          "valid": true,
+          "passed": false,
+          "assertions": 32
+        }
+      },
+      "original": null,
+      "rejection": null
+    },
+    {
+      "kind": "post-hoc-bounded-distinct-review-cheap-repair",
+      "calls": 4,
+      "costMicros": 37705,
+      "usage": [
+        {
+          "id": "critic-0",
+          "costMicros": 11434,
+          "cacheNeutralMicros": 9506
+        },
+        {
+          "id": "critic-1",
+          "costMicros": 12814,
+          "cacheNeutralMicros": 10834
+        },
+        {
+          "id": "critic-2",
+          "costMicros": 10926,
+          "cacheNeutralMicros": 8886
+        },
+        {
+          "id": "worker",
+          "costMicros": 2531,
+          "cacheNeutralMicros": 2047
+        }
+      ],
+      "unknownMicros": 0,
+      "failure": null,
+      "stage": "queue-diverse-review-v854",
+      "resultSha256": "2e7a98718c72a1d65b508fd77d374bfec5b2b37648e90b39897c8ba60e9405b0",
+      "planSha256": "8a29ff48d1a47f42459bb11f5c431c9575886d09be8e671e1a4c1cedd8742156",
+      "ledgerSha256": "0a5c7e360f1fcfeefc4eaffd84cf94059afdfa554f53408290c66c85ea5f694d",
+      "public": {
+        "id": "queue-diverse-v854-diagnostic",
+        "tests": 32,
+        "pass": 28,
+        "fail": 4,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "candidateSha256": "881e22b965f807933fefecf61964325cdbcbe3b65ebd854f7f7fe60a73571198",
+        "stdoutSha256": "cf9715e94e20d921b3eca9f41e094876355f1c8c6f93d67fe6be420067ad5870",
+        "containerAbsent": true,
+        "verdict": {
+          "valid": true,
+          "passed": false,
+          "assertions": 32
+        }
+      },
+      "original": null,
+      "rejection": null
+    },
+    {
+      "kind": "posthoc-compiler-first-cheap-repair",
+      "calls": 2,
+      "costMicros": 6202,
+      "usage": [
+        {
+          "id": "repair-0",
+          "costMicros": 2790,
+          "cacheNeutralMicros": 2308
+        },
+        {
+          "id": "repair-1",
+          "costMicros": 3412,
+          "cacheNeutralMicros": 2914
+        }
+      ],
+      "unknownMicros": 0,
+      "failure": null,
+      "stage": "queue-compiler-feedback-v856",
+      "resultSha256": "4cca5fa6daf9802ee69ddc003dd49e7a50003c48e7e0b5c02c64cce408d9731e",
+      "planSha256": "42c61c05f7b6268b74622dbd16a1cd7e6b0ac272900d1e0d1c3c2b32c6388493",
+      "ledgerSha256": "599e4a6569a9c717d1cf5f258c74c8d88dc58994e47ecfc1c45df0c470086fe9",
+      "rounds": [
+        {
+          "round": 0,
+          "normalization": [],
+          "compiler": {
+            "kind": "typescript-qualification",
+            "passed": true,
+            "exitCode": 0,
+            "candidateSha256": "b0781df48237b1d5fba44c218c6c2005a3c45387e5ef9fa889b46036154705aa",
+            "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "compilerVersion": "7.0.2",
+            "platform": "Darwin/arm64",
+            "elapsedMs": 810,
+            "diagnostics": [],
+            "workRemoved": true
+          },
+          "diagnostics": {
+            "id": "compiler-v856-0",
+            "tests": 32,
+            "pass": 27,
+            "fail": 5,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0,
+            "candidateSha256": "b0781df48237b1d5fba44c218c6c2005a3c45387e5ef9fa889b46036154705aa",
+            "stdoutSha256": "2d8b0a80927de221d238a4410b969adc954644a95a825e956e19981d6c07ecf5",
+            "containerAbsent": true,
+            "verdict": {
+              "valid": true,
+              "passed": false,
+              "assertions": 32
+            }
+          }
+        },
+        {
+          "round": 1,
+          "normalization": [],
+          "compiler": {
+            "kind": "typescript-qualification",
+            "passed": true,
+            "exitCode": 0,
+            "candidateSha256": "44b8cecef4bc20b8542e2a2a856e085d1a5dba22770125bcf80edff6f85ea0a4",
+            "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "compilerVersion": "7.0.2",
+            "platform": "Darwin/arm64",
+            "elapsedMs": 802,
+            "diagnostics": [],
+            "workRemoved": true
+          },
+          "diagnostics": {
+            "id": "compiler-v856-1",
+            "tests": 32,
+            "pass": 32,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0,
+            "candidateSha256": "44b8cecef4bc20b8542e2a2a856e085d1a5dba22770125bcf80edff6f85ea0a4",
+            "stdoutSha256": "96e8bb26a941560979a16d53f3670e7ac5d311d893917da9e5bd9792fba2b912",
+            "containerAbsent": true,
+            "verdict": {
+              "valid": true,
+              "passed": true,
+              "assertions": 32
+            }
+          }
+        }
+      ],
+      "original": {
+        "id": "compiler-v856-original",
+        "preservation": true,
+        "exitCode": 0,
+        "tests": 59,
+        "pass": 59,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "verdict": {
+          "valid": true,
+          "passed": true,
+          "assertions": 59
+        },
+        "candidateSha256": "44b8cecef4bc20b8542e2a2a856e085d1a5dba22770125bcf80edff6f85ea0a4",
+        "stdoutSha256": "6f55c09e56f6afb7c0598cb84eae35c772a04e4680e75fba15f3e00a4d14d037",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceUnchanged": true,
+        "containerAbsent": true
+      },
+      "grades": null,
+      "control": {}
+    },
+    {
+      "kind": "fresh-compiler-first-cheap-cascade",
+      "calls": 4,
+      "costMicros": 155567,
+      "usage": [
+        {
+          "id": "luna-0",
+          "costMicros": 9710,
+          "cacheNeutralMicros": 8587
+        },
+        {
+          "id": "luna-1",
+          "costMicros": 9256,
+          "cacheNeutralMicros": 8133
+        },
+        {
+          "id": "luna-2",
+          "costMicros": 8797,
+          "cacheNeutralMicros": 7638
+        },
+        {
+          "id": "sol-control",
+          "costMicros": 127804,
+          "cacheNeutralMicros": 105350
+        }
+      ],
+      "unknownMicros": 0,
+      "failure": null,
+      "stage": "stream-compiler-cascade-v859",
+      "resultSha256": "c9993ae879b8c32a36863215e62196796366dd4c13ff41626bba79b810f2960b",
+      "planSha256": "49852b22d3750e4af02dd0d36879876667edc0645ce6bb558dd128ed90c44077",
+      "ledgerSha256": "2f2139be85d6f6f85fa67e58cbf866e13b3939a8f3d0ee84ec1736eeffc2e527",
+      "rounds": [
+        {
+          "id": "stream-v859-luna-0",
+          "rejection": "Expected values to be strictly equal:"
+        },
+        {
+          "id": "stream-v859-luna-1",
+          "normalization": [],
+          "compiler": {
+            "kind": "typescript-qualification",
+            "passed": false,
+            "exitCode": 1,
+            "candidateSha256": "83558b76bc94173eef5971c9d77c2ef02049cacc94ea42451a0bf5e6e642b838",
+            "stdoutSha256": "e38525a31a0c060ada249572fa3a06d06f57be481f8c9ed7a2021a064174a4e3",
+            "compilerVersion": "7.0.2",
+            "platform": "Darwin/arm64",
+            "elapsedMs": 755,
+            "diagnostics": [
+              "worker/proxy-response.ts(236,50): error TS2345: Argument of type 'string' is not assignable to parameter of type 'NativeErrorContext'.",
+              "worker/proxy-response.ts(438,43): error TS6133: 'native' is declared but its value is never read.",
+              "worker/proxy-response.ts(522,10): error TS6133: 'firstSseData' is declared but its value is never read.",
+              "worker/proxy-response.ts(541,16): error TS6133: 'readLimited' is declared but its value is never read.",
+              "worker/proxy.ts(1401,9): error TS2304: Cannot find name 'requestDeadlineExpired'."
+            ],
+            "workRemoved": true
+          },
+          "public": null
+        },
+        {
+          "id": "stream-v859-luna-2",
+          "rejection": "source_anchor_mismatch"
+        }
+      ],
+      "original": null,
+      "grades": {
+        "cheap": null,
+        "control": {
+          "original": {
+            "id": "stream-v859-control-original",
+            "preservation": true,
+            "exitCode": 0,
+            "tests": 36,
+            "pass": 36,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0,
+            "verdict": {
+              "valid": true,
+              "passed": true,
+              "assertions": 36
+            },
+            "candidateSha256": "3e15ffd161f9f8396c84d197750290f04530783c7d7ebb21ec6101bcf46a2a61",
+            "stdoutSha256": "747ad2fdd3b22fa947a8bcacb5dfc553841e46ad10d5a73ecd028c5970cb67ac",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "sourceUnchanged": true,
+            "containerAbsent": true
+          },
+          "accepted": false
+        },
+        "policy": null,
+        "policyCostMicros": 155567,
+        "policyCacheNeutralMicros": 129708,
+        "fallback": true
+      },
+      "control": {
+        "normalization": [],
+        "compiler": {
+          "kind": "typescript-qualification",
+          "passed": false,
+          "exitCode": 1,
+          "candidateSha256": "3e15ffd161f9f8396c84d197750290f04530783c7d7ebb21ec6101bcf46a2a61",
+          "stdoutSha256": "9e30d16b841ba100c8ddae42c1b26d7388e477c853cda1736c0ba8765a6f7fdf",
+          "compilerVersion": "7.0.2",
+          "platform": "Darwin/arm64",
+          "elapsedMs": 882,
+          "diagnostics": [
+            "worker/proxy-response.ts(486,10): error TS6133: 'firstSseData' is declared but its value is never read.",
+            "worker/proxy-response.ts(505,16): error TS6133: 'readLimited' is declared but its value is never read."
+          ],
+          "workRemoved": true
+        },
+        "public": null
+      }
+    },
+    {
+      "kind": "posthoc-local-compiler-repair-pair",
+      "calls": 2,
+      "costMicros": 26913,
+      "usage": [
+        {
+          "id": "luna",
+          "costMicros": 3895,
+          "cacheNeutralMicros": 3659
+        },
+        {
+          "id": "sol",
+          "costMicros": 23018,
+          "cacheNeutralMicros": 23018
+        }
+      ],
+      "unknownMicros": 0,
+      "failure": null,
+      "stage": "stream-local-compiler-repair-v860",
+      "resultSha256": "c0b9cfba3e0a6b91ea7c2af3faab47203ac6a1799903f59ff69a2248c4aa484b",
+      "planSha256": "7310da1481a596d12dc8b7ead2b2be9504a9d678ec094e2963f861a5fc25d046",
+      "ledgerSha256": "1a04cfc8bf247d015738f537b757fbc3412acc0d764ede3772b9397798be3fee",
+      "candidates": {
+        "luna": {
+          "normalization": [],
+          "compiler": {
+            "kind": "typescript-qualification",
+            "passed": false,
+            "exitCode": 1,
+            "candidateSha256": "b08009788afd66fe0821952a5f51077dd13c73b3cdb840b7733c093b3d33fefb",
+            "stdoutSha256": "77815a9fe94a472dc2a7e5bdc70050e86c15fc234493fb1b8feccfe9ef1178e8",
+            "compilerVersion": "7.0.2",
+            "platform": "Darwin/arm64",
+            "elapsedMs": 516,
+            "diagnostics": [
+              "worker/proxy-response.ts(480,68): error TS1005: ',' expected.",
+              "worker/proxy-response.ts(480,74): error TS1005: ',' expected.",
+              "worker/proxy-response.ts(480,124): error TS1002: Unterminated string literal.",
+              "worker/proxy-response.ts(481,5): error TS1005: ':' expected.",
+              "worker/proxy-response.ts(481,10): error TS1005: ',' expected.",
+              "worker/proxy-response.ts(481,17): error TS1005: ',' expected."
+            ],
+            "workRemoved": true
+          },
+          "public": null,
+          "accepted": false
+        },
+        "sol": {
+          "normalization": [],
+          "compiler": {
+            "kind": "typescript-qualification",
+            "passed": true,
+            "exitCode": 0,
+            "candidateSha256": "b8d03e8ce4c9824742d513eaccf52cff854845f48cef3c862f36a310cc5ec78f",
+            "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "compilerVersion": "7.0.2",
+            "platform": "Darwin/arm64",
+            "elapsedMs": 748,
+            "diagnostics": [],
+            "workRemoved": true
+          },
+          "public": {
+            "id": "stream-v860-sol",
+            "preservation": false,
+            "exitCode": 1,
+            "tests": 30,
+            "pass": 29,
+            "fail": 1,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0,
+            "verdict": {
+              "valid": true,
+              "passed": false,
+              "assertions": 30
+            },
+            "candidateSha256": "b8d03e8ce4c9824742d513eaccf52cff854845f48cef3c862f36a310cc5ec78f",
+            "stdoutSha256": "3687a9405703d473356b53179b09bf34bdf5cea2792eb1fd7266c36c06d1b1bf",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "sourceUnchanged": true,
+            "containerAbsent": true
+          },
+          "accepted": false
+        }
+      },
+      "logicalCosts": {
+        "luna": {
+          "observedMicros": 131699,
+          "cacheNeutralMicros": 109009,
+          "sharedDraftObservedMicros": 127804,
+          "repairObservedMicros": 3895
+        },
+        "sol": {
+          "observedMicros": 150822,
+          "cacheNeutralMicros": 128368,
+          "sharedDraftObservedMicros": 127804,
+          "repairObservedMicros": 23018
+        }
+      }
+    },
+    {
+      "kind": "posthoc-public-runtime-repair-pair",
+      "calls": 2,
+      "costMicros": 28944,
+      "usage": [
+        {
+          "id": "luna",
+          "costMicros": 1728,
+          "cacheNeutralMicros": 1487
+        },
+        {
+          "id": "sol",
+          "costMicros": 27216,
+          "cacheNeutralMicros": 22384
+        }
+      ],
+      "unknownMicros": 0,
+      "failure": null,
+      "logicalCosts": {
+        "luna": {
+          "observedMicros": 152550,
+          "cacheNeutralMicros": 129855,
+          "sharedDraftObservedMicros": 150822,
+          "repairObservedMicros": 1728
+        },
+        "sol": {
+          "observedMicros": 178038,
+          "cacheNeutralMicros": 150752,
+          "sharedDraftObservedMicros": 150822,
+          "repairObservedMicros": 27216
+        }
+      },
+      "stage": "stream-runtime-repair-v861",
+      "resultSha256": "9ee8ba08e54ba1d9686b421a16942c1645cc6e68048fd88b0b9d223dc8dd237d",
+      "planSha256": "49d67128b5956566761e28b42884118a7389357437d340ba082aee66d5bcede4",
+      "ledgerSha256": "20cc4ab6ff2c3cb19c3eae704727d746653f617eed1f7ffb8d8478da509d7624",
+      "candidates": {
+        "luna": {
+          "normalization": [],
+          "compiler": {
+            "kind": "typescript-qualification",
+            "passed": true,
+            "exitCode": 0,
+            "candidateSha256": "6632d5b9b04aefd5fa35276d6f129a0b18c102bea03b2ea42bb234cbfece0994",
+            "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "compilerVersion": "7.0.2",
+            "platform": "Darwin/arm64",
+            "elapsedMs": 1430,
+            "diagnostics": [],
+            "workRemoved": true
+          },
+          "public": {
+            "id": "stream-v861-luna",
+            "preservation": false,
+            "exitCode": 0,
+            "tests": 30,
+            "pass": 30,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0,
+            "verdict": {
+              "valid": true,
+              "passed": true,
+              "assertions": 30
+            },
+            "candidateSha256": "6632d5b9b04aefd5fa35276d6f129a0b18c102bea03b2ea42bb234cbfece0994",
+            "stdoutSha256": "f12916cbbda8e3b2e689c5186d49c983d9b23cae9ce0d12d561651811367bc9a",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "sourceUnchanged": true,
+            "containerAbsent": true
+          },
+          "original": {
+            "id": "stream-v861-luna-original",
+            "preservation": true,
+            "exitCode": 0,
+            "tests": 36,
+            "pass": 36,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0,
+            "verdict": {
+              "valid": true,
+              "passed": true,
+              "assertions": 36
+            },
+            "candidateSha256": "6632d5b9b04aefd5fa35276d6f129a0b18c102bea03b2ea42bb234cbfece0994",
+            "stdoutSha256": "6050f5cafde05dd5e860249ddc2507f62537d9a8bf299a272b05322861b7b3eb",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "sourceUnchanged": true,
+            "containerAbsent": true
+          },
+          "runtimeGatePassed": true,
+          "accepted": false
+        },
+        "sol": {
+          "normalization": [],
+          "compiler": {
+            "kind": "typescript-qualification",
+            "passed": true,
+            "exitCode": 0,
+            "candidateSha256": "568380242f917cfb3fdb1dece5614a37d670f97bd829793ceaadff65da02a639",
+            "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "compilerVersion": "7.0.2",
+            "platform": "Darwin/arm64",
+            "elapsedMs": 954,
+            "diagnostics": [],
+            "workRemoved": true
+          },
+          "public": {
+            "id": "stream-v861-sol",
+            "preservation": false,
+            "exitCode": 0,
+            "tests": 30,
+            "pass": 30,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0,
+            "verdict": {
+              "valid": true,
+              "passed": true,
+              "assertions": 30
+            },
+            "candidateSha256": "568380242f917cfb3fdb1dece5614a37d670f97bd829793ceaadff65da02a639",
+            "stdoutSha256": "32712fa996ca19fb96d071a9738e4c8946b0086c45c22ea8f365939357184113",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "sourceUnchanged": true,
+            "containerAbsent": true
+          },
+          "original": {
+            "id": "stream-v861-sol-original",
+            "preservation": true,
+            "exitCode": 0,
+            "tests": 36,
+            "pass": 36,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0,
+            "verdict": {
+              "valid": true,
+              "passed": true,
+              "assertions": 36
+            },
+            "candidateSha256": "568380242f917cfb3fdb1dece5614a37d670f97bd829793ceaadff65da02a639",
+            "stdoutSha256": "79ac3d14b468ca17d7b10eb97fb2b6f113da4f24e00b9bdad7cda0c814d3296a",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "sourceUnchanged": true,
+            "containerAbsent": true
+          },
+          "runtimeGatePassed": true,
+          "accepted": false
+        }
+      },
+      "sourceAudit": {
+        "findings": [
+          "Malformed UTF-8 in native error bodies can be rewritten lossily.",
+          "Timeout-like error text can misclassify caller/upstream failures as a deadline."
+        ],
+        "accepted": false,
+        "appliesTo": [
+          "luna",
+          "sol"
+        ]
+      }
+    }
+  ],
+  "reportedCalls": 24,
+  "reportedCostMicros": 405674,
+  "campaignRemainingMicros": 38967609,
+  "newUnknownMicros": 0,
+  "rawArtifacts": "Raw model receipts and local execution captures are not published; hashes bind the retained study artifacts."
+}
