@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Clarify that line-number display labels must be omitted from Fusion line-range replacement text.
+
 - Support line-range edits in Fusion mentor revisions, using the same validated boundaries as scoped drafts.
 
 - Complete the fresh Day.js critic-context cohort with unchanged candidates, explicit exclusions and shared-cost accounting.

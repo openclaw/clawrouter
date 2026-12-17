@@ -182,7 +182,7 @@ export async function runGatewayMentoredRepair({transport, pricing, ledger, tria
           response_format: {type: 'json_schema', json_schema: {name: 'mentor_revision', strict: true,
             schema: editFormat === 'line-range' ? createLineEditSchema(scope) : createAnchoredEditSchema(scope)}},
           messages: [{role: 'system', content: editFormat === 'line-range'
-            ? 'Implement the grounded review findings and fix any public verification failures. Return only JSON line-range edits against the current candidate. startLine and endLine are inclusive current source line numbers. Replace complete lines, preserving unrelated behavior, whitespace and line endings.'
+            ? 'Implement the grounded review findings and fix any public verification failures. Return only JSON line-range edits against the current candidate. startLine and endLine are inclusive current source line numbers. Replace complete lines, preserving unrelated behavior, whitespace and line endings. Source is displayed as lineNumber|content; that prefix is only a display label. Never include the line number or | prefix in replacement text.'
             : 'Implement the grounded review findings and fix any public verification failures. Return only JSON anchored edits against the current candidate. Preserve unrelated behavior and copy exact source whitespace.'},
             {role: 'user', content: JSON.stringify({instruction, editableFiles: anchoredSources(scope, artifact), findings, feedback})}]};
         const called = await call(stage, body, callSignal), parsed = decode(called.receipt, stage);
