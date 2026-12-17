@@ -119,3 +119,11 @@ failed revision changed the quoted lines, the original findings are stale and
 cannot authorize a further paid repair. Unique-search relocation is incompatible
 with this mode; use the displayed absolute coordinates. Other defaults and
 provider-error behavior are unchanged.
+
+Set `maxRevisionContextBytes` (512–131072) to bound the complete revision request
+independently of the critic's `maxContextBytes`. For example, a 32768-byte critic
+can diagnose a full candidate while an 8192-byte revision cap keeps the small
+worker request bounded. Both request and transformed wire sizes must fit before
+reservation. This also works for full-file revisions. Omission or `null` retains
+the existing behavior: windowed revisions inherit the critic cap and full-file
+revisions have no additional local cap.

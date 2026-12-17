@@ -903,6 +903,7 @@ test('CLI forwards optional finding indentation normalization with canonical sou
 test('CLI bounds mentor revisions to configured finding windows', async t => {
   const f = await mentorFixture(t), calls = [];
   f.config.mentor.revisionContextLines = 0;
+  f.config.mentor.maxRevisionContextBytes = 8192;
   await writeJson(f.configPath, f.config);
   const summary = await runScopedRepairFromConfig({...f, fetcher: mentorFetcher((body, name) => {
     if (name === 'grounded_review') return mentorResponse(body, {findings: [
@@ -917,12 +918,23 @@ test('CLI bounds mentor revisions to configured finding windows', async t => {
   assert.equal(calls.length, 4);
   const result = await json(join(f.outputDirectory, 'result.json'));
   assert.equal(result.mentor.revisionContext.contextLines, 0);
+  assert.equal(result.mentor.revisionContext.maxBytes, 8192);
 });
 
 test('CLI rejects invalid finding windows before output or spending', async t => {
   for (const value of [-1, 21, '0', 0.5]) {
     const f = await mentorFixture(t);
     f.config.mentor.revisionContextLines = value;
+    await writeJson(f.configPath, f.config);
+    await assert.rejects(runScopedRepairFromConfig({...f, fetcher: () => assert.fail('no dispatch')}), /invalid_scoped_config/);
+    await assert.rejects(readFile(join(f.outputDirectory, 'ledger.json')), /ENOENT/);
+  }
+});
+
+test('CLI rejects invalid revision caps before output or spending', async t => {
+  for (const value of [511, 131073, '8192', 8192.5]) {
+    const f = await mentorFixture(t);
+    f.config.mentor.maxRevisionContextBytes = value;
     await writeJson(f.configPath, f.config);
     await assert.rejects(runScopedRepairFromConfig({...f, fetcher: () => assert.fail('no dispatch')}), /invalid_scoped_config/);
     await assert.rejects(readFile(join(f.outputDirectory, 'ledger.json')), /ENOENT/);
