@@ -1,0 +1,139 @@
+--- a/shared/subscription-pool.ts
++++ b/shared/subscription-pool.ts
+@@ -43,7 +43,7 @@
+   if (!grant.usable) return "credential_unavailable";
+   const state = { observedAt: grant.quotaObservedAt ?? "", cooldownUntil: grant.cooldownUntil, windows: grant.quotaWindows };
+   if (grantCoolingDown(state, now)) return "cooldown";
+-  const quota = grantQuotaExclusionReason(state, model, grant.kind === "subscription" ? policy.grantRouting.includedQuotaReservePercent ?? 0 : 0, grant.kind === "subscription", now);
++  const quota = grantQuotaExclusionReason(state, model, 0, false, now);
+   if (quota) return quota;
+   if (modelEligibility(grant, model, policy, now) === "stale") return grant.quotaWindows.some(window => windowApplies(window, model) && quotaFree(window, now) !== null) ? "stale_quota" : "quota_unknown";
+   return null;
+@@ -54,7 +54,7 @@
+   if (!grant.usable || grant.credentialStatus === "reauth_required") return "reauth_required";
+   if (policy.enabled === false || !grant.enabled) return "exhausted";
+   if (grantCoolingDown(state, now)) return "cooldown";
+-  if (grantQuotaExhausted(state, model, grant.kind === "subscription" ? policy.grantRouting.includedQuotaReservePercent ?? 0 : 0, grant.kind === "subscription", now)) return "exhausted";
++  if (grantQuotaExhausted(state, model, 0, false, now)) return "exhausted";
+   if (policy.grantRouting.staleState === "deny" && !grantRuntimeFresh(state, policy.grantRouting.staleAfterSeconds * 1000, now, model)) return "stale";
+   return "eligible";
+ }
+--- a/worker/grant-eligibility.ts
++++ b/worker/grant-eligibility.ts
+@@ -1,4 +1,4 @@
+-import { grantQuotaExclusionReason, grantCoolingDown, grantQuotaExhausted, grantQuotaResetAt, grantRuntimeFresh } from "../shared/grant-quota.ts";
++import { grantQuotaExclusionReason, grantCoolingDown, grantQuotaExhausted, grantRuntimeFresh, windowApplies } from "../shared/grant-quota.ts";
+ import { vertexSigningCredentialPresent } from "./vertex-anthropic-binding.ts";
+ import { validGrantSegment } from "./grant-routing.ts";
+ import { HttpError } from "./http-error.ts";
+@@ -48,7 +48,7 @@
+   return value == null || (!Array.isArray(value) && typeof value === "object" && Object.entries(value).every(([name, secret]) => /^[A-Za-z0-9_.-]{1,128}$/.test(name) && typeof secret === "string" && secret.trim().length > 0));
+ }
+ 
+-export interface GrantCandidates { available: SelectedGrant[]; hasConfiguredGrant: boolean; recovering?: Array<{ entry: SelectedGrant; atMs: number }> }
++export interface GrantCandidates { available: SelectedGrant[]; hasConfiguredGrant: boolean; reserveDraining?: boolean; recovering?: Array<{ entry: SelectedGrant; atMs: number }> }
+ 
+ // Candidate metadata only. The private owner must still prove its original
+ // device/account binding; this does not make generic materialization usable.
+@@ -88,6 +88,7 @@
+   const eligibilityRestricted = Object.prototype.hasOwnProperty.call(routing.eligibleGrants, providerId);
+   const eligibleRefs = routing.eligibleGrants[providerId] ?? [];
+   const recovering: Array<{ entry: SelectedGrant; atMs: number }> = [];
++  const draining: SelectedGrant[] = [];
+   const available = configured.filter((entry) => {
+     // Keep configured-pool presence (and pinned owner error semantics) even
+     // when refresh cannot currently produce a dispatchable access token.
+@@ -101,20 +102,34 @@
+     if (routing.staleState === "deny" && !grantRuntimeFresh(entry.runtimeState, routing.staleAfterSeconds * 1_000, nowMs, requirement?.model)) { onExcluded?.("quota_not_fresh"); return false; }
+     const subscription = entry.grant.kind === "subscription", reserve = subscription ? routing.includedQuotaReservePercent : 0;
+     const cooling = grantCoolingDown(entry.runtimeState, nowMs);
+-    const exhausted = grantQuotaExhausted(entry.runtimeState, requirement?.model, reserve, subscription, nowMs);
+-    if (!cooling && !exhausted) return true;
+-    onExcluded?.(cooling ? entry.runtimeState!.lastSignal === "authentication" ? "authentication" : "cooldown" : grantQuotaExclusionReason(entry.runtimeState, requirement?.model, reserve, subscription, nowMs)!);
++    const reserveExhausted = grantQuotaExhausted(entry.runtimeState, requirement?.model, reserve, true, nowMs);
++    const exhausted = grantQuotaExhausted(entry.runtimeState, requirement?.model, 0, true, nowMs);
++    if (!cooling && !exhausted) {
++      if (reserveExhausted) draining.push(entry);
++      else return true;
++    } else {
++      onExcluded?.(cooling ? entry.runtimeState!.lastSignal === "authentication" ? "authentication" : "cooldown" : grantQuotaExclusionReason(entry.runtimeState, requirement?.model, 0, true, nowMs)!);
++    }
++    if (!cooling && !exhausted) return false;
+     // Only time-limited exclusions remain. Record when the last one lifts;
+     // an exhausted window without a published reset has no known recovery.
+     // A failed credential (401/403) is not repaired by waiting out its cooldown.
+     if (cooling && entry.runtimeState!.lastSignal === "authentication") return false;
+-    const resetAt = exhausted ? grantQuotaResetAt(entry.runtimeState, requirement?.model, reserve, subscription, nowMs) : 0;
++    const resetAt = exhausted ? entry.runtimeState!.windows
++      .filter(window => windowApplies(window, requirement?.model) && window.remaining === 0
++        && window.resetAt && Number.isFinite(Date.parse(window.resetAt)) && Date.parse(window.resetAt) > nowMs)
++      .reduce<number | null>((earliest, window) => Math.min(earliest ?? Infinity, Date.parse(window.resetAt!)), null) : 0;
+     const atMs = resetAt == null ? null : Math.max(resetAt, cooling ? Date.parse(entry.runtimeState!.cooldownUntil!) : 0);
+     if (atMs != null && (routing.staleState !== "deny" || grantRuntimeFresh(entry.runtimeState, routing.staleAfterSeconds * 1_000, atMs, requirement?.model))) recovering.push({ entry, atMs });
+     return false;
+   });
++  // Keep the reserve as a soft floor: normal-capacity grants win, and only
++  // when none remain may a usable grant drain below that floor. Configured
++  // environment fallback retains precedence over reserve draining.
++  const reserveDraining = !available.length && !routing.environmentFallback && draining.length > 0;
++  if (reserveDraining) available.push(...draining);
+   // Transport filtering must not reopen environment auth for a configured pool.
+-  return { available, recovering, hasConfiguredGrant: configured.length > 0 || !!routing.sharedGrants?.[providerId]?.length || eligibilityRestricted || routing.staleState === "deny" || typeof pinnedKey === "string" };
++  return { available, recovering, reserveDraining, hasConfiguredGrant: configured.length > 0 || !!routing.sharedGrants?.[providerId]?.length || eligibilityRestricted || routing.staleState === "deny" || typeof pinnedKey === "string" };
+ }
+ 
+ export function currentGrantRuntime(grant: UpstreamGrant, state: GrantRuntimeState | null | undefined): GrantRuntimeState | null {
+@@ -132,6 +147,13 @@
+   return typeof grant.weight === "number" && Number.isFinite(grant.weight) && grant.weight > 0 && grant.weight <= 1_000_000 ? grant.weight : DEFAULT_GRANT_WEIGHT;
+ }
+ 
++export function grantChoiceThresholds(routing: GrantRoutingPolicy, reserveDraining = false): { switchAtUsedPercent: number; hysteresisPercent: number } {
++  const reserve = reserveDraining ? Math.max(0, Math.min(100, routing.includedQuotaReservePercent ?? 0)) : 0;
++  return reserve > 0
++    ? { switchAtUsedPercent: 100 - reserve + routing.switchAtUsedPercent * reserve / 100, hysteresisPercent: routing.hysteresisPercent * reserve / 100 }
++    : { switchAtUsedPercent: routing.switchAtUsedPercent, hysteresisPercent: routing.hysteresisPercent };
++}
++
+ function parseGrantScope(key: string): { scope: "policies" | "tenants"; scopeId: string; tokenRef: string } | null {
+   const parts = key.split("/");
+   if (parts[0] !== "oauth") return null;
+--- a/worker/grant-selection.ts
++++ b/worker/grant-selection.ts
+@@ -5,7 +5,7 @@
+ import { grantQuotaRatio } from "../shared/grant-quota.ts";
+ import { rankingStaleAfterMs } from "./grant-routing.ts";
+ import { DEFAULT_GRANT_ROUTING, grantRoutingPolicy } from "./grant-routing.ts";
+-import { activeOperationCandidates, filterGrantCandidates, currentGrantRuntime, grantWeight, grantPriority, poolRetryAt, type SelectedGrant, type GrantCandidates, type GrantSelectionResult } from "./grant-eligibility.ts";
++import { activeOperationCandidates, filterGrantCandidates, currentGrantRuntime, grantWeight, grantPriority, grantChoiceThresholds, poolRetryAt, type SelectedGrant, type GrantCandidates, type GrantSelectionResult } from "./grant-eligibility.ts";
+ import type { AccessPolicyEntry, Env, GrantRoutingPolicy, GrantRuntimeState, UpstreamGrant } from "./types";
+ 
+ export function selectPolicyCandidates<T extends AccessPolicyEntry>(pools: Array<{ entry: T; candidates: GrantCandidates }>, requirement?: GrantRequirement): { entry: T; candidates: GrantCandidates } | undefined {
+@@ -15,8 +15,9 @@
+     entry,
+     candidates: { ...candidates, available: candidates.available.filter(({ grant }) => !requirement || grantSupports(requirement, grant)) },
+   }));
+-  // Policy order is decided by grant/transport availability, never affordability.
+-  return compatible.find(({ candidates }) => candidates.available.length > 0) ?? compatible[0];
++  // A policy with above-reserve capacity precedes one that would drain its reserve.
++  return compatible.find(({ candidates }) => candidates.available.length > 0 && !candidates.reserveDraining)
++    ?? compatible.find(({ candidates }) => candidates.available.length > 0) ?? compatible[0];
+ }
+ 
+ export async function policyGrantCandidates<T extends AccessPolicyEntry>(entry: T, providerId: string, env: Env, tokenRef = providerId, requirement?: GrantRequirement, admittedPool?: AdmissionPool) {
+@@ -27,11 +28,14 @@
+ 
+ export async function selectProviderPolicy(entries: AccessPolicyEntry[], providerId: string, env: Env, requirement?: GrantRequirement): Promise<AccessPolicyEntry> {
+   const tokenRef = requirement?.provider.auth.schemes.find((scheme) => scheme.type === "oauth")?.tokenRef ?? providerId;
++  let drainingPolicy: AccessPolicyEntry | undefined;
+   for (const entry of entries) {
+     const pool = await policyGrantCandidates(entry, providerId, env, tokenRef, requirement);
+-    if (selectPolicyCandidates([pool], requirement)!.candidates.available.length) return entry;
++    if (!pool.candidates.available.length) continue;
++    if (!pool.candidates.reserveDraining) return entry;
++    drainingPolicy ??= entry;
+   }
+-  return entries[0];
++  return drainingPolicy ?? entries[0];
+ }
+ 
+ export async function resolveGrantSelection(

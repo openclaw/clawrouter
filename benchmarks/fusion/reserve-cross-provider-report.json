@@ -1,0 +1,628 @@
+{
+  "schema": 1,
+  "kind": "post-hoc-cross-provider-repair",
+  "task": "https://github.com/openclaw/clawrouter/pull/1349",
+  "sourceRevision": "3e7d86b80f5a775dc64e343c760f630dd01cfc61",
+  "referenceRevision": "2744972df409b3dce077e72442fbb9571f609a97",
+  "promotion": false,
+  "prospectiveComparison": false,
+  "originalStudy": "reserve-drain-report.json",
+  "stages": [
+    {
+      "stage": "shared-context",
+      "resultSha256": "281fd7a662b51c88fc6cece039b5dbc0aaf10afa78b45a365f11d92432f0eb14",
+      "planSha256": "930db992e342c3cc3637381aa40264a2d3ae88265768c42772d255f962435fb9",
+      "kind": "post-hoc-shared-dependency-context",
+      "calls": 1,
+      "costMicros": 4110,
+      "unknownMicros": 0,
+      "rejection": null,
+      "failure": null,
+      "public": {
+        "id": "shared-context-v830-public",
+        "preservation": false,
+        "exitCode": 1,
+        "tests": 20,
+        "pass": 16,
+        "fail": 4,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "verdict": {
+          "valid": true,
+          "passed": false,
+          "assertions": 20
+        },
+        "candidateSha256": "980e60070aa84f82a8892769d2b2f9bb235a22636a1e8f26390dc9212f71cbf2",
+        "stdoutSha256": "2a8688a2ebe5c008c90a3500a84724c77c434ec0a6be69844efa2b96c253926a",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceUnchanged": true,
+        "containerAbsent": true
+      },
+      "grade": null,
+      "ledgerSha256": "4f6908d79ad11faa29a3d4249cff6d9679c8ecca6c574ed31e8d64a4bda6c8b5"
+    },
+    {
+      "stage": "medium-effort",
+      "resultSha256": "fe5741a465503cbe64c42dc5a01b3fb94e9b0daebcf5a1cb41b6cf675fb8215a",
+      "planSha256": "8a82401acefa33262da41386b052e5b0f9598d33032fab90ae33cc1bf4f541a0",
+      "kind": "post-hoc-shared-context-medium-effort",
+      "calls": 1,
+      "costMicros": 5902,
+      "unknownMicros": 0,
+      "rejection": "source_anchor_mismatch",
+      "failure": null,
+      "public": null,
+      "grade": null,
+      "ledgerSha256": "fab37944678e1713e98aebac82ec244428407b9b5c0b50b785b60742128d8cdb"
+    },
+    {
+      "stage": "unique-anchor-replay",
+      "resultSha256": "0ae1d183a20e10134b277eaa65b5f392a6a4d96d5c88c675c819e53519f0d585",
+      "planSha256": "141774999fbf32a2983676e0e3de40a04975e229940046f0e67ee465b2c0778b",
+      "modelCalls": 0,
+      "public": {
+        "id": "medium-anchor-v832-public",
+        "preservation": false,
+        "exitCode": 1,
+        "tests": 20,
+        "pass": 17,
+        "fail": 3,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "verdict": {
+          "valid": true,
+          "passed": false,
+          "assertions": 20
+        },
+        "candidateSha256": "eea68dcc448529d15728aa5fe97134da2075e05eda4818b2259447b0caae4ffe",
+        "stdoutSha256": "8df3c445f608d1f9327980d5a231107d3e255d1f5e532ded16e796cf8fbc91b7",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceUnchanged": true,
+        "containerAbsent": true
+      },
+      "grade": null,
+      "relocations": [
+        {
+          "path": "worker/grant-selection.ts",
+          "proposedStartLine": 14,
+          "actualStartLine": 18
+        }
+      ]
+    },
+    {
+      "stage": "strong-critic-cheap-worker",
+      "resultSha256": "f28ddcba13a92ef5ba0f83e44d9f289bd53960f6b2b50334f98725653fc03b4f",
+      "planSha256": "66e86ecc39503e3e4893bb735de5e026374b1bc16d1087cefaebcf8f0e0ae148",
+      "kind": "post-hoc-strong-critic-cheap-worker",
+      "calls": 2,
+      "costMicros": 86614,
+      "usage": [
+        {
+          "id": "critic",
+          "costMicros": 82109,
+          "cacheNeutralMicros": 67370
+        },
+        {
+          "id": "worker",
+          "costMicros": 4505,
+          "cacheNeutralMicros": 3753
+        }
+      ],
+      "unknownMicros": 0,
+      "rejection": null,
+      "failure": null,
+      "public": {
+        "id": "critic-worker-v833-public",
+        "preservation": false,
+        "exitCode": 1,
+        "tests": 20,
+        "pass": 10,
+        "fail": 10,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "verdict": {
+          "valid": true,
+          "passed": false,
+          "assertions": 20
+        },
+        "candidateSha256": "010ef576b5ab08e195416a6a12be61f9031bb3a0e0a005e9eb8ca2c16943ca9f",
+        "stdoutSha256": "9ec81e1c159383230cfe8c9b130a83dae0ba96588afd0508e90859c30ead584b",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceUnchanged": true,
+        "containerAbsent": true
+      },
+      "grade": null,
+      "ledgerSha256": "91f17e9c5a9948c442068e6377d7bb31be11f2c5f3159313174dbc157b6f7058"
+    },
+    {
+      "stage": "deepseek-protocol",
+      "resultSha256": "918ab394bec3e9f3c9e9821cc30fde2c0db68104b0ea83b7d73908eb1b5e8c77",
+      "planSha256": "7da75837cb0f4958b1f4f0d332046b0c2060cbbaa9af0461b9062ac20d3f9d44",
+      "calls": 1,
+      "costMicros": 19,
+      "unknownMicros": 0,
+      "failure": null,
+      "success": true,
+      "ledgerSha256": "991bde86d8c07eeba9e68f170d0be6c675be53c13da16e18d814e0c5bbdd154b"
+    },
+    {
+      "stage": "deepseek-worker",
+      "resultSha256": "758544d34c11fa22d5afae1e9525a867abbc08638fc407eafd65f784685934fc",
+      "planSha256": "6a37a0b9639871433c37bf23c701dc84a182871999b8741b844dd4d402e30905",
+      "kind": "post-hoc-reused-strong-critic-deepseek-worker",
+      "calls": 1,
+      "costMicros": 12630,
+      "usage": [
+        {
+          "id": "worker",
+          "costMicros": 12630,
+          "cacheNeutralMicros": 12630
+        }
+      ],
+      "unknownMicros": 0,
+      "rejection": "source_anchor_not_unique",
+      "failure": null,
+      "public": null,
+      "grade": null,
+      "ledgerSha256": "209a5098ead998c13ddddb6a6d84a98d1f905ced6a26a630ee7a55fd9f4f5273"
+    },
+    {
+      "stage": "sequential-anchor-replay",
+      "resultSha256": "74d189067f4bc223433389c942d6f3cfdf1a64c51d53a5c96b2754a5b9a24dd9",
+      "planSha256": "eaf999662a1b439fa0fbe2aa93198c4a96d615ecb7e616ad29073ef87994df5b",
+      "modelCalls": 0,
+      "public": {
+        "id": "sequential-anchor-v837-public",
+        "preservation": false,
+        "exitCode": 1,
+        "tests": 20,
+        "pass": 7,
+        "fail": 13,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "verdict": {
+          "valid": true,
+          "passed": false,
+          "assertions": 20
+        },
+        "candidateSha256": "fb288523952f69b76615c40b3b09713941ce566515ce6a8fb92cf20abb739e5a",
+        "stdoutSha256": "a5950d4fb112ddc71546daa5b189b3305c1074fe62ffa587c465c4c7ac4f9c1d",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceUnchanged": true,
+        "containerAbsent": true
+      },
+      "grade": null,
+      "relocations": [
+        {
+          "index": 0,
+          "path": "worker/grant-eligibility.ts",
+          "proposedStartLine": 103,
+          "actualStartLine": 103,
+          "preimageSha256": "1e75b0af7273205cc45f054eadd437ae2260fa697bf57db03d06cfddaeada9dc"
+        },
+        {
+          "index": 1,
+          "path": "worker/grant-eligibility.ts",
+          "proposedStartLine": 110,
+          "actualStartLine": 111,
+          "preimageSha256": "3ce5e5ef96555181d1b855f9db1942a946fcaf3e75c55ea392cf2e9b03fc71a7"
+        },
+        {
+          "index": 2,
+          "path": "worker/grant-selection.ts",
+          "proposedStartLine": 63,
+          "actualStartLine": 63,
+          "preimageSha256": "b65b08148c8cb0ad5b413a9fec79266fcfedd109d0e9e545c02506fb8338074c"
+        },
+        {
+          "index": 3,
+          "path": "worker/authority-grant-selection.ts",
+          "proposedStartLine": 249,
+          "actualStartLine": 249,
+          "preimageSha256": "ada73587eeae2ea71440f7261eeec31f752541251a87214c670e501f5f208902"
+        },
+        {
+          "index": 4,
+          "path": "worker/authority-grant-selection.ts",
+          "proposedStartLine": 278,
+          "actualStartLine": 279,
+          "preimageSha256": "4b9fff6e53fb5e5f142b6962643c27909b953ed7abfdb341715a53ba4c275543"
+        },
+        {
+          "index": 5,
+          "path": "worker/authority-grant-selection.ts",
+          "proposedStartLine": 318,
+          "actualStartLine": 318,
+          "preimageSha256": "ae4665086975db82416f94e402750f5217b97a54d54b35b1a1cb98be85a24761"
+        },
+        {
+          "index": 6,
+          "path": "worker/authority-grant-selection.ts",
+          "proposedStartLine": 373,
+          "actualStartLine": 376,
+          "preimageSha256": "30a4aa7fa2c0268830cdb1e3c1c6f728741e0bb1f58860c7aca160e90102f3c7"
+        },
+        {
+          "index": 7,
+          "path": "shared/subscription-pool.ts",
+          "proposedStartLine": 46,
+          "actualStartLine": 46,
+          "preimageSha256": "edf44101e37b6a5c0e970a32931f6fb26dd7ab5b125ec152b0b020a172d41d06"
+        }
+      ]
+    },
+    {
+      "stage": "edit-ablation",
+      "resultSha256": "c6667f5d806613b209396725c924e7ac07b1bbf26c873257a7f18b97f91160d4",
+      "planSha256": "2807817e2f5f1298d5b6f65f6c5d358a192ddace7fed6b766fd4f3535f479c5c",
+      "modelCalls": 0,
+      "grade": null,
+      "bestPass": 18,
+      "kept": [
+        0,
+        1
+      ],
+      "results": [
+        {
+          "group": [
+            0,
+            1
+          ],
+          "checked": {
+            "id": "edit-ablation-v838-0",
+            "preservation": false,
+            "exitCode": 1,
+            "tests": 20,
+            "pass": 18,
+            "fail": 2,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0,
+            "verdict": {
+              "valid": true,
+              "passed": false,
+              "assertions": 20
+            },
+            "candidateSha256": "a9954140630f4b9e7b5ccf0e16aae6ebe675e43386ff427e47524ab007ae8c61",
+            "stdoutSha256": "c6dbe244affea328166f2a3c88ffa6f939daa2e7cd6a78916be9d6bf12144747",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "sourceUnchanged": true,
+            "containerAbsent": true
+          },
+          "accepted": true
+        },
+        {
+          "group": [
+            2
+          ],
+          "checked": {
+            "id": "edit-ablation-v838-1",
+            "preservation": false,
+            "exitCode": 1,
+            "tests": 20,
+            "pass": 18,
+            "fail": 2,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0,
+            "verdict": {
+              "valid": true,
+              "passed": false,
+              "assertions": 20
+            },
+            "candidateSha256": "ccda8271b4f20a098a97c00e68da0de292e997ba173a5f49b4e7aa497baf4488",
+            "stdoutSha256": "e99b6944b56fca953f3e83936522a498816a0001463d8811b4782754d8cce4da",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "sourceUnchanged": true,
+            "containerAbsent": true
+          },
+          "accepted": false
+        },
+        {
+          "group": [
+            3
+          ],
+          "checked": {
+            "id": "edit-ablation-v838-2",
+            "preservation": false,
+            "exitCode": 1,
+            "tests": 20,
+            "pass": 18,
+            "fail": 2,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0,
+            "verdict": {
+              "valid": true,
+              "passed": false,
+              "assertions": 20
+            },
+            "candidateSha256": "9d6855691b21169d035992daa021a03470230e3b128b2f7d902c296e248f921d",
+            "stdoutSha256": "71efce95338344a6b1763a9504cf2730bf4764277c7d43d73ac5ef51221a9400",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "sourceUnchanged": true,
+            "containerAbsent": true
+          },
+          "accepted": false
+        },
+        {
+          "group": [
+            4
+          ],
+          "checked": {
+            "id": "edit-ablation-v838-3",
+            "preservation": false,
+            "exitCode": 1,
+            "tests": 20,
+            "pass": 7,
+            "fail": 13,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0,
+            "verdict": {
+              "valid": true,
+              "passed": false,
+              "assertions": 20
+            },
+            "candidateSha256": "a1483508f6660dca8d4c28c7fe37cbfcb1b2454881c0608a488890874b7f9e10",
+            "stdoutSha256": "ccfcceff8256b18b38574000dc5a661543d65288e2c4b4256e32b024f6aebc4f",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "sourceUnchanged": true,
+            "containerAbsent": true
+          },
+          "accepted": false
+        },
+        {
+          "group": [
+            5
+          ],
+          "checked": {
+            "id": "edit-ablation-v838-4",
+            "preservation": false,
+            "exitCode": 1,
+            "tests": 20,
+            "pass": 18,
+            "fail": 2,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0,
+            "verdict": {
+              "valid": true,
+              "passed": false,
+              "assertions": 20
+            },
+            "candidateSha256": "83fbabb064ae39c18ec93f3926a0e2808e7f7359dd0acafcb8f4a002566408c6",
+            "stdoutSha256": "24afef4428584e2ef902ecfa625dcaa432f720fccf9c149efe355cfc542f63ca",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "sourceUnchanged": true,
+            "containerAbsent": true
+          },
+          "accepted": false
+        },
+        {
+          "group": [
+            6
+          ],
+          "checked": {
+            "id": "edit-ablation-v838-5",
+            "preservation": false,
+            "exitCode": 1,
+            "tests": 20,
+            "pass": 18,
+            "fail": 2,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0,
+            "verdict": {
+              "valid": true,
+              "passed": false,
+              "assertions": 20
+            },
+            "candidateSha256": "8b626d6b101a330c3136c662fd6334d771658aa68b852f7d39446df4f3987607",
+            "stdoutSha256": "57e15f5b12cfa96818ab14f31d9f618e47dfb240b57dc75c398795e85fbec713",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "sourceUnchanged": true,
+            "containerAbsent": true
+          },
+          "accepted": false
+        },
+        {
+          "group": [
+            7
+          ],
+          "checked": {
+            "id": "edit-ablation-v838-6",
+            "preservation": false,
+            "exitCode": 1,
+            "tests": 20,
+            "pass": 18,
+            "fail": 2,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0,
+            "verdict": {
+              "valid": true,
+              "passed": false,
+              "assertions": 20
+            },
+            "candidateSha256": "bb9dd3d439c5b1c86e43f5f14ed36191bcfd62714a2de35c88ad5a957c55f202",
+            "stdoutSha256": "87568ed4fca51c85d40b7f355e36cbe1c6d151452c3903cf0c9e7f352ac97f09",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "sourceUnchanged": true,
+            "containerAbsent": true
+          },
+          "accepted": false
+        }
+      ]
+    },
+    {
+      "stage": "cross-worker-repair",
+      "resultSha256": "7d641794de846fe730280b728ca2e764f14294bc7f440f61cd70ef8b660a06d5",
+      "planSha256": "61e7560e9fb92b614456e1ec710299d72e5143ce6ab6d255ba31ee453b8a9476",
+      "kind": "post-hoc-cross-worker-after-edit-ablation",
+      "calls": 1,
+      "costMicros": 5375,
+      "usage": [
+        {
+          "id": "worker",
+          "costMicros": 5375,
+          "cacheNeutralMicros": 4618
+        }
+      ],
+      "unknownMicros": 0,
+      "rejection": "source_anchor_not_unique",
+      "failure": null,
+      "public": null,
+      "grade": null,
+      "ledgerSha256": "af0afbf257e6f19bdf4a0abf1d38f1e23e5589e6d84324b2793f45759420728e"
+    },
+    {
+      "stage": "cross-worker-edit-ablation",
+      "resultSha256": "d0d9a518ae8209f9d5417152069ac154311f9796bbec6efeb9e915d0e2b5e812",
+      "planSha256": "9d7f0dac023da9be07a711a28917094604cdce72195dc148896e250624ff622e",
+      "modelCalls": 0,
+      "grade": null,
+      "bestPass": 18,
+      "kept": [],
+      "results": [
+        {
+          "group": [
+            0
+          ],
+          "checked": {
+            "id": "cross-ablation-v840-0",
+            "preservation": false,
+            "exitCode": 1,
+            "tests": 20,
+            "pass": 18,
+            "fail": 2,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0,
+            "verdict": {
+              "valid": true,
+              "passed": false,
+              "assertions": 20
+            },
+            "candidateSha256": "b6b724b596d87be2989e3b0234ab04535ca5f39b3c9ee63af845cfb9bc153d5a",
+            "stdoutSha256": "bb7a112e688177ad81908751ccc7a74d06fc1018006af87cc6312168eb060d5c",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "sourceUnchanged": true,
+            "containerAbsent": true
+          },
+          "accepted": false
+        },
+        {
+          "group": [
+            1
+          ],
+          "checked": {
+            "id": "cross-ablation-v840-1",
+            "preservation": false,
+            "exitCode": 1,
+            "tests": 20,
+            "pass": 18,
+            "fail": 2,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0,
+            "verdict": {
+              "valid": true,
+              "passed": false,
+              "assertions": 20
+            },
+            "candidateSha256": "0e61e3cdd3c6f410aa4f8e3a4e466547a4a01896757a30cc52d237b4b597b2ef",
+            "stdoutSha256": "56fe779a17a6f482d2e9eb18f268964f21873b472fa1935603b5bf86f3ff6629",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "sourceUnchanged": true,
+            "containerAbsent": true
+          },
+          "accepted": false
+        },
+        {
+          "group": [
+            2,
+            3
+          ],
+          "checked": {
+            "id": "cross-ablation-v840-2",
+            "preservation": false,
+            "exitCode": 1,
+            "tests": 20,
+            "pass": 18,
+            "fail": 2,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0,
+            "verdict": {
+              "valid": true,
+              "passed": false,
+              "assertions": 20
+            },
+            "candidateSha256": "ea2259992f1334dd71f4607cc9cfcdab45ddd1e534024d9d83ed6a1527e334aa",
+            "stdoutSha256": "b3fd81c18606963d9bceb2e48fd37f5a8d16b21f7997d466fd3c4e77a1991d29",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "sourceUnchanged": true,
+            "containerAbsent": true
+          },
+          "accepted": false
+        },
+        {
+          "group": [
+            4
+          ],
+          "rejection": "The expression evaluated to a falsy value:\n\n  assert(at>=0&&f.content.indexOf(e.search,at+1)===-1&&(at===0||f.content[at-1]==='\\n'))\n"
+        },
+        {
+          "group": [
+            5,
+            6
+          ],
+          "checked": {
+            "id": "cross-ablation-v840-4",
+            "preservation": false,
+            "exitCode": 1,
+            "tests": 20,
+            "pass": 18,
+            "fail": 2,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0,
+            "verdict": {
+              "valid": true,
+              "passed": false,
+              "assertions": 20
+            },
+            "candidateSha256": "6aa0b1a35860e630cd1983b3652eae4a8948c93684ddd4e06da25c50d953ef64",
+            "stdoutSha256": "44e8b81437ed4d6f543c136368fe5f7177247e51d78b097c3bf4757664c4852d",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "sourceUnchanged": true,
+            "containerAbsent": true
+          },
+          "accepted": false
+        }
+      ]
+    }
+  ],
+  "accounting": {
+    "campaignBudgetMicros": 400000000,
+    "usedReservedMicros": 360626717,
+    "remainingMicros": 39373283,
+    "newCalls": 7,
+    "newCostMicros": 114650,
+    "newUnknownMicros": 0,
+    "budgetSha256": "4d4bada3ed5b7eddc397bb64b6a3f0679db5e4521ef211fb24f542e45351ada5",
+    "basis": "Client-side usage estimates; retained historical unknown holds remain included. Reused prefixes and critic costs are charged once to campaign spend. Stage incremental costs are not standalone path prices."
+  },
+  "artifacts": [
+    {
+      "path": "reserve-public-selected-18.patch",
+      "sha256": "239d96a24b95cc6a43cf6368d581aafa3a247fa9d9aeb58968b0bb1678267234",
+      "candidateSha256": "a9954140630f4b9e7b5ccf0e16aae6ebe675e43386ff427e47524ab007ae8c61"
+    }
+  ]
+}

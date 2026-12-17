@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Record cross-provider Fusion repair trials, including rejected edits, public-test filtering, partial gains and settled costs.
+
 - Account for consistent DeepSeek prompt-cache counters in Fusion pricing and preserve them in discovery usage receipts.
 
 - Let Fusion chat transports explicitly send output limits as `max_tokens` while preserving neutral requests and exact wire accounting.
