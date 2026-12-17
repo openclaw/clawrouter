@@ -140,3 +140,46 @@ test('exact quotes outside the visible window cannot authorize a revision', asyn
   assert.equal(result.reviewStatus, 'rejected');
   assert.equal(requests.length, 1);
 });
+
+
+test('explicit failed-candidate review shares complete verification feedback with the mentor', async () => {
+  const {config, requests} = setup({answer: (body, call) => {
+    if (call === 1) {
+      const prompt = JSON.parse(body.messages[1].content);
+      assert.equal(prompt.verification.runtimePassed, false);
+      assert.equal(prompt.verification.compilerPassed, true);
+      assert.equal(prompt.verification.feedback, 'Expected fixed.');
+      return {findings: [{path: 'a.js', startLine: 1, quote: 'new', reason: 'Use the required value.'}]};
+    }
+    return {edits: [{path: 'a.js', startLine: 1, search: 'new', replace: 'fixed'}]};
+  }});
+  config.verify = async (files, {phase}) => ({valid: true, passed: phase !== 'mentor-initial', compilerPassed: true,
+    assertions: 1, feedback: 'Expected fixed.'});
+  const result = await runGatewayMentoredRepair({...config, reviewFailedCandidate: true});
+  assert.equal(result.passed, true);
+  assert.equal(result.files[0].content, 'fixed');
+  assert.equal(result.costMicros, 10);
+  assert.equal(requests.length, 2);
+  assert.deepEqual(result.verifications.map(row => row.passed), [false, true]);
+});
+
+test('empty failed-candidate review stays failed and cannot buy a revision', async () => {
+  const {config, requests} = setup();
+  config.verify = async () => ({kind: 'compile-failed', valid: true, passed: false, compilerPassed: false, assertions: 0});
+  const result = await runGatewayMentoredRepair({...config, reviewFailedCandidate: true});
+  assert.equal(result.passed, false);
+  assert.equal(result.files, null);
+  assert.equal(result.reviewStatus, 'empty');
+  assert.equal(requests.length, 1);
+});
+
+test('failed-candidate opt-in does not accept incomplete verification or invalid options', async () => {
+  for (const changes of [
+    {reviewFailedCandidate: 'yes'},
+    {reviewFailedCandidate: true, verify: async () => ({valid: true, passed: false, compilerPassed: true, assertions: 0})},
+  ]) {
+    const {config, requests} = setup();
+    await assert.rejects(runGatewayMentoredRepair({...config, ...changes}));
+    assert.equal(requests.length, 0);
+  }
+});

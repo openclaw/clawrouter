@@ -79,3 +79,21 @@ An offline replay of the nine workflows in that study matched their recorded
 provider request bodies, decoded findings, selected artifacts, public results,
 and total costs. It used the existing receipts and made no model calls. This
 checks extraction fidelity; it is not a new quality measurement.
+
+## Reviewing a failed candidate through the gateway
+
+The programmatic `runGatewayMentoredRepair` adapter can review a conclusively
+failed candidate when `reviewFailedCandidate: true` is set. Its default still
+requires a passing initial compiler/test recheck. The scoped file CLI continues
+to review successful repairs only.
+
+With this opt-in, the mentor receives the validated compiler/runtime verdict and
+the verifier's bounded feedback alongside the candidate windows. Incomplete
+verification still stops before a model call. A compile failure must use the
+explicit `compile-failed` receipt; it is not inferred from missing test results.
+
+Empty or rejected findings leave the failed candidate failed and skip the
+revision worker. Nonempty, source-grounded findings can authorize the existing
+bounded revision workflow. Every revision must pass the complete compiler/test
+gates. Provider errors, unknown charges, context caps and cancellation retain
+their existing stop behavior; the flag does not authorize a fallback or retry.

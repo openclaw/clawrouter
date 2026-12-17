@@ -44,18 +44,18 @@ function groundedFindings(value, files, context) {
   return grounded;
 }
 
-/** Metered, opt-in review of a verified candidate. No provider error authorizes a retry. */
+/** Metered candidate review; conclusive initial failures require explicit opt-in. No provider error authorizes a retry. */
 export async function runGatewayMentoredRepair({transport, pricing, ledger, trialId, task, originals, files,
   initialCostMicros = 0, instruction, models, expectedTests, verify, maxContextBytes = 32768,
   maxCompletionTokens = 8192, mentorReasoningEffort = 'low', workerReasoningEffort = 'medium',
-  maxRepairAttempts = 1, relocateUniqueSearch = false, completeLineIndentation = false,
+  maxRepairAttempts = 1, relocateUniqueSearch = false, completeLineIndentation = false, reviewFailedCandidate = false,
   deadlineMs = 300000, signal}) {
   const source = structuredClone(originals), candidate = structuredClone(files), scope = structuredClone(task);
   if (typeof instruction !== 'string' || !instruction.trim() || Buffer.byteLength(instruction) > 32768
     || !object(models) || typeof verify !== 'function' || !Number.isSafeInteger(expectedTests) || expectedTests < 1
     || !Number.isSafeInteger(maxCompletionTokens) || maxCompletionTokens < 1 || maxCompletionTokens > 32768
     || ![mentorReasoningEffort, workerReasoningEffort].every(value => ['none', 'minimal', 'low', 'medium', 'high', 'xhigh'].includes(value))
-    || typeof relocateUniqueSearch !== 'boolean' || typeof completeLineIndentation !== 'boolean'
+    || typeof relocateUniqueSearch !== 'boolean' || typeof completeLineIndentation !== 'boolean' || typeof reviewFailedCandidate !== 'boolean'
     || pricing?.costBasis !== 'gateway_client_estimate' || !Array.isArray(pricing.pins)) {
     throw new Error('invalid_gateway_mentor');
   }
@@ -106,7 +106,7 @@ export async function runGatewayMentoredRepair({transport, pricing, ledger, tria
         let raw;
         try { raw = await running; } finally { pending.delete(running); }
         const checked = verificationOutcome(raw, expectedTests, {requireCompilerVerification: true});
-        if (stage === 'initial' && (!checked.passed || !checked.compilerPassed)) {
+        if (stage === 'initial' && !reviewFailedCandidate && (!checked.passed || !checked.compilerPassed)) {
           throw new Error('gateway_mentor_initial_failed');
         }
         const feedback = raw.feedback;
@@ -127,7 +127,8 @@ export async function runGatewayMentoredRepair({transport, pricing, ledger, tria
             response_format: {type: 'json_schema', json_schema: {name: 'grounded_review', strict: true,
               schema: findingsSchema(view.context.files.map(file => file.path))}},
             messages: [{role: 'system', content: 'Review the candidate against the task. Return only grounded findings for candidate lines shown in the review windows. Empty findings means no defect found in this visible scope; do not infer coverage of omitted files. Each source line is shown as lineNumber|content. Use those line numbers for startLine and quote complete candidate lines exactly, excluding the lineNumber| prefixes.'},
-              {role: 'user', content: JSON.stringify({instruction, candidateDigests, context: view.context})}]};
+              {role: 'user', content: JSON.stringify({instruction, candidateDigests, context: view.context,
+                ...(reviewFailedCandidate ? {verification: feedback} : {})})}]};
           // This includes schema and instructions, not just the source projection.
           requestBytes = bytes(body);
           if (requestBytes > maxContextBytes) {
