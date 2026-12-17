@@ -27,7 +27,7 @@ async function filesIn(directory) {
   }
   return result.sort();
 }
-export async function prepareLargeHttpRelease({ configPath, directory }) {
+export async function prepareLargeHttpRelease({ configPath, directory, previousAdminEmails }) {
   const sourcePath = resolve(configPath), source = await readFile(sourcePath, 'utf8'), config = parse(source);
   if (config.no_bundle !== true || config.keep_vars !== true || !/^[a-f0-9]{32}$/.test(config.account_id ?? '') ||
       !/^[a-z0-9][a-z0-9-]{0,62}$/.test(config.name ?? '') || config.assets?.run_worker_first !== true)
@@ -47,6 +47,7 @@ export async function prepareLargeHttpRelease({ configPath, directory }) {
     limits: { automaticRetries: false, maximumMinutes: 30, cleanupReserveMinutes: 10 } };
   for (const [stage, flags] of Object.entries(releaseStages)) {
     const vars = { ...config.vars, LARGE_HTTP_ENABLED: flags.enabled, LARGE_HTTP_INGRESS_ENABLED: flags.ingress };
+    if (previousAdminEmails !== undefined) vars.CLAWROUTER_ACCESS_ADMIN_EMAILS = previousAdminEmails;
     // Rewrite whole vars/build blocks. No build during upload can change a frozen artifact.
     let text = source.replace(/^\[build\][\s\S]*?(?=^\[|$(?![\s\S]))/m, '')
       .replace(/^\[vars\][\s\S]*?(?=^\[|$(?![\s\S]))/m, '');

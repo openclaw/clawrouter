@@ -33,8 +33,18 @@ source verification, isolated qualification, smoke, rollout and recovery checks.
 | Native control/state/callback code, same payload | Same isolated upgrade/recovery qualification and ordered replacement; no payload-mode selection |
 | Legacy control lacking artifact adoption protocol | Automatically qualify/adopt current control with old payload first; then qualify/replace payload in the same action |
 | One attested blocked slot, no outstanding grant on that slot | Drain healthy owners, adopt compatible control with exact old payload, recover capacity through one distinct native identity; require eight attested slots before normal candidate cutover |
+| One exact administrator email appended, same native payload | Rehearse with synthetic addresses, verify the full candidate list and restore the original list on recovery |
 | Versioned tenant/start limits | Validate supported bounds, qualify and replace in order; preserve all owners and credentials |
 | Unsupported lifecycle/configuration/destructive transition | Fail compatibility CI; feature PR must implement an automatic compatible transition, never an operator procedure |
+
+The deployment operator can append one lowercase address to the existing
+`CLAWROUTER_ACCESS_ADMIN_EMAILS` variable, preserving the prior text and comma
+separator. This grants gateway-wide administrator access. The controller accepts
+no removal, reorder, domain grant, duplicate or simultaneous native limit or
+payload change. An administrator addition uses the ordered control release even
+if the code has not changed. Its journal binds a digest of the two exact lists,
+not the addresses. The isolated rehearsal uses synthetic addresses; recovery
+packages the prior list. A failed release does not edit the repository variable.
 
 No data-plane algorithm or foreground backend call is added by this coordinator.
 Existing product/performance evidence remains applicable to unchanged product and

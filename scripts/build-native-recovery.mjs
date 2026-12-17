@@ -10,7 +10,7 @@ import { prepareLargeHttpRelease } from './prepare-large-http-release.mjs';
 import { fullSha } from './deploy-train-policy.mjs';
 import { archiveDeploymentSource } from './archive-deployment-source.mjs';
 const hash = b => createHash('sha256').update(b).digest('hex');
-export async function prepareNativeRecovery({ state, configPath = '.wrangler.generated.toml', directory, syntheticRehearsal = false }) {
+export async function prepareNativeRecovery({ state, configPath = '.wrangler.generated.toml', directory, syntheticRehearsal = false, previousAdminEmails }) {
   const nativeSource = fullSha(state.cutover.nativeSource);
   const require = createRequire(resolve('package.json'));
   const { parseTOML, getStaticTOMLValue } = require('toml-eslint-parser');
@@ -45,7 +45,7 @@ export async function prepareNativeRecovery({ state, configPath = '.wrangler.gen
   const recoveryConfig=resolve(dirname(config.main),'recovery-source.toml');
   const text=(await readFile(configPath,'utf8')).replace(/^main =.*$/m,'main = '+JSON.stringify(worker)).replace(/^directory =.*$/m,'directory = '+JSON.stringify(assets));
   await writeFile(recoveryConfig,text,{flag:'wx',mode:0o600});
-  const release=await prepareLargeHttpRelease({configPath:recoveryConfig,directory});
+  const release=await prepareLargeHttpRelease({configPath:recoveryConfig,directory,previousAdminEmails});
   if(release.sha!==state.sha)throw new Error('Recovery edge source differs from train');
   state.recoveryReleaseManifest=release.path;state.recoveryReleaseManifestSha256=release.sha256;
   return release;

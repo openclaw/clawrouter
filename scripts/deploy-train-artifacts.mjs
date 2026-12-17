@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { createRequire } from 'node:module';
-import { nativeBindings, nativeReceipt, nativeSource, NATIVE_CLASSES, versionedSetting } from './deploy-train-runtime.mjs';
+import { adminEmailSetting, adminAdditionDigest, nativeBindings, nativeReceipt, nativeSource, NATIVE_CLASSES, versionedSetting } from './deploy-train-runtime.mjs';
 import { prepareNativeRecovery } from './build-native-recovery.mjs';
 import { prepareLargeHttpRelease, verifyLargeHttpRelease } from './prepare-large-http-release.mjs';
 
@@ -20,7 +20,17 @@ export async function prepareNativeUpload({ state, blue, configPath = '.wrangler
   const bindings = new Map(nativeBindings(blue).map(b => [b.name, b]));
   state.baselineSettings=Object.fromEntries([...bindings.values()].filter(b=>b.type==='plain_text'&&versionedSetting(b.name,b.text)).map(b=>[b.name,b.text]));
   state.candidateSettings=Object.fromEntries(Object.entries(config.vars??{}).filter(([name,value])=>versionedSetting(name,value)));
+  const previousAdmins = bindings.get(adminEmailSetting);
+  const nextAdmins = config.vars?.[adminEmailSetting];
+  let adminAddition;
+  if (previousAdmins?.text !== nextAdmins) {
+    if (previousAdmins?.type !== 'plain_text' || !isDeepStrictEqual(state.baselineSettings, state.candidateSettings))
+      throw new Error('Administrator addition requires an existing list and unchanged limits');
+    adminAddition = adminAdditionDigest(previousAdmins.text, nextAdmins);
+    state.nativeControlChanged = true;
+  }
   for (const [name, value] of Object.entries(config.vars ?? {})) {
+    if (name === adminEmailSetting && adminAddition) continue;
     const previous = bindings.get(name);
     if (previous?.type !== 'plain_text' || previous.text !== value) {
       if (previous?.type === 'plain_text' && versionedSetting(name,previous.text) && versionedSetting(name,value)) state.nativeControlChanged=true;
@@ -46,6 +56,7 @@ export async function prepareNativeUpload({ state, blue, configPath = '.wrangler
       manifest.runtime.assetPath !== `__large_http/artifact/${runtimeSha}.mjs`) throw new Error('Invalid native runtime manifest');
   const changed = runtimeSha !== receipt.runtimeSha;
   if (mode === 'auto') mode = changed ? 'native-cutover' : state.nativeControlChanged ? 'native-control' : 'rollout';
+  if (adminAddition && (changed || mode !== 'native-control')) throw new Error('Administrator addition requires unchanged native payload and ordered control adoption');
   state.mode = mode;
   if (changed && !['native-cutover','native-control'].includes(mode)) throw new Error('Different native runtime fingerprint; use a separately rehearsed cutover');
   if (mode === 'native-cutover' && (!changed || state.unsafe || state.migration)) throw new Error('Native cutover requires a different, rollback-compatible payload');
@@ -60,9 +71,9 @@ export async function prepareNativeUpload({ state, blue, configPath = '.wrangler
   if (blue.id !== state.blue) throw new Error('Native release source differs from train');
   state.native = { schema: 1, runtimeSha };
   if (changed || mode === 'native-control') {
-    state.cutover = { schema: 1, ...(mode === 'native-control' ? { kind: 'control' } : {}), blueRuntimeSha: receipt.runtimeSha, nativeSource: nativeSource(blue), phase: 'prepared' };
-    const recovery = await prepareRecovery({ state, configPath, directory: directory + '-recovery' });
-    if (mode === 'native-control') {
+    state.cutover = { schema: 1, ...(adminAddition ? {adminAddition} : {}), ...(mode === 'native-control' ? { kind: 'control' } : {}), blueRuntimeSha: receipt.runtimeSha, nativeSource: nativeSource(blue), phase: 'prepared' };
+    const recovery = await prepareRecovery({ state, configPath, directory: directory + '-recovery', previousAdminEmails: adminAddition ? previousAdmins.text : undefined });
+    if (mode === 'native-control' && !adminAddition) {
       // Both distinct uploads use current control and the EXACT reproduced blue
       // native bytes. Never label the newly built payload as the deployed one.
       state.native = receipt;

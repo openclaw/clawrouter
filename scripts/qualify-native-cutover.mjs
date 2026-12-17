@@ -31,7 +31,7 @@ export async function verifyIsolatedOwners(api, target, versions) {
     if (bindings.some(b => b.type === 'service')) throw new Error('Qualification service bindings are not admitted');
   }
 }
-export async function qualifyNativeCutover({ api, control, target, sha, ids, mode, kind, holdSeconds = 0, save = () => {}, wait = sleep, smoke = version => smokeNativeCutover({ target, env:{CLOUDFLARE_ACCOUNT_ID:target.account}, version }) }) {
+export async function qualifyNativeCutover({ api, control, target, sha, ids, mode, kind, adminAddition, holdSeconds = 0, save = () => {}, wait = sleep, smoke = version => smokeNativeCutover({ target, env:{CLOUDFLARE_ACCOUNT_ID:target.account}, version }) }) {
   if (!['cutover','fail-smoke','interrupt-drain','interrupt-green','recover'].includes(mode)) throw new Error('Invalid qualification mode');
   if (kind !== undefined && kind !== 'control') throw new Error('Invalid qualification purpose');
   if (!Number.isSafeInteger(holdSeconds) || holdSeconds < 0 || holdSeconds > 300) throw new Error('Invalid qualification hold');
@@ -42,7 +42,7 @@ export async function qualifyNativeCutover({ api, control, target, sha, ids, mod
   await verifyIsolatedOwners(api,target,[blue,green,recovery]);
   const state = { run: ids.run, sha, blue: ids.blue, green: ids.green, deploymentId: latest.id,
     status:'rolling', unsafe:false, migration:false, exposed:false, native:nativeReceipt(green),
-    cutover:{schema:1,...(kind ? {kind} : {}),blueRuntimeSha:nativeReceipt(blue).runtimeSha,nativeSource:nativeSource(blue),recovery:ids.recovery,phase:'prepared'} };
+    cutover:{schema:1,...(adminAddition ? {adminAddition} : {}),...(kind ? {kind} : {}),blueRuntimeSha:nativeReceipt(blue).runtimeSha,nativeSource:nativeSource(blue),recovery:ids.recovery,phase:'prepared'} };
   await verifyCutoverRecovery(api,state);
   const receipt = { schema:1, source:sha, controlSha256:nativeControlDigest(), worker:target.worker, origin:target.origin,
     blue:ids.blue,green:ids.green,recovery:ids.recovery,blueRuntimeSha:state.cutover.blueRuntimeSha,greenRuntimeSha:state.native.runtimeSha,
@@ -64,7 +64,7 @@ export async function qualifyNativeCutover({ api, control, target, sha, ids, mod
   const interruption = new Error('Deliberate isolated runner interruption');
   const restore = async () => {
     const remote = deploymentState(await api.latest());
-    if (!remote || remote.run !== state.run || remote.sha !== sha || remote.blue !== ids.blue || remote.green !== ids.green || remote.cutover?.recovery !== ids.recovery || remote.cutover.kind !== kind)
+    if (!remote || remote.run !== state.run || remote.sha !== sha || remote.blue !== ids.blue || remote.green !== ids.green || remote.cutover?.recovery !== ids.recovery || remote.cutover.kind !== kind || remote.cutover.adminAddition !== adminAddition)
       throw new Error('No exact owned qualification journal to recover');
     await recoverNativeCutover({ api, control:{snapshot:observed.snapshot,admission:(...args)=>control.admission(...args)}, state:remote });
     const active = stableVersion(await api.latest()), snapshot = await control.snapshot(active);
