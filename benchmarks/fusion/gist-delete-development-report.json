@@ -1,0 +1,195 @@
+{
+  "schema": "fusion.gist-delete-development-report.v1",
+  "instanceId": "cli__cli-7560",
+  "issue": "https://github.com/cli/cli/issues/7517",
+  "baseCommit": "ddfe476ff903cf6bfe742ef033642eebbd014579",
+  "costBasis": "gateway_client_estimate",
+  "generalizationClaim": false,
+  "qualifiedGain": false,
+  "modelOrder": [
+    "cheap",
+    "control"
+  ],
+  "discovery": {
+    "calls": 11,
+    "costMicros": 2582,
+    "elapsedMs": 19840,
+    "actuallyExecutedOnce": true,
+    "chargedToEachStandaloneComparison": true
+  },
+  "qualification": {
+    "originalFullTests": 3153,
+    "skippedOriginalTests": 2,
+    "originalPackageTests": 20,
+    "publicCases": 3,
+    "referenceFullTests": 3158,
+    "declaredCanonicalTestIdentities": 22,
+    "sourceQualified": true,
+    "fullRepositoryGrading": true,
+    "canonicalTestPatchSha256": "22bfa4d12d9e916db3accda6155dd930df45475024744aa4778c68a22c60048e",
+    "scope": "public probe covers explicit named deletion only, accepts POST or PATCH, and requires --delete plus -d; canonical compilation failed before added behavior assertions ran"
+  },
+  "arms": {
+    "cheap": {
+      "model": "openai/gpt-6-luna",
+      "workerEffort": "low",
+      "calls": 3,
+      "costMicros": 27137,
+      "workflowCostMicros": 29719,
+      "cacheNeutralWorkflowCostMicros": 25198,
+      "repairAndVerificationElapsedMs": 23336,
+      "publicPassed": true,
+      "originalPassed": true,
+      "canonicalAccepted": false,
+      "candidateFilesSha256": "e96462ab0cafdaad5e94499270a0a47ee0135671eaa40e94fb10ad916c64283e",
+      "steps": [
+        {
+          "stage": "draft",
+          "model": "scoped-workers",
+          "costMicros": 2338,
+          "runtimePassed": false,
+          "compilerPassed": false,
+          "elapsedMs": 12520.821209
+        },
+        {
+          "stage": "strong-fallback",
+          "model": "openai/gpt-6.1-sol",
+          "costMicros": 24799,
+          "runtimePassed": true,
+          "compilerPassed": true,
+          "elapsedMs": 10813.79125
+        }
+      ],
+      "canonicalFailure": "compilation: benchmark expects missing EditOptions.RemoveFilename"
+    },
+    "control": {
+      "model": "openai/gpt-6.1-sol",
+      "workerEffort": "low",
+      "calls": 1,
+      "costMicros": 22334,
+      "workflowCostMicros": 24916,
+      "cacheNeutralWorkflowCostMicros": 21076,
+      "repairAndVerificationElapsedMs": 9606,
+      "publicPassed": true,
+      "originalPassed": true,
+      "canonicalAccepted": false,
+      "candidateFilesSha256": "751ba6afc4f6467bcb269f49681bfd5d81940e8d248cf67d54b558a87a51a2ac",
+      "steps": [
+        {
+          "stage": "draft",
+          "model": "scoped-workers",
+          "costMicros": 22334,
+          "runtimePassed": true,
+          "compilerPassed": true,
+          "elapsedMs": 9605.407166999998
+        }
+      ],
+      "canonicalFailure": "compilation: benchmark expects missing EditOptions.RemoveFilename"
+    }
+  },
+  "workflowCostRatio": 1.1927676994702199,
+  "cacheNeutralWorkflowCostRatio": 1.195577908521541,
+  "selectionSealSha256": "23ac4d41a0ea71b8f070cf1d40bb5a065919324539c0f914fc539191c6b50d7c",
+  "nativePlanSha256": "7251a972ea117f09cea757f95029c5d3e862760028699d585a36f14b62b3d096",
+  "checkerSha256": "36d2a84fa546de5aa2ad9e5daa52ce8dcb37f0d92554cb4597174a944d9c9d1e",
+  "qualificationReceipts": [
+    {
+      "phase": "base",
+      "exitCode": 0,
+      "sourceReceiptSha256": "3b08daa429922a757d0fa745ffb83faca32bc18406088d5e91050aeefdbfafa5",
+      "selectionSha256": "23ac4d41a0ea71b8f070cf1d40bb5a065919324539c0f914fc539191c6b50d7c",
+      "candidateFilesSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "sourceReadOnly": true,
+      "sourceUnchanged": true,
+      "cleanupVerified": true,
+      "stdoutSha256": "6f33488da664feace4e5f2fc849a75d16281f2ec5cb96cc9582c2f88548669e0",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "receiptSha256": "5abb152c766357b9026339f37c26413edb6d1cda0576f78b227d7e61af76cab4"
+    },
+    {
+      "phase": "empty",
+      "exitCode": 1,
+      "sourceReceiptSha256": "3b08daa429922a757d0fa745ffb83faca32bc18406088d5e91050aeefdbfafa5",
+      "selectionSha256": "23ac4d41a0ea71b8f070cf1d40bb5a065919324539c0f914fc539191c6b50d7c",
+      "candidateFilesSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "sourceReadOnly": true,
+      "sourceUnchanged": true,
+      "cleanupVerified": true,
+      "stdoutSha256": "66950406897a48af919dff8aafb9eae030a281c0ab6e813dd7690382496ddeba",
+      "stderrSha256": "4db271bebc9e9392e212ea772f38483eec1de82297d708327aeedda68b3aee34",
+      "receiptSha256": "3fa9fe3ec47f2ad07f5572283ab1cfce1a7d5022c4696447c17b0952109257a5"
+    },
+    {
+      "phase": "reference",
+      "exitCode": 0,
+      "sourceReceiptSha256": "3b08daa429922a757d0fa745ffb83faca32bc18406088d5e91050aeefdbfafa5",
+      "selectionSha256": "23ac4d41a0ea71b8f070cf1d40bb5a065919324539c0f914fc539191c6b50d7c",
+      "candidateFilesSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "sourceReadOnly": true,
+      "sourceUnchanged": true,
+      "cleanupVerified": true,
+      "stdoutSha256": "8ea32e5dd1bbfd388cb0c08820f04553ed3c0a0736e8ee3c0f80d4860238576c",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "receiptSha256": "3a1e15972c06deed62cecb08a838e6b74d5b7a00720ed2c827a44b531c1b61d9"
+    },
+    {
+      "phase": "cheap-original",
+      "exitCode": 0,
+      "sourceReceiptSha256": "3b08daa429922a757d0fa745ffb83faca32bc18406088d5e91050aeefdbfafa5",
+      "selectionSha256": "23ac4d41a0ea71b8f070cf1d40bb5a065919324539c0f914fc539191c6b50d7c",
+      "candidateFilesSha256": "c2364320ed5c3b2f9e9a1ffb3c6aea21752fe3101d704ce10c15ae429a7df41c",
+      "sourceReadOnly": true,
+      "sourceUnchanged": true,
+      "cleanupVerified": true,
+      "stdoutSha256": "b558d5c24573af4a53a6333e85ac0f7b5c35064945cd14281656f5db96a94297",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "receiptSha256": "ee03ed263960eb3e841431beb736c5eaf3e7bddf307591af199e07a5be4ab184"
+    },
+    {
+      "phase": "cheap-canonical",
+      "exitCode": 1,
+      "sourceReceiptSha256": "3b08daa429922a757d0fa745ffb83faca32bc18406088d5e91050aeefdbfafa5",
+      "selectionSha256": "23ac4d41a0ea71b8f070cf1d40bb5a065919324539c0f914fc539191c6b50d7c",
+      "candidateFilesSha256": "c2364320ed5c3b2f9e9a1ffb3c6aea21752fe3101d704ce10c15ae429a7df41c",
+      "sourceReadOnly": true,
+      "sourceUnchanged": true,
+      "cleanupVerified": true,
+      "stdoutSha256": "0afde4f8dd3ad88fe1c0dfd23464614835dd13c3cc3ea9d1daeeea62990f4c3e",
+      "stderrSha256": "4db271bebc9e9392e212ea772f38483eec1de82297d708327aeedda68b3aee34",
+      "receiptSha256": "dc69b06823d74b07e83a3e51c23bac802741831f06a473ca68be1cc0f3c49026"
+    },
+    {
+      "phase": "control-original",
+      "exitCode": 0,
+      "sourceReceiptSha256": "3b08daa429922a757d0fa745ffb83faca32bc18406088d5e91050aeefdbfafa5",
+      "selectionSha256": "23ac4d41a0ea71b8f070cf1d40bb5a065919324539c0f914fc539191c6b50d7c",
+      "candidateFilesSha256": "5c06d465b29c9b26515d185128aed0bf73f5ad34713941ca674cfa2520bac575",
+      "sourceReadOnly": true,
+      "sourceUnchanged": true,
+      "cleanupVerified": true,
+      "stdoutSha256": "3a792a13929e72e3df2db7d117224c3cfeac13b8630a87eb8f26d26d5ce4d86b",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "receiptSha256": "f82ee04f92b9b7250f56d7c7b663d111ceb38ed8805b91e0a59514bb781f2840"
+    },
+    {
+      "phase": "control-canonical",
+      "exitCode": 1,
+      "sourceReceiptSha256": "3b08daa429922a757d0fa745ffb83faca32bc18406088d5e91050aeefdbfafa5",
+      "selectionSha256": "23ac4d41a0ea71b8f070cf1d40bb5a065919324539c0f914fc539191c6b50d7c",
+      "candidateFilesSha256": "5c06d465b29c9b26515d185128aed0bf73f5ad34713941ca674cfa2520bac575",
+      "sourceReadOnly": true,
+      "sourceUnchanged": true,
+      "cleanupVerified": true,
+      "stdoutSha256": "d63b4c0e4d78bc6b6c5a7c2b684657af6295cb639ef8bd521ae0660a4f2bfdec",
+      "stderrSha256": "4db271bebc9e9392e212ea772f38483eec1de82297d708327aeedda68b3aee34",
+      "receiptSha256": "57379d5038f3da44de6b44a3c1080958efcb49f397b8a183b19c7ef453b4dd5d"
+    }
+  ],
+  "publicQualificationSha256": "51edab6a016a59a5157caf461a4fc600059586ee574a8446520532e3719ce419",
+  "runtimeReceiptSha256": "2262232d0bef2418bcfd672a0709022f440641b5fdf94ae99dbf60ccf7407c59",
+  "candidateApiModifiedAfterSealing": false,
+  "secondFeedbackPilot": {
+    "modelCalls": 0,
+    "status": "not executed: predeclared canonical acceptance gate failed"
+  }
+}

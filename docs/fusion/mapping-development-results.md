@@ -105,3 +105,6 @@ count as new tasks. Latencies and hash-bound aggregate evidence are in the
 Worker timings include local verification but exclude shared discovery and
 later canonical grading. Full qualification and model inference are separate
 costs. A frozen, broader task cohort is needed before changing default routing.
+
+The next [gist-deletion task](gist-development-results.md) cost more and failed
+canonical compilation. It did not reproduce this task’s gain.

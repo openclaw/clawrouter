@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Record the Fusion gist-deletion cost loss and canonical failure alongside the mapping development result.
+
 - Document the opt-in Fusion mapping repair recipe with full-repository evidence and its cheaper-control cost limits.
 
 - Add a separate hosted Go mapping profile for full-repository checks of sealed Fusion option-validation candidates.
