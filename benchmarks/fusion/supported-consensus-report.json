@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "kind": "known-case-test-free-supported-consensus",
+  "task": "https://github.com/openclaw/clawrouter/pull/1349",
+  "newModelCalls": 0,
+  "newCostMicros": 0,
+  "selectionUsedTestOutcomes": false,
+  "promotion": false,
+  "candidates": [
+    {
+      "sourceId": "openai/gpt-6-luna",
+      "edits": 6
+    },
+    {
+      "sourceId": "openai/gpt-6.1-sol",
+      "edits": 8
+    }
+  ],
+  "inputBindings": [
+    {
+      "path": "fresh-reserve-drain-v821/luna-result.json",
+      "sha256": "e066153f964948c9e27652540b2fb31454c41de9acd07c2932d39b1067a087f1",
+      "sourceId": "openai/gpt-6-luna"
+    },
+    {
+      "path": "reserve-control-v825/control-result.json",
+      "sha256": "add5a385214d2a19a1348761f3f4f8b126bcfdb23f071525b78252304ba0c6ee",
+      "sourceId": "openai/gpt-6.1-sol"
+    }
+  ],
+  "inputSha256": "4490711a3d9846d541f4ff01233b020d5184755b413db0e6732b076b53a2a2ee",
+  "planSha256": "7e9f4716520aec7d9709beb82e30ad73434eece545d3f32599d65e5be28191e9",
+  "moduleSha256": "107eefedecfad9f7f4478ade60094cbb459747ac518f578e05045664bd93edd0",
+  "result": {
+    "modelCalls": 0,
+    "selectedEdits": 0,
+    "reason": "no-supported-edits",
+    "selectionSha256": "51f213f0223e6dc86aa3c446c1801f4bc225c7fb6b7a510f64d1c98484aa2ac3",
+    "public": null,
+    "grade": null
+  }
+}
