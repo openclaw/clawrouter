@@ -307,6 +307,21 @@ def phase_mounts(result, source, modules, network):
     return args
 
 
+def phase_container_removed(result):
+    try:
+        created = json.loads((result / 'created.json').read_text())
+        removed = json.loads((result / 'removed.json').read_text())
+    except (OSError, ValueError):
+        return False
+    if not isinstance(created, dict) or not isinstance(removed, dict):
+        return False
+    container = created.get('containerId')
+    return (isinstance(container, str) and re.fullmatch(r'[0-9a-f]{64}', container) is not None
+            and isinstance(created.get('name'), str) and bool(created['name'])
+            and removed.get('name') == created['name']
+            and removed.get('containerId') == container and removed.get('state') == 'removed')
+
+
 def phase(stage, config, round_number, name, candidate=None):
     candidate_kind = None
     if candidate is not None:
@@ -387,49 +402,55 @@ def phase(stage, config, round_number, name, candidate=None):
         raise ValueError('module_cache_changed')
     work = result / 'work'
     work.mkdir()
-    shutil.copytree(private / 'seed', work / 'build')
-    (work / 'tmp').mkdir()
-    uid, gid = os.getuid(), os.getgid()
-    (result / 'passwd').write_text('root:x:0:0:root:/root:/bin/sh\n'
-                                  + f'fixture:x:{uid}:{gid}:fixture:/work:/bin/sh\n')
-    network = ROOT / 'scripts/fusion-hosted-go-network.cjs'
-    if digest(network.read_bytes()) != profile['networkCheckSha256']:
-        raise ValueError('network_checker_changed')
-    args = ['--network=none', '--read-only', '--cap-drop=ALL',
-            '--cap-add=NET_ADMIN', '--cap-add=SETUID', '--cap-add=SETGID', '--cap-add=SETPCAP',
-            '--security-opt=no-new-privileges', '--cpus=2', '--memory=2g', '--pids-limit=256',
-            '--user=0:0', '--tmpfs=/tmp:rw,nosuid,size=256m',
-            *phase_mounts(result, source, private / 'modules', network),
-            '-w', '/work/source']
-    for key, value in {'HOME': '/work', 'TMPDIR': '/work/tmp', 'GOCACHE': '/work/build',
-                       'GOMODCACHE': '/modules', 'GOTOOLCHAIN': 'local', 'CGO_ENABLED': '0',
-                       'GOMAXPROCS': '2', 'GOFLAGS': '-mod=readonly -p=1', 'GOPROXY': 'off', 'GOSUMDB': 'off',
-                       'FIXTURE_UID': str(uid), 'FIXTURE_GID': str(gid)}.items():
-        args += ['-e', key + '=' + value]
-    test_command = 'node /network.cjs; go version; timeout --signal=KILL 300s go test -json -v -vet=off -count=1 '
-    if name.startswith('contract-') or candidate_kind == 'public':
-        test_command += '-run ' + shlex.quote(config['publicContract'].get('testPattern', '^TestFusionTraceIgnore$')) + ' ' + shlex.quote(config['publicContract'].get('package', './rest'))
-    else:
-        test_command += './...'
-    args += [profile['image'], 'sh', '-ec',
-             'ip link add dummy0 type dummy; ip addr add 192.0.2.1/32 dev dummy0; ip link set dummy0 up; '
-             f'exec setpriv --reuid={uid} --regid={gid} --clear-groups --inh-caps=-all --ambient-caps=-all '
-             '--bounding-set=-all --no-new-privs sh -ec '
-             + shlex.quote(test_command)]
-    started = time.monotonic()
-    code = run_container(args, result, 330, ['/work/source', '/modules', '/network.cjs', '/etc/passwd'])
-    if inventory(source) != materialized:
-        raise ValueError('materialized_source_changed')
-    write_json(result / 'receipt.json', {'round': int(round_number), 'phase': name,
-               'exitCode': code, 'elapsedMs': round((time.monotonic() - started) * 1000),
-               'profileSha256': digest((stage / 'profile.json').read_bytes()),
-               'candidateFilesSha256': digest(json.dumps(candidate_files, sort_keys=True, ensure_ascii=False, separators=(',', ':')).encode()) if candidate else None,
-               'apiInspectionSha256': api_hash, 'bridgeSha256': bridge_hash,
-               'stdoutSha256': digest((result / 'stdout').read_bytes()),
-               'stderrSha256': digest((result / 'stderr').read_bytes()),
-               'sourceUnchanged': True, 'sourceReadOnly': True, 'network': 'none', 'cleanupVerified': True})
-    # The build clone is disposable after its result; the seed remains untouched.
-    shutil.rmtree(work / 'build')
+    launch_started = False
+    try:
+        shutil.copytree(private / 'seed', work / 'build')
+        (work / 'tmp').mkdir()
+        uid, gid = os.getuid(), os.getgid()
+        (result / 'passwd').write_text('root:x:0:0:root:/root:/bin/sh\n'
+                                      + f'fixture:x:{uid}:{gid}:fixture:/work:/bin/sh\n')
+        network = ROOT / 'scripts/fusion-hosted-go-network.cjs'
+        if digest(network.read_bytes()) != profile['networkCheckSha256']:
+            raise ValueError('network_checker_changed')
+        args = ['--network=none', '--read-only', '--cap-drop=ALL',
+                '--cap-add=NET_ADMIN', '--cap-add=SETUID', '--cap-add=SETGID', '--cap-add=SETPCAP',
+                '--security-opt=no-new-privileges', '--cpus=2', '--memory=2g', '--pids-limit=256',
+                '--user=0:0', '--tmpfs=/tmp:rw,nosuid,size=256m',
+                *phase_mounts(result, source, private / 'modules', network),
+                '-w', '/work/source']
+        for key, value in {'HOME': '/work', 'TMPDIR': '/work/tmp', 'GOCACHE': '/work/build',
+                           'GOMODCACHE': '/modules', 'GOTOOLCHAIN': 'local', 'CGO_ENABLED': '0',
+                           'GOMAXPROCS': '2', 'GOFLAGS': '-mod=readonly -p=1', 'GOPROXY': 'off', 'GOSUMDB': 'off',
+                           'FIXTURE_UID': str(uid), 'FIXTURE_GID': str(gid)}.items():
+            args += ['-e', key + '=' + value]
+        test_command = 'node /network.cjs; go version; timeout --signal=KILL 300s go test -json -v -vet=off -count=1 '
+        if name.startswith('contract-') or candidate_kind == 'public':
+            test_command += '-run ' + shlex.quote(config['publicContract'].get('testPattern', '^TestFusionTraceIgnore$')) + ' ' + shlex.quote(config['publicContract'].get('package', './rest'))
+        else:
+            test_command += './...'
+        args += [profile['image'], 'sh', '-ec',
+                 'ip link add dummy0 type dummy; ip addr add 192.0.2.1/32 dev dummy0; ip link set dummy0 up; '
+                 f'exec setpriv --reuid={uid} --regid={gid} --clear-groups --inh-caps=-all --ambient-caps=-all '
+                 '--bounding-set=-all --no-new-privs sh -ec '
+                 + shlex.quote(test_command)]
+        started = time.monotonic()
+        launch_started = True
+        code = run_container(args, result, 330, ['/work/source', '/modules', '/network.cjs', '/etc/passwd'])
+        if inventory(source) != materialized:
+            raise ValueError('materialized_source_changed')
+        write_json(result / 'receipt.json', {'round': int(round_number), 'phase': name,
+                   'exitCode': code, 'elapsedMs': round((time.monotonic() - started) * 1000),
+                   'profileSha256': digest((stage / 'profile.json').read_bytes()),
+                   'candidateFilesSha256': digest(json.dumps(candidate_files, sort_keys=True, ensure_ascii=False, separators=(',', ':')).encode()) if candidate else None,
+                   'apiInspectionSha256': api_hash, 'bridgeSha256': bridge_hash,
+                   'stdoutSha256': digest((result / 'stdout').read_bytes()),
+                   'stderrSha256': digest((result / 'stderr').read_bytes()),
+                   'sourceUnchanged': True, 'sourceReadOnly': True, 'network': 'none', 'cleanupVerified': True})
+    finally:
+        # Before launch, only this phase owns the workspace. After launch, retain
+        # mounts until matching native receipts prove the container was removed.
+        if not launch_started or phase_container_removed(result):
+            shutil.rmtree(work)
 
 
 if __name__ == '__main__':

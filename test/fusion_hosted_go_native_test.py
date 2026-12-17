@@ -1,5 +1,6 @@
 import importlib.util
 import io
+import json
 from pathlib import Path
 import tarfile
 import tempfile
@@ -121,6 +122,129 @@ class PublicProbe(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'public_probe_hash_mismatch'):
                 native.install_probe(source, probe, '0' * 64)
             self.assertFalse((source / 'rest/fusion_behavior_test.go').exists())
+
+
+class PhaseWorkspaceCleanup(unittest.TestCase):
+    def fixture(self, root):
+        stage = root / 'stage'
+        private = stage / 'private'
+        original = private / 'source-archive/go-zero-base'
+        original.mkdir(parents=True)
+        (original / 'source.go').write_text('package example\n')
+        for name in ('seed', 'modules'):
+            (private / name).mkdir()
+            (private / name / 'kept').write_text(name)
+        files = native.inventory(original)
+        (private / 'source-files.json').write_text(json.dumps(files))
+        (private / 'row.json').write_text(json.dumps({'base': {'sha': 'base'}}))
+        config = {'baseCommit': 'base', 'patchSha256': {}, 'identitySourceFiles': files}
+        config_path = root / 'config.json'
+        config_path.write_text(json.dumps(config))
+        network = root / 'scripts/fusion-hosted-go-network.cjs'
+        network.parent.mkdir()
+        network.write_text('network check')
+        profile = {'nativeSha256': native.digest(Path(native.__file__).read_bytes()),
+                   'configSha256': native.digest(config_path.read_bytes()),
+                   'sourceFilesSha256': native.digest(json.dumps(files, sort_keys=True).encode()),
+                   'seedSha256': native.digest(json.dumps(native.inventory(private / 'seed'), sort_keys=True).encode()),
+                   'moduleCacheSha256': native.digest(json.dumps(native.inventory(private / 'modules'), sort_keys=True).encode()),
+                   'networkCheckSha256': native.digest(network.read_bytes()), 'image': 'fixture-image'}
+        (stage / 'profile.json').write_text(json.dumps(profile))
+        return stage, config, config_path, network
+
+    def test_preparation_failure_removes_workspace_and_preserves_seed(self):
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            stage, config, config_path, network = self.fixture(root)
+            network.write_text('changed')
+            with patch.object(native, 'ROOT', root), patch.object(native, 'CONFIG', config_path), \
+                    patch.object(native, 'run_container') as run:
+                with self.assertRaisesRegex(ValueError, 'network_checker_changed'):
+                    native.phase(stage, config, '1', 'base')
+                run.assert_not_called()
+            self.assertFalse((stage / 'private/1-base/work').exists())
+            self.assertEqual((stage / 'private/seed/kept').read_text(), 'seed')
+            self.assertTrue((stage / 'private/1-base/source/source.go').exists())
+
+    def test_partial_build_copy_is_removed_before_launch(self):
+        from unittest.mock import patch
+        copytree = native.shutil.copytree
+
+        def copy(source, target, *args, **kwargs):
+            if Path(target).name == 'build':
+                Path(target).mkdir()
+                (Path(target) / 'partial').write_text('partial')
+                raise OSError('copy interrupted')
+            return copytree(source, target, *args, **kwargs)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            stage, config, config_path, _ = self.fixture(root)
+            with patch.object(native, 'ROOT', root), patch.object(native, 'CONFIG', config_path), \
+                    patch.object(native.shutil, 'copytree', copy), patch.object(native, 'run_container') as run:
+                with self.assertRaisesRegex(OSError, 'copy interrupted'):
+                    native.phase(stage, config, '1', 'base')
+                run.assert_not_called()
+            self.assertFalse((stage / 'private/1-base/work').exists())
+            self.assertTrue((stage / 'private/seed/kept').exists())
+
+    def test_retired_container_failure_cleans_but_unknown_retirement_retains(self):
+        from unittest.mock import patch
+        for retired in (False, True):
+            with self.subTest(retired=retired), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                stage, config, config_path, _ = self.fixture(root)
+
+                def run(args, output, *rest):
+                    receipt = {'name': 'fixture-container', 'containerId': 'a' * 64}
+                    (output / 'created.json').write_text(json.dumps(receipt))
+                    if retired:
+                        (output / 'removed.json').write_text(json.dumps({**receipt, 'state': 'removed'}))
+                    raise native.subprocess.TimeoutExpired('docker', 1)
+
+                with patch.object(native, 'ROOT', root), patch.object(native, 'CONFIG', config_path), \
+                        patch.object(native, 'run_container', run):
+                    with self.assertRaises(native.subprocess.TimeoutExpired):
+                        native.phase(stage, config, '1', 'base')
+                result = stage / 'private/1-base'
+                self.assertEqual((result / 'work/build').exists(), not retired)
+                self.assertTrue((result / 'created.json').exists())
+                self.assertTrue((stage / 'private/seed/kept').exists())
+
+    def test_success_removes_build_and_temporary_files(self):
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            stage, config, config_path, _ = self.fixture(root)
+
+            def run(args, output, *rest):
+                receipt = {'name': 'fixture-container', 'containerId': 'a' * 64}
+                for name, value in [('created.json', receipt), ('removed.json', {**receipt, 'state': 'removed'})]:
+                    (output / name).write_text(json.dumps(value))
+                (output / 'stdout').write_text('passed')
+                (output / 'stderr').write_text('')
+                (output / 'work/tmp/output').write_text('temporary')
+                return 0
+
+            with patch.object(native, 'ROOT', root), patch.object(native, 'CONFIG', config_path), \
+                    patch.object(native, 'run_container', run):
+                native.phase(stage, config, '1', 'base')
+            result = stage / 'private/1-base'
+            self.assertFalse((result / 'work').exists())
+            self.assertTrue((result / 'receipt.json').exists())
+            self.assertEqual((result / 'stdout').read_text(), 'passed')
+
+    def test_retirement_receipt_must_match_the_created_container(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            result = Path(tmp)
+            created = {'name': 'fixture', 'containerId': 'a' * 64}
+            (result / 'created.json').write_text(json.dumps(created))
+            for value in [{**created, 'containerId': 'b' * 64, 'state': 'removed'},
+                          {**created, 'name': 'different', 'state': 'removed'},
+                          {**created, 'state': 'running'}, [], None]:
+                (result / 'removed.json').write_text(json.dumps(value))
+                self.assertFalse(native.phase_container_removed(result))
 
 
 class RegistrationBridge(unittest.TestCase):
