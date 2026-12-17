@@ -42,7 +42,7 @@ function lineWindow(source, offset, length, contextLines) {
 
 /** Complete changed-region context or an explicit abstention; never truncate it. */
 export function boundedCandidateReviewContext(original, candidate, {maxBytes = 32768, contextLines = 3, contextMode = 'changed-regions'} = {}) {
-  assert.ok(['changed-regions', 'prefer-full-after'].includes(contextMode), 'invalid_review_context_mode');
+  assert.ok(['changed-regions', 'prefer-full-after', 'full-after-only'].includes(contextMode), 'invalid_review_context_mode');
   assert.ok(Number.isSafeInteger(maxBytes) && maxBytes >= 512 && maxBytes <= 131072, 'invalid_review_context_limit');
   assert.ok(Number.isSafeInteger(contextLines) && contextLines >= 0 && contextLines <= 20, 'invalid_review_context_lines');
   const before = filesByPath(original), after = filesByPath(candidate);
@@ -65,16 +65,17 @@ export function boundedCandidateReviewContext(original, candidate, {maxBytes = 3
       : lineWindow(current, 0, current.length, 0)};
   });
   let selection;
-  if (contextMode === 'prefer-full-after') {
+  if (contextMode === 'prefer-full-after' || contextMode === 'full-after-only') {
     const fullCoverage = {...coverage, kind: 'full-candidate', omittedUnchangedPaths: []};
     const fullContext = {format: 'candidate-review-numbered-windows-v1', coverage: fullCoverage,
       files: [...after].map(([path, content]) => {
-        const beforeWindow = files.find(file => file.path === path)?.before;
+        const beforeWindow = contextMode === 'full-after-only' ? undefined : files.find(file => file.path === path)?.before;
         return {path, ...(beforeWindow ? {before: beforeWindow} : {}), after: lineWindow(content, 0, content.length, 0)};
       })};
     const fullBytes = Buffer.byteLength(JSON.stringify(fullContext));
-    selection = {requestedMode: contextMode, selectedMode: 'full-after'};
+    selection = {requestedMode: contextMode, selectedMode: contextMode === 'full-after-only' ? 'full-after-only' : 'full-after'};
     if (fullBytes <= maxBytes) return {status: 'ready', context: fullContext, bytes: fullBytes, selection};
+    if (contextMode === 'full-after-only') return {status: 'too-large', requiredBytes: fullBytes, maxBytes, coverage: fullCoverage, selection};
     selection = {...selection, selectedMode: 'changed-regions', fallbackReason: 'context-too-large'};
   }
   const context = {format: 'candidate-review-numbered-windows-v1', coverage, files};

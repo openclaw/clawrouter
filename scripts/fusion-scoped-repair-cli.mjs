@@ -132,7 +132,7 @@ function validateConfig(config) {
       || mentor.revisionContextLines !== undefined && mentor.revisionContextLines !== null
         && (!integer(mentor.revisionContextLines, 0, 20) || config.options?.relocateUniqueSearch === true)
       || mentor.normalizeFindingIndentation !== undefined && typeof mentor.normalizeFindingIndentation !== 'boolean'
-      || mentor.contextMode !== undefined && !['changed-regions', 'prefer-full-after'].includes(mentor.contextMode)
+      || mentor.contextMode !== undefined && !['changed-regions', 'prefer-full-after', 'full-after-only'].includes(mentor.contextMode)
       || mentor.maxContextBytes !== undefined && !integer(mentor.maxContextBytes, 512, 131072)
       || mentor.maxCompletionTokens !== undefined && !integer(mentor.maxCompletionTokens, 1, 32768)
       || mentor.maxMentorCompletionTokens !== undefined && mentor.maxMentorCompletionTokens !== null

@@ -685,3 +685,40 @@ test('a failed complete-file revision cannot reuse its changed quote for another
   assert.equal(result.admissions.at(-1).reason, 'stale_revision_findings');
   assert.equal(requests.length, 2);
 });
+
+test('current-only mode admits findings and revisions in unchanged selected files', async () => {
+  const {config, requests} = setup({answer: (_, call) => call === 1
+    ? {findings: [{path: 'helper.js', startLine: 1, quote: 'missing', reason: 'Implement the missing behavior.'}]}
+    : {edits: [{path: 'helper.js', startLine: 1, search: 'missing', replace: 'implemented'}]}});
+  config.task.editPaths.push('helper.js');
+  config.originals.push({path: 'helper.js', content: 'missing'});
+  config.files.push({path: 'helper.js', content: 'missing'});
+  const result = await runGatewayMentoredRepair({...config, contextMode: 'full-after-only'});
+  assert.equal(result.passed, true);
+  assert.equal(result.files.find(file => file.path === 'helper.js').content, 'implemented');
+  const context = JSON.parse(requests[0].messages[1].content).context;
+  assert.equal(context.files.length, 2);
+  assert.ok(context.files.every(file => !Object.hasOwn(file, 'before')));
+  assert.deepEqual(requests[0].response_format.json_schema.schema.properties.findings.items.properties.path.enum, ['a.js', 'helper.js']);
+});
+
+test('current-only mode rejects request and wire overflow without a changed-region fallback', async () => {
+  const initial = setup();
+  const initialResult = await runGatewayMentoredRepair({...distantState(initial.config), contextMode: 'full-after-only'});
+  const limited = setup();
+  const result = await runGatewayMentoredRepair({...distantState(limited.config), contextMode: 'full-after-only',
+    maxContextBytes: initialResult.context.requestBytes - 1});
+  assert.equal(result.reviewStatus, 'rejected');
+  assert.equal(limited.requests.length, 0);
+  assert.equal(limited.config.ledger.attempts.length, 0);
+  assert.equal(result.context.selection.selectedMode, 'full-after-only');
+  const wire = setup();
+  const original = wire.config.transport;
+  let prepares = 0;
+  wire.config.transport = {...original, prepare(body) {prepares++;return {...original.prepare(body), requestBytes: 65537};}};
+  const rejected = await runGatewayMentoredRepair({...wire.config, contextMode: 'full-after-only'});
+  assert.equal(rejected.reviewStatus, 'rejected');
+  assert.equal(prepares, 1);
+  assert.equal(wire.requests.length, 0);
+  assert.equal(wire.config.ledger.attempts.length, 0);
+});

@@ -1111,16 +1111,16 @@ test('native mentor accepts a start and quote and forwards the derived range', a
 });
 
 
-test('mentor full-after config reaches the request and selection receipt', async t => {
+for (const contextMode of ['prefer-full-after', 'full-after-only']) test(`mentor ${contextMode} config reaches the request and selection receipt`, async t => {
   const f = await mentorFixture(t), calls = [];
-  f.config.mentor.contextMode = 'prefer-full-after';
+  f.config.mentor.contextMode = contextMode;
   await writeJson(f.configPath, f.config);
   await runScopedRepairFromConfig({...f, fetcher: mentorFetcher(body => {
     assert.equal(JSON.parse(body.messages[1].content).context.coverage.kind, 'full-candidate');
     return mentorResponse(body, {findings: []});
   }, calls)});
   const result = await json(join(f.outputDirectory, 'result.json'));
-  assert.deepEqual(result.mentor.context.selection, {requestedMode: 'prefer-full-after', selectedMode: 'full-after'});
+  assert.deepEqual(result.mentor.context.selection, {requestedMode: contextMode, selectedMode: contextMode === 'prefer-full-after' ? 'full-after' : 'full-after-only'});
   assert.equal(calls.length, 3);
 });
 

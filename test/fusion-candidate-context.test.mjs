@@ -119,3 +119,29 @@ test('full-after falls back without truncation and preserves overflow abstention
   assert.equal(huge.context, undefined);
   assert.throws(() => boundedCandidateReviewContext(original, candidate, {contextMode: 'truncate'}), /invalid_review_context_mode/);
 });
+
+test('current-only full context retains unchanged paths without duplicate old source', () => {
+  const original = [file('old\r\n'), {path: 'helper.js', content: '🦊|helper\r\n'}];
+  const candidate = [file('new\r\n'), original[1]];
+  const result = boundedCandidateReviewContext(original, candidate, {contextMode: 'full-after-only'});
+  const full = boundedCandidateReviewContext(original, candidate, {contextMode: 'prefer-full-after'});
+  assert.equal(result.status, 'ready');
+  assert.equal(result.selection.selectedMode, 'full-after-only');
+  assert.deepEqual(result.context.coverage.omittedUnchangedPaths, []);
+  assert.equal(result.context.coverage.kind, 'full-candidate');
+  assert.ok(result.context.files.every(file => !Object.hasOwn(file, 'before')));
+  assert.deepEqual(result.context.files.map(file => file.after), full.context.files.map(file => file.after));
+  assert.ok(result.bytes < full.bytes);
+  assert.equal(result.bytes, Buffer.byteLength(JSON.stringify(result.context)));
+});
+
+test('current-only context refuses source overflow instead of omitting unchanged files', () => {
+  const original = [file('old'), {path: 'helper.js', content: 'helper\n'.repeat(500)}];
+  const candidate = [file('new'), original[1]];
+  const result = boundedCandidateReviewContext(original, candidate, {contextMode: 'full-after-only', maxBytes: 512});
+  assert.equal(result.status, 'too-large');
+  assert.equal(result.context, undefined);
+  assert.equal(result.selection.selectedMode, 'full-after-only');
+  assert.deepEqual(result.coverage.omittedUnchangedPaths, []);
+  assert.ok(result.requiredBytes > 512);
+});
