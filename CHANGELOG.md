@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Reserve required file-creation slots in Fusion response schemas so joint model outputs fit the shared operation limit.
+
 - Allow up to three opt-in, verifier-guided Fusion worker repair rounds while preserving accepted peer files and accounting for every attempt.
 
 - Record the Fusion queue-observer creation and recovery study, including preserved failures, CLI regression checks and full model-call costs.

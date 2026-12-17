@@ -494,3 +494,29 @@ test('invalid later hints and round limits fail before another call', async () =
     assert.equal(invalid.requests.length, 0); assert.equal(invalid.ledger.total(), 0);
   }
 });
+
+test('joint schemas reserve required creation slots in the shared operation budget', async () => {
+  for (const editFormat of ['anchored', 'line-range']) {
+    for (const count of [1, 2, 7]) {
+      const state = setup({ answer: call => response({
+        edits: call.prompt.editableFiles.length ? [editFormat === 'line-range' ? { path: edit.path, startLine: 1, endLine: 1, replace: 'fixed' } : edit] : [],
+        creations: call.body.model === 'example/strong' ? call.prompt.createPaths.map(path => ({ path, content: 'new' })) : [],
+      }) });
+      state.config.task.createPaths = Array.from({ length: count }, (_, index) => index ? `src/new-${index}.js` : creation.path);
+      state.config.creationContract = createFileCreationContract({ sourceRevision: state.config.sourceRevision, inventory: state.config.inventory, createPaths: state.config.task.createPaths });
+      state.config.workers = [...state.config.task.editPaths, ...state.config.task.createPaths].map((path, index) => ({ id: 'worker-' + index, path, model: 'example/cheap' }));
+      const result = await runGatewayFileRepair({ ...state.config, editFormat });
+      assert.equal(result.passed, true);
+      const request = state.requests.at(-1), properties = request.body.response_format.json_schema.schema.properties;
+      assert.equal(request.body.model, 'example/strong');
+      assert.equal(properties.edits.maxItems, 8 - count);
+      assert.equal(properties.creations.minItems, count); assert.equal(properties.creations.maxItems, count);
+      assert.equal(properties.edits.maxItems + properties.creations.maxItems, 8);
+      assert.match(request.body.messages[0].content, /at most 8 operations across edits and creations combined/);
+      for (const row of state.requests.slice(0, -1).filter(row => row.prompt.createPaths.length)) {
+        assert.equal(row.body.response_format.json_schema.schema.properties.edits.maxItems, 0);
+        assert.equal(row.body.response_format.json_schema.schema.properties.creations.maxItems, 1);
+      }
+    }
+  }
+});

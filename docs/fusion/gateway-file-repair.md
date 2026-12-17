@@ -14,7 +14,11 @@ Each worker receives existing editable source with original line anchors or an
 explicit absent creation path. Every response contains `edits` and `creations`.
 A worker may operate only on its assigned path. The eight-operation allowance is
 divided by task path order; total serialized operations remain bounded by the
-creation admission contract. Existing source and absent targets are never
+creation admission contract. The response schema reserves one operation for each
+required creation and permits existing-file edits only within the remaining
+budget. A joint request with one creation therefore permits at most seven edits,
+keeping both arrays within the shared eight-operation admission limit.
+Existing source and absent targets are never
 represented as interchangeable empty files.
 
 The verifier receives the whole `{ files, edits, creations, creationContract }`
