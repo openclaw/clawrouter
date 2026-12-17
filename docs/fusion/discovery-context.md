@@ -86,3 +86,8 @@ repair sequence. The caller must preserve the prior attempt and its spend;
 spend into the ledger and include it in any complete workflow comparison. The
 result's `resumedInitialCandidate` field records the saved content hashes,
 without inventing a provider response or replaying a billing receipt.
+
+The [visibility recovery comparison](visibility-recovery-results.md) exercises
+initial-candidate recovery and records both savings and failed canonical gates.
+[Baseline failure contracts](baseline-failure-contracts.md) provide separate
+preservation evidence without changing strict qualification.
