@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Recognize JSON-wrapped Go compiler failures so Fusion can use bounded repair feedback instead of stopping verification.
+
 - Record the prospective Fusion HEAD comparison, complete workflow costs and shared canonical failure.
 
 - Retain bounded Fusion discovery token-usage receipts on success and failure for complete workflow cost analysis.
