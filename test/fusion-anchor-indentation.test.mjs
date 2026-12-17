@@ -40,6 +40,61 @@ test('indentation completion rejects wrong lines, partial indentation, prefixes 
   assert.throws(() => resolve([{ ...edit, unexpected: true }]), /invalid_anchored_edit_keys/);
 });
 
+test('partial completion prepends only the exact missing source prefix when enabled', () => {
+  for (const [indentation, supplied, ending] of [['    ', '  ', '\n'], ['\t  ', '  ', '\r\n'], ['  \t', '\t', '\n']]) {
+    const files = [{...originals[0], content: `${indentation}return 1;${ending}`}];
+    const e = {...edit, startLine: 1, search: `${supplied}return 1;${ending}`, replace: `${supplied}return 2;${ending}`};
+    const before = structuredClone(e), digests = {[edit.path]: hash(files[0].content)};
+    const result = resolve([e], {originals: files, expectedDigests: digests, allowPartialIndentation: true});
+    assert.deepEqual(result.completedLineIndentations, [0]);
+    assert.equal(result.edits[0].search, files[0].content);
+    assert.equal(result.edits[0].replace, `${indentation}return 2;${ending}`);
+    assert.equal(applyAnchoredEdits(task, files, digests, result.edits)[0].content, `${indentation}return 2;${ending}`);
+    assert.deepEqual(e, before);
+    assert.deepEqual(resolve(result.edits, {originals: files, expectedDigests: digests,
+      allowPartialIndentation: true}).completedLineIndentations, []);
+  }
+});
+
+test('partial completion preserves deletion and rejects changed indentation or source text', () => {
+  const partial = {...edit, search: ' return 1;\n', replace: ''};
+  const result = resolve([partial], {allowPartialIndentation: true});
+  assert.equal(result.edits[0].replace, '');
+  assert.equal(applyAnchoredEdits(task, originals, expectedDigests, result.edits)[0].content,
+    'export function value() {\n}\n');
+  for (const e of [{...partial, search: '\treturn 1;'}, {...partial, search: '   return 1;'},
+    {...partial, search: ' return 3;'}, {...partial, startLine: 1}]) {
+    assert.throws(() => resolve([e], {allowPartialIndentation: true}));
+  }
+  assert.deepEqual(resolve([{...partial, search: ' '}], {allowPartialIndentation: true}).completedLineIndentations, []);
+  assert.throws(() => resolve([partial], {allowPartialIndentation: 'yes'}), /invalid_partial_indentation_option/);
+  assert.throws(() => resolve([partial], {allowPartialIndentation: true,
+    expectedDigests: {[edit.path]: '0'.repeat(64)}}), /source_digest_mismatch/);
+});
+
+test('scoped repair partial completion is separate from complete indentation and remains opt-in', async () => {
+  for (const enabled of [false, true]) {
+    const partial = {...edit, search: ' return 1;', replace: ' return 2;'};
+    const ledger = new SpendLedger({trialBudgetMicros: 100, campaignBudgetMicros: 100, priorCostMicros: 0}, async () => {});
+    let checks = 0;
+    const result = await runGatewayScopedRepair({task, originals, expectedDigests, ledger,
+      transport: createGatewayTransport({baseUrl: 'https://router.example', apiKey: 'fixture',
+        fetcher: async () => Response.json({model: 'example/cheap',
+          choices: [{message: {role: 'assistant', content: JSON.stringify({edits: [partial]})}, finish_reason: 'stop'}],
+          usage: {prompt_tokens: 2, completion_tokens: 3, total_tokens: 5}})}),
+      pricing: {costBasis: 'gateway_client_estimate', pins: [{model: 'example/cheap'}], quote: () => 10, estimate: () => 5},
+      trialId: 'partial-indent', instruction: 'Return two.', workers: [{id: 'worker', path: edit.path, model: 'example/cheap'}],
+      fallbackModel: 'example/cheap', initialOnly: true, expectedTests: 1, completeLineIndentation: true,
+      completePartialLineIndentation: enabled,
+      verify: async files => {checks++; assert.equal(files[0].content, 'export function value() {\n  return 2;\n}\n');
+        return {valid: true, assertions: 1, passed: true};}});
+    assert.equal(result.passed, enabled);
+    assert.equal(checks, Number(enabled));
+    assert.equal(result.costMicros, 5);
+    if (enabled) assert.equal(result.admissions[0].completedLineIndentations, 1);
+  }
+});
+
 test('normalization rechecks overlap and expanded text limits', () => {
   assert.throws(() => resolve([edit, edit]), /overlapping_anchored_edits/);
   assert.throws(() => resolve([{ ...edit, replace: 'x'.repeat(16000) }]), /invalid_anchored_edit_text/);

@@ -213,6 +213,20 @@ searches remain rejected. Both options default to false; neither changes the
 compiler or test gate. Scoped CLI configurations accept both boolean options
 under `options`.
 
+`completePartialLineIndentation: true` additionally accepts a search missing
+only a prefix of the first line's indentation. For example, a search beginning
+with two spaces can match a declared source line beginning with four spaces
+only when prepending the other two spaces makes the complete search exact.
+The same missing prefix is prepended to a nonempty replacement; an empty
+replacement remains a deletion. Other lines and internal whitespace are never
+changed. Source digests, payload limits and overlap checks still apply.
+
+This option is boolean, defaults to false, and requires anchored edits. It also
+handles completely omitted indentation without enabling `completeLineIndentation`.
+The existing `completeLineIndentation` option continues to reject partial
+indentation. Direct callers of `completeAnchoredIndentation` can select the same
+behavior with `allowPartialIndentation: true`.
+
 ### Recovering copied search labels
 
 `runGatewayScopedRepair({recoverSearchLabels: true, ...})` can recover an

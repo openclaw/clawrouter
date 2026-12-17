@@ -132,8 +132,10 @@ export function recoverAnchoredSearchLabels({ task, originals, expectedDigests, 
   return { edits: normalized, recoveredSearchLabels };
 }
 
-export function completeAnchoredIndentation({ task, originals, expectedDigests, edits, relocateUniqueSearch = false }) {
+export function completeAnchoredIndentation({ task, originals, expectedDigests, edits, relocateUniqueSearch = false,
+  allowPartialIndentation = false }) {
   assert.equal(typeof relocateUniqueSearch, 'boolean', 'invalid_anchor_relocation_option');
+  assert.equal(typeof allowPartialIndentation, 'boolean', 'invalid_partial_indentation_option');
   validateEdits(task, originals);
   assert.ok(Array.isArray(edits) && edits.length >= 1 && edits.length <= 8, 'invalid_anchored_edits');
   const normalized = structuredClone(edits), completed = [];
@@ -146,10 +148,14 @@ export function completeAnchoredIndentation({ task, originals, expectedDigests, 
     const start = lines.slice(0, edit.startLine - 1).join('').length;
     if (file.content.slice(start, start + edit.search.length) === edit.search) continue;
     const indentation = lines[edit.startLine - 1].match(/^[\t ]*/)[0];
-    if (!indentation || /^[\t ]/.test(edit.search)
-      || file.content.slice(start + indentation.length, start + indentation.length + edit.search.length) !== edit.search) continue;
-    edit.search = indentation + edit.search;
-    if (edit.replace) edit.replace = indentation + edit.replace;
+    const supplied = edit.search.match(/^[\t ]*/)[0];
+    if (!indentation || supplied && !allowPartialIndentation
+      || supplied.length >= indentation.length || !indentation.endsWith(supplied)
+      || supplied && !edit.search.slice(supplied.length).trim()) continue;
+    const missing = indentation.slice(0, indentation.length - supplied.length);
+    if (file.content.slice(start, start + missing.length + edit.search.length) !== missing + edit.search) continue;
+    edit.search = missing + edit.search;
+    if (edit.replace) edit.replace = missing + edit.replace;
     completed.push(index);
   }
   applyAnchoredEdits(task, originals, expectedDigests, normalized, { relocateUniqueSearch });

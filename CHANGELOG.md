@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Let scoped Fusion repairs opt into completing an exact missing prefix of partially supplied indentation.
+
 - Let Fusion verification reuse preservation checks qualified against the original and reference implementations before accepting candidate repairs.
 
 - Let file-based Fusion CLI jobs opt into exact source-label recovery for scoped worker edits.
