@@ -1,0 +1,99 @@
+--- a/balancer/grpclb/grpclb.go
++++ b/balancer/grpclb/grpclb.go
+@@ -229,6 +229,10 @@
+ 	subConns map[resolver.Address]balancer.SubConn   // Used to new/remove SubConn.
+ 	scStates map[balancer.SubConn]connectivity.State // Used to filter READY SubConns.
+ 	picker   balancer.Picker
++	// activePicker is the current server-list picker, retained across state changes.
++	activePicker *lbPicker
++	// dropIndex is the server-list position to use when generating a new picker.
++	dropIndex int
+ 	// Support fallback to resolved backend addresses if there's no response
+ 	// from remote balancer within fallbackTimeout.
+ 	fallbackTimerExpired bool
+@@ -244,7 +248,23 @@
+ //  - always returns ErrTransientFailure if the balancer is in TransientFailure,
+ //  - does two layer roundrobin pick otherwise.
+ // Caller must hold lb.mu.
+-func (lb *lbBalancer) regeneratePicker() {
++func (lb *lbBalancer) regeneratePicker(preserveDropIndex bool) {
++	// Preserve the first-layer position across state-driven picker updates. Keep
++	// the same picker generation so retained published pickers share its sequence.
++	if preserveDropIndex && lb.activePicker != nil {
++		lb.activePicker.mu.Lock()
++		lb.dropIndex = lb.activePicker.serverListNext
++		lb.activePicker.subConns = nil
++		for _, a := range lb.backendAddrs {
++			if sc, ok := lb.subConns[a]; ok {
++				if st, ok := lb.scStates[sc]; ok && st == connectivity.Ready {
++					lb.activePicker.subConns = append(lb.activePicker.subConns, sc)
++				}
++			}
++		}
++		lb.activePicker.mu.Unlock()
++	}
++
+ 	if lb.state == connectivity.TransientFailure {
+ 		lb.picker = &errPicker{err: balancer.ErrTransientFailure}
+ 		return
+@@ -269,11 +289,18 @@
+ 		lb.picker = &rrPicker{subConns: readySCs}
+ 		return
+ 	}
+-	lb.picker = &lbPicker{
+-		serverList: lb.fullServerList,
+-		subConns:   readySCs,
+-		stats:      lb.clientStats,
+-	}
++	lb.dropIndex %= len(lb.fullServerList)
++	if preserveDropIndex && lb.activePicker != nil {
++		lb.picker = lb.activePicker
++		return
++	}
++	lb.activePicker = &lbPicker{
++		serverList:     lb.fullServerList,
++		serverListNext: lb.dropIndex,
++		subConns:       readySCs,
++		stats:          lb.clientStats,
++	}
++	lb.picker = lb.activePicker
+ }
+ 
+ func (lb *lbBalancer) HandleSubConnStateChange(sc balancer.SubConn, s connectivity.State) {
+@@ -293,6 +320,7 @@
+ 	case connectivity.Shutdown:
+ 		// When an address was removed by resolver, b called RemoveSubConn but
+ 		// kept the sc's state in scStates. Remove state for this sc here.
++		// The entry will be deleted in HandleSubConnStateChange.
+ 		delete(lb.scStates, sc)
+ 	}
+ 
+@@ -306,7 +334,7 @@
+ 	//  - the aggregated state of balancer became non-TransientFailure from TransientFailure
+ 	if (oldS == connectivity.Ready) != (s == connectivity.Ready) ||
+ 		(lb.state == connectivity.TransientFailure) != (oldAggrState == connectivity.TransientFailure) {
+-		lb.regeneratePicker()
++		lb.regeneratePicker(true)
+ 	}
+ 
+ 	lb.cc.UpdateBalancerState(lb.state, lb.picker)
+--- a/balancer/grpclb/grpclb_remote_balancer.go
++++ b/balancer/grpclb/grpclb_remote_balancer.go
+@@ -55,6 +55,8 @@
+ 		return
+ 	}
+ 	lb.fullServerList = l.Servers
++	lb.dropIndex = 0
++	lb.activePicker = nil
+ 
+ 	var backendAddrs []resolver.Address
+ 	for i, s := range l.Servers {
+@@ -88,7 +90,7 @@
+ 	//
+ 	// Now with cache, even if SubConn was newed/removed, there might be no
+ 	// state changes.
+-	lb.regeneratePicker()
++	lb.regeneratePicker(false)
+ 	lb.cc.UpdateBalancerState(lb.state, lb.picker)
+ }
+ 
