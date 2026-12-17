@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Support admitted, source-checked checkpoints as optional context for joint Fusion repair without bypassing verification or budgets.
+
 - Offer opt-in read-only snapshots of admitted peer files during Fusion worker repairs.
 
 - Reserve required file-creation slots in Fusion response schemas so joint model outputs fit the shared operation limit.

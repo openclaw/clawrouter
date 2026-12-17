@@ -74,6 +74,38 @@ source contract, verifier, accounting and optional fallback correction.
 `strategy: 'scoped'` is the default. Compare actual attempt costs; the joint
 control's skipped initial phase has zero model calls and zero cost.
 
+For joint repair of a saved candidate, provide `jointCheckpoint`:
+
+```js
+{
+  sourceRevision,
+  creationContractSha256: creationContract.sha256,
+  expectedDigests,
+  operations: { edits, creations },
+}
+```
+
+Checkpoint edits use normalized anchors even when new answers use line ranges.
+All declared creations must be present, and the complete batch must fit the
+shared operation and payload limits. Source identity and original digests must
+match. The workflow reconstructs the files and supplies them as admitted but
+unverified context. New answers still use frozen original coordinates and must
+pass admission and native verification; a checkpoint cannot supply a passing
+result on its own. This option requires `strategy: 'joint'`.
+
+Checkpoint context remains in the optional joint correction request and counts
+toward request-byte limits and budget quotes. The result's `jointCheckpoint`
+contains a digest and file-hash manifest, not file contents. Attribute the
+checkpoint's prior generation costs separately; the result counts new calls.
+
+If a correction exceeds the transport byte limit, the workflow first compacts
+repeated checkpoint instructions and metadata while retaining all file text.
+If that still does not fit, it retains only the checkpoint manifest. The latest
+complete answer, original source and public feedback remain in the request.
+`jointCheckpoint.correctionContext` records `compact` or `manifest` when this
+happens. The reduced request must still pass normal preflight; no oversized
+request is dispatched.
+
 To continue saved work, supply `resumeInitialOperations` with `sourceRevision`,
 `creationContractSha256`, `expectedDigests`, and `workers` containing each saved
 `{ id, path, operations: { edits, creations } }` batch. The complete saved
