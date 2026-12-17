@@ -1,0 +1,124 @@
+{
+  "schema": 1,
+  "kind": "fixed-policy-prospective-smoke",
+  "task": "https://github.com/openclaw/clawrouter/pull/951",
+  "sourceRevision": "d49c284398ee4d51b4eb44108b37fff9f56ead78",
+  "referenceRevision": "e5e82b85cbeb71472c5cfaa96b1769866112d819",
+  "control": {
+    "calls": 1,
+    "observedMicros": 16169,
+    "cacheNeutralMicros": 34656,
+    "publicPassed": 15,
+    "publicTotal": 15,
+    "preservationPassed": 27,
+    "preservationTotal": 27,
+    "frozenSuitePassed": true,
+    "accepted": false,
+    "elapsedMs": 90421.41233400002,
+    "candidateSha256": "148cf4bb543c0137a3ab371988b1a409b52db410ce234a116a3391e0cf7700ca",
+    "nativeContainersAbsent": true,
+    "sourceUnchanged": true,
+    "postSelectionDiagnostics": {
+      "pass": 0,
+      "fail": 2,
+      "total": 2
+    }
+  },
+  "fusion": {
+    "calls": 7,
+    "observedMicros": 45796,
+    "cacheNeutralMicros": 39470,
+    "publicPassed": 15,
+    "publicTotal": 15,
+    "preservationPassed": 27,
+    "preservationTotal": 27,
+    "frozenSuitePassed": true,
+    "accepted": true,
+    "elapsedMs": 154479.827292,
+    "candidateSha256": "03219aad0a4467f4b5b51dad0d257050da69d5e4181d96d69204ed8658790bf0",
+    "nativeContainersAbsent": true,
+    "sourceUnchanged": true,
+    "postSelectionDiagnostics": {
+      "pass": 2,
+      "fail": 0,
+      "total": 2
+    }
+  },
+  "policy": {
+    "workerCount": 3,
+    "controlModel": "openai/gpt-6.1-sol",
+    "workerModel": "openai/gpt-6-luna",
+    "fallbackModel": "openai/gpt-6.1-sol",
+    "maxWorkerRepairs": 3,
+    "workerRepairRounds": 1,
+    "workerRepairSource": "candidate",
+    "fallbackCalls": 1,
+    "editFormat": "anchored",
+    "completeLineIndentation": true,
+    "maxCompletionTokens": 4096,
+    "reasoningEffort": "low",
+    "armOrder": [
+      "fusion",
+      "control"
+    ],
+    "publicChecksBeforeSelection": 15,
+    "originalChecksAfterSelection": 27
+  },
+  "qualification": {
+    "basePublic": 9,
+    "basePreservation": 27,
+    "referencePublic": 15,
+    "referencePreservation": 27,
+    "negativeOldVersionPublic": 8,
+    "negativeOldGatePublic": 13,
+    "inputSha256": "6655516edfa7682cf7b03f55ec1d008d897de5d5ca7fc915ed56612d828a716f"
+  },
+  "total": {
+    "calls": 8,
+    "observedMicros": 61965,
+    "cacheNeutralMicros": 74126
+  },
+  "limitations": [
+    "One sample per arm on one three-file task; the two-task pilot does not establish generalization.",
+    "Pinned client estimates are not invoices; observed costs are confounded by cache and arm order.",
+    "Elapsed time includes synthetic deadline probes and excludes original-test grading; it is not production latency.",
+    "Original and reference test bodies were absent from model inputs.",
+    "No policy, probe or candidate changed after inference began.",
+    "Canonical autoreview could not start due to existing local configuration; bounded independent source and harness reviews were used."
+  ],
+  "postSelectionDiagnostics": {
+    "designedAfterControlSourceReview": true,
+    "modelCalls": 0,
+    "frozenScoresUnchanged": true,
+    "entrypoint": "full deployed CLI with a stalled cancellation after credential inspection",
+    "controlFindings": [
+      "An already-aborted caller creates an orphan rejection.",
+      "Stability gating can hang awaiting response cancellation after its timeout."
+    ]
+  },
+  "exploratoryCheapJoint": {
+    "kind": "post-hoc-cheap-joint-control",
+    "calls": 1,
+    "costMicros": 2252,
+    "cacheNeutralMicros": 2009,
+    "public": null,
+    "preservation": null,
+    "accepted": false,
+    "elapsedMs": 13891.513542,
+    "rejection": "invalid_edits",
+    "selectionSha256": "dadff9fd83ba69ef651a14d8246d1417c7bed67585191e1b2e272c3ac6b958e0",
+    "candidateSha256": null
+  },
+  "artifacts": {
+    "benchmarks/fusion/candidates/deployed-propagation-control.json": "47d1ffeae0752befa03530cdb65dd08aa26d35898e5276b30c743585e4291b28",
+    "benchmarks/fusion/candidates/deployed-propagation-fusion.json": "1c6a25962bd569aa8376caace9aa3a52793942d49da580ac544f82c17c58f7ba",
+    "benchmarks/fusion/probes/deployed-propagation/version-propagation.test.mjs": "e5d6714e37dcd3f05785fb3a4905c6146f0777d0350682bc068851ef25965c78",
+    "benchmarks/fusion/probes/deployed-propagation/canonical-loader.mjs": "d56685e64ea9c9f0a0d989f37a76f741e30c5529d33c0565cb5fa31f45e2c122",
+    "benchmarks/fusion/probes/deployed-propagation/fixtures/deployed-driver.mjs": "4a7355722db2e8f6a01b2d7d6407bd0c3ecd6c1444c3f8f1c3077e1f989fbe21",
+    "benchmarks/fusion/probes/deployed-propagation/contract.json": "ce5979ff36663265868f0e96683b727eb7a796e3829c2f44e3e633400e01b407",
+    "benchmarks/fusion/probes/deployed-propagation/post-selection/abort-driver.mjs": "a92397bf3310fb71c7527a1957d7db072890b245563d6edf19266922f7fbaa48",
+    "benchmarks/fusion/probes/deployed-propagation/post-selection/abort-diagnostics.test.mjs": "9f749aa4334efefe578b33499c1281b2f4d664c9eb78bb3ce9b89d53e764652b",
+    "benchmarks/fusion/probes/deployed-propagation/post-selection/canonical-loader.mjs": "d56685e64ea9c9f0a0d989f37a76f741e30c5529d33c0565cb5fa31f45e2c122",
+    "benchmarks/fusion/probes/deployed-propagation/post-selection/fixtures/deployed-driver.mjs": "cfee062e6d4f02d3cebd981f397060d10f772984a456840ed71b1e2c170bf12f"
+  }
+}
