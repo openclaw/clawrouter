@@ -1,0 +1,18 @@
+--- a/src/index.js
++++ b/src/index.js
+@@ -171,9 +171,12 @@
+       case C.M:
+         return isStartOf ? instanceFactory(1, this.$M) :
+           instanceFactory(0, this.$M + 1)
+-      case C.W:
+-        return isStartOf ? instanceFactory(this.$D - this.$W, this.$M) :
+-          instanceFactory(this.$D + (6 - this.$W), this.$M)
++      case C.W: {
++        const weekStart = this.$locale().weekStart || 0
++        const weekDiff = (this.$W - weekStart + 7) % 7
++        return isStartOf ? instanceFactory(this.$D - weekDiff, this.$M) :
++          instanceFactory(this.$D + (6 - weekDiff), this.$M)
++      }
+       case C.D:
+       case C.DATE:
+         return instanceFactorySet('setHours', 0)

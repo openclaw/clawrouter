@@ -1,0 +1,23 @@
+campaign_id: fusion-full-file-week-start-replay
+task_dir: .
+command: [python3, full-file-replay.py]
+metric: historical_cost_micros
+direction: minimize
+evaluation_mode: smoke
+max_trials: 2
+max_workers: 1
+max_attempts: 1
+max_hours: 0.1
+max_cost: 0.0
+trial_timeout_seconds: 30.0
+candidates:
+  - candidate_id: luna
+    params:
+      arm: luna
+      report: full-file-week-start-report.json
+      sha256: 03a1926510afff5863252757f0c1cd6e2f5c8f27bab95ec57922a36e0f4c0968
+  - candidate_id: sol
+    params:
+      arm: strong
+      report: full-file-week-start-report.json
+      sha256: 03a1926510afff5863252757f0c1cd6e2f5c8f27bab95ec57922a36e0f4c0968

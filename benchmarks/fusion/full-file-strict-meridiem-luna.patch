@@ -1,0 +1,35 @@
+--- a/src/plugin/customParseFormat/index.js
++++ b/src/plugin/customParseFormat/index.js
+@@ -214,19 +214,19 @@
+       const isStrictWithoutLocale = args[2] === true
+       const isStrictWithLocale = args[3] === true
+       const isStrict = isStrictWithoutLocale || isStrictWithLocale
+-      let pl = args[2]
+-      if (isStrictWithLocale) [,, pl] = args
+-      if (!isStrictWithoutLocale) {
+-        locale = pl ? d.Ls[pl] : this.$locale()
+-      }
+-      this.$d = parseFormattedInput(date, format, utc)
+-      this.init()
+-      if (pl && pl !== true) this.$L = this.locale(pl).$L
+-      if (isStrict && date !== this.format(format)) {
+-        this.$d = new Date('')
+-      }
+-      // reset global locale to make parallel unit test
+-      locale = undefined
++      const pl = isStrictWithoutLocale ? undefined : args[2]
++      const previousLocale = locale
++      locale = pl ? d.Ls[pl] : this.$locale()
++      try {
++        this.$d = parseFormattedInput(date, format, utc)
++        this.init()
++        if (pl && pl !== true) this.$L = this.locale(pl).$L
++        if (isStrict && date !== this.format(format)) {
++          this.$d = new Date('')
++        }
++      } finally {
++        locale = previousLocale
++      }
+     } else if (format instanceof Array) {
+       const len = format.length
+       for (let i = 1; i <= len; i += 1) {

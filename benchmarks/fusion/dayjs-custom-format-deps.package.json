@@ -1,0 +1,15 @@
+{
+  "name": "fusion-dayjs-custom-zone-verification",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "@babel/core": "^7.0.0-beta.44",
+    "@babel/preset-env": "^7.0.0-beta.44",
+    "babel-core": "^7.0.0-bridge.0",
+    "babel-jest": "^22.4.3",
+    "jest": "^22.4.3",
+    "mockdate": "^2.0.2",
+    "moment": "2.27.0",
+    "moment-timezone": "0.5.31"
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "kind": "post-outcome full-file repair diagnostic",
+  "instanceId": "iamkun__dayjs-873",
+  "base": "62b092d9f9a3db5506ef01f798bdf211f163f53f",
+  "calls": 1,
+  "costMicros": 1746,
+  "accepted": true,
+  "checks": [
+    {
+      "exitCode": 0,
+      "testCount": 0,
+      "pass": 0,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "exitCode": 0,
+      "testCount": 61,
+      "pass": 61,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "exitCode": 0,
+      "testCount": 12,
+      "pass": 12,
+      "fail": 0,
+      "skip": 0
+    }
+  ],
+  "official": {
+    "exitCode": 0,
+    "testCount": 63,
+    "pass": 63,
+    "fail": 0,
+    "skip": 0
+  },
+  "fresh": false,
+  "causalComparison": false,
+  "limitation": "Reuses failed initial candidate and critic from an earlier trial; not a fresh policy win.",
+  "artifactSha256": {
+    "full-file-known-case-repair.patch": "c5ca2c11a405ec22bde764fb0e57ea6d509e8809b566b1ad8d4147a22f93a49d"
+  }
+}
