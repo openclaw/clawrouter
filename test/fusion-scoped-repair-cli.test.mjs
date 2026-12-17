@@ -1791,3 +1791,28 @@ test('CLI rejects a nonboolean credit fallback before spending', async t => {
   await writeJson(f.configPath, f.config);
   await assert.rejects(runScopedRepairFromConfig({...f, fetcher: () => assert.fail('must not dispatch')}), /invalid_scoped_config/);
 });
+
+for (const enabled of [false, true]) test(`CLI forwards exact review quote relocation: ${enabled}`, async t => {
+  const f = await mentorFixture(t), calls = [];
+  f.config.mentor.relocateUniqueFindingQuotes = enabled;
+  await writeJson(f.configPath, f.config);
+  const summary = await runScopedRepairFromConfig({...f, fetcher: mentorFetcher((body, name) => {
+    if (name === 'grounded_review') return mentorResponse(body, {findings: [
+      {path: 'a.txt', startLine: 2, quote: 'fixed', reason: 'Use the better value.'},
+    ]});
+    assert.equal(JSON.parse(body.messages[1].content).findings[0].startLine, 1);
+    return mentorResponse(body, {edits: [{path: 'a.txt', startLine: 1, search: 'fixed\n', replace: 'better\n'}]});
+  }, calls)});
+  assert.equal(summary.reviewStatus, enabled ? 'findings' : 'rejected');
+  assert.equal(calls.length, enabled ? 4 : 3);
+  const result = await json(join(f.outputDirectory, 'result.json'));
+  assert.equal(result.files.find(file => file.path === 'a.txt').content, enabled ? 'better\n' : 'fixed\n');
+  if (enabled) assert.equal(result.mentor.admissions[0].relocatedQuotes, 1);
+});
+
+test('CLI rejects a nonboolean review relocation option before spending', async t => {
+  const f = await mentorFixture(t);
+  f.config.mentor.relocateUniqueFindingQuotes = 'true';
+  await writeJson(f.configPath, f.config);
+  await assert.rejects(runScopedRepairFromConfig({...f, fetcher: () => assert.fail('must not dispatch')}), /invalid_scoped_config/);
+});
