@@ -387,6 +387,21 @@ coverage. The stdout summary exposes `reviewStatus` (`not-run`, `empty`,
 `rejected` or `findings`). By default, provider refusals, transport failures and
 unknown charges stop the run rather than becoming rejected reviews.
 
+When a mentor is configured, stdout also includes `mentorSummary`; the same
+object is saved at `result.json`'s `mentor.summary`. It reports:
+
+- `reviewCalls`: dispatched reviewer requests, including a retained credit rejection.
+- `revisionCalls`: dispatched revision and repair requests.
+- `beforePassed` and `afterPassed`: complete verification status immediately
+  before and after the mentor stage.
+- `artifactChanged`: whether the returned file paths or contents differ from
+  the candidate before the mentor stage, or `null` when either artifact is absent.
+
+Context rejection without dispatch counts as zero calls. A revision request can
+return unchanged code, and a failed revision can return no artifact. These fields
+describe activity and verified outputs; they do not establish a quality or cost
+gain over another policy.
+
 Grounded findings authorize one revision and at most one further
 public-check repair (`maxRepairAttempts` is 0 or 1, default 1). Both use the current
 candidate and the same persistent budget ledger. `mentor.costMicros` and the

@@ -8,6 +8,8 @@
 
 - Let optional Fusion reviewers retain an already verified repair after an explicit credit rejection, while keeping unknown charges reserved and the ledger blocked.
 
+- Report Fusion reviewer and revision call counts, before/after verification, and returned artifact changes separately in CLI results.
+
 - Let Fusion reviewers opt into recovering an incorrect line hint when their exact quote has one unique, fully visible source match.
 
 - Let complete-file Fusion repairs use current verification feedback after the first revision changes a reviewed line.

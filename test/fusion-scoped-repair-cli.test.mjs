@@ -1203,6 +1203,8 @@ test('native mentor wire transformation is capped before reservation', async t =
   let calls = 0;
   const rejected = await runScopedRepairFromConfig({...second, fetcher: (...args) => { calls++; return fetchNative(...args); }});
   assert.equal(rejected.reviewStatus, 'rejected');
+  assert.deepEqual(rejected.mentorSummary, {reviewCalls: 0, revisionCalls: 0,
+    beforePassed: true, afterPassed: true, artifactChanged: false});
   assert.equal(calls, 2);
   assert.equal(rejected.costMicros, 40);
   assert.equal((await json(join(second.outputDirectory, 'ledger.json'))).attempts.length, 2);
@@ -1445,8 +1447,11 @@ test('failed-only mentor skips review after a verified passing draft', async t =
   assert.equal(summary.costMicros, 40);
   assert.equal(calls.length, 2);
   assert.equal(summary.reviewStatus, 'not-run');
+  assert.deepEqual(summary.mentorSummary, {reviewCalls: 0, revisionCalls: 0,
+    beforePassed: true, afterPassed: true, artifactChanged: false});
   const result = await json(join(f.outputDirectory, 'result.json'));
   assert.equal(result.mentor.reason, 'initial-verification-passed');
+  assert.deepEqual(result.mentor.summary, summary.mentorSummary);
   assert.equal(result.failedCandidate, undefined);
 });
 
@@ -1476,6 +1481,8 @@ for (const compilerFailure of [false, true]) test(`failed-only mentor repairs th
   assert.equal(summary.costMicros,80);
   assert.equal(calls.length,4);
   assert.equal(summary.reviewStatus,'findings');
+  assert.deepEqual(summary.mentorSummary, {reviewCalls: 1, revisionCalls: 1,
+    beforePassed: false, afterPassed: true, artifactChanged: true});
   const result=await json(join(f.outputDirectory,'result.json'));
   assert.ok(result.files.every(file=>file.content==='fixed\n'));
   assert.equal(result.failedCandidate,undefined);
@@ -1493,6 +1500,8 @@ test('failed-only mentor cannot review an unadmitted response', async t => {
   assert.equal(calls.length,2);
   const result=await json(join(f.outputDirectory,'result.json'));
   assert.equal(result.mentor.reason,'no-admitted-candidate');
+  assert.deepEqual(summary.mentorSummary, {reviewCalls: 0, revisionCalls: 0,
+    beforePassed: false, afterPassed: false, artifactChanged: null});
   assert.equal(result.files,null);
 });
 
@@ -1770,6 +1779,8 @@ for (const enabled of [false, true]) test(`CLI credit fallback is explicit: ${en
     const summary = await run;
     assert.equal(summary.passed, true);
     assert.equal(summary.reviewStatus, 'unavailable');
+    assert.deepEqual(summary.mentorSummary, {reviewCalls: 1, revisionCalls: 0,
+      beforePassed: true, afterPassed: true, artifactChanged: false});
     assert.equal(summary.budgetBlocked, true);
     const result = await json(join(f.outputDirectory, 'result.json'));
     assert.ok(result.files.every(file => file.content === 'fixed\n'));
@@ -1815,4 +1826,48 @@ test('CLI rejects a nonboolean review relocation option before spending', async 
   f.config.mentor.relocateUniqueFindingQuotes = 'true';
   await writeJson(f.configPath, f.config);
   await assert.rejects(runScopedRepairFromConfig({...f, fetcher: () => assert.fail('must not dispatch')}), /invalid_scoped_config/);
+});
+
+for (const rejected of [false, true]) test(`CLI reports reviewer-only activity after ${rejected ? 'rejected findings' : 'an empty review'}`, async t => {
+  const f = await mentorFixture(t), calls = [];
+  const summary = await runScopedRepairFromConfig({...f, fetcher: mentorFetcher(body => mentorResponse(body,
+    {findings: rejected ? [{path: 'a.txt', startLine: 1, quote: 'not current source', reason: 'Change it.'}] : []}), calls)});
+  assert.equal(summary.reviewStatus, rejected ? 'rejected' : 'empty');
+  assert.deepEqual(summary.mentorSummary, {reviewCalls: 1, revisionCalls: 0,
+    beforePassed: true, afterPassed: true, artifactChanged: false});
+  assert.equal(calls.length, 3);
+});
+
+for (const fails of [false, true]) test(`CLI distinguishes a revision call from ${fails ? 'a returned artifact' : 'changed source'}`, async t => {
+  const f = await mentorFixture(t), calls = [];
+  f.config.mentor.editFormat = 'full-file';
+  await writeJson(f.configPath, f.config);
+  await writeFile(join(f.root, 'verify.mjs'), `export const verify = (files, {expectedTests}) =>
+    ({valid:true, passed:files.every(file => file.content === 'fixed\\n'), compilerPassed:true, assertions:expectedTests});`);
+  const summary = await runScopedRepairFromConfig({...f, fetcher: mentorFetcher((body, name) => mentorResponse(body,
+    name === 'grounded_review'
+      ? {findings: [{path: 'a.txt', startLine: 1, quote: 'fixed', reason: 'Check this line.'}]}
+      : {files: [{path: 'a.txt', content: fails ? 'bad\n' : 'fixed\n'}]}), calls)});
+  assert.deepEqual(summary.mentorSummary, {reviewCalls: 1, revisionCalls: 1,
+    beforePassed: true, afterPassed: !fails, artifactChanged: fails ? null : false});
+  assert.equal(calls.length, 4);
+  const result = await json(join(f.outputDirectory, 'result.json'));
+  assert.deepEqual(result.mentor.summary, summary.mentorSummary);
+});
+
+test('CLI counts repair retries without implying a changed final artifact', async t => {
+  const f = await mentorFixture(t), calls = [];
+  f.config.mentor.editFormat = 'full-file';
+  f.config.mentor.maxRepairAttempts = 1;
+  await writeJson(f.configPath, f.config);
+  await writeFile(join(f.root, 'verify.mjs'), `export const verify = (files, {expectedTests}) =>
+    ({valid:true, passed:files.every(file => file.content === 'fixed\\n'), compilerPassed:true, assertions:expectedTests});`);
+  let revisions = 0;
+  const summary = await runScopedRepairFromConfig({...f, fetcher: mentorFetcher((body, name) => mentorResponse(body,
+    name === 'grounded_review'
+      ? {findings: [{path: 'a.txt', startLine: 1, quote: 'fixed', reason: 'Check this line.'}]}
+      : {files: [{path: 'a.txt', content: ++revisions === 1 ? 'bad\n' : 'fixed\n'}]}), calls)});
+  assert.deepEqual(summary.mentorSummary, {reviewCalls: 1, revisionCalls: 2,
+    beforePassed: true, afterPassed: true, artifactChanged: false});
+  assert.equal(calls.length, 5);
 });
