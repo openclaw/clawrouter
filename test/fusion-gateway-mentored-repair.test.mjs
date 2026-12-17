@@ -564,7 +564,7 @@ test('an explicit revision cap also bounds full-source revisions', async () => {
 });
 
 test('invalid revision caps fail before verification or spending', async () => {
-  for (const maxRevisionContextBytes of [511, 131073, 8192.5, '8192']) {
+  for (const maxRevisionContextBytes of [511, 262145, 8192.5, '8192']) {
     const {config, requests} = setup();
     config.verify = () => assert.fail('no verification');
     await assert.rejects(runGatewayMentoredRepair({...config, maxRevisionContextBytes}), /invalid_gateway_mentor/);
@@ -1044,4 +1044,20 @@ test('a later invalid quote rejects the entire review and identifies its index',
   assert.equal(result.files, null);
   assert.equal(requests.length, 1);
   assert.equal(config.ledger.total(), 5);
+});
+
+test('explicit larger caps retain complete source through review and revision', async () => {
+  const suffix = '// preserved\n'.repeat(9000);
+  const {config, requests} = setup({answer: (_, call) => call === 1
+    ? {findings: [{path: 'a.js', startLine: 1, quote: 'new', reason: 'Fix the first line.'}]}
+    : {edits: [{path: 'a.js', startLine: 1, search: 'new', replace: 'fixed'}]}});
+  const originals = [{path: 'a.js', content: 'old\n' + suffix}], files = [{path: 'a.js', content: 'new\n' + suffix}];
+  const result = await runGatewayMentoredRepair({...config, originals, files, contextMode: 'full-after-only',
+    maxContextBytes: 262144, maxRevisionContextBytes: 262144});
+  assert.equal(result.passed, true);
+  assert.equal(requests.length, 2);
+  assert(result.context.requestBytes > 131072);
+  assert.equal(result.files[0].content, 'fixed\n' + suffix);
+  assert.equal(config.ledger.attempts.length, 2);
+  assert.equal(config.ledger.total(), 10);
 });

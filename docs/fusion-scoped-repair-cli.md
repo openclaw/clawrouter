@@ -355,7 +355,7 @@ default, every finding must quote exact, visible candidate lines. There are
 at most four findings; an ungrounded or malformed review is rejected. The full
 serialized mentor request, including instructions, schema and provider wire
 transformations, must fit
-`maxContextBytes` (512–131072, default 32768). Oversized context is rejected before
+`maxContextBytes` (512–262144, default 32768). Oversized context is rejected before
 a mentor call; it is never silently truncated.
 
 Set `mentor.when` to `"failed"` for a verification-first route. The CLI runs the
