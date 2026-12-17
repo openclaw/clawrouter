@@ -38,6 +38,15 @@ A job names the source root relative to its JSON file, editable files, optional 
 }
 ```
 
+For an explicit-file job, `"options":{"editFormat":"full-file"}` asks each worker
+for its assigned file's complete source contents. The response is
+`{"files":[{"path":"a.txt","content":"complete source"}]}`; the fallback must include
+all configured files. Nonempty originals and returned files are limited to
+16,000 JavaScript string code units each, with the existing combined edit-byte
+limit retained. Source digests, ownership and full verification still apply.
+This mode rejects discovery, source windows and line/anchor recovery options.
+It does not change source files in the checkout; only verified output is published.
+
 Existing editable files must be nonempty when using line-range edits. Source and context paths must remain inside `root`, including after resolving symlinks. Their combined input is limited to 512 KiB. The job can also set the top-level fields `workerRepairModel` and `workerRepairReasoningEffort`, plus the documented scoped-runner options in `options`: completion limit, reasoning effort, deadline, unique-search relocation, edit format, line-boundary preservation and compiler/test repair flags. `workerRepairReasoningEffort` changes only an enabled localized repair; omitting it preserves that worker's effort. For example, set it to `"medium"` alongside a stronger `workerRepairModel` while the initial workers remain at `"low"`.
 
 ## Discover files before repairing
@@ -256,7 +265,7 @@ prefix when the search already includes some indentation. It prepends that
 same prefix to the replacement's first line, leaving an empty deletion
 unchanged. It requires an exact match at the supplied source line after
 completion and does not change internal whitespace. The boolean defaults to
-false and cannot be used with `editFormat: "line-range"`. It does not enable
+false and requires the default `editFormat: "anchored"`. It does not enable
 partial completion in the separate mentor workflow.
 
 
@@ -265,7 +274,7 @@ For initial scoped workers and their repair/fallback calls,
 searches only when they are consecutive, begin at the declared source line,
 and the stripped text exactly matches that position in the frozen source.
 Replacement text is unchanged. This boolean defaults to false and cannot be
-combined with `editFormat: "line-range"`. It does not enable label recovery in
+combined with `editFormat: "line-range"` or `"full-file"`. It does not enable label recovery in
 the separate mentor workflow. Ordinary ownership, overlap and verification
 checks still apply.
 

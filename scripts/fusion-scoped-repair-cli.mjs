@@ -83,9 +83,9 @@ function validateDiscovery(config) {
     || options.deadlineMs !== undefined && (!Number.isSafeInteger(options.deadlineMs) || options.deadlineMs < 1 || options.deadlineMs > 1800000)
     || options.reasoningEffort !== undefined && options.reasoningEffort !== null
       && !['none', 'minimal', 'low', 'medium', 'high', 'xhigh'].includes(options.reasoningEffort)
-    || options.editFormat !== undefined && !['anchored', 'line-range'].includes(options.editFormat)
+    || options.editFormat !== undefined && !['anchored', 'line-range', 'full-file'].includes(options.editFormat)
     || options.preserveLineBoundaries === true && options.editFormat !== 'line-range'
-    || options.completeLineIndentation === true && options.editFormat === 'line-range') fail('invalid_scoped_config');
+    || options.completeLineIndentation === true && options.editFormat !== undefined && options.editFormat !== 'anchored') fail('invalid_scoped_config');
   if (config.nativeMessages === true) {
     if (discovery.model.startsWith('anthropic/')) fail('invalid_scoped_config');
     const initialEffort = options.reasoningEffort === undefined ? 'medium' : options.reasoningEffort;
@@ -118,12 +118,15 @@ function validateConfig(config) {
     || !object(config.budget) || Object.keys(config.budget).sort().join(',') !== 'campaignBudgetMicros,priorCostMicros,trialBudgetMicros'
     || !Object.values(config.budget).every(count) || !config.budget.trialBudgetMicros
     || config.budget.trialBudgetMicros > config.budget.campaignBudgetMicros - config.budget.priorCostMicros
+    || config.options?.editFormat !== undefined && !['anchored', 'line-range', 'full-file'].includes(config.options.editFormat)
+    || config.options?.editFormat === 'full-file' && (discovering || config.options?.relocateUniqueSearch === true
+      || config.options?.completeLineIndentation === true || config.options?.preserveLineBoundaries === true)
     || config.options?.workerRepairSource !== undefined && !['original', 'candidate'].includes(config.options.workerRepairSource)
     || config.options?.completeLineIndentation !== undefined && typeof config.options.completeLineIndentation !== 'boolean'
     || config.options?.completePartialLineIndentation !== undefined && typeof config.options.completePartialLineIndentation !== 'boolean'
-    || config.options?.completePartialLineIndentation === true && config.options?.editFormat === 'line-range'
+    || config.options?.completePartialLineIndentation === true && config.options?.editFormat !== undefined && config.options?.editFormat !== 'anchored'
     || config.options?.recoverSearchLabels !== undefined && typeof config.options.recoverSearchLabels !== 'boolean'
-    || config.options?.recoverSearchLabels === true && config.options?.editFormat === 'line-range'
+    || config.options?.recoverSearchLabels === true && config.options?.editFormat !== undefined && config.options?.editFormat !== 'anchored'
     || config.options?.requireCompilerVerification !== undefined && typeof config.options.requireCompilerVerification !== 'boolean'
     || config.options?.maxWorkerRepairs !== undefined && (!Number.isSafeInteger(config.options.maxWorkerRepairs)
       || config.options.maxWorkerRepairs < 1 || config.options.maxWorkerRepairs > 8)
@@ -145,7 +148,7 @@ function validateConfig(config) {
       || editFormat !== 'full-file' && config.options?.preserveLineBoundaries === true && editFormat !== 'line-range'
       || editFormat !== 'full-file' && config.options?.completeLineIndentation === true && editFormat !== 'anchored'
       || mentor.editFormat !== undefined && !['anchored', 'line-range', 'full-file'].includes(mentor.editFormat)
-      || mentor.editFormat === 'full-file' && mentor.revisionContextLines !== undefined && mentor.revisionContextLines !== null
+      || editFormat === 'full-file' && mentor.revisionContextLines !== undefined && mentor.revisionContextLines !== null
       || mentor.maxRevisionContextBytes !== undefined && mentor.maxRevisionContextBytes !== null
         && !integer(mentor.maxRevisionContextBytes, 512, 131072)
       || mentor.revisionContextLines !== undefined && mentor.revisionContextLines !== null
@@ -325,7 +328,7 @@ export async function runScopedRepairFromConfig({configPath, catalogPath, output
       delete result.failedCandidate;
     }
     if (config.mentor && (failedOnlyMentor ? !result.passed && failedCandidate : result.passed)) {
-      const settings = config.mentor, fullFile = settings.editFormat === 'full-file';
+      const settings = config.mentor, fullFile = (settings.editFormat ?? config.options?.editFormat) === 'full-file';
       const candidate = failedOnlyMentor ? failedCandidate.files : result.files;
       let reviewContextFiles = contextFiles;
       if (config.goDependencyContext) {
