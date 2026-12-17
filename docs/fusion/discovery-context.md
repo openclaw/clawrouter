@@ -59,3 +59,6 @@ public probe, native-provider failures and full-suite acceptance separate.
 
 The [two-file branch README comparison](branch-repair-results.md) qualifies both
 workflows while retaining the complete cache-neutral cost target miss.
+
+The [prospective HEAD response comparison](head-response-results.md) records
+a cheaper pair that fails canonical acceptance because of HEAD404 semantics.

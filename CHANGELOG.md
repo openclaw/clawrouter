@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Record the prospective Fusion HEAD comparison, complete workflow costs and shared canonical failure.
+
 - Retain bounded Fusion discovery token-usage receipts on success and failure for complete workflow cost analysis.
 
 - Record the qualified two-file Fusion branch README comparison and its complete cache-neutral cost target miss.

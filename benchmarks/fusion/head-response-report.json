@@ -1,0 +1,126 @@
+{
+  "schema": "fusion.prospective-head-report.v1",
+  "instanceId": "cli__cli-10388",
+  "issue": "https://github.com/cli/cli/issues/9927",
+  "baseCommit": "db9dbfa4cf421f79094fe128a4d8aed20628be48",
+  "implementationCommit": "4cd8dee5770dd0ed04b74502e1c2edab2f241c08",
+  "costBasis": "gateway_client_estimate",
+  "cohort": {
+    "size": 4,
+    "position": 1,
+    "seed": "fusion-prospective-cli-followup-20261217",
+    "selection": "SHA256(seed + NUL + instanceId), excluding original 20 cases; first four CLI cases",
+    "replacementAllowed": false
+  },
+  "modelOrder": [
+    "strong_low",
+    "cheap"
+  ],
+  "newModelCalls": 2,
+  "newSettledModelCostMicros": 13006,
+  "sharedDiscoveryCallsPerArm": 7,
+  "sharedDiscoveryCostMicrosPerArm": 1068,
+  "sharedCacheNeutralDiscoveryCostMicrosPerArm": 2531,
+  "cacheNeutralScope": "all repair and discovery calls",
+  "originalFullTests": 4315,
+  "referenceFullTests": 4316,
+  "originalSkips": 5,
+  "publicCases": 4,
+  "arms": {
+    "strong_low": {
+      "model": "openai/gpt-6.1-sol",
+      "reasoningEffort": "low",
+      "repairCostMicros": 12251,
+      "workflowCostMicros": 13319,
+      "cacheNeutralWorkflowCostMicros": 12535,
+      "calls": 1,
+      "elapsedMs": 9581,
+      "publicPassed": true,
+      "originalAndCanonicalAccepted": false,
+      "canonicalFailingTests": [
+        "github.com/cli/cli/v2/pkg/cmd/api::Test_apiRun_HEAD"
+      ]
+    },
+    "cheap": {
+      "model": "openai/gpt-6-luna",
+      "reasoningEffort": "low",
+      "repairCostMicros": 755,
+      "workflowCostMicros": 1823,
+      "cacheNeutralWorkflowCostMicros": 3174,
+      "calls": 1,
+      "elapsedMs": 9689,
+      "publicPassed": true,
+      "originalAndCanonicalAccepted": false,
+      "canonicalFailingTests": [
+        "github.com/cli/cli/v2/pkg/cmd/api::Test_apiRun_HEAD"
+      ]
+    }
+  },
+  "actualWorkflowCostRatio": 0.13687213754786395,
+  "cacheNeutralWorkflowCostRatio": 0.25321100917431194,
+  "practicalGain": false,
+  "generalizationClaim": false,
+  "defaultRoutingChanged": false,
+  "canonicalMismatch": "Both candidates return nil for HEAD404; canonical Test_apiRun_HEAD expects an error. The original issue asks for exit zero; the public contract permits nil or SilentError.",
+  "publicProbeSha256": "c724a2c5ac1e9ebfb03ee3f051d153b11eb2a0aab6d0069949ad4e53080176b8",
+  "selectionSealSha256": "83133c83b39da253ceebd0d712193e4f35387ecac224d395cecc8f047dc1dc2d",
+  "fullGradingPlanSha256": "825dd63293db0a8280e7952698d23d19ce64896885e478587cd5f01f33de8184",
+  "assessmentSha256": "331931b21b2844b373f6db640823bed8b6b59f4fd57b168d8dbeba7c49e9a7ca",
+  "freshReceipts": [
+    {
+      "phase": "strong_low-original",
+      "exitCode": 0,
+      "sourceReadOnly": true,
+      "sourceUnchanged": true,
+      "cleanupVerified": true,
+      "candidateFilesSha256": "ce5dac7b62e0d5974e88ddae3a97266493aaed9dfcd0ba00fb4bc45950b90ba8",
+      "selectionSha256": "83133c83b39da253ceebd0d712193e4f35387ecac224d395cecc8f047dc1dc2d",
+      "stdoutSha256": "53075e9e74d10a1d54144726258b5a62277111600aa2332166ed3ed2e13851c3",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "receiptSha256": "10d765c0b877a1a3552606fef8ec724cbb6ecca71b6e709029bed0a574b8afdb"
+    },
+    {
+      "phase": "strong_low-canonical",
+      "exitCode": 1,
+      "sourceReadOnly": true,
+      "sourceUnchanged": true,
+      "cleanupVerified": true,
+      "candidateFilesSha256": "ce5dac7b62e0d5974e88ddae3a97266493aaed9dfcd0ba00fb4bc45950b90ba8",
+      "selectionSha256": "83133c83b39da253ceebd0d712193e4f35387ecac224d395cecc8f047dc1dc2d",
+      "stdoutSha256": "e0cc3e257305c6f9bc08d904b7a8134ae15f4939917396fb8d433ddd8b4f9a37",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "receiptSha256": "156cc96c6a761669d682299c5951ddd3fe01dade57ac5812ddb002868e72b3c5"
+    },
+    {
+      "phase": "cheap-original",
+      "exitCode": 0,
+      "sourceReadOnly": true,
+      "sourceUnchanged": true,
+      "cleanupVerified": true,
+      "candidateFilesSha256": "7fceb9a7424a06b22c422a02b858722fee0ad41f480bd56f7bf10f13793b8bd7",
+      "selectionSha256": "83133c83b39da253ceebd0d712193e4f35387ecac224d395cecc8f047dc1dc2d",
+      "stdoutSha256": "1d4a1a5ad199c2e346c0d3e5c0a2e96e0efc0a34b988169f3b1bbeaf2bffd0bf",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "receiptSha256": "f868d0f3fd6c7c77bab374f951ea10ac8417d692653929957bfa52d886120e58"
+    },
+    {
+      "phase": "cheap-canonical",
+      "exitCode": 1,
+      "sourceReadOnly": true,
+      "sourceUnchanged": true,
+      "cleanupVerified": true,
+      "candidateFilesSha256": "7fceb9a7424a06b22c422a02b858722fee0ad41f480bd56f7bf10f13793b8bd7",
+      "selectionSha256": "83133c83b39da253ceebd0d712193e4f35387ecac224d395cecc8f047dc1dc2d",
+      "stdoutSha256": "7427872b92264936bf841f133b4d5b2247cd47cebfb4acb1cf416bcbe7c7a7d7",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "receiptSha256": "edbb17760ed277454a94958066a38e7f02400385dda62ade77bb63f4d45f144b"
+    }
+  ],
+  "limits": [
+    "One prospective pair; no rerolls after grading.",
+    "New to this manifest does not establish absence from model training.",
+    "Raw provider receipts are retained privately; public data contains bounded summaries and hashes.",
+    "Local verification compute is unpriced; discovery and full grading excluded from arm elapsedMs.",
+    "Original issue, public probe and canonical assertion disagree on HEAD404 error semantics."
+  ]
+}
