@@ -190,6 +190,22 @@ transformations, must fit
 `maxContextBytes` (512–131072, default 32768). Oversized context is rejected before
 a mentor call; it is never silently truncated.
 
+Set `mentor.contextMode` to `"prefer-full-after"` to try complete numbered
+candidate files, including unchanged editable files, while retaining focused
+before-change windows. This can expose distant state used by a small edit.
+The default `"changed-regions"` preserves the existing representation. Neither
+mode includes dependencies or read-only context files.
+
+Full-after mode falls back to the existing complete changed-region view if the
+source projection, request body or prepared provider wire exceeds the same
+`maxContextBytes` limit. If that view also exceeds the cap, review is rejected
+without a model call. No source is truncated and no discarded request reserves
+budget or dispatches. `result.mentor.context.selection` records `requestedMode`,
+`selectedMode` (`"full-after"` or `"changed-regions"`) and, on fallback,
+`fallbackReason` (`"context-too-large"`, `"request-too-large"` or
+`"wire-too-large"`). Coverage describes the actual supplied files and lines.
+This is an opt-in context experiment, not evidence of improved review quality.
+
 An empty review skips the revision worker. A rejected review also skips it, but
 is explicitly reported as `reviewStatus: "rejected"`, not review success. The
 candidate can still have `passed: true`, meaning its compiler/tests passed; an

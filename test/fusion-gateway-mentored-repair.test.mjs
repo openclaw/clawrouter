@@ -183,3 +183,53 @@ test('failed-candidate opt-in does not accept incomplete verification or invalid
     assert.equal(requests.length, 0);
   }
 });
+
+
+function distantState(config) {
+  config.originals = [{path: 'a.js', content: 'const cache = {};\n' + '// preserve\n'.repeat(60) + 'old'}];
+  config.files = [{path: 'a.js', content: config.originals[0].content.replace('old', 'new')}];
+  return {...config, contextMode: 'prefer-full-after'};
+}
+
+test('full-after admits an exact finding outside the former changed-region window', async () => {
+  const {config, requests} = setup({answer: (body, call) => call === 1 ? {findings: [
+    {path: 'a.js', startLine: 1, quote: 'const cache = {};', reason: 'Inherited keys need consideration.'},
+  ]} : {edits: [{path: 'a.js', startLine: 1, search: 'const cache = {};', replace: 'const cache = Object.create(null);'}]}});
+  const result = await runGatewayMentoredRepair({...distantState(config), maxRepairAttempts: 0});
+  assert.equal(result.findingCount, 1);
+  assert.equal(result.admissions[0].status, 'admitted');
+  assert.equal(result.context.selection.selectedMode, 'full-after');
+  assert.equal(requests.length, 2);
+  assert.match(result.files[0].content, /^const cache = Object.create/);
+});
+
+test('full-after falls back on complete request overhead before dispatch', async () => {
+  const first = setup();
+  const full = await runGatewayMentoredRepair(distantState(first.config));
+  const second = setup();
+  const result = await runGatewayMentoredRepair({...distantState(second.config), maxContextBytes: full.context.requestBytes - 1});
+  assert.equal(result.reviewStatus, 'empty');
+  assert.equal(result.context.selection.fallbackReason, 'request-too-large');
+  assert.equal(result.context.selection.selectedMode, 'changed-regions');
+  assert.equal(second.requests.length, 1);
+  assert.equal(second.config.ledger.attempts.length, 1);
+  assert.equal(JSON.parse(second.requests[0].messages[1].content).context.files[0].after.startLine > 1, true);
+});
+
+test('full-after falls back on transformed wire overhead without reserving the discarded request', async () => {
+  const {config, requests} = setup();
+  const original = config.transport, prepared = [], handles = new WeakMap();
+  config.transport = {...original, prepare(body) {
+    const handle = original.prepare(body), context = JSON.parse(body.messages[1].content).context;
+    prepared.push(context.coverage.kind);
+    const wrapped = {...handle, requestBytes: handle.requestBytes + (context.coverage.kind === 'full-candidate' ? 32768 : 0)};
+    handles.set(wrapped, handle);
+    return wrapped;
+  }, send: (handle, options) => original.send(handles.get(handle), options)};
+  const result = await runGatewayMentoredRepair(distantState(config));
+  assert.deepEqual(prepared, ['full-candidate', 'all-changed-regions']);
+  assert.equal(result.context.selection.fallbackReason, 'wire-too-large');
+  assert.equal(result.reviewStatus, 'empty');
+  assert.equal(requests.length, 1);
+  assert.equal(config.ledger.attempts.length, 1);
+});

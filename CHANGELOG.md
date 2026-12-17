@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Add opt-in full-candidate context for Fusion mentor review with complete-request budget fallback.
+
 - Record the completed Express critic cohort, including empty-review costs and a shared cache-key gap found after frozen scoring.
 
 - Retire owned Fusion test containers when writing their creation receipt fails.

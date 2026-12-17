@@ -46,7 +46,7 @@ function groundedFindings(value, files, context) {
 
 /** Metered candidate review; conclusive initial failures require explicit opt-in. No provider error authorizes a retry. */
 export async function runGatewayMentoredRepair({transport, pricing, ledger, trialId, task, originals, files,
-  initialCostMicros = 0, instruction, models, expectedTests, verify, maxContextBytes = 32768,
+  initialCostMicros = 0, instruction, models, expectedTests, verify, maxContextBytes = 32768, contextMode = 'changed-regions',
   maxCompletionTokens = 8192, mentorReasoningEffort = 'low', workerReasoningEffort = 'medium',
   maxRepairAttempts = 1, relocateUniqueSearch = false, completeLineIndentation = false, reviewFailedCandidate = false,
   deadlineMs = 300000, signal}) {
@@ -71,7 +71,7 @@ export async function runGatewayMentoredRepair({transport, pricing, ledger, tria
   anchoredSources(scope, candidate);
   const pinned = new Set(pricing.pins.map(pin => pin.model));
   if (!pinned.has(models.mentor) || !pinned.has(models.worker)) throw new Error('gateway_mentor_model_unpinned');
-  const view = boundedCandidateReviewContext(source, candidate, {maxBytes: maxContextBytes});
+  let view = boundedCandidateReviewContext(source, candidate, {maxBytes: maxContextBytes, contextMode});
   const candidateDigests = Object.fromEntries(candidate.map(file => [file.path, hash(file.content)]));
   const attempts = [], admissions = [], verifications = [], pending = new Set();
   let contextStatus = view.status, findingCount = 0, requestBytes, wireBytes, preparedHandle;
@@ -123,26 +123,44 @@ export async function runGatewayMentoredRepair({transport, pricing, ledger, tria
             admissions.push({stage, status: 'rejected', reason: 'context_too_large'});
             return {findings: null, costMicros: 0};
           }
-          const body = {model, max_completion_tokens: maxCompletionTokens, reasoning_effort: mentorReasoningEffort,
-            response_format: {type: 'json_schema', json_schema: {name: 'grounded_review', strict: true,
-              schema: findingsSchema(view.context.files.map(file => file.path))}},
-            messages: [{role: 'system', content: 'Review the candidate against the task. Return only grounded findings for candidate lines shown in the review windows. Empty findings means no defect found in this visible scope; do not infer coverage of omitted files. Each source line is shown as lineNumber|content. Use those line numbers for startLine and quote complete candidate lines exactly, excluding the lineNumber| prefixes.'},
-              {role: 'user', content: JSON.stringify({instruction, candidateDigests, context: view.context,
-                ...(reviewFailedCandidate ? {verification: feedback} : {})})}]};
-          // This includes schema and instructions, not just the source projection.
-          requestBytes = bytes(body);
-          if (requestBytes > maxContextBytes) {
-            contextStatus = 'too-large';
-            admissions.push({stage, status: 'rejected', reason: 'context_too_large'});
-            return {findings: null, costMicros: 0};
-          }
-          const handle = transport.prepare(body);
-          wireBytes = handle.requestBytes;
-          if (!Number.isSafeInteger(wireBytes) || wireBytes < 1) throw new Error('invalid_gateway_mentor_request');
-          if (wireBytes > maxContextBytes) {
-            contextStatus = 'too-large';
-            admissions.push({stage, status: 'rejected', reason: 'context_too_large'});
-            return {findings: null, costMicros: 0};
+          let body, handle;
+          const fallback = reason => {
+            if (view.selection?.selectedMode !== 'full-after') return false;
+            view = {...boundedCandidateReviewContext(source, candidate, {maxBytes: maxContextBytes}),
+              selection: {requestedMode: contextMode, selectedMode: 'changed-regions', fallbackReason: reason}};
+            wireBytes = undefined;
+            return true;
+          };
+          while (true) {
+            if (view.status !== 'ready') {
+              contextStatus = 'too-large';
+              admissions.push({stage, status: 'rejected', reason: 'context_too_large'});
+              return {findings: null, costMicros: 0};
+            }
+            body = {model, max_completion_tokens: maxCompletionTokens, reasoning_effort: mentorReasoningEffort,
+              response_format: {type: 'json_schema', json_schema: {name: 'grounded_review', strict: true,
+                schema: findingsSchema(view.context.files.map(file => file.path))}},
+              messages: [{role: 'system', content: 'Review the candidate against the task. Return only grounded findings for candidate lines shown in the review windows. Empty findings means no defect found in this visible scope; do not infer coverage of omitted files. Each source line is shown as lineNumber|content. Use those line numbers for startLine and quote complete candidate lines exactly, excluding the lineNumber| prefixes.'},
+                {role: 'user', content: JSON.stringify({instruction, candidateDigests, context: view.context,
+                  ...(reviewFailedCandidate ? {verification: feedback} : {})})}]};
+            // This includes schema and instructions, not just the source projection.
+            requestBytes = bytes(body);
+            if (requestBytes > maxContextBytes) {
+              if (fallback('request-too-large')) continue;
+              contextStatus = 'too-large';
+              admissions.push({stage, status: 'rejected', reason: 'context_too_large'});
+              return {findings: null, costMicros: 0};
+            }
+            handle = transport.prepare(body);
+            wireBytes = handle.requestBytes;
+            if (!Number.isSafeInteger(wireBytes) || wireBytes < 1) throw new Error('invalid_gateway_mentor_request');
+            if (wireBytes > maxContextBytes) {
+              if (fallback('wire-too-large')) continue;
+              contextStatus = 'too-large';
+              admissions.push({stage, status: 'rejected', reason: 'context_too_large'});
+              return {findings: null, costMicros: 0};
+            }
+            break;
           }
           // Reuse this exact wire request after checking its size; do not prepare it twice.
           preparedHandle = handle;
@@ -176,7 +194,7 @@ export async function runGatewayMentoredRepair({transport, pricing, ledger, tria
     return {passed: result.publicPassed, files: result.publicPassed ? result.artifact : null,
       reviewStatus: result.reviewStatus, findingCount, costMicros: result.costMicros, costBasis: 'gateway_client_estimate',
       candidateDigests, context: {status: contextStatus, bytes: view.bytes, requestBytes, wireBytes, requiredBytes: view.requiredBytes,
-        maxBytes: maxContextBytes, coverage: structuredClone(view.context?.coverage ?? view.coverage)},
+        maxBytes: maxContextBytes, ...(view.selection ? {selection: view.selection} : {}), coverage: structuredClone(view.context?.coverage ?? view.coverage)},
       steps: result.steps, attempts, admissions, verifications};
   } finally {
     preparedHandle = undefined;
