@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Add opt-in Go baseline-failure contracts that check unchanged assertion evidence without granting benchmark acceptance.
+
 - Record all four prospective Fusion CLI outcomes, including verifier interruption and baseline rejections.
 
 - Recognize JSON-wrapped Go compiler failures so Fusion can use bounded repair feedback instead of stopping verification.
