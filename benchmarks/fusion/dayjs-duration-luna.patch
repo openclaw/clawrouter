@@ -1,0 +1,11 @@
+--- a/src/plugin/duration/index.js
++++ b/src/plugin/duration/index.js
+@@ -48,7 +48,7 @@
+       const d = input.match(durationRegex)
+       if (d) {
+         [,,
+-          this.$d.years, this.$d.months,,
++          this.$d.years, this.$d.months, this.$d.weeks,
+           this.$d.days, this.$d.hours, this.$d.minutes, this.$d.seconds] = d
+         this.calMilliseconds()
+         return this

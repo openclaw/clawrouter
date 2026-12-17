@@ -1,0 +1,217 @@
+{
+  "schema": 1,
+  "kind": "fresh-fixed-order-small-provider-duration-comparison",
+  "task": "https://github.com/iamkun/dayjs/pull/950",
+  "base": "81d4740511d47e34f891b21afeb0449ef8a28688",
+  "cohortOrdinal": 5,
+  "runtimeCommit": "153f958255ad7b3a6b11430ab6fabd71075afad6",
+  "promotion": false,
+  "generalCapabilityGainDemonstrated": false,
+  "models": {
+    "cheap": "groq/gpt-oss-20b",
+    "critic": "openai/gpt-6-luna",
+    "luna": "openai/gpt-6-luna",
+    "strong": "openai/gpt-6.1-sol"
+  },
+  "calls": 4,
+  "costMicros": 23144,
+  "costBasis": "gateway_client_estimate",
+  "usage": [
+    {
+      "id": "cheap-initial",
+      "costMicros": 1502,
+      "cacheNeutralMicros": 1502
+    },
+    {
+      "id": "mentor-review",
+      "costMicros": 1010,
+      "cacheNeutralMicros": 879
+    },
+    {
+      "id": "luna-initial",
+      "costMicros": 1061,
+      "cacheNeutralMicros": 883
+    },
+    {
+      "id": "strong-initial",
+      "costMicros": 19571,
+      "cacheNeutralMicros": 16012
+    }
+  ],
+  "logicalCostsMicros": {
+    "cheap": 1502,
+    "fusion": 2512,
+    "luna": 1061,
+    "strong": 19571,
+    "policy": 23144
+  },
+  "review": {
+    "status": "rejected",
+    "reason": "ungrounded_findings",
+    "context": {
+      "status": "ready",
+      "bytes": 7911,
+      "requestBytes": 18166,
+      "wireBytes": 18187,
+      "maxBytes": 32768,
+      "selection": {
+        "requestedMode": "prefer-full-after",
+        "selectedMode": "full-after"
+      },
+      "coverage": {
+        "scope": "editable-candidate-only",
+        "kind": "full-candidate",
+        "changedPaths": [
+          "src/plugin/duration/index.js"
+        ],
+        "omittedUnchangedPaths": []
+      }
+    },
+    "rawFinding": {
+      "path": "src/plugin/duration/index.js",
+      "startLine": 87,
+      "quote": "    days += this.$d.weeks * 7",
+      "reason": "Parsed day values remain strings, so `+=` concatenates the week count instead of adding numerically (`'4' + 21` becomes `'421'`). This causes mixed week/day durations to serialize incorrectly; convert the day value to a number before adding weeks."
+    },
+    "actualSourceQuote": "      days += this.$d.weeks * 7",
+    "groundingDifference": "two missing leading spaces at the correct line; no revision was attempted"
+  },
+  "verification": [
+    {
+      "phase": "cheap-initial",
+      "candidateSha256": "1c94bc309907c10726e3543902a74514e93ccbe8ecec87268ed7a48f91415699",
+      "compilerPassed": true,
+      "original": {
+        "testCount": 21,
+        "pass": 21,
+        "fail": 0,
+        "skip": 0
+      },
+      "public": {
+        "testCount": 12,
+        "pass": 10,
+        "fail": 2,
+        "skip": 0
+      }
+    },
+    {
+      "phase": "fusion-mentor-initial",
+      "candidateSha256": "1c94bc309907c10726e3543902a74514e93ccbe8ecec87268ed7a48f91415699",
+      "compilerPassed": true,
+      "original": {
+        "testCount": 21,
+        "pass": 21,
+        "fail": 0,
+        "skip": 0
+      },
+      "public": {
+        "testCount": 12,
+        "pass": 10,
+        "fail": 2,
+        "skip": 0
+      }
+    },
+    {
+      "phase": "luna-initial",
+      "candidateSha256": "49c54045f8d0eb980e8055e4f52cc52beb41b71b8b4749a29d03cce13a05ec63",
+      "compilerPassed": true,
+      "original": {
+        "testCount": 21,
+        "pass": 21,
+        "fail": 0,
+        "skip": 0
+      },
+      "public": {
+        "testCount": 12,
+        "pass": 10,
+        "fail": 2,
+        "skip": 0
+      }
+    },
+    {
+      "phase": "strong-initial",
+      "candidateSha256": "53e5cb7b53fb6b2aeab805261532cc4fab69bdab5c18a6351f62b8fe57291b1b",
+      "compilerPassed": true,
+      "original": {
+        "testCount": 21,
+        "pass": 21,
+        "fail": 0,
+        "skip": 0
+      },
+      "public": {
+        "testCount": 12,
+        "pass": 12,
+        "fail": 0,
+        "skip": 0
+      }
+    }
+  ],
+  "official": {
+    "cheap": "not graded: public failure",
+    "fusion": "not graded: rejected review and public failure",
+    "luna": "not graded: public failure",
+    "strong": {
+      "testCount": 22,
+      "pass": 22,
+      "fail": 0,
+      "skip": 0
+    },
+    "policy": "same strong candidate"
+  },
+  "selection": "sealed before official test execution",
+  "publicContract": {
+    "base": "81d4740511d47e34f891b21afeb0449ef8a28688",
+    "repository": "iamkun/dayjs",
+    "instanceId": "iamkun__dayjs-950",
+    "editPaths": [
+      "src/plugin/duration/index.js",
+      "src/constant.js"
+    ],
+    "instruction": "Fix Duration parsing so ISO duration strings containing the week designator W include those weeks in the duration value and serialization. P2M3W4D should serialize as P2M25D. Preserve existing Day.js unit conventions, including 30-day months; do not change unrelated duration behavior.",
+    "preservationFiles": [
+      "test/plugin/duration.test.js",
+      "test/plugin/relativeTime.test.js"
+    ],
+    "publicTests": 12,
+    "publicFixtureSha256": "07634d1550500ddf4170dae7c27402ba7b683bea75c7835aabc496586e576636",
+    "scope": "positive and fractional week strings, mixed components, existing30daymonth convention, object/numeric/clone preservation",
+    "referenceInspected": false,
+    "fullRepositorySuite": false
+  },
+  "sourceAudit": {
+    "cheap": "P2: mixed day/week captures concatenate strings during serialization",
+    "luna": "same P2",
+    "strong": "no P0-P2 found in written scope"
+  },
+  "patches": {
+    "dayjs-duration-cheap.patch": "f5c65c648027a7f32694b1e74fe1676ec26735cdcd34cde3e539ac8cca4eb274",
+    "dayjs-duration-luna.patch": "ce7458fabad554b58c95978d1d688a1e59b6990f4d674cb9cbf9da607a7ddda2",
+    "dayjs-duration-strong.patch": "75df61f2b886bfe728668f4c41da8e3be3a818f80c70a345cd370a2b8a2b35b4",
+    "dayjs-duration-reference.patch": "4ff795edcdeb37cbdf6b6766713fca57e316854490132de92e8ef6f630b0f2eb",
+    "dayjs-duration-public.test.js": "07634d1550500ddf4170dae7c27402ba7b683bea75c7835aabc496586e576636",
+    "dayjs-duration-official-tests.patch": "102498d5fe146f7fd5953e41507b0cdaeb97e778c12de67af9badab7816f06c5"
+  },
+  "sourceReceipt": {
+    "repository": "iamkun/dayjs",
+    "baseCommit": "81d4740511d47e34f891b21afeb0449ef8a28688",
+    "archiveSha256": "183d1314ddd0fb5b278bfaa6254988d468a9b6f6fe146e917df4476c099a3237",
+    "archiveBytes": 166173,
+    "expandedBytes": 734922,
+    "fileCount": 306
+  },
+  "preservationFiles": [
+    "test/plugin/duration.test.js",
+    "test/plugin/relativeTime.test.js"
+  ],
+  "dependencies": {
+    "package": "dayjs-ordinal-deps.package.json",
+    "lock": "dayjs-ordinal-deps.package-lock.json",
+    "lockSha256": "79382382f9514aeabff76866e0a1ae85e1236efd42c0745ef039df80c25e9037"
+  },
+  "limits": [
+    "One task; closed-model priors and training contamination cannot be excluded.",
+    "Raw provider receipts retained privately; selected candidates and public/official fixtures published.",
+    "Excluded cohort row957 was accidentally exposed to reference source before contract freezing; no calls or replacement.",
+    "Post-outcome indentation diagnostic reported separately; original scores unchanged."
+  ]
+}

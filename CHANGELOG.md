@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Record a small-model Fusion duration comparison and a failed grounding diagnostic, including rejected findings and unresolved cost reservations.
+
 - Allow opt-in normalization of leading indentation in Fusion critic quotes while retaining exact source ranges and revision evidence.
 
 - Clarify that line-number display labels must be omitted from Fusion line-range replacement text.
