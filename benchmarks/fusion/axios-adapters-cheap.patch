@@ -1,0 +1,98 @@
+--- a/lib/adapters/adapters.js
++++ b/lib/adapters/adapters.js
+@@ -24,36 +24,64 @@
+     adapters = utils.isArray(adapters) ? adapters : [adapters];
+ 
+     const {length} = adapters;
+-    let nameOrAdapter;
+-    let adapter;
++    const attemptedNames = [];
++    const unsupportedNames = [];
++    const unavailableNames = [];
+ 
+     for (let i = 0; i < length; i++) {
+-      nameOrAdapter = adapters[i];
+-      if((adapter = utils.isString(nameOrAdapter) ? knownAdapters[nameOrAdapter.toLowerCase()] : nameOrAdapter)) {
+-        break;
++      const nameOrAdapter = adapters[i];
++      let adapter = nameOrAdapter;
++
++      if (utils.isString(nameOrAdapter)) {
++        const adapterName = nameOrAdapter.toLowerCase();
++
++        if (!utils.hasOwnProp(knownAdapters, adapterName)) {
++          throw new Error(`Unknown adapter '${nameOrAdapter}'`);
++        }
++
++        attemptedNames.push(nameOrAdapter);
++        adapter = knownAdapters[adapterName];
++
++        if (adapter === false) {
++          unsupportedNames.push(nameOrAdapter);
++          continue;
++        }
++
++        if (adapter == null) {
++          unavailableNames.push(nameOrAdapter);
++          continue;
++        }
++      } else if (adapter === false || adapter == null) {
++        continue;
+       }
++
++      if (!utils.isFunction(adapter)) {
++        throw new TypeError('adapter is not a function');
++      }
++
++      return adapter;
+     }
+ 
+-    if (!adapter) {
+-      if (adapter === false) {
+-        throw new AxiosError(
+-          `Adapter ${nameOrAdapter} is not supported by the environment`,
+-          'ERR_NOT_SUPPORT'
+-        );
+-      }
++    const reasons = [];
+ 
+-      throw new Error(
+-        utils.hasOwnProp(knownAdapters, nameOrAdapter) ?
+-          `Adapter '${nameOrAdapter}' is not available in the build` :
+-          `Unknown adapter '${nameOrAdapter}'`
+-      );
++    if (unsupportedNames.length) {
++      reasons.push(`Adapter${unsupportedNames.length > 1 ? 's' : ''} ${unsupportedNames.map(name => `'${name}'`).join(', ')} ${unsupportedNames.length > 1 ? 'are' : 'is'} not supported by the environment`);
+     }
+ 
+-    if (!utils.isFunction(adapter)) {
+-      throw new TypeError('adapter is not a function');
++    if (unavailableNames.length) {
++      reasons.push(`Adapter${unavailableNames.length > 1 ? 's' : ''} ${unavailableNames.map(name => `'${name}'`).join(', ')} ${unavailableNames.length > 1 ? 'are' : 'is'} not available in the build`);
+     }
+ 
+-    return adapter;
++    if (attemptedNames.length) {
++      reasons.push(`Attempted adapters: ${attemptedNames.map(name => `'${name}'`).join(', ')}`);
++    } else if (!length) {
++      reasons.push('No adapter choices were provided');
++    }
++
++    throw new AxiosError(
++      `No suitable adapter found${reasons.length ? `: ${reasons.join('; ')}` : ''}`,
++      'ERR_NOT_SUPPORT'
++    );
+   },
+   adapters: knownAdapters
+ }
+--- a/lib/defaults/index.js
++++ b/lib/defaults/index.js
+@@ -37,7 +37,7 @@
+ 
+   transitional: transitionalDefaults,
+ 
+-  adapter: platform.isNode ? 'http' : 'xhr',
++  adapter: ['xhr', 'http'],
+ 
+   transformRequest: [function transformRequest(data, headers) {
+     const contentType = headers.getContentType() || '';

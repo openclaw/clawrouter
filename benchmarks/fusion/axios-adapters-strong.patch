@@ -1,0 +1,65 @@
+--- a/lib/adapters/adapters.js
++++ b/lib/adapters/adapters.js
+@@ -24,28 +24,39 @@
+     adapters = utils.isArray(adapters) ? adapters : [adapters];
+ 
+     const {length} = adapters;
++    const reasons = [];
+     let nameOrAdapter;
+     let adapter;
+ 
+     for (let i = 0; i < length; i++) {
+       nameOrAdapter = adapters[i];
+-      if((adapter = utils.isString(nameOrAdapter) ? knownAdapters[nameOrAdapter.toLowerCase()] : nameOrAdapter)) {
++      const isNamed = utils.isString(nameOrAdapter);
++
++      if (isNamed) {
++        const name = nameOrAdapter.toLowerCase();
++        if (!utils.hasOwnProp(knownAdapters, name)) {
++          throw new Error(`Unknown adapter '${nameOrAdapter}'`);
++        }
++        adapter = knownAdapters[name];
++      } else {
++        adapter = nameOrAdapter;
++      }
++
++      if (adapter) {
+         break;
+       }
++
++      const label = isNamed ? `Adapter '${nameOrAdapter}'` : `Adapter at index ${i}`;
++      reasons.push(adapter === false ?
++        `${label} is not supported by the environment` :
++        `${label} is not available in the build`);
+     }
+ 
+     if (!adapter) {
+-      if (adapter === false) {
+-        throw new AxiosError(
+-          `Adapter ${nameOrAdapter} is not supported by the environment`,
+-          'ERR_NOT_SUPPORT'
+-        );
+-      }
+-
+-      throw new Error(
+-        utils.hasOwnProp(knownAdapters, nameOrAdapter) ?
+-          `Adapter '${nameOrAdapter}' is not available in the build` :
+-          `Unknown adapter '${nameOrAdapter}'`
++      throw new AxiosError(
++        'There is no suitable adapter to dispatch the request: ' +
++        (reasons.length ? reasons.join('; ') : 'no adapters specified'),
++        'ERR_NOT_SUPPORT'
+       );
+     }
+ 
+--- a/lib/defaults/index.js
++++ b/lib/defaults/index.js
+@@ -37,7 +37,7 @@
+ 
+   transitional: transitionalDefaults,
+ 
+-  adapter: platform.isNode ? 'http' : 'xhr',
++  adapter: ['xhr', 'http'],
+ 
+   transformRequest: [function transformRequest(data, headers) {
+     const contentType = headers.getContentType() || '';

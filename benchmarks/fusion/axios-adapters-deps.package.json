@@ -1,0 +1,11 @@
+{
+  "name": "fusion-axios-qualification",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "follow-redirects": "1.15.0",
+    "form-data": "4.0.0",
+    "proxy-from-env": "1.1.0",
+    "mocha": "10.0.0"
+  }
+}
