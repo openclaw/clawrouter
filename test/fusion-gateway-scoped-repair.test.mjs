@@ -46,6 +46,133 @@ function workerRepairSetup({ hint = { path: 'first.js', feedback: 'first.js: une
     : { valid: true, assertions: 2, passed: files[0].content === 'fixed' && files[1].content === 'peer-fixed' } });
 }
 
+function fallbackRepairSetup({ failureKind = 'compile', repaired = true, hint = { feedback: 'first.js: duplicate declaration; preserve the second file' } } = {}) {
+  return setup({ answer: (request, call) => response(JSON.stringify({ edits: call <= 2 ? []
+    : request.prompt.editableFiles.map(file => edit(file.path, call === 3 || !repaired ? 'still-broken' : 'fixed')) })),
+  verify: (files, { phase }) => phase === 'fallback'
+    ? { valid: true, passed: false, assertions: failureKind === 'compile' ? 0 : 2,
+      ...(failureKind === 'compile' ? { kind: 'compile-failed' } : {}), ...(hint === undefined ? {} : { fallbackRepair: hint }) }
+    : { valid: true, assertions: 2, passed: files.every(file => file.content === 'fixed'),
+      ...(phase === 'fallback-repair' ? { fallbackRepair: { feedback: 'do not start a second correction' } } : {}) } });
+}
+
+for (const failureKind of ['compile', 'test']) test(`joint fallback can make one explicit ${failureKind} correction`, async () => {
+  const state = fallbackRepairSetup({ failureKind });
+  state.config.reasoningEffort = 'low';
+  const result = await runGatewayScopedRepair({ ...state.config, repairFallbackOnFailure: true });
+  assert.equal(result.passed, true); assert.equal(result.costMicros, 20); assert.equal(state.ledger.total(), 20);
+  assert.equal(state.requests.length, 4);
+  assert.deepEqual(result.attempts.map(row => [row.phase, row.id]), [
+    ['initial', 'worker-0'], ['initial', 'worker-1'], ['fallback', 'fusion-fallback'], ['fallback-repair', 'fusion-fallback-repair'],
+  ]);
+  const original = state.requests[2].body, correction = state.requests[3].body;
+  assert.equal(correction.model, 'example/strong'); assert.equal(correction.reasoning_effort, 'low');
+  assert.deepEqual(correction.messages.slice(0, 2), original.messages);
+  assert.deepEqual(correction.response_format, original.response_format);
+  assert.deepEqual(state.requests[3].prompt.editableFiles.map(file => file.path), state.config.task.editPaths);
+  assert.equal(correction.messages[2].role, 'assistant');
+  assert.equal(correction.messages[2].content, JSON.stringify({ edits: state.config.task.editPaths.map(path => edit(path, 'still-broken')) }));
+  assert.match(correction.messages[3].content, /coordinates still refer to the frozen original/);
+  assert.match(correction.messages[3].content, /duplicate declaration/);
+  assert.deepEqual(state.checked.map(row => row.phase), ['initial', 'fallback', 'fallback-repair']);
+});
+
+test('joint fallback feedback is inert without opt-in or absent feedback', async () => {
+  const disabled = fallbackRepairSetup();
+  assert.equal((await runGatewayScopedRepair(disabled.config)).passed, false);
+  assert.equal(disabled.requests.length, 3);
+  const absent = fallbackRepairSetup();
+  const verify = absent.config.verify;
+  absent.config.verify = async (...args) => { const result = await verify(...args); delete result.fallbackRepair; return result; };
+  assert.equal((await runGatewayScopedRepair({ ...absent.config, repairFallbackOnFailure: true })).passed, false);
+  assert.equal(absent.requests.length, 3);
+});
+
+test('a failed joint correction stops after one paid attempt', async () => {
+  const state = fallbackRepairSetup({ repaired: false });
+  const result = await runGatewayScopedRepair({ ...state.config, repairFallbackOnFailure: true });
+  assert.equal(result.passed, false); assert.equal(state.requests.length, 4);
+  assert.equal(result.costMicros, 20); assert.equal(state.ledger.total(), 20);
+});
+
+test('joint correction validates the entire feedback before another reservation', async () => {
+  for (const hint of [null, [], {}, { feedback: '' }, { feedback: ' ' }, { feedback: 'ok', path: 'first.js' }, { feedback: 'é'.repeat(6001) }]) {
+    const state = fallbackRepairSetup({ hint });
+    await assert.rejects(runGatewayScopedRepair({ ...state.config, repairFallbackOnFailure: true }), /invalid_gateway_fallback_repair/);
+    assert.equal(state.requests.length, 3); assert.equal(state.ledger.total(), 15); assert.equal(state.ledger.blocked, false);
+  }
+});
+
+test('joint correction does not bypass the next-call budget', async () => {
+  const state = fallbackRepairSetup();
+  const ledger = new SpendLedger({ trialBudgetMicros: 110, campaignBudgetMicros: 110, priorCostMicros: 0 }, async () => {});
+  await assert.rejects(runGatewayScopedRepair({ ...state.config, ledger, repairFallbackOnFailure: true,
+    pricing: { ...state.config.pricing, quote: handle => handle.model === 'example/cheap' ? 20 : 100 } }), /gateway_group_reservation_failed/);
+  assert.equal(state.requests.length, 3); assert.equal(ledger.total(), 15); assert.equal(ledger.blocked, false);
+});
+
+test('joint correction retains a failed dispatch reservation as unknown', async () => {
+  const state = fallbackRepairSetup(), base = state.config.transport;
+  let calls = 0;
+  const transport = { ...base, send: (...args) => { if (++calls === 4) throw new Error('connection lost'); return base.send(...args); } };
+  await assert.rejects(runGatewayScopedRepair({ ...state.config, transport, repairFallbackOnFailure: true }), /gateway_group_accounting_failed/);
+  assert.equal(calls, 4); assert.equal(state.ledger.total(), 115); assert.equal(state.ledger.blocked, true);
+});
+
+test('joint correction option rejects non-boolean values before dispatch', async () => {
+  for (const repairFallbackOnFailure of ['true', 1, null]) {
+    const state = fallbackRepairSetup();
+    await assert.rejects(runGatewayScopedRepair({ ...state.config, repairFallbackOnFailure }), /invalid_gateway_repair/);
+    assert.equal(state.requests.length, 0); assert.equal(state.ledger.attempts.length, 0);
+  }
+});
+
+test('joint correction uses the validated feedback snapshot', async () => {
+  let reads = 0, hintReads = 0;
+  const hint = { get feedback() { return ++reads === 1 ? 'fix the duplicate declaration' : 'x'.repeat(12001); } };
+  const state = fallbackRepairSetup({ hint }), verify = state.config.verify;
+  state.config.verify = async (files, context) => {
+    const result = await verify(files, context);
+    return context.phase === 'fallback' ? { ...result, get fallbackRepair() { hintReads++; return hint; } } : result;
+  };
+  const result = await runGatewayScopedRepair({ ...state.config, repairFallbackOnFailure: true });
+  assert.equal(result.passed, true); assert.equal(reads, 1); assert.equal(hintReads, 1);
+  assert.ok(state.requests[3].body.messages.at(-1).content.endsWith('fix the duplicate declaration'));
+});
+
+test('joint correction cannot turn incomplete verification into another call', async () => {
+  for (const verdict of [{ valid: false, assertions: 2, passed: false }, { valid: true, assertions: 1, passed: false },
+    { kind: 'compile-failed', valid: true, assertions: 1, passed: false }]) {
+    const state = fallbackRepairSetup(), verify = state.config.verify;
+    state.config.verify = (files, context) => context.phase === 'fallback'
+      ? { ...verdict, fallbackRepair: { feedback: 'try again' } } : verify(files, context);
+    await assert.rejects(runGatewayScopedRepair({ ...state.config, repairFallbackOnFailure: true }), /gateway_verification_incomplete/);
+    assert.equal(state.requests.length, 3); assert.equal(state.ledger.total(), 15);
+  }
+});
+
+test('joint correction refusal stops after accounting for the response', async () => {
+  const state = setup({ answer: (request, call) => call === 4
+    ? response('', { choices: [{ message: { role: 'assistant', refusal: 'declined' }, finish_reason: 'stop' }] })
+    : response(JSON.stringify({ edits: call <= 2 ? [] : request.prompt.editableFiles.map(file => edit(file.path)) })),
+  verify: (_files, { phase }) => ({ valid: true, assertions: 2, passed: false,
+    ...(phase === 'fallback' ? { fallbackRepair: { feedback: 'repair the rejected result' } } : {}) }) });
+  await assert.rejects(runGatewayScopedRepair({ ...state.config, repairFallbackOnFailure: true }), /provider_refused/);
+  assert.equal(state.requests.length, 4); assert.equal(state.ledger.total(), 20); assert.equal(state.ledger.blocked, false);
+});
+
+test('cancellation after fallback verification prevents the correction dispatch', async () => {
+  const state = fallbackRepairSetup(), controller = new AbortController(), verify = state.config.verify;
+  state.config.verify = async (files, context) => {
+    const result = await verify(files, context);
+    if (context.phase === 'fallback') controller.abort();
+    return result;
+  };
+  await assert.rejects(runGatewayScopedRepair({ ...state.config, signal: controller.signal,
+    repairFallbackOnFailure: true }), /aborted/);
+  assert.equal(state.requests.length, 3); assert.equal(state.ledger.total(), 15); assert.equal(state.ledger.blocked, false);
+});
+
 test('worker schemas share the eight-edit limit while the fallback retains all eight', async () => {
   for (const count of [1, 3, 8]) {
     const state = setup();
