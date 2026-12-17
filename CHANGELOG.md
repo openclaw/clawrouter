@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Record a fresh Express public-test-aware critic comparison, including review overhead, a qualification exclusion and reproducible artifacts.
+
 - Record a fresh Axios verification miss and a blind-critic repair that fixes one edge case but still fails full acceptance.
 
 - Record the third fixed Axios case as excluded before inference because its reference changes the frozen serializer interfaces.

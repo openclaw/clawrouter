@@ -1,0 +1,91 @@
+{
+  "schema": 1,
+  "kind": "qualification-exclusion",
+  "task": "https://github.com/expressjs/express/pull/3695",
+  "base": "3ed5090ca91f6a387e66370d57ead94d886275e1",
+  "fixedOrdinal": 1,
+  "status": "excluded-before-inference",
+  "reason": "Frozen contract extended async functions to general returned promises and thenables; reference only handles declared AsyncFunction values. Do not retrofit the contract after reference access.",
+  "modelCalls": 0,
+  "baselinePublic": {
+    "pass": 9,
+    "total": 14
+  },
+  "referencePublic": {
+    "pass": 11,
+    "total": 14
+  },
+  "originalTests": 47,
+  "officialTestsNotRun": "reference failed frozen public qualification",
+  "contract": {
+    "instanceId": "expressjs__express-3695",
+    "base": "3ed5090ca91f6a387e66370d57ead94d886275e1",
+    "source": "https://github.com/expressjs/express/pull/3695",
+    "issue": "https://github.com/expressjs/express/issues/3696",
+    "editPaths": [
+      "lib/router/layer.js"
+    ],
+    "instruction": "Support thrown async request and error handlers by forwarding returned promise/thenable rejection to next without unhandled rejections. Preserve the existing error identity, synchronous exception handling, error-handler arity dispatch, callback-only handlers, ordinary return values and router matching. Resolved promises must not automatically call next. Thenable access errors must follow the normal error path. Preserve the legacy CommonJS/ES5 style and thenable support without requiring a global Promise constructor. Do not edit tests.",
+    "publicFixtureSha256": "1a0fc8be5ec8f57edf05f2a06c482f133acd53a8ecd24a44444cdfd375bb9c45",
+    "publicTests": 14,
+    "publicTestNames": [
+      "async request exceptions reach next without unhandled rejection",
+      "returned rejected promises reach next",
+      "async error-handler exceptions reach next",
+      "resolved request promises do not automatically advance the router",
+      "resolved error-handler promises do not automatically advance the router",
+      "thenable rejection works without a global Promise constructor",
+      "throwing then getters reach next through the synchronous error path",
+      "synchronous request exceptions retain their identity",
+      "synchronous error-handler exceptions retain their identity",
+      "request dispatch skips four-argument error handlers",
+      "error dispatch skips non-error handlers and preserves the error",
+      "ordinary return values do not automatically call next",
+      "callback-only handlers advance once",
+      "layer matching and decoded parameters remain intact"
+    ],
+    "preservationFiles": [
+      "test/Router.js",
+      "test/Route.js"
+    ],
+    "preservationSuitePrefixes": [
+      "Router ",
+      "Route "
+    ],
+    "qualificationScope": "Focused router source semantics in Node24; child-process probes isolate actual async rejection. Legacy Promise absence is simulated, not actual Node0.10 execution. Not full Express qualification.",
+    "referencePatchContentInspected": false
+  },
+  "failureScope": "The reference handles functions whose constructor is AsyncFunction. The frozen public contract additionally required rejected Promises returned by ordinary functions, custom thenables without global Promise, and throwing then getters. These three added capabilities are not established by the issue.",
+  "costMicros": 0,
+  "artifacts": [
+    {
+      "path": "express-async-scope-public.mjs",
+      "sha256": "1a0fc8be5ec8f57edf05f2a06c482f133acd53a8ecd24a44444cdfd375bb9c45"
+    },
+    {
+      "path": "express-async-scope-reference.patch",
+      "sha256": "964eb5c39625e81f7a40813e55ce889703d99b8805bb3ab03a16c3069d11349f"
+    },
+    {
+      "path": "express-async-scope-deps.package.json",
+      "sha256": "2973c8972a80227563d9c8158d69e44caa9b00e84fe9a632c8121c62e4ce1159"
+    },
+    {
+      "path": "express-async-scope-deps.package-lock.json",
+      "sha256": "fccae6ce3a06be09ec5cb1121705d3b73a263c11ece99963c6395371cda2c319"
+    }
+  ],
+  "evidenceHashes": {
+    "preReferenceFreeze": "e22f616b85ad6cc5f3d55bbd017427263dbc143825d6405b220e2171386b3010",
+    "baseline": "e490f25dea92f8fa12a21ada282d124d9a862d0a5dce169e3468a6d970c5bf9c",
+    "reference": "38de52adb5867f1b47432791ff3aa2de9ab1ccc45c3e08028f965e61f8466496",
+    "dependencyReceipt": "6151f4da1628df9b37957bbee42d9cf9285d6923998eca89ccd713239a8c6240"
+  },
+  "environment": {
+    "node": "v24.22.1",
+    "mocha": "10.0.0",
+    "upstreamMocha": "3.5.3",
+    "nativeContainersRetired": 7,
+    "dependencyResolution": "Source runtime constraints, exact selected test packages, one generated lock before reference access."
+  }
+}

@@ -1,0 +1,14 @@
+--- a/lib/request.js
++++ b/lib/request.js
+@@ -430,6 +430,11 @@
+ 
+   if (!host || !trust(this.connection.remoteAddress, 0)) {
+     host = this.get('Host');
++  } else {
++    var comma = host.indexOf(',');
++    if (comma !== -1) {
++      host = host.substring(0, comma).trim();
++    }
+   }
+ 
+   if (!host) return;
