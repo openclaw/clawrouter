@@ -156,7 +156,7 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
       ] } };
   };
   const initialRequests = roster.map((worker, index) => buildRequest(worker.id, worker.model, worker.path, worker.reasoningEffort, worker.readOnlyPaths, worker.sourceWindows, workerEditLimits[index]));
-  const fallbackRequests = [buildRequest('fusion-fallback', fallbackModel)];
+  const fallbackRequests = initialOnly ? [] : [buildRequest('fusion-fallback', fallbackModel)];
   const repairBody = body => {
     const repaired = { ...structuredClone(body), ...(workerRepairModel === undefined ? {} : { model: workerRepairModel }) };
     if (workerRepairReasoningEffort === null) delete repaired.reasoning_effort;

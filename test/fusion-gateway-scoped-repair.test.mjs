@@ -1620,3 +1620,15 @@ test('initial-only handoff pairs the final failed worker repair with its own ver
   assert.equal(result.failedCandidate.verification.phase, 'worker-repair');
   assert.equal(result.failedCandidate.verification.passed, false);
 });
+
+test('initial-only mode does not prepare an unused fallback request', async () => {
+  const state = setup();
+  const transport = state.config.transport;
+  state.config.transport = {...transport, prepare(body) {
+    assert.notEqual(body.model, 'example/strong', 'unused fallback must not constrain the initial request');
+    return transport.prepare(body);
+  }};
+  const result = await runGatewayScopedRepair({...state.config, initialOnly: true});
+  assert.equal(result.passed, true);
+  assert.equal(state.requests.length, 2);
+});
