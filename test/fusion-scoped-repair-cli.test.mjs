@@ -940,3 +940,47 @@ test('CLI rejects invalid revision caps before output or spending', async t => {
     await assert.rejects(readFile(join(f.outputDirectory, 'ledger.json')), /ENOENT/);
   }
 });
+
+test('CLI can select complete-file mentor revisions independently of initial edit mechanics', async t => {
+  const f = await mentorFixture(t), calls = [];
+  f.config.mentor.editFormat = 'full-file';
+  f.config.options.completeLineIndentation = true;
+  f.config.options.relocateUniqueSearch = true;
+  await writeJson(f.configPath, f.config);
+  const summary = await runScopedRepairFromConfig({...f, fetcher: mentorFetcher((body, name) => {
+    if (name === 'grounded_review') return mentorResponse(body, {findings: [
+      {path: 'a.txt', startLine: 1, quote: 'fixed', reason: 'Improve.'},
+    ]});
+    assert.deepEqual(JSON.parse(body.messages[1].content).editableFiles.map(file => file.path), ['a.txt']);
+    return mentorResponse(body, {files: [{path: 'a.txt', content: 'better\n'}]});
+  }, calls)});
+  assert.equal(summary.passed, true);
+  assert.equal(calls.length, 4);
+  const result = await json(join(f.outputDirectory, 'result.json'));
+  assert.equal(result.mentor.revisionContext.mode, 'full-file');
+  assert.equal(result.files.find(file => file.path === 'a.txt').content, 'better\n');
+  assert.equal(result.files.find(file => file.path === 'b.txt').content, 'fixed\n');
+});
+
+test('CLI rejects incompatible mentor edit overrides before output or spending', async t => {
+  for (const options of [
+    {mentor: {editFormat: 'full-file', revisionContextLines: 0}},
+    {mentor: {editFormat: 'unknown'}},
+    {mentor: {editFormat: 'anchored'}, initial: {editFormat: 'line-range', preserveLineBoundaries: true}},
+    {mentor: {editFormat: 'line-range'}, initial: {completeLineIndentation: true}},
+  ]) {
+    const f = await mentorFixture(t);
+    Object.assign(f.config.mentor, options.mentor);
+    Object.assign(f.config.options, options.initial);
+    await writeJson(f.configPath, f.config);
+    await assert.rejects(runScopedRepairFromConfig({...f, fetcher: () => assert.fail('no dispatch')}), /invalid_scoped_config/);
+    await assert.rejects(readFile(join(f.outputDirectory, 'ledger.json')), /ENOENT/);
+  }
+});
+
+test('non-object mentor config is rejected before computing an edit override', async t => {
+  const f = await mentorFixture(t);
+  f.config.mentor = null;
+  await writeJson(f.configPath, f.config);
+  await assert.rejects(runScopedRepairFromConfig({...f, fetcher: () => assert.fail('no dispatch')}), /invalid_scoped_config/);
+});

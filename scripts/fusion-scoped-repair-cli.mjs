@@ -54,12 +54,17 @@ function validateConfig(config) {
   }
   if (config.mentor !== undefined) {
     const mentor = config.mentor;
-    const names = ['model', 'workerModel', 'maxContextBytes', 'contextMode', 'normalizeFindingIndentation', 'revisionContextLines', 'maxRevisionContextBytes', 'maxCompletionTokens', 'reasoningEffort', 'workerReasoningEffort', 'maxRepairAttempts'];
+    const names = ['model', 'workerModel', 'editFormat', 'maxContextBytes', 'contextMode', 'normalizeFindingIndentation', 'revisionContextLines', 'maxRevisionContextBytes', 'maxCompletionTokens', 'reasoningEffort', 'workerReasoningEffort', 'maxRepairAttempts'];
     const model = value => typeof value === 'string' && value.trim() && value.length <= 256;
     const integer = (value, min, max) => Number.isSafeInteger(value) && value >= min && value <= max;
     const effort = value => value === null || ['none', 'minimal', 'low', 'medium', 'high', 'xhigh'].includes(value);
+    const editFormat = mentor?.editFormat ?? config.options?.editFormat ?? 'anchored';
     if (!object(mentor) || Object.keys(mentor).some(key => !names.includes(key))
       || !model(mentor.model) || !model(mentor.workerModel) || config.options?.requireCompilerVerification !== true
+      || editFormat !== 'full-file' && config.options?.preserveLineBoundaries === true && editFormat !== 'line-range'
+      || editFormat !== 'full-file' && config.options?.completeLineIndentation === true && editFormat !== 'anchored'
+      || mentor.editFormat !== undefined && !['anchored', 'line-range', 'full-file'].includes(mentor.editFormat)
+      || mentor.editFormat === 'full-file' && mentor.revisionContextLines !== undefined && mentor.revisionContextLines !== null
       || mentor.maxRevisionContextBytes !== undefined && mentor.maxRevisionContextBytes !== null
         && !integer(mentor.maxRevisionContextBytes, 512, 131072)
       || mentor.revisionContextLines !== undefined && mentor.revisionContextLines !== null
@@ -186,18 +191,19 @@ export async function runScopedRepairFromConfig({configPath, catalogPath, output
       workerRepairReasoningEffort: config.workerRepairReasoningEffort,
       expectedTests: config.expectedTests, verify, signal});
     if (config.mentor && result.passed) {
-      const settings = config.mentor;
+      const settings = config.mentor, fullFile = settings.editFormat === 'full-file';
       const reviewed = await runGatewayMentoredRepair({transport, pricing, ledger, trialId: 'scoped-cli-mentor',
         task: {editPaths: config.files}, originals, files: result.files, initialCostMicros: result.costMicros,
         instruction: config.instruction, models: {mentor: settings.model, worker: settings.workerModel},
         expectedTests: config.expectedTests, verify, signal, maxContextBytes: settings.maxContextBytes, contextMode: settings.contextMode,
         normalizeFindingIndentation: settings.normalizeFindingIndentation, revisionContextLines: settings.revisionContextLines,
         maxRevisionContextBytes: settings.maxRevisionContextBytes,
-        editFormat: config.options?.editFormat, preserveLineBoundaries: config.options?.preserveLineBoundaries,
+        editFormat: settings.editFormat ?? config.options?.editFormat,
+        preserveLineBoundaries: fullFile ? false : config.options?.preserveLineBoundaries,
         maxCompletionTokens: settings.maxCompletionTokens, mentorReasoningEffort: settings.reasoningEffort,
         workerReasoningEffort: settings.workerReasoningEffort, maxRepairAttempts: settings.maxRepairAttempts,
-        deadlineMs: config.options?.deadlineMs, relocateUniqueSearch: config.options?.relocateUniqueSearch,
-        completeLineIndentation: config.options?.completeLineIndentation});
+        deadlineMs: config.options?.deadlineMs, relocateUniqueSearch: fullFile ? false : config.options?.relocateUniqueSearch,
+        completeLineIndentation: fullFile ? false : config.options?.completeLineIndentation});
       const {files, ...mentor} = reviewed;
       result = {...result, passed: reviewed.passed, files, costMicros: reviewed.costMicros, mentor};
     }

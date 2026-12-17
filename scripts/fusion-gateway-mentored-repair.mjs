@@ -7,7 +7,7 @@ import {verificationOutcome} from './fusion-gateway-scoped-repair.mjs';
 import {createGatewayWorkerInvoker, drainGatewayWorkers} from './fusion-gateway-workers.mjs';
 import {hasNativeSafetyNotice} from './fusion-native-provider.mjs';
 import {runMentoredWorkflow} from './fusion-verified-workflow.mjs';
-import {hash} from './fusion-workloads.mjs';
+import {hash, validateEdits} from './fusion-workloads.mjs';
 
 const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const bytes = value => Buffer.byteLength(JSON.stringify(value));
@@ -18,6 +18,14 @@ const findingsSchema = paths => ({type: 'object', additionalProperties: false, r
       quote: {type: 'string', maxLength: 8192},
       reason: {type: 'string', minLength: 1, maxLength: 4096},
     }}},
+}});
+
+const fullFileSchema = paths => ({type: 'object', additionalProperties: false, required: ['files'], properties: {
+  files: {type: 'array', minItems: paths.length, maxItems: paths.length, items: {
+    type: 'object', additionalProperties: false, required: ['path', 'content'], properties: {
+      path: {type: 'string', enum: paths}, content: {type: 'string', maxLength: 65536},
+    },
+  }},
 }});
 
 function groundedFindings(value, files, context, normalizeIndentation) {
@@ -70,8 +78,9 @@ export async function runGatewayMentoredRepair({transport, pricing, ledger, tria
       || maxRevisionContextBytes < 512 || maxRevisionContextBytes > 131072)
     || revisionContextLines !== null && (!Number.isSafeInteger(revisionContextLines) || revisionContextLines < 0
       || revisionContextLines > 20 || relocateUniqueSearch)
-    || !['anchored', 'line-range'].includes(editFormat) || typeof preserveLineBoundaries !== 'boolean'
+    || !['anchored', 'line-range', 'full-file'].includes(editFormat) || typeof preserveLineBoundaries !== 'boolean'
     || preserveLineBoundaries && editFormat !== 'line-range' || completeLineIndentation && editFormat !== 'anchored'
+    || editFormat === 'full-file' && (relocateUniqueSearch || revisionContextLines !== null)
     || typeof relocateUniqueSearch !== 'boolean' || typeof completeLineIndentation !== 'boolean' || typeof reviewFailedCandidate !== 'boolean'
     || pricing?.costBasis !== 'gateway_client_estimate' || !Array.isArray(pricing.pins)) {
     throw new Error('invalid_gateway_mentor');
@@ -193,7 +202,7 @@ export async function runGatewayMentoredRepair({transport, pricing, ledger, tria
         }
         const currentDigests = Object.fromEntries(artifact.map(file => [file.path, hash(file.content)]));
         let revisionScope = scope, revisionFiles = artifact, windows;
-        if (revisionContextLines !== null) {
+        if (revisionContextLines !== null || editFormat === 'full-file') {
           const currentFindings = groundedFindings({findings: findings.map(({endLine, ...finding}) => finding)},
             artifact, view.context, false);
           if (currentFindings === null) {
@@ -201,31 +210,41 @@ export async function runGatewayMentoredRepair({transport, pricing, ledger, tria
             return {artifact: null, costMicros: 0};
           }
           findings = currentFindings;
-          windows = Object.create(null);
-          for (const finding of [...findings].sort((a, b) => a.startLine - b.startLine)) {
-            const length = anchoredSourceLines(artifact.find(file => file.path === finding.path).content).length;
-            const range = {startLine: Math.max(1, finding.startLine - revisionContextLines),
-              endLine: Math.min(length, finding.endLine + revisionContextLines)};
-            const selected = windows[finding.path] ??= [], previous = selected.at(-1);
-            if (previous && range.startLine <= previous.endLine + 1) previous.endLine = Math.max(previous.endLine, range.endLine);
-            else selected.push(range);
+          if (editFormat === 'full-file') {
+            const paths = new Set(findings.map(finding => finding.path));
+            revisionFiles = artifact.filter(file => paths.has(file.path));
+          } else {
+            windows = Object.create(null);
+            for (const finding of [...findings].sort((a, b) => a.startLine - b.startLine)) {
+              const length = anchoredSourceLines(artifact.find(file => file.path === finding.path).content).length;
+              const range = {startLine: Math.max(1, finding.startLine - revisionContextLines),
+                endLine: Math.min(length, finding.endLine + revisionContextLines)};
+              const selected = windows[finding.path] ??= [], previous = selected.at(-1);
+              if (previous && range.startLine <= previous.endLine + 1) previous.endLine = Math.max(previous.endLine, range.endLine);
+              else selected.push(range);
+            }
+            revisionFiles = artifact.filter(file => Object.hasOwn(windows, file.path));
           }
-          revisionFiles = artifact.filter(file => Object.hasOwn(windows, file.path));
           revisionScope = {...scope, editPaths: revisionFiles.map(file => file.path)};
         }
         const body = {model, max_completion_tokens: maxCompletionTokens,
           ...(workerReasoningEffort === null ? {} : {reasoning_effort: workerReasoningEffort}),
           response_format: {type: 'json_schema', json_schema: {name: 'mentor_revision', strict: true,
-            schema: editFormat === 'line-range' ? createLineEditSchema(revisionScope) : createAnchoredEditSchema(revisionScope)}},
-          messages: [{role: 'system', content: editFormat === 'line-range'
+            schema: editFormat === 'full-file' ? fullFileSchema(revisionScope.editPaths)
+              : editFormat === 'line-range' ? createLineEditSchema(revisionScope) : createAnchoredEditSchema(revisionScope)}},
+          messages: [{role: 'system', content: editFormat === 'full-file'
+            ? 'Implement the grounded review findings and fix any public verification failures. Return complete corrected contents for every supplied file in JSON. Preserve unrelated code and behavior. File contents are literal source, without line-number labels or Markdown fences.'
+            : editFormat === 'line-range'
             ? 'Implement the grounded review findings and fix any public verification failures. Return only JSON line-range edits against the current candidate. startLine and endLine are inclusive current source line numbers. Replace complete lines, preserving unrelated behavior, whitespace and line endings. Source is displayed as lineNumber|content; that prefix is only a display label. Never include the line number or | prefix in replacement text.'
             : 'Implement the grounded review findings and fix any public verification failures. Return only JSON anchored edits against the current candidate. Preserve unrelated behavior and copy exact source whitespace.'},
             {role: 'user', content: JSON.stringify({instruction,
-              editableFiles: anchoredSources(revisionScope, revisionFiles, windows ? {windows} : undefined), findings, feedback,
+              editableFiles: editFormat === 'full-file'
+                ? revisionFiles.map(file => ({...file, sha256: currentDigests[file.path]}))
+                : anchoredSources(revisionScope, revisionFiles, windows ? {windows} : undefined), findings, feedback,
               ...(windows ? {editBoundary: 'Replace only spans contained entirely in one listed window. Line numbers refer to the complete current candidate.'} : {})})}]};
-        if (windows || maxRevisionContextBytes !== null) {
+        if (windows || editFormat === 'full-file' || maxRevisionContextBytes !== null) {
           const limit = maxRevisionContextBytes ?? maxContextBytes;
-          revisionContext = {mode: windows ? 'finding-windows' : 'full', contextLines: revisionContextLines,
+          revisionContext = {mode: windows ? 'finding-windows' : editFormat === 'full-file' ? 'full-file' : 'full', contextLines: revisionContextLines,
             ...(windows ? {windows} : {}), maxBytes: limit, requestBytes: bytes(body)};
           if (revisionContext.requestBytes <= limit) {
             preparedHandle = transport.prepare(body);
@@ -240,6 +259,17 @@ export async function runGatewayMentoredRepair({transport, pricing, ledger, tria
         }
         const called = await call(stage, body, callSignal), parsed = decode(called.receipt, stage);
         try {
+          if (editFormat === 'full-file') {
+            assert.ok(object(parsed) && Object.keys(parsed).join(',') === 'files', 'invalid_edit_payload');
+            const files = validateEdits(revisionScope, parsed.files);
+            assert.deepEqual(files.map(file => file.path).sort(), [...revisionScope.editPaths].sort(), 'incomplete_revised_files');
+            assert.ok(files.every(file => object(file) && Object.keys(file).sort().join(',') === 'content,path'
+              && Buffer.byteLength(file.content) <= 65536), 'invalid_revised_file');
+            const replacements = new Map(files.map(file => [file.path, file]));
+            const revised = artifact.map(file => replacements.get(file.path) ?? file);
+            admissions.push({stage, status: 'admitted'});
+            return {artifact: revised, costMicros: called.costMicros};
+          }
           assert.ok(object(parsed) && Object.keys(parsed).join(',') === 'edits', 'invalid_edit_payload');
           const edits = editFormat === 'line-range' ? resolveLineEdits({task: scope, originals: artifact, expectedDigests: currentDigests, edits: parsed.edits, preserveLineBoundaries}).edits
             : completeLineIndentation ? completeAnchoredIndentation({task: scope, originals: artifact,
