@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Label every source line in bounded Fusion mentor review windows so findings can cite exact file locations.
+
 - Add optional bounded, source-grounded mentor review to scoped Fusion repairs, with explicit review status, strict compiler/test verification and shared cost accounting.
 
 - Record a verified Fusion cheap-first stream-interceptor result, including skipped critic cost, complete test gates and reproducible artifacts.

@@ -36,7 +36,8 @@ function lineWindow(source, offset, length, contextLines) {
   const first = source.slice(0, offset).split('\n').length - 1;
   const last = source.slice(0, offset + length).split('\n').length - 1;
   const start = Math.max(0, first - contextLines), end = Math.min(lines.length, last + contextLines + 1);
-  return {startLine: start + 1, endLine: end, content: lines.slice(start, end).join('\n')};
+  return {startLine: start + 1, endLine: end,
+    numberedContent: lines.slice(start, end).map((line, index) => `${start + index + 1}|${line}`).join('\n')};
 }
 
 /** Complete changed-region context or an explicit abstention; never truncate it. */
@@ -62,7 +63,7 @@ export function boundedCandidateReviewContext(original, candidate, {maxBytes = 3
     after: edit ? lineWindow(current, edit.offsetUtf16, edit.replace.length, contextLines)
       : lineWindow(current, 0, current.length, 0)};
   });
-  const context = {format: 'candidate-review-windows-v1', coverage, files};
+  const context = {format: 'candidate-review-numbered-windows-v1', coverage, files};
   const bytes = Buffer.byteLength(JSON.stringify(context));
   return bytes <= maxBytes ? {status: 'ready', context, bytes}
     : {status: 'too-large', requiredBytes: bytes, maxBytes, coverage};

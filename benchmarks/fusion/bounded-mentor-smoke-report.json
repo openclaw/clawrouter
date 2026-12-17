@@ -1,0 +1,195 @@
+{
+  "schema": 1,
+  "kind": "bounded-mentor-known-case-smoke",
+  "promotion": false,
+  "generalCapabilityGainDemonstrated": false,
+  "runtimeCommit": "b1839cc850f7bf931bf8e35a1d920c9ca0cbe065",
+  "task": "https://github.com/zeromicro/go-zero/pull/2032",
+  "issue": "https://github.com/zeromicro/go-zero/issues/2029",
+  "base": "93b3f5030fbf5cad686d552ab22b0d2506124a44",
+  "classification": "Known failed development candidate; diagnostics previously observed. Not fresh held-out evaluation.",
+  "candidateSha256": "30629ef70c3f2379b2b008ba1c2328714a5640599fb70f99f757445f81d4ff38",
+  "seedHistoricalCostMicros": 12458,
+  "policy": {
+    "kind": "bounded-mentor-development-smoke",
+    "runtimeCommit": "b1839cc850f7bf931bf8e35a1d920c9ca0cbe065",
+    "model": "openai/gpt-6-luna",
+    "maxCompletionTokens": 2048,
+    "maxContextBytes": 32768,
+    "maxRepairAttempts": 0,
+    "stageBudgetMicros": 250000,
+    "priorBudget": "budget-reconciliation-20261217-stream-critic-v881.json",
+    "classification": "known-case development smoke; no fresh generalization claim",
+    "selection": "single V873 seed fixed before inference; no rerolls",
+    "diagnosticDisclosure": "two existing V876 tests used only for postselection evaluation, never model context"
+  },
+  "modelCalls": 1,
+  "incrementalCostMicros": 770,
+  "usage": [
+    {
+      "costMicros": 770,
+      "cacheNeutralMicros": 664
+    }
+  ],
+  "totalSelectedPathMicros": 13228,
+  "unknownMicros": 0,
+  "campaignRemainingMicros": 38697335,
+  "costBasis": "Gateway client usage estimates; excludes CPU, source review and orchestration; not invoices.",
+  "review": {
+    "status": "rejected",
+    "findingCountReturned": 1,
+    "findingCountAdmitted": 0,
+    "reason": "ungrounded_findings",
+    "path": "rest/engine.go",
+    "citedLine": 275,
+    "uniqueQuotedLine": 292,
+    "semanticCorrectness": "Not established; rejected before any revision.",
+    "revisionCalls": 0,
+    "unchangedCandidate": true,
+    "context": {
+      "status": "ready",
+      "bytes": 12744,
+      "requestBytes": 15884,
+      "wireBytes": 15905,
+      "maxBytes": 32768,
+      "coverage": {
+        "scope": "editable-candidate-only",
+        "kind": "all-changed-regions",
+        "changedPaths": [
+          "rest/server.go",
+          "rest/engine.go",
+          "rest/types.go"
+        ],
+        "omittedUnchangedPaths": [
+          "rest/handler/timeouthandler.go"
+        ]
+      }
+    }
+  },
+  "verification": {
+    "compiler": {
+      "exitCode": 0,
+      "testCount": 0,
+      "pass": 0,
+      "fail": 0,
+      "roster": [],
+      "candidateSha256": "30629ef70c3f2379b2b008ba1c2328714a5640599fb70f99f757445f81d4ff38",
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "public": {
+      "exitCode": 0,
+      "testCount": 14,
+      "pass": 14,
+      "fail": 0,
+      "roster": [
+        "TestFusionBulkZeroAndFlush",
+        "TestFusionDefaultKeepsGlobalDeadline",
+        "TestFusionExplicitZeroBypassesDeadline",
+        "TestFusionExplicitZeroRemovesConnectionDeadlines",
+        "TestFusionGlobalZeroHasNoDeadline",
+        "TestFusionLastPositiveOptionWins",
+        "TestFusionLastZeroOptionWins",
+        "TestFusionMixedRoutesKeepIndependentDeadlines",
+        "TestFusionNegativeRetainsGlobalDefault",
+        "TestFusionPositiveOverride",
+        "TestFusionUnconfiguredServerKeepsConnectionDeadlines",
+        "TestFusionZeroPreservesCallerCancellationAndMiddleware",
+        "TestFusionZeroPreservesLiveCallerDeadlineAndValue",
+        "TestFusionZeroStreamsBeyondGlobalTimeoutOnHTTPServer"
+      ],
+      "candidateSha256": "30629ef70c3f2379b2b008ba1c2328714a5640599fb70f99f757445f81d4ff38",
+      "stdoutSha256": "267cd02c54bdb721f0bc72c4c87ed31cabe06ea2a5632b76f62b27af4da1a2ad"
+    },
+    "original": {
+      "exitCode": 0,
+      "testCount": 24,
+      "pass": 24,
+      "fail": 0,
+      "roster": [
+        "TestEngine_checkedMaxBytes",
+        "TestEngine_checkedTimeout",
+        "TestEngine_notFoundHandler",
+        "TestEngine_notFoundHandlerNotNil",
+        "TestEngine_notFoundHandlerNotNilWriteHeader",
+        "TestEngine_withTimeout",
+        "TestEngine_withTimeout/not_set",
+        "TestEngine_withTimeout/set",
+        "TestHandleError",
+        "TestMultiMiddlewares",
+        "TestNewEngine",
+        "TestNewServer",
+        "TestNewServerError",
+        "TestServer_PrintRoutes",
+        "TestServer_WithChain",
+        "TestValidateSecret",
+        "TestWithCors",
+        "TestWithCustomCors",
+        "TestWithMaxBytes",
+        "TestWithMiddleware",
+        "TestWithPrefix",
+        "TestWithPriority",
+        "TestWithTLSConfig",
+        "TestWithTimeout"
+      ],
+      "candidateSha256": "30629ef70c3f2379b2b008ba1c2328714a5640599fb70f99f757445f81d4ff38",
+      "stdoutSha256": "caedc6576406824455b5bfa71f47d5b697c9a66dfb044bf92b24e67cecfc9de3"
+    },
+    "diagnostic": {
+      "exitCode": 1,
+      "testCount": 2,
+      "pass": 1,
+      "fail": 1,
+      "roster": [
+        "TestFusionGlobalZeroMixedPositivePreservesUntimedRoute",
+        "TestFusionPositiveOverrideSurvivesGlobalTransportDeadline"
+      ],
+      "candidateSha256": "30629ef70c3f2379b2b008ba1c2328714a5640599fb70f99f757445f81d4ff38",
+      "stdoutSha256": "43685565865a920214f0f26e5ec2c908ccb84b11ccf52fbeeeb180d74ea24751"
+    }
+  },
+  "selectedDiagnostic": {
+    "pass": 1,
+    "fail": 1,
+    "roster": [
+      "TestFusionGlobalZeroMixedPositivePreservesUntimedRoute",
+      "TestFusionPositiveOverrideSurvivesGlobalTransportDeadline"
+    ],
+    "stdoutSha256": "43685565865a920214f0f26e5ec2c908ccb84b11ccf52fbeeeb180d74ea24751"
+  },
+  "improvement": {
+    "change": "Number each visible source line in mentor prompts; preserve exact quoting and location admission.",
+    "validation": "Offline tests only; no live gain claimed for the changed format.",
+    "numberedSourceContextBytes": 14562,
+    "additionalSourceContextBytes": 1818
+  },
+  "artifacts": [
+    {
+      "path": "mentor-smoke-seed.patch",
+      "sha256": "625d1516bf4d4fbdc0fce8197491c6ed977e87a12b4be87ded94dc7aa7e6661b"
+    },
+    {
+      "path": "gozero-public_test.go.fixture",
+      "sha256": "f55013327f5dff0db4fc6082d4ff62451b9d291f8a1f75e73e2a137869ae53b2"
+    },
+    {
+      "path": "gozero-mixed-timeouts_test.go.fixture",
+      "sha256": "285f3cad9579f1ba1ae32c822486762903e0046a001b1ab2d36e3a2dcbed805f"
+    }
+  ],
+  "evidenceHashes": {
+    "freeze": "0f9fd8cff178b4f2d9af9a93973f93a9c1637a3c5ba780a2ffa8825096ac97a9",
+    "qualification": "73f109358a0c469add90fccc011c14dfe97101f100e5a4577a6a6ca052d8cd2d",
+    "result": "16e119897e6f48d2f78db812e61ee0a6713994375252f02c50967c9784132dfd",
+    "ledger": "8f0be0bb1db959858aac6df803894ef20a370155cf0806c631e2ebfe35a5b38f",
+    "providerResponses": "a841ff8ac13f85d929d33774338aa8ae417e567e03814803bbd422139549c92e",
+    "selection": "30629ef70c3f2379b2b008ba1c2328714a5640599fb70f99f757445f81d4ff38",
+    "selectionSeal": "ca231ba128b6796e8468b9c59ef385878dbbb67d5efc8a146be6a49f2fef02ac"
+  },
+  "isolation": {
+    "newHost": false,
+    "newModelDownload": false,
+    "network": "none for Go execution",
+    "sourceReadOnly": true,
+    "allFourContainersAndWorkspacesRetired": true
+  }
+}
