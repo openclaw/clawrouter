@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { anchoredSources, applyAnchoredEdits, createAnchoredEditSchema } from './fusion-anchored-edits.mjs';
+import { anchoredSources, applyAnchoredEdits, createAnchoredEditSchema, completeAnchoredIndentation } from './fusion-anchored-edits.mjs';
 import { createLineEditSchema, resolveLineEdits } from './fusion-line-edits.mjs';
 import { rebaseRepairedSource } from './fusion-repair-rebase.mjs';
 import { hash } from './fusion-workloads.mjs';
@@ -45,7 +45,7 @@ export function verificationOutcome(value, expectedTests) {
 export async function runGatewayScopedRepair({ transport, pricing, ledger, trialId, task, originals,
   expectedDigests, instruction, workers, fallbackModel, verify, contextFiles = [], expectedTests,
   maxCompletionTokens = 8192, reasoningEffort = 'medium', deadlineMs = 300000,
-  relocateUniqueSearch = false, goImportInspections = [], editFormat = 'anchored', preserveLineBoundaries = false,
+  relocateUniqueSearch = false, goImportInspections = [], editFormat = 'anchored', preserveLineBoundaries = false, completeLineIndentation = false,
   repairWorkerOnCompileFailure = false, repairWorkerOnTestFailure = false,
   repairWorkerOnAdmissionFailure = false, repairFallbackOnFailure = false, workerRepairModel, workerRepairReasoningEffort, maxWorkerRepairs = 1, maxWorkerRepairRounds = 1, workerRepairSource = 'original', resumeInitialCandidate, signal }) {
   if (typeof verify !== 'function' || !Number.isSafeInteger(expectedTests) || expectedTests < 1
@@ -54,6 +54,7 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
     || signal !== undefined && !(signal instanceof AbortSignal)
     || typeof relocateUniqueSearch !== 'boolean' || pricing?.costBasis !== 'gateway_client_estimate'
     || !Array.isArray(pricing.pins) || !['anchored', 'line-range'].includes(editFormat)
+    || typeof completeLineIndentation !== 'boolean' || completeLineIndentation && (editFormat !== 'anchored' || relocateUniqueSearch)
     || typeof preserveLineBoundaries !== 'boolean' || preserveLineBoundaries && editFormat !== 'line-range'
     || typeof repairWorkerOnCompileFailure !== 'boolean' || typeof repairWorkerOnTestFailure !== 'boolean' || typeof repairWorkerOnAdmissionFailure !== 'boolean'
     || typeof repairFallbackOnFailure !== 'boolean'
@@ -181,6 +182,12 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
         record.completedLineEndings = resolved.completedLineEndings.length;
       }
       catch (error) { if (!knownEditError(error)) throw error; return reject(editRejectionReason(error)); }
+    }
+    if (edits.length && completeLineIndentation) {
+      try {
+        const resolved = completeAnchoredIndentation({ task: editTask, originals: files, expectedDigests: expected, edits });
+        edits = resolved.edits; record.completedLineIndentations = resolved.completedLineIndentations.length;
+      } catch (error) { if (!knownEditError(error)) throw error; return reject(editRejectionReason(error)); }
     }
     if (edits.length) {
       try { applyAnchoredEdits(editTask, files, expected, edits, { relocateUniqueSearch }); }

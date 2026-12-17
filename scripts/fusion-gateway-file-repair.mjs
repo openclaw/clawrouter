@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { anchoredSources, applyAnchoredEdits, createAnchoredEditSchema } from './fusion-anchored-edits.mjs';
+import { anchoredSources, applyAnchoredEdits, createAnchoredEditSchema, completeAnchoredIndentation } from './fusion-anchored-edits.mjs';
 import { admitFileCreations } from './fusion-file-creations.mjs';
 import { composeFileOperations } from './fusion-file-operations.mjs';
 import { verificationOutcome } from './fusion-gateway-scoped-repair.mjs';
@@ -28,7 +28,7 @@ export async function runGatewayFileRepair({ transport, pricing, ledger, trialId
   sourceRevision, inventory, creationContract, instruction, workers, fallbackModel, verify, expectedTests,
   contextFiles = [], maxCompletionTokens = 8192, reasoningEffort = 'medium', deadlineMs = 300000,
   repairWorkerOnFailure = false, maxWorkerRepairs = 1, maxWorkerRepairRounds = 1, repairPeerContext = false, repairFallbackOnFailure = false,
-  strategy = 'scoped', resumeInitialOperations, jointCheckpoint, editFormat = 'anchored', preserveLineBoundaries = false,
+  strategy = 'scoped', resumeInitialOperations, jointCheckpoint, editFormat = 'anchored', preserveLineBoundaries = false, completeLineIndentation = false,
   fallbackRepairSource = 'original', signal }) {
   assert.ok(typeof verify === 'function' && Number.isSafeInteger(expectedTests) && expectedTests > 0
     && typeof instruction === 'string' && instruction.trim() && Buffer.byteLength(instruction) <= 32768
@@ -39,6 +39,7 @@ export async function runGatewayFileRepair({ transport, pricing, ledger, trialId
     && typeof repairPeerContext === 'boolean'
     && ['scoped', 'joint'].includes(strategy) && ['anchored', 'line-range'].includes(editFormat)
     && ['original', 'candidate'].includes(fallbackRepairSource)
+    && typeof completeLineIndentation === 'boolean' && (!completeLineIndentation || editFormat === 'anchored')
     && typeof preserveLineBoundaries === 'boolean' && (!preserveLineBoundaries || editFormat === 'line-range')
     && (signal === undefined || signal instanceof AbortSignal), 'invalid_gateway_file_repair');
   const frozen = structuredClone({ task, originals, expectedDigests, sourceRevision, inventory, creationContract, workers, contextFiles, resumeInitialOperations, jointCheckpoint });
@@ -147,6 +148,11 @@ export async function runGatewayFileRepair({ transport, pricing, ledger, trialId
         const resolved = resolveLineEdits({ task: { editPaths }, originals: editSource.filter(file => editPaths.includes(file.path)),
           expectedDigests: Object.fromEntries(editPaths.map(path => [path, editDigests[path]])), edits, preserveLineBoundaries });
         edits = resolved.edits; record.completedLineEndings = resolved.completedLineEndings.length;
+      }
+      if (completeLineIndentation && edits.length) {
+        const resolved = completeAnchoredIndentation({ task: { editPaths }, originals: editSource.filter(file => editPaths.includes(file.path)),
+          expectedDigests: Object.fromEntries(editPaths.map(path => [path, editDigests[path]])), edits });
+        edits = resolved.edits; record.completedLineIndentations = resolved.completedLineIndentations.length;
       }
       let admitted = admitFileCreations({ contract: frozen.creationContract, sourceRevision: frozen.sourceRevision,
         inventory: frozen.inventory, edits, creations: body.creations, maxOperations: limit });
