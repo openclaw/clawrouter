@@ -1,0 +1,13 @@
+--- a/scripts/openclaw-contract-changes.mjs
++++ b/scripts/openclaw-contract-changes.mjs
+@@ -14,7 +14,9 @@
+     || /(^|\/)package\.json$/.test(path)
+     || /(^|\/)\.npmrc$/.test(path)
+     || /(^|\/)\.pnpmfile\.[^/]+$/.test(path)
+-    || /(^|\/)patches\//.test(path);
++    || /(^|\/)patches\//.test(path)
++    || /^packages\/provider-plugin-contract\/src\/.+/.test(path)
++    || path === "packages/provider-plugin-contract/tsconfig.json";
+ }
+ 
+ export function selectOpenClawContract(cwd = process.cwd()) {
