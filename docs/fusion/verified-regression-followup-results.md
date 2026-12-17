@@ -134,7 +134,8 @@ already includes the positive-override diagnostic; do not also copy the earlier
 single-test diagnostic. The published fixtures are formatted copies of the
 executed sources; their hashes are listed separately from native receipt hashes.
 
-Run `go build ./rest`, then `go test -count=1 ./rest`. Go 1.21.13 was used for
+Run `go build ./rest`, then `go test -json -vet=off -count=1 ./rest`.
+The reproduction did not run `go vet`. Go 1.21.13 was used for
 this study. The commands may need to fetch the base revision's pinned modules
 unless those dependencies are already cached. These checks reproduce the
 candidate behavior; they do not reproduce model generation or its billed cost.
