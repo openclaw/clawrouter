@@ -319,3 +319,60 @@ test('read fitting is explicit and rejects invalid option values', () => {
   assert.throws(()=>discovery.execute({action:'read',selectors:['large.js']}),/discovery_output_limit/);
   assert.equal(discovery.receipt().fitReadResults,undefined);
 });
+
+const longSelectionFiles = [{path: 'long.go', content: Array.from({length: 1300}, (_, i) => `line ${i + 1}\r\n`).join('')}];
+const longSelection = {action: 'select', editPaths: ['long.go'], selectors: ['long.go:17-472']};
+const splitSession = options => session({files: longSelectionFiles, splitSelectionWindows: true, ...options});
+
+test('selection splitting preserves exact coverage and binds original and normalized requests', () => {
+  const discovery = splitSession();
+  const selected = discovery.execute(longSelection);
+  assert.deepEqual(selected.sourceWindows, [
+    {path: 'long.go', startLine: 17, endLine: 416}, {path: 'long.go', startLine: 417, endLine: 472},
+  ]);
+  assert.deepEqual(selected.editPaths, longSelection.editPaths);
+  assert.equal(selected.sourceHashes['long.go'], hash(longSelectionFiles[0].content));
+  assert.equal(discovery.receipt().splitSelectionWindows, true);
+  assert.equal(discovery.receipt().actions[0].inputSha256, hash(JSON.stringify(longSelection)));
+  assert.equal(discovery.receipt().actions[0].normalizedInputSha256,
+    hash(JSON.stringify({...longSelection, selectors: ['long.go:17-416', 'long.go:417-472']})));
+  assert.deepEqual(longSelection.selectors, ['long.go:17-472']);
+});
+
+test('splitting is opt-in and leaves short and bare selectors unchanged', () => {
+  assert.throws(() => session({files: longSelectionFiles}).execute(longSelection), /invalid_discovery_selectors/);
+  for (const selector of ['long.go:17-416', 'long.go']) {
+    const request = {...longSelection, selectors: [selector]};
+    const original = session({files: longSelectionFiles}).execute(request);
+    const split = splitSession();
+    assert.deepEqual(split.execute(request), original);
+    assert.equal(split.receipt().actions[0].normalizedInputSha256, undefined);
+  }
+  assert.equal(session().receipt().splitSelectionWindows, undefined);
+  for (const value of [null, 1, 'true']) assert.throws(() => session({splitSelectionWindows: value}), /invalid_discovery_limits/);
+});
+
+test('splitting does not relax read ranges or malformed selection bounds', () => {
+  assert.throws(() => splitSession().execute({action: 'read', selectors: ['long.go:1-456']}), /invalid_discovery_selectors/);
+  for (const selector of ['long.go:0-456', 'long.go:1-1301', 'long.go:2-1', 'long.go:1-2:3', 'missing.go:1-456',
+    'long.go:1-9007199254740992']) {
+    assert.throws(() => splitSession().execute({...longSelection, selectors: [selector]}), /invalid_discovery_selectors/);
+  }
+});
+
+test('split selections retain overlap, window-count and protected-path limits', () => {
+  for (const selectors of [['long.go:1-1201'], ['long.go:1-1000', 'long.go:1001-1200'],
+    ['long.go:1-456', 'long.go:456-500']]) {
+    assert.throws(() => splitSession().execute({...longSelection, selectors}), /invalid_discovery_windows/);
+  }
+  assert.throws(() => splitSession({readOnlyPaths: ['long.go']}).execute(longSelection), /discovery_readonly_path/);
+  const files = Array.from({length: 8}, (_, i) => ({...longSelectionFiles[0], path: `file${i}.go`}));
+  assert.throws(() => splitSession({files}).execute({action: 'select', editPaths: files.map(file => file.path),
+    selectors: [...files.map(file => `${file.path}:1-1200`), 'file0.go:1201-1202']}), /invalid_discovery_selectors/);
+});
+
+test('split selections enforce the same exact UTF-8 source-byte budget', () => {
+  const content = longSelectionFiles[0].content.split(/(?<=\n)/).slice(16, 472).join('');
+  assert.throws(() => splitSession({maxSelectedBytes: Buffer.byteLength(content) - 1}).execute(longSelection), /discovery_selection_limit/);
+  assert.equal(splitSession({maxSelectedBytes: Buffer.byteLength(content)}).execute(longSelection).sourceWindows.length, 2);
+});

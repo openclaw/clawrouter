@@ -248,3 +248,19 @@ for the inclusive prompt total and duplicate cached-token fields.
 For cache-neutral comparisons, clear both reported hit counts and set
 `prompt_cache_miss_tokens` to the inclusive prompt total. Clearing only one of
 the duplicate hit counters correctly fails the consistency check.
+
+## Splitting long selection ranges
+
+`SourceDiscovery`, `runGatewaySourceDiscovery`, `runGatewayReviewContext` and
+`runGatewayReviewPlan` accept `splitSelectionWindows: true`. An explicit
+selection such as `src/edit.go:1-456` becomes adjacent `1-400` and `401-456`
+windows. No lines are dropped or added. This only applies to `select`; `read`
+ranges still stop at 400 lines. The default remains strict rejection.
+
+The existing three-window-per-file, 24-selector, overlap, protected-path and
+selected-source byte limits still apply after splitting. Bare whole-file
+selectors retain their existing behavior. Increasing `maxSelectedBytes`, when
+needed, is a separate caller decision. The receipt records the enabled option,
+the original request hash, and a `normalizedInputSha256` when splitting occurs.
+This saves a repair turn for a valid source selection; it does not grant another
+model call or establish any model-quality gain.
