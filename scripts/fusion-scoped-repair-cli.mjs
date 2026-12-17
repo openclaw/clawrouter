@@ -7,6 +7,7 @@ import {createGatewayCatalogPricing} from './fusion-gateway-pricing.mjs';
 import {createGatewayMessagesPricing} from './fusion-gateway-messages-pricing.mjs';
 import {createGatewayMessagesTransport} from './fusion-gateway-messages-transport.mjs';
 import {runGatewayMentoredRepair} from './fusion-gateway-mentored-repair.mjs';
+import {goDependencyContext, validateGoContextInventory} from './fusion-go-context.mjs';
 import {runGatewayScopedRepair} from './fusion-gateway-scoped-repair.mjs';
 import {runGatewaySourceDiscovery} from './fusion-gateway-discovery.mjs';
 import {createDiscoveryRepairPlan} from './fusion-discovery-handoff.mjs';
@@ -122,7 +123,7 @@ function validateConfig(config) {
   }
   if (config.mentor !== undefined) {
     const mentor = config.mentor;
-    const names = ['model', 'workerModel', 'when', 'editFormat', 'maxContextBytes', 'contextMode', 'normalizeFindingIndentation', 'revisionContextLines', 'maxRevisionContextBytes', 'maxCompletionTokens', 'maxMentorCompletionTokens', 'reasoningEffort', 'workerReasoningEffort', 'maxRepairAttempts'];
+    const names = ['model', 'workerModel', 'goDependencyContext', 'when', 'editFormat', 'maxContextBytes', 'contextMode', 'normalizeFindingIndentation', 'revisionContextLines', 'maxRevisionContextBytes', 'maxCompletionTokens', 'maxMentorCompletionTokens', 'reasoningEffort', 'workerReasoningEffort', 'maxRepairAttempts'];
     const model = value => typeof value === 'string' && value.trim() && value.length <= 256;
     const integer = (value, min, max) => Number.isSafeInteger(value) && value >= min && value <= max;
     const effort = value => value === null || ['none', 'minimal', 'low', 'medium', 'high', 'xhigh'].includes(value);
@@ -130,6 +131,8 @@ function validateConfig(config) {
     if (!object(mentor) || Object.keys(mentor).some(key => !names.includes(key))
       || !model(mentor.model) || !model(mentor.workerModel) || config.options?.requireCompilerVerification !== true
       || mentor.when !== undefined && !['passed', 'failed'].includes(mentor.when)
+      || mentor.goDependencyContext !== undefined && typeof mentor.goDependencyContext !== 'boolean'
+      || mentor.goDependencyContext === true && !config.discovery
       || editFormat !== 'full-file' && config.options?.preserveLineBoundaries === true && editFormat !== 'line-range'
       || editFormat !== 'full-file' && config.options?.completeLineIndentation === true && editFormat !== 'anchored'
       || mentor.editFormat !== undefined && !['anchored', 'line-range', 'full-file'].includes(mentor.editFormat)
@@ -181,6 +184,8 @@ export async function runScopedRepairFromConfig({configPath, catalogPath, output
   };
   let originals = [];
   for (const path of config.files) originals.push(await readSource(path));
+  const repositoryFiles = originals;
+  if (config.mentor?.goDependencyContext) validateGoContextInventory(repositoryFiles);
   let contextFiles = [];
   for (const path of config.contextFiles ?? []) contextFiles.push(await readSource(path));
   const models = [...new Set([...(config.discovery ? [config.discovery.model, config.discovery.workerModel] : config.workers.map(worker => worker?.model)), config.fallbackModel,
@@ -303,8 +308,16 @@ export async function runScopedRepairFromConfig({configPath, catalogPath, output
     }
     if (config.mentor && (failedOnlyMentor ? !result.passed && failedCandidate : result.passed)) {
       const settings = config.mentor, fullFile = settings.editFormat === 'full-file';
+      const candidate = failedOnlyMentor ? failedCandidate.files : result.files;
+      let reviewContextFiles = contextFiles;
+      if (settings.goDependencyContext) {
+        const augmentation = goDependencyContext({repositoryFiles, originals, files: candidate, contextFiles,
+          maxBytes: settings.maxContextBytes ?? 32768});
+        reviewContextFiles = augmentation.contextFiles;
+        await save('go-context.json', augmentation);
+      }
       const reviewed = await runGatewayMentoredRepair({transport, pricing, ledger, trialId: 'scoped-cli',
-        task: {editPaths}, originals, files: failedOnlyMentor ? failedCandidate.files : result.files, contextFiles, initialCostMicros: result.costMicros,
+        task: {editPaths}, originals, files: candidate, contextFiles: reviewContextFiles, initialCostMicros: result.costMicros,
         reviewFailedCandidate: failedOnlyMentor,
         instruction: config.instruction, models: {mentor: settings.model, worker: settings.workerModel},
         expectedTests: config.expectedTests, verify, signal: executionSignal, maxContextBytes: settings.maxContextBytes, contextMode: settings.contextMode,

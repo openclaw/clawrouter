@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import test from 'node:test';
-import {goDependencyContext} from '../scripts/fusion-go-context.mjs';
+import {goDependencyContext, validateGoContextInventory} from '../scripts/fusion-go-context.mjs';
 
 const hash = value => createHash('sha256').update(value).digest('hex');
 const file = (path, content) => ({path, content});
@@ -126,4 +126,14 @@ test('bounds repeated malformed declarations and literal-only token floods', {ti
     assert.deepEqual(result.added, []);
     assert.equal(result.unresolved[0].reason, 'unparsed-candidate');
   }
+});
+
+
+test('inventory preflight validates unselected files and the combined package scan without parsing', () => {
+  assert.doesNotThrow(() => validateGoContextInventory([file('other/a.go', 'not parsed')]));
+  assert.throws(() => validateGoContextInventory([file('other/big.txt', 'x'.repeat(262145))]), /invalid_go_context_file/);
+  assert.throws(() => validateGoContextInventory(Array.from({length: 257}, (_, i) => file(`other/f${i}.go`, ''))), /go_context_package_limit/);
+  assert.throws(() => validateGoContextInventory(Array.from({length: 130}, (_, i) => file(`a/f${i}.go`, '')).concat(
+    Array.from({length: 130}, (_, i) => file(`b/f${i}.go`, '')))), /go_context_package_limit/);
+  assert.throws(() => validateGoContextInventory(Array.from({length: 4097}, (_, i) => file(`other/f${i}.txt`, ''))), /invalid_go_context_files/);
 });
