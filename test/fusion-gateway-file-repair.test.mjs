@@ -304,3 +304,53 @@ test('resume cannot be silently ignored by the joint strategy', async () => {
   await assert.rejects(runGatewayFileRepair({ ...state.config, resumeInitialOperations: resumeFor(state.config), strategy: 'joint' }), /invalid_gateway_file_resume/);
   assert.equal(state.requests.length, 0);
 });
+
+test('line-range workers derive exact anchors before complete-candidate verification', async () => {
+  const state = setup({ answer: call => response({ edits: call.prompt.editableFiles.length ? [{ path: edit.path, startLine: 1, endLine: 1, replace: 'fixed' }] : [], creations: call.prompt.createPaths.length ? [creation] : [] }) });
+  const result = await runGatewayFileRepair({ ...state.config, editFormat: 'line-range' });
+  assert.equal(result.passed, true); assert.deepEqual(result.candidate.edits, [edit]);
+  const schema = state.requests[0].body.response_format.json_schema.schema.properties.edits.items;
+  assert.deepEqual(schema.required, ['path', 'startLine', 'endLine', 'replace']); assert.equal(schema.properties.search, undefined);
+});
+
+test('line-range conversion preserves a CRLF boundary and creation bytes', async () => {
+  const state = setup({ answer: call => response({ edits: call.prompt.editableFiles.length ? [{ path: edit.path, startLine: 1, endLine: 1, replace: 'fixed' }] : [], creations: call.prompt.createPaths.length ? [{ ...creation, content: '🦊\r\n' }] : [] }),
+    verify: candidate => ({ valid: true, assertions: 2, passed: candidate.files[0].content === 'fixed\r\nkeep\r\n' && candidate.creations[0].content === '🦊\r\n' }) });
+  state.config.originals[0].content = 'old\r\nkeep\r\n'; state.config.expectedDigests[edit.path] = hash(state.config.originals[0].content);
+  state.config.inventory.find(row => row.path === edit.path).sha256 = state.config.expectedDigests[edit.path];
+  state.config.creationContract = createFileCreationContract({ sourceRevision: state.config.sourceRevision, inventory: state.config.inventory, createPaths: state.config.task.createPaths });
+  const result = await runGatewayFileRepair({ ...state.config, editFormat: 'line-range', preserveLineBoundaries: true });
+  assert.equal(result.passed, true); assert.equal(result.candidate.edits[0].search, 'old\r\n');
+  assert.equal(result.candidate.edits[0].replace, 'fixed\r\n');
+});
+
+test('invalid line ranges never reach verification', async () => {
+  const state = setup({ answer: call => response({ edits: call.prompt.editableFiles.length ? [{ path: edit.path, startLine: 2, endLine: 2, replace: 'fixed' }] : [], creations: call.prompt.createPaths.length ? [creation] : [] }) });
+  const result = await runGatewayFileRepair({ ...state.config, editFormat: 'line-range' });
+  assert.equal(result.passed, false); assert.equal(state.checked.length, 0); assert.equal(result.costMicros, 15);
+});
+
+test('line-range joint fallback verifies a normalized complete transaction', async () => {
+  const state = setup({ answer: (call, count) => response({ edits: call.prompt.editableFiles.length ? [{ path: edit.path, startLine: 1, endLine: 1, replace: 'fixed' }] : [], creations: count > 2 ? [creation] : [] }) });
+  const result = await runGatewayFileRepair({ ...state.config, editFormat: 'line-range' });
+  assert.equal(result.passed, true); assert.deepEqual(result.candidate.edits, [edit]);
+  assert.deepEqual(state.checked.map(row => row.phase), ['fallback']);
+});
+
+test('normalized saved anchors can be corrected with line-range responses', async () => {
+  const state = setup({ answer: call => response({ edits: call.prompt.editableFiles.length ? [{ path: edit.path, startLine: 1, endLine: 1, replace: 'fixed' }] : [], creations: [] }),
+    verify: (candidate, { phase }) => ({ valid: true, assertions: 2, passed: candidate.files[0].content === 'fixed',
+      ...(phase === 'initial' ? { workerRepair: { path: edit.path, feedback: 'repair old value' } } : {}) }) });
+  const resume = resumeFor(state.config); resume.workers[0].operations.edits[0].replace = 'bad';
+  const result = await runGatewayFileRepair({ ...state.config, resumeInitialOperations: resume, editFormat: 'line-range', repairWorkerOnFailure: true });
+  assert.equal(result.passed, true); assert.equal(state.requests.length, 1);
+  assert.match(state.requests[0].body.messages[2].content, /normalized anchors for context only/);
+  assert.deepEqual(result.candidate.edits, [edit]);
+});
+
+test('line-range-only options fail before any model calls when inconsistent', async () => {
+  for (const options of [{ editFormat: 'unknown' }, { preserveLineBoundaries: true }, { editFormat: 'line-range', preserveLineBoundaries: 1 }]) {
+    const state = setup(); await assert.rejects(runGatewayFileRepair({ ...state.config, ...options }), /invalid_gateway_file_repair/);
+    assert.equal(state.requests.length, 0);
+  }
+});

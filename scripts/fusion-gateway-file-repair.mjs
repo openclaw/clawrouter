@@ -7,9 +7,11 @@ import { createGatewayWorkerInvoker, drainGatewayWorkers } from './fusion-gatewa
 import { runNativeCascade } from './fusion-native-cascade.mjs';
 import { hasNativeSafetyNotice } from './fusion-native-provider.mjs';
 import { hash } from './fusion-workloads.mjs';
+import { createLineEditSchema, resolveLineEdits } from './fusion-line-edits.mjs';
 
-function operationSchema(editPaths, createPaths, limit) {
-  const schema = createAnchoredEditSchema({ editPaths: editPaths.length ? editPaths : createPaths });
+function operationSchema(editPaths, createPaths, limit, editFormat) {
+  const editTask = { editPaths: editPaths.length ? editPaths : createPaths };
+  const schema = editFormat === 'line-range' ? createLineEditSchema(editTask) : createAnchoredEditSchema(editTask);
   schema.required = ['edits', 'creations'];
   schema.properties.edits.minItems = 0;
   schema.properties.edits.maxItems = editPaths.length ? limit : 0;
@@ -23,13 +25,14 @@ function operationSchema(editPaths, createPaths, limit) {
 export async function runGatewayFileRepair({ transport, pricing, ledger, trialId, task, originals, expectedDigests,
   sourceRevision, inventory, creationContract, instruction, workers, fallbackModel, verify, expectedTests,
   contextFiles = [], maxCompletionTokens = 8192, reasoningEffort = 'medium', deadlineMs = 300000,
-  repairWorkerOnFailure = false, maxWorkerRepairs = 1, repairFallbackOnFailure = false, strategy = 'scoped', resumeInitialOperations, signal }) {
+  repairWorkerOnFailure = false, maxWorkerRepairs = 1, repairFallbackOnFailure = false, strategy = 'scoped', resumeInitialOperations, editFormat = 'anchored', preserveLineBoundaries = false, signal }) {
   assert.ok(typeof verify === 'function' && Number.isSafeInteger(expectedTests) && expectedTests > 0
     && typeof instruction === 'string' && instruction.trim() && Buffer.byteLength(instruction) <= 32768
     && Number.isSafeInteger(deadlineMs) && deadlineMs > 0 && deadlineMs <= 1800000
     && typeof repairWorkerOnFailure === 'boolean' && typeof repairFallbackOnFailure === 'boolean'
     && Number.isSafeInteger(maxWorkerRepairs) && maxWorkerRepairs >= 1 && maxWorkerRepairs <= 8
-    && ['scoped', 'joint'].includes(strategy)
+    && ['scoped', 'joint'].includes(strategy) && ['anchored', 'line-range'].includes(editFormat)
+    && typeof preserveLineBoundaries === 'boolean' && (!preserveLineBoundaries || editFormat === 'line-range')
     && (signal === undefined || signal instanceof AbortSignal), 'invalid_gateway_file_repair');
   const frozen = structuredClone({ task, originals, expectedDigests, sourceRevision, inventory, creationContract, workers, contextFiles, resumeInitialOperations });
   const { task: scope, originals: source, expectedDigests: digests, workers: roster, contextFiles: context } = frozen;
@@ -63,10 +66,13 @@ export async function runGatewayFileRepair({ transport, pricing, ledger, trialId
   const request = (id, model, ownedPath, limit = 8) => {
     const editPaths = ownedPath ? scope.editPaths.filter(path => path === ownedPath) : scope.editPaths;
     const createPaths = ownedPath ? scope.createPaths.filter(path => path === ownedPath) : scope.createPaths;
-    const schema = operationSchema(editPaths, createPaths, limit);
+    const schema = operationSchema(editPaths, createPaths, limit, editFormat);
     return { id, body: { model, max_completion_tokens: maxCompletionTokens, reasoning_effort: reasoningEffort,
       response_format: { type: 'json_schema', json_schema: { name: 'file_repair', strict: true, schema } },
-      messages: [{ role: 'system', content: 'Return only JSON with edits and creations arrays. Existing files use anchored edits: startLine is the 1-based original line, and search must match verbatim at column 1. All coordinates refer to the frozen original. For every declared absent path, return exactly one creation with its complete UTF-8 content. Do not create other paths, invent empty originals, or edit read-only files. Return empty edits when no existing-file change is needed.' },
+      messages: [{ role: 'system', content: (editFormat === 'line-range'
+          ? 'Return only JSON with edits and creations arrays. Existing files use inclusive, 1-based startLine and endLine ranges from the frozen original. Each replacement replaces whole selected lines, including their line endings. Preserve indentation and a trailing newline when untouched source follows. All ranges use original coordinates and must not overlap.'
+          : 'Return only JSON with edits and creations arrays. Existing files use anchored edits: startLine is the 1-based original line, and search must match verbatim at column 1. All coordinates refer to the frozen original.')
+          + ' For every declared absent path, return exactly one creation with its complete UTF-8 content. Do not create other paths, invent empty originals, or edit read-only files. Return empty edits when no existing-file change is needed.' },
         { role: 'user', content: JSON.stringify({ instruction,
           editableFiles: editPaths.length ? anchoredSources({ editPaths }, source.filter(file => editPaths.includes(file.path))) : [],
           createPaths, creationContract: frozen.creationContract,
@@ -95,13 +101,20 @@ export async function runGatewayFileRepair({ transport, pricing, ledger, trialId
       const createPaths = ownedPath ? scope.createPaths.filter(path => path === ownedPath) : scope.createPaths;
       assert.ok(body.edits.every(edit => editPaths.includes(edit?.path))
         && body.creations.every(creation => createPaths.includes(creation?.path)), 'worker_scope_escape');
+      assert.ok(Buffer.byteLength(JSON.stringify(body)) <= 48000, 'creation_payload_limit');
+      let edits = body.edits;
+      if (editFormat === 'line-range' && edits.length) {
+        const resolved = resolveLineEdits({ task: { editPaths }, originals: source.filter(file => editPaths.includes(file.path)),
+          expectedDigests: Object.fromEntries(editPaths.map(path => [path, digests[path]])), edits, preserveLineBoundaries });
+        edits = resolved.edits; record.completedLineEndings = resolved.completedLineEndings.length;
+      }
       const admitted = admitFileCreations({ contract: frozen.creationContract, sourceRevision: frozen.sourceRevision,
-        inventory: frozen.inventory, ...body, maxOperations: limit });
+        inventory: frozen.inventory, edits, creations: body.creations, maxOperations: limit });
       assert.equal(admitted.creations.length, createPaths.length, 'incomplete_creations');
-      if (body.edits.length) applyAnchoredEdits({ editPaths }, source.filter(file => editPaths.includes(file.path)),
-        Object.fromEntries(editPaths.map(path => [path, digests[path]])), body.edits);
+      if (edits.length) applyAnchoredEdits({ editPaths }, source.filter(file => editPaths.includes(file.path)),
+        Object.fromEntries(editPaths.map(path => [path, digests[path]])), edits);
       record.status = 'admitted';
-      return { edits: body.edits, creations: admitted.creations };
+      return { edits, creations: admitted.creations };
     } catch (error) {
       if (error.code !== 'ERR_ASSERTION' && !['invalid_edits', 'invalid_edit_path_or_size'].includes(error.message)) throw error;
       record.reason = 'invalid_file_operations'; return null;
@@ -178,7 +191,8 @@ export async function runGatewayFileRepair({ transport, pricing, ledger, trialId
             const repairs = hints.map(item => {
               const index = roster.findIndex(worker => worker.path === item.path), repair = structuredClone(initial[index]);
               repair.id = `fusion-worker-repair-${index}`;
-              if (usingResume) repair.body.messages.push({ role: 'user', content: 'Previously admitted saved operation batch (no new model response):\n' + latest[index] });
+              if (usingResume) repair.body.messages.push({ role: 'user', content: 'Previously admitted saved operation batch (no new model response):\n' + latest[index]
+                + (editFormat === 'line-range' ? '\nSaved edits are normalized anchors for context only. Return line ranges against the numbered original source.' : '') });
               else repair.body.messages.push({ role: 'assistant', content: latest[index] });
               repair.body.messages.push({ role: 'user', content: 'Correct your complete operation batch using this public feedback. Coordinates still refer to the frozen original.\n' + item.feedback });
               return { index, request: repair };

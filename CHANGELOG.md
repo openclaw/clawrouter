@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Support line-range edits alongside explicit creations in gateway Fusion, normalizing them against frozen source before verification.
+
 - Resume admitted Fusion file operations for verification and scoped corrections without repeating draft model calls.
 
 - Add an opt-in gateway Fusion workflow for explicit file creations, complete-candidate verification and bounded corrections.
