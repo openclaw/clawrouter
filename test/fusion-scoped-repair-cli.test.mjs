@@ -1752,3 +1752,42 @@ test('CLI mentor inherits full-file mode for a verified revision', async t => {
   assert.deepEqual(calls, ['scoped_repair', 'scoped_repair', 'grounded_review', 'mentor_revision']);
   assert.deepEqual((await json(join(f.outputDirectory, 'result.json'))).files.map(file => file.content), ['better\n', 'fixed\n']);
 });
+
+for (const enabled of [false, true]) test(`CLI credit fallback is explicit: ${enabled}`, async t => {
+  const f = await mentorFixture(t), calls = [];
+  if (enabled) f.config.mentor.retainVerifiedOnCreditError = true;
+  await writeJson(f.configPath, f.config);
+  const run = runScopedRepairFromConfig({...f, fetcher: async (_, options) => {
+    const body = JSON.parse(options.body), name = body.response_format.json_schema.name;
+    calls.push(name);
+    if (name === 'grounded_review') return Response.json({type: 'error', error: {
+      type: 'invalid_request_error', message: 'Your credit balance is too low.',
+    }}, {status: 400, headers: {'x-clawrouter-upstream-provider': 'example', 'x-clawrouter-request-id': 'req_credit_rejected'}});
+    return Response.json(response(body), {headers: {'x-clawrouter-upstream-provider': 'example'}});
+  }});
+  if (!enabled) await assert.rejects(run, /scoped_repair_failed/);
+  else {
+    const summary = await run;
+    assert.equal(summary.passed, true);
+    assert.equal(summary.reviewStatus, 'unavailable');
+    assert.equal(summary.budgetBlocked, true);
+    const result = await json(join(f.outputDirectory, 'result.json'));
+    assert.ok(result.files.every(file => file.content === 'fixed\n'));
+    assert.equal(result.mentor.reason, 'reviewer-insufficient-credit');
+    assert.equal(result.mentor.budgetBlocked, true);
+    const ledger = await json(join(f.outputDirectory, 'ledger.json'));
+    const held = ledger.attempts.find(attempt => attempt.costMicros === null);
+    assert.equal(ledger.blocked, true);
+    assert.equal(summary.unknownCostMicros, held.reservationMicros);
+    assert.equal(summary.costMicros, ledger.attempts.reduce((total, attempt) => total + (attempt.costMicros ?? attempt.reservationMicros), 0));
+  }
+  assert.equal(calls.length, 3);
+  assert.equal(calls.filter(name => name === 'grounded_review').length, 1);
+});
+
+test('CLI rejects a nonboolean credit fallback before spending', async t => {
+  const f = await mentorFixture(t);
+  f.config.mentor.retainVerifiedOnCreditError = 'true';
+  await writeJson(f.configPath, f.config);
+  await assert.rejects(runScopedRepairFromConfig({...f, fetcher: () => assert.fail('must not dispatch')}), /invalid_scoped_config/);
+});

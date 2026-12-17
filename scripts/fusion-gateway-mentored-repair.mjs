@@ -65,7 +65,7 @@ export async function runGatewayMentoredRepair({transport, pricing, ledger, tria
   initialCostMicros = 0, instruction, models, expectedTests, verify, maxContextBytes = 32768, contextMode = 'changed-regions',
   maxCompletionTokens = 8192, maxMentorCompletionTokens = null,
   mentorReasoningEffort = 'low', workerReasoningEffort = 'medium',
-  maxRepairAttempts = 1, relocateUniqueSearch = false, completeLineIndentation = false, reviewFailedCandidate = false,
+  maxRepairAttempts = 1, retainVerifiedOnCreditError = false, relocateUniqueSearch = false, completeLineIndentation = false, reviewFailedCandidate = false,
   editFormat = 'anchored', preserveLineBoundaries = false, normalizeFindingIndentation = false, revisionContextLines = null,
   maxRevisionContextBytes = null,
   deadlineMs = 300000, signal}) {
@@ -77,6 +77,7 @@ export async function runGatewayMentoredRepair({transport, pricing, ledger, tria
     || maxMentorCompletionTokens !== null && (!Number.isSafeInteger(maxMentorCompletionTokens)
       || maxMentorCompletionTokens < 1 || maxMentorCompletionTokens > 32768)
     || ![mentorReasoningEffort, workerReasoningEffort].every(value => value === null || ['none', 'minimal', 'low', 'medium', 'high', 'xhigh'].includes(value))
+    || typeof retainVerifiedOnCreditError !== 'boolean'
     || typeof normalizeFindingIndentation !== 'boolean'
     || maxRevisionContextBytes !== null && (!Number.isSafeInteger(maxRevisionContextBytes)
       || maxRevisionContextBytes < 512 || maxRevisionContextBytes > 131072)
@@ -140,6 +141,7 @@ export async function runGatewayMentoredRepair({transport, pricing, ledger, tria
     attempts.push(...group.attempts.map(attempt => ({phase: stage, ...attempt})));
     return {receipt: group.receipts[0].receipt, costMicros: group.costMicros};
   };
+  const ledgerStart = ledger.attempts.length, startingCostMicros = ledger.total(), started = performance.now();
   try {
     const result = await runMentoredWorkflow({models, artifact: candidate, initialCostMicros, maxRepairAttempts,
       deadlineMs, signal,
@@ -315,6 +317,33 @@ export async function runGatewayMentoredRepair({transport, pricing, ledger, tria
       candidateDigests, ...(context.length ? {contextDigests} : {}), context: {status: contextStatus, bytes: view.bytes, requestBytes, wireBytes, requiredBytes: view.requiredBytes,
         maxBytes: maxContextBytes, ...(view.selection ? {selection: view.selection} : {}), coverage: structuredClone(view.context?.coverage ?? view.coverage)},
       ...(revisionContext ? {revisionContext} : {}), steps: result.steps, attempts, admissions, verifications};
+  } catch (error) {
+    await drainGatewayWorkers(ledger);
+    const [attempt, ...others] = ledger.attempts.slice(ledgerStart);
+    const initial = verifications[0];
+    const gateway = attempt?.gateway;
+    if (!retainVerifiedOnCreditError || signal?.aborted || performance.now() - started >= deadlineMs
+      || error?.message !== 'gateway_group_accounting_failed' || !ledger.blocked || others.length
+      || attempt?.trialId !== trialId || attempt.model !== models.mentor || attempt.costMicros !== null
+      || gateway?.workerId !== 'mentor-review' || gateway.httpStatus !== 400 || gateway.attempted !== true
+      || gateway.providerErrorType !== 'invalid_request_error' || gateway.providerErrorHint !== 'insufficient-credit'
+      || verifications.length !== 1 || initial.phase !== 'mentor-initial' || !initial.passed || !initial.compilerPassed
+      || !Array.isArray(error.attempts) || error.attempts.length !== 1
+      || error.attempts[0].metadata?.attemptId !== gateway.attemptId) throw error;
+    const costMicros = initialCostMicros + ledger.total() - startingCostMicros;
+    if (!Number.isSafeInteger(costMicros) || costMicros < 0) throw error;
+    await ledger.persist();
+    signal?.throwIfAborted();
+    if (performance.now() - started >= deadlineMs) throw error;
+    return {passed: true, files: candidate, reviewStatus: 'unavailable', reason: 'reviewer-insufficient-credit',
+      findingCount: 0, costMicros, costBasis: 'gateway_client_estimate', budgetBlocked: true,
+      unknownCostMicros: attempt.reservationMicros, candidateDigests, ...(context.length ? {contextDigests} : {}),
+      context: {status: contextStatus, bytes: view.bytes, requestBytes, wireBytes, requiredBytes: view.requiredBytes,
+        maxBytes: maxContextBytes, ...(view.selection ? {selection: view.selection} : {}),
+        coverage: structuredClone(view.context?.coverage ?? view.coverage)},
+      steps: [], attempts: [{phase: 'mentor-review', ...structuredClone(error.attempts[0])}],
+      admissions: [...admissions, {stage: 'mentor-review', status: 'rejected', reason: 'reviewer-insufficient-credit'}],
+      verifications};
   } finally {
     preparedHandle = undefined;
     await drainGatewayWorkers(ledger);

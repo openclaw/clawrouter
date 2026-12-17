@@ -157,3 +157,20 @@ keeping `maxCompletionTokens: 8192` for a complete-file revision. The scoped CLI
 accepts the same setting under `mentor`. Omission or `null` keeps the shared
 `maxCompletionTokens` limit. Both requests still receive their own budget quote
 before dispatch; this option does not change request-byte or spending limits.
+
+
+## Retaining a verified result after a credit rejection
+
+`runGatewayMentoredRepair` accepts `retainVerifiedOnCreditError: true`. It keeps
+an already verified candidate when the reviewer's first call receives HTTP 400
+with a classified `invalid_request_error` for insufficient credit. This option
+is disabled by default. It does not recover failed initial verification, worker
+revision failures, cancellation, or other provider errors, and it sends no retry.
+
+The returned `reviewStatus` is `unavailable`, with reason
+`reviewer-insufficient-credit`. The original candidate passed its compiler and
+complete test checks; the reviewer did not approve it. The full uncertain
+reservation stays in the blocked ledger. `costMicros` includes that reservation,
+`unknownCostMicros` identifies it, and `budgetBlocked` is `true`. Reconcile the
+failed request before reusing that ledger; this option does not release money or
+permit another call on it.

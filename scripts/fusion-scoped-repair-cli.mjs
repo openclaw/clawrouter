@@ -137,7 +137,7 @@ function validateConfig(config) {
     || config.goDependencyContext === true && !config.discovery) fail('invalid_scoped_config');
   if (config.mentor !== undefined) {
     const mentor = config.mentor;
-    const names = ['model', 'workerModel', 'when', 'editFormat', 'maxContextBytes', 'contextMode', 'normalizeFindingIndentation', 'revisionContextLines', 'maxRevisionContextBytes', 'maxCompletionTokens', 'maxMentorCompletionTokens', 'reasoningEffort', 'workerReasoningEffort', 'maxRepairAttempts'];
+    const names = ['model', 'workerModel', 'when', 'editFormat', 'maxContextBytes', 'contextMode', 'normalizeFindingIndentation', 'revisionContextLines', 'maxRevisionContextBytes', 'maxCompletionTokens', 'maxMentorCompletionTokens', 'reasoningEffort', 'workerReasoningEffort', 'maxRepairAttempts', 'retainVerifiedOnCreditError'];
     const model = value => typeof value === 'string' && value.trim() && value.length <= 256;
     const integer = (value, min, max) => Number.isSafeInteger(value) && value >= min && value <= max;
     const effort = value => value === null || ['none', 'minimal', 'low', 'medium', 'high', 'xhigh'].includes(value);
@@ -153,6 +153,7 @@ function validateConfig(config) {
         && !integer(mentor.maxRevisionContextBytes, 512, 131072)
       || mentor.revisionContextLines !== undefined && mentor.revisionContextLines !== null
         && (!integer(mentor.revisionContextLines, 0, 20) || config.options?.relocateUniqueSearch === true)
+      || mentor.retainVerifiedOnCreditError !== undefined && typeof mentor.retainVerifiedOnCreditError !== 'boolean'
       || mentor.normalizeFindingIndentation !== undefined && typeof mentor.normalizeFindingIndentation !== 'boolean'
       || mentor.contextMode !== undefined && !['changed-regions', 'prefer-full-after', 'full-after-only'].includes(mentor.contextMode)
       || mentor.maxContextBytes !== undefined && !integer(mentor.maxContextBytes, 512, 131072)
@@ -349,6 +350,7 @@ export async function runScopedRepairFromConfig({configPath, catalogPath, output
         maxCompletionTokens: settings.maxCompletionTokens, maxMentorCompletionTokens: settings.maxMentorCompletionTokens,
         mentorReasoningEffort: settings.reasoningEffort,
         workerReasoningEffort: settings.workerReasoningEffort, maxRepairAttempts: settings.maxRepairAttempts,
+        retainVerifiedOnCreditError: settings.retainVerifiedOnCreditError,
         deadlineMs: config.options?.deadlineMs, relocateUniqueSearch: fullFile ? false : config.options?.relocateUniqueSearch,
         completeLineIndentation: fullFile ? false : config.options?.completeLineIndentation});
       const {files, ...mentor} = reviewed;
@@ -364,7 +366,9 @@ export async function runScopedRepairFromConfig({configPath, catalogPath, output
     await save('result.json', {...result, sourceDigests: expectedDigests});
     return {passed: result.passed, costMicros: result.costMicros,
       spentOrReservedMicros: config.budget.priorCostMicros + ledger.total(), attempts: ledger.attempts.length,
-      costBasis: result.costBasis, ...(config.mentor ? {reviewStatus: result.mentor?.reviewStatus ?? 'not-run'} : {}),
+      costBasis: result.costBasis,
+      ...(result.mentor?.budgetBlocked ? {budgetBlocked: true, unknownCostMicros: result.mentor.unknownCostMicros} : {}),
+      ...(config.mentor ? {reviewStatus: result.mentor?.reviewStatus ?? 'not-run'} : {}),
       ...(discovery ? {discoveryCostMicros: discovery.costMicros, discoveredFiles: editPaths} : {})};
   } catch (error) {
     await drainGatewayWorkers(ledger);

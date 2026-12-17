@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Let optional Fusion reviewers retain an already verified repair after an explicit credit rejection, while keeping unknown charges reserved and the ledger blocked.
+
 - Let complete-file Fusion repairs use current verification feedback after the first revision changes a reviewed line.
 
 - Let scoped Fusion workers return complete small files while retaining source-bound admission, ownership and verification.
