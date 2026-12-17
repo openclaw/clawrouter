@@ -1,0 +1,62 @@
+--- a/rest/server.go
++++ b/rest/server.go
+@@ -240,2 +240,3 @@
+ // WithTimeout returns a RouteOption to set timeout with given value.
++// A zero timeout disables framework-imposed timeouts for these routes.
+ func WithTimeout(timeout time.Duration) RouteOption {
+@@ -243,2 +244,3 @@
+ 		r.timeout = timeout
++		r.timeoutSet = true
+ 	}
+--- a/rest/engine.go
++++ b/rest/engine.go
+@@ -88,2 +88,7 @@
+ 	route Route, verifier func(chain.Chain) chain.Chain) error {
++	timeout := ng.checkedTimeout(fr.timeout)
++	if fr.timeoutSet && fr.timeout == 0 {
++		timeout = 0
++	}
++
+ 	chn := ng.chain
+@@ -97,3 +102,3 @@
+ 			handler.SheddingHandler(ng.getShedder(fr.priority), metrics),
+-			handler.TimeoutHandler(ng.checkedTimeout(fr.timeout)),
++			handler.TimeoutHandler(timeout),
+ 			handler.RecoverHandler,
+@@ -283,3 +288,19 @@
+ 	return func(svr *http.Server) {
+-		timeout := ng.conf.Timeout
++		timeout := time.Duration(ng.conf.Timeout) * time.Millisecond
++		for _, fr := range ng.routes {
++			if len(fr.routes) == 0 {
++				continue
++			}
++			if fr.timeoutSet && fr.timeout == 0 {
++				// Connection deadlines are server-wide. Leave them disabled when
++				// streaming routes are present; other routes still use their own
++				// timeout middleware, without altering the caller's context.
++				svr.ReadTimeout = 0
++				svr.WriteTimeout = 0
++				return
++			}
++			if routeTimeout := ng.checkedTimeout(fr.timeout); routeTimeout > timeout {
++				timeout = routeTimeout
++			}
++		}
+ 		if timeout > 0 {
+@@ -288,3 +309,3 @@
+ 			// which triggers the circuit breaker.
+-			svr.ReadTimeout = 4 * time.Duration(timeout) * time.Millisecond / 5
++			svr.ReadTimeout = 4 * timeout / 5
+ 			// factor 0.9, to avoid clients not reading the response
+@@ -292,3 +313,3 @@
+ 			// which triggers the circuit breaker.
+-			svr.WriteTimeout = 9 * time.Duration(timeout) * time.Millisecond / 10
++			svr.WriteTimeout = 9 * timeout / 10
+ 		}
+--- a/rest/types.go
++++ b/rest/types.go
+@@ -34,2 +34,3 @@
+ 		timeout   time.Duration
++		timeoutSet bool
+ 		priority  bool

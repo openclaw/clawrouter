@@ -1,0 +1,2209 @@
+{
+  "schema": 1,
+  "kind": "verified-component-and-public-regression-followup",
+  "promotion": false,
+  "freshGeneralGainDemonstrated": false,
+  "previousStudy": "compiler-feedback-report.json",
+  "costBasis": "Client-side provider usage estimates, not invoices. CPU, orchestration and source review excluded.",
+  "newCalls": 14,
+  "newCostMicros": 115691,
+  "newUnknownMicros": 0,
+  "campaignRemainingMicros": 38851918,
+  "stream": {
+    "task": "https://github.com/openclaw/clawrouter/pull/1678",
+    "base": "a09c6e1dbdd38cec94ba928cc489e47ecbb56bd8",
+    "componentAccepted": true,
+    "public": 30,
+    "postselectionAudit": 5,
+    "preservation": 36,
+    "logicalSelectedPathMicros": 159124,
+    "sourceReview": "No P0-P2 finding in reviewed component scope.",
+    "fresh": false,
+    "patch": {
+      "path": "stream-verified-component.patch",
+      "sha256": "e6e37eefb4ebe9a5ca0f589d46b21e47c046bfbc1eeb74f2d132b88bb9f56ea8"
+    }
+  },
+  "gozero": {
+    "task": "https://github.com/zeromicro/go-zero/pull/2032",
+    "issue": "https://github.com/zeromicro/go-zero/issues/2029",
+    "base": "93b3f5030fbf5cad686d552ab22b0d2506124a44",
+    "classification": "Derived behavior challenge; upstream patch does not implement the chosen WithTimeout(0) contract. Not an upstream benchmark score.",
+    "apiChoice": "The issue requests route-level timeout bypass, not a particular API. This benchmark chooses the existing WithTimeout(0) API before reference access.",
+    "testCompatibility": "Only the original checkedTimeout test call is wrapped; adapter supports baseline one-argument and reference two-argument signatures, passing false for the reference flag. Existing assertions remain unchanged. Added after reference compiler failure, before model calls.",
+    "upstreamReferencePublic": {
+      "pass": 4,
+      "tests": 11
+    },
+    "coordinatorPositiveControl": {
+      "compiler": true,
+      "public": 11,
+      "preservation": 24,
+      "modelParticipant": false
+    },
+    "frozenCheap": {
+      "public": 11,
+      "preservation": 22,
+      "preservationTotal": 24,
+      "accepted": false,
+      "costMicros": 4595
+    },
+    "frozenStrong": {
+      "public": 11,
+      "preservation": 24,
+      "runtimeGatePassed": true,
+      "accepted": false,
+      "costMicros": 33871,
+      "postselectionLimitation": "Global-zero untimed routes inherit a timed sibling transport deadline."
+    },
+    "frozenFailure": "Cheap candidate removed the global write deadline even when no route disabled timeouts. The assertion and its parent are two failed test entries for one defect.",
+    "strongPatch": {
+      "path": "gozero-strong-control.patch",
+      "sha256": "002ac12acaeb39725daefab914a69f3584796bce21086a46033195b131016ad7"
+    },
+    "posthocCheap": {
+      "accepted": true,
+      "compiler": true,
+      "public": 14,
+      "preservation": 24,
+      "postselectionAudit": 2,
+      "selectedModelCalls": 6,
+      "logicalSelectedPathMicros": 16619,
+      "wholeGoStudyModelCostMicros": 58618,
+      "sourceReview": {
+        "accepted": true,
+        "candidateFileSha256": "7c689614e5ad287ee8176653bd4072998a939c564e1e3e6e9c9384bd3e84cf47",
+        "finding": "No remaining P0-P2 issue in reviewed four-file timeout component.",
+        "limitation": "Supplementary independent narrative source review; canonical autoreview unavailable. Native verification is a separate gate.",
+        "tradeoff": "Connection deadlines are server-wide; disabled or longer-timeout routes relax transport limits for siblings, whose timeout middleware remains active."
+      },
+      "fresh": false,
+      "patch": {
+        "path": "gozero-verified-component.patch",
+        "sha256": "86ebbe94456a0a69de941fbbe040350beb556fffbb8c34b2a68af49c3382bdda"
+      }
+    },
+    "publishedReproduction": {
+      "candidateSha256": "7c689614e5ad287ee8176653bd4072998a939c564e1e3e6e9c9384bd3e84cf47",
+      "testCount": 40,
+      "pass": 40,
+      "fail": 0,
+      "exitCode": 0,
+      "containerAbsent": true,
+      "materializedSourceUnchanged": true,
+      "workRemoved": true,
+      "stdoutSha256": "7b56e85656f209e830191a8eea84de7db8db48b50ab72904e0741f69a124bfdf",
+      "receiptSha256": "861139f85108de46436fe8b40b8457d4a50a46c4cf598fea31367abc18dfecc9"
+    }
+  },
+  "mixedTimeoutDiagnostic": {
+    "kind": "postselection-mixed-global-zero-diagnostic",
+    "calls": 0,
+    "costMicros": 0,
+    "results": {
+      "strong": {
+        "candidateSha256": "d84a4370c948d75ed5167b839b9aadc6c6be3eb77406a9fc81a12f059fc5b6b6",
+        "fixtureSha256": "6e44932bbbd193e508e8533e7344b35589ab0828c6228ba9f08adc868cda8b9c",
+        "testCount": 2,
+        "pass": 1,
+        "fail": 1,
+        "exitCode": 1,
+        "stdoutSha256": "1cfa9d5cbff44174f203d1083c3aafa82171935f3f110f8be4f165ff4fee35d5",
+        "containerAbsent": true,
+        "workRemoved": true
+      },
+      "cheapRepair": {
+        "candidateSha256": "fefc55cea7073c07d40f14ce7d055fbc6824a606795a2e9f19937886d44630d3",
+        "fixtureSha256": "6e44932bbbd193e508e8533e7344b35589ab0828c6228ba9f08adc868cda8b9c",
+        "testCount": 2,
+        "pass": 1,
+        "fail": 1,
+        "exitCode": 1,
+        "stdoutSha256": "60cf9724da1d13717443a5e19fcbe32186bd57eaca21b75a0f016b9fa17d9760",
+        "containerAbsent": true,
+        "workRemoved": true
+      },
+      "baseline": {
+        "candidateSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "fixtureSha256": "6e44932bbbd193e508e8533e7344b35589ab0828c6228ba9f08adc868cda8b9c",
+        "testCount": 2,
+        "pass": 1,
+        "fail": 1,
+        "exitCode": 1,
+        "stdoutSha256": "40eddebb24f9e4e680a42b5c74335d1127431ae3f605460252513f86cd7cc741",
+        "containerAbsent": true,
+        "workRemoved": true
+      }
+    }
+  },
+  "positiveTransportDiagnostic": {
+    "kind": "postselection-positive-transport-diagnostic",
+    "calls": 0,
+    "costMicros": 0,
+    "results": {
+      "baseline": {
+        "candidateSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "fixtureSha256": "22e1267012f63f3c168806a1a46bf570cde6fe1c85611968fcef65b35a27fa62",
+        "testCount": 1,
+        "pass": 0,
+        "fail": 1,
+        "exitCode": 1,
+        "stdoutSha256": "7de6ea69cd2ed7e89b79e3d1a89e2ea0f40e010adc956232bfdd08e3d2516f90",
+        "containerAbsent": true,
+        "workRemoved": true
+      },
+      "strong": {
+        "candidateSha256": "d84a4370c948d75ed5167b839b9aadc6c6be3eb77406a9fc81a12f059fc5b6b6",
+        "fixtureSha256": "22e1267012f63f3c168806a1a46bf570cde6fe1c85611968fcef65b35a27fa62",
+        "testCount": 1,
+        "pass": 1,
+        "fail": 0,
+        "exitCode": 0,
+        "stdoutSha256": "6f78f64946c58964aa91e2f6adfcba62ef841e7b6efa970f744efd6e2e316db2",
+        "containerAbsent": true,
+        "workRemoved": true
+      },
+      "criticWorker": {
+        "candidateSha256": "30629ef70c3f2379b2b008ba1c2328714a5640599fb70f99f757445f81d4ff38",
+        "fixtureSha256": "22e1267012f63f3c168806a1a46bf570cde6fe1c85611968fcef65b35a27fa62",
+        "testCount": 1,
+        "pass": 0,
+        "fail": 1,
+        "exitCode": 1,
+        "stdoutSha256": "b2b70b20b5b6e97027db79470f25e8888a9360b60bd460780979a51c857c6a3f",
+        "containerAbsent": true,
+        "workRemoved": true
+      }
+    }
+  },
+  "stages": [
+    {
+      "kind": "posthoc-audit-repair-pair",
+      "calls": 2,
+      "costMicros": 53829,
+      "usage": [
+        {
+          "id": "luna",
+          "costMicros": 3330,
+          "cacheNeutralMicros": 2871
+        },
+        {
+          "id": "sol",
+          "costMicros": 50499,
+          "cacheNeutralMicros": 41310
+        }
+      ],
+      "unknownMicros": 0,
+      "failure": null,
+      "stage": "stream-audit-repair-v863",
+      "resultSha256": "b046216614d36a8f12e41fedf870691fcacb4799eeb9515b87c61c3e3721a3fd",
+      "planSha256": "6d7dcae9cd456735a4e2d5e1e5f81fad468d6072b52d3d003708da086da5d96d",
+      "ledgerSha256": "bef2e61742ab9c362305f069c14e15a4bd40f119b19dea37005a991175626c5f",
+      "logicalCosts": {
+        "luna": {
+          "observedMicros": 155880,
+          "cacheNeutralMicros": 132726,
+          "sharedDraftObservedMicros": 152550,
+          "repairObservedMicros": 3330
+        },
+        "sol": {
+          "observedMicros": 203049,
+          "cacheNeutralMicros": 171165,
+          "sharedDraftObservedMicros": 152550,
+          "repairObservedMicros": 50499
+        }
+      },
+      "candidates": {
+        "luna": {
+          "normalization": [],
+          "compiler": {
+            "kind": "typescript-qualification",
+            "passed": true,
+            "exitCode": 0,
+            "candidateSha256": "9bd2712f69f6bc0576c0d7c7c7984fe3251f94c21621c39e2280d72ac8ecda31",
+            "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "compilerVersion": "7.0.2",
+            "platform": "Darwin/arm64",
+            "elapsedMs": 1180,
+            "diagnostics": [],
+            "workRemoved": true
+          },
+          "diagnostics": {
+            "id": "stream-v863-luna",
+            "preservation": false,
+            "exitCode": 0,
+            "tests": 3,
+            "pass": 3,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0,
+            "verdict": {
+              "valid": true,
+              "passed": true,
+              "assertions": 3
+            },
+            "candidateSha256": "9bd2712f69f6bc0576c0d7c7c7984fe3251f94c21621c39e2280d72ac8ecda31",
+            "stdoutSha256": "76227adde6d077127777da875214dca758fccfec96d821a91f641f8e7e50f7dc",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "sourceUnchanged": true,
+            "containerAbsent": true
+          },
+          "public": {
+            "id": "stream-v863-luna",
+            "preservation": false,
+            "exitCode": 0,
+            "tests": 30,
+            "pass": 30,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0,
+            "verdict": {
+              "valid": true,
+              "passed": true,
+              "assertions": 30
+            },
+            "candidateSha256": "9bd2712f69f6bc0576c0d7c7c7984fe3251f94c21621c39e2280d72ac8ecda31",
+            "stdoutSha256": "8a113dc8bb2601e0b311e270ec4eb4110fce00ffd5f9ba6761859a5c9d71586e",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "sourceUnchanged": true,
+            "containerAbsent": true
+          },
+          "original": {
+            "id": "stream-v863-luna-original",
+            "preservation": true,
+            "exitCode": 0,
+            "tests": 36,
+            "pass": 36,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0,
+            "verdict": {
+              "valid": true,
+              "passed": true,
+              "assertions": 36
+            },
+            "candidateSha256": "9bd2712f69f6bc0576c0d7c7c7984fe3251f94c21621c39e2280d72ac8ecda31",
+            "stdoutSha256": "d0f54ef0414e266c5397df0d0eac47d702bc86b3b9db34ff0adcb25918977037",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "sourceUnchanged": true,
+            "containerAbsent": true
+          },
+          "runtimeGatePassed": true,
+          "accepted": false
+        },
+        "sol": {
+          "rejection": "source_anchor_mismatch",
+          "runtimeGatePassed": false,
+          "accepted": false
+        }
+      },
+      "sourceReview": {
+        "accepted": false,
+        "finding": "Leading UTF-8 BOM was stripped during native error-body rewriting."
+      }
+    },
+    {
+      "kind": "posthoc-bom-repair",
+      "calls": 1,
+      "costMicros": 1750,
+      "usage": [
+        {
+          "id": "luna",
+          "costMicros": 1750,
+          "cacheNeutralMicros": 1482
+        }
+      ],
+      "unknownMicros": 0,
+      "failure": null,
+      "stage": "stream-bom-repair-v865",
+      "resultSha256": "da2d127cbd9fa05c3977ccea9b4933e789556d9b4c68d11fb548531a1f5f2598",
+      "planSha256": "29886e7af36042e89a538dce595e5119f2facd673cad4e8b2db3451e3e634d9d",
+      "ledgerSha256": "b9504fa79bbd958125f95cee7b99ef3a68efae61af64a8b1663a0d7ac86b25d9",
+      "logicalCosts": {
+        "luna": {
+          "observedMicros": 157630,
+          "cacheNeutralMicros": 134208,
+          "sharedDraftObservedMicros": 155880,
+          "repairObservedMicros": 1750
+        }
+      },
+      "candidates": {
+        "luna": {
+          "rejection": "source_anchor_mismatch",
+          "accepted": false
+        }
+      }
+    },
+    {
+      "kind": "posthoc-bom-critic-repair",
+      "calls": 1,
+      "costMicros": 1494,
+      "usage": [
+        {
+          "id": "luna",
+          "costMicros": 1494,
+          "cacheNeutralMicros": 1224
+        }
+      ],
+      "unknownMicros": 0,
+      "failure": null,
+      "stage": "stream-bom-feedback-v867",
+      "resultSha256": "a67bbe5850595b0db669824f754e49be9fa199b43746c6f75315dbf8788f0a85",
+      "planSha256": "471b93e9bf796f4aa7be004302500b2d50e0a72c0dd11b7549298070721832c6",
+      "ledgerSha256": "52c9e4cc898d017f3ec52935b35b02dd3cd59ed46407fc4d15086e656d5c7e5a",
+      "logicalCosts": {
+        "luna": {
+          "observedMicros": 159124,
+          "cacheNeutralMicros": 135432,
+          "sharedDraftObservedMicros": 157630,
+          "repairObservedMicros": 1494
+        }
+      },
+      "candidates": {
+        "luna": {
+          "normalization": [],
+          "compiler": {
+            "kind": "typescript-qualification",
+            "passed": true,
+            "exitCode": 0,
+            "candidateSha256": "77ae0362859e549a5373eeba68019fdbbb1351e39575089573ad050c12adece5",
+            "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "compilerVersion": "7.0.2",
+            "platform": "Darwin/arm64",
+            "elapsedMs": 850,
+            "diagnostics": [],
+            "workRemoved": true
+          },
+          "diagnostics": {
+            "id": "stream-v867-luna",
+            "preservation": false,
+            "exitCode": 0,
+            "tests": 5,
+            "pass": 5,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0,
+            "verdict": {
+              "valid": true,
+              "passed": true,
+              "assertions": 5
+            },
+            "candidateSha256": "77ae0362859e549a5373eeba68019fdbbb1351e39575089573ad050c12adece5",
+            "stdoutSha256": "7b3ad632979b179c46a3addf4e941e9d882beb4e6707602f2f41cdf477de3b26",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "sourceUnchanged": true,
+            "containerAbsent": true
+          },
+          "public": {
+            "id": "stream-v867-luna",
+            "preservation": false,
+            "exitCode": 0,
+            "tests": 30,
+            "pass": 30,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0,
+            "verdict": {
+              "valid": true,
+              "passed": true,
+              "assertions": 30
+            },
+            "candidateSha256": "77ae0362859e549a5373eeba68019fdbbb1351e39575089573ad050c12adece5",
+            "stdoutSha256": "099cdc3168038cf42554ddce84bdd3fae27cd4f22db465736e1c50ccf5fee65c",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "sourceUnchanged": true,
+            "containerAbsent": true
+          },
+          "original": {
+            "id": "stream-v867-luna-original",
+            "preservation": true,
+            "exitCode": 0,
+            "tests": 36,
+            "pass": 36,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0,
+            "verdict": {
+              "valid": true,
+              "passed": true,
+              "assertions": 36
+            },
+            "candidateSha256": "77ae0362859e549a5373eeba68019fdbbb1351e39575089573ad050c12adece5",
+            "stdoutSha256": "d890097c173efe55c11f3897aefb985e8751b8ec723cef0bb1362006190b5b0c",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "sourceUnchanged": true,
+            "containerAbsent": true
+          },
+          "accepted": true
+        }
+      },
+      "sourceReview": {
+        "accepted": true,
+        "finding": "No P0-P2 issue in reviewed component scope; post-hoc qualification only."
+      }
+    },
+    {
+      "kind": "new-derived-gozero-compiler-first-cascade",
+      "calls": 3,
+      "costMicros": 38466,
+      "usage": [
+        {
+          "id": "luna-0",
+          "costMicros": 2578,
+          "cacheNeutralMicros": 2361
+        },
+        {
+          "id": "luna-1",
+          "costMicros": 2017,
+          "cacheNeutralMicros": 1799
+        },
+        {
+          "id": "sol-0",
+          "costMicros": 33871,
+          "cacheNeutralMicros": 29528
+        }
+      ],
+      "unknownMicros": 0,
+      "failure": null,
+      "stage": "fresh-gozero-cascade-v869",
+      "resultSha256": "3f135fc9956c360ebe05340f4ff56046173ffb049251137839223b9faadf8dbe",
+      "planSha256": "b5522340a0a05320df9f793392c2221b6f04489f6b9f757c8b631ccab17e8ebe",
+      "ledgerSha256": "f5a8427235a78c086765d2fd94250a81d55b39545665be0b67c0644be86d8a32",
+      "rounds": [
+        {
+          "id": "gozero-v869-luna-0",
+          "rejection": "source_anchor_not_unique"
+        },
+        {
+          "id": "gozero-v869-luna-1",
+          "normalization": [
+            0,
+            2
+          ],
+          "compiler": {
+            "mode": "compiler",
+            "command": [
+              "go",
+              "build",
+              "./rest"
+            ],
+            "fixtureSha256": null,
+            "testCompatibilitySha256": "c2aa790f5c9851d7f33a0cf32508ca272700a107798e4b2b99345aecb5455ff6",
+            "sourceReceiptSha256": "1f801d5e602b6569f48d034c462bec776e7820b06f0a4dba88cf0e2bdc8a5219",
+            "candidateSha256": "1cb18ddaee20a42fd7e63f5c86eaf0608539f81e3418598d3e0df4354483f1b9",
+            "goBinarySha256": "7bb182e725dbdc61bd6f570c7c810dfcb9f333a32a636e26a6bb26264d9ec68e",
+            "helperSha256": "1ba6bfc1c12a12e3a0312b81747db004c8df75642786c278cb00356a35b151c0",
+            "probeSha256": "4b1b3daa35a93eae55c586948f09f2554e9128ac644438ddf6df5c3a5b31366d",
+            "materializedSourceSha256": "c1e6eaeae6c3ed2c082a45f93eb2e0d8ad83021c2e4426ad2cafe5a83098e89b",
+            "writableMounts": [
+              "/work/tmp",
+              "/work/build"
+            ],
+            "readOnlyMounts": [
+              "/source",
+              "/opt/go",
+              "/modules"
+            ],
+            "exitCode": 0,
+            "containerAbsent": true,
+            "materializedSourceUnchanged": true,
+            "testCount": 0,
+            "pass": 0,
+            "fail": 0,
+            "skip": 0,
+            "roster": [],
+            "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "workRemoved": true,
+            "verdict": {
+              "valid": true,
+              "passed": true,
+              "assertions": 0
+            },
+            "passed": true,
+            "diagnostics": []
+          },
+          "public": {
+            "mode": "public",
+            "command": [
+              "go",
+              "test",
+              "-json",
+              "-vet=off",
+              "-count=1",
+              "-run",
+              "^TestFusion",
+              "./rest"
+            ],
+            "fixtureSha256": "76578c783be4c57c18bbc5fecc42a44aabba9846a52476ea555a842518d1dfc3",
+            "testCompatibilitySha256": "c2aa790f5c9851d7f33a0cf32508ca272700a107798e4b2b99345aecb5455ff6",
+            "sourceReceiptSha256": "1f801d5e602b6569f48d034c462bec776e7820b06f0a4dba88cf0e2bdc8a5219",
+            "candidateSha256": "1cb18ddaee20a42fd7e63f5c86eaf0608539f81e3418598d3e0df4354483f1b9",
+            "goBinarySha256": "7bb182e725dbdc61bd6f570c7c810dfcb9f333a32a636e26a6bb26264d9ec68e",
+            "helperSha256": "1ba6bfc1c12a12e3a0312b81747db004c8df75642786c278cb00356a35b151c0",
+            "probeSha256": "4b1b3daa35a93eae55c586948f09f2554e9128ac644438ddf6df5c3a5b31366d",
+            "materializedSourceSha256": "7b1af6cd04a4904cfdd81810e0d63633e034f7b33110805a887c4687c8bda66e",
+            "writableMounts": [
+              "/work/tmp",
+              "/work/build"
+            ],
+            "readOnlyMounts": [
+              "/source",
+              "/opt/go",
+              "/modules"
+            ],
+            "exitCode": 0,
+            "containerAbsent": true,
+            "materializedSourceUnchanged": true,
+            "testCount": 11,
+            "pass": 11,
+            "fail": 0,
+            "skip": 0,
+            "roster": [
+              "TestFusionBulkZeroAndFlush",
+              "TestFusionDefaultKeepsGlobalDeadline",
+              "TestFusionExplicitZeroBypassesDeadline",
+              "TestFusionGlobalZeroHasNoDeadline",
+              "TestFusionLastPositiveOptionWins",
+              "TestFusionLastZeroOptionWins",
+              "TestFusionMixedRoutesKeepIndependentDeadlines",
+              "TestFusionPositiveOverride",
+              "TestFusionZeroPreservesCallerCancellationAndMiddleware",
+              "TestFusionZeroPreservesLiveCallerDeadlineAndValue",
+              "TestFusionZeroStreamsBeyondGlobalTimeoutOnHTTPServer"
+            ],
+            "stdoutSha256": "3ca4a2259c3b344ac9ca09bcc540585260f6c3be12fd601aaf2ec105c24fea80",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "workRemoved": true,
+            "verdict": {
+              "valid": true,
+              "passed": true,
+              "assertions": 11
+            },
+            "passed": true
+          }
+        },
+        {
+          "id": "gozero-v869-sol-0",
+          "normalization": [],
+          "compiler": {
+            "mode": "compiler",
+            "command": [
+              "go",
+              "build",
+              "./rest"
+            ],
+            "fixtureSha256": null,
+            "testCompatibilitySha256": "c2aa790f5c9851d7f33a0cf32508ca272700a107798e4b2b99345aecb5455ff6",
+            "sourceReceiptSha256": "1f801d5e602b6569f48d034c462bec776e7820b06f0a4dba88cf0e2bdc8a5219",
+            "candidateSha256": "d84a4370c948d75ed5167b839b9aadc6c6be3eb77406a9fc81a12f059fc5b6b6",
+            "goBinarySha256": "7bb182e725dbdc61bd6f570c7c810dfcb9f333a32a636e26a6bb26264d9ec68e",
+            "helperSha256": "1ba6bfc1c12a12e3a0312b81747db004c8df75642786c278cb00356a35b151c0",
+            "probeSha256": "4b1b3daa35a93eae55c586948f09f2554e9128ac644438ddf6df5c3a5b31366d",
+            "materializedSourceSha256": "425804481dc102440a6d19e00f574f103e6ac8c600b9c8394f8f79ee0cbef977",
+            "writableMounts": [
+              "/work/tmp",
+              "/work/build"
+            ],
+            "readOnlyMounts": [
+              "/source",
+              "/opt/go",
+              "/modules"
+            ],
+            "exitCode": 0,
+            "containerAbsent": true,
+            "materializedSourceUnchanged": true,
+            "testCount": 0,
+            "pass": 0,
+            "fail": 0,
+            "skip": 0,
+            "roster": [],
+            "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "workRemoved": true,
+            "verdict": {
+              "valid": true,
+              "passed": true,
+              "assertions": 0
+            },
+            "passed": true,
+            "diagnostics": []
+          },
+          "public": {
+            "mode": "public",
+            "command": [
+              "go",
+              "test",
+              "-json",
+              "-vet=off",
+              "-count=1",
+              "-run",
+              "^TestFusion",
+              "./rest"
+            ],
+            "fixtureSha256": "76578c783be4c57c18bbc5fecc42a44aabba9846a52476ea555a842518d1dfc3",
+            "testCompatibilitySha256": "c2aa790f5c9851d7f33a0cf32508ca272700a107798e4b2b99345aecb5455ff6",
+            "sourceReceiptSha256": "1f801d5e602b6569f48d034c462bec776e7820b06f0a4dba88cf0e2bdc8a5219",
+            "candidateSha256": "d84a4370c948d75ed5167b839b9aadc6c6be3eb77406a9fc81a12f059fc5b6b6",
+            "goBinarySha256": "7bb182e725dbdc61bd6f570c7c810dfcb9f333a32a636e26a6bb26264d9ec68e",
+            "helperSha256": "1ba6bfc1c12a12e3a0312b81747db004c8df75642786c278cb00356a35b151c0",
+            "probeSha256": "4b1b3daa35a93eae55c586948f09f2554e9128ac644438ddf6df5c3a5b31366d",
+            "materializedSourceSha256": "77f6229cbbb1b1257e68594ea5596aa67056b1b2bc673e4dde46575118037663",
+            "writableMounts": [
+              "/work/tmp",
+              "/work/build"
+            ],
+            "readOnlyMounts": [
+              "/source",
+              "/opt/go",
+              "/modules"
+            ],
+            "exitCode": 0,
+            "containerAbsent": true,
+            "materializedSourceUnchanged": true,
+            "testCount": 11,
+            "pass": 11,
+            "fail": 0,
+            "skip": 0,
+            "roster": [
+              "TestFusionBulkZeroAndFlush",
+              "TestFusionDefaultKeepsGlobalDeadline",
+              "TestFusionExplicitZeroBypassesDeadline",
+              "TestFusionGlobalZeroHasNoDeadline",
+              "TestFusionLastPositiveOptionWins",
+              "TestFusionLastZeroOptionWins",
+              "TestFusionMixedRoutesKeepIndependentDeadlines",
+              "TestFusionPositiveOverride",
+              "TestFusionZeroPreservesCallerCancellationAndMiddleware",
+              "TestFusionZeroPreservesLiveCallerDeadlineAndValue",
+              "TestFusionZeroStreamsBeyondGlobalTimeoutOnHTTPServer"
+            ],
+            "stdoutSha256": "44cebbb1b198d4faac8980da0ed37c4cdf194040195cbcc495408a27ad7fe167",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "workRemoved": true,
+            "verdict": {
+              "valid": true,
+              "passed": true,
+              "assertions": 11
+            },
+            "passed": true
+          }
+        }
+      ],
+      "grades": {
+        "cheap": {
+          "original": {
+            "mode": "original",
+            "command": [
+              "go",
+              "test",
+              "-json",
+              "-vet=off",
+              "-count=1",
+              "./rest"
+            ],
+            "fixtureSha256": null,
+            "testCompatibilitySha256": "c2aa790f5c9851d7f33a0cf32508ca272700a107798e4b2b99345aecb5455ff6",
+            "sourceReceiptSha256": "1f801d5e602b6569f48d034c462bec776e7820b06f0a4dba88cf0e2bdc8a5219",
+            "candidateSha256": "1cb18ddaee20a42fd7e63f5c86eaf0608539f81e3418598d3e0df4354483f1b9",
+            "goBinarySha256": "7bb182e725dbdc61bd6f570c7c810dfcb9f333a32a636e26a6bb26264d9ec68e",
+            "helperSha256": "1ba6bfc1c12a12e3a0312b81747db004c8df75642786c278cb00356a35b151c0",
+            "probeSha256": "4b1b3daa35a93eae55c586948f09f2554e9128ac644438ddf6df5c3a5b31366d",
+            "materializedSourceSha256": "d87d7d78bdcc0de66b3913dde1a393e41d9b12e59614cb91ce27aa76fb8c24bc",
+            "writableMounts": [
+              "/work/tmp",
+              "/work/build"
+            ],
+            "readOnlyMounts": [
+              "/source",
+              "/opt/go",
+              "/modules"
+            ],
+            "exitCode": 1,
+            "containerAbsent": true,
+            "materializedSourceUnchanged": true,
+            "testCount": 24,
+            "pass": 22,
+            "fail": 2,
+            "skip": 0,
+            "roster": [
+              "TestEngine_checkedMaxBytes",
+              "TestEngine_checkedTimeout",
+              "TestEngine_notFoundHandler",
+              "TestEngine_notFoundHandlerNotNil",
+              "TestEngine_notFoundHandlerNotNilWriteHeader",
+              "TestEngine_withTimeout",
+              "TestEngine_withTimeout/not_set",
+              "TestEngine_withTimeout/set",
+              "TestHandleError",
+              "TestMultiMiddlewares",
+              "TestNewEngine",
+              "TestNewServer",
+              "TestNewServerError",
+              "TestServer_PrintRoutes",
+              "TestServer_WithChain",
+              "TestValidateSecret",
+              "TestWithCors",
+              "TestWithCustomCors",
+              "TestWithMaxBytes",
+              "TestWithMiddleware",
+              "TestWithPrefix",
+              "TestWithPriority",
+              "TestWithTLSConfig",
+              "TestWithTimeout"
+            ],
+            "stdoutSha256": "50a0a1c9e553c03990a3de2b31db2b550613b76674deb4f7aa3abef38023554c",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "workRemoved": true,
+            "verdict": {
+              "valid": true,
+              "passed": false,
+              "assertions": 24
+            },
+            "passed": false
+          },
+          "accepted": false
+        },
+        "control": {
+          "original": {
+            "mode": "original",
+            "command": [
+              "go",
+              "test",
+              "-json",
+              "-vet=off",
+              "-count=1",
+              "./rest"
+            ],
+            "fixtureSha256": null,
+            "testCompatibilitySha256": "c2aa790f5c9851d7f33a0cf32508ca272700a107798e4b2b99345aecb5455ff6",
+            "sourceReceiptSha256": "1f801d5e602b6569f48d034c462bec776e7820b06f0a4dba88cf0e2bdc8a5219",
+            "candidateSha256": "d84a4370c948d75ed5167b839b9aadc6c6be3eb77406a9fc81a12f059fc5b6b6",
+            "goBinarySha256": "7bb182e725dbdc61bd6f570c7c810dfcb9f333a32a636e26a6bb26264d9ec68e",
+            "helperSha256": "1ba6bfc1c12a12e3a0312b81747db004c8df75642786c278cb00356a35b151c0",
+            "probeSha256": "4b1b3daa35a93eae55c586948f09f2554e9128ac644438ddf6df5c3a5b31366d",
+            "materializedSourceSha256": "dc2e5e917cbe0bbbd89bbc40c7c4bdf7d55b5e0d84f45f23854ef06c880b145e",
+            "writableMounts": [
+              "/work/tmp",
+              "/work/build"
+            ],
+            "readOnlyMounts": [
+              "/source",
+              "/opt/go",
+              "/modules"
+            ],
+            "exitCode": 0,
+            "containerAbsent": true,
+            "materializedSourceUnchanged": true,
+            "testCount": 24,
+            "pass": 24,
+            "fail": 0,
+            "skip": 0,
+            "roster": [
+              "TestEngine_checkedMaxBytes",
+              "TestEngine_checkedTimeout",
+              "TestEngine_notFoundHandler",
+              "TestEngine_notFoundHandlerNotNil",
+              "TestEngine_notFoundHandlerNotNilWriteHeader",
+              "TestEngine_withTimeout",
+              "TestEngine_withTimeout/not_set",
+              "TestEngine_withTimeout/set",
+              "TestHandleError",
+              "TestMultiMiddlewares",
+              "TestNewEngine",
+              "TestNewServer",
+              "TestNewServerError",
+              "TestServer_PrintRoutes",
+              "TestServer_WithChain",
+              "TestValidateSecret",
+              "TestWithCors",
+              "TestWithCustomCors",
+              "TestWithMaxBytes",
+              "TestWithMiddleware",
+              "TestWithPrefix",
+              "TestWithPriority",
+              "TestWithTLSConfig",
+              "TestWithTimeout"
+            ],
+            "stdoutSha256": "77e416a71d0873ae3e165d03812c40ad8b079e420f690f246874fdf76b6c86b9",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "workRemoved": true,
+            "verdict": {
+              "valid": true,
+              "passed": true,
+              "assertions": 24
+            },
+            "passed": true
+          },
+          "runtimeGatePassed": true,
+          "accepted": false,
+          "postselectionLimitation": "Global-zero untimed routes inherit a timed sibling transport deadline, confirmed by v876."
+        },
+        "policy": {
+          "original": {
+            "mode": "original",
+            "command": [
+              "go",
+              "test",
+              "-json",
+              "-vet=off",
+              "-count=1",
+              "./rest"
+            ],
+            "fixtureSha256": null,
+            "testCompatibilitySha256": "c2aa790f5c9851d7f33a0cf32508ca272700a107798e4b2b99345aecb5455ff6",
+            "sourceReceiptSha256": "1f801d5e602b6569f48d034c462bec776e7820b06f0a4dba88cf0e2bdc8a5219",
+            "candidateSha256": "1cb18ddaee20a42fd7e63f5c86eaf0608539f81e3418598d3e0df4354483f1b9",
+            "goBinarySha256": "7bb182e725dbdc61bd6f570c7c810dfcb9f333a32a636e26a6bb26264d9ec68e",
+            "helperSha256": "1ba6bfc1c12a12e3a0312b81747db004c8df75642786c278cb00356a35b151c0",
+            "probeSha256": "4b1b3daa35a93eae55c586948f09f2554e9128ac644438ddf6df5c3a5b31366d",
+            "materializedSourceSha256": "d87d7d78bdcc0de66b3913dde1a393e41d9b12e59614cb91ce27aa76fb8c24bc",
+            "writableMounts": [
+              "/work/tmp",
+              "/work/build"
+            ],
+            "readOnlyMounts": [
+              "/source",
+              "/opt/go",
+              "/modules"
+            ],
+            "exitCode": 1,
+            "containerAbsent": true,
+            "materializedSourceUnchanged": true,
+            "testCount": 24,
+            "pass": 22,
+            "fail": 2,
+            "skip": 0,
+            "roster": [
+              "TestEngine_checkedMaxBytes",
+              "TestEngine_checkedTimeout",
+              "TestEngine_notFoundHandler",
+              "TestEngine_notFoundHandlerNotNil",
+              "TestEngine_notFoundHandlerNotNilWriteHeader",
+              "TestEngine_withTimeout",
+              "TestEngine_withTimeout/not_set",
+              "TestEngine_withTimeout/set",
+              "TestHandleError",
+              "TestMultiMiddlewares",
+              "TestNewEngine",
+              "TestNewServer",
+              "TestNewServerError",
+              "TestServer_PrintRoutes",
+              "TestServer_WithChain",
+              "TestValidateSecret",
+              "TestWithCors",
+              "TestWithCustomCors",
+              "TestWithMaxBytes",
+              "TestWithMiddleware",
+              "TestWithPrefix",
+              "TestWithPriority",
+              "TestWithTLSConfig",
+              "TestWithTimeout"
+            ],
+            "stdoutSha256": "50a0a1c9e553c03990a3de2b31db2b550613b76674deb4f7aa3abef38023554c",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "workRemoved": true,
+            "verdict": {
+              "valid": true,
+              "passed": false,
+              "assertions": 24
+            },
+            "passed": false
+          },
+          "accepted": false,
+          "reusedIdenticalCandidate": true
+        },
+        "policyCostMicros": 4595,
+        "policyCacheNeutralMicros": 4160,
+        "fallback": false,
+        "controlCostMicros": 33871,
+        "controlCacheNeutralMicros": 29528
+      },
+      "modelTimings": [
+        {
+          "model": "openai/gpt-6-luna",
+          "requestSha256": "1679d07ce4b8fb98ce624b29096b133daca6d3c6811ebe5bf16c5e62ed2d1cf2",
+          "elapsedMs": 26135
+        },
+        {
+          "model": "openai/gpt-6-luna",
+          "requestSha256": "7bd07c801d18782293961602b580607ad77bdfb803769986faf61c82ade17950",
+          "elapsedMs": 17439
+        },
+        {
+          "model": "openai/gpt-6.1-sol",
+          "requestSha256": "65f706cc0fe62e855dd50ea34d866fb17142bb9ad2323fbdb477be6c23849ee9",
+          "elapsedMs": 23424
+        }
+      ],
+      "armSummaries": {
+        "luna": {
+          "elapsedMs": 69310,
+          "rounds": 2,
+          "publicPassed": true
+        },
+        "sol": {
+          "elapsedMs": 51503,
+          "rounds": 1,
+          "publicPassed": true
+        }
+      },
+      "totalElapsedMs": 138556
+    },
+    {
+      "kind": "posthoc-visible-repository-regression-repair",
+      "calls": 2,
+      "costMicros": 4022,
+      "usage": [
+        {
+          "id": "repair-0",
+          "costMicros": 2273,
+          "cacheNeutralMicros": 2049
+        },
+        {
+          "id": "repair-1",
+          "costMicros": 1749,
+          "cacheNeutralMicros": 1524
+        }
+      ],
+      "unknownMicros": 0,
+      "failure": null,
+      "stage": "gozero-public-repair-v871",
+      "resultSha256": "939b050fb322f2757fbc73c315dd1f9b9f99d8fcd0487c41ecd118c6dcc2db11",
+      "planSha256": "1c75558576cf0b9a02444d38f06b6cf98cac4384466897d718b99497d5507a65",
+      "ledgerSha256": "2813f370524877a2d04bf08b15f3450441d4c320bf57a0fbba8afc25b43db5be",
+      "rounds": [
+        {
+          "i": 0,
+          "normalization": [],
+          "compiler": {
+            "mode": "compiler",
+            "command": [
+              "go",
+              "build",
+              "./rest"
+            ],
+            "fixtureSha256": null,
+            "testCompatibilitySha256": "c2aa790f5c9851d7f33a0cf32508ca272700a107798e4b2b99345aecb5455ff6",
+            "sourceReceiptSha256": "1f801d5e602b6569f48d034c462bec776e7820b06f0a4dba88cf0e2bdc8a5219",
+            "candidateSha256": "c8ddfa6a03e652f6084fc8f6088d3ed3aefe592d35b69f15002fda7afbe1be53",
+            "goBinarySha256": "7bb182e725dbdc61bd6f570c7c810dfcb9f333a32a636e26a6bb26264d9ec68e",
+            "helperSha256": "1ba6bfc1c12a12e3a0312b81747db004c8df75642786c278cb00356a35b151c0",
+            "probeSha256": "4b1b3daa35a93eae55c586948f09f2554e9128ac644438ddf6df5c3a5b31366d",
+            "materializedSourceSha256": "9aad215b3889fc02b67f24cf452d77b1ee6cf807525d303584cda5108350a730",
+            "writableMounts": [
+              "/work/tmp",
+              "/work/build"
+            ],
+            "readOnlyMounts": [
+              "/source",
+              "/opt/go",
+              "/modules"
+            ],
+            "exitCode": 0,
+            "containerAbsent": true,
+            "materializedSourceUnchanged": true,
+            "testCount": 0,
+            "pass": 0,
+            "fail": 0,
+            "skip": 0,
+            "roster": [],
+            "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "workRemoved": true,
+            "verdict": {
+              "valid": true,
+              "passed": true,
+              "assertions": 0
+            },
+            "passed": true,
+            "diagnostics": []
+          },
+          "public": {
+            "mode": "public",
+            "command": [
+              "go",
+              "test",
+              "-json",
+              "-vet=off",
+              "-count=1",
+              "-run",
+              "^TestFusion",
+              "./rest"
+            ],
+            "fixtureSha256": "f55013327f5dff0db4fc6082d4ff62451b9d291f8a1f75e73e2a137869ae53b2",
+            "testCompatibilitySha256": "c2aa790f5c9851d7f33a0cf32508ca272700a107798e4b2b99345aecb5455ff6",
+            "sourceReceiptSha256": "1f801d5e602b6569f48d034c462bec776e7820b06f0a4dba88cf0e2bdc8a5219",
+            "candidateSha256": "c8ddfa6a03e652f6084fc8f6088d3ed3aefe592d35b69f15002fda7afbe1be53",
+            "goBinarySha256": "7bb182e725dbdc61bd6f570c7c810dfcb9f333a32a636e26a6bb26264d9ec68e",
+            "helperSha256": "1ba6bfc1c12a12e3a0312b81747db004c8df75642786c278cb00356a35b151c0",
+            "probeSha256": "ab790ff7b8dfc75d3f913ab201190c6f2e5294eb71edc74e8eae7bc4769b4b71",
+            "materializedSourceSha256": "8b488a4250e00d5b14487c7c6426130a48dd1939aa8174a8e00104ccc209ce4b",
+            "writableMounts": [
+              "/work/tmp",
+              "/work/build"
+            ],
+            "readOnlyMounts": [
+              "/source",
+              "/opt/go",
+              "/modules"
+            ],
+            "exitCode": 1,
+            "containerAbsent": true,
+            "materializedSourceUnchanged": true,
+            "testCount": 14,
+            "pass": 13,
+            "fail": 1,
+            "skip": 0,
+            "roster": [
+              "TestFusionBulkZeroAndFlush",
+              "TestFusionDefaultKeepsGlobalDeadline",
+              "TestFusionExplicitZeroBypassesDeadline",
+              "TestFusionExplicitZeroRemovesConnectionDeadlines",
+              "TestFusionGlobalZeroHasNoDeadline",
+              "TestFusionLastPositiveOptionWins",
+              "TestFusionLastZeroOptionWins",
+              "TestFusionMixedRoutesKeepIndependentDeadlines",
+              "TestFusionNegativeRetainsGlobalDefault",
+              "TestFusionPositiveOverride",
+              "TestFusionUnconfiguredServerKeepsConnectionDeadlines",
+              "TestFusionZeroPreservesCallerCancellationAndMiddleware",
+              "TestFusionZeroPreservesLiveCallerDeadlineAndValue",
+              "TestFusionZeroStreamsBeyondGlobalTimeoutOnHTTPServer"
+            ],
+            "stdoutSha256": "cbf3a78dbfd7dbf876a6681219a8b8854d7a6ec4838a2da398c9a7f16e1ae9f4",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "workRemoved": true
+          },
+          "repository": {
+            "mode": "original",
+            "command": [
+              "go",
+              "test",
+              "-json",
+              "-vet=off",
+              "-count=1",
+              "./rest"
+            ],
+            "fixtureSha256": null,
+            "testCompatibilitySha256": "c2aa790f5c9851d7f33a0cf32508ca272700a107798e4b2b99345aecb5455ff6",
+            "sourceReceiptSha256": "1f801d5e602b6569f48d034c462bec776e7820b06f0a4dba88cf0e2bdc8a5219",
+            "candidateSha256": "c8ddfa6a03e652f6084fc8f6088d3ed3aefe592d35b69f15002fda7afbe1be53",
+            "goBinarySha256": "7bb182e725dbdc61bd6f570c7c810dfcb9f333a32a636e26a6bb26264d9ec68e",
+            "helperSha256": "1ba6bfc1c12a12e3a0312b81747db004c8df75642786c278cb00356a35b151c0",
+            "probeSha256": "ab790ff7b8dfc75d3f913ab201190c6f2e5294eb71edc74e8eae7bc4769b4b71",
+            "materializedSourceSha256": "3877a24e0b045fa0aa4c0aa0cfef4d2d856177b6394c92209334f3bf0dd1d31d",
+            "writableMounts": [
+              "/work/tmp",
+              "/work/build"
+            ],
+            "readOnlyMounts": [
+              "/source",
+              "/opt/go",
+              "/modules"
+            ],
+            "exitCode": 1,
+            "containerAbsent": true,
+            "materializedSourceUnchanged": true,
+            "testCount": 24,
+            "pass": 22,
+            "fail": 2,
+            "skip": 0,
+            "roster": [
+              "TestEngine_checkedMaxBytes",
+              "TestEngine_checkedTimeout",
+              "TestEngine_notFoundHandler",
+              "TestEngine_notFoundHandlerNotNil",
+              "TestEngine_notFoundHandlerNotNilWriteHeader",
+              "TestEngine_withTimeout",
+              "TestEngine_withTimeout/not_set",
+              "TestEngine_withTimeout/set",
+              "TestHandleError",
+              "TestMultiMiddlewares",
+              "TestNewEngine",
+              "TestNewServer",
+              "TestNewServerError",
+              "TestServer_PrintRoutes",
+              "TestServer_WithChain",
+              "TestValidateSecret",
+              "TestWithCors",
+              "TestWithCustomCors",
+              "TestWithMaxBytes",
+              "TestWithMiddleware",
+              "TestWithPrefix",
+              "TestWithPriority",
+              "TestWithTLSConfig",
+              "TestWithTimeout"
+            ],
+            "stdoutSha256": "eae34f648bef4b72922f864fc0f1be4fe0a0cf8bcb3a777928f2bd038824af7e",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "workRemoved": true
+          }
+        },
+        {
+          "i": 1,
+          "normalization": [],
+          "compiler": {
+            "mode": "compiler",
+            "command": [
+              "go",
+              "build",
+              "./rest"
+            ],
+            "fixtureSha256": null,
+            "testCompatibilitySha256": "c2aa790f5c9851d7f33a0cf32508ca272700a107798e4b2b99345aecb5455ff6",
+            "sourceReceiptSha256": "1f801d5e602b6569f48d034c462bec776e7820b06f0a4dba88cf0e2bdc8a5219",
+            "candidateSha256": "1cb18ddaee20a42fd7e63f5c86eaf0608539f81e3418598d3e0df4354483f1b9",
+            "goBinarySha256": "7bb182e725dbdc61bd6f570c7c810dfcb9f333a32a636e26a6bb26264d9ec68e",
+            "helperSha256": "1ba6bfc1c12a12e3a0312b81747db004c8df75642786c278cb00356a35b151c0",
+            "probeSha256": "4b1b3daa35a93eae55c586948f09f2554e9128ac644438ddf6df5c3a5b31366d",
+            "materializedSourceSha256": "c1e6eaeae6c3ed2c082a45f93eb2e0d8ad83021c2e4426ad2cafe5a83098e89b",
+            "writableMounts": [
+              "/work/tmp",
+              "/work/build"
+            ],
+            "readOnlyMounts": [
+              "/source",
+              "/opt/go",
+              "/modules"
+            ],
+            "exitCode": 0,
+            "containerAbsent": true,
+            "materializedSourceUnchanged": true,
+            "testCount": 0,
+            "pass": 0,
+            "fail": 0,
+            "skip": 0,
+            "roster": [],
+            "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "workRemoved": true,
+            "verdict": {
+              "valid": true,
+              "passed": true,
+              "assertions": 0
+            },
+            "passed": true,
+            "diagnostics": []
+          },
+          "public": {
+            "mode": "public",
+            "command": [
+              "go",
+              "test",
+              "-json",
+              "-vet=off",
+              "-count=1",
+              "-run",
+              "^TestFusion",
+              "./rest"
+            ],
+            "fixtureSha256": "f55013327f5dff0db4fc6082d4ff62451b9d291f8a1f75e73e2a137869ae53b2",
+            "testCompatibilitySha256": "c2aa790f5c9851d7f33a0cf32508ca272700a107798e4b2b99345aecb5455ff6",
+            "sourceReceiptSha256": "1f801d5e602b6569f48d034c462bec776e7820b06f0a4dba88cf0e2bdc8a5219",
+            "candidateSha256": "1cb18ddaee20a42fd7e63f5c86eaf0608539f81e3418598d3e0df4354483f1b9",
+            "goBinarySha256": "7bb182e725dbdc61bd6f570c7c810dfcb9f333a32a636e26a6bb26264d9ec68e",
+            "helperSha256": "1ba6bfc1c12a12e3a0312b81747db004c8df75642786c278cb00356a35b151c0",
+            "probeSha256": "ab790ff7b8dfc75d3f913ab201190c6f2e5294eb71edc74e8eae7bc4769b4b71",
+            "materializedSourceSha256": "12f7d2f23780f974c5f0fa82c2995a7614038c9d18f9c20704cdfe14b6785ccd",
+            "writableMounts": [
+              "/work/tmp",
+              "/work/build"
+            ],
+            "readOnlyMounts": [
+              "/source",
+              "/opt/go",
+              "/modules"
+            ],
+            "exitCode": 1,
+            "containerAbsent": true,
+            "materializedSourceUnchanged": true,
+            "testCount": 14,
+            "pass": 12,
+            "fail": 2,
+            "skip": 0,
+            "roster": [
+              "TestFusionBulkZeroAndFlush",
+              "TestFusionDefaultKeepsGlobalDeadline",
+              "TestFusionExplicitZeroBypassesDeadline",
+              "TestFusionExplicitZeroRemovesConnectionDeadlines",
+              "TestFusionGlobalZeroHasNoDeadline",
+              "TestFusionLastPositiveOptionWins",
+              "TestFusionLastZeroOptionWins",
+              "TestFusionMixedRoutesKeepIndependentDeadlines",
+              "TestFusionNegativeRetainsGlobalDefault",
+              "TestFusionPositiveOverride",
+              "TestFusionUnconfiguredServerKeepsConnectionDeadlines",
+              "TestFusionZeroPreservesCallerCancellationAndMiddleware",
+              "TestFusionZeroPreservesLiveCallerDeadlineAndValue",
+              "TestFusionZeroStreamsBeyondGlobalTimeoutOnHTTPServer"
+            ],
+            "stdoutSha256": "e551013a6baf1fa4c81682a839d7ca8d19f2633bd9fc4bdf426a8221ecab343d",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "workRemoved": true
+          },
+          "repository": {
+            "mode": "original",
+            "command": [
+              "go",
+              "test",
+              "-json",
+              "-vet=off",
+              "-count=1",
+              "./rest"
+            ],
+            "fixtureSha256": null,
+            "testCompatibilitySha256": "c2aa790f5c9851d7f33a0cf32508ca272700a107798e4b2b99345aecb5455ff6",
+            "sourceReceiptSha256": "1f801d5e602b6569f48d034c462bec776e7820b06f0a4dba88cf0e2bdc8a5219",
+            "candidateSha256": "1cb18ddaee20a42fd7e63f5c86eaf0608539f81e3418598d3e0df4354483f1b9",
+            "goBinarySha256": "7bb182e725dbdc61bd6f570c7c810dfcb9f333a32a636e26a6bb26264d9ec68e",
+            "helperSha256": "1ba6bfc1c12a12e3a0312b81747db004c8df75642786c278cb00356a35b151c0",
+            "probeSha256": "ab790ff7b8dfc75d3f913ab201190c6f2e5294eb71edc74e8eae7bc4769b4b71",
+            "materializedSourceSha256": "d87d7d78bdcc0de66b3913dde1a393e41d9b12e59614cb91ce27aa76fb8c24bc",
+            "writableMounts": [
+              "/work/tmp",
+              "/work/build"
+            ],
+            "readOnlyMounts": [
+              "/source",
+              "/opt/go",
+              "/modules"
+            ],
+            "exitCode": 1,
+            "containerAbsent": true,
+            "materializedSourceUnchanged": true,
+            "testCount": 24,
+            "pass": 22,
+            "fail": 2,
+            "skip": 0,
+            "roster": [
+              "TestEngine_checkedMaxBytes",
+              "TestEngine_checkedTimeout",
+              "TestEngine_notFoundHandler",
+              "TestEngine_notFoundHandlerNotNil",
+              "TestEngine_notFoundHandlerNotNilWriteHeader",
+              "TestEngine_withTimeout",
+              "TestEngine_withTimeout/not_set",
+              "TestEngine_withTimeout/set",
+              "TestHandleError",
+              "TestMultiMiddlewares",
+              "TestNewEngine",
+              "TestNewServer",
+              "TestNewServerError",
+              "TestServer_PrintRoutes",
+              "TestServer_WithChain",
+              "TestValidateSecret",
+              "TestWithCors",
+              "TestWithCustomCors",
+              "TestWithMaxBytes",
+              "TestWithMiddleware",
+              "TestWithPrefix",
+              "TestWithPriority",
+              "TestWithTLSConfig",
+              "TestWithTimeout"
+            ],
+            "stdoutSha256": "e1c1d427c4b57d6fe85380918b15cf4264cf49fb61ef268c2419395d82ea4ad9",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "workRemoved": true
+          }
+        }
+      ],
+      "logicalCheapCostMicros": 8617,
+      "accepted": false
+    },
+    {
+      "kind": "posthoc-diverse-visible-repository-repair",
+      "calls": 1,
+      "costMicros": 4106,
+      "usage": [
+        {
+          "id": "repair-0",
+          "costMicros": 4106,
+          "cacheNeutralMicros": 4106
+        }
+      ],
+      "unknownMicros": 0,
+      "failure": null,
+      "stage": "gozero-diverse-repair-v872",
+      "resultSha256": "4c6dc0ef1634028e366b66a75ca62af2b01786ebf10772b62f5788665983f0b6",
+      "planSha256": "ef4578fb9c965d8c70127cd05a7abfa71b60bf80f3509f84cea4233965e10790",
+      "ledgerSha256": "e3207dce954b749c38febe2d524fa87759cbcfa05e4e7a70a03fdc8c10e93860",
+      "rounds": [
+        {
+          "i": 0,
+          "normalization": [],
+          "compiler": {
+            "mode": "compiler",
+            "command": [
+              "go",
+              "build",
+              "./rest"
+            ],
+            "fixtureSha256": null,
+            "testCompatibilitySha256": "c2aa790f5c9851d7f33a0cf32508ca272700a107798e4b2b99345aecb5455ff6",
+            "sourceReceiptSha256": "1f801d5e602b6569f48d034c462bec776e7820b06f0a4dba88cf0e2bdc8a5219",
+            "candidateSha256": "195453a13e7be92fd901d8e7a3622ed135d371d966f4ad75d19fd89125c66b99",
+            "goBinarySha256": "7bb182e725dbdc61bd6f570c7c810dfcb9f333a32a636e26a6bb26264d9ec68e",
+            "helperSha256": "1ba6bfc1c12a12e3a0312b81747db004c8df75642786c278cb00356a35b151c0",
+            "probeSha256": "4b1b3daa35a93eae55c586948f09f2554e9128ac644438ddf6df5c3a5b31366d",
+            "materializedSourceSha256": "bde7103bdb87e27348e2b79672b56677f0882fd8a7ab9bbf809fbd0f06c54d11",
+            "writableMounts": [
+              "/work/tmp",
+              "/work/build"
+            ],
+            "readOnlyMounts": [
+              "/source",
+              "/opt/go",
+              "/modules"
+            ],
+            "exitCode": 0,
+            "containerAbsent": true,
+            "materializedSourceUnchanged": true,
+            "testCount": 0,
+            "pass": 0,
+            "fail": 0,
+            "skip": 0,
+            "roster": [],
+            "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "workRemoved": true,
+            "verdict": {
+              "valid": true,
+              "passed": true,
+              "assertions": 0
+            },
+            "passed": true,
+            "diagnostics": []
+          },
+          "public": {
+            "mode": "public",
+            "command": [
+              "go",
+              "test",
+              "-json",
+              "-vet=off",
+              "-count=1",
+              "-run",
+              "^TestFusion",
+              "./rest"
+            ],
+            "fixtureSha256": "f55013327f5dff0db4fc6082d4ff62451b9d291f8a1f75e73e2a137869ae53b2",
+            "testCompatibilitySha256": "c2aa790f5c9851d7f33a0cf32508ca272700a107798e4b2b99345aecb5455ff6",
+            "sourceReceiptSha256": "1f801d5e602b6569f48d034c462bec776e7820b06f0a4dba88cf0e2bdc8a5219",
+            "candidateSha256": "195453a13e7be92fd901d8e7a3622ed135d371d966f4ad75d19fd89125c66b99",
+            "goBinarySha256": "7bb182e725dbdc61bd6f570c7c810dfcb9f333a32a636e26a6bb26264d9ec68e",
+            "helperSha256": "1ba6bfc1c12a12e3a0312b81747db004c8df75642786c278cb00356a35b151c0",
+            "probeSha256": "ab790ff7b8dfc75d3f913ab201190c6f2e5294eb71edc74e8eae7bc4769b4b71",
+            "materializedSourceSha256": "01f9f65076063c216ae636e9ff97e5248846f5c34adbf9a42fd18cd2fce7a008",
+            "writableMounts": [
+              "/work/tmp",
+              "/work/build"
+            ],
+            "readOnlyMounts": [
+              "/source",
+              "/opt/go",
+              "/modules"
+            ],
+            "exitCode": 1,
+            "containerAbsent": true,
+            "materializedSourceUnchanged": true,
+            "testCount": 14,
+            "pass": 13,
+            "fail": 1,
+            "skip": 0,
+            "roster": [
+              "TestFusionBulkZeroAndFlush",
+              "TestFusionDefaultKeepsGlobalDeadline",
+              "TestFusionExplicitZeroBypassesDeadline",
+              "TestFusionExplicitZeroRemovesConnectionDeadlines",
+              "TestFusionGlobalZeroHasNoDeadline",
+              "TestFusionLastPositiveOptionWins",
+              "TestFusionLastZeroOptionWins",
+              "TestFusionMixedRoutesKeepIndependentDeadlines",
+              "TestFusionNegativeRetainsGlobalDefault",
+              "TestFusionPositiveOverride",
+              "TestFusionUnconfiguredServerKeepsConnectionDeadlines",
+              "TestFusionZeroPreservesCallerCancellationAndMiddleware",
+              "TestFusionZeroPreservesLiveCallerDeadlineAndValue",
+              "TestFusionZeroStreamsBeyondGlobalTimeoutOnHTTPServer"
+            ],
+            "stdoutSha256": "4bfc4659f14a304b71feb6d47cb37a2f79fb07a7be614238c5e6a3a1a35e751f",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "workRemoved": true
+          },
+          "repository": {
+            "mode": "original",
+            "command": [
+              "go",
+              "test",
+              "-json",
+              "-vet=off",
+              "-count=1",
+              "./rest"
+            ],
+            "fixtureSha256": null,
+            "testCompatibilitySha256": "c2aa790f5c9851d7f33a0cf32508ca272700a107798e4b2b99345aecb5455ff6",
+            "sourceReceiptSha256": "1f801d5e602b6569f48d034c462bec776e7820b06f0a4dba88cf0e2bdc8a5219",
+            "candidateSha256": "195453a13e7be92fd901d8e7a3622ed135d371d966f4ad75d19fd89125c66b99",
+            "goBinarySha256": "7bb182e725dbdc61bd6f570c7c810dfcb9f333a32a636e26a6bb26264d9ec68e",
+            "helperSha256": "1ba6bfc1c12a12e3a0312b81747db004c8df75642786c278cb00356a35b151c0",
+            "probeSha256": "ab790ff7b8dfc75d3f913ab201190c6f2e5294eb71edc74e8eae7bc4769b4b71",
+            "materializedSourceSha256": "304183efd0352a18a0c47f1b6138282b848cd65147bc04cc708f37edb4c71c2f",
+            "writableMounts": [
+              "/work/tmp",
+              "/work/build"
+            ],
+            "readOnlyMounts": [
+              "/source",
+              "/opt/go",
+              "/modules"
+            ],
+            "exitCode": 1,
+            "containerAbsent": true,
+            "materializedSourceUnchanged": true,
+            "testCount": 24,
+            "pass": 22,
+            "fail": 2,
+            "skip": 0,
+            "roster": [
+              "TestEngine_checkedMaxBytes",
+              "TestEngine_checkedTimeout",
+              "TestEngine_notFoundHandler",
+              "TestEngine_notFoundHandlerNotNil",
+              "TestEngine_notFoundHandlerNotNilWriteHeader",
+              "TestEngine_withTimeout",
+              "TestEngine_withTimeout/not_set",
+              "TestEngine_withTimeout/set",
+              "TestHandleError",
+              "TestMultiMiddlewares",
+              "TestNewEngine",
+              "TestNewServer",
+              "TestNewServerError",
+              "TestServer_PrintRoutes",
+              "TestServer_WithChain",
+              "TestValidateSecret",
+              "TestWithCors",
+              "TestWithCustomCors",
+              "TestWithMaxBytes",
+              "TestWithMiddleware",
+              "TestWithPrefix",
+              "TestWithPriority",
+              "TestWithTLSConfig",
+              "TestWithTimeout"
+            ],
+            "stdoutSha256": "1b6a1b807cf5c7874eff4bf23953392e24ad5504c19359da450b9f3ec119964a",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "workRemoved": true
+          }
+        }
+      ],
+      "logicalDiverseCostMicros": 8701,
+      "accepted": false
+    },
+    {
+      "kind": "posthoc-metered-critic-cheap-worker",
+      "calls": 2,
+      "costMicros": 7863,
+      "usage": [
+        {
+          "id": "critic",
+          "costMicros": 6264,
+          "cacheNeutralMicros": 6264
+        },
+        {
+          "id": "repair-0",
+          "costMicros": 1599,
+          "cacheNeutralMicros": 1367
+        }
+      ],
+      "unknownMicros": 0,
+      "failure": null,
+      "stage": "gozero-metered-critic-v873",
+      "resultSha256": "87dbaa6715b7eb2f75f7630061cb0bee42731142ca72e89ec9cce652e6f2e2e7",
+      "planSha256": "620fc183c4f0b38c9a845eda9414239191bc3944c60c7f7980403605debe20c5",
+      "ledgerSha256": "c4871a2bd675efe0eab5562b3938a3fba01bd231fcda208eff7ab3b9771285af",
+      "rounds": [
+        {
+          "i": 0,
+          "normalization": [],
+          "compiler": {
+            "mode": "compiler",
+            "command": [
+              "go",
+              "build",
+              "./rest"
+            ],
+            "fixtureSha256": null,
+            "testCompatibilitySha256": "c2aa790f5c9851d7f33a0cf32508ca272700a107798e4b2b99345aecb5455ff6",
+            "sourceReceiptSha256": "1f801d5e602b6569f48d034c462bec776e7820b06f0a4dba88cf0e2bdc8a5219",
+            "candidateSha256": "30629ef70c3f2379b2b008ba1c2328714a5640599fb70f99f757445f81d4ff38",
+            "goBinarySha256": "7bb182e725dbdc61bd6f570c7c810dfcb9f333a32a636e26a6bb26264d9ec68e",
+            "helperSha256": "1ba6bfc1c12a12e3a0312b81747db004c8df75642786c278cb00356a35b151c0",
+            "probeSha256": "4b1b3daa35a93eae55c586948f09f2554e9128ac644438ddf6df5c3a5b31366d",
+            "materializedSourceSha256": "f67e5bc9ff1b4b10b188340ce884918815c71402d251128010dc9bae995acf80",
+            "writableMounts": [
+              "/work/tmp",
+              "/work/build"
+            ],
+            "readOnlyMounts": [
+              "/source",
+              "/opt/go",
+              "/modules"
+            ],
+            "exitCode": 0,
+            "containerAbsent": true,
+            "materializedSourceUnchanged": true,
+            "testCount": 0,
+            "pass": 0,
+            "fail": 0,
+            "skip": 0,
+            "roster": [],
+            "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "workRemoved": true,
+            "verdict": {
+              "valid": true,
+              "passed": true,
+              "assertions": 0
+            },
+            "passed": true,
+            "diagnostics": []
+          },
+          "public": {
+            "mode": "public",
+            "command": [
+              "go",
+              "test",
+              "-json",
+              "-vet=off",
+              "-count=1",
+              "-run",
+              "^TestFusion",
+              "./rest"
+            ],
+            "fixtureSha256": "f55013327f5dff0db4fc6082d4ff62451b9d291f8a1f75e73e2a137869ae53b2",
+            "testCompatibilitySha256": "c2aa790f5c9851d7f33a0cf32508ca272700a107798e4b2b99345aecb5455ff6",
+            "sourceReceiptSha256": "1f801d5e602b6569f48d034c462bec776e7820b06f0a4dba88cf0e2bdc8a5219",
+            "candidateSha256": "30629ef70c3f2379b2b008ba1c2328714a5640599fb70f99f757445f81d4ff38",
+            "goBinarySha256": "7bb182e725dbdc61bd6f570c7c810dfcb9f333a32a636e26a6bb26264d9ec68e",
+            "helperSha256": "1ba6bfc1c12a12e3a0312b81747db004c8df75642786c278cb00356a35b151c0",
+            "probeSha256": "ab790ff7b8dfc75d3f913ab201190c6f2e5294eb71edc74e8eae7bc4769b4b71",
+            "materializedSourceSha256": "3eefdc76ffda508ba3dfbacbf3336d9a74230b0dfb29dc5ce2a1529dfce7f9d3",
+            "writableMounts": [
+              "/work/tmp",
+              "/work/build"
+            ],
+            "readOnlyMounts": [
+              "/source",
+              "/opt/go",
+              "/modules"
+            ],
+            "exitCode": 0,
+            "containerAbsent": true,
+            "materializedSourceUnchanged": true,
+            "testCount": 14,
+            "pass": 14,
+            "fail": 0,
+            "skip": 0,
+            "roster": [
+              "TestFusionBulkZeroAndFlush",
+              "TestFusionDefaultKeepsGlobalDeadline",
+              "TestFusionExplicitZeroBypassesDeadline",
+              "TestFusionExplicitZeroRemovesConnectionDeadlines",
+              "TestFusionGlobalZeroHasNoDeadline",
+              "TestFusionLastPositiveOptionWins",
+              "TestFusionLastZeroOptionWins",
+              "TestFusionMixedRoutesKeepIndependentDeadlines",
+              "TestFusionNegativeRetainsGlobalDefault",
+              "TestFusionPositiveOverride",
+              "TestFusionUnconfiguredServerKeepsConnectionDeadlines",
+              "TestFusionZeroPreservesCallerCancellationAndMiddleware",
+              "TestFusionZeroPreservesLiveCallerDeadlineAndValue",
+              "TestFusionZeroStreamsBeyondGlobalTimeoutOnHTTPServer"
+            ],
+            "stdoutSha256": "919c3e7f702dd2eb8c7683902cefd80454001a4f1be7b20183831a7c70e71d24",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "workRemoved": true
+          },
+          "repository": {
+            "mode": "original",
+            "command": [
+              "go",
+              "test",
+              "-json",
+              "-vet=off",
+              "-count=1",
+              "./rest"
+            ],
+            "fixtureSha256": null,
+            "testCompatibilitySha256": "c2aa790f5c9851d7f33a0cf32508ca272700a107798e4b2b99345aecb5455ff6",
+            "sourceReceiptSha256": "1f801d5e602b6569f48d034c462bec776e7820b06f0a4dba88cf0e2bdc8a5219",
+            "candidateSha256": "30629ef70c3f2379b2b008ba1c2328714a5640599fb70f99f757445f81d4ff38",
+            "goBinarySha256": "7bb182e725dbdc61bd6f570c7c810dfcb9f333a32a636e26a6bb26264d9ec68e",
+            "helperSha256": "1ba6bfc1c12a12e3a0312b81747db004c8df75642786c278cb00356a35b151c0",
+            "probeSha256": "ab790ff7b8dfc75d3f913ab201190c6f2e5294eb71edc74e8eae7bc4769b4b71",
+            "materializedSourceSha256": "efd147c84e27bdba0cd15236031ffa4d88f1f9ede3f5f1019d0baeadc79a7df2",
+            "writableMounts": [
+              "/work/tmp",
+              "/work/build"
+            ],
+            "readOnlyMounts": [
+              "/source",
+              "/opt/go",
+              "/modules"
+            ],
+            "exitCode": 0,
+            "containerAbsent": true,
+            "materializedSourceUnchanged": true,
+            "testCount": 24,
+            "pass": 24,
+            "fail": 0,
+            "skip": 0,
+            "roster": [
+              "TestEngine_checkedMaxBytes",
+              "TestEngine_checkedTimeout",
+              "TestEngine_notFoundHandler",
+              "TestEngine_notFoundHandlerNotNil",
+              "TestEngine_notFoundHandlerNotNilWriteHeader",
+              "TestEngine_withTimeout",
+              "TestEngine_withTimeout/not_set",
+              "TestEngine_withTimeout/set",
+              "TestHandleError",
+              "TestMultiMiddlewares",
+              "TestNewEngine",
+              "TestNewServer",
+              "TestNewServerError",
+              "TestServer_PrintRoutes",
+              "TestServer_WithChain",
+              "TestValidateSecret",
+              "TestWithCors",
+              "TestWithCustomCors",
+              "TestWithMaxBytes",
+              "TestWithMiddleware",
+              "TestWithPrefix",
+              "TestWithPriority",
+              "TestWithTLSConfig",
+              "TestWithTimeout"
+            ],
+            "stdoutSha256": "2a9504b5581d3c575cadbe77bee6dbbcc62f3a957507082ea99ec7956d0efffd",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "workRemoved": true
+          }
+        }
+      ],
+      "logicalCheapCostMicros": 12458,
+      "runtimeGatePassed": true,
+      "sourceReview": {
+        "accepted": false,
+        "priority": "P2",
+        "finding": "Positive route override longer than the global timeout is clipped by unchanged global connection deadlines.",
+        "validation": "Separate real-HTTP postselection diagnostic v874; does not revise frozen scores."
+      },
+      "accepted": false
+    },
+    {
+      "kind": "posthoc-positive-transport-repair",
+      "calls": 1,
+      "costMicros": 2307,
+      "usage": [
+        {
+          "id": "repair-0",
+          "costMicros": 2307,
+          "cacheNeutralMicros": 2074
+        }
+      ],
+      "unknownMicros": 0,
+      "failure": null,
+      "stage": "gozero-positive-repair-v875",
+      "resultSha256": "b49f130ecb278e4a9ddff85d1342781ee959dcbe65a892ff7a0bbcd4124717ff",
+      "planSha256": "c4c4680dd7310ad0d810da88e29b3facd48ee58a77b3f982c7d0d44e670b507d",
+      "ledgerSha256": "09407cfaac2d7665cbae78b4640c94de14fec5e3dd095615e7c5941414ee4bab",
+      "rounds": [
+        {
+          "i": 0,
+          "normalization": [],
+          "compiler": {
+            "mode": "compiler",
+            "command": [
+              "go",
+              "build",
+              "./rest"
+            ],
+            "fixtureSha256": null,
+            "testCompatibilitySha256": "c2aa790f5c9851d7f33a0cf32508ca272700a107798e4b2b99345aecb5455ff6",
+            "sourceReceiptSha256": "1f801d5e602b6569f48d034c462bec776e7820b06f0a4dba88cf0e2bdc8a5219",
+            "candidateSha256": "fefc55cea7073c07d40f14ce7d055fbc6824a606795a2e9f19937886d44630d3",
+            "goBinarySha256": "7bb182e725dbdc61bd6f570c7c810dfcb9f333a32a636e26a6bb26264d9ec68e",
+            "helperSha256": "1ba6bfc1c12a12e3a0312b81747db004c8df75642786c278cb00356a35b151c0",
+            "probeSha256": "4b1b3daa35a93eae55c586948f09f2554e9128ac644438ddf6df5c3a5b31366d",
+            "materializedSourceSha256": "e34bf1d75e56a89ac36710ea112560629f8418ad78227c42965c11e896dcc74e",
+            "writableMounts": [
+              "/work/tmp",
+              "/work/build"
+            ],
+            "readOnlyMounts": [
+              "/source",
+              "/opt/go",
+              "/modules"
+            ],
+            "exitCode": 0,
+            "containerAbsent": true,
+            "materializedSourceUnchanged": true,
+            "testCount": 0,
+            "pass": 0,
+            "fail": 0,
+            "skip": 0,
+            "roster": [],
+            "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "workRemoved": true,
+            "verdict": {
+              "valid": true,
+              "passed": true,
+              "assertions": 0
+            },
+            "passed": true,
+            "diagnostics": []
+          },
+          "public": {
+            "mode": "public",
+            "command": [
+              "go",
+              "test",
+              "-json",
+              "-vet=off",
+              "-count=1",
+              "-run",
+              "^TestFusion",
+              "./rest"
+            ],
+            "fixtureSha256": "f55013327f5dff0db4fc6082d4ff62451b9d291f8a1f75e73e2a137869ae53b2",
+            "testCompatibilitySha256": "c2aa790f5c9851d7f33a0cf32508ca272700a107798e4b2b99345aecb5455ff6",
+            "sourceReceiptSha256": "1f801d5e602b6569f48d034c462bec776e7820b06f0a4dba88cf0e2bdc8a5219",
+            "candidateSha256": "fefc55cea7073c07d40f14ce7d055fbc6824a606795a2e9f19937886d44630d3",
+            "goBinarySha256": "7bb182e725dbdc61bd6f570c7c810dfcb9f333a32a636e26a6bb26264d9ec68e",
+            "helperSha256": "1ba6bfc1c12a12e3a0312b81747db004c8df75642786c278cb00356a35b151c0",
+            "probeSha256": "ab790ff7b8dfc75d3f913ab201190c6f2e5294eb71edc74e8eae7bc4769b4b71",
+            "materializedSourceSha256": "c9aa0033489967748ddea42dbe3ce61ed4b4f8210f4e14e1e843e48ad7b2d615",
+            "writableMounts": [
+              "/work/tmp",
+              "/work/build"
+            ],
+            "readOnlyMounts": [
+              "/source",
+              "/opt/go",
+              "/modules"
+            ],
+            "exitCode": 0,
+            "containerAbsent": true,
+            "materializedSourceUnchanged": true,
+            "testCount": 14,
+            "pass": 14,
+            "fail": 0,
+            "skip": 0,
+            "roster": [
+              "TestFusionBulkZeroAndFlush",
+              "TestFusionDefaultKeepsGlobalDeadline",
+              "TestFusionExplicitZeroBypassesDeadline",
+              "TestFusionExplicitZeroRemovesConnectionDeadlines",
+              "TestFusionGlobalZeroHasNoDeadline",
+              "TestFusionLastPositiveOptionWins",
+              "TestFusionLastZeroOptionWins",
+              "TestFusionMixedRoutesKeepIndependentDeadlines",
+              "TestFusionNegativeRetainsGlobalDefault",
+              "TestFusionPositiveOverride",
+              "TestFusionUnconfiguredServerKeepsConnectionDeadlines",
+              "TestFusionZeroPreservesCallerCancellationAndMiddleware",
+              "TestFusionZeroPreservesLiveCallerDeadlineAndValue",
+              "TestFusionZeroStreamsBeyondGlobalTimeoutOnHTTPServer"
+            ],
+            "stdoutSha256": "a8d6641190d32c68645439ec5e97bdae786da15a5dceff87b66410d400b42c92",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "workRemoved": true
+          },
+          "repository": {
+            "mode": "original",
+            "command": [
+              "go",
+              "test",
+              "-json",
+              "-vet=off",
+              "-count=1",
+              "./rest"
+            ],
+            "fixtureSha256": null,
+            "testCompatibilitySha256": "c2aa790f5c9851d7f33a0cf32508ca272700a107798e4b2b99345aecb5455ff6",
+            "sourceReceiptSha256": "1f801d5e602b6569f48d034c462bec776e7820b06f0a4dba88cf0e2bdc8a5219",
+            "candidateSha256": "fefc55cea7073c07d40f14ce7d055fbc6824a606795a2e9f19937886d44630d3",
+            "goBinarySha256": "7bb182e725dbdc61bd6f570c7c810dfcb9f333a32a636e26a6bb26264d9ec68e",
+            "helperSha256": "1ba6bfc1c12a12e3a0312b81747db004c8df75642786c278cb00356a35b151c0",
+            "probeSha256": "ab790ff7b8dfc75d3f913ab201190c6f2e5294eb71edc74e8eae7bc4769b4b71",
+            "materializedSourceSha256": "2818f5512f5c2ab5c718200bfd06785a46dd5b5fecc0c645ae28b1adf20b9ca1",
+            "writableMounts": [
+              "/work/tmp",
+              "/work/build"
+            ],
+            "readOnlyMounts": [
+              "/source",
+              "/opt/go",
+              "/modules"
+            ],
+            "exitCode": 0,
+            "containerAbsent": true,
+            "materializedSourceUnchanged": true,
+            "testCount": 24,
+            "pass": 24,
+            "fail": 0,
+            "skip": 0,
+            "roster": [
+              "TestEngine_checkedMaxBytes",
+              "TestEngine_checkedTimeout",
+              "TestEngine_notFoundHandler",
+              "TestEngine_notFoundHandlerNotNil",
+              "TestEngine_notFoundHandlerNotNilWriteHeader",
+              "TestEngine_withTimeout",
+              "TestEngine_withTimeout/not_set",
+              "TestEngine_withTimeout/set",
+              "TestHandleError",
+              "TestMultiMiddlewares",
+              "TestNewEngine",
+              "TestNewServer",
+              "TestNewServerError",
+              "TestServer_PrintRoutes",
+              "TestServer_WithChain",
+              "TestValidateSecret",
+              "TestWithCors",
+              "TestWithCustomCors",
+              "TestWithMaxBytes",
+              "TestWithMiddleware",
+              "TestWithPrefix",
+              "TestWithPriority",
+              "TestWithTLSConfig",
+              "TestWithTimeout"
+            ],
+            "stdoutSha256": "d3e4189c0f132537ed9aabe2b28fc2f7688d43a715f21357004fc5d60cd620c0",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "workRemoved": true
+          },
+          "diagnostic": {
+            "mode": "public",
+            "command": [
+              "go",
+              "test",
+              "-json",
+              "-vet=off",
+              "-count=1",
+              "-run",
+              "^TestFusion",
+              "./rest"
+            ],
+            "fixtureSha256": "22e1267012f63f3c168806a1a46bf570cde6fe1c85611968fcef65b35a27fa62",
+            "testCompatibilitySha256": "c2aa790f5c9851d7f33a0cf32508ca272700a107798e4b2b99345aecb5455ff6",
+            "sourceReceiptSha256": "1f801d5e602b6569f48d034c462bec776e7820b06f0a4dba88cf0e2bdc8a5219",
+            "candidateSha256": "fefc55cea7073c07d40f14ce7d055fbc6824a606795a2e9f19937886d44630d3",
+            "goBinarySha256": "7bb182e725dbdc61bd6f570c7c810dfcb9f333a32a636e26a6bb26264d9ec68e",
+            "helperSha256": "1ba6bfc1c12a12e3a0312b81747db004c8df75642786c278cb00356a35b151c0",
+            "probeSha256": "ab790ff7b8dfc75d3f913ab201190c6f2e5294eb71edc74e8eae7bc4769b4b71",
+            "materializedSourceSha256": "a8d7bc8cec0f5ee3ff310bc918d301d0676de46d53dbb912a67f70413063534b",
+            "writableMounts": [
+              "/work/tmp",
+              "/work/build"
+            ],
+            "readOnlyMounts": [
+              "/source",
+              "/opt/go",
+              "/modules"
+            ],
+            "exitCode": 0,
+            "containerAbsent": true,
+            "materializedSourceUnchanged": true,
+            "testCount": 1,
+            "pass": 1,
+            "fail": 0,
+            "skip": 0,
+            "roster": [
+              "TestFusionPositiveOverrideSurvivesGlobalTransportDeadline"
+            ],
+            "stdoutSha256": "0794fe9d3bec59ca8734bc2909a215b8c0da383db0878ec6886d68168be266a8",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "workRemoved": true
+          }
+        }
+      ],
+      "logicalCheapCostMicros": 14765,
+      "runtimeGatePassed": true,
+      "sourceReview": {
+        "accepted": false,
+        "priority": "P2",
+        "finding": "With global timeout zero, a positive timed sibling imposes a connection timeout on an otherwise untimed route.",
+        "validation": "Postselection V876 diagnostic pending; no frozen score changes."
+      },
+      "accepted": false
+    },
+    {
+      "kind": "posthoc-mixed-global-zero-repair",
+      "calls": 1,
+      "costMicros": 1854,
+      "usage": [
+        {
+          "id": "repair-0",
+          "costMicros": 1854,
+          "cacheNeutralMicros": 1608
+        }
+      ],
+      "unknownMicros": 0,
+      "failure": null,
+      "stage": "gozero-mixed-repair-v877",
+      "resultSha256": "e62148bb4629254d8d8726daa9b93f55101833aacad76a31d47c78ff3869cd73",
+      "planSha256": "030f8cef2b1aa4dcfd385054ffa8b2e2a43765d59c0cdd84bece6f34e583877b",
+      "ledgerSha256": "db229337450bbdd3ebd32ba751eb7aa3740a56af6b49fe7d59acf97801edc28c",
+      "rounds": [
+        {
+          "i": 0,
+          "normalization": [],
+          "compiler": {
+            "mode": "compiler",
+            "command": [
+              "go",
+              "build",
+              "./rest"
+            ],
+            "fixtureSha256": null,
+            "testCompatibilitySha256": "c2aa790f5c9851d7f33a0cf32508ca272700a107798e4b2b99345aecb5455ff6",
+            "sourceReceiptSha256": "1f801d5e602b6569f48d034c462bec776e7820b06f0a4dba88cf0e2bdc8a5219",
+            "candidateSha256": "7c689614e5ad287ee8176653bd4072998a939c564e1e3e6e9c9384bd3e84cf47",
+            "goBinarySha256": "7bb182e725dbdc61bd6f570c7c810dfcb9f333a32a636e26a6bb26264d9ec68e",
+            "helperSha256": "1ba6bfc1c12a12e3a0312b81747db004c8df75642786c278cb00356a35b151c0",
+            "probeSha256": "4b1b3daa35a93eae55c586948f09f2554e9128ac644438ddf6df5c3a5b31366d",
+            "materializedSourceSha256": "ba8129bbc48fe226bfe39a6a6c48269899b0790d68a9ad6d58062fdec510cb97",
+            "writableMounts": [
+              "/work/tmp",
+              "/work/build"
+            ],
+            "readOnlyMounts": [
+              "/source",
+              "/opt/go",
+              "/modules"
+            ],
+            "exitCode": 0,
+            "containerAbsent": true,
+            "materializedSourceUnchanged": true,
+            "testCount": 0,
+            "pass": 0,
+            "fail": 0,
+            "skip": 0,
+            "roster": [],
+            "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "workRemoved": true,
+            "verdict": {
+              "valid": true,
+              "passed": true,
+              "assertions": 0
+            },
+            "passed": true,
+            "diagnostics": []
+          },
+          "public": {
+            "mode": "public",
+            "command": [
+              "go",
+              "test",
+              "-json",
+              "-vet=off",
+              "-count=1",
+              "-run",
+              "^TestFusion",
+              "./rest"
+            ],
+            "fixtureSha256": "f55013327f5dff0db4fc6082d4ff62451b9d291f8a1f75e73e2a137869ae53b2",
+            "testCompatibilitySha256": "c2aa790f5c9851d7f33a0cf32508ca272700a107798e4b2b99345aecb5455ff6",
+            "sourceReceiptSha256": "1f801d5e602b6569f48d034c462bec776e7820b06f0a4dba88cf0e2bdc8a5219",
+            "candidateSha256": "7c689614e5ad287ee8176653bd4072998a939c564e1e3e6e9c9384bd3e84cf47",
+            "goBinarySha256": "7bb182e725dbdc61bd6f570c7c810dfcb9f333a32a636e26a6bb26264d9ec68e",
+            "helperSha256": "1ba6bfc1c12a12e3a0312b81747db004c8df75642786c278cb00356a35b151c0",
+            "probeSha256": "ab790ff7b8dfc75d3f913ab201190c6f2e5294eb71edc74e8eae7bc4769b4b71",
+            "materializedSourceSha256": "4c51b443dc4283aa8a23e6eefe5ebeee8a5d9ad68078122750321ce7db91b855",
+            "writableMounts": [
+              "/work/tmp",
+              "/work/build"
+            ],
+            "readOnlyMounts": [
+              "/source",
+              "/opt/go",
+              "/modules"
+            ],
+            "exitCode": 0,
+            "containerAbsent": true,
+            "materializedSourceUnchanged": true,
+            "testCount": 14,
+            "pass": 14,
+            "fail": 0,
+            "skip": 0,
+            "roster": [
+              "TestFusionBulkZeroAndFlush",
+              "TestFusionDefaultKeepsGlobalDeadline",
+              "TestFusionExplicitZeroBypassesDeadline",
+              "TestFusionExplicitZeroRemovesConnectionDeadlines",
+              "TestFusionGlobalZeroHasNoDeadline",
+              "TestFusionLastPositiveOptionWins",
+              "TestFusionLastZeroOptionWins",
+              "TestFusionMixedRoutesKeepIndependentDeadlines",
+              "TestFusionNegativeRetainsGlobalDefault",
+              "TestFusionPositiveOverride",
+              "TestFusionUnconfiguredServerKeepsConnectionDeadlines",
+              "TestFusionZeroPreservesCallerCancellationAndMiddleware",
+              "TestFusionZeroPreservesLiveCallerDeadlineAndValue",
+              "TestFusionZeroStreamsBeyondGlobalTimeoutOnHTTPServer"
+            ],
+            "stdoutSha256": "a4ea07509a6c9d911a3a3ef434eb403917caa488c1f5627f960ba7974d4cb5c6",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "workRemoved": true
+          },
+          "repository": {
+            "mode": "original",
+            "command": [
+              "go",
+              "test",
+              "-json",
+              "-vet=off",
+              "-count=1",
+              "./rest"
+            ],
+            "fixtureSha256": null,
+            "testCompatibilitySha256": "c2aa790f5c9851d7f33a0cf32508ca272700a107798e4b2b99345aecb5455ff6",
+            "sourceReceiptSha256": "1f801d5e602b6569f48d034c462bec776e7820b06f0a4dba88cf0e2bdc8a5219",
+            "candidateSha256": "7c689614e5ad287ee8176653bd4072998a939c564e1e3e6e9c9384bd3e84cf47",
+            "goBinarySha256": "7bb182e725dbdc61bd6f570c7c810dfcb9f333a32a636e26a6bb26264d9ec68e",
+            "helperSha256": "1ba6bfc1c12a12e3a0312b81747db004c8df75642786c278cb00356a35b151c0",
+            "probeSha256": "ab790ff7b8dfc75d3f913ab201190c6f2e5294eb71edc74e8eae7bc4769b4b71",
+            "materializedSourceSha256": "599763120fba795c6742ac21e8cd39e69f68516588991fedd25cc4fd85066034",
+            "writableMounts": [
+              "/work/tmp",
+              "/work/build"
+            ],
+            "readOnlyMounts": [
+              "/source",
+              "/opt/go",
+              "/modules"
+            ],
+            "exitCode": 0,
+            "containerAbsent": true,
+            "materializedSourceUnchanged": true,
+            "testCount": 24,
+            "pass": 24,
+            "fail": 0,
+            "skip": 0,
+            "roster": [
+              "TestEngine_checkedMaxBytes",
+              "TestEngine_checkedTimeout",
+              "TestEngine_notFoundHandler",
+              "TestEngine_notFoundHandlerNotNil",
+              "TestEngine_notFoundHandlerNotNilWriteHeader",
+              "TestEngine_withTimeout",
+              "TestEngine_withTimeout/not_set",
+              "TestEngine_withTimeout/set",
+              "TestHandleError",
+              "TestMultiMiddlewares",
+              "TestNewEngine",
+              "TestNewServer",
+              "TestNewServerError",
+              "TestServer_PrintRoutes",
+              "TestServer_WithChain",
+              "TestValidateSecret",
+              "TestWithCors",
+              "TestWithCustomCors",
+              "TestWithMaxBytes",
+              "TestWithMiddleware",
+              "TestWithPrefix",
+              "TestWithPriority",
+              "TestWithTLSConfig",
+              "TestWithTimeout"
+            ],
+            "stdoutSha256": "5fa3b94d6c8de05e5c8d25d0d1096c812ce012da2609cf9284f904e267a48c06",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "workRemoved": true
+          },
+          "diagnostic": {
+            "mode": "public",
+            "command": [
+              "go",
+              "test",
+              "-json",
+              "-vet=off",
+              "-count=1",
+              "-run",
+              "^TestFusion",
+              "./rest"
+            ],
+            "fixtureSha256": "6e44932bbbd193e508e8533e7344b35589ab0828c6228ba9f08adc868cda8b9c",
+            "testCompatibilitySha256": "c2aa790f5c9851d7f33a0cf32508ca272700a107798e4b2b99345aecb5455ff6",
+            "sourceReceiptSha256": "1f801d5e602b6569f48d034c462bec776e7820b06f0a4dba88cf0e2bdc8a5219",
+            "candidateSha256": "7c689614e5ad287ee8176653bd4072998a939c564e1e3e6e9c9384bd3e84cf47",
+            "goBinarySha256": "7bb182e725dbdc61bd6f570c7c810dfcb9f333a32a636e26a6bb26264d9ec68e",
+            "helperSha256": "1ba6bfc1c12a12e3a0312b81747db004c8df75642786c278cb00356a35b151c0",
+            "probeSha256": "ab790ff7b8dfc75d3f913ab201190c6f2e5294eb71edc74e8eae7bc4769b4b71",
+            "materializedSourceSha256": "098f387f90946311f0f827a2f5b85f432dfa0577f8c63360b81b7f78445d7922",
+            "writableMounts": [
+              "/work/tmp",
+              "/work/build"
+            ],
+            "readOnlyMounts": [
+              "/source",
+              "/opt/go",
+              "/modules"
+            ],
+            "exitCode": 0,
+            "containerAbsent": true,
+            "materializedSourceUnchanged": true,
+            "testCount": 2,
+            "pass": 2,
+            "fail": 0,
+            "skip": 0,
+            "roster": [
+              "TestFusionGlobalZeroMixedPositivePreservesUntimedRoute",
+              "TestFusionPositiveOverrideSurvivesGlobalTransportDeadline"
+            ],
+            "stdoutSha256": "3577e2d4ba74a784c2b386d413d1bedb1548513b8b5198e99bd959ac98b28e1b",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "workRemoved": true
+          }
+        }
+      ],
+      "logicalCheapCostMicros": 16619,
+      "runtimeGatePassed": true,
+      "sourceReview": {
+        "accepted": true,
+        "candidateFileSha256": "7c689614e5ad287ee8176653bd4072998a939c564e1e3e6e9c9384bd3e84cf47",
+        "finding": "No remaining P0-P2 issue in reviewed four-file timeout component.",
+        "limitation": "Supplementary independent narrative source review; canonical autoreview unavailable. Native verification is a separate gate.",
+        "tradeoff": "Connection deadlines are server-wide; disabled or longer-timeout routes relax transport limits for siblings, whose timeout middleware remains active."
+      },
+      "accepted": true
+    }
+  ],
+  "rawEvidence": "Raw provider receipts and native captures remain private; artifact hashes do not make every live result independently reproducible from this repository.",
+  "publishedFixtures": [
+    {
+      "path": "gozero-public_test.go.fixture",
+      "sha256": "f55013327f5dff0db4fc6082d4ff62451b9d291f8a1f75e73e2a137869ae53b2",
+      "transformation": "gofmt only"
+    },
+    {
+      "path": "gozero-positive-transport_test.go.fixture",
+      "sha256": "9a4ea8f4004014fb265e34665ab621948e2795cc038ca67329948292e45c83fd",
+      "transformation": "gofmt only"
+    },
+    {
+      "path": "gozero-mixed-timeouts_test.go.fixture",
+      "sha256": "285f3cad9579f1ba1ae32c822486762903e0046a001b1ab2d36e3a2dcbed805f",
+      "transformation": "gofmt only"
+    }
+  ]
+}

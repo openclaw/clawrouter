@@ -1,0 +1,289 @@
+package rest
+
+import (
+	"bufio"
+	"context"
+	"io"
+	"net/http"
+	"net/http/httptest"
+	"sync"
+	"testing"
+	"time"
+
+	"github.com/zeromicro/go-zero/rest/router"
+)
+
+func fusionTimeoutServer(timeout int64) *Server {
+	conf := RestConf{Timeout: timeout, MaxConns: 100, MaxBytes: 1048576}
+	return &Server{ngin: newEngine(conf), router: router.NewRouter()}
+}
+
+func fusionBind(t *testing.T, server *Server) {
+	t.Helper()
+	if err := server.ngin.bindRoutes(server.router); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func fusionDeadline(t *testing.T, server *Server, path string, options ...RouteOption) bool {
+	t.Helper()
+	seen := make(chan bool, 1)
+	server.AddRoute(Route{Method: http.MethodGet, Path: path, Handler: func(w http.ResponseWriter, r *http.Request) {
+		_, present := r.Context().Deadline()
+		seen <- present
+		w.WriteHeader(http.StatusOK)
+	}}, options...)
+	fusionBind(t, server)
+	response := httptest.NewRecorder()
+	server.router.ServeHTTP(response, httptest.NewRequest(http.MethodGet, path, nil))
+	if response.Code != http.StatusOK {
+		t.Fatalf("status: %d", response.Code)
+	}
+	select {
+	case got := <-seen:
+		return got
+	case <-time.After(time.Second):
+		t.Fatal("handler not reached")
+		return false
+	}
+}
+
+func fusionBool(t *testing.T, seen <-chan bool) bool {
+	t.Helper()
+	select {
+	case value := <-seen:
+		return value
+	case <-time.After(time.Second):
+		t.Fatal("handler did not report")
+		return false
+	}
+}
+
+func TestFusionExplicitZeroBypassesDeadline(t *testing.T) {
+	if fusionDeadline(t, fusionTimeoutServer(1000), "/events", WithTimeout(0)) {
+		t.Fatal("explicit zero inherited global deadline")
+	}
+}
+func TestFusionDefaultKeepsGlobalDeadline(t *testing.T) {
+	if !fusionDeadline(t, fusionTimeoutServer(1000), "/normal") {
+		t.Fatal("default route lost global deadline")
+	}
+}
+func TestFusionGlobalZeroHasNoDeadline(t *testing.T) {
+	if fusionDeadline(t, fusionTimeoutServer(0), "/normal") {
+		t.Fatal("global zero gained a deadline")
+	}
+}
+func TestFusionLastZeroOptionWins(t *testing.T) {
+	if fusionDeadline(t, fusionTimeoutServer(1000), "/events", WithTimeout(time.Second), WithTimeout(0)) {
+		t.Fatal("last zero option ignored")
+	}
+}
+func TestFusionLastPositiveOptionWins(t *testing.T) {
+	if !fusionDeadline(t, fusionTimeoutServer(1000), "/normal", WithTimeout(0), WithTimeout(time.Second)) {
+		t.Fatal("last positive option ignored")
+	}
+}
+func TestFusionPositiveOverride(t *testing.T) {
+	server := fusionTimeoutServer(10000)
+	observed := make(chan time.Time, 1)
+	server.AddRoute(Route{Method: http.MethodGet, Path: "/override", Handler: func(w http.ResponseWriter, r *http.Request) {
+		deadline, _ := r.Context().Deadline()
+		observed <- deadline
+	}}, WithTimeout(4*time.Second))
+	fusionBind(t, server)
+	before := time.Now()
+	server.router.ServeHTTP(httptest.NewRecorder(), httptest.NewRequest(http.MethodGet, "/override", nil))
+	after := time.Now()
+	var deadline time.Time
+	select {
+	case deadline = <-observed:
+	case <-time.After(time.Second):
+		t.Fatal("handler did not report")
+	}
+	if deadline.Before(before.Add(4*time.Second-time.Millisecond)) || deadline.After(after.Add(4*time.Second+time.Millisecond)) {
+		t.Fatalf("wrong override deadline: %s", deadline)
+	}
+}
+func TestFusionMixedRoutesKeepIndependentDeadlines(t *testing.T) {
+	server := fusionTimeoutServer(1000)
+	seen := make(chan bool, 2)
+	for _, path := range []string{"/events", "/normal"} {
+		route := Route{Method: http.MethodGet, Path: path, Handler: func(w http.ResponseWriter, r *http.Request) { _, ok := r.Context().Deadline(); seen <- ok }}
+		if path == "/events" {
+			server.AddRoute(route, WithTimeout(0))
+		} else {
+			server.AddRoute(route)
+		}
+	}
+	fusionBind(t, server)
+	for _, path := range []string{"/events", "/normal"} {
+		server.router.ServeHTTP(httptest.NewRecorder(), httptest.NewRequest(http.MethodGet, path, nil))
+	}
+	if first, second := fusionBool(t, seen), fusionBool(t, seen); first || !second {
+		t.Fatalf("mixed deadlines: %v %v", first, second)
+	}
+}
+func TestFusionBulkZeroAndFlush(t *testing.T) {
+	server := fusionTimeoutServer(1000)
+	seen := make(chan bool, 2)
+	routes := []Route{}
+	for _, path := range []string{"/first", "/second"} {
+		routes = append(routes, Route{Method: http.MethodGet, Path: path, Handler: func(w http.ResponseWriter, r *http.Request) {
+			_, deadline := r.Context().Deadline()
+			_, flush := w.(http.Flusher)
+			seen <- !deadline && flush
+		}})
+	}
+	server.AddRoutes(routes, WithTimeout(0))
+	fusionBind(t, server)
+	for _, path := range []string{"/first", "/second"} {
+		server.router.ServeHTTP(httptest.NewRecorder(), httptest.NewRequest(http.MethodGet, path, nil))
+		if !fusionBool(t, seen) {
+			t.Fatal("bulk route cannot flush without deadline")
+		}
+	}
+}
+func TestFusionZeroPreservesCallerCancellationAndMiddleware(t *testing.T) {
+	server := fusionTimeoutServer(1000)
+	seen := make(chan error, 1)
+	server.Use(func(next http.HandlerFunc) http.HandlerFunc {
+		return func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("X-Fusion-Middleware", "kept")
+			next(w, r)
+		}
+	})
+	server.AddRoute(Route{Method: http.MethodGet, Path: "/cancel", Handler: func(w http.ResponseWriter, r *http.Request) { seen <- r.Context().Err() }}, WithTimeout(0))
+	fusionBind(t, server)
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	response := httptest.NewRecorder()
+	server.router.ServeHTTP(response, httptest.NewRequest(http.MethodGet, "/cancel", nil).WithContext(ctx))
+	select {
+	case err := <-seen:
+		if err != context.Canceled {
+			t.Fatalf("caller cancellation lost: %v", err)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("handler did not report cancellation")
+	}
+	if response.Header().Get("X-Fusion-Middleware") != "kept" {
+		t.Fatal("middleware dropped")
+	}
+}
+func TestFusionZeroStreamsBeyondGlobalTimeoutOnHTTPServer(t *testing.T) {
+	server := fusionTimeoutServer(100)
+	gate := make(chan struct{})
+	var once sync.Once
+	release := func() { once.Do(func() { close(gate) }) }
+	server.AddRoute(Route{Method: http.MethodGet, Path: "/events", Handler: func(w http.ResponseWriter, r *http.Request) {
+		flusher, ok := w.(http.Flusher)
+		if !ok {
+			http.Error(w, "no flusher", http.StatusInternalServerError)
+			return
+		}
+		w.Header().Set("Content-Type", "text/event-stream")
+		_, _ = io.WriteString(w, "data: first\n\n")
+		flusher.Flush()
+		<-gate
+		_, _ = io.WriteString(w, "data: second\n\n")
+		flusher.Flush()
+	}}, WithTimeout(0))
+	fusionBind(t, server)
+	host := httptest.NewUnstartedServer(server.router)
+	server.ngin.withTimeout()(host.Config)
+	host.Start()
+	t.Cleanup(func() { release(); host.Close() })
+	client := &http.Client{Timeout: 3 * time.Second}
+	type result struct {
+		response *http.Response
+		err      error
+	}
+	ready := make(chan result, 1)
+	go func() { response, err := client.Get(host.URL + "/events"); ready <- result{response, err} }()
+	var response *http.Response
+	select {
+	case got := <-ready:
+		if got.err != nil {
+			t.Fatal(got.err)
+		}
+		response = got.response
+	case <-time.After(time.Second):
+		t.Fatal("first frame was not flushed before release")
+	}
+	defer response.Body.Close()
+	if response.StatusCode != http.StatusOK {
+		t.Fatalf("stream status: %d", response.StatusCode)
+	}
+	reader := bufio.NewReader(response.Body)
+	first := make(chan string, 1)
+	go func() {
+		line, err := reader.ReadString('\n')
+		if err != nil {
+			first <- "read error: " + err.Error()
+			return
+		}
+		blank, err := reader.ReadString('\n')
+		if err != nil {
+			first <- "blank error: " + err.Error()
+			return
+		}
+		first <- line + blank
+	}()
+	select {
+	case value := <-first:
+		if value != "data: first\n\n" {
+			t.Fatalf("first frame: %q", value)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("first frame body was buffered")
+	}
+	time.Sleep(200 * time.Millisecond)
+	release()
+	rest, err := io.ReadAll(reader)
+	if err != nil || string(rest) != "data: second\n\n" {
+		t.Fatalf("stream ended before second frame: err=%v body=%q", err, rest)
+	}
+}
+
+func TestFusionZeroPreservesLiveCallerDeadlineAndValue(t *testing.T) {
+	server := fusionTimeoutServer(1000)
+	seen := make(chan bool, 1)
+	key := struct{}{}
+	deadline := time.Now().Add(time.Minute)
+	ctx, cancel := context.WithDeadline(context.Background(), deadline)
+	defer cancel()
+	ctx = context.WithValue(ctx, key, "caller-value")
+	server.AddRoute(Route{Method: http.MethodGet, Path: "/live", Handler: func(w http.ResponseWriter, r *http.Request) {
+		actual, ok := r.Context().Deadline()
+		seen <- ok && actual.Equal(deadline) && r.Context().Value(key) == "caller-value" && r.Context().Err() == nil
+	}}, WithTimeout(0))
+	fusionBind(t, server)
+	server.router.ServeHTTP(httptest.NewRecorder(), httptest.NewRequest(http.MethodGet, "/live", nil).WithContext(ctx))
+	if !fusionBool(t, seen) {
+		t.Fatal("live caller context changed")
+	}
+}
+
+func TestFusionUnconfiguredServerKeepsConnectionDeadlines(t *testing.T) {
+	server := fusionTimeoutServer(1000)
+	target := &http.Server{}
+	server.ngin.withTimeout()(target)
+	if target.ReadTimeout != 800*time.Millisecond || target.WriteTimeout != 900*time.Millisecond {
+		t.Fatalf("default connection deadlines changed: read=%s write=%s", target.ReadTimeout, target.WriteTimeout)
+	}
+}
+func TestFusionExplicitZeroRemovesConnectionDeadlines(t *testing.T) {
+	server := fusionTimeoutServer(1000)
+	server.AddRoute(Route{Method: http.MethodGet, Path: "/events", Handler: func(w http.ResponseWriter, r *http.Request) {}}, WithTimeout(0))
+	target := &http.Server{}
+	server.ngin.withTimeout()(target)
+	if target.ReadTimeout != 0 || target.WriteTimeout != 0 {
+		t.Fatalf("disabled route retains connection deadline: read=%s write=%s", target.ReadTimeout, target.WriteTimeout)
+	}
+}
+func TestFusionNegativeRetainsGlobalDefault(t *testing.T) {
+	if !fusionDeadline(t, fusionTimeoutServer(1000), "/negative", WithTimeout(-time.Second)) {
+		t.Fatal("negative duration lost existing global fallback")
+	}
+}

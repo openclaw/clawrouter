@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Record verified Fusion component repairs and the effect of existing repository regressions on a new timeout comparison.
+
 - Allow opt-in Fusion indentation completion and exact anchor relocation together, including scoped CLI configuration.
 
 - Record compiler-first Fusion repairs, runtime false positives, unsuccessful fresh streaming trials and complete incremental costs.
