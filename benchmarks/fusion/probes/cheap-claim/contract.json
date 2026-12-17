@@ -1,0 +1,8 @@
+{
+  "id": "fresh-kv-claim-propagation-1654",
+  "sourceRevision": "3519d0754b8a1818cbe98974fa5d1c52b80a7cb8",
+  "editPaths": [
+    "scripts/deploy-release-resources.mjs"
+  ],
+  "instruction": "A just-created, listed KV namespace can refuse its release-owner value PUT with HTTP404 before its values API is ready. Reissue only this idempotent claim, with identical bytes, after a definite404 refusal, on each fifth one-second observation for at most5minutes (the existing observer performs its first read immediately). Do not replay uncertain outcomes, other HTTP statuses, namespace creation, queue creation or any other mutation; keep observing a stored claim after a lost acknowledgment. Provision dependent resources only after observing the exact claim. Preserve existing ownership, journal, cleanup, export and unrelated behavior. Report numeric provider error codes when present, and safe retry attempt/elapsed diagnostics, without logging raw provider messages, credentials or error bodies. Edit only the listed module. Use its injected now/wait functions so the bounded behavior is testable."
+}

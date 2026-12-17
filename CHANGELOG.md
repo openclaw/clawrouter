@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Record the cheap-pool claim-propagation comparison, rejected fresh outputs, and separately qualified low-cost development repairs.
+
 - Keep Fusion token accounting usable when providers include valid duration metadata, without accepting unknown usage charges.
 
 - Accept validated catalog pricing provenance and explicit Groq-style tier metadata in Fusion estimates while retaining holds for unpriced automatic tiers.

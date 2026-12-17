@@ -1,0 +1,432 @@
+{
+  "schema": 1,
+  "kind": "fixed-policy-cheap-pool-with-separate-posthoc-repairs",
+  "task": "https://github.com/openclaw/clawrouter/pull/1654",
+  "sourceRevision": "3519d0754b8a1818cbe98974fa5d1c52b80a7cb8",
+  "referenceRevision": "20ae68ef0eff5840872e3fb4909b3bcb94965252",
+  "policy": {
+    "models": [
+      "groq/gpt-oss-20b",
+      "openai/gpt-6-luna",
+      "openai/gpt-6.1-sol"
+    ],
+    "armOrder": [
+      "control",
+      "fusion"
+    ],
+    "controlCalls": 1,
+    "maxFusionCalls": 3,
+    "maxCompletionTokens": 4096,
+    "reasoningEffort": "low",
+    "editFormat": "anchored",
+    "completeLineIndentation": true,
+    "originalTestsWithheld": true,
+    "planSha256": "c876cddf17be69d09d7dc798e4ce86ab92a3afc127328c11e5d54e5e06a2657a",
+    "executionInputsSha256": "24708e2e51393fb8a56dcc79dd67f77c9799ee97aa47ead4f466811d5e7af6fc"
+  },
+  "control": {
+    "calls": 1,
+    "observedMicros": 31409,
+    "cacheNeutralMicros": 27172,
+    "elapsedMs": 19640.975374999998,
+    "publicPassed": 13,
+    "preservationPassed": 26,
+    "postSelectionDiagnostics": {
+      "passed": 1,
+      "total": 2
+    },
+    "accepted": false,
+    "candidateSha256": "c68af1bf4235cbf2191af62fdafcad5eec447c5db51cd02af91fc9aeb7a1e5e8",
+    "expandedPostSelectionDiagnostics": {
+      "passed": 5,
+      "total": 8
+    }
+  },
+  "fusion": {
+    "calls": 3,
+    "observedMicros": 14110,
+    "cacheNeutralMicros": 29984,
+    "elapsedMs": 41677.611667000005,
+    "publicPassed": 13,
+    "preservationPassed": 26,
+    "postSelectionDiagnostics": {
+      "passed": 0,
+      "total": 2
+    },
+    "accepted": false,
+    "candidateSha256": "988f5b9988410b3147c669ec3ecc33464d2c60f2a9c9ef1dcbf14c0d23892efc",
+    "expandedPostSelectionDiagnostics": {
+      "passed": 4,
+      "total": 8
+    }
+  },
+  "postHoc": {
+    "kind": "development-only-reused-prefix",
+    "sharedPrefix": {
+      "calls": 2,
+      "observedMicros": 2806,
+      "cacheNeutralMicros": 2582
+    },
+    "stages": [
+      {
+        "id": "claim-progress-repair",
+        "newCalls": 1,
+        "observedMicros": 1123,
+        "cacheNeutralMicros": 951,
+        "public": {
+          "pass": 13,
+          "fail": 0,
+          "tests": 13
+        },
+        "diagnostic": {
+          "exitCode": 0,
+          "removed": true,
+          "candidateSha256": "5a3dc6884c60949462420618ee7e8a6d8cc1ab04f6af79c9569aa141b24adbbd",
+          "tests": 2,
+          "pass": 2,
+          "fail": 0,
+          "skipped": 0,
+          "cancelled": 0,
+          "todo": 0
+        },
+        "preservation": {
+          "pass": 26,
+          "fail": 0,
+          "tests": 26
+        },
+        "elapsedMs": 7787.7595,
+        "accepted": false,
+        "resultSha256": "03f999334e4e13cadea4374598bd688f7f976c9f8cfbc8a607aa1592fa1ee78a"
+      },
+      {
+        "id": "claim-diagnostic-repair",
+        "newCalls": 1,
+        "observedMicros": 284,
+        "cacheNeutralMicros": 284,
+        "public": {
+          "pass": 13,
+          "fail": 0,
+          "tests": 13
+        },
+        "diagnostic": {
+          "exitCode": 1,
+          "removed": true,
+          "candidateSha256": "42c635fe1692275d8aa053d3a8dd5cd2f4bf871cf0e22212dc3a22fe67adb8c2",
+          "tests": 6,
+          "pass": 3,
+          "fail": 3,
+          "skipped": 0,
+          "cancelled": 0,
+          "todo": 0
+        },
+        "preservation": null,
+        "elapsedMs": 7936.589875,
+        "accepted": false,
+        "resultSha256": "a7b28de2009722b9d8493a0c441ff10a9937802e7530512a4ed3c190ca63c697"
+      },
+      {
+        "id": "claim-log-repair",
+        "newCalls": 1,
+        "observedMicros": 292,
+        "cacheNeutralMicros": 292,
+        "public": {
+          "pass": 13,
+          "fail": 0,
+          "tests": 13
+        },
+        "diagnostic": {
+          "exitCode": 0,
+          "removed": true,
+          "candidateSha256": "dbb871c4b7acfd5be45ec8a9977461ae52bb2f759189311d92830621c486355f",
+          "tests": 6,
+          "pass": 6,
+          "fail": 0,
+          "skipped": 0,
+          "cancelled": 0,
+          "todo": 0
+        },
+        "preservation": {
+          "pass": 26,
+          "fail": 0,
+          "tests": 26
+        },
+        "elapsedMs": 5373.754958,
+        "accepted": false,
+        "resultSha256": "283906c3ae307430e3a43c5ed5e10936c5ec404936cbee321c300b9cb8bf3382"
+      },
+      {
+        "id": "claim-snapshot-repair",
+        "newCalls": 1,
+        "observedMicros": 614,
+        "cacheNeutralMicros": 614,
+        "public": {
+          "pass": 13,
+          "fail": 0,
+          "tests": 13
+        },
+        "diagnostic": {
+          "exitCode": 0,
+          "removed": true,
+          "candidateSha256": "26ef3cd8ddb639045972e2ddbc0a86884f60dbf628220ab6958d82a5e7ce0bb8",
+          "tests": 8,
+          "pass": 8,
+          "fail": 0,
+          "skipped": 0,
+          "cancelled": 0,
+          "todo": 0
+        },
+        "preservation": {
+          "pass": 26,
+          "fail": 0,
+          "tests": 26
+        },
+        "elapsedMs": 12885.913708,
+        "accepted": true,
+        "resultSha256": "5dea4870ada1e3ae3b69064ef599c73fff66172d1f606c88f75d6e029686dc06"
+      }
+    ],
+    "composedCalls": 6,
+    "composedObservedMicros": 5119,
+    "composedCacheNeutralMicros": 4723,
+    "additionalObservedMicros": 2313,
+    "candidateSha256": "26ef3cd8ddb639045972e2ddbc0a86884f60dbf628220ab6958d82a5e7ce0bb8",
+    "accepted": true,
+    "comparableFreshTiming": false
+  },
+  "qualification": {
+    "sourceFiles": 3108,
+    "sourceBytes": 42733786,
+    "originalPreservation": 26,
+    "basePublic": 9,
+    "referencePublic": 13,
+    "negativeMissingObservationPublic": 1,
+    "negativeAnyErrorRetryPublic": 8,
+    "negativeWrongOwnerPublic": 1,
+    "referenceAssistedFixtureCorrectionBeforeInference": true,
+    "correction": "First observation is immediate: first retry may be at four seconds; later retries require five seconds.",
+    "nativeImage": "sha256:c59fe23cdf08e526f1fafc05c01fd8af7af45fabdd808faf9c3688299aeb6881",
+    "node": "24.22.1",
+    "network": "disabled",
+    "dependencySource": "pinned cached dependencies; no installation",
+    "nativeContainersAbsent": 42
+  },
+  "receipts": {
+    "control-public-1": {
+      "id": "control-public-1",
+      "preservation": false,
+      "exitCode": 0,
+      "tests": 13,
+      "pass": 13,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "verdict": {
+        "valid": true,
+        "passed": true,
+        "assertions": 13
+      },
+      "candidateSha256": "c68af1bf4235cbf2191af62fdafcad5eec447c5db51cd02af91fc9aeb7a1e5e8",
+      "stdoutSha256": "123c05c7bda27dcc744ddf076438e58468420de7e335319af972d466a8a97a02",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceUnchanged": true,
+      "containerAbsent": true
+    },
+    "control-preservation": {
+      "id": "control-preservation",
+      "preservation": true,
+      "exitCode": 0,
+      "tests": 26,
+      "pass": 26,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "verdict": {
+        "valid": true,
+        "passed": true,
+        "assertions": 26
+      },
+      "candidateSha256": "c68af1bf4235cbf2191af62fdafcad5eec447c5db51cd02af91fc9aeb7a1e5e8",
+      "stdoutSha256": "109f88d777d7794fcfe2f10fdcab95d05f45f200776621f426b7ea3a16aeb61b",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceUnchanged": true,
+      "containerAbsent": true
+    },
+    "fusion-public-4": {
+      "id": "fusion-public-4",
+      "preservation": false,
+      "exitCode": 0,
+      "tests": 13,
+      "pass": 13,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "verdict": {
+        "valid": true,
+        "passed": true,
+        "assertions": 13
+      },
+      "candidateSha256": "988f5b9988410b3147c669ec3ecc33464d2c60f2a9c9ef1dcbf14c0d23892efc",
+      "stdoutSha256": "00c480f8faf465bdfca082bf0db4d35a17f3ea473fa78d34111f2b5dbffd5e7d",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceUnchanged": true,
+      "containerAbsent": true
+    },
+    "fusion-preservation": {
+      "id": "fusion-preservation",
+      "preservation": true,
+      "exitCode": 0,
+      "tests": 26,
+      "pass": 26,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "verdict": {
+        "valid": true,
+        "passed": true,
+        "assertions": 26
+      },
+      "candidateSha256": "988f5b9988410b3147c669ec3ecc33464d2c60f2a9c9ef1dcbf14c0d23892efc",
+      "stdoutSha256": "19b6e5c51b88552d63471ba1f946064a4fc90ed47d12c8e26249b5d993e87863",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceUnchanged": true,
+      "containerAbsent": true
+    },
+    "log-repair-public": {
+      "id": "log-repair-public",
+      "preservation": false,
+      "exitCode": 0,
+      "tests": 13,
+      "pass": 13,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "verdict": {
+        "valid": true,
+        "passed": true,
+        "assertions": 13
+      },
+      "candidateSha256": "dbb871c4b7acfd5be45ec8a9977461ae52bb2f759189311d92830621c486355f",
+      "stdoutSha256": "28635256f4eb45c6f27d10507cc056a2b594ce8784b6cb3a9821b7367f78b1be",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceUnchanged": true,
+      "containerAbsent": true
+    },
+    "log-repair-preservation": {
+      "id": "log-repair-preservation",
+      "preservation": true,
+      "exitCode": 0,
+      "tests": 26,
+      "pass": 26,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "verdict": {
+        "valid": true,
+        "passed": true,
+        "assertions": 26
+      },
+      "candidateSha256": "dbb871c4b7acfd5be45ec8a9977461ae52bb2f759189311d92830621c486355f",
+      "stdoutSha256": "204544f046d3c60f148d478e583c7b8ab5275258e8f0868a45582dfb757ba1a6",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceUnchanged": true,
+      "containerAbsent": true
+    },
+    "snapshot-repair-public": {
+      "id": "snapshot-repair-public",
+      "preservation": false,
+      "exitCode": 0,
+      "tests": 13,
+      "pass": 13,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "verdict": {
+        "valid": true,
+        "passed": true,
+        "assertions": 13
+      },
+      "candidateSha256": "26ef3cd8ddb639045972e2ddbc0a86884f60dbf628220ab6958d82a5e7ce0bb8",
+      "stdoutSha256": "3b223f47350d0b162f3d64b25c0ef278a04c04e728f067d9b0d8ce9ed132d55d",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceUnchanged": true,
+      "containerAbsent": true
+    },
+    "snapshot-repair-preservation": {
+      "id": "snapshot-repair-preservation",
+      "preservation": true,
+      "exitCode": 0,
+      "tests": 26,
+      "pass": 26,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "verdict": {
+        "valid": true,
+        "passed": true,
+        "assertions": 26
+      },
+      "candidateSha256": "26ef3cd8ddb639045972e2ddbc0a86884f60dbf628220ab6958d82a5e7ce0bb8",
+      "stdoutSha256": "16846dcfe2217d90cef6e6e9803a28ee635d04e757d1992e56ffd037e6918d6d",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceUnchanged": true,
+      "containerAbsent": true
+    }
+  },
+  "artifacts": [
+    {
+      "path": "benchmarks/fusion/candidates/cheap-claim-control.json",
+      "sha256": "0472ac3ea39633afa778e5d338f6c88fb7bc4f3e3a902675e718229320cd8c5e"
+    },
+    {
+      "path": "benchmarks/fusion/candidates/cheap-claim-fusion.json",
+      "sha256": "f19da921091432f57133261a8167d39176fe94c449c0e148759dabbc84098ce8"
+    },
+    {
+      "path": "benchmarks/fusion/candidates/cheap-claim-repaired.json",
+      "sha256": "3cf80feea5d810cecf14c33609826fc0533c0f162680a7a73fca899546e15773"
+    },
+    {
+      "path": "benchmarks/fusion/probes/cheap-claim/public/claim-fixture.mjs",
+      "sha256": "a1bb00ad032b84f83c33c48f795eb8e8acf24ba845356a4ca6678a7a42d9a003"
+    },
+    {
+      "path": "benchmarks/fusion/probes/cheap-claim/public/claim-propagation.test.mjs",
+      "sha256": "e7aaa1cceca107fd833854cb0fcdb5edb06c0eefe09a0a6952d3fc8b865016a9"
+    },
+    {
+      "path": "benchmarks/fusion/probes/cheap-claim/post-selection/claim-fixture.mjs",
+      "sha256": "233be36e4ac0b33ca4a194ab2fca3189681cdae98dc9e10905e197cbdb2a3ff3"
+    },
+    {
+      "path": "benchmarks/fusion/probes/cheap-claim/post-selection/claim-postselection.test.mjs",
+      "sha256": "e638fa1ed66d4c4424042de0b9e0cfb1c6c29ed939860760c39e642860d66366"
+    },
+    {
+      "path": "benchmarks/fusion/probes/cheap-claim/contract.json",
+      "sha256": "8d47d2c88f2941036dfce340e1c847999d4774a6343171e313fc17523f71eebf"
+    }
+  ],
+  "limits": [
+    "Client tariff estimates, not provider invoices.",
+    "Observed cost differences include cache effects.",
+    "Single fresh task; final candidate tuned using post-selection public requirements.",
+    "No original test bodies or failures in model feedback.",
+    "No production source or routing defaults changed.",
+    "Canonical autoreview unavailable in this environment; separate read-only source and publication reviews performed."
+  ],
+  "protocolSetup": {
+    "includedInTaskCosts": false,
+    "settledGroqMicros": 85,
+    "unsettledFireworksReservationMicros": 1108,
+    "groqAnchorSmoke": "passed after full-line anchor clarification",
+    "fireworks": "HTTP404; excluded from this pool"
+  }
+}
