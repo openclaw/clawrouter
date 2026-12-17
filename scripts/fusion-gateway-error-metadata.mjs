@@ -2,6 +2,7 @@ import {readJson} from './fusion-gateway-http.mjs';
 
 const types = new Set(['invalid_request_error', 'authentication_error', 'permission_error',
   'not_found_error', 'request_too_large', 'rate_limit_error', 'api_error', 'overloaded_error']);
+const hints = new Set(['insufficient-credit', 'invalid-structured-output']);
 const fields = ['response_format.json_schema', 'response_format', 'reasoning_effort', 'max_completion_tokens', 'output_config.format.schema', 'output_config.format', 'output_config.effort',
   'output_config', 'inference_geo', 'service_tier', 'max_tokens', 'messages', 'system', 'stream', 'speed', 'model'];
 
@@ -21,7 +22,7 @@ export function safeProviderErrorMetadata(value) {
       result.providerErrorField = providerErrorField;
       result.providerErrorFieldSource = providerErrorFieldSource;
     }
-    if (providerErrorHint === 'insufficient-credit') result.providerErrorHint = providerErrorHint;
+    if (hints.has(providerErrorHint)) result.providerErrorHint = providerErrorHint;
     return result;
   } catch { return {}; }
 }
@@ -31,6 +32,7 @@ export function extractProviderErrorMetadata(body) {
   const error = body?.error;
   if (!error || typeof error !== 'object' || Array.isArray(error)) return {};
   const metadata = {providerErrorType: error.type};
+  if (error.code === 'json_validate_failed') metadata.providerErrorHint = 'invalid-structured-output';
   let field = requestField(error.param), source = 'param';
   if (typeof error.message === 'string') {
     if (!field) {
@@ -38,7 +40,7 @@ export function extractProviderErrorMetadata(body) {
         ?? /^(?:Unknown|Unsupported|Invalid|Unexpected) (?:parameter|field):?\s+['"]?([A-Za-z0-9_.[\]]{1,128})/i.exec(error.message);
       field = requestField(prefix?.[1]); source = 'message-prefix';
     }
-    if (/\b(?:credit balance is too low|insufficient credits?|insufficient (?:credit )?balance)\b/i.test(error.message)) {
+    if (!metadata.providerErrorHint && /\b(?:credit balance is too low|insufficient credits?|insufficient (?:credit )?balance)\b/i.test(error.message)) {
       metadata.providerErrorHint = 'insufficient-credit';
     }
   }

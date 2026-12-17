@@ -199,6 +199,12 @@ test('chat HTTP failures retain only recognized error categories and field prefi
       {providerErrorType:'invalid_request_error',providerErrorField:'reasoning_effort',providerErrorFieldSource:'message-prefix'}],
     [{type:'invalid_request_error',param:'max_completion_tokens',failed_generation:'private output'},
       {providerErrorType:'invalid_request_error',providerErrorField:'max_completion_tokens',providerErrorFieldSource:'param'}],
+    [{type:'invalid_request_error',code:'json_validate_failed',message:'private prompt insufficient credits',failed_generation:'private output'},
+      {providerErrorType:'invalid_request_error',providerErrorHint:'invalid-structured-output'}],
+    [{type:'invalid_request_error',code:'json_validate_failed'},
+      {providerErrorType:'invalid_request_error',providerErrorHint:'invalid-structured-output'}],
+    [{type:'invalid_request_error',code:'private_code',message:'json_validate_failed: private prompt'},
+      {providerErrorType:'invalid_request_error'}],
     [{type:'private_error',param:'private_field',message:'private prompt',failed_generation:'private output'},{}],
   ]) {
     let calls=0;
@@ -242,14 +248,16 @@ test('chat diagnostics reach the ledger without making an unknown HTTP charge fr
   const {SpendLedger}=await import('../scripts/fusion-agent-benchmark.mjs');
   const {createGatewayWorkerInvoker}=await import('../scripts/fusion-gateway-workers.mjs');
   const ledger=new SpendLedger({trialBudgetMicros:100,campaignBudgetMicros:100,priorCostMicros:0},async()=>{});
-  const transport=client({fetcher:async()=>response({error:{type:'invalid_request_error',param:'response_format',message:'private prompt'}},{status:400})});
+  const transport=client({fetcher:async()=>response({error:{type:'invalid_request_error',code:'json_validate_failed',param:'response_format',message:'private prompt',failed_generation:'private output'}},{status:400})});
   const invoke=createGatewayWorkerInvoker({transport,ledger,trialId:'chat-error',quote:()=>10,estimate:()=>assert.fail('failed HTTP has no priced usage')});
   await assert.rejects(invoke([{id:'worker',body:request()}]),error=>{
     assert.equal(error.message,'gateway_group_accounting_failed');
     assert.equal(error.attempts[0].metadata.providerErrorField,'response_format');
-    assert.equal(error.attempts[0].costMicros,null);assert.doesNotMatch(JSON.stringify(error),/private prompt/);return true;
+    assert.equal(error.attempts[0].metadata.providerErrorHint,'invalid-structured-output');
+    assert.equal(error.attempts[0].costMicros,null);assert.doesNotMatch(JSON.stringify(error),/private prompt|private output|failed_generation/);return true;
   });
   assert.equal(ledger.total(),10);assert.equal(ledger.blocked,true);assert.equal(ledger.attempts[0].costMicros,null);
+  assert.equal(ledger.attempts[0].gateway.providerErrorHint,'invalid-structured-output');
 });
 
 
