@@ -790,6 +790,25 @@ function mentorFetcher(handler, calls) {
   };
 }
 
+test('CLI keeps configured read-only context through mentor review and revision', async t => {
+  const f = await mentorFixture(t), calls = [];
+  f.config.contextFiles = ['helper.txt'];
+  await writeFile(join(f.root, 'repo', 'helper.txt'), 'shared contract\n');
+  await writeJson(f.configPath, f.config);
+  const summary = await runScopedRepairFromConfig({...f, fetcher: mentorFetcher((body, name) => {
+    assert.deepEqual(JSON.parse(body.messages[1].content).contextFiles,
+      [{path: 'helper.txt', content: 'shared contract\n'}]);
+    return mentorResponse(body, name === 'grounded_review'
+      ? {findings: [{path: 'a.txt', startLine: 1, quote: 'fixed', reason: 'Follow the shared contract.'}]}
+      : {edits: [{path: 'a.txt', startLine: 1, search: 'fixed\n', replace: 'better\n'}]});
+  }, calls)});
+  assert.equal(summary.passed, true);
+  assert.equal(calls.length, 4);
+  const result = await json(join(f.outputDirectory, 'result.json'));
+  assert.deepEqual(Object.keys(result.mentor.contextDigests), ['helper.txt']);
+  assert.deepEqual(result.files.map(file => file.path), ['a.txt', 'b.txt']);
+});
+
 test('cumulative repair and mentor budget blocks review above the job limit', async t => {
   const control = await mentorFixture(t), f = await mentorFixture(t), controlCalls = [];
   for (const fixture of [control, f]) {
