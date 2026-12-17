@@ -23,12 +23,21 @@ checked by withheld tests. Passing those tests then measures whether the model
 guessed the missing contract, not just whether it implemented the stated task.
 
 `externalTaskBrief` in `scripts/fusion-task-brief.mjs` builds an opt-in instruction
-from a public issue or PR title and body. It omits fenced code, template comments,
-and test, verification, benchmark and status sections introduced by Markdown
-`#` headings. It records the
-source URL, exact title/body hashes, selected instruction hash and omitted
-sections. It rejects missing narrative and oversized output rather than falling
-back to the title or truncating requirements. It makes no network or model calls.
+from a public issue or PR title and body. Use `{mode: 'full'}` when evaluating the
+complete public task. This preserves every body byte, including expected-output
+examples in code fences, test sections and comments. Its provenance uses
+`external-task-full-v1` and records `mode: 'full'`. An oversized input fails
+instead of being shortened; `maxBytes` can be raised up to 32768.
+
+The default `narrative` mode retains the existing `external-task-brief-v1`
+behavior: it omits fenced code, template comments, and test, verification,
+benchmark and status sections introduced by Markdown `#` headings. Use that mode
+only for an explicitly narrowed task, since an omitted example can contain a
+required output string or other acceptance condition.
+
+Both modes record the source URL, exact title/body hashes and instruction hash.
+Neither makes network or model calls. Full mode requires a nonempty body;
+narrative mode requires prose after filtering. Neither falls back to the title.
 
 Store the returned `instruction` on the task and `provenance` in the frozen
 protocol. Keep the captured source body with the private experiment evidence so

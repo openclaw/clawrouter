@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Preserve complete public task bodies, including expected-output examples, with the Fusion task brief's explicit full-input mode.
+
 - Let optional Fusion reviewers retain an already verified repair after an explicit credit rejection, while keeping unknown charges reserved and the ledger blocked.
 
 - Let Fusion reviewers opt into recovering an incorrect line hint when their exact quote has one unique, fully visible source match.
