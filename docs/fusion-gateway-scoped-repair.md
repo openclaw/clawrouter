@@ -212,3 +212,13 @@ not guess a new location for a search that also omits indentation. Ambiguous
 searches remain rejected. Both options default to false; neither changes the
 compiler or test gate. Scoped CLI configurations accept both boolean options
 under `options`.
+
+## Initial-only handoff
+
+`runGatewayScopedRepair({initialOnly: true, ...})` runs the initial worker phase
+and any configured worker repairs without calling the direct fallback. Defaults
+remain unchanged. A failed result includes `failedCandidate: {files, verification}`
+only when a candidate was admitted and received conclusive failing verification.
+Its normal `files` field stays null; the failed candidate is input for another
+repair step, not accepted output. Unadmitted responses and incomplete verification
+do not produce this handoff. The CLI uses it for `mentor.when: "failed"`.
