@@ -58,6 +58,41 @@ receipt alongside the mentor receipt. A discovery error retains the candidate
 binding in `error.reviewContext` and the existing discovery/accounting details.
 An unknown charge remains reserved; do not retry it automatically.
 
+## Plan a repair across additional files
+
+Use `runGatewayReviewPlan` from the same module when the initial draft may have
+missed a file. It requires an explicit `readOnlyPaths` policy over the original
+repository inventory. Protected paths cannot become edit targets. All existing
+candidate paths remain in the returned scope; newly selected paths start with
+their verified original contents. Discovery does not generate replacement code.
+
+The result adds `task`, `originals`, `files`, `expectedDigests` and
+`expandedPaths`. Its combined scope is limited to eight files, and
+`maxSourceBytes` bounds the larger of original or candidate source plus returned
+read-only context. The input candidate is preserved. Use the returned scope for
+both the reviewer and revision, and expose complete candidate files so findings
+can address newly added, unchanged source:
+
+```js
+const plan = await runGatewayReviewPlan({...contextOptions, readOnlyPaths});
+const reviewed = await runGatewayMentoredRepair({
+  ...mentorOptions,
+  task: plan.task,
+  originals: plan.originals,
+  files: plan.files,
+  contextFiles: plan.contextFiles,
+  contextMode: 'prefer-full-after',
+  initialCostMicros: candidateCostMicros + plan.costMicros,
+});
+```
+
+Complete-file context still respects request limits and may fall back to changed
+regions; an omitted new file cannot receive a grounded finding. Size the review
+budget for the returned scope. Supply the same protected-file policy used for
+initial discovery, including tests and fixtures where applicable. Retain the
+original candidate and evaluate the expanded repair separately before choosing
+it. A larger scope alone establishes no quality gain.
+
 This is a two-stage discovery-then-review workflow. The CLI does not start this
 additional discovery automatically. Use its normal discovery-selected context
 for the existing CLI path. This adapter makes no claim of a quality or cost gain;
