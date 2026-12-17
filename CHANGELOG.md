@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Account for consistent DeepSeek prompt-cache counters in Fusion pricing and preserve them in discovery usage receipts.
+
 - Let Fusion chat transports explicitly send output limits as `max_tokens` while preserving neutral requests and exact wire accounting.
 
 - Record the larger reserve-drain Fusion comparison, including failed localization, native harness recovery, rejected candidates and complete costs.

@@ -482,3 +482,14 @@ test('incomplete disposition is read once before validating and copying it', asy
   assert.equal(reads, 1);
   assert.equal(state.ledger.total(), 5);
 });
+
+test('numeric provider cache aliases survive hash-only discovery usage receipts', async () => {
+  const state = setup([() => Response.json({model: 'example/small',
+    choices: [{message: {role: 'assistant', content: JSON.stringify(select)}, finish_reason: 'stop'}],
+    usage: {prompt_tokens: 2, completion_tokens: 3, total_tokens: 5,
+      prompt_tokens_details: {cached_tokens: 1}, prompt_cache_hit_tokens: 1, prompt_cache_miss_tokens: 1}})]);
+  const result = await runGatewaySourceDiscovery(state.config);
+  assert.equal(result.usageReceipts[0].usage.prompt_cache_hit_tokens, 1);
+  assert.equal(result.usageReceipts[0].usage.prompt_cache_miss_tokens, 1);
+  assert.equal(result.costMicros, 5);
+});

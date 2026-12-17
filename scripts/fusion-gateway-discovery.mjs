@@ -9,6 +9,7 @@ const object = value => value !== null && typeof value === 'object' && !Array.is
 const receiptToken = value => typeof value === 'string' && /^[A-Za-z0-9_.:/-]{1,256}$/.test(value) ? value : null;
 const usageShape = {
   prompt_tokens: null, completion_tokens: null, total_tokens: null,
+  prompt_cache_hit_tokens: null, prompt_cache_miss_tokens: null,
   prompt_tokens_details: {
     cached_tokens: null, cache_write_tokens: null, audio_tokens: null, image_tokens: null, text_tokens: null,
     cache_write_tokens_details: {ttl_12h_tokens: null, ttl_30m_tokens: null},

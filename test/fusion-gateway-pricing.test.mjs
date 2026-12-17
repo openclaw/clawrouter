@@ -257,3 +257,40 @@ for (const unrecognized of ['unlisted', 'auto']) test(`holds an unrecognized ser
   assert.equal(ledger.attempts[1].costMicros, null);
   assert.equal(ledger.blocked, true);
 });
+
+function deepseekPricing() {
+  const source = catalog(), provider = source.providers[0];
+  provider.id = 'deepseek'; provider.models[0].id = 'deepseek/model'; provider.offers[0].modelId = 'deepseek/model';
+  return createGatewayCatalogPricing({catalog: source, models: ['deepseek/model']});
+}
+function deepseekReceipt() {
+  const value = receipt(); value.model = 'deepseek/model'; value.metadata.provider = 'deepseek';
+  Object.assign(value.usage, {prompt_cache_hit_tokens: 10, prompt_cache_miss_tokens: 70});
+  return value;
+}
+
+test('DeepSeek cache aliases agree with inclusive prompt totals and never double-count hits', () => {
+  const estimator = deepseekPricing(), value = deepseekReceipt(), original = structuredClone(value);
+  assert.equal(estimator.estimate(value), pin().estimate(receipt()));
+  assert.deepEqual(value, original);
+  delete value.usage.prompt_tokens_details.cached_tokens;
+  assert.equal(estimator.estimate(value), pin().estimate(receipt()));
+  Object.assign(value.usage, {prompt_cache_hit_tokens: 0, prompt_cache_miss_tokens: 80});
+  assert.equal(estimator.estimate(value), pin().estimate(receipt(80, 20, 0, 4)));
+});
+
+test('DeepSeek cache aliases reject missing, invalid and conflicting counters', () => {
+  const estimator = deepseekPricing();
+  for (const change of [
+    u => {delete u.prompt_cache_hit_tokens;}, u => {delete u.prompt_cache_miss_tokens;},
+    u => {u.prompt_cache_hit_tokens = null;}, u => {u.prompt_cache_hit_tokens = -1;},
+    u => {u.prompt_cache_hit_tokens = 1.5;}, u => {u.prompt_cache_hit_tokens = Infinity;},
+    u => {u.prompt_cache_miss_tokens = '70';}, u => {u.prompt_cache_miss_tokens = 69;},
+    u => {u.prompt_tokens_details.cached_tokens = 9;},
+  ]) {
+    const value = deepseekReceipt(); change(value.usage);
+    assert.throws(() => estimator.estimate(value), /usage_unqualified/);
+  }
+  const value = receipt(); Object.assign(value.usage, {prompt_cache_hit_tokens: 10, prompt_cache_miss_tokens: 70});
+  assert.throws(() => pin().estimate(value), /usage_unqualified/);
+});
