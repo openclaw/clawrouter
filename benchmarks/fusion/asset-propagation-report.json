@@ -1,0 +1,69 @@
+{
+  "schema": 1,
+  "kind": "fixed-policy-prospective-smoke",
+  "task": "https://github.com/openclaw/clawrouter/pull/323",
+  "sourceRevision": "c130b15727021498493d541df168141f1d93528f",
+  "referenceRevision": "ebde1ab2f865dc5d4d90dc8b5f8a504dfacbfdef",
+  "control": {
+    "model": "openai/gpt-6.1-sol",
+    "calls": 1,
+    "observedMicros": 16474,
+    "cacheNeutralMicros": 14864,
+    "publicPassed": 11,
+    "publicTotal": 11,
+    "preservationPassed": 28,
+    "preservationTotal": 29,
+    "accepted": false,
+    "elapsedMs": 107335.099459
+  },
+  "fusion": {
+    "draftModel": "openai/gpt-6-luna",
+    "fallbackModel": "openai/gpt-6.1-sol",
+    "calls": 3,
+    "observedMicros": 11740,
+    "cacheNeutralMicros": 17634,
+    "publicPassed": 11,
+    "publicTotal": 11,
+    "preservationPassed": 28,
+    "preservationTotal": 29,
+    "accepted": false,
+    "elapsedMs": 119911.373292
+  },
+  "policy": {
+    "controlCalls": 1,
+    "workerRepairRounds": 1,
+    "workerRepairSource": "candidate",
+    "fallbackCalls": 1,
+    "editFormat": "anchored",
+    "completeLineIndentation": true,
+    "maxCompletionTokens": 4096,
+    "reasoningEffort": "low",
+    "armOrder": [
+      "control",
+      "fusion"
+    ],
+    "publicChecksBeforeSelection": 11,
+    "originalChecksAfterSelection": 29
+  },
+  "total": {
+    "calls": 4,
+    "observedMicros": 28214,
+    "cacheNeutralMicros": 32498
+  },
+  "limitations": [
+    "One task, one sample per arm.",
+    "Observed savings are confounded by cache and arm order.",
+    "Elapsed time includes synthetic deadline probes; it is not production latency.",
+    "Neither terminal candidate preserves the original symbolic-version positive fixture.",
+    "Source reviews had no P0-P2 finding; original-test grading rejected both candidates.",
+    "No policy, probe or candidate was revised after paid inference began.",
+    "Public fixtures were corrected during pre-inference reference qualification; prior qualification failures are retained privately.",
+    "Original and reference test bodies were not in model prompts."
+  ],
+  "artifacts": {
+    "benchmarks/fusion/candidates/asset-propagation-control.json": "244a649e979ef390e5f346e00db0081a92e6833c6a5f8e8c27c1f7b78c98b9ab",
+    "benchmarks/fusion/candidates/asset-propagation-fusion.json": "b403541015bac16e09ca777720dd2ab12a2e193b4981c5bea40b376b4f5c9438",
+    "benchmarks/fusion/probes/asset-propagation/asset-propagation.test.mjs": "f1deb389a05bc49579fa5cb48e377753ece6a35a7e09ff8cc43d406fcb92cd10",
+    "benchmarks/fusion/probes/asset-propagation/contract.json": "e6d85d45876b4ccec58442edf24ce9aeecf80f9fa7c317c92c46358662c7eb86"
+  }
+}

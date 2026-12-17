@@ -1,0 +1,5 @@
+{
+  "task": "https://github.com/openclaw/clawrouter/pull/323",
+  "sourceRevision": "c130b15727021498493d541df168141f1d93528f",
+  "instruction": "Make console asset verification tolerate propagation of a version override. Retry only successful asset GET responses that identify another well-formed runtime, within the existing 30-second per-asset budget. Require the selected runtime and exact byte length and SHA-256 before success. HTTP errors, missing or malformed version proof, corrupt bytes and transport failures remain fatal without retry. Bound stalled fetches and bodies within the same budget. Retain content-free error diagnostics with the failing asset path, observed HTTP status when present and valid observed runtime when available; do not expose response bodies, malformed raw headers or transport exception text. Preserve existing immutable publishing, collision detection and legacy behavior. Return only the requested edit JSON."
+}

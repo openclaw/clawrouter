@@ -8,6 +8,8 @@
 
 - Record the native-rehearsal Fusion development recovery, including rejected variants, lifecycle probes and complete model costs.
 
+- Record the fixed-policy asset-propagation Fusion comparison, including preservation failures and cache-neutral costs.
+
 - Allow joint Fusion corrections to edit current candidate files and rebase the complete result onto the original source.
 
 - Support admitted, source-checked checkpoints as optional context for joint Fusion repair without bypassing verification or budgets.
