@@ -1,0 +1,8 @@
+import test from'node:test';import assert from'node:assert/strict';import{exercise}from'./claim-fixture.mjs';
+test('post-selection: a foreign claim after a404 is never overwritten',async()=>{const r=await exercise({foreignAfterRefusal:true});assert.equal(r.ok,false);assert.equal(r.stats.claimWrites.length,1);assert.equal(r.stats.queuePosts,0);assert.equal(r.stats.bucketPosts,0);assert(r.clock<=301000);});
+test('post-selection: arbitrary transport error metadata stays private',async()=>{const r=await exercise({errorProperties:true});assert.equal(r.ok,false);assert.equal(r.stats.claimWrites.length,1);assert.equal(r.stats.queuePosts,0);assert.equal(r.stats.bucketPosts,0);assert(r.clock<=301000);});
+
+for(const status of [403,429,502])test('post-selection: numeric API code retained for HTTP '+status,async()=>{const r=await exercise({status});assert.equal(r.ok,false);assert.equal(r.stats.claimWrites.length,1);assert(r.logs.some(line=>line.includes('10013')));});
+test('post-selection: a later numeric code is retained without echoing untrusted codes',async()=>{const r=await exercise({refusals:1,errorCodes:['FIXTURE_PRIVATE_CODE',10013]});assert(r.ok);assert(r.logs.some(line=>line.includes('10013')));assert(!r.logs.join('\n').includes('FIXTURE_PRIVATE_CODE'));});
+
+for(const surface of ['claimGetter','namespaceGetter'])test('post-selection: error metadata captured once for '+surface,async()=>{const r=await exercise({[surface]:true});assert.equal(r.ok,surface==='namespaceGetter');assert.equal(r.stats.namespacePosts,1);assert.equal(r.stats.claimWrites.length,1);assert(r.logs.some(line=>line.includes('10013')));assert(!r.logs.join('\n').includes('FIXTURE_PRIVATE_CODE'));});
