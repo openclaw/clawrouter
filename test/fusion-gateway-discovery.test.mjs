@@ -27,6 +27,23 @@ function setup(actions, overrides = {}) {
 }
 const select = {action: 'select', editPaths: ['src/value.go'], readOnlyPaths: [], selectors: ['src/value.go:1-2']};
 
+test('optional case-insensitive search reaches tools and remains recorded without changing source', async () => {
+  const state = setup([{action: 'search', query: 'VALUE()', mode: 'lines'}, select], {caseSensitiveSearch: false});
+  const result = await runGatewaySourceDiscovery(state.config);
+  const matches = JSON.parse(state.requests[1].messages.at(-1).content).matches;
+  assert.equal(matches[0].content, 'func Value() int { return 1 }');
+  assert.equal(matches[0].line, 2);
+  assert.equal(result.discovery.caseSensitiveSearch, false);
+  assert.match(state.requests[0].messages[0].content, /case-insensitive/);
+  assert.equal(state.requests.length, 2);
+});
+
+test('invalid search case policy fails before dispatch', async () => {
+  const state = setup([select], {caseSensitiveSearch: 'false'});
+  await assert.rejects(runGatewaySourceDiscovery(state.config), /invalid_gateway_discovery/);
+  assert.equal(state.requests.length, 0);
+});
+
 test('transcript fitting leaves room to select after repeated source reads', async () => {
   const files = [{path: 'src/value.go', content: Array.from({length: 100}, (_, i) => `const value${i} = "${'x'.repeat(60)}";\n`).join('')}];
   const actions = [...Array.from({length: 4}, () => ({action: 'read', selectors: ['src/value.go'], pageLines: 100})), select];

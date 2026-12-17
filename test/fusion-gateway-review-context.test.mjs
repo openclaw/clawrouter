@@ -31,6 +31,16 @@ function setup(actions = [select], persist = async () => {}) {
       hints: 'private-hint', evaluation: 'private-reference'}}};
 }
 
+test('review discovery forwards the explicit search case policy', async () => {
+  const state = setup([{action: 'search', query: 'CANDIDATE', mode: 'lines'}, select]);
+  const result = await runGatewayReviewContext({...state.config, caseSensitiveSearch: false});
+  assert.equal(result.discovery.caseSensitiveSearch, false);
+  const feedback = state.requests[1].messages.filter(message => message.role === 'user')
+    .map(message => JSON.parse(message.content)).find(value => value.matches);
+  assert.equal(feedback.matches[0].content, 'candidate');
+  assert.equal(feedback.matches[0].line, 1);
+});
+
 test('discovers selected read-only windows from the current candidate and binds both snapshots', async () => {
   const state = setup([{action: 'read', selectors: ['a.js']}, select]);
   const result = await runGatewayReviewContext(state.config);
