@@ -1,6 +1,7 @@
 // Built-ins only: the fresh-runner recovery job must not install the candidate.
+import { createHash } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
-import { fullSha, versionId } from './deploy-train-policy.mjs';
+import { assertAdminReceipt, fullSha, validCutoverFields, versionId } from './deploy-train-policy.mjs';
 import { assertSecretLineage, uploadMessage } from './deploy-train-secrets.mjs';
 
 // Separately launched, ingress-enabled version. Never use its ingress-closed blue.
@@ -70,11 +71,29 @@ export function versionedSetting(name, value) {
   const range = ranges[name];
   return !!range && /^(?:0|[1-9][0-9]*)$/.test(value ?? '') && Number(value) >= range[0] && Number(value) <= range[1];
 }
-export function assertNativeOwners(blue, green, {allowVersionedSettings=false} = {}) {
+export const adminEmailSetting = 'CLAWROUTER_ACCESS_ADMIN_EMAILS';
+export function adminAdditionDigest(before, after) {
+  const prefix = `${before},`;
+  const added = typeof after === 'string' && after.startsWith(prefix) ? after.slice(prefix.length) : '';
+  const prior = typeof before === 'string' ? before.split(',').map(email => email.trim().toLowerCase()) : [];
+  const valid = email => email.length <= 320 && /^[^\s@,*]+@[^\s@,*]+$/.test(email) && !/[\x00-\x1f\x7f]/.test(email);
+  if (!prior.length || !prior.every(valid) || !valid(added) || added !== added.toLowerCase() || prior.includes(added))
+    throw new Error('Expected exactly one new administrator email after the existing list');
+  return createHash('sha256').update(JSON.stringify([before, after])).digest('hex');
+}
+export function assertNativeOwners(blue, green, {allowVersionedSettings=false, adminAddition} = {}) {
   // Include all fields, not just actor names: namespace IDs, vars, queue/bucket
   // ownership, extra bindings and secret names must survive the version upload.
   const ordered = v => nativeBindings(v).map(b => allowVersionedSettings && b.type === 'plain_text' && versionedSetting(b.name,b.text) ? {...b,text:'<qualified-versioned-setting>'} : b).toSorted((a, b) => a.name.localeCompare(b.name));
-  if (!isDeepStrictEqual(ordered(blue), ordered(green))) throw new Error('Native owner, configuration or secret bindings changed');
+  const original = ordered(blue), candidate = ordered(green);
+  if (adminAddition !== undefined) {
+    const before = original.find(b => b.name === adminEmailSetting);
+    const index = candidate.findIndex(b => b.name === adminEmailSetting), after = candidate[index];
+    if (allowVersionedSettings || before?.type !== 'plain_text' || after?.type !== 'plain_text' ||
+        adminAdditionDigest(before.text, after.text) !== adminAddition) throw new Error('Administrator transition does not match the frozen release');
+    candidate[index] = { ...after, text: before.text };
+  }
+  if (!isDeepStrictEqual(original, candidate)) throw new Error('Native owner, configuration or secret bindings changed');
 }
 export function assertCutoverReceipt(state) {
   const c = state.cutover;
@@ -83,7 +102,8 @@ export function assertCutoverReceipt(state) {
       (c.kind === 'control' ? c.blueRuntimeSha !== state.native.runtimeSha : c.kind !== undefined || c.blueRuntimeSha === state.native.runtimeSha) || state.unsafe || state.migration ||
       !['prepared', 'draining', 'warming', 'repair-draining', 'repair-warming', 'recover-draining-blue', 'recover-draining-green', 'recover-draining-recovery', 'recover-warming'].includes(c.phase) ||
       !/^[a-f0-9]{40}$/.test(c.nativeSource ?? '') ||
-      Object.keys(c).sort().join() !== ['blueRuntimeSha', ...(c.kind === 'control' ? ['kind'] : []), 'nativeSource','phase', ...(c.recovery ? ['recovery'] : []), ...(c.repair ? ['repair'] : []), 'schema'].join()) throw new Error('Invalid native cutover receipt');
+      !validCutoverFields(c, false)) throw new Error('Invalid native cutover receipt');
+  assertAdminReceipt(c);
   assertRepairReceipt(c);
   if (c.recovery) { versionId(c.recovery); if ([state.blue,state.green].includes(c.recovery)) throw new Error('Recovery version must retain current control code'); }
   return c;
@@ -98,7 +118,7 @@ export function assertCutoverPair(blue, green, state) {
       green.annotations?.['workers/message'] !== uploadMessage(state) ||
       nativeReceipt(blue).runtimeSha !== c.blueRuntimeSha || nativeSource(blue) !== c.nativeSource || nativeReceipt(green).runtimeSha !== state.native.runtimeSha)
     throw new Error('Native cutover artifact lineage differs from train');
-  assertNativeOwners(blue, green, {allowVersionedSettings:true});
+  assertNativeOwners(blue, green, {allowVersionedSettings:c.adminAddition === undefined, adminAddition:c.adminAddition});
   const bindings = new Map(nativeBindings(blue).map(b => [b.name,b]));
   if (['LARGE_HTTP_RUNTIME_SHA','LARGE_HTTP_RUNTIME_BYTES','LARGE_HTTP_DEADLINE'].some(name => bindings.has(name)) ||
       bindings.get('LARGE_HTTP_CAPACITY')?.text !== '8') throw new Error('Native cutover requires the bundled runtime and continuous eight-slot capacity');
@@ -110,7 +130,7 @@ export async function verifyCutoverRecovery(api, state) {
   if (recovery.id !== state.cutover.recovery || recovery.annotations?.['workers/tag'] !== state.sha ||
       nativeReceipt(recovery).runtimeSha !== state.cutover.blueRuntimeSha ||
       recovery.annotations?.['workers/message'] !== uploadMessage({ ...state, nativeSource: state.cutover.nativeSource, native: { schema: 1, runtimeSha: state.cutover.blueRuntimeSha } })) throw new Error('Compatible recovery artifact is not bound to current source');
-  assertNativeOwners(blue,recovery,{allowVersionedSettings:true});
+  assertNativeOwners(blue,recovery,{allowVersionedSettings:state.cutover.adminAddition === undefined});
   assertSecretLineage(versions, state.blue);
 }
 export async function verifyRuntimeRecovery(api, state) {

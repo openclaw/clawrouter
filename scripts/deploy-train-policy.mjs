@@ -71,7 +71,20 @@ export function recoveryDecision(state) {
   return state.green ? 'rollback' : 'none';
 }
 const PREFIX = 'clawrouter-train:v1:';
+export function validCutoverFields(c, requireRecovery = true) {
+  const keys = ['blueRuntimeSha','nativeSource','phase','schema'];
+  if (requireRecovery || c.recovery) keys.push('recovery');
+  if (c.kind === 'control') keys.push('kind');
+  if (c.repair) keys.push('repair');
+  if (c.adminAddition !== undefined) keys.push('adminAddition');
+  return Object.keys(c).sort().join() === keys.sort().join();
+}
+export function assertAdminReceipt(c) {
+  if (c.adminAddition !== undefined && (c.kind !== 'control' || typeof c.adminAddition !== 'string' || !/^[a-f0-9]{64}$/.test(c.adminAddition)))
+    throw new Error('Invalid administrator transition receipt');
+}
 export function deploymentMessage(state) {
+  if (state.cutover) assertAdminReceipt(state.cutover);
   return PREFIX + JSON.stringify({ run: String(state.run), blue: versionId(state.blue), green: versionId(state.green), sha: fullSha(state.sha), unsafe: Boolean(state.unsafe), exposed: Boolean(state.exposed), status: state.status, ...(state.native ? { native: state.native } : {}), ...(state.cutover ? { cutover: state.cutover } : {}) });
 }
 export function deploymentState(deployment) {
@@ -86,7 +99,8 @@ export function deploymentState(deployment) {
     if (!state.native || c.schema !== 1 || !/^[a-f0-9]{64}$/.test(c.blueRuntimeSha ?? '') ||
         (c.kind === 'control' ? c.blueRuntimeSha !== state.native.runtimeSha : c.kind !== undefined || c.blueRuntimeSha === state.native.runtimeSha) || state.unsafe ||
         !['draining', 'warming', 'repair-draining', 'repair-warming', 'recover-draining-blue', 'recover-draining-green', 'recover-draining-recovery', 'recover-warming'].includes(c.phase) ||
-        !/^[a-f0-9]{40}$/.test(c.nativeSource ?? '') || Object.keys(c).sort().join() !== ['blueRuntimeSha',...(c.kind==='control'?['kind']:[]),'nativeSource','phase','recovery',...(c.repair?['repair']:[]),'schema'].join()) throw new Error('Invalid remote native cutover receipt');
+        !/^[a-f0-9]{40}$/.test(c.nativeSource ?? '') || !validCutoverFields(c)) throw new Error('Invalid remote native cutover receipt');
+    assertAdminReceipt(c);
     const r=c.repair;
     if(r!==undefined&&(!r||Object.keys(r).sort().join()!=='generation,slot'||!Number.isSafeInteger(r.slot)||r.slot<0||r.slot>=8||!Number.isSafeInteger(r.generation)||r.generation<1||r.generation>=Number.MAX_SAFE_INTEGER)||c.phase.startsWith('repair-')&&!r)throw new Error('Invalid remote blocked-slot recovery receipt');
     versionId(c.recovery);

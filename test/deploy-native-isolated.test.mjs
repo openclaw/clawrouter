@@ -8,6 +8,7 @@ import { createApi } from '../scripts/deploy-train-api.mjs';
 import { createNativeControl } from '../scripts/deploy-native-cutover.mjs';
 import { qualifyNativeCutover, verifyIsolatedOwners, main } from '../scripts/qualify-native-cutover.mjs';
 import { smokeNativeCutover } from '../scripts/smoke-native-cutover.mjs';
+import { adminEmailSetting, adminAdditionDigest } from '../scripts/deploy-train-runtime.mjs';
 import { deploymentState } from '../scripts/deploy-train-policy.mjs';
 import { uploadMessage } from '../scripts/deploy-train-secrets.mjs';
 import { nativeVersion } from './helpers/deploy-native-fixture.mjs';
@@ -115,6 +116,19 @@ test('control qualification is purpose-bound, recovers equal payloads and bounds
   assert.equal(receipt.observations.length,64);assert.ok(receipt.observationCount>280);
   assert.equal(receipt.observations.at(-1).phase,'recovered');assert.ok(receipt.observations.at(-1).inspection.every(o=>o.artifactProtocol===1));
   await assert.rejects(qualifyNativeCutover({...f,mode:'recover'}),/receipt/);
+});
+test('isolated administrator change runs the candidate and recovers the original administrators', async () => {
+  const f = fixture(), prior = 'first@example.invalid', next = `${prior},second@example.invalid`;
+  const snapshot = f.control.snapshot;
+  f.control.snapshot = async version => snapshot(version === green ? blue : version);
+  f.versions[green].annotations['workers/message'] = f.versions[recovery].annotations['workers/message'];
+  for (const id of [blue,green,recovery]) f.versions[id].resources.bindings.push({name:adminEmailSetting,type:'plain_text',text:id === green ? next : prior});
+  const seen = [];
+  const receipt = await qualifyNativeCutover({...f, kind:'control', mode:'fail-smoke', adminAddition:adminAdditionDigest(prior,next),
+    smoke: async id => seen.push((await f.api.version(id)).resources.bindings.find(b=>b.name===adminEmailSetting).text)});
+  assert.equal(receipt.result, 'failure-recovered');
+  assert.deepEqual(seen, [next,prior]);
+  assert.doesNotMatch(JSON.stringify(receipt), /@example/);
 });
 test('deliberate smoke failure exercises ordered recovery, foreign ownership cannot be overwritten',async()=>{
   const f=fixture();assert.equal((await qualifyNativeCutover({...f,mode:'fail-smoke'})).result,'failure-recovered');

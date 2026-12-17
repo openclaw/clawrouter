@@ -7,6 +7,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { prepareNativeUpload, nativeUploadConfig } from '../scripts/deploy-train-artifacts.mjs';
+import { verifyLargeHttpRelease } from '../scripts/prepare-large-http-release.mjs';
+import { isolatedReleaseConfig } from '../scripts/deploy-release-qualification.mjs';
+import { prepareNativeRehearsal } from '../scripts/prepare-native-rehearsal.mjs';
+import { buildLargeHttp } from '../scripts/build-large-http.mjs';
 import { nativeVersion } from './helpers/deploy-native-fixture.mjs';
 import { uploadMessage } from '../scripts/deploy-train-secrets.mjs';
 
@@ -91,3 +95,39 @@ for (const [name, mutate] of Object.entries({
     assert.equal(f.state.releaseManifest, undefined);
   });
 }
+
+test('an admin append freezes separate candidate and recovery settings with the same native payload', async t => {
+  const dir = await mkdtemp(join(process.cwd(), '.admin-transition-'));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const f = await artifactFixture(dir);
+  const build = join(dir, 'actual');
+  const manifest = await buildLargeHttp(build);
+  const prior = 'owner@example.com, CoOwner@example.com', added = prior + ',new@example.com';
+  f.blue.resources.bindings.push({name:'CLAWROUTER_ACCESS_ADMIN_EMAILS', type:'plain_text', text:prior});
+  f.blue.annotations['workers/tag'] = f.state.sha;
+  f.blue.annotations['workers/message'] = uploadMessage({run:'122', blue:'99999999-9999-9999-9999-999999999999', sha:f.state.sha, native:{schema:1,runtimeSha:manifest.runtime.sha256}});
+  const text = (await readFile(f.configPath, 'utf8')).replaceAll(join(dir, '.wrangler/large-http'), build)
+    .replace(/^(?:\[\[routes\]\])[\s\S]*?(?=^\[)/m, '');
+  await writeFile(f.configPath, text + `CLAWROUTER_ACCESS_ADMIN_EMAILS = "${added}"\n`);
+  await prepareNativeUpload({...f, mode:'auto'});
+  assert.equal(f.state.mode, 'native-control');
+  assert.match(f.state.cutover.adminAddition, /^[a-f0-9]{64}$/);
+  assert.doesNotMatch(JSON.stringify(f.state), /@example/);
+  const active = await nativeUploadConfig(f.state, {account:'a'.repeat(32)});
+  const undo = (await verifyLargeHttpRelease(f.state.recoveryReleaseManifest)).stages.green.path;
+  assert.notEqual(active, undo);
+  const worker = 'clawrouter-native-qualification-abcdef012345';
+  const previousAdminEmails = 'prior@example.invalid', adminEmails = previousAdminEmails + ',added@example.invalid';
+  const configPath = await isolatedReleaseConfig({configPath:f.configPath, path:join(dir,'isolated.toml'), adminEmails,
+    target:{worker, origin:`https://${worker}.fixture.workers.dev`}, kvId:'c'.repeat(32), adminSha:'d'.repeat(64),
+    identity:{worker, account:'a'.repeat(32), container:worker+'-large-http', usage:worker+'-usage', dlq:worker+'-dlq', bucket:worker+'-content'}});
+  const rehearsal = await prepareNativeRehearsal({configPath, directory:join(dir,'isolated'), controlSource:f.state.sha,
+    nativeSource:f.state.cutover.nativeSource, blueRuntimeSha:manifest.runtime.sha256, previousAdminEmails, baselineSettings:f.state.baselineSettings});
+  const isolatedGreen = (await verifyLargeHttpRelease(rehearsal.green)).stages.green.path;
+  assert.equal(rehearsal.initialControlSource, f.state.sha);
+  for (const [path, expected] of [[active,added],[undo,prior],[rehearsal.blue,previousAdminEmails],
+    [isolatedGreen,adminEmails],[rehearsal.recovery,previousAdminEmails]]) {
+    const body = await readFile(path,'utf8');
+    assert.equal(body.split('\n').filter(l=>l.startsWith('CLAWROUTER_ACCESS_ADMIN_EMAILS = ')).join(''), `CLAWROUTER_ACCESS_ADMIN_EMAILS = "${expected}"`);
+  }
+});

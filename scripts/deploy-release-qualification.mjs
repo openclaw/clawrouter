@@ -11,7 +11,7 @@ import { qualificationIdentity, createIsolatedResources, observeResource, saveRe
 import { createApi } from './deploy-train-api.mjs';
 import { createNativeControl, observeNativeControl, nativeWarm, nativeRepairSlot } from './deploy-native-cutover.mjs';
 import { isolatedNativeTarget } from './deploy-native-target.mjs';
-import { nativeReceipt } from './deploy-train-runtime.mjs';
+import { adminAdditionDigest, adminEmailSetting, nativeReceipt } from './deploy-train-runtime.mjs';
 import { stableVersion } from './deploy-train-policy.mjs';
 import { uploadMessage } from './deploy-train-secrets.mjs';
 import { nativeControlDigest } from './deploy-native-qualification.mjs';
@@ -45,7 +45,7 @@ export async function seedBlockedBaseline({target,version,runtimeSha,control,ass
 
 // Project a rendered production configuration, replacing EVERY persistent owner
 // and public/admin origin. Never copy provider/Access credentials into the canary.
-export async function isolatedReleaseConfig({ configPath, path, identity, target, kvId, adminSha }) {
+export async function isolatedReleaseConfig({ configPath, path, identity, target, kvId, adminSha, adminEmails }) {
   const {getStaticTOMLValue,parseTOML} = createRequire(resolve('package.json'))('toml-eslint-parser');
   let text = await readFile(configPath,'utf8');
   const config = getStaticTOMLValue(parseTOML(text));
@@ -55,6 +55,7 @@ export async function isolatedReleaseConfig({ configPath, path, identity, target
       config.containers?.length !== 1 || config.durable_objects?.bindings?.some(x => x.script_name)) throw new Error('Unsupported isolated owner projection; implement and test this deployment transition');
   const vars = Object.fromEntries(Object.entries(config.vars ?? {}).filter(([name]) => name.startsWith('LARGE_HTTP_')));
   Object.assign(vars,{LARGE_HTTP_ORIGIN:target.origin,LARGE_HTTP_TESTING:'1',CLAWROUTER_PUBLIC_ORIGIN:target.origin,CLAWROUTER_ADMIN_TOKEN_SHA256:adminSha,CLAWROUTER_CONTENT_RETENTION_DEFAULT:'false'});
+  if (adminEmails !== undefined) vars[adminEmailSetting] = adminEmails;
   text = text.replace(/^name\s*=\s*"clawrouter-edge"\s*$/m,'name = '+JSON.stringify(identity.worker))
     .replace(/^name\s*=\s*"clawrouter-edge-large-http"\s*$/m,'name = '+JSON.stringify(identity.container))
     .replace(/^workers_dev\s*=.*$/m,'workers_dev = true').replace(/^preview_urls\s*=.*$/m,'preview_urls = false')
@@ -85,6 +86,9 @@ async function upload({api,config,state,env,execute,record}) {
   });
 }
 export async function qualifyRelease({ state, stage = 'release', env = process.env, execute = command, resources: suppliedResources, prepare = prepareNativeRehearsal, client, exercise = qualifyNativeCutover }) {
+  const previousAdminEmails = state.cutover.adminAddition ? 'prior@example.invalid' : undefined;
+  const adminEmails = previousAdminEmails && `${previousAdminEmails},added@example.invalid`;
+  const adminAddition = adminEmails && adminAdditionDigest(previousAdminEmails, adminEmails);
   const directory = resolve(env.TRAIN_EVIDENCE_DIRECTORY || 'release-evidence'), root = join(directory,'private',stage), publicPath = join(directory,'public','qualification-'+stage+'.json');
   await mkdir(root,{recursive:true,mode:0o700});
   const identity = qualificationIdentity(env,stage), operations = [];
@@ -112,9 +116,9 @@ export async function qualifyRelease({ state, stage = 'release', env = process.e
       target = await resources.target(); const owners=await resources.provision();
       const admin=randomBytes(32).toString('hex');
       isolatedEnv={...env,CLAWROUTER_WORKER_NAME:target.worker,CLAWROUTER_BASE_URL:target.origin,CLAWROUTER_NATIVE_ADMIN_TOKEN:admin,CF_ACCESS_CLIENT_ID:'',CF_ACCESS_CLIENT_SECRET:''};
-      const rendered = await isolatedReleaseConfig({configPath:'.wrangler.generated.toml',path:join(root,'source.toml'),identity,target,kvId:owners.kvId,adminSha:hash(admin)});
-      preparation=await prepare({configPath:rendered,directory:join(root,'package'),nativeSource:state.cutover.nativeSource,blueRuntimeSha:state.cutover.blueRuntimeSha,controlSource:state.deployedSha,baselineSettings:state.baselineSettings});
-      if (stage==='bridge' || state.cutover.kind==='control') preparation={...preparation,greenRuntimeSha:preparation.blueRuntimeSha,green:preparation.old};
+      const rendered = await isolatedReleaseConfig({configPath:'.wrangler.generated.toml',path:join(root,'source.toml'),identity,target,kvId:owners.kvId,adminSha:hash(admin),adminEmails});
+      preparation=await prepare({configPath:rendered,directory:join(root,'package'),nativeSource:state.cutover.nativeSource,blueRuntimeSha:state.cutover.blueRuntimeSha,controlSource:state.deployedSha,baselineSettings:state.baselineSettings,previousAdminEmails});
+      if (!adminAddition && (stage==='bridge' || state.cutover.kind==='control')) preparation={...preparation,greenRuntimeSha:preparation.blueRuntimeSha,green:preparation.old};
       assert.equal(preparation.greenRuntimeSha,state.native.runtimeSha);
       const path=join(root,'preparation.json');await writeFile(path,JSON.stringify(preparation),{flag:'wx',mode:0o600});
       api=createApi({env:isolatedEnv,target});controller=createNativeControl({env:isolatedEnv,target});
@@ -173,7 +177,7 @@ export async function qualifyRelease({ state, stage = 'release', env = process.e
     const blocked=await seedBlockedBaseline({target,version:ids.blue,runtimeSha:state.cutover.blueRuntimeSha,control:controller,admin:isolatedEnv.CLAWROUTER_NATIVE_ADMIN_TOKEN,
       assertOwnership:async()=>assert.equal((await api.latest()).id,fixtureOwner.id)});
     receipt.cases.blockedUpgrade={...receipt.cases.blockedUpgrade,fixture:blocked};await save();
-    const controllerReceipt=await exercise({api,control:controller,target,sha:state.sha,ids,mode:'fail-smoke',kind:state.cutover.kind,save:value=>{receipt.controller=value;},smoke:async version=>{
+    const controllerReceipt=await exercise({api,control:controller,target,sha:state.sha,ids,mode:'fail-smoke',kind:state.cutover.kind,adminAddition,save:value=>{receipt.controller=value;},smoke:async version=>{
       if(version===ids.green){
         const s=await controller.snapshot(version),retired=s.retired?.find(x=>x.slot===blocked.slot);
         assert.equal(retired?.generation,blocked.generation);assert.equal(retiredHistory(retired),blocked.historySha256);

@@ -28,7 +28,7 @@ export async function uploadVersion(state, env = process.env, recovery = false) 
   const uploadState = recovery ? { ...state, nativeSource: state.cutover.nativeSource, native: { schema: 1, runtimeSha: state.cutover.blueRuntimeSha }, releaseManifest: state.recoveryReleaseManifest, releaseManifestSha256: state.recoveryReleaseManifestSha256 } : state;
   const config = await nativeUploadConfig(uploadState, { account: env.CLOUDFLARE_ACCOUNT_ID });
   const args = ['exec', 'wrangler', 'versions', 'upload', '--config', config, '--tag', state.sha, '--message', uploadMessage(uploadState)];
-  const output = await command(args, { env, timeout: 12 * 60_000 });
+  const output = await command(args, { env, timeout: 12 * 60_000, quiet: Boolean(state.cutover?.adminAddition) });
   const matches = [...output.matchAll(/(?:Worker|Current) Version ID:\s*([a-f0-9-]{36})/gi)];
   if (matches.length !== 1) throw new Error('Upload did not return one unambiguous version ID');
   return versionId(matches[0][1]);

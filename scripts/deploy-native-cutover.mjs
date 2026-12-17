@@ -188,7 +188,7 @@ export function createNativeControl({ env = process.env, fetchImpl = fetch, wait
 function sameOwner(remote, state) {
   return remote?.run === String(state.run) && remote.blue === state.blue && remote.green === state.green && remote.sha === state.sha &&
     remote.native?.runtimeSha === state.native?.runtimeSha && remote.cutover?.blueRuntimeSha === state.cutover?.blueRuntimeSha && remote.cutover?.recovery === state.cutover?.recovery && remote.cutover?.nativeSource === state.cutover?.nativeSource && remote.cutover?.kind === state.cutover?.kind&&
-    remote.cutover?.repair?.slot===state.cutover?.repair?.slot&&remote.cutover?.repair?.generation===state.cutover?.repair?.generation;
+    remote.cutover?.adminAddition===state.cutover?.adminAddition && remote.cutover?.repair?.slot===state.cutover?.repair?.slot&&remote.cutover?.repair?.generation===state.cutover?.repair?.generation;
 }
 async function owned(api, state) {
   const latest = await api.latest(), remote = deploymentState(latest);

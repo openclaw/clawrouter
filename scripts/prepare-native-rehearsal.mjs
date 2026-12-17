@@ -11,7 +11,7 @@ import {isolatedNativeTarget} from './deploy-native-target.mjs';
 import {fullSha} from './deploy-train-policy.mjs';
 import {nativeControlDigest} from './deploy-native-qualification.mjs';
 import {prepareNativeBaseline} from './build-native-baseline.mjs';
-export async function prepareNativeRehearsal({configPath,directory,nativeSource,blueRuntimeSha,controlSource,baselineSettings,minutes=60}){
+export async function prepareNativeRehearsal({configPath,directory,nativeSource,blueRuntimeSha,controlSource,baselineSettings,previousAdminEmails,minutes=60}){
  fullSha(nativeSource);
  if(!/^[a-f0-9]{64}$/.test(blueRuntimeSha)||!Number.isSafeInteger(minutes)||minutes<15||minutes>60)throw Error('Invalid rehearsal bounds');
  const source=await readFile(configPath,'utf8'),config=getStaticTOMLValue(parseTOML(source));
@@ -33,7 +33,7 @@ export async function prepareNativeRehearsal({configPath,directory,nativeSource,
  const rendered=join(root,'source.toml');await writeFile(rendered,text,{flag:'wx',mode:0o600});
  const state={sha,cutover:{nativeSource,blueRuntimeSha}};
  // Freeze assets only AFTER both exact payloads exist, so inventories agree.
- await prepareNativeRecovery({state,configPath:rendered,directory:join(root,'old-release'),syntheticRehearsal:true});
+ await prepareNativeRecovery({state,configPath:rendered,directory:join(root,'old-release'),syntheticRehearsal:true,previousAdminEmails});
  const green=await prepareLargeHttpRelease({configPath:rendered,directory:join(root,'green-release')});
  const old=await verifyLargeHttpRelease(state.recoveryReleaseManifest);await verifyLargeHttpRelease(green.path);
  let baseline;

@@ -12,7 +12,7 @@ import { runTrain } from '../scripts/deploy-train.mjs';
 import { recoverRemote } from '../scripts/deploy-train-recover.mjs';
 import { assertNativeQualification, nativeControlDigest, nativeControlFiles } from '../scripts/deploy-native-qualification.mjs';
 import { uploadMessage, assertSecretLineage } from '../scripts/deploy-train-secrets.mjs';
-import { assertCutoverReceipt, nativeSource } from '../scripts/deploy-train-runtime.mjs';
+import { adminAdditionDigest, adminEmailSetting, assertCutoverReceipt, nativeSource } from '../scripts/deploy-train-runtime.mjs';
 
 const blue = '11111111-1111-1111-1111-111111111111', green = '22222222-2222-2222-2222-222222222222';
 const recovery = '33333333-3333-3333-3333-333333333333';
@@ -67,6 +67,47 @@ test('control adoption requires equal bytes, preserves native source and survive
   assert.equal(deploymentState(f.latest).cutover.kind,'control');assert.equal(f.latest.versions[0].version_id,recovery);
   delete f.state.cutover.kind;assert.throws(()=>assertCutoverReceipt(f.state),/receipt/);
   f.state.cutover.kind='control';f.state.native.runtimeSha=runtime;assert.throws(()=>assertCutoverReceipt(f.state),/receipt/);
+});
+test('admin addition pins the exact membership change, preserves recovery and rejects unrelated drift', async () => {
+  const prior = "o'connor@example.com, Second@example.com", next = prior + ',added@example.com';
+  const boundary = 'a'.repeat(308) + '@example.com';
+  assert.equal(boundary.length, 320);
+  assert.doesNotThrow(() => adminAdditionDigest(prior, `${prior},${boundary}`));
+  for (const bad of ['example.com', '*,person@example.com', '*@example.com', `${prior},`, `x${boundary}`])
+    assert.throws(() => adminAdditionDigest(bad, `${bad},new@example.com`), /exactly one/);
+  for (const invalid of [undefined, 'first@example.com', 'added@example.com,' + prior,
+    prior + ',second@example.com', prior + ',*@example.com', next + ',another@example.com',
+    `${prior},x${boundary}`, prior + ',with space@example.com', prior + ',example.com'])
+    assert.throws(() => adminAdditionDigest(prior, invalid), /exactly one/);
+  const setup = async () => {
+    const f = fixture();
+    f.state.native.runtimeSha = oldRuntime;
+    Object.assign(f.state.cutover, {kind:'control', adminAddition:adminAdditionDigest(prior, next)});
+    for (const id of [blue, green, recovery]) {
+      const v = await f.api.version(id);
+      v.resources.bindings.push({name:adminEmailSetting, type:'plain_text', text:id === green ? next : prior});
+      if (id === green) v.annotations['workers/message'] = uploadMessage(f.state);
+    }
+    const snapshot = f.control.snapshot;
+    f.control.snapshot = async version => snapshot(version === green ? blue : version);
+    return f;
+  };
+  for (const [id, field, text] of [[green,adminEmailSetting,prior + ',other@example.com'],
+    [recovery,adminEmailSetting,next], [green,'LARGE_HTTP_TENANT_LIMIT','3']]) {
+    const f = await setup();
+    (await f.api.version(id)).resources.bindings.find(b => b.name === field).text = text;
+    await assert.rejects(runNativeCutover(f), /transition|bindings changed/);
+    assert.deepEqual(f.events, []);
+  }
+  const f = await setup();
+  await assert.rejects(runNativeCutover({...f, smoke: async () => { throw new Error('stop after switch'); }}), /stop after switch/);
+  const remote = deploymentState(f.latest);
+  assert.equal(remote.cutover.adminAddition, f.state.cutover.adminAddition);
+  assert.doesNotMatch(JSON.stringify(f.latest), /@example/);
+  assert.ok(Buffer.byteLength(deploymentMessage(remote)) <= 1000);
+  await recoverRemote(f.api, f.state.run, {control:f.control, now:f.now, wait:f.wait});
+  assert.equal(f.latest.versions[0].version_id, recovery);
+  assert.equal(deploymentState(f.latest).status, 'rolled-back');
 });
 test('pool or one old slot capability cannot authorize reopen; pending evidence is sanitized',async()=>{
   const legacy=attested(snapshot());delete legacy.control.artifactProtocol;for(const o of legacy.inspection)delete o.artifactProtocol;
