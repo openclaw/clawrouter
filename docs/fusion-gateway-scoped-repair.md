@@ -111,10 +111,22 @@ Budget for the whole repair group. In CLI configuration, set this limit under
 Set `workerRepairSource: 'candidate'` to build compiler/test repair prompts from
 the rejected combined candidate. Line numbers, anchors and source digests then
 refer to that candidate, matching the verifier's diagnostic locations. The
-repair sees its full assigned file even if its initial request used source
-windows; `readOnlyPaths` still selects the visible context, using current
+repair sees its full assigned file by default, even if its initial request used
+source windows; `readOnlyPaths` still selects the visible context, using current
 candidate siblings. It receives fresh candidate context instead of the prior
 original-coordinate edit response. The default is `'original'`.
+
+For candidate-source repairs, the verifier may return
+`workerRepair: {path, feedback, sourceWindows: [{startLine, endLine}]}` to show
+only the relevant portions of that verified candidate. Batch `workerRepairs`
+accepts the same field per path. Windows use inclusive, one-based candidate
+line numbers, must be ordered and non-overlapping, and are limited to 32 ranges
+per hint. The runner validates and snapshots them before another model call.
+Return fresh windows for each repair round when earlier edits move lines.
+Omitting the field preserves full-file context; original-source repair rejects
+window hints because their coordinates would be ambiguous. File ownership,
+exact-source edit admission, budgets and complete-candidate verification keep
+their existing rules.
 
 Each returned patch is checked against that candidate, then converted back to
 an original-coordinate edit before composition. Passing siblings keep their
