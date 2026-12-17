@@ -31,9 +31,11 @@ control function lets accept-all and reject-all implementations demonstrate
 that the probe discriminates both sides of the requirement. Candidate source,
 profile, runtime and cleanup are bound by the same receipts as the trace profile.
 
-The included pair was sealed after local package/public checks. Its full
-repository acceptance must come from a completed hosted report. Package-level
-cost results alone do not establish that acceptance.
+The included pair was sealed after local package/public checks. Both candidates
+passed full-repository original and canonical grading in
+[run 49954222112](https://github.com/openclaw/clawrouter/actions/runs/49954222112).
+The [development report](mapping-development-results.md) separates that evidence
+from package-only follow-ups and cost estimates.
 
 The canonical mapping patch adds a test to a file that also contains audited
 random-name test groups. Canonical phases therefore use a separately pinned
