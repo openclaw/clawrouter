@@ -389,7 +389,9 @@ async function runScopedRepair({ transport, pricing, ledger, trialId, task, orig
             edits: admit(row, roster[i].path, phase, workerEditLimits[i]) }));
           if (resumedBatches) admissions.push(...resumedBatches.map(batch => ({id: batch.id, phase: 'resumed-initial',
             path: batch.path, status: 'admitted', recoveredEdits: 0})));
+          let combinedCandidate = null;
           const combine = async checkPhase => {
+            combinedCandidate = null;
             try {
               const incomplete = batches.flatMap((batch, index) => batch.edits === null ? [index] : []);
               const verifyCompleted = verifyCompletedWorkersOnTruncation && incomplete.length > 0
@@ -399,7 +401,11 @@ async function runScopedRepair({ transport, pricing, ledger, trialId, task, orig
               return await composeScopedEdits({ task: frozenTask, originals: source, expectedDigests: digests,
                 relocateUniqueSearch, workers: verifyCompleted
                   ? batches.map(batch => batch.edits === null ? {...batch, edits: []} : batch) : batches,
-                verify: async files => (await check(files, checkPhase, callSignal, omittedWorkerIds)).passed });
+                verify: async files => {
+                  const tests = await check(files, checkPhase, callSignal, omittedWorkerIds);
+                  combinedCandidate = {files: structuredClone(files), tests};
+                  return tests.passed;
+                } });
             } catch (error) {
               // Shared payload overflow rejects the batch, not its paid accounting.
               if (error?.code !== 'ERR_ASSERTION' || error.message.split('\n')[0] !== 'edit_payload_too_large') throw error;
@@ -461,8 +467,9 @@ async function runScopedRepair({ transport, pricing, ledger, trialId, task, orig
             }
             combined = await combine(repairPhase);
           }
-          return { artifact: combined.files ? { files: combined.files } : null,
-            tests: combined.files ? verifications.at(-1) : null, costMicros };
+          const evaluated = combinedCandidate?.tests.kind !== 'compile-failed' ? combinedCandidate : null;
+          return { artifact: evaluated ? { files: evaluated.files } : null,
+            tests: evaluated?.tests ?? null, costMicros };
         }
         let edits = admit(group.receipts[0], null, phase);
         if (edits === null) return { artifact: null, tests: null, costMicros: group.costMicros };

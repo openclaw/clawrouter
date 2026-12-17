@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Preserve successful compilation in scoped Fusion cascade summaries when a complete candidate fails runtime checks.
+
 - Let scoped Fusion CLI jobs omit the final fallback and retain a complete failed initial candidate for inspection or later repair.
 
 - Let candidate-based Fusion worker repairs include a bounded read-only comparison with the original source to preserve existing behavior.
