@@ -95,3 +95,40 @@ test('rejects editable files beyond the downstream per-file limit even with smal
     readOnlyPaths: state.readOnlyPaths}).execute({...state.action, selectors: ['src/main.go:1-1', 'src/main_test.go']});
   assert.throws(() => createDiscoveryRepairPlan({...state, maxSourceBytes: 512 * 1024}), /invalid_edit_path_or_size/);
 });
+
+test('opt-in read-only windows omit unrelated bytes while retaining original coordinates and source hashes', () => {
+  const state = fixture();
+  state.files[1].content = 'unrelated\nfirst\nomitted\nlast\n';
+  state.selection = new SourceDiscovery({files: state.files, sourceRevision: state.sourceRevision,
+    readOnlyPaths: state.readOnlyPaths}).execute({...state.action,
+    selectors: ['src/main.go', 'src/main_test.go:4-4', 'src/main_test.go:2-2']});
+  const plan = createDiscoveryRepairPlan({...state, readOnlyContext: 'selected-windows'});
+  assert.equal(plan.contextFiles[0].content,
+    '// Original source lines 2-2 (read-only excerpt)\n2|first\n\n// Original source lines 4-4 (read-only excerpt)\n4|last\n');
+  assert.deepEqual(plan.originals, [state.files[0]]);
+  assert.equal(plan.expectedDigests['src/main.go'], state.selection.sourceHashes['src/main.go']);
+  assert.equal(plan.binding.sourceManifestSha256, state.selection.sourceManifestSha256);
+  assert.equal(plan.binding.readOnlyContext, 'selected-windows');
+  assert.match(plan.binding.contextSha256, /^[a-f0-9]{64}$/);
+  assert.ok(Object.isFrozen(plan.contextFiles[0]));
+});
+
+test('projected limits include labels and keep fallback originals complete', () => {
+  const state = fixture(); state.files[1].content = 'x'.repeat(2000) + '\nsmall\n';
+  state.selection = new SourceDiscovery({files: state.files, sourceRevision: state.sourceRevision,
+    readOnlyPaths: state.readOnlyPaths}).execute({...state.action, selectors: ['src/main.go', 'src/main_test.go:2-2']});
+  assert.doesNotThrow(() => createDiscoveryRepairPlan({...state, readOnlyContext: 'selected-windows', maxSourceBytes: 1024}));
+  assert.throws(() => createDiscoveryRepairPlan({...state, readOnlyContext: 'unknown'}), /invalid_discovery_handoff/);
+  state.files[0].content = 'x'.repeat(2000) + '\nsmall\n';
+  state.selection = new SourceDiscovery({files: state.files, sourceRevision: state.sourceRevision,
+    readOnlyPaths: state.readOnlyPaths}).execute({...state.action, selectors: ['src/main.go:2-2', 'src/main_test.go:2-2']});
+  assert.throws(() => createDiscoveryRepairPlan({...state, readOnlyContext: 'selected-windows', maxSourceBytes: 1024}), /discovery_handoff_source_limit/);
+});
+
+test('source budget includes rendered line-label overhead', () => {
+  const state = fixture(); state.files[1].content = 'x\n'.repeat(200);
+  state.selection = new SourceDiscovery({files: state.files, sourceRevision: state.sourceRevision,
+    readOnlyPaths: state.readOnlyPaths}).execute(state.action);
+  assert.doesNotThrow(() => createDiscoveryRepairPlan({...state, maxSourceBytes: 1024}));
+  assert.throws(() => createDiscoveryRepairPlan({...state, readOnlyContext: 'selected-windows', maxSourceBytes: 1024}), /discovery_handoff_source_limit/);
+});

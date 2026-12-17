@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Let Fusion handoffs send only discovered read-only source windows while retaining full editable sources and source hashes.
+
 - Grade sealed Fusion Go candidate pairs against original, public and canonical tests on one qualified hosted runtime.
 
 - Let Fusion source discovery use bounded, explicitly declared public requirements alongside unchanged issue inputs.
