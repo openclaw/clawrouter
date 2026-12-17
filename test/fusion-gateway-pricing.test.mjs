@@ -294,3 +294,76 @@ test('DeepSeek cache aliases reject missing, invalid and conflicting counters', 
   const value = receipt(); Object.assign(value.usage, {prompt_cache_hit_tokens: 10, prompt_cache_miss_tokens: 70});
   assert.throws(() => pin().estimate(value), /usage_unqualified/);
 });
+
+function mistralCatalog() {
+  const source = catalog(), provider = source.providers[0], model = provider.models[0];
+  provider.id = 'mistral'; model.id = provider.offers[0].modelId = 'mistral/model';
+  model.pricing = { ...pricing(), inputMicrosPerMillion: 150000, outputMicrosPerMillion: 600000,
+    cachedInputMicrosPerMillion: null, cacheWriteInputMicrosPerMillion: null,
+    maxInputTokens: 262144, defaultMaxOutputTokens: 65536, longContext: null };
+  delete model.pricing.serviceTiers;
+  return source;
+}
+function mistralUsage(tier = 'standard') {
+  return { prompt_tokens: 15339, completion_tokens: 128, total_tokens: 15467,
+    prompt_tokens_details: { cached_tokens: 0 }, completion_tokens_details: { reasoning_tokens: 0 }, service_tier: tier };
+}
+
+test('Mistral standard usage settles through transport and group accounting at the flat tariff', async () => {
+  const estimator = createGatewayCatalogPricing({ catalog: mistralCatalog(), models: ['mistral/model'] });
+  const transport = createGatewayTransport({ baseUrl: 'https://router.example', apiKey: 'test-key', fetcher: async () => Response.json({
+    model: 'model', usage: mistralUsage(), choices: [{ message: { role: 'assistant', content: '{}' }, finish_reason: 'stop' }],
+  }, { headers: { 'x-clawrouter-upstream-provider': 'mistral' } }) });
+  const ledger = new SpendLedger({ trialBudgetMicros: 100000, campaignBudgetMicros: 100000, priorCostMicros: 0 }, async () => {});
+  const invoke = createGatewayWorkerInvoker({ transport, ledger, trialId: 'mistral-standard', ...estimator });
+  const result = await invoke([{ id: 'critic', body: { model: 'mistral/model', messages: [{ role: 'user', content: 'review '.repeat(3000) }], max_completion_tokens: 2048 } }]);
+  assert.equal(result.costMicros, 2378);
+  assert.equal(ledger.attempts[0].costMicros, 2378);
+  assert.equal(ledger.attempts[0].gateway.serviceTier, 'standard');
+  assert.equal(ledger.blocked, false);
+});
+
+test('Mistral nested tiers cannot hide unsupported or conflicting tariff evidence', () => {
+  const estimator = createGatewayCatalogPricing({ catalog: mistralCatalog(), models: ['mistral/model'] });
+  const used = { model: 'mistral/model', reportedModel: 'model', metadata: { provider: 'mistral' }, serviceTier: 'standard', usage: mistralUsage() };
+  for (const tier of ['priority', 'auto', '', 0, {}, null]) {
+    assert.throws(() => estimator.estimate({ ...used, serviceTier: tier, usage: mistralUsage(tier) }), /tier_unqualified/);
+  }
+  assert.throws(() => estimator.estimate({ ...used, serviceTier: null }), /tier_unqualified/);
+  assert.throws(() => estimator.estimate({ ...used, serviceTier: 'priority' }), /tier_unqualified/);
+  const ordinary = receipt(); ordinary.usage.service_tier = 'default';
+  assert.throws(() => pin().estimate(ordinary), /usage_unqualified/);
+});
+
+test('Mistral unpriced priority usage retains its reservation and prevents another dispatch', async () => {
+  const estimator = createGatewayCatalogPricing({ catalog: mistralCatalog(), models: ['mistral/model'] });
+  let calls = 0;
+  const transport = createGatewayTransport({ baseUrl: 'https://router.example', apiKey: 'test-key', fetcher: async () => {
+    calls++;
+    return Response.json({ model: 'model', usage: mistralUsage('priority'), choices: [{ message: { role: 'assistant', content: '{}' }, finish_reason: 'stop' }] },
+      { headers: { 'x-clawrouter-upstream-provider': 'mistral' } });
+  } });
+  const ledger = new SpendLedger({ trialBudgetMicros: 100000, campaignBudgetMicros: 100000, priorCostMicros: 0 }, async () => {});
+  const invoke = createGatewayWorkerInvoker({ transport, ledger, trialId: 'mistral-priority', ...estimator });
+  const request = [{ id: 'critic', body: { model: 'mistral/model', messages: [{ role: 'user', content: 'review '.repeat(3000) }], max_completion_tokens: 2048 } }];
+  await assert.rejects(invoke(request), /accounting_failed/);
+  const retained = structuredClone(ledger.attempts);
+  await assert.rejects(invoke(request));
+  assert.equal(calls, 1);
+  assert.equal(ledger.blocked, true);
+  assert.equal(ledger.attempts[0].costMicros, null);
+  assert.deepEqual(ledger.attempts, retained);
+});
+
+
+test('Mistral declared tier cards keep priority pricing distinct from standard', () => {
+  const source = mistralCatalog(), price = source.providers[0].models[0].pricing;
+  const card = (id, multiplier) => ({ ...base(multiplier), cachedInputMicrosPerMillion: null,
+    cacheWriteInputMicrosPerMillion: null, id, aliases: [], maxInputTokens: null, longContext: null });
+  price.serviceTiers = [card('standard', 1), card('priority', 2)];
+  const estimator = createGatewayCatalogPricing({ catalog: source, models: ['mistral/model'] });
+  const used = { model: 'mistral/model', reportedModel: 'model', metadata: { provider: 'mistral' },
+    serviceTier: 'standard', usage: mistralUsage() };
+  assert.equal(estimator.estimate(used), 15595);
+  assert.equal(estimator.estimate({ ...used, serviceTier: 'priority', usage: mistralUsage('priority') }), 31190);
+});

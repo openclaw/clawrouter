@@ -282,3 +282,21 @@ test('wire output field selection preserves the neutral input contract and actua
   assert.doesNotThrow(() => client({outputTokenField: 'max_tokens', maxRequestBytes: bytes}).prepare(request()));
   assert.throws(() => client({outputTokenField: 'max_tokens', maxRequestBytes: bytes - 1}).prepare(request()), /gateway_request_limit/);
 });
+
+test('Mistral preserves a nested served tier and rejects conflicting tier reports', async () => {
+  for (const tier of ['standard', 'priority']) {
+    const body = payload(); body.usage.service_tier = tier;
+    const transport = client({ fetcher: async () => response(body) });
+    const result = await transport.send(transport.prepare({ ...request(), model: 'mistral/model' }));
+    assert.equal(result.serviceTier, tier);
+    assert.equal(result.usage.service_tier, tier);
+  }
+  for (const tier of [false, 1, {}, '', 'invalid tier']) {
+    const body = payload(); body.usage.service_tier = tier;
+    const transport = client({ fetcher: async () => response(body) });
+    await assert.rejects(transport.send(transport.prepare({ ...request(), model: 'mistral/model' })), /gateway_invalid_response/);
+  }
+  const body = { ...payload(), service_tier: 'priority' }; body.usage.service_tier = 'standard';
+  const transport = client({ fetcher: async () => response(body) });
+  await assert.rejects(transport.send(transport.prepare({ ...request(), model: 'mistral/model' })), /gateway_invalid_response/);
+});
