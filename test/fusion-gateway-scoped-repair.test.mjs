@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
-import { runGatewayScopedRepair } from '../scripts/fusion-gateway-scoped-repair.mjs';
+import { runGatewayScopedRepair, verificationOutcome } from '../scripts/fusion-gateway-scoped-repair.mjs';
 import { createGatewayTransport } from '../scripts/fusion-gateway-transport.mjs';
 import { SpendLedger } from '../scripts/fusion-agent-benchmark.mjs';
 
@@ -1475,4 +1475,51 @@ test('each candidate repair round validates windows against its newly verified s
   assert.equal(result.files[0].content,'header\nextra\nfixed\n');
   assert.equal(state.requests.length,2);
   assert.equal(state.ledger.total(),10);
+});
+
+test('required compiler evidence rejects a runtime-only success after settling workers', async () => {
+  const state = setup();
+  await assert.rejects(runGatewayScopedRepair({ ...state.config, requireCompilerVerification: true }), /gateway_verification_incomplete/);
+  assert.equal(state.requests.length, 2);
+  assert.equal(state.ledger.total(), 10);
+});
+
+test('required compiler evidence survives scoped verification and compile-failure fallback', async () => {
+  const state = setup({ verify: (_files, { phase }) => phase === 'initial'
+    ? { kind: 'compile-failed', valid: true, passed: false, assertions: 0 }
+    : { valid: true, assertions: 2, passed: true, compilerPassed: true } });
+  const result = await runGatewayScopedRepair({ ...state.config, requireCompilerVerification: true });
+  assert.equal(result.passed, true);
+  assert.equal(result.costMicros, 15);
+  assert.equal(result.verifications[0].compilerPassed, false);
+  assert.equal(result.verifications[1].compilerPassed, true);
+});
+
+test('malformed or contradictory compiler evidence never buys a fallback', async () => {
+  for (const compilerPassed of [null, 'true', false]) {
+    const state = setup({ verify: () => ({ valid: true, assertions: 2, passed: true, compilerPassed }) });
+    await assert.rejects(runGatewayScopedRepair({ ...state.config, requireCompilerVerification: true }), /gateway_verification_incomplete/);
+    assert.equal(state.requests.length, 2);
+  }
+});
+
+test('required compiler verification preserves one targeted compiler repair', async () => {
+  const state = workerRepairSetup(), verify = state.config.verify;
+  state.config.verify = async (...args) => {
+    const result = await verify(...args);
+    return result.passed ? { ...result, compilerPassed: true } : result;
+  };
+  const result = await runGatewayScopedRepair({ ...state.config, requireCompilerVerification: true, repairWorkerOnCompileFailure: true });
+  assert.equal(result.passed, true);
+  assert.equal(state.requests.length, 3);
+  assert.equal(result.costMicros, 15);
+  assert.deepEqual(result.verifications.map(v => v.compilerPassed), [false, true]);
+});
+
+test('compiler evidence is read once when normalizing a verifier result', () => {
+  let reads = 0;
+  const outcome = verificationOutcome({ valid: true, passed: true, assertions: 2,
+    get compilerPassed() { return ++reads === 1; } }, 2, { requireCompilerVerification: true });
+  assert.equal(outcome.compilerPassed, true);
+  assert.equal(reads, 1);
 });
