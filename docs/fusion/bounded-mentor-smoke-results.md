@@ -92,3 +92,7 @@ Go 1.21.13 toolchain. Source mounts were read-only, networking disabled, and all
 capabilities dropped. Their containers and temporary workspaces were verified
 removed. Raw provider receipts remain private; their hashes bind the report but
 do not independently reproduce billing. No default routing or deployment changed.
+
+The [single numbered-window follow-up](numbered-mentor-smoke-results.md) retained
+another rejection: the start line was correct, but the quote and declared end
+line disagreed. It led to deriving the end line in the caller.

@@ -4,14 +4,14 @@ import {SpendLedger} from '../scripts/fusion-agent-benchmark.mjs';
 import {runGatewayMentoredRepair} from '../scripts/fusion-gateway-mentored-repair.mjs';
 import {createGatewayTransport} from '../scripts/fusion-gateway-transport.mjs';
 
-function setup() {
+function setup({answer} = {}) {
   const requests = [];
   const ledger = new SpendLedger({trialBudgetMicros: 1000, campaignBudgetMicros: 1000, priorCostMicros: 0}, async () => {});
   const transport = createGatewayTransport({baseUrl: 'https://router.example', apiKey: 'test-key', fetcher: async (_, options) => {
     const body = JSON.parse(options.body);
     requests.push(body);
     return Response.json({model: 'upstream', service_tier: 'default',
-      choices: [{message: {role: 'assistant', content: '{"findings":[]}'}, finish_reason: 'stop'}],
+      choices: [{message: {role: 'assistant', content: JSON.stringify(answer ? answer(body, requests.length) : {findings: []})}, finish_reason: 'stop'}],
       usage: {prompt_tokens: 2, completion_tokens: 3, total_tokens: 5}});
   }});
   return {requests, config: {transport, ledger, trialId: 'mentor-test',
@@ -90,4 +90,53 @@ test('conclusive failed initial recheck never spends on a mentor', async () => {
     assert.equal(requests.length, 0);
     assert.equal(config.ledger.total(), 0);
   }
+});
+
+
+test('multiline findings derive their end line from the exact quote', async () => {
+  const quote = ['a', 'b', 'c', 'd', 'e', 'f', 'g'].join('\n');
+  const {config, requests} = setup({answer: (body, call) => {
+    if (call === 1) {
+      const schema = body.response_format.json_schema.schema.properties.findings.items;
+      assert.equal(Object.hasOwn(schema.properties, 'endLine'), false);
+      assert.deepEqual(schema.required, ['path', 'startLine', 'quote', 'reason']);
+      return {findings: [{path: 'a.js', startLine: 1, quote, reason: 'Check this region.'}]};
+    }
+    const finding = JSON.parse(body.messages[1].content).findings[0];
+    assert.equal(finding.endLine, 7);
+    assert.equal(finding.quote, quote);
+    return {edits: [{path: 'a.js', startLine: 1, search: 'a\n', replace: 'better\n'}]};
+  }});
+  config.files = [{path: 'a.js', content: quote}];
+  const result = await runGatewayMentoredRepair(config);
+  assert.equal(result.reviewStatus, 'findings');
+  assert.equal(result.findingCount, 1);
+  assert.equal(requests.length, 2);
+  assert.equal(result.files[0].content, 'better\n' + quote.slice(2));
+});
+
+test('derived ranges still reject shifted, oversized and extra-field findings', async () => {
+  for (const finding of [
+    {path: 'a.js', startLine: 2, quote: 'new', reason: 'wrong start'},
+    {path: 'a.js', startLine: 1, quote: 'new\noutside', reason: 'past file end'},
+    {path: 'a.js', startLine: 1, quote: 'new', reason: 'extra range', endLine: 1},
+    {path: 'a.js', startLine: Number.MAX_SAFE_INTEGER, quote: 'new\nnew', reason: 'overflow'},
+  ]) {
+    const {config, requests} = setup({answer: () => ({findings: [finding]})});
+    const result = await runGatewayMentoredRepair(config);
+    assert.equal(result.reviewStatus, 'rejected');
+    assert.equal(requests.length, 1);
+  }
+});
+
+test('exact quotes outside the visible window cannot authorize a revision', async () => {
+  const padding = 'keep\n'.repeat(200);
+  const {config, requests} = setup({answer: () => ({findings: [
+    {path: 'a.js', startLine: 1, quote: 'keep', reason: 'Outside the changed region.'},
+  ]})});
+  config.originals = [{path: 'a.js', content: padding + 'old'}];
+  config.files = [{path: 'a.js', content: padding + 'new'}];
+  const result = await runGatewayMentoredRepair(config);
+  assert.equal(result.reviewStatus, 'rejected');
+  assert.equal(requests.length, 1);
 });

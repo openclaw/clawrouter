@@ -12,9 +12,9 @@ const object = value => value !== null && typeof value === 'object' && !Array.is
 const bytes = value => Buffer.byteLength(JSON.stringify(value));
 const findingsSchema = paths => ({type: 'object', additionalProperties: false, required: ['findings'], properties: {
   findings: {type: 'array', maxItems: 4, items: {type: 'object', additionalProperties: false,
-    required: ['path', 'startLine', 'endLine', 'quote', 'reason'], properties: {
+    required: ['path', 'startLine', 'quote', 'reason'], properties: {
       path: {type: 'string', enum: paths}, startLine: {type: 'integer', minimum: 1},
-      endLine: {type: 'integer', minimum: 1}, quote: {type: 'string', maxLength: 8192},
+      quote: {type: 'string', maxLength: 8192},
       reason: {type: 'string', minLength: 1, maxLength: 4096},
     }}},
 }});
@@ -22,24 +22,26 @@ const findingsSchema = paths => ({type: 'object', additionalProperties: false, r
 function groundedFindings(value, files, context) {
   if (!object(value) || Object.keys(value).join(',') !== 'findings' || !Array.isArray(value.findings)
     || value.findings.length > 4) return null;
-  const seen = new Set();
+  const seen = new Set(), grounded = [];
   for (const finding of value.findings) {
-    if (!object(finding) || Object.keys(finding).sort().join(',') !== 'endLine,path,quote,reason,startLine'
-      || !Number.isSafeInteger(finding.startLine) || !Number.isSafeInteger(finding.endLine)
-      || finding.startLine < 1 || finding.endLine < finding.startLine
+    if (!object(finding) || Object.keys(finding).sort().join(',') !== 'path,quote,reason,startLine'
+      || !Number.isSafeInteger(finding.startLine) || finding.startLine < 1
       || typeof finding.quote !== 'string' || Buffer.byteLength(finding.quote) > 8192
       || typeof finding.reason !== 'string' || !finding.reason.trim() || Buffer.byteLength(finding.reason) > 4096) return null;
+    const endLine = finding.startLine + finding.quote.split('\n').length - 1;
+    if (!Number.isSafeInteger(endLine)) return null;
     const file = files.find(file => file.path === finding.path);
     const window = context.files.find(file => file.path === finding.path)?.after;
-    if (!file || !window || finding.startLine < window.startLine || finding.endLine > window.endLine) return null;
+    if (!file || !window || finding.startLine < window.startLine || endLine > window.endLine) return null;
     const lines = file.content.split('\n');
-    if (finding.endLine > lines.length || lines.slice(finding.startLine - 1, finding.endLine).join('\n') !== finding.quote
+    if (endLine > lines.length || lines.slice(finding.startLine - 1, endLine).join('\n') !== finding.quote
       || !finding.quote.trim() && file.content !== '') return null;
-    const key = JSON.stringify([finding.path, finding.startLine, finding.endLine]);
+    const key = JSON.stringify([finding.path, finding.startLine, endLine]);
     if (seen.has(key)) return null;
     seen.add(key);
+    grounded.push({...structuredClone(finding), endLine});
   }
-  return structuredClone(value.findings);
+  return grounded;
 }
 
 /** Metered, opt-in review of a verified candidate. No provider error authorizes a retry. */
@@ -124,7 +126,7 @@ export async function runGatewayMentoredRepair({transport, pricing, ledger, tria
           const body = {model, max_completion_tokens: maxCompletionTokens, reasoning_effort: mentorReasoningEffort,
             response_format: {type: 'json_schema', json_schema: {name: 'grounded_review', strict: true,
               schema: findingsSchema(view.context.files.map(file => file.path))}},
-            messages: [{role: 'system', content: 'Review the candidate against the task. Return only grounded findings for candidate lines shown in the review windows. Empty findings means no defect found in this visible scope; do not infer coverage of omitted files. Each source line is shown as lineNumber|content. Use those line numbers for startLine/endLine and quote complete candidate lines exactly, excluding the lineNumber| prefixes.'},
+            messages: [{role: 'system', content: 'Review the candidate against the task. Return only grounded findings for candidate lines shown in the review windows. Empty findings means no defect found in this visible scope; do not infer coverage of omitted files. Each source line is shown as lineNumber|content. Use those line numbers for startLine and quote complete candidate lines exactly, excluding the lineNumber| prefixes.'},
               {role: 'user', content: JSON.stringify({instruction, candidateDigests, context: view.context})}]};
           // This includes schema and instructions, not just the source projection.
           requestBytes = bytes(body);

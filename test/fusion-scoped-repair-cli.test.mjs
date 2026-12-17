@@ -589,7 +589,7 @@ test('grounded findings revise the current candidate and require full verificati
   const f = await mentorFixture(t), calls = [];
   const summary = await runScopedRepairFromConfig({...f, fetcher: mentorFetcher((body, name) => {
     if (name === 'grounded_review') return mentorResponse(body, {findings: [
-      {path: 'a.txt', startLine: 1, endLine: 1, quote: 'fixed', reason: 'Use the better form.'},
+      {path: 'a.txt', startLine: 1, quote: 'fixed', reason: 'Use the better form.'},
     ]});
     const prompt = JSON.parse(body.messages[1].content);
     assert.equal(prompt.findings.length, 1);
@@ -607,7 +607,7 @@ test('grounded findings revise the current candidate and require full verificati
 test('ungrounded review is rejected without a revision or a false review pass', async t => {
   const f = await mentorFixture(t), calls = [];
   const summary = await runScopedRepairFromConfig({...f, fetcher: mentorFetcher(body => mentorResponse(body, {findings: [
-    {path: 'a.txt', startLine: 1, endLine: 1, quote: 'invented source', reason: 'invented defect'},
+    {path: 'a.txt', startLine: 1, quote: 'invented source', reason: 'invented defect'},
   ]}), calls)});
   assert.equal(calls.length, 3);
   assert.equal(summary.passed, true);
@@ -633,7 +633,7 @@ test('complete request cap skips the mentor without charging for omitted context
 test('failed mentor revision does not restore a previously passing candidate', async t => {
   const f = await mentorFixture(t), calls = [];
   const summary = await runScopedRepairFromConfig({...f, fetcher: mentorFetcher((body, name) => mentorResponse(body,
-    name === 'grounded_review' ? {findings: [{path: 'a.txt', startLine: 1, endLine: 1, quote: 'fixed', reason: 'revise'}]}
+    name === 'grounded_review' ? {findings: [{path: 'a.txt', startLine: 1, quote: 'fixed', reason: 'revise'}]}
       : {edits: [{path: 'a.txt', startLine: 1, search: 'fixed\n', replace: 'wrong\n'}]}), calls)});
   assert.equal(summary.passed, false);
   assert.equal(summary.costMicros, 80);
@@ -710,7 +710,7 @@ test('one mentor repair edits the failed revision and includes every charge', as
   let revisions = 0;
   const summary = await runScopedRepairFromConfig({...f, fetcher: mentorFetcher((body, name) => {
     if (name === 'grounded_review') return mentorResponse(body, {findings: [
-      {path: 'a.txt', startLine: 1, endLine: 1, quote: 'fixed', reason: 'revise'},
+      {path: 'a.txt', startLine: 1, quote: 'fixed', reason: 'revise'},
     ]});
     revisions++;
     const prompt = JSON.parse(body.messages[1].content);
@@ -778,4 +778,33 @@ test('native mentor wire transformation is capped before reservation', async t =
   assert.equal(calls, 2);
   assert.equal(rejected.costMicros, 40);
   assert.equal((await json(join(second.outputDirectory, 'ledger.json'))).attempts.length, 2);
+});
+
+test('native mentor accepts a start and quote and forwards the derived range', async t => {
+  const f = await nativeFixture(t), calls = [];
+  f.config.workers.forEach(worker => { worker.model = 'example/cheap'; });
+  f.config.options.requireCompilerVerification = true;
+  f.config.mentor = {model: 'anthropic/native', workerModel: 'example/cheap', maxCompletionTokens: 32};
+  await writeJson(f.configPath, f.config);
+  await writeFile(join(f.root, 'verify.mjs'), compiledVerifier);
+  const summary = await runScopedRepairFromConfig({...f, fetcher: async (url, options) => {
+    const body = JSON.parse(options.body); calls.push(url);
+    if (url.includes('/native/')) return Response.json({type: 'message', role: 'assistant', model: body.model,
+      stop_reason: 'end_turn', content: [{type: 'text', text: JSON.stringify({findings: [
+        {path: 'a.txt', startLine: 1, quote: 'fixed', reason: 'Revise this value.'},
+      ]})}], usage: {input_tokens: 10, output_tokens: 5, service_tier: 'standard', inference_geo: 'global'}},
+    {headers: {'x-clawrouter-upstream-provider': 'anthropic'}});
+    if (body.response_format.json_schema.name === 'mentor_revision') {
+      const prompt = JSON.parse(body.messages[1].content);
+      assert.equal(prompt.findings[0].endLine, 1);
+      return Response.json(mentorResponse(body, {edits: [
+        {path: 'a.txt', startLine: 1, search: 'fixed\n', replace: 'better\n'},
+      ]}), {headers: {'x-clawrouter-upstream-provider': 'example'}});
+    }
+    return fetcher(url, options);
+  }});
+  assert.equal(summary.passed, true);
+  assert.equal(summary.costMicros, 80);
+  assert.equal(summary.reviewStatus, 'findings');
+  assert.equal(calls.length, 4);
 });
