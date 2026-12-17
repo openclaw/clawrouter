@@ -144,6 +144,8 @@ traversal and grants no additional edit authority. During mentor refresh, `maxCo
 complete serialized request limits still apply.
 
 Enabled CLI jobs preflight the entire loaded inventory before inference: up to
-4,096 files, 32 MiB total and 256 KiB per file. The combined production Go inventory
-must fit 256 files and 8 MiB, conservatively bounding any selected directories. This conservative check also covers unselected
+4,096 files, 32 MiB total and 256 KiB per file. The eight largest production Go directories, counted separately by files and
+bytes, must fit 256 files and 8 MiB. At most eight editable files can select
+directories, so this bounds every possible scan without rejecting a larger
+repository merely for having many unrelated packages. This conservative check also covers unselected
 source, preventing known inventory-limit failures after paid discovery.
