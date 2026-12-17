@@ -54,12 +54,14 @@ function validateConfig(config) {
   }
   if (config.mentor !== undefined) {
     const mentor = config.mentor;
-    const names = ['model', 'workerModel', 'maxContextBytes', 'contextMode', 'normalizeFindingIndentation', 'maxCompletionTokens', 'reasoningEffort', 'workerReasoningEffort', 'maxRepairAttempts'];
+    const names = ['model', 'workerModel', 'maxContextBytes', 'contextMode', 'normalizeFindingIndentation', 'revisionContextLines', 'maxCompletionTokens', 'reasoningEffort', 'workerReasoningEffort', 'maxRepairAttempts'];
     const model = value => typeof value === 'string' && value.trim() && value.length <= 256;
     const integer = (value, min, max) => Number.isSafeInteger(value) && value >= min && value <= max;
     const effort = value => value === null || ['none', 'minimal', 'low', 'medium', 'high', 'xhigh'].includes(value);
     if (!object(mentor) || Object.keys(mentor).some(key => !names.includes(key))
       || !model(mentor.model) || !model(mentor.workerModel) || config.options?.requireCompilerVerification !== true
+      || mentor.revisionContextLines !== undefined && mentor.revisionContextLines !== null
+        && (!integer(mentor.revisionContextLines, 0, 20) || config.options?.relocateUniqueSearch === true)
       || mentor.normalizeFindingIndentation !== undefined && typeof mentor.normalizeFindingIndentation !== 'boolean'
       || mentor.contextMode !== undefined && !['changed-regions', 'prefer-full-after'].includes(mentor.contextMode)
       || mentor.maxContextBytes !== undefined && !integer(mentor.maxContextBytes, 512, 131072)
@@ -187,7 +189,7 @@ export async function runScopedRepairFromConfig({configPath, catalogPath, output
         task: {editPaths: config.files}, originals, files: result.files, initialCostMicros: result.costMicros,
         instruction: config.instruction, models: {mentor: settings.model, worker: settings.workerModel},
         expectedTests: config.expectedTests, verify, signal, maxContextBytes: settings.maxContextBytes, contextMode: settings.contextMode,
-        normalizeFindingIndentation: settings.normalizeFindingIndentation,
+        normalizeFindingIndentation: settings.normalizeFindingIndentation, revisionContextLines: settings.revisionContextLines,
         editFormat: config.options?.editFormat, preserveLineBoundaries: config.options?.preserveLineBoundaries,
         maxCompletionTokens: settings.maxCompletionTokens, mentorReasoningEffort: settings.reasoningEffort,
         workerReasoningEffort: settings.workerReasoningEffort, maxRepairAttempts: settings.maxRepairAttempts,
