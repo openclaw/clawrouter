@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Complete the fixed-order small-provider Fusion cohort with failed revisions, explicit exclusions and independent fallback costs.
+
 - Record a small-model Fusion duration comparison and a failed grounding diagnostic, including rejected findings and unresolved cost reservations.
 
 - Allow opt-in normalization of leading indentation in Fusion critic quotes while retaining exact source ranges and revision evidence.

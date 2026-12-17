@@ -1,0 +1,13 @@
+--- a/src/index.js
++++ b/src/index.js
+@@ -278,9 +278,7 @@
+       return isLowercase ? m.toLowerCase() : m
+     })
+ 
+-    const matches = {
+-      YY: String(this.$y).slice(-2),
+-      YYYY: this.$y,
++      YYYY: (this.$y < 0 ? String(this.$y) : (this.$y < 1000 ? String(this.$y).padStart(4,'0') : String(this.$y))),
+       M: $M + 1,
+       MM: Utils.s($M + 1, 2, '0'),
+       MMM: getShort(locale.monthsShort, $M, months, 3),

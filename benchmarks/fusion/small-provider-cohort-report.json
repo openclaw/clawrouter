@@ -1,0 +1,106 @@
+{
+  "schema": 1,
+  "kind": "fixed-order-small-provider-cohort",
+  "selection": {
+    "seed": "fusion-fresh-dayjs-context-v898",
+    "rule": "next four metadata rows after the previous frozen four, no content/outcome filtering",
+    "datasetSha256": "2385ad31059b7448d35aa2dba38c03c2cae9ed09f6e794d299649a22bef71c71",
+    "rowCount": 56,
+    "originalOrdinalRange": [
+      5,
+      8
+    ],
+    "rows": [
+      {
+        "instanceId": "iamkun__dayjs-950",
+        "base": "81d4740511d47e34f891b21afeb0449ef8a28688",
+        "orderSha256": "26a9cc819b1fbe71f4d24f96353f9ffc3528904fc71896764c9e0af8431093ed",
+        "rowSha256": "f9fe0267798c8679e55f4eefe9b096e386b2b8f786e3006488d6a2b7a5d8eada"
+      },
+      {
+        "instanceId": "iamkun__dayjs-957",
+        "base": "14ab808a7b7e226f2eb2cbe894916a18ed5d967d",
+        "orderSha256": "2e063d2ace825eb11889c31aa4cc1ae59fefcd154fbd06d064002efb77a7b753",
+        "rowSha256": "913596e1783a700d8833c2ed4ce01141ddc4dfd1e1547356a5e69f7cb22d2b49"
+      },
+      {
+        "instanceId": "iamkun__dayjs-1953",
+        "base": "cbe91fd1087767337ff1089325c96bf2a1915eac",
+        "orderSha256": "31c81a905479de91dbb2232982e34f08061ea8132d5adfe1538573b13a0b5b7a",
+        "rowSha256": "affab41cc3f8cb1dfa7dc9c16a01c5e04b250fdd029674f1c719d3e9d43c20c8"
+      },
+      {
+        "instanceId": "iamkun__dayjs-1160",
+        "base": "1d429e5fe4467ebddcf81b43cf6f36e5e3be944c",
+        "orderSha256": "34cf6e6619b0dfcf5675f5bfbde186f1fa394b57a402acf7d47e2a3b9e6b7ad9",
+        "rowSha256": "c1293f1805df07e244dc7fdd8094eeaa612f6851a8825e4112dfa64003964f3e"
+      }
+    ],
+    "contentInspected": false
+  },
+  "evaluated": 2,
+  "excluded": 2,
+  "rows": [
+    {
+      "id": "iamkun__dayjs-950",
+      "status": "evaluated",
+      "report": "dayjs-duration-report.json"
+    },
+    {
+      "id": "iamkun__dayjs-957",
+      "status": "excluded-before-inference",
+      "reason": "Metadata extractor accidentally exposed fix_patch before public contract was frozen; no source acquisition, model calls or replacement."
+    },
+    {
+      "id": "iamkun__dayjs-1953",
+      "status": "evaluated",
+      "report": "dayjs-year-report.json"
+    },
+    {
+      "id": "iamkun__dayjs-1160",
+      "status": "excluded-before-inference",
+      "reason": "Reference adds substantive public TypeScript overload outside the frozen JavaScript edit scope. No model calls or replacement.",
+      "qualification": {
+        "original": {
+          "pass": 76,
+          "tests": 76
+        },
+        "public": {
+          "pass": 6,
+          "tests": 12
+        }
+      },
+      "preReferenceCorrections": [
+        "Freeze October2020 clock to remove current-season dependency.",
+        "Correct two non-string timestamp literals."
+      ]
+    }
+  ],
+  "physicalCalls": 9,
+  "physicalCostMicros": 65473,
+  "logicalCostsMicros": {
+    "cheap": 3154,
+    "fusion": 6192,
+    "luna": 2971,
+    "strong": 56310,
+    "policy": 28734
+  },
+  "acceptedAmongEvaluated": {
+    "cheap": 0,
+    "fusion": 0,
+    "luna": 1,
+    "strong": 2,
+    "policy": 2
+  },
+  "postOutcomeDiagnosticExcludedFromCohort": "dayjs-duration-grounding-diagnostic.json",
+  "promotion": false,
+  "generalCapabilityGainDemonstrated": false,
+  "replayedBaselines": {
+    "lunaFirstThenSol": {
+      "costMicros": 22542,
+      "accepted": 2,
+      "prospectiveExecution": false,
+      "selectionInputs": "independent Luna public verification; use Sol only if Luna fails"
+    }
+  }
+}
