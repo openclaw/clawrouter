@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "kind": "post-outcome-indentation-normalization-diagnostic",
+  "originalReport": "dayjs-duration-report.json",
+  "runtimeCommit": "8ad4565053445fb88e8f1b607687d05f42ca8021",
+  "freshComparison": false,
+  "causalEffectIsolated": false,
+  "calls": 2,
+  "settledCostMicros": 395,
+  "unknownReservationMicros": 2052,
+  "spentOrReservedMicros": 2447,
+  "costBasis": "gateway_client_estimate",
+  "failure": {
+    "code": "gateway_group_accounting_failed"
+  },
+  "upstreamFailure": {
+    "httpStatus": 400,
+    "provider": "groq",
+    "providerErrorType": "invalid_request_error"
+  },
+  "ledgerBlocked": true,
+  "finalArtifact": null,
+  "officialTestsRun": false,
+  "normalizationNeededByRepeatedReview": false,
+  "criticFinding": {
+    "path": "src/plugin/duration/index.js",
+    "startLine": 87,
+    "quote": "      days += this.$d.weeks * 7",
+    "reason": "The week component is already included in `$d.days` by `calMilliseconds()` when parsing ISO strings, because weeks contribute to `$ms` but `parseFromMilliseconds()` is not called here. In this implementation, the unexpected serialized day totals show the week addition is being applied to the wrong value; serialization must combine the parsed week and day components without double-counting or otherwise inflating weeks. The mixed-week tests currently serialize as `P2M421D` and `P27DT3H` instead of the expected `P2M25D` and `P9DT3H`."
+  },
+  "limitations": [
+    "A repeated critic call need not produce the same finding as the original; this does not isolate normalization causally.",
+    "The repeated critic quoted exact indentation. It also incorrectly described the cause as double counting; the original defect is string concatenation.",
+    "The revision request failed before verification; no successful repair or quality improvement is established.",
+    "Usage reporting returns zero with cost_basis none and null tokens. It does not settle the unknown reservation.",
+    "Original fresh trial scores remain unchanged."
+  ],
+  "usageLookup": {
+    "status": "client_error",
+    "actual_cost_micros": 0,
+    "cost_basis": "none",
+    "input_tokens": null,
+    "output_tokens": null,
+    "reporting_known_cost_micros": null
+  }
+}
