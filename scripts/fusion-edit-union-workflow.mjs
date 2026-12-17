@@ -15,10 +15,12 @@ async function bounded(signal, operation) {
 }
 
 export async function runEditUnionWorkflow({ task, originals, expectedDigests, models, budgetMicros,
-  invoke, verify, onStep = () => {}, maxVerifications = 32, deadlineMs = 900000, signal: callerSignal }) {
+  invoke, verify, onStep = () => {}, maxVerifications = 32, deadlineMs = 900000, signal: callerSignal,
+  tryUnionWithoutBase = false }) {
   assert.equal(typeof invoke, 'function', 'missing_candidate_invoker');
   assert.equal(typeof verify, 'function', 'missing_edit_verifier');
   assert.equal(typeof onStep, 'function', 'invalid_workflow_observer');
+  assert.equal(typeof tryUnionWithoutBase, 'boolean', 'invalid_union_without_base_option');
   assert.ok(Number.isSafeInteger(deadlineMs) && deadlineMs >= 1 && deadlineMs <= 1800000, 'invalid_workflow_deadline');
   assert.ok(Number.isSafeInteger(budgetMicros) && budgetMicros >= 0, 'invalid_workflow_budget');
   assert.ok(Array.isArray(models) && models.length >= 1 && models.length <= 8, 'invalid_candidate_models');
@@ -64,7 +66,7 @@ export async function runEditUnionWorkflow({ task, originals, expectedDigests, m
   }
   signal.throwIfAborted();
   const result = candidates.length ? await mergeVerifiedEdits({ task: snapshot.task, originals: snapshot.originals,
-    expectedDigests: snapshot.expectedDigests, candidates, maxVerifications,
+    expectedDigests: snapshot.expectedDigests, candidates, maxVerifications, tryUnionWithoutBase,
     verify: files => bounded(signal, () => verify({ files, signal })) })
     : { baseId: null, files: null, edits: [], contributors: [], decisions: [], checks: 0,
       verifiedCandidates: [], budgetExhausted: false };
