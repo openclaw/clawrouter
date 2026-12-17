@@ -66,3 +66,30 @@ List and search matches include `totalLines`, using the same line boundaries as
 reads and anchored edits. Bound explicit ranges by that count; a bare-path read
 starts at the beginning without guessing the file length. Empty files report
 zero lines and remain unavailable for anchored selection.
+
+## Public requirements for gateway discovery
+
+`runGatewaySourceDiscovery` accepts optional `publicRequirements: string[]` when
+source selection must satisfy an explicitly declared product interface as well
+as the original issue. The issue allowlist stays unchanged. Requirements appear
+in a separate message as task data, without changing the discovery protocol or
+read-only restrictions.
+
+```js
+await runGatewaySourceDiscovery({
+  // Existing source, transport, pricing, budget and issue inputs.
+  ...options,
+  publicRequirements: ['Expose one public registration function; preserve default behavior.'],
+});
+```
+
+The list is limited to 16 nonempty strings, 2 KiB per string and 8 KiB combined
+UTF-8 text. It shares the existing full prompt, turn and spend limits. Invalid
+input fails before reservation or dispatch. An omitted or empty list preserves
+the existing request shape. The snapshot cannot change during a run.
+
+Successful results and failure receipts record only `publicRequirementsCount`
+and `publicRequirementsSha256`, never raw requirement text. The caller must
+freeze and disclose the requirements before an experiment. This explicit field
+is for public acceptance criteria; it does not authorize forwarding canonical
+patches, hidden test names or evaluator outcomes.

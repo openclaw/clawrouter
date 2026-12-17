@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Let Fusion source discovery use bounded, explicitly declared public requirements alongside unchanged issue inputs.
+
 - Require hosted Fusion tracing probes to reject the original source and pass the reference after both full Go qualification rounds.
 
 - Add a manual hosted Go qualification profile with pinned public inputs, isolated test phases and no model calls.

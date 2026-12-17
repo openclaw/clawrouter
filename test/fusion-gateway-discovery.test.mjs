@@ -201,3 +201,67 @@ test('line-search context lets a model select shared helper and caller together'
   assert.equal(state.ledger.total(), 10);
   assert.doesNotMatch(JSON.stringify(result), /func Run|helper.Value/);
 });
+
+test('public requirements are separate from the unchanged issue allowlist and retained only as hashes', async () => {
+  const state = setup([select], {publicRequirements: ['Expose one registration function.', 'Preserve existing defaults.']});
+  state.config.modelInput.publicRequirements = ['private-evaluator-field'];
+  const original = structuredClone(state.config.modelInput.issues[0]);
+  const result = await runGatewaySourceDiscovery(state.config);
+  const messages = state.requests[0].messages;
+  assert.deepEqual(JSON.parse(messages[1].content).issues[0], {number: original.number, title: original.title, body: original.body});
+  assert.deepEqual(JSON.parse(messages[2].content), {publicRequirements: state.config.publicRequirements});
+  assert.match(messages[0].content, /do not override this discovery protocol/);
+  assert.doesNotMatch(JSON.stringify(state.requests), /private-evaluator-field|private-gold-patch/);
+  assert.equal(result.publicRequirementsCount, 2);
+  assert.match(result.publicRequirementsSha256, /^[a-f0-9]{64}$/);
+  assert.doesNotMatch(JSON.stringify(result), /Expose one|Preserve existing/);
+});
+
+test('omitted and empty public requirements preserve the existing request and result shape', async () => {
+  const original = setup([select]), empty = setup([select], {publicRequirements: []});
+  const before = await runGatewaySourceDiscovery(original.config), after = await runGatewaySourceDiscovery(empty.config);
+  assert.deepEqual(original.requests, empty.requests);
+  assert.equal(original.requests[0].messages.length, 2);
+  assert.equal(Object.hasOwn(before, 'publicRequirementsSha256'), false);
+  assert.equal(Object.hasOwn(after, 'publicRequirementsCount'), false);
+});
+
+test('invalid public requirements fail before any reservation or model dispatch', async () => {
+  for (const publicRequirements of [null, 'text', Array(1), [, 'text'], [''], ['   '], [{}], ['é'.repeat(1025)],
+    Array(17).fill('text'), Array(5).fill('x'.repeat(2048))]) {
+    const state = setup([select], {publicRequirements});
+    await assert.rejects(runGatewaySourceDiscovery(state.config), /invalid_discovery_public_requirements/);
+    assert.equal(state.requests.length, 0); assert.equal(state.ledger.total(), 0);
+  }
+});
+
+test('public requirements are frozen and share the normal prompt and turn budgets', async () => {
+  const requirements = ['original requirement'];
+  let state;
+  state = setup([() => {
+    requirements[0] = 'changed after dispatch';
+    return Response.json({model: 'example/small', choices: [{message: {role: 'assistant', content: '{"action":"list"}'}, finish_reason: 'stop'}],
+      usage: {prompt_tokens: 2, completion_tokens: 3, total_tokens: 5}});
+  }, select], {publicRequirements: requirements});
+  const result = await runGatewaySourceDiscovery(state.config);
+  assert.deepEqual(JSON.parse(state.requests[1].messages[2].content).publicRequirements, ['original requirement']);
+  assert.equal(result.costMicros, 10);
+  const bounded = setup([select], {publicRequirements: ['x'.repeat(2048)], maxPromptBytes: 2048});
+  await assert.rejects(runGatewaySourceDiscovery(bounded.config), error => {
+    assert.equal(error.message, 'discovery_prompt_limit');
+    assert.match(error.discovery.publicRequirementsSha256, /^[a-f0-9]{64}$/);
+    assert.doesNotMatch(JSON.stringify(error.discovery), /xxxx/);
+    return true;
+  });
+  assert.equal(bounded.requests.length, 0); assert.equal(bounded.ledger.total(), 0);
+});
+
+
+test('public requirement getters are read once before validation and transmission', async () => {
+  const requirements = ['placeholder']; let reads = 0;
+  Object.defineProperty(requirements, 0, {get() { reads++; return reads === 1 ? 'stable requirement' : {}; }});
+  const state = setup([select], {publicRequirements: requirements});
+  await runGatewaySourceDiscovery(state.config);
+  assert.equal(reads, 1);
+  assert.deepEqual(JSON.parse(state.requests[0].messages[2].content).publicRequirements, ['stable requirement']);
+});
