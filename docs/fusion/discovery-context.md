@@ -24,3 +24,29 @@ This addresses a mapping-task preflight that exceeded the 128 KiB request limit
 when full read-only files were included. Using its selected windows produced
 17,565-byte worker and 39,861-byte fallback requests. The option remains opt-in;
 these sizes are evidence from that task, not a general compression guarantee.
+
+## Bounded additional repair rounds
+
+`runGatewayScopedRepair` accepts `maxWorkerRepairRounds` from 1 through 3.
+The default is 1. `maxWorkerRepairs` still limits the number of files repaired
+in each round; it does not count rounds. Existing repair-enabling flags remain
+required.
+
+An additional round requires fresh, conclusive compiler or test feedback from
+the preceding verification. Missing feedback, rejected edits or an exhausted
+round limit lead to the existing single fresh fallback. Invalid or incomplete
+feedback still stops the run. Extra rounds neither
+relax the ledger nor extend the overall deadline. Each request must pass size
+and quote checks and reserve its cost before dispatch.
+
+With `workerRepairSource: 'candidate'`, each round receives the latest verified
+failed candidate and uses that candidate's line coordinates. Accepted changes
+are rebased onto the original snapshot before whole-task verification. With
+`'original'`, coordinates stay on the original source and the request includes
+the most recent worker response plus the new feedback. Sibling file ownership
+and read-only context stay unchanged.
+
+The first repair retains the existing request IDs and `worker-repair` phase.
+Later rounds use unique request IDs and phases such as `worker-repair-2` for
+accounting and verifier observations. This option enables experiments; it does
+not establish a benchmark or production gain.
