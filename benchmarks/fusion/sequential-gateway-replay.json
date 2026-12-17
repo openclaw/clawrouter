@@ -1,0 +1,168 @@
+{
+  "version": "fusion.gateway-sequential-replay.v1",
+  "task": "cli__cli-5569",
+  "baseCommit": "b352648259403c0b81dc969512354ec3cb64871e",
+  "classification": "Previously generated responses replayed through the adapter; no new model-quality comparison",
+  "adapterSha256": "c25eeaf767474a8e7cf838d512c78ff8448298e25c4d83843088e8568007d6cf",
+  "newModelCalls": 0,
+  "replayedCalls": 6,
+  "intermediateAssertions": 106,
+  "finalAssertions": 119,
+  "results": [
+    {
+      "pair": "p1",
+      "replayedCalls": 2,
+      "newModelCalls": 0,
+      "publicPassed": true,
+      "completedStages": 2,
+      "reusedLogicalCostMicros": 820,
+      "requestHashes": [
+        "1ac7af8c607f902271a4303fd592fba2c441180238d375278f7e5da1a23d9b7b",
+        "70049ceb222b8a38fcd1f36170af5c18427175ba35e111d190d6f96992d86d4c"
+      ],
+      "steps": [
+        {
+          "stage": "library",
+          "model": "openai/gpt-6-luna",
+          "index": 0,
+          "final": false,
+          "stagePassed": true,
+          "publicPassed": false,
+          "costMicros": 397
+        },
+        {
+          "stage": "caller",
+          "model": "openai/gpt-6-luna",
+          "index": 1,
+          "final": true,
+          "stagePassed": true,
+          "publicPassed": true,
+          "costMicros": 423
+        }
+      ],
+      "verificationCallbacks": 2
+    },
+    {
+      "pair": "p2",
+      "replayedCalls": 2,
+      "newModelCalls": 0,
+      "publicPassed": false,
+      "completedStages": 1,
+      "reusedLogicalCostMicros": 2705,
+      "requestHashes": [
+        "1ac7af8c607f902271a4303fd592fba2c441180238d375278f7e5da1a23d9b7b",
+        "b2df3df2a1d6ef577f162be82cadadbe0f34b9847b02d33c277921cd3dfcb9a6"
+      ],
+      "steps": [
+        {
+          "stage": "library",
+          "model": "openai/gpt-6-luna",
+          "index": 0,
+          "final": false,
+          "stagePassed": true,
+          "publicPassed": false,
+          "costMicros": 424
+        },
+        {
+          "stage": "caller",
+          "model": "openai/gpt-6-luna",
+          "index": 1,
+          "final": true,
+          "stagePassed": false,
+          "publicPassed": false,
+          "costMicros": 2281
+        }
+      ],
+      "verificationCallbacks": 2
+    },
+    {
+      "pair": "p3",
+      "replayedCalls": 2,
+      "newModelCalls": 0,
+      "publicPassed": true,
+      "completedStages": 2,
+      "reusedLogicalCostMicros": 2893,
+      "requestHashes": [
+        "1ac7af8c607f902271a4303fd592fba2c441180238d375278f7e5da1a23d9b7b",
+        "5a781a9bdcd22f6b3856459d8e7592aaf3732e00ce0d0d8b9ae7f6bd22a0207e"
+      ],
+      "steps": [
+        {
+          "stage": "library",
+          "model": "openai/gpt-6-luna",
+          "index": 0,
+          "final": false,
+          "stagePassed": true,
+          "publicPassed": false,
+          "costMicros": 543
+        },
+        {
+          "stage": "caller",
+          "model": "openai/gpt-6-luna",
+          "index": 1,
+          "final": true,
+          "stagePassed": true,
+          "publicPassed": true,
+          "costMicros": 2350
+        }
+      ],
+      "verificationCallbacks": 2
+    }
+  ],
+  "limitations": [
+    "Saved model outputs; not independent draws or new-task generalization.",
+    "Logical model costs are reused from the original paid calls and are not new charges.",
+    "Local native verification and development costs are excluded."
+  ],
+  "originalStudy": "https://github.com/openclaw/clawrouter/pull/2035",
+  "nativeEvidence": [
+    {
+      "pair": "p1",
+      "phase": "library",
+      "stdoutSha256": "b02df62643dd67d0db28c77a03e31041c027f0ca565ad9bed5ed8f9d3fd324f7",
+      "pass": 106,
+      "fail": 0,
+      "execution": "reused prior native run"
+    },
+    {
+      "pair": "p1",
+      "phase": "final",
+      "stdoutSha256": "12b5690802693afd2838a3d545550f04ce8b9664bffdc82e85a51f22e426a225",
+      "pass": 119,
+      "fail": 0,
+      "execution": "fresh native run before replay"
+    },
+    {
+      "pair": "p2",
+      "phase": "library",
+      "stdoutSha256": "7f75d250203545afb178050f51e3726262cb9c5c47c519a082fb31ef32c6fdc8",
+      "pass": 106,
+      "fail": 0,
+      "execution": "reused prior native run"
+    },
+    {
+      "pair": "p2",
+      "phase": "final",
+      "stdoutSha256": "afa720a762566e1f6c8cf319f6f7cbccf15b74adc2e9d1b0c1a7be92f853d1a9",
+      "pass": 116,
+      "fail": 3,
+      "execution": "fresh native run before replay"
+    },
+    {
+      "pair": "p3",
+      "phase": "library",
+      "stdoutSha256": "6d63952a02cd922b3122490d459651b434f20e4fc8e36b96c1c9469f8869ee53",
+      "pass": 106,
+      "fail": 0,
+      "execution": "reused prior native run"
+    },
+    {
+      "pair": "p3",
+      "phase": "final",
+      "stdoutSha256": "a5caa56b3688770ccd9284dbf59ddf546f276369c45381310652f083649ca456",
+      "pass": 119,
+      "fail": 0,
+      "execution": "fresh native run before replay"
+    }
+  ]
+}

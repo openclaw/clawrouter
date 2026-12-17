@@ -55,3 +55,21 @@ workflow strategies, retries, discovery and mentor options are rejected.
 This is an opt-in JavaScript adapter. CLI configuration and gateway defaults do
 not change. Benchmark complete accepted tasks against a joint draft before
 claiming a benefit from the extra calls.
+
+## Recorded-response qualification
+
+The [replay report](../../benchmarks/fusion/sequential-gateway-replay.json) binds
+six saved model responses from the draft-submission task to their exact request
+hashes. The adapter reproduces the actual intermediate source handoff and each
+call's historical cost without issuing new model calls.
+
+The verifier checks artifact-bound native receipts: existing 106-test library
+receipts and fresh final-artifact runs performed before replay. Each final run
+tests all 119 assertions, including
+the post-experiment recovery probe. Pairs 1 and 3 pass. Pair 2 fails the two draft
+recovery cases and their parent, and the adapter rejects the result. Its original
+115-test score remains recorded separately. Every stage is verified once; an
+intermediate pass never becomes final acceptance.
+
+This establishes adapter behavior on recorded outputs. It does not establish a
+new model quality gain or change the earlier joint-versus-sequential comparison.
