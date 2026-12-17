@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Materialize complete Fusion edit and creation candidates in isolated native workspaces with explicit cleanup outcomes.
+
 - Add explicit absence-bound file-creation admission for Fusion, sharing existing edit operation and payload limits.
 
 - Compose scoped Fusion edits and explicit file creations before verifying the complete candidate.
