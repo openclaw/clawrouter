@@ -124,7 +124,7 @@ export async function runGatewayMentoredRepair({transport, pricing, ledger, tria
           const body = {model, max_completion_tokens: maxCompletionTokens, reasoning_effort: mentorReasoningEffort,
             response_format: {type: 'json_schema', json_schema: {name: 'grounded_review', strict: true,
               schema: findingsSchema(view.context.files.map(file => file.path))}},
-            messages: [{role: 'system', content: 'Review the candidate against the task. Return only grounded findings for candidate lines shown in the review windows. Empty findings means no defect found in this visible scope; do not infer coverage of omitted files. Quote complete candidate lines exactly.'},
+            messages: [{role: 'system', content: 'Review the candidate against the task. Return only grounded findings for candidate lines shown in the review windows. Empty findings means no defect found in this visible scope; do not infer coverage of omitted files. Each source line is shown as lineNumber|content. Use those line numbers for startLine/endLine and quote complete candidate lines exactly, excluding the lineNumber| prefixes.'},
               {role: 'user', content: JSON.stringify({instruction, candidateDigests, context: view.context})}]};
           // This includes schema and instructions, not just the source projection.
           requestBytes = bytes(body);

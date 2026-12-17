@@ -57,7 +57,7 @@ test('bounded review includes complete changed lines and labels omitted scope', 
   assert.equal(result.status, 'ready');
   assert.deepEqual(result.context.coverage.omittedUnchangedPaths, ['other.js']);
   assert.equal(result.context.coverage.scope, 'editable-candidate-only');
-  assert.deepEqual(result.context.files[0].after, {startLine: 100, endLine: 102, content: 'untouched\nnew 🦉\r\nuntouched'});
+  assert.deepEqual(result.context.files[0].after, {startLine: 100, endLine: 102, numberedContent: '100|untouched\n101|new 🦉\r\n102|untouched'});
   assert.ok(result.bytes <= 2000);
 });
 
@@ -73,7 +73,16 @@ test('unchanged review covers full candidate and rejects invalid limits', () => 
   const original = [file('same\n')];
   const result = boundedCandidateReviewContext(original, original);
   assert.equal(result.context.coverage.kind, 'full-candidate');
-  assert.equal(result.context.files[0].after.content, 'same\n');
+  assert.equal(result.context.files[0].after.numberedContent, '1|same\n2|');
   assert.throws(() => boundedCandidateReviewContext(original, original, {maxBytes: 511}), /invalid_review_context_limit/);
   assert.throws(() => boundedCandidateReviewContext(original, original, {contextLines: -1}), /invalid_review_context_lines/);
+});
+
+
+test('review labels preserve embedded pipes and exact CRLF content', () => {
+  const files = [file('1|original\r\n\tvalue | tail\r\n')];
+  const result = boundedCandidateReviewContext(files, files);
+  assert.equal(result.context.format, 'candidate-review-numbered-windows-v1');
+  assert.equal(result.context.files[0].after.numberedContent, '1|1|original\r\n2|\tvalue | tail\r\n3|');
+  assert.equal(result.context.files[0].after.numberedContent.split('\n').map(line => line.slice(line.indexOf('|') + 1)).join('\n'), files[0].content);
 });

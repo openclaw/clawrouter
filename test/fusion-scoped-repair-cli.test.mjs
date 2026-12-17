@@ -569,6 +569,8 @@ test('empty grounded review skips revision and counts base cost exactly once', a
   const summary = await runScopedRepairFromConfig({...f, fetcher: mentorFetcher(body => {
     const prompt = JSON.parse(body.messages[1].content);
     assert.equal(prompt.context.coverage.scope, 'editable-candidate-only');
+    assert.equal(prompt.context.format, 'candidate-review-numbered-windows-v1');
+    assert.equal(prompt.context.files[0].after.numberedContent, '1|fixed\n2|');
     assert.equal(prompt.candidateDigests['a.txt'].length, 64);
     return mentorResponse(body, {findings: []});
   }, calls)});

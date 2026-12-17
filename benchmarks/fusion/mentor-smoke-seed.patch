@@ -1,0 +1,74 @@
+--- a/rest/server.go
++++ b/rest/server.go
+@@ -241,6 +241,7 @@
+ func WithTimeout(timeout time.Duration) RouteOption {
+ 	return func(r *featuredRoutes) {
+ 		r.timeout = timeout
++		r.timeoutSet = true
+ 	}
+ }
+ 
+--- a/rest/engine.go
++++ b/rest/engine.go
+@@ -95,7 +95,7 @@
+ 			handler.MaxConns(ng.conf.MaxConns),
+ 			handler.BreakerHandler(route.Method, route.Path, metrics),
+ 			handler.SheddingHandler(ng.getShedder(fr.priority), metrics),
+-			handler.TimeoutHandler(ng.checkedTimeout(fr.timeout)),
++			handler.TimeoutHandler(ng.routeTimeout(fr)),
+ 			handler.RecoverHandler,
+ 			handler.MetricHandler(metrics),
+ 			handler.MaxBytesHandler(ng.checkedMaxBytes(fr.maxBytes)),
+@@ -139,6 +139,14 @@
+ 	}
+ 
+ 	return time.Duration(ng.conf.Timeout) * time.Millisecond
++}
++
++func (ng *engine) routeTimeout(fr featuredRoutes) time.Duration {
++	if fr.timeoutSet && fr.timeout == 0 {
++		return 0
++	}
++
++	return ng.checkedTimeout(fr.timeout)
+ }
+ 
+ func (ng *engine) createMetrics() *stat.Metrics {
+@@ -281,15 +289,20 @@
+ 
+ func (ng *engine) withTimeout() internal.StartOption {
+ 	return func(svr *http.Server) {
++		for _, fr := range ng.routes {
++			if fr.timeoutSet && fr.timeout == 0 {
++				svr.ReadTimeout = 0
++				svr.WriteTimeout = 0
++				return
++			}
++		}
++
+ 		timeout := ng.conf.Timeout
+ 		if timeout > 0 {
+ 			// factor 0.8, to avoid clients send longer content-length than the actual content,
+ 			// without this timeout setting, the server will time out and respond 503 Service Unavailable,
+ 			// which triggers the circuit breaker.
+ 			svr.ReadTimeout = 4 * time.Duration(timeout) * time.Millisecond / 5
+-			// factor 0.9, to avoid clients not reading the response
+-			// without this timeout setting, the server will time out and respond 503 Service Unavailable,
+-			// which triggers the circuit breaker.
+ 			svr.WriteTimeout = 9 * time.Duration(timeout) * time.Millisecond / 10
+ 		}
+ 	}
+--- a/rest/types.go
++++ b/rest/types.go
+@@ -31,8 +31,9 @@
+ 	}
+ 
+ 	featuredRoutes struct {
+-		timeout   time.Duration
+-		priority  bool
++		timeout    time.Duration
++		timeoutSet bool
++		priority   bool
+ 		jwt       jwtSetting
+ 		signature signatureSetting
+ 		routes    []Route
