@@ -1,0 +1,180 @@
+{
+  "schema": 1,
+  "kind": "fresh fixed-order full-file Luna-first self-repair",
+  "instanceId": "iamkun__dayjs-379",
+  "base": "142b763ffa69ba116827c99cf10b661865b9dd20",
+  "task": "https://github.com/iamkun/dayjs/pull/379",
+  "evaluationQualification": "independent-property",
+  "calls": 2,
+  "costMicros": 47866,
+  "costBasis": "gateway_client_estimate",
+  "usage": [
+    {
+      "id": "luna-initial",
+      "costMicros": 2432,
+      "cacheNeutralMicros": 2327
+    },
+    {
+      "id": "strong-initial",
+      "costMicros": 45434,
+      "cacheNeutralMicros": 43324
+    }
+  ],
+  "costs": {
+    "rescueCostMicros": 2432,
+    "policyCostMicros": 2432,
+    "baselineCostMicros": 2432,
+    "lunaCostMicros": 2432,
+    "strongCostMicros": 45434
+  },
+  "official": {
+    "luna": {
+      "exitCode": 0,
+      "testCount": 16,
+      "pass": 16,
+      "fail": 0,
+      "skip": 0,
+      "accepted": true
+    },
+    "rescue": null,
+    "strong": {
+      "exitCode": 0,
+      "testCount": 16,
+      "pass": 16,
+      "fail": 0,
+      "skip": 0,
+      "accepted": true
+    },
+    "policy": {
+      "exitCode": 0,
+      "testCount": 16,
+      "pass": 16,
+      "fail": 0,
+      "skip": 0,
+      "accepted": true
+    }
+  },
+  "verification": [
+    {
+      "phase": "luna-initial",
+      "candidateSha256": "f0d9f0781454289df453005c9ed6f9ad098f92efeaecaee93a9b6462dd9c47dc",
+      "checks": {
+        "compiler": {
+          "exitCode": 0,
+          "testCount": 0,
+          "pass": 0,
+          "fail": 0,
+          "skip": 0
+        },
+        "original": {
+          "exitCode": 0,
+          "testCount": 15,
+          "pass": 15,
+          "fail": 0,
+          "skip": 0
+        },
+        "public": {
+          "exitCode": 0,
+          "testCount": 16,
+          "pass": 16,
+          "fail": 0,
+          "skip": 0
+        }
+      }
+    },
+    {
+      "phase": "strong-initial",
+      "candidateSha256": "265dd65ca3acc7d0cdaf8a86d2fd54e9bbe474422a8fb2577e92176dcb0c91ba",
+      "checks": {
+        "compiler": {
+          "exitCode": 0,
+          "testCount": 0,
+          "pass": 0,
+          "fail": 0,
+          "skip": 0
+        },
+        "original": {
+          "exitCode": 0,
+          "testCount": 15,
+          "pass": 15,
+          "fail": 0,
+          "skip": 0
+        },
+        "public": {
+          "exitCode": 0,
+          "testCount": 16,
+          "pass": 16,
+          "fail": 0,
+          "skip": 0
+        }
+      }
+    }
+  ],
+  "sourceContract": {
+    "editPaths": [
+      "src/index.js"
+    ],
+    "preservationFiles": [
+      "test/manipulate.test.js",
+      "test/locale.test.js",
+      "test/constructor.test.js"
+    ],
+    "publicTests": 16,
+    "scope": "runtime locale-controlled week boundaries; no new methods or type signatures"
+  },
+  "reference": {
+    "compiler": {
+      "exitCode": 0,
+      "testCount": 0,
+      "pass": 0,
+      "fail": 0,
+      "skip": 0
+    },
+    "original": {
+      "exitCode": 0,
+      "testCount": 15,
+      "pass": 15,
+      "fail": 0,
+      "skip": 0
+    },
+    "public": {
+      "exitCode": 1,
+      "testCount": 16,
+      "pass": 15,
+      "fail": 1,
+      "skip": 0
+    },
+    "heldout": {
+      "exitCode": 0,
+      "testCount": 16,
+      "pass": 16,
+      "fail": 0,
+      "skip": 0
+    }
+  },
+  "repairInvoked": false,
+  "selectionBeforeOfficial": true,
+  "fusionSpecificGain": false,
+  "artifactSha256": {
+    "full-file-week-start-luna.patch": "34dc24cfe0e783af41d547d4974b02174855d6e1af71f743081fefa376ae7568",
+    "full-file-week-start-strong.patch": "7c32edbb0f95d3c5205211bd3ba4cee7b1cc41bd0ec175d2a54ca9eec4185e09",
+    "full-file-week-start-reference.patch": "cc4ddf71e993fd606780bbcd67f0921045e7553600b23d759129b18b478448ad",
+    "full-file-week-start-validation-witness.patch": "e8b8d08ca2284cf52d61a8d9896bbb5315c76af1c034bc755d097392de706d42",
+    "full-file-week-start-public.test.js": "ad243f7a921bdc73714e5ba233b910f9c92fff18afaa8f4be0a295049e61e89c",
+    "full-file-week-start-official-tests.patch": "2952765bbcb50bf80a1aaa7a0d4e6b41cef35a750f63ee66e6beabd87b14e9d7"
+  },
+  "witness": {
+    "kind": "independent-validation-witness",
+    "reason": "upstream reference violates fixed pre-reference Sunday/Monday boundary test",
+    "upstreamReferenceSha256": "61f0868c784fe7cd1001ac4209b86fe53d37353f8ccc534cf03ee91e21a10fc4",
+    "witnessSha256": "24695f3c2f1245de12bd428af38dc807944f23efad965b4f58cf5f0222f390ed",
+    "transformation": {
+      "search": "(this.$W - weekStart)",
+      "replacement": "((this.$W - weekStart + 7) % 7)",
+      "occurrences": 2
+    },
+    "publicFixtureUnchanged": true,
+    "modelInput": false,
+    "notUnmodifiedUpstreamQualification": true
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "positions": [
+    17,
+    18,
+    19,
+    20
+  ],
+  "selection": "fixed order; policy chosen before bodies; no replacement of excluded row",
+  "excluded": [
+    {
+      "instanceId": "iamkun__dayjs-1954",
+      "ordinal": 17,
+      "status": "excluded-before-inference",
+      "modelCalls": 0,
+      "replacement": null,
+      "reason": "upstream reference fails pre-reference noon-boundary contract",
+      "details": "Reference uses hour > 12, so all7locales returnAM atnoon. Referencepublic49of56; referenceofficial49of49 omitsnoon. Publicfixtureunchanged."
+    }
+  ],
+  "evaluated": [
+    {
+      "instanceId": "iamkun__dayjs-379",
+      "report": "full-file-week-start-report.json",
+      "calls": 2,
+      "costMicros": 47866,
+      "qualification": "independent-property"
+    },
+    {
+      "instanceId": "iamkun__dayjs-1321",
+      "report": "full-file-strict-meridiem-report.json",
+      "calls": 2,
+      "costMicros": 36867,
+      "qualification": "upstream-reference-with-fixture-correction"
+    },
+    {
+      "instanceId": "iamkun__dayjs-745",
+      "report": "full-file-swedish-ordinal-report.json",
+      "calls": 2,
+      "costMicros": 8708,
+      "qualification": "upstream-reference"
+    }
+  ],
+  "calls": 6,
+  "costMicros": 93441,
+  "fusionSpecificGains": 0,
+  "poolEvaluationRegimes": false,
+  "knownCaseDiagnosticIncludedInTotals": false
+}

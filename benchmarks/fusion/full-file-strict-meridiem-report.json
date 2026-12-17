@@ -1,0 +1,170 @@
+{
+  "schema": 1,
+  "kind": "fresh fixed-order full-file Luna-first self-repair",
+  "instanceId": "iamkun__dayjs-1321",
+  "base": "344bdc0eed6843edb05723dc7853a41833d88f08",
+  "task": "https://github.com/iamkun/dayjs/pull/1321",
+  "evaluationQualification": "upstream-reference-with-fixture-correction",
+  "calls": 2,
+  "costMicros": 36867,
+  "costBasis": "gateway_client_estimate",
+  "usage": [
+    {
+      "id": "luna-initial",
+      "costMicros": 2118,
+      "cacheNeutralMicros": 2034
+    },
+    {
+      "id": "strong-initial",
+      "costMicros": 34749,
+      "cacheNeutralMicros": 33072
+    }
+  ],
+  "costs": {
+    "rescueCostMicros": 2118,
+    "policyCostMicros": 2118,
+    "baselineCostMicros": 2118,
+    "lunaCostMicros": 2118,
+    "strongCostMicros": 34749
+  },
+  "official": {
+    "luna": {
+      "exitCode": 0,
+      "testCount": 71,
+      "pass": 71,
+      "fail": 0,
+      "skip": 0,
+      "accepted": true
+    },
+    "rescue": null,
+    "strong": {
+      "exitCode": 0,
+      "testCount": 71,
+      "pass": 71,
+      "fail": 0,
+      "skip": 0,
+      "accepted": true
+    },
+    "policy": {
+      "exitCode": 0,
+      "testCount": 71,
+      "pass": 71,
+      "fail": 0,
+      "skip": 0,
+      "accepted": true
+    }
+  },
+  "verification": [
+    {
+      "phase": "luna-initial",
+      "candidateSha256": "c18dd92a7c8e0ad1a6ad52f8861567c4c62c6456c2482423475a7af59fca8d0c",
+      "checks": {
+        "compiler": {
+          "exitCode": 0,
+          "testCount": 0,
+          "pass": 0,
+          "fail": 0,
+          "skip": 0
+        },
+        "original": {
+          "exitCode": 0,
+          "testCount": 71,
+          "pass": 71,
+          "fail": 0,
+          "skip": 0
+        },
+        "public": {
+          "exitCode": 0,
+          "testCount": 14,
+          "pass": 14,
+          "fail": 0,
+          "skip": 0
+        }
+      }
+    },
+    {
+      "phase": "strong-initial",
+      "candidateSha256": "de11f16c5d453ca347ce3e64eb41c424d6cc829c221daf5f34f1659db6cfcef4",
+      "checks": {
+        "compiler": {
+          "exitCode": 0,
+          "testCount": 0,
+          "pass": 0,
+          "fail": 0,
+          "skip": 0
+        },
+        "original": {
+          "exitCode": 0,
+          "testCount": 71,
+          "pass": 71,
+          "fail": 0,
+          "skip": 0
+        },
+        "public": {
+          "exitCode": 0,
+          "testCount": 14,
+          "pass": 14,
+          "fail": 0,
+          "skip": 0
+        }
+      }
+    }
+  ],
+  "sourceContract": {
+    "editPaths": [
+      "src/plugin/customParseFormat/index.js"
+    ],
+    "preservationFiles": [
+      "test/plugin/customParseFormat.test.js",
+      "test/parse.test.js"
+    ],
+    "publicTests": 14,
+    "scope": "strict meridiem/current-locale parsing in existing API; no default strict mode or new signatures"
+  },
+  "reference": {
+    "compiler": {
+      "exitCode": 0,
+      "testCount": 0,
+      "pass": 0,
+      "fail": 0,
+      "skip": 0
+    },
+    "original": {
+      "exitCode": 0,
+      "testCount": 71,
+      "pass": 71,
+      "fail": 0,
+      "skip": 0
+    },
+    "public": {
+      "exitCode": 0,
+      "testCount": 14,
+      "pass": 14,
+      "fail": 0,
+      "skip": 0
+    },
+    "heldout": {
+      "exitCode": 0,
+      "testCount": 71,
+      "pass": 71,
+      "fail": 0,
+      "skip": 0
+    }
+  },
+  "repairInvoked": false,
+  "selectionBeforeOfficial": true,
+  "fusionSpecificGain": false,
+  "artifactSha256": {
+    "full-file-strict-meridiem-luna.patch": "a7d8a078fc68bf66bf53a65f590d9adc2f1c3fcf87214475b4417db162f85751",
+    "full-file-strict-meridiem-strong.patch": "9a059f95ea1b3c4123c29fbff7ce786785a7321276a755cde424ea582149a54f",
+    "full-file-strict-meridiem-reference.patch": "af83d188545549d901d0760448000ea7f9cb56bc317ea64a99e73932a1f1a87c",
+    "full-file-strict-meridiem-public.test.js": "c7ae0bb714f961919db249e2b62f09dc2cad1871db594bfff6ac9fb495a50a38",
+    "full-file-strict-meridiem-official-tests.patch": "14b8973f4bfba19d4dd49a49ef3ff60534235197fd96bf85cc07354ada246a66",
+    "full-file-strict-meridiem-public-before-correction.test.js": "04b9409be69600a9b6f41d8f806b041049e88eebbef543e0076e76064e5ab41f"
+  },
+  "fixtureCorrection": {
+    "timing": "after-reference-before-inference",
+    "change": "two Spanish month inputs: enero to Enero",
+    "assertionsAndRosterUnchanged": true
+  }
+}

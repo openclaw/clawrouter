@@ -1,0 +1,164 @@
+{
+  "schema": 1,
+  "kind": "fresh fixed-order full-file Luna-first self-repair",
+  "instanceId": "iamkun__dayjs-745",
+  "base": "15d1b813e7faf5a1f9d1ea6fc673fd27ac49d8b1",
+  "task": "https://github.com/iamkun/dayjs/pull/745",
+  "evaluationQualification": "upstream-reference",
+  "calls": 2,
+  "costMicros": 8708,
+  "costBasis": "gateway_client_estimate",
+  "usage": [
+    {
+      "id": "luna-initial",
+      "costMicros": 639,
+      "cacheNeutralMicros": 611
+    },
+    {
+      "id": "strong-initial",
+      "costMicros": 8069,
+      "cacheNeutralMicros": 7506
+    }
+  ],
+  "costs": {
+    "rescueCostMicros": 639,
+    "policyCostMicros": 639,
+    "baselineCostMicros": 639,
+    "lunaCostMicros": 639,
+    "strongCostMicros": 8069
+  },
+  "official": {
+    "luna": {
+      "exitCode": 0,
+      "testCount": 20,
+      "pass": 20,
+      "fail": 0,
+      "skip": 0,
+      "accepted": true
+    },
+    "rescue": null,
+    "strong": {
+      "exitCode": 0,
+      "testCount": 20,
+      "pass": 20,
+      "fail": 0,
+      "skip": 0,
+      "accepted": true
+    },
+    "policy": {
+      "exitCode": 0,
+      "testCount": 20,
+      "pass": 20,
+      "fail": 0,
+      "skip": 0,
+      "accepted": true
+    }
+  },
+  "verification": [
+    {
+      "phase": "luna-initial",
+      "candidateSha256": "c8b1396eb5843620b33d5be77e0c5b04cf2bfe23935a67cc2823927d554b05b2",
+      "checks": {
+        "compiler": {
+          "exitCode": 0,
+          "testCount": 0,
+          "pass": 0,
+          "fail": 0,
+          "skip": 0
+        },
+        "original": {
+          "exitCode": 0,
+          "testCount": 19,
+          "pass": 19,
+          "fail": 0,
+          "skip": 0
+        },
+        "public": {
+          "exitCode": 0,
+          "testCount": 23,
+          "pass": 23,
+          "fail": 0,
+          "skip": 0
+        }
+      }
+    },
+    {
+      "phase": "strong-initial",
+      "candidateSha256": "7adb13a7d6abdefb86f48a022a180b6dd853b2785d6d2de9b119f03bef518e01",
+      "checks": {
+        "compiler": {
+          "exitCode": 0,
+          "testCount": 0,
+          "pass": 0,
+          "fail": 0,
+          "skip": 0
+        },
+        "original": {
+          "exitCode": 0,
+          "testCount": 19,
+          "pass": 19,
+          "fail": 0,
+          "skip": 0
+        },
+        "public": {
+          "exitCode": 0,
+          "testCount": 23,
+          "pass": 23,
+          "fail": 0,
+          "skip": 0
+        }
+      }
+    }
+  ],
+  "sourceContract": {
+    "editPaths": [
+      "src/locale/sv.js"
+    ],
+    "preservationFiles": [
+      "test/plugin/advancedFormat.test.js",
+      "test/locale.test.js"
+    ],
+    "publicTests": 23,
+    "scope": "literal rendering of existing Swedish ordinal suffixes; no new teen-number grammar or other locale changes"
+  },
+  "reference": {
+    "compiler": {
+      "exitCode": 0,
+      "testCount": 0,
+      "pass": 0,
+      "fail": 0,
+      "skip": 0
+    },
+    "original": {
+      "exitCode": 0,
+      "testCount": 19,
+      "pass": 19,
+      "fail": 0,
+      "skip": 0
+    },
+    "public": {
+      "exitCode": 0,
+      "testCount": 23,
+      "pass": 23,
+      "fail": 0,
+      "skip": 0
+    },
+    "heldout": {
+      "exitCode": 0,
+      "testCount": 20,
+      "pass": 20,
+      "fail": 0,
+      "skip": 0
+    }
+  },
+  "repairInvoked": false,
+  "selectionBeforeOfficial": true,
+  "fusionSpecificGain": false,
+  "artifactSha256": {
+    "full-file-swedish-ordinal-luna.patch": "28569fff7a0b881d75d75b6baa81041381361cc2077fa0f2b195f83f54076373",
+    "full-file-swedish-ordinal-strong.patch": "0048a50271fb0e0f06d058375449ca6fb3bbb5d548368bbc5b57cea9eafdb5e1",
+    "full-file-swedish-ordinal-reference.patch": "0048a50271fb0e0f06d058375449ca6fb3bbb5d548368bbc5b57cea9eafdb5e1",
+    "full-file-swedish-ordinal-public.test.js": "c9dad99ddddaa83cafbaf6616006d31208daa551d69ad87e295d31678e436ae0",
+    "full-file-swedish-ordinal-official-tests.patch": "3265f06301835989996c1374f8d2cb3ccf4d86cea324aa37ef0351740b48ebec"
+  }
+}
