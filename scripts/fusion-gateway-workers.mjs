@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { SpendLedger } from './fusion-agent-benchmark.mjs';
+import { safeProviderErrorMetadata } from './fusion-gateway-error-metadata.mjs';
 
 const queues = new WeakMap();
 const count = value => Number.isSafeInteger(value) && value >= 0;
@@ -120,7 +121,8 @@ export function createGatewayWorkerInvoker({ transport, ledger, trialId, quote, 
           else unknown = true;
           if (error?.metadata) {
             const { httpStatus, routerRequestId, provider } = error.metadata;
-            attempt.gateway = { ...attempt.gateway, httpStatus, routerRequestId, provider };
+            attempt.gateway = { ...attempt.gateway, httpStatus, routerRequestId, provider,
+              ...safeProviderErrorMetadata(error.metadata) };
             status = httpStatus ?? null;
           }
         }

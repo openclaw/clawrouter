@@ -122,6 +122,72 @@ test('bounds responses and sanitizes attempted network and HTTP errors', async (
   }
 });
 
+test('retains only recognized native error types and request fields', async () => {
+  for (const [details, expected] of [
+    [{type: 'invalid_request_error', param: 'output_config.format.schema.properties.private_name', message: 'private prompt'},
+      {providerErrorType: 'invalid_request_error', providerErrorField: 'output_config.format.schema', providerErrorFieldSource: 'param'}],
+    [{type: 'invalid_request_error', message: 'body.speed: private prompt value is unsupported'},
+      {providerErrorType: 'invalid_request_error', providerErrorField: 'speed', providerErrorFieldSource: 'message-prefix'}],
+    [{type: 'invalid_request_error', message: 'Unsupported parameter: "inference_geo" contains private data'},
+      {providerErrorType: 'invalid_request_error', providerErrorField: 'inference_geo', providerErrorFieldSource: 'message-prefix'}],
+    [{type: 'private_error', param: 'private_field', message: 'private prompt'}, {}],
+    [{type: 'invalid_request_error', message: 'Your credit balance is too low. Private account details.'},
+      {providerErrorType: 'invalid_request_error', providerErrorHint: 'insufficient-credit'}],
+  ]) {
+    const api = gateway({fetcher: async () => Response.json({error: details}, {status: 400})});
+    await assert.rejects(api.send(api.prepare(body())), error => {
+      assert.equal(error.message, 'gateway_http_error'); assert.equal(error.attempted, true);
+      assert.deepEqual(error.metadata, {httpStatus: 400, ...expected});
+      assert.equal(JSON.stringify(error).includes('private'), false);
+      return true;
+    });
+  }
+});
+
+test('missing, oversized and malformed native error bodies keep the HTTP failure', async () => {
+  for (const makeResponse of [
+    () => new Response(null, {status: 400}),
+    () => new Response('{broken', {status: 400}),
+    () => Response.json({error: {type: 'invalid_request_error', message: 'x'.repeat(17000)}}, {status: 400}),
+  ]) {
+    const api = gateway({fetcher: async () => makeResponse()});
+    await assert.rejects(api.send(api.prepare(body())), error => error.message === 'gateway_http_error'
+      && error.attempted === true && JSON.stringify(error.metadata) === '{"httpStatus":400}');
+  }
+});
+
+test('native error body timeout does not wait for stream cancellation', async () => {
+  let cancelled = false;
+  const api = gateway({fetcher: async () => new Response(new ReadableStream({
+    pull: () => new Promise(() => {}), cancel() {cancelled = true; return new Promise(() => {});},
+  }), {status: 400})});
+  await assert.rejects(api.send(api.prepare(body())), error => error.message === 'gateway_http_error'
+    && error.metadata.httpStatus === 400 && error.attempted === true);
+  assert.equal(cancelled, true);
+});
+
+test('caller cancellation during native error diagnostics retains the attempted HTTP status', async () => {
+  const controller = new AbortController();
+  const api = gateway({fetcher: async () => new Response(new ReadableStream({
+    pull() {controller.abort(); return new Promise(() => {});},
+  }, {highWaterMark: 0}), {status: 400})});
+  await assert.rejects(api.send(api.prepare(body()), {signal: controller.signal}), error =>
+    error.message === 'gateway_aborted' && error.attempted === true && error.metadata.httpStatus === 400);
+});
+
+test('native HTTP diagnostics do not settle unknown charges as free', async () => {
+  const api = gateway({fetcher: async () => Response.json({error: {type: 'invalid_request_error', param: 'speed'}}, {status: 400})});
+  const pricing = createGatewayMessagesPricing({catalog: catalog(), models: [model]});
+  const ledger = new SpendLedger({trialBudgetMicros: 2000000, campaignBudgetMicros: 2000000, priorCostMicros: 0}, async () => {});
+  const invoke = createGatewayWorkerInvoker({transport: api, ledger, trialId: 'native-error', ...pricing});
+  await assert.rejects(invoke([{id: 'one', body: body()}]));
+  assert.equal(ledger.blocked, true); assert.equal(ledger.attempts[0].costMicros, null);
+  assert.ok(ledger.attempts[0].reservationMicros > 0);
+  assert.equal(ledger.attempts[0].gateway.providerErrorType, 'invalid_request_error');
+  assert.equal(ledger.attempts[0].gateway.providerErrorField, 'speed');
+  assert.equal(ledger.attempts[0].gateway.providerErrorFieldSource, 'param');
+});
+
 test('distinguishes cancellation before dispatch from timeout after dispatch', async () => {
   let calls = 0;
   const before = gateway({ fetcher: async () => { calls++; return response(result()); } });

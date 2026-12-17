@@ -3,11 +3,19 @@ import { responseDisposition } from './fusion-native-provider.mjs';
 import { compileGatewayMessagesSchema } from './fusion-gateway-messages-schema.mjs';
 import { createGatewayMessagesPricing } from './fusion-gateway-messages-pricing.mjs';
 import { errorCodes, failure, metadataFor, discardBody, abortable, readJson } from './fusion-gateway-http.mjs';
+import { extractProviderErrorMetadata } from './fusion-gateway-error-metadata.mjs';
 
 const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const keys = (value, names) => object(value) && Object.keys(value).every(key => names.includes(key));
 const count = value => Number.isSafeInteger(value) && value >= 0;
 const token = value => typeof value === 'string' && /^[A-Za-z0-9_.:/-]{1,256}$/.test(value);
+async function errorMetadata(response, limit, signal) {
+  let body;
+  try {
+    body = await readJson(response, Math.min(limit, 16384), AbortSignal.any([signal, AbortSignal.timeout(250)]));
+  } catch { return {}; }
+  return extractProviderErrorMetadata(body);
+}
 
 function nativeBody(input, models) {
   let body;
@@ -111,7 +119,10 @@ export function createGatewayMessagesTransport({ baseUrl, apiKey, catalog, model
           .then(response => { if (combined.aborted) discardBody(response); return response; });
       }, combined);
       metadata = metadataFor(response);
-      if (!response.ok) { discardBody(response); throw new Error('gateway_http_error'); }
+      if (!response.ok) {
+        metadata = {...metadata, ...await errorMetadata(response, maxResponseBytes, combined)};
+        throw new Error('gateway_http_error');
+      }
       return nativeReceipt(await readJson(response, maxResponseBytes, combined), handle.model, metadata, schema);
     } catch (error) {
       const code = combined.aborted ? (signal?.aborted ? 'gateway_aborted' : 'gateway_timeout')

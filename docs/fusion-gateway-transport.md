@@ -75,6 +75,20 @@ billing fields remain visible to pricing and therefore retain the reservation.
 The existing response-size, abort, deadline and redacted-error helpers are shared
 with the ordinary chat transport.
 
+Native HTTP failures can additionally retain a recognized `providerErrorType`
+and a whitelisted `providerErrorField`. `providerErrorFieldSource` distinguishes
+an explicit `param` from a `message-prefix` hint. Nested paths are reduced to
+known request-field categories; arbitrary field names and message text are not
+retained. A hint is diagnostic evidence, not proof of the failure's cause.
+Recognized credit-balance wording can produce the finite
+`providerErrorHint: 'insufficient-credit'` category. The worker ledger retains
+only this same allowlisted metadata, never adapter-supplied prose or extra keys.
+
+Diagnostic reads stop at 16 KiB or 250 ms, subject to the smaller response limit
+and the existing request deadline. Missing, malformed or oversized diagnostics
+still produce an HTTP failure. No error body supplies usage or establishes that
+the attempted call was free; its unknown-cost reservation remains held.
+
 Offline tests cover request conversion, native usage preservation, response
 classification, limits, cancellation and ledger reservation retention. This does
 not yet establish live compatibility for every catalog model or mixed-provider

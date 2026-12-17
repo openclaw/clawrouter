@@ -270,6 +270,62 @@ test('provider metadata cannot overwrite local reservation identity', async () =
   assert.notEqual(state.ledger.attempts[0].gateway.requestSha256, 'foreign');
 });
 
+test('failed adapters retain only finite error diagnostics without settling the charge', async () => {
+  const state = setup();
+  const invoke = createGatewayWorkerInvoker({ledger: state.ledger, trialId: 'trial', quote: () => 20, estimate: () => 5,
+    transport: {...state.transport, send: async () => {
+      throw Object.assign(new Error('private error'), {attempted: true, metadata: {httpStatus: 400,
+        providerErrorType: 'invalid_request_error', providerErrorField: 'private_field', providerErrorFieldSource: 'param',
+        providerErrorHint: 'private_hint', privateBody: 'private prompt'}});
+    }}});
+  await assert.rejects(invoke([request()]), error => {
+    assert.equal(error.attempts[0].metadata.providerErrorType, 'invalid_request_error');
+    assert.equal(error.attempts[0].metadata.providerErrorField, undefined);
+    assert.doesNotMatch(JSON.stringify(error), /private/);
+    return true;
+  });
+  assert.equal(state.ledger.blocked, true); assert.equal(state.ledger.attempts[0].costMicros, null);
+});
+
+test('a broken optional diagnostic getter cannot abandon sibling settlement', async () => {
+  const state = setup(); let calls = 0;
+  const invoke = createGatewayWorkerInvoker({ledger: state.ledger, trialId: 'trial', quote: () => 20, estimate: () => 5,
+    transport: {...state.transport, send: async (handle, options) => {
+      if (++calls > 1) return state.transport.send(handle, options);
+      const metadata = {httpStatus: 400};
+      Object.defineProperty(metadata, 'providerErrorType', {get() {throw Error('private getter');}});
+      throw Object.assign(new Error('private error'), {attempted: true, metadata});
+    }}});
+  await assert.rejects(invoke([request(), request('second')]), error => {
+    assert.deepEqual(error.attempts.map(attempt => attempt.costMicros), [null, 5]);
+    assert.doesNotMatch(JSON.stringify(error), /private/);
+    return true;
+  });
+  assert.equal(state.ledger.total(), 25);
+});
+
+test('diagnostic values are read once before validation and ledger retention', async () => {
+  const state = setup(), reads = {};
+  const expected = {providerErrorType: 'invalid_request_error', providerErrorField: 'speed',
+    providerErrorFieldSource: 'param', providerErrorHint: 'insufficient-credit'};
+  const metadata = {httpStatus: 400};
+  for (const [key, value] of Object.entries(expected)) Object.defineProperty(metadata, key, {
+    get() {reads[key] = (reads[key] ?? 0) + 1; return reads[key] === 1 ? value : 'private';},
+  });
+  const invoke = createGatewayWorkerInvoker({ledger: state.ledger, trialId: 'trial', quote: () => 20, estimate: () => 5,
+    transport: {...state.transport, send: async () => {
+      throw Object.assign(new Error('private error'), {attempted: true, metadata});
+    }}});
+  await assert.rejects(invoke([request()]), error => {
+    for (const [key, value] of Object.entries(expected)) {
+      assert.equal(error.attempts[0].metadata[key], value);
+      assert.equal(reads[key], 1);
+    }
+    assert.doesNotMatch(JSON.stringify(error), /private/);
+    return true;
+  });
+});
+
 test('fresh IDs preserve old ledger entries and remain distinct across invokers', async () => {
   const state = setup();
   state.ledger.attempts.push({trialId: 'old', model: 'example/cheap', reservationMicros: 20, costMicros: 0, httpStatus: null});
