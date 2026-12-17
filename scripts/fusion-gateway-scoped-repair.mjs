@@ -101,7 +101,8 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
         original: source.find(file => file.path === worker.path).content, repaired: byPath.get(worker.path).content})}));
     const edits = resumedBatches.flatMap(batch => batch.edits);
     const materialized = edits.length ? applyAnchoredEdits(frozenTask, source, digests, edits) : source;
-    assert.deepEqual(materialized.map(({path, content}) => ({path, content})), source.map(file => byPath.get(file.path)), 'resume_candidate_mismatch');
+    assert.deepEqual(materialized.map(file => ({path: file.path, sha256: hash(file.content)})),
+      source.map(file => ({path: file.path, sha256: resumed.expectedDigests[file.path]})), 'resume_candidate_mismatch');
   }
   const availablePaths = new Set([...source, ...context].map(file => file.path));
   for (const worker of roster) {
