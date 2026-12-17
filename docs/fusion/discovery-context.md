@@ -53,3 +53,6 @@ not establish a benchmark or production gain.
 
 The first [prospective template trial](template-repair-rounds-results.md) did not
 establish an efficiency or correctness gain from extra rounds.
+
+The [terminal-width comparison](terminal-provider-results.md) keeps a stronger
+public probe, native-provider failures and full-suite acceptance separate.
