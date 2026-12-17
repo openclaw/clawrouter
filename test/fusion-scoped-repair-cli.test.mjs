@@ -492,3 +492,20 @@ test('CLI rejects unknown repair source before creating output', async t => {
     await assert.rejects(readFile(join(f.outputDirectory, 'ledger.json')), {code:'ENOENT'});
   }
 });
+
+test('CLI compiler requirement rejects runtime-only verification and preserves settled costs', async t => {
+  const f = await fixture(t); f.config.options.requireCompilerVerification = true; await writeJson(f.configPath, f.config);
+  let calls = 0;
+  await assert.rejects(runScopedRepairFromConfig({ ...f, fetcher: (...args) => { calls++; return fetcher(...args); } }), /scoped_repair_failed/);
+  assert.equal(calls, 2);
+  assert.equal((await json(join(f.outputDirectory, 'ledger.json'))).spentOrReservedMicros, 140);
+  await assert.rejects(readFile(join(f.outputDirectory, 'result.json')), { code: 'ENOENT' });
+});
+
+test('CLI forwards explicit compiler success and rejects a malformed option before dispatch', async t => {
+  const f = await fixture(t, verifier.replace('valid: true, passed:', 'valid: true, compilerPassed: true, passed:'));
+  f.config.options.requireCompilerVerification = true; await writeJson(f.configPath, f.config);
+  assert.equal((await runScopedRepairFromConfig({ ...f, fetcher })).passed, true);
+  const bad = await fixture(t); bad.config.options.requireCompilerVerification = 'true'; await writeJson(bad.configPath, bad.config);
+  await assert.rejects(runScopedRepairFromConfig({ ...bad, fetcher: () => assert.fail('unexpected dispatch') }), /invalid_scoped_config/);
+});

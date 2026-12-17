@@ -359,3 +359,38 @@ test('reaching the cap does not turn invalid native verification into a failed r
   } }), /incomplete_native_verification/);
   assert.equal(calls, 1);
 });
+
+test('required compiler verification stops incomplete or contradictory receipts before fallback', async () => {
+  for (const compilerPassed of [undefined, 'true', false]) {
+    let calls = 0;
+    await assert.rejects(runNativeCascade({ ...config, requireCompilerVerification: true,
+      invokeAndVerify: async () => { calls++; return { ...receipt(true), tests: { ...receipt(true).tests,
+        ...(compilerPassed === undefined ? {} : { compilerPassed }) } }; } }),
+    /compiler_verification/);
+    assert.equal(calls, 1);
+  }
+});
+
+test('required compiler verification accepts separate evidence and snapshots it once', async () => {
+  let reads = 0;
+  const row = receipt(true);
+  Object.defineProperty(row.tests, 'compilerPassed', { get() { return ++reads === 1; } });
+  const result = await runNativeCascade({ ...config, requireCompilerVerification: true, invokeAndVerify: async () => row });
+  assert.equal(result.passed, true);
+  assert.equal(reads, 1);
+});
+
+test('required compiler option is validated before calling the adapter', async () => {
+  await assert.rejects(runNativeCascade({ ...config, requireCompilerVerification: 'true',
+    invokeAndVerify: () => assert.fail('unexpected generation') }), /invalid_compiler_verification_option/);
+});
+
+test('a compiled runtime failure can use a verified fallback in required mode', async () => {
+  let calls = 0;
+  const result = await runNativeCascade({ ...config, requireCompilerVerification: true,
+    invokeAndVerify: async () => ({ ...receipt(++calls === 2),
+      tests: { valid: true, assertions: 3, passed: calls === 2, compilerPassed: true } }) });
+  assert.equal(result.passed, true);
+  assert.equal(calls, 2);
+  assert.equal(result.costMicros, 14);
+});

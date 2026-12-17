@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Let Fusion workflows require explicit compiler verification instead of treating runtime tests as proof of compilation.
+
 - Add opt-in composition of exact repair edits supported by distinct generation sources, with deterministic abstention and no test-based selection.
 
 - Record cross-provider Fusion repair trials, including rejected edits, public-test filtering, partial gains and settled costs.
