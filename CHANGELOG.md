@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Record automatic candidate localization and a fresh cheap-first comparison, including failed planner costs and remaining coverage gaps.
+
 - Give candidate-localization planners an explicit remaining-call budget without changing selection validation.
 
 - Fit candidate-localization read pages to byte limits while retaining exact line boundaries and continuation metadata.
