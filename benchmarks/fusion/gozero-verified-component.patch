@@ -1,0 +1,80 @@
+--- a/rest/server.go
++++ b/rest/server.go
+@@ -243,2 +243,3 @@
+ 		r.timeout = timeout
++		r.timeoutSet = true
+ 	}
+--- a/rest/engine.go
++++ b/rest/engine.go
+@@ -97,3 +97,3 @@
+ 			handler.SheddingHandler(ng.getShedder(fr.priority), metrics),
+-			handler.TimeoutHandler(ng.checkedTimeout(fr.timeout)),
++			handler.TimeoutHandler(ng.routeTimeout(fr)),
+ 			handler.RecoverHandler,
+@@ -141,2 +141,10 @@
+ 	return time.Duration(ng.conf.Timeout) * time.Millisecond
++}
++
++func (ng *engine) routeTimeout(fr featuredRoutes) time.Duration {
++	if fr.timeoutSet && fr.timeout == 0 {
++		return 0
++	}
++
++	return ng.checkedTimeout(fr.timeout)
+ }
+@@ -283,12 +291,36 @@
+ 	return func(svr *http.Server) {
+-		timeout := ng.conf.Timeout
++		globalTimeout := time.Duration(ng.conf.Timeout) * time.Millisecond
++		if globalTimeout <= 0 {
++			return
++		}
++		timeout := globalTimeout
++		hasLongerRouteTimeout := false
++		for _, fr := range ng.routes {
++			if !fr.timeoutSet {
++				continue
++			}
++			if fr.timeout == 0 {
++				svr.ReadTimeout = 0
++				svr.WriteTimeout = 0
++				return
++			}
++			if fr.timeout > timeout {
++				timeout = fr.timeout
++				hasLongerRouteTimeout = true
++			}
++		}
++
+ 		if timeout > 0 {
+-			// factor 0.8, to avoid clients send longer content-length than the actual content,
+-			// without this timeout setting, the server will time out and respond 503 Service Unavailable,
+-			// which triggers the circuit breaker.
+-			svr.ReadTimeout = 4 * time.Duration(timeout) * time.Millisecond / 5
+-			// factor 0.9, to avoid clients not reading the response
+-			// without this timeout setting, the server will time out and respond 503 Service Unavailable,
+-			// which triggers the circuit breaker.
+-			svr.WriteTimeout = 9 * time.Duration(timeout) * time.Millisecond / 10
++			if hasLongerRouteTimeout {
++				// Leave room for a route handler to use its full timeout before the
++				// server-level deadline closes the connection.
++				svr.ReadTimeout = timeout + timeout/4
++				svr.WriteTimeout = timeout + timeout/10
++			} else {
++				// factor 0.8, to avoid clients send longer content-length than the actual content,
++				// without this timeout setting, the server will time out and respond 503 Service Unavailable,
++				// which triggers the circuit breaker.
++				svr.ReadTimeout = 4 * timeout / 5
++				svr.WriteTimeout = 9 * timeout / 10
++			}
+ 		}
+--- a/rest/types.go
++++ b/rest/types.go
+@@ -33,4 +33,5 @@
+ 	featuredRoutes struct {
+-		timeout   time.Duration
+-		priority  bool
++		timeout    time.Duration
++		timeoutSet bool
++		priority   bool
+ 		jwt       jwtSetting

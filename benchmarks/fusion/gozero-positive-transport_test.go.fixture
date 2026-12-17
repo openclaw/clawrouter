@@ -1,0 +1,38 @@
+package rest
+
+import (
+	"github.com/zeromicro/go-zero/rest/router"
+	"io"
+	"net/http"
+	"net/http/httptest"
+	"testing"
+	"time"
+)
+
+func TestFusionPositiveOverrideSurvivesGlobalTransportDeadline(t *testing.T) {
+	server := &Server{ngin: newEngine(RestConf{Timeout: 100, MaxConns: 100, MaxBytes: 1048576}), router: router.NewRouter()}
+	server.AddRoute(Route{Method: http.MethodGet, Path: "/long", Handler: func(w http.ResponseWriter, r *http.Request) {
+		select {
+		case <-time.After(200 * time.Millisecond):
+			io.WriteString(w, "completed")
+		case <-r.Context().Done():
+		}
+	}}, WithTimeout(time.Second))
+	if err := server.ngin.bindRoutes(server.router); err != nil {
+		t.Fatal(err)
+	}
+	host := httptest.NewUnstartedServer(server.router)
+	server.ngin.withTimeout()(host.Config)
+	host.Start()
+	defer host.Close()
+	client := &http.Client{Timeout: 3 * time.Second}
+	response, err := client.Get(host.URL + "/long")
+	if err != nil {
+		t.Fatalf("positive route override was clipped by global transport timeout: %v", err)
+	}
+	defer response.Body.Close()
+	body, err := io.ReadAll(response.Body)
+	if err != nil || response.StatusCode != http.StatusOK || string(body) != "completed" {
+		t.Fatalf("response: status=%d body=%q err=%v", response.StatusCode, body, err)
+	}
+}
