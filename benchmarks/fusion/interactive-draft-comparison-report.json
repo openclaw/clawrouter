@@ -1,0 +1,648 @@
+{
+  "version": "fusion.sequential-draft-repeatability.v1",
+  "task": "cli__cli-5569",
+  "issue": "https://github.com/cli/cli/issues/1614",
+  "baseCommit": "b352648259403c0b81dc969512354ec3cb64871e",
+  "classification": "Three prospective same-task repeatability pairs after the pilot, not new-task generalization",
+  "model": "openai/gpt-6-luna",
+  "workflowCommit": "a7ba4849ccbf850d7932992f5d94dfa1515b15ff",
+  "qualification": {
+    "originalTests": 106,
+    "publicTests": 9,
+    "totalTests": 115,
+    "discriminatingControls": 6,
+    "sourceGitBlobsVerified": 602,
+    "preservationAdapter": "interactive-draft-preservation-adapter.json",
+    "positivePatch": "patches/interactive-draft-positive.patch"
+  },
+  "probeFormatting": [
+    {
+      "path": "benchmarks/fusion/probes/cli-interactive-draft_test.go",
+      "qualifiedSha256": "3ae0e7b396093de7c6bd74c0613fce9f9ad76c27d708c121a4abaf9b436cdea9",
+      "publishedSha256": "91a79e220026d7842c1a265c0f7e8c28342dae1b1186677d619a2a6dedcb8f42",
+      "transformation": "gofmt only"
+    },
+    {
+      "path": "benchmarks/fusion/probes/cli-issue-menu_test.go",
+      "qualifiedSha256": "9a165ee586e3fa07d1abe917548f4a28b7e51dc8adf3ffac6497163b5defb99f",
+      "publishedSha256": "3ba545218f5ec8cb29cb564947d0fc7f351244701c52511004cdf6696a43a264",
+      "transformation": "gofmt only"
+    }
+  ],
+  "tokenLimits": {
+    "joint": 3072,
+    "sequentialEach": 1536
+  },
+  "pairs": [
+    {
+      "id": "p1",
+      "order": [
+        "sequential",
+        "joint"
+      ],
+      "joint": {
+        "passed": true,
+        "calls": 1,
+        "costMicros": 766,
+        "cacheNeutralMicros": 2226,
+        "recordedPatch": {
+          "path": "patches/interactive-draft-p1-joint.patch",
+          "sha256": "a85cb842e9fb6ca1705e0f028176916eb3a09ac349013c24a7a87fd2dbdc8b74",
+          "files": {
+            "pkg/cmd/pr/shared/survey.go": "ab8aab4b6ff5030b3f44e0bf28bea45181fcf1fd561b1a8deab98f2af3e22249",
+            "pkg/cmd/pr/create/create.go": "b9d266046113a5ef01df9b3203d110024952df532a9fec0a27cd1af9ce8952c3"
+          }
+        },
+        "sourceReviewPassed": true,
+        "requests": [
+          "31983eaff078f806ca6af9731533aeed2910046eaf6f12e4525dd568181d5ac4"
+        ],
+        "admissions": [
+          {
+            "id": "fusion-joint",
+            "phase": "initial",
+            "path": null,
+            "status": "admitted",
+            "recoveredEdits": 0,
+            "recoveredSearchLabels": 0
+          }
+        ],
+        "verifications": [
+          {
+            "phase": "initial",
+            "valid": true,
+            "assertions": 115,
+            "passed": true,
+            "compilerPassed": true
+          }
+        ]
+      },
+      "sequential": {
+        "passed": true,
+        "calls": 2,
+        "costMicros": 820,
+        "cacheNeutralMicros": 3545,
+        "completedStages": 2,
+        "changedPaths": [
+          "pkg/cmd/pr/shared/survey.go",
+          "pkg/cmd/pr/create/create.go"
+        ],
+        "recordedPatch": {
+          "path": "patches/interactive-draft-p1-sequential.patch",
+          "sha256": "62deec73b4bf7b07394605d5c8d1fc1e3b6204b209fa2375d630767c76bf87a3",
+          "files": {
+            "pkg/cmd/pr/shared/survey.go": "563fbda9e68741701651732ad4d696b4f66c9a009e307ca0579a7e54523b905b",
+            "pkg/cmd/pr/create/create.go": "0a093bd951eb527cd46a4b2289654394bc92ce1e156eb5c2b09c73f57b8b448b"
+          }
+        },
+        "sourceReviewPassed": true,
+        "requests": [
+          "1ac7af8c607f902271a4303fd592fba2c441180238d375278f7e5da1a23d9b7b",
+          "70049ceb222b8a38fcd1f36170af5c18427175ba35e111d190d6f96992d86d4c"
+        ],
+        "stages": [
+          {
+            "stage": "library",
+            "model": "openai/gpt-6-luna",
+            "index": 0,
+            "final": false,
+            "stagePassed": true,
+            "publicPassed": false,
+            "costMicros": 397
+          },
+          {
+            "stage": "caller",
+            "model": "openai/gpt-6-luna",
+            "index": 1,
+            "final": true,
+            "stagePassed": true,
+            "publicPassed": true,
+            "costMicros": 423
+          }
+        ],
+        "workerAdmissions": [
+          {
+            "stage": "library",
+            "admissions": [
+              {
+                "id": "worker-0",
+                "phase": "initial",
+                "path": "pkg/cmd/pr/shared/survey.go",
+                "status": "admitted",
+                "recoveredEdits": 0,
+                "recoveredSearchLabels": 0
+              }
+            ],
+            "verifications": [
+              {
+                "phase": "initial",
+                "valid": true,
+                "assertions": 106,
+                "passed": true,
+                "compilerPassed": true
+              }
+            ]
+          },
+          {
+            "stage": "caller",
+            "admissions": [
+              {
+                "id": "worker-0",
+                "phase": "initial",
+                "path": "pkg/cmd/pr/create/create.go",
+                "status": "admitted",
+                "recoveredEdits": 0,
+                "recoveredSearchLabels": 0
+              }
+            ],
+            "verifications": [
+              {
+                "phase": "initial",
+                "valid": true,
+                "assertions": 115,
+                "passed": true,
+                "compilerPassed": true
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "p2",
+      "order": [
+        "joint",
+        "sequential"
+      ],
+      "joint": {
+        "passed": true,
+        "calls": 1,
+        "costMicros": 906,
+        "cacheNeutralMicros": 2366,
+        "recordedPatch": {
+          "path": "patches/interactive-draft-p2-joint.patch",
+          "sha256": "a85cb842e9fb6ca1705e0f028176916eb3a09ac349013c24a7a87fd2dbdc8b74",
+          "files": {
+            "pkg/cmd/pr/shared/survey.go": "ab8aab4b6ff5030b3f44e0bf28bea45181fcf1fd561b1a8deab98f2af3e22249",
+            "pkg/cmd/pr/create/create.go": "b9d266046113a5ef01df9b3203d110024952df532a9fec0a27cd1af9ce8952c3"
+          }
+        },
+        "sourceReviewPassed": true,
+        "requests": [
+          "31983eaff078f806ca6af9731533aeed2910046eaf6f12e4525dd568181d5ac4"
+        ],
+        "admissions": [
+          {
+            "id": "fusion-joint",
+            "phase": "initial",
+            "path": null,
+            "status": "admitted",
+            "recoveredEdits": 0,
+            "recoveredSearchLabels": 7
+          }
+        ],
+        "verifications": [
+          {
+            "phase": "initial",
+            "valid": true,
+            "assertions": 115,
+            "passed": true,
+            "compilerPassed": true
+          }
+        ]
+      },
+      "sequential": {
+        "passed": true,
+        "calls": 2,
+        "costMicros": 2705,
+        "cacheNeutralMicros": 3640,
+        "completedStages": 2,
+        "changedPaths": [
+          "pkg/cmd/pr/shared/survey.go",
+          "pkg/cmd/pr/create/create.go"
+        ],
+        "recordedPatch": {
+          "path": "patches/interactive-draft-p2-sequential.patch",
+          "sha256": "afb5b08151f6a02460c3e77f2b2bcee7f7b8443d6a588474d4ca08da4d4de0d4",
+          "files": {
+            "pkg/cmd/pr/shared/survey.go": "ab8aab4b6ff5030b3f44e0bf28bea45181fcf1fd561b1a8deab98f2af3e22249",
+            "pkg/cmd/pr/create/create.go": "35cd5445374678b5e833f7a39cbff065ba472f8072229b429447848c98cdb4d7"
+          }
+        },
+        "sourceReviewPassed": false,
+        "requests": [
+          "1ac7af8c607f902271a4303fd592fba2c441180238d375278f7e5da1a23d9b7b",
+          "b2df3df2a1d6ef577f162be82cadadbe0f34b9847b02d33c277921cd3dfcb9a6"
+        ],
+        "stages": [
+          {
+            "stage": "library",
+            "model": "openai/gpt-6-luna",
+            "index": 0,
+            "final": false,
+            "stagePassed": true,
+            "publicPassed": false,
+            "costMicros": 424
+          },
+          {
+            "stage": "caller",
+            "model": "openai/gpt-6-luna",
+            "index": 1,
+            "final": true,
+            "stagePassed": true,
+            "publicPassed": true,
+            "costMicros": 2281
+          }
+        ],
+        "workerAdmissions": [
+          {
+            "stage": "library",
+            "admissions": [
+              {
+                "id": "worker-0",
+                "phase": "initial",
+                "path": "pkg/cmd/pr/shared/survey.go",
+                "status": "admitted",
+                "recoveredEdits": 0,
+                "recoveredSearchLabels": 0
+              }
+            ],
+            "verifications": [
+              {
+                "phase": "initial",
+                "valid": true,
+                "assertions": 106,
+                "passed": true,
+                "compilerPassed": true
+              }
+            ]
+          },
+          {
+            "stage": "caller",
+            "admissions": [
+              {
+                "id": "worker-0",
+                "phase": "initial",
+                "path": "pkg/cmd/pr/create/create.go",
+                "status": "admitted",
+                "recoveredEdits": 0,
+                "recoveredSearchLabels": 0
+              }
+            ],
+            "verifications": [
+              {
+                "phase": "initial",
+                "valid": true,
+                "assertions": 115,
+                "passed": true,
+                "compilerPassed": true
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "p3",
+      "order": [
+        "sequential",
+        "joint"
+      ],
+      "joint": {
+        "passed": true,
+        "calls": 1,
+        "costMicros": 790,
+        "cacheNeutralMicros": 2250,
+        "recordedPatch": {
+          "path": "patches/interactive-draft-p3-joint.patch",
+          "sha256": "66cb89a4226521188c3fbc6a2d95ac76512ec7d7e42615364c20592e55062048",
+          "files": {
+            "pkg/cmd/pr/shared/survey.go": "cf7e4793cee3e170c2352278e1b9b41088ea8ed709e239578096c2250c614988",
+            "pkg/cmd/pr/create/create.go": "7ade8697d7fdede65200ca8a457d89a082c750c36610fd2ff0888a256a23798d"
+          }
+        },
+        "sourceReviewPassed": false,
+        "requests": [
+          "31983eaff078f806ca6af9731533aeed2910046eaf6f12e4525dd568181d5ac4"
+        ],
+        "admissions": [
+          {
+            "id": "fusion-joint",
+            "phase": "initial",
+            "path": null,
+            "status": "admitted",
+            "recoveredEdits": 0,
+            "recoveredSearchLabels": 0
+          }
+        ],
+        "verifications": [
+          {
+            "phase": "initial",
+            "valid": true,
+            "assertions": 115,
+            "passed": true,
+            "compilerPassed": true
+          }
+        ]
+      },
+      "sequential": {
+        "passed": true,
+        "calls": 2,
+        "costMicros": 2893,
+        "cacheNeutralMicros": 3828,
+        "completedStages": 2,
+        "changedPaths": [
+          "pkg/cmd/pr/shared/survey.go",
+          "pkg/cmd/pr/create/create.go"
+        ],
+        "recordedPatch": {
+          "path": "patches/interactive-draft-p3-sequential.patch",
+          "sha256": "fad3da7b1086392c505dbcefafcc2a62e4fe807da35bfda4da9358b78edeb096",
+          "files": {
+            "pkg/cmd/pr/shared/survey.go": "58d20a00c8495a0306186eeda13eaefebacb26133780199af56a060c8b8e6d85",
+            "pkg/cmd/pr/create/create.go": "5dab53ed49d4a2d91c3d77f5fbb4119af7da9c7add2d80391c1a9b1518e57c98"
+          }
+        },
+        "sourceReviewPassed": true,
+        "requests": [
+          "1ac7af8c607f902271a4303fd592fba2c441180238d375278f7e5da1a23d9b7b",
+          "5a781a9bdcd22f6b3856459d8e7592aaf3732e00ce0d0d8b9ae7f6bd22a0207e"
+        ],
+        "stages": [
+          {
+            "stage": "library",
+            "model": "openai/gpt-6-luna",
+            "index": 0,
+            "final": false,
+            "stagePassed": true,
+            "publicPassed": false,
+            "costMicros": 543
+          },
+          {
+            "stage": "caller",
+            "model": "openai/gpt-6-luna",
+            "index": 1,
+            "final": true,
+            "stagePassed": true,
+            "publicPassed": true,
+            "costMicros": 2350
+          }
+        ],
+        "workerAdmissions": [
+          {
+            "stage": "library",
+            "admissions": [
+              {
+                "id": "worker-0",
+                "phase": "initial",
+                "path": "pkg/cmd/pr/shared/survey.go",
+                "status": "admitted",
+                "recoveredEdits": 0,
+                "recoveredSearchLabels": 0
+              }
+            ],
+            "verifications": [
+              {
+                "phase": "initial",
+                "valid": true,
+                "assertions": 106,
+                "passed": true,
+                "compilerPassed": true
+              }
+            ]
+          },
+          {
+            "stage": "caller",
+            "admissions": [
+              {
+                "id": "worker-0",
+                "phase": "initial",
+                "path": "pkg/cmd/pr/create/create.go",
+                "status": "admitted",
+                "recoveredEdits": 0,
+                "recoveredSearchLabels": 0
+              }
+            ],
+            "verifications": [
+              {
+                "phase": "initial",
+                "valid": true,
+                "assertions": 115,
+                "passed": true,
+                "compilerPassed": true
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "repeatCalls": 9,
+  "repeatCostMicros": 8880,
+  "pilotLineRange": {
+    "calls": 2,
+    "costMicros": 4791,
+    "outcomes": [
+      {
+        "phase": "joint",
+        "actual": 2541,
+        "neutral": 2135,
+        "compilerPassed": false
+      },
+      {
+        "phase": "library",
+        "actual": 2250,
+        "neutral": 1882,
+        "compilerPassed": false
+      }
+    ],
+    "callerDispatched": false,
+    "classification": "Both line-range drafts failed compilation; no workflow gain demonstrated"
+  },
+  "pilotAnchored": {
+    "calls": 3,
+    "costMicros": 7008,
+    "phases": [
+      {
+        "phase": "joint",
+        "actual": 2539,
+        "neutral": 2133,
+        "verification": null
+      },
+      {
+        "phase": "library",
+        "actual": 2302,
+        "neutral": 1935,
+        "verification": {
+          "valid": true,
+          "passed": true,
+          "compilerPassed": true,
+          "assertions": 106
+        }
+      },
+      {
+        "phase": "caller",
+        "actual": 2167,
+        "neutral": 1778,
+        "verification": {
+          "valid": true,
+          "passed": true,
+          "compilerPassed": true,
+          "assertions": 115
+        }
+      }
+    ],
+    "jointPassed": false,
+    "sequentialPassed": true,
+    "classification": "Fresh-draw anchored-profile diagnostic; no causal inference from comparison with line-range draws"
+  },
+  "allModelResearchCostMicros": 20679,
+  "limitations": [
+    "Two primary-contract-passing artifacts failed subsequent recovery-path source review; see posthocRecovery.",
+    "Same-task repetitions after a successful pilot, not fresh-task generalization.",
+    "Both workers use the same model; no heterogeneous-provider gain is established.",
+    "Role-specific instructions and verified sequencing are evaluated together.",
+    "Actual and cache-neutral estimates are usage-derived, not provider invoices.",
+    "Custom public plus preservation checks, not a SWE-bench score.",
+    "Sequential execution adds a model stage; latency savings are not claimed."
+  ],
+  "posthocRecovery": {
+    "version": "fusion.draft-recovery-posthoc.v1",
+    "classification": "Post-experiment diagnostic; original 115-check scores unchanged",
+    "newModelCalls": 0,
+    "probe": "probes/cli-draft-recovery_test.go",
+    "probeSha256": "d61695d15145ccfb57c6fbb0737b57a40478ec8b590862ab07ee095c6f5ece9b",
+    "contractSha256": "366514edc0360366a23478dda60b59766a13e7c252c6ee6f09d6824f41730a03",
+    "roster": [
+      "github.com/cli/cli/v2/pkg/cmd/pr/create:TestFusionDraftRecovery",
+      "github.com/cli/cli/v2/pkg/cmd/pr/create:TestFusionDraftRecovery/existing_draft",
+      "github.com/cli/cli/v2/pkg/cmd/pr/create:TestFusionDraftRecovery/initial_draft",
+      "github.com/cli/cli/v2/pkg/cmd/pr/create:TestFusionDraftRecovery/metadata_draft"
+    ],
+    "results": [
+      {
+        "id": "positive",
+        "passed": true,
+        "pass": 4,
+        "fail": 0,
+        "skip": 0,
+        "candidateSha256": "bced5c6fc11dad010666e408fd5449797871a8f5b6a3fcc4c0ec863a97d27474",
+        "materializedSha256": "18ad8e4b98624715ec5649627d2e4f2bd9bd156dbff4980f3be534033513dc45",
+        "stdoutSha256": "af4ee9c93cdd533d21c7ff52c86763c04e347f7110cfbda8eaefbee7df27e537",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "failedTests": []
+      },
+      {
+        "id": "late-state",
+        "passed": false,
+        "pass": 1,
+        "fail": 3,
+        "skip": 0,
+        "candidateSha256": "8c6705d0c9a3bab17c6891ddd07a3188d9e0b29589d63fb74c1305f62c555a7d",
+        "materializedSha256": "136ba07e4fe72fd983d5bc6aec550b64c24f65c3418ba5506c0c7ea70f7f7a40",
+        "stdoutSha256": "7d9b4233119663b966ca497dddad0ba851e9a0c2ea6db4066799eb3a0867d1f6",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "failedTests": [
+          "github.com/cli/cli/v2/pkg/cmd/pr/create:TestFusionDraftRecovery/initial_draft",
+          "github.com/cli/cli/v2/pkg/cmd/pr/create:TestFusionDraftRecovery/metadata_draft",
+          "github.com/cli/cli/v2/pkg/cmd/pr/create:TestFusionDraftRecovery"
+        ]
+      },
+      {
+        "id": "p1-joint",
+        "passed": true,
+        "pass": 4,
+        "fail": 0,
+        "skip": 0,
+        "candidateSha256": "67a737d68fe01268dcc406fe68f855c592d66af443eb7e6c9a8d05a8c9147aca",
+        "materializedSha256": "6354ec73f63222a597c74d933deb524df362b72c09033a90be246a016dd785dd",
+        "stdoutSha256": "ba5d80504f6aa63244357c99bde50c58b71a67333300e489ef1f0c57b1c1d749",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "failedTests": []
+      },
+      {
+        "id": "p1-sequential",
+        "passed": true,
+        "pass": 4,
+        "fail": 0,
+        "skip": 0,
+        "candidateSha256": "021b0081d14c60a3f403e63e00ef9539f7af625378d5ed40b8185607868286c4",
+        "materializedSha256": "6922a3dffc20573cf2988cd689f39e35e3076efc45d9bb936d7a312aac3e1c19",
+        "stdoutSha256": "28154216dc309519cdb18d7320d6cc9e63e570904e686f333eb80e85e642e0bf",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "failedTests": []
+      },
+      {
+        "id": "p2-joint",
+        "passed": true,
+        "pass": 4,
+        "fail": 0,
+        "skip": 0,
+        "candidateSha256": "67a737d68fe01268dcc406fe68f855c592d66af443eb7e6c9a8d05a8c9147aca",
+        "materializedSha256": "6354ec73f63222a597c74d933deb524df362b72c09033a90be246a016dd785dd",
+        "stdoutSha256": "f4cdb51a049610e2acc0f79439172b6484c9ae777c46266dd7f4c7f89927364e",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "failedTests": []
+      },
+      {
+        "id": "p2-sequential",
+        "passed": false,
+        "pass": 1,
+        "fail": 3,
+        "skip": 0,
+        "candidateSha256": "76984ad3d1ed5a635c4168a00bb9d57dc19a855e2d5fbec37a9a306728ab8c09",
+        "materializedSha256": "543598da47d4092f9d5154af573d91d72c1ce1d38ae0855d678b20df184db5ba",
+        "stdoutSha256": "3d585185c9184cab9b3e9c6e437874c27ebaaa7b7d9d9b47acf88f8b0c9dbfbb",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "failedTests": [
+          "github.com/cli/cli/v2/pkg/cmd/pr/create:TestFusionDraftRecovery/initial_draft",
+          "github.com/cli/cli/v2/pkg/cmd/pr/create:TestFusionDraftRecovery/metadata_draft",
+          "github.com/cli/cli/v2/pkg/cmd/pr/create:TestFusionDraftRecovery"
+        ]
+      },
+      {
+        "id": "p3-joint",
+        "passed": false,
+        "pass": 1,
+        "fail": 3,
+        "skip": 0,
+        "candidateSha256": "5e984204a02a9620adb6926392ca322529861f49f77ed882dbbda89f476f3b84",
+        "materializedSha256": "e6f78862f9eb1155132b5190bb444d29f028f1acab59cabbd6687964ca31edb9",
+        "stdoutSha256": "d498e647f98de6238a0830de954c1c2e07a97c0f33c9086c53e0c27797338683",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "failedTests": [
+          "github.com/cli/cli/v2/pkg/cmd/pr/create:TestFusionDraftRecovery/initial_draft",
+          "github.com/cli/cli/v2/pkg/cmd/pr/create:TestFusionDraftRecovery/metadata_draft",
+          "github.com/cli/cli/v2/pkg/cmd/pr/create:TestFusionDraftRecovery"
+        ]
+      },
+      {
+        "id": "p3-sequential",
+        "passed": true,
+        "pass": 4,
+        "fail": 0,
+        "skip": 0,
+        "candidateSha256": "52c1eb257349f17511ce8e92a34d4c50ffe8766c3075820bf961348279f27986",
+        "materializedSha256": "ff1a16ac243eaafa449c510c079269e64c1ca6a6bbfd3ae3d74ee8a32f69a970",
+        "stdoutSha256": "5be2f05f57772e146e0d9496828259db4aeaf1d49075e41b460648fd513b567c",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "failedTests": []
+      },
+      {
+        "id": "positive-full",
+        "passed": true,
+        "pass": 119,
+        "fail": 0,
+        "skip": 0,
+        "candidateSha256": "bced5c6fc11dad010666e408fd5449797871a8f5b6a3fcc4c0ec863a97d27474",
+        "materializedSha256": "18ad8e4b98624715ec5649627d2e4f2bd9bd156dbff4980f3be534033513dc45",
+        "stdoutSha256": "26c0b453638344b4c7cdea030cc8fbc84db83c372c7389dd3b7b5457c2e8734c",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "failedTests": []
+      }
+    ],
+    "fixtureDevelopment": "First probe retained the default template body, which did not mark input dirty: its positive control failed 0/4. Corrected probe explicitly edits the body; positive passes 4/4 and late-state control fails the two selected-draft paths.",
+    "allNativeContainersRemoved": true,
+    "originalArtifactBytesUnchanged": true
+  }
+}

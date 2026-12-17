@@ -1,0 +1,7 @@
+{
+  "path": "pkg/cmd/pr/create/create_test.go",
+  "originalSha256": "ec80554f389703998a912f130fd369bccd099fdb9cf2ba58256b4c8579b6a3ed",
+  "search": "\t\tAssertOptions([]string{\"Submit\", \"Continue in browser\", \"Add metadata\", \"Cancel\"}).\n",
+  "replace": "",
+  "reason": "Requested UI adds an option; exact old menu assertion moves to TestFusionInteractiveDraft, which preserves old items and requires the new item only when eligible. Remaining test and all other assertions unchanged."
+}
