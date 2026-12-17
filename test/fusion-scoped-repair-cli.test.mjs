@@ -56,6 +56,43 @@ function response(body, changes = {}) {
 const fetcher = async (_, options) => Response.json(response(JSON.parse(options.body)), {
   headers: {'x-clawrouter-upstream-provider': 'example'}});
 
+test('CLI verifies completed workers before spending on a truncated peer fallback', async t => {
+  const f = await fixture(t, `export function verify(files, {expectedTests}) {
+    return {valid: true, assertions: expectedTests,
+      passed: files[0].content === 'kept\\n' && files[1].content === 'fixed\\n'};
+  }`);
+  await writeFile(join(f.root, 'repo', 'a.txt'), 'kept\n');
+  f.config.options.verifyCompletedWorkersOnTruncation = true;
+  await writeJson(f.configPath, f.config);
+  let calls = 0;
+  const summary = await runScopedRepairFromConfig({...f, fetcher: async (_, options) => {
+    calls++;
+    const body = JSON.parse(options.body);
+    const payload = response(body);
+    if (JSON.parse(body.messages[1].content).editableFiles[0].path === 'a.txt') {
+      payload.choices = [{finish_reason: 'length', message: {role: 'assistant', content: ''}}];
+    }
+    return Response.json(payload, {headers: {'x-clawrouter-upstream-provider': 'example'}});
+  }});
+  assert.equal(summary.passed, true);
+  assert.equal(calls, 2);
+  const result = await json(join(f.outputDirectory, 'result.json'));
+  assert.deepEqual(result.files.map(file => file.content), ['kept\n', 'fixed\n']);
+  assert.deepEqual(result.verifications[0].omittedWorkerIds, ['worker-0']);
+  const ledger = await json(join(f.outputDirectory, 'ledger.json'));
+  assert.equal(ledger.attempts.length, 2);
+  assert.equal(summary.costMicros, ledger.attempts.reduce((sum, attempt) => sum + attempt.costMicros, 0));
+  assert.equal(await readFile(join(f.root, 'repo', 'b.txt'), 'utf8'), 'broken\n');
+});
+
+test('CLI rejects a non-boolean completed worker verification option before calling a model', async t => {
+  const f = await fixture(t);
+  f.config.options.verifyCompletedWorkersOnTruncation = 'true';
+  await writeJson(f.configPath, f.config);
+  await assert.rejects(runScopedRepairFromConfig({...f, fetcher: () => assert.fail('unexpected model call')}),
+    /invalid_scoped_config/);
+});
+
 function discover(config, changes = {}) {
   delete config.workers;
   config.discovery = {model: 'example/cheap', workerModel: 'example/cheap', maxTurns: 3, maxCompletionTokens: 32,

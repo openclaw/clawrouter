@@ -16,6 +16,8 @@
 
 - Let scoped Fusion workers return complete small files while retaining source-bound admission, ownership and verification.
 
+- Let scoped Fusion repairs opt into verifying completed workers' edits after a peer reaches its output limit, while preserving whole-task checks and every call's cost.
+
 - Let scoped Fusion repairs opt into completing an exact missing prefix of partially supplied indentation.
 
 - Let Fusion verification reuse preservation checks qualified against the original and reference implementations before accepting candidate repairs.

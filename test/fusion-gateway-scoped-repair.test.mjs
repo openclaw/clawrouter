@@ -56,6 +56,119 @@ function fallbackRepairSetup({ failureKind = 'compile', repaired = true, hint = 
       ...(phase === 'fallback-repair' ? { fallbackRepair: { feedback: 'do not start a second correction' } } : {}) } });
 }
 
+test('completed workers can pass whole-task verification after a peer truncates', async () => {
+  const options = {
+    answer: request => request.prompt.editableFiles[0].path === 'first.js'
+      ? response('', {choices: [{finish_reason: 'length', message: {role: 'assistant', content: ''}}]})
+      : response(JSON.stringify({edits: [edit('second.js')]})),
+    verify: files => ({valid: true, assertions: 2,
+      passed: files[0].content === 'kept' && files[1].content === 'fixed'}),
+  };
+  const disabled = setup(options), enabled = setup(options);
+  for (const state of [disabled, enabled]) {
+    state.config.originals[0].content = 'kept';
+    state.config.expectedDigests['first.js'] = hash('kept');
+  }
+  assert.equal((await runGatewayScopedRepair({...disabled.config, initialOnly: true})).passed, false);
+  assert.equal(disabled.checked.length, 0);
+  const result = await runGatewayScopedRepair({...enabled.config, initialOnly: true,
+    verifyCompletedWorkersOnTruncation: true});
+  assert.equal(result.passed, true);
+  assert.deepEqual(result.files.map(file => file.content), ['kept', 'fixed']);
+  assert.equal(result.costMicros, 10);
+  assert.equal(result.attempts.length, 2);
+  assert.deepEqual(enabled.requests.map(request => request.body), disabled.requests.map(request => request.body));
+  assert.deepEqual(result.verifications[0].omittedWorkerIds, ['worker-0']);
+  assert.equal(result.admissions[0].reason, 'response_truncated');
+});
+
+test('completed worker verification preserves a failed whole-task verdict', async () => {
+  const state = setup({answer: request => request.prompt.editableFiles[0].path === 'first.js'
+    ? response('', {choices: [{finish_reason: 'length', message: {role: 'assistant', content: ''}}]})
+    : response(JSON.stringify({edits: [edit('second.js')]}))});
+  const result = await runGatewayScopedRepair({...state.config, initialOnly: true,
+    verifyCompletedWorkersOnTruncation: true});
+  assert.equal(result.passed, false);
+  assert.equal(result.files, null);
+  assert.deepEqual(state.checked[0].files.map(file => file.content), ['broken', 'fixed']);
+  assert.deepEqual(result.failedCandidate.verification.omittedWorkerIds, ['worker-0']);
+  assert.equal(result.costMicros, 10);
+  assert.equal(state.requests.length, 2);
+});
+
+test('completed full-file workers retain untouched source after peer truncation', async () => {
+  const state = setup({answer: request => request.prompt.editableFiles[0].path === 'first.js'
+    ? response('', {choices: [{finish_reason: 'length', message: {role: 'assistant', content: ''}}]})
+    : response(JSON.stringify({files: [{path: 'second.js', content: 'fixed'}]})),
+  verify: files => ({valid: true, assertions: 2,
+    passed: files[0].content === 'kept' && files[1].content === 'fixed'})});
+  state.config.originals[0].content = 'kept';
+  state.config.expectedDigests['first.js'] = hash('kept');
+  const result = await runGatewayScopedRepair({...state.config, editFormat: 'full-file', initialOnly: true,
+    verifyCompletedWorkersOnTruncation: true});
+  assert.equal(result.passed, true);
+  assert.deepEqual(result.files.map(file => file.content), ['kept', 'fixed']);
+  assert.equal(state.requests.length, 2);
+});
+
+test('completed worker verification excludes other incomplete responses and invalid edits', async () => {
+  for (const [rejected, error] of [[response('{}'), null],
+    [response('', {choices: [{finish_reason: 'content_filter', message: {role: 'assistant', content: ''}}]}), /provider_refused/],
+    [response('', {choices: [{finish_reason: 'context_length', message: {role: 'assistant', content: ''}}]}), null]]) {
+    const state = setup({answer: request => request.prompt.editableFiles[0].path === 'first.js'
+      ? rejected : response(JSON.stringify({edits: [edit('second.js')]}))});
+    const run = runGatewayScopedRepair({...state.config, initialOnly: true, verifyCompletedWorkersOnTruncation: true});
+    if (error) await assert.rejects(run, error);
+    else await run;
+    assert.equal(state.checked.length, 0);
+    assert.equal(state.requests.length, 2);
+  }
+});
+
+test('completed worker verification requires at least one changed admitted edit', async () => {
+  for (const complete of [null, [], [edit('second.js', 'broken')]]) {
+    const state = setup({answer: request => request.prompt.editableFiles[0].path === 'first.js' || complete === null
+      ? response('', {choices: [{finish_reason: 'length', message: {role: 'assistant', content: ''}}]})
+      : response(JSON.stringify({edits: complete}))});
+    const result = await runGatewayScopedRepair({...state.config, initialOnly: true,
+      verifyCompletedWorkersOnTruncation: true});
+    assert.equal(result.passed, false);
+    assert.equal(state.checked.length, 0);
+  }
+});
+
+test('invalid completed worker verification options stop before dispatch', async () => {
+  const state = setup();
+  await assert.rejects(runGatewayScopedRepair({...state.config, verifyCompletedWorkersOnTruncation: 'yes'}),
+    /invalid_gateway_repair/);
+  assert.equal(state.requests.length, 0);
+});
+
+test('completed worker recovery cannot bypass unknown charges', async () => {
+  const state = setup({answer: request => request.prompt.editableFiles[0].path === 'first.js'
+    ? response('', {choices: [{finish_reason: 'length', message: {role: 'assistant', content: ''}}]})
+    : response(JSON.stringify({edits: [edit('second.js')]}))});
+  state.config.pricing.estimate = (_, id) => id === 'worker-0' ? null : 5;
+  await assert.rejects(runGatewayScopedRepair({...state.config, initialOnly: true,
+    verifyCompletedWorkersOnTruncation: true}), /gateway_group_accounting_failed/);
+  assert.equal(state.ledger.blocked, true);
+  assert.equal(state.ledger.attempts[0].costMicros, null);
+  assert.equal(state.ledger.attempts[0].reservationMicros, 100);
+  assert.equal(state.ledger.attempts[1].costMicros, 5);
+  assert.equal(state.checked.length, 0);
+  assert.equal(state.requests.length, 2);
+});
+
+test('completed worker recovery still requires every expected assertion', async () => {
+  const state = setup({answer: request => request.prompt.editableFiles[0].path === 'first.js'
+    ? response('', {choices: [{finish_reason: 'length', message: {role: 'assistant', content: ''}}]})
+    : response(JSON.stringify({edits: [edit('second.js')]})),
+  verify: () => ({valid: true, passed: true, assertions: 1})});
+  await assert.rejects(runGatewayScopedRepair({...state.config, initialOnly: true,
+    verifyCompletedWorkersOnTruncation: true}), /gateway_verification_incomplete/);
+  assert.equal(state.requests.length, 2);
+});
+
 test('search-label recovery is opt-in and does not change requests or add model calls', async () => {
   const answer = request => response(JSON.stringify({ edits: request.prompt.editableFiles.map(file =>
     ({ ...edit(file.path), search: '1|broken' })) }));
