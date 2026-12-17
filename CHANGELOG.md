@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Record a fresh windowed reasoning-effort comparison, retaining failed low-effort revisions and cheaper passing controls.
+
 - Record a verified windowed small-model repair after a failed full-source control, with separate diagnostic costs and unresolved reservations.
 
 - Complete the fixed-order small-provider Fusion cohort with failed revisions, explicit exclusions and independent fallback costs.
