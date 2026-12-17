@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Record compiler-first Fusion repairs, runtime false positives, unsuccessful fresh streaming trials and complete incremental costs.
+
 - Record cross-provider Fusion repair trials, including rejected edits, public-test filtering, partial gains and settled costs.
 
 - Account for consistent DeepSeek prompt-cache counters in Fusion pricing and preserve them in discovery usage receipts.
