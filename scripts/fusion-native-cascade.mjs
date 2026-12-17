@@ -25,7 +25,13 @@ export async function runNativeCascade({ draftModel, fallbackModel, expectedTest
         assert.equal(tests, null, 'tests_without_native_artifact');
       } else {
         assert.equal(tests?.valid, true, 'incomplete_native_verification');
-        assert.equal(tests.assertions, expectedTests, 'native_verification_count');
+        if (tests.kind === 'compile-failed') {
+          assert.equal(passed, false, 'contradictory_compiler_verification');
+          assert.equal(compilerPassed, false, 'incomplete_compiler_verification');
+          assert.equal(tests.assertions, 0, 'native_verification_count');
+        } else {
+          assert.equal(tests.assertions, expectedTests, 'native_verification_count');
+        }
         assert.equal(typeof passed, 'boolean', 'invalid_native_verdict');
         assert.ok(compilerPassed === undefined || typeof compilerPassed === 'boolean', 'incomplete_compiler_verification');
         assert.ok(!requireCompilerVerification || typeof compilerPassed === 'boolean', 'incomplete_compiler_verification');

@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Let Fusion native workflows pass an explicitly compiler-rejected draft to a repair model while preserving zero executed tests and both model costs.
+
 - Include same-type Go receiver helper methods in bounded Fusion read-only context, while abstaining on ambiguous or shadowed receivers.
 
 - Let Fusion discovery optionally show previously seen file paths on its final call to reduce invalid selections without extra model calls.

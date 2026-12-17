@@ -36,6 +36,15 @@ try {
 
 The named request-builder, pricing and verification functions belong to the caller. `buildWorkerRequests` returns one to eight `{id, body}` entries. Initial requests can assign one model to each file; a fresh fallback must use the original task, not failed-worker answers. Use `composeScopedEdits` to admit file ownership and verify the combined task. `admitAndVerifyCompleteTask` must return the native adapter contract: `{artifact, tests, costMicros}`. Rejected/missing artifacts have `tests: null`; usable artifacts require complete test counts. Model refusals or safety stops must end the affected workflow, not trigger another model.
 
+A source artifact that conclusively fails compilation may instead have
+`tests: {kind: 'compile-failed', valid: true, passed: false, compilerPassed: false, assertions: 0}`.
+This records a failed compiler check, not a completed test suite. With
+`fallbackMode: 'repair'`, the next model receives an isolated copy of that
+artifact and the caller's explicit `publicFeedback`. A strong draft model can
+therefore hand a compiler error to a cheaper repair model. Missing or
+contradictory verification still stops the workflow; a successful repair must
+pass the full expected test count.
+
 `quote(handle, workerId)` and `estimate(receipt, workerId)` return nonnegative integer microUSD estimates. They may be asynchronous; each wait observes cancellation and a 30-second default deadline (`pricingTimeoutMs`). Estimators start independently, so a stalled estimate cannot prevent a sibling's known cost from settling. The quote receives the transport's immutable prepared handle; the estimator receives model identities, served tier, usage and whitelisted metadata, without completion content. Neither callback may guess unsupported tariffs, cache accounting, tool fees or modalities. An unqualified result must throw. Pricing callbacks must be pure calculations; the adapter cannot interrupt synchronous JavaScript or undo callback side effects. There is no default tariff and no hidden catalog request.
 
 For supported ordinary chat offers, [catalog-pinned pricing](fusion-gateway-pricing.md) provides these callbacks and records their price provenance.

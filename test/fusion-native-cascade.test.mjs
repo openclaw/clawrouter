@@ -7,6 +7,59 @@ const config = { draftModel: 'provider/cheap', fallbackModel: 'provider/strong',
 const receipt = passed => ({ artifact: { patch: 'source' }, costMicros: 7,
   tests: { valid: true, passed, assertions: 3 } });
 
+test('a conclusive compiler rejection retains source for a cheap repair without inventing tests', async () => {
+  const initial = { artifact: { patch: 'strong source' }, costMicros: 70,
+    tests: { kind: 'compile-failed', valid: true, passed: false, compilerPassed: false, assertions: 0 },
+    publicFeedback: 'missing argument', privateFinal: 'hidden' };
+  const calls = [];
+  const result = await runNativeCascade({ ...config, draftModel: 'provider/strong',
+    fallbackModel: 'provider/cheap', fallbackMode: 'repair', requireCompilerVerification: true,
+    invokeAndVerify: async request => {
+      calls.push(request);
+      if (request.phase === 'initial') return initial;
+      assert.equal(request.model, 'provider/cheap');
+      assert.deepEqual(request.draft, initial.artifact);
+      assert.notEqual(request.draft, initial.artifact);
+      assert.equal(request.feedback, 'missing argument');
+      assert.ok(!JSON.stringify(request).includes('hidden'));
+      request.draft.patch = 'repaired';
+      return { ...receipt(true), tests: { ...receipt(true).tests, compilerPassed: true } };
+    } });
+  assert.equal(result.passed, true);
+  assert.equal(result.costMicros, 77);
+  assert.equal(calls.length, 2);
+  assert.equal(initial.artifact.patch, 'strong source');
+  assert.equal(result.checks[0].tests.assertions, 0);
+  assert.equal(result.steps[0].runtimePassed, false);
+  assert.equal(result.steps[0].compilerPassed, false);
+});
+
+test('compiler rejection of a fallback remains a bounded failure', async () => {
+  let calls = 0;
+  const result = await runNativeCascade({ ...config, invokeAndVerify: async () => ++calls === 1
+    ? receipt(false)
+    : { artifact: { patch: 'uncompiled' }, costMicros: 9,
+      tests: { kind: 'compile-failed', valid: true, passed: false, compilerPassed: false, assertions: 0 } } });
+  assert.equal(result.passed, false);
+  assert.equal(result.verification.compilerPassed, false);
+  assert.equal(result.costMicros, 16);
+  assert.equal(calls, 2);
+});
+
+test('incomplete or contradictory compiler rejections stop before a repair call', async () => {
+  for (const fields of [{ valid: false }, { passed: true }, { compilerPassed: undefined },
+    { compilerPassed: true }, { assertions: 3 }, { assertions: -1 }, { skipped: 1 },
+    { cancelled: 1 }, { todo: 1 }, { kind: undefined }]) {
+    let calls = 0;
+    await assert.rejects(runNativeCascade({ ...config, fallbackMode: 'repair', invokeAndVerify: async () => {
+      calls++;
+      return { artifact: { patch: 'uncompiled' }, costMicros: 7,
+        tests: { kind: 'compile-failed', valid: true, passed: false, compilerPassed: false, assertions: 0, ...fields } };
+    } }));
+    assert.equal(calls, 1);
+  }
+});
+
 test('opt-in fallback repair uses the latest strong artifact and public feedback in either mode', async () => {
   for (const fallbackMode of ['fresh', 'repair']) {
     const calls = [];
