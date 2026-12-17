@@ -1,4 +1,4 @@
-# Full-file output removes an edit-format failure, not the need for a baseline
+# Full-file baselines pass; collaboration gain remains unproven
 
 The completed full-file comparisons pass through the initial Luna answer. No
 critic or revision was needed. This supports cheap-first routing on these small
