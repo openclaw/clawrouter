@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Let Fusion review planning add missing source files within an explicit protected-file policy while preserving the existing draft.
+
 - Record the complete native CLI comparison, including operational failures, ordering compatibility and zero-call anchor recovery.
 
 - Preserve configured and discovery-selected read-only context through Fusion mentor review and revision, with content hashes and complete-request size checks.
