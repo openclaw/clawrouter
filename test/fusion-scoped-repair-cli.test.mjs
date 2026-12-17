@@ -1521,14 +1521,15 @@ for (const [failed, cap] of [[false, 32768], [true, 32768], [false, 512]]) test(
   const f = await fixture(t);
   await mkdir(join(f.root, 'repo', 'command'));
   const source = 'package command\nfunc status() { broken() }\n';
-  const helper = 'package command\nfunc determineBaseRepo() {}\n';
+  const helper = 'package command\nfunc determineBaseRepo() {}\nfunc broken() {}\n';
   await writeFile(join(f.root, 'repo', 'command/pr.go'), source);
   await writeFile(join(f.root, 'repo', 'command/root.go'), helper);
   await writeFile(join(f.root, 'verify.mjs'), `export async function verify() {return {valid:true,passed:${!failed},compilerPassed:true,assertions:2};}`);
   f.config.files = ['command/pr.go', 'command/root.go'];
   discover(f.config, {readOnlyPaths: ['command/root.go']});
   f.config.options.requireCompilerVerification = true;
-  f.config.mentor = {model:'example/strong',workerModel:'example/cheap',goDependencyContext:true,
+  f.config.goDependencyContext = true;
+  f.config.mentor = {model:'example/strong',workerModel:'example/cheap',
     when:failed?'failed':'passed',maxContextBytes:cap,maxCompletionTokens:32,maxMentorCompletionTokens:32};
   await writeJson(f.configPath, f.config);
   const calls = [];
@@ -1543,13 +1544,15 @@ for (const [failed, cap] of [[false, 32768], [true, 32768], [false, 512]]) test(
       assert.match(prompt.contextFiles[0].content, /determineBaseRepo/);
       return Response.json(mentorResponse(body, {findings:[]}), {headers:{'x-clawrouter-upstream-provider':'example'}});
     }
+    assert.equal(JSON.parse(body.messages[1].content).readOnlyFiles[0].path, 'command/root.go');
     return Response.json(mentorResponse(body, {edits:[{path:'command/pr.go',startLine:2,
       search:'func status() { broken() }\n',replace:'func status() { determineBaseRepo() }\n'}]}),
       {headers:{'x-clawrouter-upstream-provider':'example'}});
   }});
   assert.equal(calls.length, cap === 512 ? 2 : 3);
   const evidence = await json(join(f.outputDirectory, 'go-context.json'));
-  assert.deepEqual(evidence.added.map(row=>row.path), ['command/root.go']);
+  assert.deepEqual((await json(join(f.outputDirectory, 'go-discovery-context.json'))).added.map(row=>row.path), ['command/root.go']);
+  assert.deepEqual(evidence.contextFiles.map(row=>row.path), ['command/root.go']);
   assert.equal(await readFile(join(f.root, 'repo', 'command/root.go'), 'utf8'), helper);
   const ledger = await json(join(f.outputDirectory, 'ledger.json'));
   assert.equal(ledger.attempts.length, cap === 512 ? 2 : 3);
@@ -1558,7 +1561,7 @@ for (const [failed, cap] of [[false, 32768], [true, 32768], [false, 512]]) test(
 
 for (const value of [true, 'true', 1, null]) test(`invalid Go mentor context option ${JSON.stringify(value)} fails before spending`, async t => {
   const f = await mentorFixture(t);
-  f.config.mentor.goDependencyContext = value;
+  f.config.goDependencyContext = value;
   await writeJson(f.configPath, f.config);
   await assert.rejects(runScopedRepairFromConfig({...f,fetcher:()=>assert.fail('unexpected dispatch')}), /invalid_scoped_config/);
   await assert.rejects(readFile(join(f.outputDirectory, 'ledger.json')), {code:'ENOENT'});
@@ -1569,7 +1572,7 @@ test('disabled Go context keeps all existing request bytes', async t => {
   const requests = [];
   for (const enabled of [undefined, false]) {
     const f = await mentorFixture(t), calls = [];
-    if (enabled !== undefined) f.config.mentor.goDependencyContext = enabled;
+    if (enabled !== undefined) f.config.goDependencyContext = enabled;
     await writeJson(f.configPath, f.config);
     await runScopedRepairFromConfig({...f, fetcher:mentorFetcher(body=>mentorResponse(body,{findings:[]}),calls)});
     requests.push(calls);
@@ -1584,7 +1587,7 @@ test('Go context rejects oversized unselected source before any spending', async
   await writeFile(join(f.root, 'repo', 'unselected.txt'), 'x'.repeat(262145));
   f.config.files.push('unselected.txt');
   discover(f.config);
-  f.config.mentor.goDependencyContext = true;
+  f.config.goDependencyContext = true;
   await writeJson(f.configPath, f.config);
   await assert.rejects(runScopedRepairFromConfig({...f, fetcher:()=>assert.fail('unexpected dispatch')}), /invalid_go_context_file/);
   await assert.rejects(readFile(join(f.outputDirectory, 'ledger.json')), {code:'ENOENT'});

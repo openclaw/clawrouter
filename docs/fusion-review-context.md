@@ -134,9 +134,11 @@ not resolved. `exhaustive` is always false; `unresolved` includes at most 256 en
 with the full count in `unresolvedCount`. Keep the returned provenance with the
 experiment rather than treating an empty result as proof that no dependency exists.
 
-For a scoped CLI job with discovery enabled, set `mentor.goDependencyContext` to
-`true` to apply this retrieval to the candidate actually being reviewed. The CLI
-reuses its loaded source inventory and writes `go-context.json` with provenance.
+For a scoped CLI job with discovery enabled, set `goDependencyContext` to
+`true` to add helper context before the first cheap worker call and refresh it
+from the current candidate if mentor review runs. The CLI reuses its loaded
+source inventory and writes `go-discovery-context.json` and, when reviewed,
+`go-context.json` with provenance.
 The switch defaults to off and requires discovery; it performs no filesystem
 traversal and grants no additional edit authority. The mentor's `maxContextBytes`
 also bounds retrieval, and its complete serialized request limits still apply.
