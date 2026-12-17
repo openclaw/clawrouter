@@ -1,0 +1,10 @@
+--- a/src/locale/ku.js
++++ b/src/locale/ku.js
+@@ -10,6 +10,7 @@
+   monthsShort: 'کانونی دووەم_شوبات_ئازار_نیسان_ئایار_حوزەیران_تەمموز_ئاب_ئەیلوول_تشرینی یەكەم_تشرینی دووەم_كانونی یەکەم'.split('_'),
+   weekdaysMin: 'ی_د_س_چ_پ_ه_ش'.split('_'),
+   ordinal: n => n,
++  meridiem: hour => (hour < 12 ? 'پ.ن' : 'د.ن'),
+   formats: {
+     LT: 'HH:mm',
+     LTS: 'HH:mm:ss',

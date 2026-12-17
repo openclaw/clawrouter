@@ -1,0 +1,264 @@
+{
+  "schema": 1,
+  "kind": "fresh-fixed-row-windowed-effort-comparison",
+  "task": "https://github.com/iamkun/dayjs/pull/1725",
+  "base": "5a108ff3159c53fd270ea7638f33c35c934d6457",
+  "cohortOrdinal": 11,
+  "runtimeCommit": "8ad4565053445fb88e8f1b607687d05f42ca8021",
+  "calls": 6,
+  "costMicros": 6113,
+  "costBasis": "gateway_client_estimate_with_conservative_Groq_upper_bound",
+  "usage": [
+    {
+      "id": "medium-initial",
+      "costMicros": 570,
+      "cacheNeutralMicros": 570
+    },
+    {
+      "id": "low-initial",
+      "costMicros": 311,
+      "cacheNeutralMicros": 311
+    },
+    {
+      "id": "mentor-review",
+      "costMicros": 410,
+      "cacheNeutralMicros": 367
+    },
+    {
+      "id": "worker-revision",
+      "costMicros": 486,
+      "cacheNeutralMicros": 486
+    },
+    {
+      "id": "luna-initial",
+      "costMicros": 237,
+      "cacheNeutralMicros": 203
+    },
+    {
+      "id": "strong-initial",
+      "costMicros": 4099,
+      "cacheNeutralMicros": 3416
+    }
+  ],
+  "tokens": [
+    {
+      "call": 1,
+      "promptTokens": 1032,
+      "completionTokens": 1096,
+      "reasoningTokens": 1016
+    },
+    {
+      "call": 2,
+      "promptTokens": 984,
+      "completionTokens": 398,
+      "reasoningTokens": 193
+    },
+    {
+      "call": 3,
+      "promptTokens": 1731,
+      "completionTokens": 387,
+      "reasoningTokens": 278
+    },
+    {
+      "call": 4,
+      "promptTokens": 1700,
+      "completionTokens": 545,
+      "reasoningTokens": 397
+    },
+    {
+      "call": 5,
+      "promptTokens": 1368,
+      "completionTokens": 131,
+      "reasoningTokens": 57
+    },
+    {
+      "call": 6,
+      "promptTokens": 1368,
+      "completionTokens": 68,
+      "reasoningTokens": 0
+    }
+  ],
+  "logicalCostsMicros": {
+    "medium": 570,
+    "low": 311,
+    "reviewedLow": 1207,
+    "luna": 237,
+    "strong": 4099,
+    "policy": 1444
+  },
+  "initialArms": {
+    "medium": "groq/gpt-oss-20b, explicit medium effort, frozen windows",
+    "low": "groq/gpt-oss-20b, explicit low effort, identical frozen windows"
+  },
+  "controls": {
+    "luna": "full original source, medium effort",
+    "strong": "full original source, medium effort"
+  },
+  "verification": [
+    {
+      "phase": "medium-initial",
+      "candidateSha256": "ae76437e170a2c4e31bbd324ec8c01231d7aa8f9dc2a88cfe81cf1bf8dd591ad",
+      "compilerPassed": true,
+      "original": {
+        "testCount": 42,
+        "pass": 42,
+        "fail": 0,
+        "skip": 0
+      },
+      "public": {
+        "testCount": 15,
+        "pass": 15,
+        "fail": 0,
+        "skip": 0
+      }
+    },
+    {
+      "phase": "low-initial",
+      "candidateSha256": "fcbc1c5bb09b275e918bfdb4bc544a018108dbec3555f8a5d1ea2be24eb13c32",
+      "compilerPassed": false
+    },
+    {
+      "phase": "fusion-mentor-initial",
+      "candidateSha256": "fcbc1c5bb09b275e918bfdb4bc544a018108dbec3555f8a5d1ea2be24eb13c32",
+      "compilerPassed": false
+    },
+    {
+      "phase": "fusion-mentor-worker-revision",
+      "candidateSha256": "f4a8caa8ada718191fdcac35f20c68ef321e14b3cd1d6960d960c79059d1e1ad",
+      "compilerPassed": false
+    },
+    {
+      "phase": "luna-initial",
+      "candidateSha256": "920054947e9a1cbea3eea0978060e28158a7b66f319bd2d3b87f0b1ad1b10ac5",
+      "compilerPassed": true,
+      "original": {
+        "testCount": 42,
+        "pass": 42,
+        "fail": 0,
+        "skip": 0
+      },
+      "public": {
+        "testCount": 15,
+        "pass": 15,
+        "fail": 0,
+        "skip": 0
+      }
+    },
+    {
+      "phase": "strong-initial",
+      "candidateSha256": "920054947e9a1cbea3eea0978060e28158a7b66f319bd2d3b87f0b1ad1b10ac5",
+      "compilerPassed": true,
+      "original": {
+        "testCount": 42,
+        "pass": 42,
+        "fail": 0,
+        "skip": 0
+      },
+      "public": {
+        "testCount": 15,
+        "pass": 15,
+        "fail": 0,
+        "skip": 0
+      }
+    }
+  ],
+  "official": {
+    "medium": {
+      "testCount": 43,
+      "pass": 43,
+      "fail": 0,
+      "skip": 0
+    },
+    "luna": {
+      "testCount": 43,
+      "pass": 43,
+      "fail": 0,
+      "skip": 0
+    },
+    "strong": {
+      "testCount": 43,
+      "pass": 43,
+      "fail": 0,
+      "skip": 0
+    },
+    "low": "not graded: compiler failure",
+    "reviewedLow": "not graded: compiler failure"
+  },
+  "review": {
+    "status": "findings",
+    "findings": 1,
+    "admissions": [
+      {
+        "stage": "mentor-review",
+        "status": "admitted",
+        "findings": 1,
+        "normalizedQuotes": 0
+      },
+      {
+        "stage": "worker-revision",
+        "status": "admitted"
+      }
+    ]
+  },
+  "selection": "sealed before official grading",
+  "sourceAudit": {
+    "medium": "clear within scope",
+    "luna": "clear within scope",
+    "strong": "clear within scope",
+    "low": "compiler failure",
+    "revision": "compiler failure"
+  },
+  "publicContract": {
+    "base": "5a108ff3159c53fd270ea7638f33c35c934d6457",
+    "repository": "iamkun/dayjs",
+    "instanceId": "iamkun__dayjs-1725",
+    "editPaths": [
+      "src/locale/ku.js"
+    ],
+    "instruction": "Add the missing meridiem function to the Kurdish ku locale. Format AM as \u067e.\u0646 and PM as \u062f.\u0646, with the usual before-noon/noon boundary. Kurdish has no uppercase/lowercase distinction, so a and A should use the same strings. Preserve all other locale data and other locales.",
+    "preservationFiles": [
+      "test/locale.test.js",
+      "test/display.test.js"
+    ],
+    "publicTests": 15,
+    "publicFixtureSha256": "7fe6eefb7502b0f81bc3a94fa1830a801a17e9be2c2545f1f8c1afce135b2b7f",
+    "scope": "localized day-period display and existing locale/format preservation",
+    "referenceInspected": false,
+    "fullRepositorySuite": false
+  },
+  "assets": {
+    "dayjs-effort-medium.patch": "905f8d9fb8a5cb054d8a4df7009e2583acb668c0ce4fe7a6f3f354b7f8d21d72",
+    "dayjs-effort-luna.patch": "3bc944668bbf063ad3fda33fbc02dded3790e1dfe83794422efc439ff3d8c1a3",
+    "dayjs-effort-strong.patch": "3bc944668bbf063ad3fda33fbc02dded3790e1dfe83794422efc439ff3d8c1a3",
+    "dayjs-effort-low.patch": "11a55282f2489b8e63e1b997e7b0a879acb794cd71ec8e05402880c67f4163cd",
+    "dayjs-effort-revision.patch": "2752fcb1d0397915d694957e622d55fa96cd3455932b3623b04312e2fccdb519",
+    "dayjs-effort-reference.patch": "d914a1bf21e168d7f02974b43f12981d67009a49ece99b471d116d298bd125bd",
+    "dayjs-effort-public.test.js": "7fe6eefb7502b0f81bc3a94fa1830a801a17e9be2c2545f1f8c1afce135b2b7f",
+    "dayjs-effort-windows.json": "417023def64aafa551754babb8a048a0cfd79e2701b13c2a692d41abce4a209f",
+    "dayjs-effort-official-tests.patch": "a026761f8839af6ddfe4af2c98220b5259011063c242408fdf82e01d44795b77"
+  },
+  "limits": [
+    "One task, not a general effort ranking.",
+    "Full-source Groq experiments and recovery diagnostics remain separate.",
+    "This stratum was frozen before this task\u2019s model outputs, after earlier provider and editing failures.",
+    "No critic or fusion quality gain.",
+    "Model calls use estimates, not provider invoices; operator/qualification costs excluded."
+  ],
+  "promotion": false,
+  "generalCapabilityGainDemonstrated": false,
+  "runnerSha256": "e8ec56eaad44283bf5d77c1ff10848cea9bb09200a470bfd32c8ebecae957ae7",
+  "policySha256": "a4414b9c24dc442aebccd4522963ad341b0ecd5755ae8ca4fc6080107bba46ed",
+  "sourceReceipt": {
+    "repository": "iamkun/dayjs",
+    "baseCommit": "5a108ff3159c53fd270ea7638f33c35c934d6457",
+    "archiveSha256": "b6d8d1fe2d7b77009cfe3ca8f377b6e56025e222410acb1bb7c3721bc25f92dd",
+    "archiveBytes": 198376,
+    "expandedBytes": 886161,
+    "fileCount": 342
+  },
+  "groqPricing": {
+    "inputMicrosPerMillion": 170000,
+    "outputMicrosPerMillion": 360000,
+    "source": "https://console.groq.com/docs/models"
+  }
+}
