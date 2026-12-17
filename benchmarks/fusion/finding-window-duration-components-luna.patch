@@ -1,0 +1,23 @@
+diff --git a/src/plugin/duration/index.js b/src/plugin/duration/index.js
+--- a/src/plugin/duration/index.js
++++ b/src/plugin/duration/index.js
+@@ -34,8 +34,10 @@
+     }
+     if (typeof input === 'number') {
+       this.$ms = input
++      this.$isMilliseconds = true
+       this.parseFromMilliseconds()
+       return this
++    }
+     }
+     if (typeof input === 'object') {
+       Object.keys(input).forEach((k) => {
+@@ -111,6 +113,8 @@
+     const pUnit = prettyUnit(unit)
+     if (pUnit === 'milliseconds') {
+       base %= 1000
++    } else if (this.$isMilliseconds && base >= 0 && pUnit !== 'weeks' && typeof this.$d[pUnit] === 'number') {
++      return this.$d[pUnit]
+     } else {
+       base = Math.floor(base / unitToMS[pUnit])
+     }
