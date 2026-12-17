@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {affectsOpenClawContract} from '../scripts/openclaw-contract-changes.mjs';
+test("public source entry",()=>assert.equal(affectsOpenClawContract("packages/provider-plugin-contract/src/index.ts"),true));
+test("public nested source",()=>assert.equal(affectsOpenClawContract("packages/provider-plugin-contract/src/nested/interfaces.ts"),true));
+test("public build configuration",()=>assert.equal(affectsOpenClawContract("packages/provider-plugin-contract/tsconfig.json"),true));
+test("public package documentation",()=>assert.equal(affectsOpenClawContract("packages/provider-plugin-contract/README.md"),false));
+test("public nested documentation",()=>assert.equal(affectsOpenClawContract("packages/provider-plugin-contract/docs/overview.md"),false));
+test("public neighbor package",()=>assert.equal(affectsOpenClawContract("packages/provider-plugin-contract-extra/src/index.ts"),false));
+test("public backup configuration",()=>assert.equal(affectsOpenClawContract("packages/provider-plugin-contract/tsconfig.json.bak"),false));
+test("public non-directory source prefix",()=>assert.equal(affectsOpenClawContract("packages/provider-plugin-contract/src.ts"),false));
+test("public line-feed basename",()=>assert.equal(affectsOpenClawContract("packages/provider-plugin-contract/src/\nnew.ts"),true));
+test("public carriage-return basename",()=>assert.equal(affectsOpenClawContract("packages/provider-plugin-contract/src/\rnew.ts"),true));
+test("public line-separator basename",()=>assert.equal(affectsOpenClawContract("packages/provider-plugin-contract/src/\u2028new.ts"),true));
+test("public paragraph-separator basename",()=>assert.equal(affectsOpenClawContract("packages/provider-plugin-contract/src/\u2029new.ts"),true));

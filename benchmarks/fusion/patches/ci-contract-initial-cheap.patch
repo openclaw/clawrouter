@@ -1,0 +1,9 @@
+--- a/scripts/openclaw-contract-changes.mjs
++++ b/scripts/openclaw-contract-changes.mjs
+@@ -16,3 +16,5 @@
+     || /(^|\/)\.pnpmfile\.[^/]+$/.test(path)
+-    || /(^|\/)patches\//.test(path);
++    || /(^|\/)patches\//.test(path)
++    || /^packages\/provider-plugin-contract\/src\/.+/.test(path)
++    || path === "packages/provider-plugin-contract/tsconfig.json";
+ }

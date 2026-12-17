@@ -1,0 +1,382 @@
+{
+  "schemaVersion": 1,
+  "kind": "review-directed-component-recovery",
+  "scope": "complete selected script module tests; not full repository",
+  "task": {
+    "commit": "741e18c16200c57c009ac402f58053a77294f5b9",
+    "baseCommit": "c9c8e41d6ebf05bc9e96d9477c3188dbc08fa053",
+    "title": "fix(ci): qualify portable provider contract changes (#1142)",
+    "codePath": "scripts/openclaw-contract-changes.mjs",
+    "testPath": "test/openclaw-contract-changes.test.mjs",
+    "rank": "710104d5974ac917f843946b753959e356ba13698423a0f5a63f491cf9b0aae2"
+  },
+  "originalTrial": {
+    "reviewAccepted": false,
+    "reason": "cheap patch misses valid source paths beginning with line terminators",
+    "costMicros": 531,
+    "filesSha256": "a4c32d0373828590ad6da7f28b9838ad66f382d05f21cfbd5392fcb47408e91c"
+  },
+  "recovery": {
+    "newCalls": 1,
+    "newActualMicros": 754,
+    "newCacheNeutralMicros": 617,
+    "totalCalls": 2,
+    "totalActualMicros": 1285,
+    "totalCacheNeutralMicros": 1062,
+    "initialActiveMs": 4894,
+    "recoveryActiveMs": 7153,
+    "fullWorkflowLatencyMs": null,
+    "filesSha256": "33994352a0717981d57726fc51b1afec45ba3f9b09f25e879a64aff58424c7e6",
+    "public": {
+      "tests": 23,
+      "receiptSha256": "37803136b6e43fe7751bb2973d3b98f2d07121129e29fbbff8a1a332dccab0b8",
+      "inputFilesSha256": "33994352a0717981d57726fc51b1afec45ba3f9b09f25e879a64aff58424c7e6"
+    },
+    "original": {
+      "tests": 11,
+      "receiptSha256": "282f20c503508abafbe2969adc94a1741d269aa07bd350654c08bc429e98c35a"
+    },
+    "canonical": {
+      "tests": 14,
+      "receiptSha256": "72e2fee7cd635098e0cbbdf1e48d28766ec5981e9f2c9411bb25dd7da9ee4c75"
+    }
+  },
+  "strongControl": {
+    "reused": true,
+    "calls": 1,
+    "actualMicros": 9611,
+    "cacheNeutralMicros": 7898,
+    "activeMs": 4664,
+    "filesSha256": "b8ca78598adeca60b35605762601d45420aeb00c58b65a4852868a55a28a8996",
+    "public": {
+      "tests": 23,
+      "receiptSha256": "70b21dfa8ebe314fac0b20e5f6c01c17e8bac6c6a8be0d2ef1f49733cfa312ca",
+      "inputFilesSha256": "b8ca78598adeca60b35605762601d45420aeb00c58b65a4852868a55a28a8996"
+    },
+    "original": {
+      "tests": 11,
+      "passed": true,
+      "stdoutSha256": "fa9daa3f88ed7aa65c513de5a926a3a23d46f391228392615c3313dfcd30a07b",
+      "receiptSha256": "1b92bde342a0b92d94fd505710c7605720c63fd6550ab883718c97b83c16eb40"
+    },
+    "canonical": {
+      "tests": 14,
+      "passed": true,
+      "stdoutSha256": "8e66152ba60daf421c9795aeac43392023ff7b76927828a2f390c505a3da0e88",
+      "receiptSha256": "b5f89c2c5d66d3c14be7b7c0cbc98f9bef429bf433e72e1c273c59bafcaaeef0"
+    }
+  },
+  "observedSavingsPercent": 86.62990323587556,
+  "cacheNeutralSavingsPercent": 86.55355786275007,
+  "costGain": true,
+  "defaultRoutingQualified": false,
+  "accountingReconciled": true,
+  "newCostMicros": 754,
+  "allStudyModelCostMicros": 10896,
+  "planSha256": "68ef487c62dc1f90cc457e6276ac61f3aeff74a68ceedcdd5459f768830bf82a",
+  "ledgerSha256": "016f3b78782a885150c194828545818ecf7d9f0a9ace6763b430eb915d35615a",
+  "initialAssessmentSha256": "5cee87cb426c998e5a7b2de17a634733b9baac27b2e68e1ccdbb86143d406141",
+  "qualificationSha256": "44752c5bde39039e5d9abb2eba0402baf4950a6e8a0009635c1aeab4de92ae46",
+  "limitations": [
+    "Review-directed recovery, not a fresh prospective pair.",
+    "One component module, not whole-repository or production-routing qualification.",
+    "The stronger saved artifact was reverified, without a new model call.",
+    "Manual scope, review and native compute are unpriced.",
+    "Full recovery workflow latency is unknown across the interruption.",
+    "Client price estimates are not invoices."
+  ],
+  "runtime": {
+    "node": "24.22.1",
+    "platform": "linux/arm64",
+    "imageId": "sha256:c59fe23cdf08e526f1fafc05c01fd8af7af45fabdd808faf9c3688299aeb6881"
+  },
+  "sourcePullRequest": "https://github.com/openclaw/clawrouter/pull/1142",
+  "cohortPosition": {
+    "selected": 2,
+    "reported": 1,
+    "selection": "two local CI-classifier fixes frozen before model inference",
+    "secondCase": "not yet evaluated"
+  },
+  "modelUsage": [
+    {
+      "arm": "cheap",
+      "id": "script",
+      "model": "openai/gpt-6-luna",
+      "reportedModel": "gpt-6-luna",
+      "usage": {
+        "prompt_tokens": 3429,
+        "completion_tokens": 204,
+        "total_tokens": 3633,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 3426,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 109,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      },
+      "costMicros": 531,
+      "cacheNeutralMicros": 445
+    },
+    {
+      "arm": "strong",
+      "id": "script",
+      "model": "openai/gpt-6.1-sol",
+      "reportedModel": "gpt-6.1-sol",
+      "usage": {
+        "prompt_tokens": 3429,
+        "completion_tokens": 104,
+        "total_tokens": 3533,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 3426,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 17,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      },
+      "costMicros": 9611,
+      "cacheNeutralMicros": 7898
+    },
+    {
+      "arm": "recovery",
+      "id": "fusion-worker-repair",
+      "model": "openai/gpt-6-luna",
+      "reportedModel": "gpt-6-luna",
+      "usage": {
+        "prompt_tokens": 5469,
+        "completion_tokens": 139,
+        "total_tokens": 5608,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 5466,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 71,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      },
+      "costMicros": 754,
+      "cacheNeutralMicros": 617
+    }
+  ],
+  "pricing": {
+    "openai/gpt-6.1-sol": {
+      "effectiveAt": "2026-10-18",
+      "source": "https://developers.openai.com/api/docs/pricing",
+      "inputMicrosPerMillion": 2000000,
+      "outputMicrosPerMillion": 10000000,
+      "cachedInputMicrosPerMillion": 100000,
+      "cacheWriteInputMicrosPerMillion": 2500000,
+      "cacheWrite5mInputMicrosPerMillion": null,
+      "cacheWrite1hInputMicrosPerMillion": null,
+      "maxInputTokens": 922000,
+      "maxRequestInputTokens": null,
+      "defaultMaxOutputTokens": 128000,
+      "inputTokenOverhead": 1024,
+      "longContext": {
+        "thresholdInputTokens": 272000,
+        "inputMicrosPerMillion": 4000000,
+        "outputMicrosPerMillion": 15000000,
+        "cachedInputMicrosPerMillion": 200000,
+        "cacheWriteInputMicrosPerMillion": 5000000,
+        "cacheWrite5mInputMicrosPerMillion": null,
+        "cacheWrite1hInputMicrosPerMillion": null
+      },
+      "serviceTiers": [
+        {
+          "id": "default",
+          "aliases": [],
+          "inputMicrosPerMillion": 2000000,
+          "outputMicrosPerMillion": 10000000,
+          "cachedInputMicrosPerMillion": 100000,
+          "cacheWriteInputMicrosPerMillion": 2500000,
+          "cacheWrite5mInputMicrosPerMillion": null,
+          "cacheWrite1hInputMicrosPerMillion": null,
+          "maxInputTokens": null,
+          "longContext": {
+            "thresholdInputTokens": 272000,
+            "inputMicrosPerMillion": 4000000,
+            "outputMicrosPerMillion": 15000000,
+            "cachedInputMicrosPerMillion": 200000,
+            "cacheWriteInputMicrosPerMillion": 5000000,
+            "cacheWrite5mInputMicrosPerMillion": null,
+            "cacheWrite1hInputMicrosPerMillion": null
+          }
+        },
+        {
+          "id": "priority",
+          "aliases": [
+            "fast"
+          ],
+          "inputMicrosPerMillion": 4000000,
+          "outputMicrosPerMillion": 20000000,
+          "cachedInputMicrosPerMillion": 200000,
+          "cacheWriteInputMicrosPerMillion": 5000000,
+          "cacheWrite5mInputMicrosPerMillion": null,
+          "cacheWrite1hInputMicrosPerMillion": null,
+          "maxInputTokens": null,
+          "longContext": {
+            "thresholdInputTokens": 272000,
+            "inputMicrosPerMillion": 8000000,
+            "outputMicrosPerMillion": 30000000,
+            "cachedInputMicrosPerMillion": 400000,
+            "cacheWriteInputMicrosPerMillion": 10000000,
+            "cacheWrite5mInputMicrosPerMillion": null,
+            "cacheWrite1hInputMicrosPerMillion": null
+          }
+        },
+        {
+          "id": "flex",
+          "aliases": [],
+          "inputMicrosPerMillion": 1000000,
+          "outputMicrosPerMillion": 5000000,
+          "cachedInputMicrosPerMillion": 50000,
+          "cacheWriteInputMicrosPerMillion": 1250000,
+          "cacheWrite5mInputMicrosPerMillion": null,
+          "cacheWrite1hInputMicrosPerMillion": null,
+          "maxInputTokens": null,
+          "longContext": {
+            "thresholdInputTokens": 272000,
+            "inputMicrosPerMillion": 2000000,
+            "outputMicrosPerMillion": 7500000,
+            "cachedInputMicrosPerMillion": 100000,
+            "cacheWriteInputMicrosPerMillion": 2500000,
+            "cacheWrite5mInputMicrosPerMillion": null,
+            "cacheWrite1hInputMicrosPerMillion": null
+          }
+        },
+        {
+          "id": "ultrafast",
+          "aliases": [],
+          "inputMicrosPerMillion": 12000000,
+          "outputMicrosPerMillion": 60000000,
+          "cachedInputMicrosPerMillion": 600000,
+          "cacheWriteInputMicrosPerMillion": 15000000,
+          "cacheWrite5mInputMicrosPerMillion": null,
+          "cacheWrite1hInputMicrosPerMillion": null,
+          "maxInputTokens": null,
+          "longContext": {
+            "thresholdInputTokens": 272000,
+            "inputMicrosPerMillion": 24000000,
+            "outputMicrosPerMillion": 90000000,
+            "cachedInputMicrosPerMillion": 1200000,
+            "cacheWriteInputMicrosPerMillion": 30000000,
+            "cacheWrite5mInputMicrosPerMillion": null,
+            "cacheWrite1hInputMicrosPerMillion": null
+          }
+        }
+      ]
+    },
+    "openai/gpt-6-luna": {
+      "effectiveAt": "2026-09-25",
+      "source": "https://developers.openai.com/api/docs/pricing",
+      "inputMicrosPerMillion": 100000,
+      "outputMicrosPerMillion": 500000,
+      "cachedInputMicrosPerMillion": 10000,
+      "cacheWriteInputMicrosPerMillion": 125000,
+      "cacheWrite5mInputMicrosPerMillion": null,
+      "cacheWrite1hInputMicrosPerMillion": null,
+      "maxInputTokens": 922000,
+      "maxRequestInputTokens": null,
+      "defaultMaxOutputTokens": 128000,
+      "inputTokenOverhead": 1024,
+      "longContext": {
+        "thresholdInputTokens": 272000,
+        "inputMicrosPerMillion": 200000,
+        "outputMicrosPerMillion": 750000,
+        "cachedInputMicrosPerMillion": 20000,
+        "cacheWriteInputMicrosPerMillion": 250000,
+        "cacheWrite5mInputMicrosPerMillion": null,
+        "cacheWrite1hInputMicrosPerMillion": null
+      },
+      "serviceTiers": [
+        {
+          "id": "default",
+          "aliases": [],
+          "inputMicrosPerMillion": 100000,
+          "outputMicrosPerMillion": 500000,
+          "cachedInputMicrosPerMillion": 10000,
+          "cacheWriteInputMicrosPerMillion": 125000,
+          "cacheWrite5mInputMicrosPerMillion": null,
+          "cacheWrite1hInputMicrosPerMillion": null,
+          "maxInputTokens": null,
+          "longContext": {
+            "thresholdInputTokens": 272000,
+            "inputMicrosPerMillion": 200000,
+            "outputMicrosPerMillion": 750000,
+            "cachedInputMicrosPerMillion": 20000,
+            "cacheWriteInputMicrosPerMillion": 250000,
+            "cacheWrite5mInputMicrosPerMillion": null,
+            "cacheWrite1hInputMicrosPerMillion": null
+          }
+        },
+        {
+          "id": "priority",
+          "aliases": [
+            "fast"
+          ],
+          "inputMicrosPerMillion": 200000,
+          "outputMicrosPerMillion": 1000000,
+          "cachedInputMicrosPerMillion": 20000,
+          "cacheWriteInputMicrosPerMillion": 250000,
+          "cacheWrite5mInputMicrosPerMillion": null,
+          "cacheWrite1hInputMicrosPerMillion": null,
+          "maxInputTokens": null,
+          "longContext": {
+            "thresholdInputTokens": 272000,
+            "inputMicrosPerMillion": 400000,
+            "outputMicrosPerMillion": 1500000,
+            "cachedInputMicrosPerMillion": 40000,
+            "cacheWriteInputMicrosPerMillion": 500000,
+            "cacheWrite5mInputMicrosPerMillion": null,
+            "cacheWrite1hInputMicrosPerMillion": null
+          }
+        },
+        {
+          "id": "flex",
+          "aliases": [],
+          "inputMicrosPerMillion": 50000,
+          "outputMicrosPerMillion": 250000,
+          "cachedInputMicrosPerMillion": 5000,
+          "cacheWriteInputMicrosPerMillion": 62500,
+          "cacheWrite5mInputMicrosPerMillion": null,
+          "cacheWrite1hInputMicrosPerMillion": null,
+          "maxInputTokens": null,
+          "longContext": {
+            "thresholdInputTokens": 272000,
+            "inputMicrosPerMillion": 100000,
+            "outputMicrosPerMillion": 375000,
+            "cachedInputMicrosPerMillion": 10000,
+            "cacheWriteInputMicrosPerMillion": 125000,
+            "cacheWrite5mInputMicrosPerMillion": null,
+            "cacheWrite1hInputMicrosPerMillion": null
+          }
+        }
+      ]
+    }
+  },
+  "pricingCatalogSha256": "41a6a9f17ba9a18b0a54b6e9e7b3c3a06ab6953b7fa8a489c079c26c11d6537b",
+  "assets": {
+    "benchmarks/fusion/patches/ci-contract-initial-cheap.patch": "372f6e18987a013280bb5fb46ad3edf5fd96480a0c7a56022f9340094efb211f",
+    "benchmarks/fusion/patches/ci-contract-strong.patch": "42cab3481b7f36b79fa51f07be6881e91321ad29d4dd72c44487c5a797cb0544",
+    "benchmarks/fusion/patches/ci-contract-recovered.patch": "82e7923701394f6781aa2f80743502b4a623aca2f836b38d672c0bcaf5e84d6b",
+    "benchmarks/fusion/probes/ci-contract-boundaries.test.mjs": "dce3e8a82f88c6bdf5e403d27b48cdf9e6226bcccff644ca572097cc531b5063"
+  },
+  "models": {
+    "cheap": "openai/gpt-6-luna",
+    "strong": "openai/gpt-6.1-sol",
+    "effort": "low"
+  }
+}

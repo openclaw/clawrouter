@@ -1,0 +1,7 @@
+--- a/scripts/openclaw-contract-changes.mjs
++++ b/scripts/openclaw-contract-changes.mjs
+@@ -8,2 +8,4 @@
+     || path.startsWith("providers/")
++    || path.startsWith("packages/provider-plugin-contract/src/")
++    || path === "packages/provider-plugin-contract/tsconfig.json"
+     || /^test\/openclaw-[^/]*\.test\.mjs$/.test(path)
