@@ -232,20 +232,32 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
     if (canRepair) latestCandidateSources = structuredClone(files);
     if (canRepair && (repairWorkerOnCompileFailure || repairWorkerOnTestFailure)
       && (result.workerRepair !== undefined || result.workerRepairs !== undefined)) {
-      const hints = result.workerRepair !== undefined ? [result.workerRepair] : result.workerRepairs;
+      let hints;
+      try { hints = structuredClone(result.workerRepair !== undefined ? [result.workerRepair] : result.workerRepairs); }
+      catch { throw new Error('invalid_gateway_worker_repair'); }
       const allowed = tests.kind === 'compile-failed' ? repairWorkerOnCompileFailure
         : repairWorkerOnTestFailure && tests.passed === false;
       if (!allowed || result.workerRepair !== undefined && result.workerRepairs !== undefined
         || !Array.isArray(hints) || !hints.length || hints.length > maxWorkerRepairs
         || hints.some(hint => !hint || typeof hint !== 'object' || Array.isArray(hint)
-          || Object.keys(hint).sort().join(',') !== 'feedback,path'
+          || !['feedback,path', 'feedback,path,sourceWindows'].includes(Object.keys(hint).sort().join(','))
           || !roster.some(worker => worker.path === hint.path)
           || typeof hint.feedback !== 'string' || !hint.feedback.trim())
         || new Set(hints.map(hint => hint.path)).size !== hints.length
         || hints.reduce((bytes, hint) => bytes + Buffer.byteLength(hint.feedback), 0) > 12000) {
         throw new Error('invalid_gateway_worker_repair');
       }
-      workerRepairHints = hints.map(hint => ({path: hint.path, feedback: hint.feedback, kind: tests.kind ?? 'test-failed'}));
+      for (const hint of hints) {
+        if (hint.sourceWindows === undefined) continue;
+        if (workerRepairSource !== 'candidate' || !Array.isArray(hint.sourceWindows)
+          || hint.sourceWindows.length > 32) throw new Error('invalid_gateway_worker_repair');
+        try {
+          anchoredSources({...frozenTask, editPaths: [hint.path]}, files.filter(file => file.path === hint.path),
+            {windows: {[hint.path]: hint.sourceWindows}});
+        } catch { throw new Error('invalid_gateway_worker_repair'); }
+      }
+      workerRepairHints = hints.map(hint => ({path: hint.path, feedback: hint.feedback, kind: tests.kind ?? 'test-failed',
+        ...(hint.sourceWindows === undefined ? {} : {sourceWindows: hint.sourceWindows})}));
     }
     verifications.push({ phase, ...tests,
       ...(canRepair && workerRepairHints.length === 1 ? { repairPath: workerRepairHints[0].path } : {}),
@@ -293,7 +305,7 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
               const index = roster.findIndex(worker => worker.path === hint.path);
               const candidateSources = workerRepairSource === 'candidate' && hint.kind !== 'admission' ? latestCandidateSources : undefined;
               const body = repairBody(candidateSources
-                ? buildRequest(roster[index].id, roster[index].model, roster[index].path, roster[index].reasoningEffort, roster[index].readOnlyPaths, undefined, workerEditLimits[index], candidateSources).body
+                ? buildRequest(roster[index].id, roster[index].model, roster[index].path, roster[index].reasoningEffort, roster[index].readOnlyPaths, hint.sourceWindows, workerEditLimits[index], candidateSources).body
                 : initialRequests[index].body);
               const feedbackKind = hint.kind === 'admission' ? 'edit admission'
                 : hint.kind === 'compile-failed' ? 'compiler' : 'test';

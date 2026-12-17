@@ -1412,3 +1412,67 @@ test('incomplete resumed verification does not buy a fallback', async () => {
   assert.equal(state.requests.length, 0);
   assert.equal(state.ledger.total(), 0);
 });
+
+test('candidate repair hints can show a validated window while preserving the complete source', async () => {
+  const candidate = [
+    {path:'first.js',content:'before\nbad\nafter\n'},
+    {path:'second.js',content:'fixed'},
+  ];
+  const state = setup({answer: request => {
+    const shown = request.prompt.editableFiles[0];
+    assert.equal(shown.content,'2|bad\n');
+    assert.equal(shown.lineCount,3);
+    assert.equal(shown.sha256,hash(candidate[0].content));
+    assert.deepEqual(shown.windows,[{startLine:2,endLine:2}]);
+    assert.equal(request.prompt.readOnlyFiles.find(file=>file.path==='second.js').content,'fixed');
+    return response(JSON.stringify({edits:[{path:'first.js',startLine:2,search:'bad\n',replace:'fixed\n'}]}));
+  },verify: (files,{phase}) => phase==='initial'
+    ? {valid:true,passed:false,assertions:2,workerRepair:{path:'first.js',feedback:'fix the middle line',sourceWindows:[{startLine:2,endLine:2}]}}
+    : {valid:true,assertions:2,passed:files[0].content==='before\nfixed\nafter\n'&&files[1].content==='fixed'}});
+  state.config.originals[0].content='before\nbroken\nafter\n';
+  state.config.expectedDigests['first.js']=hash(state.config.originals[0].content);
+  const result=await runGatewayScopedRepair({...state.config,workerRepairSource:'candidate',repairWorkerOnTestFailure:true,
+    resumeInitialCandidate:{files:candidate,expectedDigests:Object.fromEntries(candidate.map(f=>[f.path,hash(f.content)]))}});
+  assert.equal(result.passed,true);
+  assert.equal(result.files[0].content,'before\nfixed\nafter\n');
+  assert.equal(state.requests.length,1);
+  assert.equal(state.ledger.total(),5);
+});
+
+test('invalid candidate repair windows fail before another model reservation', async () => {
+  for (const sourceWindows of [null,[],[{startLine:0,endLine:1}],[{startLine:1,endLine:2}],
+    [{startLine:1,endLine:1,extra:true}],[{startLine:1,endLine:1},{startLine:1,endLine:1}],
+    Array.from({length:33},()=>({startLine:1,endLine:1}))]) {
+    const state=setup({verify:()=>({valid:true,passed:false,assertions:2,
+      workerRepair:{path:'first.js',feedback:'fix it',sourceWindows}})});
+    await assert.rejects(runGatewayScopedRepair({...state.config,workerRepairSource:'candidate',repairWorkerOnTestFailure:true,
+      resumeInitialCandidate:initialCandidate()}),/invalid_gateway_worker_repair/);
+    assert.equal(state.requests.length,0);
+    assert.equal(state.ledger.total(),0);
+  }
+  const state=workerRepairSetup({hint:{path:'first.js',feedback:'fix it',sourceWindows:[{startLine:1,endLine:1}]}});
+  await assert.rejects(runGatewayScopedRepair({...state.config,repairWorkerOnCompileFailure:true}),/invalid_gateway_worker_repair/);
+  assert.equal(state.requests.length,2);
+  assert.equal(state.ledger.total(),10);
+});
+
+test('each candidate repair round validates windows against its newly verified source', async () => {
+  const candidate=initialCandidate(['header\nbad\n','fixed']);
+  const state=setup({answer:(request,call)=>{
+    const line=call===1?2:3,search=call===1?'bad\n':'still bad\n';
+    assert.equal(request.prompt.editableFiles[0].content,`${line}|${search}`);
+    assert.equal(request.prompt.editableFiles[0].lineCount,line);
+    return response(JSON.stringify({edits:[{path:'first.js',startLine:line,search,
+      replace:call===1?'extra\nstill bad\n':'fixed\n'}]}));
+  },verify:(files,{phase})=>{
+    if(files[0].content==='header\nextra\nfixed\n')return{valid:true,passed:true,assertions:2};
+    const line=phase==='initial'?2:3;
+    return{valid:true,passed:false,assertions:2,workerRepair:{path:'first.js',feedback:'fix the remaining line',sourceWindows:[{startLine:line,endLine:line}]}};
+  }});
+  const result=await runGatewayScopedRepair({...state.config,workerRepairSource:'candidate',repairWorkerOnTestFailure:true,
+    maxWorkerRepairRounds:2,resumeInitialCandidate:candidate});
+  assert.equal(result.passed,true);
+  assert.equal(result.files[0].content,'header\nextra\nfixed\n');
+  assert.equal(state.requests.length,2);
+  assert.equal(state.ledger.total(),10);
+});
