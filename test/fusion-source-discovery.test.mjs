@@ -14,6 +14,17 @@ const files = [
 ];
 const session = options => new SourceDiscovery({files, sourceRevision: revision, ...options});
 
+test('per-call result bounds shrink reads without changing the session ceiling', () => {
+  const source = [{path: 'value.go', content: Array.from({length: 100}, () => 'const value = "abcdefghij";\n').join('')}];
+  const discovery = new SourceDiscovery({files: source, sourceRevision: revision, maxResultBytes: 4096, fitReadResults: true});
+  const read = {action: 'read', selectors: ['value.go'], pageLines: 100};
+  const small = discovery.execute(read, {maxResultBytes: 512});
+  const normal = discovery.execute(read);
+  assert.ok(Buffer.byteLength(JSON.stringify(small)) <= 512);
+  assert.ok(small.views[0].endLine < normal.views[0].endLine);
+  assert.throws(() => discovery.execute(read, {maxResultBytes: 4097}), /invalid_discovery_result_limit/);
+});
+
 test('invalid selectors report bounded source metadata without executing a corrected read', () => {
   const discovery = session({readOnlyPaths: ['src/parser_test.go']});
   assert.throws(() => discovery.execute({action: 'read', selectors: ['src/parser.go:1-900', 'path:src/parser_test.go:1-900']}), error => {

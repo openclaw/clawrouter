@@ -27,6 +27,51 @@ function setup(actions, overrides = {}) {
 }
 const select = {action: 'select', editPaths: ['src/value.go'], readOnlyPaths: [], selectors: ['src/value.go:1-2']};
 
+test('transcript fitting leaves room to select after repeated source reads', async () => {
+  const files = [{path: 'src/value.go', content: Array.from({length: 100}, (_, i) => `const value${i} = "${'x'.repeat(60)}";\n`).join('')}];
+  const actions = [...Array.from({length: 4}, () => ({action: 'read', selectors: ['src/value.go'], pageLines: 100})), select];
+  const state = setup(actions, {files, maxTurns: 5, maxPromptBytes: 8192, maxResultBytes: 4096,
+    fitReadResults: true, fitTranscriptBudget: true, includeCallBudget: true});
+  const result = await runGatewaySourceDiscovery(state.config);
+  assert.equal(result.fitTranscriptBudget, true);
+  assert.equal(state.requests.length, 5);
+  assert.deepEqual(result.selection.editPaths, ['src/value.go']);
+  for (const [index, request] of state.requests.entries()) {
+    assert.ok(Buffer.byteLength(JSON.stringify(request.messages)) <= 8192);
+    assert.equal(request.messages[1].content, state.requests[0].messages[1].content);
+    assert.equal(request.messages.length, 3 + index * 2);
+  }
+  const views = state.requests.slice(1).map(request => JSON.parse(request.messages.at(-2).content).views?.[0]);
+  assert.ok(views.every(view => view && view.truncated && view.nextLine === view.endLine + 1));
+  assert.ok(views.at(-1).endLine < views[0].endLine);
+});
+
+test('transcript fitting requires fitted reads and a boolean option before dispatch', async () => {
+  for (const options of [{fitTranscriptBudget: 'yes', fitReadResults: true}, {fitTranscriptBudget: true}]) {
+    const state = setup([select], options);
+    await assert.rejects(runGatewaySourceDiscovery(state.config), /invalid_gateway_discovery/);
+    assert.equal(state.requests.length, 0);
+  }
+});
+
+test('transcript fitting bounds invalid-selection feedback before a corrected select', async () => {
+  const paths = [0, 1, 2].map(i => `src/${'long-directory-name-'.repeat(10)}${i}.go`);
+  const files = paths.map(path => ({path, content: Array.from({length: 100}, () => `${'x'.repeat(80)}\n`).join('')}));
+  const state = setup([
+    {action: 'read', selectors: [paths[0]], pageLines: 100},
+    {action: 'read', selectors: [paths[0]], pageLines: 100},
+    {action: 'select', editPaths: paths, selectors: paths.map(path => `${path}:1-999`)},
+    {action: 'select', editPaths: [paths[0]], selectors: [`${paths[0]}:1-1`]},
+  ], {files, maxTurns: 4, maxPromptBytes: 8192, maxResultBytes: 4096,
+    fitReadResults: true, fitTranscriptBudget: true, includeCallBudget: true});
+  state.config.modelInput.issues[0].body = 'Task requirement. '.repeat(30);
+  const result = await runGatewaySourceDiscovery(state.config);
+  assert.equal(state.requests.length, 4);
+  assert.deepEqual(result.selection.editPaths, [paths[0]]);
+  assert.deepEqual(result.toolErrors.map(error => error.code), ['invalid_discovery_selectors']);
+  assert.ok(state.requests.every(request => Buffer.byteLength(JSON.stringify(request.messages)) <= 8192));
+});
+
 test('opted-in task hints reach discovery as frozen data with hash-only receipts', async () => {
   const state = setup([{action: 'list'}, select], {taskHints: 'include'});
   const hints = 'Use WidgetRouter for the new interface.';
