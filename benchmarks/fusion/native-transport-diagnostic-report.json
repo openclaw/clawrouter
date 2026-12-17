@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "kind": "native-transport-diagnostic",
+  "observedDate": "2026-12-17",
+  "sourceCommit": "9334e44a22b146333f38c61f308d895964c3191f",
+  "implementationPr": "https://github.com/openclaw/clawrouter/pull/1906",
+  "model": "anthropic/claude-haiku-5-5",
+  "request": {
+    "body": {
+      "model": "anthropic/claude-haiku-5-5",
+      "max_completion_tokens": 32,
+      "messages": [
+        {
+          "role": "user",
+          "content": "Reply with OK."
+        }
+      ]
+    },
+    "sha256": "1a8004b916cc35b713897dc57b390d5e645ecb4563e9d807aaf580a039f3a153",
+    "identicalToPriorMinimalRequest": true
+  },
+  "pins": {
+    "catalogSha256": "96e30c09cf5b4c7089624a0c1ecc2d56d68706ab69ba5824ffdfb4831d89482b",
+    "runtimeModules": {
+      "fusion-agent-benchmark.mjs": "5c129de8d00e42e8880b7eb4cbb12634cf5b731cf256c3ef259ed969f8afd580",
+      "fusion-candidate-ensemble.mjs": "d71f5a170d3712461af5b5c9f64741db26c642e7c71952b72197baf14dc87d60",
+      "fusion-workloads.mjs": "4b9209125719ea3214383860fe007a4e0ed2934633d807bc24c4277c243d01eb",
+      "fusion-failure-stop.mjs": "d8ac67e33572a48baf6f9d8f2e735202eb0dab706ed3d37c52730fcaccbc1f2b",
+      "fusion-benchmark-accounting.mjs": "704f5ae61c7289c5e85ea1fc99ec75aef9ce7b6daf86eb01410f52cdf984663c",
+      "fusion-native-provider.mjs": "87a07266eb0e86f342762e8db95ee7628b282cacdb5c528e3a28aac24b9fcdb8",
+      "fusion-gateway-workers.mjs": "381b1f5e60c8b32def36b281c1f843bde99453969be6a20d3efe935a98dc3fc2",
+      "fusion-gateway-error-metadata.mjs": "5c4f05a442b04933093c33273c1551636f2f5710496fd1ae4bc60a677413dc8d",
+      "fusion-gateway-messages-pricing.mjs": "a34163964e8175f0fc9349ccc786be73299fc219e7a98737f715da8fae769a4c",
+      "fusion-gateway-messages-transport.mjs": "63608cbe6032415125bc3fc7886b2f3276637d5319dac58fb128cc65b56114f7",
+      "fusion-gateway-http.mjs": "227986e09f5e5645e1ccfdd33c908d7f79352fe1e27fc3c0db4096751635c87e",
+      "fusion-gateway-messages-schema.mjs": "d81e2a6c0c4f96434e1060de18784465a801b50be6abf297ffb8cf0758dedf3e"
+    },
+    "planSha256": "c80147a33065b3cdf6437c39fe9b439d57513563b6aa1682030a2af78ad32b20",
+    "ledgerSha256": "33d85b487f6dff0d1cf4df56e95ea5697f6f327330c47fb05945b020fe3eb52a"
+  },
+  "attemptCount": 1,
+  "outcome": {
+    "attempted": true,
+    "httpStatus": 400,
+    "provider": "anthropic",
+    "providerErrorType": "invalid_request_error",
+    "providerErrorHint": "insufficient-credit"
+  },
+  "accounting": {
+    "reservationMicros": 1000080,
+    "settledUsage": false,
+    "unknownChargeHeld": true,
+    "automaticRetry": false
+  },
+  "qualification": {
+    "transportSuccess": false,
+    "qualityGainEstablished": false,
+    "priorFailuresDiagnosed": false
+  },
+  "limitations": [
+    "Hint classifies recognized provider wording; raw body is not retained.",
+    "HTTP failure does not establish a free request or an authoritative account balance.",
+    "This smoke does not establish the cause of earlier requests or benchmark model quality."
+  ]
+}

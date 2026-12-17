@@ -111,3 +111,7 @@ This follows [Anthropic's documented schema transformation](https://platform.cla
 The first mixed live qualification returned HTTP 400 for Claude with these
 unsupported constraints present. Its provider error body was not retained, so
 that specific error's cause is not established by the HTTP status alone.
+
+A later [minimal diagnostic smoke](fusion/native-transport-diagnostic-results.md)
+returned a recognized insufficient-credit hint. Native Claude remains
+unqualified; this does not diagnose the earlier schema-bearing request.
