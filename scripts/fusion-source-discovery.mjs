@@ -151,19 +151,34 @@ export class SourceDiscovery {
   #selectors(selectors, read = true) {
     assert.ok(Array.isArray(selectors) && selectors.length > 0 && selectors.length <= 24
       && new Set(selectors).size === selectors.length, 'invalid_discovery_selectors');
-    if (read) sourceReadPaths(selectors);
-    return selectors.map(selector => {
-      assert.ok(typeof selector === 'string', 'invalid_discovery_selectors');
-      const [path, range, extra] = selector.split(':');
-      const file = this.#byPath.get(path);
-      assert.ok(file && extra === undefined, 'invalid_discovery_selectors');
-      const total = file.totalLines, match = range?.match(/^(\d+)-(\d+)$/);
-      assert.ok(total > 0, 'empty_discovery_source');
-      assert.ok(range === undefined || match, 'invalid_discovery_selectors');
-      const startLine = match ? Number(match[1]) : 1, endLine = match ? Number(match[2]) : total;
-      assert.ok(integer(startLine, 1, total) && integer(endLine, startLine, total)
-        && (!match || endLine - startLine < 400), 'invalid_discovery_selectors');
-      return {path, startLine, endLine};
-    });
+    try {
+      if (read) sourceReadPaths(selectors);
+      return selectors.map(selector => {
+        assert.ok(typeof selector === 'string', 'invalid_discovery_selectors');
+        const [path, range, extra] = selector.split(':');
+        const file = this.#byPath.get(path);
+        assert.ok(file && extra === undefined, 'invalid_discovery_selectors');
+        const total = file.totalLines, match = range?.match(/^(\d+)-(\d+)$/);
+        assert.ok(total > 0, 'empty_discovery_source');
+        assert.ok(range === undefined || match, 'invalid_discovery_selectors');
+        const startLine = match ? Number(match[1]) : 1, endLine = match ? Number(match[2]) : total;
+        assert.ok(integer(startLine, 1, total) && integer(endLine, startLine, total)
+          && (!match || endLine - startLine < 400), 'invalid_discovery_selectors');
+        return {path, startLine, endLine};
+      });
+    } catch (error) {
+      if (error?.message === 'invalid_discovery_selectors') {
+        const hints = new Map();
+        for (const selector of selectors) {
+          if (typeof selector !== 'string') continue;
+          const path = (selector.startsWith('path:') ? selector.slice(5) : selector).split(':')[0];
+          const file = this.#byPath.get(path);
+          if (file?.totalLines && hints.size < 3) hints.set(path, {path, totalLines: file.totalLines,
+            readOnly: this.#readOnly.has(path)});
+        }
+        error.selectorHints = freeze([...hints.values()]);
+      }
+      throw error;
+    }
   }
 }
