@@ -139,3 +139,9 @@ For TypeScript or another workflow with a separate compiler gate, set
 explicit compiler evidence alongside its runtime verdict, or a conclusive
 `compile-failed` rejection. See the [compiler verification contract](fusion-gateway-scoped-repair.md#separate-compiler-verification).
 The CLI does not run a compiler on the verifier's behalf.
+
+For anchored responses, `options.completeLineIndentation` enables completion of
+missing leading indentation at the supplied source line. It can be combined
+with `options.relocateUniqueSearch`; relocation still requires a unique exact
+line-boundary match. Both options are boolean and default to false. A search
+that has both a wrong line number and missing indentation is not guessed.

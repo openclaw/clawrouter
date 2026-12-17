@@ -62,12 +62,32 @@ for (const fileOperations of [false, true]) {
       verify: async candidate => { checks++; const files = fileOperations ? candidate.files : candidate;
         execFileSync(process.execPath, ['--input-type=module', '-e', files.find(file => file.path === edit.path).content + '\nif (value() !== 2) process.exit(1);']);
         return { valid: true, assertions: 1, passed: true }; } };
-    if (!fileOperations && enabled) {
-      await assert.rejects(runGatewayScopedRepair({ ...config, relocateUniqueSearch: true }), /invalid_gateway_repair/);
-      assert.equal(ledger.attempts.length, 0);
-    }
     const result = await (fileOperations ? runGatewayFileRepair(config) : runGatewayScopedRepair(config));
     assert.equal(result.passed, enabled); assert.equal(checks, enabled ? 1 : 0);
     if (enabled) { assert.equal(result.admissions[0].completedLineIndentations, 1); assert.equal(result.costMicros, 5); }
   });
 }
+
+test('indentation completion composes with exact relocation while preserving original coordinates', () => {
+  const files = [{ ...originals[0], content: originals[0].content + 'export const other = 1;\n' }];
+  const edits = [edit, { path: edit.path, startLine: 1, search: 'export const other = 1;', replace: 'export const other = 2;' }];
+  const options = { originals: files, expectedDigests: { [edit.path]: hash(files[0].content) }, relocateUniqueSearch: true };
+  const result = resolve(edits, options);
+  assert.deepEqual(result.completedLineIndentations, [0]);
+  assert.equal(result.edits[1].startLine, 1);
+  assert.equal(applyAnchoredEdits(task, files, options.expectedDigests, result.edits, { relocateUniqueSearch: true })[0].content,
+    'export function value() {\n  return 2;\n}\nexport const other = 2;\n');
+  assert.equal(edits[0].search, 'return 1;');
+  assert.throws(() => resolve(edits, { ...options, relocateUniqueSearch: false }), /source_anchor_mismatch/);
+});
+
+test('combined normalization rejects ambiguous, overlapping and stale anchors', () => {
+  const files = [{ ...originals[0], content: 'same();\nother();\nsame();\n' }];
+  const options = { originals: files, expectedDigests: { [edit.path]: hash(files[0].content) }, relocateUniqueSearch: true };
+  assert.throws(() => resolve([{ ...edit, startLine: 2, search: 'same();', replace: 'fixed();' }], options), /source_anchor_not_unique/);
+  const exact = { ...edit, search: '  return 1;' };
+  assert.throws(() => resolve([exact, { ...exact, startLine: 1 }], { relocateUniqueSearch: true }), /overlapping_anchored_edits/);
+  assert.throws(() => resolve([exact], { relocateUniqueSearch: true, expectedDigests: { [edit.path]: '0'.repeat(64) } }), /source_digest_mismatch/);
+  assert.throws(() => resolve([edit], { relocateUniqueSearch: 'yes' }), /invalid_anchor_relocation_option/);
+  assert.throws(() => resolve([{ ...edit, startLine: 1 }], { relocateUniqueSearch: true }), /source_anchor_not_unique/);
+});
