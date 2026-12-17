@@ -1,0 +1,243 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { execFileSync } from 'node:child_process';
+import { createFileOperationWorkspace, readFileOperationInventory } from '../scripts/fusion-file-workspace.mjs';
+import { runGatewayFileRepair } from '../scripts/fusion-gateway-file-repair.mjs';
+import { createFileCreationContract } from '../scripts/fusion-file-creations.mjs';
+import { createGatewayTransport } from '../scripts/fusion-gateway-transport.mjs';
+import { SpendLedger } from '../scripts/fusion-agent-benchmark.mjs';
+import { hash } from '../scripts/fusion-workloads.mjs';
+
+const edit = { path: 'src/old.js', startLine: 1, search: 'old', replace: 'fixed' };
+const creation = { path: 'src/new.js', content: 'new' };
+const response = operations => Response.json({ model: 'upstream', service_tier: 'default',
+  choices: [{ message: { role: 'assistant', content: JSON.stringify(operations) }, finish_reason: 'stop' }],
+  usage: { prompt_tokens: 2, completion_tokens: 3, total_tokens: 5 } });
+function setup({ answer, verify } = {}) {
+  const requests = [], checked = [];
+  const task = { editPaths: ['src/old.js'], createPaths: ['src/new.js'] }, sourceRevision = 'a'.repeat(40);
+  const originals = [{ path: 'src/old.js', content: 'old' }], expectedDigests = { 'src/old.js': hash('old') };
+  const inventory = [{ path: 'src', kind: 'directory' }, { path: 'src/old.js', kind: 'file', sha256: hash('old') }];
+  const creationContract = createFileCreationContract({ sourceRevision, inventory, createPaths: task.createPaths });
+  const ledger = new SpendLedger({ trialBudgetMicros: 2000, campaignBudgetMicros: 2000, priorCostMicros: 0 }, async () => {});
+  const transport = createGatewayTransport({ baseUrl: 'https://router.example', apiKey: 'fake-key', fetcher: async (_, options) => {
+    const body = JSON.parse(options.body), prompt = JSON.parse(body.messages[1].content), call = { body, prompt }; requests.push(call);
+    return answer ? answer(call, requests.length) : response({ edits: prompt.editableFiles.length ? [edit] : [], creations: prompt.createPaths.length ? [creation] : [] });
+  } });
+  const pricing = { costBasis: 'gateway_client_estimate', pins: ['example/cheap', 'example/strong'].map(model => ({ model })), quote: () => 100, estimate: () => 5 };
+  const config = { transport, pricing, ledger, trialId: 'file-repair', task, sourceRevision, inventory, creationContract, originals, expectedDigests,
+    instruction: 'repair existing behavior and add the helper', workers: [...task.editPaths, ...task.createPaths].map((path, i) => ({ id: `worker-${i}`, path, model: 'example/cheap' })),
+    fallbackModel: 'example/strong', expectedTests: 2, verify: async (candidate, context) => {
+      checked.push({ candidate: structuredClone(candidate), phase: context.phase });
+      return verify ? verify(candidate, context) : { valid: true, assertions: 2,
+        passed: candidate.files.some(file => file.path === edit.path && file.content === 'fixed') && candidate.creations[0].content === 'new' };
+    } };
+  return { config, requests, checked, ledger };
+}
+
+test('mixed gateway workers use explicit absence and verify the complete transaction', async () => {
+  const state = setup(), result = await runGatewayFileRepair(state.config);
+  assert.equal(result.passed, true); assert.equal(result.costMicros, 10); assert.equal(state.ledger.total(), 10);
+  assert.equal(state.requests.length, 2); assert.deepEqual(result.candidate.edits, [edit]);
+  assert.deepEqual(result.candidate.creations, [creation]);
+  assert.deepEqual(state.requests[1].prompt.editableFiles, []);
+  assert.deepEqual(state.requests[1].prompt.createPaths, ['src/new.js']);
+  assert.equal(state.requests[1].body.response_format.json_schema.schema.properties.edits.maxItems, 0);
+  assert.deepEqual(state.requests[0].prompt.createPaths, []);
+  assert.equal(state.checked[0].candidate.creationContract.sha256, state.config.creationContract.sha256);
+});
+
+test('creation-only tasks require no invented source or source digest', async () => {
+  const state = setup({ verify: candidate => ({ valid: true, assertions: 2, passed: candidate.creations[0].content === 'new' }) });
+  state.config.task.editPaths = []; state.config.originals = []; state.config.expectedDigests = {}; state.config.workers.shift();
+  const result = await runGatewayFileRepair(state.config);
+  assert.equal(result.passed, true); assert.equal(state.requests.length, 1);
+  assert.deepEqual(result.candidate.files, [creation]);
+});
+
+test('an absent creation response triggers a complete joint fallback', async () => {
+  const state = setup({ answer: (call, number) => response({ edits: call.prompt.editableFiles.length ? [edit] : [], creations: number > 2 ? [creation] : [] }) });
+  const result = await runGatewayFileRepair(state.config);
+  assert.equal(result.passed, true); assert.equal(result.costMicros, 15); assert.equal(state.requests.length, 3);
+  assert.deepEqual(state.checked.map(row => row.phase), ['fallback']);
+  assert.equal(state.requests[2].body.model, 'example/strong');
+});
+
+test('one creation-worker correction preserves the admitted peer edit', async () => {
+  const state = setup({ answer: (call, number) => response({ edits: call.prompt.editableFiles.length ? [edit] : [],
+    creations: call.prompt.createPaths.length ? [{ ...creation, content: number === 2 ? 'bad' : 'new' }] : [] }),
+    verify: (candidate, { phase }) => ({ valid: true, assertions: 2, passed: candidate.creations[0].content === 'new',
+      ...(phase === 'initial' ? { workerRepair: { path: creation.path, feedback: 'helper returns the wrong value' } } : {}) }) });
+  const result = await runGatewayFileRepair({ ...state.config, repairWorkerOnFailure: true });
+  assert.equal(result.passed, true); assert.equal(result.costMicros, 15);
+  assert.deepEqual(state.checked.map(row => row.phase), ['initial', 'worker-repair']);
+  assert.deepEqual(result.candidate.edits, [edit]); assert.equal(state.requests[2].body.model, 'example/cheap');
+  assert.deepEqual(state.requests[2].prompt.createPaths, [creation.path]);
+});
+
+test('malformed creation can receive one admission correction', async () => {
+  const state = setup({ answer: (call, number) => response({ edits: call.prompt.editableFiles.length ? [edit] : [],
+    creations: call.prompt.createPaths.length && number !== 2 ? [creation] : [] }) });
+  const result = await runGatewayFileRepair({ ...state.config, repairWorkerOnFailure: true });
+  assert.equal(result.passed, true); assert.equal(state.requests.length, 3);
+  assert.deepEqual(state.checked.map(row => row.phase), ['worker-repair']);
+});
+
+test('one joint fallback correction reuses the original contract and charges every call', async () => {
+  const state = setup({ answer: (call, number) => response({ edits: call.prompt.editableFiles.length ? [edit] : [],
+    creations: call.prompt.createPaths.length ? [{ ...creation, content: number < 4 ? 'bad' : 'new' }] : [] }),
+    verify: (candidate, { phase }) => ({ valid: true, assertions: 2, passed: candidate.creations[0].content === 'new',
+      ...(phase === 'fallback' ? { fallbackRepair: { feedback: 'helper must return new' } } : {}) }) });
+  const result = await runGatewayFileRepair({ ...state.config, repairFallbackOnFailure: true });
+  assert.equal(result.passed, true); assert.equal(state.requests.length, 4); assert.equal(result.costMicros, 20);
+  assert.deepEqual(state.checked.map(row => row.phase), ['initial', 'fallback', 'fallback-repair']);
+  assert.deepEqual(state.requests[3].prompt, state.requests[2].prompt);
+});
+
+test('cross-worker creations are rejected before verification', async () => {
+  const state = setup({ answer: () => response({ edits: [], creations: [{ path: 'src/other.js', content: 'no' }] }) });
+  const result = await runGatewayFileRepair(state.config);
+  assert.equal(result.passed, false); assert.equal(result.candidate, null); assert.equal(state.checked.length, 0);
+  assert.equal(result.costMicros, 15);
+});
+
+test('stale inventory and contract fail before paid requests', async () => {
+  for (const mutate of [config => { config.sourceRevision = 'b'.repeat(40); }, config => { config.originals[0].content = 'stale'; }]) {
+    const state = setup(); mutate(state.config);
+    await assert.rejects(runGatewayFileRepair(state.config)); assert.equal(state.requests.length, 0); assert.equal(state.ledger.total(), 0);
+  }
+});
+
+test('incomplete verification and malformed repair hints fail closed', async () => {
+  for (const verify of [() => ({ valid: true, assertions: 1, passed: true }),
+    () => ({ valid: true, assertions: 2, passed: false, workerRepair: { path: 'other.js', feedback: 'fix it' } })]) {
+    const state = setup({ verify });
+    await assert.rejects(runGatewayFileRepair({ ...state.config, repairWorkerOnFailure: true }), /verification_incomplete|invalid_gateway_worker_repair/);
+    assert.equal(state.ledger.total(), 10);
+  }
+});
+
+test('verifier mutations do not change accepted files or the creation contract', async () => {
+  const state = setup({ verify: candidate => { candidate.creations[0].content = 'mutated'; candidate.creationContract.sha256 = 'mutated'; return { valid: true, assertions: 2, passed: true }; } });
+  const result = await runGatewayFileRepair(state.config);
+  assert.equal(result.candidate.creations[0].content, 'new');
+  assert.equal(result.candidate.creationContract.sha256, state.config.creationContract.sha256);
+});
+
+test('worker quota follows task path order even when roster arrival differs', async () => {
+  const state = setup();
+  state.config.task.createPaths.push('src/third.js');
+  state.config.creationContract = createFileCreationContract({ sourceRevision: state.config.sourceRevision, inventory: state.config.inventory, createPaths: state.config.task.createPaths });
+  state.config.workers = [state.config.workers[1], { id: 'third', path: 'src/third.js', model: 'example/cheap' }, state.config.workers[0]];
+  state.config.transport = createGatewayTransport({ baseUrl: 'https://router.example', apiKey: 'fake-key', fetcher: async (_, options) => {
+    const body = JSON.parse(options.body), prompt = JSON.parse(body.messages[1].content);
+    state.requests.push({ body, prompt });
+    return response({ edits: prompt.editableFiles.length ? [edit] : [], creations: prompt.createPaths.map(path => ({ path, content: 'new' })) });
+  } });
+  state.config.verify = async () => ({ valid: true, passed: true, assertions: 2 });
+  assert.equal((await runGatewayFileRepair(state.config)).passed, true);
+  const [second, third, first] = state.requests.map(request => request.body.response_format.json_schema.schema);
+  assert.equal(second.properties.edits.maxItems, 0); assert.equal(third.properties.edits.maxItems, 0);
+  assert.equal(first.properties.edits.maxItems, 3);
+});
+
+test('worker failure repair remains opt-in and cannot loop', async () => {
+  const state = setup({ answer: () => response({ edits: [], creations: [] }) });
+  const result = await runGatewayFileRepair({ ...state.config, repairWorkerOnFailure: true });
+  assert.equal(result.passed, false); assert.equal(state.requests.length, 4);
+  assert.deepEqual(result.attempts.map(row => row.phase), ['initial', 'initial', 'worker-repair', 'fallback']);
+  assert.equal(state.ledger.total(), 20);
+});
+
+test('ambiguous provider accounting stops before fallback and retains reservations', async () => {
+  const state = setup(); state.config.pricing.estimate = () => null;
+  await assert.rejects(runGatewayFileRepair(state.config), /gateway_group_accounting_failed/);
+  assert.equal(state.requests.length, 2); assert.equal(state.ledger.total(), 200); assert.equal(state.ledger.blocked, true);
+});
+
+test('reservation exhaustion prevents dispatch', async () => {
+  const state = setup(); state.config.pricing.quote = () => 1500;
+  await assert.rejects(runGatewayFileRepair(state.config), /gateway_group_reservation_failed/);
+  assert.equal(state.requests.length, 0); assert.equal(state.ledger.total(), 0);
+});
+
+test('an already-aborted run dispatches no model call', async () => {
+  const state = setup(), controller = new AbortController(); controller.abort();
+  await assert.rejects(runGatewayFileRepair({ ...state.config, signal: controller.signal }), /aborted/);
+  assert.equal(state.requests.length, 0); assert.equal(state.ledger.total(), 0);
+});
+
+test('refusal stops the task without repair or fallback', async () => {
+  const state = setup({ answer: () => Response.json({ model: 'upstream', choices: [{ message: { role: 'assistant', refusal: 'cannot comply' }, finish_reason: 'stop' }], usage: { prompt_tokens: 2, completion_tokens: 3, total_tokens: 5 } }) });
+  await assert.rejects(runGatewayFileRepair({ ...state.config, repairWorkerOnFailure: true }), /provider_refused/);
+  assert.equal(state.requests.length, 2); assert.equal(state.ledger.total(), 10);
+});
+
+test('worker hint accessors are captured once before validation', async () => {
+  let outerReads = 0, pathReads = 0, feedbackReads = 0;
+  const state = setup({ answer: (call, number) => response({ edits: call.prompt.editableFiles.length ? [edit] : [],
+    creations: call.prompt.createPaths.length ? [{ ...creation, content: number === 2 ? 'bad' : 'new' }] : [] }),
+    verify: (candidate, { phase }) => phase === 'initial' ? { valid: true, passed: false, assertions: 2,
+      get workerRepair() { outerReads++; return { get path() { pathReads++; return creation.path; }, get feedback() { feedbackReads++; return feedbackReads === 1 ? 'fix the result' : 'x'.repeat(13000); } }; } }
+      : { valid: true, passed: true, assertions: 2 } });
+  assert.equal((await runGatewayFileRepair({ ...state.config, repairWorkerOnFailure: true })).passed, true);
+  assert.deepEqual([outerReads, pathReads, feedbackReads], [1, 1, 1]);
+  assert.match(state.requests[2].body.messages.at(-1).content, /fix the result/);
+});
+
+test('fallback hint accessors are captured once before validation', async () => {
+  let outerReads = 0, feedbackReads = 0;
+  const state = setup({ verify: (_, { phase }) => {
+    const outcome = { valid: true, passed: phase === 'fallback-repair', assertions: 2 };
+    if (phase === 'fallback') Object.defineProperty(outcome, 'fallbackRepair', { enumerable: true, get() { outerReads++; return { get feedback() { feedbackReads++; return feedbackReads === 1 ? 'fix the result' : 'x'.repeat(13000); } }; } });
+    return outcome;
+  } });
+  assert.equal((await runGatewayFileRepair({ ...state.config, repairFallbackOnFailure: true })).passed, true);
+  assert.deepEqual([outerReads, feedbackReads], [1, 1]);
+  assert.match(state.requests[3].body.messages.at(-1).content, /fix the result/);
+});
+
+test('gateway candidates execute after native materialization with the baseline preserved', async t => {
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'fusion-gateway-files-')));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const sourceRoot = path.join(root, 'source'), parentDir = path.join(root, 'candidates');
+  fs.mkdirSync(sourceRoot); fs.mkdirSync(parentDir); fs.mkdirSync(path.join(sourceRoot, 'src'));
+  const original = 'export const broken = true;\n', replacement = 'export { value } from "./new.js";\n';
+  fs.writeFileSync(path.join(sourceRoot, 'src/old.js'), original);
+  const inventory = readFileOperationInventory(sourceRoot);
+  const state = setup({ answer: call => response({
+    edits: call.prompt.editableFiles.length ? [{ ...edit, search: original, replace: replacement }] : [],
+    creations: call.prompt.createPaths.length ? [{ ...creation, content: 'export const value = 42;\n' }] : [],
+  }) });
+  state.config.inventory = inventory; state.config.originals[0].content = original;
+  state.config.expectedDigests[edit.path] = hash(original);
+  state.config.creationContract = createFileCreationContract({ sourceRevision: state.config.sourceRevision, inventory, createPaths: state.config.task.createPaths });
+  state.config.verify = async candidate => {
+    const workspace = createFileOperationWorkspace({ parentDir, sourceRoot, sourceRevision: state.config.sourceRevision,
+      task: state.config.task, inventory, candidate });
+    try {
+      const moduleUrl = pathToFileURL(path.join(workspace.path, 'src/old.js')).href;
+      execFileSync(process.execPath, ['--input-type=module', '--eval', `import assert from 'node:assert/strict'; const m = await import(${JSON.stringify(moduleUrl)}); assert.equal(m.value,42); assert.equal(m.broken,undefined);`]);
+      return { valid: true, passed: true, assertions: 2 };
+    } finally { assert.equal(workspace.close().complete, true); }
+  };
+  const result = await runGatewayFileRepair(state.config);
+  assert.equal(result.passed, true); assert.equal(state.requests.length, 2);
+  assert.deepEqual(readFileOperationInventory(sourceRoot), inventory);
+  assert.deepEqual(fs.readdirSync(parentDir), []);
+});
+
+test('joint control skips all worker calls and verifies the same complete candidate', async () => {
+  const state = setup();
+  const result = await runGatewayFileRepair({ ...state.config, strategy: 'joint' });
+  assert.equal(result.passed, true); assert.equal(state.requests.length, 1);
+  assert.equal(state.requests[0].body.model, 'example/strong');
+  assert.deepEqual(state.requests[0].prompt.createPaths, [creation.path]);
+  assert.equal(result.costMicros, 5); assert.equal(state.ledger.total(), 5);
+  assert.deepEqual(result.attempts.map(row => row.phase), ['fallback']);
+  assert.deepEqual(state.checked.map(row => row.phase), ['fallback']);
+});
