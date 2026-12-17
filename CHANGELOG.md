@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Record a native CLI Fusion comparison with passing behavior checks and retained official error-message failures.
+
 - Allow a separate Fusion critic output-token limit while retaining the worker's complete-file output allowance.
 
 - Allow opt-in complete-file Fusion mentor revisions while preserving grounded file scope and full-candidate verification.
