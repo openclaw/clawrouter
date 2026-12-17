@@ -1,0 +1,93 @@
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {execFile} from 'node:child_process';
+import {readFile, writeFile, mkdir} from 'node:fs/promises';
+import {resolve, dirname, join} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {promisify} from 'node:util';
+import {parseGoTestRun, assessGoQualification} from './fusion-go-qualification.mjs';
+import {normalizeGoEntropyGroups} from './fusion-go-entropy-groups.mjs';
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const hash = value => createHash('sha256').update(value).digest('hex');
+const execute = promisify(execFile);
+export const phases = Object.freeze(['base', 'empty', 'reference', 'original']);
+
+export function summarizeGoPhase(run, phase) {
+  assert.ok(phases.includes(phase), 'invalid_phase');
+  const parsed = parseGoTestRun(run.stdout, run.exitCode);
+  return {phase, complete: parsed.complete, exitCode: run.exitCode,
+    passed: parsed.passed.length, failed: parsed.failed, skipped: parsed.skipped.length,
+    buildFailures: parsed.buildFailures, interrupted: parsed.interrupted,
+    expectedExit: parsed.complete && run.exitCode === (phase === 'empty' ? 1 : 0)};
+}
+
+export function assessHostedGoRounds(rounds) {
+  return {qualified: rounds.length === 2 && rounds.every((entry, index) =>
+    entry.round === index + 1 && entry.sourceBoundAssessment.qualified === true),
+  rawStrictQualified: rounds.length === 2 && rounds.every(entry => entry.rawAssessment.strictQualified === true)};
+}
+
+export async function runHostedGoQualification(directory) {
+  const stage = resolve(directory), report = join(stage, 'report');
+  const configBytes = await readFile(join(root, 'benchmarks/fusion/go-zero-hosted-qualification.json'));
+  const config = JSON.parse(configBytes);
+  assert.equal(config.rounds, 2);
+  await execute('python3', [join(root, 'scripts/fusion-hosted-go-native.py'), 'prepare', stage],
+    {maxBuffer: 1048576});
+  await mkdir(report);
+  const profile = await readFile(join(stage, 'profile.json'));
+  const profileData = JSON.parse(profile);
+  assert.equal(profileData.configSha256, hash(configBytes));
+  await writeFile(join(report, 'profile.json'), profile, {flag: 'wx'});
+  const result = {schema: 'fusion.hosted-go-qualification.v1', modelCalls: 0,
+    configSha256: hash(configBytes), profileSha256: hash(profile),
+    driverSha256: hash(await readFile(fileURLToPath(import.meta.url))),
+    parserSha256: hash(await readFile(join(root, 'scripts/fusion-go-qualification.mjs'))),
+    normalizerSha256: hash(await readFile(join(root, 'scripts/fusion-go-entropy-groups.mjs'))),
+    runs: [], rounds: [], qualified: false, rawStrictQualified: false};
+  const files = Object.fromEntries(await Promise.all(config.entropyContract.sources.map(async source =>
+    [source.path, await readFile(join(stage, 'private/source-archive/go-zero-' + config.baseCommit, source.path), 'utf8')])));
+  try {
+    for (const round of [1, 2]) {
+      const raw = {}, normalized = {};
+      for (const phase of phases) {
+        assert.equal(hash(await readFile(join(stage, 'profile.json'))), result.profileSha256, 'profile_changed');
+        // Python owns the container deadline and cleanup; never kill its parent externally.
+        await execute('python3', [join(root, 'scripts/fusion-hosted-go-native.py'), 'phase', stage, String(round), phase],
+          {maxBuffer: 1048576});
+        const path = join(stage, 'private', `${round}-${phase}`);
+        const receiptBytes = await readFile(join(path, 'receipt.json')), receipt = JSON.parse(receiptBytes);
+        const stdout = await readFile(join(path, 'stdout'));
+        assert.equal(receipt.profileSha256, result.profileSha256);
+        assert.equal(receipt.stdoutSha256, hash(stdout));
+        assert.equal(receipt.stderrSha256, hash(await readFile(join(path, 'stderr'))));
+        assert.equal(receipt.round, round); assert.equal(receipt.phase, phase);
+        assert.equal(receipt.cleanupVerified, true); assert.equal(receipt.sourceUnchanged, true);
+        raw[phase] = {stdout: stdout.toString('utf8'), exitCode: receipt.exitCode};
+        const summary = summarizeGoPhase(raw[phase], phase);
+        result.runs.push({round, ...summary, receiptSha256: hash(receiptBytes), elapsedMs: receipt.elapsedMs});
+        await writeFile(join(report, `${round}-${phase}.json`), receiptBytes, {flag: 'wx'});
+        assert.equal(summary.expectedExit, true, 'unexpected_phase_exit');
+        normalized[phase] = normalizeGoEntropyGroups({run: raw[phase], contract: config.entropyContract, files}).run;
+        console.log(JSON.stringify({round, phase, passed: summary.passed, failed: summary.failed.length}));
+      }
+      const {runs: rawDetails, ...rawAssessment} = assessGoQualification({...raw, regressionTests: config.requiredRegressions});
+      const {runs: normalizedDetails, ...sourceBoundAssessment} = assessGoQualification({...normalized, regressionTests: config.requiredRegressions});
+      result.rounds.push({round, rawAssessment, sourceBoundAssessment});
+      assert.equal(sourceBoundAssessment.qualified, true, 'round_not_qualified');
+    }
+    Object.assign(result, assessHostedGoRounds(result.rounds));
+  } catch {
+    result.failure = 'qualification_stopped';
+  } finally {
+    await writeFile(join(report, 'summary.json'), JSON.stringify(result, null, 2) + '\n', {flag: 'wx'});
+  }
+  assert.equal(result.qualified, true, 'hosted_go_not_qualified');
+  return result;
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  assert.equal(process.argv.length, 3, 'usage: node scripts/fusion-hosted-go-qualification.mjs OUTPUT_DIRECTORY');
+  await runHostedGoQualification(process.argv[2]);
+}

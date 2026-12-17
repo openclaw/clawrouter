@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Add a manual hosted Go qualification profile with pinned public inputs, isolated test phases and no model calls.
+
 - Support separately audited, source-bound identities for Go subtests whose names contain random labels, preserving raw results and all verdicts.
 
 - Let Fusion discovery inspect every matching source line before selecting shared-helper edit scope.
