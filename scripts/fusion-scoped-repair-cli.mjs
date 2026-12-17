@@ -325,6 +325,8 @@ export async function runScopedRepairFromConfig({configPath, catalogPath, output
       workerRepairReasoningEffort: config.workerRepairReasoningEffort,
       expectedTests: config.expectedTests, verify, signal: executionSignal, initialOnly: failedOnlyMentor});
     const failedCandidate = result.failedCandidate;
+    const beforeMentor = config.mentor ? {passed: result.passed,
+      files: structuredClone(failedOnlyMentor && !result.passed ? failedCandidate?.files : result.files)} : null;
     if (failedOnlyMentor) {
       result = {...result};
       delete result.failedCandidate;
@@ -359,6 +361,18 @@ export async function runScopedRepairFromConfig({configPath, catalogPath, output
     }
     if (failedOnlyMentor && !result.mentor) result = {...result,
       mentor: {reviewStatus: 'not-run', reason: result.passed ? 'initial-verification-passed' : 'no-admitted-candidate'}};
+    if (config.mentor) {
+      const calls = (result.mentor?.attempts ?? []).filter(attempt => attempt.metadata?.attempted === true);
+      const before = Array.isArray(beforeMentor.files) ? new Map(beforeMentor.files.map(file => [file.path, file.content])) : null;
+      const mentorSummary = {
+        reviewCalls: calls.filter(attempt => attempt.phase === 'mentor-review').length,
+        revisionCalls: calls.filter(attempt => ['worker-revision', 'worker-repair'].includes(attempt.phase)).length,
+        beforePassed: beforeMentor.passed, afterPassed: result.passed,
+        artifactChanged: before && Array.isArray(result.files)
+          ? before.size !== result.files.length || result.files.some(file => before.get(file.path) !== file.content) : null,
+      };
+      result = {...result, mentor: {...result.mentor, summary: mentorSummary}};
+    }
     if (discovery) result = {...result, costMicros: result.costMicros + discovery.costMicros,
       discoveryCostMicros: discovery.costMicros, discoveryActions: discovery.discovery.actions.length};
     await drainGatewayWorkers(ledger);
@@ -369,7 +383,7 @@ export async function runScopedRepairFromConfig({configPath, catalogPath, output
       spentOrReservedMicros: config.budget.priorCostMicros + ledger.total(), attempts: ledger.attempts.length,
       costBasis: result.costBasis,
       ...(result.mentor?.budgetBlocked ? {budgetBlocked: true, unknownCostMicros: result.mentor.unknownCostMicros} : {}),
-      ...(config.mentor ? {reviewStatus: result.mentor?.reviewStatus ?? 'not-run'} : {}),
+      ...(config.mentor ? {reviewStatus: result.mentor?.reviewStatus ?? 'not-run', mentorSummary: result.mentor.summary} : {}),
       ...(discovery ? {discoveryCostMicros: discovery.costMicros, discoveredFiles: editPaths} : {})};
   } catch (error) {
     await drainGatewayWorkers(ledger);
