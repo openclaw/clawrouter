@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Derive mentor finding end lines from exact quoted source instead of asking models to count the same range twice.
+
 - Label every source line in bounded Fusion mentor review windows so findings can cite exact file locations.
 
 - Add optional bounded, source-grounded mentor review to scoped Fusion repairs, with explicit review status, strict compiler/test verification and shared cost accounting.

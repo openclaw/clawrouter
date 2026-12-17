@@ -178,7 +178,9 @@ the earlier passing candidate.
 The mentor receives original/current line windows around every changed region,
 with three surrounding lines and candidate digests. Each line is labeled
 `lineNumber|content`; findings use those original file line numbers and quote
-only the content, without the label. Unchanged files and distant
+only the content, without the label. The model returns `path`, `startLine`,
+`quote` and `reason`; the adapter derives the end line from the quote before
+checking the entire span against the visible candidate. Unchanged files and distant
 unchanged lines may be omitted. With no changes, it receives the complete editable
 candidate. This is partial source review: dependencies and read-only context are
 not included. Every finding must quote exact, visible candidate lines. There are

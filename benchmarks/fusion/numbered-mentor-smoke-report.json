@@ -1,0 +1,128 @@
+{
+  "schema": 1,
+  "kind": "numbered-mentor-known-case-smoke",
+  "promotion": false,
+  "generalCapabilityGainDemonstrated": false,
+  "runtimeCommit": "842373b21e03f564b30ee6d4ffe599c66e6d277c",
+  "base": "93b3f5030fbf5cad686d552ab22b0d2506124a44",
+  "task": "https://github.com/zeromicro/go-zero/pull/2032",
+  "classification": "Known development candidate, one run per prompt format; no fresh held-out or causal claim.",
+  "candidateSha256": "30629ef70c3f2379b2b008ba1c2328714a5640599fb70f99f757445f81d4ff38",
+  "policy": {
+    "kind": "numbered-mentor-development-smoke",
+    "runtimeCommit": "842373b21e03f564b30ee6d4ffe599c66e6d277c",
+    "model": "openai/gpt-6-luna",
+    "maxCompletionTokens": 2048,
+    "maxContextBytes": 32768,
+    "maxRepairAttempts": 0,
+    "stageBudgetMicros": 250000,
+    "priorBudget": "budget-reconciliation-20261217-bounded-mentor-v883.json",
+    "classification": "known-case development smoke; no fresh generalization claim",
+    "selection": "Same fixed V873 candidate; single post-format launch; retain V883 result. No fresh generalization or causal attribution from one run.",
+    "diagnosticDisclosure": "two existing V876 tests used only for postselection evaluation, never model context"
+  },
+  "comparison": [
+    {
+      "format": "unnumbered",
+      "modelCalls": 1,
+      "incrementalCostMicros": 770,
+      "cacheNeutralMicros": 664,
+      "reviewStatus": "rejected",
+      "diagnosticPass": 1
+    },
+    {
+      "format": "numbered",
+      "modelCalls": 1,
+      "incrementalCostMicros": 840,
+      "cacheNeutralMicros": 711,
+      "reviewStatus": "rejected",
+      "diagnosticPass": 1
+    }
+  ],
+  "incrementalCostMicros": 840,
+  "seedHistoricalCostMicros": 12458,
+  "totalSelectedPathMicros": 13298,
+  "totalTwoSmokeRunsMicros": 1610,
+  "campaignRemainingMicros": 38696495,
+  "unknownMicros": 0,
+  "costBasis": "Gateway client usage estimates; not invoices. Excludes local compute, source review and orchestration.",
+  "review": {
+    "status": "rejected",
+    "findingCountReturned": 1,
+    "findingCountAdmitted": 0,
+    "reason": "ungrounded_findings",
+    "path": "rest/engine.go",
+    "startLine": 292,
+    "declaredEndLine": 297,
+    "quotedLineCount": 7,
+    "derivedEndLine": 298,
+    "quoteMatchesExactSource": true,
+    "semanticCorrectness": "Not established; rejected before revision.",
+    "revisionCalls": 0,
+    "unchangedCandidate": true,
+    "context": {
+      "status": "ready",
+      "bytes": 14562,
+      "requestBytes": 17836,
+      "wireBytes": 17857,
+      "maxBytes": 32768,
+      "coverage": {
+        "scope": "editable-candidate-only",
+        "kind": "all-changed-regions",
+        "changedPaths": [
+          "rest/server.go",
+          "rest/engine.go",
+          "rest/types.go"
+        ],
+        "omittedUnchangedPaths": [
+          "rest/handler/timeouthandler.go"
+        ]
+      }
+    },
+    "derivedSpanInsideVisibleWindow": true
+  },
+  "verification": {
+    "compilerPassed": true,
+    "baselineQualificationReused": true,
+    "qualificationSha256": "73f109358a0c469add90fccc011c14dfe97101f100e5a4577a6a6ca052d8cd2d",
+    "newNativeRuns": 0,
+    "public": {
+      "pass": 14,
+      "total": 14
+    },
+    "original": {
+      "pass": 24,
+      "total": 24
+    },
+    "diagnostic": {
+      "pass": 1,
+      "total": 2
+    }
+  },
+  "followup": {
+    "change": "Derive endLine from the exact quote; model supplies path, startLine, quote and reason only.",
+    "limits": "Still requires exact source bytes at the supplied start, inside a visible window. No trimming or relocation.",
+    "validation": "Offline tests only; this run used the previous schema and remains rejected."
+  },
+  "evidenceHashes": {
+    "freeze": "507e113b638a36b4694f186a6aa52740ef6197047220bf7281f4a7f96314c719",
+    "result": "b3609e7805eba364e2a26d27638553efbbded33e4f0d7cd14e874f223dec0377",
+    "ledger": "ce2696a1a5e47768f565b4b5c391248250c3b385b1f1e5104a32fb94e63a6ab4",
+    "responses": "5bfd27ed31922e3ef48bbcf81f6405ee7ec0cd87deb4c44a50f0fbb7c66a240b",
+    "selection": "30629ef70c3f2379b2b008ba1c2328714a5640599fb70f99f757445f81d4ff38",
+    "selectionSeal": "ca231ba128b6796e8468b9c59ef385878dbbb67d5efc8a146be6a49f2fef02ac",
+    "postSelectionSourceReview": "db077b6128f9566d66c5b42a0c5a873724b17f111c385c8238ffcd136bf61550"
+  },
+  "postSelectionSourceReview": {
+    "type": "independent narrative source assessment",
+    "scope": "Exact V873 candidate and original task contract; not a fresh evaluation.",
+    "findingAssessment": "Does not establish a contract violation: conflates shared transport deadlines with retained per-route timeout middleware.",
+    "actualKnownDefect": "With no timeout-disabled route, a longer positive route timeout is clipped by shorter global connection deadlines; the model finding did not identify this path.",
+    "evidenceLines": {
+      "sharedConnectionDeadlineBypass": "rest/engine.go:292",
+      "routeTimeoutMiddleware": "rest/engine.go:98",
+      "routeTimeoutSelection": "rest/engine.go:136",
+      "positiveOverrideTransportPath": "rest/engine.go:300"
+    }
+  }
+}
