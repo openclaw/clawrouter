@@ -103,10 +103,18 @@ export async function runGatewayFileRepair({ transport, pricing, ledger, trialId
   };
   const initial = roster.map((worker, index) => request(worker.id, worker.model, worker.path, limits[index]));
   const fallback = request('fusion-fallback', fallbackModel);
-  if (checkpoint) fallback.body.messages.push({ role: 'user', content: JSON.stringify({
-    instruction: 'This is an admitted but unverified checkpoint. Preserve useful behavior and repair it using the task and public feedback. Return a complete operation batch against the frozen ORIGINAL coordinates, not the checkpoint coordinates.',
-    jointCheckpoint: { ...checkpoint.metadata, files: checkpoint.files },
+  const checkpointIndex = fallback.body.messages.length;
+  let checkpointCorrectionContext;
+  const checkpointMessage = mode => ({ role: 'user', content: JSON.stringify({
+    instruction: mode === 'full'
+      ? 'This is an admitted but unverified checkpoint. Preserve useful behavior and repair it using the task and public feedback. Return a complete operation batch against the frozen ORIGINAL coordinates, not the checkpoint coordinates.'
+      : mode === 'compact' ? 'Unverified checkpoint; edit frozen original coordinates.'
+        : 'Checkpoint file text omitted to fit. Use frozen originals and your latest complete answer.',
+    jointCheckpoint: mode === 'compact' ? { sha256: checkpoint.metadata.sha256, files: checkpoint.files }
+      : mode === 'manifest' ? { ...checkpoint.metadata, filesOmitted: true }
+        : { ...checkpoint.metadata, files: checkpoint.files },
   }) });
+  if (checkpoint) fallback.body.messages.push(checkpointMessage('full'));
   for (const item of [...(strategy === 'scoped' ? initial : []), fallback]) {
     const amount = pricing.quote(transport.prepare(item.body));
     assert.ok(Number.isSafeInteger(amount) && amount >= 0, 'gateway_repair_quote_invalid');
@@ -275,6 +283,20 @@ export async function runGatewayFileRepair({ transport, pricing, ledger, trialId
           const repair = structuredClone(fallback); repair.id = 'fusion-fallback-repair';
           repair.body.messages.push({ role: 'assistant', content: group.receipts[0].receipt.content },
             { role: 'user', content: 'Correct your complete operation batch using this public feedback. Coordinates still refer to the frozen original.\n' + fallbackHint });
+          if (checkpoint) {
+            try { transport.prepare(repair.body); }
+            catch (error) {
+              if (error?.message !== 'gateway_request_limit') throw error;
+              repair.body.messages[checkpointIndex] = checkpointMessage('compact');
+              checkpointCorrectionContext = 'compact';
+              try { transport.prepare(repair.body); }
+              catch (error) {
+                if (error?.message !== 'gateway_request_limit') throw error;
+                repair.body.messages[checkpointIndex] = checkpointMessage('manifest');
+                checkpointCorrectionContext = 'manifest';
+              }
+            }
+          }
           const repaired = await invoke([repair], { signal: callSignal }); track(repaired, 'fallback-repair'); costMicros += repaired.costMicros;
           operations = admit(repaired.receipts[0], null, 'fallback-repair');
           if (!operations) return { artifact: null, tests: null, costMicros };
@@ -286,7 +308,8 @@ export async function runGatewayFileRepair({ transport, pricing, ledger, trialId
       costMicros: result.costMicros, costBasis: 'gateway_client_estimate', steps: result.steps,
       attempts, admissions, verifications, pricingPins: structuredClone(pricing.pins),
       ...(repairPeerContext ? { repairPeerSnapshots } : {}),
-      ...(checkpoint ? { jointCheckpoint: checkpoint.metadata } : {}),
+      ...(checkpoint ? { jointCheckpoint: { ...checkpoint.metadata,
+        ...(checkpointCorrectionContext ? { correctionContext: checkpointCorrectionContext } : {}) } } : {}),
       ...(resumed ? { resumedInitialOperations: { sourceRevision: frozen.sourceRevision, creationContractSha256: frozen.creationContract.sha256,
         expectedDigests: structuredClone(digests), sha256: hash(JSON.stringify(frozen.resumeInitialOperations)) } } : {}) };
   } finally { await drainGatewayWorkers(ledger); }

@@ -98,6 +98,14 @@ toward request-byte limits and budget quotes. The result's `jointCheckpoint`
 contains a digest and file-hash manifest, not file contents. Attribute the
 checkpoint's prior generation costs separately; the result counts new calls.
 
+If a correction exceeds the transport byte limit, the workflow first compacts
+repeated checkpoint instructions and metadata while retaining all file text.
+If that still does not fit, it retains only the checkpoint manifest. The latest
+complete answer, original source and public feedback remain in the request.
+`jointCheckpoint.correctionContext` records `compact` or `manifest` when this
+happens. The reduced request must still pass normal preflight; no oversized
+request is dispatched.
+
 To continue saved work, supply `resumeInitialOperations` with `sourceRevision`,
 `creationContractSha256`, `expectedDigests`, and `workers` containing each saved
 `{ id, path, operations: { edits, creations } }` batch. The complete saved

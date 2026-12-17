@@ -738,3 +738,55 @@ test('checkpoint edits cannot expand to an unassigned file in the inventory', as
   await assert.rejects(runGatewayFileRepair({ ...state.config, strategy: 'joint', jointCheckpoint: saved }));
   assert.equal(state.requests.length, 0); assert.equal(state.ledger.total(), 0);
 });
+
+function cappedCheckpointSetup(maxRequestBytes, firstContent = 'bad') {
+  const state = setup({ verify: candidate => ({ valid: true, assertions: 2, passed: candidate.creations[0].content === 'new',
+    ...(candidate.creations[0].content !== 'new' ? { fallbackRepair: { feedback: 'repair the helper' } } : {}) }) });
+  state.config.transport = createGatewayTransport({ baseUrl: 'https://router.example', apiKey: 'fixture', maxRequestBytes,
+    fetcher: async (_, options) => {
+      const body = JSON.parse(options.body); state.requests.push({ body, prompt: JSON.parse(body.messages[1].content) });
+      return response({ edits: [edit], creations: [{ ...creation, content: state.requests.length === 1 ? firstContent : 'new' }] });
+    } });
+  return state;
+}
+
+test('oversized checkpoint corrections compact metadata before dropping file text', async () => {
+  const baseline = cappedCheckpointSetup(65536);
+  await runGatewayFileRepair({ ...baseline.config, strategy: 'joint', repairFallbackOnFailure: true, jointCheckpoint: jointCheckpoint(baseline.config) });
+  const limit = Buffer.byteLength(JSON.stringify(baseline.requests[1].body)) - 1;
+  const state = cappedCheckpointSetup(limit);
+  const result = await runGatewayFileRepair({ ...state.config, strategy: 'joint', repairFallbackOnFailure: true, jointCheckpoint: jointCheckpoint(state.config) });
+  assert.equal(result.passed, true); assert.equal(state.requests.length, 2); assert.equal(result.costMicros, 10);
+  assert.equal(result.jointCheckpoint.correctionContext, 'compact');
+  assert.deepEqual(checkpointContext(state.requests[1]).files, checkpointContext(state.requests[0]).files);
+  assert.equal(checkpointContext(state.requests[1]).manifest, undefined);
+  assert.equal(checkpointContext(state.requests[1]).sha256, result.jointCheckpoint.sha256);
+});
+
+test('checkpoint correction can retain only its manifest while preserving the latest answer', async () => {
+  const state = cappedCheckpointSetup(11000, 'bad'.repeat(2000));
+  const result = await runGatewayFileRepair({ ...state.config, strategy: 'joint', repairFallbackOnFailure: true,
+    jointCheckpoint: jointCheckpoint(state.config, { edits: [edit], creations: [{ ...creation, content: 'checkpoint'.repeat(700) }] }) });
+  assert.equal(result.passed, true); assert.equal(state.requests.length, 2);
+  assert.equal(result.jointCheckpoint.correctionContext, 'manifest');
+  const context = checkpointContext(state.requests[1]);
+  assert.equal(context.files, undefined); assert.equal(context.filesOmitted, true);
+  assert.deepEqual(context.manifest, result.jointCheckpoint.manifest);
+  assert(state.requests[1].body.messages.some(message => message.role === 'assistant' && message.content.includes('bad'.repeat(2000))));
+  assert.equal(state.requests[1].prompt.editableFiles[0].content, '1|old');
+});
+
+test('checkpoint compaction cannot bypass a remaining request limit or swallow other preparation failures', async () => {
+  const state = cappedCheckpointSetup(8192, 'bad'.repeat(4000));
+  await assert.rejects(runGatewayFileRepair({ ...state.config, strategy: 'joint', repairFallbackOnFailure: true,
+    jointCheckpoint: jointCheckpoint(state.config) }), /gateway_group_preflight_failed/);
+  assert.equal(state.requests.length, 1); assert.equal(state.ledger.total(), 5); assert.equal(state.ledger.blocked, false);
+  const unrelated = cappedCheckpointSetup(65536), base = unrelated.config.transport;
+  unrelated.config.transport = { ...base, prepare: body => {
+    if (body.messages.some(message => message.role === 'assistant')) throw Error('transport-sentinel');
+    return base.prepare(body);
+  } };
+  await assert.rejects(runGatewayFileRepair({ ...unrelated.config, strategy: 'joint', repairFallbackOnFailure: true,
+    jointCheckpoint: jointCheckpoint(unrelated.config) }), /transport-sentinel/);
+  assert.equal(unrelated.requests.length, 1); assert.equal(unrelated.ledger.total(), 5);
+});
