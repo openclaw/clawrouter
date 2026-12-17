@@ -85,7 +85,7 @@ function DailyTotals({ owner, period }: { owner: string | null; period: number }
     <div className="dailyRange"><span>{date.format(days[0].dayStartMs)}</span><span>Calls per day · UTC</span><span>Today so far</span></div>
     <details>
       <summary>Daily totals <time dateTime={new Date(data.readAt).toISOString()}>Read {new Date(data.readAt).toISOString().slice(11, 16)} UTC</time></summary>
-      <p>{owner === null ? "Current and tracked former policies." : "Your calls on policies you can access now, including sessions and former keys."} Unsuccessful calls include denials. Missing token counts are not estimated.</p>
+      <p>{owner === null ? "Current and tracked former policies." : "Calls attributed to your account on policies you can access now, including sessions, former keys and tools using your keys."} Unsuccessful calls include denials. Reported tokens can include cached input. Missing counts are not estimated.</p>
       <table aria-label="Usage by UTC day"><thead><tr><th>UTC date</th><th>Calls</th><th>Reported tokens</th><th>Unsuccessful</th></tr></thead>
         <tbody>{days.slice().reverse().map(d => <tr key={d.dayStartMs}><th scope="row">{date.format(d.dayStartMs)}</th><td>{count(d.calls)}</td><td>{count(d.reportedTokens)}</td><td>{count(d.calls - d.successes)}</td></tr>)}</tbody>
       </table>

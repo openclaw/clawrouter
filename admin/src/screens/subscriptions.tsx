@@ -5,7 +5,7 @@ import { GrantRefreshHealth } from "../grant-health";
 import { GrantExpiry } from "../grant-expiry";
 import { Status } from "../components";
 import { canProbeGrant, currentSubscriptions, modelHeadroom, planLabel, policyGrants, quotaFree, resetLabel, subscriptionFamilies } from "../subscriptions-data";
-import type { UpstreamGrant } from "../ui-types";
+import type { AccessPolicy, UpstreamGrant } from "../ui-types";
 
 const number = (value: number) => value.toLocaleString();
 const money = (micros: number) => new Intl.NumberFormat(undefined, { style: "currency", currency: "USD", maximumFractionDigits: 2 }).format(micros / 1e6);
@@ -13,14 +13,11 @@ const familyLabel = (family: string) => family.charAt(0).toUpperCase() + family.
 const freeLabel = (free: number) => `${free > 0 && free < 1 ? "<1" : Math.round(free)}% free`;
 
 export function SubscriptionsScreen() {
-  const { subscriptions: data, access, catalog: { providers } } = useConsole();
+  const { subscriptions: data, access } = useConsole();
   const policies = access.policies.items;
-  const { items: grants, refreshQuota, busy, error: actionError } = access.upstream;
+  const { items: grants, error: actionError } = access.upstream;
   const policy = data.visiblePolicies.find(policy => policy.policyId === data.policyId);
   const pool = policyGrants(policy, grants).filter(grant => data.showRetired || !grant.revokedAt);
-  const [search, setSearch] = useState("");
-  const query = search.trim().toLowerCase();
-  const filtered = pool.filter(grant => !query || [grant.label || grant.tokenRef, grant.account?.email, grant.provider].some(value => value?.toLowerCase().includes(query)));
   const subscriptions = currentSubscriptions(pool);
   const families = subscriptionFamilies(subscriptions);
   const lanes = data.usage?.lanes.filter(lane => lane.provider === "anthropic");
@@ -29,7 +26,7 @@ export function SubscriptionsScreen() {
   return <div className="subscriptionsScreen">
     <section className="panel subscriptionSummary">
       <div className="subscriptionToolbar">
-        <label>Policy<select disabled={!data.visiblePolicies.length} value={data.policyId} onChange={event => { setSearch(""); data.setPolicyId(event.target.value); }} aria-label="Subscription policy">{data.visiblePolicies.map(policy => <option key={policy.policyId} value={policy.policyId}>{policy.policyId}{!policy.enabled ? " (disabled)" : ""}</option>)}</select></label>
+        <label>Policy<select disabled={!data.visiblePolicies.length} value={data.policyId} onChange={event => data.setPolicyId(event.target.value)} aria-label="Subscription policy">{data.visiblePolicies.map(policy => <option key={policy.policyId} value={policy.policyId}>{policy.policyId}{!policy.enabled ? " (disabled)" : ""}</option>)}</select></label>
         <label>Usage range<select value={data.days} onChange={event => data.setDays(Number(event.target.value))}><option value={1}>24 hours</option><option value={7}>7 days</option><option value={14}>14 days</option><option value={30}>30 days</option><option value={31}>31 days</option></select></label>
         <button type="button" className="buttonSecondary consoleRetry" disabled={!policy} aria-disabled={data.loading || !policy} aria-busy={data.loading}
           onClick={() => { if (!data.loading) data.refresh(); }}>Refresh usage</button>
@@ -52,6 +49,17 @@ export function SubscriptionsScreen() {
     {!policies.length ? <section className="panel"><h2>No policies yet</h2><p>Create a policy in Access, then attach Claude subscriptions.</p></section>
       : !data.visiblePolicies.length ? <section className="panel"><h2>No enabled policies</h2><p>Show retired / disabled history to inspect disabled policies, or enable a policy in Access.</p></section>
       : !subscriptions.length ? <section className="panel"><h2>No current Claude subscriptions in this policy</h2><p>Add a subscription grant in Access or choose another policy.</p></section> : null}
+    <ConnectionList key={data.policyId} policy={policy} pool={pool} families={families} />
+  </div>;
+}
+
+function ConnectionList({ policy, pool, families }: { policy?: AccessPolicy; pool: UpstreamGrant[]; families: string[] }) {
+  const { subscriptions: data, access, catalog: { providers } } = useConsole();
+  const { refreshQuota, busy } = access.upstream;
+  const [search, setSearch] = useState("");
+  const query = search.trim().toLowerCase();
+  const filtered = pool.filter(grant => !query || [grant.label || grant.tokenRef, grant.account?.email, grant.provider].some(value => value?.toLowerCase().includes(query)));
+  return <>
     {(pool.length > 3 || search) && <div className="subscriptionSearch">
       <h2>Connections <small>{filtered.length} of {pool.length}</small></h2>
       <input type="search" aria-label="Filter connections" placeholder="Find a connection or account" value={search} onChange={event => setSearch(event.target.value)} />
@@ -76,7 +84,7 @@ export function SubscriptionsScreen() {
         {grant.revokedAt ? <small> Retired credential; quota probing is disabled.</small> : !canRefresh ? <small> Quota probing is unavailable for this credential; inference headers can still supply quota readings.</small> : null}
       </section>;
     })}</div>
-  </div>;
+  </>;
 }
 
 function QuotaReading({ window, observedAt, staleAfterSeconds }: {
