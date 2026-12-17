@@ -1,0 +1,505 @@
+{
+  "schema": "fusion.mapping-development-report.v1",
+  "scope": "one-task development results; not independent regrading or generalization",
+  "instanceId": "zeromicro__go-zero-1969",
+  "costBasis": "gateway_client_estimate",
+  "discoveryActuallyExecutedOnce": true,
+  "latencyExcludesDiscoveryAndCanonicalGrading": true,
+  "publicCases": 30,
+  "packageOriginalTests": 349,
+  "packageCanonicalTests": 350,
+  "pairs": [
+    {
+      "id": "initial",
+      "order": [
+        "cheap",
+        "control"
+      ],
+      "controlEffort": "medium",
+      "preserveLineBoundaries": false,
+      "sharedDiscoveryCostMicrosPerArm": 1611,
+      "selectionSealSha256": "6a5f3fcda5c02bc5fc9139023ca554139ab67236cf7d0ecb0ae29c7b816e5840",
+      "arms": {
+        "cheap": {
+          "model": "openai/gpt-6-luna",
+          "reasoningEffort": "low",
+          "calls": 2,
+          "repairCostMicros": 2538,
+          "workflowCostMicros": 4149,
+          "cacheNeutralWorkflowCostMicros": 3713,
+          "repairAndVerificationElapsedMs": 11416,
+          "publicPassed": true,
+          "candidateFilesSha256": "5301a5d450c3b35a20ac74b84c49ec725609f7f41092cd294a189ee3b3731bc5",
+          "canonicalPackagePassed": true
+        },
+        "control": {
+          "model": "openai/gpt-6.1-sol",
+          "reasoningEffort": "medium",
+          "calls": 1,
+          "repairCostMicros": 15334,
+          "workflowCostMicros": 16945,
+          "cacheNeutralWorkflowCostMicros": 14343,
+          "repairAndVerificationElapsedMs": 7282,
+          "publicPassed": true,
+          "candidateFilesSha256": "96bcfc24b56e6760751ae523edc6f5b35f0015d2de5d6e5ca97d2c8afa177dbe",
+          "canonicalPackagePassed": true
+        }
+      },
+      "workflowCostRatio": 0.2448509884921806,
+      "cacheNeutralWorkflowCostRatio": 0.2588719235864185,
+      "fullRepositoryEvidence": false,
+      "canonicalPackageAssessmentSha256": "e7b895c4ff05aad0b1ee9fff0a5a3cddeeab2f884fad4cf53710261a6fdcd8e2"
+    },
+    {
+      "id": "confirmation-1",
+      "order": [
+        "control",
+        "cheap"
+      ],
+      "controlEffort": "medium",
+      "preserveLineBoundaries": false,
+      "sharedDiscoveryCostMicrosPerArm": 1611,
+      "selectionSealSha256": "4f49f82c11aaded0a58595f0fc600823abf93568fbf7cfd7f38320da0e7172de",
+      "arms": {
+        "cheap": {
+          "model": "openai/gpt-6-luna",
+          "reasoningEffort": "low",
+          "calls": 2,
+          "repairCostMicros": 1935,
+          "workflowCostMicros": 3546,
+          "cacheNeutralWorkflowCostMicros": 3708,
+          "repairAndVerificationElapsedMs": 12505,
+          "publicPassed": true,
+          "candidateFilesSha256": "923cc119afafa1df51eeab7d6e1b3db496d8a1d62763f23da16c4f7ae1b75f29",
+          "canonicalPackagePassed": true
+        },
+        "control": {
+          "model": "openai/gpt-6.1-sol",
+          "reasoningEffort": "medium",
+          "calls": 1,
+          "repairCostMicros": 3227,
+          "workflowCostMicros": 4838,
+          "cacheNeutralWorkflowCostMicros": 14723,
+          "repairAndVerificationElapsedMs": 13483,
+          "publicPassed": true,
+          "candidateFilesSha256": "96bcfc24b56e6760751ae523edc6f5b35f0015d2de5d6e5ca97d2c8afa177dbe",
+          "canonicalPackagePassed": true
+        }
+      },
+      "workflowCostRatio": 0.7329474989665151,
+      "cacheNeutralWorkflowCostRatio": 0.2518508456157033,
+      "fullRepositoryEvidence": false,
+      "canonicalPackageAssessmentSha256": "cfca4cb31fbca5c0536656d6aeed036e53812f2f032a776c5b47b8f49c9ae8e2"
+    },
+    {
+      "id": "confirmation-2",
+      "order": [
+        "cheap",
+        "control"
+      ],
+      "controlEffort": "medium",
+      "preserveLineBoundaries": false,
+      "sharedDiscoveryCostMicrosPerArm": 1611,
+      "selectionSealSha256": "466f477ca65a8778e0fe0cc829a8d9dec849cc70e844c0bc4efc54a7ccfa4966",
+      "arms": {
+        "cheap": {
+          "model": "openai/gpt-6-luna",
+          "reasoningEffort": "low",
+          "calls": 2,
+          "repairCostMicros": 1915,
+          "workflowCostMicros": 3526,
+          "cacheNeutralWorkflowCostMicros": 3690,
+          "repairAndVerificationElapsedMs": 12720,
+          "publicPassed": true,
+          "candidateFilesSha256": "cb72ce4e2a0c88c24fbcfed78590b24b7884d510029ef36c14c26edc2536793c",
+          "canonicalPackagePassed": true
+        },
+        "control": {
+          "model": "openai/gpt-6.1-sol",
+          "reasoningEffort": "medium",
+          "calls": 1,
+          "repairCostMicros": 3727,
+          "workflowCostMicros": 5338,
+          "cacheNeutralWorkflowCostMicros": 15223,
+          "repairAndVerificationElapsedMs": 11979,
+          "publicPassed": true,
+          "candidateFilesSha256": "96bcfc24b56e6760751ae523edc6f5b35f0015d2de5d6e5ca97d2c8afa177dbe",
+          "canonicalPackagePassed": true
+        }
+      },
+      "workflowCostRatio": 0.6605470213563133,
+      "cacheNeutralWorkflowCostRatio": 0.24239637390790253,
+      "fullRepositoryEvidence": false,
+      "canonicalPackageAssessmentSha256": "cfca4cb31fbca5c0536656d6aeed036e53812f2f032a776c5b47b8f49c9ae8e2"
+    },
+    {
+      "id": "boundaries-1",
+      "order": [
+        "cheap",
+        "control"
+      ],
+      "controlEffort": "medium",
+      "preserveLineBoundaries": true,
+      "sharedDiscoveryCostMicrosPerArm": 1611,
+      "selectionSealSha256": "bd036c9c892a5fbf0cd466259fd6c721ae77cb61c8a56576fe5615594d86109c",
+      "arms": {
+        "cheap": {
+          "model": "openai/gpt-6-luna",
+          "reasoningEffort": "low",
+          "calls": 1,
+          "repairCostMicros": 211,
+          "workflowCostMicros": 1822,
+          "cacheNeutralWorkflowCostMicros": 2290,
+          "repairAndVerificationElapsedMs": 5256,
+          "publicPassed": true,
+          "candidateFilesSha256": "96bcfc24b56e6760751ae523edc6f5b35f0015d2de5d6e5ca97d2c8afa177dbe",
+          "canonicalPackagePassed": true
+        },
+        "control": {
+          "model": "openai/gpt-6.1-sol",
+          "reasoningEffort": "medium",
+          "calls": 1,
+          "repairCostMicros": 2677,
+          "workflowCostMicros": 4288,
+          "cacheNeutralWorkflowCostMicros": 14173,
+          "repairAndVerificationElapsedMs": 7687,
+          "publicPassed": true,
+          "candidateFilesSha256": "96bcfc24b56e6760751ae523edc6f5b35f0015d2de5d6e5ca97d2c8afa177dbe",
+          "canonicalPackagePassed": true
+        }
+      },
+      "workflowCostRatio": 0.42490671641791045,
+      "cacheNeutralWorkflowCostRatio": 0.16157482537218656,
+      "fullRepositoryEvidence": true,
+      "canonicalPackageAssessmentSha256": "cfca4cb31fbca5c0536656d6aeed036e53812f2f032a776c5b47b8f49c9ae8e2"
+    },
+    {
+      "id": "boundaries-2",
+      "order": [
+        "control",
+        "cheap"
+      ],
+      "controlEffort": "medium",
+      "preserveLineBoundaries": true,
+      "sharedDiscoveryCostMicrosPerArm": 1611,
+      "selectionSealSha256": "231346e8cdd15eabf58ce676bf1e9152d45731b82a8f11b3f7888d847114ef4e",
+      "arms": {
+        "cheap": {
+          "model": "openai/gpt-6-luna",
+          "reasoningEffort": "low",
+          "calls": 1,
+          "repairCostMicros": 221,
+          "workflowCostMicros": 1832,
+          "cacheNeutralWorkflowCostMicros": 2300,
+          "repairAndVerificationElapsedMs": 5358,
+          "publicPassed": true,
+          "candidateFilesSha256": "96bcfc24b56e6760751ae523edc6f5b35f0015d2de5d6e5ca97d2c8afa177dbe",
+          "canonicalPackagePassed": true
+        },
+        "control": {
+          "model": "openai/gpt-6.1-sol",
+          "reasoningEffort": "medium",
+          "calls": 1,
+          "repairCostMicros": 2617,
+          "workflowCostMicros": 4228,
+          "cacheNeutralWorkflowCostMicros": 14113,
+          "repairAndVerificationElapsedMs": 7446,
+          "publicPassed": true,
+          "candidateFilesSha256": "96bcfc24b56e6760751ae523edc6f5b35f0015d2de5d6e5ca97d2c8afa177dbe",
+          "canonicalPackagePassed": true
+        }
+      },
+      "workflowCostRatio": 0.43330179754020814,
+      "cacheNeutralWorkflowCostRatio": 0.16297031106072415,
+      "fullRepositoryEvidence": false,
+      "canonicalPackageAssessmentSha256": "cfca4cb31fbca5c0536656d6aeed036e53812f2f032a776c5b47b8f49c9ae8e2"
+    },
+    {
+      "id": "low-control-1",
+      "order": [
+        "cheap",
+        "control"
+      ],
+      "controlEffort": "low",
+      "preserveLineBoundaries": true,
+      "sharedDiscoveryCostMicrosPerArm": 1611,
+      "selectionSealSha256": "aef9284dec613569e7bb4839d0fc9b0f109a03c66cfd3401223d20926a06b666",
+      "arms": {
+        "cheap": {
+          "model": "openai/gpt-6-luna",
+          "reasoningEffort": "low",
+          "calls": 1,
+          "repairCostMicros": 221,
+          "workflowCostMicros": 1832,
+          "cacheNeutralWorkflowCostMicros": 2300,
+          "repairAndVerificationElapsedMs": 7363,
+          "publicPassed": true,
+          "candidateFilesSha256": "96bcfc24b56e6760751ae523edc6f5b35f0015d2de5d6e5ca97d2c8afa177dbe",
+          "canonicalPackagePassed": true
+        },
+        "control": {
+          "model": "openai/gpt-6.1-sol",
+          "reasoningEffort": "low",
+          "calls": 1,
+          "repairCostMicros": 13704,
+          "workflowCostMicros": 15315,
+          "cacheNeutralWorkflowCostMicros": 12713,
+          "repairAndVerificationElapsedMs": 4684,
+          "publicPassed": true,
+          "candidateFilesSha256": "835049fc58e1831f4aae6e430e0678cf123834e9be994ca63a20fb14e8dbf6ea",
+          "canonicalPackagePassed": true
+        }
+      },
+      "workflowCostRatio": 0.11962128632060072,
+      "cacheNeutralWorkflowCostRatio": 0.18091717139935498,
+      "fullRepositoryEvidence": false,
+      "canonicalPackageAssessmentSha256": "c3e7cf1a09340b884b6386a736c7afa9968e7f257726f5145355092345e7ba97"
+    },
+    {
+      "id": "low-control-2",
+      "order": [
+        "control",
+        "cheap"
+      ],
+      "controlEffort": "low",
+      "preserveLineBoundaries": true,
+      "sharedDiscoveryCostMicrosPerArm": 1611,
+      "selectionSealSha256": "76c9c486fb5a5cee7635f0cc180dab3c7fce7e0a1a0ce338ee4579e91c9042ba",
+      "arms": {
+        "cheap": {
+          "model": "openai/gpt-6-luna",
+          "reasoningEffort": "low",
+          "calls": 1,
+          "repairCostMicros": 149,
+          "workflowCostMicros": 1760,
+          "cacheNeutralWorkflowCostMicros": 2229,
+          "repairAndVerificationElapsedMs": 4357,
+          "publicPassed": true,
+          "candidateFilesSha256": "da479f73fd050415fc860b9a8480d2cdab72b4bda73b07c7fde3cefdb3030396",
+          "canonicalPackagePassed": true
+        },
+        "control": {
+          "model": "openai/gpt-6.1-sol",
+          "reasoningEffort": "low",
+          "calls": 1,
+          "repairCostMicros": 1717,
+          "workflowCostMicros": 3328,
+          "cacheNeutralWorkflowCostMicros": 13213,
+          "repairAndVerificationElapsedMs": 8885,
+          "publicPassed": true,
+          "candidateFilesSha256": "79b8ea8a91f605ac99bc7fbac0cbf22c74bc1791183260d6874924391f2e414e",
+          "canonicalPackagePassed": true
+        }
+      },
+      "workflowCostRatio": 0.5288461538461539,
+      "cacheNeutralWorkflowCostRatio": 0.16869749489139485,
+      "fullRepositoryEvidence": false,
+      "canonicalPackageAssessmentSha256": "c3e7cf1a09340b884b6386a736c7afa9968e7f257726f5145355092345e7ba97"
+    }
+  ],
+  "hosted": {
+    "runId": 49954222112,
+    "url": "https://github.com/openclaw/clawrouter/actions/runs/49954222112",
+    "head": "be8b8c0b08711e5eef97ef0c3478dc0f434d22fb",
+    "artifactId": 17072550782,
+    "profile": {
+      "schema": "fusion.hosted-go-profile.v1",
+      "configSha256": "4b0442bc2930d274ee98d3ddcfe0f9011bd11d58704f9be1b9c5a66c7acab4c7",
+      "nativeSha256": "e067f1f25b0cc29e37f250af5585deef3b8a0735ba418353e93d7a0df1537029",
+      "image": "sha256:592ad5a17391e1434770b8ea97ca699cf475d53f41e91dcc028839d3ba3c75d9",
+      "networkCheckSha256": "ddb98d462ebb0e1d17bfb54d31d5c6f1b3daa403fff67435b021f6a358ec34d8",
+      "jsonFramingSha256": "0d991632b58a1925d6a1e3189715bdec37b24199b01c5cff37b3c3aeb1801840",
+      "baseImage": "node:24.22.1-bookworm-slim@sha256:e1582112fb9f152ed38eefcd712efc93fee1becb519fdfa57574d5e07eaa5e7d",
+      "architecture": "linux/amd64",
+      "goVersion": "1.17.5",
+      "preparationSha256": "94e97210d6b4674428ca5520bba91a9b15252166aea13cd6697e526d5cc7fc89",
+      "sourceFilesSha256": "c96d4b8cefe5fa05682712ddd193c25ce4aa7d2c748b27a05402139e340973d5",
+      "seedSha256": "ea8d601bf2aa182ac781c4b98e8485b7d85fb5a8bac34034c3242cf125595987",
+      "moduleCacheSha256": "18f486aa220a4fbb6df75cdcaf89eaebc142474e566b98419d95e7a3efe0edfb",
+      "rounds": 2,
+      "cpus": 2,
+      "memoryBytes": 2147483648,
+      "goMaxProcs": 2,
+      "packageParallelism": 1,
+      "modelCalls": 0
+    },
+    "reconciliation": {
+      "evidenceKind": "reconciliation of source-bound driver results; not independent regrading",
+      "runId": 49954222112,
+      "head": "be8b8c0b08711e5eef97ef0c3478dc0f434d22fb",
+      "runConclusion": "success",
+      "verifiedSourcePins": 8,
+      "verifiedQualificationReceipts": 12,
+      "goVersion": "1.17.5",
+      "sourceQualified": true,
+      "fullCandidateAcceptance": true,
+      "modelCalls": 0,
+      "candidateComplete": true,
+      "arms": {
+        "cheap": {
+          "accepted": true,
+          "exitCodes": {
+            "original": 0,
+            "public": 0,
+            "canonical": 0
+          }
+        },
+        "control": {
+          "accepted": true,
+          "exitCodes": {
+            "original": 0,
+            "public": 0,
+            "canonical": 0
+          }
+        }
+      },
+      "verifiedTotalReceipts": 18
+    },
+    "sourceRoundAssessments": [
+      {
+        "round": 1,
+        "sourceBoundAssessment": {
+          "qualified": true,
+          "reasons": [],
+          "originalPassingTests": 2085,
+          "referencePassingTests": 2086,
+          "regressionTests": 1,
+          "strictQualified": true,
+          "originalAccepted": true,
+          "supersededFailures": [],
+          "missingOriginal": [],
+          "missingEmptyTests": [],
+          "missingPackages": [],
+          "missingRegression": [],
+          "missingPreserved": []
+        },
+        "rawStrictQualified": false
+      },
+      {
+        "round": 2,
+        "sourceBoundAssessment": {
+          "qualified": true,
+          "reasons": [],
+          "originalPassingTests": 2085,
+          "referencePassingTests": 2086,
+          "regressionTests": 1,
+          "strictQualified": true,
+          "originalAccepted": true,
+          "supersededFailures": [],
+          "missingOriginal": [],
+          "missingEmptyTests": [],
+          "missingPackages": [],
+          "missingRegression": [],
+          "missingPreserved": []
+        },
+        "rawStrictQualified": false
+      }
+    ],
+    "candidateAssessment": {
+      "schema": "fusion.hosted-go-candidates.v1",
+      "manifestSha256": "3e3ab91bd16e2d0d23b8e5daedccb8aa6339bd6d1526bc40278a4fb2590308a8",
+      "profileSha256": "5d1adb2135f03fc5a1587745ff91086b6ae8738a077f128cb3e26af48b0117fb",
+      "goVersion": "1.17.5",
+      "sourceQualified": true,
+      "modelCalls": 0,
+      "arms": {
+        "cheap": {
+          "accepted": true,
+          "originalAndCanonical": {
+            "qualified": true,
+            "reasons": [],
+            "originalPassingTests": 2085,
+            "referencePassingTests": 2086,
+            "regressionTests": 1,
+            "strictQualified": true,
+            "originalAccepted": true,
+            "supersededFailures": [],
+            "missingOriginal": [],
+            "missingEmptyTests": [],
+            "missingPackages": [],
+            "missingRegression": [],
+            "missingPreserved": []
+          },
+          "publicContract": {
+            "valid": true,
+            "passed": true,
+            "assertions": 2115,
+            "baselineSkipped": 0,
+            "originalPassed": true,
+            "missingOriginalTests": 0,
+            "unexpectedOriginalTests": 0,
+            "contracts": [
+              {
+                "id": "integer-options",
+                "valid": true,
+                "passed": true,
+                "failedTests": []
+              }
+            ]
+          }
+        },
+        "control": {
+          "accepted": true,
+          "originalAndCanonical": {
+            "qualified": true,
+            "reasons": [],
+            "originalPassingTests": 2085,
+            "referencePassingTests": 2086,
+            "regressionTests": 1,
+            "strictQualified": true,
+            "originalAccepted": true,
+            "supersededFailures": [],
+            "missingOriginal": [],
+            "missingEmptyTests": [],
+            "missingPackages": [],
+            "missingRegression": [],
+            "missingPreserved": []
+          },
+          "publicContract": {
+            "valid": true,
+            "passed": true,
+            "assertions": 2115,
+            "baselineSkipped": 0,
+            "originalPassed": true,
+            "missingOriginalTests": 0,
+            "unexpectedOriginalTests": 0,
+            "contracts": [
+              {
+                "id": "integer-options",
+                "valid": true,
+                "passed": true,
+                "failedTests": []
+              }
+            ]
+          }
+        }
+      },
+      "complete": true
+    },
+    "artifactFileSha256": {
+      "1-base.json": "a70d53482ba19a55e8a9669ab4f0ad1012442c85a76d7457633493a98dc73e84",
+      "1-contract-broad.json": "fcb65f1d9f36b45dbc4fa22d72b991b4db52a3bfab89e9f3c3527667fb941e9a",
+      "1-contract-negative.json": "2e3b8a90f967d9bd4bf7283c000c04517517b1211a8de039a336fd2fa71a9b32",
+      "1-contract-noop.json": "13f254518cd2d2f81a78e8c3e879a825217e0f99350bb02513e5a3f890f9812a",
+      "1-contract-reference.json": "16e773f83a749f6d3ef0d262f588fc7cb6340f1d514dce782b613210ff8a676a",
+      "1-empty.json": "b15bbc7447301e354cc580d1dac3f0341908063493f2bf8e3b26580a18f933c8",
+      "1-original.json": "220d75ec1ece3a905eafb518bd2e6493f978d9ac12c89971cbe2870f2ae434b1",
+      "1-reference.json": "29bea3ac14aeb57018b2d98e392797c3918dfce521b64dd302cfdf1d7129c53a",
+      "2-base.json": "8cd328d8e70c3216cc37b460f3740249efa708c9115246893fa483e1abc4d002",
+      "2-empty.json": "d2b1638257c81816a4d07884fd93b31638090b57bd2620f79d38efa5c67a4a8c",
+      "2-original.json": "4f332a0757f804121587e6bd2f0234b89434d7bfca6497bd51cfca6c34395eed",
+      "2-reference.json": "b4a7a2d4255491f6d761a73ddbc78ac9ee2ead4152d50cf104f11600b8e985b5",
+      "candidate-cheap-canonical.json": "f80882515a7d938679cbd004b9fce8689ee5dd15334714813cc3e23eb4fc673a",
+      "candidate-cheap-original.json": "fb39ab875c5ae5a484632074ab913033a04b979f23b69977f72242fc60627ab4",
+      "candidate-cheap-public.json": "9b5321908fd12318a6a09eccbf71b8f382c80ef4cada39f8044bcb49eae80087",
+      "candidate-control-canonical.json": "8c820a7c0657019e7c74703f238a718cfbe7e7001cab37f70a29fab7d490033e",
+      "candidate-control-original.json": "a8eb69fdbb6a2775e490020ed55c82d963b0371c7608a9d4be0e7fda4cd96d3a",
+      "candidate-control-public.json": "a51fd90e0d56645744396bfd7d7630df258d064211b98a31f8c9f0625f091c7c",
+      "candidates.json": "8965114fd56f13d5d2491b146e5bbe4dadd53336d161cac423c01b22615c40b7",
+      "profile.json": "5d1adb2135f03fc5a1587745ff91086b6ae8738a077f128cb3e26af48b0117fb",
+      "summary.json": "6a2357ec5bf9f1407f9c26cf501306c4097cd9aae9e917417a15be0ed8b6f102"
+    }
+  },
+  "qualifiedProductionGain": false,
+  "defaultRoutingChanged": false
+}

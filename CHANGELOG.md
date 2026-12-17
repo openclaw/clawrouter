@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Document the opt-in Fusion mapping repair recipe with full-repository evidence and its cheaper-control cost limits.
+
 - Add a separate hosted Go mapping profile for full-repository checks of sealed Fusion option-validation candidates.
 
 - Let Fusion handoffs send only discovered read-only source windows while retaining full editable sources and source hashes.
