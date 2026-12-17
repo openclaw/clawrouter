@@ -50,3 +50,6 @@ The first repair retains the existing request IDs and `worker-repair` phase.
 Later rounds use unique request IDs and phases such as `worker-repair-2` for
 accounting and verifier observations. This option enables experiments; it does
 not establish a benchmark or production gain.
+
+The first [prospective template trial](template-repair-rounds-results.md) did not
+establish an efficiency or correctness gain from extra rounds.

@@ -1,0 +1,297 @@
+{
+  "schema": "fusion.template-repair-rounds-development.v1",
+  "instanceId": "cli__cli-7185",
+  "issue": "https://github.com/cli/cli/issues/1553",
+  "baseCommit": "185ebbe69dcf213356e8b8d75f3c1c08fcd933a4",
+  "implementationCommit": "396a3c83471e331b43fbb00f8bfb2b75cda1cefa",
+  "implementationPr": "https://github.com/openclaw/clawrouter/pull/1894",
+  "costBasis": "gateway_client_estimate",
+  "modelOrder": [
+    "strong_low",
+    "one_round",
+    "two_round"
+  ],
+  "sharedDiscoveryCostMicrosPerArm": 1621,
+  "discoveryReused": true,
+  "newModelCalls": 8,
+  "newModelCostMicros": 75715,
+  "arms": {
+    "strong_low": {
+      "model": "openai/gpt-6.1-sol",
+      "reasoningEffort": "low",
+      "maximumRepairRounds": 2,
+      "calls": 1,
+      "repairCostMicros": 22816,
+      "workflowCostMicros": 24437,
+      "cacheNeutralWorkflowCostMicros": 21563,
+      "elapsedMs": 27442,
+      "publicPassed": true,
+      "canonicalAccepted": false,
+      "originalPassed": true,
+      "candidateFilesSha256": "20bf0ef6bff3fd79b2c2cb5d8a90e52128dd4d39e1092631006cb83e3e9dbf0c",
+      "admissions": [
+        {
+          "id": "discovered-1",
+          "phase": "initial",
+          "path": "pkg/cmd/issue/create/create.go",
+          "status": "admitted",
+          "recoveredEdits": 0,
+          "completedLineEndings": 0
+        }
+      ],
+      "verifications": [
+        {
+          "phase": "initial",
+          "valid": true,
+          "assertions": 2,
+          "passed": true
+        }
+      ],
+      "canonicalGraded": true,
+      "fullOriginalGraded": true
+    },
+    "one_round": {
+      "model": "openai/gpt-6-luna",
+      "reasoningEffort": "low",
+      "maximumRepairRounds": 1,
+      "calls": 3,
+      "repairCostMicros": 29207,
+      "workflowCostMicros": 30828,
+      "cacheNeutralWorkflowCostMicros": 27366,
+      "elapsedMs": 58639,
+      "publicPassed": true,
+      "canonicalAccepted": false,
+      "originalPassed": true,
+      "candidateFilesSha256": "916763ef65eda614ed175011983ebd76a15bcdc75e310035c2607ef3512b9d1b",
+      "admissions": [
+        {
+          "id": "discovered-1",
+          "phase": "initial",
+          "path": "pkg/cmd/issue/create/create.go",
+          "status": "admitted",
+          "recoveredEdits": 0,
+          "completedLineEndings": 3
+        },
+        {
+          "id": "fusion-worker-repair",
+          "phase": "worker-repair",
+          "path": "pkg/cmd/issue/create/create.go",
+          "status": "rejected",
+          "recoveredEdits": 0,
+          "reason": "invalid_line_range"
+        },
+        {
+          "id": "fusion-fallback",
+          "phase": "fallback",
+          "path": null,
+          "status": "admitted",
+          "recoveredEdits": 0,
+          "completedLineEndings": 0
+        }
+      ],
+      "verifications": [
+        {
+          "phase": "initial",
+          "valid": true,
+          "assertions": 2,
+          "passed": false,
+          "repairPath": "pkg/cmd/issue/create/create.go"
+        },
+        {
+          "phase": "fallback",
+          "valid": true,
+          "assertions": 2,
+          "passed": true
+        }
+      ],
+      "canonicalGraded": true,
+      "fullOriginalGraded": true
+    },
+    "two_round": {
+      "model": "openai/gpt-6-luna",
+      "reasoningEffort": "low",
+      "maximumRepairRounds": 2,
+      "calls": 4,
+      "repairCostMicros": 23692,
+      "workflowCostMicros": 25313,
+      "cacheNeutralWorkflowCostMicros": 37493,
+      "elapsedMs": 71168,
+      "publicPassed": false,
+      "canonicalAccepted": false,
+      "originalPassed": null,
+      "candidateFilesSha256": null,
+      "admissions": [
+        {
+          "id": "discovered-1",
+          "phase": "initial",
+          "path": "pkg/cmd/issue/create/create.go",
+          "status": "admitted",
+          "recoveredEdits": 0,
+          "completedLineEndings": 4
+        },
+        {
+          "id": "fusion-worker-repair",
+          "phase": "worker-repair",
+          "path": "pkg/cmd/issue/create/create.go",
+          "status": "admitted",
+          "recoveredEdits": 0,
+          "completedLineEndings": 1,
+          "repairSource": "candidate",
+          "sourceSha256": "a0afaf0a89189250d344f37dcdca6b4b988b0b149c1a401bbb32589aecd61a52"
+        },
+        {
+          "id": "fusion-worker-repair-round-2-0",
+          "phase": "worker-repair-2",
+          "path": "pkg/cmd/issue/create/create.go",
+          "status": "admitted",
+          "recoveredEdits": 0,
+          "completedLineEndings": 1,
+          "repairSource": "candidate",
+          "sourceSha256": "48a9a33bda353fb27c2e4692e7642ad50f6c389865f61d25eae31ee7d755ca90"
+        },
+        {
+          "id": "fusion-fallback",
+          "phase": "fallback",
+          "path": null,
+          "status": "rejected",
+          "recoveredEdits": 0,
+          "reason": "response_truncated"
+        }
+      ],
+      "verifications": [
+        {
+          "phase": "initial",
+          "kind": "compile-failed",
+          "valid": true,
+          "assertions": 0,
+          "passed": false,
+          "repairPath": "pkg/cmd/issue/create/create.go"
+        },
+        {
+          "phase": "worker-repair",
+          "kind": "compile-failed",
+          "valid": true,
+          "assertions": 0,
+          "passed": false,
+          "repairPath": "pkg/cmd/issue/create/create.go"
+        },
+        {
+          "phase": "worker-repair-2",
+          "kind": "compile-failed",
+          "valid": true,
+          "assertions": 0,
+          "passed": false
+        }
+      ],
+      "canonicalGraded": false,
+      "fullOriginalGraded": false
+    }
+  },
+  "sourceQualificationReused": true,
+  "originalFullTests": 2713,
+  "referenceFullTests": 2726,
+  "declaredRegressionIdentities": 124,
+  "publicCases": 2,
+  "sourceQualified": true,
+  "selectedEditPaths": [
+    "pkg/cmd/issue/create/create.go"
+  ],
+  "canonicalCompileFailures": [
+    "github.com/cli/cli/v2/pkg/cmd/pr/create",
+    "github.com/cli/cli/v2/pkg/cmd/pr/shared"
+  ],
+  "canonicalIssueBehaviorFailures": [
+    "TestNewCmdCreate/template_from_name_tty",
+    "TestNewCmdCreate/template_from_name_non-tty",
+    "TestNewCmdCreate/template_and_body"
+  ],
+  "selectionSealSha256": "384b8acd48212fecb1601406f85cae08f45dcc66e3fe525e86efe3d498e86d4f",
+  "nativePlanSha256": "58fe09a4d2ac0217fc145b56d7073e71e18036b0b9f525a1aec7f0da489d9540",
+  "freshReceipts": [
+    {
+      "phase": "strong_low-original",
+      "exitCode": 0,
+      "sourceReceiptSha256": "b1d780c17109bae8931d0b2607d53ef1063ecd3026f34ddb05d7ef10f1ab75b3",
+      "selectionSha256": "384b8acd48212fecb1601406f85cae08f45dcc66e3fe525e86efe3d498e86d4f",
+      "candidateFilesSha256": "aee7e814f262bb6b000925b3efcbe67d57ac9e06c6ea2c9fb34f0e775c257062",
+      "sourceReadOnly": true,
+      "sourceUnchanged": true,
+      "cleanupVerified": true,
+      "stdoutSha256": "8129b78650e008dbd1a2db646a22f13d4b4adb3b9dfa4612bc8892ed5ccbe55f",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "receiptSha256": "d9547df948ae2e56b497a7bb04c9abdd52a67700fa8c85f738f781a2075a00af"
+    },
+    {
+      "phase": "strong_low-canonical",
+      "exitCode": 1,
+      "sourceReceiptSha256": "b1d780c17109bae8931d0b2607d53ef1063ecd3026f34ddb05d7ef10f1ab75b3",
+      "selectionSha256": "384b8acd48212fecb1601406f85cae08f45dcc66e3fe525e86efe3d498e86d4f",
+      "candidateFilesSha256": "aee7e814f262bb6b000925b3efcbe67d57ac9e06c6ea2c9fb34f0e775c257062",
+      "sourceReadOnly": true,
+      "sourceUnchanged": true,
+      "cleanupVerified": true,
+      "stdoutSha256": "b14d7ff161ef51389bd482b361f62cf5640931def7a96acc758e27ad87311819",
+      "stderrSha256": "f5282b3e2cd93865748ca93f180c50502ab2cad68e683e6b0fd8260db5cf4b74",
+      "receiptSha256": "2011e1179d1a3f70af526d925b674475125148025fdef5d36d3c3f434f0786ca"
+    },
+    {
+      "phase": "one_round-original",
+      "exitCode": 0,
+      "sourceReceiptSha256": "b1d780c17109bae8931d0b2607d53ef1063ecd3026f34ddb05d7ef10f1ab75b3",
+      "selectionSha256": "384b8acd48212fecb1601406f85cae08f45dcc66e3fe525e86efe3d498e86d4f",
+      "candidateFilesSha256": "66025ace0db0ab1305fe59a6ca4473ef0d0256f1f620f634be3a817b12c6801a",
+      "sourceReadOnly": true,
+      "sourceUnchanged": true,
+      "cleanupVerified": true,
+      "stdoutSha256": "1f6f53e7d007bd1eca822d9c0b41da7f54ab3f86ea929359fc3be50b82958e55",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "receiptSha256": "7642d9c9a9fe52514517ab623d7e2e5e2c5ff15e541a50ac5787d682a1e00925"
+    },
+    {
+      "phase": "one_round-canonical",
+      "exitCode": 1,
+      "sourceReceiptSha256": "b1d780c17109bae8931d0b2607d53ef1063ecd3026f34ddb05d7ef10f1ab75b3",
+      "selectionSha256": "384b8acd48212fecb1601406f85cae08f45dcc66e3fe525e86efe3d498e86d4f",
+      "candidateFilesSha256": "66025ace0db0ab1305fe59a6ca4473ef0d0256f1f620f634be3a817b12c6801a",
+      "sourceReadOnly": true,
+      "sourceUnchanged": true,
+      "cleanupVerified": true,
+      "stdoutSha256": "c3a4724d769470d33654e15f056c93c9564f6f96c40b66a85c48015651cb317d",
+      "stderrSha256": "f5282b3e2cd93865748ca93f180c50502ab2cad68e683e6b0fd8260db5cf4b74",
+      "receiptSha256": "7e535942945be13852d0d4aaac67ba99fc6905af8d4cca689e337d5d07d4b4ae"
+    }
+  ],
+  "reusedQualification": {
+    "base": {
+      "receiptSha256": "eb02a32fcc7d093654efd42552d1129cedbe7491c746289a276270483e989d38",
+      "stdoutSha256": "036f23694b2c0b6882ccce19cc09a3da36f733c42a5fe86d33df74aa58695d67",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "empty": {
+      "receiptSha256": "5883104e66b3407eb65ab2b0673c03a73aad09ecdbd99352e2d24cc0fbfc9890",
+      "stdoutSha256": "db3c87d0fb54edc39e93d8542ab24d5cddd2e5eee06c152699e6ebdbed228cda",
+      "stderrSha256": "27b1000a10237fd1337f53c24c686bad9af83195e09ff0743fbd7cfeec8146be"
+    },
+    "reference": {
+      "receiptSha256": "39a3d42d60b17c5b038381042b04f0ec789ed88a2f8da10b067760a257fa2119",
+      "stdoutSha256": "be3b158824792dba0e5b288790988c2e2e4f55528e0205d4d20cedf1d574d411",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "original": {
+      "receiptSha256": "952b60fe772391f73d08c22aaaf726f6a335c286c27f9d877d62c5b0782585aa",
+      "stdoutSha256": "8f66ae567d65f658ed0a17edecf550b7e7ef4017f8d4ffd1e849784bfa6d0057",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "twoVsOneCostRatio": 0.8211041909951992,
+  "twoVsStrongCostRatio": 1.0358472807627777,
+  "cacheNeutralTwoVsStrongCostRatio": 1.7387654779019617,
+  "practicalGain": false,
+  "generalizationClaim": false,
+  "defaultRoutingChanged": false,
+  "heldFollowup": {
+    "model": "anthropic/claude-haiku-5-5",
+    "modelCalls": 0,
+    "reason": "qualify broader task/scope before trying another model"
+  }
+}
