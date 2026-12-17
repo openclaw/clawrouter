@@ -1,0 +1,163 @@
+{
+  "version": "fusion.joint-repeatability.v1",
+  "classification": "three prospective draws on a previously studied task; no cross-task generalization",
+  "repository": "grpc/grpc-go",
+  "task": "grpc__grpc-go-3351",
+  "issue": "https://github.com/grpc/grpc-go/issues/3348",
+  "baseCommit": "b88d2d74656f2b9833cc78c088ebf899d2189230",
+  "implementationCommit": "0384936a27933598fb60e6a30ce264c7794d511c",
+  "model": "openai/gpt-6-luna",
+  "reasoningEffort": "medium",
+  "maxCompletionTokens": 4096,
+  "order": [
+    [
+      "joint",
+      "scoped"
+    ],
+    [
+      "scoped",
+      "joint"
+    ],
+    [
+      "joint",
+      "scoped"
+    ]
+  ],
+  "verification": {
+    "originalAssertions": 25,
+    "publicAssertions": 6,
+    "heldoutAssertions": 26,
+    "selectionSealedBeforeHeldout": true,
+    "nativeRunsRetired": 13
+  },
+  "arms": [
+    {
+      "id": "pair-1-joint",
+      "pair": 1,
+      "strategy": "joint",
+      "calls": 1,
+      "actualMicros": 658,
+      "cacheNeutralMicros": 2164,
+      "qualified": true,
+      "changedPaths": [
+        "balancer/grpclb/grpclb_remote_balancer.go"
+      ],
+      "candidateSha256": "a9295b689fe6d7ee6418d4185b9bfb43e52495cf5c33a7d3f5c908ed48255606"
+    },
+    {
+      "id": "pair-1-scoped",
+      "pair": 1,
+      "strategy": "scoped",
+      "calls": 3,
+      "actualMicros": 2461,
+      "cacheNeutralMicros": 6810,
+      "qualified": true,
+      "changedPaths": [
+        "balancer/grpclb/grpclb_remote_balancer.go"
+      ],
+      "candidateSha256": "a9295b689fe6d7ee6418d4185b9bfb43e52495cf5c33a7d3f5c908ed48255606"
+    },
+    {
+      "id": "pair-2-scoped",
+      "pair": 2,
+      "strategy": "scoped",
+      "calls": 2,
+      "actualMicros": 1457,
+      "cacheNeutralMicros": 4299,
+      "qualified": true,
+      "changedPaths": [
+        "balancer/grpclb/grpclb_remote_balancer.go"
+      ],
+      "candidateSha256": "a9295b689fe6d7ee6418d4185b9bfb43e52495cf5c33a7d3f5c908ed48255606"
+    },
+    {
+      "id": "pair-2-joint",
+      "pair": 2,
+      "strategy": "joint",
+      "calls": 2,
+      "actualMicros": 1833,
+      "cacheNeutralMicros": 4843,
+      "qualified": true,
+      "changedPaths": [
+        "balancer/grpclb/grpclb_remote_balancer.go"
+      ],
+      "candidateSha256": "380ece6639b2176023fc2a41614ea75ae0b5e47fba57b234a0338cef79cb4024"
+    },
+    {
+      "id": "pair-3-joint",
+      "pair": 3,
+      "strategy": "joint",
+      "calls": 1,
+      "actualMicros": 837,
+      "cacheNeutralMicros": 2343,
+      "qualified": true,
+      "changedPaths": [
+        "balancer/grpclb/grpclb.go",
+        "balancer/grpclb/grpclb_remote_balancer.go"
+      ],
+      "candidateSha256": "b863c2c822a1e79b4fc64bfa74e87857d4db66d421311e3b1031410969948a42"
+    },
+    {
+      "id": "pair-3-scoped",
+      "pair": 3,
+      "strategy": "scoped",
+      "calls": 2,
+      "actualMicros": 2275,
+      "cacheNeutralMicros": 5118,
+      "qualified": true,
+      "changedPaths": [
+        "balancer/grpclb/grpclb.go",
+        "balancer/grpclb/grpclb_remote_balancer.go"
+      ],
+      "candidateSha256": "c12fb075c156b47ab19613c228335206b723a6d8e13f08949006cc642a11cd4c"
+    }
+  ],
+  "candidates": [
+    {
+      "filesSha256": "a9295b689fe6d7ee6418d4185b9bfb43e52495cf5c33a7d3f5c908ed48255606",
+      "patch": "patches/joint-grpc-a9295b689fe6.patch",
+      "patchSha256": "4164034c08389203e4acd5c619262e613c059aff0a906e9b2fdaa9437640fe44"
+    },
+    {
+      "filesSha256": "380ece6639b2176023fc2a41614ea75ae0b5e47fba57b234a0338cef79cb4024",
+      "patch": "patches/joint-grpc-380ece6639b2.patch",
+      "patchSha256": "a6e3809518c9ead345a8c94fa69c510664d48c0f883d7072566fecab96cc21ab"
+    },
+    {
+      "filesSha256": "b863c2c822a1e79b4fc64bfa74e87857d4db66d421311e3b1031410969948a42",
+      "patch": "patches/joint-grpc-b863c2c822a1.patch",
+      "patchSha256": "e0d9d7c2bd026d756d34be2aaa9213f47947b97dc50975da511d52b4ef781c79"
+    },
+    {
+      "filesSha256": "c12fb075c156b47ab19613c228335206b723a6d8e13f08949006cc642a11cd4c",
+      "patch": "patches/joint-grpc-c12fb075c156.patch",
+      "patchSha256": "f2db6d4e058cf3859bae8aac4559cc8dfcc759ef45927691dd594b51a2e508e1"
+    }
+  ],
+  "groups": {
+    "joint": {
+      "qualified": 3,
+      "calls": 4,
+      "actualMicros": 3328,
+      "cacheNeutralMicros": 9350
+    },
+    "scoped": {
+      "qualified": 3,
+      "calls": 7,
+      "actualMicros": 6193,
+      "cacheNeutralMicros": 16227
+    }
+  },
+  "observedCostReductionFraction": 0.462619086064912,
+  "cacheNeutralCostReductionFraction": 0.42379983977321745,
+  "costBasis": "gateway_client_estimate",
+  "newCalls": 11,
+  "newCostMicros": 9521,
+  "limitations": [
+    "Three repeats on one previously studied task; no fresh-task generalization.",
+    "Two files were editable; a correct repair can change only one.",
+    "Both roles used one model; this does not test cross-model complementarity.",
+    "No latency claim; verification cache hits differ between arms.",
+    "Costs are estimates from gateway usage, not provider invoices. Raw receipts are retained privately."
+  ]
+}

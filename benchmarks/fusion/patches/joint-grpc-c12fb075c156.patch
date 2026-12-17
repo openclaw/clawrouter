@@ -1,0 +1,49 @@
+--- a/balancer/grpclb/grpclb.go
++++ b/balancer/grpclb/grpclb.go
+@@ -50,6 +50,8 @@
+ )
+ 
+ var errServerTerminatedConnection = errors.New("grpclb: failed to recv server list: server terminated connection")
++
++var remoteBalancerClients sync.Map
+ 
+ func convertDuration(d *durationpb.Duration) time.Duration {
+ 	if d == nil {
+@@ -443,6 +445,7 @@
+ 
+ 	if len(remoteBalancerAddrs) == 0 {
+ 		if lb.ccRemoteLB != nil {
++			remoteBalancerClients.Delete(lb.ccRemoteLB.cc)
+ 			lb.ccRemoteLB.close()
+ 			lb.ccRemoteLB = nil
+ 		}
+@@ -450,6 +453,7 @@
+ 		// First time receiving resolved addresses, create a cc to remote
+ 		// balancers.
+ 		lb.newRemoteBalancerCCWrapper()
++		remoteBalancerClients.Store(lb.ccRemoteLB.cc, lb)
+ 		// Start the fallback goroutine.
+ 		go lb.fallbackToBackendsAfter(lb.fallbackTimeout)
+ 	}
+@@ -482,6 +486,7 @@
+ 	}
+ 	close(lb.doneCh)
+ 	if lb.ccRemoteLB != nil {
++		remoteBalancerClients.Delete(lb.ccRemoteLB.cc)
+ 		lb.ccRemoteLB.close()
+ 	}
+ 	lb.cc.close()
+--- a/balancer/grpclb/grpclb_remote_balancer.go
++++ b/balancer/grpclb/grpclb_remote_balancer.go
+@@ -278,6 +278,11 @@
+ 		if serverList := reply.GetServerList(); serverList != nil {
+ 			ccw.lb.processServerList(serverList)
+ 		}
++		if reply.GetFallbackResponse() != nil {
++			ccw.lb.mu.Lock()
++			ccw.lb.refreshSubConns(ccw.lb.resolvedBackendAddrs, true, ccw.lb.usePickFirst)
++			ccw.lb.mu.Unlock()
++		}
+ 	}
+ }
+ 
