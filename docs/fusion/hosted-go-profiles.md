@@ -44,3 +44,14 @@ The mapping task comes from the public
 [GoZero integer-options issue](https://github.com/zeromicro/go-zero/issues/1958)
 and its pinned Multi-SWE-bench row. Candidate source follows the
 [upstream MIT license](gozero-LICENSE.txt).
+
+Mapping uses [the upstream snapshot's release toolchain](https://github.com/zeromicro/go-zero/blob/af05219b70c5e18542ebb499b18a1dff6ffacc6d/.github/workflows/release.yaml), Go 1.17.5. Its original
+GET/HEAD nil-body tests fail under Go 1.21.13 because of a changed standard-library
+multipart check. The first Go 1.21.13 run is retained as failed qualification;
+no fixture or test assertion was edited to hide it. Trace retains Go 1.21.13.
+
+Go 1.17.5 emits test JSON without package-start events. Its version-specific
+adapter inserts only that framing before each package's first real event.
+Raw output hashes and all test/terminal events are retained. The strict parser
+still rejects incomplete or duplicate terminal streams, and modern Go output
+bypasses this adapter. The adapter source is pinned in the runtime profile.

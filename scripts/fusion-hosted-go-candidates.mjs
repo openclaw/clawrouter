@@ -5,7 +5,7 @@ import {readFile, writeFile} from 'node:fs/promises';
 import {dirname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {promisify} from 'node:util';
-import {readGoEntropyContext, resolveGoProfile} from './fusion-go-profiles.mjs';
+import {prepareGoTestRun, readGoEntropyContext, resolveGoProfile} from './fusion-go-profiles.mjs';
 import {runHostedGoQualification} from './fusion-hosted-go-qualification.mjs';
 import {assessGoQualification, parseGoTestRun} from './fusion-go-qualification.mjs';
 import {assessGoPublicContracts} from './fusion-go-public-contracts.mjs';
@@ -65,6 +65,8 @@ export async function runHostedGoCandidates(directory, manifestPath, {profile = 
   const frozenPath = join(stage, 'private/sealed-candidates.json');
   await writeFile(frozenPath, manifestBytes, {flag: 'wx', mode: 0o600});
   const profileBytes = await readFile(join(stage, 'profile.json')), profileSha256 = hash(profileBytes);
+  const profileData = JSON.parse(profileBytes);
+  assert.equal(profileData.jsonFramingSha256, hash(await readFile(join(root, 'scripts/fusion-go-profiles.mjs'))));
   const readRun = async name => {
     const path = join(stage, 'private', name), receiptBytes = await readFile(join(path, 'receipt.json'));
     const receipt = JSON.parse(receiptBytes), stdout = await readFile(join(path, 'stdout'));
@@ -72,7 +74,7 @@ export async function runHostedGoCandidates(directory, manifestPath, {profile = 
     assert.equal(receipt.stdoutSha256, hash(stdout));
     assert.equal(receipt.stderrSha256, hash(await readFile(join(path, 'stderr'))));
     assert.equal(receipt.cleanupVerified, true); assert.equal(receipt.sourceUnchanged, true);
-    const run = {stdout: stdout.toString(), exitCode: receipt.exitCode};
+    const run = prepareGoTestRun({stdout: stdout.toString(), exitCode: receipt.exitCode}, profileData.goVersion);
     const parsed = parseGoTestRun(run.stdout, run.exitCode);
     assert.ok(parsed.complete && [0, 1].includes(run.exitCode), 'hosted_run_incomplete');
     return {run, receipt, receiptBytes};
@@ -87,7 +89,7 @@ export async function runHostedGoCandidates(directory, manifestPath, {profile = 
     controls[key] = key === 'base' || key === 'empty' ? await normalize(run, name, key === 'empty') : run;
   }
   const report = {schema: 'fusion.hosted-go-candidates.v1', manifestSha256,
-    profileSha256, sourceQualified: qualification.qualified, modelCalls: 0, arms: {}, complete: false};
+    profileSha256, goVersion: profileData.goVersion, sourceQualified: qualification.qualified, modelCalls: 0, arms: {}, complete: false};
   try {
     for (const arm of candidateArms) {
       const runs = {};

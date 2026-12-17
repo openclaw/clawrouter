@@ -107,6 +107,17 @@ def inventory(source):
     return result
 
 
+def go_toolchain(config):
+    version = config.get('goVersion', '1.21.13')
+    compressed = config.get('goArchiveMaxBytes', 70 * 1024**2)
+    expanded = config.get('goExtractMaxBytes', 300 * 1024**2)
+    if (not isinstance(version, str) or not re.fullmatch(r'1\.\d{1,2}\.\d{1,2}', version)
+            or not isinstance(compressed, int) or not 1024**2 <= compressed <= 256 * 1024**2
+            or not isinstance(expanded, int) or not 1024**2 <= expanded <= 1024**3):
+        raise ValueError('invalid_go_toolchain')
+    return version, compressed, expanded
+
+
 def prepare(stage, config):
     if os.getuid() == 0 or os.getgid() == 0:
         raise ValueError('nonroot_host_identity_required')
@@ -121,10 +132,11 @@ def prepare(stage, config):
     acquire('https://huggingface.co/datasets/ByteDance-Seed/Multi-SWE-bench/resolve/'
             + revision + '/go/zeromicro__go-zero_dataset.jsonl', dataset,
             config['binding']['artifactSha256'], 8 * 1024**2)
-    acquire('https://go.dev/dl/go1.21.13.linux-amd64.tar.gz', go_zip,
-            config['goArchiveSha256'], 70 * 1024**2)
+    go_version, archive_limit, extract_limit = go_toolchain(config)
+    acquire('https://go.dev/dl/go' + go_version + '.linux-amd64.tar.gz', go_zip,
+            config['goArchiveSha256'], archive_limit)
     source = extract(source_zip, private / 'source-archive', 'go-zero-' + commit, 8 * 1024**2)
-    extract(go_zip, private / 'toolchain', 'go', 300 * 1024**2)
+    extract(go_zip, private / 'toolchain', 'go', extract_limit)
     rows = [line for line in dataset.read_bytes().splitlines()
             if json.loads(line)['instance_id'] == config['instanceId']]
     if len(rows) != 1 or digest(rows[0]) != config['binding']['rowSha256']:
@@ -181,6 +193,8 @@ def prepare(stage, config):
     if code != 0:
         raise ValueError('preparation_failed')
     setup = (setup_dir / 'stdout').read_bytes()
+    if not setup.startswith(('go version go' + go_version + ' linux/amd64\n').encode()):
+        raise ValueError('go_toolchain_version_mismatch')
     if inventory(source) != files:
         raise ValueError('preparation_changed_source')
     code = run_container(['--mount', 'type=bind,src=' + str(private) + ',dst=/private',
@@ -192,7 +206,8 @@ def prepare(stage, config):
         'schema': 'fusion.hosted-go-profile.v1', 'configSha256': digest(CONFIG.read_bytes()),
         'nativeSha256': digest(Path(__file__).read_bytes()), 'image': image,
         'networkCheckSha256': digest((ROOT / 'scripts/fusion-hosted-go-network.cjs').read_bytes()),
-        'baseImage': config['baseImage'], 'architecture': 'linux/amd64',
+        'jsonFramingSha256': digest((ROOT / 'scripts/fusion-go-profiles.mjs').read_bytes()),
+        'baseImage': config['baseImage'], 'architecture': 'linux/amd64', 'goVersion': go_version,
         'preparationSha256': digest(setup), 'sourceFilesSha256': digest(json.dumps(files, sort_keys=True).encode()),
         'seedSha256': digest(json.dumps(inventory(cache), sort_keys=True).encode()),
         'moduleCacheSha256': digest(json.dumps(inventory(modules), sort_keys=True).encode()),

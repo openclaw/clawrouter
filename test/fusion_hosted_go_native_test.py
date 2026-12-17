@@ -236,3 +236,14 @@ class CanonicalIdentity(unittest.TestCase):
             native.identity_sources(config, True)
         del config['canonicalIdentitySourceFiles']
         self.assertEqual(native.identity_sources(config, True), {'source_test.go': 'original'})
+
+
+class ToolchainProfile(unittest.TestCase):
+    def test_default_and_historical_runtime_limits(self):
+        self.assertEqual(native.go_toolchain({}), ('1.21.13', 70 * 1024**2, 300 * 1024**2))
+        self.assertEqual(native.go_toolchain({'goVersion': '1.17.5', 'goArchiveMaxBytes': 134808667,
+            'goExtractMaxBytes': 600 * 1024**2}), ('1.17.5', 134808667, 600 * 1024**2))
+        for config in [{'goVersion': '../go'}, {'goVersion': 'latest'}, {'goArchiveMaxBytes': 0},
+                       {'goArchiveMaxBytes': 257 * 1024**2}, {'goExtractMaxBytes': 2 * 1024**3}]:
+            with self.subTest(config=config), self.assertRaisesRegex(ValueError, 'invalid_go_toolchain'):
+                native.go_toolchain(config)

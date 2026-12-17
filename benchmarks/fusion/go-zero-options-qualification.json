@@ -14,7 +14,7 @@
     "test_patch": "ff8db06b9e2353bc696db9a0c791d65fe8804c2e8e4e45f11cd5c3a4018c99fb",
     "fix_patch": "9286b466e8369e276c5a3b101b988ef90c0c1c9009a9e3c54c3bdc20fccd315a"
   },
-  "goArchiveSha256": "502fc16d5910562461e6a6631fb6377de2322aad7304bf2bcd23500ba9dab4a7",
+  "goArchiveSha256": "bd78114b0d441b029c8fe0341f4910370925a4d270a6a590668840675b0c653e",
   "baseImage": "node:24.22.1-bookworm-slim@sha256:e1582112fb9f152ed38eefcd712efc93fee1becb519fdfa57574d5e07eaa5e7d",
   "identitySourceFiles": {
     "core/collection/rollingwindow_test.go": "f3e63eac7bb09d65ace335ad2da27059fa7251e5a29dd06aebcd338f617d397c",
@@ -887,5 +887,8 @@
     ],
     "canonicalTestPatchSha256": "ff8db06b9e2353bc696db9a0c791d65fe8804c2e8e4e45f11cd5c3a4018c99fb",
     "sha256": "f2be5ab97749a80640f94105379b8b24fbe554287ca290a897770e7231887190"
-  }
+  },
+  "goVersion": "1.17.5",
+  "goArchiveMaxBytes": 134808667,
+  "goExtractMaxBytes": 629145600
 }

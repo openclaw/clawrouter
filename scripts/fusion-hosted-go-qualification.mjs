@@ -7,7 +7,7 @@ import {fileURLToPath} from 'node:url';
 import {promisify} from 'node:util';
 import {parseGoTestRun, assessGoQualification} from './fusion-go-qualification.mjs';
 import {assessGoPublicContracts} from './fusion-go-public-contracts.mjs';
-import {readGoEntropyContext, resolveGoProfile} from './fusion-go-profiles.mjs';
+import {prepareGoTestRun, readGoEntropyContext, resolveGoProfile} from './fusion-go-profiles.mjs';
 import {normalizeGoEntropyGroups} from './fusion-go-entropy-groups.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -45,6 +45,8 @@ export async function runHostedGoQualification(directory, {profile: profileName 
   const profile = await readFile(join(stage, 'profile.json'));
   const profileData = JSON.parse(profile);
   assert.equal(profileData.configSha256, hash(configBytes));
+  assert.equal(profileData.goVersion, config.goVersion ?? '1.21.13');
+  assert.equal(profileData.jsonFramingSha256, hash(await readFile(join(root, 'scripts/fusion-go-profiles.mjs'))));
   await writeFile(join(report, 'profile.json'), profile, {flag: 'wx'});
   const result = {schema: 'fusion.hosted-go-qualification.v1', modelCalls: 0,
     configSha256: hash(configBytes), profileSha256: hash(profile),
@@ -66,9 +68,9 @@ export async function runHostedGoQualification(directory, {profile: profileName 
     assert.equal(receipt.stderrSha256, hash(await readFile(join(path, 'stderr'))));
     assert.equal(receipt.round, round); assert.equal(receipt.phase, phase);
     assert.equal(receipt.cleanupVerified, true); assert.equal(receipt.sourceUnchanged, true);
-    const run = {stdout: stdout.toString('utf8'), exitCode: receipt.exitCode};
+    const run = prepareGoTestRun({stdout: stdout.toString('utf8'), exitCode: receipt.exitCode}, profileData.goVersion);
     const summary = summarizeGoPhase(run, phase);
-    result.runs.push({round, ...summary, receiptSha256: hash(receiptBytes), elapsedMs: receipt.elapsedMs});
+    result.runs.push({round, ...summary, receiptSha256: hash(receiptBytes), elapsedMs: receipt.elapsedMs, ...(run.jsonFraming ? {jsonFraming: run.jsonFraming} : {})});
     await writeFile(join(report, `${round}-${phase}.json`), receiptBytes, {flag: 'wx'});
     assert.equal(summary.expectedExit, true, 'unexpected_phase_exit');
     console.log(JSON.stringify({round, phase, passed: summary.passed, failed: summary.failed.length}));
