@@ -1007,3 +1007,168 @@ test('a candidate repair that cannot rebase within anchor bounds uses the single
   assert.equal(result.admissions[2].reason, 'invalid_anchored_edit_text');
   assert.deepEqual(state.checked.map(row => row.phase), ['initial', 'fallback']);
 });
+
+function sequentialRepairSetup({sourceMode = 'candidate', editFormat = 'anchored', repeatFailure = false, omitFeedback = false, answerSecond} = {}) {
+  const state = setup({answer: (request, call) => {
+    const path = request.prompt.editableFiles[0].path;
+    if (request.body.model === 'example/strong') return response(JSON.stringify({edits: [
+      {path: 'first.js', startLine: 1, search: 'broken\n', replace: 'head\nintro\nfixed\n'}, edit('second.js'),
+    ]}));
+    if (call === 4) {
+      if (sourceMode === 'candidate') {
+        assert.equal(request.prompt.editableFiles[0].sha256, hash('head\nintro\nalmost\n'));
+        assert.equal(request.prompt.editableFiles[0].content, '1|head\n2|intro\n3|almost\n');
+      } else {
+        assert.equal(request.prompt.editableFiles[0].sha256, hash('broken\n'));
+        assert.match(request.body.messages[2].content, /intro/);
+        assert.match(request.body.messages[2].content, /almost/);
+      }
+      assert.match(request.body.messages.at(-1).content, /payload failure/);
+      if (answerSecond) return answerSecond(request);
+    }
+    const replacement = call === 1 ? 'head\nbad\n' : call === 2 ? 'fixed'
+      : call === 3 ? 'intro\nalmost\n' : 'fixed\n';
+    const source = sourceMode === 'candidate' && call >= 3 && call <= 4;
+    const edits = call > 4 ? [edit('first.js', 'head\nintro\nfixed\n'), edit('second.js')]
+      : [{path, startLine: source ? call === 3 ? 2 : 3 : 1,
+        search: source ? call === 3 ? 'bad\n' : 'almost\n' : path === 'first.js' ? 'broken\n' : 'broken',
+        replace: source || call <= 2 ? replacement : `head\n${call === 3 ? 'intro\nalmost\n' : 'intro\nfixed\n'}`}];
+    return response(JSON.stringify({edits: editFormat === 'line-range'
+      ? edits.map(({path, startLine, replace}) => ({path, startLine, endLine: startLine, replace})) : edits}));
+  }, verify: (_, {phase}) => phase === 'initial'
+    ? {kind: 'compile-failed', valid: true, passed: false, assertions: 0,
+      workerRepair: {path: 'first.js', feedback: 'compiler failure'}}
+    : phase === 'worker-repair' || phase === 'worker-repair-2' && repeatFailure
+      ? {valid: true, passed: false, assertions: 2,
+        ...(omitFeedback ? {} : {workerRepair: {path: 'first.js', feedback: 'payload failure'}})}
+      : {valid: true, passed: true, assertions: 2}});
+  state.config.originals[0].content = 'broken\n';
+  state.config.expectedDigests['first.js'] = hash('broken\n');
+  Object.assign(state.config, {workerRepairSource: sourceMode, editFormat, maxWorkerRepairRounds: 2,
+    repairWorkerOnCompileFailure: true, repairWorkerOnTestFailure: true});
+  return state;
+}
+
+for (const sourceMode of ['candidate', 'original']) for (const editFormat of ['anchored', 'line-range']) test(`a second repair uses fresh feedback and ${sourceMode} ${editFormat} coordinates`, async () => {
+  const state = sequentialRepairSetup({sourceMode, editFormat});
+  const result = await runGatewayScopedRepair(state.config);
+  assert.equal(result.passed, true);
+  assert.deepEqual(result.files.map(file => file.content), ['head\nintro\nfixed\n', 'fixed']);
+  assert.deepEqual(result.attempts.map(row => row.id), ['worker-0', 'worker-1', 'fusion-worker-repair', 'fusion-worker-repair-round-2-0']);
+  assert.deepEqual(state.checked.map(row => row.phase), ['initial', 'worker-repair', 'worker-repair-2']);
+  assert.ok(state.requests.every(row => row.body.model === 'example/cheap'));
+  assert.equal(result.costMicros, 20); assert.equal(state.ledger.total(), 20);
+});
+
+test('repair rounds stop at the configured bound before one fresh fallback', async () => {
+  const state = sequentialRepairSetup({repeatFailure: true});
+  const result = await runGatewayScopedRepair(state.config);
+  assert.equal(result.passed, true); assert.equal(state.requests.length, 5);
+  assert.deepEqual(state.checked.map(row => row.phase), ['initial', 'worker-repair', 'worker-repair-2', 'fallback']);
+  assert.equal(state.requests.at(-1).body.model, 'example/strong');
+  assert.equal(state.requests.at(-1).body.messages.length, 2);
+  assert.equal(result.costMicros, 25);
+});
+
+test('a failed repair without new feedback does not replay the previous hint', async () => {
+  const state = sequentialRepairSetup({omitFeedback: true});
+  const result = await runGatewayScopedRepair({...state.config, maxWorkerRepairRounds: 3});
+  assert.equal(result.passed, true); assert.equal(state.requests.length, 4);
+  assert.deepEqual(state.checked.map(row => row.phase), ['initial', 'worker-repair', 'fallback']);
+  assert.equal(state.requests.at(-1).body.model, 'example/strong');
+});
+
+test('the next repair reserves its own quote and stops without fallback when it cannot fit', async () => {
+  const state = sequentialRepairSetup();
+  state.config.ledger = new SpendLedger({trialBudgetMicros: 210, campaignBudgetMicros: 210, priorCostMicros: 0}, async () => {});
+  state.config.pricing.quote = (_, id) => id === 'fusion-worker-repair-round-2-0' ? 200 : 100;
+  await assert.rejects(runGatewayScopedRepair(state.config), /gateway_group_reservation_failed/);
+  assert.equal(state.requests.length, 3); assert.equal(state.config.ledger.total(), 15);
+});
+
+test('unknown usage in the second repair remains reserved and stops the cascade', async () => {
+  const state = sequentialRepairSetup({answerSecond: () => response('{}', {usage: null})});
+  await assert.rejects(runGatewayScopedRepair(state.config), /gateway_group_accounting_failed/);
+  assert.equal(state.requests.length, 4); assert.equal(state.ledger.blocked, true);
+  assert.equal(state.ledger.total(), 115);
+});
+
+test('invalid repair round bounds reject before requests or reservations', async () => {
+  for (const maxWorkerRepairRounds of [0, 4, 1.5, NaN, null, '2']) {
+    const state = setup();
+    await assert.rejects(runGatewayScopedRepair({...state.config, maxWorkerRepairRounds}), /invalid_gateway_repair/);
+    assert.equal(state.requests.length, 0); assert.equal(state.ledger.total(), 0);
+  }
+});
+
+
+test('cancelling the second repair preserves its reservation and prevents fallback', {timeout: 3000}, async () => {
+  const controller = new AbortController();
+  let ready;
+  const started = new Promise(resolve => { ready = resolve; });
+  const state = sequentialRepairSetup({answerSecond: () => { ready(); return new Promise(() => {}); }});
+  const running = runGatewayScopedRepair({...state.config, signal: controller.signal});
+  await started; controller.abort();
+  await assert.rejects(running);
+  assert.equal(state.requests.length, 4);
+  assert.equal(state.ledger.attempts[3].costMicros, null);
+});
+
+test('a later round can repair a different file using the latest successful sibling', async () => {
+  const state = setup({answer: ({prompt}, call) => {
+    const path = prompt.editableFiles[0].path;
+    if (call === 4) {
+      assert.equal(path, 'second.js');
+      assert.equal(prompt.readOnlyFiles[0].path, 'first.js');
+      assert.equal(prompt.readOnlyFiles[0].content, 'fixed');
+    }
+    return response(JSON.stringify({edits: [{path, startLine: 1,
+      search: call <= 2 ? 'broken' : 'bad', replace: call <= 2 ? 'bad' : 'fixed'}]}));
+  }, verify: (files, {phase}) => phase === 'initial'
+    ? {kind: 'compile-failed', valid: true, passed: false, assertions: 0,
+      workerRepair: {path: 'first.js', feedback: 'first file compiler failure'}}
+    : phase === 'worker-repair'
+      ? {valid: true, passed: false, assertions: 2,
+        workerRepair: {path: 'second.js', feedback: 'second file test failure'}}
+      : {valid: true, passed: files.every(file => file.content === 'fixed'), assertions: 2}});
+  const result = await runGatewayScopedRepair({...state.config, workerRepairSource: 'candidate', maxWorkerRepairRounds: 2,
+    repairWorkerOnCompileFailure: true, repairWorkerOnTestFailure: true});
+  assert.equal(result.passed, true); assert.equal(state.requests.length, 4);
+  assert.deepEqual(result.admissions.map(row => row.path), ['first.js', 'second.js', 'first.js', 'second.js']);
+  assert.equal(result.verifications[1].repairPath, 'second.js');
+});
+
+for (const sourceMode of ['candidate', 'original']) test(`three ${sourceMode} rounds retain each worker's latest state across A-B-A repair`, async () => {
+  const state = setup({answer: ({body, prompt}, call) => {
+    const path = prompt.editableFiles[0].path;
+    if (call === 4) {
+      assert.equal(path, 'second.js');
+      assert.equal(prompt.readOnlyFiles[0].content, sourceMode === 'candidate' ? 'almost-a' : 'broken');
+    }
+    if (call === 5) {
+      assert.equal(path, 'first.js');
+      if (sourceMode === 'candidate') {
+        assert.equal(prompt.editableFiles[0].sha256, hash('almost-a'));
+        assert.equal(prompt.readOnlyFiles[0].content, 'fixed');
+      } else {
+        assert.equal(prompt.editableFiles[0].sha256, hash('broken'));
+        assert.match(body.messages[2].content, /almost-a/);
+      }
+    }
+    const search = call <= 2 || sourceMode === 'original' ? 'broken' : call === 3 ? 'bad-a' : call === 4 ? 'bad-b' : 'almost-a';
+    const replace = call === 1 ? 'bad-a' : call === 2 ? 'bad-b' : call === 3 ? 'almost-a' : 'fixed';
+    return response(JSON.stringify({edits: [{path, startLine: 1, search, replace}]}));
+  }, verify: files => files[0].content === 'bad-a'
+    ? {kind: 'compile-failed', valid: true, passed: false, assertions: 0,
+      workerRepair: {path: 'first.js', feedback: 'compile A'}}
+    : files[1].content === 'bad-b'
+      ? {valid: true, passed: false, assertions: 2, workerRepair: {path: 'second.js', feedback: 'test B'}}
+      : files[0].content === 'almost-a'
+        ? {valid: true, passed: false, assertions: 2, workerRepair: {path: 'first.js', feedback: 'test A'}}
+        : {valid: true, passed: true, assertions: 2}});
+  const result = await runGatewayScopedRepair({...state.config, workerRepairSource: sourceMode, maxWorkerRepairRounds: 3,
+    repairWorkerOnCompileFailure: true, repairWorkerOnTestFailure: true});
+  assert.equal(result.passed, true); assert.equal(state.requests.length, 5);
+  assert.deepEqual(result.files.map(file => file.content), ['fixed', 'fixed']);
+  assert.deepEqual(result.attempts.slice(2).map(row => row.id), ['fusion-worker-repair', 'fusion-worker-repair-round-2-1', 'fusion-worker-repair-round-3-0']);
+});

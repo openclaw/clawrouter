@@ -42,14 +42,12 @@ function verificationOutcome(value, expectedTests) {
   return { valid: true, assertions: expectedTests, passed: value.passed };
 }
 
-/** A bounded file-worker draft, optional localized repair round and one fresh fallback. The caller supplies an
- * isolated whole-task verifier; no generated code executes in this module. */
 export async function runGatewayScopedRepair({ transport, pricing, ledger, trialId, task, originals,
   expectedDigests, instruction, workers, fallbackModel, verify, contextFiles = [], expectedTests,
   maxCompletionTokens = 8192, reasoningEffort = 'medium', deadlineMs = 300000,
   relocateUniqueSearch = false, goImportInspections = [], editFormat = 'anchored', preserveLineBoundaries = false,
   repairWorkerOnCompileFailure = false, repairWorkerOnTestFailure = false,
-  repairWorkerOnAdmissionFailure = false, workerRepairModel, workerRepairReasoningEffort, maxWorkerRepairs = 1, workerRepairSource = 'original', signal }) {
+  repairWorkerOnAdmissionFailure = false, workerRepairModel, workerRepairReasoningEffort, maxWorkerRepairs = 1, maxWorkerRepairRounds = 1, workerRepairSource = 'original', signal }) {
   if (typeof verify !== 'function' || !Number.isSafeInteger(expectedTests) || expectedTests < 1
     || typeof instruction !== 'string' || !instruction.trim() || Buffer.byteLength(instruction) > 32768
     || !Number.isSafeInteger(deadlineMs) || deadlineMs < 1 || deadlineMs > 1800000
@@ -60,6 +58,7 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
     || typeof repairWorkerOnCompileFailure !== 'boolean' || typeof repairWorkerOnTestFailure !== 'boolean' || typeof repairWorkerOnAdmissionFailure !== 'boolean'
     || !['original', 'candidate'].includes(workerRepairSource)
     || !Number.isSafeInteger(maxWorkerRepairs) || maxWorkerRepairs < 1 || maxWorkerRepairs > 8
+    || !Number.isSafeInteger(maxWorkerRepairRounds) || maxWorkerRepairRounds < 1 || maxWorkerRepairRounds > 3
     || workerRepairReasoningEffort !== undefined && !['none', 'minimal', 'low', 'medium', 'high', 'xhigh'].includes(workerRepairReasoningEffort)) {
     throw new Error('invalid_gateway_repair');
   }
@@ -133,7 +132,7 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
     if (!Number.isSafeInteger(amount) || amount < 0) throw new Error('gateway_repair_quote_invalid');
   }
   const attempts = [], admissions = [], verifications = [];
-  let workerRepairHints = [], initialCandidateSources;
+  let workerRepairHints = [], latestCandidateSources, repairRound = 0;
   const admit = (row, scope, phase, maxEdits = 8, candidateSources) => {
     const receipt = row.receipt;
     if (receipt.disposition === 'refused' || hasNativeSafetyNotice(receipt.content)) throw new Error('provider_refused');
@@ -188,8 +187,9 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
     try { result = await verify(structuredClone(files), { phase, signal: callSignal }); }
     catch { throw new Error('gateway_verification_failed'); }
     const tests = verificationOutcome(result, expectedTests);
-    if (phase === 'initial') initialCandidateSources = structuredClone(files);
-    if (phase === 'initial' && (repairWorkerOnCompileFailure || repairWorkerOnTestFailure)
+    const canRepair = phase === 'initial' || phase.startsWith('worker-repair') && repairRound < maxWorkerRepairRounds;
+    if (canRepair) latestCandidateSources = structuredClone(files);
+    if (canRepair && (repairWorkerOnCompileFailure || repairWorkerOnTestFailure)
       && (result.workerRepair !== undefined || result.workerRepairs !== undefined)) {
       const hints = result.workerRepair !== undefined ? [result.workerRepair] : result.workerRepairs;
       const allowed = tests.kind === 'compile-failed' ? repairWorkerOnCompileFailure
@@ -207,8 +207,8 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
       workerRepairHints = hints.map(hint => ({path: hint.path, feedback: hint.feedback, kind: tests.kind ?? 'test-failed'}));
     }
     verifications.push({ phase, ...tests,
-      ...(phase === 'initial' && workerRepairHints.length === 1 ? { repairPath: workerRepairHints[0].path } : {}),
-      ...(phase === 'initial' && workerRepairHints.length > 1 ? { repairPaths: workerRepairHints.map(hint => hint.path) } : {}) });
+      ...(canRepair && workerRepairHints.length === 1 ? { repairPath: workerRepairHints[0].path } : {}),
+      ...(canRepair && workerRepairHints.length > 1 ? { repairPaths: workerRepairHints.map(hint => hint.path) } : {}) });
     return tests;
   };
   try {
@@ -219,6 +219,7 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
         attempts.push(...group.attempts.map(attempt => ({ phase, ...attempt })));
         if (phase === 'initial') {
           let costMicros = group.costMicros;
+          const latestReceipts = [...group.receipts];
           const batches = group.receipts.map((row, i) => ({ id: row.id, path: roster[i].path,
             edits: admit(row, roster[i].path, phase, workerEditLimits[i]) }));
           const combine = async checkPhase => {
@@ -239,10 +240,13 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
               feedback: `Edit admission rejected the batch: ${admissions[index].reason}. Use exact original text and line coordinates. For ambiguous anchors, include enough surrounding original lines to identify the intended occurrence.` }));
           }
           let combined = await combine(phase);
-          if (!combined.files && workerRepairHints.length) {
-            const repairs = workerRepairHints.map(hint => {
+          for (repairRound = 1; repairRound <= maxWorkerRepairRounds && !combined.files && workerRepairHints.length; repairRound++) {
+            const repairPhase = repairRound === 1 ? 'worker-repair' : `worker-repair-${repairRound}`;
+            const hints = workerRepairHints;
+            workerRepairHints = [];
+            const repairs = hints.map(hint => {
               const index = roster.findIndex(worker => worker.path === hint.path);
-              const candidateSources = workerRepairSource === 'candidate' && hint.kind !== 'admission' ? initialCandidateSources : undefined;
+              const candidateSources = workerRepairSource === 'candidate' && hint.kind !== 'admission' ? latestCandidateSources : undefined;
               const body = repairBody(candidateSources
                 ? buildRequest(roster[index].id, roster[index].model, roster[index].path, roster[index].reasoningEffort, roster[index].readOnlyPaths, undefined, workerEditLimits[index], candidateSources).body
                 : initialRequests[index].body);
@@ -251,17 +255,21 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
               if (candidateSources) {
                 body.messages[0].content = body.messages[0].content.replaceAll('original', 'candidate');
                 body.messages.push({role: 'user', content: `Correct this rejected candidate using public ${feedbackKind} feedback. Return edits only for your assigned file. All coordinates refer to the candidate source shown above.\n` + hint.feedback});
-              } else body.messages.push({ role: 'assistant', content: group.receipts[index].receipt.content },
+              } else body.messages.push({ role: 'assistant', content: latestReceipts[index].receipt.content },
                 { role: 'user', content: `Correct your previous edit batch using this public ${feedbackKind} feedback. Return a complete replacement edit batch for your assigned file. All edit coordinates still refer to the frozen original; the diagnostic refers to the rejected candidate.\n` + hint.feedback });
-              return {index, candidateSources, id: workerRepairHints.length === 1 ? 'fusion-worker-repair' : `fusion-worker-repair-${index}`, body};
+              const id = repairRound === 1
+                ? hints.length === 1 ? 'fusion-worker-repair' : `fusion-worker-repair-${index}`
+                : `fusion-worker-repair-round-${repairRound}-${index}`;
+              return {index, candidateSources, id, body};
             });
             const repaired = await invoke(repairs.map(({id, body}) => ({id, body})), { signal: callSignal });
-            attempts.push(...repaired.attempts.map(attempt => ({ phase: 'worker-repair', ...attempt })));
+            attempts.push(...repaired.attempts.map(attempt => ({ phase: repairPhase, ...attempt })));
             costMicros += repaired.costMicros;
             for (const [i, repair] of repairs.entries()) {
-              batches[repair.index].edits = admit(repaired.receipts[i], roster[repair.index].path, 'worker-repair', workerEditLimits[repair.index], repair.candidateSources);
+              latestReceipts[repair.index] = repaired.receipts[i];
+              batches[repair.index].edits = admit(repaired.receipts[i], roster[repair.index].path, repairPhase, workerEditLimits[repair.index], repair.candidateSources);
             }
-            combined = await combine('worker-repair');
+            combined = await combine(repairPhase);
           }
           return { artifact: combined.files ? { files: combined.files } : null,
             tests: combined.files ? verifications.at(-1) : null, costMicros };

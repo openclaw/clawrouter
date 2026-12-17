@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Let opt-in Fusion repair workflows use bounded additional feedback rounds before the existing fresh fallback.
+
 - Record the Fusion gist-deletion cost loss and canonical failure alongside the mapping development result.
 
 - Document the opt-in Fusion mapping repair recipe with full-repository evidence and its cheaper-control cost limits.
