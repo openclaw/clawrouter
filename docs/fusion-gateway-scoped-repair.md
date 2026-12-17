@@ -213,6 +213,24 @@ searches remain rejected. Both options default to false; neither changes the
 compiler or test gate. Scoped CLI configurations accept both boolean options
 under `options`.
 
+### Recovering copied search labels
+
+`runGatewayScopedRepair({recoverSearchLabels: true, ...})` can recover an
+anchored search that copied the displayed `N|` line labels. Every label must
+start at the edit's declared line number and increase consecutively, and the
+stripped text must match that exact position in the frozen source. Literal
+source text that already matches is preserved. Replacement bytes are unchanged.
+
+This library option defaults to `false`. It runs before optional indentation
+completion and records the number of recovered searches in each admission's
+`recoveredSearchLabels` field. Incorrect numbers, missing lines and changed
+source whitespace remain subject to normal rejection. Source digests, raw
+payload limits, overlap checks and full candidate verification still apply.
+
+Callers handling edits directly can use `recoverAnchoredSearchLabels` from
+`fusion-anchored-edits.mjs`. It returns copied edits and recovered indices;
+call `applyAnchoredEdits` afterwards to validate and apply the complete batch.
+
 ## Initial-only handoff
 
 `runGatewayScopedRepair({initialOnly: true, ...})` runs the initial worker phase

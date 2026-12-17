@@ -97,6 +97,41 @@ export function applyAnchoredEdits(task, files, expectedDigests, edits, { reloca
   }));
 }
 
+/** Remove copied display labels only when the remaining search matches its frozen source position. */
+export function recoverAnchoredSearchLabels({ task, originals, expectedDigests, edits }) {
+  validateEdits(task, originals);
+  assert.ok(expectedDigests && typeof expectedDigests === 'object' && !Array.isArray(expectedDigests), 'invalid_source_digests');
+  assert.deepEqual(Object.keys(expectedDigests).sort(), originals.map(file => file.path).sort(), 'source_digest_inventory');
+  for (const file of originals) assert.equal(hash(file.content), expectedDigests[file.path], 'source_digest_mismatch');
+  assert.ok(Array.isArray(edits) && edits.length >= 1 && edits.length <= 8, 'invalid_anchored_edits');
+  assert.ok(Buffer.byteLength(JSON.stringify(edits)) <= 48000, 'edit_payload_too_large');
+  const normalized = structuredClone(edits), recoveredSearchLabels = [];
+  for (const [index, edit] of normalized.entries()) {
+    assert.ok(edit && typeof edit === 'object' && !Array.isArray(edit), 'invalid_anchored_edit');
+    assert.deepEqual(Object.keys(edit).sort(), ['path', 'replace', 'search', 'startLine'], 'invalid_anchored_edit_keys');
+    assert.ok(typeof edit.search === 'string' && edit.search.length > 0 && edit.search.length <= 16000
+      && typeof edit.replace === 'string' && edit.replace.length <= 16000, 'invalid_anchored_edit_text');
+    const file = originals.find(file => file.path === edit.path);
+    const lines = file && linesOf(file.content);
+    assert.ok(lines && Number.isSafeInteger(edit.startLine) && edit.startLine >= 1
+      && edit.startLine <= lines.length, 'invalid_source_anchor');
+    const start = lines.slice(0, edit.startLine - 1).join('').length;
+    if (file.content.slice(start, start + edit.search.length) === edit.search) continue;
+    const searched = linesOf(edit.search), stripped = [];
+    for (const [offset, line] of searched.entries()) {
+      const prefix = `${edit.startLine + offset}|`;
+      if (!line.startsWith(prefix)) break;
+      stripped.push(line.slice(prefix.length));
+    }
+    if (stripped.length !== searched.length) continue;
+    const search = stripped.join('');
+    if (!search || file.content.slice(start, start + search.length) !== search) continue;
+    edit.search = search;
+    recoveredSearchLabels.push(index);
+  }
+  return { edits: normalized, recoveredSearchLabels };
+}
+
 export function completeAnchoredIndentation({ task, originals, expectedDigests, edits, relocateUniqueSearch = false }) {
   assert.equal(typeof relocateUniqueSearch, 'boolean', 'invalid_anchor_relocation_option');
   validateEdits(task, originals);

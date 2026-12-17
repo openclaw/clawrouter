@@ -1,12 +1,60 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { anchoredSources, applyAnchoredEdits, createAnchoredEditSchema } from '../scripts/fusion-anchored-edits.mjs';
+import { anchoredSources, applyAnchoredEdits, createAnchoredEditSchema, recoverAnchoredSearchLabels } from '../scripts/fusion-anchored-edits.mjs';
 import { hash } from '../scripts/fusion-workloads.mjs';
 
 const task = { editPaths: ['src/a.js', 'src/b.js'] };
 const files = [{ path: 'src/a.js', content: 'same();\nkeep();\nsame();\n' }, { path: 'src/b.js', content: 'unchanged();\n' }];
 const digests = source => Object.fromEntries(source.map(file => [file.path, hash(file.content)]));
 const edit = (startLine, search, replace = 'fixed();\n') => ({ path: 'src/a.js', startLine, search, replace });
+
+test('recovers exact consecutive search labels without altering replacement or input bytes', () => {
+  const source = [{ path: 'src/a.js', content: '\talpha();\r\nβ();\r\nend();' }];
+  const edits = [edit(1, '1|\talpha();\r\n2|β();\r\n', '1|literal replacement\r\n')];
+  const before = structuredClone(edits);
+  const recovered = recoverAnchoredSearchLabels({ task, originals: source, expectedDigests: digests(source), edits });
+  assert.deepEqual(recovered.recoveredSearchLabels, [0]);
+  assert.equal(recovered.edits[0].search, '\talpha();\r\nβ();\r\n');
+  assert.equal(recovered.edits[0].replace, before[0].replace);
+  assert.deepEqual(edits, before);
+  assert.equal(applyAnchoredEdits(task, source, digests(source), recovered.edits)[0].content,
+    '1|literal replacement\r\nend();');
+});
+
+test('retains literal label-shaped source and removes only one verified display layer', () => {
+  const source = [{ path: 'src/a.js', content: '1|literal\nlast' }];
+  for (const [search, recoveredCount] of [['1|literal\n', 0], ['1|1|literal\n', 1]]) {
+    const recovered = recoverAnchoredSearchLabels({ task, originals: source, expectedDigests: digests(source),
+      edits: [edit(1, search)] });
+    assert.equal(recovered.recoveredSearchLabels.length, recoveredCount);
+    assert.equal(recovered.edits[0].search, '1|literal\n');
+  }
+  const last = recoverAnchoredSearchLabels({ task, originals: source, expectedDigests: digests(source),
+    edits: [edit(2, '2|last')] });
+  assert.equal(last.edits[0].search, 'last');
+});
+
+test('does not guess at wrong labels, omitted lines, whitespace or changed source text', () => {
+  for (const search of ['1|keep();\n', '02|keep();\n', '2| keep();\n', '2|changed();\n',
+    '2|keep();\n4|same();\n', '2|keep();\nsame();\n', '2|']) {
+    const edits = [edit(2, search)];
+    const recovered = recoverAnchoredSearchLabels({ task, originals: files, expectedDigests: digests(files), edits });
+    assert.deepEqual(recovered.edits, edits);
+    assert.deepEqual(recovered.recoveredSearchLabels, []);
+    assert.throws(() => applyAnchoredEdits(task, files, digests(files), recovered.edits), /source_anchor_mismatch/);
+  }
+});
+
+test('label recovery retains source ownership, digest and raw payload limits', () => {
+  const recover = edits => recoverAnchoredSearchLabels({ task, originals: files, expectedDigests: digests(files), edits });
+  assert.throws(() => recoverAnchoredSearchLabels({ task, originals: files,
+    expectedDigests: { ...digests(files), 'src/a.js': hash('stale') }, edits: [edit(1, '1|same();\n')] }), /source_digest_mismatch/);
+  for (const edits of [[{ ...edit(1, '1|same();\n'), path: 'foreign.js' }], [{ ...edit(1, '1|same();\n'), extra: true }],
+    [edit(1, '1|' + 'a'.repeat(15999))]]) assert.throws(() => recover(edits));
+  assert.throws(() => recover(Array.from({length: 3}, () => edit(1, '1|same();\n', '😀'.repeat(4000)))), /edit_payload_too_large/);
+  const recovered = recover([edit(1, '1|same();\n'), edit(1, '1|same();\n')]);
+  assert.throws(() => applyAnchoredEdits(task, files, digests(files), recovered.edits), /overlapping_anchored_edits/);
+});
 
 test('source windows retain full-source digests and absolute edit anchors', () => {
   const windows = { 'src/a.js': [{ startLine: 1, endLine: 1 }, { startLine: 3, endLine: 3 }] };
