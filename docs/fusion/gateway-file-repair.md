@@ -138,3 +138,17 @@ contract. Creations still contain whole-file text. Optional
 `preserveLineBoundaries: true` completes a missing newline before untouched
 source, using the original line ending. It is valid only with line-range edits.
 Raw and normalized operations both retain the shared payload limit.
+
+## Missing anchor indentation
+
+Set `completeLineIndentation: true` with `editFormat: 'anchored'` to accept a
+search string that omitted all leading spaces or tabs from its declared source
+line. The complete remaining search must match exactly at that line. The resolver
+prepends the original indentation to the search and to a nonempty replacement;
+an empty replacement remains a deletion. It does not repair partial indentation,
+line numbers, numbered-source prefixes, or changed source text.
+
+Both gateway repair APIs report `completedLineIndentations` in admission records.
+In the scoped API, this option cannot be combined with `relocateUniqueSearch`.
+Normalized operations still pass the original source-digest, overlap, operation,
+and payload limits before verification. The option defaults to false.

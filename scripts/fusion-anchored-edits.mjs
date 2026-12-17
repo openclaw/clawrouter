@@ -96,3 +96,26 @@ export function applyAnchoredEdits(task, files, expectedDigests, edits, { reloca
     return { path: file.path, content };
   }));
 }
+
+export function completeAnchoredIndentation({ task, originals, expectedDigests, edits }) {
+  validateEdits(task, originals);
+  assert.ok(Array.isArray(edits) && edits.length >= 1 && edits.length <= 8, 'invalid_anchored_edits');
+  const normalized = structuredClone(edits), completed = [];
+  for (const [index, edit] of normalized.entries()) {
+    assert.ok(edit && typeof edit === 'object' && !Array.isArray(edit), 'invalid_anchored_edit');
+    const file = originals.find(file => file.path === edit.path);
+    assert.ok(file && typeof edit.search === 'string' && typeof edit.replace === 'string', 'invalid_anchored_edit_text');
+    const lines = linesOf(file.content);
+    assert.ok(Number.isSafeInteger(edit.startLine) && edit.startLine >= 1 && edit.startLine <= lines.length, 'invalid_source_anchor');
+    const start = lines.slice(0, edit.startLine - 1).join('').length;
+    if (file.content.slice(start, start + edit.search.length) === edit.search) continue;
+    const indentation = lines[edit.startLine - 1].match(/^[\t ]*/)[0];
+    if (!indentation || /^[\t ]/.test(edit.search)
+      || file.content.slice(start + indentation.length, start + indentation.length + edit.search.length) !== edit.search) continue;
+    edit.search = indentation + edit.search;
+    if (edit.replace) edit.replace = indentation + edit.replace;
+    completed.push(index);
+  }
+  applyAnchoredEdits(task, originals, expectedDigests, normalized);
+  return { edits: normalized, completedLineIndentations: completed };
+}

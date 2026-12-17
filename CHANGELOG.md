@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Allow opt-in completion of omitted indentation in anchored Fusion edits while retaining exact source and payload checks.
+
 - Allow joint Fusion corrections to edit current candidate files and rebase the complete result onto the original source.
 
 - Support admitted, source-checked checkpoints as optional context for joint Fusion repair without bypassing verification or budgets.
