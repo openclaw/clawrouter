@@ -84,3 +84,28 @@ test('compile rejection requires every unaffected package and test to finish',()
  args.candidate.stdout=args.candidate.stdout.replace('"Action":"pass","Package":"example/other","Test":"TestUnaffected"','"Action":"output","Package":"example/other","Test":"TestUnaffected"');
  assert.equal(assessGoPublicContracts(args).valid,false);
 });
+
+
+test('compiler rejection can omit baseline packages with no test identities',()=>{
+ const args=setup();
+ const emptyPackage=[{Action:'start',Package:'example/command'}, {Action:'pass',Package:'example/command'}].map(JSON.stringify).join('\n');
+ args.baseline.stdout+='\n'+emptyPackage;
+ args.candidate={stdout:'FAIL\texample/project [build failed]\n',exitCode:1};args.contracts[0].candidate=null;
+ const verdict=assessGoPublicContracts(args);
+ assert.equal(verdict.valid,true);assert.equal(verdict.passed,false);assert.equal(verdict.kind,'compile-failed');
+ assert.deepEqual(verdict.unobservedTestlessPackages,['example/command']);
+ const extra=[{Action:'start',Package:'example/unknown'}, {Action:'pass',Package:'example/unknown'}].map(JSON.stringify).join('\n');
+ args.candidate.stdout+=extra;assert.equal(assessGoPublicContracts(args).valid,false);
+});
+
+test('compiler rejection cannot omit packages with only skipped tests',()=>{
+ const args=setup();args.baseline.stdout+='\n'+run({TestOptionalOnly:'skip'}).stdout.replaceAll('example/project','example/optional');
+ args.candidate={stdout:'FAIL\texample/project [build failed]\n',exitCode:1};args.contracts[0].candidate=null;
+ assert.equal(assessGoPublicContracts(args).valid,false);
+});
+
+test('passing acceptance still requires testless packages to be present',()=>{
+ const args=setup();
+ args.baseline={...args.baseline,stdout:args.baseline.stdout+'\n'+[{Action:'start',Package:'example/command'}, {Action:'pass',Package:'example/command'}].map(JSON.stringify).join('\n')};
+ assert.equal(assessGoPublicContracts(args).valid,false);
+});

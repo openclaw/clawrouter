@@ -46,15 +46,20 @@ export function assessGoPublicContracts({baseline, candidate, contracts}) {
   });
   const expected = keys(base.passed), observed = keys([...current.passed, ...current.failed]);
   const buildFailures = new Set(current.buildFailures);
+  const baselinePackages = packages(base), currentPackages = packages(current);
+  const testedPackages = new Set([...base.passed, ...base.skipped].map(item => item.package));
+  const unobservedTestlessPackages = [...baselinePackages].filter(pkg => !currentPackages.has(pkg) && !testedPackages.has(pkg));
+  const compileCoverage = [...currentPackages].every(pkg => baselinePackages.has(pkg))
+    && [...baselinePackages].every(pkg => currentPackages.has(pkg) || !testedPackages.has(pkg));
   const unaffected = items => items.filter(item => !buildFailures.has(item.package));
   const compileFailed = current.exitCode === 1 && current.complete && buildFailures.size > 0
-    && equal(packages(current), packages(base)) && current.interrupted.length === 0 && current.failed.length === 0
+    && compileCoverage && current.interrupted.length === 0 && current.failed.length === 0
     && [...buildFailures].every(pkg => packages(base).has(pkg))
     && current.packageFailures.every(pkg => buildFailures.has(pkg))
     && equal(keys(current.passed), keys(unaffected(base.passed)))
     && equal(keys(current.skipped), keys(unaffected(base.skipped)));
   if (compileFailed) return {valid: true, passed: false, kind: 'compile-failed', assertions: 0,
-    baselineSkipped: base.skipped.length, contracts: []};
+    baselineSkipped: base.skipped.length, unobservedTestlessPackages, contracts: []};
   const originalValid = current.complete && current.interrupted.length === 0 && current.buildFailures.length === 0
     && [0, 1].includes(current.exitCode) && equal(expected, observed)
     && equal(keys(current.skipped), keys(base.skipped)) && equal(packages(current), packages(base));

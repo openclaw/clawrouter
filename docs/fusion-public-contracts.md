@@ -39,7 +39,12 @@ A complete failed check produces `valid: true, passed: false`. The caller may
 supply bounded public feedback to an explicitly enabled localized repair in
 `runGatewayScopedRepair`. Admission, compiler and test corrections share the
 configured repair budget. A conclusive compiler rejection is recognized only
-when all unaffected original packages and tests are accounted for.
+when all unaffected original test identities and exact skips are accounted for.
+Go may omit dependent packages that emitted no test identities in the baseline;
+only a compiler rejection may tolerate those omissions, and reports them as
+`unobservedTestlessPackages`. Missing test-bearing packages and unexpected
+packages remain invalid. Passing acceptance still requires every original
+package.
 
 For complete test results, `assertions` is the original passing-identity count
 plus the number of required identities across contracts. These counts include
