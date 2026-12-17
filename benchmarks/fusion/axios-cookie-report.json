@@ -1,0 +1,242 @@
+{
+  "schema": 1,
+  "kind": "fresh-axios-cheap-conditional-critic",
+  "promotion": false,
+  "generalCapabilityGainDemonstrated": false,
+  "task": "https://github.com/axios/axios/pull/5085",
+  "issue": "https://github.com/axios/axios/issues/5028",
+  "base": "85740c3e7a1fa48346dfcbd4497f463ccb1c1b05",
+  "selection": {
+    "seed": "fusion-fresh-axios-v885",
+    "rule": "all four metadata-only rows, sorted by SHA256(seed NUL instanceId); no task/patch/outcome filtering",
+    "datasetSha256": "64217dadc28cf21cc3b4d0777eef8207f957a5f0edfc7de43e13bee680d76c64",
+    "historyAudit": {
+      "filesScanned": 106053,
+      "priorInstanceOrBaseMatches": 0,
+      "exclusions": [
+        "sources",
+        "module-cache",
+        "toolchains",
+        "runtime",
+        "node_modules",
+        "work",
+        "build",
+        ".git",
+        "__pycache__"
+      ],
+      "scope": "known fusion-datasets files, non-dataset json/jsonl/md/mjs/py up to2MB"
+    },
+    "order": [
+      {
+        "instanceId": "axios__axios-5919",
+        "base": "bc9af51b1886d1b3529617702f2a21a6c0ed5d92",
+        "rowSha256": "58f97891ca5062c00aaee4e8f00e3daa21151d995a775c187edbf8cffaa06af7",
+        "orderSha256": "15d571d89faa7706cfea88e0686916c478fc7092f1815a2939873ae06cd5c9dd"
+      },
+      {
+        "instanceId": "axios__axios-5085",
+        "base": "85740c3e7a1fa48346dfcbd4497f463ccb1c1b05",
+        "rowSha256": "475e6d38a0d71df95021823fc71577046657d462e71877c17bb6ece038037061",
+        "orderSha256": "7b16213fece137eb8221047b46f37a8915eca052f9a5b2465d6a66eba01e2842"
+      },
+      {
+        "instanceId": "axios__axios-5338",
+        "base": "7fbfbbeff69904cd64e8ac62da8969a1e633ee23",
+        "rowSha256": "133a5b5744c98d8636ec8c34bf386957a231f72ad3a444155b29a9b8682c4d12",
+        "orderSha256": "a32f0547151f7a1af34e31d4fbec5460c2376214e6ad661c0ce1d0901097e16d"
+      },
+      {
+        "instanceId": "axios__axios-5661",
+        "base": "0abc70564746496eb211bbd951041b4655aec268",
+        "rowSha256": "017f0132d2bb18d4a4ed686ee0f7dbcc519395845942f2b891f815cc5fc88010",
+        "orderSha256": "b22903be109b9f95878ef0e009316e429e33670da92467f36e7f930fa1bceaf8"
+      }
+    ],
+    "selected": {
+      "instanceId": "axios__axios-5085",
+      "base": "85740c3e7a1fa48346dfcbd4497f463ccb1c1b05",
+      "rowSha256": "475e6d38a0d71df95021823fc71577046657d462e71877c17bb6ece038037061",
+      "orderSha256": "7b16213fece137eb8221047b46f37a8915eca052f9a5b2465d6a66eba01e2842"
+    },
+    "fixedOrdinal": 2
+  },
+  "runtimeCommit": "1c3579dcd504921044c9861d645d23a46faed05e",
+  "policy": {
+    "kind": "fresh-axios-cookie-cheap-critic-comparison",
+    "selection": "fixed ordinal2 before task/reference content; keep all outcomes",
+    "cheapModel": "openai/gpt-6-luna",
+    "criticModel": "openai/gpt-6.1-sol",
+    "strongModel": "openai/gpt-6.1-sol",
+    "cheapInitialAttempts": 1,
+    "criticAttempts": 1,
+    "workerOnlyForAdmittedNonemptyFindings": true,
+    "workerRevisionAttempts": 1,
+    "strongIndependentAttempts": 1,
+    "maximumModelCalls": 4,
+    "outputTokens": 4096,
+    "criticOutputTokens": 2048,
+    "criticContextBytes": 32768,
+    "stageBudgetMicros": 4000000,
+    "priorBudget": "budget-reconciliation-20261217-fresh-axios-v886.json",
+    "feedback": "compiler plus all public and 31 original checks; no oracle feedback",
+    "selectionBeforeHeldout": true,
+    "defaultPromotion": false,
+    "criticOnlyAfterConclusiveVisibleFailure": true,
+    "visibleFailureKinds": [
+      "compiler",
+      "original-tests",
+      "public-tests"
+    ],
+    "fixedOrdinal": 2,
+    "instanceId": "axios__axios-5085",
+    "clarifiesOriginalPolicySha256": "2c73b6b0cf3bc75b907601be95171d10f4e52f286a272ee3c2a702918e5ca759"
+  },
+  "source": {
+    "archiveSha256": "6cd030fed69a427601dfc19437738776f4e4c0c1cdb1a62b9cee7550789ab111",
+    "archiveBytes": 699531,
+    "fileCount": 178
+  },
+  "scope": {
+    "editPaths": [
+      "lib/core/AxiosHeaders.js"
+    ],
+    "originalFiles": [
+      "test/unit/core/AxiosHeaders.js",
+      "test/unit/utils/utils.js",
+      "test/unit/defaults/transformReponse.js"
+    ],
+    "originalTests": 31,
+    "publicTests": 13,
+    "officialAndOriginalTests": 33,
+    "officialNewTests": 2,
+    "fullRepositorySuite": false,
+    "referenceDeclarationChangeExcluded": true
+  },
+  "qualification": {
+    "baseline": {
+      "syntaxPassed": true,
+      "originalPassed": 31,
+      "publicPassed": 4,
+      "officialAndOriginalPassed": 31
+    },
+    "reference": {
+      "syntaxPassed": true,
+      "originalPassed": 31,
+      "publicPassed": 13,
+      "officialAndOriginalPassed": 33
+    }
+  },
+  "calls": 2,
+  "costMicros": 21485,
+  "usage": [
+    {
+      "id": "cheap-initial",
+      "costMicros": 1269,
+      "cacheNeutralMicros": 1102
+    },
+    {
+      "id": "strong-initial",
+      "costMicros": 20216,
+      "cacheNeutralMicros": 16874
+    }
+  ],
+  "unknownMicros": 0,
+  "arms": {
+    "cheap": {
+      "callsOnPath": 1,
+      "costMicros": 1269,
+      "cacheNeutralMicros": 1102,
+      "syntaxPassed": true,
+      "originalPassed": 31,
+      "publicPassed": 13,
+      "officialAndOriginalPassed": 33,
+      "candidateBundleSha256": "0dfe3a405f0459f73e02988ffee32a4de59fb50cf5033e54893ec7f3358ef3d6",
+      "fileSha256": {
+        "lib/core/AxiosHeaders.js": "294a9f6d7f753052b4e2bc90e9d1b70fa6aee67f6c441cc6adab65a25018b0e9"
+      },
+      "oracleStdoutSha256": "c418e31806d9dc0f9b577f3599d4f356aa275c8e124c15c181776b0b934a3f2a"
+    },
+    "strong": {
+      "callsOnPath": 1,
+      "costMicros": 20216,
+      "cacheNeutralMicros": 16874,
+      "syntaxPassed": true,
+      "originalPassed": 31,
+      "publicPassed": 13,
+      "officialAndOriginalPassed": 33,
+      "candidateBundleSha256": "fd75990b12a2b6620767b6a4fe4a8465d53922e3d0e11abd86037556757748c4",
+      "fileSha256": {
+        "lib/core/AxiosHeaders.js": "8a9b05ef22d80f8b5553490ad7edd30f934b25b1dff2ac9499eb1d9213f8edc5"
+      },
+      "oracleStdoutSha256": "28103fd469274f29bcbb8adf6e456e33eae777a572cc7543a94442a85c3edf98"
+    }
+  },
+  "policyEqualsCheap": true,
+  "criticCalled": false,
+  "revisionCalled": false,
+  "fallbackUsed": false,
+  "observedCostReduction": 0.9372279382667195,
+  "cacheNeutralCostReduction": 0.93469242621785,
+  "campaignRemainingMicros": 38645893,
+  "costBasis": "Client-side gateway usage estimates, not invoices. Excludes local compute, orchestration and independent source review.",
+  "sourceReview": {
+    "type": "independent narrative source/API review",
+    "complete": true,
+    "findings": "No P0-P2 finding in either generated candidate within the fixed runtime-JS contract.",
+    "limitations": "Static source review plus targeted native execution; no declaration, browser-wide or full-repository qualification.",
+    "candidateBundleSha256": {
+      "cheap": "0dfe3a405f0459f73e02988ffee32a4de59fb50cf5033e54893ec7f3358ef3d6",
+      "strong": "fd75990b12a2b6620767b6a4fe4a8465d53922e3d0e11abd86037556757748c4"
+    }
+  },
+  "qualificationRecovery": "The first official baseline exposed two expected failures; Mocha returned exit2, rejected by a parser expecting exit1. Both outcomes and original qualification were retained. Corrected validation accepts min(failureCount,255); a baseline-only rerun reproduced 31/33 passes at exit2 before model calls. Reference results and public tests were unchanged.",
+  "artifacts": [
+    {
+      "path": "axios-cookies-cheap.patch",
+      "sha256": "33df324f3144d40ea0afb7e7d6e663ee6b24265b1feff3490f30bcf48c6a7a95"
+    },
+    {
+      "path": "axios-cookies-strong.patch",
+      "sha256": "8d8120f4c8338dbda0eef9818be6b5caffc061869523848402ae7eb65678c700"
+    },
+    {
+      "path": "axios-cookies-reference.patch",
+      "sha256": "5a23c7d581951db846c7ea517c6d30c4a63894e519a88b3a614153def4470d44"
+    },
+    {
+      "path": "axios-cookies-public.mjs",
+      "sha256": "696b6e754a074c6465989dce6fcbd26f956ab53193f721326ad63c533dbde55f"
+    },
+    {
+      "path": "axios-cookies-official-tests.patch",
+      "sha256": "cb582d01d7966ee9012f17596ddb4efa5433ff329b08926abf0697ed97948827"
+    }
+  ],
+  "evidenceHashes": {
+    "contract": "4f29da77065df415d4666772ada6530e9eb2eced39b3505b82015c5cb016076d",
+    "preReferenceFreeze": "e87757b38d8b951e14cf5e1fe015e2b973028b2fa99482ced19c50ed6cfc3726",
+    "inferenceFreeze": "3c63a308347300c29a98e99fd5e988ad8eaf3fc25bbbd470281cec9e4627579f",
+    "executionPlan": "06a74dcc176203574fa3437e28aa55a3cea49c2e36922abf05d6be84672010cc",
+    "baseline": "8eedda1805e25083869ea22ac4a88f25cf03bb2f63230bf3eb0d95563c51bc2e",
+    "oracleQualification": "42c091704e806d3f3d7421932e939c9a120409a980115cff8dc79f9f5669ba12",
+    "result": "fea39d6a80baab8bf5c649007b548c59f9317c9630792659789162ddcd1768b4",
+    "ledger": "288258fc6c491035f3e58bb83bca1a0689cff09ca1a49537dfa928a1fab9b203",
+    "responses": "2002770598ab19f877c0eae76361ffe25f833989368adf0f5d5030088ddb0028",
+    "selection": "7633cc151ef3b688aee57454f747b7c0de3fe7399f7359c24fcba16971496322",
+    "selectionSeal": "7122799413b8b027a74779f89b415e0a20c524f2b860fe0f2f02ebfd860b6908",
+    "dependencyReuse": "85e75815d7e34adbaa66d2776292116ad467f7ac43daf32172b14d297037bf1a",
+    "sourceReview": "2274ffee86a8b5c7cbd943f113c3b42afd8fc6443c506aa39a7f10b2cfaf41c3"
+  },
+  "environment": {
+    "node": "v24.22.1",
+    "os": "linux/arm64",
+    "network": "none during all test phases",
+    "sourceAndDependencyMountsReadOnly": true,
+    "nativeContainersRetired": 17,
+    "dependencyInstallScripts": false,
+    "dependencyLockSha256": "3cf6bc88fd52f1c6a79d512b869a0d80edf449d28be1969d5cb0c505532cacd4",
+    "dependencyReuse": "Same four root package identities plus 95 canonical dependency edges (name/version/integrity); equivalent hoisting. All 732 installed entries verified against prior receipt. No new dependency download or installation.",
+    "dependencyManifest": "axios-adapters-deps.package.json",
+    "dependencyLock": "axios-adapters-deps.package-lock.json"
+  }
+}

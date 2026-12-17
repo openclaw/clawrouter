@@ -1,0 +1,29 @@
+--- a/lib/core/AxiosHeaders.js
++++ b/lib/core/AxiosHeaders.js
+@@ -203,7 +203,7 @@
+       const key = findKey(headers, header);
+ 
+       if (key) {
+-        self[key] = normalizeValue(value);
++        self[key] = utils.isArray(value) ? value.map(normalizeValue) : normalizeValue(value);
+         delete self[header];
+         return;
+       }
+@@ -214,7 +214,7 @@
+         delete self[header];
+       }
+ 
+-      self[normalized] = normalizeValue(value);
++      self[normalized] = utils.isArray(value) ? value.map(normalizeValue) : normalizeValue(value);
+ 
+       headers[normalized] = true;
+     });
+@@ -228,7 +228,7 @@
+     utils.forEach(Object.assign({}, this[$defaults] || null, this),
+       (value, header) => {
+         if (value == null || value === false) return;
+-        obj[header] = utils.isArray(value) ? value.join(', ') : value;
++        obj[header] = utils.isArray(value) ? value.slice() : value;
+       });
+ 
+     return obj;

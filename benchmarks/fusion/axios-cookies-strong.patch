@@ -1,0 +1,35 @@
+--- a/lib/core/AxiosHeaders.js
++++ b/lib/core/AxiosHeaders.js
+@@ -15,7 +15,7 @@
+     return value;
+   }
+ 
+-  return String(value);
++  return utils.isArray(value) ? value.map(normalizeValue) : String(value);
+ }
+ 
+ function parseTokens(str) {
+@@ -102,13 +102,7 @@
+         return;
+       }
+ 
+-      if (utils.isArray(_value)) {
+-        _value = _value.map(normalizeValue);
+-      } else {
+-        _value = normalizeValue(_value);
+-      }
+-
+-      self[key || _header] = _value;
++      self[key || _header] = normalizeValue(_value);
+     }
+ 
+     if (utils.isPlainObject(header)) {
+@@ -228,7 +222,7 @@
+     utils.forEach(Object.assign({}, this[$defaults] || null, this),
+       (value, header) => {
+         if (value == null || value === false) return;
+-        obj[header] = utils.isArray(value) ? value.join(', ') : value;
++        obj[header] = value;
+       });
+ 
+     return obj;
