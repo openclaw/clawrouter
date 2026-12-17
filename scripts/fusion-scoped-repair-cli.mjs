@@ -54,7 +54,7 @@ function validateConfig(config) {
   }
   if (config.mentor !== undefined) {
     const mentor = config.mentor;
-    const names = ['model', 'workerModel', 'editFormat', 'maxContextBytes', 'contextMode', 'normalizeFindingIndentation', 'revisionContextLines', 'maxRevisionContextBytes', 'maxCompletionTokens', 'reasoningEffort', 'workerReasoningEffort', 'maxRepairAttempts'];
+    const names = ['model', 'workerModel', 'editFormat', 'maxContextBytes', 'contextMode', 'normalizeFindingIndentation', 'revisionContextLines', 'maxRevisionContextBytes', 'maxCompletionTokens', 'maxMentorCompletionTokens', 'reasoningEffort', 'workerReasoningEffort', 'maxRepairAttempts'];
     const model = value => typeof value === 'string' && value.trim() && value.length <= 256;
     const integer = (value, min, max) => Number.isSafeInteger(value) && value >= min && value <= max;
     const effort = value => value === null || ['none', 'minimal', 'low', 'medium', 'high', 'xhigh'].includes(value);
@@ -73,6 +73,8 @@ function validateConfig(config) {
       || mentor.contextMode !== undefined && !['changed-regions', 'prefer-full-after'].includes(mentor.contextMode)
       || mentor.maxContextBytes !== undefined && !integer(mentor.maxContextBytes, 512, 131072)
       || mentor.maxCompletionTokens !== undefined && !integer(mentor.maxCompletionTokens, 1, 32768)
+      || mentor.maxMentorCompletionTokens !== undefined && mentor.maxMentorCompletionTokens !== null
+        && !integer(mentor.maxMentorCompletionTokens, 1, 32768)
       || mentor.maxRepairAttempts !== undefined && ![0, 1].includes(mentor.maxRepairAttempts)
       || mentor.reasoningEffort !== undefined && !effort(mentor.reasoningEffort)
       || mentor.workerReasoningEffort !== undefined && !effort(mentor.workerReasoningEffort)
@@ -200,7 +202,8 @@ export async function runScopedRepairFromConfig({configPath, catalogPath, output
         maxRevisionContextBytes: settings.maxRevisionContextBytes,
         editFormat: settings.editFormat ?? config.options?.editFormat,
         preserveLineBoundaries: fullFile ? false : config.options?.preserveLineBoundaries,
-        maxCompletionTokens: settings.maxCompletionTokens, mentorReasoningEffort: settings.reasoningEffort,
+        maxCompletionTokens: settings.maxCompletionTokens, maxMentorCompletionTokens: settings.maxMentorCompletionTokens,
+        mentorReasoningEffort: settings.reasoningEffort,
         workerReasoningEffort: settings.workerReasoningEffort, maxRepairAttempts: settings.maxRepairAttempts,
         deadlineMs: config.options?.deadlineMs, relocateUniqueSearch: fullFile ? false : config.options?.relocateUniqueSearch,
         completeLineIndentation: fullFile ? false : config.options?.completeLineIndentation});

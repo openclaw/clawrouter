@@ -63,7 +63,8 @@ function groundedFindings(value, files, context, normalizeIndentation) {
 /** Metered candidate review; conclusive initial failures require explicit opt-in. No provider error authorizes a retry. */
 export async function runGatewayMentoredRepair({transport, pricing, ledger, trialId, task, originals, files,
   initialCostMicros = 0, instruction, models, expectedTests, verify, maxContextBytes = 32768, contextMode = 'changed-regions',
-  maxCompletionTokens = 8192, mentorReasoningEffort = 'low', workerReasoningEffort = 'medium',
+  maxCompletionTokens = 8192, maxMentorCompletionTokens = null,
+  mentorReasoningEffort = 'low', workerReasoningEffort = 'medium',
   maxRepairAttempts = 1, relocateUniqueSearch = false, completeLineIndentation = false, reviewFailedCandidate = false,
   editFormat = 'anchored', preserveLineBoundaries = false, normalizeFindingIndentation = false, revisionContextLines = null,
   maxRevisionContextBytes = null,
@@ -72,6 +73,8 @@ export async function runGatewayMentoredRepair({transport, pricing, ledger, tria
   if (typeof instruction !== 'string' || !instruction.trim() || Buffer.byteLength(instruction) > 32768
     || !object(models) || typeof verify !== 'function' || !Number.isSafeInteger(expectedTests) || expectedTests < 1
     || !Number.isSafeInteger(maxCompletionTokens) || maxCompletionTokens < 1 || maxCompletionTokens > 32768
+    || maxMentorCompletionTokens !== null && (!Number.isSafeInteger(maxMentorCompletionTokens)
+      || maxMentorCompletionTokens < 1 || maxMentorCompletionTokens > 32768)
     || ![mentorReasoningEffort, workerReasoningEffort].every(value => value === null || ['none', 'minimal', 'low', 'medium', 'high', 'xhigh'].includes(value))
     || typeof normalizeFindingIndentation !== 'boolean'
     || maxRevisionContextBytes !== null && (!Number.isSafeInteger(maxRevisionContextBytes)
@@ -163,7 +166,7 @@ export async function runGatewayMentoredRepair({transport, pricing, ledger, tria
               admissions.push({stage, status: 'rejected', reason: 'context_too_large'});
               return {findings: null, costMicros: 0};
             }
-            body = {model, max_completion_tokens: maxCompletionTokens,
+            body = {model, max_completion_tokens: maxMentorCompletionTokens ?? maxCompletionTokens,
               ...(mentorReasoningEffort === null ? {} : {reasoning_effort: mentorReasoningEffort}),
               response_format: {type: 'json_schema', json_schema: {name: 'grounded_review', strict: true,
                 schema: findingsSchema(view.context.files.map(file => file.path))}},

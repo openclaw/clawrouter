@@ -962,6 +962,30 @@ test('CLI can select complete-file mentor revisions independently of initial edi
   assert.equal(result.files.find(file => file.path === 'b.txt').content, 'fixed\n');
 });
 
+test('CLI forwards the critic token cap independently of the revision worker', async t => {
+  const f = await mentorFixture(t), calls = [];
+  f.config.mentor.editFormat = 'full-file';
+  f.config.mentor.maxCompletionTokens = 64;
+  f.config.mentor.maxMentorCompletionTokens = 8;
+  await writeJson(f.configPath, f.config);
+  const summary = await runScopedRepairFromConfig({...f, fetcher: mentorFetcher((body, name) =>
+    mentorResponse(body, name === 'grounded_review'
+      ? {findings: [{path: 'a.txt', startLine: 1, quote: 'fixed', reason: 'Improve.'}]}
+      : {files: [{path: 'a.txt', content: 'better\n'}]}), calls)});
+  assert.equal(summary.passed, true);
+  assert.deepEqual(calls.slice(-2).map(body => body.max_completion_tokens), [8, 64]);
+});
+
+test('CLI rejects invalid critic token caps before any dispatch', async t => {
+  for (const value of [0, 32769, 1.5, '1024']) {
+    const f = await mentorFixture(t);
+    f.config.mentor.maxMentorCompletionTokens = value;
+    await writeJson(f.configPath, f.config);
+    await assert.rejects(runScopedRepairFromConfig({...f, fetcher: () => assert.fail('dispatch')}), /invalid_scoped_config/);
+    await assert.rejects(readFile(join(f.outputDirectory, 'ledger.json')), /ENOENT/);
+  }
+});
+
 test('CLI rejects incompatible mentor edit overrides before output or spending', async t => {
   for (const options of [
     {mentor: {editFormat: 'full-file', revisionContextLines: 0}},
