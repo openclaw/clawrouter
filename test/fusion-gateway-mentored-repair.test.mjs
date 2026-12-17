@@ -252,3 +252,50 @@ test('omitting mentor effort options preserves the explicit default wire body', 
   await runGatewayMentoredRepair({...explicit.config, mentorReasoningEffort: 'low', workerReasoningEffort: 'medium'});
   assert.deepEqual(implicit.requests, explicit.requests);
 });
+
+test('line-range mentor revisions preserve current-source boundaries without search text', async () => {
+  const {config, requests} = setup({answer: (body, call) => {
+    if (call === 1) return {findings: [{path: 'a.js', startLine: 1, quote: 'new', reason: 'Revise this line.'}]};
+    const schema = body.response_format.json_schema.schema.properties.edits.items;
+    assert.ok(schema.required.includes('endLine'));
+    assert.equal(Object.hasOwn(schema.properties, 'search'), false);
+    return {edits: [{path: 'a.js', startLine: 1, endLine: 1, replace: 'better'}]};
+  }});
+  config.originals = [{path: 'a.js', content: 'old\nkeep\n'}];
+  config.files = [{path: 'a.js', content: 'new\nkeep\n'}];
+  const result = await runGatewayMentoredRepair({...config, editFormat: 'line-range', preserveLineBoundaries: true});
+  assert.equal(result.passed, true);
+  assert.equal(result.files[0].content, 'better\nkeep\n');
+  assert.equal(requests.length, 2);
+  assert.equal(config.ledger.total(), 10);
+});
+
+test('line-range mentor revisions reject escaped paths and invalid ranges', async () => {
+  for (const edit of [
+    {path: 'other.js', startLine: 1, endLine: 1, replace: 'better'},
+    {path: 'a.js', startLine: 0, endLine: 1, replace: 'better'},
+    {path: 'a.js', startLine: 1, endLine: 3, replace: 'better'},
+  ]) {
+    const {config, requests} = setup({answer: (body, call) => call === 1
+      ? {findings: [{path: 'a.js', startLine: 1, quote: 'new', reason: 'Revise.'}]} : {edits: [edit]}});
+    const result = await runGatewayMentoredRepair({...config, editFormat: 'line-range'});
+    assert.equal(result.passed, false);
+    assert.equal(result.files, null);
+    assert.ok(result.admissions.some(row => row.stage === 'worker-revision' && row.reason === 'invalid_edits'));
+    assert.equal(requests.length, 2);
+  }
+});
+
+test('invalid mentor edit options fail before verification or spending', async () => {
+  for (const options of [
+    {editFormat: 'guess'}, {preserveLineBoundaries: true},
+    {editFormat: 'line-range', completeLineIndentation: true},
+    {editFormat: 'line-range', preserveLineBoundaries: 'yes'},
+  ]) {
+    const {config, requests} = setup();
+    config.verify = () => assert.fail('must reject before verification');
+    await assert.rejects(runGatewayMentoredRepair({...config, ...options}), /invalid_gateway_mentor/);
+    assert.equal(requests.length, 0);
+    assert.equal(config.ledger.total(), 0);
+  }
+});

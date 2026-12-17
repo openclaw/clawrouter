@@ -216,6 +216,15 @@ budget or dispatches. `result.mentor.context.selection` records `requestedMode`,
 `"wire-too-large"`). Coverage describes the actual supplied files and lines.
 This is an opt-in context experiment, not evidence of improved review quality.
 
+Mentor revisions follow `options.editFormat` too. With `"line-range"`, the
+revision worker returns current-candidate `startLine`, `endLine` and `replace`
+fields instead of copying an exact search anchor. `options.preserveLineBoundaries`
+applies to those revisions. The library exposes the same `editFormat` and
+`preserveLineBoundaries` options on `runGatewayMentoredRepair`. Omission keeps
+anchored revisions; `completeLineIndentation` remains anchored-only. Both formats
+retain source digests, path/range validation and complete post-revision checks.
+The critic's findings still require exact quotes from visible candidate lines.
+
 An empty review skips the revision worker. A rejected review also skips it, but
 is explicitly reported as `reviewStatus: "rejected"`, not review success. The
 candidate can still have `passed: true`, meaning its compiler/tests passed; an

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {isAbsolute} from 'node:path';
 import {anchoredSources, applyAnchoredEdits, completeAnchoredIndentation, createAnchoredEditSchema} from './fusion-anchored-edits.mjs';
+import {createLineEditSchema, resolveLineEdits} from './fusion-line-edits.mjs';
 import {boundedCandidateReviewContext} from './fusion-candidate-context.mjs';
 import {verificationOutcome} from './fusion-gateway-scoped-repair.mjs';
 import {createGatewayWorkerInvoker, drainGatewayWorkers} from './fusion-gateway-workers.mjs';
@@ -49,12 +50,15 @@ export async function runGatewayMentoredRepair({transport, pricing, ledger, tria
   initialCostMicros = 0, instruction, models, expectedTests, verify, maxContextBytes = 32768, contextMode = 'changed-regions',
   maxCompletionTokens = 8192, mentorReasoningEffort = 'low', workerReasoningEffort = 'medium',
   maxRepairAttempts = 1, relocateUniqueSearch = false, completeLineIndentation = false, reviewFailedCandidate = false,
+  editFormat = 'anchored', preserveLineBoundaries = false,
   deadlineMs = 300000, signal}) {
   const source = structuredClone(originals), candidate = structuredClone(files), scope = structuredClone(task);
   if (typeof instruction !== 'string' || !instruction.trim() || Buffer.byteLength(instruction) > 32768
     || !object(models) || typeof verify !== 'function' || !Number.isSafeInteger(expectedTests) || expectedTests < 1
     || !Number.isSafeInteger(maxCompletionTokens) || maxCompletionTokens < 1 || maxCompletionTokens > 32768
     || ![mentorReasoningEffort, workerReasoningEffort].every(value => value === null || ['none', 'minimal', 'low', 'medium', 'high', 'xhigh'].includes(value))
+    || !['anchored', 'line-range'].includes(editFormat) || typeof preserveLineBoundaries !== 'boolean'
+    || preserveLineBoundaries && editFormat !== 'line-range' || completeLineIndentation && editFormat !== 'anchored'
     || typeof relocateUniqueSearch !== 'boolean' || typeof completeLineIndentation !== 'boolean' || typeof reviewFailedCandidate !== 'boolean'
     || pricing?.costBasis !== 'gateway_client_estimate' || !Array.isArray(pricing.pins)) {
     throw new Error('invalid_gateway_mentor');
@@ -176,13 +180,16 @@ export async function runGatewayMentoredRepair({transport, pricing, ledger, tria
         const body = {model, max_completion_tokens: maxCompletionTokens,
           ...(workerReasoningEffort === null ? {} : {reasoning_effort: workerReasoningEffort}),
           response_format: {type: 'json_schema', json_schema: {name: 'mentor_revision', strict: true,
-            schema: createAnchoredEditSchema(scope)}},
-          messages: [{role: 'system', content: 'Implement the grounded review findings and fix any public verification failures. Return only JSON anchored edits against the current candidate. Preserve unrelated behavior and copy exact source whitespace.'},
+            schema: editFormat === 'line-range' ? createLineEditSchema(scope) : createAnchoredEditSchema(scope)}},
+          messages: [{role: 'system', content: editFormat === 'line-range'
+            ? 'Implement the grounded review findings and fix any public verification failures. Return only JSON line-range edits against the current candidate. startLine and endLine are inclusive current source line numbers. Replace complete lines, preserving unrelated behavior, whitespace and line endings.'
+            : 'Implement the grounded review findings and fix any public verification failures. Return only JSON anchored edits against the current candidate. Preserve unrelated behavior and copy exact source whitespace.'},
             {role: 'user', content: JSON.stringify({instruction, editableFiles: anchoredSources(scope, artifact), findings, feedback})}]};
         const called = await call(stage, body, callSignal), parsed = decode(called.receipt, stage);
         try {
           assert.ok(object(parsed) && Object.keys(parsed).join(',') === 'edits', 'invalid_edit_payload');
-          const edits = completeLineIndentation ? completeAnchoredIndentation({task: scope, originals: artifact,
+          const edits = editFormat === 'line-range' ? resolveLineEdits({task: scope, originals: artifact, expectedDigests: currentDigests, edits: parsed.edits, preserveLineBoundaries}).edits
+            : completeLineIndentation ? completeAnchoredIndentation({task: scope, originals: artifact,
             expectedDigests: currentDigests, edits: parsed.edits, relocateUniqueSearch}).edits : parsed.edits;
           const revised = applyAnchoredEdits(scope, artifact, currentDigests, edits, {relocateUniqueSearch});
           admissions.push({stage, status: 'admitted'});
