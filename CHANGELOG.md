@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Record the qualified two-file Fusion branch README comparison and its complete cache-neutral cost target miss.
+
 - Include discovery in Fusion cache-neutral workflow costs and mark historical totals with missing discovery usage as unknown.
 
 - Publish a reproducible Fusion narrow-terminal probe and the small-model repair comparison, including native-provider failures.

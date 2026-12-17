@@ -1,0 +1,254 @@
+{
+  "schema": "fusion.branch-repair-development.v1",
+  "instanceId": "cli__cli-1766",
+  "issue": "https://github.com/cli/cli/issues/1728",
+  "baseCommit": "2ee06480e5ea17a703f37679eaa24cf4b9a08210",
+  "implementationCommit": "396a3c83471e331b43fbb00f8bfb2b75cda1cefa",
+  "costBasis": "gateway_client_estimate",
+  "modelOrder": [
+    "cheap",
+    "strong_low"
+  ],
+  "newModelCalls": 7,
+  "newSettledModelCostMicros": 63236,
+  "sharedDiscoveryCostMicrosPerArm": 1248,
+  "discoveryReused": true,
+  "originalFullTests": 769,
+  "referenceFullTests": 771,
+  "publicCases": 2,
+  "publicProbeStrongerThanDatasetReference": false,
+  "arms": {
+    "cheap": {
+      "model": "openai/gpt-6-luna",
+      "reasoningEffort": "low",
+      "maximumRepairRounds": 1,
+      "workflowCostMicros": 21305,
+      "cacheNeutralWorkflowCostMicros": 19371,
+      "repairNeutralPlusObservedDiscoveryCostMicros": 18407,
+      "calls": 4,
+      "elapsedMs": 44147,
+      "repairCostMicros": 20057,
+      "publicPassed": true,
+      "originalAndCanonicalAccepted": true,
+      "candidateFilesSha256": "585e699de6c8bc5739f0cb3053cf871c7759835352699a4e47b26921440f68ae",
+      "admissions": [
+        {
+          "id": "discovered-1",
+          "phase": "initial",
+          "path": "pkg/cmd/repo/view/view.go",
+          "status": "admitted",
+          "recoveredEdits": 0,
+          "completedLineEndings": 2
+        },
+        {
+          "id": "discovered-2",
+          "phase": "initial",
+          "path": "pkg/cmd/repo/view/http.go",
+          "status": "admitted",
+          "recoveredEdits": 0,
+          "completedLineEndings": 2
+        },
+        {
+          "id": "fusion-worker-repair",
+          "phase": "worker-repair",
+          "path": "pkg/cmd/repo/view/view.go",
+          "status": "admitted",
+          "recoveredEdits": 0,
+          "completedLineEndings": 1,
+          "repairSource": "candidate",
+          "sourceSha256": "90ca2b2144d85248d8a0118b6a2a3be12aab55ec879fd3cb10777c510b0c5c2a"
+        },
+        {
+          "id": "fusion-fallback",
+          "phase": "fallback",
+          "path": null,
+          "status": "admitted",
+          "recoveredEdits": 0,
+          "completedLineEndings": 0
+        }
+      ],
+      "verificationResults": [
+        {
+          "phase": "initial",
+          "kind": "compile-failed",
+          "valid": true,
+          "assertions": 0,
+          "passed": false
+        },
+        {
+          "phase": "worker-repair",
+          "kind": "compile-failed",
+          "valid": true,
+          "assertions": 0,
+          "passed": false
+        },
+        {
+          "phase": "fallback",
+          "valid": true,
+          "assertions": 2,
+          "passed": true
+        }
+      ]
+    },
+    "strong_low": {
+      "model": "openai/gpt-6.1-sol",
+      "reasoningEffort": "low",
+      "maximumRepairRounds": 1,
+      "workflowCostMicros": 44427,
+      "cacheNeutralWorkflowCostMicros": 38020,
+      "repairNeutralPlusObservedDiscoveryCostMicros": 37056,
+      "calls": 3,
+      "elapsedMs": 28993,
+      "repairCostMicros": 43179,
+      "publicPassed": true,
+      "originalAndCanonicalAccepted": true,
+      "candidateFilesSha256": "3afa82b131f946a6a28801008fe1062afd2ca8eb0df16281a9ac8d31db4ee6b0",
+      "admissions": [
+        {
+          "id": "discovered-1",
+          "phase": "initial",
+          "path": "pkg/cmd/repo/view/view.go",
+          "status": "admitted",
+          "recoveredEdits": 0,
+          "completedLineEndings": 1
+        },
+        {
+          "id": "discovered-2",
+          "phase": "initial",
+          "path": "pkg/cmd/repo/view/http.go",
+          "status": "admitted",
+          "recoveredEdits": 0,
+          "completedLineEndings": 0
+        },
+        {
+          "id": "fusion-worker-repair",
+          "phase": "worker-repair",
+          "path": "pkg/cmd/repo/view/view.go",
+          "status": "admitted",
+          "recoveredEdits": 0,
+          "completedLineEndings": 0,
+          "repairSource": "candidate",
+          "sourceSha256": "715242041be2867bc3019170781e435243dc63fa595c44521ffadc72a6863cbf"
+        }
+      ],
+      "verificationResults": [
+        {
+          "phase": "initial",
+          "kind": "compile-failed",
+          "valid": true,
+          "assertions": 0,
+          "passed": false
+        },
+        {
+          "phase": "worker-repair",
+          "valid": true,
+          "assertions": 2,
+          "passed": true
+        }
+      ]
+    }
+  },
+  "practicalGain": false,
+  "actualWorkflowCostRatio": 0.47955072365903617,
+  "cacheNeutralWorkflowCostRatio": 0.5094950026301946,
+  "generalizationClaim": false,
+  "defaultRoutingChanged": false,
+  "selectionSealSha256": "db9a3fcf30691fd612577b3744780c9b2f10464eaf3b3010ccb6bbe01c74e2b2",
+  "fullGradingPlanSha256": "7b4419e230ed82f334e5ef541e01371540326c0ed4e9eee2479afcad23c5db8f",
+  "publicAdmissionSha256": "0b1cf952041c76a09086b61ef5d8d056ee72a1d22296795e2a062b09c0e1745b",
+  "freshReceipts": [
+    {
+      "phase": "cheap-original",
+      "exitCode": 0,
+      "sourceReceiptSha256": "dcbeb1d12db2abc045081883e9ff31cdcf5ed39f4aadfb94e45d4ed8ec52d04d",
+      "selectionSha256": "db9a3fcf30691fd612577b3744780c9b2f10464eaf3b3010ccb6bbe01c74e2b2",
+      "candidateFilesSha256": "585e699de6c8bc5739f0cb3053cf871c7759835352699a4e47b26921440f68ae",
+      "sourceReadOnly": true,
+      "sourceUnchanged": true,
+      "cleanupVerified": true,
+      "stdoutSha256": "e524986b9476cfd402085a338c466d540e278f5e101f35e3a5306adccf66014d",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "receiptSha256": "57ed953830b4b812e9d044f77196e50843d82b3d2264911109819c227f9ca5e8"
+    },
+    {
+      "phase": "cheap-canonical",
+      "exitCode": 0,
+      "sourceReceiptSha256": "dcbeb1d12db2abc045081883e9ff31cdcf5ed39f4aadfb94e45d4ed8ec52d04d",
+      "selectionSha256": "db9a3fcf30691fd612577b3744780c9b2f10464eaf3b3010ccb6bbe01c74e2b2",
+      "candidateFilesSha256": "585e699de6c8bc5739f0cb3053cf871c7759835352699a4e47b26921440f68ae",
+      "sourceReadOnly": true,
+      "sourceUnchanged": true,
+      "cleanupVerified": true,
+      "stdoutSha256": "45a56fd848e0c75b2c115c529a9a579e03ef4a1177b7c4998264c96ab06791dd",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "receiptSha256": "5f64a336cbee64fb1b260e11ba836b828a05a23168fb394ec22bc3d5ff0788eb"
+    },
+    {
+      "phase": "strong_low-original",
+      "exitCode": 0,
+      "sourceReceiptSha256": "dcbeb1d12db2abc045081883e9ff31cdcf5ed39f4aadfb94e45d4ed8ec52d04d",
+      "selectionSha256": "db9a3fcf30691fd612577b3744780c9b2f10464eaf3b3010ccb6bbe01c74e2b2",
+      "candidateFilesSha256": "3afa82b131f946a6a28801008fe1062afd2ca8eb0df16281a9ac8d31db4ee6b0",
+      "sourceReadOnly": true,
+      "sourceUnchanged": true,
+      "cleanupVerified": true,
+      "stdoutSha256": "4fd18237d5affb438af98d4af9e1faed17ff35066d87f294cd4918aa5cf8a652",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "receiptSha256": "d48c61e7269a40d0a715f4e54f8bf352eee7f46607d8204b06a15c5c2a1cb960"
+    },
+    {
+      "phase": "strong_low-canonical",
+      "exitCode": 0,
+      "sourceReceiptSha256": "dcbeb1d12db2abc045081883e9ff31cdcf5ed39f4aadfb94e45d4ed8ec52d04d",
+      "selectionSha256": "db9a3fcf30691fd612577b3744780c9b2f10464eaf3b3010ccb6bbe01c74e2b2",
+      "candidateFilesSha256": "3afa82b131f946a6a28801008fe1062afd2ca8eb0df16281a9ac8d31db4ee6b0",
+      "sourceReadOnly": true,
+      "sourceUnchanged": true,
+      "cleanupVerified": true,
+      "stdoutSha256": "ca14aa3adff02db13e6f562089c4b8551de857d0d74d0e53dc88c9f6f3d841b2",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "receiptSha256": "b9e80505f85a78f95eb7bd537ad54b07fdfe2d1c8d7fd067fb8239b93116cae0"
+    }
+  ],
+  "reusedQualification": {
+    "base": {
+      "receiptSha256": "da7e9aefbde1d8c7b934808e50903f9d504681a7f16da298cc35622a340d9705",
+      "stdoutSha256": "b60a5248cecc2aa044ae70839521576ee5c77572e55b4d4d8e6c36e94015ed10",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "empty": {
+      "receiptSha256": "3a819c96fcc4d6b045b323ecb49ce3428425d65b7c02597357b809d438fe5b10",
+      "stdoutSha256": "f6132e5c06339373a27813663b9b6b185845b022c2875e3cf145ca7d7657fb32",
+      "stderrSha256": "28fc5b1f1d642abd4f92a8b6fa8aa5a1681dc41dcc528bf8b8538b57cb8aec14"
+    },
+    "reference": {
+      "receiptSha256": "4e3aabaaa3d088298a6e40ff81c179fa890e854fdbe7f0d4b457a82fb06e404a",
+      "stdoutSha256": "e51c775dc677ad2966f67b94ac382f17b66e72c6da765392bbdf994e6533520c",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "original": {
+      "receiptSha256": "465a0aee97ea601dbaf5331254f390d15202d5f02a282560d9f8d91d62c9de86",
+      "stdoutSha256": "a2f29ecd235f4d87950b4eb180dc272b885e2cfc29ebdda6a907923058ec079c",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "limits": [
+    "One development task, one pair, no repeated draws.",
+    "The earlier v666 incomplete-verification result and cost remain retained.",
+    "Reference patches and canonical tests never entered model input.",
+    "Local verification compute is not included in API token estimates."
+  ],
+  "sharedCacheNeutralDiscoveryCostMicrosPerArm": 2212,
+  "repairNeutralPlusObservedDiscoveryCostRatio": 0.49673467184801384,
+  "cacheNeutralScope": "all repair and discovery calls",
+  "preCorrectionPartialMetricWouldMeetCostTarget": true,
+  "correctedCostTargetMet": false,
+  "publicProbeSha256": "4ffb8334252f33c382d24a17e2284f73193f7643455d3d47fc809d8e053eadf8",
+  "priorInterruptedTrial": {
+    "calls": 3,
+    "costMicros": 3699,
+    "comparisonAvailable": false,
+    "reason": "full-suite verifier classified compiler failure as incomplete"
+  },
+  "discoveryNeutralReceiptSha256": "06f07fe2d659f5300b3792c3c20a1a7e6d56bc8b803d75f84d3b451ad93ca257"
+}

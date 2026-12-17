@@ -56,3 +56,6 @@ establish an efficiency or correctness gain from extra rounds.
 
 The [terminal-width comparison](terminal-provider-results.md) keeps a stronger
 public probe, native-provider failures and full-suite acceptance separate.
+
+The [two-file branch README comparison](branch-repair-results.md) qualifies both
+workflows while retaining the complete cache-neutral cost target miss.
