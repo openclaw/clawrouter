@@ -1,0 +1,145 @@
+package grpclb
+
+import (
+ "context"
+ "testing"
+
+ "google.golang.org/grpc/balancer"
+ lbpb "google.golang.org/grpc/balancer/grpclb/grpc_lb_v1"
+ "google.golang.org/grpc/connectivity"
+ "google.golang.org/grpc/codes"
+ "google.golang.org/grpc/status"
+ "google.golang.org/grpc/resolver"
+)
+
+type fusionDropSubConn struct { balancer.SubConn }
+func (*fusionDropSubConn) Connect() {}
+func (*fusionDropSubConn) UpdateAddresses([]resolver.Address) {}
+type fusionDropClientConn struct { balancer.ClientConn; picker balancer.Picker }
+func (*fusionDropClientConn) NewSubConn([]resolver.Address, balancer.NewSubConnOptions) (balancer.SubConn, error) { return &fusionDropSubConn{}, nil }
+func (*fusionDropClientConn) RemoveSubConn(balancer.SubConn) {}
+func (cc *fusionDropClientConn) UpdateBalancerState(_ connectivity.State, picker balancer.Picker) { cc.picker=picker }
+
+func fusionDropList(token string) *lbpb.ServerList {
+ return &lbpb.ServerList{Servers: []*lbpb.Server{
+  {Drop:true, LoadBalanceToken:token},
+  {IpAddress:[]byte{127,0,0,1},Port:8080},
+  {IpAddress:[]byte{127,0,0,2},Port:8080},
+ }}
+}
+func fusionDropBalancer(t *testing.T) (*lbBalancer, []balancer.SubConn) {
+ lb := &lbBalancer{cc:newLBCacheClientConn(&fusionDropClientConn{}), clientStats:newRPCStats(),
+  csEvltr:&balancer.ConnectivityStateEvaluator{}, subConns:make(map[resolver.Address]balancer.SubConn),
+  scStates:make(map[balancer.SubConn]connectivity.State)}
+ lb.processServerList(fusionDropList("drop-a"))
+ var conns []balancer.SubConn
+ for _, address := range lb.backendAddrs { conns=append(conns,lb.subConns[address]) }
+ for _, sc := range conns { lb.HandleSubConnStateChange(sc,connectivity.Ready) }
+ t.Cleanup(lb.cc.close)
+ return lb, conns
+}
+func fusionDropPick(t *testing.T, lb *lbBalancer, wantDrop bool) {
+ t.Helper()
+ sc, _, err := lb.cc.cc.(*fusionDropClientConn).picker.Pick(context.Background(), balancer.PickOptions{})
+ if wantDrop { if status.Code(err)!=codes.Unavailable || sc!=nil || err==balancer.ErrNoSubConnAvailable { t.Fatalf("want drop, got sc=%v err=%v",sc,err) } } else if err!=nil || sc==nil || lb.scStates[sc]!=connectivity.Ready { t.Fatalf("want ready backend, got sc=%v err=%v",sc,err) }
+}
+func TestFusionDropIndexSurvivesReadyChange(t *testing.T) {
+ lb, conns := fusionDropBalancer(t)
+ fusionDropPick(t,lb,true)
+ lb.HandleSubConnStateChange(conns[0],connectivity.Connecting)
+ fusionDropPick(t,lb,false)
+ lb.HandleSubConnStateChange(conns[0],connectivity.Ready)
+ fusionDropPick(t,lb,false)
+ fusionDropPick(t,lb,true)
+}
+func TestFusionDropIndexUnchangedList(t *testing.T) {
+ lb,_:=fusionDropBalancer(t)
+ fusionDropPick(t,lb,true)
+ lb.processServerList(fusionDropList("drop-a"))
+ fusionDropPick(t,lb,false)
+}
+func TestFusionDropIndexChangedListResets(t *testing.T) {
+ lb,_:=fusionDropBalancer(t)
+ fusionDropPick(t,lb,true)
+ lb.processServerList(fusionDropList("drop-new"))
+ fusionDropPick(t,lb,true)
+ stats:=lb.clientStats.toClientStats(); counts:=make(map[string]int64); for _,entry:=range stats.CallsFinishedWithDrop {counts[entry.LoadBalanceToken]=entry.NumCalls}; if counts["drop-a"]!=1 || counts["drop-new"]!=1 || len(counts)!=2 {t.Fatalf("wrong drop token counts: %v",counts)}
+}
+func TestFusionDropIndexSurvivesNoReadyBackends(t *testing.T) {
+ lb,conns:=fusionDropBalancer(t)
+ fusionDropPick(t,lb,true)
+ for _,sc:=range conns { lb.HandleSubConnStateChange(sc,connectivity.Connecting) }
+ if _,_,err:=lb.cc.cc.(*fusionDropClientConn).picker.Pick(context.Background(),balancer.PickOptions{});err!=balancer.ErrNoSubConnAvailable {t.Fatalf("no ready backend: %v",err)}
+ for _,sc:=range conns {lb.HandleSubConnStateChange(sc,connectivity.Ready)}
+ fusionDropPick(t,lb,false);fusionDropPick(t,lb,false);fusionDropPick(t,lb,true)
+}
+
+func TestFusionDropIndexShorterListResets(t *testing.T) {
+ lb,_:=fusionDropBalancer(t)
+ fusionDropPick(t,lb,true);fusionDropPick(t,lb,false)
+ next:=fusionDropList("short-list");next.Servers=next.Servers[:2]
+ lb.processServerList(next)
+ fusionDropPick(t,lb,true);fusionDropPick(t,lb,false)
+}
+func TestFusionDropIndexUpdateWithoutReadyBackends(t *testing.T) {
+ lb,conns:=fusionDropBalancer(t)
+ fusionDropPick(t,lb,true)
+ for _,sc:=range conns {lb.HandleSubConnStateChange(sc,connectivity.TransientFailure)}
+ lb.processServerList(fusionDropList("updated"))
+ for _,sc:=range conns {lb.HandleSubConnStateChange(sc,connectivity.Ready)}
+ fusionDropPick(t,lb,true);fusionDropPick(t,lb,false)
+}
+func TestFusionDropIndexTransientFailurePreservesPosition(t *testing.T) {
+ lb,conns:=fusionDropBalancer(t)
+ fusionDropPick(t,lb,true)
+ for _,sc:=range conns {lb.HandleSubConnStateChange(sc,connectivity.TransientFailure)}
+ if _,_,err:=lb.cc.cc.(*fusionDropClientConn).picker.Pick(context.Background(),balancer.PickOptions{});err!=balancer.ErrTransientFailure {t.Fatalf("want transient failure: %v",err)}
+ for _,sc:=range conns {lb.HandleSubConnStateChange(sc,connectivity.Ready)}
+ fusionDropPick(t,lb,false);fusionDropPick(t,lb,false);fusionDropPick(t,lb,true)
+}
+
+func fusionDropPickFrom(t *testing.T, lb *lbBalancer, p balancer.Picker, wantDrop bool) {
+ t.Helper()
+ sc,_,err:=p.Pick(context.Background(),balancer.PickOptions{})
+ if wantDrop { if status.Code(err)!=codes.Unavailable || sc!=nil || err==balancer.ErrNoSubConnAvailable {t.Fatalf("want retained-picker drop, got sc=%v err=%v",sc,err)} } else if err!=nil || sc==nil || lb.scStates[sc]!=connectivity.Ready {t.Fatalf("want retained-picker ready backend, got sc=%v err=%v",sc,err)}
+}
+func TestFusionDropIndexOverlappingReadyGenerations(t *testing.T) {
+ lb,conns:=fusionDropBalancer(t)
+ old:=lb.cc.cc.(*fusionDropClientConn).picker
+ fusionDropPick(t,lb,true)
+ lb.HandleSubConnStateChange(conns[0],connectivity.Connecting)
+ lb.HandleSubConnStateChange(conns[0],connectivity.Ready)
+ fusionDropPickFrom(t,lb,old,false)
+ fusionDropPick(t,lb,false)
+ fusionDropPick(t,lb,true)
+}
+func TestFusionDropIndexOverlappingRecovery(t *testing.T) {
+ lb,conns:=fusionDropBalancer(t)
+ old:=lb.cc.cc.(*fusionDropClientConn).picker
+ fusionDropPick(t,lb,true)
+ for _,sc:=range conns {lb.HandleSubConnStateChange(sc,connectivity.TransientFailure)}
+ for _,sc:=range conns {lb.HandleSubConnStateChange(sc,connectivity.Ready)}
+ fusionDropPickFrom(t,lb,old,false)
+ fusionDropPick(t,lb,false)
+ fusionDropPick(t,lb,true)
+}
+func TestFusionDropIndexChangedListSeparatesGenerations(t *testing.T) {
+ lb,_:=fusionDropBalancer(t)
+ old:=lb.cc.cc.(*fusionDropClientConn).picker
+ fusionDropPick(t,lb,true)
+ lb.processServerList(fusionDropList("new-generation"))
+ fusionDropPick(t,lb,true)
+ fusionDropPickFrom(t,lb,old,false)
+ fusionDropPick(t,lb,false)
+ fusionDropPick(t,lb,false)
+ fusionDropPick(t,lb,true)
+}
+
+func TestFusionDropIndexShrinkingReadyBackends(t *testing.T) {
+ lb,conns:=fusionDropBalancer(t)
+ fusionDropPick(t,lb,true)
+ fusionDropPick(t,lb,false)
+ lb.HandleSubConnStateChange(conns[0],connectivity.Connecting)
+ fusionDropPick(t,lb,false)
+ fusionDropPick(t,lb,true)
+}

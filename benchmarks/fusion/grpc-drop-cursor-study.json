@@ -1,0 +1,200 @@
+{
+  "version": 1,
+  "classification": "retrospective single-case development; no fresh benchmark or cross-model superiority",
+  "repository": "https://github.com/grpc/grpc-go",
+  "issue": "https://github.com/grpc/grpc-go/issues/2623",
+  "base": "914c52b240b05e4562b1d09e5e7cf3c57495d442",
+  "runtime": {
+    "go": "1.23.5",
+    "os": "linux",
+    "arch": "arm64",
+    "network": "none during qualification",
+    "cpus": 2,
+    "memoryGiB": 2
+  },
+  "costBasis": "gateway_client_estimate",
+  "newModelCalls": 22,
+  "caseCostMicros": 53786,
+  "selectedQualifiedPathCostMicros": 17553,
+  "rows": [
+    {
+      "experiment": "V1141",
+      "arm": "self",
+      "calls": 2,
+      "newCostMicros": 3057,
+      "selectedPathCostMicros": 10802,
+      "testPassed": true,
+      "qualified": false,
+      "native": {
+        "public": {
+          "passed": 7,
+          "failed": 0
+        },
+        "original": {
+          "passed": 13,
+          "failed": 0
+        }
+      },
+      "admissions": [
+        {
+          "stage": "mentor-review",
+          "status": "admitted",
+          "findings": 1,
+          "relocatedQuotes": 0,
+          "normalizedQuotes": 0
+        },
+        {
+          "stage": "worker-revision",
+          "status": "admitted"
+        }
+      ]
+    },
+    {
+      "experiment": "V1141",
+      "arm": "cross",
+      "calls": 1,
+      "newCostMicros": 2121,
+      "selectedPathCostMicros": 9866,
+      "testPassed": false,
+      "qualified": false,
+      "native": {},
+      "admissions": [
+        {
+          "stage": "mentor-review",
+          "status": "rejected",
+          "reason": "ungrounded_findings"
+        }
+      ]
+    },
+    {
+      "experiment": "V1144",
+      "arm": "self",
+      "calls": 2,
+      "newCostMicros": 4612,
+      "selectedPathCostMicros": 15414,
+      "testPassed": true,
+      "qualified": false,
+      "native": {
+        "public": {
+          "passed": 10,
+          "failed": 0
+        },
+        "original": {
+          "passed": 13,
+          "failed": 0
+        }
+      },
+      "admissions": [
+        {
+          "stage": "mentor-review",
+          "status": "admitted",
+          "findings": 1,
+          "relocatedQuotes": 0,
+          "normalizedQuotes": 0
+        },
+        {
+          "stage": "worker-revision",
+          "status": "admitted"
+        }
+      ]
+    },
+    {
+      "experiment": "V1144",
+      "arm": "small",
+      "calls": 2,
+      "newCostMicros": 3113,
+      "selectedPathCostMicros": 13915,
+      "testPassed": false,
+      "qualified": false,
+      "native": {
+        "public": {
+          "passed": 0,
+          "failed": 10
+        },
+        "original": {
+          "passed": 11,
+          "failed": 2
+        }
+      },
+      "admissions": [
+        {
+          "stage": "mentor-review",
+          "status": "admitted",
+          "findings": 1,
+          "relocatedQuotes": 0,
+          "normalizedQuotes": 0
+        },
+        {
+          "stage": "worker-revision",
+          "status": "admitted"
+        }
+      ]
+    },
+    {
+      "experiment": "V1146",
+      "arm": "self",
+      "calls": 1,
+      "newCostMicros": 2139,
+      "selectedPathCostMicros": 17553,
+      "testPassed": true,
+      "qualified": true,
+      "native": {
+        "public": {
+          "passed": 11,
+          "failed": 0
+        },
+        "original": {
+          "passed": 13,
+          "failed": 0
+        }
+      },
+      "admissions": [
+        {
+          "id": "fusion-joint",
+          "phase": "initial",
+          "path": null,
+          "status": "admitted",
+          "recoveredEdits": 0
+        }
+      ]
+    },
+    {
+      "experiment": "V1146",
+      "arm": "small",
+      "calls": 1,
+      "newCostMicros": 4221,
+      "selectedPathCostMicros": 19635,
+      "testPassed": false,
+      "qualified": false,
+      "native": {},
+      "admissions": [
+        {
+          "id": "fusion-joint",
+          "phase": "initial",
+          "path": null,
+          "status": "rejected",
+          "recoveredEdits": 0,
+          "reason": "source_anchor_not_unique"
+        }
+      ]
+    }
+  ],
+  "artifacts": {
+    "grpc-drop-cursor-public_test.go.fixture": "b49d98d98d227e514a13f192c71081ecd5349a224dd5459438676a9e42cfd62c",
+    "grpc-drop-cursor-qualified.patch": "3a0059cebd7b607f49d1be932ae96b4842f347354a9b0a9775e8c226c961ab39",
+    "grpc-drop-cursor-shrink-regression.patch": "1f53e1c9abe93438ff84605f554e9cd97b32cebb4201eaecedc335c50f279b4b"
+  },
+  "qualification": {
+    "originalTests": 13,
+    "serialPublicTests": 7,
+    "overlapPublicTests": 10,
+    "finalPublicTests": 11,
+    "qualifiedArm": "V1146/self",
+    "sourceReview": "P0-P2 clear on reviewed scope; finite interleavings, not exhaustive concurrency"
+  },
+  "originalTaskComparison": {
+    "calls": 4,
+    "costMicros": 8111,
+    "qualifiedPolicies": 0
+  }
+}
