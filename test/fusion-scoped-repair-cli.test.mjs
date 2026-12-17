@@ -657,6 +657,7 @@ test('mentor configuration and both model prices are checked before base spendin
     f => { f.config.mentor.extra = true; },
     f => { f.config.mentor.maxRepairAttempts = 2; },
     f => { f.config.mentor.maxContextBytes = 511; },
+    f => { f.config.mentor.contextMode = 'truncate'; },
     f => { f.config.mentor.workerModel = 'example/unpriced'; },
   ]) {
     const f = await mentorFixture(t);
@@ -807,4 +808,18 @@ test('native mentor accepts a start and quote and forwards the derived range', a
   assert.equal(summary.costMicros, 80);
   assert.equal(summary.reviewStatus, 'findings');
   assert.equal(calls.length, 4);
+});
+
+
+test('mentor full-after config reaches the request and selection receipt', async t => {
+  const f = await mentorFixture(t), calls = [];
+  f.config.mentor.contextMode = 'prefer-full-after';
+  await writeJson(f.configPath, f.config);
+  await runScopedRepairFromConfig({...f, fetcher: mentorFetcher(body => {
+    assert.equal(JSON.parse(body.messages[1].content).context.coverage.kind, 'full-candidate');
+    return mentorResponse(body, {findings: []});
+  }, calls)});
+  const result = await json(join(f.outputDirectory, 'result.json'));
+  assert.deepEqual(result.mentor.context.selection, {requestedMode: 'prefer-full-after', selectedMode: 'full-after'});
+  assert.equal(calls.length, 3);
 });

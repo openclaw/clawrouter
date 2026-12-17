@@ -41,7 +41,8 @@ function lineWindow(source, offset, length, contextLines) {
 }
 
 /** Complete changed-region context or an explicit abstention; never truncate it. */
-export function boundedCandidateReviewContext(original, candidate, {maxBytes = 32768, contextLines = 3} = {}) {
+export function boundedCandidateReviewContext(original, candidate, {maxBytes = 32768, contextLines = 3, contextMode = 'changed-regions'} = {}) {
+  assert.ok(['changed-regions', 'prefer-full-after'].includes(contextMode), 'invalid_review_context_mode');
   assert.ok(Number.isSafeInteger(maxBytes) && maxBytes >= 512 && maxBytes <= 131072, 'invalid_review_context_limit');
   assert.ok(Number.isSafeInteger(contextLines) && contextLines >= 0 && contextLines <= 20, 'invalid_review_context_lines');
   const before = filesByPath(original), after = filesByPath(candidate);
@@ -63,8 +64,21 @@ export function boundedCandidateReviewContext(original, candidate, {maxBytes = 3
     after: edit ? lineWindow(current, edit.offsetUtf16, edit.replace.length, contextLines)
       : lineWindow(current, 0, current.length, 0)};
   });
+  let selection;
+  if (contextMode === 'prefer-full-after') {
+    const fullCoverage = {...coverage, kind: 'full-candidate', omittedUnchangedPaths: []};
+    const fullContext = {format: 'candidate-review-numbered-windows-v1', coverage: fullCoverage,
+      files: [...after].map(([path, content]) => {
+        const beforeWindow = files.find(file => file.path === path)?.before;
+        return {path, ...(beforeWindow ? {before: beforeWindow} : {}), after: lineWindow(content, 0, content.length, 0)};
+      })};
+    const fullBytes = Buffer.byteLength(JSON.stringify(fullContext));
+    selection = {requestedMode: contextMode, selectedMode: 'full-after'};
+    if (fullBytes <= maxBytes) return {status: 'ready', context: fullContext, bytes: fullBytes, selection};
+    selection = {...selection, selectedMode: 'changed-regions', fallbackReason: 'context-too-large'};
+  }
   const context = {format: 'candidate-review-numbered-windows-v1', coverage, files};
   const bytes = Buffer.byteLength(JSON.stringify(context));
-  return bytes <= maxBytes ? {status: 'ready', context, bytes}
-    : {status: 'too-large', requiredBytes: bytes, maxBytes, coverage};
+  return bytes <= maxBytes ? {status: 'ready', context, bytes, ...(selection ? {selection} : {})}
+    : {status: 'too-large', requiredBytes: bytes, maxBytes, coverage, ...(selection ? {selection} : {})};
 }

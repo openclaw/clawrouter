@@ -86,3 +86,36 @@ test('review labels preserve embedded pipes and exact CRLF content', () => {
   assert.equal(result.context.files[0].after.numberedContent, '1|1|original\r\n2|\tvalue | tail\r\n3|');
   assert.equal(result.context.files[0].after.numberedContent.split('\n').map(line => line.slice(line.indexOf('|') + 1)).join('\n'), files[0].content);
 });
+
+
+test('full-after includes distant state and unchanged files, with focused before windows', () => {
+  const original = [file('const cache = {};\n' + '// keep\n'.repeat(30) + 'old\n'), {path: 'other.js', content: '🦊|state\r\n'}];
+  const candidate = [{...original[0], content: original[0].content.replace('old', 'new')}, original[1]];
+  const ordinary = boundedCandidateReviewContext(original, candidate);
+  assert.deepEqual(ordinary, boundedCandidateReviewContext(original, candidate, {contextMode: 'changed-regions'}));
+  assert.equal(ordinary.selection, undefined);
+  const full = boundedCandidateReviewContext(original, candidate, {contextMode: 'prefer-full-after'});
+  assert.equal(full.selection.selectedMode, 'full-after');
+  assert.equal(full.context.coverage.kind, 'full-candidate');
+  assert.deepEqual(full.context.coverage.omittedUnchangedPaths, []);
+  assert.deepEqual(full.context.files[0].before, ordinary.context.files[0].before);
+  assert.equal(full.context.files[0].after.startLine, 1);
+  assert.match(full.context.files[0].after.numberedContent, /^1\|const cache = {};/);
+  assert.equal(full.context.files[1].before, undefined);
+  assert.equal(full.context.files[1].after.numberedContent, '1|🦊|state\r\n2|');
+  assert.equal(full.bytes, Buffer.byteLength(JSON.stringify(full.context)));
+});
+
+test('full-after falls back without truncation and preserves overflow abstention', () => {
+  const original = [file('🦊\n'.repeat(500) + 'old')], candidate = [file('🦊\n'.repeat(500) + 'new')];
+  const fallback = boundedCandidateReviewContext(original, candidate, {maxBytes: 900, contextMode: 'prefer-full-after'});
+  const ordinary = boundedCandidateReviewContext(original, candidate, {maxBytes: 900});
+  assert.deepEqual(fallback.context, ordinary.context);
+  assert.equal(fallback.selection.fallbackReason, 'context-too-large');
+  assert.equal(fallback.selection.selectedMode, 'changed-regions');
+  const huge = boundedCandidateReviewContext([file('old\n' + 'keep\n'.repeat(500) + 'old')],
+    [file('new\n' + 'keep\n'.repeat(500) + 'new')], {maxBytes: 900, contextMode: 'prefer-full-after'});
+  assert.equal(huge.status, 'too-large');
+  assert.equal(huge.context, undefined);
+  assert.throws(() => boundedCandidateReviewContext(original, candidate, {contextMode: 'truncate'}), /invalid_review_context_mode/);
+});
