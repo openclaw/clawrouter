@@ -228,8 +228,45 @@ def install_registration_bridge(source, names, mode='reference'):
     return digest(content.encode())
 
 
-def phase(stage, config, round_number, name):
-    if round_number not in ('1', '2') or name not in ('base', 'empty', 'reference', 'original', 'contract-negative', 'contract-reference', 'contract-noop', 'contract-broad'):
+def validate_candidate(manifest, config, arm):
+    if (not isinstance(manifest, dict) or manifest.get('schema') != 'fusion.sealed-go-pair.v1'
+            or manifest.get('instanceId') != config['instanceId']
+            or manifest.get('baseCommit') != config['baseCommit']
+            or set(manifest.get('artifacts', {})) != {'cheap', 'control'}
+            or arm not in ('cheap', 'control')):
+        raise ValueError('invalid_candidate_manifest')
+    candidate = manifest['artifacts'][arm]
+    files = candidate.get('files') if isinstance(candidate, dict) else None
+    if (not isinstance(files, list) or len(files) != 1 or not isinstance(files[0], dict)
+            or set(files[0]) != {'path', 'content'}
+            or files[0]['path'] != 'rest/handler/tracinghandler.go'
+            or not isinstance(files[0]['content'], str)
+            or len(files[0]['content'].encode()) > 65536):
+        raise ValueError('invalid_candidate_files')
+    return files
+
+
+def phase_mounts(result, source, modules, network):
+    # Test code owns only /work. Evidence stays outside every writable bind.
+    pairs = [(result / 'work', '/work', False), (source, '/work/source', True),
+             (modules, '/modules', True), (result / 'passwd', '/etc/passwd', True),
+             (network, '/network.cjs', True)]
+    args = []
+    for path, destination, readonly in pairs:
+        args += ['--mount', 'type=bind,src=' + str(path) + ',dst=' + destination
+                 + (',readonly' if readonly else '')]
+    return args
+
+
+def phase(stage, config, round_number, name, candidate=None):
+    candidate_kind = None
+    if candidate is not None:
+        arm, candidate_kind, candidate_files = candidate
+        if arm not in ('cheap', 'control') or candidate_kind not in ('original', 'canonical', 'public'):
+            raise ValueError('invalid_candidate_phase')
+        if name != 'candidate-' + arm + '-' + candidate_kind:
+            raise ValueError('candidate_phase_mismatch')
+    if round_number not in ('1', '2') or candidate is None and name not in ('base', 'empty', 'reference', 'original', 'contract-negative', 'contract-reference', 'contract-noop', 'contract-broad'):
         raise ValueError('invalid_phase')
     profile = json.loads((stage / 'profile.json').read_text())
     if profile['nativeSha256'] != digest(Path(__file__).read_bytes()) or profile['configSha256'] != digest(CONFIG.read_bytes()):
@@ -251,14 +288,21 @@ def phase(stage, config, round_number, name):
     for field, expected in config['patchSha256'].items():
         if digest(row[field].encode()) != expected:
             raise ValueError('patch_hash_mismatch')
-    for field in {'base': [], 'empty': ['test_patch'], 'reference': ['test_patch', 'fix_patch'], 'original': ['fix_patch'], 'contract-negative': [], 'contract-reference': ['fix_patch'], 'contract-noop': ['fix_patch'], 'contract-broad': ['fix_patch']}[name]:
+    patch_fields = (['test_patch'] if candidate_kind == 'canonical' else []) if candidate else {'base': [], 'empty': ['test_patch'], 'reference': ['test_patch', 'fix_patch'], 'original': ['fix_patch'], 'contract-negative': [], 'contract-reference': ['fix_patch'], 'contract-noop': ['fix_patch'], 'contract-broad': ['fix_patch']}[name]
+    for field in patch_fields:
         patch = result / (field + '.patch')
         patch.write_text(row[field])
         command(['git', 'apply', '--check', str(patch)], cwd=source)
         command(['git', 'apply', str(patch)], cwd=source)
+    if candidate is not None:
+        for item in candidate_files:
+            target = source / item['path']
+            if not target.is_file() or target.is_symlink():
+                raise ValueError('candidate_target_missing')
+            target.write_text(item['content'])
     bridge_hash = None
     api_hash = None
-    if name.startswith('contract-'):
+    if name.startswith('contract-') or candidate_kind == 'public':
         install_probe(source, ROOT / 'benchmarks/fusion/probes/gozero-trace-ignore_test.go',
                       config['publicContract']['sha256'])
         api_output = result / 'api-inspection'
@@ -279,7 +323,7 @@ def phase(stage, config, round_number, name):
     for path, expected in config['identitySourceFiles'].items():
         if materialized.get(path) != expected:
             raise ValueError('phase_identity_source_changed')
-    if name == 'original':
+    if name == 'original' or candidate_kind == 'original':
         for path, expected in files.items():
             if path.endswith('_test.go') or any(part in ('testdata', 'fixtures') for part in PurePosixPath(path).parts):
                 if materialized.get(path) != expected:
@@ -288,8 +332,10 @@ def phase(stage, config, round_number, name):
         raise ValueError('seed_changed')
     if digest(json.dumps(inventory(private / 'modules'), sort_keys=True).encode()) != profile['moduleCacheSha256']:
         raise ValueError('module_cache_changed')
-    shutil.copytree(private / 'seed', result / 'build')
-    (result / 'tmp').mkdir()
+    work = result / 'work'
+    work.mkdir()
+    shutil.copytree(private / 'seed', work / 'build')
+    (work / 'tmp').mkdir()
     uid, gid = os.getuid(), os.getgid()
     (result / 'passwd').write_text('root:x:0:0:root:/root:/bin/sh\n'
                                   + f'fixture:x:{uid}:{gid}:fixture:/work:/bin/sh\n')
@@ -300,11 +346,7 @@ def phase(stage, config, round_number, name):
             '--cap-add=NET_ADMIN', '--cap-add=SETUID', '--cap-add=SETGID', '--cap-add=SETPCAP',
             '--security-opt=no-new-privileges', '--cpus=2', '--memory=2g', '--pids-limit=256',
             '--user=0:0', '--tmpfs=/tmp:rw,nosuid,size=256m',
-            '--mount', 'type=bind,src=' + str(result) + ',dst=/work',
-            '--mount', 'type=bind,src=' + str(source) + ',dst=/work/source,readonly',
-            '--mount', 'type=bind,src=' + str(private / 'modules') + ',dst=/modules,readonly',
-            '--mount', 'type=bind,src=' + str(result / 'passwd') + ',dst=/etc/passwd,readonly',
-            '--mount', 'type=bind,src=' + str(network) + ',dst=/network.cjs,readonly',
+            *phase_mounts(result, source, private / 'modules', network),
             '-w', '/work/source']
     for key, value in {'HOME': '/work', 'TMPDIR': '/work/tmp', 'GOCACHE': '/work/build',
                        'GOMODCACHE': '/modules', 'GOTOOLCHAIN': 'local', 'CGO_ENABLED': '0',
@@ -312,7 +354,7 @@ def phase(stage, config, round_number, name):
                        'FIXTURE_UID': str(uid), 'FIXTURE_GID': str(gid)}.items():
         args += ['-e', key + '=' + value]
     test_command = 'node /network.cjs; go version; timeout --signal=KILL 300s go test -json -v -vet=off -count=1 '
-    test_command += '-run ^TestFusionTraceIgnore$ ./rest' if name.startswith('contract-') else './...'
+    test_command += '-run ^TestFusionTraceIgnore$ ./rest' if name.startswith('contract-') or candidate_kind == 'public' else './...'
     args += [profile['image'], 'sh', '-ec',
              'ip link add dummy0 type dummy; ip addr add 192.0.2.1/32 dev dummy0; ip link set dummy0 up; '
              f'exec setpriv --reuid={uid} --regid={gid} --clear-groups --inh-caps=-all --ambient-caps=-all '
@@ -325,12 +367,13 @@ def phase(stage, config, round_number, name):
     write_json(result / 'receipt.json', {'round': int(round_number), 'phase': name,
                'exitCode': code, 'elapsedMs': round((time.monotonic() - started) * 1000),
                'profileSha256': digest((stage / 'profile.json').read_bytes()),
+               'candidateFilesSha256': digest(json.dumps(candidate_files, sort_keys=True, ensure_ascii=False, separators=(',', ':')).encode()) if candidate else None,
                'apiInspectionSha256': api_hash, 'bridgeSha256': bridge_hash,
                'stdoutSha256': digest((result / 'stdout').read_bytes()),
                'stderrSha256': digest((result / 'stderr').read_bytes()),
                'sourceUnchanged': True, 'sourceReadOnly': True, 'network': 'none', 'cleanupVerified': True})
     # The build clone is disposable after its result; the seed remains untouched.
-    shutil.rmtree(result / 'build')
+    shutil.rmtree(work / 'build')
 
 
 if __name__ == '__main__':
@@ -341,5 +384,12 @@ if __name__ == '__main__':
         prepare(target, cfg)
     elif operation == 'phase' and len(rest) == 2:
         phase(target, cfg, *rest)
+    elif operation == 'candidate' and len(rest) == 4:
+        arm, kind, manifest_path, expected = rest
+        data = Path(manifest_path).read_bytes()
+        if digest(data) != expected:
+            raise ValueError('candidate_manifest_changed')
+        files = validate_candidate(json.loads(data), cfg, arm)
+        phase(target, cfg, '1', 'candidate-' + arm + '-' + kind, (arm, kind, files))
     else:
         raise ValueError('invalid_operation')

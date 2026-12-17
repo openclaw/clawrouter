@@ -2,6 +2,12 @@ name: Fusion hosted Go qualification
 
 on:
   workflow_dispatch:
+    inputs:
+      candidate_manifest:
+        description: Optional sealed pair under benchmarks/fusion/candidates
+        required: false
+        default: ''
+        type: string
 
 permissions:
   contents: read
@@ -24,11 +30,18 @@ jobs:
           node-version: 24.22.1
       - name: Check runner and frozen qualification contracts
         run: |
-          node --test test/fusion-hosted-go-qualification.test.mjs
+          node --test test/fusion-hosted-go-qualification.test.mjs test/fusion-hosted-go-candidates.test.mjs
           python3 -m unittest discover -s test -p 'fusion_hosted_go_native_test.py'
           GOTOOLCHAIN=local GOPROXY=off go test scripts/fusion-go-trace-api.go scripts/fusion-go-trace-api_test.go
       - name: Qualify original tests and tracing behavior offline
-        run: node scripts/fusion-hosted-go-qualification.mjs "$RUNNER_TEMP/fusion-hosted-go"
+        env:
+          CANDIDATE_MANIFEST: ${{ inputs.candidate_manifest }}
+        run: |
+          if [ -z "$CANDIDATE_MANIFEST" ]; then
+            node scripts/fusion-hosted-go-qualification.mjs "$RUNNER_TEMP/fusion-hosted-go"
+          else
+            node scripts/fusion-hosted-go-candidates.mjs "$RUNNER_TEMP/fusion-hosted-go" "$CANDIDATE_MANIFEST"
+          fi
       - name: Preserve bounded reports without raw test output
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Grade sealed Fusion Go candidate pairs against original, public and canonical tests on one qualified hosted runtime.
+
 - Let Fusion source discovery use bounded, explicitly declared public requirements alongside unchanged issue inputs.
 
 - Require hosted Fusion tracing probes to reject the original source and pass the reference after both full Go qualification rounds.
