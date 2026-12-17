@@ -324,6 +324,36 @@ gate. Freeze the probe and its budget in the experiment protocol and keep the
 probe visible to every model arm. Early rejection timing is not evidence of
 end-to-end savings until a live comparison confirms it.
 
+To reuse checks for behavior that already works, create a qualified preservation
+precheck before model dispatch:
+
+```js
+import {createPreservationPrecheck, verifyPublicCandidate} from '../scripts/fusion-public-verification.mjs';
+
+const precheck = createPreservationPrecheck({
+  testsSha256: frozenSuite.sha256,
+  expectedTests: frozenSuite.count,
+  baseline: originalReceipt,
+  reference: referenceReceipt,
+  test: opened => runPreservationTests(opened, frozenSuite),
+});
+const checked = await verifyPublicCandidate({...verificationOptions, precheck});
+```
+
+Each preservation receipt must contain `testsSha256`, `valid`, `passed`, `tests`,
+`failed`, `skipped` and `cancelled`. The original and reference implementations
+must both pass the exact frozen suite with no skips or cancellations. Candidate
+receipts must identify that same suite and complete every expected test;
+contradictory or incomplete receipts throw instead of becoming ordinary test
+failures. A complete failing candidate receipt stops the full task checks and
+compiler. A passing preservation suite still requires both later gates.
+
+These are caller-owned native receipts, not model verdicts. The runner must bind
+`testsSha256` to the test bytes it executes and retain its source, execution and
+cleanup evidence. This helper validates the receipt contract; it does not run
+tests or establish their provenance. Adding checks after observing a candidate
+is development work, not a fresh benchmark result.
+
 Pass the helper's qualified `runtimePassed` and `compiler.passed` to the
 caller-side verified workflow as `runtimePassed` and `compilerPassed`,
 respectively. Do not use the raw `tests.passed` flag; it omits count, validity and

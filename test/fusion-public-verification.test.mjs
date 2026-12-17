@@ -1,8 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { verifyPublicCandidate } from '../scripts/fusion-public-verification.mjs';
+import { createPreservationPrecheck, verifyPublicCandidate } from '../scripts/fusion-public-verification.mjs';
 
 const passed = { valid: true, passed: true, skipped: 0, tests: 3 };
+const preservation = {...passed, testsSha256: 'a'.repeat(64), failed: 0, cancelled: 0};
+const preservationOptions = test => ({testsSha256: preservation.testsSha256, expectedTests: 3,
+  baseline: {...preservation}, reference: {...preservation}, test});
 function fixture(verdict = passed, compilation = { passed: true }) {
   const calls = [], box = { close: async () => { calls.push('close'); } };
   return { calls, options: { expectedTests: 3,
@@ -86,6 +89,82 @@ test('precheck errors close the owned sandbox and invalid callbacks never open o
     const invalid = fixture();
     await assert.rejects(verifyPublicCandidate({ ...invalid.options, precheck }), /invalid_precheck/);
     assert.deepEqual(invalid.calls, []);
+  }
+});
+
+test('preservation suites must pass both implementations before opening candidates', () => {
+  for (const role of ['baseline', 'reference']) {
+    for (const patch of [{passed: false, failed: 1}, {valid: false}, {testsSha256: 'b'.repeat(64)},
+      {tests: 2}, {skipped: 1}, {cancelled: 1}, {failed: undefined}, {failed: -1},
+      {failed: 4}, {failed: 0.5}, {passed: false}, {failed: 1}]) {
+      const options = preservationOptions(() => assert.fail('unexpected test'));
+      Object.assign(options[role], patch);
+      assert.throws(() => createPreservationPrecheck(options), /preservation/);
+    }
+  }
+  for (const patch of [{testsSha256: ''}, {testsSha256: 'not-a-digest'},
+    {expectedTests: 0}, {expectedTests: 1.5}, {test: null}]) {
+    assert.throws(() => createPreservationPrecheck({...preservationOptions(() => preservation), ...patch}),
+      /invalid_preservation_precheck/);
+  }
+});
+
+test('a preservation regression skips the full suite and compilation', async () => {
+  const f = fixture();
+  const precheck = createPreservationPrecheck(preservationOptions(async opened => {
+    assert.equal(opened.runtime, 'pinned'); f.calls.push('preservation');
+    return {...preservation, passed: false, failed: 1};
+  }));
+  const result = await verifyPublicCandidate({...f.options, precheck});
+  assert.deepEqual(f.calls, ['open', 'preservation', 'close']);
+  assert.equal(result.precheck.failed, 1);
+  assert.equal(result.runtimePassed, false);
+  assert.equal(result.compiler.skipped, true);
+});
+
+test('a passing preservation suite still requires the complete task suite and compiler', async () => {
+  const f = fixture();
+  const options = preservationOptions(async () => {f.calls.push('preservation'); return {...preservation};});
+  const precheck = createPreservationPrecheck(options);
+  options.testsSha256 = 'b'.repeat(64);
+  options.expectedTests = 99;
+  options.baseline.passed = false;
+  options.reference.testsSha256 = options.testsSha256;
+  const result = await verifyPublicCandidate({...f.options, precheck});
+  assert.deepEqual(f.calls, ['open', 'preservation', 'test', 'compile', 'close']);
+  assert.deepEqual(result.precheck, preservation);
+  assert.equal(result.runtimePassed, true);
+  assert.equal(result.compiler.passed, true);
+});
+
+test('incomplete preservation receipts propagate after closing the candidate', async () => {
+  for (const receipt of [null, {}, {...preservation, tests: 2}, {...preservation, testsSha256: 'b'.repeat(64)},
+    {...preservation, skipped: 1}, {...preservation, cancelled: 1}, {...preservation, passed: true, failed: 1}]) {
+    const f = fixture();
+    const precheck = createPreservationPrecheck(preservationOptions(async () => receipt));
+    await assert.rejects(verifyPublicCandidate({...f.options, precheck}), /invalid_preservation_receipt/);
+    assert.deepEqual(f.calls, ['open', 'close']);
+  }
+});
+
+test('preservation validation reads each receipt field once before trusting its verdict', async () => {
+  for (const role of ['baseline', 'reference', 'candidate']) {
+    const counts = {}, receipt = {};
+    for (const [key, value] of Object.entries({...preservation, passed: false, failed: 1})) {
+      Object.defineProperty(receipt, key, {get() {
+        counts[key] = (counts[key] ?? 0) + 1;
+        return key === 'passed' && counts[key] > 1 ? true : value;
+      }});
+    }
+    const options = preservationOptions(async () => receipt);
+    if (role === 'candidate') {
+      const precheck = createPreservationPrecheck(options);
+      assert.equal((await precheck({})).passed, false);
+    } else {
+      options[role] = receipt;
+      assert.throws(() => createPreservationPrecheck(options), /preservation_.*_failed/);
+    }
+    assert.deepEqual(counts, Object.fromEntries(Object.keys(preservation).map(key => [key, 1])));
   }
 });
 
