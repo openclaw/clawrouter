@@ -59,6 +59,35 @@ class Archives(unittest.TestCase):
 
 
 class ContainerCleanup(unittest.TestCase):
+    def test_creation_receipt_failure_removes_only_the_created_container(self):
+        from unittest.mock import patch
+        calls = []
+        container = 'a' * 64
+        write_json = native.write_json
+
+        def command(args, **kwargs):
+            calls.append(args)
+            if args[1] == 'create':
+                return container.encode()
+            return b''
+
+        def write(path, value):
+            if path.name == 'created.json':
+                raise OSError('creation receipt failed')
+            write_json(path, value)
+
+        with tempfile.TemporaryDirectory() as tmp, patch.object(native, 'command', command), \
+                patch.object(native, 'write_json', write), patch.object(native.subprocess, 'run') as start:
+            output = Path(tmp) / 'run'
+            with self.assertRaisesRegex(OSError, 'creation receipt failed'):
+                native.run_container(['image', 'true'], output, 1, [])
+            start.assert_not_called()
+            self.assertEqual([args for args in calls if args[1] == 'rm'],
+                             [['docker', 'rm', '-f', container]])
+            self.assertTrue((output / 'creation-intent.json').exists())
+            self.assertFalse((output / 'created.json').exists())
+            self.assertEqual(json.loads((output / 'removed.json').read_text())['containerId'], container)
+
     def test_timeout_removes_only_the_created_container(self):
         from unittest.mock import patch
         calls = []

@@ -46,8 +46,8 @@ def run_container(args, output, timeout, readonly):
     container = command(['docker', 'create', '--name', name, *args]).decode().strip()
     if len(container) != 64 or any(c not in '0123456789abcdef' for c in container):
         raise ValueError('container_identity_unknown')
-    write_json(output / 'created.json', {'name': name, 'containerId': container})
     try:
+        write_json(output / 'created.json', {'name': name, 'containerId': container})
         mounts = json.loads(command(['docker', 'inspect', '--format', '{{json .Mounts}}', container]))
         for destination in readonly:
             if not any(m['Destination'] == destination and m['RW'] is False for m in mounts):
