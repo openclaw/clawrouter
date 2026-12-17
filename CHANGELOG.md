@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Allow opt-in normalization of leading indentation in Fusion critic quotes while retaining exact source ranges and revision evidence.
+
 - Clarify that line-number display labels must be omitted from Fusion line-range replacement text.
 
 - Support line-range edits in Fusion mentor revisions, using the same validated boundaries as scoped drafts.

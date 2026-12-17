@@ -658,6 +658,7 @@ test('mentor configuration and both model prices are checked before base spendin
     f => { f.config.mentor.maxRepairAttempts = 2; },
     f => { f.config.mentor.maxContextBytes = 511; },
     f => { f.config.mentor.contextMode = 'truncate'; },
+    f => { f.config.mentor.normalizeFindingIndentation = 'true'; },
     f => { f.config.mentor.workerModel = 'example/unpriced'; },
   ]) {
     const f = await mentorFixture(t);
@@ -878,4 +879,23 @@ test('CLI line-range settings also apply to mentor revisions', async t => {
   const result = await json(join(f.outputDirectory, 'result.json'));
   assert.equal(result.files.find(file => file.path === 'a.txt').content, 'better\n');
   assert.equal(result.files.find(file => file.path === 'b.txt').content, 'fixed\n');
+});
+
+
+test('CLI forwards optional finding indentation normalization with canonical source quotes', async t => {
+  const f = await mentorFixture(t), calls = [];
+  f.config.mentor.normalizeFindingIndentation = true;
+  await writeJson(f.configPath, f.config);
+  const summary = await runScopedRepairFromConfig({...f, fetcher: mentorFetcher((body, name) => {
+    if (name === 'grounded_review') return mentorResponse(body, {findings: [
+      {path: 'a.txt', startLine: 1, quote: '  fixed', reason: 'Use the better form.'},
+    ]});
+    assert.equal(JSON.parse(body.messages[1].content).findings[0].quote, 'fixed');
+    return mentorResponse(body, {edits: [{path: 'a.txt', startLine: 1, search: 'fixed\n', replace: 'better\n'}]});
+  }, calls)});
+  assert.equal(summary.passed, true);
+  assert.equal(calls.length, 4);
+  const result = await json(join(f.outputDirectory, 'result.json'));
+  assert.equal(result.mentor.admissions[0].normalizedQuotes, 1);
+  assert.equal(result.files[0].content, 'better\n');
 });

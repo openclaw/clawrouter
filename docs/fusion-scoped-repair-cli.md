@@ -193,7 +193,7 @@ only the content, without the label. The model returns `path`, `startLine`,
 checking the entire span against the visible candidate. Unchanged files and distant
 unchanged lines may be omitted. With no changes, it receives the complete editable
 candidate. This is partial source review: dependencies and read-only context are
-not included. Every finding must quote exact, visible candidate lines. There are
+not included. By default, every finding must quote exact, visible candidate lines. There are
 at most four findings; an ungrounded or malformed review is rejected. The full
 serialized mentor request, including instructions, schema and provider wire
 transformations, must fit
@@ -223,7 +223,8 @@ applies to those revisions. The library exposes the same `editFormat` and
 `preserveLineBoundaries` options on `runGatewayMentoredRepair`. Omission keeps
 anchored revisions; `completeLineIndentation` remains anchored-only. Both formats
 retain source digests, path/range validation and complete post-revision checks.
-The critic's findings still require exact quotes from visible candidate lines.
+The critic's findings still require quotes from visible candidate lines, subject
+to the optional indentation normalization described below.
 
 An empty review skips the revision worker. A rejected review also skips it, but
 is explicitly reported as `reviewStatus: "rejected"`, not review success. The
@@ -242,3 +243,16 @@ reasoning efforts above apply only to mentor-stage calls; its deadline uses the
 configured `options.deadlineMs` afresh, defaulting to five minutes. Existing jobs
 without `mentor` keep their current behavior. This option has offline integration
 coverage; no live quality or cost improvement is claimed by these tests.
+
+
+### Critic quote indentation
+
+`mentor.normalizeFindingIndentation: true` optionally accepts a critic quote
+whose leading spaces or tabs differ from the candidate. Every other character
+must match at the declared file and line range inside the visible review window.
+The revision receives the exact candidate text, and the review admission records
+`normalizedQuotes`. This does not relocate findings, accept partial lines, or
+change internal/trailing whitespace. The default remains exact quote matching.
+
+Use this only to recover formatting errors in otherwise grounded findings.
+Compiler and test verification still decide whether the resulting repair passes.

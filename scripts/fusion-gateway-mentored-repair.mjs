@@ -20,7 +20,7 @@ const findingsSchema = paths => ({type: 'object', additionalProperties: false, r
     }}},
 }});
 
-function groundedFindings(value, files, context) {
+function groundedFindings(value, files, context, normalizeIndentation) {
   if (!object(value) || Object.keys(value).join(',') !== 'findings' || !Array.isArray(value.findings)
     || value.findings.length > 4) return null;
   const seen = new Set(), grounded = [];
@@ -35,12 +35,19 @@ function groundedFindings(value, files, context) {
     const window = context.files.find(file => file.path === finding.path)?.after;
     if (!file || !window || finding.startLine < window.startLine || endLine > window.endLine) return null;
     const lines = file.content.split('\n');
-    if (endLine > lines.length || lines.slice(finding.startLine - 1, endLine).join('\n') !== finding.quote
-      || !finding.quote.trim() && file.content !== '') return null;
+    if (endLine > lines.length || !finding.quote.trim() && file.content !== '') return null;
+    const sourceLines = lines.slice(finding.startLine - 1, endLine), quote = sourceLines.join('\n');
+    if (quote !== finding.quote) {
+      // Normalize only leading horizontal whitespace at the declared visible range.
+      // The revision receives the actual source quote, never the model's approximation.
+      const quotedLines = finding.quote.split('\n');
+      if (!normalizeIndentation || Buffer.byteLength(quote) > 8192 || sourceLines.some((line, index) =>
+        line.replace(/^[ \t]*/, '') !== quotedLines[index].replace(/^[ \t]*/, ''))) return null;
+    }
     const key = JSON.stringify([finding.path, finding.startLine, endLine]);
     if (seen.has(key)) return null;
     seen.add(key);
-    grounded.push({...structuredClone(finding), endLine});
+    grounded.push({...structuredClone(finding), quote, endLine});
   }
   return grounded;
 }
@@ -50,13 +57,14 @@ export async function runGatewayMentoredRepair({transport, pricing, ledger, tria
   initialCostMicros = 0, instruction, models, expectedTests, verify, maxContextBytes = 32768, contextMode = 'changed-regions',
   maxCompletionTokens = 8192, mentorReasoningEffort = 'low', workerReasoningEffort = 'medium',
   maxRepairAttempts = 1, relocateUniqueSearch = false, completeLineIndentation = false, reviewFailedCandidate = false,
-  editFormat = 'anchored', preserveLineBoundaries = false,
+  editFormat = 'anchored', preserveLineBoundaries = false, normalizeFindingIndentation = false,
   deadlineMs = 300000, signal}) {
   const source = structuredClone(originals), candidate = structuredClone(files), scope = structuredClone(task);
   if (typeof instruction !== 'string' || !instruction.trim() || Buffer.byteLength(instruction) > 32768
     || !object(models) || typeof verify !== 'function' || !Number.isSafeInteger(expectedTests) || expectedTests < 1
     || !Number.isSafeInteger(maxCompletionTokens) || maxCompletionTokens < 1 || maxCompletionTokens > 32768
     || ![mentorReasoningEffort, workerReasoningEffort].every(value => value === null || ['none', 'minimal', 'low', 'medium', 'high', 'xhigh'].includes(value))
+    || typeof normalizeFindingIndentation !== 'boolean'
     || !['anchored', 'line-range'].includes(editFormat) || typeof preserveLineBoundaries !== 'boolean'
     || preserveLineBoundaries && editFormat !== 'line-range' || completeLineIndentation && editFormat !== 'anchored'
     || typeof relocateUniqueSearch !== 'boolean' || typeof completeLineIndentation !== 'boolean' || typeof reviewFailedCandidate !== 'boolean'
@@ -170,9 +178,11 @@ export async function runGatewayMentoredRepair({transport, pricing, ledger, tria
           // Reuse this exact wire request after checking its size; do not prepare it twice.
           preparedHandle = handle;
           const called = await call(stage, body, callSignal), parsed = decode(called.receipt, stage);
-          const grounded = groundedFindings(parsed, artifact, view.context);
+          const grounded = groundedFindings(parsed, artifact, view.context, normalizeFindingIndentation);
           admissions.push({stage, status: grounded === null ? 'rejected' : 'admitted',
-            ...(grounded === null ? {reason: 'ungrounded_findings'} : {findings: grounded.length})});
+            ...(grounded === null ? {reason: 'ungrounded_findings'} : {findings: grounded.length,
+              ...(normalizeFindingIndentation ? {normalizedQuotes: grounded.filter((finding, index) =>
+                finding.quote !== parsed.findings[index].quote).length} : {})})});
           findingCount = grounded?.length ?? 0;
           return {findings: grounded, costMicros: called.costMicros};
         }
