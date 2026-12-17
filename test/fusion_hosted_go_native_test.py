@@ -148,3 +148,44 @@ class RegistrationBridge(unittest.TestCase):
                 self.assertEqual('"/healthz/extra"' in source, mode == 'broad')
                 with self.assertRaisesRegex(ValueError, 'public_bridge_already_exists'):
                     native.install_registration_bridge(root, ['Quiet'], mode)
+
+
+class CandidateFiles(unittest.TestCase):
+    def manifest(self):
+        item = {'files': [{'path': 'rest/handler/tracinghandler.go', 'content': 'package handler\n'}]}
+        return {'schema': 'fusion.sealed-go-pair.v1', 'instanceId': 'task', 'baseCommit': 'base',
+                'artifacts': {'cheap': item, 'control': item}}
+
+    def test_exact_existing_source_only(self):
+        config = {'instanceId': 'task', 'baseCommit': 'base'}
+        self.assertEqual(len(native.validate_candidate(self.manifest(), config, 'cheap')), 1)
+        for path in ['../escape', 'rest/handler/tracinghandler_test.go', 'rest/other.go']:
+            value = self.manifest()
+            value['artifacts']['cheap']['files'][0]['path'] = path
+            with self.assertRaisesRegex(ValueError, 'invalid_candidate_files'):
+                native.validate_candidate(value, config, 'cheap')
+
+    def test_wrong_task_and_oversized_source_rejected(self):
+        config = {'instanceId': 'task', 'baseCommit': 'base'}
+        value = self.manifest()
+        value['baseCommit'] = 'changed'
+        with self.assertRaisesRegex(ValueError, 'invalid_candidate_manifest'):
+            native.validate_candidate(value, config, 'cheap')
+        value = self.manifest()
+        value['artifacts']['cheap']['files'][0]['content'] = '界' * 65536
+        with self.assertRaisesRegex(ValueError, 'invalid_candidate_files'):
+            native.validate_candidate(value, config, 'cheap')
+
+
+class EvidenceIsolation(unittest.TestCase):
+    def test_only_nested_workspace_is_writable(self):
+        result = Path('/stage/private/candidate')
+        args = native.phase_mounts(result, result / 'source', Path('/stage/modules'), Path('/runner/network.cjs'))
+        mounts = [dict(part.split('=', 1) if '=' in part else (part, True) for part in value.split(','))
+                  for value in args[1::2]]
+        writable = [mount for mount in mounts if not mount.get('readonly')]
+        self.assertEqual(writable, [{'type': 'bind', 'src': str(result / 'work'), 'dst': '/work'}])
+        for name in ['stdout', 'stderr', 'receipt.json', 'api-inspection']:
+            evidence = result / name
+            self.assertFalse(any(evidence.is_relative_to(Path(mount['src'])) for mount in writable))
+        self.assertTrue(next(m for m in mounts if m['dst'] == '/work/source')['readonly'])

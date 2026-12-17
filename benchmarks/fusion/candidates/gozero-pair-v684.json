@@ -1,0 +1,28 @@
+{
+  "schema": "fusion.sealed-go-pair.v1",
+  "instanceId": "zeromicro__go-zero-2363",
+  "baseCommit": "6078bf1a049acc7b95ca2cecef6944269509f88e",
+  "selectionSha256": "f4ec39b6af057daa270957cc5a72e7250354617d388944675b4b64723990edcd",
+  "artifacts": {
+    "cheap": {
+      "files": [
+        {
+          "path": "rest/handler/tracinghandler.go",
+          "content": "package handler\n\nimport (\n\t\"net/http\"\n\t\"sync\"\n\n\t\"github.com/zeromicro/go-zero/core/trace\"\n\t\"go.opentelemetry.io/otel\"\n\t\"go.opentelemetry.io/otel/propagation\"\n\tsemconv \"go.opentelemetry.io/otel/semconv/v1.4.0\"\n\toteltrace \"go.opentelemetry.io/otel/trace\"\n)\n\nvar (\n\texcludedTracingPathsMu sync.RWMutex\n\texcludedTracingPaths   = make(map[string]struct{})\n)\n\n// ExcludeTracingPaths excludes the given exact span names from tracing.\nfunc ExcludeTracingPaths(paths ...string) {\n\texcludedTracingPathsMu.Lock()\n\tdefer excludedTracingPathsMu.Unlock()\n\n\tfor _, path := range paths {\n\t\texcludedTracingPaths[path] = struct{}{}\n\t}\n}\n// TracingHandler return a middleware that process the opentelemetry.\nfunc TracingHandler(serviceName, path string) func(http.Handler) http.Handler {\n\treturn func(next http.Handler) http.Handler {\n\t\tpropagator := otel.GetTextMapPropagator()\n\t\ttracer := otel.GetTracerProvider().Tracer(trace.TraceName)\n\n\t\treturn http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {\n\t\t\tspanName := path\n\t\t\tif len(spanName) == 0 {\n\t\t\t\tspanName = r.URL.Path\n\t\t\t}\n\n\t\t\texcludedTracingPathsMu.RLock()\n\t\t\t_, excluded := excludedTracingPaths[spanName]\n\t\t\texcludedTracingPathsMu.RUnlock()\n\t\t\tif excluded {\n\t\t\t\tnext.ServeHTTP(w, r)\n\t\t\t\treturn\n\t\t\t}\n\n\t\t\tctx := propagator.Extract(r.Context(), propagation.HeaderCarrier(r.Header))\n\t\t\tspanCtx, span := tracer.Start(\t\t\t\tctx,\n\t\t\t\tspanName,\n\t\t\t\toteltrace.WithSpanKind(oteltrace.SpanKindServer),\n\t\t\t\toteltrace.WithAttributes(semconv.HTTPServerAttributesFromHTTPRequest(\n\t\t\t\t\tserviceName, spanName, r)...),\n\t\t\t)\n\t\t\tdefer span.End()\n\n\t\t\t// convenient for tracking error messages\n\t\t\tpropagator.Inject(spanCtx, propagation.HeaderCarrier(w.Header()))\n\t\t\tnext.ServeHTTP(w, r.WithContext(spanCtx))\n\t\t})\n\t}\n}\n"
+        }
+      ],
+      "filesSha256": "d464526b4e048b96ccea11c23088500dc5ed873375ad08bd5325f149935e49ea",
+      "publicPassed": true
+    },
+    "control": {
+      "files": [
+        {
+          "path": "rest/handler/tracinghandler.go",
+          "content": "package handler\n\nimport (\n\t\"net/http\"\n\t\"sync\"\n\n\t\"github.com/zeromicro/go-zero/core/trace\"\n\t\"go.opentelemetry.io/otel\"\n\t\"go.opentelemetry.io/otel/propagation\"\n\tsemconv \"go.opentelemetry.io/otel/semconv/v1.4.0\"\n\toteltrace \"go.opentelemetry.io/otel/trace\"\n)\n\nvar excludedTraceSpanNames sync.Map\n\n// ExcludeTraceSpanNames registers exact span names to exclude from tracing.\n// Names match the configured route path, or the request URL path when no route\n// path is configured. It is safe to call while requests are being served.\nfunc ExcludeTraceSpanNames(names ...string) {\n\tfor _, name := range names {\n\t\texcludedTraceSpanNames.Store(name, struct{}{})\n\t}\n}\n\n// TracingHandler return a middleware that process the opentelemetry.\nfunc TracingHandler(serviceName, path string) func(http.Handler) http.Handler {\n\treturn func(next http.Handler) http.Handler {\n\t\tpropagator := otel.GetTextMapPropagator()\n\t\ttracer := otel.GetTracerProvider().Tracer(trace.TraceName)\n\n\t\treturn http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {\n\t\t\tspanName := path\n\t\t\tif len(spanName) == 0 {\n\t\t\t\tspanName = r.URL.Path\n\t\t\t}\n\t\t\tif _, excluded := excludedTraceSpanNames.Load(spanName); excluded {\n\t\t\t\tnext.ServeHTTP(w, r)\n\t\t\t\treturn\n\t\t\t}\n\n\t\t\tctx := propagator.Extract(r.Context(), propagation.HeaderCarrier(r.Header))\n\t\t\tspanCtx, span := tracer.Start(\n\t\t\t\tctx,\n\t\t\t\tspanName,\n\t\t\t\toteltrace.WithSpanKind(oteltrace.SpanKindServer),\n\t\t\t\toteltrace.WithAttributes(semconv.HTTPServerAttributesFromHTTPRequest(\n\t\t\t\t\tserviceName, spanName, r)...),\n\t\t\t)\n\t\t\tdefer span.End()\n\n\t\t\t// convenient for tracking error messages\n\t\t\tpropagator.Inject(spanCtx, propagation.HeaderCarrier(w.Header()))\n\t\t\tnext.ServeHTTP(w, r.WithContext(spanCtx))\n\t\t})\n\t}\n}\n"
+        }
+      ],
+      "filesSha256": "8d8a874c02b9ba103de5fba6ecd8f8ca44e8a80bcedb241c1f333dd1eed88deb",
+      "publicPassed": true
+    }
+  }
+}
