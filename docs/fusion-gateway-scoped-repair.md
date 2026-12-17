@@ -280,3 +280,8 @@ only when a candidate was admitted and received conclusive failing verification.
 Its normal `files` field stays null; the failed candidate is input for another
 repair step, not accepted output. Unadmitted responses and incomplete verification
 do not produce this handoff. The CLI uses it for `mentor.when: "failed"`.
+
+Scoped cascade steps preserve the current complete candidate’s compiler verdict
+when runtime checks fail. A test rejection still returns `passed:false` and
+`files:null`; it does not turn a compiled candidate into a compilation failure.
+A later incomplete repair batch cannot reuse an earlier compiler verdict.

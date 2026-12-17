@@ -2115,3 +2115,43 @@ test('standalone preflight binds the joint request without dispatching or reserv
   assert.equal(state.ledger.attempts[0].gateway.requestSha256, preflight.requests[0].requestSha256);
   assert.deepEqual(state.requests[0].prompt.editableFiles.map(file => file.path), state.config.task.editPaths);
 });
+
+
+test('scoped cascade distinguishes passing compilation from rejected tests', async () => {
+  for (const tests of [
+    {valid: true, passed: false, assertions: 2, compilerPassed: true},
+    {kind: 'runtime-failed', valid: true, passed: false, assertions: 0, compilerPassed: true},
+  ]) {
+    const state = setup({verify: () => tests});
+    const result = await runGatewayScopedRepair({...state.config, initialOnly: true, requireCompilerVerification: true});
+    assert.equal(result.passed, false);
+    assert.equal(result.files, null);
+    assert.equal(result.steps.length, 1);
+    assert.equal(result.steps[0].compilerPassed, true);
+    assert.equal(result.steps[0].runtimePassed, false);
+    assert.equal(result.costMicros, 10);
+    assert.equal(state.requests.length, 2);
+  }
+});
+
+test('failed scoped compilation still reports a failed compiler step', async () => {
+  const state = setup({verify: () => ({kind: 'compile-failed', valid: true, passed: false, assertions: 0, compilerPassed: false})});
+  const result = await runGatewayScopedRepair({...state.config, initialOnly: true, requireCompilerVerification: true});
+  assert.equal(result.steps[0].compilerPassed, false);
+  assert.equal(result.steps[0].runtimePassed, false);
+  assert.equal(result.files, null);
+});
+
+test('a rejected repair batch cannot inherit a previous candidate compiler verdict', async () => {
+  const state = setup({answer: (request, call) => call === 3 ? response('{"edits":[{"path":"foreign.js","startLine":1,"search":"broken","replace":"fixed"}]}')
+    : response(JSON.stringify({edits: request.prompt.editableFiles.map(file => edit(file.path))})),
+    verify: () => ({valid: true, passed: false, assertions: 2, compilerPassed: true,
+      workerRepair: {path: 'first.js', feedback: 'repair the failing assertion'}})});
+  const result = await runGatewayScopedRepair({...state.config, initialOnly: true, requireCompilerVerification: true,
+    repairWorkerOnTestFailure: true});
+  assert.equal(result.files, null);
+  assert.equal(result.passed, false);
+  assert.equal(state.checked.length, 1);
+  assert.equal(result.steps[0].compilerPassed, false);
+  assert.equal(state.requests.length, 3);
+});
