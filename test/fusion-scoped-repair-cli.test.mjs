@@ -1517,7 +1517,7 @@ test('failed-only mentor preserves an unknown review charge and stops', async t 
 });
 
 
-for (const [failed, cap] of [[false, 32768], [true, 32768], [false, 512]]) test(`Go mentor context uses the current ${failed ? 'failed' : 'passing'} candidate within ${cap} bytes`, async t => {
+for (const [failed, cap, review] of [[false, 32768, true], [true, 32768, true], [false, 512, true], [false, 32768, false]]) test(`Go context reaches the ${failed ? 'failed' : 'passing'} candidate within ${cap} bytes (mentor=${review})`, async t => {
   const f = await fixture(t);
   await mkdir(join(f.root, 'repo', 'command'));
   const source = 'package command\nfunc status() { broken() }\n';
@@ -1529,7 +1529,7 @@ for (const [failed, cap] of [[false, 32768], [true, 32768], [false, 512]]) test(
   discover(f.config, {readOnlyPaths: ['command/root.go']});
   f.config.options.requireCompilerVerification = true;
   f.config.goDependencyContext = true;
-  f.config.mentor = {model:'example/strong',workerModel:'example/cheap',
+  if (review) f.config.mentor = {model:'example/strong',workerModel:'example/cheap',
     when:failed?'failed':'passed',maxContextBytes:cap,maxCompletionTokens:32,maxMentorCompletionTokens:32};
   await writeJson(f.configPath, f.config);
   const calls = [];
@@ -1549,13 +1549,13 @@ for (const [failed, cap] of [[false, 32768], [true, 32768], [false, 512]]) test(
       search:'func status() { broken() }\n',replace:'func status() { determineBaseRepo() }\n'}]}),
       {headers:{'x-clawrouter-upstream-provider':'example'}});
   }});
-  assert.equal(calls.length, cap === 512 ? 2 : 3);
-  const evidence = await json(join(f.outputDirectory, 'go-context.json'));
+  assert.equal(calls.length, !review || cap === 512 ? 2 : 3);
   assert.deepEqual((await json(join(f.outputDirectory, 'go-discovery-context.json'))).added.map(row=>row.path), ['command/root.go']);
-  assert.deepEqual(evidence.contextFiles.map(row=>row.path), ['command/root.go']);
+  if (review) assert.deepEqual((await json(join(f.outputDirectory, 'go-context.json'))).contextFiles.map(row=>row.path), ['command/root.go']);
+  else await assert.rejects(readFile(join(f.outputDirectory, 'go-context.json')), {code:'ENOENT'});
   assert.equal(await readFile(join(f.root, 'repo', 'command/root.go'), 'utf8'), helper);
   const ledger = await json(join(f.outputDirectory, 'ledger.json'));
-  assert.equal(ledger.attempts.length, cap === 512 ? 2 : 3);
+  assert.equal(ledger.attempts.length, !review || cap === 512 ? 2 : 3);
   if (cap === 512) assert.equal((await json(join(f.outputDirectory, 'result.json'))).mentor.context.status, 'too-large');
 });
 
