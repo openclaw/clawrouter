@@ -1,0 +1,38 @@
+name: Fusion hosted Go qualification
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fusion-hosted-go-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  qualify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24.22.1
+      - name: Check runner and frozen qualification contracts
+        run: |
+          node --test test/fusion-hosted-go-qualification.test.mjs
+          python3 -m unittest discover -s test -p 'fusion_hosted_go_native_test.py'
+      - name: Run two offline four-phase qualification rounds
+        run: node scripts/fusion-hosted-go-qualification.mjs "$RUNNER_TEMP/fusion-hosted-go"
+      - name: Preserve bounded reports without raw test output
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fusion-hosted-go-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/fusion-hosted-go/report/*.json
+          if-no-files-found: ignore
+          retention-days: 7

@@ -1,0 +1,281 @@
+"""Offline Go qualification runner. Network is used only by prepare()."""
+import hashlib
+import json
+import os
+from pathlib import Path, PurePosixPath
+import shutil
+import subprocess
+import sys
+import tarfile
+import time
+import urllib.request
+import uuid
+
+ROOT = Path(__file__).resolve().parents[1]
+CONFIG = ROOT / 'benchmarks/fusion/go-zero-hosted-qualification.json'
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def write_json(path, value):
+    with path.open('x') as stream:
+        json.dump(value, stream, indent=2)
+        stream.write('\n')
+
+
+def command(args, cwd=None, env=None, timeout=600):
+    result = subprocess.run(args, cwd=cwd, env=env, capture_output=True, timeout=timeout)
+    if result.returncode:
+        # Tool output can contain raw tests or credentials; keep it private.
+        raise RuntimeError('command_failed:' + Path(args[0]).name)
+    return result.stdout
+
+
+def run_container(args, output, timeout, readonly):
+    output.mkdir(exist_ok=True)
+    name = 'fusion-hosted-' + uuid.uuid4().hex
+    write_json(output / 'creation-intent.json', {'name': name, 'state': 'creating'})
+    container = command(['docker', 'create', '--name', name, *args]).decode().strip()
+    if len(container) != 64 or any(c not in '0123456789abcdef' for c in container):
+        raise ValueError('container_identity_unknown')
+    write_json(output / 'created.json', {'name': name, 'containerId': container})
+    try:
+        mounts = json.loads(command(['docker', 'inspect', '--format', '{{json .Mounts}}', container]))
+        for destination in readonly:
+            if not any(m['Destination'] == destination and m['RW'] is False for m in mounts):
+                raise ValueError('mount_not_readonly')
+        with (output / 'stdout').open('xb') as out, (output / 'stderr').open('xb') as err:
+            subprocess.run(['docker', 'start', '-a', container], stdout=out, stderr=err, timeout=timeout)
+        state = json.loads(command(['docker', 'inspect', '--format', '{{json .State}}', container]))
+        if state['Running'] or state['Status'] != 'exited' or state['OOMKilled']:
+            raise ValueError('container_incomplete')
+        return state['ExitCode']
+    finally:
+        command(['docker', 'rm', '-f', container], timeout=30)
+        if command(['docker', 'ps', '-a', '--filter', 'id=' + container, '--format', '{{.ID}}']).strip():
+            raise ValueError('container_cleanup_unverified')
+        write_json(output / 'removed.json', {'name': name, 'containerId': container, 'state': 'removed'})
+
+
+def acquire(url, path, expected, limit):
+    if not path.exists():
+        with urllib.request.urlopen(url, timeout=60) as response, path.open('xb') as out:
+            size = 0
+            while block := response.read(1024 * 1024):
+                size += len(block)
+                if size > limit:
+                    raise ValueError('download_size_limit')
+                out.write(block)
+    if path.is_symlink() or digest(path.read_bytes()) != expected:
+        raise ValueError('download_hash_mismatch')
+
+
+def extract(archive, destination, prefix, limit):
+    with tarfile.open(archive) as tar:
+        members = tar.getmembers()
+        size = 0
+        names = set()
+        for member in members:
+            parts = PurePosixPath(member.name).parts
+            if (not parts or parts[0] != prefix or '..' in parts or member.name.startswith('/')
+                    or not (member.isfile() or member.isdir()) or member.name in names):
+                raise ValueError('unsafe_archive_member')
+            names.add(member.name)
+            size += member.size
+            if size > limit:
+                raise ValueError('archive_size_limit')
+        destination.mkdir()
+        tar.extractall(destination, filter='data')
+    return destination / prefix
+
+
+def inventory(source):
+    result = {}
+    for path in sorted(source.rglob('*')):
+        if path.is_symlink():
+            raise ValueError('source_symlink')
+        if path.is_file():
+            result[path.relative_to(source).as_posix()] = digest(path.read_bytes())
+    return result
+
+
+def prepare(stage, config):
+    if os.getuid() == 0 or os.getgid() == 0:
+        raise ValueError('nonroot_host_identity_required')
+    # A new profile gets one immutable directory. Never resume a partial build.
+    stage.mkdir(parents=True, exist_ok=False)
+    private = stage / 'private'
+    private.mkdir()
+    source_zip, dataset, go_zip = [private / name for name in ('source.tgz', 'dataset.jsonl', 'go.tgz')]
+    commit, revision = config['baseCommit'], config['binding']['revision']
+    acquire('https://codeload.github.com/zeromicro/go-zero/tar.gz/' + commit,
+            source_zip, config['sourceArchiveSha256'], 2 * 1024**2)
+    acquire('https://huggingface.co/datasets/ByteDance-Seed/Multi-SWE-bench/resolve/'
+            + revision + '/go/zeromicro__go-zero_dataset.jsonl', dataset,
+            config['binding']['artifactSha256'], 8 * 1024**2)
+    acquire('https://go.dev/dl/go1.21.13.linux-amd64.tar.gz', go_zip,
+            config['goArchiveSha256'], 70 * 1024**2)
+    source = extract(source_zip, private / 'source-archive', 'go-zero-' + commit, 8 * 1024**2)
+    extract(go_zip, private / 'toolchain', 'go', 300 * 1024**2)
+    rows = [line for line in dataset.read_bytes().splitlines()
+            if json.loads(line)['instance_id'] == config['instanceId']]
+    if len(rows) != 1 or digest(rows[0]) != config['binding']['rowSha256']:
+        raise ValueError('row_hash_mismatch')
+    row = json.loads(rows[0])
+    if row['base']['sha'] != commit:
+        raise ValueError('base_mismatch')
+    for field, expected in config['patchSha256'].items():
+        if digest(row[field].encode()) != expected:
+            raise ValueError('patch_hash_mismatch')
+    (private / 'row.json').write_text(json.dumps(row))
+    files = inventory(source)
+    for path, expected in config['identitySourceFiles'].items():
+        if files.get(path) != expected:
+            raise ValueError('identity_source_mismatch')
+    write_json(private / 'source-files.json', files)
+    build = private / 'image'
+    build.mkdir()
+    (build / 'Dockerfile').write_text('FROM ' + config['baseImage'] + '\n'
+        'RUN apt-get update && apt-get install -y --no-install-recommends '
+        'iproute2 openssh-client util-linux ca-certificates && rm -rf /var/lib/apt/lists/*\n'
+        'COPY --from=toolchain /go /opt/go\n'
+        'ENV PATH=/opt/go/bin:$PATH\n')
+    tag = 'fusion-hosted-go:' + uuid.uuid4().hex
+    command(['docker', 'build', '--platform=linux/amd64', '--build-context',
+             'toolchain=' + str(private / 'toolchain'), '-t', tag, str(build)], timeout=900)
+    image = command(['docker', 'image', 'inspect', tag, '--format', '{{.Id}}']).decode().strip()
+    info = json.loads(command(['docker', 'image', 'inspect', image]))[0]
+    if info['Architecture'] != 'amd64' or info['Os'] != 'linux':
+        raise ValueError('runtime_architecture_mismatch')
+    # Only original source warms dependencies/builds. Never use reference caches.
+    modules, cache = private / 'modules', private / 'seed'
+    modules.mkdir()
+    cache.mkdir()
+    environment = ['-e', 'GOTOOLCHAIN=local', '-e', 'CGO_ENABLED=0', '-e', 'GOMAXPROCS=2',
+                   '-e', 'GOMODCACHE=/modules', '-e', 'GOCACHE=/cache', '-e', 'GOFLAGS=-mod=readonly -p=1']
+    setup_dir = private / 'preparation'
+    code = run_container(['--cpus=2', '--memory=2g', '--pids-limit=256',
+                     '--mount', 'type=bind,src=' + str(source) + ',dst=/source,readonly',
+                     '--mount', 'type=bind,src=' + str(modules) + ',dst=/modules',
+                     '--mount', 'type=bind,src=' + str(cache) + ',dst=/cache',
+                     '-w', '/source', *environment, image, 'sh', '-ec',
+                     'go version; dpkg-query -W; go mod download; go test -exec=/bin/true -run=^$ -vet=off ./...'],
+                         setup_dir, 900, ['/source'])
+    if code != 0:
+        raise ValueError('preparation_failed')
+    setup = (setup_dir / 'stdout').read_bytes()
+    if inventory(source) != files:
+        raise ValueError('preparation_changed_source')
+    code = run_container(['--mount', 'type=bind,src=' + str(private) + ',dst=/private',
+                          image, 'chown', '-R', str(os.getuid()) + ':' + str(os.getgid()),
+                          '/private/modules', '/private/seed'], private / 'ownership', 120, [])
+    if code != 0:
+        raise ValueError('cache_ownership_failed')
+    write_json(stage / 'profile.json', {
+        'schema': 'fusion.hosted-go-profile.v1', 'configSha256': digest(CONFIG.read_bytes()),
+        'nativeSha256': digest(Path(__file__).read_bytes()), 'image': image,
+        'networkCheckSha256': digest((ROOT / 'scripts/fusion-hosted-go-network.cjs').read_bytes()),
+        'baseImage': config['baseImage'], 'architecture': 'linux/amd64',
+        'preparationSha256': digest(setup), 'sourceFilesSha256': digest(json.dumps(files, sort_keys=True).encode()),
+        'seedSha256': digest(json.dumps(inventory(cache), sort_keys=True).encode()),
+        'moduleCacheSha256': digest(json.dumps(inventory(modules), sort_keys=True).encode()),
+        'rounds': 2, 'cpus': 2, 'memoryBytes': 2147483648, 'goMaxProcs': 2, 'packageParallelism': 1,
+        'modelCalls': 0,
+    })
+
+
+def phase(stage, config, round_number, name):
+    if round_number not in ('1', '2') or name not in ('base', 'empty', 'reference', 'original'):
+        raise ValueError('invalid_phase')
+    profile = json.loads((stage / 'profile.json').read_text())
+    if profile['nativeSha256'] != digest(Path(__file__).read_bytes()) or profile['configSha256'] != digest(CONFIG.read_bytes()):
+        raise ValueError('profile_changed')
+    private = stage / 'private'
+    original = private / 'source-archive' / ('go-zero-' + config['baseCommit'])
+    files = json.loads((private / 'source-files.json').read_text())
+    if digest(json.dumps(files, sort_keys=True).encode()) != profile['sourceFilesSha256']:
+        raise ValueError('source_inventory_changed')
+    if inventory(original) != files:
+        raise ValueError('original_source_changed')
+    result = private / (round_number + '-' + name)
+    result.mkdir()
+    source = result / 'source'
+    shutil.copytree(original, source)
+    row = json.loads((private / 'row.json').read_text())
+    if row['base']['sha'] != config['baseCommit']:
+        raise ValueError('base_mismatch')
+    for field, expected in config['patchSha256'].items():
+        if digest(row[field].encode()) != expected:
+            raise ValueError('patch_hash_mismatch')
+    for field in {'base': [], 'empty': ['test_patch'], 'reference': ['test_patch', 'fix_patch'], 'original': ['fix_patch']}[name]:
+        patch = result / (field + '.patch')
+        patch.write_text(row[field])
+        command(['git', 'apply', '--check', str(patch)], cwd=source)
+        command(['git', 'apply', str(patch)], cwd=source)
+    materialized = inventory(source)
+    for path, expected in config['identitySourceFiles'].items():
+        if materialized.get(path) != expected:
+            raise ValueError('phase_identity_source_changed')
+    if name == 'original':
+        for path, expected in files.items():
+            if path.endswith('_test.go') or any(part in ('testdata', 'fixtures') for part in PurePosixPath(path).parts):
+                if materialized.get(path) != expected:
+                    raise ValueError('original_tests_changed')
+    if digest(json.dumps(inventory(private / 'seed'), sort_keys=True).encode()) != profile['seedSha256']:
+        raise ValueError('seed_changed')
+    if digest(json.dumps(inventory(private / 'modules'), sort_keys=True).encode()) != profile['moduleCacheSha256']:
+        raise ValueError('module_cache_changed')
+    shutil.copytree(private / 'seed', result / 'build')
+    (result / 'tmp').mkdir()
+    uid, gid = os.getuid(), os.getgid()
+    (result / 'passwd').write_text('root:x:0:0:root:/root:/bin/sh\n'
+                                  + f'fixture:x:{uid}:{gid}:fixture:/work:/bin/sh\n')
+    network = ROOT / 'scripts/fusion-hosted-go-network.cjs'
+    if digest(network.read_bytes()) != profile['networkCheckSha256']:
+        raise ValueError('network_checker_changed')
+    args = ['--network=none', '--read-only', '--cap-drop=ALL',
+            '--cap-add=NET_ADMIN', '--cap-add=SETUID', '--cap-add=SETGID', '--cap-add=SETPCAP',
+            '--security-opt=no-new-privileges', '--cpus=2', '--memory=2g', '--pids-limit=256',
+            '--user=0:0', '--tmpfs=/tmp:rw,nosuid,size=256m',
+            '--mount', 'type=bind,src=' + str(result) + ',dst=/work',
+            '--mount', 'type=bind,src=' + str(source) + ',dst=/work/source,readonly',
+            '--mount', 'type=bind,src=' + str(private / 'modules') + ',dst=/modules,readonly',
+            '--mount', 'type=bind,src=' + str(result / 'passwd') + ',dst=/etc/passwd,readonly',
+            '--mount', 'type=bind,src=' + str(network) + ',dst=/network.cjs,readonly',
+            '-w', '/work/source']
+    for key, value in {'HOME': '/work', 'TMPDIR': '/work/tmp', 'GOCACHE': '/work/build',
+                       'GOMODCACHE': '/modules', 'GOTOOLCHAIN': 'local', 'CGO_ENABLED': '0',
+                       'GOMAXPROCS': '2', 'GOFLAGS': '-mod=readonly -p=1', 'GOPROXY': 'off', 'GOSUMDB': 'off',
+                       'FIXTURE_UID': str(uid), 'FIXTURE_GID': str(gid)}.items():
+        args += ['-e', key + '=' + value]
+    args += [profile['image'], 'sh', '-ec',
+             'ip link add dummy0 type dummy; ip addr add 192.0.2.1/32 dev dummy0; ip link set dummy0 up; '
+             f'exec setpriv --reuid={uid} --regid={gid} --clear-groups --inh-caps=-all --ambient-caps=-all '
+             '--bounding-set=-all --no-new-privs sh -ec '
+             "'node /network.cjs; go version; timeout --signal=KILL 300s go test -json -v -vet=off -count=1 ./...'"]
+    started = time.monotonic()
+    code = run_container(args, result, 330, ['/work/source', '/modules', '/network.cjs', '/etc/passwd'])
+    if inventory(source) != materialized:
+        raise ValueError('materialized_source_changed')
+    write_json(result / 'receipt.json', {'round': int(round_number), 'phase': name,
+               'exitCode': code, 'elapsedMs': round((time.monotonic() - started) * 1000),
+               'profileSha256': digest((stage / 'profile.json').read_bytes()),
+               'stdoutSha256': digest((result / 'stdout').read_bytes()),
+               'stderrSha256': digest((result / 'stderr').read_bytes()),
+               'sourceUnchanged': True, 'sourceReadOnly': True, 'network': 'none', 'cleanupVerified': True})
+    # The build clone is disposable after its result; the seed remains untouched.
+    shutil.rmtree(result / 'build')
+
+
+if __name__ == '__main__':
+    operation, directory, *rest = sys.argv[1:]
+    target = Path(directory).resolve()
+    cfg = json.loads(CONFIG.read_text())
+    if operation == 'prepare' and not rest:
+        prepare(target, cfg)
+    elif operation == 'phase' and len(rest) == 2:
+        phase(target, cfg, *rest)
+    else:
+        raise ValueError('invalid_operation')
