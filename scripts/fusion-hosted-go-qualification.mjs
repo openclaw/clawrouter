@@ -6,6 +6,7 @@ import {resolve, dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {promisify} from 'node:util';
 import {parseGoTestRun, assessGoQualification} from './fusion-go-qualification.mjs';
+import {assessGoPublicContracts} from './fusion-go-public-contracts.mjs';
 import {normalizeGoEntropyGroups} from './fusion-go-entropy-groups.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -13,13 +14,15 @@ const hash = value => createHash('sha256').update(value).digest('hex');
 const execute = promisify(execFile);
 export const phases = Object.freeze(['base', 'empty', 'reference', 'original']);
 
+export const contractPhases = Object.freeze(['contract-negative', 'contract-reference', 'contract-noop', 'contract-broad']);
+
 export function summarizeGoPhase(run, phase) {
-  assert.ok(phases.includes(phase), 'invalid_phase');
+  assert.ok([...phases, ...contractPhases].includes(phase), 'invalid_phase');
   const parsed = parseGoTestRun(run.stdout, run.exitCode);
   return {phase, complete: parsed.complete, exitCode: run.exitCode,
     passed: parsed.passed.length, failed: parsed.failed, skipped: parsed.skipped.length,
     buildFailures: parsed.buildFailures, interrupted: parsed.interrupted,
-    expectedExit: phase === 'empty' ? parsed.complete && run.exitCode === 1 : parsed.passedRun};
+    expectedExit: ['empty', 'contract-negative', 'contract-noop', 'contract-broad'].includes(phase) ? parsed.complete && run.exitCode === 1 : parsed.passedRun};
 }
 
 export function assessHostedGoRounds(rounds) {
@@ -45,39 +48,64 @@ export async function runHostedGoQualification(directory) {
     driverSha256: hash(await readFile(fileURLToPath(import.meta.url))),
     parserSha256: hash(await readFile(join(root, 'scripts/fusion-go-qualification.mjs'))),
     normalizerSha256: hash(await readFile(join(root, 'scripts/fusion-go-entropy-groups.mjs'))),
-    runs: [], rounds: [], qualified: false, rawStrictQualified: false};
+    publicCheckerSha256: hash(await readFile(join(root, 'scripts/fusion-go-public-contracts.mjs'))),
+    runs: [], rounds: [], qualified: false, sourceBoundQualified: false, rawStrictQualified: false};
   const files = Object.fromEntries(await Promise.all(config.entropyContract.sources.map(async source =>
     [source.path, await readFile(join(stage, 'private/source-archive/go-zero-' + config.baseCommit, source.path), 'utf8')])));
+  const executePhase = async (round, phase) => {
+    assert.equal(hash(await readFile(join(stage, 'profile.json'))), result.profileSha256, 'profile_changed');
+    // Python owns the container deadline and cleanup; never kill its parent externally.
+    await execute('python3', [join(root, 'scripts/fusion-hosted-go-native.py'), 'phase', stage, String(round), phase],
+      {maxBuffer: 1048576});
+    const path = join(stage, 'private', `${round}-${phase}`);
+    const receiptBytes = await readFile(join(path, 'receipt.json')), receipt = JSON.parse(receiptBytes);
+    const stdout = await readFile(join(path, 'stdout'));
+    assert.equal(receipt.profileSha256, result.profileSha256);
+    assert.equal(receipt.stdoutSha256, hash(stdout));
+    assert.equal(receipt.stderrSha256, hash(await readFile(join(path, 'stderr'))));
+    assert.equal(receipt.round, round); assert.equal(receipt.phase, phase);
+    assert.equal(receipt.cleanupVerified, true); assert.equal(receipt.sourceUnchanged, true);
+    const run = {stdout: stdout.toString('utf8'), exitCode: receipt.exitCode};
+    const summary = summarizeGoPhase(run, phase);
+    result.runs.push({round, ...summary, receiptSha256: hash(receiptBytes), elapsedMs: receipt.elapsedMs});
+    await writeFile(join(report, `${round}-${phase}.json`), receiptBytes, {flag: 'wx'});
+    assert.equal(summary.expectedExit, true, 'unexpected_phase_exit');
+    console.log(JSON.stringify({round, phase, passed: summary.passed, failed: summary.failed.length}));
+    return run;
+  };
+  let publicPair;
   try {
     for (const round of [1, 2]) {
       const raw = {}, normalized = {};
       for (const phase of phases) {
-        assert.equal(hash(await readFile(join(stage, 'profile.json'))), result.profileSha256, 'profile_changed');
-        // Python owns the container deadline and cleanup; never kill its parent externally.
-        await execute('python3', [join(root, 'scripts/fusion-hosted-go-native.py'), 'phase', stage, String(round), phase],
-          {maxBuffer: 1048576});
-        const path = join(stage, 'private', `${round}-${phase}`);
-        const receiptBytes = await readFile(join(path, 'receipt.json')), receipt = JSON.parse(receiptBytes);
-        const stdout = await readFile(join(path, 'stdout'));
-        assert.equal(receipt.profileSha256, result.profileSha256);
-        assert.equal(receipt.stdoutSha256, hash(stdout));
-        assert.equal(receipt.stderrSha256, hash(await readFile(join(path, 'stderr'))));
-        assert.equal(receipt.round, round); assert.equal(receipt.phase, phase);
-        assert.equal(receipt.cleanupVerified, true); assert.equal(receipt.sourceUnchanged, true);
-        raw[phase] = {stdout: stdout.toString('utf8'), exitCode: receipt.exitCode};
-        const summary = summarizeGoPhase(raw[phase], phase);
-        result.runs.push({round, ...summary, receiptSha256: hash(receiptBytes), elapsedMs: receipt.elapsedMs});
-        await writeFile(join(report, `${round}-${phase}.json`), receiptBytes, {flag: 'wx'});
-        assert.equal(summary.expectedExit, true, 'unexpected_phase_exit');
+        raw[phase] = await executePhase(round, phase);
         normalized[phase] = normalizeGoEntropyGroups({run: raw[phase], contract: config.entropyContract, files}).run;
-        console.log(JSON.stringify({round, phase, passed: summary.passed, failed: summary.failed.length}));
       }
       const {runs: rawDetails, ...rawAssessment} = assessGoQualification({...raw, regressionTests: config.requiredRegressions});
       const {runs: normalizedDetails, ...sourceBoundAssessment} = assessGoQualification({...normalized, regressionTests: config.requiredRegressions});
       result.rounds.push({round, rawAssessment, sourceBoundAssessment});
       assert.equal(sourceBoundAssessment.qualified, true, 'round_not_qualified');
+      publicPair = {baseline: normalized.base, candidate: normalized.original};
     }
-    Object.assign(result, assessHostedGoRounds(result.rounds));
+    const qualification = assessHostedGoRounds(result.rounds);
+    result.sourceBoundQualified = qualification.qualified;
+    result.rawStrictQualified = qualification.rawStrictQualified;
+    assert.equal(result.sourceBoundQualified, true, 'source_rounds_not_qualified');
+    const negative = await executePhase(1, 'contract-negative');
+    const reference = await executePhase(1, 'contract-reference');
+    result.publicContract = assessGoPublicContracts({...publicPair, contracts: [{...config.publicContract,
+      negative, reference, candidate: reference}]});
+    assert.equal(result.publicContract.passed, true, 'public_contract_not_qualified');
+    result.publicControls = {};
+    for (const phase of ['contract-noop', 'contract-broad']) {
+      const rejected = await executePhase(1, phase);
+      result.publicControls[phase] = assessGoPublicContracts({...publicPair, contracts: [{...config.publicContract,
+        negative: rejected, reference, candidate: reference}]});
+      assert.equal(result.publicControls[phase].passed, true, 'public_control_not_rejected');
+    }
+    result.qualified = result.sourceBoundQualified && result.publicContract.passed
+      && Object.values(result.publicControls).every(control => control.passed);
+    assert.equal(result.qualified, true, 'public_contract_not_qualified');
   } catch {
     result.failure = 'qualification_stopped';
   } finally {

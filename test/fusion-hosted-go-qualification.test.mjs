@@ -35,3 +35,19 @@ test('hosted profile retains source identities and exact regression enumeration'
   for (const source of config.entropyContract.sources) assert.equal(config.identitySourceFiles[source.path], source.sha256);
   assert.equal(config.requiredRegressions.filter(x => x.test.startsWith('TestContentSecurityHandler/http://')).length, 12);
 });
+
+test('public tracing contrast has an independently pinned probe and exact child identities', async () => {
+  const config = JSON.parse(await readFile(new URL('../benchmarks/fusion/go-zero-hosted-qualification.json', import.meta.url)));
+  const probe = await readFile(new URL('../benchmarks/fusion/probes/gozero-trace-ignore_test.go', import.meta.url));
+  assert.equal(createHash('sha256').update(probe).digest('hex'), config.publicContract.sha256);
+  assert.deepEqual(config.publicContract.requiredTests, ['default_tracing', 'ignore_health_only'].map(name =>
+    ({package: 'github.com/zeromicro/go-zero/rest', test: 'TestFusionTraceIgnore/' + name})));
+});
+
+test('contrast phases require an actual negative exit and a passing reference stream', () => {
+  const pkg = 'github.com/zeromicro/go-zero/rest';
+  const stdout = [{Action: 'start', Package: pkg}, {Action: 'run', Package: pkg, Test: 'TestFusionTraceIgnore'},
+    {Action: 'fail', Package: pkg, Test: 'TestFusionTraceIgnore'}, {Action: 'fail', Package: pkg}].map(JSON.stringify).join('\n');
+  assert.equal(summarizeGoPhase({stdout, exitCode: 1}, 'contract-negative').expectedExit, true);
+  assert.equal(summarizeGoPhase({stdout, exitCode: 0}, 'contract-reference').expectedExit, false);
+});

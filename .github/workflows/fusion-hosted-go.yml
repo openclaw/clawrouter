@@ -26,7 +26,8 @@ jobs:
         run: |
           node --test test/fusion-hosted-go-qualification.test.mjs
           python3 -m unittest discover -s test -p 'fusion_hosted_go_native_test.py'
-      - name: Run two offline four-phase qualification rounds
+          GOTOOLCHAIN=local GOPROXY=off go test scripts/fusion-go-trace-api.go scripts/fusion-go-trace-api_test.go
+      - name: Qualify original tests and tracing behavior offline
         run: node scripts/fusion-hosted-go-qualification.mjs "$RUNNER_TEMP/fusion-hosted-go"
       - name: Preserve bounded reports without raw test output
         if: always()

@@ -639,5 +639,20 @@
   "cpus": 2,
   "memoryBytes": 2147483648,
   "goMaxProcs": 2,
-  "packageParallelism": 1
+  "packageParallelism": 1,
+  "publicContract": {
+    "id": "gozero-trace-ignore",
+    "sha256": "cc4af1f3398694945298e324d434aab2953ed415eb0b2bbb6b7bdbd471ecd8ab",
+    "requiredTests": [
+      {
+        "package": "github.com/zeromicro/go-zero/rest",
+        "test": "TestFusionTraceIgnore/default_tracing"
+      },
+      {
+        "package": "github.com/zeromicro/go-zero/rest",
+        "test": "TestFusionTraceIgnore/ignore_health_only"
+      }
+    ],
+    "inspectorSha256": "52451efc47b763b18b8381a17bed9f891e27f3c5dd2b387649420a403038abe3"
+  }
 }
