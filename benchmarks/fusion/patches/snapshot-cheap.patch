@@ -1,0 +1,9 @@
+--- a/scripts/large-http-provider-snapshot.mjs
++++ b/scripts/large-http-provider-snapshot.mjs
+@@ -9,3 +9,5 @@
+    const json=JSON.stringify(JSON.parse(await readFile(path,'utf8')));
+-   const encoded=gzipSync(json).toString('base64');
++   const compressed=gzipSync(json);
++   compressed[9]=19;
++   const encoded=compressed.toString('base64');
+    return {loader:'js',contents:`import {gunzipSync} from 'node:zlib';

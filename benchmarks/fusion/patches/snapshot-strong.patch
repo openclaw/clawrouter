@@ -1,0 +1,16 @@
+--- a/scripts/large-http-provider-snapshot.mjs
++++ b/scripts/large-http-provider-snapshot.mjs
+@@ -4,2 +4,3 @@
+ import {gzipSync} from 'node:zlib';
++import assert from 'node:assert/strict';
+
+@@ -9,3 +10,8 @@
+    const json=JSON.stringify(JSON.parse(await readFile(path,'utf8')));
+-   const encoded=gzipSync(json).toString('base64');
++   const compressed=gzipSync(json);
++   // Preserve the deployed macOS gzip OS marker across build hosts.
++   // This normalizes metadata only; toolchain compression changes still fail the fingerprint guard.
++   compressed[9]=19;
++   const encoded=compressed.toString('base64');
++   assert.equal(Buffer.from(encoded,'base64')[9],19,'native snapshot gzip OS byte must match the deployed artifact');
+    return {loader:'js',contents:`import {gunzipSync} from 'node:zlib';

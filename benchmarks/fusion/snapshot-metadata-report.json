@@ -1,0 +1,192 @@
+{
+  "schemaVersion": 1,
+  "kind": "retrospective-component-cost-study",
+  "task": {
+    "commit": "2b89f2dd9ca6710558716f540dcf9049548e0f2c",
+    "baseCommit": "ce9705a11b28c5f9d028127d617e8b5a1c168601",
+    "title": "fix: stabilize native snapshot gzip metadata (#1006)",
+    "files": [
+      "scripts/large-http-provider-snapshot.mjs",
+      "test/large-http-provider-snapshot.test.mjs"
+    ],
+    "eligible": true,
+    "rank": "e6985a799b55fe1dc55e74c7522983e8578822180890458810fd94e86a0fadde",
+    "codePath": "scripts/large-http-provider-snapshot.mjs",
+    "testPath": "test/large-http-provider-snapshot.test.mjs"
+  },
+  "scope": "complete selected script module tests; not full repository",
+  "results": {
+    "cheap": {
+      "model": "openai/gpt-6-luna",
+      "calls": 1,
+      "actualMicros": 302,
+      "cacheNeutralMicros": 272,
+      "elapsedMs": 6494,
+      "public": {
+        "tests": 5,
+        "passed": true
+      },
+      "original": {
+        "tests": 1,
+        "passed": true,
+        "stdoutSha256": "0dd97c3f9d820455ba84eff2133c178699f384b56fbd307a3316ac1be3bbec9a",
+        "receiptSha256": "77428267a3a9d2819face83392a0be1909fabdc1aab6dd3679ac10b2df0d822e"
+      },
+      "canonical": {
+        "tests": 1,
+        "passed": true,
+        "stdoutSha256": "6f353dad2a4022ec1d6ecce787ae2f79134360c53198b9f91679b6b9a28e438c",
+        "receiptSha256": "c3fefc86e848504e3ad8f0245c1acac3979b2552ff997aa7e1431397b32d7b30"
+      },
+      "filesSha256": "7b50ae43655545805a9f0f72bf318a10e8e3cd233866f8b58547a11b1a38dc5a"
+    },
+    "strong": {
+      "model": "openai/gpt-6.1-sol",
+      "calls": 1,
+      "actualMicros": 6111,
+      "cacheNeutralMicros": 5512,
+      "elapsedMs": 10118,
+      "public": {
+        "tests": 5,
+        "passed": true
+      },
+      "original": {
+        "tests": 1,
+        "passed": true,
+        "stdoutSha256": "cb7bbb2f57c916e58c7eadd9c791ac8a602169a3e7c2eb4e5bd776d8b3ce5bd3",
+        "receiptSha256": "2c631cbf113de327425988f05d188814412c121bcf78e59547311d8459e97f66"
+      },
+      "canonical": {
+        "tests": 1,
+        "passed": true,
+        "stdoutSha256": "d9f161868a92d7be771a689f28a08481f571b77d0aa28e1f0b896e358d52dc5c",
+        "receiptSha256": "1144b26682ecbd9d1f61ad72d6a08cab2b09cf6a4633770a105ffa8bc877012c"
+      },
+      "filesSha256": "9056c9ff489f2df2dd198c874d7486f64b86280a9e8f09e98e2852cd1aec62bd"
+    }
+  },
+  "observedSavingsPercent": 95.05809196530845,
+  "cacheNeutralSavingsPercent": 95.06531204644412,
+  "gateOnlyCostThresholdMet": true,
+  "practicalGain": true,
+  "reviewAccepted": true,
+  "reviewReason": null,
+  "accountingReconciled": true,
+  "defaultRoutingQualified": false,
+  "newModelCostMicros": 6413,
+  "sourceQualificationSha256": "e5e9371c757ea69282574c6dd7fef904ee5e77b720fe8df0f6497d54b3f7f83c",
+  "planSha256": "2ad677c8afc95ccd11662be25aa6cf2e920e0d791c8efdf2f6a2c49e6f50e7f5",
+  "ledgerSha256": "76bb1263db327d91a1850708a382803b732778d47169e962e8a4d993c5078703",
+  "selectedArtifactsSha256": "5bbcda46c8f9194f837c3730ea1de745f40052ec57eca3f343a28e25e496e9cd",
+  "limitations": [
+    "One retrospective component task, not prospective or full-repository evidence.",
+    "Manual scope selection and local verification compute are unpriced and shared.",
+    "Costs are pinned client estimates, not invoices.",
+    "No default-routing change or generalization claim."
+  ],
+  "sourcePullRequest": "https://github.com/openclaw/clawrouter/pull/1006",
+  "modelUsage": [
+    {
+      "arm": "cheap",
+      "id": "script",
+      "model": "openai/gpt-6-luna",
+      "reportedModel": "gpt-6-luna",
+      "usage": {
+        "prompt_tokens": 1201,
+        "completion_tokens": 303,
+        "total_tokens": 1504,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 1198,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 229,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      },
+      "costMicros": 302,
+      "cacheNeutralMicros": 272
+    },
+    {
+      "arm": "strong",
+      "id": "script",
+      "model": "openai/gpt-6.1-sol",
+      "reportedModel": "gpt-6.1-sol",
+      "usage": {
+        "prompt_tokens": 1201,
+        "completion_tokens": 311,
+        "total_tokens": 1512,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 1198,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 136,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      },
+      "costMicros": 6111,
+      "cacheNeutralMicros": 5512
+    }
+  ],
+  "runtime": {
+    "node": "24.22.1",
+    "platform": "linux/arm64",
+    "imageId": "sha256:c59fe23cdf08e526f1fafc05c01fd8af7af45fabdd808faf9c3688299aeb6881"
+  },
+  "dependencyQualification": {
+    "scope": "minimal unmodified package-file projection for the original snapshot test; not a full dependency install",
+    "packages": [
+      {
+        "name": "esbuild",
+        "version": "0.28.2",
+        "source": "verified-existing-pnpm-content-store",
+        "files": [
+          "package.json",
+          "lib/main.js"
+        ]
+      },
+      {
+        "name": "wrangler",
+        "version": "4.156.0",
+        "integrity": "sha512-kVLAShuLiNgE3jcrmXcymDf/iPKDPrSxACe5ueugW/33HeNB9E9CkKYchudCeBwgmsnl4k+1zt4NO7vqb/fRuQ==",
+        "archiveSha256": "ab274b4680faf9f8fa538be9c5ae2b823fc38ada0bdfc6e6e07f0b96bf494e44",
+        "archiveBytes": 2848066,
+        "extracted": [
+          "package/package.json"
+        ]
+      },
+      {
+        "name": "@esbuild/linux-arm64",
+        "version": "0.28.2",
+        "integrity": "sha512-pW4AC0P3it8c7do9MVM4p51FzHzdM/TZrerurgRcHJ2WTa1VQ1CIq18xncfpBJw4ojkiZZrKW2yIBWBP92j6Ug==",
+        "archiveSha256": "a96dbfa41d3ef5dbd1ef22b1c10d5187be9267e86093a870f06402a7ec931596",
+        "archiveBytes": 4283627,
+        "extracted": [
+          "package/package.json",
+          "package/bin/esbuild"
+        ]
+      }
+    ],
+    "files": {
+      "@esbuild/linux-arm64/bin/esbuild": "90bd269553d258e80b19e3ccab4f98f0831f87442a2f056510ce24fd1b425fc2",
+      "@esbuild/linux-arm64/package.json": "0ee05403f9b919e3ac6108bf555ec0fa3e04c4dd493aede4c72ac9bf57e95b75",
+      "esbuild/lib/main.js": "61ec0ba144ff93f4bf0e96ad6fab6f430ede0aa13e27ace8063ed63ba416b3cd",
+      "esbuild/package.json": "9d0bc453f4e791553c4cc2298ba023b409241fd9801e494741666eb0f6051490",
+      "wrangler/package.json": "6dd891e000d296489399055fc2f356ebdc44a2f08786c403f325531258e56b7e"
+    },
+    "lockSha256": "3e1b8b9e668ee40bea41b46001c2c75a2fbc8be88d9f26b512dafb09cf16e4b2"
+  },
+  "selection": "One eligible exact script/test pair from a local metadata inventory, frozen before test outcomes; distinct from the earlier classifier module.",
+  "publicationAssets": {
+    "benchmarks/fusion/patches/snapshot-strong.patch": "395130efa5b070175a8e7cc080fdf7c659b51d3b7181167b69770320eee60a9c",
+    "benchmarks/fusion/probes/snapshot-metadata.test.mjs": "1c543c1bc680f08eae85e356b9c9ce2b8d5c899dbdb99ec6a1689d1c388326ec",
+    "benchmarks/fusion/patches/snapshot-cheap.patch": "3a9fb019b578d54b0f722a41fefe07be99945831a099d6acf39a68e42c4266ec"
+  }
+}
