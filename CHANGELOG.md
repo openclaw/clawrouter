@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Remove disposable Fusion Go workspaces after preparation failures or confirmed container retirement; retain them when retirement is unverified.
+
 - Record verified Fusion component repairs and the effect of existing repository regressions on a new timeout comparison.
 
 - Allow opt-in Fusion indentation completion and exact anchor relocation together, including scoped CLI configuration.
