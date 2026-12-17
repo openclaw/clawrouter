@@ -790,3 +790,125 @@ test('checkpoint compaction cannot bypass a remaining request limit or swallow o
     jointCheckpoint: jointCheckpoint(unrelated.config) }), /transport-sentinel/);
   assert.equal(unrelated.requests.length, 1); assert.equal(unrelated.ledger.total(), 5);
 });
+
+test('candidate-coordinate joint repairs preserve earlier edits and rebase their new edits', async () => {
+  for (const editFormat of ['anchored', 'line-range']) {
+    const state = setup({ answer: (_, number) => response({ edits: number === 1
+      ? [editFormat === 'anchored' ? { ...edit, replace: 'prefix\nbroken' } : { path: edit.path, startLine: 1, endLine: 1, replace: 'prefix\nbroken' }]
+      : [editFormat === 'anchored' ? { path: edit.path, startLine: 2, search: 'broken', replace: 'fixed' }
+        : { path: edit.path, startLine: 2, endLine: 2, replace: 'fixed' }],
+      creations: [{ ...creation, content: number === 1 ? 'draft helper' : 'new' }] }),
+    verify: candidate => ({ valid: true, assertions: 2, passed: candidate.files[0].content === 'prefix\nfixed',
+      ...(candidate.files[0].content !== 'prefix\nfixed' ? { fallbackRepair: { feedback: 'fix the current broken line' } } : {}) }) });
+    const result = await runGatewayFileRepair({ ...state.config, strategy: 'joint', editFormat, repairFallbackOnFailure: true,
+      fallbackRepairSource: 'candidate', jointCheckpoint: jointCheckpoint(state.config) });
+    assert.equal(result.passed, true); assert.equal(state.requests.length, 2);
+    assert.deepEqual(result.candidate.edits, [{ ...edit, replace: 'prefix\nfixed' }]);
+    assert.equal(result.candidate.creations[0].content, 'new');
+    assert.equal(state.requests[1].prompt.editableFiles[0].content, '1|prefix\n2|broken');
+    assert.match(state.requests[1].body.messages[0].content, /current candidate/);
+    assert.doesNotMatch(state.requests[1].body.messages[0].content, /frozen original/);
+    assert.equal(state.requests[1].body.messages.some(message => message.role === 'assistant'), false);
+    const current = state.requests[1].body.messages.map(message => { try { return JSON.parse(message.content); } catch { return {}; } })
+      .find(message => message.currentCreations);
+    assert.deepEqual(current.currentCreations, [{ ...creation, content: 'draft helper' }]);
+    assert.deepEqual(current.currentSourceDigests, { [edit.path]: hash('prefix\nbroken') });
+    assert.equal(checkpointContext(state.requests[1]), undefined);
+    assert.equal(result.jointCheckpoint.correctionContext, 'candidate');
+    assert.equal(result.admissions.at(-1).repairSource, 'candidate');
+    assert.deepEqual(result.admissions.at(-1).sourceDigests, current.currentSourceDigests);
+  }
+});
+
+test('candidate-coordinate repair keeps earlier existing-file edits when only the creation changes', async () => {
+  const state = setup({ answer: (_, number) => response({ edits: number === 1 ? [edit] : [],
+    creations: [{ ...creation, content: number === 1 ? 'bad' : 'new' }] }),
+  verify: candidate => ({ valid: true, assertions: 2, passed: candidate.creations[0].content === 'new',
+    ...(candidate.creations[0].content !== 'new' ? { fallbackRepair: { feedback: 'fix only the helper' } } : {}) }) });
+  const result = await runGatewayFileRepair({ ...state.config, strategy: 'joint', repairFallbackOnFailure: true, fallbackRepairSource: 'candidate' });
+  assert.equal(result.passed, true); assert.deepEqual(result.candidate.edits, [edit]);
+  assert.equal(result.candidate.files.find(file => file.path === edit.path).content, 'fixed');
+});
+
+test('candidate-coordinate repairs reject an anchor that only matches the frozen original', async () => {
+  const state = setup({ answer: (_, number) => response({ edits: number === 1 ? [{ ...edit, replace: 'changed' }] : [edit], creations: [creation] }),
+    verify: () => ({ valid: true, assertions: 2, passed: false, fallbackRepair: { feedback: 'repair the current candidate' } }) });
+  const result = await runGatewayFileRepair({ ...state.config, strategy: 'joint', repairFallbackOnFailure: true, fallbackRepairSource: 'candidate' });
+  assert.equal(result.passed, false); assert.equal(state.checked.length, 1); assert.equal(state.requests.length, 2);
+  assert.equal(result.admissions.at(-1).status, 'rejected'); assert.equal(result.costMicros, 10);
+});
+
+test('candidate-coordinate repair also supports creation-only tasks', async () => {
+  const state = setup({ answer: (_, number) => response({ edits: [], creations: [{ ...creation, content: number === 1 ? 'bad' : 'new' }] }),
+    verify: candidate => ({ valid: true, assertions: 2, passed: candidate.creations[0].content === 'new',
+      ...(candidate.creations[0].content !== 'new' ? { fallbackRepair: { feedback: 'repair the creation' } } : {}) }) });
+  state.config.task.editPaths = []; state.config.originals = []; state.config.expectedDigests = {}; state.config.workers.shift();
+  const result = await runGatewayFileRepair({ ...state.config, strategy: 'joint', repairFallbackOnFailure: true, fallbackRepairSource: 'candidate' });
+  assert.equal(result.passed, true); assert.deepEqual(result.candidate.edits, []); assert.deepEqual(result.candidate.creations, [creation]);
+});
+
+test('invalid fallback coordinate modes fail before dispatch', async () => {
+  const state = setup();
+  await assert.rejects(runGatewayFileRepair({ ...state.config, fallbackRepairSource: 'latest' }), /invalid_gateway_file_repair/);
+  assert.equal(state.requests.length, 0); assert.equal(state.ledger.total(), 0);
+});
+
+test('candidate-coordinate requests still stop at the transport byte limit', async () => {
+  const state = setup({ verify: () => ({ valid: true, assertions: 2, passed: false, fallbackRepair: { feedback: 'repair the candidate' } }) });
+  let sent = 0;
+  state.config.transport = createGatewayTransport({ baseUrl: 'https://router.example', apiKey: 'fixture', maxRequestBytes: 8192,
+    fetcher: async () => { sent++; return response({ edits: [{ ...edit, replace: 'x'.repeat(9000) }], creations: [creation] }); } });
+  await assert.rejects(runGatewayFileRepair({ ...state.config, strategy: 'joint', repairFallbackOnFailure: true,
+    fallbackRepairSource: 'candidate' }), /gateway_group_preflight_failed/);
+  assert.equal(sent, 1); assert.equal(state.ledger.total(), 5); assert.equal(state.ledger.blocked, false);
+});
+
+test('rebased candidate repairs cannot exceed the original operation payload limits', async () => {
+  const state = setup({ answer: (_, number) => response({ edits: number === 1
+    ? [{ path: edit.path, startLine: 1, search: 'a\n', replace: 'x'.repeat(15999) + '\n' }]
+    : [{ path: edit.path, startLine: 2, search: 'b\n', replace: 'c\n' }], creations: [creation] }),
+  verify: () => ({ valid: true, assertions: 2, passed: false, fallbackRepair: { feedback: 'repair the final line' } }) });
+  state.config.originals[0].content = 'a\nb\n';
+  state.config.expectedDigests[edit.path] = hash('a\nb\n'); state.config.inventory[1].sha256 = hash('a\nb\n');
+  state.config.creationContract = createFileCreationContract({ sourceRevision: state.config.sourceRevision,
+    inventory: state.config.inventory, createPaths: state.config.task.createPaths });
+  const result = await runGatewayFileRepair({ ...state.config, strategy: 'joint', repairFallbackOnFailure: true,
+    fallbackRepairSource: 'candidate' });
+  assert.equal(result.passed, false); assert.equal(state.checked.length, 1);
+  assert.equal(result.admissions.at(-1).status, 'rejected'); assert.equal(result.costMicros, 10);
+});
+
+test('native current-candidate correction repairs a shifted line and preserves its import', async t => {
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'fusion-current-candidate-')));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const sourceRoot = path.join(root, 'source'), parentDir = path.join(root, 'candidates');
+  fs.mkdirSync(sourceRoot); fs.mkdirSync(parentDir); fs.mkdirSync(path.join(sourceRoot, 'src'));
+  const original = 'export const broken = true;\n';
+  fs.writeFileSync(path.join(sourceRoot, edit.path), original);
+  const inventory = readFileOperationInventory(sourceRoot);
+  const state = setup({ answer: (_, number) => response({ edits: [{ path: edit.path,
+    startLine: number === 1 ? 1 : 2, endLine: number === 1 ? 1 : 2,
+    replace: number === 1 ? 'import { value } from "./new.js";\nexport const result = value + ;\n' : 'export const result = value + 1;\n' }],
+    creations: [{ ...creation, content: 'export const value = 41;\n' }] }) });
+  state.config.inventory = inventory; state.config.originals[0].content = original;
+  state.config.expectedDigests[edit.path] = hash(original);
+  state.config.creationContract = createFileCreationContract({ sourceRevision: state.config.sourceRevision, inventory, createPaths: state.config.task.createPaths });
+  state.config.verify = async candidate => {
+    const workspace = createFileOperationWorkspace({ parentDir, sourceRoot, sourceRevision: state.config.sourceRevision, task: state.config.task, inventory, candidate });
+    try {
+      try { execFileSync(process.execPath, ['--check', path.join(workspace.path, edit.path)], { stdio: 'pipe' }); }
+      catch (error) {
+        assert.match(error.stderr.toString(), /SyntaxError/);
+        return { valid: true, passed: false, assertions: 0, kind: 'compile-failed', fallbackRepair: { feedback: 'repair the syntax error on current line 2' } };
+      }
+      const moduleUrl = pathToFileURL(path.join(workspace.path, edit.path)).href;
+      execFileSync(process.execPath, ['--input-type=module', '--eval', `import assert from 'node:assert/strict'; const m = await import(${JSON.stringify(moduleUrl)}); assert.equal(m.result,42); assert.equal(m.broken,undefined);`]);
+      return { valid: true, passed: true, assertions: 2 };
+    } finally { assert.equal(workspace.close().complete, true); }
+  };
+  const result = await runGatewayFileRepair({ ...state.config, strategy: 'joint', editFormat: 'line-range',
+    repairFallbackOnFailure: true, fallbackRepairSource: 'candidate' });
+  assert.equal(result.passed, true); assert.equal(state.requests.length, 2);
+  assert.deepEqual(result.verifications.map(row => row.assertions), [0, 2]);
+  assert.deepEqual(readFileOperationInventory(sourceRoot), inventory); assert.deepEqual(fs.readdirSync(parentDir), []);
+});
