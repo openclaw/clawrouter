@@ -1551,7 +1551,11 @@ for (const [failed, cap, review] of [[false, 32768, true], [true, 32768, true], 
   }});
   assert.equal(calls.length, !review || cap === 512 ? 2 : 3);
   assert.deepEqual((await json(join(f.outputDirectory, 'go-discovery-context.json'))).added.map(row=>row.path), ['command/root.go']);
-  if (review) assert.deepEqual((await json(join(f.outputDirectory, 'go-context.json'))).contextFiles.map(row=>row.path), ['command/root.go']);
+  if (review) {
+    const evidence = await json(join(f.outputDirectory, 'go-context.json'));
+    assert.deepEqual(Object.keys(evidence.contextDigests), ['command/root.go']);
+    assert.equal(JSON.stringify(evidence).includes('func determineBaseRepo'), false);
+  }
   else await assert.rejects(readFile(join(f.outputDirectory, 'go-context.json')), {code:'ENOENT'});
   assert.equal(await readFile(join(f.root, 'repo', 'command/root.go'), 'utf8'), helper);
   const ledger = await json(join(f.outputDirectory, 'ledger.json'));

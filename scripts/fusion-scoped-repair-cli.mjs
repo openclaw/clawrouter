@@ -27,6 +27,11 @@ const relative = path => typeof path === 'string' && path.length > 0 && !isAbsol
 const safeErrors = new Set(['invalid_scoped_config', 'scoped_input_too_large', 'scoped_source_escape',
   'invalid_scoped_catalog', 'invalid_scoped_gateway', 'invalid_scoped_verifier', 'scoped_output_exists', 'scoped_repair_aborted']);
 
+function goContextReceipt({contextFiles, added, ...selection}) {
+  return {...selection, contextDigests: Object.fromEntries(contextFiles.map(file => [file.path, hash(file.content)])),
+    added: added.map(({path, sha256, matchedNames}) => ({path, sha256, matchedNames}))};
+}
+
 async function bytes(path, limit) {
   const info = await stat(path);
   if (!info.isFile() || info.size > limit) fail('scoped_input_too_large');
@@ -301,7 +306,7 @@ export async function runScopedRepairFromConfig({configPath, catalogPath, output
           ...(worker.readOnlyPaths === undefined ? {} : {readOnlyPaths: [...new Set([
             ...worker.readOnlyPaths, ...augmentation.added.map(file => file.path),
           ])]})}));
-        await save('go-discovery-context.json', augmentation);
+        await save('go-discovery-context.json', goContextReceipt(augmentation));
       }
     }
     const failedOnlyMentor = config.mentor?.when === 'failed';
@@ -323,7 +328,7 @@ export async function runScopedRepairFromConfig({configPath, catalogPath, output
         const augmentation = goDependencyContext({repositoryFiles, originals, files: candidate, contextFiles,
           maxBytes: settings.maxContextBytes ?? 32768});
         reviewContextFiles = augmentation.contextFiles;
-        await save('go-context.json', augmentation);
+        await save('go-context.json', goContextReceipt(augmentation));
       }
       const reviewed = await runGatewayMentoredRepair({transport, pricing, ledger, trialId: 'scoped-cli',
         task: {editPaths}, originals, files: candidate, contextFiles: reviewContextFiles, initialCostMicros: result.costMicros,
