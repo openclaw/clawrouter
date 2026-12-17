@@ -93,6 +93,117 @@ test('startup receipts require conclusive compiler evidence and cannot hide inco
   }
 });
 
+test('joint initial draft edits the full task with one accounted request', async () => {
+  const state = setup();
+  state.config.contextFiles = [{path: 'context.txt', content: 'read only'}];
+  const result = await runGatewayScopedRepair({...state.config, initialStrategy: 'joint', initialOnly: true});
+  assert.equal(result.passed, true);
+  assert.equal(result.costMicros, 5);
+  assert.equal(result.attempts.length, 1);
+  assert.equal(result.attempts[0].phase, 'initial');
+  assert.equal(result.attempts[0].id, 'fusion-joint');
+  assert.equal(state.requests[0].body.model, 'example/cheap');
+  assert.deepEqual(state.requests[0].prompt.editableFiles.map(file => file.path), state.config.task.editPaths);
+  assert.deepEqual(state.requests[0].prompt.readOnlyFiles, state.config.contextFiles);
+  assert.deepEqual(state.checked.map(check => check.phase), ['initial']);
+});
+
+test('joint draft failure reaches the pinned fallback with both calls accounted', async () => {
+  const state = setup({answer: (request, call) => response(JSON.stringify({edits:
+    call === 1 ? [] : request.prompt.editableFiles.map(file => edit(file.path))}))});
+  const result = await runGatewayScopedRepair({...state.config, initialStrategy: 'joint'});
+  assert.equal(result.passed, true);
+  assert.equal(result.costMicros, 10);
+  assert.deepEqual(state.requests.map(request => request.body.model), ['example/cheap', 'example/strong']);
+  assert.deepEqual(state.checked.map(check => check.phase), ['initial', 'fallback']);
+});
+
+test('joint draft preserves full-file and line-range admission', async () => {
+  for (const editFormat of ['full-file', 'line-range']) {
+    const state = setup({answer: request => response(JSON.stringify(editFormat === 'full-file'
+      ? {files: request.prompt.editableFiles.map(file => ({path: file.path, content: 'fixed'}))}
+      : {edits: request.prompt.editableFiles.map(file => ({path: file.path, startLine: 1, endLine: 1, replace: 'fixed'}))}))});
+    const result = await runGatewayScopedRepair({...state.config, initialStrategy: 'joint', initialOnly: true, editFormat});
+    assert.equal(result.passed, true);
+    assert.equal(state.requests.length, 1);
+  }
+});
+
+test('joint draft rejects incompatible worker settings before reserving or dispatching', async () => {
+  const mutations = [
+    config => {config.workers[1].model = 'example/strong';},
+    config => {config.workers[1].reasoningEffort = 'low';},
+    config => {config.workers[0].readOnlyPaths = [];},
+    config => {config.workers[0].sourceWindows = [];},
+    config => {config.repairWorkerOnCompileFailure = true;},
+    config => {config.repairWorkerOnTestFailure = true;},
+    config => {config.repairWorkerOnAdmissionFailure = true;},
+    config => {config.workerRepairModel = 'example/strong';},
+    config => {config.workerRepairReasoningEffort = null;},
+    config => {config.workerRepairSource = 'candidate';},
+    config => {config.resumeInitialCandidate = {};},
+  ];
+  for (const mutate of mutations) {
+    const state = setup();
+    mutate(state.config);
+    await assert.rejects(runGatewayScopedRepair({...state.config, initialStrategy: 'joint'}), /invalid_gateway_joint_config/);
+    assert.equal(state.requests.length, 0);
+    assert.equal(state.checked.length, 0);
+  }
+});
+
+test('joint draft keeps a shared null effort and rejects invalid strategy', async () => {
+  const state = setup();
+  state.config.workers.forEach(worker => {worker.reasoningEffort = null;});
+  await runGatewayScopedRepair({...state.config, initialStrategy: 'joint'});
+  assert.equal(Object.hasOwn(state.requests[0].body, 'reasoning_effort'), false);
+  const invalid = setup();
+  await assert.rejects(runGatewayScopedRepair({...invalid.config, initialStrategy: true}), /invalid_gateway_repair/);
+  assert.equal(invalid.requests.length, 0);
+});
+
+test('joint draft still requires complete verification and admitted edits', async () => {
+  const incomplete = setup({verify: () => ({valid: true, passed: true, assertions: 1})});
+  await assert.rejects(runGatewayScopedRepair({...incomplete.config, initialStrategy: 'joint'}), /gateway_verification_incomplete/);
+  const invalid = setup({answer: () => response(JSON.stringify({edits: [edit('outside.js')]}))});
+  const result = await runGatewayScopedRepair({...invalid.config, initialStrategy: 'joint', initialOnly: true});
+  assert.equal(result.passed, false);
+  assert.equal(result.costMicros, 5);
+  assert.equal(invalid.checked.length, 0);
+});
+
+test('joint draft unknown usage retains its reservation and blocks fallback', async () => {
+  const state = setup({answer: () => response('bad', {usage: null})});
+  await assert.rejects(runGatewayScopedRepair({...state.config, initialStrategy: 'joint'}), /gateway_group_accounting_failed/);
+  assert.equal(state.requests.length, 1);
+  assert.equal(state.checked.length, 0);
+  assert.equal(state.ledger.total(), 100);
+  assert.equal(state.ledger.blocked, true);
+});
+
+test('joint draft reserves its cost before dispatch', async () => {
+  const state = setup();
+  const ledger = new SpendLedger({trialBudgetMicros: 99, campaignBudgetMicros: 99, priorCostMicros: 0}, async () => {});
+  await assert.rejects(runGatewayScopedRepair({...state.config, ledger, initialStrategy: 'joint'}), /gateway_group_reservation_failed/);
+  assert.equal(state.requests.length, 0);
+  assert.equal(ledger.total(), 0);
+});
+
+test('cancelled joint draft retains its reservation without fallback', async () => {
+  const state = setup(), controller = new AbortController();
+  let ready;
+  const started = new Promise(resolve => {ready = resolve;});
+  state.config.transport = createGatewayTransport({baseUrl: 'https://router.example', apiKey: 'fake-key', fetcher: () => {
+    ready(); return new Promise(() => {});
+  }});
+  const running = runGatewayScopedRepair({...state.config, initialStrategy: 'joint', signal: controller.signal});
+  await started;
+  controller.abort();
+  await assert.rejects(running);
+  assert.equal(state.ledger.total(), 100);
+  assert.equal(state.ledger.blocked, true);
+});
+
 function workerRepairSetup({ hint = { path: 'first.js', feedback: 'first.js: unexpected closing brace' }, repair, failureKind = 'compile' } = {}) {
   return setup({ answer: (request, call) => {
     if (call === 1) return response(JSON.stringify({ edits: [edit('first.js', 'bad-first')] }));
