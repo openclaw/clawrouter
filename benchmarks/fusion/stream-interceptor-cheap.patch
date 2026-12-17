@@ -1,0 +1,18 @@
+--- a/zrpc/client.go
++++ b/zrpc/client.go
+@@ -23,2 +23,4 @@
+ 	WithUnaryClientInterceptor = internal.WithUnaryClientInterceptor
++	// WithStreamClientInterceptor is an alias of internal.WithStreamClientInterceptor.
++	WithStreamClientInterceptor = internal.WithStreamClientInterceptor
+ )
+--- a/zrpc/internal/client.go
++++ b/zrpc/internal/client.go
+@@ -154 +154,8 @@
+ }
++
++// WithStreamClientInterceptor returns a func to customize a ClientOptions with given interceptor.
++func WithStreamClientInterceptor(interceptor grpc.StreamClientInterceptor) ClientOption {
++	return func(options *ClientOptions) {
++		options.DialOptions = append(options.DialOptions, WithStreamClientInterceptors(interceptor))
++	}
++}

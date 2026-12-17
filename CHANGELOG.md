@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Record a verified Fusion cheap-first stream-interceptor result, including skipped critic cost, complete test gates and reproducible artifacts.
+
 - Record the Fusion panic-recovery critic comparison, including unchanged output, API incompatibility, exact zero-call recovery and all model costs.
 
 - Remove disposable Fusion Go workspaces after preparation failures or confirmed container retirement; retain them when retirement is unverified.

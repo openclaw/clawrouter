@@ -1,0 +1,189 @@
+{
+  "schema": 1,
+  "kind": "prospective-explicit-api-cheap-cascade",
+  "promotion": false,
+  "generalCapabilityGainDemonstrated": false,
+  "task": "https://github.com/zeromicro/go-zero/pull/1907",
+  "issue": "https://github.com/zeromicro/go-zero/issues/1887",
+  "base": "95282edb78f9ea1f70ce210de8b4fc58c636c458",
+  "selection": {
+    "seed": "fusion-compiler-first-fresh-20261217-v868",
+    "ordinal": 3,
+    "order": [
+      "zeromicro__go-zero-2032",
+      "zeromicro__go-zero-1821",
+      "zeromicro__go-zero-1907"
+    ],
+    "datasetSha256": "6047e4f92571292d8fa77bb866b875930c2aa600f46d408eb02bfc7ed3e48e0f",
+    "rowSha256": "2dba25496112614c92567809734c797a1282cca3b6c462fff672d11b0d035eba"
+  },
+  "source": {
+    "archiveSha256": "bac5ba6b5d1c9a9c62c5895abc83d14c3d5f1561372c4625ac2debb407a88fa5",
+    "archiveBytes": 583424,
+    "fileCount": 987
+  },
+  "contract": "Expose stream interception through a ClientOption, preserving the default chain and repeated option order.",
+  "editPaths": [
+    "zrpc/client.go",
+    "zrpc/internal/client.go",
+    "zrpc/internal/chainclientinterceptors.go"
+  ],
+  "policy": {
+    "maximumCalls": 7,
+    "cheapAttempts": 2,
+    "criticContextMaxBytes": 32768,
+    "criticOnlyAfterPublicFailure": true,
+    "workerOnlyForNonemptyFindings": true,
+    "fallbackOnlyAfterPublicFailure": true,
+    "selectionSealedBeforeHeldout": true
+  },
+  "verification": {
+    "original": 152,
+    "publicStreaming": 5,
+    "referenceHeldout": 153,
+    "testPackages": [
+      "zrpc",
+      "zrpc/internal",
+      "core/logx"
+    ],
+    "originalAssertionsModified": false,
+    "environment": "Linux/arm64, Go1.21.13, network=none with isolated dummy IPv4; nonroot/capabilities dropped before Go"
+  },
+  "models": {
+    "cheap": "openai/gpt-6-luna",
+    "critic": "openai/gpt-6.1-sol",
+    "strong": "openai/gpt-6.1-sol"
+  },
+  "calls": 2,
+  "costMicros": 34745,
+  "unknownMicros": 0,
+  "usage": [
+    {
+      "id": "cheap-0",
+      "costMicros": 1881,
+      "cacheNeutralMicros": 1574
+    },
+    {
+      "id": "strong-0",
+      "costMicros": 32864,
+      "cacheNeutralMicros": 26718
+    }
+  ],
+  "arms": {
+    "cheap": {
+      "callsOnPath": 1,
+      "costMicros": 1881,
+      "cacheNeutralMicros": 1574,
+      "publicPassed": true,
+      "heldout": {
+        "testCount": 153,
+        "pass": 153,
+        "exitCode": 0,
+        "runtimeAccepted": true,
+        "stdoutSha256": "32e8341086709eebaed4cb33e4a57c31e776f2bac505c5a12a4f094629440f29"
+      }
+    },
+    "fusion": {
+      "callsOnPath": 1,
+      "costMicros": 1881,
+      "cacheNeutralMicros": 1574,
+      "publicPassed": true,
+      "heldout": {
+        "testCount": 153,
+        "pass": 153,
+        "exitCode": 0,
+        "runtimeAccepted": true,
+        "stdoutSha256": "32e8341086709eebaed4cb33e4a57c31e776f2bac505c5a12a4f094629440f29"
+      }
+    },
+    "strong": {
+      "callsOnPath": 1,
+      "costMicros": 32864,
+      "cacheNeutralMicros": 26718,
+      "publicPassed": true,
+      "heldout": {
+        "testCount": 153,
+        "pass": 153,
+        "exitCode": 0,
+        "runtimeAccepted": true,
+        "stdoutSha256": "2fdfb575fe6fa29583795bb35babf552eb9dce092e948c22f7ea65eee474e191"
+      }
+    }
+  },
+  "criticDisposition": "public_passed",
+  "policyEqualsCheap": true,
+  "policyFallback": false,
+  "campaignRemainingMicros": 38698105,
+  "costBasis": "Client-side provider usage estimates, not invoices. Excludes source review, local execution and orchestration.",
+  "sourceReview": {
+    "type": "independent narrative source review",
+    "scopeClear": true,
+    "findings": "No P0-P2 defect found in either implementation. Both expose the alias and append through the existing stream-chain helper, preserving defaults and order.",
+    "candidateSha256": {
+      "cheap": "822294d690050b1430e38218b30007fb40759b8699b18d6a4c21ad808047a07f",
+      "strong": "05268e82487311b17e171bf05332278c3390fa21ee85677b09d163c788309b64"
+    },
+    "limitation": "Source-scope assessment only; no general capability or latency claim. Fusion reused cheap; critic branch was not exercised."
+  },
+  "artifacts": [
+    {
+      "path": "stream-interceptor-cheap.patch",
+      "sha256": "bce4cceaede558d17f9dc9376f0c6209c23a6fd06939c9a2fc67b25456a455db"
+    },
+    {
+      "path": "stream-interceptor-strong.patch",
+      "sha256": "c4e2d376e4724f6563b36701ed3ad4699e569fd5362c1799af2e584651030d67"
+    },
+    {
+      "path": "stream-interceptor-public_test.go.fixture",
+      "sha256": "f82627207645adf1c56602dc59c2c2a8e0236f7e3b6ef87a05f3110f812e921e"
+    },
+    {
+      "path": "stream-interceptor-official-tests.patch",
+      "sha256": "317ea7efb1b588b5ce65c0d3ccf99135e2f8bf69b9cf6f88d69dbee4841dead1"
+    },
+    {
+      "path": "stream-interceptor-reference.patch",
+      "sha256": "550a8833b50c8551e70cefa6746cde484be5e1a01a47d5334c2979a63de5b6f2"
+    },
+    {
+      "path": "stream-interceptor-interface.go.fixture",
+      "sha256": "543c2cb19a4286ad0219ca87215473e6f05136b0b575db5cd656ebf798cfdbe7"
+    }
+  ],
+  "evidenceHashes": {
+    "profile": "141a0892454bcb6982d14f408fbf0a81a6b246f67a4c3fb3eae1f2cec80f60b1",
+    "qualification": "2bf612e5e6bacbcbad64b613a4835e10e2bcaae2c35c1a1f4b674f57bae63ac3",
+    "plan": "04b7e81180cccb360856531e5d6a2d56e707c61d42010503345922e26f45a42f",
+    "result": "662fa35c47a6994841f58789efdd6dacaf6b9701acd2ecd5046440c0136586fe",
+    "ledger": "e659286b0e0c6f7e23bb4b183a0dfbdd63c4f2e5af499569d8f3f845df53a7e1",
+    "providerResponses": "be43f5b738031cad9538bcfca5fb3184e85416d734f2f38bb2a86b086ff13cab",
+    "selection": "2ffc4f3d83aceab098bd3a9ec1f9cca36134fa3ca5e251cb61817e708d739903",
+    "selectionSeal": "d4c6b58dc1d47a8b37c123dd2605a4f99ba0180ef3a3f96ba0035de07ba8f6ad",
+    "interfaceProfile": "0a66dedb36d1938b5c25f5dc532d3215c315e3014edc60bdb8c6e891727334f6",
+    "budget": "97ab3eba63fa8137d108fd321d2502045501d5418523d31a11a4a9961c122714",
+    "analysisPlan": "f4bc4bb1ccc33f749e726eda5fed9c0bce68d5235f99f48cf33327f82988d92f",
+    "sourceReview": "7e5f4e206187a2d50c848afba62a7526c534a897b2fae9a0b95463cfea116651"
+  },
+  "limits": [
+    "One deliberately small task.",
+    "Conditional critic/fallback branches are not proved by a fast-path success.",
+    "Matching the control here does not establish general capability or latency gains.",
+    "Raw provider receipts and complete local captures remain private."
+  ],
+  "verifiedCostReductionOnThisTask": true,
+  "costReductionPercent": {
+    "observed": 94.3,
+    "cacheNeutral": 94.1
+  },
+  "publishedReproduction": {
+    "candidateSha256": "822294d690050b1430e38218b30007fb40759b8699b18d6a4c21ad808047a07f",
+    "testCount": 158,
+    "pass": 158,
+    "exitCode": 0,
+    "stdoutSha256": "2479b10b269aee45c159e724a1ebd4e52df35f89c2e06ee0cc8eab5d920f4f3a",
+    "containerAbsent": true,
+    "workRemoved": true,
+    "receiptSha256": "7b41edf95b92a106d5c307d8c0004c305a4b1390c2e3910630686e272ce075a4"
+  }
+}
