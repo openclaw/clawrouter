@@ -8,6 +8,7 @@ const name = value => typeof value === 'string' && value.length > 0 && !/[\r\n\0
 export function parseGoTestRun(stdout, exitCode) {
   assert.ok(typeof stdout === 'string' && Number.isInteger(exitCode), 'invalid_go_run');
   const packages = new Map(), tests = new Map(), buildFailures = new Set(), panicTraces = new Map();
+  const wrappedBuildFailures = new Set(), testedPackages = new Set();
   let preamble = false;
   for (const line of stdout.split('\n')) {
     if (!line.trim()) continue;
@@ -43,9 +44,23 @@ export function parseGoTestRun(stdout, exitCode) {
     assert.ok(packages.has(pkg) && packages.get(pkg) === null, 'go_event_outside_package');
     if (event.Test === undefined) {
       assert.ok(['output', 'pass', 'fail', 'skip'].includes(event.Action), 'invalid_go_package_action');
+      if (event.Action === 'output' && typeof event.Output === 'string') {
+        const marker = /^FAIL\t(\S+) \[build failed\]\n?$/.exec(event.Output);
+        if (marker) {
+          assert.equal(marker[1], pkg, 'go_build_package_mismatch');
+          assert.ok(!testedPackages.has(pkg), 'go_build_with_test_events');
+          wrappedBuildFailures.add(pkg);
+        }
+      }
+      if (event.Action !== 'output' && wrappedBuildFailures.has(pkg)) {
+        assert.equal(event.Action, 'fail', 'go_build_result_mismatch');
+        buildFailures.add(pkg);
+      }
       if (event.Action !== 'output') packages.set(pkg, event.Action);
       continue;
     }
+    assert.ok(!wrappedBuildFailures.has(pkg), 'go_build_with_test_events');
+    testedPackages.add(pkg);
     const key = identity(pkg, event.Test);
     if (event.Action === 'run') {
       assert.ok(!tests.has(key), 'duplicate_go_test_run');

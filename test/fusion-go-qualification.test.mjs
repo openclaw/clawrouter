@@ -59,6 +59,51 @@ test('legacy markers still reject unrelated failures and timeout exits', () => {
   assert.equal(assessGoQualification(input).qualified, false);
 });
 
+test('qualifies JSON-wrapped compiler failures without inventing test results', () => {
+  const input = fixture();
+  input.empty = {exitCode: 1, stdout: encode([
+    event('start'), {...event('output'), Output: `FAIL\t${pkg} [build failed]\n`}, event('fail'),
+  ])};
+  const result = assessGoQualification(input);
+  assert.equal(result.qualified, true);
+  assert.deepEqual(result.runs.empty.buildFailures, [pkg]);
+  assert.deepEqual(result.runs.empty.failed, []);
+  input.empty.exitCode = 124;
+  assert.equal(assessGoQualification(input).qualified, false);
+});
+
+test('requires matching package and terminal failure for wrapped build markers', () => {
+  const marker = {...event('output'), Output: `FAIL\t${pkg} [build failed]\n`};
+  assert.equal(parseGoTestRun(encode([event('start'), marker]), 1).complete, false);
+  for (const terminal of ['pass', 'skip']) {
+    assert.throws(() => parseGoTestRun(encode([event('start'), marker, event(terminal)]), 1), /go_build_result_mismatch/);
+  }
+  const mismatch = {...marker, Output: 'FAIL\texample.test/other [build failed]\n'};
+  assert.throws(() => parseGoTestRun(encode([event('start'), mismatch, event('fail')]), 1), /go_build_package_mismatch/);
+});
+
+test('does not promote quoted or approximate output to compiler failure', () => {
+  const quoted = encode([
+    event('start'), event('run', 'TestQuote'),
+    {...event('output', 'TestQuote'), Output: `FAIL\t${pkg} [build failed]\n`},
+    event('fail', 'TestQuote'), event('fail'),
+  ]);
+  assert.deepEqual(parseGoTestRun(quoted, 1).buildFailures, []);
+  for (const Output of [`FAIL ${pkg} [build failed]\n`, `FAIL\t${pkg} [build failed] ignored\n`]) {
+    assert.deepEqual(parseGoTestRun(encode([event('start'), {...event('output'), Output}, event('fail')]), 1).buildFailures, []);
+  }
+});
+
+test('rejects wrapped build failures mixed with executed tests in either order', () => {
+  const marker = {...event('output'), Output: `FAIL\t${pkg} [build failed]\n`};
+  for (const middle of [
+    [marker, event('run', 'TestOther'), event('fail', 'TestOther')],
+    [event('run', 'TestOther'), event('fail', 'TestOther'), marker],
+  ]) {
+    assert.throws(() => parseGoTestRun(encode([event('start'), ...middle, event('fail')]), 1), /go_build_with_test_events/);
+  }
+});
+
 test('rejects approximate and duplicate legacy build markers', () => {
   for (const stdout of [`FAIL ${pkg} [build failed]\n`, `FAIL\t${pkg} [build failed] ignored\n`, `FAIL\t${pkg}\n`,
     `FAIL\t${pkg} [build failed]\nFAIL\t${pkg} [build failed]\n`,
