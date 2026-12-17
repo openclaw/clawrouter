@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Record the third fixed Axios case as excluded before inference because its reference changes the frozen serializer interfaces.
+
 - Record a second fixed-order Axios cheap-first result with header-array regression checks, complete costs and reproducible patches.
 
 - Record a fresh Axios cheap-first comparison with matching targeted checks, complete model costs and reproducible patches.

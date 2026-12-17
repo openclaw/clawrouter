@@ -1,0 +1,143 @@
+{
+  "schema": 1,
+  "kind": "fresh-axios-qualification-exclusion",
+  "task": "https://github.com/axios/axios/pull/5338",
+  "issue": "https://github.com/axios/axios/issues/1139",
+  "base": "7fbfbbeff69904cd64e8ac62da8969a1e633ee23",
+  "fixedOrdinal": 3,
+  "selectionRule": "Unchanged fixed order from axios-adapter-report.json; this case is retained as excluded, not silently replaced.",
+  "disposition": "ineligible-for-frozen-runtime-contract",
+  "reason": "The reference intentionally changes existing serializer interfaces; it cannot qualify the pre-frozen existing-API behavioral subset. No model trial or outcome comparison was run.",
+  "scope": {
+    "instanceId": "axios__axios-5338",
+    "base": "7fbfbbeff69904cd64e8ac62da8969a1e633ee23",
+    "source": "https://github.com/axios/axios/pull/5338",
+    "issue": "https://github.com/axios/axios/issues/1139",
+    "editPaths": [
+      "lib/helpers/toFormData.js",
+      "lib/helpers/AxiosURLSearchParams.js",
+      "lib/helpers/buildURL.js",
+      "lib/helpers/toURLEncodedForm.js"
+    ],
+    "instruction": "Implement the runtime serializer behavior fixes in the existing helper APIs: explicit null URL query parameters become bare keys (a=null produces ?a), while undefined is omitted and empty string/false/zero remain distinct. Honor custom parameter visitors, encoders and serialize callbacks, including avoiding encoding a value for a null query parameter. Static, standalone and receiver-bound toFormData calls must work with supplied form targets and custom visitors. Preserve nested/array/date serialization, form null omission, binary form handling, cycle detection and caller inputs. Do not edit tests. This trial covers runtime behavioral fixes, not the proposed OOP class architecture or TypeScript declarations.",
+    "publicFixtureSha256": "2fb3f6197a34f07c53968176b577e29598346ad4318ae6ed714d76e52a9b3dc3",
+    "publicTests": 16,
+    "publicTestNames": [
+      "explicit null query becomes a bare key",
+      "null undefined empty false and zero remain distinct in query strings",
+      "query nulls append after existing parameters and remove fragments",
+      "Params exposes null as bare key without losing empty strings",
+      "query visitor can replace ordinary parameter values",
+      "custom full serializer receives original params and options",
+      "custom encoder handles a null parameter name only",
+      "static and standalone form conversion return the provided target",
+      "form conversion remains independent of call receiver",
+      "form visitor has target receiver and can delegate to default visitor",
+      "form null and undefined entries preserve omission behavior",
+      "form array index and nested key options remain supported",
+      "query scalar array and date serialization remains compatible",
+      "form conversion detects circular references",
+      "serialization does not mutate caller params or arrays",
+      "URL-encoded form preserves binary conversion and custom visitor"
+    ],
+    "preservationFiles": [
+      "test/unit/core/AxiosHeaders.js",
+      "test/unit/utils/utils.js",
+      "test/unit/defaults/transformReponse.js"
+    ],
+    "preservationSuitePrefixes": [
+      "AxiosHeaders ",
+      "utils ",
+      "transformResponse "
+    ],
+    "qualificationScope": "Runtime behavioral subset of proposed serializer refactor; excludes new class architecture, declarations, browser and full repository qualification.",
+    "referencePatchContentInspected": false
+  },
+  "preReferencePolicy": {
+    "scope": "runtime behavioral subset, no class architecture or declarations",
+    "heldoutRule": "Use independently runnable official Node unit regression tests for the selected behavioral contract. Do not rewrite or invent official tests. If the official patch requires production modules outside allowed edits or unavailable test machinery, mark qualification blocked and do not launch paid comparison until a suitable independently held-out evaluation is frozen.",
+    "failuresRetained": true
+  },
+  "baseline": {
+    "syntaxPassed": true,
+    "originalPassed": 41,
+    "publicPassed": 11,
+    "publicTotal": 16
+  },
+  "reference": {
+    "syntaxPassed": true,
+    "originalPassed": 41,
+    "publicPassed": 7,
+    "publicTotal": 16,
+    "fullReferencePatchApplied": true,
+    "changedPaths": [
+      "index.d.cts",
+      "index.d.ts",
+      "lib/core/Axios.js",
+      "lib/defaults/index.js",
+      "lib/helpers/AxiosURLSearchParams.js",
+      "lib/helpers/Serializers.js",
+      "lib/helpers/buildURL.js",
+      "lib/helpers/toFormData.js",
+      "lib/helpers/toURLEncodedForm.js",
+      "lib/utils.js",
+      "package.json"
+    ]
+  },
+  "failedPublicCases": {
+    "baseline": [
+      "explicit null query becomes a bare key",
+      "null undefined empty false and zero remain distinct in query strings",
+      "query nulls append after existing parameters and remove fragments",
+      "Params exposes null as bare key without losing empty strings",
+      "custom encoder handles a null parameter name only"
+    ],
+    "reference": [
+      "Params exposes null as bare key without losing empty strings",
+      "query visitor can replace ordinary parameter values",
+      "static and standalone form conversion return the provided target",
+      "form conversion remains independent of call receiver",
+      "form visitor has target receiver and can delegate to default visitor",
+      "form null and undefined entries preserve omission behavior",
+      "form array index and nested key options remain supported",
+      "query scalar array and date serialization remains compatible",
+      "URL-encoded form preserves binary conversion and custom visitor"
+    ]
+  },
+  "calls": 0,
+  "costMicros": 0,
+  "newDependencyInstall": false,
+  "campaignRemainingMicros": 38645893,
+  "capabilityConclusion": "No model capability or cost-comparison result. Reference failure measures mismatch with the frozen preservation contract, not a defect in the intended new API.",
+  "artifacts": [
+    {
+      "path": "axios-serializers-public.mjs",
+      "sha256": "2fb3f6197a34f07c53968176b577e29598346ad4318ae6ed714d76e52a9b3dc3"
+    },
+    {
+      "path": "axios-serializers-reference.patch",
+      "sha256": "35f7fefc88aea1262e223aae6f3076ef9b771fb7397c411adde8376f668b276d"
+    }
+  ],
+  "evidenceHashes": {
+    "preReferenceFreeze": "150491f88f21eff7cd9514aad3e5771c75af3c8f8d262dc4b90a9450bf5766c8",
+    "baseline": "f1632cd64b6614b1f0ffb09e71275b38a6a46d4bbc1e4ec98c0d960e76e339a5",
+    "reference": "2a6a0c0b1ff7d012a7495859f890b94546c7f8a8b3403da127250fd6a755c203",
+    "contract": "6a746f4ce918c45ffc495b90d0bc7ea3a14ff5951277792a0d1c08a5ed4c3d74",
+    "sourceReceipt": "ce4e17603471d50c54746926c312e749c27e6f8a9a7a76a8f5a7ac16e8cc8a3f",
+    "referenceSourceReceipt": "a856d0d24b4e637578901e67d701b6b9aeb6ace6a7e88be5424da942542b78f9",
+    "dependencyReuse": "6c0fcb7bff956a7a8403da19a675fefd76bcbeb66ccea96e44d9b3ee66a4f958"
+  },
+  "environment": {
+    "node": "v24.22.1",
+    "os": "linux/arm64",
+    "network": "none during test phases",
+    "sourceAndDependenciesReadOnly": true,
+    "nativeContainersRetired": 6
+  },
+  "qualificationReview": {
+    "complete": true,
+    "type": "independent narrative source and fixture assessment",
+    "conclusion": "Ineligible for the frozen existing-API subset after reference qualification. Interface changes confirmed; other failed behavioral checks do not establish a defect in the intended new API. Keep this case excluded with zero model calls."
+  }
+}
