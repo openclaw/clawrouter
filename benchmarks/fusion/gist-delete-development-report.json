@@ -1,5 +1,5 @@
 {
-  "schema": "fusion.gist-delete-development-report.v1",
+  "schema": "fusion.gist-delete-development-report.v2",
   "instanceId": "cli__cli-7560",
   "issue": "https://github.com/cli/cli/issues/7517",
   "baseCommit": "ddfe476ff903cf6bfe742ef033642eebbd014579",
@@ -36,7 +36,7 @@
       "calls": 3,
       "costMicros": 27137,
       "workflowCostMicros": 29719,
-      "cacheNeutralWorkflowCostMicros": 25198,
+      "cacheNeutralWorkflowCostMicros": null,
       "repairAndVerificationElapsedMs": 23336,
       "publicPassed": true,
       "originalPassed": true,
@@ -60,7 +60,8 @@
           "elapsedMs": 10813.79125
         }
       ],
-      "canonicalFailure": "compilation: benchmark expects missing EditOptions.RemoveFilename"
+      "canonicalFailure": "compilation: benchmark expects missing EditOptions.RemoveFilename",
+      "repairNeutralPlusObservedDiscoveryCostMicros": 25198
     },
     "control": {
       "model": "openai/gpt-6.1-sol",
@@ -68,7 +69,7 @@
       "calls": 1,
       "costMicros": 22334,
       "workflowCostMicros": 24916,
-      "cacheNeutralWorkflowCostMicros": 21076,
+      "cacheNeutralWorkflowCostMicros": null,
       "repairAndVerificationElapsedMs": 9606,
       "publicPassed": true,
       "originalPassed": true,
@@ -84,11 +85,12 @@
           "elapsedMs": 9605.407166999998
         }
       ],
-      "canonicalFailure": "compilation: benchmark expects missing EditOptions.RemoveFilename"
+      "canonicalFailure": "compilation: benchmark expects missing EditOptions.RemoveFilename",
+      "repairNeutralPlusObservedDiscoveryCostMicros": 21076
     }
   },
   "workflowCostRatio": 1.1927676994702199,
-  "cacheNeutralWorkflowCostRatio": 1.195577908521541,
+  "cacheNeutralWorkflowCostRatio": null,
   "selectionSealSha256": "23ac4d41a0ea71b8f070cf1d40bb5a065919324539c0f914fc539191c6b50d7c",
   "nativePlanSha256": "7251a972ea117f09cea757f95029c5d3e862760028699d585a36f14b62b3d096",
   "checkerSha256": "36d2a84fa546de5aa2ad9e5daa52ce8dcb37f0d92554cb4597174a944d9c9d1e",
@@ -191,5 +193,9 @@
   "secondFeedbackPilot": {
     "modelCalls": 0,
     "status": "not executed: predeclared canonical acceptance gate failed"
-  }
+  },
+  "repairNeutralPlusObservedDiscoveryCostRatio": 1.195577908521541,
+  "cacheNeutralScope": "repair only; discovery kept at observed cost",
+  "discoveryCacheNeutralCostKnown": false,
+  "discoveryCacheNeutralLimitation": "Discovery usage receipts were not retained; full-workflow neutral cost is unknown."
 }

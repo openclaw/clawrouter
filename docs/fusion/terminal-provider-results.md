@@ -7,16 +7,18 @@ correctness win on one development task. It does not pass the predeclared
 matched-quality cost target, which required both arms to be accepted.
 
 Luna cost $0.001896 including discovery, versus $0.010258 for the rejected
-Sol-low candidate: 81.5% less observed cost and 80.1% less cache-neutral cost.
+Sol-low candidate: 81.5% less observed cost and 74.8% less cache-neutral cost.
 Those ratios compare an accepted candidate with a rejected one; they are not
 an equal-quality efficiency estimate.
 
 | Arm | Repair calls | With discovery | Cache-neutral with discovery | Worker and public-check time |
 | --- | ---: | ---: | ---: | ---: |
-| Luna-low | 2 | $0.001896 | $0.001744 | 20.656 s |
-| Sol-low | 1 | $0.010258 | $0.008766 | 11.807 s |
+| Luna-low | 2 | $0.001896 | $0.002362 | 20.656 s |
+| Sol-low | 1 | $0.010258 | $0.009384 | 11.807 s |
 
-These are gateway client estimates, not provider invoices. Luna's first draft
+These are gateway client estimates, not provider invoices. Cache-neutral costs
+include the discovery calls at $0.001352 per arm, rather than their observed
+$0.000734. See [cost accounting](cost-accounting.md). Luna's first draft
 failed compilation; the repair passed without fallback. Sol-low passed the
 public probe on its first draft, then failed canonical grading. The cheaper
 workflow was 75% slower in this draw. Times exclude

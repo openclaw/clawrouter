@@ -1,5 +1,5 @@
 {
-  "schema": "fusion.mapping-development-report.v1",
+  "schema": "fusion.mapping-development-report.v2",
   "scope": "one-task development results; not independent regrading or generalization",
   "instanceId": "zeromicro__go-zero-1969",
   "costBasis": "gateway_client_estimate",
@@ -26,11 +26,12 @@
           "calls": 2,
           "repairCostMicros": 2538,
           "workflowCostMicros": 4149,
-          "cacheNeutralWorkflowCostMicros": 3713,
+          "cacheNeutralWorkflowCostMicros": null,
           "repairAndVerificationElapsedMs": 11416,
           "publicPassed": true,
           "candidateFilesSha256": "5301a5d450c3b35a20ac74b84c49ec725609f7f41092cd294a189ee3b3731bc5",
-          "canonicalPackagePassed": true
+          "canonicalPackagePassed": true,
+          "repairNeutralPlusObservedDiscoveryCostMicros": 3713
         },
         "control": {
           "model": "openai/gpt-6.1-sol",
@@ -38,17 +39,19 @@
           "calls": 1,
           "repairCostMicros": 15334,
           "workflowCostMicros": 16945,
-          "cacheNeutralWorkflowCostMicros": 14343,
+          "cacheNeutralWorkflowCostMicros": null,
           "repairAndVerificationElapsedMs": 7282,
           "publicPassed": true,
           "candidateFilesSha256": "96bcfc24b56e6760751ae523edc6f5b35f0015d2de5d6e5ca97d2c8afa177dbe",
-          "canonicalPackagePassed": true
+          "canonicalPackagePassed": true,
+          "repairNeutralPlusObservedDiscoveryCostMicros": 14343
         }
       },
       "workflowCostRatio": 0.2448509884921806,
-      "cacheNeutralWorkflowCostRatio": 0.2588719235864185,
+      "cacheNeutralWorkflowCostRatio": null,
       "fullRepositoryEvidence": false,
-      "canonicalPackageAssessmentSha256": "e7b895c4ff05aad0b1ee9fff0a5a3cddeeab2f884fad4cf53710261a6fdcd8e2"
+      "canonicalPackageAssessmentSha256": "e7b895c4ff05aad0b1ee9fff0a5a3cddeeab2f884fad4cf53710261a6fdcd8e2",
+      "repairNeutralPlusObservedDiscoveryCostRatio": 0.2588719235864185
     },
     {
       "id": "confirmation-1",
@@ -67,11 +70,12 @@
           "calls": 2,
           "repairCostMicros": 1935,
           "workflowCostMicros": 3546,
-          "cacheNeutralWorkflowCostMicros": 3708,
+          "cacheNeutralWorkflowCostMicros": null,
           "repairAndVerificationElapsedMs": 12505,
           "publicPassed": true,
           "candidateFilesSha256": "923cc119afafa1df51eeab7d6e1b3db496d8a1d62763f23da16c4f7ae1b75f29",
-          "canonicalPackagePassed": true
+          "canonicalPackagePassed": true,
+          "repairNeutralPlusObservedDiscoveryCostMicros": 3708
         },
         "control": {
           "model": "openai/gpt-6.1-sol",
@@ -79,17 +83,19 @@
           "calls": 1,
           "repairCostMicros": 3227,
           "workflowCostMicros": 4838,
-          "cacheNeutralWorkflowCostMicros": 14723,
+          "cacheNeutralWorkflowCostMicros": null,
           "repairAndVerificationElapsedMs": 13483,
           "publicPassed": true,
           "candidateFilesSha256": "96bcfc24b56e6760751ae523edc6f5b35f0015d2de5d6e5ca97d2c8afa177dbe",
-          "canonicalPackagePassed": true
+          "canonicalPackagePassed": true,
+          "repairNeutralPlusObservedDiscoveryCostMicros": 14723
         }
       },
       "workflowCostRatio": 0.7329474989665151,
-      "cacheNeutralWorkflowCostRatio": 0.2518508456157033,
+      "cacheNeutralWorkflowCostRatio": null,
       "fullRepositoryEvidence": false,
-      "canonicalPackageAssessmentSha256": "cfca4cb31fbca5c0536656d6aeed036e53812f2f032a776c5b47b8f49c9ae8e2"
+      "canonicalPackageAssessmentSha256": "cfca4cb31fbca5c0536656d6aeed036e53812f2f032a776c5b47b8f49c9ae8e2",
+      "repairNeutralPlusObservedDiscoveryCostRatio": 0.2518508456157033
     },
     {
       "id": "confirmation-2",
@@ -108,11 +114,12 @@
           "calls": 2,
           "repairCostMicros": 1915,
           "workflowCostMicros": 3526,
-          "cacheNeutralWorkflowCostMicros": 3690,
+          "cacheNeutralWorkflowCostMicros": null,
           "repairAndVerificationElapsedMs": 12720,
           "publicPassed": true,
           "candidateFilesSha256": "cb72ce4e2a0c88c24fbcfed78590b24b7884d510029ef36c14c26edc2536793c",
-          "canonicalPackagePassed": true
+          "canonicalPackagePassed": true,
+          "repairNeutralPlusObservedDiscoveryCostMicros": 3690
         },
         "control": {
           "model": "openai/gpt-6.1-sol",
@@ -120,17 +127,19 @@
           "calls": 1,
           "repairCostMicros": 3727,
           "workflowCostMicros": 5338,
-          "cacheNeutralWorkflowCostMicros": 15223,
+          "cacheNeutralWorkflowCostMicros": null,
           "repairAndVerificationElapsedMs": 11979,
           "publicPassed": true,
           "candidateFilesSha256": "96bcfc24b56e6760751ae523edc6f5b35f0015d2de5d6e5ca97d2c8afa177dbe",
-          "canonicalPackagePassed": true
+          "canonicalPackagePassed": true,
+          "repairNeutralPlusObservedDiscoveryCostMicros": 15223
         }
       },
       "workflowCostRatio": 0.6605470213563133,
-      "cacheNeutralWorkflowCostRatio": 0.24239637390790253,
+      "cacheNeutralWorkflowCostRatio": null,
       "fullRepositoryEvidence": false,
-      "canonicalPackageAssessmentSha256": "cfca4cb31fbca5c0536656d6aeed036e53812f2f032a776c5b47b8f49c9ae8e2"
+      "canonicalPackageAssessmentSha256": "cfca4cb31fbca5c0536656d6aeed036e53812f2f032a776c5b47b8f49c9ae8e2",
+      "repairNeutralPlusObservedDiscoveryCostRatio": 0.24239637390790253
     },
     {
       "id": "boundaries-1",
@@ -149,11 +158,12 @@
           "calls": 1,
           "repairCostMicros": 211,
           "workflowCostMicros": 1822,
-          "cacheNeutralWorkflowCostMicros": 2290,
+          "cacheNeutralWorkflowCostMicros": null,
           "repairAndVerificationElapsedMs": 5256,
           "publicPassed": true,
           "candidateFilesSha256": "96bcfc24b56e6760751ae523edc6f5b35f0015d2de5d6e5ca97d2c8afa177dbe",
-          "canonicalPackagePassed": true
+          "canonicalPackagePassed": true,
+          "repairNeutralPlusObservedDiscoveryCostMicros": 2290
         },
         "control": {
           "model": "openai/gpt-6.1-sol",
@@ -161,17 +171,19 @@
           "calls": 1,
           "repairCostMicros": 2677,
           "workflowCostMicros": 4288,
-          "cacheNeutralWorkflowCostMicros": 14173,
+          "cacheNeutralWorkflowCostMicros": null,
           "repairAndVerificationElapsedMs": 7687,
           "publicPassed": true,
           "candidateFilesSha256": "96bcfc24b56e6760751ae523edc6f5b35f0015d2de5d6e5ca97d2c8afa177dbe",
-          "canonicalPackagePassed": true
+          "canonicalPackagePassed": true,
+          "repairNeutralPlusObservedDiscoveryCostMicros": 14173
         }
       },
       "workflowCostRatio": 0.42490671641791045,
-      "cacheNeutralWorkflowCostRatio": 0.16157482537218656,
+      "cacheNeutralWorkflowCostRatio": null,
       "fullRepositoryEvidence": true,
-      "canonicalPackageAssessmentSha256": "cfca4cb31fbca5c0536656d6aeed036e53812f2f032a776c5b47b8f49c9ae8e2"
+      "canonicalPackageAssessmentSha256": "cfca4cb31fbca5c0536656d6aeed036e53812f2f032a776c5b47b8f49c9ae8e2",
+      "repairNeutralPlusObservedDiscoveryCostRatio": 0.16157482537218656
     },
     {
       "id": "boundaries-2",
@@ -190,11 +202,12 @@
           "calls": 1,
           "repairCostMicros": 221,
           "workflowCostMicros": 1832,
-          "cacheNeutralWorkflowCostMicros": 2300,
+          "cacheNeutralWorkflowCostMicros": null,
           "repairAndVerificationElapsedMs": 5358,
           "publicPassed": true,
           "candidateFilesSha256": "96bcfc24b56e6760751ae523edc6f5b35f0015d2de5d6e5ca97d2c8afa177dbe",
-          "canonicalPackagePassed": true
+          "canonicalPackagePassed": true,
+          "repairNeutralPlusObservedDiscoveryCostMicros": 2300
         },
         "control": {
           "model": "openai/gpt-6.1-sol",
@@ -202,17 +215,19 @@
           "calls": 1,
           "repairCostMicros": 2617,
           "workflowCostMicros": 4228,
-          "cacheNeutralWorkflowCostMicros": 14113,
+          "cacheNeutralWorkflowCostMicros": null,
           "repairAndVerificationElapsedMs": 7446,
           "publicPassed": true,
           "candidateFilesSha256": "96bcfc24b56e6760751ae523edc6f5b35f0015d2de5d6e5ca97d2c8afa177dbe",
-          "canonicalPackagePassed": true
+          "canonicalPackagePassed": true,
+          "repairNeutralPlusObservedDiscoveryCostMicros": 14113
         }
       },
       "workflowCostRatio": 0.43330179754020814,
-      "cacheNeutralWorkflowCostRatio": 0.16297031106072415,
+      "cacheNeutralWorkflowCostRatio": null,
       "fullRepositoryEvidence": false,
-      "canonicalPackageAssessmentSha256": "cfca4cb31fbca5c0536656d6aeed036e53812f2f032a776c5b47b8f49c9ae8e2"
+      "canonicalPackageAssessmentSha256": "cfca4cb31fbca5c0536656d6aeed036e53812f2f032a776c5b47b8f49c9ae8e2",
+      "repairNeutralPlusObservedDiscoveryCostRatio": 0.16297031106072415
     },
     {
       "id": "low-control-1",
@@ -231,11 +246,12 @@
           "calls": 1,
           "repairCostMicros": 221,
           "workflowCostMicros": 1832,
-          "cacheNeutralWorkflowCostMicros": 2300,
+          "cacheNeutralWorkflowCostMicros": null,
           "repairAndVerificationElapsedMs": 7363,
           "publicPassed": true,
           "candidateFilesSha256": "96bcfc24b56e6760751ae523edc6f5b35f0015d2de5d6e5ca97d2c8afa177dbe",
-          "canonicalPackagePassed": true
+          "canonicalPackagePassed": true,
+          "repairNeutralPlusObservedDiscoveryCostMicros": 2300
         },
         "control": {
           "model": "openai/gpt-6.1-sol",
@@ -243,17 +259,19 @@
           "calls": 1,
           "repairCostMicros": 13704,
           "workflowCostMicros": 15315,
-          "cacheNeutralWorkflowCostMicros": 12713,
+          "cacheNeutralWorkflowCostMicros": null,
           "repairAndVerificationElapsedMs": 4684,
           "publicPassed": true,
           "candidateFilesSha256": "835049fc58e1831f4aae6e430e0678cf123834e9be994ca63a20fb14e8dbf6ea",
-          "canonicalPackagePassed": true
+          "canonicalPackagePassed": true,
+          "repairNeutralPlusObservedDiscoveryCostMicros": 12713
         }
       },
       "workflowCostRatio": 0.11962128632060072,
-      "cacheNeutralWorkflowCostRatio": 0.18091717139935498,
+      "cacheNeutralWorkflowCostRatio": null,
       "fullRepositoryEvidence": false,
-      "canonicalPackageAssessmentSha256": "c3e7cf1a09340b884b6386a736c7afa9968e7f257726f5145355092345e7ba97"
+      "canonicalPackageAssessmentSha256": "c3e7cf1a09340b884b6386a736c7afa9968e7f257726f5145355092345e7ba97",
+      "repairNeutralPlusObservedDiscoveryCostRatio": 0.18091717139935498
     },
     {
       "id": "low-control-2",
@@ -272,11 +290,12 @@
           "calls": 1,
           "repairCostMicros": 149,
           "workflowCostMicros": 1760,
-          "cacheNeutralWorkflowCostMicros": 2229,
+          "cacheNeutralWorkflowCostMicros": null,
           "repairAndVerificationElapsedMs": 4357,
           "publicPassed": true,
           "candidateFilesSha256": "da479f73fd050415fc860b9a8480d2cdab72b4bda73b07c7fde3cefdb3030396",
-          "canonicalPackagePassed": true
+          "canonicalPackagePassed": true,
+          "repairNeutralPlusObservedDiscoveryCostMicros": 2229
         },
         "control": {
           "model": "openai/gpt-6.1-sol",
@@ -284,17 +303,19 @@
           "calls": 1,
           "repairCostMicros": 1717,
           "workflowCostMicros": 3328,
-          "cacheNeutralWorkflowCostMicros": 13213,
+          "cacheNeutralWorkflowCostMicros": null,
           "repairAndVerificationElapsedMs": 8885,
           "publicPassed": true,
           "candidateFilesSha256": "79b8ea8a91f605ac99bc7fbac0cbf22c74bc1791183260d6874924391f2e414e",
-          "canonicalPackagePassed": true
+          "canonicalPackagePassed": true,
+          "repairNeutralPlusObservedDiscoveryCostMicros": 13213
         }
       },
       "workflowCostRatio": 0.5288461538461539,
-      "cacheNeutralWorkflowCostRatio": 0.16869749489139485,
+      "cacheNeutralWorkflowCostRatio": null,
       "fullRepositoryEvidence": false,
-      "canonicalPackageAssessmentSha256": "c3e7cf1a09340b884b6386a736c7afa9968e7f257726f5145355092345e7ba97"
+      "canonicalPackageAssessmentSha256": "c3e7cf1a09340b884b6386a736c7afa9968e7f257726f5145355092345e7ba97",
+      "repairNeutralPlusObservedDiscoveryCostRatio": 0.16869749489139485
     }
   ],
   "hosted": {
@@ -501,5 +522,8 @@
     }
   },
   "qualifiedProductionGain": false,
-  "defaultRoutingChanged": false
+  "defaultRoutingChanged": false,
+  "cacheNeutralScope": "repair only; discovery kept at observed cost",
+  "discoveryCacheNeutralCostKnown": false,
+  "discoveryCacheNeutralLimitation": "Discovery usage receipts were not retained; full-workflow neutral cost is unknown."
 }

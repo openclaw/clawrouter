@@ -1,5 +1,5 @@
 {
-  "schema": "fusion.terminal-provider-development.v1",
+  "schema": "fusion.terminal-provider-development.v2",
   "instanceId": "cli__cli-495",
   "issue": "https://github.com/cli/cli/issues/431",
   "baseCommit": "02b4ab5be3d3c0002876a8be65186c0cc8f2a024",
@@ -23,7 +23,7 @@
       "reasoningEffort": "low",
       "maximumRepairRounds": 1,
       "workflowCostMicros": 1896,
-      "cacheNeutralWorkflowCostMicros": 1744,
+      "cacheNeutralWorkflowCostMicros": 2362,
       "calls": 2,
       "elapsedMs": 20656,
       "repairCostMicros": 1162,
@@ -67,14 +67,15 @@
       ],
       "originalPassed": true,
       "canonicalPassed": true,
-      "canonicalFailedTests": []
+      "canonicalFailedTests": [],
+      "repairNeutralPlusObservedDiscoveryCostMicros": 1744
     },
     "strong_low": {
       "model": "openai/gpt-6.1-sol",
       "reasoningEffort": "low",
       "maximumRepairRounds": 1,
       "workflowCostMicros": 10258,
-      "cacheNeutralWorkflowCostMicros": 8766,
+      "cacheNeutralWorkflowCostMicros": 9384,
       "calls": 1,
       "elapsedMs": 11807,
       "repairCostMicros": 9524,
@@ -103,12 +104,13 @@
       "canonicalPassed": false,
       "canonicalFailedTests": [
         "Test_ttyTablePrinter_truncate"
-      ]
+      ],
+      "repairNeutralPlusObservedDiscoveryCostMicros": 8766
     }
   },
   "practicalGain": false,
   "actualWorkflowCostRatio": 0.18483135114057322,
-  "cacheNeutralWorkflowCostRatio": 0.19895049053159936,
+  "cacheNeutralWorkflowCostRatio": 0.2517050298380222,
   "generalizationClaim": false,
   "defaultRoutingChanged": false,
   "selectionSealSha256": "cd91a2374629f8cf88a709304f88bf6f7c79f21682e3cc310c4b874ec28ae508",
@@ -214,5 +216,12 @@
   "publicProbeSha256": "a0a0477024ff9a6e0944794ad0fc3f5d5cbab37eb9c6e426602d9bdff634097a",
   "comparisonOutcome": "cheap-accepted-control-canonical-failed",
   "pairedQualityEquivalent": false,
-  "totalAttemptedCallsIncludingNative": 5
+  "totalAttemptedCallsIncludingNative": 5,
+  "sharedCacheNeutralDiscoveryCostMicrosPerArm": 1352,
+  "repairNeutralPlusObservedDiscoveryCostRatio": 0.19895049053159936,
+  "cacheNeutralScope": "all repair and discovery calls",
+  "discoveryNeutralEvidence": {
+    "usageSha256": "e8a483e0d017856bcf65af7ebe62b378d277f9e996348e3b7cb08a7640bc62bd",
+    "catalogSha256": "3330858bc73e44c1c6ea6133cd10152d6554dc0937c46b7a71631d14152a7600"
+  }
 }

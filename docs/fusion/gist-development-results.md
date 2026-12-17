@@ -21,8 +21,9 @@ Sol-medium fallback. The control's worker and repair effort were low.
 
 These are gateway client estimates, not provider invoices. Discovery actually
 ran once: 11 calls costing $0.002582. Each standalone arm is charged that same
-amount for comparison. Verification compute is not priced. The cache-neutral
-workflow ratio was 1.196, also a loss.
+amount for comparison. Verification compute is not priced. The repair-cache-neutral ratio with discovery held at its observed cost was
+1.196, also a loss. Discovery usage receipts were not retained, so the fully
+cache-neutral workflow ratio is unknown; see [cost accounting](cost-accounting.md).
 
 The cheap draft failed compilation. Its repair compiled but still included
 an unchanged file in the update payload alongside the deleted file. That

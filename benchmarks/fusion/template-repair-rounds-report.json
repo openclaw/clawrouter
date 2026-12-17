@@ -1,5 +1,5 @@
 {
-  "schema": "fusion.template-repair-rounds-development.v1",
+  "schema": "fusion.template-repair-rounds-development.v2",
   "instanceId": "cli__cli-7185",
   "issue": "https://github.com/cli/cli/issues/1553",
   "baseCommit": "185ebbe69dcf213356e8b8d75f3c1c08fcd933a4",
@@ -23,7 +23,7 @@
       "calls": 1,
       "repairCostMicros": 22816,
       "workflowCostMicros": 24437,
-      "cacheNeutralWorkflowCostMicros": 21563,
+      "cacheNeutralWorkflowCostMicros": 22964,
       "elapsedMs": 27442,
       "publicPassed": true,
       "canonicalAccepted": false,
@@ -48,7 +48,8 @@
         }
       ],
       "canonicalGraded": true,
-      "fullOriginalGraded": true
+      "fullOriginalGraded": true,
+      "repairNeutralPlusObservedDiscoveryCostMicros": 21563
     },
     "one_round": {
       "model": "openai/gpt-6-luna",
@@ -57,7 +58,7 @@
       "calls": 3,
       "repairCostMicros": 29207,
       "workflowCostMicros": 30828,
-      "cacheNeutralWorkflowCostMicros": 27366,
+      "cacheNeutralWorkflowCostMicros": 28767,
       "elapsedMs": 58639,
       "publicPassed": true,
       "canonicalAccepted": false,
@@ -105,7 +106,8 @@
         }
       ],
       "canonicalGraded": true,
-      "fullOriginalGraded": true
+      "fullOriginalGraded": true,
+      "repairNeutralPlusObservedDiscoveryCostMicros": 27366
     },
     "two_round": {
       "model": "openai/gpt-6-luna",
@@ -114,7 +116,7 @@
       "calls": 4,
       "repairCostMicros": 23692,
       "workflowCostMicros": 25313,
-      "cacheNeutralWorkflowCostMicros": 37493,
+      "cacheNeutralWorkflowCostMicros": 38894,
       "elapsedMs": 71168,
       "publicPassed": false,
       "canonicalAccepted": false,
@@ -184,7 +186,8 @@
         }
       ],
       "canonicalGraded": false,
-      "fullOriginalGraded": false
+      "fullOriginalGraded": false,
+      "repairNeutralPlusObservedDiscoveryCostMicros": 37493
     }
   },
   "sourceQualificationReused": true,
@@ -285,7 +288,7 @@
   },
   "twoVsOneCostRatio": 0.8211041909951992,
   "twoVsStrongCostRatio": 1.0358472807627777,
-  "cacheNeutralTwoVsStrongCostRatio": 1.7387654779019617,
+  "cacheNeutralTwoVsStrongCostRatio": 1.6936944783138825,
   "practicalGain": false,
   "generalizationClaim": false,
   "defaultRoutingChanged": false,
@@ -293,5 +296,12 @@
     "model": "anthropic/claude-haiku-5-5",
     "modelCalls": 0,
     "reason": "qualify broader task/scope before trying another model"
+  },
+  "sharedCacheNeutralDiscoveryCostMicrosPerArm": 3022,
+  "repairNeutralPlusObservedDiscoveryCostRatio": 1.7387654779019617,
+  "cacheNeutralScope": "all repair and discovery calls",
+  "discoveryNeutralEvidence": {
+    "usageSha256": "e8a483e0d017856bcf65af7ebe62b378d277f9e996348e3b7cb08a7640bc62bd",
+    "catalogSha256": "3330858bc73e44c1c6ea6133cd10152d6554dc0937c46b7a71631d14152a7600"
   }
 }
