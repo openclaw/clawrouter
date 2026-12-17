@@ -82,6 +82,8 @@
 
 - Allow opt-in Fusion edit composition when neither complete draft passes, with one bounded verification and no additional model call.
 
+- Let fixed-scope Fusion repairs opt into one joint initial draft with the same whole-task verification and accounted fallback.
+
 - Record a native CLI Fusion comparison with passing behavior checks and retained official error-message failures.
 
 - Allow a separate Fusion critic output-token limit while retaining the worker's complete-file output allowance.

@@ -18,7 +18,7 @@ const hash = value => createHash('sha256').update(value).digest('hex');
 const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const count = value => Number.isSafeInteger(value) && value >= 0;
 const optionNames = ['maxCompletionTokens', 'reasoningEffort', 'deadlineMs', 'relocateUniqueSearch', 'completeLineIndentation', 'completePartialLineIndentation', 'recoverSearchLabels',
-  'editFormat', 'preserveLineBoundaries', 'repairWorkerOnCompileFailure', 'repairWorkerOnTestFailure', 'repairWorkerOnAdmissionFailure', 'verifyCompletedWorkersOnTruncation', 'maxWorkerRepairs', 'workerRepairSource', 'workerRepairOriginalContext', 'requireCompilerVerification'];
+  'editFormat', 'initialStrategy', 'preserveLineBoundaries', 'repairWorkerOnCompileFailure', 'repairWorkerOnTestFailure', 'repairWorkerOnAdmissionFailure', 'verifyCompletedWorkersOnTruncation', 'maxWorkerRepairs', 'workerRepairSource', 'workerRepairOriginalContext', 'requireCompilerVerification'];
 const configNames = ['version', 'root', 'files', 'contextFiles', 'workers', 'fallbackModel', 'workerRepairModel', 'workerRepairReasoningEffort',
   'instruction', 'expectedTests', 'budget', 'verifierModule', 'options', 'nativeMessages', 'mentor', 'discovery', 'outputTokenFields', 'goDependencyContext'];
 const fail = code => { throw new Error(code); };
@@ -101,6 +101,9 @@ function validateDiscovery(config) {
 function validateConfig(config) {
   if (!object(config)) fail('invalid_scoped_config');
   const discovering = config.discovery !== undefined;
+  if (config.options?.initialStrategy !== undefined
+    && (!['scoped', 'joint'].includes(config.options.initialStrategy)
+      || config.options.initialStrategy === 'joint' && (discovering || config.mentor !== undefined))) fail('invalid_scoped_config');
   if (discovering) validateDiscovery(config);
   if (Object.keys(config).some(key => !configNames.includes(key)) || config.version !== 1
     || config.root !== undefined && typeof config.root !== 'string'

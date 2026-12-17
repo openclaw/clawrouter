@@ -127,6 +127,33 @@ test('CLI rejects a non-boolean completed worker verification option before call
     /invalid_scoped_config/);
 });
 
+test('CLI joint initial strategy sends one whole-task draft and preserves source files', async t => {
+  const f = await fixture(t), requests = [];
+  f.config.options.initialStrategy = 'joint';
+  await writeJson(f.configPath, f.config);
+  const summary = await runScopedRepairFromConfig({...f, fetcher: async (_, options) => {
+    const body = JSON.parse(options.body); requests.push(body);
+    return Response.json(response(body), {headers: {'x-clawrouter-upstream-provider': 'example'}});
+  }});
+  assert.equal(summary.passed, true);
+  assert.equal(requests.length, 1);
+  assert.equal(requests[0].model, 'example/cheap');
+  assert.deepEqual(JSON.parse(requests[0].messages[1].content).editableFiles.map(file => file.path), ['a.txt', 'b.txt']);
+  assert.equal((await json(join(f.outputDirectory, 'ledger.json'))).attempts.length, 1);
+  for (const path of f.config.files) assert.equal(await readFile(join(f.root, 'repo', path), 'utf8'), 'broken\n');
+});
+
+test('CLI rejects invalid and unsupported joint discovery before dispatch', async t => {
+  for (const strategy of ['invalid', true, 'joint']) {
+    const f = await fixture(t);
+    f.config.options.initialStrategy = strategy;
+    if (strategy === 'joint') discover(f.config);
+    await writeJson(f.configPath, f.config);
+    await assert.rejects(runScopedRepairFromConfig({...f, fetcher: () => assert.fail('unexpected dispatch')}), /invalid_scoped_config/);
+  }
+
+});
+
 function discover(config, changes = {}) {
   delete config.workers;
   config.discovery = {model: 'example/cheap', workerModel: 'example/cheap', maxTurns: 3, maxCompletionTokens: 32,

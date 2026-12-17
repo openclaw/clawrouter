@@ -63,7 +63,7 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
   recoverSearchLabels = false, completePartialLineIndentation = false,
   repairWorkerOnCompileFailure = false, repairWorkerOnTestFailure = false,
   verifyCompletedWorkersOnTruncation = false,
-  requireCompilerVerification = false, initialOnly = false,
+  requireCompilerVerification = false, initialOnly = false, initialStrategy = 'scoped',
   repairWorkerOnAdmissionFailure = false, repairFallbackOnFailure = false, workerRepairModel, workerRepairReasoningEffort, maxWorkerRepairs = 1, maxWorkerRepairRounds = 1, workerRepairSource = 'original', workerRepairOriginalContext = false, resumeInitialCandidate, signal }) {
   if (typeof verify !== 'function' || !Number.isSafeInteger(expectedTests) || expectedTests < 1
     || typeof instruction !== 'string' || !instruction.trim() || Buffer.byteLength(instruction) > 32768
@@ -79,6 +79,7 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
     || typeof repairWorkerOnCompileFailure !== 'boolean' || typeof repairWorkerOnTestFailure !== 'boolean' || typeof repairWorkerOnAdmissionFailure !== 'boolean'
     || typeof verifyCompletedWorkersOnTruncation !== 'boolean'
     || typeof requireCompilerVerification !== 'boolean' || typeof initialOnly !== 'boolean'
+    || !['scoped', 'joint'].includes(initialStrategy)
     || typeof repairFallbackOnFailure !== 'boolean'
     || !['original', 'candidate'].includes(workerRepairSource)
     || typeof workerRepairOriginalContext !== 'boolean' || workerRepairOriginalContext && workerRepairSource !== 'candidate'
@@ -108,6 +109,17 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
   await composeScopedEdits({ task: frozenTask, originals: source, expectedDigests: digests,
     workers: roster.map(worker => ({ id: worker.id, path: worker.path, edits: null })),
     verify: () => assert.fail('preflight_must_not_verify') });
+  const joint = initialStrategy === 'joint';
+  const jointModel = roster[0].model;
+  const jointEffort = roster[0].reasoningEffort === undefined ? reasoningEffort : roster[0].reasoningEffort;
+  if (joint && (roster.some(worker => worker.model !== jointModel
+    || (worker.reasoningEffort === undefined ? reasoningEffort : worker.reasoningEffort) !== jointEffort
+    || worker.readOnlyPaths !== undefined || worker.sourceWindows !== undefined)
+    || repairWorkerOnCompileFailure || repairWorkerOnTestFailure || repairWorkerOnAdmissionFailure
+    || workerRepairModel !== undefined || workerRepairReasoningEffort !== undefined
+    || workerRepairSource !== 'original' || resumed !== undefined)) {
+    throw new Error('invalid_gateway_joint_config');
+  }
   let resumedBatches;
   if (resumed !== undefined) {
     assert.ok(workerRepairSource === 'candidate' && resumed && typeof resumed === 'object' && !Array.isArray(resumed)
@@ -180,7 +192,8 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
             .filter(file => readOnlyPaths === undefined || readOnlyPaths.includes(file.path)) }) },
       ] } };
   };
-  const initialRequests = roster.map((worker, index) => buildRequest(worker.id, worker.model, worker.path, worker.reasoningEffort, worker.readOnlyPaths, worker.sourceWindows, workerEditLimits[index]));
+  const initialRequests = joint ? [buildRequest('fusion-joint', jointModel, undefined, jointEffort)]
+    : roster.map((worker, index) => buildRequest(worker.id, worker.model, worker.path, worker.reasoningEffort, worker.readOnlyPaths, worker.sourceWindows, workerEditLimits[index]));
   const fallbackRequests = initialOnly ? [] : [buildRequest('fusion-fallback', fallbackModel)];
   const repairBody = body => {
     const repaired = { ...structuredClone(body), ...(workerRepairModel === undefined ? {} : { model: workerRepairModel }) };
@@ -336,7 +349,7 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
     return tests;
   };
   try {
-    const result = await runNativeCascade({ draftModel: 'scoped-workers', fallbackModel, expectedTests,
+    const result = await runNativeCascade({ draftModel: joint ? jointModel : 'scoped-workers', fallbackModel, expectedTests,
       requireCompilerVerification,
       deadlineMs, signal, fallbackMode: 'fresh', draftAttempts: 1, fallbackAttempts: 1,
       ...(initialOnly ? {maxAttempts: 1} : {}),
@@ -345,7 +358,7 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
           ? {attempts: [], receipts: [], costMicros: 0}
           : await invoke(phase === 'initial' ? initialRequests : fallbackRequests, { signal: callSignal });
         attempts.push(...group.attempts.map(attempt => ({ phase, ...attempt })));
-        if (phase === 'initial') {
+        if (phase === 'initial' && !joint) {
           let costMicros = group.costMicros;
           const latestReceipts = [...group.receipts];
           const batches = resumedBatches ?? group.receipts.map((row, i) => ({ id: row.id, path: roster[i].path,

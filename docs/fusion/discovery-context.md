@@ -1,5 +1,28 @@
 # Read-only discovery context
 
+## Joint initial draft for a fixed scope
+
+For an existing-file task, `runGatewayScopedRepair` accepts
+`initialStrategy: 'joint'`. The file CLI accepts the same setting under
+`options.initialStrategy`. The default remains `'scoped'`.
+
+Joint mode sends one initial request containing every editable file and all
+provided read-only context. All workers must name the same pinned model and
+effective reasoning effort; that shared configuration supplies the draft.
+`fallbackModel` still supplies the separate fallback if the draft fails.
+The initial request is recorded as `fusion-joint` in phase `initial` and uses
+the same admission, complete verification, deadline and spend ledger.
+The API's `initialOnly: true` disables fallback for a single-draft comparison.
+
+Joint mode rejects per-worker `readOnlyPaths` or `sourceWindows`, heterogeneous
+models or reasoning efforts, worker repair options, and resumed candidates.
+The CLI also rejects joint mode with discovery or a mentor. These combinations
+need explicit semantics before they can be supported. Anchored, line-range and
+full-file output retain their existing limits and verification requirements.
+
+Use this as a direct baseline when evaluating the extra cost of multiple
+workers. Fewer calls alone do not establish a correctness or latency gain.
+
 `createDiscoveryRepairPlan` sends full read-only files by default. For large
 files, opt into the line ranges already chosen by source discovery:
 
