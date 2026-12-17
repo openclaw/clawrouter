@@ -140,8 +140,8 @@ from the current candidate if mentor review runs. The CLI reuses its loaded
 source inventory and writes `go-discovery-context.json` and, when reviewed,
 `go-context.json` with provenance.
 The switch defaults to off and requires discovery; it performs no filesystem
-traversal and grants no additional edit authority. The mentor's `maxContextBytes`
-also bounds retrieval, and its complete serialized request limits still apply.
+traversal and grants no additional edit authority. During mentor refresh, `maxContextBytes` also bounds retrieval. Worker and mentor
+complete serialized request limits still apply.
 
 Enabled CLI jobs preflight the entire loaded inventory before inference: up to
 4,096 files, 32 MiB total and 256 KiB per file. The combined production Go inventory
