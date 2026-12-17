@@ -62,8 +62,13 @@ Use the same verifier export, `verify(files, context)`. It receives the complete
 candidate and `{root, stage, index, final, expectedTests, signal}`. The test count
 comes from the current stage; the last stage's count must equal top-level
 `expectedTests`. Return the existing conclusive receipt with `valid`, `passed`,
-`compilerPassed` and `assertions`. Intermediate checks should preserve existing
-behavior; final checks must establish the complete requested behavior.
+`compilerPassed` and `assertions`. Intermediate checks must verify the newly
+implemented behavior that the next stage relies on, as well as preserve existing
+behavior. Include both in that stage's `expectedTests`. For example, a worker
+that preserves selection state needs a check that changes state and observes the
+next selection; an old suite that never exercises that transition is insufficient.
+A passing compiler or an unused field declaration does not establish the handoff.
+Final checks must establish the complete requested behavior.
 
 The CLI validates the complete stage configuration and model inventory before
 spending. The adapter then preflights requests and rechecks each actual request

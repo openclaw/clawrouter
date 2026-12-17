@@ -21,8 +21,10 @@ stages: [
 The verifier receives the complete candidate file array and
 `{stage, index, final, phase, signal}`. Return the normal scoped-verifier receipt:
 `{valid: true, passed, compilerPassed, assertions}`. Compiler evidence is required
-for every stage. Choose intermediate checks that preserve existing behavior and
-final checks that establish the complete requested behavior. A conclusive
+for every stage. Intermediate checks must prove the behavior the next worker
+will consume, alongside existing regression checks. Compilation or unchanged
+legacy tests alone can accept a no-op or an unused declaration. Final checks
+must establish the complete requested behavior. A conclusive
 compile or startup failure may use the existing `compile-failed` or
 `runtime-failed` receipt shape. Incomplete verification stops execution.
 

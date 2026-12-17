@@ -52,6 +52,8 @@
 
 - Connect ordered Fusion workers to gateway admission, per-stage verification and the spend ledger.
 
+- Clarify that Fusion handoff verification must check the new stage behavior as well as existing regressions.
+
 - Document three paired Fusion repair runs comparing joint drafts with scoped workers, including fallback costs and held-out verification.
 
 - Include same-type Go receiver helper methods in bounded Fusion read-only context, while abstaining on ambiguous or shadowed receivers.
