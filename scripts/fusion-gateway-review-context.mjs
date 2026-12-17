@@ -21,7 +21,7 @@ async function discoverReview({transport, pricing, ledger, trialId, model,
   readOnlyPaths: protectedPaths,
   maxTurns = 3, maxPromptBytes = 32768, maxCompletionTokens = 1024,
   deadlineMs = 120000, reasoningEffort = 'low', maxResultBytes = 8192,
-  maxSelectedBytes = 8192, maxSourceBytes = 524288, signal}, expand) {
+  maxSelectedBytes = 8192, maxSourceBytes = 524288, caseSensitiveSearch = true, signal}, expand) {
   const input = structuredClone({task, originals, files, repositoryFiles, modelInput, publicRequirements, protectedPaths});
   assert.ok(Array.isArray(input.task?.editPaths) && input.task.editPaths.length > 0
     && input.task.editPaths.length <= 8
@@ -66,7 +66,7 @@ async function discoverReview({transport, pricing, ledger, trialId, model,
           : 'This is read-only context discovery for reviewing the current candidate. Editable files contain the candidate, not the base version. Select candidate files as review anchors and read-only source windows needed to check the original task. Do not edit, execute, or assume a failing test exists.',
         ...input.publicRequirements,
       ], taskHints: 'exclude', maxTurns, maxPromptBytes, maxCompletionTokens, deadlineMs, reasoningEffort,
-      maxResultBytes, maxSelectedBytes, fitReadResults: true, includeCallBudget: true, fitTranscriptBudget: true, signal});
+      maxResultBytes, maxSelectedBytes, caseSensitiveSearch, fitReadResults: true, includeCallBudget: true, fitTranscriptBudget: true, signal});
     signal?.throwIfAborted();
     const plan = createDiscoveryRepairPlan({selection: discovery.selection, files: source,
       sourceRevision: binding.baseRevision, readOnlyPaths, workerModel: model, reasoningEffort,

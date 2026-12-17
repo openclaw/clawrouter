@@ -42,6 +42,15 @@ Supported actions:
   selectors bind nonoverlapping source windows, at most three per file. Every
   selected path must have a view; no view may name an unselected file.
 
+Set `caseSensitiveSearch: false` when constructing `SourceDiscovery` to match
+literal content without case sensitivity, for example `selectRun` against
+`SelectRun`. The same option is available on `runGatewaySourceDiscovery`,
+`runGatewayReviewContext` and `runGatewayReviewPlan`. Gateway prompts describe
+the selected behavior, and the discovery receipt records the opt-in. Returned
+source text, hashes and line numbers retain their original values. Path-prefix
+listing remains case-sensitive, and queries remain literal rather than regular
+expressions. The default stays case-sensitive.
+
 By default a session permits twelve attempted actions, 16 KiB per result and
 64 KiB of selected source. A successful selection closes the session. Its
 immutable result includes the base revision, deterministic manifest hash, full

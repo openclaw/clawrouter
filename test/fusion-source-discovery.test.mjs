@@ -14,6 +14,45 @@ const files = [
 ];
 const session = options => new SourceDiscovery({files, sourceRevision: revision, ...options});
 
+test('case-insensitive search is explicit and preserves source spelling and hashes', () => {
+  assert.deepEqual(session().execute({action: 'search', query: 'parse()'}).matches, []);
+  const discovery = session({caseSensitiveSearch: false, readOnlyPaths: ['src/parser_test.go']});
+  const found = discovery.execute({action: 'search', query: 'parse()'});
+  assert.deepEqual(found.matches.map(row => [row.path, row.line]), [['src/parser.go', 2], ['src/parser_test.go', 2]]);
+  assert.equal(found.matches[1].readOnly, true);
+  const lines = discovery.execute({action: 'search', query: 'FUNC PARSE', mode: 'lines'});
+  assert.equal(lines.matches[0].line, 2);
+  assert.equal(lines.matches[0].content, 'func Parse() {}');
+  assert.equal(discovery.receipt().caseSensitiveSearch, false);
+  assert.equal(discovery.receipt().sourceManifestSha256, session().receipt().sourceManifestSha256);
+});
+
+test('folded file and line search retain line coordinates after expanding Unicode case mappings', () => {
+  const discovery = new SourceDiscovery({files: [{path: 'a.go', content: 'İ\nAlpha\nALPHA\n'}],
+    sourceRevision: revision, caseSensitiveSearch: false});
+  assert.equal(discovery.execute({action: 'search', query: 'alpha'}).matches[0].line, 2);
+  const page = discovery.execute({action: 'search', query: 'alpha', mode: 'lines', limit: 1, offset: 1});
+  assert.equal(page.matches[0].line, 3);
+  assert.equal(page.matches[0].content, 'ALPHA');
+  assert.equal(page.totalMatches, 2);
+  assert.deepEqual(discovery.execute({action: 'list', prefix: 'A'}).matches, []);
+});
+
+test('search case policy requires a boolean', () => {
+  for (const caseSensitiveSearch of [null, 'false', 0]) {
+    assert.throws(() => session({caseSensitiveSearch}), /invalid_discovery_limits/);
+  }
+});
+
+test('caseless literal matching handles contextual sigma without accepting patterns', () => {
+  const discovery = new SourceDiscovery({files: [{path: 'a.go', content: 'ΟΣ\nσ ς\na.*b\na123b\n'}],
+    sourceRevision: revision, caseSensitiveSearch: false});
+  const sigma = discovery.execute({action: 'search', query: 'Σ', mode: 'lines'});
+  assert.deepEqual(sigma.matches.map(row => row.content), ['ΟΣ', 'σ ς']);
+  const literal = discovery.execute({action: 'search', query: 'A.*B', mode: 'lines'});
+  assert.deepEqual(literal.matches.map(row => row.content), ['a.*b']);
+});
+
 test('per-call result bounds shrink reads without changing the session ceiling', () => {
   const source = [{path: 'value.go', content: Array.from({length: 100}, () => 'const value = "abcdefghij";\n').join('')}];
   const discovery = new SourceDiscovery({files: source, sourceRevision: revision, maxResultBytes: 4096, fitReadResults: true});

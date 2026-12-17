@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Allow optional case-insensitive Fusion source searches while preserving original source text and line coordinates.
+
 - Let Fusion review planning add missing source files within an explicit protected-file policy while preserving the existing draft.
 
 - Record the complete native CLI comparison, including operational failures, ordering compatibility and zero-call anchor recovery.

@@ -17,11 +17,12 @@ const integer = (value, min, max) => Number.isSafeInteger(value) && value >= min
 export class SourceDiscovery {
   #files; #byPath; #manifest; #readOnly; #policyHash; #revision; #trace = []; #closed = false; #limits;
 
-  constructor({files, sourceRevision, readOnlyPaths = [], maxActions = 12, maxResultBytes = 16384, maxSelectedBytes = 65536, fitReadResults = false}) {
+  constructor({files, sourceRevision, readOnlyPaths = [], maxActions = 12, maxResultBytes = 16384, maxSelectedBytes = 65536, fitReadResults = false, caseSensitiveSearch = true}) {
     assert.ok(typeof sourceRevision === 'string' && /^[a-f0-9]{40}$/.test(sourceRevision), 'invalid_discovery_revision');
     assert.ok(Array.isArray(files) && files.length > 0 && files.length <= 10000, 'invalid_discovery_files');
     assert.ok(integer(maxActions, 1, 32) && integer(maxResultBytes, 1024, 65536)
-      && integer(maxSelectedBytes, 1024, 256 * 1024) && typeof fitReadResults === 'boolean', 'invalid_discovery_limits');
+      && integer(maxSelectedBytes, 1024, 256 * 1024) && typeof fitReadResults === 'boolean'
+      && typeof caseSensitiveSearch === 'boolean', 'invalid_discovery_limits');
     let bytes = 0;
     this.#files = files.map(file => {
       assert.ok(record(file) && pathOK(file.path) && typeof file.content === 'string', 'invalid_discovery_file');
@@ -39,13 +40,14 @@ export class SourceDiscovery {
     this.#policyHash = hash(JSON.stringify([...readOnlyPaths].sort()));
     this.#revision = sourceRevision;
     this.#manifest = hash(JSON.stringify(this.#files.map(({path, sha256}) => ({path, sha256}))));
-    this.#limits = {maxActions, maxResultBytes, maxSelectedBytes, fitReadResults};
+    this.#limits = {maxActions, maxResultBytes, maxSelectedBytes, fitReadResults, caseSensitiveSearch};
   }
 
   receipt() {
     return freeze({sourceRevision: this.#revision, sourceManifestSha256: this.#manifest, sourcePolicySha256: this.#policyHash,
       closed: this.#closed, actions: this.#trace.map(item => ({...item})),
-      ...(this.#limits.fitReadResults ? {fitReadResults: true} : {})});
+      ...(this.#limits.fitReadResults ? {fitReadResults: true} : {}),
+      ...(this.#limits.caseSensitiveSearch ? {} : {caseSensitiveSearch: false})});
   }
 
   execute(request, {maxResultBytes = this.#limits.maxResultBytes} = {}) {
@@ -76,12 +78,15 @@ export class SourceDiscovery {
       assert.ok(typeof prefix === 'string' && (prefix === '' || pathOK(prefix.replace(/\/$/, ''))), 'invalid_discovery_prefix');
       if (request.action === 'search') assert.ok(typeof request.query === 'string' && request.query.length > 0
         && request.query.length <= 200 && !/[\r\n\0]/.test(request.query), 'invalid_discovery_query');
+      const pattern = request.action === 'search' && !this.#limits.caseSensitiveSearch
+        ? new RegExp(request.query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'iu') : null;
+      const matchIndex = value => pattern ? pattern.exec(value)?.index ?? -1 : value.indexOf(request.query);
       if (mode === 'lines') {
         const matches = [];
         let totalMatches = 0;
         for (const file of this.#files) {
           for (const [index, content] of anchoredSourceLines(file.content).entries()) {
-            if (!content.includes(request.query)) continue;
+            if (matchIndex(content) < 0) continue;
             if (totalMatches >= offset && matches.length < limit) matches.push({path: file.path,
               line: index + 1, totalLines: file.totalLines, content: content.replace(/\r?\n$/, ''),
               ...(this.#readOnly.has(file.path) ? {readOnly: true} : {})});
@@ -91,11 +96,15 @@ export class SourceDiscovery {
         assert.ok(offset <= totalMatches, 'invalid_discovery_page');
         output = {matches, totalMatches, nextOffset: offset + limit < totalMatches ? offset + limit : null};
       } else {
-        const matches = this.#files.filter(file => request.action === 'list' ? file.path.startsWith(prefix) : file.content.includes(request.query));
-        output = {matches: matches.slice(offset, offset + limit).map(file => ({path: file.path, totalLines: file.totalLines,
-          ...(this.#readOnly.has(file.path) ? {readOnly: true} : {}),
-          ...(request.action === 'list' ? {bytes: Buffer.byteLength(file.content), sha256: file.sha256}
-            : {line: file.content.slice(0, file.content.indexOf(request.query)).split('\n').length})})),
+        const matches = this.#files.filter(file => request.action === 'list'
+          ? file.path.startsWith(prefix) : matchIndex(file.content) >= 0);
+        output = {matches: matches.slice(offset, offset + limit).map(file => {
+          const content = request.action === 'search' ? file.content : null;
+          return {path: file.path, totalLines: file.totalLines,
+            ...(this.#readOnly.has(file.path) ? {readOnly: true} : {}),
+            ...(request.action === 'list' ? {bytes: Buffer.byteLength(file.content), sha256: file.sha256}
+              : {line: content.slice(0, matchIndex(content)).split('\n').length})};
+        }),
           nextOffset: offset + limit < matches.length ? offset + limit : null};
       }
     } else if (request.action === 'read') {
