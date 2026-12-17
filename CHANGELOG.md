@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Record the Fusion visibility recovery comparison with complete costs and retained canonical failures.
+
 - Add opt-in Go baseline-failure contracts that check unchanged assertion evidence without granting benchmark acceptance.
 
 - Record all four prospective Fusion CLI outcomes, including verifier interruption and baseline rejections.

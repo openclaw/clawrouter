@@ -1,0 +1,186 @@
+{
+  "schema": "fusion.visibility-recovery-development.v1",
+  "instanceId": "cli__cli-9845",
+  "issue": "https://github.com/cli/cli/issues/9807",
+  "baseCommit": "14d339d9ba87e87f34b7a25f00200a2062f87039",
+  "implementationCommit": "51837125ecad8990793f77088d76ef0884bd68e5",
+  "studyKind": "development-recovery",
+  "originalProspectiveOutcome": "interrupted-retained",
+  "costBasis": "gateway_client_estimate",
+  "newModelCalls": 2,
+  "newSettledModelCostMicros": 23113,
+  "retainedInitialCalls": 1,
+  "retainedInitialCostMicros": 1180,
+  "sharedDiscoveryCallsPerArm": 9,
+  "sharedDiscoveryCostMicrosPerArm": 1471,
+  "sharedCacheNeutralDiscoveryCostMicrosPerArm": 3199,
+  "originalFullTests": 4095,
+  "originalSkips": 11,
+  "referenceFullTests": 4103,
+  "publicCases": 8,
+  "arms": {
+    "cheap": {
+      "model": "openai/gpt-6-luna",
+      "reasoningEffort": "low",
+      "newRepairCostMicros": 1397,
+      "retainedInitialCostMicros": 1180,
+      "repairCostMicros": 2577,
+      "workflowCostMicros": 4048,
+      "cacheNeutralWorkflowCostMicros": 5326,
+      "elapsedMs": 15036,
+      "newCalls": 1,
+      "retainedCalls": 1,
+      "publicPassed": true,
+      "originalPassed": true,
+      "originalAndCanonicalAccepted": false,
+      "canonicalFailedTests": [
+        {
+          "package": "github.com/cli/cli/v2/pkg/cmd/repo/edit",
+          "test": "TestNewCmdEdit/deny_public_visibility_change_without_accepting_consequences"
+        },
+        {
+          "package": "github.com/cli/cli/v2/pkg/cmd/repo/edit",
+          "test": "TestNewCmdEdit/deny_private_visibility_change_without_accepting_consequences"
+        },
+        {
+          "package": "github.com/cli/cli/v2/pkg/cmd/repo/edit",
+          "test": "TestNewCmdEdit/deny_internal_visibility_change_without_accepting_consequences"
+        },
+        {
+          "package": "github.com/cli/cli/v2/pkg/cmd/repo/edit",
+          "test": "TestNewCmdEdit"
+        },
+        {
+          "package": "github.com/cli/cli/v2/pkg/cmd/repo/edit",
+          "test": "Test_editRun_interactive/skipping_visibility_without_confirmation"
+        },
+        {
+          "package": "github.com/cli/cli/v2/pkg/cmd/repo/edit",
+          "test": "Test_editRun_interactive/changing_visibility_with_confirmation"
+        },
+        {
+          "package": "github.com/cli/cli/v2/pkg/cmd/repo/edit",
+          "test": "Test_editRun_interactive"
+        }
+      ],
+      "completeWorkflowElapsedMs": null
+    },
+    "strong_low": {
+      "model": "openai/gpt-6.1-sol",
+      "reasoningEffort": "low",
+      "newRepairCostMicros": 21716,
+      "retainedInitialCostMicros": 0,
+      "repairCostMicros": 21716,
+      "workflowCostMicros": 23187,
+      "cacheNeutralWorkflowCostMicros": 21169,
+      "elapsedMs": 11489,
+      "newCalls": 1,
+      "retainedCalls": 0,
+      "publicPassed": true,
+      "originalPassed": true,
+      "originalAndCanonicalAccepted": false,
+      "canonicalFailedTests": [
+        {
+          "package": "github.com/cli/cli/v2/pkg/cmd/repo/edit",
+          "test": "TestNewCmdEdit/deny_public_visibility_change_without_accepting_consequences"
+        },
+        {
+          "package": "github.com/cli/cli/v2/pkg/cmd/repo/edit",
+          "test": "TestNewCmdEdit/deny_private_visibility_change_without_accepting_consequences"
+        },
+        {
+          "package": "github.com/cli/cli/v2/pkg/cmd/repo/edit",
+          "test": "TestNewCmdEdit/deny_internal_visibility_change_without_accepting_consequences"
+        },
+        {
+          "package": "github.com/cli/cli/v2/pkg/cmd/repo/edit",
+          "test": "TestNewCmdEdit"
+        },
+        {
+          "package": "github.com/cli/cli/v2/pkg/cmd/repo/edit",
+          "test": "Test_editRun_interactive/skipping_visibility_without_confirmation"
+        },
+        {
+          "package": "github.com/cli/cli/v2/pkg/cmd/repo/edit",
+          "test": "Test_editRun_interactive/changing_visibility_with_confirmation"
+        },
+        {
+          "package": "github.com/cli/cli/v2/pkg/cmd/repo/edit",
+          "test": "Test_editRun_interactive"
+        }
+      ],
+      "completeWorkflowElapsedMs": null
+    }
+  },
+  "actualWorkflowCostRatio": 0.17458058394790185,
+  "cacheNeutralWorkflowCostRatio": 0.25159431243799896,
+  "practicalGain": false,
+  "generalizationClaim": false,
+  "defaultRoutingChanged": false,
+  "selectionSealSha256": "ad940358abba2f8e0bebd870a61b842bfbff4d623a1a32b99875a774f1ee585f",
+  "fullGradingPlanSha256": "412587a62d1e02d49a9c51aa8bdb298ba0eecf0845bc40cc3d553c09e91f06d9",
+  "assessmentSha256": "789769e395b4196230eae283602a7eb9f98018f4506a0f2aae9a880dece269af",
+  "publicProbeSha256": "2bda68d498d3db558bd7f927612ff833288c462ed4591b5a3a73e4f76567f0c8",
+  "protocolSha256": "f719592c610a3f7885e6e08b38073b87ab7df6db23b9eeb7ffccaf7cdbbda97d",
+  "freshReceipts": [
+    {
+      "phase": "cheap-original",
+      "exitCode": 0,
+      "sourceReadOnly": true,
+      "sourceUnchanged": true,
+      "cleanupVerified": true,
+      "candidateFilesSha256": "22120b0d55db6cd48cee02d38c4e67dd1b3cbf8de3c2c0f9e7bc98f5eba329d7",
+      "selectionSha256": "ad940358abba2f8e0bebd870a61b842bfbff4d623a1a32b99875a774f1ee585f",
+      "stdoutSha256": "72e43546a4c1c9ac2b659f204640ae436a39a4313074a161b40ba80fcb2ebda6",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "receiptSha256": "23135bcb837340bc4e3dee5f55973b699090bb2fcca549f628ccd0f48f901576"
+    },
+    {
+      "phase": "cheap-canonical",
+      "exitCode": 1,
+      "sourceReadOnly": true,
+      "sourceUnchanged": true,
+      "cleanupVerified": true,
+      "candidateFilesSha256": "22120b0d55db6cd48cee02d38c4e67dd1b3cbf8de3c2c0f9e7bc98f5eba329d7",
+      "selectionSha256": "ad940358abba2f8e0bebd870a61b842bfbff4d623a1a32b99875a774f1ee585f",
+      "stdoutSha256": "a068f0207407d9ff01ed345f7a588fc0c8b1716f38c273a9f36a05cb00ebe617",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "receiptSha256": "6d166ba626c0bc73c15fefb51404a6ecd44708533fa65c950a0b80dda7e9b89e"
+    },
+    {
+      "phase": "strong_low-original",
+      "exitCode": 0,
+      "sourceReadOnly": true,
+      "sourceUnchanged": true,
+      "cleanupVerified": true,
+      "candidateFilesSha256": "a760e706d06e65b58e34cf5be39ff386969749ec84d10d98dbe4728aa7e8b449",
+      "selectionSha256": "ad940358abba2f8e0bebd870a61b842bfbff4d623a1a32b99875a774f1ee585f",
+      "stdoutSha256": "eac9062d0d6aea9d731691ee0713000f587f0e97ff8f372a853f03772df517c7",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "receiptSha256": "4bbdc135d26217e6aa19a0c7a2d4e941483a3ead301710b2efca882eb76f4f79"
+    },
+    {
+      "phase": "strong_low-canonical",
+      "exitCode": 1,
+      "sourceReadOnly": true,
+      "sourceUnchanged": true,
+      "cleanupVerified": true,
+      "candidateFilesSha256": "a760e706d06e65b58e34cf5be39ff386969749ec84d10d98dbe4728aa7e8b449",
+      "selectionSha256": "ad940358abba2f8e0bebd870a61b842bfbff4d623a1a32b99875a774f1ee585f",
+      "stdoutSha256": "123085ae9eafa3357d1de209d2791e3b985a9680809b54dfc49d8615161c08d4",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "receiptSha256": "c0b091a77f316da4a7092ad4c098c32836f4b9e14cb123126be4807087440fec"
+    }
+  ],
+  "canonicalFailureClasses": [
+    "Three leaf cases require exact error wording absent from the stated acceptance criterion.",
+    "Two leaf cases require star/watcher counts in the interactive warning."
+  ],
+  "limits": [
+    "One development recovery; the original prospective interruption remains recorded.",
+    "Original initial usage is counted once in workflow comparisons and was not recharged.",
+    "Complete cheap workflow elapsed time is unknown; new-invocation elapsedMs excludes the prior initial call and shared discovery.",
+    "Local verification compute is unpriced.",
+    "Private raw provider receipts are retained; public report contains summaries and hashes."
+  ]
+}
