@@ -47,7 +47,7 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
   maxCompletionTokens = 8192, reasoningEffort = 'medium', deadlineMs = 300000,
   relocateUniqueSearch = false, goImportInspections = [], editFormat = 'anchored', preserveLineBoundaries = false,
   repairWorkerOnCompileFailure = false, repairWorkerOnTestFailure = false,
-  repairWorkerOnAdmissionFailure = false, workerRepairModel, workerRepairReasoningEffort, maxWorkerRepairs = 1, maxWorkerRepairRounds = 1, workerRepairSource = 'original', resumeInitialCandidate, signal }) {
+  repairWorkerOnAdmissionFailure = false, repairFallbackOnFailure = false, workerRepairModel, workerRepairReasoningEffort, maxWorkerRepairs = 1, maxWorkerRepairRounds = 1, workerRepairSource = 'original', resumeInitialCandidate, signal }) {
   if (typeof verify !== 'function' || !Number.isSafeInteger(expectedTests) || expectedTests < 1
     || typeof instruction !== 'string' || !instruction.trim() || Buffer.byteLength(instruction) > 32768
     || !Number.isSafeInteger(deadlineMs) || deadlineMs < 1 || deadlineMs > 1800000
@@ -56,6 +56,7 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
     || !Array.isArray(pricing.pins) || !['anchored', 'line-range'].includes(editFormat)
     || typeof preserveLineBoundaries !== 'boolean' || preserveLineBoundaries && editFormat !== 'line-range'
     || typeof repairWorkerOnCompileFailure !== 'boolean' || typeof repairWorkerOnTestFailure !== 'boolean' || typeof repairWorkerOnAdmissionFailure !== 'boolean'
+    || typeof repairFallbackOnFailure !== 'boolean'
     || !['original', 'candidate'].includes(workerRepairSource)
     || !Number.isSafeInteger(maxWorkerRepairs) || maxWorkerRepairs < 1 || maxWorkerRepairs > 8
     || !Number.isSafeInteger(maxWorkerRepairRounds) || maxWorkerRepairRounds < 1 || maxWorkerRepairRounds > 3
@@ -155,7 +156,7 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
     if (!Number.isSafeInteger(amount) || amount < 0) throw new Error('gateway_repair_quote_invalid');
   }
   const attempts = [], admissions = [], verifications = [];
-  let workerRepairHints = [], latestCandidateSources, repairRound = 0;
+  let workerRepairHints = [], latestCandidateSources, repairRound = 0, fallbackRepairFeedback;
   const admit = (row, scope, phase, maxEdits = 8, candidateSources) => {
     const receipt = row.receipt;
     if (receipt.disposition === 'refused' || hasNativeSafetyNotice(receipt.content)) throw new Error('provider_refused');
@@ -210,6 +211,16 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
     try { result = await verify(structuredClone(files), { phase, signal: callSignal }); }
     catch { throw new Error('gateway_verification_failed'); }
     const tests = verificationOutcome(result, expectedTests);
+    const hint = phase === 'fallback' && repairFallbackOnFailure ? result.fallbackRepair : undefined;
+    if (hint !== undefined) {
+      const feedback = hint?.feedback;
+      if (tests.passed || !hint || typeof hint !== 'object' || Array.isArray(hint)
+        || Object.keys(hint).join(',') !== 'feedback' || typeof feedback !== 'string'
+        || !feedback.trim() || Buffer.byteLength(feedback) > 12000) {
+        throw new Error('invalid_gateway_fallback_repair');
+      }
+      fallbackRepairFeedback = feedback;
+    }
     const canRepair = phase === 'initial' || phase.startsWith('worker-repair') && repairRound < maxWorkerRepairRounds;
     if (canRepair) latestCandidateSources = structuredClone(files);
     if (canRepair && (repairWorkerOnCompileFailure || repairWorkerOnTestFailure)
@@ -301,12 +312,25 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
           return { artifact: combined.files ? { files: combined.files } : null,
             tests: combined.files ? verifications.at(-1) : null, costMicros };
         }
-        const edits = admit(group.receipts[0], null, phase);
+        let edits = admit(group.receipts[0], null, phase);
         if (edits === null) return { artifact: null, tests: null, costMicros: group.costMicros };
-        const files = edits.length ? applyAnchoredEdits(frozenTask, source, digests, edits, { relocateUniqueSearch }) : source;
-        const tests = await check(files, phase, callSignal);
-        return tests.kind === 'compile-failed' ? { artifact: null, tests: null, costMicros: group.costMicros }
-          : { artifact: { files }, tests, costMicros: group.costMicros };
+        let files = edits.length ? applyAnchoredEdits(frozenTask, source, digests, edits, { relocateUniqueSearch }) : source;
+        let tests = await check(files, phase, callSignal), costMicros = group.costMicros;
+        if (repairFallbackOnFailure && !tests.passed && fallbackRepairFeedback !== undefined) {
+          const request = structuredClone(fallbackRequests[0]);
+          request.id = 'fusion-fallback-repair';
+          request.body.messages.push({ role: 'assistant', content: group.receipts[0].receipt.content },
+            { role: 'user', content: 'Correct your previous edit batch using this public verification feedback. Return a complete replacement edit batch for the editable files. All coordinates still refer to the frozen original; the diagnostic refers to the rejected candidate.\n' + fallbackRepairFeedback });
+          const repaired = await invoke([request], { signal: callSignal });
+          attempts.push(...repaired.attempts.map(attempt => ({ phase: 'fallback-repair', ...attempt })));
+          costMicros += repaired.costMicros;
+          edits = admit(repaired.receipts[0], null, 'fallback-repair');
+          if (edits === null) return { artifact: null, tests: null, costMicros };
+          files = edits.length ? applyAnchoredEdits(frozenTask, source, digests, edits, { relocateUniqueSearch }) : source;
+          tests = await check(files, 'fallback-repair', callSignal);
+        }
+        return tests.kind === 'compile-failed' ? { artifact: null, tests: null, costMicros }
+          : { artifact: { files }, tests, costMicros };
       } });
     return { passed: result.passed, files: result.passed ? result.artifact.files : null,
       costMicros: result.costMicros, costBasis: 'gateway_client_estimate', steps: result.steps,

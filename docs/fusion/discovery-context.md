@@ -66,6 +66,27 @@ a cheaper pair that fails canonical acceptance because of HEAD404 semantics.
 The [four-case prospective CLI follow-up](prospective-cli-results.md) retains
 canonical failure, verifier interruption and baseline rejections in its results.
 
+## Repairing the joint fallback
+
+Set `repairFallbackOnFailure: true` to permit one correction of an admitted
+joint fallback that fails conclusive verification. The verifier must return
+`fallbackRepair: {feedback}` with nonempty public feedback of at most 12,000
+UTF-8 bytes. Missing feedback produces no additional call. The default remains
+disabled.
+
+The correction uses the fallback model, original editable scope, original
+coordinates and read-only context. Its prompt includes the rejected fallback
+response and the new feedback. A successful correction must pass the same
+verification; a failed correction ends the run. Feedback from that final check
+cannot start another correction.
+
+The extra call uses the existing deadline and requires its own size check and
+budget reservation. Its `fusion-fallback-repair` request ID and `fallback-repair`
+phase distinguish the cost from the first fallback. Include both calls when
+comparing whole-workflow cost. Refusal, incomplete verification and unknown
+usage retain their existing stop behavior. This option does not establish a
+quality or cost gain.
+
 ## Resuming an initial candidate
 
 `runGatewayScopedRepair` accepts an optional
