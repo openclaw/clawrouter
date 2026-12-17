@@ -788,3 +788,125 @@ test('current-only mode rejects request and wire overflow without a changed-regi
   assert.equal(wire.requests.length, 0);
   assert.equal(wire.config.ledger.attempts.length, 0);
 });
+
+function creditFailure({status = 400, type = 'invalid_request_error', message = 'Your credit balance is too low.'} = {}) {
+  return Response.json({type: 'error', error: {type, message}}, {status,
+    headers: {'x-clawrouter-upstream-provider': 'example', 'x-clawrouter-request-id': 'req_credit_rejected'}});
+}
+
+function creditSetup(options = {}) {
+  const state = setup(), calls = [];
+  state.config.transport = createGatewayTransport({baseUrl: 'https://router.example', apiKey: 'test-key',
+    fetcher: async (_, request) => {calls.push(JSON.parse(request.body));return creditFailure(options);}});
+  return {...state, calls};
+}
+
+test('credit errors remain fatal by default and keep their reservation', async () => {
+  const {config, calls} = creditSetup();
+  await assert.rejects(runGatewayMentoredRepair(config), /gateway_group_accounting_failed/);
+  assert.equal(calls.length, 1);
+  assert.equal(config.ledger.blocked, true);
+  assert.equal(config.ledger.total(), 100);
+  assert.equal(config.ledger.attempts[0].costMicros, null);
+});
+
+test('explicit credit fallback retains only the verified candidate and held cost', async () => {
+  const {config, calls} = creditSetup();
+  let verified = 0;
+  config.verify = async () => {verified++;return {valid: true, passed: true, compilerPassed: true, assertions: 1};};
+  const result = await runGatewayMentoredRepair({...config, initialCostMicros: 7, retainVerifiedOnCreditError: true});
+  assert.deepEqual(result.files, config.files);
+  assert.notEqual(result.files, config.files);
+  assert.equal(result.passed, true);
+  assert.equal(result.reviewStatus, 'unavailable');
+  assert.equal(result.reason, 'reviewer-insufficient-credit');
+  assert.equal(result.budgetBlocked, true);
+  assert.equal(result.unknownCostMicros, 100);
+  assert.equal(result.costMicros, 107);
+  assert.equal(result.attempts[0].metadata.routerRequestId, 'req_credit_rejected');
+  assert.equal(result.attempts[0].costMicros, null);
+  assert.equal(config.ledger.blocked, true);
+  assert.equal(config.ledger.total(), 100);
+  assert.equal(config.ledger.attempts[0].costMicros, null);
+  assert.equal(verified, 1);
+  assert.equal(calls.length, 1);
+});
+
+for (const options of [
+  {status: 429}, {status: 500}, {type: 'authentication_error'}, {message: 'Invalid output format.'},
+]) test(`credit fallback rejects unrelated provider failure ${JSON.stringify(options)}`, async () => {
+  const {config, calls} = creditSetup(options);
+  await assert.rejects(runGatewayMentoredRepair({...config, retainVerifiedOnCreditError: true}), /gateway_group_accounting_failed/);
+  assert.equal(calls.length, 1);
+  assert.equal(config.ledger.blocked, true);
+});
+
+test('credit fallback cannot approve a failed initial candidate', async () => {
+  const {config, calls} = creditSetup();
+  config.verify = async () => ({valid: true, passed: false, compilerPassed: true, assertions: 1});
+  await assert.rejects(runGatewayMentoredRepair({...config, reviewFailedCandidate: true,
+    retainVerifiedOnCreditError: true}), /gateway_group_accounting_failed/);
+  assert.equal(calls.length, 1);
+  assert.equal(config.ledger.blocked, true);
+});
+
+test('credit fallback cannot replace a failed worker revision with the initial candidate', async () => {
+  const {config} = setup();
+  let calls = 0;
+  config.transport = createGatewayTransport({baseUrl: 'https://router.example', apiKey: 'test-key', fetcher: async () => {
+    if (++calls > 1) return creditFailure();
+    return Response.json({model: 'upstream', service_tier: 'default',
+      choices: [{message: {role: 'assistant', content: JSON.stringify({findings: [
+        {path: 'a.js', startLine: 1, quote: 'new', reason: 'Needs revision.'},
+      ]})}, finish_reason: 'stop'}], usage: {prompt_tokens: 2, completion_tokens: 3, total_tokens: 5}});
+  }});
+  await assert.rejects(runGatewayMentoredRepair({...config, retainVerifiedOnCreditError: true}), /gateway_group_accounting_failed/);
+  assert.equal(calls, 2);
+  assert.equal(config.ledger.blocked, true);
+  assert.equal(config.ledger.total(), 105);
+});
+
+test('credit fallback does not suppress cancellation', async () => {
+  const {config} = setup(), controller = new AbortController();
+  config.transport = createGatewayTransport({baseUrl: 'https://router.example', apiKey: 'test-key', fetcher: async () => {
+    controller.abort();return creditFailure();
+  }});
+  await assert.rejects(runGatewayMentoredRepair({...config, signal: controller.signal, retainVerifiedOnCreditError: true}), /abort/i);
+});
+
+test('credit fallback requires a boolean before verification or spending', async () => {
+  const {config, requests} = setup();
+  config.verify = () => assert.fail('must not verify invalid configuration');
+  await assert.rejects(runGatewayMentoredRepair({...config, retainVerifiedOnCreditError: 'true'}), /invalid_gateway_mentor/);
+  assert.equal(requests.length, 0);
+});
+
+test('credit fallback cannot return before the blocked reservation is persisted', async () => {
+  const {config, calls} = creditSetup();
+  config.ledger.persist = async () => {if (calls.length) throw new Error('storage_unavailable');};
+  await assert.rejects(runGatewayMentoredRepair({...config, retainVerifiedOnCreditError: true}), /storage_unavailable/);
+  assert.equal(calls.length, 1);
+  assert.equal(config.ledger.blocked, true);
+  assert.equal(config.ledger.attempts[0].costMicros, null);
+});
+
+test('credit fallback observes cancellation during the final reservation write', async () => {
+  const {config, calls} = creditSetup(), controller = new AbortController();
+  let entered, release, writesAfterFailure = 0, settled = false;
+  const writing = new Promise(resolve => {entered = resolve;});
+  const finishWrite = new Promise(resolve => {release = resolve;});
+  config.ledger.persist = async () => {
+    if (calls.length && ++writesAfterFailure === 2) {entered();await finishWrite;}
+  };
+  const running = runGatewayMentoredRepair({...config, signal: controller.signal, retainVerifiedOnCreditError: true});
+  running.then(() => {settled = true;}, () => {settled = true;});
+  await writing;
+  controller.abort();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(settled, false);
+  release();
+  await assert.rejects(running, /abort/i);
+  assert.equal(config.ledger.blocked, true);
+  assert.equal(config.ledger.attempts[0].costMicros, null);
+  assert.equal(calls.length, 1);
+});

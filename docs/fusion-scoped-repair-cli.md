@@ -384,8 +384,8 @@ candidate can still have `passed: true`, meaning its compiler/tests passed; an
 empty review means only that no defect was found in the visible scope. Inspect
 `result.json`'s `mentor.admissions` and `mentor.context` for rejection reasons and
 coverage. The stdout summary exposes `reviewStatus` (`not-run`, `empty`,
-`rejected` or `findings`). Provider refusals, transport failures and unknown
-charges stop the run rather than becoming rejected reviews.
+`rejected` or `findings`). By default, provider refusals, transport failures and
+unknown charges stop the run rather than becoming rejected reviews.
 
 Grounded findings authorize one revision and at most one further
 public-check repair (`maxRepairAttempts` is 0 or 1, default 1). Both use the current
@@ -420,3 +420,13 @@ Compiler and test verification still decide whether the resulting repair passes.
 
 Programmatic callers can use [repository review context](fusion-review-context.md)
 to run a separate, metered read-only discovery stage against a current candidate.
+
+
+Set `mentor.retainVerifiedOnCreditError: true` to keep the verified base repair
+if the reviewer's first request receives a classified HTTP 400 insufficient-credit
+error. The CLI returns `reviewStatus: "unavailable"`, `budgetBlocked: true`, and
+`unknownCostMicros`. Its result records reason `reviewer-insufficient-credit`.
+The reviewer did not approve the artifact. All unknown charges remain reserved;
+no retry or further call on the blocked ledger is authorized. Failed initial
+verification, revision failures, cancellation and other provider errors still
+stop the run. The option defaults to `false`.
