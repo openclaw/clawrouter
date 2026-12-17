@@ -6,6 +6,39 @@ import {hasNativeSafetyNotice} from './fusion-native-provider.mjs';
 
 const integer = (value, min, max) => Number.isSafeInteger(value) && value >= min && value <= max;
 const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+const receiptToken = value => typeof value === 'string' && /^[A-Za-z0-9_.:/-]{1,256}$/.test(value) ? value : null;
+const usageShape = {
+  prompt_tokens: null, completion_tokens: null, total_tokens: null,
+  prompt_tokens_details: {
+    cached_tokens: null, cache_write_tokens: null, audio_tokens: null, image_tokens: null, text_tokens: null,
+    cache_write_tokens_details: {ttl_12h_tokens: null, ttl_30m_tokens: null},
+  },
+  completion_tokens_details: {
+    reasoning_tokens: null, audio_tokens: null, image_tokens: null, text_tokens: null,
+    accepted_prediction_tokens: null, rejected_prediction_tokens: null,
+  },
+};
+
+function usageSnapshot(value, shape = usageShape) {
+  if (!object(value) || Object.keys(value).some(key => !Object.hasOwn(shape, key))) return null;
+  const result = {};
+  for (const [key, item] of Object.entries(value)) {
+    const copied = shape[key] === null ? integer(item, 0, Number.MAX_SAFE_INTEGER) ? item : null
+      : usageSnapshot(item, shape[key]);
+    if (copied === null) return null;
+    result[key] = copied;
+  }
+  if (shape === usageShape && (!['prompt_tokens', 'completion_tokens', 'total_tokens'].every(key => Object.hasOwn(result, key))
+    || result.total_tokens !== result.prompt_tokens + result.completion_tokens)) return null;
+  return result;
+}
+
+function usageReceipt({id, attemptId, receipt, costMicros, costBasis}) {
+  return {id, attemptId, model: receiptToken(receipt.model), reportedModel: receiptToken(receipt.reportedModel),
+    serviceTier: receiptToken(receipt.serviceTier), usage: usageSnapshot(receipt.usage), costMicros, costBasis,
+    metadata: {httpStatus: integer(receipt.metadata?.httpStatus, 100, 599) ? receipt.metadata.httpStatus : null,
+      provider: receiptToken(receipt.metadata?.provider), routerRequestId: receiptToken(receipt.metadata?.routerRequestId)}};
+}
 const toolFeedback = new Map([
   ['discovery_output_limit', 'Request fewer files or narrower source line ranges.'],
   ['discovery_selection_limit', 'Select narrower source line ranges.'],
@@ -74,7 +107,7 @@ export async function runGatewaySourceDiscovery({transport, pricing, ledger, tri
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), deadlineMs);
   const combined = signal ? AbortSignal.any([signal, controller.signal]) : controller.signal;
-  const attempts = [], toolErrors = [];
+  const attempts = [], toolErrors = [], usageReceipts = [];
   try {
     for (let turn = 0; turn < maxTurns; turn++) {
       combined.throwIfAborted();
@@ -83,6 +116,7 @@ export async function runGatewaySourceDiscovery({transport, pricing, ledger, tri
         reasoning_effort: reasoningEffort, max_completion_tokens: maxCompletionTokens,
         response_format: {type: 'json_object'}}}], {signal: combined});
       attempts.push(...group.attempts);
+      usageReceipts.push(...group.receipts.map(usageReceipt));
       combined.throwIfAborted();
       const receipt = group.receipts[0].receipt;
       if (receipt.disposition === 'refused' || hasNativeSafetyNotice(receipt.content)) throw new Error('provider_refused');
@@ -100,14 +134,16 @@ export async function runGatewaySourceDiscovery({transport, pricing, ledger, tri
         result = {error: error.message, instruction};
         toolErrors.push({turn: turn + 1, code: error.message});
       }
-      if (accepted && action.action === 'select') return {selection: result, discovery: discovery.receipt(), attempts, toolErrors, ...requirementsMeta,
+      if (accepted && action.action === 'select') return {selection: result, discovery: discovery.receipt(), attempts, toolErrors,
+        usageReceipts: structuredClone(usageReceipts), ...requirementsMeta,
         costMicros: groupCost(attempts), costBasis: 'gateway_client_estimate'};
       messages.push({role: 'assistant', content: JSON.stringify(action)}, {role: 'user', content: JSON.stringify(result)});
     }
     throw new Error('discovery_turn_limit');
   } catch (error) {
     // Only local hashes and fixed codes survive failure, never the transcript.
-    if (error instanceof Error) error.discovery = {receipt: discovery.receipt(), toolErrors: structuredClone(toolErrors), ...requirementsMeta};
+    if (error instanceof Error) error.discovery = {receipt: discovery.receipt(), toolErrors: structuredClone(toolErrors),
+      usageReceipts: structuredClone(usageReceipts), ...requirementsMeta};
     throw error;
   } finally {
     clearTimeout(timer);

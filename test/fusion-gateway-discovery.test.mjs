@@ -265,3 +265,73 @@ test('public requirement getters are read once before validation and transmissio
   assert.equal(reads, 1);
   assert.deepEqual(JSON.parse(state.requests[0].messages[2].content).publicRequirements, ['stable requirement']);
 });
+
+test('retains bounded priced usage and cache buckets without source or completion text', async () => {
+  const usage = {prompt_tokens: 12, completion_tokens: 3, total_tokens: 15,
+    prompt_tokens_details: {cached_tokens: 4, cache_write_tokens: 2, cache_write_tokens_details: {ttl_30m_tokens: 2}},
+    completion_tokens_details: {reasoning_tokens: 1}};
+  const state = setup([() => Response.json({model: 'example/small',
+    choices: [{message: {role: 'assistant', content: JSON.stringify(select)}, finish_reason: 'stop'}], usage},
+  {headers: {'x-clawrouter-upstream-provider': 'example', 'x-clawrouter-request-id': 'request-fixture'}})]);
+  const result = await runGatewaySourceDiscovery(state.config);
+  assert.equal(result.usageReceipts.length, 1);
+  const receipt = result.usageReceipts[0];
+  assert.equal(receipt.id, 'discovery-1');
+  assert.equal(receipt.attemptId, state.ledger.attempts[0].gateway.attemptId);
+  assert.equal(receipt.model, 'example/small'); assert.equal(receipt.reportedModel, 'example/small');
+  assert.deepEqual(receipt.usage, usage); assert.equal(receipt.costMicros, 5);
+  assert.equal(receipt.costBasis, 'gateway_client_estimate');
+  assert.deepEqual(receipt.metadata, {httpStatus: 200, provider: 'example', routerRequestId: 'request-fixture'});
+  assert.doesNotMatch(JSON.stringify(receipt), /src\/value|Handle empty|Return zero|func Value|action|content/);
+});
+
+test('retains a priced final receipt when cancellation happens during settlement', async () => {
+  const controller = new AbortController(), state = setup([select], {signal: controller.signal});
+  state.ledger.persist = async () => {
+    if (state.ledger.attempts.some(attempt => attempt.costMicros !== null)) controller.abort();
+  };
+  await assert.rejects(runGatewaySourceDiscovery(state.config), error => {
+    assert.equal(error.name, 'AbortError');
+    assert.equal(error.discovery.usageReceipts.length, 1);
+    assert.equal(error.discovery.usageReceipts[0].costMicros, 5);
+    return true;
+  });
+  assert.equal(state.ledger.total(), 5); assert.equal(state.requests.length, 1);
+});
+
+test('keeps earlier usage after an unknown-cost call without inventing its receipt', async () => {
+  const state = setup([{action: 'list'}, () => Response.json({choices: []})]);
+  await assert.rejects(runGatewaySourceDiscovery(state.config), error => {
+    assert.equal(error.message, 'gateway_group_accounting_failed');
+    assert.equal(error.discovery.usageReceipts.length, 1);
+    assert.equal(error.discovery.usageReceipts[0].id, 'discovery-1');
+    return true;
+  });
+  assert.equal(state.requests.length, 2); assert.equal(state.ledger.total(), 25);
+  assert.equal(state.ledger.blocked, true);
+});
+
+test('retains priced usage on malformed completion without retaining that completion', async () => {
+  const state = setup(['private-malformed-completion']);
+  await assert.rejects(runGatewaySourceDiscovery(state.config), error => {
+    assert.equal(error.message, 'discovery_invalid_json');
+    assert.equal(error.discovery.usageReceipts.length, 1);
+    assert.doesNotMatch(JSON.stringify(error.discovery), /private-malformed-completion|Return zero|test-key/);
+    return true;
+  });
+});
+
+test('unrecognized or nonnumeric usage stays unavailable instead of copying arbitrary fields', async () => {
+  for (const extra of [{content: 'private-completion'}, {prompt_tokens_details: {cached_tokens: 'private-source'}}]) {
+    const state = setup([select]), transport = state.config.transport;
+    state.config.transport = {...transport, send: async (...args) => {
+      const receipt = await transport.send(...args);
+      receipt.usage = {...receipt.usage, ...extra};
+      return receipt;
+    }};
+    const result = await runGatewaySourceDiscovery(state.config);
+    assert.equal(result.usageReceipts[0].usage, null);
+    assert.equal(result.usageReceipts[0].costMicros, 5);
+    assert.doesNotMatch(JSON.stringify(result), /private-completion|private-source/);
+  }
+});
