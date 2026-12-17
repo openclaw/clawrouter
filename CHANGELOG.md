@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Preserve bounded response dispositions on incomplete Fusion discovery failures so callers can distinguish settled truncation from other failures.
+
 - Record automatic candidate localization and a fresh cheap-first comparison, including failed planner costs and remaining coverage gaps.
 
 - Give candidate-localization planners an explicit remaining-call budget without changing selection validation.
