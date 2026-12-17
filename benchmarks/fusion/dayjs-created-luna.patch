@@ -1,0 +1,95 @@
+diff --git a/src/plugin/isToday/index.js b/src/plugin/isToday/index.js
+new file mode 100644
+--- /dev/null
++++ b/src/plugin/isToday/index.js
+@@ -0,0 +1,11 @@
++export default (o, c) => {
++  c.prototype.isToday = function () {
++    const date = this.toDate()
++    if (isNaN(date.getTime())) return false
++
++    const today = new Date()
++    return date.getFullYear() === today.getFullYear() &&
++      date.getMonth() === today.getMonth() &&
++      date.getDate() === today.getDate()
++  }
++}
+diff --git a/src/plugin/isTomorrow/index.js b/src/plugin/isTomorrow/index.js
+new file mode 100644
+--- /dev/null
++++ b/src/plugin/isTomorrow/index.js
+@@ -0,0 +1,12 @@
++export default (o, c) => {
++  c.prototype.isTomorrow = function () {
++    const date = this.toDate()
++    if (isNaN(date.getTime())) return false
++
++    const tomorrow = new Date()
++    tomorrow.setDate(tomorrow.getDate() + 1)
++    return date.getFullYear() === tomorrow.getFullYear() &&
++      date.getMonth() === tomorrow.getMonth() &&
++      date.getDate() === tomorrow.getDate()
++  }
++}
+diff --git a/src/plugin/isYesterday/index.js b/src/plugin/isYesterday/index.js
+new file mode 100644
+--- /dev/null
++++ b/src/plugin/isYesterday/index.js
+@@ -0,0 +1,12 @@
++export default (o, c) => {
++  c.prototype.isYesterday = function () {
++    const date = this.toDate()
++    if (isNaN(date.getTime())) return false
++
++    const yesterday = new Date()
++    yesterday.setDate(yesterday.getDate() - 1)
++    return date.getFullYear() === yesterday.getFullYear() &&
++      date.getMonth() === yesterday.getMonth() &&
++      date.getDate() === yesterday.getDate()
++  }
++}
+diff --git a/types/plugin/isToday.d.ts b/types/plugin/isToday.d.ts
+new file mode 100644
+--- /dev/null
++++ b/types/plugin/isToday.d.ts
+@@ -0,0 +1,10 @@
++import { PluginFunc } from 'dayjs'
++
++declare const plugin: PluginFunc
++export = plugin
++
++declare module 'dayjs' {
++  interface Dayjs {
++    isToday(): boolean
++  }
++}
+diff --git a/types/plugin/isTomorrow.d.ts b/types/plugin/isTomorrow.d.ts
+new file mode 100644
+--- /dev/null
++++ b/types/plugin/isTomorrow.d.ts
+@@ -0,0 +1,10 @@
++import { PluginFunc } from 'dayjs'
++
++declare const plugin: PluginFunc
++export = plugin
++
++declare module 'dayjs' {
++  interface Dayjs {
++    isTomorrow(): boolean
++  }
++}
+diff --git a/types/plugin/isYesterday.d.ts b/types/plugin/isYesterday.d.ts
+new file mode 100644
+--- /dev/null
++++ b/types/plugin/isYesterday.d.ts
+@@ -0,0 +1,10 @@
++import { PluginFunc } from 'dayjs'
++
++declare const plugin: PluginFunc
++export = plugin
++
++declare module 'dayjs' {
++  interface Dayjs {
++    isYesterday(): boolean
++  }
++}
