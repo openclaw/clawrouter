@@ -1003,3 +1003,45 @@ test('invalid review quote relocation option fails before verification or spendi
   assert.equal(requests.length, 0);
   assert.equal(config.ledger.total(), 0);
 });
+
+for (const [name, answer, expected] of [
+  ['review shape', {unexpected: []}, {code: 'invalid_review_shape'}],
+  ['finding shape', {findings: [{path: 'a.js', startLine: 0, quote: 'new', reason: 'Fix it.'}]},
+    {code: 'invalid_finding_shape', findingIndex: 0}],
+  ['range overflow', {findings: [{path: 'a.js', startLine: Number.MAX_SAFE_INTEGER, quote: 'new\nnew\nnew', reason: 'Fix it.'}]},
+    {code: 'invalid_line_range', findingIndex: 0}],
+  ['unreviewed path', {findings: [{path: 'private-source.js', startLine: 1, quote: 'private text', reason: 'Private reason.'}]},
+    {code: 'path_not_reviewed', findingIndex: 0}],
+  ['empty quote', {findings: [{path: 'a.js', startLine: 1, quote: '', reason: 'Fix it.'}]},
+    {code: 'empty_quote', findingIndex: 0}],
+  ['hidden range', {findings: [{path: 'a.js', startLine: 2, quote: 'new', reason: 'Fix it.'}]},
+    {code: 'range_not_visible', findingIndex: 0}],
+  ['nonliteral quote', {findings: [{path: 'a.js', startLine: 1, quote: 'invented private text', reason: 'Private reason.'}]},
+    {code: 'quote_mismatch', findingIndex: 0}],
+  ['duplicate range', {findings: Array.from({length: 2}, () => ({path: 'a.js', startLine: 1, quote: 'new', reason: 'Fix it.'}))},
+    {code: 'duplicate_range', findingIndex: 1}],
+]) test(`review rejection identifies ${name} without source text or another call`, async () => {
+  const {config, requests} = setup({answer: () => answer});
+  const result = await runGatewayMentoredRepair(config);
+  assert.equal(result.reviewStatus, 'rejected');
+  assert.deepEqual(result.files, config.files);
+  assert.equal(result.findingCount, 0);
+  assert.deepEqual(result.admissions, [{stage: 'mentor-review', status: 'rejected', reason: 'ungrounded_findings', findingError: expected}]);
+  assert.equal(requests.length, 1);
+  assert.equal(result.costMicros, 5);
+  assert.equal(config.ledger.total(), 5);
+});
+
+test('a later invalid quote rejects the entire review and identifies its index', async () => {
+  const {config, requests} = setup({answer: () => ({findings: [
+    {path: 'a.js', startLine: 1, quote: 'new', reason: 'Fix it.'},
+    {path: 'a.js', startLine: 1, quote: 'overescaped\\"text\\"', reason: 'Fix this too.'},
+  ]})});
+  config.verify = async () => ({valid: true, passed: false, compilerPassed: true, assertions: 1});
+  const result = await runGatewayMentoredRepair({...config, reviewFailedCandidate: true, normalizeFindingIndentation: true, relocateUniqueFindingQuotes: true});
+  assert.deepEqual(result.admissions[0].findingError, {code: 'quote_mismatch', findingIndex: 1});
+  assert.equal(result.findingCount, 0);
+  assert.equal(result.files, null);
+  assert.equal(requests.length, 1);
+  assert.equal(config.ledger.total(), 5);
+});
