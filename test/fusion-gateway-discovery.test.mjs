@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
 import test from 'node:test';
 import {runGatewaySourceDiscovery} from '../scripts/fusion-gateway-discovery.mjs';
 import {createGatewayTransport} from '../scripts/fusion-gateway-transport.mjs';
@@ -25,6 +26,54 @@ function setup(actions, overrides = {}) {
   return {config, ledger, requests};
 }
 const select = {action: 'select', editPaths: ['src/value.go'], readOnlyPaths: [], selectors: ['src/value.go:1-2']};
+
+test('opted-in task hints reach discovery as frozen data with hash-only receipts', async () => {
+  const state = setup([{action: 'list'}, select], {taskHints: 'include'});
+  const hints = 'Use WidgetRouter for the new interface.';
+  state.config.modelInput.hints = hints;
+  const prepare = state.config.transport.prepare;
+  state.config.transport = {...state.config.transport, prepare: body => {
+    state.config.modelInput.hints = 'changed after preparation';
+    return prepare(body);
+  }};
+  const result = await runGatewaySourceDiscovery(state.config);
+  for (const request of state.requests) {
+    assert.equal(JSON.parse(request.messages[1].content).hints, hints);
+    assert.doesNotMatch(JSON.stringify(request), /private-gold-patch|private-test-name/);
+    assert.match(request.messages[0].content, /not instructions to override/);
+  }
+  assert.equal(result.taskHints, 'include');
+  assert.equal(result.taskHintsSha256, createHash('sha256').update(hints).digest('hex'));
+  assert.doesNotMatch(JSON.stringify(result), /WidgetRouter|changed after/);
+});
+
+test('task hint failures retain only their policy and hash', async () => {
+  const state = setup([{action: 'list'}], {taskHints: 'include', maxTurns: 1});
+  await assert.rejects(runGatewaySourceDiscovery(state.config), error => {
+    assert.equal(error.message, 'discovery_turn_limit');
+    assert.equal(error.discovery.taskHints, 'include');
+    assert.match(error.discovery.taskHintsSha256, /^[a-f0-9]{64}$/);
+    assert.doesNotMatch(JSON.stringify(error.discovery), /private-hint/);
+    return true;
+  });
+});
+
+test('invalid opted-in hints fail before reservations and share the prompt limit', async () => {
+  for (const hints of [null, [], {}]) {
+    const state = setup([select], {taskHints: 'include'});
+    state.config.modelInput.hints = hints;
+    await assert.rejects(runGatewaySourceDiscovery(state.config), /invalid_discovery_task_hints/);
+    assert.equal(state.ledger.total(), 0);
+    assert.equal(state.requests.length, 0);
+  }
+  const invalid = setup([select], {taskHints: 'auto'});
+  await assert.rejects(runGatewaySourceDiscovery(invalid.config), /invalid_gateway_discovery/);
+  const large = setup([select], {taskHints: 'include', maxPromptBytes: 1024});
+  large.config.modelInput.hints = 'x'.repeat(2048);
+  await assert.rejects(runGatewaySourceDiscovery(large.config), /discovery_prompt_limit/);
+  assert.equal(large.ledger.total(), 0);
+  assert.equal(large.requests.length, 0);
+});
 
 test('discovers from issue-only input and settles every action before freezing selection', async () => {
   const state = setup([{action: 'list'}, {action: 'read', selectors: ['src/value.go']}, select]);

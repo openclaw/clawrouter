@@ -15,8 +15,8 @@ that same hash only records its identity, not upstream integrity.
 Each decoded entry has three distinct surfaces:
 
 - `modelInput`: repository, instance ID, base commit and resolved issue numbers,
-  titles and bodies. It excludes PR descriptions, hints, patches, test names and
-  recorded outcomes. Pass **only this field** to the actor, together with a
+  titles and bodies. By default it excludes task hints, as well as PR
+  descriptions, patches, test names and recorded outcomes. Pass **only this field** to the actor, together with a
   separately qualified base-source snapshot.
 - `evaluation`: reference patch, test patch and test-group names. Keep this
   evaluator-side; never serialize the whole entry into a model request.
@@ -28,6 +28,36 @@ not process isolation; callers still control what they send. Issue text remains
 untrusted external content. Source snapshots must come from the pinned base
 commit, before either patch is applied. Downloading a public benchmark does not
 establish training rights or prove that models have never seen it.
+
+### Authored task hints
+
+The [benchmark maintainers added task hints](https://github.com/multi-swe-bench/multi-swe-bench/blob/main/README.md#-news)
+to supply names of newly defined entities required by tasks. For example, a
+canonical test can refer to a new router type whose name the original issue does
+not specify. A hint-aware experiment can opt in explicitly:
+
+```js
+const entries = decodeMultiSweDataset(bytes, {revision, sha256, taskHints: 'include'});
+```
+
+This copies only the row's string `hints` field into `modelInput.hints`, preserving
+its exact text. Missing or blank hints add no model-input field. Other hint
+types fail validation. Reference/test patches, test names, results and extra row
+fields remain excluded. Hints are task content, not authority to override the
+actor's instructions.
+
+When passing this input through `runGatewaySourceDiscovery`, also set
+`taskHints: 'include'` there. Discovery projects its own allowlist and otherwise
+continues to omit hints. Its receipts retain the policy and text hash, not the
+hint text. Direct repair callers should pass the decoded `modelInput` through
+their declared instruction builder.
+
+The opt-in is recorded as `binding.taskHints: 'include'` and carried into cohort
+manifests. A cohort cannot mix hint policies. Its selected IDs remain the same,
+but its identity differs from the issue-only cohort. Declare the mode before
+inference and bind the full model input in trial receipts; do not relabel earlier
+issue-only results. The default `'exclude'` mode preserves existing entry and
+cohort shapes.
 
 `selectMultiSweCohort(entries, {seed, quotas})` takes exact positive per-repository
 counts and ranks instance IDs by SHA-256 of the seed, repository and ID. Input
