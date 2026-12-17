@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Let file-based Fusion CLI jobs opt into exact source-label recovery for scoped worker edits.
+
 - Let scoped Fusion repairs opt into removing copied line-number labels from search text only when it exactly matches the frozen source.
 
 - Let Fusion native workflows pass an explicitly compiler-rejected draft to a repair model while preserving zero executed tests and both model costs.

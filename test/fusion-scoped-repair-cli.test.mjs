@@ -1617,3 +1617,49 @@ test('CLI discovery exposes the final selection menu only when opted in', async 
     else assert.equal(last.finalSelectionMenu, undefined);
   }
 });
+
+
+test('CLI opts into exact search-label recovery without changing replacements or source files', async t => {
+  const f = await fixture(t);
+  f.config.options.recoverSearchLabels = true;
+  await writeJson(f.configPath, f.config);
+  let calls = 0;
+  const result = await runScopedRepairFromConfig({...f, fetcher: async (_, options) => {
+    calls++;
+    const body = response(JSON.parse(options.body));
+    const edits = JSON.parse(body.choices[0].message.content).edits;
+    for (const edit of edits) edit.search = '1|broken\n';
+    body.choices[0].message.content = JSON.stringify({edits});
+    return Response.json(body, {headers: {'x-clawrouter-upstream-provider': 'example'}});
+  }});
+  assert.equal(result.passed, true);
+  assert.equal(calls, 2);
+  assert.equal(result.costMicros, 40);
+  assert.deepEqual((await json(join(f.outputDirectory, 'result.json'))).files.map(file => file.content), ['fixed\n', 'fixed\n']);
+  for (const path of f.config.files) assert.equal(await readFile(join(f.root, 'repo', path), 'utf8'), 'broken\n');
+});
+
+test('CLI keeps search-label recovery disabled by default', async t => {
+  const f = await fixture(t);
+  await writeJson(f.configPath, f.config);
+  const result = await runScopedRepairFromConfig({...f, fetcher: async (_, options) => {
+    const body = response(JSON.parse(options.body));
+    const edits = JSON.parse(body.choices[0].message.content).edits;
+    for (const edit of edits) edit.search = '1|broken\n';
+    body.choices[0].message.content = JSON.stringify({edits});
+    return Response.json(body, {headers: {'x-clawrouter-upstream-provider': 'example'}});
+  }});
+  assert.equal(result.passed, false);
+});
+
+test('CLI rejects invalid label recovery before dispatch, including discovery jobs', async t => {
+  for (const discovery of [false, true]) {
+    for (const options of [{recoverSearchLabels: 'true'}, {recoverSearchLabels: true, editFormat: 'line-range'}]) {
+      const f = await fixture(t);
+      if (discovery) discover(f.config);
+      Object.assign(f.config.options, options);
+      await writeJson(f.configPath, f.config);
+      await assert.rejects(runScopedRepairFromConfig({...f, fetcher: () => assert.fail('unexpected dispatch')}), /invalid_scoped_config/);
+    }
+  }
+});

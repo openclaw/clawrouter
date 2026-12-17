@@ -251,6 +251,15 @@ line-boundary match. Both options are boolean and default to false. A search
 that has both a wrong line number and missing indentation is not guessed.
 
 
+For initial scoped workers and their repair/fallback calls,
+`options.recoverSearchLabels: true` removes copied `N|` display labels from
+searches only when they are consecutive, begin at the declared source line,
+and the stripped text exactly matches that position in the frozen source.
+Replacement text is unchanged. This boolean defaults to false and cannot be
+combined with `editFormat: "line-range"`. It does not enable label recovery in
+the separate mentor workflow. Ordinary ownership, overlap and verification
+checks still apply.
+
 ## Optional grounded mentor review
 
 To review a successful repair before accepting its artifact, add a top-level
