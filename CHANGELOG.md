@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Record a fresh Axios cheap-first comparison with matching targeted checks, complete model costs and reproducible patches.
+
 - Allow programmatic Fusion mentor reviews of conclusively failed candidates with explicit opt-in and bounded verification feedback.
 
 - Derive mentor finding end lines from exact quoted source instead of asking models to count the same range twice.
