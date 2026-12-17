@@ -1,0 +1,199 @@
+{
+  "schema": 1,
+  "kind": "known-task native discovery-to-repair qualification",
+  "task": "https://github.com/cli/cli/pull/3351",
+  "sourceRevision": "216cfb631f6d1b34e7fc0529344fa367faee59c6",
+  "runtimeRevision": "6347331470144c2ce0f19ac9ea00d20c9d8d59b4",
+  "independentTasks": 1,
+  "freshHeldOutTask": false,
+  "model": "openai/gpt-6-luna",
+  "manuallyEnumeratedEditableFiles": false,
+  "sourceInventoryFiles": 414,
+  "discoveryEligibleFiles": 409,
+  "publicCases": 18,
+  "publicBaselinePassed": 14,
+  "publicSelectedPassed": 18,
+  "officialSelectedEvents": 14,
+  "officialSelectedPassed": 14,
+  "officialSkips": 0,
+  "selectedFiles": [
+    "pkg/cmd/pr/reopen/reopen.go",
+    "pkg/cmd/pr/close/close.go",
+    "pkg/cmd/pr/ready/ready.go"
+  ],
+  "discoveryCalls": 8,
+  "initialWorkerCalls": 3,
+  "admissionRepairCalls": 1,
+  "fallbackCalls": 0,
+  "costMicros": 6098,
+  "discoveryCostMicros": 3736,
+  "repairCostMicros": 2362,
+  "budgetCapMicros": 2000000,
+  "quotedWorstCaseMicros": 1804800,
+  "rawResponsesRetained": 12,
+  "unknownCurrentCalls": 0,
+  "calls": [
+    {
+      "workerId": "discovery-1",
+      "model": "openai/gpt-6-luna",
+      "costMicros": 81,
+      "httpStatus": 200,
+      "requestSha256": "2b6216f462ec80d1d9a98a87f0c23dc39cfd32a3d9c2173fdc59e158919c4edc",
+      "responseBodySha256": "1e4c330b662aae6105add950ae4ccef291be58445fcb4f3f7f5be334f3bc666b"
+    },
+    {
+      "workerId": "discovery-2",
+      "model": "openai/gpt-6-luna",
+      "costMicros": 311,
+      "httpStatus": 200,
+      "requestSha256": "b832176ccf67418f6048ac641e00f8b266f59f32fe9297db6275af6cf85642ee",
+      "responseBodySha256": "c29c4683c341566bc83cd3998870f41ad952018f6fac68cc75f5a626db4d9aa9"
+    },
+    {
+      "workerId": "discovery-3",
+      "model": "openai/gpt-6-luna",
+      "costMicros": 340,
+      "httpStatus": 200,
+      "requestSha256": "467b99bc11e7b1ba2e15a549647827195e3988d48d5c736468d472db4386eda5",
+      "responseBodySha256": "313611aa534751cf53bcc2ea822c08b5a22d58b6f9bb2430fda3890162e35e50"
+    },
+    {
+      "workerId": "discovery-4",
+      "model": "openai/gpt-6-luna",
+      "costMicros": 360,
+      "httpStatus": 200,
+      "requestSha256": "76f94910039c64fbc19b356386bc4d974492deda83c4f1668387ee08daa89a27",
+      "responseBodySha256": "e6526009a0af27fc88eb820bae39fe43cb709a21f933ff51a8c80b41356a7eae"
+    },
+    {
+      "workerId": "discovery-5",
+      "model": "openai/gpt-6-luna",
+      "costMicros": 385,
+      "httpStatus": 200,
+      "requestSha256": "a048ae6d1c0490cb54f2529bc74337256374e1cde8dca87305c6918dfc679e51",
+      "responseBodySha256": "99b3c03bccce22094a847482d1dda459de74cdb553acc7f82f6e15121e1f44b2"
+    },
+    {
+      "workerId": "discovery-6",
+      "model": "openai/gpt-6-luna",
+      "costMicros": 692,
+      "httpStatus": 200,
+      "requestSha256": "4b38e6e64f95314b84474dc6194aea48622e825ddf0d044cc2cce16113980558",
+      "responseBodySha256": "3057bfdd8b345a5aeac19cd9387628a94ff80dc9a20e0aa4d5cec86fac62147d"
+    },
+    {
+      "workerId": "discovery-7",
+      "model": "openai/gpt-6-luna",
+      "costMicros": 695,
+      "httpStatus": 200,
+      "requestSha256": "427f61c923b17a71f63eaf85562c89d4575393c2e500ce59cee051bac1ec66fa",
+      "responseBodySha256": "9901f039f8ef9b79610ffefe5ecaaf2d0def704d8ba5e3a5d4b0ae22e04e29fc"
+    },
+    {
+      "workerId": "discovery-8",
+      "model": "openai/gpt-6-luna",
+      "costMicros": 872,
+      "httpStatus": 200,
+      "requestSha256": "389b70de41be939310fff5547f76f5c613a6bd6b2d067b4a739c211c0f334fee",
+      "responseBodySha256": "06caeb600844360144a2aad2cea1f676a882a4366a8f8304ca75b8499a13bd5f"
+    },
+    {
+      "workerId": "discovered-1",
+      "model": "openai/gpt-6-luna",
+      "costMicros": 615,
+      "httpStatus": 200,
+      "requestSha256": "1373d0f1ec4ec99a94742b9a0d94ed27263b6f01286c4e080f753792cb81c9d3",
+      "responseBodySha256": "d6125daabdf3475408ca040fee49b19d39b8a063f30086bd7d1946cad3b4ddb1"
+    },
+    {
+      "workerId": "discovered-2",
+      "model": "openai/gpt-6-luna",
+      "costMicros": 527,
+      "httpStatus": 200,
+      "requestSha256": "324203cf3e2ecc7784c4054f5803e0efea7caba2bae0482c664d05e475497604",
+      "responseBodySha256": "55fc969dad856e5819a426e37fb3bbfa8c1eaaa6ae8c486f2843d4a88b89b029"
+    },
+    {
+      "workerId": "discovered-3",
+      "model": "openai/gpt-6-luna",
+      "costMicros": 879,
+      "httpStatus": 200,
+      "requestSha256": "979cabd54f3baeefd6d6af631831b182e3a8f6a962f53aa48d85cf7177a7cc4a",
+      "responseBodySha256": "f900a074cbe39ace834937aa793da95745275bd4fbc26df2cb3f92b6766c881e"
+    },
+    {
+      "workerId": "fusion-worker-repair",
+      "model": "openai/gpt-6-luna",
+      "costMicros": 341,
+      "httpStatus": 200,
+      "requestSha256": "7ff44a98d12ad283e4f9ad307de7cdf4c331af47ded53b7b4bd7b6c8fbda7c91",
+      "responseBodySha256": "41ab0661204dfa72ccf0a97731ca0681d13017a3473956f9a98763ff2812e721"
+    }
+  ],
+  "admissions": [
+    {
+      "id": "discovered-1",
+      "phase": "initial",
+      "path": "pkg/cmd/pr/reopen/reopen.go",
+      "status": "admitted",
+      "recoveredEdits": 0
+    },
+    {
+      "id": "discovered-2",
+      "phase": "initial",
+      "path": "pkg/cmd/pr/close/close.go",
+      "status": "rejected",
+      "recoveredEdits": 0,
+      "reason": "source_anchor_not_unique"
+    },
+    {
+      "id": "discovered-3",
+      "phase": "initial",
+      "path": "pkg/cmd/pr/ready/ready.go",
+      "status": "admitted",
+      "recoveredEdits": 0
+    },
+    {
+      "id": "fusion-worker-repair",
+      "phase": "worker-repair",
+      "path": "pkg/cmd/pr/close/close.go",
+      "status": "admitted",
+      "recoveredEdits": 0
+    }
+  ],
+  "verification": [
+    {
+      "phase": "worker-repair",
+      "valid": true,
+      "assertions": 18,
+      "passed": true,
+      "compilerPassed": true
+    }
+  ],
+  "limitations": [
+    "Known task; its original source and statement had been inspected in earlier discovery pilots.",
+    "Public fixture and instruction mention reopening, closing and readiness before reference inspection.",
+    "Reference used for native contract qualification; neither reference patch nor evaluator data were sent to models.",
+    "No matched single-model baseline, cost-quality advantage or fresh-task generalization result.",
+    "Workers use the same small model; this tests orchestration, not heterogeneous-model complementarity.",
+    "The selected patch changes three command checks and retains the unused legacy Closed API field."
+  ],
+  "evidenceHashes": {
+    "config.json": "2d8d66080ad551c93a63bf531f7192568a2003640c37397abd6554890914cdba",
+    "contract.json": "3840a9fa8911331150c723c39e2ff718986a6454996e101d02bb37bfdddb8401",
+    "source-files.json": "c69b2eb3775b30d2bef4687966b69744b45770164b59d9585984694158daa4cc",
+    "official-source-files.json": "469629fba4bdf48b8bb85e25c89c462e0b0f11f375c8830077e61a02f83ae84e",
+    "inference-freeze.json": "f3497bdc7c8b7580037e71bfd2d06d85fa2f80ed37ce173bc05654ebbefaacb8",
+    "trial/ledger.json": "38c657ac559c89d489a613a2a2ac05b066382f729898740a9d1d4fd581f34636",
+    "trial/discovery.json": "527cb336ec24f65c6842a71fc0f93f14d4dbdcfc909bc93f4d92d83a2cdf8f33",
+    "trial/result.json": "02ce75dde31b032ed468ba2aa644e5a316ae0f1f87f2a9dad34699f311f2a539",
+    "selected-candidate.json": "bf8a01893349cadb790bb63b469684000907d64e1560061bfca756efaf416185",
+    "runs/public-baseline/result.json": "7976074b3c70d36f73a4aca8d45a30776b9ebc7c69f4a8dff95c384ff47bb9a8",
+    "runs/reference-public/result.json": "c0f1dd554244175235652ead07b7dacebc30ce4d3d179973bae95db342fc1a1f",
+    "runs/reference-official-qualified/result.json": "b614921743a482c7c4d24c61f88eda9f7c34c71bd77cc23e2608d2a04f19c60b",
+    "runs/candidate-1/result.json": "24f03d1574a5483f4a3dbe827a8c42ca4c9afabd82da6a1f1e40b4236e56ef02",
+    "runs/selected-official/result.json": "d34ccdb123445ebda394a3c1032775bc23f0968dc92f98797f6fa440f1705812",
+    "parser-smoke.json": "ce331122a8b59697da2928f37e5b63ad3e1153fe7e981ebbc425e085f3c17ca2",
+    "cli-preflight-smoke.json": "86c144b3681558bdec56334bfada58b1f6b5246e3d29ccda0a1509f085884965"
+  }
+}
