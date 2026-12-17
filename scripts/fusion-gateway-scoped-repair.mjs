@@ -73,7 +73,7 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
     || !['original', 'candidate'].includes(workerRepairSource)
     || !Number.isSafeInteger(maxWorkerRepairs) || maxWorkerRepairs < 1 || maxWorkerRepairs > 8
     || !Number.isSafeInteger(maxWorkerRepairRounds) || maxWorkerRepairRounds < 1 || maxWorkerRepairRounds > 3
-    || workerRepairReasoningEffort !== undefined && !['none', 'minimal', 'low', 'medium', 'high', 'xhigh'].includes(workerRepairReasoningEffort)) {
+    || workerRepairReasoningEffort !== undefined && workerRepairReasoningEffort !== null && !['none', 'minimal', 'low', 'medium', 'high', 'xhigh'].includes(workerRepairReasoningEffort)) {
     throw new Error('invalid_gateway_repair');
   }
   const snapshot = structuredClone({ task, originals, expectedDigests, workers, contextFiles, goImportInspections, resumeInitialCandidate });
@@ -143,7 +143,7 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
     const schema = editFormat === 'line-range' ? createLineEditSchema(editTask) : createAnchoredEditSchema(editTask);
     schema.properties.edits.minItems = 0;
     schema.properties.edits.maxItems = maxEdits;
-    return { id, body: { model, max_completion_tokens: maxCompletionTokens, reasoning_effort: effort,
+    return { id, body: { model, max_completion_tokens: maxCompletionTokens, ...(effort === null ? {} : {reasoning_effort: effort}),
       response_format: { type: 'json_schema', json_schema: { name: 'scoped_repair', strict: true, schema } },
       messages: [
         { role: 'system', content: (editFormat === 'line-range'
@@ -157,9 +157,12 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
   };
   const initialRequests = roster.map((worker, index) => buildRequest(worker.id, worker.model, worker.path, worker.reasoningEffort, worker.readOnlyPaths, worker.sourceWindows, workerEditLimits[index]));
   const fallbackRequests = [buildRequest('fusion-fallback', fallbackModel)];
-  const repairBody = body => ({ ...structuredClone(body),
-    ...(workerRepairModel === undefined ? {} : { model: workerRepairModel }),
-    ...(workerRepairReasoningEffort === undefined ? {} : { reasoning_effort: workerRepairReasoningEffort }) });
+  const repairBody = body => {
+    const repaired = { ...structuredClone(body), ...(workerRepairModel === undefined ? {} : { model: workerRepairModel }) };
+    if (workerRepairReasoningEffort === null) delete repaired.reasoning_effort;
+    else if (workerRepairReasoningEffort !== undefined) repaired.reasoning_effort = workerRepairReasoningEffort;
+    return repaired;
+  };
   const repairRequests = workerRepairModel === undefined && workerRepairReasoningEffort === undefined ? []
     : initialRequests.map(request => ({ ...request, body: repairBody(request.body) }));
   const invoke = createGatewayWorkerInvoker({ transport, ledger, trialId, quote: pricing.quote, estimate: pricing.estimate });

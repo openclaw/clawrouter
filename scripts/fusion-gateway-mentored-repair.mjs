@@ -54,7 +54,7 @@ export async function runGatewayMentoredRepair({transport, pricing, ledger, tria
   if (typeof instruction !== 'string' || !instruction.trim() || Buffer.byteLength(instruction) > 32768
     || !object(models) || typeof verify !== 'function' || !Number.isSafeInteger(expectedTests) || expectedTests < 1
     || !Number.isSafeInteger(maxCompletionTokens) || maxCompletionTokens < 1 || maxCompletionTokens > 32768
-    || ![mentorReasoningEffort, workerReasoningEffort].every(value => ['none', 'minimal', 'low', 'medium', 'high', 'xhigh'].includes(value))
+    || ![mentorReasoningEffort, workerReasoningEffort].every(value => value === null || ['none', 'minimal', 'low', 'medium', 'high', 'xhigh'].includes(value))
     || typeof relocateUniqueSearch !== 'boolean' || typeof completeLineIndentation !== 'boolean' || typeof reviewFailedCandidate !== 'boolean'
     || pricing?.costBasis !== 'gateway_client_estimate' || !Array.isArray(pricing.pins)) {
     throw new Error('invalid_gateway_mentor');
@@ -137,7 +137,8 @@ export async function runGatewayMentoredRepair({transport, pricing, ledger, tria
               admissions.push({stage, status: 'rejected', reason: 'context_too_large'});
               return {findings: null, costMicros: 0};
             }
-            body = {model, max_completion_tokens: maxCompletionTokens, reasoning_effort: mentorReasoningEffort,
+            body = {model, max_completion_tokens: maxCompletionTokens,
+              ...(mentorReasoningEffort === null ? {} : {reasoning_effort: mentorReasoningEffort}),
               response_format: {type: 'json_schema', json_schema: {name: 'grounded_review', strict: true,
                 schema: findingsSchema(view.context.files.map(file => file.path))}},
               messages: [{role: 'system', content: 'Review the candidate against the task. Return only grounded findings for candidate lines shown in the review windows. Empty findings means no defect found in this visible scope; do not infer coverage of omitted files. Each source line is shown as lineNumber|content. Use those line numbers for startLine and quote complete candidate lines exactly, excluding the lineNumber| prefixes.'},
@@ -172,7 +173,8 @@ export async function runGatewayMentoredRepair({transport, pricing, ledger, tria
           return {findings: grounded, costMicros: called.costMicros};
         }
         const currentDigests = Object.fromEntries(artifact.map(file => [file.path, hash(file.content)]));
-        const body = {model, max_completion_tokens: maxCompletionTokens, reasoning_effort: workerReasoningEffort,
+        const body = {model, max_completion_tokens: maxCompletionTokens,
+          ...(workerReasoningEffort === null ? {} : {reasoning_effort: workerReasoningEffort}),
           response_format: {type: 'json_schema', json_schema: {name: 'mentor_revision', strict: true,
             schema: createAnchoredEditSchema(scope)}},
           messages: [{role: 'system', content: 'Implement the grounded review findings and fix any public verification failures. Return only JSON anchored edits against the current candidate. Preserve unrelated behavior and copy exact source whitespace.'},

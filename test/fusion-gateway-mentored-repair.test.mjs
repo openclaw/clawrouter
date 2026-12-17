@@ -233,3 +233,22 @@ test('full-after falls back on transformed wire overhead without reserving the d
   assert.equal(requests.length, 1);
   assert.equal(config.ledger.attempts.length, 1);
 });
+
+test('null mentor and revision efforts omit the field on both wire requests', async () => {
+  const {config, requests} = setup({answer: (body, call) => call === 1
+    ? {findings: [{path: 'a.js', startLine: 1, quote: 'new', reason: 'Use the revised value.'}]}
+    : {edits: [{path: 'a.js', startLine: 1, search: 'new', replace: 'better'}]}});
+  const result = await runGatewayMentoredRepair({...config, mentorReasoningEffort: null, workerReasoningEffort: null});
+  assert.equal(result.passed, true);
+  assert.equal(result.files[0].content, 'better');
+  assert.equal(requests.length, 2);
+  assert.ok(requests.every(body => !Object.hasOwn(body, 'reasoning_effort')));
+  assert.equal(config.ledger.total(), 10);
+});
+
+test('omitting mentor effort options preserves the explicit default wire body', async () => {
+  const implicit = setup(), explicit = setup();
+  await runGatewayMentoredRepair(implicit.config);
+  await runGatewayMentoredRepair({...explicit.config, mentorReasoningEffort: 'low', workerReasoningEffort: 'medium'});
+  assert.deepEqual(implicit.requests, explicit.requests);
+});

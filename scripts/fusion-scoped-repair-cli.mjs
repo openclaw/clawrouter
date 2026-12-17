@@ -36,7 +36,7 @@ function validateConfig(config) {
   if (!object(config) || Object.keys(config).some(key => !configNames.includes(key)) || config.version !== 1
     || config.root !== undefined && typeof config.root !== 'string'
     || config.nativeMessages !== undefined && typeof config.nativeMessages !== 'boolean'
-    || config.workerRepairReasoningEffort !== undefined && !['none', 'minimal', 'low', 'medium', 'high', 'xhigh'].includes(config.workerRepairReasoningEffort)
+    || config.workerRepairReasoningEffort !== undefined && config.workerRepairReasoningEffort !== null && !['none', 'minimal', 'low', 'medium', 'high', 'xhigh'].includes(config.workerRepairReasoningEffort)
     || !Array.isArray(config.files) || !config.files.length || config.files.length > 8 || !config.files.every(relative)
     || config.contextFiles !== undefined && (!Array.isArray(config.contextFiles) || config.contextFiles.length > 32
       || !config.contextFiles.every(relative)) || !Array.isArray(config.workers) || !config.workers.length
@@ -57,7 +57,7 @@ function validateConfig(config) {
     const names = ['model', 'workerModel', 'maxContextBytes', 'contextMode', 'maxCompletionTokens', 'reasoningEffort', 'workerReasoningEffort', 'maxRepairAttempts'];
     const model = value => typeof value === 'string' && value.trim() && value.length <= 256;
     const integer = (value, min, max) => Number.isSafeInteger(value) && value >= min && value <= max;
-    const effort = value => ['none', 'minimal', 'low', 'medium', 'high', 'xhigh'].includes(value);
+    const effort = value => value === null || ['none', 'minimal', 'low', 'medium', 'high', 'xhigh'].includes(value);
     if (!object(mentor) || Object.keys(mentor).some(key => !names.includes(key))
       || !model(mentor.model) || !model(mentor.workerModel) || config.options?.requireCompilerVerification !== true
       || mentor.contextMode !== undefined && !['changed-regions', 'prefer-full-after'].includes(mentor.contextMode)
@@ -66,9 +66,9 @@ function validateConfig(config) {
       || mentor.maxRepairAttempts !== undefined && ![0, 1].includes(mentor.maxRepairAttempts)
       || mentor.reasoningEffort !== undefined && !effort(mentor.reasoningEffort)
       || mentor.workerReasoningEffort !== undefined && !effort(mentor.workerReasoningEffort)
-      || config.nativeMessages && [[mentor.model, mentor.reasoningEffort ?? 'low'],
-        [mentor.workerModel, mentor.workerReasoningEffort ?? 'medium']].some(([id, value]) =>
-        id.startsWith('anthropic/') && !['low', 'medium', 'high'].includes(value))) fail('invalid_scoped_config');
+      || config.nativeMessages && [[mentor.model, mentor.reasoningEffort === undefined ? 'low' : mentor.reasoningEffort],
+        [mentor.workerModel, mentor.workerReasoningEffort === undefined ? 'medium' : mentor.workerReasoningEffort]].some(([id, value]) =>
+        id.startsWith('anthropic/') && value !== null && !['low', 'medium', 'high'].includes(value))) fail('invalid_scoped_config');
   }
   const paths = [...config.files, ...(config.contextFiles ?? [])];
   if (new Set(paths).size !== paths.length) fail('invalid_scoped_config');

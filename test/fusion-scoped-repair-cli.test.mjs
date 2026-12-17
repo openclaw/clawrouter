@@ -398,7 +398,7 @@ test('CLI forwards independent repair effort to the localized request', async t 
 });
 
 test('CLI rejects invalid repair effort before creating a ledger or calling the provider', async t => {
-  for (const effort of [null, '', 'invalid', 0, {}, []]) {
+  for (const effort of ['', 'invalid', 0, {}, []]) {
     const f = await fixture(t); f.config.workerRepairReasoningEffort = effort;
     await writeJson(f.configPath, f.config); let calls = 0;
     await assert.rejects(runScopedRepairFromConfig({...f, fetcher: async () => { calls++; return assert.fail('dispatch'); }}), /invalid_scoped_config/);
@@ -822,4 +822,34 @@ test('mentor full-after config reaches the request and selection receipt', async
   const result = await json(join(f.outputDirectory, 'result.json'));
   assert.deepEqual(result.mentor.context.selection, {requestedMode: 'prefer-full-after', selectedMode: 'full-after'});
   assert.equal(calls.length, 3);
+});
+
+test('CLI null efforts reach draft, mentor and revision as omitted wire fields', async t => {
+  const f = await mentorFixture(t), calls = [];
+  f.config.options.reasoningEffort = null;
+  f.config.workers[0].reasoningEffort = null;
+  f.config.mentor.reasoningEffort = null;
+  f.config.mentor.workerReasoningEffort = null;
+  await writeJson(f.configPath, f.config);
+  const summary = await runScopedRepairFromConfig({...f, fetcher: mentorFetcher((body, name) => mentorResponse(body,
+    name === 'grounded_review' ? {findings: [{path: 'a.txt', startLine: 1, quote: 'fixed', reason: 'Use better.'}]}
+      : {edits: [{path: 'a.txt', startLine: 1, search: 'fixed\n', replace: 'better\n'}]}), calls)});
+  assert.equal(summary.passed, true);
+  assert.equal(calls.length, 4);
+  assert.ok(calls.every(body => !Object.hasOwn(body, 'reasoning_effort')));
+});
+
+test('native CLI null effort omits the translated output effort', async t => {
+  const f = await nativeFixture(t), bodies = [];
+  f.config.options.reasoningEffort = null;
+  f.config.workers.forEach(worker => { worker.model = 'anthropic/native'; });
+  f.config.fallbackModel = 'anthropic/native';
+  await writeJson(f.configPath, f.config);
+  const summary = await runScopedRepairFromConfig({...f, fetcher: (url, options) => {
+    const body = JSON.parse(options.body); bodies.push(body);
+    assert.equal(Object.hasOwn(body.output_config ?? {}, 'effort'), false);
+    return mixedFetch(url, options);
+  }});
+  assert.equal(summary.passed, true);
+  assert.equal(bodies.length, 2);
 });

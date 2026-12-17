@@ -272,7 +272,7 @@ test('repair effort neither enables repair nor changes the whole-task fallback e
 });
 
 test('invalid repair effort is rejected before preparation or reservation', async () => {
-  for (const effort of [null, '', 'invalid', 0, {}, [], new String('medium')]) {
+  for (const effort of ['', 'invalid', 0, {}, [], new String('medium')]) {
     const state = workerRepairSetup(); let prepared = 0;
     const base = state.config.transport;
     state.config.transport = {...base, prepare: body => { prepared++; return base.prepare(body); }};
@@ -1536,4 +1536,35 @@ test('combined indentation and relocation accepts worker edits without a fallbac
   assert.equal(state.requests.length, 2);
   assert.equal(result.costMicros, 10);
   assert.deepEqual(result.admissions.map(row => row.completedLineIndentations), [1, 0]);
+});
+
+test('null effort omits the field from draft and fallback wire requests', async () => {
+  const state = setup({answer: () => response(JSON.stringify({edits: []})),
+    verify: () => ({valid: true, assertions: 2, passed: false})});
+  const result = await runGatewayScopedRepair({...state.config, reasoningEffort: null});
+  assert.equal(result.passed, false);
+  assert.equal(state.requests.length, 3);
+  assert.ok(state.requests.every(request => !Object.hasOwn(request.body, 'reasoning_effort')));
+  assert.equal(state.ledger.total(), 15);
+});
+
+test('worker null overrides global effort while unspecified workers and fallback inherit it', async () => {
+  const state = setup({answer: () => response(JSON.stringify({edits: []})),
+    verify: () => ({valid: true, assertions: 2, passed: false})});
+  state.config.workers[0].reasoningEffort = null;
+  await runGatewayScopedRepair({...state.config, reasoningEffort: 'high'});
+  assert.equal(Object.hasOwn(state.requests[0].body, 'reasoning_effort'), false);
+  assert.deepEqual(state.requests.slice(1).map(request => request.body.reasoning_effort), ['high', 'high']);
+});
+
+test('null repair override removes inherited effort without changing initial requests', async () => {
+  const state = workerRepairSetup();
+  const result = await runGatewayScopedRepair({...state.config, reasoningEffort: 'high',
+    workerRepairModel: 'example/strong', workerRepairReasoningEffort: null, repairWorkerOnCompileFailure: true});
+  assert.equal(result.passed, true);
+  assert.deepEqual(state.requests.slice(0, 2).map(request => request.body.reasoning_effort), ['high', 'high']);
+  assert.equal(state.requests.length, 3);
+  assert.equal(state.requests[2].body.model, 'example/strong');
+  assert.equal(Object.hasOwn(state.requests[2].body, 'reasoning_effort'), false);
+  assert.equal(state.ledger.total(), 15);
 });
