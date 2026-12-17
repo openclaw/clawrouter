@@ -92,6 +92,14 @@ discovery bounds are `maxPromptBytes`, `maxResultBytes`, `maxSelectedBytes` and
 `deadlineMs`; `reasoningEffort` defaults to `"low"`. Read results fit their byte
 limit, and each call reports its remaining discovery-call budget.
 
+The CLI also fits read pages to the remaining `maxPromptBytes` transcript
+budget, leaving space for later calls and the final selection. It retains the
+task and earlier messages; it does not discard history or increase the prompt
+limit. Returned `endLine` and `nextLine` values describe the actual page. Set
+`discovery.fitTranscriptBudget` to `false` to retain the earlier fixed result
+size behavior. Large actions or repeated invalid requests can still exhaust a
+bounded run.
+
 Discovery, repair, fallback and any mentor share one ledger and one
 `trialBudgetMicros` limit for the whole job. Earlier settled costs and unresolved
 reservations reduce the allowance available to later stages. The result cost

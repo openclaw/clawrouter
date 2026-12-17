@@ -97,6 +97,7 @@ test('discovers a repair scope from a larger inventory and charges every stage o
   assert.equal((await json(join(f.outputDirectory, 'ledger.json'))).attempts.length, 5);
   const selection = await json(join(f.outputDirectory, 'discovery.json'));
   assert.equal(selection.discovery.closed, true);
+  assert.equal(selection.fitTranscriptBudget, true);
   assert.equal(selection.binding.sourceRevision, 'a'.repeat(40));
   const result = await json(join(f.outputDirectory, 'result.json'));
   assert.deepEqual(Object.keys(result.sourceDigests), ['a.txt', 'b.txt']);
@@ -112,6 +113,7 @@ test('discovery configuration errors fail before model calls', async t => {
     config => { config.discovery.modelInput.baseCommit = 'invalid'; },
     config => { config.discovery.readOnlyPaths = ['outside.txt']; },
     config => { config.discovery.maxTurns = 0; },
+    config => { config.discovery.fitTranscriptBudget = 'yes'; },
     config => { config.options.maxCompletionTokens = 0; },
     config => { config.options.deadlineMs = 0; },
     config => { config.workers = []; },
@@ -122,6 +124,15 @@ test('discovery configuration errors fail before model calls', async t => {
     await writeJson(f.configPath, f.config);
     await assert.rejects(runScopedRepairFromConfig({...f, fetcher: () => assert.fail('unexpected model call')}), /invalid_scoped_config/);
   }
+});
+
+test('discovery can retain legacy transcript sizing explicitly', async t => {
+  const f = await fixture(t);
+  discover(f.config, {maxTurns: 1, fitTranscriptBudget: false});
+  await writeJson(f.configPath, f.config);
+  await runScopedRepairFromConfig({...f, fetcher: (url, options) =>
+    JSON.parse(options.body).response_format.type === 'json_object' ? discoveryResponse(discovered) : fetcher(url, options)});
+  assert.equal((await json(join(f.outputDirectory, 'discovery.json'))).fitTranscriptBudget, undefined);
 });
 
 test('rejected read-only selection stops without repair and retains discovery costs', async t => {

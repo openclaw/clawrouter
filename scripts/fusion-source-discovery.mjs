@@ -48,7 +48,8 @@ export class SourceDiscovery {
       ...(this.#limits.fitReadResults ? {fitReadResults: true} : {})});
   }
 
-  execute(request) {
+  execute(request, {maxResultBytes = this.#limits.maxResultBytes} = {}) {
+    assert.ok(integer(maxResultBytes, 1, this.#limits.maxResultBytes), 'invalid_discovery_result_limit');
     assert.ok(!this.#closed, 'discovery_closed');
     assert.ok(this.#trace.length < this.#limits.maxActions, 'discovery_action_limit');
     const trace = {action: 'invalid', ok: false};
@@ -112,7 +113,7 @@ export class SourceDiscovery {
       for (;;) {
         try {
           output = render(count);
-          if (!this.#limits.fitReadResults || Buffer.byteLength(JSON.stringify(output)) <= this.#limits.maxResultBytes) break;
+          if (!this.#limits.fitReadResults || Buffer.byteLength(JSON.stringify(output)) <= maxResultBytes) break;
         } catch (error) {
           if (!this.#limits.fitReadResults || error?.message !== 'source_view_too_large') throw error;
         }
@@ -142,7 +143,7 @@ export class SourceDiscovery {
         sourceHashes: Object.fromEntries(paths.map(path => [path, this.#byPath.get(path).sha256]))};
     }
     const encoded = JSON.stringify(output);
-    assert.ok(Buffer.byteLength(encoded) <= this.#limits.maxResultBytes, 'discovery_output_limit');
+    assert.ok(Buffer.byteLength(encoded) <= maxResultBytes, 'discovery_output_limit');
     trace.ok = true; trace.outputSha256 = hash(encoded);
     if (request.action === 'select') this.#closed = true;
     return freeze(output);
