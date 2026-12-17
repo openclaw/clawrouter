@@ -118,3 +118,28 @@ test('automatic targets drive candidate repair while planner and editor costs st
   assert.equal(state.ledger.total(),localization.costMicros+repaired.costMicros);
   assert.equal(state.requests.length,2);
 });
+
+test('candidate localization fits source pages without spending a turn on an output-limit error', async()=>{
+  const state=setup([{action:'read',selectors:['src/main.js']},body=>{
+    const result=JSON.parse(body.messages.at(-1).content);
+    assert.equal(result.error,undefined);assert.equal(result.views[0].truncated,true);
+    assert.ok(result.views[0].nextLine>1);assert.ok(result.views[0].endLine<60);
+    return response({...select,readOnlyPaths:[],selectors:['src/main.js:1-2']});
+  }]);
+  state.config.files[0].content=('x'.repeat(180)+'\n').repeat(60);
+  state.config.expectedDigests['src/main.js']=hash(state.config.files[0].content);
+  const result=await runGatewayCandidateLocalization({...state.config,maxTurns:2,maxResultBytes:1024});
+  assert.equal(result.costMicros,10);assert.deepEqual(result.toolErrors,[]);
+  assert.equal(result.discovery.fitReadResults,true);
+});
+
+test('candidate callers may retain strict read rejection and invalid fitting fails before calls', async()=>{
+  const state=setup([{action:'read',selectors:['src/main.js']}]);
+  state.config.files[0].content=('x'.repeat(180)+'\n').repeat(60);
+  state.config.expectedDigests['src/main.js']=hash(state.config.files[0].content);
+  await assert.rejects(runGatewayCandidateLocalization({...state.config,maxTurns:1,maxResultBytes:1024,fitReadResults:false}),error=>{
+    assert.equal(error.discovery.toolErrors[0].code,'discovery_output_limit');return true;
+  });
+  const invalid=setup();await assert.rejects(runGatewayCandidateLocalization({...invalid.config,fitReadResults:'yes'}));
+  assert.equal(invalid.requests.length,0);
+});

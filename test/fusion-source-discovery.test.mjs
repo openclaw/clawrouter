@@ -206,3 +206,42 @@ test('line search retains result bounds and supports narrower pages after overfl
   assert.equal(discovery.receipt().actions[0].ok, false);
   assert.equal(discovery.receipt().actions[1].ok, true);
 });
+
+test('opt-in read fitting preserves whole lines and truthful continuation metadata', () => {
+  const lines=Array.from({length:30},(_,i)=>`${i}: ${'"\\🙂'.repeat(30)}`);
+  const input=[{path:'a.js',content:lines.join('\n')},{path:'b.js',content:lines.join('\n')}];
+  const discovery=session({files:input,readOnlyPaths:['b.js'],maxResultBytes:1024,fitReadResults:true});
+  const result=discovery.execute({action:'read',selectors:['a.js:3-24','b.js:2-20'],pageLines:20});
+  assert.ok(Buffer.byteLength(JSON.stringify(result))<=1024);
+  for(const [index,view] of result.views.entries()){
+    const start=index===0?3:2;
+    assert.equal(view.startLine,start);assert.ok(view.endLine>=start);assert.ok(view.endLine<20);
+    assert.equal(view.content,lines.slice(start-1,view.endLine).join('\n'));
+    assert.equal(view.truncated,true);assert.equal(view.nextLine,view.endLine+1);assert.equal(view.totalLines,30);
+  }
+  assert.equal(result.views[1].readOnly,true);
+  assert.equal(discovery.receipt().actions.length,1);assert.equal(discovery.receipt().fitReadResults,true);
+});
+
+test('fitting cannot split a single oversized source line', () => {
+  const discovery=session({files:[{path:'large.js',content:'x'.repeat(3000)+'\nsmall\n'}],maxResultBytes:1024,fitReadResults:true});
+  assert.throws(()=>discovery.execute({action:'read',selectors:['large.js']}),/discovery_output_limit/);
+  const result=discovery.execute({action:'read',selectors:['large.js:2-2']});
+  assert.equal(result.views[0].content,'small');assert.equal(result.views[0].endLine,2);
+  assert.equal(result.views[0].truncated,false);assert.equal(result.views[0].nextLine,undefined);
+});
+
+test('fitting also handles the source viewer intermediate byte ceiling', () => {
+  const input=['a.js','b.js','c.js'].map(path=>({path,content:('x'.repeat(600)+'\n').repeat(400)}));
+  const discovery=session({files:input,maxResultBytes:4096,fitReadResults:true});
+  const result=discovery.execute({action:'read',selectors:input.map(f=>f.path),pageLines:400});
+  assert.ok(Buffer.byteLength(JSON.stringify(result))<=4096);
+  assert.ok(result.views.every(view=>view.truncated&&view.endLine>=1&&view.nextLine===view.endLine+1));
+});
+
+test('read fitting is explicit and rejects invalid option values', () => {
+  assert.throws(()=>session({fitReadResults:'yes'}),/invalid_discovery_limits/);
+  const discovery=session({files:[{path:'large.js',content:('x'.repeat(300)+'\n').repeat(20)}],maxResultBytes:1024});
+  assert.throws(()=>discovery.execute({action:'read',selectors:['large.js']}),/discovery_output_limit/);
+  assert.equal(discovery.receipt().fitReadResults,undefined);
+});
