@@ -1,0 +1,20 @@
+{
+  "src/plugin/badMutable/index.js": [
+    {
+      "startLine": 1,
+      "endLine": 53
+    }
+  ],
+  "src/utils.js": [
+    {
+      "startLine": 15,
+      "endLine": 28
+    }
+  ],
+  "src/index.js": [
+    {
+      "startLine": 307,
+      "endLine": 330
+    }
+  ]
+}
