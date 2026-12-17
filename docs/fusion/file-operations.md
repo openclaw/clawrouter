@@ -31,3 +31,6 @@ This is pure composition. The caller still needs an executor that enforces
 the bound absence checks and exclusive creation, and existing edits still
 require their normal write checks. The gateway's current edit-only request
 schema does not automatically use this API.
+
+For native verification, [materialize the complete candidate](file-workspace.md)
+in a task-owned source copy before running its checks.
