@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Enforce the Fusion CLI job budget across discovery, repair and mentor calls, instead of resetting the allowance for each stage.
+
 - Record paired source-discovery feedback results, including fewer selector errors, unchanged call counts and higher client-estimated cost.
 
 - Give Fusion discovery exact file bounds after invalid selectors, without retrying requests or changing failed-turn accounting.
