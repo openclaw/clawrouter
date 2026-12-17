@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Retain bounded, allowlisted provider error diagnostics for Fusion Chat requests while preserving unknown-charge reservations.
+
 - Record the cheap-pool claim-propagation comparison, rejected fresh outputs, and separately qualified low-cost development repairs.
 
 - Keep Fusion token accounting usable when providers include valid duration metadata, without accepting unknown usage charges.

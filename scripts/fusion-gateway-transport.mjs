@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { responseDisposition } from './fusion-native-provider.mjs';
+import { readProviderErrorMetadata } from './fusion-gateway-error-metadata.mjs';
 import { errorCodes, failure, metadataFor, discardBody, abortable, readJson } from './fusion-gateway-http.mjs';
 
 const count = value => Number.isSafeInteger(value) && value >= 0;
@@ -96,7 +97,7 @@ export function createGatewayTransport({ baseUrl, apiKey, fetcher = fetch,
       }, combined);
       metadata = metadataFor(response);
       if (!response.ok) {
-        discardBody(response);
+        metadata = {...metadata, ...await readProviderErrorMetadata(response, maxResponseBytes, combined)};
         throw new Error('gateway_http_error');
       }
       const result = await readJson(response, maxResponseBytes, combined);
