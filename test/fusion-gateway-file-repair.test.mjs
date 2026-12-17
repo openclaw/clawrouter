@@ -241,3 +241,66 @@ test('joint control skips all worker calls and verifies the same complete candid
   assert.deepEqual(result.attempts.map(row => row.phase), ['fallback']);
   assert.deepEqual(state.checked.map(row => row.phase), ['fallback']);
 });
+
+function resumeFor(config, content = 'new') {
+  return { sourceRevision: config.sourceRevision, creationContractSha256: config.creationContract.sha256,
+    expectedDigests: structuredClone(config.expectedDigests),
+    workers: [{ id: 'worker-0', path: edit.path, operations: { edits: [{ ...edit }], creations: [] } },
+      { id: 'worker-1', path: creation.path, operations: { edits: [], creations: [{ ...creation, content }] } }] };
+}
+
+test('resumed operations verify once without a new paid draft', async () => {
+  const state = setup(), resume = resumeFor(state.config);
+  const result = await runGatewayFileRepair({ ...state.config, resumeInitialOperations: resume });
+  assert.equal(result.passed, true); assert.equal(state.checked.length, 1); assert.equal(state.requests.length, 0);
+  assert.equal(result.costMicros, 0); assert.equal(state.ledger.total(), 0);
+  assert.equal(result.resumedInitialOperations.sha256, hash(JSON.stringify(resume)));
+});
+
+test('resume validation binds revision, digests, contract and exact worker ownership', async () => {
+  for (const mutate of [value => { value.sourceRevision = 'b'.repeat(40); }, value => { value.creationContractSha256 = 'b'.repeat(64); },
+    value => { value.expectedDigests[edit.path] = 'b'.repeat(64); }, value => { value.workers[0].id = 'foreign'; },
+    value => { value.workers[0].path = creation.path; }, value => { value.workers[1].operations.creations = []; },
+    value => { value.workers[0].operations = null; }]) {
+    const state = setup(), resume = resumeFor(state.config); mutate(resume);
+    await assert.rejects(runGatewayFileRepair({ ...state.config, resumeInitialOperations: resume }));
+    assert.equal(state.requests.length, 0); assert.equal(state.checked.length, 0); assert.equal(state.ledger.total(), 0);
+  }
+});
+
+test('resumed worker order does not change ownership or create fresh requests', async () => {
+  const state = setup(), resume = resumeFor(state.config); resume.workers.reverse();
+  assert.equal((await runGatewayFileRepair({ ...state.config, resumeInitialOperations: resume })).passed, true);
+  assert.equal(state.requests.length, 0);
+});
+
+test('resumed repairs can correct two files and retain an untouched sibling', async () => {
+  const state = setup({ verify: (candidate, { phase }) => ({ valid: true, assertions: 2,
+    passed: candidate.files.find(file => file.path === edit.path).content === 'fixed' && candidate.creations[0].content === 'new'
+      && candidate.files.find(file => file.path === 'src/peer.js').content === 'keep',
+    ...(phase === 'initial' ? { workerRepairs: [{ path: edit.path, feedback: 'fix old behavior' }, { path: creation.path, feedback: 'fix new behavior' }] } : {}) }) });
+  state.config.task.editPaths.push('src/peer.js'); state.config.originals.push({ path: 'src/peer.js', content: 'keep' });
+  state.config.expectedDigests['src/peer.js'] = hash('keep'); state.config.inventory.push({ path: 'src/peer.js', kind: 'file', sha256: hash('keep') });
+  state.config.creationContract = createFileCreationContract({ sourceRevision: state.config.sourceRevision, inventory: state.config.inventory, createPaths: state.config.task.createPaths });
+  state.config.workers.splice(1, 0, { id: 'peer', path: 'src/peer.js', model: 'example/cheap' });
+  const resume = resumeFor(state.config, 'bad'); resume.workers[0].operations.edits[0].replace = 'bad';
+  resume.workers.push({ id: 'peer', path: 'src/peer.js', operations: { edits: [], creations: [] } });
+  const result = await runGatewayFileRepair({ ...state.config, resumeInitialOperations: resume, repairWorkerOnFailure: true, maxWorkerRepairs: 2 });
+  assert.equal(result.passed, true); assert.equal(state.requests.length, 2); assert.equal(result.costMicros, 10);
+  assert.deepEqual(result.attempts.map(row => row.phase), ['worker-repair', 'worker-repair']);
+  assert.ok(state.requests.every(row => row.body.messages[2].role === 'user' && row.body.messages[2].content.includes('saved operation batch')));
+  assert.deepEqual(state.checked.map(row => row.phase), ['initial', 'worker-repair']);
+});
+
+test('failed resume may use one normal joint fallback', async () => {
+  const state = setup(), resume = resumeFor(state.config, 'bad');
+  const result = await runGatewayFileRepair({ ...state.config, resumeInitialOperations: resume });
+  assert.equal(result.passed, true); assert.equal(state.requests.length, 1); assert.equal(result.costMicros, 5);
+  assert.deepEqual(result.attempts.map(row => row.phase), ['fallback']);
+});
+
+test('resume cannot be silently ignored by the joint strategy', async () => {
+  const state = setup();
+  await assert.rejects(runGatewayFileRepair({ ...state.config, resumeInitialOperations: resumeFor(state.config), strategy: 'joint' }), /invalid_gateway_file_resume/);
+  assert.equal(state.requests.length, 0);
+});

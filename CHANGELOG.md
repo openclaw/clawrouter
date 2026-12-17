@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Resume admitted Fusion file operations for verification and scoped corrections without repeating draft model calls.
+
 - Add an opt-in gateway Fusion workflow for explicit file creations, complete-candidate verification and bounded corrections.
 
 - Materialize complete Fusion edit and creation candidates in isolated native workspaces with explicit cleanup outcomes.
