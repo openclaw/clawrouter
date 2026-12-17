@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Accept validated catalog pricing provenance and explicit Groq-style tier metadata in Fusion estimates while retaining holds for unpriced automatic tiers.
+
 - Exercise pending GET deadlines in Fusion candidate diagnostics and accept bounded gate failures without prescribing error wording.
 
 - Record the deployed-propagation Fusion comparison, including preserved regressions, abort/deadline diagnostics and complete model costs.

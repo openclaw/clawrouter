@@ -5,10 +5,12 @@ const count = value => Number.isSafeInteger(value) && value >= 0;
 const token = value => typeof value === 'string' && /^[A-Za-z0-9_.:/-]{1,256}$/.test(value);
 const rateKeys = ['inputMicrosPerMillion', 'outputMicrosPerMillion', 'cachedInputMicrosPerMillion',
   'cacheWriteInputMicrosPerMillion', 'cacheWrite5mInputMicrosPerMillion', 'cacheWrite1hInputMicrosPerMillion'];
-const priceKeys = [...rateKeys, 'effectiveAt', 'source', 'maxInputTokens', 'maxRequestInputTokens',
-  'defaultMaxOutputTokens', 'inputTokenOverhead', 'longContext', 'serviceTiers', 'unpricedCosts', 'settlementBasis'];
+const priceKeys = [...rateKeys, 'effectiveAt', 'checkedAt', 'source', 'maxInputTokens', 'maxRequestInputTokens',
+  'defaultMaxOutputTokens', 'inputTokenOverhead', 'longContext', 'serviceTiers', 'unpricedCosts', 'settlementBasis', 'autoServiceTier'];
 const fail = code => { throw new Error(code); };
 const knownKeys = (value, keys) => object(value) && Object.keys(value).every(key => keys.includes(key));
+const date = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)
+  && Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value;
 
 function rates(card) {
   if (!object(card) || !rateKeys.every((key, i) => i < 2 ? count(card[key]) : card[key] === null || count(card[key]))) {
@@ -26,12 +28,14 @@ function longContext(card) {
 
 function validatePricing(price) {
   if (!knownKeys(price, priceKeys) || typeof price.effectiveAt !== 'string' || !Number.isFinite(Date.parse(price.effectiveAt))
+    || price.checkedAt !== undefined && !date(price.checkedAt)
     || typeof price.source !== 'string' || !/^https:\/\//.test(price.source)
     || !count(price.maxInputTokens) || !price.maxInputTokens || !count(price.defaultMaxOutputTokens)
     || !price.defaultMaxOutputTokens || !count(price.inputTokenOverhead)
     || price.maxRequestInputTokens !== null && (!count(price.maxRequestInputTokens) || !price.maxRequestInputTokens)
     || price.unpricedCosts !== undefined && (!Array.isArray(price.unpricedCosts) || price.unpricedCosts.length)
-    || price.settlementBasis !== undefined && price.settlementBasis !== 'published_upper_bound') {
+    || price.settlementBasis !== undefined && price.settlementBasis !== 'published_upper_bound'
+    || price.autoServiceTier !== undefined && (price.autoServiceTier !== 'unpriced' || !price.serviceTiers?.length)) {
     fail('gateway_pricing_unsupported');
   }
   rates(price); longContext(price.longContext);
@@ -43,7 +47,7 @@ function validatePricing(price) {
       || !Array.isArray(card.aliases) || card.aliases.some(alias => !token(alias))
       || card.maxInputTokens !== null && (!count(card.maxInputTokens) || !card.maxInputTokens)) fail('gateway_pricing_invalid');
     for (const label of [card.id, ...card.aliases]) {
-      if (labels.has(label)) fail('gateway_pricing_ambiguous_tier');
+      if (label === 'auto' || labels.has(label)) fail('gateway_pricing_ambiguous_tier');
       labels.add(label);
     }
     rates(card); longContext(card.longContext);

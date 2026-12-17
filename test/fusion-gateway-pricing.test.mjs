@@ -92,6 +92,58 @@ test('rejects unsupported prices, invalid integer rates and ambiguous tier alias
   }
 });
 
+test('accepts catalog provenance dates without changing tariff arithmetic', () => {
+  const source = catalog();
+  source.providers[0].models[0].pricing.checkedAt = '2024-02-29';
+  const estimator = pin(source);
+  assert.equal(estimator.estimate(receipt()), 112);
+  assert.notEqual(estimator.pins[0].sha256, pin().pins[0].sha256);
+  source.providers[0].models[0].pricing.checkedAt = '2025-01-01';
+  assert.notEqual(estimator.pins[0].sha256, pin(source).pins[0].sha256);
+});
+
+test('rejects malformed provenance dates and automatic-tier declarations', () => {
+  for (const value of [null, 20260101, '', '2025-02-29', '2026-13-01', '2026-04-31', '2026-01-01T00:00:00Z']) {
+    const source = catalog(); source.providers[0].models[0].pricing.checkedAt = value;
+    assert.throws(() => pin(source), /pricing_unsupported/);
+  }
+  for (const value of [null, false, '', 'default', {}]) {
+    const source = catalog(); source.providers[0].models[0].pricing.autoServiceTier = value;
+    assert.throws(() => pin(source), /pricing_unsupported/);
+  }
+  for (const value of [undefined, []]) {
+    const source = catalog(); Object.assign(source.providers[0].models[0].pricing, { autoServiceTier: 'unpriced', serviceTiers: value });
+    assert.throws(() => pin(source), /pricing_unsupported/);
+  }
+  for (const alias of [false, true]) {
+    const source = catalog(), tier = source.providers[0].models[0].pricing.serviceTiers[0];
+    if (alias) tier.aliases.push('auto'); else tier.id = 'auto';
+    assert.throws(() => pin(source), /pricing_ambiguous_tier/);
+  }
+});
+
+test('prices bundled Groq and Fireworks cards while declining automatic or unknown served tiers', async () => {
+  const snapshot = JSON.parse(await readFile(new URL('../worker/generated/provider-snapshot.json', import.meta.url)));
+  for (const [providerId, modelId, tiers] of [
+    ['groq', 'groq/gpt-oss-20b', ['default', 'on_demand', 'flex']],
+    ['fireworks', 'fireworks/gpt-oss-120b', ['default', 'priority']],
+  ]) {
+    const source = catalog(), provider = snapshot.providers.find(p => p.id === providerId);
+    source.providers[0].id = providerId;
+    source.providers[0].models = provider.models.filter(model => model.id === modelId);
+    source.providers[0].offers[0].modelId = modelId;
+    const estimator = createGatewayCatalogPricing({ catalog: source, models: [modelId] });
+    const used = { ...receipt(100, 20, 10, 0), model: modelId,
+      reportedModel: source.providers[0].models[0].upstream, metadata: { provider: providerId } };
+    for (const tier of tiers) {
+      const amount = estimator.estimate({ ...used, serviceTier: tier });
+      assert.ok(amount > 0);
+      assert.ok(amount <= estimator.quote({ model: modelId, requestBytes: 1000, maxCompletionTokens: 20 }));
+    }
+    for (const tier of ['auto', 'unknown', null]) assert.throws(() => estimator.estimate({ ...used, serviceTier: tier }), /tier_unqualified/);
+  }
+});
+
 test('never prices an unknown served identity or exceeds a tier context limit', () => {
   const source = catalog(); source.providers[0].models[0].pricing.serviceTiers[1].maxInputTokens = 50;
   const estimator = pin(source);
@@ -156,10 +208,11 @@ test('prices the bundled Luna and Sol cards against recorded-shaped usage', asyn
   assert.ok(estimator.quote({ model: 'openai/gpt-6.1-sol', requestBytes: 15000, maxCompletionTokens: 8192 }) > 804);
 });
 
-test('connects pinned pricing to group accounting and holds an unrecognized tier', async () => {
-  const estimator = pin(); let unknown = false;
+for (const unrecognized of ['unlisted', 'auto']) test(`holds an unrecognized served tier in group accounting: ${unrecognized}`, async () => {
+  const source = catalog(); source.providers[0].models[0].pricing.autoServiceTier = 'unpriced';
+  const estimator = pin(source); let unknown = false;
   const gateway = createGatewayTransport({ baseUrl: 'https://router.example', apiKey: 'fake-key', fetcher: async () => {
-    const used = receipt(); return Response.json({ model: 'model', service_tier: unknown ? 'unlisted' : 'default',
+    const used = receipt(); return Response.json({ model: 'model', service_tier: unknown ? unrecognized : 'default',
       usage: used.usage, choices: [{ message: { role: 'assistant', content: 'answer' }, finish_reason: 'stop' }] },
     { headers: { 'x-clawrouter-upstream-provider': 'example' } });
   } });
