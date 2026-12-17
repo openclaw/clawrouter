@@ -1,0 +1,41 @@
+package develop
+
+import (
+	"net/http"
+	"testing"
+
+	"github.com/cli/cli/v2/api"
+	"github.com/cli/cli/v2/internal/ghrepo"
+	"github.com/cli/cli/v2/pkg/httpmock"
+)
+
+// The task requires an error for an explicit missing branch, while preserving
+// successful lookup and the existing default-branch fallback. No error wording
+// is inferred from hidden tests.
+func TestFusionBranchContract(t *testing.T) {
+	cases := []struct {
+		name, ref, response, branch string
+		wantError bool
+	}{
+		{"specified_missing", "feature-absent", `{"data":{"repository":{"id":"repo-id","defaultBranchRef":{"target":{"oid":"default-id"}},"ref":null}}}`, "", true},
+		{"specified_existing", "feature-present", `{"data":{"repository":{"id":"repo-id","defaultBranchRef":{"target":{"oid":"default-id"}},"ref":{"target":{"oid":"feature-id"}}}}}`, "feature-id", false},
+		{"default_unspecified", "", `{"data":{"repository":{"id":"repo-id","defaultBranchRef":{"target":{"oid":"default-id"}},"ref":null}}}`, "default-id", false},
+		{"query_error", "feature-present", `{"errors":[{"message":"lookup unavailable","type":"INTERNAL"}]}`, "", true},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			registry := &httpmock.Registry{}
+			defer registry.Verify(t)
+			registry.Register(httpmock.GraphQL(`query FindRepoBranchID\b`), httpmock.StringResponse(tc.response))
+			client := api.NewClientFromHTTP(&http.Client{Transport: registry})
+			repoID, branch, err := api.FindRepoBranchID(client, ghrepo.New("example", "project"), tc.ref)
+			if tc.wantError {
+				if err == nil { t.Fatal("lookup must return an error") }
+				if repoID != "" || branch != "" { t.Fatalf("error returned usable identifiers: %q %q", repoID, branch) }
+				return
+			}
+			if err != nil { t.Fatal(err) }
+			if repoID != "repo-id" || branch != tc.branch { t.Fatalf("lookup returned %q %q; wanted repo-id %q", repoID, branch, tc.branch) }
+		})
+	}
+}
