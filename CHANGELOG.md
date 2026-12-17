@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Add explicit absence-bound file-creation admission for Fusion, sharing existing edit operation and payload limits.
+
 - Allow one opt-in, verifier-guided correction of a failed joint Fusion fallback with separate cost accounting.
 
 - Record a native-input selector comparison with the failed draft, automatic correction and complete model costs.
