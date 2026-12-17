@@ -31,8 +31,10 @@ fallback. In the two-round arm, all three small-model drafts still failed
 compilation; its final fallback response was truncated and rejected. Its lower
 observed cost than the one-round arm therefore does not represent a gain.
 It cost 3.6% more than Sol-low including discovery; cache-neutral cost was
-73.9% higher. Worker-plus-verification times were 27.442, 58.639 and 71.168
-seconds, respectively, excluding discovery and later full grading.
+69.4% higher. Worker-plus-verification times were 27.442, 58.639 and 71.168
+seconds, respectively, excluding discovery and later full grading. The corrected
+cache-neutral calculation includes discovery at $0.003022 per arm, versus
+$0.001621 observed; see [cost accounting](cost-accounting.md).
 
 ## Qualification limits
 

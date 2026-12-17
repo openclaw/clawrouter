@@ -68,14 +68,17 @@ failed model attempts; verification compute is not priced here.
 The two medium-effort confirmations missed the declared 50% observed-cost
 reduction target. Enabling line-boundary preservation for both arms removed
 the cheap arm's compiler-repair round in the following two pairs. Their
-cache-neutral cost reductions were 83.8% and 83.7% including discovery.
+repair-cache-neutral cost reductions were 83.8% and 83.7%, with discovery kept
+at its observed cost.
 
 The two subsequent pairs changed only the control worker/repair effort to low
 and reversed execution order. Both arms passed the original/public/canonical
 package checks, but the second pair missed the same 50% observed-cost target.
 The two-pair low-effort comparison therefore did **not** meet that target.
-Cache-neutral reductions were 81.9% and 83.1%; cache state materially changes
-the observed comparison. No additional repeats were added after seeing this.
+Repair-cache-neutral reductions were 81.9% and 83.1%, with discovery kept at
+its observed cost; cache state materially changes the observed comparison. No additional repeats were added after seeing this. Discovery usage receipts
+were not retained, so fully cache-neutral workflow ratios are unknown; see
+[cost accounting](cost-accounting.md).
 
 ## Qualification and limits
 
