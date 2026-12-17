@@ -63,8 +63,9 @@ function cost(parts) {
   return Number(rounded);
 }
 
-function usageCounts(usage) {
-  if (!knownKeys(usage, ['prompt_tokens', 'completion_tokens', 'total_tokens', 'prompt_tokens_details', 'completion_tokens_details', ...timingKeys])
+function usageCounts(usage, provider) {
+  if (!knownKeys(usage, ['prompt_tokens', 'completion_tokens', 'total_tokens', 'prompt_tokens_details', 'completion_tokens_details', ...timingKeys,
+    ...(provider === 'deepseek' ? ['prompt_cache_hit_tokens', 'prompt_cache_miss_tokens'] : [])])
     || !count(usage.prompt_tokens) || !count(usage.completion_tokens) || !count(usage.total_tokens)
     || usage.total_tokens !== usage.prompt_tokens + usage.completion_tokens
     || timingKeys.some(key => Object.hasOwn(usage, key) && (!Number.isFinite(usage[key]) || usage[key] < 0))) {
@@ -85,7 +86,12 @@ function usageCounts(usage) {
     || (output.image_tokens ?? 0) || (output.accepted_prediction_tokens ?? 0) || (output.rejected_prediction_tokens ?? 0)) {
     fail('gateway_pricing_usage_unqualified');
   }
-  const cached = input.cached_tokens ?? 0, write = input.cache_write_tokens ?? 0;
+  const cacheAliases = provider === 'deepseek' && (Object.hasOwn(usage, 'prompt_cache_hit_tokens') || Object.hasOwn(usage, 'prompt_cache_miss_tokens'));
+  const hit = cacheAliases ? usage.prompt_cache_hit_tokens : undefined, miss = cacheAliases ? usage.prompt_cache_miss_tokens : undefined;
+  const reportedCached = input.cached_tokens;
+  if (cacheAliases && (!count(hit) || !count(miss) || hit + miss !== usage.prompt_tokens
+    || reportedCached !== undefined && reportedCached !== hit)) fail('gateway_pricing_usage_unqualified');
+  const cached = cacheAliases ? hit : reportedCached ?? 0, write = input.cache_write_tokens ?? 0;
   if (cached + write > usage.prompt_tokens || (output.reasoning_tokens ?? 0) > usage.completion_tokens
     || (input.text_tokens ?? 0) > usage.prompt_tokens || (output.text_tokens ?? 0) > usage.completion_tokens) {
     fail('gateway_pricing_usage_unqualified');
@@ -159,7 +165,7 @@ export function createGatewayCatalogPricing({ catalog, models }) {
     const dated = pin.provider === 'openai' && typeof reported === 'string' && reported.startsWith(pin.upstream + '-')
       && /^\d{4}-?\d{2}-?\d{2}$/.test(reported.slice(pin.upstream.length + 1));
     if (receipt.metadata?.provider !== pin.provider || reported !== pin.upstream && !dated) fail('gateway_pricing_identity_unqualified');
-    const used = usageCounts(receipt.usage);
+    const used = usageCounts(receipt.usage, pin.provider);
     if (used.input > Math.min(price.maxRequestInputTokens ?? price.maxInputTokens, price.maxInputTokens)
       || used.output > price.defaultMaxOutputTokens) fail('gateway_pricing_usage_unqualified');
     const hasTiers = Boolean(price.serviceTiers?.length);

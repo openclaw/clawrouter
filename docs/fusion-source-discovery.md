@@ -216,3 +216,19 @@ Select this option from the provider endpoint contract; the transport does not
 infer it from a model name. It changes no model, route, output allowance or
 retry behavior. A caller-supplied `max_tokens` field is still rejected so two
 competing limits cannot enter the neutral request.
+
+## DeepSeek cache accounting
+
+The catalog estimator accepts DeepSeek's documented `prompt_cache_hit_tokens`
+and `prompt_cache_miss_tokens` as a pair. They must sum to `prompt_tokens` and
+agree with `prompt_tokens_details.cached_tokens` when that duplicate is present.
+The cache hit count is charged once. Missing, malformed or conflicting aliases
+remain unqualified; other providers do not inherit this interpretation.
+
+The numeric counters are also retained in discovery usage receipts. See the
+[DeepSeek response schema](https://api-docs.deepseek.com/api/create-chat-completion/)
+for the inclusive prompt total and duplicate cached-token fields.
+
+For cache-neutral comparisons, clear both reported hit counts and set
+`prompt_cache_miss_tokens` to the inclusive prompt total. Clearing only one of
+the duplicate hit counters correctly fails the consistency check.
