@@ -75,9 +75,9 @@ export const adminEmailSetting = 'CLAWROUTER_ACCESS_ADMIN_EMAILS';
 export function adminAdditionDigest(before, after) {
   const prefix = `${before},`;
   const added = typeof after === 'string' && after.startsWith(prefix) ? after.slice(prefix.length) : '';
-  const prior = typeof before === 'string' ? before.split(',').map(email => email.trim().toLowerCase()) : [];
-  const email = /^[a-z0-9_+-]+(?:[.][a-z0-9_+-]+)*@[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:[.][a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$/;
-  if (!prior.length || !prior.every(value => email.test(value)) || !email.test(added) || prior.includes(added))
+  const prior = typeof before === 'string' ? before.split(',').map(email => email.trim().toLowerCase()).filter(Boolean) : [];
+  if (!prior.length || added.length > 320 || added !== added.toLowerCase() || prior.includes(added) ||
+      !/^[^\s@,*]+@[^\s@,*]+$/.test(added) || /[\x00-\x1f\x7f]/.test(added))
     throw new Error('Expected exactly one new administrator email after the existing list');
   return createHash('sha256').update(JSON.stringify([before, after])).digest('hex');
 }

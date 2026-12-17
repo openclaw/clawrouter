@@ -69,9 +69,13 @@ test('control adoption requires equal bytes, preserves native source and survive
   f.state.cutover.kind='control';f.state.native.runtimeSha=runtime;assert.throws(()=>assertCutoverReceipt(f.state),/receipt/);
 });
 test('admin addition pins the exact membership change, preserves recovery and rejects unrelated drift', async () => {
-  const prior = 'first@example.com, Second@example.com', next = prior + ',added@example.com';
+  const prior = "o'connor@example.com, Second@example.com", next = prior + ',added@example.com';
+  const boundary = 'a'.repeat(308) + '@example.com';
+  assert.equal(boundary.length, 320);
+  assert.doesNotThrow(() => adminAdditionDigest(prior, `${prior},${boundary}`));
   for (const invalid of [undefined, 'first@example.com', 'added@example.com,' + prior,
-    prior + ',second@example.com', prior + ',*@example.com', next + ',another@example.com'])
+    prior + ',second@example.com', prior + ',*@example.com', next + ',another@example.com',
+    `${prior},x${boundary}`, prior + ',with space@example.com', prior + ',example.com'])
     assert.throws(() => adminAdditionDigest(prior, invalid), /exactly one/);
   const setup = async () => {
     const f = fixture();
