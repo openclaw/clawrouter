@@ -1,0 +1,181 @@
+{
+  "schemaVersion": 1,
+  "kind": "retrospective-component-cost-study",
+  "task": {
+    "commit": "d7c0556b1dde8ef209ef52db5688338764019529",
+    "baseCommit": "2f2e3494966d2be7b99c91e3d10b67daa215e731",
+    "title": "fix(ci): qualify native consumer input changes (#1252)",
+    "codePath": "scripts/openclaw-contract-changes.mjs",
+    "testPath": "test/openclaw-contract-changes.test.mjs",
+    "rank": "8f532521a2b4b4ef545e4aa579a9fa947195d163f96d8296c2d95bf0f5b91559"
+  },
+  "scope": "complete selected script module tests; not full repository",
+  "results": {
+    "cheap": {
+      "model": "openai/gpt-6-luna",
+      "calls": 2,
+      "actualMicros": 1641,
+      "cacheNeutralMicros": 1377,
+      "elapsedMs": 11368,
+      "public": {
+        "tests": 59,
+        "passed": true
+      },
+      "original": {
+        "tests": 17,
+        "passed": true,
+        "stdoutSha256": "dcad9bfac3fca3cf3f2a0d9025248747004a5503c4633db90a93164c8310e1cd",
+        "receiptSha256": "1ffe9a56fb4f8da78bc547106c903230eed1862382a73a753b259e731996d17f"
+      },
+      "canonical": {
+        "tests": 48,
+        "passed": true,
+        "stdoutSha256": "55baa6dd3939ad043abcf94945e5717ea8e340c2bb4b3fad999c21c0bc7a70cd",
+        "receiptSha256": "115904e9cc5fa306c6fe22caf2b34bd4ad7e417b3ca64eb3b8b4cc0b2ed45cbf"
+      },
+      "filesSha256": "4795bcab1214aca21dcb26e9bdbe97a88986e2cea3e721d9495912b4f52fe515"
+    },
+    "strong": {
+      "model": "openai/gpt-6.1-sol",
+      "calls": 1,
+      "actualMicros": 15371,
+      "cacheNeutralMicros": 13026,
+      "elapsedMs": 16734,
+      "public": {
+        "tests": 59,
+        "passed": true
+      },
+      "original": {
+        "tests": 17,
+        "passed": true,
+        "stdoutSha256": "8a44168aa03ed01f83768391dd3637b6d697ff3f5f487718b008ee3db641e670",
+        "receiptSha256": "d665c711504e01025e2fb107e5bb32db2cac4fd1a7e4d83b1a47a7633e72aeae"
+      },
+      "canonical": {
+        "tests": 48,
+        "passed": true,
+        "stdoutSha256": "54f5eb29fb9702d31ea2dcd411c5444c7f2fa17c0e3ed3d17a5d295cb0bb2274",
+        "receiptSha256": "a443b7677192832511880746c8148c6d53af38c44e5b590ca9f2947f6d197df3"
+      },
+      "filesSha256": "37d321c348fb112c9af9e110b9c632a52e099fd988258d952b151ca0a1d1f234"
+    }
+  },
+  "observedSavingsPercent": 89.32405178583046,
+  "cacheNeutralSavingsPercent": 89.42883463841548,
+  "gateOnlyCostThresholdMet": true,
+  "practicalGain": true,
+  "reviewAccepted": true,
+  "reviewReason": null,
+  "accountingReconciled": true,
+  "defaultRoutingQualified": false,
+  "newModelCostMicros": 17012,
+  "sourceQualificationSha256": "0ebeea1f764569f293962ffb27ea77b40c089caff9bf314740e39283807b01d6",
+  "planSha256": "cc6cf8c5d29c7dbc51294bd71b12be3a185326ed9782337ece20a2ec6ba55cdb",
+  "ledgerSha256": "19061e76b83644f9851173ae339daa0291230d482a75bf2ab1a6a87fc69215d9",
+  "selectedArtifactsSha256": "e8bbb246d910002ba4db3f7ee7692b0991fdfe0b362dd141ff69fdc8f484cfe7",
+  "limitations": [
+    "One retrospective component task, not prospective or full-repository evidence.",
+    "Manual scope selection and local verification compute are unpriced and shared.",
+    "Costs are pinned client estimates, not invoices.",
+    "No default-routing change or generalization claim."
+  ],
+  "sourcePullRequest": "https://github.com/openclaw/clawrouter/pull/1252",
+  "runtime": {
+    "node": "24.22.1",
+    "platform": "linux/arm64",
+    "imageId": "sha256:c59fe23cdf08e526f1fafc05c01fd8af7af45fabdd808faf9c3688299aeb6881"
+  },
+  "modelUsage": [
+    {
+      "arm": "cheap",
+      "id": "script",
+      "model": "openai/gpt-6-luna",
+      "reportedModel": "gpt-6-luna",
+      "usage": {
+        "prompt_tokens": 4693,
+        "completion_tokens": 415,
+        "total_tokens": 5108,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 4690,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 90,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      },
+      "costMicros": 795,
+      "cacheNeutralMicros": 677
+    },
+    {
+      "arm": "cheap",
+      "id": "fusion-worker-repair",
+      "model": "openai/gpt-6-luna",
+      "reportedModel": "gpt-6-luna",
+      "usage": {
+        "prompt_tokens": 5835,
+        "completion_tokens": 233,
+        "total_tokens": 6068,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 5832,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 171,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      },
+      "costMicros": 846,
+      "cacheNeutralMicros": 700
+    },
+    {
+      "arm": "strong",
+      "id": "script",
+      "model": "openai/gpt-6.1-sol",
+      "reportedModel": "gpt-6.1-sol",
+      "usage": {
+        "prompt_tokens": 4693,
+        "completion_tokens": 364,
+        "total_tokens": 5057,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 4690,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      },
+      "costMicros": 15371,
+      "cacheNeutralMicros": 13026
+    }
+  ],
+  "relatedHistory": "Shares the classifier module with the earlier PR1142 study; not independent task-family evidence.",
+  "sourceAudit": {
+    "matrixEntries": 63,
+    "compilerModules": 10,
+    "helpers": 11,
+    "validationModules": 9,
+    "runtimeConfig": 1
+  },
+  "additionalTransitiveInputsNotScored": [
+    "scripts/worker-test-failure-reporter.mjs",
+    "scripts/search-semantics-fixture.mjs",
+    "scripts/realtime-diagnostics.mjs"
+  ],
+  "publicationAssets": {
+    "benchmarks/fusion/patches/native-input-initial-cheap.patch": "ff50cf5f6acea350a569a5cc06397bc5fbf9817ad8dc54a7919ced4dd14a8143",
+    "benchmarks/fusion/patches/native-input-cheap.patch": "a8f068810c08f1244e26af5497ccbc7d99170c659da2784b07b008416f6ccc3d",
+    "benchmarks/fusion/patches/native-input-strong.patch": "8b4df1f29e468b9987a79e039399f6aee38662e3ae0a907abc814d447a9bd5da",
+    "benchmarks/fusion/probes/native-inputs.test.mjs": "12e418441a56cd4ebd46051632d3368beb6b2f4566680f24b81a547f3cd6d151"
+  }
+}
