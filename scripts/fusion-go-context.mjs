@@ -50,24 +50,48 @@ function lex(source) {
   return tokens;
 }
 
+function receiverHeader(tokens, index) {
+  if (tokens[index + 1]?.value !== '(' || !identifier(tokens[index + 2]?.value)) return null;
+  const typeIndex = index + (tokens[index + 3]?.value === '*' ? 4 : 3);
+  if (!identifier(tokens[typeIndex]?.value) || tokens[typeIndex + 1]?.value !== ')'
+    || !identifier(tokens[typeIndex + 2]?.value) || tokens[typeIndex + 3]?.value !== '(') return null;
+  return {name: tokens[index + 2].value, type: tokens[typeIndex].value, nameIndex: index + 2, typeIndex,
+    key: `${tokens[typeIndex].value}.${tokens[typeIndex + 2].value}`, shadowed: false, calls: new Set()};
+}
+
 function inspect(content) {
   const tokens = lex(content);
   if (!tokens || tokens[0]?.value !== 'package' || !identifier(tokens[1]?.value)) return null;
-  const definitions = [], calls = new Set(), shadowed = new Set(), signature = new Set(); let depth = 0, work = 0;
+  const definitions = [], calls = new Set(), shadowed = new Set(), signature = new Set(), methods = [];
+  let depth = 0, work = 0, pendingMethod = null, activeMethod = null;
   const spend = () => ++work <= tokens.length * 8 + 1024;
+  const bind = name => {
+    shadowed.add(name);
+    if (activeMethod?.name === name) activeMethod.shadowed = true;
+  };
   for (let i = 0; i < tokens.length; i++) {
     if (!spend()) return null;
     const {value, line} = tokens[i];
     if (value === 'func') {
       if (depth === 0 && identifier(tokens[i + 1]?.value)) definitions.push(tokens[i + 1].value);
-      let parens = 0;
-      for (let j = i + 1; j < tokens.length && tokens[j].value !== '{'; j++) {
+      const method = depth === 0 ? receiverHeader(tokens, i) : null;
+      let parens = 0, j = i + 1, complexHeader = false;
+      for (; j < tokens.length && tokens[j].value !== '{'; j++) {
         if (!spend()) return null;
         if (parens <= 0 && ([';', '}'].includes(tokens[j].value) || j > i + 1 && tokens[j].line > tokens[j - 1].line)) break;
         signature.add(j);
+        if (['struct', 'interface'].includes(tokens[j].value)) complexHeader = true;
         if (tokens[j].value === '(') parens++;
-        if (parens > 0 && identifier(tokens[j].value)) shadowed.add(tokens[j].value);
+        if (parens > 0 && identifier(tokens[j].value)) {
+          bind(tokens[j].value);
+          if (method && j !== method.nameIndex && j !== method.typeIndex && tokens[j].value === method.name) method.shadowed = true;
+        }
         if (tokens[j].value === ')') { parens--; if (parens < 0) break; }
+      }
+      if (activeMethod && (complexHeader || parens !== 0)) activeMethod.shadowed = true;
+      if (method && !complexHeader && parens === 0 && tokens[j]?.value === '{') {
+        definitions.push(method.key);
+        pendingMethod = {...method, bodyIndex: j};
       }
     }
     if (['var', 'const', 'type'].includes(value)) {
@@ -78,20 +102,37 @@ function inspect(content) {
           if (tokens[j].value === '(') parens++;
           if (tokens[j].value === ')' && --parens === 0) break;
         } else if (tokens[j].line !== line || ['=', ';', '{'].includes(tokens[j].value)) break;
-        if (identifier(tokens[j].value)) shadowed.add(tokens[j].value);
+        if (identifier(tokens[j].value)) bind(tokens[j].value);
       }
     }
     if (value === ':=') {
       for (let j = i - 1; j >= 0 && (identifier(tokens[j].value) || tokens[j].value === ','); j--) {
         if (!spend()) return null;
-        if (identifier(tokens[j].value)) shadowed.add(tokens[j].value);
+        if (identifier(tokens[j].value)) bind(tokens[j].value);
       }
     }
     if (!signature.has(i) && identifier(value) && tokens[i + 1]?.value === '(' && !['.', 'func'].includes(tokens[i - 1]?.value)) calls.add(value);
-    if (value === '{') depth++;
-    if (value === '}') depth--;
+    if (activeMethod && value === activeMethod.name && !signature.has(i) && tokens[i - 1]?.value !== '.'
+      && tokens[i + 1]?.value === '.' && identifier(tokens[i + 2]?.value) && tokens[i + 3]?.value === '(') {
+      activeMethod.calls.add(`${activeMethod.type}.${tokens[i + 2].value}`);
+    }
+    if (value === '{') {
+      if (depth === 0 && pendingMethod?.bodyIndex === i) { activeMethod = pendingMethod; pendingMethod = null; }
+      depth++;
+    }
+    if (value === '}') {
+      if (depth === 1 && activeMethod) { methods.push(activeMethod); activeMethod = null; }
+      depth--;
+    }
     if (depth < 0) return null;
   }
+  const boundMethods = new Set();
+  for (const method of methods) for (const name of method.calls) {
+    calls.add(name);
+    if (method.shadowed) shadowed.add(name);
+    else boundMethods.add(name);
+  }
+  for (const name of boundMethods) shadowed.delete(name);
   return depth === 0 ? {packageName: tokens[1].value, definitions, calls, shadowed} : null;
 }
 
@@ -171,5 +212,5 @@ export function goDependencyContext({repositoryFiles, originals, files, contextF
   }
   return {contextFiles: [...context.values(), ...added.map(({path, content}) => ({path, content}))],
     added, omitted, unresolved: [...unresolved.values()].slice(0, 256), unresolvedCount: unresolved.size, bytes, exhaustive: false,
-    basis: 'one-hop lexical calls; bindings and build constraints are not resolved'};
+    basis: 'one-hop lexical calls and named enclosing receivers; general bindings and build constraints are not resolved'};
 }
