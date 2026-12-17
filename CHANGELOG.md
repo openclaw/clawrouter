@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Record the first fresh Day.js critic-context comparison, including unchanged results and an official task-scope mismatch.
+
 - Record a full-candidate Fusion critic diagnostic that repairs the missed Express cache-key edge cases without changing prior frozen scores.
 
 - Add opt-in full-candidate context for Fusion mentor review with complete-request budget fallback.

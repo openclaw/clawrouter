@@ -1,0 +1,21 @@
+--- a/src/locale/bg.js
++++ b/src/locale/bg.js
+@@ -9,7 +9,17 @@
+   months: 'януари_февруари_март_април_май_юни_юли_август_септември_октомври_ноември_декември'.split('_'),
+   monthsShort: 'янр_фев_мар_апр_май_юни_юли_авг_сеп_окт_ное_дек'.split('_'),
+   weekStart: 1,
+-  ordinal: n => `${n}.`,
++  ordinal: (n) => {
++    const lastDigit = n % 10
++    const lastTwoDigits = n % 100
++    if (n === 0) return `${n}-ев`
++    if (lastTwoDigits === 0) return `${n}-ен`
++    if (lastTwoDigits > 10 && lastTwoDigits < 20) return `${n}-ти`
++    if (lastDigit === 1) return `${n}-ви`
++    if (lastDigit === 2) return `${n}-ри`
++    if (lastDigit === 7 || lastDigit === 8) return `${n}-ми`
++    return `${n}-ти`
++  },
+   formats: {
+     LT: 'H:mm',
+     LTS: 'H:mm:ss',
