@@ -53,3 +53,6 @@ is absent. The caller must preserve the trusted creation scope, and the native
 materializer must independently check absence and create exclusively. Native
 materialization and gateway composition are separate integration steps;
 existing edit-only paths do not automatically enable creation.
+
+[Mixed operation composition](file-operations.md) preserves the separate
+existing-edit and absent-file creation scopes through complete verification.
