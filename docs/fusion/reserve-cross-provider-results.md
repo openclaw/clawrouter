@@ -74,6 +74,12 @@ is a research artifact against the original study's base revision. Its bytes
 and candidate hash are recorded in the report. The last edit-group filter
 retained this candidate unchanged.
 
+An independent source audit also found premature retry times across multiple
+exhausted windows, unscaled selection thresholds, operation-qualification and
+private-pool precedence errors, shared exhaustion omitted from pool projection,
+and draining without known positive capacity in every applicable window. The
+18/20 score therefore understates the remaining correctness work.
+
 The useful finding is that filtering independently testable edit groups can
 recover a small improvement from an otherwise harmful multi-file response.
 This needs a fresh, frozen comparison before becoming a Fusion policy. A future

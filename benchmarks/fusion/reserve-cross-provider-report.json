@@ -624,5 +624,18 @@
       "sha256": "239d96a24b95cc6a43cf6368d581aafa3a247fa9d9aeb58968b0bb1678267234",
       "candidateSha256": "a9954140630f4b9e7b5ccf0e16aae6ebe675e43386ff427e47524ab007ae8c61"
     }
-  ]
+  ],
+  "sourceReview": {
+    "kind": "independent-read-only",
+    "candidate": "reserve-public-selected-18.patch",
+    "referenceRead": false,
+    "preservationRun": false,
+    "findings": [
+      "Premature retry across multiple exhausted windows or windows without a known reset.",
+      "Reserve-scaled threshold helper remains unused in worker and authority selection.",
+      "Operation qualification and private singleton filtering violate normal-capacity precedence.",
+      "Pool projection omits shared exhaustion.",
+      "Draining can admit a window whose remaining capacity is unknown."
+    ]
+  }
 }
