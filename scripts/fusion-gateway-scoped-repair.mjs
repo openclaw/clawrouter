@@ -25,7 +25,12 @@ const editRejectionReason = error => {
   return editRejectionReasons.has(reason) ? reason : 'invalid_edits';
 };
 
-export function verificationOutcome(value, expectedTests) {
+export function verificationOutcome(value, expectedTests, { requireCompilerVerification = false } = {}) {
+  const compilerPassed = value?.compilerPassed;
+  if (typeof requireCompilerVerification !== 'boolean'
+    || compilerPassed !== undefined && typeof compilerPassed !== 'boolean') {
+    throw new Error('gateway_verification_incomplete');
+  }
   if (value?.valid !== true || typeof value.passed !== 'boolean'
     || ['skipped', 'cancelled', 'todo'].some(key => value[key] !== undefined && value[key] !== 0)) {
     throw new Error('gateway_verification_incomplete');
@@ -33,13 +38,18 @@ export function verificationOutcome(value, expectedTests) {
   // The verifier must explicitly attest a conclusive compiler rejection. No
   // complete suite passed, so this can reject an artifact but never accept one.
   if (value.kind === 'compile-failed') {
-    if (value.passed !== false || value.assertions !== 0) throw new Error('gateway_verification_incomplete');
-    return { kind: 'compile-failed', valid: true, assertions: 0, passed: false };
+    if (value.passed !== false || value.assertions !== 0 || compilerPassed === true) throw new Error('gateway_verification_incomplete');
+    return { kind: 'compile-failed', valid: true, assertions: 0, passed: false,
+      ...(requireCompilerVerification || compilerPassed !== undefined ? { compilerPassed: false } : {}) };
   }
   if (value.assertions !== expectedTests) {
     throw new Error('gateway_verification_incomplete');
   }
-  return { valid: true, assertions: expectedTests, passed: value.passed };
+  if (requireCompilerVerification && compilerPassed === undefined || value.passed && compilerPassed === false) {
+    throw new Error('gateway_verification_incomplete');
+  }
+  return { valid: true, assertions: expectedTests, passed: value.passed,
+    ...(compilerPassed !== undefined ? { compilerPassed } : {}) };
 }
 
 export async function runGatewayScopedRepair({ transport, pricing, ledger, trialId, task, originals,
@@ -47,6 +57,7 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
   maxCompletionTokens = 8192, reasoningEffort = 'medium', deadlineMs = 300000,
   relocateUniqueSearch = false, goImportInspections = [], editFormat = 'anchored', preserveLineBoundaries = false, completeLineIndentation = false,
   repairWorkerOnCompileFailure = false, repairWorkerOnTestFailure = false,
+  requireCompilerVerification = false,
   repairWorkerOnAdmissionFailure = false, repairFallbackOnFailure = false, workerRepairModel, workerRepairReasoningEffort, maxWorkerRepairs = 1, maxWorkerRepairRounds = 1, workerRepairSource = 'original', resumeInitialCandidate, signal }) {
   if (typeof verify !== 'function' || !Number.isSafeInteger(expectedTests) || expectedTests < 1
     || typeof instruction !== 'string' || !instruction.trim() || Buffer.byteLength(instruction) > 32768
@@ -57,6 +68,7 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
     || typeof completeLineIndentation !== 'boolean' || completeLineIndentation && (editFormat !== 'anchored' || relocateUniqueSearch)
     || typeof preserveLineBoundaries !== 'boolean' || preserveLineBoundaries && editFormat !== 'line-range'
     || typeof repairWorkerOnCompileFailure !== 'boolean' || typeof repairWorkerOnTestFailure !== 'boolean' || typeof repairWorkerOnAdmissionFailure !== 'boolean'
+    || typeof requireCompilerVerification !== 'boolean'
     || typeof repairFallbackOnFailure !== 'boolean'
     || !['original', 'candidate'].includes(workerRepairSource)
     || !Number.isSafeInteger(maxWorkerRepairs) || maxWorkerRepairs < 1 || maxWorkerRepairs > 8
@@ -217,7 +229,7 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
     let result;
     try { result = await verify(structuredClone(files), { phase, signal: callSignal }); }
     catch { throw new Error('gateway_verification_failed'); }
-    const tests = verificationOutcome(result, expectedTests);
+    const tests = verificationOutcome(result, expectedTests, { requireCompilerVerification });
     const hint = phase === 'fallback' && repairFallbackOnFailure ? result.fallbackRepair : undefined;
     if (hint !== undefined) {
       const feedback = hint?.feedback;
@@ -266,6 +278,7 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
   };
   try {
     const result = await runNativeCascade({ draftModel: 'scoped-workers', fallbackModel, expectedTests,
+      requireCompilerVerification,
       deadlineMs, signal, fallbackMode: 'fresh', draftAttempts: 1, fallbackAttempts: 1,
       invokeAndVerify: async ({ phase, signal: callSignal }) => {
         const group = phase === 'initial' && resumedBatches

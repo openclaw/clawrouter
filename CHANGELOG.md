@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Let Fusion workflows require explicit compiler verification instead of treating runtime tests as proof of compilation.
+
 - Record cross-provider Fusion repair trials, including rejected edits, public-test filtering, partial gains and settled costs.
 
 - Account for consistent DeepSeek prompt-cache counters in Fusion pricing and preserve them in discovery usage receipts.

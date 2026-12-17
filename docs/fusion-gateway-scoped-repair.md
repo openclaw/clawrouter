@@ -177,3 +177,24 @@ repair preserves the worker's source windows and read-only context, and uses
 `workerRepairModel` when configured. Admission, compiler and test repair share
 one attempt; a failed repair goes to the existing fresh fallback. Successful
 admission still requires whole-task verification. The option is off by default.
+
+## Separate compiler verification
+
+Set `requireCompilerVerification: true` in the scoped or file-repair runner when
+runtime tests do not also prove compilation. The native cascade accepts the same
+option. TypeScript executed through type stripping needs this distinction:
+passing Node tests does not establish that `tsc --noEmit` passes.
+
+In this mode, every complete runtime verdict must also include a boolean
+`compilerPassed`. A successful verdict requires `compilerPassed: true`.
+Missing, malformed or contradictory evidence stops the run without buying a
+fallback. A conclusive compiler rejection can use the existing
+`{kind: 'compile-failed', valid: true, passed: false, assertions: 0}` form;
+`compilerPassed: false` is then retained in the normalized result. Configured
+compiler-guided repairs and their accounting continue to work.
+
+The verifier still owns compiler execution. Run the pinned project compiler
+against the exact candidate and retain its command/version, candidate digest,
+exit status and output receipt. This option enforces the verifier contract; it
+cannot prove that a plugin's assertion is truthful. Existing combined native
+compile-and-test verifiers, such as Go test suites, retain the default behavior.

@@ -133,3 +133,9 @@ The `options.repairWorkerOnAdmissionFailure` boolean enables one localized
 correction for a single complete worker response rejected by edit admission.
 It shares the existing one-repair limit with compiler/test repair and remains
 disabled by default. See the [runner contract](fusion-gateway-scoped-repair.md).
+
+For TypeScript or another workflow with a separate compiler gate, set
+`options.requireCompilerVerification` to `true`. The verifier must then return
+explicit compiler evidence alongside its runtime verdict, or a conclusive
+`compile-failed` rejection. See the [compiler verification contract](fusion-gateway-scoped-repair.md#separate-compiler-verification).
+The CLI does not run a compiler on the verifier's behalf.

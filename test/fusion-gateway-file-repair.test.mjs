@@ -912,3 +912,33 @@ test('native current-candidate correction repairs a shifted line and preserves i
   assert.deepEqual(result.verifications.map(row => row.assertions), [0, 2]);
   assert.deepEqual(readFileOperationInventory(sourceRoot), inventory); assert.deepEqual(fs.readdirSync(parentDir), []);
 });
+
+test('required compiler evidence rejects runtime-only file verification without fallback', async () => {
+  const state = setup();
+  await assert.rejects(runGatewayFileRepair({ ...state.config, requireCompilerVerification: true }), /gateway_verification_incomplete/);
+  assert.equal(state.requests.length, 2);
+  assert.equal(state.ledger.total(), 10);
+});
+
+test('required compiler evidence survives file verification and compiler rejection', async () => {
+  const state = setup({ verify: (_candidate, { phase }) => phase === 'initial'
+    ? { valid: true, passed: false, assertions: 0, kind: 'compile-failed' }
+    : { valid: true, passed: true, assertions: 2, compilerPassed: true } });
+  const result = await runGatewayFileRepair({ ...state.config, requireCompilerVerification: true });
+  assert.equal(result.passed, true);
+  assert.equal(result.verifications[0].compilerPassed, false);
+  assert.equal(result.verifications[1].compilerPassed, true);
+  assert.equal(state.requests.length, 3);
+});
+
+test('required compiler verification preserves a targeted creation repair', async () => {
+  const state = setup({ answer: (call, number) => response({ edits: call.prompt.editableFiles.length ? [edit] : [],
+    creations: call.prompt.createPaths.length ? [{ ...creation, content: number === 2 ? 'bad' : 'new' }] : [] }),
+    verify: candidate => candidate.creations[0].content === 'new'
+      ? { valid: true, passed: true, compilerPassed: true, assertions: 2 }
+      : { valid: true, passed: false, kind: 'compile-failed', assertions: 0, workerRepair: { path: creation.path, feedback: 'fix the syntax' } } });
+  const result = await runGatewayFileRepair({ ...state.config, requireCompilerVerification: true, repairWorkerOnFailure: true });
+  assert.equal(result.passed, true);
+  assert.equal(state.requests.length, 3);
+  assert.equal(result.costMicros, 15);
+});

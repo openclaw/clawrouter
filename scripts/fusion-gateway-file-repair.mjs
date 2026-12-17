@@ -27,6 +27,7 @@ function operationSchema(editPaths, createPaths, limit, editFormat) {
 export async function runGatewayFileRepair({ transport, pricing, ledger, trialId, task, originals, expectedDigests,
   sourceRevision, inventory, creationContract, instruction, workers, fallbackModel, verify, expectedTests,
   contextFiles = [], maxCompletionTokens = 8192, reasoningEffort = 'medium', deadlineMs = 300000,
+  requireCompilerVerification = false,
   repairWorkerOnFailure = false, maxWorkerRepairs = 1, maxWorkerRepairRounds = 1, repairPeerContext = false, repairFallbackOnFailure = false,
   strategy = 'scoped', resumeInitialOperations, jointCheckpoint, editFormat = 'anchored', preserveLineBoundaries = false, completeLineIndentation = false,
   fallbackRepairSource = 'original', signal }) {
@@ -34,6 +35,7 @@ export async function runGatewayFileRepair({ transport, pricing, ledger, trialId
     && typeof instruction === 'string' && instruction.trim() && Buffer.byteLength(instruction) <= 32768
     && Number.isSafeInteger(deadlineMs) && deadlineMs > 0 && deadlineMs <= 1800000
     && typeof repairWorkerOnFailure === 'boolean' && typeof repairFallbackOnFailure === 'boolean'
+    && typeof requireCompilerVerification === 'boolean'
     && Number.isSafeInteger(maxWorkerRepairs) && maxWorkerRepairs >= 1 && maxWorkerRepairs <= 8
     && Number.isSafeInteger(maxWorkerRepairRounds) && maxWorkerRepairRounds >= 1 && maxWorkerRepairRounds <= 3
     && typeof repairPeerContext === 'boolean'
@@ -179,7 +181,7 @@ export async function runGatewayFileRepair({ transport, pricing, ledger, trialId
     let outcome;
     try { outcome = await verify(structuredClone(candidate), { phase, signal: callSignal }); }
     catch { throw new Error('gateway_verification_failed'); }
-    const tests = verificationOutcome(outcome, expectedTests);
+    const tests = verificationOutcome(outcome, expectedTests, { requireCompilerVerification });
     if (repairWorkerOnFailure && (phase === 'initial'
       || (phase === 'worker-repair' && workerRepairRounds < maxWorkerRepairRounds))) {
       const single = outcome.workerRepair, multiple = outcome.workerRepairs;
@@ -235,6 +237,7 @@ export async function runGatewayFileRepair({ transport, pricing, ledger, trialId
   };
   try {
     const result = await runNativeCascade({ draftModel: 'scoped-workers', fallbackModel, expectedTests,
+      requireCompilerVerification,
       deadlineMs, signal, fallbackMode: 'fresh', draftAttempts: 1, fallbackAttempts: 1,
       invokeAndVerify: async ({ phase, signal: callSignal }) => {
         if (phase === 'initial' && strategy === 'joint') return { artifact: null, tests: null, costMicros: 0 };
