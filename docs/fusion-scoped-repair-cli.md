@@ -124,6 +124,16 @@ repair roles, but cannot serve as the discovery model. Their effective effort
 must be `"low"`, `"medium"`, `"high"` or `null`; incompatible native settings are
 rejected before discovery makes any call.
 
+Use `outputTokenFields` for ordinary chat models whose APIs require a different
+output-limit field. For example, `"outputTokenFields": {"mistral/mistral-small-2603": "max_tokens"}`
+keeps that model's calls on `max_tokens` while OpenAI calls retain the default
+`max_completion_tokens`. Each key must name a model selected by the job, and each
+value must be one of those two field names. The setting applies to discovery,
+workers, repairs, fallback and mentor calls for that model. Native Anthropic
+Messages models already use their native limit field and cannot have an override.
+All calls still share the job ledger; request-size checks and hashes use the actual
+serialized field name.
+
 Set a reasoning-effort option to `null` to omit it from the upstream request.
 This applies to `options.reasoningEffort`, per-worker `reasoningEffort`,
 `workerRepairReasoningEffort`, and the mentor's `reasoningEffort` and
