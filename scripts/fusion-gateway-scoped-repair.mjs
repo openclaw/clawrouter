@@ -65,7 +65,8 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
     || !Number.isSafeInteger(deadlineMs) || deadlineMs < 1 || deadlineMs > 1800000
     || signal !== undefined && !(signal instanceof AbortSignal)
     || typeof relocateUniqueSearch !== 'boolean' || pricing?.costBasis !== 'gateway_client_estimate'
-    || !Array.isArray(pricing.pins) || !['anchored', 'line-range'].includes(editFormat)
+    || !Array.isArray(pricing.pins) || !['anchored', 'line-range', 'full-file'].includes(editFormat)
+    || editFormat === 'full-file' && (relocateUniqueSearch || Array.isArray(goImportInspections) && goImportInspections.length > 0)
     || typeof completeLineIndentation !== 'boolean' || completeLineIndentation && editFormat !== 'anchored'
     || typeof completePartialLineIndentation !== 'boolean' || completePartialLineIndentation && editFormat !== 'anchored'
     || typeof recoverSearchLabels !== 'boolean' || recoverSearchLabels && editFormat !== 'anchored'
@@ -88,6 +89,8 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
     || new Set([...source, ...context].map(file => file.path)).size !== source.length + context.length
     || [...source, ...context].reduce((bytes, file) => bytes + Buffer.byteLength(file.content), 0) > 524288
     || !Array.isArray(roster) || !Array.isArray(inspections)) throw new Error('invalid_gateway_repair_sources');
+  if (editFormat === 'full-file' && (source.some(file => !file.content.length || file.content.length > 16000)
+    || roster.some(worker => worker?.sourceWindows !== undefined))) throw new Error('invalid_gateway_full_file_sources');
   const pinned = new Set(pricing.pins.map(pin => pin.model));
   if (!pinned.has(fallbackModel) || roster.some(worker => !pinned.has(worker?.model))
     || workerRepairModel !== undefined && !pinned.has(workerRepairModel)) {
@@ -143,17 +146,29 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
     const editPaths = path ? [path] : frozenTask.editPaths;
     const editTask = { ...frozenTask, editPaths };
     const editable = requestSources.filter(file => editPaths.includes(file.path));
-    const schema = editFormat === 'line-range' ? createLineEditSchema(editTask) : createAnchoredEditSchema(editTask);
-    schema.properties.edits.minItems = 0;
-    schema.properties.edits.maxItems = maxEdits;
+    const schema = editFormat === 'full-file'
+      ? {type: 'object', additionalProperties: false, required: ['files'], properties: {
+        files: {type: 'array', minItems: editPaths.length, maxItems: editPaths.length, items: {
+          type: 'object', additionalProperties: false, required: ['path', 'content'], properties: {
+            path: {type: 'string', enum: editPaths}, content: {type: 'string', maxLength: 16000},
+          },
+        }},
+      }} : editFormat === 'line-range' ? createLineEditSchema(editTask) : createAnchoredEditSchema(editTask);
+    if (editFormat !== 'full-file') {
+      schema.properties.edits.minItems = 0;
+      schema.properties.edits.maxItems = maxEdits;
+    }
     return { id, body: { model, max_completion_tokens: maxCompletionTokens, ...(effort === null ? {} : {reasoning_effort: effort}),
       response_format: { type: 'json_schema', json_schema: { name: 'scoped_repair', strict: true, schema } },
       messages: [
-        { role: 'system', content: (editFormat === 'line-range'
+        { role: 'system', content: (editFormat === 'full-file'
+          ? 'Return only JSON with a files array containing every editable path and its complete literal source content. Preserve unrelated behavior, whitespace and line endings. Do not include line-number labels or Markdown fences. Read-only files must not be edited. Return unchanged content when no change is needed.'
+          : editFormat === 'line-range'
           ? 'Return only JSON with line-range edits for the editable files. startLine and endLine are inclusive, 1-based line numbers in the frozen original. Each replacement replaces those entire lines, including their line endings. Preserve indentation and include a trailing newline when the following original line must remain separate. All ranges use original coordinates and must not overlap. Source is displayed as lineNumber|content; that prefix is only a display label. Never include the line number or | prefix in replacement text. Read-only files must not be edited. Return an empty edits array if no change is needed.'
           : 'Return only JSON with anchored edits for the editable files. Use the frozen line numbers and exact search text. Copy search text verbatim after the N| prefix, including every leading tab and space: startLine begins at column 1. Preserve indentation in replacement text. Read-only files must not be edited. Return an empty edits array if no change is needed.')
           + (sourceWindows === undefined ? '' : ' Only the listed source windows are shown. Line numbers refer to the complete frozen original, not the concatenated view.') },
-        { role: 'user', content: JSON.stringify({ instruction, editableFiles: anchoredSources(editTask, editable, sourceWindows === undefined ? undefined : { windows: { [path]: sourceWindows } }),
+        { role: 'user', content: JSON.stringify({ instruction, editableFiles: editFormat === 'full-file' ? editable.map(file => ({...file, sha256: hash(file.content)}))
+          : anchoredSources(editTask, editable, sourceWindows === undefined ? undefined : { windows: { [path]: sourceWindows } }),
           readOnlyFiles: [...requestSources.filter(file => !editPaths.includes(file.path)), ...context]
             .filter(file => readOnlyPaths === undefined || readOnlyPaths.includes(file.path)) }) },
       ] } };
@@ -185,6 +200,28 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
     if (receipt.disposition !== 'complete') return reject(responseRejectionReasons.get(receipt.disposition) ?? 'response_incomplete');
     let body;
     try { body = JSON.parse(receipt.content); } catch { return reject('invalid_json'); }
+    if (editFormat === 'full-file') {
+      const paths = scope ? [scope] : frozenTask.editPaths;
+      if (!body || typeof body !== 'object' || Array.isArray(body) || Object.keys(body).join(',') !== 'files'
+        || !Array.isArray(body.files) || body.files.length !== paths.length
+        || body.files.some(file => !file || typeof file !== 'object' || Array.isArray(file)
+          || Object.keys(file).sort().join(',') !== 'content,path' || !paths.includes(file.path)
+          || typeof file.content !== 'string' || file.content.length > 16000)
+        || new Set(body.files.map(file => file.path)).size !== paths.length) return reject('invalid_edit_payload');
+      try {
+        const edits = body.files.flatMap(file => rebaseRepairedSource({path: file.path,
+          original: source.find(input => input.path === file.path).content, repaired: file.content}));
+        if (edits.length > maxEdits) return reject('too_many_edits');
+        if (edits.length) applyAnchoredEdits({...frozenTask, editPaths: paths}, source.filter(file => paths.includes(file.path)),
+          Object.fromEntries(paths.map(path => [path, digests[path]])), edits);
+        if (candidateSources) {
+          record.repairSource = 'candidate';
+          record.sourceSha256 = hash(candidateSources.find(file => file.path === scope).content);
+        }
+        record.status = 'admitted';
+        return edits;
+      } catch (error) { if (!knownEditError(error)) throw error; return reject(editRejectionReason(error)); }
+    }
     if (!body || typeof body !== 'object' || Array.isArray(body) || Object.keys(body).join(',') !== 'edits'
       || !Array.isArray(body.edits)) return reject('invalid_edit_payload');
     if (body.edits.length > maxEdits) return reject('too_many_edits');
@@ -274,7 +311,7 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
       }
       for (const hint of hints) {
         if (hint.sourceWindows === undefined) continue;
-        if (workerRepairSource !== 'candidate' || !Array.isArray(hint.sourceWindows)
+        if (editFormat === 'full-file' || workerRepairSource !== 'candidate' || !Array.isArray(hint.sourceWindows)
           || hint.sourceWindows.length > 32) throw new Error('invalid_gateway_worker_repair');
         try {
           anchoredSources({...frozenTask, editPaths: [hint.path]}, files.filter(file => file.path === hint.path),
@@ -322,7 +359,9 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
           if (repairWorkerOnAdmissionFailure && rejected.length > 0 && rejected.length <= maxWorkerRepairs
             && rejected.every(index => group.receipts[index].receipt.disposition === 'complete')) {
             workerRepairHints = rejected.map(index => ({ path: roster[index].path, kind: 'admission',
-              feedback: `Edit admission rejected the batch: ${admissions[index].reason}. Use exact original text and line coordinates. For ambiguous anchors, include enough surrounding original lines to identify the intended occurrence.` }));
+              feedback: editFormat === 'full-file'
+                ? `File admission rejected the response: ${admissions[index].reason}. Return exactly your assigned path and its complete source content.`
+                : `Edit admission rejected the batch: ${admissions[index].reason}. Use exact original text and line coordinates. For ambiguous anchors, include enough surrounding original lines to identify the intended occurrence.` }));
           }
           let combined = await combine(phase);
           for (repairRound = 1; repairRound <= maxWorkerRepairRounds && !combined.files && workerRepairHints.length; repairRound++) {
@@ -339,9 +378,13 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
                 : hint.kind === 'compile-failed' ? 'compiler' : 'test';
               if (candidateSources) {
                 body.messages[0].content = body.messages[0].content.replaceAll('original', 'candidate');
-                body.messages.push({role: 'user', content: `Correct this rejected candidate using public ${feedbackKind} feedback. Return edits only for your assigned file. All coordinates refer to the candidate source shown above.\n` + hint.feedback});
+                body.messages.push({role: 'user', content: (editFormat === 'full-file'
+                  ? `Correct this rejected candidate using public ${feedbackKind} feedback. Return complete source content only for your assigned file.\n`
+                  : `Correct this rejected candidate using public ${feedbackKind} feedback. Return edits only for your assigned file. All coordinates refer to the candidate source shown above.\n`) + hint.feedback});
               } else body.messages.push({ role: 'assistant', content: latestReceipts[index].receipt.content },
-                { role: 'user', content: `Correct your previous edit batch using this public ${feedbackKind} feedback. Return a complete replacement edit batch for your assigned file. All edit coordinates still refer to the frozen original; the diagnostic refers to the rejected candidate.\n` + hint.feedback });
+                { role: 'user', content: (editFormat === 'full-file'
+                  ? `Correct your previous file response using this public ${feedbackKind} feedback. Return complete source content only for your assigned file.\n`
+                  : `Correct your previous edit batch using this public ${feedbackKind} feedback. Return a complete replacement edit batch for your assigned file. All edit coordinates still refer to the frozen original; the diagnostic refers to the rejected candidate.\n`) + hint.feedback });
               const id = repairRound === 1
                 ? hints.length === 1 ? 'fusion-worker-repair' : `fusion-worker-repair-${index}`
                 : `fusion-worker-repair-round-${repairRound}-${index}`;
@@ -367,7 +410,9 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
           const request = structuredClone(fallbackRequests[0]);
           request.id = 'fusion-fallback-repair';
           request.body.messages.push({ role: 'assistant', content: group.receipts[0].receipt.content },
-            { role: 'user', content: 'Correct your previous edit batch using this public verification feedback. Return a complete replacement edit batch for the editable files. All coordinates still refer to the frozen original; the diagnostic refers to the rejected candidate.\n' + fallbackRepairFeedback });
+            { role: 'user', content: (editFormat === 'full-file'
+              ? 'Correct your previous file response using this public verification feedback. Return complete source content for every editable file.\n'
+              : 'Correct your previous edit batch using this public verification feedback. Return a complete replacement edit batch for the editable files. All coordinates still refer to the frozen original; the diagnostic refers to the rejected candidate.\n') + fallbackRepairFeedback });
           const repaired = await invoke([request], { signal: callSignal });
           attempts.push(...repaired.attempts.map(attempt => ({ phase: 'fallback-repair', ...attempt })));
           costMicros += repaired.costMicros;

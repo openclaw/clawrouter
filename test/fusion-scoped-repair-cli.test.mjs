@@ -1697,3 +1697,39 @@ test('CLI rejects invalid partial indentation options before dispatch', async t 
     }
   }
 });
+
+test('CLI full-file workers publish verified files without changing the source checkout', async t => {
+  const f = await fixture(t);
+  f.config.options.editFormat = 'full-file';
+  await writeJson(f.configPath, f.config);
+  const summary = await runScopedRepairFromConfig({...f, fetcher: async (_, options) => {
+    const body = JSON.parse(options.body), prompt = JSON.parse(body.messages[1].content);
+    assert.equal(prompt.editableFiles.length, 1);
+    assert.equal(prompt.editableFiles[0].content, 'broken\n');
+    const value = response(body);
+    value.choices[0].message.content = JSON.stringify({files: prompt.editableFiles.map(file => ({path: file.path, content: 'fixed\n'}))});
+    return Response.json(value, {headers: {'x-clawrouter-upstream-provider': 'example'}});
+  }});
+  assert.equal(summary.passed, true);
+  assert.equal(summary.costMicros, 40);
+  assert.deepEqual((await json(join(f.outputDirectory, 'result.json'))).files.map(file => file.content), ['fixed\n', 'fixed\n']);
+  assert.equal(await readFile(join(f.root, 'repo/a.txt'), 'utf8'), 'broken\n');
+});
+
+test('CLI rejects full-file discovery and line recovery options before dispatch', async t => {
+  for (const mutate of [
+    config => discover(config),
+    config => {config.options.completeLineIndentation = true;},
+    config => {config.options.completePartialLineIndentation = true;},
+    config => {config.options.recoverSearchLabels = true;},
+    config => {config.options.preserveLineBoundaries = true;},
+    config => {config.options.relocateUniqueSearch = true;},
+  ]) {
+    const f = await fixture(t);
+    f.config.options.editFormat = 'full-file'; mutate(f.config);
+    await writeJson(f.configPath, f.config);
+    let calls = 0;
+    await assert.rejects(runScopedRepairFromConfig({...f, fetcher: async () => {calls++; throw new Error('unexpected');}}), /invalid_scoped_config/);
+    assert.equal(calls, 0);
+  }
+});

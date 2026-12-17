@@ -60,6 +60,22 @@ Set `editFormat: 'line-range'` to let workers return `{path, startLine, endLine,
 
 The same format applies to the fresh fallback. Neither format permits editing another worker's file or accepting an unverified result. Line ranges avoid source-copy errors but can still identify the wrong code or supply incorrect replacements; full-task verification remains mandatory. No performance gain is established by this option alone.
 
+For small complete files, set `editFormat: 'full-file'`. Workers receive literal
+source content and return `{"files":[{"path":"assigned.js","content":"complete source"}]}`.
+Each worker must return exactly its assigned path; the fresh fallback must return
+every editable path. Unchanged files must still be included. Returned content is
+preserved byte for byte, including line endings and deletion to an empty file.
+The runner converts each response into source-bound edits before using the same
+composition, accounting and full-task verification checks.
+
+This mode requires nonempty originals and limits original and returned content
+to 16,000 JavaScript string code units per file. The existing 48,000-byte combined
+edit limit also applies after conversion. It rejects source windows, anchor
+recovery, line-boundary completion and Go import inspections. Use explicit whole
+files when their complete contents fit these limits; retain anchored or line-range
+edits for larger files and partial source views. This option avoids copied anchor
+errors but does not establish a model-quality improvement.
+
 With line ranges, set `preserveLineBoundaries: true` when replacements must remain separate from the immediately following untouched original line. If a nonempty replacement before that line omits its trailing newline, the caller completes it using the replaced line's LF or CRLF ending. It leaves deletion, already terminated replacements, end-of-file replacements and joins between adjacent edited ranges unchanged. Completed endings still count toward all edit-size limits, and admission summaries report `completedLineEndings`. This is opt-in because callers may intentionally join lines; the default preserves replacement bytes exactly. It does not repair indentation or other syntax, and the resulting files still require full verification.
 
 `verify(files, {phase, signal})` owns isolated execution and must return `{valid: true, passed: boolean, assertions: expectedTests}`. Optional `skipped`, `cancelled` and `todo` counts must be zero. Incomplete or invalid receipts and verifier exceptions stop the run; they do not authorize another model call. The callback must honor cancellation and clean up its own execution resources. The runner never executes generated code itself.
