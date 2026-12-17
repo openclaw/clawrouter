@@ -1,0 +1,97 @@
+{
+  "schema": 1,
+  "kind": "fresh fixed-order native CLI paired-repair comparison; no repair triggered",
+  "instanceId": "cli__cli-10074",
+  "base": "5e9283c70ced3b17f755374e908f967dabd9ecb1",
+  "task": "https://github.com/cli/cli/pull/10074",
+  "runtime": {
+    "go": "1.23.5",
+    "os": "linux",
+    "architecture": "arm64",
+    "network": "none",
+    "cpus": 2,
+    "memoryBytes": 2147483648,
+    "independentBuildCaches": true,
+    "seed": "original source only",
+    "execution": "compiled Go package tests; HTTP and Git interactions mocked"
+  },
+  "calls": 2,
+  "costMicros": 101418,
+  "costBasis": "gateway_client_estimate",
+  "usage": [
+    {
+      "id": "luna-initial",
+      "costMicros": 4797,
+      "cacheNeutralMicros": 4797
+    },
+    {
+      "id": "strong-initial",
+      "costMicros": 96621,
+      "cacheNeutralMicros": 92318
+    }
+  ],
+  "costs": {
+    "directCostMicros": 4797,
+    "rescueCostMicros": 4797,
+    "policyCostMicros": 4797,
+    "baselineCostMicros": 4797,
+    "lunaCostMicros": 4797,
+    "strongCostMicros": 96621
+  },
+  "official": {
+    "luna": {
+      "testCount": 50,
+      "pass": 49,
+      "fail": 1,
+      "skip": 0,
+      "accepted": false
+    },
+    "direct": null,
+    "rescue": null,
+    "strong": {
+      "testCount": 50,
+      "pass": 49,
+      "fail": 1,
+      "skip": 0,
+      "accepted": false
+    },
+    "policy": {
+      "testCount": 50,
+      "pass": 49,
+      "fail": 1,
+      "skip": 0,
+      "accepted": false
+    }
+  },
+  "visible": {
+    "luna": {
+      "originalEvents": 49,
+      "publicEvents": 7,
+      "publicLeafCases": 6,
+      "passed": true
+    },
+    "strong": {
+      "originalEvents": 49,
+      "publicEvents": 7,
+      "publicLeafCases": 6,
+      "passed": true
+    }
+  },
+  "repairInvoked": false,
+  "selectionBeforeOfficial": true,
+  "officialFailure": "Expected exact error substring absent; both return actionable queue/deletion errors and pass the public behavior suite. Keep original rejected scores.",
+  "inputFidelity": {
+    "expectedLiteralInOriginalPRBody": true,
+    "expectedLiteralInSuppliedModelInstruction": false,
+    "limitation": "The paraphrased instruction omitted exact expected copy; no post-outcome score change."
+  },
+  "fusionSpecificGain": false,
+  "latencyClaim": false,
+  "artifactSha256": {
+    "cli-merge-queue-luna.patch": "49394ce240485c9f740e39d036a8cd0fcb064d5df23022d2edf16420ea0aefc6",
+    "cli-merge-queue-strong.patch": "faaeca9511b1de1b88653398c77af7ebe3edf2d0939e46025046588b91525bba",
+    "cli-merge-queue-reference.patch": "d369dd3d8317ee029ca89e18fc961ff40e9fd10102d674e40ea183b8d642727e",
+    "cli-merge-queue-public_test.go": "8fba2a359523e77f681c61e1876ef988f93a005a3b916d990d8e2e32ae8c3fbc",
+    "cli-merge-queue-official-tests.patch": "2fbf15de8162fff3c866034ee2f6279da8d3432c73594b2b2d968463cc4c21dd"
+  }
+}

@@ -1,0 +1,13 @@
+--- a/pkg/cmd/pr/merge/merge.go
++++ b/pkg/cmd/pr/merge/merge.go
+@@ -520,6 +520,10 @@
+ 		return err
+ 	}
+ 
++	if opts.DeleteBranch && ctx.mergeQueueRequired {
++		return cmdutil.FlagErrorf("cannot use --delete-branch when the pull request requires a merge queue")
++	}
++
+ 	if err := ctx.inMergeQueue(); err != nil {
+ 		return err
+ 	}
