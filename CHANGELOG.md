@@ -48,6 +48,8 @@
 
 - Price Mistral Fusion calls using their nested standard-tier usage metadata while retaining unpriced or conflicting tier holds.
 
+- Identify provider-reported structured-output failures in Fusion diagnostics while retaining unknown charges and omitting generated text.
+
 - Let Fusion CLI jobs choose the output-token field per chat model, so mixed-provider runs preserve each API's generation limit.
 
 - Expose optional case-insensitive discovery and long-selection splitting in Fusion CLI jobs.
