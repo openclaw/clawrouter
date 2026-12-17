@@ -19,7 +19,7 @@ export function summarizeGoPhase(run, phase) {
   return {phase, complete: parsed.complete, exitCode: run.exitCode,
     passed: parsed.passed.length, failed: parsed.failed, skipped: parsed.skipped.length,
     buildFailures: parsed.buildFailures, interrupted: parsed.interrupted,
-    expectedExit: parsed.complete && run.exitCode === (phase === 'empty' ? 1 : 0)};
+    expectedExit: phase === 'empty' ? parsed.complete && run.exitCode === 1 : parsed.passedRun};
 }
 
 export function assessHostedGoRounds(rounds) {

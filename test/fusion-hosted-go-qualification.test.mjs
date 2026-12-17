@@ -19,6 +19,7 @@ test('a failed positive phase cannot admit later rounds', () => {
     {Action: 'fail', Package: 'example', Test: 'TestA'}, {Action: 'fail', Package: 'example'}].map(JSON.stringify).join('\n');
   assert.equal(summarizeGoPhase({stdout, exitCode: 1}, 'base').expectedExit, false);
   assert.equal(summarizeGoPhase({stdout, exitCode: 1}, 'empty').expectedExit, true);
+  assert.equal(summarizeGoPhase({stdout, exitCode: 0}, 'base').expectedExit, false);
   assert.equal(summarizeGoPhase({stdout: '', exitCode: 1}, 'empty').expectedExit, false);
   assert.deepEqual(phases, ['base', 'empty', 'reference', 'original']);
 });
