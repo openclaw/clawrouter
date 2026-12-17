@@ -174,3 +174,18 @@ The discovery receipt records enabled fitting. A single source line or the
 combined view metadata can still exceed the budget, in which case the read
 fails rather than silently cutting text. Selected-source and full-prompt limits
 remain separate and unchanged.
+
+## Explicit discovery call budget
+
+Set `includeCallBudget: true` on `runGatewaySourceDiscovery` to tell the model
+how many calls remain, counting the current request. Each request contains one
+current `discoveryBudget` with `remainingModelCalls`, `finalCall`,
+`maxSelectedBytes` and `maxWindowsPerFile`. Old budget messages do not accumulate
+in conversation history. The complete request still shares the prompt-byte
+limit and existing reservation checks.
+
+The guidance asks the model to reserve its final call for selection. It does
+not force a selection, grant extra calls, or relax source validation. Success
+and failure receipts record `includeCallBudget: true` when enabled. Generic
+discovery keeps its previous default; candidate localization enables this
+guidance by default and accepts `includeCallBudget: false` to opt out.

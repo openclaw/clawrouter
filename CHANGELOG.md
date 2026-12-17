@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Give candidate-localization planners an explicit remaining-call budget without changing selection validation.
+
 - Fit candidate-localization read pages to byte limits while retaining exact line boundaries and continuation metadata.
 
 - Add accounted discovery of source-bound repair windows from verified candidates, with explicit planner costs and read-only context.
