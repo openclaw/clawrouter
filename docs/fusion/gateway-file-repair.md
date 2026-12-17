@@ -55,6 +55,16 @@ group reservation; an oversized round fails before any repair call is sent.
 Optional
 `repairFallbackOnFailure` enables one correction when failed fallback verification
 returns `fallbackRepair: { feedback }`. Feedback totals are bounded to 12 KB.
+
+Set `fallbackRepairSource: 'candidate'` to make that correction edit the current
+candidate instead of the frozen original. The correction sees freshly numbered
+existing files and the current creations, rather than the earlier patch text.
+It must still return every creation as a complete file. Existing-file changes
+are rebased onto the frozen originals and re-admitted under the same operation
+and payload limits before full verification. Unchanged candidate files retain
+their earlier edits. Admission metadata records the candidate source digests.
+The default is `original`; checkpoint results mark this mode as
+`jointCheckpoint.correctionContext: 'candidate'` when a checkpoint was supplied.
 Corrections replace complete operation batches against the same frozen source
 and absence contract. They cannot authorize new paths.
 
