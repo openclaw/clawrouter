@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Retire owned Fusion test containers when writing their creation receipt fails.
+
 - Record a fresh Express public-test-aware critic comparison, including review overhead, a qualification exclusion and reproducible artifacts.
 
 - Record a fresh Axios verification miss and a blind-critic repair that fixes one edge case but still fails full acceptance.
