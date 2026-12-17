@@ -27,7 +27,8 @@ export class SourceDiscovery {
       assert.ok(record(file) && pathOK(file.path) && typeof file.content === 'string', 'invalid_discovery_file');
       bytes += Buffer.byteLength(file.content);
       assert.ok(bytes <= 128 * 1024 * 1024 && Buffer.byteLength(file.content) <= 1024 * 1024, 'discovery_source_limit');
-      return {path: file.path, content: file.content, sha256: hash(file.content)};
+      return {path: file.path, content: file.content, sha256: hash(file.content),
+        totalLines: anchoredSourceLines(file.content).length};
     }).sort((a, b) => a.path < b.path ? -1 : a.path > b.path ? 1 : 0);
     this.#byPath = new Map(this.#files.map(file => [file.path, file]));
     assert.equal(this.#byPath.size, files.length, 'duplicate_discovery_path');
@@ -71,7 +72,7 @@ export class SourceDiscovery {
       if (request.action === 'search') assert.ok(typeof request.query === 'string' && request.query.length > 0
         && request.query.length <= 200 && !/[\r\n\0]/.test(request.query), 'invalid_discovery_query');
       const matches = this.#files.filter(file => request.action === 'list' ? file.path.startsWith(prefix) : file.content.includes(request.query));
-      output = {matches: matches.slice(offset, offset + limit).map(file => ({path: file.path,
+      output = {matches: matches.slice(offset, offset + limit).map(file => ({path: file.path, totalLines: file.totalLines,
         ...(this.#readOnly.has(file.path) ? {readOnly: true} : {}),
         ...(request.action === 'list' ? {bytes: Buffer.byteLength(file.content), sha256: file.sha256}
           : {line: file.content.slice(0, file.content.indexOf(request.query)).split('\n').length})})),
@@ -82,7 +83,7 @@ export class SourceDiscovery {
       const windows = this.#selectors(request.selectors);
       output = {views: sourceView(this.#files, request.selectors, '', pageLines).map((view, i) => ({...view,
         ...(this.#readOnly.has(view.path) ? {readOnly: true} : {}),
-        totalLines: anchoredSourceLines(this.#byPath.get(view.path).content).length,
+        totalLines: this.#byPath.get(view.path).totalLines,
         truncated: Math.min(windows[i].endLine, windows[i].startLine + pageLines - 1) < windows[i].endLine}))};
     } else {
       const edits = request.editPaths, reads = request.readOnlyPaths ?? [];
@@ -122,7 +123,7 @@ export class SourceDiscovery {
       const [path, range, extra] = selector.split(':');
       const file = this.#byPath.get(path);
       assert.ok(file && extra === undefined, 'invalid_discovery_selectors');
-      const total = anchoredSourceLines(file.content).length, match = range?.match(/^(\d+)-(\d+)$/);
+      const total = file.totalLines, match = range?.match(/^(\d+)-(\d+)$/);
       assert.ok(total > 0, 'empty_discovery_source');
       assert.ok(range === undefined || match, 'invalid_discovery_selectors');
       const startLine = match ? Number(match[1]) : 1, endLine = match ? Number(match[2]) : total;

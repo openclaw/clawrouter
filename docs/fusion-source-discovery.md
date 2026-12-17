@@ -9,7 +9,7 @@ reference paths and recorded outcomes outside this input.
 ```js
 const discovery = new SourceDiscovery({files: baseFiles, sourceRevision});
 const candidates = discovery.execute({action: 'search', query: 'Parse'});
-const context = discovery.execute({action: 'read', selectors: ['src/parser.go:1-100']});
+const context = discovery.execute({action: 'read', selectors: ['src/parser.go']});
 const selection = discovery.execute({
   action: 'select',
   editPaths: ['src/parser.go'],
@@ -57,3 +57,8 @@ anchored worker, including original line endings and excluding a phantom final
 line after a trailing newline.
 
 Validation: `node --test test/fusion-source-discovery.test.mjs`.
+
+List and search matches include `totalLines`, using the same line boundaries as
+reads and anchored edits. Bound explicit ranges by that count; a bare-path read
+starts at the beginning without guessing the file length. Empty files report
+zero lines and remain unavailable for anchored selection.
