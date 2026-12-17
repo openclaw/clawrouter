@@ -185,7 +185,7 @@
   },
   "selection": "One eligible exact script/test pair from a local metadata inventory, frozen before test outcomes; distinct from the earlier classifier module.",
   "publicationAssets": {
-    "benchmarks/fusion/patches/snapshot-strong.patch": "5b9a45eaa885d42a2acb2da29abd440a9e455801b9f67746ca0a1379b82a5b5e",
+    "benchmarks/fusion/patches/snapshot-strong.patch": "395130efa5b070175a8e7cc080fdf7c659b51d3b7181167b69770320eee60a9c",
     "benchmarks/fusion/probes/snapshot-metadata.test.mjs": "1c543c1bc680f08eae85e356b9c9ce2b8d5c899dbdb99ec6a1689d1c388326ec",
     "benchmarks/fusion/patches/snapshot-cheap.patch": "3a9fb019b578d54b0f722a41fefe07be99945831a099d6acf39a68e42c4266ec"
   }
