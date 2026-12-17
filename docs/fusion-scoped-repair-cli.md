@@ -301,6 +301,14 @@ budget or dispatches. `result.mentor.context.selection` records `requestedMode`,
 `"wire-too-large"`). Coverage describes the actual supplied files and lines.
 This is an opt-in context experiment, not evidence of improved review quality.
 
+Set `mentor.contextMode` to `"full-after-only"` to include all current editable
+files without before-change windows. This reduces duplicated source when a
+review needs an unchanged dependency added to the editable plan. It never
+falls back to changed regions: oversized source, request or provider wire is
+rejected before reservation. The receipt records `selectedMode: "full-after-only"`
+and complete candidate coverage. It gives the reviewer current contents without
+the old versions; use `"prefer-full-after"` when that comparison matters.
+
 Mentor revisions follow `options.editFormat` too. With `"line-range"`, the
 revision worker returns current-candidate `startLine`, `endLine` and `replace`
 fields instead of copying an exact search anchor. `options.preserveLineBoundaries`

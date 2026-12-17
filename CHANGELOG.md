@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Add current-source-only Fusion review context that keeps all selected editable files visible and rejects oversized requests without falling back to changed files.
+
 - Allow optional case-insensitive Fusion source searches while preserving original source text and line coordinates.
 
 - Let Fusion review planning add missing source files within an explicit protected-file policy while preserving the existing draft.
