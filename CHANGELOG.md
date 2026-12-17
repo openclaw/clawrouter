@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Add a separate hosted Go mapping profile for full-repository checks of sealed Fusion option-validation candidates.
+
 - Let Fusion handoffs send only discovered read-only source windows while retaining full editable sources and source hashes.
 
 - Grade sealed Fusion Go candidate pairs against original, public and canonical tests on one qualified hosted runtime.
