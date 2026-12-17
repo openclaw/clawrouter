@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Expose optional case-insensitive discovery and long-selection splitting in Fusion CLI jobs.
+
 - Let the Fusion CLI review only rejected drafts, returning verified drafts without additional mentor calls and preserving failed draft context for repair.
 
 - Add current-source-only Fusion review context that keeps all selected editable files visible and rejects oversized requests without falling back to changed files.

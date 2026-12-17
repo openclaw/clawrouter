@@ -114,6 +114,8 @@ test('discovery configuration errors fail before model calls', async t => {
     config => { config.discovery.readOnlyPaths = ['outside.txt']; },
     config => { config.discovery.maxTurns = 0; },
     config => { config.discovery.fitTranscriptBudget = 'yes'; },
+    config => { config.discovery.caseSensitiveSearch = 'false'; },
+    config => { config.discovery.splitSelectionWindows = 'true'; },
     config => { config.options.maxCompletionTokens = 0; },
     config => { config.options.deadlineMs = 0; },
     config => { config.workers = []; },
@@ -133,6 +135,57 @@ test('discovery can retain legacy transcript sizing explicitly', async t => {
   await runScopedRepairFromConfig({...f, fetcher: (url, options) =>
     JSON.parse(options.body).response_format.type === 'json_object' ? discoveryResponse(discovered) : fetcher(url, options)});
   assert.equal((await json(join(f.outputDirectory, 'discovery.json'))).fitTranscriptBudget, undefined);
+});
+
+test('CLI discovery exposes case-insensitive search without changing source text', async t => {
+  for (const caseSensitiveSearch of [undefined, true, false]) {
+    const f = await fixture(t);
+    discover(f.config, {maxTurns: 2, ...(caseSensitiveSearch === undefined ? {} : {caseSensitiveSearch})});
+    await writeJson(f.configPath, f.config);
+    let calls = 0;
+    const summary = await runScopedRepairFromConfig({...f, fetcher: (url, options) => {
+      const body = JSON.parse(options.body);
+      if (body.response_format.type !== 'json_object') return fetcher(url, options);
+      if (++calls === 1) return discoveryResponse({action: 'search', query: 'BROKEN', mode: 'lines'});
+      const result = JSON.parse(body.messages.at(-2).content);
+      assert.equal(result.matches.length, caseSensitiveSearch === false ? 2 : 0);
+      if (caseSensitiveSearch === false) assert.equal(result.matches[0].content, 'broken');
+      return discoveryResponse(discovered);
+    }});
+    assert.equal(summary.passed, true);
+    assert.equal(await readFile(join(f.root, 'repo', 'a.txt'), 'utf8'), 'broken\n');
+  }
+});
+
+test('CLI optionally splits long selections within the same accounted discovery call', async t => {
+  for (const splitSelectionWindows of [undefined, false, true]) {
+    const f = await fixture(t);
+    await writeFile(join(f.root, 'repo', 'context.txt'), 'reference\n'.repeat(450));
+    f.config.files.push('context.txt');
+    discover(f.config, {maxTurns: 1, readOnlyPaths: ['context.txt'],
+      ...(splitSelectionWindows === undefined ? {} : {splitSelectionWindows})});
+    await writeJson(f.configPath, f.config);
+    let calls = 0;
+    const run = runScopedRepairFromConfig({...f, fetcher: (url, options) => {
+      calls++;
+      if (JSON.parse(options.body).response_format.type !== 'json_object') return fetcher(url, options);
+      return discoveryResponse({...discovered, readOnlyPaths: ['context.txt'],
+        selectors: [...discovered.selectors, 'context.txt:1-450']});
+    }});
+    if (splitSelectionWindows === true) {
+      assert.equal((await run).passed, true);
+      const selection = await json(join(f.outputDirectory, 'discovery.json'));
+      assert.equal(selection.discovery.splitSelectionWindows, true);
+      assert.equal(calls, 3);
+    } else {
+      await assert.rejects(run, /scoped_repair_failed/);
+      const failure = await json(join(f.outputDirectory, 'discovery-failure.json'));
+      assert.equal(failure.toolErrors[0].code, 'invalid_discovery_selectors');
+      assert.equal(calls, 1);
+    }
+    assert.equal((await json(join(f.outputDirectory, 'ledger.json'))).attempts.length, calls);
+    assert.equal(await readFile(join(f.root, 'repo', 'context.txt'), 'utf8'), 'reference\n'.repeat(450));
+  }
 });
 
 test('rejected read-only selection stops without repair and retains discovery costs', async t => {

@@ -100,6 +100,13 @@ limit. Returned `endLine` and `nextLine` values describe the actual page. Set
 size behavior. Large actions or repeated invalid requests can still exhaust a
 bounded run.
 
+Set `discovery.caseSensitiveSearch` to `false` for case-insensitive literal searches
+(the default is `true`). Source text and line coordinates remain unchanged.
+Set `discovery.splitSelectionWindows` to `true` to split explicit selection ranges
+longer than 400 lines into adjacent windows. Read requests retain their limits,
+and the selection still must fit the per-file window count and byte limits.
+This is opt-in and does not spend an additional discovery call.
+
 Discovery, repair, fallback and any mentor share one ledger and one
 `trialBudgetMicros` limit for the whole job. Earlier settled costs and unresolved
 reservations reduce the allowance available to later stages. The result cost
