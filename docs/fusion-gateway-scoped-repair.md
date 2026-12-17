@@ -194,6 +194,16 @@ repair preserves the worker's source windows and read-only context, and uses
 one attempt; a failed repair goes to the existing fresh fallback. Successful
 admission still requires whole-task verification. The option is off by default.
 
+Set `verifyCompletedWorkersOnTruncation: true` to try admitted worker edits when
+every missing worker stopped at its output-token limit. Files assigned to those
+truncated workers retain their original bytes. At least one admitted edit must
+change source, and the complete task still has to pass the configured verifier.
+This check adds no model call. Both completed and truncated calls remain charged;
+admission records retain the truncation and verification records list
+`omittedWorkerIds`. Other invalid or incomplete responses do not qualify.
+The option is off by default. If verification fails, existing repair and fallback
+settings continue to apply.
+
 ## Separate compiler verification
 
 Set `requireCompilerVerification: true` in the scoped or file-repair runner when

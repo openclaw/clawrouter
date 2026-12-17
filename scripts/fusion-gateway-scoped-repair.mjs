@@ -58,6 +58,7 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
   relocateUniqueSearch = false, goImportInspections = [], editFormat = 'anchored', preserveLineBoundaries = false, completeLineIndentation = false,
   recoverSearchLabels = false, completePartialLineIndentation = false,
   repairWorkerOnCompileFailure = false, repairWorkerOnTestFailure = false,
+  verifyCompletedWorkersOnTruncation = false,
   requireCompilerVerification = false, initialOnly = false,
   repairWorkerOnAdmissionFailure = false, repairFallbackOnFailure = false, workerRepairModel, workerRepairReasoningEffort, maxWorkerRepairs = 1, maxWorkerRepairRounds = 1, workerRepairSource = 'original', resumeInitialCandidate, signal }) {
   if (typeof verify !== 'function' || !Number.isSafeInteger(expectedTests) || expectedTests < 1
@@ -72,6 +73,7 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
     || typeof recoverSearchLabels !== 'boolean' || recoverSearchLabels && editFormat !== 'anchored'
     || typeof preserveLineBoundaries !== 'boolean' || preserveLineBoundaries && editFormat !== 'line-range'
     || typeof repairWorkerOnCompileFailure !== 'boolean' || typeof repairWorkerOnTestFailure !== 'boolean' || typeof repairWorkerOnAdmissionFailure !== 'boolean'
+    || typeof verifyCompletedWorkersOnTruncation !== 'boolean'
     || typeof requireCompilerVerification !== 'boolean' || typeof initialOnly !== 'boolean'
     || typeof repairFallbackOnFailure !== 'boolean'
     || !['original', 'candidate'].includes(workerRepairSource)
@@ -275,7 +277,7 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
     record.status = 'admitted';
     return edits;
   };
-  const check = async (files, phase, callSignal) => {
+  const check = async (files, phase, callSignal, omittedWorkerIds = []) => {
     let result;
     try { result = await verify(structuredClone(files), { phase, signal: callSignal }); }
     catch { throw new Error('gateway_verification_failed'); }
@@ -322,6 +324,7 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
         ...(hint.sourceWindows === undefined ? {} : {sourceWindows: hint.sourceWindows})}));
     }
     verifications.push({ phase, ...tests,
+      ...(omittedWorkerIds.length ? {omittedWorkerIds} : {}),
       ...(canRepair && workerRepairHints.length === 1 ? { repairPath: workerRepairHints[0].path } : {}),
       ...(canRepair && workerRepairHints.length > 1 ? { repairPaths: workerRepairHints.map(hint => hint.path) } : {}) });
     if (initialOnly) latestVerifiedCandidate = {files: structuredClone(files), verification: structuredClone(verifications.at(-1))};
@@ -346,9 +349,15 @@ export async function runGatewayScopedRepair({ transport, pricing, ledger, trial
             path: batch.path, status: 'admitted', recoveredEdits: 0})));
           const combine = async checkPhase => {
             try {
+              const incomplete = batches.flatMap((batch, index) => batch.edits === null ? [index] : []);
+              const verifyCompleted = verifyCompletedWorkersOnTruncation && incomplete.length > 0
+                && incomplete.every(index => latestReceipts[index].receipt.disposition === 'truncated')
+                && batches.some(batch => batch.edits?.some(edit => edit.search !== edit.replace));
+              const omittedWorkerIds = verifyCompleted ? incomplete.map(index => batches[index].id) : [];
               return await composeScopedEdits({ task: frozenTask, originals: source, expectedDigests: digests,
-                relocateUniqueSearch, workers: batches,
-                verify: async files => (await check(files, checkPhase, callSignal)).passed });
+                relocateUniqueSearch, workers: verifyCompleted
+                  ? batches.map(batch => batch.edits === null ? {...batch, edits: []} : batch) : batches,
+                verify: async files => (await check(files, checkPhase, callSignal, omittedWorkerIds)).passed });
             } catch (error) {
               // Shared payload overflow rejects the batch, not its paid accounting.
               if (error?.code !== 'ERR_ASSERTION' || error.message.split('\n')[0] !== 'edit_payload_too_large') throw error;

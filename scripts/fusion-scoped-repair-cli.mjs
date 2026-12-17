@@ -18,7 +18,7 @@ const hash = value => createHash('sha256').update(value).digest('hex');
 const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const count = value => Number.isSafeInteger(value) && value >= 0;
 const optionNames = ['maxCompletionTokens', 'reasoningEffort', 'deadlineMs', 'relocateUniqueSearch', 'completeLineIndentation', 'completePartialLineIndentation', 'recoverSearchLabels',
-  'editFormat', 'preserveLineBoundaries', 'repairWorkerOnCompileFailure', 'repairWorkerOnTestFailure', 'repairWorkerOnAdmissionFailure', 'maxWorkerRepairs', 'workerRepairSource', 'requireCompilerVerification'];
+  'editFormat', 'preserveLineBoundaries', 'repairWorkerOnCompileFailure', 'repairWorkerOnTestFailure', 'repairWorkerOnAdmissionFailure', 'verifyCompletedWorkersOnTruncation', 'maxWorkerRepairs', 'workerRepairSource', 'requireCompilerVerification'];
 const configNames = ['version', 'root', 'files', 'contextFiles', 'workers', 'fallbackModel', 'workerRepairModel', 'workerRepairReasoningEffort',
   'instruction', 'expectedTests', 'budget', 'verifierModule', 'options', 'nativeMessages', 'mentor', 'discovery', 'outputTokenFields', 'goDependencyContext'];
 const fail = code => { throw new Error(code); };
@@ -75,7 +75,7 @@ function validateDiscovery(config) {
   }
   const options = config.options ?? {};
   for (const name of ['relocateUniqueSearch', 'completeLineIndentation', 'completePartialLineIndentation', 'recoverSearchLabels', 'preserveLineBoundaries',
-    'repairWorkerOnCompileFailure', 'repairWorkerOnTestFailure', 'repairWorkerOnAdmissionFailure', 'requireCompilerVerification']) {
+    'repairWorkerOnCompileFailure', 'repairWorkerOnTestFailure', 'repairWorkerOnAdmissionFailure', 'verifyCompletedWorkersOnTruncation', 'requireCompilerVerification']) {
     if (options[name] !== undefined && typeof options[name] !== 'boolean') fail('invalid_scoped_config');
   }
   if (options.maxCompletionTokens !== undefined && (!Number.isSafeInteger(options.maxCompletionTokens)
@@ -128,6 +128,7 @@ function validateConfig(config) {
     || config.options?.recoverSearchLabels !== undefined && typeof config.options.recoverSearchLabels !== 'boolean'
     || config.options?.recoverSearchLabels === true && config.options?.editFormat !== undefined && config.options?.editFormat !== 'anchored'
     || config.options?.requireCompilerVerification !== undefined && typeof config.options.requireCompilerVerification !== 'boolean'
+    || config.options?.verifyCompletedWorkersOnTruncation !== undefined && typeof config.options.verifyCompletedWorkersOnTruncation !== 'boolean'
     || config.options?.maxWorkerRepairs !== undefined && (!Number.isSafeInteger(config.options.maxWorkerRepairs)
       || config.options.maxWorkerRepairs < 1 || config.options.maxWorkerRepairs > 8)
     || config.options !== undefined && (!object(config.options) || Object.keys(config.options).some(key => !optionNames.includes(key)))) {

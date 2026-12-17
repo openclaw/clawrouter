@@ -49,6 +49,12 @@ It does not change source files in the checkout; only verified output is publish
 
 Existing editable files must be nonempty when using line-range edits. Source and context paths must remain inside `root`, including after resolving symlinks. Their combined input is limited to 512 KiB. The job can also set the top-level fields `workerRepairModel` and `workerRepairReasoningEffort`, plus the documented scoped-runner options in `options`: completion limit, reasoning effort, deadline, unique-search relocation, edit format, line-boundary preservation and compiler/test repair flags. `workerRepairReasoningEffort` changes only an enabled localized repair; omitting it preserves that worker's effort. For example, set it to `"medium"` alongside a stronger `workerRepairModel` while the initial workers remain at `"low"`.
 
+`"options":{"verifyCompletedWorkersOnTruncation":true}` can retain admitted edits
+when another worker reaches its output limit. The other file stays unchanged and
+the complete task must pass the trusted local verifier. This may avoid a fallback
+call; it does not erase the truncated call's cost or change the default behavior.
+Verification receipts identify the omitted workers.
+
 ## Discover files before repairing
 
 An optional `discovery` block lets a model inspect a larger candidate inventory
