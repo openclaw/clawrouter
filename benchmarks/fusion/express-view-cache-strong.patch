@@ -1,0 +1,26 @@
+--- a/lib/application.js
++++ b/lib/application.js
+@@ -558,9 +558,13 @@
+     renderOptions.cache = this.enabled('view cache');
+   }
+ 
++  var cacheKey = renderOptions.cacheKey != null
++    ? renderOptions.cacheKey
++    : name;
++
+   // primed cache
+   if (renderOptions.cache) {
+-    view = cache[name];
++    view = cache[cacheKey];
+   }
+ 
+   // view
+@@ -584,7 +588,7 @@
+ 
+     // prime the cache
+     if (renderOptions.cache) {
+-      cache[name] = view;
++      cache[cacheKey] = view;
+     }
+   }
+ 

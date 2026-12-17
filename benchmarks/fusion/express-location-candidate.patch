@@ -1,0 +1,10 @@
+--- a/lib/response.js
++++ b/lib/response.js
+@@ -912,6 +912,7 @@
+     loc = this.req.get('Referrer') || '/';
+   }
+ 
++  loc = String(loc);
+   var lowerLoc = loc.toLowerCase();
+   var encodedUrl = encodeUrl(loc);
+   if (lowerLoc.indexOf('https://') === 0 || lowerLoc.indexOf('http://') === 0) {

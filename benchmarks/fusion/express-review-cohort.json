@@ -1,0 +1,119 @@
+{
+  "schema": 1,
+  "kind": "fixed-express-public-test-aware-critic-cohort",
+  "promotion": false,
+  "generalCapabilityGainDemonstrated": false,
+  "fixedOrder": [
+    "expressjs__express-3695",
+    "expressjs__express-3495",
+    "expressjs__express-5555",
+    "expressjs__express-3870"
+  ],
+  "excluded": [
+    {
+      "instanceId": "expressjs__express-3695",
+      "report": "express-async-scope-qualification.json",
+      "modelCalls": 0,
+      "reason": "Frozen contract exceeded declared async-function scope."
+    }
+  ],
+  "cases": [
+    {
+      "case": "hostname",
+      "report": "express-hostname-report.json",
+      "cheapCostMicros": 1971,
+      "reviewCostMicros": 4619,
+      "alwaysReviewCostMicros": 6590,
+      "strongCostMicros": 36431,
+      "cheapNeutralMicros": 1631,
+      "reviewNeutralMicros": 3796,
+      "alwaysReviewNeutralMicros": 5427,
+      "strongNeutralMicros": 29634,
+      "frozenTestsPassed": true,
+      "sourceAuditClear": true,
+      "criticFindings": 0,
+      "revisionCalls": 0
+    },
+    {
+      "case": "location",
+      "report": "express-location-report.json",
+      "cheapCostMicros": 2418,
+      "reviewCostMicros": 4194,
+      "alwaysReviewCostMicros": 6612,
+      "strongCostMicros": 40131,
+      "cheapNeutralMicros": 2026,
+      "reviewNeutralMicros": 3430,
+      "alwaysReviewNeutralMicros": 5456,
+      "strongNeutralMicros": 32294,
+      "frozenTestsPassed": true,
+      "sourceAuditClear": true,
+      "criticFindings": 0,
+      "revisionCalls": 0
+    },
+    {
+      "case": "view-cache",
+      "report": "express-view-cache-report.json",
+      "cheapCostMicros": 2062,
+      "reviewCostMicros": 6716,
+      "alwaysReviewCostMicros": 8778,
+      "strongCostMicros": 28389,
+      "cheapNeutralMicros": 1810,
+      "reviewNeutralMicros": 5402,
+      "alwaysReviewNeutralMicros": 7212,
+      "strongNeutralMicros": 23350,
+      "frozenTestsPassed": true,
+      "sourceAuditClear": false,
+      "criticFindings": 0,
+      "revisionCalls": 0
+    }
+  ],
+  "actualModelCalls": 9,
+  "actualCostMicros": 126931,
+  "logicalCosts": {
+    "cheapOrFailureOnlyMicros": 6451,
+    "alwaysReviewMicros": 21980,
+    "strongMicros": 104951
+  },
+  "logicalNeutralCosts": {
+    "cheapOrFailureOnlyMicros": 5467,
+    "alwaysReviewMicros": 18095,
+    "strongMicros": 85278
+  },
+  "frozenTestAcceptance": {
+    "cheap": {
+      "pass": 3,
+      "total": 3
+    },
+    "alwaysReview": {
+      "pass": 3,
+      "total": 3
+    },
+    "strong": {
+      "pass": 3,
+      "total": 3
+    }
+  },
+  "independentSourceAuditClear": {
+    "cheap": {
+      "pass": 2,
+      "total": 3
+    },
+    "alwaysReview": {
+      "pass": 2,
+      "total": 3
+    },
+    "strong": {
+      "pass": 2,
+      "total": 3
+    }
+  },
+  "diagnosticBoundary": "Reserved-key probe was authored after selection and was never model feedback. It does not alter frozen benchmark scores. Cheap, strong and reference all fail that probe.",
+  "conclusion": "Review added cost and changed no candidate. All arms matched frozen tests, but the last case has a shared post-selection source-audit gap. No quality gain or default promotion.",
+  "campaignRemainingMicros": 38478278,
+  "costBasis": "Client-side usage estimates, not invoices. Logical paths overlap; actual spending counts each call once. Excludes local compute, orchestration and independent source review.",
+  "limitations": [
+    "Small historical public-source cohort; no training-contamination guarantee.",
+    "Targeted tests and source audits, not a full repository or official Multi-SWE-bench score.",
+    "Different per-case source/dependency versions were qualified separately."
+  ]
+}
