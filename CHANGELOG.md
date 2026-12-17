@@ -14,6 +14,8 @@
 
 - Record a snapshot-metadata repair comparison with exact patches, native regression checks and complete model costs.
 
+- Record the failed two-file readiness comparison, including hidden regression failures and a rejected joint control.
+
 - Record the Fusion visibility recovery comparison with complete costs and retained canonical failures.
 
 - Add opt-in Go baseline-failure contracts that check unchanged assertion evidence without granting benchmark acceptance.

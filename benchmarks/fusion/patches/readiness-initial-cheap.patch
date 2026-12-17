@@ -1,0 +1,94 @@
+--- a/scripts/smoke-readiness.mjs
++++ b/scripts/smoke-readiness.mjs
+@@ -41,10 +41,7 @@
+     attempt += 1;
+-    const requestTimeoutMs = Math.max(
+-      1,
+-      Math.min(10_000, deadline - nowImpl()),
+-    );
+     try {
+-      const response = await fetchImpl(`${origin}/v1/health`, {
+-        redirect: "manual",
+-        signal: AbortSignal.timeout(requestTimeoutMs),
++      const { response, health } = await fetchHealthAttempt({
++        url: `${origin}/v1/health`,
++        timeoutMs: Math.max(1, Math.min(10_000, deadline - nowImpl())),
++        fetchImpl,
+       });
+@@ -53,8 +50,2 @@
+       } else {
+-        let health;
+-        try {
+-          health = await response.json();
+-        } catch {
+-          health = null;
+-        }
+         if (health?.ok !== true) {
+@@ -106,2 +97,35 @@
+
++async function fetchHealthAttempt({ url, timeoutMs, fetchImpl }) {
++  const controller = new AbortController();
++  let timeoutId;
++  const timeout = new Promise((_, reject) => {
++    timeoutId = setTimeout(() => {
++      controller.abort();
++      reject(new Error(`health request timed out after ${timeoutMs}ms`));
++    }, timeoutMs);
++  });
++  try {
++    return await Promise.race([
++      Promise.resolve().then(async () => {
++        const response = await fetchImpl(url, {
++          redirect: "manual",
++          signal: controller.signal,
++        });
++        let health = null;
++        if (response.ok) {
++          try {
++            health = await response.json();
++          } catch {
++            health = null;
++          }
++        }
++        return { response, health };
++      }),
++      timeout,
++    ]);
++  } finally {
++    clearTimeout(timeoutId);
++  }
++}
++
+ async function runProbeWithinDeadline({ health, probeImpl, remainingMs }) {
+--- a/scripts/smoke-self-host.mjs
++++ b/scripts/smoke-self-host.mjs
+@@ -3,3 +3,3 @@
+ import { createHash, randomBytes } from "node:crypto";
+-import { setTimeout as delay } from "node:timers/promises";
++import { waitForHealth } from "./smoke-readiness.mjs";
+ import { adminRequest } from "./admin-api.mjs";
+@@ -54,18 +54,8 @@
+ async function waitForHealth() {
+-  const deadline = Date.now() + 30_000;
+-  let lastError;
+-  while (Date.now() < deadline) {
+-    try {
+-      const response = await fetch(`${baseUrl}/v1/health`, {
+-        signal: AbortSignal.timeout(2_000),
+-      });
+-      const body = await response.json();
+-      if (response.ok) return body;
+-      lastError = new Error(`health returned ${response.status}`);
+-    } catch (error) {
+-      lastError = error;
+-    }
+-    await delay(500);
+-  }
+-  throw new Error(`self-host health did not become ready: ${lastError?.message ?? "timeout"}`);
++  return waitForSharedHealth({
++    baseUrl,
++    timeoutMs: 30_000,
++    sleepImpl: (delayMs) => new Promise((resolve) => setTimeout(resolve, delayMs)),
++    fetchImpl: (url, init) => fetch(url, { ...init, redirect: "follow" }),
++  });
+ }
