@@ -18,6 +18,8 @@
 
 - Let Fusion reviewers opt into recovering an incorrect line hint when their exact quote has one unique, fully visible source match.
 
+- Identify the first rejected Fusion review finding and its validation failure without exposing source text or spending on an automatic retry.
+
 - Let complete-file Fusion repairs use current verification feedback after the first revision changes a reviewed line.
 
 - Document the costs, failed branches and one successful original-context recovery of a saved Fusion worker pool.

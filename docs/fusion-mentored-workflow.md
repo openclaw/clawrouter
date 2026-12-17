@@ -190,3 +190,16 @@ The revision receives the corrected line and unchanged quote; the review
 admission records `relocatedQuotes`. This recovery applies only to the initial
 critic response. It does not relocate stale findings after a worker changes the
 candidate, alter spending limits, or skip full verification.
+
+### Rejected finding diagnostics
+
+A rejected review keeps `reason: "ungrounded_findings"` and adds `findingError`
+to its admission. `findingError.code` identifies an invalid review or finding
+shape, invalid line range, unreviewed path, empty quote, invisible range,
+nonmatching quote, or duplicate range. `findingError.findingIndex` is the
+zero-based index of the first rejected finding; malformed review envelopes have
+no index. The diagnostic contains no path, source quote, or reviewer prose.
+
+The whole review remains rejected if any finding fails. No revision or retry is
+dispatched by this diagnostic, and the reviewer call remains accounted. A
+previously verified candidate stays available; a failed candidate stays failed.

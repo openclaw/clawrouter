@@ -40,19 +40,21 @@ function uniqueVisibleQuoteStart(content, quote, window) {
 }
 
 function groundedFindings(value, files, context, normalizeIndentation, relocateQuotes = false) {
+  const reject = (code, findingIndex) => ({findings: null, error: {code, ...(findingIndex === undefined ? {} : {findingIndex})}});
   if (!object(value) || Object.keys(value).join(',') !== 'findings' || !Array.isArray(value.findings)
-    || value.findings.length > 4) return null;
+    || value.findings.length > 4) return reject('invalid_review_shape');
   const seen = new Set(), grounded = [];
-  for (const finding of value.findings) {
+  for (const [index, finding] of value.findings.entries()) {
     if (!object(finding) || Object.keys(finding).sort().join(',') !== 'path,quote,reason,startLine'
       || !Number.isSafeInteger(finding.startLine) || finding.startLine < 1
       || typeof finding.quote !== 'string' || Buffer.byteLength(finding.quote) > 8192
-      || typeof finding.reason !== 'string' || !finding.reason.trim() || Buffer.byteLength(finding.reason) > 4096) return null;
+      || typeof finding.reason !== 'string' || !finding.reason.trim() || Buffer.byteLength(finding.reason) > 4096) return reject('invalid_finding_shape', index);
     let startLine = finding.startLine, endLine = startLine + finding.quote.split('\n').length - 1;
-    if (!Number.isSafeInteger(endLine)) return null;
+    if (!Number.isSafeInteger(endLine)) return reject('invalid_line_range', index);
     const file = files.find(file => file.path === finding.path);
     const window = context.files.find(file => file.path === finding.path)?.after;
-    if (!file || !window || !finding.quote.trim() && file.content !== '') return null;
+    if (!file || !window) return reject('path_not_reviewed', index);
+    if (!finding.quote.trim() && file.content !== '') return reject('empty_quote', index);
     const lines = file.content.split('\n');
     const visible = startLine >= window.startLine && endLine <= window.endLine && endLine <= lines.length;
     const sourceLines = visible ? lines.slice(startLine - 1, endLine) : [];
@@ -63,18 +65,18 @@ function groundedFindings(value, files, context, normalizeIndentation, relocateQ
         && sourceLines.every((line, index) => line.replace(/^[ \t]*/, '') === quotedLines[index].replace(/^[ \t]*/, ''));
       if (!normalized) {
         const relocated = relocateQuotes ? uniqueVisibleQuoteStart(file.content, finding.quote, window) : null;
-        if (relocated === null) return null;
+        if (relocated === null) return reject(visible ? 'quote_mismatch' : 'range_not_visible', index);
         startLine = relocated;
         endLine = startLine + quotedLines.length - 1;
         quote = finding.quote;
       }
     }
     const key = JSON.stringify([finding.path, startLine, endLine]);
-    if (seen.has(key)) return null;
+    if (seen.has(key)) return reject('duplicate_range', index);
     seen.add(key);
     grounded.push({...structuredClone(finding), startLine, quote, endLine});
   }
-  return grounded;
+  return {findings: grounded};
 }
 
 /** Metered candidate review; conclusive initial failures require explicit opt-in. No provider error authorizes a retry. */
@@ -229,9 +231,9 @@ export async function runGatewayMentoredRepair({transport, pricing, ledger, tria
           // Reuse this exact wire request after checking its size; do not prepare it twice.
           preparedHandle = handle;
           const called = await call(stage, body, callSignal), parsed = decode(called.receipt, stage);
-          const grounded = groundedFindings(parsed, artifact, view.context, normalizeFindingIndentation, relocateUniqueFindingQuotes);
+          const {findings: grounded, error} = groundedFindings(parsed, artifact, view.context, normalizeFindingIndentation, relocateUniqueFindingQuotes);
           admissions.push({stage, status: grounded === null ? 'rejected' : 'admitted',
-            ...(grounded === null ? {reason: 'ungrounded_findings'} : {findings: grounded.length,
+            ...(grounded === null ? {reason: 'ungrounded_findings', findingError: error} : {findings: grounded.length,
               ...(relocateUniqueFindingQuotes ? {relocatedQuotes: grounded.filter((finding, index) =>
                 finding.startLine !== parsed.findings[index].startLine).length} : {}),
               ...(normalizeFindingIndentation ? {normalizedQuotes: grounded.filter((finding, index) =>
@@ -244,7 +246,7 @@ export async function runGatewayMentoredRepair({transport, pricing, ledger, tria
         let revisionScope = scope, revisionFiles = artifact, windows;
         if (revisionContextLines !== null || editFormat === 'full-file') {
           const currentFindings = feedbackRepair ? findings.map(({path, reason}) => ({path, reason}))
-            : groundedFindings({findings: findings.map(({endLine, ...finding}) => finding)}, artifact, view.context, false);
+            : groundedFindings({findings: findings.map(({endLine, ...finding}) => finding)}, artifact, view.context, false).findings;
           if (currentFindings === null) {
             admissions.push({stage, status: 'rejected', reason: 'stale_revision_findings'});
             return {artifact: null, costMicros: 0};
