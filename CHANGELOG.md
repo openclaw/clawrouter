@@ -8,6 +8,8 @@
 
 - Let scoped Fusion CLI jobs omit the final fallback and retain a complete failed initial candidate for inspection or later repair.
 
+- Check Fusion task exposure across historical selections, exclusions and contract maps before making an unseen-task claim.
+
 - Let candidate-based Fusion worker repairs include a bounded read-only comparison with the original source to preserve existing behavior.
 
 - Preserve complete public task bodies, including expected-output examples, with the Fusion task brief's explicit full-input mode.
