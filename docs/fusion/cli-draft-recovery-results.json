@@ -1,0 +1,44 @@
+{
+  "schema": "fusion-cli-draft-recovery.v1",
+  "task": "cli__cli-5569",
+  "baseCommit": "b352648259403c0b81dc969512354ec3cb64871e",
+  "classification": "post-outcome historical-response recovery; previously exposed task",
+  "costBasis": "gateway_client_estimate",
+  "currency": "USD",
+  "originalComparison": {
+    "cheapJointMicros": 2755,
+    "cheapSequentialMicros": 4768,
+    "strongJointMicros": 49701,
+    "qualifiedFusionGain": false
+  },
+  "recovery": {
+    "historicalRepairMicros": 2360,
+    "newProviderCalls": 0,
+    "replayedResponses": 1,
+    "newNativeRuns": 1,
+    "totalCheapMicros": 9883,
+    "strongBaselineMicros": 49701,
+    "includesFailedCheapJoint": true,
+    "passed": true,
+    "assertionEvents": 122,
+    "preservedOriginalEvents": 106,
+    "publicPreservationEvents": 16,
+    "originalMenuAssertionAdapted": true,
+    "sourceReview": "no P0-P2 findings",
+    "proposalSha256": "ad0ece8848a0fbf1ed15f29615896da1f2267650c1808e9e51d9198a84915247"
+  },
+  "controls": {
+    "positivePassed": 122,
+    "sequentialBeforeRepairPassed": 119,
+    "strongPassed": 122,
+    "total": 122,
+    "priorDirtyFixtureRejected": true
+  },
+  "claims": {
+    "heldOut": false,
+    "freshFixedPolicyWin": false,
+    "invoiceSettled": false,
+    "latencyWin": false,
+    "defaultPromotion": false
+  }
+}
