@@ -1,0 +1,449 @@
+{
+  "directA": {
+    "passed": [
+      "existing_fields",
+      "callable_default_once",
+      "normal/save/entries",
+      "normal/discard/entries",
+      "reversed/discard/entries",
+      "reversed/save/entries",
+      "escaped/save/entries",
+      "escaped/discard/entries",
+      "empty/save/entries",
+      "empty/discard/entries"
+    ],
+    "failed": [
+      "normal/initial",
+      "normal/save/dispatch",
+      "normal/discard/dispatch",
+      "normal/no_submitter",
+      "reversed/initial",
+      "reversed/discard/dispatch",
+      "reversed/save/dispatch",
+      "reversed/no_submitter",
+      "escaped/initial",
+      "escaped/save/dispatch",
+      "escaped/discard/dispatch",
+      "escaped/no_submitter",
+      "empty/initial",
+      "empty/save/dispatch",
+      "empty/discard/dispatch",
+      "empty/no_submitter"
+    ],
+    "discard_entries": [
+      [
+        "discard",
+        "discard"
+      ]
+    ],
+    "discard_state": {
+      "state": {
+        "save": "publish",
+        "discard": "discard"
+      },
+      "action": "save"
+    }
+  },
+  "mixedA": {
+    "passed": [
+      "existing_fields",
+      "callable_default_once",
+      "normal/save/entries",
+      "normal/discard/entries",
+      "reversed/discard/entries",
+      "reversed/save/entries",
+      "escaped/save/entries",
+      "escaped/discard/entries",
+      "empty/save/entries",
+      "empty/discard/entries"
+    ],
+    "failed": [
+      "normal/initial",
+      "normal/save/dispatch",
+      "normal/discard/dispatch",
+      "normal/no_submitter",
+      "reversed/initial",
+      "reversed/discard/dispatch",
+      "reversed/save/dispatch",
+      "reversed/no_submitter",
+      "escaped/initial",
+      "escaped/save/dispatch",
+      "escaped/discard/dispatch",
+      "escaped/no_submitter",
+      "empty/initial",
+      "empty/save/dispatch",
+      "empty/discard/dispatch",
+      "empty/no_submitter"
+    ],
+    "discard_entries": [
+      [
+        "discard",
+        "discard"
+      ]
+    ],
+    "discard_state": {
+      "state": {
+        "save": "publish",
+        "discard": "discard"
+      },
+      "action": "save"
+    }
+  },
+  "mixedB": {
+    "passed": [
+      "existing_fields",
+      "callable_default_once",
+      "normal/save/entries",
+      "normal/discard/entries",
+      "reversed/discard/entries",
+      "reversed/save/entries",
+      "escaped/save/entries",
+      "escaped/discard/entries",
+      "empty/save/entries",
+      "empty/discard/entries"
+    ],
+    "failed": [
+      "normal/initial",
+      "normal/save/dispatch",
+      "normal/discard/dispatch",
+      "normal/no_submitter",
+      "reversed/initial",
+      "reversed/discard/dispatch",
+      "reversed/save/dispatch",
+      "reversed/no_submitter",
+      "escaped/initial",
+      "escaped/save/dispatch",
+      "escaped/discard/dispatch",
+      "escaped/no_submitter",
+      "empty/initial",
+      "empty/save/dispatch",
+      "empty/discard/dispatch",
+      "empty/no_submitter"
+    ],
+    "discard_entries": [
+      [
+        "discard",
+        "discard"
+      ]
+    ],
+    "discard_state": {
+      "state": {
+        "save": "publish",
+        "discard": "discard"
+      },
+      "action": "save"
+    }
+  },
+  "sameB": {
+    "passed": [
+      "existing_fields",
+      "callable_default_once",
+      "normal/save/entries",
+      "normal/discard/entries",
+      "reversed/discard/entries",
+      "reversed/save/entries",
+      "escaped/save/entries",
+      "escaped/discard/entries",
+      "empty/save/entries",
+      "empty/discard/entries"
+    ],
+    "failed": [
+      "normal/initial",
+      "normal/save/dispatch",
+      "normal/discard/dispatch",
+      "normal/no_submitter",
+      "reversed/initial",
+      "reversed/discard/dispatch",
+      "reversed/save/dispatch",
+      "reversed/no_submitter",
+      "escaped/initial",
+      "escaped/save/dispatch",
+      "escaped/discard/dispatch",
+      "escaped/no_submitter",
+      "empty/initial",
+      "empty/save/dispatch",
+      "empty/discard/dispatch",
+      "empty/no_submitter"
+    ],
+    "discard_entries": [
+      [
+        "discard",
+        "discard"
+      ]
+    ],
+    "discard_state": {
+      "state": {
+        "save": "publish",
+        "discard": "discard"
+      },
+      "action": "save"
+    }
+  },
+  "directB": {
+    "passed": [
+      "existing_fields",
+      "callable_default_once",
+      "normal/save/entries",
+      "normal/discard/entries",
+      "reversed/discard/entries",
+      "reversed/save/entries",
+      "escaped/save/entries",
+      "escaped/discard/entries",
+      "empty/save/entries",
+      "empty/discard/entries"
+    ],
+    "failed": [
+      "normal/initial",
+      "normal/save/dispatch",
+      "normal/discard/dispatch",
+      "normal/no_submitter",
+      "reversed/initial",
+      "reversed/discard/dispatch",
+      "reversed/save/dispatch",
+      "reversed/no_submitter",
+      "escaped/initial",
+      "escaped/save/dispatch",
+      "escaped/discard/dispatch",
+      "escaped/no_submitter",
+      "empty/initial",
+      "empty/save/dispatch",
+      "empty/discard/dispatch",
+      "empty/no_submitter"
+    ],
+    "discard_entries": [
+      [
+        "discard",
+        "discard"
+      ]
+    ],
+    "discard_state": {
+      "state": {
+        "save": "publish",
+        "discard": "discard"
+      },
+      "action": "save"
+    }
+  },
+  "directA-state-repair": {
+    "passed": [
+      "existing_fields",
+      "callable_default_once",
+      "normal/initial",
+      "normal/save/entries",
+      "normal/save/dispatch",
+      "normal/discard/entries",
+      "normal/discard/dispatch",
+      "normal/no_submitter",
+      "reversed/initial",
+      "reversed/discard/entries",
+      "reversed/discard/dispatch",
+      "reversed/save/entries",
+      "reversed/save/dispatch",
+      "reversed/no_submitter",
+      "escaped/initial",
+      "escaped/save/entries",
+      "escaped/save/dispatch",
+      "escaped/discard/entries",
+      "escaped/discard/dispatch",
+      "escaped/no_submitter",
+      "empty/initial",
+      "empty/save/entries",
+      "empty/save/dispatch",
+      "empty/discard/entries",
+      "empty/discard/dispatch",
+      "empty/no_submitter"
+    ],
+    "failed": [],
+    "discard_entries": [
+      [
+        "discard",
+        "discard"
+      ]
+    ],
+    "discard_state": {
+      "state": {
+        "save": null,
+        "discard": "discard"
+      },
+      "action": "discard"
+    }
+  },
+  "mixedA-state-repair": {
+    "passed": [
+      "existing_fields",
+      "callable_default_once",
+      "normal/initial",
+      "normal/save/entries",
+      "normal/save/dispatch",
+      "normal/discard/entries",
+      "normal/discard/dispatch",
+      "normal/no_submitter",
+      "reversed/initial",
+      "reversed/discard/entries",
+      "reversed/discard/dispatch",
+      "reversed/save/entries",
+      "reversed/save/dispatch",
+      "reversed/no_submitter",
+      "escaped/initial",
+      "escaped/save/entries",
+      "escaped/save/dispatch",
+      "escaped/discard/entries",
+      "escaped/discard/dispatch",
+      "escaped/no_submitter",
+      "empty/initial",
+      "empty/save/entries",
+      "empty/save/dispatch",
+      "empty/discard/entries",
+      "empty/discard/dispatch",
+      "empty/no_submitter"
+    ],
+    "failed": [],
+    "discard_entries": [
+      [
+        "discard",
+        "discard"
+      ]
+    ],
+    "discard_state": {
+      "state": {
+        "save": null,
+        "discard": "discard"
+      },
+      "action": "discard"
+    }
+  },
+  "reference": {
+    "passed": [
+      "existing_fields",
+      "callable_default_once",
+      "normal/initial",
+      "normal/save/entries",
+      "normal/save/dispatch",
+      "normal/discard/entries",
+      "normal/discard/dispatch",
+      "normal/no_submitter",
+      "reversed/initial",
+      "reversed/discard/entries",
+      "reversed/discard/dispatch",
+      "reversed/save/entries",
+      "reversed/save/dispatch",
+      "reversed/no_submitter",
+      "escaped/initial",
+      "escaped/save/entries",
+      "escaped/save/dispatch",
+      "escaped/discard/entries",
+      "escaped/discard/dispatch",
+      "escaped/no_submitter",
+      "empty/initial",
+      "empty/save/entries",
+      "empty/save/dispatch",
+      "empty/discard/entries",
+      "empty/discard/dispatch",
+      "empty/no_submitter"
+    ],
+    "failed": [],
+    "discard_entries": [
+      [
+        "discard",
+        "discard"
+      ]
+    ],
+    "discard_state": {
+      "state": {
+        "save": null,
+        "discard": "discard"
+      },
+      "action": "discard"
+    }
+  },
+  "archived-O0": {
+    "passed": [
+      "existing_fields",
+      "callable_default_once",
+      "normal/save/entries",
+      "normal/discard/entries",
+      "reversed/discard/entries",
+      "reversed/save/entries",
+      "escaped/save/entries",
+      "escaped/discard/entries",
+      "empty/save/entries",
+      "empty/discard/entries"
+    ],
+    "failed": [
+      "normal/initial",
+      "normal/save/dispatch",
+      "normal/discard/dispatch",
+      "normal/no_submitter",
+      "reversed/initial",
+      "reversed/discard/dispatch",
+      "reversed/save/dispatch",
+      "reversed/no_submitter",
+      "escaped/initial",
+      "escaped/save/dispatch",
+      "escaped/discard/dispatch",
+      "escaped/no_submitter",
+      "empty/initial",
+      "empty/save/dispatch",
+      "empty/discard/dispatch",
+      "empty/no_submitter"
+    ],
+    "discard_entries": [
+      [
+        "discard",
+        "discard"
+      ]
+    ],
+    "discard_state": {
+      "state": {
+        "save": "publish",
+        "discard": "discard"
+      },
+      "action": "save"
+    }
+  },
+  "archived-S1": {
+    "passed": [
+      "existing_fields",
+      "callable_default_once",
+      "normal/save/entries",
+      "normal/discard/entries",
+      "reversed/discard/entries",
+      "reversed/save/entries",
+      "escaped/save/entries",
+      "escaped/discard/entries",
+      "empty/save/entries",
+      "empty/discard/entries"
+    ],
+    "failed": [
+      "normal/initial",
+      "normal/save/dispatch",
+      "normal/discard/dispatch",
+      "normal/no_submitter",
+      "reversed/initial",
+      "reversed/discard/dispatch",
+      "reversed/save/dispatch",
+      "reversed/no_submitter",
+      "escaped/initial",
+      "escaped/save/dispatch",
+      "escaped/discard/dispatch",
+      "escaped/no_submitter",
+      "empty/initial",
+      "empty/save/dispatch",
+      "empty/discard/dispatch",
+      "empty/no_submitter"
+    ],
+    "discard_entries": [
+      [
+        "discard",
+        "discard"
+      ]
+    ],
+    "discard_state": {
+      "state": {
+        "save": "publish",
+        "discard": "discard"
+      },
+      "action": "save"
+    }
+  }
+}

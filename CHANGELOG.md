@@ -26,6 +26,8 @@
 
 - Replay both frontier donors, their hunk subsets and two passing direct repairs on the same SWE-bench Verified SymPy issue.
 
+- Replay a larger-model Fusion benchmark that distinguishes a rendered button default from the submitted action.
+
 - Measure Fusion candidate coverage and the selector accuracy needed to beat a single model on archived repair attempts.
 
 - Report when public repair checks give identical verdicts to frontier candidates with different benchmark outcomes.
