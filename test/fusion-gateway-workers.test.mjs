@@ -100,6 +100,32 @@ test('pricing failures and over-reservation estimates block future calls without
     assert.equal(state.ledger.attempts[1].costMicros, 5);
     assert.equal(state.ledger.blocked, true);
     assert.equal(state.ledger.attempts[0].costMicros, Number.isNaN(bad) ? null : bad);
+    assert.equal(state.ledger.attempts[0].gateway.estimateFailure, Number.isNaN(bad) ? 'invalid_estimate' : undefined);
+  }
+});
+
+test('failed post-dispatch estimates persist bounded diagnostic codes', async () => {
+  const opaque = { get message() { throw new Error('private billing details'); } };
+  for (const [error, expected] of [
+    [new Error('gateway_pricing_usage_unqualified'), 'gateway_pricing_usage_unqualified'],
+    [new Error('gateway_pricing_identity_unqualified: private billing details'), 'estimate_failed'],
+    [opaque, 'estimate_failed'],
+  ]) {
+    const state = setup({ estimate: (_, id) => {
+      if (id === 'first') throw error;
+      return 5;
+    } });
+    await assert.rejects(state.invoke([request(), request('second')]), failure => {
+      assert.equal(failure.message, 'gateway_group_accounting_failed');
+      assert.equal(failure.attempts[0].metadata.estimateFailure, expected);
+      assert.doesNotMatch(JSON.stringify(failure.attempts), /private billing details/);
+      return true;
+    });
+    assert.equal(state.ledger.attempts[0].gateway.estimateFailure, expected);
+    assert.equal(state.ledger.attempts[1].gateway.estimateFailure, undefined);
+    assert.deepEqual(state.ledger.attempts.map(a => a.costMicros), [null, 5]);
+    assert.equal(state.ledger.total(), 25);
+    assert.equal(state.ledger.blocked, true);
   }
 });
 
@@ -186,6 +212,7 @@ test('aborting a stalled estimator retains its reservation and settles an indepe
   await tick(); controller.abort();
   await assert.rejects(pending, /gateway_group_accounting_failed/);
   assert.deepEqual(state.ledger.attempts.map(a => a.costMicros), [null, 5]);
+  assert.equal(state.ledger.attempts[0].gateway.estimateFailure, 'pricing_aborted');
   assert.equal(state.ledger.blocked, true);
 });
 

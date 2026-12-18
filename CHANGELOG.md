@@ -228,6 +228,8 @@
 
 - Let Fusion critics and revision workers use independent request-size limits, preserving pre-reservation checks.
 
+- Record why a Fusion benchmark worker could not price a completed request when its reservation stays open.
+
 - Record a fresh six-file Fusion creation comparison, including runtime and TypeScript checks, candidate patches and independent model costs.
 
 - Allow opt-in bounded context for Fusion mentor revisions, with full-file verification and edits restricted to displayed windows.
