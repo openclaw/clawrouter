@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {execFile} from 'node:child_process';
+import {createHash} from 'node:crypto';
 import {createServer} from 'node:http';
 import {mkdtemp, mkdir, readFile, rm, symlink, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
@@ -2240,10 +2241,39 @@ test('CLI repairs a resumed failed draft without regenerating initial workers', 
   assert.equal(summary.spentOrReservedMicros, f.config.budget.priorCostMicros + summary.costMicros);
 });
 
+test('a resumed worker can read a new regression test while editing its assigned file', async t => {
+  const f = await retainedResumeFixture(t);
+  const testPath = 'regression.txt', content = 'backend-only updates must keep serving';
+  await writeFile(join(f.root, 'repo', testPath), content);
+  f.config.resumeContextFiles = [testPath];
+  f.config.options.repairWorkerOnTestFailure = true;
+  await writeJson(f.configPath, f.config);
+  await writeFile(join(f.root, 'verify.mjs'), `export function verify(files, {phase, expectedTests}) {
+    return {valid: true, passed: phase === 'worker-repair', assertions: expectedTests,
+      workerRepair: {path: 'a.txt', feedback: 'consult the regression test'}};
+  }`);
+  const summary = await runScopedRepairFromConfig({...f, fetcher: async (_, options) => {
+    const body = JSON.parse(options.body), prompt = JSON.parse(body.messages[1].content);
+    assert.deepEqual(prompt.editableFiles.map(file => file.path), ['a.txt']);
+    assert.deepEqual(prompt.readOnlyFiles.find(file => file.path === testPath), {path: testPath, content});
+    const payload = response(body);
+    payload.choices[0].message.content = '{"edits":[]}';
+    return Response.json(payload, {headers: {'x-clawrouter-upstream-provider': 'example'}});
+  }});
+  assert.equal(summary.passed, true);
+  assert.equal(summary.attempts, 1);
+  const inputs = await json(join(f.outputDirectory, 'inputs.json'));
+  assert.deepEqual(inputs.resume.addedContextPaths, [testPath]);
+  assert.equal(inputs.contextDigests[testPath], createHash('sha256').update(content).digest('hex'));
+});
+
 test('CLI rejects incompatible resume options before dispatch', async t => {
   for (const change of [config => {config.resumeFrom = 4;}, config => {delete config.options.initialOnly;},
     config => {config.options.workerRepairSource = 'original';}, config => {config.options.initialStrategy = 'joint';},
-    config => {config.discovery = {};}, config => {config.mentor = {};}]) {
+    config => {config.discovery = {};}, config => {config.mentor = {};},
+    config => {config.resumeContextFiles = ['a.txt'];},
+    config => {config.resumeContextFiles = ['../outside'];},
+    config => {delete config.resumeFrom; config.resumeContextFiles = ['test.txt'];}]) {
     const f = await retainedResumeFixture(t);
     change(f.config);
     await writeJson(f.configPath, f.config);
