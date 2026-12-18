@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Tell anchored Fusion workers to omit displayed line-number labels from replacement code as well as search text.
+
 - Record one qualified Fusion compiler-recovery cost gain, including failed cheap repairs and limits on generalization.
 
 - Document a recovered sequential Fusion CLI repair, including failed attempts, corrected recovery tests, and post-outcome limits.

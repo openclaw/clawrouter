@@ -272,6 +272,10 @@ completion and records the number of recovered searches in each admission's
 source whitespace remain subject to normal rejection. Source digests, raw
 payload limits, overlap checks and full candidate verification still apply.
 
+Anchored workers receive an explicit instruction to return literal source in
+both `search` and `replace`, without displayed line-number prefixes. This
+instruction does not rewrite replacement bytes or relax native verification.
+
 Callers handling edits directly can use `recoverAnchoredSearchLabels` from
 `fusion-anchored-edits.mjs`. It returns copied edits and recovered indices;
 call `applyAnchoredEdits` afterwards to validate and apply the complete batch.
