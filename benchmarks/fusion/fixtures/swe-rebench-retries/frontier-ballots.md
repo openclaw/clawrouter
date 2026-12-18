@@ -10,6 +10,14 @@ python3 patch_ballots.py scope
 
 The first command prints `peer`. The replay maps the saved votes back to patch identities and matches each candidate’s UTF-8 SHA-256 to its archived grade before scoring. The scope command reconstructs the result on the full eligible list from invariant grades and the verdicts on every pair where the choice mattered. Both commands run locally without a provider.
 
+## Request a second vote only when it can change the selection
+
+After the first judgment, run `python3 patch_ballots.py next primary A` if the primary was displayed as A and the judge chose A. It prints `primary`, which is final. A vote for the peer prints `reverse`. In that case, swap the two patches, ask the same judge again and pass both votes to `select`. An abstention on the first call also keeps the primary.
+
+Python callers can use `judge_pair(primary_patch, peer_patch, first_a="primary", judge=vote)`. The callback receives the two patches in display order and returns `A`, `B` or `abstain`. It should use the same issue and fresh judge context for each invocation. The helper returns the selected identity. It waits for the first vote before deciding whether to dispatch the second. Experiments measuring order sensitivity still need both votes.
+
+On the 30 recorded comparisons, conditional dispatch would have used **45 of 60 judge calls** and selected the same patch on every pair. At the recorded tariffs those calls total **$2.797968**, compared with $3.729168 for both orders. On the nine discordances in the 38-issue replay it would have used 14 of 18 calls, costing $1.084516 versus $1.409392. The 29 other pairs in that scope have no recorded judge costs. All estimates concern the judge only. A caller previously dispatching the two votes in parallel must wait for two sequential responses on a peer-first verdict.
+
 ## Study design
 
 The candidates are real submitted patches from Nebius’s July SWE-rebench trajectories, on the same `swelike` scaffold. Every primary is Claude Opus 5 draw 0. In the mixed arm the peer is GPT-5.6 Sol draw 1. In the same-model control it is Opus draw 1. Neither the issue grades nor the original worker names entered a judge prompt. [Nebius dataset and license](https://huggingface.co/datasets/nebius/SWE-rebench-leaderboard-trajectories/blob/ed7fa382d5a6bbdd1524a0fde184f76fc88982e8/README.md)

@@ -3,7 +3,7 @@ import hashlib
 import unittest
 from collections import defaultdict
 
-from patch_ballots import DIRECTORY, full_scope, replay_ballots, selections
+from patch_ballots import DIRECTORY, POSITIONS, VOTES, full_scope, judge_pair, replay_ballots, selections
 from replay import GPT, OPUS, load_runs
 
 
@@ -16,6 +16,36 @@ class PatchBallotTest(unittest.TestCase):
             self.assertEqual(selections('primary', first, 'abstain')[3], 'primary')
         with self.assertRaises(ValueError):
             selections('primary', 'yes', 'A')
+
+    def test_lazy_judge_matches_two_votes_in_both_orders(self):
+        for first_a in POSITIONS:
+            order = ('p-diff', 'q-diff') if first_a == 'primary' else ('q-diff', 'p-diff')
+            for first in VOTES:
+                for second in VOTES:
+                    with self.subTest(first_a=first_a, first=first, second=second):
+                        calls = []
+                        votes = iter((first, second))
+
+                        def judge(a, b):
+                            calls.append((a, b))
+                            return next(votes)
+
+                        result = judge_pair('p-diff', 'q-diff', first_a=first_a, judge=judge)
+                        self.assertEqual(result, selections(first_a, first, second)[3])
+                        peer_slot = 'B' if first_a == 'primary' else 'A'
+                        self.assertEqual(calls, [order, order[::-1]] if first == peer_slot else [order])
+
+    def test_invalid_first_input_never_dispatches_a_reverse_request(self):
+        for position, expected_calls in [('invalid', 0), ('primary', 1)]:
+            calls = []
+
+            def invalid(a, b):
+                calls.append((a, b))
+                return 'invalid'
+
+            with self.assertRaises(ValueError):
+                judge_pair('p', 'q', first_a=position, judge=invalid)
+            self.assertEqual(len(calls), expected_calls)
 
     def test_recorded_votes_are_bound_to_each_complete_candidate_pair(self):
         runs, _ = load_runs(DIRECTORY / 'runs.csv')
@@ -40,7 +70,10 @@ class PatchBallotTest(unittest.TestCase):
         self.assertEqual((report['selected'], report['soloPrimary'], report['soloPeer']), (33, 30, 29))
         with self.assertRaises(ValueError):
             full_scope([r for r in rows if r['study'] != 'completion'], runs, scoped)
-        self.assertEqual(sum(group['issues'] for group in replay_ballots(rows, runs)), len(rows))
+        groups = replay_ballots(rows, runs)
+        self.assertEqual(sum(group['issues'] for group in groups), len(rows))
+        self.assertEqual(sum(group['conditionalJudgeCalls'] for group in groups), 45)
+        self.assertEqual(sum(group['conditionalJudgeMicros'] for group in groups), 2797968)
         for invalid in (rows + rows[:1], [dict(rows[0], peer_sha256=rows[0]['primary_sha256'])]):
             with self.assertRaises(ValueError):
                 replay_ballots(invalid, runs)
