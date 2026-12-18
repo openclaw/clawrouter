@@ -18,6 +18,8 @@
 
 - Replay executable reviewer proposals and large-model revisions on two multi-file semantic versioning features.
 
+- Plan and apply cross-model retries for explicitly empty SWE-bench prediction patches.
+
 - Allow Fusion benchmarks to call chat models that reject an explicit choice count.
 
 - Skip byte-identical Fusion donor edits so they do not consume verification slots or receive contribution credit.
