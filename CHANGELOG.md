@@ -6,6 +6,8 @@
 
 - Record one qualified Fusion compiler-recovery cost gain, including failed cheap repairs and limits on generalization.
 
+- Document a recovered sequential Fusion CLI repair, including failed attempts, corrected recovery tests, and post-outcome limits.
+
 - Preserve successful compilation in scoped Fusion cascade summaries when a complete candidate fails runtime checks.
 
 - Let scoped Fusion CLI jobs omit the final fallback and retain a complete failed initial candidate for inspection or later repair.

@@ -289,3 +289,7 @@ A later incomplete repair batch cannot reuse an earlier compiler verdict.
 For a measured use of saved-candidate compiler recovery, see the
 [compiler-recovery study](fusion/compiler-recovery.md). It includes the failed
 cheap attempt in cost totals and states the limits of its single-case result.
+
+For a saved response recovered after a copied display separator, see the
+[CLI draft-recovery study](fusion/cli-draft-recovery.md). It distinguishes the
+failed initial comparison from the later fully tested recovery.
