@@ -1,0 +1,63 @@
+{
+  "costMicros": 56018,
+  "calls": {
+    "informed-sol": {
+      "id": "informed-sol",
+      "who": "sol",
+      "costMicros": 10014,
+      "disposition": "complete",
+      "patch": {
+        "edits": [
+          {
+            "path": "index.js",
+            "startLine": 11,
+            "search": "const inc = require('./functions/inc')",
+            "replace": "const inc = require('./functions/inc')\nconst truncate = require('./functions/truncate')"
+          },
+          {
+            "path": "index.js",
+            "startLine": 49,
+            "search": "  inc,\n  diff,",
+            "replace": "  inc,\n  truncate,\n  diff,"
+          }
+        ],
+        "createdSource": "'use strict'\n\nconst SemVer = require('../classes/semver')\n\nconst truncate = (version, releaseType, options) => {\n  try {\n    const parsed = new SemVer(\n      version instanceof SemVer ? version.version : version,\n      options\n    )\n\n    switch (releaseType) {\n      case 'major':\n        parsed.minor = 0\n        parsed.patch = 0\n        parsed.prerelease = []\n        break\n      case 'minor':\n        parsed.patch = 0\n        parsed.prerelease = []\n        break\n      case 'patch':\n        parsed.prerelease = []\n        break\n      case 'premajor':\n      case 'preminor':\n      case 'prepatch':\n      case 'prerelease':\n        break\n      default:\n        return null\n    }\n\n    parsed.build = []\n    return parsed.format()\n  } catch (er) {\n    return null\n  }\n}\n\nmodule.exports = truncate\n"
+      },
+      "hashes": {
+        "index.js": "abbf20a67a00cf0e19d1154c8431eeef56d23859eede88f8b486ca3919ac4856",
+        "functions/truncate.js": "aa39197cec67d1c8b907162ac038591495f4285ea6c3a64a6bb1ca53c22c8efc"
+      },
+      "inputTokens": 1734,
+      "outputTokens": 568
+    },
+    "informed-astra": {
+      "id": "informed-astra",
+      "who": "astra",
+      "costMicros": 46004,
+      "disposition": "complete",
+      "patch": {
+        "edits": [
+          {
+            "path": "index.js",
+            "startLine": 11,
+            "search": "const inc = require('./functions/inc')",
+            "replace": "const inc = require('./functions/inc')\nconst truncate = require('./functions/truncate')"
+          },
+          {
+            "path": "index.js",
+            "startLine": 49,
+            "search": "  inc,\n  diff,",
+            "replace": "  inc,\n  truncate,\n  diff,"
+          }
+        ],
+        "createdSource": "'use strict'\n\nconst parse = require('./parse')\n\nconst truncate = (version, releaseType, options) => {\n  const v = parse(version, options)\n  if (!v) {\n    return null\n  }\n\n  switch (releaseType) {\n    case 'major':\n      return `${v.major}.0.0`\n    case 'minor':\n      return `${v.major}.${v.minor}.0`\n    case 'patch':\n      return `${v.major}.${v.minor}.${v.patch}`\n    case 'premajor':\n    case 'preminor':\n    case 'prepatch':\n    case 'prerelease':\n      return v.version\n    default:\n      return null\n  }\n}\n\nmodule.exports = truncate\n"
+      },
+      "hashes": {
+        "index.js": "abbf20a67a00cf0e19d1154c8431eeef56d23859eede88f8b486ca3919ac4856",
+        "functions/truncate.js": "4cc65c09edff0f8fa47ab01fb260e282d9adb6c4de216ec4de6f161c8fab2037"
+      },
+      "inputTokens": 1734,
+      "outputTokens": 284
+    }
+  }
+}

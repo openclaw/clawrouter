@@ -74,11 +74,10 @@ function checkHandoff({trial, seed, gate, panels, grade, targetFor}) {
     assert.equal(row.who, 'sol');
     assert.deepEqual(gate(row, [cases[id.split('-').at(-1)]], true), row.public);
   }
-  const additional = versionPanel(['3.9.17', '0.4.82', '101.23.0'], ['+sha.579', '-zeta.0+ci.12', '-2.alpha', '-ARCH.12+trial']);
-  checkScores(handoff, seed, {...panels, additional}, grade, targetFor);
+  checkScores(handoff, seed, panels, grade, targetFor);
 }
 
-export function verifyFollowUp({task, draft, primary, hidden, controlHashes, gate, grade, targetFor}) {
+export async function verifyFollowUp({task, draft, compose, primary, hidden, controlHashes, gate, grade, targetFor}) {
   const trial = studies[task];
   const release = task === 'release';
   const seed = trial.seed;
@@ -126,8 +125,13 @@ export function verifyFollowUp({task, draft, primary, hidden, controlHashes, gat
   if (!release) panels.transfer = versionPanel(['7.6.5', '0.12.8', '15.0.9'], ['', '+pkg2', '-alpha.3', '-beta.11+pkg2']);
   checkScores(trial, seed, panels, grade, targetFor);
   if (!release) {
+    panels.additional = versionPanel(['3.9.17', '0.4.82', '101.23.0'], ['+sha.579', '-zeta.0+ci.12', '-2.alpha', '-ARCH.12+trial']);
     checkHandoff({trial, seed, gate, panels, grade, targetFor});
     verifyCompatibility({primary, recovery: trial, handoff: studies.handoff, grade, targetFor});
+    if (compose) {
+      const {verifyComposition} = await import('../composition/replay.mjs');
+      verifyComposition({primary, recovery: trial, panels, gate, grade, targetFor});
+    }
   }
   console.log(task + ': follow-up selections, costs and case verdicts matched.');
 }

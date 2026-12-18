@@ -1,0 +1,790 @@
+{
+  "policies": {
+    "self-donor": {
+      "attempts": [
+        {
+          "kind": "incumbent",
+          "sha256": "0a247b3f390654500dfcd61afeaf6209beb87703fd766198e4298151d18dc1a1",
+          "example": true,
+          "regression": true,
+          "first": [
+            true,
+            false,
+            true
+          ],
+          "repeat": [
+            true,
+            false,
+            true
+          ]
+        },
+        {
+          "kind": "donor",
+          "sha256": "f887ea1a7f0a8a3d7ec7ded156527f5818b015c3fc7b3f3e5d884c3f5fc9019a",
+          "example": true,
+          "regression": true,
+          "first": [
+            false,
+            false,
+            true
+          ],
+          "repeat": [
+            false,
+            false,
+            true
+          ]
+        },
+        {
+          "kind": "hunk",
+          "startLine": 16,
+          "removed": 0,
+          "added": 1,
+          "sha256": "fa384cb9ccfcac207d031b449c1296db1176dee316cd9e222f59a641b84dece8",
+          "example": true,
+          "regression": true,
+          "first": [
+            false,
+            false,
+            true
+          ],
+          "repeat": [
+            false,
+            false,
+            true
+          ]
+        },
+        {
+          "kind": "hunk",
+          "startLine": 18,
+          "removed": 1,
+          "added": 0,
+          "sha256": "6142c9c2a95192b4f0811157042939555d6fcaa05f96956c0ecfa31c85a4e97e",
+          "example": true,
+          "regression": true,
+          "first": [
+            true,
+            false,
+            true
+          ],
+          "repeat": [
+            true,
+            false,
+            true
+          ]
+        },
+        {
+          "kind": "hunk",
+          "startLine": 21,
+          "removed": 0,
+          "added": 1,
+          "sha256": "cfb211050674018f5344a76be513660566be0d2b1e0fa20075016f9206a20975",
+          "example": true,
+          "regression": true,
+          "first": [
+            true,
+            false,
+            true
+          ],
+          "repeat": [
+            true,
+            false,
+            true
+          ]
+        },
+        {
+          "kind": "hunk",
+          "startLine": 22,
+          "removed": 1,
+          "added": 0,
+          "sha256": "b2d1694c62c96b5158d066a4bc1485f03238f19ffd605c8e97ccd129af211e0e",
+          "example": true,
+          "regression": true,
+          "first": [
+            true,
+            false,
+            true
+          ],
+          "repeat": [
+            true,
+            false,
+            true
+          ]
+        },
+        {
+          "kind": "hunk",
+          "startLine": 25,
+          "removed": 4,
+          "added": 0,
+          "sha256": "34aea2909962692ea5980d78110c0140fbd37114830f85a01fc4c55ac61486c9",
+          "example": true,
+          "regression": true,
+          "first": [
+            false,
+            false,
+            true
+          ],
+          "repeat": [
+            false,
+            false,
+            true
+          ]
+        },
+        {
+          "kind": "hunk",
+          "startLine": 36,
+          "removed": 0,
+          "added": 4,
+          "sha256": "9dfec2cd2f1a9941b6cb203a6d5f378a32ea250e94b229c8571e59b20a846b95",
+          "example": true,
+          "regression": true,
+          "first": [
+            true,
+            false,
+            true
+          ],
+          "repeat": [
+            true,
+            false,
+            true
+          ]
+        }
+      ],
+      "qualified": false,
+      "fullCostMicros": 20130
+    },
+    "astra-donor": {
+      "attempts": [
+        {
+          "kind": "incumbent",
+          "sha256": "0a247b3f390654500dfcd61afeaf6209beb87703fd766198e4298151d18dc1a1",
+          "example": true,
+          "regression": true,
+          "first": [
+            true,
+            false,
+            true
+          ],
+          "repeat": [
+            true,
+            false,
+            true
+          ]
+        },
+        {
+          "kind": "donor",
+          "sha256": "210eab35b976695d1657d79aeae8998b4a24cba00e6881c8d6c62b147ad3db06",
+          "example": true,
+          "regression": true,
+          "first": [
+            false,
+            true,
+            true
+          ],
+          "repeat": [
+            false,
+            true,
+            true
+          ]
+        },
+        {
+          "kind": "hunk",
+          "startLine": 5,
+          "removed": 2,
+          "added": 2,
+          "sha256": "c33dbd4f36a001df59ed52f3294be4125b524757386bdb7fa098eb71ddcd20ed",
+          "example": true,
+          "regression": true,
+          "first": [
+            true,
+            true,
+            true
+          ],
+          "repeat": [
+            true,
+            true,
+            true
+          ]
+        }
+      ],
+      "qualified": true,
+      "fullCostMicros": 68074
+    },
+    "sol-donor": {
+      "attempts": [
+        {
+          "kind": "incumbent",
+          "sha256": "210eab35b976695d1657d79aeae8998b4a24cba00e6881c8d6c62b147ad3db06",
+          "example": true,
+          "regression": true,
+          "first": [
+            false,
+            true,
+            true
+          ],
+          "repeat": [
+            false,
+            true,
+            true
+          ]
+        },
+        {
+          "kind": "donor",
+          "sha256": "0a247b3f390654500dfcd61afeaf6209beb87703fd766198e4298151d18dc1a1",
+          "example": true,
+          "regression": true,
+          "first": [
+            true,
+            false,
+            true
+          ],
+          "repeat": [
+            true,
+            false,
+            true
+          ]
+        },
+        {
+          "kind": "hunk",
+          "startLine": 5,
+          "removed": 2,
+          "added": 2,
+          "sha256": "7418af3bcd459718ecef7129cc2210d5a626e0b720e7cb6b1692ca3a0dadd877",
+          "example": true,
+          "regression": true,
+          "first": [
+            false,
+            false,
+            true
+          ],
+          "repeat": [
+            false,
+            false,
+            true
+          ]
+        },
+        {
+          "kind": "hunk",
+          "startLine": 11,
+          "removed": 2,
+          "added": 2,
+          "sha256": "80998bcf23b724e05caead790923eee980ee37b283c22488857eb5556c93137a",
+          "example": true,
+          "regression": true,
+          "first": [
+            false,
+            true,
+            true
+          ],
+          "repeat": [
+            false,
+            true,
+            true
+          ]
+        },
+        {
+          "kind": "hunk",
+          "startLine": 16,
+          "removed": 3,
+          "added": 4,
+          "sha256": "401d1217c84cb22348a254f13ec67cdc89379b45c2e59d44e8b61c6b26cb7355",
+          "example": true,
+          "regression": true,
+          "first": [
+            false,
+            true,
+            true
+          ],
+          "repeat": [
+            false,
+            true,
+            true
+          ]
+        },
+        {
+          "kind": "hunk",
+          "startLine": 20,
+          "removed": 3,
+          "added": 3,
+          "sha256": "a487b5cbf92ed67e7620dd38f10fd3c95b56a722a1f6e227b1239ee91dc437c6",
+          "example": false,
+          "regression": true,
+          "first": [
+            false,
+            true,
+            true
+          ],
+          "repeat": [
+            false,
+            true,
+            true
+          ]
+        },
+        {
+          "kind": "hunk",
+          "startLine": 24,
+          "removed": 1,
+          "added": 4,
+          "sha256": "46fad5e63212b77728b4cfbbb91834fa1e440cfd98313fadcc9a2d801f5369a2",
+          "example": true,
+          "regression": true,
+          "first": [
+            false,
+            false,
+            true
+          ],
+          "repeat": [
+            false,
+            false,
+            true
+          ]
+        },
+        {
+          "kind": "hunk",
+          "startLine": 27,
+          "removed": 1,
+          "added": 1,
+          "sha256": "29dbf11deec555fd0029f1401e560a60550ce67ceb62873540933f6332943de6",
+          "example": true,
+          "regression": true,
+          "first": [
+            false,
+            true,
+            true
+          ],
+          "repeat": [
+            false,
+            true,
+            true
+          ]
+        },
+        {
+          "kind": "hunk",
+          "startLine": 31,
+          "removed": 0,
+          "added": 3,
+          "sha256": "ae7a5a34ee47450c8bc6ebabf871055d9fbd11543990f380816441bbbe126bfc",
+          "example": false,
+          "regression": true,
+          "first": [
+            false,
+            false,
+            false
+          ],
+          "repeat": [
+            false,
+            false,
+            false
+          ]
+        }
+      ],
+      "qualified": false,
+      "fullCostMicros": 68074
+    }
+  },
+  "controls": {
+    "informed-sol": {
+      "publicPass": true,
+      "regression": true,
+      "publicObserved": "1.2.0",
+      "actual": [
+        "3.8.14-beta.4",
+        "4.12.8",
+        null
+      ],
+      "observed": [
+        true,
+        true,
+        true
+      ],
+      "repeat": [
+        true,
+        true,
+        true
+      ],
+      "repeatActual": [
+        "3.8.14-beta.4",
+        "4.12.8",
+        null
+      ]
+    },
+    "informed-astra": {
+      "publicPass": true,
+      "regression": true,
+      "publicObserved": "1.2.0",
+      "actual": [
+        "3.8.14-beta.4",
+        "4.12.8",
+        null
+      ],
+      "observed": [
+        true,
+        true,
+        true
+      ],
+      "repeat": [
+        true,
+        true,
+        true
+      ],
+      "repeatActual": [
+        "3.8.14-beta.4",
+        "4.12.8",
+        null
+      ]
+    }
+  },
+  "results": {
+    "sol": {
+      "hash": "f887ea1a7f0a8a3d7ec7ded156527f5818b015c3fc7b3f3e5d884c3f5fc9019a",
+      "scores": {
+        "original": {
+          "matched": 160,
+          "total": 192,
+          "sha256": "a79a84dd9d94820ec1a2ecbb80cc9f0ab27658c603406f1eaabc9ea0d74e70ff"
+        },
+        "transfer": {
+          "matched": 240,
+          "total": 336,
+          "sha256": "15ea5233d8058ff67ee816ca95067e4a4089aafe79fb9449da1567c73e76074b"
+        },
+        "additional": {
+          "matched": 256,
+          "total": 336,
+          "sha256": "ccbceeb03f3e9fbd30a62dcdaed858de28c042e7353d0a04da73946d7c9b9b97"
+        },
+        "options": {
+          "matched": 296,
+          "total": 420,
+          "sha256": "f2378a50f1861e73978c9f7a13103b6ec85820081ae1bdf88c5af668ae4cd5a2"
+        },
+        "fresh": {
+          "matched": 296,
+          "total": 420,
+          "sha256": "1bfcb601fd5ac1eed608091cb47dd207f1c568ea13c750974edbf9841d4d3414"
+        }
+      },
+      "suites": {
+        "inc": {
+          "pass": true,
+          "complete": true,
+          "passingGroups": 1,
+          "groups": 1
+        },
+        "truncate": {
+          "pass": false,
+          "complete": true,
+          "passingGroups": 0,
+          "groups": 2
+        }
+      }
+    },
+    "astra": {
+      "hash": "210eab35b976695d1657d79aeae8998b4a24cba00e6881c8d6c62b147ad3db06",
+      "scores": {
+        "original": {
+          "matched": 160,
+          "total": 192,
+          "sha256": "a79a84dd9d94820ec1a2ecbb80cc9f0ab27658c603406f1eaabc9ea0d74e70ff"
+        },
+        "transfer": {
+          "matched": 240,
+          "total": 336,
+          "sha256": "15ea5233d8058ff67ee816ca95067e4a4089aafe79fb9449da1567c73e76074b"
+        },
+        "additional": {
+          "matched": 256,
+          "total": 336,
+          "sha256": "ccbceeb03f3e9fbd30a62dcdaed858de28c042e7353d0a04da73946d7c9b9b97"
+        },
+        "options": {
+          "matched": 356,
+          "total": 420,
+          "sha256": "a83451c38353d8c2f60c5c18a86f44fb4780d8ee4cd6d36e3a83e4e0fc31557c"
+        },
+        "fresh": {
+          "matched": 356,
+          "total": 420,
+          "sha256": "15b6669de71d0b22642ca95a89cfe12ab3cb186495438a0ffb9da81c30d64a46"
+        }
+      },
+      "suites": {
+        "inc": {
+          "pass": true,
+          "complete": true,
+          "passingGroups": 1,
+          "groups": 1
+        },
+        "truncate": {
+          "pass": false,
+          "complete": true,
+          "passingGroups": 0,
+          "groups": 2
+        }
+      }
+    },
+    "precise": {
+      "hash": "0a247b3f390654500dfcd61afeaf6209beb87703fd766198e4298151d18dc1a1",
+      "scores": {
+        "original": {
+          "matched": 192,
+          "total": 192,
+          "sha256": "db55a4fb844d49ba19d10fa5d63f4818c4a5855feaee40332dbe6eaceb68fc41"
+        },
+        "transfer": {
+          "matched": 336,
+          "total": 336,
+          "sha256": "f659fbc57e759e5322514eb7473d090be74080a0839523505b3a233460ba34ed"
+        },
+        "additional": {
+          "matched": 336,
+          "total": 336,
+          "sha256": "f659fbc57e759e5322514eb7473d090be74080a0839523505b3a233460ba34ed"
+        },
+        "options": {
+          "matched": 336,
+          "total": 420,
+          "sha256": "9552bc2878f7a8ba06a8b7a5884506040d9e7a1952ef0acb953e098f7838bbee"
+        },
+        "fresh": {
+          "matched": 336,
+          "total": 420,
+          "sha256": "e5a6a1b3668d453ee20b5eb539ccd7a1a3c8d893d600ba5010a18bf8b393a3a0"
+        }
+      },
+      "suites": {
+        "inc": {
+          "pass": true,
+          "complete": true,
+          "passingGroups": 1,
+          "groups": 1
+        },
+        "truncate": {
+          "pass": true,
+          "complete": true,
+          "passingGroups": 2,
+          "groups": 2
+        }
+      }
+    },
+    "self-donor": {
+      "hash": "0a247b3f390654500dfcd61afeaf6209beb87703fd766198e4298151d18dc1a1",
+      "scores": {
+        "original": {
+          "matched": 192,
+          "total": 192,
+          "sha256": "db55a4fb844d49ba19d10fa5d63f4818c4a5855feaee40332dbe6eaceb68fc41"
+        },
+        "transfer": {
+          "matched": 336,
+          "total": 336,
+          "sha256": "f659fbc57e759e5322514eb7473d090be74080a0839523505b3a233460ba34ed"
+        },
+        "additional": {
+          "matched": 336,
+          "total": 336,
+          "sha256": "f659fbc57e759e5322514eb7473d090be74080a0839523505b3a233460ba34ed"
+        },
+        "options": {
+          "matched": 336,
+          "total": 420,
+          "sha256": "9552bc2878f7a8ba06a8b7a5884506040d9e7a1952ef0acb953e098f7838bbee"
+        },
+        "fresh": {
+          "matched": 336,
+          "total": 420,
+          "sha256": "e5a6a1b3668d453ee20b5eb539ccd7a1a3c8d893d600ba5010a18bf8b393a3a0"
+        }
+      },
+      "suites": {
+        "inc": {
+          "pass": true,
+          "complete": true,
+          "passingGroups": 1,
+          "groups": 1
+        },
+        "truncate": {
+          "pass": true,
+          "complete": true,
+          "passingGroups": 2,
+          "groups": 2
+        }
+      }
+    },
+    "astra-donor": {
+      "hash": "c33dbd4f36a001df59ed52f3294be4125b524757386bdb7fa098eb71ddcd20ed",
+      "scores": {
+        "original": {
+          "matched": 192,
+          "total": 192,
+          "sha256": "db55a4fb844d49ba19d10fa5d63f4818c4a5855feaee40332dbe6eaceb68fc41"
+        },
+        "transfer": {
+          "matched": 336,
+          "total": 336,
+          "sha256": "f659fbc57e759e5322514eb7473d090be74080a0839523505b3a233460ba34ed"
+        },
+        "additional": {
+          "matched": 336,
+          "total": 336,
+          "sha256": "f659fbc57e759e5322514eb7473d090be74080a0839523505b3a233460ba34ed"
+        },
+        "options": {
+          "matched": 420,
+          "total": 420,
+          "sha256": "6a687eecc1ce4deb4380d85d964af965f548aefa4942a93894462461b2ba12e6"
+        },
+        "fresh": {
+          "matched": 420,
+          "total": 420,
+          "sha256": "6a687eecc1ce4deb4380d85d964af965f548aefa4942a93894462461b2ba12e6"
+        }
+      },
+      "suites": {
+        "inc": {
+          "pass": true,
+          "complete": true,
+          "passingGroups": 1,
+          "groups": 1
+        },
+        "truncate": {
+          "pass": true,
+          "complete": true,
+          "passingGroups": 2,
+          "groups": 2
+        }
+      }
+    },
+    "sol-donor": {
+      "hash": "210eab35b976695d1657d79aeae8998b4a24cba00e6881c8d6c62b147ad3db06",
+      "scores": {
+        "original": {
+          "matched": 160,
+          "total": 192,
+          "sha256": "a79a84dd9d94820ec1a2ecbb80cc9f0ab27658c603406f1eaabc9ea0d74e70ff"
+        },
+        "transfer": {
+          "matched": 240,
+          "total": 336,
+          "sha256": "15ea5233d8058ff67ee816ca95067e4a4089aafe79fb9449da1567c73e76074b"
+        },
+        "additional": {
+          "matched": 256,
+          "total": 336,
+          "sha256": "ccbceeb03f3e9fbd30a62dcdaed858de28c042e7353d0a04da73946d7c9b9b97"
+        },
+        "options": {
+          "matched": 356,
+          "total": 420,
+          "sha256": "a83451c38353d8c2f60c5c18a86f44fb4780d8ee4cd6d36e3a83e4e0fc31557c"
+        },
+        "fresh": {
+          "matched": 356,
+          "total": 420,
+          "sha256": "15b6669de71d0b22642ca95a89cfe12ab3cb186495438a0ffb9da81c30d64a46"
+        }
+      },
+      "suites": {
+        "inc": {
+          "pass": true,
+          "complete": true,
+          "passingGroups": 1,
+          "groups": 1
+        },
+        "truncate": {
+          "pass": false,
+          "complete": true,
+          "passingGroups": 0,
+          "groups": 2
+        }
+      }
+    },
+    "informed-sol": {
+      "hash": "aa39197cec67d1c8b907162ac038591495f4285ea6c3a64a6bb1ca53c22c8efc",
+      "scores": {
+        "original": {
+          "matched": 192,
+          "total": 192,
+          "sha256": "db55a4fb844d49ba19d10fa5d63f4818c4a5855feaee40332dbe6eaceb68fc41"
+        },
+        "transfer": {
+          "matched": 336,
+          "total": 336,
+          "sha256": "f659fbc57e759e5322514eb7473d090be74080a0839523505b3a233460ba34ed"
+        },
+        "additional": {
+          "matched": 336,
+          "total": 336,
+          "sha256": "f659fbc57e759e5322514eb7473d090be74080a0839523505b3a233460ba34ed"
+        },
+        "options": {
+          "matched": 420,
+          "total": 420,
+          "sha256": "6a687eecc1ce4deb4380d85d964af965f548aefa4942a93894462461b2ba12e6"
+        },
+        "fresh": {
+          "matched": 420,
+          "total": 420,
+          "sha256": "6a687eecc1ce4deb4380d85d964af965f548aefa4942a93894462461b2ba12e6"
+        }
+      },
+      "suites": {
+        "inc": {
+          "pass": true,
+          "complete": true,
+          "passingGroups": 1,
+          "groups": 1
+        },
+        "truncate": {
+          "pass": true,
+          "complete": true,
+          "passingGroups": 2,
+          "groups": 2
+        }
+      }
+    },
+    "informed-astra": {
+      "hash": "4cc65c09edff0f8fa47ab01fb260e282d9adb6c4de216ec4de6f161c8fab2037",
+      "scores": {
+        "original": {
+          "matched": 192,
+          "total": 192,
+          "sha256": "db55a4fb844d49ba19d10fa5d63f4818c4a5855feaee40332dbe6eaceb68fc41"
+        },
+        "transfer": {
+          "matched": 336,
+          "total": 336,
+          "sha256": "f659fbc57e759e5322514eb7473d090be74080a0839523505b3a233460ba34ed"
+        },
+        "additional": {
+          "matched": 336,
+          "total": 336,
+          "sha256": "f659fbc57e759e5322514eb7473d090be74080a0839523505b3a233460ba34ed"
+        },
+        "options": {
+          "matched": 420,
+          "total": 420,
+          "sha256": "6a687eecc1ce4deb4380d85d964af965f548aefa4942a93894462461b2ba12e6"
+        },
+        "fresh": {
+          "matched": 420,
+          "total": 420,
+          "sha256": "6a687eecc1ce4deb4380d85d964af965f548aefa4942a93894462461b2ba12e6"
+        }
+      },
+      "suites": {
+        "inc": {
+          "pass": true,
+          "complete": true,
+          "passingGroups": 1,
+          "groups": 1
+        },
+        "truncate": {
+          "pass": true,
+          "complete": true,
+          "passingGroups": 2,
+          "groups": 2
+        }
+      }
+    }
+  }
+}
