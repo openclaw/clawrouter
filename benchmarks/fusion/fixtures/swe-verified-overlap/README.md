@@ -11,6 +11,8 @@ How much could choosing between two completed coding attempts improve issue reso
 
 Opus solved 372/500 (74.4%) and GPT solved 330/500 (66.0%). Choosing a correct patch whenever one exists would reach 388/500 (77.6%). Choosing perfectly would need access to the resolution label. The two trajectories together cost an estimated $655.06 across the 500 issues, compared with $360.62 for Opus and $294.44 for GPT alone.
 
+[Empty primary patch fallback](empty-patch.md) measures a single GPT retry only when Opus submits zero bytes.
+
 [Exact patch agreement](agreement.md) evaluates stopping after two identical older submissions instead of always running a third model.
 
 ## Can call counts identify a good switch?

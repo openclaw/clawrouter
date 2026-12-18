@@ -28,7 +28,7 @@ def digest(data):
 def heldout(models):
     issues = sorted(models["opus"])
     if len(issues) != 500 or any(sorted(rows) != issues for rows in models.values()):
-        raise ValueError("expected three submissions covering the same 500 issues")
+        raise ValueError("expected each submission to cover the same 500 issues")
     return [issue for issue in issues if hashlib.sha256(issue.encode()).digest()[0] % 2]
 
 
