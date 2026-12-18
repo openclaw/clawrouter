@@ -118,6 +118,11 @@ export function createGatewayTransport({ baseUrl, apiKey, fetcher = fetch,
       }
       const message = result.choices[0].message;
       const disposition = message.tool_calls || message.function_call ? 'paused' : responseDisposition(result);
+      if (disposition === 'truncated') {
+        const reasoningTokens = usage.completion_tokens_details?.reasoning_tokens;
+        metadata.truncation = { maxCompletionTokens: handle.maxCompletionTokens, completionTokens: usage.completion_tokens,
+          ...(reasoningTokens !== undefined ? { reasoningTokens } : {}) };
+      }
       return { model: handle.model, reportedModel: result.model, serviceTier: result.service_tier ?? nestedTier ?? null, usage,
         disposition, content: disposition === 'complete' ? result.choices[0].message.content : null,
         metadata: Object.freeze(metadata) };
