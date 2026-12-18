@@ -20,7 +20,7 @@ const hash = value => createHash('sha256').update(value).digest('hex');
 const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const count = value => Number.isSafeInteger(value) && value >= 0;
 const optionNames = ['maxCompletionTokens', 'reasoningEffort', 'deadlineMs', 'relocateUniqueSearch', 'completeLineIndentation', 'completePartialLineIndentation', 'recoverSearchLabels',
-  'editFormat', 'initialStrategy', 'initialOnly', 'preserveLineBoundaries', 'repairWorkerOnCompileFailure', 'repairWorkerOnTestFailure', 'repairWorkerOnAdmissionFailure', 'verifyCompletedWorkersOnTruncation', 'maxWorkerRepairs', 'workerRepairSource', 'workerRepairOriginalContext', 'requireCompilerVerification'];
+  'editFormat', 'initialStrategy', 'initialOnly', 'preserveLineBoundaries', 'repairWorkerOnCompileFailure', 'repairWorkerOnTestFailure', 'repairWorkerOnAdmissionFailure', 'verifyCompletedWorkersOnTruncation', 'maxWorkerRepairs', 'maxWorkerRepairRounds', 'workerRepairSource', 'workerRepairOriginalContext', 'requireCompilerVerification'];
 const configNames = ['version', 'root', 'files', 'contextFiles', 'workers', 'fallbackModel', 'workerRepairModel', 'workerRepairReasoningEffort',
   'instruction', 'expectedTests', 'budget', 'resumeFrom', 'verifierModule', 'options', 'nativeMessages', 'mentor', 'discovery', 'outputTokenFields', 'goDependencyContext', 'sequential'];
 const fail = code => { throw new Error(code); };
@@ -186,6 +186,8 @@ function validateConfig(config) {
     || config.options?.verifyCompletedWorkersOnTruncation !== undefined && typeof config.options.verifyCompletedWorkersOnTruncation !== 'boolean'
     || config.options?.maxWorkerRepairs !== undefined && (!Number.isSafeInteger(config.options.maxWorkerRepairs)
       || config.options.maxWorkerRepairs < 1 || config.options.maxWorkerRepairs > 8)
+    || config.options?.maxWorkerRepairRounds !== undefined && (!Number.isSafeInteger(config.options.maxWorkerRepairRounds)
+      || config.options.maxWorkerRepairRounds < 1 || config.options.maxWorkerRepairRounds > 3)
     || config.options !== undefined && (!object(config.options) || Object.keys(config.options).some(key => !optionNames.includes(key)))) {
     fail('invalid_scoped_config');
   }

@@ -223,6 +223,25 @@ The output directory contains:
 
 Standard output is a compact cost/pass summary. Exit status is nonzero for failure, interruption or a final rejected artifact. SIGINT and SIGTERM cancel work and wait for accounting and active verification; an uncooperative verifier can delay exit. The caller does not retry an existing directory, resume uncertain calls, apply files or reconcile provider invoices. Review the artifact and check its source digests before applying it. For a later campaign run, supply an updated `priorCostMicros`; this local ledger does not discover other clients' spending.
 
+## Successive worker repairs
+
+Set `options.maxWorkerRepairRounds` to an integer from 1 through 3 to allow
+fresh verification feedback to guide another repair round. The default is 1.
+`maxWorkerRepairs` limits workers selected within each round; it does not set
+the number of rounds.
+
+For example, combine `maxWorkerRepairRounds: 2`, `maxWorkerRepairs: 1`,
+`workerRepairSource: "candidate"`, `repairWorkerOnCompileFailure: true` and
+`requireCompilerVerification: true` to allow two compiler-guided rounds on the
+current candidate, selecting at most one worker per round.
+
+The verifier must identify an eligible failed worker. Each round is verified
+before another begins, and a passing candidate stops the loop early. Every
+request still needs its own budget reservation; allowing another round does
+not increase the job's budget. Set `initialOnly: true` to omit the final
+whole-task fallback. These options also work with an eligible `resumeFrom`
+job; sequential stage jobs do not accept worker-repair options.
+
 ## Live gateway qualification
 
 The published caller at `43b54bcb6b0d3fa0758d903bb501445bd5c07935` completed one authenticated run against a deployed ClawRouter gateway. It used two `openai/gpt-6-luna` workers at medium effort, a 512-token completion limit, the same model as an unused fallback, and a catalog fetched with the same service-scoped proxy key. A local verifier parsed the two JSON settings artifacts and checked their exact expected values without executing generated source.

@@ -56,6 +56,81 @@ function response(body, changes = {}) {
 const fetcher = async (_, options) => Response.json(response(JSON.parse(options.body)), {
   headers: {'x-clawrouter-upstream-provider': 'example'}});
 
+for (const rounds of [undefined, 1, 2, 3]) test('CLI bounds successive worker repairs at ' + (rounds ?? 'default'), async t => {
+  const f = await fixture(t, [
+    'export function verify(files, {expectedTests}) {',
+    '  const missing = files.find(file => file.content.trim() !== "gold");',
+    '  return {valid: true, compilerPassed: true, passed: !missing, assertions: expectedTests,',
+    '    ...(missing ? {workerRepair: {path: missing.path, feedback: "Change the current file to gold."}} : {})};',
+    '}',
+  ].join('\n'));
+  Object.assign(f.config.options, {initialOnly: true, workerRepairSource: 'candidate',
+    requireCompilerVerification: true, repairWorkerOnTestFailure: true, maxWorkerRepairs: 1,
+    ...(rounds === undefined ? {} : {maxWorkerRepairRounds: rounds})});
+  await writeJson(f.configPath, f.config);
+  let calls = 0;
+  const summary = await runScopedRepairFromConfig({...f, fetcher: async (_, options) => {
+    const body = JSON.parse(options.body), payload = response(body);
+    if (++calls > 2) {
+      const file = JSON.parse(body.messages[1].content).editableFiles[0];
+      payload.choices[0].message.content = JSON.stringify({edits: [
+        {path: file.path, startLine: 1, search: 'fixed\n', replace: 'gold\n'},
+      ]});
+    }
+    return Response.json(payload, {headers: {'x-clawrouter-upstream-provider': 'example'}});
+  }});
+  const passes = (rounds ?? 1) >= 2;
+  assert.equal(summary.passed, passes);
+  assert.equal(calls, passes ? 4 : 3);
+  assert.equal(summary.attempts, calls);
+  const result = await json(join(f.outputDirectory, 'result.json'));
+  assert.deepEqual(result.verifications.map(row => row.phase),
+    passes ? ['initial', 'worker-repair', 'worker-repair-2'] : ['initial', 'worker-repair']);
+  if (passes) assert.deepEqual(result.files.map(file => file.content), ['gold\n', 'gold\n']);
+  assert.equal(await readFile(join(f.root, 'repo/a.txt'), 'utf8'), 'broken\n');
+});
+
+test('CLI rejects invalid repair-round limits before output or spending', async t => {
+  for (const maxWorkerRepairRounds of [0, 4, 1.5, '2', null]) {
+    const f = await fixture(t);
+    f.config.options.maxWorkerRepairRounds = maxWorkerRepairRounds;
+    await writeJson(f.configPath, f.config);
+    await assert.rejects(runScopedRepairFromConfig({...f, fetcher: () => assert.fail('no dispatch')}), /invalid_scoped_config/);
+    await assert.rejects(readFile(join(f.outputDirectory, 'ledger.json')), {code: 'ENOENT'});
+  }
+});
+
+test('CLI resumes two repair rounds without regenerating initial workers', async t => {
+  const f = await retainedResumeFixture(t);
+  Object.assign(f.config.options, {maxWorkerRepairRounds: 2, maxWorkerRepairs: 1,
+    requireCompilerVerification: true, repairWorkerOnTestFailure: true});
+  await writeJson(f.configPath, f.config);
+  await writeFile(join(f.root, 'verify.mjs'), [
+    'export function verify(files, {expectedTests}) {',
+    '  const missing = files.find(file => file.content.trim() !== "gold");',
+    '  return {valid: true, compilerPassed: true, passed: !missing, assertions: expectedTests,',
+    '    ...(missing ? {workerRepair: {path: missing.path, feedback: "Change the current file to gold."}} : {})};',
+    '}',
+  ].join('\n'));
+  let calls = 0;
+  const summary = await runScopedRepairFromConfig({...f, fetcher: async (_, options) => {
+    calls++;
+    const body = JSON.parse(options.body), payload = response(body);
+    const file = JSON.parse(body.messages[1].content).editableFiles[0];
+    payload.choices[0].message.content = JSON.stringify({edits: [
+      {path: file.path, startLine: 1, search: 'fixed\n', replace: 'gold\n'},
+    ]});
+    return Response.json(payload, {headers: {'x-clawrouter-upstream-provider': 'example'}});
+  }});
+  assert.equal(summary.passed, true);
+  assert.equal(summary.resumed, true);
+  assert.equal(calls, 2);
+  assert.equal(summary.attempts, 2);
+  const result = await json(join(f.outputDirectory, 'result.json'));
+  assert.deepEqual(result.files.map(file => file.content), ['gold\n', 'gold\n']);
+  assert.deepEqual(result.verifications.map(row => row.phase), ['initial', 'worker-repair', 'worker-repair-2']);
+});
+
 test('CLI forwards original context to candidate repairs without changing source files', async t => {
   const f = await fixture(t, `export function verify(files, {phase, expectedTests}) {
     return {valid: true, assertions: expectedTests, passed: phase === 'worker-repair',
