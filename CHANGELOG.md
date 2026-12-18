@@ -8,6 +8,8 @@
 
 ## Unreleased
 
+- Report whether a Fusion repair benchmark registered, collected and exercised a named pytest test.
+
 - Report worker-raised Python memory errors and the configured address-space limit in local Fusion benchmark results.
 
 - Compare same-model and cross-provider retries on five matched SWE-rebench attempts per issue.
