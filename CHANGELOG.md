@@ -8,8 +8,6 @@
 
 ## Unreleased
 
-- Compare what each frontier patch repairs or preserves when both fail a SWE-bench Verified issue.
-
 - Replay paired frontier Fusion repairs on a Pydantic CLI issue and check the parser state separately from its final output.
 
 - Report whether a Fusion repair benchmark registered, collected and exercised a named pytest test.
@@ -31,6 +29,8 @@
 - Replay selective GPT–Claude escalation using the relative call counts of completed attempts and include the cost of rejected challengers.
 
 - Compare mechanically combined frontier patches with solo writers given the same public examples.
+
+- Compare what each frontier patch repairs or preserves when both fail a SWE-bench Verified issue.
 
 - Replay frontier repairs against the user's dataclass examples, existing repository tests and the published benchmark.
 
