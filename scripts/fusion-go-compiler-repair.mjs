@@ -15,7 +15,7 @@ export function repairGoRedeclaration({ files, editPaths, diagnostics }) {
     if (!file || typeof file.path !== 'string' || typeof file.content !== 'string' || byPath.has(file.path)) return null;
     byPath.set(file.path, file);
   }
-  const changes = [], seen = new Set(), lines = new Map();
+  const changes = [], seen = new Map(), lines = new Map();
   for (const message of diagnostics.split('\n')) {
     if (message === '' || message.startsWith('# ')) continue;
     const match = message.match(/^([^:\r\n]+):([1-9]\d*):([1-9]\d*): no new variables on left side of :=$/);
@@ -24,7 +24,14 @@ export function repairGoRedeclaration({ files, editPaths, diagnostics }) {
     const path = diagnosticPath.replace(/^\.\//, '');
     const line = Number(lineText), column = Number(columnText);
     if (!allowed.has(path) || !byPath.has(path) || !Number.isSafeInteger(line)
-      || !Number.isSafeInteger(column) || seen.has(`${path}:${line}`) || changes.length === 8) return null;
+      || !Number.isSafeInteger(column)) return null;
+    const location = `${path}:${line}`;
+    // A package can be compiled again by dependent test packages.
+    if (seen.has(location)) {
+      if (seen.get(location) !== column) return null;
+      continue;
+    }
+    if (changes.length === 8) return null;
     if (!lines.has(path)) lines.set(path, byPath.get(path).content.split('\n'));
     const sourceLines = lines.get(path);
     if (line > sourceLines.length) return null;
@@ -33,7 +40,7 @@ export function repairGoRedeclaration({ files, editPaths, diagnostics }) {
     const lhs = bytes.subarray(0, column - 1).toString().match(/^[\t ]*([A-Za-z_][A-Za-z0-9_]*)[\t ]*$/);
     if (!lhs || lhs[1] === '_') return null;
     sourceLines[line - 1] = Buffer.concat([bytes.subarray(0, column - 1), bytes.subarray(column)]).toString();
-    seen.add(`${path}:${line}`); changes.push({ path, line, column });
+    seen.set(location, column); changes.push({ path, line, column });
   }
   if (!changes.length) return null;
   return {
