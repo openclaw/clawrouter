@@ -1,0 +1,445 @@
+{
+  "models": {
+    "astra": "openai/gpt-6.3-astra",
+    "sol": "openai/gpt-6.1-sol"
+  },
+  "calls": [
+    {
+      "id": "astra-draft",
+      "model": "openai/gpt-6.3-astra",
+      "costMicros": 85904,
+      "reservationMicros": 509560,
+      "disposition": "complete",
+      "inputTokens": 1417,
+      "outputTokens": 1440,
+      "upstream": "gpt-6.3-astra"
+    },
+    {
+      "id": "astra-review-astra",
+      "model": "openai/gpt-6.3-astra",
+      "costMicros": 69164,
+      "reservationMicros": 730880,
+      "disposition": "complete",
+      "inputTokens": 2878,
+      "outputTokens": 291,
+      "upstream": "gpt-6.3-astra",
+      "findingsCount": 2
+    },
+    {
+      "id": "astra-revision-astra",
+      "model": "openai/gpt-6.3-astra",
+      "costMicros": 119744,
+      "reservationMicros": 769640,
+      "disposition": "complete",
+      "inputTokens": 3119,
+      "outputTokens": 1435,
+      "upstream": "gpt-6.3-astra"
+    },
+    {
+      "id": "sol-draft",
+      "model": "openai/gpt-6.1-sol",
+      "costMicros": 19511,
+      "reservationMicros": 566430,
+      "disposition": "complete",
+      "inputTokens": 1417,
+      "outputTokens": 1597,
+      "upstream": "gpt-6.1-sol"
+    },
+    {
+      "id": "sol-review-sol",
+      "model": "openai/gpt-6.1-sol",
+      "costMicros": 9246,
+      "reservationMicros": 730740,
+      "disposition": "complete",
+      "inputTokens": 2855,
+      "outputTokens": 211,
+      "upstream": "gpt-6.1-sol",
+      "findingsCount": 0
+    },
+    {
+      "id": "sol-revision-sol",
+      "model": "openai/gpt-6.1-sol",
+      "costMicros": 21126,
+      "reservationMicros": 725730,
+      "disposition": "complete",
+      "inputTokens": 2831,
+      "outputTokens": 1405,
+      "upstream": "gpt-6.1-sol"
+    },
+    {
+      "id": "astra-review-sol",
+      "model": "openai/gpt-6.1-sol",
+      "costMicros": 11704,
+      "reservationMicros": 732420,
+      "disposition": "complete",
+      "inputTokens": 2878,
+      "outputTokens": 451,
+      "upstream": "gpt-6.1-sol",
+      "findingsCount": 1
+    },
+    {
+      "id": "sol-review-astra",
+      "model": "openai/gpt-6.3-astra",
+      "costMicros": 63424,
+      "reservationMicros": 728640,
+      "disposition": "complete",
+      "inputTokens": 2855,
+      "outputTokens": 159,
+      "upstream": "gpt-6.3-astra",
+      "findingsCount": 1
+    },
+    {
+      "id": "astra-revision-sol",
+      "model": "openai/gpt-6.3-astra",
+      "costMicros": 115724,
+      "reservationMicros": 748160,
+      "disposition": "complete",
+      "inputTokens": 2998,
+      "outputTokens": 1395,
+      "upstream": "gpt-6.3-astra"
+    },
+    {
+      "id": "sol-revision-astra",
+      "model": "openai/gpt-6.1-sol",
+      "costMicros": 23971,
+      "reservationMicros": 744570,
+      "disposition": "complete",
+      "inputTokens": 2957,
+      "outputTokens": 1658,
+      "upstream": "gpt-6.1-sol"
+    }
+  ],
+  "candidates": {
+    "astra-draft": {
+      "base": "parent",
+      "sha256": "8377fa196d75234d548691168ccbba0ca8edfa200a54ee9f1f0c01b6ff12c622",
+      "edits": [
+        {
+          "path": "index.js",
+          "startLine": 65,
+          "endLine": 66,
+          "replace": "\n  const cloneProtoObject = options && typeof options.cloneProtoObject === 'function'\n    ? options.cloneProtoObject\n    : null\n\n  function isProtoObject (value) {\n    const proto = Object.getPrototypeOf(value)\n    return proto !== null && proto !== Object.prototype\n  }\n\n  function isMergeableObject (value) {\n"
+        },
+        {
+          "path": "index.js",
+          "startLine": 82,
+          "endLine": 88,
+          "replace": "  function clone (entry) {\n    if (!isMergeableObject(entry)) {\n      return entry\n    } else if (Array.isArray(entry)) {\n      return cloneArray(entry)\n    } else if (cloneProtoObject && isProtoObject(entry)) {\n      return cloneProtoObject(entry)\n    } else {\n      return cloneObject(entry)\n    }\n  }\n"
+        },
+        {
+          "path": "index.js",
+          "startLine": 122,
+          "endLine": 123,
+          "replace": "      return clone(source)\n    } else if (cloneProtoObject && isMergeableObject(source) && (isProtoObject(source) || isProtoObject(target))) {\n      return clone(source)\n    } else {\n"
+        }
+      ],
+      "scores": {
+        "public": [
+          true,
+          true,
+          true
+        ],
+        "custom": 64,
+        "ordinary": 11,
+        "sameKey": 64,
+        "original": 52,
+        "updated": 59,
+        "originalFiles": 4,
+        "updatedFiles": 6,
+        "mixedValues": 510,
+        "mixedBoth": 510,
+        "tripleValues": 364,
+        "tripleBoth": 324
+      }
+    },
+    "astra-revision-astra": {
+      "base": "astra-draft",
+      "sha256": "6fa908cb34907e23a3485706548e2cd9b991cde0c78001334c5b79911f5336c7",
+      "edits": [
+        {
+          "path": "index.js",
+          "startLine": 71,
+          "endLine": 73,
+          "replace": "    const proto = Object.getPrototypeOf(value)\n    return proto !== null && Object.getPrototypeOf(proto) !== null\n  }\n"
+        },
+        {
+          "path": "index.js",
+          "startLine": 135,
+          "endLine": 138,
+          "replace": "      return clone(source)\n    } else if (cloneProtoObject && isMergeableObject(source) && isProtoObject(source)) {\n      return cloneProtoObject(source)\n    } else {\n"
+        }
+      ],
+      "scores": {
+        "public": [
+          true,
+          true,
+          true
+        ],
+        "custom": 64,
+        "ordinary": 11,
+        "sameKey": 64,
+        "original": 52,
+        "updated": 59,
+        "originalFiles": 4,
+        "updatedFiles": 6,
+        "mixedValues": 514,
+        "mixedBoth": 514,
+        "tripleValues": 370,
+        "tripleBoth": 324
+      }
+    },
+    "sol-draft": {
+      "base": "parent",
+      "sha256": "46855277cef54ec2c2e12070f721da0133ad4835fc0e06e248feb453964d788d",
+      "edits": [
+        {
+          "path": "index.js",
+          "startLine": 77,
+          "endLine": 78,
+          "replace": "\n  const cloneProtoObject = options && typeof options.cloneProtoObject === 'function'\n    ? options.cloneProtoObject\n    : null\n\n  function isProtoObject (value) {\n    const prototype = Object.getPrototypeOf(value)\n    return prototype !== null && prototype !== Object.prototype\n  }\n\n  const mergeArray = options && typeof options.mergeArray === 'function'\n"
+        },
+        {
+          "path": "index.js",
+          "startLine": 85,
+          "endLine": 87,
+          "replace": "        ? cloneArray(entry)\n        : cloneProtoObject && isProtoObject(entry)\n          ? cloneProtoObject(entry)\n          : cloneObject(entry)\n      : entry\n"
+        },
+        {
+          "path": "index.js",
+          "startLine": 122,
+          "endLine": 123,
+          "replace": "      return clone(source)\n    } else if (cloneProtoObject && isMergeableObject(source) && isProtoObject(source)) {\n      return cloneProtoObject(source)\n    } else {\n"
+        }
+      ],
+      "scores": {
+        "public": [
+          true,
+          true,
+          true
+        ],
+        "custom": 64,
+        "ordinary": 11,
+        "sameKey": 64,
+        "original": 52,
+        "updated": 59,
+        "originalFiles": 4,
+        "updatedFiles": 6,
+        "mixedValues": 514,
+        "mixedBoth": 514,
+        "tripleValues": 370,
+        "tripleBoth": 324
+      }
+    },
+    "sol-revision-sol": {
+      "base": "sol-draft",
+      "sha256": "46855277cef54ec2c2e12070f721da0133ad4835fc0e06e248feb453964d788d",
+      "edits": [],
+      "scores": {
+        "public": [
+          true,
+          true,
+          true
+        ],
+        "custom": 64,
+        "ordinary": 11,
+        "sameKey": 64,
+        "original": 52,
+        "updated": 59,
+        "originalFiles": 4,
+        "updatedFiles": 6,
+        "mixedValues": 514,
+        "mixedBoth": 514,
+        "tripleValues": 370,
+        "tripleBoth": 324
+      }
+    },
+    "astra-revision-sol": {
+      "base": "astra-draft",
+      "sha256": "8b8fa7150a472ee7470658832bc5c82042d343a336f8bc7db4a2b198cbcd5f1e",
+      "edits": [
+        {
+          "path": "index.js",
+          "startLine": 135,
+          "endLine": 138,
+          "replace": "      return clone(source)\n    } else if (cloneProtoObject && isMergeableObject(source) && isProtoObject(source)) {\n      return cloneProtoObject(source)\n    } else {\n"
+        }
+      ],
+      "scores": {
+        "public": [
+          true,
+          true,
+          true
+        ],
+        "custom": 64,
+        "ordinary": 11,
+        "sameKey": 64,
+        "original": 52,
+        "updated": 59,
+        "originalFiles": 4,
+        "updatedFiles": 6,
+        "mixedValues": 514,
+        "mixedBoth": 514,
+        "tripleValues": 370,
+        "tripleBoth": 324
+      }
+    },
+    "sol-revision-astra": {
+      "base": "sol-draft",
+      "sha256": "f1845a3a0f418a6952f57bcf20252570481ef6d261d6879b229e5bd5dd6a86f8",
+      "edits": [
+        {
+          "path": "index.js",
+          "startLine": 81,
+          "endLine": 85,
+          "replace": "\n  const functionToString = Function.prototype.toString\n  const objectConstructorString = functionToString.call(Object)\n\n  function isProtoObject (value) {\n    const prototype = Object.getPrototypeOf(value)\n    if (prototype === null || prototype === Object.prototype) {\n      return false\n    }\n\n    // Recognize plain records from other realms without treating application\n    // class instances as plain records.\n    const descriptor = Object.getOwnPropertyDescriptor(prototype, 'constructor')\n    return !(\n      descriptor &&\n      typeof descriptor.value === 'function' &&\n      functionToString.call(descriptor.value) === objectConstructorString\n    )\n  }\n"
+        }
+      ],
+      "scores": {
+        "public": [
+          true,
+          true,
+          true
+        ],
+        "custom": 64,
+        "ordinary": 11,
+        "sameKey": 64,
+        "original": 52,
+        "updated": 59,
+        "originalFiles": 4,
+        "updatedFiles": 6,
+        "mixedValues": 514,
+        "mixedBoth": 514,
+        "tripleValues": 370,
+        "tripleBoth": 324
+      }
+    }
+  },
+  "controls": {
+    "parent": {
+      "public": [
+        false,
+        true,
+        false
+      ],
+      "custom": 0,
+      "ordinary": 9,
+      "sameKey": 0,
+      "original": 52,
+      "updated": 56,
+      "originalFiles": 4,
+      "updatedFiles": 5,
+      "mixedValues": 482,
+      "mixedBoth": 482,
+      "tripleValues": 334,
+      "tripleBoth": 172
+    },
+    "revision": {
+      "public": [
+        true,
+        true,
+        true
+      ],
+      "custom": 64,
+      "ordinary": 11,
+      "sameKey": 64,
+      "original": 52,
+      "updated": 59,
+      "originalFiles": 4,
+      "updatedFiles": 6,
+      "mixedValues": 600,
+      "mixedBoth": 600,
+      "tripleValues": 500,
+      "tripleBoth": 500
+    }
+  },
+  "policies": [
+    {
+      "writer": "astra",
+      "reviewer": "astra",
+      "draft": "astra-draft",
+      "review": "astra-review-astra",
+      "revision": "astra-revision-astra",
+      "selected": "astra-revision-astra",
+      "retainOnTie": "astra-draft",
+      "costMicros": 274812,
+      "values": {
+        "rescued": 14,
+        "regressed": 8
+      },
+      "both": {
+        "rescued": 8,
+        "regressed": 8
+      }
+    },
+    {
+      "writer": "astra",
+      "reviewer": "sol",
+      "draft": "astra-draft",
+      "review": "astra-review-sol",
+      "revision": "astra-revision-sol",
+      "selected": "astra-revision-sol",
+      "retainOnTie": "astra-draft",
+      "costMicros": 213332,
+      "values": {
+        "rescued": 14,
+        "regressed": 8
+      },
+      "both": {
+        "rescued": 8,
+        "regressed": 8
+      }
+    },
+    {
+      "writer": "sol",
+      "reviewer": "astra",
+      "draft": "sol-draft",
+      "review": "sol-review-astra",
+      "revision": "sol-revision-astra",
+      "selected": "sol-revision-astra",
+      "retainOnTie": "sol-draft",
+      "costMicros": 106906,
+      "values": {
+        "rescued": 0,
+        "regressed": 0
+      },
+      "both": {
+        "rescued": 0,
+        "regressed": 0
+      }
+    },
+    {
+      "writer": "sol",
+      "reviewer": "sol",
+      "draft": "sol-draft",
+      "review": "sol-review-sol",
+      "revision": "sol-revision-sol",
+      "selected": "sol-revision-sol",
+      "retainOnTie": "sol-draft",
+      "costMicros": 49883,
+      "values": {
+        "rescued": 0,
+        "regressed": 0
+      },
+      "both": {
+        "rescued": 0,
+        "regressed": 0
+      }
+    }
+  ],
+  "settledMicros": 539518,
+  "unsettledReservationMicros": 0,
+  "soloOverlap": {
+    "values": {
+      "bothPassed": 356,
+      "onlyAstra": 8,
+      "onlySol": 14,
+      "neither": 122
+    },
+    "both": {
+      "bothPassed": 316,
+      "onlyAstra": 8,
+      "onlySol": 8,
+      "neither": 168
+    }
+  }
+}

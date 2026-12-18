@@ -60,3 +60,7 @@ After all ten model outputs were sealed, an additional differential check compar
 | Luna on original after disclosing the Buffer example | 514 | 514 |
 
 One specific difference occurs with a plain record on the left and a Buffer on the right. With the identity hook, the follow-up Luna output differs from upstream. Its 59/59 upstream package score and 64/64 same-key Buffer score therefore describe a narrower behavior. The 600 combinations characterize compatibility with this pinned revision. They have no production frequency weighting. The `--collisions` replay checks these outcomes for all thirteen source artifacts, including the compile failure.
+
+## Large-model review
+
+Run the same replay command with `--frontier` as its final argument to check the large-model drafts and review policies. Supply the TAP dependency directory before the flag to run both upstream suites. The replay reconstructs each source from the exact parent or writer draft, then measures each review against that same writer's starting point. [Experiment and results](./frontier/README.md)
