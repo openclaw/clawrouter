@@ -26,6 +26,17 @@ Candidate thresholds were never, always, or at least 10, 20, 40, 80 or 160 calls
 
 This is a replay of two independent historical runs. It cannot measure a writer revising a patch after feedback, an early timeout, cache reuse, or the cost and reliability of judging the patches. The summaries provide terminal outcomes and omit failure causes.
 
+## Apply a fallback to SWE-bench predictions
+
+When a completed coding attempt submits an empty string for `model_patch`, the file tool plans one independent attempt for that issue. Run it from the repository root. The first command prints a JSON array of issue IDs in primary order. Run your fallback model on those IDs and save its predictions to `retry.jsonl`. The second command writes one complete SWE-bench JSONL submission under the supplied run name.
+
+```sh
+node scripts/fusion-swe-patch-fallback.mjs plan primary.jsonl > retry-ids.json
+node scripts/fusion-swe-patch-fallback.mjs apply primary.jsonl retry.jsonl fused-run > fused.jsonl
+```
+
+Each prediction needs a unique `instance_id` and an explicit `model_patch`. A null patch or a whitespace-only string stays with the primary. A missing field fails validation. Apply preserves primary issue order and copies each selected record, including extra fields. It sets `model_name_or_path` on every row so the evaluator sees one named run. An existing full fallback submission also works. Its extra predictions are ignored after validation. A missing required fallback or duplicate ID fails before any submission rows are printed. Use an empty retry file when the plan is empty. Both commands run locally and make no model requests.
+
 ## Reproduce
 
 Download the two linked `per_instance_details.json` files as `opus.json` and `gpt.json`, then run the command below. The replay verifies both SHA-256 digests, reads the per-issue labels and costs, and prints the full comparison. It uses only the Python standard library. [Opus submission data](https://raw.githubusercontent.com/SWE-bench/experiments/40f164d5b8f1d249bf95a6df8b74b577fd8e519d/evaluation/verified/20251124_mini-v1.16.0_claude-opus-4-5-20251101/per_instance_details.json) · [GPT submission data](https://raw.githubusercontent.com/SWE-bench/experiments/40f164d5b8f1d249bf95a6df8b74b577fd8e519d/evaluation/verified/20251124_mini-v1.16.0_gpt-5.1-codex/per_instance_details.json)
