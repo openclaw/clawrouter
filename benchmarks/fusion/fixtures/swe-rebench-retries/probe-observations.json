@@ -1,0 +1,559 @@
+{
+  "issues": {
+    "sqlfluff__sqlfluff-7615": {
+      "checks": [
+        "control/literal",
+        "control/plain-column",
+        "target/reported",
+        "target/tight-cast"
+      ],
+      "attempts": [
+        {
+          "model": "opus",
+          "draw": 0,
+          "trajectory": "3132e265-26e3-453b-bac0-72fb82e858c9",
+          "patch_sha256": "13b6082e68066af7684dcd9d78ef8f19f4f8553621588556738adbaac83faba3",
+          "passed": "1111",
+          "resolved": false
+        },
+        {
+          "model": "opus",
+          "draw": 1,
+          "trajectory": "7a55aabd-4ae8-4dc6-958b-6cfe0b00460e",
+          "patch_sha256": "7c40a46cb4adf903919a4777510d93c96949ce4d73bc13589ac9feb5060b81d9",
+          "passed": "1111",
+          "resolved": true
+        },
+        {
+          "model": "opus",
+          "draw": 2,
+          "trajectory": "ec41b0ed-db79-420b-9fb2-12fca63afc17",
+          "patch_sha256": "a7d2fa4451f6a09a25c2d2fe269299787a62ec35f53306032d9fe926d9f16f05",
+          "passed": "1111",
+          "resolved": false
+        },
+        {
+          "model": "opus",
+          "draw": 3,
+          "trajectory": "8cce095b-4bee-4e93-b4b0-3c0383a80b9c",
+          "patch_sha256": "e5f75b5569ad50f3c25fd15535c895e462ab1ccf989f77caa8e42a427e4e51e7",
+          "passed": "1111",
+          "resolved": false
+        },
+        {
+          "model": "opus",
+          "draw": 4,
+          "trajectory": "5b661ea0-d844-4432-8e6b-5cdc48268ca0",
+          "patch_sha256": "cd36577d6ae28e273745a0bf17d4d7ca01e4129746579021674231c23a8adf9e",
+          "passed": "1111",
+          "resolved": true
+        },
+        {
+          "model": "sol",
+          "draw": 0,
+          "trajectory": "7e600770-dedf-4b49-8872-7674125e091e",
+          "patch_sha256": "bcc520b64456d2589c0bd1834f51236089c4f6544830305f929d88d1515598c9",
+          "passed": "1111",
+          "resolved": false
+        },
+        {
+          "model": "sol",
+          "draw": 1,
+          "trajectory": "3cd940a7-8de5-450e-a812-d577264ebae5",
+          "patch_sha256": "b7f6ca4792623e47c87494b2c4813586e5e4af6ec75806b09d4d22940d5e1ee8",
+          "passed": "1111",
+          "resolved": false
+        },
+        {
+          "model": "sol",
+          "draw": 2,
+          "trajectory": "1a2d636a-a9cd-4066-bb7f-e19916caaf36",
+          "patch_sha256": "8509a2dad60149251e6058dd820ff2d5a56922739006349d045403d458169f9c",
+          "passed": "1111",
+          "resolved": false
+        },
+        {
+          "model": "sol",
+          "draw": 3,
+          "trajectory": "6a6a8489-0ee5-48bc-9be6-9f62d8cb3e19",
+          "patch_sha256": "87f7dc29c85c91a8ecf4eb5368b5a19a73f549a8595c36782d9cff8179d9e7c7",
+          "passed": "1111",
+          "resolved": false
+        },
+        {
+          "model": "sol",
+          "draw": 4,
+          "trajectory": "92d6344e-0ad0-4f83-b2d2-d6b01a59e543",
+          "patch_sha256": "5934a97b22cbf7435749d1a0ab36833e48888b839c8dc0a77da1bb144fa67c34",
+          "passed": "1111",
+          "resolved": false
+        }
+      ]
+    },
+    "sqlfluff__sqlfluff-7617": {
+      "checks": [
+        "control/clean",
+        "control/missing",
+        "control/ordinary-violation",
+        "target/reported-layout",
+        "target/two-names"
+      ],
+      "attempts": [
+        {
+          "model": "opus",
+          "draw": 0,
+          "trajectory": "5a395d8a-443e-48f4-b398-54acbcb89f6c",
+          "patch_sha256": "6552de2a4d9a95a9b8b15af143312704a3ea9cd3404b1a7b5602611bcc0131e7",
+          "passed": "11111",
+          "resolved": false
+        },
+        {
+          "model": "opus",
+          "draw": 1,
+          "trajectory": "bb10508a-df86-48b1-93f4-ed50a96c3292",
+          "patch_sha256": "c4cc10d5585c71a01aaa9183af09e8c5937a752e436d50d05e7885251e19d34b",
+          "passed": "11111",
+          "resolved": true
+        },
+        {
+          "model": "opus",
+          "draw": 2,
+          "trajectory": "84c48ee1-3be2-4828-8a4d-1afede4c3c23",
+          "patch_sha256": "f9c992ec7cc9fc2ccbedd65ed44e4684fc766ebd64ee1927bd2e93ab4b783ca4",
+          "passed": "11111",
+          "resolved": false
+        },
+        {
+          "model": "opus",
+          "draw": 3,
+          "trajectory": "30595acf-96ad-487f-b5c7-2d5054ac207c",
+          "patch_sha256": "aa4a23f6ef99c23a8315590f697b9f7abfb59ed4a24f3512f076421a95d408c4",
+          "passed": "11111",
+          "resolved": true
+        },
+        {
+          "model": "opus",
+          "draw": 4,
+          "trajectory": "755050f8-844a-49da-8163-0c6e19bed0a1",
+          "patch_sha256": "7c8402e1adcfaf7779a569230a3c5dd2f3b0a48c9ef4bcbfc451a76962496330",
+          "passed": "11111",
+          "resolved": false
+        },
+        {
+          "model": "sol",
+          "draw": 0,
+          "trajectory": "ef0c64be-2494-4a42-809b-a6f231096fa4",
+          "patch_sha256": "32e3443962adb83fd022a5d3f1d66ec470af15abb2844b994591cc16b90207ae",
+          "passed": "11111",
+          "resolved": true
+        },
+        {
+          "model": "sol",
+          "draw": 1,
+          "trajectory": "977df90d-d71e-4582-b965-a754dd26df69",
+          "patch_sha256": "cdd7daed97daf86b30a2452113d011b922945ba44ab6de048f15f5298ad0b171",
+          "passed": "11111",
+          "resolved": true
+        },
+        {
+          "model": "sol",
+          "draw": 2,
+          "trajectory": "846ec8ad-0b32-48c3-a802-6c6ce3245f8b",
+          "patch_sha256": "178a00e48f009bf5fd2283fa47357ab07b4d01d9f940d65584a90bcb16a7fb8b",
+          "passed": "11111",
+          "resolved": false
+        },
+        {
+          "model": "sol",
+          "draw": 3,
+          "trajectory": "e8eb69a5-d84f-41d5-a7fc-c5e768986f24",
+          "patch_sha256": "653ac32d222425e69c7a06bb7fb8f13019d9847809990405637340fe7a75a96b",
+          "passed": "11111",
+          "resolved": false
+        },
+        {
+          "model": "sol",
+          "draw": 4,
+          "trajectory": "c4ec194e-53b9-4a2c-a552-50230516f552",
+          "patch_sha256": "bcb0b0d246bb168a26bfedd74e3a685ba7c536621a159c2aa1dca526e601c945",
+          "passed": "11111",
+          "resolved": false
+        }
+      ]
+    },
+    "sqlfluff__sqlfluff-7622": {
+      "checks": [
+        "control/bare",
+        "control/keep-preferred",
+        "control/lint-only",
+        "control/other-dialect",
+        "target/backticks",
+        "target/convert-to-backtick",
+        "target/convert-to-double",
+        "target/default",
+        "target/invalid"
+      ],
+      "attempts": [
+        {
+          "model": "opus",
+          "draw": 0,
+          "trajectory": "3880c53c-a497-43f8-9d99-adaa5061103e",
+          "patch_sha256": "4b383cc6e0446844f3602e4e4942dedda3a883ad0df7724e5db3dddc59d5a99e",
+          "passed": "111100010",
+          "resolved": false
+        },
+        {
+          "model": "opus",
+          "draw": 1,
+          "trajectory": "2c8ca195-f963-43e9-9eaf-7cadde70df84",
+          "patch_sha256": "7a1ec781a0a044be8027ee1804122574d33367aa96c0a7007b46d67e593cde69",
+          "passed": "111100010",
+          "resolved": false
+        },
+        {
+          "model": "opus",
+          "draw": 2,
+          "trajectory": "996e3196-476b-4803-9293-511e924ac17e",
+          "patch_sha256": "783e25d583df92af32c96fa6fe8cb047262e51b9ca0763bd8b0cd7aaf7496a0f",
+          "passed": "111100010",
+          "resolved": false
+        },
+        {
+          "model": "opus",
+          "draw": 3,
+          "trajectory": "c0953d0e-5b20-4f74-a5fc-77fcb0bc613f",
+          "patch_sha256": "adbfc01df07f747880f45566a6e74532f4c7b1e52f4525121b3427a76bb95250",
+          "passed": "111100010",
+          "resolved": false
+        },
+        {
+          "model": "opus",
+          "draw": 4,
+          "trajectory": "eaeed52c-a8a7-4df5-a054-a920fd30e42a",
+          "patch_sha256": "d88c30c1607194df42b5b21f41f48c4053237254f48e1aab31583acaa615ce4a",
+          "passed": "111100010",
+          "resolved": false
+        },
+        {
+          "model": "sol",
+          "draw": 0,
+          "trajectory": "fa292919-7416-4a5a-a233-74c5a2317fc6",
+          "patch_sha256": "1bfcd3d79e428ac58b1f587eec61c0b26009b549589a57d0d9cd46d80bd2a3ea",
+          "passed": "111100010",
+          "resolved": false
+        },
+        {
+          "model": "sol",
+          "draw": 1,
+          "trajectory": "dd5f327a-780c-46f2-9f6b-9befff21ac7a",
+          "patch_sha256": "9518f6f43c6c1f317935d310957a01873391795b70f7fd39d06dd40b28bb5649",
+          "passed": "111100010",
+          "resolved": false
+        },
+        {
+          "model": "sol",
+          "draw": 2,
+          "trajectory": "4d75961c-3736-46bf-ad97-d9f82e1c7027",
+          "patch_sha256": "8dbe460959f38567af34f4fe0eda06c6348fe5a2ec263dee2070fad5ec582f5a",
+          "passed": "111100010",
+          "resolved": false
+        },
+        {
+          "model": "sol",
+          "draw": 3,
+          "trajectory": "20ce10bf-bf09-4e88-90a8-20ccc6c4f50f",
+          "patch_sha256": "73d646233e91f76873778a318473913c3048f6322a3b5d0dea0302b289cb725a",
+          "passed": "111100010",
+          "resolved": false
+        },
+        {
+          "model": "sol",
+          "draw": 4,
+          "trajectory": "1d42683f-43b7-47ea-bfc5-3aa8756cd814",
+          "patch_sha256": "f04739257357d5d2fc81e69c825791f3bb8aae01a8ac4dd7954072b1f39a8cd3",
+          "passed": "111100010",
+          "resolved": false
+        }
+      ]
+    },
+    "tox-dev__tox-3846": {
+      "checks": [
+        "control/3.10",
+        "control/explicit",
+        "control/lint",
+        "control/py310-tests",
+        "target/3.10-tests",
+        "target/3.14-tests",
+        "target/tests-3.11",
+        "target/unit-3.12-fast"
+      ],
+      "attempts": [
+        {
+          "model": "opus",
+          "draw": 0,
+          "trajectory": "563cff3f-53d3-4cfe-8ffd-2838c97e4965",
+          "patch_sha256": "cf86ef3f4b56b2c678d670a6a760788f6e9370fd3f9fc1cca2100f050a90ab6e",
+          "passed": "11111100",
+          "resolved": false
+        },
+        {
+          "model": "opus",
+          "draw": 1,
+          "trajectory": "f70ab650-1aa7-4430-9af3-213db78be5f8",
+          "patch_sha256": "511aef66321882b00e9ee48f16531975de782b245533b707b06842faa86c04db",
+          "passed": "11111100",
+          "resolved": false
+        },
+        {
+          "model": "opus",
+          "draw": 2,
+          "trajectory": "44e44ccc-8a59-40ea-9d07-5eb32fe7e263",
+          "patch_sha256": "3cfe1c47bdfe9f0ef5a78ed286cf1de00f95e1d6504336a57ea3b04df6539ffc",
+          "passed": "11111111",
+          "resolved": false
+        },
+        {
+          "model": "opus",
+          "draw": 3,
+          "trajectory": "84c0ef61-0ebe-4f45-b45a-de89d93b5731",
+          "patch_sha256": "96c7cb1c29dd270fcd8abc45bc8735c31162cae8efd7551d64e4ad5f2a55858d",
+          "passed": "11111100",
+          "resolved": false
+        },
+        {
+          "model": "opus",
+          "draw": 4,
+          "trajectory": "b8c3067b-b1c4-4c93-b1c5-ed69fab724b2",
+          "patch_sha256": "1098410648dcdb5140db34c36a061246a8314446db8a9eb5869f63413bd88d7c",
+          "passed": "11111100",
+          "resolved": false
+        },
+        {
+          "model": "sol",
+          "draw": 0,
+          "trajectory": "57b9672e-b887-4bf8-8242-6e42643b402d",
+          "patch_sha256": "a68f005b75b763d322f744fc8fd01b312994aef5422a698d85bcbd1cd3f9e39e",
+          "passed": "11111100",
+          "resolved": false
+        },
+        {
+          "model": "sol",
+          "draw": 1,
+          "trajectory": "9a5b1db3-bc87-4d6a-8288-7e7647f3a2c6",
+          "patch_sha256": "da73287e400f29b22ad2f889b96976d4405829e7af7215432a5d3bccc11c4e2e",
+          "passed": "11111100",
+          "resolved": false
+        },
+        {
+          "model": "sol",
+          "draw": 2,
+          "trajectory": "471c7c16-da77-4133-a48f-87c928fc6eac",
+          "patch_sha256": "a74c2893748b927e98b6688c174aedef94607a3a0605d9748880402d01ac2a6a",
+          "passed": "11111100",
+          "resolved": false
+        },
+        {
+          "model": "sol",
+          "draw": 3,
+          "trajectory": "4d347a6e-32ed-4cbe-9470-baf289b06b11",
+          "patch_sha256": "7f255d00bcd741f29491b587e8482c495809c24f78bacde4433d168cc6b497dc",
+          "passed": "11111100",
+          "resolved": false
+        },
+        {
+          "model": "sol",
+          "draw": 4,
+          "trajectory": "4d320835-22fe-4270-9623-05846dbceedd",
+          "patch_sha256": "c6d3b65aa7dd75b3b3dd97dd4d1e72a6534be6fc014a991638e9f8ce4730d066",
+          "passed": "11111100",
+          "resolved": false
+        }
+      ]
+    },
+    "tox-dev__tox-3904": {
+      "checks": [
+        "control/direct",
+        "control/literal",
+        "target/arm64",
+        "target/renamed/arm64",
+        "target/renamed/x86_64",
+        "target/x86_64"
+      ],
+      "attempts": [
+        {
+          "model": "opus",
+          "draw": 0,
+          "trajectory": "14e5e7d1-a5b4-4063-a406-03ef11c6debc",
+          "patch_sha256": "b7c7774e9a88e3f7e39294b9ab55d889aad6d270572e90480a1027ade6481e76",
+          "passed": "111111",
+          "resolved": true
+        },
+        {
+          "model": "opus",
+          "draw": 1,
+          "trajectory": "6ea01d23-7aab-4f57-abbb-0f918f6fe2ef",
+          "patch_sha256": "cab351d4f8dff57dbd09594f31e5c27ed2667d5fcfd0fc814804c15f42fcebbe",
+          "passed": "111111",
+          "resolved": true
+        },
+        {
+          "model": "opus",
+          "draw": 2,
+          "trajectory": "0050e081-d767-4274-9b53-057a74a5d9a3",
+          "patch_sha256": "e4bb6ff3485141bd2fba77212729382bfd6d5c523153f377c6a5018d187422d7",
+          "passed": "111111",
+          "resolved": true
+        },
+        {
+          "model": "opus",
+          "draw": 3,
+          "trajectory": "53343a5b-2e5d-48dd-9015-4cb8f68946a9",
+          "patch_sha256": "82d14cd1bf2793d176849d32abae3175b05879411c2bae2d60ce0fd29efc9272",
+          "passed": "111111",
+          "resolved": true
+        },
+        {
+          "model": "opus",
+          "draw": 4,
+          "trajectory": "6afaebb0-eb31-4f90-988f-cd522cccfc9b",
+          "patch_sha256": "63d8e39284b41421c81ddfd7dc4070ae9f238e227aa07c3098668a571f91b000",
+          "passed": "111111",
+          "resolved": true
+        },
+        {
+          "model": "sol",
+          "draw": 0,
+          "trajectory": "93552016-3b35-4796-bd93-adfc7b7d9baf",
+          "patch_sha256": "7a3663d3da7f4a6b528c2657b080be34ee6960e83f0ab7c83a35cb820354e51e",
+          "passed": "111111",
+          "resolved": true
+        },
+        {
+          "model": "sol",
+          "draw": 1,
+          "trajectory": "795e5691-2da5-4c36-9e94-5d458e69d634",
+          "patch_sha256": "c9d8fe88351da0306f8678f3589a950145bd36bbc2697cf45497c876177ea655",
+          "passed": "111111",
+          "resolved": true
+        },
+        {
+          "model": "sol",
+          "draw": 2,
+          "trajectory": "395044f8-7f3e-4bb5-a5ac-eba221ec13f1",
+          "patch_sha256": "f8455ac2fa9e9961d0edd9cf2738c6915418a0e5c6dcc06e245f4906b4c8921b",
+          "passed": "111111",
+          "resolved": true
+        },
+        {
+          "model": "sol",
+          "draw": 3,
+          "trajectory": "eff7effd-4f40-42ac-be9b-558788bbdf20",
+          "patch_sha256": "c052c0eb4eca513210b883a1b43b0f76b353142298af0deb13ddc7c03d3f6a7c",
+          "passed": "111111",
+          "resolved": true
+        },
+        {
+          "model": "sol",
+          "draw": 4,
+          "trajectory": "62ac664a-524b-482f-a6b3-eaa75612a651",
+          "patch_sha256": "8c4c25baf77c76e5d3a7fd76242a4b7a49e22f028b19b9de2e5f147692bcd6aa",
+          "passed": "111111",
+          "resolved": true
+        }
+      ]
+    },
+    "tox-dev__tox-3931": {
+      "checks": [
+        "control/boolean",
+        "control/number",
+        "control/ordinary",
+        "control/string",
+        "target/array",
+        "target/mixed",
+        "target/requirements"
+      ],
+      "attempts": [
+        {
+          "model": "opus",
+          "draw": 0,
+          "trajectory": "2c1158fa-7c7f-4a27-a114-2d618a79c940",
+          "patch_sha256": "07232c9f901800aebbc38ca3b70939417d036b79dcaf7ffe965931722ee036fb",
+          "passed": "1111111",
+          "resolved": true
+        },
+        {
+          "model": "opus",
+          "draw": 1,
+          "trajectory": "46910843-7c36-44d0-aff5-a5ec35eef47d",
+          "patch_sha256": "6fd1958e0161093cb044726c98ea23f983bdfc24f5845d25d047ac319532afbe",
+          "passed": "1111111",
+          "resolved": false
+        },
+        {
+          "model": "opus",
+          "draw": 2,
+          "trajectory": "184d91be-cf51-420b-9022-66e319caab9f",
+          "patch_sha256": "53078a9de309d7f003098fae83cfc3a59fc4051846c95b848cb97d42f65f3b73",
+          "passed": "1111111",
+          "resolved": false
+        },
+        {
+          "model": "opus",
+          "draw": 3,
+          "trajectory": "831857b8-9274-4c57-9af6-9086223549ad",
+          "patch_sha256": "a8d2c2880677590faa499d8ebd8a611ab5a3e6c033d251aa48eb4ffee335fe17",
+          "passed": "1111111",
+          "resolved": true
+        },
+        {
+          "model": "opus",
+          "draw": 4,
+          "trajectory": "c3fe3df8-aa3e-4eba-9c32-a1b2308efd42",
+          "patch_sha256": "2961deda07e30b4465edc841740590453b6e56e70e220ba4b171d1e1246c9dfe",
+          "passed": "1111111",
+          "resolved": true
+        },
+        {
+          "model": "sol",
+          "draw": 0,
+          "trajectory": "6160d1aa-1a07-46ac-a9f3-f3c55a43ea69",
+          "patch_sha256": "0f4b15023dcd425f2372d8d847ab8a3686964f26a2d3390c44601ac68dd5b637",
+          "passed": "1111111",
+          "resolved": true
+        },
+        {
+          "model": "sol",
+          "draw": 1,
+          "trajectory": "0d67dac2-c005-4aee-913e-25d4c5e801cd",
+          "patch_sha256": "0f4b15023dcd425f2372d8d847ab8a3686964f26a2d3390c44601ac68dd5b637",
+          "passed": "1111111",
+          "resolved": true
+        },
+        {
+          "model": "sol",
+          "draw": 2,
+          "trajectory": "bf1bec16-d435-4640-919b-00c61b1c3614",
+          "patch_sha256": "76d5c7c1d74af2f33c684c89ff3af728cb0262dacf0ffd094421908759c166fa",
+          "passed": "1111111",
+          "resolved": true
+        },
+        {
+          "model": "sol",
+          "draw": 3,
+          "trajectory": "7586c674-b613-4a00-9144-a00cbe95f6d2",
+          "patch_sha256": "0f4b15023dcd425f2372d8d847ab8a3686964f26a2d3390c44601ac68dd5b637",
+          "passed": "1111111",
+          "resolved": true
+        },
+        {
+          "model": "sol",
+          "draw": 4,
+          "trajectory": "3b6c798e-f1d6-403c-92a8-2ba19ebb0baa",
+          "patch_sha256": "76d5c7c1d74af2f33c684c89ff3af728cb0262dacf0ffd094421908759c166fa",
+          "passed": "1111111",
+          "resolved": true
+        }
+      ]
+    }
+  }
+}
