@@ -40,7 +40,11 @@ the cheapest passing base. Equal costs use lexical candidate IDs. Other
 candidates contribute edits in the supplied candidate and edit order. Each
 addition must be non-overlapping, remain within the existing anchored-edit
 limits, and pass the verifier before it is retained. Donor edits are never
-rewritten or relocated.
+rewritten or relocated. A replacement identical to its anchored source is validated
+with the full candidate, then omitted from composition. These donor decisions
+have status `unchanged` and retain their original edit index. They consume no
+additional verifier calls or contributor credit. A passing unchanged base can
+therefore have a `baseId` and an empty `contributors` array.
 
 `maxVerifications` counts verifier calls, including complete candidates. It must
 cover the candidate count and cannot exceed 128; at most eight candidates are
