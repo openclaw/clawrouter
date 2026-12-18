@@ -8,6 +8,8 @@
 
 ## Unreleased
 
+- Compare same-model and cross-provider retries on five matched SWE-rebench attempts per issue.
+
 - Replay selective GPT–Claude escalation using the relative call counts of completed attempts and include the cost of rejected challengers.
 
 - Compare mechanically combined frontier patches with solo writers given the same public examples.
