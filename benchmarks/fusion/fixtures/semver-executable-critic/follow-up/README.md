@@ -63,3 +63,5 @@ node replay.mjs "$exports" "$TAP_NODE_MODULES" --follow-up
 ```
 
 The replay checks the synthetic seed against both source trees, reconstructs every patch, reruns public observations and upstream suites, and recomputes each panel's per-case verdict digest, rescues and regressions. The fifteen additional physical calls cost $0.364353 at the recorded benchmark tariffs.
+
+The [donor composition replay](../composition/README.md) tests whether a second model can supply the missing parsing behavior and compares the result with two freshly informed solo writers.

@@ -10,9 +10,10 @@ import {qualify, selectRevision} from './witness.mjs';
 const folder = fileURLToPath(new URL('.', import.meta.url));
 const study = JSON.parse(readFileSync(join(folder, 'study.json')));
 const args = process.argv.slice(2);
-const followUp = args.at(-1) === '--follow-up';
+const compose = args.at(-1) === '--compose';
+const followUp = compose || args.at(-1) === '--follow-up';
 if (followUp) args.pop();
-assert.equal(args.length, 2, 'usage: node replay.mjs EXPORTED_TREES TAP_NODE_MODULES [--follow-up]');
+assert.equal(args.length, 2, 'usage: node replay.mjs EXPORTED_TREES TAP_NODE_MODULES [--follow-up|--compose]');
 const exportsDir = resolve(process.argv[2]);
 const modules = resolve(process.argv[3]);
 assert.equal(JSON.parse(readFileSync(join(modules, 'tap/package.json'))).version, '16.3.10');
@@ -151,7 +152,7 @@ try {
         'classes/semver.js': digest(readFileSync(join(reference, 'classes/semver.js'))),
         'bin/semver.js': digest(readFileSync(join(parent, 'bin/semver.js'))),
       } : null;
-      verifyFollowUp({task, draft, controlHashes, primary: study.calls, hidden,
+      await verifyFollowUp({task, draft, compose, controlHashes, primary: study.calls, hidden,
         gate, grade, targetFor: cases => run(reference, task, cases, setup.focusedSuites).observed});
     }
     console.log(task + ': both solo patches and both review paths matched.');
