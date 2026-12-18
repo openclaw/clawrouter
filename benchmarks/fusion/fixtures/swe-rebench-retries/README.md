@@ -43,3 +43,5 @@ Run `python3 -B pair_coverage.py` for the two-draft selection ceilings. Each of 
 Both mixed drafts passed on 50.99% of pairs, only Opus on 12.43%, only Sol on 11.35%, and neither on 25.23%. For a selector restricted to choosing an existing draft, expected accuracy equals the both-pass rate plus the grade-discordant rate times its accuracy on those disagreements. It takes 52.27% correct decisions on discordant pairs to tie standalone Opus, 75% to tie the two-Opus ceiling and 85.23% to tie the two-Sol ceiling. These thresholds apply to this draw distribution. A chooser cannot observe hidden grades online.
 
 Dropping one repository at a time left the mixed ceiling 2.66–4.13 percentage points above the better single-model pair ceiling. This sensitivity range spans 65 omissions, with no claim that repositories or attempts are independent. Generation charges are missing and the two configurations had different internal retries. This replay measures candidate availability. Verifier accuracy, generation cost and any newly synthesized repairs need separate measurements.
+
+[Can the public checks identify a better frontier repair?](probe-collisions.md)

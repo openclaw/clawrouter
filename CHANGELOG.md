@@ -26,6 +26,8 @@
 
 - Measure Fusion candidate coverage and the selector accuracy needed to beat a single model on archived repair attempts.
 
+- Report when public repair checks give identical verdicts to frontier candidates with different benchmark outcomes.
+
 - Measure frontier peer escalation from worker test results on matched multilingual and Python issues.
 
 - Fit single-call Fusion language routes from paired attempts and replay decisions on held-out repositories.
