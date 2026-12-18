@@ -2,6 +2,7 @@ import {createHash} from 'node:crypto';
 import {mkdir, readFile, realpath, rename, stat, writeFile} from 'node:fs/promises';
 import {dirname, isAbsolute, resolve, sep} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
+import {readScopedRepairResume} from './fusion-scoped-repair-resume.mjs';
 import {SpendLedger} from './fusion-agent-benchmark.mjs';
 import {createGatewayCatalogPricing} from './fusion-gateway-pricing.mjs';
 import {createGatewayMessagesPricing} from './fusion-gateway-messages-pricing.mjs';
@@ -20,12 +21,12 @@ const count = value => Number.isSafeInteger(value) && value >= 0;
 const optionNames = ['maxCompletionTokens', 'reasoningEffort', 'deadlineMs', 'relocateUniqueSearch', 'completeLineIndentation', 'completePartialLineIndentation', 'recoverSearchLabels',
   'editFormat', 'initialStrategy', 'initialOnly', 'preserveLineBoundaries', 'repairWorkerOnCompileFailure', 'repairWorkerOnTestFailure', 'repairWorkerOnAdmissionFailure', 'verifyCompletedWorkersOnTruncation', 'maxWorkerRepairs', 'workerRepairSource', 'workerRepairOriginalContext', 'requireCompilerVerification'];
 const configNames = ['version', 'root', 'files', 'contextFiles', 'workers', 'fallbackModel', 'workerRepairModel', 'workerRepairReasoningEffort',
-  'instruction', 'expectedTests', 'budget', 'verifierModule', 'options', 'nativeMessages', 'mentor', 'discovery', 'outputTokenFields', 'goDependencyContext'];
+  'instruction', 'expectedTests', 'budget', 'resumeFrom', 'verifierModule', 'options', 'nativeMessages', 'mentor', 'discovery', 'outputTokenFields', 'goDependencyContext'];
 const fail = code => { throw new Error(code); };
 const relative = path => typeof path === 'string' && path.length > 0 && !isAbsolute(path)
   && !/^[A-Za-z]:|[\\\0\r\n]/.test(path) && path.split('/').every(part => part && part !== '.' && part !== '..');
 const safeErrors = new Set(['invalid_scoped_config', 'scoped_input_too_large', 'scoped_source_escape',
-  'invalid_scoped_catalog', 'invalid_scoped_gateway', 'invalid_scoped_verifier', 'scoped_output_exists', 'scoped_repair_aborted']);
+  'invalid_scoped_catalog', 'invalid_scoped_gateway', 'invalid_scoped_verifier', 'scoped_output_exists', 'scoped_repair_aborted', 'invalid_scoped_resume']);
 
 function goContextReceipt({contextFiles, added, ...selection}) {
   return {...selection, contextDigests: Object.fromEntries(contextFiles.map(file => [file.path, hash(file.content)])),
@@ -101,6 +102,9 @@ function validateDiscovery(config) {
 function validateConfig(config) {
   if (!object(config)) fail('invalid_scoped_config');
   const discovering = config.discovery !== undefined;
+  if (config.resumeFrom !== undefined && (typeof config.resumeFrom !== 'string' || !config.resumeFrom.length
+    || config.options?.initialOnly !== true || config.options?.workerRepairSource !== 'candidate'
+    || discovering || config.mentor !== undefined || config.options?.initialStrategy === 'joint')) fail('invalid_scoped_config');
   if (config.options?.initialOnly !== undefined
     && (typeof config.options.initialOnly !== 'boolean'
       || config.options.initialOnly && (discovering || config.mentor !== undefined))) fail('invalid_scoped_config');
@@ -211,6 +215,8 @@ export async function runScopedRepairFromConfig({configPath, catalogPath, output
   if (config.goDependencyContext) validateGoContextInventory(repositoryFiles);
   let contextFiles = [];
   for (const path of config.contextFiles ?? []) contextFiles.push(await readSource(path));
+  const resume = config.resumeFrom === undefined ? null : await readScopedRepairResume({
+    directory: resolve(dirname(configFile), config.resumeFrom), originals, contextFiles, budget: config.budget});
   const models = [...new Set([...(config.discovery ? [config.discovery.model, config.discovery.workerModel] : config.workers.map(worker => worker?.model)), config.fallbackModel,
     ...(config.workerRepairModel === undefined ? [] : [config.workerRepairModel]),
     ...(config.mentor ? [config.mentor.model, config.mentor.workerModel] : [])])];
@@ -295,6 +301,7 @@ export async function runScopedRepairFromConfig({configPath, catalogPath, output
     await persist();
     await save('inputs.json', {version: 1, configSha256: hash(configBytes), catalogSha256: hash(catalogBytes),
       verifierSha256: verifierHash, sourceDigests: expectedDigests,
+      ...(resume ? {resume: resume.provenance} : {}),
       contextDigests: Object.fromEntries(contextFiles.map(file => [file.path, hash(file.content)])), pricingPins: pricing.pins});
     let discovery;
     if (config.discovery) {
@@ -330,6 +337,7 @@ export async function runScopedRepairFromConfig({configPath, catalogPath, output
     const failedOnlyMentor = config.mentor?.when === 'failed';
     let result = await runGatewayScopedRepair({...(config.options ?? {}), transport, pricing, ledger, trialId: 'scoped-cli',
       task: {editPaths}, originals, contextFiles, expectedDigests, instruction: config.instruction,
+      ...(resume ? {resumeInitialCandidate: resume.candidate} : {}),
       workers, fallbackModel: config.fallbackModel, workerRepairModel: config.workerRepairModel,
       workerRepairReasoningEffort: config.workerRepairReasoningEffort,
       expectedTests: config.expectedTests, verify, signal: executionSignal, initialOnly: failedOnlyMentor || config.options?.initialOnly === true});
@@ -391,6 +399,7 @@ export async function runScopedRepairFromConfig({configPath, catalogPath, output
     return {passed: result.passed, costMicros: result.costMicros,
       spentOrReservedMicros: config.budget.priorCostMicros + ledger.total(), attempts: ledger.attempts.length,
       costBasis: result.costBasis,
+      ...(resume ? {resumed: true} : {}),
       ...(config.options?.initialOnly ? {failedCandidateRetained: Boolean(result.failedCandidate)} : {}),
       ...(result.mentor?.budgetBlocked ? {budgetBlocked: true, unknownCostMicros: result.mentor.unknownCostMicros} : {}),
       ...(config.mentor ? {reviewStatus: result.mentor?.reviewStatus ?? 'not-run', mentorSummary: result.mentor.summary} : {}),

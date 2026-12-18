@@ -40,6 +40,8 @@
 
 - Let file-based Fusion CLI jobs opt into exact source-label recovery for scoped worker edits.
 
+- Fusion CLI: resume complete failed scoped drafts with fresh verification and carried-forward spend, without repeating initial model calls.
+
 - Let scoped Fusion repairs opt into removing copied line-number labels from search text only when it exactly matches the frozen source.
 
 - Let Fusion verifiers reject conclusive startup failures without inventing executed tests, preserving bounded repair and fallback.
