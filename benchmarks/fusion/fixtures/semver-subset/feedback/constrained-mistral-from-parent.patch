@@ -1,0 +1,16 @@
+--- a/ranges/subset.js
++++ b/ranges/subset.js
+@@ -158,0 +159,5 @@
++  // exception: >=1.2.3-0 is the same as >=1.2.3
++  if (needDomGTPre && needDomGTPre.prerelease.length === 1 &&
++      gt.operator === '>=' && needDomGTPre.prerelease[0] === 0) {
++    needDomGTPre = false
++  }
+@@ -221,0 +227,7 @@
++  // we needed a prerelease range in a specific tuple, but didn't get one
++  // then this isn't a subset.  eg >=1.2.3-pre is not a subset of >=1.0.0,
++  // because it includes prereleases in the 1.2.3 tuple
++  if (needDomGTPre || needDomLTPre) {
++    return false
++  }
++

@@ -1,0 +1,11 @@
+--- a/ranges/subset.js
++++ b/ranges/subset.js
+@@ -135 +135,7 @@
+-    if (!satisfies(eq, dom.map(String).join(' '), options)) {
++    const domAllowsPre = options.includePrerelease ||
++      !eq.prerelease.length || dom.some(c =>
++        c.semver.prerelease.length &&
++        c.semver.major === eq.major &&
++        c.semver.minor === eq.minor &&
++        c.semver.patch === eq.patch)
++    if (!domAllowsPre || !dom.every(c => c.test(eq))) {

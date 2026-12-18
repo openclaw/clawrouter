@@ -1,0 +1,35 @@
+--- a/ranges/subset.js
++++ b/ranges/subset.js
+@@ -144,2 +144,3 @@
+-  // if the subset has a prerelease, we need a comparator in the superset
+-  // with the same tuple and a prerelease, or it's not a subset
++// if the subset has a prerelease, we need a comparator in the superset
++  // with a prerelease that is equal to or more specific than the subset's
++  // prerelease, or it's not a subset
+@@ -152 +153,7 @@
+-  // exception: <1.2.3-0 is the same as <1.2.3
++  let needDomLTPre = lt &&
++    !options.includePrerelease &&
++    lt.semver.prerelease.length ? lt.semver : false
++  let needDomGTPre = gt &&
++    !options.includePrerelease &&
++    gt.semver.prerelease.length ? gt.semver : false
++// exception: <1.2.3-0 is the same as <1.2.3
+@@ -166,0 +174,6 @@
++          // If the comparator in dom is >= or >, it must also be a prerelease
++          // to satisfy the prerelease requirement in the subset
++          if ((c.operator === '>=' || c.operator === '>') &&
++              !c.semver.prerelease) {
++            return false
++          }
+@@ -168,0 +182 @@
++      }
+@@ -184,0 +199,6 @@
++          // If the comparator in dom is <= or <, it must also be a prerelease
++          // to satisfy the prerelease requirement in the subset
++          if ((c.operator === '<=' || c.operator === '<') &&
++              !c.semver.prerelease) {
++            return false
++          }
+@@ -186,0 +207 @@
++      }

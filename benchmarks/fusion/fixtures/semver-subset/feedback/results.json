@@ -1,0 +1,822 @@
+{
+  "totalNewCalls": 10,
+  "totalNewUsdMicros": 9143,
+  "sourceWindow": {
+    "unique": [
+      66,
+      67,
+      107,
+      127,
+      131,
+      135,
+      136,
+      137
+    ],
+    "sourceWindows": [
+      {
+        "startLine": 119,
+        "endLine": 145
+      }
+    ]
+  },
+  "attempts": [
+    {
+      "id": "full-mistral-from-parent",
+      "model": "mistral/mistral-small-2603",
+      "input": "parent",
+      "returned": "repair-original-mistral",
+      "sourceView": "full",
+      "effort": null,
+      "admission": "admitted",
+      "costUsdMicros": 770,
+      "pathUsdMicros": 770,
+      "outputTokens": 339,
+      "reasoningTokens": 0,
+      "upstreamSubset": [
+        82,
+        83
+      ],
+      "originalFiles": [
+        50,
+        51
+      ],
+      "failedFiles": [
+        "test/bin/semver.js"
+      ]
+    },
+    {
+      "id": "full-luna-from-luna",
+      "model": "openai/gpt-6-luna",
+      "input": "reference",
+      "returned": null,
+      "sourceView": "full",
+      "effort": "medium",
+      "admission": "response_truncated",
+      "costUsdMicros": 1436,
+      "pathUsdMicros": 2740,
+      "outputTokens": 2048,
+      "reasoningTokens": 2048
+    },
+    {
+      "id": "full-mistral-from-luna",
+      "model": "mistral/mistral-small-2603",
+      "input": "reference",
+      "returned": "full-mistral-from-luna",
+      "sourceView": "full",
+      "effort": null,
+      "admission": "admitted",
+      "costUsdMicros": 768,
+      "pathUsdMicros": 2072,
+      "outputTokens": 339,
+      "reasoningTokens": 0,
+      "upstreamSubset": [
+        83,
+        83
+      ],
+      "originalFiles": [
+        50,
+        51
+      ],
+      "failedFiles": [
+        "test/bin/semver.js"
+      ]
+    },
+    {
+      "id": "full-luna-from-parent",
+      "model": "openai/gpt-6-luna",
+      "input": "parent",
+      "returned": null,
+      "sourceView": "full",
+      "effort": "medium",
+      "admission": "response_truncated",
+      "costUsdMicros": 1437,
+      "pathUsdMicros": 1437,
+      "outputTokens": 2048,
+      "reasoningTokens": 2048
+    },
+    {
+      "id": "window-mistral-from-luna",
+      "model": "mistral/mistral-small-2603",
+      "input": "reference",
+      "returned": "window-mistral-from-luna",
+      "sourceView": "window",
+      "effort": null,
+      "admission": "admitted",
+      "costUsdMicros": 388,
+      "pathUsdMicros": 1692,
+      "outputTokens": 483,
+      "reasoningTokens": 0
+    },
+    {
+      "id": "window-luna-from-luna",
+      "model": "openai/gpt-6-luna",
+      "input": "reference",
+      "returned": null,
+      "sourceView": "window",
+      "effort": "medium",
+      "admission": "response_truncated",
+      "costUsdMicros": 1087,
+      "pathUsdMicros": 2391,
+      "outputTokens": 2048,
+      "reasoningTokens": 2048
+    },
+    {
+      "id": "low-luna-from-parent",
+      "model": "openai/gpt-6-luna",
+      "input": "parent",
+      "returned": "low-luna-from-parent",
+      "sourceView": "full",
+      "effort": "low",
+      "admission": "admitted",
+      "costUsdMicros": 901,
+      "pathUsdMicros": 901,
+      "outputTokens": 977,
+      "reasoningTokens": 903,
+      "upstreamSubset": [
+        82,
+        83
+      ],
+      "originalFiles": [
+        50,
+        51
+      ],
+      "failedFiles": [
+        "test/bin/semver.js"
+      ]
+    },
+    {
+      "id": "low-luna-from-mistral",
+      "model": "openai/gpt-6-luna",
+      "input": "repair-original-mistral",
+      "returned": "low-luna-from-mistral",
+      "sourceView": "full",
+      "effort": "low",
+      "admission": "admitted",
+      "costUsdMicros": 783,
+      "pathUsdMicros": 1553,
+      "outputTokens": 718,
+      "reasoningTokens": 644,
+      "upstreamSubset": [
+        82,
+        83
+      ],
+      "originalFiles": [
+        51,
+        51
+      ],
+      "failedFiles": []
+    },
+    {
+      "id": "low-luna-from-luna",
+      "model": "openai/gpt-6-luna",
+      "input": "reference",
+      "returned": "reference",
+      "sourceView": "full",
+      "effort": "low",
+      "admission": "admitted",
+      "costUsdMicros": 1019,
+      "pathUsdMicros": 2323,
+      "outputTokens": 1214,
+      "reasoningTokens": 1182,
+      "upstreamSubset": [
+        83,
+        83
+      ],
+      "originalFiles": [
+        50,
+        51
+      ],
+      "failedFiles": [
+        "test/bin/semver.js"
+      ]
+    },
+    {
+      "id": "low-luna-from-window",
+      "model": "openai/gpt-6-luna",
+      "input": "reference",
+      "returned": "reference",
+      "sourceView": "window",
+      "effort": "low",
+      "admission": "admitted",
+      "costUsdMicros": 554,
+      "pathUsdMicros": 1858,
+      "outputTokens": 983,
+      "reasoningTokens": 956,
+      "upstreamSubset": [
+        83,
+        83
+      ],
+      "originalFiles": [
+        50,
+        51
+      ],
+      "failedFiles": [
+        "test/bin/semver.js"
+      ]
+    }
+  ],
+  "patches": [
+    {
+      "id": "full-mistral-from-luna",
+      "base": "reference",
+      "patch": "full-mistral-from-luna.patch",
+      "sha256": "123358cad2119645f75602edbabca69795b2c2ba20d2d9255704df64fd3d4924"
+    },
+    {
+      "id": "window-mistral-from-luna",
+      "base": "reference",
+      "patch": "window-mistral-from-luna.patch",
+      "sha256": "f0145d25215ac2b1cc21fe487ecdb7dab17db1e7fca9612b1de7e293bdd61c71"
+    },
+    {
+      "id": "low-luna-from-parent",
+      "base": "parent",
+      "patch": "low-luna-from-parent.patch",
+      "sha256": "6cef34a3574c789a102e9e1afb61cb4fc3c762973cd53bf216b729c43701fbbe"
+    },
+    {
+      "id": "low-luna-from-mistral",
+      "base": "repair-original-mistral",
+      "patch": "low-luna-from-mistral.patch",
+      "sha256": "2e73374f24d820448fe708abc09b1554c55941d92618a108ac48d286fea4b364"
+    }
+  ],
+  "checks": {
+    "parent": {
+      "examples": [
+        false,
+        false
+      ],
+      "passed": [
+        820,
+        6385,
+        30152
+      ],
+      "totals": [
+        864,
+        6480,
+        30240
+      ]
+    },
+    "reference": {
+      "examples": [
+        true,
+        false
+      ],
+      "passed": [
+        820,
+        6385,
+        30152
+      ],
+      "totals": [
+        864,
+        6480,
+        30240
+      ]
+    },
+    "solo-sol": {
+      "examples": [
+        true,
+        true
+      ],
+      "passed": [
+        864,
+        6480,
+        30240
+      ],
+      "totals": [
+        864,
+        6480,
+        30240
+      ]
+    },
+    "repair-original-mistral": {
+      "examples": [
+        false,
+        false
+      ],
+      "passed": [
+        820,
+        6385,
+        30152
+      ],
+      "totals": [
+        864,
+        6480,
+        30240
+      ]
+    },
+    "full-mistral-from-luna": {
+      "examples": [
+        true,
+        false
+      ],
+      "passed": [
+        820,
+        6385,
+        30152
+      ],
+      "totals": [
+        864,
+        6480,
+        30240
+      ]
+    },
+    "window-mistral-from-luna": {
+      "error": "TypeError"
+    },
+    "low-luna-from-parent": {
+      "examples": [
+        false,
+        true
+      ],
+      "passed": [
+        864,
+        6480,
+        30240
+      ],
+      "totals": [
+        864,
+        6480,
+        30240
+      ]
+    },
+    "low-luna-from-mistral": {
+      "examples": [
+        false,
+        true
+      ],
+      "passed": [
+        864,
+        6480,
+        30240
+      ],
+      "totals": [
+        864,
+        6480,
+        30240
+      ]
+    },
+    "two-luna": {
+      "examples": [
+        true,
+        true
+      ],
+      "passed": [
+        864,
+        6480,
+        30240
+      ],
+      "totals": [
+        864,
+        6480,
+        30240
+      ]
+    },
+    "mixed": {
+      "examples": [
+        true,
+        true
+      ],
+      "passed": [
+        864,
+        6480,
+        30240
+      ],
+      "totals": [
+        864,
+        6480,
+        30240
+      ]
+    }
+  },
+  "merges": [
+    {
+      "id": "two-luna",
+      "base": "parent",
+      "left": "reference",
+      "right": "low-luna-from-parent",
+      "sha256": "5c85e65b17df3df32c9e7543e03e44839d05bd6db86f51474ff50fd77d66885d",
+      "calls": [
+        "solo-luna",
+        "low-luna-from-parent"
+      ],
+      "pathUsdMicros": 2205,
+      "matchesFunctional": "solo-sol",
+      "upstreamSubset": [
+        83,
+        83
+      ],
+      "originalFilesAt96Pids": [
+        51,
+        51
+      ],
+      "originalFilesAt256Pids": [
+        51,
+        51
+      ]
+    },
+    {
+      "id": "mixed",
+      "base": "parent",
+      "left": "reference",
+      "right": "low-luna-from-mistral",
+      "sha256": "7a808303daa5e8ce75d7e22646921502221e85c3b011825208fb7b8b38bb7b9e",
+      "calls": [
+        "solo-luna",
+        "full-mistral-from-parent",
+        "low-luna-from-mistral"
+      ],
+      "pathUsdMicros": 2857,
+      "matchesFunctional": "solo-sol",
+      "upstreamSubset": [
+        83,
+        83
+      ],
+      "originalFilesAt96Pids": [
+        51,
+        51
+      ],
+      "originalFilesAt256Pids": [
+        51,
+        51
+      ]
+    }
+  ],
+  "pidCalibration": [
+    {
+      "exit": 1,
+      "passed": 4,
+      "total": 5,
+      "pidLimit": 96,
+      "pidDenials": 1
+    },
+    {
+      "exit": 0,
+      "passed": 5,
+      "total": 5,
+      "pidLimit": 256,
+      "pidDenials": 0
+    },
+    {
+      "exit": 0,
+      "passed": 5,
+      "total": 5,
+      "pidLimit": 256,
+      "pidDenials": 0
+    },
+    {
+      "exit": 1,
+      "passed": 4,
+      "total": 5,
+      "pidLimit": 96,
+      "pidDenials": 2
+    },
+    {
+      "exit": 1,
+      "passed": 4,
+      "total": 5,
+      "pidLimit": 96,
+      "pidDenials": 2
+    },
+    {
+      "exit": 0,
+      "passed": 5,
+      "total": 5,
+      "pidLimit": 256,
+      "pidDenials": 0
+    }
+  ],
+  "zeroLowerBounds": {
+    "parent": {
+      "scores": {
+        "passed": 96,
+        "total": 96
+      },
+      "first": null
+    },
+    "reference": {
+      "scores": {
+        "passed": 96,
+        "total": 96
+      },
+      "first": null
+    },
+    "solo-sol": {
+      "scores": {
+        "passed": 96,
+        "total": 96
+      },
+      "first": null
+    },
+    "two-luna": {
+      "scores": {
+        "passed": 96,
+        "total": 96
+      },
+      "first": null
+    },
+    "mixed": {
+      "scores": {
+        "passed": 87,
+        "total": 96
+      },
+      "first": {
+        "left": ">=1.2.3-0",
+        "right": "*",
+        "version": "1.2.3-0",
+        "includePrerelease": false,
+        "actual": true,
+        "expected": false
+      }
+    },
+    "repair-original-mistral": {
+      "scores": {
+        "passed": 87,
+        "total": 96
+      },
+      "first": {
+        "left": ">=1.2.3-0",
+        "right": "*",
+        "version": "1.2.3-0",
+        "includePrerelease": false,
+        "actual": true,
+        "expected": false
+      }
+    }
+  },
+  "boundedLiterals": {
+    "parent": {
+      "scores": {
+        "passed": 372,
+        "total": 432
+      },
+      "first": {
+        "left": "1.2.3-rc.1 >=0.1.0",
+        "right": "*",
+        "version": "1.2.3-rc.1",
+        "includePrerelease": false,
+        "actual": true,
+        "expected": false
+      }
+    },
+    "reference": {
+      "scores": {
+        "passed": 372,
+        "total": 432
+      },
+      "first": {
+        "left": "1.2.3-rc.1 >=0.1.0",
+        "right": "*",
+        "version": "1.2.3-rc.1",
+        "includePrerelease": false,
+        "actual": true,
+        "expected": false
+      }
+    },
+    "solo-sol": {
+      "scores": {
+        "passed": 432,
+        "total": 432
+      },
+      "first": null
+    },
+    "two-luna": {
+      "scores": {
+        "passed": 372,
+        "total": 432
+      },
+      "first": {
+        "left": "1.2.3-rc.1 >=0.1.0",
+        "right": "*",
+        "version": "1.2.3-rc.1",
+        "includePrerelease": false,
+        "actual": true,
+        "expected": false
+      }
+    },
+    "mixed": {
+      "scores": {
+        "passed": 372,
+        "total": 432
+      },
+      "first": {
+        "left": "1.2.3-rc.1 >=0.1.0",
+        "right": "*",
+        "version": "1.2.3-rc.1",
+        "includePrerelease": false,
+        "actual": true,
+        "expected": false
+      }
+    },
+    "repair-original-mistral": {
+      "scores": {
+        "passed": 372,
+        "total": 432
+      },
+      "first": {
+        "left": "1.2.3-rc.1 >=0.1.0",
+        "right": "*",
+        "version": "1.2.3-rc.1",
+        "includePrerelease": false,
+        "actual": true,
+        "expected": false
+      }
+    }
+  },
+  "constrainedUnions": {
+    "parent": {
+      "scores": {
+        "passed": 10060,
+        "total": 15912
+      },
+      "first": {
+        "left": "0.8.4-beta.0 >=0.2.0 <12.0.0",
+        "right": "*",
+        "includePrerelease": false,
+        "actual": true,
+        "expected": false
+      }
+    },
+    "reference": {
+      "scores": {
+        "passed": 10060,
+        "total": 15912
+      },
+      "first": {
+        "left": "0.8.4-beta.0 >=0.2.0 <12.0.0",
+        "right": "*",
+        "includePrerelease": false,
+        "actual": true,
+        "expected": false
+      }
+    },
+    "solo-sol": {
+      "scores": {
+        "passed": 14398,
+        "total": 15912
+      },
+      "first": {
+        "left": "0.8.4 >=0.2.0 <12.0.0 || 3.1.7-beta.0 >11.0.0",
+        "right": "*",
+        "includePrerelease": false,
+        "actual": false,
+        "expected": true
+      }
+    },
+    "two-luna": {
+      "scores": {
+        "passed": 10060,
+        "total": 15912
+      },
+      "first": {
+        "left": "0.8.4-beta.0 >=0.2.0 <12.0.0",
+        "right": "*",
+        "includePrerelease": false,
+        "actual": true,
+        "expected": false
+      }
+    },
+    "mixed": {
+      "scores": {
+        "passed": 10060,
+        "total": 15912
+      },
+      "first": {
+        "left": "0.8.4-beta.0 >=0.2.0 <12.0.0",
+        "right": "*",
+        "includePrerelease": false,
+        "actual": true,
+        "expected": false
+      }
+    },
+    "repair-original-mistral": {
+      "scores": {
+        "passed": 10060,
+        "total": 15912
+      },
+      "first": {
+        "left": "0.8.4-beta.0 >=0.2.0 <12.0.0",
+        "right": "*",
+        "includePrerelease": false,
+        "actual": true,
+        "expected": false
+      }
+    }
+  },
+  "constrainedAttempts": [
+    {
+      "id": "constrained-luna-from-parent",
+      "model": "openai/gpt-6-luna",
+      "base": "parent",
+      "patch": "constrained-luna-from-parent.patch",
+      "sha256": "807634ed6713fade62b926d9cc8a5f54c83cc9052910f648964612f6e4fd9a5d",
+      "public": [
+        false,
+        false,
+        false
+      ],
+      "costUsdMicros": 767,
+      "pathUsdMicros": 767,
+      "extended": {
+        "passed": 10060,
+        "total": 15912
+      },
+      "boundedLiterals": {
+        "passed": 372,
+        "total": 432
+      },
+      "zeroLowerBounds": {
+        "passed": 96,
+        "total": 96
+      },
+      "upstreamSubset": [
+        82,
+        83
+      ],
+      "originalFilesAt256Pids": [
+        51,
+        51
+      ]
+    },
+    {
+      "id": "constrained-mistral-from-merged",
+      "model": "mistral/mistral-small-2603",
+      "base": "two-luna",
+      "patch": "constrained-mistral-from-merged.patch",
+      "sha256": "8642231d96d28e2fb3f9991235c52f99aa356568aca8d3e2213ae3b884bec6b2",
+      "public": null,
+      "costUsdMicros": 981,
+      "pathUsdMicros": 3186
+    },
+    {
+      "id": "constrained-luna-from-merged",
+      "model": "openai/gpt-6-luna",
+      "base": "two-luna",
+      "patch": "constrained-luna-from-merged.patch",
+      "sha256": "e9ae6f2a5e105061ddd36dd2f10b4072aa08e7c1baa293d3b978286b56bff257",
+      "public": [
+        true,
+        true,
+        false
+      ],
+      "costUsdMicros": 1000,
+      "pathUsdMicros": 3205,
+      "extended": {
+        "passed": 10060,
+        "total": 15912
+      },
+      "boundedLiterals": {
+        "passed": 372,
+        "total": 432
+      },
+      "zeroLowerBounds": {
+        "passed": 96,
+        "total": 96
+      },
+      "upstreamSubset": [
+        83,
+        83
+      ],
+      "originalFilesAt256Pids": [
+        51,
+        51
+      ]
+    },
+    {
+      "id": "constrained-mistral-from-parent",
+      "model": "mistral/mistral-small-2603",
+      "base": "parent",
+      "patch": "constrained-mistral-from-parent.patch",
+      "sha256": "bd3a118f30c74cedfd02268f1ee65088aac81973c1bcfe168d362ee8b0f53136",
+      "public": [
+        false,
+        false,
+        false
+      ],
+      "costUsdMicros": 926,
+      "pathUsdMicros": 926,
+      "extended": {
+        "passed": 10060,
+        "total": 15912
+      },
+      "boundedLiterals": {
+        "passed": 372,
+        "total": 432
+      },
+      "zeroLowerBounds": {
+        "passed": 87,
+        "total": 96
+      },
+      "upstreamSubset": [
+        82,
+        83
+      ],
+      "originalFilesAt256Pids": [
+        51,
+        51
+      ]
+    }
+  ],
+  "constrainedCostUsdMicros": 3674
+}

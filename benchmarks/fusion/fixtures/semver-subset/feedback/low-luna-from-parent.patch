@@ -1,0 +1,9 @@
+--- a/ranges/subset.js
++++ b/ranges/subset.js
+@@ -135,4 +135,2 @@
+-    for (const c of dom) {
+-      if (!satisfies(eq, String(c), options)) {
+-        return false
+-      }
++    if (!satisfies(eq, dom.map(String).join(' '), options)) {
++      return false
