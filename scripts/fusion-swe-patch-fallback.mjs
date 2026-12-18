@@ -27,12 +27,16 @@ async function readPredictions(file) {
   return rows;
 }
 
+function needsFallback(row) {
+  return row.model_patch === '' || row.model_patch === null;
+}
+
 async function main(args) {
   const [mode, primaryPath, fallbackPath, runName] = args;
   if (mode === '--help' && args.length === 1) return usage + '\n';
   if (mode === 'plan' && args.length === 2) {
     const primary = await readPredictions(primaryPath);
-    const ids = [...primary.values()].filter(row => row.model_patch === '').map(row => row.instance_id);
+    const ids = [...primary.values()].filter(needsFallback).map(row => row.instance_id);
     return JSON.stringify(ids) + '\n';
   }
   if (mode !== 'apply' || args.length !== 4 || !runName.trim()) throw new Error(usage);
@@ -40,7 +44,7 @@ async function main(args) {
   const fallback = await readPredictions(fallbackPath);
   const lines = [];
   for (const row of primary.values()) {
-    const selected = row.model_patch === '' ? fallback.get(row.instance_id) : row;
+    const selected = needsFallback(row) ? fallback.get(row.instance_id) : row;
     if (!selected) throw new Error('missing fallback prediction for ' + JSON.stringify(row.instance_id));
     lines.push(JSON.stringify({ ...selected, model_name_or_path: runName }));
   }

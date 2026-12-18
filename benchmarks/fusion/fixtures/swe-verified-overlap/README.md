@@ -28,14 +28,14 @@ This is a replay of two independent historical runs. It cannot measure a writer 
 
 ## Apply a fallback to SWE-bench predictions
 
-When a completed coding attempt submits an empty string for `model_patch`, the file tool plans one independent attempt for that issue. Run it from the repository root. The first command prints a JSON array of issue IDs in primary order. Run your fallback model on those IDs and save its predictions to `retry.jsonl`. The second command writes one complete SWE-bench JSONL submission under the supplied run name.
+When a completed coding attempt submits an empty string or null for `model_patch`, the file tool plans one independent attempt for that issue. Run it from the repository root. The first command prints a JSON array of issue IDs in primary order. Run your fallback model on those IDs and save its predictions to `retry.jsonl`. The second command writes one complete SWE-bench JSONL submission under the supplied run name.
 
 ```sh
 node scripts/fusion-swe-patch-fallback.mjs plan primary.jsonl > retry-ids.json
 node scripts/fusion-swe-patch-fallback.mjs apply primary.jsonl retry.jsonl fused-run > fused.jsonl
 ```
 
-Each prediction needs a unique `instance_id` and an explicit `model_patch`. A null patch or a whitespace-only string stays with the primary. A missing field fails validation. Apply preserves primary issue order and copies each selected record, including extra fields. It sets `model_name_or_path` on every row so the evaluator sees one named run. An existing full fallback submission also works. Its extra predictions are ignored after validation. A missing required fallback or duplicate ID fails before any submission rows are printed. Use an empty retry file when the plan is empty. Both commands run locally and make no model requests.
+Each prediction needs a unique `instance_id` and an explicit `model_patch`. SWE-bench recognizes both an empty string and JSON null as empty patches. A whitespace-only string stays with the primary. A missing field fails validation. Apply preserves primary issue order and copies each selected record, including extra fields. It sets `model_name_or_path` on every row so the evaluator sees one named run. An existing full fallback submission also works. Its extra predictions are ignored after validation. A missing required fallback or duplicate ID fails before any submission rows are printed. Use an empty retry file when the plan is empty. Both commands run locally and make no model requests. [SWE-bench empty prediction handling](https://github.com/SWE-bench/SWE-bench/blob/02e7a74ffd0b707aab73d203fe87bdc7c76afc8e/swebench/harness/run_evaluation.py#L627-L636)
 
 ## Reproduce
 

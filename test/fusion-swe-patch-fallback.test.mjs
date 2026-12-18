@@ -17,20 +17,21 @@ async function fixture(t) {
   return [join(dir, 'primary.jsonl'), join(dir, 'fallback.jsonl')];
 }
 
-test('plan and apply use exactly the zero-length patches in primary order', async t => {
+test('plan and apply use both SWE-bench empty representations in primary order', async t => {
   const [primary, fallback] = await fixture(t);
   const patch = 'diff --git a/a.js b/a.js\n@@ -1 +1 @@\n-old\n+new\n';
   const rows = [row('a', patch, 'first'), row('b', '', 'first'), row('c', ' \n', 'first'), row('d', null, 'first')];
   const retry = row('b', patch, 'second');
   await writeFile(primary, jsonl(rows).replaceAll('\n', '\r\n'));
-  await writeFile(fallback, jsonl([row('a', 'discard', 'second'), retry]));
+  const nullRetry = row('d', '', 'second');
+  await writeFile(fallback, jsonl([nullRetry, row('a', 'discard', 'second'), retry]));
   const planned = run('plan', primary);
   assert.equal(planned.status, 0, planned.stderr);
-  assert.deepEqual(JSON.parse(planned.stdout), ['b']);
+  assert.deepEqual(JSON.parse(planned.stdout), ['b', 'd']);
   const applied = run('apply', primary, fallback, 'fused');
   assert.equal(applied.status, 0, applied.stderr);
   assert.deepEqual(applied.stdout.trimEnd().split('\n').map(text => JSON.parse(text)),
-    [rows[0], retry, rows[2], rows[3]].map(value => ({ ...value, model_name_or_path: 'fused' })));
+    [rows[0], retry, rows[2], nullRetry].map(value => ({ ...value, model_name_or_path: 'fused' })));
 });
 
 test('incomplete, malformed and ambiguous predictions fail before output', async t => {
