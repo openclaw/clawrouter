@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { applyAnchoredEdits } from './fusion-anchored-edits.mjs';
+import { filePairProposals, validateFilePairRecovery } from './fusion-file-pair-recovery.mjs';
 import { hash, validateEdits } from './fusion-workloads.mjs';
 
 // Compose one worker per file before checking the complete task.
@@ -54,9 +55,10 @@ function editRejectionStatus(error) {
 }
 
 export async function mergeVerifiedEdits({ task, originals, expectedDigests, candidates, verify, maxVerifications = 32,
-  tryUnionWithoutBase = false }) {
+  tryUnionWithoutBase = false, tryFilePairsWithoutBase = false }) {
   assert.equal(typeof verify, 'function', 'missing_edit_verifier');
   assert.equal(typeof tryUnionWithoutBase, 'boolean', 'invalid_union_without_base_option');
+  validateFilePairRecovery(tryFilePairsWithoutBase, tryUnionWithoutBase, task, originals);
   assert.ok(Array.isArray(candidates) && candidates.length > 0 && candidates.length <= 8, 'invalid_edit_candidates');
   assert.ok(Number.isSafeInteger(maxVerifications) && maxVerifications >= candidates.length && maxVerifications <= 128,
     'invalid_verification_limit');
@@ -85,6 +87,27 @@ export async function mergeVerifiedEdits({ task, originals, expectedDigests, can
   if (!passing.length) {
     const empty = () => ({ baseId: null, files: null, edits: [], contributors: [], decisions: [], checks,
       verifiedCandidates, budgetExhausted: false });
+    if (tryFilePairsWithoutBase) {
+      const paths = snapshot.task.editPaths;
+      const seen = new Set(prepared.map(candidate =>
+        paths.map(path => hash(candidate.files.find(file => file.path === path).content)).join('')));
+      for (const pair of filePairProposals(paths, snapshot.originals, prepared)) {
+        if (seen.has(pair.key) || pair.edits.length > 8) continue;
+        let files;
+        try { files = apply(pair.edits); }
+        catch (error) {
+          if (!editRejectionStatus(error)) throw error;
+          continue;
+        }
+        if (checks === maxVerifications) {
+          return { ...empty(), budgetExhausted: true, filePairAttempt: { status: 'budget-exhausted' } };
+        }
+        seen.add(pair.key);
+        if (await check(files)) return { ...empty(), files, edits: pair.edits,
+          contributors: pair.contributors, filePairAttempt: { status: 'accepted' } };
+      }
+      return { ...empty(), filePairAttempt: { status: 'no-passing-pair' } };
+    }
     if (!tryUnionWithoutBase) return empty();
     const edits = [], contributors = [], seen = new Set();
     for (const candidate of prepared) {
