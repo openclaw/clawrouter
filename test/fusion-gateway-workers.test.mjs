@@ -43,6 +43,27 @@ test('persists every reservation before concurrent dispatch, then settles every 
   assert.equal(state.ledger.blocked, false);
 });
 
+test('truncated workers persist output limits and reported reasoning counts', async () => {
+  for (const reasoningTokens of [4, 0, undefined]) {
+    const state = setup({ fetcher: async () => Response.json({
+      model: 'upstream', choices: [{ finish_reason: 'length', message: { role: 'assistant', content: 'partial edit' } }],
+      usage: { prompt_tokens: 2, completion_tokens: 4, total_tokens: 6,
+        ...(reasoningTokens === undefined ? {} : { completion_tokens_details: { reasoning_tokens: reasoningTokens } }) },
+    }) });
+    const result = await state.invoke([request()]);
+    const expected = { maxCompletionTokens: 128, completionTokens: 4,
+      ...(reasoningTokens === undefined ? {} : { reasoningTokens }) };
+    assert.deepEqual(result.attempts[0].metadata.truncation, expected);
+    assert.deepEqual(state.ledger.attempts[0].gateway.truncation, expected);
+    assert.equal(state.ledger.attempts[0].costMicros, 6);
+    assert.ok(!JSON.stringify(state.ledger.attempts).includes('partial edit'));
+  }
+
+  const completed = setup();
+  const result = await completed.invoke([request()]);
+  assert.ok(!Object.hasOwn(result.attempts[0].metadata, 'truncation'));
+});
+
 test('a rejected group budget sends nothing and releases only its undispatched reservations', async () => {
   let calls = 0;
   const state = setup({ trial: 30, fetcher: async () => { calls++; return completion(); } });

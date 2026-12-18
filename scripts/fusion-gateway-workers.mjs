@@ -106,6 +106,12 @@ export function createGatewayWorkerInvoker({ transport, ledger, trialId, quote, 
           const receipt = outcome.value;
           attempt.gateway = { ...attempt.gateway, ...receipt.metadata, serviceTier: receipt.serviceTier,
             attemptId: worker.attemptId, workerId: worker.id, requestSha256: worker.call.requestSha256, attempted: true };
+          const completionTokens = receipt.usage?.completion_tokens ?? receipt.usage?.output_tokens;
+          if (receipt.disposition === 'truncated' && count(completionTokens)) {
+            const reasoningTokens = receipt.usage?.completion_tokens_details?.reasoning_tokens;
+            attempt.gateway.truncation = { maxCompletionTokens: worker.call.maxCompletionTokens, completionTokens,
+              ...(count(reasoningTokens) && reasoningTokens <= completionTokens ? { reasoningTokens } : {}) };
+          }
           status = receipt.metadata.httpStatus;
           const price = await prices[index];
           if (price.ok) {

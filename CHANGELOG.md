@@ -28,6 +28,8 @@
 
 - Preserve successful compilation in scoped Fusion cascade summaries when a complete candidate fails runtime checks.
 
+- Show the output limit and reported reasoning-token usage when a Fusion worker response truncates.
+
 - Let scoped Fusion CLI jobs omit the final fallback and retain a complete failed initial candidate for inspection or later repair.
 
 - Let scoped Fusion CLI jobs request up to three verified worker-repair rounds, retaining the one-round default and existing call budgets.

@@ -183,6 +183,7 @@ test('CLI verifies completed workers before spending on a truncated peer fallbac
     const body = JSON.parse(options.body);
     const payload = response(body);
     if (JSON.parse(body.messages[1].content).editableFiles[0].path === 'a.txt') {
+      payload.usage.completion_tokens_details = {reasoning_tokens: 5};
       payload.choices = [{finish_reason: 'length', message: {role: 'assistant', content: ''}}];
     }
     return Response.json(payload, {headers: {'x-clawrouter-upstream-provider': 'example'}});
@@ -194,6 +195,8 @@ test('CLI verifies completed workers before spending on a truncated peer fallbac
   assert.deepEqual(result.verifications[0].omittedWorkerIds, ['worker-0']);
   const ledger = await json(join(f.outputDirectory, 'ledger.json'));
   assert.equal(ledger.attempts.length, 2);
+  assert.deepEqual(ledger.attempts.find(attempt => attempt.gateway.workerId === 'worker-0').gateway.truncation,
+    {maxCompletionTokens: 32, completionTokens: 5, reasoningTokens: 5});
   assert.equal(summary.costMicros, ledger.attempts.reduce((sum, attempt) => sum + attempt.costMicros, 0));
   assert.equal(await readFile(join(f.root, 'repo', 'b.txt'), 'utf8'), 'broken\n');
 });
