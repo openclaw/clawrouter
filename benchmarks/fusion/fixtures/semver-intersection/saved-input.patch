@@ -1,0 +1,19 @@
+--- a/classes/comparator.js
++++ b/classes/comparator.js
+@@ -78,6 +78,16 @@
+       throw new TypeError('a Comparator is required')
+     }
+
++    options = parseOptions(options || this.options)
++    if (
++      this.value === '<0.0.0-0' ||
++      comp.value === '<0.0.0-0' ||
++      (!options.includePrerelease &&
++        (this.value === '<0.0.0' || comp.value === '<0.0.0'))
++    ) {
++      return false
++    }
++
+     if (this.operator === '') {
+       if (this.value === '') {
+         return true

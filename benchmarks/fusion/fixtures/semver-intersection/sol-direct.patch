@@ -1,0 +1,97 @@
+--- a/ranges/intersects.js
++++ b/ranges/intersects.js
+@@ -2,6 +2,6 @@
+ const intersects = (r1, r2, options) => {
+   r1 = new Range(r1, options)
+   r2 = new Range(r2, options)
+-  return r1.intersects(r2)
++  return r1.intersects(r2, options)
+ }
+ module.exports = intersects
+--- a/classes/range.js
++++ b/classes/range.js
+@@ -14,6 +14,10 @@
+       }
+     }
+
++    this.options = options
++    this.loose = !!options.loose
++    this.includePrerelease = !!options.includePrerelease
++
+     if (range instanceof Comparator) {
+       // just put it in the set and return
+       this.raw = range.value
+@@ -21,10 +25,6 @@
+       this.format()
+       return this
+     }
+-
+-    this.options = options
+-    this.loose = !!options.loose
+-    this.includePrerelease = !!options.includePrerelease
+
+     // First, split based on boolean or ||
+     this.raw = range
+@@ -153,6 +153,8 @@
+       throw new TypeError('a Range is required')
+     }
+
++    options = parseOptions(options)
++
+     return this.set.some((thisComparators) => {
+       return (
+         isSatisfiable(thisComparators, options) &&
+@@ -161,7 +163,16 @@
+             isSatisfiable(rangeComparators, options) &&
+             thisComparators.every((thisComparator) => {
+               return rangeComparators.every((rangeComparator) => {
+-                return thisComparator.intersects(rangeComparator, options)
++                if (thisComparator.intersects(rangeComparator, options)) {
++                  return true
++                }
++
++                // An exact prerelease may be admitted by the whole sets even
++                // when an individual comparator does not admit it on its own.
++                return [thisComparator, rangeComparator].some(c =>
++                  c.operator === '' && c.semver !== Comparator.ANY &&
++                  testSet(thisComparators, c.semver, options) &&
++                  testSet(rangeComparators, c.semver, options))
+               })
+             })
+           )
+@@ -217,13 +228,34 @@
+ // take a set of comparators and determine whether there
+ // exists a version which can satisfy it
+ const isSatisfiable = (comparators, options) => {
++  options = parseOptions(options)
++
++  // Prerelease admission belongs to the comparator set, not to each
++  // individual bound. Without an admitted prerelease at zero, the lowest
++  // possible satisfying version is the first stable release.
++  const admitsZeroPrerelease = options.includePrerelease || comparators.some(c => {
++    const v = c.semver
++    return v !== Comparator.ANY && v.major === 0 && v.minor === 0 &&
++      v.patch === 0 && v.prerelease.length > 0
++  })
++  const minimum = admitsZeroPrerelease ? '0.0.0-0' : '0.0.0'
++  if (comparators.some(c =>
++    (c.operator === '<' || c.operator === '<=') && !c.test(minimum))) {
++    return false
++  }
++
+   let result = true
+   const remainingComparators = comparators.slice()
+   let testComparator = remainingComparators.pop()
+
+   while (result && remainingComparators.length) {
+     result = remainingComparators.every((otherComparator) => {
+-      return testComparator.intersects(otherComparator, options)
++      // The set itself supplies prerelease admission; here only compare
++      // the bounds, including exact prerelease comparators.
++      return testComparator.intersects(otherComparator, {
++        ...options,
++        includePrerelease: true,
++      })
+     })
+
+     testComparator = remainingComparators.pop()
