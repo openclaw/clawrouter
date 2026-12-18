@@ -14,6 +14,8 @@
 
 - Fit single-call Fusion language routes from paired attempts and replay decisions on held-out repositories.
 
+- Compare archived Fusion worker instructions against public grading criteria and reproduce two frontier repairs on the same parent.
+
 - Replay selective GPT–Claude escalation using the relative call counts of completed attempts and include the cost of rejected challengers.
 
 - Compare mechanically combined frontier patches with solo writers given the same public examples.
