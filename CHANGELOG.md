@@ -8,6 +8,8 @@
 
 ## Unreleased
 
+- Replay a larger-model Fusion experiment that varied the repair feedback and access to peer drafts on a nested parser issue.
+
 - Replay paired frontier Fusion repairs on a Pydantic CLI issue and check the parser state separately from its final output.
 
 - Report whether a Fusion repair benchmark registered, collected and exercised a named pytest test.
