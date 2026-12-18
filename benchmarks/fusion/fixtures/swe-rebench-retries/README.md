@@ -21,6 +21,8 @@ Opus and GPT had different internal retry histories. The archive recorded positi
 
 [Live frontier judge with both patch orders](frontier-ballots.md)
 
+[When to request a frontier peer after a worker runs tests](test-escalation.md)
+
 ## Reproduce
 
 From this directory run `python3 replay.py` and `python3 -B -m unittest test_replay.py`. Both use the standard library and the checked-in scalar snapshot. The replay reports each baseline, the full count of selected attempts, exact elapsed-time sums, early exits and the hindsight ceilings. Issues missing a draw or a matching evaluation are excluded and listed. There were no exclusions for the pinned source.

@@ -43,9 +43,9 @@ def project(row):
     return issue, config, index, fingerprint, int(row['resolved']), int(matched), run['retry_number'], usage['wall_time_seconds'], usage['cost_usd']
 
 
-def verified_batches(directory, columns):
-    for number, checksum in enumerate(SHARDS):
-        shard = directory / f'train-{number:05}-of-00009.parquet'
+def verified_batches(directory, columns, *, shards=SHARDS):
+    for number, checksum in enumerate(shards):
+        shard = directory / f'train-{number:05}-of-{len(shards):05}.parquet'
         with shard.open('rb') as source:
             if hashlib.file_digest(source, 'sha256').hexdigest() != checksum:
                 raise ValueError(f'unexpected bytes in {shard.name}')
