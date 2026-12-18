@@ -1,0 +1,303 @@
+{
+  "task": "Day.js ISO weeks in mixed durations",
+  "base": "81d4740511d47e34f891b21afeb0449ef8a28688",
+  "totals": {
+    "original": 21,
+    "public": 12,
+    "updatedUpstream": 22,
+    "generated": 192
+  },
+  "reportedModelCostUnit": "microdollars at gateway tariffs",
+  "attemptCostMicros": 13225,
+  "archivedGroqDraftCostMicros": 1502,
+  "archivedLunaDraftCostMicros": 1061,
+  "archivedSoloSolCostMicros": 19571,
+  "models": {
+    "Groq": "groq/gpt-oss-20b",
+    "mistral": "mistral/mistral-small-2603",
+    "luna": "openai/gpt-6-luna"
+  },
+  "attempts": [
+    {
+      "method": "whole",
+      "arm": "mistral-original",
+      "artifact": "381d0994021b9c5797216f02dba75765747d0c0cb7b6578569a232ef06726ed6",
+      "costMicros": 1668,
+      "uncachedCostMicros": 1668,
+      "inputTokens": 3327,
+      "outputTokens": 1948,
+      "original": 21,
+      "public": 10,
+      "updatedUpstream": null,
+      "generated": 48
+    },
+    {
+      "method": "whole",
+      "arm": "luna-groq",
+      "artifact": "6dd81057821011b01561358ed784baf25bff62e84069f188dee0a71f0562d36e",
+      "costMicros": 1394,
+      "uncachedCostMicros": 1318,
+      "inputTokens": 3053,
+      "outputTokens": 2024,
+      "original": 21,
+      "public": 10,
+      "updatedUpstream": null,
+      "generated": 48
+    },
+    {
+      "method": "whole",
+      "arm": "luna-original",
+      "artifact": "381d0994021b9c5797216f02dba75765747d0c0cb7b6578569a232ef06726ed6",
+      "costMicros": 1334,
+      "uncachedCostMicros": 1258,
+      "inputTokens": 3046,
+      "outputTokens": 1906,
+      "original": 21,
+      "public": 10,
+      "updatedUpstream": null,
+      "generated": 48
+    },
+    {
+      "method": "whole",
+      "arm": "mistral-groq",
+      "artifact": "a578f1e8d509f84e736f49f4beef2fbf57d44ff2d6ed3435f1678fa2acd0752c",
+      "costMicros": 1691,
+      "uncachedCostMicros": 1691,
+      "inputTokens": 3331,
+      "outputTokens": 1984,
+      "original": 21,
+      "public": 10,
+      "updatedUpstream": null,
+      "generated": 48
+    },
+    {
+      "method": "whole with public failures",
+      "arm": "mistral-groq",
+      "artifact": "20055f7f75877ba81ca27ec1bfa092d4df82eaa0664e429d4cb260cfd90b5d23",
+      "costMicros": 1681,
+      "uncachedCostMicros": 1681,
+      "inputTokens": 3409,
+      "outputTokens": 1948,
+      "original": 21,
+      "public": 10,
+      "updatedUpstream": null,
+      "generated": 48
+    },
+    {
+      "method": "whole with public failures",
+      "arm": "luna-original",
+      "artifact": "381d0994021b9c5797216f02dba75765747d0c0cb7b6578569a232ef06726ed6",
+      "costMicros": 1492,
+      "uncachedCostMicros": 1414,
+      "inputTokens": 3119,
+      "outputTokens": 2204,
+      "original": 21,
+      "public": 10,
+      "updatedUpstream": null,
+      "generated": 48
+    },
+    {
+      "method": "whole with public failures",
+      "arm": "luna-groq",
+      "artifact": "6dd81057821011b01561358ed784baf25bff62e84069f188dee0a71f0562d36e",
+      "costMicros": 1406,
+      "uncachedCostMicros": 1328,
+      "inputTokens": 3126,
+      "outputTokens": 2029,
+      "original": 21,
+      "public": 10,
+      "updatedUpstream": null,
+      "generated": 48
+    },
+    {
+      "method": "whole with public failures",
+      "arm": "mistral-original",
+      "artifact": "b6176164265b314f6a25278b96fa725b43b41a5771723be5abb69b8a48432292",
+      "costMicros": 1703,
+      "uncachedCostMicros": 1703,
+      "inputTokens": 3405,
+      "outputTokens": 1986,
+      "original": 21,
+      "public": 10,
+      "updatedUpstream": null,
+      "generated": 48
+    },
+    {
+      "method": "serializer window with public failures",
+      "arm": "mistral-serializer",
+      "artifact": "6dd81057821011b01561358ed784baf25bff62e84069f188dee0a71f0562d36e",
+      "costMicros": 478,
+      "uncachedCostMicros": 478,
+      "inputTokens": 1952,
+      "outputTokens": 308,
+      "original": 21,
+      "public": 10,
+      "updatedUpstream": null,
+      "generated": 48
+    },
+    {
+      "method": "serializer window with public failures",
+      "arm": "luna-serializer",
+      "artifact": "c3b4e8d82cea0d2b05d838aa1a7845e3cef6f2350bcb13db8bc3f8fd9325bbe9",
+      "costMicros": 378,
+      "uncachedCostMicros": 332,
+      "inputTokens": 1848,
+      "outputTokens": 293,
+      "original": 21,
+      "public": 12,
+      "updatedUpstream": 22,
+      "generated": 192
+    }
+  ],
+  "componentChecks": [
+    {
+      "parser": "no parser",
+      "serializer": "mistral-serializer",
+      "artifact": "8ed8592da705927ff6248312d2b02be8e5d2589141fe80eeaed831adf64d54a8",
+      "public": 4,
+      "original": 21,
+      "updatedUpstream": 21,
+      "generated": 32
+    },
+    {
+      "parser": "no parser",
+      "serializer": "luna-serializer",
+      "artifact": "a74fee005567f8b68b3b51a89232b66e6c36f347170c11b2aeafb3b87d0daa05",
+      "public": 4,
+      "original": 21,
+      "updatedUpstream": 21,
+      "generated": 32
+    },
+    {
+      "parser": "Groq",
+      "serializer": "mistral-serializer",
+      "artifact": "6dd81057821011b01561358ed784baf25bff62e84069f188dee0a71f0562d36e",
+      "public": 10,
+      "original": 21,
+      "updatedUpstream": 21,
+      "generated": 48
+    },
+    {
+      "parser": "Groq",
+      "serializer": "luna-serializer",
+      "artifact": "c3b4e8d82cea0d2b05d838aa1a7845e3cef6f2350bcb13db8bc3f8fd9325bbe9",
+      "public": 12,
+      "original": 21,
+      "updatedUpstream": 22,
+      "generated": 192
+    },
+    {
+      "parser": "mistral",
+      "serializer": "mistral-serializer",
+      "artifact": "381d0994021b9c5797216f02dba75765747d0c0cb7b6578569a232ef06726ed6",
+      "public": 10,
+      "original": 21,
+      "updatedUpstream": 21,
+      "generated": 48
+    },
+    {
+      "parser": "mistral",
+      "serializer": "luna-serializer",
+      "artifact": "c11904bdb0d65b39d0b698ceda3d0d668b630a2a8396d18b4fff37417b463005",
+      "public": 12,
+      "original": 21,
+      "updatedUpstream": 22,
+      "generated": 192
+    },
+    {
+      "parser": "luna",
+      "serializer": "mistral-serializer",
+      "artifact": "381d0994021b9c5797216f02dba75765747d0c0cb7b6578569a232ef06726ed6",
+      "public": 10,
+      "original": 21,
+      "updatedUpstream": 21,
+      "generated": 48
+    },
+    {
+      "parser": "luna",
+      "serializer": "luna-serializer",
+      "artifact": "c11904bdb0d65b39d0b698ceda3d0d668b630a2a8396d18b4fff37417b463005",
+      "public": 12,
+      "original": 21,
+      "updatedUpstream": 22,
+      "generated": 192
+    }
+  ],
+  "postSelectionWeekFreeSpelling": {
+    "tests": 9,
+    "checks": {
+      "original": {
+        "P2M0D": true,
+        "P1Y0D": true,
+        "P0DT3H": true,
+        "P02D": true,
+        "P2M04D": true,
+        "P2M4D": true,
+        "P3DT3H": true,
+        "P0D": true,
+        "PT3H": true
+      },
+      "groq": {
+        "P2M0D": true,
+        "P1Y0D": true,
+        "P0DT3H": true,
+        "P02D": true,
+        "P2M04D": true,
+        "P2M4D": true,
+        "P3DT3H": true,
+        "P0D": true,
+        "PT3H": true
+      },
+      "mixed": {
+        "P2M0D": false,
+        "P1Y0D": false,
+        "P0DT3H": false,
+        "P02D": false,
+        "P2M04D": false,
+        "P2M4D": true,
+        "P3DT3H": true,
+        "P0D": true,
+        "PT3H": true
+      },
+      "reference": {
+        "P2M0D": false,
+        "P1Y0D": false,
+        "P0DT3H": false,
+        "P02D": false,
+        "P2M04D": false,
+        "P2M4D": true,
+        "P3DT3H": true,
+        "P0D": true,
+        "PT3H": true
+      },
+      "sol": {
+        "P2M0D": true,
+        "P1Y0D": true,
+        "P0DT3H": true,
+        "P02D": true,
+        "P2M04D": true,
+        "P2M4D": true,
+        "P3DT3H": true,
+        "P0D": true,
+        "PT3H": true
+      }
+    }
+  },
+  "postSelectionWeekGuard": {
+    "origin": "Evaluator-authored control after inspecting week-free failures; the localized model did not produce the gate. The archived Sol response already scoped conversion to the weeks branch.",
+    "featurePredicate": "this.$d.weeks",
+    "original": 21,
+    "public": 12,
+    "updatedUpstream": 22,
+    "generatedWeekInputs": 192,
+    "weekFreeReviewCases": 9,
+    "weekFreeSpellingMatrix": {
+      "original": 120,
+      "raw": 49,
+      "Sol": 120,
+      "guarded": 120
+    },
+    "spellingMatrixTotal": 120,
+    "additionalProviderCalls": 0
+  }
+}
