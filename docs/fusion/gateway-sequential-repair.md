@@ -21,8 +21,10 @@ stages: [
 The verifier receives the complete candidate file array and
 `{stage, index, final, phase, signal}`. Return the normal scoped-verifier receipt:
 `{valid: true, passed, compilerPassed, assertions}`. Compiler evidence is required
-for every stage. Choose intermediate checks that preserve existing behavior and
-final checks that establish the complete requested behavior. A conclusive
+for every stage. Intermediate checks must prove the behavior the next worker
+will consume, alongside existing regression checks. Compilation or unchanged
+legacy tests alone can accept a no-op or an unused declaration. Final checks
+must establish the complete requested behavior. A conclusive
 compile or startup failure may use the existing `compile-failed` or
 `runtime-failed` receipt shape. Incomplete verification stops execution.
 
@@ -52,8 +54,8 @@ to editable paths and passed only to the owning stage. Token limits and reasonin
 effort can be set globally or per stage; source windows are per stage. Other
 workflow strategies, retries, discovery and mentor options are rejected.
 
-This is an opt-in JavaScript adapter. CLI configuration and gateway defaults do
-not change. Benchmark complete accepted tasks against a joint draft before
+This is an opt-in JavaScript adapter. The [sequential CLI job](sequential-cli.md)
+exposes the same stage contract; gateway defaults do not change. Benchmark complete accepted tasks against a joint draft before
 claiming a benefit from the extra calls.
 
 ## Recorded-response qualification

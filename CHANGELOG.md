@@ -54,6 +54,8 @@
 
 - Connect ordered Fusion workers to gateway admission, per-stage verification and the spend ledger.
 
+- Clarify that Fusion handoff verification must check the new stage behavior as well as existing regressions.
+
 - Document three paired Fusion repair runs comparing joint drafts with scoped workers, including fallback costs and held-out verification.
 
 - Include same-type Go receiver helper methods in bounded Fusion read-only context, while abstaining on ambiguous or shadowed receivers.
@@ -71,6 +73,8 @@
 - Identify provider-reported structured-output failures in Fusion diagnostics while retaining unknown charges and omitting generated text.
 
 - Let Fusion CLI jobs choose the output-token field per chat model, so mixed-provider runs preserve each API's generation limit.
+
+- Let CLI jobs run ordered Fusion workers with per-stage native verification and one shared budget.
 
 - Expose optional case-insensitive discovery and long-selection splitting in Fusion CLI jobs.
 

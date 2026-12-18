@@ -10,6 +10,7 @@ import {createGatewayMessagesTransport} from './fusion-gateway-messages-transpor
 import {runGatewayMentoredRepair} from './fusion-gateway-mentored-repair.mjs';
 import {goDependencyContext, validateGoContextInventory} from './fusion-go-context.mjs';
 import {runGatewayScopedRepair} from './fusion-gateway-scoped-repair.mjs';
+import {runGatewaySequentialRepair} from './fusion-gateway-sequential-repair.mjs';
 import {runGatewaySourceDiscovery} from './fusion-gateway-discovery.mjs';
 import {createDiscoveryRepairPlan} from './fusion-discovery-handoff.mjs';
 import {createGatewayTransport} from './fusion-gateway-transport.mjs';
@@ -21,7 +22,7 @@ const count = value => Number.isSafeInteger(value) && value >= 0;
 const optionNames = ['maxCompletionTokens', 'reasoningEffort', 'deadlineMs', 'relocateUniqueSearch', 'completeLineIndentation', 'completePartialLineIndentation', 'recoverSearchLabels',
   'editFormat', 'initialStrategy', 'initialOnly', 'preserveLineBoundaries', 'repairWorkerOnCompileFailure', 'repairWorkerOnTestFailure', 'repairWorkerOnAdmissionFailure', 'verifyCompletedWorkersOnTruncation', 'maxWorkerRepairs', 'workerRepairSource', 'workerRepairOriginalContext', 'requireCompilerVerification'];
 const configNames = ['version', 'root', 'files', 'contextFiles', 'workers', 'fallbackModel', 'workerRepairModel', 'workerRepairReasoningEffort',
-  'instruction', 'expectedTests', 'budget', 'resumeFrom', 'verifierModule', 'options', 'nativeMessages', 'mentor', 'discovery', 'outputTokenFields', 'goDependencyContext'];
+  'instruction', 'expectedTests', 'budget', 'resumeFrom', 'verifierModule', 'options', 'nativeMessages', 'mentor', 'discovery', 'outputTokenFields', 'goDependencyContext', 'sequential'];
 const fail = code => { throw new Error(code); };
 const relative = path => typeof path === 'string' && path.length > 0 && !isAbsolute(path)
   && !/^[A-Za-z]:|[\\\0\r\n]/.test(path) && path.split('/').every(part => part && part !== '.' && part !== '..');
@@ -99,6 +100,46 @@ function validateDiscovery(config) {
   }
 }
 
+function validateSequential(config) {
+  const sequence = config.sequential;
+  const names = ['id', 'path', 'model', 'instruction', 'expectedTests', 'reasoningEffort', 'maxCompletionTokens', 'sourceWindows'];
+  const allowedOptions = ['maxCompletionTokens', 'reasoningEffort', 'deadlineMs', 'relocateUniqueSearch',
+    'completeLineIndentation', 'completePartialLineIndentation', 'recoverSearchLabels', 'editFormat',
+    'preserveLineBoundaries', 'requireCompilerVerification'];
+  const model = value => typeof value === 'string' && /^[A-Za-z0-9_.:-]+\/[A-Za-z0-9_./:-]+$/.test(value) && value.length <= 256;
+  const effort = value => value === null || ['none', 'minimal', 'low', 'medium', 'high', 'xhigh'].includes(value);
+  const positive = value => Number.isSafeInteger(value) && value > 0;
+  if (!object(sequence) || Object.keys(sequence).join(',') !== 'stages'
+    || !Array.isArray(sequence.stages) || sequence.stages.length < 1 || sequence.stages.length > 8
+    || !Array.isArray(config.files) || sequence.stages.length !== config.files.length
+    || ['workers', 'fallbackModel', 'workerRepairModel', 'workerRepairReasoningEffort', 'mentor', 'discovery'].some(key => config[key] !== undefined)
+    || config.goDependencyContext === true || config.options?.requireCompilerVerification !== true
+    || Object.keys(config.options ?? {}).some(key => !allowedOptions.includes(key))
+    || typeof config.instruction !== 'string' || !config.instruction.trim()
+    || !positive(config.expectedTests)
+    || config.options.maxCompletionTokens !== undefined && !positive(config.options.maxCompletionTokens)
+    || config.options.deadlineMs !== undefined && (!positive(config.options.deadlineMs) || config.options.deadlineMs > 1800000)
+    || config.options.reasoningEffort !== undefined && !effort(config.options.reasoningEffort)
+    || sequence.stages.some(stage => !object(stage) || Object.keys(stage).some(key => !names.includes(key))
+      || typeof stage.id !== 'string' || !/^[a-z][a-z0-9_-]{0,63}$/.test(stage.id)
+      || !relative(stage.path) || !config.files.includes(stage.path) || !model(stage.model)
+      || typeof stage.instruction !== 'string' || !stage.instruction.trim()
+      || Buffer.byteLength(config.instruction + '\n\n' + stage.instruction) > 32768
+      || !positive(stage.expectedTests)
+      || stage.reasoningEffort !== undefined && !effort(stage.reasoningEffort)
+      || stage.maxCompletionTokens !== undefined && !positive(stage.maxCompletionTokens)
+      || stage.sourceWindows !== undefined && (!Array.isArray(stage.sourceWindows) || !stage.sourceWindows.length || stage.sourceWindows.length > 32
+        || stage.sourceWindows.some(window => !object(window) || Object.keys(window).sort().join(',') !== 'endLine,startLine'
+          || !positive(window.startLine) || !positive(window.endLine) || window.endLine < window.startLine)))
+    || new Set(sequence.stages.map(stage => stage.id)).size !== sequence.stages.length
+    || new Set(sequence.stages.map(stage => stage.path)).size !== sequence.stages.length
+    || sequence.stages.at(-1).expectedTests !== config.expectedTests) fail('invalid_scoped_config');
+  if (config.nativeMessages && sequence.stages.some(stage => stage.model.startsWith('anthropic/') && (() => {
+    const value = stage.reasoningEffort === undefined ? config.options.reasoningEffort ?? 'medium' : stage.reasoningEffort;
+    return value !== null && !['low', 'medium', 'high'].includes(value);
+  })())) fail('invalid_scoped_config');
+}
+
 function validateConfig(config) {
   if (!object(config)) fail('invalid_scoped_config');
   const discovering = config.discovery !== undefined;
@@ -111,6 +152,8 @@ function validateConfig(config) {
   if (config.options?.initialStrategy !== undefined
     && (!['scoped', 'joint'].includes(config.options.initialStrategy)
       || config.options.initialStrategy === 'joint' && (discovering || config.mentor !== undefined))) fail('invalid_scoped_config');
+  const sequential = config.sequential !== undefined;
+  if (sequential) validateSequential(config);
   if (discovering) validateDiscovery(config);
   if (Object.keys(config).some(key => !configNames.includes(key)) || config.version !== 1
     || config.root !== undefined && typeof config.root !== 'string'
@@ -123,7 +166,7 @@ function validateConfig(config) {
     || config.workerRepairReasoningEffort !== undefined && config.workerRepairReasoningEffort !== null && !['none', 'minimal', 'low', 'medium', 'high', 'xhigh'].includes(config.workerRepairReasoningEffort)
     || !Array.isArray(config.files) || !config.files.length || config.files.length > (discovering ? 10000 : 8) || !config.files.every(relative)
     || config.contextFiles !== undefined && (!Array.isArray(config.contextFiles) || config.contextFiles.length > 32
-      || !config.contextFiles.every(relative)) || !discovering && (!Array.isArray(config.workers) || !config.workers.length)
+      || !config.contextFiles.every(relative)) || !discovering && !sequential && (!Array.isArray(config.workers) || !config.workers.length)
     || typeof config.verifierModule !== 'string' || !config.verifierModule.endsWith('.mjs')
     || !object(config.budget) || Object.keys(config.budget).sort().join(',') !== 'campaignBudgetMicros,priorCostMicros,trialBudgetMicros'
     || !Object.values(config.budget).every(count) || !config.budget.trialBudgetMicros
@@ -196,7 +239,7 @@ export async function runScopedRepairFromConfig({configPath, catalogPath, output
   catch { fail('invalid_scoped_config'); }
   validateConfig(config);
   if (!config.discovery && configBytes.length > 65536) fail('scoped_input_too_large');
-  const executionSignal = config.discovery
+  const executionSignal = config.discovery || config.sequential
     ? AbortSignal.any([...(signal ? [signal] : []), AbortSignal.timeout(config.options?.deadlineMs ?? 300000)]) : signal;
   const root = await realpath(resolve(dirname(configFile), config.root ?? '.'));
   if (!(await stat(root)).isDirectory()) fail('invalid_scoped_config');
@@ -217,9 +260,10 @@ export async function runScopedRepairFromConfig({configPath, catalogPath, output
   for (const path of config.contextFiles ?? []) contextFiles.push(await readSource(path));
   const resume = config.resumeFrom === undefined ? null : await readScopedRepairResume({
     directory: resolve(dirname(configFile), config.resumeFrom), originals, contextFiles, budget: config.budget});
-  const models = [...new Set([...(config.discovery ? [config.discovery.model, config.discovery.workerModel] : config.workers.map(worker => worker?.model)), config.fallbackModel,
-    ...(config.workerRepairModel === undefined ? [] : [config.workerRepairModel]),
-    ...(config.mentor ? [config.mentor.model, config.mentor.workerModel] : [])])];
+  const models = config.sequential ? [...new Set(config.sequential.stages.map(stage => stage.model))]
+    : [...new Set([...(config.discovery ? [config.discovery.model, config.discovery.workerModel] : config.workers.map(worker => worker?.model)), config.fallbackModel,
+      ...(config.workerRepairModel === undefined ? [] : [config.workerRepairModel]),
+      ...(config.mentor ? [config.mentor.model, config.mentor.workerModel] : [])])];
   if (Object.keys(config.outputTokenFields ?? {}).some(model => !models.includes(model)
     || config.nativeMessages && model.startsWith('anthropic/'))) fail('invalid_scoped_config');
   let pricing, transport, catalog, nativeModels, ordinaryModels;
@@ -292,7 +336,10 @@ export async function runScopedRepairFromConfig({configPath, catalogPath, output
   ledger = new SpendLedger(config.budget, persist);
   const pending = new Set();
   const verify = (files, context) => {
-    const running = Promise.resolve().then(() => verifier.verify(files, {...context, root, expectedTests: config.expectedTests}));
+    const expectedTests = config.sequential
+      ? config.sequential.stages.find(stage => stage.id === context.stage)?.expectedTests : config.expectedTests;
+    if (expectedTests === undefined) fail('invalid_scoped_verifier');
+    const running = Promise.resolve().then(() => verifier.verify(files, {...context, root, expectedTests}));
     pending.add(running);
     running.finally(() => pending.delete(running)).catch(() => {});
     return running;
@@ -335,12 +382,23 @@ export async function runScopedRepairFromConfig({configPath, catalogPath, output
       }
     }
     const failedOnlyMentor = config.mentor?.when === 'failed';
-    let result = await runGatewayScopedRepair({...(config.options ?? {}), transport, pricing, ledger, trialId: 'scoped-cli',
-      task: {editPaths}, originals, contextFiles, expectedDigests, instruction: config.instruction,
-      ...(resume ? {resumeInitialCandidate: resume.candidate} : {}),
-      workers, fallbackModel: config.fallbackModel, workerRepairModel: config.workerRepairModel,
-      workerRepairReasoningEffort: config.workerRepairReasoningEffort,
-      expectedTests: config.expectedTests, verify, signal: executionSignal, initialOnly: failedOnlyMentor || config.options?.initialOnly === true});
+    let result;
+    if (config.sequential) {
+      const options = {...config.options};
+      delete options.requireCompilerVerification;
+      const {publicPassed, artifact, ...sequence} = await runGatewaySequentialRepair({...options,
+        transport, pricing, ledger, trialId: 'scoped-cli', task: {editPaths}, originals, contextFiles, expectedDigests,
+        stages: config.sequential.stages.map(stage => ({...stage, instruction: config.instruction + '\n\n' + stage.instruction})),
+        verify, signal: executionSignal});
+      result = {...sequence, passed: publicPassed, files: publicPassed ? artifact : null, costBasis: 'gateway_client_estimate'};
+    } else {
+      result = await runGatewayScopedRepair({...(config.options ?? {}), transport, pricing, ledger, trialId: 'scoped-cli',
+        task: {editPaths}, originals, contextFiles, expectedDigests, instruction: config.instruction,
+        ...(resume ? {resumeInitialCandidate: resume.candidate} : {}),
+        workers, fallbackModel: config.fallbackModel, workerRepairModel: config.workerRepairModel,
+        workerRepairReasoningEffort: config.workerRepairReasoningEffort,
+        expectedTests: config.expectedTests, verify, signal: executionSignal, initialOnly: failedOnlyMentor || config.options?.initialOnly === true});
+    }
     const failedCandidate = result.failedCandidate;
     const beforeMentor = config.mentor ? {passed: result.passed,
       files: structuredClone(failedOnlyMentor && !result.passed ? failedCandidate?.files : result.files)} : null;
@@ -401,6 +459,7 @@ export async function runScopedRepairFromConfig({configPath, catalogPath, output
       costBasis: result.costBasis,
       ...(resume ? {resumed: true} : {}),
       ...(config.options?.initialOnly ? {failedCandidateRetained: Boolean(result.failedCandidate)} : {}),
+      ...(config.sequential ? {completedStages: result.completedStages, stageCount: config.sequential.stages.length} : {}),
       ...(result.mentor?.budgetBlocked ? {budgetBlocked: true, unknownCostMicros: result.mentor.unknownCostMicros} : {}),
       ...(config.mentor ? {reviewStatus: result.mentor?.reviewStatus ?? 'not-run', mentorSummary: result.mentor.summary} : {}),
       ...(discovery ? {discoveryCostMicros: discovery.costMicros, discoveredFiles: editPaths} : {})};
