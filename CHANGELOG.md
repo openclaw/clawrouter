@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Let scoped Fusion jobs cap each parallel worker's output tokens when files need different amounts of work.
+
 - Add a calibrated Fusion resolver error-path probe that rejects a previously passing fallback candidate.
 
 - Tell anchored Fusion workers to omit displayed line-number labels from replacement code as well as search text.

@@ -124,7 +124,7 @@ async function runScopedRepair({ transport, pricing, ledger, trialId, task, orig
   const jointEffort = roster[0].reasoningEffort === undefined ? reasoningEffort : roster[0].reasoningEffort;
   if (joint && (roster.some(worker => worker.model !== jointModel
     || (worker.reasoningEffort === undefined ? reasoningEffort : worker.reasoningEffort) !== jointEffort
-    || worker.readOnlyPaths !== undefined || worker.sourceWindows !== undefined)
+    || worker.readOnlyPaths !== undefined || worker.sourceWindows !== undefined || worker.maxCompletionTokens !== undefined)
     || repairWorkerOnCompileFailure || repairWorkerOnTestFailure || repairWorkerOnAdmissionFailure
     || workerRepairModel !== undefined || workerRepairReasoningEffort !== undefined
     || workerRepairSource !== 'original' || resumed !== undefined)) {
@@ -155,6 +155,9 @@ async function runScopedRepair({ transport, pricing, ledger, trialId, task, orig
   }
   const availablePaths = new Set([...source, ...context].map(file => file.path));
   for (const worker of roster) {
+    if (worker.maxCompletionTokens !== undefined && (!Number.isSafeInteger(worker.maxCompletionTokens)
+      || worker.maxCompletionTokens < 1 || !Number.isSafeInteger(maxCompletionTokens)
+      || worker.maxCompletionTokens > maxCompletionTokens)) throw new Error('invalid_gateway_worker_token_limit');
     const paths = worker.readOnlyPaths;
     if (paths !== undefined && (!Array.isArray(paths) || paths.length > availablePaths.size - 1
       || new Set(paths).size !== paths.length
@@ -173,6 +176,7 @@ async function runScopedRepair({ transport, pricing, ledger, trialId, task, orig
   const workerEditLimits = roster.map((_, index) => Math.floor(8 / roster.length) + Number(index < 8 % roster.length));
   const buildRequest = (id, model, path, effort = reasoningEffort, readOnlyPaths, sourceWindows, maxEdits = 8, requestSources = source) => {
     const editPaths = path ? [path] : frozenTask.editPaths;
+    const outputLimit = roster.find(worker => worker.path === path)?.maxCompletionTokens ?? maxCompletionTokens;
     const editTask = { ...frozenTask, editPaths };
     const editable = requestSources.filter(file => editPaths.includes(file.path));
     const schema = editFormat === 'full-file'
@@ -187,7 +191,7 @@ async function runScopedRepair({ transport, pricing, ledger, trialId, task, orig
       schema.properties.edits.minItems = 0;
       schema.properties.edits.maxItems = maxEdits;
     }
-    return { id, body: { model, max_completion_tokens: maxCompletionTokens, ...(effort === null ? {} : {reasoning_effort: effort}),
+    return { id, body: { model, max_completion_tokens: outputLimit, ...(effort === null ? {} : {reasoning_effort: effort}),
       response_format: { type: 'json_schema', json_schema: { name: 'scoped_repair', strict: true, schema } },
       messages: [
         { role: 'system', content: (editFormat === 'full-file'
