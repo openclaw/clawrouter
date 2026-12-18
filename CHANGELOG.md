@@ -14,6 +14,8 @@
 
 - Compare same-model and cross-provider retries on five matched SWE-rebench attempts per issue.
 
+- Measure Fusion candidate coverage and the selector accuracy needed to beat a single model on archived repair attempts.
+
 - Measure frontier peer escalation from worker test results on matched multilingual and Python issues.
 
 - Fit single-call Fusion language routes from paired attempts and replay decisions on held-out repositories.
