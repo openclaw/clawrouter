@@ -1,0 +1,269 @@
+{
+  "baseSha256": "9f0e7debebd33de545dd828663dcd703416170772db235854c4f26c10ff0b696",
+  "pairs": [
+    {
+      "candidates": [
+        {
+          "id": "cheap",
+          "costMicros": 2845,
+          "edits": [
+            {
+              "path": "marshaler.go",
+              "startLine": 531,
+              "search": "\te.writeIndent(indent)\n\tif commented {\n\t\te.buf = append(e.buf, \"# \"...)\n\t}\n\te.buf = e.appendKey(e.buf, ent.key)\n\te.buf = append(e.buf, \" = \"...)\n\n\t// When tables are not indented, the key is emitted at column zero\n\t// regardless of its nesting depth. Value continuation lines (most\n\t// notably the elements of a multiline array) must line up with that key,\n\t// so the value indentation starts from zero as well rather than from the\n\t// table nesting depth.\n\tvalueIndent := indent\n\tif !e.indentTables {\n\t\tvalueIndent = 0\n\t}\n\n\tvar err error\n\te.buf, err = e.appendValue(e.buf, ent.value, ent.options, valueIndent)\n\tif err != nil {\n\t\treturn err\n\t}\n\te.buf = append(e.buf, '\\n')",
+              "replace": "\t// When tables are not indented, the key is emitted at column zero\n\t// regardless of its nesting depth. Value continuation lines (most\n\t// notably the elements of a multiline array) must line up with that key,\n\t// so the value indentation starts from zero as well rather than from the\n\t// table nesting depth.\n\tvalueIndent := indent\n\tif !e.indentTables {\n\t\tvalueIndent = 0\n\t}\n\n\tvar err error\n\tif commented {\n\t\t// Build the complete key-value first, then comment every physical\n\t\t// line. Keep indentation after the comment marker so it stays at\n\t\t// column zero, including when values span multiple lines.\n\t\tline := make([]byte, 0)\n\t\tif e.indentTables {\n\t\t\tfor i := 0; i < indent; i++ {\n\t\t\t\tline = append(line, e.indentSymbol...)\n\t\t\t}\n\t\t}\n\t\tline = e.appendKey(line, ent.key)\n\t\tline = append(line, \" = \"...)\n\t\tline, err = e.appendValue(line, ent.value, ent.options, valueIndent)\n\t\tif err != nil {\n\t\t\treturn err\n\t\t}\n\t\tline = append(line, '\\n')\n\t\tfor len(line) > 0 {\n\t\t\te.buf = append(e.buf, \"# \"...)\n\t\t\ti := bytes.IndexByte(line, '\\n')\n\t\t\tif i < 0 {\n\t\t\t\te.buf = append(e.buf, line...)\n\t\t\t\tbreak\n\t\t\t}\n\t\t\te.buf = append(e.buf, line[:i+1]...)\n\t\t\tline = line[i+1:]\n\t\t}\n\t} else {\n\t\te.writeIndent(indent)\n\t\te.buf = e.appendKey(e.buf, ent.key)\n\t\te.buf = append(e.buf, \" = \"...)\n\t\te.buf, err = e.appendValue(e.buf, ent.value, ent.options, valueIndent)\n\t\tif err != nil {\n\t\t\treturn err\n\t\t}\n\t\te.buf = append(e.buf, '\\n')\n\t}"
+            }
+          ]
+        },
+        {
+          "id": "strong",
+          "costMicros": 45461,
+          "edits": [
+            {
+              "path": "marshaler.go",
+              "startLine": 481,
+              "search": "\te.writeIndent(headerIndent)\n\tif commented {\n\t\te.buf = append(e.buf, \"# \"...)\n\t}\n",
+              "replace": "\tif commented {\n\t\te.buf = append(e.buf, \"# \"...)\n\t}\n\te.writeIndent(headerIndent)\n"
+            },
+            {
+              "path": "marshaler.go",
+              "startLine": 518,
+              "search": "\t\te.writeIndent(indent)\n\t\te.buf = append(e.buf, \"# \"...)\n",
+              "replace": "\t\te.buf = append(e.buf, \"# \"...)\n\t\te.writeIndent(indent)\n"
+            },
+            {
+              "path": "marshaler.go",
+              "startLine": 531,
+              "search": "\te.writeIndent(indent)\n\tif commented {\n\t\te.buf = append(e.buf, \"# \"...)\n\t}\n",
+              "replace": "\tstart := len(e.buf)\n\tif commented {\n\t\te.buf = append(e.buf, \"# \"...)\n\t}\n\te.writeIndent(indent)\n"
+            },
+            {
+              "path": "marshaler.go",
+              "startLine": 553,
+              "search": "\te.buf = append(e.buf, '\\n')\n\te.lastWasHeader = false\n",
+              "replace": "\tif commented {\n\t\t// Comment every physical continuation line, including those emitted\n\t\t// by nested arrays or multiline strings. Leave indentation after '#'.\n\t\tlines := bytes.ReplaceAll(e.buf[start:], []byte(\"\\n\"), []byte(\"\\n# \"))\n\t\te.buf = append(e.buf[:start], lines...)\n\t}\n\te.buf = append(e.buf, '\\n')\n\te.lastWasHeader = false\n"
+            }
+          ]
+        }
+      ],
+      "public": {
+        "3e9e7db3cea7932b8a59e179b857074eecdc91b8f4b98d55110325a5cc704141": true,
+        "84ff24d4b8b442a438a498e02149ac7af483934f9b1ed382fafadf7866bc32b1": false,
+        "625465a2293578b1d380dc10b7253509b528a8a6d205ee574ea641d9c53a0327": true,
+        "a55a91149632d24199780b3f8a9831ecfd1642a41febf0095960d8669f4b7397": false
+      },
+      "full": {
+        "cheap": {
+          "sha256": "3e9e7db3cea7932b8a59e179b857074eecdc91b8f4b98d55110325a5cc704141",
+          "passed": false
+        },
+        "strong": {
+          "sha256": "84ff24d4b8b442a438a498e02149ac7af483934f9b1ed382fafadf7866bc32b1",
+          "passed": false
+        },
+        "union": {
+          "sha256": "625465a2293578b1d380dc10b7253509b528a8a6d205ee574ea641d9c53a0327",
+          "passed": true
+        }
+      }
+    },
+    {
+      "candidates": [
+        {
+          "id": "cheap",
+          "costMicros": 1047,
+          "edits": [
+            {
+              "path": "marshaler.go",
+              "startLine": 531,
+              "search": "\te.writeIndent(indent)\n\tif commented {\n\t\te.buf = append(e.buf, \"# \"...)\n\t}\n\te.buf = e.appendKey(e.buf, ent.key)\n\te.buf = append(e.buf, \" = \"...)\n\n\t// When tables are not indented, the key is emitted at column zero\n\t// regardless of its nesting depth. Value continuation lines (most\n\t// notably the elements of a multiline array) must line up with that key,\n\t// so the value indentation starts from zero as well rather than from the\n\t// table nesting depth.\n\tvalueIndent := indent\n\tif !e.indentTables {\n\t\tvalueIndent = 0\n\t}\n\n\tvar err error\n\te.buf, err = e.appendValue(e.buf, ent.value, ent.options, valueIndent)\n\tif err != nil {\n\t\treturn err\n\t}\n\te.buf = append(e.buf, '\\n')",
+              "replace": "\t// Build the whole key-value line first so commented values can prefix\n\t// every physical line, not just the first one.\n\tline := make([]byte, 0)\n\tif e.indentTables {\n\t\tfor i := 0; i < indent; i++ {\n\t\t\tline = append(line, e.indentSymbol...)\n\t\t}\n\t}\n\tline = e.appendKey(line, ent.key)\n\tline = append(line, \" = \"...)\n\n\t// When tables are not indented, the key is emitted at column zero\n\t// regardless of its nesting depth. Value continuation lines (most\n\t// notably the elements of a multiline array) must line up with that key,\n\t// so the value indentation starts from zero as well rather than from the\n\t// table nesting depth.\n\tvalueIndent := indent\n\tif !e.indentTables {\n\t\tvalueIndent = 0\n\t}\n\n\tvar err error\n\tline, err = e.appendValue(line, ent.value, ent.options, valueIndent)\n\tif err != nil {\n\t\treturn err\n\t}\n\tif commented {\n\t\tfor i := 0; i < len(line); {\n\t\t\te.buf = append(e.buf, \"# \"...)\n\t\t\tif j := bytes.IndexByte(line[i:], '\\n'); j >= 0 {\n\t\t\t\te.buf = append(e.buf, line[i:i+j+1]...)\n\t\t\t\ti += j + 1\n\t\t\t} else {\n\t\t\t\te.buf = append(e.buf, line[i:]...)\n\t\t\t\tbreak\n\t\t\t}\n\t\t}\n\t} else {\n\t\te.buf = append(e.buf, line...)\n\t}\n\te.buf = append(e.buf, '\\n')"
+            }
+          ]
+        },
+        {
+          "id": "strong",
+          "costMicros": 7889,
+          "edits": [
+            {
+              "path": "marshaler.go",
+              "startLine": 481,
+              "search": "\te.writeIndent(headerIndent)\n\tif commented {\n\t\te.buf = append(e.buf, \"# \"...)\n\t}\n",
+              "replace": "\tif commented {\n\t\te.buf = append(e.buf, \"# \"...)\n\t}\n\te.writeIndent(headerIndent)\n"
+            },
+            {
+              "path": "marshaler.go",
+              "startLine": 518,
+              "search": "\t\te.writeIndent(indent)\n\t\te.buf = append(e.buf, \"# \"...)\n",
+              "replace": "\t\te.buf = append(e.buf, \"# \"...)\n\t\te.writeIndent(indent)\n"
+            },
+            {
+              "path": "marshaler.go",
+              "startLine": 531,
+              "search": "\te.writeIndent(indent)\n\tif commented {\n\t\te.buf = append(e.buf, \"# \"...)\n\t}\n",
+              "replace": "\tstart := len(e.buf)\n\te.writeIndent(indent)\n"
+            },
+            {
+              "path": "marshaler.go",
+              "startLine": 553,
+              "search": "\te.buf = append(e.buf, '\\n')\n\te.lastWasHeader = false\n",
+              "replace": "\tif commented {\n\t\t// Comment every physical line, including continuations produced by\n\t\t// multiline strings, arrays, or values nested inside them. Keep\n\t\t// indentation inside the comment rather than before its marker.\n\t\tvalue := bytes.ReplaceAll(e.buf[start:], []byte(\"\\n\"), []byte(\"\\n# \"))\n\t\te.buf = append(e.buf[:start], \"# \"...)\n\t\te.buf = append(e.buf, value...)\n\t}\n\te.buf = append(e.buf, '\\n')\n\te.lastWasHeader = false\n"
+            }
+          ]
+        }
+      ],
+      "public": {
+        "ccead3f91ec6223e9d8669df81a7dd99bfd0ac33f3654226a5b8df1fce787da6": true,
+        "b279a45fbfe6b742bdda9f798dbbc9b739c7eea5af508c40a466242ac0386f57": false,
+        "f2cddb50d3c7fc03e5e400af3c14ef2a861ede7381bf98eb8c9adfce95c2ccb3": true,
+        "cabbc2dccc7ffc16d7f53287513dfb79c477a6c6fbee4c9266e58fd418a5c866": false
+      },
+      "full": {
+        "cheap": {
+          "sha256": "ccead3f91ec6223e9d8669df81a7dd99bfd0ac33f3654226a5b8df1fce787da6",
+          "passed": false
+        },
+        "strong": {
+          "sha256": "b279a45fbfe6b742bdda9f798dbbc9b739c7eea5af508c40a466242ac0386f57",
+          "passed": false
+        },
+        "union": {
+          "sha256": "f2cddb50d3c7fc03e5e400af3c14ef2a861ede7381bf98eb8c9adfce95c2ccb3",
+          "passed": true
+        }
+      }
+    },
+    {
+      "candidates": [
+        {
+          "id": "cheap",
+          "costMicros": 1036,
+          "edits": [
+            {
+              "path": "marshaler.go",
+              "startLine": 531,
+              "search": "\te.writeIndent(indent)\n\tif commented {\n\t\te.buf = append(e.buf, \"# \"...)\n\t}\n\te.buf = e.appendKey(e.buf, ent.key)\n\te.buf = append(e.buf, \" = \"...)\n\n\t// When tables are not indented, the key is emitted at column zero\n\t// regardless of its nesting depth. Value continuation lines (most\n\t// notably the elements of a multiline array) must line up with that key,\n\t// so the value indentation starts from zero as well rather than from the\n\t// table nesting depth.\n\tvalueIndent := indent\n\tif !e.indentTables {\n\t\tvalueIndent = 0\n\t}\n\n\tvar err error\n\te.buf, err = e.appendValue(e.buf, ent.value, ent.options, valueIndent)\n\tif err != nil {\n\t\treturn err\n\t}\n\te.buf = append(e.buf, '\\n')\n\te.lastWasHeader = false\n\treturn nil",
+              "replace": "\t// When tables are not indented, the key is emitted at column zero\n\t// regardless of its nesting depth. Value continuation lines (most\n\t// notably the elements of a multiline array) must line up with that key,\n\t// so the value indentation starts from zero as well rather than from the\n\t// table nesting depth.\n\tvalueIndent := indent\n\tif !e.indentTables {\n\t\tvalueIndent = 0\n\t}\n\n\tvar err error\n\tif commented {\n\t\t// Build the complete value first, then comment each physical line.\n\t\t// This keeps multiline strings and arrays from escaping the comment.\n\t\tline := make([]byte, 0)\n\t\tif e.indentTables {\n\t\t\tfor i := 0; i < indent; i++ {\n\t\t\t\tline = append(line, e.indentSymbol...)\n\t\t\t}\n\t\t}\n\t\tline = e.appendKey(line, ent.key)\n\t\tline = append(line, \" = \"...)\n\t\tline, err = e.appendValue(line, ent.value, ent.options, valueIndent)\n\t\tif err != nil {\n\t\t\treturn err\n\t\t}\n\t\tfor i := 0; i < len(line); i++ {\n\t\t\te.buf = append(e.buf, \"# \"...)\n\t\t\tfor i < len(line) && line[i] != '\\n' {\n\t\t\t\te.buf = append(e.buf, line[i])\n\t\t\t\ti++\n\t\t\t}\n\t\t\tif i < len(line) {\n\t\t\t\te.buf = append(e.buf, '\\n')\n\t\t\t}\n\t\t}\n\t} else {\n\t\te.writeIndent(indent)\n\t\te.buf = e.appendKey(e.buf, ent.key)\n\t\te.buf = append(e.buf, \" = \"...)\n\t\te.buf, err = e.appendValue(e.buf, ent.value, ent.options, valueIndent)\n\t\tif err != nil {\n\t\t\treturn err\n\t\t}\n\t}\n\te.buf = append(e.buf, '\\n')\n\te.lastWasHeader = false\n\treturn nil"
+            }
+          ]
+        },
+        {
+          "id": "strong",
+          "costMicros": 9669,
+          "edits": [
+            {
+              "path": "marshaler.go",
+              "startLine": 481,
+              "search": "\te.writeIndent(headerIndent)\n\tif commented {\n\t\te.buf = append(e.buf, \"# \"...)\n\t}\n",
+              "replace": "\tif commented {\n\t\te.buf = append(e.buf, \"# \"...)\n\t}\n\te.writeIndent(headerIndent)\n"
+            },
+            {
+              "path": "marshaler.go",
+              "startLine": 518,
+              "search": "\t\te.writeIndent(indent)\n\t\te.buf = append(e.buf, \"# \"...)\n",
+              "replace": "\t\te.buf = append(e.buf, \"# \"...)\n\t\te.writeIndent(indent)\n"
+            },
+            {
+              "path": "marshaler.go",
+              "startLine": 531,
+              "search": "\te.writeIndent(indent)\n\tif commented {\n\t\te.buf = append(e.buf, \"# \"...)\n\t}\n",
+              "replace": "\tif commented {\n\t\te.buf = append(e.buf, \"# \"...)\n\t}\n\tstart := len(e.buf)\n\te.writeIndent(indent)\n"
+            },
+            {
+              "path": "marshaler.go",
+              "startLine": 553,
+              "search": "\te.buf = append(e.buf, '\\n')\n\te.lastWasHeader = false\n",
+              "replace": "\t// Comment the rendered value as a whole so every physical continuation\n\t// line is covered, including nested multiline arrays and string contents.\n\t// Keep existing indentation after the comment marker.\n\tif commented && bytes.IndexByte(e.buf[start:], '\\n') >= 0 {\n\t\tlines := bytes.ReplaceAll(e.buf[start:], []byte(\"\\n\"), []byte(\"\\n# \"))\n\t\te.buf = append(e.buf[:start], lines...)\n\t}\n\te.buf = append(e.buf, '\\n')\n\te.lastWasHeader = false\n"
+            }
+          ]
+        }
+      ],
+      "public": {
+        "fb97421554b4c3aef098064a7168bbc736d822fd174426ddc32c509b37c8de6e": true,
+        "0126fb284360284271d44a65e65522bb020ed30a25d6ec4858178559d4de4c9f": false,
+        "91c1ffce0e9634f6bd78d44297c72ada83127f1c54afb107d80cd664b44f2ab8": true,
+        "3d3007062e9122db6694d67d288dbe2e10893d251c31d1f1284afe5dc85eda9e": false
+      },
+      "full": {
+        "cheap": {
+          "sha256": "fb97421554b4c3aef098064a7168bbc736d822fd174426ddc32c509b37c8de6e",
+          "passed": false
+        },
+        "strong": {
+          "sha256": "0126fb284360284271d44a65e65522bb020ed30a25d6ec4858178559d4de4c9f",
+          "passed": false
+        },
+        "union": {
+          "sha256": "91c1ffce0e9634f6bd78d44297c72ada83127f1c54afb107d80cd664b44f2ab8",
+          "passed": true
+        }
+      }
+    },
+    {
+      "candidates": [
+        {
+          "id": "cheap",
+          "costMicros": 1323,
+          "edits": [
+            {
+              "path": "marshaler.go",
+              "startLine": 531,
+              "search": "\te.writeIndent(indent)\n\tif commented {\n\t\te.buf = append(e.buf, \"# \"...)\n\t}\n\te.buf = e.appendKey(e.buf, ent.key)\n\te.buf = append(e.buf, \" = \"...)\n\n\t// When tables are not indented, the key is emitted at column zero\n\t// regardless of its nesting depth. Value continuation lines (most\n\t// notably the elements of a multiline array) must line up with that key,\n\t// so the value indentation starts from zero as well rather than from the\n\t// table nesting depth.\n\tvalueIndent := indent\n\tif !e.indentTables {\n\t\tvalueIndent = 0\n\t}\n\n\tvar err error\n\te.buf, err = e.appendValue(e.buf, ent.value, ent.options, valueIndent)\n\tif err != nil {\n\t\treturn err\n\t}",
+              "replace": "\tif commented {\n\t\t// Keep the comment marker at column zero; table indentation belongs\n\t\t// inside the comment so every physical line remains commented.\n\t\te.buf = append(e.buf, \"# \"...)\n\t}\n\te.writeIndent(indent)\n\te.buf = e.appendKey(e.buf, ent.key)\n\te.buf = append(e.buf, \" = \"...)\n\n\t// When tables are not indented, the key is emitted at column zero\n\t// regardless of its nesting depth. Value continuation lines (most\n\t// notably the elements of a multiline array) must line up with that key,\n\t// so the value indentation starts from zero as well rather than from the\n\t// table nesting depth.\n\tvalueIndent := indent\n\tif !e.indentTables {\n\t\tvalueIndent = 0\n\t}\n\n\tvalueStart := len(e.buf)\n\tvar err error\n\te.buf, err = e.appendValue(e.buf, ent.value, ent.options, valueIndent)\n\tif err != nil {\n\t\treturn err\n\t}\n\tif commented {\n\t\t// A TOML comment ends at each physical newline. Prefix every value\n\t\t// continuation line so multiline strings and arrays stay commented.\n\t\tvalue := e.buf[valueStart:]\n\t\tif bytes.IndexByte(value, '\\n') >= 0 {\n\t\t\tcommentedValue := make([]byte, 0, len(value)+2*bytes.Count(value, []byte{'\\n'}))\n\t\t\tfor i, c := range value {\n\t\t\t\tcommentedValue = append(commentedValue, c)\n\t\t\t\tif c == '\\n' && i+1 < len(value) {\n\t\t\t\t\tcommentedValue = append(commentedValue, \"# \"...)\n\t\t\t\t}\n\t\t\t}\n\t\t\te.buf = append(e.buf[:valueStart], commentedValue...)\n\t\t}\n\t}"
+            }
+          ]
+        },
+        {
+          "id": "strong",
+          "costMicros": 10179,
+          "edits": [
+            {
+              "path": "marshaler.go",
+              "startLine": 481,
+              "search": "\te.writeIndent(headerIndent)\n\tif commented {\n\t\te.buf = append(e.buf, \"# \"...)\n\t}\n",
+              "replace": "\tif commented {\n\t\te.buf = append(e.buf, \"# \"...)\n\t}\n\te.writeIndent(headerIndent)\n"
+            },
+            {
+              "path": "marshaler.go",
+              "startLine": 518,
+              "search": "\t\te.writeIndent(indent)\n\t\te.buf = append(e.buf, \"# \"...)\n",
+              "replace": "\t\te.buf = append(e.buf, \"# \"...)\n\t\te.writeIndent(indent)\n"
+            },
+            {
+              "path": "marshaler.go",
+              "startLine": 531,
+              "search": "\te.writeIndent(indent)\n\tif commented {\n\t\te.buf = append(e.buf, \"# \"...)\n\t}\n",
+              "replace": "\tif commented {\n\t\te.buf = append(e.buf, \"# \"...)\n\t}\n\te.writeIndent(indent)\n\tvalueStart := len(e.buf)\n"
+            },
+            {
+              "path": "marshaler.go",
+              "startLine": 549,
+              "search": "\te.buf, err = e.appendValue(e.buf, ent.value, ent.options, valueIndent)\n\tif err != nil {\n\t\treturn err\n\t}\n\te.buf = append(e.buf, '\\n')\n",
+              "replace": "\te.buf, err = e.appendValue(e.buf, ent.value, ent.options, valueIndent)\n\tif err != nil {\n\t\treturn err\n\t}\n\tif commented {\n\t\t// Comment every physical continuation line, preserving any value\n\t\t// indentation after the marker. Do this before the final newline so\n\t\t// the next entry is not accidentally commented out.\n\t\tvalue := bytes.ReplaceAll(e.buf[valueStart:], []byte(\"\\n\"), []byte(\"\\n# \"))\n\t\te.buf = append(e.buf[:valueStart], value...)\n\t}\n\te.buf = append(e.buf, '\\n')\n"
+            }
+          ]
+        }
+      ],
+      "public": {
+        "817bf454d74b0d7ff001225745e359174c6fe03dc4970895e16a621f4901f2e9": true,
+        "3a629914ac061eee854eb32eee30850ab510380479281ad5fe6982daba704a83": false,
+        "b832075dcdd08f9f90dfaa4ab93083aa02329818923fb499f14123ae9c8d977e": true,
+        "670a3770ea65be0803f708e04f821683a1e8b7eee3ac7c8460b9d0df95d0af21": false
+      },
+      "full": {
+        "cheap": {
+          "sha256": "817bf454d74b0d7ff001225745e359174c6fe03dc4970895e16a621f4901f2e9",
+          "passed": false
+        },
+        "strong": {
+          "sha256": "3a629914ac061eee854eb32eee30850ab510380479281ad5fe6982daba704a83",
+          "passed": false
+        },
+        "union": {
+          "sha256": "b832075dcdd08f9f90dfaa4ab93083aa02329818923fb499f14123ae9c8d977e",
+          "passed": true
+        }
+      }
+    }
+  ]
+}

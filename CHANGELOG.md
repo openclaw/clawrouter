@@ -6,6 +6,8 @@
 
 ## Unreleased
 
+- Replay all four paired TOML Fusion repairs offline and export either original draft or the fused source for Go testing.
+
 - Let scoped Fusion jobs cap each parallel worker's output tokens when files need different amounts of work.
 
 - Add a calibrated Fusion resolver error-path probe that rejects a previously passing fallback candidate.

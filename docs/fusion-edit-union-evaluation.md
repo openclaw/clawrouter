@@ -5,9 +5,9 @@ drafts in four fresh runs of one known TOML case. A separate SSH configuration
 case showed no quality gain: the small model already solved it. These results
 support further evaluation, not a production routing change.
 
-[Machine-readable results](fusion-edit-union-results.json) contain
-costs, source revisions and receipt hashes. The private research receipts are
-not included; this summary is not a standalone reproduction package.
+[Machine-readable results](fusion-edit-union-results.json) contain costs,
+source revisions and receipt hashes. The [TOML replay instructions](#replay-the-four-toml-pairs)
+use the eight original edit lists. Raw provider responses stay private.
 
 ## Method
 
@@ -104,3 +104,54 @@ a different operator and must not be pooled with the edit-union results above.
 The [eight-source replay and generator-repair replication](fusion-multisource-evaluation.md) found no additional success over whole-answer selection. Both cached-pool union variants scored 7/8; the independent generator task scored 3/3 for both union and the stronger model. These remain development results.
 
 A [retrospective same-model control](fusion-same-model-controls.md) now compares every within-model pair from the four-run TOML pool and checks compatibility with the published retained-digest API.
+
+## Replay the four TOML pairs
+
+The [published source patches](fusion-same-model-patches/) show the net changes.
+The replay fixture retains each worker's original search and replacement
+boundaries. A single original edit can span several diff hunks. Replaying the
+boundaries matters when the verifier accepts one edit and rejects the next.
+
+A fresh offline run reproduced all 16 public proposal verdicts and all 12
+full-suite outcomes on the original source and test snapshots. The four fused
+outputs each passed 921 top-level tests with the expected fuzz-seed skip.
+The eight individual drafts each failed at least one full-suite test. This
+rerun used the same eight historical generations and made zero model calls.
+A [separate edit-subset experiment](fusion-verified-edit-subset.md) recovered
+all four Sol drafts by dropping an edit, so this case also has a single-model
+recovery path.
+
+Use Node.js and a local checkout of [go-toml](https://github.com/pelletier/go-toml)
+containing the base and reference commits. Run from ClawRouter's root with
+`TOML_REPO` set to that checkout. The first command replays selection using
+the recorded public verdicts. The example then emits the first fused source
+and runs the Go tests against it in a disposable directory.
+
+```sh
+(
+  set -eu
+  fixture="$PWD/benchmarks/fusion/fixtures/toml-edit-union"
+  base=25fc13019c367a8ea52cd47afa862a7a60025d26
+  reference=35f78d5908f1ccf0b5b3fd7927b3aeb538c352af
+  scratch=$(mktemp -d)
+  trap 'rm -rf "$scratch"' EXIT
+  git -C "$TOML_REPO" show "$base:marshaler.go" > "$scratch/base.src"
+  node "$fixture/replay.mjs" "$scratch/base.src"
+
+  mkdir "$scratch/package"
+  git -C "$TOML_REPO" archive -o "$scratch/base.tar" "$base"
+  tar -xf "$scratch/base.tar" -C "$scratch/package"
+  cp "$fixture/fusion_comments_test.go" "$scratch/package/"
+  git -C "$TOML_REPO" show "$reference:audit_flags_test.go" > "$scratch/package/audit_flags_test.go"
+  node "$fixture/replay.mjs" "$scratch/base.src" --emit 1 union > "$scratch/package/marshaler.go"
+  (cd "$scratch/package" && GOWORK=off GOPROXY=off go test -count=1 .)
+)
+```
+
+Choose pairs 1–4 and `cheap`, `strong`, or `union` to test any of the twelve
+outputs. The original public suite omits the reference test overlay and keeps
+`fusion_comments_test.go`. The replay checks the base SHA-256, looks up each
+proposed source in that pair's four public verdicts, and checks the final
+source hashes against the three recorded full-suite results. An unrecognized
+source fails the replay. The printed booleans summarize recorded runs. The
+`go test` command executes the chosen source independently.
