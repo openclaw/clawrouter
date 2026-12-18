@@ -6,8 +6,11 @@ import {dirname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {comparePolicies, digest} from './policies.mjs';
 
-const [parent, revision, tapModules] = process.argv.slice(2);
-assert.ok(parent && revision && process.argv.length <= 5, 'usage: node replay.mjs PARENT_DIR REVISION_DIR [TAP_NODE_MODULES]');
+const args = process.argv.slice(2);
+const withCollisions = args.at(-1) === '--collisions';
+if (withCollisions) args.pop();
+const [parent, revision, tapModules] = args;
+assert.ok(parent && revision && args.length <= 3, 'usage: node replay.mjs PARENT_DIR REVISION_DIR [TAP_NODE_MODULES] [--collisions]');
 const fixture = fileURLToPath(new URL('.', import.meta.url));
 const load = name => JSON.parse(readFileSync(join(fixture, name), 'utf8'));
 const expected = load('results.json');
@@ -94,8 +97,54 @@ try {
   console.log('Verifier calls per block: ' + blocks.map(block => block.union.checks).join(', '));
   for (const [name, code] of Object.entries(source)) artifacts.set(expected.controlDigests[name], code);
   assert.deepEqual([...artifacts.keys()].sort(), Object.keys(expected.scores).sort());
+  const checks = new Map(Object.entries(expected.scores));
+  if (withCollisions) {
+    const report = load('collision/results.json');
+    const seed = draws.find(draw => draw.id === report.seedId);
+    const {reconstructRepairs} = await import('./collision/repairs.mjs');
+    reconstructRepairs(report, seed, source.parent, artifacts);
+    for (const [key, scores] of Object.entries(report.scores)) {
+      const code = artifacts.get(key);
+      assert.equal(digest(code), key);
+      writeFileSync(join(scratch, 'index.js'), code);
+      for (const [mode, expectedProbe] of [['public', scores.collisionExample], ['matrix', scores.collisions]]) {
+        const child = run([join(fixture, 'collision/probe.cjs'), scratch, mode], scratch);
+        let outcome;
+        if (child.status === 0) {
+          outcome = JSON.parse(child.stdout);
+        } else {
+          assert.ok(child.stderr.includes('Error') && (child.stderr.includes(join(scratch, 'index.js')) ||
+            child.stderr.includes(join(fixture, 'collision/probe.cjs'))));
+          outcome = {passed: mode === 'public' ? false : 0, total: mode === 'public' ? 1 : 64,
+            moduleError: child.stderr.includes('SyntaxError') ? 'SyntaxError' : 'RuntimeError'};
+        }
+        assert.deepEqual(outcome, expectedProbe, key + '/collision/' + mode);
+      }
+      if (checks.has(key)) {
+        for (const mode of ['public', 'matrix', 'original', 'updated']) assert.deepEqual(checks.get(key)[mode], scores[mode]);
+      }
+      checks.set(key, scores);
+    }
+    for (const draw of report.draws.filter(draw => draw.sha256 !== null)) {
+      const scores = report.scores[draw.sha256];
+      assert.equal(scores.public.public?.[0] === 2 && scores.collisionExample.passed === true, draw.visible);
+    }
+    const mixed = load('collision/mixed-types.json');
+    assert.deepEqual(Object.keys(mixed).sort(), [...artifacts.keys()].sort());
+    const referencePath = join(scratch, 'reference.cjs');
+    const candidatePath = join(scratch, 'candidate.cjs');
+    writeFileSync(referencePath, source.revision);
+    for (const [key, code] of artifacts) {
+      writeFileSync(candidatePath, code);
+      const child = run([join(fixture, 'collision/mixed-types.cjs'), referencePath, candidatePath], scratch);
+      assert.equal(child.status, 0);
+      assert.deepEqual(JSON.parse(child.stdout), mixed[key], key + '/mixed types');
+    }
+    console.log('Reconstructed four collision repairs and checked the 64 same-key and 600 mixed-type cases.');
+  }
+  assert.deepEqual([...artifacts.keys()].sort(), [...checks.keys()].sort());
   for (const [key, code] of artifacts) {
-    const scores = expected.scores[key];
+    const scores = checks.get(key);
     for (const mode of ['public', 'matrix']) assert.deepEqual(behavior(code, mode), scores[mode], key + '/' + mode);
     if (tapModules) for (const suite of ['original', 'updated']) {
       const dir = join(scratch, suite);
@@ -104,7 +153,7 @@ try {
       assert.deepEqual(packageResults(dir, inputs), scores[suite], key + '/' + suite);
     }
   }
-  console.log(`Replayed ${draws.length} paid draws, ${blocks.length} paired comparisons, and ${artifacts.size} distinct sources including controls.`);
+  console.log(`Replayed ${draws.length} initial paid draws, ${blocks.length} paired comparisons, and ${artifacts.size} distinct sources including controls.`);
   console.log(tapModules ? 'Original and updated package suites matched.' : 'Checked the public and held-out cases. Package suites require the third argument.');
 } finally {
   rmSync(scratch, {recursive: true, force: true});

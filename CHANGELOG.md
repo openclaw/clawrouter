@@ -30,6 +30,8 @@
 
 - Replay paired deepmerge repairs against both upstream suites and compare routing with edit union on identical model draws.
 
+- Replay four low-cost clone-hook repairs from original and saved source against same-key Buffer and upstream package tests.
+
 - Document a recovered sequential Fusion CLI repair, including failed attempts, corrected recovery tests, and post-outcome limits.
 
 - Publish a fresh CLI Fusion comparison with cache-sensitive costs and clean-input recovery checks.
