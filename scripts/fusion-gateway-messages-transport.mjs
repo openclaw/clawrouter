@@ -46,7 +46,7 @@ function nativeBody(input, models) {
     ...(system.length ? { system } : {}), messages, ...(Object.keys(output).length ? { output_config: output } : {}) } };
 }
 
-function nativeReceipt(result, model, metadata, schema) {
+function nativeReceipt(result, handle, metadata, schema) {
   if (!object(result) || result.type !== 'message' || result.role !== 'assistant' || !token(result.model)
     || !Array.isArray(result.content) || !object(result.usage) || !count(result.usage.input_tokens)
     || !count(result.usage.output_tokens)) throw new Error('gateway_invalid_response');
@@ -63,7 +63,10 @@ function nativeReceipt(result, model, metadata, schema) {
     try { if (!schema.accepts(JSON.parse(text))) disposition = 'invalid_schema'; }
     catch { disposition = 'invalid_schema'; }
   }
-  return { model, reportedModel: result.model, serviceTier: result.usage.service_tier ?? null,
+  if (disposition === 'truncated') {
+    metadata.truncation = { maxCompletionTokens: handle.maxCompletionTokens, completionTokens: result.usage.output_tokens };
+  }
+  return { model: handle.model, reportedModel: result.model, serviceTier: result.usage.service_tier ?? null,
     usage: structuredClone(result.usage), disposition, content: disposition === 'complete' ? text : null,
     metadata: Object.freeze(metadata) };
 }
@@ -116,7 +119,7 @@ export function createGatewayMessagesTransport({ baseUrl, apiKey, catalog, model
         metadata = {...metadata, ...await readProviderErrorMetadata(response, maxResponseBytes, combined)};
         throw new Error('gateway_http_error');
       }
-      return nativeReceipt(await readJson(response, maxResponseBytes, combined), handle.model, metadata, schema);
+      return nativeReceipt(await readJson(response, maxResponseBytes, combined), handle, metadata, schema);
     } catch (error) {
       const code = combined.aborted ? (signal?.aborted ? 'gateway_aborted' : 'gateway_timeout')
         : errorCodes.has(error?.message) ? error.message : 'gateway_transport_failed';

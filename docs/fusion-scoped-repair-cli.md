@@ -293,6 +293,8 @@ The output directory contains:
 - `result.json`: the completed runner result and source digests. `files` contains only the verified artifact, or `null` when the complete attempt failed verification.
 - `failure.json`: a redacted failure status for interrupted or incomplete runs. It is written after outstanding model calls and verifier work settle.
 
+For a truncated worker response, the attempt’s `gateway.truncation` in `ledger.json` records the requested `maxCompletionTokens` and provider-reported `completionTokens`. When the provider reports a reasoning-token count, `reasoningTokens` shows how much of the output budget it consumed. A missing count means the provider did not supply that breakdown.
+
 Standard output is a compact cost/pass summary. Exit status is nonzero for failure, interruption or a final rejected artifact. SIGINT and SIGTERM cancel work and wait for accounting and active verification; an uncooperative verifier can delay exit. The caller does not retry an existing directory, resume uncertain calls, apply files or reconcile provider invoices. Review the artifact and check its source digests before applying it. For a later campaign run, supply an updated `priorCostMicros`; this local ledger does not discover other clients' spending.
 
 ## Successive worker repairs

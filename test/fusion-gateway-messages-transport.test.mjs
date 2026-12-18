@@ -84,6 +84,16 @@ test('keeps refused, truncated, paused and unknown content unavailable', async (
   }
 });
 
+test('native max-token stops persist output usage in the worker ledger', async () => {
+  const value = result(); value.stop_reason = 'max_tokens';
+  const api = gateway({ fetcher: async () => response(value) });
+  const pricing = createGatewayMessagesPricing({ catalog: catalog(), models: [model] });
+  const ledger = new SpendLedger({ trialBudgetMicros: 2000000, campaignBudgetMicros: 2000000, priorCostMicros: 0 }, async () => {});
+  const invoke = createGatewayWorkerInvoker({ transport: api, ledger, trialId: 'native', ...pricing });
+  await invoke([{ id: 'one', body: body() }]);
+  assert.deepEqual(ledger.attempts[0].gateway.truncation, { maxCompletionTokens: 512, completionTokens: 10 });
+});
+
 test('preserves unknown billing fields for reservation hold after a delivered response', async () => {
   const value = result(); value.usage.new_billable = 1;
   const api = gateway({ fetcher: async () => response(value) });
