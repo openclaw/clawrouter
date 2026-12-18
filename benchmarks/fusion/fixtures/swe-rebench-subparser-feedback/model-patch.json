@@ -1,0 +1,14 @@
+[
+  "--- a/jsonargparse/_actions.py\n",
+  "+++ b/jsonargparse/_actions.py\n",
+  "@@ -578,6 +578,9 @@\n",
+  "         base_action_group._actions = filter_default_actions(base_action_group._actions)\n",
+  "         base_action_group._group_actions = filter_default_actions(base_action_group._group_actions)\n",
+  "         extra_action_groups = subparser._action_groups[2:]\n",
+  "+        for group in extra_action_groups:\n",
+  "+            if hasattr(group, \"instantiate_class\"):\n",
+  "+                group.dest = dest + \".\" + group.dest\n",
+  " \n",
+  "         parser.add_argument(args[0], action=_ActionConfigLoad)\n",
+  "         parser.required_args.update(required_args)\n"
+]
