@@ -8,6 +8,8 @@
 
 ## Unreleased
 
+- Replay selective GPT–Claude escalation using the relative call counts of completed attempts and include the cost of rejected challengers.
+
 - Compare mechanically combined frontier patches with solo writers given the same public examples.
 
 - Replay a controlled comparison of passing and failing reviewer examples on the same Fusion coding task.
