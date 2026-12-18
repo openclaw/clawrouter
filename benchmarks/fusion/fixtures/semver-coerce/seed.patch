@@ -1,0 +1,63 @@
+--- a/internal/re.js
++++ b/internal/re.js
+@@ -160,6 +160,13 @@
+               `(?:\\.(\\d{1,${MAX_SAFE_COMPONENT_LENGTH}}))?` +
+               `(?:$|[^\\d])`)
+ createToken('COERCERTL', src[t.COERCE], true)
++createToken('COERCEFULL', `${'(^|[^\\d])' +
++              '(\\d{1,'}${MAX_SAFE_COMPONENT_LENGTH}})` +
++              `(?:\\.(\\d{1,${MAX_SAFE_COMPONENT_LENGTH}}))?` +
++              `(?:\\.(\\d{1,${MAX_SAFE_COMPONENT_LENGTH}}))?` +
++              `${src[t.PRERELEASE]}?${src[t.BUILD]}?` +
++              `(?:$|[^\\d])`)
++createToken('COERCEFULLRTL', src[t.COERCEFULL], true)
+
+ // Tilde ranges.
+ // Meaning is "reasonably at or greater than"
+--- a/functions/coerce.js
++++ b/functions/coerce.js
+@@ -17,9 +17,10 @@
+
+   options = options || {}
+
++  const coerceToken = options.includePrerelease ? 'COERCEFULL' : 'COERCE'
+   let match = null
+   if (!options.rtl) {
+-    match = version.match(re[t.COERCE])
++    match = version.match(re[t[coerceToken]])
+   } else {
+     // Find the right-most coercible string that does not share
+     // a terminus with a more left-ward coercible string.
+@@ -30,23 +31,28 @@
+     // Stop when we get a match that ends at the string end, since no
+     // coercible string can be more right-ward without the same terminus.
+     let next
+-    while ((next = re[t.COERCERTL].exec(version)) &&
++    while ((next = re[t[`${coerceToken}RTL`]].exec(version)) &&
+         (!match || match.index + match[0].length !== version.length)
+     ) {
+       if (!match ||
+             next.index + next[0].length !== match.index + match[0].length) {
+         match = next
+       }
+-      re[t.COERCERTL].lastIndex = next.index + next[1].length + next[2].length
++      re[t[`${coerceToken}RTL`]].lastIndex = next.index + next[1].length + next[2].length
+     }
+     // leave it in a clean state
+-    re[t.COERCERTL].lastIndex = -1
++    re[t[`${coerceToken}RTL`]].lastIndex = -1
+   }
+
+   if (match === null) {
+     return null
+   }
+
+-  return parse(`${match[2]}.${match[3] || '0'}.${match[4] || '0'}`, options)
++  const prerelease = match[5] ? `-${match[5]}` : ''
++  const build = match[6] ? `+${match[6]}` : ''
++  return parse(
++    `${match[2]}.${match[3] || '0'}.${match[4] || '0'}${prerelease}${build}`,
++    options
++  )
+ }
+ module.exports = coerce
