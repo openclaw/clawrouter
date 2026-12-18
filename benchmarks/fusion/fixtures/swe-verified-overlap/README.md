@@ -15,6 +15,8 @@ Opus solved 372/500 (74.4%) and GPT solved 330/500 (66.0%). Choosing a correct p
 
 [Exact patch agreement](agreement.md) evaluates stopping after two identical older submissions instead of always running a third model.
 
+The two individually unresolved patches covered every registered test between them on two of 112 jointly failed issues. [Per-test comparison](subtest-overlap.md)
+
 ## Can call counts identify a good switch?
 
 We selected the two submissions and specified the split and threshold search before aggregating the outcomes. The first byte of the SHA-256 hash of each UTF-8 issue ID assigns even values to calibration (261) and odd values to evaluation (239). Calibration fixes both the primary model and the escalation threshold. At evaluation time the policy can see how many calls the primary used. If it escalates, it pays for both complete trajectories and always selects the independent challenger.

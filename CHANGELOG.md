@@ -8,6 +8,8 @@
 
 ## Unreleased
 
+- Compare what each frontier patch repairs or preserves when both fail a SWE-bench Verified issue.
+
 - Replay paired frontier Fusion repairs on a Pydantic CLI issue and check the parser state separately from its final output.
 
 - Report whether a Fusion repair benchmark registered, collected and exercised a named pytest test.
