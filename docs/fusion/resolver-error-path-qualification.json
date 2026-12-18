@@ -1,0 +1,92 @@
+{
+  "classification": "official-informed development, not held-out evaluation",
+  "repository": "https://github.com/grpc/grpc-go",
+  "baseCommit": "ff5f0e93f53629c7f9b27f8bfe99e60fcfbeefcb",
+  "newProviderCalls": 0,
+  "initialNativeRuns": 4,
+  "correctedNativeRuns": 2,
+  "probeSha256": "473ab9c2e095a8f5e2006be61f8963909d6b4a25766fafe6fc7332a8cd54bb7c",
+  "failedSeedPatchSha256": "dcb6b48d5670e456cbbdc0ef1410b62e4643daf7cd860a3b9a4cf4eab61872ce",
+  "runtime": {
+    "platform": "linux/arm64",
+    "go": "1.23.5",
+    "network": "none",
+    "cpus": 2,
+    "memoryMiB": 2048,
+    "observationMs": 600
+  },
+  "runs": [
+    {
+      "phase": "initial-calibration",
+      "run": "v1221-original",
+      "mode": "original",
+      "passed": 23,
+      "failed": 0,
+      "events": 23,
+      "stdoutSha256": "401f96ae050abcacbed0fa008c4afe49dc1e8054e239696ea72bf4dd1e78f392",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "containerRetired": true,
+      "sourceUnchanged": true
+    },
+    {
+      "phase": "initial-calibration",
+      "run": "v1221-reference",
+      "mode": "public",
+      "passed": 10,
+      "failed": 0,
+      "events": 10,
+      "stdoutSha256": "6acd1ae8e163b5ecb565345b9f83b26b2ecfceaf66c219f0885add5b997871f8",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "containerRetired": true,
+      "sourceUnchanged": true
+    },
+    {
+      "phase": "initial-calibration",
+      "run": "v1221-old-seed",
+      "mode": "public",
+      "passed": 7,
+      "failed": 3,
+      "events": 10,
+      "stdoutSha256": "47f376ff701a8a0f1b7cb94788a8efa4c4acb7fb6db69f9e6d3e7dd0b20d69f4",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "containerRetired": true,
+      "sourceUnchanged": true
+    },
+    {
+      "phase": "initial-calibration",
+      "run": "v1221-fresh-seed",
+      "mode": "public",
+      "passed": 10,
+      "failed": 0,
+      "events": 10,
+      "stdoutSha256": "cbdf9beb1335ab0c51470528697d3553ec9ea083ea779457459f4fe636842ec4",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "containerRetired": true,
+      "sourceUnchanged": true
+    },
+    {
+      "phase": "corrected-error-path",
+      "run": "v1223-reference",
+      "mode": "public",
+      "passed": 10,
+      "failed": 0,
+      "events": 10,
+      "stdoutSha256": "861d96a48ee634b4dd533a5a7ebee6c1f26d024d7aae44715e22754619611238",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "containerRetired": true,
+      "sourceUnchanged": true
+    },
+    {
+      "phase": "corrected-error-path",
+      "run": "v1223-fresh-seed",
+      "mode": "public",
+      "passed": 9,
+      "failed": 1,
+      "events": 10,
+      "stdoutSha256": "6b4052d48fd73ca53f093ca2d19b73b8489afe3fcadfcde89996be93dc3e1c7b",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "containerRetired": true,
+      "sourceUnchanged": true
+    }
+  ]
+}
