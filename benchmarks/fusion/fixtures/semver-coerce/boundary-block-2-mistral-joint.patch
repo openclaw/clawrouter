@@ -1,0 +1,29 @@
+--- a/internal/re.js
++++ b/internal/re.js
+@@ -166,13 +166,13 @@
+               '(\\d{1,'}${MAX_SAFE_COMPONENT_LENGTH}})` +
+               `(?:\\.(\\d{1,${MAX_SAFE_COMPONENT_LENGTH}}))?` +
+               `(?:\\.(\\d{1,${MAX_SAFE_COMPONENT_LENGTH}}))?` +
+-              `${src[t.COERCEPRERELEASE]}?${src[t.BUILD]}?` +
++              `(?:${src[t.PRERELEASE]})?${src[t.BUILD]}?` +
+               `(?:$|[^\\d])`)
+ createToken('COERCEFULLLOOSE', `${'(^|[^\\d])' +
+               '(\\d{1,'}${MAX_SAFE_COMPONENT_LENGTH}})` +
+               `(?:\\.(\\d{1,${MAX_SAFE_COMPONENT_LENGTH}}))?` +
+               `(?:\\.(\\d{1,${MAX_SAFE_COMPONENT_LENGTH}}))?` +
+-              `${src[t.COERCEPRERELEASELOOSE]}?${src[t.BUILD]}?` +
++              `(?:${src[t.PRERELEASELOOSE]})?${src[t.BUILD]}?` +
+               `(?:$|[^\\d])`)
+ createToken('COERCEFULLRTL', src[t.COERCEFULL], true)
+ createToken('COERCEFULLLOOSERTL', src[t.COERCEFULLLOOSE], true)
+@@ -208,9 +208,7 @@
+ exports.comparatorTrimReplace = '$1$2$3'
+
+ // Something like `1.2.3 - 1.2.4`
+-// Note that these all use the loose form, because they'll be
+-// checked against either the strict or loose comparator form
+-// later.
++// Note that these all use the loose form, without the hyphen in prerelease.
+ createToken('HYPHENRANGE', `^\\s*(${src[t.XRANGEPLAIN]})` +
+                    `\\s+-\\s+` +
+                    `(${src[t.XRANGEPLAIN]})` +

@@ -1,0 +1,13 @@
+--- a/functions/coerce.js
++++ b/functions/coerce.js
+@@ -17,7 +17,9 @@
+
+   options = options || {}
+
+-  const coerceToken = options.includePrerelease ? 'COERCEFULL' : 'COERCE'
++  const coerceToken = options.includePrerelease
++    ? options.loose ? 'COERCEFULLLOOSE' : 'COERCEFULL'
++    : 'COERCE'
+   let match = null
+   if (!options.rtl) {
+     match = version.match(re[t[coerceToken]])

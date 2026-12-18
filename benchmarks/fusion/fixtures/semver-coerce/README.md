@@ -51,3 +51,71 @@ A separate post-selection check scored 180/180 on strict complete-version coerci
 - The shared exported `PRERELEASE` and `PRERELEASELOOSE` regular expressions change their prefix capture for `-1a` from `1` to `1a`. Callers using these lower-level expressions can observe that change.
 
 The experiment changes no deployed router behavior. Patches containing node-semver source carry its ISC license.
+
+## Repairing the consumer with a fixed producer
+
+An earlier Luna repair generated distinct strict and loose coercion regexes.
+The scanner kept selecting the strict regex in both modes. The saved input
+therefore coerces `1.2.3alpha` to stable `1.2.3` even with `loose: true`.
+Our extended contract accepts an undelimited prerelease only in loose mode.
+The upstream feature provides a comparison point and does not implement all
+of this retrospective contract.
+
+Two blocks each gave Luna and Mistral Small one whole-repair call and one
+consumer-only call. All eight calls started from the same saved source. Both
+scopes received the regex module, scanner, supporting code, public feedback
+and the same 6,144-token allowance. The whole-repair request returned both
+files in full. The consumer-only request could read the producer and returned
+only the scanner. The second block reversed call order. Generation charges in
+the table sum over two calls per row, in USD.
+
+| Model | Editable files | Coercion gate | Gate + all 49 test files | Observed model cost | Cache-neutral cost | Output tokens |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Luna | Scanner only | 2/2 | 2/2 | $0.002269 | $0.002785 | 2,393 |
+| Luna | Both | 2/2 | 1/2 | $0.005963 | $0.006482 | 9,767 |
+| Mistral Small | Scanner only | 0/2 | 0/2 | $0.003332 | $0.003332 | 1,292 |
+| Mistral Small | Both | 0/2 | 0/2 | $0.007225 | $0.007225 | 7,750 |
+
+Each output accepted by the coercion gate passed 19 public examples, two original and two updated
+package suites, 36 development examples and 168 transfer examples. All four
+also passed a separate 1,660-case generated check. Both scoped Luna draws
+reproduced the same three-line scanner change. One whole-repair Luna draw
+produced the same bytes. The other removed four existing caret and tilde
+regex definitions from the producer. It passed every coercion example but
+returned false for `satisfies('1.2.3', '^1.2.3')`. Following source review,
+we tested all 49 upstream JavaScript test entry points outside the fixture
+directory, with the reference coercion test update. That output failed 12
+test files, including range, satisfies and subset. Both scanner-only draws
+passed all 49. The public probe also checks 16 range memberships.
+
+All eight calls cost $0.018789 in total. The saved input cost $0.011941 to
+generate along its successful path, shared across all arms. Verification
+compute and unsuccessful discovery calls are outside the attributed path
+cost. These are repeated draws on one exposed feature. The measured saving
+applies to the last model call.
+
+The [per-call results](boundary-scope-results.json) bind each output to its
+source and cost. Apply `boundary-input.patch` to the upstream base first,
+then the row's `patchFromInput`. A null patch means the output exactly
+reproduced the input. Null official grades mark public rejections.
+
+To verify the selected source, start with a disposable node-semver checkout at
+`816c7b2cbfcb1986958a290f941eddfd0441139e` with its runtime dependencies
+available. Set `fixture` to the absolute path of this fixture directory and
+run these commands in the disposable checkout.
+
+```sh
+git apply --check "$fixture/boundary-input.patch"
+git apply "$fixture/boundary-input.patch"
+git apply --check "$fixture/boundary-consumer.patch"
+git apply "$fixture/boundary-consumer.patch"
+node "$fixture/boundary-probe.cjs" .
+```
+
+The probe checks strict and loose coercion in both directions, caret and
+tilde membership, ordinary parser output and a digest of default coercions from the pinned parent.
+Its groups cover long legal components, numeric and alphanumeric suffixes,
+build identifiers, adjacent words and competing version substrings. It exits
+successfully when all checks pass. The parent passes 60/1,660 feature cases,
+the upstream feature passes 1,110/1,660, and the selected scanner passes
+1,660/1,660. These counts measure variations of this package's behavior.
