@@ -81,7 +81,7 @@ after the final stage succeeds. `result.json` retains stage outcomes, request
 preflights and worker receipts. An intermediate pass does not produce accepted
 files. The output directory must be new, as for ordinary scoped jobs.
 
-Sequential jobs do not accept `workers`, fallback or repair models, discovery,
+Sequential jobs do not accept `workers`, top-level `fallbackModel` or repair models, discovery,
 mentor configuration, or worker-repair options. These combinations are rejected
 rather than changing the requested sequence. This mode is opt-in and does not
 change existing jobs or establish a model-quality advantage.
@@ -97,3 +97,43 @@ draft-recovery failure. It makes no new provider calls or native test runs.
 This proves the configuration, staged handoff and persisted result behavior on
 those saved outputs. It does not add independent model draws, new benchmark
 scores or evidence of a heterogeneous-model quality gain.
+
+
+## Optional whole-task fallback
+
+Add `fallback` inside `sequential` to request one fresh joint attempt after a
+conclusive compiler/test failure or recognized edit-admission rejection:
+
+```json
+{
+  "sequential": {
+    "fallback": {
+      "model": "provider/strong-model",
+      "maxCompletionTokens": 4096,
+      "reasoningEffort": "medium"
+    }
+  }
+}
+```
+
+Add this field alongside the existing `stages` array.
+Only `model`, `maxCompletionTokens` and `reasoningEffort` are allowed in `fallback`.
+Omitted token/effort settings inherit the common options (otherwise 8192 tokens
+and medium effort). `reasoningEffort: null` omits effort from the request. The
+fallback model must have eligible pricing in the same catalog and counts toward
+the eight distinct model limit. Per-model token fields and native Messages
+routing also apply to it.
+
+The fallback receives the original editable files, read-only context and the
+full top-level instruction. It uses the same remaining budget and overall
+deadline. The verifier receives `stage: "fallback"`, `index` equal to the number
+of stages, `final: true`, and top-level `expectedTests`. A passing sequence never
+calls the fallback. Refusal, truncation, unknown charges, incomplete verification
+and cancellation do not trigger it.
+
+The summary adds `selected` (`"sequence"`, `"fallback"` or null) and
+`fallbackReason` (`"verification"`, `"edit-admission"` or null). `completedStages`
+continues to count only passing sequential stages. `result.json` retains nested
+`sequence` and `fallback` results; `costMicros` includes both paths once. Only a
+fully verified result populates `files`. This option is disabled by default;
+using a stronger fallback does not establish a quality or cost advantage.

@@ -12,6 +12,7 @@ import {runGatewayMentoredRepair} from './fusion-gateway-mentored-repair.mjs';
 import {goDependencyContext, validateGoContextInventory} from './fusion-go-context.mjs';
 import {runGatewayScopedRepair} from './fusion-gateway-scoped-repair.mjs';
 import {runGatewaySequentialRepair} from './fusion-gateway-sequential-repair.mjs';
+import {runGatewaySequentialFallback} from './fusion-gateway-sequential-fallback.mjs';
 import {runGatewaySourceDiscovery} from './fusion-gateway-discovery.mjs';
 import {createDiscoveryRepairPlan} from './fusion-discovery-handoff.mjs';
 import {createGatewayTransport} from './fusion-gateway-transport.mjs';
@@ -110,7 +111,7 @@ function validateSequential(config) {
   const model = value => typeof value === 'string' && /^[A-Za-z0-9_.:-]+\/[A-Za-z0-9_./:-]+$/.test(value) && value.length <= 256;
   const effort = value => value === null || ['none', 'minimal', 'low', 'medium', 'high', 'xhigh'].includes(value);
   const positive = value => Number.isSafeInteger(value) && value > 0;
-  if (!object(sequence) || Object.keys(sequence).join(',') !== 'stages'
+  if (!object(sequence) || Object.keys(sequence).some(key => !['stages', 'fallback'].includes(key))
     || !Array.isArray(sequence.stages) || sequence.stages.length < 1 || sequence.stages.length > 8
     || !Array.isArray(config.files) || sequence.stages.length !== config.files.length
     || ['workers', 'fallbackModel', 'workerRepairModel', 'workerRepairReasoningEffort', 'mentor', 'discovery'].some(key => config[key] !== undefined)
@@ -135,6 +136,17 @@ function validateSequential(config) {
     || new Set(sequence.stages.map(stage => stage.id)).size !== sequence.stages.length
     || new Set(sequence.stages.map(stage => stage.path)).size !== sequence.stages.length
     || sequence.stages.at(-1).expectedTests !== config.expectedTests) fail('invalid_scoped_config');
+  if (sequence.fallback !== undefined) {
+    const fallback = sequence.fallback;
+    if (!object(fallback) || Object.keys(fallback).some(key => !['model', 'maxCompletionTokens', 'reasoningEffort'].includes(key))
+      || !model(fallback.model)
+      || fallback.maxCompletionTokens !== undefined && !positive(fallback.maxCompletionTokens)
+      || fallback.reasoningEffort !== undefined && !effort(fallback.reasoningEffort)) fail('invalid_scoped_config');
+    const value = fallback.reasoningEffort === undefined
+      ? config.options.reasoningEffort === undefined ? 'medium' : config.options.reasoningEffort : fallback.reasoningEffort;
+    if (config.nativeMessages && fallback.model.startsWith('anthropic/')
+      && value !== null && !['low', 'medium', 'high'].includes(value)) fail('invalid_scoped_config');
+  }
   if (config.nativeMessages && sequence.stages.some(stage => stage.model.startsWith('anthropic/') && (() => {
     const value = stage.reasoningEffort === undefined ? config.options.reasoningEffort ?? 'medium' : stage.reasoningEffort;
     return value !== null && !['low', 'medium', 'high'].includes(value);
@@ -263,7 +275,8 @@ export async function runScopedRepairFromConfig({configPath, catalogPath, output
   for (const path of config.contextFiles ?? []) contextFiles.push(await readSource(path));
   const resume = config.resumeFrom === undefined ? null : await readScopedRepairResume({
     directory: resolve(dirname(configFile), config.resumeFrom), originals, contextFiles, budget: config.budget});
-  const models = config.sequential ? [...new Set(config.sequential.stages.map(stage => stage.model))]
+  const models = config.sequential ? [...new Set([...config.sequential.stages.map(stage => stage.model),
+    ...(config.sequential.fallback ? [config.sequential.fallback.model] : [])])]
     : [...new Set([...(config.discovery ? [config.discovery.model, config.discovery.workerModel] : config.workers.map(worker => worker?.model)), config.fallbackModel,
       ...(config.workerRepairModel === undefined ? [] : [config.workerRepairModel]),
       ...(config.mentor ? [config.mentor.model, config.mentor.workerModel] : [])])];
@@ -338,15 +351,15 @@ export async function runScopedRepairFromConfig({configPath, catalogPath, output
   };
   ledger = new SpendLedger(config.budget, persist);
   const pending = new Set();
-  const verify = (files, context) => {
-    const expectedTests = config.sequential
-      ? config.sequential.stages.find(stage => stage.id === context.stage)?.expectedTests : config.expectedTests;
+  const verifyWithCount = (files, context, expectedTests) => {
     if (expectedTests === undefined) fail('invalid_scoped_verifier');
     const running = Promise.resolve().then(() => verifier.verify(files, {...context, root, expectedTests}));
     pending.add(running);
     running.finally(() => pending.delete(running)).catch(() => {});
     return running;
   };
+  const verify = (files, context) => verifyWithCount(files, context, config.sequential
+    ? config.sequential.stages.find(stage => stage.id === context.stage)?.expectedTests : config.expectedTests);
   try {
     await persist();
     await save('inputs.json', {version: 1, configSha256: hash(configBytes), catalogSha256: hash(catalogBytes),
@@ -389,10 +402,16 @@ export async function runScopedRepairFromConfig({configPath, catalogPath, output
     if (config.sequential) {
       const options = {...config.options};
       delete options.requireCompilerVerification;
-      const {publicPassed, artifact, ...sequence} = await runGatewaySequentialRepair({...options,
+      const sequenceOptions = {...options,
         transport, pricing, ledger, trialId: 'scoped-cli', task: {editPaths}, originals, contextFiles, expectedDigests,
         stages: config.sequential.stages.map(stage => ({...stage, instruction: config.instruction + '\n\n' + stage.instruction})),
-        verify, signal: executionSignal});
+        verify, signal: executionSignal};
+      const outcome = config.sequential.fallback
+        ? await runGatewaySequentialFallback({sequence: sequenceOptions, fallback: {...config.sequential.fallback,
+          instruction: config.instruction, verify: (files, context) => verifyWithCount(files,
+            {...context, stage: 'fallback', index: config.sequential.stages.length, final: true}, config.expectedTests)}})
+        : await runGatewaySequentialRepair(sequenceOptions);
+      const {publicPassed, artifact, ...sequence} = outcome;
       result = {...sequence, passed: publicPassed, files: publicPassed ? artifact : null, costBasis: 'gateway_client_estimate'};
     } else {
       result = await runGatewayScopedRepair({...(config.options ?? {}), transport, pricing, ledger, trialId: 'scoped-cli',
@@ -462,7 +481,8 @@ export async function runScopedRepairFromConfig({configPath, catalogPath, output
       costBasis: result.costBasis,
       ...(resume ? {resumed: true} : {}),
       ...(config.options?.initialOnly ? {failedCandidateRetained: Boolean(result.failedCandidate)} : {}),
-      ...(config.sequential ? {completedStages: result.completedStages, stageCount: config.sequential.stages.length} : {}),
+      ...(config.sequential ? {completedStages: (result.sequence ?? result).completedStages, stageCount: config.sequential.stages.length,
+        ...(config.sequential.fallback ? {selected: result.selected, fallbackReason: result.fallbackReason} : {})} : {}),
       ...(result.mentor?.budgetBlocked ? {budgetBlocked: true, unknownCostMicros: result.mentor.unknownCostMicros} : {}),
       ...(config.mentor ? {reviewStatus: result.mentor?.reviewStatus ?? 'not-run', mentorSummary: result.mentor.summary} : {}),
       ...(discovery ? {discoveryCostMicros: discovery.costMicros, discoveredFiles: editPaths} : {})};

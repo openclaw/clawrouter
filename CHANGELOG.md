@@ -68,6 +68,8 @@
 
 - Let verified sequential Fusion jobs opt into one fresh whole-task fallback with a shared budget and deadline.
 
+- Expose optional whole-task sequential fallback in Fusion CLI jobs, preserving original input, final checks and combined costs.
+
 - Clarify that Fusion handoff verification must check the new stage behavior as well as existing regressions.
 
 - Document three paired Fusion repair runs comparing joint drafts with scoped workers, including fallback costs and held-out verification.
