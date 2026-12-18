@@ -30,6 +30,8 @@
 
 - Add a costed replay of 500 SWE-bench issues showing where two large models solve different tasks.
 
+- Compare within-family and cross-provider patch pools across four frontier SWE-bench submissions.
+
 - Identify incomplete verifier receipts in scoped Fusion failure reports after model charges settle.
 
 - Tell anchored Fusion workers to omit displayed line-number labels from replacement code as well as search text.

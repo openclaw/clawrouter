@@ -47,3 +47,27 @@ We froze both November policies before reading the February outcomes. Apply them
 Of the three switches, two rescued issues and zero regressed. The two extra resolutions cost $5.86 in total above GPT alone. Opus alone solved ten more than the switching policy for another $15.08. Across all 500, 335 were solved by both, 43 by Opus alone, 29 by GPT alone and 93 by neither. The per-issue hindsight ceiling was 407/500. The three observed switches are too few to establish a stable gain.
 
 To reproduce this table, append `--transfer opus-feb.json gpt-feb.json` to the command above after saving the two newer submissions. [Opus 4.6 submission data](https://raw.githubusercontent.com/SWE-bench/experiments/40f164d5b8f1d249bf95a6df8b74b577fd8e519d/evaluation/verified/20260217_mini-v2.0.0_claude-4-6-opus/per_instance_details.json) · [GPT-5.2 submission data](https://raw.githubusercontent.com/SWE-bench/experiments/40f164d5b8f1d249bf95a6df8b74b577fd8e519d/evaluation/verified/20260217_mini-v2.0.0_gpt-5-2-high/per_instance_details.json)
+
+## Is the headroom specific to crossing model families?
+
+Across the same 500 public issues, two generations of Claude had the same hindsight ceiling as the newer Claude/GPT pair. Both had 29 more solved issues available than their best single member. The sets of solved issues can differ even when the totals match.
+
+| Pool | Best member | Solved by at least one | Additional possible | Historical cost of all included trajectories |
+| --- | ---: | ---: | ---: | ---: |
+| Opus 4.5 + GPT-5.1 Codex | 372 | 388 | 16 | $655.06 |
+| Opus 4.5 + Opus 4.6 | 378 | 407 | 29 | $636.38 |
+| Opus 4.5 + GPT-5.2 | 372 | 400 | 28 | $597.41 |
+| GPT-5.1 Codex + Opus 4.6 | 378 | 396 | 18 | $570.20 |
+| GPT-5.1 Codex + GPT-5.2 | 364 | 384 | 20 | $531.22 |
+| Opus 4.6 + GPT-5.2 | 378 | 407 | 29 | $512.54 |
+| All four | 378 | 417 | 39 | $1,167.61 |
+
+Choosing the right attempt for every issue would require its outcome in advance. Pooling the trajectories gives a ceiling for selection. A model that writes a new patch can behave differently. Both the model version and the harness changed between the November and February cohorts. This comparison cannot isolate the effect of switching providers or distinguish it from ordinary sampling variation.
+
+### A repository-only routing rule
+
+Before examining the per-repository counts, we fixed Opus as the incumbent and allowed GPT for a repository only if its November calibration sample included at least eight issues and four disagreements, GPT solved strictly more of them, and GPT cost less in total. A tie, unseen repository or insufficient evidence retains Opus. The rule runs one model per held-out issue and charges only for that trajectory. Aggregate results of the public cohorts had already been examined.
+
+No repository qualified on the 261 calibration issues. The policy consequently selected Opus on all 239 held-out issues in each cohort. It solved 176 for $176.85 in November and 181 for $135.64 in February, exactly matching the corresponding Opus solos. We did not change the thresholds after seeing the result.
+
+The existing four-file transfer replay reproduces all six pair ceilings, the four-member ceiling, and the fitted repository policy.
