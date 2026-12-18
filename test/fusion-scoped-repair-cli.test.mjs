@@ -2590,3 +2590,220 @@ test('CLI rejects review caps above the raised limit before spending', async t =
   await assert.rejects(runScopedRepairFromConfig({...f, fetcher: () => assert.fail('no dispatch')}), /invalid_scoped_config/);
   await assert.rejects(readFile(join(f.outputDirectory, 'ledger.json')), /ENOENT/);
 });
+
+test('sequential CLI fallback restarts the full task after a rejected final stage', async t => {
+  const f = await fixture(t, sequentialVerifier);
+  sequential(f.config);
+  f.config.sequential.fallback = {model: 'example/strong', maxCompletionTokens: 48, reasoningEffort: null};
+  f.config.outputTokenFields = {'example/strong': 'max_tokens'};
+  await writeJson(f.configPath, f.config);
+  const calls = [];
+  const summary = await runScopedRepairFromConfig({...f, fetcher: (url, options) => {
+    const body = JSON.parse(options.body), prompt = JSON.parse(body.messages[1].content);
+    calls.push({body, prompt});
+    const payload = response(body);
+    if (calls.length === 2) payload.choices[0].message.content = '{"edits":[]}';
+    return Response.json(payload, {headers: {'x-clawrouter-upstream-provider': 'example'}});
+  }});
+  assert.equal(summary.passed, true);
+  assert.equal(summary.selected, 'fallback');
+  assert.equal(summary.fallbackReason, 'verification');
+  assert.equal(summary.completedStages, 1);
+  assert.equal(summary.stageCount, 2);
+  assert.equal(summary.attempts, 3);
+  assert.equal(summary.costMicros, 60);
+  assert.equal(summary.spentOrReservedMicros, 160);
+  assert.deepEqual(calls.map(c => c.body.model), ['example/cheap', 'example/cheap', 'example/strong']);
+  assert.equal(calls[2].body.max_tokens, 48);
+  assert.equal(calls[2].body.max_completion_tokens, undefined);
+  assert.equal(calls[2].body.reasoning_effort, undefined);
+  assert.equal(calls[2].prompt.instruction, f.config.instruction);
+  assert.deepEqual(calls[2].prompt.editableFiles.map(f => f.content), ['1|broken\n', '1|broken\n']);
+  const checks = (await readFile(join(f.root, 'repo/verification.jsonl'), 'utf8')).trim().split('\n').map(JSON.parse);
+  assert.deepEqual(checks.map(c => [c.stage, c.index, c.final, c.expectedTests]), [
+    ['stage-0', 0, false, 1], ['stage-1', 1, true, 2], ['fallback', 2, true, 2],
+  ]);
+  const result = await json(join(f.outputDirectory, 'result.json'));
+  assert.equal(result.sequence.publicPassed, false);
+  assert.equal(result.sequence.workerResults.length, 2);
+  assert.equal(result.fallback.passed, true);
+  assert.deepEqual(result.files.map(f => f.content), ['fixed\n', 'fixed\n']);
+  assert.equal((await json(join(f.outputDirectory, 'ledger.json'))).attempts.length, 3);
+  assert.equal(await readFile(join(f.root, 'repo/a.txt'), 'utf8'), 'broken\n');
+});
+
+test('sequential CLI configured fallback stays unused after a passing sequence', async t => {
+  const f = await fixture(t, sequentialVerifier);
+  sequential(f.config);
+  f.config.sequential.fallback = {model: 'example/strong'};
+  await writeJson(f.configPath, f.config);
+  const summary = await runScopedRepairFromConfig({...f, fetcher});
+  assert.equal(summary.passed, true);
+  assert.equal(summary.selected, 'sequence');
+  assert.equal(summary.completedStages, 2);
+  assert.equal(summary.attempts, 2);
+  const result = await json(join(f.outputDirectory, 'result.json'));
+  assert.equal(result.fallback, null);
+  assert.equal(result.fallbackReason, null);
+  assert.equal(result.sequence.publicPassed, true);
+});
+
+test('sequential CLI fallback supports an ordinary stage named fallback and native fallback routing', async t => {
+  const f = await nativeFixture(t);
+  await writeFile(join(f.root, 'verify.mjs'), sequentialVerifier);
+  sequential(f.config);
+  f.config.sequential.stages.forEach(stage => { stage.model = 'example/cheap'; });
+  f.config.sequential.stages[0].id = 'fallback';
+  f.config.sequential.fallback = {model: 'anthropic/native', maxCompletionTokens: 40, reasoningEffort: 'low'};
+  await writeJson(f.configPath, f.config);
+  const routes = [];
+  const summary = await runScopedRepairFromConfig({...f, fetcher: (url, options) => {
+    routes.push(url);
+    if (routes.length === 2) {
+      const payload = response(JSON.parse(options.body));
+      payload.choices[0].message.content = '{"edits":[]}';
+      return Response.json(payload, {headers: {'x-clawrouter-upstream-provider': 'example'}});
+    }
+    if (routes.length === 3) assert.equal(JSON.parse(options.body).max_tokens, 40);
+    return mixedFetch(url, options);
+  }});
+  assert.equal(summary.selected, 'fallback');
+  assert.equal(summary.completedStages, 1);
+  assert.equal(routes.length, 3);
+  assert.ok(routes[2].endsWith('/v1/native/anthropic/v1/messages'));
+  const checks = (await readFile(join(f.root, 'repo/verification.jsonl'), 'utf8')).trim().split('\n').map(JSON.parse);
+  assert.deepEqual(checks.map(c => [c.stage, c.expectedTests]), [['fallback', 1], ['stage-1', 2], ['fallback', 2]]);
+});
+
+test('sequential CLI rejects invalid fallback settings before creating output or spending', async t => {
+  for (const fallback of [null, [], {}, {model: ''}, {model: 'example/strong', instruction: 'override'},
+    {model: 'example/strong', verify: 'custom'}, {model: 'example/strong', maxCompletionTokens: 0},
+    {model: 'example/strong', maxCompletionTokens: null}, {model: 'example/strong', reasoningEffort: 'invalid'},
+    {model: 'anthropic/native', reasoningEffort: 'none'}]) {
+    const f = await nativeFixture(t);
+    sequential(f.config);
+    f.config.sequential.fallback = fallback;
+    await writeJson(f.configPath, f.config);
+    await assert.rejects(runScopedRepairFromConfig({...f, fetcher: () => assert.fail('unexpected call')}), /invalid_scoped_config/);
+    await assert.rejects(readFile(join(f.outputDirectory, 'ledger.json')), {code: 'ENOENT'});
+  }
+});
+
+test('sequential CLI rejects an unavailable or unpriced fallback before calls', async t => {
+  for (const unpriced of [false, true]) {
+    const f = await fixture(t, sequentialVerifier);
+    sequential(f.config);
+    f.config.sequential.fallback = {model: unpriced ? 'example/strong' : 'example/absent'};
+    if (unpriced) {
+      const source = structuredClone(catalog);
+      delete source.providers[0].models[1].pricing;
+      await writeJson(f.catalogPath, source);
+    }
+    await writeJson(f.configPath, f.config);
+    await assert.rejects(runScopedRepairFromConfig({...f, fetcher: () => assert.fail('unexpected call')}), /invalid_scoped_catalog/);
+    await assert.rejects(readFile(join(f.outputDirectory, 'ledger.json')), {code: 'ENOENT'});
+  }
+});
+
+test('sequential CLI fallback does not retry uncertainty, refusal, truncation or incomplete verification', async t => {
+  for (const mode of ['unknown', 'refusal', 'truncated', 'incomplete']) {
+    const f = await fixture(t, mode === 'incomplete'
+      ? 'export function verify() { return {valid: true, compilerPassed: true, passed: false, assertions: 0}; }'
+      : sequentialVerifier);
+    sequential(f.config);
+    f.config.sequential.fallback = {model: 'example/strong'};
+    await writeJson(f.configPath, f.config);
+    let calls = 0;
+    const run = runScopedRepairFromConfig({...f, fetcher: (url, options) => {
+      calls++;
+      if (mode === 'unknown') throw Error('lost connection');
+      const payload = response(JSON.parse(options.body));
+      if (mode === 'refusal') payload.choices[0].message = {role: 'assistant', content: null, refusal: 'No'};
+      if (mode === 'truncated') payload.choices[0].finish_reason = 'length';
+      return Response.json(payload, {headers: {'x-clawrouter-upstream-provider': 'example'}});
+    }});
+    if (mode === 'truncated') {
+      const summary = await run;
+      assert.equal(summary.passed, false);
+      assert.equal(summary.selected, null);
+      assert.equal((await json(join(f.outputDirectory, 'result.json'))).fallback, null);
+    } else await assert.rejects(run, /scoped_repair_failed/);
+    assert.equal(calls, 1);
+    const ledger = await json(join(f.outputDirectory, 'ledger.json'));
+    assert.equal(ledger.attempts.length, 1);
+    assert.equal(ledger.blocked, mode === 'unknown');
+    if (mode !== 'truncated') await assert.rejects(readFile(join(f.outputDirectory, 'result.json')), {code: 'ENOENT'});
+  }
+});
+
+test('sequential CLI fallback preserves failure without accepting an artifact', async t => {
+  const f = await fixture(t, `export function verify(files, {expectedTests}) {
+    return {valid: true, compilerPassed: true, passed: false, assertions: expectedTests};
+  }`);
+  sequential(f.config);
+  f.config.sequential.fallback = {model: 'example/strong'};
+  await writeJson(f.configPath, f.config);
+  const summary = await runScopedRepairFromConfig({...f, fetcher});
+  assert.equal(summary.passed, false);
+  assert.equal(summary.selected, null);
+  assert.equal(summary.completedStages, 0);
+  assert.equal(summary.attempts, 2);
+  const result = await json(join(f.outputDirectory, 'result.json'));
+  assert.equal(result.files, null);
+  assert.equal(result.fallback.passed, false);
+  assert.equal(result.sequence.publicPassed, false);
+  assert.equal(result.costMicros, 40);
+});
+
+test('sequential CLI fallback drains a cancelled verifier without another call', async t => {
+  const f = await fixture(t, `export async function verify(files, {expectedTests}) {
+    process.emit('fusion-sequential-verifier-started');
+    await new Promise(resolve => setTimeout(resolve, 30));
+    process.emit('fusion-sequential-verifier-finished');
+    return {valid: true, compilerPassed: true, passed: true, assertions: expectedTests};
+  }`);
+  sequential(f.config);
+  f.config.sequential.fallback = {model: 'example/strong'};
+  await writeJson(f.configPath, f.config);
+  const controller = new AbortController(); let finished = false, calls = 0;
+  const abort = () => controller.abort(), complete = () => { finished = true; };
+  process.once('fusion-sequential-verifier-started', abort);
+  process.once('fusion-sequential-verifier-finished', complete);
+  t.after(() => {
+    process.removeListener('fusion-sequential-verifier-started', abort);
+    process.removeListener('fusion-sequential-verifier-finished', complete);
+  });
+  await assert.rejects(runScopedRepairFromConfig({...f, signal: controller.signal,
+    fetcher: (...args) => { calls++; return fetcher(...args); }}), /scoped_repair_aborted/);
+  assert.equal(finished, true);
+  assert.equal(calls, 1);
+  const ledger = await json(join(f.outputDirectory, 'ledger.json'));
+  assert.equal(ledger.attempts.length, 1);
+  assert.equal(ledger.attempts[0].costMicros, 20);
+  assert.equal((await json(join(f.outputDirectory, 'failure.json'))).error, 'scoped_repair_aborted');
+  await assert.rejects(readFile(join(f.outputDirectory, 'result.json')), {code: 'ENOENT'});
+});
+
+
+test('sequential CLI fallback retries a source rejection without verifying rejected edits', async t => {
+  const f = await fixture(t, sequentialVerifier);
+  sequential(f.config);
+  f.config.sequential.fallback = {model: 'example/strong'};
+  await writeJson(f.configPath, f.config);
+  let calls = 0;
+  const summary = await runScopedRepairFromConfig({...f, fetcher: (url, options) => {
+    const payload = response(JSON.parse(options.body));
+    if (++calls === 1) payload.choices[0].message.content = JSON.stringify({edits: [
+      {path: 'a.txt', startLine: 1, search: 'missing', replace: 'fixed'},
+    ]});
+    return Response.json(payload, {headers: {'x-clawrouter-upstream-provider': 'example'}});
+  }});
+  assert.equal(summary.passed, true);
+  assert.equal(summary.fallbackReason, 'edit-admission');
+  assert.equal(summary.completedStages, 0);
+  assert.equal(calls, 2);
+  const checks = (await readFile(join(f.root, 'repo/verification.jsonl'), 'utf8')).trim().split('\n').map(JSON.parse);
+  assert.equal(checks.length, 1);
+  assert.equal(checks[0].stage, 'fallback');
+  assert.equal(checks[0].expectedTests, 2);
+});
