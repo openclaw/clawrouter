@@ -1,5 +1,4 @@
 import { UsagePanel } from "../daily-usage";
-import { GrantExpiryPools } from "../grant-expiry";
 import { useConsole } from "../console-controller-context";
 import { OfferPicker } from "../offer-picker";
 import { resolveCatalogTarget, targetBlocker, type CatalogTarget } from "../catalog-offers";
@@ -100,19 +99,19 @@ export function DashboardScreen() {
   const scopeNote = accessIncomplete ? " · partial" : "";
   const accessMeta = isAdmin ? `${services.length} in catalog` : unknownAccess ? "Access unknown" : `${usableCount} of ${grantedServices.length} usable${scopeNote}`;
   const rows = quota.rows.filter(row => row.enabled);
+  const tenantCount = overview?.tenantsTotal ?? new Set(policies.map(policy => policy.tenantId ?? "default")).size;
   const activePolicies = policies.filter((policy) => policy.enabled).length;
 
   return (
-    <>
-    {isAdmin ? <GrantExpiryPools {...grantProps} /> : null}
     <div className="dashboardCanvas">
-      {isAdmin ? <GrantPoolIncidents {...grantProps} /> : null}
-      {isAdmin ? <section className="dashboardStats" aria-label="access overview">
-        <DashboardStat label="Catalog readiness" value={catalogReadinessKnown ? `${executableCount}/${inventory.length}` : "—"} note={!catalogReadinessKnown ? "Readiness unavailable" : unknownReadinessCount ? `Executable services · ${unknownReadinessCount} unknown` : "Executable services in the catalog"} />
-        <DashboardStat label="active policies" value={String(overview?.policiesActive ?? activePolicies)} note={`${overview?.tenantsTotal ?? new Set(policies.map(policy => policy.tenantId ?? "default")).size} tenants`} />
-      </section> : null}
-
-      <UsagePanel />
+      <div className="dashboardOverview">
+        <UsagePanel />
+        {isAdmin && <section className="dashboardStats" aria-label="access overview">
+          <DashboardStat label="Catalog readiness" value={catalogReadinessKnown ? `${executableCount}/${inventory.length}` : "—"} note={!catalogReadinessKnown ? "Readiness unavailable" : unknownReadinessCount ? `Executable services · ${unknownReadinessCount} unknown` : "Executable services in the catalog"} />
+          <DashboardStat label="Active policies" value={String(overview?.policiesActive ?? activePolicies)} note={`${tenantCount} tenant${tenantCount === 1 ? "" : "s"}`} />
+        </section>}
+      </div>
+      {isAdmin && <GrantPoolIncidents {...grantProps} />}
       <div className={isAdmin ? "dashboardGrid adminHome" : "dashboardGrid"}>
         <MyKeysCard key={credentialOwner.scopeEpoch} policies={catalog.entitlements?.policies ?? session.entitlements?.policies}
           credentials={selfServiceKeys.items} policyIds={selfServiceKeys.policyIds} feedback={credentialOwner.forSurface("personal")}
@@ -168,7 +167,6 @@ export function DashboardScreen() {
         </section>}
       </div>
     </div>
-    </>
   );
 }
 
@@ -197,7 +195,10 @@ export function MyKeysCard({ policies, credentials, policyIds, feedback, onDraft
   const [showRevoked, setShowRevoked] = useState(false);
   const current = credentials.filter(credential => credential.enabled);
   const revokedCount = credentials.length - current.length;
-  const visible = showRevoked ? credentials : current;
+  const [query, setQuery] = useState("");
+  const search = query.trim().toLowerCase();
+  const visible = (showRevoked ? credentials : current).filter(key => !search ||
+    [key.name?.trim() || "Unnamed key", key.policyId].some(value => value.toLowerCase().includes(search)));
   const count = `${current.length}/${credentials.length} enabled`;
   const meta = keys === "ready" ? count : keys === "stale" ? `Last known: ${count}` : keys === "loading" ? "Loading" : "Unavailable";
   const readNote = keys === "unavailable" ? "Your keys couldn’t be loaded." : keys === "stale" ? "Your keys couldn’t be refreshed. Showing the last known key list."
@@ -210,12 +211,11 @@ export function MyKeysCard({ policies, credentials, policyIds, feedback, onDraft
   return (
     <section className="dashboardPanel myKeysPanel">
       <DashboardPanelHeader title="My keys" meta={meta} />
-      {current.some(key => key.activity) && <p className="panelIntro">7 days · UTC · Activity covers only each key’s current policy and location.</p>}
       <CredentialNotice state={feedback} />
       {readNote ? <div className="inlineNote" role="status">{readNote}</div> : null}
       {readFailed && !feedback.error ? <ConsoleRetryButton label="Retry key access" pendingLabel="Retrying…" /> : null}
       {noPolicy ? <InlineNote>No policy assigned. Ask an administrator for access before creating a key.</InlineNote> : null}
-      {showEditor ? <details className="keyCreate"><summary>New key</summary>
+      {showEditor ? <details className="keyCreate"><summary><Plus aria-hidden="true" />New key</summary>
         <div className="myKeysCreate">
           <label><span>policy</span><select value={selectedPolicy} onChange={(event) => { onDraftChange(); setPolicyId(event.target.value); }} disabled={!policyIds.length}>{!policyAvailable ? <option value={selectedPolicy}>{selectedPolicy ? `${selectedPolicy} · unavailable` : "No policies available"}</option> : null}{policyIds.map((id) => <option key={id} value={id}>{id}</option>)}</select></label>
           <label><span>Name (optional)</span><input value={name} maxLength={80} placeholder="e.g. Studio or laptop" onChange={(event) => { onDraftChange(); setName(event.target.value); }} /></label>
@@ -226,10 +226,16 @@ export function MyKeysCard({ policies, credentials, policyIds, feedback, onDraft
         {limits ? presentAllowanceWindows(limits.budget, formatConfiguredLimit).map(window => <p className="panelIntro" key={window.label}>{window.text}</p>) : null}
         {limits?.limitHint ? <p className="panelIntro">{limits.limitHint}</p> : null}
       </details> : null}
-      {revokedCount > 0 ? <label className="checkLabel keyHistory">
-        <input type="checkbox" checked={showRevoked} onChange={event => setShowRevoked(event.target.checked)} />
-        Show revoked ({revokedCount})
-      </label> : null}
+      <div className="keyFilters">
+        {current.some(key => key.activity) && <p className="panelIntro">7 days · UTC · Activity covers only each key’s current policy and location.</p>}
+        {(current.length > 5 || query || showRevoked && credentials.length > 5) && <label className="inputWithIcon">
+          <Search aria-hidden="true" /><input type="search" aria-label="Search keys by name or policy" placeholder="Search keys by name or policy" value={query} onChange={event => setQuery(event.target.value)} />
+        </label>}
+        {revokedCount > 0 && <label className="checkLabel keyHistory">
+          <input type="checkbox" checked={showRevoked} onChange={event => setShowRevoked(event.target.checked)} />
+          Show revoked ({revokedCount})
+        </label>}
+      </div>
       <div className="myKeysList">
         {visible.map((credential) => <article key={credential.credentialId}>
           <details>
@@ -270,7 +276,8 @@ export function MyKeysCard({ policies, credentials, policyIds, feedback, onDraft
             </div>
           </details>
         </article>)}
-        {keys === "ready" && !visible.length && revokedCount > 0 ? <p className="panelIntro">No current keys.</p> : null}
+        {search && !visible.length && credentials.length > 0 && <p className="panelIntro" role="status">No matching keys. <button className="buttonSecondary" type="button" onClick={() => setQuery("")}>Clear search</button></p>}
+        {keys === "ready" && !search && !visible.length && revokedCount > 0 ? <p className="panelIntro">No current keys.</p> : null}
         {keys === "ready" && !credentials.length ? <div className="dashboardEmpty"><KeyRound aria-hidden="true" /><strong>No personal keys</strong>{!noPolicy && held === "ready" ? <p>Create one to use your policy from OpenClaw or another API client.</p> : null}</div> : null}
       </div>
     </section>

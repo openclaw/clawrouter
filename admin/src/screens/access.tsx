@@ -131,7 +131,7 @@ function FusionPanel() {
           {error ? <InlineError message={error} /> : null}
           <div className="formGrid compact">
             <label className="full"><span>readiness policy</span><select value={policyId} onChange={(event) => onSelectPolicy(event.target.value)}>{policies.map((policy) => <option key={policy.policyId} value={policy.policyId}>{policy.policyId}{policy.enabled ? "" : " · disabled"}</option>)}</select></label>
-            <label className="full"><span>state</span><select value={config.enabled ? "enabled" : "disabled"} onChange={(event) => setConfig((current) => ({ ...current, enabled: event.target.value === "enabled" }))}><option value="enabled">enabled · advertise model</option><option value="disabled">disabled</option></select></label>
+            <label className="full"><span>Advertise model</span><select value={config.enabled ? "enabled" : "disabled"} onChange={(event) => setConfig((current) => ({ ...current, enabled: event.target.value === "enabled" }))}><option value="enabled">Enabled</option><option value="disabled">Disabled</option></select></label>
             <label className="full"><span>final synthesizer</span><input list="fusion-model-options" value={config.aggregatorModel} onChange={(event) => setConfig((current) => ({ ...current, aggregatorModel: event.target.value }))} placeholder="openai/gpt-4.1-mini" /></label>
             <label className="full">
               <span id="fusion-adviser-label">adviser models · one per line, maximum four</span>

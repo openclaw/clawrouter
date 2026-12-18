@@ -339,3 +339,22 @@ test("a selected policy disabled by refresh falls back without hiding Access man
   await expect(page.locator(".tableRow").filter({ hasText: other.policyId }).getByText("revoked", { exact: true })).toBeVisible();
   expect(requests.filter(row => row.method !== "GET")).toEqual([]);
 });
+
+for (const trigger of ["history", "refresh"]) test(`connection search follows the effective policy after ${trigger} fallback`, async ({ page }) => {
+  const other = { ...policy, policyId: "other_pool", enabled: trigger === "refresh" };
+  const accounts = ["Build", "Research", "Release", "Support"].map(label => scopedGrant(other.policyId, label));
+  await inventoryFixture(page, { policies: [policy, other], grants: [grant, ...accounts] });
+  await page.goto("/dashboard/subscriptions");
+  const history = page.getByLabel("Show retired / disabled history");
+  if (trigger === "history") await history.check();
+  await page.getByLabel("Subscription policy").selectOption(other.policyId);
+  await page.getByRole("searchbox", { name: "Filter connections" }).fill("research");
+  const cards = page.locator(".subscriptionCard h2");
+  await expect(cards).toHaveText(["Research"]);
+  if (trigger === "history") await history.uncheck();
+  else {
+    other.enabled = false;
+    await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+  }
+  await expect(cards).toHaveText(["Synthetic Max account"]);
+});

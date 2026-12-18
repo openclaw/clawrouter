@@ -1,77 +1,57 @@
-/* Control-room dashboard: stat rail and service panels. */
-
-.dashboardCanvas {
-  display: grid;
-  gap: 16px;
-  margin: 18px;
-  color: var(--ink);
-}
-
-.dashboardGrid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(340px, 0.65fr);
-  gap: 18px;
-  align-items: start;
-}
-
-.dashboardGrid.adminHome { grid-template-columns: 1fr; }
-
-.dashboardPanel,
-.dashboardStats {
+.dashboardCanvas, .dashboardOverview, .dashboardGrid { display: grid; gap: 18px; min-width: 0; grid-template-columns: minmax(0, 1fr); }
+.dashboardCanvas { padding: 0 var(--gutter) var(--gutter); color: var(--ink); }
+.dashboardGrid:not(.adminHome) { grid-template-columns: minmax(0, 1.3fr) minmax(345px, 1fr); align-items: start; }
+.dashboardOverview:has(.dailyUsage + .dashboardStats) { grid-template-columns: minmax(0, 1fr) minmax(208px, 23%); }
+.dashboardPanel, .dashboardStats, .subscriptionCard, .subscriptionSummary, .mainPane, .inspector, .capsTable, .capsDefaults, .chatWorkspace, .playgroundInspector {
   min-width: 0;
-  overflow: hidden;
-  border-radius: var(--radius);
-}
-
-.dashboardCanvas .dashboardPanel,
-.dashboardStats {
+  border-radius: var(--panel-radius);
   border: 1px solid var(--line);
   background: var(--panel);
+  box-shadow: 0 2px 3px rgb(15 23 42 / .025);
 }
-
-.dashboardStats {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-.dashboardStats > div {
-  display: grid;
-  gap: 5px;
-  min-width: 0;
-  padding: 16px 18px;
-}
-
-.dashboardStats > div + div { border-left: 1px solid var(--line); }
-
-.dashboardStats span {
-  color: var(--muted);
-  font-size: 11px;
+.dashboardStats { display: grid; grid-auto-rows: 1fr; }
+.dashboardStats > div { display: grid; align-content: center; gap: 6px; padding: 18px 22px; }
+.dashboardStats > div + div { border-top: 1px solid var(--line); }
+.dashboardStats span, .dailyUsage dt { color: var(--text); font-size: 13px; font-weight: 560; }
+.dashboardStats strong, .dailyUsage dd { font-variant-numeric: tabular-nums; font-size: clamp(22px, 2vw, 30px); line-height: 1.15; font-weight: 650; letter-spacing: -.035em; }
+.dashboardStats small { color: var(--muted); font-size: 12px; }
+.poolHealth { padding: 16px 20px; border-color: color-mix(in srgb, var(--warn) 35%, var(--panel)); }
+.poolHealth h2 { display: flex; gap: 9px; align-items: center; }
+.poolHealth h2::before { content: "!"; color: var(--warn); background: var(--warn-wash); display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; }
+.poolHealth p { margin-top: 5px; }
+.poolHealth details { margin-top: 12px; }
+.poolHealth summary { color: var(--accent); font-weight: 600; cursor: pointer; padding-block: 4px; }
+.poolSummary strong { color: var(--text); margin-inline-end: 6px; }
+.loginIssue { display: flex; align-items: center; justify-content: space-between; gap: 14px; border-top: 1px solid var(--line); padding: 12px 0; margin-top: 8px; overflow-wrap: anywhere; }
+.loginIssue [aria-label="Refresh session lifetime"] { color: var(--warn); font-size: 13px; margin-top: 5px; }
+.loginIssue button { flex: none; }
+.myKeysPanel { grid-column: 1 / -1; position: relative; padding: 0 20px 6px; }
+.myKeysPanel > .dashboardPanelHeader, .keyFilters > .panelIntro { padding-inline: 0; }
+.myKeysPanel > .dashboardPanelHeader { justify-content: start; padding-right: 116px; flex-wrap: wrap; gap: 4px 12px; }
+.myKeysPanel .panelIntro { border: none; }
+.keyCreate > summary {
+  position: absolute;
+  top: 12px;
+  right: 20px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--action);
+  color: var(--action-contrast);
+  border-radius: var(--radius);
+  padding: 7px 14px;
+  font-size: 13px;
   font-weight: 600;
 }
-
-.dashboardStats strong {
-  color: var(--ink);
-  font-size: 25px;
-  font-variant-numeric: tabular-nums;
-  font-weight: 600;
-  letter-spacing: -0.025em;
-}
-
-.dashboardStats small {
-  overflow: hidden;
-  color: var(--muted);
-  font-size: 10px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.myKeysPanel {
-  grid-column: 1 / -1;
-  padding: 0 16px 12px;
-}
-
-.myKeysPanel > .dashboardPanelHeader, .myKeysPanel > .panelIntro { padding-inline: 0; }
-
+.keyCreate > summary svg { width: 15px; height: 15px; }
+.keyCreate[open] > summary svg { transform: rotate(45deg); }
+.keyCreate > summary:hover { background: var(--action-hover); color: var(--action-contrast); }
+.keyFilters { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; }
+.keyFilters:not(:empty) { padding-block: 10px; }
+.keyFilters > .panelIntro { padding-block: 0; }
+.keyFilters:has(input[type="search"]) .panelIntro { flex: 1 1 260px; }
+.keyFilters .inputWithIcon { width: min(100%, 280px); }
+.keyFilters .keyHistory { margin-left: auto; width: auto; }
 .myKeysCreate {
   display: flex;
   align-items: end;
@@ -89,10 +69,7 @@
 
 .myKeysCreate label > span {
   color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-size: 12px;
 }
 
 .myKeysCreate button svg {
@@ -110,16 +87,18 @@
   grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(100px, auto) 1em;
   align-items: center;
   gap: 10px;
-  padding: 10px 0;
+  padding: 14px 0;
 }
 
-.myKeysList summary::after { content: "+"; }
-.myKeysList details[open] summary::after { content: "−"; }
+.myKeysList summary::after { content: ""; width: 7px; height: 7px; border: solid var(--muted); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+.myKeysList details[open] summary::after { transform: rotate(225deg); }
+.myKeysList summary strong { font-size: 14px; font-weight: 640; }
+.myKeysList summary .keyActivity { font-weight: 520; }
+.myKeysList small { font-size: 12px; font-weight: 420; }
 .myKeysList summary > span { display: grid; gap: 3px; }
 .myKeysList small { color: var(--muted); }
 .keyActivity { font-variant-numeric: tabular-nums; }
-.keyHistory { margin-block: 8px; width: fit-content; }
-.keyCreate { padding-block: 10px; }
+.keyCreate[open] { padding-bottom: 10px; }
 
 .keyDetails,
 .myKeyActions,
@@ -149,19 +128,19 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  min-height: 52px;
+  min-height: 60px;
   border-bottom: 1px solid var(--line);
   padding: 13px 16px;
 }
 
 .dashboardPanelHeader h2 {
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 650;
 }
 
 .dashboardPanelHeader small {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .dashboardPanelHeader > .dashboardPanelMeta {
@@ -208,9 +187,9 @@
 
 .dashboardAccessSummary > div { padding: 10px 16px; }
 .dashboardAccessSummary > div + div { border-left: 1px solid var(--line); }
-.dashboardAccessSummary dt { color: var(--muted); font-size: 11px; }
+.dashboardAccessSummary dt { color: var(--muted); font-size: 12px; }
 .dashboardAccessSummary dd { margin: 4px 0 0; color: var(--ink); font-size: 14px; font-weight: 600; }
-.dashboardAccessSummary dd small { color: var(--muted); font-size: 11px; font-weight: 400; }
+.dashboardAccessSummary dd small { color: var(--muted); font-size: 12px; font-weight: 400; }
 
 .dashboardServiceGrid {
   display: grid;
@@ -243,7 +222,7 @@
 .dashboardServiceMark svg { width: 17px; height: 17px; }
 .dashboardService > span:nth-child(2) { display: grid; gap: 2px; min-width: 0; }
 .dashboardService > span:nth-child(2) strong { overflow: hidden; color: var(--ink); font-size: 11.5px; font-weight: 560; text-overflow: ellipsis; white-space: nowrap; }
-.dashboardService > span:nth-child(2) small { overflow: hidden; color: var(--muted); font-size: 9.5px; text-overflow: ellipsis; white-space: nowrap; }
+.dashboardService > span:nth-child(2) small { overflow: hidden; color: var(--muted); font-size: 11.5px; text-overflow: ellipsis; white-space: nowrap; }
 
 .dashboardTextAction {
   justify-content: flex-start;
@@ -253,7 +232,7 @@
 .panelIntro {
   border-bottom: 1px solid var(--line);
   padding: 11px 16px;
-  font-size: 10.5px;
+  font-size: 12px;
 }
 
 .quotaList { display: grid; }
@@ -282,11 +261,11 @@
 
 .quotaIdentity { grid-column: 1; grid-row: 1; }
 .quotaIdentity strong,
-.quotaNumbers strong { overflow: hidden; color: var(--ink); font-size: 10.5px; text-overflow: ellipsis; }
+.quotaNumbers strong { overflow: hidden; color: var(--ink); font-size: 12px; text-overflow: ellipsis; }
 .quotaIdentity strong { font-weight: 560; white-space: nowrap; }
 .quotaIdentity > .memberBudgetPolicyId { white-space: normal; overflow-wrap: anywhere; }
 .quotaIdentity small,
-.quotaNumbers small { color: var(--muted); font-size: 9.5px; }
+.quotaNumbers small { color: var(--muted); font-size: 11.5px; }
 .quotaNumbers { grid-column: 2; grid-row: 1; justify-items: end; text-align: right; }
 .quotaNumbers strong { font-weight: 500; font-variant-numeric: tabular-nums; white-space: normal; }
 
@@ -333,15 +312,17 @@
 .dashboardEmpty p { max-width: 44ch; }
 
 @media (max-width: 1180px) {
-  .dashboardGrid { grid-template-columns: 1fr; }
+  .dashboardGrid:not(.adminHome) { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (max-width: 760px) {
-  .dashboardCanvas {
-    gap: 12px;
-    margin: 12px 10px 0;
-    padding-bottom: 16px;
-  }
+  .dashboardOverview:has(.dailyUsage + .dashboardStats) { grid-template-columns: minmax(0, 1fr); }
+  .dashboardCanvas, .dashboardOverview, .dashboardGrid { gap: 12px; }
+  .dashboardStats { grid-template-columns: 1fr 1fr; }
+  .dashboardStats > div + div { border-left: 1px solid var(--line); border-top: 0; }
+  .myKeysPanel, .poolHealth { padding-inline: 14px; }
+  .keyCreate > summary { right: 14px; padding-inline: 10px; }
+  .loginIssue { align-items: start; }
 
   .dashboardServiceGrid { grid-template-columns: 1fr; }
   .dashboardService { border-right: 0; }
@@ -350,7 +331,7 @@
 @media (max-width: 520px) {
   .dashboardStats > div { padding: 12px; }
   .dashboardStats strong { font-size: 21px; overflow-wrap: anywhere; }
-  .dashboardStats small { white-space: normal; }
+  .dashboardStats small { font-size: 11px; }
   .dashboardPanelHeader { flex-wrap: wrap; gap: 6px 12px; }
   .dashboardPanelHeader > .dashboardPanelMeta { flex-wrap: wrap; justify-content: start; }
 }

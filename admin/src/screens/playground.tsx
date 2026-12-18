@@ -65,6 +65,11 @@ export function PlaygroundScreen() {
           }}><Plus className="buttonIcon" aria-hidden="true" /> New chat</button>}
         </header>
 
+        {!turns.length && !busy && <div className="playgroundStart">
+          <Bot aria-hidden="true" />
+          <h2>{form.mode === "model" ? "Start a conversation" : "Test a service"}</h2>
+          <p>{form.mode === "model" ? "Choose a model and send a message. Select a reply to inspect the request and response." : "Choose a route and enter a JSON body. Preview the request before sending."}</p>
+        </div>}
         <div className="chatTranscript" hidden={!turns.length && !busy} ref={transcript} aria-live="polite">
           {turns.map((turn) => (
             <article key={turn.id} className={`chatExchange ${selectedTurnId === turn.id ? "selected" : ""}`}>

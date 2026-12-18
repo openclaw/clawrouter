@@ -1,31 +1,22 @@
-/* Workspace panes: entity layouts, inspector rail, forms, and editors. */
-
-/* Views join the racked frame: no outer margins, the topbar (or tab band)
-   supplies the top hairline and the view closes with its own bottom one. */
-.entityLayout {
+.entityLayout, .playgroundLayout, .subscriptionsScreen {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(282px, 320px);
+  gap: 18px;
+  padding: 0 var(--gutter) var(--gutter);
+}
+.entityLayout {
+  grid-template-columns: minmax(0, 1fr) clamp(304px, 25vw, 374px);
   align-items: start;
-  border-bottom: 1px solid var(--line);
-  background: var(--panel);
 }
-
-.mainPane {
-  min-width: 0;
-  overflow: hidden;
-}
-
+.entityLayout:not(:has(> .inspector)) { grid-template-columns: minmax(0, 1fr); }
+.mainPane { overflow: hidden; }
 .inspector {
   position: sticky;
   top: var(--header-height);
   display: grid;
   align-content: start;
-  gap: 12px;
-  min-width: 0;
-  min-height: calc(100vh - var(--header-height) - 1px);
-  border-left: 1px solid var(--line);
-  background: var(--panel);
-  padding: 14px 16px;
+  gap: 16px;
+  padding: 18px;
+  overflow-wrap: anywhere;
 }
 
 .wideInspector {
@@ -34,7 +25,7 @@
 
 .inspector form {
   display: grid;
-  gap: 12px;
+  gap: 16px;
 }
 
 .inspectorHeader,
@@ -96,13 +87,6 @@
   display: flex;
   align-items: center;
   gap: 7px;
-}
-
-.sectionTitle::before {
-  content: "";
-  width: 10px;
-  height: 2px;
-  background: var(--line-strong);
 }
 
 .inlineError {
@@ -175,11 +159,9 @@
   display: block;
   margin-bottom: 4px;
   color: var(--accent);
-  font-family: var(--font-mono);
-  font-size: 9.5px;
+  font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
+
 }
 
 .issuedKey code {
@@ -187,7 +169,7 @@
   min-width: 0;
   overflow: hidden;
   color: var(--ink);
-  font-size: 11px;
+  font-size: 12px;
   overflow-wrap: anywhere;
 }
 
@@ -204,7 +186,7 @@
   align-self: baseline;
   color: var(--muted);
   font-family: var(--font-mono);
-  font-size: 9.5px;
+  font-size: 12px;
   font-weight: 500;
   letter-spacing: 0.07em;
   line-height: 1.6;
@@ -216,7 +198,7 @@
   margin: 0;
   overflow-wrap: anywhere;
   color: var(--text);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .providerBudgetEditor {
@@ -233,7 +215,7 @@
 .providerBudgetEditor small {
   grid-column: 1 / -1;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .providerBudgetEditor .providerBudgetError {
@@ -259,7 +241,7 @@
   background: var(--surface-raised);
   color: var(--ink);
   padding: 5px 9px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 520;
   line-height: 1.2;
   text-align: left;
@@ -274,7 +256,7 @@
 .miniListItem span {
   overflow: hidden;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 440;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -345,12 +327,12 @@
 
 .catalogControls {
   display: grid;
-  grid-template-columns: minmax(190px, .55fr) minmax(180px, 1fr);
+  grid-template-columns: minmax(190px, .65fr) minmax(150px, 1fr);
   align-items: center;
-  gap: 8px 12px;
+  gap: 16px;
   border-bottom: 1px solid var(--line);
   background: var(--panel);
-  padding: 11px 16px 9px;
+  padding: 16px;
 }
 
 .catalogControls > .inlineNote { grid-column: 1 / -1; }
@@ -388,7 +370,7 @@
 .catalogMeta span {
   overflow: hidden;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -408,13 +390,13 @@
 
 .kindTabs button {
   flex: 0 0 auto;
-  min-height: 28px;
+  min-height: 34px;
   border-color: var(--line);
-  border-radius: var(--radius-tag);
+  border-radius: 99px;
   background: var(--surface-raised);
   color: var(--text);
-  padding: 4px 8px;
-  font-size: 11px;
+  padding: 5px 12px;
+  font-size: 12px;
 }
 
 .kindTabs button:hover:not(:disabled) {
@@ -439,7 +421,7 @@
   color: var(--muted);
   padding: 0 3px;
   font-family: var(--font-mono);
-  font-size: 9.5px;
+  font-size: 12px;
   font-weight: 600;
 }
 
@@ -473,7 +455,7 @@
 }
 
 .tableSectionHeader {
-  min-height: 48px;
+  min-height: 60px;
   border-bottom: 1px solid var(--line);
   padding: 8px 16px;
 }
@@ -496,7 +478,7 @@
 .tableSectionHeader > span,
 .editorSectionHeader span {
   color: var(--muted);
-  font-size: 10.5px;
+  font-size: 12px;
 }
 
 .tableSectionHeader > span {
@@ -504,10 +486,8 @@
   border-radius: var(--radius-tag);
   background: var(--surface-muted);
   padding: 3px 6px;
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  font-size: 12px;
+
 }
 
 .inlineActions {
@@ -519,56 +499,27 @@
 
 .resourceTabs {
   display: flex;
-  align-items: end;
-  gap: 2px;
+  gap: 6px;
   border-bottom: 1px solid var(--line);
-  background: var(--surface-muted);
-  padding: 6px 16px 0;
+  margin: 0 var(--gutter) 18px;
+  padding-inline: 4px;
+  overflow-x: auto;
 }
-
 .resourceTabs button {
-  display: inline-flex;
-  align-items: center;
+  min-height: 42px;
   gap: 7px;
-  min-height: 34px;
-  border: 1px solid transparent;
-  border-bottom: 0;
-  border-radius: var(--radius-tag) var(--radius-tag) 0 0;
+  padding: 8px 12px 12px;
   background: transparent;
   color: var(--muted);
-  padding: 6px 11px;
-  font-size: 11.5px;
-  font-weight: 540;
+  border: 0;
+  border-radius: 0;
+  font-size: 13px;
+  font-weight: 560;
 }
-
-.resourceTabs button:hover:not(:disabled) {
-  border-color: transparent;
-  background: var(--surface-hover);
-  color: var(--ink);
-}
-
-.resourceTabs button.active {
-  border-color: var(--line);
-  border-bottom-color: var(--panel);
-  background: var(--panel);
-  color: var(--ink);
-  box-shadow: inset 0 2px 0 var(--accent);
-}
-
-.resourceTabs button span {
-  min-width: 16px;
-  border-radius: var(--radius-tag);
-  background: var(--surface-muted);
-  padding: 1px 4px;
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-  text-align: center;
-}
-
-.resourceTabs button.active span {
-  background: var(--accent-wash);
-  color: var(--accent-hover);
-}
+.resourceTabs button:hover:not(:disabled) { background: var(--surface-hover); color: var(--ink); }
+.resourceTabs button.active { color: var(--accent); box-shadow: inset 0 -2px var(--accent); }
+.resourceTabs button span { min-width: 20px; padding: 3px 6px; background: var(--info-wash); border-radius: 20px; font-size: 11px; }
+.resourceTabs button.active span { background: var(--accent-wash); }
 
 .accessWorkspace {
   min-width: 0;
@@ -584,11 +535,7 @@
 }
 
 .grantsLayout {
-  grid-template-columns: minmax(390px, 0.85fr) minmax(520px, 1.15fr);
-}
-
-.grantListPane {
-  min-height: calc(100vh - var(--header-height) - 42px);
+  grid-template-columns: minmax(0, 0.85fr) minmax(490px, 1.15fr);
 }
 
 .grantListPane .tableHead,
@@ -602,7 +549,6 @@
 
 .grantEditor {
   gap: 14px;
-  min-height: calc(100vh - var(--header-height) - 42px);
   padding: 16px;
 }
 
@@ -688,14 +634,14 @@
 .serviceGroupHeader span {
   color: var(--muted);
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 500;
 }
 
 .serviceGroupHeader button {
   min-height: 24px;
   padding: 3px 7px;
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .serviceMatrix {
@@ -744,7 +690,7 @@
   overflow: hidden;
   color: var(--muted);
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 12px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -800,7 +746,7 @@
 .checkLabel span {
   color: var(--ink);
   font-family: var(--font-sans);
-  font-size: 11.5px;
+  font-size: 13px;
   font-weight: 520;
   letter-spacing: 0;
   text-transform: none;
@@ -823,14 +769,12 @@
 @media (max-width: 1180px) {
   .entityLayout,
   .grantsLayout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .inspector {
     position: static;
     min-height: 0;
-    border-left: 0;
-    border-top: 1px solid var(--line);
   }
 
   .catalogReturn {
@@ -851,10 +795,7 @@
 }
 
 @media (max-width: 760px) {
-  .resourceTabs {
-    overflow-x: auto;
-    padding-inline: 12px;
-  }
+  .resourceTabs { margin-bottom: 12px; }
 
   .resourceTabs button {
     min-height: 44px;

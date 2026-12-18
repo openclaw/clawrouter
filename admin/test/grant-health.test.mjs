@@ -58,3 +58,12 @@ test("setup-token and unavailable states remain distinct", () => {
   assert.match(render({ ...grant, usable: false }), /Refresh unavailable/);
   assert.match(render({ ...grant, credentialStatus: "reauth_required", usable: false }), /Reauth required/);
 });
+
+test("one shared login has a single action even when both pools report expiry and refresh failure", () => {
+  const expired = { ...grant, label: "Shared login", usable: false, credentialStatus: "reauth_required", refreshTokenExpiresAt: "2020-01-01T00:00:00Z" };
+  const second = { ...policy, policyId: "second", grantRouting: { ...policy.grantRouting, sharedGrants: { anthropic: [grant.key] } } };
+  const html = renderToStaticMarkup(createElement(GrantPoolIncidents, { policies: [policy, second], grants: [expired], ready: true, error: "", onOpenGrant() {} }));
+  assert.match(html, /1 deadline reached/);
+  assert.match(html, /pool · second/);
+  assert.equal(html.match(/<button/g)?.length, 1);
+});

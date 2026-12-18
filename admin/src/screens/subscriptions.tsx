@@ -1,10 +1,11 @@
+import { useState } from "react";
 import { useConsole } from "../console-controller-context";
 import { grantRuntimeFresh } from "../../../shared/grant-quota";
 import { GrantRefreshHealth } from "../grant-health";
 import { GrantExpiry } from "../grant-expiry";
 import { Status } from "../components";
 import { canProbeGrant, currentSubscriptions, modelHeadroom, planLabel, policyGrants, quotaFree, resetLabel, subscriptionFamilies } from "../subscriptions-data";
-import type { UpstreamGrant } from "../ui-types";
+import type { AccessPolicy, UpstreamGrant } from "../ui-types";
 
 const number = (value: number) => value.toLocaleString();
 const money = (micros: number) => new Intl.NumberFormat(undefined, { style: "currency", currency: "USD", maximumFractionDigits: 2 }).format(micros / 1e6);
@@ -12,9 +13,9 @@ const familyLabel = (family: string) => family.charAt(0).toUpperCase() + family.
 const freeLabel = (free: number) => `${free > 0 && free < 1 ? "<1" : Math.round(free)}% free`;
 
 export function SubscriptionsScreen() {
-  const { subscriptions: data, access, catalog: { providers } } = useConsole();
+  const { subscriptions: data, access } = useConsole();
   const policies = access.policies.items;
-  const { items: grants, refreshQuota, busy, error: actionError } = access.upstream;
+  const { items: grants, error: actionError } = access.upstream;
   const policy = data.visiblePolicies.find(policy => policy.policyId === data.policyId);
   const pool = policyGrants(policy, grants).filter(grant => data.showRetired || !grant.revokedAt);
   const subscriptions = currentSubscriptions(pool);
@@ -48,7 +49,23 @@ export function SubscriptionsScreen() {
     {!policies.length ? <section className="panel"><h2>No policies yet</h2><p>Create a policy in Access, then attach Claude subscriptions.</p></section>
       : !data.visiblePolicies.length ? <section className="panel"><h2>No enabled policies</h2><p>Show retired / disabled history to inspect disabled policies, or enable a policy in Access.</p></section>
       : !subscriptions.length ? <section className="panel"><h2>No current Claude subscriptions in this policy</h2><p>Add a subscription grant in Access or choose another policy.</p></section> : null}
-    <div className="subscriptionGrid">{pool.map(grant => {
+    <ConnectionList key={data.policyId} policy={policy} pool={pool} families={families} />
+  </div>;
+}
+
+function ConnectionList({ policy, pool, families }: { policy?: AccessPolicy; pool: UpstreamGrant[]; families: string[] }) {
+  const { subscriptions: data, access, catalog: { providers } } = useConsole();
+  const { refreshQuota, busy } = access.upstream;
+  const [search, setSearch] = useState("");
+  const query = search.trim().toLowerCase();
+  const filtered = pool.filter(grant => !query || [grant.label || grant.tokenRef, grant.account?.email, grant.provider].some(value => value?.toLowerCase().includes(query)));
+  return <>
+    {(pool.length > 3 || search) && <div className="subscriptionSearch">
+      <h2>Connections <small>{filtered.length} of {pool.length}</small></h2>
+      <input type="search" aria-label="Filter connections" placeholder="Find a connection or account" value={search} onChange={event => setSearch(event.target.value)} />
+    </div>}
+    {query && !filtered.length && <p role="status">No connections match this search.</p>}
+    <div className="subscriptionGrid">{filtered.map(grant => {
       const totals = data.usage?.grants.find(row => row.grantKey === grant.key);
       const canRefresh = canProbeGrant(grant, providers.find(provider => provider.id === grant.provider));
       return <section className="panel subscriptionCard" key={grant.key}>
@@ -67,7 +84,7 @@ export function SubscriptionsScreen() {
         {grant.revokedAt ? <small> Retired credential; quota probing is disabled.</small> : !canRefresh ? <small> Quota probing is unavailable for this credential; inference headers can still supply quota readings.</small> : null}
       </section>;
     })}</div>
-  </div>;
+  </>;
 }
 
 function QuotaReading({ window, observedAt, staleAfterSeconds }: {

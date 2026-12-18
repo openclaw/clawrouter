@@ -1,7 +1,7 @@
 import { ConsoleRetryButton } from "./console-retry-button";
 import { SubscriptionsScreen } from "./screens/subscriptions";
 import React from "react";
-import { Route } from "lucide-react";
+import { CircleUserRound, Route } from "lucide-react";
 import { ThemeToggle, navItems, viewTitle } from "./components";
 import { DashboardScreen, CatalogScreen } from "./screens/dashboard-catalog";
 import { PlaygroundScreen } from "./screens/playground";
@@ -77,12 +77,19 @@ export function AppShell() {
         </div>
       </div>
       <nav className="navTabs" aria-label="console" ref={navRef}>
-        {navItems.filter(item => session.role === "admin" || item.section === "workspace").map(navButton)}
+        <span className="navLabel">Workspace</span>
+        {navItems.filter(item => item.section === "workspace").map(navButton)}
+        {session.role === "admin" && <>
+          <span className="navLabel">Administration</span>
+          {navItems.filter(item => item.section === "admin").map(navButton)}
+        </>}
       </nav>
       <div className="tenantSwitch" title={`${session.tenantId ?? "default"} tenant · ${session.role} · retention ${retentionLabel}`}>
+        <CircleUserRound aria-hidden="true" />
         <div>
           <strong>{session.email ?? "not signed in"}</strong>
-          <span>{session.tenantId ?? "default"} · {session.role} · retention {retentionLabel}</span>
+          <span>{session.role} · {session.tenantId ?? "default"}</span>
+          <span>retention {retentionLabel}</span>
         </div>
       </div>
     </aside>
@@ -96,8 +103,7 @@ export function AppShell() {
           <span className={`connectionMeta connectionMeta-${statusTone}`} title="Last successful access-data refresh. Access refreshes every 30 seconds while visible, on focus, and when the browser comes back online.">
             <span className="connectionDot" aria-hidden="true" />
             <strong>{statusPresentation.label}</strong>
-            <span className="connectionSeparator" aria-hidden="true">·</span>
-            <span>Updated</span>
+            <span className="connectionSeparator">Updated</span>
             {lastUpdatedAt ? <time dateTime={new Date(lastUpdatedAt).toISOString()}>{formatTimestamp(lastUpdatedAt)}</time> : <span>pending</span>}
           </span>
           <ThemeToggle value={theme} onChange={setTheme} />
