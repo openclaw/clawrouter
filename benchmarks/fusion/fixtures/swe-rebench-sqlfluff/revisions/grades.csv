@@ -9,3 +9,9 @@ own,1,29,33,164144,1000
 both,1,29,33,215964,1000
 self,1,29,33,137984,1000
 expected,1,29,33,145864,1000
+duplicateF,1,29,33,146144,1000
+mixedF,1,29,33,144184,1000
+mixedR,1,29,33,143464,1000
+duplicateR,1,29,33,151784,1000
+direct-with-segment-edit,1,29,33,0,0
+shared-with-new-segment,1,29,33,0,0

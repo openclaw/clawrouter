@@ -1,6 +1,6 @@
 # Did the second repair contribute anything on SQLite quoting?
 
-A Claude Opus 5 patch fixed default quoting but missed invalid-option handling. A fresh GPT-6.3 Astra patch given the complete public issue fixed invalid-option handling but left keyword aliases unquoted. We ran the same nine tests against each patch and gave their observed results to a new Astra writer. The writer repaired all nine behaviors with the results alone. A later control using only Astra's own results repaired five. This is one attempt per condition on one selected issue.
+A Claude Opus 5 patch fixed default quoting but missed invalid-option handling. A fresh GPT-6.3 Astra patch given the complete public issue fixed invalid-option handling but left keyword aliases unquoted. We ran the same nine tests against each patch and gave their observed results to a new Astra writer. The writer repaired all nine behaviors with the results alone. A later control using only Astra's own results repaired five. A counterbalanced repetition reversed the apparent advantage of sharing different workers’ results. All runs concern one selected issue.
 
 | Input to the Astra writer | Public behaviors / 9 | Registered fix / 1 | Preservation labels / 29 | New call, USD at catalog rates |
 | --- | ---: | ---: | ---: | ---: |
@@ -14,13 +14,26 @@ A Claude Opus 5 patch fixed default quoting but missed invalid-option handling. 
 
 All revision arms used the complete issue and identical source from the three production files that mention the existing sibling option. They used medium reasoning, a 4,096-token output cap and the same six-edit interface. The initial three revision arms shared the same anonymized test observations; only access to the draft patches varied. Their decision was sealed before grading. The expectations-only and self-results arms were added afterward to check whether the second worker's behavior mattered. Sampling variation, prior exposure to the public task and source retrieval can all affect the result.
 
-The tariff column covers the displayed request. A full workflow also needs its donor attempts and test runs. The historical Opus generation cost is unknown. The seven fresh requests totaled $1.064648 at catalog rates. Their recorded gateway charges totaled $0.007. The selected revision came from the observations-only arm. Its public check gain over the complete-issue writer was four. The single registered fix was already satisfied by the complete-issue writer.
+The tariff column covers the displayed request. A full workflow also needs its donor attempts and test runs. The historical Opus generation cost is unknown. The eleven fresh requests, including the repetition below, totaled $1.650224 at catalog rates. Their recorded gateway charges totaled $0.011. The selected revision came from the observations-only arm. Its public check gain over the complete-issue writer was four. The single registered fix was already satisfied by the complete-issue writer.
+
+## Does a second, different report help?
+
+Four additional Astra calls used the same complete issue, source, public checks, instructions and response budget. Every request had two anonymous report slots and zero patches. In the duplicate condition, both slots contained Astra's own results. In the mixed condition, the slots contained the Astra and Opus results. We reversed the displayed order and alternated which condition ran first across the two blocks.
+
+| Input | Forward public score | Reversed public score | Qualified keyword checks in each order |
+| --- | ---: | ---: | ---: |
+| Duplicate self-results | 9/9 | 9/9 | 28/28 |
+| Different workers’ results | 5/9 | 5/9 | 4/28 |
+
+All four passed the registered fix and all preservation labels. The new arms held the number of report slots constant. Their token counts can differ. The reversal prevents attributing the original gain to cross-provider diversity.
+
+A separate, deterministic source check isolated the edit that produced the observed difference between the complete-issue patch and the first shared-results patch. Replacing only the block that constructs the modified SQL segment with the shared patch’s call to `context.segment.edit(raw=quoted_identifier)` raised the direct patch from 5/9 to 9/9. Moving the direct patch’s segment-construction block into the working patch lowered it from 9/9 to 5/9. Both hybrids preserved all 29 labels and passed the registered fix. The named predictions `direct-with-segment-edit` and `shared-with-new-segment` reproduce this program-level intervention.
 
 ## File composition and a second behavioral check
 
 All three source files had conflicts in a three-way line merge. We evaluated all 27 assignments of parent, Opus or Astra versions to those three files. After requiring all four controls, the best public score was 5/9. The tie-break selected Astra's plugin configuration and the parent's other two files by minimum changed lines and then candidate ID. That patch also passed the registered fix.
 
-After seeing the nine-probe results, we froze a second check covering ten other mixed-case identifiers, two quote styles and two ordinary aliases. It checks the SQL text, then executes it in SQLite and checks the returned column name and value. Of 44 attempted cases, 24 defect cases and four preservation controls qualified against the parent and reference. The reference itself missed the other 16 expected outputs. The revisions using both sets of results, with zero or two drafts, matched the reference on all 28 qualified checks. The complete-issue, expectations-only and self-results writers passed the four controls and zero of the 24 defect cases. This measures related behavior within the same issue. All 44 outcomes are in `keyword-checks.csv`.
+After seeing the nine-probe results, we froze a second check covering ten other mixed-case identifiers, two quote styles and two ordinary aliases. It checks the SQL text, then executes it in SQLite and checks the returned column name and value. Of 44 attempted cases, 24 defect cases and four preservation controls qualified against the parent and reference. The reference itself missed the other 16 expected outputs. The initial revisions using both sets of results, with zero or two drafts, matched the reference on all 28 qualified checks. The complete-issue, expectations-only and self-results writers passed the four controls and zero of the 24 defect cases. This measures related behavior within the same issue. All 44 outcomes are in `keyword-checks.csv`.
 
 ## Reproduce
 
@@ -32,7 +45,7 @@ python3 -B replay.py --variant evidence > prediction.jsonl
 python3 -B replay.py --source "$SQLFLUFF_REPO" --composition parent parent astra
 ```
 
-To reconstruct any of the seven inference inputs offline, export `problem_statement` for `sqlfluff__sqlfluff-7622` from the pinned task table to a text file. The request builder checks the original and published statement hashes, reads the exact parent source spans, and supplies only the recorded inputs for that arm. It prints an OpenAI-compatible request body and performs no inference.
+To reconstruct any of the eleven inference inputs offline, export `problem_statement` for `sqlfluff__sqlfluff-7622` from the pinned task table to a text file. The request builder checks the original and published statement hashes, reads the exact parent source spans, and supplies only the recorded inputs for that arm. It prints an OpenAI-compatible request body and performs no inference.
 
 ```sh
 python3 -B request.py evidence --source "$SQLFLUFF_REPO" --statement "$PUBLIC_ISSUE_TEXT" > request.json

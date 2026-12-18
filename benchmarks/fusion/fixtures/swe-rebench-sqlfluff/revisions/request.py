@@ -7,7 +7,19 @@ from pathlib import Path
 
 from replay import HERE, digest, patches
 
-ARMS = ("original", "extended", "evidence", "own", "both", "expected", "self")
+ARMS = (
+    "original",
+    "extended",
+    "evidence",
+    "own",
+    "both",
+    "expected",
+    "self",
+    "duplicateF",
+    "mixedF",
+    "mixedR",
+    "duplicateR",
+)
 
 
 def build(arm, repo, statement):
@@ -43,7 +55,15 @@ def build(arm, repo, statement):
     direct = arm in ("original", "extended")
     if not direct:
         reports = plan["publicCheckResults"]
-        if arm == "self":
+        if arm in ("duplicateF", "mixedF", "mixedR", "duplicateR"):
+            own = reports["A"]
+            other = reports["B"] if arm.startswith("mixed") else own
+            reports = (
+                {"Left": own, "Right": other}
+                if arm.endswith("F")
+                else {"Right": other, "Left": own}
+            )
+        elif arm == "self":
             reports = {"A": reports["A"]}
         elif arm == "expected":
             reports = {

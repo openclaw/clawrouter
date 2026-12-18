@@ -119,6 +119,72 @@
         "control/other-dialect",
         "target/invalid"
       ]
+    },
+    "duplicateF": {
+      "passed": [
+        "control/bare",
+        "control/keep-preferred",
+        "control/lint-only",
+        "control/other-dialect",
+        "target/backticks",
+        "target/convert-to-backtick",
+        "target/convert-to-double",
+        "target/default",
+        "target/invalid"
+      ]
+    },
+    "mixedF": {
+      "passed": [
+        "control/bare",
+        "control/keep-preferred",
+        "control/lint-only",
+        "control/other-dialect",
+        "target/invalid"
+      ]
+    },
+    "mixedR": {
+      "passed": [
+        "control/bare",
+        "control/keep-preferred",
+        "control/lint-only",
+        "control/other-dialect",
+        "target/invalid"
+      ]
+    },
+    "duplicateR": {
+      "passed": [
+        "control/bare",
+        "control/keep-preferred",
+        "control/lint-only",
+        "control/other-dialect",
+        "target/backticks",
+        "target/convert-to-backtick",
+        "target/convert-to-double",
+        "target/default",
+        "target/invalid"
+      ]
+    },
+    "direct-with-segment-edit": {
+      "passed": [
+        "control/bare",
+        "control/keep-preferred",
+        "control/lint-only",
+        "control/other-dialect",
+        "target/backticks",
+        "target/convert-to-backtick",
+        "target/convert-to-double",
+        "target/default",
+        "target/invalid"
+      ]
+    },
+    "shared-with-new-segment": {
+      "passed": [
+        "control/bare",
+        "control/keep-preferred",
+        "control/lint-only",
+        "control/other-dialect",
+        "target/invalid"
+      ]
     }
   },
   "matrix": [
