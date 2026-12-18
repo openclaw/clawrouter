@@ -74,7 +74,8 @@ async function runScopedRepair({ transport, pricing, ledger, trialId, task, orig
   repairWorkerOnCompileFailure = false, repairWorkerOnTestFailure = false,
   verifyCompletedWorkersOnTruncation = false,
   requireCompilerVerification = false, initialOnly = false, initialStrategy = 'scoped',
-  repairWorkerOnAdmissionFailure = false, repairFallbackOnFailure = false, workerRepairModel, workerRepairReasoningEffort, maxWorkerRepairs = 1, maxWorkerRepairRounds = 1, workerRepairSource = 'original', workerRepairOriginalContext = false, resumeInitialCandidate, signal }, preflightOnly) {
+  repairWorkerOnAdmissionFailure = false, repairFallbackOnFailure = false, workerRepairModel, workerRepairReasoningEffort, maxWorkerRepairs = 1, maxWorkerRepairRounds = 1, workerRepairSource: requestedRepairSource, workerRepairOriginalContext = false, resumeInitialCandidate, signal }, preflightOnly) {
+  const workerRepairSource = requestedRepairSource === undefined ? 'original' : requestedRepairSource;
   if (typeof verify !== 'function' || !Number.isSafeInteger(expectedTests) || expectedTests < 1
     || typeof instruction !== 'string' || !instruction.trim() || Buffer.byteLength(instruction) > 32768
     || !Number.isSafeInteger(deadlineMs) || deadlineMs < 1 || deadlineMs > 1800000
@@ -132,7 +133,7 @@ async function runScopedRepair({ transport, pricing, ledger, trialId, task, orig
   }
   let resumedBatches;
   if (resumed !== undefined) {
-    assert.ok(workerRepairSource === 'candidate' && resumed && typeof resumed === 'object' && !Array.isArray(resumed)
+    assert.ok(requestedRepairSource !== undefined && resumed && typeof resumed === 'object' && !Array.isArray(resumed)
       && Object.keys(resumed).sort().join(',') === 'expectedDigests,files'
       && Array.isArray(resumed.files) && resumed.files.length === source.length
       && resumed.expectedDigests && typeof resumed.expectedDigests === 'object' && !Array.isArray(resumed.expectedDigests),
@@ -455,6 +456,10 @@ async function runScopedRepair({ transport, pricing, ledger, trialId, task, orig
                 body.messages.push({role: 'user', content: (editFormat === 'full-file'
                   ? `Correct this rejected candidate using public ${feedbackKind} feedback. Return complete source content only for your assigned file.\n`
                   : `Correct this rejected candidate using public ${feedbackKind} feedback. Return edits only for your assigned file. All coordinates refer to the candidate source shown above.\n`) + hint.feedback});
+              } else if (!latestReceipts[index]) {
+                // A retained candidate has source and verifier feedback, but no worker response to replay.
+                body.messages.push({role: 'user', content:
+                  `Repair your assigned file from the frozen original. Public ${feedbackKind} feedback from the last verified candidate:\n` + hint.feedback});
               } else body.messages.push({ role: 'assistant', content: latestReceipts[index].receipt.content },
                 { role: 'user', content: (editFormat === 'full-file'
                   ? `Correct your previous file response using this public ${feedbackKind} feedback. Return complete source content only for your assigned file.\n`

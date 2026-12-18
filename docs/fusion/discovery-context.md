@@ -139,8 +139,11 @@ quality or cost gain.
 ## Resuming an initial candidate
 
 `runGatewayScopedRepair` accepts an optional
-`resumeInitialCandidate: {files, expectedDigests}` with
-`workerRepairSource: 'candidate'`. It requires the exact editable-file roster,
+`resumeInitialCandidate: {files, expectedDigests}` with an explicit
+`workerRepairSource` of `'candidate'` or `'original'`. Candidate mode edits the
+verified draft. Original mode asks the assigned worker for a replacement using
+the frozen file and the diagnostic from the saved draft. The first correction
+for that worker has no prior assistant message. Both modes require the exact editable-file roster,
 matching content hashes and the normal edit size limits. Original sources,
 their hashes and read-only context remain the inputs to the workflow.
 
