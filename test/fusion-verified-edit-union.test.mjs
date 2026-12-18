@@ -23,6 +23,40 @@ test('combines complementary edits and rejects regressions and overlaps', async 
   assert.equal(result.budgetExhausted, false);
 });
 
+test('keeps the last verification slot for a real donor edit and retains submitted indices', async () => {
+  const noop = edit(2, 'b=0;', 'b=0;');
+  const first = { ...base(), edits: [...base().edits, noop] };
+  const second = { ...donor(), edits: [edit(3, 'c=0;', 'c=0;'), edit(2, 'b=0;', 'b=2;')] };
+  const result = await mergeVerifiedEdits({ task, originals, expectedDigests, candidates: [first, second],
+    maxVerifications: 3, verify: async files => files[0].content.includes('a=1;') });
+  assert.equal(result.files[0].content, 'a=1;\nb=2;\nc=0;\n');
+  assert.deepEqual(result.contributors, ['small', 'large']);
+  assert.deepEqual(result.decisions.map(({editIndex, status}) => [editIndex, status]), [[0, 'unchanged'], [1, 'accepted']]);
+  assert.equal(result.edits.length, 2);
+  assert.equal(result.checks, 3);
+  assert.equal(result.budgetExhausted, false);
+});
+
+test('checks unchanged anchors but gives unchanged candidates no contribution credit', async () => {
+  const idle = { ...donor(), edits: [edit(2, 'b=0;', 'b=0;')] };
+  const result = await mergeVerifiedEdits({ task, originals, expectedDigests, candidates: [base(), idle],
+    verify: async files => files[0].content.includes('a=1;') });
+  assert.deepEqual(result.contributors, ['small']);
+  assert.equal(result.checks, 2);
+  const unchangedBase = await mergeVerifiedEdits({ task, originals, expectedDigests, candidates: [idle], verify: async () => true });
+  assert.equal(unchangedBase.baseId, idle.id);
+  assert.deepEqual(unchangedBase.contributors, []);
+  assert.deepEqual(unchangedBase.edits, []);
+  assert.deepEqual(unchangedBase.files, originals);
+  const noBase = await mergeVerifiedEdits({ task, originals, expectedDigests, candidates: [base(), idle],
+    tryUnionWithoutBase: true, verify: async () => false });
+  assert.deepEqual(noBase.unionAttempt, {status: 'insufficient-contributors', contributors: ['small']});
+  assert.equal(noBase.checks, 2);
+  const invalid = { ...idle, edits: [edit(2, 'absent', 'absent')] };
+  await assert.rejects(mergeVerifiedEdits({ task, originals, expectedDigests, candidates: [invalid],
+    verify: async () => { throw Error('unexpected verification'); } }), /source_anchor_mismatch/);
+});
+
 test('chooses the cheapest passing base with deterministic id tie-breaking', async () => {
   const result = await mergeVerifiedEdits({ task, originals, expectedDigests, candidates: [
     { ...base(), id: 'z', costMicros: 1 }, { ...base(), id: 'b', costMicros: 5 }, { ...base(), id: 'a', costMicros: 1 },

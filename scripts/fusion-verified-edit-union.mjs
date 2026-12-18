@@ -70,7 +70,10 @@ export async function mergeVerifiedEdits({ task, originals, expectedDigests, can
       && !ids.has(candidate.id), 'invalid_edit_candidate_id');
     ids.add(candidate.id);
     assert.ok(Number.isSafeInteger(candidate.costMicros) && candidate.costMicros >= 0, 'invalid_edit_candidate_cost');
-    return { ...candidate, files: apply(candidate.edits) };
+    const files = apply(candidate.edits);
+    // Validate every submitted anchor before discarding byte-identical replacements.
+    return { ...candidate, files, submittedEdits: candidate.edits,
+      edits: candidate.edits.filter(edit => edit.search !== edit.replace) };
   });
   let checks = 0;
   const check = async files => {
@@ -133,12 +136,14 @@ export async function mergeVerifiedEdits({ task, originals, expectedDigests, can
     if (!await check(files)) return rejected('verification-failed');
     return { ...empty(), files, edits, contributors, unionAttempt: { status: 'accepted', contributors } };
   }
-  const base = passing[0], contributors = [base.id], decisions = [];
+  const base = passing[0], contributors = base.edits.length ? [base.id] : [], decisions = [];
   let edits = base.edits, files = base.files, budgetExhausted = false;
   donors: for (const donor of prepared) {
     if (donor.id === base.id) continue;
-    for (const [editIndex, edit] of donor.edits.entries()) {
-      const proposed = [...edits, edit], identity = { donorId: donor.id, editIndex };
+    for (const [editIndex, edit] of donor.submittedEdits.entries()) {
+      const identity = { donorId: donor.id, editIndex };
+      if (edit.search === edit.replace) { decisions.push({ ...identity, status: 'unchanged' }); continue; }
+      const proposed = [...edits, edit];
       if (proposed.length > 8) { decisions.push({ ...identity, status: 'edit-limit' }); continue; }
       let next;
       try { next = apply(proposed); }
