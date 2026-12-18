@@ -92,7 +92,7 @@ or inferred test success. The complete two-file candidate has SHA-256
 over the retained 34,146 UTF-8 bytes from `JSON.stringify(files, null, 2) + '\n'`,
 including the retained array and property order.
 
-## One fresh follow-up
+## Fresh repairs of the saved candidate
 
 After freezing the improved label-recovery policy, one new Luna call used the
 same saved defective candidate, request, feedback, 1,024-token allowance, and
@@ -105,7 +105,21 @@ brings all cheap exploration in this sequence to $0.010220, with no additional
 qualified candidate. It does not change the $0.009883 historical recovery path
 or establish a repeatable cost advantage. The anchored prompt explicitly
 addresses search labels but does not explicitly forbid them in replacement
-text; that is the next concrete interface defect to address.
+text.
+
+A second policy makes that instruction explicit for both strings. One fresh
+Luna call under this revised policy costs $0.002330 and passes all 122 checks;
+independent source review finds no P0–P2 issue. It adds only `state.MarkDirty()`
+before pushing a newly selected draft. The full selected-artifact and usage
+joins were independently audited, and the native container was retired.
+
+All cheap exploration in this sequence now totals **$0.012550**, including the
+failed joint attempt, original sequential draft, original repair, failed fresh
+repair, and successful fresh repair. That is 74.7% below the historical
+$0.049701 strong baseline. This is one successful fresh repair of an exposed
+saved candidate, not a new end-to-end implementation or an estimate of success
+rate. The two fresh calls used different policies; do not pool them as repeated
+trials of one policy.
 
 ## Limits and next decision
 
@@ -115,8 +129,8 @@ cost advantage, latency benefit, or cross-task generalization. The sequential
 route also made more native test runs than the direct baseline.
 
 The useful result is a reusable recovery mechanism plus a test that detects a
-real state-persistence regression. The next comparison should freeze this
-policy before generation, retain every failed attempt, and use independent
+real state-persistence regression. The next comparison should freeze the
+revised policy before end-to-end generation, retain every failed attempt, and use independent
 cases with known negative and positive controls. Default routing remains
 unchanged. The [machine-readable summary](cli-draft-recovery-results.json)
 separates the original experiment from later qualification and replay.

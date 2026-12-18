@@ -50,5 +50,18 @@
     "searchLabelsRecovered": 1,
     "redraws": 0,
     "allCheapExplorationMicros": 10220
+  },
+  "revisedPolicyFreshRepair": {
+    "calls": 1,
+    "costMicros": 2330,
+    "newNativeRuns": 1,
+    "passed": true,
+    "assertionEvents": 122,
+    "sourceReview": "no P0-P2 findings",
+    "policyChange": "explicit literal source instruction in search and replacement",
+    "allCheapExplorationMicros": 12550,
+    "historicalStrongBaselineMicros": 49701,
+    "freshEndToEnd": false,
+    "samePolicyRepeat": false
   }
 }
