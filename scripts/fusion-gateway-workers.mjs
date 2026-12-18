@@ -14,6 +14,21 @@ function failure(code, attempts = []) {
   return error;
 }
 
+// Only these estimator diagnostics may enter a persisted attempt.
+const estimateFailureCodes = new Set([
+  'gateway_pricing_model_unpinned', 'gateway_pricing_identity_unqualified',
+  'gateway_pricing_tier_unqualified', 'gateway_pricing_usage_unqualified', 'gateway_pricing_overflow',
+  'pricing_timeout', 'pricing_aborted',
+]);
+
+function estimateFailureCode(error) {
+  try {
+    const code = error?.message;
+    if (estimateFailureCodes.has(code)) return code;
+  } catch { /* An estimator can reject with an arbitrary object. */ }
+  return 'estimate_failed';
+}
+
 async function boundedPrice(callback, signal, timeoutMs) {
   const value = callback();
   if (!value || typeof value.then !== 'function') return value;
@@ -95,7 +110,10 @@ export function createGatewayWorkerInvoker({ transport, ledger, trialId, quote, 
           const receipt = outcome.value;
           return estimate(structuredClone({ model: receipt.model, reportedModel: receipt.reportedModel,
             serviceTier: receipt.serviceTier, usage: receipt.usage, metadata: receipt.metadata }), workers[index].id);
-        }, signal, pricingTimeoutMs).then(value => ({ ok: count(value), value }), () => ({ ok: false }))
+        }, signal, pricingTimeoutMs).then(
+          value => count(value) ? { value } : { failure: 'invalid_estimate' },
+          error => ({ failure: estimateFailureCode(error) }),
+        )
         : null);
       let unknown = false, failed = false;
       const receipts = [];
@@ -108,10 +126,13 @@ export function createGatewayWorkerInvoker({ transport, ledger, trialId, quote, 
             attemptId: worker.attemptId, workerId: worker.id, requestSha256: worker.call.requestSha256, attempted: true };
           status = receipt.metadata.httpStatus;
           const price = await prices[index];
-          if (price.ok) {
+          if (price.failure) {
+            attempt.gateway.estimateFailure = price.failure;
+            unknown = true;
+          } else {
             cost = price.value;
             receipts.push({ id: worker.id, attemptId: worker.attemptId, receipt, costMicros: cost, costBasis: 'gateway_client_estimate' });
-          } else unknown = true;
+          }
         } else {
           failed = true;
           const error = outcome.reason;
