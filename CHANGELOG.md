@@ -10,6 +10,8 @@
 
 - Compare same-model and cross-provider retries on five matched SWE-rebench attempts per issue.
 
+- Measure frontier peer escalation from worker test results on matched multilingual and Python issues.
+
 - Fit single-call Fusion language routes from paired attempts and replay decisions on held-out repositories.
 
 - Replay selective GPT–Claude escalation using the relative call counts of completed attempts and include the cost of rejected challengers.
