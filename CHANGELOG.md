@@ -28,6 +28,8 @@
 
 - Report when public repair checks give identical verdicts to frontier candidates with different benchmark outcomes.
 
+- Check whether frontier repairs preserve mypy diagnostics and the values Chromium submits from a rendered form.
+
 - Measure frontier peer escalation from worker test results on matched multilingual and Python issues.
 
 - Fit single-call Fusion language routes from paired attempts and replay decisions on held-out repositories.

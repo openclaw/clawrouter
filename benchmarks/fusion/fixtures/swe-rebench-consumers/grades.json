@@ -1,0 +1,26 @@
+{
+  "pallets-eco__wtforms-892_interface": {
+    "O0": false,
+    "O1": false,
+    "O2": false,
+    "O3": false,
+    "O4": false,
+    "S0": false,
+    "S1": false,
+    "S2": false,
+    "S3": false,
+    "S4": false
+  },
+  "pycqa__isort-2491": {
+    "O0": false,
+    "O1": false,
+    "O2": false,
+    "O3": false,
+    "O4": false,
+    "S0": false,
+    "S1": false,
+    "S2": false,
+    "S3": false,
+    "S4": false
+  }
+}

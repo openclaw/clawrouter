@@ -1,0 +1,198 @@
+{
+  "pallets-eco__wtforms-892_interface": {
+    "O0": {
+      "all_passed": false,
+      "collected": 10,
+      "fix_passed": 9,
+      "fix_registered": 10,
+      "preservation_passed": 0,
+      "preservation_registered": 0
+    },
+    "O1": {
+      "all_passed": false,
+      "collected": 10,
+      "fix_passed": 9,
+      "fix_registered": 10,
+      "preservation_passed": 0,
+      "preservation_registered": 0
+    },
+    "O2": {
+      "all_passed": false,
+      "collected": 10,
+      "fix_passed": 9,
+      "fix_registered": 10,
+      "preservation_passed": 0,
+      "preservation_registered": 0
+    },
+    "O3": {
+      "all_passed": false,
+      "collected": 10,
+      "fix_passed": 9,
+      "fix_registered": 10,
+      "preservation_passed": 0,
+      "preservation_registered": 0
+    },
+    "O4": {
+      "all_passed": false,
+      "collected": 10,
+      "fix_passed": 6,
+      "fix_registered": 10,
+      "preservation_passed": 0,
+      "preservation_registered": 0
+    },
+    "S0": {
+      "all_passed": false,
+      "collected": 10,
+      "fix_passed": 9,
+      "fix_registered": 10,
+      "preservation_passed": 0,
+      "preservation_registered": 0
+    },
+    "S1": {
+      "all_passed": false,
+      "collected": 10,
+      "fix_passed": 9,
+      "fix_registered": 10,
+      "preservation_passed": 0,
+      "preservation_registered": 0
+    },
+    "S2": {
+      "all_passed": false,
+      "collected": 10,
+      "fix_passed": 9,
+      "fix_registered": 10,
+      "preservation_passed": 0,
+      "preservation_registered": 0
+    },
+    "S3": {
+      "all_passed": false,
+      "collected": 10,
+      "fix_passed": 6,
+      "fix_registered": 10,
+      "preservation_passed": 0,
+      "preservation_registered": 0
+    },
+    "S4": {
+      "all_passed": false,
+      "collected": 10,
+      "fix_passed": 9,
+      "fix_registered": 10,
+      "preservation_passed": 0,
+      "preservation_registered": 0
+    },
+    "parent": {
+      "all_passed": false,
+      "collected": 0,
+      "fix_passed": 0,
+      "fix_registered": 10,
+      "preservation_passed": 0,
+      "preservation_registered": 0
+    },
+    "reference": {
+      "all_passed": true,
+      "collected": 10,
+      "fix_passed": 10,
+      "fix_registered": 10,
+      "preservation_passed": 0,
+      "preservation_registered": 0
+    }
+  },
+  "pycqa__isort-2491": {
+    "O0": {
+      "all_passed": false,
+      "collected": 74,
+      "fix_passed": 0,
+      "fix_registered": 1,
+      "preservation_passed": 73,
+      "preservation_registered": 73
+    },
+    "O1": {
+      "all_passed": false,
+      "collected": 74,
+      "fix_passed": 0,
+      "fix_registered": 1,
+      "preservation_passed": 73,
+      "preservation_registered": 73
+    },
+    "O2": {
+      "all_passed": false,
+      "collected": 74,
+      "fix_passed": 0,
+      "fix_registered": 1,
+      "preservation_passed": 73,
+      "preservation_registered": 73
+    },
+    "O3": {
+      "all_passed": false,
+      "collected": 74,
+      "fix_passed": 0,
+      "fix_registered": 1,
+      "preservation_passed": 73,
+      "preservation_registered": 73
+    },
+    "O4": {
+      "all_passed": false,
+      "collected": 74,
+      "fix_passed": 0,
+      "fix_registered": 1,
+      "preservation_passed": 73,
+      "preservation_registered": 73
+    },
+    "S0": {
+      "all_passed": false,
+      "collected": 74,
+      "fix_passed": 0,
+      "fix_registered": 1,
+      "preservation_passed": 73,
+      "preservation_registered": 73
+    },
+    "S1": {
+      "all_passed": false,
+      "collected": 74,
+      "fix_passed": 0,
+      "fix_registered": 1,
+      "preservation_passed": 73,
+      "preservation_registered": 73
+    },
+    "S2": {
+      "all_passed": false,
+      "collected": 74,
+      "fix_passed": 0,
+      "fix_registered": 1,
+      "preservation_passed": 73,
+      "preservation_registered": 73
+    },
+    "S3": {
+      "all_passed": false,
+      "collected": 74,
+      "fix_passed": 0,
+      "fix_registered": 1,
+      "preservation_passed": 73,
+      "preservation_registered": 73
+    },
+    "S4": {
+      "all_passed": false,
+      "collected": 74,
+      "fix_passed": 0,
+      "fix_registered": 1,
+      "preservation_passed": 73,
+      "preservation_registered": 73
+    },
+    "parent": {
+      "all_passed": false,
+      "collected": 74,
+      "fix_passed": 0,
+      "fix_registered": 1,
+      "preservation_passed": 73,
+      "preservation_registered": 73
+    },
+    "reference": {
+      "all_passed": true,
+      "collected": 74,
+      "fix_passed": 1,
+      "fix_registered": 1,
+      "preservation_passed": 73,
+      "preservation_registered": 73
+    }
+  }
+}

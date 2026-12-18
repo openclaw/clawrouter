@@ -1,0 +1,298 @@
+{
+  "attempts": {
+    "pallets-eco__wtforms-892_interface": {
+      "O0": {
+        "observation": "35eee481bb9dec564537180edbe2f1f773d2c1c700f880139e00dcde8d0fb9cf",
+        "patch_sha256": "4d20d98166994e6b3a833df02a037fdd94eba364a99fa6a702b2b173e7459e69",
+        "trajectory": "bc5c676f-c7a2-4511-8c6c-965092a32587"
+      },
+      "O1": {
+        "observation": "35eee481bb9dec564537180edbe2f1f773d2c1c700f880139e00dcde8d0fb9cf",
+        "patch_sha256": "a6d2aa55855830fe1ea86cbf16e580f830e09fd1e6aa00f293d14ebf13befd36",
+        "trajectory": "76293dfc-15b7-4d58-b664-ab8bf1eccea0"
+      },
+      "O2": {
+        "observation": "35eee481bb9dec564537180edbe2f1f773d2c1c700f880139e00dcde8d0fb9cf",
+        "patch_sha256": "d79cc07f0e187c2355038c92595ede35d80719ff36f93dcb28188ec6e83b62ea",
+        "trajectory": "05705df0-2002-43f6-96e3-ac296d75ff1f"
+      },
+      "O3": {
+        "observation": "35eee481bb9dec564537180edbe2f1f773d2c1c700f880139e00dcde8d0fb9cf",
+        "patch_sha256": "60b97b391b4ee923c77867357a51ae6ea7351e6816b552ce5de2a155698a3494",
+        "trajectory": "2c2c5068-dfc2-4e85-813f-a0ac09c2dfd7"
+      },
+      "O4": {
+        "observation": "35eee481bb9dec564537180edbe2f1f773d2c1c700f880139e00dcde8d0fb9cf",
+        "patch_sha256": "1ff2829e5ec3a10a09e967d8630b613c81d0eb7195c8b2da05c68051e50198b3",
+        "trajectory": "fac9e58c-354b-458b-93cc-d1d490961ecc"
+      },
+      "S0": {
+        "observation": "35eee481bb9dec564537180edbe2f1f773d2c1c700f880139e00dcde8d0fb9cf",
+        "patch_sha256": "596f1b6e602c3de34a2feaf46a09b3e2b526d9115543fb8d3d8ed60841735bcb",
+        "trajectory": "4b45fb53-6a7a-4150-9669-ad73ec1e93ef"
+      },
+      "S1": {
+        "observation": "35eee481bb9dec564537180edbe2f1f773d2c1c700f880139e00dcde8d0fb9cf",
+        "patch_sha256": "3f5f10ac6973916fa0abc1810e472774622502775c021e82ea80db4f7ff6bf1e",
+        "trajectory": "1e6450eb-ee26-4379-bfd3-f45e92c6a6ba"
+      },
+      "S2": {
+        "observation": "35eee481bb9dec564537180edbe2f1f773d2c1c700f880139e00dcde8d0fb9cf",
+        "patch_sha256": "66c3b9df504d52e3f689aa0c549fcccf196adc8f65efbce82c0fce3774d170fd",
+        "trajectory": "3884ea24-3fed-464f-8ace-bb4bb8c8fc53"
+      },
+      "S3": {
+        "observation": "35eee481bb9dec564537180edbe2f1f773d2c1c700f880139e00dcde8d0fb9cf",
+        "patch_sha256": "885a5f150a3d7a7ffce497dae13f23fbfa78ee54f195e4000cc4790f3e5be22e",
+        "trajectory": "f99c3b77-c306-4b6f-b184-c5fcabfa3cab"
+      },
+      "S4": {
+        "observation": "35eee481bb9dec564537180edbe2f1f773d2c1c700f880139e00dcde8d0fb9cf",
+        "patch_sha256": "78380eef89c3b72563614493d89d921b813be669037ac08be5cb281e1f49682a",
+        "trajectory": "89a9e064-aa64-4f52-8cfd-65cf35684b48"
+      }
+    },
+    "pycqa__isort-2491": {
+      "O0": {
+        "observation": "13d46ffb6f3a52892282feab733c6b66a2f3ad3e9c19563b2f3b5b2c1f78bda5",
+        "patch_sha256": "dc217fabe25386c1c55b95f409807a957b99ddacbe22bf7aa0326c75e2a640f7",
+        "trajectory": "1ca8941f-78ef-45d0-a65c-e5d5798df073"
+      },
+      "O1": {
+        "observation": "13d46ffb6f3a52892282feab733c6b66a2f3ad3e9c19563b2f3b5b2c1f78bda5",
+        "patch_sha256": "5531f2bec05518d0b4cc1f4bcb8fa170cb390089f7a7c4f3338ee63201405bf6",
+        "trajectory": "8ba7f0d5-01a2-4996-89f1-92dc2619303c"
+      },
+      "O2": {
+        "observation": "13d46ffb6f3a52892282feab733c6b66a2f3ad3e9c19563b2f3b5b2c1f78bda5",
+        "patch_sha256": "c607959401a0f12c7af3ac0527ca9c9d146763b1716e8474dd86321256070067",
+        "trajectory": "9a9152cf-67a6-4fd9-a048-f7bfd206c109"
+      },
+      "O3": {
+        "observation": "13d46ffb6f3a52892282feab733c6b66a2f3ad3e9c19563b2f3b5b2c1f78bda5",
+        "patch_sha256": "9572bb6dcfe2fd8f56a90c4727fd1e8253da7b5f7852e5c44dded06f70619e14",
+        "trajectory": "602788da-8ff5-46c5-9713-9d349ffd1668"
+      },
+      "O4": {
+        "observation": "13d46ffb6f3a52892282feab733c6b66a2f3ad3e9c19563b2f3b5b2c1f78bda5",
+        "patch_sha256": "26d583ecc785b5a8db2e3ba413f21ff453ee971522ffbac59404cba41016e0b9",
+        "trajectory": "f4eaeb63-7d4c-4a77-8375-f4885aa7be6d"
+      },
+      "S0": {
+        "observation": "6f31305f4e952bed02b941986d25e2e7092ea0a0b38bd3c668205f02891dd55d",
+        "patch_sha256": "44c4a7476062f77ec170d933d331080bc2b56896cfc32693d9d2cbeed7731f86",
+        "trajectory": "226ba78e-c220-4bf4-83c7-a1c005438f1a"
+      },
+      "S1": {
+        "observation": "13d46ffb6f3a52892282feab733c6b66a2f3ad3e9c19563b2f3b5b2c1f78bda5",
+        "patch_sha256": "72ff5a075847827f0481fd60cc009143ae3acfafc41eeee3fc9cfffdfd436199",
+        "trajectory": "f041db87-52f8-457b-8ced-701d49553866"
+      },
+      "S2": {
+        "observation": "6f31305f4e952bed02b941986d25e2e7092ea0a0b38bd3c668205f02891dd55d",
+        "patch_sha256": "f767aded9cafee698d45464114b5cb5ec2a5e43a8ce5c79d4265f0deccf58881",
+        "trajectory": "7c0a7e66-4354-44c7-8b40-d0d70d66941f"
+      },
+      "S3": {
+        "observation": "4e50ca7f23b203d751210b3ba3fa568d7d181c9a0dd6751f067d3d93edbaf3e8",
+        "patch_sha256": "994e247f7d989b337b3e9accecac2b903da9900055ecdeb25e26ef405dcc9eb8",
+        "trajectory": "5a3a9f6f-d2e2-4613-8171-996b7ed4c121"
+      },
+      "S4": {
+        "observation": "4e50ca7f23b203d751210b3ba3fa568d7d181c9a0dd6751f067d3d93edbaf3e8",
+        "patch_sha256": "a0498ee2b6eed835f4078339ddbf35f2fe833d8b1ce36053e5c8f79dc1255b95",
+        "trajectory": "ad0d119d-cd12-40fe-bddb-20340957a59e"
+      }
+    }
+  },
+  "values": {
+    "13d46ffb6f3a52892282feab733c6b66a2f3ad3e9c19563b2f3b5b2c1f78bda5": {
+      "controls": {
+        "bindings": true,
+        "idempotent": true,
+        "unignored": true,
+        "valid": true
+      },
+      "diagnostics": {
+        "adjacent": [
+          [
+            "attr-defined",
+            "Module \"a_long_name_to_enforce.splitting_across.two_lines\" has no attribute \"a_random_attribute\""
+          ],
+          [
+            "unused-ignore",
+            "Unused \"type: ignore\" comment"
+          ],
+          [
+            "attr-defined",
+            "Module \"other_module\" has no attribute \"unhandled_attribute\""
+          ]
+        ],
+        "renamed": [
+          [
+            "attr-defined",
+            "Module \"a_long_name_to_enforce.splitting_across.two_lines\" has no attribute \"missing_alternate_attribute\""
+          ],
+          [
+            "unused-ignore",
+            "Unused \"type: ignore\" comment"
+          ]
+        ],
+        "reported": [
+          [
+            "attr-defined",
+            "Module \"a_long_name_to_enforce.splitting_across.two_lines\" has no attribute \"a_random_attribute\""
+          ],
+          [
+            "unused-ignore",
+            "Unused \"type: ignore\" comment"
+          ]
+        ],
+        "unignored": [
+          [
+            "attr-defined",
+            "Module \"a_long_name_to_enforce.splitting_across.two_lines\" has no attribute \"a_random_attribute\""
+          ]
+        ],
+        "valid": []
+      },
+      "headline": false,
+      "targets": {
+        "adjacent": false,
+        "renamed": false,
+        "reported": false
+      }
+    },
+    "35eee481bb9dec564537180edbe2f1f773d2c1c700f880139e00dcde8d0fb9cf": {
+      "browser": {
+        "delete": {
+          "action": "/discard",
+          "label": "Discard",
+          "pairs": [
+            [
+              "delete",
+              "discard"
+            ]
+          ],
+          "tag": "BUTTON",
+          "type": "submit"
+        },
+        "inspect": {
+          "action": null,
+          "label": "Save & keep",
+          "pairs": [
+            [
+              "inspect",
+              "check&\"hold\""
+            ]
+          ],
+          "tag": "BUTTON",
+          "type": "submit"
+        },
+        "save": {
+          "action": null,
+          "label": "Save",
+          "pairs": [
+            [
+              "save",
+              "publish"
+            ]
+          ],
+          "tag": "BUTTON",
+          "type": "submit"
+        }
+      },
+      "controls": {
+        "inactive_excluded": true,
+        "legacy": true
+      },
+      "headline": true,
+      "stored": {
+        "delete": "discard",
+        "inspect": "check&\"hold\"",
+        "save": "publish"
+      },
+      "targets": {
+        "delete": true,
+        "inspect": true,
+        "save": true
+      }
+    },
+    "4e50ca7f23b203d751210b3ba3fa568d7d181c9a0dd6751f067d3d93edbaf3e8": {
+      "controls": {
+        "bindings": true,
+        "idempotent": true,
+        "unignored": true,
+        "valid": true
+      },
+      "diagnostics": {
+        "adjacent": [
+          [
+            "attr-defined",
+            "Module \"other_module\" has no attribute \"unhandled_attribute\""
+          ]
+        ],
+        "renamed": [],
+        "reported": [],
+        "unignored": [
+          [
+            "attr-defined",
+            "Module \"a_long_name_to_enforce.splitting_across.two_lines\" has no attribute \"a_random_attribute\""
+          ]
+        ],
+        "valid": []
+      },
+      "headline": true,
+      "targets": {
+        "adjacent": true,
+        "renamed": true,
+        "reported": true
+      }
+    },
+    "6f31305f4e952bed02b941986d25e2e7092ea0a0b38bd3c668205f02891dd55d": {
+      "controls": {
+        "bindings": true,
+        "idempotent": false,
+        "unignored": true,
+        "valid": true
+      },
+      "diagnostics": {
+        "adjacent": [
+          [
+            "attr-defined",
+            "Module \"a_long_name_to_enforce.splitting_across.two_lines\" has no attribute \"a_random_attribute\""
+          ],
+          [
+            "attr-defined",
+            "Module \"other_module\" has no attribute \"unhandled_attribute\""
+          ]
+        ],
+        "renamed": [
+          [
+            "attr-defined",
+            "Module \"a_long_name_to_enforce.splitting_across.two_lines\" has no attribute \"missing_alternate_attribute\""
+          ]
+        ],
+        "reported": [
+          [
+            "attr-defined",
+            "Module \"a_long_name_to_enforce.splitting_across.two_lines\" has no attribute \"a_random_attribute\""
+          ]
+        ],
+        "unignored": [
+          [
+            "attr-defined",
+            "Module \"a_long_name_to_enforce.splitting_across.two_lines\" has no attribute \"a_random_attribute\""
+          ]
+        ],
+        "valid": []
+      },
+      "headline": false,
+      "targets": {
+        "adjacent": false,
+        "renamed": false,
+        "reported": false
+      }
+    }
+  }
+}

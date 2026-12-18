@@ -45,3 +45,5 @@ Both mixed drafts passed on 50.99% of pairs, only Opus on 12.43%, only Sol on 11
 Dropping one repository at a time left the mixed ceiling 2.66–4.13 percentage points above the better single-model pair ceiling. This sensitivity range spans 65 omissions, with no claim that repositories or attempts are independent. Generation charges are missing and the two configurations had different internal retries. This replay measures candidate availability. Verifier accuracy, generation cost and any newly synthesized repairs need separate measurements.
 
 [Can the public checks identify a better frontier repair?](probe-collisions.md)
+
+[Replay frontier repairs through mypy and Chromium](../swe-rebench-consumers/README.md)
