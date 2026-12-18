@@ -38,6 +38,12 @@ A job names the source root relative to its JSON file, editable files, optional 
 }
 ```
 
+For parallel workers, set `workers[].maxCompletionTokens` to give a file a smaller
+output allowance. For example, a job with `options.maxCompletionTokens` set to
+3,072 can give a wrapper file 1,024 tokens and leave the implementation file at
+3,072. The cap applies to that worker's draft and localized repairs. The joint
+fallback uses the job limit. A joint initial request takes its limit from the job.
+
 For an explicit-file job, `"options":{"editFormat":"full-file"}` asks each worker
 for its assigned file's complete source contents. The response is
 `{"files":[{"path":"a.txt","content":"complete source"}]}`; the fallback must include

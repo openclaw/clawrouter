@@ -68,10 +68,13 @@ for (const rounds of [undefined, 1, 2, 3]) test('CLI bounds successive worker re
   Object.assign(f.config.options, {initialOnly: true, workerRepairSource: 'candidate',
     requireCompilerVerification: true, repairWorkerOnTestFailure: true, maxWorkerRepairs: 1,
     ...(rounds === undefined ? {} : {maxWorkerRepairRounds: rounds})});
+  f.config.workers[0].maxCompletionTokens = 16;
   await writeJson(f.configPath, f.config);
   let calls = 0;
   const summary = await runScopedRepairFromConfig({...f, fetcher: async (_, options) => {
     const body = JSON.parse(options.body), payload = response(body);
+    const [editable] = JSON.parse(body.messages[1].content).editableFiles;
+    assert.equal(body.max_completion_tokens, editable.path === 'a.txt' ? 16 : 32);
     if (++calls > 2) {
       const file = JSON.parse(body.messages[1].content).editableFiles[0];
       payload.choices[0].message.content = JSON.stringify({edits: [

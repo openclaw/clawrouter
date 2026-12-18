@@ -34,6 +34,22 @@ function setup({ answer, verify } = {}) {
   return { config, requests, checked, ledger };
 }
 
+test('scoped preflight quotes per-file completion caps and the full fallback', async () => {
+  const {config, requests, ledger} = setup();
+  config.maxCompletionTokens = 32;
+  config.workers[0].maxCompletionTokens = 12;
+  config.pricing.quote = handle => handle.maxCompletionTokens;
+  const plan = await preflightGatewayScopedRepair(config);
+  assert.deepEqual(plan.requests.map(row => row.reservationMicros), [12, 32, 32]);
+  await assert.rejects(preflightGatewayScopedRepair({...config, initialStrategy: 'joint'}), /invalid_gateway_joint_config/);
+  for (const cap of [0, null, 1.5, '12', 33]) {
+    config.workers[0].maxCompletionTokens = cap;
+    await assert.rejects(runGatewayScopedRepair(config), /invalid_gateway_worker_token_limit/);
+  }
+  assert.equal(requests.length, 0);
+  assert.equal(ledger.attempts.length, 0);
+});
+
 test('startup failure retains the initial candidate and its actual zero assertion count', async () => {
   const state = setup({verify: () => ({kind: 'runtime-failed', valid: true, passed: false, compilerPassed: true, assertions: 0})});
   const result = await runGatewayScopedRepair({...state.config, initialOnly: true, requireCompilerVerification: true});
