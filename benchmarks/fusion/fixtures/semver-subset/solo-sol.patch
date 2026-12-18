@@ -1,0 +1,35 @@
+--- a/ranges/subset.js
++++ b/ranges/subset.js
+@@ -127,15 +127,11 @@
+-    if (gt && !satisfies(eq, String(gt), options)) {
+-      return null
+-    }
+-
+-    if (lt && !satisfies(eq, String(lt), options)) {
+-      return null
+-    }
+-
+-    for (const c of dom) {
+-      if (!satisfies(eq, String(c), options)) {
+-        return false
+-      }
+-    }
+-
+-    return true
++    if (gt && !gt.test(eq)) {
++      return null
++    }
++
++    if (lt && !lt.test(eq)) {
++      return null
++    }
++
++    // Test the domain as a whole so a prerelease admitted by one comparator
++    // is not rejected when checking another comparator.
++    return satisfies(eq, dom.map(c => String(c)).join(' '), options)
+@@ -177 +173 @@
+-      } else if (gt.operator === '>=' && !satisfies(gt.semver, String(c), options)) {
++      } else if (gt.operator === '>=' && !c.test(gt.semver)) {
+@@ -195 +191 @@
+-      } else if (lt.operator === '<=' && !satisfies(lt.semver, String(c), options)) {
++      } else if (lt.operator === '<=' && !c.test(lt.semver)) {

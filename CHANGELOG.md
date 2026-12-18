@@ -6,6 +6,8 @@
 
 ## Unreleased
 
+- Replay seven Fusion repair and solo attempts on semver prerelease ranges, with an exact membership check that separates two passing patches.
+
 - Add an offline Fusion benchmark comparing small-model source windows on two package repairs, including upstream compatibility results.
 
 - Replay all four paired TOML Fusion repairs offline and export either original draft or the fused source for Go testing.
