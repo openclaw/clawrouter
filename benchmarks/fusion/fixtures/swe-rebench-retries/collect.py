@@ -43,27 +43,44 @@ def project(row):
     return issue, config, index, fingerprint, int(row['resolved']), int(matched), run['retry_number'], usage['wall_time_seconds'], usage['cost_usd']
 
 
-def collect(directory):
-    rows = []
-    columns = ['agent_config_id', 'trajectory_id', 'instance_id', 'run_index', 'scaffold', 'canonical_model',
-               'reasoning_effort', 'resolved', 'model_patch', 'trajectory']
+def verified_batches(directory, columns):
     for number, checksum in enumerate(SHARDS):
         shard = directory / f'train-{number:05}-of-00009.parquet'
         with shard.open('rb') as source:
             if hashlib.file_digest(source, 'sha256').hexdigest() != checksum:
                 raise ValueError(f'unexpected bytes in {shard.name}')
             source.seek(0)
-            for batch in pq.ParquetFile(source).iter_batches(columns=columns, batch_size=50):
-                for i, config in enumerate(batch.column('agent_config_id').to_pylist()):
-                    if config in CONFIGS:
-                        rows.append(project({k: batch.column(k)[i].as_py() for k in columns}))
+            yield from pq.ParquetFile(source).iter_batches(columns=columns, batch_size=50)
+
+
+def collect(directory):
+    rows = []
+    columns = ['agent_config_id', 'trajectory_id', 'instance_id', 'run_index', 'scaffold', 'canonical_model',
+               'reasoning_effort', 'resolved', 'model_patch', 'trajectory']
+    for batch in verified_batches(directory, columns):
+        for i, config in enumerate(batch.column('agent_config_id').to_pylist()):
+            if config in CONFIGS:
+                rows.append(project({k: batch.column(k)[i].as_py() for k in columns}))
     return sorted(rows)
+
+
+def collect_issues(directory):
+    rows = {}
+    for batch in verified_batches(directory, ['agent_config_id', 'instance_id', 'repo', 'programming_language']):
+        for r in batch.to_pylist():
+            if r['agent_config_id'] in CONFIGS:
+                meta = (r['repo'], r['programming_language'])
+                if rows.setdefault(r['instance_id'], meta) != meta:
+                    raise ValueError('conflicting issue metadata')
+    return [(i, *meta) for i, meta in sorted(rows.items())]
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('directory', type=Path)
-    rows = collect(parser.parse_args().directory)
+    parser.add_argument('--issues', action='store_true', help='project issue IDs, repository and language only')
+    args = parser.parse_args()
+    rows = collect_issues(args.directory) if args.issues else collect(args.directory)
     writer = csv.writer(sys.stdout, lineterminator='\n')
-    writer.writerow(FIELDS)
+    writer.writerow(('issue', 'repo', 'language') if args.issues else FIELDS)
     writer.writerows(rows)

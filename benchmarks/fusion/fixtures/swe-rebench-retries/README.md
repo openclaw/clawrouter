@@ -17,6 +17,8 @@ The agreement decisions caused zero rescues and zero regressions against the thi
 
 Opus and GPT had different internal retry histories. The archive recorded positive inner retry numbers on 62/555 Opus and 291/555 GPT trajectories. Each policy receives the same number of independently indexed draws per stage. Equal tokens, dollars or internal provider requests are unverified. Every public `cost_usd` was null. The replay sums the recorded elapsed seconds for the selected canonical attempts in sequence. Those totals omit queueing, and the archive does not establish whether durations include earlier internal retries.
 
+[Single-call language routing](language-routing.md) fits a pre-inference table and evaluates it on held-out repositories and an external benchmark.
+
 ## Reproduce
 
 From this directory run `python3 replay.py` and `python3 -B -m unittest test_replay.py`. Both use the standard library and the checked-in scalar snapshot. The replay reports each baseline, the full count of selected attempts, exact elapsed-time sums, early exits and the hindsight ceilings. Issues missing a draw or a matching evaluation are excluded and listed. There were no exclusions for the pinned source.
