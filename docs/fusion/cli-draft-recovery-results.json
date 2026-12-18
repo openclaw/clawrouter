@@ -40,5 +40,15 @@
     "invoiceSettled": false,
     "latencyWin": false,
     "defaultPromotion": false
+  },
+  "freshFollowup": {
+    "calls": 1,
+    "costMicros": 337,
+    "newNativeRuns": 1,
+    "passed": false,
+    "failure": "copied display labels in replacement; native compilation failed",
+    "searchLabelsRecovered": 1,
+    "redraws": 0,
+    "allCheapExplorationMicros": 10220
   }
 }

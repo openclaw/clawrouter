@@ -92,6 +92,21 @@ or inferred test success. The complete two-file candidate has SHA-256
 over the retained 34,146 UTF-8 bytes from `JSON.stringify(files, null, 2) + '\n'`,
 including the retained array and property order.
 
+## One fresh follow-up
+
+After freezing the improved label-recovery policy, one new Luna call used the
+same saved defective candidate, request, feedback, 1,024-token allowance, and
+122-event qualification. It cost $0.000337. Search-label recovery admitted the
+edit, but the model copied numbered labels into the replacement itself; the
+native compiler rejected it. No redraw followed.
+
+This is **0/1 successful fresh repairs** under that fixed policy. The new cost
+brings all cheap exploration in this sequence to $0.010220, with no additional
+qualified candidate. It does not change the $0.009883 historical recovery path
+or establish a repeatable cost advantage. The anchored prompt explicitly
+addresses search labels but does not explicitly forbid them in replacement
+text; that is the next concrete interface defect to address.
+
 ## Limits and next decision
 
 The task, failure, repair, and normalization policy were all exposed during
