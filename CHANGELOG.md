@@ -14,6 +14,8 @@
 
 - Measure whether identical submitted patches let a Fusion benchmark skip a third model attempt.
 
+- Replay cross-model fallback on confirmed empty SWE-bench patches and account for every retry.
+
 - Replay a controlled comparison of passing and failing reviewer examples on the same Fusion coding task.
 
 - Replay executable reviewer proposals and large-model revisions on two multi-file semantic versioning features.

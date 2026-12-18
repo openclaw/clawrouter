@@ -1,0 +1,33 @@
+{
+  "cohorts": {
+    "february": {
+      "empty": [
+        "django__django-10554",
+        "django__django-12209",
+        "django__django-12663",
+        "django__django-15554",
+        "django__django-16263",
+        "sympy__sympy-13031",
+        "sympy__sympy-15599",
+        "sympy__sympy-22456"
+      ],
+      "missing": [],
+      "unverified": []
+    },
+    "november": {
+      "empty": [
+        "django__django-10554",
+        "django__django-11734",
+        "django__django-13344",
+        "django__django-13513",
+        "django__django-16263",
+        "pydata__xarray-6599",
+        "pytest-dev__pytest-6197",
+        "sympy__sympy-14248"
+      ],
+      "missing": [],
+      "unverified": []
+    }
+  },
+  "issuesSha256": "fad0fdea4fc2315e9b78cdf80882a32e32393297052e502e0e63c79ad648fb85"
+}
