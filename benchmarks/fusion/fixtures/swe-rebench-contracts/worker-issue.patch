@@ -1,0 +1,68 @@
+diff --git a/loguru/_error_interceptor.py b/loguru/_error_interceptor.py
+--- a/loguru/_error_interceptor.py
++++ b/loguru/_error_interceptor.py
+@@ -10,7 +10,7 @@
+     def should_catch(self):
+         return self._should_catch
+
+-    def print(self, record=None, *, exception=None):
++    def print(self, record=None, *, exception=None, missing_key=None):
+         if not sys.stderr:
+             return
+
+@@ -21,6 +21,10 @@
+
+         try:
+             sys.stderr.write("--- Logging error in Loguru Handler #%d ---\n" % self._handler_id)
++            if missing_key is not None:
++                sys.stderr.write("Invalid format key: %r\n" % missing_key)
++                keys = sorted(key for key in record if isinstance(key, str))
++                sys.stderr.write("Available record keys: %s\n" % ", ".join(keys))
+             try:
+                 record_repr = str(record)
+             except Exception:
+diff --git a/loguru/_handler.py b/loguru/_handler.py
+--- a/loguru/_handler.py
++++ b/loguru/_handler.py
+@@ -26,6 +26,14 @@
+
+ class Message(str):
+     __slots__ = ("record",)
++
++
++class FormatterRecord(dict):
++    __slots__ = ("missing_key",)
++
++    def __missing__(self, key):
++        self.missing_key = key
++        raise KeyError(key)
+
+
+ class Handler:
+@@ -125,6 +133,7 @@
+             self._lock_acquired.acquired = False
+
+     def emit(self, record, level_id, from_decorator, is_raw, colored_message):
++        formatter_record = None
+         try:
+             if self._levelno > record["level"].no:
+                 return
+@@ -136,7 +145,7 @@
+             if self._is_formatter_dynamic:
+                 dynamic_format = self._formatter(record)
+
+-            formatter_record = record.copy()
++            formatter_record = FormatterRecord(record)
+
+             if not record["exception"]:
+                 formatter_record["exception"] = ""
+@@ -207,7 +216,8 @@
+         except Exception:
+             if not self._error_interceptor.should_catch():
+                 raise
+-            self._error_interceptor.print(record)
++            missing_key = getattr(formatter_record, "missing_key", None)
++            self._error_interceptor.print(record, missing_key=missing_key)
+
+     def stop(self):
+         with self._protected_lock():
