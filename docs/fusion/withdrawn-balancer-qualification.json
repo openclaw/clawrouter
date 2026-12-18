@@ -1,0 +1,77 @@
+{
+  "schema": "fusion.withdrawn-balancer-qualification.v1",
+  "task": "grpc__grpc-go-3119",
+  "base": "ff5f0e93f53629c7f9b27f8bfe99e60fcfbeefcb",
+  "classification": "post-outcome public regression qualification on an exposed task",
+  "newProviderCalls": 0,
+  "newNativeRuns": 3,
+  "probe": "../../benchmarks/fusion/probes/grpc-withdrawn-balancer_test.go",
+  "probeSha256": "96830f359665aa99789ef905d239da1016d37eb43e3db4cd94c5b7d7f468f0ea",
+  "failedSeedPatch": "../../benchmarks/fusion/patches/grpc-withdrawn-balancer-failed-seed.patch",
+  "failedSeedPatchSha256": "b238730d2e0dbc68704d2b85da68393bf691b56a5559f0ee6b40fdee8ef144f4",
+  "historicalSeed": {
+    "calls": 9,
+    "costMicros": 6276,
+    "originalPublicPass": 6,
+    "originalPublicCount": 6,
+    "officialPass": 23,
+    "officialCount": 24
+  },
+  "controls": [
+    {
+      "id": "v1215-original",
+      "mode": "original",
+      "passed": 23,
+      "failed": 0,
+      "events": 23,
+      "failedTests": [],
+      "compilerPassed": true,
+      "sourceUnchanged": true,
+      "containerAbsent": true,
+      "stdoutSha256": "4102a22cec6401546c9dff08b6b9ad0473ba89aebb4269d14065d2ac8c6c0e19",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "v1215-reference",
+      "mode": "public",
+      "passed": 9,
+      "failed": 0,
+      "events": 9,
+      "failedTests": [],
+      "compilerPassed": true,
+      "sourceUnchanged": true,
+      "containerAbsent": true,
+      "stdoutSha256": "40e88f956a707cc411704c4de7c7291dc5080d429b6460f2ac7c3d0d401ef2c9",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "v1215-old-seed",
+      "mode": "public",
+      "passed": 6,
+      "failed": 3,
+      "events": 9,
+      "failedTests": [
+        "TestFusionWithdrawnBalancer/late_server_list",
+        "TestFusionWithdrawnBalancer/identical_list_restores",
+        "TestFusionWithdrawnBalancer"
+      ],
+      "compilerPassed": true,
+      "sourceUnchanged": true,
+      "containerAbsent": true,
+      "stdoutSha256": "c486aea8d2507489ffdb8f67a71d6e74f59f10363cfdaec04b5f04eb09d38fd9",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "runtime": {
+    "toolchain": "Go 1.23.5 linux/arm64",
+    "image": "sha256:ca8be5ea0879c003d435a1e1b3dbad973a3b4c82fc863445b60060401374ac70",
+    "cpus": 2,
+    "memoryGiB": 2,
+    "network": "none"
+  },
+  "limits": [
+    "Negative late-list check observes600ms after targeted server-stream delivery or closure; send completion is not client processing acknowledgment.",
+    "Reference success is9publicevents; this phase doesnotrerunofficialgrading orproduceamodelqualityscore.",
+    "Original six-event and official results remain historical, unchanged."
+  ]
+}
