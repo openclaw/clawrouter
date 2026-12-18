@@ -5,6 +5,12 @@ import { hash, validateEdits } from './fusion-workloads.mjs';
 export const anchoredSourceLines = text => text.match(/[^\n]*\n|[^\n]+$/g) ?? [];
 const linesOf = anchoredSourceLines;
 
+function validLineHint(startLine, count, relocateUniqueSearch) {
+  assert.ok(Number.isSafeInteger(startLine) && startLine >= 1 &&
+    (startLine <= count || relocateUniqueSearch), 'invalid_source_anchor');
+  return startLine <= count;
+}
+
 export function anchoredSources(task, files, { windows } = {}) {
   validateEdits(task, files);
   if (windows !== undefined) {
@@ -68,16 +74,16 @@ export function applyAnchoredEdits(task, files, expectedDigests, edits, { reloca
     assert.ok(typeof edit.search === 'string' && edit.search.length > 0 && edit.search.length <= 16000
       && typeof edit.replace === 'string' && edit.replace.length <= 16000, 'invalid_anchored_edit_text');
     const original = originals.get(edit.path);
-    assert.ok(original && Number.isSafeInteger(edit.startLine) && edit.startLine >= 1
-      && edit.startLine <= original.starts.length, 'invalid_source_anchor');
-    let start = original.starts[edit.startLine - 1], end = start + edit.search.length;
-    if (relocateUniqueSearch && original.content.slice(start, end) !== edit.search) {
+    assert.ok(original, 'invalid_source_anchor');
+    const inRange = validLineHint(edit.startLine, original.starts.length, relocateUniqueSearch);
+    let start = original.starts[edit.startLine - 1];
+    if (!inRange || (relocateUniqueSearch && !original.content.startsWith(edit.search, start))) {
       const found = original.content.indexOf(edit.search);
       assert.ok(found >= 0 && original.content.indexOf(edit.search, found + 1) < 0
         && (found === 0 || original.content[found - 1] === '\n'), 'source_anchor_not_unique');
       start = found;
-      end = start + edit.search.length;
     }
+    const end = start + edit.search.length;
     assert.equal(original.content.slice(start, end), edit.search, 'source_anchor_mismatch');
     const group = grouped.get(edit.path) ?? [];
     group.push({ start, end, replace: edit.replace }); grouped.set(edit.path, group);
@@ -98,7 +104,8 @@ export function applyAnchoredEdits(task, files, expectedDigests, edits, { reloca
 }
 
 /** Remove copied display labels only when the remaining search matches its frozen source position. */
-export function recoverAnchoredSearchLabels({ task, originals, expectedDigests, edits }) {
+export function recoverAnchoredSearchLabels({ task, originals, expectedDigests, edits, relocateUniqueSearch = false }) {
+  assert.equal(typeof relocateUniqueSearch, 'boolean', 'invalid_anchor_relocation_option');
   validateEdits(task, originals);
   assert.ok(expectedDigests && typeof expectedDigests === 'object' && !Array.isArray(expectedDigests), 'invalid_source_digests');
   assert.deepEqual(Object.keys(expectedDigests).sort(), originals.map(file => file.path).sort(), 'source_digest_inventory');
@@ -113,8 +120,8 @@ export function recoverAnchoredSearchLabels({ task, originals, expectedDigests, 
       && typeof edit.replace === 'string' && edit.replace.length <= 16000, 'invalid_anchored_edit_text');
     const file = originals.find(file => file.path === edit.path);
     const lines = file && linesOf(file.content);
-    assert.ok(lines && Number.isSafeInteger(edit.startLine) && edit.startLine >= 1
-      && edit.startLine <= lines.length, 'invalid_source_anchor');
+    assert.ok(lines, 'invalid_source_anchor');
+    if (!validLineHint(edit.startLine, lines.length, relocateUniqueSearch)) continue;
     const start = lines.slice(0, edit.startLine - 1).join('').length;
     if (file.content.slice(start, start + edit.search.length) === edit.search) continue;
     const searched = linesOf(edit.search), stripped = [];
@@ -148,7 +155,7 @@ export function completeAnchoredIndentation({ task, originals, expectedDigests, 
     const file = originals.find(file => file.path === edit.path);
     assert.ok(file && typeof edit.search === 'string' && typeof edit.replace === 'string', 'invalid_anchored_edit_text');
     const lines = linesOf(file.content);
-    assert.ok(Number.isSafeInteger(edit.startLine) && edit.startLine >= 1 && edit.startLine <= lines.length, 'invalid_source_anchor');
+    if (!validLineHint(edit.startLine, lines.length, relocateUniqueSearch)) continue;
     const start = lines.slice(0, edit.startLine - 1).join('').length;
     if (file.content.slice(start, start + edit.search.length) === edit.search) continue;
     const indentation = lines[edit.startLine - 1].match(/^[\t ]*/)[0];
