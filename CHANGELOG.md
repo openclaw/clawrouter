@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Record one qualified Fusion compiler-recovery cost gain, including failed cheap repairs and limits on generalization.
+
 - Preserve successful compilation in scoped Fusion cascade summaries when a complete candidate fails runtime checks.
 
 - Let scoped Fusion CLI jobs omit the final fallback and retain a complete failed initial candidate for inspection or later repair.
