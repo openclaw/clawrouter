@@ -63,5 +63,41 @@
     "Raw local receipts and source artifacts are not included in this report",
     "No default routing change or production deployment"
   ],
-  "costBasis": "gateway_client_estimate"
+  "costBasis": "gateway_client_estimate",
+  "followUp": {
+    "classification": "three fixed-input direct draws, then post-outcome recovery of only admitted candidate",
+    "directDraws": [
+      {
+        "outcome": "response_truncated",
+        "costMicros": 7483
+      },
+      {
+        "outcome": "source_anchor_not_unique",
+        "costMicros": 1443
+      },
+      {
+        "outcome": "compile_failed",
+        "costMicros": 1237
+      }
+    ],
+    "directQualified": 0,
+    "directDrawCount": 3,
+    "recoveryCostMicros": 6190,
+    "batchAndRecoveryCostMicros": 16353,
+    "includingSharedPrefixMicros": 158837,
+    "primaryPass": 15,
+    "originalPass": 6,
+    "healthyDiagnosticPass": 2,
+    "sourceReview": "clear",
+    "allNativeRunsRetired": true,
+    "remainingBudgetMicros": 30825705,
+    "localEvidenceDigests": {
+      "directAudit": "3e4ad3e66f20d97d7a7b711a20c9377018802c686966f09835ddb829f9c214c7",
+      "recoveryAudit": "9edd58f2172538f6fadae982edf816f8f2ddd8d288e7b0bd5e0c187fc1dc42ad",
+      "recoveryCandidate": "13703f1c1bed6715c05263fcff8413b387ec692a1482a2351029da45d9a03283"
+    },
+    "recoveryNativeRuns": 4,
+    "directNativeRuns": 1,
+    "totalNativeRuns": 5
+  }
 }

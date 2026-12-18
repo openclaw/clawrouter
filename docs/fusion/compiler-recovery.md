@@ -102,7 +102,41 @@ the two-call ceiling does not guarantee that a second call can fit. The cached
 initial compiler failure was reused; five new native runs completed and were
 retired. No new model download, VM or GPU allocation was used.
 
-## Limits and next experiment
+## Follow-up and limits
+
+### Follow-up: three fresh cheap draws
+
+After freezing the first recovery policy, three additional Luna calls used
+byte-identical input to the earlier cheap direct repair. Each had one call,
+2,048 output tokens and medium effort, with no fallback or manual correction
+inside that direct-draw trial.
+
+| Draw | Direct outcome | Estimated cost |
+| --- | --- | ---: |
+| 1 | Truncated response; rejected | $0.007483 |
+| 2 | Nonunique source anchor; rejected | $0.001443 |
+| 3 | Admitted candidate; compilation failed | $0.001237 |
+
+Direct repair qualified **0/3**. A subsequent recovery of the only admitted
+candidate used the unchanged compiler-routing policy and one Luna correction
+at $0.006190. It passed all 21 acceptance checks, two healthy diagnostics, and
+independent source review. Recovery's four native runs completed and were
+retired, in addition to one compile run from the direct-draw trial.
+
+Counting **all three failed draws**, the batch plus recovery cost $0.016353,
+or $0.158837 with the shared prefix. Against the same $0.133196 strong repair
+($0.275680 with prefix), that is 87.7% less repair spend and 42.4% less including
+the prefix. The separate follow-up adds $0.016353 of estimated research spend;
+it does not replace the earlier trial's charges or outcomes.
+
+This is evidence that the saved-candidate mechanism can recover another sampled
+draft. It is also evidence against assuming that a cheap direct repair is
+reliable on this task. The direct-draw trial was fixed in advance; choosing to
+recover its only admitted candidate happened afterward. The combined pipeline
+was not a prospectively randomized comparison. All runs still concern the same
+exposed task, not new tasks or an unseen benchmark.
+
+### Remaining limits
 
 The two paths share a seed, but this is not a randomized comparison: routing and
 feedback were improved after the cheap failure was inspected. Prices and cache
