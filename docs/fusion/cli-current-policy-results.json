@@ -1,0 +1,92 @@
+{
+  "schema": "fusion.cli-current-policy-comparison.v1",
+  "task": "cli__cli-5569",
+  "base": "b352648259403c0b81dc969512354ec3cb64871e",
+  "classification": "one fresh same-task pair on exposed amended scope",
+  "model": "openai/gpt-6-luna",
+  "reasoningEffort": "medium",
+  "order": [
+    "joint",
+    "sequence"
+  ],
+  "outputTokenLimits": {
+    "joint": 4096,
+    "sequence": [
+      2048,
+      2048
+    ]
+  },
+  "costBasis": "gateway_client_estimate",
+  "normalization": "Reprice observed input at ordinary catalog rates by zeroing cache-read/write fields; keep output usage and service tier; round each call. Not a measured cold-cache run.",
+  "nativeContract": {
+    "originalEvents": 106,
+    "publicAndPreservationEvents": 16,
+    "total": 122,
+    "preservationAdapter": "../../benchmarks/fusion/interactive-draft-preservation-adapter.json",
+    "recoveryProbe": "../../benchmarks/fusion/probes/cli-draft-recovery_test.go",
+    "recoveryProbeSha256": "3fe58d93302f346f3383c89e0e356e5259f3249a0346c62b6756b6b603263ee6",
+    "toolchain": "go1.23.5 linux/arm64",
+    "network": "none",
+    "cpus": 2,
+    "memoryGiB": 2
+  },
+  "rows": [
+    {
+      "route": "joint",
+      "nativePassed": true,
+      "costMicros": 2877,
+      "normalizedMicros": 2443,
+      "calls": 1,
+      "sourceAccepted": true,
+      "nativeChecks": 122,
+      "patch": "../../benchmarks/fusion/patches/cli-current-policy-joint.patch",
+      "patchSha256": "765c12ad39de0c6e340ad15eb2cdda0479bcd3c950a864b0405875dcf0126f6a",
+      "sourceSha256": {
+        "pkg/cmd/pr/shared/survey.go": "b597d6ceccef48463d53b4b93f638cb16a8c348003dad7ecba152d1fad93bc89",
+        "pkg/cmd/pr/create/create.go": "4b8f86e80f750cd51c84f5ce08867da0b8d18aa08f7ccc3c8ecabff91d51883d"
+      },
+      "tokens": {
+        "input": 17391,
+        "output": 1406,
+        "cacheRead": 0,
+        "cacheWrite": 17388
+      }
+    },
+    {
+      "route": "sequence",
+      "nativePassed": true,
+      "costMicros": 1443,
+      "normalizedMicros": 4375,
+      "calls": 2,
+      "sourceAccepted": true,
+      "nativeChecks": 122,
+      "patch": "../../benchmarks/fusion/patches/cli-current-policy-sequence.patch",
+      "patchSha256": "5c786543c3e64d2a9ebf220748a4c49f46adbe397ce5b7ab11a6c44fb7ee35ea",
+      "sourceSha256": {
+        "pkg/cmd/pr/shared/survey.go": "58d20a00c8495a0306186eeda13eaefebacb26133780199af56a060c8b8e6d85",
+        "pkg/cmd/pr/create/create.go": "416858744e45bd3d0409424e39105efd8eb7df62f0d349d970e25d607b0dc4f7"
+      },
+      "tokens": {
+        "input": 32595,
+        "output": 2231,
+        "cacheRead": 32589,
+        "cacheWrite": 0
+      }
+    }
+  ],
+  "newProviderCalls": 3,
+  "newNativeRuns": 3,
+  "totalCostMicros": 4320,
+  "historicalCallsRecharged": 0,
+  "actualCheapest": "sequence",
+  "normalizedCheapest": "joint",
+  "generalFusionGainEstablished": false,
+  "productionQualified": false,
+  "invoiceSettled": false,
+  "limits": [
+    "Exposed task with amended tests; one pair only.",
+    "Fixed order and prior prompt-cache state are uncontrolled.",
+    "No measured production latency or generalization claim.",
+    "No retry, repair, fallback or manual candidate replacement."
+  ]
+}
