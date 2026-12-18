@@ -8,6 +8,8 @@
 
 ## Unreleased
 
+- Report worker-raised Python memory errors and the configured address-space limit in local Fusion benchmark results.
+
 - Compare same-model and cross-provider retries on five matched SWE-rebench attempts per issue.
 
 - Measure frontier peer escalation from worker test results on matched multilingual and Python issues.
