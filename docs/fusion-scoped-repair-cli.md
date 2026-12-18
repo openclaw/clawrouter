@@ -97,6 +97,42 @@ joint, discovery and mentor workflows. The previous bundle and source files stay
 unchanged. A rejected complete candidate can be retained for another explicit
 continuation; an unknown-cost attempt cannot be resumed through this option.
 
+### Resume after a browser packaging failure
+
+A repair to an ESM entry can pass every Node check and still fail the browser build. For this case, the initial CLI job used the upstream package suite as its verifier and enabled `initialOnly`. The suite checked module identity, cache reloads, browser bundling and TypeScript resolution. A Luna draft passed three checks and failed bundling. The CLI retained the failed candidate.
+
+The continuation used the same editable file, read-only sources, verifier and test count. Apply these fields to a copy of the first job and choose a fresh output directory. Carry the first ledger’s `spentOrReservedMicros` into `budget.priorCostMicros`. This example carried 1,176 microdollars.
+
+```json
+{
+  "resumeFrom": "initial-bundle",
+  "options": {
+    "initialOnly": true,
+    "initialStrategy": "scoped",
+    "editFormat": "full-file",
+    "workerRepairSource": "candidate",
+    "repairWorkerOnTestFailure": true,
+    "maxWorkerRepairRounds": 1,
+    "maxCompletionTokens": 2048,
+    "requireCompilerVerification": true,
+    "reasoningEffort": "medium"
+  }
+}
+```
+
+The verifier ran all four checks again on the retained candidate. It attached the following hint only when the browser test was the sole failure.
+
+```js
+verdict.workerRepair = {
+  path: 'esm/wrapper.mjs',
+  feedback: 'The upstream browser bundling test failed. Preserve the passing entry-point, reload and type checks.',
+};
+```
+
+Each of four independent continuations started from that same actual draft. Each made one live model call. With the hint above, Luna passed all four upstream checks and all four separate Node checks. Mistral Small failed the package gate. A second hint included the specific missing-default-export diagnostic. Neither model passed with that hint. Luna fixed the named export error but kept a CommonJS dependency whose `require` then failed when the emitted ESM bundle ran. These are single observations per model and hint.
+
+The initial draft cost $0.001176 and the successful Luna retry cost $0.001510, totaling $0.002686 at the recorded gateway tariffs. All four independent retries together cost $0.006022. Replaying the two successful-path responses through the CLI reproduced the two original request-body hashes, the initial rejection and the accepted continuation. The replay made zero live provider calls. The first-stage comparison and package checks are available in the [second-package benchmark](https://github.com/openclaw/clawrouter/pull/2070).
+
 ## Discover files before repairing
 
 An optional `discovery` block lets a model inspect a larger candidate inventory
