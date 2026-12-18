@@ -38,3 +38,5 @@ semver.intersects(r, r)           // parent: true, upstream and recovered: false
 The recovered patch also lost explicit prerelease options for preconstructed comparator inputs in both argument orders. Comparators constructed with different options could disagree when their order was reversed. The upstream fix passed those three checks.
 
 This was a retrospective development task from a public repository. The updated upstream tests were withheld from the workers. The eight reviewer assertions were added after the repair. These results support keeping source review and testing a concrete witness for an intersection. They provide no basis for changing the default router.
+
+The [prerelease subset benchmark](../../benchmarks/fusion/fixtures/semver-subset/README.md) compares original-source and draft-based repair on a separate one-file task and includes an offline replay.

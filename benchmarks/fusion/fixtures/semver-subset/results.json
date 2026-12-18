@@ -1,0 +1,415 @@
+{
+  "parent": "efa4be6096c1f9b77d9d27d6132f6220c43b4e31",
+  "reference": "5f3ca133e040210b6ea80c350a1d61d9da02e722",
+  "controls": {
+    "parent": "87387952fbe154f5874d5f09dd2173e782e894a76fa8370ce23f4120e2ae7eae",
+    "reference": "ceb9eb6ed5bfc6c7ac7af7f47e5c3535444a4e66a0e2b58cdad4bd02a35d454d"
+  },
+  "physicalCalls": 7,
+  "costUsdMicros": 25289,
+  "arms": [
+    {
+      "id": "solo-mistral",
+      "model": "mistral/mistral-small-2603",
+      "seed": null,
+      "repairSource": null,
+      "costUsdMicros": 729,
+      "pathCostUsdMicros": 729,
+      "proposedArtifact": "solo-mistral",
+      "returnedArtifact": "solo-mistral",
+      "admission": "admitted",
+      "visibleAssertions": {
+        "passed": 80,
+        "total": 83
+      },
+      "originalFilesFirstPass": {
+        "passed": 50,
+        "total": 51
+      },
+      "failedFiles": [
+        "test/ranges/subset.js"
+      ]
+    },
+    {
+      "id": "solo-luna",
+      "model": "openai/gpt-6-luna",
+      "seed": null,
+      "repairSource": null,
+      "costUsdMicros": 1304,
+      "pathCostUsdMicros": 1304,
+      "proposedArtifact": "reference",
+      "returnedArtifact": "reference",
+      "admission": "admitted",
+      "visibleAssertions": {
+        "passed": 83,
+        "total": 83
+      },
+      "originalFilesFirstPass": {
+        "passed": 50,
+        "total": 51
+      },
+      "failedFiles": [
+        "test/bin/semver.js"
+      ],
+      "isolatedBinSubtests": {
+        "passed": 5,
+        "total": 5
+      }
+    },
+    {
+      "id": "solo-sol",
+      "model": "openai/gpt-6-sol",
+      "seed": null,
+      "repairSource": null,
+      "costUsdMicros": 19964,
+      "pathCostUsdMicros": 19964,
+      "proposedArtifact": "solo-sol",
+      "returnedArtifact": "solo-sol",
+      "admission": "admitted",
+      "visibleAssertions": {
+        "passed": 83,
+        "total": 83
+      },
+      "originalFilesFirstPass": {
+        "passed": 51,
+        "total": 51
+      },
+      "failedFiles": []
+    },
+    {
+      "id": "repair-original-luna",
+      "model": "openai/gpt-6-luna",
+      "seed": "solo-mistral",
+      "repairSource": "original",
+      "costUsdMicros": 1063,
+      "pathCostUsdMicros": 1792,
+      "proposedArtifact": null,
+      "returnedArtifact": "solo-mistral",
+      "admission": "response_truncated",
+      "visibleAssertions": {
+        "passed": 80,
+        "total": 83
+      },
+      "originalFilesFirstPass": {
+        "passed": 50,
+        "total": 51
+      },
+      "failedFiles": [
+        "test/ranges/subset.js"
+      ]
+    },
+    {
+      "id": "repair-candidate-mistral",
+      "model": "mistral/mistral-small-2603",
+      "seed": "solo-mistral",
+      "repairSource": "candidate",
+      "costUsdMicros": 652,
+      "pathCostUsdMicros": 1381,
+      "proposedArtifact": "repair-candidate-mistral",
+      "returnedArtifact": "repair-candidate-mistral",
+      "admission": "admitted",
+      "visibleAssertions": {
+        "passed": 80,
+        "total": 83
+      },
+      "originalFilesFirstPass": {
+        "passed": 49,
+        "total": 51
+      },
+      "failedFiles": [
+        "test/bin/semver.js",
+        "test/ranges/subset.js"
+      ],
+      "isolatedBinSubtests": {
+        "passed": 4,
+        "total": 5
+      }
+    },
+    {
+      "id": "repair-original-mistral",
+      "model": "mistral/mistral-small-2603",
+      "seed": "solo-mistral",
+      "repairSource": "original",
+      "costUsdMicros": 772,
+      "pathCostUsdMicros": 1501,
+      "proposedArtifact": "repair-original-mistral",
+      "returnedArtifact": "repair-original-mistral",
+      "admission": "admitted",
+      "visibleAssertions": {
+        "passed": 82,
+        "total": 83
+      },
+      "originalFilesFirstPass": {
+        "passed": 50,
+        "total": 51
+      },
+      "failedFiles": [
+        "test/bin/semver.js"
+      ],
+      "isolatedBinSubtests": {
+        "passed": 4,
+        "total": 5
+      }
+    },
+    {
+      "id": "repair-candidate-luna",
+      "model": "openai/gpt-6-luna",
+      "seed": "solo-mistral",
+      "repairSource": "candidate",
+      "costUsdMicros": 805,
+      "pathCostUsdMicros": 1534,
+      "proposedArtifact": "parent",
+      "returnedArtifact": "parent",
+      "admission": "admitted",
+      "visibleAssertions": {
+        "passed": 82,
+        "total": 83
+      },
+      "originalFilesFirstPass": {
+        "passed": 50,
+        "total": 51
+      },
+      "failedFiles": [
+        "test/bin/semver.js"
+      ],
+      "isolatedBinSubtests": {
+        "passed": 4,
+        "total": 5
+      }
+    }
+  ],
+  "artifacts": [
+    {
+      "id": "parent",
+      "kind": "parent",
+      "sha256": "87387952fbe154f5874d5f09dd2173e782e894a76fa8370ce23f4120e2ae7eae",
+      "behavior": {
+        "scores": {
+          "public": {
+            "passed": 0,
+            "total": 1
+          },
+          "caret": {
+            "passed": 63,
+            "total": 107
+          },
+          "stable": {
+            "passed": 27,
+            "total": 27
+          },
+          "bounded": {
+            "passed": 10800,
+            "total": 10800
+          },
+          "wildcard": {
+            "passed": 72,
+            "total": 72
+          },
+          "finite": {
+            "passed": 10395,
+            "total": 10500
+          }
+        },
+        "witnesses": {
+          "comparisons": 1058,
+          "claims": 250,
+          "disproved": 0
+        }
+      }
+    },
+    {
+      "id": "reference",
+      "kind": "reference",
+      "sha256": "ceb9eb6ed5bfc6c7ac7af7f47e5c3535444a4e66a0e2b58cdad4bd02a35d454d",
+      "behavior": {
+        "scores": {
+          "public": {
+            "passed": 1,
+            "total": 1
+          },
+          "caret": {
+            "passed": 107,
+            "total": 107
+          },
+          "stable": {
+            "passed": 27,
+            "total": 27
+          },
+          "bounded": {
+            "passed": 10800,
+            "total": 10800
+          },
+          "wildcard": {
+            "passed": 72,
+            "total": 72
+          },
+          "finite": {
+            "passed": 10395,
+            "total": 10500
+          }
+        },
+        "witnesses": {
+          "comparisons": 1058,
+          "claims": 254,
+          "disproved": 0
+        }
+      }
+    },
+    {
+      "id": "solo-mistral",
+      "kind": "patch",
+      "sha256": "b6c216ffee5bba03c035d8ef8f6e8664a56c170d46814496fdf51d7c150b2e23",
+      "behavior": {
+        "scores": {
+          "public": {
+            "passed": 0,
+            "total": 1
+          },
+          "caret": {
+            "passed": 63,
+            "total": 107
+          },
+          "stable": {
+            "passed": 27,
+            "total": 27
+          },
+          "bounded": {
+            "passed": 10800,
+            "total": 10800
+          },
+          "wildcard": {
+            "passed": 72,
+            "total": 72
+          },
+          "finite": {
+            "passed": 10395,
+            "total": 10500
+          }
+        },
+        "witnesses": {
+          "comparisons": 1058,
+          "claims": 257,
+          "disproved": 7
+        }
+      },
+      "patch": "solo-mistral.patch"
+    },
+    {
+      "id": "solo-sol",
+      "kind": "patch",
+      "sha256": "1fb630a08e69aec2685f08a5d1e51d88ea427975b60a9d6a5c0f597984477f15",
+      "behavior": {
+        "scores": {
+          "public": {
+            "passed": 1,
+            "total": 1
+          },
+          "caret": {
+            "passed": 107,
+            "total": 107
+          },
+          "stable": {
+            "passed": 27,
+            "total": 27
+          },
+          "bounded": {
+            "passed": 10800,
+            "total": 10800
+          },
+          "wildcard": {
+            "passed": 72,
+            "total": 72
+          },
+          "finite": {
+            "passed": 10500,
+            "total": 10500
+          }
+        },
+        "witnesses": {
+          "comparisons": 1058,
+          "claims": 263,
+          "disproved": 0
+        }
+      },
+      "patch": "solo-sol.patch"
+    },
+    {
+      "id": "repair-candidate-mistral",
+      "kind": "patch",
+      "sha256": "f5bf8dac8f0a6a4a68227f77dd3ddbd990534ba92d36effa7f64cf102f695a29",
+      "behavior": {
+        "scores": {
+          "public": {
+            "passed": 0,
+            "total": 1
+          },
+          "caret": {
+            "passed": 63,
+            "total": 107
+          },
+          "stable": {
+            "passed": 27,
+            "total": 27
+          },
+          "bounded": {
+            "passed": 10800,
+            "total": 10800
+          },
+          "wildcard": {
+            "passed": 72,
+            "total": 72
+          },
+          "finite": {
+            "passed": 10395,
+            "total": 10500
+          }
+        },
+        "witnesses": {
+          "comparisons": 1058,
+          "claims": 257,
+          "disproved": 7
+        }
+      },
+      "patch": "repair-candidate-mistral.patch"
+    },
+    {
+      "id": "repair-original-mistral",
+      "kind": "patch",
+      "sha256": "2f4c89aecc91102f40c1fa35047e4fb049d10cf2bf9cff0717598893e844e2d2",
+      "behavior": {
+        "scores": {
+          "public": {
+            "passed": 0,
+            "total": 1
+          },
+          "caret": {
+            "passed": 63,
+            "total": 107
+          },
+          "stable": {
+            "passed": 27,
+            "total": 27
+          },
+          "bounded": {
+            "passed": 10800,
+            "total": 10800
+          },
+          "wildcard": {
+            "passed": 72,
+            "total": 72
+          },
+          "finite": {
+            "passed": 10395,
+            "total": 10500
+          }
+        },
+        "witnesses": {
+          "comparisons": 1058,
+          "claims": 250,
+          "disproved": 0
+        }
+      },
+      "patch": "repair-original-mistral.patch"
+    }
+  ]
+}
