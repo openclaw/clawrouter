@@ -1,0 +1,96 @@
+--- a/balancer/grpclb/grpclb.go
++++ b/balancer/grpclb/grpclb.go
+@@ -216,6 +216,7 @@
+ 	// Support fallback to resolved backend addresses if there's no response
+ 	// from remote balancer within fallbackTimeout.
+ 	remoteBalancerConnected bool
++	remoteBalancerAvailable bool
+ 	serverListReceived      bool
+ 	inFallback              bool
+ 	// resolvedBackendAddrs is resolvedAddrs minus remote balancers. It's set
+@@ -439,12 +440,46 @@
+ 		}
+ 	}
+ 
++	if lb.ccRemoteLB == nil && len(remoteBalancerAddrs) == 0 {
++		// No balancer is available. Use the resolved backends directly.
++		lb.mu.Lock()
++		lb.remoteBalancerAvailable = false
++		lb.serverListReceived = false
++		lb.fullServerList = nil
++		lb.resolvedBackendAddrs = backendAddrs
++		lb.refreshSubConns(backendAddrs, true, lb.usePickFirst)
++		lb.mu.Unlock()
++		return nil
++	}
++
++	if len(remoteBalancerAddrs) == 0 {
++		lb.mu.Lock()
++		lb.remoteBalancerAvailable = false
++		lb.serverListReceived = false
++		lb.fullServerList = nil
++		lb.resolvedBackendAddrs = backendAddrs
++		lb.refreshSubConns(backendAddrs, true, lb.usePickFirst)
++		lb.mu.Unlock()
++		lb.manualResolver.UpdateState(resolver.State{})
++		return nil
++	}
++
++	lb.mu.Lock()
++	if !lb.remoteBalancerAvailable {
++		// Clear the previous list so an identical list from the re-added
++		// balancer is processed as a new list.
++		lb.fullServerList = nil
++		lb.serverListReceived = false
++	}
++	lb.remoteBalancerAvailable = true
++	lb.resolvedBackendAddrs = backendAddrs
++	if lb.inFallback {
++		lb.refreshSubConns(backendAddrs, true, lb.usePickFirst)
++	}
++	lb.mu.Unlock()
++
+ 	if lb.ccRemoteLB == nil {
+-		if len(remoteBalancerAddrs) == 0 {
+-			grpclog.Errorf("grpclb: no remote balancer address is available, should never happen")
+-			return balancer.ErrBadResolverState
+-		}
+-		// First time receiving resolved addresses, create a cc to remote
++		// First time receiving balancer addresses, create a cc to remote
+ 		// balancers.
+ 		lb.dialRemoteLB(remoteBalancerAddrs[0].ServerName)
+ 		// Start the fallback goroutine.
+@@ -452,18 +487,8 @@
+ 	}
+ 
+ 	// cc to remote balancers uses lb.manualResolver. Send the updated remote
+-	// balancer addresses to it through manualResolver.
++	// balancer addresses to it through this resolver.
+ 	lb.manualResolver.UpdateState(resolver.State{Addresses: remoteBalancerAddrs})
+-
+-	lb.mu.Lock()
+-	lb.resolvedBackendAddrs = backendAddrs
+-	if lb.inFallback {
+-		// This means we received a new list of resolved backends, and we are
+-		// still in fallback mode. Need to update the list of backends we are
+-		// using to the new list of backends.
+-		lb.refreshSubConns(lb.resolvedBackendAddrs, true, lb.usePickFirst)
+-	}
+-	lb.mu.Unlock()
+ 	return nil
+ }
+ 
+--- a/balancer/grpclb/grpclb_remote_balancer.go
++++ b/balancer/grpclb/grpclb_remote_balancer.go
+@@ -49,6 +49,11 @@
+ 	lb.mu.Lock()
+ 	defer lb.mu.Unlock()
+ 
++	// Ignore messages from a balancer that has been withdrawn by the resolver.
++	if !lb.remoteBalancerAvailable {
++		return
++	}
++
+ 	// Set serverListReceived to true so fallback will not take effect if it has
+ 	// not hit timeout.
+ 	lb.serverListReceived = true

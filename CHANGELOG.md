@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Add a calibrated Fusion resolver error-path probe that rejects a previously passing fallback candidate.
+
 - Tell anchored Fusion workers to omit displayed line-number labels from replacement code as well as search text.
 
 - Record one qualified Fusion compiler-recovery cost gain, including failed cheap repairs and limits on generalization.
