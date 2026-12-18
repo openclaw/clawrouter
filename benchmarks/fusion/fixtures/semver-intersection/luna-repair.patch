@@ -1,0 +1,54 @@
+--- a/classes/comparator.js
++++ b/classes/comparator.js
+@@ -78,6 +78,14 @@
+       throw new TypeError('a Comparator is required')
+     }
+
++    options = parseOptions(options || this.options)
++    if (
++      this.value === '<0.0.0-0' ||
++      comp.value === '<0.0.0-0'
++    ) {
++      return false
++    }
++
+     if (this.operator === '') {
+       if (this.value === '') {
+         return true
+--- a/ranges/intersects.js
++++ b/ranges/intersects.js
+@@ -2,6 +2,6 @@
+ const intersects = (r1, r2, options) => {
+   r1 = new Range(r1, options)
+   r2 = new Range(r2, options)
+-  return r1.intersects(r2)
++  return r1.intersects(r2, options)
+ }
+ module.exports = intersects
+--- a/classes/range.js
++++ b/classes/range.js
+@@ -220,6 +220,24 @@
+   let result = true
+   const remainingComparators = comparators.slice()
+   let testComparator = remainingComparators.pop()
++
++  const effectiveOptions = parseOptions(options || comparators[0].options)
++  const hasEmptyStableUpperBound = comparators.some(comp =>
++    comp.value === '<0.0.0')
++  const hasMatchingPrerelease = comparators.some(comp =>
++    comp.semver !== Comparator.ANY &&
++    comp.semver.major === 0 &&
++    comp.semver.minor === 0 &&
++    comp.semver.patch === 0 &&
++    comp.semver.prerelease.length > 0)
++
++  if (
++    hasEmptyStableUpperBound &&
++    !effectiveOptions.includePrerelease &&
++    !hasMatchingPrerelease
++  ) {
++    return false
++  }
+
+   while (result && remainingComparators.length) {
+     result = remainingComparators.every((otherComparator) => {
