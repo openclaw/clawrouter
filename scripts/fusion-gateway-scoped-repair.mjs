@@ -25,6 +25,8 @@ const editRejectionReason = error => {
   return editRejectionReasons.has(reason) ? reason : 'invalid_edits';
 };
 
+export const isGatewayEditRejection = reason => editRejectionReasons.has(reason);
+
 export function verificationOutcome(value, expectedTests, { requireCompilerVerification = false } = {}) {
   const compilerPassed = value?.compilerPassed;
   if (typeof requireCompilerVerification !== 'boolean'
