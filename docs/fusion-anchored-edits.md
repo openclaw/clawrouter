@@ -207,3 +207,19 @@ This helper does not change the existing edit format or Worker routing. It has
 unit coverage for ambiguous snippets and edit integrity; it has no model-quality,
 cost, latency, or production qualification. Evaluate it in a separately frozen
 study instead of changing the format of an in-progress experiment.
+
+
+### Recovering a pair of files
+
+For a task with exactly two editable paths, set `tryFilePairsWithoutBase: true`
+in `runEditUnionWorkflow` to try file combinations after every complete draft
+fails public verification. Each file can come from its original source or from
+one complete draft. The workflow tries combinations in order of the summed
+generation cost of the distinct contributing drafts. Ties follow path and
+candidate order. All generated drafts are still charged to the workflow.
+
+The first combination that passes the existing verifier is returned with
+`filePairAttempt.status` set to `accepted`. The shared `maxVerifications` limit
+includes the original draft checks. Exhaustion returns no files. Choose one
+recovery option per run. Verify the selected source on held-back tests before
+using it outside the benchmark.

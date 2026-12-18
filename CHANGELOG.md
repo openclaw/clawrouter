@@ -1,5 +1,7 @@
 # Changelog
 
+- Let two-file Fusion benchmark jobs recover a passing combination from failed drafts within their existing verification budget.
+
 - Require one additive changelog description with commit and content hashes when building offline Fusion tasks from local Git history.
 
 ## Unreleased

@@ -154,3 +154,67 @@ test('observer failure stops generation without a retry', async () => {
   })), /observer unavailable/);
   assert.equal(calls, 1);
 });
+
+const pairTask = { editPaths: ['regex.js', 'scanner.js'] };
+const pairSource = [...pairTask.editPaths].reverse().map(path => ({ path, content: 'old\n' }));
+const pairDigests = Object.fromEntries(anchoredSources(pairTask, pairSource).map(file => [file.path, file.sha256]));
+function pairOptions(overrides = {}) {
+  return options({ task: pairTask, originals: pairSource, expectedDigests: pairDigests,
+    tryFilePairsWithoutBase: true,
+    invoke: async ({ id }) => ({
+      edits: pairTask.editPaths.map((path, index) => ({ path, startLine: 1, search: 'old',
+        replace: index === (id === 'small' ? 0 : 1) ? 'correct' : 'broken' })),
+      costMicros: id === 'small' ? 2 : 5,
+    }),
+    verify: async ({ files }) => files.every(file => file.content === 'correct\n'),
+    ...overrides });
+}
+
+test('recovers a passing file pair from two failing complete drafts and charges each generation once', async () => {
+  const attempted = new Set();
+  const result = await runEditUnionWorkflow(pairOptions({ verify: async ({ files }) => {
+    const key = JSON.stringify(files);
+    assert(!attempted.has(key));
+    attempted.add(key);
+    const passed = files.every(file => file.content === 'correct\n');
+    files[0].content = 'mutated by verifier';
+    return passed;
+  } }));
+  assert.equal(result.verifiedCandidates.filter(c => c.passed).length, 0);
+  assert.deepEqual(result.filePairAttempt, { status: 'accepted' });
+  assert.deepEqual(result.contributors, ['small', 'large']);
+  assert.deepEqual(result.files, pairSource.map(file => ({ ...file, content: 'correct\n' })));
+  assert.equal(result.costMicros, 7);
+  assert.equal(result.calls.length, 2);
+  assert.equal(result.checks, attempted.size);
+  const off = await runEditUnionWorkflow(pairOptions({ tryFilePairsWithoutBase: false }));
+  assert.equal(off.files, null);
+  assert.equal(off.checks, 2);
+});
+
+test('recovers one changed file with its original sibling and enforces the complete verification budget', async () => {
+  const verify = async ({ files }) => files.find(f => f.path === 'regex.js').content === 'correct\n'
+    && files.find(f => f.path === 'scanner.js').content === 'old\n';
+  const recovered = await runEditUnionWorkflow(pairOptions({ verify }));
+  assert.deepEqual(recovered.contributors, ['small']);
+  const exhausted = await runEditUnionWorkflow(pairOptions({ verify, maxVerifications: 2 }));
+  assert.equal(exhausted.checks, 2);
+  assert.equal(exhausted.budgetExhausted, true);
+  assert.equal(exhausted.files, null);
+  assert.deepEqual(exhausted.filePairAttempt, { status: 'budget-exhausted' });
+  const rejected = await runEditUnionWorkflow(pairOptions({ verify: async () => false }));
+  assert.equal(rejected.checks, 8);
+  assert.deepEqual(rejected.filePairAttempt, { status: 'no-passing-pair' });
+});
+
+test('rejects invalid file-pair recovery configuration before model dispatch', async () => {
+  let calls = 0;
+  const invoke = async () => { calls++; throw Error('unexpected invocation'); };
+  for (const [input, reason] of [
+    [options({ tryFilePairsWithoutBase: true }), /file_pair_requires_two_paths/],
+    [pairOptions({ tryFilePairsWithoutBase: 'yes' }), /invalid_file_pair_option/],
+    [pairOptions({ tryUnionWithoutBase: true }), /conflicting_edit_recovery_options/],
+    [pairOptions({ originals: pairSource.slice(1) }), /source_file_inventory/],
+  ]) await assert.rejects(runEditUnionWorkflow({ ...input, invoke }), reason);
+  assert.equal(calls, 0);
+});
