@@ -26,6 +26,8 @@
 
 - Compare mechanically combined frontier patches with solo writers given the same public examples.
 
+- Replay frontier repairs against the user's dataclass examples, existing repository tests and the published benchmark.
+
 - Let the Fusion benchmark skip a reversed judgment when the first vote already settles the patch choice.
 
 - Replay anonymous frontier patch judgments in both presentation orders against their archived grades.
