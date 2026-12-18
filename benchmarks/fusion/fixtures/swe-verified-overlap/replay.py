@@ -3,8 +3,10 @@
 import argparse
 import hashlib
 import json
+from bisect import bisect_right
 from collections import defaultdict
 from decimal import Decimal
+from fractions import Fraction
 from itertools import combinations
 from pathlib import Path
 
@@ -118,6 +120,45 @@ def score_repository_routes(models, routed, issues):
             "rescued": rescues, "regressed": regressions, "cost": total_cost}
 
 
+def effort_rank(counts, calls):
+    return Fraction(bisect_right(counts, calls), len(counts))
+
+
+def score_effort(models, issues, counts, *, always_escalate=False, always_replace=False):
+    total_cost = Decimal(0)
+    resolved = escalated = switches = rescued = regressed = 0
+    for issue in issues:
+        primary = models["opus"][issue]
+        selected = primary
+        total_cost += primary["cost"]
+        rank = effort_rank(counts["opus"], primary["api_calls"])
+        if always_escalate or rank >= Fraction(4, 5):
+            challenger = models["gpt"][issue]
+            escalated += 1
+            total_cost += challenger["cost"]
+            if always_replace or rank - effort_rank(counts["gpt"], challenger["api_calls"]) >= Fraction(1, 4):
+                selected = challenger
+                switches += 1
+                rescued += challenger["resolved"] and not primary["resolved"]
+                regressed += primary["resolved"] and not challenger["resolved"]
+        resolved += selected["resolved"]
+    return {"total": len(issues), "resolved": resolved, "escalated": escalated,
+            "switches": switches, "rescued": rescued, "regressed": regressed, "cost": total_cost}
+
+
+def effort_comparison(models, heldout, counts):
+    return {
+        "gated": score_effort(models, heldout, counts),
+        "replaceOnEscalation": score_effort(models, heldout, counts, always_replace=True),
+        "alwaysCallBoth": score_effort(models, heldout, counts, always_escalate=True),
+    }
+
+
+def calibration_counts(models, calibration):
+    return {name: sorted(rows[issue]["api_calls"] for issue in calibration)
+            for name, rows in models.items()}
+
+
 def replay(models, transfer=None):
     issues = sorted(models["opus"])
     if len(issues) != 500 or issues != sorted(models["gpt"]):
@@ -150,6 +191,11 @@ def replay(models, transfer=None):
             challenger = transfer[policy["secondary"]]
             frozen[name] = score(primary, challenger, heldout, policy["threshold"])
         routed = fit_repository_routes(models, calibration)
+        counts = calibration_counts(models, calibration)
+        report["effortSelection"] = {"november": effort_comparison(models, heldout, counts),
+                                     "february": effort_comparison(transfer, heldout, counts),
+                                     "februaryRecalibrated": effort_comparison(
+                                         transfer, heldout, calibration_counts(transfer, calibration))}
         report["familyCeilings"] = family_ceilings(models, transfer, issues)
         report["repositoryRouting"] = {"gptRepositories": routed,
                                        "november": score_repository_routes(models, routed, heldout),

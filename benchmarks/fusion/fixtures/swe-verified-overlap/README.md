@@ -71,3 +71,24 @@ Before examining the per-repository counts, we fixed Opus as the incumbent and a
 No repository qualified on the 261 calibration issues. The policy consequently selected Opus on all 239 held-out issues in each cohort. It solved 176 for $176.85 in November and 181 for $135.64 in February, exactly matching the corresponding Opus solos. We did not change the thresholds after seeing the result.
 
 The existing four-file transfer replay reproduces all six pair ceilings, the four-member ceiling, and the fitted repository policy.
+
+## Does relative effort identify the better patch?
+
+The four-file replay also compares both models' completed API call counts before choosing a patch. Start with Opus. Call GPT when the Opus count ranks at or above the 80th percentile of its calibration counts. Accept GPT when its own percentile is at least 25 percentage points below Opus's. Each percentile includes tied counts. Calibration uses the 261 November issues and a separate distribution per model. Neither decision sees the resolution label. The two controls either accept every challenger on the same escalations or call both models on every issue and apply the same acceptance rule.
+
+| Evaluation on 239 issues | Solved | GPT attempts paid for | GPT patches selected | Rescues / regressions against Opus | Historical USD |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| November Opus solo | 176 | 0 | 0 | 0 / 0 | 176.85 |
+| November gated | 177 | 45 | 6 | 1 / 0 | 236.46 |
+| November accept every challenger | 168 | 45 | 45 | 4 / 12 | 236.46 |
+| November always run both | 177 | 239 | 29 | 3 / 2 | 320.96 |
+| February Opus solo | 181 | 0 | 0 | 0 / 0 | 135.64 |
+| February gated, frozen ranks | 180 | 34 | 1 | 0 / 1 | 167.86 |
+| February accept every challenger | 175 | 34 | 34 | 3 / 9 | 167.86 |
+| February always run both | 180 | 239 | 1 | 0 / 1 | 250.33 |
+
+Escalations pay for both complete trajectories, including rejected challengers. The historical costs in the table cover evaluation only. Acquiring both November calibration submissions from scratch at their reported costs would add $334.10. Aggregate outcomes of these cohorts were already public when we fixed this rule. The target was to improve on Opus in both cohorts within 125% of its cost. November exceeded that budget and February lost a solve.
+
+### Recalibration after the harness changed
+
+The median calibration call counts changed from 32 to 23 for Opus and from 18 to 30 for GPT. After observing the frozen result, we recomputed the two percentile distributions from the 261 February calibration issues using only call counts. Thresholds and evaluation IDs stayed fixed. The recalibrated rule paid for GPT on 56 issues, selected it on 15, rescued one and regressed five. It solved 177 for $182.99. Accepting all 56 challengers solved 178 for the same cost. Running both on every issue solved 173 for $250.33. The 522 February calibration trajectories had a combined historical cost of $262.21. This diagnostic used existing submissions and incurred no new inference charges.
