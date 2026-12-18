@@ -1,0 +1,72 @@
+{
+  "schema": "fusion.drop-comparison-summary.v1",
+  "task": "grpc__grpc-go-2631",
+  "base": "914c52b240b05e4562b1d09e5e7cf3c57495d442",
+  "publicChecks": 11,
+  "originalChecks": 13,
+  "classification": "exposed amended task; interrupted then continued only undispatched arm",
+  "rows": [
+    {
+      "arm": "strong-joint",
+      "calls": 1,
+      "costMicros": 32998,
+      "normalizedMicros": 32998,
+      "inputTokens": 10919,
+      "outputTokens": 1116,
+      "cacheReadTokens": 0,
+      "cacheWriteTokens": 0,
+      "qualified": true
+    },
+    {
+      "arm": "cheap-sequential",
+      "calls": 3,
+      "costMicros": 5263,
+      "normalizedMicros": 4525,
+      "inputTokens": 29531,
+      "outputTokens": 3140,
+      "cacheReadTokens": 0,
+      "cacheWriteTokens": 29522,
+      "qualified": true
+    },
+    {
+      "arm": "heterogeneous-sequential",
+      "calls": 3,
+      "costMicros": 35400,
+      "normalizedMicros": 30414,
+      "inputTokens": 30489,
+      "outputTokens": 1703,
+      "cacheReadTokens": 0,
+      "cacheWriteTokens": 19552,
+      "qualified": false
+    },
+    {
+      "arm": "cheap-joint",
+      "calls": 1,
+      "costMicros": 2450,
+      "normalizedMicros": 2177,
+      "inputTokens": 10919,
+      "outputTokens": 2169,
+      "cacheReadTokens": 0,
+      "cacheWriteTokens": 10916,
+      "qualified": true
+    }
+  ],
+  "actualCalls": 8,
+  "totalCostMicros": 76111,
+  "winner": "cheap-joint",
+  "fusionGain": false,
+  "productionQualified": false,
+  "invoiceSettled": false,
+  "outputAllowancePerArm": 6144,
+  "interruptedPrimary": true,
+  "continuationReplayedModelCalls": 0,
+  "extraPanicQualificationModelCalls": 0,
+  "nativeRuns": {
+    "initialControls": 4,
+    "primary": 9,
+    "panicQualification": 3,
+    "remainingBaseline": 2
+  },
+  "cacheOrderControlled": false,
+  "heldOut": false
+}

@@ -94,3 +94,6 @@ Expect 11 passing public test identities and 13 passing original identities.
 The recorded runs used Linux ARM64, two CPUs, 2 GiB, an existing module cache,
 and no network. The checked-in artifacts reproduce functional checks; model
 request/response and billing receipts are not included in this public report.
+
+A later [fresh original-source comparison](drop-cursor-fresh-comparison.md)
+includes independent joint and sequential baselines; the small solo model wins.
