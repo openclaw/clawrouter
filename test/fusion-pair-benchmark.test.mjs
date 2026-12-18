@@ -159,11 +159,12 @@ test('architect spends one of the shared calls on the strong planner', () => {
   for (const count of [0, 4, 1.5, '2']) assert.throws(() => validatePair(config, 1, count), /campaign_budget/);
 });
 
-test('probe selection meters cheap proposals and author before a strong fallback', async () => {
+for (const policy of ['probe-selection', 'mixed-probe-selection']) test(`${policy} meters drafts, author and fallback`, async () => {
+  const mixed = policy === 'mixed-probe-selection';
   const { root, options } = await fixture();
   try {
-    await assert.rejects(runPairBenchmark({ ...options, policy: 'probe-selection' }), /four_calls/);
-    const state = await runPairBenchmark({ ...options, policy: 'probe-selection',
+    await assert.rejects(runPairBenchmark({ ...options, policy }), /four_calls/);
+    const state = await runPairBenchmark({ ...options, policy,
       config: { ...config, maxCalls: 4 }, grade, fetcher: success,
       agent: async (_task, _image, _strategy, id, _settings, invoke) => {
         await invoke(id, roles.strong, body, signal); return repaired();
@@ -171,16 +172,60 @@ test('probe selection meters cheap proposals and author before a strong fallback
       probeAgent: async (_task, _image, id, settings, invoke, dependencies) => {
         assert.equal(settings.maxTurns, 4);
         assert.equal(typeof dependencies.agent, 'function');
-        for (const role of [roles.cheap, roles.cheap, roles.cheap, roles.strong]) await invoke(id, role, body, signal);
+        assert.equal(dependencies.mixed, mixed);
+        const author = mixed ? roles.strong : roles.cheap;
+        for (const role of [roles.cheap, author, author, roles.strong]) await invoke(id, role, body, signal);
         return { ...repaired(), probeSelection: { outcome: 'ambiguous', selectedCandidate: null } };
       },
     });
-    assert.deepEqual(state.strategies, ['cheap', 'strong', 'probe-selection']);
+    assert.deepEqual(state.strategies, ['cheap', 'strong', policy]);
     assert.deepEqual(state.calls.map(call => call.model), [config.cheap, config.strong,
-      config.cheap, config.cheap, config.cheap, config.strong]);
+      config.cheap, mixed ? config.strong : config.cheap, mixed ? config.strong : config.cheap, config.strong]);
     assert.equal(state.records[2].calls, 4);
     assert.equal(state.records[2].probeSelection.outcome, 'ambiguous');
     assert.ok(state.records.every(row => row.score === 1));
+  } finally { await rm(root, { recursive: true, force: true }); }
+});
+
+test('mixed author abstention returns the strong draft through the OpenAI and Anthropic transports', async () => {
+  const { root, options } = await fixture();
+  const strong = 'anthropic/claude-sonnet-5.5';
+  const graded = [];
+  let draftCount = 0;
+  try {
+    const state = await runPairBenchmark({ ...options, policy: 'mixed-probe-selection',
+      config: { ...config, strong, maxCalls: 4 }, env: { ...env, ANTHROPIC_API_KEY: 'synthetic-test-credential' },
+      fetcher: async (url, req) => {
+        if (url.includes('/v1/models/') || !url.startsWith('https://api.anthropic.com/')) return success(url, req);
+        const request = JSON.parse(req.body);
+        return Response.json({ model: request.model, stop_reason: 'end_turn',
+          usage: { input_tokens: 20, output_tokens: 30 }, content: [{ type: 'text', text: '{"probe":""}' }] });
+      },
+      grade: async (_task, _image, files) => { graded.push(files[0].content); return grade(); },
+      agent: async (_task, _image, _strategy, id, _settings, invoke) => {
+        await invoke(id, roles.strong, body, signal);
+        return repaired();
+      },
+      probeAgent: (task, image, id, settings, invoke, dependencies) => runProbeSelection(task, image, id, settings, invoke, {
+        ...dependencies, draft: async (_task, _image, _strategy, trial, _settings, call, _engine, opts) => {
+          await call(trial, roles.cheap, body, opts.signal);
+          return { ...repaired(), files: [{ path: 'worker/example.ts', content: `draft ${++draftCount}` }],
+            outcome: 'draft_submitted', toolMs: 0 };
+        },
+        makeSandbox: async () => ({ close: async () => {} }),
+        read: async () => [{ path: 'worker/example.ts', content: 'original' }],
+      }),
+    });
+    const row = state.records[2];
+    assert.deepEqual(state.calls.map(c => c.model), [config.cheap, strong, config.cheap, strong, strong]);
+    assert.equal(row.calls, 3);
+    assert.equal(row.probeSelection.outcome, 'author_abstained');
+    assert.equal(row.probeSelection.selectedCandidate, null);
+    assert.equal(row.probeSelection.retainedStrongDraft, true);
+    assert.equal(row.escalated, false);
+    assert.equal(row.score, 1);
+    assert.deepEqual(graded.slice(-3), ['draft 2', 'draft 1', 'draft 2']);
+    assert.equal(state.spentOrReservedMicros, config.priorCostMicros + state.calls.reduce((n, c) => n + c.costMicros, 0));
   } finally { await rm(root, { recursive: true, force: true }); }
 });
 
