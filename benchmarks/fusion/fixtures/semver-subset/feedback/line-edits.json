@@ -1,0 +1,34 @@
+[
+  {
+    "id": "solo-luna",
+    "model": "openai/gpt-6-luna",
+    "costMicros": 1304,
+    "edits": [
+      {
+        "path": "ranges/subset.js",
+        "startLine": 177,
+        "endLine": 178,
+        "replace": "      } else if (gt.operator === '>=' && !c.test(gt.semver)) {\n        return false\n"
+      },
+      {
+        "path": "ranges/subset.js",
+        "startLine": 195,
+        "endLine": 196,
+        "replace": "      } else if (lt.operator === '<=' && !c.test(lt.semver)) {\n        return false\n"
+      }
+    ]
+  },
+  {
+    "id": "low-luna-from-parent",
+    "model": "openai/gpt-6-luna",
+    "costMicros": 901,
+    "edits": [
+      {
+        "path": "ranges/subset.js",
+        "startLine": 135,
+        "endLine": 139,
+        "replace": "    if (!satisfies(eq, dom.map(String).join(' '), options)) {\n      return false\n    }\n"
+      }
+    ]
+  }
+]

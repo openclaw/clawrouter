@@ -41,4 +41,6 @@ From the parent fixture directory, use Python 3.12+, Git and Node 24 or 26 with 
 python3 replay.py --feedback /path/to/node-semver
 ```
 
+The replay also supplies the original two line-edit responses to Fusion’s `runEditUnionWorkflow` entry point. With `tryUnionWithoutBase` and a budget of three verifications, both individual donors fail and the combined source passes the first two examples. Adding the third example makes the same workflow reject the union. Each run reads the archived responses locally.
+
 The replay reconstructs the actual drafts, checks hashes and contributing costs, runs the merge, checks the coverage window, and reruns the functional probes. The native package-suite runs and kernel observations are archived measurements. The included patches carry the upstream [ISC license](../LICENSE).

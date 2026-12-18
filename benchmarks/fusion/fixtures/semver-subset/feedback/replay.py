@@ -8,7 +8,7 @@ HERE = Path(__file__).resolve().parent
 
 
 def run_probe(script, root, env):
-    output = subprocess.check_output(['node', str(script), str(root)], cwd=root, env=env, timeout=45)
+    output = subprocess.check_output(['node', str(script), str(root)], cwd=root, env={'PATH': env['PATH']}, timeout=45)
     return json.loads(output)
 
 
@@ -21,6 +21,9 @@ def check_feedback(root, target, sources, original_report, env):
         raise ValueError('physical call totals differ')
     costs.update({a['id']: a['costUsdMicros'] for a in attempts})
 
+    target.write_bytes(sources['parent'])
+    node_env = {'PATH': env['PATH']}
+    subprocess.run(['node', str(HERE / 'workflow.mjs'), str(root)], cwd=root, env=node_env, check=True, timeout=45)
     target.write_bytes(sources['reference'])
     if run_probe(HERE / 'trace-window.cjs', root, env) != report['sourceWindow']:
         raise ValueError('source window differs from the recorded Node 24 and 26 traces')
@@ -68,7 +71,7 @@ def check_feedback(root, target, sources, original_report, env):
         subprocess.run(['git', 'apply', '--unidiff-zero', '--whitespace=nowarn', str(HERE / attempt['patch'])],
                        cwd=root, env=env, check=True)
         record(attempt, target.read_bytes())
-        syntax = subprocess.run(['node', '--check', str(target)], cwd=root, env=env, capture_output=True, timeout=15)
+        syntax = subprocess.run(['node', '--check', str(target)], cwd=root, env=node_env, capture_output=True, timeout=15)
         if attempt['public'] is None:
             if syntax.returncode != 1 or b'SyntaxError' not in syntax.stderr:
                 raise ValueError('expected a syntax failure for ' + attempt['id'])
