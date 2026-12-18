@@ -287,7 +287,7 @@ async function runScopedRepair({ transport, pricing, ledger, trialId, task, orig
     let edits = body.edits;
     if (edits.length && recoverSearchLabels) {
       try {
-        const recovered = recoverAnchoredSearchLabels({ task: editTask, originals: files, expectedDigests: expected, edits });
+        const recovered = recoverAnchoredSearchLabels({ task: editTask, originals: files, expectedDigests: expected, edits, relocateUniqueSearch });
         edits = recovered.edits; record.recoveredSearchLabels = recovered.recoveredSearchLabels.length;
       } catch (error) { if (!knownEditError(error)) throw error; return reject(editRejectionReason(error)); }
     }

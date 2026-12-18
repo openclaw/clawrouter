@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { anchoredSources, applyAnchoredEdits, createAnchoredEditSchema, recoverAnchoredSearchLabels } from '../scripts/fusion-anchored-edits.mjs';
+import { anchoredSources, applyAnchoredEdits, createAnchoredEditSchema, completeAnchoredIndentation, recoverAnchoredSearchLabels } from '../scripts/fusion-anchored-edits.mjs';
 import { hash } from '../scripts/fusion-workloads.mjs';
 
 const task = { editPaths: ['src/a.js', 'src/b.js'] };
@@ -203,4 +203,22 @@ test('relocation preserves unicode, CRLF and an unterminated final line', () => 
   const result = applyAnchoredEdits(task, source, digests(source),
     [edit(1, 'last();', 'done();')], { relocateUniqueSearch: true });
   assert.equal(result[0].content, '😀();\r\nkeep();\r\ndone();');
+});
+
+test('an opt-in unique match can recover a positive hint past the last line', () => {
+  const edits = [edit(4, 'keep();\n')];
+  const inputs = {task, originals: files, expectedDigests: digests(files), edits, relocateUniqueSearch: true};
+  const labels = recoverAnchoredSearchLabels(inputs);
+  assert.deepEqual(labels, {edits, recoveredSearchLabels: []});
+  const indentation = completeAnchoredIndentation({...inputs, edits: labels.edits});
+  assert.deepEqual(indentation, {edits, completedLineIndentations: []});
+  const apply = (hint, search) => applyAnchoredEdits(task, files, inputs.expectedDigests,
+    [edit(hint, search)], {relocateUniqueSearch: true});
+  assert.equal(apply(4, 'keep();\n')[0].content, 'same();\nfixed();\nsame();\n');
+  for (const search of ['same();\n', 'eep();\n', 'absent();\n']) {
+    assert.throws(() => apply(4, search), /source_anchor_not_unique/);
+  }
+  for (const hint of [0, -1, 1.25, Number.MAX_SAFE_INTEGER + 1]) {
+    assert.throws(() => apply(hint, 'keep();\n'), /invalid_source_anchor/);
+  }
 });
