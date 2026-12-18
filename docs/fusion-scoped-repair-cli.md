@@ -291,7 +291,7 @@ The output directory contains:
 - `inputs.json`: source/context digests, verifier/config/catalog digests and pricing pins. It omits source contents, prompts and credentials.
 - `ledger.json`: reservations, settled estimates and unresolved charges. Reservations are persisted before dispatch; unknown outcomes remain reserved and block further calls.
 - `result.json`: the completed runner result and source digests. `files` contains only the verified artifact, or `null` when the complete attempt failed verification.
-- `failure.json`: a redacted failure status for interrupted or incomplete runs. It is written after outstanding model calls and verifier work settle.
+- `failure.json`: a redacted failure status for interrupted or incomplete runs. It is written after outstanding model calls and verifier work settle. A receipt rejected by the scoped verifier contract adds `reason: "gateway_verification_incomplete"`. For example, `runtime-failed` requires `compilerPassed: true`. Report a syntax error as `compile-failed` with zero assertions. Inspect the existing ledger before retrying a job.
 
 For a truncated worker response, the attempt’s `gateway.truncation` in `ledger.json` records the requested `maxCompletionTokens` and provider-reported `completionTokens`. When the provider reports a reasoning-token count, `reasoningTokens` shows how much of the output budget it consumed. A missing count means the provider did not supply that breakdown.
 

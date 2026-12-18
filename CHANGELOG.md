@@ -22,6 +22,8 @@
 
 - Publish a semver Fusion replay comparing single-file and whole-repair requests against strict, loose, and default coercion behavior.
 
+- Identify incomplete verifier receipts in scoped Fusion failure reports after model charges settle.
+
 - Tell anchored Fusion workers to omit displayed line-number labels from replacement code as well as search text.
 
 - Let benchmark users export a one-hunk rollback from a repaired file and test whether an inherited change caused the failure.

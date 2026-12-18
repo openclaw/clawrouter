@@ -589,6 +589,30 @@ test('artifact publication failure retains settled accounting without a partial 
   assert.equal(await readFile(join(f.outputDirectory, 'result.json.next'), 'utf8'), 'preserve this file');
 });
 
+test('distinguishes an incomplete verifier receipt after paid work from a verifier exception', async t => {
+  const reason = 'gateway_verification_incomplete';
+  const cases = [
+    {source: "return {valid:true, passed:false, assertions:0, kind:'runtime-failed', compilerPassed:false}", expected: reason},
+    {source: "throw new Error('gateway_verification_incomplete')", expected: undefined},
+  ];
+  for (const {source, expected} of cases) {
+    const f = await fixture(t, 'export function verify() { ' + source + ' }');
+    f.config.options.initialOnly = true;
+    await writeJson(f.configPath, f.config);
+    let calls = 0;
+    await assert.rejects(runScopedRepairFromConfig({...f, fetcher: (...args) => { calls++; return fetcher(...args); }}),
+      {message: 'scoped_repair_failed'});
+    const failure = await json(join(f.outputDirectory, 'failure.json'));
+    const ledger = await json(join(f.outputDirectory, 'ledger.json'));
+    assert.equal(failure.error, 'scoped_repair_failed');
+    assert.equal(failure.reason, expected);
+    assert.equal(failure.blocked, false);
+    assert.equal(calls, 2);
+    assert.deepEqual(ledger.attempts.map(attempt => attempt.costMicros), [20, 20]);
+    assert.equal(failure.spentOrReservedMicros, f.config.budget.priorCostMicros + 40);
+  }
+});
+
 test('source symlink escapes, invalid configuration and insufficient budgets send no requests', async t => {
   const escaped = await fixture(t); await writeFile(join(escaped.root, 'outside'), 'private');
   await rm(join(escaped.root, 'repo', 'a.txt')); await symlink(join(escaped.root, 'outside'), join(escaped.root, 'repo', 'a.txt'));
