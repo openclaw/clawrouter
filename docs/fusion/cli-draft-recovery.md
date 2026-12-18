@@ -6,8 +6,9 @@ repair response was initially rejected for copied line labels. Replaying that
 same response through stricter source-bound label recovery produced a candidate
 that passed all 122 checks and independent source review.
 
-This is post-outcome development evidence, not a fresh fixed-policy comparison,
-held-out benchmark result, or reason to change default routing.
+A later fresh two-stage run under a frozen policy also qualified. These are
+development results on an exposed task, compared with a historical strong
+baseline, not a fresh paired or held-out benchmark. Default routing is unchanged.
 
 ## Results and costs
 
@@ -30,7 +31,7 @@ both sequential calls, and the repair call. That is **80.1% lower** than the
 $0.049701 strong baseline. The replay adds no model call and does not charge the
 historical repair twice. These are client estimates from observed usage and
 pinned catalog prices; invoice-settled charges are not evidenced. Earlier
-campaign exploration and native execution costs are outside both totals.
+campaign exploration and native execution costs are outside both totals. Calls ran after prior exploration; prompt-cache state and order were not controlled. These figures do not establish cold-cache costs.
 
 The initial comparison used `openai/gpt-6-luna` and `openai/gpt-6.1-sol`, medium
 reasoning, and 4,096 output tokens per route. Sequential Luna splits that allowance
@@ -121,16 +122,46 @@ saved candidate, not a new end-to-end implementation or an estimate of success
 rate. The two fresh calls used different policies; do not pool them as repeated
 trials of one policy.
 
+## Fresh end-to-end generation
+
+The first fresh two-stage attempt under the literal-source prompt stopped at
+its library stage. One search omitted a leading tab at the correct source
+line, so admission rejected it. It cost $0.002321, with no caller generation,
+repair, or native test. This is an admission failure, not a compiler failure.
+
+An offline check of that response confirmed that the existing
+`completePartialLineIndentation` option recovers only the missing prefix at
+that exact source position. This diagnostic is not native qualification.
+
+A subsequent fresh run enabled that existing option before generation and
+started again from original source. Two Luna calls cost **$0.003265**, passed
+106 original preservation events after the library stage and all 122 events
+after the caller stage, and passed independent source review. No conditional
+repair was needed. Neither search-label nor indentation recovery activated in
+this successful draw: its edits were admitted directly. This result cannot
+establish that normalization caused the success.
+
+The selected fresh path costs 93.4% less than the historical $0.049701 strong
+baseline. Including every cheap call listed in this report, the total is
+**$0.018136**, 63.5% below that baseline. Earlier campaign exploration and native
+execution remain excluded. One fresh qualified candidate does not establish a
+success rate; the baseline was not regenerated alongside it.
+
+The fresh policy uses two 2,048-token stages, with at most one 1,024-token repair
+only after a complete final candidate fails verification. It stops if the first
+stage fails or the final response cannot be admitted. The successful draw used
+only the two stages. Both native containers were retired.
+
 ## Limits and next decision
 
 The task, failure, repair, and normalization policy were all exposed during
-development. One recovered example cannot establish a success rate, expected
-cost advantage, latency benefit, or cross-task generalization. The sequential
-route also made more native test runs than the direct baseline.
+development. This single task cannot establish a success rate, expected cost
+advantage, latency benefit, or cross-task generalization. Fresh sequential
+execution used two native runs; the comparison prices exclude native execution.
 
 The useful result is a reusable recovery mechanism plus a test that detects a
-real state-persistence regression. The next comparison should freeze the
-revised policy before end-to-end generation, retain every failed attempt, and use independent
-cases with known negative and positive controls. Default routing remains
-unchanged. The [machine-readable summary](cli-draft-recovery-results.json)
+real state-persistence regression. The next comparison should repeat
+the frozen policy on independent cases,
+regenerate the baseline alongside it, retain every failed attempt, and use known
+negative and positive controls. Default routing remains unchanged. The [machine-readable summary](cli-draft-recovery-results.json)
 separates the original experiment from later qualification and replay.

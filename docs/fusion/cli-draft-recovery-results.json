@@ -36,10 +36,13 @@
   },
   "claims": {
     "heldOut": false,
-    "freshFixedPolicyWin": false,
     "invoiceSettled": false,
     "latencyWin": false,
-    "defaultPromotion": false
+    "defaultPromotion": false,
+    "cacheOrderControlled": false,
+    "coldCacheCost": false,
+    "freshPairedComparison": false,
+    "freshEndToEndCandidateQualified": true
   },
   "freshFollowup": {
     "calls": 1,
@@ -63,5 +66,32 @@
     "historicalStrongBaselineMicros": 49701,
     "freshEndToEnd": false,
     "samePolicyRepeat": false
+  },
+  "freshEndToEndInitial": {
+    "calls": 1,
+    "costMicros": 2321,
+    "newNativeRuns": 0,
+    "passed": false,
+    "completedStages": 0,
+    "failure": "missing leading tab; source anchor rejected before verification",
+    "callerInvoked": false,
+    "repairInvoked": false,
+    "allCheapExplorationMicros": 14871
+  },
+  "normalizedFreshEndToEnd": {
+    "calls": 2,
+    "costMicros": 3265,
+    "newNativeRuns": 2,
+    "intermediateOriginalEvents": 106,
+    "finalEvents": 122,
+    "passed": true,
+    "sourceReview": "no P0-P2 findings",
+    "conditionalRepairInvoked": false,
+    "recoveredSearchLabels": 0,
+    "completedLineIndentations": 0,
+    "historicalStrongBaselineMicros": 49701,
+    "allListedCheapCallsMicros": 18136,
+    "baselineRegenerated": false,
+    "normalizationCausalEffectEstablished": false
   }
 }
