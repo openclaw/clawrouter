@@ -19,12 +19,19 @@ function answer(root, task, witness) {
     if (task === 'truncate') {
       const fn = entry.startsWith('direct') ? require(path.join(root, 'functions/truncate.js')) : api.truncate;
       const value = entry.endsWith('Object') ? Object.freeze(new api.SemVer(version)) : version;
-      return returned(fn(value, level));
+      return returned(Object.hasOwn(witness, 'options') ? fn(value, level, witness.options) : fn(value, level));
     }
-    if (entry === 'help' || entry === 'cli' || entry === 'cliLong') {
-      const args = entry === 'help' ? ['--help'] : [entry === 'cli' ? '-i' : '--increment', level, version];
+    if (entry === 'help' || entry === 'cli' || entry === 'cliLong' || entry === 'cliNoBump') {
+      const args = entry === 'help' ? ['--help'] : [entry === 'cliLong' ? '--increment' : '-i', level, version];
       const child = spawnSync(process.execPath, [path.join(root, 'bin/semver.js'), ...args],
         {encoding: 'utf8', timeout: 2500, maxBuffer: 32768});
+      if (entry === 'cliNoBump') {
+        if (child.error || child.signal || !Number.isInteger(child.status)) return '!cli-process-error';
+        const output = child.stdout.trim();
+        if (child.status !== 0 || output === 'null') return 'rejected';
+        if (output === 'rejected') return '!stdout:rejected';
+        return returned(output);
+      }
       if (child.error || child.status !== 0) return '!cli-error';
       if (entry === 'help') {
         const levels = child.stdout.match(/^\s*-i\b[^\n]*(?:\n[ \t]+[^\n]+)*/m);

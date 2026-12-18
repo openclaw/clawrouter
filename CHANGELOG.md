@@ -6,6 +6,8 @@
 
 ## Unreleased
 
+- Replay a controlled comparison of passing and failing reviewer examples on the same Fusion coding task.
+
 - Replay executable reviewer proposals and large-model revisions on two multi-file semantic versioning features.
 
 - Allow Fusion benchmarks to call chat models that reject an explicit choice count.

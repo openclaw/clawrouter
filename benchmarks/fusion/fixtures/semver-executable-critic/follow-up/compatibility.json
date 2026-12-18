@@ -1,0 +1,240 @@
+{
+  "totals": {
+    "strict": 252,
+    "loose": 168,
+    "sensitive": 84
+  },
+  "scores": {
+    "truncate-draft-sol": {
+      "strict": 228,
+      "loose": 68,
+      "sensitive": 0,
+      "sha256": "f2378a50f1861e73978c9f7a13103b6ec85820081ae1bdf88c5af668ae4cd5a2",
+      "witness": "110",
+      "suites": {
+        "inc": {
+          "pass": true,
+          "complete": true,
+          "passingGroups": 1,
+          "groups": 1
+        },
+        "truncate": {
+          "pass": false,
+          "complete": true,
+          "passingGroups": 0,
+          "groups": 2
+        }
+      }
+    },
+    "truncate-draft-astra": {
+      "strict": 228,
+      "loose": 128,
+      "sensitive": 60,
+      "sha256": "a83451c38353d8c2f60c5c18a86f44fb4780d8ee4cd6d36e3a83e4e0fc31557c",
+      "witness": "110",
+      "suites": {
+        "inc": {
+          "pass": true,
+          "complete": true,
+          "passingGroups": 1,
+          "groups": 1
+        },
+        "truncate": {
+          "pass": false,
+          "complete": true,
+          "passingGroups": 0,
+          "groups": 2
+        }
+      }
+    },
+    "truncate-revise-astra": {
+      "strict": 228,
+      "loose": 68,
+      "sensitive": 0,
+      "sha256": "f2378a50f1861e73978c9f7a13103b6ec85820081ae1bdf88c5af668ae4cd5a2",
+      "witness": "110",
+      "suites": {
+        "inc": {
+          "pass": true,
+          "complete": true,
+          "passingGroups": 1,
+          "groups": 1
+        },
+        "truncate": {
+          "pass": false,
+          "complete": true,
+          "passingGroups": 0,
+          "groups": 2
+        }
+      }
+    },
+    "truncate-revise-sol": {
+      "strict": 228,
+      "loose": 68,
+      "sensitive": 0,
+      "sha256": "f2378a50f1861e73978c9f7a13103b6ec85820081ae1bdf88c5af668ae4cd5a2",
+      "witness": "110",
+      "suites": {
+        "inc": {
+          "pass": true,
+          "complete": true,
+          "passingGroups": 1,
+          "groups": 1
+        },
+        "truncate": {
+          "pass": false,
+          "complete": true,
+          "passingGroups": 0,
+          "groups": 2
+        }
+      }
+    },
+    "direct-precise": {
+      "strict": 252,
+      "loose": 84,
+      "sensitive": 0,
+      "sha256": "9552bc2878f7a8ba06a8b7a5884506040d9e7a1952ef0acb953e098f7838bbee",
+      "witness": "111",
+      "suites": {
+        "inc": {
+          "pass": true,
+          "complete": true,
+          "passingGroups": 1,
+          "groups": 1
+        },
+        "truncate": {
+          "pass": true,
+          "complete": true,
+          "passingGroups": 2,
+          "groups": 2
+        }
+      }
+    },
+    "revise-precise-author": {
+      "strict": 252,
+      "loose": 84,
+      "sensitive": 0,
+      "sha256": "9552bc2878f7a8ba06a8b7a5884506040d9e7a1952ef0acb953e098f7838bbee",
+      "witness": "111",
+      "suites": {
+        "inc": {
+          "pass": true,
+          "complete": true,
+          "passingGroups": 1,
+          "groups": 1
+        },
+        "truncate": {
+          "pass": true,
+          "complete": true,
+          "passingGroups": 2,
+          "groups": 2
+        }
+      }
+    },
+    "revise-precise-review": {
+      "strict": 252,
+      "loose": 84,
+      "sensitive": 0,
+      "sha256": "9552bc2878f7a8ba06a8b7a5884506040d9e7a1952ef0acb953e098f7838bbee",
+      "witness": "111",
+      "suites": {
+        "inc": {
+          "pass": true,
+          "complete": true,
+          "passingGroups": 1,
+          "groups": 1
+        },
+        "truncate": {
+          "pass": true,
+          "complete": true,
+          "passingGroups": 2,
+          "groups": 2
+        }
+      }
+    },
+    "block-a-pass": {
+      "strict": 228,
+      "loose": 68,
+      "sensitive": 0,
+      "sha256": "f2378a50f1861e73978c9f7a13103b6ec85820081ae1bdf88c5af668ae4cd5a2",
+      "witness": "110",
+      "suites": {
+        "inc": {
+          "pass": true,
+          "complete": true,
+          "passingGroups": 1,
+          "groups": 1
+        },
+        "truncate": {
+          "pass": false,
+          "complete": true,
+          "passingGroups": 0,
+          "groups": 2
+        }
+      }
+    },
+    "block-a-fail": {
+      "strict": 252,
+      "loose": 84,
+      "sensitive": 0,
+      "sha256": "9552bc2878f7a8ba06a8b7a5884506040d9e7a1952ef0acb953e098f7838bbee",
+      "witness": "111",
+      "suites": {
+        "inc": {
+          "pass": true,
+          "complete": true,
+          "passingGroups": 1,
+          "groups": 1
+        },
+        "truncate": {
+          "pass": true,
+          "complete": true,
+          "passingGroups": 2,
+          "groups": 2
+        }
+      }
+    },
+    "block-b-fail": {
+      "strict": 252,
+      "loose": 84,
+      "sensitive": 0,
+      "sha256": "9552bc2878f7a8ba06a8b7a5884506040d9e7a1952ef0acb953e098f7838bbee",
+      "witness": "111",
+      "suites": {
+        "inc": {
+          "pass": true,
+          "complete": true,
+          "passingGroups": 1,
+          "groups": 1
+        },
+        "truncate": {
+          "pass": true,
+          "complete": true,
+          "passingGroups": 2,
+          "groups": 2
+        }
+      }
+    },
+    "block-b-pass": {
+      "strict": 228,
+      "loose": 68,
+      "sensitive": 0,
+      "sha256": "f2378a50f1861e73978c9f7a13103b6ec85820081ae1bdf88c5af668ae4cd5a2",
+      "witness": "110",
+      "suites": {
+        "inc": {
+          "pass": true,
+          "complete": true,
+          "passingGroups": 1,
+          "groups": 1
+        },
+        "truncate": {
+          "pass": false,
+          "complete": true,
+          "passingGroups": 0,
+          "groups": 2
+        }
+      }
+    }
+  }
+}
