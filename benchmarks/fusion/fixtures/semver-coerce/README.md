@@ -119,3 +119,8 @@ build identifiers, adjacent words and competing version substrings. It exits
 successfully when all checks pass. The parent passes 60/1,660 feature cases,
 the upstream feature passes 1,110/1,660, and the selected scanner passes
 1,660/1,660. These counts measure variations of this package's behavior.
+
+A [matched ESM and CommonJS repair experiment](../stringify-entries/README.md)
+tested edit scope on a second package. A scoped repair passed every Node
+check and failed Rollup. Supplying that packaging diagnostic changed the
+outcome on both repetitions.
