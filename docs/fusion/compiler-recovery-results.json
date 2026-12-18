@@ -1,0 +1,67 @@
+{
+  "schema": "fusion-compiler-recovery-study.v1",
+  "classification": "post-outcome development case; not held out",
+  "task": {
+    "repository": "grpc/grpc-go",
+    "issue": 2102,
+    "datasetId": "grpc__grpc-go-2951",
+    "base": "aa4eae656c8137762f4cb0065e80178b77acf2dc",
+    "amendment": "Explicit resolver.ClientConn.ReportError(error); DNS excluded",
+    "previouslyExposed": true
+  },
+  "commonPrefixMicros": 142484,
+  "strongRepair": {
+    "model": "openai/gpt-6.1-sol",
+    "costMicros": 133196,
+    "primaryPass": 15,
+    "originalPass": 6,
+    "healthyDiagnosticPass": 2,
+    "sourceReview": "clear"
+  },
+  "cheapRepair": {
+    "model": "openai/gpt-6-luna",
+    "initialFailedCostMicros": 7254,
+    "compilerCorrectionsMicros": [
+      5721,
+      6134
+    ],
+    "costMicros": 19109,
+    "primaryPass": 15,
+    "originalPass": 6,
+    "healthyDiagnosticPass": 2,
+    "sourceReview": "clear"
+  },
+  "comparison": {
+    "strongPipelineMicros": 275680,
+    "cheapPipelineMicros": 161593,
+    "savedMicros": 114087,
+    "repairSavingsPercent": 85.65347307726958,
+    "pipelineSavingsPercent": 41.38385084155543
+  },
+  "runtimeSourceCommit": "11dda4f406df1285cd8219bbdd958e61f805177f",
+  "resume": {
+    "maxCalls": 2,
+    "newCostCapMicros": 125941,
+    "expectedTests": 21,
+    "newNativeRuns": 5,
+    "network": "none",
+    "cpus": 2,
+    "memoryGiB": 2,
+    "allNativeRunsRetired": true
+  },
+  "localEvidenceDigests": {
+    "resumeAudit": "929cb68aeaed479651a86effb0bb3318b28de4cb14a7ef181623636f9fb6f42d",
+    "resumeLedger": "de73734e4fa7712fc86c50b720e42b476ba43184b86813b30b47375e6f98afb2",
+    "resumeCandidate": "ed4d2406e18ea0bed14599b736334f5447269133bc788e50a4f5699f44f95748",
+    "strongCandidate": "3c3587f8689f14304ecf00cce0e9cdb6c5348fa6aeb966e0abb06f63151ad61c"
+  },
+  "limitations": [
+    "Single previously exposed amended task; no held-out/general quality claim",
+    "Correction routing and feedback improved after observing the cheap compiler failure",
+    "Earlier exploratory costs are excluded from both selected pipeline totals",
+    "Observed provider prices and cache state; no equal-cache or latency claim",
+    "Raw local receipts and source artifacts are not included in this report",
+    "No default routing change or production deployment"
+  ],
+  "costBasis": "gateway_client_estimate"
+}

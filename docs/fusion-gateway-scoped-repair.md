@@ -285,3 +285,7 @@ Scoped cascade steps preserve the current complete candidate’s compiler verdic
 when runtime checks fail. A test rejection still returns `passed:false` and
 `files:null`; it does not turn a compiled candidate into a compilation failure.
 A later incomplete repair batch cannot reuse an earlier compiler verdict.
+
+For a measured use of saved-candidate compiler recovery, see the
+[compiler-recovery study](fusion/compiler-recovery.md). It includes the failed
+cheap attempt in cost totals and states the limits of its single-case result.
