@@ -101,8 +101,12 @@ def report(issues, excluded):
             'rotations': {m: compare(issues, range(5), m) for m in (OPUS, GPT)}}
 
 
-if __name__ == '__main__':
+def load_snapshot():
     snapshot = Path(__file__).with_name('runs.csv')
     if hashlib.sha256(snapshot.read_bytes()).hexdigest() != '0978f861523ad59b621b9fce685fdc8e801368c1c4a8caa622168fdfcbf5af39':
         raise ValueError('unexpected July snapshot')
-    print(json.dumps(report(*load_runs(snapshot)), indent=2, default=str))
+    return load_runs(snapshot)
+
+
+if __name__ == '__main__':
+    print(json.dumps(report(*load_snapshot()), indent=2, default=str))

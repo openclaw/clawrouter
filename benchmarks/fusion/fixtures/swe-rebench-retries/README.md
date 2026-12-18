@@ -17,6 +17,8 @@ The agreement decisions caused zero rescues and zero regressions against the thi
 
 Opus and GPT had different internal retry histories. The archive recorded positive inner retry numbers on 62/555 Opus and 291/555 GPT trajectories. Each policy receives the same number of independently indexed draws per stage. Equal tokens, dollars or internal provider requests are unverified. Every public `cost_usd` was null. The replay sums the recorded elapsed seconds for the selected canonical attempts in sequence. Those totals omit queueing, and the archive does not establish whether durations include earlier internal retries.
 
+[Single-call language routing](language-routing.md) fits a pre-inference table and evaluates it on held-out repositories and an external benchmark.
+
 [Live frontier judge with both patch orders](frontier-ballots.md)
 
 ## Reproduce
