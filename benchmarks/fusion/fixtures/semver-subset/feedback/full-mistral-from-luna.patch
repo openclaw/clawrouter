@@ -1,0 +1,8 @@
+--- a/ranges/subset.js
++++ b/ranges/subset.js
+@@ -158,0 +159,5 @@
++  // exception: >=1.2.3-0 is the same as >=1.2.3
++  if (needDomGTPre && needDomGTPre.prerelease.length === 1 &&
++      gt.operator === '>=' && needDomGTPre.prerelease[0] === 0) {
++    needDomGTPre = false
++  }

@@ -39,3 +39,5 @@ python3 replay.py /path/to/node-semver
 ```
 
 The replay uses a temporary copy of the pinned parent, reconstructs all six distinct sources, verifies their SHA-256 hashes and reruns the caret, stable, interval, wildcard, finite-set and witness checks. The updated and original package-suite scores in the table are recorded Node 24 Linux results. To score an additional trusted checkout with the same functional probes, run `node probe.cjs /path/to/node-semver`. The patches are distributed under the upstream [ISC license](LICENSE).
+
+The [counterexample follow-up](feedback/README.md) reconstructs two complementary patches, their three-way merges and the cases that still fail.

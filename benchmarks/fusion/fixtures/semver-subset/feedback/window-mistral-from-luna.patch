@@ -1,0 +1,24 @@
+--- a/ranges/subset.js
++++ b/ranges/subset.js
+@@ -143,0 +144,21 @@
++  // Handle prerelease bounds when both gt and lt are present
++  if (gt && lt && gt.prerelease.length > 0 && lt.prerelease.length > 0) {
++    const gtStr = String(gt)
++    const ltStr = String(lt)
++    // If the lower bound is a prerelease and the upper bound is a prerelease,
++    // and the lower bound's prerelease is greater than or equal to the upper bound's prerelease,
++    // then the range contains only that single prerelease version
++    if (gt.prerelease.length > 0 && lt.prerelease.length > 0) {
++      const gtPrerelease = gt.prerelease.join('.')
++      const ltPrerelease = lt.prerelease.join('.')
++      if (gtPrerelease >= ltPrerelease) {
++        // Check if the single version satisfies both bounds
++        const singleVersion = gt
++        if (satisfies(singleVersion, gtStr, options) && satisfies(singleVersion, ltStr, options)) {
++          return satisfies(singleVersion, dom, options)
++        }
++        return null
++      }
++    }
++  }
++

@@ -20,6 +20,7 @@ def digest(data):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('repository', type=Path)
+    parser.add_argument('--feedback', action='store_true', help='also reconstruct the counterexample repairs and three-way merges')
     args = parser.parse_args()
     report = json.loads((HERE / 'results.json').read_bytes())
     env = {**os.environ, 'GIT_NO_LAZY_FETCH': '1'}
@@ -36,6 +37,7 @@ def main():
         if digest(parent) != report['controls']['parent'] or digest(reference) != report['controls']['reference']:
             raise ValueError('upstream source digest differs')
 
+        sources = {}
         for artifact in report['artifacts']:
             target.write_bytes(parent)
             if artifact['kind'] == 'reference':
@@ -49,7 +51,12 @@ def main():
                 cwd=root, env={'PATH': os.environ['PATH']}, timeout=45)
             if json.loads(output) != artifact['behavior']:
                 raise ValueError('behavior differs for ' + artifact['id'])
+            if args.feedback:
+                sources[artifact['id']] = target.read_bytes()
             print(artifact['id'], 'verified')
+        if args.feedback:
+            from feedback.replay import check_feedback
+            check_feedback(root, target, sources, report, env)
     print(len(report['artifacts']), 'distinct source files verified')
 
 

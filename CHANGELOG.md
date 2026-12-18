@@ -16,6 +16,8 @@
 
 - Add a calibrated Fusion resolver error-path probe that rejects a previously passing fallback candidate.
 
+- Reconstruct complementary semver repair drafts, compare their costs and check where the merged patches still disagree.
+
 - Publish a semver Fusion replay comparing single-file and whole-repair requests against strict, loose, and default coercion behavior.
 
 - Tell anchored Fusion workers to omit displayed line-number labels from replacement code as well as search text.
