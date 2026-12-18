@@ -3,7 +3,9 @@
 import argparse
 import hashlib
 import json
+from collections import defaultdict
 from decimal import Decimal
+from itertools import combinations
 from pathlib import Path
 
 
@@ -67,6 +69,55 @@ def overlap(models, issues):
     return counts
 
 
+def family_ceilings(models, transfer, issues):
+    runs = {f"{family}-{cohort}": data[family]
+            for cohort, data in (("nov", models), ("feb", transfer))
+            for family in ("opus", "gpt")}
+    solves = {name: {i for i in issues if rows[i]["resolved"]} for name, rows in runs.items()}
+    costs = {name: sum(rows[i]["cost"] for i in issues) for name, rows in runs.items()}
+    result = {}
+    for members in [*combinations(runs, 2), tuple(runs)]:
+        union = set().union(*(solves[m] for m in members))
+        best = max(len(solves[m]) for m in members)
+        result["+".join(members)] = {"oracle": len(union), "bestSolo": best,
+                                     "additional": len(union) - best,
+                                     "historicalPoolCost": sum(costs[m] for m in members)}
+    return result
+
+
+def fit_repository_routes(models, calibration):
+    by_repo = defaultdict(list)
+    for issue in calibration:
+        repo, _ = issue.rsplit("-", 1)
+        by_repo[repo].append(issue)
+    routed = []
+    for repo, issues in by_repo.items():
+        counts = overlap(models, issues)
+        if len(issues) < 8 or counts["onlyGPT"] + counts["onlyOpus"] < 4:
+            continue
+        if counts["onlyGPT"] > counts["onlyOpus"]:
+            costs = {model: sum(rows[i]["cost"] for i in issues) for model, rows in models.items()}
+            if costs["gpt"] < costs["opus"]:
+                routed.append(repo)
+    return sorted(routed)
+
+
+def score_repository_routes(models, routed, issues):
+    total_cost = Decimal(0)
+    solved = switches = rescues = regressions = 0
+    for issue in issues:
+        switch = issue.rsplit("-", 1)[0] in routed
+        incumbent = models["opus"][issue]
+        row = models["gpt"][issue] if switch else incumbent
+        total_cost += row["cost"]
+        solved += row["resolved"]
+        switches += switch
+        rescues += row["resolved"] and not incumbent["resolved"]
+        regressions += incumbent["resolved"] and not row["resolved"]
+    return {"total": len(issues), "resolved": solved, "switches": switches,
+            "rescued": rescues, "regressed": regressions, "cost": total_cost}
+
+
 def replay(models, transfer=None):
     issues = sorted(models["opus"])
     if len(issues) != 500 or issues != sorted(models["gpt"]):
@@ -98,6 +149,11 @@ def replay(models, transfer=None):
             primary = transfer[policy["primary"]]
             challenger = transfer[policy["secondary"]]
             frozen[name] = score(primary, challenger, heldout, policy["threshold"])
+        routed = fit_repository_routes(models, calibration)
+        report["familyCeilings"] = family_ceilings(models, transfer, issues)
+        report["repositoryRouting"] = {"gptRepositories": routed,
+                                       "november": score_repository_routes(models, routed, heldout),
+                                       "february": score_repository_routes(transfer, routed, heldout)}
         report["transfer"] = {"overlap": overlap(transfer, issues), "heldout": compare(transfer, heldout),
                               "heldoutOverlap": overlap(transfer, heldout), "policies": frozen}
     return report
