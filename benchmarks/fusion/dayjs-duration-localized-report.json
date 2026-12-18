@@ -282,5 +282,22 @@
         "PT3H": true
       }
     }
+  },
+  "postSelectionWeekGuard": {
+    "origin": "Evaluator-authored control after inspecting week-free failures; the localized model did not produce the gate. The archived Sol response already scoped conversion to the weeks branch.",
+    "featurePredicate": "this.$d.weeks",
+    "original": 21,
+    "public": 12,
+    "updatedUpstream": 22,
+    "generatedWeekInputs": 192,
+    "weekFreeReviewCases": 9,
+    "weekFreeSpellingMatrix": {
+      "original": 120,
+      "raw": 49,
+      "Sol": 120,
+      "guarded": 120
+    },
+    "spellingMatrixTotal": 120,
+    "additionalProviderCalls": 0
   }
 }

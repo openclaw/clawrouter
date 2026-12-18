@@ -1,0 +1,11 @@
+--- a/src/plugin/duration/index.js
++++ b/src/plugin/duration/index.js
+@@ -82,7 +82,7 @@
+   toISOString() {
+     const Y = this.$d.years ? `${this.$d.years}Y` : ''
+     const M = this.$d.months ? `${this.$d.months}M` : ''
+-    let days = Number(this.$d.days) || 0
++    let days = this.$d.weeks ? Number(this.$d.days) || 0 : this.$d.days || 0
+     if (this.$d.weeks) {
+       days += this.$d.weeks * 7
+     }

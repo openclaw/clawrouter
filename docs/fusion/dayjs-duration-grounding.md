@@ -116,6 +116,18 @@ conversion inside the weeks branch. Preserving the original spelling is
 a stricter goal than passing the updated upstream tests.
 [Week-free spelling checks](../../benchmarks/fusion/dayjs-duration-weekless.test.js)
 
+As a post-selection control, we gated Luna’s conversion on the presence
+of a week component and kept the original expression otherwise. This
+evaluator-authored gate passed the public and updated upstream suites,
+192/192 week-containing cases and all nine week-free checks. On an expanded
+120-spelling week-free matrix, the raw composition preserved 49/120 and
+the gated version preserved 120/120. Original Day.js and the archived
+Sol solution also preserved 120/120. The gate required inspection and
+zero new provider calls. It measures the effect of a known feature boundary;
+the raw models did not discover the gate in these runs.
+[Guard patch](../../benchmarks/fusion/dayjs-duration-week-guard.patch)
+and [expanded spelling fixture](../../benchmarks/fusion/dayjs-duration-lexical.test.js).
+
 Eight whole-file calls preceded the localized comparison. With original or
 GPT-OSS source, both Mistral Small and Luna passed 10/12 public tests. Giving
 them the actual and expected strings from the two failures still yielded
@@ -137,3 +149,6 @@ Copy the [generated tests](../../benchmarks/fusion/dayjs-duration-transfer.test.
 to `fusion_transfer.test.js` at the root of that disposable source tree.
 Use the Jest and Babel setup above with the public and generated fixtures.
 Apply the existing upstream test patch for the 22-test updated suite.
+
+For the gated control, apply `dayjs-duration-week-guard.patch` after the
+serializer patch. Run the week-free fixtures separately from the week cases.
