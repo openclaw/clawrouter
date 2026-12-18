@@ -26,6 +26,8 @@
 
 - Publish a semver Fusion replay comparing single-file and whole-repair requests against strict, loose, and default coercion behavior.
 
+- Add a costed replay of 500 SWE-bench issues showing where two large models solve different tasks.
+
 - Identify incomplete verifier receipts in scoped Fusion failure reports after model charges settle.
 
 - Tell anchored Fusion workers to omit displayed line-number labels from replacement code as well as search text.
