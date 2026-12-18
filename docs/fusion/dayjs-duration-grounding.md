@@ -80,3 +80,60 @@ request. Two physical calls therefore consumed or reserved $0.002447.
 A repeated critic call cannot isolate the causal effect of quote normalization.
 The focused regression tests validate that behavior; this live diagnostic does
 not. The fresh comparison above remains unchanged.
+
+## A parser draft and a localized serializer repair
+
+A later continuation kept the archived GPT-OSS 20B parser and assigned Luna
+the remaining serializer failure. The parser retained ISO weeks, but its days
+capture was a string. Serializing `P2M3W4D` added 21 to the string `"4"` and
+produced `P2M421D`. Luna changed one line in `toISOString()` to convert days
+to a number before adding the weeks. The two edits together passed the
+updated upstream suite and 192 generated cases. [Serializer patch](../../benchmarks/fusion/dayjs-duration-serializer.patch)
+
+| Parser | Serializer | Public /12 | Updated upstream /22 | Generated /192 |
+| --- | --- | ---: | ---: | ---: |
+| Original | Original | 4 | 21 | 32 |
+| GPT-OSS 20B | Original | 10 | 21 | 48 |
+| Original | Luna edit | 4 | 21 | 32 |
+| GPT-OSS 20B | Luna edit | 12 | 22 | 192 |
+| Luna | Luna edit | 12 | 22 | 192 |
+| Mistral Small | Luna edit | 12 | 22 | 192 |
+
+All rows passed the 21 original tests. The updated upstream suite overlaps
+those tests. The 192 cases vary weeks, days, months, hours and minutes. They
+check elapsed milliseconds, ISO output and the equivalent object input on
+one package revision. The Luna and Mistral parser controls had identical
+source. The Mistral serializer response reproduced its input.
+
+The 192 generated cases all contain a week component. A separate
+post-selection check compared nine week-free input spellings with the
+original package. The small-model composition preserved four. For example,
+it emitted `P2M` for `P2M0D` and `P2M4D` for `P2M04D`. Its unconditional
+conversion also runs when there are no weeks to add. The upstream reference
+had the same five differences. The original, the GPT-OSS draft and the
+archived standalone Sol patch each preserved all nine. Sol performs the
+conversion inside the weeks branch. Preserving the original spelling is
+a stricter goal than passing the updated upstream tests.
+[Week-free spelling checks](../../benchmarks/fusion/dayjs-duration-weekless.test.js)
+
+Eight whole-file calls preceded the localized comparison. With original or
+GPT-OSS source, both Mistral Small and Luna passed 10/12 public tests. Giving
+them the actual and expected strings from the two failures still yielded
+10/12. The localized calls used a 19-line serializer window, line-range
+edits and a 1,024-token limit; the whole-file calls used full-file responses
+and a 4,096-token limit. The experiment changes those factors together.
+
+The archived GPT-OSS draft cost $0.001502 and the localized Luna call cost
+$0.000378, totaling **$0.001880** for that path. The same serializer also
+qualified with the archived $0.001061 Luna draft. The historical standalone
+Sol solve cost $0.019571. Finding the localized result took ten new calls
+costing **$0.013225**, in addition to the earlier archive. The component
+checks reused the sampled edits and made zero provider calls.
+[Per-call results and component checks](../../benchmarks/fusion/dayjs-duration-localized-report.json)
+
+To reproduce the composed artifact, apply `dayjs-duration-cheap.patch`
+followed by `dayjs-duration-serializer.patch` to the pinned Day.js base.
+Copy the [generated tests](../../benchmarks/fusion/dayjs-duration-transfer.test.js)
+to `fusion_transfer.test.js` at the root of that disposable source tree.
+Use the Jest and Babel setup above with the public and generated fixtures.
+Apply the existing upstream test patch for the 22-test updated suite.
