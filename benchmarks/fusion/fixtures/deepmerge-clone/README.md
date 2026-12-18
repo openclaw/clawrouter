@@ -31,3 +31,32 @@ node replay.mjs "$scratch/parent" "$scratch/revision"
 To repeat both package suites as well, pass an existing `node_modules` directory containing TAP 16.3.10 and its dependencies as the third argument. The replay checks hashes for the package manifest, suite inputs and both original source files before running those suites. Candidate execution uses scratch copies. The recorded qualification used Node 24 on Linux arm64 in a read-only container with networking disabled.
 
 `draws.json` contains the admitted edits, costs and token counts. `results.json` holds the prompt, source hashes, selection decisions and case scores. Under each source digest, package files are sorted by filename. Each entry records passing top-level TAP tests, total top-level tests, plan completeness and process success. The replay recognizes the exact pre-fix implementation to reproduce its six checks, and compares later versions against the three-check result. The upstream source and tests are MIT licensed. [Fastify license](./LICENSE)
+
+## Repairing the missed Buffer collision
+
+A follow-up gave both workers one additional example. If both inputs contain a Buffer at the same key, an identity callback should return the source Buffer. Each worker received the same instruction on two starting files, the original source and the first Luna draft from the initial trial. A separate 64-case matrix varied Buffer contents, nesting, key type, callback return and the merge-all option. The original source and the saved draft failed all 64 cases. The upstream fix passed all 64.
+
+| Worker and starting file | Full path USD | Visible checks (3) | Same-key cases (64) | Updated suite |
+| --- | ---: | ---: | ---: | --- |
+| Mistral on Luna's draft | 0.000942 | 1 | 0 | 56/59 |
+| Luna on original source | 0.000610 | 3 | 64 | 59/59 |
+| Luna on Luna's draft | 0.000960 | Compile failure | Compile failure | Suite could not complete |
+| Mistral on original source | 0.000667 | 0 | 0 | 53/59 |
+
+Luna on the original also passed all 52 original top-level package tests and the previous 75 held-out checks. The sequential prices include the first Luna draft's $0.000433 acquisition cost. Four additional physical calls cost $0.002313. The same-model repair produced invalid JavaScript. Its first verifier invocation mislabeled the compiler failure as a runtime failure. Replaying the recorded response offline recovered the failure classification without another generation.
+
+The new example came from the initial run's upstream failure. The follow-up froze the prompt, source views and new probes before dispatch. Each cell has one draw. The earlier Sol runs used the original prompt.
+
+Append `--collisions` to either replay command to reconstruct the four additional responses, verify the seed-inclusive costs and check all 64 same-key cases. With TAP dependencies supplied, the replay also checks every repaired source against both upstream suites.
+
+After all ten model outputs were sealed, an additional differential check compared the returned value and its object identity with the upstream fix. It crossed ten value types in each argument position, three hook settings and two nesting depths. Callback traces were scored separately.
+
+| Source | Returned values matching upstream (600) | Both value and callback trace (600) |
+| --- | ---: | ---: |
+| Upstream parent | 482 | 482 |
+| Upstream fix | 600 | 600 |
+| Original two-call router and edit union, both blocks | 562 | 562 |
+| Original Sol, blocks A / B | 494 / 486 | 494 / 482 |
+| Luna on original after disclosing the Buffer example | 514 | 514 |
+
+One specific difference occurs with a plain record on the left and a Buffer on the right. With the identity hook, the follow-up Luna output differs from upstream. Its 59/59 upstream package score and 64/64 same-key Buffer score therefore describe a narrower behavior. The 600 combinations characterize compatibility with this pinned revision. They have no production frequency weighting. The `--collisions` replay checks these outcomes for all thirteen source artifacts, including the compile failure.

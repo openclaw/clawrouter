@@ -1,0 +1,120 @@
+{
+  "seedId": "luna-from-a",
+  "instruction": "Add the optional cloneProtoObject(value) hook to the deepmerge factory. When copying nested application-class instances or Node Buffers, use the caller's returned value. A hook returning its argument must preserve a nested Buffer by identity. Plain records must still be recursively copied when the hook is set. Preserve existing defaults, arrays and merge options. Return edits to index.js. When both inputs have a Buffer at the same key, an identity hook must preserve the source Buffer: with a = Buffer.from([1]) and b = Buffer.from([2]), merge({data:a}, {data:b}).data must be b.",
+  "physicalCostMicros": 2313,
+  "draws": [
+    {
+      "id": "mistral-from-seed",
+      "model": "mistral/mistral-small-2603",
+      "view": "seed",
+      "costMicros": 509,
+      "pathCostMicros": 942,
+      "sha256": "a961a35b4feee257920d1246cf2c72a54a80cd5fdcfb40f6f3f34855e2ca2bb9",
+      "visible": false,
+      "edits": [
+        {
+          "path": "index.js",
+          "startLine": 82,
+          "endLine": 92,
+          "replace": "function clone (entry) {\n  if (isMergeableObject(entry) && !Array.isArray(entry) && options && typeof options.cloneProtoObject === 'function') {\n    const protoClone = options.cloneProtoObject(entry)\n    if (protoClone !== entry) {\n      return protoClone\n    }\n  }\n  return isMergeableObject(entry)\n    ? Array.isArray(entry)\n      ? cloneArray(entry)\n      : cloneObject(entry)\n    : entry\n}"
+        },
+        {
+          "path": "index.js",
+          "startLine": 115,
+          "endLine": 130,
+          "replace": "function _deepmerge (target, source) {\n  const sourceIsArray = Array.isArray(source)\n  const targetIsArray = Array.isArray(target)\n\n  if (isPrimitive(source)) {\n    return source\n  } else if (isPrimitiveOrBuiltIn(target)) {\n    return clone(source)\n  } else if (sourceIsArray && targetIsArray) {\n    return mergeArray(target, source)\n  } else if (sourceIsArray !== targetIsArray) {\n    return clone(source)\n  } else {\n    return mergeObject(target, source)\n  }\n}"
+        }
+      ]
+    },
+    {
+      "id": "luna-from-parent",
+      "model": "openai/gpt-6-luna",
+      "view": "parent",
+      "costMicros": 610,
+      "pathCostMicros": 610,
+      "sha256": "4c9dedac52d0df3cebd35555d0123aa75ed833fb213bb9e845293dd2a022f836",
+      "visible": true,
+      "edits": [
+        {
+          "path": "index.js",
+          "startLine": 82,
+          "endLine": 88,
+          "replace": "  function clone (entry) {\n    if (options && typeof options.cloneProtoObject === 'function' &&\n      isMergeableObject(entry) && !Array.isArray(entry) &&\n      Object.getPrototypeOf(entry) !== Object.prototype &&\n      Object.getPrototypeOf(entry) !== null) {\n      return options.cloneProtoObject(entry)\n    }\n    return isMergeableObject(entry)\n      ? Array.isArray(entry)\n        ? cloneArray(entry)\n        : cloneObject(entry)\n      : entry\n  }"
+        },
+        {
+          "path": "index.js",
+          "startLine": 115,
+          "endLine": 125,
+          "replace": "    if (isPrimitive(source)) {\n      return source\n    } else if (options && typeof options.cloneProtoObject === 'function' &&\n      isMergeableObject(source) && !Array.isArray(source) &&\n      Object.getPrototypeOf(source) !== Object.prototype &&\n      Object.getPrototypeOf(source) !== null) {\n      return clone(source)\n    } else if (isPrimitiveOrBuiltIn(target)) {\n      return clone(source)\n    } else if (sourceIsArray && targetIsArray) {\n      return mergeArray(target, source)\n    } else if (sourceIsArray !== targetIsArray) {\n      return clone(source)\n    } else {\n      return mergeObject(target, source)\n    }"
+        }
+      ]
+    },
+    {
+      "id": "luna-from-seed",
+      "model": "openai/gpt-6-luna",
+      "view": "seed",
+      "costMicros": 527,
+      "pathCostMicros": 960,
+      "sha256": "e5def09295543fe167e17715e33fe37ac3ddaa4d25bfc5dd35743265aacafcbc",
+      "visible": false,
+      "edits": [
+        {
+          "path": "index.js",
+          "startLine": 115,
+          "endLine": 129,
+          "replace": "  function _deepmerge (target, source) {\n    const sourceIsArray = Array.isArray(source)\n    const targetIsArray = Array.isArray(target)\n\n    if (isPrimitive(source)) {\n      return source\n    } else if (options && typeof options.cloneProtoObject === 'function' && !sourceIsArray &&\n      Object.getPrototypeOf(source) !== Object.prototype && Object.getPrototypeOf(source) !== null) {\n      return clone(source)\n    } else if (isPrimitiveOrBuiltIn(target)) {\n      return clone(source)\n    } else if (sourceIsArray && targetIsArray) {\n      return mergeArray(target, source)\n    } else if (sourceIsArray !== targetIsArray) {\n      return clone(source)\n    } else {\n      return mergeObject(target, source)\n    }\n  }"
+        }
+      ]
+    },
+    {
+      "id": "mistral-from-parent",
+      "model": "mistral/mistral-small-2603",
+      "view": "parent",
+      "costMicros": 667,
+      "pathCostMicros": 667,
+      "sha256": "b39ca9927eb91d6d216e16958b5d4998882a2be5f9d8bca7110e2f7022c254eb",
+      "visible": false,
+      "edits": [
+        {
+          "path": "index.js",
+          "startLine": 7,
+          "endLine": 7,
+          "replace": "function deepmergeConstructor (options) {\n  const cloneProtoObject = options && typeof options.cloneProtoObject === 'function'\n    ? options.cloneProtoObject({ clone, deepmerge: _deepmerge, getKeys, isMergeableObject })\n    : null"
+        },
+        {
+          "path": "index.js",
+          "startLine": 16,
+          "endLine": 24,
+          "replace": "  function cloneArray (value) {\n    let i = 0\n    const il = value.length\n    const result = new Array(il)\n    for (i = 0; i < il; ++i) {\n      result[i] = clone(value[i])\n    }\n    return result\n  }"
+        },
+        {
+          "path": "index.js",
+          "startLine": 26,
+          "endLine": 36,
+          "replace": "  function cloneObject (target) {\n    const result = {}\n\n    const targetKeys = getKeys(target)\n    let i, il, key\n    for (i = 0, il = targetKeys.length; i < il; ++i) {\n      isNotPrototypeKey(key = targetKeys[i]) &&\n        (result[key] = clone(target[key]))\n    }\n    return result\n  }"
+        },
+        {
+          "path": "index.js",
+          "startLine": 82,
+          "endLine": 88,
+          "replace": "  function clone (entry) {\n    if (cloneProtoObject) {\n      const protoClone = cloneProtoObject(entry)\n      if (protoClone !== entry) {\n        return protoClone\n      }\n    }\n\n    return isMergeableObject(entry)\n      ? Array.isArray(entry)\n        ? cloneArray(entry)\n        : cloneObject(entry)\n      : entry\n  }"
+        },
+        {
+          "path": "index.js",
+          "startLine": 111,
+          "endLine": 126,
+          "replace": "  function _deepmerge (target, source) {\n    const sourceIsArray = Array.isArray(source)\n    const targetIsArray = Array.isArray(target)\n\n    if (isPrimitive(source)) {\n      return source\n    } else if (isPrimitiveOrBuiltIn(target)) {\n      return clone(source)\n    } else if (sourceIsArray && targetIsArray) {\n      return mergeArray(target, source)\n    } else if (sourceIsArray !== targetIsArray) {\n      return clone(source)\n    } else {\n      return mergeObject(target, source)\n    }\n  }"
+        }
+      ]
+    }
+  ],
+  "scores": {
+    "1157c7d8eb52d9cc80f0caddf9aff11cd2a7177d4fe756d755e464607e3fc431": {"public":{"public":[1,2]},"matrix":{"custom":[0,64],"ordinary":[9,11]},"original":[[7,7,true,true],[37,37,true,true],[5,5,true,true],[3,3,true,true]],"updated":[[7,7,true,true],[1,1,true,true],[37,37,true,true],[3,6,true,false],[5,5,true,true],[3,3,true,true]],"collisionExample":{"passed":false,"total":1},"collisions":{"passed":0,"total":64}},
+    "5cd31b40e7067499faec5c018831006ffb5f92fccba9bbfd1aa1323a726e64c1": {"public":{"public":[2,2]},"matrix":{"custom":[64,64],"ordinary":[11,11]},"original":[[7,7,true,true],[37,37,true,true],[5,5,true,true],[3,3,true,true]],"updated":[[7,7,true,true],[1,1,true,true],[37,37,true,true],[6,6,true,true],[5,5,true,true],[3,3,true,true]],"collisionExample":{"passed":true,"total":1},"collisions":{"passed":64,"total":64}},
+    "aae6b6f9d5117b3a3a2585909a26bb7871d35afaf4379b2f726df3dd70676e35": {"public":{"public":[2,2]},"matrix":{"custom":[64,64],"ordinary":[11,11]},"original":[[7,7,true,true],[37,37,true,true],[5,5,true,true],[3,3,true,true]],"updated":[[7,7,true,true],[1,1,true,true],[37,37,true,true],[5,6,true,false],[5,5,true,true],[3,3,true,true]],"collisionExample":{"passed":false,"total":1},"collisions":{"passed":0,"total":64}},
+    "a961a35b4feee257920d1246cf2c72a54a80cd5fdcfb40f6f3f34855e2ca2bb9": {"public":{"public":[1,2]},"matrix":{"custom":[16,64],"ordinary":[7,11]},"original":[[7,7,true,true],[37,37,true,true],[5,5,true,true],[3,3,true,true]],"updated":[[7,7,true,true],[1,1,true,true],[37,37,true,true],[3,6,true,false],[5,5,true,true],[3,3,true,true]],"collisionExample":{"passed":false,"total":1},"collisions":{"passed":0,"total":64}},
+    "4c9dedac52d0df3cebd35555d0123aa75ed833fb213bb9e845293dd2a022f836": {"public":{"public":[2,2]},"matrix":{"custom":[64,64],"ordinary":[11,11]},"original":[[7,7,true,true],[37,37,true,true],[5,5,true,true],[3,3,true,true]],"updated":[[7,7,true,true],[1,1,true,true],[37,37,true,true],[6,6,true,true],[5,5,true,true],[3,3,true,true]],"collisionExample":{"passed":true,"total":1},"collisions":{"passed":64,"total":64}},
+    "e5def09295543fe167e17715e33fe37ac3ddaa4d25bfc5dd35743265aacafcbc": {"public":"SyntaxError","matrix":"SyntaxError","original":[[0,0,false,false],[0,0,false,false],[0,0,false,false],[0,0,false,false]],"updated":[[0,0,false,false],[0,1,true,false],[0,0,false,false],[0,0,false,false],[0,0,false,false],[0,0,false,false]],"collisionExample":{"passed":false,"total":1,"moduleError":"SyntaxError"},"collisions":{"passed":0,"total":64,"moduleError":"SyntaxError"}},
+    "b39ca9927eb91d6d216e16958b5d4998882a2be5f9d8bca7110e2f7022c254eb": {"public":{"public":[0,2]},"matrix":{"custom":[0,64],"ordinary":[0,11]},"original":[[7,7,true,true],[37,37,true,true],[5,5,true,true],[3,3,true,true]],"updated":[[7,7,true,true],[0,1,true,false],[37,37,true,true],[1,6,true,false],[5,5,true,true],[3,3,true,true]],"collisionExample":{"passed":false,"total":1,"moduleError":"RuntimeError"},"collisions":{"passed":0,"total":64}}
+  }
+}
