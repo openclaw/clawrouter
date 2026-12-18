@@ -1,0 +1,207 @@
+{
+  "model": "openai/gpt-6.3-astra",
+  "max_completion_tokens": 4096,
+  "reasoning_effort": "medium",
+  "directInstructions": "Repair the Python library by editing its original parent code. Each source line is prefixed by its original line number and a vertical bar. Return up to six nonoverlapping edits on the visible files. Give the original inclusive start and end line numbers and the literal replacement text, without line numbers or code fences. End and start may be equal. Replace a line with itself plus extra lines for an insertion, or use an empty replacement to delete. Preserve indentation and avoid unrelated changes. Return an empty edit list if the available evidence does not justify a fix. Return exactly one JSON object with an edits array. Each edit has only path (string), start (integer), end (integer), and replace (string). No Markdown or other prose.",
+  "revisionInstructions": "Repair the Python library by editing its original parent code. Each source line is prefixed by its original line number and a vertical bar. Return up to six nonoverlapping edits on the visible files. Give the original inclusive start and end line numbers and the literal replacement text, without line numbers or code fences. End and start may be equal. Replace a line with itself plus extra lines for an insertion, or use an empty replacement to delete. Preserve indentation and avoid unrelated changes. Return an empty edit list if the available evidence does not justify a fix. Two earlier candidates were executed on the same public checks. Use the recorded expected and observed behavior to produce a revision of the original source that covers the entire issue and preserves callers. Return exactly one JSON object with an edits array. Each edit has only path (string), start (integer), end (integer), and replace (string). No Markdown or other prose.",
+  "statement": {
+    "original": {
+      "chars": 1456,
+      "sha256": "cceae860c0af6d12ae17b6e8a4bc379cbf7a4c8b38d836e5ddf7f70dc0684536"
+    },
+    "extended": {
+      "chars": 2111,
+      "sha256": "665a926282f48cb89a12c66c1efe209ca02af5fe8b2a0c6b15b85e49d62c8049"
+    }
+  },
+  "source": [
+    {
+      "path": "src/sqlfluff/core/default_config.cfg",
+      "first": 454,
+      "lines": 8,
+      "sha256": "0a79b013a7780ce97ec7e642f4898244afe281e82c78273edfa70049bbb32300"
+    },
+    {
+      "path": "src/sqlfluff/rules/references/RF06.py",
+      "first": 1,
+      "lines": 298,
+      "sha256": "95add0d8c24c66320ad8dd7d112d01a19c7beac1f26a8f741f72d6e6027c2dcc"
+    },
+    {
+      "path": "src/sqlfluff/rules/references/__init__.py",
+      "first": 1,
+      "lines": 69,
+      "sha256": "ed907498a031d03eee4e4cdff2429ee03da3ba6d38f5f5eef68807be070faa46"
+    }
+  ],
+  "publicCheckResults": {
+    "A": {
+      "control/bare": {
+        "expected": "SELECT 1 AS ordinary_col",
+        "passed": true,
+        "observed": {
+          "codes": [],
+          "sql": "SELECT 1 AS ordinary_col"
+        }
+      },
+      "control/keep-preferred": {
+        "expected": "SELECT 1 AS \"date\"",
+        "passed": true,
+        "observed": {
+          "codes": [],
+          "sql": "SELECT 1 AS \"date\""
+        }
+      },
+      "control/lint-only": {
+        "expected": "RF06 warning and SELECT 1 AS plain_alias unchanged",
+        "passed": true,
+        "observed": {
+          "codes": [
+            "RF06"
+          ],
+          "sql": "SELECT 1 AS plain_alias"
+        }
+      },
+      "control/other-dialect": {
+        "expected": "SELECT 1 AS date",
+        "passed": true,
+        "observed": {
+          "codes": [
+            "RF06"
+          ],
+          "sql": "SELECT 1 AS date"
+        }
+      },
+      "target/backticks": {
+        "expected": "SELECT 1 AS `date`",
+        "passed": false,
+        "observed": {
+          "codes": [
+            "RF06"
+          ],
+          "sql": "SELECT 1 AS date"
+        }
+      },
+      "target/convert-to-backtick": {
+        "expected": "SELECT 1 AS `date`",
+        "passed": false,
+        "observed": {
+          "codes": [
+            "RF06"
+          ],
+          "sql": "SELECT 1 AS \"date\""
+        }
+      },
+      "target/convert-to-double": {
+        "expected": "SELECT 1 AS \"date\"",
+        "passed": false,
+        "observed": {
+          "codes": [
+            "RF06"
+          ],
+          "sql": "SELECT 1 AS `date`"
+        }
+      },
+      "target/default": {
+        "expected": "SELECT 1 AS \"date\"",
+        "passed": false,
+        "observed": {
+          "codes": [
+            "RF06"
+          ],
+          "sql": "SELECT 1 AS date"
+        }
+      },
+      "target/invalid": {
+        "expected": "configuration error listing wrongstyle, double_quotes, backticks",
+        "passed": true,
+        "observed": {
+          "kind": "ValueError",
+          "message": "Invalid option 'wrongstyle' for prefer_quoted_keyword_style configuration. Must be one of ['double_quotes', 'backticks']"
+        }
+      }
+    },
+    "B": {
+      "control/bare": {
+        "expected": "SELECT 1 AS ordinary_col",
+        "passed": true,
+        "observed": {
+          "codes": [],
+          "sql": "SELECT 1 AS ordinary_col"
+        }
+      },
+      "control/keep-preferred": {
+        "expected": "SELECT 1 AS \"date\"",
+        "passed": true,
+        "observed": {
+          "codes": [],
+          "sql": "SELECT 1 AS \"date\""
+        }
+      },
+      "control/lint-only": {
+        "expected": "RF06 warning and SELECT 1 AS plain_alias unchanged",
+        "passed": true,
+        "observed": {
+          "codes": [
+            "RF06"
+          ],
+          "sql": "SELECT 1 AS plain_alias"
+        }
+      },
+      "control/other-dialect": {
+        "expected": "SELECT 1 AS date",
+        "passed": true,
+        "observed": {
+          "codes": [
+            "RF06"
+          ],
+          "sql": "SELECT 1 AS date"
+        }
+      },
+      "target/backticks": {
+        "expected": "SELECT 1 AS `date`",
+        "passed": false,
+        "observed": {
+          "codes": [
+            "RF06"
+          ],
+          "sql": "SELECT 1 AS \"date\""
+        }
+      },
+      "target/convert-to-backtick": {
+        "expected": "SELECT 1 AS `date`",
+        "passed": false,
+        "observed": {
+          "codes": [],
+          "sql": "SELECT 1 AS \"date\""
+        }
+      },
+      "target/convert-to-double": {
+        "expected": "SELECT 1 AS \"date\"",
+        "passed": false,
+        "observed": {
+          "codes": [],
+          "sql": "SELECT 1 AS `date`"
+        }
+      },
+      "target/default": {
+        "expected": "SELECT 1 AS \"date\"",
+        "passed": true,
+        "observed": {
+          "codes": [
+            "RF06"
+          ],
+          "sql": "SELECT 1 AS \"date\""
+        }
+      },
+      "target/invalid": {
+        "expected": "configuration error listing wrongstyle, double_quotes, backticks",
+        "passed": false,
+        "observed": {
+          "kind": null,
+          "message": ""
+        }
+      }
+    }
+  }
+}

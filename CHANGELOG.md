@@ -20,6 +20,8 @@
 
 - Compare same-model and cross-provider retries on five matched SWE-rebench attempts per issue.
 
+- Replay how shared SQLFluff test results changed a Fusion repair across SQLite identifiers.
+
 - Replay both frontier donors, their hunk subsets and two passing direct repairs on the same SWE-bench Verified SymPy issue.
 
 - Measure Fusion candidate coverage and the selector accuracy needed to beat a single model on archived repair attempts.
