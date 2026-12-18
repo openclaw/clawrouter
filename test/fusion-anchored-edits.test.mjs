@@ -34,14 +34,39 @@ test('retains literal label-shaped source and removes only one verified display 
   assert.equal(last.edits[0].search, 'last');
 });
 
-test('does not guess at wrong labels, omitted lines, whitespace or changed source text', () => {
-  for (const search of ['1|keep();\n', '02|keep();\n', '2| keep();\n', '2|changed();\n',
+test('does not guess at wrong labels, omitted lines, extra whitespace or changed source text', () => {
+  for (const search of ['1|keep();\n', '02|keep();\n', '2|  keep();\n', '2|changed();\n',
     '2|keep();\n4|same();\n', '2|keep();\nsame();\n', '2|']) {
     const edits = [edit(2, search)];
     const recovered = recoverAnchoredSearchLabels({ task, originals: files, expectedDigests: digests(files), edits });
     assert.deepEqual(recovered.edits, edits);
     assert.deepEqual(recovered.recoveredSearchLabels, []);
     assert.throws(() => applyAnchoredEdits(task, files, digests(files), recovered.edits), /source_anchor_mismatch/);
+  }
+});
+
+test('recovers one label separator space only when the frozen source matches', () => {
+  const source = [{path: 'src/a.js', content: '\talpha();\r\n β();\r\n\nend();'}];
+  const edits = [edit(1, '1| \talpha();\r\n2|  β();\r\n3| \n', 'replacement\n')];
+  const before = structuredClone(edits);
+  const result = recoverAnchoredSearchLabels({task, originals: source, expectedDigests: digests(source), edits});
+  assert.deepEqual(result.recoveredSearchLabels, [0]);
+  assert.equal(result.edits[0].search, '\talpha();\r\n β();\r\n\n');
+  assert.equal(result.edits[0].replace, 'replacement\n');
+  assert.deepEqual(edits, before);
+  assert.equal(applyAnchoredEdits(task, source, digests(source), result.edits)[0].content, 'replacement\nend();');
+});
+
+test('prefers exact source whitespace and preserves literal labels with spaces', () => {
+  for (const [content, search, expected, count] of [
+    ['  value\n', '1|  value\n', '  value\n', 1],
+    ['1| value\n', '1| value\n', '1| value\n', 0],
+    ['1| value\n', '1| 1| value\n', '1| value\n', 1],
+  ]) {
+    const source = [{path: 'src/a.js', content}];
+    const result = recoverAnchoredSearchLabels({task, originals: source, expectedDigests: digests(source), edits: [edit(1, search)]});
+    assert.equal(result.edits[0].search, expected);
+    assert.equal(result.recoveredSearchLabels.length, count);
   }
 });
 

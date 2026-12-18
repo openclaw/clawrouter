@@ -48,6 +48,8 @@
 
 - Let scoped Fusion repairs opt into removing copied line-number labels from search text only when it exactly matches the frozen source.
 
+- Recover one separator space after a copied Fusion search label only when the remaining text exactly matches its frozen source position.
+
 - Let Fusion verifiers reject conclusive startup failures without inventing executed tests, preserving bounded repair and fallback.
 
 - Let Fusion native workflows pass an explicitly compiler-rejected draft to a repair model while preserving zero executed tests and both model costs.
