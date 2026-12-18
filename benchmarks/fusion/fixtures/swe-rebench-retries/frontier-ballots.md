@@ -5,9 +5,10 @@ Give a judge the issue and two anonymous patches twice, reversing the order on t
 ```sh
 python3 patch_ballots.py select primary B A
 python3 patch_ballots.py replay
+python3 patch_ballots.py scope
 ```
 
-The first command prints `peer`. The replay maps the saved votes back to patch identities and matches each candidate’s UTF-8 SHA-256 to its archived grade before scoring. It runs locally without a provider.
+The first command prints `peer`. The replay maps the saved votes back to patch identities and matches each candidate’s UTF-8 SHA-256 to its archived grade before scoring. The scope command reconstructs the result on the full eligible list from invariant grades and the verdicts on every pair where the choice mattered. Both commands run locally without a provider.
 
 ## Study design
 
@@ -40,4 +41,10 @@ On every compiler issue, all three drafts shared the same grade. The judge agree
 
 On the discordance panel the judge agreed across orders on five issues. It promoted three passing peers and kept every passing primary, for three rescues and zero regressions. Two of the eight repositories also appeared in the earlier studies, on different issues. The first presentation alone also scored seven. These controls leave the incremental benefit of paying for a second verdict unresolved.
 
-There were 58 fresh judge calls and 50 distinct archived candidate attempts across 21 issues in 19 repositories. The judge cost estimates sum to $3.516840 from observed token usage at the gateway catalog rates. Candidate charges were absent in this archive. End-to-end cost and a direct Astra coding-agent baseline remain unmeasured. No production traffic or default router was changed.
+## Full 38-issue replay
+
+After the initial diagnostic, one eligible discordant pair remained because another issue represented its repository. Two fresh verdicts on that Marimo SQL notebook case kept the passing Opus patch. The prompt, ordering rule, judge and fallback were unchanged. The missing pair's grade direction was inferable from the prior aggregate, and the judge saw only the issue and anonymous patches.
+
+On the frozen 38 eligible issues, 25 of the 29 grade-invariant pairs passed. The rule chose the passing patch on eight of the nine discordant pairs. That gives **33/38**, versus **30/38 for Opus** and **29/38 for Sol**, with three rescues and zero regressions relative to Opus. The best available candidate passed on 34/38. This is a retrospective result on the listed issues. Grade agreement makes 29 selections immaterial to accuracy. The 18 decisions on the nine discordant pairs cost an estimated $1.409392. An online router would need to buy both candidate generations and identify when to judge, so this figure is only the evaluation's marginal judge cost.
+
+Across all phases there were 60 fresh judge calls and 52 distinct archived candidate attempts for the 22 issues actually judged in 19 repositories. The judge cost estimates sum to $3.729168 from observed token usage at the gateway catalog rates. Candidate charges were absent in this archive. End-to-end cost and a direct Astra coding-agent baseline remain unmeasured. No production traffic or default router was changed.

@@ -3,7 +3,7 @@ import hashlib
 import unittest
 from collections import defaultdict
 
-from patch_ballots import DIRECTORY, replay_ballots, selections
+from patch_ballots import DIRECTORY, full_scope, replay_ballots, selections
 from replay import GPT, OPUS, load_runs
 
 
@@ -35,6 +35,11 @@ class PatchBallotTest(unittest.TestCase):
             by_repo.setdefault(issue.rsplit('-', 1)[0], issue)
         self.assertEqual((len(scoped), len(discordant), len(by_repo)), (38, 9, 8))
         self.assertEqual(set(by_repo.values()), coverage['discordance', 'mixed'])
+        report = full_scope(rows, runs, scoped)
+        self.assertEqual((report['gradeInvariant'], report['judgedPairs']), (29, 9))
+        self.assertEqual((report['selected'], report['soloPrimary'], report['soloPeer']), (33, 30, 29))
+        with self.assertRaises(ValueError):
+            full_scope([r for r in rows if r['study'] != 'completion'], runs, scoped)
         self.assertEqual(sum(group['issues'] for group in replay_ballots(rows, runs)), len(rows))
         for invalid in (rows + rows[:1], [dict(rows[0], peer_sha256=rows[0]['primary_sha256'])]):
             with self.assertRaises(ValueError):

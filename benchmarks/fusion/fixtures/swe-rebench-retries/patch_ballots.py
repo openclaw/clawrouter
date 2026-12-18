@@ -57,6 +57,30 @@ def replay_ballots(rows, runs):
     return [{'study': study, 'arm': arm, **totals} for (study, arm), totals in sorted(groups.items())]
 
 
+def full_scope(rows, runs, scope):
+    """Score a frozen scope with recorded judgements only where either choice changes the grade."""
+    issues = set(scope)
+    if not issues or len(issues) != len(scope) or not issues <= runs.keys():
+        raise ValueError('invalid scope')
+    votes = [r for r in rows if r['study'] in ('discordance', 'completion')]
+    voted = {r['issue'] for r in votes}
+    primary = {i: runs[i][OPUS, 0].solved for i in issues}
+    peer = {i: runs[i][GPT, 1].solved for i in issues}
+    different = {i for i in issues if primary[i] != peer[i]}
+    if voted != different or len(votes) != len(voted) or any(r['arm'] != 'mixed' for r in votes):
+        raise ValueError('expected one mixed ballot for every discordant issue')
+    summaries = replay_ballots(votes, runs) if votes else []
+    fixed = sum(primary[i] for i in issues - different)
+    return {
+        'issues': len(issues), 'gradeInvariant': len(issues) - len(different),
+        'invariantPasses': fixed, 'judgedPairs': len(votes), 'judgeCalls': 2 * len(votes),
+        'soloPrimary': sum(primary.values()), 'soloPeer': sum(peer.values()),
+        'selected': fixed + sum(g['selected'] for g in summaries), 'oracle': fixed + len(different),
+        'rescued': sum(g['rescued'] for g in summaries), 'regressed': sum(g['regressed'] for g in summaries),
+        'judgeMicrosOnDiscordances': sum(g['judgeMicros'] for g in summaries),
+    }
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest='command', required=True)
@@ -65,6 +89,7 @@ if __name__ == '__main__':
     select.add_argument('first_vote', choices=VOTES)
     select.add_argument('reverse_vote', choices=VOTES)
     commands.add_parser('replay', help='score the recorded votes against the archived patch grades')
+    commands.add_parser('scope', help='score all scope-eligible issues using the complete discordant ballots')
     args = parser.parse_args()
     if args.command == 'select':
         print(selections(args.first_a, args.first_vote, args.reverse_vote)[3])
@@ -73,4 +98,10 @@ if __name__ == '__main__':
         if excluded:
             raise ValueError('incomplete pinned archive')
         with (DIRECTORY / 'frontier-ballots.csv').open(newline='') as source:
-            print(json.dumps(replay_ballots(csv.DictReader(source), runs), indent=2))
+            rows = list(csv.DictReader(source))
+        if args.command == 'scope':
+            scope = (DIRECTORY / 'frontier-diagnostic-scope.txt').read_text().splitlines()
+            report = full_scope(rows, runs, scope)
+        else:
+            report = replay_ballots(rows, runs)
+        print(json.dumps(report, indent=2))
