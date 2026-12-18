@@ -16,6 +16,8 @@
 
 - Compare mechanically combined frontier patches with solo writers given the same public examples.
 
+- Let the Fusion benchmark skip a reversed judgment when the first vote already settles the patch choice.
+
 - Replay anonymous frontier patch judgments in both presentation orders against their archived grades.
 
 - Measure whether identical submitted patches let a Fusion benchmark skip a third model attempt.
