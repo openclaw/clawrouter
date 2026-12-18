@@ -1,0 +1,30 @@
+{
+  "historicalReason": "invalid_source_anchor",
+  "edits": [
+    {
+      "startLine": 7,
+      "search": "const JSON_PROTO = Object.getPrototypeOf({})",
+      "replace": "const JSON_PROTO = Object.getPrototypeOf({})\n\nfunction defaultIsMergeableObject (value) {\n  return typeof value === 'object' && value !== null && !(value instanceof RegExp) && !(value instanceof Date)\n}",
+      "path": "index.js"
+    },
+    {
+      "startLine": 76,
+      "search": "  function isMergeableObject (value) {\n    return typeof value === 'object' && value !== null && !(value instanceof RegExp) && !(value instanceof Date)\n  }",
+      "replace": "  const customIsMergeableObject = typeof options?.isMergeableObject === 'function'\n    ? options.isMergeableObject\n    : undefined\n\n  const isMergeableObject = customIsMergeableObject || defaultIsMergeableObject",
+      "path": "index.js"
+    },
+    {
+      "startLine": 136,
+      "search": "    if (isPrimitive(source)) {\n      return source\n    } else if (isPrimitiveOrBuiltIn(target)) {",
+      "replace": "    if (isPrimitive(source) || (customIsMergeableObject && !isMergeableObject(source))) {\n      return source\n    } else if (isPrimitiveOrBuiltIn(target) || (customIsMergeableObject && !isMergeableObject(target))) {",
+      "path": "index.js"
+    },
+    {
+      "startLine": 172,
+      "search": "module.exports.deepmerge = deepmergeConstructor",
+      "replace": "module.exports.deepmerge = deepmergeConstructor\nmodule.exports.isMergeableObject = defaultIsMergeableObject",
+      "path": "index.js"
+    }
+  ],
+  "sha256": "65d5810363c44ba46d00624ae9874abe7c97733a683284ff7c7166eeb92eb442"
+}

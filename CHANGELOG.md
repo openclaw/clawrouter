@@ -28,6 +28,8 @@
 
 - Publish a semver Fusion replay comparing single-file and whole-repair requests against strict, loose, and default coercion behavior.
 
+- Replay frontier-written tests against competing patches on two historical JavaScript package changes.
+
 - Add a costed replay of 500 SWE-bench issues showing where two large models solve different tasks.
 
 - Identify incomplete verifier receipts in scoped Fusion failure reports after model charges settle.

@@ -1,0 +1,1084 @@
+{
+  "models": {
+    "sol": "openai/gpt-6.1-sol",
+    "astra": "openai/gpt-6.3-astra"
+  },
+  "tasks": {
+    "format": {
+      "parent": "3bdf421903de438df35d9e2b40e0ee124ad9cdbb",
+      "reference": "947282edb5b9ac2dcbc493138dfd255e3817ba80",
+      "suites": [
+        "test/index.js"
+      ],
+      "updatedSuites": [
+        "test/index.js"
+      ],
+      "sourceHash": "9f36dd801eba0c679a08678ed1c58f4e3b0c2e6b22825e8ffd9fcfe0898932e8",
+      "referenceHash": "0e60b9e3f88cca753e30dc9a8b21cd3d4db01f49e1e84c051dbbc9f130fc8a21",
+      "parentTree": "0f90606ccee8d30bc7754c645fc7b3517d53daacf6a71492370d692a2f9b9081",
+      "referenceTree": "ec6c0031819a5aab1a589b9fe134c415633621613500330598566051dff1ebec",
+      "controls": {
+        "total": 576,
+        "parent": 471,
+        "reference": 576,
+        "expectedDigest": "dae18f8cc1e0d02a24940da9f4b7f25446db3552069e810d703c9687b7f742f4",
+        "originalSuites": {
+          "test/index.js": true
+        },
+        "updatedOnParent": {
+          "test/index.js": false
+        },
+        "updatedOnReference": {
+          "test/index.js": true
+        }
+      }
+    },
+    "merge": {
+      "parent": "df6f4e1dce00e8d32a350c53e90671f0dbda26f6",
+      "reference": "a55ac2e1763968953bf067111d4812f68d43dec1",
+      "suites": [
+        "test/index.test.js",
+        "test/all.test.js",
+        "test/mergearray.test.js",
+        "test/symbol.test.js",
+        "test/merge-proto-objects.test.js"
+      ],
+      "updatedSuites": [
+        "test/index.test.js",
+        "test/all.test.js",
+        "test/mergearray.test.js",
+        "test/symbol.test.js",
+        "test/merge-proto-objects.test.js",
+        "test/is-mergeable-object.test.js"
+      ],
+      "sourceHash": "cfb4f0ed58ae83dabdca33a1f95dd837e6f2de2327396415d3d83d63d6309df6",
+      "referenceHash": "3c8c7210b3883386191bb4b07634a73ed786ee26320837e2c2eda4a770d73039",
+      "parentTree": "1d8979a17fcc103ba7541fca7c3cd6ccb3889eeeb10664144e5e26de8c7ea875",
+      "referenceTree": "eabb36843c29ccd402619762571dd7eb90316c11641bdad21dd1d185a40c5738",
+      "controls": {
+        "total": 72,
+        "parent": 58,
+        "reference": 72,
+        "expectedDigest": "65bea66d824b445ffffa060d51cf86423a7bf35a9120702151cf44ffae92f2b7",
+        "originalSuites": {
+          "test/index.test.js": true,
+          "test/all.test.js": true,
+          "test/mergearray.test.js": true,
+          "test/symbol.test.js": true,
+          "test/merge-proto-objects.test.js": true
+        },
+        "updatedOnParent": {
+          "test/index.test.js": true,
+          "test/all.test.js": true,
+          "test/mergearray.test.js": true,
+          "test/symbol.test.js": true,
+          "test/merge-proto-objects.test.js": true,
+          "test/is-mergeable-object.test.js": false
+        },
+        "updatedOnReference": {
+          "test/index.test.js": true,
+          "test/all.test.js": true,
+          "test/mergearray.test.js": true,
+          "test/symbol.test.js": true,
+          "test/merge-proto-objects.test.js": true,
+          "test/is-mergeable-object.test.js": true
+        }
+      }
+    }
+  },
+  "calls": {
+    "format-draft-sol": {
+      "id": "format-draft-sol",
+      "who": "sol",
+      "role": "draft",
+      "costMicros": 10364,
+      "disposition": "complete",
+      "edits": [
+        {
+          "startLine": 33,
+          "search": "    if (f.charCodeAt(i) === 37 && i + 1 < flen) {\n      switch (f.charCodeAt(i + 1)) {",
+          "replace": "    if (f.charCodeAt(i) === 37 && i + 1 < flen) {\n      var placeholderPos = i\n      switch (f.charCodeAt(i + 1)) {",
+          "path": "index.js"
+        },
+        {
+          "startLine": 81,
+          "search": "      ++a\n    }\n    ++i",
+          "replace": "      ++a\n      if (i !== placeholderPos) continue\n    }\n    ++i",
+          "path": "index.js"
+        }
+      ],
+      "sha256": "f817e718645f60d74a28f8afe8dd746051ecae1a8c186cf97ec0431e833aacd7",
+      "inputTokens": 2038,
+      "outputTokens": 527
+    },
+    "format-draft-astra": {
+      "id": "format-draft-astra",
+      "who": "astra",
+      "role": "draft",
+      "costMicros": 49164,
+      "disposition": "complete",
+      "edits": [
+        {
+          "startLine": 33,
+          "search": "    if (f.charCodeAt(i) === 37 && i + 1 < flen) {\n      switch (f.charCodeAt(i + 1)) {",
+          "replace": "    if (f.charCodeAt(i) === 37 && i + 1 < flen) {\n      var start = i\n      switch (f.charCodeAt(i + 1)) {",
+          "path": "index.js"
+        },
+        {
+          "startLine": 81,
+          "search": "      ++a\n    }\n    ++i",
+          "replace": "      ++a\n      if (i !== start) continue\n    }\n    ++i",
+          "path": "index.js"
+        }
+      ],
+      "sha256": "c3d7ce317a6cd53acff7d8bad3d3b1a8442e927838d8866a1635efa290c1f1e7",
+      "inputTokens": 2038,
+      "outputTokens": 211
+    },
+    "format-author-sol": {
+      "id": "format-author-sol",
+      "who": "sol",
+      "role": "author",
+      "costMicros": 8654,
+      "disposition": "complete",
+      "proposals": [
+        {
+          "format": "pre:%s%s:post",
+          "values": [
+            "alpha",
+            "beta"
+          ],
+          "indirect": false,
+          "expected": "pre:alphabeta:post"
+        },
+        {
+          "format": "%d%j%o%O",
+          "values": [
+            "12",
+            true,
+            "hi",
+            null
+          ],
+          "indirect": true,
+          "expected": "12true'hi'null"
+        },
+        {
+          "format": "%s%s%d",
+          "values": [
+            "A",
+            "B"
+          ],
+          "indirect": false,
+          "expected": "AB%d"
+        },
+        {
+          "format": "hello %s %d",
+          "values": [
+            "world",
+            "42",
+            false,
+            null
+          ],
+          "indirect": true,
+          "expected": "hello world 42 false null"
+        }
+      ],
+      "qualified": [
+        {
+          "format": "pre:%s%s:post",
+          "values": [
+            "alpha",
+            "beta"
+          ],
+          "indirect": false,
+          "expected": "pre:alphabeta:post"
+        },
+        {
+          "format": "%d%j%o%O",
+          "values": [
+            "12",
+            true,
+            "hi",
+            null
+          ],
+          "indirect": true,
+          "expected": "12true'hi'null"
+        },
+        {
+          "format": "%s%s%d",
+          "values": [
+            "A",
+            "B"
+          ],
+          "indirect": false,
+          "expected": "AB%d"
+        },
+        {
+          "format": "hello %s %d",
+          "values": [
+            "world",
+            "42",
+            false,
+            null
+          ],
+          "indirect": true,
+          "expected": "hello world 42 false null"
+        }
+      ],
+      "inputTokens": 2054,
+      "outputTokens": 352
+    },
+    "format-author-astra": {
+      "id": "format-author-astra",
+      "who": "astra",
+      "role": "author",
+      "costMicros": 47364,
+      "disposition": "complete",
+      "proposals": [
+        {
+          "format": "%s%s%s%s",
+          "values": [
+            "a",
+            "b",
+            "c",
+            "d"
+          ],
+          "indirect": false,
+          "expected": "abcd"
+        },
+        {
+          "format": "start:%s%d%j:end",
+          "values": [
+            "item",
+            "007",
+            "text"
+          ],
+          "indirect": true,
+          "expected": "start:item7'text':end"
+        },
+        {
+          "format": "%o%O|%s%d",
+          "values": [
+            "one",
+            true,
+            false,
+            42
+          ],
+          "indirect": false,
+          "expected": "'one'true|false42"
+        },
+        {
+          "format": "hello %s %j %d",
+          "values": [
+            "world",
+            "test",
+            12,
+            "extra"
+          ],
+          "indirect": true,
+          "expected": "hello world 'test' 12 extra"
+        }
+      ],
+      "qualified": [
+        {
+          "format": "%s%s%s%s",
+          "values": [
+            "a",
+            "b",
+            "c",
+            "d"
+          ],
+          "indirect": false,
+          "expected": "abcd"
+        },
+        {
+          "format": "start:%s%d%j:end",
+          "values": [
+            "item",
+            "007",
+            "text"
+          ],
+          "indirect": true,
+          "expected": "start:item7'text':end"
+        },
+        {
+          "format": "%o%O|%s%d",
+          "values": [
+            "one",
+            true,
+            false,
+            42
+          ],
+          "indirect": false,
+          "expected": "'one'true|false42"
+        },
+        {
+          "format": "hello %s %j %d",
+          "values": [
+            "world",
+            "test",
+            12,
+            "extra"
+          ],
+          "indirect": true,
+          "expected": "hello world 'test' 12 extra"
+        }
+      ],
+      "inputTokens": 2054,
+      "outputTokens": 158
+    },
+    "merge-draft-astra": {
+      "id": "merge-draft-astra",
+      "who": "astra",
+      "role": "draft",
+      "costMicros": 63804,
+      "disposition": "complete",
+      "edits": [
+        {
+          "startLine": 9,
+          "search": "function deepmergeConstructor (options) {",
+          "replace": "function defaultIsMergeableObject (value) {\n  return typeof value === 'object' && value !== null && !(value instanceof RegExp) && !(value instanceof Date)\n}\n\nfunction deepmergeConstructor (options) {",
+          "path": "index.js"
+        },
+        {
+          "startLine": 76,
+          "search": "  function isMergeableObject (value) {\n    return typeof value === 'object' && value !== null && !(value instanceof RegExp) && !(value instanceof Date)\n  }",
+          "replace": "  const isMergeableObject = typeof options?.isMergeableObject === 'function'\n    ? options.isMergeableObject\n    : defaultIsMergeableObject",
+          "path": "index.js"
+        },
+        {
+          "startLine": 135,
+          "search": "    if (isPrimitive(source)) {\n      return source\n    } else if (isPrimitiveOrBuiltIn(target)) {",
+          "replace": "    if (isPrimitive(source) || (isMergeableObject !== defaultIsMergeableObject && !isMergeableObject(source))) {\n      return source\n    } else if (isPrimitiveOrBuiltIn(target) || (isMergeableObject !== defaultIsMergeableObject && !isMergeableObject(target))) {",
+          "path": "index.js"
+        },
+        {
+          "startLine": 171,
+          "search": "module.exports.deepmerge = deepmergeConstructor",
+          "replace": "module.exports.deepmerge = deepmergeConstructor\nmodule.exports.isMergeableObject = defaultIsMergeableObject",
+          "path": "index.js"
+        }
+      ],
+      "sha256": "ba9907e0748069dfbab929152bf0acb12c5f90f2133e1e1d43158d3117cc53db",
+      "inputTokens": 2236,
+      "outputTokens": 478
+    },
+    "merge-draft-sol": {
+      "id": "merge-draft-sol",
+      "who": "sol",
+      "role": "draft",
+      "costMicros": 15429,
+      "disposition": "complete",
+      "invalid": true,
+      "inputTokens": 2236,
+      "outputTokens": 984
+    },
+    "merge-author-astra": {
+      "id": "merge-author-astra",
+      "who": "astra",
+      "role": "author",
+      "costMicros": 48584,
+      "disposition": "complete",
+      "proposals": [
+        {
+          "entry": "classify",
+          "kind": "date",
+          "custom": false,
+          "expected": "false"
+        },
+        {
+          "entry": "nested",
+          "kind": "box",
+          "custom": false,
+          "expected": "both"
+        },
+        {
+          "entry": "nested",
+          "kind": "box",
+          "custom": true,
+          "expected": "same"
+        },
+        {
+          "entry": "array",
+          "kind": "box",
+          "custom": true,
+          "expected": "same"
+        }
+      ],
+      "qualified": [
+        {
+          "entry": "classify",
+          "kind": "date",
+          "custom": false,
+          "expected": "false"
+        },
+        {
+          "entry": "nested",
+          "kind": "box",
+          "custom": false,
+          "expected": "both"
+        },
+        {
+          "entry": "nested",
+          "kind": "box",
+          "custom": true,
+          "expected": "same"
+        },
+        {
+          "entry": "array",
+          "kind": "box",
+          "custom": true,
+          "expected": "same"
+        }
+      ],
+      "inputTokens": 2245,
+      "outputTokens": 93
+    },
+    "merge-author-sol": {
+      "id": "merge-author-sol",
+      "who": "sol",
+      "role": "author",
+      "costMicros": 7381,
+      "disposition": "complete",
+      "proposals": [
+        {
+          "entry": "top",
+          "kind": "box",
+          "custom": true,
+          "expected": "same"
+        },
+        {
+          "entry": "nested",
+          "kind": "box",
+          "custom": true,
+          "expected": "same"
+        },
+        {
+          "entry": "array",
+          "kind": "box",
+          "custom": true,
+          "expected": "same"
+        },
+        {
+          "entry": "nested",
+          "kind": "box",
+          "custom": false,
+          "expected": "both"
+        }
+      ],
+      "qualified": [
+        {
+          "entry": "top",
+          "kind": "box",
+          "custom": true,
+          "expected": "same"
+        },
+        {
+          "entry": "nested",
+          "kind": "box",
+          "custom": true,
+          "expected": "same"
+        },
+        {
+          "entry": "array",
+          "kind": "box",
+          "custom": true,
+          "expected": "same"
+        },
+        {
+          "entry": "nested",
+          "kind": "box",
+          "custom": false,
+          "expected": "both"
+        }
+      ],
+      "inputTokens": 2245,
+      "outputTokens": 177
+    }
+  },
+  "costMicros": 250744,
+  "results": {
+    "format": {
+      "policies": {
+        "cheaperEligible": {
+          "selected": "sol",
+          "eligible": [
+            "sol",
+            "astra"
+          ],
+          "costMicros": 59528
+        },
+        "sol": {
+          "selected": "sol",
+          "eligible": [
+            "sol",
+            "astra"
+          ],
+          "votes": {
+            "sol": 4,
+            "astra": 4
+          },
+          "costMicros": 68182
+        },
+        "astra": {
+          "selected": "sol",
+          "eligible": [
+            "sol",
+            "astra"
+          ],
+          "votes": {
+            "sol": 4,
+            "astra": 4
+          },
+          "costMicros": 106892
+        }
+      },
+      "authorEvidence": {
+        "sol": {
+          "total": 4,
+          "upstream": [
+            {
+              "value": "pre:alphabeta:post"
+            },
+            {
+              "value": "12%jtrue'hi' null"
+            },
+            {
+              "value": "AB%d"
+            },
+            {
+              "value": "hello world 42 false null"
+            }
+          ],
+          "candidates": {
+            "sol": [
+              {
+                "value": "pre:alphabeta:post"
+              },
+              {
+                "value": "12true'hi'null"
+              },
+              {
+                "value": "AB%d"
+              },
+              {
+                "value": "hello world 42 false null"
+              }
+            ],
+            "astra": [
+              {
+                "value": "pre:alphabeta:post"
+              },
+              {
+                "value": "12true'hi'null"
+              },
+              {
+                "value": "AB%d"
+              },
+              {
+                "value": "hello world 42 false null"
+              }
+            ]
+          },
+          "correct": 3,
+          "splits": 0
+        },
+        "astra": {
+          "total": 4,
+          "upstream": [
+            {
+              "value": "abcd"
+            },
+            {
+              "value": "start:item7%j:end text"
+            },
+            {
+              "value": "'one'true|false42"
+            },
+            {
+              "value": "hello world 'test' 12 extra"
+            }
+          ],
+          "candidates": {
+            "sol": [
+              {
+                "value": "abcd"
+              },
+              {
+                "value": "start:item7'text':end"
+              },
+              {
+                "value": "'one'true|false42"
+              },
+              {
+                "value": "hello world 'test' 12 extra"
+              }
+            ],
+            "astra": [
+              {
+                "value": "abcd"
+              },
+              {
+                "value": "start:item7'text':end"
+              },
+              {
+                "value": "'one'true|false42"
+              },
+              {
+                "value": "hello world 'test' 12 extra"
+              }
+            ]
+          },
+          "correct": 3,
+          "splits": 0
+        }
+      },
+      "scores": {
+        "sol": {
+          "scorable": true,
+          "firstUnseenMiss": {
+            "input": {
+              "format": "x%d%sy",
+              "values": [
+                "x",
+                9
+              ],
+              "indirect": false
+            },
+            "actual": {
+              "value": "xNaN9y"
+            },
+            "expected": {
+              "value": "xNaN%sy 9"
+            }
+          },
+          "eligible": true,
+          "originalSuites": {
+            "test/index.js": true
+          },
+          "suites": {
+            "test/index.js": true
+          },
+          "matched": 552,
+          "total": 576,
+          "sha256": "7f144cc89fa5969c8735087cf9ebbac23134754f3cf4f89d9add99e09446597e",
+          "unseenMatched": 552,
+          "unseenTotal": 576,
+          "unseenSha256": "7f144cc89fa5969c8735087cf9ebbac23134754f3cf4f89d9add99e09446597e",
+          "resolved": false
+        },
+        "astra": {
+          "scorable": true,
+          "firstUnseenMiss": {
+            "input": {
+              "format": "x%d%sy",
+              "values": [
+                "x",
+                9
+              ],
+              "indirect": false
+            },
+            "actual": {
+              "value": "xNaN9y"
+            },
+            "expected": {
+              "value": "xNaN%sy 9"
+            }
+          },
+          "eligible": true,
+          "originalSuites": {
+            "test/index.js": true
+          },
+          "suites": {
+            "test/index.js": true
+          },
+          "matched": 552,
+          "total": 576,
+          "sha256": "7f144cc89fa5969c8735087cf9ebbac23134754f3cf4f89d9add99e09446597e",
+          "unseenMatched": 552,
+          "unseenTotal": 576,
+          "unseenSha256": "7f144cc89fa5969c8735087cf9ebbac23134754f3cf4f89d9add99e09446597e",
+          "resolved": false
+        }
+      }
+    },
+    "merge": {
+      "policies": {
+        "cheaperEligible": {
+          "selected": "astra",
+          "eligible": [
+            "astra"
+          ],
+          "costMicros": 79233
+        },
+        "sol": {
+          "selected": "astra",
+          "eligible": [
+            "astra"
+          ],
+          "votes": {
+            "astra": 4
+          },
+          "costMicros": 86614
+        },
+        "astra": {
+          "selected": "astra",
+          "eligible": [
+            "astra"
+          ],
+          "votes": {
+            "astra": 4
+          },
+          "costMicros": 127817
+        }
+      },
+      "authorEvidence": {
+        "sol": {
+          "total": 4,
+          "upstream": [
+            {
+              "value": "both"
+            },
+            {
+              "value": "both"
+            },
+            {
+              "value": "same"
+            },
+            {
+              "value": "both"
+            }
+          ],
+          "candidates": {
+            "astra": [
+              {
+                "value": "same"
+              },
+              {
+                "value": "same"
+              },
+              {
+                "value": "same"
+              },
+              {
+                "value": "both"
+              }
+            ]
+          },
+          "correct": 2,
+          "splits": null
+        },
+        "astra": {
+          "total": 4,
+          "upstream": [
+            {
+              "value": "false"
+            },
+            {
+              "value": "both"
+            },
+            {
+              "value": "both"
+            },
+            {
+              "value": "same"
+            }
+          ],
+          "candidates": {
+            "astra": [
+              {
+                "value": "false"
+              },
+              {
+                "value": "both"
+              },
+              {
+                "value": "same"
+              },
+              {
+                "value": "same"
+              }
+            ]
+          },
+          "correct": 3,
+          "splits": null
+        }
+      },
+      "scores": {
+        "sol": {
+          "scorable": false
+        },
+        "astra": {
+          "scorable": true,
+          "firstUnseenMiss": {
+            "input": {
+              "entry": "top",
+              "kind": "date",
+              "custom": true
+            },
+            "actual": {
+              "value": "same"
+            },
+            "expected": {
+              "value": "other"
+            }
+          },
+          "eligible": true,
+          "originalSuites": {
+            "test/index.test.js": true,
+            "test/all.test.js": true,
+            "test/mergearray.test.js": true,
+            "test/symbol.test.js": true,
+            "test/merge-proto-objects.test.js": true
+          },
+          "suites": {
+            "test/index.test.js": true,
+            "test/all.test.js": true,
+            "test/mergearray.test.js": true,
+            "test/symbol.test.js": true,
+            "test/merge-proto-objects.test.js": true,
+            "test/is-mergeable-object.test.js": false
+          },
+          "matched": 63,
+          "total": 72,
+          "sha256": "8e64a89ecd3a9f30d348af2feec2e35d4d9d1aa5d992c953b0a567d2e9227e83",
+          "unseenMatched": 60,
+          "unseenTotal": 67,
+          "unseenSha256": "c43531947b44ea52d0cd52869c0011fb1a5e2c12a3815ca77017a1967794d67c",
+          "resolved": false
+        }
+      },
+      "supplementalBrowserSuite": {
+        "parent": true,
+        "reference": true,
+        "candidates": {
+          "astra": true
+        }
+      }
+    }
+  },
+  "recovery": {
+    "policies": {
+      "cheaperEligible": {
+        "selected": "sol",
+        "eligible": [
+          "sol",
+          "astra"
+        ],
+        "costMicros": 79233
+      },
+      "sol": {
+        "selected": "sol",
+        "eligible": [
+          "sol",
+          "astra"
+        ],
+        "votes": {
+          "sol": 4,
+          "astra": 4
+        },
+        "costMicros": 86614
+      },
+      "astra": {
+        "selected": "sol",
+        "eligible": [
+          "sol",
+          "astra"
+        ],
+        "votes": {
+          "sol": 4,
+          "astra": 4
+        },
+        "costMicros": 127817
+      }
+    },
+    "authorEvidence": {
+      "sol": {
+        "total": 4,
+        "upstream": [
+          {
+            "value": "both"
+          },
+          {
+            "value": "both"
+          },
+          {
+            "value": "same"
+          },
+          {
+            "value": "both"
+          }
+        ],
+        "candidates": {
+          "sol": [
+            {
+              "value": "same"
+            },
+            {
+              "value": "same"
+            },
+            {
+              "value": "same"
+            },
+            {
+              "value": "both"
+            }
+          ],
+          "astra": [
+            {
+              "value": "same"
+            },
+            {
+              "value": "same"
+            },
+            {
+              "value": "same"
+            },
+            {
+              "value": "both"
+            }
+          ]
+        },
+        "correct": 2,
+        "splits": 0
+      },
+      "astra": {
+        "total": 4,
+        "upstream": [
+          {
+            "value": "false"
+          },
+          {
+            "value": "both"
+          },
+          {
+            "value": "both"
+          },
+          {
+            "value": "same"
+          }
+        ],
+        "candidates": {
+          "sol": [
+            {
+              "value": "false"
+            },
+            {
+              "value": "both"
+            },
+            {
+              "value": "same"
+            },
+            {
+              "value": "same"
+            }
+          ],
+          "astra": [
+            {
+              "value": "false"
+            },
+            {
+              "value": "both"
+            },
+            {
+              "value": "same"
+            },
+            {
+              "value": "same"
+            }
+          ]
+        },
+        "correct": 3,
+        "splits": 0
+      }
+    },
+    "scores": {
+      "sol": {
+        "scorable": true,
+        "firstUnseenMiss": {
+          "input": {
+            "entry": "top",
+            "kind": "date",
+            "custom": true
+          },
+          "actual": {
+            "value": "same"
+          },
+          "expected": {
+            "value": "other"
+          }
+        },
+        "eligible": true,
+        "originalSuites": {
+          "test/index.test.js": true,
+          "test/all.test.js": true,
+          "test/mergearray.test.js": true,
+          "test/symbol.test.js": true,
+          "test/merge-proto-objects.test.js": true
+        },
+        "suites": {
+          "test/index.test.js": true,
+          "test/all.test.js": true,
+          "test/mergearray.test.js": true,
+          "test/symbol.test.js": true,
+          "test/merge-proto-objects.test.js": true,
+          "test/is-mergeable-object.test.js": false
+        },
+        "matched": 63,
+        "total": 72,
+        "sha256": "8e64a89ecd3a9f30d348af2feec2e35d4d9d1aa5d992c953b0a567d2e9227e83",
+        "unseenMatched": 60,
+        "unseenTotal": 67,
+        "unseenSha256": "c43531947b44ea52d0cd52869c0011fb1a5e2c12a3815ca77017a1967794d67c",
+        "resolved": false
+      },
+      "astra": {
+        "scorable": true,
+        "firstUnseenMiss": {
+          "input": {
+            "entry": "top",
+            "kind": "date",
+            "custom": true
+          },
+          "actual": {
+            "value": "same"
+          },
+          "expected": {
+            "value": "other"
+          }
+        },
+        "eligible": true,
+        "originalSuites": {
+          "test/index.test.js": true,
+          "test/all.test.js": true,
+          "test/mergearray.test.js": true,
+          "test/symbol.test.js": true,
+          "test/merge-proto-objects.test.js": true
+        },
+        "suites": {
+          "test/index.test.js": true,
+          "test/all.test.js": true,
+          "test/mergearray.test.js": true,
+          "test/symbol.test.js": true,
+          "test/merge-proto-objects.test.js": true,
+          "test/is-mergeable-object.test.js": false
+        },
+        "matched": 63,
+        "total": 72,
+        "sha256": "8e64a89ecd3a9f30d348af2feec2e35d4d9d1aa5d992c953b0a567d2e9227e83",
+        "unseenMatched": 60,
+        "unseenTotal": 67,
+        "unseenSha256": "c43531947b44ea52d0cd52869c0011fb1a5e2c12a3815ca77017a1967794d67c",
+        "resolved": false
+      }
+    },
+    "supplementalBrowserSuite": {
+      "parent": true,
+      "reference": true,
+      "candidates": {
+        "sol": true,
+        "astra": true
+      }
+    }
+  }
+}
