@@ -1,0 +1,581 @@
+{
+  "repository": "https://github.com/BridgeAR/safe-stable-stringify",
+  "revision": "c05878fe6ecce712ca3e40ab59af9b682ed2190d",
+  "parent": "8ed2781eca1f9cbcb15b8f686812ebed70efc2cf",
+  "nodeChecks": [
+    "CommonJS and ESM share the callable export",
+    "require-first",
+    "import-first",
+    "cache eviction and distinct ESM URLs"
+  ],
+  "models": {
+    "luna": "openai/gpt-6-luna",
+    "mistral": "mistral/mistral-small-2603"
+  },
+  "controls": {
+    "seed": "bbfbe8a86674",
+    "reference": "93a79a15f58c",
+    "cache reset": "a923cd65ae92",
+    "Node-only re-export": "b01236e75238"
+  },
+  "attempts": [
+    {
+      "prompt": "initial",
+      "block": 1,
+      "model": "mistral",
+      "scope": "joint",
+      "artifact": "f91573672e4d",
+      "visible": false,
+      "input": 8688,
+      "output": 142,
+      "costMicros": 1389,
+      "uncachedCostMicros": 1389
+    },
+    {
+      "prompt": "initial",
+      "block": 1,
+      "model": "luna",
+      "scope": "consumer",
+      "artifact": "aaa8e29db404",
+      "visible": true,
+      "input": 8340,
+      "output": 266,
+      "costMicros": 1176,
+      "uncachedCostMicros": 967
+    },
+    {
+      "prompt": "initial",
+      "block": 1,
+      "model": "luna",
+      "scope": "joint",
+      "artifact": "5406892856fa",
+      "visible": true,
+      "input": 8381,
+      "output": 573,
+      "costMicros": 1335,
+      "uncachedCostMicros": 1125
+    },
+    {
+      "prompt": "initial",
+      "block": 1,
+      "model": "mistral",
+      "scope": "consumer",
+      "artifact": "b0de0b34d3eb",
+      "visible": false,
+      "input": 8628,
+      "output": 63,
+      "costMicros": 1332,
+      "uncachedCostMicros": 1332
+    },
+    {
+      "prompt": "initial",
+      "block": 2,
+      "model": "mistral",
+      "scope": "consumer",
+      "artifact": "f91573672e4d",
+      "visible": false,
+      "input": 8628,
+      "output": 62,
+      "costMicros": 1332,
+      "uncachedCostMicros": 1332
+    },
+    {
+      "prompt": "initial",
+      "block": 2,
+      "model": "luna",
+      "scope": "joint",
+      "artifact": "8f7c01ef4965",
+      "visible": true,
+      "input": 8381,
+      "output": 617,
+      "costMicros": 393,
+      "uncachedCostMicros": 1147
+    },
+    {
+      "prompt": "initial",
+      "block": 2,
+      "model": "luna",
+      "scope": "consumer",
+      "artifact": "aaa8e29db404",
+      "visible": true,
+      "input": 8340,
+      "output": 284,
+      "costMicros": 226,
+      "uncachedCostMicros": 976
+    },
+    {
+      "prompt": "initial",
+      "block": 2,
+      "model": "mistral",
+      "scope": "joint",
+      "artifact": "86d8a173660c",
+      "visible": false,
+      "input": 8688,
+      "output": 168,
+      "costMicros": 1404,
+      "uncachedCostMicros": 1404
+    },
+    {
+      "prompt": "browser",
+      "block": 1,
+      "model": "mistral",
+      "scope": "joint",
+      "artifact": "5d2b7dbea9ad",
+      "visible": false,
+      "input": 8745,
+      "output": 167,
+      "costMicros": 1412,
+      "uncachedCostMicros": 1412
+    },
+    {
+      "prompt": "browser",
+      "block": 1,
+      "model": "luna",
+      "scope": "consumer",
+      "artifact": "26fa8bb200c1",
+      "visible": true,
+      "input": 8396,
+      "output": 1056,
+      "costMicros": 1578,
+      "uncachedCostMicros": 1368
+    },
+    {
+      "prompt": "browser",
+      "block": 1,
+      "model": "luna",
+      "scope": "joint",
+      "artifact": "1f6eec09a77a",
+      "visible": true,
+      "input": 8437,
+      "output": 1021,
+      "costMicros": 1566,
+      "uncachedCostMicros": 1355
+    },
+    {
+      "prompt": "browser",
+      "block": 1,
+      "model": "mistral",
+      "scope": "consumer",
+      "artifact": "36234a7ad1f9",
+      "visible": false,
+      "input": 8685,
+      "output": 62,
+      "costMicros": 1340,
+      "uncachedCostMicros": 1340
+    },
+    {
+      "prompt": "browser",
+      "block": 2,
+      "model": "mistral",
+      "scope": "consumer",
+      "artifact": "e043233d4dbb",
+      "visible": false,
+      "input": 8685,
+      "output": 62,
+      "costMicros": 1340,
+      "uncachedCostMicros": 1340
+    },
+    {
+      "prompt": "browser",
+      "block": 2,
+      "model": "luna",
+      "scope": "joint",
+      "artifact": "37ab8460cb03",
+      "visible": true,
+      "input": 8437,
+      "output": 1182,
+      "costMicros": 676,
+      "uncachedCostMicros": 1435
+    },
+    {
+      "prompt": "browser",
+      "block": 2,
+      "model": "luna",
+      "scope": "consumer",
+      "artifact": "26fa8bb200c1",
+      "visible": true,
+      "input": 8396,
+      "output": 987,
+      "costMicros": 578,
+      "uncachedCostMicros": 1334
+    },
+    {
+      "prompt": "browser",
+      "block": 2,
+      "model": "mistral",
+      "scope": "joint",
+      "artifact": "cb4e456dcd6c",
+      "visible": false,
+      "input": 8745,
+      "output": 140,
+      "costMicros": 1396,
+      "uncachedCostMicros": 1396
+    }
+  ],
+  "artifacts": {
+    "f91573672e4d": {
+      "files": [
+        null,
+        "6810226bae83"
+      ],
+      "node": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "package": [
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    "aaa8e29db404": {
+      "files": [
+        null,
+        "d3a035b9221f"
+      ],
+      "node": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "package": [
+        true,
+        true,
+        false,
+        true
+      ]
+    },
+    "5406892856fa": {
+      "files": [
+        null,
+        "bfb6559bca2a"
+      ],
+      "node": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "package": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "b0de0b34d3eb": {
+      "files": [
+        null,
+        "83ae3225ba2e"
+      ],
+      "node": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "package": [
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    "8f7c01ef4965": {
+      "files": [
+        null,
+        "d3e817c2809c"
+      ],
+      "node": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "package": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "86d8a173660c": {
+      "files": [
+        null,
+        "3fd7909e9f63"
+      ],
+      "node": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "package": [
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    "5d2b7dbea9ad": {
+      "files": [
+        null,
+        "0bb375459a44"
+      ],
+      "node": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "package": [
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    "26fa8bb200c1": {
+      "files": [
+        null,
+        "60e319f5e146"
+      ],
+      "node": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "package": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "1f6eec09a77a": {
+      "files": [
+        null,
+        "45e3607a63c5"
+      ],
+      "node": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "package": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "36234a7ad1f9": {
+      "files": [
+        null,
+        "1b54a03955e6"
+      ],
+      "node": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "package": [
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    "e043233d4dbb": {
+      "files": [
+        null,
+        "887d71e54cac"
+      ],
+      "node": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "package": [
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    "37ab8460cb03": {
+      "files": [
+        null,
+        "153b765aef93"
+      ],
+      "node": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "package": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "cb4e456dcd6c": {
+      "files": [
+        "cd5b1eade74d",
+        "1b54a03955e6"
+      ],
+      "node": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "package": [
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    "bbfbe8a86674": {
+      "files": [
+        null,
+        null
+      ],
+      "node": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "package": [
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    "93a79a15f58c": {
+      "files": [
+        null,
+        "bf3b5f9ea3fc"
+      ],
+      "node": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "package": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "a923cd65ae92": {
+      "files": [
+        "472e0534e024",
+        "bf3b5f9ea3fc"
+      ],
+      "node": [
+        true,
+        false,
+        false,
+        false
+      ],
+      "package": [
+        false,
+        false,
+        true,
+        true
+      ]
+    },
+    "b01236e75238": {
+      "files": [
+        null,
+        "55beb20fcdd5"
+      ],
+      "node": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "package": [
+        true,
+        true,
+        false,
+        true
+      ]
+    }
+  },
+  "sources": {
+    "6810226bae83": "import cjsModule from '../index.js'\n\nexport const configure = cjsModule.configure\n\nexport const stringify = cjsModule.stringify\nexport default cjsModule\n",
+    "d3a035b9221f": "import cjsModule from '../wrapper.cjs'\n\nexport const configure = cjsModule.configure\n\nexport const stringify = cjsModule\nexport default cjsModule\n",
+    "bfb6559bca2a": "import '../index.js'\n\nconst stringify = globalThis[Symbol.for('safe-stable-stringify@3.0.0')]\n\nexport const configure = stringify.configure\n\nexport { stringify }\nexport default stringify\n",
+    "83ae3225ba2e": "import cjsModule from '../index.js'\n\nexport const configure = cjsModule.configure\n\nexport const stringify = cjsModule.stringify\n\nexport default cjsModule\n",
+    "d3e817c2809c": "import '../index.js'\n\nconst sharedGlobal = globalThis\nconst cjsModule = sharedGlobal[Symbol.for('safe-stable-stringify@3.0.0')]\n\nexport const configure = cjsModule.configure\n\nexport const stringify = cjsModule\nexport default cjsModule\n",
+    "3fd7909e9f63": "import { createRequire } from 'node:module'\nimport cjsModule from '../index.js'\n\nconst require = createRequire(import.meta.url)\nconst { configure } = cjsModule\n\nexport const stringify = cjsModule\nexport { configure }\nexport default cjsModule\n",
+    "0bb375459a44": "import { createRequire } from 'node:module'\n\nconst require = createRequire(import.meta.url)\nconst cjsModule = require('../index.js')\n\nexport const configure = cjsModule.configure\n\nexport const stringify = cjsModule\nexport default cjsModule\n",
+    "60e319f5e146": "import '../index.js'\n\nconst stringify = globalThis[Symbol.for('safe-stable-stringify@3.0.0')]\n\nexport const configure = stringify.configure\nexport { stringify }\nexport default stringify\n",
+    "45e3607a63c5": "import '../index.js'\n\nconst sharedGlobal = globalThis\nconst stringify = sharedGlobal[Symbol.for('safe-stable-stringify@3.0.0')]\n\nexport const configure = stringify.configure\nexport { stringify }\nexport default stringify\n",
+    "1b54a03955e6": "import cjsModule from '../index.js'\n\nexport const configure = cjsModule.configure\n\nexport const stringify = cjsModule.stringify\nexport default cjsModule",
+    "887d71e54cac": "import cjsModule from '../index.js'\n\nexport const configure = cjsModule.configure\n\nexport const stringify = cjsModule\n\nexport default cjsModule\n",
+    "153b765aef93": "import '../index.js'\n\nconst sharedGlobal = /** @type {Record<symbol, typeof import('../index.js').default>} */ (\n  globalThis\n)\n\nconst sharedExport = sharedGlobal[Symbol.for('safe-stable-stringify@3.0.0')]\n\nexport const configure = sharedExport.configure\n\nexport const stringify = sharedExport\nexport default sharedExport\n",
+    "cd5b1eade74d": "'use strict'\n\nrequire('./index.js')\n\nconst sharedGlobal = /** @type {Record<symbol, typeof import('./index.js').default>} */ (\n  globalThis\n)\n\nmodule.exports = sharedGlobal[Symbol.for('safe-stable-stringify@3.0.0')]",
+    "bf3b5f9ea3fc": "import '../index.js'\n\nconst sharedGlobal = /** @type {Record<symbol, typeof import('../index.js').default>} */ (\n  globalThis\n)\n\nexport const stringify = sharedGlobal[Symbol.for('safe-stable-stringify@3.0.0')]\nexport const configure = stringify.configure\nexport default stringify\n",
+    "472e0534e024": "'use strict'\n\ndelete globalThis[Symbol.for('safe-stable-stringify@3.0.0')]\nrequire('./index.js')\n\nconst sharedGlobal = /** @type {Record<symbol, typeof import('./index.js').default>} */ (\n  globalThis\n)\n\nmodule.exports = sharedGlobal[Symbol.for('safe-stable-stringify@3.0.0')]\n",
+    "55beb20fcdd5": "import shared from '../wrapper.cjs'\nexport const stringify = shared\nexport const configure = shared.configure\nexport default shared\n"
+  },
+  "sourceHashes": {
+    "package.json": "c30cea470376522c1ebc22f7927b1b57b7aa112b83656ebd7d19b8647527b475",
+    "index.js": "50cb6ef05a4d9901dc0bcf7c38937d0aad71530b6d05be769eb81711d40fc7b7",
+    "index.d.ts": "2864eada93cbd5c4164b23eb8fea50244a0acf3b6a481516795cb4b5b8be4719",
+    "wrapper.cjs": "73765abf99da1dac3d492dee176dbf459bef43c825c95d0c05099acbbcf6004c",
+    "esm/package.json": "fc4f1e0ce4ec8c242e35cd4167b8fd821a137256aabd6305d45590d990eb1abb",
+    "esm/wrapper.mjs": "bf3b5f9ea3fc7ff9da9aad87e0a7ff599469fc060f9d336fe231ce9310a870f1",
+    "test-modules.js": "58f058bf06f17991ee3ed4eb9e9ce51aabc434033996b7463633c22bb381b79a",
+    "test-fixtures/modules.cjs": "276fbdc8f5d4029da49d05316e0a86c5bbe2156ecb30bc6c6d32e684c172306d",
+    "test-fixtures/consumer.cjs": "659e149f090397c43d9861eab1aec1fa6f2984bb68184712b81676e019b686a0",
+    "test-fixtures/consumer.mjs": "56d260be61bc003f950d40c1fefd1e864d72c342aee493068aea475795184ff2",
+    "test-fixtures/types.cts": "f68fc26f8cbdf5cc72e5840e1285f2fb286771a7983a3113e87588e3ee04b7e5",
+    "test-fixtures/types.mts": "6027ce9f83b031c518a44ed84e2128f545387f514a34ae801786645d7659e518"
+  },
+  "oldEsmWrapper": "import cjsModule from '../index.js'\n\nexport const configure = cjsModule.configure\n\nexport const stringify = cjsModule\nexport default cjsModule\n",
+  "protocol": {
+    "completionTokenLimit": 2048,
+    "responseFormat": "full-file",
+    "lunaReasoningEffort": "medium",
+    "callsPerArm": 1,
+    "providerRetries": 0,
+    "readOnlyInBothArms": [
+      "index.js",
+      "package.json",
+      "esm/package.json"
+    ],
+    "editScopes": {
+      "consumer": [
+        "esm/wrapper.mjs"
+      ],
+      "joint": [
+        "wrapper.cjs",
+        "esm/wrapper.mjs"
+      ]
+    },
+    "instructions": {
+      "initial": "Finish the integration of the ESM entry with the existing version-specific shared export in safe-stable-stringify 3.0.0. The CommonJS entry already returns the callable; importing the package currently does not. Both public package entry points should expose the same callable and configure function in either import order. Preserve existing exports and behavior for separately installed copies and versions. Return every editable file in full.",
+      "browser": "Finish the integration of the ESM entry with the existing version-specific shared export in safe-stable-stringify 3.0.0. The CommonJS entry already returns the callable; importing the package currently does not. Both public package entry points should expose the same callable and configure function in either import order. Preserve existing exports and behavior for separately installed copies and versions. The ESM entry must also bundle for the browser with upstream Rollup, without CommonJS plugins. A Node-passing default import from wrapper.cjs failed this packaging check because Rollup reports that default is not exported. Preserve both package entry points across Node and browser bundling. Return every editable file in full."
+    }
+  }
+}
