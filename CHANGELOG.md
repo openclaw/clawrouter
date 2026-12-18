@@ -14,6 +14,8 @@
 
 - Replay paired frontier Fusion repairs on a Pydantic CLI issue and check the parser state separately from its final output.
 
+- Replay a frontier Fusion case where a browser accepted a repair but the package manager rejected its dependency manifest.
+
 - Report whether a Fusion repair benchmark registered, collected and exercised a named pytest test.
 
 - Report worker-raised Python memory errors and the configured address-space limit in local Fusion benchmark results.
