@@ -8,6 +8,8 @@
 
 ## Unreleased
 
+- Add Cheaper Inference as an experimental Chat Completions gateway with streaming and a dedicated API key.
+
 - Report whether a Fusion repair benchmark registered, collected and exercised a named pytest test.
 
 - Report worker-raised Python memory errors and the configured address-space limit in local Fusion benchmark results.

@@ -7,6 +7,7 @@ separate from deterministic Worker proof.
 
 | ID | Key binding | Base URL | Bundled upstream model |
 | --- | --- | --- | --- |
+| `cheaper-inference` | `CHEAPER_INFERENCE_API_KEY` | `https://api.cheaperinference.com/v1` | `gpt-5.4` |
 | `kilocode` | `KILOCODE_API_KEY` | `https://ai-gateway.kilo.ai/api/v1` | `anthropic/claude-sonnet-4.6` |
 | `requesty` | `REQUESTY_API_KEY` | `https://router.requesty.ai/v1` | `openai/gpt-6-luna` |
 | `vercel-ai-gateway` | `AI_GATEWAY_API_KEY` | `https://ai-gateway.vercel.sh/v1` | `anthropic/claude-sonnet-4.6` |
@@ -21,6 +22,10 @@ gateway using its separate authorized management workflow.
 
 ## Credential and endpoint distinctions
 
+- Select `cheaper-inference/gpt-5.4` for Chat Completions. Native requests use
+  `gpt-5.4`. For other model IDs, use the [authenticated model list](https://github.com/cheaper-inference/docs/blob/main/docs/integrations.md)
+  to check that the account can use `/v1/chat/completions` and streaming.
+  Prices vary by route. The manifest supplies no fixed tariff.
 - Kilo's current primary documentation uses `ai-gateway.kilo.ai/api/v1`, rather
   than the older `api.kilo.ai/api/gateway` declaration in OpenClaw. Its examples
   call the key variable `KILO_API_KEY`; bind that API credential explicitly to
