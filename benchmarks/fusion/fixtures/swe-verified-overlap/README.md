@@ -33,3 +33,17 @@ Download the two linked `per_instance_details.json` files as `opus.json` and `gp
 ```sh
 python3 replay.py opus.json gpt.json
 ```
+
+## Transfer to two newer models
+
+We froze both November policies before reading the February outcomes. Apply them unchanged to the submissions for Opus 4.6 and GPT-5.2 (high) using mini-SWE-agent 2.0.0. The 239 evaluation issues are the same. This measures transfer across model and harness versions.
+
+| Held-out policy | Resolved / 239 | Cost USD |
+| --- | ---: | ---: |
+| GPT-5.2 solo | 169 | 114.69 |
+| GPT first, switch to Opus at 80 calls | 171 | 120.55 |
+| Opus 4.6 solo or strong-first | 181 | 135.64 |
+
+Of the three switches, two rescued issues and zero regressed. The two extra resolutions cost $5.86 in total above GPT alone. Opus alone solved ten more than the switching policy for another $15.08. Across all 500, 335 were solved by both, 43 by Opus alone, 29 by GPT alone and 93 by neither. The per-issue hindsight ceiling was 407/500. The three observed switches are too few to establish a stable gain.
+
+To reproduce this table, append `--transfer opus-feb.json gpt-feb.json` to the command above after saving the two newer submissions. [Opus 4.6 submission data](https://raw.githubusercontent.com/SWE-bench/experiments/40f164d5b8f1d249bf95a6df8b74b577fd8e519d/evaluation/verified/20260217_mini-v2.0.0_claude-4-6-opus/per_instance_details.json) · [GPT-5.2 submission data](https://raw.githubusercontent.com/SWE-bench/experiments/40f164d5b8f1d249bf95a6df8b74b577fd8e519d/evaluation/verified/20260217_mini-v2.0.0_gpt-5-2-high/per_instance_details.json)
