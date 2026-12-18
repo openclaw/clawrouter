@@ -1,0 +1,715 @@
+{
+  "projects": {
+    "fromager": {
+      "issue": "python-wheel-build__fromager-1106",
+      "repo": "python-wheel-build/fromager",
+      "base": "f82c1e64a027060c3e25090f6a4a4d7f4e3d985d",
+      "issue_sha256": "faafe369d2b01aef9caa4f96ddbf4c406a569b0ee49744faa6494c05eccbabe9",
+      "inputs": [
+        {
+          "edges": [
+            [
+              "",
+              "a"
+            ],
+            [
+              "a",
+              "b"
+            ]
+          ],
+          "remove": [
+            "a"
+          ]
+        },
+        {
+          "edges": [
+            [
+              "",
+              "a"
+            ],
+            [
+              "",
+              "b"
+            ],
+            [
+              "a",
+              "c"
+            ],
+            [
+              "b",
+              "c"
+            ]
+          ],
+          "remove": [
+            "a"
+          ]
+        }
+      ],
+      "parent": [
+        {
+          "nodes": [
+            "b"
+          ],
+          "consistent": false
+        },
+        {
+          "nodes": [
+            "b",
+            "c"
+          ],
+          "consistent": true
+        }
+      ],
+      "observations": {
+        "O0": [
+          {
+            "nodes": [],
+            "consistent": true
+          },
+          {
+            "nodes": [
+              "b",
+              "c"
+            ],
+            "consistent": true
+          }
+        ],
+        "O1": [
+          {
+            "nodes": [],
+            "consistent": true
+          },
+          {
+            "nodes": [
+              "b",
+              "c"
+            ],
+            "consistent": true
+          }
+        ],
+        "O2": [
+          {
+            "nodes": [],
+            "consistent": true
+          },
+          {
+            "nodes": [
+              "b",
+              "c"
+            ],
+            "consistent": true
+          }
+        ],
+        "O3": [
+          {
+            "nodes": [],
+            "consistent": true
+          },
+          {
+            "nodes": [
+              "b",
+              "c"
+            ],
+            "consistent": true
+          }
+        ],
+        "O4": [
+          {
+            "nodes": [],
+            "consistent": true
+          },
+          {
+            "nodes": [
+              "b",
+              "c"
+            ],
+            "consistent": true
+          }
+        ],
+        "S0": [
+          {
+            "nodes": [],
+            "consistent": true
+          },
+          {
+            "nodes": [
+              "b",
+              "c"
+            ],
+            "consistent": true
+          }
+        ],
+        "S1": [
+          {
+            "nodes": [],
+            "consistent": true
+          },
+          {
+            "nodes": [
+              "b",
+              "c"
+            ],
+            "consistent": true
+          }
+        ],
+        "S2": [
+          {
+            "nodes": [],
+            "consistent": true
+          },
+          {
+            "nodes": [
+              "b",
+              "c"
+            ],
+            "consistent": true
+          }
+        ],
+        "S3": [
+          {
+            "nodes": [],
+            "consistent": true
+          },
+          {
+            "nodes": [
+              "b",
+              "c"
+            ],
+            "consistent": true
+          }
+        ],
+        "S4": [
+          {
+            "nodes": [],
+            "consistent": true
+          },
+          {
+            "nodes": [
+              "b",
+              "c"
+            ],
+            "consistent": true
+          }
+        ]
+      },
+      "author": {
+        "same": {
+          "model": "openai/gpt-6.3-astra",
+          "request_sha256": "adbfbd88105aa18c57a152aef5886def6c0cb724b8d052faed1f0e9f30a2fd08",
+          "tariff_micros": 50084,
+          "order": [
+            {
+              "production_sha256": "8011bf9bbc7bd3688588febbaf2a3425bb82f64d70422157773d14deef13a375",
+              "arm": "O1"
+            },
+            {
+              "production_sha256": "d2d073b95c297e57b3e2bf9d87711e38c04c6bf75ca4383bf16d597c3db0d050",
+              "arm": "O0"
+            }
+          ],
+          "cases": []
+        },
+        "mixed": {
+          "model": "openai/gpt-6.3-astra",
+          "request_sha256": "27db2f7ecfb5f5ba024a64a1f47745cac8f5a8e051e79957c4dc7a657ad284d4",
+          "tariff_micros": 43844,
+          "order": [
+            {
+              "production_sha256": "c8b278acaa3170175ca5de9557fc912a8d82dcf3f3487afbb7a81c732d2f5218",
+              "arm": "S1"
+            },
+            {
+              "production_sha256": "d2d073b95c297e57b3e2bf9d87711e38c04c6bf75ca4383bf16d597c3db0d050",
+              "arm": "O0"
+            }
+          ],
+          "cases": []
+        }
+      },
+      "proposals": {
+        "O0": {
+          "trajectory": "af9192b1-57ba-4e9c-a2ac-0fb2489cf6e2",
+          "patch_sha256": "d2d073b95c297e57b3e2bf9d87711e38c04c6bf75ca4383bf16d597c3db0d050"
+        },
+        "O1": {
+          "trajectory": "2aae75f6-f2a5-4f54-8ebd-7fe289893e4d",
+          "patch_sha256": "8011bf9bbc7bd3688588febbaf2a3425bb82f64d70422157773d14deef13a375"
+        },
+        "O2": {
+          "trajectory": "ee6584c3-e1ec-41e0-ad09-210ec6ac26b0",
+          "patch_sha256": "670e5aca8c925a0f7b09f625d6b21048fc58756c3d1444485989084a3eaaca83"
+        },
+        "O3": {
+          "trajectory": "c559be2e-0622-4ea7-b815-a36168b7af5c",
+          "patch_sha256": "c6889c9114aebbc7cb62da10f416c8ec77dcefd15dce116424086883a8d78ce1"
+        },
+        "O4": {
+          "trajectory": "423a9236-254e-4eb5-86ba-da1ff26a855c",
+          "patch_sha256": "407ed05efbc03b53f82045c8b15faf174434f4c70628cce53deb66f3395dcc22"
+        },
+        "S0": {
+          "trajectory": "bdcdd4eb-7210-48f7-833a-35a98d8f83ee",
+          "patch_sha256": "761b4c974324f2f1421c520409bf3ce8d24101c1eb519284ceb0924e4e6eb32b"
+        },
+        "S1": {
+          "trajectory": "f2d73b9b-8384-4217-a5ec-1a9c0a0dcf77",
+          "patch_sha256": "c8b278acaa3170175ca5de9557fc912a8d82dcf3f3487afbb7a81c732d2f5218"
+        },
+        "S2": {
+          "trajectory": "70326913-7a8c-41d2-a7a2-4f9068a76dc1",
+          "patch_sha256": "0f9ec2c77b5f5f4cb893509c87e2d61560c17119530231d0d4bf37db30ce5533"
+        },
+        "S3": {
+          "trajectory": "d61359a5-5608-4647-9f8f-e5f21222262e",
+          "patch_sha256": "559f24ed9ff489423baf3af087f1efbb44f9d848d42d38a9184dff3708004c7a"
+        },
+        "S4": {
+          "trajectory": "96ad8297-9a61-4aee-ac58-0657777ce196",
+          "patch_sha256": "75d39ba9f7a69a3f19f69fb6eb18a24929415f109e6dd6a4658e701ef82100a8"
+        }
+      }
+    },
+    "canvasapi": {
+      "issue": "ucfopen__canvasapi-716",
+      "repo": "ucfopen/canvasapi",
+      "base": "77ff5b248603db987e57f11a104767d4b790265a",
+      "issue_sha256": "b4463fa157fea02b9b7b3ddeb6cc64b1a2dc404096fc483125ee05fa961f89fb",
+      "inputs": [
+        {
+          "context": "account",
+          "operation": "helper",
+          "argument": "string",
+          "name": "gradebook"
+        },
+        {
+          "context": "account",
+          "operation": "get",
+          "argument": "feature",
+          "name": "gradebook"
+        },
+        {
+          "context": "account",
+          "operation": "set",
+          "argument": "string",
+          "name": "gradebook"
+        },
+        {
+          "context": "course",
+          "operation": "delete",
+          "argument": "string",
+          "name": "new_quizzes"
+        },
+        {
+          "context": "user",
+          "operation": "set",
+          "argument": "string",
+          "name": "dark_mode"
+        },
+        {
+          "context": "account",
+          "operation": "delete",
+          "argument": "string",
+          "name": "analytics"
+        }
+      ],
+      "parent": [
+        {
+          "error": "TypeError"
+        },
+        {
+          "method": "GET",
+          "path": "accounts/31/features/flags/gradebook"
+        },
+        {
+          "error": "TypeError"
+        },
+        {
+          "error": "TypeError"
+        },
+        {
+          "error": "TypeError"
+        },
+        {
+          "error": "TypeError"
+        }
+      ],
+      "observations": {
+        "O0": [
+          {
+            "value": "gradebook"
+          },
+          {
+            "method": "GET",
+            "path": "accounts/31/features/flags/gradebook"
+          },
+          {
+            "method": "PUT",
+            "path": "accounts/31/features/flags/gradebook"
+          },
+          {
+            "method": "DELETE",
+            "path": "courses/31/features/flags/new_quizzes"
+          },
+          {
+            "method": "PUT",
+            "path": "users/31/features/flags/dark_mode"
+          },
+          {
+            "method": "DELETE",
+            "path": "accounts/31/features/flags/analytics"
+          }
+        ],
+        "O1": [
+          {
+            "value": "gradebook"
+          },
+          {
+            "method": "GET",
+            "path": "accounts/31/features/flags/gradebook"
+          },
+          {
+            "method": "PUT",
+            "path": "accounts/31/features/flags/gradebook"
+          },
+          {
+            "method": "DELETE",
+            "path": "courses/31/features/flags/new_quizzes"
+          },
+          {
+            "method": "PUT",
+            "path": "users/31/features/flags/dark_mode"
+          },
+          {
+            "method": "DELETE",
+            "path": "accounts/31/features/flags/analytics"
+          }
+        ],
+        "O2": [
+          {
+            "value": "gradebook"
+          },
+          {
+            "method": "GET",
+            "path": "accounts/31/features/flags/gradebook"
+          },
+          {
+            "method": "PUT",
+            "path": "accounts/31/features/flags/gradebook"
+          },
+          {
+            "method": "DELETE",
+            "path": "courses/31/features/flags/new_quizzes"
+          },
+          {
+            "method": "PUT",
+            "path": "users/31/features/flags/dark_mode"
+          },
+          {
+            "method": "DELETE",
+            "path": "accounts/31/features/flags/analytics"
+          }
+        ],
+        "O3": [
+          {
+            "value": "gradebook"
+          },
+          {
+            "method": "GET",
+            "path": "accounts/31/features/flags/gradebook"
+          },
+          {
+            "method": "PUT",
+            "path": "accounts/31/features/flags/gradebook"
+          },
+          {
+            "method": "DELETE",
+            "path": "courses/31/features/flags/new_quizzes"
+          },
+          {
+            "method": "PUT",
+            "path": "users/31/features/flags/dark_mode"
+          },
+          {
+            "method": "DELETE",
+            "path": "accounts/31/features/flags/analytics"
+          }
+        ],
+        "O4": [
+          {
+            "value": "gradebook"
+          },
+          {
+            "method": "GET",
+            "path": "accounts/31/features/flags/gradebook"
+          },
+          {
+            "method": "PUT",
+            "path": "accounts/31/features/flags/gradebook"
+          },
+          {
+            "method": "DELETE",
+            "path": "courses/31/features/flags/new_quizzes"
+          },
+          {
+            "method": "PUT",
+            "path": "users/31/features/flags/dark_mode"
+          },
+          {
+            "method": "DELETE",
+            "path": "accounts/31/features/flags/analytics"
+          }
+        ],
+        "S0": [
+          {
+            "value": "gradebook"
+          },
+          {
+            "method": "GET",
+            "path": "accounts/31/features/flags/gradebook"
+          },
+          {
+            "error": "AttributeError"
+          },
+          {
+            "error": "AttributeError"
+          },
+          {
+            "error": "AttributeError"
+          },
+          {
+            "error": "AttributeError"
+          }
+        ],
+        "S1": [
+          {
+            "value": "gradebook"
+          },
+          {
+            "method": "GET",
+            "path": "accounts/31/features/flags/gradebook"
+          },
+          {
+            "error": "AttributeError"
+          },
+          {
+            "error": "AttributeError"
+          },
+          {
+            "error": "AttributeError"
+          },
+          {
+            "error": "AttributeError"
+          }
+        ],
+        "S2": [
+          {
+            "value": "gradebook"
+          },
+          {
+            "method": "GET",
+            "path": "accounts/31/features/flags/gradebook"
+          },
+          {
+            "method": "PUT",
+            "path": "accounts/31/features/flags/gradebook"
+          },
+          {
+            "method": "DELETE",
+            "path": "courses/31/features/flags/new_quizzes"
+          },
+          {
+            "method": "PUT",
+            "path": "users/31/features/flags/dark_mode"
+          },
+          {
+            "method": "DELETE",
+            "path": "accounts/31/features/flags/analytics"
+          }
+        ],
+        "S3": [
+          {
+            "value": "gradebook"
+          },
+          {
+            "method": "GET",
+            "path": "accounts/31/features/flags/gradebook"
+          },
+          {
+            "error": "AttributeError"
+          },
+          {
+            "error": "AttributeError"
+          },
+          {
+            "error": "AttributeError"
+          },
+          {
+            "error": "AttributeError"
+          }
+        ],
+        "S4": [
+          {
+            "value": "gradebook"
+          },
+          {
+            "method": "GET",
+            "path": "accounts/31/features/flags/gradebook"
+          },
+          {
+            "error": "AttributeError"
+          },
+          {
+            "error": "AttributeError"
+          },
+          {
+            "error": "AttributeError"
+          },
+          {
+            "error": "AttributeError"
+          }
+        ]
+      },
+      "author": {
+        "same": {
+          "model": "openai/gpt-6.3-astra",
+          "request_sha256": "4aa1b25a046da9220e07a4bacdef1e9a60e95fc66ac8f66e45993ffbabd6725a",
+          "tariff_micros": 89224,
+          "order": [
+            {
+              "production_sha256": "2988ef30dc8105f719ef8776c1581bc76ca76d1302ae7adafe03a19894261b76",
+              "arm": "O0"
+            },
+            {
+              "production_sha256": "6fa0a7e7bb4f7233e200ff4ab91be4751df3ccf9c99bb9ba2e49dafd9be559a1",
+              "arm": "O1"
+            }
+          ],
+          "cases": []
+        },
+        "mixed": {
+          "model": "openai/gpt-6.3-astra",
+          "request_sha256": "4bb670f07e02b80a583c29a5b4f97ea74e5c5ff3ff460ebaa7018bec528fb9e3",
+          "tariff_micros": 76904,
+          "order": [
+            {
+              "production_sha256": "2988ef30dc8105f719ef8776c1581bc76ca76d1302ae7adafe03a19894261b76",
+              "arm": "O0"
+            },
+            {
+              "production_sha256": "e1f32abfd32479aa912dd40141c23f25870b7e208f462cdb609449be9925eff1",
+              "arm": "S1"
+            }
+          ],
+          "cases": [
+            {
+              "input": {
+                "context": "account",
+                "operation": "set",
+                "argument": "string",
+                "name": "gradebook"
+              },
+              "expected": {
+                "method": "PUT",
+                "path": "accounts/31/features/flags/gradebook"
+              },
+              "reason": "Setting a flag by string must use the receiver's account context rather than accessing parent attributes on the string.",
+              "control": false,
+              "index": 2,
+              "accepted": true
+            },
+            {
+              "input": {
+                "context": "course",
+                "operation": "delete",
+                "argument": "string",
+                "name": "new_quizzes"
+              },
+              "expected": {
+                "method": "DELETE",
+                "path": "courses/31/features/flags/new_quizzes"
+              },
+              "reason": "Deleting a flag by string must resolve the course context from the receiver; accepting the string in the helper alone is insufficient.",
+              "control": false,
+              "index": 3,
+              "accepted": true
+            },
+            {
+              "input": {
+                "context": "user",
+                "operation": "set",
+                "argument": "string",
+                "name": "dark_mode"
+              },
+              "expected": {
+                "method": "PUT",
+                "path": "users/31/features/flags/dark_mode"
+              },
+              "reason": "A raw feature name is valid for updates in user context and must produce a user-scoped request without requiring a Feature object.",
+              "control": false,
+              "index": 4,
+              "accepted": true
+            },
+            {
+              "input": {
+                "context": "account",
+                "operation": "delete",
+                "argument": "string",
+                "name": "analytics"
+              },
+              "expected": {
+                "method": "DELETE",
+                "path": "accounts/31/features/flags/analytics"
+              },
+              "reason": "Account-scoped deletion must accept the feature name directly and obtain the parent ID from the flag rather than the string.",
+              "control": false,
+              "index": 5,
+              "accepted": true
+            }
+          ]
+        }
+      },
+      "proposals": {
+        "O0": {
+          "trajectory": "5f16f741-9147-4182-9ced-d41f5c6c2ae0",
+          "patch_sha256": "cc59714f62d4f6ce483b8090210932c388bd1b025e1afdcce2376cdd9abd7492"
+        },
+        "O1": {
+          "trajectory": "69fa32ff-7ac5-4909-9849-673aa7f46125",
+          "patch_sha256": "f0db0dde9af33f48064c919062b61ce60a9efd5c1bfc6871aee46a1750304487"
+        },
+        "O2": {
+          "trajectory": "f1eb5c90-9c4a-4370-8d5e-ff4eeda3ea76",
+          "patch_sha256": "0d32084bc1978b2c393cb4ea5b7aa28280c1d5cd45e2a30ae5a3fea72d640a05"
+        },
+        "O3": {
+          "trajectory": "13be8a3f-fe7a-4871-80bb-2fb87188aa84",
+          "patch_sha256": "922d4c75217543e7631942c450ba0b325d504fe1fe20f708b4ea90292a55b87c"
+        },
+        "O4": {
+          "trajectory": "d76bc171-98d8-4bb3-81bb-87ec5ca21a2c",
+          "patch_sha256": "64f2002791a14af82104c4b39e61a2c004efe806d62366924d95a645dcc3f34a"
+        },
+        "S0": {
+          "trajectory": "132fa221-e2e6-47c0-ad8c-770ce84d49ba",
+          "patch_sha256": "74e1686af3615c3880598223913f24029764a839543704a09ebbfc50867a3350"
+        },
+        "S1": {
+          "trajectory": "9c4e9c72-d81e-4025-8da7-9e464c51e5ec",
+          "patch_sha256": "e1f32abfd32479aa912dd40141c23f25870b7e208f462cdb609449be9925eff1"
+        },
+        "S2": {
+          "trajectory": "9471e4d0-8a4c-4c26-bb81-56302af2b2d1",
+          "patch_sha256": "3f7018270be8578f657ec2b0f400f46e1bd7412f186d309b44451f7a213c6e79"
+        },
+        "S3": {
+          "trajectory": "54dc29b3-a8d9-4bbf-8f40-24f0063befa9",
+          "patch_sha256": "0836e049b33262062f66e90d4d4741336d8e1e9300d75737d4a5cc531270dae9"
+        },
+        "S4": {
+          "trajectory": "76573a1a-d4b2-48a5-a09f-25db55d723ae",
+          "patch_sha256": "b49418bb4043cef243e044f1618af7e72f0a71422ef5ad752cbb64f7cb78a42f"
+        }
+      }
+    }
+  }
+}

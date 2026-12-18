@@ -1,0 +1,33 @@
+{
+  "instruction": "You are the independent test author for a Python library. You see two anonymous proposed patches, the exact public issue and two existing tests that tie. Find up to four small, distinct input cases that are likely to separate these implementations in observable behavior. Read each patch and trace the public interface. Predict the correct outcome from the public issue or unchanged library contract independently of the patch you prefer. Use only the supplied declarative input and expected-result schema. For each case provide exactly input, expected, and a short reason identifying the contract and the distinction. Do not repeat an existing case. If a distinction is ambiguous or unsupported, omit it. You may abstain with an empty list. Return exactly a JSON object {\"cases\":[...]} without markdown. No executable code or patch recommendations.",
+  "schemas": {
+    "fromager": "input has exactly edges (ordered array of 1-24 [parent,child] name pairs) and remove (1-6 deletion names); or chain (integer 1-1500) and remove. Parent empty string is the graph root; introduce each parent before adding its child, lowercase names start with a letter, no punctuation. Multiple parents and duplicate edges are supported; use an acyclic graph. chain N creates root -> n0 -> ... -> n{N-1}. All packages at version 1. The result contains nodes (lexicographically sorted remaining names, excluding root) and consistent (all in-memory incoming/outgoing edges correspond and the serialized graph has exactly the surviving nodes). The public contract removes the named node and descendants losing their last parent, preserving still-referenced nodes and edge consistency. Use expected {\"nodes\":[...],\"consistent\":true}.",
+    "canvasapi": "input has exactly context (account, course, user), operation (helper, get, set, delete), argument (string, feature, integer, none), name (string up to 48 chars). Receiver is an existing object in that context with ID 31. A Feature has name, display_name, applies_to and its context ID. A FeatureFlag has context_type, context_id, state, and feature. A double captures the library's (method,path) without performing I/O. For helper, return expected {\"value\":...}; for successful API endpoint, expected {\"method\":...,\"path\":...}; for invalid input, expected {\"error\":\"TypeError\"} only when the unchanged parent rejects the type under that operation. Use simple nonempty ASCII path names for endpoint calls. Raw string or Feature are valid inputs named in the issue."
+  },
+  "max_completion_tokens": 2500,
+  "reasoning_effort": "medium",
+  "baseline_expected": {
+    "fromager": [
+      {
+        "nodes": [],
+        "consistent": true
+      },
+      {
+        "nodes": [
+          "b",
+          "c"
+        ],
+        "consistent": true
+      }
+    ],
+    "canvasapi": [
+      {
+        "value": "gradebook"
+      },
+      {
+        "method": "GET",
+        "path": "accounts/31/features/flags/gradebook"
+      }
+    ]
+  }
+}

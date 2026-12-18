@@ -8,6 +8,8 @@
 
 ## Unreleased
 
+- Replay whether a frontier test author can distinguish two repairs after their initial behavior checks tie.
+
 - Compare the issue Fusion workers actually received with the benchmark release, and replay shared SQLFluff repair checks.
 
 - Replay a larger-model Fusion experiment that varied the repair feedback and access to peer drafts on a nested parser issue.
