@@ -3,6 +3,7 @@ import {mkdir, readFile, realpath, rename, stat, writeFile} from 'node:fs/promis
 import {dirname, isAbsolute, resolve, sep} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {readScopedRepairResume} from './fusion-scoped-repair-resume.mjs';
+import {MAX_REVIEW_CONTEXT_BYTES} from './fusion-candidate-context.mjs';
 import {SpendLedger} from './fusion-agent-benchmark.mjs';
 import {createGatewayCatalogPricing} from './fusion-gateway-pricing.mjs';
 import {createGatewayMessagesPricing} from './fusion-gateway-messages-pricing.mjs';
@@ -208,14 +209,14 @@ function validateConfig(config) {
       || mentor.editFormat !== undefined && !['anchored', 'line-range', 'full-file'].includes(mentor.editFormat)
       || editFormat === 'full-file' && mentor.revisionContextLines !== undefined && mentor.revisionContextLines !== null
       || mentor.maxRevisionContextBytes !== undefined && mentor.maxRevisionContextBytes !== null
-        && !integer(mentor.maxRevisionContextBytes, 512, 131072)
+        && !integer(mentor.maxRevisionContextBytes, 512, MAX_REVIEW_CONTEXT_BYTES)
       || mentor.revisionContextLines !== undefined && mentor.revisionContextLines !== null
         && (!integer(mentor.revisionContextLines, 0, 20) || config.options?.relocateUniqueSearch === true)
       || mentor.retainVerifiedOnCreditError !== undefined && typeof mentor.retainVerifiedOnCreditError !== 'boolean'
       || mentor.relocateUniqueFindingQuotes !== undefined && typeof mentor.relocateUniqueFindingQuotes !== 'boolean'
       || mentor.normalizeFindingIndentation !== undefined && typeof mentor.normalizeFindingIndentation !== 'boolean'
       || mentor.contextMode !== undefined && !['changed-regions', 'prefer-full-after', 'full-after-only'].includes(mentor.contextMode)
-      || mentor.maxContextBytes !== undefined && !integer(mentor.maxContextBytes, 512, 131072)
+      || mentor.maxContextBytes !== undefined && !integer(mentor.maxContextBytes, 512, MAX_REVIEW_CONTEXT_BYTES)
       || mentor.maxCompletionTokens !== undefined && !integer(mentor.maxCompletionTokens, 1, 32768)
       || mentor.maxMentorCompletionTokens !== undefined && mentor.maxMentorCompletionTokens !== null
         && !integer(mentor.maxMentorCompletionTokens, 1, 32768)

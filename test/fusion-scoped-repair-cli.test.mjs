@@ -1533,7 +1533,7 @@ test('CLI rejects invalid finding windows before output or spending', async t =>
 });
 
 test('CLI rejects invalid revision caps before output or spending', async t => {
-  for (const value of [511, 131073, '8192', 8192.5]) {
+  for (const value of [511, 262145, '8192', 8192.5]) {
     const f = await mentorFixture(t);
     f.config.mentor.maxRevisionContextBytes = value;
     await writeJson(f.configPath, f.config);
@@ -2563,4 +2563,30 @@ test('sequential command-line execution reserves each HTTP call after the prior 
   assert.equal(summary.stageCount, 2);
   assert.equal(summary.costMicros, 40);
   assert.equal(requests.length, 2);
+});
+
+test('CLI forwards explicitly raised review and revision caps', async t => {
+  const f = await mentorFixture(t), calls = [];
+  f.config.mentor.maxContextBytes = 262144;
+  f.config.mentor.maxRevisionContextBytes = 262144;
+  await writeJson(f.configPath, f.config);
+  const summary = await runScopedRepairFromConfig({...f, fetcher: mentorFetcher((body, name) => {
+    if (name === 'grounded_review') return mentorResponse(body, {findings: [
+      {path: 'a.txt', startLine: 1, quote: 'fixed', reason: 'Use the better form.'},
+    ]});
+    return mentorResponse(body, {edits: [{path: 'a.txt', startLine: 1, search: 'fixed\n', replace: 'better\n'}]});
+  }, calls)});
+  assert.equal(summary.passed, true);
+  assert.equal(calls.length, 4);
+  const result = await json(join(f.outputDirectory, 'result.json'));
+  assert.equal(result.mentor.context.maxBytes, 262144);
+  assert.equal(result.mentor.revisionContext.maxBytes, 262144);
+});
+
+test('CLI rejects review caps above the raised limit before spending', async t => {
+  const f = await mentorFixture(t);
+  f.config.mentor.maxContextBytes = 262145;
+  await writeJson(f.configPath, f.config);
+  await assert.rejects(runScopedRepairFromConfig({...f, fetcher: () => assert.fail('no dispatch')}), /invalid_scoped_config/);
+  await assert.rejects(readFile(join(f.outputDirectory, 'ledger.json')), /ENOENT/);
 });

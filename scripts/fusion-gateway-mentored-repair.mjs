@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {isAbsolute} from 'node:path';
 import {anchoredSourceLines, anchoredSources, applyAnchoredEdits, completeAnchoredIndentation, createAnchoredEditSchema} from './fusion-anchored-edits.mjs';
 import {createLineEditSchema, resolveLineEdits} from './fusion-line-edits.mjs';
-import {boundedCandidateReviewContext} from './fusion-candidate-context.mjs';
+import {boundedCandidateReviewContext, MAX_REVIEW_CONTEXT_BYTES} from './fusion-candidate-context.mjs';
 import {verificationOutcome} from './fusion-gateway-scoped-repair.mjs';
 import {createGatewayWorkerInvoker, drainGatewayWorkers} from './fusion-gateway-workers.mjs';
 import {hasNativeSafetyNotice} from './fusion-native-provider.mjs';
@@ -99,7 +99,7 @@ export async function runGatewayMentoredRepair({transport, pricing, ledger, tria
     || typeof retainVerifiedOnCreditError !== 'boolean'
     || typeof normalizeFindingIndentation !== 'boolean' || typeof relocateUniqueFindingQuotes !== 'boolean'
     || maxRevisionContextBytes !== null && (!Number.isSafeInteger(maxRevisionContextBytes)
-      || maxRevisionContextBytes < 512 || maxRevisionContextBytes > 131072)
+      || maxRevisionContextBytes < 512 || maxRevisionContextBytes > MAX_REVIEW_CONTEXT_BYTES)
     || revisionContextLines !== null && (!Number.isSafeInteger(revisionContextLines) || revisionContextLines < 0
       || revisionContextLines > 20 || relocateUniqueSearch)
     || !['anchored', 'line-range', 'full-file'].includes(editFormat) || typeof preserveLineBoundaries !== 'boolean'

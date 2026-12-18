@@ -145,3 +145,15 @@ test('current-only context refuses source overflow instead of omitting unchanged
   assert.deepEqual(result.coverage.omittedUnchangedPaths, []);
   assert.ok(result.requiredBytes > 512);
 });
+
+test('complete candidate views can explicitly exceed 128 KiB without truncation', () => {
+  const original = [file('old\n' + '// preserved\n'.repeat(12000))];
+  const candidate = [file(original[0].content.replace('old', 'new'))];
+  const bounded = boundedCandidateReviewContext(original, candidate, {contextMode: 'full-after-only', maxBytes: 131072});
+  assert.equal(bounded.status, 'too-large');
+  const full = boundedCandidateReviewContext(original, candidate, {contextMode: 'full-after-only', maxBytes: 262144});
+  assert.equal(full.status, 'ready');
+  assert(full.bytes > 131072);
+  assert.equal(full.context.files[0].after.numberedContent.split('\n').map(line => line.slice(line.indexOf('|') + 1)).join('\n'), candidate[0].content);
+  assert.throws(() => boundedCandidateReviewContext(original, candidate, {maxBytes: 262145}), /invalid_review_context_limit/);
+});

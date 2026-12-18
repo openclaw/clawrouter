@@ -120,7 +120,7 @@ cannot authorize a further paid repair. Unique-search relocation is incompatible
 with this mode; use the displayed absolute coordinates. Other defaults and
 provider-error behavior are unchanged.
 
-Set `maxRevisionContextBytes` (512–131072) to bound the complete revision request
+Set `maxRevisionContextBytes` (512–262144) to bound the complete revision request
 independently of the critic's `maxContextBytes`. For example, a 32768-byte critic
 can diagnose a full candidate while an 8192-byte revision cap keeps the small
 worker request bounded. Both request and transformed wire sizes must fit before
@@ -203,3 +203,8 @@ no index. The diagnostic contains no path, source quote, or reviewer prose.
 The whole review remains rejected if any finding fails. No revision or retry is
 dispatched by this diagnostic, and the reviewer call remains accounted. A
 previously verified candidate stays available; a failed candidate stays failed.
+
+Review and revision caps can be explicitly raised to 262144 bytes for complete
+candidates that exceed 128 KiB after numbering and request serialization. The
+default review cap remains 32768 bytes. The transport must allow the resulting
+wire request too; each request is still checked and reserved before dispatch.

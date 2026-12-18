@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 
+export const MAX_REVIEW_CONTEXT_BYTES = 256 * 1024;
+
 function filesByPath(files) {
   assert.ok(Array.isArray(files), 'candidate_files_required');
   const map = new Map();
@@ -43,7 +45,7 @@ function lineWindow(source, offset, length, contextLines) {
 /** Complete changed-region context or an explicit abstention; never truncate it. */
 export function boundedCandidateReviewContext(original, candidate, {maxBytes = 32768, contextLines = 3, contextMode = 'changed-regions'} = {}) {
   assert.ok(['changed-regions', 'prefer-full-after', 'full-after-only'].includes(contextMode), 'invalid_review_context_mode');
-  assert.ok(Number.isSafeInteger(maxBytes) && maxBytes >= 512 && maxBytes <= 131072, 'invalid_review_context_limit');
+  assert.ok(Number.isSafeInteger(maxBytes) && maxBytes >= 512 && maxBytes <= MAX_REVIEW_CONTEXT_BYTES, 'invalid_review_context_limit');
   assert.ok(Number.isSafeInteger(contextLines) && contextLines >= 0 && contextLines <= 20, 'invalid_review_context_lines');
   const before = filesByPath(original), after = filesByPath(candidate);
   assert.ok(before.size > 0 && before.size <= 8, 'invalid_review_source_count');
