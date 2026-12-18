@@ -32,6 +32,8 @@
 
 - Compare mechanically combined frontier patches with solo writers given the same public examples.
 
+- Compare what each frontier patch repairs or preserves when both fail a SWE-bench Verified issue.
+
 - Replay frontier repairs against the user's dataclass examples, existing repository tests and the published benchmark.
 
 - Let the Fusion benchmark skip a reversed judgment when the first vote already settles the patch choice.
