@@ -261,6 +261,11 @@ start at the edit's declared line number and increase consecutively, and the
 stripped text must match that exact position in the frozen source. Literal
 source text that already matches is preserved. Replacement bytes are unchanged.
 
+A single separator space after each copied label can also be removed when
+that is necessary for an exact match. Label-only removal is tried first, so
+real source indentation is preserved. This does not trim arbitrary whitespace
+or search for another source location.
+
 This library option defaults to `false`. It runs before optional indentation
 completion and records the number of recovered searches in each admission's
 `recoveredSearchLabels` field. Incorrect numbers, missing lines and changed

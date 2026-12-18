@@ -339,9 +339,9 @@ test('completed worker recovery still requires every expected assertion', async 
   assert.equal(state.requests.length, 2);
 });
 
-test('search-label recovery is opt-in and does not change requests or add model calls', async () => {
+for (const separator of ['', ' ']) test('search-label recovery is opt-in without extra calls, separator ' + JSON.stringify(separator), async () => {
   const answer = request => response(JSON.stringify({ edits: request.prompt.editableFiles.map(file =>
-    ({ ...edit(file.path), search: '1|broken' })) }));
+    ({ ...edit(file.path), search: '1|' + separator + 'broken' })) }));
   const disabled = setup({ answer }), enabled = setup({ answer });
   const rejected = await runGatewayScopedRepair({ ...disabled.config, initialOnly: true });
   const accepted = await runGatewayScopedRepair({ ...enabled.config, initialOnly: true, recoverSearchLabels: true });
@@ -373,9 +373,9 @@ test('search-label recovery composes with exact leading-indentation completion',
     recoverSearchLabels: true, completeLineIndentation: true })).passed, true);
 });
 
-test('search labels are checked against the current candidate during worker repair', async () => {
+for (const separator of ['', ' ']) test('search labels match the current candidate during worker repair, separator ' + JSON.stringify(separator), async () => {
   const state = workerRepairSetup({repair: () => response(JSON.stringify({edits: [
-    {path: 'first.js', startLine: 1, search: '1|bad-first', replace: 'fixed'},
+    {path: 'first.js', startLine: 1, search: '1|' + separator + 'bad-first', replace: 'fixed'},
   ]}))});
   const result = await runGatewayScopedRepair({ ...state.config, recoverSearchLabels: true,
     repairWorkerOnCompileFailure: true, workerRepairSource: 'candidate' });

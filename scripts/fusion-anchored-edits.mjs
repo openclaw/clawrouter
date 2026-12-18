@@ -124,8 +124,12 @@ export function recoverAnchoredSearchLabels({ task, originals, expectedDigests, 
       stripped.push(line.slice(prefix.length));
     }
     if (stripped.length !== searched.length) continue;
-    const search = stripped.join('');
-    if (!search || file.content.slice(start, start + search.length) !== search) continue;
+    let search = stripped.join('');
+    if (!search || file.content.slice(start, start + search.length) !== search) {
+      // A copied display label may include one separator space before the source.
+      search = stripped.map(line => line.startsWith(' ') ? line.slice(1) : line).join('');
+      if (!search || file.content.slice(start, start + search.length) !== search) continue;
+    }
     edit.search = search;
     recoveredSearchLabels.push(index);
   }
