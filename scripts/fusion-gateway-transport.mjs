@@ -63,7 +63,7 @@ export function createGatewayTransport({ baseUrl, apiKey, fetcher = fetch,
       || body.reasoning_effort !== undefined && !['none', 'minimal', 'low', 'medium', 'high', 'xhigh'].includes(body.reasoning_effort)
       || body.response_format !== undefined && (!object(body.response_format)
         || !['text', 'json_object', 'json_schema'].includes(body.response_format.type))) throw new Error('invalid_gateway_request');
-    const wire = { ...body, stream: false, n: 1 };
+    const wire = { ...body, stream: false };
     if (outputTokenField === 'max_tokens') {
       wire.max_tokens = wire.max_completion_tokens;
       delete wire.max_completion_tokens;

@@ -23,7 +23,7 @@ test('prepares immutable snapshots without dispatch; sends ordinary gateway chat
   const result = await transport.send(prepared);
   const [url, options] = calls[0], sent = JSON.parse(options.body);
   assert.equal(url, 'https://router.example/v1/chat/completions');
-  assert.deepEqual(sent, { ...request(), stream: false, n: 1 });
+  assert.deepEqual(sent, { ...request(), stream: false });
   assert.equal(options.redirect, 'error');
   assert.equal(options.headers.authorization, 'Bearer test-key');
   assert.equal(prepared.requestBytes, Buffer.byteLength(options.body));

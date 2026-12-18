@@ -6,6 +6,8 @@
 
 ## Unreleased
 
+- Allow Fusion benchmarks to call chat models that reject an explicit choice count.
+
 - Skip byte-identical Fusion donor edits so they do not consume verification slots or receive contribution credit.
 
 - Replay seven Fusion repair and solo attempts on semver prerelease ranges, with an exact membership check that separates two passing patches.
