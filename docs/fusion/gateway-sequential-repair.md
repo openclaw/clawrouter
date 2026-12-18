@@ -5,6 +5,9 @@ spend ledger and scoped edit admission. Each stage owns one editable file. All
 other editable files are read-only context, including the actual output of prior
 verified stages. External context files stay read-only throughout.
 
+Use the [optional sequential fallback wrapper](sequential-fallback.md) when a
+conclusive rejection should permit one fresh whole-task model call.
+
 Provide the usual `transport`, `pricing`, `ledger`, `trialId`, `task`, `originals`
 and `expectedDigests`, plus an ordered `stages` array and a native `verify`
 callback. Every editable path must occur exactly once in the stage list.

@@ -64,6 +64,8 @@
 
 - Connect ordered Fusion workers to gateway admission, per-stage verification and the spend ledger.
 
+- Let verified sequential Fusion jobs opt into one fresh whole-task fallback with a shared budget and deadline.
+
 - Clarify that Fusion handoff verification must check the new stage behavior as well as existing regressions.
 
 - Document three paired Fusion repair runs comparing joint drafts with scoped workers, including fallback costs and held-out verification.
