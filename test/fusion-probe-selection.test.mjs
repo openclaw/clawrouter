@@ -58,6 +58,66 @@ test('unique behavioral witness selects a draft without a judge or fallback', as
   for (const value of ['private probe', 'private output', 'private assertion', 'private candidate source']) assert.ok(!JSON.stringify(trace).includes(value));
 });
 
+test('mixed probes compare a cheap and strong draft using the strong author', async () => {
+  const f = fixture([failed, passed, failed]);
+  const result = await runProbeSelection(task, 'image', 'mixed', config, f.invoke, { ...f.dependencies, mixed: true });
+  assert.deepEqual(f.calls.map(c => c.role), [models.cheap, models.strong, models.strong]);
+  assert.match(f.calls[2].body.messages[0].content, /where they behave differently/);
+  assert.equal(result.probeSelection.selectedCandidate, 1);
+  assert.equal(result.probeSelection.retainedStrongDraft, false);
+  assert.deepEqual(result.files, source('private candidate source 1'));
+});
+
+for (const [label, observations, retained] of [
+  ['both pass', [failed, passed, passed], true],
+  ['both fail', [failed, failed, failed], false],
+  ['no baseline reproduction', [passed, passed, failed], false],
+  ['invalid execution', [failed, invalid, passed], false],
+]) test(`mixed probe fallback when ${label}`, async () => {
+  const f = fixture(observations);
+  const result = await runProbeSelection(task, 'image', 'mixed', config, f.invoke, { ...f.dependencies, mixed: true });
+  assert.equal(result.probeSelection.selectedCandidate, null);
+  assert.equal(result.probeSelection.retainedStrongDraft, retained);
+  assert.equal(result.escalated, !retained);
+  assert.equal(result.turns, retained ? 3 : 4);
+  assert.deepEqual(result.files, source(retained ? 'private candidate source 2' : 'fallback'));
+});
+
+test('mixed selection retains the public-passing strong draft on explicit author abstention', async () => {
+  const f = fixture();
+  const invoke = async (...args) => {
+    const response = await f.invoke(...args);
+    response.choices[0].message.content = JSON.stringify({ probe: '' });
+    return response;
+  };
+  const result = await runProbeSelection(task, 'image', 'mixed', config, invoke, { ...f.dependencies, mixed: true });
+  assert.deepEqual(f.calls.map(c => c.role), [models.cheap, models.strong, models.strong]);
+  assert.equal(result.probeSelection.outcome, 'author_abstained');
+  assert.equal(result.probeSelection.retainedStrongDraft, true);
+  assert.equal(result.probeSelection.selectedCandidate, null);
+  assert.deepEqual(result.probeSelection.observations, []);
+  assert.deepEqual(result.files, source('private candidate source 2'));
+});
+
+test('matching mixed drafts use two calls and malformed abstention still falls back', async () => {
+  const duplicate = fixture(), draft = duplicate.dependencies.draft;
+  const result = await runProbeSelection(task, 'image', 'mixed', config, duplicate.invoke, {
+    ...duplicate.dependencies, mixed: true, draft: async (...args) => ({ ...await draft(...args), files: source('same') }),
+  });
+  assert.deepEqual(duplicate.calls.map(c => c.role), [models.cheap, models.strong]);
+  assert.equal(result.probeSelection.outcome, 'duplicate_candidates');
+  assert.equal(result.probeSelection.retainedStrongDraft, true);
+  const malformed = fixture();
+  const invalid = await runProbeSelection(task, 'image', 'mixed', config, async (...args) => {
+    const response = await malformed.invoke(...args);
+    response.choices[0].message.content = '{"probe":"","error":"unusable output"}';
+    return response;
+  }, { ...malformed.dependencies, mixed: true });
+  assert.equal(invalid.probeSelection.outcome, 'invalid_probe');
+  assert.equal(invalid.probeSelection.retainedStrongDraft, false);
+  assert.equal(invalid.turns, 4);
+});
+
 test('post-run diagnostics expose a wrong selection without changing it or making calls', async () => {
   const f = fixture();
   const result = await runProbeSelection(task, 'image', 'trial', config, f.invoke, f.dependencies);

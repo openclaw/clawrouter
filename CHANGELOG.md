@@ -18,6 +18,8 @@
 
 - Replay a frontier Fusion case where a browser accepted a repair but the package manager rejected its dependency manifest.
 
+- Compare mixed-model Fusion drafts with a strong test author and reuse a public-passing strong draft when the author abstains.
+
 - Report whether a Fusion repair benchmark registered, collected and exercised a named pytest test.
 
 - Report worker-raised Python memory errors and the configured address-space limit in local Fusion benchmark results.

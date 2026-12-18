@@ -13,7 +13,8 @@ import { runDraftSampling } from './fusion-draft-sampling.mjs';
 export const pairDefaults = Object.freeze({ cheap: 'openai/gpt-6-luna', strong: 'openai/gpt-6.1-sol',
   maxCalls: 12, outputTokens: 8192, deadlineMs: 300000, trialBudgetMicros: 1000000,
   campaignBudgetMicros: 100000000, priorCostMicros: 0 });
-const strategies = ['cheap', 'strong', 'architect', 'edit-handoff', 'completion-handoff', 'probe-selection', 'draft-sampling'];
+const probePolicies = ['probe-selection', 'mixed-probe-selection'];
+const strategies = ['cheap', 'strong', 'architect', 'edit-handoff', 'completion-handoff', ...probePolicies, 'draft-sampling'];
 const providedPolicies = ['contract-provided', 'contract-handoff', 'contract-draft', 'contract-refine', 'contract-provided-cheap', 'contract-provided-strong'];
 const contractPolicies = ['contract', 'contract-cheap', 'contract-strong', 'contract-private', ...providedPolicies];
 
@@ -39,7 +40,7 @@ export function validatePair(config, taskCount, armCount = 3) {
 
 export function pairModel(strategy, role, config) {
   if (strategy === 'draft-sampling') return config.cheap;
-  if (strategy === 'probe-selection') return role === roles.strong ? config.strong : config.cheap;
+  if (probePolicies.includes(strategy)) return role === roles.strong ? config.strong : config.cheap;
   if (['contract-cheap', 'contract-provided-cheap'].includes(strategy)) return config.cheap;
   if (['contract-strong', 'contract-provided-strong'].includes(strategy)) return config.strong;
   if (contractPolicies.includes(strategy)) return role === roles.cheap ? config.cheap : config.strong;
@@ -80,11 +81,11 @@ export async function runPairBenchmark({ repo, qualificationPath, taskManifest, 
   const effectiveGrade = acceptance?.grade ?? grade;
   validateOpenAiApi(openAiApi);
   if (!/^[a-f0-9]{40}$/.test(sourceSha ?? '')) throw new Error('exact_source_required');
-  if (!['architect', 'edit-handoff', 'completion-handoff', 'probe-selection', 'draft-sampling', 'matched-handoff', 'scope', ...contractPolicies].includes(policy)) throw new Error('invalid_pair_policy');
+  if (!['architect', 'edit-handoff', 'completion-handoff', ...probePolicies, 'draft-sampling', 'matched-handoff', 'scope', ...contractPolicies].includes(policy)) throw new Error('invalid_pair_policy');
   if (!['interactive', 'single-draft'].includes(executor) || (executor === 'single-draft' && !controlsOnly && !providedPolicies.includes(policy))) throw new Error('invalid_pair_executor');
   repositoryActionSchema(actionSchemaProfile);
   if (actionSchemaProfile !== 'legacy' && (executor !== 'interactive'
-    || contractPolicies.includes(policy) || ['probe-selection', 'draft-sampling'].includes(policy))) {
+    || contractPolicies.includes(policy) || [...probePolicies, 'draft-sampling'].includes(policy))) {
     throw new Error('unsupported_action_schema_profile');
   }
   agent ??= executor === 'single-draft' ? runSingleDraft : runAgent;
@@ -106,7 +107,7 @@ export async function runPairBenchmark({ repo, qualificationPath, taskManifest, 
   if (sourcePageLines !== null && (executor !== 'interactive' || !['edit-handoff', 'completion-handoff', 'matched-handoff'].includes(policy))) throw new Error('unsupported_source_paging');
   if (policy !== 'architect') preloadSource = true;
   if (!controlsOnly && contractPolicies.includes(policy) && config.maxCalls < 4) throw new Error('contract_requires_four_calls');
-  if (!controlsOnly && policy === 'probe-selection' && config.maxCalls < 4) throw new Error('probe_selection_requires_four_calls');
+  if (!controlsOnly && probePolicies.includes(policy) && config.maxCalls < 4) throw new Error('probe_selection_requires_four_calls');
   if (!controlsOnly && policy === 'draft-sampling' && config.maxCalls < 3) throw new Error('sampling_requires_three_calls');
   const candidateStrategy = policy === 'matched-handoff' ? 'edit-handoff' : policy;
   const trialStrategies = controlsOnly ? (controlStrategy === null ? ['cheap', 'strong'] : [controlStrategy])
@@ -208,8 +209,8 @@ export async function runPairBenchmark({ repo, qualificationPath, taskManifest, 
           try {
             result = strategy === 'draft-sampling'
               ? await samplingAgent(task, receipt.image, trialId, execution.settings, invoke(strategy), { agent })
-              : strategy === 'probe-selection'
-              ? await probeAgent(task, receipt.image, trialId, execution.settings, invoke(strategy), { agent })
+              : probePolicies.includes(strategy)
+              ? await probeAgent(task, receipt.image, trialId, execution.settings, invoke(strategy), { agent, mixed: strategy === 'mixed-probe-selection' })
               : contractPolicies.includes(strategy)
               ? await contractAgent(task, receipt.image, trialId, execution.settings, invoke(strategy),
                 { agent, ...(['contract-draft', 'contract-refine'].includes(policy) ? { cheapAgent: policy === 'contract-refine' ? runRefinedDraft : runSingleDraft } : {}), cheapMaxCalls, exposeProbe: policy !== 'contract-private', providedProbe: providedPolicies.includes(policy) ? task.reproducer : null, handoffCandidate: policy === 'contract-handoff' })
@@ -231,7 +232,7 @@ export async function runPairBenchmark({ repo, qualificationPath, taskManifest, 
           Object.assign(row, { ...trace, verdict, score: Number(['submitted', 'draft_submitted'].includes(result.outcome)
             && verdict.passed && verdict.tests === receipt.oracleTests
             && verdict.skipped === receipt.oracleSkipped && result.publicPassed && (!probeRegressionGate || result.probeRegressionPassed === true)), status: 'complete' });
-          if (strategy === 'probe-selection') {
+          if (probePolicies.includes(strategy)) {
             const diagnosticStart = performance.now();
             row.probeDiagnostics = await diagnoseProbeSelection(result, task, receipt.image, repo, receipt, { grade: effectiveGrade });
             diagnosticMs = performance.now() - diagnosticStart;
