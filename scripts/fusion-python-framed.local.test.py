@@ -60,6 +60,18 @@ class FrameTests(unittest.TestCase):
 
 class DockerSmoke(unittest.TestCase):
     @unittest.skipUnless(os.getenv('FUSION_FRAMED_SMOKE') == '1', 'explicit cached Docker smoke')
+    def test_memory_errors_are_a_subset_of_candidate_errors(self):
+        code = ("def solve(which):\n"
+                " if which == 0: return 0\n"
+                " if which == 1: raise MemoryError('private text')\n"
+                " if which == 2: raise type('MemoryError', (ValueError,), {})('private text')\n"
+                " return 1")
+        result = framed.grade(code, [{'args': (i,), 'expected': 0} for i in range(4)])
+        self.assertEqual(result, {'valid': True, 'passed': False, 'tests': 4, 'failures': 1,
+                                  'errors': 2, 'skipped': 0, 'memoryErrors': 1,
+                                  'workerAddressSpaceMiB': framed.WORKER_MEMORY_MIB})
+
+    @unittest.skipUnless(os.getenv('FUSION_FRAMED_SMOKE') == '1', 'explicit cached Docker smoke')
     def test_worker_exit_diagnostics_do_not_expose_candidate_text(self):
         for code, expected_stage, exit_code in (
             ('import os\nos._exit(23)', 'startup', 23),

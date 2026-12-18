@@ -17,13 +17,14 @@ frame = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(frame)
 CODE_LIMIT = 32768
 PAYLOAD_LIMIT = 8 * 1024**2
+WORKER_MEMORY_MIB = 160
 IMAGE = 'sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db'
 CODEC = (HERE / 'fusion-json-frame.local.py').read_text()
 
-WORKER = CODEC + r'''
+WORKER = CODEC + f'\nADDRESS_SPACE_BYTES = {WORKER_MEMORY_MIB} * 1024**2\n' + r'''
 import contextlib, resource, sys
 resource.setrlimit(resource.RLIMIT_CPU, (5, 5))
-resource.setrlimit(resource.RLIMIT_AS, (160 * 1024**2, 160 * 1024**2))
+resource.setrlimit(resource.RLIMIT_AS, (ADDRESS_SPACE_BYTES, ADDRESS_SPACE_BYTES))
 def run():
     receive, send, validate = read_frame, write_frame, literal
     config = receive(0)
@@ -41,7 +42,7 @@ def run():
                 value = validate(function(*args))
             result = {"value": value}
         except BaseException as error:
-            result = {"error": type(error).__name__}
+            result = {"error": "memory" if isinstance(error, MemoryError) else "exception"}
         result["nonce"] = request["nonce"]
         send(1, result)
 run()
@@ -60,7 +61,7 @@ try:
     write_frame(worker.stdin.fileno(), {"code": payload["code"]})
     if read_frame(worker.stdout.fileno()) != {"ready": True}:
         raise ValueError("worker_startup")
-    failures, errors = 0, 0
+    failures, errors, memory_errors = 0, 0, 0
     phase = "case"
     for case in payload["cases"]:
         nonce = secrets.token_hex(16)
@@ -68,8 +69,9 @@ try:
         answer = read_frame(worker.stdout.fileno())
         if type(answer) is not dict or answer.get("nonce") != nonce:
             raise ValueError("worker_identity")
-        if set(answer) == {"nonce", "error"} and type(answer["error"]) is str:
+        if set(answer) == {"nonce", "error"} and answer["error"] in ("memory", "exception"):
             errors += 1
+            memory_errors += int(answer["error"] == "memory")
         elif set(answer) == {"nonce", "value"}:
             value = literal(answer["value"])
             # Preserve the existing unittest equality contract for JSON values.
@@ -79,6 +81,8 @@ try:
         completed += 1
     out = {"valid": True, "passed": failures == errors == 0, "tests": len(payload["cases"]),
         "failures": failures, "errors": errors, "skipped": 0}
+    if memory_errors:
+        out["memoryErrors"] = memory_errors
 except BaseException as error:
     out["failure"] = type(error).__name__
     out["failureStage"] = phase
@@ -137,6 +141,11 @@ def grade(code, cases):
                 or result['skipped'] != 0 or result['failures'] + result['errors'] > len(cases)
                 or result['passed'] != (result['failures'] == result['errors'] == 0)):
             raise ValueError('grader_counts')
+        if 'memoryErrors' in result:
+            count = result['memoryErrors']
+            if not result['valid'] or type(count) is not int or not 1 <= count <= result['errors']:
+                raise ValueError('grader_memory_errors')
+            result['workerAddressSpaceMiB'] = WORKER_MEMORY_MIB
         return result
     except (ValueError, RecursionError):
         return {'valid': False, 'passed': False, 'failure': 'grader_output'}
