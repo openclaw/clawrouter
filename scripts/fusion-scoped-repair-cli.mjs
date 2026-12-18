@@ -23,7 +23,7 @@ const object = value => value !== null && typeof value === 'object' && !Array.is
 const count = value => Number.isSafeInteger(value) && value >= 0;
 const optionNames = ['maxCompletionTokens', 'reasoningEffort', 'deadlineMs', 'relocateUniqueSearch', 'completeLineIndentation', 'completePartialLineIndentation', 'recoverSearchLabels',
   'editFormat', 'initialStrategy', 'initialOnly', 'preserveLineBoundaries', 'repairWorkerOnCompileFailure', 'repairWorkerOnTestFailure', 'repairWorkerOnAdmissionFailure', 'verifyCompletedWorkersOnTruncation', 'maxWorkerRepairs', 'maxWorkerRepairRounds', 'workerRepairSource', 'workerRepairOriginalContext', 'requireCompilerVerification'];
-const configNames = ['version', 'root', 'files', 'contextFiles', 'workers', 'fallbackModel', 'workerRepairModel', 'workerRepairReasoningEffort',
+const configNames = ['version', 'root', 'files', 'contextFiles', 'resumeContextFiles', 'workers', 'fallbackModel', 'workerRepairModel', 'workerRepairReasoningEffort',
   'instruction', 'expectedTests', 'budget', 'resumeFrom', 'verifierModule', 'options', 'nativeMessages', 'mentor', 'discovery', 'outputTokenFields', 'goDependencyContext', 'sequential'];
 const fail = code => { throw new Error(code); };
 const relative = path => typeof path === 'string' && path.length > 0 && !isAbsolute(path)
@@ -239,7 +239,10 @@ function validateConfig(config) {
         [mentor.workerModel, mentor.workerReasoningEffort === undefined ? 'medium' : mentor.workerReasoningEffort]].some(([id, value]) =>
         id.startsWith('anthropic/') && value !== null && !['low', 'medium', 'high'].includes(value))) fail('invalid_scoped_config');
   }
-  const paths = [...config.files, ...(config.contextFiles ?? [])];
+  const addedContext = config.resumeContextFiles;
+  if (addedContext !== undefined && (config.resumeFrom === undefined || !Array.isArray(addedContext)
+    || addedContext.length + (config.contextFiles?.length ?? 0) > 32 || !addedContext.every(relative))) fail('invalid_scoped_config');
+  const paths = [...config.files, ...(config.contextFiles ?? []), ...(addedContext ?? [])];
   if (new Set(paths).size !== paths.length) fail('invalid_scoped_config');
 }
 
@@ -275,6 +278,7 @@ export async function runScopedRepairFromConfig({configPath, catalogPath, output
   for (const path of config.contextFiles ?? []) contextFiles.push(await readSource(path));
   const resume = config.resumeFrom === undefined ? null : await readScopedRepairResume({
     directory: resolve(dirname(configFile), config.resumeFrom), originals, contextFiles, budget: config.budget});
+  for (const path of config.resumeContextFiles ?? []) contextFiles.push(await readSource(path));
   const models = config.sequential ? [...new Set([...config.sequential.stages.map(stage => stage.model),
     ...(config.sequential.fallback ? [config.sequential.fallback.model] : [])])]
     : [...new Set([...(config.discovery ? [config.discovery.model, config.discovery.workerModel] : config.workers.map(worker => worker?.model)), config.fallbackModel,
@@ -364,7 +368,8 @@ export async function runScopedRepairFromConfig({configPath, catalogPath, output
     await persist();
     await save('inputs.json', {version: 1, configSha256: hash(configBytes), catalogSha256: hash(catalogBytes),
       verifierSha256: verifierHash, sourceDigests: expectedDigests,
-      ...(resume ? {resume: resume.provenance} : {}),
+      ...(resume ? {resume: {...resume.provenance,
+        ...(config.resumeContextFiles?.length ? {addedContextPaths: config.resumeContextFiles} : {})}} : {}),
       contextDigests: Object.fromEntries(contextFiles.map(file => [file.path, hash(file.content)])), pricingPins: pricing.pins});
     let discovery;
     if (config.discovery) {

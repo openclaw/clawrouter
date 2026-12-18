@@ -18,6 +18,8 @@
 
 - Let scoped Fusion CLI jobs request up to three verified worker-repair rounds, retaining the one-round default and existing call budgets.
 
+- Let a resumed Fusion repair read newly added regression tests while preserving the saved run's source and context checks.
+
 - Check Fusion task exposure across historical selections, exclusions and contract maps before making an unseen-task claim.
 
 - Let Fusion reviewers explicitly raise complete review and revision request limits to 256 KiB while retaining the 32 KiB review default.

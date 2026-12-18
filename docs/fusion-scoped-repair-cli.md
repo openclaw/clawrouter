@@ -71,6 +71,14 @@ blocked ledgers, inconsistent accounting, incomplete candidates and escaped
 file links stop before output creation or model calls. Each saved JSON file is
 limited to 8 MiB; candidate contents together are limited to 512 KiB.
 
+If a regression test was written after the saved run, keep its original
+`contextFiles` and set `"resumeContextFiles": ["tests/regression.go"]` in the
+new job. The CLI verifies the saved inputs first, then reads the added files
+under the same root and byte limit. Both context lists together allow 32
+distinct files. A worker with a `readOnlyPaths` allowlist must include the new
+path to see it. The new bundle records each added path and its content hash.
+To resume from that bundle, include the combined context in `contextFiles`.
+
 The current verifier checks the retained candidate again before any repair.
 A passing candidate needs no model call; a failed candidate can use the newly
 configured repair model. Initial workers are not called again, and saved pass
