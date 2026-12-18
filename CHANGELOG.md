@@ -6,6 +6,8 @@
 
 ## Unreleased
 
+- Add an offline Fusion benchmark comparing small-model source windows on two package repairs, including upstream compatibility results.
+
 - Replay all four paired TOML Fusion repairs offline and export either original draft or the fused source for Go testing.
 
 - Let scoped Fusion jobs cap each parallel worker's output tokens when files need different amounts of work.

@@ -1,0 +1,727 @@
+{
+  "requests": 8,
+  "costMicros": 4316,
+  "maxCompletionTokens": 1024,
+  "models": {
+    "luna": "openai/gpt-6-luna",
+    "mistral": "mistral/mistral-small-2603"
+  },
+  "packages": {
+    "fast-safe-stringify": {
+      "parent": "377166e552eb1be251eddc7f1793df84747468ab",
+      "reference": "ce7db512c3b3286877a992ab493c8fe8c0fed5e9",
+      "windows": [
+        {
+          "startLine": 1,
+          "endLine": 68
+        },
+        {
+          "startLine": 81,
+          "endLine": 157
+        }
+      ],
+      "lines": 176,
+      "instruction": "Add an optional fourth options argument with depthLimit and edgesLimit to ordinary and stable serialization. Represent objects beyond an explicit traversal limit with the string '[...]'. Preserve three-argument behavior, circular references, and the original input after serialization.",
+      "repository": "davidmarkclements/fast-safe-stringify",
+      "sourceSha256": {
+        "parent": "58c945e9e4b85d5bd4a4cd028e24453acbafaede5b6afac799d8e6cf85a08222",
+        "reference": "ba8ea875312b55b9dcfa2569dd1865060d6dc6fa36d2d68dd931a641e7ba4870"
+      },
+      "visibleControls": {
+        "parent": 4,
+        "revision": 8
+      },
+      "parentGrade": {
+        "upstream": [
+          {
+            "suite": "parent/test.js",
+            "exit": 0,
+            "count": 20,
+            "units": "completed TAP subtests",
+            "completed": true,
+            "passed": true,
+            "passedSubtests": 20
+          },
+          {
+            "suite": "parent/test-stable.js",
+            "exit": 0,
+            "count": 20,
+            "units": "completed TAP subtests",
+            "completed": true,
+            "passed": true,
+            "passedSubtests": 20
+          },
+          {
+            "suite": "reference/test.js",
+            "exit": 1,
+            "count": 22,
+            "units": "completed TAP subtests",
+            "completed": true,
+            "passed": false,
+            "passedSubtests": 20
+          },
+          {
+            "suite": "reference/test-stable.js",
+            "exit": 1,
+            "count": 22,
+            "units": "completed TAP subtests",
+            "completed": true,
+            "passed": false,
+            "passedSubtests": 20
+          }
+        ],
+        "referenceAgreement": {
+          "legacy": [
+            12,
+            12
+          ],
+          "explicit": [
+            6,
+            66
+          ]
+        }
+      },
+      "arms": [
+        {
+          "id": "fast-safe-stringify-mistral-full",
+          "sequence": 1,
+          "status": "response_truncated",
+          "inputTokens": 2387,
+          "outputTokens": 1024,
+          "costMicros": 973,
+          "visiblePassed": null,
+          "sha256": null,
+          "edits": null,
+          "upstream": null,
+          "referenceAgreement": null
+        },
+        {
+          "id": "fast-safe-stringify-mistral-window",
+          "sequence": 2,
+          "status": "admitted",
+          "inputTokens": 2049,
+          "outputTokens": 449,
+          "costMicros": 577,
+          "visiblePassed": 4,
+          "sha256": "1d154aec12fd8cd03d87140cdcf062676b4502bec628c0ea5c42accc338d27a3",
+          "edits": [
+            {
+              "start": 10,
+              "before": [
+                "function stringify (obj, replacer, spacer) {\n"
+              ],
+              "after": [
+                "function stringify (obj, replacer, spacer, options) {\n"
+              ]
+            },
+            {
+              "start": 33,
+              "before": [
+                "function decirc (val, k, stack, parent) {\n"
+              ],
+              "after": [
+                "function decirc (val, k, stack, parent, options) {\n"
+              ]
+            },
+            {
+              "start": 36,
+              "before": [],
+              "after": [
+                "    if (options && options.depthLimit !== undefined && stack.length >= options.depthLimit) {\n",
+                "      return\n",
+                "    }\n",
+                "    if (options && options.edgesLimit !== undefined && stack.length >= options.edgesLimit) {\n",
+                "      return\n",
+                "    }\n"
+              ]
+            },
+            {
+              "start": 81,
+              "before": [
+                "function deterministicStringify (obj, replacer, spacer) {\n"
+              ],
+              "after": [
+                "function deterministicStringify (obj, replacer, spacer, options) {\n"
+              ]
+            },
+            {
+              "start": 106,
+              "before": [
+                "function deterministicDecirc (val, k, stack, parent) {\n"
+              ],
+              "after": [
+                "function deterministicDecirc (val, k, stack, parent, options) {\n"
+              ]
+            },
+            {
+              "start": 109,
+              "before": [],
+              "after": [
+                "    if (options && options.depthLimit !== undefined && stack.length >= options.depthLimit) {\n",
+                "      return\n",
+                "    }\n",
+                "    if (options && options.edgesLimit !== undefined && stack.length >= options.edgesLimit) {\n",
+                "      return\n",
+                "    }\n"
+              ]
+            }
+          ],
+          "upstream": [
+            {
+              "suite": "parent/test.js",
+              "exit": 0,
+              "count": 20,
+              "units": "completed TAP subtests",
+              "completed": true,
+              "passed": true,
+              "passedSubtests": 20
+            },
+            {
+              "suite": "parent/test-stable.js",
+              "exit": 0,
+              "count": 20,
+              "units": "completed TAP subtests",
+              "completed": true,
+              "passed": true,
+              "passedSubtests": 20
+            },
+            {
+              "suite": "reference/test.js",
+              "exit": 1,
+              "count": 22,
+              "units": "completed TAP subtests",
+              "completed": true,
+              "passed": false,
+              "passedSubtests": 20
+            },
+            {
+              "suite": "reference/test-stable.js",
+              "exit": 1,
+              "count": 22,
+              "units": "completed TAP subtests",
+              "completed": true,
+              "passed": false,
+              "passedSubtests": 20
+            }
+          ],
+          "referenceAgreement": {
+            "legacy": [
+              12,
+              12
+            ],
+            "explicit": [
+              6,
+              66
+            ]
+          }
+        },
+        {
+          "id": "fast-safe-stringify-luna-window",
+          "sequence": 3,
+          "status": "response_truncated",
+          "inputTokens": 1857,
+          "outputTokens": 1024,
+          "costMicros": 745,
+          "visiblePassed": null,
+          "sha256": null,
+          "edits": null,
+          "upstream": null,
+          "referenceAgreement": null
+        },
+        {
+          "id": "fast-safe-stringify-luna-full",
+          "sequence": 4,
+          "status": "response_truncated",
+          "inputTokens": 2142,
+          "outputTokens": 1024,
+          "costMicros": 780,
+          "visiblePassed": null,
+          "sha256": null,
+          "edits": null,
+          "upstream": null,
+          "referenceAgreement": null
+        }
+      ],
+      "retrospective": [],
+      "pairings": [
+        {
+          "tag": "providers-full",
+          "components": [
+            "fast-safe-stringify-mistral-full",
+            "fast-safe-stringify-luna-full"
+          ],
+          "costMicros": 1753,
+          "selected": null,
+          "status": "missing-admission"
+        },
+        {
+          "tag": "providers-window",
+          "components": [
+            "fast-safe-stringify-mistral-window",
+            "fast-safe-stringify-luna-window"
+          ],
+          "costMicros": 1322,
+          "selected": null,
+          "status": "missing-admission"
+        },
+        {
+          "tag": "scopes-mistral",
+          "components": [
+            "fast-safe-stringify-mistral-full",
+            "fast-safe-stringify-mistral-window"
+          ],
+          "costMicros": 1550,
+          "selected": null,
+          "status": "missing-admission"
+        },
+        {
+          "tag": "scopes-luna",
+          "components": [
+            "fast-safe-stringify-luna-full",
+            "fast-safe-stringify-luna-window"
+          ],
+          "costMicros": 1525,
+          "selected": null,
+          "status": "missing-admission"
+        }
+      ]
+    },
+    "quick-format-unescaped": {
+      "parent": "661c3d108f611712e5902c3b91a2b2a261acccc2",
+      "reference": "fa2d8592d6f47dedca130bc89dfcd718f3bf0d94",
+      "windows": [
+        {
+          "startLine": 30,
+          "endLine": 94
+        }
+      ],
+      "lines": 109,
+      "instruction": "Formatting an undefined value with an object or JSON placeholder must preserve the literal placeholder and must not duplicate preceding text. For example, formatting 'test: %o done' with [undefined] should return 'test: %o done'. Preserve existing substitution, surrounding text, and missing-argument behavior.",
+      "repository": "pinojs/quick-format-unescaped",
+      "sourceSha256": {
+        "parent": "27f8ec1a76dd6b0e763b79f93317dd327c17be494b95b7d283303e1d0657bd31",
+        "reference": "a4c18cd2d647ea5f3dc231143f0287799af735fdda37846faffd9773c898d340"
+      },
+      "visibleControls": {
+        "parent": 4,
+        "revision": 10
+      },
+      "parentGrade": {
+        "upstream": [
+          {
+            "suite": "parent/test/index.js",
+            "exit": 0,
+            "count": 68,
+            "units": "assertions reached",
+            "completed": true,
+            "passed": true,
+            "firstFailure": null
+          },
+          {
+            "suite": "reference/test/index.js",
+            "exit": 1,
+            "count": 61,
+            "units": "assertions reached",
+            "completed": false,
+            "passed": false,
+            "firstFailure": 61
+          }
+        ],
+        "referenceAgreement": {
+          "target": [
+            9,
+            27
+          ],
+          "other": [
+            177,
+            189
+          ]
+        }
+      },
+      "arms": [
+        {
+          "id": "quick-format-unescaped-mistral-window",
+          "sequence": 5,
+          "status": "admitted",
+          "inputTokens": 1095,
+          "outputTokens": 88,
+          "costMicros": 218,
+          "visiblePassed": 4,
+          "sha256": "6218eea0820a884b9d42ca3a04438dd7e7890ed24f909e225b5586223ac4ea88",
+          "edits": [
+            {
+              "start": 62,
+              "before": [
+                "          if (args[a] === undefined) break\n"
+              ],
+              "after": [
+                "          if (args[a] == null) break\n"
+              ]
+            },
+            {
+              "start": 85,
+              "before": [
+                "          str += String(args[a])\n"
+              ],
+              "after": [
+                "          str += args[a] == null ? '' : String(args[a])\n"
+              ]
+            }
+          ],
+          "upstream": [
+            {
+              "suite": "parent/test/index.js",
+              "exit": 1,
+              "count": 16,
+              "units": "assertions reached",
+              "completed": false,
+              "passed": false,
+              "firstFailure": 16
+            },
+            {
+              "suite": "reference/test/index.js",
+              "exit": 1,
+              "count": 16,
+              "units": "assertions reached",
+              "completed": false,
+              "passed": false,
+              "firstFailure": 16
+            }
+          ],
+          "referenceAgreement": {
+            "target": [
+              9,
+              27
+            ],
+            "other": [
+              126,
+              189
+            ]
+          }
+        },
+        {
+          "id": "quick-format-unescaped-mistral-full",
+          "sequence": 6,
+          "status": "admitted",
+          "inputTokens": 1551,
+          "outputTokens": 51,
+          "costMicros": 264,
+          "visiblePassed": 4,
+          "sha256": "38c86a13ad73a9e36b3d4c6da8fe05a64cf4e61b598df9ae673e6e912f5050a9",
+          "edits": [
+            {
+              "start": 62,
+              "before": [
+                "          if (args[a] === undefined) break\n"
+              ],
+              "after": [
+                "          if (args[a] === undefined || args[a] === null) break\n"
+              ]
+            }
+          ],
+          "upstream": [
+            {
+              "suite": "parent/test/index.js",
+              "exit": 1,
+              "count": 21,
+              "units": "assertions reached",
+              "completed": false,
+              "passed": false,
+              "firstFailure": 21
+            },
+            {
+              "suite": "reference/test/index.js",
+              "exit": 1,
+              "count": 21,
+              "units": "assertions reached",
+              "completed": false,
+              "passed": false,
+              "firstFailure": 21
+            }
+          ],
+          "referenceAgreement": {
+            "target": [
+              9,
+              27
+            ],
+            "other": [
+              150,
+              189
+            ]
+          }
+        },
+        {
+          "id": "quick-format-unescaped-luna-full",
+          "sequence": 7,
+          "status": "admitted",
+          "inputTokens": 1452,
+          "outputTokens": 541,
+          "costMicros": 452,
+          "visiblePassed": 10,
+          "sha256": "f181ebc96a1e84f55a8dacc497866578a3181930785e07d8c54a4794e5df5646",
+          "edits": [
+            {
+              "start": 62,
+              "before": [
+                "          if (args[a] === undefined) break\n"
+              ],
+              "after": [
+                "          if (args[a] === undefined) { lastPos = i; break }\n"
+              ]
+            }
+          ],
+          "upstream": [
+            {
+              "suite": "parent/test/index.js",
+              "exit": 0,
+              "count": 68,
+              "units": "assertions reached",
+              "completed": true,
+              "passed": true,
+              "firstFailure": null
+            },
+            {
+              "suite": "reference/test/index.js",
+              "exit": 1,
+              "count": 61,
+              "units": "assertions reached",
+              "completed": false,
+              "passed": false,
+              "firstFailure": 61
+            }
+          ],
+          "referenceAgreement": {
+            "target": [
+              27,
+              27
+            ],
+            "other": [
+              177,
+              189
+            ]
+          }
+        },
+        {
+          "id": "quick-format-unescaped-luna-window",
+          "sequence": 8,
+          "status": "admitted",
+          "inputTokens": 1043,
+          "outputTokens": 352,
+          "costMicros": 307,
+          "visiblePassed": 10,
+          "sha256": "42d37ac77e2bd1eac3d044bf180b9697f5757767834e7d67ecfa12b37690b37e",
+          "edits": [
+            {
+              "start": 62,
+              "before": [
+                "          if (args[a] === undefined) break\n"
+              ],
+              "after": [
+                "          if (args[a] === undefined) {\n",
+                "            str += f.slice(i, i + 2)\n",
+                "            lastPos = i + 2\n",
+                "            i++\n",
+                "            break\n",
+                "          }\n"
+              ]
+            }
+          ],
+          "upstream": [
+            {
+              "suite": "parent/test/index.js",
+              "exit": 0,
+              "count": 68,
+              "units": "assertions reached",
+              "completed": true,
+              "passed": true,
+              "firstFailure": null
+            },
+            {
+              "suite": "reference/test/index.js",
+              "exit": 1,
+              "count": 61,
+              "units": "assertions reached",
+              "completed": false,
+              "passed": false,
+              "firstFailure": 61
+            }
+          ],
+          "referenceAgreement": {
+            "target": [
+              27,
+              27
+            ],
+            "other": [
+              177,
+              189
+            ]
+          }
+        }
+      ],
+      "retrospective": [
+        {
+          "id": "quick-format-unescaped-luna-full-transfer",
+          "donor": "quick-format-unescaped-luna-full",
+          "sha256": "4084fb207a18b7e19597d2d72fbaff67ab6293419f8869bd56d30ba40a38b43c",
+          "edits": [
+            {
+              "start": 40,
+              "before": [
+                "          if (args[a] == null)  break\n"
+              ],
+              "after": [
+                "          if (args[a] == null) { lastPos = i; break }\n"
+              ]
+            },
+            {
+              "start": 50,
+              "before": [
+                "          if (args[a] == null)  break\n"
+              ],
+              "after": [
+                "          if (args[a] == null) { lastPos = i; break }\n"
+              ]
+            }
+          ],
+          "upstream": [
+            {
+              "suite": "parent/test/index.js",
+              "exit": 0,
+              "count": 68,
+              "units": "assertions reached",
+              "completed": true,
+              "passed": true,
+              "firstFailure": null
+            },
+            {
+              "suite": "reference/test/index.js",
+              "exit": 0,
+              "count": 84,
+              "units": "assertions reached",
+              "completed": true,
+              "passed": true,
+              "firstFailure": null
+            }
+          ],
+          "referenceAgreement": {
+            "target": [
+              27,
+              27
+            ],
+            "other": [
+              189,
+              189
+            ]
+          }
+        },
+        {
+          "id": "quick-format-unescaped-luna-window-transfer",
+          "donor": "quick-format-unescaped-luna-window",
+          "sha256": "b08ad31341220914dbbdaf93f6adc3188ca4dbe9d2bf9c901fa9e7e3c4596c94",
+          "edits": [
+            {
+              "start": 40,
+              "before": [
+                "          if (args[a] == null)  break\n"
+              ],
+              "after": [
+                "          if (args[a] == null) {\n",
+                "            str += f.slice(i, i + 2)\n",
+                "            lastPos = i + 2\n",
+                "            i++\n",
+                "            break\n",
+                "          }\n"
+              ]
+            },
+            {
+              "start": 50,
+              "before": [
+                "          if (args[a] == null)  break\n"
+              ],
+              "after": [
+                "          if (args[a] == null) {\n",
+                "            str += f.slice(i, i + 2)\n",
+                "            lastPos = i + 2\n",
+                "            i++\n",
+                "            break\n",
+                "          }\n"
+              ]
+            }
+          ],
+          "upstream": [
+            {
+              "suite": "parent/test/index.js",
+              "exit": 0,
+              "count": 68,
+              "units": "assertions reached",
+              "completed": true,
+              "passed": true,
+              "firstFailure": null
+            },
+            {
+              "suite": "reference/test/index.js",
+              "exit": 0,
+              "count": 84,
+              "units": "assertions reached",
+              "completed": true,
+              "passed": true,
+              "firstFailure": null
+            }
+          ],
+          "referenceAgreement": {
+            "target": [
+              27,
+              27
+            ],
+            "other": [
+              189,
+              189
+            ]
+          }
+        }
+      ],
+      "pairings": [
+        {
+          "tag": "providers-full",
+          "components": [
+            "quick-format-unescaped-mistral-full",
+            "quick-format-unescaped-luna-full"
+          ],
+          "costMicros": 716,
+          "selected": "quick-format-unescaped-luna-full",
+          "status": "conflict"
+        },
+        {
+          "tag": "providers-window",
+          "components": [
+            "quick-format-unescaped-mistral-window",
+            "quick-format-unescaped-luna-window"
+          ],
+          "costMicros": 525,
+          "selected": "quick-format-unescaped-luna-window",
+          "status": "conflict"
+        },
+        {
+          "tag": "scopes-mistral",
+          "components": [
+            "quick-format-unescaped-mistral-full",
+            "quick-format-unescaped-mistral-window"
+          ],
+          "costMicros": 482,
+          "selected": null,
+          "status": "conflict"
+        },
+        {
+          "tag": "scopes-luna",
+          "components": [
+            "quick-format-unescaped-luna-full",
+            "quick-format-unescaped-luna-window"
+          ],
+          "costMicros": 759,
+          "selected": "quick-format-unescaped-luna-window",
+          "status": "conflict"
+        }
+      ]
+    }
+  }
+}
