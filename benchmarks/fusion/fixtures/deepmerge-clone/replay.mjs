@@ -8,9 +8,10 @@ import {comparePolicies, digest} from './policies.mjs';
 
 const args = process.argv.slice(2);
 const withCollisions = args.at(-1) === '--collisions';
-if (withCollisions) args.pop();
+const withFrontier = args.at(-1) === '--frontier';
+if (withCollisions || withFrontier) args.pop();
 const [parent, revision, tapModules] = args;
-assert.ok(parent && revision && args.length <= 3, 'usage: node replay.mjs PARENT_DIR REVISION_DIR [TAP_NODE_MODULES] [--collisions]');
+assert.ok(parent && revision && args.length <= 3, 'usage: node replay.mjs PARENT_DIR REVISION_DIR [TAP_NODE_MODULES] [--collisions|--frontier]');
 const fixture = fileURLToPath(new URL('.', import.meta.url));
 const load = name => JSON.parse(readFileSync(join(fixture, name), 'utf8'));
 const expected = load('results.json');
@@ -152,6 +153,15 @@ try {
       const inputs = expected.suiteInputs[suite === 'original' ? 'parent' : 'revision'];
       assert.deepEqual(packageResults(dir, inputs), scores[suite], key + '/' + suite);
     }
+  }
+  if (withFrontier) {
+    const {replayReviews} = await import('./frontier/review.mjs');
+    const suites = tapModules && ((name, code) => {
+      const dir = join(scratch, name);
+      writeFileSync(join(dir, 'index.js'), code);
+      return packageResults(dir, expected.suiteInputs[name === 'original' ? 'parent' : 'revision']);
+    });
+    replayReviews({report: load('frontier/results.json'), source, scratch, fixture, run, suites});
   }
   console.log(`Replayed ${draws.length} initial paid draws, ${blocks.length} paired comparisons, and ${artifacts.size} distinct sources including controls.`);
   console.log(tapModules ? 'Original and updated package suites matched.' : 'Checked the public and held-out cases. Package suites require the third argument.');
