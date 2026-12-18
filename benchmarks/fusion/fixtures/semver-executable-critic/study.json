@@ -1,0 +1,715 @@
+{
+  "models": {
+    "sol": "openai/gpt-6.1-sol",
+    "astra": "openai/gpt-6.3-astra"
+  },
+  "tasks": {
+    "truncate": {
+      "brief": "Add truncate(version, releaseType) as a public root export and a functions/truncate module. Return a valid version string. Always drop build metadata. Major truncation clears minor and patch, minor clears patch, and patch clears prerelease. Major and minor also clear prerelease. For premajor, preminor, prepatch or prerelease preserve the prerelease portion. Follow existing package input conventions and preserve existing operations.",
+      "parent": "c368af612e521767e960419e6388c5129c857984",
+      "reference": "0d0a0a2582fb1486bc6cd255ba18819c441ed149",
+      "originalTree": "d1a872bab683e693627c39f9891eb56fee405b76e0b2168104a74edf70562b10",
+      "updatedTree": "23f16810ad874b26c398acab79f748a803ac3f1650de1086429b18146afe8b10",
+      "paths": [
+        "functions/truncate.js",
+        "index.js"
+      ],
+      "public": [
+        {
+          "entry": "root",
+          "version": "1.2.3",
+          "level": "minor"
+        }
+      ],
+      "contextFiles": [
+        "functions/truncate.js",
+        "index.js",
+        "functions/inc.js",
+        "functions/parse.js",
+        "functions/clean.js",
+        "internal/constants.js"
+      ],
+      "focusedSuites": [
+        "inc",
+        "truncate"
+      ],
+      "targetDigest": "f5b0808da40c9b101c39aa3973ff61e0d5661d1d5f4b6881e7cc2d0bf1822586",
+      "total": 192,
+      "controls": {
+        "parent": {
+          "matched": 8,
+          "verdictSha256": "c02c308547d343727aefa8fdf07a0257c82d33e3ee96b010b91c2f71f1f9905d",
+          "suites": {
+            "inc": {
+              "pass": true,
+              "complete": true,
+              "passingGroups": 1,
+              "groups": 1
+            },
+            "truncate": {
+              "pass": false,
+              "complete": false,
+              "passingGroups": 0,
+              "groups": 0
+            }
+          }
+        },
+        "reference": {
+          "matched": 192,
+          "verdictSha256": "db55a4fb844d49ba19d10fa5d63f4818c4a5855feaee40332dbe6eaceb68fc41",
+          "suites": {
+            "inc": {
+              "pass": true,
+              "complete": true,
+              "passingGroups": 1,
+              "groups": 1
+            },
+            "truncate": {
+              "pass": true,
+              "complete": true,
+              "passingGroups": 2,
+              "groups": 2
+            }
+          }
+        }
+      }
+    },
+    "release": {
+      "brief": "Add the release increment level to the SemVer class, the public inc helper and the existing CLI increment flags and help. Promote a prerelease to the same major, minor and patch without its prerelease suffix. For an already-stable version use the package's normal invalid-increment error convention. Preserve all existing increment modes and options.",
+      "parent": "67e54785a0f871361230f84323cbb631b9b6d834",
+      "reference": "0864b3ce7932667013e0c7c5ec764777d4682883",
+      "originalTree": "02225568567d963d95a56783172fd9f469e3e3de1e57a05bdb62fe8940fb8eab",
+      "updatedTree": "44649e1687ce4d75b9e6e68ec760e0383db2f0410d0a3c633d81d7a5181fc13f",
+      "paths": [
+        "classes/semver.js",
+        "bin/semver.js"
+      ],
+      "public": [
+        {
+          "entry": "root",
+          "version": "1.2.3-rc.1",
+          "level": "release"
+        }
+      ],
+      "contextFiles": [
+        "classes/semver.js",
+        "bin/semver.js",
+        "functions/inc.js",
+        "functions/parse.js",
+        "internal/constants.js"
+      ],
+      "focusedSuites": [
+        "inc"
+      ],
+      "targetDigest": "eff1fd0107a5a2a72ef7c9ef02e5f6890cd28858022a246a2e9df336559bafa1",
+      "total": 127,
+      "controls": {
+        "parent": {
+          "matched": 102,
+          "verdictSha256": "62caf9ccfb3b2243eabe6a7e76308c55b356fbfc4337b40de3e5f5610f1c33fa",
+          "suites": {
+            "inc": {
+              "pass": false,
+              "complete": true,
+              "passingGroups": 0,
+              "groups": 1
+            }
+          }
+        },
+        "reference": {
+          "matched": 127,
+          "verdictSha256": "eef81ea912795a61bf2d3a29dc71faedd45157fe88220db7f92040aa9328cee6",
+          "suites": {
+            "inc": {
+              "pass": true,
+              "complete": true,
+              "passingGroups": 1,
+              "groups": 1
+            }
+          }
+        }
+      }
+    }
+  },
+  "calls": {
+    "truncate-draft-sol": {
+      "id": "truncate-draft-sol",
+      "who": "sol",
+      "kind": "draft",
+      "disposition": "complete",
+      "costMicros": 10806,
+      "patch": {
+        "edits": [
+          {
+            "path": "index.js",
+            "startLine": 11,
+            "search": "const inc = require('./functions/inc')",
+            "replace": "const inc = require('./functions/inc')\nconst truncate = require('./functions/truncate')"
+          },
+          {
+            "path": "index.js",
+            "startLine": 49,
+            "search": "  inc,\n",
+            "replace": "  inc,\n  truncate,\n"
+          }
+        ],
+        "createdSource": "'use strict'\n\nconst parse = require('./parse')\n\nconst truncate = (version, releaseType) => {\n  const parsed = parse(version)\n  if (!parsed) {\n    return null\n  }\n\n  let { major, minor, patch } = parsed\n  let prerelease = parsed.prerelease\n\n  switch (releaseType) {\n    case 'major':\n    case 'premajor':\n      minor = 0\n      patch = 0\n      break\n    case 'minor':\n    case 'preminor':\n      patch = 0\n      break\n    case 'patch':\n    case 'prepatch':\n    case 'prerelease':\n      break\n    default:\n      return null\n  }\n\n  if (releaseType === 'major' || releaseType === 'minor' || releaseType === 'patch') {\n    prerelease = []\n  }\n\n  const suffix = prerelease.length ? `-${prerelease.join('.')}` : ''\n  return `${major}.${minor}.${patch}${suffix}`\n}\n\nmodule.exports = truncate\n"
+      },
+      "hashes": {
+        "index.js": "abbf20a67a00cf0e19d1154c8431eeef56d23859eede88f8b486ca3919ac4856",
+        "functions/truncate.js": "f887ea1a7f0a8a3d7ec7ded156527f5818b015c3fc7b3f3e5d884c3f5fc9019a"
+      },
+      "public": {
+        "publicPass": true,
+        "regression": true,
+        "publicObserved": "1.2.0",
+        "actual": [],
+        "observed": [],
+        "repeat": [],
+        "repeatActual": []
+      },
+      "inputTokens": 1631,
+      "outputTokens": 673,
+      "heldout": {
+        "matched": 160,
+        "verdictSha256": "a79a84dd9d94820ec1a2ecbb80cc9f0ab27658c603406f1eaabc9ea0d74e70ff",
+        "suites": {
+          "inc": {
+            "pass": true,
+            "complete": true,
+            "passingGroups": 1,
+            "groups": 1
+          },
+          "truncate": {
+            "pass": false,
+            "complete": true,
+            "passingGroups": 0,
+            "groups": 2
+          }
+        }
+      }
+    },
+    "truncate-draft-astra": {
+      "id": "truncate-draft-astra",
+      "who": "astra",
+      "kind": "draft",
+      "disposition": "complete",
+      "costMicros": 47944,
+      "patch": {
+        "edits": [
+          {
+            "path": "index.js",
+            "startLine": 11,
+            "search": "const inc = require('./functions/inc')",
+            "replace": "const inc = require('./functions/inc')\nconst truncate = require('./functions/truncate')"
+          },
+          {
+            "path": "index.js",
+            "startLine": 49,
+            "search": "  inc,\n  diff,",
+            "replace": "  inc,\n  truncate,\n  diff,"
+          }
+        ],
+        "createdSource": "'use strict'\n\nconst parse = require('./parse')\n\nconst truncate = (version, releaseType, options) => {\n  const parsed = parse(version, options)\n  if (!parsed) {\n    return null\n  }\n\n  const { major, minor, patch, prerelease } = parsed\n  const suffix = prerelease.length ? `-${prerelease.join('.')}` : ''\n\n  switch (releaseType) {\n    case 'major':\n      return `${major}.0.0`\n    case 'premajor':\n      return `${major}.0.0${suffix}`\n    case 'minor':\n      return `${major}.${minor}.0`\n    case 'preminor':\n      return `${major}.${minor}.0${suffix}`\n    case 'patch':\n      return `${major}.${minor}.${patch}`\n    case 'prepatch':\n    case 'prerelease':\n      return parsed.version\n    default:\n      return null\n  }\n}\n\nmodule.exports = truncate\n"
+      },
+      "hashes": {
+        "index.js": "abbf20a67a00cf0e19d1154c8431eeef56d23859eede88f8b486ca3919ac4856",
+        "functions/truncate.js": "210eab35b976695d1657d79aeae8998b4a24cba00e6881c8d6c62b147ad3db06"
+      },
+      "public": {
+        "publicPass": true,
+        "regression": true,
+        "publicObserved": "1.2.0",
+        "actual": [],
+        "observed": [],
+        "repeat": [],
+        "repeatActual": []
+      },
+      "inputTokens": 1631,
+      "outputTokens": 384,
+      "heldout": {
+        "matched": 160,
+        "verdictSha256": "a79a84dd9d94820ec1a2ecbb80cc9f0ab27658c603406f1eaabc9ea0d74e70ff",
+        "suites": {
+          "inc": {
+            "pass": true,
+            "complete": true,
+            "passingGroups": 1,
+            "groups": 1
+          },
+          "truncate": {
+            "pass": false,
+            "complete": true,
+            "passingGroups": 0,
+            "groups": 2
+          }
+        }
+      }
+    },
+    "truncate-review-sol": {
+      "id": "truncate-review-sol",
+      "who": "sol",
+      "kind": "review",
+      "disposition": "complete",
+      "costMicros": 5849,
+      "proposals": [],
+      "qualified": [],
+      "draft": {
+        "publicPass": true,
+        "regression": true,
+        "publicObserved": "1.2.0",
+        "actual": [],
+        "observed": [],
+        "repeat": [],
+        "repeatActual": []
+      },
+      "inputTokens": 2108,
+      "outputTokens": 58
+    },
+    "truncate-review-astra": {
+      "id": "truncate-review-astra",
+      "who": "astra",
+      "kind": "review",
+      "disposition": "complete",
+      "costMicros": 44404,
+      "proposals": [],
+      "qualified": [],
+      "draft": {
+        "publicPass": true,
+        "regression": true,
+        "publicObserved": "1.2.0",
+        "actual": [],
+        "observed": [],
+        "repeat": [],
+        "repeatActual": []
+      },
+      "inputTokens": 2108,
+      "outputTokens": 57
+    },
+    "truncate-revise-astra": {
+      "id": "truncate-revise-astra",
+      "who": "sol",
+      "kind": "revise",
+      "disposition": "complete",
+      "costMicros": 9154,
+      "patch": {
+        "edits": [
+          {
+            "path": "index.js",
+            "startLine": 11,
+            "search": "const inc = require('./functions/inc')",
+            "replace": "const inc = require('./functions/inc')\nconst truncate = require('./functions/truncate')"
+          },
+          {
+            "path": "index.js",
+            "startLine": 49,
+            "search": "  inc,\n",
+            "replace": "  inc,\n  truncate,\n"
+          }
+        ],
+        "createdSource": "'use strict'\n\nconst parse = require('./parse')\n\nconst truncate = (version, releaseType) => {\n  const parsed = parse(version)\n  if (!parsed) {\n    return null\n  }\n\n  let { major, minor, patch } = parsed\n  let prerelease = parsed.prerelease\n\n  switch (releaseType) {\n    case 'major':\n    case 'premajor':\n      minor = 0\n      patch = 0\n      break\n    case 'minor':\n    case 'preminor':\n      patch = 0\n      break\n    case 'patch':\n    case 'prepatch':\n    case 'prerelease':\n      break\n    default:\n      return null\n  }\n\n  if (releaseType === 'major' || releaseType === 'minor' || releaseType === 'patch') {\n    prerelease = []\n  }\n\n  const suffix = prerelease.length ? `-${prerelease.join('.')}` : ''\n  return `${major}.${minor}.${patch}${suffix}`\n}\n\nmodule.exports = truncate\n"
+      },
+      "hashes": {
+        "index.js": "abbf20a67a00cf0e19d1154c8431eeef56d23859eede88f8b486ca3919ac4856",
+        "functions/truncate.js": "f887ea1a7f0a8a3d7ec7ded156527f5818b015c3fc7b3f3e5d884c3f5fc9019a"
+      },
+      "public": {
+        "publicPass": true,
+        "regression": true,
+        "publicObserved": "1.2.0",
+        "actual": [],
+        "observed": [],
+        "repeat": [],
+        "repeatActual": []
+      },
+      "inputTokens": 2002,
+      "outputTokens": 415,
+      "heldout": {
+        "matched": 160,
+        "verdictSha256": "a79a84dd9d94820ec1a2ecbb80cc9f0ab27658c603406f1eaabc9ea0d74e70ff",
+        "suites": {
+          "inc": {
+            "pass": true,
+            "complete": true,
+            "passingGroups": 1,
+            "groups": 1
+          },
+          "truncate": {
+            "pass": false,
+            "complete": true,
+            "passingGroups": 0,
+            "groups": 2
+          }
+        }
+      }
+    },
+    "truncate-revise-sol": {
+      "id": "truncate-revise-sol",
+      "who": "sol",
+      "kind": "revise",
+      "disposition": "complete",
+      "costMicros": 4436,
+      "patch": {
+        "edits": [
+          {
+            "path": "index.js",
+            "startLine": 11,
+            "search": "const inc = require('./functions/inc')",
+            "replace": "const inc = require('./functions/inc')\nconst truncate = require('./functions/truncate')"
+          },
+          {
+            "path": "index.js",
+            "startLine": 49,
+            "search": "  inc,\n",
+            "replace": "  inc,\n  truncate,\n"
+          }
+        ],
+        "createdSource": "'use strict'\n\nconst parse = require('./parse')\n\nconst truncate = (version, releaseType) => {\n  const parsed = parse(version)\n  if (!parsed) {\n    return null\n  }\n\n  let { major, minor, patch } = parsed\n  let prerelease = parsed.prerelease\n\n  switch (releaseType) {\n    case 'major':\n    case 'premajor':\n      minor = 0\n      patch = 0\n      break\n    case 'minor':\n    case 'preminor':\n      patch = 0\n      break\n    case 'patch':\n    case 'prepatch':\n    case 'prerelease':\n      break\n    default:\n      return null\n  }\n\n  if (releaseType === 'major' || releaseType === 'minor' || releaseType === 'patch') {\n    prerelease = []\n  }\n\n  const suffix = prerelease.length ? `-${prerelease.join('.')}` : ''\n  return `${major}.${minor}.${patch}${suffix}`\n}\n\nmodule.exports = truncate\n"
+      },
+      "hashes": {
+        "index.js": "abbf20a67a00cf0e19d1154c8431eeef56d23859eede88f8b486ca3919ac4856",
+        "functions/truncate.js": "f887ea1a7f0a8a3d7ec7ded156527f5818b015c3fc7b3f3e5d884c3f5fc9019a"
+      },
+      "public": {
+        "publicPass": true,
+        "regression": true,
+        "publicObserved": "1.2.0",
+        "actual": [],
+        "observed": [],
+        "repeat": [],
+        "repeatActual": []
+      },
+      "inputTokens": 2002,
+      "outputTokens": 423,
+      "heldout": {
+        "matched": 160,
+        "verdictSha256": "a79a84dd9d94820ec1a2ecbb80cc9f0ab27658c603406f1eaabc9ea0d74e70ff",
+        "suites": {
+          "inc": {
+            "pass": true,
+            "complete": true,
+            "passingGroups": 1,
+            "groups": 1
+          },
+          "truncate": {
+            "pass": false,
+            "complete": true,
+            "passingGroups": 0,
+            "groups": 2
+          }
+        }
+      }
+    },
+    "release-draft-astra": {
+      "id": "release-draft-astra",
+      "who": "astra",
+      "kind": "draft",
+      "disposition": "complete",
+      "costMicros": 129004,
+      "patch": {
+        "edits": [
+          {
+            "path": "classes/semver.js",
+            "startLine": 179,
+            "search": "    switch (release) {\n      case 'premajor':",
+            "replace": "    switch (release) {\n      case 'release':\n        if (this.prerelease.length === 0) {\n          throw new Error(`invalid increment argument: ${release}`)\n        }\n        this.prerelease = []\n        break\n      case 'premajor':"
+          },
+          {
+            "path": "bin/semver.js",
+            "startLine": 63,
+            "search": "          case 'premajor': case 'preminor': case 'prepatch':",
+            "replace": "          case 'premajor': case 'preminor': case 'prepatch': case 'release':"
+          },
+          {
+            "path": "bin/semver.js",
+            "startLine": 151,
+            "search": "        prepatch, or prerelease.  Default level is 'patch'.",
+            "replace": "        prepatch, prerelease, or release.  Default level is 'patch'.\n        The 'release' level removes the prerelease suffix without\n        changing the major, minor, or patch version."
+          }
+        ],
+        "createdSource": ""
+      },
+      "hashes": {
+        "classes/semver.js": "d44a19aeda7ec557b3b86b1374984eaabfd3f1b55417723a43e267dfc40a11b1",
+        "bin/semver.js": "19c7803ad78ef7a0f1061a501436704b10d9fe906ed823442c5f4b98d6e55164"
+      },
+      "public": {
+        "publicPass": true,
+        "regression": true,
+        "publicObserved": "1.2.3",
+        "actual": [],
+        "observed": [],
+        "repeat": [],
+        "repeatActual": []
+      },
+      "inputTokens": 4638,
+      "outputTokens": 907,
+      "heldout": {
+        "matched": 127,
+        "verdictSha256": "eef81ea912795a61bf2d3a29dc71faedd45157fe88220db7f92040aa9328cee6",
+        "suites": {
+          "inc": {
+            "pass": true,
+            "complete": true,
+            "passingGroups": 1,
+            "groups": 1
+          }
+        }
+      }
+    },
+    "release-draft-sol": {
+      "id": "release-draft-sol",
+      "who": "sol",
+      "kind": "draft",
+      "disposition": "complete",
+      "costMicros": 21774,
+      "patch": {
+        "edits": [
+          {
+            "path": "classes/semver.js",
+            "startLine": 180,
+            "search": "    switch (release) {\n      case 'premajor':",
+            "replace": "    switch (release) {\n      case 'release':\n        if (this.prerelease.length === 0) {\n          throw new Error(`invalid increment argument: ${release}`)\n        }\n        this.prerelease = []\n        break\n      case 'premajor':"
+          },
+          {
+            "path": "bin/semver.js",
+            "startLine": 63,
+            "search": "          case 'premajor': case 'preminor': case 'prepatch':",
+            "replace": "          case 'premajor': case 'preminor': case 'prepatch': case 'release':"
+          },
+          {
+            "path": "bin/semver.js",
+            "startLine": 152,
+            "search": "        be one of: major, minor, patch, premajor, preminor,\n        prepatch, or prerelease.  Default level is 'patch'.\n        Only one version may be specified.",
+            "replace": "        be one of: major, minor, patch, premajor, preminor,\n        prepatch, prerelease, or release.  Default level is 'patch'.\n        The release level removes the prerelease suffix from a\n        prerelease version without changing major, minor, or patch.\n        Only one version may be specified."
+          }
+        ],
+        "createdSource": ""
+      },
+      "hashes": {
+        "classes/semver.js": "d44a19aeda7ec557b3b86b1374984eaabfd3f1b55417723a43e267dfc40a11b1",
+        "bin/semver.js": "98ea585a847018b54f3587f69675972a4ce27594470553571059dc1500bb287d"
+      },
+      "public": {
+        "publicPass": true,
+        "regression": true,
+        "publicObserved": "1.2.3",
+        "actual": [],
+        "observed": [],
+        "repeat": [],
+        "repeatActual": []
+      },
+      "inputTokens": 4638,
+      "outputTokens": 1018,
+      "heldout": {
+        "matched": 127,
+        "verdictSha256": "eef81ea912795a61bf2d3a29dc71faedd45157fe88220db7f92040aa9328cee6",
+        "suites": {
+          "inc": {
+            "pass": true,
+            "complete": true,
+            "passingGroups": 1,
+            "groups": 1
+          }
+        }
+      }
+    },
+    "release-review-astra": {
+      "id": "release-review-astra",
+      "who": "astra",
+      "kind": "review",
+      "disposition": "complete",
+      "costMicros": 101644,
+      "proposals": [],
+      "qualified": [],
+      "draft": {
+        "publicPass": true,
+        "regression": true,
+        "publicObserved": "1.2.3",
+        "actual": [],
+        "observed": [],
+        "repeat": [],
+        "repeatActual": []
+      },
+      "inputTokens": 5064,
+      "outputTokens": 10
+    },
+    "release-review-sol": {
+      "id": "release-review-sol",
+      "who": "sol",
+      "kind": "review",
+      "disposition": "complete",
+      "costMicros": 13109,
+      "proposals": [],
+      "qualified": [],
+      "draft": {
+        "publicPass": true,
+        "regression": true,
+        "publicObserved": "1.2.3",
+        "actual": [],
+        "observed": [],
+        "repeat": [],
+        "repeatActual": []
+      },
+      "inputTokens": 5064,
+      "outputTokens": 45
+    },
+    "release-revise-sol": {
+      "id": "release-revise-sol",
+      "who": "sol",
+      "kind": "revise",
+      "disposition": "complete",
+      "costMicros": 26991,
+      "patch": {
+        "edits": [
+          {
+            "path": "classes/semver.js",
+            "startLine": 179,
+            "search": "    switch (release) {\n      case 'premajor':",
+            "replace": "    switch (release) {\n      case 'release':\n        if (this.prerelease.length === 0) {\n          throw new Error(`invalid increment argument: ${release}`)\n        }\n        this.prerelease = []\n        break\n      case 'premajor':"
+          },
+          {
+            "path": "bin/semver.js",
+            "startLine": 63,
+            "search": "          case 'premajor': case 'preminor': case 'prepatch':",
+            "replace": "          case 'premajor': case 'preminor': case 'prepatch': case 'release':"
+          },
+          {
+            "path": "bin/semver.js",
+            "startLine": 151,
+            "search": "        be one of: major, minor, patch, premajor, preminor,\n        prepatch, or prerelease.  Default level is 'patch'.\n        Only one version may be specified.",
+            "replace": "        be one of: major, minor, patch, premajor, preminor,\n        prepatch, prerelease, or release.  Default level is 'patch'.\n        The release level removes the prerelease suffix from a\n        prerelease version without changing major, minor, or patch.\n        Only one version may be specified."
+          }
+        ],
+        "createdSource": ""
+      },
+      "hashes": {
+        "classes/semver.js": "d44a19aeda7ec557b3b86b1374984eaabfd3f1b55417723a43e267dfc40a11b1",
+        "bin/semver.js": "98ea585a847018b54f3587f69675972a4ce27594470553571059dc1500bb287d"
+      },
+      "public": {
+        "publicPass": true,
+        "regression": true,
+        "publicObserved": "1.2.3",
+        "actual": [],
+        "observed": [],
+        "repeat": [],
+        "repeatActual": []
+      },
+      "inputTokens": 4969,
+      "outputTokens": 1457,
+      "heldout": {
+        "matched": 127,
+        "verdictSha256": "eef81ea912795a61bf2d3a29dc71faedd45157fe88220db7f92040aa9328cee6",
+        "suites": {
+          "inc": {
+            "pass": true,
+            "complete": true,
+            "passingGroups": 1,
+            "groups": 1
+          }
+        }
+      }
+    },
+    "release-revise-astra": {
+      "id": "release-revise-astra",
+      "who": "sol",
+      "kind": "revise",
+      "disposition": "complete",
+      "costMicros": 14763,
+      "patch": {
+        "edits": [
+          {
+            "path": "classes/semver.js",
+            "startLine": 179,
+            "search": "    switch (release) {\n      case 'premajor':",
+            "replace": "    switch (release) {\n      case 'release':\n        if (this.prerelease.length === 0) {\n          throw new Error(`invalid increment argument: ${release}`)\n        }\n        this.prerelease = []\n        break\n      case 'premajor':"
+          },
+          {
+            "path": "bin/semver.js",
+            "startLine": 63,
+            "search": "          case 'premajor': case 'preminor': case 'prepatch':",
+            "replace": "          case 'premajor': case 'preminor': case 'prepatch': case 'release':"
+          },
+          {
+            "path": "bin/semver.js",
+            "startLine": 151,
+            "search": "        be one of: major, minor, patch, premajor, preminor,\n        prepatch, or prerelease.  Default level is 'patch'.\n        Only one version may be specified.",
+            "replace": "        be one of: major, minor, patch, premajor, preminor,\n        prepatch, prerelease, or release.  Default level is 'patch'.\n        The release level removes the prerelease suffix from a\n        prerelease version without changing major, minor, or patch.\n        Only one version may be specified."
+          }
+        ],
+        "createdSource": ""
+      },
+      "hashes": {
+        "classes/semver.js": "d44a19aeda7ec557b3b86b1374984eaabfd3f1b55417723a43e267dfc40a11b1",
+        "bin/semver.js": "98ea585a847018b54f3587f69675972a4ce27594470553571059dc1500bb287d"
+      },
+      "public": {
+        "publicPass": true,
+        "regression": true,
+        "publicObserved": "1.2.3",
+        "actual": [],
+        "observed": [],
+        "repeat": [],
+        "repeatActual": []
+      },
+      "inputTokens": 4969,
+      "outputTokens": 1426,
+      "heldout": {
+        "matched": 127,
+        "verdictSha256": "eef81ea912795a61bf2d3a29dc71faedd45157fe88220db7f92040aa9328cee6",
+        "suites": {
+          "inc": {
+            "pass": true,
+            "complete": true,
+            "passingGroups": 1,
+            "groups": 1
+          }
+        }
+      }
+    }
+  },
+  "policies": [
+    {
+      "task": "truncate",
+      "critic": "astra",
+      "draft": "truncate-draft-sol",
+      "review": "truncate-review-astra",
+      "revision": "truncate-revise-astra",
+      "gated": "truncate-draft-sol",
+      "unconditional": "truncate-revise-astra",
+      "pathCostMicros": 64364
+    },
+    {
+      "task": "truncate",
+      "critic": "sol",
+      "draft": "truncate-draft-sol",
+      "review": "truncate-review-sol",
+      "revision": "truncate-revise-sol",
+      "gated": "truncate-draft-sol",
+      "unconditional": "truncate-revise-sol",
+      "pathCostMicros": 21091
+    },
+    {
+      "task": "release",
+      "critic": "sol",
+      "draft": "release-draft-sol",
+      "review": "release-review-sol",
+      "revision": "release-revise-sol",
+      "gated": "release-draft-sol",
+      "unconditional": "release-revise-sol",
+      "pathCostMicros": 61874
+    },
+    {
+      "task": "release",
+      "critic": "astra",
+      "draft": "release-draft-sol",
+      "review": "release-review-astra",
+      "revision": "release-revise-astra",
+      "gated": "release-draft-sol",
+      "unconditional": "release-revise-astra",
+      "pathCostMicros": 138181
+    }
+  ],
+  "physicalCostMicros": 429878
+}
