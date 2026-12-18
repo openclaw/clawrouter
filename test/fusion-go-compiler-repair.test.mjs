@@ -32,11 +32,35 @@ test('refuses unrelated diagnostics, withheld files, ambiguous locations and sta
     `./../${path}:4:4: no new variables on left side of :=`,
     `${path}:4:3: no new variables on left side of :=`,
     `${path}:40:4: no new variables on left side of :=`,
-    input().diagnostics.repeat(2),
     '',
   ]) assert.equal(repairGoRedeclaration({ ...input(), diagnostics }), null);
   assert.equal(repairGoRedeclaration({ ...input(), files: [{ path, content: content.replace('\tx := 2', '\tx = 2') }] }), null);
   assert.equal(repairGoRedeclaration({ ...input(), editPaths: ['../client.go'] }), null);
+});
+
+test('repeated package builds propose one edit for the same compiler location', () => {
+  const value = input('client.go', './client.go');
+  value.diagnostics += value.diagnostics.replace('# example', '# example [example/internal.test]');
+  value.diagnostics += value.diagnostics.replace('# example', '# example [example/status.test]');
+  const before = structuredClone(value), result = repairGoRedeclaration(value);
+  assert.deepEqual(value, before);
+  assert.deepEqual(result.edits, [{path: 'client.go', line: 4, column: 4}]);
+  assert.equal(result.provenance.length, 1);
+  assert.equal(result.files[0].content, content.replace('\tx := 2', '\tx = 2'));
+  assert.equal(repairGoRedeclaration({...value, diagnostics: value.diagnostics
+    + './client.go:4:5: no new variables on left side of :=\n'}), null);
+  assert.equal(repairGoRedeclaration({...value, diagnostics: value.diagnostics
+    + './client.go:4:4: undefined: missing\n'}), null);
+});
+
+test('duplicate diagnostics do not consume the eight unique edit limit', () => {
+  const value = input();
+  value.files[0].content = 'package example\nfunc f() {\n\tx := 0\n' + '\tx := 1\n'.repeat(9) + '}\n';
+  const diagnostic = line => `${path}:${line}:4: no new variables on left side of :=\n`;
+  value.diagnostics = Array.from({length: 8}, (_, i) => diagnostic(i + 4)).join('');
+  const result = repairGoRedeclaration({...value, diagnostics: value.diagnostics.repeat(2)});
+  assert.equal(result.edits.length, 8);
+  assert.equal(repairGoRedeclaration({...value, diagnostics: value.diagnostics + diagnostic(12)}), null);
 });
 
 test('does not rewrite multi-variable or inline statements; preserves CRLF and other files', () => {

@@ -9,6 +9,11 @@ compiler diagnostics. The helper checks the exact byte column, changes only
 the indicated `:=` to `=`, and returns new files, edited locations and before /
 after SHA-256 hashes. It does not mutate input files or execute code.
 
+The same error can appear under several package headers during `go test`.
+Identical path, line and column reports produce one edit and one provenance
+entry. Different columns on the same line still reject the whole proposal;
+duplicate reports do not consume the eight-unique-edit limit.
+
 It returns `null` for unsupported diagnostics, test files, foreign paths,
 stale locations, multiple variables or inline statements. It also bounds the
 diagnostic size and number of proposed changes. A proposed candidate is not a

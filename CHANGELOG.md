@@ -394,6 +394,8 @@
 
 - Bind native Go compiler syntax diagnostics to an editable candidate file for localized Fusion repair.
 
+- Let Fusion's Go redeclaration repair handle identical compiler errors repeated by dependent test packages without making duplicate edits.
+
 - Report two successful localized Fusion repairs and lower model cost, while retaining the failed latency gate.
 
 - Allow an opt-in Fusion worker repair after complete failed public tests, sharing the existing one-repair limit.
