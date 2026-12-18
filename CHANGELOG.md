@@ -50,6 +50,8 @@
 
 - Document a two-command Fusion comparison, including worker startup collisions, negative model results, and full original-test preservation.
 
+- Publish the cost and test results of small-model resolver repairs with the failing test available as read-only input.
+
 - Let Fusion verification reuse preservation checks qualified against the original and reference implementations before accepting candidate repairs.
 
 - Let file-based Fusion CLI jobs opt into exact source-label recovery for scoped worker edits.

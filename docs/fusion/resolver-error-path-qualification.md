@@ -68,3 +68,6 @@ The patch and probe are benchmark fixtures, not an upstream gRPC fix. This phase
 makes no model calls and establishes no fusion advantage. Future repair results
 must report the exposed task, original regressions, public tests, sealed final
 grading, and source review separately.
+
+The [repair comparison](resolver-test-context-comparison.md) follows the same
+failed draft through feedback-only and test-source repair attempts.
