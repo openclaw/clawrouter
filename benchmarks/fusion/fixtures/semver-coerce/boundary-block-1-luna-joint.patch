@@ -1,0 +1,34 @@
+--- a/internal/re.js
++++ b/internal/re.js
+@@ -184,18 +184,12 @@
+ createToken('TILDETRIM', `(\\s*)${src[t.LONETILDE]}\\s+`, true)
+ exports.tildeTrimReplace = '$1~'
+
+-createToken('TILDE', `^${src[t.LONETILDE]}${src[t.XRANGEPLAIN]}$`)
+-createToken('TILDELOOSE', `^${src[t.LONETILDE]}${src[t.XRANGEPLAINLOOSE]}$`)
+-
+ // Caret ranges.
+ // Meaning is "at least and backwards compatible with"
+ createToken('LONECARET', '(?:\\^)')
+
+ createToken('CARETTRIM', `(\\s*)${src[t.LONECARET]}\\s+`, true)
+ exports.caretTrimReplace = '$1^'
+-
+-createToken('CARET', `^${src[t.LONECARET]}${src[t.XRANGEPLAIN]}$`)
+-createToken('CARETLOOSE', `^${src[t.LONECARET]}${src[t.XRANGEPLAINLOOSE]}$`)
+
+ // A simple gt/lt/eq thing, or just "" to indicate "any version"
+ createToken('COMPARATORLOOSE', `^${src[t.GTLT]}\\s*(${src[t.LOOSEPLAIN]})$|^$`)
+--- a/functions/coerce.js
++++ b/functions/coerce.js
+@@ -17,7 +17,9 @@
+
+   options = options || {}
+
+-  const coerceToken = options.includePrerelease ? 'COERCEFULL' : 'COERCE'
++  const coerceToken = options.includePrerelease
++    ? options.loose ? 'COERCEFULLLOOSE' : 'COERCEFULL'
++    : 'COERCE'
+   let match = null
+   if (!options.rtl) {
+     match = version.match(re[t[coerceToken]])

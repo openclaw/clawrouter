@@ -1,0 +1,13 @@
+--- a/internal/re.js
++++ b/internal/re.js
+@@ -208,9 +208,7 @@
+ exports.comparatorTrimReplace = '$1$2$3'
+
+ // Something like `1.2.3 - 1.2.4`
+-// Note that these all use the loose form, because they'll be
+-// checked against either the strict or loose comparator form
+-// later.
++// Note that these all use the loose form, by default
+ createToken('HYPHENRANGE', `^\\s*(${src[t.XRANGEPLAIN]})` +
+                    `\\s+-\\s+` +
+                    `(${src[t.XRANGEPLAIN]})` +
