@@ -1,0 +1,34 @@
+--- a/internal/re.js
++++ b/internal/re.js
+@@ -75,11 +75,11 @@
+ // ## Pre-release Version Identifier
+ // A numeric identifier, or a non-numeric identifier.
+
+-createToken('PRERELEASEIDENTIFIER', `(?:${src[t.NUMERICIDENTIFIER]
+-}|${src[t.NONNUMERICIDENTIFIER]})`)
+-
+-createToken('PRERELEASEIDENTIFIERLOOSE', `(?:${src[t.NUMERICIDENTIFIERLOOSE]
+-}|${src[t.NONNUMERICIDENTIFIER]})`)
++createToken('PRERELEASEIDENTIFIER', `(?:${src[t.NONNUMERICIDENTIFIER]
++}|${src[t.NUMERICIDENTIFIER]})`)
++
++createToken('PRERELEASEIDENTIFIERLOOSE', `(?:${src[t.NONNUMERICIDENTIFIER]
++}|${src[t.NUMERICIDENTIFIERLOOSE]})`)
+
+ // ## Pre-release Version
+ // Hyphen, followed by one or more dot-separated pre-release version
+--- a/functions/coerce.js
++++ b/functions/coerce.js
+@@ -34,8 +34,11 @@
+     while ((next = re[t[`${coerceToken}RTL`]].exec(version)) &&
+         (!match || match.index + match[0].length !== version.length)
+     ) {
++      const nextEnd = next.index + next[0].length
++      const matchEnd = match && match.index + match[0].length
+       if (!match ||
+-            next.index + next[0].length !== match.index + match[0].length) {
++            (nextEnd !== matchEnd &&
++              !(match[5] || match[6]) && nextEnd < matchEnd)) {
+         match = next
+       }
+       re[t[`${coerceToken}RTL`]].lastIndex = next.index + next[1].length + next[2].length

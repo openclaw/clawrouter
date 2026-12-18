@@ -1,0 +1,46 @@
+--- a/internal/re.js
++++ b/internal/re.js
+@@ -153,6 +153,19 @@
+ createToken('XRANGELOOSE', `^${src[t.GTLT]}\\s*${src[t.XRANGEPLAINLOOSE]}$`)
+
+ // Coercion.
++createToken('COERCE', `${'(^|[^\\d])' +
++              '(\\d{1,'}${MAX_SAFE_COMPONENT_LENGTH}})` +
++              `(?:\\.(\\d{1,${MAX_SAFE_COMPONENT_LENGTH}}))?` +
++              `(?:\\.(\\d{1,${MAX_SAFE_COMPONENT_LENGTH}}))?` +
++              `(?:$|[^\\d])`)
++createToken('COERCERTL', src[t.COERCE], true)
++createToken('COERCEFULL', `${'(^|[^\\d])' +
++              '(\\d{1,'}${MAX_SAFE_COMPONENT_LENGTH}})` +
++              `(?:\\.(\\d{1,${MAX_SAFE_COMPONENT_LENGTH}}))?` +
++              `(?:\\.(\\d{1,${MAX_SAFE_COMPONENT_LENGTH}}))?` +
++              `${src[t.PRERELEASE]}?${src[t.BUILD]}?` +
++              `(?:$|[^\\d])`)
++createToken('COERCEFULLRTL', src[t.COERCEFULL], true)// Coercion.
+ // Extract anything that could conceivably be a part of a valid semver
+ createToken('COERCE', `${'(^|[^\\d])' +
+               '(\\d{1,'}${MAX_SAFE_COMPONENT_LENGTH}})` +
+@@ -166,6 +179,7 @@
+               `(?:\\.(\\d{1,${MAX_SAFE_COMPONENT_LENGTH}}))?` +
+               `${src[t.PRERELEASE]}?${src[t.BUILD]}?` +
+               `(?:$|[^\\d])`)
++createToken('COERCEFULLRTL', src[t.COERCEFULL], true)
+ createToken('COERCEFULLRTL', src[t.COERCEFULL], true)
+
+ // Tilde ranges.
+--- a/functions/coerce.js
++++ b/functions/coerce.js
+@@ -34,8 +34,11 @@
+     while ((next = re[t[`${coerceToken}RTL`]].exec(version)) &&
+         (!match || match.index + match[0].length !== version.length)
+     ) {
+-      if (!match ||
+-            next.index + next[0].length !== match.index + match[0].length) {
++      const nextEnd = next.index + next[0].length
++      const matchEnd = match && match.index + match[0].length
++      if (!match || nextEnd > matchEnd ||
++          (options.includePrerelease && nextEnd === matchEnd &&
++            next[0].length > match[0].length)) {
+         match = next
+       }
+       re[t[`${coerceToken}RTL`]].lastIndex = next.index + next[1].length + next[2].length
