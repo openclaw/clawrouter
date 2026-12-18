@@ -10,6 +10,8 @@
 
 - Compare mechanically combined frontier patches with solo writers given the same public examples.
 
+- Measure whether identical submitted patches let a Fusion benchmark skip a third model attempt.
+
 - Replay a controlled comparison of passing and failing reviewer examples on the same Fusion coding task.
 
 - Replay executable reviewer proposals and large-model revisions on two multi-file semantic versioning features.
