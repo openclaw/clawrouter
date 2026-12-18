@@ -19,6 +19,8 @@ Opus and GPT had different internal retry histories. The archive recorded positi
 
 [Single-call language routing](language-routing.md) fits a pre-inference table and evaluates it on held-out repositories and an external benchmark.
 
+[Live frontier judge with both patch orders](frontier-ballots.md)
+
 ## Reproduce
 
 From this directory run `python3 replay.py` and `python3 -B -m unittest test_replay.py`. Both use the standard library and the checked-in scalar snapshot. The replay reports each baseline, the full count of selected attempts, exact elapsed-time sums, early exits and the hindsight ceilings. Issues missing a draw or a matching evaluation are excluded and listed. There were no exclusions for the pinned source.
