@@ -10,7 +10,7 @@ import {createGatewayMessagesPricing} from './fusion-gateway-messages-pricing.mj
 import {createGatewayMessagesTransport} from './fusion-gateway-messages-transport.mjs';
 import {runGatewayMentoredRepair} from './fusion-gateway-mentored-repair.mjs';
 import {goDependencyContext, validateGoContextInventory} from './fusion-go-context.mjs';
-import {runGatewayScopedRepair} from './fusion-gateway-scoped-repair.mjs';
+import {IncompleteGatewayVerificationError, runGatewayScopedRepair} from './fusion-gateway-scoped-repair.mjs';
 import {runGatewaySequentialRepair} from './fusion-gateway-sequential-repair.mjs';
 import {runGatewaySequentialFallback} from './fusion-gateway-sequential-fallback.mjs';
 import {runGatewaySourceDiscovery} from './fusion-gateway-discovery.mjs';
@@ -498,6 +498,8 @@ export async function runScopedRepairFromConfig({configPath, catalogPath, output
     const code = executionSignal?.aborted ? 'scoped_repair_aborted' : safeErrors.has(error?.message) ? error.message : 'scoped_repair_failed';
     if (error?.discovery) await save('discovery-failure.json', error.discovery);
     await save('failure.json', {error: code, blocked: ledger.blocked,
+      ...(code === 'scoped_repair_failed' && error instanceof IncompleteGatewayVerificationError
+        ? {reason: 'gateway_verification_incomplete'} : {}),
       spentOrReservedMicros: config.budget.priorCostMicros + ledger.total()});
     throw new Error(code);
   }
