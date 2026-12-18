@@ -12,6 +12,8 @@
 
 - Document a recovered sequential Fusion CLI repair, including failed attempts, corrected recovery tests, and post-outcome limits.
 
+- Publish a fresh CLI Fusion comparison with cache-sensitive costs and clean-input recovery checks.
+
 - Preserve successful compilation in scoped Fusion cascade summaries when a complete candidate fails runtime checks.
 
 - Let scoped Fusion CLI jobs omit the final fallback and retain a complete failed initial candidate for inspection or later repair.

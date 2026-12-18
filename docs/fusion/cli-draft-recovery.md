@@ -10,6 +10,10 @@ A later fresh two-stage run under a frozen policy also qualified. These are
 development results on an exposed task, compared with a historical strong
 baseline, not a fresh paired or held-out benchmark. Default routing is unchanged.
 
+A [fresh current-policy joint-versus-sequential comparison](cli-current-policy-comparison.md)
+now supplies a cheap solo baseline. Both passed; sequential had lower observed
+cost, but joint was cheaper after ordinary-rate normalization.
+
 ## Results and costs
 
 The task adds interactive “Submit as draft” to `gh pr create`, while preserving

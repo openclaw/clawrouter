@@ -1,0 +1,82 @@
+--- a/pkg/cmd/pr/shared/survey.go
++++ b/pkg/cmd/pr/shared/survey.go
+@@ -23,19 +23,24 @@
+ 	MetadataAction
+ 	EditCommitMessageAction
+ 	EditCommitSubjectAction
++	DraftSubmitAction
+ 
+ 	noMilestone = "(none)"
+ )
+ 
+-func ConfirmSubmission(allowPreview bool, allowMetadata bool) (Action, error) {
++func ConfirmSubmission(allowPreview bool, allowMetadata bool, allowDraft ...bool) (Action, error) {
+ 	const (
+-		submitLabel   = "Submit"
+-		previewLabel  = "Continue in browser"
+-		metadataLabel = "Add metadata"
+-		cancelLabel   = "Cancel"
++		submitLabel      = "Submit"
++		draftSubmitLabel = "Submit as draft"
++		previewLabel     = "Continue in browser"
++		metadataLabel    = "Add metadata"
++		cancelLabel      = "Cancel"
+ 	)
+ 
+ 	options := []string{submitLabel}
++	if len(allowDraft) > 0 && allowDraft[0] {
++		options = append(options, draftSubmitLabel)
++	}
+ 	if allowPreview {
+ 		options = append(options, previewLabel)
+ 	}
+@@ -65,6 +70,8 @@
+ 	switch options[confirmAnswers.Confirmation] {
+ 	case submitLabel:
+ 		return SubmitAction, nil
++	case draftSubmitLabel:
++		return DraftSubmitAction, nil
+ 	case previewLabel:
+ 		return PreviewAction, nil
+ 	case metadataLabel:
+--- a/pkg/cmd/pr/create/create.go
++++ b/pkg/cmd/pr/create/create.go
+@@ -312,7 +312,7 @@
+ 
+ 	allowPreview := !state.HasMetadata() && utils.ValidURL(openURL)
+ 	allowMetadata := ctx.BaseRepo.ViewerCanTriage()
+-	action, err := shared.ConfirmSubmission(allowPreview, allowMetadata)
++	action, err := shared.ConfirmSubmission(allowPreview, allowMetadata, !state.Draft)
+ 	if err != nil {
+ 		return fmt.Errorf("unable to confirm: %w", err)
+ 	}
+@@ -329,7 +329,7 @@
+ 			return
+ 		}
+ 
+-		action, err = shared.ConfirmSubmission(!state.HasMetadata(), false)
++		action, err = shared.ConfirmSubmission(!state.HasMetadata(), false, !state.Draft)
+ 		if err != nil {
+ 			return
+ 		}
+@@ -341,6 +341,11 @@
+ 		return
+ 	}
+ 
++	if action == shared.DraftSubmitAction {
++		state.Draft = true
++		state.MarkDirty()
++	}
++
+ 	err = handlePush(*opts, *ctx)
+ 	if err != nil {
+ 		return
+@@ -350,7 +355,7 @@
+ 		return previewPR(*opts, openURL)
+ 	}
+ 
+-	if action == shared.SubmitAction {
++	if action == shared.SubmitAction || action == shared.DraftSubmitAction {
+ 		return submitPR(*opts, *ctx, *state)
+ 	}
+ 
