@@ -1,0 +1,134 @@
+{
+  "issue": "pallets-eco__wtforms-892_interface",
+  "base_commit": "22fb0dc9cc57327e5a7ce620f59d7f6da1788343",
+  "worker": "openai/gpt-6.3-astra",
+  "worker_prompt": "Repair the Python library by editing its original parent code. Each source line is prefixed by its original line number and a vertical bar. Return up to six nonoverlapping edits on the visible files. Give the original inclusive start and end line numbers and the literal replacement text, without line numbers or code fences. End and start may be equal. Replace a line with itself plus extra lines for an insertion, or use an empty replacement to delete. Preserve indentation and avoid unrelated changes. Return an empty edit list if the available evidence does not justify a fix. Implement the requested public behavior from the original source. Where earlier drafts are supplied, evaluate them independently and use their useful parts. Return exactly one JSON object with an edits array. Each edit has only path (string), start (integer), end (integer), and replace (string). No Markdown or other prose.",
+  "issue_sha256": "daa3055cc220621b12baedb0131d216567da786f53a271db367cd1d53345340f",
+  "donor_inputs": {
+    "O0": {
+      "trajectory": "bc5c676f-c7a2-4511-8c6c-965092a32587",
+      "patch_sha256": "4d20d98166994e6b3a833df02a037fdd94eba364a99fa6a702b2b173e7459e69"
+    },
+    "O1": {
+      "trajectory": "76293dfc-15b7-4d58-b664-ab8bf1eccea0",
+      "patch_sha256": "a6d2aa55855830fe1ea86cbf16e580f830e09fd1e6aa00f293d14ebf13befd36"
+    },
+    "S1": {
+      "trajectory": "1e6450eb-ee26-4379-bfd3-f45e92c6a6ba",
+      "patch_sha256": "3f5f10ac6973916fa0abc1810e472774622502775c021e82ea80db4f7ff6bf1e"
+    }
+  },
+  "source_sha256": {
+    "src/wtforms/__init__.py": "d20e0fdd6ac40b8387f4047d2733b0655aa22baae0a36838c304446d5ad8346a",
+    "src/wtforms/fields/__init__.py": "2f75f53b8a4e98b4660024e775b2301454b6a85bcede80df2373fa1ac95349c4",
+    "src/wtforms/widgets/__init__.py": "d6c51d82fcb5996de0d886ab092ec48efb1e8761aab811c64d287fcf3eeae35b",
+    "src/wtforms/fields/simple.py": "5a986f47e0cffc5872694c8c8d5e0f91891d511463dd49e39dedf277e426770d",
+    "src/wtforms/widgets/core.py": "e21fd98093565a75434578c2368a5f594c21edd2f3471aa5d7cacae0cb70e9fd"
+  },
+  "results": {
+    "directA": {
+      "kind": "model",
+      "drafts": [],
+      "request_sha256": "e3641457fef134852c39d3a5eae8528801cf83781abe8a69bb4cba883e6790bf",
+      "input_tokens": 6350,
+      "output_tokens": 1270,
+      "tariff_micros": 177764,
+      "registered_collected": 10,
+      "registered_passed": 9,
+      "registered_total": 10,
+      "consumer_passed": 3,
+      "consumer_controls": true
+    },
+    "sameA": {
+      "kind": "model",
+      "drafts": [
+        "O0",
+        "O1"
+      ],
+      "request_sha256": "cdfee352d6082915c8d2ac9fbcd13aa3769623a739e2c7c92c5279b6edb745f8",
+      "input_tokens": 9175,
+      "output_tokens": 1377,
+      "tariff_micros": 238544,
+      "registered_collected": 0,
+      "registered_passed": 0,
+      "registered_total": 10,
+      "consumer_passed": null,
+      "consumer_controls": null
+    },
+    "mixedA": {
+      "kind": "model",
+      "drafts": [
+        "O0",
+        "S1"
+      ],
+      "request_sha256": "931f5edd306d21e2eddab24efdfaa606c286543a180667ecd96c12bdfe26e911",
+      "input_tokens": 8975,
+      "output_tokens": 1877,
+      "tariff_micros": 254544,
+      "registered_collected": 10,
+      "registered_passed": 9,
+      "registered_total": 10,
+      "consumer_passed": 3,
+      "consumer_controls": true
+    },
+    "mixedB": {
+      "kind": "model",
+      "drafts": [
+        "S1",
+        "O0"
+      ],
+      "request_sha256": "b4d9acc41e8ccb1e24e70d18561cc4fd26a6a8a2e06a3bd4e8290ecbd72af899",
+      "input_tokens": 8976,
+      "output_tokens": 1979,
+      "tariff_micros": 258644,
+      "registered_collected": 10,
+      "registered_passed": 9,
+      "registered_total": 10,
+      "consumer_passed": 3,
+      "consumer_controls": true
+    },
+    "sameB": {
+      "kind": "model",
+      "drafts": [
+        "O1",
+        "O0"
+      ],
+      "request_sha256": "af5edf8c4190f46243751d61fa2f34b60305fb6b3d9edff80e8df5520a1d4733",
+      "input_tokens": 9176,
+      "output_tokens": 1499,
+      "tariff_micros": 243444,
+      "registered_collected": 10,
+      "registered_passed": 9,
+      "registered_total": 10,
+      "consumer_passed": 3,
+      "consumer_controls": true
+    },
+    "directB": {
+      "kind": "model",
+      "drafts": [],
+      "request_sha256": "f3d47e0c61dd9eb5be61d8d3e3f59526130d6b4c57fa642333b41643948b0750",
+      "input_tokens": 6351,
+      "output_tokens": 1474,
+      "tariff_micros": 185944,
+      "registered_collected": 10,
+      "registered_passed": 9,
+      "registered_total": 10,
+      "consumer_passed": 3,
+      "consumer_controls": true
+    },
+    "directA-state-repair": {
+      "kind": "supervised",
+      "parent": "directA",
+      "registered_collected": 10,
+      "registered_passed": 10,
+      "registered_total": 10
+    },
+    "mixedA-state-repair": {
+      "kind": "supervised",
+      "parent": "mixedA",
+      "registered_collected": 10,
+      "registered_passed": 10,
+      "registered_total": 10
+    }
+  }
+}
