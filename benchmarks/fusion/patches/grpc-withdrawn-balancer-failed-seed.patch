@@ -1,0 +1,25 @@
+--- a/balancer/grpclb/grpclb.go
++++ b/balancer/grpclb/grpclb.go
+@@ -439,11 +439,18 @@
+ 		}
+ 	}
+ 
++	if len(remoteBalancerAddrs) == 0 {
++		// With no remote balancer available, use the resolved backend addresses
++		// directly. This also updates the fallback backends after resolver
++		// changes and switches back to fallback if balancer addresses disappear.
++		lb.mu.Lock()
++		lb.resolvedBackendAddrs = backendAddrs
++		lb.refreshSubConns(backendAddrs, true, lb.usePickFirst)
++		lb.mu.Unlock()
++		return nil
++	}
++
+ 	if lb.ccRemoteLB == nil {
+-		if len(remoteBalancerAddrs) == 0 {
+-			grpclog.Errorf("grpclb: no remote balancer address is available, should never happen")
+-			return balancer.ErrBadResolverState
+-		}
+ 		// First time receiving resolved addresses, create a cc to remote
+ 		// balancers.
+ 		lb.dialRemoteLB(remoteBalancerAddrs[0].ServerName)

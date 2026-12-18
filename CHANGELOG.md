@@ -40,6 +40,8 @@
 
 - Record a reproducible Fusion drop-cursor repair study, including failed mixed-model routes and regressions found after passing tests.
 
+- Add Fusion regression checks for withdrawn balancer streams and restoration of an identical server list.
+
 - Record a fresh drop-cursor comparison in which the small solo baseline outperforms the fusion policies.
 
 - Let scoped Fusion workers return complete small files while retaining source-bound admission, ownership and verification.
