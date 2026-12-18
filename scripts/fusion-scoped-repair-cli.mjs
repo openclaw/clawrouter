@@ -157,7 +157,7 @@ function validateConfig(config) {
   if (!object(config)) fail('invalid_scoped_config');
   const discovering = config.discovery !== undefined;
   if (config.resumeFrom !== undefined && (typeof config.resumeFrom !== 'string' || !config.resumeFrom.length
-    || config.options?.initialOnly !== true || config.options?.workerRepairSource !== 'candidate'
+    || config.options?.initialOnly !== true || !['original', 'candidate'].includes(config.options?.workerRepairSource)
     || discovering || config.mentor !== undefined || config.options?.initialStrategy === 'joint')) fail('invalid_scoped_config');
   if (config.options?.initialOnly !== undefined
     && (typeof config.options.initialOnly !== 'boolean'

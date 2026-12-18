@@ -2244,6 +2244,40 @@ test('CLI repairs a resumed failed draft without regenerating initial workers', 
   assert.equal(summary.spentOrReservedMicros, f.config.budget.priorCostMicros + summary.costMicros);
 });
 
+test('CLI verifies a saved draft and can restart one worker from the frozen original', async t => {
+  const f = await retainedResumeFixture(t);
+  Object.assign(f.config.options, {workerRepairSource: 'original', repairWorkerOnTestFailure: true});
+  await writeJson(f.configPath, f.config);
+  await writeFile(join(f.root, 'verify.mjs'), `export function verify(files, {phase, expectedTests}) {
+    const values = Object.fromEntries(files.map(file => [file.path, file.content.trim()]));
+    if (phase === 'initial' && values['a.txt'] === 'fixed' && values['b.txt'] === 'fixed') {
+      return {valid: true, passed: false, assertions: expectedTests,
+        workerRepair: {path: 'a.txt', feedback: 'package assertion failed for the first file'}};
+    }
+    return {valid: true, passed: values['a.txt'] === 'restored' && values['b.txt'] === 'fixed', assertions: expectedTests};
+  }`);
+  let calls = 0;
+  const summary = await runScopedRepairFromConfig({...f, fetcher: async (_, options) => {
+    calls++;
+    const body = JSON.parse(options.body);
+    const prompt = JSON.parse(body.messages[1].content);
+    assert.deepEqual(prompt.editableFiles.map(file => file.path), ['a.txt']);
+    assert.match(prompt.editableFiles[0].content, /broken/);
+    assert.deepEqual(body.messages.map(message => message.role), ['system', 'user', 'user']);
+    assert.match(body.messages.at(-1).content, /package assertion failed for the first file/);
+    const payload = response(body);
+    payload.choices[0].message.content = JSON.stringify({edits: [
+      {path: 'a.txt', startLine: 1, search: 'broken\n', replace: 'restored\n'},
+    ]});
+    return Response.json(payload, {headers: {'x-clawrouter-upstream-provider': 'example'}});
+  }});
+  assert.equal(calls, 1);
+  assert.equal(summary.passed, true);
+  assert.equal(summary.resumed, true);
+  assert.equal(summary.attempts, 1);
+  assert.equal(summary.spentOrReservedMicros, f.config.budget.priorCostMicros + summary.costMicros);
+});
+
 test('a resumed worker can read a new regression test while editing its assigned file', async t => {
   const f = await retainedResumeFixture(t);
   const testPath = 'regression.txt', content = 'backend-only updates must keep serving';
@@ -2272,7 +2306,7 @@ test('a resumed worker can read a new regression test while editing its assigned
 
 test('CLI rejects incompatible resume options before dispatch', async t => {
   for (const change of [config => {config.resumeFrom = 4;}, config => {delete config.options.initialOnly;},
-    config => {config.options.workerRepairSource = 'original';}, config => {config.options.initialStrategy = 'joint';},
+    config => {delete config.options.workerRepairSource;}, config => {config.options.initialStrategy = 'joint';},
     config => {config.discovery = {};}, config => {config.mentor = {};},
     config => {config.resumeContextFiles = ['a.txt'];},
     config => {config.resumeContextFiles = ['../outside'];},

@@ -1696,6 +1696,30 @@ test('resumed compiler failure uses one candidate-source correction with new-onl
   assert.ok(state.config.originals.every(file => file.content === 'broken'));
 });
 
+test('resumed original-source repairs can hand off to a worker with no previous response', async () => {
+  const state = setup({answer: ({body, prompt}, call) => {
+    const file = call === 1 ? 'first.js' : 'second.js';
+    assert.deepEqual(prompt.editableFiles.map(input => input.path), [file]);
+    assert.match(prompt.editableFiles[0].content, /broken/);
+    assert.deepEqual(body.messages.map(message => message.role), ['system', 'user', 'user']);
+    assert.match(body.messages.at(-1).content, /last verified candidate/);
+    assert.ok(body.messages.at(-1).content.endsWith('repair ' + file));
+    return response(JSON.stringify({edits: [edit(file)]}));
+  }, verify: files => {
+    const next = files.find(file => file.content !== 'fixed');
+    return {valid: true, passed: !next, assertions: 2,
+      ...(next ? {workerRepair: {path: next.path, feedback: 'repair ' + next.path}} : {})};
+  }});
+  const result = await runGatewayScopedRepair({...state.config, workerRepairSource: 'original',
+    resumeInitialCandidate: initialCandidate(['bad-a', 'bad-b']), repairWorkerOnTestFailure: true,
+    initialOnly: true, maxWorkerRepairRounds: 2});
+  assert.deepEqual(state.checked.map(row => row.files.map(file => file.content)), [
+    ['bad-a', 'bad-b'], ['fixed', 'bad-b'], ['fixed', 'fixed'],
+  ]);
+  assert.equal(result.passed, true);
+  assert.equal(result.attempts.length, 2);
+});
+
 test('exhausted resumed correction falls back from frozen originals', async () => {
   const state = setup({answer: (request, call) => {
     if (call === 1) return response(JSON.stringify({edits: [{...edit('first.js', 'still-bad'), search: 'bad-first'}]}));

@@ -65,8 +65,11 @@ Verification receipts identify the omitted workers.
 
 After an explicit `options.initialOnly:true` run retains a complete failed
 candidate, set `resumeFrom` to that output directory (relative to the new job
-file). Keep `options.initialOnly:true`, set `options.workerRepairSource` to
-`"candidate"`, and enable the desired worker repair flags. Use a new output
+file). Keep `options.initialOnly:true` and choose `options.workerRepairSource`
+explicitly. Use `"candidate"` to edit the saved draft or `"original"` to start
+the assigned file again from its frozen source with the current verifier's
+feedback. Other files keep their saved edits in the assembled repair. Enable
+the desired worker repair flags. Use a new output
 directory and carry at least the previous ledger's entire
 `spentOrReservedMicros` into `budget.priorCostMicros`.
 
@@ -91,6 +94,25 @@ configured repair model. Initial workers are not called again, and saved pass
 flags never establish acceptance. The new ledger carries prior spend as its
 prefix and records only new attempts. `inputs.json` records saved-file hashes,
 candidate hashes and prior spend; the summary adds `resumed:true`.
+
+In a four-call test on [quick-format-unescaped #36](https://github.com/pinojs/quick-format-unescaped/pull/36),
+Luna and Mistral Small each received the same failing numeric-placeholder
+example with either the original source or a saved Luna draft. Luna from the
+original passed all 68 original and 84 updated upstream assertions and agreed
+with the reference on all 135 additional numeric cases. Luna from its draft
+passed the original suite, failed the updated suite at assertion 63 and agreed
+on 123/135 numeric cases. Neither Mistral call passed the updated suite.
+The fresh Luna call cost $0.000478, the saved draft cost $0.000307 and its Luna
+correction cost $0.000583. Charging the saved draft to both paths gives
+$0.000785 and $0.000890 respectively. The four new calls cost $0.001795 total.
+Each cell had one draw on a previously studied task.
+
+A separate live CLI run rechecked the saved draft at 10/11 visible checks,
+sent the single failed assertion with the frozen source, and reached 11/11
+in one $0.000479 call. Its output matched the public upstream source byte for
+byte. It passed the 84-assertion suite, 135 numeric cases and 216 mixed format
+cases. Including the original draft, this path cost $0.000786. Prior exposure
+to the historical public fix is possible.
 
 This first continuation mode supports explicit scoped workers only. It rejects
 joint, discovery and mentor workflows. The previous bundle and source files stay
