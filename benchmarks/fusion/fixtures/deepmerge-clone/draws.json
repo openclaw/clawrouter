@@ -1,0 +1,194 @@
+[
+  {
+    "id": "mistral-from-a",
+    "model": "mistral/mistral-small-2603",
+    "costMicros": 640,
+    "inputTokens": 2041,
+    "outputTokens": 556,
+    "finish": "stop",
+    "admission": "admitted",
+    "visible": false,
+    "sha256": "d2cde8a265d69f51a322bec159e8706ced13688eaf891a47d9e18db6eadd5dd1",
+    "edits": [
+      {
+        "path": "index.js",
+        "startLine": 7,
+        "endLine": 7,
+        "replace": "function deepmergeConstructor (options) {\n  const cloneProtoObject = options && typeof options.cloneProtoObject === 'function'\n    ? options.cloneProtoObject\n    : null"
+      },
+      {
+        "path": "index.js",
+        "startLine": 16,
+        "endLine": 24,
+        "replace": "  function cloneArray (value) {\n    let i = 0\n    const il = value.length\n    const result = new Array(il)\n    for (i = 0; i < il; ++i) {\n      result[i] = clone(value[i])\n    }\n    return result\n  }"
+      },
+      {
+        "path": "index.js",
+        "startLine": 26,
+        "endLine": 36,
+        "replace": "  function cloneObject (target) {\n    const result = {}\n\n    const targetKeys = getKeys(target)\n    let i, il, key\n    for (i = 0, il = targetKeys.length; i < il; ++i) {\n      isNotPrototypeKey(key = targetKeys[i]) &&\n        (result[key] = clone(target[key]))\n    }\n    return result\n  }"
+      },
+      {
+        "path": "index.js",
+        "startLine": 38,
+        "endLine": 50,
+        "replace": "  function concatArrays (target, source) {\n    const tl = target.length\n    const sl = source.length\n    let i = 0\n    const result = new Array(tl + sl)\n    for (i = 0; i < tl; ++i) {\n      result[i] = clone(target[i])\n    }\n    for (i = 0; i < sl; ++i) {\n      result[i + tl] = clone(source[i])\n    }\n    return result\n  }"
+      },
+      {
+        "path": "index.js",
+        "startLine": 78,
+        "endLine": 88,
+        "replace": "  function clone (entry) {\n    if (isMergeableObject(entry)) {\n      if (Array.isArray(entry)) {\n        return cloneArray(entry)\n      }\n      if (cloneProtoObject) {\n        const protoClone = cloneProtoObject(entry)\n        if (protoClone !== entry) {\n          return protoClone\n        }\n      }\n      return cloneObject(entry)\n    }\n    return entry\n  }"
+      }
+    ],
+    "cachedInputTokens": 0
+  },
+  {
+    "id": "luna-from-a",
+    "model": "openai/gpt-6-luna",
+    "costMicros": 433,
+    "inputTokens": 1868,
+    "outputTokens": 398,
+    "finish": "stop",
+    "admission": "admitted",
+    "visible": true,
+    "sha256": "aae6b6f9d5117b3a3a2585909a26bb7871d35afaf4379b2f726df3dd70676e35",
+    "edits": [
+      {
+        "path": "index.js",
+        "startLine": 82,
+        "endLine": 88,
+        "replace": "  function clone (entry) {\n    if (isMergeableObject(entry) && !Array.isArray(entry) && options && typeof options.cloneProtoObject === 'function' &&\n      Object.getPrototypeOf(entry) !== Object.prototype && Object.getPrototypeOf(entry) !== null) {\n      return options.cloneProtoObject(entry)\n    }\n    return isMergeableObject(entry)\n      ? Array.isArray(entry)\n        ? cloneArray(entry)\n        : cloneObject(entry)\n      : entry\n  }"
+      }
+    ],
+    "cachedInputTokens": 0
+  },
+  {
+    "id": "sol-from-a",
+    "model": "openai/gpt-6-sol",
+    "costMicros": 8739,
+    "inputTokens": 1868,
+    "outputTokens": 407,
+    "finish": "stop",
+    "admission": "admitted",
+    "visible": true,
+    "sha256": "64ba7e8b22e54405d5340c17cff672ca4f0bea34cd0416f998300fd598969db1",
+    "edits": [
+      {
+        "path": "index.js",
+        "startLine": 78,
+        "endLine": 78,
+        "replace": "  const cloneProtoObject = options && typeof options.cloneProtoObject === 'function'\n    ? options.cloneProtoObject\n    : null\n\n  function isProtoObject (value) {\n    const prototype = Object.getPrototypeOf(value)\n    return prototype !== Object.prototype && prototype !== null\n  }\n\n  const mergeArray = options && typeof options.mergeArray === 'function'\n"
+      },
+      {
+        "path": "index.js",
+        "startLine": 86,
+        "endLine": 86,
+        "replace": "        : cloneProtoObject && isProtoObject(entry)\n          ? cloneProtoObject(entry)\n          : cloneObject(entry)\n"
+      },
+      {
+        "path": "index.js",
+        "startLine": 117,
+        "endLine": 117,
+        "replace": "    } else if (cloneProtoObject && !sourceIsArray && isMergeableObject(source) && isProtoObject(source)) {\n      return clone(source)\n    } else if (cloneProtoObject && !targetIsArray && isMergeableObject(target) && isProtoObject(target)) {\n      return clone(source)\n    } else if (isPrimitiveOrBuiltIn(target)) {\n"
+      }
+    ],
+    "cachedInputTokens": 0
+  },
+  {
+    "id": "sol-from-b",
+    "model": "openai/gpt-6-sol",
+    "costMicros": 4049,
+    "inputTokens": 1868,
+    "outputTokens": 367,
+    "finish": "stop",
+    "admission": "admitted",
+    "visible": true,
+    "sha256": "9bb270c7a3b0c0675b7a7bf0569dba4469be567ce00d13081d0b5d11b2144a5f",
+    "edits": [
+      {
+        "path": "index.js",
+        "startLine": 78,
+        "endLine": 78,
+        "replace": "  const cloneProtoObject = options && typeof options.cloneProtoObject === 'function'\n    ? options.cloneProtoObject\n    : null\n  const isProtoObject = value => !Array.isArray(value) &&\n    Object.getPrototypeOf(value) !== Object.prototype &&\n    Object.getPrototypeOf(value) !== null\n\n  function cloneObjectOrProto (value) {\n    return cloneProtoObject && isProtoObject(value)\n      ? cloneProtoObject(value)\n      : cloneObject(value)\n  }\n\n  const mergeArray = options && typeof options.mergeArray === 'function'\n"
+      },
+      {
+        "path": "index.js",
+        "startLine": 86,
+        "endLine": 86,
+        "replace": "        : cloneObjectOrProto(entry)\n"
+      },
+      {
+        "path": "index.js",
+        "startLine": 123,
+        "endLine": 124,
+        "replace": "    } else if (cloneProtoObject && isProtoObject(source)) {\n      return cloneProtoObject(source)\n    } else {\n      return mergeObject(target, source)\n"
+      }
+    ],
+    "cachedInputTokens": 1865
+  },
+  {
+    "id": "luna-from-b",
+    "model": "openai/gpt-6-luna",
+    "costMicros": 270,
+    "inputTokens": 1868,
+    "outputTokens": 501,
+    "finish": "stop",
+    "admission": "admitted",
+    "visible": true,
+    "sha256": "b31b114aa34d771110c56c10ced70f2fc3fdc01e0f0a089487532561d2225dcb",
+    "edits": [
+      {
+        "path": "index.js",
+        "startLine": 82,
+        "endLine": 88,
+        "replace": "  function clone (entry) {\n    if (\n      options && typeof options.cloneProtoObject === 'function' &&\n      isMergeableObject(entry) && !Array.isArray(entry) &&\n      Object.getPrototypeOf(entry) !== Object.prototype &&\n      Object.getPrototypeOf(entry) !== null\n    ) {\n      return options.cloneProtoObject(entry)\n    }\n    return isMergeableObject(entry)\n      ? Array.isArray(entry)\n        ? cloneArray(entry)\n        : cloneObject(entry)\n      : entry\n  }"
+      }
+    ],
+    "cachedInputTokens": 1865
+  },
+  {
+    "id": "mistral-from-b",
+    "model": "mistral/mistral-small-2603",
+    "costMicros": 646,
+    "inputTokens": 2041,
+    "outputTokens": 565,
+    "finish": "stop",
+    "admission": "admitted",
+    "visible": false,
+    "sha256": "b05878718e2b53b10d68184950aeb635f564e46be0afa94c4b7736b30752f702",
+    "edits": [
+      {
+        "path": "index.js",
+        "startLine": 7,
+        "endLine": 7,
+        "replace": "function deepmergeConstructor (options) {\n  const cloneProtoObject = options && typeof options.cloneProtoObject === 'function'\n    ? options.cloneProtoObject({ clone, deepmerge: _deepmerge, getKeys, isMergeableObject })\n    : undefined"
+      },
+      {
+        "path": "index.js",
+        "startLine": 16,
+        "endLine": 24,
+        "replace": "  function cloneArray (value) {\n    let i = 0\n    const il = value.length\n    const result = new Array(il)\n    for (i = 0; i < il; ++i) {\n      result[i] = clone(value[i])\n    }\n    return result\n  }"
+      },
+      {
+        "path": "index.js",
+        "startLine": 26,
+        "endLine": 36,
+        "replace": "  function cloneObject (target) {\n    const result = {}\n\n    const targetKeys = getKeys(target)\n    let i, il, key\n    for (i = 0, il = targetKeys.length; i < il; ++i) {\n      isNotPrototypeKey(key = targetKeys[i]) &&\n        (result[key] = clone(target[key]))\n    }\n    return result\n  }"
+      },
+      {
+        "path": "index.js",
+        "startLine": 38,
+        "endLine": 50,
+        "replace": "  function concatArrays (target, source) {\n    const tl = target.length\n    const sl = source.length\n    let i = 0\n    const result = new Array(tl + sl)\n    for (i = 0; i < tl; ++i) {\n      result[i] = clone(target[i])\n    }\n    for (i = 0; i < sl; ++i) {\n      result[i + tl] = clone(source[i])\n    }\n    return result\n  }"
+      },
+      {
+        "path": "index.js",
+        "startLine": 82,
+        "endLine": 88,
+        "replace": "  function clone (entry) {\n    if (cloneProtoObject) {\n      const protoClone = cloneProtoObject(entry)\n      if (protoClone !== entry) {\n        return protoClone\n      }\n    }\n    return isMergeableObject(entry)\n      ? Array.isArray(entry)\n        ? cloneArray(entry)\n        : cloneObject(entry)\n      : entry\n  }"
+      }
+    ],
+    "cachedInputTokens": 2009
+  }
+]

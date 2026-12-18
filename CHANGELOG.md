@@ -26,6 +26,8 @@
 
 - Record one qualified Fusion compiler-recovery cost gain, including failed cheap repairs and limits on generalization.
 
+- Replay paired deepmerge repairs against both upstream suites and compare routing with edit union on identical model draws.
+
 - Document a recovered sequential Fusion CLI repair, including failed attempts, corrected recovery tests, and post-outcome limits.
 
 - Publish a fresh CLI Fusion comparison with cache-sensitive costs and clean-input recovery checks.
