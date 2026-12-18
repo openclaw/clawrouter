@@ -1,0 +1,315 @@
+{
+  "probes": [
+    "control/bare",
+    "control/keep-preferred",
+    "control/lint-only",
+    "control/other-dialect",
+    "target/backticks",
+    "target/convert-to-backtick",
+    "target/convert-to-double",
+    "target/default",
+    "target/invalid"
+  ],
+  "arms": {
+    "opus": {
+      "passed": [
+        "control/bare",
+        "control/keep-preferred",
+        "control/lint-only",
+        "control/other-dialect",
+        "target/default"
+      ]
+    },
+    "parent": {
+      "passed": [
+        "control/bare",
+        "control/keep-preferred",
+        "control/lint-only",
+        "control/other-dialect"
+      ]
+    },
+    "reference": {
+      "passed": [
+        "control/bare",
+        "control/keep-preferred",
+        "control/lint-only",
+        "control/other-dialect",
+        "target/backticks",
+        "target/convert-to-backtick",
+        "target/convert-to-double",
+        "target/default",
+        "target/invalid"
+      ]
+    },
+    "original": {
+      "passed": [
+        "control/bare",
+        "control/keep-preferred",
+        "control/lint-only",
+        "control/other-dialect"
+      ]
+    },
+    "extended": {
+      "passed": [
+        "control/bare",
+        "control/keep-preferred",
+        "control/lint-only",
+        "control/other-dialect",
+        "target/invalid"
+      ]
+    },
+    "matrix": {
+      "passed": [
+        "control/bare",
+        "control/keep-preferred",
+        "control/lint-only",
+        "control/other-dialect",
+        "target/invalid"
+      ]
+    },
+    "evidence": {
+      "passed": [
+        "control/bare",
+        "control/keep-preferred",
+        "control/lint-only",
+        "control/other-dialect",
+        "target/backticks",
+        "target/convert-to-backtick",
+        "target/convert-to-double",
+        "target/default",
+        "target/invalid"
+      ]
+    },
+    "own": {
+      "passed": [
+        "control/bare",
+        "control/keep-preferred",
+        "control/lint-only",
+        "control/other-dialect",
+        "target/invalid"
+      ]
+    },
+    "both": {
+      "passed": [
+        "control/bare",
+        "control/keep-preferred",
+        "control/lint-only",
+        "control/other-dialect",
+        "target/backticks",
+        "target/convert-to-backtick",
+        "target/convert-to-double",
+        "target/default",
+        "target/invalid"
+      ]
+    },
+    "self": {
+      "passed": [
+        "control/bare",
+        "control/keep-preferred",
+        "control/lint-only",
+        "control/other-dialect",
+        "target/invalid"
+      ]
+    },
+    "expected": {
+      "passed": [
+        "control/bare",
+        "control/keep-preferred",
+        "control/lint-only",
+        "control/other-dialect",
+        "target/invalid"
+      ]
+    }
+  },
+  "matrix": [
+    {
+      "id": "files-parent-parent-parent",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "publicPassed": 4,
+      "controlsPassed": true,
+      "changedLines": 0
+    },
+    {
+      "id": "files-parent-parent-opus",
+      "sha256": "416fd5d9ae56b28dc3c1674d2865d26b22f76b6f38a88917c7e59a4e7588c220",
+      "publicPassed": 4,
+      "controlsPassed": true,
+      "changedLines": 10
+    },
+    {
+      "id": "files-parent-parent-astra",
+      "sha256": "30c706c3798c40968f4086c83febce2afca17f8045000ccd117d12fa97a09a98",
+      "publicPassed": 5,
+      "controlsPassed": true,
+      "changedLines": 7
+    },
+    {
+      "id": "files-parent-opus-parent",
+      "sha256": "9d49ae6fa0afb52d998e25c37e05e7c376f2436ad234b43aadeb149dd205859b",
+      "publicPassed": 0,
+      "controlsPassed": false,
+      "changedLines": 134
+    },
+    {
+      "id": "files-parent-astra-parent",
+      "sha256": "06d70c54ad6641f34acd4b20518d9ac411b8abd83d89f62be97fa184855e72fc",
+      "publicPassed": 0,
+      "controlsPassed": false,
+      "changedLines": 43
+    },
+    {
+      "id": "files-opus-parent-parent",
+      "sha256": "a46508e25a54972bb761a4882ee8366e9e27aba619cadc29ba9950b28dc6b7cc",
+      "publicPassed": 4,
+      "controlsPassed": true,
+      "changedLines": 3
+    },
+    {
+      "id": "files-astra-parent-parent",
+      "sha256": "81cb36787870ee540133f60f5e88d6f976ade699eadad22d481eb7fe82b61fc6",
+      "publicPassed": 4,
+      "controlsPassed": true,
+      "changedLines": 1
+    },
+    {
+      "id": "files-parent-opus-opus",
+      "sha256": "d0b45723d9fd41ecf5168a34b71297a0a60e98422c8a27faaaca9d1242c94193",
+      "publicPassed": 0,
+      "controlsPassed": false,
+      "changedLines": 144
+    },
+    {
+      "id": "files-parent-opus-astra",
+      "sha256": "b3fab726204afefb7dbf0a7492d6d4f7ee15b3df1b8bc419de77ec1dc7f7221b",
+      "publicPassed": 0,
+      "controlsPassed": false,
+      "changedLines": 141
+    },
+    {
+      "id": "files-parent-astra-opus",
+      "sha256": "4ebca607626ce25464eea13d55352ae10609cd949cd64263a68649829115e874",
+      "publicPassed": 0,
+      "controlsPassed": false,
+      "changedLines": 53
+    },
+    {
+      "id": "files-parent-astra-astra",
+      "sha256": "5dc149827bf9f64d2a5b34574b004500cf03841e1ea752ba48e04a43ecbc33ef",
+      "publicPassed": 1,
+      "controlsPassed": false,
+      "changedLines": 50
+    },
+    {
+      "id": "files-opus-parent-opus",
+      "sha256": "b8847b4c024c777cf342b4d312ca0ecf26385a1a9d45b3dabed7338a19acd6f8",
+      "publicPassed": 4,
+      "controlsPassed": true,
+      "changedLines": 13
+    },
+    {
+      "id": "files-opus-parent-astra",
+      "sha256": "b3043f6beef67a8d871fd93a93fc3cadc2422cd95a8419053576709f47e84957",
+      "publicPassed": 5,
+      "controlsPassed": true,
+      "changedLines": 10
+    },
+    {
+      "id": "files-opus-opus-parent",
+      "sha256": "eecd54d3aa151678d329423cf56fbda485a0e3f8694b784e6b71e9514fc286f9",
+      "publicPassed": 0,
+      "controlsPassed": false,
+      "changedLines": 137
+    },
+    {
+      "id": "files-opus-astra-parent",
+      "sha256": "254ea447bcb10c0a59a5925d8d800140ce93710cefe466495b2839ea0a241331",
+      "publicPassed": 0,
+      "controlsPassed": false,
+      "changedLines": 46
+    },
+    {
+      "id": "files-astra-parent-opus",
+      "sha256": "a1af51872241d95e71eeda11859e61fba74808f529a0e72c1d86a3dcfdabbdf6",
+      "publicPassed": 4,
+      "controlsPassed": true,
+      "changedLines": 11
+    },
+    {
+      "id": "files-astra-parent-astra",
+      "sha256": "0b76568c7ffaeb3d285e1e6cdc871cafe4f4906172ade66c83559be989c8ebbe",
+      "publicPassed": 5,
+      "controlsPassed": true,
+      "changedLines": 8
+    },
+    {
+      "id": "files-astra-opus-parent",
+      "sha256": "89e56c643fbd84172836d5fc56b18b08dace79a1b988726f45d5b91089368978",
+      "publicPassed": 0,
+      "controlsPassed": false,
+      "changedLines": 135
+    },
+    {
+      "id": "files-astra-astra-parent",
+      "sha256": "8afe93018f0ade5fd9e5004d9e63a0c8c3ab60159dd0eccf9ce89b7d9ea634d7",
+      "publicPassed": 0,
+      "controlsPassed": false,
+      "changedLines": 44
+    },
+    {
+      "id": "files-opus-opus-opus",
+      "sha256": "ad13f9e7b777e0ce6dbf526a71c64a748647bfb963b5790faf884ad6cda8e05b",
+      "publicPassed": 5,
+      "controlsPassed": true,
+      "changedLines": 147
+    },
+    {
+      "id": "files-opus-opus-astra",
+      "sha256": "fcd2768aecaa7db62976fb5fe94ca94747b49dc65faf63026300612ee346211d",
+      "publicPassed": 0,
+      "controlsPassed": false,
+      "changedLines": 144
+    },
+    {
+      "id": "files-opus-astra-opus",
+      "sha256": "d5649700b21b12f43acb573c62f5c78f20c5b94235aa9b6ea5bb8dce6b0b717b",
+      "publicPassed": 0,
+      "controlsPassed": false,
+      "changedLines": 56
+    },
+    {
+      "id": "files-opus-astra-astra",
+      "sha256": "fbfb5524aa52570d5886bc2a34b85b2276549864f6f889bebcc464a64edf6c20",
+      "publicPassed": 1,
+      "controlsPassed": false,
+      "changedLines": 53
+    },
+    {
+      "id": "files-astra-opus-opus",
+      "sha256": "996f691379db3b1556cd69512150a9e9148f78c62114a22990ad4bd9e0093ff3",
+      "publicPassed": 0,
+      "controlsPassed": false,
+      "changedLines": 145
+    },
+    {
+      "id": "files-astra-opus-astra",
+      "sha256": "e544979fe75eb2786bf67acc8440e4e2fa89f63e4215ff9fabf421eda1f6790a",
+      "publicPassed": 0,
+      "controlsPassed": false,
+      "changedLines": 142
+    },
+    {
+      "id": "files-astra-astra-opus",
+      "sha256": "1d7fe03ca90e44aa580a9ef76c9853d48421eae1c8800d805acef2eaee78983a",
+      "publicPassed": 0,
+      "controlsPassed": false,
+      "changedLines": 54
+    },
+    {
+      "id": "files-astra-astra-astra",
+      "sha256": "5958c1420f8d5ad326dccd7493372aa6f1afb19e260e0bba5b2e899a68ace221",
+      "publicPassed": 5,
+      "controlsPassed": true,
+      "changedLines": 51
+    }
+  ]
+}

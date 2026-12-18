@@ -1,0 +1,11 @@
+arm,fix_labels_passed,preservation_labels_passed,collected_pytest_nodes,catalog_micros,gateway_charge_micros
+parent,0,29,33,0,0
+reference,1,29,33,0,0
+original,0,29,33,125364,1000
+extended,1,29,33,129264,1000
+matrix,1,29,33,0,0
+evidence,1,29,33,146064,1000
+own,1,29,33,164144,1000
+both,1,29,33,215964,1000
+self,1,29,33,137984,1000
+expected,1,29,33,145864,1000
