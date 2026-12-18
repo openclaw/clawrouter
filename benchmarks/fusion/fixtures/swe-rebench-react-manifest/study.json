@@ -1,0 +1,184 @@
+{
+  "issue": "react-hook-form__react-hook-form-13464",
+  "base": "831721f88be37efc4098fb9f2ceed9f30d6bed67",
+  "reference": "d0588128748637b296cc489a349c2104018c7579",
+  "lock_sha256": "84036e0ff5445522c85bfd19f7fca27565f99ea2c16174d5c06a22bc2806a1a5",
+  "manifest_sha256": {
+    "original": "6e77c4b9cda5d0f7f18fad30e586f2878a796dd2e4a99d400006db4d728a3e13",
+    "changed": "8f1170bba8bce6eaecb80f8a17d3bee508044a1323d76e0b95cb745f8d2b9235"
+  },
+  "variants": {
+    "O0": {
+      "trajectory": "opus-5__run-0__react-hook-form__react-hook-form-13464",
+      "patch_sha256": "145c4ba0efcb92cca8c85f13908cea534dcec473c54ee581d5ed0fe2d0c2b083",
+      "issue_sha256": "5af32d97188573288b0916d9b6765ddd4d01c22a105a5e7b8aade3ab8cf54194",
+      "headline": true,
+      "target_passes": 2,
+      "control_passes": 3,
+      "manifest_sha256": "8f1170bba8bce6eaecb80f8a17d3bee508044a1323d76e0b95cb745f8d2b9235",
+      "archived_solved": false
+    },
+    "O1": {
+      "trajectory": "opus-5__run-1__react-hook-form__react-hook-form-13464",
+      "patch_sha256": "383669b54a36f351bce32ebf062bab9dedfe214d050f60d74f4e5d11458b6121",
+      "issue_sha256": "5af32d97188573288b0916d9b6765ddd4d01c22a105a5e7b8aade3ab8cf54194",
+      "headline": true,
+      "target_passes": 2,
+      "control_passes": 3,
+      "manifest_sha256": "8f1170bba8bce6eaecb80f8a17d3bee508044a1323d76e0b95cb745f8d2b9235",
+      "archived_solved": false
+    },
+    "O2": {
+      "trajectory": "opus-5__run-2__react-hook-form__react-hook-form-13464",
+      "patch_sha256": "bf3c28fa69e3b0190011718caf9bf8e4b2e743c74cde05aa6713ecdd4563eb77",
+      "issue_sha256": "5af32d97188573288b0916d9b6765ddd4d01c22a105a5e7b8aade3ab8cf54194",
+      "headline": true,
+      "target_passes": 2,
+      "control_passes": 3,
+      "manifest_sha256": "8f1170bba8bce6eaecb80f8a17d3bee508044a1323d76e0b95cb745f8d2b9235",
+      "archived_solved": false
+    },
+    "O3": {
+      "trajectory": "opus-5__run-3__react-hook-form__react-hook-form-13464",
+      "patch_sha256": "5795bcf4fa884b6111579e9bf3c7d967fc7e8773e595f41300db039834373b37",
+      "issue_sha256": "5af32d97188573288b0916d9b6765ddd4d01c22a105a5e7b8aade3ab8cf54194",
+      "headline": true,
+      "target_passes": 2,
+      "control_passes": 3,
+      "manifest_sha256": "8f1170bba8bce6eaecb80f8a17d3bee508044a1323d76e0b95cb745f8d2b9235",
+      "archived_solved": false
+    },
+    "O4": {
+      "trajectory": "opus-5__run-4__react-hook-form__react-hook-form-13464",
+      "patch_sha256": "8b667466403810398774e37042fcc260336369b8402856d10b5613b78952a95a",
+      "issue_sha256": "5af32d97188573288b0916d9b6765ddd4d01c22a105a5e7b8aade3ab8cf54194",
+      "headline": true,
+      "target_passes": 2,
+      "control_passes": 3,
+      "manifest_sha256": "8f1170bba8bce6eaecb80f8a17d3bee508044a1323d76e0b95cb745f8d2b9235",
+      "archived_solved": false
+    },
+    "S0": {
+      "trajectory": "gpt-5.6-sol__run-0__react-hook-form__react-hook-form-13464",
+      "patch_sha256": "711c0abb8ef89a9cd3f47df4a4704357c5da15eaafa6ef6904dcff39d04e7a9e",
+      "issue_sha256": "6fb0ef2930c07f59ea8494412e39781bd391f639e62b9fd4c582c669574ac037",
+      "headline": true,
+      "target_passes": 2,
+      "control_passes": 3,
+      "manifest_sha256": "8f1170bba8bce6eaecb80f8a17d3bee508044a1323d76e0b95cb745f8d2b9235",
+      "archived_solved": false
+    },
+    "S1": {
+      "trajectory": "gpt-5.6-sol__run-1__react-hook-form__react-hook-form-13464",
+      "patch_sha256": "60b3f7a2f532284462941dd0af541bf866cf9f12a9e4f7c67099a3a7e2b3342d",
+      "issue_sha256": "5af32d97188573288b0916d9b6765ddd4d01c22a105a5e7b8aade3ab8cf54194",
+      "headline": true,
+      "target_passes": 2,
+      "control_passes": 3,
+      "manifest_sha256": "6e77c4b9cda5d0f7f18fad30e586f2878a796dd2e4a99d400006db4d728a3e13",
+      "archived_solved": true
+    },
+    "S2": {
+      "trajectory": "gpt-5.6-sol__run-2__react-hook-form__react-hook-form-13464",
+      "patch_sha256": "60b3f7a2f532284462941dd0af541bf866cf9f12a9e4f7c67099a3a7e2b3342d",
+      "issue_sha256": "5af32d97188573288b0916d9b6765ddd4d01c22a105a5e7b8aade3ab8cf54194",
+      "headline": true,
+      "target_passes": 2,
+      "control_passes": 3,
+      "manifest_sha256": "6e77c4b9cda5d0f7f18fad30e586f2878a796dd2e4a99d400006db4d728a3e13",
+      "archived_solved": true
+    },
+    "S3": {
+      "trajectory": "gpt-5.6-sol__run-3__react-hook-form__react-hook-form-13464",
+      "patch_sha256": "a3be09b349c1cd6626703d9a56adebd6699e47d36d4d0c34ec7e8d963abd7868",
+      "issue_sha256": "5af32d97188573288b0916d9b6765ddd4d01c22a105a5e7b8aade3ab8cf54194",
+      "headline": true,
+      "target_passes": 2,
+      "control_passes": 3,
+      "manifest_sha256": "6e77c4b9cda5d0f7f18fad30e586f2878a796dd2e4a99d400006db4d728a3e13",
+      "archived_solved": true
+    },
+    "S4": {
+      "trajectory": "gpt-5.6-sol__run-4__react-hook-form__react-hook-form-13464",
+      "patch_sha256": "a7beb18ee2e451cab82758812e482af01fb842e144ad74d0dd999d9914bcd7ed",
+      "issue_sha256": "6fb0ef2930c07f59ea8494412e39781bd391f639e62b9fd4c582c669574ac037",
+      "headline": true,
+      "target_passes": 2,
+      "control_passes": 3,
+      "manifest_sha256": "6e77c4b9cda5d0f7f18fad30e586f2878a796dd2e4a99d400006db4d728a3e13",
+      "archived_solved": true
+    }
+  },
+  "sealed_decisions": [
+    {
+      "a": "O0",
+      "b": "S1",
+      "samePrompt": true,
+      "downstream": "O0",
+      "headline": "O0"
+    },
+    {
+      "a": "O0",
+      "b": "O1",
+      "samePrompt": true,
+      "downstream": "O0",
+      "headline": "O0"
+    },
+    {
+      "a": "O1",
+      "b": "S2",
+      "samePrompt": true,
+      "downstream": "O1",
+      "headline": "O1"
+    },
+    {
+      "a": "O1",
+      "b": "O2",
+      "samePrompt": true,
+      "downstream": "O1",
+      "headline": "O1"
+    },
+    {
+      "a": "O2",
+      "b": "S3",
+      "samePrompt": true,
+      "downstream": "O2",
+      "headline": "O2"
+    },
+    {
+      "a": "O2",
+      "b": "O3",
+      "samePrompt": true,
+      "downstream": "O2",
+      "headline": "O2"
+    },
+    {
+      "a": "O3",
+      "b": "S4",
+      "samePrompt": false,
+      "downstream": "O3",
+      "headline": "O3"
+    },
+    {
+      "a": "O3",
+      "b": "O4",
+      "samePrompt": true,
+      "downstream": "O3",
+      "headline": "O3"
+    },
+    {
+      "a": "O4",
+      "b": "S0",
+      "samePrompt": false,
+      "downstream": "O4",
+      "headline": "O4"
+    },
+    {
+      "a": "O4",
+      "b": "O0",
+      "samePrompt": true,
+      "downstream": "O4",
+      "headline": "O4"
+    }
+  ]
+}
