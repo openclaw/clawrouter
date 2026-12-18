@@ -1,0 +1,26 @@
+{
+  "canvasapi": {
+    "O0": true,
+    "O1": true,
+    "O2": true,
+    "O3": true,
+    "O4": true,
+    "S0": false,
+    "S1": false,
+    "S2": true,
+    "S3": true,
+    "S4": true
+  },
+  "fromager": {
+    "O0": true,
+    "O1": true,
+    "O2": true,
+    "O3": true,
+    "O4": true,
+    "S0": true,
+    "S1": true,
+    "S2": true,
+    "S3": true,
+    "S4": true
+  }
+}

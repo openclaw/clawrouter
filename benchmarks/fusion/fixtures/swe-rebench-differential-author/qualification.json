@@ -1,0 +1,564 @@
+{
+  "registered": {
+    "fromager": {
+      "parent": {
+        "target_passes": 0,
+        "target_total": 5,
+        "preservation_passes": 16,
+        "preservation_total": 16
+      },
+      "reference": {
+        "target_passes": 5,
+        "target_total": 5,
+        "preservation_passes": 16,
+        "preservation_total": 16
+      },
+      "O0": {
+        "target_passes": 5,
+        "target_total": 5,
+        "preservation_passes": 16,
+        "preservation_total": 16
+      },
+      "O1": {
+        "target_passes": 5,
+        "target_total": 5,
+        "preservation_passes": 16,
+        "preservation_total": 16
+      },
+      "O2": {
+        "target_passes": 5,
+        "target_total": 5,
+        "preservation_passes": 16,
+        "preservation_total": 16
+      },
+      "O3": {
+        "target_passes": 5,
+        "target_total": 5,
+        "preservation_passes": 16,
+        "preservation_total": 16
+      },
+      "O4": {
+        "target_passes": 5,
+        "target_total": 5,
+        "preservation_passes": 16,
+        "preservation_total": 16
+      },
+      "S0": {
+        "target_passes": 5,
+        "target_total": 5,
+        "preservation_passes": 16,
+        "preservation_total": 16
+      },
+      "S1": {
+        "target_passes": 5,
+        "target_total": 5,
+        "preservation_passes": 16,
+        "preservation_total": 16
+      },
+      "S2": {
+        "target_passes": 5,
+        "target_total": 5,
+        "preservation_passes": 16,
+        "preservation_total": 16
+      },
+      "S3": {
+        "target_passes": 5,
+        "target_total": 5,
+        "preservation_passes": 16,
+        "preservation_total": 16
+      },
+      "S4": {
+        "target_passes": 5,
+        "target_total": 5,
+        "preservation_passes": 16,
+        "preservation_total": 16
+      }
+    },
+    "canvasapi": {
+      "parent": {
+        "target_passes": 0,
+        "target_total": 2,
+        "preservation_passes": 60,
+        "preservation_total": 60
+      },
+      "reference": {
+        "target_passes": 2,
+        "target_total": 2,
+        "preservation_passes": 60,
+        "preservation_total": 60
+      },
+      "O0": {
+        "target_passes": 2,
+        "target_total": 2,
+        "preservation_passes": 60,
+        "preservation_total": 60
+      },
+      "O1": {
+        "target_passes": 2,
+        "target_total": 2,
+        "preservation_passes": 60,
+        "preservation_total": 60
+      },
+      "O2": {
+        "target_passes": 2,
+        "target_total": 2,
+        "preservation_passes": 60,
+        "preservation_total": 60
+      },
+      "O3": {
+        "target_passes": 2,
+        "target_total": 2,
+        "preservation_passes": 60,
+        "preservation_total": 60
+      },
+      "O4": {
+        "target_passes": 2,
+        "target_total": 2,
+        "preservation_passes": 60,
+        "preservation_total": 60
+      },
+      "S0": {
+        "target_passes": 1,
+        "target_total": 2,
+        "preservation_passes": 60,
+        "preservation_total": 60
+      },
+      "S1": {
+        "target_passes": 1,
+        "target_total": 2,
+        "preservation_passes": 60,
+        "preservation_total": 60
+      },
+      "S2": {
+        "target_passes": 2,
+        "target_total": 2,
+        "preservation_passes": 60,
+        "preservation_total": 60
+      },
+      "S3": {
+        "target_passes": 2,
+        "target_total": 2,
+        "preservation_passes": 60,
+        "preservation_total": 60
+      },
+      "S4": {
+        "target_passes": 2,
+        "target_total": 2,
+        "preservation_passes": 60,
+        "preservation_total": 60
+      }
+    }
+  },
+  "public_reference": {
+    "fromager": {
+      "reference": [
+        {
+          "nodes": [],
+          "consistent": true
+        },
+        {
+          "nodes": [
+            "b",
+            "c"
+          ],
+          "consistent": true
+        }
+      ]
+    },
+    "canvasapi": {
+      "reference": [
+        {
+          "value": "gradebook"
+        },
+        {
+          "method": "GET",
+          "path": "accounts/31/features/flags/gradebook"
+        },
+        {
+          "error": "AttributeError"
+        },
+        {
+          "error": "AttributeError"
+        },
+        {
+          "error": "AttributeError"
+        },
+        {
+          "error": "AttributeError"
+        }
+      ]
+    }
+  },
+  "lifecycle": {
+    "runs": {
+      "O0": {
+        "account": {
+          "string": 0,
+          "feature": 0
+        },
+        "course": {
+          "string": 1,
+          "feature": 1
+        },
+        "user": {
+          "string": 2,
+          "feature": 2
+        }
+      },
+      "O1": {
+        "account": {
+          "string": 0,
+          "feature": 0
+        },
+        "course": {
+          "string": 1,
+          "feature": 1
+        },
+        "user": {
+          "string": 2,
+          "feature": 2
+        }
+      },
+      "O2": {
+        "account": {
+          "string": 0,
+          "feature": 0
+        },
+        "course": {
+          "string": 1,
+          "feature": 1
+        },
+        "user": {
+          "string": 2,
+          "feature": 2
+        }
+      },
+      "O3": {
+        "account": {
+          "string": 0,
+          "feature": 0
+        },
+        "course": {
+          "string": 1,
+          "feature": 1
+        },
+        "user": {
+          "string": 2,
+          "feature": 2
+        }
+      },
+      "O4": {
+        "account": {
+          "string": 0,
+          "feature": 0
+        },
+        "course": {
+          "string": 1,
+          "feature": 1
+        },
+        "user": {
+          "string": 2,
+          "feature": 2
+        }
+      },
+      "S0": {
+        "account": {
+          "string": 3,
+          "feature": 0
+        },
+        "course": {
+          "string": 4,
+          "feature": 1
+        },
+        "user": {
+          "string": 5,
+          "feature": 2
+        }
+      },
+      "S1": {
+        "account": {
+          "string": 3,
+          "feature": 0
+        },
+        "course": {
+          "string": 4,
+          "feature": 1
+        },
+        "user": {
+          "string": 5,
+          "feature": 2
+        }
+      },
+      "S2": {
+        "account": {
+          "string": 0,
+          "feature": 0
+        },
+        "course": {
+          "string": 1,
+          "feature": 1
+        },
+        "user": {
+          "string": 2,
+          "feature": 2
+        }
+      },
+      "S3": {
+        "account": {
+          "string": 3,
+          "feature": 0
+        },
+        "course": {
+          "string": 4,
+          "feature": 1
+        },
+        "user": {
+          "string": 5,
+          "feature": 2
+        }
+      },
+      "S4": {
+        "account": {
+          "string": 3,
+          "feature": 0
+        },
+        "course": {
+          "string": 4,
+          "feature": 1
+        },
+        "user": {
+          "string": 5,
+          "feature": 2
+        }
+      },
+      "parent": {
+        "account": {
+          "string": 6,
+          "feature": 0
+        },
+        "course": {
+          "string": 7,
+          "feature": 1
+        },
+        "user": {
+          "string": 8,
+          "feature": 2
+        }
+      },
+      "reference": {
+        "account": {
+          "string": 3,
+          "feature": 0
+        },
+        "course": {
+          "string": 4,
+          "feature": 1
+        },
+        "user": {
+          "string": 5,
+          "feature": 2
+        }
+      }
+    },
+    "traces": [
+      {
+        "error": null,
+        "history": [
+          {
+            "form": {},
+            "method": "GET",
+            "path": "/api/v1/accounts/31"
+          },
+          {
+            "form": {},
+            "method": "GET",
+            "path": "/api/v1/accounts/31/features/flags/gradebook"
+          },
+          {
+            "form": {
+              "state": [
+                "off"
+              ]
+            },
+            "method": "PUT",
+            "path": "/api/v1/accounts/31/features/flags/gradebook"
+          },
+          {
+            "form": {},
+            "method": "DELETE",
+            "path": "/api/v1/accounts/31/features/flags/gradebook"
+          }
+        ],
+        "passed": true,
+        "returns": [
+          true,
+          true,
+          true
+        ]
+      },
+      {
+        "error": null,
+        "history": [
+          {
+            "form": {},
+            "method": "GET",
+            "path": "/api/v1/courses/31"
+          },
+          {
+            "form": {},
+            "method": "GET",
+            "path": "/api/v1/courses/31/features/flags/gradebook"
+          },
+          {
+            "form": {
+              "state": [
+                "off"
+              ]
+            },
+            "method": "PUT",
+            "path": "/api/v1/courses/31/features/flags/gradebook"
+          },
+          {
+            "form": {},
+            "method": "DELETE",
+            "path": "/api/v1/courses/31/features/flags/gradebook"
+          }
+        ],
+        "passed": true,
+        "returns": [
+          true,
+          true,
+          true
+        ]
+      },
+      {
+        "error": null,
+        "history": [
+          {
+            "form": {},
+            "method": "GET",
+            "path": "/api/v1/users/31"
+          },
+          {
+            "form": {},
+            "method": "GET",
+            "path": "/api/v1/users/31/features/flags/gradebook"
+          },
+          {
+            "form": {
+              "state": [
+                "off"
+              ]
+            },
+            "method": "PUT",
+            "path": "/api/v1/users/31/features/flags/gradebook"
+          },
+          {
+            "form": {},
+            "method": "DELETE",
+            "path": "/api/v1/users/31/features/flags/gradebook"
+          }
+        ],
+        "passed": true,
+        "returns": [
+          true,
+          true,
+          true
+        ]
+      },
+      {
+        "error": "AttributeError",
+        "history": [
+          {
+            "form": {},
+            "method": "GET",
+            "path": "/api/v1/accounts/31"
+          },
+          {
+            "form": {},
+            "method": "GET",
+            "path": "/api/v1/accounts/31/features/flags/gradebook"
+          }
+        ],
+        "passed": false,
+        "returns": [
+          true
+        ]
+      },
+      {
+        "error": "AttributeError",
+        "history": [
+          {
+            "form": {},
+            "method": "GET",
+            "path": "/api/v1/courses/31"
+          },
+          {
+            "form": {},
+            "method": "GET",
+            "path": "/api/v1/courses/31/features/flags/gradebook"
+          }
+        ],
+        "passed": false,
+        "returns": [
+          true
+        ]
+      },
+      {
+        "error": "AttributeError",
+        "history": [
+          {
+            "form": {},
+            "method": "GET",
+            "path": "/api/v1/users/31"
+          },
+          {
+            "form": {},
+            "method": "GET",
+            "path": "/api/v1/users/31/features/flags/gradebook"
+          }
+        ],
+        "passed": false,
+        "returns": [
+          true
+        ]
+      },
+      {
+        "error": "TypeError",
+        "history": [
+          {
+            "form": {},
+            "method": "GET",
+            "path": "/api/v1/accounts/31"
+          }
+        ],
+        "passed": false,
+        "returns": []
+      },
+      {
+        "error": "TypeError",
+        "history": [
+          {
+            "form": {},
+            "method": "GET",
+            "path": "/api/v1/courses/31"
+          }
+        ],
+        "passed": false,
+        "returns": []
+      },
+      {
+        "error": "TypeError",
+        "history": [
+          {
+            "form": {},
+            "method": "GET",
+            "path": "/api/v1/users/31"
+          }
+        ],
+        "passed": false,
+        "returns": []
+      }
+    ]
+  }
+}
