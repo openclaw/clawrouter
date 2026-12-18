@@ -9,7 +9,10 @@ import {qualify, selectRevision} from './witness.mjs';
 
 const folder = fileURLToPath(new URL('.', import.meta.url));
 const study = JSON.parse(readFileSync(join(folder, 'study.json')));
-assert.equal(process.argv.length, 4, 'usage: node replay.mjs EXPORTED_TREES TAP_NODE_MODULES');
+const args = process.argv.slice(2);
+const followUp = args.at(-1) === '--follow-up';
+if (followUp) args.pop();
+assert.equal(args.length, 2, 'usage: node replay.mjs EXPORTED_TREES TAP_NODE_MODULES [--follow-up]');
 const exportsDir = resolve(process.argv[2]);
 const modules = resolve(process.argv[3]);
 assert.equal(JSON.parse(readFileSync(join(modules, 'tap/package.json'))).version, '16.3.10');
@@ -137,6 +140,19 @@ try {
       assert.equal(policy.gated, selectRevision(before, after) ? revision.id : draft.id);
       assert.equal(policy.unconditional, after.publicPass && after.regression ? revision.id : draft.id);
       assert.equal(policy.pathCostMicros, draft.costMicros + review.costMicros + revision.costMicros);
+    }
+    if (followUp) {
+      const {verifyFollowUp} = await import('./follow-up/verify.mjs');
+      const grade = (row, cases) => {
+        assert.deepEqual(install(heldRoot, row.patch), row.hashes);
+        return run(heldRoot, task, cases, setup.focusedSuites);
+      };
+      const controlHashes = task === 'release' ? {
+        'classes/semver.js': digest(readFileSync(join(reference, 'classes/semver.js'))),
+        'bin/semver.js': digest(readFileSync(join(parent, 'bin/semver.js'))),
+      } : null;
+      verifyFollowUp({task, draft, controlHashes, primary: study.calls, hidden,
+        gate, grade, targetFor: cases => run(reference, task, cases, setup.focusedSuites).observed});
     }
     console.log(task + ': both solo patches and both review paths matched.');
   }

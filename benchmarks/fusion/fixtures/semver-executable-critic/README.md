@@ -37,3 +37,5 @@ node replay.mjs "$exports" "$TAP_NODE_MODULES"
 ```
 
 Set `exports` to a fresh directory path and `TAP_NODE_MODULES` to the dependency directory containing `tap/package.json`. The benchmark runs patch code and upstream tests. The recorded run used a read-only, network-isolated Node 24 container with no provider credentials.
+
+The [follow-up replay](follow-up/README.md) isolates the effects of precise wording and a failing executable example on the same saved draft.
