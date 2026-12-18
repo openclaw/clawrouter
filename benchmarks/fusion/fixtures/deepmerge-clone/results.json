@@ -1,0 +1,220 @@
+{
+  "upstream": "https://github.com/fastify/deepmerge",
+  "revisions": {
+    "parent": "f6aefc31fa87047911f3ae119a627061f8927cfe",
+    "revision": "745b30c794c684ceecddfceabc7c5d3da3cb08af"
+  },
+  "controlDigests": {
+    "parent": "1157c7d8eb52d9cc80f0caddf9aff11cd2a7177d4fe756d755e464607e3fc431",
+    "revision": "5cd31b40e7067499faec5c018831006ffb5f92fccba9bbfd1aa1323a726e64c1"
+  },
+  "suiteInputs": {
+    "parent": {
+      "package.json": "0f9a9a0bac8ca2fe29d8459d2f143b0eab0bde33a076ad4d6285bdbc60041f72",
+      "test/all.test.js": "846daad263a461d897e4a11d05581e6837f64cfefa0b009eb5b22a6a98120e8b",
+      "test/index.test.js": "3c06036f5623ab8404fcdef11b7435e8bc0655d065f7ccf9a4ec0a42dcfaa0d0",
+      "test/mergearray.test.js": "9f7bbc38fc8f5f84c4446de5635f5d8349f705427dd1fe0ea15465a014dbd00b",
+      "test/symbol.test.js": "65ea4b9f234318770820dd4cb1aac2bbcfed1d849ec37663366dcbf436cceab4"
+    },
+    "revision": {
+      "package.json": "0f9a9a0bac8ca2fe29d8459d2f143b0eab0bde33a076ad4d6285bdbc60041f72",
+      "test/all.test.js": "846daad263a461d897e4a11d05581e6837f64cfefa0b009eb5b22a6a98120e8b",
+      "test/browser.test.js": "b04fa82fe20170928c04eb8487496a0f45de9e137289ce7fce938cc8ee5be528",
+      "test/browser/compability.spec.js": "757e700309ee286f0390a257d9d353d5431f5376eeee8b25b9b93ffeca73a2d3",
+      "test/index.test.js": "3c06036f5623ab8404fcdef11b7435e8bc0655d065f7ccf9a4ec0a42dcfaa0d0",
+      "test/merge-proto-objects.test.js": "3f9703c0c935e3bcb7166d830109f3f0fd7836f277cf39a8540d39536b35480f",
+      "test/mergearray.test.js": "9f7bbc38fc8f5f84c4446de5635f5d8349f705427dd1fe0ea15465a014dbd00b",
+      "test/symbol.test.js": "65ea4b9f234318770820dd4cb1aac2bbcfed1d849ec37663366dcbf436cceab4"
+    }
+  },
+  "instruction": "Add the optional cloneProtoObject(value) hook to the deepmerge factory. When copying nested application-class instances or Node Buffers, use the caller's returned value. A hook returning its argument must preserve a nested Buffer by identity. Plain records must still be recursively copied when the hook is set. Preserve existing defaults, arrays and merge options. Return edits to index.js.",
+  "maxOutputTokens": 1536,
+  "calls": 6,
+  "physicalCostMicros": 14777,
+  "blocks": [
+    {
+      "block": "a",
+      "costMicros": 1073,
+      "router": {
+        "chosen": "luna-from-a",
+        "sha256": "aae6b6f9d5117b3a3a2585909a26bb7871d35afaf4379b2f726df3dd70676e35"
+      },
+      "union": {
+        "sha256": "fd8c639ecfddcd00ef09b9d83273df7f46bc2b45962e7b87170321998c5ceca9",
+        "contributors": [
+          "luna-from-a",
+          "mistral-from-a"
+        ],
+        "checks": 3,
+        "decisions": [
+          {
+            "donorId": "mistral-from-a",
+            "editIndex": 0,
+            "status": "accepted"
+          },
+          {
+            "donorId": "mistral-from-a",
+            "editIndex": 1,
+            "status": "unchanged"
+          },
+          {
+            "donorId": "mistral-from-a",
+            "editIndex": 2,
+            "status": "unchanged"
+          },
+          {
+            "donorId": "mistral-from-a",
+            "editIndex": 3,
+            "status": "unchanged"
+          },
+          {
+            "donorId": "mistral-from-a",
+            "editIndex": 4,
+            "status": "overlap"
+          }
+        ],
+        "unionAttempt": null
+      }
+    },
+    {
+      "block": "b",
+      "costMicros": 916,
+      "router": {
+        "chosen": "luna-from-b",
+        "sha256": "b31b114aa34d771110c56c10ced70f2fc3fdc01e0f0a089487532561d2225dcb"
+      },
+      "union": {
+        "sha256": "b31b114aa34d771110c56c10ced70f2fc3fdc01e0f0a089487532561d2225dcb",
+        "contributors": [
+          "luna-from-b"
+        ],
+        "checks": 3,
+        "decisions": [
+          {
+            "donorId": "mistral-from-b",
+            "editIndex": 0,
+            "status": "rejected"
+          },
+          {
+            "donorId": "mistral-from-b",
+            "editIndex": 1,
+            "status": "unchanged"
+          },
+          {
+            "donorId": "mistral-from-b",
+            "editIndex": 2,
+            "status": "unchanged"
+          },
+          {
+            "donorId": "mistral-from-b",
+            "editIndex": 3,
+            "status": "unchanged"
+          },
+          {
+            "donorId": "mistral-from-b",
+            "editIndex": 4,
+            "status": "overlap"
+          }
+        ],
+        "unionAttempt": null
+      }
+    }
+  ],
+  "beforeSkippingUnchangedEdits": {
+    "moduleSha256": "2d63a1faa5182a8ac058a6631ab60fee47ea92fc7faad88f2a7a89383168d317",
+    "commit": "630e10452607bd14a349df81582d90984a93ffa0",
+    "blocks": [
+      {
+        "block": "a",
+        "costMicros": 1073,
+        "union": {
+          "sha256": "fd8c639ecfddcd00ef09b9d83273df7f46bc2b45962e7b87170321998c5ceca9",
+          "contributors": [
+            "luna-from-a",
+            "mistral-from-a"
+          ],
+          "checks": 6,
+          "decisions": [
+            {
+              "donorId": "mistral-from-a",
+              "editIndex": 0,
+              "status": "accepted"
+            },
+            {
+              "donorId": "mistral-from-a",
+              "editIndex": 1,
+              "status": "accepted"
+            },
+            {
+              "donorId": "mistral-from-a",
+              "editIndex": 2,
+              "status": "accepted"
+            },
+            {
+              "donorId": "mistral-from-a",
+              "editIndex": 3,
+              "status": "accepted"
+            },
+            {
+              "donorId": "mistral-from-a",
+              "editIndex": 4,
+              "status": "overlap"
+            }
+          ],
+          "unionAttempt": null
+        }
+      },
+      {
+        "block": "b",
+        "costMicros": 916,
+        "union": {
+          "sha256": "b31b114aa34d771110c56c10ced70f2fc3fdc01e0f0a089487532561d2225dcb",
+          "contributors": [
+            "luna-from-b",
+            "mistral-from-b"
+          ],
+          "checks": 6,
+          "decisions": [
+            {
+              "donorId": "mistral-from-b",
+              "editIndex": 0,
+              "status": "rejected"
+            },
+            {
+              "donorId": "mistral-from-b",
+              "editIndex": 1,
+              "status": "accepted"
+            },
+            {
+              "donorId": "mistral-from-b",
+              "editIndex": 2,
+              "status": "accepted"
+            },
+            {
+              "donorId": "mistral-from-b",
+              "editIndex": 3,
+              "status": "accepted"
+            },
+            {
+              "donorId": "mistral-from-b",
+              "editIndex": 4,
+              "status": "overlap"
+            }
+          ],
+          "unionAttempt": null
+        }
+      }
+    ]
+  },
+  "scores": {
+    "1157c7d8eb52d9cc80f0caddf9aff11cd2a7177d4fe756d755e464607e3fc431": {"public":{"public":[1,2]},"matrix":{"custom":[0,64],"ordinary":[9,11]},"original":[[7,7,true,true],[37,37,true,true],[5,5,true,true],[3,3,true,true]],"updated":[[7,7,true,true],[1,1,true,true],[37,37,true,true],[3,6,true,false],[5,5,true,true],[3,3,true,true]]},
+    "5cd31b40e7067499faec5c018831006ffb5f92fccba9bbfd1aa1323a726e64c1": {"public":{"public":[2,2]},"matrix":{"custom":[64,64],"ordinary":[11,11]},"original":[[7,7,true,true],[37,37,true,true],[5,5,true,true],[3,3,true,true]],"updated":[[7,7,true,true],[1,1,true,true],[37,37,true,true],[6,6,true,true],[5,5,true,true],[3,3,true,true]]},
+    "64ba7e8b22e54405d5340c17cff672ca4f0bea34cd0416f998300fd598969db1": {"public":{"public":[2,2]},"matrix":{"custom":[64,64],"ordinary":[11,11]},"original":[[7,7,true,true],[37,37,true,true],[5,5,true,true],[3,3,true,true]],"updated":[[7,7,true,true],[1,1,true,true],[37,37,true,true],[6,6,true,true],[5,5,true,true],[3,3,true,true]]},
+    "9bb270c7a3b0c0675b7a7bf0569dba4469be567ce00d13081d0b5d11b2144a5f": {"public":{"public":[2,2]},"matrix":{"custom":[64,64],"ordinary":[11,11]},"original":[[7,7,true,true],[37,37,true,true],[5,5,true,true],[3,3,true,true]],"updated":[[7,7,true,true],[1,1,true,true],[37,37,true,true],[6,6,true,true],[5,5,true,true],[3,3,true,true]]},
+    "aae6b6f9d5117b3a3a2585909a26bb7871d35afaf4379b2f726df3dd70676e35": {"public":{"public":[2,2]},"matrix":{"custom":[64,64],"ordinary":[11,11]},"original":[[7,7,true,true],[37,37,true,true],[5,5,true,true],[3,3,true,true]],"updated":[[7,7,true,true],[1,1,true,true],[37,37,true,true],[5,6,true,false],[5,5,true,true],[3,3,true,true]]},
+    "b05878718e2b53b10d68184950aeb635f564e46be0afa94c4b7736b30752f702": {"public":{"public":[0,2]},"matrix":{"custom":[0,64],"ordinary":[0,11]},"original":[[7,7,true,true],[37,37,true,true],[5,5,true,true],[3,3,true,true]],"updated":[[7,7,true,true],[0,1,true,false],[37,37,true,true],[1,6,true,false],[5,5,true,true],[3,3,true,true]]},
+    "b31b114aa34d771110c56c10ced70f2fc3fdc01e0f0a089487532561d2225dcb": {"public":{"public":[2,2]},"matrix":{"custom":[64,64],"ordinary":[11,11]},"original":[[7,7,true,true],[37,37,true,true],[5,5,true,true],[3,3,true,true]],"updated":[[7,7,true,true],[1,1,true,true],[37,37,true,true],[5,6,true,false],[5,5,true,true],[3,3,true,true]]},
+    "d2cde8a265d69f51a322bec159e8706ced13688eaf891a47d9e18db6eadd5dd1": {"public":{"public":[1,2]},"matrix":{"custom":[16,64],"ordinary":[7,11]},"original":[[7,7,true,true],[27,37,true,false],[0,5,true,false],[3,3,true,true]],"updated":[[7,7,true,true],[1,1,true,true],[27,37,true,false],[3,6,true,false],[0,5,true,false],[3,3,true,true]]},
+    "fd8c639ecfddcd00ef09b9d83273df7f46bc2b45962e7b87170321998c5ceca9": {"public":{"public":[2,2]},"matrix":{"custom":[64,64],"ordinary":[11,11]},"original":[[7,7,true,true],[37,37,true,true],[5,5,true,true],[3,3,true,true]],"updated":[[7,7,true,true],[1,1,true,true],[37,37,true,true],[5,6,true,false],[5,5,true,true],[3,3,true,true]]}
+  }
+}
