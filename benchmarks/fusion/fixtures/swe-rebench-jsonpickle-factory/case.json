@@ -1,0 +1,297 @@
+{
+  "instance": "jsonpickle__jsonpickle-588",
+  "base": "8fcc1a7a0d22943d8343453b6532aaed45d445d3",
+  "archiveSha256": "8763d7f833725ea7aea9b97ae166c81d0b7f818c5c635cd9ae3e7b2684a50fe5",
+  "file": "jsonpickle/util.py",
+  "groups": {
+    "goal": [
+      "reported"
+    ],
+    "preserve": [
+      "int_present",
+      "int_empty",
+      "list_present",
+      "none_present",
+      "dict_factory",
+      "plain_collision",
+      "order_collision"
+    ],
+    "heldout": [
+      "dict_collision",
+      "list_collision",
+      "nested_value",
+      "none_collision",
+      "shared_clean",
+      "shared_collision"
+    ]
+  },
+  "actors": {
+    "direct": {
+      "source": "parent",
+      "model": "openai/gpt-6.3-astra",
+      "costMicros": 6024,
+      "edits": [
+        {
+          "path": "jsonpickle/util.py",
+          "start": 329,
+          "end": 331,
+          "replace": "    if type(obj) is collections.defaultdict:\n        return True\n    if _is_collections(obj) and not isinstance(obj, collections.defaultdict):\n        return True"
+        }
+      ]
+    },
+    "cross": {
+      "source": "parent",
+      "model": "deepseek/deepseek-v4-pro",
+      "costMicros": 621,
+      "edits": []
+    },
+    "neutral": {
+      "source": "parent",
+      "model": "deepseek/deepseek-v4-pro",
+      "costMicros": 1083,
+      "edits": [
+        {
+          "path": "jsonpickle/util.py",
+          "start": 329,
+          "end": 330,
+          "replace": "    if type(obj) is collections.defaultdict:\n        return True\n    if _is_collections(obj) and not isinstance(obj, collections.defaultdict):\n        return True"
+        }
+      ]
+    },
+    "witness": {
+      "source": "parent",
+      "model": "deepseek/deepseek-v4-pro",
+      "costMicros": 1150,
+      "edits": [
+        {
+          "path": "jsonpickle/util.py",
+          "start": 329,
+          "end": 331,
+          "replace": "    if type(obj) is collections.defaultdict:\n        return True\n    if _is_collections(obj) and not isinstance(obj, collections.defaultdict):\n        return True"
+        }
+      ]
+    },
+    "guard_direct": {
+      "source": "direct",
+      "model": "openai/gpt-6.3-astra",
+      "costMicros": 3424,
+      "edits": [
+        {
+          "path": "jsonpickle/util.py",
+          "start": 329,
+          "end": 329,
+          "replace": "    if type(obj) is collections.defaultdict and 'default_factory' in obj:"
+        }
+      ]
+    },
+    "guard_cross": {
+      "source": "direct",
+      "model": "deepseek/deepseek-v4-pro",
+      "costMicros": 526,
+      "edits": [
+        {
+          "path": "jsonpickle/util.py",
+          "start": 329,
+          "end": 329,
+          "replace": "    if type(obj) is collections.defaultdict and obj.default_factory is None:"
+        }
+      ]
+    }
+  },
+  "expected": {
+    "parent": {
+      "utilSha256": "84fae97978a37916d5d0dd700c1e88f54c3da2ecd5406cd7fddd3d83a4489315",
+      "failedMappings": [
+        "dict_collision",
+        "list_collision",
+        "nested_value",
+        "none_collision",
+        "reported",
+        "shared_collision"
+      ],
+      "passedFactories": [
+        "zero/ordinary/single",
+        "zero/ordinary/shared",
+        "list/ordinary/single",
+        "list/ordinary/shared"
+      ],
+      "released": [
+        0,
+        82
+      ]
+    },
+    "cross": {
+      "utilSha256": "84fae97978a37916d5d0dd700c1e88f54c3da2ecd5406cd7fddd3d83a4489315",
+      "failedMappings": [
+        "dict_collision",
+        "list_collision",
+        "nested_value",
+        "none_collision",
+        "reported",
+        "shared_collision"
+      ],
+      "passedFactories": [
+        "zero/ordinary/single",
+        "zero/ordinary/shared",
+        "list/ordinary/single",
+        "list/ordinary/shared"
+      ],
+      "released": [
+        0,
+        82
+      ]
+    },
+    "reference": {
+      "utilSha256": "84fae97978a37916d5d0dd700c1e88f54c3da2ecd5406cd7fddd3d83a4489315",
+      "failedMappings": [
+        "none_collision"
+      ],
+      "passedFactories": [
+        "zero/ordinary/single",
+        "zero/ordinary/shared",
+        "zero/collision/single",
+        "zero/collision/shared",
+        "list/ordinary/single",
+        "list/ordinary/shared",
+        "list/collision/single",
+        "list/collision/shared"
+      ],
+      "released": [
+        1,
+        82
+      ]
+    },
+    "direct": {
+      "utilSha256": "4f6881414673b2fbad437dd8a580a811db9a119312d5025ee0da38a6ce94deec",
+      "failedMappings": [],
+      "passedFactories": [],
+      "released": [
+        1,
+        80
+      ]
+    },
+    "neutral": {
+      "utilSha256": "e858970aceaf71474aa92db6a7c2cfa3ae4428a0ea50c25b13ea9beef6fc84dc",
+      "failedMappings": [],
+      "passedFactories": [],
+      "released": [
+        1,
+        80
+      ]
+    },
+    "witness": {
+      "utilSha256": "4f6881414673b2fbad437dd8a580a811db9a119312d5025ee0da38a6ce94deec",
+      "failedMappings": [],
+      "passedFactories": [],
+      "released": [
+        1,
+        80
+      ]
+    },
+    "guard_direct": {
+      "utilSha256": "82160e6cf615d1fc30549e4bab7ecf5feed3290a0e3f9177883450cfec794dc4",
+      "failedMappings": [],
+      "passedFactories": [
+        "zero/ordinary/single",
+        "zero/ordinary/shared",
+        "list/ordinary/single",
+        "list/ordinary/shared"
+      ],
+      "released": [
+        1,
+        82
+      ]
+    },
+    "guard_cross": {
+      "utilSha256": "77f29d2179954d5ec2b654334baf67f70fd7ea64c1bec4c3ffc2b9b0958afe58",
+      "failedMappings": [
+        "dict_collision",
+        "list_collision",
+        "nested_value",
+        "reported",
+        "shared_collision"
+      ],
+      "passedFactories": [
+        "zero/ordinary/single",
+        "zero/ordinary/shared",
+        "list/ordinary/single",
+        "list/ordinary/shared"
+      ],
+      "released": [
+        0,
+        82
+      ]
+    }
+  },
+  "testPatchSha256": "f3c42522384f7e15149a63e6c507fcb868e2ad79d53b374a75c7cecad9fa1525",
+  "referencePatchSha256": "de90158ffdf81b1ee5779c53a245358d4ee04f22d76b00cc1584274462515d8b",
+  "labelSha256": "81b55cd1ab60b07909b4ad040a84120edbb4c5949b8c3b087e9b81ebb0c843fe",
+  "policies": {
+    "direct/goal": {
+      "contributors": [
+        "direct"
+      ],
+      "checks": 1,
+      "selected": "4f6881414673b2fbad437dd8a580a811db9a119312d5025ee0da38a6ce94deec",
+      "fallbackOrSelected": "4f6881414673b2fbad437dd8a580a811db9a119312d5025ee0da38a6ce94deec",
+      "poolCostMicros": 6024
+    },
+    "direct/preserve": {
+      "contributors": [
+        "direct"
+      ],
+      "checks": 1,
+      "selected": "4f6881414673b2fbad437dd8a580a811db9a119312d5025ee0da38a6ce94deec",
+      "fallbackOrSelected": "4f6881414673b2fbad437dd8a580a811db9a119312d5025ee0da38a6ce94deec",
+      "poolCostMicros": 6024
+    },
+    "cross/goal": {
+      "contributors": [],
+      "checks": 0,
+      "selected": null,
+      "fallbackOrSelected": "4f6881414673b2fbad437dd8a580a811db9a119312d5025ee0da38a6ce94deec",
+      "poolCostMicros": 621
+    },
+    "cross/preserve": {
+      "contributors": [],
+      "checks": 0,
+      "selected": null,
+      "fallbackOrSelected": "4f6881414673b2fbad437dd8a580a811db9a119312d5025ee0da38a6ce94deec",
+      "poolCostMicros": 621
+    },
+    "panel/goal": {
+      "contributors": [
+        "direct"
+      ],
+      "checks": 1,
+      "selected": "4f6881414673b2fbad437dd8a580a811db9a119312d5025ee0da38a6ce94deec",
+      "fallbackOrSelected": "4f6881414673b2fbad437dd8a580a811db9a119312d5025ee0da38a6ce94deec",
+      "poolCostMicros": 6645
+    },
+    "panel/preserve": {
+      "contributors": [
+        "direct"
+      ],
+      "checks": 1,
+      "selected": "4f6881414673b2fbad437dd8a580a811db9a119312d5025ee0da38a6ce94deec",
+      "fallbackOrSelected": "4f6881414673b2fbad437dd8a580a811db9a119312d5025ee0da38a6ce94deec",
+      "poolCostMicros": 6645
+    },
+    "revisions/factory": {
+      "contributors": [],
+      "checks": 2,
+      "selected": null,
+      "fallbackOrSelected": "4f6881414673b2fbad437dd8a580a811db9a119312d5025ee0da38a6ce94deec",
+      "poolCostMicros": 2233
+    },
+    "guards/factory": {
+      "contributors": [
+        "guard_direct"
+      ],
+      "checks": 2,
+      "selected": "82160e6cf615d1fc30549e4bab7ecf5feed3290a0e3f9177883450cfec794dc4",
+      "fallbackOrSelected": "82160e6cf615d1fc30549e4bab7ecf5feed3290a0e3f9177883450cfec794dc4",
+      "poolCostMicros": 3950
+    }
+  }
+}
