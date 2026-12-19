@@ -54,3 +54,11 @@ for (const [providerId, endpointId] of cases) test(`${providerId}/${endpointId} 
   const denied = await f.catalog(); assert.ok(!denied.providers.some(provider => provider.id === providerId));
   assert.equal(f.sent.length, 0); assert.ok(f.budgetCalls.every(call => call.path === "/status"));
 });
+
+test("DeepSeek chat catalog publishes the compiled output limit on its own route", async t => {
+  const f = await setup(t, "deepseek", "chat_completions");
+  const provider = (await f.catalog()).providers.find(provider => provider.id === "deepseek");
+  const route = provider.routes.find(route => route.endpoint === "chat_completions");
+  assert.deepEqual(route.outputTokenLimit, { field: "max_tokens", minimum: 1, maximum: 393216 });
+  assert.equal(f.sent.length, 0);
+});

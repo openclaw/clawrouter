@@ -45,6 +45,24 @@ test('reserves every declared tier, context and cache rate before the served tie
   }
 });
 
+test('requires the serialized field and cap to match the selected chat endpoint', () => {
+  const source = catalog(), route = source.providers[0].routes[0];
+  route.outputTokenLimit = { field: 'max_tokens', minimum: 10, maximum: 30 };
+  const estimator = pin(source);
+  const handle = { model: 'example/model', requestBytes: 100, maxCompletionTokens: 30, outputTokenField: 'max_tokens' };
+  assert.ok(estimator.quote(handle) > 0);
+  assert.ok(estimator.quote({ ...handle, maxCompletionTokens: 10 }) > 0);
+  for (const changes of [{ maxCompletionTokens: 9 }, { maxCompletionTokens: 31 },
+    { outputTokenField: 'max_completion_tokens' }, { outputTokenField: undefined }]) {
+    assert.throws(() => estimator.quote({ ...handle, ...changes }), /gateway_pricing_request_unqualified/);
+  }
+  for (const invalid of [null, { ...route.outputTokenLimit, field: 'max_output_tokens' },
+    { ...route.outputTokenLimit, minimum: 0 }, { ...route.outputTokenLimit, maximum: 5 }]) {
+    route.outputTokenLimit = invalid;
+    assert.throws(() => pin(source), /gateway_catalog_protocol_unqualified/);
+  }
+});
+
 test('uses the reported tier and exact long-context boundary, including cached input', () => {
   const estimator = pin();
   assert.equal(estimator.estimate(receipt(100, 20, 1, 0)), 140);

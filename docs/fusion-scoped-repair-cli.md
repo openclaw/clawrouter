@@ -239,8 +239,11 @@ repair roles, but cannot serve as the discovery model. Their effective effort
 must be `"low"`, `"medium"`, `"high"` or `null`; incompatible native settings are
 rejected before discovery makes any call.
 
-Use `outputTokenFields` for ordinary chat models whose APIs require a different
-output-limit field. For example, `"outputTokenFields": {"mistral/mistral-small-2603": "max_tokens"}`
+The CLI reads each selected chat endpoint's output-limit field and bounds from
+the scoped catalog when declared. A conflicting override fails during setup.
+Before dispatch, pricing checks the serialized field and requested token limit
+against the selected endpoint. For catalogs without this declaration, use
+`outputTokenFields` for models that require a different field. For example, `"outputTokenFields": {"mistral/mistral-small-2603": "max_tokens"}`
 keeps that model's calls on `max_tokens` while OpenAI calls retain the default
 `max_completion_tokens`. Each key must name a model selected by the job, and each
 value must be one of those two field names. The setting applies to discovery,

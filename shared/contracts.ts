@@ -45,7 +45,7 @@ export interface ClientCatalogProvider {
   readiness: ProviderReadiness;
   connectionTypes: string[];
   products?: ProviderProductSummary[];
-  routes: Array<{ inputProfile?: "clawrouter.pixverse-image-input.v1"; endpoint: string; methods: string[]; path: string; requestFormat: string; responseFormat: string; streaming: string | null; websocket?: "openai.responses" | "openai.realtime"; requestPricing?: import("./request-pricing").RequestPricing }>;
+  routes: Array<{ inputProfile?: "clawrouter.pixverse-image-input.v1"; endpoint: string; methods: string[]; path: string; requestFormat: string; responseFormat: string; streaming: string | null; websocket?: "openai.responses" | "openai.realtime"; outputTokenLimit?: import("../packages/provider-plugin-contract/src/endpoints.ts").OutputTokenLimit; requestPricing?: import("./request-pricing").RequestPricing }>;
   models: ClientCatalogModel[];
   offers: CatalogOffer[];
 }

@@ -2540,12 +2540,21 @@ test('sequential CLI preflights an unavailable later model before the first requ
   await assert.rejects(readFile(join(f.outputDirectory, 'ledger.json')), {code: 'ENOENT'});
 });
 
-test('sequential CLI preserves per-model token fields', async t => {
+for (const declared of [true, false]) test(`sequential CLI uses the ${declared ? 'catalog' : 'configured'} field per endpoint`, async t => {
   const f = await fixture(t, sequentialVerifier);
   sequential(f.config);
   f.config.sequential.stages[1].model = 'example/strong';
   f.config.sequential.stages[1].maxCompletionTokens = 48;
-  f.config.outputTokenFields = {'example/strong': 'max_tokens'};
+  if (declared) {
+    const scoped = structuredClone(catalog);
+    const provider = scoped.providers[0];
+    provider.routes.push({...provider.routes[0], endpoint: 'alternate',
+      outputTokenLimit: {field: 'max_tokens', minimum: 1, maximum: 64}});
+    provider.offers.find(offer => offer.modelId === 'example/strong').endpoint = 'alternate';
+    await writeJson(f.catalogPath, scoped);
+  } else {
+    f.config.outputTokenFields = {'example/strong': 'max_tokens'};
+  }
   await writeJson(f.configPath, f.config);
   const bodies = [];
   const summary = await runScopedRepairFromConfig({...f, fetcher: (url, options) => {
@@ -2557,6 +2566,17 @@ test('sequential CLI preserves per-model token fields', async t => {
   assert.equal(bodies[0].max_tokens, undefined);
   assert.equal(bodies[1].max_tokens, 48);
   assert.equal(bodies[1].max_completion_tokens, undefined);
+});
+
+test('opposing scoped token field fails before any worker dispatch', async t => {
+  const f = await fixture(t), scoped = structuredClone(catalog);
+  scoped.providers[0].routes[0].outputTokenLimit = {field: 'max_tokens', minimum: 1, maximum: 64};
+  f.config.outputTokenFields = {'example/strong': 'max_completion_tokens'};
+  await writeJson(f.catalogPath, scoped);
+  await writeJson(f.configPath, f.config);
+  let calls = 0;
+  await assert.rejects(runScopedRepairFromConfig({...f, fetcher: () => { calls++; }}), /invalid_scoped_gateway/);
+  assert.equal(calls, 0);
 });
 
 test('sequential CLI composes ordinary and native Messages workers', async t => {
