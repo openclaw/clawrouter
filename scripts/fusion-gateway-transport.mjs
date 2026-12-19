@@ -74,6 +74,7 @@ export function createGatewayTransport({ baseUrl, apiKey, fetcher = fetch,
     const requestBytes = Buffer.byteLength(serialized);
     if (requestBytes > maxRequestBytes) throw new Error('gateway_request_limit');
     const handle = Object.freeze({ model: body.model, outputTokenField, maxCompletionTokens: body.max_completion_tokens,
+      ...(body.reasoning_effort === undefined ? {} : { reasoningEffort: body.reasoning_effort }),
       requestBytes, requestSha256: createHash('sha256').update(serialized).digest('hex') });
     prepared.set(handle, serialized);
     return handle;

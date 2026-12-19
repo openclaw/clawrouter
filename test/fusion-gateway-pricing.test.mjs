@@ -410,3 +410,30 @@ test('Mistral declared tier cards keep priority pricing distinct from standard',
   assert.equal(estimator.estimate(used), 15595);
   assert.equal(estimator.estimate({ ...used, serviceTier: 'priority', usage: mistralUsage('priority') }), 31190);
 });
+
+test('checks the prepared reasoning effort against its selected model before reserving the group', async () => {
+  const source = catalog();
+  const model = source.providers[0].models[0];
+  model.supportedReasoningEfforts = ['low', 'high'];
+  const estimator = pin(source);
+  model.supportedReasoningEfforts.push('none');
+  let calls = 0;
+  const transport = createGatewayTransport({ baseUrl: 'https://router.example', apiKey: 'fixture',
+    fetcher: () => { calls++; throw new Error('unexpected dispatch'); } });
+  const body = { model: model.id, messages: [{ role: 'user', content: 'review' }], max_completion_tokens: 30 };
+  const unsupported = { ...body, reasoning_effort: 'none' };
+  const prepared = transport.prepare(unsupported);
+  assert.throws(() => estimator.quote(prepared), /reasoning_effort_unqualified/);
+  assert.ok(estimator.quote(transport.prepare(body)) > 0);
+  assert.ok(estimator.quote(transport.prepare({ ...body, reasoning_effort: 'low' })) > 0);
+  assert.ok(pin(source).quote(prepared) > 0);
+  delete model.supportedReasoningEfforts;
+  assert.ok(pin(source).quote(prepared) > 0);
+
+  const ledger = new SpendLedger({ trialBudgetMicros: 100000, campaignBudgetMicros: 100000, priorCostMicros: 0 }, async () => {});
+  const invoke = createGatewayWorkerInvoker({ transport, ledger, trialId: 'effort', ...estimator });
+  await assert.rejects(invoke([{ id: 'writer', body }, { id: 'critic', body: unsupported }]), /preflight_failed/);
+  assert.deepEqual(ledger.attempts, []);
+  assert.equal(ledger.blocked, false);
+  assert.equal(calls, 0);
+});

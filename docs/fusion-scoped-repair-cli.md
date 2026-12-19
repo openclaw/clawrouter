@@ -253,6 +253,7 @@ All calls still share the job ledger; request-size checks and hashes use the act
 serialized field name.
 
 Set a reasoning-effort option to `null` to omit it from the upstream request.
+For chat completions, an explicit effort must match the selected model’s advertised values when the catalog lists them. An unsupported effort rejects the worker group before any calls are reserved or sent.
 This applies to `options.reasoningEffort`, per-worker `reasoningEffort`,
 `workerRepairReasoningEffort`, and the mentor's `reasoningEffort` and
 `workerReasoningEffort`. It allows models that do not accept a reasoning setting

@@ -12,6 +12,8 @@
 
 - Use the selected chat endpoint’s declared output token limit when pricing and sending scoped Fusion repairs.
 
+- Reject unsupported reasoning efforts in catalog-priced Fusion benchmarks before reserving or sending a worker group.
+
 - Replay whether a frontier test author can distinguish two repairs after their initial behavior checks tie.
 
 - Compare the issue Fusion workers actually received with the benchmark release, and replay shared SQLFluff repair checks.
