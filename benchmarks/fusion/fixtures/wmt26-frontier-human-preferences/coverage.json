@@ -1,0 +1,230 @@
+{
+  "news": {
+    "0": {
+      "covered": 1905,
+      "equal": 11,
+      "items": 1927,
+      "judges": {
+        "comet": {
+          "first": 1035,
+          "missing": 0,
+          "peer": 855,
+          "tie": 15
+        },
+        "sol": {
+          "first": 261,
+          "missing": 1375,
+          "peer": 196,
+          "tie": 73
+        },
+        "terra": {
+          "first": 285,
+          "missing": 1375,
+          "peer": 184,
+          "tie": 61
+        }
+      },
+      "matched_items": 215,
+      "matched_screens": 218
+    },
+    "1": {
+      "covered": 1922,
+      "equal": 4,
+      "items": 1927,
+      "judges": {
+        "comet": {
+          "first": 668,
+          "missing": 0,
+          "peer": 1247,
+          "tie": 7
+        },
+        "sol": {
+          "first": 15,
+          "missing": 1397,
+          "peer": 493,
+          "tie": 17
+        },
+        "terra": {
+          "first": 22,
+          "missing": 1397,
+          "peer": 485,
+          "tie": 18
+        }
+      },
+      "matched_items": 134,
+      "matched_screens": 134
+    }
+  },
+  "social": {
+    "0": {
+      "covered": 1811,
+      "equal": 2,
+      "items": 1828,
+      "judges": {
+        "comet": {
+          "first": 1199,
+          "missing": 0,
+          "peer": 607,
+          "tie": 5
+        },
+        "sol": {
+          "first": 249,
+          "missing": 1300,
+          "peer": 226,
+          "tie": 36
+        }
+      },
+      "matched_items": 225,
+      "matched_screens": 231
+    },
+    "1": {
+      "covered": 1828,
+      "equal": 0,
+      "items": 1828,
+      "judges": {
+        "comet": {
+          "first": 838,
+          "missing": 0,
+          "peer": 987,
+          "tie": 3
+        },
+        "sol": {
+          "first": 9,
+          "missing": 1317,
+          "peer": 495,
+          "tie": 7
+        }
+      },
+      "matched_items": 55,
+      "matched_screens": 55
+    }
+  },
+  "software": {
+    "0": {
+      "covered": 1767,
+      "equal": 384,
+      "items": 1767,
+      "judges": {
+        "comet": {
+          "first": 681,
+          "missing": 0,
+          "peer": 697,
+          "tie": 389
+        },
+        "sol": {
+          "first": 149,
+          "missing": 1255,
+          "peer": 88,
+          "tie": 275
+        },
+        "terra": {
+          "first": 175,
+          "missing": 1255,
+          "peer": 98,
+          "tie": 239
+        }
+      },
+      "matched_items": 215,
+      "matched_screens": 215
+    },
+    "1": {
+      "covered": 1592,
+      "equal": 168,
+      "items": 1767,
+      "judges": {
+        "comet": {
+          "first": 599,
+          "missing": 0,
+          "peer": 822,
+          "tie": 171
+        },
+        "sol": {
+          "first": 17,
+          "missing": 1106,
+          "peer": 382,
+          "tie": 87
+        },
+        "terra": {
+          "first": 28,
+          "missing": 1106,
+          "peer": 373,
+          "tie": 85
+        }
+      },
+      "matched_items": 28,
+      "matched_screens": 28
+    },
+    "2": {
+      "covered": 1767,
+      "equal": 454,
+      "items": 1767,
+      "judges": {},
+      "matched_items": 134,
+      "matched_screens": 134
+    },
+    "3": {
+      "covered": 1767,
+      "equal": 480,
+      "items": 1767,
+      "judges": {},
+      "matched_items": 218,
+      "matched_screens": 218
+    }
+  },
+  "speech": {
+    "0": {
+      "covered": 1390,
+      "equal": 0,
+      "items": 1390,
+      "judges": {
+        "comet": {
+          "first": 811,
+          "missing": 0,
+          "peer": 577,
+          "tie": 2
+        },
+        "sol": {
+          "first": 206,
+          "missing": 970,
+          "peer": 166,
+          "tie": 48
+        },
+        "terra": {
+          "first": 207,
+          "missing": 970,
+          "peer": 164,
+          "tie": 49
+        }
+      },
+      "matched_items": 136,
+      "matched_screens": 139
+    },
+    "1": {
+      "covered": 1390,
+      "equal": 0,
+      "items": 1390,
+      "judges": {
+        "comet": {
+          "first": 613,
+          "missing": 0,
+          "peer": 777,
+          "tie": 0
+        },
+        "sol": {
+          "first": 16,
+          "missing": 970,
+          "peer": 397,
+          "tie": 7
+        },
+        "terra": {
+          "first": 23,
+          "missing": 970,
+          "peer": 383,
+          "tie": 14
+        }
+      },
+      "matched_items": 53,
+      "matched_screens": 53
+    }
+  }
+}
