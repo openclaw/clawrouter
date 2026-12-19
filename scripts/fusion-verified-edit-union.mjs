@@ -54,9 +54,12 @@ function editRejectionStatus(error) {
     : error.message === 'invalid_edit_path_or_size' ? 'file-limit' : null;
 }
 
-export function validateEditUnionRecovery({ tryUnionWithoutBase, tryFilePairsWithoutBase, tryCandidatePairsWithoutBase }, task, originals) {
+export function validateEditUnionRecovery({ tryUnionWithoutBase, tryFilePairsWithoutBase, tryCandidatePairsWithoutBase,
+  candidatePairOrder = 'input' }, task, originals) {
   assert.equal(typeof tryUnionWithoutBase, 'boolean', 'invalid_union_without_base_option');
   assert.equal(typeof tryCandidatePairsWithoutBase, 'boolean', 'invalid_candidate_pair_option');
+  assert.ok(candidatePairOrder === 'input' || (candidatePairOrder === 'public-coverage' && tryCandidatePairsWithoutBase),
+    'invalid_candidate_pair_order');
   validateFilePairRecovery(tryFilePairsWithoutBase, tryUnionWithoutBase, task, originals);
   assert.ok(!tryCandidatePairsWithoutBase || (!tryUnionWithoutBase && !tryFilePairsWithoutBase),
     'conflicting_edit_recovery_options');
@@ -83,18 +86,39 @@ function combineCandidates(group, apply) {
   }
 }
 
-function* candidatePairs(candidates) {
+function isCheckRecord(value) {
+  if (!value || typeof value !== 'object') return false;
+  const prototype = Object.getPrototypeOf(value);
+  if (prototype === null || prototype === Object.prototype) return true;
+  // A verifier in another realm has its own built-in Object constructor.
+  const ctor = Object.getOwnPropertyDescriptor(prototype, 'constructor')?.value;
+  return Object.getPrototypeOf(prototype) === null && typeof ctor === 'function'
+    && Function.prototype.toString.call(ctor) === Function.prototype.toString.call(Object);
+}
+
+function candidatePairs(candidates, passedChecks) {
+  const proposals = [];
   for (let left = 0; left < candidates.length; left++) {
     for (let right = left + 1; right < candidates.length; right++) {
-      yield [candidates[left], candidates[right]];
+      const pair = [candidates[left], candidates[right]];
+      let coverage = 0;
+      if (passedChecks.size) {
+        const first = passedChecks.get(pair[0].id), second = passedChecks.get(pair[1].id);
+        coverage = first.size;
+        for (const name of second) if (!first.has(name)) coverage++;
+      }
+      proposals.push({ pair, coverage });
     }
   }
+  // The stable sort preserves the original enumeration order for ties.
+  if (passedChecks.size) proposals.sort((a, b) => b.coverage - a.coverage);
+  return proposals.map(proposal => proposal.pair);
 }
 
 export async function mergeVerifiedEdits({ task, originals, expectedDigests, candidates, verify, maxVerifications = 32,
-  tryUnionWithoutBase = false, tryFilePairsWithoutBase = false, tryCandidatePairsWithoutBase = false }) {
+  tryUnionWithoutBase = false, tryFilePairsWithoutBase = false, tryCandidatePairsWithoutBase = false, candidatePairOrder = 'input' }) {
   assert.equal(typeof verify, 'function', 'missing_edit_verifier');
-  validateEditUnionRecovery({ tryUnionWithoutBase, tryFilePairsWithoutBase, tryCandidatePairsWithoutBase }, task, originals);
+  validateEditUnionRecovery({ tryUnionWithoutBase, tryFilePairsWithoutBase, tryCandidatePairsWithoutBase, candidatePairOrder }, task, originals);
   assert.ok(Array.isArray(candidates) && candidates.length > 0 && candidates.length <= 8, 'invalid_edit_candidates');
   assert.ok(Number.isSafeInteger(maxVerifications) && maxVerifications >= candidates.length && maxVerifications <= 128,
     'invalid_verification_limit');
@@ -111,16 +135,32 @@ export async function mergeVerifiedEdits({ task, originals, expectedDigests, can
     return { ...candidate, files, submittedEdits: candidate.edits,
       edits: candidate.edits.filter(edit => edit.search !== edit.replace) };
   });
-  let checks = 0;
-  const check = async files => {
+  let checks = 0, checkNames;
+  const passedChecks = new Map();
+  const check = async (files, candidateId) => {
     assert.ok(checks < maxVerifications, 'verification_limit_exhausted');
     checks++;
-    const passed = await verify(structuredClone(files));
-    assert.equal(typeof passed, 'boolean', 'invalid_edit_verdict');
-    return passed;
+    const verdict = await verify(structuredClone(files));
+    if (candidatePairOrder === 'input') {
+      assert.equal(typeof verdict, 'boolean', 'invalid_edit_verdict');
+      return verdict;
+    }
+    assert.ok(isCheckRecord(verdict), 'invalid_public_check_verdict');
+    const names = Object.keys(verdict).sort();
+    assert.ok(names.length && names.length === Reflect.ownKeys(verdict).length, 'invalid_public_check_verdict');
+    if (checkNames) assert.deepEqual(names, checkNames, 'public_check_inventory_mismatch');
+    else checkNames = names;
+    const passing = new Set();
+    for (const name of names) {
+      const passed = verdict[name];
+      assert.ok(name.length && typeof passed === 'boolean', 'invalid_public_check_verdict');
+      if (passed) passing.add(name);
+    }
+    if (candidateId !== undefined) passedChecks.set(candidateId, passing);
+    return passing.size === names.length;
   };
   const verifiedCandidates = [];
-  for (const candidate of prepared) verifiedCandidates.push({ id: candidate.id, passed: await check(candidate.files) });
+  for (const candidate of prepared) verifiedCandidates.push({ id: candidate.id, passed: await check(candidate.files, candidate.id) });
   const passing = prepared.filter(candidate => verifiedCandidates.find(row => row.id === candidate.id).passed)
     .sort((a, b) => a.costMicros - b.costMicros || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
   if (!passing.length) {
@@ -150,7 +190,7 @@ export async function mergeVerifiedEdits({ task, originals, expectedDigests, can
     if (tryCandidatePairsWithoutBase) {
       const fileKey = files => files.map(file => hash(file.content)).join('');
       const seen = new Set(prepared.map(candidate => fileKey(candidate.files)));
-      for (const pair of candidatePairs(prepared)) {
+      for (const pair of candidatePairs(prepared, passedChecks)) {
         const proposal = combineCandidates(pair, apply);
         if (proposal.status !== 'ready') continue;
         const key = fileKey(proposal.files);

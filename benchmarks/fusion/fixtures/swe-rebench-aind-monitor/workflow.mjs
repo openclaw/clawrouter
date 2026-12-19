@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
+import { compareCandidatePairs } from '../compare-candidate-pairs.mjs';
 import { anchoredSourceLines, applyAnchoredEdits } from '../../../../scripts/fusion-anchored-edits.mjs';
 import { runEditUnionWorkflow } from '../../../../scripts/fusion-edit-union-workflow.mjs';
 
@@ -84,6 +85,18 @@ for (const [name, { ids, checks = [...groups.public, ...groups.adjacent], preser
     costMicros: result.costMicros, selected: result.files ? sha256(result.files[0].content) : null };
   if (result.files) programs.set(name, result.files[0].content);
 }
+const pairOrders = await compareCandidatePairs({
+  options: { task, originals, expectedDigests: digests,
+    invoke: ({ id, maxCostMicros }) => ({ edits: edits[id], costMicros: maxCostMicros }) },
+  models: ['neutral_astra', 'sibling_astra', 'sibling_deepseek'].map(id => ({
+    id, model: actors[id].model, maxCostMicros: actors[id].costMicros,
+  })),
+  verifyChecks: files => {
+    const { consumers } = observe(files[0].content);
+    return Object.fromEntries([...groups.public, ...groups.adjacent].map(key => [key, consumers[key].passed]));
+  },
+  checkSelected: files => assert.equal(sha256(files[0].content), expected.join_astra.sha256),
+});
 // Reference behavior is available only to the scorer.
 const referenceSource = readFileSync(reference, 'utf8');
 programs.set('reference', referenceSource);
@@ -113,4 +126,4 @@ for (const id of ['reported_only', 'reported_preserve']) {
   contrastAgreement[id] = contrastKeys.filter(key => isDeepStrictEqual(cases[key], oracle[key])).length;
 }
 assert.deepEqual(contrastAgreement, fixture.contrastAgreement);
-console.log(JSON.stringify({ programs: scores, policies, contrastAgreement }));
+console.log(JSON.stringify({ programs: scores, policies, contrastAgreement, pairOrders }));
