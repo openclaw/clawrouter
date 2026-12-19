@@ -18,12 +18,14 @@ def same_import_sequence_members(source, result):
     return names(source) == names(result)
 
 
-def check_diagnostics(outputs):
+def check_diagnostics(outputs, inputs=None):
+    if inputs is None:
+        inputs = {name: spec[0] for name, spec in cases().items()}
     with tempfile.TemporaryDirectory() as temp:
         root = Path(temp)
         files = {}
         for name, text in outputs.items():
-            for module in imports(cases()[name][0]):
+            for module in imports(inputs[name]):
                 (root / (module + ".pyi")).write_text("tone: int\n")
             filename = name + ".py"
             (root / filename).write_text(text)
