@@ -1,0 +1,613 @@
+{
+  "issue": "koxudaxi__datamodel-code-generator-3070",
+  "parent": "5dcbc09a9086febf62e92f11b88215584d3a5c45",
+  "path": "src/datamodel_code_generator/parser/base.py",
+  "parent_sha256": "c05b5ba5f88e9190b1b574d8c40b7267d1ab4e14e915b6ad198818eddd733dd7",
+  "configs": {
+    "D": "swelike-py/deepseek-v4-pro-tools-no-demo",
+    "O": "swelike-py/claude-opus-5-high-tools-2026",
+    "S": "swelike-py/gpt-56-sol-medium-tools-2026"
+  },
+  "valid_callers": [
+    "boolean",
+    "const",
+    "fraction",
+    "hold-composed-inline",
+    "hold-const",
+    "hold-inherited",
+    "hold-property-allOf",
+    "hold-ref",
+    "inherited",
+    "integer-in-allOf-subschema",
+    "keep-string",
+    "mixed",
+    "original",
+    "property-allOf",
+    "type-ref"
+  ],
+  "matched_styles": [
+    "allOf-ref-no-enum",
+    "inline-allOf",
+    "inline-enum",
+    "ref-no-enum"
+  ],
+  "registered_targets": [
+    "tests/main/openapi/test_main_openapi.py::test_main_openapi_discriminator_integer_mapping",
+    "tests/main/openapi/test_main_openapi.py::test_main_openapi_discriminator_integer_no_mapping",
+    "tests/main/openapi/test_main_openapi.py::test_main_openapi_discriminator_integer_no_mapping_literal",
+    "tests/main/openapi/test_main_openapi.py::test_main_openapi_discriminator_partial_mapping"
+  ],
+  "preservation_count": 309,
+  "suite_sha256": "c35e2b7f9e64a14a273e1c0ee5e4351d0f59d634f6808073792e3ced01ccbade",
+  "outcomes": [
+    {
+      "valid_callers": [
+        "boolean",
+        "const",
+        "hold-const",
+        "hold-inherited",
+        "hold-property-allOf",
+        "hold-ref",
+        "inherited",
+        "keep-string",
+        "mixed",
+        "original",
+        "property-allOf",
+        "type-ref"
+      ],
+      "matched_styles": [
+        "inline-enum"
+      ],
+      "failed_nodes": [
+        "tests/main/openapi/test_main_openapi.py::test_main_openapi_discriminator_partial_mapping"
+      ]
+    },
+    {
+      "valid_callers": [
+        "boolean",
+        "const",
+        "hold-const",
+        "hold-inherited",
+        "hold-property-allOf",
+        "hold-ref",
+        "inherited",
+        "keep-string",
+        "mixed",
+        "original",
+        "property-allOf",
+        "type-ref"
+      ],
+      "matched_styles": [
+        "inline-enum"
+      ],
+      "failed_nodes": [
+        "tests/main/openapi/test_main_openapi.py::test_main_openapi_discriminator_integer_no_mapping_literal",
+        "tests/main/openapi/test_main_openapi.py::test_main_openapi_discriminator_partial_mapping"
+      ]
+    },
+    {
+      "valid_callers": [
+        "const",
+        "hold-const",
+        "hold-inherited",
+        "hold-property-allOf",
+        "hold-ref",
+        "inherited",
+        "keep-string",
+        "mixed",
+        "original",
+        "property-allOf",
+        "type-ref"
+      ],
+      "matched_styles": [
+        "inline-enum"
+      ],
+      "failed_nodes": [
+        "tests/main/openapi/test_main_openapi.py::test_main_openapi_discriminator_partial_mapping"
+      ]
+    },
+    {
+      "valid_callers": [
+        "const",
+        "hold-const",
+        "keep-string"
+      ],
+      "matched_styles": [],
+      "failed_nodes": [
+        "tests/main/openapi/test_main_openapi.py::test_main_openapi_discriminator_integer_mapping",
+        "tests/main/openapi/test_main_openapi.py::test_main_openapi_discriminator_integer_no_mapping",
+        "tests/main/openapi/test_main_openapi.py::test_main_openapi_discriminator_partial_mapping"
+      ]
+    },
+    {
+      "valid_callers": [
+        "boolean",
+        "const",
+        "hold-const",
+        "hold-property-allOf",
+        "hold-ref",
+        "keep-string",
+        "mixed",
+        "original",
+        "property-allOf",
+        "type-ref"
+      ],
+      "matched_styles": [
+        "inline-enum"
+      ],
+      "failed_nodes": [
+        "tests/main/openapi/test_main_openapi.py::test_main_openapi_discriminator_partial_mapping"
+      ]
+    },
+    {
+      "valid_callers": [
+        "const",
+        "hold-const",
+        "hold-property-allOf",
+        "hold-ref",
+        "keep-string",
+        "mixed",
+        "original",
+        "property-allOf",
+        "type-ref"
+      ],
+      "matched_styles": [
+        "inline-enum"
+      ],
+      "failed_nodes": [
+        "tests/main/openapi/test_main_openapi.py::test_main_openapi_discriminator_integer_no_mapping_literal",
+        "tests/main/openapi/test_main_openapi.py::test_main_openapi_discriminator_partial_mapping"
+      ]
+    },
+    {
+      "valid_callers": [
+        "boolean",
+        "const",
+        "hold-composed-inline",
+        "hold-const",
+        "hold-property-allOf",
+        "inherited",
+        "integer-in-allOf-subschema",
+        "original",
+        "property-allOf",
+        "type-ref"
+      ],
+      "matched_styles": [],
+      "failed_nodes": [
+        "tests/main/openapi/test_main_openapi.py::test_main_openapi_discriminator_partial_mapping"
+      ]
+    },
+    {
+      "valid_callers": [
+        "const",
+        "hold-const",
+        "hold-property-allOf",
+        "hold-ref",
+        "keep-string",
+        "mixed",
+        "original",
+        "property-allOf",
+        "type-ref"
+      ],
+      "matched_styles": [
+        "inline-enum"
+      ],
+      "failed_nodes": [
+        "tests/main/openapi/test_main_openapi.py::test_main_openapi_discriminator_partial_mapping"
+      ]
+    },
+    {
+      "valid_callers": [
+        "const",
+        "hold-composed-inline",
+        "hold-const",
+        "hold-property-allOf",
+        "inherited",
+        "integer-in-allOf-subschema",
+        "original",
+        "property-allOf",
+        "type-ref"
+      ],
+      "matched_styles": [],
+      "failed_nodes": [
+        "tests/main/openapi/test_main_openapi.py::test_main_openapi_discriminator_partial_mapping"
+      ]
+    }
+  ],
+  "drafts": {
+    "D0": {
+      "trajectory": "338b3434-f872-445f-a3e4-a010f6f1868e",
+      "patch_sha256": "ec26ed7cb3aa79a98fce06b5e5bd8d956916d2f458ea3c4a1fd26f1e6f14c0bf",
+      "source_sha256": "fad84ffe60a577bf996d2334b80db7f18ce6b17e7ffe8d17e7c5107c3fbbdcc9",
+      "outcome": 3
+    },
+    "D1": {
+      "trajectory": "8d60e8a8-09ca-4c13-bc07-75f0616b1003",
+      "patch_sha256": "764884a91b3cb8b32796f98fafea605170e4e1b0fd25ecc67b2713cc81358dff",
+      "source_sha256": "0b3ced40caaf160f5f9c3e887f42eef16bf16907062c794302430ce0b3dc4f43",
+      "outcome": 4
+    },
+    "D2": {
+      "trajectory": "21a94b7f-c168-4e46-bf2d-dd24526aaa5d",
+      "patch_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "empty": true
+    },
+    "D3": {
+      "trajectory": "2e9401d2-8f9c-4e79-a9a9-5db8bc5544f5",
+      "patch_sha256": "6d24ef7818c2ffb303160c42a88262d9d923d0bf3776de89749a2490ab0dd2df",
+      "source_sha256": "94b480ef3348d25aea5619b35768d54ce5eb4a15ab9b2f780374254d3a47ce3b",
+      "outcome": 5
+    },
+    "D4": {
+      "trajectory": "1322a6d8-674c-4ced-9cb8-b80d9b3a433e",
+      "patch_sha256": "de0e7326f3f8f51b9f4e9ed0ebf408d2edfae78bf09ca5cf2ca0100397cd755e",
+      "source_sha256": "789a3df778598e248f2005090806b0bd05ebe88deffd7f3a5df9b53b64f3410d",
+      "outcome": 6
+    },
+    "O0": {
+      "trajectory": "91b8a0de-9600-4c47-a73f-a9588aebb989",
+      "patch_sha256": "f48de120dee04689429f3908e71c08fbe47bcc3507e574a5f6c3a5b869eb9f95",
+      "source_sha256": "7faaab747a2eb9686cf4e0dff57f20018ddcf2718b994d5accb86cd062fe3fe2",
+      "outcome": 0
+    },
+    "O1": {
+      "trajectory": "d886021e-b538-472d-a3fe-166ebc018beb",
+      "patch_sha256": "ac6656182ccfa9cfa581f51232a7c07de2ab1d859c0a9b87e881ddc1bd0c2f16",
+      "source_sha256": "ae6e5b5367d97f69dca532a81a62bc2e960a72c2328af95b7b2cdb0e41813e99",
+      "outcome": 0
+    },
+    "O2": {
+      "trajectory": "9c70e95d-b057-4669-a41b-cd025545f8c9",
+      "patch_sha256": "616368861d37442f21bb80e7126e16fa6f909dd8dafc7f7c1841d14e0e89a5c3",
+      "source_sha256": "0d777cf8e16e231a5febc33de57c0844b98ab4fa01ae6efa4019e713384945ad",
+      "outcome": 1
+    },
+    "O3": {
+      "trajectory": "ff34c9d1-68a1-4a35-bc4c-c33cd1d7c19f",
+      "patch_sha256": "521e5547e08046b91327e8aa96aac512f2ab7d13dfc6c5680c65bb705ddf57a8",
+      "source_sha256": "9753558d8050611535459fcc4d9864a0ebde3385f194b66b49e03da9e1998dfd",
+      "outcome": 0
+    },
+    "O4": {
+      "trajectory": "5b45cf75-2fd7-465e-a9e6-c150cb967f05",
+      "patch_sha256": "92ac90d197683f5d88acbbdcc93ba653fee090e0618e8f2e8019edd15952baa6",
+      "source_sha256": "ce249b3b404fc8399a56257dea0e1915f35ce6f8085a3e3c49b31fbdf8cf41f6",
+      "outcome": 0
+    },
+    "S0": {
+      "trajectory": "aa0c7f0c-3e84-45c2-8e0f-d98e753ec401",
+      "patch_sha256": "3ab3ad14a0d8d34347a8b13df10faf158f8c97db9e76b16f7b22bfa194921aec",
+      "source_sha256": "0f9de757e2c54a45f29d44ad59147023359d09c13625d2bcc3103494b30c200c",
+      "outcome": 2
+    },
+    "S1": {
+      "trajectory": "286afa2b-7755-42c9-8a61-4b384212d63f",
+      "patch_sha256": "27a274747c16c4b3fef324630d44b5cb90c7b010c927d735d8e726dddcddcb5f",
+      "source_sha256": "271826b27ce6dfc7fb2db8c325141fcba4f80faa7fb9872e9d37af666474dd0a",
+      "outcome": 0
+    },
+    "S2": {
+      "trajectory": "003e688d-a768-417f-a58d-79ce3cc6357a",
+      "patch_sha256": "ae247c87b4aebae293c2fc7b12e5283176571344d297f32e24861db621ba2d0e",
+      "source_sha256": "70e8924300adeb4161be6d9b7c1184e4d789d4f52604057b48f996364df0526c",
+      "outcome": 2
+    },
+    "S3": {
+      "trajectory": "56901b01-0fa7-4b41-9cd3-e41d1762a53d",
+      "patch_sha256": "ef59e90b43d1da548c7fa7e656f0d5d696247984f2f07a12169cb21534e04400",
+      "source_sha256": "29b666783da70774a5d3114f8bb573acf444cfd64e62e0e23b81a8b38922a780",
+      "outcome": 0
+    },
+    "S4": {
+      "trajectory": "c5078853-9b4f-43ce-86d8-ee97d84f5f34",
+      "patch_sha256": "ef46172d8b074343bec14fbe47c5f0779d5b81e76c93d7ce3863f6e107c5fc6c",
+      "source_sha256": "22376705c7785e531109836af622ce8e82d3a6f87ba2e257fb5e5945a03e0b64",
+      "outcome": 0
+    }
+  },
+  "merges": {
+    "D0/D1": {
+      "source_sha256": "fd9bf7f3e8b135663e47e34341a6d1378ebf6d1cd3539d212f8bb231054bd27b",
+      "outcome": 4
+    },
+    "D0/D3": {
+      "source_sha256": "666123c683d36e9da5a88289c741c3312604df37ebb59206974791201cdf090c",
+      "outcome": 7
+    },
+    "D0/D4": {
+      "source_sha256": "2d828f40a178d8f03af4096cfa64aad2560b55e2e07ff8c5bf2a6bc94441b427",
+      "outcome": 6
+    },
+    "D0/O0": {
+      "source_sha256": "f6764614d2f3fba4eb8aa90501969d72330e77150d4a2dbcd2d70f5d2b41ccdc",
+      "outcome": 0
+    },
+    "D0/O1": {
+      "source_sha256": "b9c85866293032827691578a1270d56f3c7a0c3bb7e08622bd57e9aac9ec1c93",
+      "outcome": 0
+    },
+    "D0/O2": {
+      "source_sha256": "cd6b7983a53fc38aede7d55acdcfb168896de2fcd3c2e84fd475a9a17224a69f",
+      "outcome": 0
+    },
+    "D0/O3": {
+      "source_sha256": "1b84e2d84163a629bf2324bbdfca523077dc4f5a3bade8e1dd182f5e6683a14c",
+      "outcome": 0
+    },
+    "D0/O4": {
+      "source_sha256": "1e3db8353c866cf1a777203af22b13fe3c46cb6716e9d7031695a0c14b513f94",
+      "outcome": 0
+    },
+    "D0/S0": {
+      "source_sha256": "70bdcffab4f86537544a991eb6063ecc4b101914498fa81248168f3425d31c5a",
+      "outcome": 2
+    },
+    "D0/S1": {
+      "source_sha256": "abe7c52745c82ff07b5a2ac058f096953acbc162dd49eed54a084da6bb4d2790",
+      "outcome": 0
+    },
+    "D0/S2": {
+      "source_sha256": "cc65bfff30d18fdb8d659440a37af516abd1529887220d0815b855ff780a2cc7",
+      "outcome": 2
+    },
+    "D0/S3": {
+      "source_sha256": "1d967be507d27c4747b303f945c2e05a0e47f37c5cc2c3b23ee5c82159623960",
+      "outcome": 0
+    },
+    "D0/S4": {
+      "source_sha256": "08653e474a6657b699bf26c5cbf8b96341416573359ce1d4c05d5782a4b7c8b6",
+      "outcome": 0
+    },
+    "D1/D3": {
+      "source_sha256": "2336a89ab53ffda52577aa3d70db01855638c1cd7bc6aba5b02e4eaf588b54fe",
+      "outcome": 4
+    },
+    "D1/D4": {
+      "source_sha256": "2836be0aebf734065f0d5de35c9424dcf1a4533c632efdaf2903996909035f6a",
+      "outcome": 8
+    },
+    "D1/O0": {
+      "source_sha256": "a7ebaa4e68c695e229dd1b853685e6056c9f0c9246b7c66a204902ad5a4f80a5",
+      "outcome": 0
+    },
+    "D1/O1": null,
+    "D1/O2": {
+      "source_sha256": "b043046ad2ab5ac0b38f7921472aa8ff1b47c52d858ed9f01c4d08d88c61508b",
+      "outcome": 0
+    },
+    "D1/O3": null,
+    "D1/O4": null,
+    "D1/S0": {
+      "source_sha256": "5adca4dbb9c309a2697c195a80a738710b731847d17d9bfa45bc83a9e2e56f77",
+      "outcome": 0
+    },
+    "D1/S1": null,
+    "D1/S2": null,
+    "D1/S3": null,
+    "D1/S4": {
+      "source_sha256": "23dcc55f4aabd22560f2c0a6ad6f4f253de2ecfbf7293cfd478f2e2069e93eb0",
+      "outcome": 0
+    },
+    "D3/D4": {
+      "source_sha256": "1627b018230a1a9c8d59f588c709ccd2d6f00a2a2abda41024f2547c6a17f462",
+      "outcome": 6
+    },
+    "D3/O0": {
+      "source_sha256": "9e88c5553bb130d1e7bd34d492506dacd29736beb42e625b78040ad3dd5c3df9",
+      "outcome": 0
+    },
+    "D3/O1": {
+      "source_sha256": "046243cbcbaa44aef469849021419db18a48fcbcc854b22f321378da72169fb1",
+      "outcome": 0
+    },
+    "D3/O2": {
+      "source_sha256": "5a8905c9131dd2e832b893f4006503336725f30d610b8bc5bc3a1f4895a7be3b",
+      "outcome": 1
+    },
+    "D3/O3": {
+      "source_sha256": "4255214e3fee99afb9e8254b975ea7d0a31fc67c77e5e45accbee7622a9fead1",
+      "outcome": 0
+    },
+    "D3/O4": {
+      "source_sha256": "54f28fb1ecf01b18b4d3aeb113e9f04b35ee68c3c8fa55f6c6e7ca03c54e2f53",
+      "outcome": 0
+    },
+    "D3/S0": {
+      "source_sha256": "59cc753c329cf074b85c5464e1aefbf1bda235e559a834a2717e7b7cbb1be924",
+      "outcome": 2
+    },
+    "D3/S1": {
+      "source_sha256": "bf2a3507e7ff9cacff9657a8c5811e5f1a1351ff0f6966a44fe3bbc24d2c1f33",
+      "outcome": 0
+    },
+    "D3/S2": {
+      "source_sha256": "823dc9f8ac66457f20cd292d79c643ade3353d2fb570a3d2aba07e49e2e7847b",
+      "outcome": 2
+    },
+    "D3/S3": {
+      "source_sha256": "6023e1da587098e5499725f881449b71e54e221695ab4c7877c659393559e15a",
+      "outcome": 0
+    },
+    "D3/S4": {
+      "source_sha256": "f95984a91182fd2ec5bd281d7474d8ce96c6c9aeb8f6774f81a48650e479b6c2",
+      "outcome": 0
+    },
+    "D4/O0": {
+      "source_sha256": "31a7664a7ee595ff193fe35c6b24f5e551db2d68da000b61732cdf23e07ed8f7",
+      "outcome": 8
+    },
+    "D4/O1": {
+      "source_sha256": "a9603ed90be8607a021894563a46b308b23099160ecd0ef6bcdc38ae0ded8f83",
+      "outcome": 8
+    },
+    "D4/O2": {
+      "source_sha256": "0f55fd61f8a1bf7e3fe691c945c7d0c198aec324c884933c567a1abe3e352aba",
+      "outcome": 8
+    },
+    "D4/O3": {
+      "source_sha256": "a24e09e8101bc404016a0f6a3036142a0e42b6f7ac016a08a4e63a25ce09400f",
+      "outcome": 8
+    },
+    "D4/O4": {
+      "source_sha256": "26ad620507de042144340aa8b02d832e7b0a8cc49fecf158951c2d2eece9758a",
+      "outcome": 8
+    },
+    "D4/S0": {
+      "source_sha256": "c71fe5ccf46f066b9b31339cbf954e4e3cc04bf3388e2474be0aa09d27cda842",
+      "outcome": 6
+    },
+    "D4/S1": {
+      "source_sha256": "2854733643eda004c61e16a564ab785b3f3f54e3426a71609bc3ace28f34dc74",
+      "outcome": 8
+    },
+    "D4/S2": {
+      "source_sha256": "4aa4026d3ea169e4e6bd30e82424b3a802d9b8aba568810e0a83ed87e7a8bffc",
+      "outcome": 6
+    },
+    "D4/S3": {
+      "source_sha256": "bea8d5c92e73e8a4fd1d08e49cdb53a7ce16d82d722536b9954aca86f658eaf6",
+      "outcome": 8
+    },
+    "D4/S4": {
+      "source_sha256": "0ba9a5d0ac2ced2889050b38485b4a7e322bdfaf98ddd8cd885d6c1bc94d90f5",
+      "outcome": 8
+    },
+    "O0/O1": null,
+    "O0/O2": null,
+    "O0/O3": null,
+    "O0/O4": null,
+    "O0/S0": null,
+    "O0/S1": null,
+    "O0/S2": null,
+    "O0/S3": {
+      "source_sha256": "695d6ea27e31c31e8f5695882c6df4aced2aebd7feb4c2a7610645aeb660fb86",
+      "outcome": 0
+    },
+    "O0/S4": null,
+    "O1/O2": null,
+    "O1/O3": null,
+    "O1/O4": null,
+    "O1/S0": null,
+    "O1/S1": null,
+    "O1/S2": null,
+    "O1/S3": null,
+    "O1/S4": {
+      "source_sha256": "8975344ac8ed368c2e1f6f416009ad849c5bf574c2db8d360a77a5e7503fbed5",
+      "outcome": 0
+    },
+    "O2/O3": null,
+    "O2/O4": null,
+    "O2/S0": null,
+    "O2/S1": {
+      "source_sha256": "e68fce08db99f8b9332a0935fb149067e7a5043749e0189a0655debbd7ba3e72",
+      "outcome": 0
+    },
+    "O2/S2": {
+      "source_sha256": "5aacc650b886608a59f8f3e1dd568e1b11a90877736aadecb298ff32956ee6fc",
+      "outcome": 0
+    },
+    "O2/S3": null,
+    "O2/S4": {
+      "source_sha256": "a4e36371967d01d1dd6bf95997c8a48348081c6eb4104a98d5a452183f3e46f7",
+      "outcome": 0
+    },
+    "O3/O4": null,
+    "O3/S0": null,
+    "O3/S1": null,
+    "O3/S2": null,
+    "O3/S3": null,
+    "O3/S4": {
+      "source_sha256": "e0a8d27858bb6be520a714f1382fba9476a205b6a9a4e7b6e06ea77c3e1bc52d",
+      "outcome": 0
+    },
+    "O4/S0": null,
+    "O4/S1": null,
+    "O4/S2": null,
+    "O4/S3": null,
+    "O4/S4": {
+      "source_sha256": "be2159c1ee4feddd06ae4b4d9f3f1354a2fa029175feaa6a46746adc81046ccb",
+      "outcome": 0
+    },
+    "S0/S1": {
+      "source_sha256": "8375c3899c496a01499def27795b9e5989dafdec7ea9b083b0e1a3499d8ef1cc",
+      "outcome": 0
+    },
+    "S0/S2": {
+      "source_sha256": "e497e77adffe1353d84be4e9d660f3fea079f0e33446f5dc719c481e5e5bf039",
+      "outcome": 2
+    },
+    "S0/S3": null,
+    "S0/S4": null,
+    "S1/S2": null,
+    "S1/S3": null,
+    "S1/S4": null,
+    "S2/S3": null,
+    "S2/S4": null,
+    "S3/S4": null
+  },
+  "prior_revision_scores": {
+    "handoff/directA": [
+      12,
+      4,
+      3,
+      3,
+      308
+    ],
+    "handoff/directB": [
+      12,
+      4,
+      3,
+      3,
+      308
+    ],
+    "handoff/evidence": [
+      12,
+      4,
+      3,
+      3,
+      309
+    ],
+    "handoff/mixed": [
+      12,
+      4,
+      3,
+      3,
+      309
+    ],
+    "handoff/same": [
+      12,
+      4,
+      3,
+      3,
+      309
+    ],
+    "retrieval/limited": [
+      14,
+      5,
+      4,
+      3,
+      308
+    ],
+    "retrieval/expandedA": [
+      14,
+      5,
+      4,
+      3,
+      307
+    ],
+    "retrieval/expandedB": [
+      14,
+      5,
+      4,
+      3,
+      307
+    ],
+    "retrieval/mixed": [
+      14,
+      5,
+      4,
+      3,
+      307
+    ]
+  }
+}
