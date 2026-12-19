@@ -1,0 +1,588 @@
+{
+  "direct": {
+    "hidden": {
+      "changed.yaml": {
+        "actual": {
+          "daily": {
+            "definition": {
+              "method": "tag",
+              "value": "day"
+            },
+            "name": "daily"
+          }
+        },
+        "expected": {
+          "daily": {
+            "definition": {
+              "method": "tag",
+              "value": "day"
+            },
+            "name": "daily"
+          }
+        }
+      },
+      "disabled.ls": {
+        "actual": false,
+        "expected": false
+      },
+      "metadata.yaml": {
+        "actual": {
+          "nightly": {
+            "definition": {
+              "method": "tag",
+              "value": "night"
+            },
+            "name": "nightly"
+          }
+        },
+        "expected": {
+          "nightly": {
+            "definition": {
+              "method": "tag",
+              "value": "night"
+            },
+            "name": "nightly"
+          }
+        }
+      },
+      "partial.yaml": {
+        "actual": {
+          "nightly": {
+            "definition": {
+              "method": "tag",
+              "value": "night"
+            },
+            "name": "nightly"
+          }
+        },
+        "expected": {
+          "nightly": {
+            "definition": {
+              "method": "tag",
+              "value": "night"
+            },
+            "name": "nightly"
+          }
+        }
+      },
+      "remote.both_ls": {
+        "actual": [
+          "model.specimen.orders"
+        ],
+        "expected": [
+          "model.specimen.orders"
+        ]
+      },
+      "remote.both_yaml": {
+        "actual": {
+          "nightly": {
+            "definition": {
+              "method": "tag",
+              "value": "night"
+            },
+            "name": "nightly"
+          }
+        },
+        "expected": {
+          "nightly": {
+            "definition": {
+              "method": "tag",
+              "value": "night"
+            },
+            "name": "nightly"
+          }
+        }
+      },
+      "remote.mixed_yaml": {
+        "actual": {
+          "nightly": {
+            "definition": {
+              "method": "tag",
+              "value": "night"
+            },
+            "name": "nightly"
+          }
+        },
+        "expected": {
+          "nightly": {
+            "definition": {
+              "method": "tag",
+              "value": "night"
+            },
+            "name": "nightly"
+          }
+        }
+      }
+    },
+    "public": {
+      "empty.ls": {
+        "actual": false,
+        "expected": false
+      },
+      "empty.yaml": {
+        "actual": {
+          "nightly": {
+            "definition": {
+              "method": "tag",
+              "value": "night"
+            },
+            "name": "nightly"
+          }
+        },
+        "expected": {
+          "nightly": {
+            "definition": {
+              "method": "tag",
+              "value": "night"
+            },
+            "name": "nightly"
+          }
+        }
+      },
+      "ls.warm": {
+        "actual": [
+          "model.specimen.orders"
+        ],
+        "expected": [
+          "model.specimen.orders"
+        ]
+      },
+      "ls_to_yaml.getter_miss": {
+        "actual": true,
+        "expected": true
+      },
+      "ls_to_yaml.load": {
+        "actual": {
+          "nightly": {
+            "definition": {
+              "method": "tag",
+              "value": "night"
+            },
+            "name": "nightly"
+          }
+        },
+        "expected": {
+          "nightly": {
+            "definition": {
+              "method": "tag",
+              "value": "night"
+            },
+            "name": "nightly"
+          }
+        }
+      },
+      "yaml.warm": {
+        "actual": {
+          "nightly": {
+            "definition": {
+              "method": "tag",
+              "value": "night"
+            },
+            "name": "nightly"
+          }
+        },
+        "expected": {
+          "nightly": {
+            "definition": {
+              "method": "tag",
+              "value": "night"
+            },
+            "name": "nightly"
+          }
+        }
+      },
+      "yaml_to_ls.getter_miss": {
+        "actual": true,
+        "expected": true
+      },
+      "yaml_to_ls.load": {
+        "actual": false,
+        "expected": false
+      }
+    }
+  },
+  "parent": {
+    "hidden": {
+      "changed.yaml": {
+        "actual": {
+          "daily": {
+            "definition": {
+              "method": "tag",
+              "value": "day"
+            },
+            "name": "daily"
+          }
+        },
+        "expected": {
+          "daily": {
+            "definition": {
+              "method": "tag",
+              "value": "day"
+            },
+            "name": "daily"
+          }
+        }
+      },
+      "disabled.ls": {
+        "actual": false,
+        "expected": false
+      },
+      "metadata.yaml": {
+        "actual": {
+          "error": "KeyError",
+          "message": "'yaml_selectors'"
+        },
+        "expected": {
+          "nightly": {
+            "definition": {
+              "method": "tag",
+              "value": "night"
+            },
+            "name": "nightly"
+          }
+        }
+      },
+      "partial.yaml": {
+        "actual": {
+          "error": "KeyError",
+          "message": "'yaml_selectors'"
+        },
+        "expected": {
+          "nightly": {
+            "definition": {
+              "method": "tag",
+              "value": "night"
+            },
+            "name": "nightly"
+          }
+        }
+      },
+      "remote.both_ls": {
+        "actual": [
+          "model.specimen.orders"
+        ],
+        "expected": [
+          "model.specimen.orders"
+        ]
+      },
+      "remote.both_yaml": {
+        "actual": {
+          "nightly": {
+            "definition": {
+              "method": "tag",
+              "value": "night"
+            },
+            "name": "nightly"
+          }
+        },
+        "expected": {
+          "nightly": {
+            "definition": {
+              "method": "tag",
+              "value": "night"
+            },
+            "name": "nightly"
+          }
+        }
+      },
+      "remote.mixed_yaml": {
+        "actual": {
+          "error": "KeyError",
+          "message": "'yaml_selectors'"
+        },
+        "expected": {
+          "nightly": {
+            "definition": {
+              "method": "tag",
+              "value": "night"
+            },
+            "name": "nightly"
+          }
+        }
+      }
+    },
+    "public": {
+      "empty.ls": {
+        "actual": false,
+        "expected": false
+      },
+      "empty.yaml": {
+        "actual": {
+          "nightly": {
+            "definition": {
+              "method": "tag",
+              "value": "night"
+            },
+            "name": "nightly"
+          }
+        },
+        "expected": {
+          "nightly": {
+            "definition": {
+              "method": "tag",
+              "value": "night"
+            },
+            "name": "nightly"
+          }
+        }
+      },
+      "ls.warm": {
+        "actual": [
+          "model.specimen.orders"
+        ],
+        "expected": [
+          "model.specimen.orders"
+        ]
+      },
+      "ls_to_yaml.getter_miss": {
+        "actual": false,
+        "expected": true
+      },
+      "ls_to_yaml.load": {
+        "actual": {
+          "error": "KeyError",
+          "message": "'yaml_selectors'"
+        },
+        "expected": {
+          "nightly": {
+            "definition": {
+              "method": "tag",
+              "value": "night"
+            },
+            "name": "nightly"
+          }
+        }
+      },
+      "yaml.warm": {
+        "actual": {
+          "nightly": {
+            "definition": {
+              "method": "tag",
+              "value": "night"
+            },
+            "name": "nightly"
+          }
+        },
+        "expected": {
+          "nightly": {
+            "definition": {
+              "method": "tag",
+              "value": "night"
+            },
+            "name": "nightly"
+          }
+        }
+      },
+      "yaml_to_ls.getter_miss": {
+        "actual": false,
+        "expected": true
+      },
+      "yaml_to_ls.load": {
+        "actual": false,
+        "expected": false
+      }
+    }
+  },
+  "reference": {
+    "hidden": {
+      "changed.yaml": {
+        "actual": {
+          "daily": {
+            "definition": {
+              "method": "tag",
+              "value": "day"
+            },
+            "name": "daily"
+          }
+        },
+        "expected": {
+          "daily": {
+            "definition": {
+              "method": "tag",
+              "value": "day"
+            },
+            "name": "daily"
+          }
+        }
+      },
+      "disabled.ls": {
+        "actual": false,
+        "expected": false
+      },
+      "metadata.yaml": {
+        "actual": {
+          "nightly": {
+            "definition": {
+              "method": "tag",
+              "value": "night"
+            },
+            "name": "nightly"
+          }
+        },
+        "expected": {
+          "nightly": {
+            "definition": {
+              "method": "tag",
+              "value": "night"
+            },
+            "name": "nightly"
+          }
+        }
+      },
+      "partial.yaml": {
+        "actual": {
+          "nightly": {
+            "definition": {
+              "method": "tag",
+              "value": "night"
+            },
+            "name": "nightly"
+          }
+        },
+        "expected": {
+          "nightly": {
+            "definition": {
+              "method": "tag",
+              "value": "night"
+            },
+            "name": "nightly"
+          }
+        }
+      },
+      "remote.both_ls": {
+        "actual": [
+          "model.specimen.orders"
+        ],
+        "expected": [
+          "model.specimen.orders"
+        ]
+      },
+      "remote.both_yaml": {
+        "actual": {
+          "nightly": {
+            "definition": {
+              "method": "tag",
+              "value": "night"
+            },
+            "name": "nightly"
+          }
+        },
+        "expected": {
+          "nightly": {
+            "definition": {
+              "method": "tag",
+              "value": "night"
+            },
+            "name": "nightly"
+          }
+        }
+      },
+      "remote.mixed_yaml": {
+        "actual": {
+          "nightly": {
+            "definition": {
+              "method": "tag",
+              "value": "night"
+            },
+            "name": "nightly"
+          }
+        },
+        "expected": {
+          "nightly": {
+            "definition": {
+              "method": "tag",
+              "value": "night"
+            },
+            "name": "nightly"
+          }
+        }
+      }
+    },
+    "public": {
+      "empty.ls": {
+        "actual": false,
+        "expected": false
+      },
+      "empty.yaml": {
+        "actual": {
+          "nightly": {
+            "definition": {
+              "method": "tag",
+              "value": "night"
+            },
+            "name": "nightly"
+          }
+        },
+        "expected": {
+          "nightly": {
+            "definition": {
+              "method": "tag",
+              "value": "night"
+            },
+            "name": "nightly"
+          }
+        }
+      },
+      "ls.warm": {
+        "actual": [
+          "model.specimen.orders"
+        ],
+        "expected": [
+          "model.specimen.orders"
+        ]
+      },
+      "ls_to_yaml.getter_miss": {
+        "actual": true,
+        "expected": true
+      },
+      "ls_to_yaml.load": {
+        "actual": {
+          "nightly": {
+            "definition": {
+              "method": "tag",
+              "value": "night"
+            },
+            "name": "nightly"
+          }
+        },
+        "expected": {
+          "nightly": {
+            "definition": {
+              "method": "tag",
+              "value": "night"
+            },
+            "name": "nightly"
+          }
+        }
+      },
+      "yaml.warm": {
+        "actual": {
+          "nightly": {
+            "definition": {
+              "method": "tag",
+              "value": "night"
+            },
+            "name": "nightly"
+          }
+        },
+        "expected": {
+          "nightly": {
+            "definition": {
+              "method": "tag",
+              "value": "night"
+            },
+            "name": "nightly"
+          }
+        }
+      },
+      "yaml_to_ls.getter_miss": {
+        "actual": true,
+        "expected": true
+      },
+      "yaml_to_ls.load": {
+        "actual": false,
+        "expected": false
+      }
+    }
+  }
+}

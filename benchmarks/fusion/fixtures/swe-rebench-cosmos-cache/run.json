@@ -1,0 +1,77 @@
+{
+  "answer_limit": 800,
+  "base_commit": "98dc74bd269ce2ba8fb84fd84b871a657b27bbf8",
+  "calls": [
+    {
+      "arm": "direct",
+      "cost_micros": 41024,
+      "edit_count": 2,
+      "effort": "low",
+      "input_tokens": 1565,
+      "messages_sha256": "2c5747c98f54d6c0fb9e163ad00c01c39752017826aa396591ab807cb959103b",
+      "model": "openai/gpt-6.3-astra",
+      "outcome": "applied",
+      "output_sha256": "51ad1e1e4e3805420ad91fa1b990f2f6448851146628990ca14d881ed9d64b01",
+      "output_tokens": 244,
+      "patch_sha256": "a88db0244e63a2a38b34e42ae96da7e47cc15e129b4ee7e73b5f830d9e219795",
+      "program": "direct",
+      "request_sha256": "640da48b2a06a1db85fa90251c0f55cf676c123e39245d14fd7ecdefa6ce1ba5"
+    },
+    {
+      "arm": "fresh",
+      "cost_micros": 10409,
+      "edit_count": 2,
+      "effort": "low",
+      "input_tokens": 1565,
+      "messages_sha256": "2c5747c98f54d6c0fb9e163ad00c01c39752017826aa396591ab807cb959103b",
+      "model": "openai/gpt-6.3-astra",
+      "outcome": "applied",
+      "output_sha256": "51ad1e1e4e3805420ad91fa1b990f2f6448851146628990ca14d881ed9d64b01",
+      "output_tokens": 244,
+      "patch_sha256": "a88db0244e63a2a38b34e42ae96da7e47cc15e129b4ee7e73b5f830d9e219795",
+      "program": "direct",
+      "request_sha256": "640da48b2a06a1db85fa90251c0f55cf676c123e39245d14fd7ecdefa6ce1ba5"
+    },
+    {
+      "arm": "peer",
+      "cost_micros": 2293,
+      "edit_count": 0,
+      "effort": "none",
+      "input_tokens": 1719,
+      "messages_sha256": "2c5747c98f54d6c0fb9e163ad00c01c39752017826aa396591ab807cb959103b",
+      "model": "deepseek/deepseek-v4-pro",
+      "outcome": "no_edits",
+      "output_sha256": "d4455a0831bada2fd4f8c650736d210e98ce297b08225a642ac000e3dfa4b649",
+      "output_tokens": 6,
+      "patch_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "program": "parent",
+      "request_sha256": "2f7bad58cfb729ead6a17928315b2e88049d076a9eb2d9aeae84d25fe7e93b69"
+    }
+  ],
+  "instance_id": "astronomer__astronomer-cosmos-2332",
+  "selected": "direct",
+  "source_archive_sha256": "c539896043d285ba8947adec8fc0cfaf68358739f30a991d75083a8e8696f3ca",
+  "source_file_sha256": "779a7816fb33f7899c721fb3fe52680a4db08ed55a952bfc393710ddc6b78853",
+  "source_windows": [
+    {
+      "end": 525,
+      "path": "cosmos/dbt/graph.py",
+      "start": 509
+    },
+    {
+      "end": 573,
+      "path": "cosmos/dbt/graph.py",
+      "start": 553
+    },
+    {
+      "end": 1000,
+      "path": "cosmos/dbt/graph.py",
+      "start": 974
+    },
+    {
+      "end": 1042,
+      "path": "cosmos/dbt/graph.py",
+      "start": 1024
+    }
+  ]
+}
