@@ -152,11 +152,15 @@ export function createGatewayCatalogPricing({ catalog, models }) {
       ...(limit ? { outputTokenLimit: Object.freeze({ field: limit.field, minimum: limit.minimum, maximum: limit.maximum }) } : {}),
       pricingRef: card.pricing_ref, effectiveAt: price.effectiveAt, source: price.source,
       catalogObservedAt: snapshot.observedAt, sha256: createHash('sha256').update(JSON.stringify(card)).digest('hex') });
-    selected.set(id, { price, pin });
+    selected.set(id, { price, pin, supportedReasoningEfforts: model.supportedReasoningEfforts });
   }
   const entry = model => selected.get(model) ?? fail('gateway_pricing_model_unpinned');
   const quote = handle => {
-    const { price, pin } = entry(handle?.model);
+    const { price, pin, supportedReasoningEfforts } = entry(handle?.model);
+    if (handle.reasoningEffort !== undefined && supportedReasoningEfforts !== undefined
+      && (!Array.isArray(supportedReasoningEfforts) || !supportedReasoningEfforts.includes(handle.reasoningEffort))) {
+      fail('gateway_pricing_reasoning_effort_unqualified');
+    }
     const limit = pin.outputTokenLimit;
     if (limit && (handle.outputTokenField !== limit.field || handle.maxCompletionTokens < limit.minimum
       || handle.maxCompletionTokens > limit.maximum)) fail('gateway_pricing_request_unqualified');
