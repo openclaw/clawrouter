@@ -1,7 +1,9 @@
 """Replay the two frozen verifier suites and check independent Engine observations."""
 import argparse
 import csv
+import hashlib
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -47,6 +49,26 @@ def load_matrix():
     return matrix
 
 
+def observation_digest(observations):
+    # Ignite includes Python object addresses in handler-not-found errors.
+    normalized = {}
+    for case, result in observations.items():
+        if "error" in result:
+            result = {**result, "detail": re.sub(r"(?<= object at )0x[0-9a-fA-F]+(?=>)",
+                                                  "<address>", result["detail"])}
+        normalized[case] = result
+    encoded = json.dumps(normalized, sort_keys=True, separators=(",", ":"), allow_nan=False)
+    return hashlib.sha256(encoded.encode()).hexdigest()
+
+
+def compare_run(manual, observed, phase, variant, matrix, receipts):
+    differences = compare(manual, observed)
+    require(observation_digest(manual) == receipts[phase]["manual"], "manual observations changed")
+    require(observation_digest(observed) == receipts[phase][variant], "program observations changed")
+    require(differences == matrix[phase][variant], "replayed behavior disagrees with the recorded grid")
+    return differences
+
+
 def compare(manual, observed):
     keys = {case_id(case) for case in grid()}
     require(set(manual) == set(observed) == keys, "both runs must cover the entire grid")
@@ -90,8 +112,8 @@ def main():
     if args.compare:
         phase, variant, manual, observed = args.compare
         require(phase in PHASES and variant in VARIANTS, "unknown phase or variant")
-        computed = compare(json.loads(Path(manual).read_bytes()), json.loads(Path(observed).read_bytes()))
-        require(computed == matrix[phase][variant], "replayed behavior disagrees with the recorded grid")
+        computed = compare_run(json.loads(Path(manual).read_bytes()), json.loads(Path(observed).read_bytes()),
+                               phase, variant, matrix, run["observation_sha256"])
         print(f"{phase} {variant}: {len(computed)} differing scenarios")
         return
     same = parse_cases(run["same_family"]["cases"])

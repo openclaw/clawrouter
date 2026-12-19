@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 
 from event_probe import BASELINE, FAULTS, case_id, grid
-from score import compare, load_matrix, parse_cases, released_grades, suite_score
+from score import compare, compare_run, observation_digest, load_matrix, parse_cases, released_grades, suite_score
 
 
 class VerifierTests(unittest.TestCase):
@@ -17,6 +17,17 @@ class VerifierTests(unittest.TestCase):
         bad.pop(case_id(BASELINE[0]))
         with self.assertRaisesRegex(ValueError, "entire grid"):
             compare(manual, bad)
+
+    def test_crashes_cannot_reproduce_a_return_value_difference(self):
+        manual = {case_id(c): {"ok": {"none": [True]}} for c in grid()}
+        observed = {key: {"ok": {"none": [False]}} for key in manual}
+        crashes = {key: {"error": "ImportError", "detail": "missing dependency"} for key in manual}
+        receipts = {"registered": {"manual": observation_digest(manual),
+                                    "return_handle": observation_digest(observed)}}
+        matrix = {"registered": {"return_handle": set(manual)}}
+        self.assertEqual(compare_run(manual, observed, "registered", "return_handle", matrix, receipts), set(manual))
+        with self.assertRaisesRegex(ValueError, "program observations"):
+            compare_run(manual, crashes, "registered", "return_handle", matrix, receipts)
 
     def test_invalid_choices_do_not_add_coverage(self):
         valid = {"event": "custom", "lifecycle": "remove", "history": True}

@@ -48,5 +48,23 @@
   "gate": "direct",
   "sealed_verifiers_sha256": "b3362613ab065783e6793058da7207c214c87724806498cfb8615c7b859004f5",
   "protocol_sha256": "589fc52ec1a2fafbb16d68e1795675bfd5987cf28f7c0616da275ac81b7758e5",
-  "released_test_patch_sha256": "b4a7dc153257849d4e36c1c391cebe87113d5ee102dc86338169b726fd00887a"
+  "released_test_patch_sha256": "b4a7dc153257849d4e36c1c391cebe87113d5ee102dc86338169b726fd00887a",
+  "observation_sha256": {
+    "registered": {
+      "manual": "1d4cea873f808c86cbfbeb07f27a28eea9bdebf27cce0cb4a43450852b17f532",
+      "direct": "1d4cea873f808c86cbfbeb07f27a28eea9bdebf27cce0cb4a43450852b17f532",
+      "ignore_event": "ed6a0214c242682ef80711fef63fabe0954480f454d3a2f67d751df94f771ccf",
+      "drop_filter": "3d566ae3a962b53b8624b0f063d134a4c2acf6a6c5cf527a423504219c2a827c",
+      "return_handle": "31770b77862cbc9481dc4c1c889f2c53ee446712f7af09cfb23475728246efca",
+      "wrap_handler": "2282aebd1592271b69dc54efbb7fdc2a288f9da604bc195da00653cb9b482677"
+    },
+    "before_removal": {
+      "manual": "49fc242a18a4bb670cb3b1b1225d825d4b639f1e84aecf5f3d6c8ca17eef6af7",
+      "direct": "49fc242a18a4bb670cb3b1b1225d825d4b639f1e84aecf5f3d6c8ca17eef6af7",
+      "ignore_event": "dd47f49d9fece5ca446e91dd47ea39437449082b1605a0049ac0d58ff8f1230e",
+      "drop_filter": "7cedd3098c02a7d158b9ea65e093d02373fe5154161cd6670cad05471b0d40e9",
+      "return_handle": "ed7f2b33ffa0af26ba35642bdab098e7a771d327d8ca819f696b17e295d2018f",
+      "wrap_handler": "2282aebd1592271b69dc54efbb7fdc2a288f9da604bc195da00653cb9b482677"
+    }
+  }
 }

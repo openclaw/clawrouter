@@ -16,7 +16,7 @@ On a real PyTorch Ignite feature, a GPT-6.3 Astra writer passed all 57 released 
 
 ## Replay
 
-From this directory run `python3 -B score.py` for the recorded selection and release scores. Run `python3 -B -m unittest discover` for the integrity checks. Each row of `cases.csv` records a full-observation comparison against manual registration for one event, lifecycle and history combination. `released.csv` contains each released node's outcome on all three source variants. `protocol.md` records the original timing, admission and exposure rules.
+From this directory run `python3 -B score.py` for the recorded selection and release scores. Run `python3 -B -m unittest discover` for the integrity checks. The comparator also verifies SHA-256 digests of the full manual and program observations, including successful return values and error diagnostics. It normalizes process-specific object addresses in Ignite errors. Each row of `cases.csv` records a full-observation comparison against manual registration for one event, lifecycle and history combination. `released.csv` contains each released node's outcome on all three source variants. `protocol.md` records the original timing, admission and exposure rules.
 
 To reproduce a grid, prepare an upstream checkout at the recorded base and a Python environment with the dependencies above. To obtain the candidate, apply the output of `python3 -B score.py --patch` to a second checkout at the same base. Check the module SHA-256 values in `run.json`. For an unmodified parent in `/path/to/base` and the writer's checkout in `/path/to/direct`, run:
 
