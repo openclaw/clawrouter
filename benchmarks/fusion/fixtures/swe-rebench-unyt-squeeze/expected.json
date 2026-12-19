@@ -134,5 +134,61 @@
         "matched_nodes": 627
       }
     ]
+  },
+  "sibling_observations": {
+    "parent": {
+      "numpy": {
+        "class": "unyt_array",
+        "quantity": false,
+        "shape": [],
+        "unit": "m",
+        "dtype": "int16",
+        "values": 0
+      },
+      "dask": {
+        "class": "unyt_array",
+        "quantity": false,
+        "shape": [],
+        "unit": "m",
+        "dtype": "int16",
+        "values": 0
+      }
+    },
+    "direct": {
+      "numpy": {
+        "class": "unyt_quantity",
+        "quantity": true,
+        "shape": [],
+        "unit": "m",
+        "dtype": "int16",
+        "values": 0
+      },
+      "dask": {
+        "class": "unyt_array",
+        "quantity": false,
+        "shape": [],
+        "unit": "m",
+        "dtype": "int16",
+        "values": 0
+      }
+    }
+  },
+  "nomination_observations": {
+    "parent": {
+      "class": "unyt_array",
+      "quantity": false,
+      "shape": [],
+      "unit": "m",
+      "dtype": "int16",
+      "values": 0
+    },
+    "direct": {
+      "class": "unyt_quantity",
+      "quantity": true,
+      "shape": [],
+      "unit": "m",
+      "dtype": "int16",
+      "values": 0
+    }
   }
 }

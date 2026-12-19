@@ -64,7 +64,8 @@ def observe(checkout, specs):
             out = np.squeeze(array, **kw) if route == "numpy" else array.squeeze(**kw)
             if route == "dask":
                 out = out.compute(scheduler="synchronous")
-            observed = {"quantity": isinstance(out, u.unyt_quantity), "shape": list(np.shape(out)),
+            observed = {"class": type(out).__name__, "quantity": isinstance(out, u.unyt_quantity),
+                        "shape": list(np.shape(out)),
                         "unit": str(getattr(out, "units", None)), "dtype": str(np.asarray(out).dtype),
                         "values": np.asarray(out).tolist()}
             passed = (expected_error is None and observed["quantity"] == (expected.shape == ())

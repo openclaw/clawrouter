@@ -92,6 +92,11 @@ def replay(archive, release_row):
             observations[name] = run_inputs(root, json.dumps(siblings))
             matrices[name] = run_inputs(root, "matrix")
             result["matrix"][name] = grade_matrix(matrices[name])
+        result["sibling_observations"] = {
+            name: {row["input"]["route"]: row["actual"] for row in rows}
+            for name, rows in observations.items()
+        }
+        result["nomination_observations"] = {name: row["actual"] for name, row in nominations.items()}
         result["sibling_triggers"] = [
             draft_row["input"]["route"]
             for original, draft_row in zip(observations["parent"], observations["direct"], strict=True)
@@ -100,6 +105,8 @@ def replay(archive, release_row):
         pairs = list(zip(matrices["parent"], matrices["direct"], strict=True))
         if any(p["input"] != d["input"] for p, d in pairs):
             raise ValueError("matrix input mismatch")
+        if any(p != d for p, d in pairs if p["input"]["route"] == "dask"):
+            raise ValueError("Dask observations changed between programs")
         result["gained"] = sum(d["passed"] and not p["passed"] for p, d in pairs)
         result["regressed"] = sum(p["passed"] and not d["passed"] for p, d in pairs)
         if release_row:
