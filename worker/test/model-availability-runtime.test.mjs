@@ -7,7 +7,7 @@ import { continuationAuthority } from "./continuation-authority.mjs";
 import { attachGrantCredentialNamespace } from "./grant-credential-mock.mjs";
 import { accessBytesResponse } from "./access-byte-fixture.mjs";
 const { default: worker } = await import("../index.ts");
-const { snapshot } = await import("../provider-catalog.ts");
+const { snapshot, providerModel } = await import("../provider-catalog.ts");
 const { authorityCall } = await import("../authority.ts");
 const { putGrantCredentials } = await import("../grant-credentials.ts");
 const { sha256Hex } = await import("../utils.ts");
@@ -72,6 +72,26 @@ async function fixture(t, { restricted = false, anthropic = false } = {}) {
   t.after(async () => { for (const response of responses) if (!response.bodyUsed) await response.body?.cancel(); await f.drain(); }, { timeout: 10_000 });
   return f;
 }
+
+test("Fireworks hides the bare serverless model and preserves distinct native deployment IDs", () => {
+  const provider = snapshot.providers.find(p => p.id === "fireworks");
+  const chat = provider.endpoints.find(e => e.id === "chat_completions");
+  const upstream = "accounts/fireworks/models/gpt-oss-120b";
+  for (const [id, native] of [["fireworks/gpt-oss-120b", false], [upstream, true],
+    ["gpt-oss-120b", true], ["gpt-oss-120b", false], ["fireworks/" + upstream, false]]) {
+    const model = providerModel(provider, id, chat, native);
+    assert.equal(model.availability.status, "stopped", id);
+    assert.equal(modelSupportsEndpoint(provider, model, chat), false, id);
+  }
+  const routes = createRouteCatalog([provider]);
+  assert.ok(routes.openaiCompatible.some(route => route.models.some(m => m.id === "fireworks/glm-5.2")));
+  assert.ok(routes.openaiCompatible.every(route => route.models.every(m => m.id !== "fireworks/gpt-oss-120b")));
+  const deployment = upstream + "#accounts/example/deployments/example";
+  const model = providerModel(provider, deployment, chat, true);
+  assert.equal(model.upstream, deployment);
+  assert.equal(model.pricing, null);
+  assert.equal(modelSupportsEndpoint(provider, model, chat), true);
+});
 
 test("legacy and manifest catalogs hide stopped identities even if a duplicate router row has capabilities", () => {
   const provider = providerFixture(), stopped = provider.models.find(m => m.upstream === "stopped");

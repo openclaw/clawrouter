@@ -1,0 +1,47 @@
+{
+  "id": "fireworks/gpt-oss-120b",
+  "upstream": "accounts/fireworks/models/gpt-oss-120b",
+  "pricing_ref": "fireworks-gpt-oss-120b-tiers-2026-11-03",
+  "pricing": {
+    "effectiveAt": "2026-11-03",
+    "checkedAt": "2026-11-03",
+    "source": "https://docs.fireworks.ai/serverless/pricing",
+    "inputMicrosPerMillion": 150000,
+    "outputMicrosPerMillion": 600000,
+    "cachedInputMicrosPerMillion": 15000,
+    "cacheWriteInputMicrosPerMillion": null,
+    "cacheWrite5mInputMicrosPerMillion": null,
+    "cacheWrite1hInputMicrosPerMillion": null,
+    "maxInputTokens": 131072,
+    "maxRequestInputTokens": null,
+    "defaultMaxOutputTokens": 131072,
+    "inputTokenOverhead": 1024,
+    "longContext": null,
+    "serviceTiers": [
+      {
+        "id": "default",
+        "aliases": [],
+        "inputMicrosPerMillion": 150000,
+        "outputMicrosPerMillion": 600000,
+        "cachedInputMicrosPerMillion": 15000,
+        "cacheWriteInputMicrosPerMillion": null,
+        "cacheWrite5mInputMicrosPerMillion": null,
+        "cacheWrite1hInputMicrosPerMillion": null,
+        "maxInputTokens": null,
+        "longContext": null
+      },
+      {
+        "id": "priority",
+        "aliases": [],
+        "inputMicrosPerMillion": 180000,
+        "outputMicrosPerMillion": 720000,
+        "cachedInputMicrosPerMillion": 18000,
+        "cacheWriteInputMicrosPerMillion": null,
+        "cacheWrite5mInputMicrosPerMillion": null,
+        "cacheWrite1hInputMicrosPerMillion": null,
+        "maxInputTokens": null,
+        "longContext": null
+      }
+    ]
+  }
+}
