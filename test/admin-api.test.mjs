@@ -93,7 +93,6 @@ test("acknowledgment accepts bodyless 204", async () => {
 });
 
 test("acknowledgment rejects many empty MIME parameter slots without backtracking", () => {
-  // A child deadline bounds the regression even if synchronous regex work stalls.
   const child = spawnSync(process.execPath, ["--input-type=module", "--eval", `
     import assert from "node:assert/strict";
     import { adminRequest } from "./scripts/admin-api.mjs";

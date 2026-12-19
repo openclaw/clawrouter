@@ -27,7 +27,6 @@ export function budgetModePlan(argv) {
   return { mode: values.mode, policies, all: values.all === true, apply: values.apply === true };
 }
 
-// A stored policy without budgetMode is a reserve policy.
 export const effectiveBudgetMode = policy => policy.budgetMode === "soft" ? "soft" : "reserve";
 
 export function budgetModeRequests(plan, policies) {
