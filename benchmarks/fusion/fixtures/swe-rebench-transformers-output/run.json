@@ -1,0 +1,129 @@
+{
+  "base_commit": "16a3bea3b88e0530f78d4d7a2fcc0f6387ac72b9",
+  "calls": [
+    {
+      "arm": "direct",
+      "effort": "low",
+      "estimated_micros": 31224,
+      "gateway_policy_micros": 1000,
+      "input_tokens": 1155,
+      "messages_sha256": "45d5b7ce1932c6b674ac328547c4a019132e073d681acec075c695cf7f55e0ee",
+      "model": "openai/gpt-6.3-astra",
+      "outcome": "applied",
+      "output_sha256": "d6e9dd10dda379eb51fac57319ecdd53e5b166fad45c96b27a43b5c1f4ffceba",
+      "output_token_limit": 750,
+      "output_tokens": 204,
+      "patch_sha256": "2abab1b57f3fe75e261dad45392c4890f64d623986af78bbc07701f945f7ab52",
+      "request_sha256": "987043959eed7992c2efd08edaf8c006505b5711a6dc19ce5f3f00f14f858005"
+    },
+    {
+      "arm": "fresh",
+      "effort": "low",
+      "estimated_micros": 10885,
+      "gateway_policy_micros": 1000,
+      "input_tokens": 1155,
+      "messages_sha256": "45d5b7ce1932c6b674ac328547c4a019132e073d681acec075c695cf7f55e0ee",
+      "model": "openai/gpt-6.3-astra",
+      "outcome": "applied",
+      "output_sha256": "49c7d25a67ce9d11eab7751a98deee245c5db56e8fb1b29878bc672af65ed0c9",
+      "output_token_limit": 750,
+      "output_tokens": 260,
+      "patch_sha256": "792fe59a5f284849727061fd45e4c45386963790188b2e6c6aebba4faf791973",
+      "request_sha256": "987043959eed7992c2efd08edaf8c006505b5711a6dc19ce5f3f00f14f858005"
+    },
+    {
+      "arm": "critic",
+      "cases": [],
+      "effort": "low",
+      "estimated_micros": 34844,
+      "gateway_policy_micros": 1000,
+      "input_tokens": 1724,
+      "messages_sha256": "aaf8f3c8aafb5ce7134381cee80d32659008df7f7b9519650c2d66771e8d9716",
+      "model": "openai/gpt-6.3-astra",
+      "outcome": "no_cases",
+      "output_sha256": "6b20d0ea9be4a5fee9878ca07056218d7724bdb563a254e62ae94e8bb043cbf2",
+      "output_token_limit": 500,
+      "output_tokens": 10,
+      "request_sha256": "d525eb8edaf5e796832e94acbaeef7e4453d7577ef8de1ddd47e817ab7c04817"
+    },
+    {
+      "arm": "peer",
+      "cases": [],
+      "effort": "none",
+      "estimated_micros": 2439,
+      "gateway_policy_micros": 1000,
+      "input_tokens": 1826,
+      "messages_sha256": "aaf8f3c8aafb5ce7134381cee80d32659008df7f7b9519650c2d66771e8d9716",
+      "model": "deepseek/deepseek-v4-pro",
+      "outcome": "no_cases",
+      "output_sha256": "43038261561c54f348ca823a73dd46bd4dd49675a6d6390ee4aaf9d96a30502a",
+      "output_token_limit": 500,
+      "output_tokens": 7,
+      "request_sha256": "ff08361f3b9e7464f6d504241317d4c10137920b882886eea86a6d7b1ffff787"
+    },
+    {
+      "arm": "neutralrevision",
+      "effort": "low",
+      "estimated_micros": 37064,
+      "gateway_policy_micros": 1000,
+      "input_tokens": 1571,
+      "messages_sha256": "73a93d9663179dc9a4e3da68d268bbf8ced6db78e7dadcaaa80646660f2bd7b4",
+      "model": "openai/gpt-6.3-astra",
+      "outcome": "applied",
+      "output_sha256": "634cc52947f20e1c0cc7460ba5585fb40aa556bdc66d486a9aa8d3625ffb07fd",
+      "output_token_limit": 750,
+      "output_tokens": 142,
+      "patch_sha256": "b28460a0aa423ee210af3d6e459499c473009f19e71f3a04f534f0b4050c246c",
+      "request_sha256": "3fedc7d4012d82db3a28552703ad0d9b6302d189d55651d3baa4a55144e3833c"
+    },
+    {
+      "arm": "namerevision",
+      "effort": "low",
+      "estimated_micros": 36584,
+      "gateway_policy_micros": 1000,
+      "input_tokens": 1607,
+      "messages_sha256": "b73f4307e5275a8db3f861b7cee0617c2210e0b6c018a481c0e56beb2d54af20",
+      "model": "openai/gpt-6.3-astra",
+      "outcome": "applied",
+      "output_sha256": "6e8e87984a328f156ca5f022dd6bdf6db509008b97579a912d2f0be498e34f82",
+      "output_token_limit": 750,
+      "output_tokens": 112,
+      "patch_sha256": "9c711376ad3a9a85fbb78cf93b9d07b035af08e8566c2d96d8a5430e9e0b0fb9",
+      "request_sha256": "b31b46c066f206dfd6eeb44861c5774827fcb6cb577dd4f8b0cd92bc2ac3ad03"
+    }
+  ],
+  "diagnostic_names": [
+    "_model_output_fields"
+  ],
+  "instance": "huggingface__transformers-44080",
+  "neutral_control": {
+    "review": "Independently review the primary draft for unintended changes and preserve already-working inputs."
+  },
+  "selected": "direct",
+  "source_archive_sha256": "72e5c690df9207d15d850caa263b314056902a76d1be0fc5e3d89797e0a2a2c0",
+  "supplied_witness": {
+    "construction": "BaseModelOutputWithPooling({\"_model_output_fields\": 7})",
+    "draft": "TypeError",
+    "expected": "Mapping still contains only the original key and integer value; output.memo == 5.",
+    "mutation": "output.memo = 5",
+    "parent": "pass"
+  },
+  "windows": [
+    [
+      24,
+      28
+    ],
+    [
+      356,
+      375
+    ],
+    [
+      379,
+      407
+    ],
+    [
+      424,
+      439
+    ]
+  ]
+}
