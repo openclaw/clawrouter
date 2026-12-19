@@ -109,3 +109,5 @@ Escalations pay for both complete trajectories, including rejected challengers. 
 ### Recalibration after the harness changed
 
 The median calibration call counts changed from 32 to 23 for Opus and from 18 to 30 for GPT. After observing the frozen result, we recomputed the two percentile distributions from the 261 February calibration issues using only call counts. Thresholds and evaluation IDs stayed fixed. The recalibrated rule paid for GPT on 56 issues, selected it on 15, rescued one and regressed five. It solved 177 for $182.99. Accepting all 56 challengers solved 178 for the same cost. Running both on every issue solved 173 for $250.33. The 522 February calibration trajectories had a combined historical cost of $262.21. This diagnostic used existing submissions and incurred no new inference charges.
+
+[Choosing among three frontier patches](three-frontier-patches.md) compares edit overlap with single models on xarray and Matplotlib, using individual evaluation reports to resolve a submission-summary discrepancy.
