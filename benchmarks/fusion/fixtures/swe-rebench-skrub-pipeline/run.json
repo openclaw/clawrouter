@@ -1,0 +1,88 @@
+{
+  "instance": "skrub-data__skrub-1899",
+  "base_commit": "6ff71712b3fcc7601af07a435a7ee685e2a7d2d6",
+  "source_sha256": {
+    "parent": {
+      "skrub/_apply_to_cols.py": "55eda7505eb3d81b69dc8893deb3eaaed69547d92fd72dd55424e1948c6cbda5",
+      "skrub/_utils.py": "906b0a3e017ca349b5dcc1f99a81aeb989f8577b8b84a34a4320e274b962fc06",
+      "skrub/_single_column_transformer.py": "63b887e2115388d0181264854a066936a4b496dc18d2548d3b5b962e456c34f5"
+    },
+    "direct": {
+      "skrub/_apply_to_cols.py": "d6512ed42c136407208d912aad48f7e66b4713812a9df83c9e49772c35c7c4ad",
+      "skrub/_utils.py": "906b0a3e017ca349b5dcc1f99a81aeb989f8577b8b84a34a4320e274b962fc06",
+      "skrub/_single_column_transformer.py": "63b887e2115388d0181264854a066936a4b496dc18d2548d3b5b962e456c34f5"
+    },
+    "neutral": {
+      "skrub/_apply_to_cols.py": "5c59e6d1dc00c51e9c2a8987432e44b23216591d1802e3d53c7eef751a5b24d5",
+      "skrub/_utils.py": "906b0a3e017ca349b5dcc1f99a81aeb989f8577b8b84a34a4320e274b962fc06",
+      "skrub/_single_column_transformer.py": "63b887e2115388d0181264854a066936a4b496dc18d2548d3b5b962e456c34f5"
+    },
+    "grounded": {
+      "skrub/_apply_to_cols.py": "510bf9fc55a8bbca110b4eec2b16938c4235e56c820ebd7859604e662de8ebe9",
+      "skrub/_utils.py": "8b02c012fee814f029d63f3378206f0e0c306eeb0f5046f900d16dd285dcc645",
+      "skrub/_single_column_transformer.py": "63b887e2115388d0181264854a066936a4b496dc18d2548d3b5b962e456c34f5"
+    },
+    "reference": {
+      "skrub/_apply_to_cols.py": "55eda7505eb3d81b69dc8893deb3eaaed69547d92fd72dd55424e1948c6cbda5",
+      "skrub/_utils.py": "906b0a3e017ca349b5dcc1f99a81aeb989f8577b8b84a34a4320e274b962fc06",
+      "skrub/_single_column_transformer.py": "c2e891e4da5af5aa7bf9413816f2cfe31a6c8c5e0a974d1927acddc0e2529508"
+    }
+  },
+  "calls": [
+    {
+      "arm": "direct",
+      "model": "openai/gpt-6.3-astra",
+      "tariff_micros": 49344
+    },
+    {
+      "arm": "shared",
+      "model": "openai/gpt-6.3-astra",
+      "tariff_micros": 51344
+    },
+    {
+      "arm": "cross",
+      "model": "deepseek/deepseek-v4-pro",
+      "tariff_micros": 3661
+    },
+    {
+      "arm": "neutral",
+      "model": "openai/gpt-6.3-astra",
+      "tariff_micros": 59224
+    },
+    {
+      "arm": "grounded",
+      "model": "openai/gpt-6.3-astra",
+      "tariff_micros": 73884
+    }
+  ],
+  "chosen_feedback": "date.pipeline.apply",
+  "proposals": {
+    "shared": {
+      "family": "date",
+      "shape": "bare",
+      "route": "apply",
+      "variant": "reversed",
+      "expected": "Both fit_transform and held-out transform return a DataFrame with columns left_year, left_month, left_day, left_total_seconds, right_year, right_month, right_day, right_total_seconds, preserving reversed row order and indices, with values matching independent per-column DatetimeEncoder results.",
+      "source": "On the parent, _prepare_transformer_input recognizes the bare DatetimeEncoder's __single_column_transformer__ attribute and passes a Series directly during both _fit_transform_column and _transform_column."
+    },
+    "cross": {
+      "family": "date",
+      "shape": "pipeline",
+      "route": "vectorizer",
+      "variant": "original",
+      "expected": "DatetimeEncoder inside a Pipeline receives a Series when marked as single-column, preserving existing vectorizer input behavior.",
+      "source": "The changed _prepare_transformer_input inspects the first active Pipeline step, so a Pipeline whose first step has __single_column_transformer__ should be passed a Series; this is a distinct preservation check from the fixed numerical pipeline because it targets single-column input routing rather than numeric output."
+    }
+  },
+  "sealed_disposition": {
+    "shared": "passes_parent_and_candidate",
+    "cross": "fails_parent_and_duplicates_fixed_reproducer"
+  },
+  "fixture_sha256": {
+    "cases.json": "968141ea5bbbad4dd420f2a0686f8faf69f1d7e58c0ae61e455da58b94f7b8ab",
+    "patches.json": "a887d1d2e892b69e8caf1a71f3e7f2c443dc8b7422d7fdea05189f0ddcc88db7",
+    "observations.csv": "122edf2cd4f41f8724e5df49c9b194818b86f534a81304fa77d15125d5a95254",
+    "values.jsonl": "21f91eddd9f2af63141cedaec2fb1c103fcaa2f54b16298caae5b6b232a34c64",
+    "released.csv": "aafe79f4f2e6988b65fa442f8aff79d1bc7ef9cd18ebb9bab7143eedf91c541e"
+  }
+}

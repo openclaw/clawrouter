@@ -1,0 +1,160 @@
+[
+  {
+    "id": "date.bare.apply",
+    "family": "date",
+    "shape": "bare",
+    "route": "apply"
+  },
+  {
+    "id": "date.bare.vectorizer",
+    "family": "date",
+    "shape": "bare",
+    "route": "vectorizer"
+  },
+  {
+    "id": "date.pipeline.apply",
+    "family": "date",
+    "shape": "pipeline",
+    "route": "apply"
+  },
+  {
+    "id": "date.pipeline.vectorizer",
+    "family": "date",
+    "shape": "pipeline",
+    "route": "vectorizer"
+  },
+  {
+    "id": "date.nested.apply",
+    "family": "date",
+    "shape": "nested",
+    "route": "apply"
+  },
+  {
+    "id": "date.nested.vectorizer",
+    "family": "date",
+    "shape": "nested",
+    "route": "vectorizer"
+  },
+  {
+    "id": "date.pass-first.apply",
+    "family": "date",
+    "shape": "pass-first",
+    "route": "apply"
+  },
+  {
+    "id": "date.pass-first.vectorizer",
+    "family": "date",
+    "shape": "pass-first",
+    "route": "vectorizer"
+  },
+  {
+    "id": "date.none-first.apply",
+    "family": "date",
+    "shape": "none-first",
+    "route": "apply"
+  },
+  {
+    "id": "date.none-first.vectorizer",
+    "family": "date",
+    "shape": "none-first",
+    "route": "vectorizer"
+  },
+  {
+    "id": "date.nested-pass.apply",
+    "family": "date",
+    "shape": "nested-pass",
+    "route": "apply"
+  },
+  {
+    "id": "date.nested-pass.vectorizer",
+    "family": "date",
+    "shape": "nested-pass",
+    "route": "vectorizer"
+  },
+  {
+    "id": "numeric.bare.apply",
+    "family": "numeric",
+    "shape": "bare",
+    "route": "apply"
+  },
+  {
+    "id": "numeric.bare.vectorizer",
+    "family": "numeric",
+    "shape": "bare",
+    "route": "vectorizer"
+  },
+  {
+    "id": "numeric.pipeline.apply",
+    "family": "numeric",
+    "shape": "pipeline",
+    "route": "apply"
+  },
+  {
+    "id": "numeric.pipeline.vectorizer",
+    "family": "numeric",
+    "shape": "pipeline",
+    "route": "vectorizer"
+  },
+  {
+    "id": "numeric.nested.apply",
+    "family": "numeric",
+    "shape": "nested",
+    "route": "apply"
+  },
+  {
+    "id": "numeric.nested.vectorizer",
+    "family": "numeric",
+    "shape": "nested",
+    "route": "vectorizer"
+  },
+  {
+    "id": "numeric.pass-first.apply",
+    "family": "numeric",
+    "shape": "pass-first",
+    "route": "apply"
+  },
+  {
+    "id": "numeric.pass-first.vectorizer",
+    "family": "numeric",
+    "shape": "pass-first",
+    "route": "vectorizer"
+  },
+  {
+    "id": "numeric.none-first.apply",
+    "family": "numeric",
+    "shape": "none-first",
+    "route": "apply"
+  },
+  {
+    "id": "numeric.none-first.vectorizer",
+    "family": "numeric",
+    "shape": "none-first",
+    "route": "vectorizer"
+  },
+  {
+    "id": "numeric.nested-pass.apply",
+    "family": "numeric",
+    "shape": "nested-pass",
+    "route": "apply"
+  },
+  {
+    "id": "numeric.nested-pass.vectorizer",
+    "family": "numeric",
+    "shape": "nested-pass",
+    "route": "vectorizer"
+  },
+  {
+    "family": "date",
+    "id": "shared-control",
+    "route": "apply",
+    "shape": "bare",
+    "variant": "reversed"
+  },
+  {
+    "family": "date",
+    "id": "cross-control",
+    "route": "vectorizer",
+    "shape": "pipeline",
+    "variant": "original"
+  }
+]
