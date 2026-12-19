@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import providerSnapshot from '../worker/generated/provider-snapshot.json' with { type: 'json' };
 
 const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const count = value => Number.isSafeInteger(value) && value >= 0;
@@ -105,6 +106,17 @@ function usageCounts(usage, provider) {
     writesReported: input.cache_write_tokens !== undefined };
 }
 
+// Older catalogs omit the endpoint's wire limit. Only the wire contract can
+// come from the bundled endpoint; eligibility and pricing still come from the caller.
+function bundledOutputTokenLimit(providerId, endpointId) {
+  const provider = providerSnapshot.providers.find(item => item.id === providerId);
+  const endpoint = provider?.endpoints.find(item => item.id === endpointId);
+  if (endpoint?.request_format === 'openai.chat_completions'
+    && endpoint.response_format === 'openai.chat_completions' && endpoint.methods.includes('POST')) {
+    return endpoint.outputTokenLimit;
+  }
+}
+
 /** Pin selected, eligible ordinary chat offers from a caller-supplied catalog.
  * These are published-tariff client estimates, never server settlement receipts. */
 export function createGatewayCatalogPricing({ catalog, models }) {
@@ -138,7 +150,8 @@ export function createGatewayCatalogPricing({ catalog, models }) {
       || !routes[0].methods.includes('POST') || routes[0].requestPricing != null) {
       fail('gateway_catalog_protocol_unqualified');
     }
-    const limit = routes[0].outputTokenLimit;
+    const declaredLimit = routes[0].outputTokenLimit;
+    const limit = declaredLimit === undefined ? bundledOutputTokenLimit(provider.id, endpoints[0]) : declaredLimit;
     if (limit !== undefined && (!object(limit) || !['max_tokens', 'max_completion_tokens'].includes(limit.field)
       || !Number.isSafeInteger(limit.minimum) || limit.minimum < 1
       || !Number.isSafeInteger(limit.maximum) || limit.maximum < limit.minimum)) {
@@ -149,7 +162,8 @@ export function createGatewayCatalogPricing({ catalog, models }) {
     validatePricing(card.pricing);
     const price = card.pricing;
     const pin = Object.freeze({ model: id, provider: provider.id, upstream: model.upstream, endpoint: endpoints[0],
-      ...(limit ? { outputTokenLimit: Object.freeze({ field: limit.field, minimum: limit.minimum, maximum: limit.maximum }) } : {}),
+      ...(limit ? { outputTokenLimit: Object.freeze({ field: limit.field, minimum: limit.minimum, maximum: limit.maximum }),
+        outputTokenLimitSource: declaredLimit === undefined ? 'bundled' : 'catalog' } : {}),
       pricingRef: card.pricing_ref, effectiveAt: price.effectiveAt, source: price.source,
       catalogObservedAt: snapshot.observedAt, sha256: createHash('sha256').update(JSON.stringify(card)).digest('hex') });
     selected.set(id, { price, pin });

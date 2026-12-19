@@ -63,6 +63,31 @@ test('requires the serialized field and cap to match the selected chat endpoint'
   }
 });
 
+test('qualifies an old catalog against the same bundled chat endpoint before reservation', () => {
+  const source = catalog(), provider = source.providers[0], route = provider.routes[0];
+  const model = 'deepseek/deepseek-v4-pro';
+  provider.id = 'deepseek';
+  Object.assign(provider.models[0], { id: model, upstream: 'deepseek-v4-pro' });
+  Object.assign(provider.offers[0], { modelId: model, endpoint: 'chat_completions' });
+  route.endpoint = 'chat_completions';
+  const price = () => createGatewayCatalogPricing({ catalog: source, models: [model] });
+  const legacy = price();
+  const handle = { model, requestBytes: 100, maxCompletionTokens: 30, outputTokenField: 'max_completion_tokens' };
+  assert.equal(legacy.pins[0].outputTokenLimitSource, 'bundled');
+  assert.equal(legacy.pins[0].outputTokenLimit.field, 'max_tokens');
+  assert.throws(() => legacy.quote(handle), /gateway_pricing_request_unqualified/);
+  assert.ok(legacy.quote({ ...handle, outputTokenField: 'max_tokens' }) > 0);
+
+  route.outputTokenLimit = { field: 'max_completion_tokens', minimum: 2, maximum: 32 };
+  assert.equal(price().pins[0].outputTokenLimitSource, 'catalog');
+  assert.ok(price().quote(handle) > 0);
+  route.outputTokenLimit = null;
+  assert.throws(price, /gateway_catalog_protocol_unqualified/);
+  delete route.outputTokenLimit;
+  provider.offers[0].endpoint = route.endpoint = 'other_chat';
+  assert.equal(price().pins[0].outputTokenLimit, undefined);
+});
+
 test('uses the reported tier and exact long-context boundary, including cached input', () => {
   const estimator = pin();
   assert.equal(estimator.estimate(receipt(100, 20, 1, 0)), 140);
