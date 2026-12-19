@@ -23,7 +23,7 @@ A second replay restricts selection to the original nine checks and varies only 
 
 ## Can a reviewer find the missing check?
 
-Four additional frontier calls each proposed one JSON input for testing compatibility. Both whole-task writers passed the 12 public and adjacent checks and every released check. The cheaper draft scored 54/60 against the separate reference matrix. Each reviewer either saw the issue requirement alone or also saw anonymous excerpts of the two proposed fixes. Both models used low reasoning effort and a 128-token completion limit. No reviewer received the reference, test grades, or outputs from another reviewer.
+We asked four frontier calls for one JSON input each. The two Astra calls returned an input. Both whole-task writers passed the 12 public and adjacent checks and every released check. The cheaper draft scored 54/60 against the separate reference matrix. Each reviewer either saw the issue requirement alone or also saw anonymous excerpts of the two proposed fixes. Both models used low reasoning effort and a 128-token completion limit. No reviewer received the reference, test grades, or outputs from another reviewer.
 
 | Reviewer | Issue only | With both edits |
 | --- | --- | --- |
@@ -34,7 +34,7 @@ The issue explicitly changes how an *omitted* unit is handled. We preserved the 
 
 The four reviewer calls cost $0.004143 at catalog rates. The two original writers cost $0.009952, so using those two writers and just the comparative Astra reviewer cost $0.011744. A single direct whole-task Astra writer already scored 60/60 for $0.008200. Both successful roles here came from the same family. The case and excerpts were chosen after earlier grading. The issue-only Astra control was collected separately after the other three calls settled. One draw per condition and two truncated responses do not establish a provider ranking.
 
-The ordinary offline replay runs the four nominations and emits the actual outcomes, selected programs and sibling scores under `reviewers`. The exact prompt text, source excerpts, limits, observed statuses and costs are in `review-inputs.json`. Comparative Astra saw the excerpts in listed order, and comparative DeepSeek saw them reversed.
+The ordinary offline replay replays both submitted inputs and both truncated attempts, then emits the actual outcomes, selected programs and sibling scores under `reviewers`. The prompt components, source excerpts, limits, observed statuses and costs are in `review-inputs.json`. Comparative Astra saw the excerpts in listed order, and comparative DeepSeek saw them reversed.
 
 ## Offline reproduction
 
