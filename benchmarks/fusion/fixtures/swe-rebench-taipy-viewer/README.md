@@ -2,11 +2,13 @@
 
 GPT-6.3 Astra repaired the user-visible Taipy JSON viewer on the seventh frozen repository. A nested array now showed its keys and values, JSON null had a visible representation, and clicks on all six JSON roots stayed read-only. The writer changed only the React component. The released Python test checks for a new fifth tuple field marking a JSON node. Astra's patch kept the original four-field tuple and failed that test. [Upstream issue and repair](https://github.com/Avaiga/taipy/pull/2797) · [Fixed cohort](../swe-rebench-frontier-escalation/cohort.json)
 
-| Program | Correct display / 11 | Expected click behavior / 11 | Both / 11 | Released target / 1 | Preservation / 84 |
+| Program | Correct display / 11 | Correct lock outcome / 11 | Both / 11 | Released target / 1 | Preservation / 84 |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Parent | 9 | 7 | 6 | 0 | 84 |
 | Direct Astra | 11 | 11 | 11 | 0 | 84 |
 | Released reference | 11 | 8 | 8 | 1 | 84 |
+
+The lock-outcome column includes cases with no clickable value field. The table and unavailable-data controls had no field on any program. The parent also lacked a field for JSON null. On dispatched clicks alone the expected lock behavior occurred 4/8 times on the parent, 9/9 on Astra and 6/9 on the reference.
 
 The reported issue says JSON editing is unsupported. We interpreted that as a click on a displayed JSON value sending no request for an edit lock. The reference still requests a lock on the JSON boolean, number and string. We did not attempt a persistent write. The direct patch uses the existing outer data-node storage type to identify JSON, whereas the released solution adds an explicit marker to the inner payload.
 

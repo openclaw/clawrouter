@@ -70,15 +70,15 @@ def replay(root=HERE):
         released = score_released(csv.DictReader(stream))
     result = {}
     for program, rows in observed.items():
-        grades = [
-            grade(cases[key], row)
-            for key, row in rows.items()
-            if row["suite"] == "grid"
-        ]
+        grid = [row for row in rows.values() if row["suite"] == "grid"]
+        grades = [grade(cases[row["id"]], row) for row in grid]
+        clicked = [g for row, g in zip(grid, grades, strict=True) if row["valueField"]]
         result[program] = {
             "display": sum(g["display"] for g in grades),
             "edit_behavior": sum(g["edit_behavior"] for g in grades),
             "both": sum(all(g.values()) for g in grades),
+            "clicks": len(clicked),
+            "correct_after_click": sum(g["edit_behavior"] for g in clicked),
         }
         if program in RELEASED:
             result[program]["released"] = released[program]

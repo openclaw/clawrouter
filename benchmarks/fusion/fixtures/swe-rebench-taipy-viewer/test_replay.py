@@ -29,6 +29,16 @@ class ViewerReplayTest(unittest.TestCase):
                 self.assertEqual(row["released"]["PASS_TO_PASS"], 84)
                 self.assertTrue(all(row["astra-preservation"].values()))
 
+    def test_lock_outcomes_distinguish_dispatched_clicks(self):
+        results = replay()["programs"]
+        for name, expected in (
+            ("parent", (4, 8)),
+            ("direct", (9, 9)),
+            ("reference", (6, 9)),
+        ):
+            row = results[name]
+            self.assertEqual((row["correct_after_click"], row["clicks"]), expected)
+
     def test_interchange_only_changes_one_side(self):
         manifest, _, _ = read_recordings()
         keys = manifest["module_sha256"]
