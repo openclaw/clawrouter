@@ -4,9 +4,10 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 const { prepareNativeMiniMaxMusic } = await import("../native-minimax-music.ts");
+const { miniMaxRegularMusicModels } = await import("../minimax-music.ts");
 const { assertNativeResponseDestination } = await import("../native-response.ts");
 const { BodyLease, bodyBudgetBytes, bodyBudgetCharged } = await import("../body-budget.ts");
-const { prepareNativeRequest, prepareManifestRequest } = await import("../proxy-selection.ts");
+const { prepareNativeRequest, prepareManifestRequest, validateSelectedInput } = await import("../proxy-selection.ts");
 const { nativeMatch } = await import("../native-route.ts");
 const wire = JSON.parse(readFileSync(new URL("../../providers/_fixtures/minimax/music.json", import.meta.url), "utf8"));
 // Locally generated test tone, not provider synthesis. ffprobe: MP3, 44100 Hz,
@@ -32,10 +33,10 @@ async function read(upstream, selected = selection(), signal = new AbortControll
   try { return await prepared.read(upstream, signal); } finally { lease.release(); }
 }
 
-test("MiniMax music binds two frozen unary models and preserves native JSON and playable test audio", async () => {
+test("MiniMax music binds regular unary models and preserves native JSON and playable test audio", async () => {
   assert.equal(mp3.length, 2507);
   assert.equal(createHash("sha256").update(mp3).digest("hex"), "7c0efecf1ae057e304fff4b9f7775107044d4db9efe0d82c7df465876aa5a0ce");
-  for (const model of ["music-2.6", "music-2.6-free"]) {
+  for (const model of miniMaxRegularMusicModels) {
     const selected = selection(model), before = structuredClone(selected), prepared = native(selected);
     assert.deepEqual(selected, before); assert.equal(prepared.origin, provider.base_urls.default); assert.equal(prepared.path, endpoint.path);
     for (const key of ["query", "tariff", "body", "headers"]) assert.equal(prepared[key], undefined);
@@ -56,8 +57,15 @@ test("MiniMax music rejects wrong capability, regional destination, aliases and 
     { model: null }, { model: { ...selection().model, capabilities: ["audio.speech"] } }, { capability: "audio.speech" },
     { method: "GET" }, { pathParams: { model: "music-2.6" } }, { nativeQuery: {} }])
     assert.throws(() => native({ ...selection(), ...change }));
-  for (const model of ["music-3.0", "music-cover", "music-cover-free", "minimax/music-2.6"])
+  for (const model of ["music-4.0", "music-cover", "music-cover-free", "minimax/music-2.6", "minimax/music-3.0"])
     assert.throws(() => native(selection(model)));
+  for (const model of miniMaxRegularMusicModels) {
+    assert.throws(() => validateSelectedInput({
+      ...selection(model),
+      endpoint: { ...endpoint, request_format: "openai.chat_completions", response_format: "openai.chat_completions" },
+      capability: "llm.chat",
+    }), error => error.code === "native_music_route_required");
+  }
   for (const change of [{ method: "GET" }, { path: "/v1/t2a_v2" }, { response_format: "audio.binary" },
     { upstreamPath: endpoint.path }, { path_params: ["model"] }, { query: { GroupId: "synthetic" } }, { streaming: "ndjson" },
     { websocket: {} }, { lifecycle: {} }, { responsesLifecycle: {} }, { modelPassthrough: {} }, { requestPricing: {} }])
@@ -199,9 +207,9 @@ function decodeFrozenConsumer(text) {
   assert.equal(complete, true); return Buffer.concat(chunks);
 }
 
-test("MiniMax streaming emits one complete native SSE aggregate preserving both model identities and playable fixture hash", async t => {
+test("MiniMax streaming emits one complete native SSE aggregate preserving regular model identities and playable fixture hash", async t => {
   const fetch = t.mock.method(globalThis, "fetch", () => { throw new Error("no leaf I/O or paid replay"); });
-  for (const model of ["music-2.6", "music-2.6-free"]) {
+  for (const model of miniMaxRegularMusicModels) {
     const selected = streamSelection(model), original = structuredClone(selected), prepared = native(selected), lease = prepared.acquire();
     try {
       assert.deepEqual(selected, original); assert.equal(prepared.origin, provider.base_urls.default); assert.equal(prepared.path, endpoint.path);
@@ -231,15 +239,15 @@ test("MiniMax streaming freezes only scalar response context, never a prepared r
   } finally { lease.release(); }
 });
 
-test("one SSE-capable endpoint preserves explicit unary and streaming for both models through native and manifest request selectors", async () => {
+test("one SSE-capable endpoint preserves explicit unary and streaming for all regular music models through native and manifest request selectors", async () => {
   // Candidate catalog only: this exercises existing request selectors, not
   // production registration, credential authority or common dispatch.
   const shared = { ...endpoint, streaming: "sse", native_proxy: true, methods: ["POST"] };
   const candidate = { ...provider, endpoints: [shared], routing: { modelPrefixes: ["minimax/"] },
     capabilities: [{ id: "music.generate", endpoint: shared.id }],
-    models: [selection().model, selection("music-2.6-free").model],
+    models: miniMaxRegularMusicModels.map(model => selection(model).model),
     adapter: { requestTransforms: { renameFields: [] } } };
-  for (const model of ["music-2.6", "music-2.6-free"]) for (const stream of [false, true]) for (const path of ["native", "manifest"]) {
+  for (const model of miniMaxRegularMusicModels) for (const stream of [false, true]) for (const path of ["native", "manifest"]) {
     const body = { ...structuredClone(wire.request), model: path === "native" ? model : `minimax/${model}`, stream };
     const matches = candidate.endpoints.filter(item => nativeMatch(item, endpoint.path));
     assert.deepEqual(matches, [shared]); // One native path; no mode-based alias ordering.
@@ -258,7 +266,7 @@ test("one SSE-capable endpoint preserves explicit unary and streaming for both m
 });
 
 test("dual-mode music keeps explicit boolean selection and rejects unsupported endpoint stream modes", () => {
-  for (const model of ["music-2.6", "music-2.6-free"]) {
+  for (const model of miniMaxRegularMusicModels) {
     for (const mode of [null, undefined]) {
       const selected = selection(model); selected.endpoint = { ...endpoint, streaming: mode };
       assert.ok(native(selected)); selected.body.stream = true; assert.throws(() => native(selected));
@@ -278,7 +286,7 @@ test("MiniMax streaming requires exact SSE declaration and excludes CN, cover, r
     { provider: { ...provider, base_urls: { default: "https://api.minimax.cn" } } },
     { provider: { ...provider, base_urls: { default: "https://api.minimaxi.com" } } }, { capability: "audio.speech" }, { nativeQuery: {} }])
     assert.throws(() => native({ ...streamSelection(), ...change }));
-  for (const model of ["music-cover", "music-cover-free", "music-3.0"]) assert.throws(() => native(streamSelection(model)));
+  for (const model of ["music-cover", "music-cover-free", "music-4.0"]) assert.throws(() => native(streamSelection(model)));
   for (const field of ["audio_url", "audio_base64", "cover_feature_id", "reference", "file_id"]) {
     const selected = streamSelection(); selected.body[field] = null; assert.throws(() => native(selected));
     selected.body[field] = undefined; assert.throws(() => native(selected));

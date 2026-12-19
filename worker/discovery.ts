@@ -1,4 +1,5 @@
 import { isMiniMaxVideoModel } from "../shared/minimax-video-binding.ts";
+import { miniMaxRegularMusicModels } from "./minimax-music.ts";
 import { qualifyMiniMaxEnvironmentBinding } from "./native-media-credential.ts";
 import { isPublishedMusicInputSupport } from "../shared/native-capabilities.ts";
 import { readPublishedInputOrigin } from "./published-input-receipt.ts";
@@ -517,7 +518,7 @@ async function clientInventory(identities: AuthorizedIdentity[], env: Env, polic
       // matching above continue to use the declared router ID.
       const modelRequirement = model && videoModel
         ? provider.models.filter(card => card.id === model.id || card.upstream === model.upstream).length === 1 ? model.upstream : undefined
-        : model && (provider.id === "anthropic-vertex" || provider.id === "minimax" && ["image-01", "music-2.6", "music-2.6-free"].includes(model.upstream) || openRouterPcmModel(provider, model.id)) ? model.id : undefined;
+        : model && (provider.id === "anthropic-vertex" || provider.id === "minimax" && (model.upstream === "image-01" || (miniMaxRegularMusicModels as readonly string[]).includes(model.upstream)) || openRouterPcmModel(provider, model.id)) ? model.id : undefined;
       const key = JSON.stringify([matching.map(pool => pool.entry.policyId), modelRequirement ?? null]);
       const group = grouped.get(key) ?? { pools: matching, modelIds: new Set<string | null>(), passthrough: false, modelRequirement };
       if (model === undefined) group.passthrough = true;

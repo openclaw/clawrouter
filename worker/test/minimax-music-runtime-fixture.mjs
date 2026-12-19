@@ -1,5 +1,5 @@
 // Synthetic declaration only. Production declarations remain separately owned.
-export const musicModels = ["minimax/music-2.6", "minimax/music-2.6-free"];
+export const musicModels = ["minimax/music-2.6", "minimax/music-2.6-free", "minimax/music-3.0", "minimax/music-3.0-free"];
 export const musicModel = musicModels[0];
 export const musicBody = (stream = false, model = "music-2.6") => ({ model, prompt: "Synthetic instrumental style", lyrics_optimizer: true,
   stream, output_format: "hex", audio_setting: { sample_rate: 44100, bitrate: 256000, format: "mp3" } });

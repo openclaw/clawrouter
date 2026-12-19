@@ -1,3 +1,4 @@
+import { miniMaxRegularMusicModels } from "./minimax-music.ts";
 import type { PreparationAdmission } from "./provider-templates.ts";
 import { minimaxMusicBinding, minimaxSpeechBinding, readNativeMediaBinding, type NativeMediaBinding } from "../shared/native-media-binding.ts";
 import type { CredentialRecord } from "./grant-credential-record.ts";
@@ -67,7 +68,7 @@ export function miniMaxMusicRequirement({ provider, endpoint, model, mode }: Gra
   const models = provider.models.filter(row => row.id === model || row.upstream === model);
   const scheme = provider.auth.schemes.find(row => row.type !== "oauth");
   return provider.id === "minimax" && provider.base_urls.default === "https://api.minimax.io" && mode === "http"
-    && models.length === 1 && ["music-2.6", "music-2.6-free"].includes(models[0].upstream)
+    && models.length === 1 && (miniMaxRegularMusicModels as readonly string[]).includes(models[0].upstream)
     && models[0].capabilities.includes("music.generate")
     && provider.capabilities.some(row => row.id === "music.generate" && row.endpoint === endpoint.id)
     && endpoint.request_format === "minimax.music" && endpoint.response_format === "minimax.music"

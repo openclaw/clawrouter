@@ -154,17 +154,20 @@ for (const warm of [false, true]) test(`MiniMax music unknown USD denies before 
 });
 test("MiniMax music discovery requires exact model and independent music authorization", async t => {
   const f = await setup(t, { qualify: false });
-  const requirement = { provider: f.provider, endpoint: f.provider.endpoints[0], mode: "http", model: musicModel };
-  assert.equal(grantSupports(requirement, await inspectGrantCredentials(f.env, grantKey)), false);
+  f.policy.models = musicModels; await f.authority("/policies/put", { policyId: "fixture", policy: f.policy });
+  const requirement = (model = musicModel) => ({ provider: f.provider, endpoint: f.provider.endpoints[0], mode: "http", model });
+  for (const model of musicModels)
+    assert.equal(grantSupports(requirement(model), await inspectGrantCredentials(f.env, grantKey)), false);
   const before = await (await f.call("/v1/catalog", null)).json();
   assert.equal(before.providers.find(row => row.id === "minimax").offers.some(row => row.eligible), false);
   await f.put({ nativeMediaAuthorization: "minimax-global-music" }); const grant = await inspectGrantCredentials(f.env, grantKey);
-  assert.equal(grantSupports(requirement, grant), true); assert.equal(grantSupports({ ...requirement, model: "foreign" }, grant), false);
+  for (const model of musicModels) assert.equal(grantSupports(requirement(model), grant), true);
+  assert.equal(grantSupports(requirement("foreign"), grant), false);
   assert.deepEqual(routingProjection(grant).nativeMediaBinding, minimaxMusicBinding);
   const r = await f.call("/v1/catalog", null); assert.equal(r.status, 200); const catalog = await r.text();
   const offered = JSON.parse(catalog).providers.find(row => row.id === "minimax");
   assert.deepEqual(offered.routes.map(row => [row.endpoint, row.requestFormat, row.responseFormat]), [["music", "minimax.music", "minimax.music"]]);
-  assert.equal(offered.offers.find(row => row.modelId === musicModel).eligible, true);
+  for (const model of musicModels) assert.equal(offered.offers.find(row => row.modelId === model).eligible, true);
   assert.doesNotMatch(catalog, /nativeMediaBinding|credentialSource|synthetic-original-music-key/);
   await revokeGrantCredentials(f.env, grantKey, undefined, undefined, musicAdmin);
   const revoked = await (await f.call("/v1/catalog", null)).json();

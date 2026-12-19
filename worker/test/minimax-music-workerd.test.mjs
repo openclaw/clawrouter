@@ -124,7 +124,7 @@ function upstream(origin,jwk) { return String.raw`
 const encoder=new TextEncoder(),maxAudio=8*1024*1024,maxWire=40*1024*1024+65536;
 export class MusicSource {async fetch(request){
  const body=await request.json();
- if(request.method!=='POST'||request.headers.get('authorization')!=='Bearer synthetic-music-key'||request.headers.has('x-api-key')||!['music-2.6','music-2.6-free'].includes(body.model))return new Response(null,{status:400});
+ if(request.method!=='POST'||request.headers.get('authorization')!=='Bearer synthetic-music-key'||request.headers.has('x-api-key')||!['music-3.0','music-3.0-free','music-2.6','music-2.6-free'].includes(body.model))return new Response(null,{status:400});
  if(!body.stream)return Response.json({model:body.model,base_resp:{status_code:0},data:{status:2,audio:'00ff80'},extra_info:{music_size:3,music_sample_rate:44100,bitrate:256000}});
  const full=body.prompt==='maximum';let wire=0;
  function* chunks(){
