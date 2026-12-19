@@ -1,0 +1,22 @@
+{
+  "opus-submission.json": {
+    "url": "https://sierra-tau-bench-public.s3.us-west-2.amazonaws.com/submissions/claude-opus-5_sierra_2026-08-04/submission.json",
+    "sha256": "4ab17f3f2e77cae8b2b4e4ba13413f7e2168104a772f25afe9d071950ed24ba2",
+    "bytes": 1340
+  },
+  "opus-results.json": {
+    "url": "https://sierra-tau-bench-public.s3.us-west-2.amazonaws.com/submissions/claude-opus-5_sierra_2026-08-04/trajectories/banking_knowledge/results.json",
+    "sha256": "2e964df4e09796c9a1231015a9dbe188278b82df13d31faf987a9064511fc5fa",
+    "bytes": 1014898
+  },
+  "gpt-submission.json": {
+    "url": "https://sierra-tau-bench-public.s3.us-west-2.amazonaws.com/submissions/gpt-5-6-sol_sierra_2026-08-04/submission.json",
+    "sha256": "0394128dc04d58ff77846e404ce588d786988a5c2ffcb69a8af09f19c46c97a4",
+    "bytes": 1363
+  },
+  "gpt-results.json": {
+    "url": "https://sierra-tau-bench-public.s3.us-west-2.amazonaws.com/submissions/gpt-5-6-sol_sierra_2026-08-04/trajectories/banking_knowledge/results.json",
+    "sha256": "18de8f505db97580508e2cd74317088bcf7f01cf42c6beb2dc6ac61049a36535",
+    "bytes": 1013567
+  }
+}
