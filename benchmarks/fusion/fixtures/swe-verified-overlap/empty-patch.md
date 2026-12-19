@@ -39,7 +39,7 @@ The February GPT-5 mini submission used the same agent version and 500 issues as
 | --- | ---: | ---: | ---: | ---: | ---: |
 | GPT-5 mini alone | 0 | 281 | — | 0 | 23.60 |
 | Mini then GPT-5.2 high | 22 | 297 | 16 / 0 | 14.30 | 37.90 |
-| Mini then Opus 4.6 | 22 | 296 | 15 / 0 | 17.13 | 40.73 |
+| Mini then Opus 4.6 | 22 | 296 | 15 / 0 | 17.12 | 40.73 |
 | GPT-5.2 high alone | 0 | 364 | — | 0 | 236.78 |
 | Opus 4.6 alone | 0 | 378 | — | 0 | 275.76 |
 | Opus then mini | 8 | 380 | 2 / 0 | 0.52 | 276.28 |
