@@ -1,0 +1,169 @@
+{
+  "repository": "koxudaxi/datamodel-code-generator",
+  "issue": "koxudaxi__datamodel-code-generator-3070",
+  "parent": "5dcbc09a9086febf62e92f11b88215584d3a5c45",
+  "parent_archive_sha256": "99c844d07da751c263df094f60801363feb75df7273295d87610ed1f24296c7e",
+  "archive": {
+    "O0": {
+      "trajectory": "91b8a0de-9600-4c47-a73f-a9588aebb989",
+      "patch_sha256": "f48de120dee04689429f3908e71c08fbe47bcc3507e574a5f6c3a5b869eb9f95"
+    },
+    "O1": {
+      "trajectory": "d886021e-b538-472d-a3fe-166ebc018beb",
+      "patch_sha256": "ac6656182ccfa9cfa581f51232a7c07de2ab1d859c0a9b87e881ddc1bd0c2f16"
+    },
+    "O2": {
+      "trajectory": "9c70e95d-b057-4669-a41b-cd025545f8c9",
+      "patch_sha256": "616368861d37442f21bb80e7126e16fa6f909dd8dafc7f7c1841d14e0e89a5c3"
+    },
+    "O3": {
+      "trajectory": "ff34c9d1-68a1-4a35-bc4c-c33cd1d7c19f",
+      "patch_sha256": "521e5547e08046b91327e8aa96aac512f2ab7d13dfc6c5680c65bb705ddf57a8"
+    },
+    "O4": {
+      "trajectory": "5b45cf75-2fd7-465e-a9e6-c150cb967f05",
+      "patch_sha256": "92ac90d197683f5d88acbbdcc93ba653fee090e0618e8f2e8019edd15952baa6"
+    },
+    "S0": {
+      "trajectory": "aa0c7f0c-3e84-45c2-8e0f-d98e753ec401",
+      "patch_sha256": "3ab3ad14a0d8d34347a8b13df10faf158f8c97db9e76b16f7b22bfa194921aec"
+    },
+    "S1": {
+      "trajectory": "286afa2b-7755-42c9-8a61-4b384212d63f",
+      "patch_sha256": "27a274747c16c4b3fef324630d44b5cb90c7b010c927d735d8e726dddcddcb5f"
+    },
+    "S2": {
+      "trajectory": "003e688d-a768-417f-a58d-79ce3cc6357a",
+      "patch_sha256": "ae247c87b4aebae293c2fc7b12e5283176571344d297f32e24861db621ba2d0e"
+    },
+    "S3": {
+      "trajectory": "56901b01-0fa7-4b41-9cd3-e41d1762a53d",
+      "patch_sha256": "ef59e90b43d1da548c7fa7e656f0d5d696247984f2f07a12169cb21534e04400"
+    },
+    "S4": {
+      "trajectory": "c5078853-9b4f-43ce-86d8-ee97d84f5f34",
+      "patch_sha256": "ef46172d8b074343bec14fbe47c5f0779d5b81e76c93d7ce3863f6e107c5fc6c"
+    }
+  },
+  "stages": {
+    "handoff": {
+      "anchor": "O0",
+      "tariff_usd_micros": 1007937,
+      "gateway_usd_micros": 7000,
+      "arms": {
+        "directA": {
+          "model": "openai/gpt-6.3-astra",
+          "tariff_usd_micros": 204004,
+          "gateway_usd_micros": 1000,
+          "input_tokens": 7754,
+          "output_tokens": 1224,
+          "request_ms": 17231,
+          "delta_sha256": "cd8faee406f7d8b8a4768cef89b6a423a6590c862df1b844acc502fe9d3b9e8d"
+        },
+        "foreignCritic": {
+          "model": "deepseek/deepseek-v4-pro",
+          "tariff_usd_micros": 36392,
+          "gateway_usd_micros": 1000,
+          "input_tokens": 8648,
+          "output_tokens": 6307,
+          "request_ms": 50532
+        },
+        "localCritic": {
+          "model": "openai/gpt-6.3-astra",
+          "tariff_usd_micros": 166004,
+          "gateway_usd_micros": 1000,
+          "input_tokens": 7960,
+          "output_tokens": 171,
+          "request_ms": 5335
+        },
+        "evidence": {
+          "model": "openai/gpt-6.3-astra",
+          "tariff_usd_micros": 188824,
+          "gateway_usd_micros": 1000,
+          "input_tokens": 8007,
+          "output_tokens": 718,
+          "request_ms": 8972,
+          "delta_sha256": "de37eabac265ed8873d957860a023f6f6c3f018092039838071f1bc133093248"
+        },
+        "mixed": {
+          "model": "openai/gpt-6.3-astra",
+          "tariff_usd_micros": 181924,
+          "gateway_usd_micros": 1000,
+          "input_tokens": 8216,
+          "output_tokens": 441,
+          "request_ms": 6719,
+          "delta_sha256": "06da717a2e7c937831fd383cbdf6978075fcadb015656c7d32017da6ceefa178"
+        },
+        "same": {
+          "model": "openai/gpt-6.3-astra",
+          "tariff_usd_micros": 181464,
+          "gateway_usd_micros": 1000,
+          "input_tokens": 8177,
+          "output_tokens": 449,
+          "request_ms": 6640,
+          "delta_sha256": "0fc2a978bcee79482b89529811a2b4d7c5df276ecd00ccbde0693a160e904c27"
+        },
+        "directB": {
+          "model": "openai/gpt-6.3-astra",
+          "tariff_usd_micros": 49325,
+          "gateway_usd_micros": 1000,
+          "input_tokens": 7754,
+          "output_tokens": 1155,
+          "request_ms": 15693,
+          "delta_sha256": "368f1d513ce97f88889083ba35614613b10333497c254ef146cc4fc39ff50551"
+        }
+      }
+    },
+    "retrieval": {
+      "anchor": "handoff/directA",
+      "tariff_usd_micros": 823289,
+      "gateway_usd_micros": 5000,
+      "arms": {
+        "limited": {
+          "model": "openai/gpt-6.3-astra",
+          "tariff_usd_micros": 223344,
+          "gateway_usd_micros": 1000,
+          "input_tokens": 8097,
+          "output_tokens": 1536,
+          "request_ms": 21902,
+          "delta_sha256": "e77b53898d1b4e49b22b0a3bb7efa4427ee255309ab79b3ce42108e12737642c"
+        },
+        "expandedA": {
+          "model": "openai/gpt-6.3-astra",
+          "tariff_usd_micros": 247304,
+          "gateway_usd_micros": 1000,
+          "input_tokens": 11649,
+          "output_tokens": 359,
+          "request_ms": 6384,
+          "delta_sha256": "a392de26f418e90cd32abe704a6bec0e50da4b2e90a16f653d9dab3f315e81e4"
+        },
+        "foreignCritic": {
+          "model": "deepseek/deepseek-v4-pro",
+          "tariff_usd_micros": 46154,
+          "gateway_usd_micros": 1000,
+          "input_tokens": 12486,
+          "output_tokens": 7493,
+          "request_ms": 63968
+        },
+        "mixed": {
+          "model": "openai/gpt-6.3-astra",
+          "tariff_usd_micros": 270524,
+          "gateway_usd_micros": 1000,
+          "input_tokens": 11838,
+          "output_tokens": 845,
+          "request_ms": 13019,
+          "delta_sha256": "d9f40ee7672b436fea03b042594df24b9ba910ac9f20cc8ac8a6e19640dfe8c6"
+        },
+        "expandedB": {
+          "model": "openai/gpt-6.3-astra",
+          "tariff_usd_micros": 35963,
+          "gateway_usd_micros": 1000,
+          "input_tokens": 11649,
+          "output_tokens": 782,
+          "request_ms": 12476,
+          "delta_sha256": "5e7a2ad2bd4fffc6a021027e505ce8c0229d0020e9e1ba5a22fe2bc6c884c079"
+        }
+      }
+    }
+  }
+}
