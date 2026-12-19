@@ -29,7 +29,7 @@ def checked_read(root, pins, path):
     return data
 
 
-def collect(root, pins):
+def collect(root, pins, tracked):
     roster = None
     rows = []
     for model, group in GROUPS.items():
@@ -48,11 +48,11 @@ def collect(root, pins):
                 patch = record["model_patch"]
                 if patch is not None and not isinstance(patch, str):
                     raise ValueError(f"invalid patch: {issue}")
-                fingerprints[issue] = signature(patch, package)
+                fingerprints[issue] = signature(patch, package, tracked[issue])
             summary_path, = (p for p in pins if p.startswith(prefix) and p.endswith(".json"))
             summary = json.loads(checked_read(root, pins, summary_path))
             ids = {i for i in summary["submitted_ids"] if package_for(i)}
-            if len(ids) != 53 or (roster is not None and ids != roster):
+            if len(ids) != 53 or ids != tracked.keys() or (roster is not None and ids != roster):
                 raise ValueError("unexpected task inventory")
             roster = ids
             if fingerprints.keys() - ids:
@@ -72,7 +72,12 @@ if __name__ == "__main__":
     args = parser.parse_args()
     with Path(__file__).with_name("artifacts.csv").open() as source:
         pins = {row["path"]: row["sha256"] for row in csv.DictReader(source)}
-    rows = collect(args.root, pins)
+    tracked = {}
+    with Path(__file__).with_name("parent-files.csv").open() as source:
+        for row in csv.DictReader(source):
+            if row["blob"]:
+                tracked.setdefault(row["issue"], set()).add(row["path"])
+    rows = collect(args.root, pins, tracked)
     writer = csv.writer(sys.stdout, lineterminator="\n")
     writer.writerow(["issue", "model", "run", "signature", "resolved", "empty", "error", "present"])
     writer.writerows(rows)

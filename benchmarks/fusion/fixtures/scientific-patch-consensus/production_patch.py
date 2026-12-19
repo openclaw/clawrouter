@@ -51,7 +51,7 @@ def parse_block(lines):
     return path, [mode, hunks]
 
 
-def signature(patch, package):
+def signature(patch, package, tracked):
     if not patch or "\r" in patch or not patch.startswith("diff --git "):
         return ""
     blocks = re.split(r"\n(?=diff --git )", patch.removesuffix("\n"))
@@ -63,7 +63,7 @@ def signature(patch, package):
             return ""
         name, content = parsed
         path = PurePosixPath(name)
-        if name in seen or path.is_absolute() or ".." in path.parts or str(path) != name:
+        if name in seen or name not in tracked:
             return ""
         seen.add(name)
         if "tests" in path.parts or path.name == "conftest.py" or path.name.startswith("test_"):

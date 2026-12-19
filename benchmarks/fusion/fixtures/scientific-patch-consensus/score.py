@@ -15,9 +15,9 @@ def choose(first, second, third):
 
 
 def ordered_draws(pool):
-    for runs in itertools.product(range(10), repeat=3):
+    for runs in itertools.product(range(10), repeat=len(pool)):
         draws = tuple(zip(pool, runs))
-        if len(set(draws)) == 3:
+        if len(set(draws)) == len(pool):
             yield draws
 
 
@@ -25,7 +25,7 @@ def score_task(attempts, draws):
     totals = Counter()
     for draw in draws:
         rows = [attempts[key] for key in draw]
-        index, calls = choose(*(row["signature"] for row in rows))
+        index, calls = (0, 1) if len(rows) == 1 else choose(*(row["signature"] for row in rows))
         passed = [row["resolved"] == "1" for row in rows]
         totals.update({
             "primary": passed[0], "selected": passed[index], "oracle": any(passed),
@@ -54,7 +54,7 @@ def read_table(path):
 def main():
     tasks = read_table(Path(__file__).with_name("attempts.csv"))
     print("cohort,pool,issues,primary,selected,oracle,calls,switched,rescued,regressed")
-    for pool in ["DDD", "DDS", "DSS"]:
+    for pool in ["D", "S", "DDD", "DDS", "DSS"]:
         draws = list(ordered_draws(pool))
         scores = {issue: score_task(rows, draws) for issue, rows in tasks.items()}
         for cohort in ["astropy", "scikit-learn", "all"]:
