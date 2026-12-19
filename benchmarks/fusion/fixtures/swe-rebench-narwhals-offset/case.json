@@ -1,0 +1,104 @@
+{
+  "instance": "narwhals-dev__narwhals-3478",
+  "base": "9ba58053305673582706004813777dfb260885fa",
+  "archiveSha256": "d9fbe131c709c296773d303d2fce7425dce0fa87b552cebd12ff80487d8b9715",
+  "digests": {
+    "narwhals/_spark_like/expr.py": "7cb8d9d70dcecddfd3a403b1acbea7f269cecd3b0b14cca49d5e25f88eb041a3",
+    "narwhals/_duckdb/expr.py": "937e69d95f7c29c8e131c863bddbe4a306a9ed2c3c581adb5401573dc7a3e307",
+    "narwhals/_duckdb/expr_dt.py": "034502f2930b95238a9e3b256cd3be34bfb05c223d5d708f8848c7d21bb1143f"
+  },
+  "actors": {
+    "spark_astra": {
+      "model": "openai/gpt-6.3-astra",
+      "costMicros": 4320,
+      "disposition": "applied",
+      "edits": [
+        {
+          "path": "narwhals/_spark_like/expr.py",
+          "start": 118,
+          "end": 119,
+          "replace": "    def broadcast(self) -> Self:\n        if self._metadata.is_literal:\n            return self\n        return self.over([self._F.lit(1)], [])"
+        }
+      ]
+    },
+    "spark_deepseek": {
+      "model": "deepseek/deepseek-v4-pro",
+      "costMicros": 633,
+      "disposition": "applied",
+      "edits": [
+        {
+          "path": "narwhals/_spark_like/expr.py",
+          "start": 118,
+          "end": 119,
+          "replace": "    def broadcast(self) -> Self:\n        if self.is_literal:\n            return self\n        return self.over([self._F.lit(1)], [])"
+        }
+      ]
+    },
+    "interval_independent": {
+      "model": "deepseek/deepseek-v4-pro",
+      "costMicros": 931,
+      "disposition": "unchanged",
+      "edits": [
+        {
+          "path": "narwhals/_duckdb/expr_dt.py",
+          "start": 100,
+          "end": 107,
+          "replace": "    def offset_by(self, by: str) -> DuckDBExpr:\n        interval = Interval.parse_no_constraints(by)\n        format = lit(f\"{interval.multiple!s} {UNITS_DICT[interval.unit]}\")\n\n        def _offset_by(expr: Expression) -> Expression:\n            return F(\"date_add\", format, expr)\n\n        return self.compliant._with_callable(_offset_by)"
+        }
+      ]
+    },
+    "interval_astra": {
+      "model": "openai/gpt-6.3-astra",
+      "costMicros": 4184,
+      "disposition": "applied",
+      "edits": [
+        {
+          "path": "narwhals/_duckdb/expr_dt.py",
+          "start": 105,
+          "end": 105,
+          "replace": "            return F(\"date_add\", expr, format.cast(\"INTERVAL\"))"
+        }
+      ]
+    },
+    "interval_deepseek": {
+      "model": "deepseek/deepseek-v4-pro",
+      "costMicros": 985,
+      "disposition": "unchanged",
+      "edits": [
+        {
+          "path": "narwhals/_duckdb/expr_dt.py",
+          "start": 100,
+          "end": 107,
+          "replace": "    def offset_by(self, by: str) -> DuckDBExpr:\n        interval = Interval.parse_no_constraints(by)\n        format = lit(f\"{interval.multiple!s} {UNITS_DICT[interval.unit]}\")\n\n        def _offset_by(expr: Expression) -> Expression:\n            return F(\"date_add\", format, expr)\n\n        return self.compliant._with_callable(_offset_by)"
+        }
+      ]
+    },
+    "whole_astra": {
+      "model": "openai/gpt-6.3-astra",
+      "costMicros": 7840,
+      "disposition": "applied",
+      "edits": [
+        {
+          "path": "narwhals/_spark_like/expr.py",
+          "start": 119,
+          "end": 119,
+          "replace": "        if self._metadata.is_literal:\n            return self\n        return self.over([self._F.lit(1)], [])"
+        },
+        {
+          "path": "narwhals/_duckdb/expr.py",
+          "start": 123,
+          "end": 123,
+          "replace": "        if self._metadata.is_literal:\n            return self\n        return self.over([lit(1)], [])"
+        },
+        {
+          "path": "narwhals/_duckdb/expr_dt.py",
+          "start": 105,
+          "end": 105,
+          "replace": "            return F(\"date_add\", expr, format.cast(\"INTERVAL\"))"
+        }
+      ]
+    }
+  },
+  "labelsSha256": "cbd8c4fb519f416c88d418be38224da0d8da7db39d0466bb03c5d5fb324b42e3",
+  "testPatchSha256": "4ee43b3c5d401886606c781f24cbb07fe0a104d637cb28503b78ca59180d22aa"
+}
