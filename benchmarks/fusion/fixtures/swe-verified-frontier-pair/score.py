@@ -12,12 +12,12 @@ HERE = Path(__file__).resolve().parent
 MODELS = ("opus", "gpt")
 
 
-def read_records(path, sha):
+def read_records(path, sha, expected_count):
     data = path.read_bytes()
     if hashlib.sha256(data).hexdigest() != sha:
         raise ValueError(f"wrong submission file: {path.name}")
     rows = json.loads(data, parse_float=Decimal)
-    if len(rows) != 500 or any(type(row["resolved"]) is not bool or row["cost"] < 0
+    if len(rows) != expected_count or any(type(row["resolved"]) is not bool or row["cost"] < 0
                                or type(row["api_calls"]) is not int or row["api_calls"] < 0
                                for row in rows.values()):
         raise ValueError("incomplete submission")
@@ -100,9 +100,13 @@ def evaluate(opus, gpt):
     tasks = sorted(opus)
     train = [t for t in tasks if is_train(t)]
     test = [t for t in tasks if not is_train(t)]
+    return score_split({"opus": opus, "gpt": gpt}, train, test)
+
+
+def score_split(arms, train, test):
     if not train or not test:
         raise ValueError("empty split")
-    arms = {"opus": opus, "gpt": gpt}
+
     def wins(model, ids):
         return sum(arms[model][t]["resolved"] for t in ids)
 
@@ -116,9 +120,32 @@ def evaluate(opus, gpt):
     choices = {t: switches.get(repository(t), default) for t in test}
     held_out = {m: score_choices(arms, dict.fromkeys(test, m), default, "single") for m in MODELS}
     held_out["repositoryRule"] = score_choices(arms, choices, default, "single")
-    return {"all": overlap(arms, tasks), "train": overlap(arms, train), "test": overlap(arms, test),
+    return {"all": overlap(arms, train + test), "train": overlap(arms, train), "test": overlap(arms, test),
             "default": default, "trainedSwitches": switches, "heldOut": held_out,
             "effortPolicies": {mode: fit_effort(arms, default, train, test, mode) for mode in ("cascade", "paired")}}
+
+
+def transfer_policies(verified, multilingual):
+    # Make the two ownership boundaries explicit before joining per-model records.
+    for label, cohort in [("Verified", verified), ("Multilingual", multilingual)]:
+        if cohort["opus"].keys() != cohort["gpt"].keys():
+            raise ValueError(f"unpaired {label} submissions")
+    if verified["opus"].keys() & multilingual["opus"].keys():
+        raise ValueError("overlapping cohort IDs")
+    arms = {model: verified[model] | multilingual[model] for model in MODELS}
+    train = sorted(t for t in verified["opus"] if is_train(t))
+    test = sorted(t for t in multilingual["opus"] if not is_train(t))
+    scores = score_split(arms, train, test)
+    return {"trainingSize": len(train), "testSize": len(test), "default": scores["default"],
+            "trainedSwitches": scores["trainedSwitches"], "heldOut": scores["heldOut"],
+            "effortPolicies": {mode: {"threshold": v["threshold"], "test": v["test"]}
+                               for mode, v in scores["effortPolicies"].items()}}
+
+
+def load_cohort(paths, pin_file, expected_count):
+    pins = json.loads((HERE / pin_file).read_text())
+    return {model: read_records(path, pins[model], expected_count)
+            for model, path in zip(MODELS, paths, strict=True)}
 
 
 def dollars(value):
@@ -131,10 +158,18 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("opus", type=Path, help="Claude Opus 4.6 per_instance_details.json")
     parser.add_argument("gpt", type=Path, help="GPT-5.2 high per_instance_details.json")
+    parser.add_argument("--multilingual", type=Path, nargs=2, metavar=("OPUS", "GPT"),
+                        help="also replay the two SWE-bench Multilingual submissions")
     args = parser.parse_args()
-    pins = json.loads((HERE / "pins.json").read_text())
-    result = evaluate(read_records(args.opus, pins["opus"]), read_records(args.gpt, pins["gpt"]))
+    verified = load_cohort((args.opus, args.gpt), "pins.json", 500)
+    result = evaluate(**verified)
+    expected = json.loads((HERE / "expected.json").read_text())
+    if args.multilingual:
+        multilingual = load_cohort(args.multilingual, "multilingual-pins.json", 300)
+        result = {"verified": result, "multilingual": evaluate(**multilingual),
+                  "transfer": transfer_policies(verified, multilingual)}
+        expected = {"verified": expected, **json.loads((HERE / "multilingual-expected.json").read_text())}
     encoded = json.dumps(result, default=dollars, indent=2)
-    if json.loads(encoded) != json.loads((HERE / "expected.json").read_text()):
+    if json.loads(encoded) != expected:
         raise ValueError("score differs from recorded result")
     print(encoded)

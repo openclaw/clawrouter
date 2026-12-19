@@ -28,13 +28,31 @@ After inspecting aggregate scores, we froze two exploratory rules before looking
 
 The table sums the published costs of the attempts each policy would require. Replaying the records incurs zero inference charges. The 161 includes 126 tasks both models solved, 17 only Claude solved and 18 only GPT solved. A selector that gains one GPT-only task and loses one Claude-only task breaks even against Claude. Test-time execution evidence or stronger confidence signals remain unmeasured here.
 
+## Independent multilingual replication
+
+We froze the same scoring rules before opening the two SWE-bench Multilingual submissions. These are another 300 distinct issue IDs on mini-SWE-agent 2.0.0a0, with one published attempt per model and issue. Claude solved 216, GPT solved 200 and at least one solved 235. Of the 54 exclusive successes, 35 belonged to Claude and 19 to GPT.
+
+First we transferred the Verified-fitted rules to the 118 multilingual test issues without updating their thresholds. Each kept Claude and solved 88. GPT alone solved 79; at least one solved 95. We then fitted exactly the same rule families on the separate 182 multilingual training issues:
+
+| Policy fitted on multilingual training issues | Solved / 118 | Switched | Recovered vs Claude | Lost vs Claude | Historical attempt costs |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Always Claude | 88 | 0 | 0 | 0 | $78.29 |
+| Repository rule | 88 | 5 | 1 | 1 | $76.53 |
+| Call-count cascade | 88 | 0 | 0 | 0 | $78.29 |
+| Paired call-count selector | 88 | 5 | 0 | 0 | $144.25 |
+
+The repository rule sent five RuboCop issues to GPT. It saved $1.76 in published attempt costs at the same total solve count, with one recovery and one regression. The paired selector learned a 0.5 effort-percentile margin and recovered two training issues. None of its five test switches changed the verdict. These estimates exclude orchestration overhead and represent single historical attempts.
+
 ## Reproduce
 
 Use Python 3.10+ and the two original `per_instance_details.json` files. Download each once or supply a cached copy. The script enforces both SHA-256 digests, exact roster coverage and recorded results. Run from this directory.
 
 ```sh
 python3 -I -B score.py /path/to/opus/per_instance_details.json /path/to/gpt/per_instance_details.json
+python3 -I -B score.py verified-opus.json verified-gpt.json --multilingual multilingual-opus.json multilingual-gpt.json
 python3 -I -B test_score.py
 ```
 
 Sources at the pinned submission revision include the model metadata and per-instance outcomes. [Claude Opus 4.6 submission](https://github.com/SWE-bench/experiments/tree/40f164d5b8f1d249bf95a6df8b74b577fd8e519d/evaluation/verified/20260217_mini-v2.0.0_claude-4-6-opus) · [GPT-5.2 high submission](https://github.com/SWE-bench/experiments/tree/40f164d5b8f1d249bf95a6df8b74b577fd8e519d/evaluation/verified/20260217_mini-v2.0.0_gpt-5-2-high)
+
+The optional multilingual mode verifies both additional file digests, checks that the 300 issue IDs are disjoint from the original 500, and reports the frozen transfer and separate fit. [Multilingual Claude submission](https://github.com/SWE-bench/experiments/tree/40f164d5b8f1d249bf95a6df8b74b577fd8e519d/evaluation/multilingual/20260213_mini-v2.0.0a0_claude-4-6-opus) · [Multilingual GPT submission](https://github.com/SWE-bench/experiments/tree/40f164d5b8f1d249bf95a6df8b74b577fd8e519d/evaluation/multilingual/20260213_mini-v2.0.0a0_gpt-5-2-high)

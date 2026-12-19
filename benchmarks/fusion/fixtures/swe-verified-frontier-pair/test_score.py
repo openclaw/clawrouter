@@ -30,6 +30,22 @@ class EffortSelectionTest(unittest.TestCase):
                 self.assertEqual(changed["test"]["resolved"], 1)
                 arms["gpt"]["f"]["resolved"] = True
 
+    def test_transfer_uses_verified_training_and_multilingual_test_only(self):
+        def cohort(repo, winner):
+            return {model: {f"{repo}__fixture-{n}": {"resolved": model == winner,
+                                                     "api_calls": 1, "cost": Decimal("1")}
+                            for n in range(30)} for model in score.MODELS}
+        verified = cohort("verified", "opus")
+        multilingual = cohort("multilingual", "gpt")
+        transfer = score.transfer_policies(verified, multilingual)
+        self.assertEqual(transfer["default"], "opus")
+        self.assertEqual(transfer["trainingSize"], sum(map(score.is_train, verified["opus"])))
+        self.assertEqual(transfer["testSize"], sum(not score.is_train(t) for t in multilingual["opus"]))
+        self.assertEqual(transfer["heldOut"]["repositoryRule"]["resolved"], 0)
+        self.assertEqual(score.evaluate(**multilingual)["default"], "gpt")
+        with self.assertRaisesRegex(ValueError, "overlapping cohort"):
+            score.transfer_policies(verified, verified)
+
     def test_match_entire_roster(self):
         with self.assertRaisesRegex(ValueError, "unpaired"):
             score.evaluate({"a": {}}, {"b": {}})

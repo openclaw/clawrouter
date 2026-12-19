@@ -1,0 +1,139 @@
+{
+  "multilingual": {
+    "all": {
+      "n": 300,
+      "both": 181,
+      "opusOnly": 35,
+      "gptOnly": 19,
+      "neither": 65
+    },
+    "train": {
+      "n": 182,
+      "both": 109,
+      "opusOnly": 19,
+      "gptOnly": 12,
+      "neither": 42
+    },
+    "test": {
+      "n": 118,
+      "both": 72,
+      "opusOnly": 16,
+      "gptOnly": 7,
+      "neither": 23
+    },
+    "default": "opus",
+    "trainedSwitches": {
+      "rubocop__rubocop": "gpt"
+    },
+    "heldOut": {
+      "opus": {
+        "resolved": 88,
+        "publishedRunCostUSD": "78.293254",
+        "switched": 0,
+        "recovered": 0,
+        "lost": 0
+      },
+      "gpt": {
+        "resolved": 79,
+        "publishedRunCostUSD": "65.960153",
+        "switched": 118,
+        "recovered": 7,
+        "lost": 16
+      },
+      "repositoryRule": {
+        "resolved": 88,
+        "publishedRunCostUSD": "76.532759",
+        "switched": 5,
+        "recovered": 1,
+        "lost": 1
+      }
+    },
+    "effortPolicies": {
+      "cascade": {
+        "threshold": null,
+        "train": {
+          "resolved": 128,
+          "publishedRunCostUSD": "120.598819",
+          "switched": 0,
+          "recovered": 0,
+          "lost": 0
+        },
+        "test": {
+          "resolved": 88,
+          "publishedRunCostUSD": "78.293254",
+          "switched": 0,
+          "recovered": 0,
+          "lost": 0
+        }
+      },
+      "paired": {
+        "threshold": 0.5,
+        "train": {
+          "resolved": 130,
+          "publishedRunCostUSD": "215.561964",
+          "switched": 8,
+          "recovered": 2,
+          "lost": 0
+        },
+        "test": {
+          "resolved": 88,
+          "publishedRunCostUSD": "144.253407",
+          "switched": 5,
+          "recovered": 0,
+          "lost": 0
+        }
+      }
+    }
+  },
+  "transfer": {
+    "trainingSize": 300,
+    "testSize": 118,
+    "default": "opus",
+    "trainedSwitches": {},
+    "heldOut": {
+      "opus": {
+        "resolved": 88,
+        "publishedRunCostUSD": "78.293254",
+        "switched": 0,
+        "recovered": 0,
+        "lost": 0
+      },
+      "gpt": {
+        "resolved": 79,
+        "publishedRunCostUSD": "65.960153",
+        "switched": 118,
+        "recovered": 7,
+        "lost": 16
+      },
+      "repositoryRule": {
+        "resolved": 88,
+        "publishedRunCostUSD": "78.293254",
+        "switched": 0,
+        "recovered": 0,
+        "lost": 0
+      }
+    },
+    "effortPolicies": {
+      "cascade": {
+        "threshold": null,
+        "test": {
+          "resolved": 88,
+          "publishedRunCostUSD": "78.293254",
+          "switched": 0,
+          "recovered": 0,
+          "lost": 0
+        }
+      },
+      "paired": {
+        "threshold": null,
+        "test": {
+          "resolved": 88,
+          "publishedRunCostUSD": "144.253407",
+          "switched": 0,
+          "recovered": 0,
+          "lost": 0
+        }
+      }
+    }
+  }
+}
