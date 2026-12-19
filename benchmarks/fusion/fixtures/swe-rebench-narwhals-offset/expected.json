@@ -1,0 +1,153 @@
+{
+  "keys": {
+    "parent": "255af8894a0b791af41bb95e77c3572a0aee8999498d5c75a721e64c851e1441",
+    "spark_astra": "5d433f7fa26dad1e6d098b8f84cf2760167caf6b0b021989368807e54906790a",
+    "spark_deepseek": "ee33c844fd5bc00f4a76aa0db5710a5b9439378c0b65d3512695f7ce62afdc65",
+    "interval_independent": "255af8894a0b791af41bb95e77c3572a0aee8999498d5c75a721e64c851e1441",
+    "interval_deepseek": "255af8894a0b791af41bb95e77c3572a0aee8999498d5c75a721e64c851e1441",
+    "interval_astra": "b7a2a3a1248558bf86466af23fa7185fbd0ab81d88d7b3fdb911351684463fd1",
+    "transfer": "75f2f19941f54c9f6f0b205fc58062762f1a3f61ba997a3cd84b220e0c1ffef5",
+    "spark_plus_interval": "f3484de404a8ae26db9ef961813f20a73099133eedfcb325462c2b495e8ea0f1",
+    "joined_interval_astra": "0bb48a1425c03b607d062c27551ce70b9442d5bcba27b69aa310fb89746bc2e3",
+    "initial": "5d433f7fa26dad1e6d098b8f84cf2760167caf6b0b021989368807e54906790a",
+    "whole_astra": "0bb48a1425c03b607d062c27551ce70b9442d5bcba27b69aa310fb89746bc2e3",
+    "whole_control": "0bb48a1425c03b607d062c27551ce70b9442d5bcba27b69aa310fb89746bc2e3"
+  },
+  "scores": {
+    "parent": {
+      "spark": 6,
+      "duck": 3,
+      "release": [
+        0,
+        98
+      ]
+    },
+    "spark_astra": {
+      "spark": 8,
+      "duck": 3,
+      "release": [
+        0,
+        98
+      ]
+    },
+    "spark_deepseek": {
+      "spark": 2,
+      "duck": 3,
+      "release": [
+        0,
+        98
+      ]
+    },
+    "interval_independent": {
+      "spark": 6,
+      "duck": 3,
+      "release": [
+        0,
+        98
+      ]
+    },
+    "interval_astra": {
+      "spark": 6,
+      "duck": 4,
+      "release": [
+        0,
+        98
+      ]
+    },
+    "interval_deepseek": {
+      "spark": 6,
+      "duck": 3,
+      "release": [
+        0,
+        98
+      ]
+    },
+    "transfer": {
+      "spark": 8,
+      "duck": 3,
+      "release": [
+        0,
+        98
+      ]
+    },
+    "spark_plus_interval": {
+      "spark": 8,
+      "duck": 4,
+      "release": [
+        0,
+        98
+      ]
+    },
+    "initial": {
+      "spark": 8,
+      "duck": 3,
+      "release": [
+        0,
+        98
+      ]
+    },
+    "joined_interval_astra": {
+      "spark": 8,
+      "duck": 6,
+      "release": [
+        1,
+        98
+      ]
+    },
+    "whole_astra": {
+      "spark": 8,
+      "duck": 6,
+      "release": [
+        1,
+        98
+      ]
+    },
+    "whole_control": {
+      "spark": 8,
+      "duck": 6,
+      "release": [
+        1,
+        98
+      ]
+    }
+  },
+  "policies": {
+    "initial": {
+      "accepted": true,
+      "contributors": [
+        "spark_astra"
+      ],
+      "checks": 2,
+      "costMicros": 4953
+    },
+    "joined_interval_independent": {
+      "accepted": false,
+      "contributors": [],
+      "checks": 1,
+      "costMicros": 5251
+    },
+    "joined_interval_deepseek": {
+      "accepted": false,
+      "contributors": [],
+      "checks": 1,
+      "costMicros": 5305
+    },
+    "joined_interval_astra": {
+      "accepted": true,
+      "contributors": [
+        "transfer",
+        "interval_astra"
+      ],
+      "checks": 3,
+      "costMicros": 8504
+    },
+    "whole_control": {
+      "accepted": true,
+      "contributors": [
+        "whole_astra"
+      ],
+      "checks": 1,
+      "costMicros": 7840
+    }
+  }
+}
