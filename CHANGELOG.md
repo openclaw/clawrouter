@@ -12,6 +12,8 @@
 
 ## Unreleased
 
+- Let offline Fusion domain policies prefer cheaper workers within a caller-selected calibration success margin.
+
 - Fit an offline Fusion model choice from prior task outcomes in each known domain and use the global choice for new domains.
 
 - Hide the unavailable Fireworks GPT-OSS 120B serverless model from executable routes and Fusion. Dedicated deployment IDs keep native passthrough.

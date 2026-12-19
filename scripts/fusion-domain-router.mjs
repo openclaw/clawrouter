@@ -4,35 +4,50 @@ import { pathToFileURL } from 'node:url';
 
 const label = value => typeof value === 'string' && value.trim() === value && value.length > 0;
 
-export function fitDomainPolicy({ models, cases }) {
+export function fitDomainPolicy({ models, cases, maxSuccessRateDrop }) {
+  const useCosts = maxSuccessRateDrop !== undefined;
   if (!Array.isArray(models) || !models.length || !Array.from(models).every(label) || new Set(models).size !== models.length
-      || !Array.isArray(cases) || !cases.length) throw new Error('invalid_domain_calibration');
-  const totals = models.map(() => 0);
+      || !Array.isArray(cases) || !cases.length
+      || useCosts && !(Number.isFinite(maxSuccessRateDrop) && maxSuccessRateDrop >= 0 && maxSuccessRateDrop <= 1)) {
+    throw new Error('invalid_domain_calibration');
+  }
+  const stats = () => ({ cases: 0, scores: models.map(() => 0), meanCosts: useCosts ? models.map(() => 0) : null });
+  const totals = stats();
   const domains = new Map();
   const seen = new Set();
   for (const entry of cases) {
     if (!entry || !label(entry.id) || !label(entry.domain) || seen.has(entry.id)
         || !Array.isArray(entry.successes) || entry.successes.length !== models.length
         || !Number.isSafeInteger(entry.attempts) || entry.attempts < 1
-        || !Array.from(entry.successes).every(n => Number.isSafeInteger(n) && n >= 0 && n <= entry.attempts)) {
+        || !Array.from(entry.successes).every(n => Number.isSafeInteger(n) && n >= 0 && n <= entry.attempts)
+        || useCosts && (!Array.isArray(entry.meanCosts) || entry.meanCosts.length !== models.length
+          || !Array.from(entry.meanCosts).every(n => Number.isFinite(n) && n >= 0))) {
       throw new Error('invalid_domain_case');
     }
     seen.add(entry.id);
-    if (!domains.has(entry.domain)) domains.set(entry.domain, models.map(() => 0));
-    const scores = domains.get(entry.domain);
-    for (const [i, count] of entry.successes.entries()) {
-      const rate = count / entry.attempts;
-      scores[i] += rate;
-      totals[i] += rate;
+    if (!domains.has(entry.domain)) domains.set(entry.domain, stats());
+    for (const group of [domains.get(entry.domain), totals]) {
+      group.cases++;
+      for (const [i, count] of entry.successes.entries()) {
+        group.scores[i] += count / entry.attempts;
+        if (useCosts) group.meanCosts[i] += (entry.meanCosts[i] - group.meanCosts[i]) / group.cases;
+      }
     }
   }
-  function winner(scores) {
+  function winner({ scores, meanCosts, cases: caseCount }) {
     const maximum = scores.reduce((largest, score) => Math.max(largest, score), 0);
     const tolerance = 1e-12 * Math.max(1, maximum);
-    return models[scores.findIndex(score => maximum - score <= tolerance)];
+    if (!useCosts) return models[scores.findIndex(score => maximum - score <= tolerance)];
+    const gap = maxSuccessRateDrop * caseCount + tolerance;
+    const eligible = scores.map((score, i) => i).filter(i => maximum - scores[i] <= gap);
+    const minimumCost = eligible.reduce((lowest, i) => Math.min(lowest, meanCosts[i]), Infinity);
+    const costTolerance = 1e-12 * minimumCost;
+    const cheapest = eligible.filter(i => meanCosts[i] - minimumCost <= costTolerance);
+    const bestScore = cheapest.reduce((highest, i) => Math.max(highest, scores[i]), 0);
+    return models[cheapest.find(i => bestScore - scores[i] <= tolerance)];
   }
   return { defaultModel: winner(totals), domains: Object.fromEntries(
-    Array.from(domains, ([domain, scores]) => [domain, winner(scores)])) };
+    Array.from(domains, ([domain, group]) => [domain, winner(group)])) };
 }
 
 export function modelForDomain(policy, domain) {
