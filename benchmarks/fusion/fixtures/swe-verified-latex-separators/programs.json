@@ -1,0 +1,51 @@
+{
+  "issue": "sympy__sympy-13798",
+  "base": "7121bdf1facdd90d05b6994b4c2e5b2865a4638a",
+  "sha256": {
+    "archive": "882db8997383c6bf7734116db642ccb15890bcb70acf40a8a991e27b17986f1d",
+    "opus": "4748d05773d9fddb2367c73ecff88619fcb29c6138241bd454787cc0bb4ca2b9",
+    "gpt": "31bd9ccbcf9d7cd5a9d7fa9c984aeacb4ae231ade9059ffb40580f8c212c006a",
+    "parquet": "a45b1fe4e2f0c8390b2b2938ac83e92ed5979000856808f3679c07812e9e6dcd"
+  },
+  "source_sha256": {
+    "parent": "86b9a9633ed2f617bebdce99d007f0c2ae7ecc1d7af26b394970d7dd4c1bcd30",
+    "opus": "4987d5c9bae5136364185aa908a83c6d75046d17024d421170d78288abd0a0a8",
+    "gpt": "53b586e356b8342635fd11c42e09ca3a5edbce22101c250062d8417bd968417b",
+    "deep-direct": "aadbdb363fe7ee4480d9136c86f3b43025fe2c96d50b4529ddda1f32fa559f9e",
+    "deep-paired": "67a78b31276b0fb869357ac347ef5151eada818b30d24976f02bbc52419fa7f2",
+    "astra-direct": "0679cb8d516ccfe66a05eb9a7341f8ef448231ae62b1252d2cc1411f3dfcfc50",
+    "astra-paired": "d4849fea89d4c653c611f8e8623bf495be98d8f2b88b5344f508e040c6da62de",
+    "reference": "5024b525dfbb5c3231a0d8eb9080c153045e042489653a62cfa817affa39c41b"
+  },
+  "old": "        self._settings['mul_symbol_latex'] = \\\n            mul_symbol_table[self._settings['mul_symbol']]\n\n        self._settings['mul_symbol_latex_numbers'] = \\\n            mul_symbol_table[self._settings['mul_symbol'] or 'dot']\n\n",
+  "replacement": {
+    "deep-direct": "        mul_symbol_table = {\n            None: r\" \",\n            \"ldot\": r\" \\,\\cdot\\, \",\n            \"dot\": r\" \\cdot \",\n            \"times\": r\" \\times \"\n        }\n\n        mul_symbol = self._settings['mul_symbol']\n        if mul_symbol in mul_symbol_table:\n            self._settings['mul_symbol_latex'] = mul_symbol_table[mul_symbol]\n        else:\n            self._settings['mul_symbol_latex'] = mul_symbol\n\n        self._settings['mul_symbol_latex_numbers'] = \\\n            mul_symbol_table[self._settings['mul_symbol'] or 'dot']\n\n",
+    "deep-paired": "        mul_symbol = self._settings['mul_symbol']\n\n        if mul_symbol in mul_symbol_table:\n            self._settings['mul_symbol_latex'] = mul_symbol_table[mul_symbol]\n        elif isinstance(mul_symbol, str):\n            # Allow user-defined LaTeX multiplication symbols, e.g. r\"\\,\"\n            ms = mul_symbol\n            if ms and not ms[0].isspace():\n                ms = ' ' + ms\n            if ms and not ms[-1].isspace():\n                ms = ms + ' '\n            self._settings['mul_symbol_latex'] = ms\n        else:\n            raise ValueError(\"'mul_symbol' must be None, 'ldot', 'dot', 'times', or a string\")\n\n        if mul_symbol is None:\n            # Between numbers we always use a multiplication symbol by default.\n            self._settings['mul_symbol_latex_numbers'] = mul_symbol_table['dot']\n        else:\n            self._settings['mul_symbol_latex_numbers'] = self._settings['mul_symbol_latex']\n\n",
+    "astra-direct": "        mul_symbol = self._settings['mul_symbol']\n        if mul_symbol in mul_symbol_table:\n            separator = mul_symbol_table[mul_symbol]\n            numbersep = mul_symbol_table[mul_symbol or 'dot']\n        else:\n            separator = mul_symbol\n            numbersep = separator\n            if mul_symbol.strip() in ('', r'\\,', r'\\;', r'\\:', r'\\!', r'\\quad', r'\\qquad'):\n                numbersep = mul_symbol_table['dot']\n        self._settings['mul_symbol_latex'] = separator\n        self._settings['mul_symbol_latex_numbers'] = numbersep\n\n",
+    "astra-paired": "        mul_symbol = self._settings['mul_symbol']\n        if mul_symbol in mul_symbol_table:\n            separator = mul_symbol_table[mul_symbol]\n            numbersep = mul_symbol_table[mul_symbol or 'dot']\n        else:\n            separator = mul_symbol\n            if re.search(r'\\\\[A-Za-z]+$', separator):\n                separator += ' '\n            numbersep = separator\n            if mul_symbol.strip() in ('', r'\\,', r'\\;', r'\\:', r'\\!', r'\\quad', r'\\qquad'):\n                numbersep = mul_symbol_table['dot']\n        self._settings['mul_symbol_latex'] = separator\n        self._settings['mul_symbol_latex_numbers'] = numbersep\n\n"
+  },
+  "policy_prompts": {
+    "direct": "Repair SymPy latex(mul_symbol=custom_string). Users want arbitrary TeX such as \\, between factors. Keep named options unchanged. Pick one policy per slot. Ordinary: literal=use verbatim, pad=surround with spaces, word=verbatim plus trailing space after a control word. Between numeric factors: same=ordinary, blank=use centered dot for empty/whitespace, spacecmd=also dot for TeX spacing commands, dot=always centered dot. Reply JSON {\"ordinary\":\"...\", \"numeric\":\"...\"}.",
+    "paired": "Repair SymPy latex(mul_symbol=custom_string). Users want arbitrary TeX such as \\, between factors. Keep named options unchanged. Pick one policy per slot. Ordinary: literal=use verbatim, pad=surround with spaces, word=verbatim plus trailing space after a control word. Between numeric factors: same=ordinary, blank=use centered dot for empty/whitespace, spacecmd=also dot for TeX spacing commands, dot=always centered dot. Reply JSON {\"ordinary\":\"...\", \"numeric\":\"...\"}. Two archived frontier drafts: literal/same actually emitted 2\\starx; pad/same emitted 2 \\star x. Both with blank separator printed 4 4^{x} for 4*4**x (TeX ignores ordinary spaces)."
+  },
+  "policy_choices": {
+    "astra-direct": {
+      "ordinary": "literal",
+      "numeric": "spacecmd"
+    },
+    "astra-paired": {
+      "ordinary": "word",
+      "numeric": "spacecmd"
+    }
+  },
+  "live_tariff_micros": {
+    "deep-direct": 1315,
+    "deep-paired": 2698,
+    "astra-direct": 3832,
+    "astra-paired": 3728
+  },
+  "archived_cost_usd": {
+    "opus": "0.30063675",
+    "gpt": "1.1157404999999998"
+  }
+}

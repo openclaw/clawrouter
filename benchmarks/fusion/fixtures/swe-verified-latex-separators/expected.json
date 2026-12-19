@@ -1,0 +1,162 @@
+{
+  "parent": {
+    "registered": {
+      "FAIL_TO_PASS": 0,
+      "PASS_TO_PASS": 102
+    },
+    "rendered": {
+      "command": [
+        0,
+        12
+      ],
+      "thin-space": [
+        0,
+        2
+      ],
+      "numeric": [
+        0,
+        10
+      ]
+    }
+  },
+  "opus": {
+    "registered": {
+      "FAIL_TO_PASS": 0,
+      "PASS_TO_PASS": 102
+    },
+    "rendered": {
+      "command": [
+        0,
+        12
+      ],
+      "thin-space": [
+        2,
+        2
+      ],
+      "numeric": [
+        6,
+        10
+      ]
+    }
+  },
+  "gpt": {
+    "registered": {
+      "FAIL_TO_PASS": 0,
+      "PASS_TO_PASS": 102
+    },
+    "rendered": {
+      "command": [
+        12,
+        12
+      ],
+      "thin-space": [
+        2,
+        2
+      ],
+      "numeric": [
+        4,
+        10
+      ]
+    }
+  },
+  "deep-direct": {
+    "registered": {
+      "FAIL_TO_PASS": 0,
+      "PASS_TO_PASS": 101
+    },
+    "rendered": {
+      "command": [
+        0,
+        12
+      ],
+      "thin-space": [
+        0,
+        2
+      ],
+      "numeric": [
+        2,
+        10
+      ]
+    }
+  },
+  "deep-paired": {
+    "registered": {
+      "FAIL_TO_PASS": 0,
+      "PASS_TO_PASS": 102
+    },
+    "rendered": {
+      "command": [
+        12,
+        12
+      ],
+      "thin-space": [
+        2,
+        2
+      ],
+      "numeric": [
+        4,
+        10
+      ]
+    }
+  },
+  "astra-direct": {
+    "registered": {
+      "FAIL_TO_PASS": 1,
+      "PASS_TO_PASS": 102
+    },
+    "rendered": {
+      "command": [
+        0,
+        12
+      ],
+      "thin-space": [
+        2,
+        2
+      ],
+      "numeric": [
+        10,
+        10
+      ]
+    }
+  },
+  "astra-paired": {
+    "registered": {
+      "FAIL_TO_PASS": 1,
+      "PASS_TO_PASS": 102
+    },
+    "rendered": {
+      "command": [
+        12,
+        12
+      ],
+      "thin-space": [
+        2,
+        2
+      ],
+      "numeric": [
+        10,
+        10
+      ]
+    }
+  },
+  "reference": {
+    "registered": {
+      "FAIL_TO_PASS": 1,
+      "PASS_TO_PASS": 102
+    },
+    "rendered": {
+      "command": [
+        0,
+        12
+      ],
+      "thin-space": [
+        2,
+        2
+      ],
+      "numeric": [
+        10,
+        10
+      ]
+    }
+  }
+}
