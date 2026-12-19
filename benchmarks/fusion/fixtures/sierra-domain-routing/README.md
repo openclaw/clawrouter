@@ -36,6 +36,14 @@ Supply the model IDs in tie-preference order. Each case has a unique ID, a known
 
 Training weights cases equally. Effectively tied scores (relative tolerance 1e-12 with a unit floor) prefer the earlier model. A new domain uses the global calibration winner. The CLI accepts a file or standard input via `-`. It returns a model ID and leaves provider calls and admission to the caller. Use domain labels already available to the application. The benchmark does not test a classifier that infers a domain from customer text.
 
+To fit a cost-aware table, supply `maxSuccessRateDrop` in the calibration object and a `meanCosts` array on every case. Costs are mean cost per attempt, in a common unit, in the same order as the model IDs. With a drop of `0.02`, the fitter finds the highest calibration success rate in the domain and picks the cheapest model within two percentage points of it. Equal costs favor higher success and then declaration order. The global fallback uses the same rule on all calibration cases. Omitting the option preserves success-only selection. A value of zero uses cost to break success ties. Missing costs are rejected. Supply a zero only when it represents measured zero cost.
+
+```json
+{"models":["agent-a","agent-b"],"maxSuccessRateDrop":0.02,"cases":[{"id":"case-1","domain":"retail","attempts":100,"successes":[90,89],"meanCosts":[0.40,0.08]}]}
+```
+
+This example selects `agent-b`. The margin describes past performance; it provides no future quality or spend guarantee. See the [large-model transfer benchmark](TRANSFER.md) for matched, missing-price and unseen-domain results.
+
 ## Reproduce
 
 From this directory, run `python3 -m unittest test_score` and `python3 score.py` with Node on PATH. The scorer fits the actual CLI using calibration records only and invokes the route command for the three known domains. Scoring retains all four episode rewards and the archive’s mean agent cost for each model and task. The November 2025 Opus model ID and GPT-5.2 agent used high reasoning with a GPT-5.2 simulated user. Within each domain both models used identical task definitions and non-agent settings. All 2,224 source episodes stopped normally, so recovery on an infrastructure error would never trigger here.

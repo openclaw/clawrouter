@@ -46,22 +46,27 @@ def best(rows):
     return max(MODELS, key=lambda m: sum(wins(r, m) for r in rows))
 
 
-def fit(calibration):
-    payload = {"models": MODELS, "cases": [
+def fit(calibration, models=MODELS, max_drop=None, extra_domains=()):
+    payload = {"models": models, "cases": [
         {"id": r["split_key"], "domain": r["domain"], "attempts": 4,
-         "successes": [wins(r, m) for m in MODELS]} for r in calibration]}
+         "successes": [wins(r, m) for m in models]} for r in calibration]}
+    if max_drop is not None:
+        payload["maxSuccessRateDrop"] = max_drop
+        for case, row in zip(payload["cases"], calibration):
+            case["meanCosts"] = [float(row[m + "_mean_agent_cost"]) for m in models]
     def run(args, data):
         return json.loads(subprocess.check_output(["node", str(ROUTER), *args], input=json.dumps(data).encode()))
     policy = run(["fit", "-"], payload)
-    domains = sorted({r["domain"] for r in calibration})
+    domains = sorted({r["domain"] for r in calibration} | set(extra_domains))
     return policy["defaultModel"], {d: run(["route", "-", d], policy) for d in domains}
 
 
-def contrast(rows, policy, fixed, unit):
+def contrast(rows, policy, baseline, unit):
     groups = defaultdict(lambda: defaultdict(list))
     gains = losses = 0
     for row in rows:
         chosen = policy[row["domain"]]
+        fixed = baseline if isinstance(baseline, str) else baseline[row["domain"]]
         groups[row["domain"]][row[unit]].append(wins(row, chosen) - wins(row, fixed))
         for a, b in zip(row[chosen], row[fixed]):
             gains += a > b

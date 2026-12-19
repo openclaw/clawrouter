@@ -1,0 +1,152 @@
+{
+  "sonnet-submission.json": {
+    "url": "https://sierra-tau-bench-public.s3.us-west-2.amazonaws.com/submissions/claude-sonnet-4-5_sierra_2026-02-26/submission.json",
+    "sha256": "e5ce9f12ab9e616db52e973e90b48144b7bafd29e35c4fd6c3e7fde573a9b8d8",
+    "bytes": 2351
+  },
+  "sonnet-airline.json": {
+    "url": "https://sierra-tau-bench-public.s3.us-west-2.amazonaws.com/submissions/claude-sonnet-4-5_sierra_2026-02-26/trajectories/airline/results.json",
+    "sha256": "95e3cbf5a79190e88636d9efdcd4a4380980f77902f8e1f3844671e5969cab47",
+    "bytes": 143522
+  },
+  "sonnet-retail.json": {
+    "url": "https://sierra-tau-bench-public.s3.us-west-2.amazonaws.com/submissions/claude-sonnet-4-5_sierra_2026-02-26/trajectories/retail/results.json",
+    "sha256": "4b1880e13a4d5a3980e317db9f0245bb3120dd611c18c23364e0f22200a9dc27",
+    "bytes": 300149
+  },
+  "sonnet-telecom.json": {
+    "url": "https://sierra-tau-bench-public.s3.us-west-2.amazonaws.com/submissions/claude-sonnet-4-5_sierra_2026-02-26/trajectories/telecom/results.json",
+    "sha256": "f6257fb50684957d7d5eb9b31a82860ece112d01f85130c6b9642efe9e912f40",
+    "bytes": 654074
+  },
+  "sonnet-banking_knowledge.json": {
+    "url": "https://sierra-tau-bench-public.s3.us-west-2.amazonaws.com/submissions/claude-sonnet-4-5_sierra_2026-02-26/trajectories/banking_knowledge/results.json",
+    "sha256": "770bff0a17999bf7291a85ba5d8b4f3b052054c447f6d6439007f17c9aff9dca",
+    "bytes": 1006623
+  },
+  "gpt_none-submission.json": {
+    "url": "https://sierra-tau-bench-public.s3.us-west-2.amazonaws.com/submissions/gpt-5-2-none_sierra_2026-02-26/submission.json",
+    "sha256": "e1be4bac436e8115f9253697d68b71867f17cfcb2bef5dfa6a756c0a89a70dab",
+    "bytes": 2374
+  },
+  "gpt_none-airline.json": {
+    "url": "https://sierra-tau-bench-public.s3.us-west-2.amazonaws.com/submissions/gpt-5-2-none_sierra_2026-02-26/trajectories/airline/results.json",
+    "sha256": "783a31ca256519748884999c706217acf208009930b3244ba4c9fb07fcd93652",
+    "bytes": 143477
+  },
+  "gpt_none-retail.json": {
+    "url": "https://sierra-tau-bench-public.s3.us-west-2.amazonaws.com/submissions/gpt-5-2-none_sierra_2026-02-26/trajectories/retail/results.json",
+    "sha256": "60ce2eb2c560f7cb3ec93c0d18369cfd4c6a551cfb7ed6a4f65d4edc64124c41",
+    "bytes": 300075
+  },
+  "gpt_none-telecom.json": {
+    "url": "https://sierra-tau-bench-public.s3.us-west-2.amazonaws.com/submissions/gpt-5-2-none_sierra_2026-02-26/trajectories/telecom/results.json",
+    "sha256": "1dae7a63a2bebd4357fb9abb3586df18e3c4695705873126ed892320307ef0b0",
+    "bytes": 654181
+  },
+  "gpt_none-banking_knowledge.json": {
+    "url": "https://sierra-tau-bench-public.s3.us-west-2.amazonaws.com/submissions/gpt-5-2-none_sierra_2026-02-26/trajectories/banking_knowledge/results.json",
+    "sha256": "26e4ef4b6698d67e329d70d9273b87b17e6cc499c38091aafa3d45af356dbcbd",
+    "bytes": 1005226
+  },
+  "qwen-submission.json": {
+    "url": "https://sierra-tau-bench-public.s3.us-west-2.amazonaws.com/submissions/qwen3.5-397b-a17b-think_sierra_2026-03-02/submission.json",
+    "sha256": "2cfb2c7d2a46e9f22154fa153dcdf155d50dbd5bf86233ecf564eccca1e5913e",
+    "bytes": 2349
+  },
+  "qwen-airline.json": {
+    "url": "https://sierra-tau-bench-public.s3.us-west-2.amazonaws.com/submissions/qwen3.5-397b-a17b-think_sierra_2026-03-02/trajectories/airline/results.json",
+    "sha256": "dd4980b6915be887f5fae0981b41a6cccdd0f6c4ffccfb1a0bdb3ece58a99dca",
+    "bytes": 141493
+  },
+  "qwen-retail.json": {
+    "url": "https://sierra-tau-bench-public.s3.us-west-2.amazonaws.com/submissions/qwen3.5-397b-a17b-think_sierra_2026-03-02/trajectories/retail/results.json",
+    "sha256": "14dd95fc85f02b213faac41bd26507308835da0778e0b8bce3303341bc7e1ef5",
+    "bytes": 295881
+  },
+  "qwen-telecom.json": {
+    "url": "https://sierra-tau-bench-public.s3.us-west-2.amazonaws.com/submissions/qwen3.5-397b-a17b-think_sierra_2026-03-02/trajectories/telecom/results.json",
+    "sha256": "33e93ff8e702a0c4b2bbd89ed0af16282158483c3214c12892e167b4a5332d54",
+    "bytes": 649313
+  },
+  "qwen-banking_knowledge.json": {
+    "url": "https://sierra-tau-bench-public.s3.us-west-2.amazonaws.com/submissions/qwen3.5-397b-a17b-think_sierra_2026-03-02/trajectories/banking_knowledge/results.json",
+    "sha256": "d53f1a59ac75c4e5c4022f3e4bf71f600566dea825edc0ae2606a7e9c1774049",
+    "bytes": 1002437
+  },
+  "pro-submission.json": {
+    "url": "https://sierra-tau-bench-public.s3.us-west-2.amazonaws.com/submissions/gemini-3-pro_sierra_2026-03-02/submission.json",
+    "sha256": "f5c7b2d432d4efc6d6c1533f87e61ae1673336579df9f5f5cf986c277f0afd18",
+    "bytes": 2321
+  },
+  "pro-airline.json": {
+    "url": "https://sierra-tau-bench-public.s3.us-west-2.amazonaws.com/submissions/gemini-3-pro_sierra_2026-03-02/trajectories/airline/results.json",
+    "sha256": "cd34520ae975f64e5992b1b41e87c2488fe7dadec26fd0f7cb027f6b693a5430",
+    "bytes": 143399
+  },
+  "pro-retail.json": {
+    "url": "https://sierra-tau-bench-public.s3.us-west-2.amazonaws.com/submissions/gemini-3-pro_sierra_2026-03-02/trajectories/retail/results.json",
+    "sha256": "8bc8e4e76b34df2a22fa61a3d0f501bcfb8a4668238d369ff4c24d71d430edca",
+    "bytes": 300416
+  },
+  "pro-telecom.json": {
+    "url": "https://sierra-tau-bench-public.s3.us-west-2.amazonaws.com/submissions/gemini-3-pro_sierra_2026-03-02/trajectories/telecom/results.json",
+    "sha256": "47c77f822482815330142a9d5494e0e2bb1050a2923b8d29e4e6cfd9c29bcefd",
+    "bytes": 654035
+  },
+  "pro-banking_knowledge.json": {
+    "url": "https://sierra-tau-bench-public.s3.us-west-2.amazonaws.com/submissions/gemini-3-pro_sierra_2026-03-02/trajectories/banking_knowledge/results.json",
+    "sha256": "fe6ffc9271c342829667d9bdee0f8713cc62168b04369fbdb5760c83748c980e",
+    "bytes": 1006851
+  },
+  "glm-submission.json": {
+    "url": "https://sierra-tau-bench-public.s3.us-west-2.amazonaws.com/submissions/glm-5-think_sierra_2026-03-02/submission.json",
+    "sha256": "fa27b9a1a7a4c8b15517ec1329ef21fcc700be2ca12f21659b60aeda99c7de8f",
+    "bytes": 2175
+  },
+  "glm-airline.json": {
+    "url": "https://sierra-tau-bench-public.s3.us-west-2.amazonaws.com/submissions/glm-5-think_sierra_2026-03-02/trajectories/airline/results.json",
+    "sha256": "75a89dfec900de0eb92f2dea26f27ce3ef155e0376fdcefc0b1e2d3b6b0d3082",
+    "bytes": 141439
+  },
+  "glm-retail.json": {
+    "url": "https://sierra-tau-bench-public.s3.us-west-2.amazonaws.com/submissions/glm-5-think_sierra_2026-03-02/trajectories/retail/results.json",
+    "sha256": "6ae6654142aec252bc3a682e63638360dadd0c5d1eb510f3bfb18598d09772f4",
+    "bytes": 296030
+  },
+  "glm-telecom.json": {
+    "url": "https://sierra-tau-bench-public.s3.us-west-2.amazonaws.com/submissions/glm-5-think_sierra_2026-03-02/trajectories/telecom/results.json",
+    "sha256": "1d09746b12b87570942fa6cd2e036b632f38f881a9b21e4e1c0bd0902db61a78",
+    "bytes": 649322
+  },
+  "glm-banking_knowledge.json": {
+    "url": "https://sierra-tau-bench-public.s3.us-west-2.amazonaws.com/submissions/glm-5-think_sierra_2026-03-02/trajectories/banking_knowledge/results.json",
+    "sha256": "07ef37b48192cc583c49bbfd9286a2082da63abefd3e87ec89c3cebcb180845e",
+    "bytes": 988736
+  },
+  "flash-submission.json": {
+    "url": "https://sierra-tau-bench-public.s3.us-west-2.amazonaws.com/submissions/gemini-3-flash_sierra_2026-03-02/submission.json",
+    "sha256": "d1b7d1fc5d789662fb6eeb4a5ec01948295db397d2313df42c43c7fd8caf3637",
+    "bytes": 2337
+  },
+  "flash-airline.json": {
+    "url": "https://sierra-tau-bench-public.s3.us-west-2.amazonaws.com/submissions/gemini-3-flash_sierra_2026-03-02/trajectories/airline/results.json",
+    "sha256": "56535b9133a1ff699338d008a64e0e5b09785f5e75f5f76c8bfacfc2d30e5745",
+    "bytes": 141649
+  },
+  "flash-retail.json": {
+    "url": "https://sierra-tau-bench-public.s3.us-west-2.amazonaws.com/submissions/gemini-3-flash_sierra_2026-03-02/trajectories/retail/results.json",
+    "sha256": "32d430bd26591e1e1eb7e583c99a3bbc2e85d32b3315cb32bdd76b8d426c438c",
+    "bytes": 300591
+  },
+  "flash-telecom.json": {
+    "url": "https://sierra-tau-bench-public.s3.us-west-2.amazonaws.com/submissions/gemini-3-flash_sierra_2026-03-02/trajectories/telecom/results.json",
+    "sha256": "3ad07012f5052ca93c5b3100054efea183a3b873ad9652b688703d7cda7a970c",
+    "bytes": 654862
+  },
+  "flash-banking_knowledge.json": {
+    "url": "https://sierra-tau-bench-public.s3.us-west-2.amazonaws.com/submissions/gemini-3-flash_sierra_2026-03-02/trajectories/banking_knowledge/results.json",
+    "sha256": "95a6761f8a518c4c5e37cf6b89493a7e444b8ff7025190dd1b03842321e0fe43",
+    "bytes": 1007422
+  }
+}

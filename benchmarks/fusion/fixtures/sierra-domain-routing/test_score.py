@@ -2,6 +2,7 @@ import csv
 from pathlib import Path
 import unittest
 
+from build_transfer import trial_vectors
 from score import cost_matched_fraction, fit, mixture, split
 
 
@@ -32,6 +33,16 @@ class DomainReplayTests(unittest.TestCase):
         self.assertEqual((result["expected_successes"], result["expected_agent_cost"]), (45, 1.5))
         self.assertEqual(cost_matched_fraction(dict(costs, domain_policy=0.5), "opus"), 0)
         self.assertEqual(cost_matched_fraction(dict(costs, gpt=3), "opus"), 1)
+
+    def test_missing_costs_and_rewards_remain_missing_in_transfer_table(self):
+        trials = [{"task_id": "example", "trial": i, "termination_reason": "user_stop",
+                   "reward": 1, "agent_cost": 0.1} for i in range(4)]
+        trials[3].update(termination_reason="infrastructure_error", reward=None, agent_cost=None)
+        self.assertEqual(list(trial_vectors({"simulation_index": trials}, {"example": {}}, priced=True)),
+                         [("example", "111x", "")])
+        trials[3]["agent_cost"] = 0
+        with self.assertRaises(ValueError):
+            list(trial_vectors({"simulation_index": trials}, {"example": {}}, priced=True))
 
     def test_duplicate_tasks_fail(self):
         with self.assertRaises(ValueError):
