@@ -1,0 +1,87 @@
+{
+  "instance": "skypilot-org__skypilot-8908",
+  "base_commit": "670c026a1bfa9ad930505a01f1e75ebe1bec4d68",
+  "source_sha256": {
+    "parent": "e335b9bf1a5a14f48ab584f89539b013de76439360a18966f334653f694494b8",
+    "direct": "22a39a7a3e86e907337dddca66924fb06100a7b91b26de4ac8b6f10e9ae63eaa",
+    "reference": "b8042a59bdda104164a85307d782d4fb7f976ef850d1b982f6b66eca3cfed8a0",
+    "neutral": "22a39a7a3e86e907337dddca66924fb06100a7b91b26de4ac8b6f10e9ae63eaa",
+    "reviewed": "22a39a7a3e86e907337dddca66924fb06100a7b91b26de4ac8b6f10e9ae63eaa"
+  },
+  "files_sha256": {
+    "direct.patch": "2705a026e005605d5de493ef1566fa8d8b69ce20a27dfe5b4a0658b3be082e46",
+    "reference.patch": "b439dd82a7ec827f451580cd9265dfc8d43765420c0ddbe8bef4823afcce861e",
+    "released.csv": "4064e37a0b64f27667907cfa7da7b3a9a87febae02104b81ab93c0e1ae0fa2f0",
+    "observations.jsonl": "23f835d15977248093476bc296e66e0ef2c366a9a51d746e41be153db8563695"
+  },
+  "ballots": {
+    "shared": [
+      "legacy.running",
+      "legacy.badjob",
+      "modern.transient"
+    ],
+    "cross": [
+      "legacy.running",
+      "legacy.pending",
+      "legacy.empty",
+      "modern.badjob",
+      "modern.controller",
+      "legacy.transient"
+    ],
+    "retry": [
+      "legacy.badjob",
+      "legacy.empty",
+      "modern.transient"
+    ]
+  },
+  "sealed_choices": {
+    "shared": [
+      "legacy.running",
+      "legacy.badjob",
+      "modern.transient"
+    ],
+    "cross": null,
+    "retry": [
+      "legacy.badjob",
+      "legacy.empty",
+      "modern.transient"
+    ]
+  },
+  "calls": [
+    {
+      "arm": "direct",
+      "model": "openai/gpt-6.3-astra",
+      "costMicros": 8024
+    },
+    {
+      "arm": "shared",
+      "model": "openai/gpt-6.3-astra",
+      "costMicros": 5408
+    },
+    {
+      "arm": "cross",
+      "model": "deepseek/deepseek-v4-pro",
+      "costMicros": 734
+    },
+    {
+      "arm": "retry",
+      "model": "openai/gpt-6.3-astra",
+      "costMicros": 5288
+    },
+    {
+      "arm": "critic",
+      "model": "deepseek/deepseek-v4-pro",
+      "costMicros": 1254
+    },
+    {
+      "arm": "neutral",
+      "model": "openai/gpt-6.3-astra",
+      "costMicros": 9904
+    },
+    {
+      "arm": "reviewed",
+      "model": "openai/gpt-6.3-astra",
+      "costMicros": 25744
+    }
+  ]
+}

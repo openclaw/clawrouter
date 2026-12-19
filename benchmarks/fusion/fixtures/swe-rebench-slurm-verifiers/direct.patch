@@ -1,0 +1,14 @@
+--- a/sky/adaptors/slurm.py
++++ b/sky/adaptors/slurm.py
+@@ -346,9 +346,8 @@
+             The job state (e.g., 'PENDING', 'RUNNING', 'COMPLETED', etc.),
+             or None if the job is not found.
+         """
+-        # Use --only-job-state since we only need the job state.
+-        # This reduces the work required by slurmctld.
+-        cmd = f'squeue -h --only-job-state --jobs {job_id} -o "%T"'
++        # Use options supported by both legacy and modern Slurm versions.
++        cmd = f'squeue -h --jobs {job_id} -o "%T"'
+         rc, stdout, stderr = self._run_slurm_cmd(cmd)
+         subprocess_utils.handle_returncode(
+             rc,
