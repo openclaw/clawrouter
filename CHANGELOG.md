@@ -8,6 +8,8 @@
 
 ## Unreleased
 
+- Keep scoped Fusion calls within their requested output limit when an older catalog omits the bundled chat endpoint’s token field.
+
 - Use the selected chat endpoint’s declared output token limit when pricing and sending scoped Fusion repairs.
 
 - Replay whether a frontier test author can distinguish two repairs after their initial behavior checks tie.

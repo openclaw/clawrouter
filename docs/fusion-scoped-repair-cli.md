@@ -242,7 +242,7 @@ rejected before discovery makes any call.
 The CLI reads each selected chat endpoint's output-limit field and bounds from
 the scoped catalog when declared. A conflicting override fails during setup.
 Before dispatch, pricing checks the serialized field and requested token limit
-against the selected endpoint. For catalogs without this declaration, use
+against the selected endpoint. Older catalogs can omit the limit. For an exact bundled provider and chat endpoint, the client then uses the bundled wire field and bounds. The live catalog still determines eligibility and tariffs. If both sources omit a limit, use
 `outputTokenFields` for models that require a different field. For example, `"outputTokenFields": {"mistral/mistral-small-2603": "max_tokens"}`
 keeps that model's calls on `max_tokens` while OpenAI calls retain the default
 `max_completion_tokens`. Each key must name a model selected by the job, and each
