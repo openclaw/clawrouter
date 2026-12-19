@@ -10,7 +10,8 @@ const panels = { reversed_gpt: ['repeat', 'palm', 'gpt_evidence', 'palm_evidence
 
 async function report(cases, opposite, peer, arm) {
   const stats = { items: cases.length, primary: 0, own: 0, ownRescued: 0, ownRegressed: 0,
-    fused: 0, rescued: 0, regressed: 0, thirdCalls: 0, logicalCalls: 0, sharedErrors: 0 };
+    fused: 0, rescued: 0, regressed: 0, thirdCalls: 0, logicalCalls: 0, sharedErrors: 0,
+    directFormat: 0, ownRescuedVsDirectFormat: 0, ownRegressedVsDirectFormat: 0 };
   for (const row of cases) {
     const bFirst = (parseInt(row.key.slice(0, 2), 16) % 2 === 1) !== opposite;
     const view = bFirst ? '_b' : '_a', other = bFirst ? '_a' : '_b';
@@ -19,6 +20,10 @@ async function report(cases, opposite, peer, arm) {
     const result = await runExactVote(input, id => values[id] || null);
     const primary = values.primary === row.answer, own = values.third === row.answer, fused = result.answer === row.answer;
     const called = result.called.includes('third');
+    const directFormat = row['vanilla' + view] === row.answer;
+    stats.directFormat += directFormat;
+    stats.ownRescuedVsDirectFormat += own && !directFormat;
+    stats.ownRegressedVsDirectFormat += !own && directFormat;
     stats.primary += primary;
     stats.own += own;
     stats.ownRescued += own && !primary;

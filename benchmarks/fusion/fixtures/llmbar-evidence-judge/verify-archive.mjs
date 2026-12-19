@@ -10,7 +10,7 @@ const root = process.argv[2];
 if (!root) throw new Error('usage: node verify-archive.mjs <pinned-source-root>');
 const splits = ['Normal', 'Negation', 'Constraint', 'Base_10', 'Base_9'];
 const panels = { gpt: 'GPT-4/CoT', palm: 'PaLM2/CoT', repeat: 'GPT-4/Swap',
-  gpt_evidence: 'GPT-4/Metrics_Reference', palm_evidence: 'PaLM2/Metrics_Reference' };
+  gpt_evidence: 'GPT-4/Metrics_Reference', palm_evidence: 'PaLM2/Metrics_Reference', vanilla: 'GPT-4/Vanilla' };
 const hash = data => createHash('sha256').update(data).digest('hex');
 async function source(path) {
   const data = await readFile(join(root, path));
@@ -24,6 +24,10 @@ for (const [name, path] of Object.entries(panels)) {
   shapes[name] = await readJson('LLMEvaluator/evaluators/config/' + path + '.json');
 }
 assert.deepEqual(shapes.gpt[0], shapes.repeat[0]);
+const { prompt: comparisonPrompt, ...finalSettings } = shapes.gpt_evidence[2];
+const { prompt: directPrompt, ...directSettings } = shapes.vanilla[0];
+assert.notEqual(comparisonPrompt, directPrompt);
+assert.deepEqual(finalSettings, directSettings, 'matched final decoding and parser');
 
 const prompts = {};
 for (const module of shapes.gpt_evidence) {

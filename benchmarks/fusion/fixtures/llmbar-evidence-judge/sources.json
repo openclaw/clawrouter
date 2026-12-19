@@ -46,6 +46,12 @@
     "Dataset/LLMBar/Adversarial/GPTInst/dataset.json": "1002425f73c2cf54b6e6de99bce3f6c60fa2a17d13194772e37d7481c1351d42",
     "Dataset/LLMBar/Adversarial/GPTOut/dataset.json": "1ff56e520d7607750a9866a3be0f5b850392ca4477a1f69d80f32bd3e310f561",
     "Dataset/LLMBar/Adversarial/Manual/dataset.json": "0d9598769a39cdbbd265778c37e49939d41d5f76dcfb17bd75dcfa07516d3837",
-    "Dataset/LLMBar/Adversarial/Neighbor/dataset.json": "6712c7eda6342602e0bc7c06c282fa95e2110d4e741a284026a62d937f9780a0"
+    "Dataset/LLMBar/Adversarial/Neighbor/dataset.json": "6712c7eda6342602e0bc7c06c282fa95e2110d4e741a284026a62d937f9780a0",
+    "LLMEvaluator/evaluators/config/GPT-4/Vanilla.json": "2f03c7d7f06b9901b48f77b39ed338e057bea30ea2605b7d41a588cf767e8087",
+    "Dataset/CaseStudy/Normal/evaluators/GPT-4/Vanilla/result.json": "18734cda30c846e81692f6cba973fbbce51ebcd8992c54b766baa897bf78ccf6",
+    "Dataset/CaseStudy/Negation/evaluators/GPT-4/Vanilla/result.json": "88947fabb1897d67c6562f2c8e8abc208d25d8b2fdfece303c5b81f95f6df8d7",
+    "Dataset/CaseStudy/Constraint/evaluators/GPT-4/Vanilla/result.json": "351ed426ae0f73874f476fa75468694878bea9cec038e644276cc92dcf29e85a",
+    "Dataset/CaseStudy/Base_10/evaluators/GPT-4/Vanilla/result.json": "e1cf01cf13827e7b3b215d0d43dfca0b5678e89c951a98d220551f7fd2ef43f2",
+    "Dataset/CaseStudy/Base_9/evaluators/GPT-4/Vanilla/result.json": "22413a6d036411dbb657187249d41c283f17e8fbc00db6af8ab3b7dc39d3d43a"
   }
 }

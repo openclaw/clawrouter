@@ -24,6 +24,8 @@ The two GPT-4 presentations disagreed or abstained on 69 pairs and agreed incorr
 
 The five extension splits contained 315 rows. Removing one instruction already present in the main LLMBar study and two duplicate pairs left 312 distinct instructions. Input hashes determined presentation order before scoring. Base-9 arithmetic accounts for 38 of the 59 net improvements. This comparison measures candidate selection on these tasks. It uses archived 2023-era model outputs, not live generation. One of 315 raw GPT-4 reference generations reached its output limit. The archive retained it and all 630 final GPT-4 judgments ended normally. Four raw PaLM 2 checklists and eight references contained empty text. The archival PaLM 2 comparison includes their recorded outcomes and counts every requested stage.
 
+A secondary control on this same cohort used a direct GPT-4 comparison with the same decoding settings, output format and parser as the evidence judge. It scored 202/312 under both presentation orders. On the primary orientation the evidence workflow corrected 63 of these judgments and regressed two. This control was chosen after observing the original results. It evaluates the combined workflow; the final prompt wording changes and the separate contributions of the checklist and reference remain unknown. [Secondary protocol](secondary-protocol.md)
+
 ## Use the judge
 
 The opt-in helper runs three calls through the caller's model transport. Each callback returns the generated text. The result is `A` for the first candidate, `B` for the second, or `null` for an unclear final answer. A blank auxiliary result stops the workflow. The caller owns model selection, admission, token limits, timeouts and cost accounting.
