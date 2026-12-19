@@ -2,7 +2,7 @@ import json
 import unittest
 
 from build import HERE, MODELS, SEEDS
-from score import blind_policy, mix
+from score import blind_policy, fit_select, mix
 
 
 class TransferTests(unittest.TestCase):
@@ -15,6 +15,12 @@ class TransferTests(unittest.TestCase):
             self.assertEqual(len(r["accepts"]), len(MODELS))
             self.assertEqual(r["accepts"][-1], 1)
             self.assertTrue(set(r["test_seeds"]) <= set(SEEDS))
+
+    def test_fit_uses_the_shipped_cost_mode(self):
+        train = [{"id": "doc-1", "domain": "docs", "accepts": [1, 1], "costs": [2, 1]}]
+        models = ["first", "cheap"]
+        self.assertEqual(fit_select(train, models, ["docs"], None), {"docs": 0})
+        self.assertEqual(fit_select(train, models, ["docs"], 0.02), {"docs": 1})
 
     def test_exact_and_under_budget_controls(self):
         fixed = {"cheap": {"acceptable": 9, "mean_cost": 1}, "costly": {"acceptable": 7, "mean_cost": 5}}
