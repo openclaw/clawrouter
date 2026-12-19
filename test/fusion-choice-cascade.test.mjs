@@ -1,0 +1,59 @@
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import test from 'node:test';
+import { fileURLToPath } from 'node:url';
+
+const cli = fileURLToPath(new URL('../scripts/fusion-choice-cascade.mjs', import.meta.url));
+const run = (...args) => spawnSync(process.execPath, [cli, ...args], { encoding: 'utf8' });
+const jsonl = rows => rows.map(row => JSON.stringify(row)).join('\n');
+
+async function files(t) {
+  const dir = await mkdtemp(join(tmpdir(), 'fusion-choices-'));
+  t.after(() => rm(dir, { recursive: true }));
+  return [join(dir, 'pairs.jsonl'), join(dir, 'thirds.jsonl')];
+}
+
+test('sparse third answers reproduce a full vote with stable tie priority', async t => {
+  const [pairsFile, thirdsFile] = await files(t);
+  const values = ['A', 'B', 'C', null];
+  const pairs = [], thirds = [], expected = [];
+  for (const first of values) for (const second of values) for (const third of values) {
+    const id = String(pairs.length);
+    const agreed = first !== null && first === second;
+    pairs.push({ id, option_count: 3, first: first?.toLowerCase() ?? null, second });
+    if (!agreed) thirds.push({ id, third });
+    const votes = [first, second, third].filter(Boolean);
+    const majority = votes.find(v => votes.filter(x => x === v).length >= 2);
+    expected.push({ id, answer: majority ?? votes[0] ?? null, votes_used: agreed ? 2 : 3 });
+  }
+  await writeFile(pairsFile, jsonl(pairs));
+  const plan = run('plan', pairsFile);
+  assert.equal(plan.status, 0, plan.stderr);
+  assert.deepEqual(JSON.parse(plan.stdout), thirds.map(r => r.id));
+  await writeFile(thirdsFile, jsonl(thirds.reverse()));
+  const result = run('apply', pairsFile, thirdsFile);
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(result.stdout.trim().split('\n').map(line => JSON.parse(line)), expected);
+});
+
+test('invalid labels abstain and incomplete input produces no partial decisions', async t => {
+  const [pairs, thirds] = await files(t);
+  const agree = { id: 'one', option_count: 2, first: ' A ', second: 'a' };
+  const split = { id: 'two', option_count: 2, first: 'Answer A', second: 'C' };
+  await writeFile(pairs, jsonl([agree, split]));
+  await writeFile(thirds, '');
+  const missing = run('apply', pairs, thirds);
+  assert.equal(missing.status, 1);
+  assert.equal(missing.stdout, '');
+  await writeFile(thirds, jsonl([{ id: 'two', third: ' b ' }]));
+  assert.equal(JSON.parse(run('apply', pairs, thirds).stdout.trim().split('\n')[1]).answer, 'B');
+  for (const rows of [[agree, agree], [{ ...split, option_count: 11 }], [{ ...split, first: 1 }]]) {
+    await writeFile(pairs, jsonl(rows));
+    const invalid = run('plan', pairs);
+    assert.equal(invalid.status, 1);
+    assert.equal(invalid.stdout, '');
+  }
+});

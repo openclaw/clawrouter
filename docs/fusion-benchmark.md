@@ -179,6 +179,8 @@ changes routing defaults or the spend ledger.
 
 ## Fixed-choice voting experiments
 
+For a batch of aligned letter choices, the [three-model choice cascade](../benchmarks/fusion/fixtures/mmlu-pro-choice-cascade/README.md) plans which items need a third answer and applies the same exact vote to sparse results. Its large-model replay reports per-subject accuracy and call counts.
+
 `scripts/fusion-exact-vote.mjs` exports `runExactVote(panel, invoke)`. It calls
 workers sequentially and stops when the leading answer's weight exceeds every
 competitor even if all remaining workers vote against it. A rounding margin
