@@ -27,3 +27,23 @@ node route.mjs "$INPUTS" mini opus python3.9 python3.12 > predictions.jsonl 2> s
 ```
 
 The native cascade emits one SWE-bench prediction per issue and a separate selection trace. To examine individual checks, run `python3.12 observe.py "$INPUTS" django__django-11138 mini python3.9`. The replay never calls a model.
+
+## Can better source selection change the repair?
+
+We isolated one MySQL helper from issue 11138 after replaying Claude Opus 4.6's archived third turn through the fusion adviser projection. Of seven original-line strings the model went on to edit, the production excerpt contained two. A DeepSeek V4 Pro reviewer saw the public issue and an index of 24-line blocks from earlier tool replies. The reviewer named five blocks. Together with the protected latest reply they covered all seven strings. A deterministic lexical fallback filled the remaining space with one additional block of 273 characters. Using lexical ranking on the same index kept two. The [trajectory benchmark](https://github.com/openclaw/clawrouter/pull/2168) defines the line-visibility measure.
+
+We then asked DeepSeek V4 Pro to implement the MySQL timezone helper. Every request included the same public issue and method-level instruction. Only the earlier source excerpts varied. We omitted the identical latest reply from all four requests. There was one generation per arm. The parent and four saved methods produced these counts on the same inputs.
+
+| Source shown to the writer | Cross-zone times / 12 | Same-zone times / 6 | Timezone disabled / 18 |
+| --- | ---: | ---: | ---: |
+| Unmodified Django parent | 4 | 2 | 18 |
+| Production excerpts (5,747 characters) | 0 | 6 | 18 |
+| Lexically ranked excerpts (5,684) | 0 | 0 | 18 |
+| Reviewer ranking with lexical backfill (5,573) | 12 | 6 | 18 |
+| Issue alone | 12 | 6 | 18 |
+
+The production-context method read a feature flag from the operations object, where this Django revision does not define it. The lexical method called a helper absent from the MySQL operations class. The original restricted grader declined that helper call. A follow-up replay executed the saved method and observed its failure. The reviewer and issue-only methods both used the configured connection timezone.
+
+Run `python3.9 -B mysql-recall.py "$DJANGO_PARENT"` with the unmodified extracted 11138 parent and dependencies above. The script checks the source digests of the MySQL operations and base connection modules. It invokes each saved method against the actual Django operations object, evaluates its SQL with a SQLite implementation of MySQL's `CONVERT_TZ` and checks winter and summer wall-clock results against independent UTC offsets. A live MySQL server and the rest of the issue are outside this replay.
+
+The reviewer request for this boundary cost $0.002980 under the catalog tariff. The four writer requests together cost $0.010273. This case was selected after the reviewer recovered missing code. The direct writer also passed every probe, so the experiment provides no quality advantage over the single model on this method.
