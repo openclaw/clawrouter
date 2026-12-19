@@ -130,3 +130,58 @@ test('matches the format string of a percent-formatted exception without borrowi
   const unrelated = locatePythonDiagnostic({files: [{path, content}], sourceRevision, message: 'the parcel arrived in the wrong week'});
   assert.equal(unrelated.reason, 'no_match');
 });
+
+test('allocates the same line budget to traceback sites in multiple files and hands off read-only callers', () => {
+  const files = ['lib/wrapper.py', 'lib/impl.py'].map(path => ({path, content: 'pass\r\n'.repeat(40)}));
+  files[0].content += 'outsideSelectedWindow'.repeat(3500);
+  const policy = {files, sourceRevision, readOnlyPaths: ['lib/wrapper.py']};
+  const frames = [{path: 'runner.py', line: 2}, {path: 'lib/wrapper.py', line: 16}, {path: 'lib/impl.py', line: 25}];
+  const found = locatePythonDiagnostic({...policy, message: '', frames, maxLines: 8});
+  assert.equal(found.evidence, 'traceback');
+  assert.deepEqual(found.selectors, ['lib/impl.py:24-27', 'lib/wrapper.py:15-18']);
+  const discovery = new SourceDiscovery(policy);
+  const selection = discovery.execute({action: 'select', editPaths: ['lib/impl.py'], readOnlyPaths: policy.readOnlyPaths, selectors: found.selectors});
+  assert.deepEqual(selection.sourceHashes, found.sourceHashes);
+  assert.equal(selection.sourceManifestSha256, found.sourceManifestSha256);
+  const plan = createDiscoveryRepairPlan({...policy, selection, workerModel: 'fixture/writer', readOnlyContext: 'selected-windows'});
+  assert.deepEqual(plan.workers[0].sourceWindows, [{startLine: 24, endLine: 27}]);
+  assert.equal(plan.contextFiles[0].path, 'lib/wrapper.py');
+  assert.match(plan.contextFiles[0].content, /15\|pass/);
+  assert.doesNotMatch(plan.contextFiles[0].content, /outsideSelectedWindow/);
+});
+
+test('deduplicates recursion and overlapping context, prioritizing the three innermost distinct frames', () => {
+  const files = [{path, content: 'pass\n'.repeat(100)}];
+  const frames = [1, 60, 18, 19, 19, 60].map(line => ({path, line}));
+  const found = locatePythonDiagnostic({files, sourceRevision, message: '', frames, maxLines: 9});
+  assert.equal(found.path, path);
+  assert.equal(found.sourceHashes[path], found.sourceSha256);
+  assert.equal(found.selectors.length, 2);
+  const selection = new SourceDiscovery({files, sourceRevision}).execute({action: 'select', editPaths: [path], selectors: found.selectors});
+  const spans = selection.sourceWindows;
+  assert.equal(spans.reduce((sum, {startLine, endLine}) => sum + endLine - startLine + 1, 0), 9);
+  for (const line of [18, 19, 60]) assert.ok(spans.some(w => w.startLine <= line && line <= w.endLine));
+  assert.ok(spans.every(w => w.startLine > 1));
+});
+
+test('preserves every selected frame under the byte and line budgets or abstains', () => {
+  const files = [{path, content: 'outer\n' + 'é'.repeat(510) + '\ninner'}];
+  const locate = (lines, options = {}) => locatePythonDiagnostic({files, sourceRevision, message: '',
+    frames: lines.map(line => ({path, line})), maxSelectedBytes: 1024, ...options});
+  assert.deepEqual(locate([1, 3]).selectors, [path + ':1-1', path + ':3-3']);
+  assert.deepEqual(locate([2, 3]).selectors, []);
+  assert.equal(locate([2, 3]).reason, 'byte_budget');
+  assert.equal(locate([1, 3], {maxLines: 1}).reason, 'line_budget');
+  assert.equal(locate([4]).reason, 'frame_out_of_range');
+  assert.equal(locate([1], {files: [{path, content: 'one\rtwo'}]}).reason, 'unsupported_line_endings');
+});
+
+test('unrelated frames fall back to literal evidence and malformed frames cannot select a source', () => {
+  const policy = {files, sourceRevision, message};
+  const original = locatePythonDiagnostic(policy);
+  assert.deepEqual(locatePythonDiagnostic({...policy, frames: [{path: '/other/encoder.py', line: 1}]}), original);
+  assert.deepEqual(locatePythonDiagnostic({...policy, frames: []}), original);
+  for (const frames of [null, ['encoder.py:1'], [{path, line: 0}], [undefined], new Array(1025)]) {
+    assert.throws(() => locatePythonDiagnostic({...policy, frames}), /invalid_python_traceback_frames/);
+  }
+});
