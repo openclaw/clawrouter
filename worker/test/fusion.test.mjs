@@ -63,6 +63,18 @@ test("bounded adviser context preserves the task at the start of a long user mes
   assert.deepEqual(original, unchanged);
 });
 
+test("adviser requests retain the user's task after a large tool reply", () => {
+  const config = normalizeFusionConfig({ maxInputChars: 1000 });
+  const request = { role: "user", content: "Find the total for March." };
+  const tool = { role: "tool", content: "rows\n" + "x".repeat(1500) + "\nlast row" };
+  const original = { messages: [request, tool] };
+  const body = buildAdviserBody(original, "local/worker", config, 0);
+  assert.deepEqual(body.messages[1], request);
+  assert.ok(body.messages[2].content.endsWith("last row"));
+  assert.equal(body.messages[2].content.length + request.content.length, config.maxInputChars);
+  assert.deepEqual(buildAggregatorBody(original, config, []).messages, [request, tool]);
+});
+
 test("bounded adviser history retains recent messages and stays within the shared budget", () => {
   const messages = [
     { role: "user", content: "TASK: maintain compatibility.\n" + "x".repeat(1000) + "\nSOURCE END" },

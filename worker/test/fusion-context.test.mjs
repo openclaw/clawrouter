@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { boundedFusionText, hasFusionText } from "../../shared/fusion-context.ts";
+import { boundedAdviserHistory, boundedFusionText, hasFusionText } from "../../shared/fusion-context.ts";
 
 test("adviser context needs nonblank text rather than media or tools alone", () => {
   for (const messages of [[], [{ content: null }], [{ content: " \n\t" }], [{ content: [null, 1,
@@ -58,5 +58,70 @@ test("every truncation boundary preserves valid supplementary characters", () =>
       assert.ok(result.length <= budget);
       assert.ok(result.isWellFormed(), `invalid Unicode at budget ${budget}`);
     }
+  }
+});
+
+test("a tool continuation keeps its most recent user request and bounded tool evidence", () => {
+  for (const role of ["tool", "function"]) {
+    const request = { role: "user", content: "Compare the two dates." };
+    const tool = { role, content: "start of file\n" + "x".repeat(2000) + "\nend of file" };
+    const history = [{ role: "user", content: "A previous request." }, request,
+      { role: "assistant", content: null }, tool];
+    const selected = boundedAdviserHistory(history, 1000);
+    assert.deepEqual(selected[0], request);
+    assert.equal(selected.length, 2);
+    assert.equal(selected[1].role, "user");
+    assert.ok(selected[1].content.startsWith("[Tool result]\nstart of file"));
+    assert.ok(selected[1].content.endsWith("end of file"));
+    assert.equal(selected[1].content.length + request.content.length, 1000);
+  }
+});
+
+test("competing oversized task and tool messages each retain their beginning and end", () => {
+  const request = "TASK: " + "🦊".repeat(800) + " requirements";
+  const result = "REPORT: " + "🦊".repeat(800) + " findings";
+  const selected = boundedAdviserHistory([
+    { role: "user", content: [{ type: "text", text: request }] },
+    { role: "tool", content: result },
+  ], 1000);
+  assert.equal(selected.length, 2);
+  assert.equal(selected[0].content, boundedFusionText(request, 1000 - selected[1].content.length));
+  assert.equal(selected[1].content, "[Tool result]\n" + boundedFusionText(result, 500 - "[Tool result]\n".length));
+  assert.ok(selected.every(v => v.content.isWellFormed()));
+});
+
+test("a later media-only request supersedes the previous text task", () => {
+  const tool = { role: "tool", content: "x".repeat(1200) };
+  for (const content of [null, "  ", [{ type: "image_url", image_url: { url: "https://images.example/fixture" } }]]) {
+    const history = [{ role: "user", content: "old task" }, { role: "user", content }, tool];
+    assert.deepEqual(boundedAdviserHistory(history, 1000), [
+      { role: "user", content: "[Tool result]\n" + boundedFusionText(tool.content, 1000 - "[Tool result]\n".length) },
+    ]);
+  }
+});
+
+test("fitting tool history keeps message order, role normalization and text parts", () => {
+  const history = [
+    { role: "developer", content: "instructions" }, { role: "user", content: "task" },
+    { role: "assistant", content: null },
+    { role: "function", content: [{ text: "first" }, { text: "second" }] },
+    { role: "tool", content: "last" },
+  ];
+  assert.deepEqual(boundedAdviserHistory(history, 1000), [
+    { role: "system", content: "instructions" }, { role: "user", content: "task" },
+    { role: "user", content: "[Tool result]\nfirst\nsecond" }, { role: "user", content: "[Tool result]\nlast" },
+  ]);
+});
+
+test("a partial older tool reply always has room for its label and some payload", () => {
+  const label = "[Tool result]\n";
+  const request = { role: "user", content: "q".repeat(500) };
+  for (const room of [6, label.length, label.length + 1]) {
+    const recent = { role: "tool", content: "z".repeat(500 - room - label.length) };
+    const older = { role: "function", content: "abcdef".repeat(100) };
+    const result = boundedAdviserHistory([request, older, recent], 1000);
+    const expected = [request, { role: "user", content: label + recent.content }];
+    if (room > label.length) expected.splice(1, 0, { role: "user", content: label + "f" });
+    assert.deepEqual(result, expected);
   }
 });

@@ -1,6 +1,6 @@
 import type { FusionConfig } from "../shared/contracts.ts";
 import { fusionAdviserModels } from "../shared/fusion-strategy.ts";
-import { boundedFusionText } from "../shared/fusion-context.ts";
+import { boundedAdviserHistory, fusionContentText } from "../shared/fusion-context.ts";
 import { assessModelRequest } from "../shared/model-request-parameters.ts";
 import type { CompiledEndpoint, CompiledModel } from "./types.ts";
 import { HttpError } from "./http-error.ts";
@@ -282,26 +282,7 @@ export function buildFusionReservationProposals(config: FusionConfig): FusionPro
 export function buildLocalMessages(messages: ChatMessage[], maxInputChars: number): ChatMessage[] {
   // Local adviser normalization cannot materialize an unadmitted input graph.
   admitLocalMessages(messages);
-  const normalized = messages.flatMap((message) => {
-    const content = contentText(message.content);
-    if (!content) return [];
-    if (message.role === "tool" || message.role === "function") return [{ role: "user", content: `[Tool result]\n${content}` }];
-    if (message.role === "developer") return [{ role: "system", content }];
-    if (["system", "user", "assistant"].includes(message.role)) return [{ role: message.role, content }];
-    return [{ role: "user", content }];
-  });
-  const selected: ChatMessage[] = [];
-  let remaining = maxInputChars;
-  for (let index = normalized.length - 1; index >= 0 && remaining > 0; index--) {
-    const message = normalized[index];
-    if (!message) continue;
-    const content = String(message.content);
-    const bounded = boundedFusionText(content, remaining);
-    if (!bounded) continue;
-    selected.unshift({ ...message, content: bounded });
-    remaining -= bounded.length;
-  }
-  return selected;
+  return boundedAdviserHistory(messages, maxInputChars);
 }
 
 function admitLocalMessages(messages: ChatMessage[]): void {
@@ -359,13 +340,7 @@ function completionText(value: unknown): string {
   const message = choice.message;
   if (!message || typeof message !== "object" || message.refusal != null || message.function_call != null
     || message.tool_calls != null && (!Array.isArray(message.tool_calls) || message.tool_calls.length)) return "";
-  return contentText(message.content);
-}
-
-function contentText(content: unknown): string {
-  if (typeof content === "string") return content;
-  if (!Array.isArray(content)) return "";
-  return content.flatMap((part) => part && typeof part === "object" && typeof (part as { text?: unknown }).text === "string" ? [(part as { text: string }).text] : []).join("\n");
+  return fusionContentText(message.content);
 }
 
 function uniqueModels(models: unknown): string[] {
