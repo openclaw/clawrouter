@@ -1,0 +1,41 @@
+{
+  "caller": {
+    "unambiguous": [
+      "original",
+      "keep-string",
+      "type-ref",
+      "mixed",
+      "inherited",
+      "hold-ref",
+      "hold-inherited",
+      "property-allOf",
+      "integer-in-allOf-subschema",
+      "const",
+      "boolean",
+      "fraction",
+      "hold-property-allOf",
+      "hold-composed-inline",
+      "hold-const"
+    ],
+    "overlapping": [
+      "no-enum",
+      "ref-no-enum",
+      "property-allOf-no-enum",
+      "hold-ref-no-enum",
+      "hold-property-allOf-no-enum"
+    ]
+  },
+  "matched": {
+    "unambiguous": [
+      "inline-allOf/integer",
+      "inline-allOf/string",
+      "ref-no-enum/integer",
+      "ref-no-enum/string",
+      "allOf-ref-no-enum/integer",
+      "allOf-ref-no-enum/string",
+      "inline-enum/integer",
+      "inline-enum/string"
+    ],
+    "overlapping": []
+  }
+}

@@ -49,3 +49,5 @@ Dropping one repository at a time left the mixed ceiling 2.66–4.13 percentage 
 [Replay frontier repairs through mypy and Chromium](../swe-rebench-consumers/README.md)
 
 [When workers report passing tests on competing frontier patches](terminal-outcomes.md)
+
+[Frontier revisions on generated Pydantic callers](../swe-rebench-discriminator/README.md)

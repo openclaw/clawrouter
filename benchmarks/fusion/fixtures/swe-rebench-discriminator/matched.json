@@ -1,0 +1,290 @@
+{
+  "parent": [
+    "allOf-ref-no-enum/string",
+    "inline-allOf/string",
+    "inline-enum/string",
+    "ref-no-enum/string"
+  ],
+  "reference": [
+    "allOf-ref-no-enum/string",
+    "inline-allOf/string",
+    "inline-enum/integer",
+    "inline-enum/string",
+    "ref-no-enum/string"
+  ],
+  "O0": [
+    "allOf-ref-no-enum/string",
+    "inline-allOf/string",
+    "inline-enum/integer",
+    "inline-enum/string",
+    "ref-no-enum/string"
+  ],
+  "O1": [
+    "allOf-ref-no-enum/string",
+    "inline-allOf/string",
+    "inline-enum/integer",
+    "inline-enum/string",
+    "ref-no-enum/string"
+  ],
+  "O2": [
+    "allOf-ref-no-enum/string",
+    "inline-allOf/string",
+    "inline-enum/integer",
+    "inline-enum/string",
+    "ref-no-enum/string"
+  ],
+  "O3": [
+    "allOf-ref-no-enum/string",
+    "inline-allOf/string",
+    "inline-enum/integer",
+    "inline-enum/string",
+    "ref-no-enum/string"
+  ],
+  "O4": [
+    "allOf-ref-no-enum/string",
+    "inline-allOf/string",
+    "inline-enum/integer",
+    "inline-enum/string",
+    "ref-no-enum/string"
+  ],
+  "S0": [
+    "allOf-ref-no-enum/string",
+    "inline-allOf/string",
+    "inline-enum/integer",
+    "inline-enum/string",
+    "ref-no-enum/string"
+  ],
+  "S1": [
+    "allOf-ref-no-enum/string",
+    "inline-allOf/string",
+    "inline-enum/integer",
+    "inline-enum/string",
+    "ref-no-enum/string"
+  ],
+  "S2": [
+    "allOf-ref-no-enum/string",
+    "inline-allOf/string",
+    "inline-enum/integer",
+    "inline-enum/string",
+    "ref-no-enum/string"
+  ],
+  "S3": [
+    "allOf-ref-no-enum/string",
+    "inline-allOf/string",
+    "inline-enum/integer",
+    "inline-enum/string",
+    "ref-no-enum/string"
+  ],
+  "S4": [
+    "allOf-ref-no-enum/string",
+    "inline-allOf/string",
+    "inline-enum/integer",
+    "inline-enum/string",
+    "ref-no-enum/string"
+  ],
+  "handoff/directA": [
+    "allOf-ref-no-enum/integer",
+    "allOf-ref-no-enum/string",
+    "inline-allOf/string",
+    "inline-enum/integer",
+    "inline-enum/string",
+    "ref-no-enum/integer",
+    "ref-no-enum/string"
+  ],
+  "handoff/directB": [
+    "allOf-ref-no-enum/integer",
+    "allOf-ref-no-enum/string",
+    "inline-allOf/string",
+    "inline-enum/integer",
+    "inline-enum/string",
+    "ref-no-enum/integer",
+    "ref-no-enum/string"
+  ],
+  "handoff/evidence": [
+    "allOf-ref-no-enum/integer",
+    "allOf-ref-no-enum/string",
+    "inline-allOf/string",
+    "inline-enum/integer",
+    "inline-enum/string",
+    "ref-no-enum/integer",
+    "ref-no-enum/string"
+  ],
+  "handoff/mixed": [
+    "allOf-ref-no-enum/integer",
+    "allOf-ref-no-enum/string",
+    "inline-allOf/string",
+    "inline-enum/integer",
+    "inline-enum/string",
+    "ref-no-enum/integer",
+    "ref-no-enum/string"
+  ],
+  "handoff/same": [
+    "allOf-ref-no-enum/integer",
+    "allOf-ref-no-enum/string",
+    "inline-allOf/string",
+    "inline-enum/integer",
+    "inline-enum/string",
+    "ref-no-enum/integer",
+    "ref-no-enum/string"
+  ],
+  "retrieval/limited": [
+    "allOf-ref-no-enum/integer",
+    "allOf-ref-no-enum/string",
+    "inline-allOf/integer",
+    "inline-allOf/string",
+    "inline-enum/integer",
+    "inline-enum/string",
+    "ref-no-enum/integer",
+    "ref-no-enum/string"
+  ],
+  "retrieval/expandedA": [
+    "allOf-ref-no-enum/integer",
+    "allOf-ref-no-enum/string",
+    "inline-allOf/integer",
+    "inline-allOf/string",
+    "inline-enum/integer",
+    "inline-enum/string",
+    "ref-no-enum/integer",
+    "ref-no-enum/string"
+  ],
+  "retrieval/expandedB": [
+    "allOf-ref-no-enum/integer",
+    "allOf-ref-no-enum/string",
+    "inline-allOf/integer",
+    "inline-allOf/string",
+    "inline-enum/integer",
+    "inline-enum/string",
+    "ref-no-enum/integer",
+    "ref-no-enum/string"
+  ],
+  "retrieval/mixed": [
+    "allOf-ref-no-enum/integer",
+    "allOf-ref-no-enum/string",
+    "inline-allOf/integer",
+    "inline-allOf/string",
+    "inline-enum/integer",
+    "inline-enum/string",
+    "ref-no-enum/integer",
+    "ref-no-enum/string"
+  ],
+  "compose/6842849de568": [
+    "allOf-ref-no-enum/integer",
+    "allOf-ref-no-enum/string",
+    "inline-allOf/integer",
+    "inline-allOf/string",
+    "inline-enum/integer",
+    "inline-enum/string",
+    "ref-no-enum/integer",
+    "ref-no-enum/string"
+  ],
+  "compose/a38d83412794": [
+    "allOf-ref-no-enum/integer",
+    "allOf-ref-no-enum/string",
+    "inline-allOf/integer",
+    "inline-allOf/string",
+    "inline-enum/integer",
+    "inline-enum/string",
+    "ref-no-enum/integer",
+    "ref-no-enum/string"
+  ],
+  "compose/1de44612e519": [
+    "allOf-ref-no-enum/integer",
+    "allOf-ref-no-enum/string",
+    "inline-allOf/integer",
+    "inline-allOf/string",
+    "inline-enum/integer",
+    "inline-enum/string",
+    "ref-no-enum/integer",
+    "ref-no-enum/string"
+  ],
+  "compose/3af12c0ccc22": [
+    "allOf-ref-no-enum/integer",
+    "allOf-ref-no-enum/string",
+    "inline-allOf/integer",
+    "inline-allOf/string",
+    "inline-enum/integer",
+    "inline-enum/string",
+    "ref-no-enum/integer",
+    "ref-no-enum/string"
+  ],
+  "compose/7c0d6badec46": [
+    "allOf-ref-no-enum/integer",
+    "allOf-ref-no-enum/string",
+    "inline-allOf/integer",
+    "inline-allOf/string",
+    "inline-enum/integer",
+    "inline-enum/string",
+    "ref-no-enum/integer",
+    "ref-no-enum/string"
+  ],
+  "compose/39420cd8e8c3": [
+    "allOf-ref-no-enum/integer",
+    "allOf-ref-no-enum/string",
+    "inline-allOf/integer",
+    "inline-allOf/string",
+    "inline-enum/integer",
+    "inline-enum/string",
+    "ref-no-enum/integer",
+    "ref-no-enum/string"
+  ],
+  "compose/4876e4823733": [
+    "allOf-ref-no-enum/integer",
+    "allOf-ref-no-enum/string",
+    "inline-allOf/integer",
+    "inline-allOf/string",
+    "inline-enum/integer",
+    "inline-enum/string",
+    "ref-no-enum/integer",
+    "ref-no-enum/string"
+  ],
+  "compose/08477da21fc7": [
+    "allOf-ref-no-enum/integer",
+    "allOf-ref-no-enum/string",
+    "inline-allOf/integer",
+    "inline-allOf/string",
+    "inline-enum/integer",
+    "inline-enum/string",
+    "ref-no-enum/integer",
+    "ref-no-enum/string"
+  ],
+  "compose/ba0ed74be605": [
+    "allOf-ref-no-enum/integer",
+    "allOf-ref-no-enum/string",
+    "inline-allOf/integer",
+    "inline-allOf/string",
+    "inline-enum/integer",
+    "inline-enum/string",
+    "ref-no-enum/integer",
+    "ref-no-enum/string"
+  ],
+  "compose/549084e58e92": [
+    "allOf-ref-no-enum/integer",
+    "allOf-ref-no-enum/string",
+    "inline-allOf/integer",
+    "inline-allOf/string",
+    "inline-enum/integer",
+    "inline-enum/string",
+    "ref-no-enum/integer",
+    "ref-no-enum/string"
+  ],
+  "compose/fd674ab80772": [
+    "allOf-ref-no-enum/integer",
+    "allOf-ref-no-enum/string",
+    "inline-allOf/integer",
+    "inline-allOf/string",
+    "inline-enum/integer",
+    "inline-enum/string",
+    "ref-no-enum/integer",
+    "ref-no-enum/string"
+  ],
+  "compose/bd9d6ea2be41": [
+    "allOf-ref-no-enum/integer",
+    "allOf-ref-no-enum/string",
+    "inline-allOf/integer",
+    "inline-allOf/string",
+    "inline-enum/integer",
+    "inline-enum/string",
+    "ref-no-enum/integer",
+    "ref-no-enum/string"
+  ]
+}

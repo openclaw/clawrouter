@@ -1,0 +1,292 @@
+{
+  "parent": {
+    "targets": 0,
+    "preservation": 309,
+    "failed": [
+      "tests/main/openapi/test_main_openapi.py::test_main_openapi_discriminator_integer_mapping",
+      "tests/main/openapi/test_main_openapi.py::test_main_openapi_discriminator_integer_no_mapping",
+      "tests/main/openapi/test_main_openapi.py::test_main_openapi_discriminator_integer_no_mapping_literal",
+      "tests/main/openapi/test_main_openapi.py::test_main_openapi_discriminator_partial_mapping"
+    ],
+    "partialMappingGeneratorExit": 2
+  },
+  "reference": {
+    "targets": 4,
+    "preservation": 309,
+    "failed": [],
+    "partialMappingGeneratorExit": 0
+  },
+  "handoff/directA": {
+    "targets": 3,
+    "preservation": 308,
+    "failed": [
+      "tests/main/openapi/test_main_openapi.py::test_main_openapi_discriminator[discriminator_without_mapping.yaml-without_mapping.py]",
+      "tests/main/openapi/test_main_openapi.py::test_main_openapi_discriminator_partial_mapping"
+    ],
+    "partialMappingGeneratorExit": 2
+  },
+  "handoff/directB": {
+    "targets": 3,
+    "preservation": 308,
+    "failed": [
+      "tests/main/openapi/test_main_openapi.py::test_main_openapi_discriminator[discriminator_without_mapping.yaml-without_mapping.py]",
+      "tests/main/openapi/test_main_openapi.py::test_main_openapi_discriminator_partial_mapping"
+    ],
+    "partialMappingGeneratorExit": 2
+  },
+  "handoff/evidence": {
+    "targets": 3,
+    "preservation": 309,
+    "failed": [
+      "tests/main/openapi/test_main_openapi.py::test_main_openapi_discriminator_partial_mapping"
+    ],
+    "partialMappingGeneratorExit": 2
+  },
+  "handoff/mixed": {
+    "targets": 3,
+    "preservation": 309,
+    "failed": [
+      "tests/main/openapi/test_main_openapi.py::test_main_openapi_discriminator_partial_mapping"
+    ],
+    "partialMappingGeneratorExit": 2
+  },
+  "handoff/same": {
+    "targets": 3,
+    "preservation": 309,
+    "failed": [
+      "tests/main/openapi/test_main_openapi.py::test_main_openapi_discriminator_partial_mapping"
+    ],
+    "partialMappingGeneratorExit": 2
+  },
+  "O0": {
+    "targets": 3,
+    "preservation": 309,
+    "failed": [
+      "tests/main/openapi/test_main_openapi.py::test_main_openapi_discriminator_partial_mapping"
+    ],
+    "partialMappingGeneratorExit": 2
+  },
+  "O1": {
+    "targets": 3,
+    "preservation": 309,
+    "failed": [
+      "tests/main/openapi/test_main_openapi.py::test_main_openapi_discriminator_partial_mapping"
+    ],
+    "partialMappingGeneratorExit": 2
+  },
+  "S1": {
+    "targets": 3,
+    "preservation": 309,
+    "failed": [
+      "tests/main/openapi/test_main_openapi.py::test_main_openapi_discriminator_partial_mapping"
+    ],
+    "partialMappingGeneratorExit": 2
+  },
+  "O2": {
+    "targets": 2,
+    "preservation": 309,
+    "failed": [
+      "tests/main/openapi/test_main_openapi.py::test_main_openapi_discriminator_integer_no_mapping_literal",
+      "tests/main/openapi/test_main_openapi.py::test_main_openapi_discriminator_partial_mapping"
+    ],
+    "partialMappingGeneratorExit": 2
+  },
+  "O3": {
+    "targets": 3,
+    "preservation": 309,
+    "failed": [
+      "tests/main/openapi/test_main_openapi.py::test_main_openapi_discriminator_partial_mapping"
+    ],
+    "partialMappingGeneratorExit": 2
+  },
+  "O4": {
+    "targets": 3,
+    "preservation": 309,
+    "failed": [
+      "tests/main/openapi/test_main_openapi.py::test_main_openapi_discriminator_partial_mapping"
+    ],
+    "partialMappingGeneratorExit": 2
+  },
+  "S0": {
+    "targets": 3,
+    "preservation": 309,
+    "failed": [
+      "tests/main/openapi/test_main_openapi.py::test_main_openapi_discriminator_partial_mapping"
+    ],
+    "partialMappingGeneratorExit": 2
+  },
+  "S2": {
+    "targets": 3,
+    "preservation": 309,
+    "failed": [
+      "tests/main/openapi/test_main_openapi.py::test_main_openapi_discriminator_partial_mapping"
+    ],
+    "partialMappingGeneratorExit": 2
+  },
+  "S3": {
+    "targets": 3,
+    "preservation": 309,
+    "failed": [
+      "tests/main/openapi/test_main_openapi.py::test_main_openapi_discriminator_partial_mapping"
+    ],
+    "partialMappingGeneratorExit": 2
+  },
+  "S4": {
+    "targets": 3,
+    "preservation": 309,
+    "failed": [
+      "tests/main/openapi/test_main_openapi.py::test_main_openapi_discriminator_partial_mapping"
+    ],
+    "partialMappingGeneratorExit": 2
+  },
+  "retrieval/limited": {
+    "targets": 3,
+    "preservation": 308,
+    "failed": [
+      "tests/main/openapi/test_main_openapi.py::test_main_openapi_discriminator[discriminator_without_mapping.yaml-without_mapping.py]",
+      "tests/main/openapi/test_main_openapi.py::test_main_openapi_discriminator_partial_mapping"
+    ],
+    "partialMappingGeneratorExit": 2
+  },
+  "retrieval/expandedA": {
+    "targets": 3,
+    "preservation": 307,
+    "failed": [
+      "tests/main/openapi/test_main_openapi.py::test_main_openapi_allof_with_required_inherited_edge_cases",
+      "tests/main/openapi/test_main_openapi.py::test_main_openapi_discriminator[discriminator_without_mapping.yaml-without_mapping.py]",
+      "tests/main/openapi/test_main_openapi.py::test_main_openapi_discriminator_partial_mapping"
+    ],
+    "partialMappingGeneratorExit": 2
+  },
+  "retrieval/expandedB": {
+    "targets": 3,
+    "preservation": 307,
+    "failed": [
+      "tests/main/openapi/test_main_openapi.py::test_main_openapi_allof_with_required_inherited_edge_cases",
+      "tests/main/openapi/test_main_openapi.py::test_main_openapi_discriminator[discriminator_without_mapping.yaml-without_mapping.py]",
+      "tests/main/openapi/test_main_openapi.py::test_main_openapi_discriminator_partial_mapping"
+    ],
+    "partialMappingGeneratorExit": 2
+  },
+  "retrieval/mixed": {
+    "targets": 3,
+    "preservation": 307,
+    "failed": [
+      "tests/main/openapi/test_main_openapi.py::test_main_openapi_allof_with_required_inherited_edge_cases",
+      "tests/main/openapi/test_main_openapi.py::test_main_openapi_discriminator[discriminator_without_mapping.yaml-without_mapping.py]",
+      "tests/main/openapi/test_main_openapi.py::test_main_openapi_discriminator_partial_mapping"
+    ],
+    "partialMappingGeneratorExit": 2
+  },
+  "compose/6842849de568": {
+    "targets": 3,
+    "preservation": 307,
+    "failed": [
+      "tests/main/openapi/test_main_openapi.py::test_main_openapi_allof_with_required_inherited_edge_cases",
+      "tests/main/openapi/test_main_openapi.py::test_main_openapi_discriminator[discriminator_without_mapping.yaml-without_mapping.py]",
+      "tests/main/openapi/test_main_openapi.py::test_main_openapi_discriminator_partial_mapping"
+    ],
+    "partialMappingGeneratorExit": 2
+  },
+  "compose/a38d83412794": {
+    "targets": 3,
+    "preservation": 307,
+    "failed": [
+      "tests/main/openapi/test_main_openapi.py::test_main_openapi_allof_with_required_inherited_edge_cases",
+      "tests/main/openapi/test_main_openapi.py::test_main_openapi_discriminator[discriminator_without_mapping.yaml-without_mapping.py]",
+      "tests/main/openapi/test_main_openapi.py::test_main_openapi_discriminator_partial_mapping"
+    ],
+    "partialMappingGeneratorExit": 2
+  },
+  "compose/1de44612e519": {
+    "targets": 3,
+    "preservation": 307,
+    "failed": [
+      "tests/main/openapi/test_main_openapi.py::test_main_openapi_allof_with_required_inherited_edge_cases",
+      "tests/main/openapi/test_main_openapi.py::test_main_openapi_discriminator[discriminator_without_mapping.yaml-without_mapping.py]",
+      "tests/main/openapi/test_main_openapi.py::test_main_openapi_discriminator_partial_mapping"
+    ],
+    "partialMappingGeneratorExit": 2
+  },
+  "compose/3af12c0ccc22": {
+    "targets": 3,
+    "preservation": 308,
+    "failed": [
+      "tests/main/openapi/test_main_openapi.py::test_main_openapi_allof_with_required_inherited_edge_cases",
+      "tests/main/openapi/test_main_openapi.py::test_main_openapi_discriminator_partial_mapping"
+    ],
+    "partialMappingGeneratorExit": 2
+  },
+  "compose/7c0d6badec46": {
+    "targets": 3,
+    "preservation": 308,
+    "failed": [
+      "tests/main/openapi/test_main_openapi.py::test_main_openapi_allof_with_required_inherited_edge_cases",
+      "tests/main/openapi/test_main_openapi.py::test_main_openapi_discriminator_partial_mapping"
+    ],
+    "partialMappingGeneratorExit": 2
+  },
+  "compose/39420cd8e8c3": {
+    "targets": 3,
+    "preservation": 308,
+    "failed": [
+      "tests/main/openapi/test_main_openapi.py::test_main_openapi_allof_with_required_inherited_edge_cases",
+      "tests/main/openapi/test_main_openapi.py::test_main_openapi_discriminator_partial_mapping"
+    ],
+    "partialMappingGeneratorExit": 2
+  },
+  "compose/4876e4823733": {
+    "targets": 3,
+    "preservation": 308,
+    "failed": [
+      "tests/main/openapi/test_main_openapi.py::test_main_openapi_allof_with_required_inherited_edge_cases",
+      "tests/main/openapi/test_main_openapi.py::test_main_openapi_discriminator_partial_mapping"
+    ],
+    "partialMappingGeneratorExit": 2
+  },
+  "compose/08477da21fc7": {
+    "targets": 3,
+    "preservation": 308,
+    "failed": [
+      "tests/main/openapi/test_main_openapi.py::test_main_openapi_allof_with_required_inherited_edge_cases",
+      "tests/main/openapi/test_main_openapi.py::test_main_openapi_discriminator_partial_mapping"
+    ],
+    "partialMappingGeneratorExit": 2
+  },
+  "compose/ba0ed74be605": {
+    "targets": 3,
+    "preservation": 308,
+    "failed": [
+      "tests/main/openapi/test_main_openapi.py::test_main_openapi_allof_with_required_inherited_edge_cases",
+      "tests/main/openapi/test_main_openapi.py::test_main_openapi_discriminator_partial_mapping"
+    ],
+    "partialMappingGeneratorExit": 2
+  },
+  "compose/549084e58e92": {
+    "targets": 3,
+    "preservation": 308,
+    "failed": [
+      "tests/main/openapi/test_main_openapi.py::test_main_openapi_allof_with_required_inherited_edge_cases",
+      "tests/main/openapi/test_main_openapi.py::test_main_openapi_discriminator_partial_mapping"
+    ],
+    "partialMappingGeneratorExit": 2
+  },
+  "compose/fd674ab80772": {
+    "targets": 3,
+    "preservation": 308,
+    "failed": [
+      "tests/main/openapi/test_main_openapi.py::test_main_openapi_allof_with_required_inherited_edge_cases",
+      "tests/main/openapi/test_main_openapi.py::test_main_openapi_discriminator_partial_mapping"
+    ],
+    "partialMappingGeneratorExit": 2
+  },
+  "compose/bd9d6ea2be41": {
+    "targets": 3,
+    "preservation": 308,
+    "failed": [
+      "tests/main/openapi/test_main_openapi.py::test_main_openapi_allof_with_required_inherited_edge_cases",
+      "tests/main/openapi/test_main_openapi.py::test_main_openapi_discriminator_partial_mapping"
+    ],
+    "partialMappingGeneratorExit": 2
+  }
+}

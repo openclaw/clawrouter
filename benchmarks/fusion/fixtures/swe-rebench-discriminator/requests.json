@@ -1,0 +1,445 @@
+{
+  "issue_sha256": "528738c23d3d0c438680a4fdb6d529721b2460c728fb1aed00fe36c7a8316e30",
+  "stages": {
+    "handoff": {
+      "source": [
+        {
+          "path": "src/datamodel_code_generator/parser/base.py",
+          "start": 465,
+          "lines": 16,
+          "sha256": "0f780000a642fb60b0cb2aade93cf27ff062dfc7596ee3538efb31682d4cab3b"
+        },
+        {
+          "path": "src/datamodel_code_generator/parser/base.py",
+          "start": 1517,
+          "lines": 302,
+          "sha256": "01c5f4be5cdf1ed3aa3272bf7b122323f6c49b0a403ccbf9af674090beb3b8dd"
+        },
+        {
+          "path": "src/datamodel_code_generator/model/base.py",
+          "start": 138,
+          "lines": 31,
+          "sha256": "ed1144bd9eb700f8fb8d41df33cd45363c29f1f211f04720cafd248aad6059bd"
+        },
+        {
+          "path": "src/datamodel_code_generator/model/base.py",
+          "start": 585,
+          "lines": 61,
+          "sha256": "ad9da428bc661c128bb6628346e396985191fbfe4249de6a46a349b0be9d934e"
+        },
+        {
+          "path": "src/datamodel_code_generator/types.py",
+          "start": 383,
+          "lines": 62,
+          "sha256": "31efacdced9f95428d76710d19911c71ec072fb27f22e64b4dc1ec67f04a8656"
+        },
+        {
+          "path": "src/datamodel_code_generator/model/pydantic_v2/root_model.py",
+          "start": 1,
+          "lines": 45,
+          "sha256": "40bca6cbceff55cf80bd134dfad701b54a8f1415f57ec5479300068c8301cef0"
+        }
+      ],
+      "additional": [],
+      "witness": {
+        "schema": {
+          "openapi": "3.0.3",
+          "info": {
+            "title": "Minimal Integer Discriminator",
+            "version": "1.0.0"
+          },
+          "paths": {},
+          "components": {
+            "schemas": {
+              "Base": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/Foo"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Bar"
+                  }
+                ],
+                "discriminator": {
+                  "propertyName": "kind",
+                  "mapping": {
+                    "1": "#/components/schemas/Foo",
+                    "2": "#/components/schemas/Bar"
+                  }
+                }
+              },
+              "Foo": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "$ref": "#/components/schemas/FooTag"
+                  }
+                },
+                "required": [
+                  "kind"
+                ]
+              },
+              "Bar": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "$ref": "#/components/schemas/BarTag"
+                  }
+                },
+                "required": [
+                  "kind"
+                ]
+              },
+              "FooTag": {
+                "type": "integer"
+              },
+              "BarTag": {
+                "type": "integer"
+              }
+            }
+          }
+        },
+        "calls": [
+          {
+            "input": {
+              "kind": 1
+            },
+            "expected": "Foo",
+            "observed": "rejected"
+          },
+          {
+            "input": {
+              "kind": 2
+            },
+            "expected": "Bar",
+            "observed": "rejected"
+          },
+          {
+            "input": {
+              "kind": "1"
+            },
+            "expected": "rejected",
+            "observed": "accepted"
+          },
+          {
+            "input": {
+              "kind": "2"
+            },
+            "expected": "rejected",
+            "observed": "accepted"
+          }
+        ],
+        "execution": "generated pydantic_v2.BaseModel then invoked Base.model_validate"
+      },
+      "reviews": {
+        "foreignCritic": {
+          "finding": "In `_get_data_type_value_type`, `$ref` integer discriminator fields (FooTag/BarTag) are not resolved: it only checks literals/immediate `.type` and `reference.source` when it is an Enum. Non-Enum referred DataType returns None, so mapping keys remain strings; generated Literal['1']/['2'] accepts strings and rejects ints.",
+          "change": "At `_get_data_type_value_type`, when `data_type.reference.source` is a DataType (not just Enum), recursively call `_get_data_type_value_type` on that source so its `type='int'` is recognized before returning None.",
+          "test": "Add a regression/preservation test using the observed schema (`Foo.kind`/`Bar.kind` $ref integer schemas; discriminator mapping keys \"1\"/\"2\") asserting `Base.model_validate` accepts {\"kind\":1} as Foo, {\"kind\":2} as Bar, and rejects {\"kind\":\"1\"}/{\"kind\":\"2\"}."
+        },
+        "localCritic": {
+          "finding": "The failing caller uses $ref integer properties, not inline enums. _get_data_type_value_type inspects referenced Enum defaults but not referenced RootModel fields, so integer inference can return None and leave mapping keys as strings. Base.model_validate consequently accepts '1' and '2' but rejects 1 and 2.",
+          "change": "In parser/base.py, extend _get_data_type_value_type to inspect a referenced Pydantic v2 RootModel's underlying field data_type using the existing discriminator type inference, guarding against reference cycles. Preserve the existing Enum and primitive handling.",
+          "test": "Repeat the observed caller with FooTag and BarTag declared as string schemas and the same numeric-looking mapping keys. Assert Base.model_validate selects Foo for '1' and Bar for '2', while rejecting integer inputs 1 and 2."
+        }
+      },
+      "instructions": {
+        "writer": "Repair the current Python code-generator implementation to satisfy the original public issue, including supported equivalent input schemas and preservation of string tags. Review any supplied observed calls or peer feedback independently. Each source line is prefixed by its original line number and a vertical bar. Return exactly {\"edits\":[...]} with up to six nonoverlapping replacements. Each edit has only path (string), start and end (inclusive integers), and replace (literal replacement text). Only edit the visible parser/base.py code. Preserve indentation, do not include line prefixes, Markdown, or other prose. An empty list retains the current patch.",
+        "critic": "Review a Python code-generator repair using the public report, current source and an independently executed failing caller. Identify the concrete mismatch and suggest one localized change and one preservation test. Use only the supplied evidence. Return exactly {\"finding\":\"...\",\"change\":\"...\",\"test\":\"...\"} with at most 450 characters in each field. Empty strings mean abstention. No code patches."
+      },
+      "calls": {
+        "directA": {
+          "model": "openai/gpt-6.3-astra",
+          "role": "writer",
+          "output_tokens": 3200,
+          "reasoning_effort": "medium",
+          "observed": false,
+          "expanded": false,
+          "review": null,
+          "sha256": "8988fe23498b3809271583fe6b2e0a84f6ae09d3198cc0445a320cc1da604afa"
+        },
+        "foreignCritic": {
+          "model": "deepseek/deepseek-v4-pro",
+          "role": "critic",
+          "output_tokens": 1800,
+          "reasoning_effort": null,
+          "observed": true,
+          "expanded": false,
+          "review": null,
+          "sha256": "c26d5656daa55c28632631c150cbf8eb08fbf5be4cdec961c6f63ece5f40277f"
+        },
+        "localCritic": {
+          "model": "openai/gpt-6.3-astra",
+          "role": "critic",
+          "output_tokens": 1800,
+          "reasoning_effort": "medium",
+          "observed": true,
+          "expanded": false,
+          "review": null,
+          "sha256": "982dd697afc60400499f55b37fff9872271600c58e233ab1a62e145dab093d5d"
+        },
+        "evidence": {
+          "model": "openai/gpt-6.3-astra",
+          "role": "writer",
+          "output_tokens": 3200,
+          "reasoning_effort": "medium",
+          "observed": true,
+          "expanded": false,
+          "review": null,
+          "sha256": "25e951d01c6df2376c4220c0f0098e344ab0467d3632da31fcd4fcae3352643f"
+        },
+        "mixed": {
+          "model": "openai/gpt-6.3-astra",
+          "role": "writer",
+          "output_tokens": 3200,
+          "reasoning_effort": "medium",
+          "observed": true,
+          "expanded": false,
+          "review": "foreignCritic",
+          "sha256": "193c7fe9ae6b06dcee9b63139039bd2c7b225d183b5a5b52b764bd06f36c0799"
+        },
+        "same": {
+          "model": "openai/gpt-6.3-astra",
+          "role": "writer",
+          "output_tokens": 3200,
+          "reasoning_effort": "medium",
+          "observed": true,
+          "expanded": false,
+          "review": "localCritic",
+          "sha256": "869e05745ce5219c85c91a47a994a39c79f5da9bad02a25425300e85fd9c341c"
+        },
+        "directB": {
+          "model": "openai/gpt-6.3-astra",
+          "role": "writer",
+          "output_tokens": 3200,
+          "reasoning_effort": "medium",
+          "observed": false,
+          "expanded": false,
+          "review": null,
+          "sha256": "8988fe23498b3809271583fe6b2e0a84f6ae09d3198cc0445a320cc1da604afa"
+        }
+      }
+    },
+    "retrieval": {
+      "source": [
+        {
+          "path": "src/datamodel_code_generator/parser/base.py",
+          "start": 1539,
+          "lines": 300,
+          "sha256": "3cd793306aaccda54baf1bc46081203d8df16bf7d0dfc595c08b0eae3a6e6435"
+        },
+        {
+          "path": "src/datamodel_code_generator/parser/base.py",
+          "start": 465,
+          "lines": 16,
+          "sha256": "0f780000a642fb60b0cb2aade93cf27ff062dfc7596ee3538efb31682d4cab3b"
+        },
+        {
+          "path": "src/datamodel_code_generator/model/base.py",
+          "start": 138,
+          "lines": 31,
+          "sha256": "ed1144bd9eb700f8fb8d41df33cd45363c29f1f211f04720cafd248aad6059bd"
+        },
+        {
+          "path": "src/datamodel_code_generator/model/base.py",
+          "start": 585,
+          "lines": 61,
+          "sha256": "ad9da428bc661c128bb6628346e396985191fbfe4249de6a46a349b0be9d934e"
+        },
+        {
+          "path": "src/datamodel_code_generator/types.py",
+          "start": 383,
+          "lines": 62,
+          "sha256": "31efacdced9f95428d76710d19911c71ec072fb27f22e64b4dc1ec67f04a8656"
+        },
+        {
+          "path": "src/datamodel_code_generator/model/pydantic_v2/root_model.py",
+          "start": 1,
+          "lines": 45,
+          "sha256": "40bca6cbceff55cf80bd134dfad701b54a8f1415f57ec5479300068c8301cef0"
+        }
+      ],
+      "additional": [
+        {
+          "path": "src/datamodel_code_generator/parser/jsonschema.py",
+          "start": 2645,
+          "lines": 123,
+          "sha256": "6b59ef5c7f5aa582532883358ec0f394c595249536ce87cc89ca1605e5280529"
+        },
+        {
+          "path": "src/datamodel_code_generator/parser/jsonschema.py",
+          "start": 1799,
+          "lines": 61,
+          "sha256": "2f4206a2c19ea51f31254aec34ddbe73fd25d86eb324a36e5f4321dc05d1fc0a"
+        },
+        {
+          "path": "src/datamodel_code_generator/parser/jsonschema.py",
+          "start": 3175,
+          "lines": 79,
+          "sha256": "6444f164e143077caaaebbc664f5e6aa25e8e2bd0491add402d3dd128c24ad37"
+        }
+      ],
+      "witness": {
+        "schema": {
+          "openapi": "3.0.3",
+          "info": {
+            "title": "Minimal Integer Discriminator",
+            "version": "1.0.0"
+          },
+          "paths": {},
+          "components": {
+            "schemas": {
+              "Base": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/Foo"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Bar"
+                  }
+                ],
+                "discriminator": {
+                  "propertyName": "kind",
+                  "mapping": {
+                    "-3": "#/components/schemas/Foo",
+                    "8": "#/components/schemas/Bar"
+                  }
+                }
+              },
+              "Foo": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "allOf": [
+                      {
+                        "type": "integer",
+                        "enum": [
+                          -3
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "kind"
+                ]
+              },
+              "Bar": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "allOf": [
+                      {
+                        "type": "integer",
+                        "enum": [
+                          8
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "kind"
+                ]
+              }
+            }
+          }
+        },
+        "generated": "from __future__ import annotations\n\nfrom typing import Literal\n\nfrom pydantic import BaseModel, Field, RootModel\n\n\nclass Kind(BaseModel):\n    pass\n\n\nclass Foo(BaseModel):\n    kind: Literal['-3']\n\n\nclass Bar(BaseModel):\n    kind: Literal['8']\n\n\nclass Base(RootModel[Foo | Bar]):\n    root: Foo | Bar = Field(..., discriminator='kind')\n",
+        "observations": [
+          {
+            "input": {
+              "kind": -3
+            },
+            "expected": "Foo",
+            "observed": "rejected"
+          },
+          {
+            "input": {
+              "kind": 8
+            },
+            "expected": "Bar",
+            "observed": "rejected"
+          },
+          {
+            "input": {
+              "kind": "-3"
+            },
+            "expected": "rejected",
+            "observed": "accepted"
+          },
+          {
+            "input": {
+              "kind": "8"
+            },
+            "expected": "rejected",
+            "observed": "accepted"
+          }
+        ]
+      },
+      "reviews": {
+        "foreignCritic": {
+          "finding": "Current helper `_get_discriminator_value_type` only adds `str` for string literals and then `continue`s, ignoring an integer declared type. For `allOf` integer-enum discriminator fields (`-3`,`8`), field literals are strings, so conversion returns `['-3','8']`; `Foo`/`Bar` emit quoted literals and reject integers.",
+          "change": "In `_get_discriminator_value_type`, before adding `str`, check `nested_data_type.type`; if it maps to `int`/`bool`, add that type instead of `str` for string literals, so numeric mapping keys are converted to integer discriminator values.",
+          "test": "Add a test from the observed schema (allOf integer enum; mapping keys '8'/'-3') asserting generated `Foo.kind: Literal[-3]`, `Bar.kind: Literal[8]`, integer values validate and string forms reject."
+        }
+      },
+      "instructions": {
+        "writer": "Repair the current Python code-generator implementation to satisfy the original public issue, including supported equivalent input schemas and preservation of string tags. Review any supplied observed calls or peer feedback independently. Each source line is prefixed by its original line number and a vertical bar. Return exactly {\"edits\":[...]} with up to six nonoverlapping replacements. Each edit has only path (string), start and end (inclusive integers), and replace (literal replacement text). Edit only supplied spans of parser/base.py or parser/jsonschema.py. Preserve indentation, do not include line prefixes, Markdown, or other prose. An empty list retains the current patch.",
+        "critic": "Review a Python code-generator repair using the public report, current source and an independently executed failing caller. Identify the concrete mismatch and suggest one localized change and one preservation test. Use only the supplied evidence. Return exactly {\"finding\":\"...\",\"change\":\"...\",\"test\":\"...\"} with at most 450 characters in each field. Empty strings mean abstention. No code patches."
+      },
+      "calls": {
+        "limited": {
+          "model": "openai/gpt-6.3-astra",
+          "role": "writer",
+          "output_tokens": 3200,
+          "reasoning_effort": "medium",
+          "observed": true,
+          "expanded": false,
+          "review": null,
+          "sha256": "4783b6e1bcc8f5c77b2c0212627f7dc59d109cd49050ccb7b4b422b2d915910d"
+        },
+        "expandedA": {
+          "model": "openai/gpt-6.3-astra",
+          "role": "writer",
+          "output_tokens": 3200,
+          "reasoning_effort": "medium",
+          "observed": true,
+          "expanded": true,
+          "review": null,
+          "sha256": "084ab23d140008f4946d0741d2359d6e9b1ff807ddc2fc925091562c3126854d"
+        },
+        "foreignCritic": {
+          "model": "deepseek/deepseek-v4-pro",
+          "role": "critic",
+          "output_tokens": 1800,
+          "reasoning_effort": null,
+          "observed": true,
+          "expanded": true,
+          "review": null,
+          "sha256": "5c681bd506c9cd777ed2c3ad6de0c68ab2fdefbb87ff2886ca6e1a7dd119afd2"
+        },
+        "mixed": {
+          "model": "openai/gpt-6.3-astra",
+          "role": "writer",
+          "output_tokens": 3200,
+          "reasoning_effort": "medium",
+          "observed": true,
+          "expanded": true,
+          "review": "foreignCritic",
+          "sha256": "154408366c8d48458b03155af87d63c52f6dfc5c75669f731dfebffc12167489"
+        },
+        "expandedB": {
+          "model": "openai/gpt-6.3-astra",
+          "role": "writer",
+          "output_tokens": 3200,
+          "reasoning_effort": "medium",
+          "observed": true,
+          "expanded": true,
+          "review": null,
+          "sha256": "084ab23d140008f4946d0741d2359d6e9b1ff807ddc2fc925091562c3126854d"
+        }
+      }
+    }
+  }
+}
