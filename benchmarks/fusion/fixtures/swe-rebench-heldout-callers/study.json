@@ -1,0 +1,210 @@
+{
+  "choice_sha256": "06cde922a1953c1914578f22a584477e5eea11e9b6eda43a78409abd6d1b9b87",
+  "mypy": {
+    "attr_defined": {
+      "alias": 1,
+      "header": 0,
+      "unsuppressed": 1
+    },
+    "version": "1.19.1"
+  },
+  "observer_sha256": {
+    "dependency_removal.py": "4bbe24f4d166b6c394621d5f7cf5305dc449d6b468fed7e24c7b53fb419730f1",
+    "import_comments.py": "0c26aaecf157a52a497bb7692b7a8f5238d71c67282e8911ed1e3e96582c7fdb",
+    "observe.py": "0a1f17a958b2aa62e38714c4e76800dade7d6aaf5bb99cf50cb51d74e77932fd",
+    "selection.py": "568c865aace72c62d9c631e79f122ca3ec85cfb27f38dd595652030bb3982811"
+  },
+  "projects": {
+    "fromager": {
+      "archive_sha256": "274ed5ac771efd64217099fda18d3f7858b9dc65b2e90604414dfe2cefe52183",
+      "attempts": {
+        "O0": {
+          "patch_sha256": "d2d073b95c297e57b3e2bf9d87711e38c04c6bf75ca4383bf16d597c3db0d050",
+          "resolved": true,
+          "trajectory": "af9192b1-57ba-4e9c-a2ac-0fb2489cf6e2"
+        },
+        "O1": {
+          "patch_sha256": "8011bf9bbc7bd3688588febbaf2a3425bb82f64d70422157773d14deef13a375",
+          "resolved": true,
+          "trajectory": "2aae75f6-f2a5-4f54-8ebd-7fe289893e4d"
+        },
+        "O2": {
+          "patch_sha256": "670e5aca8c925a0f7b09f625d6b21048fc58756c3d1444485989084a3eaaca83",
+          "resolved": true,
+          "trajectory": "ee6584c3-e1ec-41e0-ad09-210ec6ac26b0"
+        },
+        "O3": {
+          "patch_sha256": "c6889c9114aebbc7cb62da10f416c8ec77dcefd15dce116424086883a8d78ce1",
+          "resolved": true,
+          "trajectory": "c559be2e-0622-4ea7-b815-a36168b7af5c"
+        },
+        "O4": {
+          "patch_sha256": "407ed05efbc03b53f82045c8b15faf174434f4c70628cce53deb66f3395dcc22",
+          "resolved": true,
+          "trajectory": "423a9236-254e-4eb5-86ba-da1ff26a855c"
+        },
+        "S0": {
+          "patch_sha256": "761b4c974324f2f1421c520409bf3ce8d24101c1eb519284ceb0924e4e6eb32b",
+          "resolved": true,
+          "trajectory": "bdcdd4eb-7210-48f7-833a-35a98d8f83ee"
+        },
+        "S1": {
+          "patch_sha256": "c8b278acaa3170175ca5de9557fc912a8d82dcf3f3487afbb7a81c732d2f5218",
+          "resolved": true,
+          "trajectory": "f2d73b9b-8384-4217-a5ec-1a9c0a0dcf77"
+        },
+        "S2": {
+          "patch_sha256": "0f9ec2c77b5f5f4cb893509c87e2d61560c17119530231d0d4bf37db30ce5533",
+          "resolved": true,
+          "trajectory": "70326913-7a8c-41d2-a7a2-4f9068a76dc1"
+        },
+        "S3": {
+          "patch_sha256": "559f24ed9ff489423baf3af087f1efbb44f9d848d42d38a9184dff3708004c7a",
+          "resolved": true,
+          "trajectory": "d61359a5-5608-4647-9f8f-e5f21222262e"
+        },
+        "S4": {
+          "patch_sha256": "75d39ba9f7a69a3f19f69fb6eb18a24929415f109e6dd6a4658e701ef82100a8",
+          "resolved": true,
+          "trajectory": "96ad8297-9a61-4aee-ac58-0657777ce196"
+        }
+      },
+      "base": "f82c1e64a027060c3e25090f6a4a4d7f4e3d985d",
+      "issue": 1106,
+      "observations": [
+        {
+          "failed": [
+            "public/chain/incoming",
+            "public/chain/nodes",
+            "public/chain/outgoing",
+            "withheld/diamond/incoming",
+            "withheld/diamond/nodes",
+            "withheld/diamond/outgoing",
+            "withheld/distinct_versions/nodes",
+            "withheld/independent_branch/nodes",
+            "withheld/left_then_right/nodes",
+            "withheld/right_then_left/nodes"
+          ],
+          "sources": [
+            "parent"
+          ]
+        },
+        {
+          "failed": [],
+          "sources": [
+            "O0",
+            "O1",
+            "O2",
+            "O3",
+            "O4",
+            "S0",
+            "S1",
+            "S2",
+            "S3",
+            "S4",
+            "reference"
+          ]
+        }
+      ],
+      "prompt_sha256": "faafe369d2b01aef9caa4f96ddbf4c406a569b0ee49744faa6494c05eccbabe9",
+      "repository": "python-wheel-build/fromager"
+    },
+    "isort": {
+      "archive_sha256": "8b3fca9dc5f62e581f4e668a6d8d23d553a6d14fdaa35b44dcbd72d616926385",
+      "attempts": {
+        "O0": {
+          "patch_sha256": "dc217fabe25386c1c55b95f409807a957b99ddacbe22bf7aa0326c75e2a640f7",
+          "resolved": false,
+          "trajectory": "1ca8941f-78ef-45d0-a65c-e5d5798df073"
+        },
+        "O1": {
+          "patch_sha256": "5531f2bec05518d0b4cc1f4bcb8fa170cb390089f7a7c4f3338ee63201405bf6",
+          "resolved": false,
+          "trajectory": "8ba7f0d5-01a2-4996-89f1-92dc2619303c"
+        },
+        "O2": {
+          "patch_sha256": "c607959401a0f12c7af3ac0527ca9c9d146763b1716e8474dd86321256070067",
+          "resolved": false,
+          "trajectory": "9a9152cf-67a6-4fd9-a048-f7bfd206c109"
+        },
+        "O3": {
+          "patch_sha256": "9572bb6dcfe2fd8f56a90c4727fd1e8253da7b5f7852e5c44dded06f70619e14",
+          "resolved": false,
+          "trajectory": "602788da-8ff5-46c5-9713-9d349ffd1668"
+        },
+        "O4": {
+          "patch_sha256": "26d583ecc785b5a8db2e3ba413f21ff453ee971522ffbac59404cba41016e0b9",
+          "resolved": false,
+          "trajectory": "f4eaeb63-7d4c-4a77-8375-f4885aa7be6d"
+        },
+        "S0": {
+          "patch_sha256": "44c4a7476062f77ec170d933d331080bc2b56896cfc32693d9d2cbeed7731f86",
+          "resolved": false,
+          "trajectory": "226ba78e-c220-4bf4-83c7-a1c005438f1a"
+        },
+        "S1": {
+          "patch_sha256": "72ff5a075847827f0481fd60cc009143ae3acfafc41eeee3fc9cfffdfd436199",
+          "resolved": false,
+          "trajectory": "f041db87-52f8-457b-8ced-701d49553866"
+        },
+        "S2": {
+          "patch_sha256": "f767aded9cafee698d45464114b5cb5ec2a5e43a8ce5c79d4265f0deccf58881",
+          "resolved": false,
+          "trajectory": "7c0a7e66-4354-44c7-8b40-d0d70d66941f"
+        },
+        "S3": {
+          "patch_sha256": "994e247f7d989b337b3e9accecac2b903da9900055ecdeb25e26ef405dcc9eb8",
+          "resolved": false,
+          "trajectory": "5a3a9f6f-d2e2-4613-8171-996b7ed4c121"
+        },
+        "S4": {
+          "patch_sha256": "a0498ee2b6eed835f4078339ddbf35f2fe833d8b1ce36053e5c8f79dc1255b95",
+          "resolved": false,
+          "trajectory": "ad0d119d-cd12-40fe-bddb-20340957a59e"
+        }
+      },
+      "base": "ae91dadf34951e316d5a81ffe7ac086952f1da65",
+      "issue": 2491,
+      "observations": [
+        {
+          "failed": [
+            "public/header/directives",
+            "withheld/crlf/directives",
+            "withheld/reordered_aliases/directives",
+            "withheld/separate_owners/directives"
+          ],
+          "sources": [
+            "parent"
+          ]
+        },
+        {
+          "failed": [],
+          "sources": [
+            "O0",
+            "O2",
+            "O3",
+            "O4",
+            "S0",
+            "S1",
+            "S2",
+            "S3",
+            "S4",
+            "reference"
+          ]
+        },
+        {
+          "failed": [
+            "withheld/reordered_aliases/directives"
+          ],
+          "sources": [
+            "O1"
+          ]
+        }
+      ],
+      "prompt_sha256": "e1ded13447c0a9e1fa01efd7ad1d0863be024dafc705536b69cf1dc597c78bfb",
+      "repository": "pycqa/isort"
+    }
+  },
+  "release": "34d5a58864acf91613740a09ec5d205228dcfa39",
+  "trajectory_revision": "ed7fa382d5a6bbdd1524a0fde184f76fc88982e8"
+}
