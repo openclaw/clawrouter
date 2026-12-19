@@ -47,7 +47,7 @@ The February GPT-5 mini submission used the same agent version and 500 issues as
 
 Mini followed by GPT-high gained six solves on the initial 239 issues and ten on the remaining 261. Mini followed by Opus gained six and nine respectively. Mini as the retry for Opus gained zero and two. These are independent saved attempts, one per model and issue. The rule can schedule a retry before grading because it only inspects the first patch. The cost totals exclude orchestration overhead. It misses failures in nonempty patches.
 
-The existing planner and merger in `scripts/fusion-swe-patch-fallback.mjs` can schedule the selected IDs and assemble a real prediction file. The offline comparison below uses the recorded statuses and outcome summaries. The optional collection flag refreshes only the mini snapshot; the two frontier sources reuse the pinned February inputs above.
+On a real SWE-bench prediction file, the `plan` command in `scripts/fusion-swe-patch-fallback.mjs` prints IDs with an explicit null or empty-string patch. A runner must execute those retries. The `apply` command then assembles the final predictions. The offline comparison below triggers only on a present archive object verified to contain zero bytes and uses published outcome summaries for scoring. The optional collection flag refreshes only the mini snapshot; the two frontier sources reuse the pinned February inputs above.
 
 ```sh
 python3 -B mini_fallback.py mini-feb.json opus-feb.json gpt-feb.json
