@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 
 // This contract is for verbatim {{name}} slots, not general template evaluation.
-function names(text) {
+export function literalPlaceholderNames(text) {
   const slots = [];
   const rest = text.replace(/(?<![\\$])\{\{([A-Za-z_][A-Za-z_0-9]*)\}\}/g, (_, name) => {
     slots.push(name);
@@ -13,14 +13,14 @@ function names(text) {
 
 function matches(expected, translation) {
   if (typeof translation !== 'string' || !translation.trim()) return false;
-  const actual = names(translation);
+  const actual = literalPlaceholderNames(translation);
   return actual !== null && actual.length === expected.length
     && actual.every((name, index) => name === expected[index]);
 }
 
 export function preservesNamedPlaceholders(source, translation) {
   if (typeof source !== 'string') throw new TypeError('expected source text');
-  const expected = names(source);
+  const expected = literalPlaceholderNames(source);
   return expected?.length ? matches(expected, translation) : null;
 }
 
