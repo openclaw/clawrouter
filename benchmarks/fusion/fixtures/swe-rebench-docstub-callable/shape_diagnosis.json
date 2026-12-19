@@ -1,0 +1,53 @@
+{
+  "inputs": [
+    "Callable[...]",
+    "Callable[..., str]",
+    "Callable[[int], str]",
+    "Callback[...]",
+    "Callback[..., str]",
+    "Callback[[int], str]",
+    "Handler[...]",
+    "Handler[..., str]",
+    "Handler[[int], str]",
+    "pkg.Adapter[...]",
+    "pkg.Adapter[..., str]",
+    "pkg.Adapter[[int], str]"
+  ],
+  "accepted": {
+    "parent": [],
+    "direct": [
+      "Callable[..., str]",
+      "Callable[[int], str]",
+      "Callback[..., str]",
+      "Callback[[int], str]",
+      "Handler[..., str]",
+      "Handler[[int], str]",
+      "pkg.Adapter[..., str]",
+      "pkg.Adapter[[int], str]"
+    ],
+    "fresh": [
+      "Callable[..., str]",
+      "Callable[[int], str]",
+      "Callback[..., str]",
+      "Callback[[int], str]",
+      "Handler[..., str]",
+      "Handler[[int], str]",
+      "pkg.Adapter[..., str]",
+      "pkg.Adapter[[int], str]"
+    ],
+    "reference": [
+      "Callable[...]",
+      "Callable[..., str]",
+      "Callable[[int], str]",
+      "Callback[...]",
+      "Callback[..., str]",
+      "Callback[[int], str]",
+      "Handler[...]",
+      "Handler[..., str]",
+      "Handler[[int], str]",
+      "pkg.Adapter[...]",
+      "pkg.Adapter[..., str]",
+      "pkg.Adapter[[int], str]"
+    ]
+  }
+}

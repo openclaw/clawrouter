@@ -1,0 +1,181 @@
+{
+  "parent": {
+    "probe_failures": {
+      "selection": [
+        "Callable[..., Any]",
+        "Callable[..., bytes]",
+        "Callable[[WSGIEnvironment, StartResponse], Iterable[bytes]]",
+        "Callable[[], str]",
+        "Callable[[bytes], object]",
+        "Callable[[float, int], str]",
+        "Callable[[int], str]",
+        "Callable[[str], Any]"
+      ],
+      "hidden": [
+        "Callable[[Callable[[str], int]], bytes]",
+        "Callable[[], None]",
+        "Callable[[int], Callable[[bytes], bool]]",
+        "Callable[[int], None] | None",
+        "Callable[[list[int], str | bytes], tuple[int, ...]]",
+        "collections.abc.Callable[..., dict[str, list[float]]]",
+        "dict[str, Callable[[float, int], str]]",
+        "list[Callable[[bytes], int]]",
+        "tuple[Callable[[], bytes], ...]",
+        "typing.Callable[[str], bytes]"
+      ],
+      "natural": [
+        "Callable[[int or str], list of bytes]",
+        "Callable[[list of int], bytes], optional",
+        "Callable[[tuple of (float, ...)], str or None]",
+        "list of (Callable[[int], str])"
+      ]
+    },
+    "cli": {
+      "annotation": "Incomplete",
+      "bad_accepted": true,
+      "bad_rejected_for_callback": false,
+      "cli_exit": 1,
+      "good_accepted": true,
+      "good_rejected_for_callback": false,
+      "stub_written": true
+    },
+    "failed_selectors": [
+      "tests/test_docstrings.py::Test_DoctypeTransformer::test_callable[Callable[...,",
+      "tests/test_docstrings.py::Test_DoctypeTransformer::test_callable[Callable[[],",
+      "tests/test_docstrings.py::Test_DoctypeTransformer::test_callable[Callable[[int,",
+      "tests/test_docstrings.py::Test_DoctypeTransformer::test_callable[Callable[[int],",
+      "tests/test_docstrings.py::Test_DoctypeTransformer::test_callable[Callback[...]]",
+      "tests/test_docstrings.py::Test_DoctypeTransformer::test_callable[some_func[[int],"
+    ],
+    "raw_status": {
+      "PASSED": 317,
+      "XFAIL": 1,
+      "FAILED": 6
+    }
+  },
+  "direct": {
+    "probe_failures": {
+      "selection": [],
+      "hidden": [],
+      "natural": []
+    },
+    "cli": {
+      "annotation": "Callable[[float, int], str]",
+      "bad_accepted": false,
+      "bad_rejected_for_callback": true,
+      "cli_exit": 0,
+      "good_accepted": true,
+      "good_rejected_for_callback": false,
+      "stub_written": true
+    },
+    "failed_selectors": [
+      "tests/test_docstrings.py::Test_DoctypeTransformer::test_callable[Callback[...]]"
+    ],
+    "raw_status": {
+      "PASSED": 322,
+      "XFAIL": 1,
+      "FAILED": 1
+    }
+  },
+  "fresh": {
+    "probe_failures": {
+      "selection": [],
+      "hidden": [],
+      "natural": []
+    },
+    "cli": {
+      "annotation": "Callable[[float, int], str]",
+      "bad_accepted": false,
+      "bad_rejected_for_callback": true,
+      "cli_exit": 0,
+      "good_accepted": true,
+      "good_rejected_for_callback": false,
+      "stub_written": true
+    },
+    "failed_selectors": [
+      "tests/test_docstrings.py::Test_DoctypeTransformer::test_callable[Callback[...]]"
+    ],
+    "raw_status": {
+      "PASSED": 322,
+      "XFAIL": 1,
+      "FAILED": 1
+    }
+  },
+  "independent": {
+    "probe_failures": {
+      "selection": [
+        "Callable[..., Any]",
+        "Callable[..., bytes]",
+        "Callable[[WSGIEnvironment, StartResponse], Iterable[bytes]]",
+        "Callable[[], str]",
+        "Callable[[bytes], object]",
+        "Callable[[float, int], str]",
+        "Callable[[int], str]",
+        "Callable[[str], Any]"
+      ],
+      "hidden": [
+        "Callable[[Callable[[str], int]], bytes]",
+        "Callable[[], None]",
+        "Callable[[int], Callable[[bytes], bool]]",
+        "Callable[[int], None] | None",
+        "Callable[[list[int], str | bytes], tuple[int, ...]]",
+        "collections.abc.Callable[..., dict[str, list[float]]]",
+        "dict[str, Callable[[float, int], str]]",
+        "list[Callable[[bytes], int]]",
+        "tuple[Callable[[], bytes], ...]",
+        "typing.Callable[[str], bytes]"
+      ],
+      "natural": [
+        "Callable[[int or str], list of bytes]",
+        "Callable[[list of int], bytes], optional",
+        "Callable[[tuple of (float, ...)], str or None]",
+        "list of (Callable[[int], str])"
+      ]
+    },
+    "cli": {
+      "annotation": "Incomplete",
+      "bad_accepted": true,
+      "bad_rejected_for_callback": false,
+      "cli_exit": 1,
+      "good_accepted": true,
+      "good_rejected_for_callback": false,
+      "stub_written": true
+    },
+    "failed_selectors": [
+      "tests/test_docstrings.py::Test_DoctypeTransformer::test_callable[Callable[...,",
+      "tests/test_docstrings.py::Test_DoctypeTransformer::test_callable[Callable[[],",
+      "tests/test_docstrings.py::Test_DoctypeTransformer::test_callable[Callable[[int,",
+      "tests/test_docstrings.py::Test_DoctypeTransformer::test_callable[Callable[[int],",
+      "tests/test_docstrings.py::Test_DoctypeTransformer::test_callable[Callback[...]]",
+      "tests/test_docstrings.py::Test_DoctypeTransformer::test_callable[some_func[[int],"
+    ],
+    "raw_status": {
+      "PASSED": 317,
+      "XFAIL": 1,
+      "FAILED": 6
+    }
+  },
+  "reference": {
+    "probe_failures": {
+      "selection": [
+        "Callable[[int, ...], str]"
+      ],
+      "hidden": [],
+      "natural": []
+    },
+    "cli": {
+      "annotation": "Callable[[float, int], str]",
+      "bad_accepted": false,
+      "bad_rejected_for_callback": true,
+      "cli_exit": 0,
+      "good_accepted": true,
+      "good_rejected_for_callback": false,
+      "stub_written": true
+    },
+    "failed_selectors": [],
+    "raw_status": {
+      "PASSED": 323,
+      "XFAIL": 1
+    }
+  }
+}
