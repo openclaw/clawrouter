@@ -1,0 +1,38 @@
+{
+  "all": {
+    "issues": 500,
+    "fallbackCalls": 8,
+    "opusSolved": 378,
+    "delivered": 384,
+    "recovered": 6,
+    "lost": 0,
+    "opusSolvedWithEmptyPatch": 0,
+    "historicalOpusUSD": "275.761322",
+    "historicalExtraUSD": "9.598973",
+    "historicalTotalUSD": "285.360295"
+  },
+  "train": {
+    "issues": 300,
+    "fallbackCalls": 2,
+    "opusSolved": 235,
+    "delivered": 237,
+    "recovered": 2,
+    "lost": 0,
+    "opusSolvedWithEmptyPatch": 0,
+    "historicalOpusUSD": "157.329746",
+    "historicalExtraUSD": "1.891505",
+    "historicalTotalUSD": "159.221250"
+  },
+  "test": {
+    "issues": 200,
+    "fallbackCalls": 6,
+    "opusSolved": 143,
+    "delivered": 147,
+    "recovered": 4,
+    "lost": 0,
+    "opusSolvedWithEmptyPatch": 0,
+    "historicalOpusUSD": "118.431577",
+    "historicalExtraUSD": "7.707468",
+    "historicalTotalUSD": "126.139045"
+  }
+}
