@@ -12,7 +12,7 @@ HERE = Path(__file__).resolve().parent
 MODELS = ("opus", "gpt")
 
 
-def read_records(path, sha, expected_count):
+def read_records(path, sha, expected_count=500):
     data = path.read_bytes()
     if hashlib.sha256(data).hexdigest() != sha:
         raise ValueError(f"wrong submission file: {path.name}")
@@ -166,8 +166,8 @@ if __name__ == "__main__":
     expected = json.loads((HERE / "expected.json").read_text())
     if args.multilingual:
         multilingual = load_cohort(args.multilingual, "multilingual-pins.json", 300)
-        result = {"verified": result, "multilingual": evaluate(**multilingual),
-                  "transfer": transfer_policies(verified, multilingual)}
+        transferred = transfer_policies(verified, multilingual)
+        result = {"verified": result, "multilingual": evaluate(**multilingual), "transfer": transferred}
         expected = {"verified": expected, **json.loads((HERE / "multilingual-expected.json").read_text())}
     encoded = json.dumps(result, default=dollars, indent=2)
     if json.loads(encoded) != expected:
