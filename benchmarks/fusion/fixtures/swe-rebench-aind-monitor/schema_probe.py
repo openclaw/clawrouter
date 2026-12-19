@@ -17,18 +17,34 @@ def matching_fields(schema, target):
                   and shape(name + "_unit") == shape(target + "_unit"))
 
 
-def inspect(checkout, members=None):
+def monitor_context(checkout):
     sys.path.insert(0, str(checkout / "src"))
     from aind_data_schema.components import devices
-    from pydantic import ValidationError
 
     if Path(devices.__file__).resolve() != checkout / "src/aind_data_schema/components/devices.py":
         raise RuntimeError("unexpected source package")
     model = devices.Monitor
-    members = members or matching_fields(model.model_json_schema(), "brightness")
     payload = dict(name="Panel", manufacturer=devices.Organization.ASUS,
                    relative_position=["Anterior"], refresh_rate=60,
                    width=1024, height=768, viewing_distance=15)
+    return model, payload
+
+
+def outcome(model, record, field):
+    from pydantic import ValidationError
+
+    try:
+        instance = model.model_validate(record)
+        out = json.loads(instance.model_dump_json())
+        return {"value": out[field], "unit": out[field + "_unit"],
+                "roundtrip": model.model_validate_json(instance.model_dump_json()) == instance}
+    except ValidationError:
+        return {"rejected": True}
+
+
+def inspect(checkout, members=None):
+    model, payload = monitor_context(checkout)
+    members = members or matching_fields(model.model_json_schema(), "brightness")
     values = {"absent": {}, "null": {"value": None}, "zero": {"value": 0},
               "interior": {"value": 37}, "maximum": {"value": 100},
               "outside": {"value": 101}}
@@ -41,14 +57,7 @@ def inspect(checkout, members=None):
             record[field] = value["value"]
         if "unit" in unit:
             record[field + "_unit"] = unit["unit"]
-        try:
-            instance = model.model_validate(record)
-            out = json.loads(instance.model_dump_json())
-            result = {"value": out[field], "unit": out[field + "_unit"],
-                      "roundtrip": model.model_validate_json(instance.model_dump_json()) == instance}
-        except ValidationError:
-            result = {"rejected": True}
-        cases["/".join((field, value_id, unit_id))] = result
+        cases["/".join((field, value_id, unit_id))] = outcome(model, record, field)
     return {"members": members, "cases": cases}
 
 

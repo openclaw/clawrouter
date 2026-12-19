@@ -33,3 +33,18 @@ python -I -B replay.py /path/to/source.tar.gz --release-row /path/to/instance.js
 The optional JSON object is the matching row from the [SWE-rebench leaderboard dataset](https://huggingface.co/datasets/nebius/SWE-rebench-leaderboard/tree/34d5a58864acf91613740a09ec5d205228dcfa39). The recorded task-table SHA-256 is `1497b218db0a8259d22471812f0de12b779c699daf741b930d68bc717636f0bf`. It must contain the pinned test patch and both ordered node lists. This mode runs the five upstream pytest modules and checks the release grades. Without the row, the replay checks program digests, the 17 consumer assertions, the 60-case matrix and the native selector's actual output for all seven policies.
 
 The matrix derives the two sibling field names from the **parent** Pydantic schema, comparing both the value and unit definitions after removing titles and descriptions. For each field it crosses six value states with five unit states. Each comparison measures acceptance, serialized value, serialized unit and serialization round trip. The scorer obtains reference outcomes by applying the recorded upstream patch. In addition to their named consumer checks, `whole_preserve` checks six parent explicit-null outcomes across both fields and `reported_preserve` checks all 24 parent brightness outcomes with an explicitly supplied unit. The released labels and reference patch are used for scoring only. Upstream's MIT license accompanies the patch.
+
+## Can a reviewer find the missing check?
+
+Four additional frontier calls each proposed one JSON input for testing compatibility. Both whole-task writers passed the 12 public and adjacent checks and every released check. The cheaper draft scored 54/60 against the separate reference matrix. Each reviewer either saw the issue requirement alone or also saw anonymous excerpts of the two proposed fixes. Both models used low reasoning effort and a 128-token completion limit. No reviewer received the reference, test grades, or outputs from another reviewer.
+
+| Reviewer | Issue only | With both edits |
+| --- | --- | --- |
+| GPT-6.3 Astra | `{"brightness":50}` | `{"brightness":50,"brightness_unit":null}` |
+| DeepSeek V4 Pro | Truncated | Truncated |
+
+The issue explicitly changes how an *omitted* unit is handled. We preserved the parent's observed behavior for an *explicitly supplied* unit. Only the comparative Astra input distinguished the two fixes under that rule. The parent and the Astra fix rejected the explicit null. The cheaper fix silently converted it to percent. The selector chose the matching Astra fix and scored 60/60, including 30/30 on contrast. The other three arms kept the cheaper fix and scored 54/60, including 27/30 on contrast. No contrast input entered selection.
+
+The four reviewer calls cost $0.004143 at catalog rates. The two original writers cost $0.009952, so using those two writers and just the comparative Astra reviewer cost $0.011744. A single direct whole-task Astra writer already scored 60/60 for $0.008200. Both successful roles here came from the same family. The case and excerpts were chosen after earlier grading. The issue-only Astra control was collected separately after the other three calls settled. One draw per condition and two truncated responses do not establish a provider ranking.
+
+The ordinary offline replay runs the four nominations and emits the actual outcomes, selected programs and sibling scores under `reviewers`. The exact prompt text, source excerpts, limits, observed statuses and costs are in `review-inputs.json`. Comparative Astra saw the excerpts in listed order, and comparative DeepSeek saw them reversed.
