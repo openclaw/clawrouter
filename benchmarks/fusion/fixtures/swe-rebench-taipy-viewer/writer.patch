@@ -1,0 +1,37 @@
+--- a/frontend/taipy/src/DataNodeViewer.tsx
++++ b/frontend/taipy/src/DataNodeViewer.tsx
+@@ -284,5 +284,7 @@
+     ] = datanode;
+     const dtType = dnData[DatanodeDataProps.type];
+-    const dtValue = dnData[DatanodeDataProps.value] ?? (dtType == "float" ? null : undefined);
++    const isJson = dnType === "json";
++    const showJsonViewer = isJson || dtType === "dict";
++    const dtValue = dnData[DatanodeDataProps.value] ?? (dtType === "float" || (isJson && dtType === "NoneType") ? null : undefined);
+     const dtTabular = dnData[DatanodeDataProps.tabular] ?? false;
+     const dtError = dnData[DatanodeDataProps.error];
+@@ -1018,8 +1020,9 @@
+                                         justifyContent="space-between"
+                                         data-focus={dataValueFocus}
+-                                        onClick={dtType === "dict" ? undefined : onFocus}
++                                        onClick={showJsonViewer ? undefined : onFocus}
+                                         sx={hoverSx}
+                                     >
+-                                        {active &&
++                                        {!showJsonViewer &&
++                                        active &&
+                                         !dnNotEditableReason &&
+                                         dnEditInProgress &&
+@@ -1143,5 +1146,5 @@
+                                                 </Grid>
+                                                 <Grid size={8}>
+-                                                    {typeof dtValue == "boolean" ? (
++                                                    {!showJsonViewer && typeof dtValue == "boolean" ? (
+                                                         <Switch
+                                                             defaultChecked={dtValue}
+@@ -1149,5 +1152,5 @@
+                                                             title={`${dtValue}`}
+                                                         />
+-                                                    ) : dtType === "dict" ? (
++                                                    ) : showJsonViewer ? (
+                                                         <Suspense fallback={<div>Loading JSON Viewer...</div>}>
+                                                             <JsonViewer value={dtValue} theme={theme.palette.mode} />

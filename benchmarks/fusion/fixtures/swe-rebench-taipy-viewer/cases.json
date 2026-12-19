@@ -1,0 +1,73 @@
+[
+  {
+    "id": "array",
+    "storage": "json",
+    "value": [
+      {
+        "name": "pear"
+      },
+      2
+    ]
+  },
+  {
+    "id": "object",
+    "storage": "json",
+    "value": {
+      "name": "pear"
+    }
+  },
+  {
+    "id": "null",
+    "storage": "json",
+    "value": null
+  },
+  {
+    "id": "false",
+    "storage": "json",
+    "value": false
+  },
+  {
+    "id": "zero",
+    "storage": "json",
+    "value": 0
+  },
+  {
+    "id": "string",
+    "storage": "json",
+    "value": "pear"
+  },
+  {
+    "id": "number-edit",
+    "storage": "ordinary",
+    "value": 17
+  },
+  {
+    "id": "bool-edit",
+    "storage": "ordinary",
+    "value": true
+  },
+  {
+    "id": "float-nan",
+    "storage": "nan",
+    "value": null
+  },
+  {
+    "id": "table",
+    "storage": "ordinary",
+    "value": [
+      {
+        "name": "pear"
+      }
+    ]
+  },
+  {
+    "id": "unavailable",
+    "storage": "unavailable",
+    "value": null
+  },
+  {
+    "id": "astra-preservation",
+    "storage": "ordinary",
+    "value": false
+  }
+]
