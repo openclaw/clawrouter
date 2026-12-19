@@ -11,6 +11,13 @@ How often can a second model recover a bad first patch? We selected all eight ma
 | Mini then Opus, require original suite | 6/8 | 9 | $0.938367 |
 | Mini then Opus, properties and contract-adjusted suite | 7/8 | 8 | $0.194224 |
 
+The other prespecified primary cascade was Opus → GPT-5.2 high. The secondary comparison was Mini → GPT-5.2 high.
+
+| Cascade | Public, properties or combined gates | Original-suite gate |
+| --- | --- | --- |
+| Opus → GPT-5.2 high | 7/8, 8 attempts, $2.118314 | 6/8, 9 attempts, $2.439833 |
+| Mini → GPT-5.2 high | 7/8, 8 attempts, $0.194224 | 6/8, 9 attempts, $0.515743 |
+
 All three models failed the same duration issue, so perfect selection among these patches also scores 7/8. Each passed 42 public target examples, 16 preservation examples and 20,485 generated inputs. The original parents passed three target examples and all 16 preservation examples. The 19,998 year-format inputs dominate the property count.
 
 The original suites run 111 test methods across the eight revisions. All three candidates for the small-decimal issue fail one old assertion expecting scientific notation. The public issue requests a fixed decimal zero in that exact case. The adjusted gate changes that single expected value in a disposable copy of the parent tests and still runs every method. Unconditionally preserving the old answer rejects a correct patch. For durations the generated examples assume signed components, exactly the assumption shared by the reporter and the three model patches. Passing more examples under that assumption leaves the semantic disagreement unresolved.
@@ -32,7 +39,13 @@ python3.12 replay.py "$INPUTS" --python39 python3.9 --python311 python3.11 > obs
 node route.mjs "$INPUTS" observations.json mini opus combined > predictions.jsonl 2> selections.json
 ```
 
-The router uses the repository's native cascade. It emits one SWE-bench prediction per issue, including an empty patch on abstention. Gate names are `public`, `suite` (public plus unmodified parent tests), `properties` (public plus generated cases), and `combined` (all three with the corrected decimal expectation). The prediction format supports standard SWE-bench grading. Scores and costs above come from the matching public submissions' per-instance results.
+The router uses the repository's native cascade. It emits one SWE-bench prediction per issue, including an empty patch on abstention. Gate names are `public`, `suite` (public plus unmodified parent tests), `properties` (public plus generated cases), and `combined` (all three with the corrected decimal expectation). The prediction format supports standard SWE-bench grading. To score a trace, use each submission’s `per_instance_details.json` from [SWE-bench/experiments at the study revision](https://github.com/SWE-bench/experiments/tree/40f164d5b8f1d249bf95a6df8b74b577fd8e519d/evaluation/verified). Each of the three submission directories named above contains that file. Save them as `mini.json`, `opus.json` and `gpt.json`, then run
+
+```sh
+python3.12 score.py selections.json --mini mini.json --opus opus.json --gpt gpt.json
+```
+
+The scorer checks the three digests, counts a solve only for the selected patch, and charges each attempted model’s archived cost, including both attempts on abstention. It also reports each solo baseline and the best possible selection among the donors.
 
 ## A larger model on the shared duration failure
 
