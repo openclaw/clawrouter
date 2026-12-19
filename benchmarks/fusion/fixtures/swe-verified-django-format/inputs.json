@@ -1,0 +1,212 @@
+{
+  "django__django-10999": {
+    "base": "36300ef336e3f130a0dadc1143163ff3d23dc843",
+    "source": "fe8d9dca697aaecad09e3bc981a032010e2dbd4c8b6e342a106996d0009ec2f2",
+    "patches": {
+      "mini": "1be571ae8d1d980d216e4bad9b907437c7d5290b0723aa2427c5e9df406f241d",
+      "opus": "ec9696668ec6524dc629dda67181e1733cfe04a759239ef16f219e28ea3c50a6",
+      "gpt": "ec9696668ec6524dc629dda67181e1733cfe04a759239ef16f219e28ea3c50a6"
+    },
+    "probes": {
+      "control": {
+        "minutes": "pass",
+        "positive": "pass"
+      },
+      "target": {
+        "-12:-34:-56": "mismatch",
+        "-1:-2:-3": "mismatch",
+        "0:-5:-7": "mismatch",
+        "2:-3:-4": "mismatch"
+      }
+    },
+    "suite": "utils_tests.test_dateparse",
+    "methodsSha256": "670f7db97e15f2860e50671f2f9addf1f0261ecf180e785f86ac44f98424cf74",
+    "methods": 12,
+    "properties": 125
+  },
+  "django__django-11206": {
+    "base": "571ab44e8a8936014c22e7eebe4948d9611fd7ce",
+    "source": "00e6a9d8f49678ab58d1eef2f2c661f27acf05601f48b180069e82eb2b482b56",
+    "patches": {
+      "mini": "65ba5e37523e330b33d8c6ba40a5e3746e708e4b9bdd648f03cd7c7581824a3a",
+      "opus": "6c61c857680c084f907a70322dc11f55dffc2f4facd6470fba80fdf4168db065",
+      "gpt": "546a8448dbdc501a9415b99f943a11efae96fad6e16d5ffa8c2611df968c29ab"
+    },
+    "probes": {
+      "control": {
+        "decimal point": "pass",
+        "regular": "pass"
+      },
+      "target": {
+        "1e-200/2": "mismatch",
+        "1e-201/1": "mismatch",
+        "1e-300/4": "mismatch",
+        "1e-999/0": "mismatch"
+      }
+    },
+    "suite": "utils_tests.test_numberformat",
+    "methodsSha256": "9d0078a2bd239eed7e8d4cb1f824ac8e5dd9575aa92132ab0e98baa8e8f44ceb",
+    "methods": 6,
+    "properties": 80
+  },
+  "django__django-13670": {
+    "base": "c448e614c60cc97c6194c62052363f4f501e0953",
+    "source": "e8706e1de0fc32394a6516716b8b2c3f812862a1dc4a6c0753a2932b16077feb",
+    "patches": {
+      "mini": "fd2816594200c1994702915a9449cbb080dca8402befed35f87cbc3c667ed9b8",
+      "opus": "6d5fadf112b22f9573795761d5a1287e5cf847755f283cbc53749c158111aaff",
+      "gpt": "6d5fadf112b22f9573795761d5a1287e5cf847755f283cbc53749c158111aaff"
+    },
+    "probes": {
+      "control": {
+        "1000": "pass",
+        "2024": "pass"
+      },
+      "target": {
+        "1": "mismatch",
+        "123": "mismatch",
+        "23": "mismatch",
+        "9": "mismatch",
+        "901": "mismatch",
+        "99": "mismatch",
+        "999": "mismatch"
+      }
+    },
+    "suite": "utils_tests.test_dateformat",
+    "methodsSha256": "b70717487e53fe16a0cca55f89c33bf92c4c1b18b18406f4a71ba8ce5076a08a",
+    "methods": 17,
+    "properties": 9999
+  },
+  "django__django-14373": {
+    "base": "b1a4b1f0bdf05adbd3dc4dde14228e68da54c1a3",
+    "source": "f6f8a7f8233d17fdb48182b9706a0aa8bbf674ee1b256ace285390a9d1b8aa02",
+    "patches": {
+      "mini": "3bae4783fbacb9a75330fdd3d75af53de7f17fa6e3bebe047683339d51830a12",
+      "opus": "15fb15f719725fe7f7aaac4b5535b8b9a51ccecad53b40e2f154d39590ddcfb5",
+      "gpt": "55af9ccb8f775f155294b3dac599c6e92d980e55b3fb9e707c9f91b18074454e"
+    },
+    "probes": {
+      "control": {
+        "1000": "pass",
+        "2024": "pass"
+      },
+      "target": {
+        "1": "mismatch",
+        "123": "mismatch",
+        "23": "mismatch",
+        "9": "mismatch",
+        "901": "mismatch",
+        "99": "mismatch",
+        "999": "mismatch"
+      }
+    },
+    "suite": "utils_tests.test_dateformat",
+    "methodsSha256": "2ed7b712cafd6e7093f588ba0d2621038a6d1eadb9c66e4e9c861c6134a871df",
+    "methods": 19,
+    "properties": 9999
+  },
+  "django__django-15741": {
+    "base": "8c0886b068ba4e224dd78104b93c9638b860b398",
+    "source": "6047120ec6c41b9a4a2189d6c2d438782c85f9e612ebd67157868a805197ae7d",
+    "patches": {
+      "mini": "5b4a20fc6164736c4e2a0dd68eed0bd4d684daf5c4962bceb0f44e36b2814333",
+      "opus": "3def91769d4825c8383252e5f4d63620fd0aa2791f6367f85cc98e9493902dcf",
+      "gpt": "b974626605da8d7836cab509f4d8703a526d766414647901a63fe8fdf6ad14de"
+    },
+    "probes": {
+      "control": {
+        "date": "pass",
+        "plain lookup": "pass"
+      },
+      "target": {
+        "DATE_FORMAT": "TypeError",
+        "Y": "TypeError",
+        "Y-m-d": "TypeError",
+        "d/m/Y": "TypeError"
+      }
+    },
+    "suite": "i18n.tests.FormattingTests",
+    "methodsSha256": "db1c02c22546c71aa32c64850f7087c2d6cf4a45009f507d42f71580a7c7c8b4",
+    "methods": 20,
+    "properties": 42
+  },
+  "django__django-15863": {
+    "base": "37c5b8c07be104fd5288cd87f101e48cb7a40298",
+    "source": "b7bb3f00b82bf7b45fbc643c1018affa2d02aa03dcdcbeb813730d9251a4fb55",
+    "patches": {
+      "mini": "baf86eaed102febab546eb27b8dddd47b7bdd51291d8144ad8fe4ff3d02483c1",
+      "opus": "8101dc5c60755da8881d3a4706527645915403ea4f5f933df14f069edd5bf659",
+      "gpt": "10a2e7a21cb72105a6c1ef33516de13f84138784b2f8d8443e99381303767f04"
+    },
+    "probes": {
+      "control": {
+        "integer": "pass",
+        "round 1.25": "pass"
+      },
+      "target": {
+        "-3.12345678901234567894": "mismatch",
+        "0.000000000000000000012345": "pass",
+        "42.12345678901234567890": "mismatch",
+        "999999999999999.99999": "mismatch"
+      }
+    },
+    "suite": "template_tests.filter_tests.test_floatformat",
+    "methodsSha256": "9edada42c2f85fe369c750a6aa94bf1320274cd20b1c2d459269013b0ec2115f",
+    "methods": 10,
+    "properties": 120
+  },
+  "django__django-16429": {
+    "base": "6c86495bcee22eac19d7fb040b2988b830707cbd",
+    "source": "0a7dab65cdd1077cc4960a67d44cf712a3239f2334c54adf17f2336404767f93",
+    "patches": {
+      "mini": "72554ab86f0def44ca7bfd997b9cee746bd69a1b251e31332cdffb9f543a5223",
+      "opus": "648a75d0595cced4bd6c6e1b87427044e4ade1e3978387dfcbb1b2d6653f655b",
+      "gpt": "ec3fe74ec22c588d39cd3f6bfc7b2274cc10788418c9147143ed240838eb5fb9"
+    },
+    "probes": {
+      "control": {
+        "same time": "pass",
+        "two days": "pass"
+      },
+      "target": {
+        "-5/2": "TypeError",
+        "-5/3": "TypeError",
+        "0/2": "TypeError",
+        "0/3": "TypeError",
+        "9/2": "TypeError",
+        "9/3": "TypeError"
+      }
+    },
+    "suite": "utils_tests.test_timesince",
+    "methodsSha256": "f619cdd847a8428507b5c4c4345208ebaf74662894bbe073a3070f7f24ba884e",
+    "methods": 17,
+    "properties": 72
+  },
+  "django__django-16485": {
+    "base": "39f83765e12b0e5d260b7939fc3fe281d879b279",
+    "source": "620fb5b54cd385a9bae2533fe0e34cf434b88ea847c38f1544956bf4c14603fd",
+    "patches": {
+      "mini": "9ef9e7137ebb95b729e7050564092d81ab231d9741bf584cd058a1f9d66cf52f",
+      "opus": "00ae34daa393cf75105d21b518e38ab80f590ac5dec49d5e9ce991c7e4b98279",
+      "gpt": "0e75fad807e3e088626dfddb5895f240f5a02e6bddbb7bba93abcafeda3a577f"
+    },
+    "probes": {
+      "control": {
+        "nonzero": "pass",
+        "two places": "pass"
+      },
+      "target": {
+        "0.0": "pass",
+        "0.00": "ValueError",
+        "0.000000": "ValueError",
+        "Decimal 0.0": "pass",
+        "Decimal 0.00": "ValueError",
+        "Decimal 0.000000": "ValueError"
+      }
+    },
+    "suite": "template_tests.filter_tests.test_floatformat",
+    "methodsSha256": "9edada42c2f85fe369c750a6aa94bf1320274cd20b1c2d459269013b0ec2115f",
+    "methods": 10,
+    "properties": 48
+  }
+}
