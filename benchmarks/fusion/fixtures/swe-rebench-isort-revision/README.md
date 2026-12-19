@@ -1,6 +1,6 @@
 # Can a shared helper repair rescue an entire frontier patch?
 
-On one public isort issue, three of ten previously failing repairs passed all 74 registered tests after composition with a revised comment helper. The helper alone failed the task. This was a development experiment: the operator had already seen the registered target, and a human-authored configuration adaptation was necessary for those three upstream solves. [Upstream change](https://github.com/PyCQA/isort/pull/2491) · [Earlier caller benchmark](https://github.com/openclaw/clawrouter/pull/2127)
+On one public isort issue, three of ten previously failing repairs passed all 74 registered tests after composition with a revised comment helper. The helper alone failed the task. This was a development experiment: the operator had already seen the registered target, and the final configuration adaptation in that experiment was human-authored. [Upstream change](https://github.com/PyCQA/isort/pull/2491) · [Earlier caller benchmark](https://github.com/openclaw/clawrouter/pull/2127)
 
 | Program | Shown mypy caller | Other callers passing | Registered target | Preservation |
 | --- | --- | ---: | --- | ---: |
@@ -21,10 +21,31 @@ Tracing the shown caller on pristine, Opus 0 and Sol 0 identified the call that 
 
 **Calls and accounting.** Four larger-context Astra calls totaled $1.278676 at catalog rates. The focused stage dispatched two Astra calls and one DeepSeek V4 Pro call, totaling $0.087001. The experimental client sent DeepSeek `max_completion_tokens: 2000`. The gateway reported 15,849 output tokens and settlement exceeded its reservation, so the ledger stopped and retained no DeepSeek answer. Its row is the unchanged-primary fallback. The repository manifest declares `max_tokens` for this endpoint. The scoped CLI supports a per-model `outputTokenFields` setting. All cost figures are for fresh generation and exclude the original archive trajectories. [DeepSeek manifest](../../../../providers/deepseek.provider.yaml) · [CLI configuration](../../../../docs/fusion-scoped-repair-cli.md)
 
+## Can a frontier writer produce the adaptation?
+
+Seven fresh GPT-6.3 Astra calls edited the shared helper. Each used low reasoning effort and a 1,800-token completion cap. The first four received examples with three spaces before each comment. We varied the starting helper (pristine or the earlier raw Astra B output) and whether the request included a runtime trace. All four returned applicable edits. The two calls starting from Astra B produced identical source.
+
+On the second stage the writer saw a new pair of examples with two tabs before each comment. The traced arms received the same actual calls from formatting twice on the retained helper with Opus 0. The primary arm started from that helper and received the trace. We fixed that choice before grading. Promotion required both examples to preserve both configured separators and their text, an identical second format, and nine ordinary-comment controls. The other arms served as comparisons.
+
+| Repair on the same Opus 0 draft | Public promotion check | Configuration checks | Registered tests | Complete mypy callers |
+| --- | --- | ---: | ---: | ---: |
+| First stage, pristine source with or without trace | — | 12/16 | 74/74 | 6/7 |
+| First stage, earlier Astra B with or without trace | — | 13/16 | 74/74 | 6/7 |
+| Second stage, retained helper with failure description | fail | 13/16 | 74/74 | 6/7 |
+| Second stage, pristine source with trace | pass | 15/16 | 74/74 | 6/7 |
+| Second stage, retained helper with trace (primary) | pass | 16/16 | 74/74 | 6/7 |
+
+We replayed each of six distinct model-authored helpers on pristine isort and all ten archived drafts (66 programs). Each helper composed with Opus 0 or Sol 0 or 2 passed all 74 registered tests. Every original draft and every helper on pristine isort failed the registered target. All transfers preserved each original's passing registered and caller observations. Both stages' primary compositions with Opus 0 also passed 52 additional upstream tests. The second-stage primary reproduced the earlier human adaptation's measured coverage. This is one previously inspected issue, one generation per condition, an operator-localized helper, and unequal generation histories. Generalization and an advantage over an equally funded single-model retry remain open.
+
+The remaining caller has an unaliased import. On the primary repair the helper receives both comment bodies for the shown aliased import. For the unaliased import it receives only the ordinary note. Later code appends the directive with a semicolon and mypy reports the missing attribute. That narrows the next search to the code that still has access to the directive.
+
+Seven usage rows matched the calls. The first four totaled $0.049752 and the next three $0.068736 at catalog rates. The gateway account policy recorded $0.007 across both stages on its separate accounting basis. These figures exclude the earlier Astra B call and archived draft generation.
+
 ## Reproduce
 
 - Run `python3 -B replay.py`, `python3 -B transfer.py` and `python3 -B -m unittest test_replay` for the 242-program inventory, source-level comparisons and integrity tests. `E` in an assertion mask means the assertion raised another exception.
 - In a trusted isort checkout at the pinned parent, apply the exact archived candidate patch to the implementation. Its trajectory and patch SHA-256 are in `pool.json`. Run `python3 -B transfer.py --patch adapted --source /path/to/checkout` to emit the source-qualified incremental diff. The same command accepts `astraA` and `astraB` to reproduce the unmodified model contributions. A mismatch in the shared helper fails before a diff is printed.
+- Run `python3 -B writers.py` for the seven per-arm summaries. Each entry in `writers.json` binds the original model edits to their input and output SHA-256. To reconstruct the primary on Opus 0, start with the archived draft, apply the patch emitted by `transfer.py --patch astraB`, then those emitted by `writers.py --patch configured-borrowedTrace` and `writers.py --patch roundtrip-borrowedTrace` in order. Supply `--source /path/to/checkout` at every step. Run `python3 -B roundtrip_gate.py /path/to/checkout` for the two public examples and ordinary controls.
 - With mypy 1.19.1 installed and isort distribution metadata available, run `python3 -B verify_callers.py /path/to/checkout`. Compare with `python3 -B verify_callers.py --unformatted` on the raw inputs. Run `prefix_checks.py` and `helper_controls.py` with that checkout to reproduce the configuration and preservation diagnostics. The original native runs used CPython 3.13.18. Registered grading used the released upstream test patch and exact node IDs in `pool.json`; the additional regression modules used pytest 9.2.0 and Hypothesis 6.177.1.
 
 The patch identifiers and derived observations adapt Nebius SWE-rebench data under CC BY 4.0. The generated incremental diffs apply to MIT-licensed isort. [Pinned trajectories](https://huggingface.co/datasets/nebius/SWE-rebench-leaderboard-trajectories/tree/ed7fa382d5a6bbdd1524a0fde184f76fc88982e8) · [Released tasks](https://huggingface.co/datasets/nebius/SWE-rebench-leaderboard/tree/34d5a58864acf91613740a09ec5d205228dcfa39) · [Dataset license](https://huggingface.co/datasets/nebius/SWE-rebench-leaderboard-trajectories/blob/ed7fa382d5a6bbdd1524a0fde184f76fc88982e8/LICENSE) · [isort license](isort-LICENSE)

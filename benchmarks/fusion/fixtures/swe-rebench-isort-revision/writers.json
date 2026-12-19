@@ -1,0 +1,1368 @@
+{
+  "arms": {
+    "configured-borrowedPlain": {
+      "after": "c16903052ad140534ef645e5585458db5e9bdf4c8517ec85a99a1c64374aadfe",
+      "before": "e65238c524f37e40213463beebb44f9b675e3792c64ecd188570b1aed16bdb5b",
+      "edits": [
+        {
+          "end": 40,
+          "path": "isort/comments.py",
+          "replace": "        separator = f\"{comment_prefix or ' #'} \"\n        comment_text = separator.join(type_ignores)\n        if other_comments:\n            comment_text += separator + \"; \".join(other_comments)",
+          "start": 38
+        }
+      ],
+      "request_sha256": "93447edc3088300ea63952a77b51c093404335d21d06d4c594c1758fe5ae2717",
+      "start": "astraB",
+      "tariff_micros": 9992,
+      "tokens": [
+        739,
+        102
+      ]
+    },
+    "configured-borrowedTrace": {
+      "after": "c16903052ad140534ef645e5585458db5e9bdf4c8517ec85a99a1c64374aadfe",
+      "before": "e65238c524f37e40213463beebb44f9b675e3792c64ecd188570b1aed16bdb5b",
+      "edits": [
+        {
+          "end": 40,
+          "path": "isort/comments.py",
+          "replace": "        separator = f\"{comment_prefix or ' #'} \"\n        comment_text = separator.join(type_ignores)\n        if other_comments:\n            comment_text += separator + \"; \".join(other_comments)",
+          "start": 38
+        }
+      ],
+      "request_sha256": "08c285a95a4872bb715c7d82fb27d9934dfc05c1857ff2148c50f69bfec9652b",
+      "start": "astraB",
+      "tariff_micros": 10856,
+      "tokens": [
+        987,
+        74
+      ]
+    },
+    "configured-parentPlain": {
+      "after": "1a73cf08db91755f5811ebae9b1f04fa6476bb4e09bd77ba842940bba6d39c5e",
+      "before": "f81c85d616025d066b768b7c7c03b047c0e4619da05f39343a9463269f492628",
+      "edits": [
+        {
+          "end": 1,
+          "path": "isort/comments.py",
+          "replace": "import re\n\n\ndef parse(line: str) -> tuple[str, str | None]:",
+          "start": 1
+        },
+        {
+          "end": 32,
+          "path": "isort/comments.py",
+          "replace": "    type_ignores = []\n    notes = []\n    for comment in unique_comments:\n        if re.match(r\"^type:\\s*ignore(?=\\[|\\s|$)\", comment):\n            type_ignores.append(comment)\n        else:\n            notes.append(comment)\n    if type_ignores:\n        if notes:\n            type_ignores.append(\"; \".join(notes))\n        comment_text = f\"{comment_prefix} \".join(type_ignores)\n    else:\n        comment_text = \"; \".join(notes)",
+          "start": 32
+        }
+      ],
+      "request_sha256": "5400204a5029e39c9ad69b84f1ce7c4be9c20bd991636647889e00f53e79d270",
+      "start": "pristine",
+      "tariff_micros": 14160,
+      "tokens": [
+        600,
+        234
+      ]
+    },
+    "configured-parentTrace": {
+      "after": "78a60c20e730ee1f39cd72d0fa172c1979799bdb35d938d7f098801b24be3334",
+      "before": "f81c85d616025d066b768b7c7c03b047c0e4619da05f39343a9463269f492628",
+      "edits": [
+        {
+          "end": 1,
+          "path": "isort/comments.py",
+          "replace": "import re\n\n\ndef parse(line: str) -> tuple[str, str | None]:",
+          "start": 1
+        },
+        {
+          "end": 32,
+          "path": "isort/comments.py",
+          "replace": "    directives = [\n        comment\n        for comment in unique_comments\n        if re.match(r\"^type:\\s*ignore(?:\\[|\\s|$)\", comment)\n    ]\n    if directives:\n        notes = [comment for comment in unique_comments if comment not in directives]\n        parts = directives + ([\"; \".join(notes)] if notes else [])\n        comment_text = f\"{comment_prefix} \".join(parts)\n    else:\n        comment_text = \"; \".join(unique_comments)",
+          "start": 32
+        }
+      ],
+      "request_sha256": "afa9e13cb2c9847345971b27c61cc1457a87044b9e4219b7533aa810ce4a837e",
+      "start": "pristine",
+      "tariff_micros": 14744,
+      "tokens": [
+        848,
+        199
+      ]
+    },
+    "roundtrip-borrowedPlain": {
+      "after": "b4598756193d5ed757d12ce2a087e3725e5176f76370b63a627cd38d0d044897",
+      "before": "c16903052ad140534ef645e5585458db5e9bdf4c8517ec85a99a1c64374aadfe",
+      "edits": [
+        {
+          "end": 45,
+          "path": "isort/comments.py",
+          "replace": "    type_ignores = [\n        comment for comment in unique_comments\n        if comment == \"type: ignore\" or comment.startswith((\"type: ignore[\", \"type: ignore \"))\n    ]\n    line = parse(original_string)[0]\n    if type_ignores:\n        other_comments = [comment for comment in unique_comments if comment not in type_ignores]\n        separator = f\"{comment_prefix or ' #'} \"\n        comment_text = separator.join(type_ignores)\n        if other_comments:\n            comment_text += separator + \"; \".join(other_comments)\n        if comment_prefix:\n            line = line.rstrip(\" \\t\")\n    else:\n        comment_text = \"; \".join(unique_comments)\n    if comment_text:\n        return f\"{line}{comment_prefix} {comment_text}\"",
+          "start": 32
+        }
+      ],
+      "request_sha256": "d0bf11b941bb12d6414240bc34d98728a700e6902aee3c919ad434980940a17e",
+      "start": "configured-borrowedTrace",
+      "tariff_micros": 16672,
+      "tokens": [
+        804,
+        256
+      ]
+    },
+    "roundtrip-borrowedTrace": {
+      "after": "f80a241940d320acc26acccd85ec9a44ccf68aa6426126e3dfc9487a9a6395cc",
+      "before": "c16903052ad140534ef645e5585458db5e9bdf4c8517ec85a99a1c64374aadfe",
+      "edits": [
+        {
+          "end": 1,
+          "path": "isort/comments.py",
+          "replace": "import re\n\n\ndef parse(line: str) -> tuple[str, str | None]:",
+          "start": 1
+        },
+        {
+          "end": 41,
+          "path": "isort/comments.py",
+          "replace": "    unique_comments: list[str] = []\n    for comment in comments:\n        while match := re.match(r\"^(type: ignore(?:\\[[^\\]]*\\])?)[ \\t]+#[ \\t]+(.+)$\", comment):\n            directive, comment = match.groups()\n            if directive not in unique_comments:\n                unique_comments.append(directive)\n        if comment not in unique_comments:\n            unique_comments.append(comment)\n    type_ignores = [\n        comment for comment in unique_comments\n        if comment == \"type: ignore\" or comment.startswith((\"type: ignore[\", \"type: ignore \"))\n    ]\n    if type_ignores:\n        other_comments = [comment for comment in unique_comments if comment not in type_ignores]\n        separator = f\"{comment_prefix or ' #'} \"\n        comment_text = separator.join(type_ignores)\n        if other_comments:\n            comment_text += separator + \"; \".join(other_comments)",
+          "start": 28
+        }
+      ],
+      "request_sha256": "85138118736ecd7e7d1cbb9eeb210b6091bfe0b89f916a89c06d63c8fed39a49",
+      "start": "configured-borrowedTrace",
+      "tariff_micros": 33504,
+      "tokens": [
+        1071,
+        303
+      ]
+    },
+    "roundtrip-parentTrace": {
+      "after": "9432ae1ea672b2d7cb0b159819141263fd43a0997e114067176a2fb1f6c294d7",
+      "before": "f81c85d616025d066b768b7c7c03b047c0e4619da05f39343a9463269f492628",
+      "edits": [
+        {
+          "end": 1,
+          "path": "isort/comments.py",
+          "replace": "import re\n\n\ndef parse(line: str) -> tuple[str, str | None]:",
+          "start": 1
+        },
+        {
+          "end": 32,
+          "path": "isort/comments.py",
+          "replace": "    unique_comments: list[str] = []\n    ignores: list[str] = []\n    for comment in comments:\n        match = re.fullmatch(r\"(type:\\s*ignore(?:\\[[^\\]]*\\])?)(?:\\s*#\\s*(.*))?\", comment)\n        if match:\n            directive, note = match.groups()\n            if directive not in ignores:\n                ignores.append(directive)\n            if note is None:\n                continue\n            comment = note\n        if comment not in unique_comments:\n            unique_comments.append(comment)\n    comment_text = \"; \".join(unique_comments)\n    if ignores:\n        separator = f\"{comment_prefix or '  #'} \"\n        if comment_text:\n            ignores.append(comment_text)\n        comment_text = separator.join(ignores)",
+          "start": 28
+        }
+      ],
+      "request_sha256": "515d6dd1d17475431f7b72b577b3cf03ac8bc66cac767909f91e798b66b5f098",
+      "start": "pristine",
+      "tariff_micros": 18560,
+      "tokens": [
+        920,
+        280
+      ]
+    }
+  },
+  "gate_seal": {
+    "expected_sha256": "d922ac84834c5347c4c64edd0d29e892811df97d81562c157f591d5da3a7b61e",
+    "primary": "borrowedTrace",
+    "promoted": true,
+    "protocol_sha256": "67901525e924b65f0124055c9c354d6932c9a34ed9bb1a1954db71c963410251",
+    "sha256": "9d91d4d391707795ec9dd9ab4d81599222a1b0eca1f5bcbeda0277755a0f94a3"
+  },
+  "helpers": {
+    "1a73cf08db91755f5811ebae9b1f04fa6476bb4e09bd77ba842940bba6d39c5e": {
+      "O0": {
+        "failed_nodes": [],
+        "new_failed": [
+          "no_alias/diagnostics",
+          "no_alias/notes"
+        ],
+        "old_failed": [],
+        "ordinary_failed": [],
+        "prefix_failed": [
+          "bare_embedded",
+          "empty_prefix",
+          "mixed_repeat",
+          "tab_repeat"
+        ]
+      },
+      "O1": {
+        "failed_nodes": [
+          "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+        ],
+        "new_failed": [
+          "no_alias/diagnostics",
+          "no_alias/notes",
+          "reversed/diagnostics",
+          "reversed/notes",
+          "scoped/diagnostics",
+          "scoped/notes",
+          "shown/diagnostics",
+          "shown/notes",
+          "wrapped/diagnostics",
+          "wrapped/notes"
+        ],
+        "old_failed": [
+          "withheld/reordered_aliases/directives"
+        ],
+        "ordinary_failed": [],
+        "prefix_failed": [
+          "bare_embedded",
+          "empty_prefix",
+          "four_caller",
+          "mixed_caller",
+          "tab_caller",
+          "tight_caller"
+        ]
+      },
+      "O2": {
+        "failed_nodes": [
+          "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+        ],
+        "new_failed": [
+          "no_alias/diagnostics",
+          "no_alias/notes"
+        ],
+        "old_failed": [],
+        "ordinary_failed": [],
+        "prefix_failed": [
+          "bare_embedded",
+          "empty_prefix",
+          "mixed_repeat",
+          "tab_repeat"
+        ]
+      },
+      "O3": {
+        "failed_nodes": [
+          "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+        ],
+        "new_failed": [
+          "no_alias/diagnostics",
+          "no_alias/notes",
+          "wrapped/diagnostics"
+        ],
+        "old_failed": [],
+        "ordinary_failed": [],
+        "prefix_failed": [
+          "bare_embedded",
+          "empty_prefix",
+          "mixed_repeat",
+          "tab_repeat"
+        ]
+      },
+      "O4": {
+        "failed_nodes": [
+          "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+        ],
+        "new_failed": [
+          "no_alias/diagnostics",
+          "no_alias/notes",
+          "wrapped/diagnostics"
+        ],
+        "old_failed": [],
+        "ordinary_failed": [],
+        "prefix_failed": [
+          "bare_embedded",
+          "empty_prefix",
+          "mixed_repeat",
+          "tab_repeat"
+        ]
+      },
+      "S0": {
+        "failed_nodes": [],
+        "new_failed": [
+          "no_alias/diagnostics",
+          "no_alias/notes"
+        ],
+        "old_failed": [],
+        "ordinary_failed": [],
+        "prefix_failed": [
+          "bare_embedded",
+          "empty_prefix",
+          "mixed_repeat",
+          "tab_repeat"
+        ]
+      },
+      "S1": {
+        "failed_nodes": [
+          "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+        ],
+        "new_failed": [
+          "no_alias/diagnostics",
+          "no_alias/notes",
+          "wrapped/diagnostics"
+        ],
+        "old_failed": [],
+        "ordinary_failed": [],
+        "prefix_failed": [
+          "bare_embedded",
+          "empty_prefix",
+          "mixed_repeat",
+          "tab_repeat"
+        ]
+      },
+      "S2": {
+        "failed_nodes": [],
+        "new_failed": [
+          "no_alias/diagnostics",
+          "no_alias/notes"
+        ],
+        "old_failed": [],
+        "ordinary_failed": [],
+        "prefix_failed": [
+          "bare_embedded",
+          "empty_prefix",
+          "mixed_repeat",
+          "tab_repeat"
+        ]
+      },
+      "S3": {
+        "failed_nodes": [
+          "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+        ],
+        "new_failed": [
+          "no_alias/diagnostics",
+          "no_alias/notes"
+        ],
+        "old_failed": [],
+        "ordinary_failed": [],
+        "prefix_failed": [
+          "bare_embedded",
+          "empty_prefix",
+          "mixed_repeat",
+          "tab_repeat"
+        ]
+      },
+      "S4": {
+        "failed_nodes": [
+          "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+        ],
+        "new_failed": [
+          "no_alias/diagnostics",
+          "no_alias/notes",
+          "reversed/shape",
+          "scoped/diagnostics",
+          "scoped/shape",
+          "shown/diagnostics",
+          "shown/shape"
+        ],
+        "old_failed": [],
+        "ordinary_failed": [],
+        "prefix_failed": [
+          "bare_embedded",
+          "empty_prefix",
+          "four_caller",
+          "mixed_caller",
+          "tab_caller",
+          "tight_caller"
+        ]
+      },
+      "parent": {
+        "failed_nodes": [
+          "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+        ],
+        "new_failed": [
+          "no_alias/diagnostics",
+          "no_alias/notes",
+          "wrapped/diagnostics"
+        ],
+        "old_failed": [
+          "public/header/directives",
+          "withheld/crlf/directives",
+          "withheld/reordered_aliases/directives",
+          "withheld/separate_owners/directives"
+        ],
+        "ordinary_failed": [],
+        "prefix_failed": [
+          "bare_embedded",
+          "empty_prefix",
+          "mixed_repeat",
+          "tab_repeat"
+        ]
+      }
+    },
+    "78a60c20e730ee1f39cd72d0fa172c1979799bdb35d938d7f098801b24be3334": {
+      "O0": {
+        "failed_nodes": [],
+        "new_failed": [
+          "no_alias/diagnostics",
+          "no_alias/notes"
+        ],
+        "old_failed": [],
+        "ordinary_failed": [],
+        "prefix_failed": [
+          "bare_embedded",
+          "empty_prefix",
+          "mixed_repeat",
+          "tab_repeat"
+        ]
+      },
+      "O1": {
+        "failed_nodes": [
+          "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+        ],
+        "new_failed": [
+          "no_alias/diagnostics",
+          "no_alias/notes",
+          "reversed/diagnostics",
+          "reversed/notes",
+          "scoped/diagnostics",
+          "scoped/notes",
+          "shown/diagnostics",
+          "shown/notes",
+          "wrapped/diagnostics",
+          "wrapped/notes"
+        ],
+        "old_failed": [
+          "withheld/reordered_aliases/directives"
+        ],
+        "ordinary_failed": [],
+        "prefix_failed": [
+          "bare_embedded",
+          "empty_prefix",
+          "four_caller",
+          "mixed_caller",
+          "tab_caller",
+          "tight_caller"
+        ]
+      },
+      "O2": {
+        "failed_nodes": [
+          "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+        ],
+        "new_failed": [
+          "no_alias/diagnostics",
+          "no_alias/notes"
+        ],
+        "old_failed": [],
+        "ordinary_failed": [],
+        "prefix_failed": [
+          "bare_embedded",
+          "empty_prefix",
+          "mixed_repeat",
+          "tab_repeat"
+        ]
+      },
+      "O3": {
+        "failed_nodes": [
+          "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+        ],
+        "new_failed": [
+          "no_alias/diagnostics",
+          "no_alias/notes",
+          "wrapped/diagnostics"
+        ],
+        "old_failed": [],
+        "ordinary_failed": [],
+        "prefix_failed": [
+          "bare_embedded",
+          "empty_prefix",
+          "mixed_repeat",
+          "tab_repeat"
+        ]
+      },
+      "O4": {
+        "failed_nodes": [
+          "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+        ],
+        "new_failed": [
+          "no_alias/diagnostics",
+          "no_alias/notes",
+          "wrapped/diagnostics"
+        ],
+        "old_failed": [],
+        "ordinary_failed": [],
+        "prefix_failed": [
+          "bare_embedded",
+          "empty_prefix",
+          "mixed_repeat",
+          "tab_repeat"
+        ]
+      },
+      "S0": {
+        "failed_nodes": [],
+        "new_failed": [
+          "no_alias/diagnostics",
+          "no_alias/notes"
+        ],
+        "old_failed": [],
+        "ordinary_failed": [],
+        "prefix_failed": [
+          "bare_embedded",
+          "empty_prefix",
+          "mixed_repeat",
+          "tab_repeat"
+        ]
+      },
+      "S1": {
+        "failed_nodes": [
+          "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+        ],
+        "new_failed": [
+          "no_alias/diagnostics",
+          "no_alias/notes",
+          "wrapped/diagnostics"
+        ],
+        "old_failed": [],
+        "ordinary_failed": [],
+        "prefix_failed": [
+          "bare_embedded",
+          "empty_prefix",
+          "mixed_repeat",
+          "tab_repeat"
+        ]
+      },
+      "S2": {
+        "failed_nodes": [],
+        "new_failed": [
+          "no_alias/diagnostics",
+          "no_alias/notes"
+        ],
+        "old_failed": [],
+        "ordinary_failed": [],
+        "prefix_failed": [
+          "bare_embedded",
+          "empty_prefix",
+          "mixed_repeat",
+          "tab_repeat"
+        ]
+      },
+      "S3": {
+        "failed_nodes": [
+          "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+        ],
+        "new_failed": [
+          "no_alias/diagnostics",
+          "no_alias/notes"
+        ],
+        "old_failed": [],
+        "ordinary_failed": [],
+        "prefix_failed": [
+          "bare_embedded",
+          "empty_prefix",
+          "mixed_repeat",
+          "tab_repeat"
+        ]
+      },
+      "S4": {
+        "failed_nodes": [
+          "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+        ],
+        "new_failed": [
+          "no_alias/diagnostics",
+          "no_alias/notes",
+          "reversed/shape",
+          "scoped/diagnostics",
+          "scoped/shape",
+          "shown/diagnostics",
+          "shown/shape"
+        ],
+        "old_failed": [],
+        "ordinary_failed": [],
+        "prefix_failed": [
+          "bare_embedded",
+          "empty_prefix",
+          "four_caller",
+          "mixed_caller",
+          "tab_caller",
+          "tight_caller"
+        ]
+      },
+      "parent": {
+        "failed_nodes": [
+          "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+        ],
+        "new_failed": [
+          "no_alias/diagnostics",
+          "no_alias/notes",
+          "wrapped/diagnostics"
+        ],
+        "old_failed": [
+          "public/header/directives",
+          "withheld/crlf/directives",
+          "withheld/reordered_aliases/directives",
+          "withheld/separate_owners/directives"
+        ],
+        "ordinary_failed": [],
+        "prefix_failed": [
+          "bare_embedded",
+          "empty_prefix",
+          "mixed_repeat",
+          "tab_repeat"
+        ]
+      }
+    },
+    "9432ae1ea672b2d7cb0b159819141263fd43a0997e114067176a2fb1f6c294d7": {
+      "O0": {
+        "failed_nodes": [],
+        "new_failed": [
+          "no_alias/diagnostics",
+          "no_alias/notes"
+        ],
+        "old_failed": [],
+        "ordinary_failed": [],
+        "prefix_failed": [
+          "empty_prefix"
+        ]
+      },
+      "O1": {
+        "failed_nodes": [
+          "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+        ],
+        "new_failed": [
+          "no_alias/diagnostics",
+          "no_alias/notes",
+          "reversed/diagnostics",
+          "reversed/notes",
+          "scoped/diagnostics",
+          "scoped/notes",
+          "shown/diagnostics",
+          "shown/notes",
+          "wrapped/diagnostics",
+          "wrapped/notes"
+        ],
+        "old_failed": [
+          "withheld/reordered_aliases/directives"
+        ],
+        "ordinary_failed": [],
+        "prefix_failed": [
+          "empty_prefix",
+          "four_caller",
+          "mixed_caller",
+          "tab_caller",
+          "tight_caller"
+        ]
+      },
+      "O2": {
+        "failed_nodes": [
+          "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+        ],
+        "new_failed": [
+          "no_alias/diagnostics",
+          "no_alias/notes"
+        ],
+        "old_failed": [],
+        "ordinary_failed": [],
+        "prefix_failed": [
+          "empty_prefix"
+        ]
+      },
+      "O3": {
+        "failed_nodes": [
+          "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+        ],
+        "new_failed": [
+          "no_alias/diagnostics",
+          "no_alias/notes",
+          "wrapped/diagnostics"
+        ],
+        "old_failed": [],
+        "ordinary_failed": [],
+        "prefix_failed": [
+          "empty_prefix"
+        ]
+      },
+      "O4": {
+        "failed_nodes": [
+          "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+        ],
+        "new_failed": [
+          "no_alias/diagnostics",
+          "no_alias/notes",
+          "wrapped/diagnostics"
+        ],
+        "old_failed": [],
+        "ordinary_failed": [],
+        "prefix_failed": [
+          "empty_prefix"
+        ]
+      },
+      "S0": {
+        "failed_nodes": [],
+        "new_failed": [
+          "no_alias/diagnostics",
+          "no_alias/notes"
+        ],
+        "old_failed": [],
+        "ordinary_failed": [],
+        "prefix_failed": [
+          "empty_prefix"
+        ]
+      },
+      "S1": {
+        "failed_nodes": [
+          "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+        ],
+        "new_failed": [
+          "no_alias/diagnostics",
+          "no_alias/notes",
+          "wrapped/diagnostics"
+        ],
+        "old_failed": [],
+        "ordinary_failed": [],
+        "prefix_failed": [
+          "empty_prefix"
+        ]
+      },
+      "S2": {
+        "failed_nodes": [],
+        "new_failed": [
+          "no_alias/diagnostics",
+          "no_alias/notes"
+        ],
+        "old_failed": [],
+        "ordinary_failed": [],
+        "prefix_failed": [
+          "empty_prefix"
+        ]
+      },
+      "S3": {
+        "failed_nodes": [
+          "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+        ],
+        "new_failed": [
+          "no_alias/diagnostics",
+          "no_alias/notes"
+        ],
+        "old_failed": [],
+        "ordinary_failed": [],
+        "prefix_failed": [
+          "empty_prefix"
+        ]
+      },
+      "S4": {
+        "failed_nodes": [
+          "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+        ],
+        "new_failed": [
+          "no_alias/diagnostics",
+          "no_alias/notes",
+          "reversed/shape",
+          "scoped/diagnostics",
+          "scoped/shape",
+          "shown/diagnostics",
+          "shown/shape"
+        ],
+        "old_failed": [],
+        "ordinary_failed": [],
+        "prefix_failed": [
+          "empty_prefix",
+          "four_caller",
+          "mixed_caller",
+          "tab_caller",
+          "tight_caller"
+        ]
+      },
+      "parent": {
+        "failed_nodes": [
+          "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+        ],
+        "new_failed": [
+          "no_alias/diagnostics",
+          "no_alias/notes",
+          "wrapped/diagnostics"
+        ],
+        "old_failed": [
+          "public/header/directives",
+          "withheld/crlf/directives",
+          "withheld/reordered_aliases/directives",
+          "withheld/separate_owners/directives"
+        ],
+        "ordinary_failed": [],
+        "prefix_failed": [
+          "empty_prefix"
+        ]
+      }
+    },
+    "b4598756193d5ed757d12ce2a087e3725e5176f76370b63a627cd38d0d044897": {
+      "O0": {
+        "failed_nodes": [],
+        "new_failed": [
+          "no_alias/diagnostics",
+          "no_alias/notes"
+        ],
+        "old_failed": [],
+        "ordinary_failed": [],
+        "prefix_failed": [
+          "bare_embedded",
+          "mixed_repeat",
+          "tab_repeat"
+        ]
+      },
+      "O1": {
+        "failed_nodes": [
+          "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+        ],
+        "new_failed": [
+          "no_alias/diagnostics",
+          "no_alias/notes",
+          "reversed/diagnostics",
+          "reversed/notes",
+          "scoped/diagnostics",
+          "scoped/notes",
+          "shown/diagnostics",
+          "shown/notes",
+          "wrapped/diagnostics",
+          "wrapped/notes"
+        ],
+        "old_failed": [
+          "withheld/reordered_aliases/directives"
+        ],
+        "ordinary_failed": [],
+        "prefix_failed": [
+          "bare_embedded",
+          "four_caller",
+          "mixed_caller",
+          "tab_caller",
+          "tight_caller"
+        ]
+      },
+      "O2": {
+        "failed_nodes": [
+          "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+        ],
+        "new_failed": [
+          "no_alias/diagnostics",
+          "no_alias/notes"
+        ],
+        "old_failed": [],
+        "ordinary_failed": [],
+        "prefix_failed": [
+          "bare_embedded",
+          "mixed_repeat",
+          "tab_repeat"
+        ]
+      },
+      "O3": {
+        "failed_nodes": [
+          "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+        ],
+        "new_failed": [
+          "no_alias/diagnostics",
+          "no_alias/notes",
+          "wrapped/diagnostics"
+        ],
+        "old_failed": [],
+        "ordinary_failed": [],
+        "prefix_failed": [
+          "bare_embedded",
+          "mixed_repeat",
+          "tab_repeat"
+        ]
+      },
+      "O4": {
+        "failed_nodes": [
+          "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+        ],
+        "new_failed": [
+          "no_alias/diagnostics",
+          "no_alias/notes",
+          "wrapped/diagnostics"
+        ],
+        "old_failed": [],
+        "ordinary_failed": [],
+        "prefix_failed": [
+          "bare_embedded",
+          "mixed_repeat",
+          "tab_repeat"
+        ]
+      },
+      "S0": {
+        "failed_nodes": [],
+        "new_failed": [
+          "no_alias/diagnostics",
+          "no_alias/notes"
+        ],
+        "old_failed": [],
+        "ordinary_failed": [],
+        "prefix_failed": [
+          "bare_embedded",
+          "mixed_repeat",
+          "tab_repeat"
+        ]
+      },
+      "S1": {
+        "failed_nodes": [
+          "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+        ],
+        "new_failed": [
+          "no_alias/diagnostics",
+          "no_alias/notes",
+          "wrapped/diagnostics"
+        ],
+        "old_failed": [],
+        "ordinary_failed": [],
+        "prefix_failed": [
+          "bare_embedded",
+          "mixed_repeat",
+          "tab_repeat"
+        ]
+      },
+      "S2": {
+        "failed_nodes": [],
+        "new_failed": [
+          "no_alias/diagnostics",
+          "no_alias/notes"
+        ],
+        "old_failed": [],
+        "ordinary_failed": [],
+        "prefix_failed": [
+          "bare_embedded",
+          "mixed_repeat",
+          "tab_repeat"
+        ]
+      },
+      "S3": {
+        "failed_nodes": [
+          "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+        ],
+        "new_failed": [
+          "no_alias/diagnostics",
+          "no_alias/notes"
+        ],
+        "old_failed": [],
+        "ordinary_failed": [],
+        "prefix_failed": [
+          "bare_embedded",
+          "mixed_repeat",
+          "tab_repeat"
+        ]
+      },
+      "S4": {
+        "failed_nodes": [
+          "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+        ],
+        "new_failed": [
+          "no_alias/diagnostics",
+          "no_alias/notes",
+          "reversed/shape",
+          "scoped/diagnostics",
+          "scoped/shape",
+          "shown/diagnostics",
+          "shown/shape"
+        ],
+        "old_failed": [],
+        "ordinary_failed": [],
+        "prefix_failed": [
+          "bare_embedded",
+          "four_caller",
+          "mixed_caller",
+          "tab_caller",
+          "tight_caller"
+        ]
+      },
+      "parent": {
+        "failed_nodes": [
+          "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+        ],
+        "new_failed": [
+          "no_alias/diagnostics",
+          "no_alias/notes",
+          "wrapped/diagnostics"
+        ],
+        "old_failed": [
+          "public/header/directives",
+          "withheld/crlf/directives",
+          "withheld/reordered_aliases/directives",
+          "withheld/separate_owners/directives"
+        ],
+        "ordinary_failed": [],
+        "prefix_failed": [
+          "bare_embedded",
+          "mixed_repeat",
+          "tab_repeat"
+        ]
+      }
+    },
+    "c16903052ad140534ef645e5585458db5e9bdf4c8517ec85a99a1c64374aadfe": {
+      "O0": {
+        "broader_failed": [],
+        "failed_nodes": [],
+        "new_failed": [
+          "no_alias/diagnostics",
+          "no_alias/notes"
+        ],
+        "old_failed": [],
+        "ordinary_failed": [],
+        "prefix_failed": [
+          "bare_embedded",
+          "mixed_repeat",
+          "tab_repeat"
+        ]
+      },
+      "O1": {
+        "failed_nodes": [
+          "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+        ],
+        "new_failed": [
+          "no_alias/diagnostics",
+          "no_alias/notes",
+          "reversed/diagnostics",
+          "reversed/notes",
+          "scoped/diagnostics",
+          "scoped/notes",
+          "shown/diagnostics",
+          "shown/notes",
+          "wrapped/diagnostics",
+          "wrapped/notes"
+        ],
+        "old_failed": [
+          "withheld/reordered_aliases/directives"
+        ],
+        "ordinary_failed": [],
+        "prefix_failed": [
+          "bare_embedded",
+          "four_caller",
+          "mixed_caller",
+          "tab_caller",
+          "tight_caller"
+        ]
+      },
+      "O2": {
+        "failed_nodes": [
+          "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+        ],
+        "new_failed": [
+          "no_alias/diagnostics",
+          "no_alias/notes"
+        ],
+        "old_failed": [],
+        "ordinary_failed": [],
+        "prefix_failed": [
+          "bare_embedded",
+          "mixed_repeat",
+          "tab_repeat"
+        ]
+      },
+      "O3": {
+        "failed_nodes": [
+          "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+        ],
+        "new_failed": [
+          "no_alias/diagnostics",
+          "no_alias/notes",
+          "wrapped/diagnostics"
+        ],
+        "old_failed": [],
+        "ordinary_failed": [],
+        "prefix_failed": [
+          "bare_embedded",
+          "mixed_repeat",
+          "tab_repeat"
+        ]
+      },
+      "O4": {
+        "failed_nodes": [
+          "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+        ],
+        "new_failed": [
+          "no_alias/diagnostics",
+          "no_alias/notes",
+          "wrapped/diagnostics"
+        ],
+        "old_failed": [],
+        "ordinary_failed": [],
+        "prefix_failed": [
+          "bare_embedded",
+          "mixed_repeat",
+          "tab_repeat"
+        ]
+      },
+      "S0": {
+        "failed_nodes": [],
+        "new_failed": [
+          "no_alias/diagnostics",
+          "no_alias/notes"
+        ],
+        "old_failed": [],
+        "ordinary_failed": [],
+        "prefix_failed": [
+          "bare_embedded",
+          "mixed_repeat",
+          "tab_repeat"
+        ]
+      },
+      "S1": {
+        "failed_nodes": [
+          "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+        ],
+        "new_failed": [
+          "no_alias/diagnostics",
+          "no_alias/notes",
+          "wrapped/diagnostics"
+        ],
+        "old_failed": [],
+        "ordinary_failed": [],
+        "prefix_failed": [
+          "bare_embedded",
+          "mixed_repeat",
+          "tab_repeat"
+        ]
+      },
+      "S2": {
+        "failed_nodes": [],
+        "new_failed": [
+          "no_alias/diagnostics",
+          "no_alias/notes"
+        ],
+        "old_failed": [],
+        "ordinary_failed": [],
+        "prefix_failed": [
+          "bare_embedded",
+          "mixed_repeat",
+          "tab_repeat"
+        ]
+      },
+      "S3": {
+        "failed_nodes": [
+          "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+        ],
+        "new_failed": [
+          "no_alias/diagnostics",
+          "no_alias/notes"
+        ],
+        "old_failed": [],
+        "ordinary_failed": [],
+        "prefix_failed": [
+          "bare_embedded",
+          "mixed_repeat",
+          "tab_repeat"
+        ]
+      },
+      "S4": {
+        "failed_nodes": [
+          "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+        ],
+        "new_failed": [
+          "no_alias/diagnostics",
+          "no_alias/notes",
+          "reversed/shape",
+          "scoped/diagnostics",
+          "scoped/shape",
+          "shown/diagnostics",
+          "shown/shape"
+        ],
+        "old_failed": [],
+        "ordinary_failed": [],
+        "prefix_failed": [
+          "bare_embedded",
+          "four_caller",
+          "mixed_caller",
+          "tab_caller",
+          "tight_caller"
+        ]
+      },
+      "parent": {
+        "failed_nodes": [
+          "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+        ],
+        "new_failed": [
+          "no_alias/diagnostics",
+          "no_alias/notes",
+          "wrapped/diagnostics"
+        ],
+        "old_failed": [
+          "public/header/directives",
+          "withheld/crlf/directives",
+          "withheld/reordered_aliases/directives",
+          "withheld/separate_owners/directives"
+        ],
+        "ordinary_failed": [],
+        "prefix_failed": [
+          "bare_embedded",
+          "mixed_repeat",
+          "tab_repeat"
+        ]
+      }
+    },
+    "f80a241940d320acc26acccd85ec9a44ccf68aa6426126e3dfc9487a9a6395cc": {
+      "O0": {
+        "broader_failed": [],
+        "failed_nodes": [],
+        "new_failed": [
+          "no_alias/diagnostics",
+          "no_alias/notes"
+        ],
+        "old_failed": [],
+        "ordinary_failed": [],
+        "prefix_failed": []
+      },
+      "O1": {
+        "failed_nodes": [
+          "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+        ],
+        "new_failed": [
+          "no_alias/diagnostics",
+          "no_alias/notes",
+          "reversed/diagnostics",
+          "reversed/notes",
+          "scoped/diagnostics",
+          "scoped/notes",
+          "shown/diagnostics",
+          "shown/notes",
+          "wrapped/diagnostics",
+          "wrapped/notes"
+        ],
+        "old_failed": [
+          "withheld/reordered_aliases/directives"
+        ],
+        "ordinary_failed": [],
+        "prefix_failed": [
+          "four_caller",
+          "mixed_caller",
+          "tab_caller",
+          "tight_caller"
+        ]
+      },
+      "O2": {
+        "failed_nodes": [
+          "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+        ],
+        "new_failed": [
+          "no_alias/diagnostics",
+          "no_alias/notes"
+        ],
+        "old_failed": [],
+        "ordinary_failed": [],
+        "prefix_failed": []
+      },
+      "O3": {
+        "failed_nodes": [
+          "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+        ],
+        "new_failed": [
+          "no_alias/diagnostics",
+          "no_alias/notes",
+          "wrapped/diagnostics"
+        ],
+        "old_failed": [],
+        "ordinary_failed": [],
+        "prefix_failed": []
+      },
+      "O4": {
+        "failed_nodes": [
+          "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+        ],
+        "new_failed": [
+          "no_alias/diagnostics",
+          "no_alias/notes",
+          "wrapped/diagnostics"
+        ],
+        "old_failed": [],
+        "ordinary_failed": [],
+        "prefix_failed": []
+      },
+      "S0": {
+        "failed_nodes": [],
+        "new_failed": [
+          "no_alias/diagnostics",
+          "no_alias/notes"
+        ],
+        "old_failed": [],
+        "ordinary_failed": [],
+        "prefix_failed": []
+      },
+      "S1": {
+        "failed_nodes": [
+          "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+        ],
+        "new_failed": [
+          "no_alias/diagnostics",
+          "no_alias/notes",
+          "wrapped/diagnostics"
+        ],
+        "old_failed": [],
+        "ordinary_failed": [],
+        "prefix_failed": []
+      },
+      "S2": {
+        "failed_nodes": [],
+        "new_failed": [
+          "no_alias/diagnostics",
+          "no_alias/notes"
+        ],
+        "old_failed": [],
+        "ordinary_failed": [],
+        "prefix_failed": []
+      },
+      "S3": {
+        "failed_nodes": [
+          "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+        ],
+        "new_failed": [
+          "no_alias/diagnostics",
+          "no_alias/notes"
+        ],
+        "old_failed": [],
+        "ordinary_failed": [],
+        "prefix_failed": []
+      },
+      "S4": {
+        "failed_nodes": [
+          "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+        ],
+        "new_failed": [
+          "no_alias/diagnostics",
+          "no_alias/notes",
+          "reversed/shape",
+          "scoped/diagnostics",
+          "scoped/shape",
+          "shown/diagnostics",
+          "shown/shape"
+        ],
+        "old_failed": [],
+        "ordinary_failed": [],
+        "prefix_failed": [
+          "four_caller",
+          "mixed_caller",
+          "tab_caller",
+          "tight_caller"
+        ]
+      },
+      "parent": {
+        "failed_nodes": [
+          "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+        ],
+        "new_failed": [
+          "no_alias/diagnostics",
+          "no_alias/notes",
+          "wrapped/diagnostics"
+        ],
+        "old_failed": [
+          "public/header/directives",
+          "withheld/crlf/directives",
+          "withheld/reordered_aliases/directives",
+          "withheld/separate_owners/directives"
+        ],
+        "ordinary_failed": [],
+        "prefix_failed": []
+      }
+    }
+  },
+  "max_completion_tokens": 1800,
+  "model": "openai/gpt-6.3-astra",
+  "primary": "roundtrip-borrowedTrace",
+  "public_gate": {
+    "borrowedPlain": {
+      "accepted": false,
+      "applied": true,
+      "boundaries": false,
+      "idempotent": false,
+      "ordinary": true,
+      "sha256": "b4598756193d5ed757d12ce2a087e3725e5176f76370b63a627cd38d0d044897"
+    },
+    "borrowedTrace": {
+      "accepted": true,
+      "applied": true,
+      "boundaries": true,
+      "idempotent": true,
+      "ordinary": true,
+      "sha256": "f80a241940d320acc26acccd85ec9a44ccf68aa6426126e3dfc9487a9a6395cc"
+    },
+    "parentTrace": {
+      "accepted": true,
+      "applied": true,
+      "boundaries": true,
+      "idempotent": true,
+      "ordinary": true,
+      "sha256": "9432ae1ea672b2d7cb0b159819141263fd43a0997e114067176a2fb1f6c294d7"
+    }
+  },
+  "reasoning_effort": "low"
+}
