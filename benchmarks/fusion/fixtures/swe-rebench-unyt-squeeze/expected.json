@@ -1,0 +1,138 @@
+{
+  "public": {
+    "parent": [
+      false,
+      true,
+      true,
+      true
+    ],
+    "direct": [
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  "reviewer_trigger": false,
+  "sibling_triggers": [
+    "dask"
+  ],
+  "matrix": {
+    "parent": {
+      "method": {
+        "scalar": [
+          0,
+          12
+        ],
+        "array": [
+          17,
+          17
+        ],
+        "invalid_axis": [
+          7,
+          7
+        ]
+      },
+      "numpy": {
+        "scalar": [
+          0,
+          12
+        ],
+        "array": [
+          17,
+          17
+        ],
+        "invalid_axis": [
+          7,
+          7
+        ]
+      },
+      "dask": {
+        "scalar": [
+          0,
+          12
+        ],
+        "array": [
+          17,
+          17
+        ],
+        "invalid_axis": [
+          5,
+          7
+        ]
+      }
+    },
+    "direct": {
+      "method": {
+        "scalar": [
+          12,
+          12
+        ],
+        "array": [
+          17,
+          17
+        ],
+        "invalid_axis": [
+          7,
+          7
+        ]
+      },
+      "numpy": {
+        "scalar": [
+          12,
+          12
+        ],
+        "array": [
+          17,
+          17
+        ],
+        "invalid_axis": [
+          7,
+          7
+        ]
+      },
+      "dask": {
+        "scalar": [
+          0,
+          12
+        ],
+        "array": [
+          17,
+          17
+        ],
+        "invalid_axis": [
+          5,
+          7
+        ]
+      }
+    }
+  },
+  "gained": 24,
+  "regressed": 0,
+  "release": {
+    "parent": [
+      {
+        "passed_labels": 0,
+        "labels": 2,
+        "matched_nodes": 2
+      },
+      {
+        "passed_labels": 620,
+        "labels": 620,
+        "matched_nodes": 627
+      }
+    ],
+    "direct": [
+      {
+        "passed_labels": 2,
+        "labels": 2,
+        "matched_nodes": 2
+      },
+      {
+        "passed_labels": 620,
+        "labels": 620,
+        "matched_nodes": 627
+      }
+    ]
+  }
+}
