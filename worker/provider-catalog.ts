@@ -27,11 +27,13 @@ export function providerModel(provider: CompiledProvider, value: string, endpoin
   const upstream = prefix && !native ? value.slice(prefix.length) : value;
   const known = provider.models.find((model) => model.id === value) ?? provider.models.find((model) => model.upstream === value || model.upstream === upstream);
   if (known) return modelForEndpoint(known, endpoint?.id);
-  if (native && value) {
+  if (value && (native || endpoint?.modelPassthrough)) {
     // A registered native identity may differ from its physical upstream alias.
     // Match only literal cards with an exact declared router prefix plus identity,
     // never configured deployment templates, suffixes or stripped unknown IDs.
-    const declared = provider.models.filter((model) => !model.id.includes("${") && !model.upstream.includes("${")
+    // Manifest passthrough also recognizes stopped short IDs before forwarding.
+    const declared = provider.models.filter((model) => (native || model.availability?.status === "stopped")
+      && !model.id.includes("${") && !model.upstream.includes("${")
       && provider.routing.modelPrefixes.some((prefix) => model.id === prefix + value));
     if (declared.length > 1) return null;
     if (declared.length === 1) return modelForEndpoint(declared[0], endpoint?.id);
