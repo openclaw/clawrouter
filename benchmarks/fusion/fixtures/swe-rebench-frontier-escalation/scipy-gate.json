@@ -1,0 +1,27 @@
+{
+  "passed": true,
+  "results": {
+    "bounds_only": {
+      "converged": true,
+      "evaluations": 7,
+      "infeasible_evaluations": 0,
+      "passed": true,
+      "solution_error": 3.2002608274517286e-07
+    },
+    "original": {
+      "first_violation_stack": [],
+      "max_sum": 0.880765449032072,
+      "objective_calls": 16,
+      "outcome": "table_exhausted",
+      "passed": true
+    },
+    "smooth_upper": {
+      "converged": true,
+      "evaluations": 6,
+      "infeasible_evaluations": 0,
+      "passed": true,
+      "solution_error": 0.00011341879268574531
+    }
+  },
+  "source_sha256": "5cb949c6565944441ea268bb89a13c1e8f64028952fcc7dd70f05ffce279c0d8"
+}

@@ -1,0 +1,187 @@
+{
+  "dataset_sha256": "1497b218db0a8259d22471812f0de12b779c699daf741b930d68bc717636f0bf",
+  "eligible_distinct_repositories": 65,
+  "eligible_year_rows": 215,
+  "instances": [
+    {
+      "base_commit": "bf942df3865ad5d0aef33a108fef7ab63e625be9",
+      "created_at": "2026-01-28 00:30:49",
+      "instance_id": "scipy__scipy-24454",
+      "repo": "scipy/scipy",
+      "selection_sha256": "01b2ee8ecb9bece305f8701a8926b75abb839915cc11c50319609870004a1dd6"
+    },
+    {
+      "base_commit": "776ba030b46ad2f140619ff461dd0e64d0b8ad8a",
+      "created_at": "2026-01-22 08:49:37",
+      "instance_id": "holoviz__holoviews-6783",
+      "repo": "holoviz/holoviews",
+      "selection_sha256": "063394e3e0b73a883b3f80a4498c994f1b61d441f29d9e61adcbdb86d314f41f"
+    },
+    {
+      "base_commit": "9c382b41dfd157a8a0845bf13f26d2c67b9c077d",
+      "created_at": "2026-02-12 16:11:39",
+      "instance_id": "pytorch__ignite-3532_interface",
+      "repo": "pytorch/ignite",
+      "selection_sha256": "078c8dd380efcba4c3f8d71cd8eaa04c99e3f41ad3f4567900fa6243fbd9eade"
+    },
+    {
+      "base_commit": "9f68b6aeb75f5042e09851a1b817a99b762f096c",
+      "created_at": "2026-02-01 14:52:01",
+      "instance_id": "stravalib__stravalib-709_interface",
+      "repo": "stravalib/stravalib",
+      "selection_sha256": "0da9fada91734280f98a991ff67fa0e6c95efbb20767b21cc8a003da32cbdc93"
+    },
+    {
+      "base_commit": "c015d35b8d89055eaadf992801aa6436ec783463",
+      "created_at": "2026-01-17 20:53:02",
+      "instance_id": "sciunto-org__python-bibtexparser-515",
+      "repo": "sciunto-org/python-bibtexparser",
+      "selection_sha256": "12d7ffcd0bf356bc0992e7fb48f9e6cdb12534d6414c3a285e8dd536eddbe275"
+    },
+    {
+      "base_commit": "670c026a1bfa9ad930505a01f1e75ebe1bec4d68",
+      "created_at": "2026-02-24 16:48:18",
+      "instance_id": "skypilot-org__skypilot-8908",
+      "repo": "skypilot-org/skypilot",
+      "selection_sha256": "13e546245b5705e37421727c9d2a0f451c182c75c2648cb53fc124fc4ab60363"
+    },
+    {
+      "base_commit": "b340f8f971eb7c22e7dc7d7b628d166626e7b363",
+      "created_at": "2026-01-29 12:16:37",
+      "instance_id": "avaiga__taipy-2797",
+      "repo": "Avaiga/taipy",
+      "selection_sha256": "18416b93d15c136551beb6df3bcad6d10e91483af5d59b82e80dbae487cbd9c9"
+    },
+    {
+      "base_commit": "6ff71712b3fcc7601af07a435a7ee685e2a7d2d6",
+      "created_at": "2026-02-12 13:19:19",
+      "instance_id": "skrub-data__skrub-1899",
+      "repo": "skrub-data/skrub",
+      "selection_sha256": "193d9ac99927cec9738865f0c1391c12b444d7d918ddd4c506e0073fde60e748"
+    },
+    {
+      "base_commit": "50579559c7957f5350a5d2408e2827b355e1017c",
+      "created_at": "2026-02-22 08:19:23",
+      "instance_id": "jmcgeheeiv__pyfakefs-1286",
+      "repo": "jmcgeheeiv/pyfakefs",
+      "selection_sha256": "1ba4da250a50a1ce594703a5f6e4c43409c0450b8d1591b841ed822d4ce1c420"
+    },
+    {
+      "base_commit": "98dc74bd269ce2ba8fb84fd84b871a657b27bbf8",
+      "created_at": "2026-02-05 17:46:35",
+      "instance_id": "astronomer__astronomer-cosmos-2332",
+      "repo": "astronomer/astronomer-cosmos",
+      "selection_sha256": "1d14468afcff21ef298061f4f1e5c16ffac23ff707fbc9f169372215b830f8c4"
+    },
+    {
+      "base_commit": "16a3bea3b88e0530f78d4d7a2fcc0f6387ac72b9",
+      "created_at": "2026-02-17 09:53:36",
+      "instance_id": "huggingface__transformers-44080",
+      "repo": "huggingface/transformers",
+      "selection_sha256": "218c6cbf63612a017843ffcaa701aa7943abd779c4be44789cae195c99999138"
+    },
+    {
+      "base_commit": "aa075d9d0cf208ae6658a4c16955ac3c1436f30f",
+      "created_at": "2026-01-14 16:52:44",
+      "instance_id": "scientific-python__docstub-123",
+      "repo": "scientific-python/docstub",
+      "selection_sha256": "23a73d747714e2a25b915ce0cce9b0ca9e3514e035751feb73b73085996c28f9"
+    },
+    {
+      "base_commit": "c1d1457d99927bdf79dbbdc6194e6449561c57e9",
+      "created_at": "2026-01-05 22:24:41",
+      "instance_id": "allenneuraldynamics__aind-data-schema-1677",
+      "repo": "AllenNeuralDynamics/aind-data-schema",
+      "selection_sha256": "240736e639751e48d2dc2acc5ec740792fbd340f93783671f3db722398d4b6bf"
+    },
+    {
+      "base_commit": "8fcc1a7a0d22943d8343453b6532aaed45d445d3",
+      "created_at": "2026-01-12 16:20:27",
+      "instance_id": "jsonpickle__jsonpickle-588",
+      "repo": "jsonpickle/jsonpickle",
+      "selection_sha256": "269b57599a91e27bc32939a57ebfd385f48574ef9985ff639fe41d0c7ed99385"
+    },
+    {
+      "base_commit": "9ba58053305673582706004813777dfb260885fa",
+      "created_at": "2026-02-16 11:02:59",
+      "instance_id": "narwhals-dev__narwhals-3478",
+      "repo": "narwhals-dev/narwhals",
+      "selection_sha256": "2cf4ce7aacf3d6e0f58ac5105f94360a6d5228a2e04f5d6419d2dea083619eae"
+    },
+    {
+      "base_commit": "6da943b912cb6769a18bd87d9a4d5abed0ca9f9a",
+      "created_at": "2026-01-29 23:29:26",
+      "instance_id": "yt-project__unyt-628",
+      "repo": "yt-project/unyt",
+      "selection_sha256": "3382e32f60a30ccb688e75b4dc8a6e57313973d2a1dc55442ec55c3fb18de6da"
+    },
+    {
+      "base_commit": "31c5ba425da2b3443998402dedfbb9dc9cfca5e3",
+      "created_at": "2026-02-09 12:19:04",
+      "instance_id": "newton-physics__newton-1582",
+      "repo": "newton-physics/newton",
+      "selection_sha256": "34fbcbf773f804a808725e344ece21f50ca18f89e9685863a240fdcc8b0e8921"
+    },
+    {
+      "base_commit": "76ea42f46e66ef71f809c4b79d9b662dd9fb0133",
+      "created_at": "2026-02-01 11:56:11",
+      "instance_id": "open-telemetry__opentelemetry-python-4891",
+      "repo": "open-telemetry/opentelemetry-python",
+      "selection_sha256": "3923de6433885ff894e29589e300ed4f23437c77e8ee1e58ab930545744730b4"
+    },
+    {
+      "base_commit": "50579559c7957f5350a5d2408e2827b355e1017c",
+      "created_at": "2026-02-22 08:19:23",
+      "instance_id": "pytest-dev__pyfakefs-1286",
+      "repo": "pytest-dev/pyfakefs",
+      "selection_sha256": "3c08d5c0f3aa50da4054c48632dfc9bca32771630feba59ed5e7c5a49aeeb6b8"
+    },
+    {
+      "base_commit": "a21f308c40f5fb35505120aeae12ef43a2b9672a",
+      "created_at": "2026-01-09 23:03:31",
+      "instance_id": "hdmf-dev__hdmf-1374",
+      "repo": "hdmf-dev/hdmf",
+      "selection_sha256": "401b48949ffc632ab3ff9ba8d3140eff69df592d8ba731d915fa4ab9fbf02f67"
+    },
+    {
+      "base_commit": "15f475a4f3aceb971b6a435297f0514c2c0c4f36",
+      "created_at": "2026-01-10 06:24:10",
+      "instance_id": "pypa__virtualenv-3015",
+      "repo": "pypa/virtualenv",
+      "selection_sha256": "423f1cd28c4e815d823036f827ef5f8b7989edbebed52cb29b862ad0bb44a0fe"
+    },
+    {
+      "base_commit": "19da9bcd98da4867adb7b5946c35d7abb529f604",
+      "created_at": "2026-01-12 09:37:57",
+      "instance_id": "sigstore__sigstore-python-1652",
+      "repo": "sigstore/sigstore-python",
+      "selection_sha256": "425f7f6f5f6d22f5270a79931f806d87e27d554557c3fef8180eea195bf48889"
+    },
+    {
+      "base_commit": "337ab6d4341e04ac3f048eabbd295546519ccef0",
+      "created_at": "2026-02-11 06:20:26",
+      "instance_id": "joshuadavidthomas__django-bird-239",
+      "repo": "joshuadavidthomas/django-bird",
+      "selection_sha256": "43e6cf906c927b156b466627571c29b2203ac08557144dd8eed46bb06657909d"
+    },
+    {
+      "base_commit": "029c77acae6f559212906a1ffe09368279ad976f",
+      "created_at": "2026-02-19 17:24:04",
+      "instance_id": "strands-agents__sdk-python-1734",
+      "repo": "strands-agents/sdk-python",
+      "selection_sha256": "4aebdd702b329e35c24fba80d532385c374665f77632d3b0593d3bfc90c56240"
+    }
+  ],
+  "pilot_slots": 8,
+  "projected_columns": [
+    "repo",
+    "instance_id",
+    "base_commit",
+    "created_at"
+  ],
+  "protocol_sha256": "84d6764f97b7b6b267159e900b1a2d9809d5666833ebb062befe0b10c4fe2b78",
+  "public_fixture_revision": "7a75c4f0c2b58490c6fe92bb52c69c686992948f",
+  "publicly_mentioned_repositories": 81,
+  "sampler_sha256": "76d6c3efff4c23aa510925ec12d0ab4c37ee10ad2232b86bde9561b577c4e8f2",
+  "year_repositories": 146
+}
