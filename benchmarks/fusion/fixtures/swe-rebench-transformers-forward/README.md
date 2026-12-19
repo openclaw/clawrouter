@@ -19,11 +19,11 @@ The workload constructs a seeded one-layer BERT with 16 hidden dimensions and tw
 
 ## Reproduce
 
-Use CPython 3.12 and the [companion requirements](../swe-rebench-transformers-output/requirements.txt) in a disposable environment. The original run used PyTorch 2.9.0 on macOS ARM. Supply the [pinned Transformers archive](https://codeload.github.com/huggingface/transformers/tar.gz/16a3bea3b88e0530f78d4d7a2fcc0f6387ac72b9). From this fixture directory in a ClawRouter checkout, run the following with networking disabled.
+Use CPython 3.12 and the [companion requirements](https://github.com/openclaw/clawrouter/blob/f199bd0b3df87db1f040fbadd7231356abf9b0aa/benchmarks/fusion/fixtures/swe-rebench-transformers-output/requirements.txt) in a disposable environment. The original run used PyTorch 2.9.0 on macOS ARM. Supply the [pinned Transformers archive](https://codeload.github.com/huggingface/transformers/tar.gz/16a3bea3b88e0530f78d4d7a2fcc0f6387ac72b9). Save the [captured patch set](https://github.com/openclaw/clawrouter/blob/f199bd0b3df87db1f040fbadd7231356abf9b0aa/benchmarks/fusion/fixtures/swe-rebench-transformers-output/patches.json) alongside the archive. From this fixture directory, run the following with networking disabled.
 
 ```sh
 python -B -m unittest discover
-python -B forward.py /path/to/transformers.tar.gz
+python -B forward.py /path/to/transformers.tar.gz --patches /path/to/patches.json
 ```
 
-The runner verifies the archive and patch-set digests, uses a temporary source tree and runs each program in a fresh Python child. A standalone invocation can pass `--patches /path/to/patches.json` to use the exact captured patch set from the initial study. Numerical equality is checked across programs within the run. A different machine need not reproduce identical floating-point bytes from the original host.
+The runner verifies the archive and patch-set digests, uses a temporary source tree and runs each program in a fresh Python child. When the companion fixture is present in the same checkout, the runner also resolves its patch set by default. Numerical equality is checked across programs within the run. A different machine need not reproduce identical floating-point bytes from the original host.
