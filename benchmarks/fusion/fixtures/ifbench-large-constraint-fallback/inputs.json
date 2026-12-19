@@ -1,0 +1,62 @@
+{
+  "prompts.jsonl": {
+    "url": "https://raw.githubusercontent.com/allenai/IFBench/36e538d6c7fd293a810c662db36f2e359f87855d/data/IFBench_test.jsonl",
+    "sha256": "d2ada7da94a38cfe406351614c4e686846ed2da6d1b339db95fa5ead19554a4a",
+    "rows": 300,
+    "bytes": 421499
+  },
+  "gemini-strict.jsonl": {
+    "url": "https://huggingface.co/datasets/shisa-ai/eval-IFBench-results/resolve/3249cd8f6624a1c1a00b7d084214cffdb189ad51/gemini-3-pro-preview/eval_results_strict.jsonl",
+    "sha256": "23d104ee10023bdc1a4b3585030e9dbfe00c5153f96b6fdee89b8957e30734e3",
+    "rows": 294,
+    "bytes": 371146
+  },
+  "gemini-loose.jsonl": {
+    "url": "https://huggingface.co/datasets/shisa-ai/eval-IFBench-results/resolve/3249cd8f6624a1c1a00b7d084214cffdb189ad51/gemini-3-pro-preview/eval_results_loose.jsonl",
+    "sha256": "34fe62077f9a21dff1c57bb80944ecc6ee070fb3db8c881cfb19f81a1d55bf84",
+    "rows": 294,
+    "bytes": 371120
+  },
+  "qwen-strict.jsonl": {
+    "url": "https://huggingface.co/datasets/shisa-ai/eval-IFBench-results/resolve/3249cd8f6624a1c1a00b7d084214cffdb189ad51/Qwen--Qwen3-235B-A22B-Instruct-2507/eval_results_strict.jsonl",
+    "sha256": "3178d357f0e1143a358756ce6e4cb8e487d2ada36412cedc8e6cd2d1748c1b02",
+    "rows": 294,
+    "bytes": 777795
+  },
+  "qwen-loose.jsonl": {
+    "url": "https://huggingface.co/datasets/shisa-ai/eval-IFBench-results/resolve/3249cd8f6624a1c1a00b7d084214cffdb189ad51/Qwen--Qwen3-235B-A22B-Instruct-2507/eval_results_loose.jsonl",
+    "sha256": "a1079f23331d8badef16bbc02c6f525800936e0eda72a7de4fbb106d052dce68",
+    "rows": 294,
+    "bytes": 777785
+  },
+  "oss-strict.jsonl": {
+    "url": "https://huggingface.co/datasets/shisa-ai/eval-IFBench-results/resolve/3249cd8f6624a1c1a00b7d084214cffdb189ad51/openai--gpt-oss-120b/eval_results_strict.jsonl",
+    "sha256": "cbb635eba42e7d590143ecfb2800a17785ba6e6eeb5ad5456019cc7c55e6ca82",
+    "rows": 294,
+    "bytes": 572428
+  },
+  "oss-loose.jsonl": {
+    "url": "https://huggingface.co/datasets/shisa-ai/eval-IFBench-results/resolve/3249cd8f6624a1c1a00b7d084214cffdb189ad51/openai--gpt-oss-120b/eval_results_loose.jsonl",
+    "sha256": "8b4e066675305dd38383274c5d829bc3c41890c8476b5245f859c8b424ef9a6c",
+    "rows": 294,
+    "bytes": 572391
+  },
+  "gemini-raw.jsonl": {
+    "url": "https://huggingface.co/datasets/shisa-ai/eval-IFBench-results/resolve/3249cd8f6624a1c1a00b7d084214cffdb189ad51/gemini-3-pro-preview/responses_gemini-3-pro-preview.jsonl",
+    "sha256": "76e6a56ae643ec209229e42c60138c7d814df2cc5b2fff1334c8994bf409d2b8",
+    "rows": 294,
+    "bytes": 332186
+  },
+  "qwen-raw.jsonl": {
+    "url": "https://huggingface.co/datasets/shisa-ai/eval-IFBench-results/resolve/3249cd8f6624a1c1a00b7d084214cffdb189ad51/Qwen--Qwen3-235B-A22B-Instruct-2507/responses_Qwen--Qwen3-235B-A22B-Instruct-2507.jsonl",
+    "sha256": "4389414256136ddc04ad8a81bbef8964d839a29ffbc0c60c6be29d6a3497656c",
+    "rows": 294,
+    "bytes": 719993
+  },
+  "oss-raw.jsonl": {
+    "url": "https://huggingface.co/datasets/shisa-ai/eval-IFBench-results/resolve/3249cd8f6624a1c1a00b7d084214cffdb189ad51/openai--gpt-oss-120b/responses_openai--gpt-oss-120b.jsonl",
+    "sha256": "96dd78a54b2da61ba53978c88578ebca8b7b3571f1d6e21fbd1df91f204af8ec",
+    "rows": 294,
+    "bytes": 518707
+  }
+}
