@@ -1,0 +1,775 @@
+{
+  "arms": {
+    "baseline": {
+      "after": {
+        "isort/comments.py": "f80a241940d320acc26acccd85ec9a44ccf68aa6426126e3dfc9487a9a6395cc",
+        "isort/output.py": "54a8e7f1adfab7277bd00e6c0c60a486b359cdb68a8aafff5f51b0a659aa7bc6"
+      },
+      "before": {
+        "isort/comments.py": "f80a241940d320acc26acccd85ec9a44ccf68aa6426126e3dfc9487a9a6395cc",
+        "isort/output.py": "54a8e7f1adfab7277bd00e6c0c60a486b359cdb68a8aafff5f51b0a659aa7bc6"
+      },
+      "edits": [],
+      "request_sha256": null,
+      "tariff_micros": 0
+    },
+    "boundaryPlain": {
+      "after": {
+        "isort/comments.py": "f80a241940d320acc26acccd85ec9a44ccf68aa6426126e3dfc9487a9a6395cc",
+        "isort/output.py": "f383e589480a87c937240da95ea515b3b402b78123e55e694c6dadedf4cfe02a"
+      },
+      "before": {
+        "isort/comments.py": "f80a241940d320acc26acccd85ec9a44ccf68aa6426126e3dfc9487a9a6395cc",
+        "isort/output.py": "54a8e7f1adfab7277bd00e6c0c60a486b359cdb68a8aafff5f51b0a659aa7bc6"
+      },
+      "edits": [
+        {
+          "end": 539,
+          "path": "isort/output.py",
+          "replace": "                        single_import_line = with_comments(\n                            [*(use_comments or []), comment],\n                            import_start + from_import,\n                            removed=config.ignore_comments,\n                            comment_prefix=config.comment_prefix,\n                        )",
+          "start": 530
+        }
+      ],
+      "request_sha256": "b9c02493ce0e609d83d6d7607195d0401d6ebed80b0a985789744dc66e570518",
+      "tariff_micros": 28304
+    },
+    "boundaryTrace": {
+      "after": {
+        "isort/comments.py": "f80a241940d320acc26acccd85ec9a44ccf68aa6426126e3dfc9487a9a6395cc",
+        "isort/output.py": "f383e589480a87c937240da95ea515b3b402b78123e55e694c6dadedf4cfe02a"
+      },
+      "before": {
+        "isort/comments.py": "f80a241940d320acc26acccd85ec9a44ccf68aa6426126e3dfc9487a9a6395cc",
+        "isort/output.py": "54a8e7f1adfab7277bd00e6c0c60a486b359cdb68a8aafff5f51b0a659aa7bc6"
+      },
+      "edits": [
+        {
+          "end": 539,
+          "path": "isort/output.py",
+          "replace": "                        single_import_line = with_comments(\n                            [*(use_comments or []), comment],\n                            import_start + from_import,\n                            removed=config.ignore_comments,\n                            comment_prefix=config.comment_prefix,\n                        )",
+          "start": 530
+        }
+      ],
+      "request_sha256": "f690aaa5329b5e2d653334f39bf6d66ab5aae1c3a2983b360cf99573c9c25a10",
+      "tariff_micros": 34304
+    },
+    "helperTrace": {
+      "after": {
+        "isort/comments.py": "f80a241940d320acc26acccd85ec9a44ccf68aa6426126e3dfc9487a9a6395cc",
+        "isort/output.py": "54a8e7f1adfab7277bd00e6c0c60a486b359cdb68a8aafff5f51b0a659aa7bc6"
+      },
+      "before": {
+        "isort/comments.py": "f80a241940d320acc26acccd85ec9a44ccf68aa6426126e3dfc9487a9a6395cc",
+        "isort/output.py": "54a8e7f1adfab7277bd00e6c0c60a486b359cdb68a8aafff5f51b0a659aa7bc6"
+      },
+      "edits": [],
+      "request_sha256": "e760def110f58c4a55ad000130fa5d5ae87674ebca2858d101021f6ae62fc649",
+      "tariff_micros": 31704
+    }
+  },
+  "completion_cap": 1400,
+  "decisions": {
+    "baseline": {
+      "accepted": false,
+      "after": {
+        "isort/comments.py": "f80a241940d320acc26acccd85ec9a44ccf68aa6426126e3dfc9487a9a6395cc",
+        "isort/output.py": "54a8e7f1adfab7277bd00e6c0c60a486b359cdb68a8aafff5f51b0a659aa7bc6"
+      },
+      "applied": false,
+      "before": {
+        "isort/comments.py": "f80a241940d320acc26acccd85ec9a44ccf68aa6426126e3dfc9487a9a6395cc",
+        "isort/output.py": "54a8e7f1adfab7277bd00e6c0c60a486b359cdb68a8aafff5f51b0a659aa7bc6"
+      },
+      "checks": {
+        "no_alias": {
+          "diagnostics": false,
+          "notes": false,
+          "same_imports": true,
+          "shape": true,
+          "stable": true
+        },
+        "shown": {
+          "diagnostics": true,
+          "notes": true,
+          "same_imports": true,
+          "shape": true,
+          "stable": true
+        }
+      }
+    },
+    "boundaryPlain": {
+      "accepted": true,
+      "after": {
+        "isort/comments.py": "f80a241940d320acc26acccd85ec9a44ccf68aa6426126e3dfc9487a9a6395cc",
+        "isort/output.py": "f383e589480a87c937240da95ea515b3b402b78123e55e694c6dadedf4cfe02a"
+      },
+      "applied": true,
+      "before": {
+        "isort/comments.py": "f80a241940d320acc26acccd85ec9a44ccf68aa6426126e3dfc9487a9a6395cc",
+        "isort/output.py": "54a8e7f1adfab7277bd00e6c0c60a486b359cdb68a8aafff5f51b0a659aa7bc6"
+      },
+      "checks": {
+        "no_alias": {
+          "diagnostics": true,
+          "notes": true,
+          "same_imports": true,
+          "shape": true,
+          "stable": true
+        },
+        "shown": {
+          "diagnostics": true,
+          "notes": true,
+          "same_imports": true,
+          "shape": true,
+          "stable": true
+        }
+      }
+    },
+    "boundaryTrace": {
+      "accepted": true,
+      "after": {
+        "isort/comments.py": "f80a241940d320acc26acccd85ec9a44ccf68aa6426126e3dfc9487a9a6395cc",
+        "isort/output.py": "f383e589480a87c937240da95ea515b3b402b78123e55e694c6dadedf4cfe02a"
+      },
+      "applied": true,
+      "before": {
+        "isort/comments.py": "f80a241940d320acc26acccd85ec9a44ccf68aa6426126e3dfc9487a9a6395cc",
+        "isort/output.py": "54a8e7f1adfab7277bd00e6c0c60a486b359cdb68a8aafff5f51b0a659aa7bc6"
+      },
+      "checks": {
+        "no_alias": {
+          "diagnostics": true,
+          "notes": true,
+          "same_imports": true,
+          "shape": true,
+          "stable": true
+        },
+        "shown": {
+          "diagnostics": true,
+          "notes": true,
+          "same_imports": true,
+          "shape": true,
+          "stable": true
+        }
+      }
+    },
+    "helperTrace": {
+      "accepted": false,
+      "after": {
+        "isort/comments.py": "f80a241940d320acc26acccd85ec9a44ccf68aa6426126e3dfc9487a9a6395cc",
+        "isort/output.py": "54a8e7f1adfab7277bd00e6c0c60a486b359cdb68a8aafff5f51b0a659aa7bc6"
+      },
+      "applied": false,
+      "before": {
+        "isort/comments.py": "f80a241940d320acc26acccd85ec9a44ccf68aa6426126e3dfc9487a9a6395cc",
+        "isort/output.py": "54a8e7f1adfab7277bd00e6c0c60a486b359cdb68a8aafff5f51b0a659aa7bc6"
+      },
+      "checks": {
+        "no_alias": {
+          "diagnostics": false,
+          "notes": false,
+          "same_imports": true,
+          "shape": true,
+          "stable": true
+        },
+        "shown": {
+          "diagnostics": true,
+          "notes": true,
+          "same_imports": true,
+          "shape": true,
+          "stable": true
+        }
+      }
+    }
+  },
+  "effort": "low",
+  "expanded": {
+    "baseline_counts": {
+      "failed": 4,
+      "passed": 336,
+      "skipped": 1
+    },
+    "matching_nodes": 341,
+    "modules": [
+      "tests/unit/test_isort.py",
+      "tests/unit/test_regressions.py",
+      "tests/unit/test_ticketed_features.py"
+    ],
+    "node_outcomes_sha256": "38502bc04555486c8fcd3948f73cb4c84cff5939d15fad860f5f61ee11d08093",
+    "other_than_passed": {
+      "tests/unit/test_isort.py::test_settings_path_skip_issue_909": "failed",
+      "tests/unit/test_isort.py::test_skip_paths_issue_938": "failed",
+      "tests/unit/test_isort.py::test_to_ensure_imports_are_brought_to_top_issue_651": "skipped",
+      "tests/unit/test_ticketed_features.py::test_isort_supports_shared_profiles_issue_970": "failed",
+      "tests/unit/test_ticketed_features.py::test_sort_configurable_sort_issue_1732": "failed"
+    }
+  },
+  "gate_sha256": "2518e31b50abdf08a7891ef344798a3a0225ecadd17f918904415a59747376b4",
+  "model": "openai/gpt-6.3-astra",
+  "original_helper_controls": {
+    "baseline": {
+      "broader_failed": [],
+      "extra": {
+        "ordinary": {
+          "configured": true,
+          "diagnostics": true,
+          "imports": true,
+          "notes": true,
+          "output": "from ferrule import missing  # top note; bottom note\n",
+          "stable": true
+        },
+        "reversed": {
+          "configured": true,
+          "diagnostics": false,
+          "imports": true,
+          "notes": false,
+          "output": "from ferrule import missing  # type: ignore[attr-defined]; release note\n",
+          "stable": true
+        },
+        "scoped": {
+          "configured": true,
+          "diagnostics": false,
+          "imports": true,
+          "notes": false,
+          "output": "from ferrule import missing  # local note; type: ignore[attr-defined]\nfrom zephyr import another\n",
+          "stable": true
+        },
+        "tabs": {
+          "configured": false,
+          "diagnostics": false,
+          "imports": true,
+          "notes": false,
+          "output": "from ferrule import missing\t\t# archive note; type: ignore[attr-defined]\n",
+          "stable": true
+        }
+      },
+      "mypy": {
+        "no_alias": [
+          "diagnostics",
+          "notes"
+        ],
+        "one_line": [],
+        "reversed": [
+          "diagnostics",
+          "notes"
+        ],
+        "scoped": [
+          "diagnostics",
+          "notes"
+        ],
+        "shown": [
+          "diagnostics",
+          "notes"
+        ],
+        "valid_control": [],
+        "wrapped": []
+      },
+      "ordinary_output_preserved": true,
+      "registered_failed": [
+        "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+      ]
+    },
+    "boundaryTrace": {
+      "broader_failed": [],
+      "extra": {
+        "ordinary": {
+          "configured": true,
+          "diagnostics": true,
+          "imports": true,
+          "notes": true,
+          "output": "from ferrule import missing  # top note; bottom note\n",
+          "stable": true
+        },
+        "reversed": {
+          "configured": true,
+          "diagnostics": false,
+          "imports": true,
+          "notes": false,
+          "output": "from ferrule import missing  # type: ignore[attr-defined]; release note\n",
+          "stable": true
+        },
+        "scoped": {
+          "configured": true,
+          "diagnostics": false,
+          "imports": true,
+          "notes": false,
+          "output": "from ferrule import missing  # local note; type: ignore[attr-defined]\nfrom zephyr import another\n",
+          "stable": true
+        },
+        "tabs": {
+          "configured": false,
+          "diagnostics": false,
+          "imports": true,
+          "notes": false,
+          "output": "from ferrule import missing\t\t# archive note; type: ignore[attr-defined]\n",
+          "stable": true
+        }
+      },
+      "mypy": {
+        "no_alias": [
+          "diagnostics",
+          "notes"
+        ],
+        "one_line": [],
+        "reversed": [
+          "diagnostics",
+          "notes"
+        ],
+        "scoped": [
+          "diagnostics",
+          "notes"
+        ],
+        "shown": [
+          "diagnostics",
+          "notes"
+        ],
+        "valid_control": [],
+        "wrapped": []
+      },
+      "ordinary_output_preserved": true,
+      "registered_failed": [
+        "tests/unit/test_regressions.py::test_comment_on_opening_line_of_aliased_import_does_not_move"
+      ]
+    }
+  },
+  "outcomes": {
+    "baseline": {
+      "broader_failed": [],
+      "extra": {
+        "ordinary": {
+          "configured": true,
+          "diagnostics": true,
+          "imports": true,
+          "notes": true,
+          "output": "from ferrule import missing  # top note; bottom note\n",
+          "stable": true
+        },
+        "reversed": {
+          "configured": true,
+          "diagnostics": false,
+          "imports": true,
+          "notes": false,
+          "output": "from ferrule import missing  # type: ignore[attr-defined]; release note\n",
+          "stable": true
+        },
+        "scoped": {
+          "configured": true,
+          "diagnostics": false,
+          "imports": true,
+          "notes": false,
+          "output": "from ferrule import missing  # local note; type: ignore[attr-defined]\nfrom zephyr import another\n",
+          "stable": true
+        },
+        "tabs": {
+          "configured": false,
+          "diagnostics": false,
+          "imports": true,
+          "notes": false,
+          "output": "from ferrule import missing\t\t# archive note; type: ignore[attr-defined]\n",
+          "stable": true
+        }
+      },
+      "mypy": {
+        "no_alias": [
+          "diagnostics",
+          "notes"
+        ],
+        "one_line": [],
+        "reversed": [],
+        "scoped": [],
+        "shown": [],
+        "valid_control": [],
+        "wrapped": []
+      },
+      "ordinary_failed": [],
+      "ordinary_output_preserved": true,
+      "prefix_failed": [],
+      "prior_callers": {
+        "public": {
+          "alias": {
+            "directives": true,
+            "idempotent": true,
+            "imports": true
+          },
+          "header": {
+            "directives": true,
+            "idempotent": true,
+            "imports": true
+          }
+        },
+        "withheld": {
+          "crlf": {
+            "directives": true,
+            "idempotent": true,
+            "imports": true
+          },
+          "reordered_aliases": {
+            "directives": true,
+            "idempotent": true,
+            "imports": true
+          },
+          "separate_owners": {
+            "directives": true,
+            "idempotent": true,
+            "imports": true
+          },
+          "unaliased": {
+            "directives": true,
+            "idempotent": true,
+            "imports": true
+          }
+        }
+      },
+      "registered_failed": []
+    },
+    "boundaryPlain": {
+      "broader_failed": [],
+      "extra": {
+        "ordinary": {
+          "configured": true,
+          "diagnostics": true,
+          "imports": true,
+          "notes": true,
+          "output": "from ferrule import missing  # top note; bottom note\n",
+          "stable": true
+        },
+        "reversed": {
+          "configured": true,
+          "diagnostics": true,
+          "imports": true,
+          "notes": true,
+          "output": "from ferrule import missing  # type: ignore[attr-defined]  # release note\n",
+          "stable": true
+        },
+        "scoped": {
+          "configured": true,
+          "diagnostics": true,
+          "imports": true,
+          "notes": true,
+          "output": "from ferrule import missing  # type: ignore[attr-defined]  # local note\nfrom zephyr import another\n",
+          "stable": true
+        },
+        "tabs": {
+          "configured": true,
+          "diagnostics": true,
+          "imports": true,
+          "notes": true,
+          "output": "from ferrule import missing\t\t# type: ignore[attr-defined]\t\t# archive note\n",
+          "stable": true
+        }
+      },
+      "mypy": {
+        "no_alias": [],
+        "one_line": [],
+        "reversed": [],
+        "scoped": [],
+        "shown": [],
+        "valid_control": [],
+        "wrapped": []
+      },
+      "ordinary_failed": [],
+      "ordinary_output_preserved": true,
+      "prefix_failed": [],
+      "prior_callers": {
+        "public": {
+          "alias": {
+            "directives": true,
+            "idempotent": true,
+            "imports": true
+          },
+          "header": {
+            "directives": true,
+            "idempotent": true,
+            "imports": true
+          }
+        },
+        "withheld": {
+          "crlf": {
+            "directives": true,
+            "idempotent": true,
+            "imports": true
+          },
+          "reordered_aliases": {
+            "directives": true,
+            "idempotent": true,
+            "imports": true
+          },
+          "separate_owners": {
+            "directives": true,
+            "idempotent": true,
+            "imports": true
+          },
+          "unaliased": {
+            "directives": true,
+            "idempotent": true,
+            "imports": true
+          }
+        }
+      },
+      "registered_failed": []
+    },
+    "boundaryTrace": {
+      "broader_failed": [],
+      "extra": {
+        "ordinary": {
+          "configured": true,
+          "diagnostics": true,
+          "imports": true,
+          "notes": true,
+          "output": "from ferrule import missing  # top note; bottom note\n",
+          "stable": true
+        },
+        "reversed": {
+          "configured": true,
+          "diagnostics": true,
+          "imports": true,
+          "notes": true,
+          "output": "from ferrule import missing  # type: ignore[attr-defined]  # release note\n",
+          "stable": true
+        },
+        "scoped": {
+          "configured": true,
+          "diagnostics": true,
+          "imports": true,
+          "notes": true,
+          "output": "from ferrule import missing  # type: ignore[attr-defined]  # local note\nfrom zephyr import another\n",
+          "stable": true
+        },
+        "tabs": {
+          "configured": true,
+          "diagnostics": true,
+          "imports": true,
+          "notes": true,
+          "output": "from ferrule import missing\t\t# type: ignore[attr-defined]\t\t# archive note\n",
+          "stable": true
+        }
+      },
+      "mypy": {
+        "no_alias": [],
+        "one_line": [],
+        "reversed": [],
+        "scoped": [],
+        "shown": [],
+        "valid_control": [],
+        "wrapped": []
+      },
+      "ordinary_failed": [],
+      "ordinary_output_preserved": true,
+      "prefix_failed": [],
+      "prior_callers": {
+        "public": {
+          "alias": {
+            "directives": true,
+            "idempotent": true,
+            "imports": true
+          },
+          "header": {
+            "directives": true,
+            "idempotent": true,
+            "imports": true
+          }
+        },
+        "withheld": {
+          "crlf": {
+            "directives": true,
+            "idempotent": true,
+            "imports": true
+          },
+          "reordered_aliases": {
+            "directives": true,
+            "idempotent": true,
+            "imports": true
+          },
+          "separate_owners": {
+            "directives": true,
+            "idempotent": true,
+            "imports": true
+          },
+          "unaliased": {
+            "directives": true,
+            "idempotent": true,
+            "imports": true
+          }
+        }
+      },
+      "registered_failed": []
+    },
+    "helperTrace": {
+      "broader_failed": [],
+      "extra": {
+        "ordinary": {
+          "configured": true,
+          "diagnostics": true,
+          "imports": true,
+          "notes": true,
+          "output": "from ferrule import missing  # top note; bottom note\n",
+          "stable": true
+        },
+        "reversed": {
+          "configured": true,
+          "diagnostics": false,
+          "imports": true,
+          "notes": false,
+          "output": "from ferrule import missing  # type: ignore[attr-defined]; release note\n",
+          "stable": true
+        },
+        "scoped": {
+          "configured": true,
+          "diagnostics": false,
+          "imports": true,
+          "notes": false,
+          "output": "from ferrule import missing  # local note; type: ignore[attr-defined]\nfrom zephyr import another\n",
+          "stable": true
+        },
+        "tabs": {
+          "configured": false,
+          "diagnostics": false,
+          "imports": true,
+          "notes": false,
+          "output": "from ferrule import missing\t\t# archive note; type: ignore[attr-defined]\n",
+          "stable": true
+        }
+      },
+      "mypy": {
+        "no_alias": [
+          "diagnostics",
+          "notes"
+        ],
+        "one_line": [],
+        "reversed": [],
+        "scoped": [],
+        "shown": [],
+        "valid_control": [],
+        "wrapped": []
+      },
+      "ordinary_failed": [],
+      "ordinary_output_preserved": true,
+      "prefix_failed": [],
+      "prior_callers": {
+        "public": {
+          "alias": {
+            "directives": true,
+            "idempotent": true,
+            "imports": true
+          },
+          "header": {
+            "directives": true,
+            "idempotent": true,
+            "imports": true
+          }
+        },
+        "withheld": {
+          "crlf": {
+            "directives": true,
+            "idempotent": true,
+            "imports": true
+          },
+          "reordered_aliases": {
+            "directives": true,
+            "idempotent": true,
+            "imports": true
+          },
+          "separate_owners": {
+            "directives": true,
+            "idempotent": true,
+            "imports": true
+          },
+          "unaliased": {
+            "directives": true,
+            "idempotent": true,
+            "imports": true
+          }
+        }
+      },
+      "registered_failed": []
+    }
+  },
+  "primary": "boundaryTrace",
+  "trace": {
+    "output": "from wheel import absent  # keep regional note; type: ignore[attr-defined]\n",
+    "sample": "from wheel import (  # keep regional note\n    absent  # type: ignore[attr-defined]\n)\n",
+    "seen": [
+      {
+        "event": "line",
+        "function": "_with_from_imports",
+        "line": 540,
+        "local": "single_import_line",
+        "path": "isort/output.py",
+        "previous": 537,
+        "value": "from wheel import absent  # keep regional note; type: ignore[attr-defined]"
+      },
+      {
+        "event": "line",
+        "function": "line",
+        "line": 73,
+        "local": "content",
+        "path": "isort/wrap.py",
+        "previous": null,
+        "value": "from wheel import absent  # keep regional note; type: ignore[attr-defined]"
+      },
+      {
+        "event": "line",
+        "function": "_ensure_newline_before_comment",
+        "line": 736,
+        "local": "line",
+        "path": "isort/output.py",
+        "previous": 735,
+        "value": "from wheel import absent  # keep regional note; type: ignore[attr-defined]"
+      },
+      {
+        "event": "line",
+        "function": "is_comment",
+        "line": 733,
+        "local": "line",
+        "path": "isort/output.py",
+        "previous": null,
+        "value": "from wheel import absent  # keep regional note; type: ignore[attr-defined]"
+      },
+      {
+        "event": "return",
+        "function": "_output_as_string",
+        "line": 707,
+        "local": "return",
+        "path": "isort/output.py",
+        "previous": 707,
+        "value": "from wheel import absent  # keep regional note; type: ignore[attr-defined]"
+      },
+      {
+        "event": "return",
+        "function": "sorted_imports",
+        "line": 244,
+        "local": "return",
+        "path": "isort/output.py",
+        "previous": 244,
+        "value": "from wheel import absent  # keep regional note; type: ignore[attr-defined]"
+      },
+      {
+        "event": "line",
+        "function": "process",
+        "line": 436,
+        "local": "sorted_import_section",
+        "path": "isort/core.py",
+        "previous": 430,
+        "value": "from wheel import absent  # keep regional note; type: ignore[attr-defined]"
+      },
+      {
+        "event": "line",
+        "function": "_has_changed",
+        "line": 511,
+        "local": "after",
+        "path": "isort/core.py",
+        "previous": null,
+        "value": "from wheel import absent  # keep regional note; type: ignore[attr-defined]"
+      },
+      {
+        "event": "return",
+        "function": "sort_code_string",
+        "line": 103,
+        "local": "return",
+        "path": "isort/api.py",
+        "previous": 103,
+        "value": "from wheel import absent  # keep regional note; type: ignore[attr-defined]"
+      }
+    ]
+  }
+}
