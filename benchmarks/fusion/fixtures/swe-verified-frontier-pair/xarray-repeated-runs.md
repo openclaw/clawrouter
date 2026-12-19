@@ -21,3 +21,5 @@ A second comparison uses a signal available before grading. Keep the first patch
 [xarray-repeated-runs.csv](xarray-repeated-runs.csv) contains one row per issue. Each model column lists outcomes in `run_0` through `run_9` order: `S` resolved, `F` unresolved, `E` empty patch. The upstream groups are `nano-agent-mistral_devstral-2512__temp0` and `nano-agent-agentica-org_DeepSWE-Preview__temp0`. Each run's evaluation-summary JSON supplies `submitted_ids`, `resolved_ids`, `unresolved_ids` and `empty_patch_ids`. All 22 issues appear in all 20 submission lists.
 
 For an issue with `d` Devstral and `s` DeepSWE successes, the two-Devstral ceiling is `1 - (10-d)*(9-d)/90`. The mixed ceiling is `1 - (10-d)*(10-s)/100`, averaging all 100 cross-model pairs. Pairing by run index instead gives 73.64% across issues. For the deployable fallback, if `e` of the ten first-model runs returned empty patches, add `(e/10)*(d/10)` to the DeepSWE single-run rate on that issue. Average the resulting per-issue rates.
+
+The [scientific patch agreement study](../scientific-patch-consensus/README.md) replays a chooser that sees only production edits on 53 other issues.

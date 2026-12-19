@@ -12,9 +12,11 @@
 
 ## Unreleased
 
-- Let multiple-choice Fusion jobs request a third model only when the first two answers disagree or abstain.
+- Hide the unavailable Fireworks GPT-OSS 120B serverless model from executable routes and Fusion. Dedicated deployment IDs keep native passthrough.
 
 - Keep the latest user request in Fusion adviser context when long tool results fill the text budget.
+
+- Let multiple-choice Fusion jobs request a third model only when the first two answers disagree or abstain.
 
 - Let Fusion benchmark callers prioritize pairs of patches that passed complementary public tests under a fixed verification budget.
 

@@ -165,7 +165,7 @@ test('rejects malformed provenance dates and automatic-tier declarations', () =>
   }
 });
 
-test('prices bundled Groq and Fireworks cards while declining automatic or unknown served tiers', async () => {
+test('prices bundled Groq and historical Fireworks cards while declining automatic or unknown served tiers', async () => {
   const snapshot = JSON.parse(await readFile(new URL('../worker/generated/provider-snapshot.json', import.meta.url)));
   for (const [providerId, modelId, tiers] of [
     ['groq', 'groq/gpt-oss-20b', ['default', 'on_demand', 'flex']],
@@ -175,6 +175,11 @@ test('prices bundled Groq and Fireworks cards while declining automatic or unkno
     source.providers[0].id = providerId;
     source.providers[0].models = provider.models.filter(model => model.id === modelId);
     source.providers[0].offers[0].modelId = modelId;
+    if (providerId === 'fireworks') {
+      // Even a stale eligible offer cannot price the current stopped card.
+      assert.throws(() => createGatewayCatalogPricing({ catalog: source, models: [modelId] }), /gateway_pricing_missing/);
+      source.providers[0].models = [JSON.parse(await readFile(new URL('./fixtures/fusion/fireworks-gpt-oss-120b-pricing-20261103.json', import.meta.url)))];
+    }
     const estimator = createGatewayCatalogPricing({ catalog: source, models: [modelId] });
     const used = { ...receipt(100, 20, 10, 0), model: modelId,
       reportedModel: source.providers[0].models[0].upstream, metadata: { provider: providerId } };

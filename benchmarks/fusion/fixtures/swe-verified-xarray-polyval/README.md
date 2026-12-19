@@ -36,3 +36,5 @@ Omit the last argument to measure a new candidate. The replay checks the origina
 ## Live synthesis control
 
 DeepSeek V4 Pro received the same public task and original functions with no proposal, the GPT proposal, or both proposals. With one and two proposals it returned byte-identical functions that retained the broadcast regression. The direct attempt missed the public example. A second trial gave that shared draft two observed numeric regressions. The self-revision retained the broadcast regression; the peer-assisted revision missed the original example and passed 6/10 upstream cases when installed on the pinned parent. These five calls cost $0.014217 by the benchmark tariff. The 96/96 result belongs to the measured conditional composition.
+
+A prospective [Astropy transfer benchmark](../swe-verified-astropy-stack/README.md) compares a first answer, a same-model second attempt and cross-model alternatives on a different repository.

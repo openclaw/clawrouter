@@ -100,7 +100,6 @@ test("Fusion applies only a qualified adviser preference after model and endpoin
 
 const hostedContracts = [
   ["groq/gpt-oss-120b", ["low", "medium", "high"], undefined],
-  ["fireworks/gpt-oss-120b", ["low", "medium", "high"], "medium"],
   ["fireworks/glm-5.2", ["none", "low", "medium", "high", "xhigh", "max"], "max"],
 ];
 
@@ -126,11 +125,9 @@ test("compiled Groq logprob facts restrict presence without borrowing Fireworks 
     const result = assessModelRequest(snapshot.model_index["groq/gpt-oss-120b"], chat, body);
     assert.deepEqual(result.conflicts.map(({ field }) => field), Object.keys(body));
     assert.deepEqual(body, before);
-    for (const id of ["fireworks/gpt-oss-120b", "fireworks/glm-5.2"]) {
-      const unknown = assessModelRequest(snapshot.model_index[id], chat, body);
-      assert.deepEqual(unknown.conflicts, []);
-      assert.deepEqual(unknown.unknown.map(({ field }) => field), Object.keys(body));
-    }
+    const unknown = assessModelRequest(snapshot.model_index["fireworks/glm-5.2"], chat, body);
+    assert.deepEqual(unknown.conflicts, []);
+    assert.deepEqual(unknown.unknown.map(({ field }) => field), Object.keys(body));
   }
 });
 

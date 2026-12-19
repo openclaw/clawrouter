@@ -231,9 +231,37 @@ test("compiled OpenAI parameter facts govern the actual Fusion handler", async (
   }
 });
 
+test("a stopped Fireworks model in stored Fusion config disables dispatch before reservation", async t => {
+  const stopped = "fireworks/gpt-oss-120b", active = "openai/gpt-4.1-mini";
+  const upstream = t.mock.method(globalThis, "fetch", () => { throw new Error("unexpected upstream request"); });
+  for (const [aggregator, adviser] of [[stopped, active], [active, stopped]]) {
+    const f = await fixture(aggregator, [adviser]);
+    const response = await f.call({});
+    assert.equal(response.status, 404);
+    assert.equal((await response.json()).error.code, "fusion_disabled");
+    await f.drain();
+    assert.deepEqual(f.ledgerCalls, []);
+  }
+  assert.equal(upstream.mock.callCount(), 0);
+});
+
+test("Fireworks passthrough rejects the stopped short ID before dispatch", async t => {
+  const f = await fixture("openai/gpt-4.1-mini", [], "single");
+  const upstream = t.mock.method(globalThis, "fetch", () => { throw new Error("unexpected upstream request"); });
+  const body = { model: "gpt-oss-120b", messages: [] };
+  for (const [path, input] of [["/v1/proxy/fireworks/chat_completions", { body }],
+    ["/v1/native/fireworks/v1/chat/completions", body]]) {
+    const response = await f.callRaw(path, input);
+    assert.equal(response.status, 400);
+    assert.equal((await response.json()).error.code, "model_capability_unsupported");
+  }
+  await f.drain();
+  assert.equal(upstream.mock.callCount(), 0);
+  assert.deepEqual(f.ledgerCalls, []);
+});
+
 const hostedModels = [
   ["groq", "gpt-oss-120b", "openai/gpt-oss-120b", ["low", "medium", "high"]],
-  ["fireworks", "gpt-oss-120b", "accounts/fireworks/models/gpt-oss-120b", ["low", "medium", "high"]],
   ["fireworks", "glm-5.2", "accounts/fireworks/models/glm-5p2", ["none", "low", "medium", "high", "xhigh", "max"]],
 ];
 
