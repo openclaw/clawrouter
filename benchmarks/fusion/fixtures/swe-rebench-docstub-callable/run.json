@@ -1,0 +1,108 @@
+{
+  "instance": "scientific-python__docstub-123",
+  "base": "aa075d9d0cf208ae6658a4c16955ac3c1436f30f",
+  "archive_sha256": "29cb0d048a364fde7e6985e1e603ba0d4b15d408d5528f4caed336418adaabc3",
+  "eligible": [
+    "parent",
+    "direct",
+    "fresh",
+    "independent"
+  ],
+  "selected": "direct",
+  "sources": {
+    "public": [
+      "Callable[[float, int], str]",
+      "dict[str, list[int]]",
+      "tuple[int, ...]",
+      "int | str"
+    ],
+    "fixed": [
+      "Callable[[], str]",
+      "Callable[..., bytes]",
+      "[float, int]"
+    ],
+    "callers": [
+      "Callable[[str], Any]",
+      "Callable[..., Any]",
+      "Callable[[bytes], object]",
+      "Callable[[WSGIEnvironment, StartResponse], Iterable[bytes]]"
+    ],
+    "critic": null,
+    "peercritic": [
+      "Callable[[float, int], str]",
+      "Callable[[int], str]",
+      "Callable[[int, ...], str]",
+      "Callable[[..., int], str]"
+    ]
+  },
+  "calls": [
+    {
+      "role": "direct",
+      "model": "openai/gpt-6.3-astra",
+      "wire_sha256": "6143b9be96a47d20a9f33f46b990ccd903c145041bc2ddccf1946c86e7a70910",
+      "quote_micros": 196480,
+      "status": 200,
+      "input_tokens": 715,
+      "output_tokens": 169,
+      "tariff_micros": 12480,
+      "policy_micros": 1000,
+      "held_micros": 0
+    },
+    {
+      "role": "fresh",
+      "model": "openai/gpt-6.3-astra",
+      "wire_sha256": "6143b9be96a47d20a9f33f46b990ccd903c145041bc2ddccf1946c86e7a70910",
+      "quote_micros": 196480,
+      "status": 200,
+      "input_tokens": 715,
+      "output_tokens": 183,
+      "tariff_micros": 13040,
+      "policy_micros": 1000,
+      "held_micros": 0
+    },
+    {
+      "role": "independent",
+      "model": "deepseek/deepseek-v4-pro",
+      "wire_sha256": "729144ee9b406feff6df7060d6f536b422036506e8fbd0fb611c50e1b985b004",
+      "quote_micros": 7664,
+      "status": 200,
+      "input_tokens": 770,
+      "output_tokens": 443,
+      "tariff_micros": 2771,
+      "policy_micros": 1000,
+      "held_micros": 0
+    },
+    {
+      "role": "critic",
+      "model": "openai/gpt-6.3-astra",
+      "wire_sha256": "33a9d15ef1a2097652ece24069578a11caf428f38b4fe88443931649900ec3d7",
+      "quote_micros": 219040,
+      "status": 400,
+      "input_tokens": null,
+      "output_tokens": null,
+      "tariff_micros": null,
+      "policy_micros": 0,
+      "held_micros": 219040
+    },
+    {
+      "role": "peercritic",
+      "model": "deepseek/deepseek-v4-pro",
+      "wire_sha256": "f536027dcc54c542de17df28ad56f773a5998131e56e56755d9ec760ef2f2413",
+      "quote_micros": 7799,
+      "status": 200,
+      "input_tokens": 1077,
+      "output_tokens": 42,
+      "tariff_micros": 1588,
+      "policy_micros": 1000,
+      "held_micros": 0
+    }
+  ],
+  "patch_sha256": {
+    "parent": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "direct": "5af0ceabad347d8e14b4eccb7fc70011b2ff5aba82aef85b40d57e1d77ebdf7f",
+    "fresh": "20bb9ce7cd4de148fdbdfbcfab9e5044980dfa999f07c483f4aceef5fc89ec71",
+    "independent": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "reference": "20c410f6aa7b66bfffd8ff523d2aa90d37d7f8d3b42a5aa756b456ebd15367ea"
+  },
+  "protocol_sha256": "03fb090285800db7c913816e0af575c3560f3d67254e58fb64612bfe098bead6"
+}
