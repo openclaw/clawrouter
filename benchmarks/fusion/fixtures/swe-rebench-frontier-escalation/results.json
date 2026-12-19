@@ -1,0 +1,191 @@
+{
+  "cohort_sha256": "b075cc85db002cf342a49389e6fc9f5a508f9732f014bdcecff418f12292f74a",
+  "cases": {
+    "scipy": {
+      "instance_id": "scipy__scipy-24454",
+      "base_commit": "bf942df3865ad5d0aef33a108fef7ab63e625be9",
+      "module": "scipy/optimize/_trustregion_constr/tr_interior_point.py",
+      "model": "openai/gpt-6.3-astra",
+      "effort": "low",
+      "completion_token_ceiling": 1600,
+      "tariff_micros": 74804,
+      "gateway_policy_micros": 1000,
+      "choice": {
+        "gate_sha256": "fad9f2cd05a1bdffb14ffbd8b638b4cacea8d5edca7e974193b7e487fd6cb871",
+        "protocol_sha256": "506727088c35ce52440c2f8f80981c65be83a565118db0aa1f0a61d4fa9a1653",
+        "route": "direct",
+        "selected_sha256": "5cb949c6565944441ea268bb89a13c1e8f64028952fcc7dd70f05ffce279c0d8",
+        "trigger_planner": false
+      },
+      "patch_sha256": "aaa13b69e5a1b2c3d93ebb18c32fbeba53297306975f2def4532fb01d86c714b",
+      "patch": "--- a/scipy/optimize/_trustregion_constr/tr_interior_point.py\n+++ b/scipy/optimize/_trustregion_constr/tr_interior_point.py\n@@ -92,8 +92,12 @@\n             c_eq = np.full(self.n_eq, 0.)\n             c_ineq = np.full(self.n_ineq, 0.)\n         else:\n-            f = self.fun(x)\n             c_eq, c_ineq = self.constr(x)\n+            # Reject infeasible trial points before evaluating the objective.\n+            if np.any(c_ineq[self.enforce_feasibility] > 0):\n+                f = np.inf\n+            else:\n+                f = self.fun(x)\n \n         # Return objective function and constraints\n         return (self._compute_function(f, c_ineq, s),\n",
+      "source_sha256": {
+        "parent": "2adde3121eed3e8f5ca773da41debbe687e0ec9564fbce2c6336994bb500e94a",
+        "direct": "5cb949c6565944441ea268bb89a13c1e8f64028952fcc7dd70f05ffce279c0d8",
+        "reference": "4630c0eb07798b78feaf1031e6f06e09fe1076094e1e7c6b6fbcbc9d34e62b4e"
+      },
+      "withheld": {
+        "parent": {
+          "mixed_mask": true,
+          "nonlinear_lower": true,
+          "sparse_upper": true
+        },
+        "direct": {
+          "mixed_mask": true,
+          "nonlinear_lower": true,
+          "sparse_upper": true
+        }
+      },
+      "grades": {
+        "parent": {
+          "counts": {
+            "FAIL_TO_PASS": {
+              "FAILED": 1
+            },
+            "PASS_TO_PASS": {
+              "PASSED": 5243
+            }
+          },
+          "sha256": "4575dc734c4c87a36a25e9a7032e4a3dc61af4fb9145c40eafd41a70b24beff7"
+        },
+        "direct": {
+          "counts": {
+            "FAIL_TO_PASS": {
+              "PASSED": 1
+            },
+            "PASS_TO_PASS": {
+              "PASSED": 5243
+            }
+          },
+          "sha256": "0eaa36c5c91c92b78b7e3cba654fdb5b9157fa1828a30676bb7c5a84f5afda6c"
+        },
+        "reference": {
+          "counts": {
+            "FAIL_TO_PASS": {
+              "PASSED": 1
+            },
+            "PASS_TO_PASS": {
+              "PASSED": 5243
+            }
+          },
+          "sha256": "0eaa36c5c91c92b78b7e3cba654fdb5b9157fa1828a30676bb7c5a84f5afda6c"
+        }
+      },
+      "image": "swerebench/sweb.eval.x86_64.scipy_1776_scipy-24454@sha256:e86530b604c7c0e76855eeff2c76f3dc3371bdd435a445f856d8aee986a3dcf9"
+    },
+    "holoviews": {
+      "instance_id": "holoviz__holoviews-6783",
+      "base_commit": "776ba030b46ad2f140619ff461dd0e64d0b8ad8a",
+      "module": "holoviews/operation/element.py",
+      "model": "openai/gpt-6.3-astra",
+      "effort": "low",
+      "completion_token_ceiling": 1600,
+      "tariff_micros": 35024,
+      "gateway_policy_micros": 1000,
+      "choice": {
+        "gate_sha256": "d3c7718faa4d55fdd3db7ca20b170b0e4aa83f3e714e3f1696a227ca6a0cbd28",
+        "protocol_sha256": "89683c49f3c731c2ae8f2cece87ca39660f36c698e988bf33f6d285e03a1cdbc",
+        "route": "direct",
+        "selected_sha256": "7194e8c38c7799f6e99aaf7581326ba7d8126b4651e779166ef9bdaf54a74d17",
+        "trigger_planner": false
+      },
+      "patch_sha256": "b875794a08ff93c05504344a639f1afe3602436b023545b0c21cb6290750bf25",
+      "patch": "--- a/holoviews/operation/element.py\n+++ b/holoviews/operation/element.py\n@@ -1071,6 +1071,9 @@\n         if dtype_kind(obj) == \"O\":\n             # Handle non-numpy objects like Pandas 3.0 StringArray\n             return \"O\"\n+        if not isinstance(obj.dtype, np.dtype):\n+            # Resolve pandas extension dtypes to a NumPy-compatible dtype.\n+            return np.asarray(obj).dtype\n         return obj.dtype\n \n     @classmethod\n",
+      "source_sha256": {
+        "parent": "95e0fd01194868f4b1212748ff654f2bd63cf6021b840addc095190b6844222a",
+        "direct": "7194e8c38c7799f6e99aaf7581326ba7d8126b4651e779166ef9bdaf54a74d17",
+        "reference": "fb970d758816743ade02b27ef941f6b950de6907ff1cb333c731cdc92f81d90d"
+      },
+      "withheld": {
+        "parent": {
+          "large_y": false,
+          "mid": false,
+          "missing_y": false,
+          "pre": false
+        },
+        "direct": {
+          "large_y": true,
+          "mid": true,
+          "missing_y": true,
+          "pre": true
+        }
+      },
+      "grades": {
+        "parent": {
+          "counts": {
+            "FAIL_TO_PASS": {
+              "FAILED": 1
+            },
+            "PASS_TO_PASS": {
+              "PASSED": 96
+            }
+          },
+          "sha256": "c57548911b9410226bc6ef240236cfdad3973ed8409896fd511cca21b9a84158"
+        },
+        "direct": {
+          "counts": {
+            "FAIL_TO_PASS": {
+              "PASSED": 1
+            },
+            "PASS_TO_PASS": {
+              "PASSED": 96
+            }
+          },
+          "sha256": "d86c6c7b38b238953e2454fa920a1fb73e37f0d06f8f7d7fe73cc3f0634b9b5f"
+        },
+        "reference": {
+          "counts": {
+            "FAIL_TO_PASS": {
+              "PASSED": 1
+            },
+            "PASS_TO_PASS": {
+              "PASSED": 96
+            }
+          },
+          "sha256": "d86c6c7b38b238953e2454fa920a1fb73e37f0d06f8f7d7fe73cc3f0634b9b5f"
+        }
+      },
+      "posthoc_nullable_precision": {
+        "parent": {
+          "error": "Cannot interpret 'UInt64Dtype()' as a data type",
+          "expected": [
+            9007199254740993,
+            9007199254740993,
+            null,
+            null,
+            9007199254740995
+          ],
+          "passed": false
+        },
+        "direct": {
+          "actual": [
+            9007199254740992.0,
+            9007199254740992.0,
+            null,
+            null,
+            9007199254740996.0
+          ],
+          "expected": [
+            9007199254740993,
+            9007199254740993,
+            null,
+            null,
+            9007199254740995
+          ],
+          "passed": false
+        },
+        "reference": {
+          "error": "cannot convert to 'uint64'-dtype NumPy array with missing values. Specify an appropriate 'na_value' for this dtype.",
+          "expected": [
+            9007199254740993,
+            9007199254740993,
+            null,
+            null,
+            9007199254740995
+          ],
+          "passed": false
+        }
+      }
+    }
+  }
+}
