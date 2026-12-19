@@ -1,0 +1,42 @@
+{
+  "opus-submission.json": {
+    "url": "https://sierra-tau-bench-public.s3.us-west-2.amazonaws.com/submissions/claude-opus-4-5_sierra_2026-02-26/submission.json",
+    "sha256": "9c3b8b400e21d370cea27caec3643bfe6fd8385be9ed5135b585d0b976b6e34f",
+    "bytes": 2404
+  },
+  "opus-airline.json": {
+    "url": "https://sierra-tau-bench-public.s3.us-west-2.amazonaws.com/submissions/claude-opus-4-5_sierra_2026-02-26/trajectories/airline/results.json",
+    "sha256": "3b3ca4482d9a227979da4e952eaf9efcb8042597c25a0ef66e2a37fc984f867d",
+    "bytes": 143705
+  },
+  "opus-retail.json": {
+    "url": "https://sierra-tau-bench-public.s3.us-west-2.amazonaws.com/submissions/claude-opus-4-5_sierra_2026-02-26/trajectories/retail/results.json",
+    "sha256": "35d1b9c16e644790dfd39461469cadfbf16f88e6a4979d8b785ae0fe3d84242e",
+    "bytes": 300787
+  },
+  "opus-telecom.json": {
+    "url": "https://sierra-tau-bench-public.s3.us-west-2.amazonaws.com/submissions/claude-opus-4-5_sierra_2026-02-26/trajectories/telecom/results.json",
+    "sha256": "8080c8d2c657ec070f5560d7293b73acc6a7c9d937c50626e0f1b5aca5d647d7",
+    "bytes": 654282
+  },
+  "gpt-submission.json": {
+    "url": "https://sierra-tau-bench-public.s3.us-west-2.amazonaws.com/submissions/gpt-5-2_sierra_2026-02-26/submission.json",
+    "sha256": "343687b822edbcbff42a4d4632ecc6288a58d9817a7a02c8533081c5709c0ac6",
+    "bytes": 2353
+  },
+  "gpt-airline.json": {
+    "url": "https://sierra-tau-bench-public.s3.us-west-2.amazonaws.com/submissions/gpt-5-2_sierra_2026-02-26/trajectories/airline/results.json",
+    "sha256": "adde527550b16233ef57d9b8a1d5eb7ee071de5b26ef1481d40f145cc5377c5d",
+    "bytes": 143443
+  },
+  "gpt-retail.json": {
+    "url": "https://sierra-tau-bench-public.s3.us-west-2.amazonaws.com/submissions/gpt-5-2_sierra_2026-02-26/trajectories/retail/results.json",
+    "sha256": "2319107cfdb702a2bdd642bc987e5a55bf6dfc3b24553d73488c35aad73f762f",
+    "bytes": 300716
+  },
+  "gpt-telecom.json": {
+    "url": "https://sierra-tau-bench-public.s3.us-west-2.amazonaws.com/submissions/gpt-5-2_sierra_2026-02-26/trajectories/telecom/results.json",
+    "sha256": "e13a01e28beae037d6468653916794498ac2481dea89bccadc90263d2501e320",
+    "bytes": 654238
+  }
+}
