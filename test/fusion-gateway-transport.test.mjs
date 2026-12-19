@@ -10,6 +10,17 @@ const payload = () => ({ model: 'worker-v1', choices: [{ message: { role: 'assis
 const response = (body = payload(), options) => Response.json(body, options);
 const client = (options = {}) => createGatewayTransport({ baseUrl: 'https://router.example/v1', apiKey: 'test-key', ...options });
 
+test('OpenAI JSON-object requests need a JSON mention in message content before sending', () => {
+  const transport = client();
+  const body = { ...request(), model: 'openai/example-json', response_format: {type: 'json_object'} };
+  assert.throws(() => transport.prepare(body), /gateway_json_object_instruction_missing/);
+  for (const role of ['system', 'developer', 'user', 'assistant']) {
+    assert.doesNotThrow(() => transport.prepare({...body, messages: [...body.messages, {role, content: 'Return Json.'}]}));
+  }
+  assert.doesNotThrow(() => transport.prepare({...body, model: 'example/worker'}));
+  assert.doesNotThrow(() => transport.prepare({...body, response_format: {type: 'json_schema'}}));
+});
+
 test('prepares immutable snapshots without dispatch; sends ordinary gateway chat once', async () => {
   const calls = [];
   const transport = client({ fetcher: async (...args) => { calls.push(args); return response(undefined, {
