@@ -1,0 +1,121 @@
+{
+  "base_commit": "16a3bea3b88e0530f78d4d7a2fcc0f6387ac72b9",
+  "archive_sha256": "72e5c690df9207d15d850caa263b314056902a76d1be0fc5e3d89797e0a2a2c0",
+  "patches_sha256": "e8abaa5ec7988560853138829b7dcf1ca028ccd2b2a53f76794f1ff2414a1113",
+  "programs": {
+    "parent": {
+      "assignment": {
+        "1": false,
+        "8": false,
+        "32": false
+      },
+      "transitions": {
+        "pooled": {
+          "started": true,
+          "cleared": false,
+          "restored": true
+        },
+        "unpooled": {
+          "started": false,
+          "cleared": true,
+          "restored": false
+        }
+      }
+    },
+    "direct": {
+      "assignment": {
+        "1": true,
+        "8": true,
+        "32": true
+      },
+      "transitions": {
+        "pooled": {
+          "started": true,
+          "cleared": true,
+          "restored": true
+        },
+        "unpooled": {
+          "started": true,
+          "cleared": true,
+          "restored": true
+        }
+      }
+    },
+    "fresh": {
+      "assignment": {
+        "1": true,
+        "8": true,
+        "32": true
+      },
+      "transitions": {
+        "pooled": {
+          "started": true,
+          "cleared": true,
+          "restored": true
+        },
+        "unpooled": {
+          "started": true,
+          "cleared": true,
+          "restored": true
+        }
+      }
+    },
+    "neutralrevision": {
+      "assignment": {
+        "1": true,
+        "8": true,
+        "32": true
+      },
+      "transitions": {
+        "pooled": {
+          "started": true,
+          "cleared": false,
+          "restored": true
+        },
+        "unpooled": {
+          "started": true,
+          "cleared": false,
+          "restored": true
+        }
+      }
+    },
+    "namerevision": {
+      "assignment": {
+        "1": true,
+        "8": true,
+        "32": true
+      },
+      "transitions": {
+        "pooled": {
+          "started": true,
+          "cleared": true,
+          "restored": true
+        },
+        "unpooled": {
+          "started": true,
+          "cleared": true,
+          "restored": true
+        }
+      }
+    },
+    "reference": {
+      "assignment": {
+        "1": true,
+        "8": true,
+        "32": true
+      },
+      "transitions": {
+        "pooled": {
+          "started": true,
+          "cleared": false,
+          "restored": true
+        },
+        "unpooled": {
+          "started": true,
+          "cleared": false,
+          "restored": true
+        }
+      }
+    }
+  }
+}
